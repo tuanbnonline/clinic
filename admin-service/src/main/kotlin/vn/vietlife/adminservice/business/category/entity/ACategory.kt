@@ -11,9 +11,9 @@ abstract class ACategory(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     override var id: Long? = null,
-    override var code: String? = null,
-    override var name: String? = null,
-    override var description: String? = null,
+    var code: String? = null,
+    var name: String? = null,
+    var description: String? = null,
 
     ) : BaseEntity(), ICategory {
 }

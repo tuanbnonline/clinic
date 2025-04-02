@@ -6,5 +6,6 @@ import jakarta.persistence.Table
 @Entity
 @Table(name = "sys_service_price")
 class GroupCategory(
+    var parentId: Long? = null,
 ) : ACategory() {
 }

@@ -4,9 +4,8 @@ import jakarta.persistence.Entity
 import jakarta.persistence.Table
 
 @Entity
-@Table(name = "sys_service_group")
+@Table(name = "sys_group_category")
 class ServiceGroup() : ACategory() {
     var typeId: Long? = null
     var orderNum: Long? = null
-
 }
