@@ -2,12 +2,12 @@ package vn.vietlife.adminservice.business.category.service.impl
 
 import org.springframework.stereotype.Service
 import vn.vietlife.adminservice.business.category.entity.CategoryType
-import vn.vietlife.adminservice.business.category.repository.ServiceRepository
+import vn.vietlife.adminservice.business.category.entity.ServicePrice
+import vn.vietlife.adminservice.business.category.repository.ServicePriceRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
-import vn.vietlife.adminservice.business.category.entity.Service as ServiceCategory
 
 @Service
-class ServicePriceService(repository: ServiceRepository) : ACategoryService<ServiceCategory>(repository) {
+class ServicePriceService(repository: ServicePriceRepository) : ACategoryService<ServicePrice>(repository) {
     override val categoryType: CategoryType
         get() = CategoryType.SERVICE_PRICE
 }

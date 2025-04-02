@@ -9,7 +9,7 @@ import org.springframework.data.annotation.LastModifiedDate
 import org.springframework.data.domain.AuditorAware
 import org.springframework.data.jpa.domain.support.AuditingEntityListener
 import org.springframework.stereotype.Component
-import java.time.LocalDateTime
+import java.time.Instant
 import java.util.*
 import kotlin.random.Random
 
@@ -17,11 +17,11 @@ import kotlin.random.Random
 @EntityListeners(AuditingEntityListener::class)
 abstract class BaseEntity(
     @CreatedDate
-    var createdAt: LocalDateTime? = null,
+    var createdAt: Instant? = null,
     @CreatedBy
     var createdBy: String? = null,
     @LastModifiedDate
-    var lastUpdateAt: LocalDateTime? = null,
+    var lastUpdateAt: Instant? = null,
     @LastModifiedBy
     var lastUpdateBy: String? = null,
     var isActive: Boolean = true,
