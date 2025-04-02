@@ -9,6 +9,6 @@ class Service(
     var codeAccounting: String? = null,
     var codeMoh: String? = null,
     var codeVnIns: String? = null,
-
-    ) : ACategory() {
+    var orderNum: Long? = null,
+) : ACategory() {
 }

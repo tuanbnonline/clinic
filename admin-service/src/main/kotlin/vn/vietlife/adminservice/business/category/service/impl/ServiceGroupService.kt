@@ -7,8 +7,8 @@ import vn.vietlife.adminservice.business.category.repository.MedicineRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
 
 @Service
-class MedicineService(repository: MedicineRepository) : ACategoryService<ServicePrice>(repository) {
+class ServiceGroupService(repository: MedicineRepository) : ACategoryService<ServicePrice>(repository) {
     override val categoryType: CategoryType
-        get() = CategoryType.MEDICINE
+        get() = CategoryType.SERVICE_GROUP
 
 }

@@ -10,6 +10,8 @@ interface ICategory {
 }
 
 enum class CategoryType(val categoryClass: KClass<out ICategory>) {
+    SERVICE_GROUP(ServiceGroup::class),
+    SERVICE(Service::class),
     SERVICE_PRICE(ServicePrice::class),
-    SERVICE(Service::class)
+
 }
