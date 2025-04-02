@@ -1,14 +1,17 @@
 package vn.vietlife.adminservice.business.category.entity
 
-import jakarta.persistence.*
-import vn.vietlife.adminservice.audit.BaseEntity
+import jakarta.persistence.Entity
+import jakarta.persistence.Table
 
 @Entity
-@Table(name = "sys_service_group")
+@Table(name = "sys_user")
 class User(
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    var id: Long?, var name: String?
-) :
-    BaseEntity() {
+    var username: String? = null,
+    var fullName: String? = null,
+    var password: String? = null,
+    var email: String? = null,
+    var phone: String? = null,
+    var type: String? = null,
+    var deptId: String? = null,
+) : ACategory() {
 }
