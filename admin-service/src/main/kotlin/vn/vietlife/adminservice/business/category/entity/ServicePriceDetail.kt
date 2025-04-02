@@ -1,6 +1,7 @@
 package vn.vietlife.adminservice.business.category.entity
 
 import jakarta.persistence.*
+import vn.vietlife.adminservice.audit.BaseEntity
 
 @Entity
 @Table(name = "sys_service_price_detail")
@@ -12,7 +13,8 @@ class ServicePriceDetail(
     var serviceId: Long? = null,
     var typePriceId: Long? = null,
     var price: Double? = null,
-    @Version()
+    @Version
     var version: Long? = null,
-) : ICategory {
+    override var isDeleted: Boolean = false,
+) : BaseEntity(), ICategory {
 }

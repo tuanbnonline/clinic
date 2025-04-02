@@ -10,10 +10,11 @@ import vn.vietlife.adminservice.audit.BaseEntity
 abstract class ACategory(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    override var id: Long? = null,
+    var id: Long? = null,
     var code: String? = null,
     var name: String? = null,
     var description: String? = null,
-
-    ) : BaseEntity(), ICategory {
+    var isActive: Boolean = true,
+    var isDeleted: Boolean = false
+) : BaseEntity() {
 }

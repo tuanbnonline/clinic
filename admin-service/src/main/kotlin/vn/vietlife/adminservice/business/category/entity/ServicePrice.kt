@@ -10,5 +10,5 @@ class ServicePrice(
     var siteId: Long? = null,
     var date: Date? = null,
     var docNum: String? = null,
-) : ACategory() {
+) : ACategory(),ICategory {
 }

@@ -14,31 +14,36 @@ abstract class ACategoryService<T : ICategory>(
 ) {
     abstract val categoryType: CategoryType
 
+    //Validate
+    fun validateFindById(id: Long): Boolean = true
+    fun validateCreate(entity: T): Boolean = true
+    fun validateUpdate(id: Long, entity: T): Boolean = true
+    fun validateDelete(id: Long): Boolean = true
+
     fun findAll(): List<T> = repository.findAll()
 
-    fun findById(id: Long, validate: (Long) -> Boolean = { true }): T {
-        if (!validate(id)) throw CategoryValidateException("notValidate", "Not validate")
+    fun findById(id: Long): T {
+        if (!validateFindById(id)) throw CategoryValidateException("notValidate", "Not validate")
         return repository.findById(id).orElseThrow { CategoryNotFoundException("notFound", " Category Not found") }
     }
 
-    fun create(entity: T, validate: (T) -> Boolean = { true }): T {
-        if (!validate(entity)) throw CategoryValidateException("notValidate", "Not validate")
+    fun create(entity: T): T {
+        if (!validateCreate(entity)) throw CategoryValidateException("notValidate", "Not validate")
         return repository.save(entity)
     }
 
     fun create(
         category: CategoryType,
         entityDTO: Map<String, Any>,
-        validate: (T) -> Boolean = { true }
     ): ICategory {
         val objectMapper = ObjectMapper()
         val entity: T = objectMapper.convertValue(entityDTO, categoryType.categoryClass.java) as T
-        if (!validate(entity)) throw CategoryValidateException("notValidate", "Not validate")
         return create(entity)
     }
 
-    fun update(id: Long, entity: T, validate: (Long, T) -> Boolean = { _, _ -> true }): T {
-        if (!validate(id, entity)) throw CategoryValidateException("notValidate", "Not validate")
+    fun update(id: Long, entity: T): T {
+        findById(id)
+        if (!validateUpdate(id, entity)) throw CategoryValidateException("notValidate", "Not validate")
         return repository.save(entity.apply { this.id = id })
     }
 
@@ -46,13 +51,31 @@ abstract class ACategoryService<T : ICategory>(
         category: CategoryType,
         id: Long,
         entityDTO: Map<String, Any>,
-        validate: (Long, T) -> Boolean = { _, _ -> true }
     ): ICategory {
         val objectMapper = ObjectMapper()
         val entity = objectMapper.convertValue(entityDTO, categoryType.categoryClass.java) as T
-        if (!validate(id, entity)) throw CategoryValidateException("notValidate", "Not validate")
         return update(id, entity)
     }
 
-    fun deleteById(id: Long) = repository.deleteById(id)
+    fun deleteById(id: Long) {
+        if (!validateDelete(id)) throw CategoryValidateException("notValidate", "Not validate")
+        findById(id).run {
+            isDeleted = true
+            repository.save(this)
+        }
+    }
+
+//    fun activeById(id: Long) {
+//        findById(id).run {
+//            isActive = true
+//            repository.save(this)
+//        }
+//    }
+//
+//    fun deActiveById(id: Long) {
+//        findById(id).run {
+//            isActive = false
+//            repository.save(this)
+//        }
+//    }
 }

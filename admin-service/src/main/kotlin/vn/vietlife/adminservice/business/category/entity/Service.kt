@@ -10,5 +10,5 @@ class Service(
     var codeMoh: String? = null,
     var codeVnIns: String? = null,
     var orderNum: Long? = null,
-) : ACategory() {
+) : ACategory(),ICategory {
 }

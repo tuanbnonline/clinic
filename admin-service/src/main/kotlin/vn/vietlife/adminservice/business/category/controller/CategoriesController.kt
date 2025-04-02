@@ -37,9 +37,8 @@ class CategoriesController(
             .update(categoryName, id, categoryDTO)
     }
 
-//    @DeleteMapping("/{id}")
-//    fun delete(@PathVariable categoryName: CategoryType, @PathVariable id: Long) {
-//        val entityClass = getEntityClass(entityName)
-//        genericService.deleteById(entityName, id)
-//    }
+    @DeleteMapping("/{id}")
+    fun delete(@PathVariable categoryName: CategoryType, @PathVariable id: Long) {
+        factory.getService(categoryName).deleteById(id)
+    }
 }

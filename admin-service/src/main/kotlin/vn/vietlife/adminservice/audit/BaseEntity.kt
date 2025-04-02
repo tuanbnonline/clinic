@@ -24,8 +24,7 @@ abstract class BaseEntity(
     var lastUpdateAt: Instant? = null,
     @LastModifiedBy
     var lastUpdateBy: String? = null,
-    var isActive: Boolean = true,
-    var isDeleted: Boolean = false
+
 )
 
 @Component

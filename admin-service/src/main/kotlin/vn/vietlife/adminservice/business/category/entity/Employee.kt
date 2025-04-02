@@ -21,5 +21,5 @@ class Employee(
 
     var hrGroupId: Long? = null,
     var hrStatusId: Long? = null,
-) : ACategory() {
+) : ACategory(), ICategory {
 }

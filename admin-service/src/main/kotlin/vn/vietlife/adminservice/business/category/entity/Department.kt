@@ -6,5 +6,5 @@ import jakarta.persistence.Table
 @Entity
 @Table(name = "sys_service_price")
 class Department(
-) : ACategory() {
+) : ACategory(),ICategory {
 }
