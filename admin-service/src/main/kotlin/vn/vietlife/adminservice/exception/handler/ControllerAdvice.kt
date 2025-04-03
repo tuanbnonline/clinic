@@ -4,7 +4,6 @@ import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.RestControllerAdvice
 import vn.vietlife.adminservice.business.common.payload.BaseResponse
-import vn.vietlife.adminservice.business.common.payload.ResponseStatus
 import vn.vietlife.adminservice.exception.AppException
 import vn.vietlife.adminservice.exception.NotFoundException
 import vn.vietlife.adminservice.exception.PermissionNotAllowedException
@@ -17,7 +16,6 @@ class ControllerAdvice {
     @ExceptionHandler(NullPointerException::class)
     fun handleNullPointerException(e: NullPointerException): BaseResponse {
         return BaseResponse(
-            ResponseStatus.ERROR,
             HttpStatus.BAD_REQUEST.value(),
             code = "nullPointerException",
             e.message,
@@ -34,8 +32,7 @@ class ControllerAdvice {
             else -> HttpStatus.BAD_REQUEST
         }
         return BaseResponse(
-            status = ResponseStatus.ERROR,
-            httpStatusCode = status.value(),
+            status = status.value(),
             message = ex.message,
             data = ex.data,
             code = ex.code
