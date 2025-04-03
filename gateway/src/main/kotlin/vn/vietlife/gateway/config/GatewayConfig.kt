@@ -18,7 +18,7 @@ class GatewayConfig {
             ) { r: PredicateSpec ->
                 r.path("/admin-service/**")
                     .filters { f -> f.stripPrefix(1) }
-                    .uri("http://localhost:8082")
+                    .uri("lb://admin-service")
             }
             //TODO: Add more service
             .route(
