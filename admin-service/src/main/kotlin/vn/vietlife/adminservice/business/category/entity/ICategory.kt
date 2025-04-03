@@ -4,8 +4,9 @@ import kotlin.reflect.KClass
 
 interface ICategory {
     var id: Long?
+}
+interface ICategoryCanDelete : ICategory {
     var isDeleted: Boolean
-
 }
 
 enum class CategoryType(val categoryClass: KClass<out ICategory>) {

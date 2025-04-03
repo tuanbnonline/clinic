@@ -9,6 +9,8 @@ class Service(
     var codeAccounting: String? = null,
     var codeMoh: String? = null,
     var codeVnIns: String? = null,
+    var serviceGroupId: Long? = null,
+    var serviceGroupCode: String? = null,
     var orderNum: Long? = null,
-) : ACategory(),ICategory {
+) : ACategory(), ICategoryCanDelete {
 }

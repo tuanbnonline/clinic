@@ -4,11 +4,12 @@ import jakarta.persistence.Entity
 import jakarta.persistence.Table
 
 @Entity
-@Table(name = "sys_category")
+@Table(name = "sys_service_dept")
 class ServiceDept(
-    var groupId: Long? = null,
-    var groupCode: String? = null,
-    var isDefault: Boolean = false,
-    var parentId: Long? = null,
-) : ACategory(), ICategory {
+    var siteId: Long? = null,
+    var groupServiceId: Long? = null,
+    var serviceId: Long? = null,
+    var areaId: Long? = null,
+    var deptId: Long? = null,
+) : ACategory(), ICategoryCanDelete {
 }

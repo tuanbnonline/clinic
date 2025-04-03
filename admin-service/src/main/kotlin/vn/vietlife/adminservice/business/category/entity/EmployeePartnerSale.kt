@@ -13,7 +13,7 @@ class EmployeePartnerSale(
     var endDate: Instant? = null,
     var facilityId: Long? = null,
     var status: Status? = null,
-) : ACategory(), ICategory {
+) : ACategory(), ICategoryCanDelete {
     enum class Status {
         IN_CHARGE, NOT_IN_CHARGE
     }

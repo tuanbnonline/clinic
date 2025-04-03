@@ -3,7 +3,6 @@ package vn.vietlife.adminservice.business.category.entity
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.Table
-import jakarta.persistence.UniqueConstraint
 
 @Entity
 @Table(name = "sys_site")
@@ -18,6 +17,6 @@ class Site(
     var email: String? = null,
     var faxNumber: String? = null,
     var phoneNumber: String? = null,
-) : ACategory(), ICategory {
+) : ACategory(), ICategoryCanDelete {
 
 }

@@ -10,5 +10,5 @@ class Category(
     var groupCode: String? = null,
     var isDefault: Boolean = false,
     var parentId: Long? = null,
-) : ACategory(), ICategory {
+) : ACategory(), ICategoryCanDelete {
 }

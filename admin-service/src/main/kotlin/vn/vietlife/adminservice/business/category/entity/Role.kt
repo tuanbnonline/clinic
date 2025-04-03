@@ -4,7 +4,8 @@ import jakarta.persistence.Entity
 import jakarta.persistence.Table
 
 @Entity
-@Table(name = "sys_service")
+@Table(name = "sys_role")
 class Role(
-) : ACategory(), ICategory {
+    var siteId: Long? = null,
+) : ACategory(), ICategoryCanDelete {
 }

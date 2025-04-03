@@ -1,14 +1,13 @@
 package vn.vietlife.adminservice.business.category.entity
 
-import jakarta.persistence.Entity
-import jakarta.persistence.Table
+import jakarta.persistence.*
 
 @Entity
-@Table(name = "sys_category")
+@Table(name = "sys_user_dept")
 class UserDept(
-    var groupId: Long? = null,
-    var groupCode: String? = null,
-    var isDefault: Boolean = false,
-    var parentId: Long? = null,
-) : ACategory(), ICategory {
-}
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    override var id: Long? = null,
+    var userId: Long? = null,
+    var deptId: Long? = null,
+) : ICategory

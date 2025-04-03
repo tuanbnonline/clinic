@@ -15,6 +15,5 @@ class ServicePriceDetail(
     var price: Double? = null,
     @Version
     var version: Long? = null,
-    override var isDeleted: Boolean = false,
 ) : BaseEntity(), ICategory {
 }

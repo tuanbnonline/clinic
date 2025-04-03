@@ -4,11 +4,8 @@ import jakarta.persistence.Entity
 import jakarta.persistence.Table
 
 @Entity
-@Table(name = "sys_category")
+@Table(name = "sys_specs_partner")
 class SpecsPartner(
-    var groupId: Long? = null,
-    var groupCode: String? = null,
-    var isDefault: Boolean = false,
-    var parentId: Long? = null,
-) : ACategory(), ICategory {
+    var specCode: Long? = null,
+) : ACategory(), ICategoryCanDelete {
 }

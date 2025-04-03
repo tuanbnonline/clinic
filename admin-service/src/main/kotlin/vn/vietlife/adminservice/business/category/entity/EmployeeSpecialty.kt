@@ -11,6 +11,5 @@ class EmployeeSpecialty(
     override var id: Long?,
     var employeeId: Long?,
     var specialtyId: Long?,
-    override var isDeleted: Boolean,
 ) : BaseEntity(), ICategory {
 }

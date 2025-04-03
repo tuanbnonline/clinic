@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper
 import org.springframework.stereotype.Service
 import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.entity.ICategory
+import vn.vietlife.adminservice.business.category.entity.ICategoryCanDelete
 import vn.vietlife.adminservice.business.category.exception.CategoryNotFoundException
 import vn.vietlife.adminservice.business.category.exception.CategoryValidateException
 import vn.vietlife.adminservice.business.category.repository.ICategoryRepository
@@ -11,7 +12,9 @@ import vn.vietlife.adminservice.business.category.repository.ICategoryRepository
 @Service
 abstract class ACategoryService<T : ICategory>(
     private val repository: ICategoryRepository<T>,
-) {
+    private val objectMapper: ObjectMapper,
+
+    ) {
     abstract val categoryType: CategoryType
 
     //Validate
@@ -36,7 +39,6 @@ abstract class ACategoryService<T : ICategory>(
         category: CategoryType,
         entityDTO: Map<String, Any>,
     ): ICategory {
-        val objectMapper = ObjectMapper()
         val entity: T = objectMapper.convertValue(entityDTO, categoryType.categoryClass.java) as T
         return create(entity)
     }
@@ -52,7 +54,6 @@ abstract class ACategoryService<T : ICategory>(
         id: Long,
         entityDTO: Map<String, Any>,
     ): ICategory {
-        val objectMapper = ObjectMapper()
         val entity = objectMapper.convertValue(entityDTO, categoryType.categoryClass.java) as T
         return update(id, entity)
     }
@@ -60,8 +61,10 @@ abstract class ACategoryService<T : ICategory>(
     fun deleteById(id: Long) {
         if (!validateDelete(id)) throw CategoryValidateException("notValidate", "Not validate")
         findById(id).run {
-            isDeleted = true
-            repository.save(this)
+            if (this is ICategoryCanDelete) {
+                isDeleted = true
+                repository.save(this)
+            }
         }
     }
 

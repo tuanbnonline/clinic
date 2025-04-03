@@ -15,6 +15,5 @@ class ServicePriceHistory(
     var price: Double? = null,
     @Version
     var version: Long? = null,
-    override var isDeleted: Boolean,
 ) : BaseEntity(), ICategory {
 }

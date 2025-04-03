@@ -19,5 +19,5 @@ class ServiceTestdetail(
     var femaleMaxValue: Double? = null,
     var childMinValue: Double? = null,
     var childMaxValue: Double? = null,
-) : ACategory(), ICategory {
+) : ACategory(), ICategoryCanDelete {
 }

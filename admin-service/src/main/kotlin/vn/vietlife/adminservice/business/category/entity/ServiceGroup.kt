@@ -8,5 +8,5 @@ import jakarta.persistence.Table
 class ServiceGroup(
     var typeId: Long? = null,
     var orderNum: Long? = null
-) : ACategory(), ICategory {
+) : ACategory(), ICategoryCanDelete {
 }

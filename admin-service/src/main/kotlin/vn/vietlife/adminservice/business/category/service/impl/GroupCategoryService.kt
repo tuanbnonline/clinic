@@ -1,7 +1,7 @@
 package vn.vietlife.adminservice.business.category.service.impl
 
+import com.fasterxml.jackson.databind.ObjectMapper
 import org.springframework.stereotype.Service
-import vn.vietlife.adminservice.business.category.entity.Category
 import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.entity.GroupCategory
 import vn.vietlife.adminservice.business.category.exception.CategoryPermissionException
@@ -12,8 +12,8 @@ import vn.vietlife.adminservice.business.category.service.GroupCategoryCodeServi
 @Service
 class GroupCategoryService(
     repository: GroupCategoryRepository,
-    private val groupCategoryCodeService: GroupCategoryCodeService,
-) : ACategoryService<GroupCategory>(repository) {
+    private val groupCategoryCodeService: GroupCategoryCodeService, objectMapper: ObjectMapper,
+) : ACategoryService<GroupCategory>(repository, objectMapper) {
     override val categoryType: CategoryType
         get() = CategoryType.GROUP_CATEGORY
 

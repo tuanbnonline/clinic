@@ -4,11 +4,10 @@ import jakarta.persistence.Entity
 import jakarta.persistence.Table
 
 @Entity
-@Table(name = "sys_category")
+@Table(name = "sys_employee_partner_org")
 class EmployeePartnerOrg(
-    var groupId: Long? = null,
-    var groupCode: String? = null,
-    var isDefault: Boolean = false,
-    var parentId: Long? = null,
+    var partnerId: Long? = null,
+    var orgId: Long? = null,
+    var specId: Long? = null,
 ) : ACategory(), ICategory {
 }
