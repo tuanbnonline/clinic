@@ -6,7 +6,7 @@ import vn.vietlife.adminservice.business.category.config_ui.service.ConfigUIServ
 import vn.vietlife.adminservice.business.common.payload.BaseResponse
 
 @RestController
-@RequestMapping("/api/v1/config")
+@RequestMapping("/api/v1/config-category")
 class ConfigUIController(
     private val configUIService: ConfigUIService
 ) {

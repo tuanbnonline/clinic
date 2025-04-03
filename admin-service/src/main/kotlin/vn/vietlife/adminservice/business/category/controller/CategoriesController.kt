@@ -6,7 +6,7 @@ import vn.vietlife.adminservice.business.category.entity.ICategory
 import vn.vietlife.adminservice.business.category.service.ACategoryServiceFactory
 
 @RestController
-@RequestMapping("/api/v1/{categoryName}")
+@RequestMapping("/api/v1/category/{categoryName}")
 class CategoriesController(
     private val factory: ACategoryServiceFactory,
 ) {

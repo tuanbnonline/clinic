@@ -14,6 +14,6 @@ class ConfigUI(
 
     @Type(JsonBinaryType::class)
     @Column(columnDefinition = "jsonb")
-    var config: MutableMap<String, Any>? = mutableMapOf(),
+    var config: MutableList<MutableMap<String, Any>> = mutableListOf(),
     var icon: String? = null,
 )
