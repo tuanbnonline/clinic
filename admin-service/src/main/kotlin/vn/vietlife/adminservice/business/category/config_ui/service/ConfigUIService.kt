@@ -1,6 +1,7 @@
 package vn.vietlife.adminservice.business.category.config_ui.service
 
 import org.springframework.stereotype.Service
+import vn.vietlife.adminservice.business.category.config_ui.dto.ConfigUIProjection
 import vn.vietlife.adminservice.business.category.config_ui.entity.ConfigUI
 import vn.vietlife.adminservice.business.category.config_ui.exception.ConfigUINotFoundException
 import vn.vietlife.adminservice.business.category.config_ui.repository.ConfigUIRepository
@@ -9,6 +10,10 @@ import vn.vietlife.adminservice.business.category.config_ui.repository.ConfigUIR
 class ConfigUIService(
     private val configUIRepository: ConfigUIRepository,
 ) {
+
+    fun findAllMenu(): List<ConfigUIProjection> {
+        return configUIRepository.findAllMenu()
+    }
 
     fun findByCode(code: String): ConfigUI? {
         return configUIRepository.findFirstByCode(code) ?: throw ConfigUINotFoundException(

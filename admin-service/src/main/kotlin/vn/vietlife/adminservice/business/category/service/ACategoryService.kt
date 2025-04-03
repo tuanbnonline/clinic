@@ -11,8 +11,8 @@ import vn.vietlife.adminservice.business.category.repository.ICategoryRepository
 
 @Service
 abstract class ACategoryService<T : ICategory>(
-    private val repository: ICategoryRepository<T>,
-    private val objectMapper: ObjectMapper,
+    protected val repository: ICategoryRepository<T>,
+    protected val objectMapper: ObjectMapper,
 
     ) {
     abstract val categoryType: CategoryType

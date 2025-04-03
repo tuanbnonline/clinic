@@ -11,6 +11,11 @@ class ConfigUIController(
     private val configUIService: ConfigUIService
 ) {
 
+    @GetMapping
+    fun findAllMenu(): BaseResponse {
+        return BaseResponse(configUIService.findAllMenu())
+    }
+
     @GetMapping("/{code}")
     fun findByCode(@PathVariable code: String): BaseResponse {
         return BaseResponse(configUIService.findByCode(code))

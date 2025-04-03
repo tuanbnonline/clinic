@@ -1,6 +1,5 @@
 package vn.vietlife.adminservice.exception.handler
 
-import org.slf4j.LoggerFactory
 import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.RestControllerAdvice
@@ -14,7 +13,6 @@ import vn.vietlife.adminservice.exception.ValidateException
 
 @RestControllerAdvice
 class ControllerAdvice {
-    private val log = LoggerFactory.getLogger(this::class.java)
 
     @ExceptionHandler(NullPointerException::class)
     fun handleNullPointerException(e: NullPointerException): BaseResponse {
