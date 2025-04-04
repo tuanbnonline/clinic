@@ -1,12 +1,12 @@
 package vn.vietlife.adminservice.business.category.controller
 
-import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.entity.ICategory
 import vn.vietlife.adminservice.business.category.service.ACategoryServiceFactory
+import vn.vietlife.adminservice.business.common.payload.BaseResponse
 
 @RestController
 @RequestMapping("/api/v1/category/{categoryName}")
@@ -17,10 +17,10 @@ class CategoriesController(
     @GetMapping("/search")
     fun search(
         @PathVariable categoryName: CategoryType,
-        @RequestBody searchModel: SearchModel,
-        pageable: Pageable
-    ): Page<out ICategory>? {
-        return factory.getService(categoryName).search(searchModel, pageable)
+        @RequestParam searchModel: SearchModel,
+        pageable: Pageable = Pageable.ofSize(10)
+    ): BaseResponse {
+        return BaseResponse(factory.getService(categoryName).search(searchModel, pageable))
     }
 
     @GetMapping

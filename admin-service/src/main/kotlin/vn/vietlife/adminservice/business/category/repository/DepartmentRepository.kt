@@ -13,8 +13,8 @@ interface DepartmentRepository : ICategoryRepository<Department> {
     @Query(
         """
         select d from Department d
-        where lower(d.name) like concat('%',lower(:#{#searchModel.name}),'%')
-        and lower(d.code) like concat('%',lower(:#{#searchModel.code}),'%')
+        where (coalesce(:#{#searchModel.name},null) is null or lower(d.name) like concat('%',lower(:#{#searchModel.name}),'%'))
+        and (coalesce(:#{#searchModel.code},null) is null or lower(d.code) like concat('%',lower(:#{#searchModel.code}),'%'))
     """
     )
     override fun search(searchModel: SearchModel, pageable: Pageable): Page<Department>

@@ -14,8 +14,8 @@ interface CategoryRepository : ICategoryRepository<Category> {
     @Query(
         """
         select c from Category c
-        where lower(c.name) like concat('%',lower(:#{#searchModel.name}),'%')
-        and lower(c.code) like concat('%',lower(:#{#searchModel.code}),'%')
+        where (coalesce(:#{#searchModel.code},null) is null or lower(c.name) like concat('%',lower(:#{#searchModel.name}),'%'))
+        and (coalesce(:#{#searchModel.code},null) is null or lower(c.code) like concat('%',lower(:#{#searchModel.code}),'%'))
     """
     )
     override fun search(searchModel: SearchModel, pageable: Pageable): Page<Category>
