@@ -11,10 +11,11 @@ abstract class ACategory(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,
-    var code: String? = null,
+    open var code: String? = null,
     var name: String? = null,
     var description: String? = null,
     var isActive: Boolean = true,
-    var isDeleted: Boolean = false
+    var isDeleted: Boolean = false,
+    var orderNum: Int? = 0,
 ) : BaseEntity() {
 }

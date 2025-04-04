@@ -1,7 +1,10 @@
 package vn.vietlife.adminservice.business.category.service
 
 import com.fasterxml.jackson.databind.ObjectMapper
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
+import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.entity.ICategory
 import vn.vietlife.adminservice.business.category.entity.ICategoryCanDelete
@@ -16,6 +19,9 @@ abstract class ACategoryService<T : ICategory>(
 
     ) {
     abstract val categoryType: CategoryType
+    fun search(searchModel: SearchModel, pageable: Pageable): Page<T>? {
+        return repository.search(searchModel, pageable)
+    }
 
     //Validate
     fun validateFindById(id: Long): Boolean = true
@@ -24,6 +30,7 @@ abstract class ACategoryService<T : ICategory>(
     fun validateDelete(id: Long): Boolean = true
 
     fun findAll(): List<T> = repository.findAll()
+
 
     fun findById(id: Long): T {
         if (!validateFindById(id)) throw CategoryValidateException("notValidate", "Not validate")

@@ -1,0 +1,21 @@
+package vn.vietlife.adminservice.business.category.repository
+
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
+import org.springframework.data.jpa.repository.Query
+import org.springframework.stereotype.Repository
+import vn.vietlife.adminservice.business.category.dto.SearchModel
+import vn.vietlife.adminservice.business.category.entity.Department
+
+@Repository
+interface DepartmentRepository : ICategoryRepository<Department> {
+
+    @Query(
+        """
+        select d from Department d
+        where lower(d.name) like concat('%',lower(:#{#searchModel.name}),'%')
+        and lower(d.code) like concat('%',lower(:#{#searchModel.code}),'%')
+    """
+    )
+    override fun search(searchModel: SearchModel, pageable: Pageable): Page<Department>
+}

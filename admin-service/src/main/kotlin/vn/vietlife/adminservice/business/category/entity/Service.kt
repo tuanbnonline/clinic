@@ -11,6 +11,5 @@ class Service(
     var codeVnIns: String? = null,
     var serviceGroupId: Long? = null,
     var serviceGroupCode: String? = null,
-    var orderNum: Long? = null,
 ) : ACategory(), ICategoryCanDelete {
 }

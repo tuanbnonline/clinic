@@ -5,6 +5,7 @@ import kotlin.reflect.KClass
 interface ICategory {
     var id: Long?
 }
+
 interface ICategoryCanDelete : ICategory {
     var isDeleted: Boolean
 }
@@ -32,5 +33,6 @@ enum class CategoryType(val categoryClass: KClass<out ICategory>) {
     GROUP_CATEGORY(GroupCategory::class),
     CATEGORY(Category::class),
     FACILITY(Facility::class),
-    SITE(Site::class);
+    SITE(Site::class),
+    STORAGE(Storage::class);
 }
