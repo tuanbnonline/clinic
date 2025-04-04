@@ -7,4 +7,6 @@ interface ConfigUIProjection {
     val id: Long?
     val code: String?
     val icon: String?
+    val isActive: Boolean?
+    val label: String?
 }
