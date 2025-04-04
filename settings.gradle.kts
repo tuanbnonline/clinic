@@ -1,4 +1,10 @@
 rootProject.name = "smarthis"
 include("admin-service")
+include("register-service")
 include("gateway")
 include("eureka-server")
+//
+//
+include("libraries:excel-util")
+//
+//
