@@ -6,7 +6,7 @@ import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.entity.ICategory
 import vn.vietlife.adminservice.business.category.service.ACategoryServiceFactory
-import vn.vietlife.adminservice.business.common.payload.BaseResponse
+import vn.vietlife.utils.payload.BaseResponse
 
 @RestController
 @RequestMapping("/api/v1/category/{categoryName}")

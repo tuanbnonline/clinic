@@ -1,13 +1,13 @@
-package vn.vietlife.adminservice.exception.handler
+package vn.vietlife.utils.exception.handler
 
 import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.RestControllerAdvice
-import vn.vietlife.adminservice.business.common.payload.BaseResponse
-import vn.vietlife.adminservice.exception.AppException
-import vn.vietlife.adminservice.exception.NotFoundException
-import vn.vietlife.adminservice.exception.PermissionNotAllowedException
-import vn.vietlife.adminservice.exception.ValidateException
+import vn.vietlife.utils.exception.AppException
+import vn.vietlife.utils.exception.NotFoundException
+import vn.vietlife.utils.exception.PermissionNotAllowedException
+import vn.vietlife.utils.exception.ValidateException
+import vn.vietlife.utils.payload.BaseResponse
 
 
 @RestControllerAdvice

@@ -12,7 +12,7 @@ class Register(
     var id: Long? = null,
     var code: String? = null,
     var patientId: Long? = null,
-    var registerType: RegisterType = RegisterType.DICH_VU,
+    var registerType: Type = Type.DICH_VU,
     var groupPatient: Long? = null,
     var registerDate: Instant? = null,
     var requestType: Long? = null,
@@ -43,7 +43,7 @@ class Register(
     var isActive: Long? = null,
     var isDeleted: Long? = null,
 ) {
-    enum class RegisterType {
+    enum class Type {
         //Bao hiem y te
         BHYT,
 

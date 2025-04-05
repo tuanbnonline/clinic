@@ -3,7 +3,7 @@ package vn.vietlife.adminservice.business.category.config_ui.controller
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.adminservice.business.category.config_ui.entity.ConfigUI
 import vn.vietlife.adminservice.business.category.config_ui.service.ConfigUIService
-import vn.vietlife.adminservice.business.common.payload.BaseResponse
+import vn.vietlife.utils.payload.BaseResponse
 
 @RestController
 @RequestMapping("/api/v1/config-category")

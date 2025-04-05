@@ -1,4 +1,4 @@
-package vn.vietlife.adminservice.exception
+package vn.vietlife.utils.exception
 
 abstract class AppException(val code: String, message: String, val data: Any? = null) : RuntimeException(message)
 

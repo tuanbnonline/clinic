@@ -1,3 +1,5 @@
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
+
 plugins {
     id("org.springframework.boot")
     id("io.spring.dependency-management")
@@ -5,8 +7,8 @@ plugins {
     kotlin("plugin.spring")
 }
 
-group = "com.revotech"
-version = "1.0.0"
+group = "vn.vietlife"
+version = "0.0.1-SNAPSHOT"
 
 repositories {
     mavenCentral()
@@ -21,6 +23,9 @@ dependencies {
 tasks.test {
     useJUnitPlatform()
 }
-kotlin {
-    jvmToolchain(17)
+tasks.withType<KotlinCompile> {
+    kotlinOptions {
+        freeCompilerArgs += "-Xjsr305=strict"
+        jvmTarget = "17"
+    }
 }

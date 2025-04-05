@@ -3,8 +3,8 @@ include("admin-service")
 include("register-service")
 include("gateway")
 include("eureka-server")
-//
-//
+
 include("libraries:excel-util")
-//
-//
+include("libraries:utils")
+include("libraries:minio")
+

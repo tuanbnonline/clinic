@@ -4,7 +4,7 @@ import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.MappedSuperclass
-import vn.vietlife.adminservice.audit.BaseEntity
+import vn.vietlife.utils.audit.BaseEntity
 
 @MappedSuperclass
 abstract class ACategory(

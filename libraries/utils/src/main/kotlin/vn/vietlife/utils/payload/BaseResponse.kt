@@ -1,4 +1,4 @@
-package vn.vietlife.adminservice.business.common.payload
+package vn.vietlife.utils.payload
 
 import org.springframework.http.HttpStatus
 

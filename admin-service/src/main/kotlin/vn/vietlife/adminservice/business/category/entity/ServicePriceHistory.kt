@@ -1,7 +1,7 @@
 package vn.vietlife.adminservice.business.category.entity
 
 import jakarta.persistence.*
-import vn.vietlife.adminservice.audit.BaseEntity
+import vn.vietlife.utils.audit.BaseEntity
 
 @Entity
 @Table(name = "sys_service_price_history")

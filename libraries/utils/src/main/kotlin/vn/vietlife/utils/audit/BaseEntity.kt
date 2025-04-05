@@ -1,4 +1,4 @@
-package vn.vietlife.adminservice.audit
+package vn.vietlife.utils.audit
 
 import jakarta.persistence.EntityListeners
 import jakarta.persistence.MappedSuperclass
