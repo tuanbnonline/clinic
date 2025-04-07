@@ -29,6 +29,7 @@ class FileServiceImpl(
                     linkUrl = Constants.GET_CONTENT_LINK_URL
                     linkUrlPublic = Constants.GET_CONTENT_LINK_URL_PUBLIC
                     fileName = file.originalFilename
+                    this.filePath = Utils.encrypt(filePath)
                     fileSize = file.size
                 }
                 result.add(objectFileDTO)
