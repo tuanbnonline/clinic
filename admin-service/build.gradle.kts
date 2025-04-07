@@ -11,8 +11,6 @@ plugins {
 group = "vn.vietlife"
 version = "0.0.1-SNAPSHOT"
 
-java.sourceCompatibility = JavaVersion.VERSION_17
-
 repositories {
     mavenCentral()
 }
@@ -42,6 +40,13 @@ dependencyManagement {
         mavenBom("org.springframework.cloud:spring-cloud-dependencies:${property("springCloudVersion")}")
     }
 }
+
+java {
+    toolchain {
+        languageVersion.set(JavaLanguageVersion.of(17))
+    }
+}
+
 
 tasks.withType<KotlinCompile> {
     kotlinOptions {

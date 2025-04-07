@@ -1,14 +1,15 @@
-package com.revotech
+package vn.vietlife
 
-import org.jxls.common.NeedsPublicContext
 import org.jxls.common.PublicContext
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.time.temporal.TemporalAccessor
 
-class DateUtils : NeedsPublicContext {
+class DateUtils : ANeedsPublicContext() {
     private var context: PublicContext? = null
+
+    override val functionName = "DateUtils"
 
     companion object {
         private const val PATTERN_DATE: String = "dd/MM/yyyy"
