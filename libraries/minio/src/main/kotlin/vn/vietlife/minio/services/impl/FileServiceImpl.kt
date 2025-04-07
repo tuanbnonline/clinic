@@ -25,13 +25,6 @@ class FileServiceImpl(
             try {
                 val filePath = rootPath + File.separator + UUID.randomUUID() + "_" + file.originalFilename
                 minioService.uploadFile(filePath, file.bytes)
-                ObjectFileDTO().apply {
-                    linkUrl = Constants.GET_CONTENT_LINK_URL
-                    linkUrlPublic = Constants.GET_CONTENT_LINK_URL_PUBLIC
-                    fileName = file.originalFilename
-                    fileSize = file.size
-                }
-
                 val objectFileDTO: ObjectFileDTO = ObjectFileDTO().apply {
                     linkUrl = Constants.GET_CONTENT_LINK_URL
                     linkUrlPublic = Constants.GET_CONTENT_LINK_URL_PUBLIC

@@ -1,40 +1,21 @@
 package vn.vietlife.registerservice.business.register.controller
 
-import org.springframework.core.io.InputStreamResource
-import org.springframework.http.ResponseEntity
-import org.springframework.web.bind.annotation.*
-import vn.vietlife.minio.service.MinioService
+import org.springframework.web.bind.annotation.ModelAttribute
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RestController
+import vn.vietlife.minio.services.FileService
 import vn.vietlife.registerservice.business.register.dto.RegisterDTO
+import vn.vietlife.utils.payload.BaseResponse
 
 @RestController
 @RequestMapping("/api/v1/register")
 class RegisterController(
-    private val minioService: MinioService,
+    private val fileService: FileService
 ) {
-
     @PostMapping("/upload")
-    fun upload(@ModelAttribute registerDTO: RegisterDTO): ResponseEntity<String> {
-        val versionId = minioService.upload(registerDTO.file!!)
-        return ResponseEntity.ok("Upload thành công - versionId: $versionId")
-    }
-
-    @GetMapping("/download/{filename}")
-    fun download(
-        @PathVariable filename: String,
-        @RequestParam(required = false) versionId: String?
-    ): ResponseEntity<InputStreamResource> {
-        val inputStream = minioService.download(filename, versionId)
-        return ResponseEntity.ok()
-            .header("Content-Disposition", "attachment; filename=\"$filename\"")
-            .body(InputStreamResource(inputStream))
-    }
-
-    @DeleteMapping("/delete/{filename}")
-    fun delete(
-        @PathVariable filename: String,
-        @RequestParam(required = false) versionId: String?
-    ): ResponseEntity<String> {
-        minioService.delete(filename, versionId)
-        return ResponseEntity.ok("Xoá thành công")
+    fun upload(@ModelAttribute registerDTO: RegisterDTO): BaseResponse {
+        val res = fileService.uploadFiles("test", arrayOf(registerDTO.file!!))
+        return BaseResponse(res)
     }
 }

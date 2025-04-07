@@ -21,7 +21,11 @@ dependencies {
     implementation("io.minio:minio:8.5.17")
     implementation("org.springframework.boot:spring-boot-starter-web")
 }
-
+java {
+    toolchain {
+        languageVersion.set(JavaLanguageVersion.of(17))
+    }
+}
 tasks.withType<KotlinCompile> {
     kotlinOptions {
         freeCompilerArgs += "-Xjsr305=strict"
