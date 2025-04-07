@@ -12,7 +12,6 @@ import reactor.core.publisher.Mono
 @Order(-1)
 class CustomGlobalFilter : GlobalFilter {
     override fun filter(exchange: ServerWebExchange?, chain: GatewayFilterChain): Mono<Void> {
-        println("global")
         return chain.filter(exchange)
     }
 }

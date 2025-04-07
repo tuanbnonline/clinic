@@ -19,6 +19,7 @@ extra["springCloudVersion"] = "2024.0.1"
 
 dependencies {
     implementation(project(":libraries:utils"))
+    implementation(project(":libraries:core"))
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("org.springframework.boot:spring-boot-starter-web")
     implementation("com.fasterxml.jackson.module:jackson-module-kotlin")
@@ -28,7 +29,7 @@ dependencies {
     implementation("io.hypersistence:hypersistence-utils-hibernate-63:3.9.9")
     runtimeOnly("org.jetbrains.kotlinx:kotlinx-datetime:0.6.2")
     implementation("com.fasterxml.jackson.datatype:jackson-datatype-jsr310")
-//    implementation("org.springframework.cloud:spring-cloud-starter-netflix-eureka-client")
+    implementation("org.springframework.cloud:spring-cloud-starter-netflix-eureka-client")
     runtimeOnly("org.postgresql:postgresql")
     testImplementation("org.springframework.boot:spring-boot-starter-test")
     testImplementation("org.jetbrains.kotlin:kotlin-test-junit5")

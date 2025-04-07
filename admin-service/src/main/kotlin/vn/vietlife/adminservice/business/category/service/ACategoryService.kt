@@ -65,7 +65,7 @@ abstract class ACategoryService<T : ICategory>(
         return update(id, entity)
     }
 
-    fun deleteById(id: Long) {
+    fun deleteById(id: Long): Long {
         if (!validateDelete(id)) throw CategoryValidateException("notValidate", "Not validate")
         findById(id).run {
             if (this is ICategoryCanDelete) {
@@ -73,6 +73,7 @@ abstract class ACategoryService<T : ICategory>(
                 repository.save(this)
             }
         }
+        return id
     }
 
 //    fun activeById(id: Long) {
