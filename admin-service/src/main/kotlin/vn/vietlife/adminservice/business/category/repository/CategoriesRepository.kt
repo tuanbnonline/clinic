@@ -16,6 +16,7 @@ interface ServiceRepository : ICategoryRepository<Service> {
         select c from Service c
         where (coalesce(:#{#searchModel.name},null) is null or lower(c.name) like concat('%',lower(:#{#searchModel.name}),'%'))
         and (coalesce(:#{#searchModel.code},null) is null or lower(c.code) like concat('%',lower(:#{#searchModel.code}),'%'))
+        and c.isDeleted = false
     """
     )
     override fun search(searchModel: SearchModel, pageable: Pageable): Page<Service>
@@ -29,6 +30,7 @@ interface ServicePriceRepository : ICategoryRepository<ServicePrice> {
         select c from ServicePrice c
         where (coalesce(:#{#searchModel.name},null) is null or lower(c.name) like concat('%',lower(:#{#searchModel.name}),'%'))
         and (coalesce(:#{#searchModel.code},null) is null or lower(c.code) like concat('%',lower(:#{#searchModel.code}),'%'))
+        and c.isDeleted = false
     """
     )
     override fun search(searchModel: SearchModel, pageable: Pageable): Page<ServicePrice>
@@ -64,6 +66,7 @@ interface ServiceTestdetailRepository : ICategoryRepository<ServiceTestdetail> {
         select c from ServiceTestdetail c
         where (coalesce(:#{#searchModel.name},null) is null or lower(c.name) like concat('%',lower(:#{#searchModel.name}),'%'))
         and (coalesce(:#{#searchModel.code},null) is null or lower(c.code) like concat('%',lower(:#{#searchModel.code}),'%'))
+        and c.isDeleted = false
     """
     )
     override fun search(searchModel: SearchModel, pageable: Pageable): Page<ServiceTestdetail>
@@ -77,6 +80,7 @@ interface EmployeeRepository : ICategoryRepository<Employee> {
         select c from Employee c
         where (coalesce(:#{#searchModel.name},null) is null or lower(c.fullName) like concat('%',lower(:#{#searchModel.fullName}),'%'))
         and (coalesce(:#{#searchModel.code},null) is null or lower(c.code) like concat('%',lower(:#{#searchModel.code}),'%'))
+        and c.isDeleted = false
     """
     )
     override fun search(searchModel: SearchModel, pageable: Pageable): Page<Employee>
@@ -101,6 +105,7 @@ interface EmployeePartnerSaleRepository : ICategoryRepository<EmployeePartnerSal
         select c from EmployeePartnerSale c
         where (coalesce(:#{#searchModel.name},null) is null or lower(c.name) like concat('%',lower(:#{#searchModel.name}),'%'))
         and (coalesce(:#{#searchModel.code},null) is null or lower(c.code) like concat('%',lower(:#{#searchModel.code}),'%'))
+        and c.isDeleted = false
     """
     )
     override fun search(searchModel: SearchModel, pageable: Pageable): Page<EmployeePartnerSale>
@@ -114,6 +119,7 @@ interface EmployeePartnerOrgRepository : ICategoryRepository<EmployeePartnerOrg>
         select c from EmployeePartnerOrg c
         where (coalesce(:#{#searchModel.name},null) is null or lower(c.name) like concat('%',lower(:#{#searchModel.name}),'%'))
         and (coalesce(:#{#searchModel.code},null) is null or lower(c.code) like concat('%',lower(:#{#searchModel.code}),'%'))
+        and c.isDeleted = false
     """
     )
     override fun search(searchModel: SearchModel, pageable: Pageable): Page<EmployeePartnerOrg>
@@ -127,6 +133,7 @@ interface SpecsPartnerRepository : ICategoryRepository<SpecsPartner> {
         select c from SpecsPartner c
         where (coalesce(:#{#searchModel.name},null) is null or lower(c.name) like concat('%',lower(:#{#searchModel.name}),'%'))
         and (coalesce(:#{#searchModel.code},null) is null or lower(c.code) like concat('%',lower(:#{#searchModel.code}),'%'))
+        and c.isDeleted = false
     """
     )
     override fun search(searchModel: SearchModel, pageable: Pageable): Page<SpecsPartner>
@@ -140,6 +147,7 @@ interface UserRepository : ICategoryRepository<User> {
         select c from User c
         where (coalesce(:#{#searchModel.name},null) is null or lower(c.name) like concat('%',lower(:#{#searchModel.name}),'%'))
         and (coalesce(:#{#searchModel.code},null) is null or lower(c.code) like concat('%',lower(:#{#searchModel.code}),'%'))
+        and c.isDeleted = false
     """
     )
     override fun search(searchModel: SearchModel, pageable: Pageable): Page<User>
@@ -153,6 +161,7 @@ interface RoleRepository : ICategoryRepository<Role> {
         select c from Role c
         where (coalesce(:#{#searchModel.name},null) is null or lower(c.name) like concat('%',lower(:#{#searchModel.name}),'%'))
         and (coalesce(:#{#searchModel.code},null) is null or lower(c.code) like concat('%',lower(:#{#searchModel.code}),'%'))
+        and c.isDeleted = false
     """
     )
     override fun search(searchModel: SearchModel, pageable: Pageable): Page<Role>
@@ -200,6 +209,7 @@ interface ServiceDeptRepository : ICategoryRepository<ServiceDept> {
         select c from ServiceDept c
         where (coalesce(:#{#searchModel.name},null) is null or lower(c.name) like concat('%',lower(:#{#searchModel.name}),'%'))
         and (coalesce(:#{#searchModel.code},null) is null or lower(c.code) like concat('%',lower(:#{#searchModel.code}),'%'))
+        and c.isDeleted = false
     """
     )
     override fun search(searchModel: SearchModel, pageable: Pageable): Page<ServiceDept>
@@ -213,6 +223,7 @@ interface GroupCategoryRepository : ICategoryRepository<GroupCategory> {
         select c from GroupCategory c
         where (coalesce(:#{#searchModel.name},null) is null or lower(c.name) like concat('%',lower(:#{#searchModel.name}),'%'))
         and (coalesce(:#{#searchModel.code},null) is null or lower(c.code) like concat('%',lower(:#{#searchModel.code}),'%'))
+        and c.isDeleted = false
     """
     )
     override fun search(searchModel: SearchModel, pageable: Pageable): Page<GroupCategory>
@@ -227,6 +238,7 @@ interface FacilityRepository : ICategoryRepository<Facility> {
         select c from Facility c
         where (coalesce(:#{#searchModel.name},null) is null or lower(c.name) like concat('%',lower(:#{#searchModel.name}),'%'))
         and (coalesce(:#{#searchModel.code},null) is null or lower(c.code) like concat('%',lower(:#{#searchModel.code}),'%'))
+        and c.isDeleted = false
     """
     )
     override fun search(searchModel: SearchModel, pageable: Pageable): Page<Facility>
@@ -240,6 +252,7 @@ interface SiteRepository : ICategoryRepository<Site> {
         select c from Site c
         where (coalesce(:#{#searchModel.name},null) is null or lower(c.name) like concat('%',lower(:#{#searchModel.name}),'%'))
         and (coalesce(:#{#searchModel.code},null) is null or lower(c.code) like concat('%',lower(:#{#searchModel.code}),'%'))
+        and c.isDeleted = false
     """
     )
     override fun search(searchModel: SearchModel, pageable: Pageable): Page<Site>
@@ -253,6 +266,7 @@ interface StorageRepository : ICategoryRepository<Storage> {
         select c from Storage c
         where (coalesce(:#{#searchModel.name},null) is null or lower(c.name) like concat('%',lower(:#{#searchModel.name}),'%'))
         and (coalesce(:#{#searchModel.code},null) is null or lower(c.code) like concat('%',lower(:#{#searchModel.code}),'%'))
+        and c.isDeleted = false
     """
     )
     override fun search(searchModel: SearchModel, pageable: Pageable): Page<Storage>

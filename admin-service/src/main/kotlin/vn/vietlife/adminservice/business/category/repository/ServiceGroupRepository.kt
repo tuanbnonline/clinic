@@ -15,6 +15,7 @@ interface ServiceGroupRepository : ICategoryRepository<ServiceGroup> {
         select d from ServiceGroup d
         where (coalesce(:#{searchModel.name},null) is null or lower(d.name) like concat('%',lower(:#{#searchModel.name}),'%'))
         and (coalesce(:#{searchModel.code},null) is null or lower(d.code) like concat('%',lower(:#{#searchModel.code}),'%'))
+        and d.isDeleted = false
     """
     )
     override fun search(searchModel: SearchModel, pageable: Pageable): Page<ServiceGroup>

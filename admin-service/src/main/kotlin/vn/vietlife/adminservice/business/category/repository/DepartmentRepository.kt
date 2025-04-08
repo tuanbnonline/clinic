@@ -15,6 +15,7 @@ interface DepartmentRepository : ICategoryRepository<Department> {
         select d from Department d
         where (coalesce(:#{#searchModel.name},null) is null or lower(d.name) like concat('%',lower(:#{#searchModel.name}),'%'))
         and (coalesce(:#{#searchModel.code},null) is null or lower(d.code) like concat('%',lower(:#{#searchModel.code}),'%'))
+        and d.isDeleted = false
     """
     )
     override fun search(searchModel: SearchModel, pageable: Pageable): Page<Department>
