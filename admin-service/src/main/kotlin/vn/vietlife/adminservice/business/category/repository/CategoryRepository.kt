@@ -4,6 +4,7 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
+import vn.vietlife.adminservice.business.category.dto.CategorySearchModel
 import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.entity.Category
 
@@ -20,4 +21,15 @@ interface CategoryRepository : ICategoryRepository<Category> {
     """
     )
     override fun search(searchModel: SearchModel, pageable: Pageable): Page<Category>
+
+
+    @Query(
+        """
+        select c from Category c
+        where (coalesce(:#{#searchModel.groupCode},null) is null or :#{#searchModel.groupCode} = c.groupCode )
+        and c.isDeleted = false
+        and c.isActive = true
+    """
+    )
+    fun searchDetail(searchModel: CategorySearchModel, pageable: Pageable): Page<Category>
 }

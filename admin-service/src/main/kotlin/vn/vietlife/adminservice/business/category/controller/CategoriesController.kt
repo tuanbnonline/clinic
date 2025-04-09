@@ -18,7 +18,7 @@ class CategoriesController(
     @GetMapping("/search")
     fun search(
         @PathVariable categoryName: CategoryType,
-        @RequestParam searchModel: SearchModel,
+        searchModel: SearchModel,
         pageable: Pageable = Pageable.ofSize(10)
     ): BaseResponse {
         return BaseResponse(factory.getService(categoryName).search(searchModel, pageable))

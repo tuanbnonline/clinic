@@ -1,0 +1,47 @@
+package vn.vietlife.registerservice.business.register.entity
+
+import jakarta.persistence.*
+import vn.vietlife.utils.audit.BaseEntity
+import java.time.LocalDate
+import java.time.LocalDateTime
+
+@Entity
+@Table(name = "his_patient")
+class Patient(
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    var id: Long? = null,
+    var site: String,
+    var code: String,
+    var resource: Int,
+    var fullName: String,
+    var fullNameEn: String? = null,
+    var dateOfBirth: LocalDate,
+    var yearOfBirth: Long,
+    var gender: Long? = null,
+    var phoneNumber: String? = null,
+    var idNum: String? = null,
+    var idIssueDate: LocalDate? = null,
+    var idIssueBy: String? = null,
+    var passportNumber: String? = null,
+    var email: String? = null,
+    var provinceId: Long? = null,
+    var districtId: Long? = null,
+    var wardId: Long? = null,
+    var address: String? = null,
+    var fullAddress: String? = null,
+    var workPlace: String? = null,
+    var workPlaceAddress: String? = null,
+    var nationalId: Long? = null,
+    var ethnicId: Long? = null,
+    var careerId: Long? = null,
+    var bloodGroup: Long? = null,
+    var rhId: Long? = null,
+    var isDeath: Boolean = false,
+    var isBlackList: Boolean = false,
+    var dateOfFirst: LocalDateTime? = null,
+    var isActive: Boolean = true,
+    var isDeleted: Boolean = false,
+) : BaseEntity() {
+}

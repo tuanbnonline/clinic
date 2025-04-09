@@ -1,5 +1,6 @@
 package vn.vietlife.registerservice.business.register.service
 
+import jakarta.transaction.Transactional
 import org.modelmapper.ModelMapper
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
@@ -14,10 +15,24 @@ import java.time.format.DateTimeFormatter
 
 
 @Service
+@Transactional
 class RegisterService(
     private val registerRepository: RegisterRepository,
+    private val patientService: PatientService,
+    private val patientRelativesService: PatientRelativesService,
     private val modelMapper: ModelMapper,
 ) {
+
+    fun register(dto: RegisterDTO): String {
+        //save patient info
+
+        //save patient relatives info
+
+        //save register info
+
+        //save register services info
+        return "OK"
+    }
 
     fun findById(id: Long): Register {
         return registerRepository.findById(id)
