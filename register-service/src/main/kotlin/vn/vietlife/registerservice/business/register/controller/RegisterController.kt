@@ -19,8 +19,8 @@ class RegisterController(
     @PostMapping
     fun register(
         @RequestPart("data") registerDTO: RegisterDTO,
-        @RequestPart("avatar") file: MultipartFile?
+        @RequestPart("avatar") avatar: MultipartFile?
     ): BaseResponse {
-        return BaseResponse(registerService.register(dto = registerDTO))
+        return BaseResponse(registerService.register(dto = registerDTO, avatar = avatar))
     }
 }

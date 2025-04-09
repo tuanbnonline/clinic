@@ -5,6 +5,7 @@ import org.modelmapper.ModelMapper
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
+import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.registerservice.business.register.dto.RegisterDTO
 import vn.vietlife.registerservice.business.register.dto.RegisterSearchModel
 import vn.vietlife.registerservice.business.register.entity.Register
@@ -23,8 +24,9 @@ class RegisterService(
     private val modelMapper: ModelMapper,
 ) {
 
-    fun register(dto: RegisterDTO): String {
+    fun register(dto: RegisterDTO, avatar: MultipartFile?): String {
         //save patient info
+
 
         //save patient relatives info
 
