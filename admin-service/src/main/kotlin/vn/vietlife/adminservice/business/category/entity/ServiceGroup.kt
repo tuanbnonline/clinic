@@ -4,7 +4,7 @@ import jakarta.persistence.Entity
 import jakarta.persistence.Table
 
 @Entity
-@Table(name = "sys_group_category")
+@Table(name = "sys_service_group")
 class ServiceGroup(
     var typeId: Long? = null,
 ) : ACategory(), ICategoryCanDelete {
