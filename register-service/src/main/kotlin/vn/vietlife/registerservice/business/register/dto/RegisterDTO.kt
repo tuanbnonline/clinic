@@ -1,46 +1,73 @@
 package vn.vietlife.registerservice.business.register.dto
 
+import org.springframework.context.annotation.Primary
 import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.registerservice.business.register.entity.Register
 import java.io.Serializable
-import java.time.Instant
+import java.time.LocalDate
 
 /**
  * DTO for {@link vn.vietlife.registerservice.business.register.entity.Register}
  */
 data class RegisterDTO(
-    val id: Long? = null,
-    val code: String? = null,
-    val patientId: Long? = null,
-    val registerType: Register.Type = Register.Type.DICH_VU,
-    val groupPatient: Long? = null,
-    val registerDate: Instant? = null,
-    val requestType: Long? = null,
-    val resourceVisit: Long? = null,
-    val resourceUser: Long? = null,
-    val isInsuarance: Long? = null,
-    val insId: Long? = null,
-    val insNum: Long? = null,
-    val insGuarantee: Long? = null,
-    val insNote: Long? = null,
-    val vnInsNum: Long? = null,
-    val vnInsReg: Long? = null,
-    val vnInsCode: Long? = null,
-    val vnInsFrom: Long? = null,
-    val vnInsTo: Long? = null,
-    val vnInsYear5: Long? = null,
-    val vnInsAddress: Long? = null,
-    val reason: Long? = null,
-    val noFees: Long? = null,
-    val isExam: Long? = null,
-    val prioritize: Long? = null,
-    val isAppointment: Long? = null,
-    val appointmentId: Long? = null,
-    val createAt: Long? = null,
-    val createBy: Long? = null,
-    val lastUpdateAt: Long? = null,
-    val lastUpdateBy: Long? = null,
-    val isActive: Long? = null,
-    val isDeleted: Long? = null,
-    val file: MultipartFile? = null,
-) : Serializable
+    //Hanh chinh
+    var primary: Primary? = null,
+    var moreInfo: MoreInfo? = null,
+
+    ) : Serializable {
+    data class MoreInfo(
+        //Bo sung
+        var passportNumber: String? = null,
+        var idNum: String? = null,
+
+        var idIssueDate: LocalDate? = null,
+        var idIssueBy: String? = null,
+        var idExpiredDate: String? = null,
+
+        var ethnicId: Long? = null,
+        var religionId: Long? = null,
+        var careerId: Long? = null,
+        var workPlaceAddress: String? = null,
+
+
+        //Register
+        var registerDate: LocalDate? = null,
+        var registerType: Register.Type? = Register.Type.SERVICE,
+        var requestType: Long? = null,
+        var resourceVisit: Long? = null,
+        var resourceUser: Long? = null,
+        var isInsurance: Boolean? = null,
+        var insId: Long? = null,
+
+        //Relative prefix:rel
+        var relFullName: String? = null,
+        var relDateOfBirth: LocalDate? = null,
+        var relGender: Long? = null,
+        var relRelation: Long? = null,
+        var relPhoneNumber: String? = null,
+        var relWorkPlaceAddress: String? = null,
+        var relFullAddress: String? = null,
+
+        //Service
+        var reason: String? = null,
+        var registerNote: String? = null,
+        var serviceId: Long? = null,
+        var deptServiceId: Long? = null,
+        var prioritize: Boolean? = null,
+        var priorityType: Long? = null,
+        var noFees: Boolean? = null,
+    )
+
+    data class Primary(
+        var avatar: MultipartFile? = null,
+        var fullName: String? = null,
+        var dateOfBirth: LocalDate? = null,
+        var gender: Long? = null,
+        var phoneNumber: String? = null,
+        var address: String? = null,
+        var addressHC: String? = null,
+        var email: String? = null,
+        var nationalId: Long? = null,
+    )
+}
+

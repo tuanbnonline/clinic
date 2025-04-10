@@ -1,10 +1,13 @@
 package vn.vietlife.registerservice.business.register.service
 
+import jakarta.transaction.Transactional
 import org.modelmapper.ModelMapper
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
+import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.registerservice.business.register.dto.RegisterDTO
+import vn.vietlife.registerservice.business.register.dto.RegisterResponse
 import vn.vietlife.registerservice.business.register.dto.RegisterSearchModel
 import vn.vietlife.registerservice.business.register.entity.Register
 import vn.vietlife.registerservice.business.register.exception.RegisterNotFoundException
@@ -14,10 +17,26 @@ import java.time.format.DateTimeFormatter
 
 
 @Service
+@Transactional
 class RegisterService(
     private val registerRepository: RegisterRepository,
+    private val patientService: PatientService,
+    private val patientRelativesService: PatientRelativesService,
     private val modelMapper: ModelMapper,
 ) {
+
+    fun register(dto: RegisterDTO, avatar: MultipartFile?): Register {
+        //save patient info
+
+        val patient = patientService.createPatient(dto)
+        //save patient relatives info
+        patientRelativesService.createPatientRelatives(dto, patient.id!!)
+        //save register info
+        val register = modelMapper.map(dto.moreInfo, Register::class.java)
+        registerRepository.save(register.apply { this.patientId = patient.id })
+        //save register services info
+        return registerRepository.save(register)
+    }
 
     fun findById(id: Long): Register {
         return registerRepository.findById(id)
@@ -42,7 +61,7 @@ class RegisterService(
         return registerRepository.save(register)
     }
 
-    fun searchAll(searchModel: RegisterSearchModel, pageable: Pageable): Page<Register> {
+    fun searchAll(searchModel: RegisterSearchModel, pageable: Pageable): Page<RegisterResponse> {
         return registerRepository.search(searchModel, pageable)
     }
 

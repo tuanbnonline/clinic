@@ -6,8 +6,8 @@ import jakarta.persistence.Table
 @Entity
 @Table(name = "sys_site")
 class Site(
-    var siteTypeId: String? = null,
-    var areaId: String? = null,
+    var siteTypeId: Long? = null,
+    var areaId: Long? = null,
     var fullName: String? = null,
     var documentName: String? = null,
     var fullAdd: String? = null,
