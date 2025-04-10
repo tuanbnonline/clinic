@@ -4,5 +4,9 @@ data class SearchModel(
     var name: String? = null,
     var code: String? = null,
     var fullName: String? = null,
+
+
+    //Cho danh mục group category và category
+    var groupCode: String? = null,
 ) {
 }

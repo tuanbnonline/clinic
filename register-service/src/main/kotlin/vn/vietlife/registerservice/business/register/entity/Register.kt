@@ -1,7 +1,7 @@
 package vn.vietlife.registerservice.business.register.entity
 
 import jakarta.persistence.*
-import java.time.Instant
+import java.time.LocalDate
 
 @Entity
 @Table(name = "his_register")
@@ -12,13 +12,14 @@ class Register(
     var id: Long? = null,
     var code: String? = null,
     var patientId: Long? = null,
-    var registerType: Type = Type.DICH_VU,
+    var age: Long? = null,
+    var registerType: Type? = Type.SERVICE,
     var groupPatient: Long? = null,
-    var registerDate: Instant? = null,
+    var registerDate: LocalDate? = null,
     var requestType: Long? = null,
     var resourceVisit: Long? = null,
     var resourceUser: Long? = null,
-    var isInsuarance: Long? = null,
+    var isInsurance: Long? = null,
     var insId: Long? = null,
     var insNum: Long? = null,
     var insGuarantee: Long? = null,
@@ -30,7 +31,7 @@ class Register(
     var vnInsTo: Long? = null,
     var vnInsYear5: Long? = null,
     var vnInsAddress: Long? = null,
-    var reason: Long? = null,
+    var reason: String? = null,
     var noFees: Long? = null,
     var isExam: Long? = null,
     var prioritize: Long? = null,
@@ -40,14 +41,15 @@ class Register(
     var createBy: Long? = null,
     var lastUpdateAt: Long? = null,
     var lastUpdateBy: Long? = null,
-    var isActive: Long? = null,
-    var isDeleted: Long? = null,
+    var isActive: Boolean? = true,
+    var isDeleted: Boolean? = false,
+    var statusId: Long? = null,
 ) {
     enum class Type {
         //Bao hiem y te
-        BHYT,
+        INSURANCE,
 
         //Dich vu
-        DICH_VU
+        SERVICE
     }
 }
