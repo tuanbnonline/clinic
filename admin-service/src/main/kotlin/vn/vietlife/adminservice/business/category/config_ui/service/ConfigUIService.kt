@@ -29,7 +29,9 @@ class ConfigUIService(
     fun update(id: Long, configUI: ConfigUI): ConfigUI {
         val config = configUIRepository.findById(id).get()
         return configUIRepository.save(config.apply { this.id = id })
-
     }
 
+    fun delete(id: Long) {
+        return configUIRepository.deleteById(id);
+    }
 }
