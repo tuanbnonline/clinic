@@ -8,7 +8,7 @@ import vn.vietlife.adminservice.business.category.service.ACategoryServiceFactor
 import vn.vietlife.utils.payload.BaseResponse
 
 @RestController
-@RequestMapping("/api/v1/category/{categoryName}")
+@RequestMapping("/api/v1/common/category/{categoryName}")
 class CategoriesController(
     private val factory: ACategoryServiceFactory,
 ) {

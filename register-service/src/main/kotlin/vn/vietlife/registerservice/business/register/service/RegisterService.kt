@@ -12,7 +12,7 @@ import vn.vietlife.registerservice.business.register.dto.RegisterSearchModel
 import vn.vietlife.registerservice.business.register.entity.Register
 import vn.vietlife.registerservice.business.register.exception.RegisterNotFoundException
 import vn.vietlife.registerservice.business.register.repository.RegisterRepository
-import java.time.LocalDateTime
+import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
 
@@ -23,6 +23,7 @@ class RegisterService(
     private val patientService: PatientService,
     private val patientRelativesService: PatientRelativesService,
     private val modelMapper: ModelMapper,
+    private val seqGenerateTableService: SeqGenerateTableService
 ) {
 
     fun register(dto: RegisterDTO, avatar: MultipartFile?): Register {
@@ -33,7 +34,10 @@ class RegisterService(
         patientRelativesService.createPatientRelatives(dto, patient.id!!)
         //save register info
         val register = modelMapper.map(dto.moreInfo, Register::class.java)
-        registerRepository.save(register.apply { this.patientId = patient.id })
+        registerRepository.save(register.apply {
+            this.patientId = patient.id
+            this.code = generateCode()
+        })
         //save register services info
         return registerRepository.save(register)
     }
@@ -66,13 +70,14 @@ class RegisterService(
     }
 
 
-    //TODO: Find site code
     private fun generateCode(): String {
-        val now = LocalDateTime.now()
+        val now = LocalDate.now()
         val siteCode = "AA"
         val fixCode = "TN"
         val dateCode = now.format(DateTimeFormatter.ofPattern("yyMMdd"))
-        val numberCode = ""
-        return "$siteCode.$fixCode.$dateCode.$numberCode"
+        val seq = seqGenerateTableService.getByTableRegister()
+        val current = seq.currentSeq.toString().padStart(4, '0')
+        seqGenerateTableService.saveSeqGenerateTable(seq.apply { currentSeq++ })
+        return "$siteCode.$fixCode.$dateCode.$current"
     }
 }

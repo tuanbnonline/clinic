@@ -8,22 +8,34 @@ import vn.vietlife.registerservice.business.register.dto.RegisterDTO
 import vn.vietlife.registerservice.business.register.entity.Patient
 import vn.vietlife.registerservice.business.register.exception.PatientNotFoundException
 import vn.vietlife.registerservice.business.register.repository.PatientRepository
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 
 @Service
 @Transactional
 class PatientService(
     private val patientRepository: PatientRepository,
     private val modelMapper: ModelMapper,
-    private val i18n: I18n
+    private val i18n: I18n,
+    private val seqGenerateTableService: SeqGenerateTableService,
 ) {
     fun createPatient(dto: RegisterDTO): Patient {
         val patient = modelMapper.map(dto.primary, Patient::class.java)
-        return patientRepository.save(patient)
+        return patientRepository.save(patient.apply { code = generateCode() })
     }
 
     fun findById(id: Long): Patient {
         return patientRepository.findById(id)
             .orElseThrow { PatientNotFoundException("notFound", i18n.getMessage("patient.notFound")) }
+    }
+
+    private fun generateCode(): String {
+        val year = LocalDate.now().format(DateTimeFormatter.ofPattern("yy"))
+        val siteCode = "AA"
+        val seq = seqGenerateTableService.getByTablePatient()
+        val current = seq.currentSeq.toString().padStart(7, '0')
+        seqGenerateTableService.saveSeqGenerateTable(seq.apply { currentSeq++ })
+        return "$year.$siteCode.$current"
     }
 
 }

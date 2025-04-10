@@ -9,7 +9,7 @@ import vn.vietlife.adminservice.business.category.service.impl.CategoryService
 import vn.vietlife.utils.payload.BaseResponse
 
 @RestController
-@RequestMapping("/api/v1/detail/category")
+@RequestMapping("/api/v1/category")
 class CategoryController(
     private val categoryService: CategoryService
 ) {

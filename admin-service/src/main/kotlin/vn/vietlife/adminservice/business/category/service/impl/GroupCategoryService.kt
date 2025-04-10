@@ -9,7 +9,7 @@ import vn.vietlife.adminservice.business.category.service.ACategoryService
 
 @Service
 class GroupCategoryService(
-    repository: GroupCategoryRepository,
+    override val repository: GroupCategoryRepository,
 //    private val groupCategoryCodeService: GroupCategoryCodeService,
     objectMapper: ObjectMapper,
 ) : ACategoryService<GroupCategory>(repository, objectMapper) {
@@ -30,5 +30,9 @@ class GroupCategoryService(
 //            throw CategoryPermissionException("notAllowed", "Nhom danh muc he thong khong duoc xoa")
 //        }
         return true
+    }
+
+    fun existsByCode(code: String): Boolean {
+        return repository.existsByCode(code)
     }
 }

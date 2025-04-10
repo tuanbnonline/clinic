@@ -12,13 +12,13 @@ import vn.vietlife.adminservice.business.category.service.ACategoryService
 
 @Service
 class CategoryService(
-    override val repository: CategoryRepository, objectMapper: ObjectMapper,
+    override val repository: CategoryRepository,
+    objectMapper: ObjectMapper,
 ) : ACategoryService<Category>(repository, objectMapper) {
     override val categoryType: CategoryType
         get() = CategoryType.CATEGORY
 
     fun searchDetail(searchModel: CategorySearchModel, pageable: Pageable): Page<Category> {
         return repository.searchDetail(searchModel, pageable)
-
     }
 }
