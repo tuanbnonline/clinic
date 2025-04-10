@@ -227,6 +227,9 @@ interface GroupCategoryRepository : ICategoryRepository<GroupCategory> {
     """
     )
     override fun search(searchModel: SearchModel, pageable: Pageable): Page<GroupCategory>
+
+    fun existsByCode(code: String): Boolean
+
 }
 
 
