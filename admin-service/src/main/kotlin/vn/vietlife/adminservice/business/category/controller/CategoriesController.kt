@@ -5,14 +5,12 @@ import org.springframework.web.bind.annotation.*
 import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.service.ACategoryServiceFactory
-import vn.vietlife.core.config.I18n
 import vn.vietlife.utils.payload.BaseResponse
 
 @RestController
 @RequestMapping("/api/v1/category/{categoryName}")
 class CategoriesController(
     private val factory: ACategoryServiceFactory,
-    private val i18n: I18n,
 ) {
 
     @GetMapping("/search")

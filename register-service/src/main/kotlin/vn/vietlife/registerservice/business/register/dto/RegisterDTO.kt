@@ -11,63 +11,63 @@ import java.time.LocalDate
  */
 data class RegisterDTO(
     //Hanh chinh
-    val primary: Primary? = null,
-    val moreInfo: MoreInfo? = null,
+    var primary: Primary? = null,
+    var moreInfo: MoreInfo? = null,
 
     ) : Serializable {
     data class MoreInfo(
         //Bo sung
-        val passportNumber: String? = null,
-        val idNum: String? = null,
+        var passportNumber: String? = null,
+        var idNum: String? = null,
 
-        val idIssueDate: LocalDate? = null,
-        val idIssueBy: String? = null,
-        val idExpiredDate: String? = null,
+        var idIssueDate: LocalDate? = null,
+        var idIssueBy: String? = null,
+        var idExpiredDate: String? = null,
 
-        val ethnicId: Long? = null,
-        val religionId: Long? = null,
-        val careerId: Long? = null,
-        val workPlaceAddress: String? = null,
+        var ethnicId: Long? = null,
+        var religionId: Long? = null,
+        var careerId: Long? = null,
+        var workPlaceAddress: String? = null,
 
 
         //Register
-        val registerDate: LocalDate? = null,
-        val registerType: Register.Type? = Register.Type.SERVICE,
-        val requestType: Long? = null,
-        val resourceVisit: Long? = null,
-        val resourceUser: Long? = null,
-        val isInsurance: Boolean? = null,
-        val insId: Long? = null,
+        var registerDate: LocalDate? = null,
+        var registerType: Register.Type? = Register.Type.SERVICE,
+        var requestType: Long? = null,
+        var resourceVisit: Long? = null,
+        var resourceUser: Long? = null,
+        var isInsurance: Boolean? = null,
+        var insId: Long? = null,
 
         //Relative prefix:rel
-        val relFullName: String? = null,
-        val relDateOfBirth: LocalDate? = null,
-        val relGender: Long? = null,
-        val relRelation: Long? = null,
-        val relPhoneNumber: String? = null,
-        val relWorkPlaceAddress: String? = null,
-        val relFullAddress: String? = null,
+        var relFullName: String? = null,
+        var relDateOfBirth: LocalDate? = null,
+        var relGender: Long? = null,
+        var relRelation: Long? = null,
+        var relPhoneNumber: String? = null,
+        var relWorkPlaceAddress: String? = null,
+        var relFullAddress: String? = null,
 
         //Service
-        val reason: String? = null,
-        val registerNote: String? = null,
-        val serviceId: Long? = null,
-        val deptServiceId: Long? = null,
-        val prioritize: Boolean? = null,
-        val priorityType: Long? = null,
-        val noFees: Boolean? = null,
+        var reason: String? = null,
+        var registerNote: String? = null,
+        var serviceId: Long? = null,
+        var deptServiceId: Long? = null,
+        var prioritize: Boolean? = null,
+        var priorityType: Long? = null,
+        var noFees: Boolean? = null,
     )
 
     data class Primary(
-        val avatar: MultipartFile? = null,
-        val fullName: String? = null,
-        val dateOfBirth: LocalDate? = null,
-        val gender: Long? = null,
-        val phoneNumber: String? = null,
-        val address: String? = null,
-        val addressHC: String? = null,
-        val email: String? = null,
-        val nationalId: Long? = null,
+        var avatar: MultipartFile? = null,
+        var fullName: String? = null,
+        var dateOfBirth: LocalDate? = null,
+        var gender: Long? = null,
+        var phoneNumber: String? = null,
+        var address: String? = null,
+        var addressHC: String? = null,
+        var email: String? = null,
+        var nationalId: Long? = null,
     )
 }
 

@@ -10,12 +10,12 @@ class PatientRelatives(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,
-    var site: String,
+    var site: String? = null,
     var patientId: Long,
-    var relation: Long,
-    var fullName: String,
-    var dateOfBirth: LocalDate,
-    var yearOfBirth: Long,
+    var relation: Long? = null,
+    var fullName: String? = null,
+    var dateOfBirth: LocalDate? = null,
+    var yearOfBirth: Long? = null,
     var gender: Long? = null,
     var age: Long? = null,
     var phoneNumber: String? = null,
