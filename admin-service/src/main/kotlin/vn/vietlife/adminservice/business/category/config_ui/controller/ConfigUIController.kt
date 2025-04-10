@@ -30,4 +30,9 @@ class ConfigUIController(
     fun update(@PathVariable id: Long, @RequestBody configUI: ConfigUI): BaseResponse {
         return BaseResponse(configUIService.update(id, configUI))
     }
+
+    @DeleteMapping("/{id}")
+    fun delete(@PathVariable id: Long): BaseResponse {
+        return BaseResponse(configUIService.delete(id))
+    }
 }
