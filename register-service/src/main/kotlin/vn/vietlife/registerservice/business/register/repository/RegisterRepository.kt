@@ -14,7 +14,7 @@ interface RegisterRepository : JpaRepository<Register, Long> {
         """
         select new vn.vietlife.registerservice.business.register.dto.RegisterResponse(r,p,'gender')
         from Register r
-            join Patient p on r.patientId = p.id and r.isActive = true and r.isDeleted = false
+            join Patient p on r.patientId = p.id
         where 
             (coalesce(:#{#searchModel.fullName},null) is null or p.fullName like concat('%',lower(:#{#searchModel.fullName}),'%') )
         and (coalesce(:#{#searchModel.registerCode},null) is null or r.code like concat('%',lower(:#{#searchModel.registerCode}),'%') )
@@ -24,6 +24,8 @@ interface RegisterRepository : JpaRepository<Register, Long> {
         and (coalesce(:#{#searchModel.statusId},null) is null or r.statusId = :#{#searchModel.statusId} )
         and r.isDeleted = false
         and r.isActive = true
+        and p.isDeleted = false
+        and p.isActive = true
     """
     )
     fun search(searchModel: RegisterSearchModel, pageable: Pageable): Page<RegisterResponse>

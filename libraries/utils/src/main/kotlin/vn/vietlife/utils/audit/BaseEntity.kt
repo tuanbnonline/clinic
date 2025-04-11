@@ -17,15 +17,14 @@ import kotlin.random.Random
 @EntityListeners(AuditingEntityListener::class)
 abstract class BaseEntity(
     @CreatedDate
-    var createdAt: LocalDateTime? = null,
+    open var createdAt: LocalDateTime? = null,
     @CreatedBy
-    var createdBy: String? = null,
+    open var createdBy: String? = null,
     @LastModifiedDate
-    var lastUpdateAt: LocalDateTime? = null,
+    open var lastUpdateAt: LocalDateTime? = null,
     @LastModifiedBy
-    var lastUpdateBy: String? = null,
-
-    )
+    open var lastUpdateBy: String? = null,
+)
 
 @Component
 class EntityAuditing() : AuditorAware<String> {

@@ -26,7 +26,7 @@ class RegisterService(
     private val seqGenerateTableService: SeqGenerateTableService
 ) {
 
-    fun register(dto: RegisterDTO, avatar: MultipartFile?): Register {
+    fun register(dto: RegisterDTO): Register {
         //save patient info
 
         val patient = patientService.createPatient(dto)
@@ -52,6 +52,7 @@ class RegisterService(
         val register = modelMapper.map(dto, Register::class.java)
         register.apply {
             code = generateCode()
+            registerDate = LocalDate.now()
         }
         return registerRepository.save(register)
     }
@@ -78,6 +79,6 @@ class RegisterService(
         val seq = seqGenerateTableService.getByTableRegister()
         val current = seq.currentSeq.toString().padStart(4, '0')
         seqGenerateTableService.saveSeqGenerateTable(seq.apply { currentSeq++ })
-        return "$siteCode.$fixCode.$dateCode.$current"
+        return "$fixCode.$siteCode.$dateCode.$current"
     }
 }

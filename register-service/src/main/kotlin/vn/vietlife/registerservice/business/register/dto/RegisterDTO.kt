@@ -2,7 +2,6 @@ package vn.vietlife.registerservice.business.register.dto
 
 import org.springframework.context.annotation.Primary
 import org.springframework.web.multipart.MultipartFile
-import vn.vietlife.registerservice.business.register.entity.Register
 import java.io.Serializable
 import java.time.LocalDate
 
@@ -32,12 +31,14 @@ data class RegisterDTO(
 
         //Register
         var registerDate: LocalDate? = null,
-        var registerType: Register.Type? = Register.Type.SERVICE,
+        var registerType: Long? = null,
         var requestType: Long? = null,
         var resourceVisit: Long? = null,
         var resourceUser: Long? = null,
         var isInsurance: Boolean? = null,
         var insId: Long? = null,
+        var customerType: Long? = null,
+
 
         //Relative prefix:rel
         var relFullName: String? = null,

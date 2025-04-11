@@ -17,10 +17,9 @@ class RegisterController(
 ) {
     @PostMapping
     fun register(
-        @RequestPart("data") registerDTO: RegisterDTO,
-        @RequestPart("avatar") avatar: MultipartFile?
+        @ModelAttribute registerDTO: RegisterDTO,
     ): BaseResponse {
-        return BaseResponse(registerService.register(dto = registerDTO, avatar = avatar))
+        return BaseResponse(registerService.register(dto = registerDTO))
     }
 
     @GetMapping("/search")
