@@ -5,7 +5,6 @@ import org.modelmapper.ModelMapper
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
-import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.registerservice.business.register.dto.RegisterDTO
 import vn.vietlife.registerservice.business.register.dto.RegisterResponse
 import vn.vietlife.registerservice.business.register.dto.RegisterSearchModel
@@ -28,18 +27,20 @@ class RegisterService(
 
     fun register(dto: RegisterDTO): Register {
         //save patient info
-
         val patient = patientService.createPatient(dto)
         //save patient relatives info
         patientRelativesService.createPatientRelatives(dto, patient.id!!)
         //save register info
-        val register = modelMapper.map(dto.moreInfo, Register::class.java)
-        registerRepository.save(register.apply {
+        val register = Register().apply {
+            modelMapper.map(dto.moreInfo, this)
             this.patientId = patient.id
             this.code = generateCode()
-        })
+            this.registerDate = LocalDate.now()
+        }
+        registerRepository.save(register)
         //save register services info
-        return registerRepository.save(register)
+        //TODO:
+        return register
     }
 
     fun findById(id: Long): Register {
