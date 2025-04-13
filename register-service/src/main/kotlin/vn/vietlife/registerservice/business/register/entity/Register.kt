@@ -1,7 +1,7 @@
 package vn.vietlife.registerservice.business.register.entity
 
 import jakarta.persistence.*
-import java.time.LocalDate
+import java.time.LocalDateTime
 
 @Entity
 @Table(name = "his_register")
@@ -16,7 +16,7 @@ class Register(
     var registerType: Long? = null,
     var customerType: Long? = null,
     var groupPatient: Long? = null,
-    var registerDate: LocalDate? = null,
+    var registerDate: LocalDateTime? = null,
     var requestType: Long? = null,
     var resourceVisit: Long? = null,
     var resourceUser: Long? = null,

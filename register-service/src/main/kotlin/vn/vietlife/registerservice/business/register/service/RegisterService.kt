@@ -12,6 +12,7 @@ import vn.vietlife.registerservice.business.register.entity.Register
 import vn.vietlife.registerservice.business.register.exception.RegisterNotFoundException
 import vn.vietlife.registerservice.business.register.repository.RegisterRepository
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
 
@@ -35,7 +36,7 @@ class RegisterService(
             modelMapper.map(dto.moreInfo, this)
             this.patientId = patient.id
             this.code = generateCode()
-            this.registerDate = LocalDate.now()
+//            this.registerDate = LocalDate.now()
         }
         registerRepository.save(register)
         //save register services info
@@ -53,7 +54,7 @@ class RegisterService(
         val register = modelMapper.map(dto, Register::class.java)
         register.apply {
             code = generateCode()
-            registerDate = LocalDate.now()
+            registerDate = LocalDateTime.now()
         }
         return registerRepository.save(register)
     }
