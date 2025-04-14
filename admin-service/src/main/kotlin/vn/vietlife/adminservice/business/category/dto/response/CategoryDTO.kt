@@ -1,4 +1,4 @@
-package vn.vietlife.adminservice.business.category.dto
+package vn.vietlife.adminservice.business.category.dto.response
 
 import vn.vietlife.adminservice.business.category.entity.Category
 import java.io.Serializable

@@ -13,6 +13,6 @@ class Facility(
     var groupFacilityId: Long? = null,
     var areaId: Long? = null,
     var provinceId: Long? = null,
-    var fullAddress: Long? = null,
+    var fullAddress: String? = null,
 ) : ACategory(), ICategoryCanDelete {
 }

@@ -4,9 +4,9 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
-import vn.vietlife.adminservice.business.category.dto.CategoryDTO
 import vn.vietlife.adminservice.business.category.dto.CategorySearchModel
 import vn.vietlife.adminservice.business.category.dto.SearchModel
+import vn.vietlife.adminservice.business.category.dto.response.CategoryDTO
 import vn.vietlife.adminservice.business.category.entity.Category
 
 @Repository
@@ -15,7 +15,7 @@ interface CategoryRepository : ICategoryRepository<Category> {
 
     @Query(
         """
-        select new vn.vietlife.adminservice.business.category.dto.CategoryDTO(c,gc.name,pc.name)
+        select new vn.vietlife.adminservice.business.category.dto.response.CategoryDTO(c,gc.name,pc.name)
         from Category c
             left join GroupCategory gc on c.groupId = gc.id and gc.isDeleted = false and gc.isActive = true
             left join Category pc on c.parentId = pc.id and gc.isDeleted = false and gc.isActive = true

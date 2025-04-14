@@ -12,5 +12,5 @@ class User(
     var email: String? = null,
     var phone: String? = null,
     var type: String? = null,
-    var deptId: String? = null,
+    var deptId: Long? = null,
 ) : ACategory(), ICategoryCanDelete
