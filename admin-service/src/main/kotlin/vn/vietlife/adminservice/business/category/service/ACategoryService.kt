@@ -19,7 +19,7 @@ abstract class ACategoryService<T : ICategory>(
 
     ) {
     abstract val categoryType: CategoryType
-    fun search(searchModel: SearchModel, pageable: Pageable): Page<T>? {
+    fun search(searchModel: SearchModel, pageable: Pageable): Page<out Any>? {
         return repository.search(searchModel, pageable)
     }
 
