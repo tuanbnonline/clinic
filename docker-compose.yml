@@ -37,18 +37,38 @@ services:
     networks:
       - microservice-net
 
-#  minio:
-#    container_name: minio
-#    ports:
-#      - "9000:9000"
-#      - "9001:9001"
-#    environment:
-#      MINIO_ROOT_USER: minio
-#      MINIO_ROOT_PASSWORD: minio@123
-#    volumes:
-#      - ~/minio/data:/data
-#    command: server /data --console-address ":9001"
+  register-service:
+    build:
+      context: .
+      dockerfile: register-service/Dockerfile
+    container_name: register-service
+    ports:
+      - "8000:8000"
+    depends_on:
+      - eureka-server
+    environment:
+      - eureka.client.serviceUrl.defaultZone=http://eureka-server:8761/eureka/
+    networks:
+      - microservice-net
+
+  minio:
+    image: minio/minio:latest
+    container_name: minio
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    volumes:
+      - vlg-minio:/data
+    command: server --console-address ":9001" /data
+    networks:
+      - microservice-net
 
 networks:
   microservice-net:
     driver: bridge
+
+volumes:
+  vlg-minio:
