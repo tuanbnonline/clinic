@@ -1,0 +1,30 @@
+package vn.vietlife.adminservice.business.category.repository
+
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
+import org.springframework.data.jpa.repository.Query
+import org.springframework.stereotype.Repository
+import vn.vietlife.adminservice.business.category.dto.SearchModel
+import vn.vietlife.adminservice.business.category.dto.response.StorageDTO
+import vn.vietlife.adminservice.business.category.entity.Storage
+
+
+@Repository
+interface StorageRepository : ICategoryRepository<Storage> {
+
+    @Query(
+        """
+        select new vn.vietlife.adminservice.business.category.dto.response.StorageDTO(
+            c,s.fullName,c1.name,d.name
+        )
+        from Storage c
+            left join Site s on c.siteId = s.id and s.isDeleted = false and s.isActive = true
+            left join Category c1 on c1.id = c.areaId and c1.isDeleted = false and c1.isActive = true
+            left join Department d on d.id = c.departmentId and d.isDeleted = false and d.isActive = true
+        where (coalesce(:#{#searchModel.name},null) is null or lower(c.name) like concat('%',lower(:#{#searchModel.name}),'%'))
+        and (coalesce(:#{#searchModel.code},null) is null or lower(c.code) like concat('%',lower(:#{#searchModel.code}),'%'))
+        and c.isDeleted = false
+    """
+    )
+    override fun search(searchModel: SearchModel, pageable: Pageable): Page<StorageDTO>
+}

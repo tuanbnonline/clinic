@@ -13,6 +13,7 @@ class ServicePriceDetail(
     var serviceId: Long? = null,
     var typePriceId: Long? = null,
     var price: Double? = null,
+    var siteId: Long? = null,
     @Version
     var version: Long? = null,
 ) : BaseEntity(), ICategory {

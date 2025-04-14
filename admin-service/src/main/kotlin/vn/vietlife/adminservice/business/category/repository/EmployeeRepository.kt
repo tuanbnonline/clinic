@@ -1,0 +1,33 @@
+package vn.vietlife.adminservice.business.category.repository
+
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
+import org.springframework.data.jpa.repository.Query
+import org.springframework.stereotype.Repository
+import vn.vietlife.adminservice.business.category.dto.SearchModel
+import vn.vietlife.adminservice.business.category.dto.response.EmployeeDTO
+import vn.vietlife.adminservice.business.category.entity.Employee
+
+@Repository
+interface EmployeeRepository : ICategoryRepository<Employee> {
+
+    @Query(
+        """
+        select new vn.vietlife.adminservice.business.category.dto.response.EmployeeDTO(
+            e,c1.name,s.fullName,p.name,c2.name,c3.name,c4.name,c5.name
+        ) 
+        from Employee e
+            left join Category c1 on e.genderId = c1.id and c1.isActive = true and c1.isDeleted = false
+            left join Site s on e.siteId = s.id and s.isActive = true and s.isDeleted = false
+            left join Department p on e.departmentId = p.id and p.isActive=true and p.isDeleted = false
+            left join Category c2 on e.positionId = c2.id and c2.isActive=true and c2.isDeleted = false
+            left join Category c3 on e.educationLevelId = c3.id and c3.isActive=true and c3.isDeleted = false
+            left join Category c4 on e.hrGroupId = c4.id and c4.isActive=true and c4.isDeleted = false
+            left join Category c5 on e.hrStatusId = c5.id and c5.isActive=true and c5.isDeleted = false
+        where (coalesce(:#{#searchModel.name},null) is null or lower(e.fullName) like concat('%',lower(:#{#searchModel.fullName}),'%'))
+        and (coalesce(:#{#searchModel.code},null) is null or lower(e.code) like concat('%',lower(:#{#searchModel.code}),'%'))
+        and e.isDeleted = false
+    """
+    )
+    override fun search(searchModel: SearchModel, pageable: Pageable): Page<EmployeeDTO>
+}

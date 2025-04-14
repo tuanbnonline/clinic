@@ -9,6 +9,6 @@ class UserRole(
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     override var id: Long?,
     var userId: Long? = null,
-    var roleId: String? = null,
+    var roleId: Long? = null,
 ) : ICategory {
 }
