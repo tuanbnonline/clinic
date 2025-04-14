@@ -10,6 +10,6 @@ import vn.vietlife.adminservice.business.category.entity.ICategory
 @NoRepositoryBean
 interface ICategoryRepository<T : ICategory> : JpaRepository<T, Long> {
 
-    fun search(searchModel: SearchModel, pageable: Pageable): Page<T>
+    fun search(searchModel: SearchModel, pageable: Pageable): Page<out Any>
 
 }

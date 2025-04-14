@@ -9,7 +9,15 @@ class Service(
     var codeAccounting: String? = null,
     var codeMoh: String? = null,
     var codeVnIns: String? = null,
+    var codeVnInsPrice: String? = null,
+    var shortName: String? = null,
+    var vnInsName: String? = null,
     var serviceGroupId: Long? = null,
     var serviceGroupCode: String? = null,
+    var unit: Long? = null,
+    var onTheSpot: Boolean? = null,
+    var typeProcedureSurgery: Long? = null,
+    var timeProcess: Int? = null,
+    var scope: Scope? = null,
 ) : ACategory(), ICategoryCanDelete {
 }
