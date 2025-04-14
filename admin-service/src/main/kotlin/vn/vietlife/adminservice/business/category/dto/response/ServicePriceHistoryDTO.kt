@@ -1,5 +1,6 @@
 package vn.vietlife.adminservice.business.category.dto.response
 
+import vn.vietlife.adminservice.business.category.entity.ServicePriceHistory
 import java.io.Serializable
 import java.time.LocalDateTime
 
@@ -19,5 +20,31 @@ data class ServicePriceHistoryDTO(
     var typePriceId: Long? = null,
     var typePriceName: String? = null,
     var price: Double? = null,
+    var siteId: Long? = null,
+    var siteName: String? = null,
     var version: Long? = null
-) : Serializable
+) : Serializable {
+    constructor(
+        c: ServicePriceHistory,
+        cspName: String?,
+        serviceName: String?,
+        typePriceName: String?,
+        siteName: String?
+    ) : this(
+        createdAt = c.createdAt,
+        createdBy = c.createdBy,
+        lastUpdateAt = c.lastUpdateAt,
+        lastUpdateBy = c.lastUpdateBy,
+        id = c.id,
+        cspId = c.cspId,
+        cspName = cspName,
+        serviceId = c.serviceId,
+        serviceName = serviceName,
+        typePriceId = c.typePriceId,
+        typePriceName = typePriceName,
+        price = c.price,
+        siteId = c.siteId,
+        siteName = siteName,
+        version = c.version,
+    )
+}

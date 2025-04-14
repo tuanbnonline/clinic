@@ -14,7 +14,13 @@ interface StorageRepository : ICategoryRepository<Storage> {
 
     @Query(
         """
-        select c from Storage c
+        select new vn.vietlife.adminservice.business.category.dto.response.StorageDTO(
+            c,s.fullName,c1.name,d.name
+        )
+        from Storage c
+            left join Site s on c.siteId = s.id and s.isDeleted = false and s.isActive = true
+            left join Category c1 on c1.id = c.areaId and c1.isDeleted = false and c1.isActive = true
+            left join Department d on d.id = c.departmentId and d.isDeleted = false and d.isActive = true
         where (coalesce(:#{#searchModel.name},null) is null or lower(c.name) like concat('%',lower(:#{#searchModel.name}),'%'))
         and (coalesce(:#{#searchModel.code},null) is null or lower(c.code) like concat('%',lower(:#{#searchModel.code}),'%'))
         and c.isDeleted = false

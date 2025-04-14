@@ -13,7 +13,10 @@ interface EmployeePartnerOrgRepository : ICategoryRepository<EmployeePartnerOrg>
 
     @Query(
         """
-        select c from EmployeePartnerOrg c
+        select new vn.vietlife.adminservice.business.category.dto.response.EmployeePartnerOrgDTO(
+            c,'partnerName','orgName','specName'
+        )
+        from EmployeePartnerOrg c
         where (coalesce(:#{#searchModel.name},null) is null or lower(c.name) like concat('%',lower(:#{#searchModel.name}),'%'))
         and (coalesce(:#{#searchModel.code},null) is null or lower(c.code) like concat('%',lower(:#{#searchModel.code}),'%'))
         and c.isDeleted = false

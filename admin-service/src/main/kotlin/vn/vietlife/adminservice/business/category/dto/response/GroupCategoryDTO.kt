@@ -1,5 +1,6 @@
 package vn.vietlife.adminservice.business.category.dto.response
 
+import vn.vietlife.adminservice.business.category.entity.GroupCategory
 import java.io.Serializable
 import java.time.LocalDateTime
 
@@ -20,4 +21,20 @@ data class GroupCategoryDTO(
     var orderNum: Int? = 0,
     var parentId: Long? = null,
     var parentName: String? = null
-) : Serializable
+) : Serializable {
+    constructor(c: GroupCategory, parentName: String?) : this(
+        createdAt = c.createdAt,
+        createdBy = c.createdBy,
+        lastUpdateAt = c.lastUpdateAt,
+        lastUpdateBy = c.lastUpdateBy,
+        id = c.id,
+        code = c.code,
+        name = c.name,
+        description = c.description,
+        isActive = c.isActive,
+        isDeleted = c.isDeleted,
+        orderNum = c.orderNum,
+        parentId = c.parentId,
+        parentName = parentName,
+    )
+}

@@ -11,7 +11,10 @@ interface MedicineRepository : ICategoryRepository<Medicine> {
 
     @Query(
         """
-        select c from Medicine c
+        select new vn.vietlife.adminservice.business.category.dto.response.MedicineDTO(
+            c,'','','','','','','','',''
+        ) 
+        from Medicine c
         where (coalesce(:#{#searchModel.code},null) is null or lower(c.name) like concat('%',lower(:#{#searchModel.name}),'%'))
         and (coalesce(:#{#searchModel.code},null) is null or lower(c.code) like concat('%',lower(:#{#searchModel.code}),'%'))
         and c.isDeleted = false

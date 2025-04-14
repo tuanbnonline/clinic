@@ -13,7 +13,12 @@ interface UserSiteRepository : ICategoryRepository<UserSite> {
 
     @Query(
         """
-        select c from UserSite c
+        select new vn.vietlife.adminservice.business.category.dto.response.UserSiteDTO(
+            us,u.fullName,s.fullName
+        )
+        from UserSite us
+            left join User u on us.userId = u.id and u.isActive=true and u.isDeleted=false
+            left join Site s on us.siteId = s.id and s.isActive=true and s.isDeleted=false
     """
     )
     override fun search(searchModel: SearchModel, pageable: Pageable): Page<UserSiteDTO>

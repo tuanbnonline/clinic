@@ -1,5 +1,6 @@
 package vn.vietlife.adminservice.business.category.dto.response
 
+import vn.vietlife.adminservice.business.category.entity.EmployeeSpecialty
 import java.io.Serializable
 import java.time.LocalDateTime
 
@@ -13,7 +14,20 @@ data class EmployeeSpecialtyDTO(
     var lastUpdateBy: String? = null,
     var id: Long? = null,
     var employeeId: Long? = null,
-    var employeeName: Long? = null,
+    var employeeName: String? = null,
     var specialtyId: Long? = null,
-    var specialtyName: Long? = null,
-) : Serializable
+    var specialtyName: String? = null,
+) : Serializable {
+    constructor(c: EmployeeSpecialty, employeeName: String?, specialtyName: String) : this(
+        createdAt = c.createdAt,
+        createdBy = c.createdBy,
+        lastUpdateAt = c.lastUpdateAt,
+        lastUpdateBy = c.lastUpdateBy,
+        id = c.id,
+        employeeId = c.employeeId,
+        employeeName = employeeName,
+        specialtyId = c.specialtyId,
+        specialtyName = specialtyName,
+    ) {
+    }
+}

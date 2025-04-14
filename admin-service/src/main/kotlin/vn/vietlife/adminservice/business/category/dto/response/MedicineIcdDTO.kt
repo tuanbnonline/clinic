@@ -20,10 +20,36 @@ data class MedicineIcdDTO(
     var isDeleted: Boolean = false,
     var orderNum: Int? = 0,
     var medicineId: Long? = null,
-    var medicineName: Long? = null,
+    var medicineName: String? = null,
     var icdGroup: Long? = null,
-    var icdGroupName: Long? = null,
+    var icdGroupName: String? = null,
     var icd: Long? = null,
-    var icdName: Long? = null,
+    var icdName: String? = null,
     var type: MedicineIcd.Type? = null
-) : Serializable
+) : Serializable {
+    constructor(
+        c: MedicineIcd,
+        medicineName: String?,
+        icdGroupName: String?,
+        icdName: String?
+    ) : this(
+        createdAt = c.createdAt,
+        createdBy = c.createdBy,
+        lastUpdateAt = c.lastUpdateAt,
+        lastUpdateBy = c.lastUpdateBy,
+        id = c.id,
+        code = c.code,
+        name = c.name,
+        description = c.description,
+        isActive = c.isActive,
+        isDeleted = c.isDeleted,
+        orderNum = c.orderNum,
+        medicineId = c.medicineId,
+        medicineName = medicineName,
+        icdGroup = c.icdGroup,
+        icdGroupName = icdGroupName,
+        icd = c.icd,
+        icdName = icdName,
+        type = c.type,
+    )
+}

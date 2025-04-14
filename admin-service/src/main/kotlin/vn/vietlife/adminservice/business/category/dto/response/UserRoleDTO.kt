@@ -1,5 +1,6 @@
 package vn.vietlife.adminservice.business.category.dto.response
 
+import vn.vietlife.adminservice.business.category.entity.UserRole
 import java.io.Serializable
 
 /**
@@ -8,7 +9,15 @@ import java.io.Serializable
 data class UserRoleDTO(
     var id: Long? = null,
     var userId: Long? = null,
-    var userName: Long? = null,
+    var userName: String? = null,
     var roleId: Long? = null,
     var roleName: String? = null,
-) : Serializable
+) : Serializable {
+    constructor(c: UserRole, userName: String?, roleName: String?) : this(
+        id = c.id,
+        userId = c.userId,
+        userName = userName,
+        roleId = c.roleId,
+        roleName = roleName,
+    )
+}

@@ -13,10 +13,14 @@ interface ServiceGroupRepository : ICategoryRepository<ServiceGroup> {
 
     @Query(
         """
-        select d from ServiceGroup d
-        where (coalesce(:#{#searchModel.name},null) is null or lower(d.name) like concat('%',lower(:#{#searchModel.name}),'%'))
-        and (coalesce(:#{#searchModel.code},null) is null or lower(d.code) like concat('%',lower(:#{#searchModel.code}),'%'))
-        and d.isDeleted = false
+        select new vn.vietlife.adminservice.business.category.dto.response.ServiceGroupDTO(
+            sg,c1.name
+        ) 
+        from ServiceGroup sg
+            left join Category c1 on sg.typeId = c1.id and c1.isActive = true and c1.isDeleted = false
+        where (coalesce(:#{#searchModel.name},null) is null or lower(sg.name) like concat('%',lower(:#{#searchModel.name}),'%'))
+        and (coalesce(:#{#searchModel.code},null) is null or lower(sg.code) like concat('%',lower(:#{#searchModel.code}),'%'))
+        and sg.isDeleted = false
     """
     )
     override fun search(searchModel: SearchModel, pageable: Pageable): Page<ServiceGroupDTO>

@@ -12,6 +12,9 @@ interface IcdRepository : ICategoryRepository<Icd> {
     @Query(
         """
         select c from Icd c
+        where (coalesce(:#{#searchModel.name},null) is null or lower(c.name) like concat('%',lower(:#{#searchModel.name}),'%'))
+        and (coalesce(:#{#searchModel.code},null) is null or lower(c.code) like concat('%',lower(:#{#searchModel.code}),'%'))
+        and c.isDeleted = false
     """
     )
     override fun search(searchModel: SearchModel, pageable: Pageable): Page<IcdDTO>

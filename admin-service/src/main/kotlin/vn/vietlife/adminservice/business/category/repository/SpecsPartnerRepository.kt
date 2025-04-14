@@ -13,7 +13,10 @@ interface SpecsPartnerRepository : ICategoryRepository<SpecsPartner> {
 
     @Query(
         """
-        select c from SpecsPartner c
+        select new vn.vietlife.adminservice.business.category.dto.response.SpecsPartnerDTO(
+            c,'specName'
+        )
+        from SpecsPartner c
         where (coalesce(:#{#searchModel.name},null) is null or lower(c.name) like concat('%',lower(:#{#searchModel.name}),'%'))
         and (coalesce(:#{#searchModel.code},null) is null or lower(c.code) like concat('%',lower(:#{#searchModel.code}),'%'))
         and c.isDeleted = false

@@ -1,5 +1,6 @@
 package vn.vietlife.adminservice.business.category.dto.response
 
+import vn.vietlife.adminservice.business.category.entity.ServiceTestdetail
 import java.io.Serializable
 import java.time.LocalDateTime
 
@@ -27,4 +28,27 @@ data class ServiceTestdetailDTO(
     var femaleMaxValue: Double? = null,
     var childMinValue: Double? = null,
     var childMaxValue: Double? = null
-) : Serializable
+) : Serializable {
+    constructor(c: ServiceTestdetail) : this(
+        createdAt = c.createdAt,
+        createdBy = c.createdBy,
+        lastUpdateAt = c.lastUpdateAt,
+        lastUpdateBy = c.lastUpdateBy,
+        id = c.id,
+        code = c.code,
+        name = c.name,
+        description = c.description,
+        isActive = c.isActive,
+        isDeleted = c.isDeleted,
+        orderNum = c.orderNum,
+        serviceId = c.serviceId,
+        parameterCode = c.parameterCode,
+        unit = c.unit,
+        maleMinValue = c.maleMinValue,
+        maleMaxValue = c.maleMaxValue,
+        femaleMinValue = c.femaleMinValue,
+        femaleMaxValue = c.femaleMaxValue,
+        childMinValue = c.childMinValue,
+        childMaxValue = c.childMaxValue,
+    )
+}

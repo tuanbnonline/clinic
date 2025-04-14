@@ -1,5 +1,6 @@
 package vn.vietlife.adminservice.business.category.dto.response
 
+import vn.vietlife.adminservice.business.category.entity.Site
 import java.io.Serializable
 import java.time.LocalDateTime
 
@@ -28,4 +29,28 @@ data class SiteDTO(
     var email: String? = null,
     var faxNumber: String? = null,
     var phoneNumber: String? = null
-) : Serializable
+) : Serializable {
+    constructor(c: Site, siteTypeName: String?, areaName: String?) : this(
+        createdAt = c.createdAt,
+        createdBy = c.createdBy,
+        lastUpdateAt = c.lastUpdateAt,
+        lastUpdateBy = c.lastUpdateBy,
+        id = c.id,
+        code = c.code,
+        name = c.name,
+        description = c.description,
+        isActive = c.isActive,
+        isDeleted = c.isDeleted,
+        orderNum = c.orderNum,
+        siteTypeId = c.siteTypeId,
+        siteTypeName = siteTypeName,
+        areaId = c.areaId,
+        areaName = areaName,
+        fullName = c.fullName,
+        documentName = c.documentName,
+        fullAdd = c.fullAdd,
+        email = c.email,
+        faxNumber = c.faxNumber,
+        phoneNumber = c.phoneNumber,
+    )
+}

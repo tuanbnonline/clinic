@@ -1,5 +1,6 @@
 package vn.vietlife.adminservice.business.category.dto.response
 
+import vn.vietlife.adminservice.business.category.entity.Storage
 import java.io.Serializable
 import java.time.LocalDateTime
 
@@ -27,4 +28,27 @@ data class StorageDTO(
     var areaName: String? = null,
     var departmentId: Long? = null,
     var departmentName: String? = null
-) : Serializable
+) : Serializable {
+    constructor(c: Storage, siteName: String?, areaName: String?, departmentName: String?) : this(
+        createdAt = c.createdAt,
+        createdBy = c.createdBy,
+        lastUpdateAt = c.lastUpdateAt,
+        lastUpdateBy = c.lastUpdateBy,
+        id = c.id,
+        code = c.code,
+        name = c.name,
+        description = c.description,
+        isActive = c.isActive,
+        isDeleted = c.isDeleted,
+        orderNum = c.orderNum,
+        siteId = c.siteId,
+        siteName = siteName,
+        storageType = c.storageType,
+        storageGroup = c.storageGroup,
+        isBuy = c.isBuy,
+        areaId = c.areaId,
+        areaName = areaName,
+        departmentId = c.departmentId,
+        departmentName = departmentName,
+    )
+}

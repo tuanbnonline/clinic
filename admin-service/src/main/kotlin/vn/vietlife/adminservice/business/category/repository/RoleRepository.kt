@@ -13,10 +13,14 @@ interface RoleRepository : ICategoryRepository<Role> {
 
     @Query(
         """
-        select c from Role c
-        where (coalesce(:#{#searchModel.name},null) is null or lower(c.name) like concat('%',lower(:#{#searchModel.name}),'%'))
-        and (coalesce(:#{#searchModel.code},null) is null or lower(c.code) like concat('%',lower(:#{#searchModel.code}),'%'))
-        and c.isDeleted = false
+        select new vn.vietlife.adminservice.business.category.dto.response.RoleDTO(
+            r, s.name
+        )
+        from Role r
+            left join Site s on r.siteId = s.id and s.isActive = true and s.isDeleted = false
+        where (coalesce(:#{#searchModel.name},null) is null or lower(r.name) like concat('%',lower(:#{#searchModel.name}),'%'))
+        and (coalesce(:#{#searchModel.code},null) is null or lower(r.code) like concat('%',lower(:#{#searchModel.code}),'%'))
+        and r.isDeleted = false
     """
     )
     override fun search(searchModel: SearchModel, pageable: Pageable): Page<RoleDTO>

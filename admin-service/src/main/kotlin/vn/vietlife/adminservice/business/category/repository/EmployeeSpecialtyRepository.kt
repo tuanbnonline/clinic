@@ -14,7 +14,11 @@ interface EmployeeSpecialtyRepository : ICategoryRepository<EmployeeSpecialty> {
 
     @Query(
         """
-        select c from EmployeeSpecialty c
+        select new vn.vietlife.adminservice.business.category.dto.response.EmployeeSpecialtyDTO(
+            c, e.name, "specialtyName"
+        )
+        from EmployeeSpecialty c
+            left join Employee e on c.employeeId = e.id and e.isActive = true and e.isDeleted = false
     """
     )
     override fun search(searchModel: SearchModel, pageable: Pageable): Page<EmployeeSpecialtyDTO>

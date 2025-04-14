@@ -1,5 +1,6 @@
 package vn.vietlife.adminservice.business.category.dto.response
 
+import vn.vietlife.adminservice.business.category.entity.ServiceGroup
 import java.io.Serializable
 import java.time.LocalDateTime
 
@@ -20,4 +21,22 @@ data class ServiceGroupDTO(
     var orderNum: Int? = 0,
     var typeId: Long? = null,
     var typeName: String? = null
-) : Serializable
+) : Serializable {
+    constructor(c: ServiceGroup, typeName: String?) : this(
+        createdAt = c.createdAt,
+        createdBy = c.createdBy,
+        lastUpdateAt = c.lastUpdateAt,
+        lastUpdateBy = c.lastUpdateBy,
+        id = c.id,
+        code = c.code,
+        name = c.name,
+        description = c.description,
+        isActive = c.isActive,
+        isDeleted = c.isDeleted,
+        orderNum = c.orderNum,
+        typeId = c.typeId,
+        typeName = typeName,
+    ) {
+
+    }
+}

@@ -11,7 +11,9 @@ interface ActiveIngredientRepository : ICategoryRepository<ActiveIngredient> {
 
     @Query(
         """
-        select c from ActiveIngredient c
+        select new vn.vietlife.adminservice.business.category.dto.response.ActiveIngredientDTO(c,'active',m.name)
+        from ActiveIngredient c
+            left join Medicine m on m.id = c.medicineId and m.isDeleted = false and m.isActive = true
     """
     )
     override fun search(searchModel: SearchModel, pageable: Pageable): Page<ActiveIngredientDTO>

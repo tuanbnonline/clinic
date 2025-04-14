@@ -1,5 +1,6 @@
 package vn.vietlife.adminservice.business.category.dto.response
 
+import vn.vietlife.adminservice.business.category.entity.User
 import java.io.Serializable
 import java.time.LocalDateTime
 
@@ -26,4 +27,26 @@ data class UserDTO(
     var type: String? = null,
     var deptId: Long? = null,
     var deptName: String? = null
-) : Serializable
+) : Serializable {
+    constructor(c: User, deptName: String?) : this(
+        createdAt = c.createdAt,
+        createdBy = c.createdBy,
+        lastUpdateAt = c.lastUpdateAt,
+        lastUpdateBy = c.lastUpdateBy,
+        id = c.id,
+        code = c.code,
+        name = c.name,
+        description = c.description,
+        isActive = c.isActive,
+        isDeleted = c.isDeleted,
+        orderNum = c.orderNum,
+        username = c.username,
+        fullName = c.fullName,
+        password = c.password,
+        email = c.email,
+        phone = c.phone,
+        type = c.type,
+        deptId = c.deptId,
+        deptName = deptName,
+    )
+}

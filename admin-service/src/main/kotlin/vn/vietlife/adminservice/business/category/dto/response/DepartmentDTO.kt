@@ -28,7 +28,7 @@ data class DepartmentDTO(
     var nameEn: String? = null,
     var nameShort: String? = null,
     var parentId: Long? = null,
-    var parentName: Long? = null,
+    var parentName: String? = null,
     var path: String? = null,
     var managerId: Long? = null,
     var managerName: String? = null,
@@ -39,7 +39,7 @@ data class DepartmentDTO(
         siteName: String?,
         blockName: String?,
         typeName: String?,
-        parentName: Long?,
+        parentName: String?,
         managerName: String?
     ) : this(
         createdAt = c.createdAt,

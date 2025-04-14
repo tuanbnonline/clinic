@@ -29,4 +29,27 @@ data class EmployeePartnerSaleDTO(
     var facilityId: Long? = null,
     var facilityName: String? = null,
     var status: EmployeePartnerSale.Status? = null
-) : Serializable
+) : Serializable {
+    constructor(c: EmployeePartnerSale, partnerName: String?, employeeName: String?, facilityName: String?) : this(
+        createdAt = c.createdAt,
+        createdBy = c.createdBy,
+        lastUpdateAt = c.lastUpdateAt,
+        lastUpdateBy = c.lastUpdateBy,
+        id = c.id,
+        code = c.code,
+        name = c.name,
+        description = c.description,
+        isActive = c.isActive,
+        isDeleted = c.isDeleted,
+        orderNum = c.orderNum,
+        partnerId = c.partnerId,
+        partnerName = partnerName,
+        employeeId = c.employeeId,
+        employeeName = employeeName,
+        startDate = c.startDate,
+        endDate = c.endDate,
+        facilityId = c.facilityId,
+        facilityName = facilityName,
+        status = c.status,
+    )
+}

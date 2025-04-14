@@ -1,5 +1,6 @@
 package vn.vietlife.adminservice.business.category.dto.response
 
+import vn.vietlife.adminservice.business.category.entity.MedicineType
 import java.io.Serializable
 import java.time.LocalDateTime
 
@@ -18,4 +19,18 @@ data class MedicineTypeDTO(
     var isActive: Boolean = true,
     var isDeleted: Boolean = false,
     var orderNum: Int? = 0
-) : Serializable
+) : Serializable {
+    constructor(c: MedicineType) : this(
+        createdAt = c.createdAt,
+        createdBy = c.createdBy,
+        lastUpdateAt = c.lastUpdateAt,
+        lastUpdateBy = c.lastUpdateBy,
+        id = c.id,
+        code = c.code,
+        name = c.name,
+        description = c.description,
+        isActive = c.isActive,
+        isDeleted = c.isDeleted,
+        orderNum = c.orderNum,
+    )
+}

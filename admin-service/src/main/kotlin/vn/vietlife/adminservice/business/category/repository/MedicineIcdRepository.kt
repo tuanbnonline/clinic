@@ -11,7 +11,13 @@ interface MedicineIcdRepository : ICategoryRepository<MedicineIcd> {
 
     @Query(
         """
-        select c from MedicineIcd c
+        select new vn.vietlife.adminservice.business.category.dto.response.MedicineIcdDTO(
+            c,m.name,ig.name,i.name
+        )
+        from MedicineIcd c
+            left join Medicine m on c.medicineId = m.id and m.isActive = true and m.isDeleted = false
+            left join IcdGroup ig on ig.id = c.icdGroup and ig.isActive=true and ig.isDeleted = false
+            left join Icd i on i.id = c.icd and ig.isActive=true and ig.isDeleted = false
         where (coalesce(:#{#searchModel.code},null) is null or lower(c.name) like concat('%',lower(:#{#searchModel.name}),'%'))
         and (coalesce(:#{#searchModel.code},null) is null or lower(c.code) like concat('%',lower(:#{#searchModel.code}),'%'))
         and c.isDeleted = false

@@ -1,5 +1,6 @@
 package vn.vietlife.adminservice.business.category.dto.response
 
+import vn.vietlife.adminservice.business.category.entity.ServiceDept
 import java.io.Serializable
 import java.time.LocalDateTime
 
@@ -28,4 +29,35 @@ data class ServiceDeptDTO(
     var areaName: String? = null,
     var deptId: Long? = null,
     var deptName: String? = null,
-) : Serializable
+) : Serializable {
+    constructor(
+        c: ServiceDept,
+        siteName: String?,
+        groupServiceName: String?,
+        serviceName: String?,
+        areaName: String?,
+        deptName: String?
+    ) : this(
+        createdAt = c.createdAt,
+        createdBy = c.createdBy,
+        lastUpdateAt = c.lastUpdateAt,
+        lastUpdateBy = c.lastUpdateBy,
+        id = c.id,
+        code = c.code,
+        name = c.name,
+        description = c.description,
+        isActive = c.isActive,
+        isDeleted = c.isDeleted,
+        orderNum = c.orderNum,
+        siteId = c.siteId,
+        siteName = siteName,
+        groupServiceId = c.groupServiceId,
+        groupServiceName = groupServiceName,
+        serviceId = c.serviceId,
+        serviceName = serviceName,
+        areaId = c.areaId,
+        areaName = areaName,
+        deptId = c.deptId,
+        deptName = deptName,
+    )
+}
