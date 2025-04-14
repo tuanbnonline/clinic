@@ -1,5 +1,6 @@
 package vn.vietlife.adminservice.business.category.dto.response
 
+import vn.vietlife.adminservice.business.category.entity.CustomerPriceService
 import java.io.Serializable
 
 /**
@@ -7,7 +8,14 @@ import java.io.Serializable
  */
 data class CustomerPriceServiceDTO(
     var id: Long? = null,
-    var customerTypeName: Long? = null,
+    var customerTypeName: String? = null,
     var priceType: Long? = null,
-    var priceTypeName: Long? = null
-) : Serializable
+    var priceTypeName: String? = null
+) : Serializable {
+    constructor(c: CustomerPriceService, customerTypeName: String?, priceTypeName: String?) : this(
+        id = c.id,
+        customerTypeName = customerTypeName,
+        priceType = c.priceType,
+        priceTypeName = priceTypeName,
+    )
+}

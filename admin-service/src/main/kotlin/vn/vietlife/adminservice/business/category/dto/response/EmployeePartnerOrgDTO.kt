@@ -1,5 +1,6 @@
 package vn.vietlife.adminservice.business.category.dto.response
 
+import vn.vietlife.adminservice.business.category.entity.EmployeePartnerOrg
 import java.io.Serializable
 import java.time.LocalDateTime
 
@@ -25,4 +26,29 @@ data class EmployeePartnerOrgDTO(
     var orgName: String? = null,
     var specId: Long? = null,
     var specName: String? = null
-) : Serializable
+) : Serializable {
+    constructor(
+        c: EmployeePartnerOrg,
+        partnerName: String?,
+        orgName: String?,
+        specName: String?,
+    ) : this(
+        createdAt = c.createdAt,
+        createdBy = c.createdBy,
+        lastUpdateAt = c.lastUpdateAt,
+        lastUpdateBy = c.lastUpdateBy,
+        id = c.id,
+        code = c.code,
+        name = c.name,
+        description = c.description,
+        isActive = c.isActive,
+        isDeleted = c.isDeleted,
+        orderNum = c.orderNum,
+        partnerId = c.partnerId,
+        partnerName = partnerName,
+        orgId = c.orgId,
+        orgName = orgName,
+        specId = c.specId,
+        specName = specName,
+    )
+}

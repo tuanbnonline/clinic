@@ -4,6 +4,7 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.adminservice.business.category.dto.SearchModel
+import vn.vietlife.adminservice.business.category.dto.response.MedicineTypeDTO
 import vn.vietlife.adminservice.business.category.entity.MedicineType
 
 interface MedicineTypeRepository : ICategoryRepository<MedicineType> {
@@ -16,6 +17,6 @@ interface MedicineTypeRepository : ICategoryRepository<MedicineType> {
         and c.isDeleted = false
     """
     )
-    override fun search(searchModel: SearchModel, pageable: Pageable): Page<MedicineType>
+    override fun search(searchModel: SearchModel, pageable: Pageable): Page<MedicineTypeDTO>
 
 }

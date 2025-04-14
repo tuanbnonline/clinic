@@ -1,5 +1,6 @@
 package vn.vietlife.adminservice.business.category.dto.response
 
+import vn.vietlife.adminservice.business.category.entity.Employee
 import java.io.Serializable
 import java.time.Instant
 import java.time.LocalDateTime
@@ -21,7 +22,7 @@ data class EmployeeDTO(
     var orderNum: Int? = 0,
     var fullName: String? = null,
     var genderId: Long? = null,
-    var genderName: Long? = null,
+    var genderName: String? = null,
     var dateOfBirth: Instant? = null,
     var siteId: Long? = null,
     var siteName: String? = null,
@@ -38,4 +39,47 @@ data class EmployeeDTO(
     var hrGroupName: String? = null,
     var hrStatusId: Long? = null,
     var hrStatusName: String? = null,
-) : Serializable
+) : Serializable {
+    constructor(
+        c: Employee,
+        genderName: String?,
+        siteName: String?,
+        departmentName: String?,
+        positionName: String?,
+        educationLevelName: String?,
+        hrGroupName: String?,
+        hrStatusName: String?
+    ) : this(
+        createdAt = c.createdAt,
+        createdBy = c.createdBy,
+        lastUpdateAt = c.lastUpdateAt,
+        lastUpdateBy = c.lastUpdateBy,
+        id = c.id,
+        code = c.code,
+        name = c.name,
+        description = c.description,
+        isActive = c.isActive,
+        isDeleted = c.isDeleted,
+        orderNum = c.orderNum,
+        fullName = c.fullName,
+        genderId = c.genderId,
+        genderName = genderName,
+        dateOfBirth = c.dateOfBirth,
+        siteId = c.siteId,
+        siteName = siteName,
+        departmentId = c.departmentId,
+        departmentName = departmentName,
+        positionId = c.positionId,
+        positionName = positionName,
+        educationLevelId = c.educationLevelId,
+        educationLevelName = educationLevelName,
+        phone = c.phone,
+        emailPersonal = c.emailPersonal,
+        dateOfWork = c.dateOfWork,
+        hrGroupId = c.hrGroupId,
+        hrGroupName = hrGroupName,
+        hrStatusId = c.hrStatusId,
+        hrStatusName = hrStatusName,
+    ) {
+    }
+}

@@ -24,7 +24,7 @@ data class DepartmentDTO(
     var blockId: Long? = null,
     var blockName: String? = null,
     var typeId: Long? = null,
-    var typeName: Long? = null,
+    var typeName: String? = null,
     var nameEn: String? = null,
     var nameShort: String? = null,
     var parentId: Long? = null,
@@ -33,4 +33,39 @@ data class DepartmentDTO(
     var managerId: Long? = null,
     var managerName: String? = null,
     var status: Department.Status? = null
-) : Serializable
+) : Serializable {
+    constructor(
+        c: Department,
+        siteName: String?,
+        blockName: String?,
+        typeName: String?,
+        parentName: Long?,
+        managerName: String?
+    ) : this(
+        createdAt = c.createdAt,
+        createdBy = c.createdBy,
+        lastUpdateAt = c.lastUpdateAt,
+        lastUpdateBy = c.lastUpdateBy,
+        id = c.id,
+        code = c.code,
+        name = c.name,
+        description = c.description,
+        isActive = c.isActive,
+        isDeleted = c.isDeleted,
+        orderNum = c.orderNum,
+        siteId = c.siteId,
+        siteName = siteName,
+        blockId = c.blockId,
+        blockName = blockName,
+        typeId = c.typeId,
+        typeName = typeName,
+        nameEn = c.nameEn,
+        nameShort = c.nameShort,
+        parentId = c.parentId,
+        parentName = parentName,
+        path = c.path,
+        managerId = c.managerId,
+        managerName = managerName,
+        status = c.status,
+    )
+}

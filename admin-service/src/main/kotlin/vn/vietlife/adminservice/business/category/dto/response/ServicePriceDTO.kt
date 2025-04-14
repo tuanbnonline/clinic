@@ -1,5 +1,6 @@
 package vn.vietlife.adminservice.business.category.dto.response
 
+import vn.vietlife.adminservice.business.category.entity.ServicePrice
 import java.io.Serializable
 import java.time.Instant
 import java.time.LocalDateTime
@@ -23,4 +24,23 @@ data class ServicePriceDTO(
     var siteName: String? = null,
     var date: Instant? = null,
     var docNum: String? = null
-) : Serializable
+) : Serializable {
+    constructor(sp: ServicePrice, siteName: String?) : this(
+        createdAt = sp.createdAt,
+        createdBy = sp.createdBy,
+        lastUpdateAt = sp.lastUpdateAt,
+        lastUpdateBy = sp.lastUpdateBy,
+        id = sp.id,
+        code = sp.code,
+        name = sp.name,
+        description = sp.description,
+        isActive = sp.isActive,
+        isDeleted = sp.isDeleted,
+        orderNum = sp.orderNum,
+        siteId = sp.siteId,
+        siteName = siteName,
+        date = sp.date,
+        docNum = sp.docNum,
+    ) {
+    }
+}

@@ -5,6 +5,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import vn.vietlife.adminservice.business.category.dto.SearchModel
+import vn.vietlife.adminservice.business.category.dto.response.ServiceGroupDTO
 import vn.vietlife.adminservice.business.category.entity.ServiceGroup
 
 @Repository
@@ -18,5 +19,5 @@ interface ServiceGroupRepository : ICategoryRepository<ServiceGroup> {
         and d.isDeleted = false
     """
     )
-    override fun search(searchModel: SearchModel, pageable: Pageable): Page<ServiceGroup>
+    override fun search(searchModel: SearchModel, pageable: Pageable): Page<ServiceGroupDTO>
 }

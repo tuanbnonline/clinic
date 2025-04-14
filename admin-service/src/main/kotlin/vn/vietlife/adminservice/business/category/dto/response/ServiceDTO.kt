@@ -1,6 +1,7 @@
 package vn.vietlife.adminservice.business.category.dto.response
 
 import vn.vietlife.adminservice.business.category.entity.Scope
+import vn.vietlife.adminservice.business.category.entity.Service
 import java.io.Serializable
 import java.time.LocalDateTime
 
@@ -35,4 +36,36 @@ data class ServiceDTO(
     var typeProcedureSurgeryName: String? = null,
     var timeProcess: Int? = null,
     var scope: Scope? = null
-) : Serializable
+) : Serializable {
+    constructor(s: Service, serviceGroupName: String?, unitName: String?, typeProcedureSurgeryName: String?) : this(
+        createdAt = s.createdAt,
+        createdBy = s.createdBy,
+        lastUpdateAt = s.lastUpdateAt,
+        lastUpdateBy = s.lastUpdateBy,
+        id = s.id,
+        code = s.code,
+        name = s.name,
+        description = s.description,
+        isActive = s.isActive,
+        isDeleted = s.isDeleted,
+        orderNum = s.orderNum,
+        codeAccounting = s.codeAccounting,
+        codeMoh = s.codeMoh,
+        codeVnIns = s.codeVnIns,
+        codeVnInsPrice = s.codeVnInsPrice,
+        shortName = s.shortName,
+        vnInsName = s.vnInsName,
+        serviceGroupId = s.serviceGroupId,
+        serviceGroupName = serviceGroupName,
+        serviceGroupCode = s.serviceGroupCode,
+        unit = s.unit,
+        unitName = unitName,
+        onTheSpot = s.onTheSpot,
+        typeProcedureSurgery = s.typeProcedureSurgery,
+        typeProcedureSurgeryName = typeProcedureSurgeryName,
+        timeProcess = s.timeProcess,
+        scope = s.scope,
+    ) {
+
+    }
+}
