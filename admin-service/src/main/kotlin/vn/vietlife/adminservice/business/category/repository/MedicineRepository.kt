@@ -12,12 +12,21 @@ interface MedicineRepository : ICategoryRepository<Medicine> {
     @Query(
         """
         select new vn.vietlife.adminservice.business.category.dto.response.MedicineDTO(
-            c,'','','','','','','','',''
+            m,mt.name,mg.name,c1.name,c2.name,'',c4.name,c5.name,c6.name,c7.name
         ) 
-        from Medicine c
-        where (coalesce(:#{#searchModel.code},null) is null or lower(c.name) like concat('%',lower(:#{#searchModel.name}),'%'))
-        and (coalesce(:#{#searchModel.code},null) is null or lower(c.code) like concat('%',lower(:#{#searchModel.code}),'%'))
-        and c.isDeleted = false
+        from Medicine m
+            left join MedicineType mt on mt.id = m.medType and mt.isActive = true and mt.isDeleted = false
+            left join MedicineGroup mg on mg.id = m.medGroup and mg.isActive = true and mg.isDeleted = false
+            left join Category c1 on c1.id = m.manufacturer and c1.isActive = true and c1.isDeleted = false
+            left join Category c2 on c2.id = m.national and c2.isActive = true and c2.isDeleted = false
+            
+            left join Category c4 on c4.id = m.unitStorageId and c4.isActive = true and c4.isDeleted = false
+            left join Category c5 on c5.id = m.unitUseId and c5.isActive = true and c5.isDeleted = false
+            left join Category c6 on c6.id = m.dosageFormsId and c6.isActive = true and c6.isDeleted = false
+            left join Category c7 on c7.id = m.pharmaPreparation and c7.isActive = true and c7.isDeleted = false
+        where (coalesce(:#{#searchModel.code},null) is null or lower(m.name) like concat('%',lower(:#{#searchModel.name}),'%'))
+        and (coalesce(:#{#searchModel.code},null) is null or lower(m.code) like concat('%',lower(:#{#searchModel.code}),'%'))
+        and m.isDeleted = false
     """
     )
     override fun search(searchModel: SearchModel, pageable: Pageable): Page<MedicineDTO>
