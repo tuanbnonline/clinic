@@ -14,11 +14,13 @@ interface ServicePriceHistoryRepository : ICategoryRepository<ServicePriceHistor
     @Query(
         """
         select new vn.vietlife.adminservice.business.category.dto.response.ServicePriceHistoryDTO(
-            c,'csp',s.name,'typePriceName',si.fullName
+            c,sp.name,s.name,c1.name,si.fullName
         ) 
         from ServicePriceHistory c
             left join Service s on c.serviceId = s.id and s.isActive = true and s.isDeleted = false
             left join Site si on si.id = c.siteId and si.isActive = true and si.isDeleted = false
+            left join ServicePrice sp on c.cspId = sp.id and sp.isActive = true and sp.isDeleted = false
+            left join Category c1 on c1.id = c.typePriceId and c1.isActive = true and c1.isDeleted = false
     """
     )
     override fun search(searchModel: SearchModel, pageable: Pageable): Page<ServicePriceHistoryDTO>

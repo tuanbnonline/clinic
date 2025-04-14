@@ -14,7 +14,7 @@ interface SpecsPartnerRepository : ICategoryRepository<SpecsPartner> {
     @Query(
         """
         select new vn.vietlife.adminservice.business.category.dto.response.SpecsPartnerDTO(
-            c,'specName'
+            c,c.name
         )
         from SpecsPartner c
         where (coalesce(:#{#searchModel.name},null) is null or lower(c.name) like concat('%',lower(:#{#searchModel.name}),'%'))
