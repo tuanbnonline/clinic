@@ -12,10 +12,10 @@ class Patient(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,
-    var site: String,
-    var code: String,
-    var resource: Int,
-    var fullName: String,
+    var site: String? = null,
+    var code: String? = null,
+    var resource: Int? = null,
+    var fullName: String? = null,
     var fullNameEn: String? = null,
     var dateOfBirth: LocalDate? = null,
     var yearOfBirth: Long? = null,
@@ -41,7 +41,7 @@ class Patient(
     var isDeath: Boolean = false,
     var isBlackList: Boolean = false,
     var dateOfFirst: LocalDateTime? = null,
-    var isActive: Boolean = true,
-    var isDeleted: Boolean = false,
+    var isActive: Boolean? = true,
+    var isDeleted: Boolean? = false,
 ) : BaseEntity() {
 }

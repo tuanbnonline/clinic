@@ -20,8 +20,11 @@ class PatientService(
     private val seqGenerateTableService: SeqGenerateTableService,
 ) {
     fun createPatient(dto: RegisterDTO): Patient {
-        val patient = modelMapper.map(dto.primary, Patient::class.java)
-        return patientRepository.save(patient.apply { code = generateCode() })
+        val patient = Patient().apply {
+            modelMapper.map(dto.primary, this)
+            code = generateCode()
+        }
+        return patientRepository.save(patient)
     }
 
     fun findById(id: Long): Patient {

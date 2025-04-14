@@ -26,12 +26,12 @@ interface CategoryRepository : ICategoryRepository<Category> {
     @Query(
         """
         select c from Category c 
-            join GroupCategory gc on c.groupId = gc.id
+            join GroupCategory gc on c.groupCode = gc.code
         where (coalesce(:#{#searchModel.groupCode},null) is null or :#{#searchModel.groupCode} = gc.code )
         and c.isDeleted = false
         and c.isActive = true
-        and gc.isActive = true
         and gc.isDeleted = false
+        and gc.isActive = true
     """
     )
     fun searchDetail(searchModel: CategorySearchModel, pageable: Pageable): Page<Category>

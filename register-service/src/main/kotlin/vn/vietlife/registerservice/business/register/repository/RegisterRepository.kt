@@ -12,21 +12,30 @@ interface RegisterRepository : JpaRepository<Register, Long> {
 
     @Query(
         """
-        select new vn.vietlife.registerservice.business.register.dto.RegisterResponse(r,p,'gender')
-        from Register r
-            join Patient p on r.patientId = p.id
+        select 
+            r.code as registerCode,
+            p.code as patientCode,
+            p.full_name as fullName,
+            'gender' as gender,
+            p.date_of_birth as dateOfBirth,
+            r.register_date as registerDate,
+            p.address as address,
+            r.create_by as createBy
+        from register.his_register r
+            join register.his_patient p on r.patient_id = p.id
         where 
-            (coalesce(:#{#searchModel.fullName},null) is null or p.fullName like concat('%',lower(:#{#searchModel.fullName}),'%') )
+            (coalesce(:#{#searchModel.fullName},null) is null or p.full_name like concat('%',lower(:#{#searchModel.fullName}),'%') )
         and (coalesce(:#{#searchModel.registerCode},null) is null or r.code like concat('%',lower(:#{#searchModel.registerCode}),'%') )
         and (coalesce(:#{#searchModel.patientCode},null) is null or p.code like concat('%',lower(:#{#searchModel.patientCode}),'%') )
-        and (coalesce(:#{#searchModel.registerDateFromDate},null) is null or r.registerDate >= :#{#searchModel.registerDateFromDate} )
-        and (coalesce(:#{#searchModel.registerDateToDate},null) is null or r.registerDate <= :#{#searchModel.registerDateToDate} )
-        and (coalesce(:#{#searchModel.statusId},null) is null or r.statusId = :#{#searchModel.statusId} )
-        and r.isDeleted = false
-        and r.isActive = true
-        and p.isDeleted = false
-        and p.isActive = true
-    """
+        and (coalesce(:#{#searchModel.registerDateFromDate},null) is null or r.register_date >= :#{#searchModel.registerDateFromDate} )
+        and (coalesce(:#{#searchModel.registerDateToDate},null) is null or r.register_date <= :#{#searchModel.registerDateToDate} )
+        and (coalesce(:#{#searchModel.statusId},null) is null or r.status_id = :#{#searchModel.statusId} )
+        and r.is_deleted = false
+        and r.is_active = true
+        and p.is_deleted = false
+        and p.is_active = true
+    """,
+        nativeQuery = true
     )
     fun search(searchModel: RegisterSearchModel, pageable: Pageable): Page<RegisterResponse>
 }

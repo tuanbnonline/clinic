@@ -13,8 +13,14 @@ class PatientRelativesService(
     private val patientRelativesRepository: PatientRelativesRepository,
     private val modelMapper: ModelMapper,
 ) {
-    fun createPatientRelatives(dto: RegisterDTO, patientId: Long): PatientRelatives {
-        val patientRelatives = modelMapper.map(dto.moreInfo, PatientRelatives::class.java)
-        return patientRelativesRepository.save(patientRelatives.apply { this.patientId = patientId })
+    fun createPatientRelatives(dto: RegisterDTO, patientId: Long): PatientRelatives? {
+        if (dto.moreInfo?.relFullName.isNullOrBlank()) {
+            return null
+        }
+
+        val patientRelatives = PatientRelatives(patientId = patientId).apply {
+            modelMapper.map(dto.moreInfo, this)
+        }
+        return patientRelativesRepository.save(patientRelatives)
     }
 }

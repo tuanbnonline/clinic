@@ -4,6 +4,7 @@ import org.springframework.context.annotation.Primary
 import org.springframework.web.multipart.MultipartFile
 import java.io.Serializable
 import java.time.LocalDate
+import java.time.LocalDateTime
 
 /**
  * DTO for {@link vn.vietlife.registerservice.business.register.entity.Register}
@@ -30,7 +31,7 @@ data class RegisterDTO(
 
 
         //Register
-        var registerDate: LocalDate? = null,
+        var registerDate: LocalDateTime? = null,
         var registerType: Long? = null,
         var requestType: Long? = null,
         var resourceVisit: Long? = null,
