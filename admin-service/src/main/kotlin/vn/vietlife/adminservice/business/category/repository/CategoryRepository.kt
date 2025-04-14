@@ -30,7 +30,7 @@ interface CategoryRepository : ICategoryRepository<Category> {
     @Query(
         """
         select c from Category c 
-            join GroupCategory gc on c.groupCode = gc.code
+            join GroupCategory gc on c.groupId = gc.id
         where (coalesce(:#{#searchModel.groupCode},null) is null or :#{#searchModel.groupCode} = gc.code )
         and c.isDeleted = false
         and c.isActive = true
