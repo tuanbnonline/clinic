@@ -15,7 +15,7 @@ interface StorageRepository : ICategoryRepository<Storage> {
     @Query(
         """
         select new vn.vietlife.adminservice.business.category.dto.response.StorageDTO(
-            c,s.fullName,c1.name,d.name
+            c,s.name,c1.name,d.name
         )
         from Storage c
             left join Site s on c.siteId = s.id and s.isDeleted = false and s.isActive = true

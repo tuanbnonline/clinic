@@ -16,6 +16,7 @@ class Service(
     var serviceGroupCode: String? = null,
     var unit: Long? = null,
     var onTheSpot: Boolean? = null,
+    var testParameter: Boolean? = null,
     var typeProcedureSurgery: Long? = null,
     var timeProcess: Int? = null,
     var scope: Scope? = null,

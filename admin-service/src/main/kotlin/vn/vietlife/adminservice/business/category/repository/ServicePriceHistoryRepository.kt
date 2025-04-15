@@ -2,6 +2,7 @@ package vn.vietlife.adminservice.business.category.repository
 
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
+import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import vn.vietlife.adminservice.business.category.dto.SearchModel
@@ -9,7 +10,7 @@ import vn.vietlife.adminservice.business.category.dto.response.ServicePriceHisto
 import vn.vietlife.adminservice.business.category.entity.ServicePriceHistory
 
 @Repository
-interface ServicePriceHistoryRepository : ICategoryRepository<ServicePriceHistory> {
+interface ServicePriceHistoryRepository : JpaRepository<ServicePriceHistory, String> {
 
     @Query(
         """
@@ -23,5 +24,5 @@ interface ServicePriceHistoryRepository : ICategoryRepository<ServicePriceHistor
             left join Category c1 on c1.id = c.typePriceId and c1.isActive = true and c1.isDeleted = false
     """
     )
-    override fun search(searchModel: SearchModel, pageable: Pageable): Page<ServicePriceHistoryDTO>
+    fun search(searchModel: SearchModel, pageable: Pageable): Page<ServicePriceHistoryDTO>
 }
