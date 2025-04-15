@@ -14,17 +14,50 @@ interface DepartmentRepository : ICategoryRepository<Department> {
     @Query(
         """
         select new vn.vietlife.adminservice.business.category.dto.response.DepartmentDTO(
-            d,s.fullName, c1.name, c2.name, d2.name,'manager'    
+            d, s.fullName, c1.name, c2.name, d2.name, e.fullName    
         )
         from Department d
             left join Site s on s.id = d.siteId and s.isDeleted = false and s.isActive = true
             left join Category c1 on c1.id = d.blockId and c1.isActive = true and c1.isDeleted = false
             left join Category c2 on c2.id = d.typeId and c2.isActive = true and c2.isDeleted = false 
             left join Department d2 on d.parentId = d2.id and d2.isActive = true and d2.isDeleted = false
+            left join Employee e on d.managerId = e.id and e.isActive = true and e.isDeleted = false
         where (coalesce(:#{#searchModel.name},null) is null or lower(d.name) like concat('%',lower(:#{#searchModel.name}),'%'))
         and (coalesce(:#{#searchModel.code},null) is null or lower(d.code) like concat('%',lower(:#{#searchModel.code}),'%'))
-        and d.isDeleted = false
+        and d.isDeleted = false and d.isActive = true
     """
     )
     override fun search(searchModel: SearchModel, pageable: Pageable): Page<DepartmentDTO>
+
+    @Query(
+        """
+        select new vn.vietlife.adminservice.business.category.dto.response.DepartmentDTO(
+            d, s.fullName, c1.name, c2.name, d2.name, e.fullName    
+        )
+        from Department d
+            left join Site s on s.id = d.siteId and s.isDeleted = false and s.isActive = true
+            left join Category c1 on c1.id = d.blockId and c1.isActive = true and c1.isDeleted = false
+            left join Category c2 on c2.id = d.typeId and c2.isActive = true and c2.isDeleted = false 
+            left join Department d2 on d.parentId = d2.id and d2.isActive = true and d2.isDeleted = false
+            left join Employee e on d.managerId = e.id and e.isActive = true and e.isDeleted = false
+        where d.siteId = :siteId and d.isDeleted = false and d.isActive = true
+    """
+    )
+    fun findBySite(siteId: Long): List<DepartmentDTO>
+
+    @Query(
+        """
+        select new vn.vietlife.adminservice.business.category.dto.response.DepartmentDTO(
+            d, s.fullName, c1.name, c2.name, d2.name, e.fullName    
+        )
+        from Department d
+            left join Site s on s.id = d.siteId and s.isDeleted = false and s.isActive = true
+            left join Category c1 on c1.id = d.blockId and c1.isActive = true and c1.isDeleted = false
+            left join Category c2 on c2.id = d.typeId and c2.isActive = true and c2.isDeleted = false 
+            left join Department d2 on d.parentId = d2.id and d2.isActive = true and d2.isDeleted = false
+            left join Employee e on d.managerId = e.id and e.isActive = true and e.isDeleted = false
+        where d.parentId = :parentId and d.isDeleted = false and d.isActive = true
+    """
+    )
+    fun findByParent(parentId: Long): List<DepartmentDTO>
 }
