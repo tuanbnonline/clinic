@@ -15,7 +15,7 @@ class ServicePriceDetailController(
 ) {
 
     @GetMapping("/search")
-    fun search(request: SearchServicePriceDetailRequestDTO, pageable: Pageable): BaseResponse {
+    fun search(request: SearchServicePriceDetailRequestDTO, pageable: Pageable = Pageable.unpaged()): BaseResponse {
         return BaseResponse(servicePriceDetailService.search(request, pageable))
     }
 }

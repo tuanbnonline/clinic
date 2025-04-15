@@ -1,7 +1,6 @@
 package vn.vietlife.adminservice.business.category.service.impl
 
 import com.fasterxml.jackson.databind.ObjectMapper
-import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.adminservice.business.category.dto.request.SearchServicePriceDetailRequestDTO
@@ -13,7 +12,14 @@ class ServicePriceDetailService(
     private val repository: ServicePriceDetailRepository,
     private val objectMapper: ObjectMapper
 ) {
-    fun search(dto: SearchServicePriceDetailRequestDTO, pageable: Pageable): Page<ServicePriceDetailFullDTO> {
-        return repository.search(dto, pageable)
+    fun search(
+        dto: SearchServicePriceDetailRequestDTO,
+        pageable: Pageable
+    ): Map<Long?, Map<Long?, ServicePriceDetailFullDTO>> {
+        val rs = repository.searchFull(dto, pageable).content
+        return rs.groupBy { it.serviceId }
+            .mapValues { (_, list) ->
+                list.associateBy { it.typePriceId }
+            }
     }
 }
