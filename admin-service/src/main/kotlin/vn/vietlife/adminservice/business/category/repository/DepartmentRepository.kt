@@ -14,7 +14,7 @@ interface DepartmentRepository : ICategoryRepository<Department> {
     @Query(
         """
         select new vn.vietlife.adminservice.business.category.dto.response.DepartmentDTO(
-            d,s.fullName, c1.name, c2.name, d2.name,'manager'    
+            d,s.name, c1.name, c2.name, d2.name,'manager'    
         )
         from Department d
             left join Site s on s.id = d.siteId and s.isDeleted = false and s.isActive = true

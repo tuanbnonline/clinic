@@ -14,7 +14,7 @@ interface UserSiteRepository : ICategoryRepository<UserSite> {
     @Query(
         """
         select new vn.vietlife.adminservice.business.category.dto.response.UserSiteDTO(
-            us,u.fullName,s.fullName
+            us,u.fullName,s.name
         )
         from UserSite us
             left join User u on us.userId = u.id and u.isActive=true and u.isDeleted=false

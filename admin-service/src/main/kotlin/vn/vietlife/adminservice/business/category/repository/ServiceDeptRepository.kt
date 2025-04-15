@@ -14,7 +14,7 @@ interface ServiceDeptRepository : ICategoryRepository<ServiceDept> {
     @Query(
         """
         select new vn.vietlife.adminservice.business.category.dto.response.ServiceDeptDTO(
-            sd,s.fullName,sg.name,sv.name,c1.name,d.name
+            sd,s.name,sg.name,sv.name,c1.name,d.name
         )
         from ServiceDept sd 
             left join Site s on sd.siteId = s.id and s.isActive = true and s.isDeleted = false

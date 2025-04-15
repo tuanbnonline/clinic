@@ -2,18 +2,19 @@ package vn.vietlife.adminservice.business.category.repository
 
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
+import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
-import vn.vietlife.adminservice.business.category.dto.SearchModel
-import vn.vietlife.adminservice.business.category.dto.response.ServicePriceDetailDTO
+import vn.vietlife.adminservice.business.category.dto.request.SearchServicePriceDetailRequestDTO
+import vn.vietlife.adminservice.business.category.dto.response.ServicePriceDetailFullDTO
 import vn.vietlife.adminservice.business.category.entity.ServicePriceDetail
 
 @Repository
-interface ServicePriceDetailRepository : ICategoryRepository<ServicePriceDetail> {
+interface ServicePriceDetailRepository : JpaRepository<ServicePriceDetail, String> {
 
     @Query(
         """
-        select new vn.vietlife.adminservice.business.category.dto.response.ServicePriceDetailDTO(
+        select new vn.vietlife.adminservice.business.category.dto.response.ServicePriceDetailFullDTO(
             c,'csp',s.name,'typePriceName',si.fullName
         )
         from ServicePriceDetail c
@@ -21,5 +22,5 @@ interface ServicePriceDetailRepository : ICategoryRepository<ServicePriceDetail>
             left join Site si on si.id = c.siteId and si.isActive = true and si.isDeleted = false
     """
     )
-    override fun search(searchModel: SearchModel, pageable: Pageable): Page<ServicePriceDetailDTO>
+    fun search(searchModel: SearchServicePriceDetailRequestDTO, pageable: Pageable): Page<ServicePriceDetailFullDTO>
 }
