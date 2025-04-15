@@ -7,8 +7,8 @@ import vn.vietlife.utils.audit.BaseEntity
 @Table(name = "sys_service_price_detail")
 class ServicePriceDetail(
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    override var id: Long? = null,
+    @GeneratedValue(strategy = GenerationType.UUID)
+    var id: String? = null,
     var cspId: Long? = null,
     var serviceId: Long? = null,
     var typePriceId: Long? = null,
@@ -16,5 +16,5 @@ class ServicePriceDetail(
     var siteId: Long? = null,
     @Version
     var version: Long? = null,
-) : BaseEntity(), ICategory {
+) : BaseEntity() {
 }

@@ -13,7 +13,7 @@ interface ServicePriceRepository : ICategoryRepository<ServicePrice> {
 
     @Query(
         """
-        select new vn.vietlife.adminservice.business.category.dto.response.ServicePriceDTO(sp, s.fullName)
+        select new vn.vietlife.adminservice.business.category.dto.response.ServicePriceDTO(sp, s.name)
         from ServicePrice sp
             left join Site s on sp.siteId = s.id and s.isActive = true and s.isDeleted = false
         where (coalesce(:#{#searchModel.name},null) is null or lower(sp.name) like concat('%',lower(:#{#searchModel.name}),'%'))

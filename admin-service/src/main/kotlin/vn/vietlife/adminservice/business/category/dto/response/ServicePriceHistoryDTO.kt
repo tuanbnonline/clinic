@@ -12,7 +12,7 @@ data class ServicePriceHistoryDTO(
     var createdBy: String? = null,
     var lastUpdateAt: LocalDateTime? = null,
     var lastUpdateBy: String? = null,
-    var id: Long? = null,
+    var id: String? = null,
     var cspId: Long? = null,
     var cspName: String? = null,
     var serviceId: Long? = null,

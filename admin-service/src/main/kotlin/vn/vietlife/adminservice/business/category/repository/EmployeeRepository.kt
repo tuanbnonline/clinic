@@ -14,7 +14,7 @@ interface EmployeeRepository : ICategoryRepository<Employee> {
     @Query(
         """
         select new vn.vietlife.adminservice.business.category.dto.response.EmployeeDTO(
-            e,c1.name,s.fullName,p.name,c2.name,c3.name,c4.name,c5.name
+            e,c1.name,s.name,p.name,c2.name,c3.name,c4.name,c5.name
         ) 
         from Employee e
             left join Category c1 on e.genderId = c1.id and c1.isActive = true and c1.isDeleted = false
