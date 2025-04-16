@@ -22,4 +22,7 @@ class ServicePriceDetailService(
                 list.associateBy { it.typePriceId }
             }
     }
+//    fun searchDetail(dto: SearchServicePriceDetailRequestDTO,pageable: Pageable): Page<ServicePriceDetailFullDTO> {
+//        return repository.searchDetail(dto, pageable)
+//    }
 }

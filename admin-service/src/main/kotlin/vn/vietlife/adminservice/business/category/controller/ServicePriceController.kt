@@ -2,8 +2,8 @@ package vn.vietlife.adminservice.business.category.controller
 
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.adminservice.business.category.dto.request.ServicePriceRequestDTO
-import vn.vietlife.adminservice.business.category.entity.ServicePrice
 import vn.vietlife.adminservice.business.category.service.impl.ServicePriceService
+import vn.vietlife.utils.payload.BaseResponse
 
 @RestController
 @RequestMapping("/api/v1/service-price")
@@ -11,16 +11,28 @@ class ServicePriceController(
     val servicePriceService: ServicePriceService,
 ) {
     @PostMapping
-    fun createServicePrice(@ModelAttribute servicePrice: ServicePriceRequestDTO): ServicePrice {
-        return servicePriceService.create(servicePrice)
+    fun createServicePrice(@ModelAttribute servicePrice: ServicePriceRequestDTO): BaseResponse {
+        return BaseResponse(servicePriceService.create(servicePrice))
     }
 
-    @PutMapping("{id}")
+    @PutMapping("/{id}")
     fun updateServicePrice(
-        @PathVariable id: String,
+        @PathVariable id: Long,
         @ModelAttribute servicePrice: ServicePriceRequestDTO,
-    ): ServicePrice {
-        return servicePriceService.create(servicePrice)
+    ): BaseResponse {
+        return BaseResponse(servicePriceService.update(id, servicePrice))
+    }
+
+    @DeleteMapping("/{id}")
+    fun deleteServicePrice(
+        @PathVariable id: Long,
+    ): BaseResponse {
+        return BaseResponse(servicePriceService.delete(id))
+    }
+
+    @GetMapping("/{id}")
+    fun getServicePrice(@PathVariable id: Long): BaseResponse {
+        return BaseResponse(servicePriceService.findById(id))
     }
 
 }
