@@ -15,7 +15,7 @@ data class ServicePriceDetailRequestDTO(
                 ServicePriceDetail(
                     cspId = this.cspId,
                     serviceId = serviceId,
-                    version = this.version,
+                    version = (this.version ?: 0) + 1,
                     siteId = this.siteId,
                     price = price,
                     typePriceId = typePriceId

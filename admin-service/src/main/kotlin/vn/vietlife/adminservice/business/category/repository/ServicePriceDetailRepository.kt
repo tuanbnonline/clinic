@@ -3,6 +3,7 @@ package vn.vietlife.adminservice.business.category.repository
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
+import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import vn.vietlife.adminservice.business.category.dto.request.SearchServicePriceDetailRequestDTO
@@ -54,4 +55,18 @@ interface ServicePriceDetailRepository : JpaRepository<ServicePriceDetail, Strin
         """, nativeQuery = true
     )
     fun searchFull(searchModel: SearchServicePriceDetailRequestDTO, pageable: Pageable): Page<ServicePriceDetailFullDTO>
+
+    @Modifying
+    @Query(
+        """
+        INSERT INTO sys_service_price_history (id,csp_id, service_id, version, site_id, price, type_price_id)
+        SELECT gen_random_uuid(),csp_id, service_id, version, site_id, price, type_price_id FROM sys_service_price_detail
+        """,
+        nativeQuery = true,
+    )
+    fun saveHistoryServicePriceDetail()
+
+    fun findFirstByCspId(cspId: Long): ServicePriceDetail?
+
+
 }
