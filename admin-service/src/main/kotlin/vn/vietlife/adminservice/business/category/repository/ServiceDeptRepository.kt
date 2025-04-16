@@ -28,4 +28,6 @@ interface ServiceDeptRepository : ICategoryRepository<ServiceDept> {
     """
     )
     override fun search(searchModel: SearchModel, pageable: Pageable): Page<ServiceDeptDTO>
+
+    fun deleteAllByDeptId(deptId: Long)
 }

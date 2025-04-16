@@ -2,6 +2,7 @@ package vn.vietlife.adminservice.business.category.service.impl
 
 import com.fasterxml.jackson.databind.ObjectMapper
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.entity.ServiceDept
 import vn.vietlife.adminservice.business.category.repository.ServiceDeptRepository
@@ -10,8 +11,19 @@ import vn.vietlife.adminservice.business.category.service.ACategoryService
 @Service
 class ServiceDeptService(
     repository: ServiceDeptRepository,
-    objectMapper: ObjectMapper
+    objectMapper: ObjectMapper,
+    private val serviceDeptRepository: ServiceDeptRepository,
 ) : ACategoryService<ServiceDept>(repository, objectMapper) {
     override val categoryType: CategoryType
         get() = CategoryType.SERVICE_DEPT
+
+    fun deleteByDept(deptId: Long) = serviceDeptRepository.deleteAllByDeptId(deptId)
+
+    fun saveServiceDepts(serviceDepts: List<ServiceDept>) = serviceDeptRepository.saveAll(serviceDepts)
+
+    @Transactional
+    fun save(deptId: Long, serviceDepts: List<ServiceDept>): MutableList<ServiceDept> {
+        deleteByDept(deptId)
+        return saveServiceDepts(serviceDepts)
+    }
 }
