@@ -6,9 +6,9 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.registerservice.business.register.dto.RegisterResponse
 import vn.vietlife.registerservice.business.register.dto.RegisterSearchModel
-import vn.vietlife.registerservice.business.register.entity.Register
+import vn.vietlife.registerservice.business.register.entity.RegisterEntity
 
-interface RegisterRepository : JpaRepository<Register, Long> {
+interface RegisterRepository : JpaRepository<RegisterEntity, Long> {
 
     @Query(
         """

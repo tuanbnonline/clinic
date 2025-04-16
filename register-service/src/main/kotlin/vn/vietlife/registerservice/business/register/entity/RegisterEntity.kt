@@ -5,7 +5,7 @@ import java.time.LocalDateTime
 
 @Entity
 @Table(name = "his_register")
-class Register(
+class RegisterEntity(
 
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
