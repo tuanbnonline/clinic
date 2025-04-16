@@ -35,4 +35,9 @@ class ServicePriceController(
         return BaseResponse(servicePriceService.findById(id))
     }
 
+    @PostMapping("/{id}/approve")
+    fun approveServicePrice(@PathVariable id: Long): BaseResponse {
+        return BaseResponse(servicePriceService.approve(id))
+    }
+
 }

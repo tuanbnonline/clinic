@@ -1,6 +1,7 @@
 package vn.vietlife.adminservice.business.category.dto.request
 
 import vn.vietlife.adminservice.business.category.entity.ServicePriceDetail
+import vn.vietlife.adminservice.business.category.entity.ServicePriceDetailTemp
 
 data class ServicePriceDetailRequestDTO(
     //priceMatrix[serviceId][priceTypeId] = price
@@ -13,6 +14,21 @@ data class ServicePriceDetailRequestDTO(
         return priceMatrix.flatMap { (serviceId, typePriceMap) ->
             typePriceMap.map { (typePriceId, price) ->
                 ServicePriceDetail(
+                    cspId = this.cspId,
+                    serviceId = serviceId,
+                    version = (this.version ?: 0) + 1,
+                    siteId = this.siteId,
+                    price = price,
+                    typePriceId = typePriceId
+                )
+            }
+        }
+    }
+
+    fun toServicePriceDetailTemp(): List<ServicePriceDetailTemp> {
+        return priceMatrix.flatMap { (serviceId, typePriceMap) ->
+            typePriceMap.map { (typePriceId, price) ->
+                ServicePriceDetailTemp(
                     cspId = this.cspId,
                     serviceId = serviceId,
                     version = (this.version ?: 0) + 1,

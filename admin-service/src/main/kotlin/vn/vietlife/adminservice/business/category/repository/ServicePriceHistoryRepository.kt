@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import vn.vietlife.adminservice.business.category.dto.SearchModel
+import vn.vietlife.adminservice.business.category.dto.request.SearchServicePriceDetailRequestDTO
 import vn.vietlife.adminservice.business.category.dto.response.ServicePriceHistoryDTO
 import vn.vietlife.adminservice.business.category.entity.ServicePriceHistory
 
@@ -25,4 +26,36 @@ interface ServicePriceHistoryRepository : JpaRepository<ServicePriceHistory, Str
     """
     )
     fun search(searchModel: SearchModel, pageable: Pageable): Page<ServicePriceHistoryDTO>
+
+
+    @Query(
+        """
+        select sph.id as id,
+           sph.csp_id as cspId,
+           'cspName' as cspName,
+           sv.id as serviceId,
+           sv.code as serviceCode,
+           sv.name as serviceName,
+           unit.name as unitName,
+           priceType.id as typePriceId,
+           priceType.name as typePriceName,
+           sph.price as price
+        from sys_service sv
+        join sys_service_group sg 
+            on sv.service_group_id = sg.id 
+            and sg.is_deleted = false 
+            and sg.is_active = true 
+            and (coalesce(:#{#searchModel.groupServiceId},null) is null or sg.id = :#{#searchModel.groupServiceId})
+        join sys_category priceType on true
+        join sys_group_category gc on priceType.group_id = gc.id and gc.code = 'PRICE_TYPE'
+        join sys_service_price_history sph 
+            on sph.service_id = sv.id 
+            and sph.type_price_id = priceType.id
+            and (coalesce(:#{#searchModel.cspId},null) is null or sph.csp_id = :#{#searchModel.groupServiceId})
+        left join sys_category unit on sv.unit = unit.id and unit.is_active = true and unit.is_deleted = false
+    """, nativeQuery = true
+    )
+    fun searchFull(searchModel: SearchServicePriceDetailRequestDTO, pageable: Pageable): Page<ServicePriceHistory>
+
+
 }

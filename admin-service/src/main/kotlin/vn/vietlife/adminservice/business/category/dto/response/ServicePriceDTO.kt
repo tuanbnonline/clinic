@@ -30,8 +30,9 @@ data class ServicePriceDTO(
     var stateName: String? = null,
     var attachmentId: Long? = null,
     var attachmentPath: String? = null,
+    var version: Long? = null,
 ) : Serializable {
-    constructor(sp: ServicePrice, siteName: String?) : this(
+    constructor(sp: ServicePrice, siteName: String?, stateName: String?) : this(
         createdAt = sp.createdAt,
         createdBy = sp.createdBy,
         lastUpdateAt = sp.lastUpdateAt,
@@ -47,6 +48,10 @@ data class ServicePriceDTO(
         siteName = siteName,
         date = sp.date,
         docNum = sp.docNum,
+        priceType = sp.priceType,
+        state = sp.state,
+        stateName = stateName,
+        version = sp.version,
     ) {
     }
 }

@@ -12,7 +12,8 @@ import vn.vietlife.adminservice.business.category.service.ACategoryService
 
 @Service
 class ServicePriceService(
-    repository: ServicePriceRepository,
+    override val repository: ServicePriceRepository,
+    private val servicePriceDetailTempService: ServicePriceDetailTempService,
     objectMapper: ObjectMapper,
     private val modelMapper: ModelMapper
 ) : ACategoryService<ServicePrice>(repository, objectMapper) {
@@ -21,9 +22,11 @@ class ServicePriceService(
 
     fun create(dto: ServicePriceRequestDTO): ServicePrice {
         //TODO: xu ly file
+        val currentVersion = repository.findCurrentVersion()
         val servicePrice = ServicePrice().apply {
             modelMapper.map(dto, this)
             id = null
+            version = currentVersion + 1
         }
         return repository.save(servicePrice)
     }
@@ -43,5 +46,24 @@ class ServicePriceService(
                 isDeleted = true
                 repository.save(this)
             }
+    }
+
+    fun approve(id: Long): Boolean {
+        //Chuyen trang thai hien tai
+        //TODO: 81 la id cua trang thai da phe duyet
+        findById(id).apply {
+            this.state = 81
+            repository.save(this)
+        }
+        //Copy bang temp -> detail voi co csp = id
+        //Luu xong bao detail luu tiep vao bang history
+        servicePriceDetailTempService.transferToDetailAndHistory(id)
+
+        return true
+
+    }
+
+    private fun transferTempToDetail(cspId: Long) {
+
     }
 }

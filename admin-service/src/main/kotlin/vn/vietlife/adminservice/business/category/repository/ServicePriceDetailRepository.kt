@@ -50,7 +50,6 @@ interface ServicePriceDetailRepository : JpaRepository<ServicePriceDetail, Strin
         join sys_service_price_detail spd 
             on spd.service_id = sv.id 
             and spd.type_price_id = priceType.id 
-            and (coalesce(:#{#searchModel.cspId},null) is null or spd.csp_id = :#{#searchModel.cspId})
         left join sys_category unit on sv.unit = unit.id and unit.is_active = true and unit.is_deleted = false
         """, nativeQuery = true
     )
