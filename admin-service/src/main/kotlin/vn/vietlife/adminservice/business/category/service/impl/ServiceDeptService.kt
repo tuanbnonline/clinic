@@ -17,6 +17,8 @@ class ServiceDeptService(
     override val categoryType: CategoryType
         get() = CategoryType.SERVICE_DEPT
 
+    fun findAllDeletedFalse() = serviceDeptRepository.findAllByDeletedFalse()
+
     fun deleteByDept(deptId: Long) = serviceDeptRepository.deleteAllByDeptId(deptId)
 
     fun saveServiceDepts(serviceDepts: List<ServiceDept>) = serviceDeptRepository.saveAll(serviceDepts)
