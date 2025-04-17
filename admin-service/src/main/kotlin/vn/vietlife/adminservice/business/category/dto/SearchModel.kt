@@ -1,6 +1,7 @@
 package vn.vietlife.adminservice.business.category.dto
 
 data class SearchModel(
+    var keyword: String? = null,
     var name: String? = null,
     var code: String? = null,
     var fullName: String? = null,

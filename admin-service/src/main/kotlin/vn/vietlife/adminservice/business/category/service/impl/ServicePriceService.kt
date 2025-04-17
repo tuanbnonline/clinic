@@ -2,7 +2,10 @@ package vn.vietlife.adminservice.business.category.service.impl
 
 import com.fasterxml.jackson.databind.ObjectMapper
 import org.modelmapper.ModelMapper
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
+import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.request.ServicePriceRequestDTO
 import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.entity.ServicePrice
@@ -33,6 +36,10 @@ class ServicePriceService(
             version = currentVersion + 1
         }
         return repository.save(servicePrice)
+    }
+
+    fun searchServicePrice(dto: SearchModel, pageable: Pageable): Page<out Any>? {
+        return search(dto, pageable)
     }
 
     fun update(id: Long, dto: ServicePriceRequestDTO): ServicePrice {
@@ -70,10 +77,6 @@ class ServicePriceService(
         servicePriceDetailTempService.transferToDetailAndHistory(id)
 
         return true
-
-    }
-
-    private fun transferTempToDetail(cspId: Long) {
 
     }
 }

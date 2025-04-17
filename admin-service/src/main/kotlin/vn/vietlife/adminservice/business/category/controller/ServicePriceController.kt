@@ -1,6 +1,8 @@
 package vn.vietlife.adminservice.business.category.controller
 
+import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.*
+import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.request.ServicePriceRequestDTO
 import vn.vietlife.adminservice.business.category.service.impl.ServicePriceService
 import vn.vietlife.utils.payload.BaseResponse
@@ -33,6 +35,11 @@ class ServicePriceController(
     @GetMapping("/{id}")
     fun getServicePrice(@PathVariable id: Long): BaseResponse {
         return BaseResponse(servicePriceService.findById(id))
+    }
+
+    @GetMapping("/search")
+    fun search(dto: SearchModel, pageable: Pageable): BaseResponse {
+        return BaseResponse(servicePriceService.searchServicePrice(dto, pageable))
     }
 
     @PostMapping("/{id}/approve")

@@ -19,6 +19,10 @@ interface ServicePriceRepository : ICategoryRepository<ServicePrice> {
             left join Category c1 on sp.state = c1.id and s.isActive = true and s.isDeleted = false
         where (coalesce(:#{#searchModel.name},null) is null or lower(sp.name) like concat('%',lower(:#{#searchModel.name}),'%'))
         and (coalesce(:#{#searchModel.code},null) is null or lower(sp.code) like concat('%',lower(:#{#searchModel.code}),'%'))
+        and (coalesce(:#{#searchModel.keyword},null) is null 
+                or lower(sp.docNum) like concat('%',lower(:#{#searchModel.keyword}),'%')
+                or lower(sp.description) like concat('%',lower(:#{#searchModel.keyword}),'%')
+            )
         and sp.isDeleted = false
     """
     )
