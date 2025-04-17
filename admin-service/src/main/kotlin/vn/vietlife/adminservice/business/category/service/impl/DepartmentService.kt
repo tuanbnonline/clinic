@@ -10,8 +10,12 @@ import vn.vietlife.adminservice.business.category.service.ACategoryService
 @Service
 class DepartmentService(
     repository: DepartmentRepository,
-    objectMapper: ObjectMapper
+    objectMapper: ObjectMapper,
+    private val departmentRepository: DepartmentRepository
 ) : ACategoryService<Department>(repository, objectMapper) {
     override val categoryType: CategoryType
         get() = CategoryType.DEPARTMENT
+
+    fun getBySite(siteId: Long) = departmentRepository.findBySite(siteId)
+    fun getByParent(parentId: Long) = departmentRepository.findByParent(parentId)
 }
