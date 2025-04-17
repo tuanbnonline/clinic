@@ -3,11 +3,14 @@ package vn.vietlife.registerservice.business.register.service
 import jakarta.transaction.Transactional
 import org.springframework.stereotype.Service
 import vn.vietlife.registerservice.business.register.entity.RegisterServiceEntity
+import vn.vietlife.registerservice.business.register.repository.RegisterServiceRepository
 
 @Service
 @Transactional
-class RegisterServiceService {
+class RegisterServiceService(
+    private val registerServiceRepository: RegisterServiceRepository
+) {
     fun save(registerServiceEntity: RegisterServiceEntity) : RegisterServiceEntity {
-        return registerServiceEntity
+        return registerServiceRepository.save(registerServiceEntity)
     }
 }
