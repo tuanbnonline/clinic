@@ -8,6 +8,7 @@ import vn.vietlife.adminservice.business.category.dto.CategorySearchModel
 import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.response.CategoryDTO
 import vn.vietlife.adminservice.business.category.entity.Category
+import vn.vietlife.adminservice.business.category.entity.ServicePrice
 
 @Repository
 interface CategoryRepository : ICategoryRepository<Category> {
@@ -39,4 +40,16 @@ interface CategoryRepository : ICategoryRepository<Category> {
     """
     )
     fun searchDetail(searchModel: CategorySearchModel, pageable: Pageable): Page<Category>
+
+
+    @Query(
+        """
+        select max(c.id)
+        from Category c
+            join GroupCategory gc on c.groupId = gc.id and gc.code = 'PRICE_STATE' and gc.isDeleted = false and gc.isActive = true
+        where c.code = :approveCode and c.isDeleted = false and c.isActive = true
+        
+    """
+    )
+    fun findApproveId(approveCode: String = ServicePrice.State.APPROVED.name): Long?
 }

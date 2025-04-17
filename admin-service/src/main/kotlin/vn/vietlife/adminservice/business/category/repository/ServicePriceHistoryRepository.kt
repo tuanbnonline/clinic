@@ -8,6 +8,7 @@ import org.springframework.stereotype.Repository
 import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.request.SearchServicePriceDetailRequestDTO
 import vn.vietlife.adminservice.business.category.dto.response.ServicePriceHistoryDTO
+import vn.vietlife.adminservice.business.category.dto.response.ServicePriceHistoryFullDTO
 import vn.vietlife.adminservice.business.category.entity.ServicePriceHistory
 
 @Repository
@@ -48,14 +49,17 @@ interface ServicePriceHistoryRepository : JpaRepository<ServicePriceHistory, Str
             and (coalesce(:#{#searchModel.groupServiceId},null) is null or sg.id = :#{#searchModel.groupServiceId})
         join sys_category priceType on true
         join sys_group_category gc on priceType.group_id = gc.id and gc.code = 'PRICE_TYPE'
-        join sys_service_price_history sph 
+        left join sys_service_price_history sph 
             on sph.service_id = sv.id 
             and sph.type_price_id = priceType.id
-            and (coalesce(:#{#searchModel.cspId},null) is null or sph.csp_id = :#{#searchModel.groupServiceId})
+            and (coalesce(:#{#searchModel.cspId},null) is null or sph.csp_id = :#{#searchModel.cspId})
         left join sys_category unit on sv.unit = unit.id and unit.is_active = true and unit.is_deleted = false
     """, nativeQuery = true
     )
-    fun searchFull(searchModel: SearchServicePriceDetailRequestDTO, pageable: Pageable): Page<ServicePriceHistory>
+    fun searchFull(
+        searchModel: SearchServicePriceDetailRequestDTO,
+        pageable: Pageable
+    ): Page<ServicePriceHistoryFullDTO>
 
 
 }

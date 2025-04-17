@@ -47,10 +47,10 @@ interface ServicePriceDetailTempRepository : JpaRepository<ServicePriceDetailTem
             and (coalesce(:#{#searchModel.groupServiceId},null) is null or sg.id = :#{#searchModel.groupServiceId})
         join sys_category priceType on true
         join sys_group_category gc on priceType.group_id = gc.id and gc.code = 'PRICE_TYPE'
-        join sys_service_price_detail spd 
+        left join sys_service_price_detail spd 
             on spd.service_id = sv.id 
             and spd.type_price_id = priceType.id 
-        join sys_service_price_detail_temp spdt
+        left join sys_service_price_detail_temp spdt
             on spdt.service_id = sv.id 
             and spdt.type_price_id = priceType.id 
             and (coalesce(:#{#searchModel.cspId},null) is null or spdt.csp_id = :#{#searchModel.cspId})

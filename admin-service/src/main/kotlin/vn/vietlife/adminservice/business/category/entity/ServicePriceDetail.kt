@@ -14,7 +14,6 @@ class ServicePriceDetail(
     var typePriceId: Long? = null,
     var price: Double? = null,
     var siteId: Long? = null,
-    @Version
     var version: Long? = null,
 ) : BaseEntity() {
     fun toServicePriceHistory(): ServicePriceHistory {

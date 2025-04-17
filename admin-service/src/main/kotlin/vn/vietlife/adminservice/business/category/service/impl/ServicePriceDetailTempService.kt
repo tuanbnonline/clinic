@@ -20,6 +20,9 @@ class ServicePriceDetailTempService(
     private val historyRepository: ServicePriceHistoryRepository,
 ) {
     fun save(dto: ServicePriceDetailRequestDTO): MutableList<ServicePriceDetailTemp> {
+        //Xoa het data ma co cspId = cai dang cap nhat
+        tempRepository.deleteAllByCspId(dto.cspId!!)
+
         //Chi luu data vao bang tam
         val listDetail = dto.toServicePriceDetailTemp()
         return tempRepository.saveAll(listDetail)
@@ -29,8 +32,9 @@ class ServicePriceDetailTempService(
         val getAllDetail = tempRepository.findByCspId(cspId)
         //Xao bang detail
         detailRepository.deleteAllInBatch()
+        //Save tu bang temp vao detail
         getAllDetail.forEach {
-            val detail = detailRepository.save(it.toServicePriceDetail())
+            val detail = detailRepository.save(it.toServicePriceDetail().apply { this.id = null })
             val history = historyRepository.save(detail.toServicePriceHistory())
         }
         //Xoa bang data bang temp co cspId

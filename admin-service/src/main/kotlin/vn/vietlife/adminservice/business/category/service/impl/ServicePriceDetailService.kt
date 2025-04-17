@@ -21,7 +21,7 @@ class ServicePriceDetailService(
     //Search o bang tam
     fun search(
         dto: SearchServicePriceDetailRequestDTO,
-        pageable: Pageable
+        pageable: Pageable = Pageable.unpaged()
     ): Map<Long?, Map<Long?, List<Double?>>> {
         //Lay gia hien tai o bang detail, lay gia moi o bang detail temp
         val rs = servicePriceDetailTempService.searchFull(dto, pageable).content
@@ -38,7 +38,7 @@ class ServicePriceDetailService(
         request: SearchServicePriceDetailRequestDTO,
         pageable: Pageable
     ): Map<Long?, Map<Long?, List<Double>?>> {
-        val rs = servicePriceHistoryService.searchFull(request, pageable)
+        val rs = servicePriceHistoryService.searchFull(request, pageable).content
         return rs.groupBy { it.serviceId }
             .mapValues { (_, list) ->
                 list.associate { it.typePriceId to listOf(it.price ?: 0.0) }
