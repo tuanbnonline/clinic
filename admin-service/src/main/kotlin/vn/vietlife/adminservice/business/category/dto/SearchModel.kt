@@ -8,5 +8,7 @@ data class SearchModel(
 
     //Cho danh mục group category và category
     var groupCode: String? = null,
+
+    var serviceGroupId: Long? = null,
 ) {
 }

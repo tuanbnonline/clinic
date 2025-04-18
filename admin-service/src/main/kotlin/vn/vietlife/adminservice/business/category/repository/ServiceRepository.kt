@@ -23,6 +23,7 @@ interface ServiceRepository : ICategoryRepository<Service> {
             left join Category c2 on s.typeProcedureSurgery = c2.id and c2.isActive = true and c2.isDeleted = false
         where (coalesce(:#{#searchModel.name},null) is null or lower(s.name) like concat('%',lower(:#{#searchModel.name}),'%'))
         and (coalesce(:#{#searchModel.code},null) is null or lower(s.code) like concat('%',lower(:#{#searchModel.code}),'%'))
+        and (coalesce(:#{#searchModel.serviceGroupId},null) is null or s.serviceGroupId = :#{#searchModel.serviceGroupId})
         and s.isDeleted = false
     """
     )

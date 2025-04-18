@@ -9,6 +9,7 @@ import vn.vietlife.registerservice.business.register.dto.RegisterDTO
 import vn.vietlife.registerservice.business.register.dto.RegisterResponse
 import vn.vietlife.registerservice.business.register.dto.RegisterSearchModel
 import vn.vietlife.registerservice.business.register.entity.Register
+import vn.vietlife.registerservice.business.register.exception.RegisterException
 import vn.vietlife.registerservice.business.register.exception.RegisterNotFoundException
 import vn.vietlife.registerservice.business.register.repository.RegisterRepository
 import java.time.LocalDate
@@ -28,6 +29,7 @@ class RegisterService(
 
     fun register(dto: RegisterDTO): Register {
         //save patient info
+        if (dto.primary == null) throw RegisterException("patientNull", "patient must not be null")
         val patient = patientService.createPatient(dto)
         //save patient relatives info
         patientRelativesService.createPatientRelatives(dto, patient.id!!)

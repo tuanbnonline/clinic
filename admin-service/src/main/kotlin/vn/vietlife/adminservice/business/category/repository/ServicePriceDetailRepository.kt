@@ -3,9 +3,11 @@ package vn.vietlife.adminservice.business.category.repository
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
+import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import vn.vietlife.adminservice.business.category.dto.request.SearchServicePriceDetailRequestDTO
+import vn.vietlife.adminservice.business.category.dto.response.ServicePriceDetailDTO
 import vn.vietlife.adminservice.business.category.dto.response.ServicePriceDetailFullDTO
 import vn.vietlife.adminservice.business.category.entity.ServicePriceDetail
 
@@ -14,7 +16,7 @@ interface ServicePriceDetailRepository : JpaRepository<ServicePriceDetail, Strin
 
     @Query(
         """
-        select new vn.vietlife.adminservice.business.category.dto.response.ServicePriceDetailFullDTO(
+        select new vn.vietlife.adminservice.business.category.dto.response.ServicePriceDetailDTO(
             c,'csp',s.name,'typePriceName',si.fullName
         )
         from ServicePriceDetail c
@@ -22,5 +24,49 @@ interface ServicePriceDetailRepository : JpaRepository<ServicePriceDetail, Strin
             left join Site si on si.id = c.siteId and si.isActive = true and si.isDeleted = false
     """
     )
-    fun search(searchModel: SearchServicePriceDetailRequestDTO, pageable: Pageable): Page<ServicePriceDetailFullDTO>
+    fun search(searchModel: SearchServicePriceDetailRequestDTO, pageable: Pageable): Page<ServicePriceDetailDTO>
+
+
+    @Query(
+        """
+        select spd.id as id,
+           spd.csp_id as cspId,
+           'cspName' as cspName,
+           sv.id as serviceId,
+           sv.code as serviceCode,
+           sv.name as serviceName,
+           unit.name as unitName,
+           priceType.id as typePriceId,
+           priceType.name as typePriceName,
+           spd.price as price
+        from sys_service sv
+        join sys_service_group sg 
+            on sv.service_group_id = sg.id 
+            and sg.is_deleted = false 
+            and sg.is_active = true 
+            and (coalesce(:#{#searchModel.groupServiceId},null) is null or sg.id = :#{#searchModel.groupServiceId})
+        join sys_category priceType on true
+        join sys_group_category gc on priceType.group_id = gc.id and gc.code = 'PRICE_TYPE'
+        join sys_service_price_detail spd 
+            on spd.service_id = sv.id 
+            and spd.type_price_id = priceType.id 
+            and (coalesce(:#{#searchModel.cspId},null) is null or spd.csp_id = :#{#searchModel.cspId})
+        left join sys_category unit on sv.unit = unit.id and unit.is_active = true and unit.is_deleted = false
+        """, nativeQuery = true
+    )
+    fun searchFull(searchModel: SearchServicePriceDetailRequestDTO, pageable: Pageable): Page<ServicePriceDetailFullDTO>
+
+    @Modifying
+    @Query(
+        """
+        INSERT INTO sys_service_price_history (id,csp_id, service_id, version, site_id, price, type_price_id)
+        SELECT gen_random_uuid(),csp_id, service_id, version, site_id, price, type_price_id FROM sys_service_price_detail
+        """,
+        nativeQuery = true,
+    )
+    fun saveHistoryServicePriceDetail()
+
+    fun findFirstByCspId(cspId: Long): ServicePriceDetail?
+
+
 }
