@@ -1,0 +1,44 @@
+package vn.vietlife.adminservice.business.category.service.impl
+
+import org.modelmapper.ModelMapper
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
+import org.springframework.stereotype.Service
+import vn.vietlife.adminservice.business.category.dto.request.SearchSupplierRequestDTO
+import vn.vietlife.adminservice.business.category.dto.request.SupplierContactRequestDTO
+import vn.vietlife.adminservice.business.category.dto.response.SupplierContactDTO
+import vn.vietlife.adminservice.business.category.entity.SupplierContact
+import vn.vietlife.adminservice.business.category.exception.SupplierNotFoundException
+import vn.vietlife.adminservice.business.category.repository.SupplierContactRepository
+
+@Service
+class SupplierContactService(
+    private val supplierContactRepository: SupplierContactRepository,
+    private val modelMapper: ModelMapper,
+) {
+    fun getById(id: Long): SupplierContact {
+        return supplierContactRepository.findById(id)
+            .orElseThrow { SupplierNotFoundException("notFound", "Supplier with id $id not found") }
+    }
+
+    fun search(searchModel: SearchSupplierRequestDTO, pageable: Pageable): Page<SupplierContactDTO> {
+        return supplierContactRepository.search(searchModel, pageable)
+    }
+
+    fun create(supplierContact: SupplierContactRequestDTO): SupplierContact {
+        return supplierContactRepository.save(modelMapper.map(supplierContact, SupplierContact::class.java))
+    }
+
+    fun update(id: Long, supplierContact: SupplierContactRequestDTO): SupplierContact {
+        getById(id)
+        return supplierContactRepository.save(
+            modelMapper.map(supplierContact, SupplierContact::class.java).apply { this.id = id })
+    }
+
+    fun delete(id: Long): SupplierContact {
+        return getById(id).apply {
+            this.isDeleted = true
+            supplierContactRepository.save(this)
+        }
+    }
+}

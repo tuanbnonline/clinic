@@ -14,9 +14,15 @@ class ServicePriceDetailController(
 ) {
 
     @GetMapping("/search")
-    fun search(request: SearchServicePriceDetailRequestDTO, pageable: Pageable = Pageable.unpaged()): BaseResponse {
+    fun search(request: SearchServicePriceDetailRequestDTO, pageable: Pageable): BaseResponse {
         return BaseResponse(servicePriceDetailService.search(request, pageable))
     }
+
+    @GetMapping("/history")
+    fun history(request: SearchServicePriceDetailRequestDTO, pageable: Pageable): BaseResponse {
+        return BaseResponse(servicePriceDetailService.viewHistory(request, pageable))
+    }
+
 
     @PostMapping("/save-all")
     fun saveAll(

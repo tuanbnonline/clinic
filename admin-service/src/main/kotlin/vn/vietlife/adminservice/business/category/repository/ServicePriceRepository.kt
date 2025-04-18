@@ -13,13 +13,29 @@ interface ServicePriceRepository : ICategoryRepository<ServicePrice> {
 
     @Query(
         """
-        select new vn.vietlife.adminservice.business.category.dto.response.ServicePriceDTO(sp, s.name)
+        select new vn.vietlife.adminservice.business.category.dto.response.ServicePriceDTO(sp, s.name,c1.name)
         from ServicePrice sp
             left join Site s on sp.siteId = s.id and s.isActive = true and s.isDeleted = false
+            left join Category c1 on sp.state = c1.id and s.isActive = true and s.isDeleted = false
         where (coalesce(:#{#searchModel.name},null) is null or lower(sp.name) like concat('%',lower(:#{#searchModel.name}),'%'))
         and (coalesce(:#{#searchModel.code},null) is null or lower(sp.code) like concat('%',lower(:#{#searchModel.code}),'%'))
+        and (coalesce(:#{#searchModel.keyword},null) is null 
+                or lower(sp.docNum) like concat('%',lower(:#{#searchModel.keyword}),'%')
+                or lower(sp.description) like concat('%',lower(:#{#searchModel.keyword}),'%')
+            )
         and sp.isDeleted = false
     """
     )
     override fun search(searchModel: SearchModel, pageable: Pageable): Page<ServicePriceDTO>
+
+    @Query(
+        """
+        select coalesce(max(sp.version),0)
+        from ServicePrice sp
+        where sp.isActive = true and sp.isDeleted = false
+    """
+    )
+    fun findCurrentVersion(): Long
+
+
 }

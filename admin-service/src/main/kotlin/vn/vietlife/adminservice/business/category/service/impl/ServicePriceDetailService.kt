@@ -6,57 +6,49 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.adminservice.business.category.dto.request.SearchServicePriceDetailRequestDTO
 import vn.vietlife.adminservice.business.category.dto.request.ServicePriceDetailRequestDTO
-import vn.vietlife.adminservice.business.category.dto.response.ServicePriceMatrixPriceDTO
-import vn.vietlife.adminservice.business.category.entity.ServicePriceDetail
+import vn.vietlife.adminservice.business.category.entity.ServicePriceDetailTemp
 import vn.vietlife.adminservice.business.category.repository.ServicePriceDetailRepository
-import vn.vietlife.adminservice.business.category.repository.ServicePriceHistoryRepository
 
 @Service
 @Transactional
 class ServicePriceDetailService(
     private val repository: ServicePriceDetailRepository,
     private val objectMapper: ObjectMapper,
-    private val servicePriceHistoryRepository: ServicePriceHistoryRepository
+    private val servicePriceHistoryService: ServicePriceHistoryService,
+    private val servicePriceDetailTempService: ServicePriceDetailTempService
 ) {
+
+    //Search o bang tam
     fun search(
         dto: SearchServicePriceDetailRequestDTO,
+        pageable: Pageable = Pageable.unpaged()
+    ): Map<Long?, Map<Long?, List<Double?>>> {
+        //Lay gia hien tai o bang detail, lay gia moi o bang detail temp
+        val rs = servicePriceDetailTempService.searchFull(dto, pageable).content
+        return rs.groupBy { it.serviceId }
+            .mapValues { (_, list) ->
+                list.associate { it.typePriceId to listOf(it.price ?: 0.0, it.newPrice ?: 0.0) }
+            }
+    }
+
+    //Truong hop xem lai bang gia da phe duyet
+    //Tra ve matrix[serviceId][priceTypeId] = price
+    //Lay tu bang servicePriceHistory
+    fun viewHistory(
+        request: SearchServicePriceDetailRequestDTO,
         pageable: Pageable
-    ): ServicePriceMatrixPriceDTO {
-        val version = getCurrentVersion(dto.cspId)
-        val page = Pageable.unpaged()
-        val rs = repository.searchFull(dto, page).content
-        return ServicePriceMatrixPriceDTO(
-            version = version,
-            priceMatrix = rs.groupBy { it.serviceId }
-                .mapValues { (_, list) ->
-                    list.associate { it.typePriceId to it.price }
-                }
-        )
-    }
-//    fun searchDetail(dto: SearchServicePriceDetailRequestDTO,pageable: Pageable): Page<ServicePriceDetailFullDTO> {
-//        return repository.searchDetail(dto, pageable)
-//    }
-
-    fun save(dto: ServicePriceDetailRequestDTO): MutableList<ServicePriceDetail> {
-        if (getCurrentVersion(dto.cspId!!) != dto.version) {
-            throw RuntimeException("Khoong cung version")
-        }
-        //Luu lich su
-        saveToHistory()
-        //Xoa toan bo bang detail hien tai
-        //TODO: gui xuong cai gi update cai y, roi update toan bo version cua bang
-        repository.deleteAll()
-
-        val listDetail = dto.toServicePriceDetail()
-
-        return repository.saveAll(listDetail)
+    ): Map<Long?, Map<Long?, List<Double>?>> {
+        val rs = servicePriceHistoryService.searchFull(request, pageable).content
+        return rs.groupBy { it.serviceId }
+            .mapValues { (_, list) ->
+                list.associate { it.typePriceId to listOf(it.price ?: 0.0) }
+            }
     }
 
-    private fun saveToHistory() {
-        return repository.saveHistoryServicePriceDetail()
+    //Chi luu vao bang tam
+    fun save(dto: ServicePriceDetailRequestDTO): MutableList<ServicePriceDetailTemp> {
+        return servicePriceDetailTempService.save(dto)
     }
 
-    private fun getCurrentVersion(cspId: Long): Long {
-        return repository.findFirstByCspId(cspId)?.version ?: 0
-    }
+
 }
