@@ -9,7 +9,7 @@ class SupplierContact(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,
-    var supplierId: String? = null,
+    var supplierId: Long? = null,
     var contactName: String? = null,
     var contactPhone: String? = null,
     var contactAddress: String? = null,

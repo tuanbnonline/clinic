@@ -22,6 +22,11 @@ class SupplierController(
         return BaseResponse(service.getById(id))
     }
 
+    @GetMapping("/{id}/full-info")
+    fun getFullInfoById(@PathVariable("id") id: Long): BaseResponse {
+        return BaseResponse(service.getFullInfoById(id))
+    }
+
     @PostMapping
     fun create(@RequestBody supplier: SupplierRequestDTO): BaseResponse {
         return BaseResponse(service.create(supplier))

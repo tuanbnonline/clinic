@@ -7,7 +7,7 @@ import java.io.Serializable
  */
 data class SupplierRequestDTO(
     val general: SupplierGeneralRequestDTO,
-    val contacts: SupplierContactRequestDTO,
+    val contacts: List<SupplierContactRequestDTO>,
     val goods: SupplierGoodRequestDTO,
 ) : Serializable
 
@@ -42,7 +42,8 @@ data class SupplierGeneralRequestDTO(
 )
 
 data class SupplierContactRequestDTO(
-    var supplierId: String? = null,
+    var id: Long? = null,
+    var supplierId: Long? = null,
     var contactName: String? = null,
     var contactPhone: String? = null,
     var contactAddress: String? = null,

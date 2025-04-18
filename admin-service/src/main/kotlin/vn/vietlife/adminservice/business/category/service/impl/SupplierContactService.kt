@@ -21,12 +21,28 @@ class SupplierContactService(
             .orElseThrow { SupplierNotFoundException("notFound", "Supplier with id $id not found") }
     }
 
-    fun search(searchModel: SearchSupplierRequestDTO, pageable: Pageable): Page<SupplierContactDTO> {
+    fun search(
+        searchModel: SearchSupplierRequestDTO,
+        pageable: Pageable = Pageable.unpaged()
+    ): Page<SupplierContactDTO> {
         return supplierContactRepository.search(searchModel, pageable)
     }
 
     fun create(supplierContact: SupplierContactRequestDTO): SupplierContact {
-        return supplierContactRepository.save(modelMapper.map(supplierContact, SupplierContact::class.java))
+        return supplierContactRepository.save(
+            modelMapper.map(supplierContact, SupplierContact::class.java)
+        )
+    }
+
+    fun saveAll(supplierContacts: List<SupplierContactRequestDTO>, supplierId: Long): List<SupplierContact> {
+        val contacts = supplierContacts.map {
+            it.supplierId = supplierId
+            create(it)
+        }
+        supplierContactRepository.deleteAllById(contacts.map { it.id!! })
+
+        return contacts
+
     }
 
     fun update(id: Long, supplierContact: SupplierContactRequestDTO): SupplierContact {
