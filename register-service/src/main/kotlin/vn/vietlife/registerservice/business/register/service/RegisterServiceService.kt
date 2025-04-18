@@ -10,6 +10,8 @@ import vn.vietlife.registerservice.business.register.repository.RegisterServiceR
 class RegisterServiceService(
     private val registerServiceRepository: RegisterServiceRepository
 ) {
+    fun search() = registerServiceRepository.search()
+
     fun save(registerServiceEntity: RegisterServiceEntity) : RegisterServiceEntity {
         return registerServiceRepository.save(registerServiceEntity)
     }

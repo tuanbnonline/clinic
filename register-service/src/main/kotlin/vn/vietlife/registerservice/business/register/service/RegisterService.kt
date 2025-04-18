@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service
 import vn.vietlife.registerservice.business.register.dto.RegisterDTO
 import vn.vietlife.registerservice.business.register.dto.RegisterResponse
 import vn.vietlife.registerservice.business.register.dto.RegisterSearchModel
+import vn.vietlife.registerservice.business.register.entity.PatientEntity
 import vn.vietlife.registerservice.business.register.entity.RegisterEntity
 import vn.vietlife.registerservice.business.register.entity.RegisterServiceEntity
 import vn.vietlife.registerservice.business.register.exception.RegisterException
@@ -36,24 +37,26 @@ class RegisterService(
         //save patient relatives info
         patientRelativesService.createPatientRelatives(dto, patient.id!!)
         //save register info
-        val registerEntity = RegisterEntity().apply {
+        var registerEntity = RegisterEntity().apply {
             modelMapper.map(dto.moreInfo, this)
             this.patientId = patient.id
             this.code = generateCode()
 //            this.registerDate = LocalDate.now()
         }
-        registerRepository.save(registerEntity)
+        registerEntity = registerRepository.save(registerEntity)
         //save register services info
         //TODO:
-        saveRegisterService(dto)
+        saveRegisterService(dto, patient, registerEntity)
         return registerEntity
     }
 
-    fun saveRegisterService(dto: RegisterDTO): RegisterServiceEntity {
+    fun saveRegisterService(dto: RegisterDTO, patient: PatientEntity, register: RegisterEntity): RegisterServiceEntity {
         val registerServiceEntity = RegisterServiceEntity().apply {
             dto.moreInfo?.let {
                 servicesId = it.serviceId!!
                 deptService = it.deptServiceId
+                patientId = patient.id!!
+                registerId = register.id!!
                 //TODO: get user logged in
 //        registerServiceEntity.deptOrder = id user logged in
             }

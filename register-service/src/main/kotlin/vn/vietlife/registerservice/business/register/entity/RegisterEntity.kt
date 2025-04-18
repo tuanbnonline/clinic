@@ -1,6 +1,7 @@
 package vn.vietlife.registerservice.business.register.entity
 
 import jakarta.persistence.*
+import vn.vietlife.registerservice.business.register.constants.ExaminationStatus
 import java.time.LocalDateTime
 
 @Entity
@@ -10,6 +11,7 @@ class RegisterEntity(
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     var id: Long? = null,
+    var index: Long? = null,
     var code: String? = null,
     var patientId: Long? = null,
     var age: Long? = null,
@@ -35,15 +37,18 @@ class RegisterEntity(
     var reason: String? = null,
     var noFees: Long? = null,
     var isExam: Long? = null,
-    var prioritize: Long? = null,
+    var prioritize: Boolean? = null,
+    var registerNote: String? = null,
+    var priorityType: Long? = null,
     var isAppointment: Long? = null,
     var appointmentId: Long? = null,
-    var createAt: Long? = null,
+    var status: ExaminationStatus = ExaminationStatus.NEW,
+    var createAt: LocalDateTime? = null,
     var createBy: Long? = null,
-    var lastUpdateAt: Long? = null,
+    var lastUpdateAt: LocalDateTime? = null,
     var lastUpdateBy: Long? = null,
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,
-    var statusId: Long? = null,
+//    var statusId: Long? = null,
 ) {
 }
