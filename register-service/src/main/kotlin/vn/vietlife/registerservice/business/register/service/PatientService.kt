@@ -5,7 +5,7 @@ import org.modelmapper.ModelMapper
 import org.springframework.stereotype.Service
 import vn.vietlife.core.config.I18n
 import vn.vietlife.registerservice.business.register.dto.RegisterDTO
-import vn.vietlife.registerservice.business.register.entity.Patient
+import vn.vietlife.registerservice.business.register.entity.PatientEntity
 import vn.vietlife.registerservice.business.register.exception.PatientNotFoundException
 import vn.vietlife.registerservice.business.register.repository.PatientRepository
 import java.time.LocalDate
@@ -19,15 +19,15 @@ class PatientService(
     private val i18n: I18n,
     private val seqGenerateTableService: SeqGenerateTableService,
 ) {
-    fun createPatient(dto: RegisterDTO): Patient {
-        val patient = Patient().apply {
+    fun createPatient(dto: RegisterDTO): PatientEntity {
+        val patientEntity = PatientEntity().apply {
             modelMapper.map(dto.primary, this)
             code = generateCode()
         }
-        return patientRepository.save(patient)
+        return patientRepository.save(patientEntity)
     }
 
-    fun findById(id: Long): Patient {
+    fun findById(id: Long): PatientEntity {
         return patientRepository.findById(id)
             .orElseThrow { PatientNotFoundException("notFound", i18n.getMessage("patient.notFound")) }
     }

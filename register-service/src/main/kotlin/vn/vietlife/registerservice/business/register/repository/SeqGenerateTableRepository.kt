@@ -1,8 +1,8 @@
 package vn.vietlife.registerservice.business.register.repository
 
 import org.springframework.data.jpa.repository.JpaRepository
-import vn.vietlife.registerservice.business.register.entity.SeqGenerateTable
+import vn.vietlife.registerservice.business.register.entity.SeqGenerateTableEntity
 
-interface SeqGenerateTableRepository : JpaRepository<SeqGenerateTable, Long> {
-    fun findFirstByTableName(tableName: String): SeqGenerateTable?
+interface SeqGenerateTableRepository : JpaRepository<SeqGenerateTableEntity, Long> {
+    fun findFirstByTableName(tableName: String): SeqGenerateTableEntity?
 }

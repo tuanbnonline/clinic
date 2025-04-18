@@ -6,7 +6,7 @@ import java.time.LocalDate
 
 @Entity
 @Table(name = "his_patient_relatives")
-class PatientRelatives(
+class PatientRelativesEntity(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,

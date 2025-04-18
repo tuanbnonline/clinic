@@ -7,7 +7,7 @@ import java.time.LocalDateTime
 
 @Entity
 @Table(name = "his_patient")
-class Patient(
+data class PatientEntity(
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

@@ -8,6 +8,8 @@ import org.springframework.stereotype.Service
 import vn.vietlife.registerservice.business.register.dto.RegisterDTO
 import vn.vietlife.registerservice.business.register.dto.RegisterResponse
 import vn.vietlife.registerservice.business.register.dto.RegisterSearchModel
+import vn.vietlife.registerservice.business.register.entity.RegisterEntity
+import vn.vietlife.registerservice.business.register.entity.RegisterServiceEntity
 import vn.vietlife.registerservice.business.register.entity.Register
 import vn.vietlife.registerservice.business.register.exception.RegisterException
 import vn.vietlife.registerservice.business.register.exception.RegisterNotFoundException
@@ -24,50 +26,64 @@ class RegisterService(
     private val patientService: PatientService,
     private val patientRelativesService: PatientRelativesService,
     private val modelMapper: ModelMapper,
-    private val seqGenerateTableService: SeqGenerateTableService
+    private val seqGenerateTableService: SeqGenerateTableService,
+    private val registerServiceService: RegisterServiceService
 ) {
 
-    fun register(dto: RegisterDTO): Register {
+    fun register(dto: RegisterDTO): RegisterEntity {
         //save patient info
         if (dto.primary == null) throw RegisterException("patientNull", "patient must not be null")
         val patient = patientService.createPatient(dto)
         //save patient relatives info
         patientRelativesService.createPatientRelatives(dto, patient.id!!)
         //save register info
-        val register = Register().apply {
+        val registerEntity = RegisterEntity().apply {
             modelMapper.map(dto.moreInfo, this)
             this.patientId = patient.id
             this.code = generateCode()
 //            this.registerDate = LocalDate.now()
         }
-        registerRepository.save(register)
+        registerRepository.save(registerEntity)
         //save register services info
         //TODO:
-        return register
+        saveRegisterService(dto)
+        return registerEntity
     }
 
-    fun findById(id: Long): Register {
+    fun saveRegisterService(dto: RegisterDTO): RegisterServiceEntity {
+        val registerServiceEntity = RegisterServiceEntity().apply {
+            dto.moreInfo?.let {
+                servicesId = it.serviceId!!
+                deptService = it.deptServiceId
+                //TODO: get user logged in
+//        registerServiceEntity.deptOrder = id user logged in
+            }
+        }
+
+        return registerServiceService.save(registerServiceEntity)
+    }
+
+    fun findById(id: Long): RegisterEntity {
         return registerRepository.findById(id)
             .orElseThrow { RegisterNotFoundException("notFound", "RegisterNotFoundException") }
     }
 
-
-    fun create(dto: RegisterDTO): Register {
-        val register = modelMapper.map(dto, Register::class.java)
-        register.apply {
+    fun create(dto: RegisterDTO): RegisterEntity {
+        val registerEntity = modelMapper.map(dto, RegisterEntity::class.java)
+        registerEntity.apply {
             code = generateCode()
             registerDate = LocalDateTime.now()
         }
-        return registerRepository.save(register)
+        return registerRepository.save(registerEntity)
     }
 
-    fun update(id: Long, dto: RegisterDTO): Register {
+    fun update(id: Long, dto: RegisterDTO): RegisterEntity {
         findById(id)
-        val register = modelMapper.map(dto, Register::class.java)
-        register.apply {
+        val registerEntity = modelMapper.map(dto, RegisterEntity::class.java)
+        registerEntity.apply {
             this.id = id
         }
-        return registerRepository.save(register)
+        return registerRepository.save(registerEntity)
     }
 
     fun searchAll(searchModel: RegisterSearchModel, pageable: Pageable): Page<RegisterResponse> {
