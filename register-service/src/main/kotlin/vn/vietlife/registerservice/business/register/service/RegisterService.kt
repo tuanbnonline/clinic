@@ -10,7 +10,6 @@ import vn.vietlife.registerservice.business.register.dto.RegisterResponse
 import vn.vietlife.registerservice.business.register.dto.RegisterSearchModel
 import vn.vietlife.registerservice.business.register.entity.RegisterEntity
 import vn.vietlife.registerservice.business.register.entity.RegisterServiceEntity
-import vn.vietlife.registerservice.business.register.entity.Register
 import vn.vietlife.registerservice.business.register.exception.RegisterException
 import vn.vietlife.registerservice.business.register.exception.RegisterNotFoundException
 import vn.vietlife.registerservice.business.register.repository.RegisterRepository
