@@ -6,5 +6,5 @@ import jakarta.persistence.Table
 @Entity
 @Table(name = "sys_medicine_group")
 class MedicineGroup(
-
+    medicineTypeId: Long? = null,
 ) : ACategory(), ICategory

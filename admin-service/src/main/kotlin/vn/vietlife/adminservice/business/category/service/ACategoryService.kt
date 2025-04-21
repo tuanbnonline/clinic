@@ -71,7 +71,7 @@ abstract class ACategoryService<T : ICategory>(
             if (this is ICategoryCanDelete) {
                 isDeleted = true
                 repository.save(this)
-            }
+            } else throw NotImplementedError("can not delete this entity")
         }
         return id
     }
