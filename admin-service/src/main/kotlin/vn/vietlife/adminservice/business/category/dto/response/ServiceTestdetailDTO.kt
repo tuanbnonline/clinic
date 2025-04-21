@@ -20,6 +20,7 @@ data class ServiceTestdetailDTO(
     var isDeleted: Boolean = false,
     var orderNum: Int? = 0,
     var serviceId: Long? = null,
+    var serviceName: String? = null,
     var parameterCode: String? = null,
     var unit: String? = null,
     var maleMinValue: Double? = null,
@@ -29,7 +30,7 @@ data class ServiceTestdetailDTO(
     var childMinValue: Double? = null,
     var childMaxValue: Double? = null
 ) : Serializable {
-    constructor(c: ServiceTestdetail) : this(
+    constructor(c: ServiceTestdetail, serviceName: String?) : this(
         createdAt = c.createdAt,
         createdBy = c.createdBy,
         lastUpdateAt = c.lastUpdateAt,
@@ -50,5 +51,6 @@ data class ServiceTestdetailDTO(
         femaleMaxValue = c.femaleMaxValue,
         childMinValue = c.childMinValue,
         childMaxValue = c.childMaxValue,
+        serviceName = serviceName,
     )
 }

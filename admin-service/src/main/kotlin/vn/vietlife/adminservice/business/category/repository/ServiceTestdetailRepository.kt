@@ -14,12 +14,13 @@ interface ServiceTestdetailRepository : ICategoryRepository<ServiceTestdetail> {
     @Query(
         """
         select new vn.vietlife.adminservice.business.category.dto.response.ServiceTestdetailDTO(
-            c
+            c,s.name
         )
         from ServiceTestdetail c
+            left join Service s on c.serviceId = s.id and s.isDeleted = false and c.isActive = true
         where (coalesce(:#{#searchModel.name},null) is null or lower(c.name) like concat('%',lower(:#{#searchModel.name}),'%'))
         and (coalesce(:#{#searchModel.code},null) is null or lower(c.code) like concat('%',lower(:#{#searchModel.code}),'%'))
-        and c.isDeleted = false
+        and c.isDeleted = false and c.isActive = true
     """
     )
     override fun search(searchModel: SearchModel, pageable: Pageable): Page<ServiceTestdetailDTO>
