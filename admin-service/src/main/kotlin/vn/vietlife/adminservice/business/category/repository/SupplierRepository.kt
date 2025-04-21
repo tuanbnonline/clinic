@@ -12,8 +12,17 @@ interface SupplierRepository : JpaRepository<Supplier, Long> {
 
     @Query(
         """
-        select new vn.vietlife.adminservice.business.category.dto.response.SupplierDTO(s) from Supplier s
+        select new vn.vietlife.adminservice.business.category.dto.response.SupplierDTO(s)
+        from Supplier s
+        where (coalesce(:#{#searchModel.keyword},null) is null 
+            or lower(s.name) like concat('%',lower(:#{#searchModel.keyword}),'%') 
+            or lower(s.code) like concat('%',lower(:#{#searchModel.keyword}),'%')
+            )
+        and (coalesce(:#{#searchModel.orgName},null) is null or 
+            lower(s.orgFullAddress) like concat('%',lower(:#{#searchModel.orgName}),'%') )
     """
     )
     fun search(searchModel: SearchSupplierRequestDTO, pageable: Pageable): Page<SupplierDTO>
+
+
 }
