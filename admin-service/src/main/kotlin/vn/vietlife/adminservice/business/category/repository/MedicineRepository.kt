@@ -29,6 +29,6 @@ interface MedicineRepository : ICategoryRepository<Medicine> {
         and m.isDeleted = false
     """
     )
-    override fun search(searchModel: SearchModel, pageable: Pageable): Page<MedicineDTO>
+    override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<MedicineDTO>
 
 }

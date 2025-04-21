@@ -27,7 +27,7 @@ interface ServiceDeptRepository : ICategoryRepository<ServiceDept> {
         and sd.isDeleted = false
     """
     )
-    override fun search(searchModel: SearchModel, pageable: Pageable): Page<ServiceDeptDTO>
+    override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<ServiceDeptDTO>
 
     @Query(
         """

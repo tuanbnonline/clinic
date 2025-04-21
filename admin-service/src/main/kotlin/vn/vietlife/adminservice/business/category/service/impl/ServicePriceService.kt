@@ -39,7 +39,7 @@ class ServicePriceService(
     }
 
     fun searchServicePrice(dto: SearchModel, pageable: Pageable): Page<out Any>? {
-        return search(dto, pageable)
+        return searchCommon(dto, pageable)
     }
 
     fun update(id: Long, dto: ServicePriceRequestDTO): ServicePrice {

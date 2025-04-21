@@ -17,6 +17,6 @@ interface IcdGroupRepository : ICategoryRepository<IcdGroup> {
         and c.isDeleted = false
     """
     )
-    override fun search(searchModel: SearchModel, pageable: Pageable): Page<IcdGroupDTO>
+    override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<IcdGroupDTO>
 
 }

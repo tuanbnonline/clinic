@@ -31,5 +31,5 @@ interface ServiceRepository : ICategoryRepository<Service> {
         and s.isDeleted = false
     """
     )
-    override fun search(searchModel: SearchModel, pageable: Pageable): Page<ServiceDTO>
+    override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<ServiceDTO>
 }

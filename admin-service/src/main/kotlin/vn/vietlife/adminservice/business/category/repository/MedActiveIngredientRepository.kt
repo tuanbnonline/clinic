@@ -16,6 +16,6 @@ interface MedActiveIngredientRepository : ICategoryRepository<MedActiveIngredien
             left join Medicine m on m.id = c.medicineId and m.isDeleted = false and m.isActive = true
     """
     )
-    override fun search(searchModel: SearchModel, pageable: Pageable): Page<MedActiveIngredientDTO>
+    override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<MedActiveIngredientDTO>
 
 }

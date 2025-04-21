@@ -23,5 +23,5 @@ interface ServiceGroupRepository : ICategoryRepository<ServiceGroup> {
         and sg.isDeleted = false
     """
     )
-    override fun search(searchModel: SearchModel, pageable: Pageable): Page<ServiceGroupDTO>
+    override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<ServiceGroupDTO>
 }
