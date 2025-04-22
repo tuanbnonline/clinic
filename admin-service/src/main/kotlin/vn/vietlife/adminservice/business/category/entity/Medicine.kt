@@ -15,7 +15,7 @@ class Medicine(
     var registerNumber: String? = null,
     var importNumber: String? = null,
     var manufacturer: Long? = null,
-    var national: Long? = null,
+    var country: Long? = null,
     var nameAp: String? = null,
     var shortName: String? = null,
     var activePharmaIngredient: String? = null,

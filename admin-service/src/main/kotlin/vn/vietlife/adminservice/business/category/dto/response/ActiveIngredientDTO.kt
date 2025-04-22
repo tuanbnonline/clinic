@@ -19,10 +19,10 @@ data class ActiveIngredientDTO(
     val isActive: Boolean = true,
     val isDeleted: Boolean = false,
     val orderNum: Int? = 0,
-    val otherName: Long? = null,
+    val otherName: String? = null,
     val mechanismAction: String? = null,
-    val sideEffects: Boolean = false,
-    val atcCode: Long? = null
+    val sideEffects: String? = null,
+    val atcCode: String? = null
 ) : Serializable {
     constructor(c: ActiveIngredient) : this(
         createdAt = c.createdAt,
