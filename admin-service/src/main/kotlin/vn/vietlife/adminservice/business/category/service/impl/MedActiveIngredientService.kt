@@ -14,6 +14,8 @@ import vn.vietlife.adminservice.business.category.service.ACategoryService
 @Service
 class MedActiveIngredientService(
     override val repository: MedActiveIngredientRepository,
+    private val medicineService: MedicineService,
+    private val activeIngredientService: ActiveIngredientService,
     objectMapper: ObjectMapper,
 ) : ACategoryService<MedActiveIngredient>(repository, objectMapper) {
 
@@ -21,12 +23,40 @@ class MedActiveIngredientService(
         get() = CategoryType.MED_ACTIVE_INGREDIENT
 
 
-    fun search(searchModel: SearchMedActiveIngredient, pageable: Pageable): Page<MedActiveIngredientDTO> {
+    fun search(
+        searchModel: SearchMedActiveIngredient,
+        pageable: Pageable = Pageable.unpaged()
+    ): Page<MedActiveIngredientDTO> {
         return repository.search(searchModel, pageable)
     }
 
+    override fun create(entity: MedActiveIngredient): MedActiveIngredient {
+        val saved = super.create(entity)
+        //Luu lai thong tin active vao bang Medicine
+        val newActiveIngredient = activeIngredientService.findById(saved.activeIngredient!!)
+        if (saved.medicineId != null) {
+            medicineService.findById(saved.medicineId!!).run {
+                activePharmaIngredient =
+                    listOfNotNull(this.activePharmaIngredient, newActiveIngredient.name).joinToString(separator = " + ")
+                medicineService.update(saved.medicineId!!, this)
+            }
+        }
+        return saved
+    }
+
     override fun deleteById(id: Long): Long {
+        val entity = findById(id)
         repository.deleteById(id)
+        val allMed = search(
+            SearchMedActiveIngredient(
+                medicineId = entity.medicineId!!
+            )
+        )
+        medicineService.findById(entity.medicineId!!).run {
+            activePharmaIngredient =
+                allMed.joinToString(separator = " + ") { it.activeIngredientName.toString() }
+            medicineService.update(entity.medicineId!!, this)
+        }
         return id
     }
 }

@@ -34,7 +34,7 @@ abstract class ACategoryService<T : ICategory>(
 
     fun findById(id: Long): T {
         if (!validateFindById(id)) throw CategoryValidateException("notValidate", "Not validate")
-        return repository.findById(id).orElseThrow { CategoryNotFoundException("notFound", " Category Not found") }
+        return repository.findById(id).orElseThrow { CategoryNotFoundException("notFound", "Category Not found") }
     }
 
     fun create(entity: T): T {
