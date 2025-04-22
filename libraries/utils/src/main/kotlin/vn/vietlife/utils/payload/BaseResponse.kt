@@ -8,6 +8,7 @@ data class BaseResponse(
     val message: String? = null,
     val data: Any? = null,
 ) {
+
     constructor(data: Any?) : this(
         status = HttpStatus.OK.value(),
         data = data

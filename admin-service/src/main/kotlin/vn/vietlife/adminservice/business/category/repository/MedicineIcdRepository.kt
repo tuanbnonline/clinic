@@ -23,6 +23,6 @@ interface MedicineIcdRepository : ICategoryRepository<MedicineIcd> {
         and c.isDeleted = false
     """
     )
-    override fun search(searchModel: SearchModel, pageable: Pageable): Page<MedicineIcdDTO>
+    override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<MedicineIcdDTO>
 
 }

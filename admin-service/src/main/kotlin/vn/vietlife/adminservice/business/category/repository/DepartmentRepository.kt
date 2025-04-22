@@ -27,7 +27,7 @@ interface DepartmentRepository : ICategoryRepository<Department> {
         and d.isDeleted = false and d.isActive = true
     """
     )
-    override fun search(searchModel: SearchModel, pageable: Pageable): Page<DepartmentDTO>
+    override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<DepartmentDTO>
 
     @Query(
         """

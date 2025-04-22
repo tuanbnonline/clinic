@@ -65,7 +65,7 @@ class SupplierService(
 
         return SupplierResponseDTO(
             general = modelMapper.map(supplier, SupplierGeneralResponseDTO::class.java),
-            contacts = listOf(),
+            contacts = contacts.map { modelMapper.map(it, SupplierContactResponseDTO::class.java) },
             goods = SupplierGoodResponseDTO()
         )
     }

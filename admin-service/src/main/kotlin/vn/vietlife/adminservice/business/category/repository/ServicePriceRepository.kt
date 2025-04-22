@@ -27,7 +27,7 @@ interface ServicePriceRepository : ICategoryRepository<ServicePrice> {
         and sp.isDeleted = false
     """
     )
-    override fun search(searchModel: SearchModel, pageable: Pageable): Page<ServicePriceDTO>
+    override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<ServicePriceDTO>
 
     @Query(
         """

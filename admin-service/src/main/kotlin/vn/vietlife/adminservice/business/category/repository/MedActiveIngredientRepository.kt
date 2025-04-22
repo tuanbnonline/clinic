@@ -4,6 +4,7 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.adminservice.business.category.dto.SearchModel
+import vn.vietlife.adminservice.business.category.dto.request.SearchMedActiveIngredient
 import vn.vietlife.adminservice.business.category.dto.response.MedActiveIngredientDTO
 import vn.vietlife.adminservice.business.category.entity.MedActiveIngredient
 
@@ -16,6 +17,19 @@ interface MedActiveIngredientRepository : ICategoryRepository<MedActiveIngredien
             left join Medicine m on m.id = c.medicineId and m.isDeleted = false and m.isActive = true
     """
     )
-    override fun search(searchModel: SearchModel, pageable: Pageable): Page<MedActiveIngredientDTO>
+    override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<MedActiveIngredientDTO>
+
+
+    @Query(
+        """
+        select new vn.vietlife.adminservice.business.category.dto.response.MedActiveIngredientDTO(
+                mai,m,ai
+        )
+        from MedActiveIngredient mai
+            join Medicine m on mai.medicineId = m.id and m.isDeleted = false and m.isActive = true and mai.medicineId = :#{#search.medicineId}
+            left join ActiveIngredient ai on mai.activeIngredient = ai.id and ai.isDeleted = false and ai.isActive = true
+    """
+    )
+    fun search(search: SearchMedActiveIngredient, pageable: Pageable): Page<MedActiveIngredientDTO>
 
 }

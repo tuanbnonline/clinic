@@ -22,5 +22,5 @@ interface SpecsPartnerRepository : ICategoryRepository<SpecsPartner> {
         and c.isDeleted = false
     """
     )
-    override fun search(searchModel: SearchModel, pageable: Pageable): Page<SpecsPartnerDTO>
+    override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<SpecsPartnerDTO>
 }

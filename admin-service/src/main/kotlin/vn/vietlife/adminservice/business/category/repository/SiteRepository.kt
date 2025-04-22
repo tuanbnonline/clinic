@@ -25,5 +25,5 @@ interface SiteRepository : ICategoryRepository<Site> {
         and c.isDeleted = false
     """
     )
-    override fun search(searchModel: SearchModel, pageable: Pageable): Page<SiteDTO>
+    override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<SiteDTO>
 }

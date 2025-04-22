@@ -21,7 +21,7 @@ interface GroupCategoryRepository : ICategoryRepository<GroupCategory> {
         and c.isDeleted = false
     """
     )
-    override fun search(searchModel: SearchModel, pageable: Pageable): Page<GroupCategoryDTO>
+    override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<GroupCategoryDTO>
 
     fun existsByCode(code: String): Boolean
 
