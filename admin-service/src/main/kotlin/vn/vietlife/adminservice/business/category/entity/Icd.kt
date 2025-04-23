@@ -6,7 +6,7 @@ import jakarta.persistence.Table
 @Entity
 @Table(name = "sys_icd")
 class Icd(
-    var icdGroupId: String? = null,
+    var icdGroupId: Long? = null,
     var nameEn: String? = null,
     var parentId: Long? = null,
 ) : ACategory(), ICategoryCanDelete

@@ -4,7 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
-import vn.vietlife.adminservice.business.category.dto.request.SearchMedActiveIngredient
+import vn.vietlife.adminservice.business.category.dto.request.SearchMedActiveIngredientRequestDTO
 import vn.vietlife.adminservice.business.category.dto.response.MedActiveIngredientDTO
 import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.entity.MedActiveIngredient
@@ -24,7 +24,7 @@ class MedActiveIngredientService(
 
 
     fun search(
-        searchModel: SearchMedActiveIngredient,
+        searchModel: SearchMedActiveIngredientRequestDTO,
         pageable: Pageable = Pageable.unpaged()
     ): Page<MedActiveIngredientDTO> {
         return repository.search(searchModel, pageable)
@@ -48,7 +48,7 @@ class MedActiveIngredientService(
         val entity = findById(id)
         repository.deleteById(id)
         val allMed = search(
-            SearchMedActiveIngredient(
+            SearchMedActiveIngredientRequestDTO(
                 medicineId = entity.medicineId!!
             )
         )

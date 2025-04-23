@@ -1,6 +1,8 @@
 package vn.vietlife.adminservice.business.category.controller
 
+import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.*
+import vn.vietlife.adminservice.business.category.dto.request.SearchMedicineIcdRequestDTO
 import vn.vietlife.adminservice.business.category.entity.MedicineIcd
 import vn.vietlife.adminservice.business.category.service.impl.MedicineIcdService
 import vn.vietlife.utils.payload.BaseResponse
@@ -11,27 +13,27 @@ class MedicineIcdController(
     val medicineIcdService: MedicineIcdService,
 ) {
     @GetMapping("/search")
-    fun searchMedMedicine(): BaseResponse {
-        return BaseResponse(medicineIcdService.findAll())
+    fun searchMedicineIcd(search: SearchMedicineIcdRequestDTO, pageable: Pageable): BaseResponse {
+        return BaseResponse(medicineIcdService.search(search, pageable))
     }
 
     @GetMapping("/{id}")
-    fun getMedMedicineByIdIngredient(@PathVariable id: Long): BaseResponse {
+    fun getMedicineIcdById(@PathVariable id: Long): BaseResponse {
         return BaseResponse(medicineIcdService.findById(id))
     }
 
     @PostMapping
-    fun createMedMedicineIngredient(entity: MedicineIcd): BaseResponse {
+    fun createMedicineIcd(@RequestBody entity: MedicineIcd): BaseResponse {
         return BaseResponse(medicineIcdService.create(entity))
     }
 
     @PutMapping("/{id}")
-    fun updateMedMedicineIngredient(@PathVariable id: Long, entity: MedicineIcd): BaseResponse {
+    fun updateMedicineIcd(@PathVariable id: Long, @RequestBody entity: MedicineIcd): BaseResponse {
         return BaseResponse(medicineIcdService.update(id, entity))
     }
 
     @DeleteMapping("/{id}")
-    fun deleteMedMedicineIngredient(@PathVariable id: Long): BaseResponse {
+    fun deleteMedicineIcd(@PathVariable id: Long): BaseResponse {
         return BaseResponse(medicineIcdService.deleteById(id))
     }
 }

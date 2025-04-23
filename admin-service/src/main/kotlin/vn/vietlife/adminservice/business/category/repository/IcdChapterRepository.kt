@@ -11,7 +11,8 @@ interface IcdChapterRepository : ICategoryRepository<IcdChapter> {
 
     @Query(
         """
-        select c from IcdChapter c
+        select new vn.vietlife.adminservice.business.category.dto.response.IcdChapterDTO(c)
+        from IcdChapter c
         where (coalesce(:#{#searchModel.name},null) is null or lower(c.name) like concat('%',lower(:#{#searchModel.name}),'%'))
         and (coalesce(:#{#searchModel.code},null) is null or lower(c.code) like concat('%',lower(:#{#searchModel.code}),'%'))
         and c.isDeleted = false
