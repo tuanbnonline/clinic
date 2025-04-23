@@ -4,7 +4,7 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.adminservice.business.category.dto.SearchModel
-import vn.vietlife.adminservice.business.category.dto.request.SearchMedicine
+import vn.vietlife.adminservice.business.category.dto.request.SearchMedicineRequestDTO
 import vn.vietlife.adminservice.business.category.dto.response.MedicineDTO
 import vn.vietlife.adminservice.business.category.entity.Medicine
 
@@ -64,6 +64,6 @@ interface MedicineRepository : ICategoryRepository<Medicine> {
         and m.isDeleted = false
     """
     )
-    fun search(search: SearchMedicine, pageable: Pageable): Page<MedicineDTO>
+    fun search(search: SearchMedicineRequestDTO, pageable: Pageable): Page<MedicineDTO>
 
 }
