@@ -42,6 +42,10 @@ enum class CategoryType(val categoryClass: KClass<out ICategory>) {
     MEDICINE_INTERACTION(Medicine::class),
     ICD_CHAPTER(IcdChapter::class),
     ICD_GROUP(IcdGroup::class),
-    ICD(Icd::class)
+    ICD(Icd::class),
+    SURVEY_TYPE(Icd::class),
+    SURVEY(Icd::class),
+    SURVEY_QUESTION(Icd::class),
+    SURVEY_OPTION(Icd::class),
     ;
 }
