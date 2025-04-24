@@ -10,5 +10,5 @@ class SurveyOption(
     var label: String? = null,
     var content: String? = null,
     var allowCustom: Boolean? = false,
-    var surveyTypeId: Long? = null
-) : ACategory(), ICategoryCanDelete
+    id: Long? = null,
+) : ACategory(id = id), ICategoryCanDelete

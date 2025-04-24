@@ -25,6 +25,7 @@ interface SurveyRepository : ICategoryRepository<Survey> {
         )
         from Survey c
             left join SurveyType st on c.surveyTypeId = st.id and st.isDeleted = false and st.isActive = true
+        where c.isActive = true and c.isDeleted = false
     """
     )
     fun search(search: SearchSurveyRequestDTO, pageable: Pageable): Page<SurveyDTO>

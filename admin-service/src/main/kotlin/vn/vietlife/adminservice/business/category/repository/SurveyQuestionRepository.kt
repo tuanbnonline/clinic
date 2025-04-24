@@ -4,6 +4,7 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.adminservice.business.category.dto.SearchModel
+import vn.vietlife.adminservice.business.category.dto.response.SurveyQuestionResponseDTO
 import vn.vietlife.adminservice.business.category.entity.SurveyQuestion
 
 interface SurveyQuestionRepository : ICategoryRepository<SurveyQuestion> {
@@ -27,4 +28,13 @@ interface SurveyQuestionRepository : ICategoryRepository<SurveyQuestion> {
 //    )
 //    fun search(search: SearchActiveIngredientRequestDTO, pageable: Pageable): Page<ActiveIngredientDTO>
 
+
+    @Query(
+        """select new vn.vietlife.adminservice.business.category.dto.response.SurveyQuestionResponseDTO(s)
+         from SurveyQuestion s
+        where s.surveyId =:surveyId and s.isDeleted = false and s.isActive = true
+        order by s.orderNum
+        """
+    )
+    fun findBySurveyIdAndIsDeletedFalseAndIsActiveTrueOrderByOrderNumAsc(surveyId: Long): List<SurveyQuestionResponseDTO>
 }

@@ -5,9 +5,12 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.adminservice.business.category.dto.request.SearchSurveyRequestDTO
+import vn.vietlife.adminservice.business.category.dto.request.SurveyConfigRequestDTO
+import vn.vietlife.adminservice.business.category.dto.response.SurveyConfigResponseDTO
 import vn.vietlife.adminservice.business.category.dto.response.SurveyDTO
 import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.entity.Survey
+import vn.vietlife.adminservice.business.category.entity.SurveyQuestion
 import vn.vietlife.adminservice.business.category.repository.SurveyRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
 
@@ -15,6 +18,7 @@ import vn.vietlife.adminservice.business.category.service.ACategoryService
 class SurveyService(
     override val repository: SurveyRepository,
     objectMapper: ObjectMapper,
+    private val surveyQuestionService: SurveyQuestionService,
 ) : ACategoryService<Survey>(repository, objectMapper) {
 
     override val categoryType: CategoryType
@@ -22,5 +26,16 @@ class SurveyService(
 
     fun search(search: SearchSurveyRequestDTO, pageable: Pageable): Page<SurveyDTO> {
         return repository.search(search, pageable)
+    }
+
+    fun saveConfig(config: SurveyConfigRequestDTO): List<SurveyQuestion> {
+        return surveyQuestionService.saveQuestions(config.surveyId, config.questions)
+    }
+
+    fun getConfigById(id: Long): SurveyConfigResponseDTO {
+        return SurveyConfigResponseDTO(
+            surveyId = id,
+            questions = surveyQuestionService.getQuestions(id)
+        )
     }
 }
