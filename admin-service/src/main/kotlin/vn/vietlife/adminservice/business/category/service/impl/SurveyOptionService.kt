@@ -25,7 +25,6 @@ class SurveyOptionService(
                 questionId = questionId,
                 label = it.label,
                 content = it.content,
-                allowCustom = it.allowCustom,
             )
         }?.let {
             repository.saveAll(it)

@@ -12,7 +12,7 @@ class SurveyResponse(
     var registerId: Long? = null,
     var examId: String? = null,
     var isConfirmed: Boolean? = null,
-    var customerName: Long? = null,
+    var customerName: String? = null,
     var phoneNumber: String? = null,
     var submittedAt: LocalDateTime? = null,
 ) : ACategory(), ICategoryCanDelete {

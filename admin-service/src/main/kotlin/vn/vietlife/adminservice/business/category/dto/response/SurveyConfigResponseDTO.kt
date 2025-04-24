@@ -6,6 +6,7 @@ import vn.vietlife.adminservice.business.category.entity.SurveyQuestion
 data class SurveyConfigResponseDTO(
     val surveyId: Long,
     var questions: List<SurveyQuestionResponseDTO> = mutableListOf(),
+    var surveyName: String? = null,
 )
 
 data class SurveyQuestionResponseDTO(
@@ -34,13 +35,11 @@ data class SurveyOptionResponseDTO(
     var label: String? = null,
     var content: String? = null,
     var orderNum: Int? = null,
-    var allowCustom: Boolean? = null,
 ) {
     constructor(c: SurveyOption) : this(
         id = c.id,
         label = c.label,
         content = c.content,
         orderNum = c.orderNum,
-        allowCustom = c.allowCustom,
     )
 }

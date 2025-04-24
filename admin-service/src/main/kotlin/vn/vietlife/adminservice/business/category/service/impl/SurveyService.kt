@@ -33,9 +33,11 @@ class SurveyService(
     }
 
     fun getConfigById(id: Long): SurveyConfigResponseDTO {
+        val survey = findById(id)
         return SurveyConfigResponseDTO(
             surveyId = id,
-            questions = surveyQuestionService.getQuestions(id)
+            questions = surveyQuestionService.getQuestions(id),
+            surveyName = survey.name,
         )
     }
 }
