@@ -11,6 +11,7 @@ class SurveyQuestion(
     var questionType: QuestionType? = null,
     var isMultiple: Boolean? = false,
     var required: Boolean? = false,
+    var allowCustom: Boolean? = false,
     id: Long? = null,
 ) : ACategory(id = id), ICategoryCanDelete {
     enum class QuestionType {

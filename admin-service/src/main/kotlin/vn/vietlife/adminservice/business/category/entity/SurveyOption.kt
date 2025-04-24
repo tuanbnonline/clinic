@@ -9,6 +9,5 @@ class SurveyOption(
     var questionId: Long? = null,
     var label: String? = null,
     var content: String? = null,
-    var allowCustom: Boolean? = false,
     id: Long? = null,
 ) : ACategory(id = id), ICategoryCanDelete
