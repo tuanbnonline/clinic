@@ -7,11 +7,11 @@ import vn.vietlife.adminservice.business.category.entity.ICategoryCanDelete
 
 @Entity
 @Table(name = "sys_protocol_config")
-data class ProtocolConfg(
+data class ProtocolConfig(
     var protocolId: Long? = null,
     var groupInfo: Long? = null,
     var parentId: Long? = null,
     var type: Int? = null,
-    var require: Boolean? = null
+    var required: Boolean? = null
 ) : ACategory(), ICategoryCanDelete {
 }

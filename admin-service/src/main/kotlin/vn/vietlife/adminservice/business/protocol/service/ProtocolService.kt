@@ -29,7 +29,7 @@ class ProtocolService(
 
     fun getAllActive() = protocolRepository.findByIsActiveTrueAndIsDeletedFalse()
 
-    fun getById(id: Long) = protocolRepository.findById(id)
+    fun getById(id: Long) = protocolRepository.findByIdAndIsDeletedFalse(id)
 
     fun getBySpecialty(specialtyId: Long) =
         protocolRepository.findBySpecialtyIdAndIsActiveTrueAndIsDeletedFalse(specialtyId)

@@ -5,13 +5,15 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.repository.ICategoryRepository
-import vn.vietlife.adminservice.business.protocol.entity.ProtocolConfg
+import vn.vietlife.adminservice.business.protocol.entity.ProtocolConfig
 
-interface ProtocolConfigRepository : ICategoryRepository<ProtocolConfg> {
-    @Query("""
-        SELECT pc FROM ProtocolConfg pc
-    """)
-    override fun search(searchModel: SearchModel, pageable: Pageable): Page<ProtocolConfg>
+interface ProtocolConfigRepository : ICategoryRepository<ProtocolConfig> {
+    @Query(
+        """
+        SELECT pc FROM ProtocolConfig pc
+    """
+    )
+    override fun search(searchModel: SearchModel, pageable: Pageable): Page<ProtocolConfig>
 
-    fun findByProtocolIdAndIsActiveTrueAndIsDeletedFalse(protocolId: Long): List<ProtocolConfg>
+    fun findByProtocolIdAndIsActiveTrueAndIsDeletedFalse(protocolId: Long): List<ProtocolConfig>
 }

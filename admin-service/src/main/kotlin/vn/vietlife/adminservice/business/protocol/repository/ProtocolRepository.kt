@@ -22,6 +22,17 @@ interface ProtocolRepository : ICategoryRepository<Protocol> {
     )
     override fun search(searchModel: SearchModel, pageable: Pageable): Page<ProtocolDTO>
 
+    @Query(
+        """
+        SELECT new vn.vietlife.adminservice.business.protocol.dto.response.ProtocolDTO(p, c1, c2)
+        FROM Protocol p
+            LEFT JOIN Category c1 ON c1.id = p.typeId AND c1.isActive = true AND c1.isDeleted = false 
+            LEFT JOIN Category c2 ON c2.id = p.specialtyId AND c2.isActive = true AND c2.isDeleted = false
+        WHERE p.id = :protocolId AND p.isDeleted = false
+    """
+    )
+    fun findByIdAndIsDeletedFalse(protocolId: Long): ProtocolDTO
+
     fun findByIsActiveTrueAndIsDeletedFalse(): List<Protocol>
 
     fun findBySpecialtyIdAndIsActiveTrueAndIsDeletedFalse(specialtyId: Long): Protocol
