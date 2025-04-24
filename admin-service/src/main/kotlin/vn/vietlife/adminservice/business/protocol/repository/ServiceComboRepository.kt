@@ -15,9 +15,10 @@ interface ServiceComboRepository : ICategoryRepository<ServiceCombo> {
         FROM ServiceCombo sc
             LEFT JOIN Category c ON c.id = sc.comboTypeId AND c.isActive = true AND c.isDeleted = false
             LEFT JOIN Protocol p ON p.id = sc.protocolId
-                where (coalesce(:#{#searchModel.name}, null) is null or lower(c.name) like concat('%', lower(:#{#searchModel.name}), '%'))
-        AND (coalesce(:#{#searchModel.code}, null) is null or lower(c.code) like concat('%', lower(:#{#searchModel.code}), '%'))
-        AND sc.isDeleted = false AND sc.isActive = true 
+        where (coalesce(:#{#searchModel.name}, null) is null or lower(c.name) like concat('%', lower(:#{#searchModel.name}), '%'))
+            AND (coalesce(:#{#searchModel.code}, null) is null or lower(c.code) like concat('%', lower(:#{#searchModel.code}), '%'))
+            AND (coalesce(:#{#searchModel.comboTypeId}, null) is null or sc.comboTypeId = :#{#searchModel.comboTypeId})
+            AND sc.isDeleted = false AND sc.isActive = true 
     """
     )
     override fun search(searchModel: SearchModel, pageable: Pageable): Page<ServiceComboDTO>

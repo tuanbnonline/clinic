@@ -20,5 +20,9 @@ class ConfigCategory(
 
     @Type(JsonBinaryType::class)
     @Column(columnDefinition = "jsonb")
+    var groupBy: MutableMap<String, Any> = HashMap(),
+
+    @Type(JsonBinaryType::class)
+    @Column(columnDefinition = "jsonb")
     var config: MutableList<MutableMap<String, Any>> = mutableListOf(),
 )
