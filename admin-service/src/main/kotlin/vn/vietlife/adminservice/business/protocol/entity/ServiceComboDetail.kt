@@ -1,0 +1,18 @@
+package vn.vietlife.adminservice.business.protocol.entity
+
+import jakarta.persistence.Entity
+import jakarta.persistence.Table
+import vn.vietlife.adminservice.business.category.entity.ACategory
+import vn.vietlife.adminservice.business.category.entity.ICategoryCanDelete
+
+@Entity
+@Table(name = "sys_service_combo_detail")
+data class ServiceComboDetail(
+    var comboId: Long? = null,
+    var serviceId: Long? = null,
+    var priceTypeId: Long? = null,
+    var priceBasic: Double? = null,
+    var priceCombo: Double? = null,
+    var quantity: Int? = null,
+) : ACategory(), ICategoryCanDelete {
+}

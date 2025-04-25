@@ -1,0 +1,51 @@
+package vn.vietlife.adminservice.business.protocol.service
+
+import com.fasterxml.jackson.databind.ObjectMapper
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
+import org.springframework.stereotype.Service
+import vn.vietlife.adminservice.business.category.dto.SearchModel
+import vn.vietlife.adminservice.business.category.entity.CategoryType
+import vn.vietlife.adminservice.business.category.exception.CategoryValidateException
+import vn.vietlife.adminservice.business.category.service.ACategoryService
+import vn.vietlife.adminservice.business.protocol.dto.response.ProtocolDTO
+import vn.vietlife.adminservice.business.protocol.entity.Protocol
+import vn.vietlife.adminservice.business.protocol.repository.ProtocolConfigRepository
+import vn.vietlife.adminservice.business.protocol.repository.ProtocolRepository
+
+
+@Service
+class ProtocolService(
+    private val protocolRepository: ProtocolRepository,
+    private val protocolConfigRepository: ProtocolConfigRepository,
+    objectMapper: ObjectMapper,
+) : ACategoryService<Protocol>(protocolRepository, objectMapper) {
+    override val categoryType: CategoryType
+        get() = CategoryType.PROTOCOL
+
+    override fun search(searchModel: SearchModel, pageable: Pageable): Page<ProtocolDTO> {
+        return protocolRepository.search(searchModel, pageable)
+    }
+
+    fun getAllActive() = protocolRepository.findByIsActiveTrueAndIsDeletedFalse()
+
+    fun getById(id: Long) = protocolRepository.findByIdAndIsDeletedFalse(id)
+
+    fun getBySpecialty(specialtyId: Long) =
+        protocolRepository.findBySpecialtyIdAndIsActiveTrueAndIsDeletedFalse(specialtyId)
+
+    fun getByType(typeId: Long) = protocolRepository.findByTypeIdAndIsActiveTrueAndIsDeletedFalse(typeId)
+
+    override fun deleteById(id: Long): Long {
+        if (!validateDelete(id)) throw CategoryValidateException("notValidate", "Not validate")
+        findById(id).run {
+            isDeleted = true
+            protocolRepository.save(this)
+        }
+        protocolConfigRepository.findByProtocolIdAndIsActiveTrueAndIsDeletedFalse(id).forEach {
+            it.isDeleted = true
+            protocolConfigRepository.save(it)
+        }
+        return id
+    }
+}
