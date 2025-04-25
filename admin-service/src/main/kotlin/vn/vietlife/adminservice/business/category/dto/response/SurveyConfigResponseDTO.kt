@@ -16,6 +16,7 @@ data class SurveyQuestionResponseDTO(
     var required: Boolean? = false,
     var orderNum: Int? = null,
     var options: List<SurveyOptionResponseDTO>? = null,
+    var allowCustom: Boolean? = false,
 ) {
     constructor(c: SurveyQuestion) : this(
         id = c.id,
@@ -23,6 +24,7 @@ data class SurveyQuestionResponseDTO(
         questionType = c.questionType!!,
         required = c.required,
         orderNum = c.orderNum,
+        allowCustom = c.allowCustom,
     )
 
     constructor(c: SurveyQuestion, options: List<SurveyOptionResponseDTO>) : this(c) {
@@ -35,11 +37,13 @@ data class SurveyOptionResponseDTO(
     var label: String? = null,
     var content: String? = null,
     var orderNum: Int? = null,
+    var isCustom: Boolean? = false,
 ) {
     constructor(c: SurveyOption) : this(
         id = c.id,
         label = c.label,
         content = c.content,
         orderNum = c.orderNum,
+        isCustom = c.isCustom,
     )
 }

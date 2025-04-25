@@ -19,12 +19,14 @@ class SurveyOptionService(
         get() = CategoryType.SURVEY_OPTION
 
     fun saveOptions(questionId: Long, options: List<SurveyOptionRequestDTO>?): List<SurveyOption>? {
+        repository.deleteByQuestionId(questionId)
         return options?.map {
             SurveyOption(
-                id = it.id,
+                id = null,
                 questionId = questionId,
                 label = it.label,
                 content = it.content,
+                isCustom = it.isCustom,
             )
         }?.let {
             repository.saveAll(it)
