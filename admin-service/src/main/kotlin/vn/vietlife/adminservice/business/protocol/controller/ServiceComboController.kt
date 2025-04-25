@@ -20,8 +20,8 @@ internal class ServiceComboController(
         pageable: Pageable = Pageable.ofSize(10)
     ) = BaseResponse(serviceComboService.search(searchModel, pageable))
 
-    @GetMapping("/{comboId}")
-    fun getById(@PathVariable comboId: Long) = BaseResponse(serviceComboService.getById(comboId))
+    @GetMapping("/{serviceComboId}")
+    fun getById(@PathVariable serviceComboId: Long) = BaseResponse(serviceComboService.getById(serviceComboId))
 
     @GetMapping("/by-protocol")
     fun getBySpecialty(protocolId: Long) = BaseResponse(serviceComboService.getByProtocol(protocolId))
@@ -31,16 +31,16 @@ internal class ServiceComboController(
         return BaseResponse(serviceComboService.create(entity))
     }
 
-    @PutMapping("/{comboId}")
-    fun updateServiceCombo(@PathVariable comboId: Long, @RequestBody entity: ServiceCombo): BaseResponse {
-        return BaseResponse(serviceComboService.update(comboId, entity))
+    @PutMapping("/{serviceComboId}")
+    fun updateServiceCombo(@PathVariable serviceComboId: Long, @RequestBody entity: ServiceCombo): BaseResponse {
+        return BaseResponse(serviceComboService.update(serviceComboId, entity))
     }
 
-    @DeleteMapping("/{comboId}")
-    fun deleteServiceCombo(@PathVariable comboId: Long): BaseResponse {
-        return BaseResponse(serviceComboService.deleteById(comboId))
+    @DeleteMapping("/{serviceComboId}")
+    fun deleteServiceCombo(@PathVariable serviceComboId: Long): BaseResponse {
+        return BaseResponse(serviceComboService.deleteById(serviceComboId))
     }
 
-    @GetMapping("/{comboId}/details")
-    fun getCombos(@PathVariable comboId: Long) = BaseResponse(serviceComboDetailService.getByCombo(comboId))
+    @GetMapping("/{serviceComboId}/details")
+    fun getDetails(@PathVariable serviceComboId: Long) = BaseResponse(serviceComboDetailService.getByCombo(serviceComboId))
 }

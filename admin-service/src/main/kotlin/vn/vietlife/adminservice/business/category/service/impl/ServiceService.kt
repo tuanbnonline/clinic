@@ -10,8 +10,11 @@ import vn.vietlife.adminservice.business.category.entity.Service as ServiceEntit
 @Service
 class ServiceService(
     repository: ServiceRepository,
-    objectMapper: ObjectMapper
+    objectMapper: ObjectMapper,
+    private val serviceRepository: ServiceRepository
 ) : ACategoryService<ServiceEntity>(repository, objectMapper) {
     override val categoryType: CategoryType
         get() = CategoryType.SERVICE
+
+    fun getServicesPriceByCombo(serviceComboId: Long) = serviceRepository.findServicePrice(serviceComboId)
 }

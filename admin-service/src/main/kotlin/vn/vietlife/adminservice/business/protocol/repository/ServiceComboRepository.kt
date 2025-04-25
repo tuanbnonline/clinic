@@ -11,14 +11,15 @@ import vn.vietlife.adminservice.business.protocol.entity.ServiceCombo
 interface ServiceComboRepository : ICategoryRepository<ServiceCombo> {
     @Query(
         """
-        SELECT new vn.vietlife.adminservice.business.protocol.dto.response.ServiceComboDTO(sc, c, p)
+        SELECT new vn.vietlife.adminservice.business.protocol.dto.response.ServiceComboDTO(sc, c1, c2, p)
         FROM ServiceCombo sc
-            LEFT JOIN Category c ON c.id = sc.comboTypeId AND c.isActive = true AND c.isDeleted = false
+            LEFT JOIN Category c1 ON c1.id = sc.comboTypeId AND c1.isActive = true AND c1.isDeleted = false
+            LEFT JOIN Category c2 ON c2.id = sc.servicePriceType AND c2.isActive = true AND c2.isDeleted = false
             LEFT JOIN Protocol p ON p.id = sc.protocolId
-        where (coalesce(:#{#searchModel.name}, null) is null or lower(c.name) like concat('%', lower(:#{#searchModel.name}), '%'))
-            AND (coalesce(:#{#searchModel.code}, null) is null or lower(c.code) like concat('%', lower(:#{#searchModel.code}), '%'))
+        where (coalesce(:#{#searchModel.name}, null) is null or lower(sc.name) like concat('%', lower(:#{#searchModel.name}), '%'))
+            AND (coalesce(:#{#searchModel.code}, null) is null or lower(sc.code) like concat('%', lower(:#{#searchModel.code}), '%'))
             AND (coalesce(:#{#searchModel.comboTypeId}, null) is null or sc.comboTypeId = :#{#searchModel.comboTypeId})
-            AND sc.isDeleted = false AND sc.isActive = true 
+            AND sc.isDeleted = false
     """
     )
     override fun search(searchModel: SearchModel, pageable: Pageable): Page<ServiceComboDTO>

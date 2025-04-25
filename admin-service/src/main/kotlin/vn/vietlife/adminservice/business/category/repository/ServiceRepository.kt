@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.response.ServiceDTO
+import vn.vietlife.adminservice.business.category.dto.response.service.ServicePriceDTO
 import vn.vietlife.adminservice.business.category.entity.Service
 
 
@@ -31,5 +32,16 @@ interface ServiceRepository : ICategoryRepository<Service> {
         and s.isDeleted = false
     """
     )
-    override fun search(searchModel: SearchModel, pageable: Pageable): Page<ServiceDTO>
+    override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<ServiceDTO>
+
+    @Query(
+        """
+        SELECT new vn.vietlife.adminservice.business.category.dto.response.service.ServicePriceDTO(s.id, s.code, s.name, s.serviceGroupId, spd.price)
+        FROM Service s
+            LEFT JOIN ServiceCombo sc ON sc.id = :serviceComboId AND sc.isActive = true and sc.isDeleted = false
+            LEFT JOIN ServicePriceDetail spd ON s.id = spd.serviceId AND spd.typePriceId = sc.servicePriceType
+        WHERE s.isActive = true AND s.isDeleted = false
+    """
+    )
+    fun findServicePrice(serviceComboId: Long): List<ServicePriceDTO>
 }

@@ -4,6 +4,7 @@ import vn.vietlife.adminservice.business.category.entity.Category
 import vn.vietlife.adminservice.business.protocol.entity.Protocol
 import vn.vietlife.adminservice.business.protocol.entity.ServiceCombo
 import java.io.Serializable
+import java.time.LocalDate
 import java.time.LocalDateTime
 
 class ServiceComboDTO(
@@ -22,8 +23,15 @@ class ServiceComboDTO(
     var comboTypeName: String? = null,
     var protocolId: Long? = null,
     var protocolName: String? = null,
+    var activeDate: LocalDate? = null,
+    var expireDate: LocalDate? = null,
+    var discountRate: Float? = null,
+    var price: Double? = null,
+    var priceSell: Double? = null,
+    var servicePriceType: Long? = null,
+    var servicePriceTypeName: String? = null,
 ) : Serializable {
-    constructor(serviceCombo: ServiceCombo, comboType: Category?, protocol: Protocol?) : this(
+    constructor(serviceCombo: ServiceCombo, comboType: Category?, priceType: Category?, protocol: Protocol?) : this(
         createdAt = serviceCombo.createdAt,
         createdBy = serviceCombo.createdBy,
         lastUpdateAt = serviceCombo.lastUpdateAt,
@@ -38,6 +46,15 @@ class ServiceComboDTO(
         comboTypeId = serviceCombo.comboTypeId,
         comboTypeName = comboType?.name,
         protocolId = serviceCombo.protocolId,
-        protocolName = protocol?.name
+        protocolName = protocol?.name,
+
+        activeDate = serviceCombo.activeDate,
+        expireDate = serviceCombo.expireDate,
+        discountRate = serviceCombo.discountRate,
+        price = serviceCombo.price,
+        priceSell = serviceCombo.priceSell,
+
+        servicePriceType = serviceCombo.servicePriceType,
+        servicePriceTypeName = priceType?.name
     )
 }
