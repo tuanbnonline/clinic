@@ -37,4 +37,7 @@ interface SurveyOptionRepository : ICategoryRepository<SurveyOption> {
         """
     )
     fun findByQuestionIdAndIsActiveTrueAndIsDeletedFalseOrderByOrderNumAsc(questionId: Long): List<SurveyOptionResponseDTO>
+
+
+    fun deleteByQuestionId(questionId: Long): Long
 }

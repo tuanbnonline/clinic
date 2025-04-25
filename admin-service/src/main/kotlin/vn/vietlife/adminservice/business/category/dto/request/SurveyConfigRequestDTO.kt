@@ -14,6 +14,7 @@ data class SurveyQuestionRequestDTO(
     var required: Boolean? = false,
     var orderNum: Int? = null,
     var options: List<SurveyOptionRequestDTO>? = null,
+    var allowCustom: Boolean? = null,
 )
 
 data class SurveyOptionRequestDTO(
@@ -21,5 +22,5 @@ data class SurveyOptionRequestDTO(
     var label: String? = null,
     var content: String? = null,
     var orderNum: Int? = null,
-    var allowCustom: Boolean? = null,
+    var isCustom: Boolean? = null,
 )

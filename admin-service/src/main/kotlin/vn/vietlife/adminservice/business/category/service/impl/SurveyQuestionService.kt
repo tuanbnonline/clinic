@@ -1,6 +1,7 @@
 package vn.vietlife.adminservice.business.category.service.impl
 
 import com.fasterxml.jackson.databind.ObjectMapper
+import jakarta.transaction.Transactional
 import org.springframework.stereotype.Service
 import vn.vietlife.adminservice.business.category.dto.request.SurveyQuestionRequestDTO
 import vn.vietlife.adminservice.business.category.dto.response.SurveyQuestionResponseDTO
@@ -10,6 +11,7 @@ import vn.vietlife.adminservice.business.category.repository.SurveyQuestionRepos
 import vn.vietlife.adminservice.business.category.service.ACategoryService
 
 @Service
+@Transactional
 class SurveyQuestionService(
     override val repository: SurveyQuestionRepository,
     objectMapper: ObjectMapper,
@@ -22,12 +24,13 @@ class SurveyQuestionService(
     fun saveQuestion(surveyId: Long, question: SurveyQuestionRequestDTO): SurveyQuestion {
         return repository.save(
             SurveyQuestion(
-                id = question.id,
+                id = null,
                 content = question.content,
                 surveyId = surveyId,
                 questionType = question.questionType,
                 required = question.required,
                 isMultiple = null,
+                allowCustom = question.allowCustom,
             )
         ).also {
             surveyOptionService.saveOptions(it.id!!, question.options)
@@ -35,6 +38,7 @@ class SurveyQuestionService(
     }
 
     fun saveQuestions(surveyId: Long, questions: List<SurveyQuestionRequestDTO>): List<SurveyQuestion> {
+        repository.deleteBySurveyId(surveyId)
         return questions.map {
             saveQuestion(surveyId, it)
         }
