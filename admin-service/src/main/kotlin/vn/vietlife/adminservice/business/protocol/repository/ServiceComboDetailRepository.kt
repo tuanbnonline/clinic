@@ -11,7 +11,7 @@ interface ServiceComboDetailRepository : ICategoryRepository<ServiceComboDetail>
     @Query("""
         SELECT scd FROM ServiceComboDetail scd
     """)
-    override fun search(searchModel: SearchModel, pageable: Pageable): Page<ServiceComboDetail>
+    override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<ServiceComboDetail>
 
     fun findByComboIdAndIsActiveTrueAndIsDeletedFalse(protocolId: Long): List<ServiceComboDetail>
 }

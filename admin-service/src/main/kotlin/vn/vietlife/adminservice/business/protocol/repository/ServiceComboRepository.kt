@@ -21,7 +21,7 @@ interface ServiceComboRepository : ICategoryRepository<ServiceCombo> {
             AND sc.isDeleted = false AND sc.isActive = true 
     """
     )
-    override fun search(searchModel: SearchModel, pageable: Pageable): Page<ServiceComboDTO>
+    override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<ServiceComboDTO>
 
     fun findByProtocolIdAndIsActiveTrueAndIsDeletedFalse(protocolId: Long): List<ServiceCombo>
 }

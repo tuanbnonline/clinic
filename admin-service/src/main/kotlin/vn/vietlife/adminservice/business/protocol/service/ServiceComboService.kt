@@ -23,8 +23,8 @@ class ServiceComboService(
     override val categoryType: CategoryType
         get() = CategoryType.SERVICE_COMBO
 
-    override fun search(searchModel: SearchModel, pageable: Pageable): Page<ServiceComboDTO> {
-        return serviceComboRepository.search(searchModel, pageable)
+    override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<ServiceComboDTO> {
+        return serviceComboRepository.searchCommon(searchModel, pageable)
     }
 
     fun getByProtocol(protocolId: Long) =
