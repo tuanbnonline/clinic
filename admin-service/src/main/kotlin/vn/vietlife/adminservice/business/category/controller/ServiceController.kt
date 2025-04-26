@@ -21,7 +21,4 @@ class ServiceController(
     ): BaseResponse {
         return BaseResponse(serviceService.searchCommon(searchModel, pageable))
     }
-
-//    @GetMapping("/{serviceId}")
-//    fun getServicePriceByCombo()
 }
