@@ -1,5 +1,6 @@
 package vn.vietlife.utils.exception.handler
 
+import jakarta.validation.ConstraintViolationException
 import org.springframework.http.HttpStatus
 import org.springframework.validation.FieldError
 import org.springframework.web.bind.MethodArgumentNotValidException
@@ -50,9 +51,22 @@ class ControllerAdvice {
         }
         return BaseResponse(
             status = HttpStatus.PRECONDITION_FAILED.value(),
-            message = "Not validate",
+            message = "Not valid",
             data = errors,
-            code = "ValidationException",
+            code = "MethodArgumentNotValidException",
+        )
+    }
+
+    @ExceptionHandler(ConstraintViolationException::class)
+    fun handleConstraintViolationExceptions(ex: ConstraintViolationException): BaseResponse {
+        val errors = ex.constraintViolations.associate {
+            it.propertyPath to it.message
+        }
+        return BaseResponse(
+            status = HttpStatus.PRECONDITION_FAILED.value(),
+            message = "Not valid",
+            data = errors,
+            code = "ConstraintViolationException",
         )
     }
 }
