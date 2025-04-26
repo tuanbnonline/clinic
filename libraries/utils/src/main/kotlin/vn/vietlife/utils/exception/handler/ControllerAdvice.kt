@@ -1,6 +1,8 @@
 package vn.vietlife.utils.exception.handler
 
 import org.springframework.http.HttpStatus
+import org.springframework.validation.FieldError
+import org.springframework.web.bind.MethodArgumentNotValidException
 import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.RestControllerAdvice
 import vn.vietlife.utils.exception.AppException
@@ -36,6 +38,21 @@ class ControllerAdvice {
             message = ex.message,
             data = ex.data,
             code = ex.code
+        )
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException::class)
+    fun handleValidationExceptions(ex: MethodArgumentNotValidException): BaseResponse {
+        val errors = ex.bindingResult.allErrors.associate {
+            val fieldName = (it as FieldError).field
+            val errorMessage = it.defaultMessage
+            fieldName to errorMessage
+        }
+        return BaseResponse(
+            status = HttpStatus.PRECONDITION_FAILED.value(),
+            message = "Not validate",
+            data = errors,
+            code = "ValidationException",
         )
     }
 }
