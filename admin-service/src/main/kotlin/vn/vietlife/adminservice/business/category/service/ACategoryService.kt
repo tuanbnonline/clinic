@@ -19,8 +19,8 @@ abstract class ACategoryService<T : ICategory>(
 
     ) {
     abstract val categoryType: CategoryType
-    fun search(searchModel: SearchModel, pageable: Pageable): Page<out Any>? {
-        return repository.search(searchModel, pageable)
+    fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<out Any>? {
+        return repository.searchCommon(searchModel, pageable)
     }
 
     //Validate
@@ -34,7 +34,8 @@ abstract class ACategoryService<T : ICategory>(
 
     fun findById(id: Long): T {
         if (!validateFindById(id)) throw CategoryValidateException("notValidate", "Not validate")
-        return repository.findById(id).orElseThrow { CategoryNotFoundException("notFound", " Category Not found") }
+        return repository.findById(id)
+            .orElseThrow { CategoryNotFoundException("notFound", "$categoryType not found with $id") }
     }
 
     fun create(entity: T): T {

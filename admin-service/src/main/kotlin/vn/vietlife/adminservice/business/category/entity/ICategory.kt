@@ -48,5 +48,10 @@ enum class CategoryType(val categoryClass: KClass<out ICategory>) {
 
     PROTOCOL(Protocol::class),
     SERVICE_COMBO(ServiceCombo::class),
+
+    SURVEY_TYPE(Icd::class),
+    SURVEY(Icd::class),
+    SURVEY_QUESTION(Icd::class),
+    SURVEY_OPTION(Icd::class),
     ;
 }

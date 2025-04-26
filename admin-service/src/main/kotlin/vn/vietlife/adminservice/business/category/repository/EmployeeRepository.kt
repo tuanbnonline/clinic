@@ -29,5 +29,5 @@ interface EmployeeRepository : ICategoryRepository<Employee> {
         and e.isDeleted = false
     """
     )
-    override fun search(searchModel: SearchModel, pageable: Pageable): Page<EmployeeDTO>
+    override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<EmployeeDTO>
 }

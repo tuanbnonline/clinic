@@ -3,6 +3,7 @@ package vn.vietlife.adminservice.business.category.controller
 import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.adminservice.business.category.dto.request.SearchSupplierRequestDTO
+import vn.vietlife.adminservice.business.category.dto.request.SupplierGeneralRequestDTO
 import vn.vietlife.adminservice.business.category.dto.request.SupplierRequestDTO
 import vn.vietlife.adminservice.business.category.service.impl.SupplierService
 import vn.vietlife.utils.payload.BaseResponse
@@ -28,7 +29,7 @@ class SupplierController(
     }
 
     @PostMapping
-    fun create(@RequestBody supplier: SupplierRequestDTO): BaseResponse {
+    fun create(@RequestBody supplier: SupplierGeneralRequestDTO): BaseResponse {
         return BaseResponse(service.create(supplier))
     }
 

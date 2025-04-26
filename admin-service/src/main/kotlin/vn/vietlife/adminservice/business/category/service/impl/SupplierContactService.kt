@@ -28,7 +28,7 @@ class SupplierContactService(
         return supplierContactRepository.search(searchModel, pageable)
     }
 
-    fun create(supplierContact: SupplierContactRequestDTO): SupplierContact {
+    fun save(supplierContact: SupplierContactRequestDTO): SupplierContact {
         return supplierContactRepository.save(
             modelMapper.map(supplierContact, SupplierContact::class.java)
         )
@@ -37,9 +37,9 @@ class SupplierContactService(
     fun saveAll(supplierContacts: List<SupplierContactRequestDTO>, supplierId: Long): List<SupplierContact> {
         val contacts = supplierContacts.map {
             it.supplierId = supplierId
-            create(it)
+            save(it)
         }
-        supplierContactRepository.deleteAllById(contacts.map { it.id!! })
+        supplierContactRepository.deleteAllByIdNotIn(contacts.map { it.id!! })
 
         return contacts
 

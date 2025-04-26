@@ -21,5 +21,5 @@ interface EmployeeSpecialtyRepository : ICategoryRepository<EmployeeSpecialty> {
             left join Employee e on c.employeeId = e.id and e.isActive = true and e.isDeleted = false
     """
     )
-    override fun search(searchModel: SearchModel, pageable: Pageable): Page<EmployeeSpecialtyDTO>
+    override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<EmployeeSpecialtyDTO>
 }

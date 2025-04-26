@@ -23,8 +23,8 @@ class ProtocolService(
     override val categoryType: CategoryType
         get() = CategoryType.PROTOCOL
 
-    override fun search(searchModel: SearchModel, pageable: Pageable): Page<ProtocolDTO> {
-        return protocolRepository.search(searchModel, pageable)
+    override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<ProtocolDTO> {
+        return protocolRepository.searchCommon(searchModel, pageable)
     }
 
     fun getAllActive() = protocolRepository.findByIsActiveTrueAndIsDeletedFalse()

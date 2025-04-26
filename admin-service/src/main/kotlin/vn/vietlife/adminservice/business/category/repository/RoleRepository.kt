@@ -23,5 +23,5 @@ interface RoleRepository : ICategoryRepository<Role> {
         and r.isDeleted = false
     """
     )
-    override fun search(searchModel: SearchModel, pageable: Pageable): Page<RoleDTO>
+    override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<RoleDTO>
 }

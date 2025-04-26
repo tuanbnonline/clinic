@@ -13,7 +13,7 @@ interface ProtocolConfigRepository : ICategoryRepository<ProtocolConfig> {
         SELECT pc FROM ProtocolConfig pc
     """
     )
-    override fun search(searchModel: SearchModel, pageable: Pageable): Page<ProtocolConfig>
+    override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<ProtocolConfig>
 
     fun findByProtocolIdAndIsActiveTrueAndIsDeletedFalse(protocolId: Long): List<ProtocolConfig>
 }

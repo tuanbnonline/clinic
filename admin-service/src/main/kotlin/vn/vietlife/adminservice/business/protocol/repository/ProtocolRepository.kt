@@ -20,7 +20,7 @@ interface ProtocolRepository : ICategoryRepository<Protocol> {
             AND p.isDeleted = false
     """
     )
-    override fun search(searchModel: SearchModel, pageable: Pageable): Page<ProtocolDTO>
+    override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<ProtocolDTO>
 
     @Query(
         """

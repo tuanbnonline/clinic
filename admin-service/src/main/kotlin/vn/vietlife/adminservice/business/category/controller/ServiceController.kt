@@ -19,7 +19,7 @@ class ServiceController(
         searchModel: SearchModel,
         pageable: Pageable = Pageable.ofSize(10)
     ): BaseResponse {
-        return BaseResponse(serviceService.search(searchModel, pageable))
+        return BaseResponse(serviceService.searchCommon(searchModel, pageable))
     }
 
 //    @GetMapping("/{serviceId}")

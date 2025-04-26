@@ -23,5 +23,5 @@ interface ServiceTestdetailRepository : ICategoryRepository<ServiceTestdetail> {
         and c.isDeleted = false and c.isActive = true
     """
     )
-    override fun search(searchModel: SearchModel, pageable: Pageable): Page<ServiceTestdetailDTO>
+    override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<ServiceTestdetailDTO>
 }

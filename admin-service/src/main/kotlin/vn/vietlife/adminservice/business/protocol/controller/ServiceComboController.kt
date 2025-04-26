@@ -18,7 +18,7 @@ internal class ServiceComboController(
     fun search(
         searchModel: SearchModel,
         pageable: Pageable = Pageable.ofSize(10)
-    ) = BaseResponse(serviceComboService.search(searchModel, pageable))
+    ) = BaseResponse(serviceComboService.searchCommon(searchModel, pageable))
 
     @GetMapping("/{serviceComboId}")
     fun getById(@PathVariable serviceComboId: Long) = BaseResponse(serviceComboService.getById(serviceComboId))

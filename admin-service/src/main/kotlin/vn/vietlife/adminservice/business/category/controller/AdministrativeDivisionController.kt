@@ -2,6 +2,7 @@ package vn.vietlife.adminservice.business.category.controller
 
 import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.adminservice.business.category.dto.AdministrativeDivisionSearchModel
@@ -20,5 +21,10 @@ class AdministrativeDivisionController(
         pageable: Pageable
     ): BaseResponse {
         return BaseResponse(administrativeDivisionService.search(searchModel, pageable))
+    }
+
+    @GetMapping("/{id}")
+    fun findByName(@PathVariable id: Long): BaseResponse {
+        return BaseResponse(administrativeDivisionService.findById(id))
     }
 }

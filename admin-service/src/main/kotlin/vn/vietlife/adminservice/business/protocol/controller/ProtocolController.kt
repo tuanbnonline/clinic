@@ -19,7 +19,7 @@ internal class ProtocolController(
     fun search(
         searchModel: SearchModel,
         pageable: Pageable = Pageable.ofSize(10)
-    ) = BaseResponse(protocolService.search(searchModel, pageable))
+    ) = BaseResponse(protocolService.searchCommon(searchModel, pageable))
 
     @GetMapping("/{protocolId}")
     fun getById(@PathVariable protocolId: Long) = BaseResponse(protocolService.getById(protocolId))

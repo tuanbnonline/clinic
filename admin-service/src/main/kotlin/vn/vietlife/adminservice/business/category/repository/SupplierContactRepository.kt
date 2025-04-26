@@ -19,4 +19,6 @@ interface SupplierContactRepository : JpaRepository<SupplierContact, Long> {
     """
     )
     fun search(searchModel: SearchSupplierRequestDTO, pageable: Pageable): Page<SupplierContactDTO>
+
+    fun deleteAllByIdNotIn(ids: List<Long>): Long
 }

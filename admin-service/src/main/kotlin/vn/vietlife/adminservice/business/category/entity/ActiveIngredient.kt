@@ -6,9 +6,9 @@ import jakarta.persistence.Table
 @Entity
 @Table(name = "sys_active_ingredient")
 class ActiveIngredient(
-    var otherName: Long? = null,
+    var otherName: String? = null,
     var mechanismAction: String? = null,
-    var sideEffects: Boolean = false,
-    var atcCode: Long? = null,
+    var sideEffects: String? = null,
+    var atcCode: String? = null,
 ) : ACategory(), ICategoryCanDelete {
 }

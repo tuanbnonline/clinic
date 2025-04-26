@@ -19,5 +19,5 @@ interface UserDeptRepository : ICategoryRepository<UserDept> {
             left join Department d on c.deptId = d.id and d.isDeleted = false and d.isActive = true
     """
     )
-    override fun search(searchModel: SearchModel, pageable: Pageable): Page<UserDeptDTO>
+    override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<UserDeptDTO>
 }
