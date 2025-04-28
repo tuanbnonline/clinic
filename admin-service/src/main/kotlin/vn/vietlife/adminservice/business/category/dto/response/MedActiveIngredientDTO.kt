@@ -2,7 +2,7 @@ package vn.vietlife.adminservice.business.category.dto.response
 
 import vn.vietlife.adminservice.business.category.entity.ActiveIngredient
 import vn.vietlife.adminservice.business.category.entity.MedActiveIngredient
-import vn.vietlife.adminservice.business.category.entity.Medicine
+import vn.vietlife.adminservice.business.category.entity.Pharma
 import java.io.Serializable
 
 /**
@@ -27,7 +27,7 @@ data class MedActiveIngredientDTO(
         medicineName = medicineName,
     )
 
-    constructor(mai: MedActiveIngredient, m: Medicine, ai: ActiveIngredient) : this(
+    constructor(mai: MedActiveIngredient, m: Pharma, ai: ActiveIngredient) : this(
         id = mai.id,
         medicineId = m.id,
         medicineName = m.name,

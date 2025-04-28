@@ -16,7 +16,7 @@ interface MedicineIcdRepository : ICategoryRepository<MedicineIcd> {
             c,m.name,ig.name,i.name
         )
         from MedicineIcd c
-            left join Medicine m on c.medicineId = m.id and m.isActive = true and m.isDeleted = false
+            left join Pharma m on c.medicineId = m.id and m.isActive = true and m.isDeleted = false
             left join IcdGroup ig on ig.id = c.icdGroup and ig.isActive=true and ig.isDeleted = false
             left join Icd i on i.id = c.icd and ig.isActive=true and ig.isDeleted = false
         where (coalesce(:#{#searchModel.code},null) is null or lower(c.name) like concat('%',lower(:#{#searchModel.name}),'%'))
@@ -32,7 +32,7 @@ interface MedicineIcdRepository : ICategoryRepository<MedicineIcd> {
             c,m.name,ig.name,i.name
         )
         from MedicineIcd c
-            left join Medicine m on c.medicineId = m.id and m.isActive = true and m.isDeleted = false
+            left join Pharma m on c.medicineId = m.id and m.isActive = true and m.isDeleted = false
             left join IcdGroup ig on ig.id = c.icdGroup and ig.isActive=true and ig.isDeleted = false
             left join Icd i on i.id = c.icd and ig.isActive=true and ig.isDeleted = false
         where ( coalesce(:#{#search.medicineId},null) is null or  c.medicineId = :#{#search.medicineId})

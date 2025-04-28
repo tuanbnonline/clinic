@@ -4,12 +4,16 @@ import jakarta.persistence.Entity
 import jakarta.persistence.Table
 
 @Entity
-@Table(name = "sys_medicine")
-class Medicine(
+@Table(name = "sys_pharma")
+class Pharma(
     var codeAccount: String? = null,
     var codeMoh: String? = null,
     var codeGlobal: String? = null,
     var codeVnIns: String? = null,
+    var pharmaType: String? = null,
+    var pharmaClass: String? = null,
+    var pharmaGroup: String? = null,
+    var pharmaCategory: String? = null,
     var medType: Long? = null,
     var medGroup: Long? = null,
     var registerNumber: String? = null,

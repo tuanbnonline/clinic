@@ -1,14 +1,14 @@
 package vn.vietlife.adminservice.business.category.dto.response
 
-import vn.vietlife.adminservice.business.category.entity.Medicine
+import vn.vietlife.adminservice.business.category.entity.Pharma
 import vn.vietlife.adminservice.business.category.entity.Scope
 import java.io.Serializable
 import java.time.LocalDateTime
 
 /**
- * DTO for {@link vn.vietlife.adminservice.business.category.entity.Medicine}
+ * DTO for {@link vn.vietlife.adminservice.business.category.entity.Pharma}
  */
-data class MedicineDTO(
+data class PharmaDTO(
     var createdAt: LocalDateTime? = null,
     var createdBy: String? = null,
     var lastUpdateAt: LocalDateTime? = null,
@@ -61,7 +61,7 @@ data class MedicineDTO(
     var notice: String? = null
 ) : Serializable {
     constructor(
-        c: Medicine,
+        c: Pharma,
         medTypeName: String?,
         medGroupName: String?,
         manufacturerName: String?,

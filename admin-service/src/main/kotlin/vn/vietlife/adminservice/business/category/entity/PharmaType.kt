@@ -4,8 +4,7 @@ import jakarta.persistence.Entity
 import jakarta.persistence.Table
 
 @Entity
-@Table(name = "sys_medicine_type")
-class MedicineType(
-    var medicineTypeId: Long? = null,
+@Table(name = "sys_pharma_type")
+class PharmaType(
 ) : ACategory(), ICategoryCanDelete {
 }

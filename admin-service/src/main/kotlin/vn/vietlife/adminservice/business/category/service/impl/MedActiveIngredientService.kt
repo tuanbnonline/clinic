@@ -14,7 +14,7 @@ import vn.vietlife.adminservice.business.category.service.ACategoryService
 @Service
 class MedActiveIngredientService(
     override val repository: MedActiveIngredientRepository,
-    private val medicineService: MedicineService,
+    private val medicineService: PharmaService,
     private val activeIngredientService: ActiveIngredientService,
     objectMapper: ObjectMapper,
 ) : ACategoryService<MedActiveIngredient>(repository, objectMapper) {

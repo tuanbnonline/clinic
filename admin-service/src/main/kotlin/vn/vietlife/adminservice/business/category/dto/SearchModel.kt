@@ -14,5 +14,7 @@ data class SearchModel(
 
     //Lọc loại gói dịch vụ
     var comboTypeId: Long? = null,
+
+    var isActive: Boolean? = null,
 ) {
 }

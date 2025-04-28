@@ -14,7 +14,7 @@ interface MedActiveIngredientRepository : ICategoryRepository<MedActiveIngredien
         """
         select new vn.vietlife.adminservice.business.category.dto.response.MedActiveIngredientDTO(c,'active',m.name)
         from MedActiveIngredient c
-            left join Medicine m on m.id = c.medicineId and m.isDeleted = false and m.isActive = true
+            left join Pharma m on m.id = c.medicineId and m.isDeleted = false and m.isActive = true
     """
     )
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<MedActiveIngredientDTO>
@@ -26,7 +26,7 @@ interface MedActiveIngredientRepository : ICategoryRepository<MedActiveIngredien
                 mai,m,ai
         )
         from MedActiveIngredient mai
-            join Medicine m on mai.medicineId = m.id and m.isDeleted = false and m.isActive = true and mai.medicineId = :#{#search.medicineId}
+            join Pharma m on mai.medicineId = m.id and m.isDeleted = false and m.isActive = true and mai.medicineId = :#{#search.medicineId}
             left join ActiveIngredient ai on mai.activeIngredient = ai.id and ai.isDeleted = false and ai.isActive = true
     """
     )
