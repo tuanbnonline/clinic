@@ -8,14 +8,13 @@ import vn.vietlife.adminservice.business.category.service.ACategoryService
 import vn.vietlife.adminservice.business.protocol.entity.ServiceComboDetail
 import vn.vietlife.adminservice.business.protocol.repository.ServiceComboDetailRepository
 
-
 @Service
 class ServiceComboDetailService(
     private val serviceComboDetailRepository: ServiceComboDetailRepository,
     objectMapper: ObjectMapper,
 ) : ACategoryService<ServiceComboDetail>(serviceComboDetailRepository, objectMapper) {
     override val categoryType: CategoryType
-        get() = CategoryType.CATEGORY
+        get() = CategoryType.SERVICE_COMBO_DETAIL
 
     fun getByCombo(comboId: Long) = serviceComboDetailRepository.findByCombo(comboId)
 

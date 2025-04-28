@@ -1,7 +1,6 @@
 package vn.vietlife.adminservice.business.category.entity
 
-import vn.vietlife.adminservice.business.protocol.entity.Protocol
-import vn.vietlife.adminservice.business.protocol.entity.ServiceCombo
+import vn.vietlife.adminservice.business.protocol.entity.*
 import kotlin.reflect.KClass
 
 interface ICategory {
@@ -47,7 +46,11 @@ enum class CategoryType(val categoryClass: KClass<out ICategory>) {
     ICD(Icd::class),
 
     PROTOCOL(Protocol::class),
+    PROTOCOL_CONFIG(ProtocolConfig::class),
     SERVICE_COMBO(ServiceCombo::class),
+    SERVICE_COMBO_DETAIL(ServiceComboDetail::class),
+    SERVICE_TEMPLATE(ServiceTemplate::class),
+    SERVICE_TEMPLATE_DETAIL(ServiceTemplateDetail::class),
 
     SURVEY_TYPE(Icd::class),
     SURVEY(Icd::class),

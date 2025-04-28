@@ -13,7 +13,6 @@ import vn.vietlife.adminservice.business.protocol.entity.Protocol
 import vn.vietlife.adminservice.business.protocol.repository.ProtocolConfigRepository
 import vn.vietlife.adminservice.business.protocol.repository.ProtocolRepository
 
-
 @Service
 class ProtocolService(
     private val protocolRepository: ProtocolRepository,
