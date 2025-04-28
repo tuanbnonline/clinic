@@ -1,0 +1,51 @@
+package vn.vietlife.adminservice.business.category.service.impl
+
+import jakarta.transaction.Transactional
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
+import org.springframework.stereotype.Service
+import vn.vietlife.adminservice.business.category.dto.request.SearchServicePriceDetailRequestDTO
+import vn.vietlife.adminservice.business.category.dto.request.ServicePriceDetailRequestDTO
+import vn.vietlife.adminservice.business.category.dto.response.ServicePriceDetailTempFullDTO
+import vn.vietlife.adminservice.business.category.entity.ServicePriceDetailTemp
+import vn.vietlife.adminservice.business.category.repository.ServicePriceDetailRepository
+import vn.vietlife.adminservice.business.category.repository.ServicePriceDetailTempRepository
+import vn.vietlife.adminservice.business.category.repository.ServicePriceHistoryRepository
+
+@Service
+@Transactional
+class PharmaPriceDetailTempService(
+    private val tempRepository: ServicePriceDetailTempRepository,
+    private val detailRepository: ServicePriceDetailRepository,
+    private val historyRepository: ServicePriceHistoryRepository,
+) {
+    fun save(dto: ServicePriceDetailRequestDTO): MutableList<ServicePriceDetailTemp> {
+        //Xoa het data ma co cspId = cai dang cap nhat
+        tempRepository.deleteAllByCspId(dto.cspId!!)
+
+        //Chi luu data vao bang tam
+        val listDetail = dto.toServicePriceDetailTemp()
+        return tempRepository.saveAll(listDetail)
+    }
+
+    fun transferToDetailAndHistory(cspId: Long) {
+        val getAllDetail = tempRepository.findByCspId(cspId)
+        //Xao bang detail
+        detailRepository.deleteAllInBatch()
+        //Save tu bang temp vao detail
+        getAllDetail.forEach {
+            val detail = detailRepository.save(it.toServicePriceDetail().apply { this.id = null })
+            val history = historyRepository.save(detail.toServicePriceHistory())
+        }
+        //Xoa bang data bang temp co cspId
+        tempRepository.deleteAllByCspId(cspId)
+
+    }
+
+    fun searchFull(
+        request: SearchServicePriceDetailRequestDTO,
+        pageable: Pageable
+    ): Page<ServicePriceDetailTempFullDTO> {
+        return tempRepository.searchFull(request, pageable)
+    }
+}
