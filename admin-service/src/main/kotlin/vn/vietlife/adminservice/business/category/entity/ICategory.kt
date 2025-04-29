@@ -37,6 +37,8 @@ enum class CategoryType(val categoryClass: KClass<out ICategory>) {
     STORAGE(Storage::class),
     PHARMA_TYPE(PharmaType::class),
     PHARMA_GROUP(PharmaGroup::class),
+    PHARMA_CLASS(PharmaClass::class),
+    PHARMA_CATEGORY(PharmaCategory::class),
     ACTIVE_INGREDIENT(ActiveIngredient::class),
     MED_ACTIVE_INGREDIENT(MedActiveIngredient::class),
     PHARMA(Pharma::class),
