@@ -2,7 +2,7 @@ package vn.vietlife.adminservice.business.category.controller
 
 import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.*
-import vn.vietlife.adminservice.business.category.dto.request.SearchMedicineRequestDTO
+import vn.vietlife.adminservice.business.category.dto.request.SearchPharmaRequestDTO
 import vn.vietlife.adminservice.business.category.entity.Pharma
 import vn.vietlife.adminservice.business.category.service.impl.PharmaService
 import vn.vietlife.utils.payload.BaseResponse
@@ -13,7 +13,7 @@ class PharmaController(
     val pharmaService: PharmaService,
 ) {
     @GetMapping("/search")
-    fun search(searchModel: SearchMedicineRequestDTO, pageable: Pageable): BaseResponse {
+    fun search(searchModel: SearchPharmaRequestDTO, pageable: Pageable): BaseResponse {
         return BaseResponse(pharmaService.search(searchModel, pageable))
     }
 

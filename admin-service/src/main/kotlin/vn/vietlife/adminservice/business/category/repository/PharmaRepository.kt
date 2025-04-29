@@ -4,7 +4,7 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.adminservice.business.category.dto.SearchModel
-import vn.vietlife.adminservice.business.category.dto.request.SearchMedicineRequestDTO
+import vn.vietlife.adminservice.business.category.dto.request.SearchPharmaRequestDTO
 import vn.vietlife.adminservice.business.category.dto.response.PharmaDTO
 import vn.vietlife.adminservice.business.category.entity.Pharma
 
@@ -16,8 +16,8 @@ interface PharmaRepository : ICategoryRepository<Pharma> {
             m,mt.name,mg.name,c1.name,c2.name,'',c4.name,c5.name,c6.name,c7.name
         ) 
         from Pharma m
-            left join PharmaType mt on mt.id = m.medType and mt.isActive = true and mt.isDeleted = false
-            left join PharmaGroup mg on mg.id = m.medGroup and mg.isActive = true and mg.isDeleted = false
+            left join PharmaType mt on mt.id = m.pharmaType and mt.isActive = true and mt.isDeleted = false
+            left join PharmaGroup mg on mg.id = m.pharmaGroup and mg.isActive = true and mg.isDeleted = false
             left join Category c1 on c1.id = m.manufacturer and c1.isActive = true and c1.isDeleted = false
             left join Category c2 on c2.id = m.country and c2.isActive = true and c2.isDeleted = false
             
@@ -39,8 +39,8 @@ interface PharmaRepository : ICategoryRepository<Pharma> {
                 m,mt.name,mg.name,c1.name,c2.name,'',c4.name,c5.name,c6.name,c7.name
         )
         from Pharma m
-            left join PharmaType mt on mt.id = m.medType and mt.isActive = true and mt.isDeleted = false
-            left join PharmaGroup mg on mg.id = m.medGroup and mg.isActive = true and mg.isDeleted = false
+            left join PharmaType mt on mt.id = m.pharmaType and mt.isActive = true and mt.isDeleted = false
+            left join PharmaGroup mg on mg.id = m.pharmaGroup and mg.isActive = true and mg.isDeleted = false
             left join Category c1 on c1.id = m.manufacturer and c1.isActive = true and c1.isDeleted = false
             left join Category c2 on c2.id = m.country and c2.isActive = true and c2.isDeleted = false
             
@@ -59,11 +59,11 @@ interface PharmaRepository : ICategoryRepository<Pharma> {
             or lower(c1.name) like concat('%',lower(:#{#search.keyword}),'%') 
             ))
         and (coalesce(:#{#search.isInactive},null) is null or m.isActive != :#{#search.isInactive})
-        and (coalesce(:#{#search.typeMedicineId},null) is null or m.medType = :#{#search.typeMedicineId})
-        and (coalesce(:#{#search.groupMedicineId},null) is null or m.medGroup = :#{#search.groupMedicineId})
+        and (coalesce(:#{#search.pharmaTypeId},null) is null or m.pharmaType = :#{#search.pharmaTypeId})
+        and (coalesce(:#{#search.pharmaGroupId},null) is null or m.pharmaGroup = :#{#search.pharmaGroupId})
         and m.isDeleted = false
     """
     )
-    fun search(search: SearchMedicineRequestDTO, pageable: Pageable): Page<PharmaDTO>
+    fun search(search: SearchPharmaRequestDTO, pageable: Pageable): Page<PharmaDTO>
 
 }

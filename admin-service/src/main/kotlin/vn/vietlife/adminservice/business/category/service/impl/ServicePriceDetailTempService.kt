@@ -33,6 +33,7 @@ class ServicePriceDetailTempService(
         //Xao bang detail
         detailRepository.deleteAllInBatch()
         //Save tu bang temp vao detail
+        //Dong thoi save luon vao bang history
         getAllDetail.forEach {
             val detail = detailRepository.save(it.toServicePriceDetail().apply { this.id = null })
             val history = historyRepository.save(detail.toServicePriceHistory())

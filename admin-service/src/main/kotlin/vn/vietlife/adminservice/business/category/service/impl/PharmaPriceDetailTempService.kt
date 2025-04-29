@@ -4,27 +4,27 @@ import jakarta.transaction.Transactional
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
-import vn.vietlife.adminservice.business.category.dto.request.SearchServicePriceDetailRequestDTO
-import vn.vietlife.adminservice.business.category.dto.request.ServicePriceDetailRequestDTO
-import vn.vietlife.adminservice.business.category.dto.response.ServicePriceDetailTempFullDTO
-import vn.vietlife.adminservice.business.category.entity.ServicePriceDetailTemp
-import vn.vietlife.adminservice.business.category.repository.ServicePriceDetailRepository
-import vn.vietlife.adminservice.business.category.repository.ServicePriceDetailTempRepository
-import vn.vietlife.adminservice.business.category.repository.ServicePriceHistoryRepository
+import vn.vietlife.adminservice.business.category.dto.request.PharmaPriceDetailRequestDTO
+import vn.vietlife.adminservice.business.category.dto.request.SearchPharmaPriceDetailRequestDTO
+import vn.vietlife.adminservice.business.category.dto.response.PharmaPriceDetailTempFullDTO
+import vn.vietlife.adminservice.business.category.entity.PharmaPriceDetailTemp
+import vn.vietlife.adminservice.business.category.repository.PharmaPriceDetailRepository
+import vn.vietlife.adminservice.business.category.repository.PharmaPriceDetailTempRepository
+import vn.vietlife.adminservice.business.category.repository.PharmaPriceHistoryRepository
 
 @Service
 @Transactional
 class PharmaPriceDetailTempService(
-    private val tempRepository: ServicePriceDetailTempRepository,
-    private val detailRepository: ServicePriceDetailRepository,
-    private val historyRepository: ServicePriceHistoryRepository,
+    private val tempRepository: PharmaPriceDetailTempRepository,
+    private val detailRepository: PharmaPriceDetailRepository,
+    private val historyRepository: PharmaPriceHistoryRepository,
 ) {
-    fun save(dto: ServicePriceDetailRequestDTO): MutableList<ServicePriceDetailTemp> {
+    fun save(dto: PharmaPriceDetailRequestDTO): MutableList<PharmaPriceDetailTemp> {
         //Xoa het data ma co cspId = cai dang cap nhat
         tempRepository.deleteAllByCspId(dto.cspId!!)
 
         //Chi luu data vao bang tam
-        val listDetail = dto.toServicePriceDetailTemp()
+        val listDetail = dto.toPharmaPriceDetailTemp()
         return tempRepository.saveAll(listDetail)
     }
 
@@ -34,8 +34,8 @@ class PharmaPriceDetailTempService(
         detailRepository.deleteAllInBatch()
         //Save tu bang temp vao detail
         getAllDetail.forEach {
-            val detail = detailRepository.save(it.toServicePriceDetail().apply { this.id = null })
-            val history = historyRepository.save(detail.toServicePriceHistory())
+            val detail = detailRepository.save(it.toPharmaPriceDetail().apply { this.id = null })
+            val history = historyRepository.save(detail.toPharmaPriceHistory())
         }
         //Xoa bang data bang temp co cspId
         tempRepository.deleteAllByCspId(cspId)
@@ -43,9 +43,9 @@ class PharmaPriceDetailTempService(
     }
 
     fun searchFull(
-        request: SearchServicePriceDetailRequestDTO,
+        request: SearchPharmaPriceDetailRequestDTO,
         pageable: Pageable
-    ): Page<ServicePriceDetailTempFullDTO> {
+    ): Page<PharmaPriceDetailTempFullDTO> {
         return tempRepository.searchFull(request, pageable)
     }
 }

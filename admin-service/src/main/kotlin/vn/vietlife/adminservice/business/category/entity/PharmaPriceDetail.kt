@@ -16,4 +16,15 @@ class PharmaPriceDetail(
     var siteId: Long? = null,
     var version: Long? = null,
 ) : BaseEntity() {
+    fun toPharmaPriceHistory(): PharmaPriceHistory {
+        return PharmaPriceHistory(
+            id = this.id,
+            cspId = this.cspId,
+            pharmaId = this.pharmaId,
+            typePriceId = this.typePriceId,
+            price = this.price,
+            siteId = this.siteId,
+            version = this.version,
+        )
+    }
 }

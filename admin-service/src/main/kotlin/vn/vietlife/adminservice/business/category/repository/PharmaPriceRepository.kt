@@ -32,9 +32,9 @@ interface PharmaPriceRepository : ICategoryRepository<PharmaPrice> {
 
     @Query(
         """
-        select coalesce(max(sp.version),0)
-        from ServicePrice sp
-        where sp.isActive = true and sp.isDeleted = false
+        select coalesce(max(fp.version),0)
+        from PharmaPrice fp
+        where fp.isActive = true and fp.isDeleted = false
     """
     )
     fun findCurrentVersion(): Long

@@ -3,16 +3,16 @@ package vn.vietlife.adminservice.business.category.service.impl
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
-import vn.vietlife.adminservice.business.category.dto.request.SearchServicePriceDetailRequestDTO
-import vn.vietlife.adminservice.business.category.dto.response.ServicePriceHistoryFullDTO
-import vn.vietlife.adminservice.business.category.repository.ServicePriceHistoryRepository
+import vn.vietlife.adminservice.business.category.dto.request.SearchPharmaPriceDetailRequestDTO
+import vn.vietlife.adminservice.business.category.dto.response.PharmaPriceHistoryFullDTO
+import vn.vietlife.adminservice.business.category.repository.PharmaPriceHistoryRepository
 
 @Service
 class PharmaPriceHistoryService(
-    private val repository: ServicePriceHistoryRepository,
+    private val repository: PharmaPriceHistoryRepository,
 ) {
 
-    fun searchFull(request: SearchServicePriceDetailRequestDTO, pageable: Pageable): Page<ServicePriceHistoryFullDTO> {
+    fun searchFull(request: SearchPharmaPriceDetailRequestDTO, pageable: Pageable): Page<PharmaPriceHistoryFullDTO> {
         return repository.searchFull(request, pageable)
     }
 }

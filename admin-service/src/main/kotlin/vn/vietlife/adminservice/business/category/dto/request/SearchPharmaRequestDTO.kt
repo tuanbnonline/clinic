@@ -1,8 +1,8 @@
 package vn.vietlife.adminservice.business.category.dto.request
 
-data class SearchMedicineRequestDTO(
+data class SearchPharmaRequestDTO(
     var keyword: String? = null,
-    var groupMedicineId: Long? = null,
     var isInactive: Boolean? = null,
-    var typeMedicineId: Long? = null,
+    var pharmaTypeId: Long? = null,
+    var pharmaGroupId: Long? = null,
 )

@@ -4,7 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
-import vn.vietlife.adminservice.business.category.dto.request.SearchMedicineRequestDTO
+import vn.vietlife.adminservice.business.category.dto.request.SearchPharmaRequestDTO
 import vn.vietlife.adminservice.business.category.dto.response.PharmaDTO
 import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.entity.Pharma
@@ -16,7 +16,7 @@ class PharmaService(
     override val repository: PharmaRepository,
     objectMapper: ObjectMapper,
 ) : ACategoryService<Pharma>(repository, objectMapper) {
-    fun search(searchModel: SearchMedicineRequestDTO, pageable: Pageable): Page<PharmaDTO> {
+    fun search(searchModel: SearchPharmaRequestDTO, pageable: Pageable): Page<PharmaDTO> {
         return repository.search(searchModel, pageable)
     }
 

@@ -47,10 +47,10 @@ interface CategoryRepository : ICategoryRepository<Category> {
         """
         select max(c.id)
         from Category c
-            join GroupCategory gc on c.groupId = gc.id and gc.code = 'PRICE_STATE' and gc.isDeleted = false and gc.isActive = true
+            join GroupCategory gc on c.groupId = gc.id and gc.code = :groupCode and gc.isDeleted = false and gc.isActive = true
         where c.code = :approveCode and c.isDeleted = false and c.isActive = true
         
     """
     )
-    fun findApproveId(approveCode: String = ServicePrice.State.APPROVED.name): Long?
+    fun findApproveId(approveCode: String = ServicePrice.State.APPROVED.name, groupCode: String?): Long?
 }

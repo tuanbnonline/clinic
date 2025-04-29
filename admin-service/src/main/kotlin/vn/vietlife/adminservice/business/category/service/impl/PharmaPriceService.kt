@@ -19,7 +19,7 @@ import vn.vietlife.adminservice.business.category.service.ACategoryService
 @Service
 class PharmaPriceService(
     override val repository: PharmaPriceRepository,
-    private val servicePriceDetailTempService: ServicePriceDetailTempService,
+    private val pharmaPriceDetailTempService: PharmaPriceDetailTempService,
     private val categoryRepository: CategoryRepository,
     objectMapper: ObjectMapper,
     private val modelMapper: ModelMapper
@@ -60,10 +60,11 @@ class PharmaPriceService(
     }
 
     fun approve(id: Long): Boolean {
-        val approveStateId = categoryRepository.findApproveId() ?: throw CategoryNotFoundException(
-            "notFound",
-            "Can not find approve state id"
-        )
+        val approveStateId =
+            categoryRepository.findApproveId(groupCode = "PHARMA_PRICE_STATE") ?: throw CategoryNotFoundException(
+                "notFound",
+                "Can not find approve state id"
+            )
         //Chuyen trang thai hien tai
         findById(id).run {
             if (this.state == approveStateId) {
@@ -74,7 +75,7 @@ class PharmaPriceService(
         }
         //Copy bang temp -> detail voi co csp = id
         //Luu xong bao detail luu tiep vao bang history
-        servicePriceDetailTempService.transferToDetailAndHistory(id)
+        pharmaPriceDetailTempService.transferToDetailAndHistory(id)
 
         return true
 
