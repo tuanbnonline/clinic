@@ -1,5 +1,6 @@
 package vn.vietlife.adminservice.business.protocol.dto.response
 
+import vn.vietlife.adminservice.business.category.entity.Category
 import vn.vietlife.adminservice.business.category.entity.Service
 import vn.vietlife.adminservice.business.protocol.entity.ServiceTemplate
 import vn.vietlife.adminservice.business.protocol.entity.ServiceTemplateDetail
@@ -14,6 +15,8 @@ data class ServiceTemplateDetailDTO(
     var serviceTemplateId: Long? = null,
     var serviceId: Long? = null,
     var quantity: Int? = null,
+    var unitId: Long? = null,
+    var unitName: String? = null,
 
     var serviceTemplateName: String? = null,
     var serviceCode: String? = null,
@@ -23,7 +26,8 @@ data class ServiceTemplateDetailDTO(
     constructor(
         serviceTemplateDetail: ServiceTemplateDetail,
         serviceTemplate: ServiceTemplate?,
-        service: Service?
+        service: Service?,
+        unit: Category?
     ) : this(
         id = serviceTemplateDetail.id,
         description = serviceTemplateDetail.description,
@@ -32,6 +36,9 @@ data class ServiceTemplateDetailDTO(
         serviceTemplateId = serviceTemplateDetail.serviceTemplateId,
         serviceId = serviceTemplateDetail.serviceId,
         quantity = serviceTemplateDetail.quantity,
+
+        unitId = unit?.id,
+        unitName = unit?.name,
 
         serviceTemplateName = serviceTemplate?.name,
         serviceCode = service?.code,
