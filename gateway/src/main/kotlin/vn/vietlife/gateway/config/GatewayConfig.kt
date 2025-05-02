@@ -21,11 +21,18 @@ class GatewayConfig {
                     .uri("lb://admin-service")
             }
             .route(
-                "register-service"
+                "outpatient-service"
             ) { r: PredicateSpec ->
                 r.path("/register-service/**")
                     .filters { f -> f.stripPrefix(1) }
-                    .uri("lb://register-service")
+                    .uri("lb://outpatient-service")
+            }
+            .route(
+                "pharma-service"
+            ) { r: PredicateSpec ->
+                r.path("/pharma-service/**")
+                    .filters { f -> f.stripPrefix(1) }
+                    .uri("lb://pharma-service")
             }
             .build()
     }
