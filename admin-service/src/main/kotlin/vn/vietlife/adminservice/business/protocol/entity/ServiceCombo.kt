@@ -9,6 +9,7 @@ import java.time.LocalDate
 @Entity
 @Table(name = "sys_service_combo")
 data class ServiceCombo(
+    var siteId: Long? = null,
     var comboTypeId: Long? = null,
     var protocolId: Long? = null,
     var activeDate: LocalDate? = null,
