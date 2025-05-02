@@ -1,6 +1,7 @@
 rootProject.name = "smarthis"
 include("admin-service")
 include("outpatient-service")
+include("pharma-service")
 include("gateway")
 include("eureka-server")
 

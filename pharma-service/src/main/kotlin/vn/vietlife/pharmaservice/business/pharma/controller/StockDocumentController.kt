@@ -1,0 +1,39 @@
+package vn.vietlife.pharmaservice.business.pharma.controller
+
+import org.springframework.data.domain.Pageable
+import org.springframework.web.bind.annotation.*
+import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentDTO
+import vn.vietlife.pharmaservice.business.pharma.dto.request.StockDocumentRequestDTO
+import vn.vietlife.pharmaservice.business.pharma.service.StockDocumentService
+import vn.vietlife.utils.payload.BaseResponse
+
+@RestController
+@RequestMapping("/api/v1/stock-documents")
+class StockDocumentController(
+    private val stockDocumentService: StockDocumentService,
+) {
+    @GetMapping
+    fun search(search: SearchStockDocumentDTO, pageable: Pageable): BaseResponse {
+        return BaseResponse(stockDocumentService.search(search, pageable))
+    }
+
+    @GetMapping("/{id}")
+    fun getById(@PathVariable id: Long): BaseResponse {
+        return BaseResponse(stockDocumentService.getById(id))
+    }
+
+    @PostMapping
+    fun create(@RequestBody body: StockDocumentRequestDTO): BaseResponse {
+        return BaseResponse(stockDocumentService.create(body))
+    }
+
+    @PutMapping("/{id}")
+    fun update(@PathVariable id: Long, @RequestBody body: StockDocumentRequestDTO): BaseResponse {
+        return BaseResponse(stockDocumentService.update(id, body))
+    }
+
+    @DeleteMapping("/{id}")
+    fun delete(@PathVariable id: Long): BaseResponse {
+        return BaseResponse(stockDocumentService.delete(id))
+    }
+}
