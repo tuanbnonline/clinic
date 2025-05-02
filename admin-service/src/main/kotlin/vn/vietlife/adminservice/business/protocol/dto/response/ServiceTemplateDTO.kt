@@ -42,6 +42,6 @@ data class ServiceTemplateDTO(
 
         specialityName = speciality?.name,
         protocolName = protocol?.name,
-        ownerName = employee?.name
+        ownerName = employee?.fullName
     )
 }
