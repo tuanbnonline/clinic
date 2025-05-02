@@ -1,0 +1,75 @@
+package vn.vietlife.outpatientservice.business.register.dto
+
+import org.springframework.context.annotation.Primary
+import org.springframework.web.multipart.MultipartFile
+import java.io.Serializable
+import java.time.LocalDate
+import java.time.LocalDateTime
+
+/**
+ * DTO for {@link vn.vietlife.registerservice.business.register.entity.Register}
+ */
+data class RegisterDTO(
+    //Hanh chinh
+    var primary: Primary? = null,
+    var moreInfo: MoreInfo? = null,
+
+    ) : Serializable {
+    data class MoreInfo(
+        //Bo sung
+        var passportNumber: String? = null,
+        var idNum: String? = null,
+
+        var idIssueDate: LocalDate? = null,
+        var idIssueBy: String? = null,
+        var idExpiredDate: String? = null,
+
+        var ethnicId: Long? = null,
+        var religionId: Long? = null,
+        var careerId: Long? = null,
+        var workPlaceAddress: String? = null,
+
+
+        //Register
+        var registerDate: LocalDateTime? = null,
+        var registerType: Long? = null,
+        var requestType: Long? = null,
+        var resourceVisit: Long? = null,
+        var resourceUser: Long? = null,
+        var isInsurance: Boolean? = null,
+        var insId: Long? = null,
+        var customerType: Long? = null,
+
+
+        //Relative prefix:rel
+        var relFullName: String? = null,
+        var relDateOfBirth: LocalDate? = null,
+        var relGender: Long? = null,
+        var relRelation: Long? = null,
+        var relPhoneNumber: String? = null,
+        var relWorkPlaceAddress: String? = null,
+        var relFullAddress: String? = null,
+
+        //Service
+        var reason: String? = null,
+        var registerNote: String? = null,
+        var serviceId: Long? = null,
+        var deptServiceId: Long? = null,
+        var prioritize: Boolean? = null,
+        var priorityType: Long? = null,
+        var noFees: Boolean? = null,
+    )
+
+    data class Primary(
+        var avatar: MultipartFile? = null,
+        var fullName: String? = null,
+        var dateOfBirth: LocalDate? = null,
+        var gender: Long? = null,
+        var phoneNumber: String? = null,
+        var address: String? = null,
+        var addressHC: String? = null,
+        var email: String? = null,
+        var nationalId: Long? = null,
+    )
+}
+

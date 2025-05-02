@@ -1,0 +1,49 @@
+package vn.vietlife.outpatientservice.business.register.service
+
+import jakarta.transaction.Transactional
+import org.modelmapper.ModelMapper
+import org.springframework.stereotype.Service
+import vn.vietlife.core.config.I18n
+import vn.vietlife.outpatientservice.business.register.dto.RegisterDTO
+import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
+import vn.vietlife.outpatientservice.business.register.repository.PatientRepository
+
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+
+@Service
+@Transactional
+class PatientService(
+    private val patientRepository: PatientRepository,
+    private val modelMapper: ModelMapper,
+    private val i18n: I18n,
+    private val seqGenerateTableService: SeqGenerateTableService,
+) {
+    fun createPatient(dto: RegisterDTO): PatientEntity {
+        val patientEntity = PatientEntity().apply {
+            modelMapper.map(dto.primary, this)
+            code = generateCode()
+        }
+        return patientRepository.save(patientEntity)
+    }
+
+    fun findById(id: Long): PatientEntity {
+        return patientRepository.findById(id)
+            .orElseThrow {
+                vn.vietlife.outpatientservice.business.register.exception.PatientNotFoundException(
+                    "notFound",
+                    i18n.getMessage("patient.notFound")
+                )
+            }
+    }
+
+    private fun generateCode(): String {
+        val year = LocalDate.now().format(DateTimeFormatter.ofPattern("yy"))
+        val siteCode = "AA"
+        val seq = seqGenerateTableService.getByTablePatient()
+        val current = seq.currentSeq.toString().padStart(7, '0')
+        seqGenerateTableService.saveSeqGenerateTable(seq.apply { currentSeq++ })
+        return "$year.$siteCode.$current"
+    }
+
+}

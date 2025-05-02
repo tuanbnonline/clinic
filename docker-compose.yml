@@ -37,11 +37,11 @@ services:
     networks:
       - microservice-net
 
-  register-service:
+  outpatient-service:
     build:
       context: .
-      dockerfile: register-service/Dockerfile
-    container_name: register-service
+      dockerfile: outpatient-service/Dockerfile
+    container_name: outpatient-service
     ports:
       - "8000:8000"
     depends_on:
