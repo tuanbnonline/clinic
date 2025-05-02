@@ -8,6 +8,7 @@ import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.response.ServiceDTO
 import vn.vietlife.adminservice.business.category.dto.response.service.ServicePriceDTO
 import vn.vietlife.adminservice.business.category.entity.Service
+import vn.vietlife.adminservice.business.protocol.dto.response.ServiceUnitDTO
 
 
 @Repository
@@ -44,4 +45,15 @@ interface ServiceRepository : ICategoryRepository<Service> {
     """
     )
     fun findServicePrice(serviceComboId: Long): List<ServicePriceDTO>
+
+    @Query(
+        """
+        SELECT new vn.vietlife.adminservice.business.protocol.dto.response.ServiceUnitDTO(s, sg, c)
+        FROM Service s
+            LEFT JOIN ServiceGroup sg on sg.id = s.serviceGroupId and sg.isActive = true and sg.isDeleted = false
+            LEFT JOIN Category c on s.unit = c.id and c.isActive = true and c.isDeleted = false
+        WHERE s.isActive = true AND s.isDeleted = false
+    """
+    )
+    fun findServicesUnit(): List<ServiceUnitDTO>
 }

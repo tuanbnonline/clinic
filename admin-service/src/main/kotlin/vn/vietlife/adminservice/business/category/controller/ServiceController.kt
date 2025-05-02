@@ -21,4 +21,7 @@ class ServiceController(
     ): BaseResponse {
         return BaseResponse(serviceService.searchCommon(searchModel, pageable))
     }
+
+    @GetMapping("/unit")
+    fun getServicesUnit() = BaseResponse(serviceService.getServicesUnit())
 }

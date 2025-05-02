@@ -5,6 +5,7 @@ import org.springframework.web.bind.annotation.*
 import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.service.impl.ServiceService
 import vn.vietlife.adminservice.business.protocol.entity.ServiceCombo
+import vn.vietlife.adminservice.business.protocol.entity.ServiceComboDetail
 import vn.vietlife.adminservice.business.protocol.service.ServiceComboDetailService
 import vn.vietlife.adminservice.business.protocol.service.ServiceComboService
 import vn.vietlife.utils.payload.BaseResponse
@@ -50,4 +51,9 @@ internal class ServiceComboController(
     @GetMapping("/{serviceComboId}/price")
     fun getServicesPrice(@PathVariable serviceComboId: Long) =
         BaseResponse(serviceService.getServicesPriceByCombo(serviceComboId))
+
+    @PostMapping("/{serviceComboId}/details")
+    fun saveDetails(@PathVariable serviceComboId: Long, @RequestBody serviceComboDetails: List<ServiceComboDetail>) =
+        BaseResponse(serviceComboDetailService.saveDetails(serviceComboId, serviceComboDetails))
+
 }

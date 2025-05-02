@@ -7,14 +7,13 @@ import vn.vietlife.adminservice.business.category.service.ACategoryService
 import vn.vietlife.adminservice.business.protocol.entity.ProtocolConfig
 import vn.vietlife.adminservice.business.protocol.repository.ProtocolConfigRepository
 
-
 @Service
 class ProtocolConfigService(
     private val protocolConfigRepository: ProtocolConfigRepository,
     objectMapper: ObjectMapper,
 ) : ACategoryService<ProtocolConfig>(protocolConfigRepository, objectMapper) {
     override val categoryType: CategoryType
-        get() = CategoryType.CATEGORY
+        get() = CategoryType.PROTOCOL_CONFIG
 
     fun getByProtocol(protocolId: Long) =
         protocolConfigRepository.findByProtocolIdAndIsActiveTrueAndIsDeletedFalse(protocolId)
