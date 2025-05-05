@@ -29,4 +29,6 @@ interface SurveyRepository : ICategoryRepository<Survey> {
     """
     )
     fun search(search: SearchSurveyRequestDTO, pageable: Pageable): Page<SurveyDTO>
+
+    fun findByIsActiveTrueAndIsDeletedFalse(): List<Survey>
 }
