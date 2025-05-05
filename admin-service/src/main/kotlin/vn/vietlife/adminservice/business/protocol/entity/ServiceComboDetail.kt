@@ -14,5 +14,8 @@ data class ServiceComboDetail(
     var priceBasic: Double? = null,
     var priceCombo: Double? = null,
     var quantity: Int? = null,
+    var discountRate: Double? = null,
+    var discountValue: Double? = null,
 ) : ACategory(), ICategoryCanDelete {
+    constructor() : this(null, null)
 }
