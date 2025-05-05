@@ -1,6 +1,8 @@
 package vn.vietlife.pharmaservice.business.pharma.dto.response
 
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentDetail
+import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentDetailStatus
+import java.math.BigDecimal
 import java.time.LocalDateTime
 
 data class StockDocumentDetailDTO(
@@ -13,14 +15,14 @@ data class StockDocumentDetailDTO(
     var unitId: Long? = null,
     var requestQuantity: Int? = null,
     var quantity: Int? = null,
-    var purchasePrice: Double? = null,
-    var costPrice: Double? = null,
+    var purchasePrice: BigDecimal? = null,
+    var costPrice: BigDecimal? = null,
     var priceTypeId: Long? = null,
     var vatRate: Double? = null,
-    var vatValue: Double? = null,
-    var totalPurchaseValue: Double? = null,
-    var totalCostValue: Double? = null,
-    var status: String? = null,
+    var vatValue: BigDecimal? = null,
+    var totalPurchaseValue: BigDecimal? = null,
+    var totalCostValue: BigDecimal? = null,
+    var status: StockDocumentDetailStatus? = null,
     var pharmaResourceId: Long? = null,
     var docRef: Long? = null,
     var description: String? = null,
