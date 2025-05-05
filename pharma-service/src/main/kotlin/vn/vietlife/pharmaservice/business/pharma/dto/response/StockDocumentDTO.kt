@@ -1,8 +1,9 @@
 package vn.vietlife.pharmaservice.business.pharma.dto.response
 
-import StockDocument
-import StockDocumentStatus
-import StockDocumentType
+import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
+import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentStatus
+import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentType
+import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalDateTime
 
@@ -25,14 +26,14 @@ data class StockDocumentDTO(
     var approverName: String? = null,
     var series: String? = null,
     var invoiceNum: String? = null,
-    var value: Double? = null,
-    var paymentValue: Double? = null,
+    var value: BigDecimal? = null,
+    var paymentValue: BigDecimal? = null,
     var vatRate: Double? = null,
-    var vatValue: Double? = null,
+    var vatValue: BigDecimal? = null,
     var otherTaxRate: Double? = null,
-    var otherTaxValue: Double? = null,
+    var otherTaxValue: BigDecimal? = null,
     var discountRate: Double? = null,
-    var discountValue: Double? = null,
+    var discountValue: BigDecimal? = null,
     var currencyId: Long? = null,
     var primaryStockDocument: String? = null,
     var primaryStockDocumentDate: LocalDate? = null,

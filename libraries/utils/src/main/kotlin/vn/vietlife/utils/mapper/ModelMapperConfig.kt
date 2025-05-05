@@ -1,6 +1,7 @@
 package vn.vietlife.utils.mapper
 
 import org.modelmapper.ModelMapper
+import org.modelmapper.convention.MatchingStrategies
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 
@@ -8,6 +9,12 @@ import org.springframework.context.annotation.Configuration
 class ModelMapperConfig {
     @Bean
     fun modelMapper(): ModelMapper {
-        return ModelMapper()
+        val modelMapper = ModelMapper()
+        modelMapper.configuration.apply {
+            this.matchingStrategy = MatchingStrategies.STRICT
+            this.isFieldMatchingEnabled = true
+            this.isAmbiguityIgnored = true
+        }
+        return modelMapper
     }
 }

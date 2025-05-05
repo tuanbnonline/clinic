@@ -23,7 +23,7 @@ class CategoriesController(
     }
 
     @GetMapping
-    fun getAll(@PathVariable categoryName: CategoryType): BaseResponse {
+    fun getAllActive(@PathVariable categoryName: CategoryType): BaseResponse {
         return BaseResponse(factory.getService(categoryName).findAll())
     }
 

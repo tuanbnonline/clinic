@@ -1,6 +1,5 @@
 package vn.vietlife.pharmaservice.business.pharma.service
 
-import StockDocument
 import org.modelmapper.ModelMapper
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
@@ -9,6 +8,7 @@ import vn.vietlife.core.config.I18n
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.StockDocumentRequestDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.response.StockDocumentDTO
+import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 import vn.vietlife.pharmaservice.business.pharma.exception.StockDocumentNotFoundException
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentRepository
 
