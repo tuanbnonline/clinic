@@ -1,8 +1,7 @@
 package vn.vietlife.pharmaservice.business.pharma.dto.response
 
-import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentDetailStatus
 import java.math.BigDecimal
-import java.math.BigDecimal
+
 
 data class StockDocumentDetailDTO(
     var id: Long? = null,
