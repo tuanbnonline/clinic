@@ -5,4 +5,6 @@ data class SearchPharmaRequestDTO(
     var isInactive: Boolean? = null,
     var pharmaTypeId: Long? = null,
     var pharmaGroupId: Long? = null,
+    var name: String? = null,
+    var code: String? = null,
 )

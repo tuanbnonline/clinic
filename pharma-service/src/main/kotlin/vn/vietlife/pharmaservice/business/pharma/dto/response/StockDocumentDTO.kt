@@ -18,6 +18,7 @@ data class StockDocumentDTO(
     var deliveryPersonId: Long? = null,
     var deliveryPerson: String? = null,
     var storageInId: Long? = null,
+    var storageInName: String? = null,
     var goodsReceiverId: Long? = null,
     var goodsReceiver: String? = null,
     var checkerId: Long? = null,
