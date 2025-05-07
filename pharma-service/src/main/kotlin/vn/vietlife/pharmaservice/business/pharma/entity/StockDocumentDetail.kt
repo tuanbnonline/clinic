@@ -32,7 +32,3 @@ class StockDocumentDetail(
     var isDeleted: Boolean? = false,
 ) : BaseEntity()
 
-enum class StockDocumentDetailStatus {
-    WAITING_EXPORT,
-    EXPORTED,
-}

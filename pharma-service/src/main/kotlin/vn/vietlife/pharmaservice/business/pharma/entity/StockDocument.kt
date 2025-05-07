@@ -1,6 +1,8 @@
 package vn.vietlife.pharmaservice.business.pharma.entity
 
 import jakarta.persistence.*
+import vn.vietlife.pharmaservice.business.pharma.constant.StockDocumentStatus
+import vn.vietlife.pharmaservice.business.pharma.constant.StockDocumentType
 import vn.vietlife.utils.audit.BaseEntity
 import java.time.LocalDate
 
@@ -60,28 +62,3 @@ class StockDocument(
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,
 ) : BaseEntity()
-
-enum class StockDocumentType {
-    //Nhập
-    N,
-
-    //Xuất
-    X,
-
-    //Dự trù
-    D,
-
-    //Phiếu lĩnh
-    PL,
-}
-
-enum class StockDocumentStatus {
-    //Tạo mới
-    CREATING,
-
-    //Chờ xuất
-    WAITING_EXPORT,
-
-    //Đã xuat
-    EXPORTED,
-}
