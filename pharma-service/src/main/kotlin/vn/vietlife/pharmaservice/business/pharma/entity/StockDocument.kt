@@ -1,3 +1,5 @@
+package vn.vietlife.pharmaservice.business.pharma.entity
+
 import jakarta.persistence.*
 import vn.vietlife.utils.audit.BaseEntity
 import java.time.LocalDate
@@ -57,8 +59,7 @@ class StockDocument(
     var note: String? = null,
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,
-
-    ) : BaseEntity()
+) : BaseEntity()
 
 enum class StockDocumentType {
     //Nhập

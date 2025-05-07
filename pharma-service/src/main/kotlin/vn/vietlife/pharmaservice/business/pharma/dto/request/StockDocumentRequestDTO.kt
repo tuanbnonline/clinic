@@ -1,7 +1,7 @@
 package vn.vietlife.pharmaservice.business.pharma.dto.request
 
-import StockDocumentStatus
-import StockDocumentType
+import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentStatus
+import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentType
 import java.time.LocalDate
 
 data class StockDocumentRequestDTO(

@@ -1,12 +1,12 @@
 package vn.vietlife.pharmaservice.business.pharma.repository
 
-import StockDocument
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.response.StockDocumentDTO
+import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 
 interface StockDocumentRepository : JpaRepository<StockDocument, Long> {
 

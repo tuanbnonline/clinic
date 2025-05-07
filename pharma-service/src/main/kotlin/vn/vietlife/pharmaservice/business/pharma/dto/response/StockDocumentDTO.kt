@@ -1,8 +1,8 @@
 package vn.vietlife.pharmaservice.business.pharma.dto.response
 
-import StockDocument
-import StockDocumentStatus
-import StockDocumentType
+import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
+import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentStatus
+import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentType
 import java.time.LocalDate
 import java.time.LocalDateTime
 
