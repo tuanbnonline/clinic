@@ -15,7 +15,8 @@ interface StockDocumentRepository : JpaRepository<StockDocument, Long> {
         select new vn.vietlife.pharmaservice.business.pharma.dto.response.StockDocumentDTO(sd)
         from StockDocument sd
         where (coalesce(:#{#search.keyword},null) is null or lower(sd.code) like concat('%',lower(:#{#search.keyword}),'%' ) )
-        and sd.isActive = true and sd.isDeleted = false
+        and  (coalesce(:#{#search.isActive},null) is null or sd.isActive = :#{#search.isActive} )
+        and sd.isDeleted = false
     """
     )
     fun search(search: SearchStockDocumentDTO, pageable: Pageable): Page<StockDocumentDTO>

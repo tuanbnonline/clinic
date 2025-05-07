@@ -2,6 +2,7 @@ package vn.vietlife.outpatientservice.business.register.service
 
 import jakarta.transaction.Transactional
 import org.springframework.stereotype.Service
+import vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEntity
 import vn.vietlife.outpatientservice.business.register.repository.RegisterServiceRepository
 
 @Service
@@ -11,7 +12,7 @@ class RegisterServiceService(
 ) {
     fun search() = registerServiceRepository.search()
 
-    fun save(registerServiceEntity: vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEntity): vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEntity {
+    fun save(registerServiceEntity: RegisterServiceEntity): RegisterServiceEntity {
         return registerServiceRepository.save(registerServiceEntity)
     }
 }

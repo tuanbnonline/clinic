@@ -52,6 +52,20 @@ services:
     networks:
       - microservice-net
 
+  pharma-service:
+    build:
+      context: .
+      dockerfile: pharma-service/Dockerfile
+    container_name: pharma-service
+    ports:
+      - "8010:8010"
+    depends_on:
+      - eureka-server
+    environment:
+      - eureka.client.serviceUrl.defaultZone=http://eureka-server:8761/eureka/
+    networks:
+      - microservice-net
+
   minio:
     image: minio/minio:latest
     container_name: minio

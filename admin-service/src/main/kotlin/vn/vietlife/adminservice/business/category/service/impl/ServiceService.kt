@@ -17,4 +17,6 @@ class ServiceService(
         get() = CategoryType.SERVICE
 
     fun getServicesPriceByCombo(serviceComboId: Long) = serviceRepository.findServicePrice(serviceComboId)
+
+    fun getServicesUnit() = serviceRepository.findServicesUnit()
 }

@@ -3,17 +3,20 @@ package vn.vietlife.adminservice.business.protocol.controller
 import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.adminservice.business.category.dto.SearchModel
+import vn.vietlife.adminservice.business.protocol.dto.request.ProtocolConfigSurveyQuestionDTO
 import vn.vietlife.adminservice.business.protocol.entity.Protocol
 import vn.vietlife.adminservice.business.protocol.entity.ProtocolConfig
 import vn.vietlife.adminservice.business.protocol.service.ProtocolConfigService
 import vn.vietlife.adminservice.business.protocol.service.ProtocolService
+import vn.vietlife.adminservice.business.protocol.service.ProtocolSurveyService
 import vn.vietlife.utils.payload.BaseResponse
 
 @RestController
 @RequestMapping("/api/v1/protocol")
 internal class ProtocolController(
     private val protocolService: ProtocolService,
-    private val protocolConfigService: ProtocolConfigService
+    private val protocolConfigService: ProtocolConfigService,
+    private val protocolSurveyService: ProtocolSurveyService,
 ) {
     @GetMapping("/search")
     fun search(
@@ -72,4 +75,16 @@ internal class ProtocolController(
     ): BaseResponse {
         return BaseResponse(protocolConfigService.deleteById(protocolConfigId))
     }
+
+    @GetMapping("/{protocolId}/mapping-survey")
+    fun getProtocolSurvey(@PathVariable protocolId: Long) =
+        BaseResponse(protocolSurveyService.getByProtocolSurvey(protocolId))
+
+    @PostMapping("/{protocolId}/mapping-survey/{surveyId}")
+    fun saveProtocolSurveys(
+        @PathVariable protocolId: Long,
+        @PathVariable surveyId: Long,
+        @RequestBody protocolConfigSurveyQuestions: List<ProtocolConfigSurveyQuestionDTO>
+    ) =
+        BaseResponse(protocolSurveyService.saveConfigQuestion(protocolId, surveyId, protocolConfigSurveyQuestions))
 }

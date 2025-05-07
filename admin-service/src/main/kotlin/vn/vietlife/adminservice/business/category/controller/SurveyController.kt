@@ -28,8 +28,16 @@ class SurveyController(
         return BaseResponse(surveyService.create(survey))
     }
 
+    @PutMapping("/{id}")
+    fun updateSurvey(@PathVariable id: Long, @RequestBody survey: Survey): BaseResponse {
+        return BaseResponse(surveyService.update(id, survey))
+    }
+
     @DeleteMapping("/{id}")
     fun deleteById(@PathVariable id: Long): BaseResponse {
         return BaseResponse(surveyService.deleteById(id))
     }
+
+    @GetMapping("/active")
+    fun getAllActive() = BaseResponse(surveyService.findAllActive())
 }

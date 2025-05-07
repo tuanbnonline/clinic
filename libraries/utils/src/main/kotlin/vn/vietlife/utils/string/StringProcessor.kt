@@ -1,4 +1,4 @@
-package vn.vietlife.utils.string_utils
+package vn.vietlife.utils.string
 
 import vn.vietlife.utils.exception.AppException
 import java.time.LocalDate

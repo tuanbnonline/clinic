@@ -18,7 +18,7 @@ data class PatientEntity(
     var fullName: String? = null,
     var fullNameEn: String? = null,
     var dateOfBirth: LocalDate? = null,
-    var yearOfBirth: Long? = null,
+    var yearOfBirth: Int? = null,
     var gender: Long? = null,
     var phoneNumber: String? = null,
     var idNum: String? = null,

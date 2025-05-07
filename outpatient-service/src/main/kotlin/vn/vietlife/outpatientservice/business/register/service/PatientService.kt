@@ -4,8 +4,9 @@ import jakarta.transaction.Transactional
 import org.modelmapper.ModelMapper
 import org.springframework.stereotype.Service
 import vn.vietlife.core.config.I18n
-import vn.vietlife.outpatientservice.business.register.dto.RegisterDTO
+import vn.vietlife.outpatientservice.business.register.dto.response.RegisterDTO
 import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
+import vn.vietlife.outpatientservice.business.register.exception.PatientNotFoundException
 import vn.vietlife.outpatientservice.business.register.repository.PatientRepository
 
 import java.time.LocalDate
@@ -23,6 +24,9 @@ class PatientService(
         val patientEntity = PatientEntity().apply {
             modelMapper.map(dto.primary, this)
             code = generateCode()
+            id = null
+            yearOfBirth = dto.primary?.dateOfBirth?.year
+            fullAddress = dto.primary?.addressHC + dto.primary?.address
         }
         return patientRepository.save(patientEntity)
     }
@@ -30,7 +34,7 @@ class PatientService(
     fun findById(id: Long): PatientEntity {
         return patientRepository.findById(id)
             .orElseThrow {
-                vn.vietlife.outpatientservice.business.register.exception.PatientNotFoundException(
+                PatientNotFoundException(
                     "notFound",
                     i18n.getMessage("patient.notFound")
                 )
