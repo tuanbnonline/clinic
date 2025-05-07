@@ -1,5 +1,6 @@
 package vn.vietlife.outpatientservice.business.register.entity
 
+import com.fasterxml.jackson.annotation.JsonView
 import jakarta.persistence.*
 import vn.vietlife.outpatientservice.business.register.constants.ExaminationStatus
 import java.time.LocalDateTime

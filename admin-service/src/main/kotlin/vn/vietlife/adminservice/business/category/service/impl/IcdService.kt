@@ -10,6 +10,7 @@ import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.entity.Icd
 import vn.vietlife.adminservice.business.category.repository.IcdRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
+import vn.vietlife.utils.string.StringFormat
 
 @Service
 class IcdService(
@@ -22,4 +23,6 @@ class IcdService(
     fun search(search: SearchIcdRequestDTO, pageable: Pageable): Page<IcdDTO> {
         return repository.search(search, pageable)
     }
+
+    fun findActive(keyword: String) = repository.findActive(StringFormat.addWildcards(keyword))
 }

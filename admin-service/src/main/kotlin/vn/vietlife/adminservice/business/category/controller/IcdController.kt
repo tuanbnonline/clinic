@@ -23,4 +23,7 @@ class IcdController(
     fun search(search: SearchIcdRequestDTO, pageable: Pageable): BaseResponse {
         return BaseResponse(icdService.search(search, pageable))
     }
+
+    @GetMapping("/active")
+    fun findActive(keyword: String) = BaseResponse(icdService.findActive(keyword))
 }

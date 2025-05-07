@@ -5,6 +5,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.request.SearchIcdRequestDTO
+import vn.vietlife.adminservice.business.category.dto.response.IcdCategoryDTO
 import vn.vietlife.adminservice.business.category.dto.response.IcdDTO
 import vn.vietlife.adminservice.business.category.entity.Icd
 
@@ -35,5 +36,12 @@ interface IcdRepository : ICategoryRepository<Icd> {
     """
     )
     fun search(search: SearchIcdRequestDTO, pageable: Pageable): Page<IcdDTO>
+
+    @Query("""
+        SELECT c FROM Icd c
+            WHERE (c.code LIKE :keyword OR c.name LIKE :keyword OR c.nameEn LIKE :keyword) 
+            AND c.isDeleted = false AND c.isActive = true 
+    """)
+    fun findActive(keyword: String): List<IcdCategoryDTO>
 
 }

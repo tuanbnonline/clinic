@@ -4,7 +4,9 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
-import vn.vietlife.outpatientservice.business.register.dto.RegisterSearchModel
+import vn.vietlife.outpatientservice.business.register.dto.response.RegisterCategoryDTO
+import vn.vietlife.outpatientservice.business.register.dto.response.RegisterResponse
+import vn.vietlife.outpatientservice.business.register.dto.request.RegisterSearchModel
 import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
 
 
@@ -21,8 +23,8 @@ interface RegisterRepository : JpaRepository<RegisterEntity, Long> {
             r.register_date as registerDate,
             p.address as address,
             r.create_by as createBy
-        from register.his_register r
-            join register.his_patient p on r.patient_id = p.id
+        from hms.his_register r
+            join hms.his_patient p on r.patient_id = p.id
             left join system.sys_category c on p.gender = c.id and c.is_deleted = false and c.is_active = true
         where 
             (coalesce(:#{#searchModel.fullName},null) is null or p.full_name like concat('%',lower(:#{#searchModel.fullName}),'%') )
@@ -41,5 +43,7 @@ interface RegisterRepository : JpaRepository<RegisterEntity, Long> {
     fun search(
         searchModel: RegisterSearchModel,
         pageable: Pageable
-    ): Page<vn.vietlife.outpatientservice.business.register.dto.RegisterResponse>
+    ): Page<RegisterResponse>
+
+    fun findByCodeLikeIgnoreCase(code: String): List<RegisterCategoryDTO>
 }

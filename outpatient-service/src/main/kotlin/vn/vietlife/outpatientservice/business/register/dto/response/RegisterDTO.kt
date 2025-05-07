@@ -1,6 +1,5 @@
-package vn.vietlife.outpatientservice.business.register.dto
+package vn.vietlife.outpatientservice.business.register.dto.response
 
-import org.springframework.context.annotation.Primary
 import org.springframework.web.multipart.MultipartFile
 import java.io.Serializable
 import java.time.LocalDate

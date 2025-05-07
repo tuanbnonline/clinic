@@ -3,8 +3,8 @@ package vn.vietlife.outpatientservice.business.register.controller
 import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.minio.services.FileService
-import vn.vietlife.outpatientservice.business.register.dto.RegisterDTO
-import vn.vietlife.outpatientservice.business.register.dto.RegisterSearchModel
+import vn.vietlife.outpatientservice.business.register.dto.response.RegisterDTO
+import vn.vietlife.outpatientservice.business.register.dto.request.RegisterSearchModel
 import vn.vietlife.outpatientservice.business.register.service.RegisterService
 import vn.vietlife.utils.payload.BaseResponse
 
@@ -25,4 +25,7 @@ class RegisterController(
     fun search(searchModel: RegisterSearchModel, pageable: Pageable): BaseResponse {
         return BaseResponse(registerService.searchAll(searchModel, pageable))
     }
+
+    @GetMapping("/code")
+    fun findByCodeLike(code: String) = BaseResponse(registerService.findByCodeLike(code))
 }
