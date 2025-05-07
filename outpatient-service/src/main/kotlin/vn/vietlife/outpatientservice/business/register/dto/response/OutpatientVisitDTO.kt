@@ -1,4 +1,4 @@
-package vn.vietlife.outpatientservice.business.register.dto
+package vn.vietlife.outpatientservice.business.register.dto.response
 
 import vn.vietlife.outpatientservice.business.register.constants.ExaminationStatus
 import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
@@ -6,13 +6,13 @@ import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
 import java.time.LocalDateTime
 
 data class OutpatientVisitDTO(
-    val areaId: Long? = null,
-    val areaName: String? = "",
+    val registerCode: String? = "",
     val patientId: Long? = null,
     val pid: String? = "",
     val fullName: String? = "",
     val genderId: Long? = null,
     val genderName: String? = "",
+    val phoneNumber: String? = "",
     val address: String? = "",
     val citizenId: String? = "",
     val priority: Boolean? = null,
@@ -33,13 +33,13 @@ data class OutpatientVisitDTO(
         registerEntity: RegisterEntity,
         registerServiceEntity: vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEntity
     ) : this(
-        0L,
-        "",
+        registerEntity.code,
         patientEntity.id,
         patientEntity.code,
         patientEntity.fullName,
         patientEntity.gender,
         "",
+        patientEntity.phoneNumber,
         patientEntity.fullAddress,
         patientEntity.idNum,
         registerEntity.prioritize,
@@ -49,7 +49,7 @@ data class OutpatientVisitDTO(
         0L,
         "",
         registerEntity.status,
-        registerServiceEntity.servicesId,
+        registerServiceEntity.serviceId,
         "",
         0L,
         "",

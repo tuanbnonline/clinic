@@ -9,11 +9,12 @@ class RegisterServiceEntity(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,
+    var siteId: Long? = null,
     var regNum: String = "",
     var patientId: Long = 0,
     var registerId: Long = 0,
-    var servicesTypeId: Long = 0,
-    var servicesId: Long = 0,
+    var serviceTypeId: Long = 0,
+    var serviceId: Long = 0,
     var typePriceId: Long = 0,
     var price: Double? = null,
     var quantity: Int? = null,

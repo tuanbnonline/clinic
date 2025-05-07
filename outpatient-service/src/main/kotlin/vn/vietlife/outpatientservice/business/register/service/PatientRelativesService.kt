@@ -3,7 +3,7 @@ package vn.vietlife.outpatientservice.business.register.service
 import jakarta.transaction.Transactional
 import org.modelmapper.ModelMapper
 import org.springframework.stereotype.Service
-import vn.vietlife.outpatientservice.business.register.dto.RegisterDTO
+import vn.vietlife.outpatientservice.business.register.dto.response.RegisterDTO
 import vn.vietlife.outpatientservice.business.register.entity.PatientRelativesEntity
 import vn.vietlife.outpatientservice.business.register.repository.PatientRelativesRepository
 

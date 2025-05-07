@@ -1,4 +1,4 @@
-package vn.vietlife.outpatientservice.business.register.dto
+package vn.vietlife.outpatientservice.business.register.dto.request
 
 import java.time.LocalDate
 

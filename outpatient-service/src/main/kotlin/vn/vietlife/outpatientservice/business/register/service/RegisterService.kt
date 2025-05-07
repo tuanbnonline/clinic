@@ -5,13 +5,21 @@ import org.modelmapper.ModelMapper
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
-import vn.vietlife.outpatientservice.business.register.dto.RegisterDTO
-import vn.vietlife.outpatientservice.business.register.dto.RegisterSearchModel
+import vn.vietlife.outpatientservice.business.register.constants.ExaminationDocType
+import vn.vietlife.outpatientservice.business.register.constants.ExaminationStatus
+import vn.vietlife.outpatientservice.business.register.dto.request.RegisterSearchModel
+import vn.vietlife.outpatientservice.business.register.dto.response.RegisterDTO
+import vn.vietlife.outpatientservice.business.register.dto.response.RegisterResponse
+import vn.vietlife.outpatientservice.business.register.entity.ExamEntity
 import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
+import vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEntity
 import vn.vietlife.outpatientservice.business.register.exception.RegisterException
 import vn.vietlife.outpatientservice.business.register.exception.RegisterNotFoundException
+import vn.vietlife.outpatientservice.business.register.repository.ExamRepository
 import vn.vietlife.outpatientservice.business.register.repository.RegisterRepository
+import vn.vietlife.outpatientservice.business.register.repository.RegisterServiceRepository
+import vn.vietlife.utils.string.StringFormat
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -21,11 +29,12 @@ import java.time.format.DateTimeFormatter
 @Transactional
 class RegisterService(
     private val registerRepository: RegisterRepository,
-    private val patientService: vn.vietlife.outpatientservice.business.register.service.PatientService,
+    private val patientService: PatientService,
     private val patientRelativesService: PatientRelativesService,
     private val modelMapper: ModelMapper,
-    private val seqGenerateTableService: vn.vietlife.outpatientservice.business.register.service.SeqGenerateTableService,
-    private val registerServiceService: RegisterServiceService
+    private val seqGenerateTableService: SeqGenerateTableService,
+    private val registerServiceRepository: RegisterServiceRepository,
+    private val examRepository: ExamRepository
 ) {
 
     fun register(dto: RegisterDTO): RegisterEntity {
@@ -42,30 +51,52 @@ class RegisterService(
 //            this.registerDate = LocalDate.now()
         }
         registerEntity = registerRepository.save(registerEntity)
-        //save register services info
-        //TODO:
-        saveRegisterService(dto, patient, registerEntity)
+        val registerService = saveRegisterService(dto, patient, registerEntity)
+        saveExam(dto, patient, registerEntity, registerService)
         return registerEntity
     }
 
     fun saveRegisterService(
-        dto: RegisterDTO,
+        registerDTO: RegisterDTO,
         patient: PatientEntity,
         register: RegisterEntity
-    ): vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEntity {
+    ): RegisterServiceEntity {
         val registerServiceEntity =
-            vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEntity().apply {
-            dto.moreInfo?.let {
-                servicesId = it.serviceId!!
-                deptService = it.deptServiceId
-                patientId = patient.id!!
-                registerId = register.id!!
-                //TODO: get user logged in
+            RegisterServiceEntity().apply {
+                registerDTO.moreInfo?.let {
+                    serviceId = it.serviceId!!
+                    deptService = it.deptServiceId
+                    patientId = patient.id!!
+                    registerId = register.id!!
+                    //TODO: get user logged in
 //        registerServiceEntity.deptOrder = id user logged in
+                }
             }
-        }
 
-        return registerServiceService.save(registerServiceEntity)
+        return registerServiceRepository.save(registerServiceEntity)
+    }
+
+    fun saveExam(
+        registerDTO: RegisterDTO,
+        patient: PatientEntity,
+        register: RegisterEntity,
+        registerService: RegisterServiceEntity
+    ): ExamEntity {
+        val examEntity =
+            ExamEntity().apply {
+//                siteId =
+                registerId = register.id
+                patientId = patient.id
+                serviceId = registerService.serviceId
+                deptId = registerService.deptService
+//                doctorId =
+                examNumber = register.code + "-1"
+                examDocType = ExaminationDocType.PRIMARY
+                examDate = LocalDate.now()
+                examTime = LocalDateTime.now()
+                examStatus = ExaminationStatus.NEW
+            }
+        return examRepository.save(examEntity)
     }
 
     fun findById(id: Long): RegisterEntity {
@@ -94,7 +125,7 @@ class RegisterService(
     fun searchAll(
         searchModel: RegisterSearchModel,
         pageable: Pageable
-    ): Page<vn.vietlife.outpatientservice.business.register.dto.RegisterResponse> {
+    ): Page<RegisterResponse> {
         return registerRepository.search(searchModel, pageable)
     }
 
@@ -109,4 +140,6 @@ class RegisterService(
         seqGenerateTableService.saveSeqGenerateTable(seq.apply { currentSeq++ })
         return "$fixCode.$siteCode.$dateCode.$current"
     }
+
+    fun findByCodeLike(code: String) = registerRepository.findByCodeLikeIgnoreCase(StringFormat.addWildcards(code))
 }
