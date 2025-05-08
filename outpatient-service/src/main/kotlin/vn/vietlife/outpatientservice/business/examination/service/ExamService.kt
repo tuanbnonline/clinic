@@ -1,7 +1,7 @@
-package vn.vietlife.outpatientservice.business.register.service
+package vn.vietlife.outpatientservice.business.examination.service
 
 import org.springframework.stereotype.Service
-import vn.vietlife.outpatientservice.business.register.repository.ExamRepository
+import vn.vietlife.outpatientservice.business.examination.repository.ExamRepository
 
 @Service
 class ExamService(
