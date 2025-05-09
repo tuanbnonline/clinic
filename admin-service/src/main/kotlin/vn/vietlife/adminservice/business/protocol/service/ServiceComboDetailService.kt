@@ -5,6 +5,7 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.service.ACategoryService
+import vn.vietlife.adminservice.business.protocol.dto.response.PrescribedServiceDTO
 import vn.vietlife.adminservice.business.protocol.entity.ServiceComboDetail
 import vn.vietlife.adminservice.business.protocol.repository.ServiceComboDetailRepository
 
@@ -22,7 +23,8 @@ class ServiceComboDetailService(
 
     @Transactional
     fun saveDetails(comboId: Long, serviceComboDetails: List<ServiceComboDetail>) {
-        val currentServiceComboDetails = serviceComboDetailRepository.findByComboIdAndIsActiveTrueAndIsDeletedFalse(comboId)
+        val currentServiceComboDetails =
+            serviceComboDetailRepository.findByComboIdAndIsActiveTrueAndIsDeletedFalse(comboId)
         currentServiceComboDetails.forEach {
             it.isDeleted = true
         }
@@ -31,4 +33,7 @@ class ServiceComboDetailService(
         serviceComboDetails.forEach { serviceComboDetail -> serviceComboDetail.comboId = comboId }
         serviceComboDetailRepository.saveAll(serviceComboDetails)
     }
+
+    fun getPrescribedService(comboId: Long): List<PrescribedServiceDTO> =
+        serviceComboDetailRepository.findPrescribedServiceByCombo(comboId)
 }

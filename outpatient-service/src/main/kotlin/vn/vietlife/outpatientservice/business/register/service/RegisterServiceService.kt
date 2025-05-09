@@ -15,4 +15,6 @@ class RegisterServiceService(
     fun save(registerServiceEntity: RegisterServiceEntity): RegisterServiceEntity {
         return registerServiceRepository.save(registerServiceEntity)
     }
+
+    fun getByCode(registerCode: String) = registerServiceRepository.getByCode(registerCode)
 }

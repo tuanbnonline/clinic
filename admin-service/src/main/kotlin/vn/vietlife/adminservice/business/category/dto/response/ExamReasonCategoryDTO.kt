@@ -4,7 +4,7 @@ import vn.vietlife.adminservice.business.category.entity.ExamReason
 import java.io.Serializable
 
 /**
- * DTO for {@link vn.vietlife.adminservice.business.category.entity.Icd}
+ * DTO for {@link vn.vietlife.adminservice.business.category.entity.ExamReason}
  */
 data class ExamReasonCategoryDTO(
     var id: Long? = null,

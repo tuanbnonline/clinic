@@ -24,4 +24,5 @@ interface IOutpatientVisit {
     val doctorId: Long?
     val doctorName: String?
     val createdAt: LocalDateTime?
+    val registerType: Long?
 }

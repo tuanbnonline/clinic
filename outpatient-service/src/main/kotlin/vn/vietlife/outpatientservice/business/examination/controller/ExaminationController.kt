@@ -23,6 +23,11 @@ class ExaminationController(
         return BaseResponse(registerServiceService.search())
     }
 
+    @GetMapping("/register/code")
+    fun getByCode(registerCode: String): BaseResponse {
+        return BaseResponse(registerServiceService.getByCode(registerCode))
+    }
+
     @GetMapping("/overview")
     fun getOverview(examId: Long): BaseResponse {
         return BaseResponse(examOverviewService.findByExam(examId))

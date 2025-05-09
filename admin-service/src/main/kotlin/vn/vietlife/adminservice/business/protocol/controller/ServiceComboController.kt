@@ -27,7 +27,7 @@ internal class ServiceComboController(
     fun getById(@PathVariable serviceComboId: Long) = BaseResponse(serviceComboService.getById(serviceComboId))
 
     @GetMapping("/by-protocol")
-    fun getBySpecialty(protocolId: Long) = BaseResponse(serviceComboService.getByProtocol(protocolId))
+    fun getByProtocol(protocolId: Long) = BaseResponse(serviceComboService.getByProtocol(protocolId))
 
     @PostMapping
     fun createServiceCombo(@RequestBody entity: ServiceCombo): BaseResponse {
@@ -56,4 +56,7 @@ internal class ServiceComboController(
     fun saveDetails(@PathVariable serviceComboId: Long, @RequestBody serviceComboDetails: List<ServiceComboDetail>) =
         BaseResponse(serviceComboDetailService.saveDetails(serviceComboId, serviceComboDetails))
 
+    @GetMapping("/{serviceComboId}/prescribed")
+    fun getPrescribedServices(@PathVariable serviceComboId: Long) =
+        BaseResponse(serviceComboDetailService.getPrescribedService(serviceComboId))
 }
