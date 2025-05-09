@@ -36,6 +36,9 @@ class StockDocumentService(
         }
         return stockDocumentRepository.save(entity)
     }
+    fun create(stockDocumentEntity: StockDocument): StockDocument {
+        return stockDocumentRepository.save(stockDocumentEntity)
+    }
 
     fun update(id: Long, stockDocument: StockDocumentRequestDTO): StockDocument {
         getById(id)

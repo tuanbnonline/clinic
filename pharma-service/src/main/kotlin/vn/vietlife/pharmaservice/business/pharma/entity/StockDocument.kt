@@ -52,7 +52,7 @@ class StockDocument(
     var customerName: String? = null,
     var customerPhone: String? = null,
     var customerGender: Long? = null,
-    var customerDob: Long? = null,
+    var customerDob: Int? = null,
     var customerAddId: Long? = null,
     var customerAddText: String? = null,
     var customerFulladd: String? = null,

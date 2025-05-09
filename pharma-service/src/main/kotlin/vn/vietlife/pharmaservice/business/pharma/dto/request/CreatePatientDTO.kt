@@ -1,0 +1,39 @@
+package vn.vietlife.pharmaservice.business.pharma.dto.request
+
+import java.time.LocalDate
+import java.time.LocalDateTime
+
+data class CreatePatientDTO(
+    var id: Long? = null,
+    var site: String? = null,
+    var code: String? = null,
+    var resource: Int? = null,
+    var fullName: String? = null,
+    var fullNameEn: String? = null,
+    var dateOfBirth: LocalDate? = null,
+    var yearOfBirth: Int? = null,
+    var gender: Long? = null,
+    var phoneNumber: String? = null,
+    var idNum: String? = null,
+    var idIssueDate: LocalDate? = null,
+    var idIssueBy: String? = null,
+    var passportNumber: String? = null,
+    var email: String? = null,
+    var provinceId: Long? = null,
+    var districtId: Long? = null,
+    var wardId: Long? = null,
+    var address: String? = null,
+    var fullAddress: String? = null,
+    var workPlace: String? = null,
+    var workPlaceAddress: String? = null,
+    var nationalId: Long? = null,
+    var ethnicId: Long? = null,
+    var careerId: Long? = null,
+    var bloodGroup: Long? = null,
+    var rhId: Long? = null,
+    var isDeath: Boolean = false,
+    var isBlackList: Boolean = false,
+    var dateOfFirst: LocalDateTime? = null,
+    var isActive: Boolean? = true,
+    var isDeleted: Boolean? = false,
+)

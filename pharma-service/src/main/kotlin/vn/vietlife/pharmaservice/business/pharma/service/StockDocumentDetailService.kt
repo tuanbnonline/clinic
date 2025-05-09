@@ -37,6 +37,10 @@ class StockDocumentDetailService(
         return stockDocumentDetailRepository.save(entity)
     }
 
+    fun create(entity: StockDocumentDetail): StockDocumentDetail {
+        return stockDocumentDetailRepository.save(entity)
+    }
+
     fun update(id: Long, body: StockDocumentDetailRequestDTO): StockDocumentDetail {
         getById(id)
         val entity = StockDocumentDetail().apply {

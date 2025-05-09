@@ -4,12 +4,13 @@ import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.pharmaservice.business.pharma.constant.ENDPOINT_PREFIX
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentPresDTO
+import vn.vietlife.pharmaservice.business.pharma.dto.request.StockDocumentRetailRequestDTO
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentPres
 import vn.vietlife.pharmaservice.business.pharma.service.StockDocumentPresService
 import vn.vietlife.utils.payload.BaseResponse
 
 @RestController
-@RequestMapping("${ENDPOINT_PREFIX}/stock-document-preses")
+@RequestMapping("${ENDPOINT_PREFIX}/stock-document/prescriptions")
 class StockDocumentPresController(
     private val stockDocumentPresService: StockDocumentPresService
 ) {
@@ -17,6 +18,11 @@ class StockDocumentPresController(
     @GetMapping
     fun search(search: SearchStockDocumentPresDTO, pageable: Pageable): BaseResponse {
         return BaseResponse(stockDocumentPresService.search(search, pageable))
+    }
+
+    @GetMapping("/pending-preses")
+    fun searchPendingPreses(search: SearchStockDocumentPresDTO, pageable: Pageable): BaseResponse {
+        return BaseResponse(stockDocumentPresService.searchPending(search, pageable))
     }
 
     @GetMapping("/{id}")
@@ -32,6 +38,11 @@ class StockDocumentPresController(
     @PutMapping("/{id}")
     fun update(@PathVariable id: Long, model: StockDocumentPres): BaseResponse {
         return BaseResponse(stockDocumentPresService.update(id, model))
+    }
+
+    @PostMapping("/retail")
+    fun retail(@RequestBody model: StockDocumentRetailRequestDTO): BaseResponse {
+        return BaseResponse(stockDocumentPresService.createRetail(model))
     }
 
 }

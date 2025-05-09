@@ -4,6 +4,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.adminservice.business.category.dto.request.PharmaPriceDetailRequestDTO
 import vn.vietlife.adminservice.business.category.dto.request.SearchPharmaPriceDetailRequestDTO
+import vn.vietlife.adminservice.business.category.dto.request.SearchPricePresRequestDTO
 import vn.vietlife.adminservice.business.category.service.impl.PharmaPriceDetailService
 import vn.vietlife.utils.payload.BaseResponse
 
@@ -29,5 +30,10 @@ class PharmaPriceDetailController(
         @RequestBody dto: PharmaPriceDetailRequestDTO
     ): BaseResponse {
         return BaseResponse(pharmaPriceDetailService.save(dto))
+    }
+
+    @GetMapping("/search-price-pres")
+    fun searchPricePres(search: SearchPricePresRequestDTO): BaseResponse {
+        return BaseResponse(pharmaPriceDetailService.searchPricePres(search))
     }
 }

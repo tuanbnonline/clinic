@@ -4,6 +4,7 @@ import jakarta.persistence.*
 import vn.vietlife.pharmaservice.business.pharma.constant.StockDocumentDetailStatus
 import vn.vietlife.utils.audit.BaseEntity
 import java.math.BigDecimal
+import java.time.LocalDateTime
 
 @Entity
 @Table(name = "pharma_stock_document_detail")
@@ -21,6 +22,7 @@ class StockDocumentDetail(
     var quantity: Int? = null,
     var purchasePrice: BigDecimal? = null,
     var costPrice: BigDecimal? = null,
+    var sellPrice: BigDecimal? = null,
     var priceTypeId: Long? = null,
     var vatRate: Double? = null,
     var vatValue: BigDecimal? = null,
@@ -29,6 +31,7 @@ class StockDocumentDetail(
     var status: StockDocumentDetailStatus? = null,
     var pharmaResourceId: Long? = null,
     var docRef: Long? = null,
+    var expireDate: LocalDateTime? = null,
     var description: String? = null,
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,

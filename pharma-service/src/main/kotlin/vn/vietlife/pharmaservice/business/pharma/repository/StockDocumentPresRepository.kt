@@ -19,4 +19,14 @@ interface StockDocumentPresRepository : JpaRepository<StockDocumentPres, Long> {
     )
     fun search(search: SearchStockDocumentPresDTO, pageable: Pageable): Page<StockDocumentPres>
 
+
+    @Query(
+        """
+        select sdp
+        from StockDocumentPres sdp
+        where (coalesce(:#{#search.isActive},null) is null )
+    """
+    )
+    fun searchPending(search: SearchStockDocumentPresDTO, pageable: Pageable): Page<StockDocumentPres>
+
 }

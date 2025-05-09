@@ -8,7 +8,6 @@ import vn.vietlife.outpatientservice.business.register.dto.response.RegisterDTO
 import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
 import vn.vietlife.outpatientservice.business.register.exception.PatientNotFoundException
 import vn.vietlife.outpatientservice.business.register.repository.PatientRepository
-
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
@@ -29,6 +28,15 @@ class PatientService(
             fullAddress = dto.primary?.addressHC + dto.primary?.address
         }
         return patientRepository.save(patientEntity)
+    }
+
+    fun createPatient(entity: PatientEntity): PatientEntity {
+        return patientRepository.save(entity.apply {
+            code = generateCode()
+            id = null
+            yearOfBirth = entity.dateOfBirth?.year
+            fullAddress = entity.address
+        })
     }
 
     fun findById(id: Long): PatientEntity {
