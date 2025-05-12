@@ -2,8 +2,11 @@ package vn.vietlife.outpatientservice.business.register.service
 
 import jakarta.transaction.Transactional
 import org.modelmapper.ModelMapper
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.core.config.I18n
+import vn.vietlife.outpatientservice.business.register.dto.request.PatientSearchRequestDTO
 import vn.vietlife.outpatientservice.business.register.dto.response.RegisterDTO
 import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
 import vn.vietlife.outpatientservice.business.register.exception.PatientNotFoundException
@@ -56,6 +59,10 @@ class PatientService(
         val current = seq.currentSeq.toString().padStart(7, '0')
         seqGenerateTableService.saveSeqGenerateTable(seq.apply { currentSeq++ })
         return "$year.$siteCode.$current"
+    }
+
+    fun search(search: PatientSearchRequestDTO, pageable: Pageable): Page<PatientEntity> {
+        return patientRepository.search(search, pageable)
     }
 
 }

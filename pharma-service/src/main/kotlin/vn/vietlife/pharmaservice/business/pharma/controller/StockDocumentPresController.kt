@@ -3,6 +3,7 @@ package vn.vietlife.pharmaservice.business.pharma.controller
 import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.pharmaservice.business.pharma.constant.ENDPOINT_PREFIX
+import vn.vietlife.pharmaservice.business.pharma.dto.request.PresPatientSearchRequestDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentPresDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.StockDocumentRetailRequestDTO
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentPres
@@ -23,6 +24,11 @@ class StockDocumentPresController(
     @GetMapping("/pending-preses")
     fun searchPendingPreses(search: SearchStockDocumentPresDTO, pageable: Pageable): BaseResponse {
         return BaseResponse(stockDocumentPresService.searchPending(search, pageable))
+    }
+
+    @GetMapping("/search-patients")
+    fun searchByPatient(search: PresPatientSearchRequestDTO, pageable: Pageable): BaseResponse {
+        return BaseResponse(stockDocumentPresService.searchByPatient(search, pageable))
     }
 
     @GetMapping("/{id}")

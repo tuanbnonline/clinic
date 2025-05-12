@@ -6,9 +6,11 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.pharmaservice.business.pharma.dto.request.CreatePatientDTO
+import vn.vietlife.pharmaservice.business.pharma.dto.request.PresPatientSearchRequestDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentPresDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.StockDocumentRetailRequestDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.response.StockDocumentPresDTO
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.PresPatientSearchProjection
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentDetail
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentPatient
@@ -88,6 +90,11 @@ class StockDocumentPresService(
 
         return "OK"
 
+
+    }
+
+    fun searchByPatient(search: PresPatientSearchRequestDTO, pageable: Pageable): Page<PresPatientSearchProjection> {
+        return stockDocumentPresRepository.searchByPatient(search, pageable)
 
     }
 
