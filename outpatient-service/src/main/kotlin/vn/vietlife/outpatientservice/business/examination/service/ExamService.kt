@@ -1,7 +1,16 @@
 package vn.vietlife.outpatientservice.business.examination.service
 
 import org.springframework.stereotype.Service
+import vn.vietlife.outpatientservice.business.examination.entity.ExamEntity
 import vn.vietlife.outpatientservice.business.examination.repository.ExamRepository
+import vn.vietlife.outpatientservice.business.register.constants.ExaminationDocType
+import vn.vietlife.outpatientservice.business.register.constants.ExaminationStatus
+import vn.vietlife.outpatientservice.business.register.dto.response.RegisterDTO
+import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
+import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
+import vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEntity
+import java.time.LocalDate
+import java.time.LocalDateTime
 
 @Service
 class ExamService(
@@ -9,4 +18,29 @@ class ExamService(
 ) {
     fun findByRegisterCode(registerCode: String) =
         examRepository.findByRegisterCode(registerCode)
+
+    fun search() = examRepository.search()
+
+    fun saveExam(
+        registerDTO: RegisterDTO,
+        patient: PatientEntity,
+        register: RegisterEntity,
+        registerService: RegisterServiceEntity
+    ): ExamEntity {
+        val examEntity =
+            ExamEntity().apply {
+//                siteId =
+                registerId = register.id
+                patientId = patient.id
+                serviceId = registerService.serviceId
+                deptId = registerService.deptService
+//                doctorId =
+                examNumber = register.code + "-1"
+                examDocType = ExaminationDocType.PRIMARY
+                examDate = LocalDate.now()
+                examTime = LocalDateTime.now()
+                examStatus = ExaminationStatus.NEW
+            }
+        return examRepository.save(examEntity)
+    }
 }

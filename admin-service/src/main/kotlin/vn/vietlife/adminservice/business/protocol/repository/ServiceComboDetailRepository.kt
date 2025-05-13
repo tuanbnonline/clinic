@@ -31,9 +31,10 @@ interface ServiceComboDetailRepository : ICategoryRepository<ServiceComboDetail>
 
     @Query(
         """
-        SELECT new vn.vietlife.adminservice.business.protocol.dto.response.PrescribedServiceDTO(s, scd) 
+        SELECT new vn.vietlife.adminservice.business.protocol.dto.response.PrescribedServiceDTO(s, scd, sd) 
         FROM ServiceComboDetail scd
             LEFT JOIN Service s ON scd.serviceId = s.id AND s.isDeleted = false AND s.isActive = true
+            LEFT JOIN ServiceDept sd ON sd.serviceId = s.id AND sd.isDeleted = false AND s.isActive = true
         WHERE scd.isDeleted = false AND scd.isActive = true AND scd.comboId = :comboId
         """
     )

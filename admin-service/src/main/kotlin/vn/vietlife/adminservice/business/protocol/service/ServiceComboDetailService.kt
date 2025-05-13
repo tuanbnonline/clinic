@@ -34,6 +34,18 @@ class ServiceComboDetailService(
         serviceComboDetailRepository.saveAll(serviceComboDetails)
     }
 
-    fun getPrescribedService(comboId: Long): List<PrescribedServiceDTO> =
-        serviceComboDetailRepository.findPrescribedServiceByCombo(comboId)
+    fun getPrescribedService(comboId: Long): List<PrescribedServiceDTO> {
+        val protocolServices = serviceComboDetailRepository.findPrescribedServiceByCombo(comboId)
+        return protocolServices
+            .groupBy { it.serviceId }
+            .map { (_, duplicates) ->
+                val first = duplicates.first()
+                first.copy(
+                    departmentIds = duplicates
+                        .flatMap { it.departmentIds }
+                        .filterNotNull()
+                        .distinct()
+                )
+            }
+    }
 }

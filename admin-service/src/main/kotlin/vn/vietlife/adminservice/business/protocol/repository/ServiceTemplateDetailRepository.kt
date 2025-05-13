@@ -33,10 +33,11 @@ interface ServiceTemplateDetailRepository : ICategoryRepository<ServiceTemplateD
 
     @Query(
         """
-        SELECT new vn.vietlife.adminservice.business.protocol.dto.response.PrescribedServiceDTO(s, spd, std) 
+        SELECT new vn.vietlife.adminservice.business.protocol.dto.response.PrescribedServiceDTO(s, spd, std, sd) 
         FROM ServiceTemplateDetail std
             LEFT JOIN Service s ON std.serviceId = s.id AND s.isDeleted = false AND s.isActive = true
             LEFT JOIN ServicePriceDetail spd ON s.id = spd.serviceId AND spd.typePriceId = :priceTypeId
+            LEFT JOIN ServiceDept sd ON sd.serviceId = s.id AND sd.isDeleted = false AND s.isActive = true
         WHERE std.isDeleted = false AND std.isActive = true AND std.serviceTemplateId = :templateId
     """
     )

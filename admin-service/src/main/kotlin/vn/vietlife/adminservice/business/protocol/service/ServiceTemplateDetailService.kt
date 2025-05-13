@@ -39,6 +39,19 @@ class ServiceTemplateDetailService(
         serviceTemplateDetailRepository.saveAll(serviceTemplateDetails)
     }
 
-    fun getPrescribedService(templateId: Long, priceTypeId: Long): List<PrescribedServiceDTO> =
-        serviceTemplateDetailRepository.findPrescribedServiceByTemplate(templateId, priceTypeId)
+    fun getPrescribedService(templateId: Long, priceTypeId: Long): List<PrescribedServiceDTO> {
+        val protocolServices = serviceTemplateDetailRepository.findPrescribedServiceByTemplate(templateId, priceTypeId)
+        return protocolServices
+            .groupBy { it.serviceId }
+            .map { (_, duplicates) ->
+                val first = duplicates.first()
+                first.copy(
+                    departmentIds = duplicates
+                        .flatMap { it.departmentIds }
+                        .filterNotNull()
+                        .distinct()
+                )
+            }
+    }
+
 }

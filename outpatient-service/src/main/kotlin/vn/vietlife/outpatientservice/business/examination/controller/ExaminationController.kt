@@ -1,13 +1,10 @@
 package vn.vietlife.outpatientservice.business.examination.controller
 
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.RequestBody
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RestController
-import vn.vietlife.outpatientservice.business.examination.constants.ExamIcdType
+import org.springframework.web.bind.annotation.*
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamOverviewDTO
 import vn.vietlife.outpatientservice.business.examination.service.ExamOverviewService
+import vn.vietlife.outpatientservice.business.examination.service.ExamService
+import vn.vietlife.outpatientservice.business.register.dto.request.PrescribedService
 import vn.vietlife.outpatientservice.business.register.service.RegisterServiceService
 import vn.vietlife.utils.payload.BaseResponse
 
@@ -15,17 +12,18 @@ import vn.vietlife.utils.payload.BaseResponse
 @RequestMapping("/api/v1/examination")
 class ExaminationController(
     private val registerServiceService: RegisterServiceService,
+    private val examService: ExamService,
     private val examOverviewService: ExamOverviewService
 ) {
 
     @GetMapping("/search")
     fun search(): BaseResponse {
-        return BaseResponse(registerServiceService.search())
+        return BaseResponse(examService.search())
     }
 
     @GetMapping("/register/code")
     fun getByCode(registerCode: String): BaseResponse {
-        return BaseResponse(registerServiceService.getByCode(registerCode))
+        return BaseResponse(registerServiceService.findByCode(registerCode))
     }
 
     @GetMapping("/overview")
@@ -37,4 +35,10 @@ class ExaminationController(
     fun saveOverview(examId: Long, @RequestBody examOverview: ExamOverviewDTO): BaseResponse {
         return BaseResponse(examOverviewService.saveOverview(examId, examOverview))
     }
+
+    @PostMapping("/prescribed")
+    fun savePrescribedService(@RequestBody prescribedServices: List<PrescribedService>): BaseResponse {
+        return BaseResponse(registerServiceService.saveRegisterService(prescribedServices))
+    }
+
 }
