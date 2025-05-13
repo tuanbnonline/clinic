@@ -14,5 +14,17 @@ data class FeignResponsePage<T>(
     val status: Int = HttpStatus.OK.value(),
     val code: String? = null,
     val message: String? = null,
-    val data: T? = null,
-)
+    val data: Data<T>,
+) {
+    data class Data<T>(
+        val content: List<T> = emptyList(),
+        val page: Page
+    )
+
+    data class Page(
+        val size: Int? = null,
+        val number: Int? = null,
+        val totalElements: Int? = null,
+        val totalPages: Int? = null,
+    )
+}

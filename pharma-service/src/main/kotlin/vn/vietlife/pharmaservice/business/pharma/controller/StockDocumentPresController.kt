@@ -3,8 +3,10 @@ package vn.vietlife.pharmaservice.business.pharma.controller
 import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.pharmaservice.business.pharma.constant.ENDPOINT_PREFIX
+import vn.vietlife.pharmaservice.business.pharma.constant.PresType
 import vn.vietlife.pharmaservice.business.pharma.dto.request.PresPatientSearchRequestDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentPresDTO
+import vn.vietlife.pharmaservice.business.pharma.dto.request.StockDocumentPatientRequestDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.StockDocumentRetailRequestDTO
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentPres
 import vn.vietlife.pharmaservice.business.pharma.service.StockDocumentPresService
@@ -36,9 +38,26 @@ class StockDocumentPresController(
         return BaseResponse(stockDocumentPresService.getById(id))
     }
 
+    @GetMapping("/{id}/details")
+    fun getByIdDetail(@PathVariable id: Long, @RequestParam type: PresType): BaseResponse {
+        return BaseResponse(stockDocumentPresService.getByIdDetail(id, type))
+    }
+
     @PostMapping
     fun create(model: StockDocumentPres): BaseResponse {
         return BaseResponse(stockDocumentPresService.create(model))
+    }
+
+    //Tao chung tu tam
+    @PostMapping("/temp")
+    fun createTemp(): BaseResponse {
+        return BaseResponse(stockDocumentPresService.createTempStockDocument())
+    }
+
+    //Them thuoc vao chung tu
+    @PostMapping("/add-medicine")
+    fun addMedicine(@RequestBody detail: StockDocumentPatientRequestDTO): BaseResponse {
+        return BaseResponse(stockDocumentPresService.createPresDetail(detail))
     }
 
     @PutMapping("/{id}")

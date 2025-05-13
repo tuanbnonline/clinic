@@ -9,6 +9,7 @@ import vn.vietlife.core.constant.CategoryCode
 import vn.vietlife.pharmaservice.business.pharma.dto.request.PresPatientSearchRequestDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentPresDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.PresPatientSearchProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentPresPendingProjection
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentPres
 
 interface StockDocumentPresRepository : JpaRepository<StockDocumentPres, Long> {
@@ -22,15 +23,36 @@ interface StockDocumentPresRepository : JpaRepository<StockDocumentPres, Long> {
     )
     fun search(search: SearchStockDocumentPresDTO, pageable: Pageable): Page<StockDocumentPres>
 
-
+    //Truy van them don thuoc bac si ke
     @Query(
         """
-        select sdp
-        from StockDocumentPres sdp
-        where (coalesce(:#{#search.isActive},null) is null )
-    """
+        select 
+               psd.id         as stockDocumentId,
+               'RETAIL'          as presType,
+               null              as registerCode,
+               psd.code          as presCode,
+               p.code            as patientCode,
+               p.full_name       as patientName,
+               p.gender          as gender,
+               p.date_of_birth   as patientDob,
+               p.address         as patientAdd,
+               psd.created_at    as createdAt,
+               psd.approver_name as approverName
+        from pharma_stock_document psd
+             left join his_patient p on psd.patient_id = p.id
+             join system.sys_category c
+                  on c.id = psd.purpose_id and c.is_active = true and c.is_deleted = false and c.code = :#{#retailCode.code}
+        where psd.status = 1
+        and (coalesce(:#{#search.presCode},null) is null or psd.code = :#{#search.presCode})
+        and (coalesce(:#{#search.registerCode},null) is null)
+        and (coalesce(:#{#search.patientName},null) is null or lower(p.full_name) like concat('%',lower(:#{#search.patientName}),'%'))
+    """, nativeQuery = true
     )
-    fun searchPending(search: SearchStockDocumentPresDTO, pageable: Pageable): Page<StockDocumentPres>
+    fun searchPending(
+        search: SearchStockDocumentPresDTO,
+        pageable: Pageable,
+        retailCode: CategoryCode = CategoryCode.XBLNT,
+    ): Page<StockDocumentPresPendingProjection>
 
     @Query(
         """

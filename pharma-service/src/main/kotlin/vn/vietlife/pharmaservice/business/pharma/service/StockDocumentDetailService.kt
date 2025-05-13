@@ -57,4 +57,18 @@ class StockDocumentDetailService(
         }
         return id
     }
+
+    fun getNumBookingByPsdIdAndPharmaId(psdId: Long, pharmaId: Long): Double {
+        return stockDocumentDetailRepository.getNumBookingByPsdIdAndPharmaId(psdId, pharmaId)
+
+    }
+
+    fun deleteByPharmaIdAndPsdId(pharmaId: Long, psdId: Long): List<Long> {
+        return stockDocumentDetailRepository.findByPharmaIdAndPsdIdAndIsActiveTrueAndIsDeletedFalse(pharmaId, psdId)
+            .map {
+                it.isDeleted = true
+                val saved = stockDocumentDetailRepository.save(it)
+                saved.id!!
+            }
+    }
 }

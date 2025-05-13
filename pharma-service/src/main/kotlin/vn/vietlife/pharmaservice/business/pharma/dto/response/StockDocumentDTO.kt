@@ -49,7 +49,7 @@ data class StockDocumentDTO(
     var customerName: String? = null,
     var customerPhone: String? = null,
     var customerGender: Long? = null,
-    var customerDob: Int? = null,
+    var customerDob: LocalDate? = null,
     var customerAddId: Long? = null,
     var customerAddText: String? = null,
     var customerFulladd: String? = null,

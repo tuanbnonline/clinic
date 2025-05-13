@@ -46,4 +46,15 @@ class StockDocumentPatientService(
             stockDocumentPatientRepository.save(this)
         }
     }
+
+    fun deleteByPsdDetailIds(psdDetailIds: List<Long>) {
+        stockDocumentPatientRepository.findByPsdDetailIdInAndIsActiveTrueAndIsDeletedFalse(psdDetailIds).forEach {
+            it.isDeleted = true
+            stockDocumentPatientRepository.save(it)
+        }
+    }
+
+    fun getStockDocumentPatientsByPsdId(psdId: Long): List<StockDocumentPatient> {
+        return stockDocumentPatientRepository.getStockDocumentPatientsByPsdId(psdId)
+    }
 }

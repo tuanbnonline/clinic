@@ -8,6 +8,7 @@ import vn.vietlife.core.config.I18n
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.StockDocumentRequestDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.response.StockDocumentDTO
+import vn.vietlife.pharmaservice.business.pharma.dto.response.StockDocumentPresDetailDTO
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 import vn.vietlife.pharmaservice.business.pharma.exception.StockDocumentNotFoundException
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentRepository
@@ -15,6 +16,7 @@ import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentReposit
 @Service
 class StockDocumentService(
     private val stockDocumentRepository: StockDocumentRepository,
+    private val stockDocumentPatientService: StockDocumentPatientService,
     private val modelMapper: ModelMapper,
     private val i18n: I18n,
 ) {
@@ -36,6 +38,7 @@ class StockDocumentService(
         }
         return stockDocumentRepository.save(entity)
     }
+
     fun create(stockDocumentEntity: StockDocument): StockDocument {
         return stockDocumentRepository.save(stockDocumentEntity)
     }
@@ -55,5 +58,26 @@ class StockDocumentService(
             stockDocumentRepository.save(this)
         }
         return id
+    }
+
+    fun getStockDocumentPresDetailById(psdId: Long): StockDocumentPresDetailDTO {
+        val rs = StockDocumentPresDetailDTO(
+            psdId = psdId,
+        )
+        getById(psdId).run {
+            rs.presCode = this.code
+            rs.approverId = this.approverId
+            rs.approverName = this.approverName
+            rs.patientId = this.customerId
+            rs.patientName = this.customerName
+            rs.patientDob = this.customerDob
+            rs.patientAdmAddressId = this.customerAddId
+            rs.patientAddress = this.customerAddText
+            rs.patientFullAddress = this.customerAddText
+            //TODO: get pid
+            rs.pid = "PID"
+        }
+        rs.stockDocumentPatients = stockDocumentPatientService.getStockDocumentPatientsByPsdId(psdId)
+        return rs
     }
 }

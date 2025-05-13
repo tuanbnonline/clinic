@@ -11,18 +11,19 @@ import vn.vietlife.pharmaservice.business.pharma.dto.response.StockDocumentDetai
 import vn.vietlife.pharmaservice.business.pharma.entity.StorageStockBooking
 import vn.vietlife.pharmaservice.business.pharma.repository.StorageStockBookingRepository
 import java.lang.Double
+import kotlin.Long
 import kotlin.RuntimeException
 import kotlin.apply
-import kotlin.let
 
 @Service
 @Transactional
 class StorageStockBookingService(
     val storageStockBookingRepository: StorageStockBookingRepository,
     val storageStockQuantityService: StorageStockQuantityService,
-    val modelMapper: ModelMapper
+    val stockDocumentDetailService: StockDocumentDetailService,
+    val modelMapper: ModelMapper,
 ) {
-    fun createBooking(entity: StorageStockBookingRequestDTO): MutableList<StockDocumentDetailDTO> {
+    fun createBooking(psdId: Long, entity: StorageStockBookingRequestDTO): MutableList<StockDocumentDetailDTO> {
         if (entity.bookingValue <= 0.0) {
             return mutableListOf()
         }
@@ -38,10 +39,10 @@ class StorageStockBookingService(
             searchBatch,
             Pageable.unpaged(Sort.by(Sort.Order(Sort.Direction.ASC, "expireDate")))
         ).content
+        //Tim tong thuoc da book trong chung tu
         val pharmaIsBooking =
             storageStockBookingRepository.findFirstByPharmaIdAndStorageId(entity.pharmaId, entity.storageId)
-        var quantityIsBooking = pharmaIsBooking?.bookingValue?.let { Double.valueOf(it) } ?: 0.0
-
+        var quantityIsBooking = stockDocumentDetailService.getNumBookingByPsdIdAndPharmaId(psdId, entity.pharmaId)
         val batchIterator = batches.iterator()
         while (batchIterator.hasNext()) {
             val batch = batchIterator.next()
@@ -73,7 +74,9 @@ class StorageStockBookingService(
                                     pharmaId = entity.pharmaId,
                                     quantity = bookingValueRemain.toInt(),
                                     batchNumber = batch.batchNumber,
-                                )
+                                ).apply {
+                                    modelMapper.map(entity, this)
+                                }
                             )
                             bookingValueRemain = 0.0
                         }
@@ -84,7 +87,9 @@ class StorageStockBookingService(
                                     pharmaId = entity.pharmaId,
                                     quantity = batch.quantity!!.toInt(),
                                     batchNumber = batch.batchNumber,
-                                )
+                                ).apply {
+                                    modelMapper.map(entity, this)
+                                }
                             )
                             bookingValueRemain -= batch.quantity!!
                         }

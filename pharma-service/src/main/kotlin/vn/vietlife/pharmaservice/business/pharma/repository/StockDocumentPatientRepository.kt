@@ -21,4 +21,19 @@ interface StockDocumentPatientRepository : JpaRepository<StockDocumentPatient, L
         id: Long
     ): StockDocumentPatient?
 
+    fun findByPsdDetailIdInAndIsActiveTrueAndIsDeletedFalse(
+        psdDetailIds: List<Long>
+    ): MutableList<StockDocumentPatient>
+
+    @Query(
+        """
+        select sdp
+        from StockDocumentPatient sdp
+            join StockDocumentDetail sdd on sdp.psdDetailId = sdd.id
+            join StockDocument sd on sdd.psdId = sd.id and sd.id = :psdId
+        where sdp.isActive = true and sdp.isDeleted = false
+    """
+    )
+    fun getStockDocumentPatientsByPsdId(psdId: Long): List<StockDocumentPatient>
+
 }

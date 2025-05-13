@@ -34,6 +34,7 @@ interface CategoryRepository : ICategoryRepository<Category> {
         select c from Category c 
             join GroupCategory gc on c.groupId = gc.id
         where (coalesce(:#{#searchModel.groupCode},null) is null or :#{#searchModel.groupCode} = gc.code )
+        and (coalesce(:#{#searchModel.code},null) is null or :#{#searchModel.code} = c.code )
         and c.isDeleted = false
         and c.isActive = true
         and gc.isDeleted = false

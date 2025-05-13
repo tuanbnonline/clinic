@@ -1,7 +1,9 @@
 package vn.vietlife.pharmaservice.business.pharma.dto.request
 
 data class SearchStockDocumentPresDTO(
-    val keyword: String? = null,
-
-    val isActive: Boolean? = null,
+    var keyword: String? = null,
+    var presCode: String? = null,
+    var registerCode: String? = null,
+    var patientName: String? = null,
+    var isActive: Boolean? = null,
 )

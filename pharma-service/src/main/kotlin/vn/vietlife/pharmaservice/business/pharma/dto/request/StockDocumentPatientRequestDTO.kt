@@ -59,5 +59,9 @@ data class StockDocumentPatientRequestDTO(
     var description: String? = null,
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,
+    //For booking
+
+    val storageId: Long? = null,
+
 ) {
 }
