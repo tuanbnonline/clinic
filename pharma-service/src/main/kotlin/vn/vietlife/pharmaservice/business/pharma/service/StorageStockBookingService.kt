@@ -12,7 +12,6 @@ import vn.vietlife.pharmaservice.business.pharma.repository.StorageStockBookingR
 import java.lang.Double
 import kotlin.Long
 import kotlin.RuntimeException
-import kotlin.apply
 
 @Service
 @Transactional
@@ -80,9 +79,7 @@ class StorageStockBookingService(
                                 pharmaId = entity.pharmaId,
                                 quantity = bookingValueRemain,
                                 batchNumber = batch.batchNumber,
-                            ).apply {
-                                modelMapper.map(entity, this)
-                            }
+                            )
                         )
                         bookingValueRemain = 0.0
                     }
@@ -93,9 +90,7 @@ class StorageStockBookingService(
                                 pharmaId = entity.pharmaId,
                                 quantity = batch.quantity,
                                 batchNumber = batch.batchNumber,
-                            ).apply {
-                                modelMapper.map(entity, this)
-                            }
+                            )
                         )
                         bookingValueRemain -= batch.quantity!!
                     }

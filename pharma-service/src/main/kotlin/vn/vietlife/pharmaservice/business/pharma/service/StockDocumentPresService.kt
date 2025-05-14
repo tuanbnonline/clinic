@@ -136,11 +136,8 @@ class StockDocumentPresService(
         //Xoa trong detail nhung pharmaId giong thuoc dang book roi tao lai, tuong tu voi patient
         createBooking.forEach { pharma ->
             val documentDetail = modelMapper.map(detail, StockDocumentDetail::class.java).apply {
-                this.psdId = detail.psdId!!
                 this.quantity = pharma.quantity
-                this.priceSell = detail.priceSell
                 this.purchasePrice = BigDecimal(0)
-                this.vatRate = detail.vatRate
                 this.vatValue = BigDecimal(pharma.quantity!!).times(BigDecimal(detail.vatRate ?: 0.0))
             }
             val documentPatient = modelMapper.map(detail, StockDocumentPatient::class.java)
@@ -148,7 +145,6 @@ class StockDocumentPresService(
             stockDocumentPatientService.create(documentPatient.apply {
                 this.psdDetailId = documentDetail.id
                 this.quantity = pharma.quantity
-                this.vatRate = detail.vatRate
                 this.vatValue = BigDecimal(pharma.quantity!!).times(BigDecimal(detail.vatRate ?: 0.0))
             })
         }

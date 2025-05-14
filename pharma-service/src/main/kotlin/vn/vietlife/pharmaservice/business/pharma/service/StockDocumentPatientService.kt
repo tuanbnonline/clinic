@@ -6,11 +6,13 @@ import org.springframework.stereotype.Service
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentPatientDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.response.StockDocumentPatientDTO
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentPatient
+import vn.vietlife.pharmaservice.business.pharma.feign.AdminClient
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentPatientRepository
 
 @Service
 class StockDocumentPatientService(
-    private val stockDocumentPatientRepository: StockDocumentPatientRepository
+    private val stockDocumentPatientRepository: StockDocumentPatientRepository,
+    private val adminClient: AdminClient,
 ) {
     fun search(search: SearchStockDocumentPatientDTO, pageable: Pageable): Page<StockDocumentPatient> {
         return stockDocumentPatientRepository.search(search, pageable)
