@@ -19,7 +19,7 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, L
                      where (coalesce(:#{#search.storageId}, null) is null or :#{#search.storageId} = ssq.storage_id)
                      group by ssq.pharma_id),
              sumBooking as (select ssb.pharma_id, sum(ssb.booking_value) as bookingQuantity
-                            from storage_stock_booking ssb
+                            from storage_stock_booking_detail ssb
                             where (coalesce(:#{#search.storageId}, null) is null or :#{#search.storageId} = ssb.storage_id)
                             group by ssb.pharma_id)
         select sq.pharma_id as pharmaId,

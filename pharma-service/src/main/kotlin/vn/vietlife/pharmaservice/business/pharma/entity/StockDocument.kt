@@ -62,4 +62,7 @@ class StockDocument(
     var note: String? = null,
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,
+
+    @Transient
+    var customerCode: String? = null,
 ) : BaseEntity()

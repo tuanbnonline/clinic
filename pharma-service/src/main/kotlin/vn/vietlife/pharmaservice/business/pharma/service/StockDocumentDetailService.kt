@@ -60,7 +60,6 @@ class StockDocumentDetailService(
 
     fun getNumBookingByPsdIdAndPharmaId(psdId: Long, pharmaId: Long): Double {
         return stockDocumentDetailRepository.getNumBookingByPsdIdAndPharmaId(psdId, pharmaId)
-
     }
 
     fun deleteByPharmaIdAndPsdId(pharmaId: Long, psdId: Long): List<Long> {

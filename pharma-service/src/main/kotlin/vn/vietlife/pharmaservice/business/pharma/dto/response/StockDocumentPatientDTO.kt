@@ -24,7 +24,7 @@ data class StockDocumentPatientDTO(
     var importNumber: String? = null,
     var unitId: Long? = null,
     var requestQuantity: Long? = null,
-    var quantity: Long? = null,
+    var quantity: Double? = null,
     var priceTypeId: Long? = null,
     var pricePurchase: BigDecimal? = null,
     var priceBase: BigDecimal? = null,

@@ -48,10 +48,10 @@ class StockDocumentPresController(
         return BaseResponse(stockDocumentPresService.create(model))
     }
 
-    //Tao chung tu tam
+    //Tao chung tu tạm
     @PostMapping("/temp")
-    fun createTemp(): BaseResponse {
-        return BaseResponse(stockDocumentPresService.createTempStockDocument())
+    fun createTemp(@RequestBody model: StockDocumentRetailRequestDTO): BaseResponse {
+        return BaseResponse(stockDocumentPresService.createTempStockDocument(model))
     }
 
     //Them thuoc vao chung tu
@@ -63,11 +63,6 @@ class StockDocumentPresController(
     @PutMapping("/{id}")
     fun update(@PathVariable id: Long, model: StockDocumentPres): BaseResponse {
         return BaseResponse(stockDocumentPresService.update(id, model))
-    }
-
-    @PostMapping("/retail")
-    fun retail(@RequestBody model: StockDocumentRetailRequestDTO): BaseResponse {
-        return BaseResponse(stockDocumentPresService.createRetail(model))
     }
 
 }

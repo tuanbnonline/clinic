@@ -20,6 +20,7 @@ data class StockDocumentPresDetailDTO(
     var patientDob: LocalDate? = null,
     var approverId: Long? = null,
     var approverName: String? = null,
+    var genderId: Long? = null,
     var genderName: String? = null,
     var patientPhoneNumber: String? = null,
     var patientAdmAddressId: Long? = null,
