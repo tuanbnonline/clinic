@@ -35,11 +35,11 @@ interface StockDocumentPresRepository : JpaRepository<StockDocumentPres, Long> {
                p.full_name       as patientName,
                p.gender          as gender,
                p.date_of_birth   as patientDob,
-               p.address         as patientAdd,
+               p.full_address         as patientAdd,
                psd.created_at    as createdAt,
                psd.approver_name as approverName
         from pharma_stock_document psd
-             left join his_patient p on psd.patient_id = p.id
+             left join his_patient p on psd.customer_id = p.id
              join system.sys_category c
                   on c.id = psd.purpose_id and c.is_active = true and c.is_deleted = false and c.code = :#{#retailCode.code}
         where psd.status = 1

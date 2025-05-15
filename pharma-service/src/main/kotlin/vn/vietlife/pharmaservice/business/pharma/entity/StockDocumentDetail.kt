@@ -37,5 +37,6 @@ class StockDocumentDetail(
     var description: String? = null,
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,
+    var totalPayment: BigDecimal? = null,
 ) : BaseEntity()
 

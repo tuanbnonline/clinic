@@ -38,7 +38,6 @@ class StockDocumentPresService(
     private val stockDocumentPatientService: StockDocumentPatientService,
     private val storageStockBookingService: StorageStockBookingService,
     private val adminClient: AdminClient,
-    private val storageStockBookingDetailService: StorageStockBookingDetailService,
 ) {
     fun search(search: SearchStockDocumentPresDTO, pageable: Pageable): Page<StockDocumentPres> {
         return stockDocumentPresRepository.search(search, pageable)
@@ -128,24 +127,27 @@ class StockDocumentPresService(
                 pharmaId = detail.pharmaId!!,
                 storageId = detail.storageId,
                 bookingValue = detail.quantity!!.toDouble(),
-            ).apply {
-                modelMapper.map(detail, this)
-            }
+            )
         )
         //Tao stockDocumentDetail,stockDocumentPatient
         //Xoa trong detail nhung pharmaId giong thuoc dang book roi tao lai, tuong tu voi patient
         createBooking.forEach { pharma ->
             val documentDetail = modelMapper.map(detail, StockDocumentDetail::class.java).apply {
+                this.batchNumber = pharma.batchNumber
                 this.quantity = pharma.quantity
-                this.purchasePrice = BigDecimal(0)
-                this.vatValue = BigDecimal(pharma.quantity!!).times(BigDecimal(detail.vatRate ?: 0.0))
+                val payment = this.priceSell?.times(BigDecimal(this.quantity ?: 0.0))
+                this.totalPayment =
+                    payment?.plus(this.vatValue ?: BigDecimal.ZERO)?.minus(this.discountValue ?: BigDecimal.ZERO)
             }
             val documentPatient = modelMapper.map(detail, StockDocumentPatient::class.java)
             stockDocumentDetailService.create(documentDetail)
             stockDocumentPatientService.create(documentPatient.apply {
-                this.psdDetailId = documentDetail.id
+                this.batchNumber = pharma.batchNumber
                 this.quantity = pharma.quantity
-                this.vatValue = BigDecimal(pharma.quantity!!).times(BigDecimal(detail.vatRate ?: 0.0))
+                this.psdDetailId = documentDetail.id
+                val payment = this.priceSell?.times(BigDecimal(this.quantity ?: 0.0))
+                this.totalPayment =
+                    payment?.plus(this.vatValue ?: BigDecimal.ZERO)?.minus(this.discountValue ?: BigDecimal.ZERO)
             })
         }
 
@@ -157,6 +159,19 @@ class StockDocumentPresService(
             PresType.RETAIL -> {
                 stockDocumentService.getStockDocumentPresDetailById(id)
             }
+        }
+    }
+
+    //Tra ve list id don thuoc
+    fun searchByPatientId(patientId: Long, type: PresType): List<Long> {
+        return when (type) {
+            PresType.RETAIL -> stockDocumentService.search(
+                SearchStockDocumentDTO(
+                    customerId = patientId,
+                    isActive = true,
+                ),
+                Pageable.unpaged()
+            ).content.mapNotNull { it.id }
         }
     }
 

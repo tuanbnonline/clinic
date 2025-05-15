@@ -5,6 +5,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentPatientDTO
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentPatientProjection
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentPatient
 
 interface StockDocumentPatientRepository : JpaRepository<StockDocumentPatient, Long> {
@@ -27,13 +28,27 @@ interface StockDocumentPatientRepository : JpaRepository<StockDocumentPatient, L
 
     @Query(
         """
-        select sdp
-        from StockDocumentPatient sdp
-            join StockDocumentDetail sdd on sdp.psdDetailId = sdd.id
-            join StockDocument sd on sdd.psdId = sd.id and sd.id = :psdId
-        where sdp.isActive = true and sdp.isDeleted = false
-    """
+        select p.name as pharmaName,
+           c.name as unitName,
+           sdp.request_quantity as requestQuantity,
+           sdp.quantity as quantity,
+           sdp.batch_number as batchNumber,
+          sdp.price_sell as priceSell,
+           sdp.quantity * sdp.price_sell as price,
+           sdp.vat_rate as vatRate,
+           sdp.vat_value as vatValue,
+           sdp.discount_value as discountValue,
+           sdp.total_payment as totalPayment,
+           sdp.guide_user_text as guideUserText
+        from pharma_stock_document_patient sdp
+                 join pharma_stock_document_detail sdd on sdp.psd_detail_id = sdd.id
+                 join pharma_stock_document sd on sdd.psd_id = sd.id and sd.id = :psdId
+                 left join system.sys_pharma p on p.id = sdp.pharma_id and p.is_deleted = false and p.is_active = true
+                 left join system.sys_category c on p.unit_use_id = c.id and c.is_deleted = false and c.is_active = true
+        where sdp.is_active = true
+          and sdp.is_deleted = false
+    """, nativeQuery = true
     )
-    fun getStockDocumentPatientsByPsdId(psdId: Long): List<StockDocumentPatient>
+    fun getStockDocumentPatientsByPsdId(psdId: Long): List<StockDocumentPatientProjection>
 
 }

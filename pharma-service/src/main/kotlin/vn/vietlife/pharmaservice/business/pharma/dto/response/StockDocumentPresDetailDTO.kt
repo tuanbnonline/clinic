@@ -1,6 +1,6 @@
 package vn.vietlife.pharmaservice.business.pharma.dto.response
 
-import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentPatient
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentPatientProjection
 import java.time.LocalDate
 
 data class StockDocumentPresDetailDTO(
@@ -28,5 +28,6 @@ data class StockDocumentPresDetailDTO(
     var patientFullAddress: String? = null,
 
     //Patients
-    var stockDocumentPatients: List<StockDocumentPatient> = emptyList(),
-)
+    var stockDocumentPatients: List<StockDocumentPatientProjection> = emptyList(),
+) {
+}

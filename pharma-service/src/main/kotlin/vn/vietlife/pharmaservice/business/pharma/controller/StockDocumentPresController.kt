@@ -33,6 +33,11 @@ class StockDocumentPresController(
         return BaseResponse(stockDocumentPresService.searchByPatient(search, pageable))
     }
 
+    @GetMapping("/find-pres-ids")
+    fun findPresIds(@RequestParam patientId: Long, @RequestParam type: PresType): BaseResponse {
+        return BaseResponse(stockDocumentPresService.searchByPatientId(patientId, type))
+    }
+
     @GetMapping("/{id}")
     fun getById(@PathVariable id: Long): BaseResponse {
         return BaseResponse(stockDocumentPresService.getById(id))

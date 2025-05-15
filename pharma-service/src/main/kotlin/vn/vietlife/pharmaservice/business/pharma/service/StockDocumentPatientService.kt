@@ -5,6 +5,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentPatientDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.response.StockDocumentPatientDTO
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentPatientProjection
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentPatient
 import vn.vietlife.pharmaservice.business.pharma.feign.AdminClient
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentPatientRepository
@@ -56,7 +57,7 @@ class StockDocumentPatientService(
         }
     }
 
-    fun getStockDocumentPatientsByPsdId(psdId: Long): List<StockDocumentPatient> {
+    fun getStockDocumentPatientsByPsdId(psdId: Long): List<StockDocumentPatientProjection> {
         return stockDocumentPatientRepository.getStockDocumentPatientsByPsdId(psdId)
     }
 }
