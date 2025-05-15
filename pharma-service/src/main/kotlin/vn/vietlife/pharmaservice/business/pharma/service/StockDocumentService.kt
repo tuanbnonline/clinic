@@ -61,6 +61,25 @@ class StockDocumentService(
         return stockDocumentRepository.save(entity)
     }
 
+    fun updateCustomerInfo(id: Long, stockDocument: StockDocumentRequestDTO): StockDocument {
+        getById(id).apply {
+            this.customerId = stockDocument.customerId
+            this.customerPhone = stockDocument.customerPhone
+            this.customerName = stockDocument.customerName
+            this.customerFulladd = stockDocument.customerFulladd
+            this.customerAddId = stockDocument.customerAddId
+            this.customerAddText = stockDocument.customerAddText
+            this.customerDob = stockDocument.customerDob
+            this.customerGender = stockDocument.customerGender
+
+        }
+        val entity = StockDocument().apply {
+            modelMapper.map(stockDocument, this)
+            this.id = id
+        }
+        return stockDocumentRepository.save(entity)
+    }
+
     fun delete(id: Long): Long {
         getById(id).run {
             this.isDeleted = true
