@@ -57,7 +57,7 @@ class StockDocument(
     var customerAddText: String? = null,
     var customerFulladd: String? = null,
     var status: StockDocumentStatus? = null,
-    var isReceived: Boolean? = false,
+    var isReceived: Boolean? = true,
     var pharmaRequisition: Long? = null,
     var note: String? = null,
     var isActive: Boolean? = true,

@@ -42,8 +42,8 @@ interface StockDocumentPresRepository : JpaRepository<StockDocumentPres, Long> {
              left join his_patient p on psd.customer_id = p.id
              join system.sys_category c
                   on c.id = psd.purpose_id and c.is_active = true and c.is_deleted = false and c.code = :#{#retailCode.code}
-        where psd.status = 1
-        and (coalesce(:#{#search.presCode},null) is null or psd.code = :#{#search.presCode})
+        where psd.status = 1 and psd.is_received = true
+        and (coalesce(:#{#search.presCode},null) is null or lower(psd.code) like concat('%',lower(:#{#search.presCode}),'%'))
         and (coalesce(:#{#search.registerCode},null) is null)
         and (coalesce(:#{#search.patientName},null) is null or lower(p.full_name) like concat('%',lower(:#{#search.patientName}),'%'))
     """, nativeQuery = true
@@ -69,7 +69,7 @@ interface StockDocumentPresRepository : JpaRepository<StockDocumentPres, Long> {
         left join his_patient p on psd.patient_id = p.id
         join system.sys_category c
               on c.id = psd.purpose_id and c.is_active = true and c.is_deleted = false and c.code = :#{#retailCode.code}
-        where psd.status = 1
+        where psd.status = 1 
     """, nativeQuery = true
     )
     fun searchByPatient(
@@ -77,5 +77,66 @@ interface StockDocumentPresRepository : JpaRepository<StockDocumentPres, Long> {
         pageable: Pageable,
         retailCode: CategoryCode = CategoryCode.XBLNT,
     ): Page<PresPatientSearchProjection>
+
+    @Query(
+        """
+        select 
+               psd.id         as stockDocumentId,
+               'RETAIL'          as presType,
+               null              as registerCode,
+               psd.code          as presCode,
+               p.code            as patientCode,
+               p.full_name       as patientName,
+               p.gender          as gender,
+               p.date_of_birth   as patientDob,
+               p.full_address         as patientAdd,
+               psd.created_at    as createdAt,
+               psd.approver_name as approverName
+        from pharma_stock_document psd
+             left join his_patient p on psd.customer_id = p.id
+             join system.sys_category c
+                  on c.id = psd.purpose_id and c.is_active = true and c.is_deleted = false and c.code = :#{#retailCode.code}
+        where psd.status = 2
+        and (coalesce(:#{#search.presCode},null) is null or lower(psd.code) like concat('%',lower(:#{#search.presCode}),'%'))
+        and (coalesce(:#{#search.registerCode},null) is null)
+        and (coalesce(:#{#search.patientName},null) is null or lower(p.full_name) like concat('%',lower(:#{#search.patientName}),'%'))
+    """, nativeQuery = true
+    )
+    fun searchDispense(
+        search: SearchStockDocumentPresDTO,
+        pageable: Pageable,
+        retailCode: CategoryCode = CategoryCode.XBLNT,
+    ): Page<StockDocumentPresPendingProjection>
+
+
+    @Query(
+        """
+        select 
+               psd.id         as stockDocumentId,
+               'RETAIL'          as presType,
+               null              as registerCode,
+               psd.code          as presCode,
+               p.code            as patientCode,
+               p.full_name       as patientName,
+               p.gender          as gender,
+               p.date_of_birth   as patientDob,
+               p.full_address         as patientAdd,
+               psd.created_at    as createdAt,
+               psd.approver_name as approverName
+        from pharma_stock_document psd
+             left join his_patient p on psd.customer_id = p.id
+             join system.sys_category c
+                  on c.id = psd.purpose_id and c.is_active = true and c.is_deleted = false and c.code = :#{#retailCode.code}
+        where psd.status = 1 and psd.is_received = false
+        and (coalesce(:#{#search.presCode},null) is null or lower(psd.code) like concat('%',lower(:#{#search.presCode}),'%'))
+        and (coalesce(:#{#search.registerCode},null) is null)
+        and (coalesce(:#{#search.patientName},null) is null or lower(p.full_name) like concat('%',lower(:#{#search.patientName}),'%'))
+    """, nativeQuery = true
+    )
+    fun searchDeclined(
+        search: SearchStockDocumentPresDTO,
+        pageable: Pageable,
+        retailCode: CategoryCode = CategoryCode.XBLNT,
+    ): Page<StockDocumentPresPendingProjection>
 
 }

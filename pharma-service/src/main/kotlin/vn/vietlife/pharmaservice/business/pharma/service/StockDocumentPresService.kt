@@ -136,6 +136,8 @@ class StockDocumentPresService(
                 this.batchNumber = pharma.batchNumber
                 this.quantity = pharma.quantity
                 val payment = this.priceSell?.times(BigDecimal(this.quantity ?: 0.0))
+                this.vatValue = payment?.times(BigDecimal(this.vatRate ?: 0.0))?.divide(BigDecimal(100))
+                this.discountValue = payment?.times(BigDecimal(this.discountRate ?: 0.0))?.divide(BigDecimal(100))
                 this.totalPayment =
                     payment?.plus(this.vatValue ?: BigDecimal.ZERO)?.minus(this.discountValue ?: BigDecimal.ZERO)
             }
@@ -146,6 +148,8 @@ class StockDocumentPresService(
                 this.quantity = pharma.quantity
                 this.psdDetailId = documentDetail.id
                 val payment = this.priceSell?.times(BigDecimal(this.quantity ?: 0.0))
+                this.vatValue = payment?.times(BigDecimal(this.vatRate ?: 0.0))?.divide(BigDecimal(100))
+                this.discountValue = payment?.times(BigDecimal(this.discountRate ?: 0.0))?.divide(BigDecimal(100))
                 this.totalPayment =
                     payment?.plus(this.vatValue ?: BigDecimal.ZERO)?.minus(this.discountValue ?: BigDecimal.ZERO)
             })
@@ -173,6 +177,20 @@ class StockDocumentPresService(
                 Pageable.unpaged()
             ).content.mapNotNull { it.id }
         }
+    }
+
+    fun searchDispense(
+        search: SearchStockDocumentPresDTO,
+        pageable: Pageable
+    ): Page<StockDocumentPresPendingProjection> {
+        return stockDocumentPresRepository.searchDispense(search, pageable)
+    }
+
+    fun searchDeclined(
+        search: SearchStockDocumentPresDTO,
+        pageable: Pageable
+    ): Page<StockDocumentPresPendingProjection> {
+        return stockDocumentPresRepository.searchDeclined(search, pageable)
     }
 
 

@@ -5,6 +5,9 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.core.config.I18n
+import vn.vietlife.pharmaservice.business.pharma.constant.PresType
+import vn.vietlife.pharmaservice.business.pharma.constant.StockDocumentStatus
+import vn.vietlife.pharmaservice.business.pharma.dto.request.ExportPresRequestDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.StockDocumentRequestDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.response.PatientResponseDTO
@@ -88,5 +91,34 @@ class StockDocumentService(
 
     private fun getPatientInfo(patientId: Long): PatientResponseDTO? {
         return outpatientClient.getById(patientId).data
+    }
+
+    fun export(body: ExportPresRequestDTO): StockDocument {
+        // Đổi trạng thái stock document
+        //Tru di trong bang stock quantity
+        return when (body.type) {
+            PresType.RETAIL -> getById(body.psdId).run {
+                status = StockDocumentStatus.EXPORTED
+                stockDocumentRepository.save(this)
+            }
+        }
+    }
+
+    fun declined(body: ExportPresRequestDTO): StockDocument {
+        return when (body.type) {
+            PresType.RETAIL -> getById(body.psdId).run {
+                isReceived = false
+                stockDocumentRepository.save(this)
+            }
+        }
+    }
+
+    fun unDeclined(body: ExportPresRequestDTO): StockDocument {
+        return when (body.type) {
+            PresType.RETAIL -> getById(body.psdId).run {
+                isReceived = true
+                stockDocumentRepository.save(this)
+            }
+        }
     }
 }
