@@ -1,5 +1,6 @@
 package vn.vietlife.pharmaservice.business.pharma.service
 
+import jakarta.transaction.Transactional
 import org.modelmapper.ModelMapper
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
@@ -19,9 +20,11 @@ import vn.vietlife.pharmaservice.business.pharma.feign.OutpatientClient
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentRepository
 
 @Service
+@Transactional
 class StockDocumentService(
     private val stockDocumentRepository: StockDocumentRepository,
     private val stockDocumentPatientService: StockDocumentPatientService,
+    private val bookingDetailService: StorageStockBookingDetailService,
     private val modelMapper: ModelMapper,
     private val i18n: I18n,
     private val outpatientClient: OutpatientClient
@@ -108,6 +111,7 @@ class StockDocumentService(
         return when (body.type) {
             PresType.RETAIL -> getById(body.psdId).run {
                 isReceived = false
+                bookingDetailService.restoreBookingByPatientDeclined(body.psdId)
                 stockDocumentRepository.save(this)
             }
         }

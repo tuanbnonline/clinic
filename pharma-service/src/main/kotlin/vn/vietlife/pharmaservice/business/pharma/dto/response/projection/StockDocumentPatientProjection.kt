@@ -4,6 +4,8 @@ import java.math.BigDecimal
 
 interface StockDocumentPatientProjection {
     fun getPharmaName(): String?
+    fun getPharmaId(): Long?
+    fun getStorageOutId(): Long?
     fun getUnitName(): String?
     fun getRequestQuantity(): Double?
     fun getQuantity(): Double?

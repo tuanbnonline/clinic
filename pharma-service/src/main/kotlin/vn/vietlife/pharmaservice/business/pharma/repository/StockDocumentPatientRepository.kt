@@ -29,6 +29,8 @@ interface StockDocumentPatientRepository : JpaRepository<StockDocumentPatient, L
     @Query(
         """
         select p.name as pharmaName,
+            sdp.pharma_id as pharmaId,
+            sd.storage_out_id as storageOutId,
            c.name as unitName,
            sdp.request_quantity as requestQuantity,
            sdp.quantity as quantity,

@@ -94,4 +94,9 @@ class StockDocumentPresController(
         return BaseResponse(stockDocumentService.unDeclined(body))
     }
 
+    @DeleteMapping("/{id}")
+    fun deleteById(@PathVariable id: Long): BaseResponse {
+        return BaseResponse(stockDocumentService.delete(id))
+    }
+
 }

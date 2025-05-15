@@ -107,6 +107,8 @@ class StockDocumentPresService(
                 status = StockDocumentStatus.WAITING_EXPORT
                 purposeId = purpose.id!!
                 customerCode = patientRs.code
+                storageOutId = model.storageOutId
+                isReceived = true
             }
         )
     }

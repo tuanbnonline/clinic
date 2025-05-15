@@ -7,5 +7,11 @@ interface StorageStockBookingDetailRepository : JpaRepository<StorageStockBookin
     fun findByPharmaIdAndStorageId(pharmaId: Long, storageId: Long): MutableList<StorageStockBookingDetail>
     fun deleteByPharmaIdAndStorageIdAndPsdId(pharmaId: Long, storageId: Long, psdId: Long)
 
+    fun findFirstByPharmaIdAndBatchNumberAndStorageId(
+        pharmaId: Long,
+        batchNumber: String,
+        storageId: Long
+    ): StorageStockBookingDetail?
+
 
 }
