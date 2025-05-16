@@ -1,3 +1,6 @@
+plugins {
+    id("org.gradle.toolchains.foojay-resolver-convention") version "0.8.0"
+}
 rootProject.name = "smarthis"
 include("admin-service")
 include("outpatient-service")
@@ -9,4 +12,4 @@ include("libraries:excel-util")
 include("libraries:utils")
 include("libraries:minio")
 include("libraries:core")
-
+include("customer-service")

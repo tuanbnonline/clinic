@@ -1,0 +1,7 @@
+package vn.vietlife.customerservice.business.appointment.repository
+
+import org.springframework.data.jpa.repository.JpaRepository
+import vn.vietlife.customerservice.business.appointment.entity.AppointmentDetail
+
+interface AppointmentDetailRepository : JpaRepository<AppointmentDetail, Long> {
+}

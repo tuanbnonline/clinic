@@ -1,0 +1,53 @@
+package vn.vietlife.customerservice.business.appointment.service
+
+import jakarta.transaction.Transactional
+import org.modelmapper.ModelMapper
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
+import org.springframework.stereotype.Service
+import vn.vietlife.customerservice.business.appointment.dto.request.AppointmentRequestDTO
+import vn.vietlife.customerservice.business.appointment.dto.request.AppointmentRequestDetailDTO
+import vn.vietlife.customerservice.business.appointment.dto.request.SearchAppointmentRequestDTO
+import vn.vietlife.customerservice.business.appointment.dto.response.AppointmentDTO
+import vn.vietlife.customerservice.business.appointment.entity.Appointment
+import vn.vietlife.customerservice.business.appointment.entity.AppointmentDetail
+import vn.vietlife.customerservice.business.appointment.repository.AppointmentRepository
+
+@Service
+@Transactional
+class AppointmentService(
+    private val appointmentRepository: AppointmentRepository,
+    private val appointmentDetailService: AppointmentDetailService,
+    private val modelMapper: ModelMapper,
+) {
+
+    fun search(search: SearchAppointmentRequestDTO, pageable: Pageable): Page<AppointmentDTO> {
+        return appointmentRepository.search(search, pageable)
+    }
+
+    fun getById(id: Long): Appointment {
+        return appointmentRepository.findFirstByIdAndIsActiveTrueAndIsDeletedFalse(id)
+    }
+
+    fun createAppointment(request: AppointmentRequestDTO): Appointment {
+        //Update dich vu
+
+        return appointmentRepository.save(
+            modelMapper.map(request, Appointment::class.java)
+        )
+    }
+
+    fun updateAppointment(id: Long, request: AppointmentRequestDTO): Appointment {
+        return getById(id).run {
+            modelMapper.map(request, this)
+            appointmentRepository.save(this)
+        }
+    }
+
+    fun createDetailAppointments(
+        appointmentId: Long,
+        services: List<AppointmentRequestDetailDTO>
+    ): List<AppointmentDetail> {
+        return appointmentDetailService.createAll(appointmentId, services)
+    }
+}
