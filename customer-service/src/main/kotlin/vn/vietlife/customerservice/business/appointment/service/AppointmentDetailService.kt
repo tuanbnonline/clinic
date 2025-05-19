@@ -26,6 +26,10 @@ class AppointmentDetailService(
 
     }
 
+    fun getAllByAppointmentId(appointmentId: Long): List<AppointmentDetail> {
+        return appointmentDetailRepository.findByAppointmentIdAndIsActiveAndIsDeleted(appointmentId)
+    }
+
     fun getById(id: Long): AppointmentDetail {
         return appointmentDetailRepository.findById(id).orElseThrow {
             AppointmentDetailNotFoundException(

@@ -34,5 +34,25 @@ class AppointmentController(
         return BaseResponse(appointmentService.getById(id))
     }
 
+    @DeleteMapping("/{id}")
+    fun deleteById(@PathVariable id: Long): BaseResponse {
+        return BaseResponse(appointmentService.deleteById(id))
+    }
+
+    @GetMapping("/{id}/details")
+    fun getByIdDetail(@PathVariable id: Long): BaseResponse {
+        return BaseResponse(appointmentService.getByIdMoreDetail(id))
+    }
+
+    @PutMapping("/{id}/confirm")
+    fun confirmAppointment(@PathVariable id: Long): BaseResponse {
+        return BaseResponse(appointmentService.confirmAppointment(id))
+    }
+
+    @PutMapping("/{id}/cancel")
+    fun cancelAppointment(@PathVariable id: Long): BaseResponse {
+        return BaseResponse(appointmentService.cancelAppointment(id))
+    }
+
 
 }

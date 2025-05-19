@@ -9,8 +9,10 @@ import vn.vietlife.customerservice.business.appointment.dto.request.AppointmentR
 import vn.vietlife.customerservice.business.appointment.dto.request.AppointmentRequestDetailDTO
 import vn.vietlife.customerservice.business.appointment.dto.request.SearchAppointmentRequestDTO
 import vn.vietlife.customerservice.business.appointment.dto.response.AppointmentDTO
+import vn.vietlife.customerservice.business.appointment.dto.response.AppointmentDetailDTO
 import vn.vietlife.customerservice.business.appointment.entity.Appointment
 import vn.vietlife.customerservice.business.appointment.entity.AppointmentDetail
+import vn.vietlife.customerservice.business.appointment.entity.AppointmentStatus
 import vn.vietlife.customerservice.business.appointment.repository.AppointmentRepository
 
 @Service
@@ -23,10 +25,19 @@ class AppointmentService(
 
     fun search(search: SearchAppointmentRequestDTO, pageable: Pageable): Page<AppointmentDTO> {
         return appointmentRepository.search(search, pageable)
+            .map { AppointmentDTO(it) }
     }
 
     fun getById(id: Long): Appointment {
         return appointmentRepository.findFirstByIdAndIsActiveTrueAndIsDeletedFalse(id)
+    }
+
+    fun getByIdMoreDetail(id: Long): AppointmentDTO {
+        val appointment = getById(id)
+        val services = appointmentDetailService.getAllByAppointmentId(id)
+        return AppointmentDTO(appointment).apply {
+            this.services = services.map { AppointmentDetailDTO(it) }
+        }
     }
 
     fun createAppointment(request: AppointmentRequestDTO): Appointment {
@@ -34,7 +45,11 @@ class AppointmentService(
 
         return appointmentRepository.save(
             modelMapper.map(request, Appointment::class.java)
-        )
+        ).also {
+            if (!request.services.isNullOrEmpty()) {
+                createDetailAppointments(it.id!!, request.services!!)
+            }
+        }
     }
 
     fun updateAppointment(id: Long, request: AppointmentRequestDTO): Appointment {
@@ -49,5 +64,26 @@ class AppointmentService(
         services: List<AppointmentRequestDetailDTO>
     ): List<AppointmentDetail> {
         return appointmentDetailService.createAll(appointmentId, services)
+    }
+
+    fun confirmAppointment(id: Long): Appointment {
+        return getById(id).apply {
+            this.status = AppointmentStatus.CONFIRMED
+            appointmentRepository.save(this)
+        }
+    }
+
+    fun cancelAppointment(id: Long): Appointment {
+        return getById(id).apply {
+            this.status = AppointmentStatus.CANCELED
+            appointmentRepository.save(this)
+        }
+    }
+
+    fun deleteById(id: Long): Appointment {
+        return getById(id).apply {
+            this.isDeleted = true
+            appointmentRepository.save(this)
+        }
     }
 }

@@ -5,20 +5,59 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.customerservice.business.appointment.dto.request.SearchAppointmentRequestDTO
-import vn.vietlife.customerservice.business.appointment.dto.response.AppointmentDTO
+import vn.vietlife.customerservice.business.appointment.dto.response.projection.AppointmentProjectionDTO
 import vn.vietlife.customerservice.business.appointment.entity.Appointment
 
 interface AppointmentRepository : JpaRepository<Appointment, Long> {
 
     @Query(
         """
-        select new vn.vietlife.customerservice.business.appointment.dto.response.AppointmentDTO(
-            apm            
-        )
-        from Appointment apm
-    """
+        select apm.id                as id,
+               apm.emp_received_id   as empReceivedId,
+               employee.full_name    as empReceivedName,
+               apm.resource_id       as resourceId,
+               resource.name         as resourceName,
+               apm.referrer          as referrer,
+               apm.phone_booking     as phoneBooking,
+               apm.time_booking      as timeBooking,
+               apm.customer_id       as customerId,
+               apm.customer_name     as customerName,
+               apm.date_of_birth     as dateOfBirth,
+               apm.year_of_birth     as yearOfBirth,
+               apm.age               as age,
+               apm.gender_id         as genderId,
+               gender.name           as genderName,
+               apm.customer_phone    as customerPhone,
+               apm.customer_email    as customerEmail,
+               apm.customer_social   as customerSocial,
+               apm.customer_add      as customerAdd,
+               apm.customer_add_id   as customerAddId,
+               apm.customer_full_add as customerFullAdd,
+               apm.register_type     as registerType,
+               apm.time_appointment  as timeAppointment,
+               apm.note              as Note,
+               apm.status            as Status,
+               apm.time_accept       as timeAccept
+        from appointments apm
+             left join system.sys_category gender
+                       on apm.gender_id = gender.id and gender.is_active = true and gender.is_deleted = false
+             left join system.sys_category resource
+                       on apm.resource_id = resource.id and resource.is_active = true and resource.is_deleted = false
+             left join system.sys_employee employee on apm.emp_received_id = employee.id
+        where apm.is_deleted = false
+        and (coalesce(:#{#search.resourceId},null) is null or apm.resource_id = :#{#search.resourceId})
+        and (coalesce(:#{#search.empReceivedId},null) is null or apm.emp_received_id = :#{#search.empReceivedId})
+        and (coalesce(:#{#search.status},null) is null or apm.status = :#{#search.status})
+        and (coalesce(:#{#search.customerName},null) is null or lower(apm.customer_name) like concat('%',lower(:#{#search.customerName}),'%') )
+        and (coalesce(:#{#search.customerPhone},null) is null or lower(apm.customer_phone) like concat('%',lower(:#{#search.customerPhone}),'%') )
+        and (coalesce(:#{#search.timeAppointmentFrom},null) is null or date(apm.time_appointment) >= :#{#search.timeAppointmentFrom} )
+        and (coalesce(:#{#search.timeAppointmentTo},null) is null or date(apm.time_appointment) <= :#{#search.timeAppointmentTo} )
+    """, nativeQuery = true
     )
-    fun search(search: SearchAppointmentRequestDTO, pageable: Pageable): Page<AppointmentDTO>
+    fun search(
+        search: SearchAppointmentRequestDTO,
+        pageable: Pageable
+    ): Page<AppointmentProjectionDTO>
 
     fun findFirstByIdAndIsActiveTrueAndIsDeletedFalse(id: Long): Appointment
 }
