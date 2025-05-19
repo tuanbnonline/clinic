@@ -23,8 +23,13 @@ class CategoriesController(
     }
 
     @GetMapping
-    fun getAllActive(@PathVariable categoryName: CategoryType): BaseResponse {
+    fun getAll(@PathVariable categoryName: CategoryType): BaseResponse {
         return BaseResponse(factory.getService(categoryName).findAll())
+    }
+
+    @GetMapping("/active")
+    fun getAllActive(@PathVariable categoryName: CategoryType): BaseResponse {
+        return BaseResponse(factory.getService(categoryName).findAllActive())
     }
 
     @GetMapping("/{id}")

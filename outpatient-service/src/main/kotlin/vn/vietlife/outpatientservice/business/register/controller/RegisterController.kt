@@ -26,6 +26,9 @@ class RegisterController(
         return BaseResponse(registerService.searchAll(searchModel, pageable))
     }
 
-    @GetMapping("/code")
+    @GetMapping("/filter/code")
     fun findByCodeLike(code: String) = BaseResponse(registerService.findByCodeLike(code))
+
+    @GetMapping("/code")
+    fun findByCode(code: String) = BaseResponse(registerService.findByCode(code))
 }

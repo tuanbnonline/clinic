@@ -5,20 +5,14 @@ import org.modelmapper.ModelMapper
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
-import vn.vietlife.outpatientservice.business.register.constants.ExaminationDocType
-import vn.vietlife.outpatientservice.business.register.constants.ExaminationStatus
+import vn.vietlife.outpatientservice.business.examination.service.ExamService
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterSearchModel
 import vn.vietlife.outpatientservice.business.register.dto.response.RegisterDTO
 import vn.vietlife.outpatientservice.business.register.dto.response.RegisterResponse
-import vn.vietlife.outpatientservice.business.register.entity.ExamEntity
-import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
-import vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEntity
 import vn.vietlife.outpatientservice.business.register.exception.RegisterException
 import vn.vietlife.outpatientservice.business.register.exception.RegisterNotFoundException
-import vn.vietlife.outpatientservice.business.register.repository.ExamRepository
 import vn.vietlife.outpatientservice.business.register.repository.RegisterRepository
-import vn.vietlife.outpatientservice.business.register.repository.RegisterServiceRepository
 import vn.vietlife.utils.string.StringFormat
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -33,8 +27,8 @@ class RegisterService(
     private val patientRelativesService: PatientRelativesService,
     private val modelMapper: ModelMapper,
     private val seqGenerateTableService: SeqGenerateTableService,
-    private val registerServiceRepository: RegisterServiceRepository,
-    private val examRepository: ExamRepository
+    private val registerServiceService: RegisterServiceService,
+    private val examService: ExamService
 ) {
 
     fun register(dto: RegisterDTO): RegisterEntity {
@@ -51,52 +45,9 @@ class RegisterService(
 //            this.registerDate = LocalDate.now()
         }
         registerEntity = registerRepository.save(registerEntity)
-        val registerService = saveRegisterService(dto, patient, registerEntity)
-        saveExam(dto, patient, registerEntity, registerService)
+        val registerService = registerServiceService.savePrescribedService(dto, patient, registerEntity)
+        examService.saveExam(dto, patient, registerEntity, registerService)
         return registerEntity
-    }
-
-    fun saveRegisterService(
-        registerDTO: RegisterDTO,
-        patient: PatientEntity,
-        register: RegisterEntity
-    ): RegisterServiceEntity {
-        val registerServiceEntity =
-            RegisterServiceEntity().apply {
-                registerDTO.moreInfo?.let {
-                    serviceId = it.serviceId!!
-                    deptService = it.deptServiceId
-                    patientId = patient.id!!
-                    registerId = register.id!!
-                    //TODO: get user logged in
-//        registerServiceEntity.deptOrder = id user logged in
-                }
-            }
-
-        return registerServiceRepository.save(registerServiceEntity)
-    }
-
-    fun saveExam(
-        registerDTO: RegisterDTO,
-        patient: PatientEntity,
-        register: RegisterEntity,
-        registerService: RegisterServiceEntity
-    ): ExamEntity {
-        val examEntity =
-            ExamEntity().apply {
-//                siteId =
-                registerId = register.id
-                patientId = patient.id
-                serviceId = registerService.serviceId
-                deptId = registerService.deptService
-//                doctorId =
-                examNumber = register.code + "-1"
-                examDocType = ExaminationDocType.PRIMARY
-                examDate = LocalDate.now()
-                examTime = LocalDateTime.now()
-                examStatus = ExaminationStatus.NEW
-            }
-        return examRepository.save(examEntity)
     }
 
     fun findById(id: Long): RegisterEntity {
@@ -142,4 +93,8 @@ class RegisterService(
     }
 
     fun findByCodeLike(code: String) = registerRepository.findByCodeLikeIgnoreCase(StringFormat.addWildcards(code))
+
+    fun findByCode(code: String) = registerRepository.findByCode(code)
+
+    fun findOutpatientVisitByCode(code: String) = registerRepository.findOutpatientVisitByCode(code)
 }

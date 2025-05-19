@@ -38,9 +38,11 @@ interface IcdRepository : ICategoryRepository<Icd> {
     fun search(search: SearchIcdRequestDTO, pageable: Pageable): Page<IcdDTO>
 
     @Query("""
-        SELECT c FROM Icd c
-            WHERE (c.code LIKE :keyword OR c.name LIKE :keyword OR c.nameEn LIKE :keyword) 
+        SELECT new vn.vietlife.adminservice.business.category.dto.response.IcdCategoryDTO(c) 
+        FROM Icd c
+        WHERE (lower(c.code) LIKE :keyword OR lower(c.name) LIKE :keyword OR lower(c.nameEn) LIKE :keyword) 
             AND c.isDeleted = false AND c.isActive = true 
+        ORDER BY c.orderNum
     """)
     fun findActive(keyword: String): List<IcdCategoryDTO>
 

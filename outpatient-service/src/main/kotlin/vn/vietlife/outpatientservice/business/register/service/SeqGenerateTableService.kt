@@ -23,6 +23,10 @@ class SeqGenerateTableService(
         return getByTableName("patient")
     }
 
+    fun getByTableRegisterService(): SeqGenerateTableEntity {
+        return getByTableName("register_service")
+    }
+
     fun saveSeqGenerateTable(seqGenerateTableEntity: SeqGenerateTableEntity): SeqGenerateTableEntity {
         return seqGenerateTableRepository.save(seqGenerateTableEntity)
     }

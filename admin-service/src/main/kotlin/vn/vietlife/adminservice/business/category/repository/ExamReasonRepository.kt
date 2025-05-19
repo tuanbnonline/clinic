@@ -1,0 +1,30 @@
+package vn.vietlife.adminservice.business.category.repository
+
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
+import org.springframework.data.jpa.repository.Query
+import org.springframework.stereotype.Repository
+import vn.vietlife.adminservice.business.category.dto.SearchModel
+import vn.vietlife.adminservice.business.category.dto.response.ExamReasonCategoryDTO
+import vn.vietlife.adminservice.business.category.entity.ExamReason
+
+@Repository
+interface ExamReasonRepository : ICategoryRepository<ExamReason> {
+    @Query(
+        """
+            SELECT er FROM ExamReason er
+            WHERE lower(er.code) LIKE :#{#searchModel.code} AND lower(er.name) LIKE :#{#searchModel.name}
+        """
+    )
+    override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<ExamReason>
+
+    @Query(
+        """
+        SELECT new vn.vietlife.adminservice.business.category.dto.response.ExamReasonCategoryDTO(er) 
+        FROM ExamReason er
+        WHERE er.isDeleted = false AND er.isActive = true 
+        ORDER BY er.orderNum
+    """
+    )
+    fun findActive(): List<ExamReasonCategoryDTO>
+}

@@ -40,6 +40,4 @@ class SurveyService(
             surveyName = survey.name,
         )
     }
-
-    fun findAllActive() = repository.findByIsActiveTrueAndIsDeletedFalse()
 }

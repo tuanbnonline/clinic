@@ -5,6 +5,7 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.service.ACategoryService
+import vn.vietlife.adminservice.business.protocol.dto.response.PrescribedServiceDTO
 import vn.vietlife.adminservice.business.protocol.entity.ServiceTemplate
 import vn.vietlife.adminservice.business.protocol.entity.ServiceTemplateDetail
 import vn.vietlife.adminservice.business.protocol.repository.ServiceTemplateDetailRepository
@@ -37,4 +38,20 @@ class ServiceTemplateDetailService(
         }
         serviceTemplateDetailRepository.saveAll(serviceTemplateDetails)
     }
+
+    fun getPrescribedService(templateId: Long, priceTypeId: Long): List<PrescribedServiceDTO> {
+        val protocolServices = serviceTemplateDetailRepository.findPrescribedServiceByTemplate(templateId, priceTypeId)
+        return protocolServices
+            .groupBy { it.serviceId }
+            .map { (_, duplicates) ->
+                val first = duplicates.first()
+                first.copy(
+                    departmentIds = duplicates
+                        .flatMap { it.departmentIds }
+                        .filterNotNull()
+                        .distinct()
+                )
+            }
+    }
+
 }

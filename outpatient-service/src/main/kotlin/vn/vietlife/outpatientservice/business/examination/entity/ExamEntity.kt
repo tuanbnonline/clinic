@@ -1,4 +1,4 @@
-package vn.vietlife.outpatientservice.business.register.entity
+package vn.vietlife.outpatientservice.business.examination.entity
 
 import jakarta.persistence.*
 import vn.vietlife.outpatientservice.business.register.constants.ExaminationDocType

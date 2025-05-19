@@ -21,4 +21,6 @@ class CategoryService(
     fun searchDetail(searchModel: CategorySearchModel, pageable: Pageable): Page<Category> {
         return repository.searchDetail(searchModel, pageable)
     }
+
+    fun findAllActiveByGroupCode(groupCode: String) = repository.findAllActiveByGroupCode(groupCode)
 }

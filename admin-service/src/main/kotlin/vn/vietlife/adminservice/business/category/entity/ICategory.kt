@@ -47,6 +47,7 @@ enum class CategoryType(val categoryClass: KClass<out ICategory>) {
     ICD_CHAPTER(IcdChapter::class),
     ICD_GROUP(IcdGroup::class),
     ICD(Icd::class),
+    EXAM_REASON(ExamReason::class),
 
     PROTOCOL(Protocol::class),
     PROTOCOL_CONFIG(ProtocolConfig::class),

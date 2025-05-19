@@ -13,4 +13,11 @@ data class IcdCategoryDTO(
     var orderNum: Int? = 0,
     var parentId: Long? = null,
 ) : Serializable {
+    constructor(c: Icd) : this(
+        id = c.id,
+        code = c.code,
+        name = c.name,
+        orderNum = c.orderNum,
+        parentId = c.parentId,
+    )
 }

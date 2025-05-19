@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
+import vn.vietlife.adminservice.business.category.dto.BaseCategory
 import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.entity.ICategory
@@ -11,6 +12,7 @@ import vn.vietlife.adminservice.business.category.entity.ICategoryCanDelete
 import vn.vietlife.adminservice.business.category.exception.CategoryNotFoundException
 import vn.vietlife.adminservice.business.category.exception.CategoryValidateException
 import vn.vietlife.adminservice.business.category.repository.ICategoryRepository
+import vn.vietlife.adminservice.business.category.repository.findAllActive
 
 @Service
 abstract class ACategoryService<T : ICategory>(
@@ -31,6 +33,11 @@ abstract class ACategoryService<T : ICategory>(
 
     fun findAll(): List<T> = repository.findAll()
 
+    fun findAllActive(): List<BaseCategory> = repository.findAllActive(
+        categoryType.categoryClass,
+        objectMapper,
+        BaseCategory::class.java
+    )
 
     fun findById(id: Long): T {
         if (!validateFindById(id)) throw CategoryValidateException("notValidate", "Not validate")

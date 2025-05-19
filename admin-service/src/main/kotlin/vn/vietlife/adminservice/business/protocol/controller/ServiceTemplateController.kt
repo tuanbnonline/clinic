@@ -58,4 +58,7 @@ internal class ServiceTemplateController(
     ) =
         BaseResponse(serviceTemplateDetailService.saveDetails(serviceTemplateId, serviceTemplateDetails))
 
+    @GetMapping("/{serviceTemplateId}/prescribed")
+    fun getPrescribedServices(@PathVariable serviceTemplateId: Long, priceTypeId: Long) =
+        BaseResponse(serviceTemplateDetailService.getPrescribedService(serviceTemplateId, priceTypeId))
 }

@@ -4,6 +4,7 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
+import vn.vietlife.adminservice.business.category.dto.BaseCategory
 import vn.vietlife.adminservice.business.category.dto.CategorySearchModel
 import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.response.CategoryDTO
@@ -54,4 +55,11 @@ interface CategoryRepository : ICategoryRepository<Category> {
     """
     )
     fun findApproveId(approveCode: String = ServicePrice.State.APPROVED.name, groupCode: String?): Long?
+
+    @Query("""
+        SELECT new vn.vietlife.adminservice.business.category.dto.BaseCategory(c) FROM Category c
+            LEFT JOIN GroupCategory gc on c.groupId = gc.id and gc.isDeleted = false and c.isActive = true
+        WHERE c.isDeleted = false AND c.isActive = true AND gc.code = :groupCode
+    """)
+    fun findAllActiveByGroupCode(groupCode: String): List<BaseCategory>
 }
