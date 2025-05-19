@@ -45,4 +45,15 @@ class AppointmentDetailService(
             appointmentDetailRepository.save(this)
         }
     }
+
+    fun deleteAllByAppointmentId(appointmentId: Long): MutableList<AppointmentDetail> {
+        return appointmentDetailRepository.findAllByAppointmentIdAndIsActiveAndIsDeleted(appointmentId)
+            .map {
+                it.isDeleted = true
+                it
+            }
+            .run {
+                appointmentDetailRepository.saveAll(this)
+            }
+    }
 }

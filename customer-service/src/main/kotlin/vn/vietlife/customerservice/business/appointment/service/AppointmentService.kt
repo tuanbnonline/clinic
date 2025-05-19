@@ -14,6 +14,7 @@ import vn.vietlife.customerservice.business.appointment.entity.Appointment
 import vn.vietlife.customerservice.business.appointment.entity.AppointmentDetail
 import vn.vietlife.customerservice.business.appointment.entity.AppointmentStatus
 import vn.vietlife.customerservice.business.appointment.repository.AppointmentRepository
+import java.time.LocalDateTime
 
 @Service
 @Transactional
@@ -56,6 +57,8 @@ class AppointmentService(
         return getById(id).run {
             modelMapper.map(request, this)
             appointmentRepository.save(this)
+        }.apply {
+            updateDetailAppointment(id, request.services!!)
         }
     }
 
@@ -66,9 +69,16 @@ class AppointmentService(
         return appointmentDetailService.createAll(appointmentId, services)
     }
 
+    //TODO: tối ưu bằng cách chỉ lưu những gì thay đổi
+    fun updateDetailAppointment(appointmentId: Long, services: List<AppointmentRequestDetailDTO>) {
+        appointmentDetailService.deleteAllByAppointmentId(appointmentId)
+        createDetailAppointments(appointmentId, services)
+    }
+
     fun confirmAppointment(id: Long): Appointment {
         return getById(id).apply {
             this.status = AppointmentStatus.CONFIRMED
+            this.timeAccept = LocalDateTime.now()
             appointmentRepository.save(this)
         }
     }

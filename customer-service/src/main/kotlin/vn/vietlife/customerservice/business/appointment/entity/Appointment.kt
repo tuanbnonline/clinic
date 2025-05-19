@@ -11,6 +11,7 @@ class Appointment(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,
+    var siteId: Long? = null,
     var empReceivedId: Long? = null,
     var resourceId: Long? = null,
     var referrer: Long? = null,

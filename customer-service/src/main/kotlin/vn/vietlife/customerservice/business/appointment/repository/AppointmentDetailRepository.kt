@@ -9,4 +9,10 @@ interface AppointmentDetailRepository : JpaRepository<AppointmentDetail, Long> {
         isActive: Boolean = true,
         isDeleted: Boolean = false
     ): MutableList<AppointmentDetail>
+
+    fun findAllByAppointmentIdAndIsActiveAndIsDeleted(
+        appointmentId: Long,
+        isActive: Boolean = true,
+        isDeleted: Boolean = false
+    ): MutableList<AppointmentDetail>
 }
