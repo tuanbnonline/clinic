@@ -58,4 +58,19 @@ interface StockDocumentDetailRepository : JpaRepository<StockDocumentDetail, Lon
 
 
     fun findFirstByIdAndIsActiveTrueAndIsDeletedFalse(id: Long): StockDocumentDetail?
+
+    @Query(
+        """
+        select coalesce(sum(coalesce(sdd.quantity,0) ),0) 
+        from StockDocumentDetail sdd
+        where sdd.psdId = :psdId and sdd.pharmaId = :pharmaId
+        and sdd.isActive = true and sdd.isDeleted = false
+    """
+    )
+    fun getNumBookingByPsdIdAndPharmaId(psdId: Long, pharmaId: Long): Double
+
+    fun findByPharmaIdAndPsdIdAndIsActiveTrueAndIsDeletedFalse(
+        pharmaId: Long,
+        psdId: Long
+    ): MutableList<StockDocumentDetail>
 }

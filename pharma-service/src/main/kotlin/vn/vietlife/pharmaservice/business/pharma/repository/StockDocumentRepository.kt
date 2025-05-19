@@ -16,6 +16,7 @@ interface StockDocumentRepository : JpaRepository<StockDocument, Long> {
         from StockDocument sd
         where (coalesce(:#{#search.keyword},null) is null or lower(sd.code) like concat('%',lower(:#{#search.keyword}),'%' ) )
         and  (coalesce(:#{#search.isActive},null) is null or sd.isActive = :#{#search.isActive} )
+        and  (coalesce(:#{#search.customerId},null) is null or sd.customerId = :#{#search.customerId} )
         and sd.isDeleted = false
     """
     )

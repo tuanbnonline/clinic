@@ -1,8 +1,8 @@
 package vn.vietlife.pharmaservice.business.pharma.dto.response
 
+import vn.vietlife.pharmaservice.business.pharma.constant.StockDocumentStatus
+import vn.vietlife.pharmaservice.business.pharma.constant.StockDocumentType
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
-import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentStatus
-import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentType
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -49,7 +49,7 @@ data class StockDocumentDTO(
     var customerName: String? = null,
     var customerPhone: String? = null,
     var customerGender: Long? = null,
-    var customerDob: Long? = null,
+    var customerDob: LocalDate? = null,
     var customerAddId: Long? = null,
     var customerAddText: String? = null,
     var customerFulladd: String? = null,

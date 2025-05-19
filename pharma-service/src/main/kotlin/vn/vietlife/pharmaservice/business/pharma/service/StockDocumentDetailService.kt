@@ -37,6 +37,10 @@ class StockDocumentDetailService(
         return stockDocumentDetailRepository.save(entity)
     }
 
+    fun create(entity: StockDocumentDetail): StockDocumentDetail {
+        return stockDocumentDetailRepository.save(entity)
+    }
+
     fun update(id: Long, body: StockDocumentDetailRequestDTO): StockDocumentDetail {
         getById(id)
         val entity = StockDocumentDetail().apply {
@@ -52,5 +56,18 @@ class StockDocumentDetailService(
             stockDocumentDetailRepository.save(this)
         }
         return id
+    }
+
+    fun getNumBookingByPsdIdAndPharmaId(psdId: Long, pharmaId: Long): Double {
+        return stockDocumentDetailRepository.getNumBookingByPsdIdAndPharmaId(psdId, pharmaId)
+    }
+
+    fun deleteByPharmaIdAndPsdId(pharmaId: Long, psdId: Long): List<Long> {
+        return stockDocumentDetailRepository.findByPharmaIdAndPsdIdAndIsActiveTrueAndIsDeletedFalse(pharmaId, psdId)
+            .map {
+                it.isDeleted = true
+                val saved = stockDocumentDetailRepository.save(it)
+                saved.id!!
+            }
     }
 }

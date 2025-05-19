@@ -15,7 +15,7 @@ data class StockDocumentDetailDTO(
     var unitId: Long? = null,
     var unitName: String? = null,
     var requestQuantity: Int? = null,
-    var quantity: Int? = null,
+    var quantity: Double? = null,
     var purchasePrice: BigDecimal? = null,
     var costPrice: BigDecimal? = null,
     var priceTypeId: Long? = null,

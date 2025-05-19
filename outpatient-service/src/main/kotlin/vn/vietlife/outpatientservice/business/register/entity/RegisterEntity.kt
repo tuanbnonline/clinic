@@ -12,6 +12,7 @@ class RegisterEntity(
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     var id: Long? = null,
+    var siteId: Long? = null,
     var index: Long? = null,
     var code: String? = null,
     var patientId: Long? = null,

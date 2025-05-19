@@ -6,6 +6,9 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.adminservice.business.category.dto.request.PharmaPriceDetailRequestDTO
 import vn.vietlife.adminservice.business.category.dto.request.SearchPharmaPriceDetailRequestDTO
+import vn.vietlife.adminservice.business.category.dto.request.SearchPricePresRequestDTO
+import vn.vietlife.adminservice.business.category.dto.request.SearchPricePresType
+import vn.vietlife.adminservice.business.category.entity.PharmaPriceDetail
 import vn.vietlife.adminservice.business.category.entity.PharmaPriceDetailTemp
 import vn.vietlife.adminservice.business.category.repository.ServicePriceDetailRepository
 
@@ -50,5 +53,11 @@ class PharmaPriceDetailService(
         return pharmaPriceDetailTempService.save(dto)
     }
 
+    fun searchPricePres(search: SearchPricePresRequestDTO): List<PharmaPriceDetail> {
+        if (search.type == SearchPricePresType.RETAIL) {
+            return repository.searchPricePresRetail(search)
+        }
+        return emptyList()
+    }
 
 }

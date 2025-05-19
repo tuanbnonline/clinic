@@ -1,8 +1,10 @@
 package vn.vietlife.pharmaservice.business.pharma.entity
 
 import jakarta.persistence.*
+import vn.vietlife.pharmaservice.business.pharma.constant.StockDocumentDetailStatus
 import vn.vietlife.utils.audit.BaseEntity
 import java.math.BigDecimal
+import java.time.LocalDateTime
 
 @Entity
 @Table(name = "pharma_stock_document_detail")
@@ -17,9 +19,12 @@ class StockDocumentDetail(
     var importNumber: String? = null,
     var unitId: Long? = null,
     var requestQuantity: Int? = null,
-    var quantity: Int? = null,
+    var quantity: Double? = null,
+    var discountRate: Double? = null,
+    var discountValue: BigDecimal? = null,
     var purchasePrice: BigDecimal? = null,
     var costPrice: BigDecimal? = null,
+    var priceSell: BigDecimal? = null,
     var priceTypeId: Long? = null,
     var vatRate: Double? = null,
     var vatValue: BigDecimal? = null,
@@ -28,12 +33,10 @@ class StockDocumentDetail(
     var status: StockDocumentDetailStatus? = null,
     var pharmaResourceId: Long? = null,
     var docRef: Long? = null,
+    var expireDate: LocalDateTime? = null,
     var description: String? = null,
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,
+    var totalPayment: BigDecimal? = null,
 ) : BaseEntity()
 
-enum class StockDocumentDetailStatus {
-    WAITING_EXPORT,
-    EXPORTED,
-}
