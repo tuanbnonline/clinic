@@ -64,6 +64,7 @@ interface ServiceRepository : ICategoryRepository<Service> {
             LEFT JOIN ServiceGroup sg ON sg.id = s.serviceGroupId AND sg.isActive = true AND sg.isDeleted = false
             LEFT JOIN ServicePriceDetail spd ON s.id = spd.serviceId AND spd.typePriceId = :priceTypeId
         WHERE s.isActive = true AND s.isDeleted = false AND (:serviceGroupId < 0 OR s.serviceGroupId = :serviceGroupId)
+        ORDER BY s.orderNum
     """
     )
     fun findServicePriceByGroup(serviceGroupId: Long, priceTypeId: Long, pageable: Pageable): Page<ServicePriceDTO>

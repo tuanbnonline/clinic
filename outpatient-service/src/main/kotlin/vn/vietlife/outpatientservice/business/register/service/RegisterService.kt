@@ -45,7 +45,7 @@ class RegisterService(
 //            this.registerDate = LocalDate.now()
         }
         registerEntity = registerRepository.save(registerEntity)
-        val registerService = registerServiceService.saveRegisterService(dto, patient, registerEntity)
+        val registerService = registerServiceService.savePrescribedService(dto, patient, registerEntity)
         examService.saveExam(dto, patient, registerEntity, registerService)
         return registerEntity
     }
@@ -93,4 +93,8 @@ class RegisterService(
     }
 
     fun findByCodeLike(code: String) = registerRepository.findByCodeLikeIgnoreCase(StringFormat.addWildcards(code))
+
+    fun findByCode(code: String) = registerRepository.findByCode(code)
+
+    fun findOutpatientVisitByCode(code: String) = registerRepository.findOutpatientVisitByCode(code)
 }

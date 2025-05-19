@@ -5,12 +5,14 @@ import vn.vietlife.outpatientservice.business.examination.dto.response.ExamOverv
 import vn.vietlife.outpatientservice.business.examination.service.ExamOverviewService
 import vn.vietlife.outpatientservice.business.examination.service.ExamService
 import vn.vietlife.outpatientservice.business.register.dto.request.PrescribedService
+import vn.vietlife.outpatientservice.business.register.service.RegisterService
 import vn.vietlife.outpatientservice.business.register.service.RegisterServiceService
 import vn.vietlife.utils.payload.BaseResponse
 
 @RestController
 @RequestMapping("/api/v1/examination")
 class ExaminationController(
+    private val registerService: RegisterService,
     private val registerServiceService: RegisterServiceService,
     private val examService: ExamService,
     private val examOverviewService: ExamOverviewService
@@ -23,7 +25,7 @@ class ExaminationController(
 
     @GetMapping("/register/code")
     fun getByCode(registerCode: String): BaseResponse {
-        return BaseResponse(registerServiceService.findByCode(registerCode))
+        return BaseResponse(registerService.findOutpatientVisitByCode(registerCode))
     }
 
     @GetMapping("/overview")
@@ -37,8 +39,17 @@ class ExaminationController(
     }
 
     @PostMapping("/prescribed")
-    fun savePrescribedService(@RequestBody prescribedServices: List<PrescribedService>): BaseResponse {
-        return BaseResponse(registerServiceService.saveRegisterService(prescribedServices))
+    fun savePrescribedServices(
+        registerId: Long,
+        examId: Long,
+        @RequestBody prescribedServices: List<PrescribedService>
+    ): BaseResponse {
+        return BaseResponse(registerServiceService.savePrescribedServices(registerId, examId, prescribedServices))
+    }
+
+    @GetMapping("/prescribed")
+    fun getPrescribedServices(registerId: Long, examId: Long): BaseResponse {
+        return BaseResponse(registerServiceService.getPrescribedServices(registerId, examId))
     }
 
 }

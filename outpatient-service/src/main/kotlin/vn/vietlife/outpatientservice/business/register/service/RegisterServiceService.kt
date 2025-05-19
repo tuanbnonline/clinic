@@ -20,9 +20,7 @@ class RegisterServiceService(
         return registerServiceRepository.save(registerServiceEntity)
     }
 
-    fun findByCode(code: String) = registerServiceRepository.findByCode(code)
-
-    fun saveRegisterService(
+    fun savePrescribedService(
         registerDTO: RegisterDTO,
         patient: PatientEntity,
         register: RegisterEntity
@@ -46,9 +44,15 @@ class RegisterServiceService(
         return registerServiceRepository.save(registerServiceEntity)
     }
 
-    fun saveRegisterService(
-        prescribedServices: List<PrescribedService>
+    fun savePrescribedServices(
+        registerId: Long, examId: Long, prescribedServices: List<PrescribedService>
     ): List<RegisterServiceEntity> {
+        val savedRegisterServices = registerServiceRepository.findByRegisterIdAndExamIdAndIsDeletedFalse(registerId, examId)
+        savedRegisterServices.forEach {
+            it.isDeleted = true
+        }
+        registerServiceRepository.saveAll(savedRegisterServices)
+
         val registerServices = prescribedServices.map {
             RegisterServiceEntity().apply {
                 modelMapper.map(it, this)
@@ -57,4 +61,7 @@ class RegisterServiceService(
 
         return registerServiceRepository.saveAll(registerServices)
     }
+
+    fun getPrescribedServices(registerId: Long, examId: Long) =
+        registerServiceRepository.findByRegisterIdAndExamId(registerId, examId)
 }
