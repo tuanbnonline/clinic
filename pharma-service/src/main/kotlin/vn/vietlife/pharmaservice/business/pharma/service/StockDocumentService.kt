@@ -11,13 +11,13 @@ import vn.vietlife.pharmaservice.business.pharma.constant.StockDocumentStatus
 import vn.vietlife.pharmaservice.business.pharma.dto.request.ExportPresRequestDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.StockDocumentRequestDTO
-import vn.vietlife.pharmaservice.business.pharma.dto.response.PatientResponseDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.response.StockDocumentDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.response.StockDocumentPresDetailDTO
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 import vn.vietlife.pharmaservice.business.pharma.exception.StockDocumentNotFoundException
-import vn.vietlife.pharmaservice.business.pharma.feign.OutpatientClient
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentRepository
+import vn.vietlife.utils.feign.OutpatientClient
+import vn.vietlife.utils.feign.dto.request.PatientResponseDTO
 
 @Service
 @Transactional

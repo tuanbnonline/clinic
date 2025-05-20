@@ -1,4 +1,4 @@
-package vn.vietlife.pharmaservice.business.pharma.dto.request
+package vn.vietlife.utils.feign.dto.request
 
 import java.time.LocalDate
 import java.time.LocalDateTime

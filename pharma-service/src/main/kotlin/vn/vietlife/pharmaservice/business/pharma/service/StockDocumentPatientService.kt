@@ -7,8 +7,8 @@ import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocument
 import vn.vietlife.pharmaservice.business.pharma.dto.response.StockDocumentPatientDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentPatientProjection
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentPatient
-import vn.vietlife.pharmaservice.business.pharma.feign.AdminClient
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentPatientRepository
+import vn.vietlife.utils.feign.AdminClient
 
 @Service
 class StockDocumentPatientService(

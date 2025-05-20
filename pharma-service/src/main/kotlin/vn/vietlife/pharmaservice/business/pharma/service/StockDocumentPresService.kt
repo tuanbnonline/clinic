@@ -21,9 +21,11 @@ import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentDetail
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentPatient
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentPres
 import vn.vietlife.pharmaservice.business.pharma.exception.StockDocumentPresNotFoundException
-import vn.vietlife.pharmaservice.business.pharma.feign.AdminClient
-import vn.vietlife.pharmaservice.business.pharma.feign.OutpatientClient
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentPresRepository
+import vn.vietlife.utils.feign.AdminClient
+import vn.vietlife.utils.feign.OutpatientClient
+import vn.vietlife.utils.feign.dto.request.CategorySearchModel
+import vn.vietlife.utils.feign.dto.request.CreatePatientDTO
 import vn.vietlife.utils.string.generateRandomString
 import java.math.BigDecimal
 
