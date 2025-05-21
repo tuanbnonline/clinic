@@ -104,4 +104,11 @@ class ServiceCustomerComboService(
         ).data
     }
 
+    fun deleteById(id: Long): ServiceCustomerCombo {
+        return getById(id).apply {
+            isDeleted = true
+            repository.save(this)
+        }
+    }
+
 }

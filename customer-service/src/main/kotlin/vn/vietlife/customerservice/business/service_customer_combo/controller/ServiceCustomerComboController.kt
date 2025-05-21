@@ -38,4 +38,9 @@ class ServiceCustomerComboController(
     fun update(@PathVariable id: Long, @RequestBody request: ServiceCustomerComboRequestDTO): BaseResponse {
         return BaseResponse(serviceCustomerComboService.updateServiceCustomerCombo(id, request))
     }
+
+    @DeleteMapping("/{id}")
+    fun delete(@PathVariable id: Long): BaseResponse {
+        return BaseResponse(serviceCustomerComboService.deleteById(id))
+    }
 }
