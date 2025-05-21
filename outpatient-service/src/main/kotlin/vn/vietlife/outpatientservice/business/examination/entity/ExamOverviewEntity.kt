@@ -10,7 +10,6 @@ data class ExamOverviewEntity(
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,
     var examId: Long? = null,
-    var reasonId: Long? = null,
     var reasonOther: String? = null,
     var pathologicalProcess: String? = null,
     var compPhysicalExam: String? = null,

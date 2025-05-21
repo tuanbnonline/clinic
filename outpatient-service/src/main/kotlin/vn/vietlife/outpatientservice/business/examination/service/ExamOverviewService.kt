@@ -21,12 +21,10 @@ class ExamOverviewService(
 ) {
     fun findByExam(examId: Long): ExamOverviewDTO? {
         val examOverview = examOverviewRepository.findByExamId(examId) ?: return null
-        val overview = ExamOverviewDTO(examOverview)
         val icds = examIcdRepository.findByExamIdAndType(examId, ExamIcdType.PRELIMINARY)
         val reasons = examOverviewReasonRepository.findByExamId(examId)
 
-        overview.icds = icds.map { ExamIcdDTO(it) }
-        overview.reasons = reasons.map { it.reasonId!! }
+        val overview = ExamOverviewDTO(examOverview, icds.map { ExamIcdDTO(it) }, reasons.map { it.reasonId!! })
 
         return overview
     }

@@ -1,7 +1,9 @@
 package vn.vietlife.outpatientservice.business.examination.controller
 
 import org.springframework.web.bind.annotation.*
+import vn.vietlife.outpatientservice.business.examination.dto.response.ExamConclusionDTO
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamOverviewDTO
+import vn.vietlife.outpatientservice.business.examination.service.ExamConclusionService
 import vn.vietlife.outpatientservice.business.examination.service.ExamOverviewService
 import vn.vietlife.outpatientservice.business.examination.service.ExamService
 import vn.vietlife.outpatientservice.business.register.dto.request.PrescribedService
@@ -15,7 +17,8 @@ class ExaminationController(
     private val registerService: RegisterService,
     private val registerServiceService: RegisterServiceService,
     private val examService: ExamService,
-    private val examOverviewService: ExamOverviewService
+    private val examOverviewService: ExamOverviewService,
+    private val examConclusionService: ExamConclusionService
 ) {
 
     @GetMapping("/search")
@@ -36,6 +39,16 @@ class ExaminationController(
     @PostMapping("/overview")
     fun saveOverview(examId: Long, @RequestBody examOverview: ExamOverviewDTO): BaseResponse {
         return BaseResponse(examOverviewService.saveOverview(examId, examOverview))
+    }
+
+    @GetMapping("/conclusion")
+    fun getConclusion(examId: Long): BaseResponse {
+        return BaseResponse(examConclusionService.findByExam(examId))
+    }
+
+    @PostMapping("/conclusion")
+    fun saveConclusion(examId: Long, @RequestBody examConclusion: ExamConclusionDTO): BaseResponse {
+        return BaseResponse(examConclusionService.saveConclusion(examId, examConclusion))
     }
 
     @PostMapping("/prescribed")

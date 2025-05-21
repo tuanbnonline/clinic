@@ -1,11 +1,9 @@
 package vn.vietlife.outpatientservice.business.examination.dto.response
 
-import vn.vietlife.outpatientservice.business.examination.entity.ExamIcdEntity
 import vn.vietlife.outpatientservice.business.examination.entity.ExamOverviewEntity
 
 data class ExamOverviewDTO(
     var id: Long? = null,
-//    var reasonId: Long? = null,
     var reasonOther: String? = null,
     var pathologicalProcess: String? = null,
     var compPhysicalExam: String? = null,
@@ -14,29 +12,15 @@ data class ExamOverviewDTO(
     var icds: List<ExamIcdDTO>?,
     var reasons: List<Long>?
 ) {
-    constructor(examOverview: ExamOverviewEntity) : this(
-        examOverview.id,
-//        examOverview.reasonId,
-        examOverview.reasonOther,
-        examOverview.pathologicalProcess,
-        examOverview.compPhysicalExam,
-        examOverview.systemicExamination,
-        examOverview.preliminaryDiagnosis,
-        ArrayList(),
-        ArrayList()
+    constructor(examOverview: ExamOverviewEntity, icds: List<ExamIcdDTO>?, reasons: List<Long>?) : this(
+        id = examOverview.id,
+        reasonOther = examOverview.reasonOther,
+        pathologicalProcess = examOverview.pathologicalProcess,
+        compPhysicalExam = examOverview.compPhysicalExam,
+        systemicExamination = examOverview.systemicExamination,
+        preliminaryDiagnosis = examOverview.preliminaryDiagnosis,
+        icds = icds,
+        reasons = reasons
     )
 }
 
-data class ExamIcdDTO(
-    var isPrimary: Boolean? = null,
-    var icdId: Long? = null,
-    var icdCode: String? = null,
-    var icdContent: String? = null,
-) {
-    constructor(icd: ExamIcdEntity) : this(
-        isPrimary = icd.isPrimary,
-        icdId = icd.icdId,
-        icdCode = icd.icdCode,
-        icdContent = icd.icdContent,
-    )
-}
