@@ -27,5 +27,8 @@ class ServiceController(
 
     @GetMapping("/price/by-group")
     fun getServicesByGroup(groupId: Long, priceTypeId: Long, pageable: Pageable) =
-        BaseResponse(serviceService.findServicePriceByGroup(groupId,priceTypeId, pageable))
+        BaseResponse(serviceService.findServicePriceByGroup(groupId, priceTypeId, pageable))
+
+    @GetMapping("/by-speciality")
+    fun getBySpeciality(speciality: Long) = BaseResponse(serviceService.getBySpeciality(speciality))
 }

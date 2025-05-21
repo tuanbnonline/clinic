@@ -1,0 +1,35 @@
+package vn.vietlife.adminservice.business.protocol.service
+
+import org.springframework.stereotype.Service
+import vn.vietlife.adminservice.business.protocol.entity.ProtocolServices
+import vn.vietlife.adminservice.business.protocol.repository.ProtocolServicesRepository
+import java.time.LocalDateTime
+
+@Service
+class ProtocolServicesService(
+    private val protocolServicesRepository: ProtocolServicesRepository
+) {
+    fun saveProtocolServices(
+        protocolId: Long,
+        speciality: Long,
+        serviceIds: List<Long>
+    ): List<ProtocolServices> {
+        val mapSpecialityServices = serviceIds.map { ProtocolServices(protocolId, speciality, it) }
+
+        val protocolServiceConfigs = getByProtocolSpecialityServices(protocolId, speciality)
+        protocolServiceConfigs.forEach {
+            it.isDeleted = true
+            it.lastUpdateAt = LocalDateTime.now()
+        }
+        protocolServicesRepository.saveAll(protocolServiceConfigs)
+
+        return protocolServicesRepository.saveAll(mapSpecialityServices)
+    }
+
+    fun getByProtocolServices(protocolId: Long) =
+        protocolServicesRepository.findByProtocolIdAndIsDeletedFalse(protocolId)
+
+
+    fun getByProtocolSpecialityServices(protocolId: Long, speciality: Long) =
+        protocolServicesRepository.findByProtocolIdAndSpecialityAndIsDeletedFalse(protocolId, speciality)
+}

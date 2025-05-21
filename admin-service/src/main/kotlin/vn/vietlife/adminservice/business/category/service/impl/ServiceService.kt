@@ -23,4 +23,7 @@ class ServiceService(
 
     fun findServicePriceByGroup(groupId: Long, priceTypeId: Long, pageable: Pageable) =
         serviceRepository.findServicePriceByGroup(groupId, priceTypeId, pageable)
+
+    fun getBySpeciality(speciality: Long) =
+        serviceRepository.findBySpecialityAndIsDeletedFalseAndIsActiveTrue(speciality)
 }

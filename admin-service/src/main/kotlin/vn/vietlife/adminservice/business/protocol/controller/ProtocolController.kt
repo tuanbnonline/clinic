@@ -8,6 +8,7 @@ import vn.vietlife.adminservice.business.protocol.entity.Protocol
 import vn.vietlife.adminservice.business.protocol.entity.ProtocolConfig
 import vn.vietlife.adminservice.business.protocol.service.ProtocolConfigService
 import vn.vietlife.adminservice.business.protocol.service.ProtocolService
+import vn.vietlife.adminservice.business.protocol.service.ProtocolServicesService
 import vn.vietlife.adminservice.business.protocol.service.ProtocolSurveyService
 import vn.vietlife.utils.payload.BaseResponse
 
@@ -17,6 +18,7 @@ internal class ProtocolController(
     private val protocolService: ProtocolService,
     private val protocolConfigService: ProtocolConfigService,
     private val protocolSurveyService: ProtocolSurveyService,
+    private val protocolServicesService: ProtocolServicesService
 ) {
     @GetMapping("/search")
     fun search(
@@ -85,6 +87,16 @@ internal class ProtocolController(
         @PathVariable protocolId: Long,
         @PathVariable surveyId: Long,
         @RequestBody protocolConfigSurveyQuestions: List<ProtocolConfigSurveyQuestionDTO>
-    ) =
-        BaseResponse(protocolSurveyService.saveConfigQuestion(protocolId, surveyId, protocolConfigSurveyQuestions))
+    ) = BaseResponse(protocolSurveyService.saveConfigQuestion(protocolId, surveyId, protocolConfigSurveyQuestions))
+
+    @GetMapping("/{protocolId}/mapping-service")
+    fun getProtocolServices(@PathVariable protocolId: Long) =
+        BaseResponse(protocolServicesService.getByProtocolServices(protocolId))
+
+    @PostMapping("/{protocolId}/mapping-service")
+    fun saveProtocolServices(
+        @PathVariable protocolId: Long,
+        speciality: Long,
+        @RequestBody serviceIds: List<Long>
+    ) = BaseResponse(protocolServicesService.saveProtocolServices(protocolId, speciality, serviceIds))
 }

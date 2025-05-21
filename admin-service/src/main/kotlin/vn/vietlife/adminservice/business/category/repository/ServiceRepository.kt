@@ -68,4 +68,6 @@ interface ServiceRepository : ICategoryRepository<Service> {
     """
     )
     fun findServicePriceByGroup(serviceGroupId: Long, priceTypeId: Long, pageable: Pageable): Page<ServicePriceDTO>
+
+    fun findBySpecialityAndIsDeletedFalseAndIsActiveTrue(specialityId: Long): List<Service>
 }
