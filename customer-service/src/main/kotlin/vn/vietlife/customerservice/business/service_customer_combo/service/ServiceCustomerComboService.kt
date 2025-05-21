@@ -15,6 +15,7 @@ import vn.vietlife.customerservice.business.service_customer_combo.repository.Se
 import vn.vietlife.utils.feign.OutpatientClient
 import vn.vietlife.utils.feign.dto.request.CreatePatientDTO
 import vn.vietlife.utils.feign.dto.request.PatientResponseDTO
+import java.time.LocalDateTime
 
 @Service
 class ServiceCustomerComboService(
@@ -49,7 +50,7 @@ class ServiceCustomerComboService(
     }
 
     fun getById(id: Long): ServiceCustomerCombo {
-        return repository.findFirstByIdAndIsActiveAndIsDeleted(id)
+        return repository.findFirstByIdAndIsDeleted(id)
             ?: throw ServiceCustomerComboNotFoundException("notFound", "ServiceCustomerCombo not found")
     }
 
@@ -65,9 +66,9 @@ class ServiceCustomerComboService(
         return if (request.customerId == null) {
             //Tao moi khac hang
             val patient = createPatient(request)
-            ServiceCustomerCombo().apply {
+            repository.save(modelMapper.map(request, ServiceCustomerCombo::class.java).apply {
                 this.customerId = patient?.id!!
-            }
+            })
         } else {
             repository.save(modelMapper.map(request, ServiceCustomerCombo::class.java))
         }
@@ -76,7 +77,13 @@ class ServiceCustomerComboService(
 
     fun updateServiceCustomerCombo(id: Long, request: ServiceCustomerComboRequestDTO): ServiceCustomerCombo {
         return getById(id).run {
-            val entity = modelMapper.map(request, ServiceCustomerCombo::class.java)
+            val now = LocalDateTime.now()
+            val isActive =
+                (request.activeTime == null || request.activeTime!! <= now) && (request.expireTime == null || now <= request.expireTime)
+            val entity = modelMapper.map(request, ServiceCustomerCombo::class.java).apply {
+                this.id = id
+                this.isActive = isActive
+            }
             repository.save(entity)
         }
     }
@@ -89,6 +96,7 @@ class ServiceCustomerComboService(
                 gender = request.gender,
                 phoneNumber = request.phoneNumber,
                 address = request.addressDetail,
+                addressId = request.addressId,
                 fullAddress = request.fullAddress,
                 email = request.email,
                 nationalId = request.nationalId,

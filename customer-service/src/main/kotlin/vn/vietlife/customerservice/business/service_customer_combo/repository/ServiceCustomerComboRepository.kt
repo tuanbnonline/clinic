@@ -24,6 +24,7 @@ interface ServiceCustomerComboRepository : JpaRepository<ServiceCustomerCombo, L
                e.full_name       as employeeName,
                scc.contract_time as contractTime,
                scc.active_time   as activeTime,
+               scc.expire_time   as expiredTime,
                scc.is_active     as isActive,
                :#{#search.status} as status
         from service_customer_combo scc
@@ -48,9 +49,8 @@ interface ServiceCustomerComboRepository : JpaRepository<ServiceCustomerCombo, L
     )
     fun search(search: SearchServiceCustomerComboRequestDTO, pageable: Pageable): Page<ServiceCustomerComboProjection>
 
-    fun findFirstByIdAndIsActiveAndIsDeleted(
+    fun findFirstByIdAndIsDeleted(
         id: Long,
-        isActive: Boolean = true,
         isDeleted: Boolean = false
     ): ServiceCustomerCombo?
 }

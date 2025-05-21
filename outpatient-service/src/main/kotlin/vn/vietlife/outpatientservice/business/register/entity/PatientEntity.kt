@@ -30,6 +30,8 @@ data class PatientEntity(
     var districtId: Long? = null,
     var wardId: Long? = null,
     var address: String? = null,
+    //Tu day se phan tach thanh province - district - ward
+    var addressId: Long? = null,
     var fullAddress: String? = null,
     var workPlace: String? = null,
     var workPlaceAddress: String? = null,

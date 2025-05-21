@@ -15,6 +15,7 @@ interface ServiceCustomerComboProjection {
     fun getEmployeeName(): String?
     fun getContractTime(): LocalDateTime?
     fun getActiveTime(): LocalDateTime?
+    fun getExpiredTime(): LocalDateTime?
     fun getIsActive(): String?
     fun getStatus(): String?
 }

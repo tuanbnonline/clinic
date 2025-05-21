@@ -23,6 +23,7 @@ data class CreatePatientDTO(
     var districtId: Long? = null,
     var wardId: Long? = null,
     var address: String? = null,
+    var addressId: Long? = null,
     var fullAddress: String? = null,
     var workPlace: String? = null,
     var workPlaceAddress: String? = null,
