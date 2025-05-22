@@ -2,6 +2,7 @@ package vn.vietlife.adminservice.business.category.controller
 
 import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.adminservice.business.category.dto.CategorySearchModel
@@ -21,4 +22,7 @@ class CategoryController(
 
     @GetMapping("/active")
     fun findAllActiveByGroupCode(groupCode: String) = BaseResponse(categoryService.findAllActiveByGroupCode(groupCode))
+
+    @GetMapping("/{id}")
+    fun getById(@PathVariable id: Long) = BaseResponse(categoryService.getById(id))
 }
