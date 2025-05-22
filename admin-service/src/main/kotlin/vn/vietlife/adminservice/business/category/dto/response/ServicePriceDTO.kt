@@ -35,8 +35,8 @@ data class ServicePriceDTO(
     constructor(sp: ServicePrice, siteName: String?, stateName: String?, priceTypeName: String?) : this(
         createdAt = sp.createdAt,
         createdBy = sp.createdBy,
-        lastUpdateAt = sp.lastUpdateAt,
-        lastUpdateBy = sp.lastUpdateBy,
+        lastUpdateAt = sp.lastUpdatedAt,
+        lastUpdateBy = sp.lastUpdatedBy,
         id = sp.id,
         code = sp.code,
         name = sp.name,

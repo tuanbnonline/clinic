@@ -21,8 +21,8 @@ data class EmployeeSpecialtyDTO(
     constructor(c: EmployeeSpecialty, employeeName: String?, specialtyName: String) : this(
         createdAt = c.createdAt,
         createdBy = c.createdBy,
-        lastUpdateAt = c.lastUpdateAt,
-        lastUpdateBy = c.lastUpdateBy,
+        lastUpdateAt = c.lastUpdatedAt,
+        lastUpdateBy = c.lastUpdatedBy,
         id = c.id,
         employeeId = c.employeeId,
         employeeName = employeeName,

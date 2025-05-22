@@ -27,8 +27,8 @@ data class ActiveIngredientDTO(
     constructor(c: ActiveIngredient) : this(
         createdAt = c.createdAt,
         createdBy = c.createdBy,
-        lastUpdateAt = c.lastUpdateAt,
-        lastUpdateBy = c.lastUpdateBy,
+        lastUpdateAt = c.lastUpdatedAt,
+        lastUpdateBy = c.lastUpdatedBy,
         id = c.id,
         code = c.code,
         name = c.name,

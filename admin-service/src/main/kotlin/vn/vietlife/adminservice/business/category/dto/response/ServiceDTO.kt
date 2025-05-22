@@ -41,8 +41,8 @@ data class ServiceDTO(
     constructor(s: Service, serviceGroupName: String?, unitName: String?, typeProcedureSurgeryName: String?) : this(
         createdAt = s.createdAt,
         createdBy = s.createdBy,
-        lastUpdateAt = s.lastUpdateAt,
-        lastUpdateBy = s.lastUpdateBy,
+        lastUpdateAt = s.lastUpdatedAt,
+        lastUpdateBy = s.lastUpdatedBy,
         id = s.id,
         code = s.code,
         name = s.name,

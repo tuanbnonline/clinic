@@ -22,7 +22,7 @@ class ProtocolSurveyService(
         val protocolSurveyConfigs = getByProtocolSurvey(protocolId)
         protocolSurveyConfigs.forEach {
             it.isDeleted = true
-            it.lastUpdateAt = LocalDateTime.now()
+            it.lastUpdatedAt = LocalDateTime.now()
         }
         protocolSurveyRepository.saveAll(protocolSurveyConfigs)
 

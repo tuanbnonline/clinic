@@ -49,8 +49,8 @@ data class AppointmentDTO(
     constructor(apm: Appointment) : this(
         createdAt = apm.createdAt,
         createdBy = apm.createdBy,
-        lastUpdateAt = apm.lastUpdateAt,
-        lastUpdateBy = apm.lastUpdateBy,
+        lastUpdateAt = apm.lastUpdatedAt,
+        lastUpdateBy = apm.lastUpdatedBy,
         id = apm.id,
         empReceivedId = apm.empReceivedId,
         resourceId = apm.resourceId,

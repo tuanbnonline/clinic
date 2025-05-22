@@ -117,7 +117,7 @@ data class StockDocumentDTO(
         isDeleted = c.isDeleted,
         createdAt = c.createdAt,
         createdBy = c.createdBy,
-        lastUpdateAt = c.lastUpdateAt,
-        lastUpdateBy = c.lastUpdateBy,
+        lastUpdateAt = c.lastUpdatedAt,
+        lastUpdateBy = c.lastUpdatedBy,
     )
 }

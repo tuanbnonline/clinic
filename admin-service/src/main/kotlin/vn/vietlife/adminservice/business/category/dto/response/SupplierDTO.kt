@@ -46,8 +46,8 @@ data class SupplierDTO(
     constructor(supplier: Supplier) : this(
         createdAt = supplier.createdAt,
         createdBy = supplier.createdBy,
-        lastUpdateAt = supplier.lastUpdateAt,
-        lastUpdateBy = supplier.lastUpdateBy,
+        lastUpdateAt = supplier.lastUpdatedAt,
+        lastUpdateBy = supplier.lastUpdatedBy,
         id = supplier.id,
         code = supplier.code,
         name = supplier.name,

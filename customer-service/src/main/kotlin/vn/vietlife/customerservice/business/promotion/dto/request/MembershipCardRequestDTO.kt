@@ -1,0 +1,20 @@
+package vn.vietlife.customerservice.business.promotion.dto.request
+
+import java.math.BigDecimal
+
+data class MembershipCardRequestDTO(
+    var code: String? = null,
+    var name: String? = null,
+    var minRevenue: BigDecimal? = null,
+    var minVisit: Int? = null,
+    var discountPercent: Double? = null,
+    var duration: Int? = null,
+    var note: String? = null,
+    var isActive: String? = null,
+    var services: List<MembershipCardServiceRequestDTO>? = null,
+)
+
+data class MembershipCardServiceRequestDTO(
+    var serviceId: Long? = null,
+)
+

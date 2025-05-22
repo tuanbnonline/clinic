@@ -25,8 +25,8 @@ data class SupplierContactDTO(
     constructor(supplierContact: SupplierContact) : this(
         createdAt = supplierContact.createdAt,
         createdBy = supplierContact.createdBy,
-        lastUpdateAt = supplierContact.lastUpdateAt,
-        lastUpdateBy = supplierContact.lastUpdateBy,
+        lastUpdateAt = supplierContact.lastUpdatedAt,
+        lastUpdateBy = supplierContact.lastUpdatedBy,
         id = supplierContact.id,
         supplierId = supplierContact.supplierId,
         contactName = supplierContact.contactName,
