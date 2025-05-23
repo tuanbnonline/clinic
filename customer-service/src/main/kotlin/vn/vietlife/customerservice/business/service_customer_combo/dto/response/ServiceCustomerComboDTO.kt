@@ -21,7 +21,7 @@ data class ServiceCustomerComboDTO(
     var isDeleted: Boolean? = false,
     var createdAt: LocalDateTime? = null,
     var createdBy: String? = null,
-    var lastUpdateAt: LocalDateTime? = null,
+    var lastUpdatedAt: LocalDateTime? = null,
     var lastUpdateBy: String? = null,
 
     var serviceComboDetails: List<ServiceCustomerComboDetailDTO>? = null

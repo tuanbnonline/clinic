@@ -10,7 +10,7 @@ import java.time.LocalDateTime
 data class PharmaClassDTO(
     var createdAt: LocalDateTime? = null,
     var createdBy: String? = null,
-    var lastUpdateAt: LocalDateTime? = null,
+    var lastUpdatedAt: LocalDateTime? = null,
     var lastUpdateBy: String? = null,
     var id: Long? = null,
     var code: String? = null,
@@ -23,7 +23,7 @@ data class PharmaClassDTO(
     constructor(pharmaClass: PharmaClass) : this(
         createdAt = pharmaClass.createdAt,
         createdBy = pharmaClass.createdBy,
-        lastUpdateAt = pharmaClass.lastUpdatedAt,
+        lastUpdatedAt = pharmaClass.lastUpdatedAt,
         lastUpdateBy = pharmaClass.lastUpdatedBy,
         id = pharmaClass.id,
         code = pharmaClass.code,

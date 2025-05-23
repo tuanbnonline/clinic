@@ -1,6 +1,5 @@
 package vn.vietlife.outpatientservice.business.register.entity
 
-import com.fasterxml.jackson.annotation.JsonView
 import jakarta.persistence.*
 import vn.vietlife.outpatientservice.business.register.constants.ExaminationStatus
 import java.time.LocalDateTime
@@ -47,7 +46,7 @@ class RegisterEntity(
     var status: ExaminationStatus = ExaminationStatus.NEW,
     var createAt: LocalDateTime? = null,
     var createBy: Long? = null,
-    var lastUpdateAt: LocalDateTime? = null,
+    var lastUpdatedAt: LocalDateTime? = null,
     var lastUpdateBy: Long? = null,
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,

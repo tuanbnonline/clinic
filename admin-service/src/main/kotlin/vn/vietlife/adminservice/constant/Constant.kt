@@ -1,4 +1,4 @@
-package vn.vietlife.adminservice.business.constant
+package vn.vietlife.adminservice.constant
 
 const val API_PREFIX = "/api"
 const val API_VERSION = "/v1"

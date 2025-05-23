@@ -1,10 +1,10 @@
-package vn.vietlife.adminservice.business.category.configcategory.service
+package vn.vietlife.adminservice.business.category.service
 
 import org.springframework.stereotype.Service
-import vn.vietlife.adminservice.business.category.configcategory.dto.ConfigCategoryProjection
-import vn.vietlife.adminservice.business.category.configcategory.entity.ConfigCategory
-import vn.vietlife.adminservice.business.category.configcategory.exception.ConfigCategoryNotFoundException
-import vn.vietlife.adminservice.business.category.configcategory.repository.ConfigCategoryRepository
+import vn.vietlife.adminservice.business.category.dto.ConfigCategoryProjection
+import vn.vietlife.adminservice.business.category.entity.ConfigCategory
+import vn.vietlife.adminservice.business.category.exception.ConfigCategoryNotFoundException
+import vn.vietlife.adminservice.business.category.repository.ConfigCategoryRepository
 
 @Service
 class ConfigCategoryService(

@@ -10,7 +10,7 @@ import java.time.LocalDateTime
 data class UserDTO(
     var createdAt: LocalDateTime? = null,
     var createdBy: String? = null,
-    var lastUpdateAt: LocalDateTime? = null,
+    var lastUpdatedAt: LocalDateTime? = null,
     var lastUpdateBy: String? = null,
     var id: Long? = null,
     var code: String? = null,
@@ -31,7 +31,7 @@ data class UserDTO(
     constructor(c: User, deptName: String?) : this(
         createdAt = c.createdAt,
         createdBy = c.createdBy,
-        lastUpdateAt = c.lastUpdatedAt,
+        lastUpdatedAt = c.lastUpdatedAt,
         lastUpdateBy = c.lastUpdatedBy,
         id = c.id,
         code = c.code,

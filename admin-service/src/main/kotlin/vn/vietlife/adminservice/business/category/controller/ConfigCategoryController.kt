@@ -1,8 +1,8 @@
-package vn.vietlife.adminservice.business.category.configcategory.controller
+package vn.vietlife.adminservice.business.category.controller
 
 import org.springframework.web.bind.annotation.*
-import vn.vietlife.adminservice.business.category.configcategory.entity.ConfigCategory
-import vn.vietlife.adminservice.business.category.configcategory.service.ConfigCategoryService
+import vn.vietlife.adminservice.business.category.entity.ConfigCategory
+import vn.vietlife.adminservice.business.category.service.ConfigCategoryService
 import vn.vietlife.utils.payload.BaseResponse
 
 @RestController

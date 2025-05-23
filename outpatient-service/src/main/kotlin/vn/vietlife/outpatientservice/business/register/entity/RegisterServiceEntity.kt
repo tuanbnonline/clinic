@@ -39,7 +39,7 @@ class RegisterServiceEntity(
     var feeId: Long? = null,
     var createAt: LocalDateTime = LocalDateTime.now(),
     var createBy: Long = 0,
-    var lastUpdateAt: LocalDateTime? = null,
+    var lastUpdatedAt: LocalDateTime? = null,
     var lastUpdateBy: Long? = null,
     var isActive: Boolean = true,
     var isDeleted: Boolean = false,

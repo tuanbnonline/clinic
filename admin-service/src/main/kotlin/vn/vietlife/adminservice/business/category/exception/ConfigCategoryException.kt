@@ -1,4 +1,4 @@
-package vn.vietlife.adminservice.business.category.configcategory.exception
+package vn.vietlife.adminservice.business.category.exception
 
 import vn.vietlife.utils.exception.AppException
 import vn.vietlife.utils.exception.NotFoundException

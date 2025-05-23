@@ -10,7 +10,7 @@ import java.time.LocalDateTime
 data class SurveyDTO(
     val createdAt: LocalDateTime? = null,
     val createdBy: String? = null,
-    val lastUpdateAt: LocalDateTime? = null,
+    val lastUpdatedAt: LocalDateTime? = null,
     val lastUpdateBy: String? = null,
     val id: Long? = null,
     val code: String? = null,
@@ -25,7 +25,7 @@ data class SurveyDTO(
     constructor(c: Survey, surveyTypeName: String?) : this(
         createdAt = c.createdAt,
         createdBy = c.createdBy,
-        lastUpdateAt = c.lastUpdatedAt,
+        lastUpdatedAt = c.lastUpdatedAt,
         lastUpdateBy = c.lastUpdatedBy,
         id = c.id,
         code = c.code,

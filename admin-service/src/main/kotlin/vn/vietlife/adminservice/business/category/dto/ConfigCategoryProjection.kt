@@ -1,4 +1,4 @@
-package vn.vietlife.adminservice.business.category.configcategory.dto
+package vn.vietlife.adminservice.business.category.dto
 
 /**
  * Projection for {@link vn.vietlife.adminservice.business.category.config_ui.entity.ConfigUI}

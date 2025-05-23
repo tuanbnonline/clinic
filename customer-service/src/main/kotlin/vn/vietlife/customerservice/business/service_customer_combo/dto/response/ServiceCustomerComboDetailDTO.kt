@@ -9,7 +9,7 @@ import java.time.LocalDateTime
 data class ServiceCustomerComboDetailDTO(
     var createdAt: LocalDateTime? = null,
     var createdBy: String? = null,
-    var lastUpdateAt: LocalDateTime? = null,
+    var lastUpdatedAt: LocalDateTime? = null,
     var lastUpdateBy: String? = null,
     var id: Long? = null,
     var comboId: Long? = null,

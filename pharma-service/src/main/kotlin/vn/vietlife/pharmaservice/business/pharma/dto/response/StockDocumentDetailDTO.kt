@@ -58,7 +58,7 @@ data class StockDocumentDetailDTO(
 //        isDeleted = c.isDeleted,
 //        createdAt = c.createdAt,
 //        createdBy = c.createdBy,
-//        lastUpdateAt = c.lastUpdateAt,
+//        lastUpdatedAt = c.lastUpdatedAt,
 //        lastUpdateBy = c.lastUpdateBy,
 //    )
 }

@@ -10,7 +10,7 @@ import java.time.LocalDateTime
 data class ActiveIngredientDTO(
     val createdAt: LocalDateTime? = null,
     val createdBy: String? = null,
-    val lastUpdateAt: LocalDateTime? = null,
+    val lastUpdatedAt: LocalDateTime? = null,
     val lastUpdateBy: String? = null,
     val id: Long? = null,
     val code: String? = null,
@@ -27,7 +27,7 @@ data class ActiveIngredientDTO(
     constructor(c: ActiveIngredient) : this(
         createdAt = c.createdAt,
         createdBy = c.createdBy,
-        lastUpdateAt = c.lastUpdatedAt,
+        lastUpdatedAt = c.lastUpdatedAt,
         lastUpdateBy = c.lastUpdatedBy,
         id = c.id,
         code = c.code,

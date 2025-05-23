@@ -6,11 +6,11 @@ import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.adminservice.business.category.dto.request.SearchEmployeeRequestDTO
 import vn.vietlife.adminservice.business.category.service.impl.EmployeeService
-import vn.vietlife.adminservice.business.constant.ENDPOINT_PREFIX
+import vn.vietlife.adminservice.constant.ENDPOINT_PREFIX
 import vn.vietlife.utils.payload.BaseResponse
 
 @RestController
-@RequestMapping("${ENDPOINT_PREFIX}/employees")
+@RequestMapping("$ENDPOINT_PREFIX/employees")
 class EmployeeController(
     private val employeeService: EmployeeService
 ) {

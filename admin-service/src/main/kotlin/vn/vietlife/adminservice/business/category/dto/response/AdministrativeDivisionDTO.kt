@@ -10,7 +10,7 @@ import java.time.LocalDateTime
 data class AdministrativeDivisionDTO(
     val createdAt: LocalDateTime? = null,
     val createdBy: String? = null,
-    val lastUpdateAt: LocalDateTime? = null,
+    val lastUpdatedAt: LocalDateTime? = null,
     val lastUpdateBy: String? = null,
     val id: Long? = null,
     val type: AdministrativeDivision.Type? = null,

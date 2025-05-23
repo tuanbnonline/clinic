@@ -1,4 +1,4 @@
-package vn.vietlife.adminservice.business.category.configcategory.entity
+package vn.vietlife.adminservice.business.category.entity
 
 import io.hypersistence.utils.hibernate.type.json.JsonBinaryType
 import jakarta.persistence.*

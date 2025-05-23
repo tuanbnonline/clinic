@@ -19,7 +19,7 @@ class ProtocolServicesService(
         val protocolServiceConfigs = getByProtocolSpecialityServices(protocolId, speciality)
         protocolServiceConfigs.forEach {
             it.isDeleted = true
-            it.lastUpdateAt = LocalDateTime.now()
+            it.lastUpdatedAt = LocalDateTime.now()
         }
         protocolServicesRepository.saveAll(protocolServiceConfigs)
 

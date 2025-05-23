@@ -13,7 +13,7 @@ import java.time.LocalDateTime
 data class AppointmentDTO(
     var createdAt: LocalDateTime? = null,
     var createdBy: String? = null,
-    var lastUpdateAt: LocalDateTime? = null,
+    var lastUpdatedAt: LocalDateTime? = null,
     var lastUpdateBy: String? = null,
     var id: Long? = null,
     var empReceivedId: Long? = null,
@@ -49,7 +49,7 @@ data class AppointmentDTO(
     constructor(apm: Appointment) : this(
         createdAt = apm.createdAt,
         createdBy = apm.createdBy,
-        lastUpdateAt = apm.lastUpdatedAt,
+        lastUpdatedAt = apm.lastUpdatedAt,
         lastUpdateBy = apm.lastUpdatedBy,
         id = apm.id,
         empReceivedId = apm.empReceivedId,
@@ -81,7 +81,7 @@ data class AppointmentDTO(
     constructor(projection: AppointmentProjectionDTO) : this(
         createdAt = projection.getCreatedAt(),
         createdBy = projection.getCreatedBy(),
-        lastUpdateAt = projection.getLastUpdateAt(),
+        lastUpdatedAt = projection.getLastUpdateAt(),
         lastUpdateBy = projection.getLastUpdateBy(),
         id = projection.getId(),
         empReceivedId = projection.getEmpReceivedId(),

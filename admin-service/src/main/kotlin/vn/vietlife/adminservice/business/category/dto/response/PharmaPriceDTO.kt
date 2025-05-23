@@ -11,7 +11,7 @@ import java.time.LocalDateTime
 data class PharmaPriceDTO(
     var createdAt: LocalDateTime? = null,
     var createdBy: String? = null,
-    var lastUpdateAt: LocalDateTime? = null,
+    var lastUpdatedAt: LocalDateTime? = null,
     var lastUpdateBy: String? = null,
     var id: Long? = null,
     var code: String? = null,
@@ -34,7 +34,7 @@ data class PharmaPriceDTO(
     constructor(sp: PharmaPrice, siteName: String?, stateName: String?, priceTypeName: String?) : this(
         createdAt = sp.createdAt,
         createdBy = sp.createdBy,
-        lastUpdateAt = sp.lastUpdatedAt,
+        lastUpdatedAt = sp.lastUpdatedAt,
         lastUpdateBy = sp.lastUpdatedBy,
         id = sp.id,
         code = sp.code,
