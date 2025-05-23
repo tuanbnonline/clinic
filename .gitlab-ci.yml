@@ -1,0 +1,9 @@
+stages:
+    - build
+    - deploy
+    - log
+build:
+    - stage: build
+    - script:
+        - whoami
+        - pwd
