@@ -66,6 +66,20 @@ services:
     networks:
       - microservice-net
 
+    customer-service:
+      build:
+        context: .
+        dockerfile: customer-service/Dockerfile
+      container_name: customer-service
+      ports:
+        - "8011:8011"
+      depends_on:
+        - eureka-server
+      environment:
+        - eureka.client.serviceUrl.defaultZone=http://eureka-server:8761/eureka/
+      networks:
+        - microservice-net
+
   minio:
     image: minio/minio:latest
     container_name: minio

@@ -28,8 +28,8 @@ class ProtocolDTO(
     constructor(protocol: Protocol, type: Category?, specialty: Category?) : this(
         createdAt = protocol.createdAt,
         createdBy = protocol.createdBy,
-        lastUpdateAt = protocol.lastUpdateAt,
-        lastUpdateBy = protocol.lastUpdateBy,
+        lastUpdateAt = protocol.lastUpdatedAt,
+        lastUpdateBy = protocol.lastUpdatedBy,
         id = protocol.id,
         code = protocol.code,
         name = protocol.name,

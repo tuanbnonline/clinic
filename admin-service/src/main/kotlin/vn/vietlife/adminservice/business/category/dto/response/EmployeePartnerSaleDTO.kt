@@ -2,7 +2,6 @@ package vn.vietlife.adminservice.business.category.dto.response
 
 import vn.vietlife.adminservice.business.category.entity.EmployeePartnerSale
 import java.io.Serializable
-import java.time.Instant
 import java.time.LocalDateTime
 
 /**
@@ -24,8 +23,8 @@ data class EmployeePartnerSaleDTO(
     var partnerName: String? = null,
     var employeeId: Long? = null,
     var employeeName: String? = null,
-    var startDate: Instant? = null,
-    var endDate: Instant? = null,
+    var startDate: LocalDateTime? = null,
+    var endDate: LocalDateTime? = null,
     var facilityId: Long? = null,
     var facilityName: String? = null,
     var status: EmployeePartnerSale.Status? = null
@@ -33,8 +32,8 @@ data class EmployeePartnerSaleDTO(
     constructor(c: EmployeePartnerSale, partnerName: String?, employeeName: String?, facilityName: String?) : this(
         createdAt = c.createdAt,
         createdBy = c.createdBy,
-        lastUpdateAt = c.lastUpdateAt,
-        lastUpdateBy = c.lastUpdateBy,
+        lastUpdateAt = c.lastUpdatedAt,
+        lastUpdateBy = c.lastUpdatedBy,
         id = c.id,
         code = c.code,
         name = c.name,

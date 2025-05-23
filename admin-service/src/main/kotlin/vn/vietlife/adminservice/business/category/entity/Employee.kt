@@ -2,7 +2,7 @@ package vn.vietlife.adminservice.business.category.entity
 
 import jakarta.persistence.Entity
 import jakarta.persistence.Table
-import java.time.Instant
+import java.time.LocalDate
 
 @Entity
 @Table(
@@ -11,7 +11,7 @@ import java.time.Instant
 class Employee(
     var fullName: String? = null,
     var genderId: Long? = null,
-    var dateOfBirth: Instant? = null,
+    var dateOfBirth: LocalDate? = null,
 
     var siteId: Long? = null,
     var departmentId: Long? = null,
@@ -19,7 +19,7 @@ class Employee(
     var educationLevelId: Long? = null,
     var phone: String? = null,
     var emailPersonal: String? = null,
-    var dateOfWork: Instant? = null,
+    var dateOfWork: LocalDate? = null,
 
     var hrGroupId: Long? = null,
     var hrStatusId: Long? = null,

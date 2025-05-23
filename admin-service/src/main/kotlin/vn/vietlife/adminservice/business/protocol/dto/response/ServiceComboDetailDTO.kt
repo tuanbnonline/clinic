@@ -1,9 +1,9 @@
 package vn.vietlife.adminservice.business.protocol.dto.response
 
 import vn.vietlife.adminservice.business.category.entity.Service
+import vn.vietlife.adminservice.business.category.entity.ServiceGroup
 import vn.vietlife.adminservice.business.protocol.entity.ServiceComboDetail
 import java.io.Serializable
-import java.time.LocalDateTime
 
 class ServiceComboDetailDTO(
     val id: Long? = null,
@@ -21,8 +21,9 @@ class ServiceComboDetailDTO(
     var serviceName: String? = null,
     var serviceCode: String? = null,
     var serviceGroupId: Long? = null,
+    var serviceGroupName: String? = null,
 ) : Serializable {
-    constructor(serviceComboDetail: ServiceComboDetail, service: Service) : this(
+    constructor(serviceComboDetail: ServiceComboDetail, service: Service, serviceGroup: ServiceGroup) : this(
         id = serviceComboDetail.id,
         description = serviceComboDetail.description,
         orderNum = serviceComboDetail.orderNum,
@@ -37,6 +38,7 @@ class ServiceComboDetailDTO(
 
         serviceName = service.name,
         serviceCode = service.code,
-        serviceGroupId = service.serviceGroupId
+        serviceGroupId = service.serviceGroupId,
+        serviceGroupName = serviceGroup.name,
     )
 }

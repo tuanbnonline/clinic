@@ -6,6 +6,7 @@ plugins {
     kotlin("jvm")
     kotlin("plugin.spring")
 }
+val springCloudVersion by extra("2024.0.1")
 
 group = "vn.vietlife"
 version = "1.0.0"
@@ -20,12 +21,18 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-web")
     implementation("org.springframework.data:spring-data-commons")
     implementation("org.modelmapper:modelmapper:3.2.2")
+    implementation("org.springframework.cloud:spring-cloud-starter-openfeign")
     testImplementation(kotlin("test"))
 }
 
 java {
     toolchain {
         languageVersion.set(JavaLanguageVersion.of(17))
+    }
+}
+dependencyManagement {
+    imports {
+        mavenBom("org.springframework.cloud:spring-cloud-dependencies:$springCloudVersion")
     }
 }
 

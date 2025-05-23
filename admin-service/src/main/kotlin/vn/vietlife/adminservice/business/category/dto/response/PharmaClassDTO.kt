@@ -23,8 +23,8 @@ data class PharmaClassDTO(
     constructor(pharmaClass: PharmaClass) : this(
         createdAt = pharmaClass.createdAt,
         createdBy = pharmaClass.createdBy,
-        lastUpdateAt = pharmaClass.lastUpdateAt,
-        lastUpdateBy = pharmaClass.lastUpdateBy,
+        lastUpdateAt = pharmaClass.lastUpdatedAt,
+        lastUpdateBy = pharmaClass.lastUpdatedBy,
         id = pharmaClass.id,
         code = pharmaClass.code,
         name = pharmaClass.name,

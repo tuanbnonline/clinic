@@ -24,9 +24,9 @@ abstract class BaseEntity(
     @Column(updatable = false)
     open var createdBy: String? = null,
     @LastModifiedDate
-    open var lastUpdateAt: LocalDateTime? = null,
+    open var lastUpdatedAt: LocalDateTime? = null,
     @LastModifiedBy
-    open var lastUpdateBy: String? = null,
+    open var lastUpdatedBy: String? = null,
 )
 
 @Component

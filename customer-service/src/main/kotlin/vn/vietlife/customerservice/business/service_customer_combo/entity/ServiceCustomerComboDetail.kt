@@ -1,0 +1,20 @@
+package vn.vietlife.customerservice.business.service_customer_combo.entity
+
+import jakarta.persistence.*
+import vn.vietlife.utils.audit.BaseEntity
+
+
+@Entity
+@Table(name = "service_customer_combo_detail")
+class ServiceCustomerComboDetail(
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    var id: Long? = null,
+    var comboId: Long? = null,
+    var customerId: Long? = null,
+    var serviceId: Long? = null,
+    var quantity: Int? = null,
+    var quantityUsed: Int? = null,
+    var quantityLeft: Int? = null,
+) : BaseEntity() {
+}

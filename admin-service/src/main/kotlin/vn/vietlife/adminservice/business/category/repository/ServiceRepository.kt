@@ -26,6 +26,7 @@ interface ServiceRepository : ICategoryRepository<Service> {
         where (coalesce(:#{#searchModel.name},null) is null or lower(s.name) like concat('%',lower(:#{#searchModel.name}),'%'))
         and (coalesce(:#{#searchModel.code},null) is null or lower(s.code) like concat('%',lower(:#{#searchModel.code}),'%'))
         and (coalesce(:#{#searchModel.serviceGroupId},null) is null or s.serviceGroupId = :#{#searchModel.serviceGroupId})
+        and (coalesce(:#{#searchModel.isActive},null) is null or s.isActive = :#{#searchModel.isActive})
         and (coalesce(:#{#searchModel.keyword},null) is null 
                 or lower(s.name) like concat('%',lower(:#{#searchModel.keyword}),'%')
                 or lower(s.code) like concat('%',lower(:#{#searchModel.keyword}),'%')

@@ -20,6 +20,7 @@ interface ServiceComboRepository : ICategoryRepository<ServiceCombo> {
         where (coalesce(:#{#searchModel.name}, null) is null or lower(sc.name) like concat('%', lower(:#{#searchModel.name}), '%'))
             AND (coalesce(:#{#searchModel.code}, null) is null or lower(sc.code) like concat('%', lower(:#{#searchModel.code}), '%'))
             AND (coalesce(:#{#searchModel.comboTypeId}, null) is null or sc.comboTypeId = :#{#searchModel.comboTypeId})
+            AND (coalesce(:#{#searchModel.isActive}, null) is null or sc.isActive = :#{#searchModel.isActive})
             AND sc.isDeleted = false
     """
     )

@@ -2,7 +2,7 @@ package vn.vietlife.adminservice.business.category.dto.response
 
 import vn.vietlife.adminservice.business.category.entity.Employee
 import java.io.Serializable
-import java.time.Instant
+import java.time.LocalDate
 import java.time.LocalDateTime
 
 /**
@@ -23,7 +23,7 @@ data class EmployeeDTO(
     var fullName: String? = null,
     var genderId: Long? = null,
     var genderName: String? = null,
-    var dateOfBirth: Instant? = null,
+    var dateOfBirth: LocalDate? = null,
     var siteId: Long? = null,
     var siteName: String? = null,
     var departmentId: Long? = null,
@@ -34,7 +34,7 @@ data class EmployeeDTO(
     var educationLevelName: String? = null,
     var phone: String? = null,
     var emailPersonal: String? = null,
-    var dateOfWork: Instant? = null,
+    var dateOfWork: LocalDate? = null,
     var hrGroupId: Long? = null,
     var hrGroupName: String? = null,
     var hrStatusId: Long? = null,
@@ -52,8 +52,8 @@ data class EmployeeDTO(
     ) : this(
         createdAt = c.createdAt,
         createdBy = c.createdBy,
-        lastUpdateAt = c.lastUpdateAt,
-        lastUpdateBy = c.lastUpdateBy,
+        lastUpdateAt = c.lastUpdatedAt,
+        lastUpdateBy = c.lastUpdatedBy,
         id = c.id,
         code = c.code,
         name = c.name,

@@ -57,8 +57,8 @@ data class StockDocumentPatientDTO(
     constructor(c: StockDocumentPatient) : this(
         createdAt = c.createdAt,
         createdBy = c.createdBy,
-        lastUpdateAt = c.lastUpdateAt,
-        lastUpdateBy = c.lastUpdateBy,
+        lastUpdateAt = c.lastUpdatedAt,
+        lastUpdateBy = c.lastUpdatedBy,
         id = c.id,
         scope = c.scope,
         psdDetailId = c.psdDetailId,

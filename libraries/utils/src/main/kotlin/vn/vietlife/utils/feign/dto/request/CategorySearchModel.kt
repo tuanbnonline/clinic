@@ -1,4 +1,4 @@
-package vn.vietlife.pharmaservice.business.pharma.dto.request
+package vn.vietlife.utils.feign.dto.request
 
 data class CategorySearchModel(
     val groupCode: String? = null,
