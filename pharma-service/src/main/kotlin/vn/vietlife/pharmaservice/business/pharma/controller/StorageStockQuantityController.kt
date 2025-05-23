@@ -11,7 +11,7 @@ import vn.vietlife.pharmaservice.business.pharma.service.StorageStockQuantitySer
 import vn.vietlife.utils.payload.BaseResponse
 
 @RestController
-@RequestMapping("${ENDPOINT_PREFIX}/stock-quantity")
+@RequestMapping("${ENDPOINT_PREFIX}/stock-quantities")
 class StorageStockQuantityController(
     private val storageStockQuantityService: StorageStockQuantityService
 ) {

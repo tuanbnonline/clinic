@@ -1,4 +1,4 @@
-package vn.vietlife.customerservice.business.service_customer_combo.entity
+package vn.vietlife.customerservice.business.serviceCustomerCombo.entity
 
 import jakarta.persistence.*
 import vn.vietlife.utils.audit.BaseEntity

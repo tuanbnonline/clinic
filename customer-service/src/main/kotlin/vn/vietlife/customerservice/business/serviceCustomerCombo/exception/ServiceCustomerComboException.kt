@@ -1,4 +1,4 @@
-package vn.vietlife.customerservice.business.service_customer_combo.exception
+package vn.vietlife.customerservice.business.serviceCustomerCombo.exception
 
 import vn.vietlife.utils.exception.AppException
 import vn.vietlife.utils.exception.NotFoundException

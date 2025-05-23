@@ -1,4 +1,4 @@
-package vn.vietlife.customerservice.business.service_customer_combo.dto.response
+package vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response
 
 import java.io.Serializable
 import java.time.LocalDateTime

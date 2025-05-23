@@ -6,7 +6,7 @@ import vn.vietlife.pharmaservice.business.pharma.constant.ENDPOINT_PREFIX
 import vn.vietlife.pharmaservice.business.pharma.service.StorageStockBookingService
 
 @RestController
-@RequestMapping("${ENDPOINT_PREFIX}/stock-booking")
+@RequestMapping("${ENDPOINT_PREFIX}/stock-bookings")
 class StorageStockBookingController(
     private val storageStockBookingService: StorageStockBookingService
 ) {
