@@ -3,7 +3,7 @@ package vn.vietlife.outpatientservice.business.examination.dto.response
 import vn.vietlife.outpatientservice.business.examination.entity.ExamConclusionEntity
 import java.time.LocalDate
 
-data class ExamConclusionDTO(
+data class ExamConclusionResponse(
     var id: Long? = null,
     var definitiveDiagnosis: String? = null,
     var treatmentConsultation: String? = null,

@@ -1,6 +1,6 @@
 package vn.vietlife.outpatientservice.business.examination.dto.response
 
-interface IPrescribedService {
+interface PrescribedServiceProjection {
     var serviceId: Long?
     var serviceCode: String?
     var serviceName: String?

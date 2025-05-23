@@ -1,7 +1,8 @@
 package vn.vietlife.outpatientservice.business.examination.controller
 
 import org.springframework.web.bind.annotation.*
-import vn.vietlife.outpatientservice.business.examination.dto.response.ExamConclusionDTO
+import vn.vietlife.outpatientservice.business.examination.dto.request.ConclusionPrescriptionRequest
+import vn.vietlife.outpatientservice.business.examination.dto.response.ExamConclusionResponse
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamOverviewDTO
 import vn.vietlife.outpatientservice.business.examination.service.ExamConclusionService
 import vn.vietlife.outpatientservice.business.examination.service.ExamOverviewService
@@ -18,7 +19,7 @@ class ExaminationController(
     private val registerServiceService: RegisterServiceService,
     private val examService: ExamService,
     private val examOverviewService: ExamOverviewService,
-    private val examConclusionService: ExamConclusionService
+    private val examConclusionService: ExamConclusionService,
 ) {
 
     @GetMapping("/search")
@@ -31,24 +32,24 @@ class ExaminationController(
         return BaseResponse(registerService.findOutpatientVisitByCode(registerCode))
     }
 
-    @GetMapping("/overview")
-    fun getOverview(examId: Long): BaseResponse {
+    @GetMapping("/{examId}/overview")
+    fun getOverview(@PathVariable examId: Long): BaseResponse {
         return BaseResponse(examOverviewService.findByExam(examId))
     }
 
-    @PostMapping("/overview")
-    fun saveOverview(examId: Long, @RequestBody examOverview: ExamOverviewDTO): BaseResponse {
+    @PostMapping("/{examId}/overview")
+    fun saveOverview(@PathVariable examId: Long, @RequestBody examOverview: ExamOverviewDTO): BaseResponse {
         return BaseResponse(examOverviewService.saveOverview(examId, examOverview))
     }
 
-    @GetMapping("/conclusion")
-    fun getConclusion(examId: Long): BaseResponse {
+    @GetMapping("/{examId}/conclusion")
+    fun getConclusion(@PathVariable examId: Long): BaseResponse {
         return BaseResponse(examConclusionService.findByExam(examId))
     }
 
-    @PostMapping("/conclusion")
-    fun saveConclusion(examId: Long, @RequestBody examConclusion: ExamConclusionDTO): BaseResponse {
-        return BaseResponse(examConclusionService.saveConclusion(examId, examConclusion))
+    @PostMapping("/{examId}/conclusion")
+    fun saveConclusion(@PathVariable examId: Long, @RequestBody examConclusionResponse: ExamConclusionResponse): BaseResponse {
+        return BaseResponse(examConclusionService.saveConclusion(examId, examConclusionResponse))
     }
 
     @PostMapping("/prescribed")
@@ -65,4 +66,17 @@ class ExaminationController(
         return BaseResponse(registerServiceService.getPrescribedServices(registerId, examId))
     }
 
+    @GetMapping("/{examId}/conclusion/prescription")
+    fun getConclusionPrescription(@PathVariable examId: Long): BaseResponse {
+        return BaseResponse(examConclusionService.getPrescriptionByExamId(examId))
+    }
+
+    @PostMapping("/{examId}/conclusion/prescription")
+    fun saveConclusionPrescription(@PathVariable examId: Long, @RequestBody conclusionPrescriptionRequest: ConclusionPrescriptionRequest): BaseResponse {
+        return BaseResponse(examConclusionService.getPrescriptionByExamId(examId))
+    }
+
+    @GetMapping("/{examId}/conclusion/prescription/{prescriptionId}")
+    fun getConclusionPrescriptionDetail(@PathVariable prescriptionId: Long) =
+        BaseResponse(examConclusionService.getPrescriptionDetail(prescriptionId))
 }
