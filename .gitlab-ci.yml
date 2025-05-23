@@ -3,7 +3,8 @@ stages:
     - deploy
     - log
 build:
-    - stage: build
-    - script:
-        - whoami
-        - pwd
+  stage: build
+  script:
+    - pwd
+    - whoami
+    - ls
