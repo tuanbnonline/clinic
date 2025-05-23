@@ -17,6 +17,6 @@ class MembershipCard(
     var discountPercent: Double? = null,
     var duration: Int? = null,
     var note: String? = null,
-    var isActive: String? = null,
-    var isDeleted: String? = null,
+    var isActive: Boolean? = true,
+    var isDeleted: Boolean? = false,
 ) : BaseEntity()

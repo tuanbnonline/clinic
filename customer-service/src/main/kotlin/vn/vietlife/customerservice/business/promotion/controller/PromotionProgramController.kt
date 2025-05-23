@@ -3,7 +3,7 @@ package vn.vietlife.customerservice.business.promotion.controller
 import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.customerservice.business.promotion.dto.request.PromotionProgramRequestDTO
-import vn.vietlife.customerservice.business.promotion.dto.request.SearchPromotionProgram
+import vn.vietlife.customerservice.business.promotion.dto.request.SearchPromotionProgramDTO
 import vn.vietlife.customerservice.business.promotion.service.PromotionProgramService
 import vn.vietlife.customerservice.constant.ENDPOINT_PREFIX
 import vn.vietlife.utils.payload.BaseResponse
@@ -14,7 +14,7 @@ class PromotionProgramController(
     private val promotionProgramService: PromotionProgramService,
 ) {
     @GetMapping
-    fun search(search: SearchPromotionProgram, pageable: Pageable): BaseResponse {
+    fun search(search: SearchPromotionProgramDTO, pageable: Pageable): BaseResponse {
         return BaseResponse(promotionProgramService.search(search, pageable))
     }
 

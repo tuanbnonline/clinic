@@ -5,7 +5,7 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.customerservice.business.promotion.dto.request.PromotionProgramRequestDTO
-import vn.vietlife.customerservice.business.promotion.dto.request.SearchPromotionProgram
+import vn.vietlife.customerservice.business.promotion.dto.request.SearchPromotionProgramDTO
 import vn.vietlife.customerservice.business.promotion.dto.response.PromotionProgramDTO
 import vn.vietlife.customerservice.business.promotion.entity.PromotionProgram
 import vn.vietlife.customerservice.business.promotion.exception.PromotionProgramNotFoundException
@@ -16,7 +16,7 @@ class PromotionProgramService(
     private val promotionProgramRepository: PromotionProgramRepository,
     private val modelMapper: ModelMapper
 ) {
-    fun search(search: SearchPromotionProgram, pageable: Pageable): Page<PromotionProgramDTO> {
+    fun search(search: SearchPromotionProgramDTO, pageable: Pageable): Page<PromotionProgramDTO> {
         return promotionProgramRepository.search(search, pageable)
     }
 

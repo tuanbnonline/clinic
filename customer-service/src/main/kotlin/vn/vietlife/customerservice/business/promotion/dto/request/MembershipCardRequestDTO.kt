@@ -11,7 +11,7 @@ data class MembershipCardRequestDTO(
     var duration: Int? = null,
     var note: String? = null,
     var isActive: String? = null,
-    var services: List<MembershipCardServiceRequestDTO>? = null,
+    var services: List<MembershipCardServiceRequestDTO> = emptyList(),
 )
 
 data class MembershipCardServiceRequestDTO(
