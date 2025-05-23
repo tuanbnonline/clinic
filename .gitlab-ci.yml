@@ -8,3 +8,5 @@ build:
     - pwd
     - whoami
     - ls
+  tags:
+    - his-server
