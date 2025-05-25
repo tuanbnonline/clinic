@@ -7,14 +7,14 @@ import org.springframework.web.bind.MethodArgumentNotValidException
 import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.RestControllerAdvice
 import vn.vietlife.utils.exception.AppException
-import vn.vietlife.utils.exception.NotFoundException
-import vn.vietlife.utils.exception.PermissionNotAllowedException
-import vn.vietlife.utils.exception.ValidateException
+import vn.vietlife.utils.exception.ExceptionService
 import vn.vietlife.utils.payload.BaseResponse
 
 
 @RestControllerAdvice
-class ControllerAdvice {
+class ControllerAdvice(
+    private val exceptionService: ExceptionService
+) {
 
     @ExceptionHandler(NullPointerException::class)
     fun handleNullPointerException(e: NullPointerException): BaseResponse {
@@ -28,17 +28,11 @@ class ControllerAdvice {
 
     @ExceptionHandler(AppException::class)
     fun handleAppException(ex: AppException): BaseResponse {
-        val status = when (ex) {
-            is ValidateException -> HttpStatus.PRECONDITION_FAILED
-            is NotFoundException -> HttpStatus.NOT_FOUND
-            is PermissionNotAllowedException -> HttpStatus.FORBIDDEN
-            else -> HttpStatus.BAD_REQUEST
-        }
         return BaseResponse(
-            status = status.value(),
-            message = ex.message,
+            status = HttpStatus.BAD_REQUEST.value(),
+            message = ex.message ?: exceptionService.getMessage(ex),
             data = ex.data,
-            code = ex.code
+            code = exceptionService.getCode(ex)
         )
     }
 

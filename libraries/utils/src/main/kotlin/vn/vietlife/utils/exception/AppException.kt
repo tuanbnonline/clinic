@@ -1,10 +1,12 @@
 package vn.vietlife.utils.exception
 
-abstract class AppException(val code: String, message: String, val data: Any? = null, clazz: Class<*>? = null) :
-    RuntimeException(message)
+interface ServiceException {
+    fun getResponseCode(): ResponseCode {
+        return ResponseCode.UNDEFINED
+    }
+}
 
-interface ValidateException
+abstract class AppException(val code: String, message: String, val data: Any? = null, val clazz: Class<*>? = null) :
+    RuntimeException(message), ServiceException
 
-interface NotFoundException
 
-interface PermissionNotAllowedException

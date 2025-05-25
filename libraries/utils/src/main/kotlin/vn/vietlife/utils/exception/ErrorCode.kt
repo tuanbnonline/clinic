@@ -1,4 +1,4 @@
-package vn.vietlife.core
+package vn.vietlife.utils.exception
 
 @Target(AnnotationTarget.CLASS)
 @Retention(AnnotationRetention.RUNTIME)

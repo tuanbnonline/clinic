@@ -1,0 +1,24 @@
+package vn.vietlife.utils.exception
+
+import org.springframework.http.HttpStatus
+
+const val ADMIN_SERVICE = "01"
+const val CUSTOMER_SERVICE = "02"
+
+
+enum class ResponseCode(
+    val code: String,
+) {
+    UNDEFINED("undefined"),
+    ADMIN_NOT_FOUND(ADMIN_SERVICE + HttpStatus.NOT_FOUND.value()),
+    ADMIN_BAD_REQUEST(ADMIN_SERVICE + HttpStatus.BAD_REQUEST.value()),
+    ADMIN_PRECONDITION_FAILED(ADMIN_SERVICE + HttpStatus.PRECONDITION_FAILED.value()),
+    ADMIN_FORBIDDEN(ADMIN_SERVICE + HttpStatus.FORBIDDEN.value()),
+    ADMIN_INTERNAL_SERVER_ERROR(ADMIN_SERVICE + HttpStatus.INTERNAL_SERVER_ERROR.value()),
+
+    CUSTOMER_NOT_FOUND(CUSTOMER_SERVICE + HttpStatus.NOT_FOUND.value()),
+    CUSTOMER_BAD_REQUEST(CUSTOMER_SERVICE + HttpStatus.BAD_REQUEST.value()),
+    CUSTOMER_PRECONDITION_FAILED(CUSTOMER_SERVICE + HttpStatus.PRECONDITION_FAILED.value()),
+    CUSTOMER_FORBIDDEN(CUSTOMER_SERVICE + HttpStatus.FORBIDDEN.value()),
+    CUSTOMER_INTERNAL_SERVER_ERROR(CUSTOMER_SERVICE + HttpStatus.INTERNAL_SERVER_ERROR.value()),
+}

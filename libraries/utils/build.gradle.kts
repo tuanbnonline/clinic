@@ -16,6 +16,7 @@ repositories {
 }
 
 dependencies {
+    implementation(project(":libraries:core"))
     implementation("org.jetbrains.kotlin:kotlin-reflect")
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("org.springframework.boot:spring-boot-starter-web")
