@@ -13,7 +13,6 @@ import vn.vietlife.customerservice.business.promotion.dto.response.MembershipCar
 import vn.vietlife.customerservice.business.promotion.entity.MembershipCard
 import vn.vietlife.customerservice.business.promotion.exception.MembershipCardNotFoundException
 import vn.vietlife.customerservice.business.promotion.repository.MembershipCardRepository
-import vn.vietlife.customerservice.business.promotion.repository.MembershipCardServicesRepository
 
 @Service
 @Transactional
@@ -21,7 +20,6 @@ class MembershipCardService(
     private val repository: MembershipCardRepository,
     private val membershipCardServicesService: MembershipCardServicesService,
     private val modelMapper: ModelMapper,
-    private val membershipCardServicesRepository: MembershipCardServicesRepository
 ) {
 
     fun create(request: MembershipCardRequestDTO): MembershipCard {
@@ -62,6 +60,13 @@ class MembershipCardService(
 
     fun search(search: SearchMembershipCardDTO, pageable: Pageable): Page<MembershipCardDTO> {
         return repository.search(search, pageable)
+    }
+
+    fun deleteById(id: Long): MembershipCard {
+        return getById(id).apply {
+            isDeleted = true
+            repository.save(this)
+        }
     }
 
 }

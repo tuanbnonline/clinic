@@ -9,7 +9,7 @@ import vn.vietlife.pharmaservice.business.pharma.service.PharmaResourceService
 import vn.vietlife.utils.payload.BaseResponse
 
 @RestController
-@RequestMapping("/api/v1/resource")
+@RequestMapping("/api/v1/resources")
 class PharmaResourceController(
     private val pharmaResourceService: PharmaResourceService
 ) {

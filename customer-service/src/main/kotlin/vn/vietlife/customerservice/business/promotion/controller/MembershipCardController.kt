@@ -37,4 +37,9 @@ class MembershipCardController(
     fun search(search: SearchMembershipCardDTO, pageable: Pageable): BaseResponse {
         return BaseResponse(membershipCardService.search(search, pageable))
     }
+
+    @DeleteMapping("/{id}")
+    fun deleteById(@PathVariable id: Long): BaseResponse {
+        return BaseResponse(membershipCardService.deleteById(id))
+    }
 }
