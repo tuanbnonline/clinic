@@ -2,7 +2,7 @@ package vn.vietlife.outpatientservice.business.register.repository
 
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
-import vn.vietlife.outpatientservice.business.examination.dto.response.IPrescribedService
+import vn.vietlife.outpatientservice.business.examination.dto.response.PrescribedServiceProjection
 import vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEntity
 
 interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, Long> {
@@ -21,7 +21,7 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, Long>
             AND rs.is_deleted = false
     """, nativeQuery = true
     )
-    fun findByRegisterIdAndExamId(registerId: Long, examId: Long): List<IPrescribedService>
+    fun findByRegisterIdAndExamId(registerId: Long, examId: Long): List<PrescribedServiceProjection>
 
     fun findByRegisterIdAndExamIdAndIsDeletedFalse(registerId: Long, examId: Long): List<RegisterServiceEntity>
 }
