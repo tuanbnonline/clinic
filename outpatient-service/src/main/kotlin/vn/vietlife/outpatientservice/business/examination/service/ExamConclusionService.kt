@@ -5,15 +5,19 @@ import org.springframework.stereotype.Service
 import vn.vietlife.outpatientservice.business.examination.constants.ExamIcdType
 import vn.vietlife.outpatientservice.business.examination.constants.ExamPrescriptionStatus
 import vn.vietlife.outpatientservice.business.examination.dto.request.ConclusionPrescriptionRequest
-import vn.vietlife.outpatientservice.business.examination.dto.response.ConclusionPrescriptionResponse
-import vn.vietlife.outpatientservice.business.examination.dto.response.ExamConclusionResponse
-import vn.vietlife.outpatientservice.business.examination.dto.response.ExamIcdDTO
+import vn.vietlife.outpatientservice.business.examination.dto.request.ExamConclusionRequest
+import vn.vietlife.outpatientservice.business.examination.dto.response.*
 import vn.vietlife.outpatientservice.business.examination.entity.ExamConclusionEntity
 import vn.vietlife.outpatientservice.business.examination.entity.ExamIcdEntity
+import vn.vietlife.outpatientservice.business.examination.entity.ExamPrescriptionDetailEntity
+import vn.vietlife.outpatientservice.business.examination.entity.ExamPrescriptionEntity
 import vn.vietlife.outpatientservice.business.examination.repository.ExamConclusionRepository
 import vn.vietlife.outpatientservice.business.examination.repository.ExamIcdRepository
 import vn.vietlife.outpatientservice.business.examination.repository.ExamPrescriptionDetailRepository
 import vn.vietlife.outpatientservice.business.examination.repository.ExamPrescriptionRepository
+import vn.vietlife.outpatientservice.business.register.service.SeqGenerateTableService
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 
 @Service
 class ExamConclusionService(
@@ -21,27 +25,43 @@ class ExamConclusionService(
     private val examIcdRepository: ExamIcdRepository,
     private val examPrescriptionRepository: ExamPrescriptionRepository,
     private val examPrescriptionDetailRepository: ExamPrescriptionDetailRepository,
+    private val seqGenerateTableService: SeqGenerateTableService,
     private val objectMapper: ObjectMapper
 ) {
     fun findByExam(examId: Long): ExamConclusionResponse? {
         val examConclusion = examConclusionRepository.findByExamId(examId) ?: return null
         val idcs = examIcdRepository.findByExamIdAndType(examId, ExamIcdType.DEFINITIVE)
-        val conclusion = ExamConclusionResponse(examConclusion, idcs.map { ExamIcdDTO(it) })
+        val conclusion = ExamConclusionPayload(examConclusion, idcs.map { ExamIcdDTO(it) })
 
-        return conclusion
+        val prescription = examPrescriptionRepository.findByExamId(examId)
+        var prescriptionResponse: ExamConclusionResponse? = null
+        if (prescription != null) {
+            prescriptionResponse = conclusion.toResponse(
+                objectMapper.convertValue(
+                    prescription,
+                    ConclusionPrescriptionResponse::class.java
+                )
+            )
+            prescriptionResponse.prescription?.detail =
+                examPrescriptionDetailRepository.findByPrescriptionId(prescription.id!!)
+        }
+
+        return prescriptionResponse
     }
 
-    fun saveConclusion(examId: Long, examConclusionResponse: ExamConclusionResponse): ExamConclusionEntity {
+    fun saveConclusion(examId: Long, examConclusionRequest: ExamConclusionRequest): ExamConclusionEntity {
         val examConclusion =
-            objectMapper.convertValue(examConclusionResponse, ExamConclusionEntity::class.java) as ExamConclusionEntity
+            objectMapper.convertValue(examConclusionRequest, ExamConclusionEntity::class.java) as ExamConclusionEntity
         examConclusion.examId = examId
         examConclusion.id = findByExam(examId)?.id
 
-        val icds: List<ExamIcdEntity> = examConclusionResponse.icds?.map { icd ->
+        val icds: List<ExamIcdEntity> = examConclusionRequest.icds?.map { icd ->
             ExamIcdEntity(null, examId, ExamIcdType.DEFINITIVE, icd.isPrimary, icd.icdId, icd.icdCode, icd.icdContent)
         } ?: ArrayList()
         examIcdRepository.deleteByExamId(examId)
         examIcdRepository.saveAll(icds)
+
+        savePrescriptionByExamId(examId, examConclusionRequest.prescription)
 
         return examConclusionRepository.save(examConclusion)
     }
@@ -60,14 +80,47 @@ class ExamConclusionService(
 
     fun savePrescriptionByExamId(
         examId: Long,
-        conclusionPrescriptionRequest: ConclusionPrescriptionRequest
+        conclusionPrescription: ConclusionPrescriptionRequest?
     ) {
-        val prescription = examPrescriptionRepository.findByExamId(examId);
+        if (conclusionPrescription == null) {
+            return;
+        }
+        var prescription = examPrescriptionRepository.findByExamId(examId);
         if (prescription == null || prescription.status == ExamPrescriptionStatus.PENDING) {
+            prescription =
+                ExamPrescriptionEntity(
+                    conclusionPrescription,
+                    prescription?.id,
+                    examId,
+                    prescription?.code ?: generatePrescriptionCode()
+                )
+
+            prescription = examPrescriptionRepository.save(prescription)
+
+            val prescriptionDetail = getPrescriptionDetail(prescription.id!!)
+            examPrescriptionDetailRepository.deleteAll(prescriptionDetail.map {
+                ExamPrescriptionDetailEntity(it.getId())
+            })
+
+            if (conclusionPrescription.detail != null) {
+                examPrescriptionDetailRepository.saveAll(conclusionPrescription.detail!!.map {
+                    ExamPrescriptionDetailEntity(it, examId, prescription.id)
+                })
+            }
 
         }
     }
 
     fun getPrescriptionDetail(prescriptionId: Long) =
         examPrescriptionDetailRepository.findByPrescriptionId(prescriptionId)
+
+    fun generatePrescriptionCode(): String {
+        val now = LocalDate.now()
+        val fixCode = "DT"
+        val dateCode = now.format(DateTimeFormatter.ofPattern("yyMMdd"))
+        val seq = seqGenerateTableService.getByTableExamPrescription()
+        val current = seq.currentSeq.toString().padStart(5, '0')
+        seqGenerateTableService.saveSeqGenerateTable(seq.apply { currentSeq++ })
+        return "$fixCode.$dateCode.$current"
+    }
 }

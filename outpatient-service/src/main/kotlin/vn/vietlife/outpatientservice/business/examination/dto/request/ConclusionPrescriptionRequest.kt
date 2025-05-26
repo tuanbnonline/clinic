@@ -8,7 +8,8 @@ data class ConclusionPrescriptionRequest(
     var note: String? = null,
     var status: ExamPrescriptionStatus? = ExamPrescriptionStatus.PENDING,
     var detail: List<ConclusionPrescriptionDetailRequest>? = ArrayList(),
-)
+) {
+}
 
 data class ConclusionPrescriptionDetailRequest(
     var priceType: Long? = null,

@@ -1,6 +1,7 @@
 package vn.vietlife.outpatientservice.business.examination.entity
 
 import jakarta.persistence.*
+import vn.vietlife.outpatientservice.business.examination.dto.request.ConclusionPrescriptionDetailRequest
 import vn.vietlife.utils.audit.BaseEntity
 
 @Entity
@@ -23,4 +24,20 @@ data class ExamPrescriptionDetailEntity(
     var guideUseText: String? = null,
     var note: String? = null,
 ) : BaseEntity() {
+    constructor(prescriptionDetail: ConclusionPrescriptionDetailRequest, examId: Long?, prescriptionId: Long?) : this(
+        id = null,
+        examId = examId,
+        prescriptionId = prescriptionId,
+        priceType = prescriptionDetail.priceType,
+        itemId = prescriptionDetail.itemId,
+        dosageFrequencyId = prescriptionDetail.dosageFrequencyId,
+        qtyPerDosage = prescriptionDetail.qtyPerDosage,
+        unitUse = prescriptionDetail.unitUse,
+        unitSell = prescriptionDetail.unitSell,
+        duringDay = prescriptionDetail.duringDay,
+        totalQty = prescriptionDetail.totalQty,
+        routeId = prescriptionDetail.routeId,
+        guideUseText = prescriptionDetail.guideUseText,
+        note = prescriptionDetail.note,
+    )
 }
