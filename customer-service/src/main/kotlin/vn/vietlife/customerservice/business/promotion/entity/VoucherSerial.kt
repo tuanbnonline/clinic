@@ -11,8 +11,10 @@ class VoucherSerial(
     var id: Long? = null,
     var voucherId: Long? = null,
     var serial: String? = null,
-    var used: Boolean? = null,
+    var used: Boolean? = false,
     var customerId: Long? = null,
     var refDoc: Long? = null,
     var date: LocalDateTime? = null,
+    var docNum: String? = null,
+    var issuedDate: LocalDateTime? = null,
 )

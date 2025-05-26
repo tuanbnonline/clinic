@@ -10,6 +10,7 @@ class MembershipCard(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,
+    var type: Long? = null,
     var code: String? = null,
     var name: String? = null,
     var minRevenue: BigDecimal? = null,
