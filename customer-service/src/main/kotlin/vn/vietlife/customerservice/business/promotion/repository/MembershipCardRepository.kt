@@ -18,11 +18,12 @@ interface MembershipCardRepository : JpaRepository<MembershipCard, Long> {
 
     @Query(
         """
-        select new vn.vietlife.customerservice.business.promotion.dto.response.MembershipCardDTO(mc)
+        select new vn.vietlife.customerservice.business.promotion.dto.response.MembershipCardDTO(mc.type,mc.code,mc.name)
         from MembershipCard mc
         where (coalesce(:#{#search.memberCardId},null) is null or mc.id = :#{#search.memberCardId})
         and (coalesce(:#{#search.memberCardCode},null) is null or lower(mc.code) like concat('%',lower(:#{#search.memberCardCode}) ,'%'))
-        
+        and mc.isActive = true
+        group by mc.code,mc.type,mc.name
     """
     )
     fun search(search: SearchMembershipCardDTO, pageable: Pageable): Page<MembershipCardDTO>

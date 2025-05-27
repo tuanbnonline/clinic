@@ -2,11 +2,12 @@ package vn.vietlife.customerservice.business.promotion.entity
 
 import jakarta.persistence.*
 import vn.vietlife.utils.audit.BaseEntity
+import vn.vietlife.utils.exception.ErrorCode
 import java.time.LocalDate
-import java.time.LocalDateTime
 
 @Entity
 @Table(name = "membership_serial")
+@ErrorCode(errorCode = "MSE")
 class MembershipSerial(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -18,9 +19,8 @@ class MembershipSerial(
     var expireDate: LocalDate? = null,
     var status: MembershipStatus? = null,
     var isDeleted: Boolean? = false,
-    var docNum: String? = null,
-    var issuedDate: LocalDateTime? = null,
-) : BaseEntity()
+
+    ) : BaseEntity()
 
 enum class MembershipStatus {
     NEW,

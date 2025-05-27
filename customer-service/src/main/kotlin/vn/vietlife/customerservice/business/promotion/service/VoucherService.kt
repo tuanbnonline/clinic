@@ -46,8 +46,8 @@ class VoucherService(
             .orElseThrow { throw MembershipCardNotFoundException("notFound", "Membership card not found") }
     }
 
-    fun update(id: String, request: VoucherRequest): Voucher? {
-        val firstVoucher = getByCode(request.code)
+    fun update(code: String, request: VoucherRequest): Voucher? {
+        val firstVoucher = getByCode(code)
         if (firstVoucher.status != VoucherStatus.NEW) {
             throw VoucherNotValidException("notValid", "voucher cannot update")
         }
@@ -57,7 +57,7 @@ class VoucherService(
     }
 
 
-    fun search(search: SearchVoucherRequest, pageable: Pageable): Page<Voucher> {
+    fun search(search: SearchVoucherRequest, pageable: Pageable): Page<VoucherResponse> {
         return repository.search(search, pageable)
     }
 

@@ -5,6 +5,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.customerservice.business.promotion.dto.request.SearchVoucherRequest
+import vn.vietlife.customerservice.business.promotion.dto.response.VoucherResponse
 import vn.vietlife.customerservice.business.promotion.entity.Voucher
 import java.util.*
 
@@ -26,7 +27,7 @@ interface VoucherRepository : JpaRepository<Voucher, Long> {
         group by v.code,v.type,v.name
     """
     )
-    fun search(search: SearchVoucherRequest, pageable: Pageable): Page<Voucher>
+    fun search(search: SearchVoucherRequest, pageable: Pageable): Page<VoucherResponse>
     fun findFirstByCodeAndIsActiveAndIsDeletedOrderByCreatedAtDesc(
         code: String,
         isActive: Boolean = true,
