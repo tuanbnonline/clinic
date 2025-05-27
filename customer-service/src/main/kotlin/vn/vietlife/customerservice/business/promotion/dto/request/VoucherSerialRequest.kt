@@ -4,7 +4,7 @@ import java.time.LocalDateTime
 
 data class VoucherSerialRequest(
     var voucherCode: String,
-    var docNumber: String? = null,
+    var docNum: String? = null,
     var issuedDate: LocalDateTime? = null,
     var quantity: Int,
 )

@@ -2,6 +2,7 @@ package vn.vietlife.customerservice.business.promotion.controller
 
 import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.*
+import vn.vietlife.customerservice.business.promotion.dto.request.CancelVoucherRequest
 import vn.vietlife.customerservice.business.promotion.dto.request.SearchVoucherRequest
 import vn.vietlife.customerservice.business.promotion.dto.request.VoucherRequest
 import vn.vietlife.customerservice.business.promotion.dto.request.VoucherSerialRequest
@@ -47,5 +48,10 @@ class VoucherController(
     @PostMapping("/issue")
     fun issueVoucher(@RequestBody request: VoucherSerialRequest): BaseResponse {
         return BaseResponse(voucherService.issueVoucher(request))
+    }
+
+    @PostMapping("/cancel")
+    fun cancelVoucher(@RequestBody request: CancelVoucherRequest): BaseResponse {
+        return BaseResponse(voucherService.cancelVoucher(request))
     }
 }

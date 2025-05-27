@@ -1,8 +1,8 @@
 package vn.vietlife.customerservice.business.promotion.service
 
 import org.springframework.stereotype.Service
+import vn.vietlife.customerservice.business.promotion.dto.projection.VoucherServicesProjection
 import vn.vietlife.customerservice.business.promotion.dto.request.VoucherServiceRequest
-import vn.vietlife.customerservice.business.promotion.dto.response.VoucherServicesResponse
 import vn.vietlife.customerservice.business.promotion.entity.VoucherServices
 import vn.vietlife.customerservice.business.promotion.repository.VoucherServicesRepository
 
@@ -36,7 +36,7 @@ class VoucherServicesService(
         return repository.deleteAllByVoucherCode(voucherCode)
     }
 
-    fun getAllDetailByVoucherCode(voucherCode: String): List<VoucherServicesResponse> {
+    fun getAllDetailByVoucherCode(voucherCode: String): List<VoucherServicesProjection> {
         return repository.findAllByVoucherCodeDetail(voucherCode)
     }
 }

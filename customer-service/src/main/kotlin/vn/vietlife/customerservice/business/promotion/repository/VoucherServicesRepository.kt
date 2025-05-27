@@ -2,7 +2,7 @@ package vn.vietlife.customerservice.business.promotion.repository
 
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
-import vn.vietlife.customerservice.business.promotion.dto.response.VoucherServicesResponse
+import vn.vietlife.customerservice.business.promotion.dto.projection.VoucherServicesProjection
 import vn.vietlife.customerservice.business.promotion.entity.VoucherServices
 
 interface VoucherServicesRepository : JpaRepository<VoucherServices, Long> {
@@ -10,11 +10,19 @@ interface VoucherServicesRepository : JpaRepository<VoucherServices, Long> {
 
     @Query(
         """
-        select new vn.vietlife.customerservice.business.promotion.dto.response.VoucherServicesResponse(vs)
-        from VoucherServices vs
-        where vs.voucherCode = :voucherCode
-    """
+        select vs.id           as id,
+               vs.voucher_code as voucherCode,
+               vs.service_id   as serviceId,
+               s.code   as serviceCode,
+               s.name          as serviceName,
+               sg.name         as serviceGroupName
+        from voucher_services vs
+         left join system.sys_service s on s.id = vs.service_id and s.is_active = true and s.is_deleted = false
+         left join system.sys_service_group sg
+                   on sg.id = s.service_group_id and sg.is_active = true and sg.is_deleted = false
+        where vs.voucher_code = :voucherCode
+    """, nativeQuery = true
     )
-    fun findAllByVoucherCodeDetail(voucherCode: String): List<VoucherServicesResponse>
+    fun findAllByVoucherCodeDetail(voucherCode: String): List<VoucherServicesProjection>
 
 }

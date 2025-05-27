@@ -15,6 +15,5 @@ class VoucherSerial(
     var customerId: Long? = null,
     var refDoc: Long? = null,
     var date: LocalDateTime? = null,
-    var docNum: String? = null,
-    var issuedDate: LocalDateTime? = null,
-)
+
+    )

@@ -21,4 +21,6 @@ class VoucherSerialController(
     fun search(search: SearchVoucherSerialRequest, pageable: Pageable): BaseResponse {
         return BaseResponse(voucherSerialService.search(search, pageable))
     }
+
+
 }
