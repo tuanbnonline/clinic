@@ -21,7 +21,7 @@ class VoucherController(
     }
 
     @PutMapping("/{code}")
-    fun update(@PathVariable code: Long, @RequestBody request: VoucherRequest): BaseResponse {
+    fun update(@PathVariable code: String, @RequestBody request: VoucherRequest): BaseResponse {
         return BaseResponse(voucherService.update(code, request))
     }
 

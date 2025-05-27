@@ -26,4 +26,16 @@ interface MembershipCardRepository : JpaRepository<MembershipCard, Long> {
     """
     )
     fun search(search: SearchMembershipCardDTO, pageable: Pageable): Page<MembershipCardDTO>
+
+    fun findAllByCodeAndIsActiveAndIsDeleted(
+        code: String,
+        isActive: Boolean = true,
+        isDeleted: Boolean = false
+    ): List<MembershipCard>
+
+    fun findFirstByCodeAndIsActiveAndIsDeletedOrderByCreatedAtDesc(
+        code: String,
+        isActive: Boolean = true,
+        isDeleted: Boolean = false
+    ): MembershipCard?
 }

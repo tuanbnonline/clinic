@@ -4,14 +4,18 @@ import jakarta.transaction.Transactional
 import org.modelmapper.ModelMapper
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
+import org.springframework.data.jpa.domain.AbstractPersistable_.id
 import org.springframework.stereotype.Service
 import vn.vietlife.customerservice.business.promotion.dto.request.MembershipCardRequestDTO
 import vn.vietlife.customerservice.business.promotion.dto.request.MembershipCardServiceRequestDTO
 import vn.vietlife.customerservice.business.promotion.dto.request.SearchMembershipCardDTO
 import vn.vietlife.customerservice.business.promotion.dto.response.MembershipCardDTO
 import vn.vietlife.customerservice.business.promotion.dto.response.MembershipCardServicesDTO
+import vn.vietlife.customerservice.business.promotion.dto.response.VoucherResponse
+import vn.vietlife.customerservice.business.promotion.dto.response.VoucherServicesResponse
 import vn.vietlife.customerservice.business.promotion.entity.MembershipCard
 import vn.vietlife.customerservice.business.promotion.exception.MembershipCardNotFoundException
+import vn.vietlife.customerservice.business.promotion.exception.VoucherNotFoundException
 import vn.vietlife.customerservice.business.promotion.repository.MembershipCardRepository
 
 @Service
@@ -41,7 +45,7 @@ class MembershipCardService(
             .orElseThrow { throw MembershipCardNotFoundException("notFound", "Membership card not found") }
     }
 
-    fun update(id: Long, request: MembershipCardRequestDTO): MembershipCard {
+    fun update(code: String, request: MembershipCardRequestDTO): MembershipCard {
         getById(id)
         val entity = modelMapper.map(request, MembershipCard::class.java).apply { this.id = id }
         repository.save(entity)
@@ -67,6 +71,37 @@ class MembershipCardService(
             isDeleted = true
             repository.save(this)
         }
+    }
+    fun getByCode(code: String): MembershipCard {
+        return repository.findFirstByCodeAndIsActiveAndIsDeletedOrderByCreatedAtDesc(code).let {
+            if (it == null) {
+                throw VoucherNotFoundException(
+                    "not found",
+                    "Voucher with code $code not found",
+                )
+            }
+            it
+        }
+    }
+
+    fun getByCodeDetail(code: String): VoucherResponse {
+        val rs = modelMapper.map(getByCode(code), VoucherResponse::class.java)
+        rs.services = voucherServicesService.getAllDetailByVoucherCode(code)
+            .map { element ->
+                VoucherServicesResponse(
+                    id = element.getId(),
+                    voucherCode = element.getVoucherCode(),
+                    serviceId = element.getServiceId(),
+                    serviceCode = element.getServiceCode(),
+                    serviceName = element.getServiceName(),
+                    serviceGroupName = element.getServiceGroupName(),
+                )
+            }
+        return rs
+    }
+
+    fun getAllByCode(code: String): List<MembershipCard> {
+        return repository.findAllByCodeAndIsActiveAndIsDeleted(code)
     }
 
 }

@@ -1,6 +1,7 @@
 package vn.vietlife.customerservice.business.promotion.controller
 
 import org.springframework.data.domain.Pageable
+import org.springframework.data.jpa.domain.AbstractPersistable_.id
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.customerservice.business.promotion.dto.request.MembershipCardRequestDTO
 import vn.vietlife.customerservice.business.promotion.dto.request.SearchMembershipCardDTO
@@ -18,8 +19,8 @@ class MembershipCardController(
         return BaseResponse(membershipCardService.create(request))
     }
 
-    @PutMapping("/{id}")
-    fun update(@PathVariable id: Long, @RequestBody request: MembershipCardRequestDTO): BaseResponse {
+    @PutMapping("/{code}")
+    fun update(@PathVariable code: String, @RequestBody request: MembershipCardRequestDTO): BaseResponse {
         return BaseResponse(membershipCardService.update(id, request))
     }
 

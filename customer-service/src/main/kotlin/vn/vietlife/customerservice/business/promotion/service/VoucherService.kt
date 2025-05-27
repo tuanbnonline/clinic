@@ -35,7 +35,7 @@ class VoucherService(
             version = 0
             status = VoucherStatus.NEW
         }
-        saveMembershipCardServices(entity.code!!, request.services)
+        saveVoucherServices(entity.code!!, request.services)
         repository.save(entity)
         return entity
     }
@@ -46,9 +46,12 @@ class VoucherService(
             .orElseThrow { throw MembershipCardNotFoundException("notFound", "Membership card not found") }
     }
 
-    fun update(id: Long, request: VoucherRequest): Voucher? {
-        getById(id)
-        val entity = modelMapper.map(request, Voucher::class.java).apply { this.id = id }
+    fun update(id: String, request: VoucherRequest): Voucher? {
+        val firstVoucher = getByCode(request.code)
+        if (firstVoucher.status != VoucherStatus.NEW) {
+            throw VoucherNotValidException("notValid", "voucher cannot update")
+        }
+        val entity = modelMapper.map(request, Voucher::class.java).apply { this.id = firstVoucher.id!! }
         repository.save(entity)
         return entity
     }
@@ -125,7 +128,7 @@ class VoucherService(
         return repository.findAllByCodeAndIsActiveAndIsDeleted(code)
     }
 
-    private fun saveMembershipCardServices(voucherCode: String, services: List<VoucherServiceRequest>) {
+    private fun saveVoucherServices(voucherCode: String, services: List<VoucherServiceRequest>) {
         voucherServicesService.deleteAllVoucherServicesByVoucherCode(voucherCode)
         voucherServicesService.saveAllVoucherServicesWithVoucherCode(voucherCode, services)
     }
