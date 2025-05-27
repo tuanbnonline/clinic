@@ -1,10 +1,15 @@
-package vn.vietlife.customerservice.business.service_customer_combo.dto.response
+package vn.vietlife.customerservice.business.serviceCustomerCombo.entity
 
-import java.io.Serializable
+import jakarta.persistence.*
+import vn.vietlife.utils.audit.BaseEntity
 import java.math.BigDecimal
 import java.time.LocalDateTime
 
-data class ServiceCustomerComboDTO(
+@Entity
+@Table(name = "service_customer_combo")
+class ServiceCustomerCombo(
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
     var id: Long? = null,
     var siteId: Long? = null,
     var comboId: Long? = null,
@@ -19,10 +24,4 @@ data class ServiceCustomerComboDTO(
     var note: String? = null,
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,
-    var createdAt: LocalDateTime? = null,
-    var createdBy: String? = null,
-    var lastUpdatedAt: LocalDateTime? = null,
-    var lastUpdateBy: String? = null,
-
-    var serviceComboDetails: List<ServiceCustomerComboDetailDTO>? = null
-) : Serializable
+) : BaseEntity()

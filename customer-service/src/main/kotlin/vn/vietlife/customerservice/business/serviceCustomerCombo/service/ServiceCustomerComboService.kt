@@ -1,17 +1,17 @@
-package vn.vietlife.customerservice.business.service_customer_combo.service
+package vn.vietlife.customerservice.business.serviceCustomerCombo.service
 
 import org.modelmapper.ModelMapper
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
-import vn.vietlife.customerservice.business.service_customer_combo.dto.request.SearchServiceCustomerComboRequestDTO
-import vn.vietlife.customerservice.business.service_customer_combo.dto.request.ServiceCustomerComboRequestDTO
-import vn.vietlife.customerservice.business.service_customer_combo.dto.request.ServiceCustomerComboStatus
-import vn.vietlife.customerservice.business.service_customer_combo.dto.response.ServiceCustomerComboDTO
-import vn.vietlife.customerservice.business.service_customer_combo.dto.response.projection.ServiceCustomerComboProjection
-import vn.vietlife.customerservice.business.service_customer_combo.entity.ServiceCustomerCombo
-import vn.vietlife.customerservice.business.service_customer_combo.exception.ServiceCustomerComboNotFoundException
-import vn.vietlife.customerservice.business.service_customer_combo.repository.ServiceCustomerComboRepository
+import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.request.SearchServiceCustomerComboRequestDTO
+import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.request.ServiceCustomerComboRequestDTO
+import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.request.ServiceCustomerComboStatus
+import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.ServiceCustomerComboDTO
+import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.projection.ServiceCustomerComboProjection
+import vn.vietlife.customerservice.business.serviceCustomerCombo.entity.ServiceCustomerCombo
+import vn.vietlife.customerservice.business.serviceCustomerCombo.exception.ServiceCustomerComboNotFoundException
+import vn.vietlife.customerservice.business.serviceCustomerCombo.repository.ServiceCustomerComboRepository
 import vn.vietlife.utils.feign.OutpatientClient
 import vn.vietlife.utils.feign.dto.request.CreatePatientDTO
 import vn.vietlife.utils.feign.dto.request.PatientResponseDTO
