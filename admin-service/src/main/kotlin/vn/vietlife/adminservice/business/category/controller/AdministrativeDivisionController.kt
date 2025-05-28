@@ -24,7 +24,7 @@ class AdministrativeDivisionController(
     }
 
     @GetMapping("/{id}")
-    fun findByName(@PathVariable id: Long): BaseResponse {
+    fun findById(@PathVariable id: Long): BaseResponse {
         return BaseResponse(administrativeDivisionService.findById(id))
     }
 }
