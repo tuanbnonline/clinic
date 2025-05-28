@@ -2,6 +2,7 @@ package vn.vietlife.customerservice.business.promotion.service
 
 import org.modelmapper.ModelMapper
 import org.springframework.stereotype.Service
+import vn.vietlife.customerservice.business.promotion.dto.response.PromotionMembershipResponse
 import vn.vietlife.customerservice.business.promotion.entity.PromotionMembership
 import vn.vietlife.customerservice.business.promotion.repository.PromotionMembershipCardRepository
 
@@ -35,5 +36,9 @@ class PromotionMembershipCardService(
 
     fun deleteByProgramId(programId: Long) {
         promotionMembershipCardRepository.deleteAllByProgramId(programId)
+    }
+
+    fun getByProgramId(programId: Long): MutableList<PromotionMembershipResponse> {
+        return promotionMembershipCardRepository.findByProgramId(programId)
     }
 }

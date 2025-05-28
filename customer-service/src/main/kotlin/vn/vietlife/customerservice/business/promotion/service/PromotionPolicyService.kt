@@ -3,6 +3,7 @@ package vn.vietlife.customerservice.business.promotion.service
 import jakarta.transaction.Transactional
 import org.springframework.stereotype.Service
 import vn.vietlife.customerservice.business.promotion.dto.request.PromotionPolicyRequestDTO
+import vn.vietlife.customerservice.business.promotion.dto.response.ProgramPoliciesResponse
 
 @Service
 @Transactional
@@ -23,6 +24,14 @@ class PromotionPolicyService(
         promotionMembershipCardService.update(request.programId!!, request.memcardCodes)
         promotionVoucherService.update(request.programId!!, request.voucherCodes)
         return true
+    }
+
+    fun getByProgramId(programId: Long): ProgramPoliciesResponse {
+        return ProgramPoliciesResponse(
+            vouchers = promotionVoucherService.getByProgramId(programId),
+            cards = promotionMembershipCardService.getByProgramId(programId),
+            registerTypes = promotionRegisterTypeService.getByProgramId(programId)
+        )
     }
 
 }

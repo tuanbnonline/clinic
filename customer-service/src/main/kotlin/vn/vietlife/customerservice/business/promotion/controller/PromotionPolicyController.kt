@@ -20,4 +20,9 @@ class PromotionPolicyController(
     fun update(@RequestBody request: PromotionPolicyRequestDTO): BaseResponse {
         return BaseResponse(promotionPolicyService.update(request))
     }
+
+    @GetMapping
+    fun getByProgramId(@RequestParam programId: Long): BaseResponse {
+        return BaseResponse(promotionPolicyService.getByProgramId(programId))
+    }
 }

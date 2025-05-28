@@ -8,7 +8,7 @@ import java.time.LocalDateTime
 /**
  * DTO for {@link vn.vietlife.customerservice.business.promotion.entity.MembershipCard}
  */
-data class MembershipCardDTO(
+data class MembershipCardResponse(
     var createdAt: LocalDateTime? = null,
     var createdBy: String? = null,
     var lastUpdatedAt: LocalDateTime? = null,

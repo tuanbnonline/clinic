@@ -9,7 +9,6 @@ data class PromotionPolicyRequestDTO(
 )
 
 data class PromotionRegisterTypeRequest(
-    var pricePolicyId: Long? = null,
     var priceType: Long? = null,
     var registerType: Long? = null,
 )

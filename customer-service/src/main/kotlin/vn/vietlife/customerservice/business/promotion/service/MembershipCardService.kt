@@ -6,7 +6,7 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.customerservice.business.promotion.dto.request.*
-import vn.vietlife.customerservice.business.promotion.dto.response.MembershipCardDTO
+import vn.vietlife.customerservice.business.promotion.dto.response.MembershipCardResponse
 import vn.vietlife.customerservice.business.promotion.dto.response.MembershipCardServicesResponse
 import vn.vietlife.customerservice.business.promotion.entity.MembershipCard
 import vn.vietlife.customerservice.business.promotion.entity.MembershipCardStatus
@@ -66,7 +66,7 @@ class MembershipCardService(
     }
 
 
-    fun search(search: SearchMembershipCardDTO, pageable: Pageable): Page<MembershipCardDTO> {
+    fun search(search: SearchMembershipCardDTO, pageable: Pageable): Page<MembershipCardResponse> {
         return repository.search(search, pageable)
     }
 
@@ -91,8 +91,8 @@ class MembershipCardService(
         }
     }
 
-    fun getByCodeDetail(code: String): MembershipCardDTO {
-        val rs = modelMapper.map(getByCode(code), MembershipCardDTO::class.java)
+    fun getByCodeDetail(code: String): MembershipCardResponse {
+        val rs = modelMapper.map(getByCode(code), MembershipCardResponse::class.java)
         rs.services = membershipCardServicesService.getAllDetailByMembershipCardCode(code)
             .map { element ->
                 MembershipCardServicesResponse(
