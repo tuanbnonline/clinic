@@ -4,9 +4,13 @@ import com.fasterxml.jackson.databind.ObjectMapper
 import org.springframework.stereotype.Service
 import vn.vietlife.outpatientservice.business.examination.constants.ExamIcdType
 import vn.vietlife.outpatientservice.business.examination.constants.ExamPrescriptionStatus
+import vn.vietlife.outpatientservice.business.examination.dto.ExamConclusionPayload
 import vn.vietlife.outpatientservice.business.examination.dto.request.ConclusionPrescriptionRequest
 import vn.vietlife.outpatientservice.business.examination.dto.request.ExamConclusionRequest
-import vn.vietlife.outpatientservice.business.examination.dto.response.*
+import vn.vietlife.outpatientservice.business.examination.dto.response.ConclusionPrescriptionResponse
+import vn.vietlife.outpatientservice.business.examination.dto.response.ExamConclusionResponse
+import vn.vietlife.outpatientservice.business.examination.dto.response.ExamIcdDTO
+import vn.vietlife.outpatientservice.business.examination.dto.toResponse
 import vn.vietlife.outpatientservice.business.examination.entity.ExamConclusionEntity
 import vn.vietlife.outpatientservice.business.examination.entity.ExamIcdEntity
 import vn.vietlife.outpatientservice.business.examination.entity.ExamPrescriptionDetailEntity

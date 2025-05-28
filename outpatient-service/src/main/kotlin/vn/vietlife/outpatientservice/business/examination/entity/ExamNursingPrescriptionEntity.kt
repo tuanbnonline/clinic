@@ -12,6 +12,7 @@ data class ExamNursingPrescriptionEntity(
     var id: Long? = null,
     var examNursingDetailId: Long? = null,
     var pharmaType: Long? = null,
+    var pharmaId: Long? = null,
     var storageId: String? = null,
     var unitId: Long? = null,
     var hasFee: Boolean? = false,

@@ -1,10 +1,11 @@
 package vn.vietlife.outpatientservice.business.examination.controller
 
 import org.springframework.web.bind.annotation.*
-import vn.vietlife.outpatientservice.business.examination.dto.request.ConclusionPrescriptionRequest
 import vn.vietlife.outpatientservice.business.examination.dto.request.ExamConclusionRequest
+import vn.vietlife.outpatientservice.business.examination.dto.response.ExamNursingResponse
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamOverviewDTO
 import vn.vietlife.outpatientservice.business.examination.service.ExamConclusionService
+import vn.vietlife.outpatientservice.business.examination.service.ExamNursingService
 import vn.vietlife.outpatientservice.business.examination.service.ExamOverviewService
 import vn.vietlife.outpatientservice.business.examination.service.ExamService
 import vn.vietlife.outpatientservice.business.register.dto.request.PrescribedService
@@ -20,6 +21,7 @@ class ExaminationController(
     private val examService: ExamService,
     private val examOverviewService: ExamOverviewService,
     private val examConclusionService: ExamConclusionService,
+    private val examNursingService: ExamNursingService
 ) {
 
     @GetMapping("/search")
@@ -69,20 +71,17 @@ class ExaminationController(
         return BaseResponse(registerServiceService.getPrescribedServices(registerId, examId))
     }
 
-    @GetMapping("/{examId}/conclusion/prescription")
-    fun getConclusionPrescription(@PathVariable examId: Long): BaseResponse {
-        return BaseResponse(examConclusionService.getPrescriptionByExamId(examId))
+    @GetMapping("/{examId}/nursing")
+    fun getNursing(@PathVariable examId: Long): BaseResponse {
+        return BaseResponse(examNursingService.getNursing(examId))
     }
 
-    @PostMapping("/{examId}/conclusion/prescription")
-    fun saveConclusionPrescription(
+    @PostMapping("/{examId}/nursing")
+    fun saveNursing(
         @PathVariable examId: Long,
-        @RequestBody conclusionPrescriptionRequest: ConclusionPrescriptionRequest
+        registerId: Long,
+        @RequestBody examNursingResponse: ExamNursingResponse
     ): BaseResponse {
-        return BaseResponse(examConclusionService.getPrescriptionByExamId(examId))
+        return BaseResponse(examNursingService.saveNursing(registerId, examId, examNursingResponse))
     }
-
-    @GetMapping("/{examId}/conclusion/prescription/{prescriptionId}")
-    fun getConclusionPrescriptionDetail(@PathVariable prescriptionId: Long) =
-        BaseResponse(examConclusionService.getPrescriptionDetail(prescriptionId))
 }

@@ -4,5 +4,5 @@ COPY . .
 RUN gradle :customer-service:bootJar  --info --no-daemon
 
 FROM eclipse-temurin:17-jdk-alpine
-COPY --from=builder /home/app/admin-service/build/libs/*.jar customer-service.jar
+COPY --from=builder /home/app/customer-service/build/libs/*.jar customer-service.jar
 ENTRYPOINT ["java", "-jar", "/customer-service.jar"]

@@ -1,7 +1,10 @@
-package vn.vietlife.outpatientservice.business.examination.dto.response
+package vn.vietlife.outpatientservice.business.examination.dto
 
 import vn.vietlife.outpatientservice.business.examination.dto.request.ConclusionPrescriptionRequest
 import vn.vietlife.outpatientservice.business.examination.dto.request.ExamConclusionRequest
+import vn.vietlife.outpatientservice.business.examination.dto.response.ConclusionPrescriptionResponse
+import vn.vietlife.outpatientservice.business.examination.dto.response.ExamConclusionResponse
+import vn.vietlife.outpatientservice.business.examination.dto.response.ExamIcdDTO
 import vn.vietlife.outpatientservice.business.examination.entity.ExamConclusionEntity
 import java.time.LocalDate
 
