@@ -3,7 +3,7 @@ package vn.vietlife.customerservice.business.promotion.dto.request
 import java.math.BigDecimal
 
 data class MembershipCardRequestDTO(
-    var code: String? = null,
+    var code: String,
     var name: String? = null,
     var minRevenue: BigDecimal? = null,
     var minVisit: Int? = null,

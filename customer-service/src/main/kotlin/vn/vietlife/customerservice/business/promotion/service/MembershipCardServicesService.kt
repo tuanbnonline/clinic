@@ -1,8 +1,8 @@
 package vn.vietlife.customerservice.business.promotion.service
 
 import org.springframework.stereotype.Service
+import vn.vietlife.customerservice.business.promotion.dto.projection.MembershipCardServicesProjection
 import vn.vietlife.customerservice.business.promotion.dto.request.MembershipCardServiceRequestDTO
-import vn.vietlife.customerservice.business.promotion.dto.response.MembershipCardServicesDTO
 import vn.vietlife.customerservice.business.promotion.entity.MembershipCardServices
 import vn.vietlife.customerservice.business.promotion.repository.MembershipCardServicesRepository
 
@@ -18,13 +18,13 @@ class MembershipCardServicesService(
         return repository.saveAll(entities)
     }
 
-    fun saveAllCardServicesWithMemcardId(
-        cardId: Long,
+    fun saveAllCardServicesWithMemcardCode(
+        code: String,
         entities: List<MembershipCardServiceRequestDTO>
     ): List<MembershipCardServices> {
         return entities.map {
             MembershipCardServices(
-                memcardId = cardId,
+                memcardCode = code,
                 serviceId = it.serviceId,
             )
         }.run {
@@ -32,11 +32,12 @@ class MembershipCardServicesService(
         }
     }
 
-    fun deleteAllCardServicesByCardId(cardId: Long) {
-        return repository.deleteAllByMemcardId(cardId)
+    fun deleteAllCardServicesByCardCode(code: String) {
+        return repository.deleteAllByMemcardCode(code)
     }
 
-    fun getAllDetailByCardId(cardId: Long): List<MembershipCardServicesDTO> {
-        return repository.findAllByMemcardIdDetail(cardId)
+
+    fun getAllDetailByMembershipCardCode(code: String): List<MembershipCardServicesProjection> {
+        return repository.findAllByMembershipCardCodeDetail(code)
     }
 }

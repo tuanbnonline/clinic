@@ -9,5 +9,5 @@ class PromotionVoucher(
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,
     var programId: Long? = null,
-    var voucherId: Long? = null,
+    var voucherCode: String? = null,
 )
