@@ -19,6 +19,11 @@ class CustomerController(
         return BaseResponse(patientService.findById(id))
     }
 
+    @GetMapping("/{id}/detail")
+    fun getByIdDetail(@PathVariable id: Long): BaseResponse {
+        return BaseResponse(customerService.findByIdDetail(id))
+    }
+
     @PostMapping
     fun createCustomer(@RequestBody request: CustomerRequest): BaseResponse {
         return BaseResponse(customerService.createCustomer(request))
@@ -26,6 +31,11 @@ class CustomerController(
 
     @GetMapping
     fun searchPatient(search: PatientSearchRequestDTO, pageable: Pageable): BaseResponse {
-        return BaseResponse(patientService.search(search, pageable))
+        return BaseResponse(customerService.search(search, pageable))
+    }
+
+    @PutMapping("/{id}")
+    fun updateCustomer(@PathVariable id: Long, @RequestBody request: CustomerRequest): BaseResponse {
+        return BaseResponse(customerService.updateCustomer(id, request))
     }
 }

@@ -59,6 +59,7 @@ class PatientService(
             }
     }
 
+
     fun generateCode(): String {
         val year = LocalDate.now().format(DateTimeFormatter.ofPattern("yy"))
         val siteCode = "AA"

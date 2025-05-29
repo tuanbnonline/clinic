@@ -5,6 +5,8 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.outpatientservice.business.register.dto.request.PatientSearchRequestDTO
+import vn.vietlife.outpatientservice.business.register.dto.response.CustomerProjection
+import vn.vietlife.outpatientservice.business.register.dto.response.CustomerResponse
 import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
 
 interface PatientRepository : JpaRepository<PatientEntity, Long> {
@@ -24,4 +26,62 @@ interface PatientRepository : JpaRepository<PatientEntity, Long> {
     """
     )
     fun search(search: PatientSearchRequestDTO, pageable: Pageable): Page<PatientEntity>
+
+
+    @Query(
+        """
+        select new vn.vietlife.outpatientservice.business.register.dto.response.CustomerResponse(p,pr)
+        from PatientEntity p
+            left join PatientRelativesEntity pr on p.id = pr.patientId and pr.isDeleted = false and pr.isActive = true
+        where p.id = :id
+        and p.isActive = true and p.isDeleted = false
+                
+    """
+    )
+    fun findCustomerByIdDetail(id: Long): CustomerResponse?
+
+
+    @Query(
+        """
+        select site.name             as site,
+                p.id                as id,
+               p.code                as code,
+               p.full_name           as fullName,
+               p.date_of_birth       as dateOfBirth,
+               gender.name              as gender,
+               p.phone_number        as phoneNumber,
+               p.address             as address,
+               p.address_id          as addressId,
+               p.full_address          as fullAddress,
+               p.email               as email,
+               p.national_id         as nationalId,
+               p.passport_number     as passportNumber,
+               p.id_num              as idNum,
+               p.id_issue_date       as idIssueDate,
+               p.id_issue_by         as idIssueBy,
+               p.id_expired_date     as idExpiredDate,
+               p.ethnic_id           as ethnicId,
+               p.religion_id         as religionId,
+               p.career_id           as careerId,
+               p.work_place_address  as workPlaceAddress,
+               p.created_at  as created_at
+        from his_patient p
+                 left join system.sys_category site on p.site = site.id and site.is_deleted = false and site.is_active = true
+                 left join system.sys_category gender
+                           on p.gender = gender.id and gender.is_deleted = false and gender.is_active = true
+        where (coalesce(:#{#searchModel.pid},null) is null or lower(p.code) like concat('%',lower(:#{#searchModel.pid}),'%'))
+        and (coalesce(:#{#searchModel.fullName},null) is null or lower(p.full_name) like concat('%',lower(:#{#searchModel.fullName}),'%'))
+        and (coalesce(:#{#searchModel.dateOfBirth},null) is null or p.date_of_birth = :#{#searchModel.dateOfBirth} )
+        and (coalesce(:#{#searchModel.phoneNumber},null) is null or lower(p.phone_number) like concat('%',lower(:#{#searchModel.phoneNumber}),'%'))
+        and (coalesce(:#{#searchModel.gender},null) is null or p.gender = :#{#searchModel.gender})
+        and (coalesce(:#{#searchModel.fullAddress},null) is null or lower(p.full_address) like concat('%',lower(:#{#searchModel.fullAddress}),'%'))
+        and (coalesce(:#{#searchModel.site},null) is null or p.site = :#{#searchModel.site})
+        and (coalesce(:#{#searchModel.createdFrom},null) is null or p.created_at >= :#{#searchModel.createdFrom})
+        and (coalesce(:#{#searchModel.createdTo},null) is null or p.created_at <= :#{#searchModel.createdTo})
+        and p.is_active = true and p.is_deleted = false
+    """, nativeQuery = true
+    )
+    fun searchCustomer(searchModel: PatientSearchRequestDTO, pageable: Pageable): Page<CustomerProjection>
+
+
 }

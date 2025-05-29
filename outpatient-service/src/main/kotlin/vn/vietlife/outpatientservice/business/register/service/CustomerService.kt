@@ -2,11 +2,17 @@ package vn.vietlife.outpatientservice.business.register.service
 
 import jakarta.transaction.Transactional
 import org.modelmapper.ModelMapper
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.core.config.I18n
 import vn.vietlife.outpatientservice.business.register.dto.request.CustomerRequest
+import vn.vietlife.outpatientservice.business.register.dto.request.PatientSearchRequestDTO
+import vn.vietlife.outpatientservice.business.register.dto.response.CustomerProjection
+import vn.vietlife.outpatientservice.business.register.dto.response.CustomerResponse
 import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
 import vn.vietlife.outpatientservice.business.register.entity.PatientRelativesEntity
+import vn.vietlife.outpatientservice.business.register.exception.PatientNotFoundException
 import vn.vietlife.outpatientservice.business.register.repository.PatientRepository
 import vn.vietlife.utils.feign.AdminClient
 import java.time.LocalDate
@@ -31,6 +37,36 @@ class CustomerService(
             yearOfBirth = request.dateOfBirth?.year
         }
         patientRepository.save(patient)
+        savePatientRelative(patient, request)
+        return patient
+    }
+
+    fun findByIdDetail(id: Long): CustomerResponse {
+        return patientRepository.findCustomerByIdDetail(id) ?: throw PatientNotFoundException(
+            "notFound",
+            i18n.getMessage("patient.notFound")
+        )
+    }
+
+    fun search(search: PatientSearchRequestDTO, pageable: Pageable): Page<CustomerProjection> {
+        return patientRepository.searchCustomer(search, pageable)
+    }
+
+    fun updateCustomer(id: Long, request: CustomerRequest): PatientEntity? {
+        findByIdDetail(id)
+        val patient = modelMapper.map(request, PatientEntity::class.java)
+        patient.apply {
+            patientService.assignDivisionByDivisionId(this)
+            code = patientService.generateCode()
+            this.id = id
+            yearOfBirth = request.dateOfBirth?.year
+        }
+        patientRepository.save(patient)
+        savePatientRelative(patient, request)
+        return patient
+    }
+
+    private fun savePatientRelative(patient: PatientEntity, request: CustomerRequest) {
         patientRelativesService.savePatientRelatives(
             PatientRelativesEntity(
                 site = request.site,
@@ -47,7 +83,5 @@ class CustomerService(
                 workPlaceAddress = request.relWorkPlaceAddress,
             )
         )
-        return patient
     }
-
 }
