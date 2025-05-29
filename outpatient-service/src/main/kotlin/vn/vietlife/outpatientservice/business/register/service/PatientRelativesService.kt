@@ -23,4 +23,8 @@ class PatientRelativesService(
         }
         return patientRelativesRepository.save(patientRelativesEntity)
     }
+
+    fun savePatientRelatives(entity: PatientRelativesEntity): PatientRelativesEntity {
+        return patientRelativesRepository.save(entity)
+    }
 }

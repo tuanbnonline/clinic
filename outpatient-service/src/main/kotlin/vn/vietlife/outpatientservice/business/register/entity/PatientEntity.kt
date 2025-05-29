@@ -12,7 +12,7 @@ data class PatientEntity(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,
-    var site: String? = null,
+    var site: Long? = null,
     var code: String? = null,
     var resource: Int? = null,
     var fullName: String? = null,
@@ -24,6 +24,7 @@ data class PatientEntity(
     var idNum: String? = null,
     var idIssueDate: LocalDate? = null,
     var idIssueBy: String? = null,
+    var idExpiredDate: LocalDate? = null,
     var passportNumber: String? = null,
     var email: String? = null,
     var provinceId: Long? = null,
@@ -38,6 +39,7 @@ data class PatientEntity(
     var nationalId: Long? = null,
     var ethnicId: Long? = null,
     var careerId: Long? = null,
+    var religionId: Long? = null,
     var bloodGroup: Long? = null,
     var rhId: Long? = null,
     var isDeath: Boolean = false,

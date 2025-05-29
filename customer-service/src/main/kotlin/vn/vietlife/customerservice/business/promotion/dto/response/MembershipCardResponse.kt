@@ -8,7 +8,7 @@ import java.time.LocalDateTime
 /**
  * DTO for {@link vn.vietlife.customerservice.business.promotion.entity.MembershipCard}
  */
-data class MembershipCardDTO(
+data class MembershipCardResponse(
     var createdAt: LocalDateTime? = null,
     var createdBy: String? = null,
     var lastUpdatedAt: LocalDateTime? = null,
@@ -23,8 +23,9 @@ data class MembershipCardDTO(
     var note: String? = null,
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,
-
-    var services: List<MembershipCardServicesDTO> = emptyList()
+    var type: Long? = null,
+    var typeName: String? = null,
+    var services: List<MembershipCardServicesResponse> = emptyList()
 ) : Serializable {
     constructor(c: MembershipCard) : this(
         createdAt = c.createdAt,
@@ -42,4 +43,10 @@ data class MembershipCardDTO(
         isActive = c.isActive,
         isDeleted = c.isDeleted,
     )
+
+    constructor(typeName: Long?, code: String?, name: String?) : this() {
+        this.type = typeName
+        this.code = code
+        this.name = name
+    }
 }

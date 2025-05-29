@@ -9,4 +9,8 @@ data class PatientSearchRequestDTO(
     var phoneNumber: String? = null,
     var gender: Long? = null,
     var idNum: String? = null,
+    var fullAddress: String? = null,
+    var site: Long? = null,
+    var createdFrom: LocalDate? = null,
+    var createdTo: LocalDate? = null,
 )

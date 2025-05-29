@@ -16,7 +16,7 @@ class ExceptionService(
     fun getCode(ex: AppException): String {
         return if (ex.clazz != null) {
             val annotation = ex.clazz.getAnnotation(ErrorCode::class.java)
-            val code = annotation.errorCode
+            val code = annotation?.errorCode ?: ""
             ex.getResponseCode().code + "-" + code
         } else {
             ex.getResponseCode().code

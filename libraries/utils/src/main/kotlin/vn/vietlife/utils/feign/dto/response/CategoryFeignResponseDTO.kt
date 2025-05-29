@@ -1,4 +1,4 @@
-package vn.vietlife.utils.feign.dto
+package vn.vietlife.utils.feign.dto.response
 
 import java.io.Serializable
 import java.time.LocalDateTime

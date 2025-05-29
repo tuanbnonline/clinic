@@ -4,8 +4,11 @@ import org.springframework.cloud.openfeign.FeignClient
 import org.springframework.cloud.openfeign.SpringQueryMap
 import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.GetMapping
-import vn.vietlife.utils.feign.dto.CategoryFeignResponseDTO
+import org.springframework.web.bind.annotation.PathVariable
 import vn.vietlife.utils.feign.dto.request.CategorySearchModel
+import vn.vietlife.utils.feign.dto.response.AdministrativeDivisionResponse
+import vn.vietlife.utils.feign.dto.response.CategoryFeignResponseDTO
+import vn.vietlife.utils.payload.FeignResponse
 import vn.vietlife.utils.payload.FeignResponsePage
 
 @FeignClient(name = "admin-service")
@@ -16,4 +19,7 @@ interface AdminClient {
         @SpringQueryMap searchModel: CategorySearchModel,
         pageable: Pageable
     ): FeignResponsePage<CategoryFeignResponseDTO>
+
+    @GetMapping("api/v1/administrative-division/{id}")
+    fun getAdministrativeDivisionsById(@PathVariable id: Long): FeignResponse<AdministrativeDivisionResponse>
 }

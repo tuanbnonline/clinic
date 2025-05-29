@@ -11,6 +11,7 @@ import vn.vietlife.outpatientservice.business.register.dto.response.RegisterDTO
 import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
 import vn.vietlife.outpatientservice.business.register.exception.PatientNotFoundException
 import vn.vietlife.outpatientservice.business.register.repository.PatientRepository
+import vn.vietlife.utils.feign.AdminClient
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
@@ -21,6 +22,7 @@ class PatientService(
     private val modelMapper: ModelMapper,
     private val i18n: I18n,
     private val seqGenerateTableService: SeqGenerateTableService,
+    private val adminClient: AdminClient,
 ) {
     fun createPatient(dto: RegisterDTO): PatientEntity {
         val patientEntity = PatientEntity().apply {
@@ -34,11 +36,16 @@ class PatientService(
     }
 
     fun createPatient(entity: PatientEntity): PatientEntity {
+
         return patientRepository.save(entity.apply {
+            if (entity.addressId != null) {
+                val division = adminClient.getAdministrativeDivisionsById(entity.addressId!!).data
+                val divisionArr = division!!.path!!.split("/")
+                fullAddress = listOf(entity.address, division.fullName).joinToString(", ")
+            }
             code = generateCode()
             id = null
             yearOfBirth = entity.dateOfBirth?.year
-            fullAddress = entity.address
         })
     }
 
@@ -52,7 +59,8 @@ class PatientService(
             }
     }
 
-    private fun generateCode(): String {
+
+    fun generateCode(): String {
         val year = LocalDate.now().format(DateTimeFormatter.ofPattern("yy"))
         val siteCode = "AA"
         val seq = seqGenerateTableService.getByTablePatient()
@@ -63,6 +71,19 @@ class PatientService(
 
     fun search(search: PatientSearchRequestDTO, pageable: Pageable): Page<PatientEntity> {
         return patientRepository.search(search, pageable)
+    }
+
+    fun assignDivisionByDivisionId(patientEntity: PatientEntity): PatientEntity {
+        return patientEntity.apply {
+            if (patientEntity.addressId != null) {
+                val division = adminClient.getAdministrativeDivisionsById(patientEntity.addressId!!).data
+                val divisionArr = division!!.path!!.split("/").map { it.toLong() }
+                provinceId = divisionArr.getOrNull(0)
+                districtId = divisionArr.getOrNull(1)
+                wardId = divisionArr.getOrNull(2)
+                fullAddress = listOf(patientEntity.address, division.fullName).joinToString(", ")
+            }
+        }
     }
 
 }
