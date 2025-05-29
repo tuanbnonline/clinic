@@ -1,0 +1,79 @@
+package vn.vietlife.paymentservice.business.payment.repository
+
+
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
+import org.springframework.data.jpa.repository.JpaRepository
+import org.springframework.data.jpa.repository.Query
+import org.springframework.stereotype.Repository
+import vn.vietlife.paymentservice.business.payment.dto.request.PaymentWaitingRequestDTO
+import vn.vietlife.paymentservice.business.payment.dto.response.PaymentWaitingResponse
+import vn.vietlife.paymentservice.business.payment.entity.Fee
+
+@Repository
+interface PaymentWaitingRepository : JpaRepository<Fee, Long> {
+
+    @Query(
+        value = """
+        SELECT distinct hr.code          AS registerCode,
+                hp.code          AS customerCode,
+                hp.full_name     AS customerName,
+                hp.year_of_birth AS yearOfBirth,
+                hr.request_type  AS requestType,
+                CASE
+                    WHEN cc.id IS NOT NULL THEN cc.price_sell
+                    ELSE hrs.pay
+                    END          AS amountWaiting,
+                hr.register_date AS receptionDate,
+                CASE
+                    WHEN cc.id IS NOT NULL THEN 'thu gói'
+                    ELSE 'thu phí dịch vụ'
+                    END          AS revenueType,
+                hp.created_at    AS createAt
+FROM hms.his_patient hp
+         LEFT JOIN hms.his_register hr ON hp.id = hr.patient_id
+         LEFT JOIN hms.his_register_service hrs ON hrs.patient_id = hp.id
+    AND hrs.is_deleted = false
+    AND (hrs.is_status IS NULL OR hrs.is_status = 0)
+         LEFT JOIN hms.service_customer_combo cc ON hp.id = cc.customer_id
+    AND cc.is_deleted = false
+    AND cc.is_active = false
+    AND cc.price_sell IS NOT NULL
+WHERE hp.is_deleted = false
+  AND (
+    cc.id IS NOT NULL OR
+    hp.id NOT IN (SELECT DISTINCT cc2.customer_id
+                  FROM hms.service_customer_combo cc2
+                  WHERE cc2.is_deleted = false
+                    AND cc2.is_active = false
+                    AND cc2.price_sell IS NOT NULL)
+    )
+    AND (coalesce(:#{#searchModel.customerCode},null) is null or lower(hp.code) like concat('%',lower(:#{#searchModel.customerCode}),'%')) 
+    AND (coalesce(:#{#searchModel.registerCode},null) is null or lower(hr.code) like concat('%',lower(:#{#searchModel.registerCode}),'%')) 
+    AND (coalesce(:#{#searchModel.customerName},null) is null or lower(hp.full_name) like concat('%',lower(:#{#searchModel.customerName}),'%'))
+    AND (coalesce(:#{#searchModel.acceptFromDate}, null) IS NULL OR hp.created_at >= TO_TIMESTAMP(:#{#searchModel.acceptFromDate}, 'YYYY-MM-DD HH24:MI:SS'))
+    AND (coalesce(:#{#searchModel.acceptToDate}, null) IS NULL OR hp.created_at <= TO_TIMESTAMP(:#{#searchModel.acceptToDate}, 'YYYY-MM-DD HH24:MI:SS'))
+    AND (
+        CASE
+            -- Ép kiểu tham số thành TEXT để PostgreSQL có thể suy luận kiểu
+            WHEN CAST(:#{#searchModel.revenueType} AS TEXT) IS NULL OR CAST(:#{#searchModel.revenueType} AS TEXT) = '' THEN TRUE
+            ELSE
+                -- So sánh trực tiếp chuỗi revenueType được tạo ra với tham số đã ép kiểu
+                lower(CASE WHEN cc.id IS NOT NULL THEN 'thu gói' ELSE 'thu phí dịch vụ' END) =
+                lower(CAST(:#{#searchModel.revenueType} AS TEXT))
+        END
+    )
+    AND (
+        CASE
+            WHEN CAST(:#{#searchModel.requestType} AS NUMERIC) IS NULL THEN TRUE  -- Ép kiểu tham số thành NUMERIC
+            WHEN CAST(:#{#searchModel.requestType} AS NUMERIC) = 0 THEN TRUE      -- Ép kiểu tham số thành NUMERIC
+            ELSE hr.request_type = CAST(:#{#searchModel.requestType} AS NUMERIC)  -- Ép kiểu tham số thành NUMERIC
+        END
+    )
+ORDER BY customerCode ASC ;
+    """,
+        nativeQuery = true
+    )
+    fun search(searchModel: PaymentWaitingRequestDTO?, pageable: Pageable): Page<PaymentWaitingResponse>
+
+}

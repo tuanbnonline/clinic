@@ -8,6 +8,7 @@ include("pharma-service")
 include("gateway")
 include("eureka-server")
 include("customer-service")
+include("payment-service")
 include("schedule-service")
 
 include("libraries:excel-util")
