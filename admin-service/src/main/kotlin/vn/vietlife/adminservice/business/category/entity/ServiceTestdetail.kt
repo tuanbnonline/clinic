@@ -9,8 +9,13 @@ import jakarta.persistence.Table
 )
 class ServiceTestdetail(
     var serviceId: Long? = null,
-    var parameterCode: String? = null,
-    var unit: String? = null,
+    var parameterId: Long? = null,
+    var typeData: TypeData? = null,
+    var splitData: Boolean? = null,
+    var generateValue: String? = null,
+    var generateValueMin: Double? = null,
+    var generateValueMax: Double? = null,
+
     var maleMinValue: Double? = null,
     var maleMaxValue: Double? = null,
     var femaleMinValue: Double? = null,
@@ -18,4 +23,18 @@ class ServiceTestdetail(
     var childMinValue: Double? = null,
     var childMaxValue: Double? = null,
 ) : ACategory(), ICategoryCanDelete {
+}
+
+enum class TypeData {
+    //Số
+    S,
+
+    //Ký tự
+    T,
+
+    //Có/Không
+    B,
+
+    //Âm tính/ dương tính
+    N
 }
