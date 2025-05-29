@@ -23,4 +23,5 @@ class PharmaService(
     override val categoryType: CategoryType
         get() = CategoryType.PHARMA
 
+    fun getPharmaPrice(pharmaId: Long, priceType: Long): Long = repository.getPharmaPrice(pharmaId, priceType)
 }

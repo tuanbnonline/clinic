@@ -68,4 +68,10 @@ interface PharmaRepository : ICategoryRepository<Pharma> {
     )
     fun search(search: SearchPharmaRequestDTO, pageable: Pageable): Page<PharmaDTO>
 
+    @Query("""
+        SELECT coalesce(ppd.price, 0) FROM Pharma p 
+            LEFT JOIN PharmaPriceDetail ppd ON ppd.pharmaId = p.id AND ppd.typePriceId = :priceType
+        WHERE p.id = :pharmaId
+    """)
+    fun getPharmaPrice(pharmaId: Long, priceType: Long): Long
 }

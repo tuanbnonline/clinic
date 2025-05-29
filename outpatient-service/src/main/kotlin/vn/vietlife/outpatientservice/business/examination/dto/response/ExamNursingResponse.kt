@@ -31,6 +31,7 @@ data class ExamNursingPrescriptionResponse(
     var hasFee: Boolean? = false,
     var quantity: Int? = 0,
     var batchNumber: Long? = null,
+    var batchName: String? = null,
     var expireDate: LocalDate? = null,
     var priceType: Long? = null,
     var price: Double? = null,
