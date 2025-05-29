@@ -8,8 +8,13 @@ data class SearchModel(
 
 
     //Cho danh mục group category và category
-    var groupCode: String? = null,
+    var groupId: Long? = null,
 
     var serviceGroupId: Long? = null,
+
+    //Lọc loại gói dịch vụ
+    var comboTypeId: Long? = null,
+
+    var isActive: Boolean? = null,
 ) {
 }

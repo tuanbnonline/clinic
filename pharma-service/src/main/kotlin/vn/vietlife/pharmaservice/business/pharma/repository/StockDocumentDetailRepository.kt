@@ -1,0 +1,76 @@
+package vn.vietlife.pharmaservice.business.pharma.repository
+
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
+import org.springframework.data.jpa.repository.JpaRepository
+import org.springframework.data.jpa.repository.Query
+import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentDetailDTO
+import vn.vietlife.pharmaservice.business.pharma.dto.response.StockDocumentDetailDTO
+import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentDetail
+
+interface StockDocumentDetailRepository : JpaRepository<StockDocumentDetail, Long> {
+
+
+    @Query(
+        """
+        select
+            psdd.id as id,
+            psdd.psd_id as psdId,
+            psdd.pharma_id as pharmaId,
+            pharma.name as pharmaName,
+            pharma.code as pharmaCode,
+            psdd.batch_number as batchNumber,
+            psdd.register_number as registerNumber,
+            psdd.import_number as importNumber,
+            psdd.unit_id as unitId,
+            c.name as unitName,
+            psdd.request_quantity as requestQuantity,
+            psdd.quantity as quantity,
+            psdd.purchase_price as purchasePrice,
+            psdd.cost_price as costPrice,
+            psdd.price_type_id as priceTypeId,
+            c1.name as priceTypeName,
+            psdd.vat_rate as vatRate,
+            psdd.vat_value as vatValue,
+            psdd.total_purchase_value as totalPurchaseValue,
+            psdd.total_cost_value as totalCostValue,
+            psdd.status as status,
+            psdd.pharma_resource_id as pharmaResourceId,
+            pr.name as pharmaResourceName,
+            psdd.doc_ref as docRef,
+            psdd.description as description,
+            psdd.is_active as isActive,
+            psdd.is_deleted as isDeleted
+        from pharma_stock_document_detail psdd
+                 left join system.sys_pharma pharma
+                           on psdd.pharma_id = pharma.id and pharma.is_active = true and pharma.is_deleted = false
+                 left join system.sys_category c on psdd.unit_id = c.id and c.is_active = true and c.is_deleted = false
+                 left join system.sys_category c1
+                           on psdd.price_type_id = c1.id and c1.is_active = true and c1.is_deleted = false
+                 left join pharma_resource pr
+                           on psdd.pharma_resource_id = pr.id and pr.is_active = true and pr.is_deleted = false
+        where (coalesce(:#{#search.stockDocumentId},null) is null or psdd.psd_id = :#{#search.stockDocumentId} )
+        and psdd.is_active = true and psdd.is_deleted = false
+    """,
+        nativeQuery = true
+    )
+    fun search(search: SearchStockDocumentDetailDTO, pageable: Pageable): Page<StockDocumentDetailDTO>
+
+
+    fun findFirstByIdAndIsActiveTrueAndIsDeletedFalse(id: Long): StockDocumentDetail?
+
+    @Query(
+        """
+        select coalesce(sum(coalesce(sdd.quantity,0) ),0) 
+        from StockDocumentDetail sdd
+        where sdd.psdId = :psdId and sdd.pharmaId = :pharmaId
+        and sdd.isActive = true and sdd.isDeleted = false
+    """
+    )
+    fun getNumBookingByPsdIdAndPharmaId(psdId: Long, pharmaId: Long): Double
+
+    fun findByPharmaIdAndPsdIdAndIsActiveTrueAndIsDeletedFalse(
+        pharmaId: Long,
+        psdId: Long
+    ): MutableList<StockDocumentDetail>
+}

@@ -22,5 +22,5 @@ interface EmployeePartnerOrgRepository : ICategoryRepository<EmployeePartnerOrg>
         and c.isDeleted = false
     """
     )
-    override fun search(searchModel: SearchModel, pageable: Pageable): Page<EmployeePartnerOrgDTO>
+    override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<EmployeePartnerOrgDTO>
 }

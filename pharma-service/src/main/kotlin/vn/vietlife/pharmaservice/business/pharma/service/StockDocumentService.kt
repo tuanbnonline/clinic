@@ -1,0 +1,147 @@
+package vn.vietlife.pharmaservice.business.pharma.service
+
+import jakarta.transaction.Transactional
+import org.modelmapper.ModelMapper
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
+import org.springframework.stereotype.Service
+import vn.vietlife.core.config.I18n
+import vn.vietlife.pharmaservice.business.pharma.constant.PresType
+import vn.vietlife.pharmaservice.business.pharma.constant.StockDocumentStatus
+import vn.vietlife.pharmaservice.business.pharma.dto.request.ExportPresRequestDTO
+import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentDTO
+import vn.vietlife.pharmaservice.business.pharma.dto.request.StockDocumentRequestDTO
+import vn.vietlife.pharmaservice.business.pharma.dto.response.StockDocumentDTO
+import vn.vietlife.pharmaservice.business.pharma.dto.response.StockDocumentPresDetailDTO
+import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
+import vn.vietlife.pharmaservice.business.pharma.exception.StockDocumentNotFoundException
+import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentRepository
+import vn.vietlife.utils.feign.OutpatientClient
+import vn.vietlife.utils.feign.dto.request.PatientResponseDTO
+
+@Service
+@Transactional
+class StockDocumentService(
+    private val stockDocumentRepository: StockDocumentRepository,
+    private val stockDocumentPatientService: StockDocumentPatientService,
+    private val bookingDetailService: StorageStockBookingDetailService,
+    private val modelMapper: ModelMapper,
+    private val i18n: I18n,
+    private val outpatientClient: OutpatientClient
+) {
+    fun search(search: SearchStockDocumentDTO, pageable: Pageable): Page<StockDocumentDTO> {
+        return stockDocumentRepository.search(search, pageable)
+    }
+
+    fun getById(id: Long): StockDocument {
+        return stockDocumentRepository.findFirstByIdAndIsActiveTrueAndIsDeletedFalse(id)
+            ?: throw StockDocumentNotFoundException(
+                "notFound",
+                i18n.getMessage("stockDocument.notFound")
+            )
+    }
+
+    fun create(stockDocument: StockDocumentRequestDTO): StockDocument {
+        val entity = StockDocument().apply {
+            modelMapper.map(stockDocument, this)
+        }
+        return stockDocumentRepository.save(entity)
+    }
+
+    fun create(stockDocumentEntity: StockDocument): StockDocument {
+        return stockDocumentRepository.save(stockDocumentEntity)
+    }
+
+    fun update(id: Long, stockDocument: StockDocumentRequestDTO): StockDocument {
+        getById(id)
+        val entity = StockDocument().apply {
+            modelMapper.map(stockDocument, this)
+            this.id = id
+        }
+        return stockDocumentRepository.save(entity)
+    }
+
+    fun updateCustomerInfo(id: Long, stockDocument: StockDocumentRequestDTO): StockDocument {
+        getById(id).apply {
+            this.customerId = stockDocument.customerId
+            this.customerPhone = stockDocument.customerPhone
+            this.customerName = stockDocument.customerName
+            this.customerFulladd = stockDocument.customerFulladd
+            this.customerAddId = stockDocument.customerAddId
+            this.customerAddText = stockDocument.customerAddText
+            this.customerDob = stockDocument.customerDob
+            this.customerGender = stockDocument.customerGender
+
+        }
+        val entity = StockDocument().apply {
+            modelMapper.map(stockDocument, this)
+            this.id = id
+        }
+        return stockDocumentRepository.save(entity)
+    }
+
+    fun delete(id: Long): Long {
+        getById(id).run {
+            this.isDeleted = true
+            stockDocumentRepository.save(this)
+        }
+        return id
+    }
+
+    fun getStockDocumentPresDetailById(psdId: Long): StockDocumentPresDetailDTO {
+        val rs = StockDocumentPresDetailDTO(
+            psdId = psdId,
+        )
+        getById(psdId).run {
+            val patientInfo = getPatientInfo(this.customerId!!)
+            rs.presCode = this.code
+            rs.approverId = this.approverId
+            rs.approverName = this.approverName
+            rs.patientId = this.customerId
+            rs.patientName = this.customerName
+            rs.patientDob = this.customerDob
+            rs.patientAdmAddressId = this.customerAddId
+            rs.patientAddress = this.customerAddText
+            rs.patientFullAddress = this.customerFulladd
+            rs.genderId = this.customerGender
+            rs.patientPhoneNumber = this.customerPhone
+            rs.pid = patientInfo?.code
+        }
+        rs.stockDocumentPatients = stockDocumentPatientService.getStockDocumentPatientsByPsdId(psdId)
+        return rs
+    }
+
+    private fun getPatientInfo(patientId: Long): PatientResponseDTO? {
+        return outpatientClient.getById(patientId).data
+    }
+
+    fun export(body: ExportPresRequestDTO): StockDocument {
+        // Đổi trạng thái stock document
+        //Tru di trong bang stock quantity
+        return when (body.type) {
+            PresType.RETAIL -> getById(body.psdId).run {
+                status = StockDocumentStatus.EXPORTED
+                stockDocumentRepository.save(this)
+            }
+        }
+    }
+
+    fun declined(body: ExportPresRequestDTO): StockDocument {
+        return when (body.type) {
+            PresType.RETAIL -> getById(body.psdId).run {
+                isReceived = false
+                bookingDetailService.restoreBookingByPatientDeclined(body.psdId)
+                stockDocumentRepository.save(this)
+            }
+        }
+    }
+
+    fun unDeclined(body: ExportPresRequestDTO): StockDocument {
+        return when (body.type) {
+            PresType.RETAIL -> getById(body.psdId).run {
+                isReceived = true
+                stockDocumentRepository.save(this)
+            }
+        }
+    }
+}

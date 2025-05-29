@@ -19,6 +19,16 @@ class ServiceController(
         searchModel: SearchModel,
         pageable: Pageable = Pageable.ofSize(10)
     ): BaseResponse {
-        return BaseResponse(serviceService.search(searchModel, pageable))
+        return BaseResponse(serviceService.searchCommon(searchModel, pageable))
     }
+
+    @GetMapping("/unit")
+    fun getServicesUnit() = BaseResponse(serviceService.getServicesUnit())
+
+    @GetMapping("/price/by-group")
+    fun getServicesByGroup(groupId: Long, priceTypeId: Long, pageable: Pageable) =
+        BaseResponse(serviceService.findServicePriceByGroup(groupId, priceTypeId, pageable))
+
+    @GetMapping("/by-speciality")
+    fun getBySpeciality(speciality: Long) = BaseResponse(serviceService.getBySpeciality(speciality))
 }

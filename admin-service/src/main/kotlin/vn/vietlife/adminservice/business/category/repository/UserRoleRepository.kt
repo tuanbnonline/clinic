@@ -22,5 +22,5 @@ interface UserRoleRepository : ICategoryRepository<UserRole> {
             left join User u on c.userId = u.id and u.isDeleted = false and u.isActive = true
     """
     )
-    override fun search(searchModel: SearchModel, pageable: Pageable): Page<UserRoleDTO>
+    override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<UserRoleDTO>
 }

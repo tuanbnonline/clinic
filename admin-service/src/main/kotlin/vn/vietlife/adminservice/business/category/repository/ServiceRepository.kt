@@ -6,7 +6,9 @@ import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.response.ServiceDTO
+import vn.vietlife.adminservice.business.category.dto.response.service.ServicePriceDTO
 import vn.vietlife.adminservice.business.category.entity.Service
+import vn.vietlife.adminservice.business.protocol.dto.response.ServiceUnitDTO
 
 
 @Repository
@@ -24,6 +26,7 @@ interface ServiceRepository : ICategoryRepository<Service> {
         where (coalesce(:#{#searchModel.name},null) is null or lower(s.name) like concat('%',lower(:#{#searchModel.name}),'%'))
         and (coalesce(:#{#searchModel.code},null) is null or lower(s.code) like concat('%',lower(:#{#searchModel.code}),'%'))
         and (coalesce(:#{#searchModel.serviceGroupId},null) is null or s.serviceGroupId = :#{#searchModel.serviceGroupId})
+        and (coalesce(:#{#searchModel.isActive},null) is null or s.isActive = :#{#searchModel.isActive})
         and (coalesce(:#{#searchModel.keyword},null) is null 
                 or lower(s.name) like concat('%',lower(:#{#searchModel.keyword}),'%')
                 or lower(s.code) like concat('%',lower(:#{#searchModel.keyword}),'%')
@@ -31,5 +34,41 @@ interface ServiceRepository : ICategoryRepository<Service> {
         and s.isDeleted = false
     """
     )
-    override fun search(searchModel: SearchModel, pageable: Pageable): Page<ServiceDTO>
+    override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<ServiceDTO>
+
+    @Query(
+        """
+        SELECT new vn.vietlife.adminservice.business.category.dto.response.service.ServicePriceDTO(s.id, s.code, s.name, s.serviceGroupId, spd.price)
+        FROM Service s
+            LEFT JOIN ServiceCombo sc ON sc.id = :serviceComboId AND sc.isActive = true and sc.isDeleted = false
+            LEFT JOIN ServicePriceDetail spd ON s.id = spd.serviceId AND spd.typePriceId = sc.servicePriceType
+        WHERE s.isActive = true AND s.isDeleted = false
+    """
+    )
+    fun findServicePrice(serviceComboId: Long): List<ServicePriceDTO>
+
+    @Query(
+        """
+        SELECT new vn.vietlife.adminservice.business.protocol.dto.response.ServiceUnitDTO(s, sg, c)
+        FROM Service s
+            LEFT JOIN ServiceGroup sg on sg.id = s.serviceGroupId and sg.isActive = true and sg.isDeleted = false
+            LEFT JOIN Category c on s.unit = c.id and c.isActive = true and c.isDeleted = false
+        WHERE s.isActive = true AND s.isDeleted = false
+    """
+    )
+    fun findServicesUnit(): List<ServiceUnitDTO>
+
+    @Query(
+        """
+        SELECT new vn.vietlife.adminservice.business.category.dto.response.service.ServicePriceDTO(s.id, s.code, s.name, sg.id, spd.price)
+        FROM Service s
+            LEFT JOIN ServiceGroup sg ON sg.id = s.serviceGroupId AND sg.isActive = true AND sg.isDeleted = false
+            LEFT JOIN ServicePriceDetail spd ON s.id = spd.serviceId AND spd.typePriceId = :priceTypeId
+        WHERE s.isActive = true AND s.isDeleted = false AND (:serviceGroupId < 0 OR s.serviceGroupId = :serviceGroupId)
+        ORDER BY s.orderNum
+    """
+    )
+    fun findServicePriceByGroup(serviceGroupId: Long, priceTypeId: Long, pageable: Pageable): Page<ServicePriceDTO>
+
+    fun findBySpecialityAndIsDeletedFalseAndIsActiveTrue(specialityId: Long): List<Service>
 }

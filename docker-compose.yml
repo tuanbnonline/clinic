@@ -37,11 +37,11 @@ services:
     networks:
       - microservice-net
 
-  register-service:
+  outpatient-service:
     build:
       context: .
-      dockerfile: register-service/Dockerfile
-    container_name: register-service
+      dockerfile: outpatient-service/Dockerfile
+    container_name: outpatient-service
     ports:
       - "8000:8000"
     depends_on:
@@ -49,6 +49,34 @@ services:
     environment:
       - eureka.client.serviceUrl.defaultZone=http://eureka-server:8761/eureka/
       - minio.endpoint= http://minio:9000
+    networks:
+      - microservice-net
+
+  pharma-service:
+    build:
+      context: .
+      dockerfile: pharma-service/Dockerfile
+    container_name: pharma-service
+    ports:
+      - "8010:8010"
+    depends_on:
+      - eureka-server
+    environment:
+      - eureka.client.serviceUrl.defaultZone=http://eureka-server:8761/eureka/
+    networks:
+      - microservice-net
+
+  customer-service:
+    build:
+      context: .
+      dockerfile: customer-service/Dockerfile
+    container_name: customer-service
+    ports:
+      - "8011:8011"
+    depends_on:
+      - eureka-server
+    environment:
+      - eureka.client.serviceUrl.defaultZone=http://eureka-server:8761/eureka/
     networks:
       - microservice-net
 

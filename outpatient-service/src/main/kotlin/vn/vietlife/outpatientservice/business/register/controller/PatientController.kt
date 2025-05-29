@@ -1,0 +1,29 @@
+package vn.vietlife.outpatientservice.business.register.controller
+
+import org.springframework.data.domain.Pageable
+import org.springframework.web.bind.annotation.*
+import vn.vietlife.outpatientservice.business.register.dto.request.PatientSearchRequestDTO
+import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
+import vn.vietlife.utils.payload.BaseResponse
+
+@RestController
+@RequestMapping("/api/v1/patients")
+class PatientController(
+    val patientService: vn.vietlife.outpatientservice.business.register.service.PatientService,
+) {
+
+    @GetMapping("/{id}")
+    fun getById(@PathVariable id: Long): BaseResponse {
+        return BaseResponse(patientService.findById(id))
+    }
+
+    @PostMapping
+    fun createPatient(@RequestBody entity: PatientEntity): BaseResponse {
+        return BaseResponse(patientService.createPatient(entity))
+    }
+
+    @GetMapping
+    fun searchPatient(search: PatientSearchRequestDTO, pageable: Pageable): BaseResponse {
+        return BaseResponse(patientService.search(search, pageable))
+    }
+}

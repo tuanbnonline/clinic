@@ -27,5 +27,5 @@ interface FacilityRepository : ICategoryRepository<Facility> {
         and c.isDeleted = false
     """
     )
-    override fun search(searchModel: SearchModel, pageable: Pageable): Page<FacilityDTO>
+    override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<FacilityDTO>
 }

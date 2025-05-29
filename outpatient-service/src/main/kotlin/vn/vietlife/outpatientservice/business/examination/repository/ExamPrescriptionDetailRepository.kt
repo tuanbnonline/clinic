@@ -1,0 +1,32 @@
+package vn.vietlife.outpatientservice.business.examination.repository
+
+import org.springframework.data.jpa.repository.JpaRepository
+import org.springframework.data.jpa.repository.Query
+import vn.vietlife.outpatientservice.business.examination.dto.response.ConclusionPrescriptionDetailProjection
+import vn.vietlife.outpatientservice.business.examination.entity.ExamPrescriptionDetailEntity
+
+interface ExamPrescriptionDetailRepository : JpaRepository<ExamPrescriptionDetailEntity, Long> {
+    @Query("""
+        SELECT epd.id                  AS id,
+               epd.price_type          AS priceType,
+               pt.name                 AS priceTypeName,
+               epd.item_id             AS itemId,
+               p.name                  AS itemName,
+               epd.dosage_frequency_id AS dosageFrequencyId,
+               epd.qty_per_dosage      AS qtyPerDosage,
+               epd.unit_use            AS unitUse,
+               us.name                 AS unitUseName,
+               epd.unit_sell           AS unitSell,
+               epd.during_day          AS duringDay,
+               epd.total_qty           AS totalQty,
+               epd.route_id            AS routeId,
+               epd.guide_use_text      AS guideUseText,
+               epd.note                AS note
+        FROM hms.his_exam_prescription_detail epd
+                 LEFT JOIN system.sys_pharma p ON epd.item_id = p.id AND p.is_deleted = false AND p.is_active = true
+                 LEFT JOIN system.sys_category us ON epd.unit_use = us.id AND us.is_deleted = false AND us.is_active = true
+                 LEFT JOIN system.sys_category pt ON epd.price_type = pt.id AND pt.is_deleted = false AND pt.is_active = true
+        WHERE epd.prescription_id = :prescriptionId
+    """, nativeQuery = true)
+    fun findByPrescriptionId(prescriptionId: Long): List<ConclusionPrescriptionDetailProjection>
+}

@@ -1,0 +1,36 @@
+package vn.vietlife.pharmaservice.business.pharma.controller
+
+import org.springframework.data.domain.Pageable
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RestController
+import vn.vietlife.pharmaservice.business.pharma.constant.ENDPOINT_PREFIX
+import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchBatchesWithRemainDTO
+import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchPharmaWithRemainDTO
+import vn.vietlife.pharmaservice.business.pharma.service.StorageStockQuantityService
+import vn.vietlife.utils.payload.BaseResponse
+
+@RestController
+@RequestMapping("${ENDPOINT_PREFIX}/stock-quantities")
+class StorageStockQuantityController(
+    private val storageStockQuantityService: StorageStockQuantityService
+) {
+
+    @GetMapping
+    fun searchPharmaWithRemain(
+        search: SearchPharmaWithRemainDTO,
+        pageable: Pageable
+    ): BaseResponse {
+        return BaseResponse(storageStockQuantityService.searchPharmaWithRemain(search, pageable))
+    }
+
+    @GetMapping("/batches")
+    fun searchBatchesWithRemain(
+        search: SearchBatchesWithRemainDTO,
+        pageable: Pageable
+    ): BaseResponse {
+        return BaseResponse(storageStockQuantityService.searchBatchesWithRemain(search, pageable))
+    }
+
+
+}

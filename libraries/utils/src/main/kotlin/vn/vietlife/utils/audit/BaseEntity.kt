@@ -1,5 +1,6 @@
 package vn.vietlife.utils.audit
 
+import jakarta.persistence.Column
 import jakarta.persistence.EntityListeners
 import jakarta.persistence.MappedSuperclass
 import org.springframework.data.annotation.CreatedBy
@@ -17,13 +18,15 @@ import kotlin.random.Random
 @EntityListeners(AuditingEntityListener::class)
 abstract class BaseEntity(
     @CreatedDate
+    @Column(updatable = false)
     open var createdAt: LocalDateTime? = null,
     @CreatedBy
+    @Column(updatable = false)
     open var createdBy: String? = null,
     @LastModifiedDate
-    open var lastUpdateAt: LocalDateTime? = null,
+    open var lastUpdatedAt: LocalDateTime? = null,
     @LastModifiedBy
-    open var lastUpdateBy: String? = null,
+    open var lastUpdatedBy: String? = null,
 )
 
 @Component

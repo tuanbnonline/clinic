@@ -21,5 +21,5 @@ interface UserSiteRepository : ICategoryRepository<UserSite> {
             left join Site s on us.siteId = s.id and s.isActive=true and s.isDeleted=false
     """
     )
-    override fun search(searchModel: SearchModel, pageable: Pageable): Page<UserSiteDTO>
+    override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<UserSiteDTO>
 }

@@ -1,0 +1,26 @@
+package vn.vietlife.outpatientservice.business.register.service
+
+import jakarta.transaction.Transactional
+import org.modelmapper.ModelMapper
+import org.springframework.stereotype.Service
+import vn.vietlife.outpatientservice.business.register.dto.response.RegisterDTO
+import vn.vietlife.outpatientservice.business.register.entity.PatientRelativesEntity
+import vn.vietlife.outpatientservice.business.register.repository.PatientRelativesRepository
+
+@Service
+@Transactional
+class PatientRelativesService(
+    private val patientRelativesRepository: PatientRelativesRepository,
+    private val modelMapper: ModelMapper,
+) {
+    fun createPatientRelatives(dto: RegisterDTO, patientId: Long): PatientRelativesEntity? {
+        if (dto.moreInfo?.relFullName.isNullOrBlank()) {
+            return null
+        }
+
+        val patientRelativesEntity = PatientRelativesEntity(patientId = patientId).apply {
+            modelMapper.map(dto.moreInfo, this)
+        }
+        return patientRelativesRepository.save(patientRelativesEntity)
+    }
+}

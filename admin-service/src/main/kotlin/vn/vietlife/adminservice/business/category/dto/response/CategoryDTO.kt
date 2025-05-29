@@ -10,7 +10,7 @@ import java.time.LocalDateTime
 data class CategoryDTO(
     val createdAt: LocalDateTime? = null,
     val createdBy: String? = null,
-    val lastUpdateAt: LocalDateTime? = null,
+    val lastUpdatedAt: LocalDateTime? = null,
     val lastUpdateBy: String? = null,
     val id: Long? = null,
     val code: String? = null,
@@ -30,8 +30,8 @@ data class CategoryDTO(
     constructor(c: Category, groupName: String?, parentName: String?) : this(
         createdAt = c.createdAt,
         createdBy = c.createdBy,
-        lastUpdateAt = c.lastUpdateAt,
-        lastUpdateBy = c.lastUpdateBy,
+        lastUpdatedAt = c.lastUpdatedAt,
+        lastUpdateBy = c.lastUpdatedBy,
         id = c.id,
         code = c.code,
         name = c.name,

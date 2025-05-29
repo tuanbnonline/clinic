@@ -1,5 +1,6 @@
 package vn.vietlife.adminservice.business.category.entity
 
+import vn.vietlife.adminservice.business.protocol.entity.*
 import kotlin.reflect.KClass
 
 interface ICategory {
@@ -33,14 +34,31 @@ enum class CategoryType(val categoryClass: KClass<out ICategory>) {
     FACILITY(Facility::class),
     SITE(Site::class),
     STORAGE(Storage::class),
-    MEDICINE_TYPE(MedicineType::class),
-    MEDICINE_GROUP(MedicineGroup::class),
+    PHARMA_TYPE(PharmaType::class),
+    PHARMA_GROUP(PharmaGroup::class),
+    PHARMA_CLASS(PharmaClass::class),
+    PHARMA_CATEGORY(PharmaCategory::class),
     ACTIVE_INGREDIENT(ActiveIngredient::class),
-    MEDICINE(Medicine::class),
+    MED_ACTIVE_INGREDIENT(MedActiveIngredient::class),
+    PHARMA(Pharma::class),
+    PHARMA_PRICE(PharmaPrice::class),
     MEDICINE_ICD(MedicineIcd::class),
-    MEDICINE_INTERACTION(Medicine::class),
+    MEDICINE_INTERACTION(Pharma::class),
     ICD_CHAPTER(IcdChapter::class),
     ICD_GROUP(IcdGroup::class),
-    ICD(Icd::class)
+    ICD(Icd::class),
+    EXAM_REASON(ExamReason::class),
+
+    PROTOCOL(Protocol::class),
+    PROTOCOL_CONFIG(ProtocolConfig::class),
+    SERVICE_COMBO(ServiceCombo::class),
+    SERVICE_COMBO_DETAIL(ServiceComboDetail::class),
+    SERVICE_TEMPLATE(ServiceTemplate::class),
+    SERVICE_TEMPLATE_DETAIL(ServiceTemplateDetail::class),
+
+    SURVEY_TYPE(Icd::class),
+    SURVEY(Icd::class),
+    SURVEY_QUESTION(Icd::class),
+    SURVEY_OPTION(Icd::class),
     ;
 }

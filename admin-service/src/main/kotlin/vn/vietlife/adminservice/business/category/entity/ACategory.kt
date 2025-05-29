@@ -14,8 +14,8 @@ abstract class ACategory(
     open var code: String? = null,
     var name: String? = null,
     var description: String? = null,
-    var isActive: Boolean = true,
+    open var isActive: Boolean = true,
     override var isDeleted: Boolean = false,
-    var orderNum: Int? = 0,
+    open var orderNum: Int? = 0,
 ) : BaseEntity(), ICategoryCanDelete {
 }

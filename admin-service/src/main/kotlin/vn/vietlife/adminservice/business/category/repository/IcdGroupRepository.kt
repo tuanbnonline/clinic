@@ -4,6 +4,7 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.adminservice.business.category.dto.SearchModel
+import vn.vietlife.adminservice.business.category.dto.request.SearchIcdGroupRequestDTO
 import vn.vietlife.adminservice.business.category.dto.response.IcdGroupDTO
 import vn.vietlife.adminservice.business.category.entity.IcdGroup
 
@@ -11,12 +12,24 @@ interface IcdGroupRepository : ICategoryRepository<IcdGroup> {
 
     @Query(
         """
-        select c from IcdGroup c
+        select new vn.vietlife.adminservice.business.category.dto.response.IcdGroupDTO(c)
+        from IcdGroup c
         where (coalesce(:#{#searchModel.name},null) is null or lower(c.name) like concat('%',lower(:#{#searchModel.name}),'%'))
         and (coalesce(:#{#searchModel.code},null) is null or lower(c.code) like concat('%',lower(:#{#searchModel.code}),'%'))
         and c.isDeleted = false
     """
     )
-    override fun search(searchModel: SearchModel, pageable: Pageable): Page<IcdGroupDTO>
+    override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<IcdGroupDTO>
+
+    @Query(
+        """
+        select new vn.vietlife.adminservice.business.category.dto.response.IcdGroupDTO(c)
+        from IcdGroup c
+        where (coalesce(:#{#search.name},null) is null or lower(c.name) like concat('%',lower(:#{#search.name}),'%') )
+        and (coalesce(:#{#search.code},null) is null or c.code = :#{#search.code})
+        and c.isDeleted = false and c.isActive = true
+    """
+    )
+    fun search(search: SearchIcdGroupRequestDTO, pageable: Pageable): Page<IcdGroupDTO>
 
 }

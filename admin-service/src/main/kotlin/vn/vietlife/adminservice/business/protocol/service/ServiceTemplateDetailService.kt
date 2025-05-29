@@ -1,0 +1,57 @@
+package vn.vietlife.adminservice.business.protocol.service
+
+import com.fasterxml.jackson.databind.ObjectMapper
+import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
+import vn.vietlife.adminservice.business.category.entity.CategoryType
+import vn.vietlife.adminservice.business.category.service.ACategoryService
+import vn.vietlife.adminservice.business.protocol.dto.response.PrescribedServiceDTO
+import vn.vietlife.adminservice.business.protocol.entity.ServiceTemplate
+import vn.vietlife.adminservice.business.protocol.entity.ServiceTemplateDetail
+import vn.vietlife.adminservice.business.protocol.repository.ServiceTemplateDetailRepository
+import vn.vietlife.adminservice.business.protocol.repository.ServiceTemplateRepository
+
+@Service
+class ServiceTemplateDetailService(
+    private val serviceTemplateRepository: ServiceTemplateRepository,
+    private val serviceTemplateDetailRepository: ServiceTemplateDetailRepository,
+    objectMapper: ObjectMapper,
+) : ACategoryService<ServiceTemplate>(serviceTemplateRepository, objectMapper) {
+    override val categoryType: CategoryType
+        get() = CategoryType.SERVICE_TEMPLATE_DETAIL
+
+    fun getByTemplate(comboId: Long) = serviceTemplateDetailRepository.findByTemplate(comboId)
+
+    fun getById(id: Long) = serviceTemplateDetailRepository.findById(id)
+
+    @Transactional
+    fun saveDetails(serviceTemplateId: Long, serviceTemplateDetails: List<ServiceTemplateDetail>) {
+        val currentServiceTemplateDetails =
+            serviceTemplateDetailRepository.findByServiceTemplateIdAndIsActiveTrueAndIsDeletedFalse(serviceTemplateId)
+        currentServiceTemplateDetails.forEach {
+            it.isDeleted = true
+        }
+        serviceTemplateDetailRepository.saveAll(currentServiceTemplateDetails)
+
+        serviceTemplateDetails.forEach { serviceTemplateDetail ->
+            serviceTemplateDetail.serviceTemplateId = serviceTemplateId
+        }
+        serviceTemplateDetailRepository.saveAll(serviceTemplateDetails)
+    }
+
+    fun getPrescribedService(templateId: Long, priceTypeId: Long): List<PrescribedServiceDTO> {
+        val protocolServices = serviceTemplateDetailRepository.findPrescribedServiceByTemplate(templateId, priceTypeId)
+        return protocolServices
+            .groupBy { it.serviceId }
+            .map { (_, duplicates) ->
+                val first = duplicates.first()
+                first.copy(
+                    departmentIds = duplicates
+                        .flatMap { it.departmentIds }
+                        .filterNotNull()
+                        .distinct()
+                )
+            }
+    }
+
+}

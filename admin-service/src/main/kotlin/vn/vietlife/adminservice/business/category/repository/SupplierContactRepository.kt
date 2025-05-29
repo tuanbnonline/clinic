@@ -12,8 +12,13 @@ interface SupplierContactRepository : JpaRepository<SupplierContact, Long> {
 
     @Query(
         """
-        select sc from SupplierContact sc
+        select new vn.vietlife.adminservice.business.category.dto.response.SupplierContactDTO(sc)
+        from SupplierContact sc
+        where sc.supplierId = :#{#searchModel.supplierId}
+        and sc.isActive = true and sc.isDeleted = false
     """
     )
     fun search(searchModel: SearchSupplierRequestDTO, pageable: Pageable): Page<SupplierContactDTO>
+
+    fun deleteAllByIdNotIn(ids: List<Long>): Long
 }

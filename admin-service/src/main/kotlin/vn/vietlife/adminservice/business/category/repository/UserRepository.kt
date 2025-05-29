@@ -23,5 +23,5 @@ interface UserRepository : ICategoryRepository<User> {
         and u.isDeleted = false
     """
     )
-    override fun search(searchModel: SearchModel, pageable: Pageable): Page<UserDTO>
+    override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<UserDTO>
 }

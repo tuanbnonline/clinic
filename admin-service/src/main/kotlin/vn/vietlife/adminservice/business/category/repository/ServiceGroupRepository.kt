@@ -20,8 +20,9 @@ interface ServiceGroupRepository : ICategoryRepository<ServiceGroup> {
             left join Category c1 on sg.typeId = c1.id and c1.isActive = true and c1.isDeleted = false
         where (coalesce(:#{#searchModel.name},null) is null or lower(sg.name) like concat('%',lower(:#{#searchModel.name}),'%'))
         and (coalesce(:#{#searchModel.code},null) is null or lower(sg.code) like concat('%',lower(:#{#searchModel.code}),'%'))
+        and (coalesce(:#{#searchModel.isActive},null) is null or sg.isActive = :#{#searchModel.isActive})
         and sg.isDeleted = false
     """
     )
-    override fun search(searchModel: SearchModel, pageable: Pageable): Page<ServiceGroupDTO>
+    override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<ServiceGroupDTO>
 }

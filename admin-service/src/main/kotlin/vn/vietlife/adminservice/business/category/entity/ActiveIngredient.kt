@@ -1,13 +1,14 @@
 package vn.vietlife.adminservice.business.category.entity
 
-import jakarta.persistence.*
+import jakarta.persistence.Entity
+import jakarta.persistence.Table
 
 @Entity
 @Table(name = "sys_active_ingredient")
 class ActiveIngredient(
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    override var id: Long? = null,
-    var medicineId: Long? = null,
-    var activeIngredient: Long? = null,
-) : ICategory
+    var otherName: String? = null,
+    var mechanismAction: String? = null,
+    var sideEffects: String? = null,
+    var atcCode: String? = null,
+) : ACategory(), ICategoryCanDelete {
+}

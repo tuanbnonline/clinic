@@ -19,12 +19,17 @@ class CategoriesController(
         searchModel: SearchModel,
         pageable: Pageable = Pageable.ofSize(10)
     ): BaseResponse {
-        return BaseResponse(factory.getService(categoryName).search(searchModel, pageable))
+        return BaseResponse(factory.getService(categoryName).searchCommon(searchModel, pageable))
     }
 
     @GetMapping
     fun getAll(@PathVariable categoryName: CategoryType): BaseResponse {
         return BaseResponse(factory.getService(categoryName).findAll())
+    }
+
+    @GetMapping("/active")
+    fun getAllActive(@PathVariable categoryName: CategoryType): BaseResponse {
+        return BaseResponse(factory.getService(categoryName).findAllActive())
     }
 
     @GetMapping("/{id}")

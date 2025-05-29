@@ -4,6 +4,7 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.adminservice.business.category.dto.SearchModel
+import vn.vietlife.adminservice.business.category.dto.request.SearchActiveIngredientRequestDTO
 import vn.vietlife.adminservice.business.category.dto.response.ActiveIngredientDTO
 import vn.vietlife.adminservice.business.category.entity.ActiveIngredient
 
@@ -11,11 +12,21 @@ interface ActiveIngredientRepository : ICategoryRepository<ActiveIngredient> {
 
     @Query(
         """
-        select new vn.vietlife.adminservice.business.category.dto.response.ActiveIngredientDTO(c,'active',m.name)
+        select c
         from ActiveIngredient c
-            left join Medicine m on m.id = c.medicineId and m.isDeleted = false and m.isActive = true
     """
     )
-    override fun search(searchModel: SearchModel, pageable: Pageable): Page<ActiveIngredientDTO>
+    override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<ActiveIngredient>
+
+
+    @Query(
+        """
+        select new vn.vietlife.adminservice.business.category.dto.response.ActiveIngredientDTO(ag)
+        from ActiveIngredient ag
+        where (coalesce(:#{#search.code},null) is null or ag.code = :#{#search.code})
+        and (coalesce(:#{#search.name},null) is null or lower(ag.name) like concat('%',lower(:#{#search.name}),'%'))
+    """
+    )
+    fun search(search: SearchActiveIngredientRequestDTO, pageable: Pageable): Page<ActiveIngredientDTO>
 
 }

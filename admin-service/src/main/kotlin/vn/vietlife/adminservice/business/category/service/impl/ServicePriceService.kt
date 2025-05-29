@@ -39,7 +39,7 @@ class ServicePriceService(
     }
 
     fun searchServicePrice(dto: SearchModel, pageable: Pageable): Page<out Any>? {
-        return search(dto, pageable)
+        return searchCommon(dto, pageable)
     }
 
     fun update(id: Long, dto: ServicePriceRequestDTO): ServicePrice {
@@ -60,10 +60,11 @@ class ServicePriceService(
     }
 
     fun approve(id: Long): Boolean {
-        val approveStateId = categoryRepository.findApproveId() ?: throw CategoryNotFoundException(
-            "notFound",
-            "Can not find approve state id"
-        )
+        val approveStateId =
+            categoryRepository.findApproveId(groupCode = "PRICE_STATE") ?: throw CategoryNotFoundException(
+                "notFound",
+                "Can not find approve state id"
+            )
         //Chuyen trang thai hien tai
         findById(id).run {
             if (this.state == approveStateId) {

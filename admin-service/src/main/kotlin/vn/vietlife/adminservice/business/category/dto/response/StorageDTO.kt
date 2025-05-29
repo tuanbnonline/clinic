@@ -10,7 +10,7 @@ import java.time.LocalDateTime
 data class StorageDTO(
     var createdAt: LocalDateTime? = null,
     var createdBy: String? = null,
-    var lastUpdateAt: LocalDateTime? = null,
+    var lastUpdatedAt: LocalDateTime? = null,
     var lastUpdateBy: String? = null,
     var id: Long? = null,
     var code: String? = null,
@@ -32,8 +32,8 @@ data class StorageDTO(
     constructor(c: Storage, siteName: String?, areaName: String?, departmentName: String?) : this(
         createdAt = c.createdAt,
         createdBy = c.createdBy,
-        lastUpdateAt = c.lastUpdateAt,
-        lastUpdateBy = c.lastUpdateBy,
+        lastUpdatedAt = c.lastUpdatedAt,
+        lastUpdateBy = c.lastUpdatedBy,
         id = c.id,
         code = c.code,
         name = c.name,

@@ -1,0 +1,15 @@
+23/05/2025
+//TODO : endpoint controller chuyển sang dạng số nhiều: Trường - (admin, outpatient). Thịnh - (customer, pharma, schedule)
+
+//TODO: bổ sung exception cho từng entity (Validation, NotFound) - Thịnh
+- Enum ResponseCode: Mã service tự quy định service), 03 số sau quy định lỗi Http, ví dụ: 01404 (service Admin, not found)
+- Bổ sung annotation ở Entity quy định mã
+- Code BaseResponse (ResponseCode - mã entity), ví dụ 01404-CAT (category không tìm thấy ở service admin)
+
+//TODO: bổ sung application.yml, change port service - Trường
+
+//TODO: bổ sung đa ngôn ngữ
+
+//TODO: DTO không cần suffix DTO, nếu là request thì suffix Request, response thì là Response, projection thêm suffix Projection
+//TODO: DTO tối ưu response trả về
+//TODO: package name camelCase

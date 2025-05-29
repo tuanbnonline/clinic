@@ -24,7 +24,7 @@ class SupplierContactController(
 
     @PostMapping
     fun create(@RequestBody supplierContact: SupplierContactRequestDTO): BaseResponse {
-        return BaseResponse(service.create(supplierContact))
+        return BaseResponse(service.save(supplierContact))
     }
 
     @PutMapping("/{id}")

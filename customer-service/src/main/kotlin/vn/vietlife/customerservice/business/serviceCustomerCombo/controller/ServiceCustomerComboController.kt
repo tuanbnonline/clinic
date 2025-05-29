@@ -1,0 +1,46 @@
+package vn.vietlife.customerservice.business.serviceCustomerCombo.controller
+
+import org.springframework.data.domain.Pageable
+import org.springframework.web.bind.annotation.*
+import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.request.SearchServiceCustomerComboRequestDTO
+import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.request.ServiceCustomerComboRequestDTO
+import vn.vietlife.customerservice.business.serviceCustomerCombo.service.ServiceCustomerComboService
+import vn.vietlife.customerservice.constant.ENDPOINT_PREFIX
+import vn.vietlife.utils.payload.BaseResponse
+
+@RestController
+@RequestMapping("${ENDPOINT_PREFIX}/service-customer-combos")
+class ServiceCustomerComboController(
+    private val serviceCustomerComboService: ServiceCustomerComboService
+) {
+
+    @GetMapping
+    fun search(search: SearchServiceCustomerComboRequestDTO, pageable: Pageable): BaseResponse {
+        return BaseResponse(serviceCustomerComboService.search(search, pageable))
+    }
+
+    @GetMapping("/{id}")
+    fun getById(@PathVariable id: Long): BaseResponse {
+        return BaseResponse(serviceCustomerComboService.getById(id))
+    }
+
+    @GetMapping("/{id}/details")
+    fun getByIdDetail(@PathVariable id: Long): BaseResponse {
+        return BaseResponse(serviceCustomerComboService.getByIdDetail(id))
+    }
+
+    @PostMapping
+    fun create(@RequestBody request: ServiceCustomerComboRequestDTO): BaseResponse {
+        return BaseResponse(serviceCustomerComboService.createServiceCustomerCombo(request))
+    }
+
+    @PutMapping("/{id}")
+    fun update(@PathVariable id: Long, @RequestBody request: ServiceCustomerComboRequestDTO): BaseResponse {
+        return BaseResponse(serviceCustomerComboService.updateServiceCustomerCombo(id, request))
+    }
+
+    @DeleteMapping("/{id}")
+    fun delete(@PathVariable id: Long): BaseResponse {
+        return BaseResponse(serviceCustomerComboService.deleteById(id))
+    }
+}

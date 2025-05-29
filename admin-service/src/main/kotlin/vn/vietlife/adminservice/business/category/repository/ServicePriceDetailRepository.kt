@@ -6,9 +6,11 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
+import vn.vietlife.adminservice.business.category.dto.request.SearchPricePresRequestDTO
 import vn.vietlife.adminservice.business.category.dto.request.SearchServicePriceDetailRequestDTO
 import vn.vietlife.adminservice.business.category.dto.response.ServicePriceDetailDTO
 import vn.vietlife.adminservice.business.category.dto.response.ServicePriceDetailFullDTO
+import vn.vietlife.adminservice.business.category.entity.PharmaPriceDetail
 import vn.vietlife.adminservice.business.category.entity.ServicePriceDetail
 
 @Repository
@@ -66,6 +68,16 @@ interface ServicePriceDetailRepository : JpaRepository<ServicePriceDetail, Strin
     fun saveHistoryServicePriceDetail()
 
     fun findFirstByCspId(cspId: Long): ServicePriceDetail?
+
+    @Query(
+        """
+        select ppd
+        from PharmaPriceDetail ppd 
+            join Category c on ppd.typePriceId = c.id and c.isDeleted = false and c.isActive = true and c.code = 'GBL'
+        where (coalesce(:#{#search.siteId},null) is null or ppd.siteId = :#{#search.siteId} )
+    """
+    )
+    fun searchPricePresRetail(search: SearchPricePresRequestDTO): List<PharmaPriceDetail>
 
 
 }

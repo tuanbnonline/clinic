@@ -1,0 +1,56 @@
+package vn.vietlife.customerservice.business.serviceCustomerCombo.repository
+
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
+import org.springframework.data.jpa.repository.JpaRepository
+import org.springframework.data.jpa.repository.Query
+import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.request.SearchServiceCustomerComboRequestDTO
+import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.projection.ServiceCustomerComboProjection
+import vn.vietlife.customerservice.business.serviceCustomerCombo.entity.ServiceCustomerCombo
+
+interface ServiceCustomerComboRepository : JpaRepository<ServiceCustomerCombo, Long> {
+
+    @Query(
+        """
+        select 
+              scc.id as id,
+              p.code            as customerCode,
+               p.full_name       as customerName,
+               gender.name       as customerGender,
+               p.year_of_birth   as customerYearOfBirth,
+               p.full_address    as customerFullAdd,
+               sc.name           as comboName,
+               scc.price_sell    as priceSell,
+               e.full_name       as employeeName,
+               scc.contract_time as contractTime,
+               scc.active_time   as activeTime,
+               scc.expire_time   as expiredTime,
+               scc.is_active     as isActive,
+               :#{#search.status} as status
+        from service_customer_combo scc
+             left join his_patient p on scc.customer_id = p.id and p.is_deleted = false and p.is_active = true
+             left join system.sys_category gender
+                       on p.gender = gender.id and gender.is_deleted = false and gender.is_active = true
+             left join system.sys_service_combo sc on scc.combo_id = sc.id and sc.is_deleted = false and sc.is_active = true
+             left join system.sys_employee e on scc.employee_id = e.id and e.is_deleted = false and e.is_active = true
+         where scc.is_deleted = false
+         and (coalesce(:#{#search.patientCode},null) is null or p.code = :#{#search.patientCode} )
+         and (coalesce(:#{#search.patientName},null) is null or lower(p.full_name) like concat('%',lower(:#{#search.patientName}),'%'))
+         and (coalesce(:#{#search.employeeId},null) is null or e.id = :#{#search.employeeId} )
+         and (coalesce(:#{#search.comboName},null) is null or sc.name = :#{#search.comboName} )
+         and (coalesce(:#{#search.activeDateFrom},null) is null or scc.active_time >= :#{#search.activeDateFrom} )
+         and (coalesce(:#{#search.activeDateTo},null) is null or scc.active_time <= :#{#search.activeDateTo} )
+         and (coalesce(:#{#search.expiredDateFrom},null) is null or scc.expire_time >= :#{#search.expiredDateFrom} )
+         and (coalesce(:#{#search.expiredDateTo},null) is null or scc.expire_time <= :#{#search.expiredDateTo} )
+         and (coalesce(:#{#search.contractDateFrom},null) is null or scc.contract_time >= :#{#search.contractDateFrom} )
+         and (coalesce(:#{#search.contractDateTo},null) is null or scc.contract_time <= :#{#search.contractDateTo} )
+         and (coalesce(:#{#search.isActive},null) is null or scc.is_active = :#{#search.isActive} )
+    """, nativeQuery = true
+    )
+    fun search(search: SearchServiceCustomerComboRequestDTO, pageable: Pageable): Page<ServiceCustomerComboProjection>
+
+    fun findFirstByIdAndIsDeleted(
+        id: Long,
+        isDeleted: Boolean = false
+    ): ServiceCustomerCombo?
+}

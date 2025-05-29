@@ -5,6 +5,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import vn.vietlife.adminservice.business.category.dto.SearchModel
+import vn.vietlife.adminservice.business.category.dto.request.SearchEmployeeRequestDTO
 import vn.vietlife.adminservice.business.category.dto.response.EmployeeDTO
 import vn.vietlife.adminservice.business.category.entity.Employee
 
@@ -29,5 +30,19 @@ interface EmployeeRepository : ICategoryRepository<Employee> {
         and e.isDeleted = false
     """
     )
-    override fun search(searchModel: SearchModel, pageable: Pageable): Page<EmployeeDTO>
+    override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<EmployeeDTO>
+
+
+    @Query(
+        """
+        select e
+        from Employee e
+            left join Category c1 on c1.id = e.hrGroupId and c1.isActive = true and c1.isDeleted = false
+        where (coalesce(:#{#search.fullName},null) is null or lower(e.fullName) like concat('%',lower(:#{#search.fullName}),'%'))
+        and (coalesce(:#{#search.isActive},null) is null or e.isActive=:#{#search.isActive})
+        and (coalesce(:#{#search.hrGroupCode},null) is null or c1.code=:#{#search.hrGroupCode})
+        and e.isDeleted = false
+    """
+    )
+    fun search(search: SearchEmployeeRequestDTO, pageable: Pageable): Page<Employee>
 }

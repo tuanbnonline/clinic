@@ -1,5 +1,6 @@
 package vn.vietlife.adminservice.business.category.dto.response
 
+import vn.vietlife.adminservice.business.category.entity.IcdChapter
 import java.io.Serializable
 import java.time.LocalDateTime
 
@@ -9,7 +10,7 @@ import java.time.LocalDateTime
 data class IcdChapterDTO(
     var createdAt: LocalDateTime? = null,
     var createdBy: String? = null,
-    var lastUpdateAt: LocalDateTime? = null,
+    var lastUpdatedAt: LocalDateTime? = null,
     var lastUpdateBy: String? = null,
     var id: Long? = null,
     var code: String? = null,
@@ -20,4 +21,20 @@ data class IcdChapterDTO(
     var orderNum: Int? = 0,
     var nameEn: String? = null,
     var rangeIcdGroup: String? = null
-) : Serializable
+) : Serializable {
+    constructor(c: IcdChapter) : this(
+        createdAt = c.createdAt,
+        createdBy = c.createdBy,
+        lastUpdatedAt = c.lastUpdatedAt,
+        lastUpdateBy = c.lastUpdatedBy,
+        id = c.id,
+        code = c.code,
+        name = c.name,
+        description = c.description,
+        isActive = c.isActive,
+        isDeleted = c.isDeleted,
+        orderNum = c.orderNum,
+        nameEn = c.nameEn,
+        rangeIcdGroup = c.rangeIcdGroup,
+    )
+}
