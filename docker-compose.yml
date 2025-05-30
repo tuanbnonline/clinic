@@ -79,8 +79,6 @@ services:
       - eureka.client.serviceUrl.defaultZone=http://eureka-server:8761/eureka/
     networks:
       - microservice-net
-    volumes:
-      - gradle-cache:/home/gradle/.gradle
 
   minio:
     image: minio/minio:latest
