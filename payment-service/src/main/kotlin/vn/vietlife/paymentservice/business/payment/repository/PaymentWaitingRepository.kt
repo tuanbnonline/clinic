@@ -28,8 +28,7 @@ interface PaymentWaitingRepository : JpaRepository<Fee, Long> {
                 CASE
                     WHEN cc.id IS NOT NULL THEN 'thu gói'
                     ELSE 'thu phí dịch vụ'
-                    END          AS revenueType,
-                hp.created_at    AS createAt
+                    END          AS revenueType 
 FROM hms.his_patient hp
          LEFT JOIN hms.his_register hr ON hp.id = hr.patient_id
          LEFT JOIN hms.his_register_service hrs ON hrs.patient_id = hp.id
@@ -51,8 +50,8 @@ WHERE hp.is_deleted = false
     AND (coalesce(:#{#searchModel.customerCode},null) is null or lower(hp.code) like concat('%',lower(:#{#searchModel.customerCode}),'%')) 
     AND (coalesce(:#{#searchModel.registerCode},null) is null or lower(hr.code) like concat('%',lower(:#{#searchModel.registerCode}),'%')) 
     AND (coalesce(:#{#searchModel.customerName},null) is null or lower(hp.full_name) like concat('%',lower(:#{#searchModel.customerName}),'%'))
-    AND (coalesce(:#{#searchModel.acceptFromDate}, null) IS NULL OR hp.created_at >= TO_TIMESTAMP(:#{#searchModel.acceptFromDate}, 'YYYY-MM-DD HH24:MI:SS'))
-    AND (coalesce(:#{#searchModel.acceptToDate}, null) IS NULL OR hp.created_at <= TO_TIMESTAMP(:#{#searchModel.acceptToDate}, 'YYYY-MM-DD HH24:MI:SS'))
+    AND (coalesce(:#{#searchModel.acceptFromDate}, null) IS NULL OR hr.register_date >= TO_TIMESTAMP(:#{#searchModel.acceptFromDate}, 'YYYY-MM-DD HH24:MI:SS'))
+    AND (coalesce(:#{#searchModel.acceptToDate}, null) IS NULL OR hr.register_date <= TO_TIMESTAMP(:#{#searchModel.acceptToDate}, 'YYYY-MM-DD HH24:MI:SS'))
     AND (
         CASE
             -- Ép kiểu tham số thành TEXT để PostgreSQL có thể suy luận kiểu
