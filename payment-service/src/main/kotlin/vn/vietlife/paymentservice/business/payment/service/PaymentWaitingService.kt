@@ -13,6 +13,7 @@ class PaymentWaitingService(
 ) {
     fun search(search: PaymentWaitingRequestDTO?, pageable: Pageable): Page<PaymentWaitingResponse> {
         return paymentWaitingRepo.search(search, pageable)
-
     }
+
+    fun findByCode(code: String) = paymentWaitingRepo.findInforPatientWithPaymentByCode(code)
 }

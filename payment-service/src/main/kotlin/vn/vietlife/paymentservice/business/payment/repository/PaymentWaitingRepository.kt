@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import vn.vietlife.paymentservice.business.payment.dto.request.PaymentWaitingRequestDTO
+import vn.vietlife.paymentservice.business.payment.dto.response.PatientInforResponse
 import vn.vietlife.paymentservice.business.payment.dto.response.PaymentWaitingResponse
 import vn.vietlife.paymentservice.business.payment.entity.Fee
 
@@ -74,5 +75,20 @@ ORDER BY customerCode ASC ;
         nativeQuery = true
     )
     fun search(searchModel: PaymentWaitingRequestDTO?, pageable: Pageable): Page<PaymentWaitingResponse>
+
+    @Query(
+        """
+            SELECT distinct hr.code          AS registerCode,
+                hp.code          AS customerCode,
+                hp.full_name     AS customerName,
+                hp.year_of_birth AS yearOfBirth,
+                hr.register_date AS receptionDate,
+                hp.full_address as fullAdress
+            FROM hms.his_patient hp
+            LEFT JOIN hms.his_register hr ON hp.id = hr.patient_id
+            WHERE hp.code :customerCode
+    """, nativeQuery = true
+    )
+    fun findInforPatientWithPaymentByCode(customerCode: String): PatientInforResponse
 
 }

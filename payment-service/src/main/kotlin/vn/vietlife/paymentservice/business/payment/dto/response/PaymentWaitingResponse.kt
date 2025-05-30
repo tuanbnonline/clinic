@@ -13,3 +13,17 @@ interface PaymentWaitingResponse {
     val receptionDate: LocalDate?
     val revenueType: String?
 }
+
+interface PatientInforResponse {
+    val id: Long?
+    val registerCode: String?
+    val customerCode: String?
+    val roomDoctor: String?
+    val customerName: String?
+    val registerDate: LocalDate?
+    val diseaseName: String?
+    val dateOfBirth: String?
+    val receptionStaff: String?
+    val fullAddress: String?
+    val billingStaff: String?
+}

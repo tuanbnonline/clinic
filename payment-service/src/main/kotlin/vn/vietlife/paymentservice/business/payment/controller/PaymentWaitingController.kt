@@ -2,6 +2,7 @@ package vn.vietlife.paymentservice.business.payment.controller
 
 import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.paymentservice.business.payment.dto.request.PaymentWaitingRequestDTO
@@ -20,5 +21,8 @@ class PaymentWaitingController(
     ): BaseResponse {
         return BaseResponse(paymentWaitingService.search(search, pageable))
     }
+
+    @GetMapping("/payment-infor/code")
+    fun findByCode(code: String) = BaseResponse(paymentWaitingService.findByCode(code))
 
 }
