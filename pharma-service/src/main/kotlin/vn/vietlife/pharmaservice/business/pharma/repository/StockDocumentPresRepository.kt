@@ -5,7 +5,7 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
-import vn.vietlife.core.constant.CategoryCode
+import vn.vietlife.core.constant.StockDocPurpose
 import vn.vietlife.pharmaservice.business.pharma.dto.request.PresPatientSearchRequestDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentPresDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.PresPatientSearchProjection
@@ -51,7 +51,7 @@ interface StockDocumentPresRepository : JpaRepository<StockDocumentPres, Long> {
     fun searchPending(
         search: SearchStockDocumentPresDTO,
         pageable: Pageable,
-        retailCode: CategoryCode = CategoryCode.XBLNT,
+        retailCode: StockDocPurpose = StockDocPurpose.XBLNT,
     ): Page<StockDocumentPresPendingProjection>
 
     @Query(
@@ -75,7 +75,7 @@ interface StockDocumentPresRepository : JpaRepository<StockDocumentPres, Long> {
     fun searchByPatient(
         search: PresPatientSearchRequestDTO,
         pageable: Pageable,
-        retailCode: CategoryCode = CategoryCode.XBLNT,
+        retailCode: StockDocPurpose = StockDocPurpose.XBLNT,
     ): Page<PresPatientSearchProjection>
 
     @Query(
@@ -105,7 +105,7 @@ interface StockDocumentPresRepository : JpaRepository<StockDocumentPres, Long> {
     fun searchDispense(
         search: SearchStockDocumentPresDTO,
         pageable: Pageable,
-        retailCode: CategoryCode = CategoryCode.XBLNT,
+        retailCode: StockDocPurpose = StockDocPurpose.XBLNT,
     ): Page<StockDocumentPresPendingProjection>
 
 
@@ -136,7 +136,7 @@ interface StockDocumentPresRepository : JpaRepository<StockDocumentPres, Long> {
     fun searchDeclined(
         search: SearchStockDocumentPresDTO,
         pageable: Pageable,
-        retailCode: CategoryCode = CategoryCode.XBLNT,
+        retailCode: StockDocPurpose = StockDocPurpose.XBLNT,
     ): Page<StockDocumentPresPendingProjection>
 
 }

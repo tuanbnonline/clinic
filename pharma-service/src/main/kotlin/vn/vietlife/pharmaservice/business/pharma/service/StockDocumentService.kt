@@ -9,10 +9,10 @@ import vn.vietlife.core.config.I18n
 import vn.vietlife.pharmaservice.business.pharma.constant.PresType
 import vn.vietlife.pharmaservice.business.pharma.constant.StockDocumentStatus
 import vn.vietlife.pharmaservice.business.pharma.dto.request.ExportPresRequestDTO
-import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentDTO
+import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.StockDocumentRequestDTO
-import vn.vietlife.pharmaservice.business.pharma.dto.response.StockDocumentDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.response.StockDocumentPresDetailDTO
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentProjection
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 import vn.vietlife.pharmaservice.business.pharma.exception.StockDocumentNotFoundException
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentRepository
@@ -29,7 +29,7 @@ class StockDocumentService(
     private val i18n: I18n,
     private val outpatientClient: OutpatientClient
 ) {
-    fun search(search: SearchStockDocumentDTO, pageable: Pageable): Page<StockDocumentDTO> {
+    fun search(search: SearchStockDocumentRequest, pageable: Pageable): Page<StockDocumentProjection> {
         return stockDocumentRepository.search(search, pageable)
     }
 

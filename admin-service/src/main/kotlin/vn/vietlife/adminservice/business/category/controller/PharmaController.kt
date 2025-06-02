@@ -8,7 +8,7 @@ import vn.vietlife.adminservice.business.category.service.impl.PharmaService
 import vn.vietlife.utils.payload.BaseResponse
 
 @RestController
-@RequestMapping("/api/v1/pharma")
+@RequestMapping("/api/v1/pharmas")
 class PharmaController(
     val pharmaService: PharmaService,
 ) {
@@ -17,6 +17,10 @@ class PharmaController(
         return BaseResponse(pharmaService.search(searchModel, pageable))
     }
 
+    @GetMapping("/pharma-code")
+    fun getCodePharma(@RequestParam name: String): BaseResponse {
+        return BaseResponse(pharmaService.getPharmaCode(name))
+    }
 
     @GetMapping("/{id}")
     fun getPharmaById(@PathVariable id: Long): BaseResponse {

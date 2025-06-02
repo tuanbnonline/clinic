@@ -74,4 +74,16 @@ interface PharmaRepository : ICategoryRepository<Pharma> {
         WHERE p.id = :pharmaId
     """)
     fun getPharmaPrice(pharmaId: Long, priceType: Long): Long
+
+    @Query(
+        """
+        select upper(p.code)
+        from Pharma p
+        where upper(p.code) like concat(upper(:code),'%')
+        and p.isDeleted = false
+        order by p.code asc
+    """
+    )
+    fun getListCodeExistsByCode(code: String): List<String>
+
 }

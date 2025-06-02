@@ -6,8 +6,8 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
-import vn.vietlife.core.constant.CategoryCode
 import vn.vietlife.core.constant.CategoryGroupCode
+import vn.vietlife.core.constant.StockDocPurpose
 import vn.vietlife.pharmaservice.business.pharma.constant.PresType
 import vn.vietlife.pharmaservice.business.pharma.constant.StockDocumentStatus
 import vn.vietlife.pharmaservice.business.pharma.dto.request.*
@@ -84,7 +84,7 @@ class StockDocumentPresService(
         val purpose = adminClient.search(
             CategorySearchModel(
                 groupCode = CategoryGroupCode.STOCK_DOC_PURPOSE.code,
-                code = CategoryCode.XBLNT.code
+                code = StockDocPurpose.XBLNT.code
             ),
             pageable = PageRequest.of(0, 1)
         ).data.content.firstOrNull()
@@ -174,12 +174,13 @@ class StockDocumentPresService(
     fun searchByPatientId(patientId: Long, type: PresType): List<Long> {
         return when (type) {
             PresType.RETAIL -> stockDocumentService.search(
-                SearchStockDocumentDTO(
+                SearchStockDocumentRequest(
                     customerId = patientId,
                     isActive = true,
+                    stockDocPurpose = StockDocPurpose.XBLNT
                 ),
                 Pageable.unpaged()
-            ).content.mapNotNull { it.id }
+            ).content.mapNotNull { it.getId() }
         }
     }
 
