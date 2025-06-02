@@ -1,6 +1,7 @@
 package vn.vietlife.adminservice.business.category.dto.response
 
 import vn.vietlife.adminservice.business.category.entity.ServiceTestdetail
+import vn.vietlife.adminservice.business.category.entity.TypeData
 import java.io.Serializable
 import java.time.LocalDateTime
 
@@ -21,14 +22,18 @@ data class ServiceTestdetailDTO(
     var orderNum: Int? = 0,
     var serviceId: Long? = null,
     var serviceName: String? = null,
-    var parameterCode: String? = null,
-    var unit: String? = null,
+    var parameterId: Long? = null,
     var maleMinValue: Double? = null,
     var maleMaxValue: Double? = null,
     var femaleMinValue: Double? = null,
     var femaleMaxValue: Double? = null,
     var childMinValue: Double? = null,
-    var childMaxValue: Double? = null
+    var childMaxValue: Double? = null,
+    var typeData: TypeData? = null,
+    var splitData: Boolean? = null,
+    var generateValue: String? = null,
+    var generateValueMin: Double? = null,
+    var generateValueMax: Double? = null,
 ) : Serializable {
     constructor(c: ServiceTestdetail, serviceName: String?) : this(
         createdAt = c.createdAt,
@@ -43,8 +48,7 @@ data class ServiceTestdetailDTO(
         isDeleted = c.isDeleted,
         orderNum = c.orderNum,
         serviceId = c.serviceId,
-        parameterCode = c.parameterCode,
-        unit = c.unit,
+        parameterId = c.parameterId,
         maleMinValue = c.maleMinValue,
         maleMaxValue = c.maleMaxValue,
         femaleMinValue = c.femaleMinValue,
@@ -52,5 +56,10 @@ data class ServiceTestdetailDTO(
         childMinValue = c.childMinValue,
         childMaxValue = c.childMaxValue,
         serviceName = serviceName,
+        typeData = c.typeData,
+        splitData = c.splitData,
+        generateValue = c.generateValue,
+        generateValueMin = c.generateValueMin,
+        generateValueMax = c.generateValueMax,
     )
 }
