@@ -7,7 +7,7 @@ import org.springframework.data.jpa.repository.Query
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterSearchModel
 import vn.vietlife.outpatientservice.business.register.dto.response.IOutpatientVisit
 import vn.vietlife.outpatientservice.business.register.dto.response.RegisterCategoryDTO
-import vn.vietlife.outpatientservice.business.register.dto.response.RegisterResponse
+import vn.vietlife.outpatientservice.business.register.dto.response.RegisterProjection
 import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
 
 
@@ -16,6 +16,7 @@ interface RegisterRepository : JpaRepository<RegisterEntity, Long> {
     @Query(
         """
         select 
+            r.id as id,
             r.code as registerCode,
             p.code as patientCode,
             p.full_name as fullName,
@@ -44,7 +45,7 @@ interface RegisterRepository : JpaRepository<RegisterEntity, Long> {
     fun search(
         searchModel: RegisterSearchModel,
         pageable: Pageable
-    ): Page<RegisterResponse>
+    ): Page<RegisterProjection>
 
     fun findByCodeLikeIgnoreCase(code: String): List<RegisterCategoryDTO>
     fun findByCode(code: String): RegisterCategoryDTO

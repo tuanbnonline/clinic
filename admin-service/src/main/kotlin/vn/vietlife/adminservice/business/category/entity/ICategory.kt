@@ -15,7 +15,7 @@ enum class CategoryType(val categoryClass: KClass<out ICategory>) {
     SERVICE_GROUP(ServiceGroup::class),
     SERVICE(Service::class),
     SERVICE_PRICE(ServicePrice::class),
-    SERVICE_TESTDETAIL(ServiceTestdetail::class),
+    SERVICE_REF_RANGE(ServiceRefRange::class),
     EMPLOYEE(Employee::class),
     EMPLOYEE_SPECIALTY(EmployeeSpecialty::class),
 

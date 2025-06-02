@@ -7,7 +7,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.core.config.I18n
 import vn.vietlife.outpatientservice.business.register.dto.request.PatientSearchRequestDTO
-import vn.vietlife.outpatientservice.business.register.dto.response.RegisterDTO
+import vn.vietlife.outpatientservice.business.register.dto.request.RegisterDTO
 import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
 import vn.vietlife.outpatientservice.business.register.exception.PatientNotFoundException
 import vn.vietlife.outpatientservice.business.register.repository.PatientRepository
@@ -30,7 +30,17 @@ class PatientService(
             code = generateCode()
             id = null
             yearOfBirth = dto.primary?.dateOfBirth?.year
-            fullAddress = dto.primary?.addressHC + dto.primary?.address
+            assignDivisionByDivisionId(this)
+        }
+        return patientRepository.save(patientEntity)
+    }
+
+    fun updatePatient(id: Long, dto: RegisterDTO): PatientEntity {
+        val patientEntity = PatientEntity().apply {
+            modelMapper.map(dto.primary, this)
+            this.id = id
+            yearOfBirth = this.dateOfBirth?.year
+            assignDivisionByDivisionId(this)
         }
         return patientRepository.save(patientEntity)
     }

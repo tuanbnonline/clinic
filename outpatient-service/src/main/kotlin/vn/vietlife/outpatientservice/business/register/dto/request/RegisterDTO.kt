@@ -1,4 +1,4 @@
-package vn.vietlife.outpatientservice.business.register.dto.response
+package vn.vietlife.outpatientservice.business.register.dto.request
 
 import org.springframework.web.multipart.MultipartFile
 import java.io.Serializable

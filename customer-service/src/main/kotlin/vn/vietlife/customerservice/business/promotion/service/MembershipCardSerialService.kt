@@ -8,7 +8,7 @@ import org.springframework.stereotype.Service
 import vn.vietlife.customerservice.business.promotion.dto.projection.MembershipSerialProjection
 import vn.vietlife.customerservice.business.promotion.dto.request.AssignCustomerSerialRequest
 import vn.vietlife.customerservice.business.promotion.dto.request.MembershipCardSerialRequest
-import vn.vietlife.customerservice.business.promotion.dto.request.SearchVoucherSerialRequest
+import vn.vietlife.customerservice.business.promotion.dto.request.SearchCardSerialRequest
 import vn.vietlife.customerservice.business.promotion.entity.MembershipCard
 import vn.vietlife.customerservice.business.promotion.entity.MembershipSerial
 import vn.vietlife.customerservice.business.promotion.exception.MembershipCardNotFoundException
@@ -52,7 +52,7 @@ class MembershipCardSerialService(
         return "${card.code}_${order}"
     }
 
-    fun search(search: SearchVoucherSerialRequest, pageable: Pageable): Page<MembershipSerialProjection> {
+    fun search(search: SearchCardSerialRequest, pageable: Pageable): Page<MembershipSerialProjection> {
         return repository.search(search, pageable)
     }
 

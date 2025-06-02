@@ -5,9 +5,9 @@ import jakarta.persistence.Table
 
 @Entity
 @Table(
-    name = "sys_service_testdetail",
+    name = "sys_service_ref_range",
 )
-class ServiceTestdetail(
+class ServiceRefRange(
     var serviceId: Long? = null,
     var parameterId: Long? = null,
     var typeData: TypeData? = null,

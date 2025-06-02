@@ -21,6 +21,10 @@ class PharmaService(
 
     @Value(value = "\${pharma.name.min-length}")
     val nameMinLength: Int? = null
+    override fun validateCreate(entity: Pharma): Boolean {
+        repository.existsByCodeAndIsActiveTrueAndIsDeletedFalse(entity.code!!)
+        return super.validateCreate(entity)
+    }
 
     fun search(searchModel: SearchPharmaRequestDTO, pageable: Pageable): Page<PharmaDTO> {
         return repository.search(searchModel, pageable)

@@ -14,6 +14,8 @@ interface PromotionProgramRepository : JpaRepository<PromotionProgram, Long> {
         """
         select new vn.vietlife.customerservice.business.promotion.dto.response.PromotionProgramDTO(pp)
         from PromotionProgram pp
+        where (coalesce(:#{#search.programName},null) is null or lower(pp.name) like concat('%',lower(:#{#search.programName}),'%'))
+        and (coalesce(:#{#search.status},null) is null or pp.isActive = :#{#search.status})
     """
     )
     fun search(search: SearchPromotionProgramDTO, pageable: Pageable): Page<PromotionProgramDTO>

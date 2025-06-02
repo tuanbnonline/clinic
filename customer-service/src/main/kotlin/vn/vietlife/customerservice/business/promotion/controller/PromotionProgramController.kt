@@ -18,6 +18,11 @@ class PromotionProgramController(
         return BaseResponse(promotionProgramService.search(search, pageable))
     }
 
+    @GetMapping("/search-detail")
+    fun searchAllDetail(search: SearchPromotionProgramDTO, pageable: Pageable): BaseResponse {
+        return BaseResponse(promotionProgramService.searchAllDetail(search, pageable))
+    }
+
     @GetMapping("/{id}")
     fun getById(@PathVariable id: Long): BaseResponse {
         return BaseResponse(promotionProgramService.getById(id))

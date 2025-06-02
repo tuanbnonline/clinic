@@ -1,14 +1,14 @@
 package vn.vietlife.adminservice.business.category.dto.response
 
-import vn.vietlife.adminservice.business.category.entity.ServiceTestdetail
+import vn.vietlife.adminservice.business.category.entity.ServiceRefRange
 import vn.vietlife.adminservice.business.category.entity.TypeData
 import java.io.Serializable
 import java.time.LocalDateTime
 
 /**
- * DTO for {@link vn.vietlife.adminservice.business.category.entity.ServiceTestdetail}
+ * DTO for {@link vn.vietlife.adminservice.business.category.entity.ServiceRefRange}
  */
-data class ServiceTestdetailDTO(
+data class ServiceRefRangeDTO(
     var createdAt: LocalDateTime? = null,
     var createdBy: String? = null,
     var lastUpdatedAt: LocalDateTime? = null,
@@ -35,7 +35,7 @@ data class ServiceTestdetailDTO(
     var generateValueMin: Double? = null,
     var generateValueMax: Double? = null,
 ) : Serializable {
-    constructor(c: ServiceTestdetail, serviceName: String?) : this(
+    constructor(c: ServiceRefRange, serviceName: String?) : this(
         createdAt = c.createdAt,
         createdBy = c.createdBy,
         lastUpdatedAt = c.lastUpdatedAt,
