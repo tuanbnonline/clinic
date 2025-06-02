@@ -33,7 +33,7 @@ class RegisterController(
 
     @GetMapping("/{id}/details")
     fun getByIdDetail(@PathVariable id: Long): BaseResponse {
-        return BaseResponse(registerService.getByIdDetail())
+        return BaseResponse(registerService.getByIdDetail(id))
     }
 
     @GetMapping("/filter/code")

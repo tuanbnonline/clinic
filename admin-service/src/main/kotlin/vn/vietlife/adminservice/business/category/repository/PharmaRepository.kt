@@ -3,6 +3,7 @@ package vn.vietlife.adminservice.business.category.repository
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.Query
+import org.springframework.data.repository.query.Param
 import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.request.SearchPharmaRequestDTO
 import vn.vietlife.adminservice.business.category.dto.response.PharmaDTO
@@ -87,10 +88,15 @@ interface PharmaRepository : ICategoryRepository<Pharma> {
     """
     )
     fun getListCodeExistsByCode(code: String): List<String>
-    fun existsByCodeAndIsActiveTrueAndIsDeletedFalse(
-        code: String,
-        active: Boolean = true,
-        deleted: Boolean = false
-    ): Boolean
 
+    @Query(
+        """select (count(p) > 0) from Pharma p
+            where p.code = :code and p.isActive = :isActive and p.isDeleted = :isDeleted
+        """
+    )
+    fun existsByCodeAndIsActiveAndIsDeleted(
+        @Param("code") code: String,
+        @Param("isActive") isActive: Boolean = true,
+        @Param("isDeleted") isDeleted: Boolean = false,
+    ): Boolean
 }

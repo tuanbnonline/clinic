@@ -27,17 +27,17 @@ class ServiceCustomerComboService(
     fun search(search: SearchServiceCustomerComboRequestDTO, pageable: Pageable): Page<ServiceCustomerComboProjection> {
         when (search.status) {
             ServiceCustomerComboStatus.NEW -> {
-                //Lay nhung ban ghi chua den ngay hieu luc
+                //Lay nhung ban ghi chua den ngay hieu luc hay ngay hom nay nho hon ngay hieu luc
                 search.isActive = false
             }
 
             ServiceCustomerComboStatus.EFFECTIVE -> {
-                //Lay nhung ban ghi chua dang trong ngay hieu luc
+                //Lay nhung ban ghi chua dang trong ngay hieu luc hay hom nay lon hon ngay hieu luc va nho hon ngay het han
                 search.isActive = true
             }
 
             ServiceCustomerComboStatus.EXPIRED -> {
-                //Lay nhung ban ghi chua qua ngay hieu luc <=> isActive = false
+                //Lay nhung ban ghi da qua ngay hieu luc hay ngay hom nay da qua ngay het hieu luc
                 search.isActive = false
             }
 
@@ -64,7 +64,7 @@ class ServiceCustomerComboService(
 
     fun createServiceCustomerCombo(request: ServiceCustomerComboRequestDTO): ServiceCustomerCombo {
         return if (request.customerId == null) {
-            //Tao moi khac hang
+            //Tao moi khach hang
             val patient = createPatient(request)
             repository.save(modelMapper.map(request, ServiceCustomerCombo::class.java).apply {
                 this.customerId = patient?.id!!

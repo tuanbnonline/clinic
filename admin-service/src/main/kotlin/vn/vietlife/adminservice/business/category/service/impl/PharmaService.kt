@@ -22,7 +22,7 @@ class PharmaService(
     @Value(value = "\${pharma.name.min-length}")
     val nameMinLength: Int? = null
     override fun validateCreate(entity: Pharma): Boolean {
-        repository.existsByCodeAndIsActiveTrueAndIsDeletedFalse(entity.code!!)
+        repository.existsByCodeAndIsActiveAndIsDeleted(entity.code!!)
         return super.validateCreate(entity)
     }
 

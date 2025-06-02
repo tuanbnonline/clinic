@@ -35,6 +35,7 @@ interface ServiceCustomerComboRepository : JpaRepository<ServiceCustomerCombo, L
              left join system.sys_employee e on scc.employee_id = e.id and e.is_deleted = false and e.is_active = true
          where scc.is_deleted = false
          and (coalesce(:#{#search.patientCode},null) is null or p.code = :#{#search.patientCode} )
+         and (coalesce(:#{#search.patientId},null) is null or scc.customer_id = :#{#search.patientId} )
          and (coalesce(:#{#search.patientName},null) is null or lower(p.full_name) like concat('%',lower(:#{#search.patientName}),'%'))
          and (coalesce(:#{#search.employeeId},null) is null or e.id = :#{#search.employeeId} )
          and (coalesce(:#{#search.comboName},null) is null or sc.name = :#{#search.comboName} )
@@ -45,6 +46,15 @@ interface ServiceCustomerComboRepository : JpaRepository<ServiceCustomerCombo, L
          and (coalesce(:#{#search.contractDateFrom},null) is null or scc.contract_time >= :#{#search.contractDateFrom} )
          and (coalesce(:#{#search.contractDateTo},null) is null or scc.contract_time <= :#{#search.contractDateTo} )
          and (coalesce(:#{#search.isActive},null) is null or scc.is_active = :#{#search.isActive} )
+         and (coalesce(:#{#search.status},null) is null or (
+                                case when :#{#search.status} = 0 then CURRENT_TIMESTAMP <scc.active_time or scc.active_time is null
+                                    when :#{#search.status} = 2 then scc.expire_time <=CURRENT_TIMESTAMP or scc.expire_time is null
+                                    when :#{#search.status} = 1 then (CURRENT_TIMESTAMP >=scc.active_time or scc.active_time is null) 
+                                            and (CURRENT_TIMESTAMP <= scc.expire_time or scc.expire_time is null)
+                                    else false
+                                end 
+                                )
+             )
     """, nativeQuery = true
     )
     fun search(search: SearchServiceCustomerComboRequestDTO, pageable: Pageable): Page<ServiceCustomerComboProjection>
