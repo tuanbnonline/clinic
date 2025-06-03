@@ -17,7 +17,7 @@ import vn.vietlife.customerservice.business.serviceCustomerCombo.repository.Serv
 import vn.vietlife.utils.feign.AdminClient
 import vn.vietlife.utils.feign.OutpatientClient
 import vn.vietlife.utils.feign.dto.request.CreatePatientDTO
-import vn.vietlife.utils.feign.dto.request.PatientResponseDTO
+import vn.vietlife.utils.feign.dto.response.PatientResponseDTO
 import java.time.LocalDateTime
 
 @Service

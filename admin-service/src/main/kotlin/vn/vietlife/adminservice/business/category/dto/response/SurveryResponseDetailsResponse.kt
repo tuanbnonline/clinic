@@ -4,6 +4,7 @@ import vn.vietlife.adminservice.business.category.entity.SurveyAnswer
 import vn.vietlife.adminservice.business.category.entity.SurveyOption
 import vn.vietlife.adminservice.business.category.entity.SurveyQuestion
 import vn.vietlife.adminservice.business.category.entity.SurveyQuestion.QuestionType
+import vn.vietlife.utils.feign.dto.response.PatientFeignResponse
 
 data class SurveyResponseDetailsResponse(
     val customerName: String? = null,
@@ -11,7 +12,8 @@ data class SurveyResponseDetailsResponse(
     val surveyId: Long? = null,
     val surveyName: String? = null,
     var isConfirmed: Boolean? = null,
-    val details: List<SurveyAnswerResponse>? = null
+    val details: List<SurveyAnswerResponse>? = null,
+    val linkedCustomer: PatientFeignResponse? = null,
 )
 
 data class SurveyAnswerResponse(
