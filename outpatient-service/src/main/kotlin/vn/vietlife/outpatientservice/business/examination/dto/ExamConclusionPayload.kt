@@ -1,0 +1,69 @@
+package vn.vietlife.outpatientservice.business.examination.dto
+
+import vn.vietlife.outpatientservice.business.examination.dto.request.ConclusionPrescriptionRequest
+import vn.vietlife.outpatientservice.business.examination.dto.request.ExamConclusionRequest
+import vn.vietlife.outpatientservice.business.examination.dto.response.ConclusionPrescriptionResponse
+import vn.vietlife.outpatientservice.business.examination.dto.response.ExamConclusionResponse
+import vn.vietlife.outpatientservice.business.examination.dto.response.ExamIcdDTO
+import vn.vietlife.outpatientservice.business.examination.entity.ExamConclusionEntity
+import java.time.LocalDate
+
+open class ExamConclusionPayload(
+    var id: Long? = null,
+    var definitiveDiagnosis: String? = null,
+    var treatmentConsultation: String? = null,
+    var treatmentConclusion: String? = null,
+    var appointment: Boolean? = null,
+    var appointmentDate: LocalDate? = null,
+    var treatmentPlan: Long? = null,
+    var inpDept: Long? = null,
+    var hospitalId: Long? = null,
+    var icds: List<ExamIcdDTO>? = ArrayList(),
+) {
+    constructor(examConclusion: ExamConclusionEntity, icds: List<ExamIcdDTO>?) : this(
+        id = examConclusion.id,
+        definitiveDiagnosis = examConclusion.definitiveDiagnosis,
+        treatmentConsultation = examConclusion.treatmentConsultation,
+        treatmentConclusion = examConclusion.treatmentConclusion,
+        appointment = examConclusion.appointment,
+        appointmentDate = examConclusion.appointmentDate,
+        treatmentPlan = examConclusion.treatmentPlan,
+        inpDept = examConclusion.inpDept,
+        hospitalId = examConclusion.hospitalId,
+        icds
+    )
+}
+
+fun ExamConclusionPayload.toResponse(
+    prescription: ConclusionPrescriptionResponse? = null
+): ExamConclusionResponse {
+    val response = ExamConclusionResponse(prescription)
+    response.id = this.id
+    response.definitiveDiagnosis = this.definitiveDiagnosis
+    response.treatmentConsultation = this.treatmentConsultation
+    response.treatmentConclusion = this.treatmentConclusion
+    response.appointment = this.appointment
+    response.appointmentDate = this.appointmentDate
+    response.treatmentPlan = this.treatmentPlan
+    response.inpDept = this.inpDept
+    response.hospitalId = this.hospitalId
+    response.icds = this.icds
+    return response
+}
+
+fun ExamConclusionPayload.toRequest(
+    prescription: ConclusionPrescriptionRequest? = null
+): ExamConclusionRequest {
+    val request = ExamConclusionRequest(prescription)
+    request.id = this.id
+    request.definitiveDiagnosis = this.definitiveDiagnosis
+    request.treatmentConsultation = this.treatmentConsultation
+    request.treatmentConclusion = this.treatmentConclusion
+    request.appointment = this.appointment
+    request.appointmentDate = this.appointmentDate
+    request.treatmentPlan = this.treatmentPlan
+    request.inpDept = this.inpDept
+    request.hospitalId = this.hospitalId
+    request.icds = this.icds
+    return request
+}

@@ -1,6 +1,5 @@
 package vn.vietlife.adminservice.business.category.repository
 
-import com.fasterxml.jackson.databind.ObjectMapper
 import org.springframework.data.domain.Example
 import org.springframework.data.domain.ExampleMatcher
 import org.springframework.data.domain.Sort
@@ -10,9 +9,11 @@ import vn.vietlife.adminservice.business.category.entity.ICategory
 import kotlin.reflect.KClass
 
 fun <T : ICategory, R> JpaRepository<T, *>.findAllActive(
-    clazz: KClass<out ICategory>, objectMapper: ObjectMapper,
-    dtoClass: Class<R>
+    clazz: KClass<out ICategory>,
+    dtoClass: Class<R>,
+    objectMapper: ((T) -> R)
 ): List<R> {
+    @Suppress("UNCHECKED_CAST")
     val typedClass = clazz.java as Class<T>
     val probe = typedClass.getDeclaredConstructor().newInstance()
 
@@ -28,7 +29,9 @@ fun <T : ICategory, R> JpaRepository<T, *>.findAllActive(
             )
     )
 
-    return this.findBy(example) { q: FluentQuery.FetchableFluentQuery<T> ->
+    val results = this.findBy(example) { q: FluentQuery.FetchableFluentQuery<T> ->
         q.sortBy(Sort.by(Sort.Direction.ASC, "orderNum")).all()
-    }.map { objectMapper.convertValue(it, dtoClass) }
+    }
+
+    return results.map { entity -> objectMapper.invoke(entity) }
 }

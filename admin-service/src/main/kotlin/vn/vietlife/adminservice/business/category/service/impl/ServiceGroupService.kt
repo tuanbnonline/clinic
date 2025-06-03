@@ -9,10 +9,11 @@ import vn.vietlife.adminservice.business.category.service.ACategoryService
 
 @Service
 class ServiceGroupService(
-    repository: ServiceGroupRepository,
+    override val repository: ServiceGroupRepository,
     objectMapper: ObjectMapper
 ) : ACategoryService<ServiceGroup>(repository, objectMapper) {
     override val categoryType: CategoryType
         get() = CategoryType.SERVICE_GROUP
 
+    fun getGroupTypeName(groupId: Long) = repository.getGroupTypeName(groupId) ?: ""
 }

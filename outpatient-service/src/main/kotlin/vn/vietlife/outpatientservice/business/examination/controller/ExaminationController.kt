@@ -1,9 +1,11 @@
 package vn.vietlife.outpatientservice.business.examination.controller
 
 import org.springframework.web.bind.annotation.*
-import vn.vietlife.outpatientservice.business.examination.dto.response.ExamConclusionDTO
+import vn.vietlife.outpatientservice.business.examination.dto.request.ExamConclusionRequest
+import vn.vietlife.outpatientservice.business.examination.dto.response.ExamNursingResponse
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamOverviewDTO
 import vn.vietlife.outpatientservice.business.examination.service.ExamConclusionService
+import vn.vietlife.outpatientservice.business.examination.service.ExamNursingService
 import vn.vietlife.outpatientservice.business.examination.service.ExamOverviewService
 import vn.vietlife.outpatientservice.business.examination.service.ExamService
 import vn.vietlife.outpatientservice.business.register.dto.request.PrescribedService
@@ -18,7 +20,8 @@ class ExaminationController(
     private val registerServiceService: RegisterServiceService,
     private val examService: ExamService,
     private val examOverviewService: ExamOverviewService,
-    private val examConclusionService: ExamConclusionService
+    private val examConclusionService: ExamConclusionService,
+    private val examNursingService: ExamNursingService
 ) {
 
     @GetMapping("/search")
@@ -31,38 +34,54 @@ class ExaminationController(
         return BaseResponse(registerService.findOutpatientVisitByCode(registerCode))
     }
 
-    @GetMapping("/overview")
-    fun getOverview(examId: Long): BaseResponse {
+    @GetMapping("/{examId}/overview")
+    fun getOverview(@PathVariable examId: Long): BaseResponse {
         return BaseResponse(examOverviewService.findByExam(examId))
     }
 
-    @PostMapping("/overview")
-    fun saveOverview(examId: Long, @RequestBody examOverview: ExamOverviewDTO): BaseResponse {
+    @PostMapping("/{examId}/overview")
+    fun saveOverview(@PathVariable examId: Long, @RequestBody examOverview: ExamOverviewDTO): BaseResponse {
         return BaseResponse(examOverviewService.saveOverview(examId, examOverview))
     }
 
-    @GetMapping("/conclusion")
-    fun getConclusion(examId: Long): BaseResponse {
+    @GetMapping("/{examId}/conclusion")
+    fun getConclusion(@PathVariable examId: Long): BaseResponse {
         return BaseResponse(examConclusionService.findByExam(examId))
     }
 
-    @PostMapping("/conclusion")
-    fun saveConclusion(examId: Long, @RequestBody examConclusion: ExamConclusionDTO): BaseResponse {
-        return BaseResponse(examConclusionService.saveConclusion(examId, examConclusion))
+    @PostMapping("/{examId}/conclusion")
+    fun saveConclusion(
+        @PathVariable examId: Long,
+        @RequestBody examConclusionRequest: ExamConclusionRequest
+    ): BaseResponse {
+        return BaseResponse(examConclusionService.saveConclusion(examId, examConclusionRequest))
     }
 
-    @PostMapping("/prescribed")
+    @PostMapping("/{examId}/prescribed")
     fun savePrescribedServices(
         registerId: Long,
-        examId: Long,
+        @PathVariable examId: Long,
         @RequestBody prescribedServices: List<PrescribedService>
     ): BaseResponse {
         return BaseResponse(registerServiceService.savePrescribedServices(registerId, examId, prescribedServices))
     }
 
-    @GetMapping("/prescribed")
-    fun getPrescribedServices(registerId: Long, examId: Long): BaseResponse {
+    @GetMapping("/{examId}/prescribed")
+    fun getPrescribedServices(registerId: Long, @PathVariable examId: Long): BaseResponse {
         return BaseResponse(registerServiceService.getPrescribedServices(registerId, examId))
     }
 
+    @GetMapping("/{examId}/nursing")
+    fun getNursing(@PathVariable examId: Long): BaseResponse {
+        return BaseResponse(examNursingService.getNursing(examId))
+    }
+
+    @PostMapping("/{examId}/nursing")
+    fun saveNursing(
+        @PathVariable examId: Long,
+        registerId: Long,
+        @RequestBody examNursingResponse: ExamNursingResponse
+    ): BaseResponse {
+        return BaseResponse(examNursingService.saveNursing(registerId, examId, examNursingResponse))
+    }
 }

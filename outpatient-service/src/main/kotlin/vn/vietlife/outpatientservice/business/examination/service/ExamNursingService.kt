@@ -1,0 +1,85 @@
+package vn.vietlife.outpatientservice.business.examination.service
+
+import org.modelmapper.ModelMapper
+import org.springframework.stereotype.Service
+import vn.vietlife.outpatientservice.business.examination.dto.response.ExamNursingDetailResponse
+import vn.vietlife.outpatientservice.business.examination.dto.response.ExamNursingPrescriptionResponse
+import vn.vietlife.outpatientservice.business.examination.dto.response.ExamNursingResponse
+import vn.vietlife.outpatientservice.business.examination.entity.ExamNursingDetailEntity
+import vn.vietlife.outpatientservice.business.examination.entity.ExamNursingEntity
+import vn.vietlife.outpatientservice.business.examination.entity.ExamNursingPrescriptionEntity
+import vn.vietlife.outpatientservice.business.examination.repository.ExamNursingDetailRepository
+import vn.vietlife.outpatientservice.business.examination.repository.ExamNursingPrescriptionRepository
+import vn.vietlife.outpatientservice.business.examination.repository.ExamNursingRepository
+
+@Service
+class ExamNursingService(
+    val examNursingRepository: ExamNursingRepository,
+    val examNursingDetailRepository: ExamNursingDetailRepository,
+    val examNursingPrescriptionRepository: ExamNursingPrescriptionRepository,
+    val modelMapper: ModelMapper
+) {
+    fun getNursing(examId: Long): ExamNursingResponse? {
+        val nursing = examNursingRepository.findByExamId(examId)
+        if (nursing != null) {
+            val nursingResponse = modelMapper.map(nursing, ExamNursingResponse::class.java)
+            val detail = examNursingDetailRepository.findByExamNursingId(nursing.id!!)
+            if (detail.isNotEmpty()) {
+                val detailResponses = ArrayList<ExamNursingDetailResponse>()
+                detail.forEach {
+                    val detailResponse = modelMapper.map(it, ExamNursingDetailResponse::class.java)
+
+                    val prescription = examNursingPrescriptionRepository.findByExamNursingDetailIdWithPharma(it.id!!)
+                    if (prescription.isNotEmpty()) {
+                        detailResponse.prescription = prescription.map { pre ->
+                            modelMapper.map(
+                                pre,
+                                ExamNursingPrescriptionResponse::class.java
+                            )
+                        }
+                    }
+                    detailResponses.add(detailResponse)
+                }
+                nursingResponse.detail = detailResponses
+            }
+
+            return nursingResponse
+        }
+        return null
+    }
+
+    fun getNursingDetail(nursingId: Long) = examNursingDetailRepository.findByExamNursingId(nursingId)
+
+    fun getNursingPrescription(detailId: Long) = examNursingPrescriptionRepository.findByExamNursingDetailId(detailId)
+
+    fun saveNursing(registerId: Long, examId: Long, examNursing: ExamNursingResponse) {
+        val savedNursing = examNursingRepository.findByExamId(examId);
+        var nursing = ExamNursingEntity(registerId, examId, examNursing)
+        if (savedNursing != null) {
+            nursing.id = savedNursing.id
+        }
+        nursing = examNursingRepository.save(nursing)
+
+        val details = getNursingDetail(nursing.id!!)
+        details.forEach {
+            examNursingPrescriptionRepository.deleteAll(getNursingPrescription(it.id!!))
+        }
+        examNursingDetailRepository.deleteAll(details)
+
+        examNursing.detail.map detail@{
+            var detail = modelMapper.map(it, ExamNursingDetailEntity::class.java)
+            detail.examNursingId = nursing.id
+            detail = examNursingDetailRepository.save(detail)
+
+            val prescriptionEntities = it.prescription.map prescription@{
+                val prescription = modelMapper.map(it, ExamNursingPrescriptionEntity::class.java)
+                prescription.examNursingDetailId = detail.id
+                return@prescription prescription
+            }
+
+            examNursingPrescriptionRepository.saveAll(prescriptionEntities)
+
+            return@detail detail
+        }
+    }
+}

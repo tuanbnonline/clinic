@@ -8,7 +8,7 @@ class MembershipCardServices(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,
-    var memcardId: Long? = null,
+    var memcardCode: String? = null,
     var serviceId: Long? = null,
 ) {
 }

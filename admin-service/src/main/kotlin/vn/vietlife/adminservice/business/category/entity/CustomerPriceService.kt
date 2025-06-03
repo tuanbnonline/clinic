@@ -10,4 +10,5 @@ class CustomerPriceService(
     override var id: Long? = null,
     var customerType: Long? = null,
     var priceType: Long? = null,
+    var isDefault: Boolean? = null,
 ) : ICategory

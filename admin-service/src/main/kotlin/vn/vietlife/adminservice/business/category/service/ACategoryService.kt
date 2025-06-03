@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service
 import vn.vietlife.adminservice.business.category.dto.BaseCategory
 import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.entity.CategoryType
+import vn.vietlife.adminservice.business.category.entity.Employee
 import vn.vietlife.adminservice.business.category.entity.ICategory
 import vn.vietlife.adminservice.business.category.entity.ICategoryCanDelete
 import vn.vietlife.adminservice.business.category.exception.CategoryNotFoundException
@@ -35,9 +36,14 @@ abstract class ACategoryService<T : ICategory>(
 
     fun findAllActive(): List<BaseCategory> = repository.findAllActive(
         categoryType.categoryClass,
-        objectMapper,
         BaseCategory::class.java
-    )
+    ) { entity ->
+        if (Employee::class.java.isAssignableFrom(categoryType.categoryClass.java)) {
+            BaseCategory(entity as Employee)
+        } else {
+            objectMapper.convertValue(entity, BaseCategory::class.java)
+        }
+    }
 
     fun findById(id: Long): T {
         if (!validateFindById(id)) throw CategoryValidateException("notValidate", "Not validate")

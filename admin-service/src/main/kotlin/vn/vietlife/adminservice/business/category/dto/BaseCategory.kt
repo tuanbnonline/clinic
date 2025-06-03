@@ -1,6 +1,7 @@
 package vn.vietlife.adminservice.business.category.dto
 
 import vn.vietlife.adminservice.business.category.entity.Category
+import vn.vietlife.adminservice.business.category.entity.Employee
 
 class BaseCategory(
     val id: Long? = null,
@@ -23,5 +24,12 @@ class BaseCategory(
         parentId = category.parentId,
 
         groupId = category.groupId,
+    )
+
+    constructor(employee: Employee) : this(
+        id = employee.id,
+        code = employee.code,
+        name = employee.fullName,
+        orderNum = employee.orderNum,
     )
 }

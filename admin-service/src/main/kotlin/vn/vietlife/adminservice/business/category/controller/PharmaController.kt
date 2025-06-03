@@ -19,22 +19,27 @@ class PharmaController(
 
 
     @GetMapping("/{id}")
-    fun getMedicineById(@PathVariable id: Long): BaseResponse {
+    fun getPharmaById(@PathVariable id: Long): BaseResponse {
         return BaseResponse(pharmaService.findById(id))
     }
 
     @PostMapping
-    fun createMedicine(@RequestBody entity: Pharma): BaseResponse {
+    fun createPharma(@RequestBody entity: Pharma): BaseResponse {
         return BaseResponse(pharmaService.create(entity))
     }
 
     @PutMapping("/{id}")
-    fun updateMedicine(@PathVariable id: Long, @RequestBody entity: Pharma): BaseResponse {
+    fun updatePharma(@PathVariable id: Long, @RequestBody entity: Pharma): BaseResponse {
         return BaseResponse(pharmaService.update(id, entity))
     }
 
     @DeleteMapping("/{id}")
-    fun deleteMedicine(@PathVariable id: Long): BaseResponse {
+    fun deletePharma(@PathVariable id: Long): BaseResponse {
         return BaseResponse(pharmaService.deleteById(id))
+    }
+
+    @GetMapping("/{id}/price")
+    fun getPharmaPrice(@PathVariable id: Long, priceType: Long): BaseResponse {
+        return BaseResponse(pharmaService.getPharmaPrice(id, priceType))
     }
 }
