@@ -1,9 +1,8 @@
 package vn.vietlife.adminservice.business.category.controller
 
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.RequestBody
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RestController
+import org.springframework.data.domain.Pageable
+import org.springframework.web.bind.annotation.*
+import vn.vietlife.adminservice.business.category.dto.request.SearchSurveyResponseRequest
 import vn.vietlife.adminservice.business.category.dto.request.SurveyResponseRequestDTO
 import vn.vietlife.adminservice.business.category.service.impl.SurveyResponseService
 import vn.vietlife.utils.payload.BaseResponse
@@ -17,5 +16,15 @@ class SurveyResponseController(
     @PostMapping
     fun createResponse(@RequestBody surveyResponse: SurveyResponseRequestDTO): BaseResponse {
         return BaseResponse(surveyResponseService.saveResponse(surveyResponse))
+    }
+
+    @GetMapping
+    fun searchSurveyResponses(search: SearchSurveyResponseRequest, pageable: Pageable): BaseResponse {
+        return BaseResponse(surveyResponseService.search(search, pageable))
+    }
+
+    @GetMapping("/{id}")
+    fun getSurveyResponseById(@PathVariable id: Long): BaseResponse {
+        return BaseResponse(surveyResponseService.getById(id))
     }
 }

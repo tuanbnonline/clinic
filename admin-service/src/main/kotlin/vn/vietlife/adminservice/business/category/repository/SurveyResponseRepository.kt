@@ -4,20 +4,36 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
-import vn.vietlife.adminservice.business.category.dto.request.SearchActiveIngredientRequestDTO
-import vn.vietlife.adminservice.business.category.dto.response.ActiveIngredientDTO
+import org.springframework.data.repository.query.Param
+import vn.vietlife.adminservice.business.category.dto.request.SearchSurveyResponseRequest
+import vn.vietlife.adminservice.business.category.dto.response.SurveyResponseResponse
 import vn.vietlife.adminservice.business.category.entity.SurveyResponse
+import java.util.*
 
 interface SurveyResponseRepository : JpaRepository<SurveyResponse, Long> {
 
     @Query(
         """
-        select new vn.vietlife.adminservice.business.category.dto.response.ActiveIngredientDTO(ag)
-        from ActiveIngredient ag
-        where (coalesce(:#{#search.code},null) is null or ag.code = :#{#search.code})
-        and (coalesce(:#{#search.name},null) is null or lower(ag.name) like concat('%',lower(:#{#search.name}),'%'))
+        select new vn.vietlife.adminservice.business.category.dto.response.SurveyResponseResponse(sr,s.name)
+        from SurveyResponse sr
+            left join Survey s on s.id = sr.surveyId
+        where (coalesce(:#{#search.keyword},null) is null or lower(s.name) like concat('%',lower(:#{#search.keyword}),'%') )
     """
     )
-    fun search(search: SearchActiveIngredientRequestDTO, pageable: Pageable): Page<ActiveIngredientDTO>
+    fun search(search: SearchSurveyResponseRequest, pageable: Pageable): Page<SurveyResponseResponse>
 
+
+    @Query(
+        """
+        select new vn.vietlife.adminservice.business.category.dto.response.SurveyResponseResponse(sr,s.name)
+        from SurveyResponse sr
+            left join Survey s on s.id = sr.surveyId
+        where sr.id = :id and sr.isActive = :isActive and sr.isDeleted = :isDeleted
+    """
+    )
+    fun findByIdAndIsActiveAndIsDeleted(
+        @Param("id") id: Long,
+        @Param("isActive") isActive: Boolean = true,
+        @Param("isDeleted") isDeleted: Boolean = false,
+    ): Optional<SurveyResponseResponse>
 }
