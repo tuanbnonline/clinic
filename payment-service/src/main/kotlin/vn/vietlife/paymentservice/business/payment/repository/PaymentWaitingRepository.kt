@@ -9,6 +9,7 @@ import org.springframework.stereotype.Repository
 import vn.vietlife.paymentservice.business.payment.dto.request.PaymentWaitingRequestDTO
 import vn.vietlife.paymentservice.business.payment.dto.response.PatientInforResponse
 import vn.vietlife.paymentservice.business.payment.dto.response.PaymentWaitingResponse
+import vn.vietlife.paymentservice.business.payment.dto.response.RegisterServiceResponseDTO
 import vn.vietlife.paymentservice.business.payment.entity.Fee
 
 @Repository
@@ -86,9 +87,53 @@ ORDER BY customerCode ASC ;
                 hp.full_address as fullAdress
             FROM hms.his_patient hp
             LEFT JOIN hms.his_register hr ON hp.id = hr.patient_id
-            WHERE hp.code :customerCode
+            WHERE hp.code = :customerCode
     """, nativeQuery = true
     )
-    fun findInforPatientWithPaymentByCode(customerCode: String): PatientInforResponse
+    fun findInforPatientByCustomerCode(customerCode: String?): PatientInforResponse
+
+
+    @Query(
+        """
+        SELECT
+               -- LIỆT KÊ TƯỜNG MINH TẤT CẢ CÁC CỘT TỪ his_register_service VỚI ALIAS KHỚP DTO
+               hrs.id           AS id,
+               hrs.site_id      AS siteId,
+               hrs.reg_num      AS regNum,
+               hrs.patient_id   AS patientId,
+               hrs.register_id  AS registerId,
+               hrs.exam_id      AS examId,
+               hrs.service_doc_num AS serviceDocNum,
+               hrs.service_type_id AS serviceTypeId,
+               hrs.service_id   AS serviceId,
+               hrs.type_price_id AS typePriceId,
+               hrs.price_id     AS priceId,
+               hrs.price        AS price,
+               hrs.quantity     AS quantity,
+               hrs.cost         AS cost,
+               hrs.is_pay_before AS isPayBefore,
+               hrs.is_combo     AS isCombo,
+               hrs.combo_id     AS comboId,
+               hrs.combo_price  AS comboPrice,
+               hrs.is_cancel    AS isCancel,
+               hrs.is_vn_ins    AS isVnIns,
+               hrs.vn_ins_rate  AS vnInsRate,
+               hrs.vn_ins_pay   AS vnInsPay,
+               hrs.pay          AS pay,
+               hrs.dept_order   AS deptOrder,
+               hrs.user_order   AS userOrder,
+               hrs.area_id      AS areaId,
+               hrs.dept_service AS deptService,
+               hrs.user_service AS userService,
+               hrs.fee_id       AS feeId
+        FROM hms.his_patient hp
+        LEFT JOIN
+            hms.his_register hr ON hp.id = hr.patient_id
+        LEFT JOIN
+            hms.his_register_service hrs ON hr.id = hrs.register_id
+        WHERE hp.code = :customerCode
+    """, nativeQuery = true
+    )
+    fun getLstRegisterServiceByCustomerCode(customerCode: String): List<RegisterServiceResponseDTO>
 
 }

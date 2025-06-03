@@ -8,6 +8,8 @@ import java.time.LocalDateTime
 @Table(name = "hms_fee_discount")
 class HmsFeeDiscount(
 
+    var patientId: Long? = null,
+    var registerId: Long? = null,
     var discountNo: String? = null,
     var discountType: Int? = null,
     var discountMethod: Int? = null,
