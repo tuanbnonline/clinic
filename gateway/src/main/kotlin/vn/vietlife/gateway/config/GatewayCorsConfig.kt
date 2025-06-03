@@ -13,7 +13,7 @@ class GatewayCorsConfig {
     fun corsWebFilter(): CorsWebFilter {
         val corsConfig = CorsConfiguration()
         corsConfig.allowedOrigins = listOf("*") // or specific origins
-        corsConfig.allowedMethods = listOf("GET", "POST", "PUT", "DELETE", "OPTIONS")
+        corsConfig.allowedMethods = listOf("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS")
         corsConfig.allowedHeaders = listOf("*")
         corsConfig.allowCredentials = false
 
