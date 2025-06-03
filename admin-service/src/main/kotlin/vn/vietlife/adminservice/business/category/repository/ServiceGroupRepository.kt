@@ -25,4 +25,11 @@ interface ServiceGroupRepository : ICategoryRepository<ServiceGroup> {
     """
     )
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<ServiceGroupDTO>
+
+    @Query("""
+        SELECT c.name FROM Category c
+            JOIN ServiceGroup sg ON sg.typeId = c.id AND c.isDeleted = false AND c.isActive = true
+        WHERE sg.id = :groupId AND sg.isDeleted = false AND sg.isActive = true 
+    """)
+    fun getGroupTypeName(groupId: Long): String?
 }
