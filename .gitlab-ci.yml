@@ -1,0 +1,12 @@
+stages:
+    - build
+    - deploy
+    - log
+build:
+  stage: build
+  script:
+    - pwd
+    - whoami
+    - ls
+  tags:
+    - his-server
