@@ -20,6 +20,7 @@ interface ServiceCustomerComboRepository : JpaRepository<ServiceCustomerCombo, L
                p.year_of_birth   as customerYearOfBirth,
                p.full_address    as customerFullAdd,
                sc.name           as comboName,
+               sc.code            as comboCode,
                scc.price_sell    as priceSell,
                e.full_name       as employeeName,
                scc.contract_time as contractTime,

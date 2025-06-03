@@ -11,6 +11,7 @@ interface ServiceCustomerComboProjection {
     fun getCustomerYearOfBirth(): Long?
     fun getCustomerFullAdd(): String?
     fun getComboName(): String?
+    fun getComboCode(): String?
     fun getPriceSell(): BigDecimal?
     fun getEmployeeName(): String?
     fun getContractTime(): LocalDateTime?

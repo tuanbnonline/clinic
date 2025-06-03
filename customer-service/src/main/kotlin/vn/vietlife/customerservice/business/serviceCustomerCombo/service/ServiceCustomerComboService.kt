@@ -3,6 +3,7 @@ package vn.vietlife.customerservice.business.serviceCustomerCombo.service
 import org.modelmapper.ModelMapper
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
+import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.request.SearchServiceCustomerComboRequestDTO
 import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.request.ServiceCustomerComboRequestDTO
@@ -10,8 +11,10 @@ import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.request.Ser
 import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.ServiceCustomerComboDTO
 import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.projection.ServiceCustomerComboProjection
 import vn.vietlife.customerservice.business.serviceCustomerCombo.entity.ServiceCustomerCombo
+import vn.vietlife.customerservice.business.serviceCustomerCombo.entity.ServiceCustomerComboDetail
 import vn.vietlife.customerservice.business.serviceCustomerCombo.exception.ServiceCustomerComboNotFoundException
 import vn.vietlife.customerservice.business.serviceCustomerCombo.repository.ServiceCustomerComboRepository
+import vn.vietlife.utils.feign.AdminClient
 import vn.vietlife.utils.feign.OutpatientClient
 import vn.vietlife.utils.feign.dto.request.CreatePatientDTO
 import vn.vietlife.utils.feign.dto.request.PatientResponseDTO
@@ -21,7 +24,9 @@ import java.time.LocalDateTime
 class ServiceCustomerComboService(
     private val repository: ServiceCustomerComboRepository,
     private val outpatientClient: OutpatientClient,
-    private val modelMapper: ModelMapper
+    private val adminClient: AdminClient,
+    private val modelMapper: ModelMapper,
+    private val serviceCustomerComboDetailService: ServiceCustomerComboDetailService
 ) {
 
     fun search(search: SearchServiceCustomerComboRequestDTO, pageable: Pageable): Page<ServiceCustomerComboProjection> {
@@ -63,21 +68,37 @@ class ServiceCustomerComboService(
     }
 
     fun createServiceCustomerCombo(request: ServiceCustomerComboRequestDTO): ServiceCustomerCombo {
+        val now = LocalDateTime.now()
+        val isActive =
+            (request.activeTime == null || request.activeTime!! <= now) && (request.expireTime == null || now <= request.expireTime)
         return if (request.customerId == null) {
             //Tao moi khach hang
             val patient = createPatient(request)
-            repository.save(modelMapper.map(request, ServiceCustomerCombo::class.java).apply {
-                this.customerId = patient?.id!!
-            })
+            val customerServiceCombo =
+                repository.save(modelMapper.map(request, ServiceCustomerCombo::class.java).apply {
+                    this.customerId = patient?.id!!
+                    this.isActive = isActive
+                })
+            if (request.comboId != null) {
+                saveComboServiceDetails(customerServiceCombo.id!!, request.comboId!!)
+            }
+            customerServiceCombo
         } else {
-            repository.save(modelMapper.map(request, ServiceCustomerCombo::class.java))
+            val customerServiceCombo =
+                repository.save(modelMapper.map(request, ServiceCustomerCombo::class.java).apply {
+                    this.isActive = isActive
+                })
+            if (request.comboId != null) {
+                saveComboServiceDetails(customerServiceCombo.id!!, request.comboId!!)
+            }
+            customerServiceCombo
         }
 
     }
 
     fun updateServiceCustomerCombo(id: Long, request: ServiceCustomerComboRequestDTO): ServiceCustomerCombo {
+        val now = LocalDateTime.now()
         return getById(id).run {
-            val now = LocalDateTime.now()
             val isActive =
                 (request.activeTime == null || request.activeTime!! <= now) && (request.expireTime == null || now <= request.expireTime)
             val entity = modelMapper.map(request, ServiceCustomerCombo::class.java).apply {
@@ -85,6 +106,10 @@ class ServiceCustomerComboService(
                 this.isActive = isActive
             }
             repository.save(entity)
+            if (request.comboId != null) {
+                saveComboServiceDetails(id, request.comboId!!)
+            }
+            entity
         }
     }
 
@@ -111,4 +136,19 @@ class ServiceCustomerComboService(
         }
     }
 
+    fun saveComboServiceDetails(customerServiceComboId: Long, comboId: Long) {
+        val response = adminClient.getServiceComboDetailByComboId(comboId)
+        if (response.status == HttpStatus.OK.value()) {
+            val details = response.data?.map {
+                ServiceCustomerComboDetail(
+                    serviceId = it.serviceId,
+                    quantity = it.quantity,
+                    serviceComboCustomerId = customerServiceComboId,
+                    quantityLeft = it.quantity,
+                    quantityUsed = 0,
+                )
+            } ?: emptyList()
+            serviceCustomerComboDetailService.saveCustomerServiceCombo(details)
+        }
+    }
 }
