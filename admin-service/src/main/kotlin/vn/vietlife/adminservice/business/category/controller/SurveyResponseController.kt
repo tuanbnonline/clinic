@@ -27,4 +27,9 @@ class SurveyResponseController(
     fun getSurveyResponseById(@PathVariable id: Long): BaseResponse {
         return BaseResponse(surveyResponseService.getById(id))
     }
+
+    @PutMapping("/{id}/confirm")
+    fun confirm(@PathVariable id: Long): BaseResponse {
+        return BaseResponse(surveyResponseService.confirm(id))
+    }
 }

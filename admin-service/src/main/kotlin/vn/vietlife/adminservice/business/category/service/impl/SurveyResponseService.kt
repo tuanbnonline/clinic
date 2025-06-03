@@ -53,4 +53,16 @@ class SurveyResponseService(
         )
     }
 
+    fun confirm(id: Long): SurveyResponse {
+        return repository.findById(id).orElseThrow {
+            throw SurveyResponseNotFoundException(
+                "notFound",
+                "Survey response not found"
+            )
+        }.run {
+            this.isConfirmed = true
+            repository.save(this)
+        }
+    }
+
 }
