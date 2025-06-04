@@ -10,7 +10,7 @@ import java.time.LocalTime
 @Table(name = "hms_fee")
 class Fee(
 
-    var feeType: String? = null,
+    var feeType: FeeType? = null,
     var feeNumber: String? = null,
     var pid: Long? = null,
     var registerId: Long? = null,
@@ -61,5 +61,11 @@ class Fee(
     var isMembercard: Boolean = false,
     var isVoucher: Boolean = false,
     var description: String? = null,
-) : HmsFee() {
+) : HmsFee() {}
+
+enum class FeeType {
+    T,     // Thu phí chỉ định
+    A,     // Tạm ứng
+    H,     // Hoàn trả
+    G      // Thu gói
 }
