@@ -4,6 +4,7 @@ import org.springframework.web.bind.annotation.*
 import vn.vietlife.outpatientservice.business.examination.dto.request.ExamConclusionRequest
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamNursingResponse
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamOverviewDTO
+import vn.vietlife.outpatientservice.business.examination.dto.response.ExamSurveyDTO
 import vn.vietlife.outpatientservice.business.examination.service.ExamConclusionService
 import vn.vietlife.outpatientservice.business.examination.service.ExamNursingService
 import vn.vietlife.outpatientservice.business.examination.service.ExamOverviewService
@@ -11,6 +12,7 @@ import vn.vietlife.outpatientservice.business.examination.service.ExamService
 import vn.vietlife.outpatientservice.business.register.dto.request.PrescribedService
 import vn.vietlife.outpatientservice.business.register.service.RegisterService
 import vn.vietlife.outpatientservice.business.register.service.RegisterServiceService
+import vn.vietlife.utils.feign.AdminClient
 import vn.vietlife.utils.payload.BaseResponse
 
 @RestController
@@ -21,7 +23,8 @@ class ExaminationController(
     private val examService: ExamService,
     private val examOverviewService: ExamOverviewService,
     private val examConclusionService: ExamConclusionService,
-    private val examNursingService: ExamNursingService
+    private val examNursingService: ExamNursingService,
+    private val adminClient: AdminClient,
 ) {
 
     @GetMapping("/search")
@@ -32,6 +35,20 @@ class ExaminationController(
     @GetMapping("/register/code")
     fun getByCode(registerCode: String): BaseResponse {
         return BaseResponse(registerService.findOutpatientVisitByCode(registerCode))
+    }
+
+    @PostMapping("/{examId}/survey")
+    fun saveSurvey(@PathVariable examId: Long, @RequestBody examSurvey: ExamSurveyDTO): BaseResponse {
+        return BaseResponse(
+            adminClient.saveExamSurveyResponse(
+                examSurvey.surveyResponseId,
+                mapOf(
+                    "examId" to examId,
+                    "registerId" to examSurvey.registerId,
+                    "patientId" to examSurvey.patientId,
+                )
+            )
+        )
     }
 
     @GetMapping("/{examId}/overview")

@@ -12,7 +12,7 @@ class SurveyResponse(
     var surveyId: Long? = null,
     var patientId: Long? = null,
     var registerId: Long? = null,
-    var examId: String? = null,
+    var examId: Long? = null,
     var isConfirmed: Boolean? = false,
     var customerName: String? = null,
     var phoneNumber: String? = null,

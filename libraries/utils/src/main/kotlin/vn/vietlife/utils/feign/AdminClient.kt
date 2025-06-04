@@ -5,6 +5,8 @@ import org.springframework.cloud.openfeign.SpringQueryMap
 import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RequestBody
 import vn.vietlife.utils.feign.dto.request.CategorySearchModel
 import vn.vietlife.utils.feign.dto.response.AdministrativeDivisionResponse
 import vn.vietlife.utils.feign.dto.response.CategoryFeignResponseDTO
@@ -26,4 +28,10 @@ interface AdminClient {
 
     @GetMapping("/api/v1/service-combo/{serviceComboId}/details")
     fun getServiceComboDetailByComboId(@PathVariable serviceComboId: Long): FeignResponse<List<ServiceComboDetailFeignResponse>>
+
+    @PostMapping("/api/v1/survey-responses/{surveyResponseId}/examination")
+    fun saveExamSurveyResponse(
+        @PathVariable surveyResponseId: Long,
+        @RequestBody data: Map<String, Long>
+    ): FeignResponse<Nothing>
 }

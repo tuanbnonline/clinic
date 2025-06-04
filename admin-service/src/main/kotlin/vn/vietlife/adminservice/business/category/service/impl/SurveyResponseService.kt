@@ -11,9 +11,11 @@ import vn.vietlife.adminservice.business.category.dto.request.SurveyResponseRequ
 import vn.vietlife.adminservice.business.category.dto.response.SurveyResponseDetailsResponse
 import vn.vietlife.adminservice.business.category.dto.response.SurveyResponseResponse
 import vn.vietlife.adminservice.business.category.entity.SurveyResponse
+import vn.vietlife.adminservice.business.category.exception.SurveyResponseBadRequestException
 import vn.vietlife.adminservice.business.category.exception.SurveyResponseNotFoundException
 import vn.vietlife.adminservice.business.category.repository.SurveyResponseRepository
 import vn.vietlife.utils.feign.OutpatientClient
+import java.time.LocalDateTime
 
 @Service
 @Transactional
@@ -29,6 +31,7 @@ class SurveyResponseService(
                 surveyId = surveyResponse.surveyId,
                 customerName = surveyResponse.customerName,
                 phoneNumber = surveyResponse.phoneNumber,
+                submittedAt = LocalDateTime.now(),
             )
         )
         surveyAnswerService.saveAnswers(response.id!!, surveyResponse.answers)
@@ -93,8 +96,41 @@ class SurveyResponseService(
             }
             repository.save(this)
         }
-
-
     }
 
+    fun getByPatient(patientId: Long) = repository.findByPatientId(patientId)
+
+    fun getByUnconfirmed() = repository.findByUnconfirmed()
+
+    fun getByRegisterExamPatient(registerId: Long, examId: Long, patientId: Long) =
+        repository.findByRegisterExamPatientId(registerId, examId, patientId)
+
+    fun saveExamSurveyResponse(surveyResponseId: Long, surveyResponse: SurveyResponse): SurveyResponse {
+        if (surveyResponse.registerId == null || surveyResponse.examId == null || surveyResponse.patientId == null) {
+            throw SurveyResponseBadRequestException("examSurveyParamsInvalid", "Exam survey response params invalid")
+        }
+        val existingSurveyResponse = repository.findByRegisterIdAndExamIdAndPatientId(
+            surveyResponse.registerId!!,
+            surveyResponse.examId!!,
+            surveyResponse.patientId!!
+        )
+        if (existingSurveyResponse != null) {
+            existingSurveyResponse.registerId = null
+            existingSurveyResponse.examId = null
+            existingSurveyResponse.patientId = null
+            existingSurveyResponse.isConfirmed = false
+            existingSurveyResponse.submittedAt = null
+            repository.save(existingSurveyResponse)
+        }
+        return getById(surveyResponseId).apply {
+            registerId = surveyResponse.registerId
+            examId = surveyResponse.examId
+            patientId = surveyResponse.patientId
+            isConfirmed = true
+            if (submittedAt != null) {
+                submittedAt = LocalDateTime.now()
+            }
+            repository.save(this)
+        }
+    }
 }
