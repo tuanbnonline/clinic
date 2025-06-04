@@ -33,18 +33,18 @@ data class SurveyAnswerResponse(
     var customText: String? = null,
 ) {
     constructor(
-        surveyAnswer: SurveyAnswer,
-        surveyQuestion: SurveyQuestion,
+        surveyAnswer: SurveyAnswer? = null,
+        surveyQuestion: SurveyQuestion? = null,
         surveyOption: SurveyOption? = null,
     ) : this(
-        surveyResponseId = surveyAnswer.surveyResponseId,
-        questionId = surveyAnswer.questionId,
-        questionContent = surveyQuestion.content,
-        questionType = surveyQuestion.questionType,
-        optionId = surveyAnswer.optionId,
+        surveyResponseId = surveyAnswer?.surveyResponseId,
+        questionId = surveyAnswer?.questionId,
+        questionContent = surveyQuestion?.content,
+        questionType = surveyQuestion?.questionType,
+        optionId = surveyAnswer?.optionId,
         label = surveyOption?.label,
         content = surveyOption?.content,
-        customText = surveyAnswer.customText,
+        customText = surveyAnswer?.customText,
     )
 }
 
