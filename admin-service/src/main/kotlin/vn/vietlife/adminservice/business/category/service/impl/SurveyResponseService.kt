@@ -1,16 +1,26 @@
 package vn.vietlife.adminservice.business.category.service.impl
 
 import jakarta.transaction.Transactional
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
+import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
+import vn.vietlife.adminservice.business.category.dto.request.ResponseLinkToCustomerRequest
+import vn.vietlife.adminservice.business.category.dto.request.SearchSurveyResponseRequest
 import vn.vietlife.adminservice.business.category.dto.request.SurveyResponseRequestDTO
+import vn.vietlife.adminservice.business.category.dto.response.SurveyResponseDetailsResponse
+import vn.vietlife.adminservice.business.category.dto.response.SurveyResponseResponse
 import vn.vietlife.adminservice.business.category.entity.SurveyResponse
+import vn.vietlife.adminservice.business.category.exception.SurveyResponseNotFoundException
 import vn.vietlife.adminservice.business.category.repository.SurveyResponseRepository
+import vn.vietlife.utils.feign.OutpatientClient
 
 @Service
 @Transactional
 class SurveyResponseService(
     private val repository: SurveyResponseRepository,
-    private val surveyAnswerService: SurveyAnswerService
+    private val surveyAnswerService: SurveyAnswerService,
+    private val outpatientClient: OutpatientClient
 ) {
 
     fun saveResponse(surveyResponse: SurveyResponseRequestDTO): SurveyResponse {
@@ -23,6 +33,68 @@ class SurveyResponseService(
         )
         surveyAnswerService.saveAnswers(response.id!!, surveyResponse.answers)
         return response;
+    }
+
+    fun search(search: SearchSurveyResponseRequest, pageable: Pageable): Page<SurveyResponseResponse> {
+        return repository.search(search, pageable)
+    }
+
+    fun getById(id: Long): SurveyResponse {
+        return repository.findById(id).orElseThrow {
+            throw SurveyResponseNotFoundException(
+                "notFound",
+                "Survey response not found"
+            )
+        }
+    }
+
+    fun getByIdDetail(id: Long): SurveyResponseDetailsResponse {
+        val response = repository.findByIdAndIsActiveAndIsDeleted(id).orElseThrow {
+            throw SurveyResponseNotFoundException(
+                "notFound",
+                "Survey response not found"
+            )
+        }
+        val ansDetails = surveyAnswerService.getAnswerByResponseId(id)
+        val customer = if (response.patientId != null) {
+            outpatientClient.getById(response.patientId!!).run {
+                if (this.status == HttpStatus.OK.value()) {
+                    this.data
+                } else null
+            }
+        } else null
+        return SurveyResponseDetailsResponse(
+            phoneNumber = response.phoneNumber,
+            customerName = response.customerName,
+            surveyId = response.surveyId,
+            surveyName = response.surveyName,
+            details = ansDetails,
+            isConfirmed = response.isConfirmed,
+            linkedCustomer = customer
+        )
+    }
+
+    fun confirm(id: Long): SurveyResponse {
+        return getById(id).run {
+            this.isConfirmed = true
+            repository.save(this)
+        }
+    }
+
+    fun linkToCustomer(request: ResponseLinkToCustomerRequest): SurveyResponse {
+        return getById(request.surveyResponseId).apply {
+            if (request.customerId == null) {
+                val response = outpatientClient.createCustomer(request.customerRequest!!)
+                if (response.status == HttpStatus.OK.value()) {
+                    patientId = response.data?.id!!
+                }
+            } else {
+                patientId = request.customerId
+            }
+            repository.save(this)
+        }
+
+
     }
 
 }

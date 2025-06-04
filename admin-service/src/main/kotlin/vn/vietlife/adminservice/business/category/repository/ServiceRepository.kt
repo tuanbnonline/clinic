@@ -71,4 +71,11 @@ interface ServiceRepository : ICategoryRepository<Service> {
     fun findServicePriceByGroup(serviceGroupId: Long, priceTypeId: Long, pageable: Pageable): Page<ServicePriceDTO>
 
     fun findBySpecialityAndIsDeletedFalseAndIsActiveTrue(specialityId: Long): List<Service>
+
+    @Query("""
+        SELECT s.code
+        FROM Service s
+        WHERE s.code LIKE CONCAT(:code, '%') AND s.isDeleted = false
+    """)
+    fun findExistCodeLike(code: String): List<String>
 }

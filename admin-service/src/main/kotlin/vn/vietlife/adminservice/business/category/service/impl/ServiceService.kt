@@ -4,26 +4,41 @@ import com.fasterxml.jackson.databind.ObjectMapper
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.adminservice.business.category.entity.CategoryType
+import vn.vietlife.adminservice.business.category.exception.ServiceValidationException
+import vn.vietlife.adminservice.business.category.repository.ServiceGroupRepository
 import vn.vietlife.adminservice.business.category.repository.ServiceRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
 import vn.vietlife.adminservice.business.category.entity.Service as ServiceEntity
 
 @Service
 class ServiceService(
-    repository: ServiceRepository,
-    objectMapper: ObjectMapper,
-    private val serviceRepository: ServiceRepository
+    override val repository: ServiceRepository,
+    private val serviceGroupRepository: ServiceGroupRepository,
+    objectMapper: ObjectMapper
 ) : ACategoryService<ServiceEntity>(repository, objectMapper) {
     override val categoryType: CategoryType
         get() = CategoryType.SERVICE
 
-    fun getServicesPriceByCombo(serviceComboId: Long) = serviceRepository.findServicePrice(serviceComboId)
+    fun getServicesPriceByCombo(serviceComboId: Long) = repository.findServicePrice(serviceComboId)
 
-    fun getServicesUnit() = serviceRepository.findServicesUnit()
+    fun getServicesUnit() = repository.findServicesUnit()
 
     fun findServicePriceByGroup(groupId: Long, priceTypeId: Long, pageable: Pageable) =
-        serviceRepository.findServicePriceByGroup(groupId, priceTypeId, pageable)
+        repository.findServicePriceByGroup(groupId, priceTypeId, pageable)
 
     fun getBySpeciality(speciality: Long) =
-        serviceRepository.findBySpecialityAndIsDeletedFalseAndIsActiveTrue(speciality)
+        repository.findBySpecialityAndIsDeletedFalseAndIsActiveTrue(speciality)
+
+    fun generateCode(groupId: Long): String {
+        val groupTypeCode = serviceGroupRepository.getGroupTypeName(groupId)
+            ?: throw ServiceValidationException("groupTypeCodeNotFound", "Group type $groupId does not exist")
+        val existCodes = repository.findExistCodeLike(groupTypeCode)
+        var index = 1
+
+        while (existCodes.contains(groupTypeCode + index)) {
+            index++
+        }
+
+        return groupTypeCode + index
+    }
 }

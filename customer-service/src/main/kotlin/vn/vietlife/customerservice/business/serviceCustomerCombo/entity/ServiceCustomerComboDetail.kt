@@ -10,8 +10,9 @@ class ServiceCustomerComboDetail(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,
-    var comboId: Long? = null,
-    var customerId: Long? = null,
+    var serviceComboCustomerId: Long? = null,
+//    var comboId: Long? = null,
+//    var customerId: Long? = null,
     var serviceId: Long? = null,
     var quantity: Int? = null,
     var quantityUsed: Int? = null,

@@ -3,6 +3,7 @@ package vn.vietlife.customerservice.business.serviceCustomerCombo.dto.request
 import java.time.LocalDate
 
 data class SearchServiceCustomerComboRequestDTO(
+    var patientId: Long? = null,
     var patientCode: String? = null,
     var patientName: String? = null,
     var employeeId: Long? = null,

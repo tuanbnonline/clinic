@@ -3,6 +3,7 @@ package vn.vietlife.adminservice.business.category.repository
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.Query
+import org.springframework.data.repository.query.Param
 import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.request.SearchPharmaRequestDTO
 import vn.vietlife.adminservice.business.category.dto.response.PharmaDTO
@@ -68,10 +69,34 @@ interface PharmaRepository : ICategoryRepository<Pharma> {
     )
     fun search(search: SearchPharmaRequestDTO, pageable: Pageable): Page<PharmaDTO>
 
-    @Query("""
+    @Query(
+        """
         SELECT coalesce(ppd.price, 0) FROM Pharma p 
             LEFT JOIN PharmaPriceDetail ppd ON ppd.pharmaId = p.id AND ppd.typePriceId = :priceType
         WHERE p.id = :pharmaId
-    """)
+    """
+    )
     fun getPharmaPrice(pharmaId: Long, priceType: Long): Long
+
+    @Query(
+        """
+        select upper(p.code)
+        from Pharma p
+        where upper(p.code) like concat(upper(:code),'%')
+        and p.isDeleted = false
+        order by p.code asc
+    """
+    )
+    fun getListCodeExistsByCode(code: String): List<String>
+
+    @Query(
+        """select (count(p) > 0) from Pharma p
+            where p.code = :code and p.isActive = :isActive and p.isDeleted = :isDeleted
+        """
+    )
+    fun existsByCodeAndIsActiveAndIsDeleted(
+        @Param("code") code: String,
+        @Param("isActive") isActive: Boolean = true,
+        @Param("isDeleted") isDeleted: Boolean = false,
+    ): Boolean
 }
