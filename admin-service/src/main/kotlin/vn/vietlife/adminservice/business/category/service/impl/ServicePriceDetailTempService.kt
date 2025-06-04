@@ -6,6 +6,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.adminservice.business.category.dto.request.SearchServicePriceDetailRequestDTO
 import vn.vietlife.adminservice.business.category.dto.request.ServicePriceDetailRequestDTO
+import vn.vietlife.adminservice.business.category.dto.request.ServicePriceDetailRequestV2
 import vn.vietlife.adminservice.business.category.dto.response.ServicePriceDetailTempFullDTO
 import vn.vietlife.adminservice.business.category.entity.ServicePriceDetailTemp
 import vn.vietlife.adminservice.business.category.repository.ServicePriceDetailRepository
@@ -25,6 +26,24 @@ class ServicePriceDetailTempService(
 
         //Chi luu data vao bang tam
         val listDetail = dto.toServicePriceDetailTemp()
+        return tempRepository.saveAll(listDetail)
+    }
+
+    fun saveV2(dto: ServicePriceDetailRequestV2): MutableList<ServicePriceDetailTemp> {
+        //Xoa het data ma co cspId = cai dang cap nhat
+        tempRepository.deleteAllByCspId(dto.cspId!!)
+
+        //Chi luu data vao bang tam
+        val listDetail = dto.mapServiceIdPrice?.map {
+            ServicePriceDetailTemp(
+                serviceId = it.key,
+                price = it.value,
+                typePriceId = it.key,
+                cspId = dto.cspId!!,
+                siteId = dto.siteId!!,
+                version = (dto.version ?: 0) + 1
+            )
+        } ?: emptyList()
         return tempRepository.saveAll(listDetail)
     }
 
@@ -48,5 +67,12 @@ class ServicePriceDetailTempService(
         pageable: Pageable
     ): Page<ServicePriceDetailTempFullDTO> {
         return tempRepository.searchFull(request, pageable)
+    }
+
+    fun searchFullV2(
+        request: SearchServicePriceDetailRequestDTO,
+        pageable: Pageable
+    ): Page<ServicePriceDetailTempFullDTO> {
+        return tempRepository.searchFullV2(request, pageable)
     }
 }

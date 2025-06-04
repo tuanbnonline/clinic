@@ -6,6 +6,7 @@ import vn.vietlife.adminservice.business.category.entity.ServicePriceDetail
 import vn.vietlife.adminservice.business.protocol.entity.ServiceTemplate
 import vn.vietlife.adminservice.business.protocol.entity.ServiceTemplateDetail
 import java.io.Serializable
+import java.math.BigDecimal
 
 data class ServiceTemplateDetailDTO(
     val id: Long? = null,
@@ -24,7 +25,7 @@ data class ServiceTemplateDetailDTO(
     var serviceName: String? = null,
     var serviceGroupId: Long? = null,
 
-    var price: Double? = null,
+    var price: BigDecimal? = null,
 ) : Serializable {
     constructor(
         serviceTemplateDetail: ServiceTemplateDetail,

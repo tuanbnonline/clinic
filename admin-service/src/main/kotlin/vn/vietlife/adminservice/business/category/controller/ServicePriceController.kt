@@ -1,6 +1,7 @@
 package vn.vietlife.adminservice.business.category.controller
 
 import org.springframework.data.domain.Pageable
+import org.springframework.validation.annotation.Validated
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.request.ServicePriceRequestDTO
@@ -13,14 +14,14 @@ class ServicePriceController(
     val servicePriceService: ServicePriceService,
 ) {
     @PostMapping
-    fun createServicePrice(@ModelAttribute servicePrice: ServicePriceRequestDTO): BaseResponse {
+    fun createServicePrice(@Validated @ModelAttribute servicePrice: ServicePriceRequestDTO): BaseResponse {
         return BaseResponse(servicePriceService.create(servicePrice))
     }
 
     @PutMapping("/{id}")
     fun updateServicePrice(
         @PathVariable id: Long,
-        @ModelAttribute servicePrice: ServicePriceRequestDTO,
+        @Validated @ModelAttribute servicePrice: ServicePriceRequestDTO,
     ): BaseResponse {
         return BaseResponse(servicePriceService.update(id, servicePrice))
     }

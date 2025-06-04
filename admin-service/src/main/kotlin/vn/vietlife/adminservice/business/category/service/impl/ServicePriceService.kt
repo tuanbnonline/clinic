@@ -42,6 +42,7 @@ class ServicePriceService(
         return searchCommon(dto, pageable)
     }
 
+
     fun update(id: Long, dto: ServicePriceRequestDTO): ServicePrice {
         return repository.findById(id).orElseThrow { ServicePriceNotFoundException("notFound", "ServicePriceNotFound") }
             .apply {
