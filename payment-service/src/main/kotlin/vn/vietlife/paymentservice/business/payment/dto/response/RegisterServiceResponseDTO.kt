@@ -1,7 +1,5 @@
 package vn.vietlife.paymentservice.business.payment.dto.response
 
-import java.time.LocalDateTime
-
 
 data class RegisterServiceResponseDTO(
     var id: Long? = null,

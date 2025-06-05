@@ -3,7 +3,7 @@ package vn.vietlife.paymentservice.business.payment.dto.response
 import java.time.LocalDate
 
 interface PaymentWaitingResponse {
-    val id: Long?
+    val patientId: Long?
     val customerCode: String?
     val registerCode: String?
     val customerName: String?
@@ -15,7 +15,7 @@ interface PaymentWaitingResponse {
 }
 
 interface PatientInforResponse {
-    val id: Long?
+    val paymentId: Long?
     val registerCode: String?
     val customerCode: String?
     val roomDoctor: String?
@@ -26,4 +26,5 @@ interface PatientInforResponse {
     val receptionStaff: String?
     val fullAddress: String?
     val billingStaff: String?
+    val registerStatus: Long?
 }

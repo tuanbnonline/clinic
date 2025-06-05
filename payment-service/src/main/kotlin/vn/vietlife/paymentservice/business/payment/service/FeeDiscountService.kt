@@ -1,15 +1,17 @@
 package vn.vietlife.paymentservice.business.payment.service
 
 import org.modelmapper.ModelMapper
+import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.paymentservice.business.payment.dto.request.FeeDiscountRequestDTO
+import vn.vietlife.paymentservice.business.payment.dto.response.FeeDiscountResponseDTO
 import vn.vietlife.paymentservice.business.payment.entity.HmsFeeDiscount
 import vn.vietlife.paymentservice.business.payment.entity.HmsFeeDiscountDetail
 import vn.vietlife.paymentservice.business.payment.repository.FeeDiscountDetailRepository
 import vn.vietlife.paymentservice.business.payment.repository.FeeDiscountRepository
 import vn.vietlife.paymentservice.business.payment.repository.PaymentWaitingRepository
-import java.sql.Timestamp
-import java.time.Instant
+import java.math.BigDecimal
 import java.time.LocalDateTime
 
 @Service
@@ -19,31 +21,48 @@ class FeeDiscountService(
     private val paymentWaitingRepository: PaymentWaitingRepository,
     private val modelMapper: ModelMapper
 ) {
+
+    val logger = LoggerFactory.getLogger(this::class.java)
+
+    @Transactional
     fun createFeeDiscount(dto: FeeDiscountRequestDTO?): HmsFeeDiscount {
-        val patient = paymentWaitingRepository.findInforPatientByCustomerCode(dto?.customerCode)
-        val hmsFeeDiscount = HmsFeeDiscount().apply {
-            id = null
-            patientId = patient.id
-            employeeId = null //sau này lấy theo auth
-            siteId = null //sau này lấy theo auth
-            discountRef = null //sau này search theo discountRefNo - số tham chiếu
-            discountNo = null //lấy random theo yêu cầu
-            feeReturnTime = Timestamp.from(Instant.now()) as LocalDateTime?
-            modelMapper.map(dto, this)
-        }
-        feeDiscountRepository.save(hmsFeeDiscount)
+        try {
+//            val patient = paymentWaitingRepository.findInforPatientByPatientId(dto?.patientId)
 
-        val hmsFeeDiscountDetail = HmsFeeDiscountDetail().apply {
-            id = null
-            discountId = hmsFeeDiscount.id
-            discountNo = hmsFeeDiscount.discountNo
-            discountItem = null // id dịch vụ được miễn giảm nếu giảm theo đầu dịch vụ (check đoạn này để insert)
-            discount = if (dto?.amount != null) dto.amount else null
-            costBefore = 0 // check theo tổng hay theo dịch vụ
-            costAfter = if (dto?.amount != null) (0 - dto.amount) else null
-        }
-        feeDiscountDetailRepository.save(hmsFeeDiscountDetail)
+            val hmsFeeDiscount = HmsFeeDiscount().apply {
+                id = null
+                employeeId = null // sau này lấy theo auth
+                siteId = null     // sau này lấy theo auth
+                discountRef = null // sau này search theo discountRefNo
+                discountNo = null  // lấy random theo yêu cầu
+                feeReturnTime = LocalDateTime.now()
+                modelMapper.map(dto, this)
+            }
 
-        return hmsFeeDiscount
+            feeDiscountRepository.save(hmsFeeDiscount)
+
+            if (hmsFeeDiscount.id != null) {
+                val hmsFeeDiscountDetail = HmsFeeDiscountDetail().apply {
+                    id = null
+                    discountId = hmsFeeDiscount.id
+                    discountNo = hmsFeeDiscount.discountNo
+                    discountItem = null
+                    discount = dto?.amount?.let { BigDecimal.valueOf(it) }
+                    costBefore = BigDecimal.valueOf(0)
+                    costAfter = BigDecimal.valueOf(0) - dto?.amount?.let { BigDecimal.valueOf(it) } as BigDecimal
+                }
+                feeDiscountDetailRepository.save(hmsFeeDiscountDetail)
+            }
+
+            return hmsFeeDiscount
+        } catch (e: Exception) {
+            logger.error("Lỗi khi tạo HmsFeeDiscount: ", e)
+            throw e
+        }
     }
+
+    fun getLstFeeDiscountByPatientId(patientId: Long): List<FeeDiscountResponseDTO> {
+        return feeDiscountDetailRepository.getLstFeeDiscountByPatientId(patientId)
+    }
+
 }
