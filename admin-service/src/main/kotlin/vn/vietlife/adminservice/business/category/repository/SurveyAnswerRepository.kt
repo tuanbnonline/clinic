@@ -18,4 +18,5 @@ interface SurveyAnswerRepository : JpaRepository<SurveyAnswer, Long> {
     )
     fun findByResponseId(responseId: Long): List<SurveyAnswerResponse>
 
+    fun findBySurveyResponseId(surveyResponseId: Long): List<SurveyAnswer>
 }

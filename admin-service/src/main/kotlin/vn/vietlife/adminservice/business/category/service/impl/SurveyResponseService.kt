@@ -7,6 +7,7 @@ import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import vn.vietlife.adminservice.business.category.dto.request.ResponseLinkToCustomerRequest
 import vn.vietlife.adminservice.business.category.dto.request.SearchSurveyResponseRequest
+import vn.vietlife.adminservice.business.category.dto.request.SurveyAnswerRequestDTO
 import vn.vietlife.adminservice.business.category.dto.request.SurveyResponseRequestDTO
 import vn.vietlife.adminservice.business.category.dto.response.SurveyResponseDetailsResponse
 import vn.vietlife.adminservice.business.category.dto.response.SurveyResponseResponse
@@ -34,9 +35,12 @@ class SurveyResponseService(
                 submittedAt = LocalDateTime.now(),
             )
         )
-        surveyAnswerService.saveAnswers(response.id!!, surveyResponse.answers)
+        saveResponseAnswers(response.id!!, surveyResponse.answers)
         return response;
     }
+
+    fun saveResponseAnswers(surveyResponseId: Long, answers: List<SurveyAnswerRequestDTO>) =
+        surveyAnswerService.saveAnswers(surveyResponseId, answers)
 
     fun search(search: SearchSurveyResponseRequest, pageable: Pageable): Page<SurveyResponseResponse> {
         return repository.search(search, pageable)

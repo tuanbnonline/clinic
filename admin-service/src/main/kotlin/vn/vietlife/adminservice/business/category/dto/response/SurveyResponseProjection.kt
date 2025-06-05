@@ -13,7 +13,7 @@ interface SurveyResponseProjection {
     fun getPatientId(): Long?
     fun getPatientName(): String?
     fun getRegisterId(): Long?
-    fun getExamId(): String?
+    fun getExamId(): Long?
     fun getIsConfirmed(): Boolean?
     fun getCustomerName(): String?
     fun getPhoneNumber(): String?

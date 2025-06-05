@@ -4,6 +4,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.adminservice.business.category.dto.request.ResponseLinkToCustomerRequest
 import vn.vietlife.adminservice.business.category.dto.request.SearchSurveyResponseRequest
+import vn.vietlife.adminservice.business.category.dto.request.SurveyAnswerRequestDTO
 import vn.vietlife.adminservice.business.category.dto.request.SurveyResponseRequestDTO
 import vn.vietlife.adminservice.business.category.entity.SurveyResponse
 import vn.vietlife.adminservice.business.category.service.impl.SurveyResponseService
@@ -18,6 +19,14 @@ class SurveyResponseController(
     @PostMapping
     fun createResponse(@RequestBody surveyResponse: SurveyResponseRequestDTO): BaseResponse {
         return BaseResponse(surveyResponseService.saveResponse(surveyResponse))
+    }
+
+    @PostMapping("/{surveyResponseId}/answers")
+    fun saveResponseAnswers(
+        @PathVariable surveyResponseId: Long,
+        @RequestBody answers: List<SurveyAnswerRequestDTO>
+    ): BaseResponse {
+        return BaseResponse(surveyResponseService.saveResponseAnswers(surveyResponseId, answers))
     }
 
     @GetMapping
