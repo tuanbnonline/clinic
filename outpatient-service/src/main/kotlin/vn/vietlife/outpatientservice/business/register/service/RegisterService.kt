@@ -6,9 +6,10 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.outpatientservice.business.examination.service.ExamService
+import vn.vietlife.outpatientservice.business.register.dto.request.RegisterDTO
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterSearchModel
-import vn.vietlife.outpatientservice.business.register.dto.response.RegisterDTO
-import vn.vietlife.outpatientservice.business.register.dto.response.RegisterResponse
+import vn.vietlife.outpatientservice.business.register.dto.response.RegisterDetailResponse
+import vn.vietlife.outpatientservice.business.register.dto.response.RegisterProjection
 import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
 import vn.vietlife.outpatientservice.business.register.exception.RegisterException
 import vn.vietlife.outpatientservice.business.register.exception.RegisterNotFoundException
@@ -55,6 +56,27 @@ class RegisterService(
             .orElseThrow { RegisterNotFoundException("notFound", "RegisterNotFoundException") }
     }
 
+    fun updateRegister(id: Long, dto: RegisterDTO): RegisterEntity {
+        //save patient info
+        val register = findById(id)
+        if (dto.primary == null) throw RegisterException("patientNull", "patient must not be null")
+        val patient = patientService.updatePatient(register.patientId!!, dto)
+        //save patient relatives info
+        patientRelativesService.updatePatientRelatives(dto, patient.id!!)
+        //save register info
+        var registerEntity = RegisterEntity().apply {
+            modelMapper.map(dto.moreInfo, this)
+            this.patientId = register.patientId
+            this.code = register.code
+            this.id = register.id
+//            this.registerDate = LocalDate.now()
+        }
+        registerEntity = registerRepository.save(registerEntity)
+        val registerService = registerServiceService.savePrescribedService(dto, patient, registerEntity)
+        examService.saveExam(dto, patient, registerEntity, registerService)
+        return registerEntity
+    }
+
     fun create(dto: RegisterDTO): RegisterEntity {
         val registerEntity = modelMapper.map(dto, RegisterEntity::class.java)
         registerEntity.apply {
@@ -76,11 +98,11 @@ class RegisterService(
     fun searchAll(
         searchModel: RegisterSearchModel,
         pageable: Pageable
-    ): Page<RegisterResponse> {
+    ): Page<RegisterProjection> {
         return registerRepository.search(searchModel, pageable)
     }
 
-
+    //Tao mã tiếp nhận
     private fun generateCode(): String {
         val now = LocalDate.now()
         val siteCode = "AA"
@@ -90,6 +112,10 @@ class RegisterService(
         val current = seq.currentSeq.toString().padStart(4, '0')
         seqGenerateTableService.saveSeqGenerateTable(seq.apply { currentSeq++ })
         return "$fixCode.$siteCode.$dateCode.$current"
+    }
+
+    fun getByIdDetail(id: Long): RegisterDetailResponse {
+        return RegisterDetailResponse()
     }
 
     fun findByCodeLike(code: String) = registerRepository.findByCodeLikeIgnoreCase(StringFormat.addWildcards(code))

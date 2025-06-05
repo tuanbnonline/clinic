@@ -4,7 +4,7 @@ import jakarta.transaction.Transactional
 import org.modelmapper.ModelMapper
 import org.springframework.stereotype.Service
 import vn.vietlife.outpatientservice.business.register.dto.request.PrescribedService
-import vn.vietlife.outpatientservice.business.register.dto.response.RegisterDTO
+import vn.vietlife.outpatientservice.business.register.dto.request.RegisterDTO
 import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEntity

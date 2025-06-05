@@ -3,7 +3,9 @@ package vn.vietlife.outpatientservice.business.register.dto.response
 import java.time.LocalDate
 
 
-interface RegisterResponse {
+interface RegisterProjection {
+
+    fun getId(): Long?
 
     fun getPatientCode(): String? = null
     fun getRegisterCode(): String? = null

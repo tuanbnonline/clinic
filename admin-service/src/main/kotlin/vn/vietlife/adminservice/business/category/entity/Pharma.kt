@@ -2,9 +2,11 @@ package vn.vietlife.adminservice.business.category.entity
 
 import jakarta.persistence.Entity
 import jakarta.persistence.Table
+import vn.vietlife.utils.exception.ErrorCode
 
 @Entity
 @Table(name = "sys_pharma")
+@ErrorCode("PHA")
 class Pharma(
     var codeAccount: String? = null,
     var codeMoh: String? = null,

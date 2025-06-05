@@ -20,6 +20,10 @@ class PromotionProgramService(
         return promotionProgramRepository.search(search, pageable)
     }
 
+    fun searchAllDetail(search: SearchPromotionProgramDTO, pageable: Pageable): Page<PromotionProgramDTO> {
+        return promotionProgramRepository.search(search, pageable)
+    }
+
     fun getById(id: Long): PromotionProgram {
         return promotionProgramRepository.findFirstByIdAndIsActiveTrueAndIsDeletedFalse(id)
             ?: throw PromotionProgramNotFoundException("notFound", "PromotionProgram not found")

@@ -3,6 +3,7 @@ package vn.vietlife.adminservice.business.category.service.impl
 import jakarta.transaction.Transactional
 import org.springframework.stereotype.Service
 import vn.vietlife.adminservice.business.category.dto.request.SurveyAnswerRequestDTO
+import vn.vietlife.adminservice.business.category.dto.response.SurveyAnswerResponse
 import vn.vietlife.adminservice.business.category.entity.SurveyAnswer
 import vn.vietlife.adminservice.business.category.repository.SurveyAnswerRepository
 
@@ -35,5 +36,9 @@ class SurveyAnswerService(
                 }
             }
         )
+    }
+
+    fun getAnswerByResponseId(responseId: Long): List<SurveyAnswerResponse> {
+        return repository.findByResponseId(responseId)
     }
 }

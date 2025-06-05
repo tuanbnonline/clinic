@@ -7,7 +7,7 @@ import org.springframework.data.jpa.repository.Query
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterSearchModel
 import vn.vietlife.outpatientservice.business.register.dto.response.IOutpatientVisit
 import vn.vietlife.outpatientservice.business.register.dto.response.RegisterCategoryDTO
-import vn.vietlife.outpatientservice.business.register.dto.response.RegisterResponse
+import vn.vietlife.outpatientservice.business.register.dto.response.RegisterProjection
 import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
 
 
@@ -16,6 +16,7 @@ interface RegisterRepository : JpaRepository<RegisterEntity, Long> {
     @Query(
         """
         select 
+            r.id as id,
             r.code as registerCode,
             p.code as patientCode,
             p.full_name as fullName,
@@ -31,6 +32,11 @@ interface RegisterRepository : JpaRepository<RegisterEntity, Long> {
             (coalesce(:#{#searchModel.fullName},null) is null or p.full_name like concat('%',lower(:#{#searchModel.fullName}),'%') )
         and (coalesce(:#{#searchModel.registerCode},null) is null or r.code like concat('%',lower(:#{#searchModel.registerCode}),'%') )
         and (coalesce(:#{#searchModel.patientCode},null) is null or p.code like concat('%',lower(:#{#searchModel.patientCode}),'%') )
+        and (coalesce(:#{#searchModel.dateOfBirth},null) is null or p.date_of_birth = :#{#searchModel.dateOfBirth} )
+        and (coalesce(:#{#searchModel.gender},null) is null or p.gender = :#{#searchModel.gender} )
+        and (coalesce(:#{#searchModel.phoneNumber},null) is null or lower(p.phone_number) like concat('%',lower(:#{#searchModel.phoneNumber}),'%')  )
+        and (coalesce(:#{#searchModel.createdBy},null) is null or r.create_by = :#{#searchModel.createdBy} )
+        and (coalesce(:#{#searchModel.requestType},null) is null or r.request_type = :#{#searchModel.requestType} )
         and (coalesce(:#{#searchModel.registerDateFromDate},null) is null or r.register_date >= :#{#searchModel.registerDateFromDate} )
         and (coalesce(:#{#searchModel.registerDateToDate},null) is null or r.register_date <= :#{#searchModel.registerDateToDate} )
         and (coalesce(:#{#searchModel.statusId},null) is null or r.status_id = :#{#searchModel.statusId} )
@@ -38,13 +44,12 @@ interface RegisterRepository : JpaRepository<RegisterEntity, Long> {
         and r.is_active = true
         and p.is_deleted = false
         and p.is_active = true
-    """,
-        nativeQuery = true
+    """, nativeQuery = true
     )
     fun search(
         searchModel: RegisterSearchModel,
         pageable: Pageable
-    ): Page<RegisterResponse>
+    ): Page<RegisterProjection>
 
     fun findByCodeLikeIgnoreCase(code: String): List<RegisterCategoryDTO>
     fun findByCode(code: String): RegisterCategoryDTO
