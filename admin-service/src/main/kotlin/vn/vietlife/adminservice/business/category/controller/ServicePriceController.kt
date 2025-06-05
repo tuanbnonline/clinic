@@ -35,7 +35,7 @@ class ServicePriceController(
 
     @GetMapping("/{id}")
     fun getServicePrice(@PathVariable id: Long): BaseResponse {
-        return BaseResponse(servicePriceService.findById(id))
+        return BaseResponse(servicePriceService.findByIdDetail(id))
     }
 
     @GetMapping("/search")

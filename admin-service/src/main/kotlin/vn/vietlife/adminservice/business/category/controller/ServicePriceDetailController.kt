@@ -29,6 +29,11 @@ class ServicePriceDetailController(
         return BaseResponse(servicePriceDetailService.viewHistory(request, pageable))
     }
 
+    @GetMapping("/history-v2")
+    fun historyV2(request: SearchServicePriceDetailRequestDTO, pageable: Pageable): BaseResponse {
+        return BaseResponse(servicePriceDetailService.searchHistoryV2(request, pageable))
+    }
+
 
     @PostMapping("/save-all")
     fun saveAll(

@@ -8,6 +8,7 @@ import org.springframework.stereotype.Repository
 import vn.vietlife.adminservice.business.category.dto.request.SearchServicePriceDetailRequestDTO
 import vn.vietlife.adminservice.business.category.dto.response.ServicePriceDetailDTO
 import vn.vietlife.adminservice.business.category.dto.response.ServicePriceDetailTempFullDTO
+import vn.vietlife.adminservice.business.category.dto.response.ServicePriceDetailTempFullProjection
 import vn.vietlife.adminservice.business.category.entity.ServicePriceDetailTemp
 
 @Repository
@@ -94,7 +95,7 @@ interface ServicePriceDetailTempRepository : JpaRepository<ServicePriceDetailTem
     fun searchFullV2(
         searchModel: SearchServicePriceDetailRequestDTO,
         pageable: Pageable
-    ): Page<ServicePriceDetailTempFullDTO>
+    ): Page<ServicePriceDetailTempFullProjection>
 
 
     @Query("select s from ServicePriceDetailTemp s where s.cspId = ?1")

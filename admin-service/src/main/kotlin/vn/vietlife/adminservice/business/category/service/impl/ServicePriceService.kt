@@ -1,12 +1,14 @@
 package vn.vietlife.adminservice.business.category.service.impl
 
 import com.fasterxml.jackson.databind.ObjectMapper
+import jakarta.transaction.Transactional
 import org.modelmapper.ModelMapper
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.request.ServicePriceRequestDTO
+import vn.vietlife.adminservice.business.category.dto.response.ServicePriceDTO
 import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.entity.ServicePrice
 import vn.vietlife.adminservice.business.category.exception.CategoryNotFoundException
@@ -15,8 +17,10 @@ import vn.vietlife.adminservice.business.category.exception.ServicePriceNotFound
 import vn.vietlife.adminservice.business.category.repository.CategoryRepository
 import vn.vietlife.adminservice.business.category.repository.ServicePriceRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
+import java.time.LocalDate
 
 @Service
+@Transactional
 class ServicePriceService(
     override val repository: ServicePriceRepository,
     private val servicePriceDetailTempService: ServicePriceDetailTempService,
@@ -74,11 +78,37 @@ class ServicePriceService(
             this.state = approveStateId
             repository.save(this)
         }
-        //Copy bang temp -> detail voi co csp = id
-        //Luu xong bao detail luu tiep vao bang history
-        servicePriceDetailTempService.transferToDetailAndHistory(id)
+        //TH1: chua den ngay hieu luc thi không có gì xảy ra
+        //TH2: đến ngày hiệu lực thì cập nhật vào bảng detail và history
+        val csp = findById(id)
+        //TH chua den ngay hieu luc
+        if (csp.date!!.isAfter(LocalDate.now())) {
+            //Không làm gì cả
+        }
+        //TH đã đến ngày hiệu lực
+        else {
+            //Bỏ bảng giá cũ với siteId,priceTypeId, gán bảng giá cũ trong service_price isActive = false
+            repository.findBySiteIdAndPriceTypeAndIsActiveAndIsDeleted(csp.siteId!!, csp.priceType!!).forEach {
+                it.isActive = false
+                repository.save(it)
+            }
+            csp.isActive = true
+            repository.save(csp)
+
+            //Copy bang temp -> detail voi co csp = id
+            //Luu xong bao detail luu tiep vao bang history
+            servicePriceDetailTempService.transferToDetailAndHistory(csp)
+        }
 
         return true
 
+    }
+
+    fun findByIdDetail(id: Long): ServicePriceDTO {
+        return repository.findByIdDetail(id)
+            ?: throw ServicePriceNotFoundException(
+                "notFound",
+                "ServicePriceNotFound"
+            )
     }
 }

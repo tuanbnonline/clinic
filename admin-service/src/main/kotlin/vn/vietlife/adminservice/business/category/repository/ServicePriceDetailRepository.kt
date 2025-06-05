@@ -78,6 +78,7 @@ interface ServicePriceDetailRepository : JpaRepository<ServicePriceDetail, Strin
     """
     )
     fun searchPricePresRetail(search: SearchPricePresRequestDTO): List<PharmaPriceDetail>
+    fun deleteAllBySiteIdAndTypePriceId(siteId: Long, typePriceId: Long)
 
 
 }
