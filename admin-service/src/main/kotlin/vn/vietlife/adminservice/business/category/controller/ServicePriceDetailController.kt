@@ -48,4 +48,9 @@ class ServicePriceDetailController(
     ): BaseResponse {
         return BaseResponse(servicePriceDetailService.saveV2(dto))
     }
+
+    @GetMapping("/get-price")
+    fun getPrice(@RequestParam serviceId: Long, @RequestParam priceTypeId: Long): BaseResponse {
+        return BaseResponse(servicePriceDetailService.getPriceByServiceIdAndPriceTypeId(serviceId, priceTypeId))
+    }
 }

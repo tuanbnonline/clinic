@@ -12,6 +12,7 @@ import vn.vietlife.adminservice.business.category.dto.response.ServicePriceDetai
 import vn.vietlife.adminservice.business.category.dto.response.ServicePriceHistoryProjection
 import vn.vietlife.adminservice.business.category.entity.ServicePriceDetailTemp
 import vn.vietlife.adminservice.business.category.repository.ServicePriceDetailRepository
+import vn.vietlife.core.constant.FAKE_SITE_ID
 import java.math.BigDecimal
 
 @Service
@@ -75,6 +76,10 @@ class ServicePriceDetailService(
         pageable: Pageable
     ): Page<ServicePriceHistoryProjection> {
         return servicePriceHistoryService.searchFullV2(request, pageable)
+    }
+
+    fun getPriceByServiceIdAndPriceTypeId(serviceId: Long, priceTypeId: Long): BigDecimal? {
+        return repository.findFirstByServiceIdAndTypePriceIdAndSiteId(serviceId, priceTypeId, FAKE_SITE_ID)?.price
     }
 
 
