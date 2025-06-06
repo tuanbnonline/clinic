@@ -1,11 +1,68 @@
 package vn.vietlife.paymentservice.business.payment.repository
 
 import org.springframework.data.jpa.repository.JpaRepository
+import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
+import vn.vietlife.paymentservice.business.payment.dto.response.RegisterServiceDTO
 import vn.vietlife.paymentservice.business.payment.entity.HmsFeeDiscount
 
 @Repository
 interface FeeDiscountRepository : JpaRepository<HmsFeeDiscount, Long> {
 
+    @Query(
+        """
+        SELECT hrs.id                      as registerServiceId, 
+            ss.name                        as serviceName,
+            sc.name                        as priceType,
+            hrs.is_combo                   as isCombo,
+            hrs.price                      as price,
+            hrs.quantity                   as quantity,
+            hrs.price * hrs.quantity       as intoMoney,
+            0                              AS discount,
+            0                              AS discountAmount,
+            (hrs.price * hrs.quantity) - 0 AS realRevenue,
+            hrs.reg_num                    AS regNum,
+            hrs.patient_id                 AS patientId,
+            hrs.register_id                AS registerId,
+            hrs.exam_id                    AS examId,
+            hrs.service_doc_num            AS serviceDocNum,
+            hrs.service_type_id            AS serviceTypeId,
+            hrs.service_id                 AS serviceId,
+            hrs.type_price_id              AS typePriceId,
+            hrs.price_id                   AS priceId,
+            hrs.cost                       AS cost,
+            hrs.is_pay_before              AS isPayBefore,
+            hrs.is_combo                   AS isCombo,
+            hrs.combo_id                   AS comboId,
+            hrs.combo_price                AS comboPrice,
+            hrs.is_cancel                  AS isCancel,
+            hrs.is_vn_ins                  AS isVnIns,
+            hrs.vn_ins_rate                AS vnInsRate,
+            hrs.vn_ins_pay                 AS vnInsPay,
+            hrs.pay                        AS pay,
+            hrs.dept_order                 AS deptOrder,
+            hrs.user_order                 AS userOrder,
+            hrs.area_id                    AS areaId,
+            hrs.dept_service               AS deptService,
+            hrs.user_service               AS userService,
+            hrs.fee_id                     AS feeId
 
+        FROM hms.his_register_service hrs
+        LEFT JOIN
+            hms.his_register hr ON hrs.register_id = hr.id
+        LEFT JOIN
+            hms.his_patient hp ON hrs.patient_id = hp.id
+        LEFT JOIN
+            system.sys_service ss ON hrs.service_id = ss.id
+        LEFT JOIN
+            system.sys_category sc ON hrs.type_price_id = sc.id
+        WHERE hp.id = :patientId
+            and hp.is_deleted = false
+            and hp.is_active = true
+            and hrs.is_combo = false
+            and hrs.is_active = true
+            and hrs.is_deleted = false
+    """, nativeQuery = true
+    )
+    fun getLstRegisterServiceByPatientId(patientId: Long): List<RegisterServiceDTO>
 }

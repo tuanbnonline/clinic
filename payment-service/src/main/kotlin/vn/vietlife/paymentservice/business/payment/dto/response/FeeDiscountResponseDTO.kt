@@ -15,3 +15,37 @@ interface FeeDiscountResponseDTO {
     var employeeId: Long?
     var feeReturnTime: LocalDateTime?
 }
+
+interface RegisterServiceDTO {
+    var registerServiceId: Long?
+    var serviceName: String?
+    var priceType: String?
+    var price: Double?
+    var quantity: Int?
+    var intoMoney: Double?
+    var discount: Double?
+    var discountAmount: Double?
+    var realRevenue: Double?
+    var regNum: String?
+    var patientId: Long?
+    var registerId: Long?
+    var examId: Long?
+    var serviceDocNum: String?
+    var serviceTypeId: Long?
+    var serviceId: Long?
+    var typePriceId: Long?
+    var priceId: Long?
+    var cost: Double?
+    var comboId: Long?
+    var comboPrice: Double?
+    var vnInsRate: Float?
+    var vnInsPay: Double?
+    var pay: Double?
+    var deptOrder: Long?
+    var userOrder: Long?
+    var areaId: Long?
+    var deptService: Long?
+    var userService: Long?
+    var feeId: Long?
+
+}

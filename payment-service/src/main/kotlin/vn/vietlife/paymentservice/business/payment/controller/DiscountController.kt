@@ -1,12 +1,8 @@
 package vn.vietlife.paymentservice.business.payment.controller
 
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.PathVariable
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.RequestBody
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.bind.annotation.*
 import vn.vietlife.paymentservice.business.payment.dto.request.FeeDiscountRequestDTO
+import vn.vietlife.paymentservice.business.payment.dto.request.RegisterServiceRequestDTO
 import vn.vietlife.paymentservice.business.payment.service.FeeDiscountService
 import vn.vietlife.utils.payload.BaseResponse
 
@@ -26,5 +22,17 @@ class DiscountController(
     @GetMapping("/{patientId}")
     fun getLstFeeDiscountByPatientId(@PathVariable patientId: Long): BaseResponse {
         return BaseResponse(feeDiscountService.getLstFeeDiscountByPatientId(patientId))
+    }
+
+    @GetMapping("/{patientId}/register-service")
+    fun getLstRegisterServiceByPatientId(@PathVariable patientId: Long): BaseResponse {
+        return BaseResponse(feeDiscountService.getLstRegisterServiceByPatientId(patientId))
+    }
+
+    @PostMapping("/save-list-fee-discount")
+    fun saveLstFeeDiscount(
+        @RequestBody lstDTO: List<RegisterServiceRequestDTO>?
+    ): BaseResponse {
+        return BaseResponse(feeDiscountService.saveLstFeeDiscount(lstDTO))
     }
 }
