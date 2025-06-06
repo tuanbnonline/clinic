@@ -3,6 +3,7 @@ package vn.vietlife.adminservice.business.category.service
 import org.springframework.stereotype.Service
 import vn.vietlife.adminservice.business.category.dto.CustomerPriceServicePharma
 import vn.vietlife.adminservice.business.category.dto.ServicePharmaPrice
+import vn.vietlife.adminservice.business.category.dto.request.SearchCustomerTypePriceRequest
 import vn.vietlife.adminservice.business.category.entity.CustomerPricePharma
 import vn.vietlife.adminservice.business.category.entity.CustomerPriceService
 import vn.vietlife.adminservice.business.category.repository.CustomerPricePharmaRepository
@@ -84,5 +85,17 @@ class CustomerPriceServicePharmaService(
         val customerPricePharma = customerPricePharmaRepository.findByCustomerType(customerType)
         customerPricePharmaRepository.deleteAll(customerPricePharma)
         customerPricePharmaRepository.saveAll(pharmaList)
+    }
+
+    fun searchAll(search: SearchCustomerTypePriceRequest): List<Any> {
+        return when (search.objectType) {
+            SearchCustomerTypePriceRequest.ObjectType.SERVICE -> {
+                customerPriceServiceRepository.findByCustomerTypeMoreInfo(search.customerType)
+            }
+
+            SearchCustomerTypePriceRequest.ObjectType.PHARMA -> {
+                customerPricePharmaRepository.findByCustomerTypeMoreInfo(search.customerType)
+            }
+        }
     }
 }

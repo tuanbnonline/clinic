@@ -4,7 +4,7 @@ import jakarta.transaction.Transactional
 import org.modelmapper.ModelMapper
 import org.springframework.stereotype.Service
 import vn.vietlife.outpatientservice.business.register.dto.request.PrescribedService
-import vn.vietlife.outpatientservice.business.register.dto.request.RegisterDTO
+import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
 import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEntity
@@ -21,13 +21,13 @@ class RegisterServiceService(
     }
 
     fun savePrescribedService(
-        registerDTO: RegisterDTO,
+        registerRequest: RegisterRequest,
         patient: PatientEntity,
         register: RegisterEntity
     ): RegisterServiceEntity {
         val registerServiceEntity =
             RegisterServiceEntity().apply {
-                registerDTO.moreInfo?.let {
+                registerRequest.moreInfo?.let {
                     serviceId = it.serviceId!!
                     deptService = it.deptServiceId
                     patientId = patient.id!!

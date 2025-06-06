@@ -3,7 +3,7 @@ package vn.vietlife.outpatientservice.business.register.service
 import jakarta.transaction.Transactional
 import org.modelmapper.ModelMapper
 import org.springframework.stereotype.Service
-import vn.vietlife.outpatientservice.business.register.dto.request.RegisterDTO
+import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
 import vn.vietlife.outpatientservice.business.register.entity.PatientRelativesEntity
 import vn.vietlife.outpatientservice.business.register.repository.PatientRelativesRepository
 
@@ -13,7 +13,7 @@ class PatientRelativesService(
     private val patientRelativesRepository: PatientRelativesRepository,
     private val modelMapper: ModelMapper,
 ) {
-    fun createPatientRelatives(dto: RegisterDTO, patientId: Long): PatientRelativesEntity? {
+    fun createPatientRelatives(dto: RegisterRequest, patientId: Long): PatientRelativesEntity? {
         if (dto.moreInfo?.relFullName.isNullOrBlank()) {
             return null
         }
@@ -28,11 +28,11 @@ class PatientRelativesService(
         return patientRelativesRepository.save(entity)
     }
 
-    fun updatePatientRelatives(dto: RegisterDTO, id: Long) {
+    fun updatePatientRelatives(dto: RegisterRequest, id: Long) {
 
     }
 
-//    fun updatePatientRelatives(dto: RegisterDTO, patientId: Long): PatientRelativesEntity {
+//    fun updatePatientRelatives(dto: RegisterRequest, patientId: Long): PatientRelativesEntity {
 //        if (dto.moreInfo?.relFullName.isNullOrBlank()) {
 //            return null
 //        }

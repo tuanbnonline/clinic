@@ -2,13 +2,14 @@ package vn.vietlife.outpatientservice.business.register.dto.request
 
 import org.springframework.web.multipart.MultipartFile
 import java.io.Serializable
+import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalDateTime
 
 /**
  * DTO for {@link vn.vietlife.registerservice.business.register.entity.Register}
  */
-data class RegisterDTO(
+data class RegisterRequest(
     //Hanh chinh
     var primary: Primary? = null,
     var moreInfo: MoreInfo? = null,
@@ -57,6 +58,9 @@ data class RegisterDTO(
         var prioritize: Boolean? = null,
         var priorityType: Long? = null,
         var noFees: Boolean? = null,
+        var priceTypeId: Long? = null,
+        var price: BigDecimal? = null,
+        var unit: Long? = null,
     )
 
     data class Primary(
@@ -66,7 +70,7 @@ data class RegisterDTO(
         var gender: Long? = null,
         var phoneNumber: String? = null,
         var address: String? = null,
-        var addressHC: String? = null,
+        var addressHC: Long? = null,
         var email: String? = null,
         var nationalId: Long? = null,
     )

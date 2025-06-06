@@ -5,7 +5,7 @@ import vn.vietlife.outpatientservice.business.examination.entity.ExamEntity
 import vn.vietlife.outpatientservice.business.examination.repository.ExamRepository
 import vn.vietlife.outpatientservice.business.register.constants.ExaminationDocType
 import vn.vietlife.outpatientservice.business.register.constants.ExaminationStatus
-import vn.vietlife.outpatientservice.business.register.dto.request.RegisterDTO
+import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
 import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEntity
@@ -22,7 +22,7 @@ class ExamService(
     fun search() = examRepository.search()
 
     fun saveExam(
-        registerDTO: RegisterDTO,
+        registerRequest: RegisterRequest,
         patient: PatientEntity,
         register: RegisterEntity,
         registerService: RegisterServiceEntity

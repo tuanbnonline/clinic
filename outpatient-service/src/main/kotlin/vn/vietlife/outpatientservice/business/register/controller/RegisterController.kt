@@ -3,7 +3,7 @@ package vn.vietlife.outpatientservice.business.register.controller
 import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.minio.services.FileService
-import vn.vietlife.outpatientservice.business.register.dto.request.RegisterDTO
+import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterSearchModel
 import vn.vietlife.outpatientservice.business.register.service.RegisterService
 import vn.vietlife.utils.payload.BaseResponse
@@ -16,14 +16,14 @@ class RegisterController(
 ) {
     @PostMapping
     fun register(
-        @ModelAttribute registerDTO: RegisterDTO,
+        @ModelAttribute registerRequest: RegisterRequest,
     ): BaseResponse {
-        return BaseResponse(registerService.register(dto = registerDTO))
+        return BaseResponse(registerService.register(dto = registerRequest))
     }
 
     @PutMapping("/{id}")
-    fun updateRegister(@PathVariable id: Long, @ModelAttribute registerDTO: RegisterDTO): BaseResponse {
-        return BaseResponse(registerService.updateRegister(id, registerDTO))
+    fun updateRegister(@PathVariable id: Long, @ModelAttribute registerRequest: RegisterRequest): BaseResponse {
+        return BaseResponse(registerService.updateRegister(id, registerRequest))
     }
 
     @GetMapping("/search")
