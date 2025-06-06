@@ -17,7 +17,7 @@ import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 import vn.vietlife.pharmaservice.business.pharma.exception.StockDocumentNotFoundException
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentRepository
 import vn.vietlife.utils.feign.OutpatientClient
-import vn.vietlife.utils.feign.dto.request.PatientResponseDTO
+import vn.vietlife.utils.feign.dto.response.PatientFeignResponse
 
 @Service
 @Transactional
@@ -111,7 +111,7 @@ class StockDocumentService(
         return rs
     }
 
-    private fun getPatientInfo(patientId: Long): PatientResponseDTO? {
+    private fun getPatientInfo(patientId: Long): PatientFeignResponse? {
         return outpatientClient.getById(patientId).data
     }
 

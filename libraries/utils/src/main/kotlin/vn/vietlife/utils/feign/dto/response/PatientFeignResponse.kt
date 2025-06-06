@@ -1,11 +1,12 @@
-package vn.vietlife.utils.feign.dto.request
+package vn.vietlife.utils.feign.dto.response
 
+import vn.vietlife.utils.audit.BaseEntity
 import java.time.LocalDate
 import java.time.LocalDateTime
 
-data class PatientResponseDTO(
+data class PatientFeignResponse(
     var id: Long? = null,
-    var site: String? = null,
+    var site: Long? = null,
     var code: String? = null,
     var resource: Int? = null,
     var fullName: String? = null,
@@ -17,18 +18,22 @@ data class PatientResponseDTO(
     var idNum: String? = null,
     var idIssueDate: LocalDate? = null,
     var idIssueBy: String? = null,
+    var idExpiredDate: LocalDate? = null,
     var passportNumber: String? = null,
     var email: String? = null,
     var provinceId: Long? = null,
     var districtId: Long? = null,
     var wardId: Long? = null,
     var address: String? = null,
+    //Tu day se phan tach thanh province - district - ward
+    var addressId: Long? = null,
     var fullAddress: String? = null,
     var workPlace: String? = null,
     var workPlaceAddress: String? = null,
     var nationalId: Long? = null,
     var ethnicId: Long? = null,
     var careerId: Long? = null,
+    var religionId: Long? = null,
     var bloodGroup: Long? = null,
     var rhId: Long? = null,
     var isDeath: Boolean = false,
@@ -36,4 +41,5 @@ data class PatientResponseDTO(
     var dateOfFirst: LocalDateTime? = null,
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,
-)
+) : BaseEntity() {
+}

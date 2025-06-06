@@ -80,6 +80,20 @@ services:
     networks:
       - microservice-net
 
+  payment-service:
+    build:
+      context: .
+      dockerfile: payment-service/Dockerfile
+    container_name: payment-service
+    ports:
+      - "8012:8012"
+    depends_on:
+      - eureka-server
+    environment:
+      - eureka.client.serviceUrl.defaultZone=http://eureka-server:8761/eureka/
+    networks:
+      - microservice-net
+
   minio:
     image: minio/minio:latest
     container_name: minio
