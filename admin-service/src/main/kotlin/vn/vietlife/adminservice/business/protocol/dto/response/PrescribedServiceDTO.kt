@@ -5,6 +5,7 @@ import vn.vietlife.adminservice.business.category.entity.ServiceDept
 import vn.vietlife.adminservice.business.category.entity.ServicePriceDetail
 import vn.vietlife.adminservice.business.protocol.entity.ServiceComboDetail
 import vn.vietlife.adminservice.business.protocol.entity.ServiceTemplateDetail
+import java.math.BigDecimal
 
 data class PrescribedServiceDTO(
     var serviceId: Long? = null,
@@ -12,7 +13,7 @@ data class PrescribedServiceDTO(
     var serviceName: String? = null,
     var serviceGroupId: Long? = null,
     var priceTypeId: Long? = null,
-    var price: Double? = null,
+    var price: BigDecimal? = null,
     var quantity: Int? = null,
     var departmentIds: List<Long?> = ArrayList(),
 ) {
@@ -25,7 +26,7 @@ data class PrescribedServiceDTO(
         serviceCode = service?.code,
         serviceName = service?.name,
         serviceGroupId = service?.serviceGroupId,
-        price = serviceComboDetail?.priceBasic,
+        price = serviceComboDetail?.priceBasic?.toBigDecimal(),
         quantity = serviceComboDetail?.quantity,
         departmentIds = listOf(serviceDept?.deptId)
     )

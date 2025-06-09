@@ -38,5 +38,34 @@ interface ServicePriceRepository : ICategoryRepository<ServicePrice> {
     )
     fun findCurrentVersion(): Long
 
+    @Query(
+        """
+        select new vn.vietlife.adminservice.business.category.dto.response.ServicePriceDTO(
+            sp,s.name,state.name,priceType.name
+        )
+        from ServicePrice sp
+            left join Site s on sp.siteId = s.id and s.isActive = true and s.isDeleted = false
+            left join Category state on sp.state = sp.id and state.isDeleted = false and state.isActive = true
+            left join Category priceType on sp.priceType = priceType.id and priceType.isDeleted = false and priceType.isActive = true
+        where sp.id = :id
+    """
+    )
+    fun findByIdDetail(id: Long): ServicePriceDTO?
+
+    @Query(
+        """
+        select sp
+        from ServicePrice sp
+        where sp.siteId = :siteId and sp.priceType = :priceType
+        and sp.isActive = :isActive and sp.isDeleted = :isDeleted
+    """
+    )
+    fun findBySiteIdAndPriceTypeAndIsActiveAndIsDeleted(
+        siteId: Long,
+        priceType: Long,
+        isActive: Boolean = true,
+        isDeleted: Boolean = false
+    ): List<ServicePrice>
+
 
 }
