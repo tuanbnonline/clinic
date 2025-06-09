@@ -1,8 +1,12 @@
 package vn.vietlife.utils.validator
 
 import jakarta.validation.Valid
+import vn.vietlife.utils.validator.commons.dateTimeRange.DateFromBeforeDateToConstraint
+import vn.vietlife.utils.validator.template.field.MyCustomConstraint
+import java.time.LocalDate
 
 
+@DateFromBeforeDateToConstraint
 data class TestValidator(
     @field:MyCustomConstraint(
         custom1 = "var 1",
@@ -11,8 +15,13 @@ data class TestValidator(
     )
     val name: String?,
 
+    val name2: String?,
+
     @field:Valid
     val nest: NestValidator,
+
+    val dateFrom: LocalDate?,
+    val dateTo: LocalDate?,
 )
 
 

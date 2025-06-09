@@ -14,6 +14,9 @@ import vn.vietlife.customerservice.business.appointment.entity.Appointment
 import vn.vietlife.customerservice.business.appointment.entity.AppointmentDetail
 import vn.vietlife.customerservice.business.appointment.entity.AppointmentStatus
 import vn.vietlife.customerservice.business.appointment.repository.AppointmentRepository
+import vn.vietlife.utils.number.NumberService
+import vn.vietlife.utils.number.NumberUtils
+import java.math.BigDecimal
 import java.time.LocalDateTime
 
 @Service
@@ -22,6 +25,7 @@ class AppointmentService(
     private val appointmentRepository: AppointmentRepository,
     private val appointmentDetailService: AppointmentDetailService,
     private val modelMapper: ModelMapper,
+    private val numberService: NumberService,
 ) {
 
     fun search(search: SearchAppointmentRequestDTO, pageable: Pageable): Page<AppointmentDTO> {
@@ -95,5 +99,10 @@ class AppointmentService(
             this.isDeleted = true
             appointmentRepository.save(this)
         }
+    }
+
+    fun test(): BigDecimal? {
+        val rs = NumberUtils.parseBigDecimal("1234234238479")
+        return rs
     }
 }

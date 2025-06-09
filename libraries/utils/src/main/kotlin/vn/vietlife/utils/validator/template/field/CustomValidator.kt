@@ -1,4 +1,4 @@
-package vn.vietlife.utils.validator
+package vn.vietlife.utils.validator.template.field
 
 import jakarta.validation.ConstraintValidator
 import jakarta.validation.ConstraintValidatorContext
