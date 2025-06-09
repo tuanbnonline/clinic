@@ -22,13 +22,13 @@ class PaymentWaitingController(
         return BaseResponse(paymentWaitingService.search(search, pageable))
     }
 
-    @GetMapping("/{customerCode}")
-    fun findInforPatientByCustomerCode(@PathVariable customerCode: String): BaseResponse {
-        return BaseResponse(paymentWaitingService.findInforPatientByCustomerCode(customerCode))
+    @GetMapping("/{patientId}")
+    fun findInforPatientByPatientId(@PathVariable patientId: Long): BaseResponse {
+        return BaseResponse(paymentWaitingService.findInforPatientByPatientId(patientId))
     }
 
-    @GetMapping("/{customerCode}/get-register-service")
-    fun getLstRegisterServiceByCustomerCode(@PathVariable customerCode: String): BaseResponse {
-        return BaseResponse(paymentWaitingService.getLstRegisterServiceByCustomerCode(customerCode))
+    @GetMapping("/{patientId}/get-register-service")
+    fun getLstRegisterServiceByPatientId(@PathVariable patientId: Long): BaseResponse {
+        return BaseResponse(paymentWaitingService.getLstRegisterServiceByPatientId(patientId))
     }
 }
