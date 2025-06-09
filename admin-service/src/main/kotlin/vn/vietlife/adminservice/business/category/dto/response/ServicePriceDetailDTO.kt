@@ -2,6 +2,7 @@ package vn.vietlife.adminservice.business.category.dto.response
 
 import vn.vietlife.adminservice.business.category.entity.ServicePriceDetail
 import java.io.Serializable
+import java.math.BigDecimal
 import java.time.LocalDateTime
 
 /**
@@ -19,7 +20,7 @@ data class ServicePriceDetailDTO(
     var serviceName: String? = null,
     var typePriceId: Long? = null,
     var typePriceName: String? = null,
-    var price: Double? = null,
+    var price: BigDecimal? = null,
     var siteId: Long? = null,
     var siteName: String? = null,
     var version: Long? = null

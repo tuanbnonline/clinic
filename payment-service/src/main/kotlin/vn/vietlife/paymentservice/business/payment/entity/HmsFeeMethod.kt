@@ -18,8 +18,8 @@ class HmsFeeMethod(
     var feeDate: LocalDate? = null,
     var feeTime: LocalDateTime? = null,
     var feeCash: BigDecimal? = null,
-    var transactionRef: Long? = null,
-    var accountNumber: Long? = null,
+    var transactionRef: String? = null,
+    var accountNumber: String? = null,
     var bankId: Long? = null,
 ) : BaseEntity() {
 }

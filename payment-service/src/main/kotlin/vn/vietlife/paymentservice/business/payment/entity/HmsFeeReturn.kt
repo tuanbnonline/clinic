@@ -12,7 +12,7 @@ class HmsFeeReturn(
     var returnNo: String? = null,
     var typeReturn: Long? = null,
     var feeReturn: BigDecimal? = null,
-    var feeReturnReason: String? = null,
+    var feeReturnReason: Long? = null,
     var feeReturnRef: Long? = null,
     var feeReturnNo: String? = null,
     var employeeId: Long? = null,

@@ -14,6 +14,7 @@ class ServicePrice(
     var state: Long? = null,
     var attachmentId: Long? = null,
     var version: Long? = null,
+    override var isActive: Boolean = false,
 ) : ACategory(), ICategoryCanDelete {
     enum class State {
         PENDING,

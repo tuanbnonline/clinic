@@ -2,6 +2,7 @@ package vn.vietlife.paymentservice.business.payment.entity
 
 import jakarta.persistence.Entity
 import jakarta.persistence.Table
+import java.math.BigDecimal
 import java.time.LocalDateTime
 
 @Entity
@@ -14,9 +15,9 @@ class HmsFeeDiscount(
     var discountType: Int? = null,
     var discountMethod: Int? = null,
     var discountReason: Long? = null,
-    var discountRef: String? = null,
-    var discountRefNo: String? = null,
-    var discountTotal: Number? = null,
+    var discountRef: Long? = null,
+    var discountRefNo: Long? = null,
+    var discountTotal: BigDecimal? = null,
     var description: String? = null,
     var employeeId: Long? = null,
     var feeReturnTime: LocalDateTime? = null

@@ -9,6 +9,7 @@ import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.request.SearchServicePriceDetailRequestDTO
 import vn.vietlife.adminservice.business.category.dto.response.ServicePriceHistoryDTO
 import vn.vietlife.adminservice.business.category.dto.response.ServicePriceHistoryFullDTO
+import vn.vietlife.adminservice.business.category.dto.response.ServicePriceHistoryProjection
 import vn.vietlife.adminservice.business.category.entity.ServicePriceHistory
 
 @Repository
@@ -60,6 +61,41 @@ interface ServicePriceHistoryRepository : JpaRepository<ServicePriceHistory, Str
         searchModel: SearchServicePriceDetailRequestDTO,
         pageable: Pageable
     ): Page<ServicePriceHistoryFullDTO>
+
+    @Query(
+        """
+        select sph.id         as id,
+       ssp.id         as cspId,
+       'cspName'      as cspName,
+       sv.id          as serviceId,
+       sv.code        as serviceCode,
+       sv.name        as serviceName,
+       unit.name      as unitName,
+       priceType.id   as typePriceId,
+       priceType.name as typePriceName,
+       sph.price      as price,
+       sspd.price      as currPrice
+        from sys_service sv
+             left join sys_service_group sg
+                       on sv.service_group_id = sg.id
+                           and sg.is_deleted = false
+                           and sg.is_active = true
+             join sys_category priceType on true
+             join sys_service_price ssp on ssp.price_type = priceType.id and ssp.id = :#{#searchModel.cspId}
+             left join sys_service_price_history sph
+                       on sph.service_id = sv.id
+                       and sph.type_price_id = priceType.id
+                       and sph.csp_id = ssp.id
+             left join sys_service_price_detail sspd
+                       on sspd.service_id = sv.id and sspd.type_price_id = priceType.id and sspd.site_id = ssp.site_id
+             left join sys_category unit on sv.unit = unit.id and unit.is_active = true and unit.is_deleted = false
+        where (coalesce(:#{#searchModel.groupServiceId}, null) is null or sg.id = :#{#searchModel.groupServiceId})
+    """, nativeQuery = true
+    )
+    fun searchFullV2(
+        searchModel: SearchServicePriceDetailRequestDTO,
+        pageable: Pageable
+    ): Page<ServicePriceHistoryProjection>
 
 
 }
