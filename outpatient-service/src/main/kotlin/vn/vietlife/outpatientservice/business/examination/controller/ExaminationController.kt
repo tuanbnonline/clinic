@@ -7,6 +7,7 @@ import vn.vietlife.outpatientservice.business.examination.dto.response.ExamNursi
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamOverviewDTO
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamSurveyDTO
 import vn.vietlife.outpatientservice.business.examination.entity.ExamProtocolDetail
+import vn.vietlife.outpatientservice.business.examination.entity.ExamProtocolGuideline
 import vn.vietlife.outpatientservice.business.examination.service.*
 import vn.vietlife.outpatientservice.business.register.dto.request.PrescribedService
 import vn.vietlife.outpatientservice.business.register.service.RegisterService
@@ -26,6 +27,7 @@ class ExaminationController(
     private val examProtocolService: ExamProtocolService,
     private val examNursingService: ExamNursingService,
     private val adminClient: AdminClient,
+    private val examProtocolGuidelineService: ExamProtocolGuidelineService,
 ) {
 
     @GetMapping("/search")
@@ -80,7 +82,6 @@ class ExaminationController(
         @RequestBody examConclusionRequest: ExamConclusionRequest
     ) = BaseResponse(examConclusionService.saveConclusion(examId, examConclusionRequest))
 
-
     @GetMapping("/{examId}/protocol/{protocolId}")
     fun getProtocolDetail(@PathVariable examId: Long, @PathVariable protocolId: Long) =
         BaseResponse(examProtocolService.getExamProtocolDetails(examId, protocolId))
@@ -93,6 +94,17 @@ class ExaminationController(
         @RequestBody examProtocolDetails: List<ExamProtocolDetail>
     ) = BaseResponse(examProtocolService.saveExamProtocolDetails(examId, protocolId, examProtocolDetails))
 
+    @GetMapping("/{examId}/guideline/{protocolId}")
+    fun getProtocolGuideline(@PathVariable examId: Long, @PathVariable protocolId: Long) =
+        BaseResponse(examProtocolGuidelineService.getExamProtocolGuideline(examId, protocolId))
+
+
+    @PostMapping("/{examId}/guideline/{protocolId}")
+    fun saveProtocolGuideline(
+        @PathVariable examId: Long,
+        @PathVariable protocolId: Long,
+        @RequestBody examProtocolGuideline: ExamProtocolGuideline
+    ) = BaseResponse(examProtocolGuidelineService.saveExamProtocolGuideline(examId, protocolId, examProtocolGuideline))
 
     @PostMapping("/{examId}/prescribed")
     fun savePrescribedServices(
@@ -117,5 +129,5 @@ class ExaminationController(
         registerId: Long,
         @RequestBody examNursingResponse: ExamNursingResponse
     ) = BaseResponse(examNursingService.saveNursing(registerId, examId, examNursingResponse))
-    
+
 }

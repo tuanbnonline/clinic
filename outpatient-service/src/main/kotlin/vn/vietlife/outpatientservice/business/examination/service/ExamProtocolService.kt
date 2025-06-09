@@ -3,11 +3,9 @@ package vn.vietlife.outpatientservice.business.examination.service
 import org.springframework.stereotype.Service
 import vn.vietlife.outpatientservice.business.examination.entity.ExamProtocolDetail
 import vn.vietlife.outpatientservice.business.examination.repository.ExamProtocolDetailRepository
-import vn.vietlife.outpatientservice.business.examination.repository.ExamProtocolRepository
 
 @Service
 class ExamProtocolService(
-    private val examProtocolRepository: ExamProtocolRepository,
     private var examProtocolDetailRepository: ExamProtocolDetailRepository
 ) {
     fun getExamProtocolDetails(examId: Long, protocolId: Long) =

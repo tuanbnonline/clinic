@@ -43,7 +43,8 @@ enum class CategoryType(val categoryClass: KClass<out ICategory>) {
     PHARMA(Pharma::class),
     PHARMA_PRICE(PharmaPrice::class),
     MEDICINE_ICD(MedicineIcd::class),
-//    MEDICINE_INTERACTION(::class),
+
+    //    MEDICINE_INTERACTION(::class),
     ICD_CHAPTER(IcdChapter::class),
     ICD_GROUP(IcdGroup::class),
     ICD(Icd::class),
@@ -60,5 +61,7 @@ enum class CategoryType(val categoryClass: KClass<out ICategory>) {
     SURVEY(Survey::class),
     SURVEY_QUESTION(SurveyQuestion::class),
     SURVEY_OPTION(SurveyOption::class),
+
+    GUIDELINE(Guideline::class),
     ;
 }
