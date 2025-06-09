@@ -2,8 +2,8 @@ package vn.vietlife.outpatientservice.business.examination.repository
 
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
-import vn.vietlife.outpatientservice.business.register.dto.response.IExamPatient
 import vn.vietlife.outpatientservice.business.examination.entity.ExamEntity
+import vn.vietlife.outpatientservice.business.register.dto.response.IExamPatient
 import vn.vietlife.outpatientservice.business.register.dto.response.IOutpatientVisit
 
 interface ExamRepository : JpaRepository<ExamEntity, Long> {
@@ -16,6 +16,7 @@ interface ExamRepository : JpaRepository<ExamEntity, Long> {
                     e.service_id serviceId,
                     e.dept_id AS deptId,
                     e.doctor_id AS doctorId,
+                    e.protocol_id AS protocolId,
                     e.exam_doc_type AS examDocType,
                     e.exam_date AS examDate,
                     e.exam_time AS examTime,

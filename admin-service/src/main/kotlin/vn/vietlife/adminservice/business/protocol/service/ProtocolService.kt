@@ -41,7 +41,7 @@ class ProtocolService(
             isDeleted = true
             protocolRepository.save(this)
         }
-        protocolConfigRepository.findByProtocolIdAndIsActiveTrueAndIsDeletedFalse(id).forEach {
+        protocolConfigRepository.findByProtocolIdAndIsActiveTrueAndIsDeletedFalseOrderByOrderNum(id).forEach {
             it.isDeleted = true
             protocolConfigRepository.save(it)
         }

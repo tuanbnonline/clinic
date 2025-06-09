@@ -13,3 +13,8 @@ class SurveyResponseNotFoundException(code: String, message: String, data: Any? 
     override fun getResponseCode(): ResponseCode = ResponseCode.ADMIN_NOT_FOUND
 }
 
+class SurveyResponseBadRequestException(code: String, message: String, data: Any? = null) :
+    ServiceException(code, message, data) {
+    override fun getResponseCode(): ResponseCode = ResponseCode.ADMIN_BAD_REQUEST
+}
+

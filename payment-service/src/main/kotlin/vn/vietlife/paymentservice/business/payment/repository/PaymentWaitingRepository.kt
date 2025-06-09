@@ -19,6 +19,7 @@ interface PaymentWaitingRepository : JpaRepository<Fee, Long> {
         value = """
         SELECT distinct hr.code          AS registerCode,
                 hp.code          AS customerCode,
+                hp.id            AS patientId,
                 hp.full_name     AS customerName,
                 hp.year_of_birth AS yearOfBirth,
                 hr.request_type  AS requestType,
@@ -84,13 +85,15 @@ ORDER BY customerCode ASC ;
                 hp.full_name     AS customerName,
                 hp.year_of_birth AS yearOfBirth,
                 hr.register_date AS receptionDate,
-                hp.full_address as fullAdress
+                hp.full_address  AS fullAdress,
+                hp.id            AS patientId,
+                hr.status        AS registerStatus
             FROM hms.his_patient hp
             LEFT JOIN hms.his_register hr ON hp.id = hr.patient_id
-            WHERE hp.code = :customerCode
+            WHERE hp.id = :patientId
     """, nativeQuery = true
     )
-    fun findInforPatientByCustomerCode(customerCode: String?): PatientInforResponse
+    fun findInforPatientByPatientId(patientId: Long?): PatientInforResponse
 
 
     @Query(
@@ -131,9 +134,9 @@ ORDER BY customerCode ASC ;
             hms.his_register hr ON hp.id = hr.patient_id
         LEFT JOIN
             hms.his_register_service hrs ON hr.id = hrs.register_id
-        WHERE hp.code = :customerCode
+        WHERE hp.id = :patientId
     """, nativeQuery = true
     )
-    fun getLstRegisterServiceByCustomerCode(customerCode: String): List<RegisterServiceResponseDTO>
+    fun getLstRegisterServiceByPatientId(patientId: Long): List<RegisterServiceResponseDTO>
 
 }

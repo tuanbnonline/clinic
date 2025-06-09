@@ -22,14 +22,15 @@ data class SurveyResponseResponse(
     var surveyId: Long? = null,
     var surveyName: String? = null,
     var patientId: Long? = null,
+    var patientName: String? = null,
     var registerId: Long? = null,
-    var examId: String? = null,
+    var examId: Long? = null,
     var isConfirmed: Boolean? = false,
     var customerName: String? = null,
     var phoneNumber: String? = null,
     var submittedAt: LocalDateTime? = null
 ) : Serializable {
-    constructor(sr: SurveyResponse, surveyName: String? = null) : this(
+    constructor(sr: SurveyResponse, surveyName: String? = null, patientName: String?) : this(
         createdAt = sr.createdAt,
         createdBy = sr.createdBy,
         lastUpdatedAt = sr.lastUpdatedAt,
@@ -44,6 +45,7 @@ data class SurveyResponseResponse(
         surveyId = sr.surveyId,
         surveyName = surveyName,
         patientId = sr.patientId,
+        patientName = patientName,
         registerId = sr.registerId,
         examId = sr.examId,
         isConfirmed = sr.isConfirmed,

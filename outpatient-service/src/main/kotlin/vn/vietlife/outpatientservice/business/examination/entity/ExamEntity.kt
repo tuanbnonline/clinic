@@ -19,6 +19,7 @@ data class ExamEntity(
     var serviceId: Long? = null,
     var deptId: Long? = null,
     var doctorId: Long? = null,
+    var protocolId: Long? = null,
     var examNumber: String? = null,
     var examDocType: ExaminationDocType? = null,
     var examDate: LocalDate? = null,

@@ -17,12 +17,12 @@ class PaymentWaitingService(
         return paymentWaitingRepo.search(search, pageable)
     }
 
-    fun findInforPatientByCustomerCode(code: String): PatientInforResponse {
-        return paymentWaitingRepo.findInforPatientByCustomerCode(code)
+    fun findInforPatientByPatientId(patientId: Long): PatientInforResponse {
+        return paymentWaitingRepo.findInforPatientByPatientId(patientId)
     }
 
-    fun getLstRegisterServiceByCustomerCode(code: String): List<RegisterServiceResponseDTO> {
-        return paymentWaitingRepo.getLstRegisterServiceByCustomerCode(code)
+    fun getLstRegisterServiceByPatientId(patientId: Long): List<RegisterServiceResponseDTO> {
+        return paymentWaitingRepo.getLstRegisterServiceByPatientId(patientId)
     }
 
 }

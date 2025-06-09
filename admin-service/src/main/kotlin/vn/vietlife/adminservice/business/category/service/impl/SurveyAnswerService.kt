@@ -14,6 +14,9 @@ class SurveyAnswerService(
 ) {
 
     fun saveAnswers(responseId: Long, answers: List<SurveyAnswerRequestDTO>): MutableList<SurveyAnswer> {
+        val surveyAnswers = repository.findBySurveyResponseId(responseId)
+        repository.deleteAll(surveyAnswers)
+
         return repository.saveAll(
             answers.flatMap { ans ->
                 if (ans.optionId == null) {
@@ -25,7 +28,7 @@ class SurveyAnswerService(
                         )
                     )
                 } else {
-                    ans.optionId!!.map { opt ->
+                    ans.optionId!!.filterNotNull().map { opt ->
                         SurveyAnswer(
                             surveyResponseId = responseId,
                             questionId = ans.questionId,

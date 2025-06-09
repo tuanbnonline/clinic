@@ -9,7 +9,7 @@ data class SurveyResponseRequestDTO(
 
 data class SurveyAnswerRequestDTO(
     var customText: String? = null,
-    var optionId: List<Long>? = null,
+    var optionId: List<Long?>? = null,
     var questionId: Long,
 )
 

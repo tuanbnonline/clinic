@@ -3,8 +3,7 @@ package vn.vietlife.utils.feign
 import org.springframework.cloud.openfeign.FeignClient
 import org.springframework.cloud.openfeign.SpringQueryMap
 import org.springframework.data.domain.Pageable
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.*
 import vn.vietlife.utils.feign.dto.request.CategorySearchModel
 import vn.vietlife.utils.feign.dto.response.AdministrativeDivisionResponse
 import vn.vietlife.utils.feign.dto.response.CategoryFeignResponseDTO
@@ -26,4 +25,23 @@ interface AdminClient {
 
     @GetMapping("/api/v1/service-combo/{serviceComboId}/details")
     fun getServiceComboDetailByComboId(@PathVariable serviceComboId: Long): FeignResponse<List<ServiceComboDetailFeignResponse>>
+
+    @PostMapping("/api/v1/survey-responses/{surveyResponseId}/examination")
+    fun saveExamSurveyResponse(
+        @PathVariable surveyResponseId: Long,
+        @RequestBody data: Map<String, Long>
+    ): FeignResponse<Nothing>
+
+    @PostMapping("/api/v1/survey-responses/{surveyResponseId}/answers")
+    fun saveSurveyResponseAnswers(
+        @PathVariable surveyResponseId: Long,
+        @RequestBody data: List<Map<String, Any?>>
+    ): FeignResponse<Nothing>
+
+    @GetMapping("/api/v1/survey-responses/register-exam-patient")
+    fun getSurveyByRegisterExamPatient(
+        @RequestParam registerId: Long,
+        @RequestParam examId: Long,
+        @RequestParam patientId: Long
+    ): FeignResponse<Map<String, Any?>>
 }

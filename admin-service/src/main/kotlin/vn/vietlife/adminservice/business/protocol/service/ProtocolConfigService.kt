@@ -16,7 +16,7 @@ class ProtocolConfigService(
         get() = CategoryType.PROTOCOL_CONFIG
 
     fun getByProtocol(protocolId: Long) =
-        protocolConfigRepository.findByProtocolIdAndIsActiveTrueAndIsDeletedFalse(protocolId)
+        protocolConfigRepository.findByProtocolIdAndIsActiveTrueAndIsDeletedFalseOrderByOrderNum(protocolId)
 
     fun getById(id: Long) = protocolConfigRepository.findById(id)
 }

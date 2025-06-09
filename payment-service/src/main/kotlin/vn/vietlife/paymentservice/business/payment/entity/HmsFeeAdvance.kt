@@ -2,6 +2,7 @@ package vn.vietlife.paymentservice.business.payment.entity
 
 import jakarta.persistence.Entity
 import jakarta.persistence.Table
+import java.math.BigDecimal
 import java.time.LocalDateTime
 
 @Entity
@@ -9,7 +10,7 @@ import java.time.LocalDateTime
 class HmsFeeAdvance(
 
     var advanceNo: String? = null,
-    var feeAdvance: Number? = null,
+    var feeAdvance: BigDecimal? = null,
     var feeAdvanceReason: Long? = null,
     var feeAdvanceStatus: Boolean? = null,
     var feeAdvanceRef: Long? = null,

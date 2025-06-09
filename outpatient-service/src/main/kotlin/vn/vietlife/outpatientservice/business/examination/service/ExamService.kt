@@ -2,6 +2,7 @@ package vn.vietlife.outpatientservice.business.examination.service
 
 import org.springframework.stereotype.Service
 import vn.vietlife.outpatientservice.business.examination.entity.ExamEntity
+import vn.vietlife.outpatientservice.business.examination.exception.ExamException
 import vn.vietlife.outpatientservice.business.examination.repository.ExamRepository
 import vn.vietlife.outpatientservice.business.register.constants.ExaminationDocType
 import vn.vietlife.outpatientservice.business.register.constants.ExaminationStatus
@@ -11,6 +12,7 @@ import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEntity
 import java.time.LocalDate
 import java.time.LocalDateTime
+import kotlin.jvm.optionals.getOrElse
 
 @Service
 class ExamService(
@@ -42,5 +44,11 @@ class ExamService(
                 examStatus = ExaminationStatus.NEW
             }
         return examRepository.save(examEntity)
+    }
+
+    fun saveExamProtocol(examId: Long, protocolId: Long): ExamEntity {
+        val exam = examRepository.findById(examId).getOrElse { throw ExamException("examNotFound", "Exam not found") }
+        exam.protocolId = protocolId
+        return examRepository.save(exam)
     }
 }

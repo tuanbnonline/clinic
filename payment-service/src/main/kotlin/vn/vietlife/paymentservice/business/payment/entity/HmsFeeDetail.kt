@@ -19,7 +19,7 @@ class HmsFeeDetail(
     var feeCurrencyId: Long? = null,
     var feeCurrencyExcRate: BigDecimal? = null,
     var quantity: Int? = null,
-    var paymentContent: String? = null,
+    var paymentContent: Long? = null,
     var feePriceBase: BigDecimal? = null,
     var feePriceSub: BigDecimal? = null,
     var feePriceSubCash: BigDecimal? = null,
@@ -32,7 +32,7 @@ class HmsFeeDetail(
     var feePaid: BigDecimal? = null,
     var feeOutstandingAmount: BigDecimal? = null,
     var feeStatus: Int? = null,
-    var feeRefDoc: String? = null,
+    var feeRefDoc: Long? = null,
     var usageStatus: Int? = null
 ) : HmsFee() {
 }

@@ -15,5 +15,5 @@ interface ProtocolConfigRepository : ICategoryRepository<ProtocolConfig> {
     )
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<ProtocolConfig>
 
-    fun findByProtocolIdAndIsActiveTrueAndIsDeletedFalse(protocolId: Long): List<ProtocolConfig>
+    fun findByProtocolIdAndIsActiveTrueAndIsDeletedFalseOrderByOrderNum(protocolId: Long): List<ProtocolConfig>
 }

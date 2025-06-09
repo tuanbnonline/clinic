@@ -1,8 +1,6 @@
 package vn.vietlife.outpatientservice.business.examination.controller
 
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.bind.annotation.*
 import vn.vietlife.outpatientservice.business.examination.service.ExamService
 import vn.vietlife.utils.payload.BaseResponse
 
@@ -11,9 +9,13 @@ import vn.vietlife.utils.payload.BaseResponse
 class ExamController(
     private val examService: ExamService,
 ) {
-
     @GetMapping("/by-register-code")
     fun findByRegisterCode(registerCode: String): BaseResponse {
         return BaseResponse(examService.findByRegisterCode(registerCode))
+    }
+
+    @PatchMapping("/{examId}/protocol")
+    fun saveExamProtocol(@PathVariable examId: Long, @RequestBody data: Map<String, Long>): BaseResponse {
+        return BaseResponse(examService.saveExamProtocol(examId, data["protocolId"] as Long))
     }
 }
