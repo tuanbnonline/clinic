@@ -9,7 +9,6 @@ import vn.vietlife.adminservice.business.category.dto.response.ActiveIngredientD
 import vn.vietlife.adminservice.business.category.entity.ActiveIngredient
 
 interface ActiveIngredientRepository : ICategoryRepository<ActiveIngredient> {
-
     @Query(
         """
         select c

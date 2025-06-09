@@ -25,7 +25,7 @@ class GroupCategoryService(
     }
 
     override fun validateDelete(id: Long): Boolean {
-        val entity = findById(id)
+//        val entity = findById(id)
 //        if (groupCategoryCodeService.findByCode(entity.code!!) != null) {
 //            throw CategoryPermissionException("notAllowed", "Nhom danh muc he thong khong duoc xoa")
 //        }

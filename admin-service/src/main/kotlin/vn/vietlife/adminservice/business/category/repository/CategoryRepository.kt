@@ -63,4 +63,17 @@ interface CategoryRepository : ICategoryRepository<Category> {
         ORDER BY c.orderNum ASC
     """)
     fun findAllActiveByGroupCode(groupCode: String): List<BaseCategory>
+
+    @Query(
+        """
+        select c
+        from Category c
+        where c.groupCode = :groupCode and c.code = :code and c.isDeleted = :isDeleted
+    """
+    )
+    fun findAllByGroupCodeAndCodeAndIsDeleted(
+        groupCode: String,
+        code: String,
+        isDeleted: Boolean = false
+    ): List<Category>
 }

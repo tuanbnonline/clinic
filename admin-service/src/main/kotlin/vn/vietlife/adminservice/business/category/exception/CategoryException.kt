@@ -17,6 +17,11 @@ class CategoryNotFoundException(code: String, message: String, data: Any? = null
     override fun getResponseCode(): ResponseCode = ResponseCode.ADMIN_NOT_FOUND
 }
 
+class CategoryDuplicateCodeException(code: String, message: String, data: Any? = null) :
+    CategoryException(code, message, data) {
+    override fun getResponseCode(): ResponseCode = ResponseCode.ADMIN_PRECONDITION_FAILED
+}
+
 
 class CategoryPermissionException(code: String, message: String, data: Any? = null) :
     CategoryException(code, message, data) {

@@ -6,6 +6,8 @@ import vn.vietlife.adminservice.business.category.dto.response.CustomerPricePhar
 import vn.vietlife.adminservice.business.category.entity.CustomerPricePharma
 
 interface CustomerPricePharmaRepository : JpaRepository<CustomerPricePharma, Long> {
+
+
     fun findByCustomerTypeAndIsDefault(customerType: Long, isDefault: Boolean): CustomerPricePharma?
 
     @Query(
