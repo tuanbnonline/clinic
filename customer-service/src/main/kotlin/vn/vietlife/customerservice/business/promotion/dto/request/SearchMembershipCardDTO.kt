@@ -1,7 +1,11 @@
 package vn.vietlife.customerservice.business.promotion.dto.request
 
 class SearchMembershipCardDTO(
-    val memberCardId: String? = null,
-    val memberCardCode: String? = null,
+    val cardId: Long? = null,
+
+    val cardTypeId: Long? = null,
+    val cardCode: String? = null,
+    var cardName: String? = null,
+
     var siteId: String? = null,
 )

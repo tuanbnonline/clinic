@@ -13,4 +13,6 @@ class User(
     var phone: String? = null,
     var type: String? = null,
     var deptId: Long? = null,
-) : ACategory(), ICategoryCanDelete
+) : ACategory(), ICategoryCanDelete {
+
+}

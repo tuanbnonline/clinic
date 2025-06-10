@@ -76,4 +76,8 @@ class MembershipCardSerialService(
         return repository.save(serial)
     }
 
+    fun existsByMembershipCardCode(code: String): Boolean {
+        val cardIds = membershipCardRepository.findAllByCodeAndIsActiveAndIsDeleted(code).mapNotNull { it.id }
+        return repository.existsByCardTypeIdInAndIsDeleted(cardIds)
+    }
 }

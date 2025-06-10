@@ -68,11 +68,11 @@ interface CategoryRepository : ICategoryHasCodeRepository<Category> {
         """
         select c
         from Category c
-        where c.groupCode = :groupCode and c.code = :code and c.isDeleted = :isDeleted
+        where c.groupId = :groupId and c.code = :code and c.isDeleted = :isDeleted
     """
     )
-    fun findAllByGroupCodeAndCodeAndIsDeleted(
-        groupCode: String,
+    fun findAllByGroupIdAndCodeAndIsDeleted(
+        groupId: Long,
         code: String,
         isDeleted: Boolean = false
     ): List<Category>

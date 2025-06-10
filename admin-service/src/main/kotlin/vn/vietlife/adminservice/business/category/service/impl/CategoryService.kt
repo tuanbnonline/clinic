@@ -32,7 +32,7 @@ class CategoryService(
         if (entity.groupId == null || entity.code == null) {
             return true
         }
-        val sameCodeEntities = repository.findAllByGroupCodeAndCodeAndIsDeleted(entity.groupCode!!, entity.code!!)
+        val sameCodeEntities = repository.findAllByGroupIdAndCodeAndIsDeleted(entity.groupId!!, entity.code!!)
         if (sameCodeEntities.isNotEmpty()) {
             throw CategoryDuplicateCodeException("duplicateCode", "Duplicate code")
         }
@@ -43,7 +43,7 @@ class CategoryService(
         if (entity.groupId == null || entity.code == null) {
             return true
         }
-        val sameCodeEntities = repository.findAllByGroupCodeAndCodeAndIsDeleted(entity.groupCode!!, entity.code!!)
+        val sameCodeEntities = repository.findAllByGroupIdAndCodeAndIsDeleted(entity.groupId!!, entity.code!!)
         if (sameCodeEntities.find { it.id != id } != null) {
             throw CategoryDuplicateCodeException("duplicateCode", "Duplicate code")
         }

@@ -40,6 +40,11 @@ class VoucherController(
         return BaseResponse(voucherService.search(search, pageable))
     }
 
+    @GetMapping("/search-details")
+    fun searchDetails(search: SearchVoucherRequest, pageable: Pageable): BaseResponse {
+        return BaseResponse(voucherService.searchDetail(search, pageable))
+    }
+
     @DeleteMapping("/{code}")
     fun deleteByCode(@PathVariable code: String): BaseResponse {
         return BaseResponse(voucherService.deleteByCode(code))
