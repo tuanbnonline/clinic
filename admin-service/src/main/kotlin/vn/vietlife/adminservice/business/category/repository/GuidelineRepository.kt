@@ -14,7 +14,8 @@ interface GuidelineRepository : ICategoryRepository<Guideline> {
         FROM Guideline g
             LEFT JOIN Protocol p ON p.id = g.protocolId AND p.isActive = true AND p.isDeleted = false
         WHERE (COALESCE(:#{#searchModel.name}, null) IS NULL OR LOWER(g.name) LIKE CONCAT('%', LOWER(:#{#searchModel.name}), '%'))
-        AND g.isDeleted = false
+            AND (COALESCE(:#{#searchModel.protocolId}, null) IS NULL OR p.id = :#{#searchModel.protocolId})
+            AND g.isDeleted = false
     """
     )
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<GuidelineDTO>

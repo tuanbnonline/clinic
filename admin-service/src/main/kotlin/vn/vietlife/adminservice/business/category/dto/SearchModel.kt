@@ -16,5 +16,7 @@ data class SearchModel(
     var comboTypeId: Long? = null,
 
     var isActive: Boolean? = null,
+
+    var protocolId: Long? = null,
 ) {
 }
