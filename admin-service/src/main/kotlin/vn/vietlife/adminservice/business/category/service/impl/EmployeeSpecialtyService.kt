@@ -14,4 +14,12 @@ class EmployeeSpecialtyService(
 ) : ACategoryService<EmployeeSpecialty>(repository, objectMapper) {
     override val categoryType: CategoryType
         get() = CategoryType.EMPLOYEE_SPECIALTY
+
+    override fun validateCreate(entity: EmployeeSpecialty): Boolean {
+        return true
+    }
+
+    override fun validateUpdate(id: Long, entity: EmployeeSpecialty): Boolean {
+        return true
+    }
 }

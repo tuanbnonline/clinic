@@ -9,7 +9,7 @@ import vn.vietlife.adminservice.business.category.dto.request.SearchPharmaReques
 import vn.vietlife.adminservice.business.category.dto.response.PharmaDTO
 import vn.vietlife.adminservice.business.category.entity.Pharma
 
-interface PharmaRepository : ICategoryRepository<Pharma> {
+interface PharmaRepository : ICategoryHasCodeRepository<Pharma> {
 
     @Query(
         """

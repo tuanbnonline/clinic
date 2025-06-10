@@ -8,7 +8,7 @@ import vn.vietlife.adminservice.business.category.dto.request.SearchIcdGroupRequ
 import vn.vietlife.adminservice.business.category.dto.response.IcdGroupDTO
 import vn.vietlife.adminservice.business.category.entity.IcdGroup
 
-interface IcdGroupRepository : ICategoryRepository<IcdGroup> {
+interface IcdGroupRepository : ICategoryHasCodeRepository<IcdGroup> {
 
     @Query(
         """

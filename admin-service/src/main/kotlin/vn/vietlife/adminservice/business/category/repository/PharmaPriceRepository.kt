@@ -9,7 +9,7 @@ import vn.vietlife.adminservice.business.category.dto.response.PharmaPriceDTO
 import vn.vietlife.adminservice.business.category.entity.PharmaPrice
 
 @Repository
-interface PharmaPriceRepository : ICategoryRepository<PharmaPrice> {
+interface PharmaPriceRepository : ICategoryHasCodeRepository<PharmaPrice> {
 
     @Query(
         """

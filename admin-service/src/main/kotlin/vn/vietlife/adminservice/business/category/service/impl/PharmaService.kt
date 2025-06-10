@@ -9,6 +9,7 @@ import vn.vietlife.adminservice.business.category.dto.request.SearchPharmaReques
 import vn.vietlife.adminservice.business.category.dto.response.PharmaDTO
 import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.entity.Pharma
+import vn.vietlife.adminservice.business.category.exception.CategoryDuplicateCodeException
 import vn.vietlife.adminservice.business.category.exception.PharmaValidationException
 import vn.vietlife.adminservice.business.category.repository.PharmaRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
@@ -22,8 +23,10 @@ class PharmaService(
     @Value(value = "\${pharma.name.min-length}")
     val nameMinLength: Int? = null
     override fun validateCreate(entity: Pharma): Boolean {
-        repository.existsByCodeAndIsActiveAndIsDeleted(entity.code!!)
-        return super.validateCreate(entity)
+        if (repository.findAllByCodeAndIsDeleted(entity.code!!).isNotEmpty()) {
+            throw CategoryDuplicateCodeException("duplicateCode", "Duplicate category code")
+        }
+        return true
     }
 
     fun search(searchModel: SearchPharmaRequestDTO, pageable: Pageable): Page<PharmaDTO> {
@@ -55,4 +58,6 @@ class PharmaService(
         get() = CategoryType.PHARMA
 
     fun getPharmaPrice(pharmaId: Long, priceType: Long): Long = repository.getPharmaPrice(pharmaId, priceType)
+
+
 }

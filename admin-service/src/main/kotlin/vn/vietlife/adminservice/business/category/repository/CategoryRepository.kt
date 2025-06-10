@@ -12,7 +12,7 @@ import vn.vietlife.adminservice.business.category.entity.Category
 import vn.vietlife.adminservice.business.category.entity.ServicePrice
 
 @Repository
-interface CategoryRepository : ICategoryRepository<Category> {
+interface CategoryRepository : ICategoryHasCodeRepository<Category> {
 
 
     @Query(

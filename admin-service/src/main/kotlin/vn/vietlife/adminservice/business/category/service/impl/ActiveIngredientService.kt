@@ -8,6 +8,7 @@ import vn.vietlife.adminservice.business.category.dto.request.SearchActiveIngred
 import vn.vietlife.adminservice.business.category.dto.response.ActiveIngredientDTO
 import vn.vietlife.adminservice.business.category.entity.ActiveIngredient
 import vn.vietlife.adminservice.business.category.entity.CategoryType
+import vn.vietlife.adminservice.business.category.exception.CategoryDuplicateCodeException
 import vn.vietlife.adminservice.business.category.repository.ActiveIngredientRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
 
@@ -24,5 +25,12 @@ class ActiveIngredientService(
     fun search(request: SearchActiveIngredientRequestDTO, pageable: Pageable): Page<ActiveIngredientDTO> {
         return repository.search(request, pageable)
 
+    }
+
+    override fun validateCreate(entity: ActiveIngredient): Boolean {
+        if (repository.findAllByCodeAndIsDeleted(entity.code!!).isNotEmpty()) {
+            throw CategoryDuplicateCodeException("duplicateCode", "Duplicate category code")
+        }
+        return true
     }
 }

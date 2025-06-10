@@ -6,6 +6,5 @@ import jakarta.persistence.Table
 @Entity
 @Table(name = "sys_specs_partner")
 class SpecsPartner(
-    var specCode: Long? = null,
 ) : ACategory(), ICategoryCanDelete {
 }

@@ -9,7 +9,7 @@ import vn.vietlife.adminservice.business.category.dto.response.ServicePriceDTO
 import vn.vietlife.adminservice.business.category.entity.ServicePrice
 
 @Repository
-interface ServicePriceRepository : ICategoryRepository<ServicePrice> {
+interface ServicePriceRepository : ICategoryHasCodeRepository<ServicePrice> {
 
     @Query(
         """

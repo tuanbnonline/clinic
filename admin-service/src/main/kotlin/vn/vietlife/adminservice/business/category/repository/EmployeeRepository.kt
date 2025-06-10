@@ -10,7 +10,7 @@ import vn.vietlife.adminservice.business.category.dto.response.EmployeeDTO
 import vn.vietlife.adminservice.business.category.entity.Employee
 
 @Repository
-interface EmployeeRepository : ICategoryRepository<Employee> {
+interface EmployeeRepository : ICategoryHasCodeRepository<Employee> {
 
     @Query(
         """

@@ -12,5 +12,9 @@ interface ICategoryRepository<T : ICategory> : JpaRepository<T, Long> {
 
     fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<out Any>
 
+}
+
+@NoRepositoryBean
+interface ICategoryHasCodeRepository<T : ICategory> : ICategoryRepository<T> {
     fun findAllByCodeAndIsDeleted(code: String, isDeleted: Boolean = false): List<T>
 }

@@ -16,8 +16,8 @@ data class ServiceGroupDTO(
     var code: String? = null,
     var name: String? = null,
     var description: String? = null,
-    var isActive: Boolean = true,
-    var isDeleted: Boolean = false,
+    var isActive: Boolean? = true,
+    var isDeleted: Boolean? = false,
     var orderNum: Int? = 0,
     var typeId: Long? = null,
     var typeName: String? = null

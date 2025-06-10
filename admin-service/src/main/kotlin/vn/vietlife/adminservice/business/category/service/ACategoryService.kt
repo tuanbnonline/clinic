@@ -6,8 +6,10 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.adminservice.business.category.dto.BaseCategory
 import vn.vietlife.adminservice.business.category.dto.SearchModel
-import vn.vietlife.adminservice.business.category.entity.*
-import vn.vietlife.adminservice.business.category.exception.CategoryDuplicateCodeException
+import vn.vietlife.adminservice.business.category.entity.CategoryType
+import vn.vietlife.adminservice.business.category.entity.Employee
+import vn.vietlife.adminservice.business.category.entity.ICategory
+import vn.vietlife.adminservice.business.category.entity.ICategoryCanDelete
 import vn.vietlife.adminservice.business.category.exception.CategoryNotFoundException
 import vn.vietlife.adminservice.business.category.exception.CategoryValidateException
 import vn.vietlife.adminservice.business.category.repository.ICategoryRepository
@@ -27,11 +29,7 @@ abstract class ACategoryService<T : ICategory>(
     //Validate
     fun validateFindById(id: Long): Boolean = true
     fun validateCreate(entity: T): Boolean {
-        if (entity is ICategoryHasCode &&
-            repository.findAllByCodeAndIsDeleted(entity.code!!).isNotEmpty()
-        ) {
-            throw CategoryDuplicateCodeException("duplicateCode", "Duplicate category code")
-        }
+
         return true
     }
 

@@ -8,7 +8,7 @@ import vn.vietlife.adminservice.business.category.dto.request.SearchActiveIngred
 import vn.vietlife.adminservice.business.category.dto.response.ActiveIngredientDTO
 import vn.vietlife.adminservice.business.category.entity.ActiveIngredient
 
-interface ActiveIngredientRepository : ICategoryRepository<ActiveIngredient> {
+interface ActiveIngredientRepository : ICategoryHasCodeRepository<ActiveIngredient> {
     @Query(
         """
         select c

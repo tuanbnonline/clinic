@@ -22,9 +22,7 @@ interface ServiceDeptRepository : ICategoryRepository<ServiceDept> {
             left join Service sv on sd.serviceId = sv.id and s.isActive = true and sv.isDeleted = false
             left join Category c1 on sd.areaId = c1.id and c1.isActive = true and c1.isDeleted = false
             left join Department d on sd.deptId = d.id and d.isActive = true and d.isDeleted = false
-        where (coalesce(:#{#searchModel.name},null) is null or lower(sd.name) like concat('%',lower(:#{#searchModel.name}),'%'))
-        and (coalesce(:#{#searchModel.code},null) is null or lower(sd.code) like concat('%',lower(:#{#searchModel.code}),'%'))
-        and sd.isDeleted = false
+        where sd.isDeleted = false
     """
     )
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<ServiceDeptDTO>

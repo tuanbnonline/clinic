@@ -16,8 +16,8 @@ data class PharmaCategoryDTO(
     var code: String? = null,
     var name: String? = null,
     var description: String? = null,
-    var isActive: Boolean = true,
-    var isDeleted: Boolean = false,
+    var isActive: Boolean? = true,
+    var isDeleted: Boolean? = false,
     var orderNum: Int? = 0
 ) : Serializable {
     constructor(c: PharmaCategory) : this(

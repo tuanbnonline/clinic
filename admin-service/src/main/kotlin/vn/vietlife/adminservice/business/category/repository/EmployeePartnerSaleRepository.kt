@@ -19,9 +19,7 @@ interface EmployeePartnerSaleRepository : ICategoryRepository<EmployeePartnerSal
         from EmployeePartnerSale c
             left join Employee e on e.id = c.employeeId and e.isActive = true and e.isDeleted = false
             left join Facility f on c.facilityId = f.id and f.isActive = true and f.isDeleted = false
-        where (coalesce(:#{#searchModel.name},null) is null or lower(c.name) like concat('%',lower(:#{#searchModel.name}),'%'))
-        and (coalesce(:#{#searchModel.code},null) is null or lower(c.code) like concat('%',lower(:#{#searchModel.code}),'%'))
-        and c.isDeleted = false
+        where c.isDeleted = false
     """
     )
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<EmployeePartnerSaleDTO>

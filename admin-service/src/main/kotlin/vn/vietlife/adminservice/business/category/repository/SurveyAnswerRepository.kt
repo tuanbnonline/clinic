@@ -13,7 +13,7 @@ interface SurveyAnswerRepository : JpaRepository<SurveyAnswer, Long> {
         from SurveyAnswer sa
             left join SurveyQuestion sq on sa.questionId = sq.id 
             left join SurveyOption so on sa.optionId = so.id
-        where sa.surveyResponseId = :responseId and sa.isActive = true and sa.isDeleted = false
+        where sa.surveyResponseId = :responseId and sa.isDeleted = false
     """
     )
     fun findByResponseId(responseId: Long): List<SurveyAnswerResponse>
