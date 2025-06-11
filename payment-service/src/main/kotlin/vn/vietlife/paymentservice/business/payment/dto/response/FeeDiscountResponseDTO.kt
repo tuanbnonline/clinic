@@ -36,8 +36,12 @@ interface RegisterServiceDTO {
     var typePriceId: Long?
     var priceId: Long?
     var cost: Double?
+    var payBefore: Boolean?
+    var combo: Boolean?
     var comboId: Long?
     var comboPrice: Double?
+    var cancel: Boolean?
+    var vnIns: Boolean?
     var vnInsRate: Float?
     var vnInsPay: Double?
     var pay: Double?
@@ -47,5 +51,4 @@ interface RegisterServiceDTO {
     var deptService: Long?
     var userService: Long?
     var feeId: Long?
-
 }
