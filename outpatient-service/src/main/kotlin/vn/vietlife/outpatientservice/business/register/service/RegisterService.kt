@@ -7,6 +7,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.outpatientservice.business.examination.service.ExamService
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
+import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest.Primary
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterSearchModel
 import vn.vietlife.outpatientservice.business.register.dto.response.RegisterDetailResponse
 import vn.vietlife.outpatientservice.business.register.dto.response.RegisterProjection
@@ -115,7 +116,34 @@ class RegisterService(
     }
 
     fun getByIdDetail(id: Long): RegisterDetailResponse {
-        return RegisterDetailResponse()
+        val rs = RegisterDetailResponse(primary = Primary(), moreInfo = RegisterRequest.MoreInfo())
+        val register = findById(id)
+
+        patientService.findById(register.patientId!!).run {
+            modelMapper.map(this, rs.primary)
+        }
+        val relative = patientRelativesService.findByPatientId(register.patientId!!)
+
+        rs.moreInfo?.apply {
+            relFullName = relative?.fullName
+            relDateOfBirth = relative?.dateOfBirth
+            relGender = relative?.gender
+            relRelation = relative?.relation
+            relPhoneNumber = relative?.phoneNumber
+            relWorkPlaceAddress = relative?.workPlaceAddress
+            relFullAddress = relative?.fullAddress
+
+            registerDate = register.registerDate
+            registerType = register.registerType
+            requestType = register.requestType
+            resourceVisit = register.resourceVisit
+            resourceUser = register.resourceUser
+            isInsurance = register.isInsurance
+            insId = register.insId
+            customerType = register.customerType
+        }
+
+        return rs
     }
 
     fun findByCodeLike(code: String) = registerRepository.findByCodeLikeIgnoreCase(StringFormat.addWildcards(code))

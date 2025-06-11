@@ -8,6 +8,7 @@ import vn.vietlife.utils.feign.dto.request.CategorySearchModel
 import vn.vietlife.utils.feign.dto.response.AdministrativeDivisionResponse
 import vn.vietlife.utils.feign.dto.response.CategoryFeignResponseDTO
 import vn.vietlife.utils.feign.dto.response.ServiceComboDetailFeignResponse
+import vn.vietlife.utils.feign.dto.response.ServiceFeignResponse
 import vn.vietlife.utils.payload.FeignResponse
 import vn.vietlife.utils.payload.FeignResponsePage
 
@@ -44,4 +45,9 @@ interface AdminClient {
         @RequestParam examId: Long,
         @RequestParam patientId: Long
     ): FeignResponse<Map<String, Any?>>
+
+    @GetMapping("/api/v1/services/{id}")
+    fun getServiceById(
+        @PathVariable id: Long
+    ): FeignResponse<ServiceFeignResponse>
 }

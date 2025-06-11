@@ -1,0 +1,31 @@
+package vn.vietlife.outpatientservice.business.register.entity
+
+import jakarta.persistence.*
+import vn.vietlife.utils.audit.BaseEntity
+
+@Entity
+@Table(name = "hms_register_order")
+class RegisterOrderEntity(
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    var id: Long? = null,
+    var siteId: Long? = null,
+    var regNum: String? = null,
+    var patientId: Long? = null,
+    var registerId: Long? = null,
+    var examId: Long? = null,
+    var servicesDocNum: String? = null,
+    var serviceTypeId: Long? = null,
+    var serviceGroupId: Long? = null,
+    var deptOrder: Long? = null,
+    var userOrder: Long? = null,
+    var status: RegisterOrderStatus? = null,
+    var isActive: Boolean? = true,
+    var isDeleted: Boolean? = false,
+) : BaseEntity() {
+    enum class RegisterOrderStatus {
+        CREATED,
+        COMPLETED,
+        CANCELED
+    }
+}

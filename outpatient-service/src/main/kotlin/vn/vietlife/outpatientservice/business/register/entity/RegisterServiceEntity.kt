@@ -1,8 +1,8 @@
 package vn.vietlife.outpatientservice.business.register.entity
 
 import jakarta.persistence.*
+import vn.vietlife.utils.audit.BaseEntity
 import java.math.BigDecimal
-import java.time.LocalDateTime
 
 @Entity
 @Table(name = "his_register_service")
@@ -39,21 +39,17 @@ class RegisterServiceEntity(
     var deptService: Long? = null,
     var userService: Long? = null,
     var feeId: Long? = null,
-    var status: RegisterStatus? = null,
-    var createAt: LocalDateTime = LocalDateTime.now(),
-    var createBy: Long = 0,
-    var lastUpdatedAt: LocalDateTime? = null,
-    var lastUpdateBy: Long? = null,
-    var isActive: Boolean = true,
-    var isDeleted: Boolean = false,
-) {
+    var status: RegisterServiceStatus? = null,
+    var isActive: Boolean? = true,
+    var isDeleted: Boolean? = false,
+) : BaseEntity() {
     //=1: là chỉ định dịch vụ theo register_id; =2: là chỉ định mua gói theo patient_id
     enum class OrderType {
         BY_REGISTER,
         BY_PATIENT
     }
 
-    enum class RegisterStatus {
+    enum class RegisterServiceStatus {
         CREATED,
         PENDING_PAYMENT,
         PENDING_EXECUTION,

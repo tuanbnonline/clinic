@@ -65,12 +65,13 @@ data class RegisterRequest(
 
     data class Primary(
         var avatar: MultipartFile? = null,
+        var avatarPath: String? = null,
         var fullName: String? = null,
         var dateOfBirth: LocalDate? = null,
         var gender: Long? = null,
         var phoneNumber: String? = null,
         var address: String? = null,
-        var addressHC: Long? = null,
+        var addressId: Long? = null,
         var email: String? = null,
         var nationalId: Long? = null,
     )

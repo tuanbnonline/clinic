@@ -42,4 +42,8 @@ class PatientRelativesService(
 //        }
 //        return patientRelativesRepository.save(patientRelativesEntity)
 //    }
+
+    fun findByPatientId(patientId: Long): PatientRelativesEntity? {
+        return patientRelativesRepository.findFirstByPatientId(patientId)
+    }
 }

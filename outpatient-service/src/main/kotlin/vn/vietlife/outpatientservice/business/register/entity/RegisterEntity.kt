@@ -26,7 +26,7 @@ class RegisterEntity(
     var requestType: Long? = null,
     var resourceVisit: Long? = null,
     var resourceUser: Long? = null,
-    var isInsurance: Long? = null,
+    var isInsurance: Boolean? = null,
     var insId: Long? = null,
     var insNum: Long? = null,
     var insGuarantee: Long? = null,
