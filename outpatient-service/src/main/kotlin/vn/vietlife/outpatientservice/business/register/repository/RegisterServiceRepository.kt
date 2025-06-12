@@ -2,7 +2,7 @@ package vn.vietlife.outpatientservice.business.register.repository
 
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
-import vn.vietlife.outpatientservice.business.examination.dto.response.PrescribedServiceProjection
+import vn.vietlife.outpatientservice.business.examination.dto.response.projecttion.PrescribedServiceProjection
 import vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEntity
 
 interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, Long> {

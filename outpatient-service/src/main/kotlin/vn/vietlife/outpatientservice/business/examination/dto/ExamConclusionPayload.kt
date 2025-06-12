@@ -4,7 +4,7 @@ import vn.vietlife.outpatientservice.business.examination.dto.request.Conclusion
 import vn.vietlife.outpatientservice.business.examination.dto.request.ExamConclusionRequest
 import vn.vietlife.outpatientservice.business.examination.dto.response.ConclusionPrescriptionResponse
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamConclusionResponse
-import vn.vietlife.outpatientservice.business.examination.dto.response.ExamIcdDTO
+import vn.vietlife.outpatientservice.business.examination.dto.response.ExamIcdResponse
 import vn.vietlife.outpatientservice.business.examination.entity.ExamConclusionEntity
 import java.time.LocalDate
 
@@ -18,9 +18,9 @@ open class ExamConclusionPayload(
     var treatmentPlan: Long? = null,
     var inpDept: Long? = null,
     var hospitalId: Long? = null,
-    var icds: List<ExamIcdDTO>? = ArrayList(),
+    var icds: List<ExamIcdResponse>? = ArrayList(),
 ) {
-    constructor(examConclusion: ExamConclusionEntity, icds: List<ExamIcdDTO>?) : this(
+    constructor(examConclusion: ExamConclusionEntity, icds: List<ExamIcdResponse>?) : this(
         id = examConclusion.id,
         definitiveDiagnosis = examConclusion.definitiveDiagnosis,
         treatmentConsultation = examConclusion.treatmentConsultation,
