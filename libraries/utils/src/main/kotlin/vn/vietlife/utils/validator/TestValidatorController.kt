@@ -4,6 +4,7 @@ import jakarta.validation.Validator
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.validation.annotation.Validated
 import org.springframework.web.bind.annotation.*
+import vn.vietlife.utils.validator.commons.validateAndThrow
 
 @RestController
 @RequestMapping("validator")
@@ -14,6 +15,11 @@ class TestValidatorController(
 
     @PostMapping
     fun testValidate(@Validated @RequestBody input: TestValidator): Boolean {
+        return true
+    }
+
+    @PostMapping("/phone")
+    fun testValidate2(@Validated @RequestBody input: PhoneNumberTest): Boolean {
         return true
     }
 

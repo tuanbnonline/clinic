@@ -1,6 +1,7 @@
 package vn.vietlife.outpatientservice.business.register.controller
 
 import org.springframework.data.domain.Pageable
+import org.springframework.validation.annotation.Validated
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.minio.services.FileService
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
@@ -16,7 +17,7 @@ class RegisterController(
 ) {
     @PostMapping
     fun register(
-        @ModelAttribute registerRequest: RegisterRequest,
+        @Validated @ModelAttribute registerRequest: RegisterRequest,
     ): BaseResponse {
         return BaseResponse(registerService.register(dto = registerRequest))
     }

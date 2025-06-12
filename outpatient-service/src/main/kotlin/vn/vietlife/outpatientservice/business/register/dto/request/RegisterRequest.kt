@@ -1,6 +1,10 @@
 package vn.vietlife.outpatientservice.business.register.dto.request
 
+import jakarta.validation.Valid
+import jakarta.validation.constraints.Email
+import jakarta.validation.constraints.NotNull
 import org.springframework.web.multipart.MultipartFile
+import vn.vietlife.utils.validator.commons.telecomCode.TelecomCodeConstraint
 import java.io.Serializable
 import java.math.BigDecimal
 import java.time.LocalDate
@@ -11,7 +15,10 @@ import java.time.LocalDateTime
  */
 data class RegisterRequest(
     //Hanh chinh
+    @field:Valid
+    @field:NotNull
     var primary: Primary? = null,
+    @field:Valid
     var moreInfo: MoreInfo? = null,
 
     ) : Serializable {
@@ -69,9 +76,11 @@ data class RegisterRequest(
         var fullName: String? = null,
         var dateOfBirth: LocalDate? = null,
         var gender: Long? = null,
+        @field:TelecomCodeConstraint
         var phoneNumber: String? = null,
         var address: String? = null,
         var addressId: Long? = null,
+        @field:Email
         var email: String? = null,
         var nationalId: Long? = null,
     )

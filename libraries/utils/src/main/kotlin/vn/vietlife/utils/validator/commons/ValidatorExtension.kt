@@ -1,4 +1,4 @@
-package vn.vietlife.utils.validator
+package vn.vietlife.utils.validator.commons
 
 import jakarta.validation.ConstraintViolationException
 import jakarta.validation.Validator
