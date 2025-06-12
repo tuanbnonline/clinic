@@ -6,7 +6,7 @@ import org.springframework.stereotype.Service
 import vn.vietlife.paymentservice.business.payment.dto.request.PaymentWaitingRequestDTO
 import vn.vietlife.paymentservice.business.payment.dto.response.PatientInforResponse
 import vn.vietlife.paymentservice.business.payment.dto.response.PaymentWaitingResponse
-import vn.vietlife.paymentservice.business.payment.dto.response.RegisterServiceResponseDTO
+import vn.vietlife.paymentservice.business.payment.dto.response.RegisterServiceResponse
 import vn.vietlife.paymentservice.business.payment.repository.PaymentWaitingRepository
 
 @Service
@@ -21,7 +21,7 @@ class PaymentWaitingService(
         return paymentWaitingRepo.findInforPatientByPatientId(patientId)
     }
 
-    fun getLstRegisterServiceByPatientId(patientId: Long): List<RegisterServiceResponseDTO> {
+    fun getLstRegisterServiceByPatientId(patientId: Long): List<RegisterServiceResponse> {
         return paymentWaitingRepo.getLstRegisterServiceByPatientId(patientId)
     }
 

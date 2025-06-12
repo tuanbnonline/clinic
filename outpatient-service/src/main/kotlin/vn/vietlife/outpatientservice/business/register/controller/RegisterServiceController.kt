@@ -1,0 +1,25 @@
+package vn.vietlife.outpatientservice.business.register.controller
+
+import org.springframework.web.bind.annotation.*
+import vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEntity
+import vn.vietlife.outpatientservice.business.register.service.RegisterServiceService
+import vn.vietlife.utils.payload.BaseResponse
+
+@RestController
+@RequestMapping("/api/v1/register-service")
+class RegisterServiceController(
+    private val registerServiceService: RegisterServiceService
+) {
+
+    @GetMapping("/{id}")
+    fun findRegisterServiceById(@PathVariable id: Long): BaseResponse {
+        return BaseResponse(registerServiceService.findById(id))
+    }
+
+    @PutMapping("update-list-register-service")
+    fun updateLstRegisterService(
+        @RequestBody lstRegisterService: List<RegisterServiceEntity>
+    ): BaseResponse {
+        return BaseResponse(registerServiceService.updateLstRegisterService(lstRegisterService))
+    }
+}

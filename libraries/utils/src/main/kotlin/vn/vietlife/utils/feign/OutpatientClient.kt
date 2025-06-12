@@ -1,14 +1,18 @@
 package vn.vietlife.utils.feign
 
 import org.springframework.cloud.openfeign.FeignClient
+import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import vn.vietlife.utils.feign.dto.request.CreatePatientDTO
 import vn.vietlife.utils.feign.dto.request.CustomerFeignRequest
+import vn.vietlife.utils.feign.dto.request.RegisterServiceRequestDTO
 import vn.vietlife.utils.feign.dto.response.PatientFeignResponse
 import vn.vietlife.utils.feign.dto.response.PatientResponseDTO
+import vn.vietlife.utils.feign.dto.response.RegisterServiceFeignResponse
 import vn.vietlife.utils.payload.FeignResponse
 
 @FeignClient(name = "outpatient-service")
@@ -23,4 +27,11 @@ interface OutpatientClient {
 
     @PostMapping("api/v1/customers")
     fun createCustomer(@RequestBody request: CustomerFeignRequest): FeignResponse<PatientFeignResponse>
+
+    @GetMapping("/api/v1/register-service/{id}")
+    fun findRegisterServiceById(@PathVariable id: Long?): FeignResponse<RegisterServiceFeignResponse>
+
+    @PutMapping("/api/v1/register-service/update-list-register-service")
+    fun updateLstRegisterService(@RequestBody lstRequestDTO: List<RegisterServiceFeignResponse>): ResponseEntity<Void>
+
 }
