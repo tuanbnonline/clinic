@@ -71,6 +71,8 @@ data class RegisterRequest(
     )
 
     data class Primary(
+        var id: Long? = null,
+
         var avatar: MultipartFile? = null,
         var avatarPath: String? = null,
         var fullName: String? = null,

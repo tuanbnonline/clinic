@@ -51,7 +51,7 @@ class ServiceService(
         return groupTypeCode + index
     }
 
-    fun findByIdDetail(id: Long): ServiceDTO {
+    fun findByIdDetail(id: Long): ServiceDTO? {
         return repository.findByIdDetail(id)
     }
 }

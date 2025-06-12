@@ -92,5 +92,5 @@ interface ServiceRepository : ICategoryHasCodeRepository<Service> {
         where s.id = :id
     """
     )
-    fun findByIdDetail(id: Long): ServiceDTO
+    fun findByIdDetail(id: Long): ServiceDTO?
 }
