@@ -12,6 +12,7 @@ interface PaymentWaitingResponse {
     val amountWaiting: Int?
     val receptionDate: LocalDate?
     val revenueType: String?
+    val registerId: Long?
 }
 
 interface PatientInforResponse {
@@ -27,4 +28,5 @@ interface PatientInforResponse {
     val fullAddress: String?
     val billingStaff: String?
     val registerStatus: Long?
+    val registerId: Long?
 }

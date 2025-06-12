@@ -9,6 +9,7 @@ import org.springframework.stereotype.Repository
 import vn.vietlife.paymentservice.business.payment.dto.request.PaymentWaitingRequestDTO
 import vn.vietlife.paymentservice.business.payment.dto.response.PatientInforResponse
 import vn.vietlife.paymentservice.business.payment.dto.response.PaymentWaitingResponse
+import vn.vietlife.paymentservice.business.payment.dto.response.RegisterServiceResponse
 import vn.vietlife.paymentservice.business.payment.dto.response.RegisterServiceResponseDTO
 import vn.vietlife.paymentservice.business.payment.entity.Fee
 
@@ -17,31 +18,35 @@ interface PaymentWaitingRepository : JpaRepository<Fee, Long> {
 
     @Query(
         value = """
-        SELECT distinct hr.code          AS registerCode,
-                hp.code          AS customerCode,
-                hp.id            AS patientId,
-                hp.full_name     AS customerName,
-                hp.year_of_birth AS yearOfBirth,
-                hr.request_type  AS requestType,
-                CASE
-                    WHEN cc.id IS NOT NULL THEN cc.price_sell
-                    ELSE hrs.pay
-                    END          AS amountWaiting,
-                hr.register_date AS receptionDate,
-                CASE
-                    WHEN cc.id IS NOT NULL THEN 'thu gói'
-                    ELSE 'thu phí dịch vụ'
-                    END          AS revenueType 
+        SELECT hr.code          AS registerCode,
+       hp.code          AS customerCode,
+       hp.id            AS patientId,
+       hp.full_name     AS customerName,
+       hp.year_of_birth AS yearOfBirth,
+       hr.request_type  AS requestType,
+       hr.id            AS registerId,
+       CASE
+           WHEN cc.id IS NOT NULL THEN cc.price_sell -- Nếu có combo, lấy giá combo
+           ELSE rs.sum_pay -- Nếu không, lấy tổng tiền dịch vụ
+           END          AS amountWaiting,
+       hr.register_date AS receptionDate,
+       CASE
+           WHEN cc.id IS NOT NULL THEN 'thu gói'
+           ELSE 'thu phí dịch vụ'
+           END          AS revenueType
 FROM hms.his_patient hp
          LEFT JOIN hms.his_register hr ON hp.id = hr.patient_id
-         LEFT JOIN hms.his_register_service hrs ON hrs.patient_id = hp.id
-    AND hrs.is_deleted = false
-    AND (hrs.is_status IS NULL OR hrs.is_status = 0)
+         LEFT JOIN (SELECT hrs.register_id,
+                           SUM(hrs.price * hrs.quantity) AS sum_pay
+                    FROM hms.his_register_service hrs
+                    WHERE hrs.is_deleted = FALSE
+                      AND (hrs.status IS NULL OR hrs.status = 1)
+                    GROUP BY hrs.register_id) rs ON rs.register_id = hr.id
          LEFT JOIN hms.service_customer_combo cc ON hp.id = cc.customer_id
-    AND cc.is_deleted = false
-    AND cc.is_active = false
+    AND cc.is_deleted = FALSE
+    AND cc.is_active = FALSE
     AND cc.price_sell IS NOT NULL
-WHERE hp.is_deleted = false
+WHERE hp.is_deleted = FALSE AND hr.is_active = TRUE AND hr.is_deleted = FALSE 
   AND (
     cc.id IS NOT NULL OR
     hp.id NOT IN (SELECT DISTINCT cc2.customer_id
@@ -87,7 +92,8 @@ ORDER BY customerCode ASC ;
                 hr.register_date AS receptionDate,
                 hp.full_address  AS fullAdress,
                 hp.id            AS patientId,
-                hr.status        AS registerStatus
+                hr.status        AS registerStatus,
+                hr.id            AS registerId
             FROM hms.his_patient hp
             LEFT JOIN hms.his_register hr ON hp.id = hr.patient_id
             WHERE hp.id = :patientId
@@ -99,44 +105,43 @@ ORDER BY customerCode ASC ;
     @Query(
         """
         SELECT
-               -- LIỆT KÊ TƯỜNG MINH TẤT CẢ CÁC CỘT TỪ his_register_service VỚI ALIAS KHỚP DTO
-               hrs.id           AS id,
-               hrs.site_id      AS siteId,
-               hrs.reg_num      AS regNum,
-               hrs.patient_id   AS patientId,
-               hrs.register_id  AS registerId,
-               hrs.exam_id      AS examId,
-               hrs.service_doc_num AS serviceDocNum,
-               hrs.service_type_id AS serviceTypeId,
-               hrs.service_id   AS serviceId,
-               hrs.type_price_id AS typePriceId,
-               hrs.price_id     AS priceId,
-               hrs.price        AS price,
-               hrs.quantity     AS quantity,
-               hrs.cost         AS cost,
-               hrs.is_pay_before AS isPayBefore,
-               hrs.is_combo     AS isCombo,
-               hrs.combo_id     AS comboId,
-               hrs.combo_price  AS comboPrice,
-               hrs.is_cancel    AS isCancel,
-               hrs.is_vn_ins    AS isVnIns,
-               hrs.vn_ins_rate  AS vnInsRate,
-               hrs.vn_ins_pay   AS vnInsPay,
-               hrs.pay          AS pay,
-               hrs.dept_order   AS deptOrder,
-               hrs.user_order   AS userOrder,
-               hrs.area_id      AS areaId,
-               hrs.dept_service AS deptService,
-               hrs.user_service AS userService,
-               hrs.fee_id       AS feeId
-        FROM hms.his_patient hp
-        LEFT JOIN
-            hms.his_register hr ON hp.id = hr.patient_id
-        LEFT JOIN
-            hms.his_register_service hrs ON hr.id = hrs.register_id
-        WHERE hp.id = :patientId
+    -- LIỆT KÊ TƯỜNG MINH TẤT CẢ CÁC CỘT TỪ his_register_service VỚI ALIAS KHỚP DTO
+    hrs.id              AS id,
+    hrs.site_id         AS siteId,
+    hrs.reg_num         AS regNum,
+    hrs.patient_id      AS patientId,
+    hrs.register_id     AS registerId,
+    hrs.exam_id         AS examId,
+    hrs.service_doc_num AS serviceDocNum,
+    hrs.service_type_id AS serviceTypeId,
+    hrs.service_id      AS serviceId,
+    hrs.type_price_id   AS typePriceId,
+    hrs.price_id        AS priceId,
+    hrs.price           AS price,
+    hrs.quantity        AS quantity,
+    hrs.cost            AS cost,
+    hrs.is_pay_before   AS isPayBefore,
+    hrs.is_combo        AS isCombo,
+    hrs.combo_id        AS comboId,
+    hrs.combo_price     AS comboPrice,
+    hrs.is_cancel       AS isCancel,
+    hrs.is_vn_ins       AS isVnIns,
+    hrs.vn_ins_rate     AS vnInsRate,
+    hrs.vn_ins_pay      AS vnInsPay,
+    hrs.pay             AS pay,
+    hrs.dept_order      AS deptOrder,
+    hrs.user_order      AS userOrder,
+    hrs.area_id         AS areaId,
+    hrs.dept_service    AS deptService,
+    hrs.user_service    AS userService,
+    hrs.fee_id          AS feeId,
+    ss.
+FROM hms.his_register_service hrs
+LEFT JOIN
+     system.sys_service ss ON hrs.service_id = ss.id
+WHERE hrs.patient_id = :patientId
     """, nativeQuery = true
     )
-    fun getLstRegisterServiceByPatientId(patientId: Long): List<RegisterServiceResponseDTO>
+    fun getLstRegisterServiceByPatientId(patientId: Long): List<RegisterServiceResponse>
 
 }

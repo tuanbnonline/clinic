@@ -8,10 +8,12 @@ import vn.vietlife.paymentservice.business.payment.dto.request.FeeDiscountReques
 import vn.vietlife.paymentservice.business.payment.dto.request.RegisterServiceRequestDTO
 import vn.vietlife.paymentservice.business.payment.dto.response.FeeDiscountResponseDTO
 import vn.vietlife.paymentservice.business.payment.dto.response.RegisterServiceDTO
+import vn.vietlife.paymentservice.business.payment.dto.response.RegisterServiceFeignDTO
 import vn.vietlife.paymentservice.business.payment.entity.HmsFeeDiscount
 import vn.vietlife.paymentservice.business.payment.entity.HmsFeeDiscountDetail
 import vn.vietlife.paymentservice.business.payment.repository.FeeDiscountDetailRepository
 import vn.vietlife.paymentservice.business.payment.repository.FeeDiscountRepository
+import vn.vietlife.paymentservice.business.payment.repository.PaymentWaitingRepository
 import java.math.BigDecimal
 import java.time.LocalDateTime
 import java.util.*
@@ -19,6 +21,7 @@ import java.util.*
 @Service
 class FeeDiscountService(
     private val feeDiscountRepository: FeeDiscountRepository,
+    private val paymentWaitingRepository: PaymentWaitingRepository,
     private val feeDiscountDetailRepository: FeeDiscountDetailRepository,
     private val modelMapper: ModelMapper
 ) {
@@ -28,16 +31,17 @@ class FeeDiscountService(
     @Transactional
     fun createFeeDiscount(dto: FeeDiscountRequestDTO?): HmsFeeDiscount {
         try {
-//            val patient = paymentWaitingRepository.findInforPatientByPatientId(dto?.patientId)
+            val patient = paymentWaitingRepository.findInforPatientByPatientId(dto?.patientId)
 
             val hmsFeeDiscount = HmsFeeDiscount().apply {
                 id = null
+                modelMapper.map(dto, this)
+                registerId = patient.registerId
                 employeeId = null // sau này lấy theo auth
                 siteId = null     // sau này lấy theo auth
                 discountRef = null // sau này search theo discountRefNo
                 discountNo = null  // lấy random theo yêu cầu
                 feeReturnTime = LocalDateTime.now()
-                modelMapper.map(dto, this)
             }
 
             feeDiscountRepository.save(hmsFeeDiscount)
@@ -100,7 +104,7 @@ class FeeDiscountService(
                             id = null
                             discountId = saved.id
                             discountNo = saved.discountNo
-                            discountItem = null
+                            discountItem = dto.registerServiceId
                             discount = discountAmount
                             costBefore = dto.intoMoney?.let { BigDecimal.valueOf(it) } ?: BigDecimal.ZERO
                             costAfter = dto.realRevenue?.let { BigDecimal.valueOf(it) } ?: BigDecimal.ZERO
@@ -109,7 +113,6 @@ class FeeDiscountService(
 
                 feeDiscountDetailRepository.saveAll(feeDiscountDetailList)
             }
-
 
             return 1;
         } catch (e: Exception) {

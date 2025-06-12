@@ -4,6 +4,7 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import vn.vietlife.paymentservice.business.payment.dto.response.RegisterServiceDTO
+import vn.vietlife.paymentservice.business.payment.dto.response.RegisterServiceFeignDTO
 import vn.vietlife.paymentservice.business.payment.entity.HmsFeeDiscount
 
 @Repository
@@ -11,7 +12,7 @@ interface FeeDiscountRepository : JpaRepository<HmsFeeDiscount, Long> {
 
     @Query(
         """
-        SELECT hrs.id                      as registerServiceId, 
+        SELECT hrs.id                      as registerServiceId,
             ss.name                        as serviceName,
             sc.name                        as priceType,
             hrs.is_combo                   as isCombo,
@@ -31,12 +32,12 @@ interface FeeDiscountRepository : JpaRepository<HmsFeeDiscount, Long> {
             hrs.type_price_id              AS typePriceId,
             hrs.price_id                   AS priceId,
             hrs.cost                       AS cost,
-            hrs.is_pay_before              AS isPayBefore,
-            hrs.is_combo                   AS isCombo,
+            hrs.is_pay_before              AS payBefore,
+            hrs.is_combo                   AS combo,
             hrs.combo_id                   AS comboId,
             hrs.combo_price                AS comboPrice,
-            hrs.is_cancel                  AS isCancel,
-            hrs.is_vn_ins                  AS isVnIns,
+            hrs.is_cancel                  AS cancel,
+            hrs.is_vn_ins                  AS vnIns,
             hrs.vn_ins_rate                AS vnInsRate,
             hrs.vn_ins_pay                 AS vnInsPay,
             hrs.pay                        AS pay,

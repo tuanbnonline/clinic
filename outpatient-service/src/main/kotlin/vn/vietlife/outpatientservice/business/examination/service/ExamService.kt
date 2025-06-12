@@ -2,7 +2,9 @@ package vn.vietlife.outpatientservice.business.examination.service
 
 import org.springframework.stereotype.Service
 import vn.vietlife.outpatientservice.business.examination.entity.ExamEntity
+import vn.vietlife.outpatientservice.business.examination.entity.ExamProtocol
 import vn.vietlife.outpatientservice.business.examination.exception.ExamException
+import vn.vietlife.outpatientservice.business.examination.repository.ExamProtocolRepository
 import vn.vietlife.outpatientservice.business.examination.repository.ExamRepository
 import vn.vietlife.outpatientservice.business.register.constants.ExaminationDocType
 import vn.vietlife.outpatientservice.business.register.constants.ExaminationStatus
@@ -17,6 +19,7 @@ import kotlin.jvm.optionals.getOrElse
 @Service
 class ExamService(
     private val examRepository: ExamRepository,
+    private val examProtocolRepository: ExamProtocolRepository,
 ) {
     fun findByRegisterCode(registerCode: String) =
         examRepository.findByRegisterCode(registerCode)
@@ -47,8 +50,29 @@ class ExamService(
     }
 
     fun saveExamProtocol(examId: Long, protocolId: Long): ExamEntity {
-        val exam = examRepository.findById(examId).getOrElse { throw ExamException("examNotFound", "Exam not found") }
+        var exam = examRepository.findById(examId).getOrElse { throw ExamException("examNotFound", "Exam not found") }
         exam.protocolId = protocolId
-        return examRepository.save(exam)
+        exam = examRepository.save(exam)
+
+        val existExamProtocol = examProtocolRepository.findByRegisterIdAndExamId(exam.registerId!!, examId)
+
+        val examProtocol = existExamProtocol?.apply {
+            this.protocolId = protocolId
+            this.patientId = exam.patientId
+            this.userId = exam.doctorId
+            this.deptId = exam.deptId
+        } ?: ExamProtocol(
+            siteId = exam.siteId,
+            registerId = exam.registerId,
+            patientId = exam.patientId,
+            examId = examId,
+            protocolId = protocolId,
+            userId = exam.doctorId,
+            deptId = exam.deptId,
+        )
+
+        examProtocolRepository.save(examProtocol)
+
+        return exam
     }
 }

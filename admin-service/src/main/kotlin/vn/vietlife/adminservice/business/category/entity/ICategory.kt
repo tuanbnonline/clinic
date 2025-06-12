@@ -65,5 +65,7 @@ enum class CategoryType(val categoryClass: KClass<out ICategory>) {
     SURVEY(Survey::class),
     SURVEY_QUESTION(SurveyQuestion::class),
     SURVEY_OPTION(SurveyOption::class),
+
+    GUIDELINE(Guideline::class),
     ;
 }
