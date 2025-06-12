@@ -11,6 +11,7 @@ import vn.vietlife.adminservice.business.category.dto.response.SurveyDTO
 import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.entity.Survey
 import vn.vietlife.adminservice.business.category.entity.SurveyQuestion
+import vn.vietlife.adminservice.business.category.exception.CategoryDuplicateCodeException
 import vn.vietlife.adminservice.business.category.repository.SurveyRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
 
@@ -26,6 +27,13 @@ class SurveyService(
 
     fun search(search: SearchSurveyRequestDTO, pageable: Pageable): Page<SurveyDTO> {
         return repository.search(search, pageable)
+    }
+
+    override fun validateCreate(entity: Survey): Boolean {
+        if (repository.findAllByCodeAndIsDeleted(entity.code!!).isNotEmpty()) {
+            throw CategoryDuplicateCodeException("duplicateCode", "Duplicate category code")
+        }
+        return true
     }
 
     fun saveConfig(config: SurveyConfigRequestDTO): List<SurveyQuestion> {

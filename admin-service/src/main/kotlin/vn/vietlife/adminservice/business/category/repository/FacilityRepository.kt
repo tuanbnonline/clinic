@@ -9,7 +9,7 @@ import vn.vietlife.adminservice.business.category.dto.response.FacilityDTO
 import vn.vietlife.adminservice.business.category.entity.Facility
 
 @Repository
-interface FacilityRepository : ICategoryRepository<Facility> {
+interface FacilityRepository : ICategoryHasCodeRepository<Facility> {
 
     @Query(
         """

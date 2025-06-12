@@ -10,7 +10,7 @@ import vn.vietlife.adminservice.business.category.entity.Storage
 
 
 @Repository
-interface StorageRepository : ICategoryRepository<Storage> {
+interface StorageRepository : ICategoryHasCodeRepository<Storage> {
 
     @Query(
         """

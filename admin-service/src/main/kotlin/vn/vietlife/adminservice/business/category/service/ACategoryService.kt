@@ -28,7 +28,11 @@ abstract class ACategoryService<T : ICategory>(
 
     //Validate
     fun validateFindById(id: Long): Boolean = true
-    fun validateCreate(entity: T): Boolean = true
+    fun validateCreate(entity: T): Boolean {
+
+        return true
+    }
+
     fun validateUpdate(id: Long, entity: T): Boolean = true
     fun validateDelete(id: Long): Boolean = true
 

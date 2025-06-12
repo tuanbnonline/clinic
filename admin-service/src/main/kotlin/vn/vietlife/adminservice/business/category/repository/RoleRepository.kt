@@ -9,7 +9,7 @@ import vn.vietlife.adminservice.business.category.dto.response.RoleDTO
 import vn.vietlife.adminservice.business.category.entity.Role
 
 @Repository
-interface RoleRepository : ICategoryRepository<Role> {
+interface RoleRepository : ICategoryHasCodeRepository<Role> {
 
     @Query(
         """

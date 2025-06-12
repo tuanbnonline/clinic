@@ -6,7 +6,8 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.outpatientservice.business.examination.service.ExamService
-import vn.vietlife.outpatientservice.business.register.dto.request.RegisterDTO
+import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
+import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest.Primary
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterSearchModel
 import vn.vietlife.outpatientservice.business.register.dto.response.RegisterDetailResponse
 import vn.vietlife.outpatientservice.business.register.dto.response.RegisterProjection
@@ -32,7 +33,7 @@ class RegisterService(
     private val examService: ExamService
 ) {
 
-    fun register(dto: RegisterDTO): RegisterEntity {
+    fun register(dto: RegisterRequest): RegisterEntity {
         //save patient info
         if (dto.primary == null) throw RegisterException("patientNull", "patient must not be null")
         val patient = patientService.createPatient(dto)
@@ -56,7 +57,7 @@ class RegisterService(
             .orElseThrow { RegisterNotFoundException("notFound", "RegisterNotFoundException") }
     }
 
-    fun updateRegister(id: Long, dto: RegisterDTO): RegisterEntity {
+    fun updateRegister(id: Long, dto: RegisterRequest): RegisterEntity {
         //save patient info
         val register = findById(id)
         if (dto.primary == null) throw RegisterException("patientNull", "patient must not be null")
@@ -77,7 +78,7 @@ class RegisterService(
         return registerEntity
     }
 
-    fun create(dto: RegisterDTO): RegisterEntity {
+    fun create(dto: RegisterRequest): RegisterEntity {
         val registerEntity = modelMapper.map(dto, RegisterEntity::class.java)
         registerEntity.apply {
             code = generateCode()
@@ -86,7 +87,7 @@ class RegisterService(
         return registerRepository.save(registerEntity)
     }
 
-    fun update(id: Long, dto: RegisterDTO): RegisterEntity {
+    fun update(id: Long, dto: RegisterRequest): RegisterEntity {
         findById(id)
         val registerEntity = modelMapper.map(dto, RegisterEntity::class.java)
         registerEntity.apply {
@@ -115,7 +116,34 @@ class RegisterService(
     }
 
     fun getByIdDetail(id: Long): RegisterDetailResponse {
-        return RegisterDetailResponse()
+        val rs = RegisterDetailResponse(primary = Primary(), moreInfo = RegisterRequest.MoreInfo())
+        val register = findById(id)
+
+        patientService.findById(register.patientId!!).run {
+            modelMapper.map(this, rs.primary)
+        }
+        val relative = patientRelativesService.findByPatientId(register.patientId!!)
+
+        rs.moreInfo?.apply {
+            relFullName = relative?.fullName
+            relDateOfBirth = relative?.dateOfBirth
+            relGender = relative?.gender
+            relRelation = relative?.relation
+            relPhoneNumber = relative?.phoneNumber
+            relWorkPlaceAddress = relative?.workPlaceAddress
+            relFullAddress = relative?.fullAddress
+
+            registerDate = register.registerDate
+            registerType = register.registerType
+            requestType = register.requestType
+            resourceVisit = register.resourceVisit
+            resourceUser = register.resourceUser
+            isInsurance = register.isInsurance
+            insId = register.insId
+            customerType = register.customerType
+        }
+
+        return rs
     }
 
     fun findByCodeLike(code: String) = registerRepository.findByCodeLikeIgnoreCase(StringFormat.addWildcards(code))

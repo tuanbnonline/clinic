@@ -8,6 +8,7 @@ import vn.vietlife.adminservice.business.category.dto.request.SearchIcdRequestDT
 import vn.vietlife.adminservice.business.category.dto.response.IcdDTO
 import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.entity.Icd
+import vn.vietlife.adminservice.business.category.exception.CategoryDuplicateCodeException
 import vn.vietlife.adminservice.business.category.repository.IcdRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
 import vn.vietlife.utils.string.StringFormat
@@ -25,4 +26,11 @@ class IcdService(
     }
 
     fun findActive(keyword: String) = repository.findActive(StringFormat.addWildcards(keyword))
+
+    override fun validateCreate(entity: Icd): Boolean {
+        if (repository.findAllByCodeAndIsDeleted(entity.code!!).isNotEmpty()) {
+            throw CategoryDuplicateCodeException("duplicateCode", "Duplicate category code")
+        }
+        return true
+    }
 }

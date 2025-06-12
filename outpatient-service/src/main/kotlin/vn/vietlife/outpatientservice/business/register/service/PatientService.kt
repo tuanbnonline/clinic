@@ -7,7 +7,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.core.config.I18n
 import vn.vietlife.outpatientservice.business.register.dto.request.PatientSearchRequestDTO
-import vn.vietlife.outpatientservice.business.register.dto.request.RegisterDTO
+import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
 import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
 import vn.vietlife.outpatientservice.business.register.exception.PatientNotFoundException
 import vn.vietlife.outpatientservice.business.register.repository.PatientRepository
@@ -24,7 +24,7 @@ class PatientService(
     private val seqGenerateTableService: SeqGenerateTableService,
     private val adminClient: AdminClient,
 ) {
-    fun createPatient(dto: RegisterDTO): PatientEntity {
+    fun createPatient(dto: RegisterRequest): PatientEntity {
         val patientEntity = PatientEntity().apply {
             modelMapper.map(dto.primary, this)
             code = generateCode()
@@ -35,7 +35,7 @@ class PatientService(
         return patientRepository.save(patientEntity)
     }
 
-    fun updatePatient(id: Long, dto: RegisterDTO): PatientEntity {
+    fun updatePatient(id: Long, dto: RegisterRequest): PatientEntity {
         val patientEntity = PatientEntity().apply {
             modelMapper.map(dto.primary, this)
             this.id = id

@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service
 import vn.vietlife.adminservice.business.category.dto.CategorySearchModel
 import vn.vietlife.adminservice.business.category.entity.Category
 import vn.vietlife.adminservice.business.category.entity.CategoryType
+import vn.vietlife.adminservice.business.category.exception.CategoryDuplicateCodeException
 import vn.vietlife.adminservice.business.category.repository.CategoryRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
 
@@ -27,4 +28,25 @@ class CategoryService(
 
     fun getById(id: Long) = repository.findByIdOrNull(id)
 
+    override fun validateCreate(entity: Category): Boolean {
+        if (entity.groupId == null || entity.code == null) {
+            return true
+        }
+        val sameCodeEntities = repository.findAllByGroupIdAndCodeAndIsDeleted(entity.groupId!!, entity.code!!)
+        if (sameCodeEntities.isNotEmpty()) {
+            throw CategoryDuplicateCodeException("duplicateCode", "Duplicate code")
+        }
+        return true
+    }
+
+    override fun validateUpdate(id: Long, entity: Category): Boolean {
+        if (entity.groupId == null || entity.code == null) {
+            return true
+        }
+        val sameCodeEntities = repository.findAllByGroupIdAndCodeAndIsDeleted(entity.groupId!!, entity.code!!)
+        if (sameCodeEntities.find { it.id != id } != null) {
+            throw CategoryDuplicateCodeException("duplicateCode", "Duplicate code")
+        }
+        return true
+    }
 }

@@ -14,4 +14,5 @@ class EmployeePartnerOrgService(
 ) : ACategoryService<EmployeePartnerOrg>(repository, objectMapper) {
     override val categoryType: CategoryType
         get() = CategoryType.EMPLOYEE_PARTNER_ORG
+
 }

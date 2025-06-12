@@ -6,6 +6,7 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.customerservice.business.promotion.dto.request.*
+import vn.vietlife.customerservice.business.promotion.dto.response.VoucherProjection
 import vn.vietlife.customerservice.business.promotion.dto.response.VoucherResponse
 import vn.vietlife.customerservice.business.promotion.dto.response.VoucherServicesResponse
 import vn.vietlife.customerservice.business.promotion.entity.Voucher
@@ -59,6 +60,10 @@ class VoucherService(
 
     fun search(search: SearchVoucherRequest, pageable: Pageable): Page<VoucherResponse> {
         return repository.search(search, pageable)
+    }
+
+    fun searchDetail(search: SearchVoucherRequest, pageable: Pageable): Page<VoucherProjection> {
+        return repository.searchDetail(search, pageable)
     }
 
     fun deleteByCode(code: String): Boolean {

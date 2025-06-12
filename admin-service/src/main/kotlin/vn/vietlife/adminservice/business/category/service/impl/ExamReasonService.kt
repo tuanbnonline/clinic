@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service
 import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.entity.ExamReason
+import vn.vietlife.adminservice.business.category.exception.CategoryDuplicateCodeException
 import vn.vietlife.adminservice.business.category.repository.ExamReasonRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
 import vn.vietlife.utils.string.StringFormat
@@ -26,6 +27,13 @@ class ExamReasonService(
         searchModel.code = StringFormat.addWildcards(searchModel.code)
         searchModel.name = StringFormat.addWildcards(searchModel.name)
         return repository.searchCommon(searchModel, pageable)
+    }
+
+    override fun validateCreate(entity: ExamReason): Boolean {
+        if (repository.findAllByCodeAndIsDeleted(entity.code!!).isNotEmpty()) {
+            throw CategoryDuplicateCodeException("duplicateCode", "Duplicate category code")
+        }
+        return true
     }
 
     fun findActive() = repository.findActive()

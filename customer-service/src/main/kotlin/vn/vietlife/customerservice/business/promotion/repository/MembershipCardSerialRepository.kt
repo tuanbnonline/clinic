@@ -30,4 +30,5 @@ interface MembershipCardSerialRepository : JpaRepository<MembershipSerial, Long>
     fun search(search: SearchCardSerialRequest, pageable: Pageable): Page<MembershipSerialProjection>
 
     fun findByIdAndIsDeleted(id: Long, isDeleted: Boolean = false): MembershipSerial?
+    fun existsByCardTypeIdInAndIsDeleted(cardTypeIds: List<Long>, isDeleted: Boolean = false): Boolean
 }

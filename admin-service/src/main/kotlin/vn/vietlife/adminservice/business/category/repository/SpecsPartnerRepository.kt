@@ -9,7 +9,7 @@ import vn.vietlife.adminservice.business.category.dto.response.SpecsPartnerDTO
 import vn.vietlife.adminservice.business.category.entity.SpecsPartner
 
 @Repository
-interface SpecsPartnerRepository : ICategoryRepository<SpecsPartner> {
+interface SpecsPartnerRepository : ICategoryHasCodeRepository<SpecsPartner> {
 
     @Query(
         """

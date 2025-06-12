@@ -16,10 +16,10 @@ data class SpecsPartnerDTO(
     var code: String? = null,
     var name: String? = null,
     var description: String? = null,
-    var isActive: Boolean = true,
-    var isDeleted: Boolean = false,
+    var isActive: Boolean? = true,
+    var isDeleted: Boolean? = false,
     var orderNum: Int? = 0,
-    var specCode: Long? = null,
+//    var specCode: Long? = null,
     var specName: String? = null
 ) : Serializable {
     constructor(c: SpecsPartner, specName: String?) : this(
@@ -34,7 +34,7 @@ data class SpecsPartnerDTO(
         isActive = c.isActive,
         isDeleted = c.isDeleted,
         orderNum = c.orderNum,
-        specCode = c.specCode,
+//        specCode = c.specCode,
         specName = specName,
     )
 }

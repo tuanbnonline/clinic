@@ -19,6 +19,9 @@ interface SurveyResponseRepository : JpaRepository<SurveyResponse, Long> {
         from SurveyResponse sr
             left join Survey s on s.id = sr.surveyId
         where (coalesce(:#{#search.keyword},null) is null or lower(s.name) like concat('%',lower(:#{#search.keyword}),'%') )
+        and (coalesce(:#{#search.surveyName},null) is null or lower(s.name) like concat('%',lower(:#{#search.surveyName}),'%') )
+        and (coalesce(:#{#search.customerName},null) is null or lower(sr.customerName) like concat('%',lower(:#{#search.customerName}),'%') )
+        and (coalesce(:#{#search.phoneNumber},null) is null or lower(sr.phoneNumber) like concat('%',lower(:#{#search.phoneNumber}),'%') )
     """
     )
     fun search(search: SearchSurveyResponseRequest, pageable: Pageable): Page<SurveyResponseResponse>

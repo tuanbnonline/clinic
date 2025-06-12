@@ -8,6 +8,7 @@ import vn.vietlife.adminservice.business.category.dto.request.SearchIcdGroupRequ
 import vn.vietlife.adminservice.business.category.dto.response.IcdGroupDTO
 import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.entity.IcdGroup
+import vn.vietlife.adminservice.business.category.exception.CategoryDuplicateCodeException
 import vn.vietlife.adminservice.business.category.repository.IcdGroupRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
 
@@ -22,5 +23,12 @@ class IcdGroupService(
 
     fun search(search: SearchIcdGroupRequestDTO, pageable: Pageable): Page<IcdGroupDTO> {
         return repository.search(search, pageable)
+    }
+
+    override fun validateCreate(entity: IcdGroup): Boolean {
+        if (repository.findAllByCodeAndIsDeleted(entity.code!!).isNotEmpty()) {
+            throw CategoryDuplicateCodeException("duplicateCode", "Duplicate category code")
+        }
+        return true
     }
 }

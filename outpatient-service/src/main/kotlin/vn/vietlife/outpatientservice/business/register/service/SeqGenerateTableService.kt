@@ -1,5 +1,6 @@
 package vn.vietlife.outpatientservice.business.register.service
 
+import jakarta.annotation.PostConstruct
 import org.springframework.stereotype.Service
 import vn.vietlife.outpatientservice.business.register.entity.SeqGenerateTableEntity
 import vn.vietlife.outpatientservice.business.register.repository.SeqGenerateTableRepository
@@ -8,8 +9,9 @@ import vn.vietlife.outpatientservice.business.register.repository.SeqGenerateTab
 @Service
 class SeqGenerateTableService(
     private val seqGenerateTableRepository: SeqGenerateTableRepository
-
 ) {
+
+
     fun getByTableName(tableName: String): SeqGenerateTableEntity {
         return seqGenerateTableRepository.findFirstByTableName(tableName)
             ?: throw Exception("table name notfound")
@@ -31,7 +33,17 @@ class SeqGenerateTableService(
         return getByTableName("exam_prescription")
     }
 
+    fun getByTableRegisterOrder(): SeqGenerateTableEntity {
+        return getByTableName("hms_register_order")
+    }
+
     fun saveSeqGenerateTable(seqGenerateTableEntity: SeqGenerateTableEntity): SeqGenerateTableEntity {
         return seqGenerateTableRepository.save(seqGenerateTableEntity)
+    }
+
+    @PostConstruct
+    fun init() {
+        //Khởi tạo ở đây
+        //Find -> save
     }
 }

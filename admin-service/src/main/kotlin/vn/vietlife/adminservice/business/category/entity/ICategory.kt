@@ -8,7 +8,11 @@ interface ICategory {
 }
 
 interface ICategoryCanDelete : ICategory {
-    var isDeleted: Boolean
+    var isDeleted: Boolean?
+}
+
+interface ICategoryHasCode : ICategory {
+    var code: String?
 }
 
 enum class CategoryType(val categoryClass: KClass<out ICategory>) {

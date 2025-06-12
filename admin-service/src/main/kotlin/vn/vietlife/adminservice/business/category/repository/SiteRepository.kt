@@ -10,7 +10,7 @@ import vn.vietlife.adminservice.business.category.entity.Site
 
 
 @Repository
-interface SiteRepository : ICategoryRepository<Site> {
+interface SiteRepository : ICategoryHasCodeRepository<Site> {
 
     @Query(
         """

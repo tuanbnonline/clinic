@@ -6,7 +6,7 @@ import org.springframework.data.jpa.repository.Query
 import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.entity.PharmaGroup
 
-interface PharmaGroupRepository : ICategoryRepository<PharmaGroup> {
+interface PharmaGroupRepository : ICategoryHasCodeRepository<PharmaGroup> {
 
     @Query(
         """

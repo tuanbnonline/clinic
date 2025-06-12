@@ -1,6 +1,7 @@
 package vn.vietlife.customerservice.business.promotion.controller
 
 import org.springframework.data.domain.Pageable
+import org.springframework.validation.annotation.Validated
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.customerservice.business.promotion.dto.request.PromotionProgramRequestDTO
 import vn.vietlife.customerservice.business.promotion.dto.request.SearchPromotionProgramDTO
@@ -29,7 +30,7 @@ class PromotionProgramController(
     }
 
     @PostMapping
-    fun create(@RequestBody request: PromotionProgramRequestDTO): BaseResponse {
+    fun create(@Validated @RequestBody request: PromotionProgramRequestDTO): BaseResponse {
         return BaseResponse(promotionProgramService.create(request))
     }
 

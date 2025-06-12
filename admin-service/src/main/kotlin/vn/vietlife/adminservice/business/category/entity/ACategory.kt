@@ -13,11 +13,11 @@ abstract class ACategory(
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     override var id: Long? = null,
     @field:NotNull
-    open var code: String? = null,
+    override var code: String? = null,
     var name: String? = null,
     var description: String? = null,
     open var isActive: Boolean = true,
-    override var isDeleted: Boolean = false,
+    override var isDeleted: Boolean? = false,
     open var orderNum: Int? = 0,
-) : BaseEntity(), ICategoryCanDelete {
+) : BaseEntity(), ICategoryCanDelete, ICategoryHasCode {
 }

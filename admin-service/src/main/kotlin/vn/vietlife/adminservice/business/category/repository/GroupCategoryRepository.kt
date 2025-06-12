@@ -9,7 +9,7 @@ import vn.vietlife.adminservice.business.category.dto.response.GroupCategoryDTO
 import vn.vietlife.adminservice.business.category.entity.GroupCategory
 
 @Repository
-interface GroupCategoryRepository : ICategoryRepository<GroupCategory> {
+interface GroupCategoryRepository : ICategoryHasCodeRepository<GroupCategory> {
 
     @Query(
         """

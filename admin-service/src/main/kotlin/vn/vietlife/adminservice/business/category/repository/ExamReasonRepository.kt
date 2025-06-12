@@ -9,7 +9,7 @@ import vn.vietlife.adminservice.business.category.dto.response.ExamReasonCategor
 import vn.vietlife.adminservice.business.category.entity.ExamReason
 
 @Repository
-interface ExamReasonRepository : ICategoryRepository<ExamReason> {
+interface ExamReasonRepository : ICategoryHasCodeRepository<ExamReason> {
     @Query(
         """
             SELECT er FROM ExamReason er

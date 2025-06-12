@@ -23,7 +23,7 @@ data class VoucherResponse(
     var validTo: LocalDateTime? = null,
     var usageLimit: Long? = null,
     var status: VoucherStatus? = null,
-
+    var isActive: Boolean? = null,
     var services: List<VoucherServicesResponse> = emptyList()
 
 ) : Serializable {

@@ -12,7 +12,7 @@ import vn.vietlife.adminservice.business.category.entity.Category
 import vn.vietlife.adminservice.business.category.entity.ServicePrice
 
 @Repository
-interface CategoryRepository : ICategoryRepository<Category> {
+interface CategoryRepository : ICategoryHasCodeRepository<Category> {
 
 
     @Query(
@@ -63,4 +63,17 @@ interface CategoryRepository : ICategoryRepository<Category> {
         ORDER BY c.orderNum ASC
     """)
     fun findAllActiveByGroupCode(groupCode: String): List<BaseCategory>
+
+    @Query(
+        """
+        select c
+        from Category c
+        where c.groupId = :groupId and c.code = :code and c.isDeleted = :isDeleted
+    """
+    )
+    fun findAllByGroupIdAndCodeAndIsDeleted(
+        groupId: Long,
+        code: String,
+        isDeleted: Boolean = false
+    ): List<Category>
 }

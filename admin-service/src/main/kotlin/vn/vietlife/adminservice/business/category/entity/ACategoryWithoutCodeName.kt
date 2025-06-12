@@ -13,7 +13,7 @@ abstract class ACategoryWithoutCodeName(
     override var id: Long? = null,
     var description: String? = null,
     var isActive: Boolean = true,
-    override var isDeleted: Boolean = false,
+    override var isDeleted: Boolean? = false,
     var orderNum: Int? = 0,
 ) : BaseEntity(), ICategoryCanDelete {
 }

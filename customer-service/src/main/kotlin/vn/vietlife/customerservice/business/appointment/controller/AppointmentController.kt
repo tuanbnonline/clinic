@@ -55,4 +55,8 @@ class AppointmentController(
     }
 
 
+    @GetMapping("/test")
+    fun test(): BaseResponse {
+        return BaseResponse(appointmentService.test())
+    }
 }

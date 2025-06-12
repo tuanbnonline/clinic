@@ -7,7 +7,7 @@ import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.response.IcdChapterDTO
 import vn.vietlife.adminservice.business.category.entity.IcdChapter
 
-interface IcdChapterRepository : ICategoryRepository<IcdChapter> {
+interface IcdChapterRepository : ICategoryHasCodeRepository<IcdChapter> {
 
     @Query(
         """

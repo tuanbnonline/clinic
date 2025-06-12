@@ -5,11 +5,13 @@ import jakarta.persistence.GeneratedValue
 import jakarta.persistence.Id
 import jakarta.persistence.Table
 import vn.vietlife.utils.audit.BaseEntity
+import vn.vietlife.utils.exception.ErrorCode
 import java.math.BigDecimal
 import java.time.LocalDateTime
 
 @Entity
 @Table(name = "promotion_program")
+@ErrorCode("PP")
 class PromotionProgram(
     @Id
     @GeneratedValue

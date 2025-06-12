@@ -8,12 +8,13 @@ import vn.vietlife.adminservice.business.category.dto.request.SearchIcdGroupRequ
 import vn.vietlife.adminservice.business.category.dto.response.IcdGroupDTO
 import vn.vietlife.adminservice.business.category.entity.IcdGroup
 
-interface IcdGroupRepository : ICategoryRepository<IcdGroup> {
+interface IcdGroupRepository : ICategoryHasCodeRepository<IcdGroup> {
 
     @Query(
         """
-        select new vn.vietlife.adminservice.business.category.dto.response.IcdGroupDTO(c)
+        select new vn.vietlife.adminservice.business.category.dto.response.IcdGroupDTO(c,ic)
         from IcdGroup c
+            left join IcdChapter ic on c.icdChapterId = ic.id and ic.isActive = true and ic.isDeleted = false
         where (coalesce(:#{#searchModel.name},null) is null or lower(c.name) like concat('%',lower(:#{#searchModel.name}),'%'))
         and (coalesce(:#{#searchModel.code},null) is null or lower(c.code) like concat('%',lower(:#{#searchModel.code}),'%'))
         and c.isDeleted = false
@@ -23,8 +24,9 @@ interface IcdGroupRepository : ICategoryRepository<IcdGroup> {
 
     @Query(
         """
-        select new vn.vietlife.adminservice.business.category.dto.response.IcdGroupDTO(c)
+        select new vn.vietlife.adminservice.business.category.dto.response.IcdGroupDTO(c,ic)
         from IcdGroup c
+            left join IcdChapter ic on c.icdChapterId = ic.id and ic.isActive = true and ic.isDeleted = false
         where (coalesce(:#{#search.name},null) is null or lower(c.name) like concat('%',lower(:#{#search.name}),'%') )
         and (coalesce(:#{#search.code},null) is null or c.code = :#{#search.code})
         and c.isDeleted = false and c.isActive = true

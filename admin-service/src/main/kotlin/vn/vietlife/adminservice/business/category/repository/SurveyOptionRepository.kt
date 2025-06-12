@@ -7,7 +7,7 @@ import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.response.SurveyOptionResponseDTO
 import vn.vietlife.adminservice.business.category.entity.SurveyOption
 
-interface SurveyOptionRepository : ICategoryRepository<SurveyOption> {
+interface SurveyOptionRepository : ICategoryHasCodeRepository<SurveyOption> {
 
     @Query(
         """

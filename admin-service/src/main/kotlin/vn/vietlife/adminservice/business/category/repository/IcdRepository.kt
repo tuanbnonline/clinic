@@ -9,7 +9,7 @@ import vn.vietlife.adminservice.business.category.dto.response.IcdCategoryDTO
 import vn.vietlife.adminservice.business.category.dto.response.IcdDTO
 import vn.vietlife.adminservice.business.category.entity.Icd
 
-interface IcdRepository : ICategoryRepository<Icd> {
+interface IcdRepository : ICategoryHasCodeRepository<Icd> {
 
     @Query(
         """

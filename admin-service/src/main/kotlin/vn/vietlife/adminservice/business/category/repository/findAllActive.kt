@@ -18,7 +18,9 @@ fun <T : ICategory, R> JpaRepository<T, *>.findAllActive(
     val probe = typedClass.getDeclaredConstructor().newInstance()
 
     typedClass.getMethod("setActive", java.lang.Boolean.TYPE).invoke(probe, true)
-    typedClass.getMethod("setDeleted", java.lang.Boolean.TYPE).invoke(probe, false)
+//    typedClass.getDeclaredField("isDeleted").set(probe, true)
+    typedClass.methods.find { it.name == "setDeleted" }?.invoke(probe, false)
+//    typedClass.getMethod("setDeleted", java.lang.Boolean.TYPE).invoke(probe, false)
 
     val example = Example.of(
         probe,

@@ -2,33 +2,75 @@ package vn.vietlife.outpatientservice.business.register.service
 
 import jakarta.transaction.Transactional
 import org.modelmapper.ModelMapper
+import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import vn.vietlife.outpatientservice.business.register.dto.request.PrescribedService
-import vn.vietlife.outpatientservice.business.register.dto.request.RegisterDTO
+import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
 import vn.vietlife.outpatientservice.business.register.dto.response.RegisterDetailResponse
 import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
+import vn.vietlife.outpatientservice.business.register.entity.RegisterOrderEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEntity
 import vn.vietlife.outpatientservice.business.register.repository.RegisterServiceRepository
+import vn.vietlife.utils.feign.AdminClient
 
 @Service
 @Transactional
 class RegisterServiceService(
     private val modelMapper: ModelMapper,
-    private val registerServiceRepository: RegisterServiceRepository
+    private val registerServiceRepository: RegisterServiceRepository,
+    private val registerOrderService: RegisterOrderService,
+    private val adminClient: AdminClient,
 ) {
     fun save(registerServiceEntity: RegisterServiceEntity): RegisterServiceEntity {
         return registerServiceRepository.save(registerServiceEntity)
     }
 
+    fun saveToRegisterOrder(
+        registerRequest: RegisterRequest,
+        patient: PatientEntity,
+        register: RegisterEntity
+    ) {
+        if (registerRequest.moreInfo?.serviceId != null) {
+            val service = adminClient.getServiceById(registerRequest.moreInfo!!.serviceId!!).run {
+                if (status == HttpStatus.OK.value()) {
+                    this.data
+                } else {
+                    null
+                }
+            }
+
+            registerOrderService.save(
+                RegisterOrderEntity(
+                    regNum = register.code,
+                    patientId = patient.id,
+                    registerId = register.id,
+                    servicesDocNum = registerOrderService.generateServiceDocNum("123", register),
+                    serviceTypeId = null,
+                    serviceGroupId = service?.serviceGroupId,
+                    deptOrder = registerRequest.moreInfo?.deptServiceId,
+                    userOrder = registerRequest.moreInfo?.deptServiceId,
+                    status = RegisterOrderEntity.RegisterOrderStatus.CREATED
+                )
+            )
+        }
+
+    }
+
+
     fun savePrescribedService(
-        registerDTO: RegisterDTO,
+        registerRequest: RegisterRequest,
         patient: PatientEntity,
         register: RegisterEntity
     ): RegisterServiceEntity {
+        saveToRegisterOrder(
+            registerRequest,
+            patient,
+            register
+        )
         val registerServiceEntity =
             RegisterServiceEntity().apply {
-                registerDTO.moreInfo?.let {
+                registerRequest.moreInfo?.let {
                     serviceId = it.serviceId!!
                     deptService = it.deptServiceId
                     patientId = patient.id!!
@@ -36,6 +78,7 @@ class RegisterServiceService(
                     regNum = register.code!!
                     typePriceId = register.registerType!!
                     quantity = 1
+                    status = RegisterServiceEntity.RegisterServiceStatus.PENDING_PAYMENT
 
                     //TODO: get user logged in
 //        registerServiceEntity.deptOrder = id user logged in
@@ -58,6 +101,7 @@ class RegisterServiceService(
         val registerServices = prescribedServices.map {
             RegisterServiceEntity().apply {
                 modelMapper.map(it, this)
+                status = RegisterServiceEntity.RegisterServiceStatus.PENDING_PAYMENT
             }
         }
 

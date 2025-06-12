@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.adminservice.business.category.entity.CategoryType
+import vn.vietlife.adminservice.business.category.exception.CategoryDuplicateCodeException
 import vn.vietlife.adminservice.business.category.exception.ServiceValidationException
 import vn.vietlife.adminservice.business.category.repository.ServiceGroupRepository
 import vn.vietlife.adminservice.business.category.repository.ServiceRepository
@@ -18,6 +19,13 @@ class ServiceService(
 ) : ACategoryService<ServiceEntity>(repository, objectMapper) {
     override val categoryType: CategoryType
         get() = CategoryType.SERVICE
+
+    override fun validateCreate(entity: ServiceEntity): Boolean {
+        if (repository.findAllByCodeAndIsDeleted(entity.code!!).isNotEmpty()) {
+            throw CategoryDuplicateCodeException("duplicateCode", "Duplicate category code")
+        }
+        return true
+    }
 
     fun getServicesPriceByCombo(serviceComboId: Long) = repository.findServicePrice(serviceComboId)
 

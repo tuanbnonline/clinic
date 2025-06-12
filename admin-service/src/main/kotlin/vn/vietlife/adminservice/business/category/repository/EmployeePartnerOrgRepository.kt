@@ -17,9 +17,6 @@ interface EmployeePartnerOrgRepository : ICategoryRepository<EmployeePartnerOrg>
             c,'partnerName','orgName','specName'
         )
         from EmployeePartnerOrg c
-        where (coalesce(:#{#searchModel.name},null) is null or lower(c.name) like concat('%',lower(:#{#searchModel.name}),'%'))
-        and (coalesce(:#{#searchModel.code},null) is null or lower(c.code) like concat('%',lower(:#{#searchModel.code}),'%'))
-        and c.isDeleted = false
     """
     )
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<EmployeePartnerOrgDTO>

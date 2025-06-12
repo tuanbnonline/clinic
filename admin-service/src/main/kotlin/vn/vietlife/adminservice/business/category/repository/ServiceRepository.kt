@@ -12,7 +12,7 @@ import vn.vietlife.adminservice.business.protocol.dto.response.ServiceUnitDTO
 
 
 @Repository
-interface ServiceRepository : ICategoryRepository<Service> {
+interface ServiceRepository : ICategoryHasCodeRepository<Service> {
 
     @Query(
         """

@@ -9,7 +9,7 @@ import vn.vietlife.adminservice.business.category.dto.response.UserDTO
 import vn.vietlife.adminservice.business.category.entity.User
 
 @Repository
-interface UserRepository : ICategoryRepository<User> {
+interface UserRepository : ICategoryHasCodeRepository<User> {
 
     @Query(
         """
