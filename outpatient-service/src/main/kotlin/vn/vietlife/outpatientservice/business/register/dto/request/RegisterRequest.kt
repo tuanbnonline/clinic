@@ -29,7 +29,7 @@ data class RegisterRequest(
 
         var idIssueDate: LocalDate? = null,
         var idIssueBy: String? = null,
-        var idExpiredDate: String? = null,
+        var idExpiredDate: LocalDate? = null,
 
         var ethnicId: Long? = null,
         var religionId: Long? = null,
