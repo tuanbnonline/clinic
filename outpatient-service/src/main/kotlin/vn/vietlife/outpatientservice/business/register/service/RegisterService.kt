@@ -12,6 +12,7 @@ import vn.vietlife.outpatientservice.business.register.dto.request.RegisterSearc
 import vn.vietlife.outpatientservice.business.register.dto.response.RegisterDetailResponse
 import vn.vietlife.outpatientservice.business.register.dto.response.RegisterProjection
 import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
+import vn.vietlife.outpatientservice.business.register.entity.RegisterPolicyEntity
 import vn.vietlife.outpatientservice.business.register.exception.RegisterException
 import vn.vietlife.outpatientservice.business.register.exception.RegisterNotFoundException
 import vn.vietlife.outpatientservice.business.register.repository.RegisterRepository
@@ -30,12 +31,12 @@ class RegisterService(
     private val modelMapper: ModelMapper,
     private val seqGenerateTableService: SeqGenerateTableService,
     private val registerServiceService: RegisterServiceService,
-    private val examService: ExamService
+    private val examService: ExamService,
+    private val registerPolicyService: RegisterPolicyService,
 ) {
 
     fun register(dto: RegisterRequest): RegisterEntity {
         //save patient info
-        if (dto.primary == null) throw RegisterException("patientNull", "patient must not be null")
         val patient = patientService.createPatient(dto)
         //save patient relatives info
         patientRelativesService.createPatientRelatives(dto, patient.id!!)
@@ -44,11 +45,19 @@ class RegisterService(
             modelMapper.map(dto.moreInfo, this)
             this.patientId = patient.id
             this.code = generateCode()
-//            this.registerDate = LocalDate.now()
+            this.registerDate = LocalDateTime.now()
         }
         registerEntity = registerRepository.save(registerEntity)
         val registerService = registerServiceService.savePrescribedService(dto, patient, registerEntity)
         examService.saveExam(dto, patient, registerEntity, registerService)
+
+        //Save register
+        registerPolicyService.saveAllWithRegisterId(
+            registerId = registerEntity.id!!,
+            (dto.combos + dto.vouchers + dto.memberCards + dto.promotions).map {
+                modelMapper.map(it, RegisterPolicyEntity::class.java)
+            }
+        )
         return registerEntity
     }
 
@@ -75,6 +84,12 @@ class RegisterService(
         registerEntity = registerRepository.save(registerEntity)
         val registerService = registerServiceService.savePrescribedService(dto, patient, registerEntity)
         examService.saveExam(dto, patient, registerEntity, registerService)
+        registerPolicyService.saveAllWithRegisterId(
+            registerId = registerEntity.id!!,
+            (dto.combos + dto.vouchers + dto.memberCards + dto.promotions).map {
+                modelMapper.map(it, RegisterPolicyEntity::class.java)
+            }
+        )
         return registerEntity
     }
 
@@ -166,6 +181,15 @@ class RegisterService(
             noFees = register.noFees
             priceTypeId = registerService?.typePriceId
             price = registerService?.price
+        }
+
+        registerPolicyService.getAllByRegisterId(id).forEach {
+            when {
+                it.comboId != null -> rs.combos.add(it)
+                it.voucherId != null -> rs.vouchers.add(it)
+                it.memberCardId != null -> rs.memberCards.add(it)
+                it.promotionId != null -> rs.promotions.add(it)
+            }
         }
 
         return rs

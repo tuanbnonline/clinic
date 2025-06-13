@@ -17,9 +17,14 @@ data class RegisterRequest(
     //Hanh chinh
     @field:Valid
     @field:NotNull
-    var primary: Primary? = null,
+    var primary: Primary,
     @field:Valid
     var moreInfo: MoreInfo? = null,
+
+    var promotions: List<RegisterPolicyRequest> = emptyList(),
+    var vouchers: List<RegisterPolicyRequest> = emptyList(),
+    var memberCards: List<RegisterPolicyRequest> = emptyList(),
+    var combos: List<RegisterPolicyRequest> = emptyList(),
 
     ) : Serializable {
     data class MoreInfo(
