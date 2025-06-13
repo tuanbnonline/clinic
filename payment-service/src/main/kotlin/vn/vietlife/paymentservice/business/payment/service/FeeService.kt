@@ -4,7 +4,6 @@ import org.modelmapper.ModelMapper
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
-import vn.vietlife.paymentservice.business.payment.dto.response.RegisterServiceFeignDTO
 import vn.vietlife.paymentservice.business.payment.dto.response.RegisterServiceResponse
 import vn.vietlife.paymentservice.business.payment.dto.response.RegisterServiceResponseDTO
 import vn.vietlife.paymentservice.business.payment.entity.Fee
@@ -98,7 +97,7 @@ class FeeService(
                     val registerService = registerServiceResponse.data
 
                     val mapped = modelMapper.map(registerService, RegisterServiceFeignResponse::class.java)
-                    mapped.status = 2
+                    mapped.status = RegisterServiceFeignResponse.RegisterServiceStatus.PENDING_PAYMENT
                     lstRegisterService.add(mapped)
                     HmsFeeDetail().apply {
                         id = null
