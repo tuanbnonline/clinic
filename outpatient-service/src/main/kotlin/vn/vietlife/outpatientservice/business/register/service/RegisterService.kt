@@ -118,13 +118,28 @@ class RegisterService(
     fun getByIdDetail(id: Long): RegisterDetailResponse {
         val rs = RegisterDetailResponse(primary = Primary(), moreInfo = RegisterRequest.MoreInfo())
         val register = findById(id)
-
-        patientService.findById(register.patientId!!).run {
+        val registerService = registerServiceService.findFirstByRegisterIdOrderByCreatedTime(id)
+        val patient = patientService.findById(register.patientId!!).apply {
             modelMapper.map(this, rs.primary)
         }
+
         val relative = patientRelativesService.findByPatientId(register.patientId!!)
 
         rs.moreInfo?.apply {
+            //Bo sung
+            passportNumber = patient.passportNumber
+            idNum = patient.idNum
+
+            idIssueDate = patient.idIssueDate
+            idIssueBy = patient.idIssueBy
+            idExpiredDate = patient.idExpiredDate
+
+            ethnicId = patient.ethnicId
+            religionId = patient.religionId
+            careerId = patient.careerId
+            workPlaceAddress = patient.workPlaceAddress
+
+
             relFullName = relative?.fullName
             relDateOfBirth = relative?.dateOfBirth
             relGender = relative?.gender
@@ -132,7 +147,7 @@ class RegisterService(
             relPhoneNumber = relative?.phoneNumber
             relWorkPlaceAddress = relative?.workPlaceAddress
             relFullAddress = relative?.fullAddress
-
+            //Tiep don
             registerDate = register.registerDate
             registerType = register.registerType
             requestType = register.requestType
@@ -141,6 +156,16 @@ class RegisterService(
             isInsurance = register.isInsurance
             insId = register.insId
             customerType = register.customerType
+
+            reason = register.reason
+            registerNote = register.registerNote
+            serviceId = registerService?.serviceId
+            deptServiceId = registerService?.deptService
+            prioritize = register.prioritize
+            priorityType = register.priorityType
+            noFees = register.noFees
+            priceTypeId = registerService?.typePriceId
+            price = registerService?.price
         }
 
         return rs

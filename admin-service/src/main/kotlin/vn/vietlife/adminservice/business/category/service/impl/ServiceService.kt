@@ -3,6 +3,7 @@ package vn.vietlife.adminservice.business.category.service.impl
 import com.fasterxml.jackson.databind.ObjectMapper
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
+import vn.vietlife.adminservice.business.category.dto.response.ServiceDTO
 import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.exception.CategoryDuplicateCodeException
 import vn.vietlife.adminservice.business.category.exception.ServiceValidationException
@@ -48,5 +49,9 @@ class ServiceService(
         }
 
         return groupTypeCode + index
+    }
+
+    fun findByIdDetail(id: Long): ServiceDTO? {
+        return repository.findByIdDetail(id)
     }
 }

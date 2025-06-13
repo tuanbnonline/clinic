@@ -28,6 +28,11 @@ class ServiceController(
         return BaseResponse(serviceService.findById(id))
     }
 
+    @GetMapping("/{id}/details")
+    fun getByIdDetail(@PathVariable id: Long): BaseResponse {
+        return BaseResponse(serviceService.findByIdDetail(id))
+    }
+
     @GetMapping("/unit")
     fun getServicesUnit() = BaseResponse(serviceService.getServicesUnit())
 

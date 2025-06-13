@@ -50,4 +50,9 @@ interface AdminClient {
     fun getServiceById(
         @PathVariable id: Long
     ): FeignResponse<ServiceFeignResponse>
+
+    @GetMapping("/api/v1/services/{id}/details")
+    fun getServiceByIdDetail(
+        @PathVariable id: Long
+    ): FeignResponse<ServiceFeignResponse>
 }

@@ -2,6 +2,7 @@ package vn.vietlife.outpatientservice.business.register.entity
 
 import jakarta.persistence.*
 import vn.vietlife.outpatientservice.business.register.constants.ExaminationStatus
+import vn.vietlife.utils.audit.BaseEntity
 import java.time.LocalDateTime
 
 @Entity
@@ -39,7 +40,7 @@ class RegisterEntity(
     var vnInsYear5: Long? = null,
     var vnInsAddress: Long? = null,
     var reason: String? = null,
-    var noFees: Long? = null,
+    var noFees: Boolean? = null,
     var isExam: Long? = null,
     var prioritize: Boolean? = null,
     var registerNote: String? = null,
@@ -47,12 +48,8 @@ class RegisterEntity(
     var isAppointment: Long? = null,
     var appointmentId: Long? = null,
     var status: ExaminationStatus = ExaminationStatus.NEW,
-    var createAt: LocalDateTime? = null,
-    var createBy: Long? = null,
-    var lastUpdatedAt: LocalDateTime? = null,
-    var lastUpdateBy: Long? = null,
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,
 //    var statusId: Long? = null,
-) {
+) : BaseEntity() {
 }

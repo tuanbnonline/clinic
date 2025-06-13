@@ -22,4 +22,9 @@ class RegisterServiceController(
     ): BaseResponse {
         return BaseResponse(registerServiceService.updateLstRegisterService(lstRegisterService))
     }
+
+    @GetMapping("/waiting-patient")
+    fun getWaitingPatientService(@RequestParam serviceId: Long): BaseResponse {
+        return BaseResponse(registerServiceService.getWaitingPatientService(serviceId))
+    }
 }
