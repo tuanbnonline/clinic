@@ -92,18 +92,33 @@ interface RegisterRepository : JpaRepository<RegisterEntity, Long> {
     fun findOutpatientVisitByCode(registerCode: String): IOutpatientVisit
 
     @Query("""
-        SELECT f.fee_type          AS feeType,
+            SELECT f.fee_type          AS feeType,
                    CASE
-                       WHEN fd.fee_request_doc IS NOT NULL AND fd.fee_request_doc <> '' THEN s.name
-                       WHEN fd.is_combo = TRUE THEN sc.name
+                       WHEN fd.fee_request_doc IS NOT NULL AND fd.fee_request_doc <> '' THEN
+                               (SELECT s.name FROM system.sys_service s WHERE s.id = fd.fee_item_id)
+                       WHEN fd.is_combo = TRUE THEN (SELECT sc.name FROM system.sys_service_combo sc WHERE sc.id = fd.fee_item_id)
                        END             AS name,
                    CASE
-                       WHEN fd.fee_request_doc IS NOT NULL AND fd.fee_request_doc <> '' THEN rs.created_at
-                       WHEN fd.is_combo = TRUE THEN scc.contract_time
+                       WHEN fd.fee_request_doc IS NOT NULL AND fd.fee_request_doc <> '' THEN
+                           (SELECT rs.created_at
+                            FROM hms.his_register_service rs
+                            WHERE rs.register_id = r.id
+                            limit 1)
+                       WHEN fd.is_combo = TRUE THEN (SELECT scc.contract_time
+                                                     FROM hms.service_customer_combo scc
+                                                     WHERE scc.id = fd.fee_item_id)
                        END             AS prescribeTime,
                    CASE
-                       WHEN fd.fee_request_doc IS NOT NULL AND fd.fee_request_doc <> '' THEN emp_service.full_name
-                       WHEN fd.is_combo = TRUE THEN emp_combo.full_name
+                       WHEN fd.fee_request_doc IS NOT NULL AND fd.fee_request_doc <> '' THEN
+                           (SELECT e.full_name
+                            FROM hms.his_register_service rs
+                                     LEFT JOIN system.sys_employee e ON e.id = rs.user_order
+                            WHERE rs.register_id = r.id
+                            limit 1)
+                       WHEN fd.is_combo = TRUE THEN (SELECT e.full_name
+                                                     FROM hms.service_customer_combo scc
+                                                              LEFT JOIN system.sys_employee e ON e.id = scc.employee_id
+                                                     WHERE scc.id = fd.fee_item_id)
                        END             AS prescriber,
                    fd.quantity         AS quantity,
                    fd.fee_price_cash   AS price,
@@ -112,18 +127,11 @@ interface RegisterRepository : JpaRepository<RegisterEntity, Long> {
                    fd.fee_paid         AS paymentAmount,
                    fd.fee_status       AS paymentStatus,
                    f.fee_number        AS feeNumber,
-                   f.fee_time          AS paymentTime,
+                   concat(f.fee_date, ' ', f.fee_time) AS paymentTime,
                    fd.usage_status     AS usageStatus
             FROM hms.hms_fee_detail fd
                      LEFT JOIN hms.hms_fee f ON f.id = fd.fee_id
                      LEFT JOIN hms.his_register r ON r.id = f.register_id
-                     LEFT JOIN system.sys_service s
-                               ON s.id = fd.fee_item_id AND fd.fee_request_doc IS NOT NULL AND fd.fee_request_doc <> ''
-                     LEFT JOIN hms.his_register_service rs ON rs.service_id = s.id AND rs.register_id = r.id
-                     LEFT JOIN system.sys_employee emp_service ON emp_service.id = rs.created_by
-                     LEFT JOIN system.sys_service_combo sc ON sc.id = fd.fee_item_id AND fd.is_combo = TRUE
-                     LEFT JOIN hms.service_customer_combo scc ON scc.id = fd.fee_item_id AND fd.is_combo = TRUE
-                     LEFT JOIN system.sys_employee emp_combo ON emp_combo.id = scc.employee_id
             WHERE r.id = :registerId
     """, nativeQuery = true)
     fun getFeeHistories(registerId: Long): List<FeeHistoryProjection>

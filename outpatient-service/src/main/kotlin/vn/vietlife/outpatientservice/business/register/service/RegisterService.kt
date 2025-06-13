@@ -176,4 +176,6 @@ class RegisterService(
     fun findByCode(code: String) = registerRepository.findByCode(code)
 
     fun findOutpatientVisitByCode(code: String) = registerRepository.findOutpatientVisitByCode(code)
+
+    fun getFeeHistories(registerId: Long) = registerRepository.getFeeHistories(registerId)
 }

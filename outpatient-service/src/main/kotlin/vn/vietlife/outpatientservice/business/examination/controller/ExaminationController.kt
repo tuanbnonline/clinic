@@ -131,7 +131,11 @@ class ExaminationController(
         @RequestBody examNursingResponse: ExamNursingResponse
     ) = BaseResponse(examNursingService.saveNursing(registerId, examId, examNursingResponse))
 
-    @GetMapping("/{patientId}/medicine-history")
-    fun getPrescriptionHistory(@PathVariable patientId: Long) =
-        BaseResponse(examinationService.getPrescriptionHistory(patientId))
+    @GetMapping("/{patientId}/medicine-histories")
+    fun getPrescriptionHistories(@PathVariable patientId: Long) =
+        BaseResponse(examinationService.getPrescriptionHistories(patientId))
+
+    @GetMapping("/{registerId}/fee-histories")
+    fun getFeeHistories(@PathVariable registerId: Long) =
+        BaseResponse(registerService.getFeeHistories(registerId))
 }

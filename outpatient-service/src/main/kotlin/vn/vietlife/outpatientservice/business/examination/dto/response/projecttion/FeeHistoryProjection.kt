@@ -15,6 +15,6 @@ interface FeeHistoryProjection {
     fun getPaymentAmount(): BigDecimal?
     fun getPaymentStatus(): String?
     fun getFeeNumber(): LocalDateTime?
-    fun getPaymentTime(): Int?
+    fun getPaymentTime(): String?
     fun getUsageStatus(): Int?
 }

@@ -7,5 +7,5 @@ import vn.vietlife.outpatientservice.business.examination.repository.ExamPrescri
 class ExaminationService(
     private val examPrescriptionRepository: ExamPrescriptionRepository
 ) {
-    fun getPrescriptionHistory(patientId: Long) = examPrescriptionRepository.getPrescriptionHistory(patientId)
+    fun getPrescriptionHistories(patientId: Long) = examPrescriptionRepository.getPrescriptionHistory(patientId)
 }
