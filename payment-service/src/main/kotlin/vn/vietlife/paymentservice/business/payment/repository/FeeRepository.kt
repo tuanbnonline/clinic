@@ -7,7 +7,7 @@ import vn.vietlife.paymentservice.business.payment.dto.response.RegisterServiceR
 import vn.vietlife.paymentservice.business.payment.entity.HmsFee
 
 @Repository
-interface FeeRepository: JpaRepository<HmsFee, Long> {
+interface FeeRepository : JpaRepository<HmsFee, Long> {
 
     @Query(
         """
@@ -37,7 +37,7 @@ FROM hms.his_register_service hrs
          LEFT JOIN system.sys_service ss ON hrs.service_id = ss.id
          LEFT JOIN system.sys_category sc ON hrs.type_price_id = sc.id
          LEFT JOIN discount_total dt ON hrs.id = dt.register_service_id
-WHERE hp.id = :patientId
+WHERE hr.id = :registerId
   AND hp.is_deleted = FALSE
   AND hp.is_active = TRUE
   AND hrs.is_combo = FALSE
@@ -48,5 +48,18 @@ WHERE hp.id = :patientId
 AND hrs.status = 1
     """, nativeQuery = true
     )
-    fun getLstRSByPatientIdForPayment(patientId: Long): List<RegisterServiceResponse>
+    fun getLstRSForPayment(registerId: Long): List<RegisterServiceResponse>
+
+    @Query(
+        """
+select *
+from hms.hms_fee hf
+where hf.is_deleted = FALSE
+  AND hf.is_active = TRUE
+  AND hf.register_id = :registerId
+  AND hf.pid = :patientId
+    """, nativeQuery = true
+    )
+    fun findHmsFeeByPatientIdAndRegisterId(patientId: Long, registerId: Long): List<HmsFee>
+
 }

@@ -1,0 +1,30 @@
+package vn.vietlife.paymentservice.business.payment.repository
+
+import org.springframework.data.jpa.repository.JpaRepository
+import org.springframework.data.jpa.repository.Query
+import org.springframework.stereotype.Repository
+import vn.vietlife.paymentservice.business.payment.dto.response.FeeAdvanceResponse
+import vn.vietlife.paymentservice.business.payment.entity.HmsFeeAdvance
+
+@Repository
+interface FeeAdvanceRepository: JpaRepository<HmsFeeAdvance, Long> {
+
+    @Query(
+        """
+        SELECT 
+       sc.name             AS feeAdvanceReason,
+       fa.advance_no       AS advanceNo,
+       fa.fee_advance      AS feeAdvance,
+       fa.fee_advance_time AS feeAdvanceTime,
+       se.full_name        AS fullName
+FROM hms.hms_fee_advance fa
+         LEFT JOIN
+     system.sys_category sc ON fa.fee_advance_reason = sc.id
+         LEFT JOIN
+     system.sys_employee se ON fa.employee_id = se.id
+WHERE fa.patient_id = :patientId
+  AND fa.register_id = :registerId
+    """, nativeQuery = true
+    )
+    fun getLstFeeAdvance(patientId: Long, registerId: Long): List<FeeAdvanceResponse>
+}
