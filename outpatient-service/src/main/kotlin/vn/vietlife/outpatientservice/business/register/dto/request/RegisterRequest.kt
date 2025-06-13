@@ -29,7 +29,7 @@ data class RegisterRequest(
 
         var idIssueDate: LocalDate? = null,
         var idIssueBy: String? = null,
-        var idExpiredDate: String? = null,
+        var idExpiredDate: LocalDate? = null,
 
         var ethnicId: Long? = null,
         var religionId: Long? = null,
@@ -71,6 +71,8 @@ data class RegisterRequest(
     )
 
     data class Primary(
+        var id: Long? = null,
+
         var avatar: MultipartFile? = null,
         var avatarPath: String? = null,
         var fullName: String? = null,

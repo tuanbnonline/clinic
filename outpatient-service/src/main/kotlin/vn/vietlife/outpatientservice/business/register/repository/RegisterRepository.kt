@@ -30,9 +30,9 @@ interface RegisterRepository : JpaRepository<RegisterEntity, Long> {
             join hms.his_patient p on r.patient_id = p.id
             left join system.sys_category c on p.gender = c.id and c.is_deleted = false and c.is_active = true
         where 
-            (coalesce(:#{#searchModel.fullName},null) is null or p.full_name like concat('%',lower(:#{#searchModel.fullName}),'%') )
-        and (coalesce(:#{#searchModel.registerCode},null) is null or r.code like concat('%',lower(:#{#searchModel.registerCode}),'%') )
-        and (coalesce(:#{#searchModel.patientCode},null) is null or p.code like concat('%',lower(:#{#searchModel.patientCode}),'%') )
+            (coalesce(:#{#searchModel.fullName},null) is null or lower(p.full_name) like concat('%',lower(:#{#searchModel.fullName}),'%') )
+        and (coalesce(:#{#searchModel.registerCode},null) is null or lower(r.code) like concat('%',lower(:#{#searchModel.registerCode}),'%') )
+        and (coalesce(:#{#searchModel.patientCode},null) is null or lower(p.code) like concat('%',lower(:#{#searchModel.patientCode}),'%') )
         and (coalesce(:#{#searchModel.dateOfBirth},null) is null or p.date_of_birth = :#{#searchModel.dateOfBirth} )
         and (coalesce(:#{#searchModel.gender},null) is null or p.gender = :#{#searchModel.gender} )
         and (coalesce(:#{#searchModel.phoneNumber},null) is null or lower(p.phone_number) like concat('%',lower(:#{#searchModel.phoneNumber}),'%')  )

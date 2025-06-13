@@ -1,0 +1,11 @@
+package vn.vietlife.paymentservice.business.payment.repository
+
+import org.springframework.data.jpa.repository.JpaRepository
+import org.springframework.stereotype.Repository
+import vn.vietlife.paymentservice.business.payment.entity.HmsFeeGenerateSeq
+import java.time.LocalDate
+
+@Repository
+interface HmsFeeGenerateSeqRepository: JpaRepository<HmsFeeGenerateSeq, Long> {
+    fun findFirstByTableNameAndDate(tableName: String, date: LocalDate): HmsFeeGenerateSeq
+}

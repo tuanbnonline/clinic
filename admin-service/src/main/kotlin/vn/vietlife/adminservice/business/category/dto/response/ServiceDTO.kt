@@ -1,5 +1,6 @@
 package vn.vietlife.adminservice.business.category.dto.response
 
+import vn.vietlife.adminservice.business.category.entity.Category
 import vn.vietlife.adminservice.business.category.entity.Scope
 import vn.vietlife.adminservice.business.category.entity.Service
 import java.io.Serializable
@@ -36,7 +37,10 @@ data class ServiceDTO(
     var typeProcedureSurgery: Long? = null,
     var typeProcedureSurgeryName: String? = null,
     var timeProcess: Int? = null,
-    var scope: Scope? = null
+    var scope: Scope? = null,
+    var serviceTypeId: Long? = null,
+    var serviceTypeName: String? = null,
+    var serviceTypeCode: String? = null,
 ) : Serializable {
     constructor(s: Service, serviceGroupName: String?, unitName: String?, typeProcedureSurgeryName: String?) : this(
         createdAt = s.createdAt,
@@ -69,5 +73,17 @@ data class ServiceDTO(
         scope = s.scope,
     ) {
 
+    }
+
+    constructor(
+        s: Service,
+        serviceGroupName: String?,
+        unitName: String?,
+        typeProcedureSurgeryName: String?,
+        serviceType: Category? = null,
+    ) : this(s, serviceGroupName, unitName, typeProcedureSurgeryName) {
+        serviceTypeId = serviceType?.id
+        serviceTypeName = serviceType?.name
+        serviceTypeCode = serviceType?.code
     }
 }

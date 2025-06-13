@@ -31,7 +31,10 @@ data class ServiceFeignResponse(
     var typeProcedureSurgery: Long? = null,
     var typeProcedureSurgeryName: String? = null,
     var timeProcess: Int? = null,
-    var scope: Scope? = null
+    var scope: Scope? = null,
+    var serviceTypeId: Long? = null,
+    var serviceTypeName: String? = null,
+    var serviceTypeCode: String? = null,
 ) : Serializable {
     enum class Scope {
         OUTPATIENT,         // Ngoại trú

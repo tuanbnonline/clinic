@@ -53,6 +53,6 @@ data class OutpatientVisitDTO(
         "",
         0L,
         "",
-        registerEntity.createAt
+        registerEntity.createdAt
     )
 }

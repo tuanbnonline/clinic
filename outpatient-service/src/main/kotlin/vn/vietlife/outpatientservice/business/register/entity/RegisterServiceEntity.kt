@@ -2,10 +2,12 @@ package vn.vietlife.outpatientservice.business.register.entity
 
 import jakarta.persistence.*
 import vn.vietlife.utils.audit.BaseEntity
+import vn.vietlife.utils.exception.ErrorCode
 import java.math.BigDecimal
 
 @Entity
 @Table(name = "his_register_service")
+@ErrorCode("HRS")
 class RegisterServiceEntity(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -16,8 +18,10 @@ class RegisterServiceEntity(
     var registerId: Long? = null,
     var examId: Long? = null,
     var serviceDocNum: String? = null,
+    var serviceOrderId: Long? = null,
     var orderType: OrderType? = null,
     var serviceTypeId: Long = 0,
+    var serviceGroupId: Long? = null,
     var serviceId: Long? = null,
     var typePriceId: Long? = null,
     var priceId: Long? = null,

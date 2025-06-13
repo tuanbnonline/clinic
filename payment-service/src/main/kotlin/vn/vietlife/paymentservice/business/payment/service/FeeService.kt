@@ -4,10 +4,13 @@ import org.modelmapper.ModelMapper
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import org.springframework.web.bind.annotation.PathVariable
+import vn.vietlife.paymentservice.business.payment.dto.response.RegisterServiceFeignDTO
 import vn.vietlife.paymentservice.business.payment.dto.response.RegisterServiceResponse
 import vn.vietlife.paymentservice.business.payment.dto.response.RegisterServiceResponseDTO
 import vn.vietlife.paymentservice.business.payment.entity.Fee
 import vn.vietlife.paymentservice.business.payment.entity.FeeType
+import vn.vietlife.paymentservice.business.payment.entity.HmsFee
 import vn.vietlife.paymentservice.business.payment.entity.HmsFeeDetail
 import vn.vietlife.paymentservice.business.payment.repository.FeeDetailRepository
 import vn.vietlife.paymentservice.business.payment.repository.FeeRepository
@@ -27,8 +30,8 @@ class FeeService(
 
     val logger = LoggerFactory.getLogger(this::class.java)
 
-    fun getLstRegisterServiceByPatientId(patientId: Long): List<RegisterServiceResponse> {
-        return feeRepository.getLstRSByPatientIdForPayment(patientId)
+    fun getLstRSByPatientIdAndRegisterId(registerId: Long): List<RegisterServiceResponse> {
+        return feeRepository.getLstRSForPayment(registerId)
     }
 
     @Transactional
@@ -147,5 +150,9 @@ class FeeService(
             logger.error("Lỗi khi tạo phiếu miễn giảm theo hình thức tỷ lệ: ", e)
             throw e
         }
+    }
+
+    fun getLstFee(patientId: Long, registerId: Long): List<HmsFee> {
+        return feeRepository.findHmsFeeByPatientIdAndRegisterId(patientId, registerId)
     }
 }

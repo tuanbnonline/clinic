@@ -91,15 +91,15 @@ ORDER BY customerCode ASC ;
                 hp.year_of_birth AS yearOfBirth,
                 hr.register_date AS receptionDate,
                 hp.full_address  AS fullAdress,
-                hp.id            AS patientId,
+                hr.patient_id    AS patientId,
                 hr.status        AS registerStatus,
                 hr.id            AS registerId
-            FROM hms.his_patient hp
-            LEFT JOIN hms.his_register hr ON hp.id = hr.patient_id
-            WHERE hp.id = :patientId
+            FROM hms.his_register hr
+            LEFT JOIN hms.his_patient hp ON hp.id = hr.patient_id
+            WHERE hr.id = :registerId
     """, nativeQuery = true
     )
-    fun findInforPatientByPatientId(patientId: Long?): PatientInforResponse
+    fun findInforPatientByRegisterId(registerId: Long?): PatientInforResponse
 
 
     @Query(
