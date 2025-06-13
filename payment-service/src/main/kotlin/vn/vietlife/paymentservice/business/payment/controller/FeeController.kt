@@ -17,9 +17,9 @@ class FeeController(
     val feeService: FeeService
 ) {
 
-    @GetMapping("/{patientId}/rs-payment")
-    fun getLstRegisterServiceByPatientId(@PathVariable patientId: Long): BaseResponse {
-        return BaseResponse(feeService.getLstRegisterServiceByPatientId(patientId))
+    @GetMapping("/{registerId}/rs-payment")
+    fun getLstRegisterServiceByPatientId(@PathVariable registerId: Long): BaseResponse {
+        return BaseResponse(feeService.getLstRSByPatientIdAndRegisterId(registerId))
     }
 
     @PostMapping("")
@@ -27,5 +27,10 @@ class FeeController(
         @RequestBody lstDTO: List<RegisterServiceResponseDTO>?
     ): BaseResponse {
         return BaseResponse(feeService.saveFee(lstDTO))
+    }
+
+    @GetMapping("/{patientId}/{registerId}/fee")
+    fun getLstFeeByPatientId(@PathVariable patientId: Long, @PathVariable registerId: Long): BaseResponse {
+        return BaseResponse(feeService.getLstFee(patientId, registerId))
     }
 }

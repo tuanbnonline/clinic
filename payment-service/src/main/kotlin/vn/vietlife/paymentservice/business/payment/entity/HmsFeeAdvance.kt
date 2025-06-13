@@ -16,6 +16,8 @@ class HmsFeeAdvance(
     var feeAdvanceRef: Long? = null,
     var feeAdvanceNo: String? = null,
     var employeeId: Long? = null,
-    var feeAdvanceTime: LocalDateTime? = null
+    var feeAdvanceTime: LocalDateTime? = null,
+    var patientId: Long? = null,
+    var registerId: Long? = null
 ) : HmsFee() {
 }

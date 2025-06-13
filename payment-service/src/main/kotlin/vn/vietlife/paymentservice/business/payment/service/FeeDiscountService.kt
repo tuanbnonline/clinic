@@ -31,12 +31,12 @@ class FeeDiscountService(
     @Transactional
     fun createFeeDiscount(dto: FeeDiscountRequestDTO?): HmsFeeDiscount {
         try {
-            val patient = paymentWaitingRepository.findInforPatientByPatientId(dto?.patientId)
+//            val patient = paymentWaitingRepository.findInforPatientByRegisterId(dto?.registerId)
 
             val hmsFeeDiscount = HmsFeeDiscount().apply {
                 id = null
                 modelMapper.map(dto, this)
-                registerId = patient.registerId
+                registerId = dto?.registerId
                 employeeId = null // sau này lấy theo auth
                 siteId = null     // sau này lấy theo auth
                 discountRef = null // sau này search theo discountRefNo

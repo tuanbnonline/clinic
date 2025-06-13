@@ -16,7 +16,7 @@ interface PaymentWaitingResponse {
 }
 
 interface PatientInforResponse {
-    val paymentId: Long?
+    val patientId: Long?
     val registerCode: String?
     val customerCode: String?
     val roomDoctor: String?
