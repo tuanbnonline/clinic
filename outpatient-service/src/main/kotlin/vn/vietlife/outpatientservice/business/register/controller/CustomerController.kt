@@ -5,12 +5,13 @@ import org.springframework.web.bind.annotation.*
 import vn.vietlife.outpatientservice.business.register.dto.request.CustomerRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.PatientSearchRequestDTO
 import vn.vietlife.outpatientservice.business.register.service.CustomerService
+import vn.vietlife.outpatientservice.business.register.service.PatientService
 import vn.vietlife.utils.payload.BaseResponse
 
 @RestController
 @RequestMapping("/api/v1/customers")
 class CustomerController(
-    val patientService: vn.vietlife.outpatientservice.business.register.service.PatientService,
+    val patientService: PatientService,
     val customerService: CustomerService
 ) {
 

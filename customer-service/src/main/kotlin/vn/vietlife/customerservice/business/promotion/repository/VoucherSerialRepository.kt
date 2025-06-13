@@ -14,8 +14,12 @@ interface VoucherSerialRepository : JpaRepository<VoucherSerial, Long> {
         """
         select new vn.vietlife.customerservice.business.promotion.dto.response.VoucherSerialResponse(vs,v)
         from VoucherSerial vs
-            left join Voucher v on v.id = vs.voucherId and v.isActive = true and v.isDeleted = false
-        where (coalesce(:#{#search.voucherCode},null) is null or v.code = :#{#search.voucherCode})
+            join Voucher v on v.id = vs.voucherId and v.isActive = true and v.isDeleted = false
+        where (coalesce(:#{#search.keyword},null) is null 
+                        or lower(vs.serial) like concat('%', lower(:#{#search.keyword}),'%') 
+                        or lower(v.code) like concat('%', lower(:#{#search.keyword}),'%') 
+                )
+        and (coalesce(:#{#search.voucherCode},null) is null or lower(v.code) like concat('%',lower(:#{#search.voucherCode}) ,'%') )
         and (coalesce(:#{#search.serial},null) is null or lower(vs.serial) like concat('%', lower(:#{#search.serial}),'%') )
         and (coalesce(:#{#search.used},null) is null or vs.used = :#{#search.used} )
         order by v.version

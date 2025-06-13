@@ -35,6 +35,7 @@ class VoucherSerialService(
                     VoucherSerial(
                         voucherId = voucher.id,
                         serial = generateSerial(voucher, it),
+                        date = voucher.issuedDate
                     ),
                 )
             )
