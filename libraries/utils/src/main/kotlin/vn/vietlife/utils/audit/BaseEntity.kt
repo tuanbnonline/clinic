@@ -22,20 +22,20 @@ abstract class BaseEntity(
     open var createdAt: LocalDateTime? = null,
     @CreatedBy
     @Column(updatable = false)
-    open var createdBy: Long? = null,
+    open var createdBy: String? = null,
     @LastModifiedDate
     open var lastUpdatedAt: LocalDateTime? = null,
     @LastModifiedBy
-    open var lastUpdatedBy: Long? = null,
+    open var lastUpdatedBy: String? = null,
 )
 
 @Component
-class EntityAuditing() : AuditorAware<Long> {
-    override fun getCurrentAuditor(): Optional<Long> {
+class EntityAuditing() : AuditorAware<String> {
+    override fun getCurrentAuditor(): Optional<String> {
         return try {
-            Optional.of(Random(1000).nextLong())
+            Optional.of(Random(1000).nextLong().toString())
         } catch (e: Exception) {
-            Optional.of(-1)
+            Optional.of("")
         }
     }
 }
