@@ -29,8 +29,13 @@ class FeeController(
         return BaseResponse(feeService.saveFee(lstDTO))
     }
 
-    @GetMapping("/{patientId}/{registerId}/fee")
-    fun getLstFeeByPatientId(@PathVariable patientId: Long, @PathVariable registerId: Long): BaseResponse {
-        return BaseResponse(feeService.getLstFee(patientId, registerId))
+    @GetMapping("/{registerId}")
+    fun getLstFeeByRegisterId(@PathVariable registerId: Long): BaseResponse {
+        return BaseResponse(feeService.getLstFee(registerId))
+    }
+
+    @GetMapping("/{feeId}")
+    fun getLstFeeDetailByFeeId(@PathVariable feeId: Long): BaseResponse {
+        return BaseResponse(feeService.getLstFeeDetail(feeId))
     }
 }

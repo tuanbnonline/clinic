@@ -3,6 +3,8 @@ package vn.vietlife.paymentservice.business.payment.repository
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
+import vn.vietlife.paymentservice.business.payment.dto.response.FeeDetailResponse
+import vn.vietlife.paymentservice.business.payment.dto.response.FeeResponse
 import vn.vietlife.paymentservice.business.payment.dto.response.RegisterServiceResponse
 import vn.vietlife.paymentservice.business.payment.entity.HmsFee
 
@@ -52,14 +54,26 @@ AND hrs.status = 1
 
     @Query(
         """
-select *
-from hms.hms_fee hf
-where hf.is_deleted = FALSE
+SELECT hf.id          AS feeId,
+       hf.fee_number AS feeNumber
+FROM hms.hms_fee hf
+WHERE hf.is_deleted = FALSE
   AND hf.is_active = TRUE
   AND hf.register_id = :registerId
-  AND hf.pid = :patientId
     """, nativeQuery = true
     )
-    fun findHmsFeeByPatientIdAndRegisterId(patientId: Long, registerId: Long): List<HmsFee>
+    fun findByRegisterId(registerId: Long): List<FeeResponse>
+
+    @Query(
+        """
+SELECT hf.id          AS feeId,
+       hf.fee_number AS feeNumber
+FROM hms.hms_fee hf
+WHERE hf.is_deleted = FALSE
+  AND hf.is_active = TRUE
+  AND hf.register_id = :registerId
+    """, nativeQuery = true
+    )
+    fun findByFeeId(feeId: Long): List<FeeDetailResponse>
 
 }

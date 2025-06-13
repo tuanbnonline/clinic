@@ -5,6 +5,8 @@ import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.bind.annotation.PathVariable
+import vn.vietlife.paymentservice.business.payment.dto.response.FeeDetailResponse
+import vn.vietlife.paymentservice.business.payment.dto.response.FeeResponse
 import vn.vietlife.paymentservice.business.payment.dto.response.RegisterServiceFeignDTO
 import vn.vietlife.paymentservice.business.payment.dto.response.RegisterServiceResponse
 import vn.vietlife.paymentservice.business.payment.dto.response.RegisterServiceResponseDTO
@@ -98,10 +100,26 @@ class FeeService(
                 val lstFeeDetail = lstDTO.map { dto ->
                     val registerServiceResponse = outpatientClient.findRegisterServiceById(dto.registerServiceId)
                     val registerService = registerServiceResponse.data
-
                     val mapped = modelMapper.map(registerService, RegisterServiceFeignResponse::class.java)
                     mapped.status = 2
+                    mapped.feeId = hmsFee.id
                     lstRegisterService.add(mapped)
+                    val feeItemIdCheck = when {
+                        registerService?.comboId != null && registerService.isCombo == true -> registerService.comboId
+                        else -> registerService?.serviceId
+                    }
+                    var serviceCustomerCombo = null
+                    if(registerService?.comboId != null) {
+                        val serviceCustomerComboResponse = outpatientClient.findServiceCustomerComboById(registerService.comboId)
+                        serviceCustomerCombo = serviceCustomerComboResponse.data as Nothing?
+                    }
+
+                    val feePriceBaseCheck = when {
+                        registerService?.comboId != null && registerService.isCombo == true -> serviceCustomerCombo
+
+                        else -> null
+                    }
+
                     HmsFeeDetail().apply {
                         id = null
                         siteId = null //đợi phân quyền
@@ -109,12 +127,10 @@ class FeeService(
                         deptOrderId = null //đợi phân quyền
                         empOrderId = null //đợi phân quyền
                         feeRequestDoc = registerService?.regNum
-                        feeItemId =
-                            if (dto.combo == true) 0 else registerService?.id //tạm thời lấy theo phiếu chỉ định, sau này phải check xem là chỉ định hay dịch vụ
-                        isCombo = if (dto.combo == true) true else false
-                        comboId =
-                            (if (dto.combo == true) dto.combo else null) as Long? // lấy thêm chỗ DTO trả veef trường comboId
-                        feeItemPriceType = null // lấy thêm để truyền về
+                        feeItemId = feeItemIdCheck
+                        isCombo = registerService?.isCombo ?: false
+                        comboId = registerService?.comboId
+                        feeItemPriceType = registerService?.typePriceId
                         feeCurrencyId = null
                         feeCurrencyExcRate = null
                         quantity = dto.quantity?.toInt()
@@ -152,7 +168,10 @@ class FeeService(
         }
     }
 
-    fun getLstFee(patientId: Long, registerId: Long): List<HmsFee> {
-        return feeRepository.findHmsFeeByPatientIdAndRegisterId(patientId, registerId)
+    fun getLstFee(registerId: Long): List<FeeResponse> {
+        return feeRepository.findByRegisterId(registerId)
+    }
+    fun getLstFeeDetailByFeeId(feeId: Long): List<FeeDetailResponse> {
+        return feeRepository.findByFeeId(feeId)
     }
 }

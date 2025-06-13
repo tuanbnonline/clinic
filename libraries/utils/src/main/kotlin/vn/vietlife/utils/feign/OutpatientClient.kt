@@ -13,6 +13,7 @@ import vn.vietlife.utils.feign.dto.request.RegisterServiceRequestDTO
 import vn.vietlife.utils.feign.dto.response.PatientFeignResponse
 import vn.vietlife.utils.feign.dto.response.PatientResponseDTO
 import vn.vietlife.utils.feign.dto.response.RegisterServiceFeignResponse
+import vn.vietlife.utils.feign.dto.response.ServiceCustomerComboFeignResponse
 import vn.vietlife.utils.payload.FeignResponse
 
 @FeignClient(name = "outpatient-service")
@@ -33,5 +34,8 @@ interface OutpatientClient {
 
     @PutMapping("/api/v1/register-service/update-list-register-service")
     fun updateLstRegisterService(@RequestBody lstRequestDTO: List<RegisterServiceFeignResponse>): ResponseEntity<Void>
+
+    @GetMapping("/api/v1/service-customer-combos/{id}")
+    fun findServiceCustomerComboById(@PathVariable id: Long?): FeignResponse<ServiceCustomerComboFeignResponse>
 
 }
