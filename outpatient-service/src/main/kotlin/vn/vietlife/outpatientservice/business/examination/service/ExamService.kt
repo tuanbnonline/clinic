@@ -1,6 +1,7 @@
 package vn.vietlife.outpatientservice.business.examination.service
 
 import org.springframework.stereotype.Service
+import vn.vietlife.outpatientservice.business.examination.constants.ExamIcdType
 import vn.vietlife.outpatientservice.business.examination.entity.ExamEntity
 import vn.vietlife.outpatientservice.business.examination.entity.ExamProtocol
 import vn.vietlife.outpatientservice.business.examination.exception.ExamException
@@ -75,4 +76,6 @@ class ExamService(
 
         return exam
     }
+
+    fun getExamHistories(patientId: Long) = examRepository.getExamHistory(patientId, ExamIcdType.DEFINITIVE)
 }

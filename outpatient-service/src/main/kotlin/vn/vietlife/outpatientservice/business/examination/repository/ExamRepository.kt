@@ -2,6 +2,8 @@ package vn.vietlife.outpatientservice.business.examination.repository
 
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
+import vn.vietlife.outpatientservice.business.examination.constants.ExamIcdType
+import vn.vietlife.outpatientservice.business.examination.dto.response.projecttion.ExamHistoryProjection
 import vn.vietlife.outpatientservice.business.examination.entity.ExamEntity
 import vn.vietlife.outpatientservice.business.register.dto.response.IExamPatient
 import vn.vietlife.outpatientservice.business.register.dto.response.IOutpatientVisit
@@ -76,4 +78,33 @@ interface ExamRepository : JpaRepository<ExamEntity, Long> {
     """, nativeQuery = true
     )
     fun search(): List<IOutpatientVisit>
+
+    @Query(
+        """
+        SELECT r.request_type                 AS medicalTreatmentType,
+               c.name                         AS medicalTreatmentName,
+               r.site_id                      AS siteId,
+               s.name                         AS siteName,
+               r.register_date                AS receptionTime,
+               r.id                           AS registerId,
+               r.code                         AS registerCode,
+               e.id                           AS examId,
+               e.exam_number                  AS examNumber,
+               ep.id                          AS prescriptionId,
+               ep.code                        AS prescriptionCode,
+               (SELECT STRING_AGG(ei.icd_code, ', ')
+                FROM hms.his_exam_icd ei
+                WHERE ei.exam_id = e.id
+                  AND ei.type = :examIcdType) AS icdCodes,
+               e.exam_status                  AS examStatus,
+               e.finished_at                  AS finishedAt
+        FROM hms.his_register r
+                 LEFT JOIN hms.his_exam e ON e.register_id = r.id AND e.patient_id = r.patient_id
+                 LEFT JOIN system.sys_category c ON c.id = r.request_type AND c.is_deleted = false AND c.is_active = true
+                 LEFT JOIN system.sys_site s ON s.id = r.site_id AND s.is_deleted = false AND s.is_active = true
+                 LEFT JOIN hms.his_exam_prescription ep ON ep.exam_id = e.id
+        WHERE r.patient_id = :patientId    
+""", nativeQuery = true
+    )
+    fun getExamHistory(patientId: Long, examIcdType: ExamIcdType): List<ExamHistoryProjection>
 }

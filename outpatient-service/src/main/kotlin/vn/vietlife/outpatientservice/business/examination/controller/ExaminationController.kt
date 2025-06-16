@@ -138,4 +138,8 @@ class ExaminationController(
     @GetMapping("/{registerId}/fee-histories")
     fun getFeeHistories(@PathVariable registerId: Long) =
         BaseResponse(registerService.getFeeHistories(registerId))
+
+    @GetMapping("/{patientId}/exam-histories")
+    fun getExamHistories(@PathVariable patientId: Long) =
+        BaseResponse(examService.getExamHistories(patientId))
 }
