@@ -13,7 +13,6 @@ import vn.vietlife.outpatientservice.business.register.dto.response.RegisterDeta
 import vn.vietlife.outpatientservice.business.register.dto.response.RegisterProjection
 import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterPolicyEntity
-import vn.vietlife.outpatientservice.business.register.exception.RegisterException
 import vn.vietlife.outpatientservice.business.register.exception.RegisterNotFoundException
 import vn.vietlife.outpatientservice.business.register.repository.RegisterRepository
 import vn.vietlife.utils.string.StringFormat
@@ -37,7 +36,12 @@ class RegisterService(
 
     fun register(dto: RegisterRequest): RegisterEntity {
         //save patient info
-        val patient = patientService.createPatient(dto)
+        //Neu co benh nhan roi thi thoi
+        val patient = if (dto.primary.id == null) {
+            patientService.createPatient(dto)
+        } else {
+            patientService.findById(dto.primary.id!!)
+        }
         //save patient relatives info
         patientRelativesService.createPatientRelatives(dto, patient.id!!)
         //save register info
@@ -69,7 +73,6 @@ class RegisterService(
     fun updateRegister(id: Long, dto: RegisterRequest): RegisterEntity {
         //save patient info
         val register = findById(id)
-        if (dto.primary == null) throw RegisterException("patientNull", "patient must not be null")
         val patient = patientService.updatePatient(register.patientId!!, dto)
         //save patient relatives info
         patientRelativesService.updatePatientRelatives(dto, patient.id!!)

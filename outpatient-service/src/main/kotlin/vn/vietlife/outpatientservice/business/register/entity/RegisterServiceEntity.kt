@@ -1,6 +1,7 @@
 package vn.vietlife.outpatientservice.business.register.entity
 
 import jakarta.persistence.*
+import vn.vietlife.outpatientservice.business.register.constants.FeeStatus
 import vn.vietlife.utils.audit.BaseEntity
 import vn.vietlife.utils.exception.ErrorCode
 import java.math.BigDecimal
@@ -17,8 +18,8 @@ class RegisterServiceEntity(
     var patientId: Long? = null,
     var registerId: Long? = null,
     var examId: Long? = null,
-    var serviceDocNum: String? = null,
-    var serviceOrderId: Long? = null,
+    var registerOrderNumber: String? = null,
+    var registerOrderId: Long? = null,
     var orderType: OrderType? = null,
     var serviceTypeId: Long = 0,
     var serviceGroupId: Long? = null,
@@ -44,6 +45,7 @@ class RegisterServiceEntity(
     var userService: Long? = null,
     var feeId: Long? = null,
     var status: RegisterServiceStatus? = null,
+    var feeStatus: FeeStatus? = FeeStatus.UNPAID,
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,
 ) : BaseEntity() {
@@ -55,8 +57,8 @@ class RegisterServiceEntity(
 
     enum class RegisterServiceStatus {
         CREATED,
-        PENDING_PAYMENT,
         PENDING_EXECUTION,
         COMPLETED,
+        CANCEL
     }
 }

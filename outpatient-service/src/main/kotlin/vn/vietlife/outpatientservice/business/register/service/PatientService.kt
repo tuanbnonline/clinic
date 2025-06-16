@@ -36,7 +36,8 @@ class PatientService(
     }
 
     fun updatePatient(id: Long, dto: RegisterRequest): PatientEntity {
-        val patientEntity = PatientEntity().apply {
+
+        val patientEntity = findById(id).apply {
             modelMapper.map(dto.primary, this)
             this.id = id
             yearOfBirth = this.dateOfBirth?.year
