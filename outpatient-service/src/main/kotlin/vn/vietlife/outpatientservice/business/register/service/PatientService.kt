@@ -25,21 +25,19 @@ class PatientService(
     private val adminClient: AdminClient,
 ) {
     fun createPatient(dto: RegisterRequest): PatientEntity {
-        val patientEntity = PatientEntity().apply {
-            modelMapper.map(dto.primary, this)
+        val patientEntity = PatientEntity(dto).apply {
             code = generateCode()
-            id = null
-            yearOfBirth = dto.primary?.dateOfBirth?.year
             assignDivisionByDivisionId(this)
         }
         return patientRepository.save(patientEntity)
     }
 
     fun updatePatient(id: Long, dto: RegisterRequest): PatientEntity {
-
-        val patientEntity = findById(id).apply {
+        val oldPatient = findById(id)
+        val patientEntity = PatientEntity().apply {
             modelMapper.map(dto.primary, this)
             this.id = id
+            this.code = oldPatient.code
             yearOfBirth = this.dateOfBirth?.year
             assignDivisionByDivisionId(this)
         }

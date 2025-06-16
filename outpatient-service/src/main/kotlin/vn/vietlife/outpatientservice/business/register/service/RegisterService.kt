@@ -188,10 +188,10 @@ class RegisterService(
 
         registerPolicyService.getAllByRegisterId(id).forEach {
             when {
-                it.comboId != null -> rs.combos.add(it)
-                it.voucherId != null -> rs.vouchers.add(it)
-                it.memberCardId != null -> rs.memberCards.add(it)
-                it.promotionId != null -> rs.promotions.add(it)
+                it.getComboId() != null -> rs.combos.add(it)
+                it.getVoucherId() != null -> rs.vouchers.add(it)
+                it.getMemberCardId() != null -> rs.memberCards.add(it)
+                it.getPromotionId() != null -> rs.promotions.add(it)
             }
         }
 
