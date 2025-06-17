@@ -1,6 +1,7 @@
 package vn.vietlife.paymentservice.business.payment.dto.response
 
 import java.math.BigDecimal
+import java.time.LocalDate
 import java.time.LocalDateTime
 
 interface FeeDiscountResponseDTO {
@@ -51,4 +52,14 @@ interface RegisterServiceDTO {
     var deptService: Long?
     var userService: Long?
     var feeId: Long?
+}
+
+interface RegisterPolicyResponse {
+    var registerId: Long?
+    var registerDate: LocalDate?
+    var comboId: Long?
+    var voucherSerialId: Long?
+    var promotionId: Long?
+    var memberCardId: Long?
+    var voucherSerial: String?
 }

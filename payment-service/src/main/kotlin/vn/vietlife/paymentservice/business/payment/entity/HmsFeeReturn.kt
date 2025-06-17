@@ -8,7 +8,8 @@ import java.time.LocalDateTime
 @Entity
 @Table(name = "hms_fee_return")
 class HmsFeeReturn(
-
+    var patientId: Long? = null,
+    var registerId: Long? = null,
     var returnNo: String? = null,
     var typeReturn: Long? = null,
     var feeReturn: BigDecimal? = null,

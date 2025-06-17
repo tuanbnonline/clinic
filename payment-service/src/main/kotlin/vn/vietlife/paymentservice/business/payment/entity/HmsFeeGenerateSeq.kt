@@ -14,7 +14,7 @@ class HmsFeeGenerateSeq(
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,
     var tableName: String? = null,
-    var currentSeq: Int = 0,
+    var currentSeq: Int = 1,
     var date: LocalDate = LocalDate.now()
 ) {
 }

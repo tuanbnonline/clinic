@@ -7,6 +7,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.customerservice.business.promotion.dto.request.SearchVoucherSerialRequest
 import vn.vietlife.customerservice.business.promotion.dto.request.VoucherSerialRequest
+import vn.vietlife.customerservice.business.promotion.dto.request.feign.VoucherSerialFeignRequest
 import vn.vietlife.customerservice.business.promotion.dto.response.VoucherSerialResponse
 import vn.vietlife.customerservice.business.promotion.entity.Voucher
 import vn.vietlife.customerservice.business.promotion.entity.VoucherSerial
@@ -17,6 +18,7 @@ import vn.vietlife.customerservice.business.promotion.repository.VoucherSerialRe
 class VoucherSerialService(
     private val repository: VoucherSerialRepository,
     private val modelMapper: ModelMapper,
+    private val voucherSerialRepository: VoucherSerialRepository,
 ) {
 
     fun save(entity: VoucherSerial): VoucherSerial {
@@ -50,5 +52,12 @@ class VoucherSerialService(
     fun search(search: SearchVoucherSerialRequest, pageable: Pageable): Page<VoucherSerialResponse> {
         return repository.search(search, pageable)
     }
+
+//    fun update(request: VoucherSerialFeignRequest): VoucherSerial {
+//        val voucherSerial = voucherSerialRepository.findById(request?.id)
+//
+//
+//        return voucherSerial
+//    }
 
 }

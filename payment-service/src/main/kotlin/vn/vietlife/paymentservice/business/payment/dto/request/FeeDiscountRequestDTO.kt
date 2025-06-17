@@ -6,8 +6,9 @@ data class FeeDiscountRequestDTO(
     val discountTotal: String?,
     val discountMethod: Long? = null,
     val amount: Long? = null,
-    val discountRefNo: String?,
     val description: String?,
     val patientId: Long?,
     val registerId: Long?,
+    val discountRef: Long?,
+    val discountRefNo: String?,
 )

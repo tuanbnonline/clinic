@@ -6,14 +6,9 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.paymentservice.business.payment.dto.request.FeeAdvanceRequestDTO
 import vn.vietlife.paymentservice.business.payment.dto.response.FeeAdvanceResponse
-import vn.vietlife.paymentservice.business.payment.dto.response.FeeDiscountResponseDTO
 import vn.vietlife.paymentservice.business.payment.entity.HmsFeeAdvance
-import vn.vietlife.paymentservice.business.payment.entity.HmsFeeGenerateSeq
 import vn.vietlife.paymentservice.business.payment.repository.FeeAdvanceRepository
-import java.math.BigDecimal
-import java.time.LocalDate
 import java.time.LocalDateTime
-import java.time.format.DateTimeFormatter
 
 @Service
 class FeeAdvanceService(
@@ -27,11 +22,13 @@ class FeeAdvanceService(
     @Transactional
     fun createFeeAdvance(dto: FeeAdvanceRequestDTO?): HmsFeeAdvance {
         try {
-
+            val siteCode = "PA.AA"
+            val tableName = "hms_fee_advance"
+            val code = hmsFeeGenerateSeqService.generateCodeByTableName(siteCode, tableName)
             val feeAdvance = HmsFeeAdvance().apply {
                 id = null
                 siteId = null
-//                advanceNo = generateCode()
+                advanceNo = code
                 feeAdvance = dto?.feeAdvance
                 feeAdvanceReason = dto?.feeAdvanceType
                 feeAdvanceStatus = false
@@ -50,19 +47,6 @@ class FeeAdvanceService(
             logger.error("Lỗi khi tạo phiếu tạm ứng: ", e)
             throw e
         }
-    }
-
-    fun generateCode(): String {
-        val sysDate = LocalDate.now()
-        val date = LocalDate.now().format(DateTimeFormatter.ofPattern("yyMMdd"))
-        val siteCode = "PA.AA"
-        val tableName = "hms_fee_advance"
-        val seq = hmsFeeGenerateSeqService.getByTableNameAndDate(tableName, sysDate)
-            ?: HmsFeeGenerateSeq(tableName = tableName, currentSeq = 1, date = sysDate)
-
-        val current = seq.currentSeq.toString().padStart(5, '0')
-        hmsFeeGenerateSeqService.saveHmsFeeGenerateSeq(seq.apply { currentSeq++ })
-        return "$siteCode.$date.$current";
     }
 
     fun getLstFeeAdvance(patientId: Long, registerId: Long): List<FeeAdvanceResponse> {

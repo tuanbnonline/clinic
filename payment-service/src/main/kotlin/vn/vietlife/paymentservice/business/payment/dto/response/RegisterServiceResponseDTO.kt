@@ -19,5 +19,6 @@ data class RegisterServiceResponseDTO(
     val registerCode: String? = null,
     val registerType: Long? = null,
     val paymentMethodId: Long? = null,
+    val revenueType: String? = null,
 ) {
 }

@@ -34,5 +34,7 @@ data class RegisterServiceRequestDTO(
     var discountType: Long? = null,
     var discountMethod: Long? = null,
     var description: String? = null,
+    var discountRef: Long? = null,
+    var discountRefNo: String? = null,
 ) {
 }

@@ -3,6 +3,7 @@ package vn.vietlife.paymentservice.business.payment.repository
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
+import vn.vietlife.paymentservice.business.payment.dto.response.RegisterPolicyResponse
 import vn.vietlife.paymentservice.business.payment.dto.response.RegisterServiceDTO
 import vn.vietlife.paymentservice.business.payment.dto.response.RegisterServiceFeignDTO
 import vn.vietlife.paymentservice.business.payment.entity.HmsFeeDiscount
@@ -66,4 +67,22 @@ interface FeeDiscountRepository : JpaRepository<HmsFeeDiscount, Long> {
     """, nativeQuery = true
     )
     fun getLstRegisterServiceByPatientId(patientId: Long): List<RegisterServiceDTO>
+
+    @Query(
+        """
+        SELECT hrp.id             AS id,
+       hrp.register_id    AS registerId,
+       hrp.combo_id       AS comboId,
+       hrp.voucher_id     AS voucherSerialId,
+       hrp.promotion_id   AS promotionId,
+       hrp.member_card_id AS memberCardId,
+       vs.serial          AS voucherSerial
+
+FROM hms.hms_register_policy hrp
+          LEFT JOIN
+     hms.voucher_serial vs ON hrp.voucher_id = vs.id AND vs.used = FALSE
+WHERE hrp.register_id = :registerId
+    """, nativeQuery = true
+    )
+    fun getLstRegisterPolicyByRegisterId(registerId: Long): List<RegisterPolicyResponse>
 }
