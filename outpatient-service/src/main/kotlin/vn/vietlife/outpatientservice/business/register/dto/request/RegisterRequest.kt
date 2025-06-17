@@ -40,6 +40,7 @@ data class RegisterRequest(
         var religionId: Long? = null,
         var careerId: Long? = null,
         var workPlaceAddress: String? = null,
+        val otherDocumentNumber: String? = null,
 
 
         //Register
@@ -73,7 +74,8 @@ data class RegisterRequest(
         var priceTypeId: Long? = null,
         var price: BigDecimal? = null,
         var unit: Long? = null,
-    )
+    ) {
+    }
 
     data class Primary(
         var id: Long? = null,
