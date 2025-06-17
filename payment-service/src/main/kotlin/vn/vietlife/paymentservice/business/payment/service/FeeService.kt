@@ -113,7 +113,6 @@ class FeeService(
 
                     val mapped = modelMapper.map(registerService, RegisterServiceFeignResponse::class.java)
                     mapped.feeStatus = true
-                    mapped.status = RegisterServiceFeignResponse.RegisterServiceStatus.PENDING_PAYMENT
                     mapped.feeId = hmsFee.id
                     lstRegisterService.add(mapped)
                     val feeItemIdCheck = when {
@@ -183,6 +182,7 @@ class FeeService(
     fun getLstFee(registerId: Long): List<FeeResponse> {
         return feeRepository.findByRegisterId(registerId)
     }
+
     fun getLstFeeDetailByFeeId(feeId: Long): List<FeeDetailResponse> {
         return feeRepository.findByFeeId(feeId)
     }
