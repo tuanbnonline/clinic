@@ -1,4 +1,4 @@
-package vn.vietlife.utils.feign.dto.response
+package vn.vietlife.utils.feign.dto.response.feign
 
 import java.time.LocalDateTime
 
@@ -32,7 +32,8 @@ data class RegisterServiceFeignResponse(
     var deptService: Long? = null,
     var userService: Long? = null,
     var feeId: Long? = null,
-    var status: RegisterServiceStatus? = null,
+    var feeStatus: Boolean? = null,
+    var status: String? = null,
     var createAt: LocalDateTime = LocalDateTime.now(),
     var createBy: Long = 0,
     var lastUpdatedAt: LocalDateTime? = null,
@@ -40,10 +41,4 @@ data class RegisterServiceFeignResponse(
     var isActive: Boolean = true,
     var isDeleted: Boolean = false,
 ) {
-    enum class RegisterServiceStatus {
-        CREATED,
-        PENDING_PAYMENT,
-        PENDING_EXECUTION,
-        COMPLETED,
-    }
 }
