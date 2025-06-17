@@ -29,4 +29,6 @@ class RegisterOrderService(
         seqGenerateTableService.saveSeqGenerateTable(seq.apply { currentSeq++ })
         return "AA.${serviceGroupCode}.${dateCode}.${current}"
     }
+
+    fun getRegisterOrderHistories(registerId: Long) = registerOrderRepository.getRegisterOrderHistories(registerId)
 }
