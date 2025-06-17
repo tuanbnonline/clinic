@@ -60,7 +60,7 @@ class ExaminationService(
                     regNum = register.code,
                     patientId = register.patientId,
                     registerId = register.id,
-                    servicesDocNum = registerOrderService.generateServiceDocNum(
+                    registerOrderNumber = registerOrderService.generateServiceDocNum(
                         it.serviceGroupCode ?: "",
                         register
                     ),
@@ -104,8 +104,8 @@ class ExaminationService(
                     regNum = register.code!!
                     typePriceId = register.registerType!!
                     quantity = 1
-                    status = RegisterServiceEntity.RegisterServiceStatus.PENDING_PAYMENT
-                    serviceOrderId = registerOrders.find { order -> it.serviceGroupId == order.serviceGroupId }?.id
+                    status = RegisterServiceEntity.RegisterServiceStatus.PENDING_EXECUTION
+                    registerOrderId = registerOrders.find { order -> it.serviceGroupId == order.serviceGroupId }?.id
 
                     //TODO: get user logged in
                     //        registerServiceEntity.deptOrder = id user logged in
