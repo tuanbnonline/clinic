@@ -6,7 +6,7 @@ import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import vn.vietlife.outpatientservice.business.register.dto.request.PrescribedService
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
-import vn.vietlife.outpatientservice.business.register.dto.response.RegisterDetailResponse
+import vn.vietlife.outpatientservice.business.register.dto.response.PatientWaitingServiceProjection
 import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterOrderEntity
@@ -30,9 +30,9 @@ class RegisterServiceService(
         registerRequest: RegisterRequest,
         patient: PatientEntity,
         register: RegisterEntity
-    ) {
-        if (registerRequest.moreInfo?.serviceId != null) {
-            val service = adminClient.getServiceById(registerRequest.moreInfo!!.serviceId!!).run {
+    ): RegisterOrderEntity? {
+        return if (registerRequest.moreInfo?.serviceId != null) {
+            val service = adminClient.getServiceByIdDetail(registerRequest.moreInfo!!.serviceId!!).run {
                 if (status == HttpStatus.OK.value()) {
                     this.data
                 } else {
@@ -45,15 +45,18 @@ class RegisterServiceService(
                     regNum = register.code,
                     patientId = patient.id,
                     registerId = register.id,
-                    servicesDocNum = registerOrderService.generateServiceDocNum("123", register),
-                    serviceTypeId = null,
+                    servicesDocNum = registerOrderService.generateServiceDocNum(
+                        service?.serviceGroupCode ?: "",
+                        register
+                    ),
+                    serviceTypeId = service?.serviceTypeId,
                     serviceGroupId = service?.serviceGroupId,
                     deptOrder = registerRequest.moreInfo?.deptServiceId,
                     userOrder = registerRequest.moreInfo?.deptServiceId,
                     status = RegisterOrderEntity.RegisterOrderStatus.CREATED
                 )
             )
-        }
+        } else null
 
     }
 
@@ -63,7 +66,7 @@ class RegisterServiceService(
         patient: PatientEntity,
         register: RegisterEntity
     ): RegisterServiceEntity {
-        saveToRegisterOrder(
+        val registerOrder = saveToRegisterOrder(
             registerRequest,
             patient,
             register
@@ -79,6 +82,7 @@ class RegisterServiceService(
                     typePriceId = register.registerType!!
                     quantity = 1
                     status = RegisterServiceEntity.RegisterServiceStatus.PENDING_PAYMENT
+                    serviceOrderId = registerOrder?.id
 
                     //TODO: get user logged in
 //        registerServiceEntity.deptOrder = id user logged in
@@ -127,6 +131,14 @@ class RegisterServiceService(
         }.let {
             registerServiceRepository.saveAll(it)
         }
+    }
+
+    fun findFirstByRegisterIdOrderByCreatedTime(registerId: Long): RegisterServiceEntity? {
+        return registerServiceRepository.findFirstByRegisterIdOrderByCreatedAtDesc(registerId)
+    }
+
+    fun getWaitingPatientService(serviceId: Long): List<PatientWaitingServiceProjection> {
+        return registerServiceRepository.findAllWaitingPatientService(serviceId)
     }
 
 }

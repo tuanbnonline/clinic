@@ -4,7 +4,7 @@ import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.outpatientservice.business.examination.dto.request.ExamConclusionRequest
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamNursingResponse
-import vn.vietlife.outpatientservice.business.examination.dto.response.ExamOverviewDTO
+import vn.vietlife.outpatientservice.business.examination.dto.response.ExamOverviewResponse
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamSurveyDTO
 import vn.vietlife.outpatientservice.business.examination.entity.ExamProtocolDetail
 import vn.vietlife.outpatientservice.business.examination.entity.ExamProtocolGuideline
@@ -28,6 +28,7 @@ class ExaminationController(
     private val examNursingService: ExamNursingService,
     private val adminClient: AdminClient,
     private val examProtocolGuidelineService: ExamProtocolGuidelineService,
+    private val examinationService: ExaminationService
 ) {
 
     @GetMapping("/search")
@@ -68,7 +69,7 @@ class ExaminationController(
 
 
     @PostMapping("/{examId}/overview")
-    fun saveOverview(@PathVariable examId: Long, @RequestBody examOverview: ExamOverviewDTO) =
+    fun saveOverview(@PathVariable examId: Long, @RequestBody examOverview: ExamOverviewResponse) =
         BaseResponse(examOverviewService.saveOverview(examId, examOverview))
 
 
@@ -130,4 +131,7 @@ class ExaminationController(
         @RequestBody examNursingResponse: ExamNursingResponse
     ) = BaseResponse(examNursingService.saveNursing(registerId, examId, examNursingResponse))
 
+    @GetMapping("/{patientId}/medicine-history")
+    fun getPrescriptionHistory(@PathVariable patientId: Long) =
+        BaseResponse(examinationService.getPrescriptionHistory(patientId))
 }

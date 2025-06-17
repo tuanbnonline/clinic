@@ -9,7 +9,7 @@ import vn.vietlife.outpatientservice.business.examination.dto.request.Conclusion
 import vn.vietlife.outpatientservice.business.examination.dto.request.ExamConclusionRequest
 import vn.vietlife.outpatientservice.business.examination.dto.response.ConclusionPrescriptionResponse
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamConclusionResponse
-import vn.vietlife.outpatientservice.business.examination.dto.response.ExamIcdDTO
+import vn.vietlife.outpatientservice.business.examination.dto.response.ExamIcdResponse
 import vn.vietlife.outpatientservice.business.examination.dto.toResponse
 import vn.vietlife.outpatientservice.business.examination.entity.ExamConclusionEntity
 import vn.vietlife.outpatientservice.business.examination.entity.ExamIcdEntity
@@ -35,7 +35,7 @@ class ExamConclusionService(
     fun findByExam(examId: Long): ExamConclusionResponse? {
         val examConclusion = examConclusionRepository.findByExamId(examId) ?: return null
         val idcs = examIcdRepository.findByExamIdAndType(examId, ExamIcdType.DEFINITIVE)
-        val conclusion = ExamConclusionPayload(examConclusion, idcs.map { ExamIcdDTO(it) })
+        val conclusion = ExamConclusionPayload(examConclusion, idcs.map { ExamIcdResponse(it) })
 
         val prescription = examPrescriptionRepository.findByExamId(examId)
         var prescriptionResponse: ExamConclusionResponse? = null

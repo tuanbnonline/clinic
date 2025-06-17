@@ -2,7 +2,7 @@ package vn.vietlife.outpatientservice.business.examination.repository
 
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
-import vn.vietlife.outpatientservice.business.examination.dto.response.ConclusionPrescriptionDetailProjection
+import vn.vietlife.outpatientservice.business.examination.dto.response.projecttion.ConclusionPrescriptionDetailProjection
 import vn.vietlife.outpatientservice.business.examination.entity.ExamPrescriptionDetailEntity
 
 interface ExamPrescriptionDetailRepository : JpaRepository<ExamPrescriptionDetailEntity, Long> {

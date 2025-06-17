@@ -2,7 +2,7 @@ package vn.vietlife.outpatientservice.business.examination.dto.response
 
 import vn.vietlife.outpatientservice.business.examination.entity.ExamIcdEntity
 
-data class ExamIcdDTO(
+data class ExamIcdResponse(
     var isPrimary: Boolean? = null,
     var icdId: Long? = null,
     var icdCode: String? = null,

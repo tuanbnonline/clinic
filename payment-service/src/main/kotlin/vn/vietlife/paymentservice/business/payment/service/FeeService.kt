@@ -100,8 +100,9 @@ class FeeService(
                 val lstFeeDetail = lstDTO.map { dto ->
                     val registerServiceResponse = outpatientClient.findRegisterServiceById(dto.registerServiceId)
                     val registerService = registerServiceResponse.data
+
                     val mapped = modelMapper.map(registerService, RegisterServiceFeignResponse::class.java)
-                    mapped.status = 2
+                    mapped.status = RegisterServiceFeignResponse.RegisterServiceStatus.PENDING_PAYMENT
                     mapped.feeId = hmsFee.id
                     lstRegisterService.add(mapped)
                     val feeItemIdCheck = when {
