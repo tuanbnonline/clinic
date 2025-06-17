@@ -42,4 +42,7 @@ class ServiceController(
 
     @GetMapping("/by-speciality")
     fun getBySpeciality(speciality: Long) = BaseResponse(serviceService.getBySpeciality(speciality))
+
+    @GetMapping("/examination")
+    fun getExaminationServices() = BaseResponse(serviceService.getExaminationServices())
 }

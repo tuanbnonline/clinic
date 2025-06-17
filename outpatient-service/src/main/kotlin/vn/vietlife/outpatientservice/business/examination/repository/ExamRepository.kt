@@ -5,6 +5,7 @@ import org.springframework.data.jpa.repository.Query
 import vn.vietlife.outpatientservice.business.examination.constants.ExamIcdType
 import vn.vietlife.outpatientservice.business.examination.dto.response.projecttion.ExamHistoryProjection
 import vn.vietlife.outpatientservice.business.examination.entity.ExamEntity
+import vn.vietlife.outpatientservice.business.register.constants.ExaminationDocType
 import vn.vietlife.outpatientservice.business.register.dto.response.IExamPatient
 import vn.vietlife.outpatientservice.business.register.dto.response.IOutpatientVisit
 
@@ -73,11 +74,12 @@ interface ExamRepository : JpaRepository<ExamEntity, Long> {
                      LEFT JOIN system.sys_category priority ON r.priority_type = priority.id
                      LEFT JOIN system.sys_service s ON e.service_id = s.id
                      LEFT JOIN system.sys_service_group sg ON s.service_group_id = sg.id
-            WHERE sg.code = 'KB'
+                     LEFT JOIN system.sys_category groupType ON sg.type_id = groupType.id
+            WHERE groupType.code = :examinationCode
             ORDER BY r.create_at DESC
     """, nativeQuery = true
     )
-    fun search(): List<IOutpatientVisit>
+    fun search(examinationCode: String): List<IOutpatientVisit>
 
     @Query(
         """
@@ -107,4 +109,11 @@ interface ExamRepository : JpaRepository<ExamEntity, Long> {
 """, nativeQuery = true
     )
     fun getExamHistory(patientId: Long, examIcdType: ExamIcdType): List<ExamHistoryProjection>
+
+    fun countByRegisterId(registerId: Long): Long
+
+    @Query("""
+        SELECT e FROM ExamEntity e WHERE e.registerId = :registerId AND e.examDocType = :primary
+    """)
+    fun getPrimaryExamByRegister(registerId: Long, primary: ExaminationDocType): ExamEntity?
 }

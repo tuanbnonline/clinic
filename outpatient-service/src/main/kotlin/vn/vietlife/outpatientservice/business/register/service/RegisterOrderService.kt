@@ -18,6 +18,9 @@ class RegisterOrderService(
         return registerOrderRepository.save(registerOrder)
     }
 
+    fun saveAll(registerOrders: List<RegisterOrderEntity>): List<RegisterOrderEntity> {
+        return registerOrderRepository.saveAll(registerOrders)
+    }
 
     fun generateServiceDocNum(serviceGroupCode: String, register: RegisterEntity): String {
         val dateCode = DateTimeUtils.formatDateTime(register.registerDate!!, DateTimeUtils.FormatType.GEN_CODE)

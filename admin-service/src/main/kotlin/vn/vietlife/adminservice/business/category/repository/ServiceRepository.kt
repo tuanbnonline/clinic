@@ -17,7 +17,7 @@ interface ServiceRepository : ICategoryHasCodeRepository<Service> {
     @Query(
         """
         select new vn.vietlife.adminservice.business.category.dto.response.ServiceDTO(
-        s,sg.name,c1.name,c2.name
+        s,sg,c1.name,c2.name
         )
         from Service s
             left join ServiceGroup sg on sg.id = s.serviceGroupId and sg.isActive = true and sg.isDeleted = false
@@ -82,7 +82,7 @@ interface ServiceRepository : ICategoryHasCodeRepository<Service> {
     @Query(
         """
         select new vn.vietlife.adminservice.business.category.dto.response.ServiceDTO(
-            s,sg.name,unit.name,typeSurgery.name,serviceType
+            s,sg,unit.name,typeSurgery.name,serviceType
         )
         from Service s
             left join ServiceGroup sg on sg.id =s.serviceGroupId and sg.isActive = true and sg.isDeleted = false 
@@ -93,4 +93,16 @@ interface ServiceRepository : ICategoryHasCodeRepository<Service> {
     """
     )
     fun findByIdDetail(id: Long): ServiceDTO?
+
+    @Query(
+        """
+        select new vn.vietlife.adminservice.business.category.dto.response.ServiceDTO(
+            s, sg, '', '', c
+        ) FROM Service s
+            LEFT JOIN ServiceGroup  sg ON sg.id = s.serviceGroupId
+            LEFT JOIN Category c ON c.id = sg.typeId
+        WHERE c.code = :examinationCode
+    """
+    )
+    fun getExaminationServices(examinationCode: String): List<ServiceDTO>
 }

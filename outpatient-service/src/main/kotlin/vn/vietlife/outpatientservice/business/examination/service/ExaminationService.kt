@@ -1,11 +1,138 @@
 package vn.vietlife.outpatientservice.business.examination.service
 
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
+import vn.vietlife.outpatientservice.business.examination.dto.ServiceGroupTypePayload
+import vn.vietlife.outpatientservice.business.examination.dto.request.AdditionalSpecialtyRequest
+import vn.vietlife.outpatientservice.business.examination.entity.ExamEntity
+import vn.vietlife.outpatientservice.business.examination.exception.RegisterNotFoundException
 import vn.vietlife.outpatientservice.business.examination.repository.ExamPrescriptionRepository
+import vn.vietlife.outpatientservice.business.examination.repository.ExamRepository
+import vn.vietlife.outpatientservice.business.register.constants.ExaminationDocType
+import vn.vietlife.outpatientservice.business.register.constants.ExaminationStatus
+import vn.vietlife.outpatientservice.business.register.entity.RegisterOrderEntity
+import vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEntity
+import vn.vietlife.outpatientservice.business.register.repository.RegisterRepository
+import vn.vietlife.outpatientservice.business.register.service.RegisterOrderService
+import vn.vietlife.outpatientservice.business.register.service.RegisterServiceService
+import java.time.LocalDate
+import java.time.LocalDateTime
 
 @Service
 class ExaminationService(
-    private val examPrescriptionRepository: ExamPrescriptionRepository
+    private val examRepository: ExamRepository,
+    private val examPrescriptionRepository: ExamPrescriptionRepository,
+    private val registerRepository: RegisterRepository,
+    private val registerOrderService: RegisterOrderService,
+    private val registerServiceService: RegisterServiceService
 ) {
     fun getPrescriptionHistories(patientId: Long) = examPrescriptionRepository.getPrescriptionHistory(patientId)
+
+    @Transactional
+    fun saveAdditionalSpecialties(
+        regId: Long,
+        examId: Long,
+        additionalSpecialties: List<AdditionalSpecialtyRequest>
+    ): List<ExamEntity> {
+        val register = registerRepository.findById(regId).orElseThrow {
+            RegisterNotFoundException(
+                "registerNotFound",
+                "Register not found"
+            )
+        }
+
+        val serviceGroups = additionalSpecialties
+            .filter {
+                it.serviceTypeId != null && it.serviceGroupId != null && it.serviceGroupCode != null
+            }
+            .map {
+                ServiceGroupTypePayload(
+                    serviceTypeId = it.serviceTypeId!!,
+                    serviceGroupId = it.serviceGroupId!!,
+                    serviceGroupCode = it.serviceGroupCode!!
+                )
+            }
+            .distinct()
+
+        val registerOrders = registerOrderService.saveAll(
+            serviceGroups.map {
+                RegisterOrderEntity(
+                    regNum = register.code,
+                    patientId = register.patientId,
+                    registerId = register.id,
+                    servicesDocNum = registerOrderService.generateServiceDocNum(
+                        it.serviceGroupCode ?: "",
+                        register
+                    ),
+                    serviceTypeId = it.serviceTypeId,
+                    serviceGroupId = it.serviceGroupId,
+                    //TODO: add data
+//                    deptOrder = it.,
+//                    userOrder = it.,
+                    status = RegisterOrderEntity.RegisterOrderStatus.CREATED
+                )
+            }
+        )
+
+        val registerServices = ArrayList<RegisterServiceEntity>()
+        val countExam = examRepository.countByRegisterId(register.id!!)
+        var idx = 1
+
+        additionalSpecialties.sortedBy { it.isPrimary }
+        val exams = additionalSpecialties.map {
+            val exam = ExamEntity().apply {
+//                siteId =
+                registerId = register.id!!
+                patientId = register.patientId
+                serviceId = it.serviceId
+                deptId = it.departmentId
+                doctorId = it.doctorId
+                examNumber = register.code + "-" + (countExam + idx)
+                examDocType = if (it.isPrimary == true) ExaminationDocType.PRIMARY else ExaminationDocType.SECONDARY
+                examDate = LocalDate.now()
+                examTime = LocalDateTime.now()
+                examStatus = ExaminationStatus.NEW
+            }
+            idx++
+
+            registerServices.add(RegisterServiceEntity().apply {
+                it.let {
+                    serviceId = it.serviceId!!
+                    deptService = it.departmentId
+                    patientId = register.patientId!!
+                    registerId = register.id!!
+                    regNum = register.code!!
+                    typePriceId = register.registerType!!
+                    quantity = 1
+                    status = RegisterServiceEntity.RegisterServiceStatus.PENDING_PAYMENT
+                    serviceOrderId = registerOrders.find { order -> it.serviceGroupId == order.serviceGroupId }?.id
+
+                    //TODO: get user logged in
+                    //        registerServiceEntity.deptOrder = id user logged in
+                }
+            })
+
+            exam
+        }
+
+        val hasPrimary = additionalSpecialties.any { it.isPrimary == true }
+        if (hasPrimary) {
+            val primaryExam = examRepository.getPrimaryExamByRegister(register.id!!, ExaminationDocType.PRIMARY)
+            if (primaryExam != null) {
+                primaryExam.examDocType = ExaminationDocType.SECONDARY
+                examRepository.save(primaryExam)
+            }
+        }
+        val hasFinishCurrent = additionalSpecialties.any { it.finishCurrentExamination == true }
+        if (hasFinishCurrent) {
+            val exam = examRepository.findById(examId).orElse(null)
+            if (exam != null) {
+                exam.finishedAt = LocalDateTime.now()
+                exam.examStatus = ExaminationStatus.COMPLETED
+                examRepository.save(exam)
+            }
+        }
+        registerServiceService.saveAll(registerServices)
+        return examRepository.saveAll(exams)
+    }
 }

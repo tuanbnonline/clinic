@@ -3,6 +3,7 @@ package vn.vietlife.adminservice.business.category.dto.response
 import vn.vietlife.adminservice.business.category.entity.Category
 import vn.vietlife.adminservice.business.category.entity.Scope
 import vn.vietlife.adminservice.business.category.entity.Service
+import vn.vietlife.adminservice.business.category.entity.ServiceGroup
 import java.io.Serializable
 import java.time.LocalDateTime
 
@@ -42,7 +43,7 @@ data class ServiceDTO(
     var serviceTypeName: String? = null,
     var serviceTypeCode: String? = null,
 ) : Serializable {
-    constructor(s: Service, serviceGroupName: String?, unitName: String?, typeProcedureSurgeryName: String?) : this(
+    constructor(s: Service, serviceGroup: ServiceGroup?, unitName: String?, typeProcedureSurgeryName: String?) : this(
         createdAt = s.createdAt,
         createdBy = s.createdBy,
         lastUpdatedAt = s.lastUpdatedAt,
@@ -61,8 +62,8 @@ data class ServiceDTO(
         shortName = s.shortName,
         vnInsName = s.vnInsName,
         serviceGroupId = s.serviceGroupId,
-        serviceGroupName = serviceGroupName,
-        serviceGroupCode = s.serviceGroupCode,
+        serviceGroupName = serviceGroup?.name,
+        serviceGroupCode = serviceGroup?.code,
         unit = s.unit,
         unitName = unitName,
         onTheSpot = s.onTheSpot,
@@ -77,11 +78,11 @@ data class ServiceDTO(
 
     constructor(
         s: Service,
-        serviceGroupName: String?,
+        serviceGroup: ServiceGroup?,
         unitName: String?,
         typeProcedureSurgeryName: String?,
         serviceType: Category? = null,
-    ) : this(s, serviceGroupName, unitName, typeProcedureSurgeryName) {
+    ) : this(s, serviceGroup, unitName, typeProcedureSurgeryName) {
         serviceTypeId = serviceType?.id
         serviceTypeName = serviceType?.name
         serviceTypeCode = serviceType?.code

@@ -1,6 +1,7 @@
 package vn.vietlife.outpatientservice.business.examination.service
 
 import org.springframework.stereotype.Service
+import vn.vietlife.core.constant.FixedCategoryCode
 import vn.vietlife.outpatientservice.business.examination.constants.ExamIcdType
 import vn.vietlife.outpatientservice.business.examination.entity.ExamEntity
 import vn.vietlife.outpatientservice.business.examination.entity.ExamProtocol
@@ -25,7 +26,7 @@ class ExamService(
     fun findByRegisterCode(registerCode: String) =
         examRepository.findByRegisterCode(registerCode)
 
-    fun search() = examRepository.search()
+    fun search() = examRepository.search(FixedCategoryCode.EXAMINATION_CODE.code)
 
     fun saveExam(
         registerRequest: RegisterRequest,

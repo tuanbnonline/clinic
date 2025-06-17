@@ -10,6 +10,7 @@ import vn.vietlife.adminservice.business.category.exception.ServiceValidationExc
 import vn.vietlife.adminservice.business.category.repository.ServiceGroupRepository
 import vn.vietlife.adminservice.business.category.repository.ServiceRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
+import vn.vietlife.core.constant.FixedCategoryCode
 import vn.vietlife.adminservice.business.category.entity.Service as ServiceEntity
 
 @Service
@@ -54,4 +55,7 @@ class ServiceService(
     fun findByIdDetail(id: Long): ServiceDTO? {
         return repository.findByIdDetail(id)
     }
+
+    fun getExaminationServices() =
+        repository.getExaminationServices(FixedCategoryCode.EXAMINATION_CODE.code)
 }

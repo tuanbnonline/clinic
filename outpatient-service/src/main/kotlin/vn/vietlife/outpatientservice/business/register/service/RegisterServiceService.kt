@@ -26,6 +26,10 @@ class RegisterServiceService(
         return registerServiceRepository.save(registerServiceEntity)
     }
 
+    fun saveAll(registerServices: List<RegisterServiceEntity>): List<RegisterServiceEntity> {
+        return registerServiceRepository.saveAll(registerServices)
+    }
+
     fun saveToRegisterOrder(
         registerRequest: RegisterRequest,
         patient: PatientEntity,
@@ -95,6 +99,8 @@ class RegisterServiceService(
     fun savePrescribedServices(
         registerId: Long, examId: Long, prescribedServices: List<PrescribedService>
     ): List<RegisterServiceEntity> {
+
+        //TODO: check lại, không xóa hết vì có thể còn có dịch vụ ban đầu
         val savedRegisterServices =
             registerServiceRepository.findByRegisterIdAndExamIdAndIsDeletedFalse(registerId, examId)
         savedRegisterServices.forEach {
