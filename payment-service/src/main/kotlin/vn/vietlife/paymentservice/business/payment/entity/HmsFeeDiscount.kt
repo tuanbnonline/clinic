@@ -16,7 +16,7 @@ class HmsFeeDiscount(
     var discountMethod: Int? = null,
     var discountReason: Long? = null,
     var discountRef: Long? = null,
-    var discountRefNo: Long? = null,
+    var discountRefNo: String? = null,
     var discountTotal: BigDecimal? = null,
     var description: String? = null,
     var employeeId: Long? = null,

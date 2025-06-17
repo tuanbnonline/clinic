@@ -10,3 +10,15 @@ interface FeeDetailResponse {
     val feeDetailId: Long?
     val serviceName: String?
 }
+
+interface FeeResponseSearchDataModel {
+    val pId: Long?
+    val registerCode: String?
+    val customerName: String?
+    val dateOfBirth: String?
+    val transactionDate: String?
+    val transactionType: String?
+    val amount: String?
+    val voteNumber: String?
+    val employee: String?
+}

@@ -51,6 +51,7 @@ class Fee(
     var feeRefDocument: String? = null,
     var customerCardId: Long? = null,
     var voucherId: Long? = null,
+    var feeDiscountId: Long? = null,
     var feeDiscount: BigDecimal? = null,
     var isInsurance: Boolean = false,
     var feeInsPayment: BigDecimal? = null,
