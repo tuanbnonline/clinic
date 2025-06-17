@@ -14,7 +14,7 @@ class RegisterOrderEntity(
     var patientId: Long? = null,
     var registerId: Long? = null,
     var examId: Long? = null,
-    var servicesDocNum: String? = null,
+    var registerOrderNumber: String? = null,
     var serviceTypeId: Long? = null,
     var serviceGroupId: Long? = null,
     var deptOrder: Long? = null,

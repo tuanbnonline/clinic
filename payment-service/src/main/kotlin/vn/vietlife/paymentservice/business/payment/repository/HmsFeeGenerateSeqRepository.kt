@@ -7,5 +7,6 @@ import java.time.LocalDate
 
 @Repository
 interface HmsFeeGenerateSeqRepository: JpaRepository<HmsFeeGenerateSeq, Long> {
-    fun findFirstByTableNameAndDate(tableName: String, date: LocalDate): HmsFeeGenerateSeq
+    fun findFirstByTableName(tableName: String): HmsFeeGenerateSeq?
+    fun findFirstByTableNameAndDate(tableName: String, date: LocalDate): HmsFeeGenerateSeq?
 }

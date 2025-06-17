@@ -4,6 +4,7 @@ import jakarta.transaction.Transactional
 import org.modelmapper.ModelMapper
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
+import vn.vietlife.outpatientservice.business.register.constants.FeeStatus
 import vn.vietlife.outpatientservice.business.register.dto.request.PrescribedService
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
 import vn.vietlife.outpatientservice.business.register.dto.response.PatientWaitingServiceProjection
@@ -49,7 +50,7 @@ class RegisterServiceService(
                     regNum = register.code,
                     patientId = patient.id,
                     registerId = register.id,
-                    servicesDocNum = registerOrderService.generateServiceDocNum(
+                    registerOrderNumber = registerOrderService.generateServiceDocNum(
                         service?.serviceGroupCode ?: "",
                         register
                     ),
@@ -75,6 +76,7 @@ class RegisterServiceService(
             patient,
             register
         )
+
         val registerServiceEntity =
             RegisterServiceEntity().apply {
                 registerRequest.moreInfo?.let {
@@ -85,9 +87,15 @@ class RegisterServiceService(
                     regNum = register.code!!
                     typePriceId = register.registerType!!
                     quantity = 1
-                    status = RegisterServiceEntity.RegisterServiceStatus.PENDING_PAYMENT
-                    serviceOrderId = registerOrder?.id
-
+                    registerOrderId = registerOrder?.id
+                    registerOrderNumber = registerOrder?.registerOrderNumber
+                    if (registerRequest.moreInfo?.noFees == true) {
+                        status = RegisterServiceEntity.RegisterServiceStatus.PENDING_EXECUTION
+                        feeStatus = FeeStatus.UNPAID
+                    } else {
+                        status = RegisterServiceEntity.RegisterServiceStatus.CREATED
+                        feeStatus = FeeStatus.UNPAID
+                    }
                     //TODO: get user logged in
 //        registerServiceEntity.deptOrder = id user logged in
                 }
@@ -111,7 +119,7 @@ class RegisterServiceService(
         val registerServices = prescribedServices.map {
             RegisterServiceEntity().apply {
                 modelMapper.map(it, this)
-                status = RegisterServiceEntity.RegisterServiceStatus.PENDING_PAYMENT
+                status = RegisterServiceEntity.RegisterServiceStatus.PENDING_EXECUTION
             }
         }
 

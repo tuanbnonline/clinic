@@ -6,3 +6,8 @@ enum class ExaminationStatus {
     IN_PROGRESS_PARACLINICAL,
     COMPLETED
 }
+
+enum class FeeStatus {
+    UNPAID,
+    PAID
+}

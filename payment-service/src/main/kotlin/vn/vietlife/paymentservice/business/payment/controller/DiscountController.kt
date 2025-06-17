@@ -35,4 +35,9 @@ class DiscountController(
     ): BaseResponse {
         return BaseResponse(feeDiscountService.saveLstFeeDiscount(lstDTO))
     }
+
+    @GetMapping("/{registerId}/register-policy")
+    fun getLstRegisterPolicyByRegisterId(@PathVariable registerId: Long): BaseResponse {
+        return BaseResponse(feeDiscountService.getLstRegisterPolicyByRegisterId(registerId))
+    }
 }

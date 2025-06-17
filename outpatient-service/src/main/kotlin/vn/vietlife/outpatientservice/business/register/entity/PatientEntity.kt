@@ -1,6 +1,7 @@
 package vn.vietlife.outpatientservice.business.register.entity
 
 import jakarta.persistence.*
+import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
 import vn.vietlife.utils.audit.BaseEntity
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -26,6 +27,7 @@ data class PatientEntity(
     var idIssueBy: String? = null,
     var idExpiredDate: LocalDate? = null,
     var passportNumber: String? = null,
+    var otherDocumentNumber: String? = null,
     var email: String? = null,
     var provinceId: Long? = null,
     var districtId: Long? = null,
@@ -48,4 +50,28 @@ data class PatientEntity(
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,
 ) : BaseEntity() {
+    constructor(dto: RegisterRequest) : this(
+        id = dto.primary.id,
+        fullName = dto.primary.fullName,
+        dateOfBirth = dto.primary.dateOfBirth,
+        yearOfBirth = dto.primary.dateOfBirth?.year,
+        gender = dto.primary.gender,
+        phoneNumber = dto.primary.phoneNumber,
+        idNum = dto.moreInfo?.idNum,
+        idIssueDate = dto.moreInfo?.idIssueDate,
+        idIssueBy = dto.moreInfo?.idIssueBy,
+        idExpiredDate = dto.moreInfo?.idExpiredDate,
+        passportNumber = dto.moreInfo?.passportNumber,
+        otherDocumentNumber = dto.moreInfo?.otherDocumentNumber,
+        email = dto.primary.email,
+        address = dto.primary.address,
+        addressId = dto.primary.addressId,
+        workPlaceAddress = dto.moreInfo?.workPlaceAddress,
+        nationalId = dto.primary.nationalId,
+        ethnicId = dto.moreInfo?.ethnicId,
+        careerId = dto.moreInfo?.careerId,
+        religionId = dto.moreInfo?.religionId,
+    ) {
+
+    }
 }

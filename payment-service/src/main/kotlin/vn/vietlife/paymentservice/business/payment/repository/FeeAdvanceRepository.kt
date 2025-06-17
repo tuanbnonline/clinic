@@ -12,6 +12,7 @@ interface FeeAdvanceRepository: JpaRepository<HmsFeeAdvance, Long> {
     @Query(
         """
         SELECT 
+        fa.id              AS id,
        sc.name             AS feeAdvanceReason,
        fa.advance_no       AS advanceNo,
        fa.fee_advance      AS feeAdvance,
