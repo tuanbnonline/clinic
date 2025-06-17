@@ -7,4 +7,9 @@ data class RegisterDetailResponse(
     val id: Long? = null,
     var primary: Primary? = null,
     var moreInfo: MoreInfo? = null,
+
+    var promotions: MutableList<RegisterPolicyProjection> = mutableListOf(),
+    var vouchers: MutableList<RegisterPolicyProjection> = mutableListOf(),
+    var memberCards: MutableList<RegisterPolicyProjection> = mutableListOf(),
+    var combos: MutableList<RegisterPolicyProjection> = mutableListOf(),
 )
