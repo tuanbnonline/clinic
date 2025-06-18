@@ -2,26 +2,25 @@ package vn.vietlife.paymentservice.business.payment.service
 
 import org.modelmapper.ModelMapper
 import org.slf4j.LoggerFactory
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import vn.vietlife.paymentservice.business.payment.dto.request.DiscountSearchModel
 import vn.vietlife.paymentservice.business.payment.dto.request.FeeDiscountRequestDTO
 import vn.vietlife.paymentservice.business.payment.dto.request.RegisterServiceRequestDTO
 import vn.vietlife.paymentservice.business.payment.dto.response.FeeDiscountResponseDTO
+import vn.vietlife.paymentservice.business.payment.dto.response.FeeDiscountSearchDataModel
 import vn.vietlife.paymentservice.business.payment.dto.response.RegisterPolicyResponse
 import vn.vietlife.paymentservice.business.payment.dto.response.RegisterServiceDTO
-import vn.vietlife.paymentservice.business.payment.dto.response.RegisterServiceFeignDTO
 import vn.vietlife.paymentservice.business.payment.entity.HmsFeeDiscount
 import vn.vietlife.paymentservice.business.payment.entity.HmsFeeDiscountDetail
 import vn.vietlife.paymentservice.business.payment.repository.FeeDiscountDetailRepository
 import vn.vietlife.paymentservice.business.payment.repository.FeeDiscountRepository
-import vn.vietlife.paymentservice.business.payment.repository.PaymentWaitingRepository
 import vn.vietlife.utils.feign.CustomerClient
-import vn.vietlife.utils.feign.OutpatientClient
-import vn.vietlife.utils.feign.dto.response.feign.RegisterServiceFeignResponse
 import vn.vietlife.utils.feign.dto.response.feign.VoucherSerialFeignResponse
 import java.math.BigDecimal
 import java.time.LocalDateTime
-import java.util.*
 
 @Service
 class FeeDiscountService(
@@ -29,7 +28,6 @@ class FeeDiscountService(
     private val hmsFeeGenerateSeqService: HmsFeeGenerateSeqService,
     private val feeDiscountDetailRepository: FeeDiscountDetailRepository,
     private val modelMapper: ModelMapper,
-    private val outpatientClient: OutpatientClient,
     private val customerClient: CustomerClient,
 ) {
 
@@ -89,8 +87,8 @@ class FeeDiscountService(
         }
     }
 
-    fun getLstFeeDiscountByPatientId(patientId: Long): List<FeeDiscountResponseDTO> {
-        return feeDiscountDetailRepository.getLstFeeDiscountByPatientId(patientId)
+    fun getLstFeeDiscountByPatientId(patientId: Long, pageable: Pageable): Page<FeeDiscountResponseDTO> {
+        return feeDiscountDetailRepository.getLstFeeDiscountByPatientId(patientId, pageable)
     }
 
     fun getLstRegisterServiceByPatientId(patientId: Long): List<RegisterServiceDTO> {
@@ -149,6 +147,10 @@ class FeeDiscountService(
 
     fun getLstRegisterPolicyByRegisterId(registerId: Long): List<RegisterPolicyResponse> {
         return feeDiscountRepository.getLstRegisterPolicyByRegisterId(registerId)
+    }
+
+    fun search(search: DiscountSearchModel?, pageable: Pageable): Page<FeeDiscountSearchDataModel> {
+        return feeDiscountRepository.search(search, pageable)
     }
 
 }

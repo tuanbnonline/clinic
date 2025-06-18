@@ -1,5 +1,8 @@
 package vn.vietlife.paymentservice.business.payment.dto.response
 
+import java.math.BigDecimal
+import java.time.LocalDate
+
 interface FeeResponse {
     val feeId: Long?
     val feeNumber: String?
@@ -12,13 +15,16 @@ interface FeeDetailResponse {
 }
 
 interface FeeResponseSearchDataModel {
-    val pId: Long?
+    val customerCode: String?
     val registerCode: String?
     val customerName: String?
-    val dateOfBirth: String?
-    val transactionDate: String?
-    val transactionType: String?
-    val amount: String?
-    val voteNumber: String?
+    val yearOfBirth: String?
+    val patientId: Long?
+    val feeDate: LocalDate?
+    val feeType: String?
+    val feePaymentTotal: BigDecimal?
+    val feeNumber: String?
     val employee: String?
+    val registerId: Long?
+    val feeId: Long?
 }
