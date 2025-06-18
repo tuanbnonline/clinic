@@ -8,4 +8,6 @@ interface PrescribedServiceProjection {
     var priceTypeId: Long?
     var price: Double?
     var quantity: Int?
+    var departmentId: Long?
+    var departmentName: String?
 }
