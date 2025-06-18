@@ -19,6 +19,7 @@ interface PromotionProgramRepository : JpaRepository<PromotionProgram, Long> {
         and (coalesce(:#{#search.isActive},null) is null or pp.isActive = :#{#search.isActive})
         and (coalesce(:#{#search.siteId},null) is null or pp.siteId = :#{#search.siteId})
         and (coalesce(:#{#search.typeId},null) is null or pp.typeId = :#{#search.typeId})
+        and pp.isDeleted = false
     """
     )
     fun search(search: SearchPromotionProgramDTO, pageable: Pageable): Page<PromotionProgramDTO>
@@ -48,6 +49,7 @@ interface PromotionProgramRepository : JpaRepository<PromotionProgram, Long> {
         and (coalesce(:#{#search.isActive},null) is null or pp.is_active = :#{#search.isActive})
         and (coalesce(:#{#search.siteId},null) is null or pp.site_id = :#{#search.siteId})
         and (coalesce(:#{#search.typeId},null) is null or pp.type_id = :#{#search.typeId})
+        and pp.is_deleted = false
     """, nativeQuery = true
     )
     fun searchDetail(search: SearchPromotionProgramDTO, pageable: Pageable): Page<PromotionProgramProjection>

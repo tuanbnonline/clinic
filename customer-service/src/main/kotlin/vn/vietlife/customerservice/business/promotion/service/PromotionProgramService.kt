@@ -54,7 +54,8 @@ class PromotionProgramService(
 
     fun delete(id: Long) {
         getById(id).apply {
-            this.isActive = true
+            this.isDeleted = true
+            promotionProgramRepository.save(this)
         }
     }
 }
