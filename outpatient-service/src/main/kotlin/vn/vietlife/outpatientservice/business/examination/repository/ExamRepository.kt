@@ -105,7 +105,10 @@ interface ExamRepository : JpaRepository<ExamEntity, Long> {
                  LEFT JOIN system.sys_category c ON c.id = r.request_type AND c.is_deleted = false AND c.is_active = true
                  LEFT JOIN system.sys_site s ON s.id = r.site_id AND s.is_deleted = false AND s.is_active = true
                  LEFT JOIN hms.his_exam_prescription ep ON ep.exam_id = e.id
-        WHERE r.patient_id = :patientId    
+        WHERE r.patient_id = :patientId
+        ORDER BY
+          split_part(e.exam_number, '-', 1) DESC ,
+          split_part(e.exam_number, '-', 2)::int DESC 
 """, nativeQuery = true
     )
     fun getExamHistory(patientId: Long, examIcdType: ExamIcdType): List<ExamHistoryProjection>

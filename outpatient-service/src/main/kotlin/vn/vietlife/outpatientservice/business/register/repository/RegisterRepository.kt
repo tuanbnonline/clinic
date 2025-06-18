@@ -133,6 +133,9 @@ interface RegisterRepository : JpaRepository<RegisterEntity, Long> {
                      LEFT JOIN hms.hms_fee f ON f.id = fd.fee_id
                      LEFT JOIN hms.his_register r ON r.id = f.register_id
             WHERE r.id = :registerId
+            ORDER BY
+                f.fee_date DESC,
+                f.fee_time DESC 
     """, nativeQuery = true)
     fun getFeeHistories(registerId: Long): List<FeeHistoryProjection>
 }

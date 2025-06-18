@@ -34,6 +34,9 @@ interface RegisterOrderRepository : JpaRepository<RegisterOrderEntity, Long> {
                  LEFT JOIN system.sys_service s ON s.service_group_id = sg.id
                  LEFT JOIN system.sys_category c ON c.id = rs.type_price_id AND c.is_deleted = false AND c.is_active = true
         WHERE ro.register_id = :registerId
+        ORDER BY 
+            split_part(ro.register_order_number, '.', 3)::int DESC,
+            split_part(ro.register_order_number, '.', 4)::int DESC 
     """, nativeQuery = true
     )
     fun getRegisterOrderHistories(registerId: Long): List<RegisterOrderHistoryProjection>
