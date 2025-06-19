@@ -1,8 +1,12 @@
 package vn.vietlife.paymentservice.business.payment.repository
 
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
+import vn.vietlife.paymentservice.business.payment.dto.request.FeeReturnSearchModel
 import vn.vietlife.paymentservice.business.payment.dto.response.FeeReturnResponse
+import vn.vietlife.paymentservice.business.payment.dto.response.FeeReturnSearchDataModel
 import vn.vietlife.paymentservice.business.payment.entity.HmsFeeReturn
 
 interface FeeReturnRepository : JpaRepository<HmsFeeReturn, Long>  {
@@ -29,4 +33,38 @@ WHERE fr.patient_id = :patientId
     """, nativeQuery = true
     )
     fun getLstFRByPatientIdAndRegisterId(patientId: Long, registerId: Long): List<FeeReturnResponse>
+
+    @Query(
+        value = """
+       SELECT fr.id         AS feeReturnId,
+       hp.full_name         AS customerName,
+       fr.return_no         AS returnNo,
+       fr.fee_return        AS feeReturn,
+       fr.fee_return_reason AS feeReturnReason,
+       fr.type_return       AS typeReturn,
+       se.full_name         AS employee
+
+FROM hms.hms_fee_return fr
+         LEFT JOIN hms.his_patient hp ON fr.patient_id = hp.id
+         LEFT JOIN hms.his_register hr ON fr.register_id = hr.id
+         LEFT JOIN
+     system.sys_employee se ON fr.employee_id = se.id
+WHERE fr.is_active = TRUE
+  AND fr.is_deleted = FALSE
+  AND hp.is_deleted = FALSE
+  AND (coalesce(:#{#searchModel.returnNo}, null) is null or
+       lower(fr.return_no) like concat('%', lower(:#{#searchModel.returnNo}), '%'))
+  AND (coalesce(:#{#searchModel.returnFromDate}, null) IS NULL OR fr.fee_return_time >= TO_TIMESTAMP(:#{#searchModel.returnFromDate}, 'YYYY-MM-DD HH24:MI:SS'))
+  AND (coalesce(:#{#searchModel.returnToDate}, null) IS NULL OR fr.fee_return_time <= TO_TIMESTAMP(:#{#searchModel.returnToDate}, 'YYYY-MM-DD HH24:MI:SS'))
+  AND (coalesce(:#{#searchModel.customerCode}, null) is null or
+       lower(hp.code) like concat('%', lower(:#{#searchModel.customerCode}), '%'))
+  AND (coalesce(:#{#searchModel.customerName}, null) is null or
+       lower(hp.full_name) like concat('%', lower(:#{#searchModel.customerName}), '%'))
+  AND (coalesce(:#{#searchModel.typeReturn}, null) IS NULL OR fr.type_return = :#{#searchModel.typeReturn})
+  AND (coalesce(:#{#searchModel.registerType}, null) IS NULL OR hr.request_type = :#{#searchModel.registerType})
+ORDER BY feeReturnId DESC;
+    """,
+        nativeQuery = true
+    )
+    fun search(searchModel: FeeReturnSearchModel, pageable: Pageable): Page<FeeReturnSearchDataModel>
 }
