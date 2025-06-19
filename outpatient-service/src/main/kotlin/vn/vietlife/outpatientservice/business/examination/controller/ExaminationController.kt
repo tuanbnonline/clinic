@@ -147,4 +147,10 @@ class ExaminationController(
         @PathVariable examId: Long,
         @RequestBody additionalSpecialty: List<AdditionalSpecialtyRequest>
     ) = BaseResponse(examinationService.saveAdditionalSpecialties(registerId, examId, additionalSpecialty))
+
+    @PostMapping("/{examId}/switch-department")
+    fun switchDepartment(
+        @PathVariable examId: Long,
+        @RequestBody department: Map<String, Any>
+    ) = BaseResponse(examService.switchExamDepartment(examId, (department["departmentId"] as? Number)?.toLong()!!))
 }
