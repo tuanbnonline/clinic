@@ -20,6 +20,7 @@ interface SupplierRepository : JpaRepository<Supplier, Long> {
             )
         and (coalesce(:#{#searchModel.orgName},null) is null or 
             lower(s.orgFullAddress) like concat('%',lower(:#{#searchModel.orgName}),'%') )
+        and s.isDeleted = false
     """
     )
     fun search(searchModel: SearchSupplierRequestDTO, pageable: Pageable): Page<SupplierDTO>

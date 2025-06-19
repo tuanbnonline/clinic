@@ -33,12 +33,14 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, Long>
         select sd.name                                         as deptName,
                ssd.dept_id                                     as deptId,
                sum(case when hrs.status = 2 then 1 else 0 end) as waitingPatient,
-               sum(case when hrs.status in (1, 2, 3) then 1 else 0 end)                                          as totalPatient
+               sum(case when hrs.status in (1, 2, 3) then 1 else 0 end)        as totalPatient
         from his_register_service hrs
                  join system.sys_service_dept ssd
                       on hrs.service_id = ssd.service_id and ssd.is_active = true and ssd.is_deleted = false
                  left join system.sys_department sd on ssd.dept_id = sd.id and sd.is_active = true and sd.is_deleted = false
         where hrs.service_id = :serviceId
+        and (hrs.created_at >= CURRENT_DATE
+            AND hrs.created_at < CURRENT_DATE + INTERVAL '1 day')
         group by ssd.dept_id, sd.id
     """, nativeQuery = true
     )

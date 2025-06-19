@@ -53,7 +53,7 @@ interface PromotionProgramRepository : JpaRepository<PromotionProgram, Long> {
     """, nativeQuery = true
     )
     fun searchDetail(search: SearchPromotionProgramDTO, pageable: Pageable): Page<PromotionProgramProjection>
-    fun findFirstByIdAndIsActiveTrueAndIsDeletedFalse(
+    fun findFirstByIdAndIsDeletedFalse(
         id: Long,
     ): PromotionProgram?
 
