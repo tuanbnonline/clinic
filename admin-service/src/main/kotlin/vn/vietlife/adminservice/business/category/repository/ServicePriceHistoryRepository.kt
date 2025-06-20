@@ -47,7 +47,7 @@ interface ServicePriceHistoryRepository : JpaRepository<ServicePriceHistory, Str
             on sv.service_group_id = sg.id 
             and sg.is_deleted = false 
             and sg.is_active = true 
-            and (coalesce(:#{#searchModel.groupServiceId},null) is null or sg.id = :#{#searchModel.groupServiceId})
+            and (coalesce(:#{#searchModel.serviceGroupId},null) is null or sg.id = :#{#searchModel.serviceGroupId})
         join sys_category priceType on true
         join sys_group_category gc on priceType.group_id = gc.id and gc.code = 'PRICE_TYPE'
         left join sys_service_price_history sph 
@@ -89,7 +89,7 @@ interface ServicePriceHistoryRepository : JpaRepository<ServicePriceHistory, Str
              left join sys_service_price_detail sspd
                        on sspd.service_id = sv.id and sspd.type_price_id = priceType.id and sspd.site_id = ssp.site_id
              left join sys_category unit on sv.unit = unit.id and unit.is_active = true and unit.is_deleted = false
-        where (coalesce(:#{#searchModel.groupServiceId}, null) is null or sg.id = :#{#searchModel.groupServiceId})
+        where (coalesce(:#{#searchModel.serviceGroupId}, null) is null or sg.id = :#{#searchModel.serviceGroupId})
     """, nativeQuery = true
     )
     fun searchFullV2(

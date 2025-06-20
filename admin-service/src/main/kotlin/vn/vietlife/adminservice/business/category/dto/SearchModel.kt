@@ -11,6 +11,7 @@ data class SearchModel(
     var groupId: Long? = null,
 
     var serviceGroupId: Long? = null,
+    var typeId: Long? = null,
 
     //Lọc loại gói dịch vụ
     var comboTypeId: Long? = null,
