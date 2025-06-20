@@ -51,7 +51,9 @@ WHERE hr.id = :registerId
   AND hrs.is_deleted = FALSE
   AND hr.is_deleted = FALSE
   AND hr.is_active = TRUE
-AND (hrs.fee_status IS NULL)
+AND (hrs.fee_status IS NULL OR hrs.fee_status = 0)
+AND (hrs.status IS NULL OR hrs.status = 0 OR hrs.status = 1)
+
     """, nativeQuery = true
     )
     fun getLstRSForPayment(registerId: Long, pageable: Pageable): Page<RegisterServiceResponse>
