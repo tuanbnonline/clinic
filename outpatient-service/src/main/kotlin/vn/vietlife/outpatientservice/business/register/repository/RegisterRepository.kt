@@ -6,9 +6,11 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.outpatientservice.business.examination.dto.response.projecttion.FeeHistoryProjection
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterSearchModel
+import vn.vietlife.outpatientservice.business.register.dto.request.RegisterVitalSignSearch
 import vn.vietlife.outpatientservice.business.register.dto.response.IOutpatientVisit
 import vn.vietlife.outpatientservice.business.register.dto.response.RegisterCategoryDTO
 import vn.vietlife.outpatientservice.business.register.dto.response.RegisterProjection
+import vn.vietlife.outpatientservice.business.register.dto.response.RegisterVitalSignResponse
 import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
 
 
@@ -91,7 +93,8 @@ interface RegisterRepository : JpaRepository<RegisterEntity, Long> {
     )
     fun findOutpatientVisitByCode(registerCode: String): IOutpatientVisit
 
-    @Query("""
+    @Query(
+        """
             SELECT f.fee_type          AS feeType,
                    CASE
                        WHEN fd.fee_request_doc IS NOT NULL AND fd.fee_request_doc <> '' THEN
@@ -136,6 +139,27 @@ interface RegisterRepository : JpaRepository<RegisterEntity, Long> {
             ORDER BY
                 f.fee_date DESC,
                 f.fee_time DESC 
-    """, nativeQuery = true)
+    """, nativeQuery = true
+    )
     fun getFeeHistories(registerId: Long): List<FeeHistoryProjection>
+
+    @Query(
+        """
+        SELECT new vn.vietlife.outpatientservice.business.register.dto.response.RegisterVitalSignResponse(r, p)
+        FROM RegisterEntity r
+            LEFT JOIN PatientEntity p ON p.id = r.patientId AND p.isDeleted = false AND p.isActive = true
+        WHERE :#{#searchParam.patientName} ILIKE p.fullName
+            AND :#{#searchParam.registerNumber} ILIKE r.code
+            AND :#{#searchParam.pid} ILIKE p.code
+            AND :#{#searchParam.birthDate} = p.dateOfBirth
+            AND :#{#searchParam.gender} = p.gender
+            AND :#{#searchParam.phoneNumber} = p.phoneNumber
+            AND :#{#searchParam.receptionist} ILIKE r.createdBy
+            AND r.isDeleted = false AND r.isActive = true
+    """
+    )
+    fun searchRegisterVitalSign(
+        searchParam: RegisterVitalSignSearch,
+        pageable: Pageable
+    ): Page<RegisterVitalSignResponse>
 }

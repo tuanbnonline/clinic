@@ -9,8 +9,10 @@ import vn.vietlife.outpatientservice.business.examination.service.ExamService
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest.Primary
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterSearchModel
+import vn.vietlife.outpatientservice.business.register.dto.request.RegisterVitalSignSearch
 import vn.vietlife.outpatientservice.business.register.dto.response.RegisterDetailResponse
 import vn.vietlife.outpatientservice.business.register.dto.response.RegisterProjection
+import vn.vietlife.outpatientservice.business.register.dto.response.RegisterVitalSignResponse
 import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterPolicyEntity
 import vn.vietlife.outpatientservice.business.register.exception.RegisterNotFoundException
@@ -205,4 +207,13 @@ class RegisterService(
     fun findOutpatientVisitByCode(code: String) = registerRepository.findOutpatientVisitByCode(code)
 
     fun getFeeHistories(registerId: Long) = registerRepository.getFeeHistories(registerId)
+
+    fun searchRegisterVitalSign(
+        searchParam: RegisterVitalSignSearch,
+        pageable: Pageable
+    ): Page<RegisterVitalSignResponse> {
+        searchParam.patientName = StringFormat.addWildcards(searchParam.patientName)
+        searchParam.registerNumber = StringFormat.addWildcards(searchParam.registerNumber)
+        return registerRepository.searchRegisterVitalSign(searchParam, pageable)
+    }
 }

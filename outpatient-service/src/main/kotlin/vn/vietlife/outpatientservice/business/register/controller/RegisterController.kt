@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.*
 import vn.vietlife.minio.services.FileService
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterSearchModel
+import vn.vietlife.outpatientservice.business.register.dto.request.RegisterVitalSignSearch
 import vn.vietlife.outpatientservice.business.register.service.RegisterService
 import vn.vietlife.utils.payload.BaseResponse
 
@@ -42,4 +43,8 @@ class RegisterController(
 
     @GetMapping("/code")
     fun findByCode(code: String) = BaseResponse(registerService.findByCode(code))
+
+    @GetMapping("/vital-sign")
+    fun searchRegisterVitalSign(searchParam: RegisterVitalSignSearch, pageable: Pageable) =
+        BaseResponse(registerService.searchRegisterVitalSign(searchParam, pageable))
 }
