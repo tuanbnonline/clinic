@@ -9,9 +9,10 @@ interface FeeResponse {
 }
 
 interface FeeDetailResponse {
-    val feeId: Long?
     val feeDetailId: Long?
+    val feeId: Long?
     val serviceName: String?
+    val serviceId: Long?
 }
 
 interface FeeResponseSearchDataModel {

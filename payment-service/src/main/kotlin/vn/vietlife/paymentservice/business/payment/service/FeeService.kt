@@ -174,10 +174,6 @@ class FeeService(
         return feeRepository.findByRegisterId(registerId)
     }
 
-    fun getLstFeeDetailByFeeId(feeId: Long): List<FeeDetailResponse> {
-        return feeRepository.findByFeeId(feeId)
-    }
-
     fun search(search: TransactionHistorySearchModel?, pageable: Pageable): Page<FeeResponseSearchDataModel> {
         return feeRepository.search(search, pageable)
     }

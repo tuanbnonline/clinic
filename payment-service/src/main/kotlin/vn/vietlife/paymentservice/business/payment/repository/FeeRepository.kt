@@ -71,18 +71,6 @@ WHERE hf.is_deleted = FALSE
     fun findByRegisterId(registerId: Long): List<FeeResponse>
 
     @Query(
-        """
-SELECT hf.id          AS feeId,
-       hf.fee_number AS feeNumber
-FROM hms.hms_fee hf
-WHERE hf.is_deleted = FALSE
-  AND hf.is_active = TRUE
-  AND hf.register_id = :registerId
-    """, nativeQuery = true
-    )
-    fun findByFeeId(feeId: Long): List<FeeDetailResponse>
-
-    @Query(
         value = """
         SELECT hp.code              AS customerCode,
        hr.code              AS registerCode,

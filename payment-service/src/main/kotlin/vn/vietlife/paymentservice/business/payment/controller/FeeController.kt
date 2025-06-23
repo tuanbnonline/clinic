@@ -30,11 +30,6 @@ class FeeController(
         return BaseResponse(feeService.getLstFee(registerId))
     }
 
-    @GetMapping("/fee-detail/{feeId}")
-    fun getLstFeeDetailByFeeId(@PathVariable feeId: Long): BaseResponse {
-        return BaseResponse(feeService.getLstFeeDetailByFeeId(feeId))
-    }
-
     @GetMapping("")
     fun search(
         search: TransactionHistorySearchModel?, pageable: Pageable
