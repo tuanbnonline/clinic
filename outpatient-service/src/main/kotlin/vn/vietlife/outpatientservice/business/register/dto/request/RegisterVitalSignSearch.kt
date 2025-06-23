@@ -5,13 +5,12 @@ import java.time.LocalDate
 class RegisterVitalSignSearch(
     var patientName: String?,
     var registerNumber: String?,
-    val pid: String?,
+    var pid: String?,
     val birthDate: LocalDate?,
     val gender: Long?,
-    val phoneNumber: String?,
+    var phoneNumber: String?,
     val receptionist: Long?,
     val requestType: Long?,
-    val requestGroupType: Long?,
 ) {
 
 }

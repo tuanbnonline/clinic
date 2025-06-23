@@ -8,7 +8,7 @@ import vn.vietlife.outpatientservice.business.examination.dto.response.projectti
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterSearchModel
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterVitalSignSearch
 import vn.vietlife.outpatientservice.business.register.dto.response.IOutpatientVisit
-import vn.vietlife.outpatientservice.business.register.dto.response.RegisterCategoryDTO
+import vn.vietlife.outpatientservice.business.register.dto.response.RegisterCategoryResponse
 import vn.vietlife.outpatientservice.business.register.dto.response.RegisterProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.RegisterVitalSignResponse
 import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
@@ -54,8 +54,9 @@ interface RegisterRepository : JpaRepository<RegisterEntity, Long> {
         pageable: Pageable
     ): Page<RegisterProjection>
 
-    fun findByCodeLikeIgnoreCase(code: String): List<RegisterCategoryDTO>
-    fun findByCode(code: String): RegisterCategoryDTO
+    fun findByCodeLikeIgnoreCaseAndIsDeletedFalseAndIsActiveTrue(code: String): List<RegisterCategoryResponse>
+    fun findByCodeAndIsDeletedFalseAndIsActiveTrue(code: String): RegisterCategoryResponse
+    fun findByPatientIdAndIsDeletedFalseAndIsActiveTrue(patientId: Long): List<RegisterCategoryResponse>
 
     @Query(
         """
@@ -148,13 +149,13 @@ interface RegisterRepository : JpaRepository<RegisterEntity, Long> {
         SELECT new vn.vietlife.outpatientservice.business.register.dto.response.RegisterVitalSignResponse(r, p)
         FROM RegisterEntity r
             LEFT JOIN PatientEntity p ON p.id = r.patientId AND p.isDeleted = false AND p.isActive = true
-        WHERE :#{#searchParam.patientName} ILIKE p.fullName
-            AND :#{#searchParam.registerNumber} ILIKE r.code
-            AND :#{#searchParam.pid} ILIKE p.code
-            AND :#{#searchParam.birthDate} = p.dateOfBirth
-            AND :#{#searchParam.gender} = p.gender
-            AND :#{#searchParam.phoneNumber} = p.phoneNumber
-            AND :#{#searchParam.receptionist} ILIKE r.createdBy
+        WHERE p.fullName ILIKE :#{#searchParam.patientName}  
+            AND r.code ILIKE :#{#searchParam.registerNumber}  
+            AND p.code ILIKE :#{#searchParam.pid}  
+            AND (:#{#searchParam.birthDate} IS NULL OR p.dateOfBirth = :#{#searchParam.birthDate})
+            AND (:#{#searchParam.gender} IS NULL OR p.gender = :#{#searchParam.gender})
+            AND p.phoneNumber ILIKE :#{#searchParam.phoneNumber}
+            AND (:#{#searchParam.requestType} IS NULL OR r.requestType = :#{#searchParam.requestType})
             AND r.isDeleted = false AND r.isActive = true
     """
     )

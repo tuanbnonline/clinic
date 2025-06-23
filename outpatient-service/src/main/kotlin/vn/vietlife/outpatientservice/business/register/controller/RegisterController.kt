@@ -44,6 +44,9 @@ class RegisterController(
     @GetMapping("/code")
     fun findByCode(code: String) = BaseResponse(registerService.findByCode(code))
 
+    @GetMapping("/by-patient")
+    fun findByPatient(patientId: Long) = BaseResponse(registerService.findByPatient(patientId))
+
     @GetMapping("/vital-sign")
     fun searchRegisterVitalSign(searchParam: RegisterVitalSignSearch, pageable: Pageable) =
         BaseResponse(registerService.searchRegisterVitalSign(searchParam, pageable))

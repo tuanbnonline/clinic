@@ -200,9 +200,11 @@ class RegisterService(
         return rs
     }
 
-    fun findByCodeLike(code: String) = registerRepository.findByCodeLikeIgnoreCase(StringFormat.addWildcards(code))
+    fun findByCodeLike(code: String) = registerRepository.findByCodeLikeIgnoreCaseAndIsDeletedFalseAndIsActiveTrue(StringFormat.addWildcards(code))
 
-    fun findByCode(code: String) = registerRepository.findByCode(code)
+    fun findByCode(code: String) = registerRepository.findByCodeAndIsDeletedFalseAndIsActiveTrue(code)
+
+    fun findByPatient(patientId: Long) = registerRepository.findByPatientIdAndIsDeletedFalseAndIsActiveTrue(patientId)
 
     fun findOutpatientVisitByCode(code: String) = registerRepository.findOutpatientVisitByCode(code)
 
@@ -214,6 +216,8 @@ class RegisterService(
     ): Page<RegisterVitalSignResponse> {
         searchParam.patientName = StringFormat.addWildcards(searchParam.patientName)
         searchParam.registerNumber = StringFormat.addWildcards(searchParam.registerNumber)
+        searchParam.pid = StringFormat.addWildcards(searchParam.pid)
+        searchParam.phoneNumber = StringFormat.addWildcards(searchParam.phoneNumber)
         return registerRepository.searchRegisterVitalSign(searchParam, pageable)
     }
 }
