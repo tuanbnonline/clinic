@@ -13,6 +13,8 @@ import vn.vietlife.paymentservice.business.payment.dto.response.FeeExpenseSearch
 import vn.vietlife.paymentservice.business.payment.dto.response.FeeReturnSearchDataModel
 import vn.vietlife.paymentservice.business.payment.entity.HmsFeeExpense
 import vn.vietlife.paymentservice.business.payment.repository.FeeExpenseRepository
+import java.time.LocalDate
+import java.time.LocalDateTime
 
 @Service
 class FeeExpenseService(
@@ -26,8 +28,8 @@ class FeeExpenseService(
     @Transactional
     fun saveFeeExpense(dto: FeeExpenseRequest?): HmsFeeExpense {
         try {
-            val siteCode = "RT.AA"
-            val tableName = "hms_fee_return"
+            val siteCode = "PE.AA"
+            val tableName = "hms_fee_expense"
             val codeRender = hmsFeeGenerateSeqService.generateCodeByTableName(siteCode, tableName)
             val hmsFeeExpense = HmsFeeExpense().apply {
                 id = null

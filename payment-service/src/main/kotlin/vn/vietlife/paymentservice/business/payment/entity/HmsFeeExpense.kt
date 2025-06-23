@@ -3,7 +3,7 @@ package vn.vietlife.paymentservice.business.payment.entity
 import jakarta.persistence.Entity
 import jakarta.persistence.Table
 import java.math.BigDecimal
-import java.time.LocalDateTime
+import java.time.LocalDate
 
 @Entity
 @Table(name = "hms_fee_expense")
@@ -15,7 +15,7 @@ class HmsFeeExpense(
     var receivedId: Long? = null,
     var receivedName: String? = null,
     var employee: Long? = null,
-    var date: LocalDateTime? = null,
+    var date: LocalDate? = null,
     var note: String? = null
 ) : HmsFee() {
 }
