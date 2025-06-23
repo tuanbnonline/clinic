@@ -6,6 +6,7 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.outpatientservice.business.examination.service.ExamService
+import vn.vietlife.outpatientservice.business.register.constants.ExaminationStatus
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest.Primary
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterSearchModel
@@ -53,7 +54,12 @@ class RegisterService(
         }
         registerEntity = registerRepository.save(registerEntity)
         val registerService = registerServiceService.savePrescribedService(dto, patient, registerEntity)
-        examService.saveExam(dto, patient, registerEntity, registerService)
+
+        //Nếu thanh toán sau: tạo exam trạng thái chờ khám
+        //Nếu không thanh toán sau: chưa tạo exam, thu phí xong mới tạo exam
+        if (dto.moreInfo?.noFees == true) {
+            examService.saveExam(dto, patient, registerEntity, registerService)
+        }
 
         //Save register
         registerPolicyService.saveAllWithRegisterId(
@@ -82,11 +88,18 @@ class RegisterService(
             this.patientId = register.patientId
             this.code = register.code
             this.id = register.id
-//            this.registerDate = LocalDate.now()
         }
         registerEntity = registerRepository.save(registerEntity)
-        val registerService = registerServiceService.savePrescribedService(dto, patient, registerEntity)
-        examService.saveExam(dto, patient, registerEntity, registerService)
+
+        //Sửa exam thì mới được sửa
+        if (examService.findByRegisterIdAndStatus(registerId = id, ExaminationStatus.NEW).size == 1) {
+            val registerService = registerServiceService.savePrescribedService(dto, patient, registerEntity)
+            examService.saveExam(dto, patient, registerEntity, registerService)
+
+        } else {
+            throw RuntimeException("Đã phát sinh exam không thể ")
+        }
+
         registerPolicyService.saveAllWithRegisterId(
             registerId = registerEntity.id!!,
             (dto.combos + dto.vouchers + dto.memberCards + dto.promotions).map {
