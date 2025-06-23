@@ -30,4 +30,19 @@ interface PharmaGroupRepository : ICategoryHasCodeRepository<PharmaGroup> {
     )
     fun findAllDetails(): List<PharmaGroupResponse>
 
+    @Query(
+        """
+        select pg 
+        from PharmaGroup pg
+        where pg.isDeleted = false 
+        and (coalesce(:#{#searchModel.isActive},null) is null or pg.isActive = :#{#searchModel.isActive})
+        and (coalesce(:#{#searchModel.code},null) is null or lower(pg.code) like concat('%',lower(:#{#searchModel.code}),'%'))
+        and (coalesce(:#{#searchModel.name},null) is null or lower(pg.name) like concat('%',lower(:#{#searchModel.name}),'%'))
+    """
+    )
+    fun search(
+        searchModel: SearchModel,
+        pageable: Pageable
+    ): Page<PharmaGroup>
+
 }

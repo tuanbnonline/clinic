@@ -7,7 +7,7 @@ data class SearchModel(
     var fullName: String? = null,
 
 
-    //Cho danh mục group category và category
+    //Cho danh mục groupId category và category
     var groupId: Long? = null,
 
     var serviceGroupId: Long? = null,

@@ -14,7 +14,7 @@ interface PharmaRepository : ICategoryHasCodeRepository<Pharma> {
     @Query(
         """
         select new vn.vietlife.adminservice.business.category.dto.response.PharmaDTO(
-            m,mt.name,mg.name,c1.name,c2.name,'',c4.name,c5.name,c6.name,c7.name
+            m,mt.name,mg.code,mg.name,c1.name,c2.name,'',c4.name,c5.name,c6.name,c7.name
         ) 
         from Pharma m
             left join PharmaType mt on mt.id = m.pharmaType and mt.isActive = true and mt.isDeleted = false
@@ -37,7 +37,7 @@ interface PharmaRepository : ICategoryHasCodeRepository<Pharma> {
     @Query(
         """
         select new vn.vietlife.adminservice.business.category.dto.response.PharmaDTO(
-                m,mt.name,mg.name,c1.name,c2.name,'',c4.name,c5.name,c6.name,c7.name
+                m,mt.name,mg.code,mg.name,c1.name,c2.name,'',c4.name,c5.name,c6.name,c7.name
         )
         from Pharma m
             left join PharmaType mt on mt.id = m.pharmaType and mt.isActive = true and mt.isDeleted = false
