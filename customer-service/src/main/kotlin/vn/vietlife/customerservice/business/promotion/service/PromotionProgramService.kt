@@ -27,7 +27,7 @@ class PromotionProgramService(
     }
 
     fun getById(id: Long): PromotionProgram {
-        return promotionProgramRepository.findFirstByIdAndIsActiveTrueAndIsDeletedFalse(id)
+        return promotionProgramRepository.findFirstByIdAndIsDeletedFalse(id)
             ?: throw PromotionProgramNotFoundException("notFound", "PromotionProgram not found")
     }
 
@@ -54,7 +54,8 @@ class PromotionProgramService(
 
     fun delete(id: Long) {
         getById(id).apply {
-            this.isActive = true
+            this.isDeleted = true
+            promotionProgramRepository.save(this)
         }
     }
 }

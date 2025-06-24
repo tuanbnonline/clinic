@@ -4,7 +4,7 @@ import java.io.Serializable
 import java.time.LocalDateTime
 
 /**
- * DTO for {@link vn.vietlife.customerservice.business.service_customer_combo.entity.ServiceCustomerComboDetail}
+ * DTO for {@link vn.vietlife.customerservice.business.service_customer_combo.entity.ServiceComboCustomerDetail}
  */
 data class ServiceCustomerComboDetailDTO(
     var createdAt: LocalDateTime? = null,

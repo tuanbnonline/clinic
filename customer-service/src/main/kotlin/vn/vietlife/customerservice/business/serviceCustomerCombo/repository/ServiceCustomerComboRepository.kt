@@ -6,9 +6,9 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.request.SearchServiceCustomerComboRequestDTO
 import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.projection.ServiceCustomerComboProjection
-import vn.vietlife.customerservice.business.serviceCustomerCombo.entity.ServiceCustomerCombo
+import vn.vietlife.customerservice.business.serviceCustomerCombo.entity.ServiceComboCustomer
 
-interface ServiceCustomerComboRepository : JpaRepository<ServiceCustomerCombo, Long> {
+interface ServiceCustomerComboRepository : JpaRepository<ServiceComboCustomer, Long> {
 
     @Query(
         """
@@ -28,7 +28,7 @@ interface ServiceCustomerComboRepository : JpaRepository<ServiceCustomerCombo, L
                scc.expire_time   as expiredTime,
                scc.is_active     as isActive,
                :#{#search.status} as status
-        from service_customer_combo scc
+        from service_combo_customer scc
              left join his_patient p on scc.customer_id = p.id and p.is_deleted = false and p.is_active = true
              left join system.sys_category gender
                        on p.gender = gender.id and gender.is_deleted = false and gender.is_active = true
@@ -63,5 +63,5 @@ interface ServiceCustomerComboRepository : JpaRepository<ServiceCustomerCombo, L
     fun findFirstByIdAndIsDeleted(
         id: Long,
         isDeleted: Boolean = false
-    ): ServiceCustomerCombo?
+    ): ServiceComboCustomer?
 }
