@@ -155,4 +155,8 @@ class RegisterServiceService(
         return registerServiceRepository.findAllWaitingPatientService(serviceId)
     }
 
+    fun isRegisterIsPaid(registerId: Long): Boolean {
+        return registerServiceRepository.isRegisterIdPaid(registerId)
+    }
+
 }

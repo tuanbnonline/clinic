@@ -92,10 +92,9 @@ class RegisterService(
         registerEntity = registerRepository.save(registerEntity)
 
         //Sửa exam thì mới được sửa
-        if (examService.findByRegisterIdAndStatus(registerId = id, ExaminationStatus.NEW).size == 1) {
+        if (checkCanUpdateRegisterService(registerEntity)) {
             val registerService = registerServiceService.savePrescribedService(dto, patient, registerEntity)
             examService.saveExam(dto, patient, registerEntity, registerService)
-
         }
 
         //Luu chuong trinh khuyen mai, voucher,the,...
@@ -207,8 +206,18 @@ class RegisterService(
                 it.getPromotionId() != null -> rs.promotions.add(it)
             }
         }
+        rs.canUpdateRegisterService = checkCanUpdateRegisterService(register)
 
         return rs
+    }
+
+    private fun checkCanUpdateRegisterService(register: RegisterEntity): Boolean {
+        //Kham benh thi khong dc the sua
+        if (register.status != ExaminationStatus.NEW) return false
+        //Thanh toan roi thi khong dc sua
+        if (registerServiceService.isRegisterIsPaid(registerId = register.id!!)) return false
+
+        return true
     }
 
     fun findByCodeLike(code: String) = registerRepository.findByCodeLikeIgnoreCase(StringFormat.addWildcards(code))
