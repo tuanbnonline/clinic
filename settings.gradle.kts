@@ -2,16 +2,18 @@ plugins {
     id("org.gradle.toolchains.foojay-resolver-convention") version "0.8.0"
 }
 rootProject.name = "smarthis"
-include("admin-service")
-include("outpatient-service")
-include("pharma-service")
-include("gateway")
-include("eureka-server")
-include("customer-service")
-include("payment-service")
-include("schedule-service")
+include("eureka-server")            //8761 => 8999
+include("gateway")                  //8888 => 8800
+include("admin-service")            //8082 => 8810
+include("outpatient-service")       //8000 => 8821
+include("pharma-service")           //8010 => 8832
+include("customer-service")         //8020 => 8843
+include("payment-service")          //8012 => 8854
+include("schedule-service")         //8087 => 8865
+include("file-service")             //8085 => 8876
 
 include("libraries:excel-util")
 include("libraries:utils")
 include("libraries:minio")
 include("libraries:core")
+
