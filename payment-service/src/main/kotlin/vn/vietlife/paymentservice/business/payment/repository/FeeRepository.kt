@@ -26,13 +26,14 @@ interface FeeRepository : JpaRepository<Fee, Long> {
 SELECT hrs.id                                                      AS registerServiceId,
        ss.name                                                     AS serviceName,
        sc.name                                                     AS priceType,
-       hrs.is_combo                                                AS isCombo,
+       hrs.is_combo                                                AS combo,
        hrs.price                                                   AS price,
        hrs.quantity                                                AS quantity,
        hrs.price * hrs.quantity                                    AS intoMoney,
        COALESCE(dt.total_discount, 0)                              AS discount,
        (hrs.price * hrs.quantity - COALESCE(dt.total_discount, 0)) AS costAfter,
        hrs.status                                                  AS status,
+       hrs.fee_status                                              AS feeStatus,
        hr.id                                                       AS registerId,
        hp.id                                                       AS patientId,
        hr.code                                                     AS registerCode,
@@ -51,12 +52,14 @@ WHERE hr.id = :registerId
   AND hrs.is_deleted = FALSE
   AND hr.is_deleted = FALSE
   AND hr.is_active = TRUE
-AND (hrs.fee_status IS NULL OR hrs.fee_status = 0)
+AND (
+      :statusPayment = TRUE OR (hrs.fee_status IS NULL OR hrs.fee_status = 0)
+  )
 AND (hrs.status IS NULL OR hrs.status = 0 OR hrs.status = 1)
 
     """, nativeQuery = true
     )
-    fun getLstRSForPayment(registerId: Long, pageable: Pageable): Page<RegisterServiceResponse>
+    fun getLstRSForPayment(registerId: Long, statusPayment: Boolean, pageable: Pageable): Page<RegisterServiceResponse>
 
     @Query(
         """

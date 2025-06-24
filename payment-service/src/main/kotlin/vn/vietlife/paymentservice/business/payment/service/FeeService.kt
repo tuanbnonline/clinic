@@ -34,8 +34,12 @@ class FeeService(
 
     val logger = LoggerFactory.getLogger(this::class.java)
 
-    fun getLstRSByPatientIdAndRegisterId(registerId: Long, pageable: Pageable): Page<RegisterServiceResponse> {
-        return feeRepository.getLstRSForPayment(registerId, pageable)
+    fun getLstRSByRegisterId(
+        registerId: Long,
+        statusPayment: Boolean,
+        pageable: Pageable
+    ): Page<RegisterServiceResponse> {
+        return feeRepository.getLstRSForPayment(registerId, statusPayment, pageable)
     }
 
     @Transactional
