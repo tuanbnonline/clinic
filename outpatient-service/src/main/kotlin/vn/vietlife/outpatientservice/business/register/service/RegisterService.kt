@@ -222,7 +222,7 @@ class RegisterService(
         return true
     }
 
-    fun findByCodeLike(code: String) = registerRepository.findByCodeLikeIgnoreCase(StringFormat.addWildcards(code))
+    fun findByCodeLike(code: String) = registerRepository.findByCodeLikeIgnoreCaseAndIsDeletedFalseAndIsActiveTrue(StringFormat.addWildcards(code))
 
     fun findByCode(code: String) = registerRepository.findByCodeAndIsDeletedFalseAndIsActiveTrue(code)
 
