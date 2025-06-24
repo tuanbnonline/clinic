@@ -25,7 +25,7 @@ interface RegisterRepository : JpaRepository<RegisterEntity, Long> {
             p.date_of_birth as dateOfBirth,
             r.register_date as registerDate,
             p.address as address,
-            r.create_by as createBy
+            r.created_by as createdBy
         from hms.his_register r
             join hms.his_patient p on r.patient_id = p.id
             left join system.sys_category c on p.gender = c.id and c.is_deleted = false and c.is_active = true

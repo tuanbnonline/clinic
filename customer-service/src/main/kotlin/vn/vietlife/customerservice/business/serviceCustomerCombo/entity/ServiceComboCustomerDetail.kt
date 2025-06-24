@@ -5,8 +5,8 @@ import vn.vietlife.utils.audit.BaseEntity
 
 
 @Entity
-@Table(name = "service_customer_combo_detail")
-class ServiceCustomerComboDetail(
+@Table(name = "service_combo_customer_detail")
+class ServiceComboCustomerDetail(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,

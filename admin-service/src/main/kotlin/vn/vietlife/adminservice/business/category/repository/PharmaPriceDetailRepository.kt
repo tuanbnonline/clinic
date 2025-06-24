@@ -44,7 +44,7 @@ interface PharmaPriceDetailRepository : JpaRepository<PharmaPriceDetail, String>
             on sv.pharma_group_id = sg.id 
             and sg.is_deleted = false 
             and sg.is_active = true 
-            and (coalesce(:#{#searchModel.groupServiceId},null) is null or sg.id = :#{#searchModel.groupServiceId})
+            and (coalesce(:#{#searchModel.serviceGroupId},null) is null or sg.id = :#{#searchModel.serviceGroupId})
         join sys_category priceType on true
         join sys_group_category gc on priceType.group_id = gc.id and gc.code = 'PRICE_TYPE'
         join sys_pharma_price_detail spd 
