@@ -7,6 +7,8 @@ import java.time.LocalDateTime
 
 data class RegisterVitalSignResponse(
     val pid: String?,
+    val patientId: Long?,
+    val registerId: Long?,
     val registerNumber: String?,
     val patientName: String?,
     val gender: Long?,
@@ -17,6 +19,8 @@ data class RegisterVitalSignResponse(
 ) {
     constructor(register: RegisterEntity, patient: PatientEntity) : this(
         pid = patient.code,
+        patientId = patient.id,
+        registerId = register.id,
         registerNumber = register.code,
         patientName = patient.fullName,
         gender = patient.gender,
