@@ -11,6 +11,7 @@ import vn.vietlife.outpatientservice.business.examination.entity.ExamProtocolDet
 import vn.vietlife.outpatientservice.business.examination.entity.ExamProtocolGuideline
 import vn.vietlife.outpatientservice.business.examination.service.*
 import vn.vietlife.outpatientservice.business.register.dto.request.PrescribedService
+import vn.vietlife.outpatientservice.business.register.service.RegisterOrderService
 import vn.vietlife.outpatientservice.business.register.service.RegisterService
 import vn.vietlife.outpatientservice.business.register.service.RegisterServiceService
 import vn.vietlife.utils.feign.AdminClient
@@ -29,7 +30,8 @@ class ExaminationController(
     private val examNursingService: ExamNursingService,
     private val adminClient: AdminClient,
     private val examProtocolGuidelineService: ExamProtocolGuidelineService,
-    private val examinationService: ExaminationService
+    private val examinationService: ExaminationService,
+    private val registerOrderService: RegisterOrderService,
 ) {
 
     @GetMapping("/search")
@@ -123,6 +125,10 @@ class ExaminationController(
         @RequestBody examNursingResponse: ExamNursingResponse
     ) = BaseResponse(examNursingService.saveNursing(registerId, examId, examNursingResponse))
 
+    @GetMapping("/{registerId}/register-orders-histories")
+    fun getRegisterOrders(@PathVariable registerId: Long) =
+        BaseResponse(registerOrderService.getRegisterOrderHistories(registerId))
+
     @GetMapping("/{patientId}/medicine-histories")
     fun getPrescriptionHistories(@PathVariable patientId: Long) =
         BaseResponse(examinationService.getPrescriptionHistories(patientId))
@@ -141,4 +147,10 @@ class ExaminationController(
         @PathVariable examId: Long,
         @RequestBody additionalSpecialty: List<AdditionalSpecialtyRequest>
     ) = BaseResponse(examinationService.saveAdditionalSpecialties(registerId, examId, additionalSpecialty))
+
+    @PostMapping("/{examId}/switch-department")
+    fun switchDepartment(
+        @PathVariable examId: Long,
+        @RequestBody department: Map<String, Any>
+    ) = BaseResponse(examService.switchExamDepartment(examId, (department["departmentId"] as? Number)?.toLong()!!))
 }

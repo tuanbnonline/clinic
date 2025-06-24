@@ -12,6 +12,7 @@ import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
 import vn.vietlife.outpatientservice.business.register.exception.PatientNotFoundException
 import vn.vietlife.outpatientservice.business.register.repository.PatientRepository
 import vn.vietlife.utils.feign.AdminClient
+import vn.vietlife.utils.string.StringFormat
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
@@ -79,6 +80,8 @@ class PatientService(
     fun search(search: PatientSearchRequestDTO, pageable: Pageable): Page<PatientEntity> {
         return patientRepository.search(search, pageable)
     }
+
+    fun searchNameOrPid(keyword: String, pageable: Pageable) = patientRepository.search(StringFormat.addWildcards(keyword), pageable)
 
     fun assignDivisionByDivisionId(patientEntity: PatientEntity): PatientEntity {
         return patientEntity.apply {

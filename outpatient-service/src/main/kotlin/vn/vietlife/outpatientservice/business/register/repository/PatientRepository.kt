@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Query
 import vn.vietlife.outpatientservice.business.register.dto.request.PatientSearchRequestDTO
 import vn.vietlife.outpatientservice.business.register.dto.response.CustomerProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.CustomerResponse
+import vn.vietlife.outpatientservice.business.register.dto.response.PatientCategoryResponse
 import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
 
 interface PatientRepository : JpaRepository<PatientEntity, Long> {
@@ -26,6 +27,16 @@ interface PatientRepository : JpaRepository<PatientEntity, Long> {
     """
     )
     fun search(search: PatientSearchRequestDTO, pageable: Pageable): Page<PatientEntity>
+
+    @Query(
+        """
+        SELECT new vn.vietlife.outpatientservice.business.register.dto.response.PatientCategoryResponse(p) 
+        FROM PatientEntity p
+        WHERE (p.code ILIKE :keyword OR p.fullName ILIKE :keyword)
+            AND p.isActive = true AND p.isDeleted = false
+    """
+    )
+    fun search(keyword: String, pageable: Pageable): Page<PatientCategoryResponse>
 
 
     @Query(

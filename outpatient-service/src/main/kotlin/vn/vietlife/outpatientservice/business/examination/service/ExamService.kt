@@ -83,4 +83,10 @@ class ExamService(
     }
 
     fun getExamHistories(patientId: Long) = examRepository.getExamHistory(patientId, ExamIcdType.DEFINITIVE)
+
+    fun switchExamDepartment(examId: Long, departmentId: Long): ExamEntity {
+        val exam = examRepository.findById(examId).getOrElse { throw ExamException("examNotFound", "Exam not found") }
+        exam.deptId = departmentId
+        return examRepository.save(exam)
+    }
 }

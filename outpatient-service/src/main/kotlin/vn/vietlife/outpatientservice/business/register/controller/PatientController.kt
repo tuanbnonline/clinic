@@ -27,4 +27,8 @@ class PatientController(
     fun searchPatient(search: PatientSearchRequestDTO, pageable: Pageable): BaseResponse {
         return BaseResponse(patientService.search(search, pageable))
     }
+
+    @GetMapping("name-pid")
+    fun searchNamePid(keyword: String, pageable: Pageable) =
+        BaseResponse(patientService.searchNameOrPid(keyword, pageable))
 }

@@ -10,8 +10,10 @@ import vn.vietlife.outpatientservice.business.register.constants.ExaminationStat
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest.Primary
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterSearchModel
+import vn.vietlife.outpatientservice.business.register.dto.request.RegisterVitalSignSearch
 import vn.vietlife.outpatientservice.business.register.dto.response.RegisterDetailResponse
 import vn.vietlife.outpatientservice.business.register.dto.response.RegisterProjection
+import vn.vietlife.outpatientservice.business.register.dto.response.RegisterVitalSignResponse
 import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterPolicyEntity
 import vn.vietlife.outpatientservice.business.register.exception.RegisterNotFoundException
@@ -220,11 +222,24 @@ class RegisterService(
         return true
     }
 
-    fun findByCodeLike(code: String) = registerRepository.findByCodeLikeIgnoreCase(StringFormat.addWildcards(code))
+    fun findByCodeLike(code: String) = registerRepository.findByCodeLikeIgnoreCaseAndIsDeletedFalseAndIsActiveTrue(StringFormat.addWildcards(code))
 
-    fun findByCode(code: String) = registerRepository.findByCode(code)
+    fun findByCode(code: String) = registerRepository.findByCodeAndIsDeletedFalseAndIsActiveTrue(code)
+
+    fun findByPatient(patientId: Long) = registerRepository.findByPatientIdAndIsDeletedFalseAndIsActiveTrue(patientId)
 
     fun findOutpatientVisitByCode(code: String) = registerRepository.findOutpatientVisitByCode(code)
 
     fun getFeeHistories(registerId: Long) = registerRepository.getFeeHistories(registerId)
+
+    fun searchRegisterVitalSign(
+        searchParam: RegisterVitalSignSearch,
+        pageable: Pageable
+    ): Page<RegisterVitalSignResponse> {
+        searchParam.patientName = StringFormat.addWildcards(searchParam.patientName)
+        searchParam.registerNumber = StringFormat.addWildcards(searchParam.registerNumber)
+        searchParam.pid = StringFormat.addWildcards(searchParam.pid)
+        searchParam.phoneNumber = StringFormat.addWildcards(searchParam.phoneNumber)
+        return registerRepository.searchRegisterVitalSign(searchParam, pageable)
+    }
 }

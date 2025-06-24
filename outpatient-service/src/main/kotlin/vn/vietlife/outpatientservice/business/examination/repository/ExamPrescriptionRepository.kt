@@ -35,6 +35,9 @@ interface ExamPrescriptionRepository : JpaRepository<ExamPrescriptionEntity, Lon
                  LEFT JOIN hms.pharma_document_pres pds ON pds.prescription_id = ep.id AND pds.register_id = r.id
                  LEFT JOIN hms.pharma_stock_document psd ON psd.id = pds.psd_id
         WHERE r.patient_id = :patientId
+        ORDER BY 
+            split_part(ep.code, '.', 2)::int DESC ,
+            split_part(ep.code, '.', 3)::int DESC 
     """, nativeQuery = true)
     fun getPrescriptionHistory(patientId: Long): List<PrescriptionHistoryProjection>
 

@@ -6,9 +6,11 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.outpatientservice.business.examination.dto.response.projecttion.FeeHistoryProjection
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterSearchModel
+import vn.vietlife.outpatientservice.business.register.dto.request.RegisterVitalSignSearch
 import vn.vietlife.outpatientservice.business.register.dto.response.IOutpatientVisit
-import vn.vietlife.outpatientservice.business.register.dto.response.RegisterCategoryDTO
+import vn.vietlife.outpatientservice.business.register.dto.response.RegisterCategoryResponse
 import vn.vietlife.outpatientservice.business.register.dto.response.RegisterProjection
+import vn.vietlife.outpatientservice.business.register.dto.response.RegisterVitalSignResponse
 import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
 
 
@@ -53,8 +55,9 @@ interface RegisterRepository : JpaRepository<RegisterEntity, Long> {
         pageable: Pageable
     ): Page<RegisterProjection>
 
-    fun findByCodeLikeIgnoreCase(code: String): List<RegisterCategoryDTO>
-    fun findByCode(code: String): RegisterCategoryDTO
+    fun findByCodeLikeIgnoreCaseAndIsDeletedFalseAndIsActiveTrue(code: String): List<RegisterCategoryResponse>
+    fun findByCodeAndIsDeletedFalseAndIsActiveTrue(code: String): RegisterCategoryResponse
+    fun findByPatientIdAndIsDeletedFalseAndIsActiveTrue(patientId: Long): List<RegisterCategoryResponse>
 
     @Query(
         """
@@ -92,7 +95,8 @@ interface RegisterRepository : JpaRepository<RegisterEntity, Long> {
     )
     fun findOutpatientVisitByCode(registerCode: String): IOutpatientVisit
 
-    @Query("""
+    @Query(
+        """
             SELECT f.fee_type          AS feeType,
                    CASE
                        WHEN fd.fee_request_doc IS NOT NULL AND fd.fee_request_doc <> '' THEN
@@ -134,6 +138,30 @@ interface RegisterRepository : JpaRepository<RegisterEntity, Long> {
                      LEFT JOIN hms.hms_fee f ON f.id = fd.fee_id
                      LEFT JOIN hms.his_register r ON r.id = f.register_id
             WHERE r.id = :registerId
-    """, nativeQuery = true)
+            ORDER BY
+                f.fee_date DESC,
+                f.fee_time DESC 
+    """, nativeQuery = true
+    )
     fun getFeeHistories(registerId: Long): List<FeeHistoryProjection>
+
+    @Query(
+        """
+        SELECT new vn.vietlife.outpatientservice.business.register.dto.response.RegisterVitalSignResponse(r, p)
+        FROM RegisterEntity r
+            LEFT JOIN PatientEntity p ON p.id = r.patientId AND p.isDeleted = false AND p.isActive = true
+        WHERE p.fullName ILIKE :#{#searchParam.patientName}  
+            AND r.code ILIKE :#{#searchParam.registerNumber}  
+            AND p.code ILIKE :#{#searchParam.pid}  
+            AND (:#{#searchParam.birthDate} IS NULL OR p.dateOfBirth = :#{#searchParam.birthDate})
+            AND (:#{#searchParam.gender} IS NULL OR p.gender = :#{#searchParam.gender})
+            AND p.phoneNumber ILIKE :#{#searchParam.phoneNumber}
+            AND (:#{#searchParam.requestType} IS NULL OR r.requestType = :#{#searchParam.requestType})
+            AND r.isDeleted = false AND r.isActive = true
+    """
+    )
+    fun searchRegisterVitalSign(
+        searchParam: RegisterVitalSignSearch,
+        pageable: Pageable
+    ): Page<RegisterVitalSignResponse>
 }
