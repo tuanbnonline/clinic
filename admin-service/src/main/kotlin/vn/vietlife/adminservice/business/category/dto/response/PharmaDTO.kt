@@ -27,6 +27,7 @@ data class PharmaDTO(
     var pharmaType: Long? = null,
     var pharmaTypeName: String? = null,
     var pharmaGroup: Long? = null,
+    var pharmaGroupCode: String? = null,
     var pharmaGroupName: String? = null,
     var registerNumber: String? = null,
     var importNumber: String? = null,
@@ -63,6 +64,7 @@ data class PharmaDTO(
     constructor(
         c: Pharma,
         pharmaTypeName: String?,
+        pharmaGroupCode: String?,
         pharmaGroupName: String?,
         manufacturerName: String?,
         countryName: String?,
@@ -122,6 +124,7 @@ data class PharmaDTO(
         integrationNational = c.integrationNational,
         expireNotify = c.expireNotify,
         notice = c.notice,
+        pharmaGroupCode = pharmaGroupCode,
     ) {
 
     }

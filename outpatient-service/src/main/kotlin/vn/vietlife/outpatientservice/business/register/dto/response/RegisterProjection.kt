@@ -17,13 +17,3 @@ interface RegisterProjection {
     fun getFullAddress(): String? = null
     fun getCreatedBy(): String? = null
 }
-//    constructor(register: Register, patient: Patient, gender: String) : this(
-//        patientCode = patient.code,
-//        registerCode = register.code,
-//        fullName = patient.fullName,
-//        gender = gender,
-//        dateOfBirth = patient.dateOfBirth,
-//        registerDate = register.registerDate,
-//        address = patient.address,
-//        createdBy = "Tieesp nhanj"
-//    )

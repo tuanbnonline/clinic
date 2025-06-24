@@ -38,7 +38,9 @@ data class SupplierGeneralRequestDTO(
     var notes: String? = null,
     var accSwSupplierId: Long? = null,
     var accSwSupplierCode: String? = null,
-    var accSwSupplierName: String? = null
+    var accSwSupplierName: String? = null,
+    var isDeleted: Boolean? = false,
+    var isActive: Boolean? = true,
 )
 
 data class SupplierContactRequestDTO(

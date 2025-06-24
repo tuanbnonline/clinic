@@ -1,13 +1,13 @@
 package vn.vietlife.adminservice.business.category.dto.response
 
-import vn.vietlife.adminservice.business.category.entity.MedicineIcd
+import vn.vietlife.adminservice.business.category.entity.MedicineInteraction
 import java.io.Serializable
 import java.time.LocalDateTime
 
 /**
- * DTO for {@link vn.vietlife.adminservice.business.category.entity.MedicineIcd}
+ * DTO for {@link vn.vietlife.adminservice.business.category.entity.MedicineInteraction}
  */
-data class MedicineIcdDTO(
+data class MedicineInteractionDTO(
     var createdAt: LocalDateTime? = null,
     var createdBy: String? = null,
     var lastUpdatedAt: LocalDateTime? = null,
@@ -21,35 +21,37 @@ data class MedicineIcdDTO(
     var orderNum: Int? = 0,
     var medicineId: Long? = null,
     var medicineName: String? = null,
-    var icdGroup: Long? = null,
-    var icdGroupName: String? = null,
-    var icd: Long? = null,
-    var icdName: String? = null,
-    var type: MedicineIcd.Type? = null
+    var group: Long? = null,
+    var groupCode: String? = null,
+    var groupName: String? = null,
+    var item: Long? = null,
+    var itemCode: String? = null,
+    var itemName: String? = null,
+    var type: MedicineInteraction.Type? = null
 ) : Serializable {
     constructor(
-        c: MedicineIcd,
+        c: MedicineInteraction,
         medicineName: String?,
-        icdGroupName: String?,
-        icdName: String?
+        groupCode: String?,
+        groupName: String?,
+        itemCode: String?,
+        itemName: String?
     ) : this(
         createdAt = c.createdAt,
         createdBy = c.createdBy,
         lastUpdatedAt = c.lastUpdatedAt,
         lastUpdateBy = c.lastUpdatedBy,
         id = c.id,
-        code = c.code,
-        name = c.name,
         description = c.description,
         isActive = c.isActive,
         isDeleted = c.isDeleted,
         orderNum = c.orderNum,
         medicineId = c.medicineId,
         medicineName = medicineName,
-        icdGroup = c.icdGroup,
-        icdGroupName = icdGroupName,
-        icd = c.icd,
-        icdName = icdName,
+        groupCode = groupCode,
+        groupName = groupName,
+        itemCode = itemCode,
+        itemName = itemName,
         type = c.type,
     )
 }

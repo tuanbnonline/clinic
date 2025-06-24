@@ -6,8 +6,8 @@ import java.math.BigDecimal
 import java.time.LocalDateTime
 
 @Entity
-@Table(name = "service_customer_combo")
-class ServiceCustomerCombo(
+@Table(name = "service_combo_customer")
+class ServiceComboCustomer(
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     var id: Long? = null,

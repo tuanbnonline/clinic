@@ -6,6 +6,7 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.outpatientservice.business.examination.service.ExamService
+import vn.vietlife.outpatientservice.business.register.constants.ExaminationStatus
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest.Primary
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterSearchModel
@@ -53,7 +54,12 @@ class RegisterService(
         }
         registerEntity = registerRepository.save(registerEntity)
         val registerService = registerServiceService.savePrescribedService(dto, patient, registerEntity)
-        examService.saveExam(dto, patient, registerEntity, registerService)
+
+        //Nếu thanh toán sau: tạo exam trạng thái chờ khám
+        //Nếu không thanh toán sau: chưa tạo exam, thu phí xong mới tạo exam
+        if (dto.moreInfo?.noFees == true) {
+            examService.saveExam(dto, patient, registerEntity, registerService)
+        }
 
         //Save register
         registerPolicyService.saveAllWithRegisterId(
@@ -82,11 +88,16 @@ class RegisterService(
             this.patientId = register.patientId
             this.code = register.code
             this.id = register.id
-//            this.registerDate = LocalDate.now()
         }
         registerEntity = registerRepository.save(registerEntity)
-        val registerService = registerServiceService.savePrescribedService(dto, patient, registerEntity)
-        examService.saveExam(dto, patient, registerEntity, registerService)
+
+        //Sửa exam thì mới được sửa
+        if (checkCanUpdateRegisterService(registerEntity)) {
+            val registerService = registerServiceService.savePrescribedService(dto, patient, registerEntity)
+            examService.saveExam(dto, patient, registerEntity, registerService)
+        }
+
+        //Luu chuong trinh khuyen mai, voucher,the,...
         registerPolicyService.saveAllWithRegisterId(
             registerId = registerEntity.id!!,
             (dto.combos + dto.vouchers + dto.memberCards + dto.promotions).map {
@@ -145,6 +156,7 @@ class RegisterService(
 
         rs.moreInfo?.apply {
             //Bo sung
+            idDocType = patient.idDocType
             passportNumber = patient.passportNumber
             idNum = patient.idNum
 
@@ -194,8 +206,18 @@ class RegisterService(
                 it.getPromotionId() != null -> rs.promotions.add(it)
             }
         }
+        rs.canUpdateRegisterService = checkCanUpdateRegisterService(register)
 
         return rs
+    }
+
+    private fun checkCanUpdateRegisterService(register: RegisterEntity): Boolean {
+        //Kham benh thi khong dc the sua
+        if (register.status != ExaminationStatus.NEW) return false
+        //Thanh toan roi thi khong dc sua
+        if (registerServiceService.isRegisterIsPaid(registerId = register.id!!)) return false
+
+        return true
     }
 
     fun findByCodeLike(code: String) = registerRepository.findByCodeLikeIgnoreCase(StringFormat.addWildcards(code))
