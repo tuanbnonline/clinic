@@ -27,7 +27,8 @@ interface RegisterRepository : JpaRepository<RegisterEntity, Long> {
             p.date_of_birth as dateOfBirth,
             r.register_date as registerDate,
             p.address as address,
-            r.create_by as createBy
+            p.full_address as fullAddress,
+            r.created_by as createdBy
         from hms.his_register r
             join hms.his_patient p on r.patient_id = p.id
             left join system.sys_category c on p.gender = c.id and c.is_deleted = false and c.is_active = true
@@ -42,7 +43,7 @@ interface RegisterRepository : JpaRepository<RegisterEntity, Long> {
         and (coalesce(:#{#searchModel.requestType},null) is null or r.request_type = :#{#searchModel.requestType} )
         and (coalesce(:#{#searchModel.registerDateFromDate},null) is null or r.register_date >= :#{#searchModel.registerDateFromDate} )
         and (coalesce(:#{#searchModel.registerDateToDate},null) is null or r.register_date <= :#{#searchModel.registerDateToDate} )
-        and (coalesce(:#{#searchModel.statusId},null) is null or r.status_id = :#{#searchModel.statusId} )
+        and (coalesce(:#{#searchModel.statusId},null) is null or r.status = :#{#searchModel.statusId} )
         and r.is_deleted = false
         and r.is_active = true
         and p.is_deleted = false

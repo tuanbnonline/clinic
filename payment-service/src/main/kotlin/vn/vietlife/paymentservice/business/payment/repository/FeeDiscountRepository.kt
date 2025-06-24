@@ -1,8 +1,14 @@
 package vn.vietlife.paymentservice.business.payment.repository
 
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
+import vn.vietlife.paymentservice.business.payment.dto.request.DiscountSearchModel
+import vn.vietlife.paymentservice.business.payment.dto.request.TransactionHistorySearchModel
+import vn.vietlife.paymentservice.business.payment.dto.response.FeeDiscountSearchDataModel
+import vn.vietlife.paymentservice.business.payment.dto.response.FeeResponseSearchDataModel
 import vn.vietlife.paymentservice.business.payment.dto.response.RegisterPolicyResponse
 import vn.vietlife.paymentservice.business.payment.dto.response.RegisterServiceDTO
 import vn.vietlife.paymentservice.business.payment.dto.response.RegisterServiceFeignDTO
@@ -85,4 +91,43 @@ WHERE hrp.register_id = :registerId
     """, nativeQuery = true
     )
     fun getLstRegisterPolicyByRegisterId(registerId: Long): List<RegisterPolicyResponse>
+
+    @Query(
+        value = """
+       SELECT fd.id              AS discountId,
+       hp.full_name       AS customerName,
+       fd.description     AS description,
+       fd.discount_total  AS discountTotal,
+       fd.discount_reason AS discountReason,
+       sc.name            AS discountReasonName,
+       fd.discount_type   AS discountType,
+       se.full_name       AS employee
+
+FROM hms.hms_fee_discount fd
+         LEFT JOIN hms.his_patient hp ON fd.patient_id = hp.id
+         LEFT JOIN hms.his_register hr ON fd.register_id = hr.id
+         LEFT JOIN
+     system.sys_category sc ON fd.discount_reason = sc.id
+         LEFT JOIN
+     system.sys_employee se ON fd.employee_id = se.id
+WHERE fd.is_active = TRUE
+  AND fd.is_deleted = FALSE
+  AND hp.is_deleted = FALSE
+    AND
+(coalesce(:#{#searchModel.discountNo}, null) is null or lower(fd.discount_no) like concat('%',lower(:#{#searchModel.discountNo}),'%'))
+    AND
+(coalesce(:#{#searchModel.discountFromDate}, null) IS NULL OR fd.created_at >= TO_TIMESTAMP(:#{#searchModel.discountFromDate}, 'YYYY-MM-DD HH24:MI:SS'))
+AND
+(coalesce(:#{#searchModel.discountToDate}, null) IS NULL OR fd.created_at <= TO_TIMESTAMP(:#{#searchModel.discountToDate}, 'YYYY-MM-DD HH24:MI:SS'))
+  AND
+(coalesce(:#{#searchModel.customerCode}, null) is null or lower(hp.code) like concat('%',lower(:#{#searchModel.customerCode}),'%'))
+AND
+(coalesce(:#{#searchModel.customerName}, null) is null or lower(hp.full_name) like concat('%',lower(:#{#searchModel.customerName}),'%'))
+AND (coalesce(:#{#searchModel.discountType}, null) IS NULL OR fd.discount_type = :#{#searchModel.discountType}) 
+AND (coalesce(:#{#searchModel.registerType}, null) IS NULL OR hr.request_type = :#{#searchModel.registerType}) 
+ORDER BY discountId DESC;
+    """,
+        nativeQuery = true
+    )
+    fun search(searchModel: DiscountSearchModel?, pageable: Pageable): Page<FeeDiscountSearchDataModel>
 }

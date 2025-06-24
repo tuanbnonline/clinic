@@ -6,19 +6,10 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
-import org.springframework.web.bind.annotation.PathVariable
-import vn.vietlife.paymentservice.business.payment.dto.request.PaymentWaitingRequestDTO
 import vn.vietlife.paymentservice.business.payment.dto.request.TransactionHistorySearchModel
-import vn.vietlife.paymentservice.business.payment.dto.response.FeeDetailResponse
-import vn.vietlife.paymentservice.business.payment.dto.response.FeeResponse
-import vn.vietlife.paymentservice.business.payment.dto.response.FeeResponseSearchDataModel
-import vn.vietlife.paymentservice.business.payment.dto.response.PaymentWaitingResponse
-import vn.vietlife.paymentservice.business.payment.dto.response.RegisterServiceFeignDTO
-import vn.vietlife.paymentservice.business.payment.dto.response.RegisterServiceResponse
-import vn.vietlife.paymentservice.business.payment.dto.response.RegisterServiceResponseDTO
+import vn.vietlife.paymentservice.business.payment.dto.response.*
 import vn.vietlife.paymentservice.business.payment.entity.Fee
 import vn.vietlife.paymentservice.business.payment.entity.FeeType
-import vn.vietlife.paymentservice.business.payment.entity.HmsFee
 import vn.vietlife.paymentservice.business.payment.entity.HmsFeeDetail
 import vn.vietlife.paymentservice.business.payment.repository.FeeDetailRepository
 import vn.vietlife.paymentservice.business.payment.repository.FeeRepository
@@ -39,8 +30,8 @@ class FeeService(
 
     val logger = LoggerFactory.getLogger(this::class.java)
 
-    fun getLstRSByPatientIdAndRegisterId(registerId: Long): List<RegisterServiceResponse> {
-        return feeRepository.getLstRSForPayment(registerId)
+    fun getLstRSByPatientIdAndRegisterId(registerId: Long, pageable: Pageable): Page<RegisterServiceResponse> {
+        return feeRepository.getLstRSForPayment(registerId, pageable)
     }
 
     @Transactional
@@ -181,10 +172,6 @@ class FeeService(
 
     fun getLstFee(registerId: Long): List<FeeResponse> {
         return feeRepository.findByRegisterId(registerId)
-    }
-
-    fun getLstFeeDetailByFeeId(feeId: Long): List<FeeDetailResponse> {
-        return feeRepository.findByFeeId(feeId)
     }
 
     fun search(search: TransactionHistorySearchModel?, pageable: Pageable): Page<FeeResponseSearchDataModel> {

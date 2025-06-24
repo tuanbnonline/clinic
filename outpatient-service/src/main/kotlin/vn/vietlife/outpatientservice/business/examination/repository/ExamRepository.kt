@@ -6,6 +6,7 @@ import vn.vietlife.outpatientservice.business.examination.constants.ExamIcdType
 import vn.vietlife.outpatientservice.business.examination.dto.response.projecttion.ExamHistoryProjection
 import vn.vietlife.outpatientservice.business.examination.entity.ExamEntity
 import vn.vietlife.outpatientservice.business.register.constants.ExaminationDocType
+import vn.vietlife.outpatientservice.business.register.constants.ExaminationStatus
 import vn.vietlife.outpatientservice.business.register.dto.response.IExamPatient
 import vn.vietlife.outpatientservice.business.register.dto.response.IOutpatientVisit
 
@@ -119,4 +120,5 @@ interface ExamRepository : JpaRepository<ExamEntity, Long> {
         SELECT e FROM ExamEntity e WHERE e.registerId = :registerId AND e.examDocType = :primary
     """)
     fun getPrimaryExamByRegister(registerId: Long, primary: ExaminationDocType): ExamEntity?
+    fun findAllByRegisterIdAndExamStatus(registerId: Long, examStatus: ExaminationStatus): List<ExamEntity>
 }

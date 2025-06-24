@@ -1,0 +1,30 @@
+package vn.vietlife.paymentservice.business.payment.controller
+
+import org.springframework.data.domain.Pageable
+import org.springframework.web.bind.annotation.*
+import vn.vietlife.paymentservice.business.payment.dto.request.FeeReturnSearchModel
+import vn.vietlife.paymentservice.business.payment.dto.request.expense.FeeExpenseRequest
+import vn.vietlife.paymentservice.business.payment.dto.request.expense.FeeExpenseSearchModel
+import vn.vietlife.paymentservice.business.payment.service.FeeExpenseService
+import vn.vietlife.utils.payload.BaseResponse
+
+@RestController
+@RequestMapping("/api/v1/fee-expense")
+class FeeExpenseController(
+    val feeExpenseService: FeeExpenseService
+) {
+
+    @PostMapping("")
+    fun saveFee(
+        @RequestBody feeExpenseRequest: FeeExpenseRequest?
+    ): BaseResponse {
+        return BaseResponse(feeExpenseService.saveFeeExpense(feeExpenseRequest))
+    }
+
+    @GetMapping("")
+    fun search(
+        search: FeeExpenseSearchModel, pageable: Pageable
+    ): BaseResponse {
+        return BaseResponse(feeExpenseService.search(search, pageable))
+    }
+}

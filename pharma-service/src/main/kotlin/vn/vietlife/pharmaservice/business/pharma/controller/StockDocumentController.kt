@@ -1,6 +1,7 @@
 package vn.vietlife.pharmaservice.business.pharma.controller
 
 import org.springframework.data.domain.Pageable
+import org.springframework.validation.annotation.Validated
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.StockDocumentRequestDTO
@@ -23,12 +24,12 @@ class StockDocumentController(
     }
 
     @PostMapping
-    fun create(@RequestBody body: StockDocumentRequestDTO): BaseResponse {
+    fun create(@Validated @RequestBody body: StockDocumentRequestDTO): BaseResponse {
         return BaseResponse(stockDocumentService.create(body))
     }
 
     @PutMapping("/{id}")
-    fun update(@PathVariable id: Long, @RequestBody body: StockDocumentRequestDTO): BaseResponse {
+    fun update(@PathVariable id: Long, @Validated @RequestBody body: StockDocumentRequestDTO): BaseResponse {
         return BaseResponse(stockDocumentService.update(id, body))
     }
 

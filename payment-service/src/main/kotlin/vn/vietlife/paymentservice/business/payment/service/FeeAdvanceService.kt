@@ -1,7 +1,8 @@
 package vn.vietlife.paymentservice.business.payment.service
 
-import org.modelmapper.ModelMapper
 import org.slf4j.LoggerFactory
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.paymentservice.business.payment.dto.request.FeeAdvanceRequestDTO
@@ -13,8 +14,7 @@ import java.time.LocalDateTime
 @Service
 class FeeAdvanceService(
     private val feeAdvanceRepository: FeeAdvanceRepository,
-    private val hmsFeeGenerateSeqService: HmsFeeGenerateSeqService,
-    private val modelMapper: ModelMapper
+    private val hmsFeeGenerateSeqService: HmsFeeGenerateSeqService
 ) {
 
     val logger = LoggerFactory.getLogger(this::class.java)
@@ -49,7 +49,7 @@ class FeeAdvanceService(
         }
     }
 
-    fun getLstFeeAdvance(patientId: Long, registerId: Long): List<FeeAdvanceResponse> {
-        return feeAdvanceRepository.getLstFeeAdvance(patientId, registerId)
+    fun getLstFeeAdvance(patientId: Long, registerId: Long, pageable: Pageable): Page<FeeAdvanceResponse> {
+        return feeAdvanceRepository.getLstFeeAdvance(patientId, registerId, pageable)
     }
 }

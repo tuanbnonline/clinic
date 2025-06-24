@@ -53,11 +53,15 @@ class VoucherSerialService(
         return repository.search(search, pageable)
     }
 
-//    fun update(request: VoucherSerialFeignRequest): VoucherSerial {
-//        val voucherSerial = voucherSerialRepository.findById(request?.id)
-//
-//
-//        return voucherSerial
-//    }
+    fun update(request: VoucherSerialFeignRequest): VoucherSerial {
+        val id = requireNotNull(request.id) { "ID không tồn tại" }
+        val voucherSerial = voucherSerialRepository.findById(id)
+            .orElseThrow { IllegalArgumentException("VoucherSerial with id $id not found") }
+
+        modelMapper.map(request, voucherSerial)
+        voucherSerialRepository.save(voucherSerial)
+
+        return voucherSerial
+    }
 
 }

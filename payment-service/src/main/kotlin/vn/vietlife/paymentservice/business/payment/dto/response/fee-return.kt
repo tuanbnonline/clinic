@@ -13,3 +13,13 @@ interface FeeReturnResponse {
     val fullName: String?
     val typeReturn: String?
 }
+
+interface FeeReturnSearchDataModel {
+    var feeReturnId: Long?
+    var customerName: String?
+    var returnNo: String?
+    var feeReturn: BigDecimal?
+    var feeReturnReason: Long?
+    var typeReturn: Long?
+    var employee: String?
+}

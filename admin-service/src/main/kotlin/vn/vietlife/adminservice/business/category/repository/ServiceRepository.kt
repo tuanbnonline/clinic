@@ -31,6 +31,7 @@ interface ServiceRepository : ICategoryHasCodeRepository<Service> {
                 or lower(s.name) like concat('%',lower(:#{#searchModel.keyword}),'%')
                 or lower(s.code) like concat('%',lower(:#{#searchModel.keyword}),'%')
             )
+        and (coalesce(:#{#searchModel.typeId},null) is null or sg.typeId = :#{#searchModel.typeId})
         and s.isDeleted = false
     """
     )

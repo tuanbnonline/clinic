@@ -1,5 +1,7 @@
 package vn.vietlife.paymentservice.business.payment.repository
 
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
@@ -7,7 +9,7 @@ import vn.vietlife.paymentservice.business.payment.dto.response.FeeAdvanceRespon
 import vn.vietlife.paymentservice.business.payment.entity.HmsFeeAdvance
 
 @Repository
-interface FeeAdvanceRepository: JpaRepository<HmsFeeAdvance, Long> {
+interface FeeAdvanceRepository : JpaRepository<HmsFeeAdvance, Long> {
 
     @Query(
         """
@@ -27,5 +29,5 @@ WHERE fa.patient_id = :patientId
   AND fa.register_id = :registerId
     """, nativeQuery = true
     )
-    fun getLstFeeAdvance(patientId: Long, registerId: Long): List<FeeAdvanceResponse>
+    fun getLstFeeAdvance(patientId: Long, registerId: Long, pageable: Pageable): Page<FeeAdvanceResponse>
 }

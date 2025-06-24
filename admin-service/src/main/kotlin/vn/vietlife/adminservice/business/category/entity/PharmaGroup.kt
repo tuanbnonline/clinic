@@ -6,5 +6,5 @@ import jakarta.persistence.Table
 @Entity
 @Table(name = "sys_pharma_group")
 class PharmaGroup(
-    pharmaTypeId: Long? = null,
+    var pharmaTypeId: Long? = null,
 ) : ACategory(), ICategoryCanDelete

@@ -2,11 +2,14 @@ package vn.vietlife.paymentservice.business.payment.service
 
 import org.modelmapper.ModelMapper
 import org.slf4j.LoggerFactory
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.paymentservice.business.payment.dto.request.FeeReturnRequest
-import vn.vietlife.paymentservice.business.payment.dto.response.FeeAdvanceResponse
+import vn.vietlife.paymentservice.business.payment.dto.request.FeeReturnSearchModel
 import vn.vietlife.paymentservice.business.payment.dto.response.FeeReturnResponse
+import vn.vietlife.paymentservice.business.payment.dto.response.FeeReturnSearchDataModel
 import vn.vietlife.paymentservice.business.payment.entity.HmsFeeReturn
 import vn.vietlife.paymentservice.business.payment.repository.FeeReturnRepository
 import java.time.LocalDateTime
@@ -42,5 +45,9 @@ class FeeReturnService(
 
     fun getLstFeeReturnByPatientIdAndRegisterId(patientId: Long, registerId: Long): List<FeeReturnResponse> {
         return feeReturnRepository.getLstFRByPatientIdAndRegisterId(patientId, registerId)
+    }
+
+    fun search(search: FeeReturnSearchModel, pageable: Pageable): Page<FeeReturnSearchDataModel> {
+        return feeReturnRepository.search(search, pageable)
     }
 }

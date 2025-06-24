@@ -7,7 +7,7 @@ import java.time.LocalDateTime
 interface FeeDiscountResponseDTO {
     var patientDiscountDetailId: String?
     var discountReason: Long?
-    var discountRefNo: Long?
+    var discountRefNo: String?
     var discountMethod: Long?
     var discountTotal: BigDecimal?
     var discountType: Long?
@@ -62,4 +62,15 @@ interface RegisterPolicyResponse {
     var promotionId: Long?
     var memberCardId: Long?
     var voucherSerial: String?
+}
+
+interface FeeDiscountSearchDataModel {
+    var discountId: Long?
+    var customerName: String?
+    var description: String?
+    var discountTotal: BigDecimal?
+    var discountReason: Long?
+    var discountReasonName: String?
+    var discountType: Long?
+    var employee: String?
 }
