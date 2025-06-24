@@ -1,5 +1,7 @@
 package vn.vietlife.paymentservice.business.payment.repository
 
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
@@ -27,5 +29,5 @@ interface FeeDiscountDetailRepository : JpaRepository<HmsFeeDiscountDetail, Long
         WHERE fd.patient_id = :patientId
     """, nativeQuery = true
     )
-    fun getLstFeeDiscountByPatientId(patientId: Long): List<FeeDiscountResponseDTO>
+    fun getLstFeeDiscountByPatientId(patientId: Long, pageable: Pageable): Page<FeeDiscountResponseDTO>
 }

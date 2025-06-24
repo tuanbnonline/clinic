@@ -1,15 +1,8 @@
 package vn.vietlife.paymentservice.business.payment.controller
 
 import org.springframework.data.domain.Pageable
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.PathVariable
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.RequestBody
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RestController
-import vn.vietlife.paymentservice.business.payment.dto.request.PaymentWaitingRequestDTO
+import org.springframework.web.bind.annotation.*
 import vn.vietlife.paymentservice.business.payment.dto.request.TransactionHistorySearchModel
-import vn.vietlife.paymentservice.business.payment.dto.response.RegisterServiceResponse
 import vn.vietlife.paymentservice.business.payment.dto.response.RegisterServiceResponseDTO
 import vn.vietlife.paymentservice.business.payment.service.FeeService
 import vn.vietlife.utils.payload.BaseResponse
@@ -21,8 +14,8 @@ class FeeController(
 ) {
 
     @GetMapping("/{registerId}/rs-payment")
-    fun getLstRegisterServiceByPatientId(@PathVariable registerId: Long): BaseResponse {
-        return BaseResponse(feeService.getLstRSByPatientIdAndRegisterId(registerId))
+    fun getLstRegisterServiceByPatientId(@PathVariable registerId: Long, pageable: Pageable): BaseResponse {
+        return BaseResponse(feeService.getLstRSByPatientIdAndRegisterId(registerId, pageable))
     }
 
     @PostMapping("")
@@ -35,11 +28,6 @@ class FeeController(
     @GetMapping("/{registerId}")
     fun getLstFeeByRegisterId(@PathVariable registerId: Long): BaseResponse {
         return BaseResponse(feeService.getLstFee(registerId))
-    }
-
-    @GetMapping("/fee-detail/{feeId}")
-    fun getLstFeeDetailByFeeId(@PathVariable feeId: Long): BaseResponse {
-        return BaseResponse(feeService.getLstFeeDetailByFeeId(feeId))
     }
 
     @GetMapping("")

@@ -1,6 +1,8 @@
 package vn.vietlife.paymentservice.business.payment.controller
 
+import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.*
+import vn.vietlife.paymentservice.business.payment.dto.request.DiscountSearchModel
 import vn.vietlife.paymentservice.business.payment.dto.request.FeeDiscountRequestDTO
 import vn.vietlife.paymentservice.business.payment.dto.request.RegisterServiceRequestDTO
 import vn.vietlife.paymentservice.business.payment.service.FeeDiscountService
@@ -19,9 +21,9 @@ class DiscountController(
         return BaseResponse(feeDiscountService.createFeeDiscount(feeDiscountRequestDTO))
     }
 
-    @GetMapping("/{patientId}")
-    fun getLstFeeDiscountByPatientId(@PathVariable patientId: Long): BaseResponse {
-        return BaseResponse(feeDiscountService.getLstFeeDiscountByPatientId(patientId))
+    @GetMapping("{patientId}")
+    fun getLstFeeDiscountByPatientId(@PathVariable patientId: Long, pageable: Pageable): BaseResponse {
+        return BaseResponse(feeDiscountService.getLstFeeDiscountByPatientId(patientId, pageable))
     }
 
     @GetMapping("/{patientId}/register-service")
@@ -39,5 +41,12 @@ class DiscountController(
     @GetMapping("/{registerId}/register-policy")
     fun getLstRegisterPolicyByRegisterId(@PathVariable registerId: Long): BaseResponse {
         return BaseResponse(feeDiscountService.getLstRegisterPolicyByRegisterId(registerId))
+    }
+
+    @GetMapping("")
+    fun search(
+        search: DiscountSearchModel?, pageable: Pageable
+    ): BaseResponse {
+        return BaseResponse(feeDiscountService.search(search, pageable))
     }
 }

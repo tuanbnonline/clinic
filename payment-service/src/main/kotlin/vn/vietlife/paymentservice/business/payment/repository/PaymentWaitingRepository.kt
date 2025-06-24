@@ -40,7 +40,8 @@ FROM hms.his_patient hp
                            SUM(hrs.price * hrs.quantity) AS sum_pay
                     FROM hms.his_register_service hrs
                     WHERE hrs.is_deleted = FALSE
-                      AND (hrs.fee_status IS NULL)
+                      AND (hrs.fee_status IS NULL OR hrs.fee_status = 0)
+                      AND (hrs.status IS NULL OR hrs.status = 0 OR hrs.status = 1)
                     GROUP BY hrs.register_id) rs ON rs.register_id = hr.id
          LEFT JOIN hms.service_customer_combo cc ON hp.id = cc.customer_id
     AND cc.is_deleted = FALSE
