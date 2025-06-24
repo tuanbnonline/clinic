@@ -22,6 +22,7 @@ data class PatientEntity(
     var yearOfBirth: Int? = null,
     var gender: Long? = null,
     var phoneNumber: String? = null,
+    var idDocType: Long? = null,
     var idNum: String? = null,
     var idIssueDate: LocalDate? = null,
     var idIssueBy: String? = null,
@@ -71,7 +72,6 @@ data class PatientEntity(
         ethnicId = dto.moreInfo?.ethnicId,
         careerId = dto.moreInfo?.careerId,
         religionId = dto.moreInfo?.religionId,
-    ) {
-
-    }
+        idDocType = dto.moreInfo?.idDocType
+    )
 }

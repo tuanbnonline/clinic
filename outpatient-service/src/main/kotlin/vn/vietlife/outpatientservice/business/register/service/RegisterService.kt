@@ -96,10 +96,9 @@ class RegisterService(
             val registerService = registerServiceService.savePrescribedService(dto, patient, registerEntity)
             examService.saveExam(dto, patient, registerEntity, registerService)
 
-        } else {
-            throw RuntimeException("Đã phát sinh exam không thể ")
         }
 
+        //Luu chuong trinh khuyen mai, voucher,the,...
         registerPolicyService.saveAllWithRegisterId(
             registerId = registerEntity.id!!,
             (dto.combos + dto.vouchers + dto.memberCards + dto.promotions).map {
@@ -158,6 +157,7 @@ class RegisterService(
 
         rs.moreInfo?.apply {
             //Bo sung
+            idDocType = patient.idDocType
             passportNumber = patient.passportNumber
             idNum = patient.idNum
 
