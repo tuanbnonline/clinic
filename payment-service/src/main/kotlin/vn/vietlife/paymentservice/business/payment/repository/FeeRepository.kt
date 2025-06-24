@@ -6,14 +6,14 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import vn.vietlife.paymentservice.business.payment.dto.request.TransactionHistorySearchModel
-import vn.vietlife.paymentservice.business.payment.dto.response.FeeDetailResponse
 import vn.vietlife.paymentservice.business.payment.dto.response.FeeResponse
 import vn.vietlife.paymentservice.business.payment.dto.response.FeeResponseSearchDataModel
 import vn.vietlife.paymentservice.business.payment.dto.response.RegisterServiceResponse
-import vn.vietlife.paymentservice.business.payment.entity.HmsFee
+import vn.vietlife.paymentservice.business.payment.entity.Fee
+import java.util.*
 
 @Repository
-interface FeeRepository : JpaRepository<HmsFee, Long> {
+interface FeeRepository : JpaRepository<Fee, Long> {
 
     @Query(
         """
@@ -65,6 +65,7 @@ SELECT hf.id          AS feeId,
 FROM hms.hms_fee hf
 WHERE hf.is_deleted = FALSE
   AND hf.is_active = TRUE
+  AND hf.is_cancel is NULL OR hf.is_cancel = FALSE
   AND hf.register_id = :registerId
     """, nativeQuery = true
     )
@@ -115,4 +116,5 @@ ORDER BY feeId DESC;
     )
     fun search(searchModel: TransactionHistorySearchModel?, pageable: Pageable): Page<FeeResponseSearchDataModel>
 
+    override fun findById(id: Long): Optional<Fee>
 }

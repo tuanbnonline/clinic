@@ -1,9 +1,42 @@
 package vn.vietlife.paymentservice.business.payment.repository
 
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
+import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
+import vn.vietlife.paymentservice.business.payment.dto.response.FeeCancelResponse
 import vn.vietlife.paymentservice.business.payment.entity.HmsFeeCancelDetail
 
 @Repository
 interface FeeCancelDetailRepository : JpaRepository<HmsFeeCancelDetail, Long> {
+
+    @Query(
+        """
+        SELECT fcd.id       AS cancelDetailId,
+       se2.full_name        AS employeeFee,
+       f.fee_number         AS feeNumber,
+       fc.fee_cancel_time   AS feeCancelTime,
+       fc.cancel_no         AS cancelNo,
+       se1.full_name        AS employeeCancel,
+       fc.fee_cancel        AS feeCancel,
+       fc.fee_cancel_reason AS feeCancelReason,
+       sc.name              AS serviceName,
+       fc.note              AS note
+FROM hms.hms_fee_cancel_detail fcd
+         LEFT JOIN
+     hms.hms_fee_cancel fc ON fcd.cancel_id = fc.id
+         LEFT JOIN
+     hms.hms_fee f ON fc.fee_cancel_ref = f.id
+         LEFT JOIN
+     system.sys_employee se1 ON fc.employee_id = se1.id
+         LEFT JOIN
+     system.sys_employee se2 ON f.fee_payment_emp = se2.id
+
+         LEFT JOIN system.sys_category sc
+                   ON fcd.cancel_item = sc.id
+WHERE fc.register_id = :registerId
+    """, nativeQuery = true
+    )
+    fun getLstFeeCancelByRegisterId(registerId: Long, pageable: Pageable): Page<FeeCancelResponse>
 }
