@@ -17,10 +17,18 @@ class PatientRelativesService(
         if (dto.moreInfo?.relFullName.isNullOrBlank()) {
             return null
         }
-
-        val patientRelativesEntity = PatientRelativesEntity(patientId = patientId).apply {
-            modelMapper.map(dto.moreInfo, this)
-        }
+        val moreInfo = dto.moreInfo!!
+        val patientRelativesEntity = PatientRelativesEntity(
+            patientId = patientId,
+            phoneNumber = moreInfo.relPhoneNumber,
+            dateOfBirth = moreInfo.relDateOfBirth,
+            fullAddress = moreInfo.relFullAddress,
+            fullName = moreInfo.relFullName,
+            gender = moreInfo.relGender,
+            yearOfBirth = moreInfo.relDateOfBirth?.year?.toLong(),
+            workPlaceAddress = moreInfo.relWorkPlaceAddress,
+            relation = moreInfo.relRelation,
+        )
         return patientRelativesRepository.save(patientRelativesEntity)
     }
 
@@ -28,8 +36,28 @@ class PatientRelativesService(
         return patientRelativesRepository.save(entity)
     }
 
-    fun updatePatientRelatives(dto: RegisterRequest, id: Long) {
-
+    fun updatePatientRelatives(dto: RegisterRequest, patientId: Long): PatientRelativesEntity? {
+        if (dto.moreInfo?.relFullName.isNullOrBlank()) {
+            return null
+        }
+        val oldEntity = findByPatientId(patientId)
+        val moreInfo = dto.moreInfo!!
+        val patientRelativesEntity = PatientRelativesEntity(
+            id = oldEntity?.id,
+            patientId = patientId,
+            phoneNumber = moreInfo.relPhoneNumber,
+            dateOfBirth = moreInfo.relDateOfBirth,
+            fullAddress = moreInfo.relFullAddress,
+            fullName = moreInfo.relFullName,
+            gender = moreInfo.relGender,
+            yearOfBirth = moreInfo.relDateOfBirth?.year?.toLong(),
+            workPlaceAddress = moreInfo.relWorkPlaceAddress,
+            relation = moreInfo.relRelation,
+            isActive = oldEntity?.isActive ?: true,
+            site = oldEntity?.site,
+            isDeleted = oldEntity?.isDeleted ?: false,
+        )
+        return patientRelativesRepository.save(patientRelativesEntity)
     }
 
 //    fun updatePatientRelatives(dto: RegisterRequest, patientId: Long): PatientRelativesEntity {

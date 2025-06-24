@@ -23,6 +23,10 @@ class ExamService(
     private val examRepository: ExamRepository,
     private val examProtocolRepository: ExamProtocolRepository,
 ) {
+    fun findByRegisterIdAndStatus(registerId: Long, status: ExaminationStatus): List<ExamEntity> {
+        return examRepository.findAllByRegisterIdAndExamStatus(registerId, status)
+    }
+
     fun findByRegisterCode(registerCode: String) =
         examRepository.findByRegisterCode(registerCode)
 

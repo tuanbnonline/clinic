@@ -29,6 +29,7 @@ data class RegisterRequest(
     ) : Serializable {
     data class MoreInfo(
         //Bo sung
+        var idDocType: Long? = null,
         var passportNumber: String? = null,
         var idNum: String? = null,
 

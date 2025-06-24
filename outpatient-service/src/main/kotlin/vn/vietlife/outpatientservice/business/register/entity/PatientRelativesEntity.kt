@@ -25,4 +25,5 @@ class PatientRelativesEntity(
     var isActive: Boolean = true,
     var isDeleted: Boolean = false,
 ) : BaseEntity() {
+
 }
