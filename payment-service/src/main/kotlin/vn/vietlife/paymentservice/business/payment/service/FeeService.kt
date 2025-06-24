@@ -112,7 +112,7 @@ class FeeService(
                     lstRegisterService.add(mapped)
                     val feeItemIdCheck = when {
                         registerService?.comboId != null && registerService.isCombo == true -> registerService.comboId
-                        else -> registerService?.serviceId
+                        else -> dto.registerServiceId
                     }
                     var serviceCustomerCombo = null
 //                    if(registerService?.comboId != null) {
