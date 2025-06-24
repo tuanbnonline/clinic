@@ -24,7 +24,7 @@ data class VitalSignEntity(
     val bloodGlucose: Double?,
     val weight: Double?,
     val height: Double?,
-    val mbiIndex: Double?,
+    val bmiIndex: Double?,
     var isDeleted: Boolean? = false,
     val isActive: Boolean? = true,
 ) : BaseEntity()
