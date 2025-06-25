@@ -50,4 +50,8 @@ class RegisterController(
     @GetMapping("/vital-sign")
     fun searchRegisterVitalSign(searchParam: RegisterVitalSignSearch, pageable: Pageable) =
         BaseResponse(registerService.searchRegisterVitalSign(searchParam, pageable))
+
+    @GetMapping("/standalone-service")
+    fun findRegisterStandaloneService(registerCode: String) =
+        BaseResponse(registerService.findRegisterStandaloneService(registerCode))
 }

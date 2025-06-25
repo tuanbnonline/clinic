@@ -11,6 +11,7 @@ import vn.vietlife.outpatientservice.business.register.dto.response.IOutpatientV
 import vn.vietlife.outpatientservice.business.register.dto.response.RegisterCategoryResponse
 import vn.vietlife.outpatientservice.business.register.dto.response.RegisterProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.RegisterVitalSignResponse
+import vn.vietlife.outpatientservice.business.register.dto.response.projection.RegisterStandaloneServiceProjection
 import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
 
 
@@ -164,4 +165,36 @@ interface RegisterRepository : JpaRepository<RegisterEntity, Long> {
         searchParam: RegisterVitalSignSearch,
         pageable: Pageable
     ): Page<RegisterVitalSignResponse>
+
+    @Query(
+        """
+        SELECT p.code                 AS pid,
+               r.code                 AS registerCode,
+               p.full_name            AS fullName,
+               p.date_of_birth        AS dateOfBirth,
+               p.gender               AS genderId,
+               gender.name            AS genderName,
+               p.phone_number         AS phoneNumber,
+               p.full_address         AS address,
+               r.resource_visit       AS resourceVisitId,
+               resourceVisit.name     AS resourceVisitName,
+               r.resource_user        AS resourceUserId,
+               resourceUser.full_name AS resourceUserName,
+               r.register_date        AS registerDate
+        FROM hms.his_register r
+                 LEFT JOIN hms.his_patient p ON p.id = r.patient_id AND p.is_deleted = false AND p.is_active = true
+                 LEFT JOIN system.sys_category gender
+                           ON gender.id = p.gender AND gender.is_deleted = false AND gender.is_active = true
+                 LEFT JOIN system.sys_category resourceVisit
+                           ON resourceVisit.id = r.resource_visit AND resourceVisit.is_deleted = false AND
+                              resourceVisit.is_active = true
+                 LEFT JOIN system.sys_employee resourceUser
+                           ON resourceUser.id = r.resource_user AND resourceUser.is_deleted = false AND
+                              resourceUser.is_active = true
+        WHERE r.code = :registerCode
+          AND r.is_deleted = false
+          AND r.is_active = true
+    """, nativeQuery = true
+    )
+    fun findRegisterStandaloneService(registerCode: String): RegisterStandaloneServiceProjection?
 }
