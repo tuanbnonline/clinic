@@ -168,8 +168,12 @@ interface RegisterRepository : JpaRepository<RegisterEntity, Long> {
 
     @Query(
         """
-        SELECT p.code                 AS pid,
+        SELECT 
+               p.id                   AS patientId,
+               p.code                 AS pid,
+               r.id                   AS registerId,
                r.code                 AS registerCode,
+               r.register_type        AS registerType,
                p.full_name            AS fullName,
                p.date_of_birth        AS dateOfBirth,
                p.gender               AS genderId,

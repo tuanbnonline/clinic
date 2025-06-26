@@ -126,8 +126,33 @@ class RegisterServiceService(
         return registerServiceRepository.saveAll(registerServices)
     }
 
+    fun savePrescribedServices(
+        registerId: Long, prescribedServices: List<PrescribedService>
+    ): List<RegisterServiceEntity> {
+
+        //TODO: check lại, không xóa hết vì có thể còn có dịch vụ ban đầu
+        val savedRegisterServices =
+            registerServiceRepository.findByRegisterIdAndIsDeletedFalse(registerId)
+        savedRegisterServices.forEach {
+            it.isDeleted = true
+        }
+        registerServiceRepository.saveAll(savedRegisterServices)
+
+        val registerServices = prescribedServices.map {
+            RegisterServiceEntity().apply {
+                modelMapper.map(it, this)
+                status = RegisterServiceEntity.RegisterServiceStatus.PENDING_EXECUTION
+            }
+        }
+
+        return registerServiceRepository.saveAll(registerServices)
+    }
+
     fun getPrescribedServices(registerId: Long, examId: Long) =
         registerServiceRepository.findByRegisterIdAndExamId(registerId, examId)
+
+    fun getPrescribedServices(registerId: Long) =
+        registerServiceRepository.findByRegisterId(registerId)
 
     fun findById(id: Long): RegisterServiceEntity? {
         return registerServiceRepository.findById(id).orElseThrow()
