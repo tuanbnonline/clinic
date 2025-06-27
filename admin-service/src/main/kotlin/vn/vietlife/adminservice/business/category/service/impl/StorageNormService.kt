@@ -1,0 +1,68 @@
+package vn.vietlife.adminservice.business.category.service.impl
+
+import jakarta.transaction.Transactional
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
+import org.springframework.stereotype.Service
+import vn.vietlife.adminservice.business.category.dto.request.SearchStorageNormRequest
+import vn.vietlife.adminservice.business.category.dto.request.StorageNormData
+import vn.vietlife.adminservice.business.category.dto.response.StorageNormResponse
+import vn.vietlife.adminservice.business.category.entity.StorageNorm
+import vn.vietlife.adminservice.business.category.exception.StorageUserNotFoundException
+import vn.vietlife.adminservice.business.category.repository.StorageNormRepository
+
+@Service
+@Transactional
+class StorageNormService(
+    private val storageNormRepository: StorageNormRepository
+) {
+    fun saveStorageNorm(request: StorageNormData, storageId: Long): StorageNorm {
+        return storageNormRepository.save(
+            StorageNorm(
+                storageId = storageId,
+                storageNorm = request
+            )
+        )
+    }
+
+    fun getById(id: Long): StorageNorm {
+        return storageNormRepository.findByIdAndIsActiveAndIsDeleted(id)
+            ?: throw StorageUserNotFoundException("notFound", "Storage user not found")
+    }
+
+    fun getAllByIds(ids: List<Long>): List<StorageNorm> {
+        return storageNormRepository.findAllByIdInAndIsActiveAndIsDeleted(ids)
+    }
+
+    fun deleteById(id: Long): StorageNorm {
+        return getById(id).run {
+            isDeleted = true
+            storageNormRepository.save(this)
+        }
+    }
+
+    fun deleteAllByIds(ids: List<Long>): MutableList<StorageNorm> {
+        return storageNormRepository.saveAll(
+            getAllByIds(ids).map {
+                it.isDeleted = true
+                it
+            }
+        )
+    }
+
+    fun deleteAllByStorageId(storageId: Long) {
+        return storageNormRepository.findAllByStorageId(storageId).map {
+            it.isDeleted = true
+            it
+        }.run {
+            storageNormRepository.saveAll(this)
+        }
+    }
+
+    fun searchStorageNorm(
+        search: SearchStorageNormRequest,
+        pageable: Pageable
+    ): Page<StorageNormResponse> {
+        return storageNormRepository.search(search, pageable)
+    }
+}
