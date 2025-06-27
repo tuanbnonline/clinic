@@ -6,14 +6,17 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import vn.vietlife.paymentservice.business.payment.dto.request.RegisterCompletePaymentSearchModel
 import vn.vietlife.paymentservice.business.payment.dto.request.TransactionHistorySearchModel
 import vn.vietlife.paymentservice.business.payment.dto.response.FeeResponse
 import vn.vietlife.paymentservice.business.payment.dto.response.FeeResponseSearchDataModel
+import vn.vietlife.paymentservice.business.payment.dto.response.RegisterCompletePaymentSearchDataModel
 import vn.vietlife.paymentservice.business.payment.dto.response.RegisterServiceResponse
 import vn.vietlife.paymentservice.business.payment.dto.response.RegisterServiceResponseDTO
 import vn.vietlife.paymentservice.business.payment.entity.Fee
 import vn.vietlife.paymentservice.business.payment.entity.FeeType
 import vn.vietlife.paymentservice.business.payment.entity.HmsFeeDetail
+import vn.vietlife.paymentservice.business.payment.entity.HmsFeeReturn
 import vn.vietlife.paymentservice.business.payment.repository.FeeDetailRepository
 import vn.vietlife.paymentservice.business.payment.repository.FeeRepository
 import vn.vietlife.utils.constant.FeeStatus
@@ -21,6 +24,7 @@ import vn.vietlife.utils.feign.OutpatientClient
 import vn.vietlife.utils.feign.dto.response.feign.RegisterServiceFeignResponse
 import java.math.BigDecimal
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.LocalTime
 
 @Service
@@ -59,11 +63,11 @@ class FeeService(
                     registerNum = lstDTO[0].registerCode
                     registerType = null
                     feeDate = LocalDate.now()
-                    feeTime = LocalTime.now()
+                    feeTime = LocalDateTime.now()
                     feeDept = null  // đợi phân quyền để lấy tt
                     feeEmp = null  // đợi phân quyền để lấy tt
                     feePaymentDate = LocalDate.now()
-                    feePaymentTime = LocalTime.now()
+                    feePaymentTime = LocalDateTime.now()
                     feePaymentDept = null  // đợi phân quyền để lấy tt
                     feePaymentEmp = null   // đợi phân quyền để lấy tt
                     feePaymentTotal = lstDTO.sumOf { it.costAfter ?: BigDecimal.ZERO }
@@ -83,7 +87,7 @@ class FeeService(
                     vatName = null
                     vatAddress = null
                     vatDate = LocalDate.now()
-                    vatTime = LocalTime.now()
+                    vatTime = LocalDateTime.now()
                     vatEmp = null
                     registerTypeId = lstDTO[0].registerType
                     feeRefDocument = null
@@ -202,6 +206,43 @@ class FeeService(
 
         } catch (e: Exception) {
             logger.error("Lỗi khi cập nhật trạng thái hủy phiếu thu: ", e)
+            throw e
+        }
+    }
+
+    fun searchFeeComplete(
+        search: RegisterCompletePaymentSearchModel?,
+        pageable: Pageable
+    ): Page<RegisterCompletePaymentSearchDataModel> {
+        return feeRepository.searchFeeComplete(search, pageable)
+    }
+
+    @Transactional
+    fun updateFeeWhenReturn(feeReturn: HmsFeeReturn?): Fee {
+        try {
+            val registerId = feeReturn?.registerId
+            val patientId = feeReturn?.patientId
+            if (registerId == null) {
+                throw IllegalArgumentException("Không tồn tại hồ sơ khi hoàn phí với ID: $registerId")
+            }
+
+            if (patientId == null) {
+                throw IllegalArgumentException("Không tồn tại bệnh nhan khi hoàn phí với ID: $patientId")
+            }
+
+            val fee = feeRepository.findByRegisterIdAndPid(registerId, patientId).orElseThrow {
+                IllegalArgumentException("Không tìm thấy phiếu thu có hồ sơ và bệnh nhân với ID: $registerId pid: $patientId")
+            }
+
+            fee.feeRefundDate = LocalDate.now()
+            fee.feeRefundTime = LocalDateTime.now()
+            fee.feeRefundEmp = feeReturn.employeeId
+            fee.feeRefund = feeReturn.feeReturn
+
+            return feeRepository.save(fee)
+
+        } catch (e: Exception) {
+            logger.error("Lỗi khi cập nhật trạng thái phiếu thu khi hoàn phí: ", e)
             throw e
         }
     }

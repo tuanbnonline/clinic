@@ -5,9 +5,11 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
+import vn.vietlife.paymentservice.business.payment.dto.request.RegisterCompletePaymentSearchModel
 import vn.vietlife.paymentservice.business.payment.dto.request.TransactionHistorySearchModel
 import vn.vietlife.paymentservice.business.payment.dto.response.FeeResponse
 import vn.vietlife.paymentservice.business.payment.dto.response.FeeResponseSearchDataModel
+import vn.vietlife.paymentservice.business.payment.dto.response.RegisterCompletePaymentSearchDataModel
 import vn.vietlife.paymentservice.business.payment.dto.response.RegisterServiceResponse
 import vn.vietlife.paymentservice.business.payment.entity.Fee
 import java.util.*
@@ -120,4 +122,47 @@ ORDER BY feeId DESC;
     fun search(searchModel: TransactionHistorySearchModel?, pageable: Pageable): Page<FeeResponseSearchDataModel>
 
     override fun findById(id: Long): Optional<Fee>
+
+    @Query(
+        value = """
+        SELECT hf.id                AS feeId,
+       hf.fee_number        AS feeNumber,
+       hr.code              AS registerCode,
+       hp.full_name         AS customerName,
+       hp.year_of_birth     AS yearOfBirth,
+       hp.gender            AS gender,
+       hf.fee_payment_total AS feePaymentTotal,
+       hf.fee_date          AS feeDate,
+       hf.fee_type          AS feeType,
+       hr.status            AS registerStatus,
+       hf.fee_payment_emp   AS feePaymentEmp
+
+FROM hms.hms_fee hf
+         LEFT JOIN hms.his_register hr ON hf.register_id = hr.id
+         LEFT JOIN hms.his_patient hp ON hr.patient_id = hp.id
+
+WHERE hf.is_active = TRUE
+  AND hf.is_deleted = FALSE
+  AND hr.is_active = TRUE
+  AND hr.is_deleted = FALSE
+  AND hp.is_deleted = FALSE
+    AND (coalesce(:#{#searchModel.vnInsNum}, null) is null or
+       lower(hr.vn_ins_num) like concat('%', lower(:#{#searchModel.vnInsNum}), '%'))
+  AND (coalesce(:#{#searchModel.gender}, null) IS NULL OR hp.gender = :#{#searchModel.gender})
+  AND (coalesce(:#{#searchModel.registerCode}, null) is null or
+       lower(hr.code) like concat('%', lower(:#{#searchModel.registerCode}), '%'))
+  AND (coalesce(:#{#searchModel.customerName}, null) is null or
+       lower(hp.full_name) like concat('%', lower(:#{#searchModel.customerName}), '%'))
+  AND (coalesce(:#{#searchModel.paymentFromDate}, null) IS NULL OR hf.fee_time >= TO_TIMESTAMP(:#{#searchModel.paymentFromDate}, 'YYYY-MM-DD HH24:MI:SS'))
+  AND (coalesce(:#{#searchModel.paymentToDate}, null) IS NULL OR hf.fee_time <= TO_TIMESTAMP(:#{#searchModel.paymentToDate}, 'YYYY-MM-DD HH24:MI:SS'))
+  AND (coalesce(:#{#searchModel.registerType}, null) IS NULL OR hf.register_type_id = :#{#searchModel.registerType})
+AND (coalesce(:#{#searchModel.feeEmp}, null) IS NULL OR hf.fee_emp = :#{#searchModel.feeEmp})
+
+ORDER BY feeId DESC;
+    """,
+        nativeQuery = true
+    )
+    fun searchFeeComplete(searchModel: RegisterCompletePaymentSearchModel?, pageable: Pageable): Page<RegisterCompletePaymentSearchDataModel>
+
+    fun findByRegisterIdAndPid(registerId: Long, pid: Long): Optional<Fee>
 }

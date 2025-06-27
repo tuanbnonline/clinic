@@ -4,6 +4,7 @@ import jakarta.persistence.Entity
 import jakarta.persistence.Table
 import java.math.BigDecimal
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.LocalTime
 
 @Entity
@@ -17,15 +18,15 @@ class Fee(
     var registerNum: String? = null,
     var registerType: Long? = null,
     var feeDate: LocalDate? = null,
-    var feeTime: LocalTime? = null,
+    var feeTime: LocalDateTime? = null,
     var feeDept: Long? = null,
     var feeEmp: Long? = null,
     var feeRefundDate: LocalDate? = null,
-    var feeRefundTime: LocalTime? = null,
+    var feeRefundTime: LocalDateTime? = null,
     var feeRefundEmp: Long? = null,
     var feeRefund: BigDecimal? = null,
     var feePaymentDate: LocalDate? = null,
-    var feePaymentTime: LocalTime? = null,
+    var feePaymentTime: LocalDateTime? = null,
     var feePaymentDept: Long? = null,
     var feePaymentEmp: Long? = null,
     var feePaymentTotal: BigDecimal? = null,
@@ -45,7 +46,7 @@ class Fee(
     var vatName: String? = null,
     var vatAddress: String? = null,
     var vatDate: LocalDate? = null,
-    var vatTime: LocalTime? = null,
+    var vatTime: LocalDateTime? = null,
     var vatEmp: Long? = null,
     var registerTypeId: Long? = null,
     var feeRefDocument: String? = null,

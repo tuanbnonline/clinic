@@ -30,3 +30,16 @@ interface FeeResponseSearchDataModel {
     val registerId: Long?
     val feeId: Long?
 }
+
+interface RegisterCompletePaymentSearchDataModel {
+    val feeNumber: String?
+    val registerCode: String?
+    val customerName: String?
+    val yearOfBirth: String?
+    val gender: String?
+    val feePaymentTotal: BigDecimal?
+    val feeDate: LocalDate?
+    val feeType: String?
+    val feeStatus: Long?
+    val feeEmp: Long?
+}
