@@ -6,14 +6,14 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import vn.vietlife.paymentservice.business.payment.dto.request.TransactionHistorySearchModel
-import vn.vietlife.paymentservice.business.payment.dto.response.FeeDetailResponse
 import vn.vietlife.paymentservice.business.payment.dto.response.FeeResponse
 import vn.vietlife.paymentservice.business.payment.dto.response.FeeResponseSearchDataModel
 import vn.vietlife.paymentservice.business.payment.dto.response.RegisterServiceResponse
-import vn.vietlife.paymentservice.business.payment.entity.HmsFee
+import vn.vietlife.paymentservice.business.payment.entity.Fee
+import java.util.*
 
 @Repository
-interface FeeRepository : JpaRepository<HmsFee, Long> {
+interface FeeRepository : JpaRepository<Fee, Long> {
 
     @Query(
         """
@@ -26,13 +26,14 @@ interface FeeRepository : JpaRepository<HmsFee, Long> {
 SELECT hrs.id                                                      AS registerServiceId,
        ss.name                                                     AS serviceName,
        sc.name                                                     AS priceType,
-       hrs.is_combo                                                AS isCombo,
+       hrs.is_combo                                                AS combo,
        hrs.price                                                   AS price,
        hrs.quantity                                                AS quantity,
        hrs.price * hrs.quantity                                    AS intoMoney,
        COALESCE(dt.total_discount, 0)                              AS discount,
        (hrs.price * hrs.quantity - COALESCE(dt.total_discount, 0)) AS costAfter,
        hrs.status                                                  AS status,
+       hrs.fee_status                                              AS feeStatus,
        hr.id                                                       AS registerId,
        hp.id                                                       AS patientId,
        hr.code                                                     AS registerCode,
@@ -51,12 +52,14 @@ WHERE hr.id = :registerId
   AND hrs.is_deleted = FALSE
   AND hr.is_deleted = FALSE
   AND hr.is_active = TRUE
-AND (hrs.fee_status IS NULL OR hrs.fee_status = 0)
+AND (
+      :statusPayment = TRUE OR (hrs.fee_status IS NULL OR hrs.fee_status = 0)
+  )
 AND (hrs.status IS NULL OR hrs.status = 0 OR hrs.status = 1)
 
     """, nativeQuery = true
     )
-    fun getLstRSForPayment(registerId: Long, pageable: Pageable): Page<RegisterServiceResponse>
+    fun getLstRSForPayment(registerId: Long, statusPayment: Boolean, pageable: Pageable): Page<RegisterServiceResponse>
 
     @Query(
         """
@@ -65,6 +68,7 @@ SELECT hf.id          AS feeId,
 FROM hms.hms_fee hf
 WHERE hf.is_deleted = FALSE
   AND hf.is_active = TRUE
+  AND hf.is_cancel is NULL OR hf.is_cancel = FALSE
   AND hf.register_id = :registerId
     """, nativeQuery = true
     )
@@ -115,4 +119,5 @@ ORDER BY feeId DESC;
     )
     fun search(searchModel: TransactionHistorySearchModel?, pageable: Pageable): Page<FeeResponseSearchDataModel>
 
+    override fun findById(id: Long): Optional<Fee>
 }

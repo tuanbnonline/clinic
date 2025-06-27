@@ -7,12 +7,16 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.paymentservice.business.payment.dto.request.TransactionHistorySearchModel
-import vn.vietlife.paymentservice.business.payment.dto.response.*
+import vn.vietlife.paymentservice.business.payment.dto.response.FeeResponse
+import vn.vietlife.paymentservice.business.payment.dto.response.FeeResponseSearchDataModel
+import vn.vietlife.paymentservice.business.payment.dto.response.RegisterServiceResponse
+import vn.vietlife.paymentservice.business.payment.dto.response.RegisterServiceResponseDTO
 import vn.vietlife.paymentservice.business.payment.entity.Fee
 import vn.vietlife.paymentservice.business.payment.entity.FeeType
 import vn.vietlife.paymentservice.business.payment.entity.HmsFeeDetail
 import vn.vietlife.paymentservice.business.payment.repository.FeeDetailRepository
 import vn.vietlife.paymentservice.business.payment.repository.FeeRepository
+import vn.vietlife.utils.constant.FeeStatus
 import vn.vietlife.utils.feign.OutpatientClient
 import vn.vietlife.utils.feign.dto.response.feign.RegisterServiceFeignResponse
 import java.math.BigDecimal
@@ -30,8 +34,12 @@ class FeeService(
 
     val logger = LoggerFactory.getLogger(this::class.java)
 
-    fun getLstRSByPatientIdAndRegisterId(registerId: Long, pageable: Pageable): Page<RegisterServiceResponse> {
-        return feeRepository.getLstRSForPayment(registerId, pageable)
+    fun getLstRSByRegisterId(
+        registerId: Long,
+        statusPayment: Boolean,
+        pageable: Pageable
+    ): Page<RegisterServiceResponse> {
+        return feeRepository.getLstRSForPayment(registerId, statusPayment, pageable)
     }
 
     @Transactional
@@ -64,7 +72,7 @@ class FeeService(
                     feePaymentMethodId = lstDTO[0].paymentMethodId
                     feePaymentCurrency = null // đợi xem tiền là loại gì
                     feePaymentExcRate = null
-                    feeStatus = 1
+                    feeStatus = 0
                     isCancel = false
                     isRefund = false
                     feeIdx = 1
@@ -82,7 +90,7 @@ class FeeService(
                     customerCardId = null
                     voucherId = null
                     feeDiscountId = null
-                    feeDiscount = null
+                    feeDiscount = lstDTO.sumOf { it.discount ?: BigDecimal.ZERO }
                     isInsurance = false
                     feeInsPayment = null
                     feeVnInsPay = null
@@ -103,12 +111,12 @@ class FeeService(
                     val registerService = registerServiceResponse.data
 
                     val mapped = modelMapper.map(registerService, RegisterServiceFeignResponse::class.java)
-                    mapped.feeStatus = true
+                    mapped.feeStatus = FeeStatus.PAID
                     mapped.feeId = hmsFee.id
                     lstRegisterService.add(mapped)
                     val feeItemIdCheck = when {
                         registerService?.comboId != null && registerService.isCombo == true -> registerService.comboId
-                        else -> registerService?.serviceId
+                        else -> dto.registerServiceId
                     }
                     var serviceCustomerCombo = null
 //                    if(registerService?.comboId != null) {
@@ -152,7 +160,7 @@ class FeeService(
                         feePaid =
                             dto.costAfter //Tiền bệnh nhân đã thanh toán (Là số tiền thu ngân nhập trên giao diện hoặc do BN quét mã CK lưu xuống)
                         feeOutstandingAmount = null //Số tiền còn phải thanh toán
-                        feeStatus = 1 //trạng thái thanh toán theo danh mục trạng thái thanh toán
+                        feeStatus = 1 //trạng thái xuất hóa đơn, 0: chưa - 1: đã
                         feeRefDoc =
                             null //tham chiếu: trường hợp dịch vụ bị hủy thì tham chiếu là id phiếu hủy, trường hợp là miễn giảm thì là id miễn giảm, trường hợp giảm xong hủy thì id cuối cùng là id hủy.
                         usageStatus = 0 //trạng thái thực hiện dịch vụ: 0: chưa thực hiện, 1 : Đã thực hiện
@@ -177,4 +185,25 @@ class FeeService(
     fun search(search: TransactionHistorySearchModel?, pageable: Pageable): Page<FeeResponseSearchDataModel> {
         return feeRepository.search(search, pageable)
     }
+
+    @Transactional
+    fun cancelFee(feeId: Long?): Fee {
+        try {
+            if (feeId == null) {
+                throw IllegalArgumentException("feeId không được null")
+            }
+
+            val fee = feeRepository.findById(feeId).orElseThrow {
+                IllegalArgumentException("Không tìm thấy phiếu thu với ID: $feeId")
+            }
+
+            fee.isCancel = true
+            return feeRepository.save(fee)
+
+        } catch (e: Exception) {
+            logger.error("Lỗi khi cập nhật trạng thái hủy phiếu thu: ", e)
+            throw e
+        }
+    }
+
 }

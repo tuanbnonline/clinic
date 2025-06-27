@@ -13,6 +13,7 @@ interface FeeDetailResponse {
     val feeId: Long?
     val serviceName: String?
     val serviceId: Long?
+    val intoMoney: BigDecimal?
 }
 
 interface FeeResponseSearchDataModel {

@@ -13,6 +13,7 @@ interface RegisterServiceResponse {
     val discount: BigDecimal?
     val costAfter: BigDecimal?
     val status: Long?
+    val feeStatus: Long?
     val registerId: Long?
     val patientId: Long?
     val registerCode: String?

@@ -14,8 +14,8 @@ class FeeController(
 ) {
 
     @GetMapping("/{registerId}/rs-payment")
-    fun getLstRegisterServiceByPatientId(@PathVariable registerId: Long, pageable: Pageable): BaseResponse {
-        return BaseResponse(feeService.getLstRSByPatientIdAndRegisterId(registerId, pageable))
+    fun getLstRegisterServiceByRegisterId(@PathVariable registerId: Long, statusPayment: Boolean, pageable: Pageable): BaseResponse {
+        return BaseResponse(feeService.getLstRSByRegisterId(registerId, statusPayment, pageable))
     }
 
     @PostMapping("")

@@ -11,15 +11,18 @@ interface FeeDetailRepository : JpaRepository<HmsFeeDetail, Long> {
 
     @Query(
         """
-SELECT hfd.id     AS feeDetailId,
-       hfd.fee_id AS feeId,
-       sc.name    AS serviceName,
-       sc.id      AS serviceId
+SELECT hfd.id                   AS feeDetailId,
+       hfd.fee_id               AS feeId,
+       sc.name                  AS serviceName,
+       sc.id                    AS serviceId,
+       hrs.price * hrs.quantity AS intoMoney
 FROM hms.hms_fee_detail hfd
-         LEFT JOIN system.sys_category sc ON hfd.fee_item_id = sc.id
+
+LEFT JOIN hms.his_register_service hrs ON hfd.fee_item_id = hrs.id
+LEFT JOIN system.sys_category sc ON hrs.service_id = sc.id
 WHERE hfd.is_deleted = FALSE
   AND hfd.is_active = TRUE
-  AND hfd.fee_id = :feeId
+  AND hfd.fee_id = :feeId;
     """, nativeQuery = true
     )
     fun findByFeeId(feeId: Long): List<FeeDetailResponse>
