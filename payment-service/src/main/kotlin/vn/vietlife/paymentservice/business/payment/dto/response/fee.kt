@@ -22,13 +22,11 @@ interface FeeResponseSearchDataModel {
     val customerName: String?
     val yearOfBirth: String?
     val patientId: Long?
-    val feeDate: LocalDate?
-    val feeType: String?
-    val feePaymentTotal: BigDecimal?
-    val feeNumber: String?
-    val employee: String?
-    val registerId: Long?
-    val feeId: Long?
+    val transactionDate: LocalDate?
+    val transactionType: String?
+    val amount: BigDecimal?
+    val profileCode: String?
+    val employeeName: String?
 }
 
 interface RegisterCompletePaymentSearchDataModel {

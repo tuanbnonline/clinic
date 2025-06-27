@@ -76,50 +76,374 @@ WHERE hf.is_deleted = FALSE
     )
     fun findByRegisterId(registerId: Long): List<FeeResponse>
 
+//    @Query(
+//        value = """
+//        SELECT
+//            t.customerCode,
+//            t.registerCode,
+//            t.customerName,
+//            t.yearOfBirth,
+//            t.transactionDate,
+//            t.transactionType,
+//            t.amount,
+//            t.profileCode,
+//            t.employeeName,
+//            t.source_table
+//        FROM (
+//            -- BẮT ĐẦU CÁC UNION ALL Ở ĐÂY
+//            SELECT hp.code AS customerCode,
+//                   hr.code AS registerCode,
+//                   hp.full_name AS customerName,
+//                   hp.year_of_birth AS yearOfBirth,
+//                   f.fee_date AS transactionDate,
+//                   CASE
+//                       WHEN f.fee_type = 0 THEN 'Thu dịch vụ chỉ định'
+//                       WHEN f.fee_type = 1 THEN 'Tạm ứng'
+//                       WHEN f.fee_type = 2 THEN 'Hoàn trả'
+//                       WHEN f.fee_type = 3 THEN 'Thu gói'
+//                       WHEN f.fee_type = 4 THEN 'Thu thuốc'
+//                       ELSE 'Không xác định'
+//                   END AS transactionType,
+//                   f.fee_payment_total AS amount,
+//                   f.fee_number AS profileCode,
+//                   se.full_name AS employeeName,
+//                   'hms_fee' AS source_table
+//            FROM hms.hms_fee f
+//                     LEFT JOIN hms.his_register hr ON f.register_id = hr.id AND hr.is_active = TRUE AND hr.is_deleted = FALSE
+//                     LEFT JOIN hms.his_patient hp ON f.pid = hp.id AND hp.is_deleted = FALSE
+//                     LEFT JOIN system.sys_employee se ON f.fee_emp = se.id
+//            WHERE f.is_active = TRUE AND f.is_deleted = FALSE
+//
+//            UNION ALL
+//
+//            SELECT hp.code, hr.code, hp.full_name, hp.year_of_birth,
+//                   fa.fee_advance_time, 'Tạm ứng',
+//                   fa.fee_advance, fa.advance_no, se.full_name, 'hms_fee_advance'
+//            FROM hms.hms_fee_advance fa
+//                     LEFT JOIN hms.his_register hr ON fa.register_id = hr.id AND hr.is_active = TRUE AND hr.is_deleted = FALSE
+//                     LEFT JOIN hms.his_patient hp ON fa.patient_id = hp.id AND hp.is_deleted = FALSE
+//                     LEFT JOIN system.sys_employee se ON fa.employee_id = se.id
+//            WHERE fa.is_active = TRUE AND fa.is_deleted = FALSE
+//
+//            UNION ALL
+//
+//            SELECT hp.code, hr.code, hp.full_name, hp.year_of_birth,
+//                   fr.fee_return_time, sc.name,
+//                   fr.fee_return, fr.return_no, se.full_name, 'hms_fee_return'
+//            FROM hms.hms_fee_return fr
+//                     LEFT JOIN hms.his_register hr ON fr.register_id = hr.id AND hr.is_active = TRUE AND hr.is_deleted = FALSE
+//                     LEFT JOIN hms.his_patient hp ON fr.patient_id = hp.id AND hp.is_deleted = FALSE
+//                     LEFT JOIN system.sys_employee se ON fr.employee_id = se.id
+//                     LEFT JOIN system.sys_category sc ON fr.type_return = sc.id
+//            WHERE fr.is_active = TRUE AND fr.is_deleted = FALSE
+//
+//            UNION ALL
+//
+//            SELECT CASE WHEN fe.type = 0 THEN hp.code ELSE NULL END,
+//                   NULL,
+//                   CASE WHEN fe.type = 0 THEN hp.full_name ELSE NULL END,
+//                   CASE WHEN fe.type = 0 THEN hp.year_of_birth ELSE NULL END,
+//                   fe.date,
+//                   CASE
+//                       WHEN fe.type = 0 THEN 'Chi cho bệnh nhân'
+//                       WHEN fe.type = 1 THEN 'Chi nội bộ'
+//                       WHEN fe.type = 2 THEN 'Chi khác'
+//                       ELSE 'Không xác định'
+//                   END,
+//                   fe.total, fe.code, se.full_name, 'hms_fee_expense'
+//            FROM hms.hms_fee_expense fe
+//                     LEFT JOIN hms.his_patient hp ON fe.type = 0 AND fe.received_id = hp.id AND hp.is_deleted = FALSE
+//                     LEFT JOIN system.sys_employee se ON fe.employee = se.id
+//            WHERE fe.is_active = TRUE AND fe.is_deleted = FALSE
+//
+//            UNION ALL
+//
+//            SELECT CASE WHEN fc.type = 0 THEN hp.code ELSE NULL END,
+//                   NULL,
+//                   CASE WHEN fc.type = 0 THEN hp.full_name ELSE NULL END,
+//                   CASE WHEN fc.type = 0 THEN hp.year_of_birth ELSE NULL END,
+//                   fc.date,
+//                   CASE
+//                       WHEN fc.type = 0 THEN 'Thu từ bệnh nhân'
+//                       WHEN fc.type = 1 THEN 'Thu từ nội bộ'
+//                       WHEN fc.type = 2 THEN 'Thu khác'
+//                       ELSE 'Không xác định'
+//                   END,
+//                   fc.total, fc.code, se.full_name, 'hms_fee_cash_other'
+//            FROM hms.hms_fee_cash_other fc
+//                     LEFT JOIN hms.his_patient hp ON fc.type = 0 AND fc.payer_id = hp.id AND hp.is_deleted = FALSE
+//                     LEFT JOIN system.sys_employee se ON fc.employee = se.id
+//            WHERE fc.is_active = TRUE AND fc.is_deleted = FALSE
+//        ) AS t
+//        WHERE 1=1
+//            AND
+//                (coalesce(:#{#searchModel.customerCode}, null) is null or lower(t.customerCode) like concat('%',lower(:#{#searchModel.customerCode}),'%'))
+//            AND
+//                (coalesce(:#{#searchModel.registerCode}, null) is null or lower(t.registerCode) like concat('%',lower(:#{#searchModel.registerCode}),'%'))
+//            AND
+//                (coalesce(:#{#searchModel.customerName}, null) is null or lower(t.customerName) like concat('%',lower(:#{#searchModel.customerName}),'%'));
+//        """,
+//        nativeQuery = true
+//    )
+//    fun search(searchModel: TransactionHistorySearchModel?, pageable: Pageable): Page<FeeResponseSearchDataModel>
+
     @Query(
         value = """
-        SELECT hp.code              AS customerCode,
-       hr.code              AS registerCode,
-       hp.full_name         AS customerName,
-       hp.year_of_birth     AS yearOfBirth,
-       hp.id                AS patientId,
-       hf.fee_date          AS feeDate,
-       hf.fee_type          AS feeType,
-       hf.fee_payment_total AS feePaymentTotal,
-       hf.fee_number        AS feeNumber,
-       hr.id                AS registerId,
-       hf.id                AS feeId
+            SELECT 
+                t.customerCode,
+                t.registerCode,
+                t.customerName,
+                t.yearOfBirth,
+                t.transactionDate,
+                t.transactionType,
+                t.amount,
+                t.profileCode,
+                t.employeeName,
+                t.source_table
+            FROM (
+                -- hms_fee
+                SELECT 
+                    hp.code             AS customerCode,
+                    hr.code             AS registerCode,
+                    hp.full_name        AS customerName,
+                    hp.year_of_birth    AS yearOfBirth,
+                    f.fee_date          AS transactionDate,
+                    CASE
+                        WHEN f.fee_type = 0 THEN 'Thu dịch vụ chỉ định'
+                        WHEN f.fee_type = 1 THEN 'Tạm ứng'
+                        WHEN f.fee_type = 2 THEN 'Hoàn trả'
+                        WHEN f.fee_type = 3 THEN 'Thu gói'
+                        WHEN f.fee_type = 4 THEN 'Thu thuốc'
+                        ELSE 'Không xác định'
+                    END                 AS transactionType,
+                    f.fee_payment_total AS amount,
+                    f.fee_number        AS profileCode,
+                    se.full_name        AS employeeName,
+                    'hms_fee'           AS source_table
+                FROM hms.hms_fee f
+                LEFT JOIN hms.his_register hr ON f.register_id = hr.id AND hr.is_active = TRUE AND hr.is_deleted = FALSE
+                LEFT JOIN hms.his_patient hp ON f.pid = hp.id AND hp.is_deleted = FALSE
+                LEFT JOIN system.sys_employee se ON f.fee_emp = se.id
 
-FROM hms.hms_fee hf
-         LEFT JOIN hms.his_register hr ON hf.register_id = hr.id
-         LEFT JOIN hms.his_patient hp ON hr.patient_id = hp.id
+                WHERE f.is_active = TRUE AND f.is_deleted = FALSE
 
-WHERE hf.is_active = TRUE
-  AND hf.is_deleted = FALSE
-  AND hr.is_active = TRUE
-  AND hr.is_deleted = FALSE
-  AND hp.is_deleted = FALSE
-  AND
-(coalesce(:#{#searchModel.customerCode}, null) is null or lower(hp.code) like concat('%',lower(:#{#searchModel.customerCode}),'%'))
-AND
-(coalesce(:#{#searchModel.registerCode}, null) is null or lower(hr.code) like concat('%',lower(:#{#searchModel.registerCode}),'%'))
-AND
-(coalesce(:#{#searchModel.customerName}, null) is null or lower(hp.full_name) like concat('%',lower(:#{#searchModel.customerName}),'%'))
-AND
-(coalesce(:#{#searchModel.acceptFromDate}, null) IS NULL OR hr.register_date >= TO_TIMESTAMP(:#{#searchModel.acceptFromDate}, 'YYYY-MM-DD HH24:MI:SS'))
-AND
-(coalesce(:#{#searchModel.acceptToDate}, null) IS NULL OR hr.register_date <= TO_TIMESTAMP(:#{#searchModel.acceptToDate}, 'YYYY-MM-DD HH24:MI:SS')) 
-AND (coalesce(:#{#searchModel.registerTypeId}, null) IS NULL OR hf.register_type_id = :#{#searchModel.registerTypeId})
-AND (coalesce(:#{#searchModel.paymentMethodId}, null) IS NULL OR hf.fee_payment_method_id = :#{#searchModel.paymentMethodId})
-AND
-(coalesce(:#{#searchModel.transactionFromDate}, null) IS NULL OR hf.created_at >= TO_TIMESTAMP(:#{#searchModel.transactionFromDate}, 'YYYY-MM-DD HH24:MI:SS'))
-AND
-(coalesce(:#{#searchModel.transactionToDate}, null) IS NULL OR hf.created_at <= TO_TIMESTAMP(:#{#searchModel.transactionToDate}, 'YYYY-MM-DD HH24:MI:SS')) 
-ORDER BY feeId DESC;
-    """,
+                UNION ALL
+
+                -- hms_fee_advance
+                SELECT 
+                    hp.code, hr.code, hp.full_name, hp.year_of_birth,
+                    fa.fee_advance_time,
+                    'Tạm ứng',
+                    fa.fee_advance,
+                    fa.advance_no,
+                    se.full_name,
+                    'hms_fee_advance'
+                FROM hms.hms_fee_advance fa
+                LEFT JOIN hms.his_register hr ON fa.register_id = hr.id AND hr.is_active = TRUE AND hr.is_deleted = FALSE
+                LEFT JOIN hms.his_patient hp ON fa.patient_id = hp.id AND hp.is_deleted = FALSE
+                LEFT JOIN system.sys_employee se ON fa.employee_id = se.id
+                WHERE fa.is_active = TRUE AND fa.is_deleted = FALSE
+
+                UNION ALL
+
+                -- hms_fee_return
+                SELECT 
+                    hp.code, hr.code, hp.full_name, hp.year_of_birth,
+                    fr.fee_return_time,
+                    sc.name,
+                    fr.fee_return,
+                    fr.return_no,
+                    se.full_name,
+                    'hms_fee_return'
+                FROM hms.hms_fee_return fr
+                LEFT JOIN hms.his_register hr ON fr.register_id = hr.id AND hr.is_active = TRUE AND hr.is_deleted = FALSE
+                LEFT JOIN hms.his_patient hp ON fr.patient_id = hp.id AND hp.is_deleted = FALSE
+                LEFT JOIN system.sys_employee se ON fr.employee_id = se.id
+                LEFT JOIN system.sys_category sc ON fr.type_return = sc.id
+                WHERE fr.is_active = TRUE AND fr.is_deleted = FALSE
+
+                UNION ALL
+
+                -- hms_fee_expense
+                SELECT 
+                    CASE WHEN fe.type = 0 THEN hp.code ELSE NULL END,
+                    NULL,
+                    CASE WHEN fe.type = 0 THEN hp.full_name ELSE NULL END,
+                    CASE WHEN fe.type = 0 THEN hp.year_of_birth ELSE NULL END,
+                    fe.date,
+                    CASE
+                        WHEN fe.type = 0 THEN 'Chi cho bệnh nhân'
+                        WHEN fe.type = 1 THEN 'Chi nội bộ'
+                        WHEN fe.type = 2 THEN 'Chi khác'
+                        ELSE 'Không xác định'
+                    END,
+                    fe.total,
+                    fe.code,
+                    se.full_name,
+                    'hms_fee_expense'
+                FROM hms.hms_fee_expense fe
+                LEFT JOIN hms.his_patient hp ON fe.type = 0 AND fe.received_id = hp.id AND hp.is_deleted = FALSE
+                LEFT JOIN system.sys_employee se ON fe.employee = se.id
+                WHERE fe.is_active = TRUE AND fe.is_deleted = FALSE
+
+                UNION ALL
+
+                -- hms_fee_cash_other
+                SELECT 
+                    CASE WHEN fc.type = 0 THEN hp.code ELSE NULL END,
+                    NULL,
+                    CASE WHEN fc.type = 0 THEN hp.full_name ELSE NULL END,
+                    CASE WHEN fc.type = 0 THEN hp.year_of_birth ELSE NULL END,
+                    fc.date,
+                    CASE
+                        WHEN fc.type = 0 THEN 'Thu từ bệnh nhân'
+                        WHEN fc.type = 1 THEN 'Thu từ nội bộ'
+                        WHEN fc.type = 2 THEN 'Thu khác'
+                        ELSE 'Không xác định'
+                    END,
+                    fc.total,
+                    fc.code,
+                    se.full_name,
+                    'hms_fee_cash_other'
+                FROM hms.hms_fee_cash_other fc
+                LEFT JOIN hms.his_patient hp ON fc.type = 0 AND fc.payer_id = hp.id AND hp.is_deleted = FALSE
+                LEFT JOIN system.sys_employee se ON fc.employee = se.id
+                WHERE fc.is_active = TRUE AND fc.is_deleted = FALSE
+            ) t
+            WHERE 1 = 1
+            AND
+                (coalesce(:#{#searchModel.customerCode}, null) is null or lower(t.customerCode) like concat('%',lower(:#{#searchModel.customerCode}),'%'))
+            AND
+                (coalesce(:#{#searchModel.registerCode}, null) is null or lower(t.registerCode) like concat('%',lower(:#{#searchModel.registerCode}),'%'))
+            AND
+                (coalesce(:#{#searchModel.customerName}, null) is null or lower(t.customerName) like concat('%',lower(:#{#searchModel.customerName}),'%'))
+        """,
+        countQuery = """
+            SELECT COUNT(1)
+            FROM (
+                -- hms_fee
+                SELECT 
+                    hp.code             AS customerCode,
+                    hr.code             AS registerCode,
+                    hp.full_name        AS customerName,
+                    hp.year_of_birth    AS yearOfBirth,
+                    f.fee_date          AS transactionDate,
+                    CASE
+                        WHEN f.fee_type = 0 THEN 'Thu dịch vụ chỉ định'
+                        WHEN f.fee_type = 1 THEN 'Tạm ứng'
+                        WHEN f.fee_type = 2 THEN 'Hoàn trả'
+                        WHEN f.fee_type = 3 THEN 'Thu gói'
+                        WHEN f.fee_type = 4 THEN 'Thu thuốc'
+                        ELSE 'Không xác định'
+                    END                 AS transactionType,
+                    f.fee_payment_total AS amount,
+                    f.fee_number        AS profileCode,
+                    se.full_name        AS employeeName,
+                    'hms_fee'           AS source_table
+                FROM hms.hms_fee f
+                LEFT JOIN hms.his_register hr ON f.register_id = hr.id AND hr.is_active = TRUE AND hr.is_deleted = FALSE
+                LEFT JOIN hms.his_patient hp ON f.pid = hp.id AND hp.is_deleted = FALSE
+                LEFT JOIN system.sys_employee se ON f.fee_emp = se.id
+
+                WHERE f.is_active = TRUE AND f.is_deleted = FALSE
+
+                UNION ALL
+
+                -- hms_fee_advance
+                SELECT 
+                    hp.code, hr.code, hp.full_name, hp.year_of_birth,
+                    fa.fee_advance_time,
+                    'Tạm ứng',
+                    fa.fee_advance,
+                    fa.advance_no,
+                    se.full_name,
+                    'hms_fee_advance'
+                FROM hms.hms_fee_advance fa
+                LEFT JOIN hms.his_register hr ON fa.register_id = hr.id AND hr.is_active = TRUE AND hr.is_deleted = FALSE
+                LEFT JOIN hms.his_patient hp ON fa.patient_id = hp.id AND hp.is_deleted = FALSE
+                LEFT JOIN system.sys_employee se ON fa.employee_id = se.id
+                WHERE fa.is_active = TRUE AND fa.is_deleted = FALSE
+
+                UNION ALL
+
+                -- hms_fee_return
+                SELECT 
+                    hp.code, hr.code, hp.full_name, hp.year_of_birth,
+                    fr.fee_return_time,
+                    sc.name,
+                    fr.fee_return,
+                    fr.return_no,
+                    se.full_name,
+                    'hms_fee_return'
+                FROM hms.hms_fee_return fr
+                LEFT JOIN hms.his_register hr ON fr.register_id = hr.id AND hr.is_active = TRUE AND hr.is_deleted = FALSE
+                LEFT JOIN hms.his_patient hp ON fr.patient_id = hp.id AND hp.is_deleted = FALSE
+                LEFT JOIN system.sys_employee se ON fr.employee_id = se.id
+                LEFT JOIN system.sys_category sc ON fr.type_return = sc.id
+                WHERE fr.is_active = TRUE AND fr.is_deleted = FALSE
+
+                UNION ALL
+
+                -- hms_fee_expense
+                SELECT 
+                    CASE WHEN fe.type = 0 THEN hp.code ELSE NULL END,
+                    NULL,
+                    CASE WHEN fe.type = 0 THEN hp.full_name ELSE NULL END,
+                    CASE WHEN fe.type = 0 THEN hp.year_of_birth ELSE NULL END,
+                    fe.date,
+                    CASE
+                        WHEN fe.type = 0 THEN 'Chi cho bệnh nhân'
+                        WHEN fe.type = 1 THEN 'Chi nội bộ'
+                        WHEN fe.type = 2 THEN 'Chi khác'
+                        ELSE 'Không xác định'
+                    END,
+                    fe.total,
+                    fe.code,
+                    se.full_name,
+                    'hms_fee_expense'
+                FROM hms.hms_fee_expense fe
+                LEFT JOIN hms.his_patient hp ON fe.type = 0 AND fe.received_id = hp.id AND hp.is_deleted = FALSE
+                LEFT JOIN system.sys_employee se ON fe.employee = se.id
+                WHERE fe.is_active = TRUE AND fe.is_deleted = FALSE
+
+                UNION ALL
+
+                -- hms_fee_cash_other
+                SELECT 
+                    CASE WHEN fc.type = 0 THEN hp.code ELSE NULL END,
+                    NULL,
+                    CASE WHEN fc.type = 0 THEN hp.full_name ELSE NULL END,
+                    CASE WHEN fc.type = 0 THEN hp.year_of_birth ELSE NULL END,
+                    fc.date,
+                    CASE
+                        WHEN fc.type = 0 THEN 'Thu từ bệnh nhân'
+                        WHEN fc.type = 1 THEN 'Thu từ nội bộ'
+                        WHEN fc.type = 2 THEN 'Thu khác'
+                        ELSE 'Không xác định'
+                    END,
+                    fc.total,
+                    fc.code,
+                    se.full_name,
+                    'hms_fee_cash_other'
+                FROM hms.hms_fee_cash_other fc
+                LEFT JOIN hms.his_patient hp ON fc.type = 0 AND fc.payer_id = hp.id AND hp.is_deleted = FALSE
+                LEFT JOIN system.sys_employee se ON fc.employee = se.id
+                WHERE fc.is_active = TRUE AND fc.is_deleted = FALSE
+            ) t
+            WHERE 1 = 1
+                      AND
+                (coalesce(:#{#searchModel.customerCode}, null) is null or lower(t.customerCode) like concat('%',lower(:#{#searchModel.customerCode}),'%'))
+            AND
+                (coalesce(:#{#searchModel.registerCode}, null) is null or lower(t.registerCode) like concat('%',lower(:#{#searchModel.registerCode}),'%'))
+            AND
+                (coalesce(:#{#searchModel.customerName}, null) is null or lower(t.customerName) like concat('%',lower(:#{#searchModel.customerName}),'%'))
+        """,
         nativeQuery = true
     )
-    fun search(searchModel: TransactionHistorySearchModel?, pageable: Pageable): Page<FeeResponseSearchDataModel>
+    fun searchTransactionHistory(
+        searchModel: TransactionHistorySearchModel?,
+        pageable: Pageable
+    ): Page<FeeResponseSearchDataModel>
 
     override fun findById(id: Long): Optional<Fee>
 
@@ -153,8 +477,8 @@ WHERE hf.is_active = TRUE
        lower(hr.code) like concat('%', lower(:#{#searchModel.registerCode}), '%'))
   AND (coalesce(:#{#searchModel.customerName}, null) is null or
        lower(hp.full_name) like concat('%', lower(:#{#searchModel.customerName}), '%'))
-  AND (coalesce(:#{#searchModel.paymentFromDate}, null) IS NULL OR hf.fee_time >= TO_TIMESTAMP(:#{#searchModel.paymentFromDate}, 'YYYY-MM-DD HH24:MI:SS'))
-  AND (coalesce(:#{#searchModel.paymentToDate}, null) IS NULL OR hf.fee_time <= TO_TIMESTAMP(:#{#searchModel.paymentToDate}, 'YYYY-MM-DD HH24:MI:SS'))
+  AND (coalesce(:#{#searchModel.paymentFromDate}, null) IS NULL OR hf.fee_payment_time >= TO_TIMESTAMP(:#{#searchModel.paymentFromDate}, 'YYYY-MM-DD HH24:MI:SS'))
+  AND (coalesce(:#{#searchModel.paymentToDate}, null) IS NULL OR hf.fee_payment_time <= TO_TIMESTAMP(:#{#searchModel.paymentToDate}, 'YYYY-MM-DD HH24:MI:SS'))
   AND (coalesce(:#{#searchModel.registerType}, null) IS NULL OR hf.register_type_id = :#{#searchModel.registerType})
 AND (coalesce(:#{#searchModel.feeEmp}, null) IS NULL OR hf.fee_emp = :#{#searchModel.feeEmp})
 

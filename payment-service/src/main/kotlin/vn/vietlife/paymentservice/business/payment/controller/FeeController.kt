@@ -31,11 +31,11 @@ class FeeController(
         return BaseResponse(feeService.getLstFee(registerId))
     }
 
-    @GetMapping("")
+    @GetMapping("/transaction-history")
     fun search(
         search: TransactionHistorySearchModel?, pageable: Pageable
     ): BaseResponse {
-        return BaseResponse(feeService.search(search, pageable))
+        return BaseResponse(feeService.searchTransactionHistory(search, pageable))
     }
 
     @GetMapping("/fee-complete")

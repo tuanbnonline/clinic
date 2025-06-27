@@ -186,8 +186,11 @@ class FeeService(
         return feeRepository.findByRegisterId(registerId)
     }
 
-    fun search(search: TransactionHistorySearchModel?, pageable: Pageable): Page<FeeResponseSearchDataModel> {
-        return feeRepository.search(search, pageable)
+    fun searchTransactionHistory(
+        search: TransactionHistorySearchModel?,
+        pageable: Pageable
+    ): Page<FeeResponseSearchDataModel> {
+        return feeRepository.searchTransactionHistory(search, pageable)
     }
 
     @Transactional
