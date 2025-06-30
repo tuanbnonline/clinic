@@ -64,7 +64,7 @@ interface FeeDiscountRepository : JpaRepository<HmsFeeDiscount, Long> {
             system.sys_service ss ON hrs.service_id = ss.id
         LEFT JOIN
             system.sys_category sc ON hrs.type_price_id = sc.id
-        WHERE hp.id = :patientId
+        WHERE hrs.register_id = :registerId
             and hp.is_deleted = false
             and hp.is_active = true
             and hrs.is_combo = false
@@ -72,7 +72,7 @@ interface FeeDiscountRepository : JpaRepository<HmsFeeDiscount, Long> {
             and hrs.is_deleted = false
     """, nativeQuery = true
     )
-    fun getLstRegisterServiceByPatientId(patientId: Long): List<RegisterServiceDTO>
+    fun getLstRegisterServiceByRegisterId(registerId: Long): List<RegisterServiceDTO>
 
     @Query(
         """

@@ -477,8 +477,6 @@ WHERE hf.is_active = TRUE
        lower(hr.code) like concat('%', lower(:#{#searchModel.registerCode}), '%'))
   AND (coalesce(:#{#searchModel.customerName}, null) is null or
        lower(hp.full_name) like concat('%', lower(:#{#searchModel.customerName}), '%'))
-  AND (coalesce(:#{#searchModel.paymentFromDate}, null) IS NULL OR hf.fee_payment_time >= TO_TIMESTAMP(:#{#searchModel.paymentFromDate}, 'YYYY-MM-DD HH24:MI:SS'))
-  AND (coalesce(:#{#searchModel.paymentToDate}, null) IS NULL OR hf.fee_payment_time <= TO_TIMESTAMP(:#{#searchModel.paymentToDate}, 'YYYY-MM-DD HH24:MI:SS'))
   AND (coalesce(:#{#searchModel.registerType}, null) IS NULL OR hf.register_type_id = :#{#searchModel.registerType})
 AND (coalesce(:#{#searchModel.feeEmp}, null) IS NULL OR hf.fee_emp = :#{#searchModel.feeEmp})
 

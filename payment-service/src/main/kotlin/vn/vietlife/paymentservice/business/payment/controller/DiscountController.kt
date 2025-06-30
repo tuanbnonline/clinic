@@ -21,14 +21,14 @@ class DiscountController(
         return BaseResponse(feeDiscountService.createFeeDiscount(feeDiscountRequestDTO))
     }
 
-    @GetMapping("{patientId}")
-    fun getLstFeeDiscountByPatientId(@PathVariable patientId: Long, pageable: Pageable): BaseResponse {
-        return BaseResponse(feeDiscountService.getLstFeeDiscountByPatientId(patientId, pageable))
+    @GetMapping("{registerId}")
+    fun getLstFeeDiscountByRegisterId(@PathVariable registerId: Long, pageable: Pageable): BaseResponse {
+        return BaseResponse(feeDiscountService.getLstFeeDiscountByRegisterId(registerId, pageable))
     }
 
-    @GetMapping("/{patientId}/register-service")
-    fun getLstRegisterServiceByPatientId(@PathVariable patientId: Long): BaseResponse {
-        return BaseResponse(feeDiscountService.getLstRegisterServiceByPatientId(patientId))
+    @GetMapping("/{registerId}/register-service")
+    fun getLstRegisterServiceByPatientId(@PathVariable registerId: Long): BaseResponse {
+        return BaseResponse(feeDiscountService.getLstRegisterServiceByRegisterId(registerId))
     }
 
     @PostMapping("/save-list-fee-discount")

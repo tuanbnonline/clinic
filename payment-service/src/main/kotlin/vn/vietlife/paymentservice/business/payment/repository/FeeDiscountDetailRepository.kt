@@ -9,7 +9,7 @@ import vn.vietlife.paymentservice.business.payment.dto.response.FeeDiscountRespo
 import vn.vietlife.paymentservice.business.payment.entity.HmsFeeDiscountDetail
 
 @Repository
-interface FeeDiscountDetailRepository : JpaRepository<HmsFeeDiscountDetail, Long>  {
+interface FeeDiscountDetailRepository : JpaRepository<HmsFeeDiscountDetail, Long> {
 
     @Query(
         """
@@ -26,8 +26,8 @@ interface FeeDiscountDetailRepository : JpaRepository<HmsFeeDiscountDetail, Long
         FROM hms.hms_fee_discount fd
         LEFT JOIN
                 hms.hms_fee_discount_detail fdd ON fd.id = fdd.discount_id
-        WHERE fd.patient_id = :patientId
+        WHERE fd.register_id = :registerId
     """, nativeQuery = true
     )
-    fun getLstFeeDiscountByPatientId(patientId: Long, pageable: Pageable): Page<FeeDiscountResponseDTO>
+    fun getLstFeeDiscountByRegisterId(registerId: Long, pageable: Pageable): Page<FeeDiscountResponseDTO>
 }
