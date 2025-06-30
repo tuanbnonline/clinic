@@ -16,3 +16,13 @@ class StorageUserNotFoundException(code: String, message: String, data: Any? = n
     StorageUserException(code, message, data) {
     override fun getResponseCode(): ResponseCode = ResponseCode.ADMIN_NOT_FOUND
 }
+
+class StorageUserManagerRoleException(code: String, message: String, data: Any? = null) :
+    StorageUserException(code, message, data) {
+    override fun getResponseCode(): ResponseCode = ResponseCode.ADMIN_PRECONDITION_FAILED
+}
+
+class StorageUserExistsRoleException(code: String, message: String, data: Any? = null) :
+    StorageUserException(code, message, data) {
+    override fun getResponseCode(): ResponseCode = ResponseCode.ADMIN_PRECONDITION_FAILED
+}

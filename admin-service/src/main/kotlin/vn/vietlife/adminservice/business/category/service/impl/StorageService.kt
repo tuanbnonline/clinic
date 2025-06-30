@@ -24,4 +24,21 @@ class StorageService(
         }
         return true
     }
+
+    fun patchStorage(storageId: Long, body: Storage): Storage {
+        //TODO: check code unique here
+
+        return findById(storageId).apply {
+            code = body.code
+            name = body.name
+            departmentId = body.departmentId
+            storageType = body.storageType
+            areaId = body.areaId
+            scope = body.scope
+            description = body.description
+            isActive = body.isActive
+        }.run {
+            repository.save(this)
+        }
+    }
 }

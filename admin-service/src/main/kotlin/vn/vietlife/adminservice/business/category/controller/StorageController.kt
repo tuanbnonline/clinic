@@ -6,7 +6,9 @@ import vn.vietlife.adminservice.business.category.dto.request.SearchStorageNormR
 import vn.vietlife.adminservice.business.category.dto.request.SearchStorageUserRequest
 import vn.vietlife.adminservice.business.category.dto.request.StorageNormData
 import vn.vietlife.adminservice.business.category.dto.request.StorageUserData
+import vn.vietlife.adminservice.business.category.entity.Storage
 import vn.vietlife.adminservice.business.category.service.impl.StorageNormService
+import vn.vietlife.adminservice.business.category.service.impl.StorageService
 import vn.vietlife.adminservice.business.category.service.impl.StorageUserService
 import vn.vietlife.adminservice.constant.ENDPOINT_PREFIX
 import vn.vietlife.utils.payload.BaseResponse
@@ -16,6 +18,7 @@ import vn.vietlife.utils.payload.BaseResponse
 class StorageController(
     private val storageUserService: StorageUserService,
     private val storageNormService: StorageNormService,
+    private val storageService: StorageService,
 ) {
 
     @GetMapping("/storage-users")
@@ -46,5 +49,15 @@ class StorageController(
     @DeleteMapping("/{storageId}/storage-norms/{id}")
     fun deleteStorageNorm(@PathVariable id: Long, @PathVariable storageId: Long): BaseResponse {
         return BaseResponse(storageNormService.deleteById(id))
+    }
+
+    @PatchMapping("/{storageId}")
+    fun patchStorage(@PathVariable storageId: Long, @RequestBody body: Storage): BaseResponse {
+        return BaseResponse(storageService.patchStorage(storageId, body))
+    }
+
+    @GetMapping("/{storageId}")
+    fun getStorage(@PathVariable storageId: Long): BaseResponse {
+        return BaseResponse(storageService.findById(storageId))
     }
 }

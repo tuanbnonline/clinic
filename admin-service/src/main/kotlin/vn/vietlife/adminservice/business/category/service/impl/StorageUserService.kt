@@ -8,8 +8,11 @@ import vn.vietlife.adminservice.business.category.dto.request.SearchStorageUserR
 import vn.vietlife.adminservice.business.category.dto.request.StorageUserData
 import vn.vietlife.adminservice.business.category.dto.response.StorageUserResponse
 import vn.vietlife.adminservice.business.category.entity.StorageUser
+import vn.vietlife.adminservice.business.category.exception.StorageUserExistsRoleException
+import vn.vietlife.adminservice.business.category.exception.StorageUserManagerRoleException
 import vn.vietlife.adminservice.business.category.exception.StorageUserNotFoundException
 import vn.vietlife.adminservice.business.category.repository.StorageUserRepository
+import vn.vietlife.adminservice.constant.StorageRole
 
 @Service
 @Transactional
@@ -19,6 +22,16 @@ class StorageUserService(
 
     fun saveStorageUser(request: StorageUserData, storageId: Long): StorageUser {
 //        deleteAllByIds(request.deletedIds)
+        if (storageUserRepository.existsByUserIdAndStorageIdAndIsActive(request.userId, storageId)) {
+            throw StorageUserExistsRoleException("userExistRole", "user role already exists")
+        }
+
+        if (request.storageRole == StorageRole.MANAGER &&
+            storageUserRepository.existsByStorageIdAndStorageRoleAndIsActive(storageId, StorageRole.MANAGER)
+        ) {
+            throw StorageUserManagerRoleException("duplicateManagerRole", "Manager role already exists")
+        }
+        //Ktra 1 code kho chi co 1 nguoi quan ly
         return storageUserRepository.save(
             StorageUser(
                 storageUserData = request,

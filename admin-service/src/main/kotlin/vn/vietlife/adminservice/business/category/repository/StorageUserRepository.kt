@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Query
 import vn.vietlife.adminservice.business.category.dto.request.SearchStorageUserRequest
 import vn.vietlife.adminservice.business.category.dto.response.StorageUserResponse
 import vn.vietlife.adminservice.business.category.entity.StorageUser
+import vn.vietlife.adminservice.constant.StorageRole
 
 interface StorageUserRepository : JpaRepository<StorageUser, Long> {
     fun findByIdAndIsActiveAndIsDeleted(
@@ -32,5 +33,12 @@ interface StorageUserRepository : JpaRepository<StorageUser, Long> {
     """
     )
     fun search(search: SearchStorageUserRequest, pageable: Pageable): Page<StorageUserResponse>
+    fun existsByStorageIdAndStorageRoleAndIsActive(
+        storageId: Long,
+        storageRole: StorageRole,
+        isActive: Boolean = true
+    ): Boolean
+
+    fun existsByUserIdAndStorageIdAndIsActive(userId: Long, storageId: Long, isActive: Boolean = true): Boolean
 
 }
