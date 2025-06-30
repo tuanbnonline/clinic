@@ -11,7 +11,7 @@ data class RegisterCompletePaymentSearchModel(
     val dateOfBirth: LocalDate? = null,
     val paymentFromDate: String?,
     val paymentToDate: String?,
-    val registerType: Long?,
+    val requestType: Long?,
     val customerType: String?,
     val feeEmp: Long?,
     val medicalStatus: String?,

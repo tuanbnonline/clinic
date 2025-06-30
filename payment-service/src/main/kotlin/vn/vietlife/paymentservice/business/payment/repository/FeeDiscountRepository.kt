@@ -6,12 +6,9 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import vn.vietlife.paymentservice.business.payment.dto.request.DiscountSearchModel
-import vn.vietlife.paymentservice.business.payment.dto.request.TransactionHistorySearchModel
 import vn.vietlife.paymentservice.business.payment.dto.response.FeeDiscountSearchDataModel
-import vn.vietlife.paymentservice.business.payment.dto.response.FeeResponseSearchDataModel
 import vn.vietlife.paymentservice.business.payment.dto.response.RegisterPolicyResponse
 import vn.vietlife.paymentservice.business.payment.dto.response.RegisterServiceDTO
-import vn.vietlife.paymentservice.business.payment.dto.response.RegisterServiceFeignDTO
 import vn.vietlife.paymentservice.business.payment.entity.HmsFeeDiscount
 
 @Repository
@@ -124,7 +121,7 @@ AND
 AND
 (coalesce(:#{#searchModel.customerName}, null) is null or lower(hp.full_name) like concat('%',lower(:#{#searchModel.customerName}),'%'))
 AND (coalesce(:#{#searchModel.discountType}, null) IS NULL OR fd.discount_type = :#{#searchModel.discountType}) 
-AND (coalesce(:#{#searchModel.registerType}, null) IS NULL OR hr.request_type = :#{#searchModel.registerType}) 
+AND (coalesce(:#{#searchModel.requestType}, null) IS NULL OR hr.request_type = :#{#searchModel.requestType}) 
 ORDER BY discountId DESC;
     """,
         nativeQuery = true

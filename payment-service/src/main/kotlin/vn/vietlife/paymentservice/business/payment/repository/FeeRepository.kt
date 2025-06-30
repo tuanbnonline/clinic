@@ -477,7 +477,7 @@ WHERE hf.is_active = TRUE
        lower(hr.code) like concat('%', lower(:#{#searchModel.registerCode}), '%'))
   AND (coalesce(:#{#searchModel.customerName}, null) is null or
        lower(hp.full_name) like concat('%', lower(:#{#searchModel.customerName}), '%'))
-  AND (coalesce(:#{#searchModel.registerType}, null) IS NULL OR hf.register_type_id = :#{#searchModel.registerType})
+  AND (coalesce(:#{#searchModel.requestType}, null) IS NULL OR hr.request_type = :#{#searchModel.requestType})
 AND (coalesce(:#{#searchModel.feeEmp}, null) IS NULL OR hf.fee_emp = :#{#searchModel.feeEmp})
 
 ORDER BY feeId DESC;
