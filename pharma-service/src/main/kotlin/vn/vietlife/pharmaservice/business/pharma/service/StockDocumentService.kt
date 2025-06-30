@@ -6,8 +6,8 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.core.config.I18n
-import vn.vietlife.pharmaservice.business.pharma.constant.PresType
-import vn.vietlife.pharmaservice.business.pharma.constant.StockDocumentStatus
+import vn.vietlife.pharmaservice.business.constant.PresType
+import vn.vietlife.pharmaservice.business.constant.StockDocumentStatus
 import vn.vietlife.pharmaservice.business.pharma.dto.request.ExportPresRequestDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.StockDocumentRequestDTO
