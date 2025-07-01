@@ -111,7 +111,7 @@ class FeeService(
                 val lstRegisterService = mutableListOf<RegisterServiceFeignResponse>()
                 //save list feeDetail
                 val lstFeeDetail = lstDTO.map { dto ->
-                    val registerServiceResponse = outpatientClient.findRegisterServiceById(dto.registerServiceId)
+                    val registerServiceResponse = outpatientClient.findRegisterServiceById(dto.serviceId)
                     val registerService = registerServiceResponse.data
 
                     val mapped = modelMapper.map(registerService, RegisterServiceFeignResponse::class.java)
@@ -120,7 +120,7 @@ class FeeService(
                     lstRegisterService.add(mapped)
                     val feeItemIdCheck = when {
                         registerService?.comboId != null && registerService.isCombo == true -> registerService.comboId
-                        else -> dto.registerServiceId
+                        else -> dto.serviceId
                     }
                     var serviceCustomerCombo = null
 //                    if(registerService?.comboId != null) {
@@ -250,4 +250,7 @@ class FeeService(
         }
     }
 
+    fun getServiceComBoByPatientId(patientId: Long, pageable: Pageable): Page<RegisterServiceResponse> {
+        return feeRepository.findServiceComboDetailByPId(patientId, pageable)
+    }
 }

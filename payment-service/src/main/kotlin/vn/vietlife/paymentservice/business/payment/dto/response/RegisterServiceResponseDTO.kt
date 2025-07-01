@@ -4,7 +4,7 @@ import java.math.BigDecimal
 
 
 data class RegisterServiceResponseDTO(
-    val registerServiceId: Long? = null,
+    val serviceId: Long? = null,
     val serviceName: String? = null,
     val priceType: String? = null,
     val combo: Boolean? = null,

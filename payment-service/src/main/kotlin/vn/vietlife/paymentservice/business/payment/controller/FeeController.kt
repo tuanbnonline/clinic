@@ -15,7 +15,11 @@ class FeeController(
 ) {
 
     @GetMapping("/{registerId}/rs-payment")
-    fun getLstRegisterServiceByRegisterId(@PathVariable registerId: Long, statusPayment: Boolean, pageable: Pageable): BaseResponse {
+    fun getLstRegisterServiceByRegisterId(
+        @PathVariable registerId: Long,
+        statusPayment: Boolean,
+        pageable: Pageable
+    ): BaseResponse {
         return BaseResponse(feeService.getLstRSByRegisterId(registerId, statusPayment, pageable))
     }
 
@@ -43,5 +47,10 @@ class FeeController(
         search: RegisterCompletePaymentSearchModel?, pageable: Pageable
     ): BaseResponse {
         return BaseResponse(feeService.searchFeeComplete(search, pageable))
+    }
+
+    @GetMapping("{patientId}/service-combo")
+    fun getServiceComboByPatientId(@PathVariable patientId: Long, pageable: Pageable): BaseResponse {
+        return BaseResponse(feeService.getServiceComBoByPatientId(patientId, pageable))
     }
 }

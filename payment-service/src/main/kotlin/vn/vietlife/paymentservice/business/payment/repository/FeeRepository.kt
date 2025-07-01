@@ -25,7 +25,7 @@ interface FeeRepository : JpaRepository<Fee, Long> {
                                  JOIN hms.hms_fee_discount_detail fdd ON fd.id = fdd.discount_id
                         GROUP BY fdd.discount_item)
 
-SELECT hrs.id                                                      AS registerServiceId,
+SELECT hrs.id                                                      AS serviceId,
        ss.name                                                     AS serviceName,
        sc.name                                                     AS priceType,
        hrs.is_combo                                                AS combo,
@@ -39,25 +39,28 @@ SELECT hrs.id                                                      AS registerSe
        hr.id                                                       AS registerId,
        hp.id                                                       AS patientId,
        hr.code                                                     AS registerCode,
-       hr.register_type                                            AS registerType
+       hr.register_type                                            AS registerType,
+       COALESCE(fa.fee_advance, 0)                                 AS feeAdvance
+
 FROM hms.his_register_service hrs
          JOIN hms.his_register hr ON hrs.register_id = hr.id
          JOIN hms.his_patient hp ON hrs.patient_id = hp.id
          LEFT JOIN system.sys_service ss ON hrs.service_id = ss.id
          LEFT JOIN system.sys_category sc ON hrs.type_price_id = sc.id
          LEFT JOIN discount_total dt ON hrs.id = dt.register_service_id
+         LEFT JOIN hms.hms_fee_advance fa ON hr.id = fa.register_id AND hp.id = fa.patient_id
 WHERE hr.id = :registerId
   AND hp.is_deleted = FALSE
   AND hp.is_active = TRUE
-  AND hrs.is_combo = FALSE
+  AND (hrs.is_combo IS NULL OR hrs.is_combo = FALSE)
   AND hrs.is_active = TRUE
   AND hrs.is_deleted = FALSE
   AND hr.is_deleted = FALSE
   AND hr.is_active = TRUE
-AND (
-      :statusPayment = TRUE OR (hrs.fee_status IS NULL OR hrs.fee_status = 0)
-  )
-AND (hrs.status IS NULL OR hrs.status = 0 OR hrs.status = 1)
+  AND (
+    :statusPayment = TRUE OR (hrs.fee_status IS NULL OR hrs.fee_status = 0)
+    )
+  AND (hrs.status IS NULL OR hrs.status = 0 OR hrs.status = 1)
 
     """, nativeQuery = true
     )
@@ -484,7 +487,42 @@ ORDER BY feeId DESC;
     """,
         nativeQuery = true
     )
-    fun searchFeeComplete(searchModel: RegisterCompletePaymentSearchModel?, pageable: Pageable): Page<RegisterCompletePaymentSearchDataModel>
+    fun searchFeeComplete(
+        searchModel: RegisterCompletePaymentSearchModel?,
+        pageable: Pageable
+    ): Page<RegisterCompletePaymentSearchDataModel>
 
     fun findByRegisterIdAndPid(registerId: Long, pid: Long): Optional<Fee>
+
+    @Query(
+        """
+    SELECT sd.id               AS serviceId,
+       ss.name             AS serviceName,
+       NULL                AS priceType,
+       TRUE                AS combo,
+       scc.price_sell      AS price,
+       sd.quantity         AS quantity,
+       0                   AS intoMoney,
+       0                   AS discount,
+       0                   AS costAfter,
+       0   AS status,
+       0   AS feeStatus,
+       NULL                AS registerId,
+       hp.id               AS patientId,
+       scc.contract_number AS registerCode,
+       NULL                AS registerType,
+       0                   AS feeAdvance
+
+FROM hms.service_combo_customer scc
+         JOIN hms.his_patient hp ON scc.customer_id = hp.id
+         LEFT JOIN hms.service_combo_customer_detail sd ON scc.id = sd.service_combo_customer_id
+         LEFT JOIN system.sys_service ss ON sd.service_id = ss.id
+WHERE scc.customer_id = :patientId
+  AND hp.is_deleted = FALSE
+  AND hp.is_active = TRUE
+  AND scc.is_active = TRUE
+  AND scc.is_deleted = FALSE
+    """, nativeQuery = true
+    )
+    fun findServiceComboDetailByPId(patientId: Long, pageable: Pageable): Page<RegisterServiceResponse>
 }
