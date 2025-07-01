@@ -9,6 +9,7 @@ import vn.vietlife.pharmaservice.business.stockForecasting.dto.request.SearchFor
 import vn.vietlife.pharmaservice.business.stockForecasting.dto.request.StockForecastingRequest
 import vn.vietlife.pharmaservice.business.stockForecasting.dto.response.QuantitiesPharmaProjection
 import vn.vietlife.pharmaservice.business.stockForecasting.dto.response.StockForecastingResponse
+import vn.vietlife.pharmaservice.business.stockForecasting.dto.response.StockForecastingsProjection
 import vn.vietlife.pharmaservice.business.stockForecasting.entity.StockForecasting
 import vn.vietlife.pharmaservice.business.stockForecasting.exception.StockForecastingNotFoundException
 import vn.vietlife.pharmaservice.business.stockForecasting.repository.StockForecastingRepository
@@ -34,17 +35,21 @@ class StockForecastingService(
     }
 
     fun updateStockForecasting(id: Long, request: StockForecastingRequest): StockForecasting {
-        getById(id)
-
-        val stockForecastingEntity = modelMapper.map(request, StockForecasting::class.java).run {
+        val stockForecastingEntity = getById(id).apply {
+            stockPeriodId = request.stockPeriodId
+            storageOrder = request.storageOrder
+            employeeOrder = request.employeeOrder
+            pharmaType = request.pharmaType
+            suggestionDate = request.suggestionDate
+            note = request.note
             stockForecastingRepository.save(this)
         }
-        stockForecastingDetailService.saveAllDetails(stockForecastingEntity.id!!, request.stockForecastingDetails)
+        stockForecastingDetailService.saveAllDetails(id, request.stockForecastingDetails)
         return stockForecastingEntity
     }
 
 
-    fun search(search: SearchForecastingRequest, pageable: Pageable): Page<StockForecastingResponse> {
+    fun search(search: SearchForecastingRequest, pageable: Pageable): Page<StockForecastingsProjection> {
         return stockForecastingRepository.search(search, pageable)
     }
 

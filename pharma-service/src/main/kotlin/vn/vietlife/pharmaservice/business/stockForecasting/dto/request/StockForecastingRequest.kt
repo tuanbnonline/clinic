@@ -1,19 +1,24 @@
 package vn.vietlife.pharmaservice.business.stockForecasting.dto.request
 
+import org.jetbrains.annotations.NotNull
+import vn.vietlife.pharmaservice.business.constant.StockForecastStatus
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 
 data class StockForecastingRequest(
     var code: String? = null,
+    @field:NotNull
     var stockPeriodId: Long? = null,
-    var dateTime: LocalDateTime? = null,
+    var dateTime: LocalDateTime? = LocalDateTime.now(),
 //    var time: LocalTime? = null,
     var purposeId: Long? = null,
     var storageOrder: Long? = null,
+    @field:NotNull
     var employeeOrder: Long? = null,
     var pharmaType: Long? = null,
-    var status: String? = null,
+    var status: StockForecastStatus? = StockForecastStatus.DRAFT,
+    var suggestionDate: LocalDate? = null,
     var approveId: Long? = null,
     var approveName: String? = null,
     var approveDateTime: LocalDateTime? = null,
@@ -33,7 +38,9 @@ data class StockForecastingRequest(
 }
 
 data class StockForecastingDetailRequest(
+    var id: Long? = null,
     var stockForecastingId: Long? = null,
+    @field:NotNull
     var pharmaId: Long? = null,
     var unitId: Long? = null,
     var planning: Int? = null,

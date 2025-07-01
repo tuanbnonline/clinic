@@ -16,6 +16,7 @@ data class StockForecastingResponse(
     var employeeOrder: Long? = null,
     var pharmaType: Long? = null,
     var status: StockForecastStatus? = null,
+    var suggestionDate: LocalDate? = null,
     var approveId: Long? = null,
     var approveName: String? = null,
     var approveDate: LocalDate? = null,
@@ -24,7 +25,7 @@ data class StockForecastingResponse(
     var isActive: Boolean? = null,
     var isDeleted: Boolean? = null,
 
-    var details: MutableList<StockForecastingDetailResponse> = mutableListOf(),
+    var details: MutableList<StockForecastingDetailProjection> = mutableListOf(),
 ) {
     constructor(sf: StockForecasting) : this(
         id = sf.id,
