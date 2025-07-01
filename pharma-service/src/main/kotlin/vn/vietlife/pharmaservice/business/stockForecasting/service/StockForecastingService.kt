@@ -1,0 +1,67 @@
+package vn.vietlife.pharmaservice.business.stockForecasting.service
+
+import jakarta.transaction.Transactional
+import org.modelmapper.ModelMapper
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
+import org.springframework.stereotype.Service
+import vn.vietlife.pharmaservice.business.stockForecasting.dto.request.SearchForecastingRequest
+import vn.vietlife.pharmaservice.business.stockForecasting.dto.request.StockForecastingRequest
+import vn.vietlife.pharmaservice.business.stockForecasting.dto.response.StockForecastingResponse
+import vn.vietlife.pharmaservice.business.stockForecasting.entity.StockForecasting
+import vn.vietlife.pharmaservice.business.stockForecasting.exception.StockForecastingNotFoundException
+import vn.vietlife.pharmaservice.business.stockForecasting.repository.StockForecastingRepository
+
+@Service
+@Transactional
+class StockForecastingService(
+    private val stockForecastingRepository: StockForecastingRepository,
+    private val modelMapper: ModelMapper,
+    private val stockForecastingDetailService: StockForecastingDetailService,
+) {
+    fun createStockForecasting(request: StockForecastingRequest): StockForecasting {
+        val stockForecastingEntity = modelMapper.map(request, StockForecasting::class.java).run {
+            stockForecastingRepository.save(this)
+        }
+        stockForecastingDetailService.saveAllDetails(stockForecastingEntity.id!!, request.stockForecastingDetails)
+        return stockForecastingEntity
+    }
+
+    fun updateStockForecasting(id: Long, request: StockForecastingRequest): StockForecasting {
+        getById(id)
+
+        val stockForecastingEntity = modelMapper.map(request, StockForecasting::class.java).run {
+            stockForecastingRepository.save(this)
+        }
+        stockForecastingDetailService.saveAllDetails(stockForecastingEntity.id!!, request.stockForecastingDetails)
+        return stockForecastingEntity
+    }
+
+
+    fun search(search: SearchForecastingRequest, pageable: Pageable): Page<StockForecastingResponse> {
+        return stockForecastingRepository.search(search, pageable)
+    }
+
+    fun getById(id: Long): StockForecasting {
+        return stockForecastingRepository.findFirstByIdAndIsDeleted(id)
+            ?: throw StockForecastingNotFoundException("notFound", "Không tìm thấy phiếu dự trù")
+    }
+
+    fun getByIdDetail(id: Long): StockForecastingResponse {
+        val rs = StockForecastingResponse()
+        val stockForecasting = getById(id)
+        modelMapper.map(stockForecasting, rs)
+        rs.details = stockForecastingDetailService.getDetailsByStockForecastingId(id)
+
+        return rs
+    }
+
+    fun deleteById(id: Long): StockForecasting {
+        val stockForecasting = stockForecastingRepository.findFirstByIdAndIsDeleted(id)
+            ?: throw StockForecastingNotFoundException("notFound", "Phiếu dự trù đã bị xóa")
+        return stockForecasting.apply {
+            isDeleted = true
+            stockForecastingRepository.save(this)
+        }
+    }
+}

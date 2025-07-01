@@ -1,9 +1,11 @@
 package vn.vietlife.pharmaservice.business.stockForecasting.entity
 
 import jakarta.persistence.*
+import vn.vietlife.pharmaservice.business.constant.StockForecastStatus
+import vn.vietlife.utils.audit.BaseEntity
 import vn.vietlife.utils.exception.ErrorCode
 import java.time.LocalDate
-import java.time.LocalDateTime
+import java.time.LocalTime
 
 @Entity
 @Table(name = "stock_forecasting")
@@ -15,23 +17,18 @@ class StockForecasting(
     var code: String? = null,
     var stockPeriodId: Long? = null,
     var date: LocalDate? = null,
-    var time: LocalDateTime? = null,
+    var time: LocalTime? = null,
     var purposeId: Long? = null,
     var storageOrder: Long? = null,
     var employeeOrder: Long? = null,
     var pharmaType: Long? = null,
-    var status: String? = null,
-    var approveId: String? = null,
+    var status: StockForecastStatus? = null,
+    var approveId: Long? = null,
     var approveName: String? = null,
-    var approveDate: String? = null,
-    var approveTime: String? = null,
+    var approveDate: LocalDate? = null,
+    var approveTime: LocalTime? = null,
     var note: String? = null,
-    var createAt: String? = null,
-    var createBy: String? = null,
-    var lastUpdateAt: String? = null,
-    var lastUpdateBy: String? = null,
-    var isActive: String? = null,
-    var isDeleted: String? = null,
-
-    ) {
+    var isActive: Boolean? = true,
+    var isDeleted: Boolean? = false,
+) : BaseEntity() {
 }
