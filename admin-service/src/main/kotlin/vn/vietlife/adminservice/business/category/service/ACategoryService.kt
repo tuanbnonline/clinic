@@ -14,6 +14,7 @@ import vn.vietlife.adminservice.business.category.exception.CategoryNotFoundExce
 import vn.vietlife.adminservice.business.category.exception.CategoryValidateException
 import vn.vietlife.adminservice.business.category.repository.ICategoryRepository
 import vn.vietlife.adminservice.business.category.repository.findAllActive
+import vn.vietlife.adminservice.business.category.repository.findByCode
 
 @Service
 abstract class ACategoryService<T : ICategory>(
@@ -28,6 +29,7 @@ abstract class ACategoryService<T : ICategory>(
 
     //Validate
     fun validateFindById(id: Long): Boolean = true
+    fun validateFindByCode(code: String): Boolean = true
     fun validateCreate(entity: T): Boolean {
 
         return true
@@ -40,7 +42,6 @@ abstract class ACategoryService<T : ICategory>(
 
     fun findAllActive(): List<BaseCategory> = repository.findAllActive(
         categoryType.categoryClass,
-        BaseCategory::class.java
     ) { entity ->
         if (Employee::class.java.isAssignableFrom(categoryType.categoryClass.java)) {
             BaseCategory(entity as Employee)
@@ -53,6 +54,17 @@ abstract class ACategoryService<T : ICategory>(
         if (!validateFindById(id)) throw CategoryValidateException("notValidate", "Not validate")
         return repository.findById(id)
             .orElseThrow { CategoryNotFoundException("notFound", "$categoryType not found with $id") }
+    }
+
+    fun findByCode(code: String): BaseCategory? {
+        if (!validateFindByCode(code)) throw CategoryValidateException("notValidate", "Not validate")
+        return repository.findByCode(categoryType.categoryClass, code, { entity ->
+            if (Employee::class.java.isAssignableFrom(categoryType.categoryClass.java)) {
+                BaseCategory(entity as Employee)
+            } else {
+                objectMapper.convertValue(entity, BaseCategory::class.java)
+            }
+        })
     }
 
     fun create(entity: T): T {

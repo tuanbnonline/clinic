@@ -23,14 +23,31 @@ class PharmaTemplateController(
     fun savePharmaTemplate(@RequestBody pharmaTemplate: PharmaTemplate) =
         BaseResponse(pharmaTemplateService.savePharmaTemplate(pharmaTemplate))
 
+    @GetMapping("/{pharmaTemplateId}")
+    fun getPharmaTemplate(@PathVariable pharmaTemplateId: Long) =
+        BaseResponse(pharmaTemplateService.getPharmaTemplate(pharmaTemplateId))
+
     @GetMapping("{pharmaTemplateId}/details")
     fun getPharmaTemplateDetails(
         @PathVariable pharmaTemplateId: Long,
-    ) = BaseResponse(pharmaTemplateService.getPharmaTemplateDetails(pharmaTemplateId))
+        pageable: Pageable
+    ) = BaseResponse(pharmaTemplateService.getPharmaTemplateDetails(pharmaTemplateId, pageable))
 
     @PostMapping("{pharmaTemplateId}/details")
     fun savePharmaTemplateDetails(
         @PathVariable pharmaTemplateId: Long,
         @RequestBody pharmaTemplateDetails: List<PharmaTemplateDetail>
     ) = BaseResponse(pharmaTemplateService.savePharmaTemplateDetails(pharmaTemplateId, pharmaTemplateDetails))
+
+    @PostMapping("{pharmaTemplateId}/detail")
+    fun savePharmaTemplateDetail(
+        @PathVariable pharmaTemplateId: Long,
+        @RequestBody pharmaTemplateDetail: PharmaTemplateDetail
+    ) = BaseResponse(pharmaTemplateService.savePharmaTemplateDetail(pharmaTemplateId, pharmaTemplateDetail))
+
+    @DeleteMapping("{pharmaTemplateId}/detail/{pharmaTemplateDetailId}")
+    fun removePharmaTemplateDetail(
+        @PathVariable pharmaTemplateId: Long,
+        @PathVariable pharmaTemplateDetailId: Long
+    ) = BaseResponse(pharmaTemplateService.removePharmaTemplateDetail(pharmaTemplateId, pharmaTemplateDetailId))
 }

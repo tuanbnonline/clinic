@@ -37,6 +37,11 @@ class CategoriesController(
         return BaseResponse(factory.getService(categoryName).findById(id))
     }
 
+    @GetMapping("/category-code/{code}")
+    fun getById(@PathVariable categoryName: CategoryType, @PathVariable code: String): BaseResponse {
+        return BaseResponse(factory.getService(categoryName).findByCode(code))
+    }
+
     @PostMapping
     fun create(@PathVariable categoryName: CategoryType, @RequestBody categoryDTO: Map<String, Any>): BaseResponse {
         return BaseResponse(
