@@ -32,4 +32,5 @@ interface StorageNormRepository : JpaRepository<StorageNorm, Long> {
     """
     )
     fun search(search: SearchStorageNormRequest, pageable: Pageable): Page<StorageNormResponse>
+    fun existsByPharmaIdAndStorageIdAndIsActive(pharmaId: Long, storageId: Long, isActive: Boolean = true): Boolean
 }

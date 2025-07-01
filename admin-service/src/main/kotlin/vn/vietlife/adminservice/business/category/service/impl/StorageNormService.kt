@@ -8,6 +8,7 @@ import vn.vietlife.adminservice.business.category.dto.request.SearchStorageNormR
 import vn.vietlife.adminservice.business.category.dto.request.StorageNormData
 import vn.vietlife.adminservice.business.category.dto.response.StorageNormResponse
 import vn.vietlife.adminservice.business.category.entity.StorageNorm
+import vn.vietlife.adminservice.business.category.exception.StorageNormExistsRoleException
 import vn.vietlife.adminservice.business.category.exception.StorageUserNotFoundException
 import vn.vietlife.adminservice.business.category.repository.StorageNormRepository
 
@@ -17,6 +18,10 @@ class StorageNormService(
     private val storageNormRepository: StorageNormRepository
 ) {
     fun saveStorageNorm(request: StorageNormData, storageId: Long): StorageNorm {
+        if (storageNormRepository.existsByPharmaIdAndStorageIdAndIsActive(request.pharmaId, storageId)) {
+            throw StorageNormExistsRoleException("pharmaNormExists", "pharma norm already exists")
+        }
+
         return storageNormRepository.save(
             StorageNorm(
                 storageId = storageId,

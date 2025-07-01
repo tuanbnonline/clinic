@@ -37,4 +37,9 @@ class StorageForecastingController(
     fun deleteStockForecasting(@PathVariable id: Long): BaseResponse {
         return BaseResponse(storageForecastingService.deleteById(id))
     }
+
+    @GetMapping("/quantities")
+    fun getQuantityPharma(@RequestParam pharmaId: Long, @RequestParam storageOrder: Long): BaseResponse {
+        return BaseResponse(storageForecastingService.getQuantityPharma(pharmaId, storageOrder))
+    }
 }

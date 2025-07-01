@@ -19,7 +19,9 @@ class StockForecastingDetailService(
         details: List<StockForecastingDetailRequest>
     ): List<StockForecastingDetail> {
         return details.map {
-            modelMapper.map(it, StockForecastingDetail::class.java)
+            modelMapper.map(it, StockForecastingDetail::class.java).apply {
+                this.stockForecastingId = stockForecastingId
+            }
         }.run {
             stockForecastingDetailRepository.saveAll(this)
         }

@@ -7,10 +7,12 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.pharmaservice.business.stockForecasting.dto.request.SearchForecastingRequest
 import vn.vietlife.pharmaservice.business.stockForecasting.dto.request.StockForecastingRequest
+import vn.vietlife.pharmaservice.business.stockForecasting.dto.response.QuantitiesPharmaProjection
 import vn.vietlife.pharmaservice.business.stockForecasting.dto.response.StockForecastingResponse
 import vn.vietlife.pharmaservice.business.stockForecasting.entity.StockForecasting
 import vn.vietlife.pharmaservice.business.stockForecasting.exception.StockForecastingNotFoundException
 import vn.vietlife.pharmaservice.business.stockForecasting.repository.StockForecastingRepository
+import kotlin.random.Random
 
 @Service
 @Transactional
@@ -20,9 +22,13 @@ class StockForecastingService(
     private val stockForecastingDetailService: StockForecastingDetailService,
 ) {
     fun createStockForecasting(request: StockForecastingRequest): StockForecasting {
-        val stockForecastingEntity = modelMapper.map(request, StockForecasting::class.java).run {
-            stockForecastingRepository.save(this)
-        }
+        val stockForecastingEntity = modelMapper.map(request, StockForecasting::class.java)
+            .apply {
+                code = generateCodeStockForecasting()
+            }
+            .run {
+                stockForecastingRepository.save(this)
+            }
         stockForecastingDetailService.saveAllDetails(stockForecastingEntity.id!!, request.stockForecastingDetails)
         return stockForecastingEntity
     }
@@ -63,5 +69,13 @@ class StockForecastingService(
             isDeleted = true
             stockForecastingRepository.save(this)
         }
+    }
+
+    fun getQuantityPharma(pharmaId: Long, storageOrder: Long): QuantitiesPharmaProjection {
+        return stockForecastingRepository.getQuantityPharma(pharmaId, storageOrder)
+    }
+
+    private fun generateCodeStockForecasting(): String {
+        return "STOCK" + Random.nextInt()
     }
 }
