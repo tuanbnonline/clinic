@@ -14,6 +14,7 @@ import vn.vietlife.customerservice.business.serviceCustomerCombo.entity.ServiceC
 import vn.vietlife.customerservice.business.serviceCustomerCombo.entity.ServiceComboCustomerDetail
 import vn.vietlife.customerservice.business.serviceCustomerCombo.exception.ServiceCustomerComboNotFoundException
 import vn.vietlife.customerservice.business.serviceCustomerCombo.repository.ServiceCustomerComboRepository
+import vn.vietlife.customerservice.constant.PaymentStatus
 import vn.vietlife.utils.feign.AdminClient
 import vn.vietlife.utils.feign.OutpatientClient
 import vn.vietlife.utils.feign.dto.request.CreatePatientDTO
@@ -87,6 +88,7 @@ class ServiceCustomerComboService(
             val customerServiceCombo =
                 repository.save(modelMapper.map(request, ServiceComboCustomer::class.java).apply {
                     this.isActive = isActive
+                    this.paymentStatus = PaymentStatus.UNPAID
                 })
             if (request.comboId != null) {
                 saveComboServiceDetails(customerServiceCombo.id!!, request.comboId!!)
@@ -98,12 +100,13 @@ class ServiceCustomerComboService(
 
     fun updateServiceCustomerCombo(id: Long, request: ServiceCustomerComboRequestDTO): ServiceComboCustomer {
         val now = LocalDateTime.now()
-        return getById(id).run {
+        return getById(id).let {
             val isActive =
                 (request.activeTime == null || request.activeTime!! <= now) && (request.expireTime == null || now <= request.expireTime)
             val entity = modelMapper.map(request, ServiceComboCustomer::class.java).apply {
                 this.id = id
                 this.isActive = isActive
+                this.paymentStatus = it.paymentStatus
             }
             repository.save(entity)
             if (request.comboId != null) {
