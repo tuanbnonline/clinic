@@ -45,4 +45,7 @@ class StorageStockQuantityService(
             storageStockQuantityRepository.delete(this)
         }
     }
+
+    fun checkPharmaWithRemain(pharmaIds: List<Long>, storageId: Long) =
+        storageStockQuantityRepository.checkPharmaRemain(pharmaIds.toTypedArray(), storageId)
 }
