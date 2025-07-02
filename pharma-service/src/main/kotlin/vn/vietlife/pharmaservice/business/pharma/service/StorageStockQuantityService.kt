@@ -3,7 +3,9 @@ package vn.vietlife.pharmaservice.business.pharma.service
 import jakarta.transaction.Transactional
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
+import org.springframework.data.domain.Sort
 import org.springframework.stereotype.Service
+import vn.vietlife.pharmaservice.business.pharma.dto.DistributedBatchPharma
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchBatchesWithRemainDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchPharmaWithRemainDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.response.StorageStockQuantityDTO
@@ -45,4 +47,36 @@ class StorageStockQuantityService(
             storageStockQuantityRepository.delete(this)
         }
     }
+
+    fun distributeBatchByPharmaIdAndStorageId(
+        pharmaId: Long,
+        storageId: Long,
+        quantity: Int,
+        ignoreBooking: Boolean = true,
+    ): List<DistributedBatchPharma> {
+        if (quantity <= 0) {
+            return emptyList()
+        }
+        //Tim cac lo thuoc pharmaId trong kho storage
+        val rs = mutableListOf<DistributedBatchPharma>()
+        val batches = storageStockQuantityRepository.findAllByPharmaIdAndStorageId(
+            pharmaId, storageId,
+            Sort.by(Sort.Order(Sort.Direction.ASC, "expireDate"))
+        )
+        if (batches.isEmpty()) {
+            return emptyList()
+        }
+        when (ignoreBooking) {
+            true -> {
+
+            }
+
+            false -> TODO("NOT implemented yet")
+        }
+
+
+
+        return rs
+    }
+
 }

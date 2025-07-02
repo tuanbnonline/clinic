@@ -2,7 +2,7 @@ package vn.vietlife.pharmaservice.business.constant
 
 enum class StockForecastStatus {
     DRAFT,
-    NEW,
+    WAITING_APPROVAL,
     APPROVED,
     REJECTED,
     DISTRIBUTED

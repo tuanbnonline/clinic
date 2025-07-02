@@ -6,5 +6,6 @@ data class SearchStockDocumentRequest(
     val keyword: String? = null,
     val isActive: Boolean? = null,
     val customerId: Long? = null,
-    val stockDocPurpose: StockDocPurpose
+    val stockDocPurpose: StockDocPurpose,
+
 )
