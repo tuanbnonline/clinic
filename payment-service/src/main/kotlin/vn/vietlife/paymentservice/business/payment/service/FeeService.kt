@@ -8,11 +8,8 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.paymentservice.business.payment.dto.request.RegisterCompletePaymentSearchModel
 import vn.vietlife.paymentservice.business.payment.dto.request.TransactionHistorySearchModel
-import vn.vietlife.paymentservice.business.payment.dto.response.FeeResponse
-import vn.vietlife.paymentservice.business.payment.dto.response.FeeResponseSearchDataModel
-import vn.vietlife.paymentservice.business.payment.dto.response.RegisterCompletePaymentSearchDataModel
-import vn.vietlife.paymentservice.business.payment.dto.response.RegisterServiceResponse
-import vn.vietlife.paymentservice.business.payment.dto.response.RegisterServiceResponseDTO
+import vn.vietlife.paymentservice.business.payment.dto.request.fee.ServiceComBoCustomerRequest
+import vn.vietlife.paymentservice.business.payment.dto.response.*
 import vn.vietlife.paymentservice.business.payment.entity.Fee
 import vn.vietlife.paymentservice.business.payment.entity.FeeType
 import vn.vietlife.paymentservice.business.payment.entity.HmsFeeDetail
@@ -20,12 +17,12 @@ import vn.vietlife.paymentservice.business.payment.entity.HmsFeeReturn
 import vn.vietlife.paymentservice.business.payment.repository.FeeDetailRepository
 import vn.vietlife.paymentservice.business.payment.repository.FeeRepository
 import vn.vietlife.utils.constant.FeeStatus
+import vn.vietlife.utils.feign.CustomerClient
 import vn.vietlife.utils.feign.OutpatientClient
 import vn.vietlife.utils.feign.dto.response.feign.RegisterServiceFeignResponse
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalDateTime
-import java.time.LocalTime
 
 @Service
 class FeeService(
@@ -34,6 +31,7 @@ class FeeService(
     private val outpatientClient: OutpatientClient,
     private val modelMapper: ModelMapper,
     private val hmsFeeGenerateSeqService: HmsFeeGenerateSeqService,
+    private val customerClient: CustomerClient,
 ) {
 
     val logger = LoggerFactory.getLogger(this::class.java)
@@ -47,7 +45,7 @@ class FeeService(
     }
 
     @Transactional
-    fun saveFee(lstDTO: List<RegisterServiceResponseDTO>?): Long {
+    fun saveFeeByRegisterService(lstDTO: List<RegisterServiceResponseDTO>?): Long {
         try {
             val siteCode = "PT.AA"
             val tableName = "hms_fee"
@@ -122,17 +120,6 @@ class FeeService(
                         registerService?.comboId != null && registerService.isCombo == true -> registerService.comboId
                         else -> dto.serviceId
                     }
-                    var serviceCustomerCombo = null
-//                    if(registerService?.comboId != null) {
-//                        val serviceCustomerComboResponse = outpatientClient.findServiceCustomerComboById(registerService.comboId)
-//                        serviceCustomerCombo = serviceCustomerComboResponse.data as Nothing?
-//                    }
-//
-//                    val feePriceBaseCheck = when {
-//                        registerService?.comboId != null && registerService.isCombo == true -> serviceCustomerCombo
-//
-//                        else -> null
-//                    }
 
                     HmsFeeDetail().apply {
                         id = null
@@ -140,7 +127,7 @@ class FeeService(
                         feeId = hmsFee.id
                         deptOrderId = null //đợi phân quyền
                         empOrderId = null //đợi phân quyền
-                        feeRequestDoc = registerService?.regNum
+                        registerOrderNumber = registerService?.regNum
                         feeItemId = feeItemIdCheck
                         isCombo = registerService?.isCombo ?: false
                         comboId = registerService?.comboId
@@ -177,7 +164,7 @@ class FeeService(
 
             return 1;
         } catch (e: Exception) {
-            logger.error("Lỗi khi tạo phiếu miễn giảm theo hình thức tỷ lệ: ", e)
+            logger.error("Lỗi khi tạo phiếu thanh toán theo hình thức dịch vụ: ", e)
             throw e
         }
     }
@@ -252,5 +239,121 @@ class FeeService(
 
     fun getServiceComBoByPatientId(patientId: Long, pageable: Pageable): Page<RegisterServiceResponse> {
         return feeRepository.findServiceComboDetailByPId(patientId, pageable)
+    }
+
+    @Transactional
+    fun saveFeeByCombo(dto: ServiceComBoCustomerRequest?): Long {
+        try {
+            val siteCode = "PT.AA"
+            val tableName = "hms_fee"
+            val code = hmsFeeGenerateSeqService.generateCodeByTableNameAndDate(siteCode, tableName)
+            if (dto !== null) {
+                val hmsFee = Fee().apply {
+                    id = null
+                    siteId = null  // đợi phân quyền để lấy tt
+                    feeType = FeeType.G
+                    feeNumber = code
+                    pid = dto.patientId
+                    registerId = null
+                    registerNum = null
+                    registerType = null
+                    feeDate = LocalDate.now()
+                    feeTime = LocalDateTime.now()
+                    feeDept = null  // đợi phân quyền để lấy tt
+                    feeEmp = null  // đợi phân quyền để lấy tt
+                    feePaymentDate = LocalDate.now()
+                    feePaymentTime = LocalDateTime.now()
+                    feePaymentDept = null  // đợi phân quyền để lấy tt
+                    feePaymentEmp = null   // đợi phân quyền để lấy tt
+                    feePaymentTotal = dto.totalPayment
+                    feePaymentVAT = BigDecimal.ZERO
+                    feePayment = (dto.totalPayment ?: BigDecimal.ZERO) + (dto.discount ?: BigDecimal.ZERO)
+                    feePaymentMethodId = dto.paymentMethodId
+                    feePaymentCurrency = null // đợi xem tiền là loại gì
+                    feePaymentExcRate = null
+                    feeStatus = 0
+                    isCancel = false
+                    isRefund = false
+                    feeIdx = 1
+                    isVAT = false
+                    vatSeries = null // đợi logic xuất hóa đơn để lưu chỗ này
+                    vatNumber = null
+                    vatTax = null
+                    vatName = null
+                    vatAddress = null
+                    vatDate = LocalDate.now()
+                    vatTime = LocalDateTime.now()
+                    vatEmp = null
+                    registerTypeId = null
+                    feeRefDocument = null
+                    customerCardId = null
+                    voucherId = null
+                    feeDiscountId = null
+                    feeDiscount = dto.discount
+                    isInsurance = dto.isGuarantee ?: false
+                    feeInsPayment = null
+                    feeVnInsPay = null
+                    feeCash = dto.patientPay
+                    outstandingAmount = dto.remaining
+                    shiftId = null
+                    isMembercard = false
+                    isVoucher = false
+                    description = null
+                }
+
+                feeRepository.save(hmsFee)
+
+                val feeDetail = HmsFeeDetail().apply {
+                    id = null
+                    siteId = null //đợi phân quyền
+                    feeId = hmsFee.id
+                    deptOrderId = null //đợi phân quyền
+                    empOrderId = null //đợi phân quyền
+                    registerOrderNumber = null
+                    feeItemId = dto.serviceComboCustomerId
+                    isCombo = true
+                    comboId = dto.comboId
+                    feeItemPriceType = null
+                    feeCurrencyId = null
+                    feeCurrencyExcRate = null
+                    quantity = null
+                    paymentContent = null //Nội dung thu lấy theo danh mục dùng chung: Payment_content
+                    feePriceBase =
+                        null //đơn giá doanh thu (đơn giá lý thuyết theo bảng giá hoặc theo gói ...): nếu is_combo =1: lấy đơn giá từ bảng giá gói
+                    feePriceSub = null //Đơn giá hỗ trợ (đơn giá theo BHYT nếu có)
+                    feePriceSubCash = null //Đơn giá hỗ trợ chi trả (Sau khi đã tính % hỗ trợ theo đầu thẻ)
+                    feePriceCash = null //Đơn giá thanh toán = đơn giá doanh thu - đơn giá hỗ trợ chi trả
+                    feeTotalRevenue =
+                        null //Tiền theo doanh thu (thuần theo đơn giá doanh thu) = đơn giá doanh thu x số lượng
+                    feeDiscount = dto.discount
+                    feeTotalAmount = (dto.totalPayment ?: BigDecimal.ZERO) - (dto.discount ?: BigDecimal.ZERO)
+                    feeInsuranceAmount = null //Tiền được bảo lãnh viện phí (Bảo hiểm tư nhân)
+                    feeTotalPaid =
+                        null //tiền bệnh nhân phải thanh toán = tiền thực thu - Tiền được bảo lãnh viện phí
+                    feePaid =
+                        dto.patientPay //Tiền bệnh nhân đã thanh toán (Là số tiền thu ngân nhập trên giao diện hoặc do BN quét mã CK lưu xuống)
+                    feeOutstandingAmount = dto.remaining //Số tiền còn phải thanh toán
+                    feeStatus = 1 //trạng thái xuất hóa đơn, 0: chưa - 1: đã
+                    feeRefDoc =
+                        null //tham chiếu: trường hợp dịch vụ bị hủy thì tham chiếu là id phiếu hủy, trường hợp là miễn giảm thì là id miễn giảm, trường hợp giảm xong hủy thì id cuối cùng là id hủy.
+                    usageStatus = 0 //trạng thái thực hiện dịch vụ: 0: chưa thực hiện, 1 : Đã thực hiện
+                }
+
+                feeDetailRepository.save(feeDetail)
+                var isPartially = true
+                dto.remaining?.compareTo(BigDecimal.ZERO)?.let {
+                    if (it < 0) {
+                        isPartially = false
+                    }
+                }
+                customerClient.updateServiceComboCustomer(dto.serviceComboCustomerId, isPartially)
+
+            }
+
+            return 1;
+        } catch (e: Exception) {
+            logger.error("Lỗi khi tạo phiếu thanh toán theo gói: ", e)
+            throw e
+        }
     }
 }

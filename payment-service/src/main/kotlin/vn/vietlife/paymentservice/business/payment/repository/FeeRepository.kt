@@ -461,17 +461,16 @@ WHERE hf.is_deleted = FALSE
        hf.fee_payment_total AS feePaymentTotal,
        hf.fee_date          AS feeDate,
        hf.fee_type          AS feeType,
-       hr.status            AS registerStatus,
+       hf.fee_status        AS feeStatus,
        hf.fee_payment_emp   AS feePaymentEmp
 
 FROM hms.hms_fee hf
-         LEFT JOIN hms.his_register hr ON hf.register_id = hr.id
-         LEFT JOIN hms.his_patient hp ON hr.patient_id = hp.id
+         LEFT JOIN hms.his_register hr
+                   ON hf.fee_type = 0 AND hf.register_id = hr.id AND hr.is_active = TRUE AND hr.is_deleted = FALSE
+         LEFT JOIN hms.his_patient hp ON hf.pid = hp.id
 
 WHERE hf.is_active = TRUE
   AND hf.is_deleted = FALSE
-  AND hr.is_active = TRUE
-  AND hr.is_deleted = FALSE
   AND hp.is_deleted = FALSE
     AND (coalesce(:#{#searchModel.vnInsNum}, null) is null or
        lower(hr.vn_ins_num) like concat('%', lower(:#{#searchModel.vnInsNum}), '%'))
@@ -496,32 +495,34 @@ ORDER BY feeId DESC;
 
     @Query(
         """
-    SELECT sd.id               AS serviceId,
-       ss.name             AS serviceName,
+    SELECT scc.id              AS serviceId,
+       sc.name             AS serviceName,
        NULL                AS priceType,
        TRUE                AS combo,
        scc.price_sell      AS price,
-       sd.quantity         AS quantity,
-       0                   AS intoMoney,
-       0                   AS discount,
-       0                   AS costAfter,
-       0   AS status,
-       0   AS feeStatus,
+       NULL                AS quantity,
+       NULL                AS intoMoney,
+       NULL                AS discount,
+       NULL                AS costAfter,
+       NULL                AS status,
+       scc.payment_status  AS feeStatus,
        NULL                AS registerId,
        hp.id               AS patientId,
        scc.contract_number AS registerCode,
        NULL                AS registerType,
-       0                   AS feeAdvance
+       NULL                AS feeAdvance,
+       scc.combo_id        AS comboId
 
 FROM hms.service_combo_customer scc
-         JOIN hms.his_patient hp ON scc.customer_id = hp.id
-         LEFT JOIN hms.service_combo_customer_detail sd ON scc.id = sd.service_combo_customer_id
-         LEFT JOIN system.sys_service ss ON sd.service_id = ss.id
+         LEFT JOIN hms.his_patient hp ON scc.customer_id = hp.id
+         LEFT JOIN system.sys_service_combo sc ON scc.combo_id = sc.id
 WHERE scc.customer_id = :patientId
   AND hp.is_deleted = FALSE
   AND hp.is_active = TRUE
   AND scc.is_active = TRUE
   AND scc.is_deleted = FALSE
+  AND (scc.payment_status IS NULL
+    OR scc.payment_status = 0)
     """, nativeQuery = true
     )
     fun findServiceComboDetailByPId(patientId: Long, pageable: Pageable): Page<RegisterServiceResponse>

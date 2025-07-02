@@ -68,5 +68,7 @@ class Fee(
 enum class FeeType {
     T,     // Thu phí chỉ định
     A,     // Tạm ứng
-    G      // Thu gói
+    H,     // Hoàn trả
+    G,     // Thu gói
+    P      // Thu thuốc
 }

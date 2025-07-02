@@ -19,4 +19,5 @@ interface RegisterServiceResponse {
     val registerCode: String?
     val registerType: Long?
     val feeAdvance: BigDecimal?
+    val comboId: Long?
 }

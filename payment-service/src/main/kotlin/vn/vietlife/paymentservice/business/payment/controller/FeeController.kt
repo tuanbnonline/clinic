@@ -4,6 +4,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.paymentservice.business.payment.dto.request.RegisterCompletePaymentSearchModel
 import vn.vietlife.paymentservice.business.payment.dto.request.TransactionHistorySearchModel
+import vn.vietlife.paymentservice.business.payment.dto.request.fee.ServiceComBoCustomerRequest
 import vn.vietlife.paymentservice.business.payment.dto.response.RegisterServiceResponseDTO
 import vn.vietlife.paymentservice.business.payment.service.FeeService
 import vn.vietlife.utils.payload.BaseResponse
@@ -23,11 +24,17 @@ class FeeController(
         return BaseResponse(feeService.getLstRSByRegisterId(registerId, statusPayment, pageable))
     }
 
-    @PostMapping("")
-    fun saveFee(
+    @PostMapping("/register-service")
+    fun saveFeeByRegisterService(
         @RequestBody lstDTO: List<RegisterServiceResponseDTO>?
     ): BaseResponse {
-        return BaseResponse(feeService.saveFee(lstDTO))
+        return BaseResponse(feeService.saveFeeByRegisterService(lstDTO))
+    }
+    @PostMapping("/combo")
+    fun saveFeeByCombo(
+        @RequestBody dto: ServiceComBoCustomerRequest?
+    ): BaseResponse {
+        return BaseResponse(feeService.saveFeeByCombo(dto))
     }
 
     @GetMapping("/{registerId}")
