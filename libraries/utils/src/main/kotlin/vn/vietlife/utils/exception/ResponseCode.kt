@@ -12,6 +12,8 @@ enum class ResponseCode(
     val code: String,
 ) {
     UNDEFINED("undefined"),
+    UNAUTHORIZED("UNAUTHORIZED"),
+
     ADMIN_NOT_FOUND(ADMIN_SERVICE + HttpStatus.NOT_FOUND.value()),
     ADMIN_BAD_REQUEST(ADMIN_SERVICE + HttpStatus.BAD_REQUEST.value()),
     ADMIN_PRECONDITION_FAILED(ADMIN_SERVICE + HttpStatus.PRECONDITION_FAILED.value()),

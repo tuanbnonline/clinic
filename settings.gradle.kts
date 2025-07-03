@@ -10,6 +10,7 @@ include("eureka-server")
 include("customer-service")
 include("payment-service")
 include("schedule-service")
+include(":auth-service")
 
 include("libraries:excel-util")
 include("libraries:utils")
