@@ -99,17 +99,38 @@ class StockForecastingService(
                     storageId = item.storageId,
                     pharmaId = item.pharmaId,
                     pharmaName = it.getPharmaName(),
+                    unitId = it.getUnitId(),
+                    unitName = it.getUnitName(),
                     batchNumber = item.batchNumber,
                     pricePurchase = item.pricePurchase,
                     priceCost = item.priceCost,
                     quantity = item.quantity,
+                    //Số lượng dự trù
+                    forecastQuantity = it.getQuantity(),
                     expireDate = item.expireDate,
                     stockAmount = it.getStockAmount(),
                     stockBase = it.getStockBase(),
                     quantityApproved = it.getQuantityApproved(),
                 )
             }
-            details.addAll(distributed)
+            if (distributed.isEmpty()) {
+                details.add(
+                    StockForecastingDistributedPharmaDetail(
+                        storageId = storageOutId,
+                        pharmaId = it.getPharmaId()!!,
+                        pharmaName = it.getPharmaName(),
+                        quantity = 0.0,
+                        forecastQuantity = it.getQuantity(),
+                        unitId = it.getUnitId(),
+                        unitName = it.getUnitName(),
+                        stockAmount = it.getStockAmount(),
+                        stockBase = it.getStockBase(),
+                        quantityApproved = it.getQuantityApproved(),
+                    )
+                )
+            } else {
+                details.addAll(distributed)
+            }
         }
         rs.details = details
         return rs
