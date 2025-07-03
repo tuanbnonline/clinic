@@ -6,8 +6,9 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.core.config.I18n
-import vn.vietlife.pharmaservice.business.pharma.constant.PresType
-import vn.vietlife.pharmaservice.business.pharma.constant.StockDocumentStatus
+import vn.vietlife.core.constant.StockDocPurpose
+import vn.vietlife.pharmaservice.business.constant.PresType
+import vn.vietlife.pharmaservice.business.constant.StockDocumentStatus
 import vn.vietlife.pharmaservice.business.pharma.dto.request.ExportPresRequestDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.StockDocumentRequestDTO
@@ -34,7 +35,7 @@ class StockDocumentService(
     }
 
     fun getById(id: Long): StockDocument {
-        return stockDocumentRepository.findFirstByIdAndIsActiveTrueAndIsDeletedFalse(id)
+        return stockDocumentRepository.findFirstByIdAndIsDeletedFalse(id)
             ?: throw StockDocumentNotFoundException(
                 "notFound",
                 i18n.getMessage("stockDocument.notFound")
@@ -143,5 +144,9 @@ class StockDocumentService(
                 stockDocumentRepository.save(this)
             }
         }
+    }
+
+    fun getPurposeIdByCode(purposeCode: StockDocPurpose): Long {
+        return stockDocumentRepository.getPurposeIdByCode(purposeCode.code)
     }
 }

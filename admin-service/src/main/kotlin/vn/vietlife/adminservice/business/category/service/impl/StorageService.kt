@@ -11,6 +11,8 @@ import vn.vietlife.adminservice.business.category.service.ACategoryService
 @Service
 class StorageService(
     override val repository: StorageRepository,
+    private val storageUserService: StorageUserService,
+    private val storageNormService: StorageNormService,
     objectMapper: ObjectMapper
 ) : ACategoryService<Storage>(repository, objectMapper) {
     override val categoryType: CategoryType
@@ -21,5 +23,22 @@ class StorageService(
             throw CategoryDuplicateCodeException("duplicateCode", "Duplicate category code")
         }
         return true
+    }
+
+    fun patchStorage(storageId: Long, body: Storage): Storage {
+        //TODO: check code unique here
+
+        return findById(storageId).apply {
+            code = body.code
+            name = body.name
+            departmentId = body.departmentId
+            storageType = body.storageType
+            areaId = body.areaId
+            scope = body.scope
+            description = body.description
+            isActive = body.isActive
+        }.run {
+            repository.save(this)
+        }
     }
 }

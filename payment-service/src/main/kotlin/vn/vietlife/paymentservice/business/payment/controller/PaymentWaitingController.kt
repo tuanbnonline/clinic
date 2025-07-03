@@ -22,9 +22,9 @@ class PaymentWaitingController(
         return BaseResponse(paymentWaitingService.search(search, pageable))
     }
 
-    @GetMapping("/{registerId}")
-    fun findInforPatientByPatientId(@PathVariable registerId: Long): BaseResponse {
-        return BaseResponse(paymentWaitingService.findInforPatientByRegisterId(registerId))
+    @GetMapping("/{patientId}")
+    fun findInforPatient(@PathVariable patientId: Long): BaseResponse {
+        return BaseResponse(paymentWaitingService.findInforPatient(patientId))
     }
 
     @GetMapping("/{patientId}/get-register-service")

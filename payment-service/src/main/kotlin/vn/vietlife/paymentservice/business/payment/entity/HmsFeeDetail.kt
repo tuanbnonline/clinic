@@ -11,7 +11,7 @@ class HmsFeeDetail(
     var feeId: Long? = null,
     var deptOrderId: Long? = null,
     var empOrderId: Long? = null,
-    var feeRequestDoc: String? = null,
+    var registerOrderNumber: String? = null,
     var feeItemId: Long? = null,
     var isCombo: Boolean = false,
     var comboId: Long? = null,

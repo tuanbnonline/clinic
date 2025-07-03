@@ -16,7 +16,7 @@ class StockDocumentSupplierService(
     modelMapper: ModelMapper,
     i18n: I18n,
     private val storageStockQuantityService: StorageStockQuantityService,
-    private val storageStockDocumentService: StockDocumentService
+    private val stockSupplierService: StockSupplierService
 ) : StockDocumentDetailService(
     stockDocumentDetailRepository, modelMapper, i18n
 ) {
@@ -24,7 +24,7 @@ class StockDocumentSupplierService(
         val rs = super.create(body)
         //Luu vao bang quantity
 
-        val stockDocument = storageStockDocumentService.getById(body.psdId!!)
+        val stockDocument = stockSupplierService.getById(body.psdId!!)
         storageStockQuantityService.create(
             StorageStockQuantity(
                 storageId = stockDocument.storageInId,

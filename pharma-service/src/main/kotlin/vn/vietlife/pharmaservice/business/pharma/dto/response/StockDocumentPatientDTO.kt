@@ -1,7 +1,7 @@
 package vn.vietlife.pharmaservice.business.pharma.dto.response
 
-import vn.vietlife.pharmaservice.business.pharma.constant.Scope
-import vn.vietlife.pharmaservice.business.pharma.constant.StockDocumentStatus
+import vn.vietlife.pharmaservice.business.constant.Scope
+import vn.vietlife.pharmaservice.business.constant.StockDocumentStatus
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentPatient
 import java.io.Serializable
 import java.math.BigDecimal
