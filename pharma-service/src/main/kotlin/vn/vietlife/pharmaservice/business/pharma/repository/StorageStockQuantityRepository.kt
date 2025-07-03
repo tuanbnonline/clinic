@@ -53,4 +53,9 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, L
     )
     fun searchBatchesWithRemain(search: SearchBatchesWithRemainDTO, pageable: Pageable): Page<StorageStockQuantityDTO>
     fun findAllByPharmaIdAndStorageId(pharmaId: Long, storageId: Long, sort: Sort): MutableList<StorageStockQuantity>
+    fun findFirstByPharmaIdAndStorageIdAndBatchNumber(
+        pharmaId: Long,
+        storageId: Long,
+        batchNumber: String
+    ): StorageStockQuantity?
 }

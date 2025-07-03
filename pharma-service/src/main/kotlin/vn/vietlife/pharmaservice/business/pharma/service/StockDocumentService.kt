@@ -23,12 +23,12 @@ import vn.vietlife.utils.feign.dto.response.PatientFeignResponse
 @Service
 @Transactional
 class StockDocumentService(
-    private val stockDocumentRepository: StockDocumentRepository,
-    private val stockDocumentPatientService: StockDocumentPatientService,
-    private val bookingDetailService: StorageStockBookingDetailService,
-    private val modelMapper: ModelMapper,
-    private val i18n: I18n,
-    private val outpatientClient: OutpatientClient
+    protected val stockDocumentRepository: StockDocumentRepository,
+    protected val stockDocumentPatientService: StockDocumentPatientService,
+    protected val bookingDetailService: StorageStockBookingDetailService,
+    protected val modelMapper: ModelMapper,
+    protected val i18n: I18n,
+    protected val outpatientClient: OutpatientClient
 ) {
     fun search(search: SearchStockDocumentRequest, pageable: Pageable): Page<StockDocumentProjection> {
         return stockDocumentRepository.search(search, pageable)

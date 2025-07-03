@@ -11,6 +11,7 @@ import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchPharmaWithRem
 import vn.vietlife.pharmaservice.business.pharma.dto.response.StorageStockQuantityDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StorageStockQuantityProjectionDTO
 import vn.vietlife.pharmaservice.business.pharma.entity.StorageStockQuantity
+import vn.vietlife.pharmaservice.business.pharma.exception.StorageStockQuantityNotEnoughException
 import vn.vietlife.pharmaservice.business.pharma.exception.StorageStockQuantityNotFoundException
 import vn.vietlife.pharmaservice.business.pharma.repository.StorageStockQuantityRepository
 
@@ -33,7 +34,7 @@ class StorageStockQuantityService(
         return storageStockQuantityRepository.searchBatchesWithRemain(search, pageable)
     }
 
-    fun create(entity: StorageStockQuantity): StorageStockQuantity {
+    fun save(entity: StorageStockQuantity): StorageStockQuantity {
         return storageStockQuantityRepository.save(entity)
     }
 
@@ -51,7 +52,7 @@ class StorageStockQuantityService(
     fun distributeBatchByPharmaIdAndStorageId(
         pharmaId: Long,
         storageId: Long,
-        quantity: Int,
+        quantity: Double,
         ignoreBooking: Boolean = true,
     ): List<DistributedBatchPharma> {
         if (quantity <= 0) {
@@ -66,17 +67,68 @@ class StorageStockQuantityService(
         if (batches.isEmpty()) {
             return emptyList()
         }
+        var quantityRemain = quantity
+        val batchIterator = batches.iterator()
         when (ignoreBooking) {
             true -> {
+                while (quantityRemain > 0 && batchIterator.hasNext()) {
+                    val currentBatch = batchIterator.next()
+                    if (currentBatch.quantity == null || currentBatch.quantity!! <= 0.0) {
+                        continue
+                    }
 
+                    if (currentBatch.quantity!! >= quantityRemain) {
+                        rs.add(
+                            DistributedBatchPharma(
+                                storageId = storageId,
+                                pharmaId = pharmaId,
+                                batchNumber = currentBatch.batchNumber!!,
+                                pricePurchase = currentBatch.pricePurchase,
+                                priceCost = currentBatch.priceCost,
+                                quantity = quantityRemain,
+                                expireDate = currentBatch.expireDate,
+                            )
+                        )
+                        quantityRemain = 0.0
+                    } else {
+                        rs.add(
+                            DistributedBatchPharma(
+                                storageId = storageId,
+                                pharmaId = pharmaId,
+                                batchNumber = currentBatch.batchNumber!!,
+                                pricePurchase = currentBatch.pricePurchase,
+                                priceCost = currentBatch.priceCost,
+                                quantity = currentBatch.quantity!!,
+                                expireDate = currentBatch.expireDate,
+                            )
+                        )
+                        quantityRemain -= currentBatch.quantity!!
+                    }
+                }
+                if (quantityRemain > 0) {
+                    throw StorageStockQuantityNotEnoughException("notEnough", "Not enough quantity pharma ")
+                }
             }
 
             false -> TODO("NOT implemented yet")
         }
 
-
-
         return rs
+    }
+
+    fun minusStockQuantity(
+        distributedBatchPharma: DistributedBatchPharma
+    ): StorageStockQuantity {
+        val entity = storageStockQuantityRepository.findFirstByPharmaIdAndStorageIdAndBatchNumber(
+            distributedBatchPharma.pharmaId!!, distributedBatchPharma.storageId!!, distributedBatchPharma.batchNumber!!
+        ) ?: throw StorageStockQuantityNotFoundException(
+            "notFound",
+            "Not found with pharmaId ${distributedBatchPharma.pharmaId} and batchNumber ${distributedBatchPharma.batchNumber} and storageId ${distributedBatchPharma.storageId}"
+        )
+        return entity.apply {
+            this.quantity = this.quantity?.minus(distributedBatchPharma.quantity!!)
+            storageStockQuantityRepository.save(this)
+        }
     }
 
 }

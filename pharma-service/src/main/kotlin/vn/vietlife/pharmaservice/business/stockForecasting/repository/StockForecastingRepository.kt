@@ -75,7 +75,7 @@ interface StockForecastingRepository : JpaRepository<StockForecasting, Long> {
                   and ssn.pharma_id = :pharmaId
                   and ssn.storage_id = :storageOrder
                   )   as stockBase,
-               (select quantity as stockAmount
+               (select sum(coalesce(quantity,0)) as stockAmount
                     from storage_stock_quantity ssq
                     where ssq.pharma_id = :pharmaId
                       and ssq.storage_id = :storageOrder

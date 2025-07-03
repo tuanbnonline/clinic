@@ -7,12 +7,16 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.StockDocPurpose
+import vn.vietlife.pharmaservice.business.constant.StockDocumentStatus
 import vn.vietlife.pharmaservice.business.constant.StockDocumentType
-import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentRequest
+import vn.vietlife.pharmaservice.business.pharma.dto.DistributedBatchPharma
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stockTransfer.SearchStockTransferRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockTransfer.StockTransferDetailRequest
-import vn.vietlife.pharmaservice.business.pharma.dto.request.stockTransfer.StockTransferItemRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.stockTransfer.StockTransferDetailResponse
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
+import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentDetail
+import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentDetailRepository
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentRepository
 import vn.vietlife.utils.feign.OutpatientClient
 import java.time.LocalDate
@@ -22,6 +26,8 @@ import kotlin.random.Random
 @Transactional
 class StockTransferService(
     stockDocumentRepository: StockDocumentRepository,
+    private val stockDocumentDetailRepository: StockDocumentDetailRepository,
+    private val storageStockQuantityService: StorageStockQuantityService,
     i18n: I18n,
     stockDocumentPatientService: StockDocumentPatientService,
     bookingDetailService: StorageStockBookingDetailService,
@@ -38,8 +44,11 @@ class StockTransferService(
 ) {
     private final val stockDocPurposeCode = StockDocPurpose.XNB
 
-    fun searchStockTransfer(search: SearchStockDocumentRequest, pageable: Pageable): Page<StockDocumentProjection> {
-        return Page.empty()
+    fun searchStockTransfer(search: SearchStockTransferRequest, pageable: Pageable): Page<StockDocumentProjection> {
+        val purposeId = getPurposeIdByCode(stockDocPurposeCode)
+        return stockDocumentRepository.searchStockTransfer(search.apply {
+            this.purposeId = purposeId
+        }, pageable)
     }
 
     fun createStockTransfer(request: StockTransferDetailRequest): StockDocument {
@@ -51,7 +60,7 @@ class StockTransferService(
             purposeId = getPurposeIdByCode(stockDocPurposeCode)
         }
         super.create(stockDocument)
-        saveAllStockTransferItems(request.transferItems)
+        saveAllStockTransferItems(stockDocument.id!!, request)
         return stockDocument
     }
 
@@ -59,8 +68,13 @@ class StockTransferService(
         TODO("Not yet implemented")
     }
 
-    fun getByIdDetail(id: Long): Int {
-        TODO("Not yet implemented")
+    fun getByIdDetail(id: Long): StockTransferDetailResponse {
+        val rs = StockTransferDetailResponse()
+        val stockTransfer = getById(id)
+        modelMapper.map(stockTransfer, rs)
+        rs.transferItems = emptyList()
+
+        return rs
     }
 
     private fun generateCode(): String {
@@ -71,10 +85,29 @@ class StockTransferService(
         return "STOCK_TRANSFER_NUM" + Random.nextInt()
     }
 
-    private fun saveAllStockTransferItems(transferItems: List<StockTransferItemRequest>) {
-        transferItems.forEach {
-
+    private fun saveAllStockTransferItems(psdId: Long, request: StockTransferDetailRequest) {
+        //Lưu vào detail
+        //Trừ tồn kho luôn
+        return request.transferItems.map {
+            val detail = modelMapper.map(it, StockDocumentDetail::class.java).apply {
+                this.psdId = psdId
+            }
+            if (request.status != StockDocumentStatus.DRAFT) {
+                storageStockQuantityService.minusStockQuantity(
+                    DistributedBatchPharma(
+                        storageId = request.storageOutId,
+                        pharmaId = it.pharmaId,
+                        batchNumber = it.batchNumber,
+                        quantity = it.quantity,
+                    )
+                )
+            }
+            detail
+        }.run {
+            stockDocumentDetailRepository.saveAll(this)
         }
-    }
 
+
+    }
 }
+

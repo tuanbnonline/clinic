@@ -1,11 +1,16 @@
 package vn.vietlife.pharmaservice.business.pharma.dto.request.stockTransfer
 
+import jakarta.validation.constraints.NotNull
+import vn.vietlife.pharmaservice.business.constant.StockDocumentStatus
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 
 //Chi tiết phiếu điều chuyển
 data class StockTransferDetailRequest(
-    val storageOutId: Long? = null,
-    val storageInId: Long? = null,
+    @field:NotNull
+    val storageOutId: Long,
+    @field:NotNull
+    val storageInId: Long,
+    @field:NotNull
     val deliveryPersonId: Long? = null,
     val deliveryPerson: String? = null,
     val goodsReceiverId: Long? = null,
@@ -13,7 +18,7 @@ data class StockTransferDetailRequest(
     val pharmaTypeId: Long? = null,
     val stockOutForecasts: Boolean? = false,
     val stockDocumentRef: Long? = null,
-
+    val status: StockDocumentStatus? = StockDocumentStatus.DRAFT,
     val transferItems: List<StockTransferItemRequest> = emptyList(),
 ) {
     fun toStockDocument(): StockDocument {
@@ -27,12 +32,18 @@ data class StockTransferDetailRequest(
             pharmaTypeId = pharmaTypeId,
             stockOutForecasts = stockOutForecasts,
             stockDocumentRef = stockDocumentRef,
+            status = status,
         )
     }
 }
 
 data class StockTransferItemRequest(
-    val pharmaId: Long? = null,
+    val id: Long? = null,
+    @field:NotNull
+    val pharmaId: Long,
     val unitId: Long? = null,
-    val quantity: Int? = null,
+    @field:NotNull
+    val quantity: Double,
+    @field:NotNull
+    val batchNumber: String
 )

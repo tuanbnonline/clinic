@@ -32,5 +32,20 @@ class StorageStockQuantityController(
         return BaseResponse(storageStockQuantityService.searchBatchesWithRemain(search, pageable))
     }
 
+    @GetMapping("/distribute-pharma")
+    fun distributePharma(
+        pharmaId: Long,
+        storageId: Long,
+        quantity: Double,
+        ignoreBooking: Boolean = true
+    ): BaseResponse {
+        return BaseResponse(
+            storageStockQuantityService.distributeBatchByPharmaIdAndStorageId(
+                pharmaId,
+                storageId,
+                quantity
+            )
+        )
+    }
 
 }
