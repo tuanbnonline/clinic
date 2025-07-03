@@ -1,4 +1,4 @@
-package vn.vietlife.pharmaservice.business.pharma.constant
+package vn.vietlife.pharmaservice.business.constant
 
 enum class Scope {
     OUTPATIENT,         // Ngoại trú

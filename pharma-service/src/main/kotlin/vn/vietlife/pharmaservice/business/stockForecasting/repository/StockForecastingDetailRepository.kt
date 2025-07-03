@@ -1,0 +1,36 @@
+package vn.vietlife.pharmaservice.business.stockForecasting.repository
+
+import org.springframework.data.jpa.repository.JpaRepository
+import org.springframework.data.jpa.repository.Query
+import vn.vietlife.pharmaservice.business.stockForecasting.dto.response.StockForecastingDetailProjection
+import vn.vietlife.pharmaservice.business.stockForecasting.entity.StockForecastingDetail
+
+interface StockForecastingDetailRepository : JpaRepository<StockForecastingDetail, Long> {
+
+    @Query(
+        """
+        select 
+        sfd.id as id,
+        sfd.stock_forecasting_id as stockForecastingId,
+        sfd.pharma_id as pharmaId,
+        sp.name as pharmaName,
+        sfd.unit_id as unitId,
+        unit.name as unitName,
+        sfd.planning as planning,
+        sfd.quantity as quantity,
+        sfd.stock_amount as stockAmount,
+        sfd.stock_base as stockBase,
+        sfd.used_quantity as usedQuantity,
+        sfd.quantity_approved as quantityApproved,
+        sfd.created_at as createdAt,
+        sfd.created_by as createdBy,
+        sfd.last_updated_at as lastUpdatedAt,
+        sfd.last_updated_by as lastUpdatedBy
+        from hms.stock_forecasting_detail sfd
+            left join system.sys_pharma sp on sfd.pharma_id = sp.id and sp.is_deleted = false
+            left join system.sys_category unit on sfd.unit_id = unit.id and unit.is_deleted = false
+        where sfd.stock_forecasting_id = :stockForecastingId
+    """, nativeQuery = true
+    )
+    fun findAllDetailByStockForecastingId(stockForecastingId: Long): MutableList<StockForecastingDetailProjection>
+}

@@ -18,6 +18,8 @@ enum class StockDocPurpose(
     X01("X01"),
     X03("X03"),
     X04("X04"),
+
+    //Phiếu điều chuyển
     XNB("X05"),
     X07("X07"),
     DCGKK("X08"),

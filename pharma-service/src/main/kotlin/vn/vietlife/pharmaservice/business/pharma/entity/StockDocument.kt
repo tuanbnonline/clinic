@@ -1,8 +1,8 @@
 package vn.vietlife.pharmaservice.business.pharma.entity
 
 import jakarta.persistence.*
-import vn.vietlife.pharmaservice.business.pharma.constant.StockDocumentStatus
-import vn.vietlife.pharmaservice.business.pharma.constant.StockDocumentType
+import vn.vietlife.pharmaservice.business.constant.StockDocumentStatus
+import vn.vietlife.pharmaservice.business.constant.StockDocumentType
 import vn.vietlife.utils.audit.BaseEntity
 import java.math.BigDecimal
 import java.time.LocalDate
@@ -17,6 +17,7 @@ class StockDocument(
     var num: String? = null,
     var date: LocalDate? = null,
     var type: StockDocumentType? = null,
+    var pharmaTypeId: Long? = null,
     var purposeId: Long? = null,
     var storageOutId: Long? = null,
     var deliveryPersonId: Long? = null,
@@ -28,6 +29,8 @@ class StockDocument(
     var checkerName: String? = null,
     var approverId: Long? = null,
     var approverName: String? = null,
+    var stockDocumentRef: Long? = null,
+    var stockOutForecasts: Boolean? = false,
     var series: String? = null,
     var invoiceNum: String? = null,
     var value: BigDecimal? = null,

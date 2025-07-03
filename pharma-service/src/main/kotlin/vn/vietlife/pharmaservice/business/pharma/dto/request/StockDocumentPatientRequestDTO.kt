@@ -1,7 +1,7 @@
 package vn.vietlife.pharmaservice.business.pharma.dto.request
 
-import vn.vietlife.pharmaservice.business.pharma.constant.Scope
-import vn.vietlife.pharmaservice.business.pharma.constant.StockDocumentStatus
+import vn.vietlife.pharmaservice.business.constant.Scope
+import vn.vietlife.pharmaservice.business.constant.StockDocumentStatus
 import java.math.BigDecimal
 
 data class StockDocumentPatientRequestDTO(
@@ -63,5 +63,5 @@ data class StockDocumentPatientRequestDTO(
 
     val storageId: Long? = null,
 
-) {
+    ) {
 }

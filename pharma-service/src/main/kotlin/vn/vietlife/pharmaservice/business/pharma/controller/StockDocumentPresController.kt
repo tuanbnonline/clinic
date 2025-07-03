@@ -2,8 +2,8 @@ package vn.vietlife.pharmaservice.business.pharma.controller
 
 import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.*
-import vn.vietlife.pharmaservice.business.pharma.constant.ENDPOINT_PREFIX
-import vn.vietlife.pharmaservice.business.pharma.constant.PresType
+import vn.vietlife.pharmaservice.business.constant.ENDPOINT_PREFIX
+import vn.vietlife.pharmaservice.business.constant.PresType
 import vn.vietlife.pharmaservice.business.pharma.dto.request.*
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentPres
 import vn.vietlife.pharmaservice.business.pharma.service.StockDocumentPresService
@@ -11,7 +11,7 @@ import vn.vietlife.pharmaservice.business.pharma.service.StockDocumentService
 import vn.vietlife.utils.payload.BaseResponse
 
 @RestController
-@RequestMapping("${ENDPOINT_PREFIX}/stock-document/prescriptions")
+@RequestMapping("$ENDPOINT_PREFIX/stock-document/prescriptions")
 class StockDocumentPresController(
     private val stockDocumentPresService: StockDocumentPresService,
     private val stockDocumentService: StockDocumentService

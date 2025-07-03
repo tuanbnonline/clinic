@@ -4,6 +4,7 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
+import vn.vietlife.core.constant.CategoryGroupCode
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentProjection
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
@@ -29,7 +30,20 @@ interface StockDocumentRepository : JpaRepository<StockDocument, Long> {
     fun search(search: SearchStockDocumentRequest, pageable: Pageable): Page<StockDocumentProjection>
 
 
-    fun findFirstByIdAndIsActiveTrueAndIsDeletedFalse(id: Long): StockDocument?
+    fun findFirstByIdAndIsDeletedFalse(id: Long): StockDocument?
 
-
+    @Query(
+        """
+        select c.id
+        from system.sys_category c
+                 join system.sys_group_category gc on gc.id = c.group_id
+        where gc.code = :purposeGroupCode
+          and c.code = :purposeCode
+        limit 1
+    """, nativeQuery = true
+    )
+    fun getPurposeIdByCode(
+        purposeCode: String,
+        purposeGroupCode: String = CategoryGroupCode.STOCK_DOC_PURPOSE.code
+    ): Long
 }
