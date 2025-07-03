@@ -1,6 +1,7 @@
 package vn.vietlife.customerservice.business.serviceCustomerCombo.service
 
 import org.modelmapper.ModelMapper
+import org.slf4j.LoggerFactory
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.http.HttpStatus
@@ -29,6 +30,7 @@ class ServiceCustomerComboService(
     private val modelMapper: ModelMapper,
     private val serviceCustomerComboDetailService: ServiceCustomerComboDetailService
 ) {
+    val logger = LoggerFactory.getLogger(this::class.java)
 
     fun search(search: SearchServiceCustomerComboRequestDTO, pageable: Pageable): Page<ServiceCustomerComboProjection> {
         when (search.status) {
@@ -154,4 +156,16 @@ class ServiceCustomerComboService(
             serviceCustomerComboDetailService.saveCustomerServiceCombo(details)
         }
     }
+
+    fun updatePaymentStatus(id: Long, isPartially: Boolean) {
+        try {
+            val combo = getById(id)
+            combo.paymentStatus = if (!isPartially) PaymentStatus.PAID else PaymentStatus.PARTIALLY_PAID
+            repository.save(combo)
+        } catch (ex: Exception) {
+            logger.error("Lỗi khi cập nhật trạng thái thanh toán cho combo có id $id: ${ex.message}")
+            throw ex
+        }
+    }
+
 }

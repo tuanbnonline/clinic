@@ -61,7 +61,7 @@ WHERE fr.is_active = TRUE
   AND (coalesce(:#{#searchModel.customerName}, null) is null or
        lower(hp.full_name) like concat('%', lower(:#{#searchModel.customerName}), '%'))
   AND (coalesce(:#{#searchModel.typeReturn}, null) IS NULL OR fr.type_return = :#{#searchModel.typeReturn})
-  AND (coalesce(:#{#searchModel.registerType}, null) IS NULL OR hr.request_type = :#{#searchModel.registerType})
+  AND (coalesce(:#{#searchModel.requestType}, null) IS NULL OR hr.request_type = :#{#searchModel.requestType})
 ORDER BY feeReturnId DESC;
     """,
         nativeQuery = true

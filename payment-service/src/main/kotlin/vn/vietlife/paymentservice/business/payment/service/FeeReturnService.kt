@@ -18,6 +18,7 @@ import java.time.LocalDateTime
 class FeeReturnService(
     private val feeReturnRepository: FeeReturnRepository,
     private val hmsFeeGenerateSeqService: HmsFeeGenerateSeqService,
+    private val feeService: FeeService,
     private val modelMapper: ModelMapper
 ) {
     val logger = LoggerFactory.getLogger(this::class.java)
@@ -34,6 +35,8 @@ class FeeReturnService(
                 returnNo = code
                 feeReturnTime = LocalDateTime.now()
             }
+
+            feeService.updateFeeWhenReturn(hmsFeeReturn)
             feeReturnRepository.save(hmsFeeReturn)
 
             return hmsFeeReturn

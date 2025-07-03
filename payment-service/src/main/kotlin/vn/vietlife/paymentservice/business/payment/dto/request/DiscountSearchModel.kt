@@ -11,7 +11,7 @@ data class DiscountSearchModel(
     val customerCode: String? = null,
     val customerName: String? = null,
     val discountType: Long? = null,
-    val registerType: Long? = null,
+    val requestType: Long? = null,
     val siteId: Long? = null,
 ) {
 }
