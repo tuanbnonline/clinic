@@ -1,10 +1,16 @@
 package vn.vietlife.outpatientservice.business.register.repository
 
+import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
+import org.springframework.data.repository.query.Param
+import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.outpatientservice.business.examination.dto.response.projecttion.PrescribedServiceProjection
 import vn.vietlife.outpatientservice.business.register.constants.FeeStatus
+import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceCoordinationRequest
 import vn.vietlife.outpatientservice.business.register.dto.response.PatientWaitingServiceProjection
+import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.RegisterServiceCoordination
+import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.RegisterServiceStatistics
 import vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEntity
 
 interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, Long> {
@@ -67,4 +73,57 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, Long>
     """
     )
     fun isRegisterIdPaid(registerId: Long, feeStatusPaid: FeeStatus = FeeStatus.PAID): Boolean
+
+    @Query(
+        """
+       SELECT rs.id                    AS registerServiceId,
+       r.code                   AS registerCode,
+       ro.register_order_number AS registerOrderNumber,
+       p.full_name              AS customerName,
+       p.gender                 AS gender,
+       r.age                    AS age,
+       s.name                   AS serviceName,
+       r.register_date          AS registerDate,
+       rs.dept_service          AS departmentId
+FROM hms.his_register_service rs
+         LEFT JOIN hms.his_register r ON r.id = rs.register_id
+         LEFT JOIN hms.his_patient p ON rs.patient_id = p.id
+         LEFT JOIN hms.hms_register_order ro
+                   ON rs.register_order_id = ro.id AND rs.register_id = ro.register_id AND p.id = ro.patient_id AND
+                      ro.is_active = TRUE AND ro.is_deleted = FALSE
+         LEFT JOIN system.sys_service s ON rs.service_id = s.id
+WHERE rs.is_active = TRUE
+  AND rs.is_deleted = FALSE
+  AND (rs.fee_status IS NULL OR rs.fee_status = 0)
+  AND r.is_active = TRUE
+  AND r.is_deleted = FALSE
+  AND p.is_active = TRUE
+  AND p.is_deleted = FALSE
+  AND r.register_date::date = CURRENT_DATE
+  AND (coalesce(:#{#request.siteId}, null) IS NULL OR rs.site_id = :#{#request.siteId})
+  AND (coalesce(:#{#request.serviceGroupId}, null) IS NULL OR rs.service_group_id = :#{#request.serviceGroupId})
+  AND (coalesce(:#{#request.areaId}, null) IS NULL OR rs.area_id = :#{#request.areaId})
+    """, nativeQuery = true
+    )
+    fun getLstRSCoordination(request: RegisterServiceCoordinationRequest, pageable: Pageable): List<RegisterServiceCoordination>
+
+    @Query(
+        """
+    SELECT sd.name                               AS departmentName,
+           sd.id                                 AS departmentId,
+       COUNT(*) FILTER (WHERE rs.status = 1) AS registerServiceWaiting,
+       COUNT(*)                              AS totalRegisterService
+FROM hms.his_register_service rs
+         LEFT JOIN system.sys_department sd ON rs.dept_service = sd.id
+         LEFT JOIN hms.his_register r ON rs.register_id = r.id
+where rs.is_active = TRUE
+  AND rs.is_deleted = FALSE
+  AND r.register_date::date = CURRENT_DATE
+  AND (coalesce(:#{#request.siteId}, null) IS NULL OR rs.site_id = :#{#request.siteId})
+  AND (coalesce(:#{#request.serviceGroupId}, null) IS NULL OR rs.service_group_id = :#{#request.serviceGroupId})
+  AND (coalesce(:#{#request.areaId}, null) IS NULL OR rs.area_id = :#{#request.areaId})
+GROUP BY departmentName, departmentId
+    """, nativeQuery = true
+    )
+    fun statisticsRegisterService(request: RegisterServiceCoordinationRequest, pageable: Pageable): List<RegisterServiceStatistics>
 }

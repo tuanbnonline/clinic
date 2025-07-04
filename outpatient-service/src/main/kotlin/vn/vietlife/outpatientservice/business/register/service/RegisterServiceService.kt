@@ -2,12 +2,17 @@ package vn.vietlife.outpatientservice.business.register.service
 
 import jakarta.transaction.Transactional
 import org.modelmapper.ModelMapper
+import org.springframework.data.domain.Pageable
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import vn.vietlife.outpatientservice.business.register.constants.FeeStatus
 import vn.vietlife.outpatientservice.business.register.dto.request.PrescribedService
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
+import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceCoordinationRequest
+import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceDeptRequest
 import vn.vietlife.outpatientservice.business.register.dto.response.PatientWaitingServiceProjection
+import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.RegisterServiceCoordination
+import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.RegisterServiceStatistics
 import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterOrderEntity
@@ -159,4 +164,28 @@ class RegisterServiceService(
         return registerServiceRepository.isRegisterIdPaid(registerId)
     }
 
+    fun getLstRSCoordination(
+        request: RegisterServiceCoordinationRequest,
+        pageable: Pageable
+    ): List<RegisterServiceCoordination> {
+        return registerServiceRepository.getLstRSCoordination(request, pageable)
+    }
+
+    fun statisticsRegisterService(
+        request: RegisterServiceCoordinationRequest,
+        pageable: Pageable
+    ): List<RegisterServiceStatistics> {
+        return registerServiceRepository.statisticsRegisterService(request, pageable)
+    }
+
+    fun updateDeptService(request: RegisterServiceDeptRequest): Long {
+        val ids = request.lstRegisterServiceId
+        val newDeptId = request.deptNew
+        if (ids.isEmpty()) return 0
+        val registerServices = registerServiceRepository.findAllById(ids)
+        registerServices.forEach { it.deptService = newDeptId }
+        registerServiceRepository.saveAll(registerServices)
+
+        return registerServices.size.toLong()
+    }
 }
