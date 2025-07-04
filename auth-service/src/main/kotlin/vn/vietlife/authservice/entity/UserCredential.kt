@@ -11,11 +11,11 @@ data class UserCredential(
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     val id: Long? = null,
     val userId: Long,
+    @Column(unique = true)
     val username: String,
     val password: String,
     val activateToken: String? = null,
     val resetToken: String? = null,
     val lastLoginAt: LocalDateTime? = null,
 ) : BaseEntity() {
-
 }

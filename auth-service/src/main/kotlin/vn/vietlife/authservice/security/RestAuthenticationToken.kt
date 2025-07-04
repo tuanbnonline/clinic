@@ -1,21 +1,26 @@
 package vn.vietlife.authservice.security
 
 import org.springframework.security.authentication.AbstractAuthenticationToken
+import org.springframework.security.core.userdetails.UserDetails
 
-class RestAuthenticationToken(
-    private val username: String,
-    private val password: String
-) : AbstractAuthenticationToken(emptyList()) {
+class RestAuthenticationToken : AbstractAuthenticationToken {
 
-    init {
+    private val principal: Any
+    private val credentials: Any?
+
+    constructor(username: String, password: String) : super(emptyList()) {
+        this.principal = username
+        this.credentials = password
         this.isAuthenticated = false
     }
 
-    override fun getCredentials(): Any {
-        return password
+    constructor(userDetails: UserDetails) : super(userDetails.authorities) {
+        this.principal = userDetails
+        this.credentials = userDetails.password
+        this.isAuthenticated = true
     }
 
-    override fun getPrincipal(): Any {
-        return username
-    }
+    override fun getPrincipal(): Any = principal
+
+    override fun getCredentials(): Any? = credentials
 }

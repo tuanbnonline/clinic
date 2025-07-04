@@ -5,6 +5,7 @@ import io.jsonwebtoken.security.Keys
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.security.core.userdetails.UserDetails
 import org.springframework.stereotype.Component
+import vn.vietlife.authservice.payload.response.AuthenticatedUserDetails
 import java.nio.charset.StandardCharsets
 import java.util.*
 
@@ -18,9 +19,12 @@ class JwtService(
     private val key = Keys.hmacShaKeyFor(jwtSecret.toByteArray(StandardCharsets.UTF_8))
 
     // Generate Access Token
-    fun generateAccessToken(username: String): String {
+    fun generateAccessToken(userDetails: AuthenticatedUserDetails): String {
         return Jwts.builder()
-            .setSubject(username)
+            .setSubject(userDetails.username)
+            .claim("roles", userDetails.authorities)
+            .claim("locale", userDetails.locale?.value)
+            .claim("siteId", userDetails.siteId)
             .setIssuedAt(Date())
             .setExpiration(Date(System.currentTimeMillis() + jwtExpirationMs))
             .signWith(key, SignatureAlgorithm.HS512)
@@ -28,9 +32,9 @@ class JwtService(
     }
 
     // Generate Refresh Token
-    fun generateRefreshToken(username: String): String {
+    fun generateRefreshToken(userDetails: AuthenticatedUserDetails): String {
         return Jwts.builder()
-            .setSubject(username)
+            .setSubject(userDetails.username)
             .setIssuedAt(Date())
             .setExpiration(Date(System.currentTimeMillis() + refreshExpirationMs))
             .signWith(key, SignatureAlgorithm.HS512)

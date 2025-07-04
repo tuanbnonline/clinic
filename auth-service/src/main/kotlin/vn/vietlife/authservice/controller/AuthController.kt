@@ -2,16 +2,15 @@ package vn.vietlife.authservice.controller
 
 import org.springframework.security.authentication.AuthenticationManager
 import org.springframework.security.core.context.SecurityContextHolder
-import org.springframework.security.core.userdetails.UserDetails
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.authservice.payload.request.LoginRequest
+import vn.vietlife.authservice.payload.response.AuthenticatedUserDetails
 import vn.vietlife.authservice.payload.response.LoginResponse
 import vn.vietlife.authservice.security.JwtService
 import vn.vietlife.authservice.security.RestAuthenticationToken
-
 import vn.vietlife.utils.payload.BaseResponse
 
 @RestController
@@ -27,10 +26,10 @@ class AuthController(
         )
 
         SecurityContextHolder.getContext().authentication = authentication
-        val userDetails = authentication.principal as UserDetails
+        val userDetails = authentication.principal as AuthenticatedUserDetails
 
-        val accessToken = jwtService.generateAccessToken(userDetails.username)
-        val refreshToken = jwtService.generateRefreshToken(userDetails.username)
+        val accessToken = jwtService.generateAccessToken(userDetails)
+        val refreshToken = jwtService.generateRefreshToken(userDetails)
 
         return BaseResponse(LoginResponse(accessToken, refreshToken))
     }

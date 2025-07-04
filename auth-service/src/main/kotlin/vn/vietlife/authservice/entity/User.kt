@@ -1,6 +1,11 @@
 package vn.vietlife.authservice.entity
 
 import jakarta.persistence.*
+import org.hibernate.annotations.Type
+import vn.vietlife.authservice.config.UserLocaleEnumType
+import vn.vietlife.authservice.config.UserStatusEnumType
+import vn.vietlife.authservice.config.UserTypeEnumType
+import vn.vietlife.authservice.constants.UserConstants
 import vn.vietlife.authservice.constants.UserLocale
 import vn.vietlife.authservice.constants.UserStatus
 import vn.vietlife.authservice.constants.UserType
@@ -12,18 +17,28 @@ data class User(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     val id: Long? = null,
-    @Enumerated(EnumType.STRING)
+    @Type(UserTypeEnumType::class)
     @Column(columnDefinition = "user_type")
     val userType: UserType = UserType.USER,
     val employeeId: Long? = null,
     val userTitle: String? = null,
     val avatar: String? = null,
-    @Enumerated(EnumType.STRING)
+    @Type(UserStatusEnumType::class)
     @Column(columnDefinition = "user_status")
     val status: UserStatus? = UserStatus.PENDING,
-    @Enumerated(EnumType.STRING)
+    @Type(UserLocaleEnumType::class)
     @Column(columnDefinition = "user_locale")
-    val locale: UserLocale = UserLocale.VIETNAMESE
+    val locale: UserLocale? = UserLocale.VIETNAMESE
 ) : BaseEntity() {
-
+    fun initAdministrator(): User {
+        return User(
+            null,
+            UserType.SYSTEM_ADMIN,
+            null,
+            UserConstants.ADMINISTRATOR_TITLE,
+            "",
+            UserStatus.ACTIVE,
+            UserLocale.VIETNAMESE,
+        )
+    }
 }

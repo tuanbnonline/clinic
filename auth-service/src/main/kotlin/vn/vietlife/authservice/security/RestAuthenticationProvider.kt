@@ -5,6 +5,7 @@ import org.springframework.security.authentication.BadCredentialsException
 import org.springframework.security.core.Authentication
 import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.stereotype.Component
+import vn.vietlife.authservice.payload.response.AuthenticatedUserDetails
 import vn.vietlife.authservice.service.UserService
 
 @Component
@@ -15,16 +16,15 @@ class RestAuthenticationProvider(
 
     override fun authenticate(authentication: Authentication?): Authentication {
         val username = authentication?.principal as String
-        var password = authentication.credentials as String
-        password = passwordEncoder.encode(password)
+        val password = authentication.credentials as String
 
         // Tìm kiếm người dùng từ cơ sở dữ liệu
-        val user = userService.loadUserByUsername(username)
+        val user = userService.loadUserByUsername(username) as AuthenticatedUserDetails
 
         // So sánh mật khẩu
         if (passwordEncoder.matches(password, user.password)) {
             // Mật khẩu đúng, trả về đối tượng Authentication
-            return RestAuthenticationToken(username, password).apply {
+            return RestAuthenticationToken(user).apply {
                 this.isAuthenticated = true
             }
         } else {
