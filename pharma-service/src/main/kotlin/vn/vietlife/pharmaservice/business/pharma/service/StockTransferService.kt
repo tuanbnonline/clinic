@@ -59,13 +59,26 @@ class StockTransferService(
             type = StockDocumentType.X
             purposeId = getPurposeIdByCode(stockDocPurposeCode)
         }
-        super.create(stockDocument)
+        super.save(stockDocument)
         saveAllStockTransferItems(stockDocument.id!!, request)
         return stockDocument
     }
 
-    fun updateStockTransfer(id: Long, request: StockTransferDetailRequest): Int {
-        TODO("Not yet implemented")
+    fun updateStockTransfer(id: Long, request: StockTransferDetailRequest): StockDocument {
+        val stockDocument = getById(id).apply {
+            storageOutId = request.storageOutId
+            storageInId = request.storageInId
+            deliveryPersonId = request.deliveryPersonId
+            deliveryPerson = request.deliveryPerson
+            goodsReceiverId = request.goodsReceiverId
+            pharmaTypeId = request.pharmaTypeId
+            stockOutForecasts = request.stockOutForecasts
+            stockDocumentRef = request.stockDocumentRef
+            status = request.status
+        }
+        super.save(stockDocument)
+        saveAllStockTransferItems(id, request)
+        return stockDocument
     }
 
     fun getByIdDetail(id: Long): StockTransferDetailResponse {
@@ -92,6 +105,7 @@ class StockTransferService(
             val detail = modelMapper.map(it, StockDocumentDetail::class.java).apply {
                 this.psdId = psdId
             }
+            //Nếu là draft thì không trừ tồn
             if (request.status != StockDocumentStatus.DRAFT) {
                 storageStockQuantityService.minusStockQuantity(
                     DistributedBatchPharma(

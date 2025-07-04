@@ -25,7 +25,7 @@ class StockDocumentController(
 
     @PostMapping
     fun create(@Validated @RequestBody body: StockDocumentRequestDTO): BaseResponse {
-        return BaseResponse(stockDocumentService.create(body))
+        return BaseResponse(stockDocumentService.save(body))
     }
 
     @PutMapping("/{id}")

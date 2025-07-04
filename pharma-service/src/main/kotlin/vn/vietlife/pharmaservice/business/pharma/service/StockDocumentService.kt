@@ -42,14 +42,14 @@ class StockDocumentService(
             )
     }
 
-    fun create(stockDocument: StockDocumentRequestDTO): StockDocument {
+    fun save(stockDocument: StockDocumentRequestDTO): StockDocument {
         val entity = StockDocument().apply {
             modelMapper.map(stockDocument, this)
         }
         return stockDocumentRepository.save(entity)
     }
 
-    fun create(stockDocumentEntity: StockDocument): StockDocument {
+    fun save(stockDocumentEntity: StockDocument): StockDocument {
         return stockDocumentRepository.save(stockDocumentEntity)
     }
 
