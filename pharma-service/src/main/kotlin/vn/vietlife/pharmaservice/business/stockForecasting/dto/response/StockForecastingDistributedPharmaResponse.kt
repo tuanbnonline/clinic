@@ -33,15 +33,20 @@ data class StockForecastingDistributedPharmaDetail(
     var storageId: Long? = null,
     var pharmaId: Long? = null,
     var pharmaName: String? = null,
+    var unitId: Long? = null,
+    var unitName: String? = null,
     var batchNumber: String? = null,
     var pricePurchase: BigDecimal? = null,
     var priceCost: BigDecimal? = null,
     //Số lượng điều chuyển
     //Sau khi phân lô sẽ chính là số lượng điều chuyển
     var quantity: Double? = null,
+    //Số lượng dự trù
+    var forecastQuantity: Double? = null,
     var expireDate: LocalDateTime? = null,
     //Tồn kho
     var stockAmount: Int? = null,
     var quantityApproved: Int? = null,
+    //Định mức
     var stockBase: Int? = null,
 )
