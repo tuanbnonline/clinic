@@ -39,13 +39,13 @@ class ExamConclusionService(
 
         val prescription = examPrescriptionRepository.findByExamId(examId)
         var prescriptionResponse: ExamConclusionResponse? = null
-        if (prescription != null) {
-            prescriptionResponse = conclusion.toResponse(
-                objectMapper.convertValue(
-                    prescription,
-                    ConclusionPrescriptionResponse::class.java
-                )
+        prescriptionResponse = conclusion.toResponse(
+            objectMapper.convertValue(
+                prescription,
+                ConclusionPrescriptionResponse::class.java
             )
+        )
+        if (prescription != null) {
             prescriptionResponse.prescription?.detail =
                 examPrescriptionDetailRepository.findByPrescriptionId(prescription.id!!)
         }
@@ -86,10 +86,18 @@ class ExamConclusionService(
         examId: Long,
         conclusionPrescription: ConclusionPrescriptionRequest?
     ) {
+        var prescription = examPrescriptionRepository.findByExamId(examId)
         if (conclusionPrescription == null) {
-            return;
+            if (prescription != null) {
+                examPrescriptionRepository.delete(prescription)
+                val prescriptionDetails = getPrescriptionDetails(prescription.id!!)
+                examPrescriptionDetailRepository.deleteAll(prescriptionDetails.map {
+                    ExamPrescriptionDetailEntity(it.getId())
+                })
+            }
+            return
         }
-        var prescription = examPrescriptionRepository.findByExamId(examId);
+
         if (prescription == null || prescription.status == ExamPrescriptionStatus.PENDING) {
             prescription =
                 ExamPrescriptionEntity(
@@ -101,8 +109,8 @@ class ExamConclusionService(
 
             prescription = examPrescriptionRepository.save(prescription)
 
-            val prescriptionDetail = getPrescriptionDetail(prescription.id!!)
-            examPrescriptionDetailRepository.deleteAll(prescriptionDetail.map {
+            val prescriptionDetails = getPrescriptionDetails(prescription.id!!)
+            examPrescriptionDetailRepository.deleteAll(prescriptionDetails.map {
                 ExamPrescriptionDetailEntity(it.getId())
             })
 
@@ -115,7 +123,7 @@ class ExamConclusionService(
         }
     }
 
-    fun getPrescriptionDetail(prescriptionId: Long) =
+    fun getPrescriptionDetails(prescriptionId: Long) =
         examPrescriptionDetailRepository.findByPrescriptionId(prescriptionId)
 
     fun generatePrescriptionCode(): String {

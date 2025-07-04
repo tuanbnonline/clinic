@@ -8,8 +8,8 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.core.constant.CategoryGroupCode
 import vn.vietlife.core.constant.StockDocPurpose
-import vn.vietlife.pharmaservice.business.pharma.constant.PresType
-import vn.vietlife.pharmaservice.business.pharma.constant.StockDocumentStatus
+import vn.vietlife.pharmaservice.business.constant.PresType
+import vn.vietlife.pharmaservice.business.constant.StockDocumentStatus
 import vn.vietlife.pharmaservice.business.pharma.dto.request.*
 import vn.vietlife.pharmaservice.business.pharma.dto.response.StockDocumentPatientDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.response.StockDocumentPresDTO

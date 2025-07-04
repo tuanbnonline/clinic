@@ -12,6 +12,7 @@ class Storage(
     var isBuy: Boolean? = null,
     var areaId: Long? = null,
     var departmentId: Long? = null,
+    var scope: Scope? = null,
 ) : ACategory(), ICategoryCanDelete {
 
 }

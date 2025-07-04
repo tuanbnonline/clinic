@@ -27,6 +27,7 @@ class CategoryService(
     fun findAllActiveByGroupCode(groupCode: String) = repository.findAllActiveByGroupCode(groupCode)
 
     fun getById(id: Long) = repository.findByIdOrNull(id)
+    fun getByCode(code: String) = repository.findByCodeAndIsDeletedFalseAndIsActiveTrue(code)
 
     override fun validateCreate(entity: Category): Boolean {
         if (entity.groupId == null || entity.code == null) {

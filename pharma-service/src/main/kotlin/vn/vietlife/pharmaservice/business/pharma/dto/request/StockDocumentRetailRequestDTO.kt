@@ -1,8 +1,8 @@
 package vn.vietlife.pharmaservice.business.pharma.dto.request
 
 
-import vn.vietlife.pharmaservice.business.pharma.constant.StockDocumentStatus
-import vn.vietlife.pharmaservice.business.pharma.constant.StockDocumentType
+import vn.vietlife.pharmaservice.business.constant.StockDocumentStatus
+import vn.vietlife.pharmaservice.business.constant.StockDocumentType
 import java.math.BigDecimal
 import java.time.LocalDate
 

@@ -1,6 +1,6 @@
 package vn.vietlife.pharmaservice.business.pharma.dto.response.projection
 
-import vn.vietlife.pharmaservice.business.pharma.constant.StockDocumentStatus
+import vn.vietlife.pharmaservice.business.constant.StockDocumentStatus
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalDateTime

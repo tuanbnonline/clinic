@@ -1,4 +1,4 @@
-package vn.vietlife.pharmaservice.business.pharma.constant
+package vn.vietlife.pharmaservice.business.constant
 
 const val API_PREFIX = "/api"
 const val API_VERSION = "/v1"
