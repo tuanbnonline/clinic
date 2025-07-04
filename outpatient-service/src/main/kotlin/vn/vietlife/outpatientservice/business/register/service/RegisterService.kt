@@ -242,4 +242,6 @@ class RegisterService(
         searchParam.phoneNumber = StringFormat.addWildcards(searchParam.phoneNumber)
         return registerRepository.searchRegisterVitalSign(searchParam, pageable)
     }
+
+    fun findRegisterStandaloneService(registerCode: String) = registerRepository.findRegisterStandaloneService(registerCode)
 }

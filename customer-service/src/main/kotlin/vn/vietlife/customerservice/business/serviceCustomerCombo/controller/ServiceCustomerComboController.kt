@@ -43,4 +43,9 @@ class ServiceCustomerComboController(
     fun delete(@PathVariable id: Long): BaseResponse {
         return BaseResponse(serviceCustomerComboService.deleteById(id))
     }
+
+    @PutMapping("/payment-status")
+    fun updatePaymentStatus(@RequestParam serviceCustomerId: Long, @RequestParam isPartially: Boolean): BaseResponse {
+        return BaseResponse(serviceCustomerComboService.updatePaymentStatus(serviceCustomerId, isPartially))
+    }
 }

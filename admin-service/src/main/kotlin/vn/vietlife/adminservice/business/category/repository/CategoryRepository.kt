@@ -56,12 +56,14 @@ interface CategoryRepository : ICategoryHasCodeRepository<Category> {
     )
     fun findApproveId(approveCode: String = ServicePrice.State.APPROVED.name, groupCode: String?): Long?
 
-    @Query("""
+    @Query(
+        """
         SELECT new vn.vietlife.adminservice.business.category.dto.BaseCategory(c) FROM Category c
             LEFT JOIN GroupCategory gc on c.groupId = gc.id and gc.isDeleted = false and c.isActive = true
         WHERE c.isDeleted = false AND c.isActive = true AND gc.code = :groupCode
         ORDER BY c.orderNum ASC
-    """)
+    """
+    )
     fun findAllActiveByGroupCode(groupCode: String): List<BaseCategory>
 
     @Query(
@@ -76,4 +78,6 @@ interface CategoryRepository : ICategoryHasCodeRepository<Category> {
         code: String,
         isDeleted: Boolean = false
     ): List<Category>
+
+    fun findByCodeAndIsDeletedFalseAndIsActiveTrue(code: String): Category?
 }

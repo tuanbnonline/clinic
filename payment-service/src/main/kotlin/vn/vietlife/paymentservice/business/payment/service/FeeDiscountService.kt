@@ -87,12 +87,12 @@ class FeeDiscountService(
         }
     }
 
-    fun getLstFeeDiscountByPatientId(patientId: Long, pageable: Pageable): Page<FeeDiscountResponseDTO> {
-        return feeDiscountDetailRepository.getLstFeeDiscountByPatientId(patientId, pageable)
+    fun getLstFeeDiscountByRegisterId(registerId: Long, pageable: Pageable): Page<FeeDiscountResponseDTO> {
+        return feeDiscountDetailRepository.getLstFeeDiscountByRegisterId(registerId, pageable)
     }
 
-    fun getLstRegisterServiceByPatientId(patientId: Long): List<RegisterServiceDTO> {
-        return feeDiscountRepository.getLstRegisterServiceByPatientId(patientId)
+    fun getLstRegisterServiceByRegisterId(registerId: Long): List<RegisterServiceDTO> {
+        return feeDiscountRepository.getLstRegisterServiceByRegisterId(registerId)
     }
 
     @Transactional

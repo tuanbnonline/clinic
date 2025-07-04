@@ -3,6 +3,7 @@ package vn.vietlife.pharmaservice.business.pharma.controller
 import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.pharmaservice.business.constant.ENDPOINT_PREFIX
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchBatchesWithRemainDTO
@@ -48,4 +49,9 @@ class StorageStockQuantityController(
         )
     }
 
+    @GetMapping("/pharma-remain")
+    fun checkPharmaWithRemain(
+        @RequestParam pharmaIds: List<Long>,
+        storageId: Long
+    ) = BaseResponse(storageStockQuantityService.checkPharmaWithRemain(pharmaIds, storageId))
 }

@@ -25,4 +25,7 @@ class CategoryController(
 
     @GetMapping("/{id}")
     fun getById(@PathVariable id: Long) = BaseResponse(categoryService.getById(id))
+
+    @GetMapping("/code/{code}")
+    fun getByCode(@PathVariable code: String) = BaseResponse(categoryService.getByCode(code))
 }
