@@ -60,7 +60,7 @@ class StockForecastingService(
 
     fun getByIdDetail(id: Long): StockForecastingResponse {
         val rs = StockForecastingResponse()
-        val stockForecasting = getById(id)
+        val stockForecasting = stockForecastingRepository.findDetailById(id)
         modelMapper.map(stockForecasting, rs)
         rs.details = stockForecastingDetailService.getDetailsByStockForecastingId(id)
 

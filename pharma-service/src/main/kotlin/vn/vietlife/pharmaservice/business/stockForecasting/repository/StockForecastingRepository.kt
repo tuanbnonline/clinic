@@ -83,4 +83,42 @@ interface StockForecastingRepository : JpaRepository<StockForecasting, Long> {
     """, nativeQuery = true
     )
     fun getQuantityPharma(pharmaId: Long, storageOrder: Long): QuantitiesPharmaProjection
+
+    @Query(
+        """
+        select 
+            sf.id as id,
+            sf.code as code,
+            sf.stock_period_id as stockPeriodId,
+            ssp.value as stockPeriodValue,
+            sf.date as date,
+            sf.time as time,
+            sf.purpose_id as purposeId,
+            sf.storage_order as storageOrder,
+            ss.name as storageOrderName,
+            sf.employee_order as employeeOrder,
+            se.full_name as employeeOrderName,
+            sf.pharma_type as pharmaType,
+            spt.name as pharmaTypeName,
+            sf.status as status,
+            sf.suggestion_date as suggestionDate,
+            sf.approve_id as approveId,
+            sf.approve_name as approveName,
+            sf.approve_date as approveDate,
+            sf.approve_time as approveTime,
+            sf.note as note,
+            sf.is_active as isActive,
+            sf.is_deleted as isDeleted,
+            sf.created_at as createdAt,
+            sf.created_by as createdBy
+        from hms.stock_forecasting sf
+            left join system.sys_stock_period ssp on ssp.id = sf.stock_period_id
+            left join system.sys_storage ss on ss.id = sf.storage_order and ss.is_deleted = false and ss.is_active = true
+            left join system.sys_employee se on se.id = sf.employee_order and ss.is_deleted = false and ss.is_active = true
+            left join system.sys_pharma_type spt on spt.id = sf.pharma_type and spt.is_deleted = false and ss.is_active = true
+        where sf.is_deleted = false
+        and sf.id = :id
+    """, nativeQuery = true
+    )
+    fun findDetailById(id: Long): StockForecastingsProjection
 }

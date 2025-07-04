@@ -1,8 +1,8 @@
 package vn.vietlife.pharmaservice.business.pharma.entity
 
 import jakarta.persistence.*
+import vn.vietlife.pharmaservice.business.constant.Scope
 import vn.vietlife.pharmaservice.business.pharma.constant.PharmaTemplateType
-import vn.vietlife.pharmaservice.business.pharma.constant.Scope
 import vn.vietlife.utils.audit.BaseEntity
 
 @Entity
