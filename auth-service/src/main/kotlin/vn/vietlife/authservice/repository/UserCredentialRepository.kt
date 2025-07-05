@@ -15,7 +15,17 @@ interface UserCredentialRepository : JpaRepository<UserCredential, Long> {
         WHERE uc.username = :username AND (COALESCE(:status, NULL) IS NULL OR u.status = :status)
     """
     )
-    fun findByUsername(username: String, status: UserStatus? = UserStatus.ACTIVE): UserDetails?
+    fun findUserDetail(username: String, status: UserStatus? = UserStatus.ACTIVE): UserDetails?
+
+    @Query(
+        """
+        SELECT new vn.vietlife.authservice.payload.response.AuthenticatedUserDetails(u, uc) 
+        FROM UserCredential uc 
+            JOIN User u ON uc.userId = u.id
+        WHERE uc.userId = :userId AND (COALESCE(:status, NULL) IS NULL OR u.status = :status)
+    """
+    )
+    fun findUserDetail(userId: Long, status: UserStatus? = UserStatus.ACTIVE): UserDetails?
 
     @Query(
         """
@@ -26,4 +36,16 @@ interface UserCredentialRepository : JpaRepository<UserCredential, Long> {
     """
     )
     fun existByUsername(username: String, status: UserStatus? = UserStatus.ACTIVE): Boolean
+
+    @Query(
+        """
+        SELECT uc
+        FROM UserCredential uc 
+            JOIN User u ON uc.userId = u.id
+        WHERE uc.username = :username AND (COALESCE(:status, NULL) IS NULL OR u.status = :status)
+    """
+    )
+    fun findByUsername(username: String, status: UserStatus? = UserStatus.ACTIVE): UserCredential?
+
+    fun findByUserId(userid: Long): UserCredential?
 }

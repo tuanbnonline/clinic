@@ -20,15 +20,9 @@ class UserService(
     private val userCredentialRepository: UserCredentialRepository,
     private val passwordEncoder: PasswordEncoder
 ) : UserDetailsService {
-
-    fun findByUsername(username: String, status: UserStatus? = UserStatus.ACTIVE) =
-        userCredentialRepository.findByUsername(username, status)
-
-    fun existByUsername(username: String) = userCredentialRepository.existByUsername(username)
-
     @PostConstruct
-    fun initAdministratorUser() {
-        val administrator = findByUsername("administrator", null)
+    private fun initAdministratorUser() {
+        val administrator = findUserDetail(ADMINISTRATOR_USERNAME, null)
         if (administrator == null) {
             var administratorUser = User().initAdministrator()
             administratorUser = userRepository.save(administratorUser)
@@ -41,8 +35,20 @@ class UserService(
         }
     }
 
+    fun findByUserId(userId: Long) = userRepository.findByIdAndStatus(userId)
+
+    fun findUserDetail(username: String, status: UserStatus? = UserStatus.ACTIVE) =
+        userCredentialRepository.findUserDetail(username, status)
+
+    fun findUserDetail(userId: Long, status: UserStatus? = UserStatus.ACTIVE) =
+        userCredentialRepository.findUserDetail(userId, status)
+
+    fun existByUsername(username: String) = userCredentialRepository.existByUsername(username)
+
+    fun findUserCredential(username: String): UserCredential? = userCredentialRepository.findByUsername(username)
+
     override fun loadUserByUsername(username: String?): UserDetails {
         require(!username.isNullOrBlank()) { "Username must not be null or blank" }
-        return findByUsername(username) ?: throw UsernameNotFoundException("User not found with username: $username")
+        return findUserDetail(username) ?: throw UsernameNotFoundException("User not found with username: $username")
     }
 }

@@ -48,7 +48,7 @@ class SecurityConfig {
             .addFilterBefore(
                 jwtAuthenticationFilter,
                 UsernamePasswordAuthenticationFilter::class.java
-            )  // Add JWT filter before UsernamePasswordAuthenticationFilter
+            )
 
         return httpSecurity.build()
     }

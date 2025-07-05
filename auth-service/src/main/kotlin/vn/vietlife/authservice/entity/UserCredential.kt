@@ -16,6 +16,7 @@ data class UserCredential(
     val password: String,
     val activateToken: String? = null,
     val resetToken: String? = null,
-    val lastLoginAt: LocalDateTime? = null,
+    var lastLoginAt: LocalDateTime? = null,
+    var lastLogoutAt: LocalDateTime? = null,
 ) : BaseEntity() {
 }

@@ -21,7 +21,7 @@ class JwtAuthenticationFilter(
     private val userService: UserService
 ) : OncePerRequestFilter() {
     val matcher = AntPathMatcher()
-    val excludedPaths = listOf("/api/auth/**", "/api/public/**")
+    val excludedPaths = listOf("/api/v1/auth/**", "/api/public/**")
 
     override fun doFilterInternal(
         request: HttpServletRequest,

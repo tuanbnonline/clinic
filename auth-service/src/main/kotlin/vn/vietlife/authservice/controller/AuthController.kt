@@ -1,36 +1,29 @@
 package vn.vietlife.authservice.controller
 
-import org.springframework.security.authentication.AuthenticationManager
-import org.springframework.security.core.context.SecurityContextHolder
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.RequestBody
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RestController
+import jakarta.servlet.http.HttpServletRequest
+import org.springframework.web.bind.annotation.*
 import vn.vietlife.authservice.payload.request.LoginRequest
-import vn.vietlife.authservice.payload.response.AuthenticatedUserDetails
-import vn.vietlife.authservice.payload.response.LoginResponse
-import vn.vietlife.authservice.security.JwtService
-import vn.vietlife.authservice.security.RestAuthenticationToken
-import vn.vietlife.utils.payload.BaseResponse
+import vn.vietlife.authservice.payload.request.LogoutRequest
+import vn.vietlife.authservice.service.AuthenticateService
 
 @RestController
 @RequestMapping("/api/v1/auth")
 class AuthController(
-    private val authenticationManager: AuthenticationManager,
-    private val jwtService: JwtService
+    private val authenticateService: AuthenticateService
 ) {
     @PostMapping("/login")
-    fun login(@RequestBody loginRequest: LoginRequest): BaseResponse {
-        val authentication = authenticationManager.authenticate(
-            RestAuthenticationToken(loginRequest.username, loginRequest.password)
-        )
+    fun login(@RequestBody loginRequest: LoginRequest, request: HttpServletRequest) =
+        authenticateService.login(loginRequest, request)
 
-        SecurityContextHolder.getContext().authentication = authentication
-        val userDetails = authentication.principal as AuthenticatedUserDetails
+    @PostMapping("/logout")
+    fun logout(@RequestHeader("Authorization") authorizationHeader: String, @RequestBody logoutRequest: LogoutRequest) =
+        authenticateService.logout(logoutRequest, authorizationHeader)
 
-        val accessToken = jwtService.generateAccessToken(userDetails)
-        val refreshToken = jwtService.generateRefreshToken(userDetails)
-
-        return BaseResponse(LoginResponse(accessToken, refreshToken))
-    }
+    @PostMapping("/refresh-token")
+    fun refreshToken(
+        @RequestHeader("Authorization") authorizationHeader: String,
+        @RequestBody logoutRequest: LogoutRequest,
+        request: HttpServletRequest
+    ) =
+        authenticateService.refreshToken(logoutRequest, request)
 }

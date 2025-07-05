@@ -1,0 +1,94 @@
+package vn.vietlife.authservice.service
+
+import jakarta.servlet.http.HttpServletRequest
+import org.springframework.security.authentication.AuthenticationManager
+import org.springframework.security.core.context.SecurityContextHolder
+import org.springframework.stereotype.Service
+import vn.vietlife.authservice.entity.UserSession
+import vn.vietlife.authservice.exception.UserSessionValidateException
+import vn.vietlife.authservice.payload.request.LoginRequest
+import vn.vietlife.authservice.payload.request.LogoutRequest
+import vn.vietlife.authservice.payload.response.AuthenticatedUserDetails
+import vn.vietlife.authservice.payload.response.LoginResponse
+import vn.vietlife.authservice.security.JwtService
+import vn.vietlife.authservice.security.RestAuthenticationToken
+import vn.vietlife.authservice.utils.WebUtils
+import java.time.LocalDateTime
+
+@Service
+class AuthenticateService(
+    private val userService: UserService,
+    private val userCredentialService: UserCredentialService,
+    private val userSessionService: UserSessionService,
+    private val authenticationManager: AuthenticationManager,
+    private val jwtService: JwtService
+) {
+    fun login(loginRequest: LoginRequest, request: HttpServletRequest): LoginResponse {
+        val authentication = authenticationManager.authenticate(
+            RestAuthenticationToken(loginRequest.username, loginRequest.password)
+        )
+
+        SecurityContextHolder.getContext().authentication = authentication
+        val userDetails = authentication.principal as AuthenticatedUserDetails
+
+        val accessToken = jwtService.generateAccessToken(userDetails)
+        val refreshToken = jwtService.generateRefreshToken(userDetails)
+
+        val userCredential = userCredentialService.findUserCredential(loginRequest.username)
+        userCredential?.lastLoginAt = LocalDateTime.now()
+        userCredentialService.saveUserCredential(userCredential!!)
+
+        val userSession = UserSession(userDetails, refreshToken, request)
+        userSessionService.saveUserSession(userSession)
+
+        return LoginResponse(accessToken, refreshToken)
+    }
+
+    fun logout(logoutRequest: LogoutRequest, accessToken: String) {
+        val username = jwtService.extractUsername(accessToken)
+
+        val userCredential = userCredentialService.findUserCredential(username)
+        if (userCredential != null) {
+            userCredential.lastLogoutAt = LocalDateTime.now()
+            userCredentialService.saveUserCredential(userCredential)
+        }
+
+        userSessionService.revokedSession(logoutRequest.refreshToken)
+    }
+
+    fun refreshToken(logoutRequest: LogoutRequest, request: HttpServletRequest): LoginResponse {
+        val userSession = userSessionService.findByRefreshToken(logoutRequest.refreshToken)
+            ?: throw UserSessionValidateException("sessionInvalid", "Invalid token")
+
+        validateUserSession(userSession, request)
+
+        userSession.revoked = true
+        userSessionService.saveUserSession(userSession)
+
+        val userDetails = userService.findUserDetail(userSession.userId)
+        val newRefreshToken = jwtService.generateRefreshToken(userDetails as AuthenticatedUserDetails)
+
+        val newSession = UserSession(userSession, newRefreshToken)
+        userSessionService.saveUserSession(newSession)
+
+        val newAccessToken = jwtService.generateAccessToken(userDetails)
+
+        return LoginResponse(newAccessToken, newRefreshToken)
+    }
+
+    private fun validateUserSession(userSession: UserSession, request: HttpServletRequest) {
+        if (userSession.revoked) {
+            throw UserSessionValidateException("revoked", "Session revoked")
+        }
+
+        if (userSession.expiresAt.isBefore(LocalDateTime.now())) {
+            throw UserSessionValidateException("expired", "Session expired")
+        }
+
+        val requestIp = WebUtils.getClientIp(request)
+        val userAgent = WebUtils.getUserAgent(request)
+        if (userSession.ipAddress != requestIp || userSession.userAgent != userAgent) {
+            throw UserSessionValidateException("ipAgentMismatch", "Refresh denied due to device or IP mismatch")
+        }
+    }
+}
