@@ -26,7 +26,7 @@ enum class CategoryType(val categoryClass: KClass<out ICategory>) {
     EMPLOYEE_PARTNER_SALE(EmployeePartnerSale::class),
     EMPLOYEE_PARTNER_ORG(EmployeePartnerOrg::class),
     SPECS_PARTNER(SpecsPartner::class),
-    USER(User::class),
+//    USER(User::class),
     ROLE(Role::class),
     USER_ROLE(UserRole::class),
     USER_SITE(UserSite::class),
