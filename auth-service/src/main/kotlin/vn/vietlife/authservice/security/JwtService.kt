@@ -43,10 +43,16 @@ class JwtService(
 
     // Parse the JWT Token and retrieve claims
     fun parseToken(token: String): Claims {
+        val jwt = if (token.startsWith("Bearer ", ignoreCase = true)) {
+            token.substring(7)  // Bỏ "Bearer " (dài 7 ký tự)
+        } else {
+            token
+        }
+
         return Jwts.parserBuilder()  // Use the parserBuilder() method
             .setSigningKey(key)  // Provide the secret key used to sign the JWT
             .build()
-            .parseClaimsJws(token)  // Parse the token and get the claims
+            .parseClaimsJws(jwt)  // Parse the token and get the claims
             .body  // Get the claims from the JWT
     }
 

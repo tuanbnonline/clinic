@@ -18,9 +18,9 @@ abstract class BaseEntity(
     open var createdAt: LocalDateTime? = null,
     @CreatedBy
     @Column(updatable = false)
-    open var createdBy: String? = null,
+    open var createdBy: Long? = null,
     @LastModifiedDate
     open var lastUpdatedAt: LocalDateTime? = null,
     @LastModifiedBy
-    open var lastUpdatedBy: String? = null,
+    open var lastUpdatedBy: Long? = null,
 )

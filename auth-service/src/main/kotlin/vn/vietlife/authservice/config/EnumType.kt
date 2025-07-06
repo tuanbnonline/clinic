@@ -1,6 +1,7 @@
 package vn.vietlife.authservice.config
 
 import org.hibernate.engine.spi.SharedSessionContractImplementor
+import vn.vietlife.authservice.constants.Platform
 import vn.vietlife.authservice.constants.UserLocale
 import vn.vietlife.authservice.constants.UserStatus
 import vn.vietlife.authservice.constants.UserType
@@ -36,3 +37,5 @@ class UserLocaleEnumType : PostgreSQLEnumType<UserLocale>(UserLocale::class) {
         }
     }
 }
+
+class PlatformEnumType : PostgreSQLEnumType<Platform>(Platform::class)

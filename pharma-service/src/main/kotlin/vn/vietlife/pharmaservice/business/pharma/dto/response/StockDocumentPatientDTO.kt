@@ -12,9 +12,9 @@ import java.time.LocalDateTime
  */
 data class StockDocumentPatientDTO(
     var createdAt: LocalDateTime? = null,
-    var createdBy: String? = null,
+    var createdBy: Long? = null,
     var lastUpdatedAt: LocalDateTime? = null,
-    var lastUpdateBy: String? = null,
+    var lastUpdatedBy: Long? = null,
     var id: Long? = null,
     var scope: Scope? = null,
     var psdDetailId: Long? = null,
@@ -58,7 +58,7 @@ data class StockDocumentPatientDTO(
         createdAt = c.createdAt,
         createdBy = c.createdBy,
         lastUpdatedAt = c.lastUpdatedAt,
-        lastUpdateBy = c.lastUpdatedBy,
+        lastUpdatedBy = c.lastUpdatedBy,
         id = c.id,
         scope = c.scope,
         psdDetailId = c.psdDetailId,

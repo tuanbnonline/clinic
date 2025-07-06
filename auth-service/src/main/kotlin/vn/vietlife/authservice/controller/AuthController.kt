@@ -4,7 +4,9 @@ import jakarta.servlet.http.HttpServletRequest
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.authservice.payload.request.LoginRequest
 import vn.vietlife.authservice.payload.request.LogoutRequest
+import vn.vietlife.authservice.payload.request.RefreshTokenRequest
 import vn.vietlife.authservice.service.AuthenticateService
+import vn.vietlife.utils.payload.BaseResponse
 
 @RestController
 @RequestMapping("/api/v1/auth")
@@ -13,17 +15,17 @@ class AuthController(
 ) {
     @PostMapping("/login")
     fun login(@RequestBody loginRequest: LoginRequest, request: HttpServletRequest) =
-        authenticateService.login(loginRequest, request)
+        BaseResponse(authenticateService.login(loginRequest, request))
 
     @PostMapping("/logout")
     fun logout(@RequestHeader("Authorization") authorizationHeader: String, @RequestBody logoutRequest: LogoutRequest) =
-        authenticateService.logout(logoutRequest, authorizationHeader)
+        BaseResponse(authenticateService.logout(logoutRequest, authorizationHeader))
 
     @PostMapping("/refresh-token")
     fun refreshToken(
         @RequestHeader("Authorization") authorizationHeader: String,
-        @RequestBody logoutRequest: LogoutRequest,
+        @RequestBody refreshTokenRequest: RefreshTokenRequest,
         request: HttpServletRequest
     ) =
-        authenticateService.refreshToken(logoutRequest, request)
+        BaseResponse(authenticateService.refreshToken(refreshTokenRequest, request))
 }

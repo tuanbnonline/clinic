@@ -9,9 +9,9 @@ import java.time.LocalDateTime
  */
 data class SurveyResponseResponse(
     var createdAt: LocalDateTime? = null,
-    var createdBy: String? = null,
+    var createdBy: Long? = null,
     var lastUpdatedAt: LocalDateTime? = null,
-    var lastUpdatedBy: String? = null,
+    var lastUpdatedBy: Long? = null,
     var id: Long? = null,
     var code: String? = null,
     var name: String? = null,

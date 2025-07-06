@@ -8,6 +8,7 @@ import vn.vietlife.authservice.entity.UserSession
 import vn.vietlife.authservice.exception.UserSessionValidateException
 import vn.vietlife.authservice.payload.request.LoginRequest
 import vn.vietlife.authservice.payload.request.LogoutRequest
+import vn.vietlife.authservice.payload.request.RefreshTokenRequest
 import vn.vietlife.authservice.payload.response.AuthenticatedUserDetails
 import vn.vietlife.authservice.payload.response.LoginResponse
 import vn.vietlife.authservice.security.JwtService
@@ -56,8 +57,8 @@ class AuthenticateService(
         userSessionService.revokedSession(logoutRequest.refreshToken)
     }
 
-    fun refreshToken(logoutRequest: LogoutRequest, request: HttpServletRequest): LoginResponse {
-        val userSession = userSessionService.findByRefreshToken(logoutRequest.refreshToken)
+    fun refreshToken(refreshTokenRequest: RefreshTokenRequest, request: HttpServletRequest): LoginResponse {
+        val userSession = userSessionService.findByRefreshToken(refreshTokenRequest.refreshToken)
             ?: throw UserSessionValidateException("sessionInvalid", "Invalid token")
 
         validateUserSession(userSession, request)

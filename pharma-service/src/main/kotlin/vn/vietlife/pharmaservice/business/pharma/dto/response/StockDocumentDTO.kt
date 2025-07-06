@@ -60,9 +60,9 @@ data class StockDocumentDTO(
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,
     var createdAt: LocalDateTime? = null,
-    var createdBy: String? = null,
+    var createdBy: Long? = null,
     var lastUpdatedAt: LocalDateTime? = null,
-    var lastUpdateBy: String? = null,
+    var lastUpdatedBy: Long? = null,
 ) {
     constructor(c: StockDocument) : this(
         id = c.id,
@@ -118,6 +118,6 @@ data class StockDocumentDTO(
         createdAt = c.createdAt,
         createdBy = c.createdBy,
         lastUpdatedAt = c.lastUpdatedAt,
-        lastUpdateBy = c.lastUpdatedBy,
+        lastUpdatedBy = c.lastUpdatedBy,
     )
 }

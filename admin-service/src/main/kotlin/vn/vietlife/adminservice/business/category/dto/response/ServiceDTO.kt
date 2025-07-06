@@ -12,9 +12,9 @@ import java.time.LocalDateTime
  */
 data class ServiceDTO(
     var createdAt: LocalDateTime? = null,
-    var createdBy: String? = null,
+    var createdBy: Long? = null,
     var lastUpdatedAt: LocalDateTime? = null,
-    var lastUpdateBy: String? = null,
+    var lastUpdatedBy: Long? = null,
     var id: Long? = null,
     var code: String? = null,
     var name: String? = null,
@@ -47,7 +47,7 @@ data class ServiceDTO(
         createdAt = s.createdAt,
         createdBy = s.createdBy,
         lastUpdatedAt = s.lastUpdatedAt,
-        lastUpdateBy = s.lastUpdatedBy,
+        lastUpdatedBy = s.lastUpdatedBy,
         id = s.id,
         code = s.code,
         name = s.name,

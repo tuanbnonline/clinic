@@ -2,6 +2,9 @@ package vn.vietlife.authservice.entity
 
 import jakarta.persistence.*
 import jakarta.servlet.http.HttpServletRequest
+import org.hibernate.annotations.Type
+import vn.vietlife.authservice.config.PlatformEnumType
+import vn.vietlife.authservice.config.UserStatusEnumType
 import vn.vietlife.authservice.constants.Platform
 import vn.vietlife.authservice.payload.response.AuthenticatedUserDetails
 import vn.vietlife.authservice.utils.WebUtils
@@ -21,7 +24,7 @@ data class UserSession(
     val ipAddress: String? = null,
     val userAgent: String? = null,
     val deviceId: String? = null,
-    @Enumerated(EnumType.STRING)
+    @Type(PlatformEnumType::class)
     @Column(columnDefinition = "platform")
     val platform: Platform? = null,
     val issuedAt: LocalDateTime = LocalDateTime.now(),

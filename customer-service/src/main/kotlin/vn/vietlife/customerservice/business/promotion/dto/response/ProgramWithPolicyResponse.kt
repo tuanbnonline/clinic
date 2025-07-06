@@ -5,9 +5,9 @@ import java.time.LocalDateTime
 
 data class ProgramWithPolicyResponse(
     var createdAt: LocalDateTime? = null,
-    var createdBy: String? = null,
+    var createdBy: Long? = null,
     var lastUpdatedAt: LocalDateTime? = null,
-    var lastUpdateBy: String? = null,
+    var lastUpdatedBy: Long? = null,
     var id: Long? = null,
     var typeId: Long? = null,
     var code: String? = null,
