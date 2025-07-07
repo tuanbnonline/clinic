@@ -9,8 +9,6 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.crypto.argon2.Argon2PasswordEncoder
 import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.security.web.SecurityFilterChain
-import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter
-import vn.vietlife.authservice.service.UserService
 
 @Configuration
 @EnableWebSecurity
@@ -25,16 +23,16 @@ class SecurityConfig {
         return Argon2PasswordEncoder(16, 32, 1, 65536, 3)  // or any encoder you're using
     }
 
-    @Bean
-    fun jwtAuthenticationFilter(jwtService: JwtService, userService: UserService): JwtAuthenticationFilter {
-        return JwtAuthenticationFilter(jwtService, userService)
-    }
+//    @Bean
+//    fun jwtAuthenticationFilter(jwtService: JwtService, userService: UserService): JwtAuthenticationFilter {
+//        return JwtAuthenticationFilter(jwtService, userService)
+//    }
 
     @Bean
     fun securityFilterChain(
         httpSecurity: HttpSecurity,
         restAuthenticationProvider: RestAuthenticationProvider,
-        jwtAuthenticationFilter: JwtAuthenticationFilter
+//        jwtAuthenticationFilter: JwtAuthenticationFilter
     ): SecurityFilterChain {
         httpSecurity
             .csrf { it.disable() }
@@ -45,10 +43,10 @@ class SecurityConfig {
 //                    .anyRequest().authenticated()
 //            }
             .authenticationProvider(restAuthenticationProvider)
-            .addFilterBefore(
-                jwtAuthenticationFilter,
-                UsernamePasswordAuthenticationFilter::class.java
-            )
+//            .addFilterBefore(
+//                jwtAuthenticationFilter,
+//                UsernamePasswordAuthenticationFilter::class.java
+//            )
 
         return httpSecurity.build()
     }

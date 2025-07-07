@@ -18,11 +18,10 @@ class JwtService(
 ) {
     private val key = Keys.hmacShaKeyFor(jwtSecret.toByteArray(StandardCharsets.UTF_8))
 
-    // Generate Access Token
     fun generateAccessToken(userDetails: AuthenticatedUserDetails): String {
         return Jwts.builder()
             .setSubject(userDetails.username)
-            .claim("roles", userDetails.authorities)
+            .claim("roles", userDetails.authorities.map { it.authority })
             .claim("locale", userDetails.locale?.value)
             .claim("siteId", userDetails.siteId)
             .setIssuedAt(Date())
@@ -31,7 +30,6 @@ class JwtService(
             .compact()
     }
 
-    // Generate Refresh Token
     fun generateRefreshToken(userDetails: AuthenticatedUserDetails): String {
         return Jwts.builder()
             .setSubject(userDetails.username)
@@ -41,28 +39,25 @@ class JwtService(
             .compact()
     }
 
-    // Parse the JWT Token and retrieve claims
     fun parseToken(token: String): Claims {
         val jwt = if (token.startsWith("Bearer ", ignoreCase = true)) {
-            token.substring(7)  // Bỏ "Bearer " (dài 7 ký tự)
+            token.substring(7)
         } else {
             token
         }
 
-        return Jwts.parserBuilder()  // Use the parserBuilder() method
-            .setSigningKey(key)  // Provide the secret key used to sign the JWT
+        return Jwts.parserBuilder()
+            .setSigningKey(key)
             .build()
-            .parseClaimsJws(jwt)  // Parse the token and get the claims
-            .body  // Get the claims from the JWT
+            .parseClaimsJws(jwt)
+            .body
     }
 
-    // Example of getting a claim (like username) from the parsed token
     fun extractUsername(token: String): String {
         val claims = parseToken(token)
-        return claims.subject  // Return the 'subject' claim (the username)
+        return claims.subject
     }
 
-    // Validate JWT token
     fun validateToken(token: String): Boolean {
         return try {
             val claims = parseToken(token)

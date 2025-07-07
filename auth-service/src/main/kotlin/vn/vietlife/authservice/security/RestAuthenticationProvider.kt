@@ -18,12 +18,9 @@ class RestAuthenticationProvider(
         val username = authentication?.principal as String
         val password = authentication.credentials as String
 
-        // Tìm kiếm người dùng từ cơ sở dữ liệu
         val user = userService.loadUserByUsername(username) as AuthenticatedUserDetails
 
-        // So sánh mật khẩu
         if (passwordEncoder.matches(password, user.password)) {
-            // Mật khẩu đúng, trả về đối tượng Authentication
             return RestAuthenticationToken(user).apply {
                 this.isAuthenticated = true
             }

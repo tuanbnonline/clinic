@@ -81,8 +81,8 @@ data class AppointmentDTO(
     constructor(projection: AppointmentProjectionDTO) : this(
         createdAt = projection.getCreatedAt(),
         createdBy = projection.getCreatedBy(),
-        lastUpdatedAt = projection.getLastUpdateAt(),
-        lastUpdatedBy = projection.getLastUpdateBy(),
+        lastUpdatedAt = projection.getLastUpdatedAt(),
+        lastUpdatedBy = projection.getLastUpdatedBy(),
         id = projection.getId(),
         empReceivedId = projection.getEmpReceivedId(),
         resourceId = projection.getResourceId(),
