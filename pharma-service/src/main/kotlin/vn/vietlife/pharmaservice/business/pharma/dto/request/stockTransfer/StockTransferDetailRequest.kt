@@ -46,6 +46,5 @@ data class StockTransferItemRequest(
     @field:NotNull
     @field:Min(0)
     val quantity: Double,
-    @field:NotNull
-    val batchNumber: String
+    val batchNumber: String? = null
 )

@@ -1,6 +1,7 @@
 package vn.vietlife.pharmaservice.business.pharma.dto.response.stockTransfer
 
 import vn.vietlife.pharmaservice.business.constant.StockDocumentStatus
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockTransferDetailItemProjection
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 
 //Chi tiết phiếu điều chuyển
@@ -15,7 +16,7 @@ data class StockTransferDetailResponse(
     var stockOutForecasts: Boolean? = false,
     var stockDocumentRef: Long? = null,
     var status: StockDocumentStatus? = StockDocumentStatus.DRAFT,
-    var transferItems: List<StockTransferItemRequest> = emptyList(),
+    var transferItems: List<StockTransferDetailItemProjection> = emptyList(),
 ) {
     constructor(sd: StockDocument) : this(
         storageOutId = sd.storageOutId,

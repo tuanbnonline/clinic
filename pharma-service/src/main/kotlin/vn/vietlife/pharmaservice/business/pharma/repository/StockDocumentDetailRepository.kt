@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Query
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentDetailDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.response.StockDocumentDetailDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockIssueDetailItemProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockTransferDetailItemProjection
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentDetail
 
 interface StockDocumentDetailRepository : JpaRepository<StockDocumentDetail, Long> {
@@ -88,6 +89,23 @@ interface StockDocumentDetailRepository : JpaRepository<StockDocumentDetail, Lon
     """, nativeQuery = true
     )
     fun getStockIssueDetailItemByPsdId(psdId: Long): List<StockIssueDetailItemProjection>
+
+    @Query(
+        """
+        select psdd.*,
+               c.name as unitName,
+               p.name as pharmaName,
+               ssq.expire_date as expireDate,
+               ssq.quantity as stockAmount
+        from pharma_stock_document_detail psdd 
+            join pharma_stock_document psd on psdd.psd_id = psd.id and psd.is_active = true and psd.is_deleted = false
+            left join system.sys_category c on psdd.unit_id = c.id and c.is_active = true and c.is_deleted = false
+            left join system.sys_pharma p on psdd.pharma_id = p.id and p.is_active = true and p.is_deleted = false
+            left join hms.storage_stock_quantity ssq on psdd.pharma_id = ssq.pharma_id and psd.storage_out_id = ssq.storage_id and psdd.batch_number = ssq.batch_number
+        where psdd.psd_id = :psdId
+    """, nativeQuery = true
+    )
+    fun getStockTransferDetailItemByPsdId(psdId: Long): List<StockTransferDetailItemProjection>
 
 
 }

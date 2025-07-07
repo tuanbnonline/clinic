@@ -13,6 +13,7 @@ import vn.vietlife.pharmaservice.business.pharma.dto.DistributedBatchPharma
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockTransfer.SearchStockTransferRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockTransfer.StockTransferDetailRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockTransferDetailItemProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.stockTransfer.StockTransferDetailResponse
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentDetail
@@ -85,9 +86,13 @@ class StockTransferService(
         val rs = StockTransferDetailResponse()
         val stockTransfer = getById(id)
         modelMapper.map(stockTransfer, rs)
-        rs.transferItems = emptyList()
+        rs.transferItems = getStockDocDetailByPsdId(id)
 
         return rs
+    }
+
+    fun getStockDocDetailByPsdId(psdId: Long): List<StockTransferDetailItemProjection> {
+        return stockDocumentDetailRepository.getStockTransferDetailItemByPsdId(psdId)
     }
 
     private fun generateCode(): String {
@@ -101,7 +106,8 @@ class StockTransferService(
     private fun saveAllStockTransferItems(psdId: Long, request: StockTransferDetailRequest) {
         //Lưu vào detail
         //Trừ tồn kho luôn
-        return request.transferItems.map {
+        return request.transferItems.mapNotNull {
+            if (it.quantity <= 0 || it.batchNumber == null) return@mapNotNull null
             val detail = modelMapper.map(it, StockDocumentDetail::class.java).apply {
                 this.psdId = psdId
             }
@@ -120,8 +126,6 @@ class StockTransferService(
         }.run {
             stockDocumentDetailRepository.saveAll(this)
         }
-
-
     }
 }
 
