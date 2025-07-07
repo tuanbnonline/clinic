@@ -17,6 +17,10 @@ class AuthController(
     fun login(@RequestBody loginRequest: LoginRequest, request: HttpServletRequest) =
         BaseResponse(authenticateService.login(loginRequest, request))
 
+    @PostMapping("/validate")
+    fun validate(@RequestBody loginRequest: LoginRequest, request: HttpServletRequest) =
+        BaseResponse(authenticateService.validate(loginRequest, request))
+
     @PostMapping("/logout")
     fun logout(@RequestHeader("Authorization") authorizationHeader: String, @RequestBody logoutRequest: LogoutRequest) =
         BaseResponse(authenticateService.logout(logoutRequest, authorizationHeader))

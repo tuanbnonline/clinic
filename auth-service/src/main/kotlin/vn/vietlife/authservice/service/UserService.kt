@@ -11,6 +11,9 @@ import vn.vietlife.authservice.constants.UserConstants.Companion.ADMINISTRATOR_U
 import vn.vietlife.authservice.constants.UserStatus
 import vn.vietlife.authservice.entity.User
 import vn.vietlife.authservice.entity.UserCredential
+import vn.vietlife.authservice.payload.response.DepartmentCategoryProjection
+import vn.vietlife.authservice.payload.response.LoginValidateResponse
+import vn.vietlife.authservice.payload.response.SiteCategoryProjection
 import vn.vietlife.authservice.repository.UserCredentialRepository
 import vn.vietlife.authservice.repository.UserRepository
 
@@ -50,5 +53,41 @@ class UserService(
     override fun loadUserByUsername(username: String?): UserDetails {
         require(!username.isNullOrBlank()) { "Username must not be null or blank" }
         return findUserDetail(username) ?: throw UsernameNotFoundException("User not found with username: $username")
+    }
+
+    fun findUserSiteDepartment(userId: Long?): LoginValidateResponse? {
+        if (userId == null) {
+            return null
+        }
+
+        val siteDepartments = userRepository.findUserSiteDepartment(userId)
+        val siteMap = LinkedHashMap<Long, SiteCategoryProjection>()
+        val departments = mutableListOf<DepartmentCategoryProjection>()
+
+        for (siteDepartment in siteDepartments) {
+            val siteId = siteDepartment.getSiteId()
+            if (!siteMap.containsKey(siteId)) {
+                siteMap[siteId] = object : SiteCategoryProjection {
+                    override fun getId() = siteDepartment.getSiteId()
+                    override fun getCode() = siteDepartment.getSiteCode()
+                    override fun getName() = siteDepartment.getSiteName()
+                }
+            }
+
+            val deptId = siteDepartment.getDepartmentId()
+            departments.add(object : DepartmentCategoryProjection {
+                override fun getId(): Long = deptId
+                override fun getCode() = siteDepartment.getDepartmentCode()
+                override fun getName() = siteDepartment.getDepartmentName()
+                override fun getParentId() = siteDepartment.getDepartmentParentId()
+                override fun getSiteId() = siteDepartment.getDepartmentSiteId()
+            })
+        }
+
+        return LoginValidateResponse(
+            userId = userId,
+            sites = siteMap.values.toList(),
+            departments = departments
+        )
     }
 }

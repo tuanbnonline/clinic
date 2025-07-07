@@ -1,11 +1,32 @@
 package vn.vietlife.authservice.repository
 
 import org.springframework.data.jpa.repository.JpaRepository
+import org.springframework.data.jpa.repository.Query
 import vn.vietlife.authservice.constants.UserStatus
 import vn.vietlife.authservice.entity.User
+import vn.vietlife.authservice.payload.response.SiteDepartmentProjection
 
 interface UserRepository : JpaRepository<User, Long> {
     fun existsByIdAndStatus(userId: Long, status: UserStatus = UserStatus.ACTIVE): Boolean
 
     fun findByIdAndStatus(id: Long, status: UserStatus = UserStatus.ACTIVE): User?
+
+    @Query(
+        """
+        SELECT s.id        AS siteId,
+               s.code      AS siteCode,
+               s.name      AS siteName,
+               d.id        AS departmentId,
+               d.code      AS departmentCode,
+               d.name      AS departmentName,
+               d.parent_id AS departmentParentId,
+               d.site_id   AS departmentSiteId
+        FROM system.sys_user_dept ud
+                 JOIN system.sys_department d ON ud.dept_id = d.id AND d.is_active = true AND d.is_deleted = false
+                 JOIN system.sys_site s ON ud.site_id = s.id AND s.is_active = true AND s.is_deleted = false
+                 JOIN system.sys_user u ON ud.user_id = u.id AND u.status = 'ACTIVE'
+        WHERE ud.user_id = :userId        
+    """, nativeQuery = true
+    )
+    fun findUserSiteDepartment(userId: Long): List<SiteDepartmentProjection>
 }

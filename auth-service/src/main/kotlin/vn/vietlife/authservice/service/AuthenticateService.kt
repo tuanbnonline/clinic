@@ -11,6 +11,7 @@ import vn.vietlife.authservice.payload.request.LogoutRequest
 import vn.vietlife.authservice.payload.request.RefreshTokenRequest
 import vn.vietlife.authservice.payload.response.AuthenticatedUserDetails
 import vn.vietlife.authservice.payload.response.LoginResponse
+import vn.vietlife.authservice.payload.response.LoginValidateResponse
 import vn.vietlife.authservice.security.JwtService
 import vn.vietlife.authservice.security.RestAuthenticationToken
 import vn.vietlife.authservice.utils.WebUtils
@@ -24,6 +25,17 @@ class AuthenticateService(
     private val authenticationManager: AuthenticationManager,
     private val jwtService: JwtService
 ) {
+    fun validate(loginRequest: LoginRequest, request: HttpServletRequest): LoginValidateResponse? {
+        val authentication = authenticationManager.authenticate(
+            RestAuthenticationToken(loginRequest.username, loginRequest.password)
+        )
+
+        val userDetails = authentication.principal as AuthenticatedUserDetails
+        val userId = userDetails.userId
+
+        return userService.findUserSiteDepartment(userId)
+    }
+
     fun login(loginRequest: LoginRequest, request: HttpServletRequest): LoginResponse {
         val authentication = authenticationManager.authenticate(
             RestAuthenticationToken(loginRequest.username, loginRequest.password)
