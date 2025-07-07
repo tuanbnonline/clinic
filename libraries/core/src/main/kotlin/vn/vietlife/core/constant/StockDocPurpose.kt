@@ -26,11 +26,23 @@ enum class StockDocPurpose(
     X09("X09"),
     X08("X08"),
     D01("D01"),
+
+    //Phiếu lĩnh hóa chất
     PLHC("PLHC"),
+
+    //Phiếu lĩnh thuốc thường
     PLTT("PLTT"),
+
+    //Phiếu lĩnh thuốc gây nghiện
     PLTGN("PLTGN"),
+
+    //Phiếu lĩnh thuốc huướng thần
     PLTHT("PLTHT"),
+
+    //Phiếu lĩnh vật tư
     PLVT("PLVT"),
+
+    //Phiếu lĩnh thuốc độc
     PLTD("PLTD"),
 
 }

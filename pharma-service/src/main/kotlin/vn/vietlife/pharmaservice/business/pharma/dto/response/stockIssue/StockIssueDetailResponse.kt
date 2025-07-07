@@ -1,33 +1,31 @@
 package vn.vietlife.pharmaservice.business.pharma.dto.response.stockIssue
 
 import vn.vietlife.pharmaservice.business.constant.StockDocumentStatus
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockIssueDetailItemProjection
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
+import java.time.LocalDate
 
 //Chi tiết phiếu điều chuyển
 data class StockIssueDetailResponse(
     var storageOutId: Long? = null,
     var storageInId: Long? = null,
-    var deliveryPersonId: Long? = null,
-    var deliveryPerson: String? = null,
-    var goodsReceiverId: Long? = null,
-    var goodsReceiver: String? = null,
     var pharmaTypeId: Long? = null,
-    var stockOutForecasts: Boolean? = false,
-    var stockDocumentRef: Long? = null,
-    var status: StockDocumentStatus? = StockDocumentStatus.DRAFT,
-    var transferItems: List<StockIssueItemResponse> = emptyList(),
+    var createdBy: Long? = null,
+    var status: StockDocumentStatus? = null,
+    var purposeId: Long? = null,
+    var note: String? = null,
+    var date: LocalDate? = null,
+    var stockIssueItems: List<StockIssueDetailItemProjection> = emptyList(),
 ) {
     constructor(sd: StockDocument) : this(
         storageOutId = sd.storageOutId,
         storageInId = sd.storageInId,
-        deliveryPersonId = sd.deliveryPersonId,
-        deliveryPerson = sd.deliveryPerson,
-        goodsReceiverId = sd.goodsReceiverId,
-        goodsReceiver = sd.goodsReceiver,
         pharmaTypeId = sd.pharmaTypeId,
-        stockOutForecasts = sd.stockOutForecasts,
-        stockDocumentRef = sd.stockDocumentRef,
         status = sd.status,
+        purposeId = sd.purposeId,
+        createdBy = sd.createdBy,
+        note = sd.note,
+        date = sd.date,
     )
 }
 

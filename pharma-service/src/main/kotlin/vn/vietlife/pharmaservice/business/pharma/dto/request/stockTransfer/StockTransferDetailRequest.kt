@@ -1,5 +1,6 @@
 package vn.vietlife.pharmaservice.business.pharma.dto.request.stockTransfer
 
+import jakarta.validation.constraints.Min
 import jakarta.validation.constraints.NotNull
 import vn.vietlife.pharmaservice.business.constant.StockDocumentStatus
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
@@ -43,6 +44,7 @@ data class StockTransferItemRequest(
     val pharmaId: Long,
     val unitId: Long? = null,
     @field:NotNull
+    @field:Min(0)
     val quantity: Double,
     @field:NotNull
     val batchNumber: String

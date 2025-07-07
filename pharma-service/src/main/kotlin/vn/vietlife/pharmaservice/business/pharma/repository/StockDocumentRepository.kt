@@ -8,6 +8,7 @@ import vn.vietlife.core.constant.CategoryGroupCode
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockIssue.SearchStockIssueRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockTransfer.SearchStockTransferRequest
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocPurposeProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentProjection
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 
@@ -30,6 +31,16 @@ interface StockDocumentRepository : JpaRepository<StockDocument, Long> {
     """, nativeQuery = true
     )
     fun search(search: SearchStockDocumentRequest, pageable: Pageable): Page<StockDocumentProjection>
+
+    @Query(
+        """
+        select c.id,c.code,c.name
+        from system.sys_category c
+            join system.sys_group_category gc on c.group_id = gc.id and gc.code = :groupCode
+        where c.code in (:codes)
+    """, nativeQuery = true
+    )
+    fun getPurposeOptionsByCodes(codes: List<String>, groupCode: String): List<StockDocPurposeProjection>
 
 
     fun findFirstByIdAndIsDeletedFalse(id: Long): StockDocument?
@@ -77,5 +88,31 @@ interface StockDocumentRepository : JpaRepository<StockDocument, Long> {
     """, nativeQuery = true
     )
     fun searchStockTransfer(search: SearchStockTransferRequest, pageable: Pageable): Page<StockDocumentProjection>
-    fun searchStockIssue(search: SearchStockIssueRequest, pageable: Pageable): Page<StockDocumentProjection>
+
+    @Query(
+        """
+        select sd.*,
+               storageIn.name as storageInName,
+               storageOut.name as storageOutName
+        from pharma_stock_document sd
+            left join system.sys_storage storageIn
+                on storageIn.id = sd.storage_in_id and storageIn.is_active = true and storageIn.is_deleted = false
+            left join system.sys_storage storageOut
+                on storageOut.id = sd.storage_out_id and storageOut.is_active = true and storageOut.is_deleted = false
+        where sd.purpose_id in (:purposeIds)
+        and  (coalesce(:#{#search.storageInId},null) is null or sd.storage_in_id = :#{#search.storageInId} )
+        and  (coalesce(:#{#search.storageOutId},null) is null or sd.storage_out_id = :#{#search.storageOutId} )
+        and  (coalesce(:#{#search.status},null) is null or sd.status = :#{#search.status} )
+        and  (coalesce(:#{#search.fromDate},null) is null or sd.date >= :#{#search.fromDate} )
+        and  (coalesce(:#{#search.toDate},null) is null or sd.date <= :#{#search.toDate} )
+        and  (coalesce(:#{#search.code},null) is null or lower(sd.code) like concat('%',lower(:#{#search.code}),'%' )  )
+    """, nativeQuery = true
+    )
+    fun searchStockIssue(
+        search: SearchStockIssueRequest,
+        purposeIds: List<Long>,
+        pageable: Pageable
+    ): Page<StockDocumentProjection>
+
+
 }

@@ -4,7 +4,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.pharmaservice.business.constant.ENDPOINT_PREFIX
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockIssue.SearchStockIssueRequest
-import vn.vietlife.pharmaservice.business.pharma.dto.request.stockIssue.StockIssueDetailRequest
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stockIssue.StockIssueRequest
 import vn.vietlife.pharmaservice.business.pharma.service.StockIssueService
 import vn.vietlife.utils.payload.BaseResponse
 
@@ -29,17 +29,22 @@ class StockIssueController(
     }
 
     @PostMapping
-    fun createStockIssue(@RequestBody request: StockIssueDetailRequest): BaseResponse {
+    fun createStockIssue(@RequestBody request: StockIssueRequest): BaseResponse {
         return BaseResponse(stockIssueService.createStockIssue(request))
     }
 
     @PutMapping("/{id}")
-    fun updateStockIssue(@PathVariable id: Long, @RequestBody request: StockIssueDetailRequest): BaseResponse {
+    fun updateStockIssue(@PathVariable id: Long, @RequestBody request: StockIssueRequest): BaseResponse {
         return BaseResponse(stockIssueService.updateStockIssue(id, request))
     }
 
     @DeleteMapping("/{id}")
     fun deleteStockIssue(@PathVariable id: Long): BaseResponse {
         return BaseResponse(stockIssueService.delete(id))
+    }
+
+    @GetMapping("/purpose-options")
+    fun getPurposeOptions(): BaseResponse? {
+        return BaseResponse(stockIssueService.getPurposeOptions())
     }
 }

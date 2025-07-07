@@ -9,9 +9,9 @@ import java.time.LocalDateTime
  */
 data class PharmaResourceDTO(
     var createdAt: LocalDateTime? = null,
-    var createdBy: String? = null,
+    var createdBy: Long? = null,
     var lastUpdatedAt: LocalDateTime? = null,
-    var lastUpdateBy: String? = null,
+    var lastUpdateBy: Long? = null,
     var id: Long? = null,
     var code: String? = null,
     var name: String? = null,

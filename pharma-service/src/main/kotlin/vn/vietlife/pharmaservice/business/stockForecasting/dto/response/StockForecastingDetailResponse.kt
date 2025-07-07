@@ -15,9 +15,9 @@ data class StockForecastingDetailResponse(
     var usedQuantity: Int? = null,
     var quantityApproved: Int? = null,
     var createdAt: LocalDateTime? = null,
-    var createdBy: String? = null,
+    var createdBy: Long? = null,
     var lastUpdatedAt: LocalDateTime? = null,
-    var lastUpdatedBy: String? = null,
+    var lastUpdatedBy: Long? = null,
 ) {
     constructor(sfd: StockForecastingDetail) : this(
         id = sfd.id,
