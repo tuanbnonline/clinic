@@ -30,7 +30,7 @@ class GatewayConfig {
             .route(
                 "outpatient-service"
             ) { r: PredicateSpec ->
-                r.path( "/outpatient-service/**")
+                r.path("/outpatient-service/**")
                     .filters { f -> f.stripPrefix(1) }
                     .uri("lb://outpatient-service")
             }

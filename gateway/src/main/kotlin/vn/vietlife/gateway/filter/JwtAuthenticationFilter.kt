@@ -42,9 +42,22 @@ class JwtAuthenticationFilter(
                 return unauthorized(exchange, "Invalid token")
             }
 
-            val username = jwtService.extractUsername(token)
+            val claims = jwtService.parseToken(token)
+            val userId = claims.subject
+            val siteId = claims.get("siteId").toString()
+            val username = claims.get("username").toString()
 
-            chain.filter(exchange)
+            val mutatedRequest = exchange.request.mutate()
+                .header("X-User-Id", userId)
+                .header("X-Site-Id", siteId)
+                .header("X-Username", username)
+                .build()
+
+            val mutatedExchange = exchange.mutate()
+                .request(mutatedRequest)
+                .build()
+
+            chain.filter(mutatedExchange)
 
         } catch (e: Exception) {
             unauthorized(exchange, "Token processing error")

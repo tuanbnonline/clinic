@@ -42,7 +42,10 @@ class AuthenticateService(
         )
 
         SecurityContextHolder.getContext().authentication = authentication
-        val userDetails = authentication.principal as AuthenticatedUserDetails
+        val userDetails = (authentication.principal as AuthenticatedUserDetails).apply {
+            siteId = loginRequest.siteId
+            departmentId = loginRequest.departmentId
+        }
 
         val accessToken = jwtService.generateAccessToken(userDetails)
         val refreshToken = jwtService.generateRefreshToken(userDetails)

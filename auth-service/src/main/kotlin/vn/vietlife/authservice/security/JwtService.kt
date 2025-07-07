@@ -20,10 +20,12 @@ class JwtService(
 
     fun generateAccessToken(userDetails: AuthenticatedUserDetails): String {
         return Jwts.builder()
-            .setSubject(userDetails.username)
+            .setSubject(userDetails.userId.toString())
+            .claim("username", userDetails.username)
             .claim("roles", userDetails.authorities.map { it.authority })
             .claim("locale", userDetails.locale?.value)
             .claim("siteId", userDetails.siteId)
+            .claim("departmentId", userDetails.departmentId)
             .setIssuedAt(Date())
             .setExpiration(Date(System.currentTimeMillis() + jwtExpirationMs))
             .signWith(key, SignatureAlgorithm.HS512)
@@ -55,7 +57,7 @@ class JwtService(
 
     fun extractUsername(token: String): String {
         val claims = parseToken(token)
-        return claims.subject
+        return claims["username"] as? String ?: ""
     }
 
     fun validateToken(token: String): Boolean {

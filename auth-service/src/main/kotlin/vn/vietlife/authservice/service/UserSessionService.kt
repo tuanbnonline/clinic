@@ -9,10 +9,10 @@ class UserSessionService(
     private val userSessionRepository: UserSessionRepository
 ) {
     fun saveUserSession(userSession: UserSession) = userSessionRepository.save(userSession)
-    fun findByRefreshToken(refreshToken: String) = userSessionRepository.findByRefreshToken(refreshToken)
+    fun findByRefreshToken(refreshToken: String) = userSessionRepository.findByRefreshTokenAndRevoked(refreshToken)
 
     fun revokedSession(refreshToken: String) {
-        val userSession = userSessionRepository.findByRefreshToken(refreshToken)
+        val userSession = findByRefreshToken(refreshToken)
         if (userSession != null) {
             userSession.revoked = true
             userSessionRepository.save(userSession)

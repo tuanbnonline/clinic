@@ -16,7 +16,8 @@ class AuthenticatedUserDetails(
     val userType: UserType? = null,
     val status: UserStatus? = null,
     val locale: UserLocale? = null,
-    val siteId: Long? = null,
+    var siteId: Long? = null,
+    var departmentId: Long? = null,
 ) : UserDetails {
     constructor(user: User, userCredential: UserCredential) : this(
         userId = user.id,
@@ -25,7 +26,8 @@ class AuthenticatedUserDetails(
         userType = user.userType,
         status = user.status,
         locale = user.locale,
-        siteId = null
+        siteId = null,
+        departmentId = null
     )
 
     override fun getAuthorities(): MutableCollection<out GrantedAuthority> {

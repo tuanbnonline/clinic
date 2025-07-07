@@ -30,11 +30,6 @@ class JwtService(
             .body
     }
 
-    fun extractUsername(token: String): String {
-        val claims = parseToken(token)
-        return claims.subject
-    }
-
     fun validateToken(token: String): Boolean {
         return try {
             val claims = parseToken(token)
