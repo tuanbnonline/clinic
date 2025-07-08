@@ -23,6 +23,7 @@ import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentReposit
 import vn.vietlife.utils.feign.OutpatientClient
 import java.time.LocalDate
 import kotlin.random.Random
+import kotlin.random.nextUInt
 
 @Service
 @Transactional
@@ -95,11 +96,11 @@ class StockIssueService(
 
 
     private fun generateCode(): String {
-        return "STOCK_ISSUE_CODE" + Random.nextInt()
+        return "STOCK_ISSUE_CODE_" + Random.nextUInt()
     }
 
     private fun generateNum(): String {
-        return "STOCK_ISSUE_NUM" + Random.nextInt()
+        return "STOCK_ISSUE_NUM_" + Random.nextUInt()
     }
 
     private fun saveAllStockIssueItems(psdId: Long, request: StockIssueRequest) {

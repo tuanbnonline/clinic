@@ -22,6 +22,7 @@ import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentReposit
 import vn.vietlife.utils.feign.OutpatientClient
 import java.time.LocalDate
 import kotlin.random.Random
+import kotlin.random.nextUInt
 
 @Service
 @Transactional
@@ -74,6 +75,7 @@ class StockTransferService(
             goodsReceiverId = request.goodsReceiverId
             pharmaTypeId = request.pharmaTypeId
             stockOutForecasts = request.stockOutForecasts
+            stockOutRequests = request.stockOutRequests
             stockDocumentRef = request.stockDocumentRef
             status = request.status
         }
@@ -96,11 +98,11 @@ class StockTransferService(
     }
 
     private fun generateCode(): String {
-        return "STOCK_TRANSFER_CODE" + Random.nextInt()
+        return "STOCK_TRANSFER_CODE_" + Random.nextUInt()
     }
 
     private fun generateNum(): String {
-        return "STOCK_TRANSFER_NUM" + Random.nextInt()
+        return "STOCK_TRANSFER_NUM_" + Random.nextUInt()
     }
 
     private fun saveAllStockTransferItems(psdId: Long, request: StockTransferDetailRequest) {

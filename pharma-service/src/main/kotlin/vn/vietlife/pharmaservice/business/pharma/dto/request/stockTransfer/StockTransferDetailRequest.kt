@@ -18,6 +18,7 @@ data class StockTransferDetailRequest(
     val goodsReceiver: String? = null,
     val pharmaTypeId: Long? = null,
     val stockOutForecasts: Boolean? = false,
+    val stockOutRequests: Boolean? = false,
     val stockDocumentRef: Long? = null,
     val status: StockDocumentStatus? = StockDocumentStatus.DRAFT,
     val transferItems: List<StockTransferItemRequest> = emptyList(),
@@ -32,6 +33,7 @@ data class StockTransferDetailRequest(
             goodsReceiver = goodsReceiver,
             pharmaTypeId = pharmaTypeId,
             stockOutForecasts = stockOutForecasts,
+            stockOutRequests = stockOutRequests,
             stockDocumentRef = stockDocumentRef,
             status = status,
         )
