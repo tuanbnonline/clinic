@@ -1,4 +1,4 @@
-package vn.vietlife.authservice.constants
+package vn.vietlife.core.constant.user
 
 enum class UserLocale(val value: String) {
     VIETNAMESE("vi_VN"),

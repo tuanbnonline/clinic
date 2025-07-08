@@ -1,0 +1,37 @@
+package vn.vietlife.adminservice.business.category.controller
+
+import org.springframework.data.domain.Pageable
+import org.springframework.web.bind.annotation.*
+import vn.vietlife.adminservice.business.category.entity.User
+import vn.vietlife.adminservice.business.category.service.impl.UserService
+import vn.vietlife.core.constant.user.UserStatus
+import vn.vietlife.utils.payload.BaseResponse
+
+@RestController
+@RequestMapping("/api/v1/users")
+class UserController(
+    private val userService: UserService,
+) {
+
+    @GetMapping("/search")
+    fun search(
+        userTitle: String?,
+        employeeName: String?,
+        status: UserStatus?,
+        pageable: Pageable = Pageable.unpaged()
+    ): BaseResponse {
+        return BaseResponse(userService.search(userTitle, employeeName, status, pageable))
+    }
+
+    @GetMapping("/active")
+    fun findAllActive(status: UserStatus?) = BaseResponse(userService.getActive(status))
+
+    @GetMapping("/{userId}")
+    fun getById(@PathVariable userId: Long) = BaseResponse(userService.getById(userId))
+
+    @PostMapping
+    fun create(@RequestBody user: User) = BaseResponse(userService.create(user))
+
+    @PutMapping("/{userId}")
+    fun update(@PathVariable userId: Long, @RequestBody user: User) = BaseResponse(userService.update(userId, user))
+}

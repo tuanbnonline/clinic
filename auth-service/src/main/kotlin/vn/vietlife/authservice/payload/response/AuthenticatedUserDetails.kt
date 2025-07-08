@@ -3,11 +3,11 @@ package vn.vietlife.authservice.payload.response
 import org.springframework.security.core.GrantedAuthority
 import org.springframework.security.core.authority.SimpleGrantedAuthority
 import org.springframework.security.core.userdetails.UserDetails
-import vn.vietlife.authservice.constants.UserLocale
-import vn.vietlife.authservice.constants.UserStatus
-import vn.vietlife.authservice.constants.UserType
 import vn.vietlife.authservice.entity.User
 import vn.vietlife.authservice.entity.UserCredential
+import vn.vietlife.core.constant.user.UserLocale
+import vn.vietlife.core.constant.user.UserStatus
+import vn.vietlife.core.constant.user.UserType
 
 class AuthenticatedUserDetails(
     val userId: Long? = null,

@@ -3,8 +3,8 @@ package vn.vietlife.authservice.repository
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.security.core.userdetails.UserDetails
-import vn.vietlife.authservice.constants.UserStatus
 import vn.vietlife.authservice.entity.UserCredential
+import vn.vietlife.core.constant.user.UserStatus
 
 interface UserCredentialRepository : JpaRepository<UserCredential, Long> {
     @Query(
