@@ -14,6 +14,13 @@ class GatewayConfig {
     fun customRouteLocator(builder: RouteLocatorBuilder): RouteLocator {
         return builder.routes()
             .route(
+                "auth-service"
+            ) { r: PredicateSpec ->
+                r.path("/auth-service/**")
+                    .filters { f -> f.stripPrefix(1) }
+                    .uri("lb://auth-service")
+            }
+            .route(
                 "admin-service"
             ) { r: PredicateSpec ->
                 r.path("/admin-service/**")
@@ -23,7 +30,7 @@ class GatewayConfig {
             .route(
                 "outpatient-service"
             ) { r: PredicateSpec ->
-                r.path( "/outpatient-service/**")
+                r.path("/outpatient-service/**")
                     .filters { f -> f.stripPrefix(1) }
                     .uri("lb://outpatient-service")
             }

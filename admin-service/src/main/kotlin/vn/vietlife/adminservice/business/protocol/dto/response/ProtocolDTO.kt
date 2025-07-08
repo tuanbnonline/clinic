@@ -8,9 +8,9 @@ import java.time.LocalDateTime
 
 class ProtocolDTO(
     val createdAt: LocalDateTime? = null,
-    val createdBy: String? = null,
+    val createdBy: Long? = null,
     val lastUpdatedAt: LocalDateTime? = null,
-    val lastUpdateBy: String? = null,
+    val lastUpdatedBy: Long? = null,
     val id: Long? = null,
     val code: String? = null,
     val name: String? = null,
@@ -29,7 +29,7 @@ class ProtocolDTO(
         createdAt = protocol.createdAt,
         createdBy = protocol.createdBy,
         lastUpdatedAt = protocol.lastUpdatedAt,
-        lastUpdateBy = protocol.lastUpdatedBy,
+        lastUpdatedBy = protocol.lastUpdatedBy,
         id = protocol.id,
         code = protocol.code,
         name = protocol.name,

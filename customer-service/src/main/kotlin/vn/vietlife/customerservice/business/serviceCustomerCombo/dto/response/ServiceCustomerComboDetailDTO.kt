@@ -8,9 +8,9 @@ import java.time.LocalDateTime
  */
 data class ServiceCustomerComboDetailDTO(
     var createdAt: LocalDateTime? = null,
-    var createdBy: String? = null,
+    var createdBy: Long? = null,
     var lastUpdatedAt: LocalDateTime? = null,
-    var lastUpdateBy: String? = null,
+    var lastUpdatedBy: Long? = null,
     var id: Long? = null,
     var serviceComboCustomerId: Long? = null,
 //    var comboId: Long? = null,

@@ -27,6 +27,6 @@ data class RegisterVitalSignResponse(
         dateOfBirth = patient.dateOfBirth,
         address = patient.fullAddress,
         createdDate = register.createdAt,
-        receptionistName = patient.createdBy,
+        receptionistName = patient.createdBy.toString(),
     )
 }

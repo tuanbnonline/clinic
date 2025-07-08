@@ -1,6 +1,9 @@
 package vn.vietlife.outpatientservice.business.register.controller
 
+import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.*
+import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceCoordinationRequest
+import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceDeptRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.PrescribedService
 import vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEntity
 import vn.vietlife.outpatientservice.business.register.service.RegisterServiceService
@@ -38,4 +41,21 @@ class RegisterServiceController(
         @PathVariable registerId: Long,
         @RequestBody prescribedServices: List<PrescribedService>
     ) = BaseResponse(registerServiceService.savePrescribedServices(registerId, prescribedServices))
+
+    @GetMapping("/coordination")
+    fun getLstRSCoordination( request: RegisterServiceCoordinationRequest, pageable: Pageable): BaseResponse {
+        return BaseResponse(registerServiceService.getLstRSCoordination(request, pageable))
+    }
+
+    @GetMapping("/statistics")
+    fun statisticsRegisterService(request: RegisterServiceCoordinationRequest, pageable: Pageable): BaseResponse {
+        return BaseResponse(registerServiceService.statisticsRegisterService( request, pageable))
+    }
+
+    @PutMapping("/dept-service")
+    fun updateDeptService(
+        @RequestBody registerService: RegisterServiceDeptRequest
+    ): BaseResponse {
+        return BaseResponse(registerServiceService.updateDeptService(registerService))
+    }
 }

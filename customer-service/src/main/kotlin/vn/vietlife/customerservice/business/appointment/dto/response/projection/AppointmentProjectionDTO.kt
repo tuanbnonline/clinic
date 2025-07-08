@@ -8,9 +8,9 @@ import java.time.LocalDateTime
  */
 interface AppointmentProjectionDTO {
     fun getCreatedAt(): LocalDateTime?
-    fun getCreatedBy(): String?
-    fun getLastUpdateAt(): LocalDateTime?
-    fun getLastUpdateBy(): String?
+    fun getCreatedBy(): Long?
+    fun getLastUpdatedAt(): LocalDateTime?
+    fun getLastUpdatedBy(): Long?
     fun getId(): Long?
     fun getEmpReceivedId(): Long?
     fun getEmpReceivedName(): String?

@@ -9,9 +9,9 @@ import java.time.LocalDateTime
  */
 data class SupplierContactDTO(
     var createdAt: LocalDateTime? = null,
-    var createdBy: String? = null,
+    var createdBy: Long? = null,
     var lastUpdatedAt: LocalDateTime? = null,
-    var lastUpdateBy: String? = null,
+    var lastUpdatedBy: Long? = null,
     var id: Long? = null,
     var supplierId: Long? = null,
     var contactName: String? = null,
@@ -26,7 +26,7 @@ data class SupplierContactDTO(
         createdAt = supplierContact.createdAt,
         createdBy = supplierContact.createdBy,
         lastUpdatedAt = supplierContact.lastUpdatedAt,
-        lastUpdateBy = supplierContact.lastUpdatedBy,
+        lastUpdatedBy = supplierContact.lastUpdatedBy,
         id = supplierContact.id,
         supplierId = supplierContact.supplierId,
         contactName = supplierContact.contactName,

@@ -10,6 +10,8 @@ class BaseCategory(
     val orderNum: Int? = null,
     val parentId: Long? = null,
 
+    val siteId: Long? = null,
+
     //Category
     val groupId: Long? = null,
 

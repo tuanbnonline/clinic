@@ -10,9 +10,9 @@ import java.time.LocalDateTime
  */
 data class VoucherResponse(
     var createdAt: LocalDateTime? = null,
-    var createdBy: String? = null,
+    var createdBy: Long? = null,
     var lastUpdatedAt: LocalDateTime? = null,
-    var lastUpdatedBy: String? = null,
+    var lastUpdatedBy: Long? = null,
     var id: Long? = null,
     var type: Long? = null,
     var typeName: String? = null,
