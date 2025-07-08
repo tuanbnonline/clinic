@@ -12,8 +12,13 @@ class ConfigCategoryController(
 ) {
 
     @GetMapping
-    fun findAllMenu(): BaseResponse {
-        return BaseResponse(configCategoryService.findAllMenu())
+    fun findAllMenus(): BaseResponse {
+        return BaseResponse(configCategoryService.findAllMenus())
+    }
+
+    @GetMapping("/active")
+    fun findAllActiveMenus(): BaseResponse {
+        return BaseResponse(configCategoryService.findAllActiveMenu())
     }
 
     @GetMapping("/{code}")
@@ -34,5 +39,10 @@ class ConfigCategoryController(
     @DeleteMapping("/{id}")
     fun delete(@PathVariable id: Long): BaseResponse {
         return BaseResponse(configCategoryService.delete(id))
+    }
+
+    @PatchMapping("/{id}")
+    fun toggleStatus(@PathVariable id: Long): BaseResponse {
+        return BaseResponse(configCategoryService.toggleStatus(id))
     }
 }

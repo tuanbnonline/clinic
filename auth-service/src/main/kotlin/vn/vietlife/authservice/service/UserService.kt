@@ -6,9 +6,6 @@ import org.springframework.security.core.userdetails.UserDetailsService
 import org.springframework.security.core.userdetails.UsernameNotFoundException
 import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.stereotype.Service
-import vn.vietlife.authservice.constants.UserConstants.Companion.ADMINISTRATOR_PASSWORD
-import vn.vietlife.authservice.constants.UserConstants.Companion.ADMINISTRATOR_USERNAME
-import vn.vietlife.authservice.constants.UserStatus
 import vn.vietlife.authservice.entity.User
 import vn.vietlife.authservice.entity.UserCredential
 import vn.vietlife.authservice.payload.response.DepartmentCategoryProjection
@@ -16,6 +13,9 @@ import vn.vietlife.authservice.payload.response.LoginValidateResponse
 import vn.vietlife.authservice.payload.response.SiteCategoryProjection
 import vn.vietlife.authservice.repository.UserCredentialRepository
 import vn.vietlife.authservice.repository.UserRepository
+import vn.vietlife.core.constant.user.UserConstants.Companion.ADMINISTRATOR_PASSWORD
+import vn.vietlife.core.constant.user.UserConstants.Companion.ADMINISTRATOR_USERNAME
+import vn.vietlife.core.constant.user.UserStatus
 
 @Service
 class UserService(

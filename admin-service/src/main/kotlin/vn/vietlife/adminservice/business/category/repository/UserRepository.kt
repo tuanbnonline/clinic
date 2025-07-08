@@ -1,27 +1,39 @@
-//package vn.vietlife.adminservice.business.category.repository
-//
-//import org.springframework.data.domain.Page
-//import org.springframework.data.domain.Pageable
-//import org.springframework.data.jpa.repository.Query
-//import org.springframework.stereotype.Repository
-//import vn.vietlife.adminservice.business.category.dto.SearchModel
-//import vn.vietlife.adminservice.business.category.dto.response.UserDTO
-//import vn.vietlife.adminservice.business.category.entity.User
-//
-//@Repository
-//interface UserRepository : ICategoryHasCodeRepository<User> {
-//
-//    @Query(
-//        """
-//        select new vn.vietlife.adminservice.business.category.dto.response.UserDTO(
-//            u,d.name
-//        )
-//        from User u
-//            left join Department d on u.deptId = d.id and d.isDeleted = false and d.isActive = true
-//        where (coalesce(:#{#searchModel.name},null) is null or lower(u.name) like concat('%',lower(:#{#searchModel.name}),'%'))
-//        and (coalesce(:#{#searchModel.code},null) is null or lower(u.code) like concat('%',lower(:#{#searchModel.code}),'%'))
-//        and u.isDeleted = false
-//    """
-//    )
-//    override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<UserDTO>
-//}
+package vn.vietlife.adminservice.business.category.repository
+
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
+import org.springframework.data.jpa.repository.JpaRepository
+import org.springframework.data.jpa.repository.Query
+import org.springframework.stereotype.Repository
+import vn.vietlife.adminservice.business.category.dto.response.UserDTO
+import vn.vietlife.adminservice.business.category.entity.User
+import vn.vietlife.core.constant.user.UserStatus
+
+@Repository
+interface UserRepository : JpaRepository<User, Long> {
+
+    @Query(
+        """
+        SELECT new vn.vietlife.adminservice.business.category.dto.response.UserDTO(
+            u, e
+        )
+        FROM User u
+            LEFT JOIN Employee e ON e.id = u.employeeId AND e.isDeleted = false AND e.isActive = true 
+        WHERE u.userTitle ILIKE :userTitle
+            AND (u.employeeId IS NULL OR e.fullName ILIKE :employeeName)
+            AND (:status IS NULL OR STR(u.status) = :status) 
+            AND STR(u.status) <> :deletedStatus
+    """
+    )
+    fun search(
+        userTitle: String,
+        employeeName: String,
+        status: String?,
+        pageable: Pageable,
+        deletedStatus: String = UserStatus.DELETED.name
+    ): Page<UserDTO>
+
+    fun existsByEmployeeIdAndStatusNot(employeeId: Long, status: UserStatus = UserStatus.DELETED): Boolean
+
+    fun findByStatus(status: UserStatus? = UserStatus.ACTIVE): List<User>
+}

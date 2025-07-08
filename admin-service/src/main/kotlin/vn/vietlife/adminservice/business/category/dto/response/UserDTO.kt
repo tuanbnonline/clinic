@@ -1,52 +1,35 @@
-//package vn.vietlife.adminservice.business.category.dto.response
-//
-//import vn.vietlife.adminservice.business.category.entity.User
-//import java.io.Serializable
-//import java.time.LocalDateTime
-//
-///**
-// * DTO for {@link vn.vietlife.adminservice.business.category.entity.User}
-// */
-//data class UserDTO(
-//    var createdAt: LocalDateTime? = null,
-//    var createdBy: Long? = null,
-//    var lastUpdatedAt: LocalDateTime? = null,
-//    var lastUpdatedBy: Long? = null,
-//    var id: Long? = null,
-//    var code: String? = null,
-//    var name: String? = null,
-//    var description: String? = null,
-//    var isActive: Boolean? = true,
-//    var isDeleted: Boolean? = false,
-//    var orderNum: Int? = 0,
-//    var username: String? = null,
-//    var fullName: String? = null,
-//    var password: String? = null,
-//    var email: String? = null,
-//    var phone: String? = null,
-//    var type: String? = null,
-//    var deptId: Long? = null,
-//    var deptName: String? = null
-//) : Serializable {
-//    constructor(c: User, deptName: String?) : this(
-//        createdAt = c.createdAt,
-//        createdBy = c.createdBy,
-//        lastUpdatedAt = c.lastUpdatedAt,
-//        lastUpdatedBy = c.lastUpdatedBy,
-//        id = c.id,
-//        code = c.code,
-//        name = c.name,
-//        description = c.description,
-//        isActive = c.isActive,
-//        isDeleted = c.isDeleted,
-//        orderNum = c.orderNum,
-//        username = c.username,
-//        fullName = c.fullName,
-//        password = c.password,
-//        email = c.email,
-//        phone = c.phone,
-//        type = c.type,
-//        deptId = c.deptId,
-//        deptName = deptName,
-//    )
-//}
+package vn.vietlife.adminservice.business.category.dto.response
+
+import vn.vietlife.adminservice.business.category.entity.Employee
+import vn.vietlife.adminservice.business.category.entity.User
+import vn.vietlife.core.constant.user.UserLocale
+import vn.vietlife.core.constant.user.UserStatus
+import vn.vietlife.core.constant.user.UserType
+import java.io.Serializable
+
+/**
+ * DTO for {@link vn.vietlife.adminservice.business.category.entity.User}
+ */
+data class UserDTO(
+    val id: Long? = null,
+    val userType: UserType? = null,
+    val employeeId: Long? = null,
+    val userTitle: String? = null,
+    val avatar: String? = null,
+    val status: UserStatus? = null,
+    val locale: UserLocale? = null,
+
+    val employeeName: String? = null,
+) : Serializable {
+    constructor(user: User, employee: Employee?) : this(
+        id = user.id,
+        userType = user.userType,
+        employeeId = user.employeeId,
+        userTitle = user.userTitle,
+        avatar = user.avatar,
+        status = user.status,
+        locale = user.locale,
+
+        employeeName = employee?.fullName
+    )
+}

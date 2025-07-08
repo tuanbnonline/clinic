@@ -5,10 +5,10 @@ import org.hibernate.annotations.Type
 import vn.vietlife.authservice.config.UserLocaleEnumType
 import vn.vietlife.authservice.config.UserStatusEnumType
 import vn.vietlife.authservice.config.UserTypeEnumType
-import vn.vietlife.authservice.constants.UserConstants
-import vn.vietlife.authservice.constants.UserLocale
-import vn.vietlife.authservice.constants.UserStatus
-import vn.vietlife.authservice.constants.UserType
+import vn.vietlife.core.constant.user.UserConstants
+import vn.vietlife.core.constant.user.UserLocale
+import vn.vietlife.core.constant.user.UserStatus
+import vn.vietlife.core.constant.user.UserType
 import vn.vietlife.utils.audit.BaseEntity
 
 @Entity

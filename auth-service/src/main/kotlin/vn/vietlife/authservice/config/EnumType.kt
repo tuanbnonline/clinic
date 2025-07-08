@@ -1,10 +1,10 @@
 package vn.vietlife.authservice.config
 
 import org.hibernate.engine.spi.SharedSessionContractImplementor
-import vn.vietlife.authservice.constants.Platform
-import vn.vietlife.authservice.constants.UserLocale
-import vn.vietlife.authservice.constants.UserStatus
-import vn.vietlife.authservice.constants.UserType
+import vn.vietlife.core.constant.user.Platform
+import vn.vietlife.core.constant.user.UserLocale
+import vn.vietlife.core.constant.user.UserStatus
+import vn.vietlife.core.constant.user.UserType
 import java.sql.PreparedStatement
 import java.sql.ResultSet
 import java.sql.Types

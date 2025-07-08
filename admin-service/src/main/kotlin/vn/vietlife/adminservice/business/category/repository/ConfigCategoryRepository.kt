@@ -9,6 +9,9 @@ interface ConfigCategoryRepository : JpaRepository<ConfigCategory, Long> {
     fun findFirstByCode(code: String): ConfigCategory?
 
 
+    @Query("select c from ConfigCategory c")
+    fun findAllMenus(): List<ConfigCategoryProjection>
+
     @Query("select c from ConfigCategory c WHERE c.isActive = true")
-    fun findAllMenu(): List<ConfigCategoryProjection>
+    fun findAllActiveMenus(): List<ConfigCategoryProjection>
 }

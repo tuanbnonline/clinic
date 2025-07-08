@@ -11,8 +11,12 @@ class ConfigCategoryService(
     private val configCategoryRepository: ConfigCategoryRepository,
 ) {
 
-    fun findAllMenu(): List<ConfigCategoryProjection> {
-        return configCategoryRepository.findAllMenu()
+    fun findAllMenus(): List<ConfigCategoryProjection> {
+        return configCategoryRepository.findAllMenus()
+    }
+
+    fun findAllActiveMenu(): List<ConfigCategoryProjection> {
+        return configCategoryRepository.findAllActiveMenus()
     }
 
     fun findByCode(code: String): ConfigCategory? {
@@ -33,5 +37,10 @@ class ConfigCategoryService(
 
     fun delete(id: Long) {
         return configCategoryRepository.deleteById(id);
+    }
+
+    fun toggleStatus(id: Long): ConfigCategory {
+        val config = configCategoryRepository.findById(id).get()
+        return configCategoryRepository.save(config.apply { this.isActive = !this.isActive!! })
     }
 }
