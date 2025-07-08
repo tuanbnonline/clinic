@@ -49,6 +49,7 @@ class JwtService(
         }
 
         return Jwts.parserBuilder()
+            .setAllowedClockSkewSeconds(60)
             .setSigningKey(key)
             .build()
             .parseClaimsJws(jwt)

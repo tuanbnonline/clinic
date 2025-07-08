@@ -1,5 +1,6 @@
 package vn.vietlife.authservice.service
 
+import io.jsonwebtoken.ExpiredJwtException
 import jakarta.servlet.http.HttpServletRequest
 import org.springframework.security.authentication.AuthenticationManager
 import org.springframework.security.core.context.SecurityContextHolder
@@ -61,7 +62,11 @@ class AuthenticateService(
     }
 
     fun logout(logoutRequest: LogoutRequest, accessToken: String) {
-        val username = jwtService.extractUsername(accessToken)
+        val username = try {
+            jwtService.extractUsername(accessToken)
+        } catch (e: ExpiredJwtException) {
+            e.claims.subject
+        }
 
         val userCredential = userCredentialService.findUserCredential(username)
         if (userCredential != null) {
