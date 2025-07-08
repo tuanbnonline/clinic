@@ -6,18 +6,18 @@ import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 
 //Chi tiết phiếu điều chuyển
 data class StockTransferDetailResponse(
-    var storageOutId: Long? = null,
-    var storageInId: Long? = null,
-    var deliveryPersonId: Long? = null,
-    var deliveryPerson: String? = null,
-    var goodsReceiverId: Long? = null,
-    var goodsReceiver: String? = null,
-    var pharmaTypeId: Long? = null,
-    var stockOutForecasts: Boolean? = false,
-    var stockDocumentRef: Long? = null,
-    var status: StockDocumentStatus? = StockDocumentStatus.DRAFT,
+    override var storageOutId: Long? = null,
+    override var storageInId: Long? = null,
+    override var deliveryPersonId: Long? = null,
+    override var deliveryPerson: String? = null,
+    override var goodsReceiverId: Long? = null,
+    override var goodsReceiver: String? = null,
+    override var pharmaTypeId: Long? = null,
+    override var stockOutForecasts: Boolean? = false,
+    override var stockDocumentRef: Long? = null,
+    override var status: StockDocumentStatus? = StockDocumentStatus.DRAFT,
     var transferItems: List<StockTransferDetailItemProjection> = emptyList(),
-) {
+) : StockDocument() {
     constructor(sd: StockDocument) : this(
         storageOutId = sd.storageOutId,
         storageInId = sd.storageInId,

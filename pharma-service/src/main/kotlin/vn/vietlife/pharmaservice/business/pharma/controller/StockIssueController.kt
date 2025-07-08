@@ -47,4 +47,9 @@ class StockIssueController(
     fun getPurposeOptions(): BaseResponse? {
         return BaseResponse(stockIssueService.getPurposeOptions())
     }
+
+    @GetMapping("/distribute-pharma")
+    fun getDistributedPharma(stockRequestId: Long): BaseResponse {
+        return BaseResponse(stockIssueService.getDistributedPharma(stockRequestId))
+    }
 }

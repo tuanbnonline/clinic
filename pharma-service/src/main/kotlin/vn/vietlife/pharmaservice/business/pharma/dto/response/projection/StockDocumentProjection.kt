@@ -13,6 +13,9 @@ interface StockDocumentProjection {
     fun getDate(): LocalDate?
     fun getType(): Short?
     fun getPurposeId(): Long?
+    fun getPurposeName(): String?
+    fun getPharmaTypeId(): Long?
+    fun getPharmaTypeName(): String?
     fun getStorageOutId(): Long?
     fun getStorageOutName(): String?
     fun getDeliveryPersonId(): Long?

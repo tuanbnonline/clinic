@@ -114,5 +114,26 @@ interface StockDocumentRepository : JpaRepository<StockDocument, Long> {
         pageable: Pageable
     ): Page<StockDocumentProjection>
 
+    @Query(
+        """
+        select sd.*,
+           storageIn.name as storageInName,
+           storageOut.name as storageOutName,
+            pharmaType.name as pharmaTypeName,
+            purpose.name as purposeName
+        from pharma_stock_document sd
+            left join system.sys_storage storageIn
+                on storageIn.id = sd.storage_in_id and storageIn.is_active = true and storageIn.is_deleted = false
+            left join system.sys_storage storageOut
+                on storageOut.id = sd.storage_out_id and storageOut.is_active = true and storageOut.is_deleted = false
+            left join system.sys_pharma_type pharmaType
+                on sd.pharma_type_id = pharmaType.id and pharmaType.is_active = true and pharmaType.is_deleted = false
+            left join system.sys_category purpose
+                on sd.purpose_id = purpose.id and purpose.is_deleted = false and purpose.is_active = true
+            where sd.id = :id
+    """, nativeQuery = true
+    )
+    fun findByIdDetail(id: Long): StockDocumentProjection
+
 
 }

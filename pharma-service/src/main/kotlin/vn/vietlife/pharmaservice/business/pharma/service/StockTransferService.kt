@@ -82,7 +82,7 @@ class StockTransferService(
         return stockDocument
     }
 
-    fun getByIdDetail(id: Long): StockTransferDetailResponse {
+    override fun getByIdDetail(id: Long): StockTransferDetailResponse {
         val rs = StockTransferDetailResponse()
         val stockTransfer = getById(id)
         modelMapper.map(stockTransfer, rs)

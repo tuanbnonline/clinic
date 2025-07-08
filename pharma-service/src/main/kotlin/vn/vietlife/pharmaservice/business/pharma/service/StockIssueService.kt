@@ -14,6 +14,8 @@ import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDo
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockIssueDetailItemProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.stockIssue.StockIssueDetailResponse
+import vn.vietlife.pharmaservice.business.pharma.dto.response.stockIssue.StockIssueDistributedPharmaDetail
+import vn.vietlife.pharmaservice.business.pharma.dto.response.stockIssue.StockIssueDistributedPharmaResponse
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentDetail
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentDetailRepository
@@ -32,6 +34,7 @@ class StockIssueService(
     bookingDetailService: StorageStockBookingDetailService,
     modelMapper: ModelMapper,
     outpatientClient: OutpatientClient,
+    private val stockQuantityService: StorageStockQuantityService
 ) : StockDocumentService(
     i18n = i18n,
     stockDocumentPatientService = stockDocumentPatientService,
@@ -77,9 +80,9 @@ class StockIssueService(
         return stockDocument
     }
 
-    fun getByIdDetail(id: Long): StockIssueDetailResponse {
+    override fun getByIdDetail(id: Long): StockIssueDetailResponse {
         val rs = StockIssueDetailResponse()
-        val stockIssue = getById(id)
+        val stockIssue = super.getByIdDetail(id)
         modelMapper.map(stockIssue, rs)
         rs.stockIssueItems = getStockDocDetailByPsdId(id)
 
@@ -120,6 +123,54 @@ class StockIssueService(
                 StockDocPurpose.PLTD,
             )
         )
+    }
+
+    fun getDistributedPharma(stockRequestId: Long): StockIssueDistributedPharmaResponse {
+        val rs = StockIssueDistributedPharmaResponse()
+        val stockIssue = getByIdDetail(stockRequestId)
+        modelMapper.map(stockIssue, rs)
+        val details = mutableListOf<StockIssueDistributedPharmaDetail>()
+        stockIssue.stockIssueItems.forEach {
+            val distributed = stockQuantityService.distributeBatchByPharmaIdAndStorageId(
+                pharmaId = it.getPharmaId()!!,
+                storageId = stockIssue.storageOutId!!,
+                quantity = it.getRequestQuantity()!!
+            ).map { item ->
+                StockIssueDistributedPharmaDetail(
+                    storageId = item.storageId,
+                    pharmaId = item.pharmaId,
+                    pharmaName = it.getPharmaName(),
+                    unitId = it.getUnitId(),
+                    unitName = it.getUnitName(),
+                    batchNumber = item.batchNumber,
+                    pricePurchase = item.pricePurchase,
+                    priceCost = item.priceCost,
+                    quantity = item.quantity,
+                    //Số lượng dự trù
+                    requestQuantity = it.getRequestQuantity(),
+                    expireDate = item.expireDate,
+                    stockAmount = it.getStockAmount()?.toInt(),
+                )
+            }
+            if (distributed.isEmpty()) {
+                details.add(
+                    StockIssueDistributedPharmaDetail(
+                        storageId = stockIssue.storageOutId,
+                        pharmaId = it.getPharmaId()!!,
+                        pharmaName = it.getPharmaName(),
+                        quantity = 0.0,
+                        requestQuantity = it.getRequestQuantity(),
+                        unitId = it.getUnitId(),
+                        unitName = it.getUnitName(),
+                        stockAmount = it.getStockAmount()?.toInt(),
+                    )
+                )
+            } else {
+                details.addAll(distributed)
+            }
+        }
+        rs.details = details
+        return rs
     }
 
 

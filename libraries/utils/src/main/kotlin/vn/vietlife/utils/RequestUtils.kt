@@ -11,12 +11,12 @@ class RequestUtils(
         return request.getHeader(name)?.takeIf { it.isNotBlank() }
     }
 
-    fun getUserId(): Long {
-        return getHeader("X-User-Id")?.toLongOrNull() ?: 0L
+    fun getUserId(): Long? {
+        return getHeader("X-User-Id")?.toLongOrNull()
     }
 
-    fun getSiteId(): Long {
-        return getHeader("X-Site-Id")?.toLongOrNull() ?: 0L
+    fun getSiteId(): Long? {
+        return getHeader("X-Site-Id")?.toLongOrNull()
     }
 
     fun getUsername(): String? {

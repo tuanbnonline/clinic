@@ -44,6 +44,10 @@ class StockDocumentService(
             )
     }
 
+    fun getByIdDetail(id: Long): Any {
+        return stockDocumentRepository.findByIdDetail(id)
+    }
+
 
     fun save(stockDocument: StockDocumentRequestDTO): StockDocument {
         val entity = StockDocument().apply {
