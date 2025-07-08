@@ -57,7 +57,7 @@ class AuthenticateService(
         val userSession = UserSession(userDetails, refreshToken, request)
         userSessionService.saveUserSession(userSession)
 
-        return LoginResponse(accessToken, refreshToken)
+        return LoginResponse(accessToken, refreshToken, userId = userDetails.userId)
     }
 
     fun logout(logoutRequest: LogoutRequest, accessToken: String) {
