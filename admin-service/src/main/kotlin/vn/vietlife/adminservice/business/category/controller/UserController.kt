@@ -2,7 +2,7 @@ package vn.vietlife.adminservice.business.category.controller
 
 import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.*
-import vn.vietlife.adminservice.business.category.entity.User
+import vn.vietlife.adminservice.business.category.dto.request.UserAccountRequest
 import vn.vietlife.adminservice.business.category.service.impl.UserService
 import vn.vietlife.core.constant.user.UserStatus
 import vn.vietlife.utils.payload.BaseResponse
@@ -27,10 +27,10 @@ class UserController(
     fun getById(@PathVariable userId: Long) = BaseResponse(userService.getById(userId))
 
     @PostMapping
-    fun create(@RequestBody user: User) = BaseResponse(userService.create(user))
+    fun create(@RequestBody user: UserAccountRequest) = BaseResponse(userService.create(user))
 
     @PutMapping("/{userId}")
-    fun update(@PathVariable userId: Long, @RequestBody user: User) = BaseResponse(userService.update(userId, user))
+    fun update(@PathVariable userId: Long, @RequestBody user: UserAccountRequest) = BaseResponse(userService.update(userId, user))
 
     @DeleteMapping("/{userId}")
     fun delete(@PathVariable userId: Long) = BaseResponse(userService.delete(userId))
