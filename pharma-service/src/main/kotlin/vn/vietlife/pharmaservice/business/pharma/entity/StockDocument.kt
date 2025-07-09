@@ -68,4 +68,7 @@ class StockDocument(
 
     @Transient
     var customerCode: String? = null,
+    @Transient
+    var items: List<Any>? = null
+
 ) : BaseEntity()

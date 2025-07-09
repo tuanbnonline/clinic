@@ -69,4 +69,5 @@ interface StockDocumentProjection {
     fun getLastUpdatedAt(): LocalDateTime?
     fun getLastUpdateBy(): String?
     fun getNumberOfGoods(): Int?
+    fun getTotalPriceCost(): BigDecimal?
 }

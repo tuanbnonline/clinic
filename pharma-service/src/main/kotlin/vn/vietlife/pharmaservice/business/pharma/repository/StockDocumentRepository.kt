@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.core.constant.CategoryGroupCode
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentRequest
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stockDrugDisposal.SearchStockDrugDisposalRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockIssue.SearchStockIssueRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockTransfer.SearchStockTransferRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocPurposeProjection
@@ -52,13 +53,14 @@ interface StockDocumentRepository : JpaRepository<StockDocument, Long> {
                  join system.sys_group_category gc on gc.id = c.group_id
         where gc.code = :purposeGroupCode
           and c.code = :purposeCode
+          and c.is_deleted = false and gc.is_deleted = false
         limit 1
     """, nativeQuery = true
     )
     fun getPurposeIdByCode(
         purposeCode: String,
         purposeGroupCode: String = CategoryGroupCode.STOCK_DOC_PURPOSE.code
-    ): Long
+    ): Long?
 
     @Query(
         """
@@ -113,6 +115,35 @@ interface StockDocumentRepository : JpaRepository<StockDocument, Long> {
         purposeIds: List<Long>,
         pageable: Pageable
     ): Page<StockDocumentProjection>
+
+
+    @Query(
+        """
+        select sd.*,
+               storageIn.name as storageInName,
+               storageOut.name as storageOutName,
+               (select sum(coalesce(psdd.cost_price * psdd.quantity,0)) 
+                from pharma_stock_document_detail psdd
+                where psdd.psd_id = sd.id and psdd.is_deleted = false
+               ) as totalCostPrice
+        from pharma_stock_document sd
+            left join system.sys_storage storageIn
+                on storageIn.id = sd.storage_in_id and storageIn.is_active = true and storageIn.is_deleted = false
+            left join system.sys_storage storageOut
+                on storageOut.id = sd.storage_out_id and storageOut.is_active = true and storageOut.is_deleted = false
+        where (coalesce(:#{#search.purposeId},null) is null or sd.purpose_id = :#{#search.purposeId} )
+        and  (coalesce(:#{#search.storageOutId},null) is null or sd.storage_out_id = :#{#search.storageOutId} )
+        and  (coalesce(:#{#search.status},null) is null or sd.status = :#{#search.status} )
+        and  (coalesce(:#{#search.fromDate},null) is null or sd.date >= :#{#search.fromDate} )
+        and  (coalesce(:#{#search.toDate},null) is null or sd.date <= :#{#search.toDate} )
+        and  (coalesce(:#{#search.code},null) is null or lower(sd.code) like concat('%',lower(:#{#search.code}),'%' )  )
+    """, nativeQuery = true
+    )
+    fun searchStockDrugDisposal(
+        search: SearchStockDrugDisposalRequest,
+        pageable: Pageable
+    ): Page<StockDocumentProjection>
+
 
     @Query(
         """

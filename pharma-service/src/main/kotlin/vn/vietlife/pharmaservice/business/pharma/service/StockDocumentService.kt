@@ -153,7 +153,7 @@ class StockDocumentService(
         }
     }
 
-    fun getPurposeIdByCode(purposeCode: StockDocPurpose): Long {
+    fun getPurposeIdByCode(purposeCode: StockDocPurpose): Long? {
         return stockDocumentRepository.getPurposeIdByCode(purposeCode.code)
     }
 

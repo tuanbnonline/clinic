@@ -14,7 +14,9 @@ enum class StockDocPurpose(
     N03("N03"),
     N05("N05"),
     N06("N06"),
-    N07("N07"),
+
+    //Xuất hủy
+    XH("N07"),
     X01("X01"),
     X03("X03"),
     X04("X04"),
