@@ -2,3 +2,27 @@ jwt:
   secret: "R2nhuqNpIG3DoyByYSBsw6BtIGfDrD8gVMOyIG3DsiDEkeG6v24gduG6rXkgYWs/"
   expirationMilliseconds: 28800000
   refreshExpirationMilliseconds: 86400000
+
+springdoc:
+  api-docs:
+    enabled: true
+    path: /v1/api-docs
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html
+    urls:
+      - name: auth-service
+        url: /auth-service/v1/api-docs
+      - name: admin-service
+        url: /admin-service/v1/api-docs
+      - name: customer-service
+        url: /customer-service/v1/api-docs
+      - name: outpatient-service
+        url: /outpatient-service/v1/api-docs
+      - name: payment-service
+        url: /payment-service/v1/api-docs
+      - name: pharma-service
+        url: /pharma-service/v1/api-docs
+      - name: schedule-service
+        url: /schedule-service/v1/api-docs
+    persistAuthorization: true
