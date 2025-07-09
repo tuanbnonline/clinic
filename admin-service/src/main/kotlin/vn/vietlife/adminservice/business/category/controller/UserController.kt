@@ -12,16 +12,13 @@ import vn.vietlife.utils.payload.BaseResponse
 class UserController(
     private val userService: UserService,
 ) {
-
     @GetMapping("/search")
     fun search(
         userTitle: String?,
         employeeName: String?,
         status: UserStatus?,
         pageable: Pageable = Pageable.unpaged()
-    ): BaseResponse {
-        return BaseResponse(userService.search(userTitle, employeeName, status, pageable))
-    }
+    ) = BaseResponse(userService.search(userTitle, employeeName, status, pageable))
 
     @GetMapping("/active")
     fun findAllActive(status: UserStatus?) = BaseResponse(userService.getActive(status))
@@ -34,4 +31,7 @@ class UserController(
 
     @PutMapping("/{userId}")
     fun update(@PathVariable userId: Long, @RequestBody user: User) = BaseResponse(userService.update(userId, user))
+
+    @DeleteMapping("/{userId}")
+    fun delete(@PathVariable userId: Long) = BaseResponse(userService.delete(userId))
 }

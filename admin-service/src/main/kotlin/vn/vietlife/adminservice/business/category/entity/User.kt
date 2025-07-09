@@ -13,14 +13,14 @@ data class User(
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,
     @Enumerated(EnumType.STRING)
-    @Column(columnDefinition = "user_type")
+//    @Column(columnDefinition = "user_type")
     val userType: UserType = UserType.USER,
     val employeeId: Long? = null,
     val userTitle: String? = null,
     val avatar: String? = null,
     @Enumerated(EnumType.STRING)
-    @Column(columnDefinition = "user_status")
-    val status: UserStatus? = UserStatus.PENDING,
+//    @Column(columnDefinition = "user_status")
+    var status: UserStatus? = UserStatus.PENDING,
     @Convert(converter = UserLocaleConverter::class)
     val locale: UserLocale? = UserLocale.VIETNAMESE
 ) {

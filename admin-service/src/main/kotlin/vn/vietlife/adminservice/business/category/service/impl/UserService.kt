@@ -49,4 +49,11 @@ class UserService(
             UserNotFoundException("userNotFound", "User not found")
         }
     }
+
+    fun delete(userId: Long): User {
+        val user = getById(userId)
+        user.status = UserStatus.DELETED
+
+        return userRepository.save(user)
+    }
 }
