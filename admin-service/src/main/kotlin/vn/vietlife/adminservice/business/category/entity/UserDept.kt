@@ -9,5 +9,6 @@ class UserDept(
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     override var id: Long? = null,
     var userId: Long? = null,
+    var siteId: Long? = null,
     var deptId: Long? = null,
 ) : ICategory
