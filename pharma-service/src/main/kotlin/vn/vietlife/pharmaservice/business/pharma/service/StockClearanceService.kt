@@ -30,12 +30,12 @@ class StockClearanceService(
     i18n: I18n,
     stockDocumentPatientService: StockDocumentPatientService,
     bookingDetailService: StorageStockBookingDetailService,
+    private val storageStockBookingService: StorageStockBookingService,
     modelMapper: ModelMapper,
     outpatientClient: OutpatientClient,
     stockDocumentRepository: StockDocumentRepository,
     private val stockDocumentDetailRepository: StockDocumentDetailRepository,
     private val stockCouncilService: StockCouncilService,
-    private val storageStockQuantityService: StorageStockQuantityService,
 ) : StockDocumentService(
     i18n = i18n,
     stockDocumentPatientService = stockDocumentPatientService,
@@ -136,8 +136,8 @@ class StockClearanceService(
             val detail = modelMapper.map(it, StockDocumentDetail::class.java).apply {
                 this.psdId = psdId
             }
-            if (request.status != StockDocumentStatus.DRAFT) {
-                storageStockQuantityService.minusStockQuantity(
+            if (request.status == StockDocumentStatus.WAITING_EXPORT) {
+                storageStockBookingService.minusStockQuantity(
                     DistributedBatchPharma(
                         storageId = request.storageOutId,
                         pharmaId = it.pharmaId,

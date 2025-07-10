@@ -141,7 +141,7 @@ class StockIssueService(
         modelMapper.map(stockIssue, rs)
         val details = mutableListOf<StockIssueDistributedPharmaDetail>()
         stockIssue.stockIssueItems.forEach {
-            val distributed = stockQuantityService.distributeBatchByPharmaIdAndStorageId(
+            val distributed = storageStockBookingService.distributeBatchByPharmaIdAndStorageId(
                 pharmaId = it.getPharmaId()!!,
                 storageId = stockIssue.storageOutId!!,
                 quantity = it.getRequestQuantity()!!

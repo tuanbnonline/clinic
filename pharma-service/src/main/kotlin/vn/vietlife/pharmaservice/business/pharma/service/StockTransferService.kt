@@ -29,13 +29,12 @@ import kotlin.random.nextUInt
 class StockTransferService(
     stockDocumentRepository: StockDocumentRepository,
     private val stockDocumentDetailRepository: StockDocumentDetailRepository,
-    private val storageStockQuantityService: StorageStockQuantityService,
+    private val storageStockBookingService: StorageStockBookingService,
     i18n: I18n,
     stockDocumentPatientService: StockDocumentPatientService,
     bookingDetailService: StorageStockBookingDetailService,
     modelMapper: ModelMapper,
     outpatientClient: OutpatientClient,
-    private val stockDocumentDetailService: StockDocumentDetailService,
 ) : StockDocumentService(
     i18n = i18n,
     stockDocumentPatientService = stockDocumentPatientService,
@@ -115,7 +114,7 @@ class StockTransferService(
             }
             //Nếu là draft thì không trừ tồn
             if (request.status != StockDocumentStatus.DRAFT) {
-                storageStockQuantityService.minusStockQuantity(
+                storageStockBookingService.minusStockQuantity(
                     DistributedBatchPharma(
                         storageId = request.storageOutId,
                         pharmaId = it.pharmaId,

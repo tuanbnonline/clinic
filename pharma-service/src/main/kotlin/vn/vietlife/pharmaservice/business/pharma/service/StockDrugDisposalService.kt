@@ -33,6 +33,7 @@ class StockDrugDisposalService(
     i18n: I18n,
     stockDocumentPatientService: StockDocumentPatientService,
     bookingDetailService: StorageStockBookingDetailService,
+    private val storageStockBookingService: StorageStockBookingService,
     modelMapper: ModelMapper,
     outpatientClient: OutpatientClient,
     stockDocumentRepository: StockDocumentRepository,
@@ -144,7 +145,7 @@ class StockDrugDisposalService(
                     ) else null
             }
             if (request.status != StockDocumentStatus.DRAFT) {
-                storageStockQuantityService.minusStockQuantity(
+                storageStockBookingService.minusStockQuantity(
                     DistributedBatchPharma(
                         storageId = request.storageOutId,
                         pharmaId = it.pharmaId,

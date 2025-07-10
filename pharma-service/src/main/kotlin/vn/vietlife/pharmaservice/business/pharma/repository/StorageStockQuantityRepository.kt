@@ -85,8 +85,9 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, L
 
     @Query(
         """
-        select sum(coalesce() )
-        from StorageStock
+        select sum(coalesce(ssq.quantity,0))
+        from StorageStockQuantity ssq
+        where ssq.pharmaId = :pharmaId and ssq.storageId = :storageId
     """
     )
     fun getTotalQuantityByPharmaIdAndStorageId(pharmaId: Long, storageId: Long): Double
