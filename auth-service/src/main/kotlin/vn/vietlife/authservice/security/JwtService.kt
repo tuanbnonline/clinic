@@ -1,9 +1,9 @@
 package vn.vietlife.authservice.security
 
-import io.jsonwebtoken.*
+import io.jsonwebtoken.Claims
+import io.jsonwebtoken.Jwts
 import io.jsonwebtoken.security.Keys
 import org.springframework.beans.factory.annotation.Value
-import org.springframework.security.core.userdetails.UserDetails
 import org.springframework.stereotype.Component
 import vn.vietlife.authservice.payload.response.AuthenticatedUserDetails
 import java.nio.charset.StandardCharsets
@@ -20,24 +20,24 @@ class JwtService(
 
     fun generateAccessToken(userDetails: AuthenticatedUserDetails): String {
         return Jwts.builder()
-            .setSubject(userDetails.userId.toString())
+            .subject(userDetails.userId.toString())
             .claim("username", userDetails.username)
             .claim("roles", userDetails.authorities.map { it.authority })
             .claim("locale", userDetails.locale?.value)
             .claim("siteId", userDetails.siteId)
             .claim("departmentId", userDetails.departmentId)
-            .setIssuedAt(Date())
-            .setExpiration(Date(System.currentTimeMillis() + jwtExpirationMs))
-            .signWith(key, SignatureAlgorithm.HS512)
+            .issuedAt(Date())
+            .expiration(Date(System.currentTimeMillis() + jwtExpirationMs))
+            .signWith(key, Jwts.SIG.HS512)
             .compact()
     }
 
     fun generateRefreshToken(userDetails: AuthenticatedUserDetails): String {
         return Jwts.builder()
-            .setSubject(userDetails.username)
-            .setIssuedAt(Date())
-            .setExpiration(Date(System.currentTimeMillis() + refreshExpirationMs))
-            .signWith(key, SignatureAlgorithm.HS512)
+            .subject(userDetails.userId.toString())
+            .issuedAt(Date())
+            .expiration(Date(System.currentTimeMillis() + refreshExpirationMs))
+            .signWith(key, Jwts.SIG.HS512)
             .compact()
     }
 
@@ -48,36 +48,11 @@ class JwtService(
             token
         }
 
-        return Jwts.parserBuilder()
-            .setSigningKey(key)
-            .build()
-            .parseClaimsJws(jwt)
-            .body
+        return Jwts.parser().clockSkewSeconds(60).verifyWith(key).build().parseSignedClaims(jwt).payload
     }
 
     fun extractUsername(token: String): String {
         val claims = parseToken(token)
         return claims["username"] as? String ?: ""
-    }
-
-    fun validateToken(token: String): Boolean {
-        return try {
-            val claims = parseToken(token)
-            !claims.expiration.before(Date())
-        } catch (e: ExpiredJwtException) {
-            println("Token expired: ${e.message}")
-            false
-        } catch (e: JwtException) {
-            println("Invalid token: ${e.message}")
-            false
-        } catch (e: Exception) {
-            println("Unexpected error validating token: ${e.message}")
-            false
-        }
-    }
-
-    fun isTokenValid(token: String, userDetails: UserDetails): Boolean {
-        val username = extractUsername(token)
-        return username == userDetails.username && validateToken(token)
     }
 }

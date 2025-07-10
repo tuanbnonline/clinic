@@ -1,6 +1,8 @@
 package vn.vietlife.authservice.service
 
+import io.jsonwebtoken.ExpiredJwtException
 import jakarta.servlet.http.HttpServletRequest
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.security.authentication.AuthenticationManager
 import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.stereotype.Service
@@ -23,7 +25,9 @@ class AuthenticateService(
     private val userCredentialService: UserCredentialService,
     private val userSessionService: UserSessionService,
     private val authenticationManager: AuthenticationManager,
-    private val jwtService: JwtService
+    private val jwtService: JwtService,
+
+    @Value("\${jwt.refreshExpirationMilliseconds}") private val refreshExpirationMs: Long
 ) {
     fun validate(loginRequest: LoginRequest, request: HttpServletRequest): LoginValidateResponse? {
         val authentication = authenticationManager.authenticate(
@@ -54,14 +58,18 @@ class AuthenticateService(
         userCredential?.lastLoginAt = LocalDateTime.now()
         userCredentialService.saveUserCredential(userCredential!!)
 
-        val userSession = UserSession(userDetails, refreshToken, request)
+        val userSession = UserSession(userDetails, refreshToken, refreshExpirationMs, request)
         userSessionService.saveUserSession(userSession)
 
         return LoginResponse(accessToken, refreshToken, userId = userDetails.userId)
     }
 
     fun logout(logoutRequest: LogoutRequest, accessToken: String) {
-        val username = jwtService.extractUsername(accessToken)
+        val username = try {
+            jwtService.extractUsername(accessToken)
+        } catch (e: ExpiredJwtException) {
+            e.claims.subject
+        }
 
         val userCredential = userCredentialService.findUserCredential(username)
         if (userCredential != null) {
@@ -84,7 +92,7 @@ class AuthenticateService(
         val userDetails = userService.findUserDetail(userSession.userId)
         val newRefreshToken = jwtService.generateRefreshToken(userDetails as AuthenticatedUserDetails)
 
-        val newSession = UserSession(userSession, newRefreshToken)
+        val newSession = UserSession(userSession, newRefreshToken, refreshExpirationMs)
         userSessionService.saveUserSession(newSession)
 
         val newAccessToken = jwtService.generateAccessToken(userDetails)

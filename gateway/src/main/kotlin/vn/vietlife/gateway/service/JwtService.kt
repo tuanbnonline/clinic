@@ -23,11 +23,7 @@ class JwtService(
             token
         }
 
-        return Jwts.parserBuilder()
-            .setSigningKey(key)
-            .build()
-            .parseClaimsJws(jwt)
-            .body
+        return Jwts.parser().clockSkewSeconds(60).verifyWith(key).build().parseSignedClaims(jwt).payload
     }
 
     fun validateToken(token: String): Boolean {
