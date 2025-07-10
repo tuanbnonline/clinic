@@ -9,7 +9,9 @@ enum class StockDocPurpose(
     //Nhập mua nhà cung cấp
     NMNCC("N01"),
     N02("N02"),
-    X05("X05"),
+
+    //Xuất thanh lý
+    XTL("X06"),
     N04("N04"),
     N03("N03"),
     N05("N05"),

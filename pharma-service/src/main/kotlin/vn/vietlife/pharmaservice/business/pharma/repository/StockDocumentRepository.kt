@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.core.constant.CategoryGroupCode
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentRequest
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stockClearance.SearchStockClearanceRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockDrugDisposal.SearchStockDrugDisposalRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockIssue.SearchStockIssueRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockTransfer.SearchStockTransferRequest
@@ -137,7 +138,18 @@ interface StockDocumentRepository : JpaRepository<StockDocument, Long> {
         and  (coalesce(:#{#search.fromDate},null) is null or sd.date >= :#{#search.fromDate} )
         and  (coalesce(:#{#search.toDate},null) is null or sd.date <= :#{#search.toDate} )
         and  (coalesce(:#{#search.code},null) is null or lower(sd.code) like concat('%',lower(:#{#search.code}),'%' )  )
-    """, nativeQuery = true
+    """,
+        countQuery = """
+        select count(1)
+        from pharma_stock_document sd
+        where (coalesce(:#{#search.purposeId},null) is null or sd.purpose_id = :#{#search.purposeId} )
+        and  (coalesce(:#{#search.storageOutId},null) is null or sd.storage_out_id = :#{#search.storageOutId} )
+        and  (coalesce(:#{#search.status},null) is null or sd.status = :#{#search.status} )
+        and  (coalesce(:#{#search.fromDate},null) is null or sd.date >= :#{#search.fromDate} )
+        and  (coalesce(:#{#search.toDate},null) is null or sd.date <= :#{#search.toDate} )
+        and  (coalesce(:#{#search.code},null) is null or lower(sd.code) like concat('%',lower(:#{#search.code}),'%' )  )
+    """,
+        nativeQuery = true
     )
     fun searchStockDrugDisposal(
         search: SearchStockDrugDisposalRequest,
@@ -165,6 +177,50 @@ interface StockDocumentRepository : JpaRepository<StockDocument, Long> {
     """, nativeQuery = true
     )
     fun findByIdDetail(id: Long): StockDocumentProjection
+
+    @Query(
+        """
+        with detail_agg as (
+            select
+                psd_id,
+                sum(coalesce(total_cost_value, 0)) as totalCostValue,
+                sum(coalesce(total_payment, 0)) as totalPayment
+            from pharma_stock_document_detail
+            where is_deleted = false
+            group by psd_id
+        )
+            
+        select sd.*,
+               storageIn.name as storageInName,
+               storageOut.name as storageOutName,
+               coalesce(da.totalCostValue, 0) AS totalCostValue,
+               coalesce(da.totalPayment, 0) AS totalPayment
+        from pharma_stock_document sd
+            left join detail_agg da on da.psd_id = sd.id
+            left join system.sys_storage storageIn
+                on storageIn.id = sd.storage_in_id and storageIn.is_active = true and storageIn.is_deleted = false
+            left join system.sys_storage storageOut
+                on storageOut.id = sd.storage_out_id and storageOut.is_active = true and storageOut.is_deleted = false
+        where (coalesce(:#{#search.purposeId},null) is null or sd.purpose_id = :#{#search.purposeId} )
+        and  (coalesce(:#{#search.storageOutId},null) is null or sd.storage_out_id = :#{#search.storageOutId} )
+        and  (coalesce(:#{#search.status},null) is null or sd.status = :#{#search.status} )
+        and  (coalesce(:#{#search.fromDate},null) is null or sd.date >= :#{#search.fromDate} )
+        and  (coalesce(:#{#search.toDate},null) is null or sd.date <= :#{#search.toDate} )
+        and  (coalesce(:#{#search.code},null) is null or lower(sd.code) like concat('%',lower(:#{#search.code}),'%' )  )
+    """,
+        countQuery = """
+        select count(1)
+        from pharma_stock_document sd
+        where (coalesce(:#{#search.purposeId},null) is null or sd.purpose_id = :#{#search.purposeId} )
+        and  (coalesce(:#{#search.storageOutId},null) is null or sd.storage_out_id = :#{#search.storageOutId} )
+        and  (coalesce(:#{#search.status},null) is null or sd.status = :#{#search.status} )
+        and  (coalesce(:#{#search.fromDate},null) is null or sd.date >= :#{#search.fromDate} )
+        and  (coalesce(:#{#search.toDate},null) is null or sd.date <= :#{#search.toDate} )
+        and  (coalesce(:#{#search.code},null) is null or lower(sd.code) like concat('%',lower(:#{#search.code}),'%' )  )
+    """,
+        nativeQuery = true
+    )
+    fun searchStockClearance(search: SearchStockClearanceRequest, pageable: Pageable): Page<StockDocumentProjection>
 
 
 }

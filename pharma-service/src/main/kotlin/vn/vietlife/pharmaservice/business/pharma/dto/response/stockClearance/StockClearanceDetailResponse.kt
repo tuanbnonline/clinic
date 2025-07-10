@@ -1,12 +1,11 @@
-package vn.vietlife.pharmaservice.business.pharma.dto.response.stockDrugDisposalResponse
-
+package vn.vietlife.pharmaservice.business.pharma.dto.response.stockClearance
 import vn.vietlife.pharmaservice.business.constant.StockDocumentStatus
-import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDrugDisposalItemProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockClearanceItemProjection
 import vn.vietlife.pharmaservice.business.pharma.entity.StockCouncil
 import java.time.LocalDate
 
 //Chi tiết phiếu điều chuyển
-data class StockDrugDisposalDetailResponse(
+data class StockClearanceDetailResponse(
     var id: Long? = null,
     var storageOutId: Long? = null,
     var storageOutName: String? = null,
@@ -21,7 +20,7 @@ data class StockDrugDisposalDetailResponse(
 
     var status: StockDocumentStatus? = null,
     var note: String? = null,
-    var items: List<StockDrugDisposalItemProjection> = emptyList(),
+    var items: List<StockClearanceItemProjection> = emptyList(),
     var stockCouncils: List<StockCouncil> = emptyList(),
     val filePath: String? = null,
 

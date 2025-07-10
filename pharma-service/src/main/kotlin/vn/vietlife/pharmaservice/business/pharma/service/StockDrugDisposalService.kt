@@ -14,13 +14,15 @@ import vn.vietlife.pharmaservice.business.pharma.dto.request.stockDrugDisposal.S
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockDrugDisposal.StockDrugDisposalRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDrugDisposalItemProjection
-import vn.vietlife.pharmaservice.business.pharma.dto.response.stockDrugDisposalResponse.StockDrugDisposalDetailResponse
+import vn.vietlife.pharmaservice.business.pharma.dto.response.stockDrugDisposal.StockDrugDisposalDetailResponse
 import vn.vietlife.pharmaservice.business.pharma.entity.StockCouncil
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentDetail
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentDetailRepository
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentRepository
 import vn.vietlife.utils.feign.OutpatientClient
+import vn.vietlife.utils.number.mulMC
+import java.math.BigDecimal
 import java.time.LocalDate
 import kotlin.random.Random
 import kotlin.random.nextUInt
@@ -136,6 +138,10 @@ class StockDrugDisposalService(
         return request.items.map {
             val detail = modelMapper.map(it, StockDocumentDetail::class.java).apply {
                 this.psdId = psdId
+                totalCostValue =
+                    if (it.priceCost != null && it.quantity != null) BigDecimal(it.priceCost!!).mulMC(
+                        BigDecimal(it.quantity!!)
+                    ) else null
             }
             if (request.status != StockDocumentStatus.DRAFT) {
                 storageStockQuantityService.minusStockQuantity(
