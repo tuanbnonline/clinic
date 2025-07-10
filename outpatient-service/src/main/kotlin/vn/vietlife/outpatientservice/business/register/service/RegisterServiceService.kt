@@ -5,6 +5,7 @@ import org.modelmapper.ModelMapper
 import org.springframework.data.domain.Pageable
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
+import vn.vietlife.outpatientservice.business.examination.exception.RegisterNotFoundException
 import vn.vietlife.outpatientservice.business.register.constants.FeeStatus
 import vn.vietlife.outpatientservice.business.register.dto.request.PrescribedService
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
@@ -17,6 +18,8 @@ import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterOrderEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEntity
+import vn.vietlife.outpatientservice.business.register.repository.RegisterOrderRepository
+import vn.vietlife.outpatientservice.business.register.repository.RegisterRepository
 import vn.vietlife.outpatientservice.business.register.repository.RegisterServiceRepository
 import vn.vietlife.utils.feign.AdminClient
 
@@ -24,7 +27,9 @@ import vn.vietlife.utils.feign.AdminClient
 @Transactional
 class RegisterServiceService(
     private val modelMapper: ModelMapper,
+    private val registerRepository: RegisterRepository,
     private val registerServiceRepository: RegisterServiceRepository,
+    private val registerOrderRepository: RegisterOrderRepository,
     private val registerOrderService: RegisterOrderService,
     private val adminClient: AdminClient,
 ) {
@@ -109,11 +114,19 @@ class RegisterServiceService(
         return registerServiceRepository.save(registerServiceEntity)
     }
 
+    @Transactional
     fun savePrescribedServices(
         registerId: Long, examId: Long, prescribedServices: List<PrescribedService>
     ): List<RegisterServiceEntity> {
 
         //TODO: check lại, không xóa hết vì có thể còn có dịch vụ ban đầu
+        val savedRegisterOrders =
+            registerOrderRepository.findByRegisterIdAndExamIdAndIsDeletedFalse(registerId, examId)
+        savedRegisterOrders.forEach {
+            it.isDeleted = true
+        }
+        registerOrderRepository.saveAll(savedRegisterOrders)
+
         val savedRegisterServices =
             registerServiceRepository.findByRegisterIdAndExamIdAndIsDeletedFalse(registerId, examId)
         savedRegisterServices.forEach {
@@ -143,14 +156,52 @@ class RegisterServiceService(
         }
         registerServiceRepository.saveAll(savedRegisterServices)
 
-        val registerServices = prescribedServices.map {
+        if (prescribedServices.isEmpty())
+            return emptyList()
+
+        val register = registerRepository.findById(registerId).orElseThrow {
+            RegisterNotFoundException(
+                "registerNotFound",
+                "Register not found"
+            )
+        }
+
+
+        val prescribedServicesMap = prescribedServices.groupBy { it.serviceGroupId }
+
+        val registerOrders = prescribedServicesMap.keys.map { serviceGroupId ->
+            val prescribedService = prescribedServicesMap[serviceGroupId]!!.first()
+            RegisterOrderEntity(
+                siteId = 0,
+                regNum = register.code,
+                patientId = register.patientId,
+                registerId = register.id,
+                examId = prescribedService.examId,
+                registerOrderNumber = registerOrderService.generateServiceDocNum(
+                    prescribedService.serviceGroupCode ?: "",
+                    register
+                ),
+                serviceTypeId = prescribedService.serviceTypeId,
+                serviceGroupId = prescribedService.serviceGroupId,
+                //TODO:dept_order & user_order miss
+            )
+        }
+
+        registerOrderService.saveAll(registerOrders)
+
+
+        var registerServices = prescribedServices.map {
             RegisterServiceEntity().apply {
                 modelMapper.map(it, this)
                 status = RegisterServiceEntity.RegisterServiceStatus.PENDING_EXECUTION
             }
         }
 
-        return registerServiceRepository.saveAll(registerServices)
+        registerServices = registerServiceRepository.saveAll(registerServices)
+
+//        registerServices.associate { it -> it.parameterId to it.labTestCode }
+//        val xnCategories = adminClient.searchCategory(mapOf("code" to "XN"))
+        return emptyList()
     }
 
     fun getPrescribedServices(registerId: Long, examId: Long) =

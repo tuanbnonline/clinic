@@ -40,4 +40,5 @@ interface RegisterOrderRepository : JpaRepository<RegisterOrderEntity, Long> {
     """, nativeQuery = true
     )
     fun getRegisterOrderHistories(registerId: Long): List<RegisterOrderHistoryProjection>
+    fun findByRegisterIdAndExamIdAndIsDeletedFalse(registerId: Long, examId: Long): List<RegisterOrderEntity>
 }

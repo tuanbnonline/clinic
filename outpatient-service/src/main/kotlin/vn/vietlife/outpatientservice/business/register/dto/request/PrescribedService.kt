@@ -7,6 +7,8 @@ class PrescribedService(
     var registerId: Long = 0,
     var examId: Long = 0,
     var serviceTypeId: Long = 0,
+    var serviceGroupId: Long? = null,
+    var serviceGroupCode: String? = null,
     var serviceId: Long = 0,
     var typePriceId: Long = 0,
     var price: Double? = null,

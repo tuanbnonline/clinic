@@ -55,4 +55,9 @@ interface AdminClient {
     fun getServiceByIdDetail(
         @PathVariable id: Long
     ): FeignResponse<ServiceFeignResponse>
+
+    @GetMapping("/api/v1/category/search")
+    fun searchCategory(
+        @ModelAttribute searchModel: Map<String, Any>
+    ): FeignResponse<Map<String, Any?>>
 }
