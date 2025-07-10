@@ -285,13 +285,30 @@ class StorageStockBookingService(
             "notFound",
             "Not found with pharmaId ${dto.pharmaId} and batchNumber ${dto.batchNumber} and storageId ${dto.storageId}"
         )
-        val booking = getBookingByPharmaIdAndStorageIdAndBatchNumber(
+        val totalQuantity = storageStockQuantityService.getTotalQuantityByPharmaIdAndStorageId(
+            pharmaId = dto.pharmaId!!,
+            storageId = dto.storageId!!
+        )
+        val bookingEntity = getBookingByPharmaIdAndStorageId(
             storageId = dto.storageId!!,
             pharmaId = dto.pharmaId!!,
-            batchNumber = dto.batchNumber!!,
         )
+        //Số pharma có thể bị trừ, nếu bị trừ lớn hơn số này thì sẽ báo lỗi
+        val canMinus = totalQuantity - (bookingEntity.bookingValue ?: 0.0)
+        val checkBooking = canMinus - dto.quantity!! < 0
+        if (checkBooking) {
+            throw StorageStockQuantityNotEnoughException(
+                "notEnough",
+                "Not enough quantity pharma of ${stock.pharmaId},${stock.batchNumber},${stock.storageId} ",
+                mapOf(
+                    "pharmaId" to stock.pharmaId,
+                    "batchNumber" to stock.batchNumber,
+                    "storageId" to stock.storageId
+                )
+            )
+        }
 
-        if (stock.quantity != null && stock.quantity!! - (booking.bookingValue ?: 0.0) < dto.quantity!!) {
+        if (stock.quantity != null && stock.quantity!! - (bookingEntity.bookingValue ?: 0.0) < dto.quantity!!) {
             throw StorageStockQuantityNotEnoughException(
                 "notEnough",
                 "Not enough quantity pharma of ${stock.pharmaId},${stock.batchNumber},${stock.storageId} ",
