@@ -33,6 +33,7 @@ class StockIssueService(
     i18n: I18n,
     stockDocumentPatientService: StockDocumentPatientService,
     bookingDetailService: StorageStockBookingDetailService,
+    private val storageStockBookingService: StorageStockBookingService,
     modelMapper: ModelMapper,
     outpatientClient: OutpatientClient,
     private val stockQuantityService: StorageStockQuantityService
@@ -103,11 +104,19 @@ class StockIssueService(
         return "STOCK_ISSUE_NUM_" + Random.nextUInt()
     }
 
+    //Lưu vào booking
     private fun saveAllStockIssueItems(psdId: Long, request: StockIssueRequest) {
         return request.stockIssueDetails.map {
-            modelMapper.map(it, StockDocumentDetail::class.java).apply {
+            val detail = modelMapper.map(it, StockDocumentDetail::class.java).apply {
                 this.psdId = psdId
+
             }
+            storageStockBookingService.bookingPharma(
+                pharmaId = it.pharmaId!!,
+                storageId = request.storageOutId!!,
+                quantity = it.requestQuantity!!
+            )
+            detail
         }.run {
             stockDocumentDetailRepository.saveAll(this)
         }

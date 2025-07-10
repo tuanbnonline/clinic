@@ -81,4 +81,13 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, L
         storageId: Long,
         batchNumber: String
     ): StorageStockQuantity?
+
+
+    @Query(
+        """
+        select sum(coalesce() )
+        from StorageStock
+    """
+    )
+    fun getTotalQuantityByPharmaIdAndStorageId(pharmaId: Long, storageId: Long): Double
 }

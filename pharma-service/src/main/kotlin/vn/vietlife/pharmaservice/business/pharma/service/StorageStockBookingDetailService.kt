@@ -49,6 +49,11 @@ class StorageStockBookingDetailService(
         }
     }
 
+    fun save(entity: StorageStockBookingDetail): StorageStockBookingDetail {
+        return storageStockBookingDetailRepository.save(entity)
+    }
+
+
     fun getByPharmaIdAndStorageId(pharmaId: Long, storageId: Long): MutableList<StorageStockBookingDetail> {
         return storageStockBookingDetailRepository.findByPharmaIdAndStorageId(pharmaId, storageId)
     }

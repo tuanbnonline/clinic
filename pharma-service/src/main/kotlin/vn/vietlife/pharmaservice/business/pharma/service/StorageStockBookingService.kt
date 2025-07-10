@@ -8,10 +8,10 @@ import org.springframework.stereotype.Service
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchBatchesWithRemainDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.StorageStockBookingRequestDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.response.StockDocumentPatientDTO
+import vn.vietlife.pharmaservice.business.pharma.entity.StorageStockBooking
+import vn.vietlife.pharmaservice.business.pharma.entity.StorageStockBookingDetail
+import vn.vietlife.pharmaservice.business.pharma.exception.StorageStockBookingDetailNotEnoughException
 import vn.vietlife.pharmaservice.business.pharma.repository.StorageStockBookingRepository
-import java.lang.Double
-import kotlin.Long
-import kotlin.RuntimeException
 
 @Service
 @Transactional
@@ -64,7 +64,7 @@ class StorageStockBookingService(
 //        }
 
 //        val quantityIsBooking = stockDocumentDetailService.getNumBookingByPsdIdAndPharmaId(psdId, entity.pharmaId)
-        var bookingValueRemain = Double.valueOf(entity.bookingValue)
+        var bookingValueRemain = entity.bookingValue
 
         val batchIterator = batches.iterator()
         while (batchIterator.hasNext()) {
@@ -110,4 +110,42 @@ class StorageStockBookingService(
         return rs
     }
 
+    fun getBookingByPharmaIdAndStorageIdAndBatchNumber(
+        pharmaId: Long,
+        storageId: Long,
+        batchNumber: String
+    ): StorageStockBookingDetail {
+        return stockBookingDetailService.findByPharmaIdAndBatchNumberAndStorageId(
+            pharmaId = pharmaId,
+            storageId = storageId,
+            batchNumber = batchNumber
+        )
+    }
+
+    fun getBookingByPharmaIdAndStorageId(
+        pharmaId: Long,
+        storageId: Long,
+    ): StorageStockBooking {
+        return storageStockBookingRepository.getBookingByPharmaIdAndStorageId(
+            pharmaId = pharmaId,
+            storageId = storageId
+        )
+    }
+
+    fun bookingPharma(pharmaId: Long, storageId: Long, quantity: Int) {
+        val totalQuantity = storageStockQuantityService.getTotalQuantityByPharmaIdAndStorageId(
+            pharmaId = pharmaId,
+            storageId = storageId,
+        )
+        val booking = getBookingByPharmaIdAndStorageId(
+            pharmaId = pharmaId,
+            storageId = storageId
+        )
+        if (totalQuantity - (booking.bookingValue ?: 0.0) < quantity) {
+            throw StorageStockBookingDetailNotEnoughException("notEnough", "Book nhieu thuoc hon so thuốc trong lô")
+        }
+        booking.bookingValue = booking.bookingValue!! + quantity
+        storageStockBookingRepository.save(booking)
+
+    }
 }

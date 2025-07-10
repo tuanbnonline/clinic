@@ -13,3 +13,11 @@ class StorageStockBookingDetailNotFoundException(
 ) : StorageStockBookingDetailException(code, message, data) {
     override fun getResponseCode(): ResponseCode = ResponseCode.PHARMA_NOT_FOUND
 }
+
+class StorageStockBookingDetailNotEnoughException(
+    code: String,
+    message: String,
+    data: Any? = null
+) : StorageStockBookingDetailException(code, message, data) {
+    override fun getResponseCode(): ResponseCode = ResponseCode.PHARMA_NOT_FOUND
+}
