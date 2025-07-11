@@ -22,6 +22,7 @@ class Appointment(
     var dateOfBirth: LocalDate? = null,
     var yearOfBirth: Int? = null,
     var age: Int? = null,
+    var monthOld: Int? = null,
     var genderId: Long? = null,
     var customerPhone: String? = null,
     var customerEmail: String? = null,

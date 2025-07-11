@@ -37,7 +37,21 @@ interface AppointmentRepository : JpaRepository<Appointment, Long> {
                apm.time_appointment  as timeAppointment,
                apm.note              as Note,
                apm.status            as Status,
-               apm.time_accept       as timeAccept
+               apm.time_accept       as timeAccept,
+               (
+                select string_agg(
+                    case
+                        when ss.name is not null and doctor.name is not null then ss.name || ' - ' || doctor.name
+                        when ss.name is not null then ss.name
+                        when doctor.name is not null then doctor.name
+                        else ''
+                      end,'; '
+                )
+                from  appointment_detail ad
+                     left join system.sys_service ss on ad.service_id = ss.id and ss.is_deleted = false and ss.is_active = true
+                     left join system.sys_employee doctor on ad.emp_service = doctor.id and doctor.is_deleted = false and doctor.is_active = true
+                     where  apm.id = ad.appointment_id and ad.is_deleted = false and ad.is_active = true
+                )                   as serviceDoctor
         from appointments apm
              left join system.sys_category gender
                        on apm.gender_id = gender.id and gender.is_active = true and gender.is_deleted = false
@@ -52,7 +66,20 @@ interface AppointmentRepository : JpaRepository<Appointment, Long> {
         and (coalesce(:#{#search.customerPhone},null) is null or lower(apm.customer_phone) like concat('%',lower(:#{#search.customerPhone}),'%') )
         and (coalesce(:#{#search.timeAppointmentFrom},null) is null or date(apm.time_appointment) >= :#{#search.timeAppointmentFrom} )
         and (coalesce(:#{#search.timeAppointmentTo},null) is null or date(apm.time_appointment) <= :#{#search.timeAppointmentTo} )
-    """, nativeQuery = true
+    """, countQuery = """
+        select count(1)
+        from appointments apm
+        where apm.is_deleted = false
+        and (coalesce(:#{#search.resourceId},null) is null or apm.resource_id = :#{#search.resourceId})
+        and (coalesce(:#{#search.empReceivedId},null) is null or apm.emp_received_id = :#{#search.empReceivedId})
+        and (coalesce(:#{#search.status},null) is null or apm.status = :#{#search.status})
+        and (coalesce(:#{#search.customerName},null) is null or lower(apm.customer_name) like concat('%',lower(:#{#search.customerName}),'%') )
+        and (coalesce(:#{#search.customerPhone},null) is null or lower(apm.customer_phone) like concat('%',lower(:#{#search.customerPhone}),'%') )
+        and (coalesce(:#{#search.timeAppointmentFrom},null) is null or date(apm.time_appointment) >= :#{#search.timeAppointmentFrom} )
+        and (coalesce(:#{#search.timeAppointmentTo},null) is null or date(apm.time_appointment) <= :#{#search.timeAppointmentTo} )
+    """,
+
+        nativeQuery = true
     )
     fun search(
         search: SearchAppointmentRequestDTO,

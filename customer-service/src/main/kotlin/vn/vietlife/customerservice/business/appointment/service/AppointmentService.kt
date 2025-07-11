@@ -10,13 +10,12 @@ import vn.vietlife.customerservice.business.appointment.dto.request.AppointmentR
 import vn.vietlife.customerservice.business.appointment.dto.request.SearchAppointmentRequestDTO
 import vn.vietlife.customerservice.business.appointment.dto.response.AppointmentDTO
 import vn.vietlife.customerservice.business.appointment.dto.response.AppointmentDetailDTO
+import vn.vietlife.customerservice.business.appointment.dto.response.projection.AppointmentProjectionDTO
 import vn.vietlife.customerservice.business.appointment.entity.Appointment
 import vn.vietlife.customerservice.business.appointment.entity.AppointmentDetail
 import vn.vietlife.customerservice.business.appointment.entity.AppointmentStatus
 import vn.vietlife.customerservice.business.appointment.repository.AppointmentRepository
 import vn.vietlife.utils.number.NumberService
-import vn.vietlife.utils.number.NumberUtils
-import java.math.BigDecimal
 import java.time.LocalDateTime
 
 @Service
@@ -28,9 +27,8 @@ class AppointmentService(
     private val numberService: NumberService,
 ) {
 
-    fun search(search: SearchAppointmentRequestDTO, pageable: Pageable): Page<AppointmentDTO> {
+    fun search(search: SearchAppointmentRequestDTO, pageable: Pageable): Page<AppointmentProjectionDTO> {
         return appointmentRepository.search(search, pageable)
-            .map { AppointmentDTO(it) }
     }
 
     fun getById(id: Long): Appointment {
@@ -101,8 +99,4 @@ class AppointmentService(
         }
     }
 
-    fun test(): BigDecimal? {
-        val rs = NumberUtils.parseBigDecimal("1234234238479")
-        return rs
-    }
 }

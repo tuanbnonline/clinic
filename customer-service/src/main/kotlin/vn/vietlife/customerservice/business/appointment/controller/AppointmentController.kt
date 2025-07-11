@@ -54,9 +54,4 @@ class AppointmentController(
         return BaseResponse(appointmentService.cancelAppointment(id))
     }
 
-
-    @GetMapping("/test")
-    fun test(): BaseResponse {
-        return BaseResponse(appointmentService.test())
-    }
 }

@@ -40,4 +40,5 @@ interface AppointmentProjectionDTO {
     fun getTimeAccept(): LocalDateTime?
     fun getIsActive(): Boolean?
     fun getIsDeleted(): Boolean?
+    fun getServiceDoctor(): String?
 }
