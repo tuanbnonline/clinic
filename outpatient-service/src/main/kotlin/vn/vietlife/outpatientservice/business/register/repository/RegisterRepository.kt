@@ -40,7 +40,7 @@ interface RegisterRepository : JpaRepository<RegisterEntity, Long> {
         and (coalesce(:#{#searchModel.dateOfBirth},null) is null or p.date_of_birth = :#{#searchModel.dateOfBirth} )
         and (coalesce(:#{#searchModel.gender},null) is null or p.gender = :#{#searchModel.gender} )
         and (coalesce(:#{#searchModel.phoneNumber},null) is null or lower(p.phone_number) like concat('%',lower(:#{#searchModel.phoneNumber}),'%')  )
-        and (coalesce(:#{#searchModel.createdBy},null) is null or r.create_by = :#{#searchModel.createdBy} )
+        and (coalesce(:#{#searchModel.createdBy},null) is null or r.created_by = :#{#searchModel.createdBy} )
         and (coalesce(:#{#searchModel.requestType},null) is null or r.request_type = :#{#searchModel.requestType} )
         and (coalesce(:#{#searchModel.registerDateFromDate},null) is null or r.register_date >= :#{#searchModel.registerDateFromDate} )
         and (coalesce(:#{#searchModel.registerDateToDate},null) is null or r.register_date <= :#{#searchModel.registerDateToDate} )
@@ -85,7 +85,7 @@ interface RegisterRepository : JpaRepository<RegisterEntity, Long> {
                ''              AS serviceName,
                0               AS doctorId,
                ''              AS doctorName,
-               r.create_at     AS createdAt,
+               r.created_at     AS createdAt,
                r.register_type AS registerType
         FROM hms.his_register r
                  LEFT JOIN hms.his_patient p ON r.patient_id = p.id

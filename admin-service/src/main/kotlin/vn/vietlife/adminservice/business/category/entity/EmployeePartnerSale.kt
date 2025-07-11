@@ -10,7 +10,6 @@ class EmployeePartnerSale(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     override var id: Long? = null,
-
     var partnerId: Long? = null,
     var employeeId: Long? = null,
     var startDate: LocalDateTime? = null,

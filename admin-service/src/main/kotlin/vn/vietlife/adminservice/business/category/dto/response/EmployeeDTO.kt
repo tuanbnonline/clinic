@@ -1,24 +1,21 @@
 package vn.vietlife.adminservice.business.category.dto.response
 
+import vn.vietlife.adminservice.business.category.entity.Category
+import vn.vietlife.adminservice.business.category.entity.Department
 import vn.vietlife.adminservice.business.category.entity.Employee
+import vn.vietlife.adminservice.business.category.entity.Site
 import java.io.Serializable
 import java.time.LocalDate
-import java.time.LocalDateTime
 
 /**
  * DTO for {@link vn.vietlife.adminservice.business.category.entity.Employee}
  */
 data class EmployeeDTO(
-    var createdAt: LocalDateTime? = null,
-    var createdBy: Long? = null,
-    var lastUpdatedAt: LocalDateTime? = null,
-    var lastUpdatedBy: Long? = null,
     var id: Long? = null,
     var code: String? = null,
     var name: String? = null,
     var description: String? = null,
     var isActive: Boolean? = true,
-    var isDeleted: Boolean? = false,
     var orderNum: Int? = 0,
     var fullName: String? = null,
     var genderId: Long? = null,
@@ -34,7 +31,9 @@ data class EmployeeDTO(
     var educationLevelName: String? = null,
     var phone: String? = null,
     var emailPersonal: String? = null,
+    var emailWork: String? = null,
     var dateOfWork: LocalDate? = null,
+    var endDateOfWork: LocalDate? = null,
     var hrGroupId: Long? = null,
     var hrGroupName: String? = null,
     var hrStatusId: Long? = null,
@@ -50,16 +49,11 @@ data class EmployeeDTO(
         hrGroupName: String?,
         hrStatusName: String?
     ) : this(
-        createdAt = c.createdAt,
-        createdBy = c.createdBy,
-        lastUpdatedAt = c.lastUpdatedAt,
-        lastUpdatedBy = c.lastUpdatedBy,
         id = c.id,
         code = c.code,
         name = c.name,
         description = c.description,
         isActive = c.isActive,
-        isDeleted = c.isDeleted,
         orderNum = c.orderNum,
         fullName = c.fullName,
         genderId = c.genderId,
@@ -80,6 +74,44 @@ data class EmployeeDTO(
         hrGroupName = hrGroupName,
         hrStatusId = c.hrStatusId,
         hrStatusName = hrStatusName,
+    ) {
+    }
+
+    constructor(
+        employee: Employee,
+        site: Site?,
+        department: Department?,
+        gender: Category?,
+        position: Category?,
+        educationLevel: Category?,
+        hrGroup: Category?,
+        hrStatus: Category?
+    ) : this(
+        id = employee.id,
+        code = employee.code,
+        name = employee.name,
+        description = employee.description,
+        isActive = employee.isActive,
+        orderNum = employee.orderNum,
+        fullName = employee.fullName,
+        genderId = employee.genderId,
+        genderName = gender?.name,
+        dateOfBirth = employee.dateOfBirth,
+        siteId = employee.siteId,
+        siteName = site?.name,
+        departmentId = employee.departmentId,
+        departmentName = department?.name,
+        positionId = employee.positionId,
+        positionName = position?.name,
+        educationLevelId = employee.educationLevelId,
+        educationLevelName = educationLevel?.name,
+        phone = employee.phone,
+        emailPersonal = employee.emailPersonal,
+        dateOfWork = employee.dateOfWork,
+        hrGroupId = employee.hrGroupId,
+        hrGroupName = hrGroup?.name,
+        hrStatusId = employee.hrStatusId,
+        hrStatusName = hrStatus?.name,
     ) {
     }
 }

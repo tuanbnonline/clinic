@@ -66,7 +66,7 @@ interface ExamRepository : JpaRepository<ExamEntity, Long> {
                    s.name          AS serviceName,
                    0               AS doctorId,
                    ''              AS doctorName,
-                   r.create_at     AS createdAt,
+                   r.created_at     AS createdAt,
                    r.register_type AS registerType
             FROM hms.his_exam e
                      LEFT JOIN hms.his_register r ON e.register_id = r.id
@@ -77,7 +77,7 @@ interface ExamRepository : JpaRepository<ExamEntity, Long> {
                      LEFT JOIN system.sys_service_group sg ON s.service_group_id = sg.id
                      LEFT JOIN system.sys_category groupType ON sg.type_id = groupType.id
             WHERE groupType.code = :examinationCode
-            ORDER BY r.create_at DESC
+            ORDER BY r.created_at DESC
     """, nativeQuery = true
     )
     fun search(examinationCode: String): List<IOutpatientVisit>

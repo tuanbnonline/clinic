@@ -20,4 +20,6 @@ interface EmployeePartnerOrgRepository : ICategoryRepository<EmployeePartnerOrg>
     """
     )
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<EmployeePartnerOrgDTO>
+
+    fun findByPartnerId(partnerId: Long, pageable: Pageable): Page<EmployeePartnerOrg>
 }
