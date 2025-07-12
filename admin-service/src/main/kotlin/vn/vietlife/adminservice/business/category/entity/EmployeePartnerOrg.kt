@@ -17,6 +17,7 @@ class EmployeePartnerOrg(
     var endDate: LocalDate? = null,
     var positionId: Long? = null,
     val description: String? = null,
+    override var isDeleted: Boolean? = false,
     var isActive: Boolean? = true,
-) : BaseEntity(), ICategory {
+) : BaseEntity(), ICategoryCanDelete {
 }

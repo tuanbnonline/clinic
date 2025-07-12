@@ -63,7 +63,7 @@ interface EmployeeRepository : ICategoryHasCodeRepository<Employee> {
         WHERE e.isDeleted = false AND e.id = :employeeId
     """
     )
-    fun findByEmployeeId(employeeId: Long): Employee?
+    fun findByEmployeeId(employeeId: Long): EmployeeDTO?
 
     @Query(
         """
