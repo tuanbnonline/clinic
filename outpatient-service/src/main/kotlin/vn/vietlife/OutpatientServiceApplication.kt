@@ -10,7 +10,7 @@ import org.springframework.data.web.config.EnableSpringDataWebSupport.PageSerial
 
 @SpringBootApplication
 @EnableDiscoveryClient
-@EnableJpaAuditing
+@EnableJpaAuditing(auditorAwareRef = "auditorAware")
 @EnableSpringDataWebSupport(pageSerializationMode = VIA_DTO)
 @EnableFeignClients
 class OutpatientServiceApplication
