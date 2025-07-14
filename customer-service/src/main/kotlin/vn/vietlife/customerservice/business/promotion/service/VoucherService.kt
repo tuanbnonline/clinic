@@ -13,6 +13,7 @@ import vn.vietlife.customerservice.business.promotion.entity.Voucher
 import vn.vietlife.customerservice.business.promotion.entity.VoucherStatus
 import vn.vietlife.customerservice.business.promotion.exception.*
 import vn.vietlife.customerservice.business.promotion.repository.VoucherRepository
+import java.time.temporal.ChronoUnit
 
 @Service
 @Transactional
@@ -52,9 +53,19 @@ class VoucherService(
         if (firstVoucher.status != VoucherStatus.NEW) {
             throw VoucherNotValidException("notValid", "voucher cannot update")
         }
-        val entity = modelMapper.map(request, Voucher::class.java).apply { this.id = firstVoucher.id!! }
-        repository.save(entity)
-        return entity
+        firstVoucher.apply {
+            type = request.type
+            name = request.name
+            discountPercent = request.discountPercent
+            type = request.type
+            note = request.note
+            isActive = request.isActive
+            validTo = if (quantity != null) validFrom?.plusMonths(request.monthDuration!!) else null
+        }
+        saveVoucherServices(code, request.services)
+
+        repository.save(firstVoucher)
+        return firstVoucher
     }
 
 
@@ -115,6 +126,10 @@ class VoucherService(
 
     fun getByCodeDetail(code: String): VoucherResponse {
         val rs = modelMapper.map(getByCode(code), VoucherResponse::class.java)
+
+        rs.monthDuration =
+            if (rs.validTo != null && rs.validFrom != null)
+                ChronoUnit.MONTHS.between(rs.validFrom, rs.validTo) else null
         rs.services = voucherServicesService.getAllDetailByVoucherCode(code)
             .map { element ->
                 VoucherServicesResponse(
