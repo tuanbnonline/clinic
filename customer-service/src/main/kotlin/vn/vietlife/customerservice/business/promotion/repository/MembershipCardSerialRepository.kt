@@ -17,7 +17,8 @@ interface MembershipCardSerialRepository : JpaRepository<MembershipSerial, Long>
                 p.full_name as customerName,
                 p.code as customerCode,
                 p.phone_number as customerPhone,
-                ms.issue_date as issueDate
+                ms.issue_date as issueDate,
+                ms.version as version
         from membership_serial ms
                  left join membership_card mc on mc.id = ms.card_type_id and mc.is_active = true and mc.is_deleted = false
                  left join his_patient p on p.id = ms.customer_id

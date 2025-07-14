@@ -19,10 +19,12 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, L
         with sumQuantity as (select ssq.pharma_id, sum(ssq.quantity) as quantity
                      from storage_stock_quantity ssq
                      where (coalesce(:#{#search.storageId}, null) is null or :#{#search.storageId} = ssq.storage_id)
+                     and (coalesce(:#{#search.pharmaId}, null) is null or :#{#search.pharmaId} = ssq.pharma_id)
                      group by ssq.pharma_id),
              sumBooking as (select ssb.pharma_id, sum(ssb.booking_value) as bookingQuantity
                             from storage_stock_booking_detail ssb
                             where (coalesce(:#{#search.storageId}, null) is null or :#{#search.storageId} = ssb.storage_id)
+                            and (coalesce(:#{#search.pharmaId}, null) is null or :#{#search.pharmaId} = ssb.pharma_id)
                             group by ssb.pharma_id)
         select sq.pharma_id as pharmaId,
                coalesce(sq.quantity, 0) - coalesce(sb.bookingQuantity, 0) as remainQuantity,
@@ -74,4 +76,19 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, L
         """, nativeQuery = true
     )
     fun checkPharmaRemain(pharmaIds: Array<Long>, storageId: Long?): List<PharmaStorageStockRemainProjection>
+    fun findFirstByPharmaIdAndStorageIdAndBatchNumber(
+        pharmaId: Long,
+        storageId: Long,
+        batchNumber: String
+    ): StorageStockQuantity?
+
+
+    @Query(
+        """
+        select sum(coalesce(ssq.quantity,0))
+        from StorageStockQuantity ssq
+        where ssq.pharmaId = :pharmaId and ssq.storageId = :storageId
+    """
+    )
+    fun getTotalQuantityByPharmaIdAndStorageId(pharmaId: Long, storageId: Long): Double
 }

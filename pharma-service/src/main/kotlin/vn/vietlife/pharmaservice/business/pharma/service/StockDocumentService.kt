@@ -6,6 +6,7 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.core.config.I18n
+import vn.vietlife.core.constant.CategoryGroupCode
 import vn.vietlife.core.constant.StockDocPurpose
 import vn.vietlife.pharmaservice.business.constant.PresType
 import vn.vietlife.pharmaservice.business.constant.StockDocumentStatus
@@ -13,6 +14,7 @@ import vn.vietlife.pharmaservice.business.pharma.dto.request.ExportPresRequestDT
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.StockDocumentRequestDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.response.StockDocumentPresDetailDTO
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocPurposeProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentProjection
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 import vn.vietlife.pharmaservice.business.pharma.exception.StockDocumentNotFoundException
@@ -23,12 +25,12 @@ import vn.vietlife.utils.feign.dto.response.PatientFeignResponse
 @Service
 @Transactional
 class StockDocumentService(
-    private val stockDocumentRepository: StockDocumentRepository,
-    private val stockDocumentPatientService: StockDocumentPatientService,
-    private val bookingDetailService: StorageStockBookingDetailService,
-    private val modelMapper: ModelMapper,
-    private val i18n: I18n,
-    private val outpatientClient: OutpatientClient
+    protected val stockDocumentRepository: StockDocumentRepository,
+    protected val stockDocumentPatientService: StockDocumentPatientService,
+    protected val bookingDetailService: StorageStockBookingDetailService,
+    protected val modelMapper: ModelMapper,
+    protected val i18n: I18n,
+    protected val outpatientClient: OutpatientClient
 ) {
     fun search(search: SearchStockDocumentRequest, pageable: Pageable): Page<StockDocumentProjection> {
         return stockDocumentRepository.search(search, pageable)
@@ -42,14 +44,19 @@ class StockDocumentService(
             )
     }
 
-    fun create(stockDocument: StockDocumentRequestDTO): StockDocument {
+    fun getByIdDetail(id: Long): Any {
+        return stockDocumentRepository.findByIdDetail(id)
+    }
+
+
+    fun save(stockDocument: StockDocumentRequestDTO): StockDocument {
         val entity = StockDocument().apply {
             modelMapper.map(stockDocument, this)
         }
         return stockDocumentRepository.save(entity)
     }
 
-    fun create(stockDocumentEntity: StockDocument): StockDocument {
+    fun save(stockDocumentEntity: StockDocument): StockDocument {
         return stockDocumentRepository.save(stockDocumentEntity)
     }
 
@@ -146,7 +153,13 @@ class StockDocumentService(
         }
     }
 
-    fun getPurposeIdByCode(purposeCode: StockDocPurpose): Long {
+    fun getPurposeIdByCode(purposeCode: StockDocPurpose): Long? {
         return stockDocumentRepository.getPurposeIdByCode(purposeCode.code)
+    }
+
+    fun getPurposeOptionsByCodes(purposes: List<StockDocPurpose>): List<StockDocPurposeProjection> {
+        val codes = purposes.map { it.code }
+        val purposeGroupCode = CategoryGroupCode.STOCK_DOC_PURPOSE.code
+        return stockDocumentRepository.getPurposeOptionsByCodes(codes, purposeGroupCode)
     }
 }

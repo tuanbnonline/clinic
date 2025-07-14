@@ -29,8 +29,8 @@ class StockDocument(
     var checkerName: String? = null,
     var approverId: Long? = null,
     var approverName: String? = null,
-    var stockDocumentRef: Long? = null,
-    var stockOutForecasts: Boolean? = false,
+    var stockOutRequests: Boolean? = null,
+    var stockOutForecasts: Boolean? = null,
     var series: String? = null,
     var invoiceNum: String? = null,
     var value: BigDecimal? = null,
@@ -60,12 +60,15 @@ class StockDocument(
     var customerAddText: String? = null,
     var customerFulladd: String? = null,
     var status: StockDocumentStatus? = null,
-    var isReceived: Boolean? = true,
-    var pharmaRequisition: Long? = null,
+    var isReceived: Boolean? = null,
+    var stockDocumentRef: Long? = null,
     var note: String? = null,
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,
 
     @Transient
     var customerCode: String? = null,
+    @Transient
+    var items: List<Any>? = null
+
 ) : BaseEntity()

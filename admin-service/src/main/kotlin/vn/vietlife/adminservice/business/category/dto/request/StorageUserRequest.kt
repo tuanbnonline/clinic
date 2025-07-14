@@ -18,4 +18,5 @@ data class StorageUserData(
 data class SearchStorageUserRequest(
     val storageId: Long? = null,
     val keyword: String? = null,
+    val userId: Long? = null,
 )

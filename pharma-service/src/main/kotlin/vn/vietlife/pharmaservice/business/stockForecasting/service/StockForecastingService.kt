@@ -5,11 +5,11 @@ import org.modelmapper.ModelMapper
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
+import vn.vietlife.pharmaservice.business.pharma.service.StorageStockBookingService
+import vn.vietlife.pharmaservice.business.pharma.service.StorageStockQuantityService
 import vn.vietlife.pharmaservice.business.stockForecasting.dto.request.SearchForecastingRequest
 import vn.vietlife.pharmaservice.business.stockForecasting.dto.request.StockForecastingRequest
-import vn.vietlife.pharmaservice.business.stockForecasting.dto.response.QuantitiesPharmaProjection
-import vn.vietlife.pharmaservice.business.stockForecasting.dto.response.StockForecastingResponse
-import vn.vietlife.pharmaservice.business.stockForecasting.dto.response.StockForecastingsProjection
+import vn.vietlife.pharmaservice.business.stockForecasting.dto.response.*
 import vn.vietlife.pharmaservice.business.stockForecasting.entity.StockForecasting
 import vn.vietlife.pharmaservice.business.stockForecasting.exception.StockForecastingNotFoundException
 import vn.vietlife.pharmaservice.business.stockForecasting.repository.StockForecastingRepository
@@ -21,6 +21,8 @@ class StockForecastingService(
     private val stockForecastingRepository: StockForecastingRepository,
     private val modelMapper: ModelMapper,
     private val stockForecastingDetailService: StockForecastingDetailService,
+    private val stockQuantityService: StorageStockQuantityService,
+    private val storageStockBookingService: StorageStockBookingService,
 ) {
     fun createStockForecasting(request: StockForecastingRequest): StockForecasting {
         val stockForecastingEntity = modelMapper.map(request, StockForecasting::class.java)
@@ -60,7 +62,7 @@ class StockForecastingService(
 
     fun getByIdDetail(id: Long): StockForecastingResponse {
         val rs = StockForecastingResponse()
-        val stockForecasting = getById(id)
+        val stockForecasting = stockForecastingRepository.findDetailById(id)
         modelMapper.map(stockForecasting, rs)
         rs.details = stockForecastingDetailService.getDetailsByStockForecastingId(id)
 
@@ -82,5 +84,57 @@ class StockForecastingService(
 
     private fun generateCodeStockForecasting(): String {
         return "STOCK" + Random.nextInt()
+    }
+
+    fun getDistributedPharma(id: Long, storageOutId: Long): StockForecastingDistributedPharmaResponse {
+        val rs = StockForecastingDistributedPharmaResponse()
+        val stockForecast = getByIdDetail(id)
+        modelMapper.map(stockForecast, rs)
+        val details = mutableListOf<StockForecastingDistributedPharmaDetail>()
+        stockForecast.details.forEach {
+            val distributed = storageStockBookingService.distributeBatchByPharmaIdAndStorageId(
+                pharmaId = it.getPharmaId()!!,
+                storageId = storageOutId,
+                quantity = it.getQuantity()!!
+            ).map { item ->
+                StockForecastingDistributedPharmaDetail(
+                    storageId = item.storageId,
+                    pharmaId = item.pharmaId,
+                    pharmaName = it.getPharmaName(),
+                    unitId = it.getUnitId(),
+                    unitName = it.getUnitName(),
+                    batchNumber = item.batchNumber,
+                    pricePurchase = item.pricePurchase,
+                    priceCost = item.priceCost,
+                    quantity = item.quantity,
+                    //Số lượng dự trù
+                    forecastQuantity = it.getQuantity(),
+                    expireDate = item.expireDate,
+                    stockAmount = it.getStockAmount(),
+                    stockBase = it.getStockBase(),
+                    quantityApproved = it.getQuantityApproved(),
+                )
+            }
+            if (distributed.isEmpty()) {
+                details.add(
+                    StockForecastingDistributedPharmaDetail(
+                        storageId = storageOutId,
+                        pharmaId = it.getPharmaId()!!,
+                        pharmaName = it.getPharmaName(),
+                        quantity = 0.0,
+                        forecastQuantity = it.getQuantity(),
+                        unitId = it.getUnitId(),
+                        unitName = it.getUnitName(),
+                        stockAmount = it.getStockAmount(),
+                        stockBase = it.getStockBase(),
+                        quantityApproved = it.getQuantityApproved(),
+                    )
+                )
+            } else {
+                details.addAll(distributed)
+            }
+        }
+        rs.details = details
+        return rs
     }
 }

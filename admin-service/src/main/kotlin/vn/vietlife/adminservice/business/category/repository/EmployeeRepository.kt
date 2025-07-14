@@ -8,7 +8,9 @@ import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.request.SearchEmployeeRequestDTO
 import vn.vietlife.adminservice.business.category.dto.response.CollaboratingDoctorProjection
 import vn.vietlife.adminservice.business.category.dto.response.EmployeeDTO
+import vn.vietlife.adminservice.business.category.dto.response.EmployeeProjection
 import vn.vietlife.adminservice.business.category.entity.Employee
+import vn.vietlife.core.constant.user.UserStatus
 import vn.vietlife.core.constant.FixedCategoryCode
 
 @Repository
@@ -36,16 +38,21 @@ interface EmployeeRepository : ICategoryHasCodeRepository<Employee> {
 
     @Query(
         """
-        select e
-        from Employee e
-            left join Category c1 ON c1.id = e.hrGroupId AND c1.isActive = true AND c1.isDeleted = false
-        where (coalesce(:#{#search.fullName},null) is null or lower(e.fullName) like concat('%',lower(:#{#search.fullName}),'%'))
-        AND (coalesce(:#{#search.isActive},null) is null or e.isActive=:#{#search.isActive})
-        AND (coalesce(:#{#search.hrGroupCode},null) is null or c1.code=:#{#search.hrGroupCode})
-        AND e.isDeleted = false
-    """
+        select e.*,u.id as userId
+        from system.sys_employee e
+            left join system.sys_category c1 on c1.id = e.hr_group_id and c1.is_active = true and c1.is_deleted = false
+            left join system.sys_user u on e.id = u.employee_id and u.status= cast(:userStatus as system.user_status) and u.is_deleted = false
+        where (coalesce(:#{#search.fullName},null) is null or lower(e.full_name) like concat('%',lower(:#{#search.fullName}),'%'))
+        and (coalesce(:#{#search.isActive},null) is null or e.is_active=:#{#search.isActive})
+        and (coalesce(:#{#search.hrGroupCode},null) is null or c1.code=:#{#search.hrGroupCode})
+        and e.is_deleted = false
+    """, nativeQuery = true
     )
-    fun search(search: SearchEmployeeRequestDTO, pageable: Pageable): Page<Employee>
+    fun search(
+        search: SearchEmployeeRequestDTO,
+        pageable: Pageable,
+        userStatus: String = UserStatus.ACTIVE.name
+    ): Page<EmployeeProjection>
 
     @Query(
         """

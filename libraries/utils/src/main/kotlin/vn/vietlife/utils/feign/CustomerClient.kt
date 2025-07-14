@@ -2,9 +2,7 @@ package vn.vietlife.utils.feign
 
 import org.springframework.cloud.openfeign.FeignClient
 import org.springframework.http.ResponseEntity
-import org.springframework.web.bind.annotation.PutMapping
-import org.springframework.web.bind.annotation.RequestBody
-import org.springframework.web.bind.annotation.RequestParam
+import org.springframework.web.bind.annotation.*
 import vn.vietlife.utils.feign.dto.response.feign.VoucherSerialFeignResponse
 
 @FeignClient(name = "customer-service")
@@ -18,5 +16,10 @@ interface CustomerClient {
         @RequestParam serviceCustomerId: Long?,
         @RequestParam isPartially: Boolean?
     ): ResponseEntity<Void>
+
+    @PostMapping("/api/v1/appointments/{{id}}/assign-register-and-complete")
+    fun assignRegisterToAppointmentAndComplete(
+        @PathVariable id: Long, @RequestParam registerId: Long
+    ): ResponseEntity<Unit>
 
 }

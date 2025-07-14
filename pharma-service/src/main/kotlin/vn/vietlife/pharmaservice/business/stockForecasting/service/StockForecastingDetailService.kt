@@ -24,6 +24,8 @@ class StockForecastingDetailService(
             }
         }.run {
             stockForecastingDetailRepository.saveAll(this)
+        }.also {
+            stockForecastingDetailRepository.deleteByIdNotIn(it.mapNotNull { item -> item.id })
         }
     }
 

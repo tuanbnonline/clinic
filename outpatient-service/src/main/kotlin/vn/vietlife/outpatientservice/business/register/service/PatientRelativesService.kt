@@ -18,7 +18,16 @@ class PatientRelativesService(
             return null
         }
         val moreInfo = dto.moreInfo!!
-        val patientRelativesEntity = PatientRelativesEntity(
+        val entity = findByPatientId(patientId)?.apply {
+            this.phoneNumber = moreInfo.relPhoneNumber
+            this.dateOfBirth = moreInfo.relDateOfBirth
+            this.fullAddress = moreInfo.relFullAddress
+            this.fullName = moreInfo.relFullName
+            this.gender = moreInfo.relGender
+            this.yearOfBirth = moreInfo.relDateOfBirth?.year?.toLong()
+            this.workPlaceAddress = moreInfo.relWorkPlaceAddress
+            this.relation = moreInfo.relRelation
+        } ?: PatientRelativesEntity(
             patientId = patientId,
             phoneNumber = moreInfo.relPhoneNumber,
             dateOfBirth = moreInfo.relDateOfBirth,
@@ -29,7 +38,7 @@ class PatientRelativesService(
             workPlaceAddress = moreInfo.relWorkPlaceAddress,
             relation = moreInfo.relRelation,
         )
-        return patientRelativesRepository.save(patientRelativesEntity)
+        return patientRelativesRepository.save(entity)
     }
 
     fun savePatientRelatives(entity: PatientRelativesEntity): PatientRelativesEntity {

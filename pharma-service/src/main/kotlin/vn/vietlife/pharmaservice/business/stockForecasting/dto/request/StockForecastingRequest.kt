@@ -1,5 +1,6 @@
 package vn.vietlife.pharmaservice.business.stockForecasting.dto.request
 
+import jakarta.validation.constraints.Min
 import org.jetbrains.annotations.NotNull
 import vn.vietlife.pharmaservice.business.constant.StockForecastStatus
 import java.time.LocalDate
@@ -43,11 +44,17 @@ data class StockForecastingDetailRequest(
     @field:NotNull
     var pharmaId: Long? = null,
     var unitId: Long? = null,
+    @field:Min(0)
     var planning: Int? = null,
+    @field:Min(0)
     var quantity: Int? = null,
+    @field:Min(0)
     var stockAmount: Int? = null,
+    @field:Min(0)
     var stockBase: Int? = null,
+    @field:Min(0)
     var usedQuantity: Int? = null,
+    @field:Min(0)
     var quantityApproved: Int? = null,
 ) {
 }
