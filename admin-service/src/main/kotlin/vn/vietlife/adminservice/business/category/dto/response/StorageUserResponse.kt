@@ -26,3 +26,16 @@ data class StorageUserResponse(
         isDeleted = su.isDeleted,
     )
 }
+
+interface StorageUserProjection {
+    fun getId(): Long?
+    fun getStorageId(): Long?
+    fun getStorageName(): String?
+    fun getUserId(): Long?
+    fun getUserName(): String?
+    fun getEmployeeId(): Long?
+    fun getEmployeeName(): String?
+    fun getStorageRole(): Short?
+}
+
+

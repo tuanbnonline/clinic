@@ -25,7 +25,7 @@ class StockDocumentSupplierService(
         //Luu vao bang quantity
 
         val stockDocument = stockSupplierService.getById(body.psdId!!)
-        storageStockQuantityService.create(
+        storageStockQuantityService.save(
             StorageStockQuantity(
                 storageId = stockDocument.storageInId,
                 pharmaId = body.pharmaId,

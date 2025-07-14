@@ -10,7 +10,7 @@ interface StockForecastingDetailProjection {
     fun getUnitId(): Long?
     fun getUnitName(): String?
     fun getPlanning(): Int?
-    fun getQuantity(): Int?
+    fun getQuantity(): Double?
     fun getStockAmount(): Int?
     fun getStockBase(): Int?
     fun getUsedQuantity(): Int?
