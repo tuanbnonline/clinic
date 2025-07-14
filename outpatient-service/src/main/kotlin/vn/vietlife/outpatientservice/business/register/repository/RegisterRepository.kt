@@ -41,7 +41,7 @@ interface RegisterRepository : JpaRepository<RegisterEntity, Long> {
             dept.name as deptName,
             r.created_by as createdBy,
             createdBy.name as createdByName,
-            r.register_note as note
+            r.register_note as note,
             exists(select f.id
                 from hms.hms_fee f 
                 where f.register_id = r.id and f.is_active = true and f.is_deleted = false

@@ -8,15 +8,20 @@ data class VoucherRequest(
     var code: String,
     var name: String? = null,
     var quantity: Int? = null,
-    var validFrom: LocalDateTime? = null,
-    var validTo: LocalDateTime? = null,
+
     var usageLimit: Long? = null,
     var status: VoucherStatus? = null,
     var isActive: Boolean? = null,
+    var monthDuration: Long? = null,
     var discountPercent: Double? = null,
+    var note: String? = null,
     var services: List<VoucherServiceRequest> = emptyList(),
-
-    )
+) {
+    val validFrom: LocalDateTime?
+        get() = LocalDateTime.now()
+    val validTo: LocalDateTime?
+        get() = if (monthDuration != null) validFrom?.plusMonths(monthDuration!!) else null
+}
 
 data class VoucherServiceRequest(
     var serviceId: Long? = null,

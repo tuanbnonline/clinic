@@ -12,6 +12,7 @@ import vn.vietlife.customerservice.business.promotion.dto.response.VoucherSerial
 import vn.vietlife.customerservice.business.promotion.entity.Voucher
 import vn.vietlife.customerservice.business.promotion.entity.VoucherSerial
 import vn.vietlife.customerservice.business.promotion.repository.VoucherSerialRepository
+import java.util.*
 
 @Service
 @Transactional
@@ -46,7 +47,8 @@ class VoucherSerialService(
     }
 
     private fun generateSerial(voucher: Voucher, order: Int): String {
-        return "${voucher.code}_${order}"
+        val uuid = UUID.randomUUID().toString()
+        return "${voucher.code}_${uuid}"
     }
 
     fun search(search: SearchVoucherSerialRequest, pageable: Pageable): Page<VoucherSerialResponse> {

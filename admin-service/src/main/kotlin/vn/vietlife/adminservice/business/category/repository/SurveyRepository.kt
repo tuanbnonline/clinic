@@ -25,7 +25,12 @@ interface SurveyRepository : ICategoryHasCodeRepository<Survey> {
         )
         from Survey c
             left join SurveyType st on c.surveyTypeId = st.id and st.isDeleted = false and st.isActive = true
-        where c.isActive = true and c.isDeleted = false
+        where c.isDeleted = false
+        and (coalesce(:#{#search.keyword},null) is null 
+            or (lower(c.code) like concat('%',lower(:#{#search.keyword}),'%'))
+            or (lower(c.name) like concat('%',lower(:#{#search.keyword}),'%'))
+        )
+        and (coalesce(:#{#search.isActive},null) is null or c.isActive = :#{#search.isActive})
     """
     )
     fun search(search: SearchSurveyRequestDTO, pageable: Pageable): Page<SurveyDTO>

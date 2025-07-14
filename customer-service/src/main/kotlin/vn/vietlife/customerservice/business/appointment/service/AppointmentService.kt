@@ -99,4 +99,12 @@ class AppointmentService(
         }
     }
 
+    fun assignRegisterToAppointmentAndComplete(id: Long, registerId: Long): Appointment {
+        return getById(id).run {
+            this.registerId = registerId
+            this.status = AppointmentStatus.COMPLETED
+            appointmentRepository.save(this)
+        }
+    }
+
 }

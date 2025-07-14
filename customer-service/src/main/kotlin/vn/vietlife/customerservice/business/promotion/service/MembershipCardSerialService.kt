@@ -11,11 +11,12 @@ import vn.vietlife.customerservice.business.promotion.dto.request.MembershipCard
 import vn.vietlife.customerservice.business.promotion.dto.request.SearchCardSerialRequest
 import vn.vietlife.customerservice.business.promotion.entity.MembershipCard
 import vn.vietlife.customerservice.business.promotion.entity.MembershipSerial
+import vn.vietlife.customerservice.business.promotion.entity.MembershipStatus
 import vn.vietlife.customerservice.business.promotion.exception.MembershipCardNotFoundException
 import vn.vietlife.customerservice.business.promotion.exception.MembershipSerialNotFoundException
 import vn.vietlife.customerservice.business.promotion.repository.MembershipCardRepository
 import vn.vietlife.customerservice.business.promotion.repository.MembershipCardSerialRepository
-import java.time.LocalDate
+import java.util.*
 
 @Service
 @Transactional
@@ -41,6 +42,9 @@ class MembershipCardSerialService(
                     MembershipSerial(
                         cardTypeId = card.id,
                         serial = generateSerial(card, it),
+                        version = card.version!!.toLong(),
+                        status = MembershipStatus.NEW,
+                        issueDate = request.issuedDate?.toLocalDate()
                     ),
                 )
             )
@@ -49,7 +53,8 @@ class MembershipCardSerialService(
     }
 
     private fun generateSerial(card: MembershipCard, order: Int): String {
-        return "${card.code}_${order}"
+        val uuid = UUID.randomUUID().toString()
+        return "${card.code}_${uuid}"
     }
 
     fun search(search: SearchCardSerialRequest, pageable: Pageable): Page<MembershipSerialProjection> {
@@ -69,9 +74,9 @@ class MembershipCardSerialService(
             membershipCardRepository.findById(serial.cardTypeId!!)
                 .orElseThrow { MembershipCardNotFoundException("notFound", "MembershipCard not found") }
         serial.apply {
+            status = MembershipStatus.ISSUED
             customerId = request.customerId
-            issueDate = LocalDate.now()
-            expireDate = LocalDate.now().plusMonths(card.duration?.toLong() ?: 0)
+            expireDate = serial.issueDate?.plusMonths(card.duration?.toLong() ?: 0)
         }
         return repository.save(serial)
     }

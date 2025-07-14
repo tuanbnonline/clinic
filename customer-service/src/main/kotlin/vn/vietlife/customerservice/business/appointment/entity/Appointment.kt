@@ -35,6 +35,7 @@ class Appointment(
     var note: String? = null,
     var status: AppointmentStatus? = AppointmentStatus.CREATING,
     var timeAccept: LocalDateTime? = null,
+    var registerId: Long? = null,
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,
 ) : BaseEntity() {

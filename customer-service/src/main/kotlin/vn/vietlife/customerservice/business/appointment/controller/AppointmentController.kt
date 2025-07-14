@@ -54,4 +54,10 @@ class AppointmentController(
         return BaseResponse(appointmentService.cancelAppointment(id))
     }
 
+    @PostMapping("/{id}/assign-register-and-complete")
+    fun assignRegisterToAppointment(@PathVariable id: Long, @RequestParam registerId: Long): BaseResponse {
+        return BaseResponse(appointmentService.assignRegisterToAppointmentAndComplete(id, registerId))
+    }
+
+
 }

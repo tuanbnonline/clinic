@@ -26,6 +26,8 @@ data class RegisterRequest(
     var memberCards: List<RegisterPolicyRequest> = emptyList(),
     var combos: List<RegisterPolicyRequest> = emptyList(),
 
+    var appointmentId: Long? = null,
+
     ) : Serializable {
     data class MoreInfo(
         //Bo sung

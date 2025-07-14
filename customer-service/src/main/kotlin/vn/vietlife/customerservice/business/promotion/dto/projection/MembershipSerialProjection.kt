@@ -9,4 +9,7 @@ interface MembershipSerialProjection {
     fun getCustomerCode(): String?
     fun getCustomerPhone(): String?
     fun getIssueDate(): LocalDate?
+    fun getDocNum(): String?
+    fun getVersion(): Int?
+
 }
