@@ -17,6 +17,11 @@ class PharmaController(
         return BaseResponse(pharmaService.search(searchModel, pageable))
     }
 
+    @GetMapping("/search-simple")
+    fun searchSimple(searchModel: SearchPharmaRequestDTO, pageable: Pageable): BaseResponse {
+        return BaseResponse(pharmaService.searchSimple(searchModel, pageable))
+    }
+
     @GetMapping("/pharma-code")
     fun getCodePharma(@RequestParam name: String): BaseResponse {
         return BaseResponse(pharmaService.getPharmaCode(name))

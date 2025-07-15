@@ -7,4 +7,5 @@ data class SearchPharmaRequestDTO(
     var pharmaGroupId: Long? = null,
     var name: String? = null,
     var code: String? = null,
+    var id: Long? = null
 )
