@@ -12,6 +12,7 @@ import vn.vietlife.outpatientservice.business.register.dto.response.IOutpatientV
 import vn.vietlife.outpatientservice.business.register.dto.response.RegisterCategoryResponse
 import vn.vietlife.outpatientservice.business.register.dto.response.RegisterProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.RegisterVitalSignResponse
+import vn.vietlife.outpatientservice.business.register.dto.response.projection.RegisterHistoryProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.RegisterStandaloneServiceProjection
 import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
 import vn.vietlife.utils.constant.FeeStatus
@@ -248,4 +249,25 @@ interface RegisterRepository : JpaRepository<RegisterEntity, Long> {
     """, nativeQuery = true
     )
     fun findRegisterStandaloneService(registerCode: String): RegisterStandaloneServiceProjection?
+
+    @Query(
+        """
+        select re.*,
+            dept.name as deptName,
+            doctor.name as doctorName,
+            0 as totalPay
+        from his_register re
+            left join his_exam ex on re.id = ex.register_id and ex.is_deleted = false and ex.is_active = true and ex.exam_doc_type = :examDocType
+            left join his_exam_conclusion ec on ec.exam_id = ex.id
+            left join system.sys_employee doctor on ex.doctor_id = doctor.id and doctor.is_deleted = false and doctor.is_active = true 
+            left join system.sys_department dept on ex.dept_id = dept.id and dept.is_deleted = false and dept.is_active = true 
+        where re.patient_id = :patientId
+        and re.is_deleted = false and re.is_active = true
+    """, nativeQuery = true
+    )
+    fun getAllRegisterByPatientId(
+        patientId: Long, pageable: Pageable,
+        examDocType: ExaminationDocType = ExaminationDocType.PRIMARY,
+        feeStatus: FeeStatus = FeeStatus.UNPAID,
+    ): Page<RegisterHistoryProjection>
 }

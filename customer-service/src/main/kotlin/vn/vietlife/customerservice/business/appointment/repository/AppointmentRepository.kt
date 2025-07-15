@@ -5,8 +5,9 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.customerservice.business.appointment.dto.request.SearchAppointmentRequestDTO
-import vn.vietlife.customerservice.business.appointment.dto.response.projection.AppointmentProjectionDTO
+import vn.vietlife.customerservice.business.appointment.dto.response.projection.AppointmentProjection
 import vn.vietlife.customerservice.business.appointment.entity.Appointment
+import vn.vietlife.customerservice.business.appointment.entity.AppointmentStatus
 
 interface AppointmentRepository : JpaRepository<Appointment, Long> {
 
@@ -84,7 +85,56 @@ interface AppointmentRepository : JpaRepository<Appointment, Long> {
     fun search(
         search: SearchAppointmentRequestDTO,
         pageable: Pageable
-    ): Page<AppointmentProjectionDTO>
+    ): Page<AppointmentProjection>
 
     fun findFirstByIdAndIsActiveTrueAndIsDeletedFalse(id: Long): Appointment
+
+    @Query(
+        """
+        select apm.id                as id,
+               apm.emp_received_id   as empReceivedId,
+               employee.full_name    as empReceivedName,
+               apm.resource_id       as resourceId,
+               resource.name         as resourceName,
+               apm.referrer          as referrer,
+               apm.phone_booking     as phoneBooking,
+               apm.time_booking      as timeBooking,
+               apm.customer_id       as customerId,
+               apm.customer_name     as customerName,
+               apm.date_of_birth     as dateOfBirth,
+               apm.year_of_birth     as yearOfBirth,
+               apm.age               as age,
+               apm.gender_id         as genderId,
+               gender.name           as genderName,
+               apm.customer_phone    as customerPhone,
+               apm.customer_email    as customerEmail,
+               apm.customer_social   as customerSocial,
+               apm.customer_add      as customerAdd,
+               apm.customer_add_id   as customerAddId,
+               apm.customer_full_add as customerFullAdd,
+               apm.register_type     as registerType,
+               apm.time_appointment  as timeAppointment,
+               apm.note              as note,
+               apm.status            as status,
+               apm.time_accept       as timeAccept,
+               case 
+                    when apm.register_id is not null then true
+                    else false
+                end                  as appointmentResult
+        from appointments apm
+             left join system.sys_category gender
+                       on apm.gender_id = gender.id and gender.is_active = true and gender.is_deleted = false
+             left join system.sys_category resource
+                       on apm.resource_id = resource.id and resource.is_active = true and resource.is_deleted = false
+             left join system.sys_employee employee on apm.emp_received_id = employee.id
+        where apm.is_deleted = false
+        and apm.customer_id = :customerId
+        and apm.status = :apmStatus
+    """, nativeQuery = true
+    )
+    fun getAppointmentByCustomerId(
+        customerId: Long,
+        pageable: Pageable,
+        apmStatus: AppointmentStatus = AppointmentStatus.COMPLETED
+    ): Page<AppointmentProjection>
 }

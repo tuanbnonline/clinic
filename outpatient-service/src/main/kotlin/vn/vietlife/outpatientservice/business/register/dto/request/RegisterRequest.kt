@@ -58,6 +58,7 @@ data class RegisterRequest(
 
 
         //Relative prefix:rel
+        var relId: Long? = null,
         var relFullName: String? = null,
         var relDateOfBirth: LocalDate? = null,
         var relGender: Long? = null,

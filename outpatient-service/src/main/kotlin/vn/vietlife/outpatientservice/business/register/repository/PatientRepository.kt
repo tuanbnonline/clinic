@@ -41,12 +41,10 @@ interface PatientRepository : JpaRepository<PatientEntity, Long> {
 
     @Query(
         """
-        select new vn.vietlife.outpatientservice.business.register.dto.response.CustomerResponse(p,pr)
+        select new vn.vietlife.outpatientservice.business.register.dto.response.CustomerResponse(p,null)
         from PatientEntity p
-            left join PatientRelativesEntity pr on p.id = pr.patientId and pr.isDeleted = false and pr.isActive = true
         where p.id = :id
         and p.isActive = true and p.isDeleted = false
-                
     """
     )
     fun findCustomerByIdDetail(id: Long): CustomerResponse?
