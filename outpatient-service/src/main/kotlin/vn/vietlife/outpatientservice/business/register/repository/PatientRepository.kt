@@ -92,5 +92,27 @@ interface PatientRepository : JpaRepository<PatientEntity, Long> {
     )
     fun searchCustomer(searchModel: PatientSearchRequestDTO, pageable: Pageable): Page<CustomerProjection>
 
+    @Query(
+        """
+        select p.*,
+            gender.name as genderName,
+            national.name as nationalName,
+            ethnic.name as ethnicName,
+            religion.name as religionName,
+            career.name as careerName,
+            idDocType.name as idDocTypeName,
+            idDocType.code as idDocTypeCode
+        from his_patient p
+            left join system.sys_category gender on p.gender = gender.id and gender.is_deleted = false and gender.is_active = true
+            left join system.sys_category national on p.national_id = national.id and national.is_deleted = false and national.is_active = true
+            left join system.sys_category ethnic on p.ethnic_id = ethnic.id and ethnic.is_deleted = false and ethnic.is_active = true
+            left join system.sys_category religion on p.religion_id = religion.id and religion.is_deleted = false and religion.is_active = true
+            left join system.sys_category career on p.career_id = career.id and career.is_deleted = false and career.is_active = true
+            left join system.sys_category idDocType on p.id_doc_type = idDocType.id and idDocType.is_deleted = false and idDocType.is_active = true
+        where p.id = :id
+    """, nativeQuery = true
+    )
+    fun findByIdGeneral(id: Long): CustomerProjection
+
 
 }

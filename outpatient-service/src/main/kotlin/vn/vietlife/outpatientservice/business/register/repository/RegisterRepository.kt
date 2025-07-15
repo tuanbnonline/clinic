@@ -252,15 +252,31 @@ interface RegisterRepository : JpaRepository<RegisterEntity, Long> {
 
     @Query(
         """
+        with totalPayment as(
+            select f.register_id as registerId, sum(coalesce(f.fee_payment_total,0)) as totalPay
+            from hms_fee f 
+            where f.is_deleted = false and f.is_active = true
+            and f.is_cancel = false and f.is_refund = false
+            group by f.register_id
+        )    
+            
         select re.*,
             dept.name as deptName,
-            doctor.name as doctorName,
-            0 as totalPay
+            doctor.full_name as doctorName,
+            ec.treatment_conclusion as treatmentConclusion,
+            ec.appointment_date as appointmentDate,
+            tp.totalPay as totalPay
         from his_register re
             left join his_exam ex on re.id = ex.register_id and ex.is_deleted = false and ex.is_active = true and ex.exam_doc_type = :examDocType
             left join his_exam_conclusion ec on ec.exam_id = ex.id
             left join system.sys_employee doctor on ex.doctor_id = doctor.id and doctor.is_deleted = false and doctor.is_active = true 
-            left join system.sys_department dept on ex.dept_id = dept.id and dept.is_deleted = false and dept.is_active = true 
+            left join system.sys_department dept on ex.dept_id = dept.id and dept.is_deleted = false and dept.is_active = true
+            left join totalPayment tp on tp.registerId = re.id 
+        where re.patient_id = :patientId
+        and re.is_deleted = false and re.is_active = true
+    """, countQuery = """
+        select count(1)
+        from his_register re
         where re.patient_id = :patientId
         and re.is_deleted = false and re.is_active = true
     """, nativeQuery = true

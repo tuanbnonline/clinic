@@ -42,4 +42,5 @@ interface AppointmentProjection {
     fun getIsDeleted(): Boolean?
     fun getServiceDoctor(): String?
     fun getAppointmentResult(): Boolean?
+    fun getDoctorNames(): String?
 }

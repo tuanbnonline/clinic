@@ -79,7 +79,6 @@ interface AppointmentRepository : JpaRepository<Appointment, Long> {
         and (coalesce(:#{#search.timeAppointmentFrom},null) is null or date(apm.time_appointment) >= :#{#search.timeAppointmentFrom} )
         and (coalesce(:#{#search.timeAppointmentTo},null) is null or date(apm.time_appointment) <= :#{#search.timeAppointmentTo} )
     """,
-
         nativeQuery = true
     )
     fun search(
@@ -91,6 +90,13 @@ interface AppointmentRepository : JpaRepository<Appointment, Long> {
 
     @Query(
         """
+        with detailAgg as(
+            select apd.appointment_id as appointment_id, string_agg(e.full_name,', ') as doctorNames
+            from appointment_detail apd 
+                left join system.sys_employee e on apd.emp_service = e.id and e.is_deleted = false and e.is_active = true
+            where apd.is_deleted = false and apd.is_active = true
+            group by apd.appointment_id
+        )  
         select apm.id                as id,
                apm.emp_received_id   as empReceivedId,
                employee.full_name    as empReceivedName,
@@ -120,21 +126,31 @@ interface AppointmentRepository : JpaRepository<Appointment, Long> {
                case 
                     when apm.register_id is not null then true
                     else false
-                end                  as appointmentResult
+               end                  as appointmentResult,
+                da.doctorNames      as doctorNames
         from appointments apm
              left join system.sys_category gender
                        on apm.gender_id = gender.id and gender.is_active = true and gender.is_deleted = false
              left join system.sys_category resource
                        on apm.resource_id = resource.id and resource.is_active = true and resource.is_deleted = false
              left join system.sys_employee employee on apm.emp_received_id = employee.id
+             left join detailAgg da on apm.id = da.appointment_id 
         where apm.is_deleted = false
         and apm.customer_id = :customerId
-        and apm.status = :apmStatus
-    """, nativeQuery = true
+        and apm.status  != :apmStatusCreating
+    """, countQuery = """
+        select count(1)
+        from appointments apm
+        where apm.is_deleted = false
+        and apm.customer_id = :customerId
+        and apm.status != :apmStatusCreating
+        """,
+        nativeQuery = true
     )
     fun getAppointmentByCustomerId(
         customerId: Long,
         pageable: Pageable,
-        apmStatus: AppointmentStatus = AppointmentStatus.COMPLETED
+        apmStatusCreating: AppointmentStatus = AppointmentStatus.CREATING,
+        apmStatusCanceled: AppointmentStatus = AppointmentStatus.CANCELED
     ): Page<AppointmentProjection>
 }

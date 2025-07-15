@@ -1,6 +1,5 @@
 package vn.vietlife.outpatientservice.business.register.dto.response.projection
 
-import vn.vietlife.outpatientservice.business.register.constants.ExaminationStatus
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -45,11 +44,12 @@ interface RegisterHistoryProjection {
     fun getPriorityType(): Long?
     fun getIsAppointment(): Long?
     fun getAppointmentId(): Long?
-    fun getStatus(): ExaminationStatus?
+    fun getStatus(): Short?
     fun getIsActive(): Boolean?
     fun getIsDeleted(): Boolean?
     fun getDeptName(): String?
     fun getDoctorName(): String?
     fun getAppointmentDate(): LocalDate?
+    fun getTreatmentConclusion(): String?
     fun getTotalPay(): BigDecimal?
 }
