@@ -1,4 +1,4 @@
-package vn.vietlife.authservice.config
+package vn.vietlife.core.config.enum
 
 import org.hibernate.engine.spi.SharedSessionContractImplementor
 import vn.vietlife.core.constant.user.Platform

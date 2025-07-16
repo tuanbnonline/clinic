@@ -19,9 +19,11 @@ class Employee(
     var educationLevelId: Long? = null,
     var phone: String? = null,
     var emailPersonal: String? = null,
+    var emailWork: String? = null,
     var dateOfWork: LocalDate? = null,
+    var endDateOfWork: LocalDate? = null,
 
     var hrGroupId: Long? = null,
     var hrStatusId: Long? = null,
-) : ACategory(), ICategoryCanDelete {
+) : ACategory() {
 }

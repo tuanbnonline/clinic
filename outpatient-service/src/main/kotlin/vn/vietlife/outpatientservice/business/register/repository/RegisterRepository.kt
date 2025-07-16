@@ -133,7 +133,7 @@ interface RegisterRepository : JpaRepository<RegisterEntity, Long> {
                ''              AS serviceName,
                0               AS doctorId,
                ''              AS doctorName,
-               r.create_at     AS createdAt,
+               r.created_at     AS createdAt,
                r.register_type AS registerType
         FROM hms.his_register r
                  LEFT JOIN hms.his_patient p ON r.patient_id = p.id

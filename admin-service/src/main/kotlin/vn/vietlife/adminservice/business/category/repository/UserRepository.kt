@@ -36,4 +36,5 @@ interface UserRepository : JpaRepository<User, Long> {
     fun existsByEmployeeIdAndStatusNot(employeeId: Long, status: UserStatus = UserStatus.DELETED): Boolean
 
     fun findByStatus(status: UserStatus? = UserStatus.ACTIVE): List<User>
+
 }

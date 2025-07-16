@@ -9,7 +9,7 @@ import org.springframework.data.web.config.EnableSpringDataWebSupport
 
 @SpringBootApplication
 @EnableSpringDataWebSupport(pageSerializationMode = EnableSpringDataWebSupport.PageSerializationMode.VIA_DTO)
-@EnableJpaAuditing
+@EnableJpaAuditing(auditorAwareRef = "auditorAware")
 @EnableDiscoveryClient
 @EnableFeignClients
 class PharmaServiceApplication

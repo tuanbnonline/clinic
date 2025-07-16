@@ -8,12 +8,14 @@ import vn.vietlife.adminservice.business.category.dto.request.SearchEmployeeRequ
 import vn.vietlife.adminservice.business.category.dto.response.EmployeeProjection
 import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.entity.Employee
+import vn.vietlife.adminservice.business.category.exception.EmployeeNotFoundException
 import vn.vietlife.adminservice.business.category.repository.EmployeeRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
 
 @Service
 class EmployeeService(
     override val repository: EmployeeRepository,
+
     objectMapper: ObjectMapper
 ) : ACategoryService<Employee>(repository, objectMapper) {
     override val categoryType: CategoryType
@@ -22,4 +24,12 @@ class EmployeeService(
     fun search(search: SearchEmployeeRequestDTO, pageable: Pageable): Page<EmployeeProjection> {
         return repository.search(search, pageable)
     }
+
+    fun findByEmployeeId(employeeId: Long) = repository.findByEmployeeId(employeeId) ?: throw EmployeeNotFoundException(
+        "employeeNotFound",
+        "Employee not found"
+    )
+
+    fun getCollaboratingDoctors(code: String, name: String, pageable: Pageable) =
+        repository.findCollaboratingDoctors(code, name, pageable)
 }
