@@ -1,0 +1,44 @@
+package vn.vietlife.customerservice.business.pricePolicy.service
+
+import jakarta.transaction.Transactional
+import org.modelmapper.ModelMapper
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
+import org.springframework.stereotype.Service
+import vn.vietlife.customerservice.business.pricePolicy.dto.request.PricePolicyGeneralRequest
+import vn.vietlife.customerservice.business.pricePolicy.dto.request.SearchPricePolicyRequest
+import vn.vietlife.customerservice.business.pricePolicy.dto.response.PricePolicyProjection
+import vn.vietlife.customerservice.business.pricePolicy.entity.PricePolicy
+import vn.vietlife.customerservice.business.pricePolicy.exception.PricePolicyNotFoundException
+import vn.vietlife.customerservice.business.pricePolicy.repository.PricePolicyRepository
+
+@Service
+@Transactional
+class PricePolicyService(
+    private val pricePolicyRepository: PricePolicyRepository,
+    private val modelMapper: ModelMapper
+) {
+    fun getPricePolicyByIdDetail(id: Long) {
+
+    }
+
+    fun getById(id: Long): PricePolicy {
+        return pricePolicyRepository.findByIdAndIsActiveAndIsDeleted(id)
+            ?: throw PricePolicyNotFoundException("notFound", "Price policy not found")
+    }
+
+    fun createPricePolicy(request: PricePolicyGeneralRequest): PricePolicy {
+        return pricePolicyRepository.save(modelMapper.map(request, PricePolicy::class.java))
+    }
+
+    fun deletePricePolicy(id: Long): PricePolicy {
+        return getById(id).apply {
+            isDeleted = true
+            pricePolicyRepository.save(this)
+        }
+    }
+
+    fun search(search: SearchPricePolicyRequest, pageable: Pageable): Page<PricePolicyProjection> {
+        return pricePolicyRepository.search(search, pageable)
+    }
+}
