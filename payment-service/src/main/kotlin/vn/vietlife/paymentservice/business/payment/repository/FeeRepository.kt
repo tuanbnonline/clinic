@@ -534,8 +534,9 @@ WHERE scc.customer_id = :patientId
                 f.fee_payment_date as feePaymentDate,
                 f.fee_payment_time as feePaymentTime,
                 f.fee_payment as feePayment,
+                f.vat_number as vatNumber,
                 s.name as siteName,
-                e.full_name as employeeOrderName
+                e.full_name as empOrderName
         from hms_fee_detail fd 
             join hms_fee f on fd.fee_id = f.id and f.pid = :patientId
             left join system.sys_service_combo scc on fd.fee_item_id = scc.id
