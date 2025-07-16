@@ -17,6 +17,7 @@ class RegisterEntity(
     var code: String? = null,
     var patientId: Long? = null,
     var age: Long? = null,
+    var monthOld: Long? = null,
     var addressId: Long? = null,
     var addressDetail: String? = null,
     var fullAddress: String? = null,

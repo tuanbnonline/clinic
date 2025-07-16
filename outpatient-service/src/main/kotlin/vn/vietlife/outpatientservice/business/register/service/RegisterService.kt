@@ -14,10 +14,14 @@ import vn.vietlife.outpatientservice.business.register.dto.request.RegisterVital
 import vn.vietlife.outpatientservice.business.register.dto.response.RegisterDetailResponse
 import vn.vietlife.outpatientservice.business.register.dto.response.RegisterProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.RegisterVitalSignResponse
+import vn.vietlife.outpatientservice.business.register.dto.response.projection.RegisterHistoryProjection
 import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterPolicyEntity
+import vn.vietlife.outpatientservice.business.register.entity.SeqGenerateTableEntity
 import vn.vietlife.outpatientservice.business.register.exception.RegisterNotFoundException
 import vn.vietlife.outpatientservice.business.register.repository.RegisterRepository
+import vn.vietlife.utils.RequestUtils
+import vn.vietlife.utils.feign.CustomerClient
 import vn.vietlife.utils.string.StringFormat
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -35,6 +39,8 @@ class RegisterService(
     private val registerServiceService: RegisterServiceService,
     private val examService: ExamService,
     private val registerPolicyService: RegisterPolicyService,
+    private val customerClient: CustomerClient,
+    private val requestUtils: RequestUtils,
 ) {
 
     fun register(dto: RegisterRequest): RegisterEntity {
@@ -49,10 +55,13 @@ class RegisterService(
         patientRelativesService.createPatientRelatives(dto, patient.id!!)
         //save register info
         var registerEntity = RegisterEntity().apply {
+            val indexSeq = getIndex()
             modelMapper.map(dto.moreInfo, this)
             this.patientId = patient.id
-            this.code = generateCode()
+            this.index = indexSeq.currentSeq.toLong()
+            this.code = generateCode(indexSeq)
             this.registerDate = LocalDateTime.now()
+            this.siteId = requestUtils.getSiteId()
         }
         registerEntity = registerRepository.save(registerEntity)
         val registerService = registerServiceService.savePrescribedService(dto, patient, registerEntity)
@@ -70,6 +79,13 @@ class RegisterService(
                 modelMapper.map(it, RegisterPolicyEntity::class.java)
             }
         )
+        //Link appointment
+        if (dto.appointmentId != null) {
+            customerClient.assignRegisterToAppointmentAndComplete(
+                registerId = registerEntity.id!!,
+                id = dto.appointmentId!!
+            )
+        }
         return registerEntity
     }
 
@@ -112,7 +128,9 @@ class RegisterService(
     fun create(dto: RegisterRequest): RegisterEntity {
         val registerEntity = modelMapper.map(dto, RegisterEntity::class.java)
         registerEntity.apply {
-            code = generateCode()
+            val indexSeq = getIndex()
+            index = indexSeq.currentSeq.toLong()
+            code = generateCode(indexSeq)
             registerDate = LocalDateTime.now()
         }
         return registerRepository.save(registerEntity)
@@ -135,15 +153,20 @@ class RegisterService(
     }
 
     //Tao mã tiếp nhận
-    private fun generateCode(): String {
+    private fun generateCode(index: SeqGenerateTableEntity): String {
         val now = LocalDate.now()
         val siteCode = "AA"
-        val fixCode = "TN"
+        val fixCode = "HS"
         val dateCode = now.format(DateTimeFormatter.ofPattern("yyMMdd"))
-        val seq = seqGenerateTableService.getByTableRegisterService()
-        val current = seq.currentSeq.toString().padStart(4, '0')
+        val seq = index
+        val current = index.toString().padStart(4, '0')
         seqGenerateTableService.saveSeqGenerateTable(seq.apply { currentSeq++ })
         return "$fixCode.$siteCode.$dateCode.$current"
+    }
+
+    private fun getIndex(): SeqGenerateTableEntity {
+        val seq = seqGenerateTableService.getByTableRegisterService()
+        return seq
     }
 
     fun getByIdDetail(id: Long): RegisterDetailResponse {
@@ -153,9 +176,6 @@ class RegisterService(
         val patient = patientService.findById(register.patientId!!).apply {
             modelMapper.map(this, rs.primary)
         }
-
-        val relative = patientRelativesService.findByPatientId(register.patientId!!)
-
         rs.moreInfo?.apply {
             //Bo sung
             idDocType = patient.idDocType
@@ -171,14 +191,6 @@ class RegisterService(
             careerId = patient.careerId
             workPlaceAddress = patient.workPlaceAddress
 
-
-            relFullName = relative?.fullName
-            relDateOfBirth = relative?.dateOfBirth
-            relGender = relative?.gender
-            relRelation = relative?.relation
-            relPhoneNumber = relative?.phoneNumber
-            relWorkPlaceAddress = relative?.workPlaceAddress
-            relFullAddress = relative?.fullAddress
             //Tiep don
             registerDate = register.registerDate
             registerType = register.registerType
@@ -222,7 +234,8 @@ class RegisterService(
         return true
     }
 
-    fun findByCodeLike(code: String) = registerRepository.findByCodeLikeIgnoreCaseAndIsDeletedFalseAndIsActiveTrue(StringFormat.addWildcards(code))
+    fun findByCodeLike(code: String) =
+        registerRepository.findByCodeLikeIgnoreCaseAndIsDeletedFalseAndIsActiveTrue(StringFormat.addWildcards(code))
 
     fun findByCode(code: String) = registerRepository.findByCodeAndIsDeletedFalseAndIsActiveTrue(code)
 
@@ -243,5 +256,10 @@ class RegisterService(
         return registerRepository.searchRegisterVitalSign(searchParam, pageable)
     }
 
-    fun findRegisterStandaloneService(registerCode: String) = registerRepository.findRegisterStandaloneService(registerCode)
+    fun findRegisterStandaloneService(registerCode: String) =
+        registerRepository.findRegisterStandaloneService(registerCode)
+
+    fun getAllRegisterByPatientId(patientId: Long, pageable: Pageable): Page<RegisterHistoryProjection> {
+        return registerRepository.getAllRegisterByPatientId(patientId, pageable)
+    }
 }

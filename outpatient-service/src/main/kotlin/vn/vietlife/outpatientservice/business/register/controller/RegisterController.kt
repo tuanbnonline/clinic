@@ -54,4 +54,9 @@ class RegisterController(
     @GetMapping("/standalone-service")
     fun findRegisterStandaloneService(registerCode: String) =
         BaseResponse(registerService.findRegisterStandaloneService(registerCode))
+
+    @GetMapping("/patient-histories")
+    fun getRegisterByPatientId(@RequestParam patientId: Long, pageable: Pageable): BaseResponse {
+        return BaseResponse(registerService.getAllRegisterByPatientId(patientId, pageable))
+    }
 }

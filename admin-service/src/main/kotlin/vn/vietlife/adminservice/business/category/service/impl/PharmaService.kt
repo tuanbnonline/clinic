@@ -58,6 +58,9 @@ class PharmaService(
         get() = CategoryType.PHARMA
 
     fun getPharmaPrice(pharmaId: Long, priceType: Long): Long = repository.getPharmaPrice(pharmaId, priceType)
+    fun searchSimple(searchModel: SearchPharmaRequestDTO, pageable: Pageable): Page<Pharma> {
+        return repository.searchSimple(searchModel, pageable)
+    }
 
 
 }

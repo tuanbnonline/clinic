@@ -84,4 +84,8 @@ class CustomerService(
             )
         )
     }
+
+    fun findByIdGeneral(id: Long): CustomerProjection {
+        return patientRepository.findByIdGeneral(id)
+    }
 }

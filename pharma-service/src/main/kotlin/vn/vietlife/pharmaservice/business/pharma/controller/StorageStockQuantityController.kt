@@ -8,13 +8,15 @@ import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.pharmaservice.business.constant.ENDPOINT_PREFIX
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchBatchesWithRemainDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchPharmaWithRemainDTO
+import vn.vietlife.pharmaservice.business.pharma.service.StorageStockBookingService
 import vn.vietlife.pharmaservice.business.pharma.service.StorageStockQuantityService
 import vn.vietlife.utils.payload.BaseResponse
 
 @RestController
 @RequestMapping("$ENDPOINT_PREFIX/stock-quantities")
 class StorageStockQuantityController(
-    private val storageStockQuantityService: StorageStockQuantityService
+    private val storageStockQuantityService: StorageStockQuantityService,
+    private val storageStockBookingService: StorageStockBookingService
 ) {
 
     @GetMapping
@@ -31,6 +33,22 @@ class StorageStockQuantityController(
         pageable: Pageable
     ): BaseResponse {
         return BaseResponse(storageStockQuantityService.searchBatchesWithRemain(search, pageable))
+    }
+
+    @GetMapping("/distribute-pharma")
+    fun distributePharma(
+        pharmaId: Long,
+        storageId: Long,
+        quantity: Double,
+        ignoreBooking: Boolean = true
+    ): BaseResponse {
+        return BaseResponse(
+            storageStockBookingService.distributeBatchByPharmaIdAndStorageId(
+                pharmaId,
+                storageId,
+                quantity
+            )
+        )
     }
 
     @GetMapping("/pharma-remain")
