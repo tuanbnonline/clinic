@@ -11,7 +11,8 @@ COPY pharma-service/build.gradle.kts ./pharma-service/
 RUN gradle :pharma-service:dependencies --no-daemon
 
 # Now copy the rest of the source code
-COPY . .
+COPY pharma-service ./pharma-service
+COPY libraries ./libraries
 
 # Build the bootJar
 RUN gradle :pharma-service:bootJar --info --no-daemon

@@ -11,7 +11,8 @@ COPY auth-service/build.gradle.kts ./auth-service/
 RUN gradle :auth-service:dependencies --no-daemon
 
 # Now copy the rest of the source code
-COPY . .
+COPY auth-service ./auth-service
+COPY libraries ./libraries
 
 # Build the bootJar
 RUN gradle :auth-service:bootJar --info --no-daemon
