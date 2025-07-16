@@ -20,7 +20,7 @@ data class PermissionDTO(
         name = permission.name,
         description = permission.description,
         isActive = permission.isActive,
-        actionName = action?.action,
-        resourceName = resource?.resource
+        actionName = action?.name,
+        resourceName = resource?.name
     )
 }

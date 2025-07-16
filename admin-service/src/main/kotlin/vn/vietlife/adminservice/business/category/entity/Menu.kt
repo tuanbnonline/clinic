@@ -8,6 +8,7 @@ import jakarta.persistence.Table
 data class Menu(
     val icon: String? = null,
     val path: String? = null,
+    val menuGroupId: Long? = null,
     val treePath: String? = null,
     val parentId: Long? = null,
     val permissionId: Long? = null,

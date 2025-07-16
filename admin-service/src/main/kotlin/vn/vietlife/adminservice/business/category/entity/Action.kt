@@ -8,10 +8,11 @@ class Action(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     override var id: Long? = null,
-    var action: String? = null,
+    override var code: String? = null,
+    var name: String? = null,
     var description: String? = null,
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,
-) : ICategory {
+) : ICategory, ICategoryHasCode {
 }
 

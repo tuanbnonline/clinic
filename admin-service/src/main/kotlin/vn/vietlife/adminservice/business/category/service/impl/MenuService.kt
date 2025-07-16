@@ -24,4 +24,6 @@ class MenuService(
         }
         return true
     }
+
+    fun getAllActive() = repository.findAllActive()
 }
