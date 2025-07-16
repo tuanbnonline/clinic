@@ -253,7 +253,7 @@ interface RegisterRepository : JpaRepository<RegisterEntity, Long> {
     @Query(
         """
         with totalPayment as(
-            select f.register_id as registerId, sum(coalesce(f.fee_payment_total,0)) as totalPay
+            select f.register_id as registerId, sum(coalesce(f.fee_payment,0)) as totalPay
             from hms_fee f 
             where f.is_deleted = false and f.is_active = true
             and f.is_cancel = false and f.is_refund = false

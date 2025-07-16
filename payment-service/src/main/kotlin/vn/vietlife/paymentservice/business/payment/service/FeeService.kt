@@ -356,4 +356,8 @@ class FeeService(
             throw e
         }
     }
+
+    fun getAllPaymentByPatientId(patientId: Long, pageable: Pageable): Page<PaymentDetailHistoriesProject> {
+        return feeRepository.getAllPaymentByPatientId(patientId, pageable)
+    }
 }
