@@ -14,6 +14,7 @@ import vn.vietlife.outpatientservice.business.register.dto.response.RegisterProj
 import vn.vietlife.outpatientservice.business.register.dto.response.RegisterVitalSignResponse
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.RegisterHistoryProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.RegisterStandaloneServiceProjection
+import vn.vietlife.outpatientservice.business.register.dto.response.projection.SummaryPatientProjection
 import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
 import vn.vietlife.utils.constant.FeeStatus
 
@@ -286,4 +287,19 @@ interface RegisterRepository : JpaRepository<RegisterEntity, Long> {
         examDocType: ExaminationDocType = ExaminationDocType.PRIMARY,
         feeStatus: FeeStatus = FeeStatus.UNPAID,
     ): Page<RegisterHistoryProjection>
+
+    @Query(
+        """
+        select 
+         4000033200  as totalPaymentOfServiceCombo,
+         345345345  as totalPaymentOfOutServiceCombo,
+         345345345  as totalPaymentOfPrescription,
+         234234234  as totalPaymentOfRetailPres,
+         4 as numberOfOutPatient,
+         2  as numberOfInPatient,
+         9  as totalPrescription,
+         10  as totalRetailPres
+    """, nativeQuery = true
+    )
+    fun getSummaryByPatientId(patientId: Long): SummaryPatientProjection
 }
