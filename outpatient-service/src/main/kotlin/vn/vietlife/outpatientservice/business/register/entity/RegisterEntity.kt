@@ -2,6 +2,7 @@ package vn.vietlife.outpatientservice.business.register.entity
 
 import jakarta.persistence.*
 import vn.vietlife.outpatientservice.business.register.constants.ExaminationStatus
+import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
 import vn.vietlife.utils.audit.BaseEntity
 import java.time.LocalDateTime
 
@@ -42,15 +43,37 @@ class RegisterEntity(
     var vnInsAddress: Long? = null,
     var reason: String? = null,
     var noFees: Boolean? = null,
-    var isExam: Long? = null,
+    var isExam: Boolean? = null,
     var prioritize: Boolean? = null,
     var registerNote: String? = null,
     var priorityType: Long? = null,
-    var isAppointment: Long? = null,
+    var isAppointment: Boolean? = null,
     var appointmentId: Long? = null,
     var status: ExaminationStatus = ExaminationStatus.NEW,
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,
 //    var statusId: Long? = null,
 ) : BaseEntity() {
+    constructor(request: RegisterRequest) : this(
+
+        registerType = request.registerInfo?.registerType,
+        customerType = request.registerInfo?.customerType,
+        groupPatient = request.registerInfo?.groupPatient,
+        registerDate = request.registerInfo?.registerDate,
+        requestType = request.registerInfo?.requestType,
+        resourceVisit = request.registerInfo?.resourceVisit,
+        resourceUser = request.registerInfo?.resourceUser,
+        isInsurance = request.registerInfo?.isInsurance,
+        insId = request.registerInfo?.insId,
+        reason = request.registerInfo?.reason,
+        noFees = request.registerInfo?.noFees,
+
+        prioritize = request.registerInfo?.prioritize,
+        registerNote = request.registerInfo?.registerNote,
+        priorityType = request.registerInfo?.priorityType,
+
+        isExam = request.registerInfo?.isExam
+
+
+    )
 }

@@ -3,8 +3,6 @@ package vn.vietlife.outpatientservice.business.register.repository
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
-import org.springframework.data.repository.query.Param
-import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.outpatientservice.business.examination.dto.response.projecttion.PrescribedServiceProjection
 import vn.vietlife.outpatientservice.business.register.constants.FeeStatus
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceCoordinationRequest
@@ -108,7 +106,7 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, Long>
        ro.register_order_number AS registerOrderNumber,
        p.full_name              AS customerName,
        p.gender                 AS gender,
-       r.age                    AS age,
+       r.yearOfBirth                    AS yearOfBirth,
        s.name                   AS serviceName,
        r.register_date          AS registerDate,
        rs.dept_service          AS departmentId

@@ -3,7 +3,7 @@ package vn.vietlife.outpatientservice.business.register.entity
 import jakarta.persistence.*
 import vn.vietlife.utils.audit.BaseEntity
 import vn.vietlife.utils.exception.ErrorCode
-import java.time.LocalDate
+import java.time.LocalDateTime
 
 @Entity
 @Table(name = "hms_register_policy")
@@ -14,7 +14,7 @@ class RegisterPolicyEntity(
     var id: Long? = null,
     var siteId: Long? = null,
     var registerId: Long? = null,
-    var registerDate: LocalDate? = null,
+    var registerDate: LocalDateTime? = null,
     var comboId: Long? = null,
     var voucherId: Long? = null,
     var promotionId: Long? = null,
