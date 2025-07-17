@@ -75,7 +75,7 @@ class RegisterService(
         //Save register
         registerPolicyService.saveAllWithRegisterId(
             registerId = registerEntity.id!!,
-            (dto.combos + dto.vouchers + dto.memberCards + dto.promotions).map {
+            (dto.combos + dto.vouchers + dto.memberCards + dto.promotions + dto.pricePolicies).map {
                 modelMapper.map(it, RegisterPolicyEntity::class.java)
             }
         )
@@ -118,7 +118,7 @@ class RegisterService(
         //Luu chuong trinh khuyen mai, voucher,the,...
         registerPolicyService.saveAllWithRegisterId(
             registerId = registerEntity.id!!,
-            (dto.combos + dto.vouchers + dto.memberCards + dto.promotions).map {
+            (dto.combos + dto.vouchers + dto.memberCards + dto.promotions + dto.pricePolicies).map {
                 modelMapper.map(it, RegisterPolicyEntity::class.java)
             }
         )

@@ -1,6 +1,7 @@
 package vn.vietlife.customerservice.business.pricePolicy.controller
 
 import org.springframework.data.domain.Pageable
+import org.springframework.validation.annotation.Validated
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.customerservice.business.pricePolicy.dto.request.PricePolicyDetailRequest
 import vn.vietlife.customerservice.business.pricePolicy.dto.request.SearchPricePolicyDetailRequest
@@ -14,7 +15,7 @@ class PricePolicyDetailController(
     private val pricePolicyDetailService: PricePolicyDetailService
 ) {
     @PostMapping
-    fun createPricePolicyDetail(@RequestBody request: PricePolicyDetailRequest): BaseResponse {
+    fun createPricePolicyDetail(@Validated @RequestBody request: PricePolicyDetailRequest): BaseResponse {
         return BaseResponse(pricePolicyDetailService.createPricePolicyDetail(request))
     }
 

@@ -38,4 +38,5 @@ class PricePolicyController(
     fun getPricePolicyByIdDetail(@PathVariable id: Long): BaseResponse {
         return BaseResponse(pricePolicyService.getPricePolicyByIdDetail(id))
     }
+
 }

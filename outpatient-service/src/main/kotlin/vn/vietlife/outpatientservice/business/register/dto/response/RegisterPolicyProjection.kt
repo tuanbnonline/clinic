@@ -8,5 +8,6 @@ interface RegisterPolicyProjection {
     fun getVoucherId(): Long?
     fun getPromotionId(): Long?
     fun getMemberCardId(): Long?
+    fun getPricePolicyId(): Long?
     fun getSerial(): String?
 }
