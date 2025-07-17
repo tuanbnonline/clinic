@@ -18,32 +18,23 @@ data class VoucherResponse(
     var typeName: String? = null,
     var code: String? = null,
     var name: String? = null,
-    var quantity: Int? = null,
-    var monthDuration: Long? = null,
-    var validFrom: LocalDateTime? = null,
-    var validTo: LocalDateTime? = null,
-    var usageLimit: Long? = null,
     var status: VoucherStatus? = null,
+    var valid: Long? = null,
     var isActive: Boolean? = null,
-    var note: String? = null,
     var discountPercent: Double? = null,
 
     var services: List<VoucherServicesResponse> = emptyList()
 
 ) : Serializable {
     constructor(voucher: Voucher) : this(
-        createdAt = voucher.createdAt,
-        createdBy = voucher.createdBy,
-        lastUpdatedAt = voucher.lastUpdatedAt,
-        lastUpdatedBy = voucher.lastUpdatedBy,
+        id = voucher.id,
         type = voucher.type,
         code = voucher.code,
         name = voucher.name,
-        quantity = voucher.quantity,
-        validFrom = voucher.validFrom,
-        validTo = voucher.validTo,
-        usageLimit = voucher.usageLimit,
+        valid = voucher.valid,
         status = voucher.status,
+        isActive = voucher.isActive,
+        discountPercent = voucher.discountPercent,
     )
 
     constructor(typeName: Long?, code: String?, name: String?) : this() {

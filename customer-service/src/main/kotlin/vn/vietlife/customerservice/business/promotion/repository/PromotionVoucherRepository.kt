@@ -12,12 +12,7 @@ interface PromotionVoucherRepository : JpaRepository<PromotionVoucher, Long> {
         """
         select new vn.vietlife.customerservice.business.promotion.dto.response.PromotionVoucherResponse(pv,v.name)
         from PromotionVoucher pv
-            left join (
-                select v1.code as code, min(v1.version) AS max_version
-                from Voucher v1
-                group by v1.code
-            ) v_max on pv.voucherCode = v_max.code
-        left join Voucher v on v.code = v_max.code and v.version = v_max.max_version
+        left join Voucher v on v.id = pv.id
         where pv.programId = :programId
     """
     )

@@ -6,7 +6,7 @@ import vn.vietlife.customerservice.business.promotion.dto.projection.VoucherServ
 import vn.vietlife.customerservice.business.promotion.entity.VoucherServices
 
 interface VoucherServicesRepository : JpaRepository<VoucherServices, Long> {
-    fun deleteAllByVoucherCode(voucherCode: String)
+    fun deleteAllByVoucherId(voucherId: Long)
 
     @Query(
         """
@@ -20,9 +20,9 @@ interface VoucherServicesRepository : JpaRepository<VoucherServices, Long> {
          left join system.sys_service s on s.id = vs.service_id and s.is_active = true and s.is_deleted = false
          left join system.sys_service_group sg
                    on sg.id = s.service_group_id and sg.is_active = true and sg.is_deleted = false
-        where vs.voucher_code = :voucherCode
+        where vs.voucher_id = :voucherId
     """, nativeQuery = true
     )
-    fun findAllByVoucherCodeDetail(voucherCode: String): List<VoucherServicesProjection>
+    fun findAllByVoucherIdDetail(voucherId: Long): List<VoucherServicesProjection>
 
 }
