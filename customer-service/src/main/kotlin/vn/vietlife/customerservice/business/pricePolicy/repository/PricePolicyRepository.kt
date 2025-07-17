@@ -23,10 +23,11 @@ interface PricePolicyRepository : JpaRepository<PricePolicy, Long> {
             left join system.sys_site s on pp.site_id = s.id and s.is_deleted = false and s.is_active = true
             left join system.sys_category registerType on pp.register_type_id = registerType.id and registerType.is_deleted = false and registerType.is_active = true
             left join system.sys_category priceType on pp.price_type_id = priceType.id and priceType.is_deleted = false and priceType.is_active = true
-        where (coalesce(:#{#search.keyword},null) is null 
+        where pp.is_deleted = false
+         and (coalesce(:#{#search.keyword},null) is null 
             or pp.code ilike concat('%',trim(:#{#search.keyword}),'%')  
             or pp.name ilike concat('%',trim(:#{#search.keyword}),'%')
-        )
+        ) 
     """, nativeQuery = true
     )
     fun search(search: SearchPricePolicyRequest, pageable: Pageable): Page<PricePolicyProjection>

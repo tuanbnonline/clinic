@@ -6,6 +6,6 @@ interface PricePolicyDetailProjection {
     fun getServiceGroupId(): Long?
     fun getServiceGroupName(): String?
     fun getServiceId(): Long?
-    fun getServiceName(): Long?
+    fun getServiceName(): String?
     fun getValue(): Double?
 }
