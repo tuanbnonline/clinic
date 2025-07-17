@@ -25,6 +25,7 @@ data class RegisterRequest(
     var vouchers: List<RegisterPolicyRequest> = emptyList(),
     var memberCards: List<RegisterPolicyRequest> = emptyList(),
     var combos: List<RegisterPolicyRequest> = emptyList(),
+    var pricePolicies: List<RegisterPolicyRequest> = emptyList(),
 
     var appointmentId: Long? = null,
 

@@ -7,5 +7,6 @@ data class RegisterPolicyRequest(
     var voucherId: Long? = null,
     var promotionId: Long? = null,
     var memberCardId: Long? = null,
+    var pricePolicyId: Long? = null,
 ) {
 }
