@@ -1,5 +1,8 @@
 package vn.vietlife.adminservice.business.category.entity
 
+import vn.vietlife.adminservice.business.auth.entity.Permission
+import vn.vietlife.adminservice.business.auth.entity.Resource
+import vn.vietlife.adminservice.business.auth.entity.Role
 import vn.vietlife.adminservice.business.protocol.entity.*
 import kotlin.reflect.KClass
 

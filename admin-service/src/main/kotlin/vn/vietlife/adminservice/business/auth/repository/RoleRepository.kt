@@ -1,19 +1,20 @@
-package vn.vietlife.adminservice.business.category.repository
+package vn.vietlife.adminservice.business.auth.repository
 
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
+import vn.vietlife.adminservice.business.auth.dto.response.RoleDTO
+import vn.vietlife.adminservice.business.auth.entity.Role
 import vn.vietlife.adminservice.business.category.dto.SearchModel
-import vn.vietlife.adminservice.business.category.dto.response.RoleDTO
-import vn.vietlife.adminservice.business.category.entity.Role
+import vn.vietlife.adminservice.business.category.repository.ICategoryHasCodeRepository
 
 @Repository
 interface RoleRepository : ICategoryHasCodeRepository<Role> {
 
     @Query(
         """
-        select new vn.vietlife.adminservice.business.category.dto.response.RoleDTO(
+        select new vn.vietlife.adminservice.business.auth.dto.response.RoleDTO(
             r, s.name
         )
         from Role r

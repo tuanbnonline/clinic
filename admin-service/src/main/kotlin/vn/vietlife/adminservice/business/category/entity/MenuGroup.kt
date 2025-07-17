@@ -5,5 +5,7 @@ import jakarta.persistence.Table
 
 @Entity
 @Table(name = "sys_menu_group")
-class MenuGroup : ACategory() {
+data class MenuGroup(
+    var icon: String? = null,
+) : ACategory() {
 }

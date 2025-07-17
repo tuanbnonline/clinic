@@ -1,6 +1,7 @@
-package vn.vietlife.adminservice.business.category.entity
+package vn.vietlife.adminservice.business.auth.entity
 
 import jakarta.persistence.*
+import vn.vietlife.adminservice.business.category.entity.ICategory
 
 @Entity
 @Table(name = "sys_resource")

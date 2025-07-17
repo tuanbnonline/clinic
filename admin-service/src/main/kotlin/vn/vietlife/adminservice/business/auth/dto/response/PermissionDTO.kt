@@ -1,8 +1,8 @@
-package vn.vietlife.adminservice.business.category.dto.response
+package vn.vietlife.adminservice.business.auth.dto.response
 
+import vn.vietlife.adminservice.business.auth.entity.Permission
+import vn.vietlife.adminservice.business.auth.entity.Resource
 import vn.vietlife.adminservice.business.category.entity.Action
-import vn.vietlife.adminservice.business.category.entity.Permission
-import vn.vietlife.adminservice.business.category.entity.Resource
 
 data class PermissionDTO(
     var id: Long? = null,

@@ -1,11 +1,11 @@
-package vn.vietlife.adminservice.business.category.dto.response
+package vn.vietlife.adminservice.business.auth.dto.response
 
-import vn.vietlife.adminservice.business.category.entity.Role
+import vn.vietlife.adminservice.business.auth.entity.Role
 import java.io.Serializable
 import java.time.LocalDateTime
 
 /**
- * DTO for {@link vn.vietlife.adminservice.business.category.entity.Role}
+ * DTO for {@link vn.vietlife.adminservice.business.auth.entity.Role}
  */
 data class RoleDTO(
     var createdAt: LocalDateTime? = null,
