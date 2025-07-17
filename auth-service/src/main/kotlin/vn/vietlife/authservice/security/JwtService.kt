@@ -35,6 +35,8 @@ class JwtService(
     fun generateRefreshToken(userDetails: AuthenticatedUserDetails): String {
         return Jwts.builder()
             .subject(userDetails.userId.toString())
+            .claim("siteId", userDetails.siteId)
+            .claim("departmentId", userDetails.departmentId)
             .issuedAt(Date())
             .expiration(Date(System.currentTimeMillis() + refreshExpirationMs))
             .signWith(key, Jwts.SIG.HS512)
