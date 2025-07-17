@@ -11,7 +11,7 @@ COPY gateway/build.gradle.kts ./gateway/
 RUN gradle :gateway:dependencies --no-daemon
 
 # Now copy the rest of the source code
-COPY . .
+COPY gateway ./gateway
 
 # Build the bootJar
 RUN gradle :gateway:bootJar --info --no-daemon

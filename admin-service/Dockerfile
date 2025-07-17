@@ -11,7 +11,8 @@ COPY admin-service/build.gradle.kts ./admin-service/
 RUN gradle :admin-service:dependencies --no-daemon
 
 # Now copy the rest of the source code
-COPY . .
+COPY admin-service ./admin-service
+COPY libraries ./libraries
 
 # Build the bootJar
 RUN gradle :admin-service:bootJar --info --no-daemon

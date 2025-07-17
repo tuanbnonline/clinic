@@ -15,6 +15,7 @@ import vn.vietlife.outpatientservice.business.register.dto.response.RegisterDeta
 import vn.vietlife.outpatientservice.business.register.dto.response.RegisterProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.RegisterVitalSignResponse
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.RegisterHistoryProjection
+import vn.vietlife.outpatientservice.business.register.dto.response.projection.SummaryPatientProjection
 import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterPolicyEntity
 import vn.vietlife.outpatientservice.business.register.entity.SeqGenerateTableEntity
@@ -75,7 +76,7 @@ class RegisterService(
         //Save register
         registerPolicyService.saveAllWithRegisterId(
             registerId = registerEntity.id!!,
-            (dto.combos + dto.vouchers + dto.memberCards + dto.promotions).map {
+            (dto.combos + dto.vouchers + dto.memberCards + dto.promotions + dto.pricePolicies).map {
                 modelMapper.map(it, RegisterPolicyEntity::class.java)
             }
         )
@@ -118,7 +119,7 @@ class RegisterService(
         //Luu chuong trinh khuyen mai, voucher,the,...
         registerPolicyService.saveAllWithRegisterId(
             registerId = registerEntity.id!!,
-            (dto.combos + dto.vouchers + dto.memberCards + dto.promotions).map {
+            (dto.combos + dto.vouchers + dto.memberCards + dto.promotions + dto.pricePolicies).map {
                 modelMapper.map(it, RegisterPolicyEntity::class.java)
             }
         )
@@ -218,6 +219,7 @@ class RegisterService(
                 it.getVoucherId() != null -> rs.vouchers.add(it)
                 it.getMemberCardId() != null -> rs.memberCards.add(it)
                 it.getPromotionId() != null -> rs.promotions.add(it)
+                it.getPricePolicyId() != null -> rs.pricePolicies.add(it)
             }
         }
         rs.canUpdateRegisterService = checkCanUpdateRegisterService(register)
@@ -261,5 +263,9 @@ class RegisterService(
 
     fun getAllRegisterByPatientId(patientId: Long, pageable: Pageable): Page<RegisterHistoryProjection> {
         return registerRepository.getAllRegisterByPatientId(patientId, pageable)
+    }
+
+    fun getSummaryByPatientId(patientId: Long): SummaryPatientProjection {
+        return registerRepository.getSummaryByPatientId(patientId)
     }
 }
