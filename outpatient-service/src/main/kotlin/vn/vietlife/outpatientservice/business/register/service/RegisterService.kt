@@ -218,6 +218,7 @@ class RegisterService(
                 it.getVoucherId() != null -> rs.vouchers.add(it)
                 it.getMemberCardId() != null -> rs.memberCards.add(it)
                 it.getPromotionId() != null -> rs.promotions.add(it)
+                it.getPricePolicyId() != null -> rs.pricePolicies.add(it)
             }
         }
         rs.canUpdateRegisterService = checkCanUpdateRegisterService(register)
