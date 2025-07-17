@@ -68,6 +68,7 @@ enum class CategoryType(val categoryClass: KClass<out ICategory>) {
 
     GUIDELINE(Guideline::class),
     MENU(Menu::class),
+    MENU_GROUP(MenuGroup::class),
     PERMISSION(Permission::class),
     ACTION(Action::class),
     RESOURCE(Resource::class),

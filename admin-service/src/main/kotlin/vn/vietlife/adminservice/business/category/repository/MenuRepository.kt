@@ -4,19 +4,33 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.adminservice.business.category.dto.SearchModel
+import vn.vietlife.adminservice.business.category.dto.response.MenuDTO
 import vn.vietlife.adminservice.business.category.entity.Menu
 
 
 interface MenuRepository : ICategoryHasCodeRepository<Menu> {
     @Query(
         """
-        SELECT new vn.vietlife.adminservice.business.category.dto.response.MenuDTO(m, pm, p) FROM Menu m
+        SELECT new vn.vietlife.adminservice.business.category.dto.response.MenuDTO(m, mg, pm, p) FROM Menu m
+            LEFT JOIN MenuGroup mg ON m.menuGroupId = mg.id AND mg.isDeleted = false AND mg.isActive = true 
             LEFT JOIN Menu pm ON m.parentId = pm.id AND pm.isDeleted = false AND pm.isActive = true 
             LEFT JOIN Permission p ON m.permissionId = p.id AND p.isDeleted = false AND p.isActive = true 
         WHERE m.code ILIKE concat('%',lower(:#{#searchModel.code}),'%')
             AND m.name ILIKE concat('%',lower(:#{#searchModel.name}),'%')
             AND m.isDeleted = false
+        ORDER BY m.menuGroupId ASC, m.orderNum ASC 
     """
     )
-    override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<Menu>
+    override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<MenuDTO>
+
+    @Query(
+        """
+        SELECT new vn.vietlife.adminservice.business.category.dto.response.MenuDTO(m, mg, pm, p) FROM Menu m
+            LEFT JOIN MenuGroup mg ON m.menuGroupId = mg.id AND mg.isDeleted = false AND mg.isActive = true 
+            LEFT JOIN Menu pm ON m.parentId = pm.id AND pm.isDeleted = false AND pm.isActive = true 
+            LEFT JOIN Permission p ON m.permissionId = p.id AND p.isDeleted = false AND p.isActive = true 
+        WHERE m.isDeleted = false AND m.isActive = true
+    """
+    )
+    fun findAllActive(): List<MenuDTO>
 }

@@ -14,8 +14,5 @@ interface VoucherProjection {
     fun getCode(): String?
     fun getName(): String?
     fun getQuantity(): Int?
-    fun getValidFrom(): LocalDateTime?
-    fun getValidTo(): LocalDateTime?
-    fun getUsageLimit(): Long?
     fun getStatus(): VoucherStatus?
 }

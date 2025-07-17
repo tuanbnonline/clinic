@@ -11,7 +11,8 @@ COPY outpatient-service/build.gradle.kts ./outpatient-service/
 RUN gradle :outpatient-service:dependencies --no-daemon
 
 # Now copy the rest of the source code
-COPY . .
+COPY outpatient-service ./outpatient-service
+COPY libraries ./libraries
 
 # Build the bootJar
 RUN gradle :outpatient-service:bootJar --info --no-daemon
