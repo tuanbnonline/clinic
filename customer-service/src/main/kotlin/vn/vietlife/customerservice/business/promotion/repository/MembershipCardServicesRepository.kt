@@ -6,12 +6,12 @@ import vn.vietlife.customerservice.business.promotion.dto.projection.MembershipC
 import vn.vietlife.customerservice.business.promotion.entity.MembershipCardServices
 
 interface MembershipCardServicesRepository : JpaRepository<MembershipCardServices, Long> {
-    fun deleteAllByMemcardCode(memcardCode: String)
+    fun deleteAllByMembershipId(membershipId: Long)
 
     @Query(
         """
         select vs.id           as id,
-               vs.memcard_code as memcardCode,
+               vs.membership_id as membershipId,
                vs.service_id   as serviceId,
                s.code          as serviceCode,
                s.name          as serviceName,
@@ -20,8 +20,8 @@ interface MembershipCardServicesRepository : JpaRepository<MembershipCardService
          left join system.sys_service s on s.id = vs.service_id and s.is_active = true and s.is_deleted = false
          left join system.sys_service_group sg
                    on sg.id = s.service_group_id and sg.is_active = true and sg.is_deleted = false
-        where vs.memcard_code = :code
+        where vs.membership_id = :id
     """, nativeQuery = true
     )
-    fun findAllByMembershipCardCodeDetail(code: String): List<MembershipCardServicesProjection>
+    fun findAllByMembershipCardIdDetail(id: Long): List<MembershipCardServicesProjection>
 }

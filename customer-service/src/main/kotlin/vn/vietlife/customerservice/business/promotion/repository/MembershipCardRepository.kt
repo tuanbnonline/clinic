@@ -21,7 +21,7 @@ interface MembershipCardRepository : JpaRepository<MembershipCard, Long> {
         """
         select new vn.vietlife.customerservice.business.promotion.dto.response.MembershipCardResponse(mc.type,mc.code,mc.name)
         from MembershipCard mc
-        where (coalesce(:#{#search.cardId},null) is null or mc.id = :#{#search.cardId})
+        where (coalesce(:#{#search.membershipId},null) is null or mc.id = :#{#search.membershipId})
         and (coalesce(:#{#search.cardCode},null) is null or lower(mc.name) like concat('%',lower(:#{#search.cardCode}) ,'%'))
         and (coalesce(:#{#search.cardTypeId},null) is null or  mc.type= :#{#search.cardTypeId})
         and mc.isActive = true
@@ -33,17 +33,15 @@ interface MembershipCardRepository : JpaRepository<MembershipCard, Long> {
     @Query(
         """
         select  
-                cardType.name as typeName,
-                mc.code as code,
-                mc.name as name
+                mc.*,
+                cardType.name as typeName
         from membership_card mc
             left join system.sys_category cardType on cardType.id = mc.type and cardType.is_active = true and cardType.is_deleted = false
-        where (coalesce(:#{#search.cardId},null) is null or mc.id = :#{#search.cardId})
+        where (coalesce(:#{#search.membershipId},null) is null or mc.id = :#{#search.membershipId})
         and (coalesce(:#{#search.cardCode},null) is null or lower(mc.code) like concat('%',lower(:#{#search.cardCode}) ,'%'))
         and (coalesce(:#{#search.cardName},null) is null or lower(mc.name) like concat('%',lower(:#{#search.cardName}) ,'%'))
         and (coalesce(:#{#search.cardTypeId},null) is null or mc.type= :#{#search.cardTypeId})
         and mc.is_active = true
-        group by mc.code,mc.type,mc.name,cardType.name
     """, nativeQuery = true
     )
     fun searchDetail(search: SearchMembershipCardDTO, pageable: Pageable): Page<MembershipCardProjection>

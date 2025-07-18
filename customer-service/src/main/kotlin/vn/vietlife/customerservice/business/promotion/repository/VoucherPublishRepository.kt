@@ -11,7 +11,7 @@ interface VoucherPublishRepository : JpaRepository<VoucherPublish, Long> {
         """
         select coalesce(max(vp.version),0) 
         from VoucherPublish vp
-        where :#{#request.voucherId} = vp.voucherId and vp.isActive = true and vp.isDeleted = false 
+        where :#{#request.voucherId} = vp.voucherId
     """
     )
     fun getCurrentVersionByVoucherId(request: VoucherPublishRequest): Long

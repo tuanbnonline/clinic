@@ -25,5 +25,6 @@ interface VoucherSerialRepository : JpaRepository<VoucherSerial, Long> {
     """, nativeQuery = true
     )
     fun search(search: SearchVoucherSerialRequest, pageable: Pageable): Page<VoucherSerialProjection>
+    fun findAllByVoucherIdAndUsed(voucherId: Long, used: Boolean): MutableList<VoucherSerial>
 
 }
