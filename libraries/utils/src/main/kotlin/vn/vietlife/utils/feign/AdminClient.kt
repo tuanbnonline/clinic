@@ -9,6 +9,7 @@ import vn.vietlife.utils.feign.dto.response.AdministrativeDivisionResponse
 import vn.vietlife.utils.feign.dto.response.CategoryFeignResponseDTO
 import vn.vietlife.utils.feign.dto.response.ServiceComboDetailFeignResponse
 import vn.vietlife.utils.feign.dto.response.ServiceFeignResponse
+import vn.vietlife.utils.feign.dto.response.ServiceParameterFeignResponse
 import vn.vietlife.utils.payload.FeignResponse
 import vn.vietlife.utils.payload.FeignResponsePage
 
@@ -56,8 +57,18 @@ interface AdminClient {
         @PathVariable id: Long
     ): FeignResponse<ServiceFeignResponse>
 
+    @GetMapping("/api/v1/services/details")
+    fun getAllServiceDetailById(
+        @ModelAttribute serviceIds: List<Long>
+    ): FeignResponse<List<ServiceFeignResponse>>
+
     @GetMapping("/api/v1/category/search")
     fun searchCategory(
         @ModelAttribute searchModel: Map<String, Any>
     ): FeignResponse<Map<String, Any?>>
+
+    @GetMapping("/api/v1/service-parameters")
+    fun getAllServiceParameterByServiceIdIn(
+        @RequestParam serviceIds: List<Long>
+    ): FeignResponse<List<ServiceParameterFeignResponse>>
 }

@@ -2,6 +2,7 @@ package vn.vietlife.outpatientservice.business.register.repository
 
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
+import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
 import org.springframework.data.repository.query.Param
 import org.springframework.transaction.annotation.Transactional
@@ -132,7 +133,10 @@ WHERE rs.is_active = TRUE
   AND (coalesce(:#{#request.areaId}, null) IS NULL OR rs.area_id = :#{#request.areaId})
     """, nativeQuery = true
     )
-    fun getLstRSCoordination(request: RegisterServiceCoordinationRequest, pageable: Pageable): List<RegisterServiceCoordination>
+    fun getLstRSCoordination(
+        request: RegisterServiceCoordinationRequest,
+        pageable: Pageable
+    ): List<RegisterServiceCoordination>
 
     @Query(
         """
@@ -152,5 +156,26 @@ where rs.is_active = TRUE
 GROUP BY departmentName, departmentId
     """, nativeQuery = true
     )
-    fun statisticsRegisterService(request: RegisterServiceCoordinationRequest, pageable: Pageable): List<RegisterServiceStatistics>
+    fun statisticsRegisterService(
+        request: RegisterServiceCoordinationRequest,
+        pageable: Pageable
+    ): List<RegisterServiceStatistics>
+
+    @Modifying
+    @Query(
+        """
+        UPDATE RegisterServiceEntity SET isDeleted = TRUE
+        WHERE registerId = :registerId AND examId = :examId
+    """
+    )
+    fun softDeleteAllByRegisterIdAndExamId(registerId: Long, examId: Long)
+
+    @Modifying
+    @Query(
+        """
+        UPDATE RegisterServiceEntity SET isDeleted = TRUE
+        WHERE registerId = :registerId
+    """
+    )
+    fun softDeleteAllByRegisterId(registerId: Long)
 }

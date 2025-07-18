@@ -1,6 +1,7 @@
 package vn.vietlife.outpatientservice.business.register.repository
 
 import org.springframework.data.jpa.repository.JpaRepository
+import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.RegisterOrderHistoryProjection
 import vn.vietlife.outpatientservice.business.register.entity.RegisterOrderEntity
@@ -41,4 +42,22 @@ interface RegisterOrderRepository : JpaRepository<RegisterOrderEntity, Long> {
     )
     fun getRegisterOrderHistories(registerId: Long): List<RegisterOrderHistoryProjection>
     fun findByRegisterIdAndExamIdAndIsDeletedFalse(registerId: Long, examId: Long): List<RegisterOrderEntity>
+
+    @Modifying
+    @Query(
+        """
+        UPDATE RegisterOrderEntity SET isDeleted = TRUE
+        WHERE registerId = :registerId AND examId = :examId
+    """
+    )
+    fun softDeleteAllByRegisterIdAndExamId(registerId: Long, examId: Long)
+
+    @Modifying
+    @Query(
+        """
+        UPDATE RegisterOrderEntity SET isDeleted = TRUE
+        WHERE registerId = :registerId
+    """
+    )
+    fun softDeleteAllByRegisterId(registerId: Long)
 }

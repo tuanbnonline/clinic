@@ -56,6 +56,10 @@ class ServiceService(
         return repository.findByIdDetail(id)
     }
 
+    fun findAllDetailByIdIn(ids: List<Long>): List<ServiceDTO> {
+        return repository.findAllByIdIn(ids)
+    }
+
     fun getExaminationServices() =
         repository.getExaminationServices(FixedCategoryCode.EXAMINATION_CODE.code)
 }

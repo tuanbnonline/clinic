@@ -106,4 +106,6 @@ interface ServiceRepository : ICategoryHasCodeRepository<Service> {
     """
     )
     fun getExaminationServices(examinationCode: String): List<ServiceDTO>
+
+    fun findAllByIdIn(ids: List<Long>): List<ServiceDTO>
 }

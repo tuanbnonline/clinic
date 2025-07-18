@@ -26,6 +26,7 @@ data class ServiceFeignResponse(
     var serviceGroupCode: String? = null,
     var unit: Long? = null,
     var unitName: String? = null,
+    var isLis: Boolean? = null,
     var onTheSpot: Boolean? = null,
     var testParameter: Boolean? = null,
     var typeProcedureSurgery: Long? = null,
