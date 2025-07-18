@@ -8,7 +8,7 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.paymentservice.business.payment.dto.request.DiscountSearchModel
 import vn.vietlife.paymentservice.business.payment.dto.request.FeeDiscountRequestDTO
-import vn.vietlife.paymentservice.business.payment.dto.request.RegisterServiceRequestDTO
+import vn.vietlife.paymentservice.business.payment.dto.request.discount.DiscountRequest
 import vn.vietlife.paymentservice.business.payment.dto.response.FeeDiscountResponseDTO
 import vn.vietlife.paymentservice.business.payment.dto.response.FeeDiscountSearchDataModel
 import vn.vietlife.paymentservice.business.payment.dto.response.RegisterPolicyResponse
@@ -17,6 +17,7 @@ import vn.vietlife.paymentservice.business.payment.entity.HmsFeeDiscount
 import vn.vietlife.paymentservice.business.payment.entity.HmsFeeDiscountDetail
 import vn.vietlife.paymentservice.business.payment.repository.FeeDiscountDetailRepository
 import vn.vietlife.paymentservice.business.payment.repository.FeeDiscountRepository
+import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.feign.CustomerClient
 import vn.vietlife.utils.feign.dto.response.feign.VoucherSerialFeignResponse
 import java.math.BigDecimal
@@ -29,6 +30,7 @@ class FeeDiscountService(
     private val feeDiscountDetailRepository: FeeDiscountDetailRepository,
     private val modelMapper: ModelMapper,
     private val customerClient: CustomerClient,
+    private val requestUtils: RequestUtils,
 ) {
 
     val logger = LoggerFactory.getLogger(this::class.java)
@@ -39,36 +41,43 @@ class FeeDiscountService(
             val siteCode = "PD.AA"
             val tableName = "hms_fee_discount"
             val code = hmsFeeGenerateSeqService.generateCodeByTableName(siteCode, tableName)
-
+            val totalAmount =
+                feeDiscountRepository.getTotalAmountByRegisterIdAndPatientId(dto?.registerId, dto?.patientId)
             val hmsFeeDiscount = HmsFeeDiscount().apply {
                 id = null
                 modelMapper.map(dto, this)
+                patientId = dto?.patientId
                 registerId = dto?.registerId
-                employeeId = null // sau này lấy theo auth
-                siteId = null     // sau này lấy theo auth
+                payId = null
+                employeeId = requestUtils.getUserId()
+                siteId = requestUtils.getSiteId()
                 discountRef = dto?.discountRef
                 discountRefNo = dto?.discountRefNo
                 discountNo = code  // sau này chỗ AA trong code lấy theo site của nvien
-                feeReturnTime = LocalDateTime.now()
+                feeDiscountTime = LocalDateTime.now()
             }
 
             feeDiscountRepository.save(hmsFeeDiscount)
 
             if (hmsFeeDiscount.id != null) {
+                val discountBigDecimal = dto?.discountAmount ?: BigDecimal.ZERO
+                val costAfterBigDecimal = totalAmount.subtract(discountBigDecimal)
+
                 val hmsFeeDiscountDetail = HmsFeeDiscountDetail().apply {
                     id = null
                     discountId = hmsFeeDiscount.id
                     discountNo = hmsFeeDiscount.discountNo
                     discountItem = null
-                    discount = dto?.amount?.let { BigDecimal.valueOf(it) }
-                    costBefore = BigDecimal.valueOf(0)
-                    costAfter = BigDecimal.valueOf(0) - dto?.amount?.let { BigDecimal.valueOf(it) } as BigDecimal
+                    discount = discountBigDecimal
+                    costBefore = totalAmount
+                    costAfter = costAfterBigDecimal
                 }
+
                 feeDiscountDetailRepository.save(hmsFeeDiscountDetail)
-
-
             }
-            if ((dto?.discountReason?.toIntOrNull() == 1) && dto.discountRef != null) {
+
+
+            if ((dto?.discountReason?.toInt() == 1) && dto.discountRef != null) {
                 val mapped = VoucherSerialFeignResponse(
                     id = dto.discountRef,
                     used = true,
@@ -88,7 +97,7 @@ class FeeDiscountService(
     }
 
     fun getLstFeeDiscountByRegisterId(registerId: Long, pageable: Pageable): Page<FeeDiscountResponseDTO> {
-        return feeDiscountDetailRepository.getLstFeeDiscountByRegisterId(registerId, pageable)
+        return feeDiscountRepository.getLstFeeDiscountByRegisterId(registerId, pageable)
     }
 
     fun getLstRegisterServiceByRegisterId(registerId: Long): List<RegisterServiceDTO> {
@@ -96,46 +105,57 @@ class FeeDiscountService(
     }
 
     @Transactional
-    fun saveLstFeeDiscount(lstDTO: List<RegisterServiceRequestDTO>?): Long {
+    fun saveLstFeeDiscount(request: DiscountRequest?): Long {
         try {
             val siteCode = "PD.AA"
             val tableName = "hms_fee_discount"
             val code = hmsFeeGenerateSeqService.generateCodeByTableName(siteCode, tableName)
-            if (!lstDTO.isNullOrEmpty()) {
-                val feeDiscountList = lstDTO.map { dto ->
-                    val entity = HmsFeeDiscount().apply {
-                        id = null
-                        employeeId = null // TODO
-                        siteId = null     // TODO
-                        discountRef = dto.discountRef
-                        discountRefNo = dto.discountRefNo
-                        discountNo = code
-                        feeReturnTime = LocalDateTime.now()
-                        discountTotal = dto.discountAmount?.let { BigDecimal.valueOf(it) }
-                    }
-                    modelMapper.map(dto, entity)
-                    entity
+            if (request != null) {
+                val feeDiscount = HmsFeeDiscount().apply {
+                    id = null
+                    employeeId = requestUtils.getUserId()
+                    siteId = requestUtils.getSiteId()
+                    discountRef = request.discountDTO?.discountRef
+                    discountRefNo = request.discountDTO?.discountRefNo
+                    discountNo = code
+                    feeDiscountTime = LocalDateTime.now()
+                    discountTotal = request.discountDTO?.discountAmount
+                    discountMethod = request.discountDTO?.discountMethod
+                    discountReason = request.discountDTO?.discountReason
+                    discountType = request.discountDTO?.discountType
+                    description = request.discountDTO?.description
+                    patientId = request.discountDTO?.patientId
+                    registerId = request.discountDTO?.registerId
                 }
 
-                val savedFeeDiscounts = feeDiscountRepository.saveAll(feeDiscountList)
+                feeDiscountRepository.save(feeDiscount)
 
-                val feeDiscountDetailList =
-                    savedFeeDiscounts.mapIndexed<HmsFeeDiscount, HmsFeeDiscountDetail> { index, saved ->
-                        val dto = lstDTO[index]
-                        val discountAmount = dto.discountAmount?.let { BigDecimal.valueOf(it) } ?: BigDecimal.ZERO
-
+                if (feeDiscount.id != null && !request.lstServiceDTO.isNullOrEmpty()) {
+                    val discountDetails = request.lstServiceDTO.map { dto ->
                         HmsFeeDiscountDetail().apply {
                             id = null
-                            discountId = saved.id
-                            discountNo = saved.discountNo
+                            discountId = feeDiscount.id
+                            discountNo = feeDiscount.discountNo
                             discountItem = dto.registerServiceId
-                            discount = discountAmount
-                            costBefore = dto.intoMoney?.let { BigDecimal.valueOf(it) } ?: BigDecimal.ZERO
-                            costAfter = dto.realRevenue?.let { BigDecimal.valueOf(it) } ?: BigDecimal.ZERO
+                            discount = dto.discountAmount?.let { BigDecimal.valueOf(it) }
+                            costBefore = dto.intoMoney?.let { BigDecimal.valueOf(it) }
+                            costAfter = dto.realRevenue?.let { BigDecimal.valueOf(it) }
                         }
                     }
+                    feeDiscountDetailRepository.saveAll(discountDetails)
 
-                feeDiscountDetailRepository.saveAll(feeDiscountDetailList)
+                }
+                if ((request.discountDTO?.discountReason?.toInt() == 1) && request.discountDTO.discountRef != null) {
+                    val mapped = VoucherSerialFeignResponse(
+                        id = request.discountDTO.discountRef,
+                        used = true,
+                        refDoc = request.discountDTO.registerId,
+                        customerId = request.discountDTO.patientId,
+                        date = LocalDateTime.now(),
+                    )
+
+                    customerClient.updateVoucherSerial(mapped)
+                }
             }
 
             return 1;
@@ -144,6 +164,55 @@ class FeeDiscountService(
             throw e
         }
     }
+//    @Transactional
+//    fun saveLstFeeDiscount(lstDTO: List<RegisterServiceRequestDTO>?): Long {
+//        try {
+//            val siteCode = "PD.AA"
+//            val tableName = "hms_fee_discount"
+//            val code = hmsFeeGenerateSeqService.generateCodeByTableName(siteCode, tableName)
+//            if (!lstDTO.isNullOrEmpty()) {
+//                val feeDiscountList = lstDTO.map { dto ->
+//                    val entity = HmsFeeDiscount().apply {
+//                        id = null
+//                        employeeId = null
+//                        siteId = null
+//                        discountRef = dto.discountRef
+//                        discountRefNo = dto.discountRefNo
+//                        discountNo = code
+//                        feeReturnTime = LocalDateTime.now()
+//                        discountTotal = dto.discountAmount?.let { BigDecimal.valueOf(it) }
+//                    }
+//                    modelMapper.map(dto, entity)
+//                    entity
+//                }
+//
+//                val savedFeeDiscounts = feeDiscountRepository.saveAll(feeDiscountList)
+//
+//                val feeDiscountDetailList =
+//                    savedFeeDiscounts.mapIndexed<HmsFeeDiscount, HmsFeeDiscountDetail> { index, saved ->
+//                        val dto = lstDTO[index]
+//                        val discountAmount = dto.discountAmount?.let { BigDecimal.valueOf(it) } ?: BigDecimal.ZERO
+//
+//                        HmsFeeDiscountDetail().apply {
+//                            id = null
+//                            discountId = saved.id
+//                            discountNo = saved.discountNo
+//                            discountItem = dto.registerServiceId
+//                            discount = discountAmount
+//                            costBefore = dto.intoMoney?.let { BigDecimal.valueOf(it) } ?: BigDecimal.ZERO
+//                            costAfter = dto.realRevenue?.let { BigDecimal.valueOf(it) } ?: BigDecimal.ZERO
+//                        }
+//                    }
+//
+//                feeDiscountDetailRepository.saveAll(feeDiscountDetailList)
+//            }
+//
+//            return 1;
+//        } catch (e: Exception) {
+//            logger.error("Lỗi khi tạo phiếu miễn giảm theo hình thức tỷ lệ: ", e)
+//            throw e
+//        }
+//    }
 
     fun getLstRegisterPolicyByRegisterId(registerId: Long): List<RegisterPolicyResponse> {
         return feeDiscountRepository.getLstRegisterPolicyByRegisterId(registerId)

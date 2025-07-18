@@ -2,6 +2,7 @@ package vn.vietlife.paymentservice.business.payment.dto.response
 
 import java.math.BigDecimal
 import java.time.LocalDate
+import java.time.LocalDateTime
 
 interface FeeResponse {
     val feeId: Long?
@@ -40,4 +41,21 @@ interface RegisterCompletePaymentSearchDataModel {
     val feeType: Long?
     val feeStatus: Long?
     val feeEmp: Long?
+}
+
+interface RegisterResponse {
+    var id: Long?
+    var siteId: Long?
+    var code: String?
+    var patientId: Long?
+    var registerType: Long?
+    var requestType: Long?
+}
+
+interface FeeDiscountRes {
+    var discountNo: String?
+    var discountReason: Int?
+    var discountRef: Long?
+    var discountRefNo: String?
+
 }

@@ -5,16 +5,17 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 
 interface FeeDiscountResponseDTO {
-    var patientDiscountDetailId: String?
+    var discountNo: String?
     var discountReason: Long?
     var discountRefNo: String?
     var discountMethod: Long?
     var discountTotal: BigDecimal?
     var discountType: Long?
-    var costBefore: BigDecimal?
     var description: String?
-    var employeeId: Long?
-    var feeReturnTime: LocalDateTime?
+    var employee: String?
+    var feeDiscountTime: LocalDateTime?
+    var discountId: Long?
+    var lstDiscountItem: List<Long>?
 }
 
 interface RegisterServiceDTO {
