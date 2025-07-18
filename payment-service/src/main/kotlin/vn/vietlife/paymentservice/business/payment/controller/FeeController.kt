@@ -67,4 +67,9 @@ class FeeController(
     fun getRegisterServiceByServiceComBoCustomer(@PathVariable patientId: Long, pageable: Pageable): BaseResponse {
         return BaseResponse(feeService.getRegisterServiceByServiceComBoCustomer(patientId, pageable))
     }
+
+    @GetMapping("/patient-histories")
+    fun getPaymentByPatientId(@RequestParam patientId: Long, pageable: Pageable): BaseResponse {
+        return BaseResponse(feeService.getAllPaymentByPatientId(patientId, pageable))
+    }
 }

@@ -11,7 +11,8 @@ COPY payment-service/build.gradle.kts ./payment-service/
 RUN gradle :payment-service:dependencies --no-daemon
 
 # Now copy the rest of the source code
-COPY . .
+COPY payment-service ./payment-service
+COPY libraries ./libraries
 
 # Build the bootJar
 RUN gradle :payment-service:bootJar --info --no-daemon

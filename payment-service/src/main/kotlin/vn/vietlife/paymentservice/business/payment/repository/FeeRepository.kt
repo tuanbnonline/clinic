@@ -7,11 +7,7 @@ import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import vn.vietlife.paymentservice.business.payment.dto.request.RegisterCompletePaymentSearchModel
 import vn.vietlife.paymentservice.business.payment.dto.request.TransactionHistorySearchModel
-import vn.vietlife.paymentservice.business.payment.dto.response.FeeResponse
-import vn.vietlife.paymentservice.business.payment.dto.response.FeeResponseSearchDataModel
-import vn.vietlife.paymentservice.business.payment.dto.response.RegisterCompletePaymentSearchDataModel
-import vn.vietlife.paymentservice.business.payment.dto.response.RegisterResponse
-import vn.vietlife.paymentservice.business.payment.dto.response.RegisterServiceResponse
+import vn.vietlife.paymentservice.business.payment.dto.response.*
 import vn.vietlife.paymentservice.business.payment.entity.Fee
 import java.util.*
 
@@ -572,5 +568,30 @@ WHERE rs.patient_id = :patientId
     )
     fun findRegisterById(registerId: Long?): RegisterResponse
 
+
+    fun findServiceComboDetailByPId(patientId: Long, pageable: Pageable): Page<RegisterServiceResponse>
+
+    @Query(
+        """
+        select  fd.*,
+                scc.name as feeItemName,
+                f.id as feeId,
+                f.fee_type as feeType,
+                f.fee_number as feeNumber,
+                f.fee_payment_date as feePaymentDate,
+                f.fee_payment_time as feePaymentTime,
+                f.fee_payment as feePayment,
+                f.vat_number as vatNumber,
+                s.name as siteName,
+                e.full_name as empOrderName
+        from hms_fee_detail fd 
+            join hms_fee f on fd.fee_id = f.id and f.pid = :patientId
+            left join system.sys_service_combo scc on fd.fee_item_id = scc.id
+            left join system.sys_site s on fd.site_id =s.id and s.is_deleted = false and s.is_active = true
+            left join system.sys_employee e on fd.emp_order_id = e.id and s.is_deleted = false and s.is_active = true
+        where fd.is_active = true and fd.is_deleted = false
+    """, nativeQuery = true
+    )
+    fun getAllPaymentByPatientId(patientId: Long, pageable: Pageable): Page<PaymentDetailHistoriesProject>
 
 }

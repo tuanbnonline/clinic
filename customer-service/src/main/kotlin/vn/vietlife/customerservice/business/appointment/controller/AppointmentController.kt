@@ -59,5 +59,9 @@ class AppointmentController(
         return BaseResponse(appointmentService.assignRegisterToAppointmentAndComplete(id, registerId))
     }
 
+    @GetMapping("/patient-histories")
+    fun getAppointmentByPatientId(@RequestParam patientId: Long, pageable: Pageable): BaseResponse {
+        return BaseResponse(appointmentService.getAllAppointmentByPatientId(patientId, pageable))
+    }
 
 }

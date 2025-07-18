@@ -99,4 +99,19 @@ interface PharmaRepository : ICategoryHasCodeRepository<Pharma> {
         @Param("isActive") isActive: Boolean = true,
         @Param("isDeleted") isDeleted: Boolean = false,
     ): Boolean
+
+    @Query(
+        """
+        select m
+        from Pharma m
+        where (coalesce(:#{#search.keyword},null) is null or (
+                lower(m.code) like concat('%',lower(:#{#search.keyword}),'%') 
+            or lower(m.name) like concat('%',lower(:#{#search.keyword}),'%') 
+            ))
+        and (coalesce(:#{#search.id},null) is null or m.id = :#{#search.id})
+        and (coalesce(:#{#search.pharmaTypeId},null) is null or m.pharmaType = :#{#search.pharmaTypeId})
+        and m.isDeleted = false
+    """
+    )
+    fun searchSimple(search: SearchPharmaRequestDTO, pageable: Pageable): Page<Pharma>
 }

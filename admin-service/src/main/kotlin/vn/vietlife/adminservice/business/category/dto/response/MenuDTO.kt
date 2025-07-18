@@ -1,7 +1,9 @@
 package vn.vietlife.adminservice.business.category.dto.response
 
+import vn.vietlife.adminservice.business.auth.entity.Permission
 import vn.vietlife.adminservice.business.category.entity.Menu
-import vn.vietlife.adminservice.business.category.entity.Permission
+import vn.vietlife.adminservice.business.category.entity.MenuGroup
+import vn.vietlife.utils.feign.dto.response.MenuFeignResponse
 
 data class MenuDTO(
     var id: Long? = null,
@@ -10,26 +12,54 @@ data class MenuDTO(
     var description: String? = null,
     var isActive: Boolean? = true,
     var orderNum: Int? = 0,
+    var menuGroupId: Long? = null,
     var parentId: Long? = null,
     var icon: String? = null,
     var path: String? = null,
     var treePath: String? = null,
+    val permissionId: Long? = null,
 
+    var menuGroupOrder: Int? = null,
+    var menuGroupName: String? = null,
     var parentName: String? = null,
-    var requiredPermission: String? = null,
+    var permissionCode: String? = null,
+    var permissionName: String? = null,
 ) {
-    constructor(menu: Menu, parentMenu: Menu?, permission: Permission?) : this(
+    constructor(menu: Menu, menuGroup: MenuGroup?, parentMenu: Menu?, permission: Permission?) : this(
         id = menu.id,
         code = menu.code,
         name = menu.name,
         description = menu.description,
         isActive = menu.isActive,
         orderNum = menu.orderNum,
+        menuGroupId = menu.menuGroupId,
         parentId = menu.parentId,
         icon = menu.icon,
         path = menu.path,
         treePath = menu.treePath,
+        permissionId = menu.permissionId,
+        menuGroupOrder = menuGroup?.orderNum,
+        menuGroupName = menuGroup?.name,
         parentName = parentMenu?.name,
-        requiredPermission = permission?.name,
+        permissionCode = permission?.code,
+        permissionName = permission?.name,
     )
+
+    fun toMenuFeignResponse(): MenuFeignResponse {
+        return MenuFeignResponse(
+            id = id,
+            code = code,
+            name = name,
+            orderNum = orderNum,
+            menuGroupId = menuGroupId,
+            parentId = parentId,
+            icon = icon,
+            path = path,
+            permissionId = permissionId,
+            menuGroupOrder = menuGroupOrder,
+            menuGroupName = menuGroupName,
+            permissionCode = permissionCode,
+            permissionName = permissionName,
+        )
+    }
 }

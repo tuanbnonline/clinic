@@ -1,5 +1,8 @@
 package vn.vietlife.adminservice.business.category.entity
 
+import vn.vietlife.adminservice.business.auth.entity.Permission
+import vn.vietlife.adminservice.business.auth.entity.Resource
+import vn.vietlife.adminservice.business.auth.entity.Role
 import vn.vietlife.adminservice.business.protocol.entity.*
 import kotlin.reflect.KClass
 
@@ -68,6 +71,7 @@ enum class CategoryType(val categoryClass: KClass<out ICategory>) {
 
     GUIDELINE(Guideline::class),
     MENU(Menu::class),
+    MENU_GROUP(MenuGroup::class),
     PERMISSION(Permission::class),
     ACTION(Action::class),
     RESOURCE(Resource::class),

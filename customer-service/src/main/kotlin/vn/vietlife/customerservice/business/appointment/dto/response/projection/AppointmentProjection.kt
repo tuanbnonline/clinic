@@ -6,7 +6,7 @@ import java.time.LocalDateTime
 /**
  * DTO for {@link vn.vietlife.customerservice.business.appointment.entity.Appointment}
  */
-interface AppointmentProjectionDTO {
+interface AppointmentProjection {
     fun getCreatedAt(): LocalDateTime?
     fun getCreatedBy(): Long?
     fun getLastUpdatedAt(): LocalDateTime?
@@ -41,4 +41,6 @@ interface AppointmentProjectionDTO {
     fun getIsActive(): Boolean?
     fun getIsDeleted(): Boolean?
     fun getServiceDoctor(): String?
+    fun getAppointmentResult(): Boolean?
+    fun getDoctorNames(): String?
 }

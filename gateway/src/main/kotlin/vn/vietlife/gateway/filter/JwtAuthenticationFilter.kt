@@ -44,8 +44,8 @@ class JwtAuthenticationFilter(
 
             val claims = jwtService.parseToken(token)
             val userId = claims.subject
-            val siteId = claims.get("siteId").toString()
-            val username = claims.get("username").toString()
+            val siteId = claims["siteId"].toString()
+            val username = claims["username"].toString()
 
             val mutatedRequest = exchange.request.mutate()
                 .header("X-User-Id", userId)

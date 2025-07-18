@@ -10,7 +10,7 @@ import vn.vietlife.customerservice.business.appointment.dto.request.AppointmentR
 import vn.vietlife.customerservice.business.appointment.dto.request.SearchAppointmentRequestDTO
 import vn.vietlife.customerservice.business.appointment.dto.response.AppointmentDTO
 import vn.vietlife.customerservice.business.appointment.dto.response.AppointmentDetailDTO
-import vn.vietlife.customerservice.business.appointment.dto.response.projection.AppointmentProjectionDTO
+import vn.vietlife.customerservice.business.appointment.dto.response.projection.AppointmentProjection
 import vn.vietlife.customerservice.business.appointment.entity.Appointment
 import vn.vietlife.customerservice.business.appointment.entity.AppointmentDetail
 import vn.vietlife.customerservice.business.appointment.entity.AppointmentStatus
@@ -27,7 +27,7 @@ class AppointmentService(
     private val numberService: NumberService,
 ) {
 
-    fun search(search: SearchAppointmentRequestDTO, pageable: Pageable): Page<AppointmentProjectionDTO> {
+    fun search(search: SearchAppointmentRequestDTO, pageable: Pageable): Page<AppointmentProjection> {
         return appointmentRepository.search(search, pageable)
     }
 
@@ -105,6 +105,10 @@ class AppointmentService(
             this.status = AppointmentStatus.COMPLETED
             appointmentRepository.save(this)
         }
+    }
+
+    fun getAllAppointmentByPatientId(patientId: Long, pageable: Pageable): Page<AppointmentProjection> {
+        return appointmentRepository.getAppointmentByCustomerId(patientId, pageable)
     }
 
 }

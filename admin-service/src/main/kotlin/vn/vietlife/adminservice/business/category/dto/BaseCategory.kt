@@ -17,6 +17,9 @@ class BaseCategory(
 
     //Service
     val serviceGroupId: Long? = null,
+
+    val icon: String? = null,
+    val path: String? = null,
 ) {
     constructor(category: Category) : this(
         id = category.id,

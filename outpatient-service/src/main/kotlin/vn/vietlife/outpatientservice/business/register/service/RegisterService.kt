@@ -14,6 +14,8 @@ import vn.vietlife.outpatientservice.business.register.dto.request.RegisterVital
 import vn.vietlife.outpatientservice.business.register.dto.response.RegisterDetailResponse
 import vn.vietlife.outpatientservice.business.register.dto.response.RegisterProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.RegisterVitalSignResponse
+import vn.vietlife.outpatientservice.business.register.dto.response.projection.RegisterHistoryProjection
+import vn.vietlife.outpatientservice.business.register.dto.response.projection.SummaryPatientProjection
 import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterPolicyEntity
 import vn.vietlife.outpatientservice.business.register.entity.SeqGenerateTableEntity
@@ -74,7 +76,7 @@ class RegisterService(
         //Save register
         registerPolicyService.saveAllWithRegisterId(
             registerId = registerEntity.id!!,
-            (dto.combos + dto.vouchers + dto.memberCards + dto.promotions).map {
+            (dto.combos + dto.vouchers + dto.memberCards + dto.promotions + dto.pricePolicies).map {
                 modelMapper.map(it, RegisterPolicyEntity::class.java)
             }
         )
@@ -117,7 +119,7 @@ class RegisterService(
         //Luu chuong trinh khuyen mai, voucher,the,...
         registerPolicyService.saveAllWithRegisterId(
             registerId = registerEntity.id!!,
-            (dto.combos + dto.vouchers + dto.memberCards + dto.promotions).map {
+            (dto.combos + dto.vouchers + dto.memberCards + dto.promotions + dto.pricePolicies).map {
                 modelMapper.map(it, RegisterPolicyEntity::class.java)
             }
         )
@@ -155,7 +157,7 @@ class RegisterService(
     private fun generateCode(index: SeqGenerateTableEntity): String {
         val now = LocalDate.now()
         val siteCode = "AA"
-        val fixCode = "TN"
+        val fixCode = "HS"
         val dateCode = now.format(DateTimeFormatter.ofPattern("yyMMdd"))
         val seq = index
         val current = index.toString().padStart(4, '0')
@@ -175,9 +177,6 @@ class RegisterService(
         val patient = patientService.findById(register.patientId!!).apply {
             modelMapper.map(this, rs.primary)
         }
-
-        val relative = patientRelativesService.findByPatientId(register.patientId!!)
-
         rs.moreInfo?.apply {
             //Bo sung
             idDocType = patient.idDocType
@@ -193,14 +192,6 @@ class RegisterService(
             careerId = patient.careerId
             workPlaceAddress = patient.workPlaceAddress
 
-
-            relFullName = relative?.fullName
-            relDateOfBirth = relative?.dateOfBirth
-            relGender = relative?.gender
-            relRelation = relative?.relation
-            relPhoneNumber = relative?.phoneNumber
-            relWorkPlaceAddress = relative?.workPlaceAddress
-            relFullAddress = relative?.fullAddress
             //Tiep don
             registerDate = register.registerDate
             registerType = register.registerType
@@ -228,6 +219,7 @@ class RegisterService(
                 it.getVoucherId() != null -> rs.vouchers.add(it)
                 it.getMemberCardId() != null -> rs.memberCards.add(it)
                 it.getPromotionId() != null -> rs.promotions.add(it)
+                it.getPricePolicyId() != null -> rs.pricePolicies.add(it)
             }
         }
         rs.canUpdateRegisterService = checkCanUpdateRegisterService(register)
@@ -268,4 +260,12 @@ class RegisterService(
 
     fun findRegisterStandaloneService(registerCode: String) =
         registerRepository.findRegisterStandaloneService(registerCode)
+
+    fun getAllRegisterByPatientId(patientId: Long, pageable: Pageable): Page<RegisterHistoryProjection> {
+        return registerRepository.getAllRegisterByPatientId(patientId, pageable)
+    }
+
+    fun getSummaryByPatientId(patientId: Long): SummaryPatientProjection {
+        return registerRepository.getSummaryByPatientId(patientId)
+    }
 }
