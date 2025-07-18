@@ -17,4 +17,9 @@ class RegisterPolicyController(
     fun search(searchModel: SearchRegisterPoliciesRequest): BaseResponse {
         return BaseResponse(registerPolicyService.search(searchModel))
     }
+
+    @GetMapping("/search-details")
+    fun searchDetails(searchModel: SearchRegisterPoliciesRequest): BaseResponse {
+        return BaseResponse(registerPolicyService.searchDetails(searchModel))
+    }
 }
