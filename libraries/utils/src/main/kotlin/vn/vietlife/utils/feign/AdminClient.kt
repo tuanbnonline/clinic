@@ -62,10 +62,6 @@ interface AdminClient {
         @ModelAttribute serviceIds: List<Long>
     ): FeignResponse<List<ServiceFeignResponse>>
 
-    @GetMapping("/api/v1/category/search")
-    fun searchCategory(
-        @ModelAttribute searchModel: Map<String, Any>
-    ): FeignResponse<Map<String, Any?>>
 
     @GetMapping("/api/v1/service-parameters")
     fun getAllServiceParameterByServiceIdIn(

@@ -17,6 +17,7 @@ import vn.vietlife.authservice.payload.response.LoginValidateResponse
 import vn.vietlife.authservice.security.JwtService
 import vn.vietlife.authservice.security.RestAuthenticationToken
 import vn.vietlife.authservice.utils.WebUtils
+import vn.vietlife.utils.feign.AdminClient
 import java.time.LocalDateTime
 
 @Service
@@ -26,6 +27,7 @@ class AuthenticateService(
     private val userSessionService: UserSessionService,
     private val authenticationManager: AuthenticationManager,
     private val jwtService: JwtService,
+    private val adminClient: AdminClient,
 
     @Value("\${jwt.refreshExpirationMilliseconds}") private val refreshExpirationMs: Long
 ) {
@@ -61,7 +63,13 @@ class AuthenticateService(
         val userSession = UserSession(userDetails, refreshToken, refreshExpirationMs, request)
         userSessionService.saveUserSession(userSession)
 
-        return LoginResponse(accessToken, refreshToken)
+        val userSiteMenus = adminClient.getUserMenu(userSession.userId, loginRequest.siteId!!).data
+        return LoginResponse(
+            accessToken,
+            refreshToken,
+            userDetails.toUserLoginResponse(userSiteMenus),
+            userSiteMenus?.menus
+        )
     }
 
     fun logout(logoutRequest: LogoutRequest, accessToken: String) {
@@ -90,14 +98,27 @@ class AuthenticateService(
         userSessionService.saveUserSession(userSession)
 
         val userDetails = userService.findUserDetail(userSession.userId)
-        val newRefreshToken = jwtService.generateRefreshToken(userDetails as AuthenticatedUserDetails)
+        val claimsRefreshToken = jwtService.parseToken(refreshTokenRequest.refreshToken)
+        val userSiteId = (claimsRefreshToken["siteId"] as Int?)?.toLong()
+        (userDetails as AuthenticatedUserDetails).apply {
+            siteId = userSiteId
+            departmentId = (claimsRefreshToken["departmentId"] as Int?)?.toLong()
+        }
+        val newRefreshToken = jwtService.generateRefreshToken(userDetails)
 
         val newSession = UserSession(userSession, newRefreshToken, refreshExpirationMs)
         userSessionService.saveUserSession(newSession)
 
         val newAccessToken = jwtService.generateAccessToken(userDetails)
 
-        return LoginResponse(newAccessToken, newRefreshToken)
+        val userSiteMenus = adminClient.getUserMenu(userSession.userId, userSiteId!!).data
+
+        return LoginResponse(
+            newAccessToken,
+            newRefreshToken,
+            userDetails.toUserLoginResponse(userSiteMenus),
+            userSiteMenus?.menus
+        )
     }
 
     private fun validateUserSession(userSession: UserSession, request: HttpServletRequest) {

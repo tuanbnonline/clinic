@@ -11,7 +11,8 @@ COPY customer-service/build.gradle.kts ./customer-service/
 RUN gradle :customer-service:dependencies --no-daemon
 
 # Now copy the rest of the source code
-COPY . .
+COPY customer-service ./customer-service
+COPY libraries ./libraries
 
 # Build the bootJar
 RUN gradle :customer-service:bootJar --info --no-daemon

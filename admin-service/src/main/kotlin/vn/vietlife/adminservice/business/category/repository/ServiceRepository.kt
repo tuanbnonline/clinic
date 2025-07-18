@@ -73,11 +73,13 @@ interface ServiceRepository : ICategoryHasCodeRepository<Service> {
 
     fun findBySpecialityAndIsDeletedFalseAndIsActiveTrue(specialityId: Long): List<Service>
 
-    @Query("""
+    @Query(
+        """
         SELECT s.code
         FROM Service s
         WHERE s.code LIKE CONCAT(:code, '%') AND s.isDeleted = false
-    """)
+    """
+    )
     fun findExistCodeLike(code: String): List<String>
 
     @Query(
@@ -107,5 +109,5 @@ interface ServiceRepository : ICategoryHasCodeRepository<Service> {
     )
     fun getExaminationServices(examinationCode: String): List<ServiceDTO>
 
-    fun findAllByIdIn(ids: List<Long>): List<ServiceDTO>
+    fun findAllByIdIn(ids: List<Long>): List<Service>
 }

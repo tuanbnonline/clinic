@@ -6,8 +6,12 @@ import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.request.SearchEmployeeRequestDTO
+import vn.vietlife.adminservice.business.category.dto.response.CollaboratingDoctorProjection
 import vn.vietlife.adminservice.business.category.dto.response.EmployeeDTO
+import vn.vietlife.adminservice.business.category.dto.response.EmployeeProjection
 import vn.vietlife.adminservice.business.category.entity.Employee
+import vn.vietlife.core.constant.user.UserStatus
+import vn.vietlife.core.constant.FixedCategoryCode
 
 @Repository
 interface EmployeeRepository : ICategoryHasCodeRepository<Employee> {
@@ -18,31 +22,101 @@ interface EmployeeRepository : ICategoryHasCodeRepository<Employee> {
             e,c1.name,s.name,p.name,c2.name,c3.name,c4.name,c5.name
         ) 
         from Employee e
-            left join Category c1 on e.genderId = c1.id and c1.isActive = true and c1.isDeleted = false
-            left join Site s on e.siteId = s.id and s.isActive = true and s.isDeleted = false
-            left join Department p on e.departmentId = p.id and p.isActive=true and p.isDeleted = false
-            left join Category c2 on e.positionId = c2.id and c2.isActive=true and c2.isDeleted = false
-            left join Category c3 on e.educationLevelId = c3.id and c3.isActive=true and c3.isDeleted = false
-            left join Category c4 on e.hrGroupId = c4.id and c4.isActive=true and c4.isDeleted = false
-            left join Category c5 on e.hrStatusId = c5.id and c5.isActive=true and c5.isDeleted = false
+            left join Category c1 ON e.genderId = c1.id AND c1.isActive = true AND c1.isDeleted = false
+            left join Site s ON e.siteId = s.id AND s.isActive = true AND s.isDeleted = false
+            left join Department p ON e.departmentId = p.id AND p.isActive=true AND p.isDeleted = false
+            left join Category c2 ON e.positionId = c2.id AND c2.isActive=true AND c2.isDeleted = false
+            left join Category c3 ON e.educationLevelId = c3.id AND c3.isActive=true AND c3.isDeleted = false
+            left join Category c4 ON e.hrGroupId = c4.id AND c4.isActive=true AND c4.isDeleted = false
+            left join Category c5 ON e.hrStatusId = c5.id AND c5.isActive=true AND c5.isDeleted = false
         where (coalesce(:#{#searchModel.name},null) is null or lower(e.fullName) like concat('%',lower(:#{#searchModel.fullName}),'%'))
-        and (coalesce(:#{#searchModel.code},null) is null or lower(e.code) like concat('%',lower(:#{#searchModel.code}),'%'))
-        and e.isDeleted = false
+        AND (coalesce(:#{#searchModel.code},null) is null or lower(e.code) like concat('%',lower(:#{#searchModel.code}),'%'))
+        AND e.isDeleted = false
     """
     )
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<EmployeeDTO>
 
+    @Query(
+        """
+        select e.*,u.id as userId
+        from system.sys_employee e
+            left join system.sys_category c1 on c1.id = e.hr_group_id and c1.is_active = true and c1.is_deleted = false
+            left join system.sys_user u on e.id = u.employee_id and u.status= cast(:userStatus as system.user_status) and u.is_deleted = false
+        where (coalesce(:#{#search.fullName},null) is null or lower(e.full_name) like concat('%',lower(:#{#search.fullName}),'%'))
+        and (coalesce(:#{#search.isActive},null) is null or e.is_active=:#{#search.isActive})
+        and (coalesce(:#{#search.hrGroupCode},null) is null or c1.code=:#{#search.hrGroupCode})
+        and e.is_deleted = false
+    """, nativeQuery = true
+    )
+    fun search(
+        search: SearchEmployeeRequestDTO,
+        pageable: Pageable,
+        userStatus: String = UserStatus.ACTIVE.name
+    ): Page<EmployeeProjection>
 
     @Query(
         """
-        select e
-        from Employee e
-            left join Category c1 on c1.id = e.hrGroupId and c1.isActive = true and c1.isDeleted = false
-        where (coalesce(:#{#search.fullName},null) is null or lower(e.fullName) like concat('%',lower(:#{#search.fullName}),'%'))
-        and (coalesce(:#{#search.isActive},null) is null or e.isActive=:#{#search.isActive})
-        and (coalesce(:#{#search.hrGroupCode},null) is null or c1.code=:#{#search.hrGroupCode})
-        and e.isDeleted = false
+        SELECT new vn.vietlife.adminservice.business.category.dto.response.EmployeeDTO(
+            e, s, d, g, p, el, hg, hs
+        ) 
+        FROM Employee e
+            LEFT JOIN Site s ON e.siteId = s.id AND s.isActive = true AND s.isDeleted = false
+            LEFT JOIN Department d ON e.departmentId = d.id AND d.isActive = true AND d.isDeleted = false
+            LEFT JOIN Category g ON e.genderId = g.id AND g.isActive = true AND g.isDeleted = false
+            LEFT JOIN Category p ON e.positionId = p.id AND p.isActive = true AND p.isDeleted = false
+            LEFT JOIN Category el ON e.educationLevelId = el.id AND el.isActive = true AND el.isDeleted = false
+            LEFT JOIN Category hg ON e.hrGroupId = hg.id AND hg.isActive=true AND hg.isDeleted = false
+            LEFT JOIN Category hs ON e.hrStatusId = hs.id AND hs.isActive=true AND hs.isDeleted = false
+        WHERE e.isDeleted = false AND e.id = :employeeId
     """
     )
-    fun search(search: SearchEmployeeRequestDTO, pageable: Pageable): Page<Employee>
+    fun findByEmployeeId(employeeId: Long): EmployeeDTO?
+
+    @Query(
+        """
+        SELECT e.id               AS employeeId,
+               e.code             AS employeeCode,
+               e.full_name        AS employeeName,
+               e.date_of_birth    AS dateOfBirth,
+               e.gender_id        AS genderId,
+               c.name             AS genderName,
+               e.department_id    AS departmentId,
+               d.name             AS departmentName,
+               e.site_id          AS siteId,
+               s.name             AS siteName,
+               e.phone            AS phone,
+               e.email_work       AS email,
+               e.date_of_work     AS dateOfWork,
+               e.end_date_of_work AS endDateOfWork,
+               sale.id            AS saleId,
+               sale.full_name     AS saleName
+        FROM sys_employee e
+                 JOIN sys_category hrGroup
+                      ON e.hr_group_id = hrGroup.id AND hrGroup.is_deleted = false AND hrGroup.is_active = true
+                 LEFT JOIN sys_category c ON e.gender_id = c.id AND c.is_deleted = false AND c.is_active = true
+                 LEFT JOIN sys_department d ON e.department_id = d.id AND d.is_deleted = false AND d.is_active = true
+                 LEFT JOIN sys_site s ON e.site_id = s.id AND s.is_deleted = false AND s.is_active = true
+                 LEFT JOIN LATERAL (
+            SELECT emp.*
+            FROM sys_employee emp
+                     JOIN sys_employee_partner_sale eps ON emp.id = eps.employee_id
+            WHERE eps.partner_id = e.id
+              AND eps.is_deleted = false
+              AND eps.is_active = true
+            ORDER BY eps.start_date DESC
+            LIMIT 1
+            ) sale ON true
+        WHERE hrGroup.code = :hrGroupCode
+          AND e.code ILIKE :code
+          AND e.full_name ILIKE :name
+          AND e.is_deleted = false
+          AND e.is_active = true
+    """, nativeQuery = true
+    )
+    fun findCollaboratingDoctors(
+        code: String,
+        name: String,
+        pageable: Pageable,
+        hrGroupCode: String = FixedCategoryCode.HR_GROUP_COLLABORATING_CODE.code,
+    ): Page<CollaboratingDoctorProjection>
 }

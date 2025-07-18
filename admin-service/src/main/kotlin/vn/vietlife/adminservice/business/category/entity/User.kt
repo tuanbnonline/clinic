@@ -1,7 +1,10 @@
 package vn.vietlife.adminservice.business.category.entity
 
 import jakarta.persistence.*
-import vn.vietlife.adminservice.config.UserLocaleConverter
+import org.hibernate.annotations.Type
+import vn.vietlife.core.config.enum.UserLocaleEnumType
+import vn.vietlife.core.config.enum.UserStatusEnumType
+import vn.vietlife.core.config.enum.UserTypeEnumType
 import vn.vietlife.core.constant.user.UserLocale
 import vn.vietlife.core.constant.user.UserStatus
 import vn.vietlife.core.constant.user.UserType
@@ -12,16 +15,17 @@ data class User(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,
-    @Enumerated(EnumType.STRING)
+    @Type(UserTypeEnumType::class)
     @Column(columnDefinition = "user_type")
     val userType: UserType = UserType.USER,
     val employeeId: Long? = null,
     val userTitle: String? = null,
     val avatar: String? = null,
-    @Enumerated(EnumType.STRING)
+    @Type(UserStatusEnumType::class)
     @Column(columnDefinition = "user_status")
-    val status: UserStatus? = UserStatus.PENDING,
-    @Convert(converter = UserLocaleConverter::class)
+    var status: UserStatus? = UserStatus.PENDING,
+    @Type(UserLocaleEnumType::class)
+    @Column(columnDefinition = "user_locale")
     val locale: UserLocale? = UserLocale.VIETNAMESE
 ) {
 }

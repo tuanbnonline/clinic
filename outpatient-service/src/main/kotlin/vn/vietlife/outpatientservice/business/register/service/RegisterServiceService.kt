@@ -200,6 +200,7 @@ class RegisterServiceService(
         return registerServices.size.toLong()
     }
 
+    //LIEN KET CLS & LIS
     fun savePrescribedServices(
         registerId: Long, examId: Long?, prescribedServices: List<RegisterServiceEntity>
     ): List<RegisterServiceEntity> {

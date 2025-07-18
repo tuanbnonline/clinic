@@ -1,6 +1,6 @@
 package vn.vietlife.customerservice.business.appointment.dto.response
 
-import vn.vietlife.customerservice.business.appointment.dto.response.projection.AppointmentProjectionDTO
+import vn.vietlife.customerservice.business.appointment.dto.response.projection.AppointmentProjection
 import vn.vietlife.customerservice.business.appointment.entity.Appointment
 import vn.vietlife.customerservice.business.appointment.entity.AppointmentStatus
 import java.io.Serializable
@@ -78,7 +78,7 @@ data class AppointmentDTO(
         isDeleted = apm.isDeleted,
     )
 
-    constructor(projection: AppointmentProjectionDTO) : this(
+    constructor(projection: AppointmentProjection) : this(
         createdAt = projection.getCreatedAt(),
         createdBy = projection.getCreatedBy(),
         lastUpdatedAt = projection.getLastUpdatedAt(),

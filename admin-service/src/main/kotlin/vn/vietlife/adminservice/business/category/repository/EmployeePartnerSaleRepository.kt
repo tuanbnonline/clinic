@@ -23,4 +23,6 @@ interface EmployeePartnerSaleRepository : ICategoryRepository<EmployeePartnerSal
     """
     )
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<EmployeePartnerSaleDTO>
+
+    fun findByPartnerIdAndIsDeletedFalseOrderByStartDate(partnerId: Long, pageable: Pageable): Page<EmployeePartnerSale>
 }

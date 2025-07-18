@@ -1,0 +1,36 @@
+# Ignore VCS
+.git
+.gitignore
+
+# Node-related
+**/node_modules
+**/npm-debug.log
+**/yarn-error.log
+
+# Angular/Frontend
+**/.angular
+**/dist
+**/.parcel-cache
+
+# Java/Gradle builds
+**/build
+**/out
+**/.gradle
+
+# IDE/Tool specific
+**/.idea
+**/.vscode
+
+# System files
+**/*.swp
+**/*.bak
+**/.DS_Store
+**/Thumbs.db
+
+# Docker infra files (unless explicitly needed)
+Dockerfile
+docker-compose.yml
+
+# Docs
+README.md
+*.md

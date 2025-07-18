@@ -19,11 +19,15 @@ data class VoucherResponse(
     var code: String? = null,
     var name: String? = null,
     var quantity: Int? = null,
+    var monthDuration: Long? = null,
     var validFrom: LocalDateTime? = null,
     var validTo: LocalDateTime? = null,
     var usageLimit: Long? = null,
     var status: VoucherStatus? = null,
     var isActive: Boolean? = null,
+    var note: String? = null,
+    var discountPercent: Double? = null,
+
     var services: List<VoucherServicesResponse> = emptyList()
 
 ) : Serializable {

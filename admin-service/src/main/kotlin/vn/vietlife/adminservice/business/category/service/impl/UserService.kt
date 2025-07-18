@@ -3,17 +3,28 @@ package vn.vietlife.adminservice.business.category.service.impl
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
+import vn.vietlife.adminservice.business.category.dto.SiteDepartmentsRoles
+import vn.vietlife.adminservice.business.category.dto.request.UserAccountRequest
 import vn.vietlife.adminservice.business.category.dto.response.UserDTO
 import vn.vietlife.adminservice.business.category.entity.User
+import vn.vietlife.adminservice.business.category.entity.UserDept
+import vn.vietlife.adminservice.business.category.entity.UserRole
 import vn.vietlife.adminservice.business.category.exception.UserNotFoundException
 import vn.vietlife.adminservice.business.category.exception.UserValidateException
+import vn.vietlife.adminservice.business.category.repository.UserDeptRepository
 import vn.vietlife.adminservice.business.category.repository.UserRepository
+import vn.vietlife.adminservice.business.category.repository.UserRoleRepository
 import vn.vietlife.core.constant.user.UserStatus
+import vn.vietlife.utils.feign.AuthClient
 import vn.vietlife.utils.string.StringFormat
 
 @Service
 class UserService(
     private val userRepository: UserRepository,
+    private val userDeptRepository: UserDeptRepository,
+    private val userRoleRepository: UserRoleRepository,
+    private val authClient: AuthClient,
 ) {
     fun search(userTitle: String?, employeeName: String?, status: UserStatus?, pageable: Pageable): Page<UserDTO> {
         val userTitleQuery = StringFormat.addWildcards(userTitle)
@@ -22,24 +33,45 @@ class UserService(
         return userRepository.search(userTitleQuery, employeeNameQuery, status?.name, pageable)
     }
 
-    fun create(user: User): User {
-        if (user.employeeId != null && userRepository.existsByEmployeeIdAndStatusNot(user.employeeId)) {
+    @Transactional
+    fun create(userAccountRequest: UserAccountRequest): User {
+        var user = userAccountRequest.toUser()
+        if (user.employeeId != null && userRepository.existsByEmployeeIdAndStatusNot(user.employeeId!!)) {
             throw UserValidateException("employeeAssigned", "Employee already assigned")
         }
-        return userRepository.save(user)
+        user = userRepository.save(user)
+
+        saveUserCredential(user.id!!, userAccountRequest)
+
+        return user
     }
 
-    fun update(userId: Long, user: User): User {
+    fun update(userId: Long, userAccountRequest: UserAccountRequest): User {
+        var user = userAccountRequest.toUser()
         val savedUser = getById(userId)
 
         if (savedUser.employeeId != user.employeeId && user.employeeId != null && userRepository.existsByEmployeeIdAndStatusNot(
-                user.employeeId
+                user.employeeId!!
             )
         ) {
             throw UserValidateException("employeeAssigned", "Employee already assigned")
         }
         user.id = userId
-        return userRepository.save(user)
+        user = userRepository.save(user)
+
+        saveUserCredential(user.id!!, userAccountRequest)
+
+        return user
+    }
+
+    private fun saveUserCredential(userId: Long, userAccountRequest: UserAccountRequest) {
+        if (userAccountRequest.username != null) {
+            if (userAccountRequest.password == null) {
+                throw UserValidateException("passwordEmpty", "Password required")
+            } else {
+                authClient.saveUserCredentials(userId, userAccountRequest.toUserCredential())
+            }
+        }
     }
 
     fun getActive(status: UserStatus?) = userRepository.findByStatus(status)
@@ -48,5 +80,55 @@ class UserService(
         return userRepository.findById(userId).orElseThrow {
             UserNotFoundException("userNotFound", "User not found")
         }
+    }
+
+    fun delete(userId: Long): User {
+        val user = getById(userId)
+        user.status = UserStatus.DELETED
+
+        return userRepository.save(user)
+    }
+
+    fun getUserSiteDepartmentsRoles(userId: Long): List<SiteDepartmentsRoles> {
+        val userDepartments = userDeptRepository.findByUserId(userId)
+        val userRoles = userRoleRepository.findByUserId(userId)
+
+        val siteDepartments = userDepartments
+            .filter { it.siteId != null && it.deptId != null }
+            .groupBy { it.siteId!! }
+            .mapValues { entry -> entry.value.mapNotNull { it.deptId } }
+
+        val siteRoles = userRoles
+            .filter { it.siteId != null && it.roleId != null }
+            .groupBy { it.siteId!! }
+            .mapValues { entry -> entry.value.mapNotNull { it.roleId } }
+
+        val siteIds = (siteDepartments.keys + siteRoles.keys).toSet()
+
+        return siteIds.map { siteId ->
+            val deptIds = siteDepartments[siteId] ?: emptyList()
+            val roleIds = siteRoles[siteId] ?: emptyList()
+            SiteDepartmentsRoles(siteId, deptIds, roleIds)
+        }
+    }
+
+    @Transactional
+    fun saveUserSiteDepartmentsRoles(userId: Long, siteDepartmentsRoles: SiteDepartmentsRoles): SiteDepartmentsRoles {
+        val siteId = siteDepartmentsRoles.siteId
+
+        val userDepartments = siteDepartmentsRoles.departmentIds.map { departmentId ->
+            UserDept(null, userId, siteId, departmentId)
+        }
+        val userRoles = siteDepartmentsRoles.roleIds.map { roleId ->
+            UserRole(null, userId, siteId, roleId)
+        }
+
+        userDeptRepository.deleteByUserIdAndSiteId(userId, siteId)
+        userRoleRepository.deleteByUserIdAndSiteId(userId, siteId)
+
+        userDeptRepository.saveAll(userDepartments)
+        userRoleRepository.saveAll(userRoles)
+
+        return siteDepartmentsRoles
     }
 }

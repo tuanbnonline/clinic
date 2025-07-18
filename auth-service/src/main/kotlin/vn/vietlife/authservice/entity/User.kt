@@ -2,9 +2,9 @@ package vn.vietlife.authservice.entity
 
 import jakarta.persistence.*
 import org.hibernate.annotations.Type
-import vn.vietlife.authservice.config.UserLocaleEnumType
-import vn.vietlife.authservice.config.UserStatusEnumType
-import vn.vietlife.authservice.config.UserTypeEnumType
+import vn.vietlife.core.config.enum.UserLocaleEnumType
+import vn.vietlife.core.config.enum.UserStatusEnumType
+import vn.vietlife.core.config.enum.UserTypeEnumType
 import vn.vietlife.core.constant.user.UserConstants
 import vn.vietlife.core.constant.user.UserLocale
 import vn.vietlife.core.constant.user.UserStatus

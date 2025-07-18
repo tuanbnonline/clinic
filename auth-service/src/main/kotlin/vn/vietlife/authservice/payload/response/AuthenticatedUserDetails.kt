@@ -8,14 +8,18 @@ import vn.vietlife.authservice.entity.UserCredential
 import vn.vietlife.core.constant.user.UserLocale
 import vn.vietlife.core.constant.user.UserStatus
 import vn.vietlife.core.constant.user.UserType
+import vn.vietlife.utils.feign.dto.response.UserSiteMenuFeignResponse
 
 class AuthenticatedUserDetails(
     val userId: Long? = null,
     val _username: String? = null,
     val _password: String? = null,
+    val fullName: String? = null,
+    val avatar: String? = null,
     val userType: UserType? = null,
     val status: UserStatus? = null,
     val locale: UserLocale? = null,
+    val employeeId: Long? = null,
     var siteId: Long? = null,
     var departmentId: Long? = null,
 ) : UserDetails {
@@ -23,9 +27,12 @@ class AuthenticatedUserDetails(
         userId = user.id,
         _username = userCredential.username,
         _password = userCredential.password,
+        fullName = user.userTitle,
+        avatar = user.avatar,
         userType = user.userType,
         status = user.status,
         locale = user.locale,
+        employeeId = user.employeeId,
         siteId = null,
         departmentId = null
     )
@@ -50,4 +57,16 @@ class AuthenticatedUserDetails(
 
     override fun isEnabled(): Boolean = status == UserStatus.ACTIVE
 
+    fun toUserLoginResponse(userMenu: UserSiteMenuFeignResponse?): UserLoginResponse {
+        return UserLoginResponse(
+            userId = userId!!,
+            username = username,
+            fullName = fullName,
+            avatar = avatar,
+            locale = locale?.value,
+            employeeId = employeeId,
+            siteId = siteId,
+            siteCode = userMenu?.siteCode,
+        )
+    }
 }

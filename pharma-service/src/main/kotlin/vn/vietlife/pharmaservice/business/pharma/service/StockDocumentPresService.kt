@@ -102,7 +102,7 @@ class StockDocumentPresService(
         )
         val patientRs = outPatientClient.createPatient(patient).data!!
         //Luu stock document
-        return stockDocumentService.create(
+        return stockDocumentService.save(
             modelMapper.map(model, StockDocument::class.java).apply {
                 this.customerId = patientRs.id
                 code = "TEMP_" + generateRandomString(5)

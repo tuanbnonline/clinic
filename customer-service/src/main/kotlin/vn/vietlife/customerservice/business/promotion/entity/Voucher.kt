@@ -26,6 +26,7 @@ class Voucher(
     var discountPercent: Double? = null,
     var docNum: String? = null,
     var issuedDate: LocalDateTime? = null,
+    var note: String? = null,
     @Transient
     var voucherSerial: List<VoucherSerial>? = null,
 ) : BaseEntity(), Cloneable {

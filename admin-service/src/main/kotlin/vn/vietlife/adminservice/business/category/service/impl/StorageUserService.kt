@@ -6,7 +6,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.adminservice.business.category.dto.request.SearchStorageUserRequest
 import vn.vietlife.adminservice.business.category.dto.request.StorageUserData
-import vn.vietlife.adminservice.business.category.dto.response.StorageUserResponse
+import vn.vietlife.adminservice.business.category.dto.response.StorageUserProjection
 import vn.vietlife.adminservice.business.category.entity.StorageUser
 import vn.vietlife.adminservice.business.category.exception.StorageUserExistsRoleException
 import vn.vietlife.adminservice.business.category.exception.StorageUserManagerRoleException
@@ -27,7 +27,7 @@ class StorageUserService(
         }
 
         if (request.storageRole == StorageRole.MANAGER &&
-            storageUserRepository.existsByStorageIdAndStorageRoleAndIsActive(storageId, StorageRole.MANAGER)
+            storageUserRepository.existsByStorageIdAndStorageRoleAndIsActiveAndIsDeleted(storageId, StorageRole.MANAGER)
         ) {
             throw StorageUserManagerRoleException("duplicateManagerRole", "Manager role already exists")
         }
@@ -77,7 +77,7 @@ class StorageUserService(
     fun searchStorageUser(
         search: SearchStorageUserRequest,
         pageable: Pageable
-    ): Page<StorageUserResponse> {
+    ): Page<StorageUserProjection> {
         return storageUserRepository.search(search, pageable)
     }
 }

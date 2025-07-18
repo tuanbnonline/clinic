@@ -2,41 +2,28 @@ package vn.vietlife.adminservice.business.category.dto.response
 
 import vn.vietlife.adminservice.business.category.entity.EmployeePartnerSale
 import java.io.Serializable
-import java.time.LocalDateTime
+import java.time.LocalDate
 
 /**
  * DTO for {@link vn.vietlife.adminservice.business.category.entity.EmployeePartnerSale}
  */
 data class EmployeePartnerSaleDTO(
-    var createdAt: LocalDateTime? = null,
-    var createdBy: Long? = null,
-    var lastUpdatedAt: LocalDateTime? = null,
-    var lastUpdatedBy: Long? = null,
     var id: Long? = null,
-    var code: String? = null,
-    var name: String? = null,
     var description: String? = null,
     var isActive: Boolean? = true,
-    var isDeleted: Boolean? = false,
-    var orderNum: Int? = 0,
     var partnerId: Long? = null,
     var partnerName: String? = null,
     var employeeId: Long? = null,
     var employeeName: String? = null,
-    var startDate: LocalDateTime? = null,
-    var endDate: LocalDateTime? = null,
+    var startDate: LocalDate? = null,
+    var endDate: LocalDate? = null,
     var facilityId: Long? = null,
     var facilityName: String? = null,
     var status: EmployeePartnerSale.Status? = null
 ) : Serializable {
     constructor(c: EmployeePartnerSale, partnerName: String?, employeeName: String?, facilityName: String?) : this(
-        createdAt = c.createdAt,
-        createdBy = c.createdBy,
-        lastUpdatedAt = c.lastUpdatedAt,
-        lastUpdatedBy = c.lastUpdatedBy,
         id = c.id,
         isActive = c.isActive,
-        isDeleted = c.isDeleted,
         partnerId = c.partnerId,
         partnerName = partnerName,
         employeeId = c.employeeId,

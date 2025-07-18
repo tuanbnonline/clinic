@@ -19,8 +19,8 @@ class MembershipSerial(
     var expireDate: LocalDate? = null,
     var status: MembershipStatus? = null,
     var isDeleted: Boolean? = false,
-
-    ) : BaseEntity()
+    var version: Long? = null,
+) : BaseEntity()
 
 enum class MembershipStatus {
     NEW,

@@ -1,6 +1,7 @@
 package vn.vietlife.pharmaservice.business.stockForecasting.controller
 
 import org.springframework.data.domain.Pageable
+import org.springframework.validation.annotation.Validated
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.pharmaservice.business.constant.ENDPOINT_PREFIX
 import vn.vietlife.pharmaservice.business.stockForecasting.dto.request.SearchForecastingRequest
@@ -24,12 +25,15 @@ class StorageForecastingController(
     }
 
     @PostMapping
-    fun createStockForecasting(@RequestBody request: StockForecastingRequest): BaseResponse {
+    fun createStockForecasting(@Validated @RequestBody request: StockForecastingRequest): BaseResponse {
         return BaseResponse(storageForecastingService.createStockForecasting(request))
     }
 
     @PutMapping("/{id}")
-    fun updateStockForecasting(@PathVariable id: Long, @RequestBody request: StockForecastingRequest): BaseResponse {
+    fun updateStockForecasting(
+        @PathVariable id: Long,
+        @Validated @RequestBody request: StockForecastingRequest
+    ): BaseResponse {
         return BaseResponse(storageForecastingService.updateStockForecasting(id, request))
     }
 
@@ -41,5 +45,10 @@ class StorageForecastingController(
     @GetMapping("/quantities")
     fun getQuantityPharma(@RequestParam pharmaId: Long, @RequestParam storageOrder: Long): BaseResponse {
         return BaseResponse(storageForecastingService.getQuantityPharma(pharmaId, storageOrder))
+    }
+
+    @GetMapping("/distribute-pharma")
+    fun getDistributedPharma(forecastingId: Long, storageOutId: Long): BaseResponse {
+        return BaseResponse(storageForecastingService.getDistributedPharma(forecastingId, storageOutId))
     }
 }

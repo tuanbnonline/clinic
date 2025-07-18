@@ -10,10 +10,10 @@ data class UserCredential(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     val id: Long? = null,
-    val userId: Long,
+    var userId: Long,
     @Column(unique = true)
-    val username: String,
-    val password: String,
+    var username: String,
+    var password: String,
     val activateToken: String? = null,
     val resetToken: String? = null,
     var lastLoginAt: LocalDateTime? = null,

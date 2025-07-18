@@ -12,6 +12,7 @@ data class RegisterDetailResponse(
     var vouchers: MutableList<RegisterPolicyProjection> = mutableListOf(),
     var memberCards: MutableList<RegisterPolicyProjection> = mutableListOf(),
     var combos: MutableList<RegisterPolicyProjection> = mutableListOf(),
+    var pricePolicies: MutableList<RegisterPolicyProjection> = mutableListOf(),
 
     var canUpdateRegisterService: Boolean? = false,
 )

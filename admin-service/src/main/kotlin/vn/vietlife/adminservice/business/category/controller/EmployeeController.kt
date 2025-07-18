@@ -2,12 +2,14 @@ package vn.vietlife.adminservice.business.category.controller
 
 import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.adminservice.business.category.dto.request.SearchEmployeeRequestDTO
 import vn.vietlife.adminservice.business.category.service.impl.EmployeeService
 import vn.vietlife.adminservice.constant.ENDPOINT_PREFIX
 import vn.vietlife.utils.payload.BaseResponse
+import vn.vietlife.utils.string.StringFormat
 
 @RestController
 @RequestMapping("$ENDPOINT_PREFIX/employees")
@@ -18,5 +20,15 @@ class EmployeeController(
     @GetMapping
     fun searchEmployees(search: SearchEmployeeRequestDTO, pageable: Pageable): BaseResponse {
         return BaseResponse(employeeService.search(search, pageable))
+    }
+
+    @GetMapping("/{employeeId}")
+    fun getById(@PathVariable employeeId: Long) = BaseResponse(employeeService.findByEmployeeId(employeeId))
+
+    @GetMapping("/collaborating-doctors")
+    fun getCollaboratingDoctors(code: String, name: String, pageable: Pageable): BaseResponse {
+        val codeQuery = StringFormat.addWildcards(code)
+        val nameQuery = StringFormat.addWildcards(name)
+        return BaseResponse(employeeService.getCollaboratingDoctors(codeQuery, nameQuery, pageable))
     }
 }

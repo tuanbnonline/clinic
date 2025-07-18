@@ -3,9 +3,9 @@ package vn.vietlife.authservice.entity
 import jakarta.persistence.*
 import jakarta.servlet.http.HttpServletRequest
 import org.hibernate.annotations.Type
-import vn.vietlife.authservice.config.PlatformEnumType
 import vn.vietlife.authservice.payload.response.AuthenticatedUserDetails
 import vn.vietlife.authservice.utils.WebUtils
+import vn.vietlife.core.config.enum.PlatformEnumType
 import vn.vietlife.core.constant.user.Platform
 import vn.vietlife.utils.audit.BaseEntity
 import java.time.LocalDateTime
