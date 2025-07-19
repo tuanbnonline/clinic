@@ -10,6 +10,7 @@ import vn.vietlife.utils.feign.dto.response.CategoryFeignResponseDTO
 import vn.vietlife.utils.feign.dto.response.ServiceComboDetailFeignResponse
 import vn.vietlife.utils.feign.dto.response.ServiceFeignResponse
 import vn.vietlife.utils.feign.dto.response.ServiceParameterFeignResponse
+import vn.vietlife.utils.feign.dto.response.UserSiteMenuFeignResponse
 import vn.vietlife.utils.payload.FeignResponse
 import vn.vietlife.utils.payload.FeignResponsePage
 
@@ -58,13 +59,18 @@ interface AdminClient {
     ): FeignResponse<ServiceFeignResponse>
 
     @GetMapping("/api/v1/services/details")
-    fun getAllServiceDetailById(
-        @ModelAttribute serviceIds: List<Long>
+    fun getAllServiceDetailByIdIn(
+        @RequestParam serviceIds: List<Long>
     ): FeignResponse<List<ServiceFeignResponse>>
-
 
     @GetMapping("/api/v1/service-parameters")
     fun getAllServiceParameterByServiceIdIn(
         @RequestParam serviceIds: List<Long>
     ): FeignResponse<List<ServiceParameterFeignResponse>>
+
+    @GetMapping("/api/v1/users/{userId}/site-menus/{siteId}")
+    fun getUserMenu(
+        @PathVariable userId: Long,
+        @PathVariable siteId: Long
+    ): FeignResponse<UserSiteMenuFeignResponse>
 }

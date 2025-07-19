@@ -20,7 +20,9 @@ import vn.vietlife.outpatientservice.business.register.entity.RegisterOrderEntit
 import vn.vietlife.outpatientservice.business.register.entity.RegisterOrderEntity.RegisterOrderStatus
 import vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEntity
 import vn.vietlife.outpatientservice.business.register.entity.cls.*
+import vn.vietlife.outpatientservice.business.register.exception.RegisterNotFoundException
 import vn.vietlife.outpatientservice.business.register.exception.RegisterServiceOperationException
+import vn.vietlife.outpatientservice.business.register.repository.RegisterRepository
 import vn.vietlife.outpatientservice.business.register.repository.RegisterServiceRepository
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.feign.AdminClient
@@ -33,7 +35,7 @@ class RegisterServiceService(
     private val i18n: I18n,
     private val modelMapper: ModelMapper,
     private val registerServiceRepository: RegisterServiceRepository,
-    private val registerService: RegisterService,
+    private val registerRepository: RegisterRepository,
     private val registerOrderService: RegisterOrderService,
     private val clsServiceResultHeaderService: ClsServiceResultHeaderService,
     private val clsSpecimenService: ClsSpecimenService,
@@ -215,11 +217,11 @@ class RegisterServiceService(
 
         if (prescribedServices.isEmpty()) return emptyList()
 
-        val register = registerService.findById(registerId)
+        val register = registerRepository.findById(registerId).orElseThrow { RegisterNotFoundException("notFound", "RegisterNotFoundException") }
 
         val serviceIds = prescribedServices.map { prescribedService -> prescribedService.serviceId!! }
 
-        val services = adminClient.getAllServiceDetailById(serviceIds).run {
+        val services = adminClient.getAllServiceDetailByIdIn(serviceIds).run {
             if (status == HttpStatus.OK.value()) this.data else throw RegisterServiceOperationException(
                 code = "notFound",
                 message = i18n.getMessage("registerService.notFound")
