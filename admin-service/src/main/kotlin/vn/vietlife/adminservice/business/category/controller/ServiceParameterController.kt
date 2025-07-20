@@ -2,6 +2,7 @@ package vn.vietlife.adminservice.business.category.controller
 
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.adminservice.business.category.service.impl.ServiceParameterService
 import vn.vietlife.utils.payload.BaseResponse
@@ -11,8 +12,7 @@ import vn.vietlife.utils.payload.BaseResponse
 class ServiceParameterController(
     private val serviceParameterService: ServiceParameterService
 ) {
-    @GetMapping
-    fun findAllByServiceIdIn(serviceIds: Collection<Long>): BaseResponse {
-        return BaseResponse(data = serviceParameterService.findAllByServiceIdIn(serviceIds))
-    }
+    @GetMapping("/search")
+    fun findAllByServiceIdIn(@RequestParam serviceIds: Collection<Long>) =
+        BaseResponse(serviceParameterService.findAllByServiceIdIn(serviceIds))
 }

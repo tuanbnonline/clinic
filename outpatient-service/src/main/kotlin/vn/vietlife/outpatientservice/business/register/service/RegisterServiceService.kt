@@ -217,7 +217,8 @@ class RegisterServiceService(
 
         if (prescribedServices.isEmpty()) return emptyList()
 
-        val register = registerRepository.findById(registerId).orElseThrow { RegisterNotFoundException("notFound", "RegisterNotFoundException") }
+        val register = registerRepository.findById(registerId)
+            .orElseThrow { RegisterNotFoundException("notFound", "RegisterNotFoundException") }
 
         val serviceIds = prescribedServices.map { prescribedService -> prescribedService.serviceId!! }
 
@@ -289,14 +290,14 @@ class RegisterServiceService(
         clsServiceResultHeaderService.saveAll(clsServiceResultHeaders)
 
 
-        val clsServiceIds = clsPrescribedServices.map { it.id!! }
+        val clsServiceIds = clsPrescribedServices.map { it.serviceId!! }
         val serviceParameters = adminClient.getAllServiceParameterByServiceIdIn(clsServiceIds).run {
             if (status == HttpStatus.OK.value()) this.data else throw RegisterServiceOperationException(
                 code = "notFound",
                 message = i18n.getMessage("registerService.notFound")
             )
         }
-        val serviceParameterMap = serviceParameters!!.associateBy { it.id }
+        val serviceParameterMap = serviceParameters!!.groupBy { it.serviceId }
 
         val clsSpecimens = mutableListOf<ClsSpecimen>()
         val clsSpecimenTests = mutableListOf<ClsSpecimenTest>()
@@ -315,18 +316,22 @@ class RegisterServiceService(
             }
             clsSpecimens.add(slsSpecimen)
 
+            //1 service co nhieu chi tieu chi tiet
             entry.value.forEach { registerService ->
-                val serviceParameter = serviceParameterMap[registerService.serviceId]!!
-                ClsSpecimenTest().apply {
-                    this.sid = sid
-                    serviceId = serviceParameter.serviceId
-                    serviceCode = serviceParameter.serviceCode
-                    parameterId = serviceParameter.id
-                    parameterCode = serviceParameter.parameterCode
-                    status = SpecimenTestStatus.DRAFT
+                val sParameterByServiceId = serviceParameterMap[registerService.serviceId]!!
+                sParameterByServiceId.forEach { sParameters ->
+                  val clsSpecimenTest=  ClsSpecimenTest().apply {
+                        this.sid = sid
+                        serviceId = sParameters.serviceId
+                        serviceCode = sParameters.serviceCode
+                        parameterId = sParameters.id
+                        parameterCode = sParameters.parameterCode
+                        status = SpecimenTestStatus.DRAFT
+                    }
+                    clsSpecimenTests.add(clsSpecimenTest)
                 }
-            }
 
+            }
 
         }
         clsSpecimenService.saveAll(clsSpecimens)

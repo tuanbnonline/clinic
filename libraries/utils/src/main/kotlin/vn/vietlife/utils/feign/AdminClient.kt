@@ -60,10 +60,10 @@ interface AdminClient {
 
     @GetMapping("/api/v1/services/details")
     fun getAllServiceDetailByIdIn(
-        @RequestParam serviceIds: List<Long>
+        @RequestParam ids: List<Long>
     ): FeignResponse<List<ServiceFeignResponse>>
 
-    @GetMapping("/api/v1/service-parameters")
+    @GetMapping("/api/v1/service-parameters/search")
     fun getAllServiceParameterByServiceIdIn(
         @RequestParam serviceIds: List<Long>
     ): FeignResponse<List<ServiceParameterFeignResponse>>

@@ -4,7 +4,7 @@ import jakarta.persistence.*
 import vn.vietlife.utils.audit.BaseEntity
 
 @Entity
-@Table(name = "sys_service_parameter")
+@Table(name = "sys_lis_service_parameter")
 class ServiceParameter(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

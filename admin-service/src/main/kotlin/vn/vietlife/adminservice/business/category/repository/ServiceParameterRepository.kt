@@ -9,5 +9,5 @@ import vn.vietlife.adminservice.business.category.entity.ServiceParameter
 @Repository
 interface ServiceParameterRepository : JpaRepository<ServiceParameter, Long> {
 
-    fun findAllByServiceIdIn(serviceIds: Collection<Long>): List<ServiceParameter>
+    fun findAllByServiceIdInAndIsDeletedFalse(serviceIds: Collection<Long>): List<ServiceParameter>
 }
