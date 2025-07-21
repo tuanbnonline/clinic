@@ -12,5 +12,7 @@ data class Menu(
     val treePath: String? = null,
     val parentId: Long? = null,
     val permissionId: Long? = null,
+    val component: String? = null,
+    val showSidebar: Boolean? = false,
 ) : ACategory() {
 }

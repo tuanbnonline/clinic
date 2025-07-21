@@ -16,17 +16,15 @@ fun <T : ICategory, R> JpaRepository<T, *>.findAllActive(
     val typedClass = clazz.java as Class<T>
     val probe = typedClass.getDeclaredConstructor().newInstance()
 
-    typedClass.getMethod("setActive", java.lang.Boolean.TYPE).invoke(probe, true)
-//    typedClass.getDeclaredField("isDeleted").set(probe, true)
+    typedClass.methods.find { it.name == "setActive" }?.invoke(probe, true)
     typedClass.methods.find { it.name == "setDeleted" }?.invoke(probe, false)
-//    typedClass.getMethod("setDeleted", java.lang.Boolean.TYPE).invoke(probe, false)
 
     val example = Example.of(
         probe,
         ExampleMatcher.matchingAll()
             .withIgnoreNullValues()
             .withIgnorePaths(
-                "orderNum",
+                "orderNum", "showSidebar"
             )
     )
 
@@ -48,7 +46,7 @@ fun <T : ICategory, R> JpaRepository<T, *>.findByCode(
 
     // Set required fields for matching
     typedClass.getMethod("setCode", String::class.java).invoke(probe, code)
-    typedClass.getMethod("setActive", java.lang.Boolean.TYPE).invoke(probe, true)
+    typedClass.methods.find { it.name == "setActive" }?.invoke(probe, true)
     typedClass.methods.find { it.name == "setDeleted" }?.invoke(probe, false)
 
     val matcher = ExampleMatcher.matchingAll()
