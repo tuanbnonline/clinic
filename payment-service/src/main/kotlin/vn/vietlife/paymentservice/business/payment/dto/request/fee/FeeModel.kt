@@ -18,5 +18,6 @@ data class FeeModel(
     val patientId: Long?,
     val registerId: Long?,
     val discountType: Int?,
+    val revenueType: String?,
 ) {
 }

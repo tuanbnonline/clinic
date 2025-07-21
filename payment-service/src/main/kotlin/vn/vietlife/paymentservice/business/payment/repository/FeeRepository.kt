@@ -60,7 +60,7 @@ WHERE hr.id = :registerId
     :statusPayment = TRUE OR (hrs.fee_status IS NULL OR hrs.fee_status = 0)
     )
   AND (hrs.status IS NULL OR hrs.status = 0 OR hrs.status = 1)
-
+  AND (fa.fee_advance_status IS NULL OR fa.fee_advance_status = FALSE)
     """, nativeQuery = true
     )
     fun getLstRSForPayment(registerId: Long, statusPayment: Boolean, pageable: Pageable): Page<RegisterServiceResponse>
@@ -567,9 +567,6 @@ WHERE rs.patient_id = :patientId
     """, nativeQuery = true
     )
     fun findRegisterById(registerId: Long?): RegisterResponse
-
-
-    fun findServiceComboDetailByPId(patientId: Long, pageable: Pageable): Page<RegisterServiceResponse>
 
     @Query(
         """

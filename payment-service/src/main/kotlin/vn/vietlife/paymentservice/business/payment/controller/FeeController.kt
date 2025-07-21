@@ -24,11 +24,11 @@ class FeeController(
         return BaseResponse(feeService.getLstRSByRegisterId(registerId, statusPayment, pageable))
     }
 
-    @PostMapping("/register-service")
-    fun saveFeeByRegisterService(
+    @PostMapping("")
+    fun saveFee(
         @RequestBody request: FeeRequest?
     ): BaseResponse {
-        return BaseResponse(feeService.saveFeeByRegisterService(request))
+        return BaseResponse(feeService.saveFee(request))
     }
 
     //    @PostMapping("/combo")

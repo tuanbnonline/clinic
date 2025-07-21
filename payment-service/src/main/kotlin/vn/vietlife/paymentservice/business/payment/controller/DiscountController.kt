@@ -23,8 +23,8 @@ class DiscountController(
     }
 
     @GetMapping("{registerId}")
-    fun getLstFeeDiscountByRegisterId(@PathVariable registerId: Long,  pageable: Pageable): BaseResponse {
-        return BaseResponse(feeDiscountService.getLstFeeDiscountByRegisterId(registerId, pageable))
+    fun getLstFeeDiscountByRegisterId(@PathVariable registerId: Long,@RequestParam isPayment: Boolean, pageable: Pageable): BaseResponse {
+        return BaseResponse(feeDiscountService.getLstFeeDiscountByRegisterId(registerId,isPayment, pageable))
     }
 
     @GetMapping("/{registerId}/register-service")

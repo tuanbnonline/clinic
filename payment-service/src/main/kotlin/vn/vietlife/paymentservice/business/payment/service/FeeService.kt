@@ -49,7 +49,7 @@ class FeeService(
     }
 
     @Transactional
-    fun saveFeeByRegisterService(request: FeeRequest?): Long {
+    fun saveFee(request: FeeRequest?): Long {
         try {
             val siteCode = "PT.AA"
             val tableName = "hms_fee"
@@ -61,7 +61,11 @@ class FeeService(
                 val hmsFee = Fee().apply {
                     id = null
                     siteId = requestUtils.getSiteId()
-                    feeType = FeeType.T //check xem loai gi thu chỉ định hay thu gói...
+                    feeType = when (request.feeModel?.revenueType) {
+                        "Thu phí dịch vụ" -> FeeType.T
+                        "Thu gói" -> FeeType.G
+                        else -> FeeType.T
+                    }
                     feeNumber = code
                     pid = request.feeModel?.patientId
                     registerId = request.feeModel?.registerId
@@ -99,8 +103,7 @@ class FeeService(
                     customerCardId = discount?.takeIf { it.discountReason == 1 }?.discountRef
                     voucherId = discount?.takeIf { it.discountReason == 2 }?.discountRef
                     feeDiscountId = request.feeModel?.discountId
-                    feeDiscount = (request.feeModel?.discount ?: BigDecimal.ZERO) +
-                            request.lstServiceModel.orEmpty().sumOf { it.discount ?: BigDecimal.ZERO }
+                    feeDiscount = (request.feeModel?.discount ?: BigDecimal.ZERO)
                     isInsurance = false
                     feeInsPayment = null
                     feeVnInsPay = null
@@ -168,6 +171,14 @@ class FeeService(
                     }
                     feeDetailRepository.saveAll(lstFeeDetail)
                     outpatientClient.updateLstRegisterService(lstRegisterService)
+                }
+
+                request.feeModel?.discountId?.let { discountId ->
+                    val discountItem = feeDiscountRepository.findById(discountId).orElse(null)
+                    if (discountItem != null) {
+                        discountItem.payId = hmsFee.id
+                        feeDiscountRepository.save(discountItem)
+                    }
                 }
 
             }

@@ -164,10 +164,12 @@ WHERE
         LEFT JOIN
                 system.sys_employee se ON fd.id = fd.employee_id
         WHERE fd.register_id = :registerId
+        AND (:isPayment = TRUE OR fd.pay_id IS NULL)
     """, nativeQuery = true
     )
     fun getLstFeeDiscountByRegisterId(
         registerId: Long,
+        isPayment: Boolean,
         pageable: Pageable
     ): Page<FeeDiscountResponseDTO>
 
