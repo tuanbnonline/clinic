@@ -29,7 +29,7 @@ class ClsSpecimen(
     var orderBy: Long? = null,
     var orderAt: LocalDateTime? = null,
 
-    var collectedTime: LocalDateTime? = null,
+    var collectedAt: LocalDateTime? = null,
 
     var collectedBy: Long? = null,
 
