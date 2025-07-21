@@ -337,6 +337,8 @@ class RegisterServiceService(
         clsSpecimenService.saveAll(clsSpecimens)
         clsSpecimenTestService.saveAll(clsSpecimenTests)
 
+
+
         return registerServices
     }
 }

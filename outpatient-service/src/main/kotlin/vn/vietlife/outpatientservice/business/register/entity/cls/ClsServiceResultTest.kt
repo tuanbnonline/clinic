@@ -18,8 +18,7 @@ class ClsServiceResultTest(
 
     var parameterId: Long? = null,
 
-    @Enumerated(EnumType.STRING)
-    var typeData: ResultValueType? = null,
+    var typeData: String? = null,
 
     var resultValue: String? = null,
 
@@ -27,6 +26,5 @@ class ClsServiceResultTest(
 
     var referenceRange: String? = null,
 
-    @Enumerated(EnumType.STRING)
-    var abnormalFlag: AbnormalFlag? = null
+    var abnormalFlag: String? = null
 ) : BaseEntity()
