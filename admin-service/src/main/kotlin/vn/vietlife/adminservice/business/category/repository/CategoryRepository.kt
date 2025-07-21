@@ -21,7 +21,7 @@ interface CategoryRepository : ICategoryHasCodeRepository<Category> {
         from Category c
             left join GroupCategory gc on c.groupId = gc.id and gc.isDeleted = false and gc.isActive = true
             left join Category pc on c.parentId = pc.id and gc.isDeleted = false and gc.isActive = true
-        where (coalesce(:#{#searchModel.code},null) is null or lower(c.name) like concat('%',lower(:#{#searchModel.name}),'%'))
+        where (coalesce(:#{#searchModel.name},null) is null or lower(c.name) like concat('%',lower(:#{#searchModel.name}),'%'))
         and (coalesce(:#{#searchModel.code},null) is null or lower(c.code) like concat('%',lower(:#{#searchModel.code}),'%'))
         and (coalesce(:#{#searchModel.groupId},null) is null or c.groupId = :#{#searchModel.groupId})
         and c.isDeleted = false
