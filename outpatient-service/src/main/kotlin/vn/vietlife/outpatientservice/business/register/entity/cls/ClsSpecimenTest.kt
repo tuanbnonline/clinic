@@ -31,10 +31,13 @@ class ClsSpecimenTest(
     var status: SpecimenTestStatus? = null,
 
     var unit: String? = null,
-
-    var normalRange: String? = null,
+    var resultValue: String? = null,
+    var resultAt: LocalDateTime? = null,
+    var referenceRange: String? = null,
 
     @Enumerated(EnumType.STRING)
     var abnormalFlag: AbnormalFlag? = null,
+    var isActive: Boolean? = true,
+    var isDeleted: Boolean? = false
 
-    ) : BaseEntity()
+) : BaseEntity()

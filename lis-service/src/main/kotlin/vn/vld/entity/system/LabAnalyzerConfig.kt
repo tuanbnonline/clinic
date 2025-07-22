@@ -13,7 +13,7 @@ import org.hibernate.annotations.Immutable
 import vn.vietlife.utils.audit.BaseEntity
 
 @Entity
-@Table(name = "sys_lis_lab_config", schema = "system")
+@Table(name = "lis_lab_config", schema = "system")
 class LabAnalyzerConfig(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

@@ -16,7 +16,7 @@ import vn.vietlife.utils.audit.BaseEntity
  * Giá trị tham chiếu cho chỉ tiêu xét nghiệm
  */
 @Entity
-@Table(name = "sys_lis_service_ref_range", schema = "system")
+@Table(name = "lis_service_ref_range", schema = "system")
 class ServiceRefRange(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

@@ -6,7 +6,7 @@ import vn.vietlife.utils.audit.BaseEntity
 import java.time.LocalDate
 
 @Entity
-@Table(name = "sys_lis_lab_analyzer", schema = "system")
+@Table(name = "lis_lab_analyzer", schema = "system")
 class LabAnalyzer(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

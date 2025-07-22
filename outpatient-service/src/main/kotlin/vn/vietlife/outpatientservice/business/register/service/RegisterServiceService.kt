@@ -75,7 +75,7 @@ class RegisterServiceService(
                     serviceGroupId = service?.serviceGroupId,
                     deptOrder = registerRequest.moreInfo?.deptServiceId,
                     userOrder = registerRequest.moreInfo?.deptServiceId,
-                    status = RegisterOrderEntity.RegisterOrderStatus.CREATED
+                    status = RegisterOrderEntity.RegisterOrderStatus.NEW
                 )
             )
         } else null
@@ -248,7 +248,7 @@ class RegisterServiceService(
                 this@apply.serviceGroupId = serviceGroupId
                 deptOrder = prescribedService.deptOrder
                 userOrder = prescribedService.userOrder
-                status = RegisterOrderStatus.CREATED
+                status = RegisterOrderStatus.NEW
             }
         }
         registerOrders = registerOrderService.saveAll(registerOrders)
@@ -268,7 +268,7 @@ class RegisterServiceService(
 
         //CLS
 
-        val clsPrescribedServices = prescribedServices.filter {
+        val clsPrescribedServices = registerServices.filter {
             serviceMap[it.serviceId]!!.isLis == true
         }
 
@@ -282,7 +282,7 @@ class RegisterServiceService(
             val registerOrder = registerOrderByServiceGroupMap[it]!!
             ClsServiceResultHeader().apply {
                 this@apply.serviceGroupId = registerOrder.serviceGroupId
-                orderId = registerOrder.id
+                registerOrderId = registerOrder.id
                 registerOrderNumber = registerOrder.registerOrderNumber
                 deptOrder = registerOrder.deptOrder
             }
@@ -306,7 +306,7 @@ class RegisterServiceService(
             val sid = clsSpecimenService.getNextSid()
             val slsSpecimen = ClsSpecimen().apply {
                 this.sid = sid
-                orderId = registerOrder.id
+                registerOrderId = registerOrder.id
                 patientId = registerOrder.patientId
                 this.registerId = registerOrder.registerId
                 sampleType = entry.key
@@ -320,7 +320,7 @@ class RegisterServiceService(
             entry.value.forEach { registerService ->
                 val sParameterByServiceId = serviceParameterMap[registerService.serviceId]!!
                 sParameterByServiceId.forEach { sParameters ->
-                  val clsSpecimenTest=  ClsSpecimenTest().apply {
+                    val clsSpecimenTest = ClsSpecimenTest().apply {
                         this.sid = sid
                         serviceId = sParameters.serviceId
                         serviceCode = sParameters.serviceCode

@@ -1,13 +1,13 @@
 package vn.vietlife.outpatientservice.business.register.repository
 
+import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
-import org.springframework.data.repository.query.Param
-import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.outpatientservice.business.examination.dto.response.projecttion.PrescribedServiceProjection
 import vn.vietlife.outpatientservice.business.register.constants.FeeStatus
+import vn.vietlife.outpatientservice.business.register.dto.labtest.PrescribedServiceReceptionResponse
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceCoordinationRequest
 import vn.vietlife.outpatientservice.business.register.dto.response.PatientWaitingServiceProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.RegisterServiceCoordination
@@ -178,4 +178,24 @@ GROUP BY departmentName, departmentId
     """
     )
     fun softDeleteAllByRegisterId(registerId: Long)
+
+    @Query(
+        """
+        SELECT 
+            ss.code AS serviceCode,
+            ss.name AS serviceName,
+            hro.register_order_number AS registerOrderNumber,
+            hcp.sid AS sid
+        FROM hms.his_register_service hrs
+        LEFT JOIN hms.hms_register_order hro ON hro.id=hrs.register_order_id AND hro.is_deleted = FALSE AND hro.is_active = TRUE
+        JOIN system.sys_service ss ON ss.id=hrs.service_id AND ss.is_deleted = FALSE AND ss.is_active = TRUE 
+		JOIN system.sys_service_group ssg ON ssg.id=ss.service_group_id AND ssg.is_deleted = FALSE AND ssg.is_active = TRUE AND ssg.code IN ('XNHH','XNNT','XNSH','XNGPB','XNVS','XNTBH')
+		LEFT JOIN hms.cls_specimen hcp ON hcp.order_id=hro.id AND hcp.is_deleted = FALSE AND hcp.is_active = TRUE
+		WHERE hrs.reg_num=:registerCode AND hrs.is_deleted = FALSE AND hrs.is_active = TRUE
+    """, nativeQuery = true
+    )
+    fun findAllPrescribedServiceReception(
+        registerCode: String,
+        pageable: Pageable
+    ): Page<PrescribedServiceReceptionResponse>
 }

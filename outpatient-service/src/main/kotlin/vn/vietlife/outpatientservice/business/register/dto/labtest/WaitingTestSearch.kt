@@ -1,11 +1,11 @@
-package vn.vietlife.outpatientservice.business.register.dto.request
+package vn.vietlife.outpatientservice.business.register.dto.labtest
 
 import java.time.LocalDate
 
 data class WaitingTestSearch(
     var sid: String? = null,
     var registerCode: String? = null,
-    var patientCode: String? = null,
+    var pid: String? = null,
     var patientName: String? = null,
     var fromDateOfBirth: LocalDate? = null,
     var toDateOfBirth: LocalDate? = null,

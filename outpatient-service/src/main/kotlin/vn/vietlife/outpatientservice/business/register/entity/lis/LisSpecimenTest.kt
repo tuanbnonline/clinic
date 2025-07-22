@@ -1,6 +1,7 @@
-package vn.vld.entity.lis
+package vn.vietlife.outpatientservice.business.register.entity.lis
 
 import jakarta.persistence.*
+import vn.vietlife.outpatientservice.business.register.entity.cls.AbnormalFlag
 import vn.vietlife.utils.audit.BaseEntity
 import java.time.LocalDateTime
 

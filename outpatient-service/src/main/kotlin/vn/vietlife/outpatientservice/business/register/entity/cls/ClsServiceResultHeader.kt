@@ -14,7 +14,7 @@ class ClsServiceResultHeader(
 
     var serviceGroupId: Long? = null,
 
-    var orderId: Long? = null,
+    var registerOrderId: Long? = null,
 
     var registerOrderNumber: String? = null,
 
@@ -39,7 +39,9 @@ class ClsServiceResultHeader(
 
     var signedBy: Long? = null,
 
-    var signedTime: LocalDateTime? = null
+    var signedTime: LocalDateTime? = null,
+    var isActive: Boolean? = true,
+    var isDeleted: Boolean? = false
 ) : BaseEntity()
 
 enum class ClsServiceResultHeaderStatus {

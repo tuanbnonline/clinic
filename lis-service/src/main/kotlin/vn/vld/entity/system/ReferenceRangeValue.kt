@@ -1,6 +1,5 @@
 package vn.vld.entity.system
 
-import vn.rananu.spring.mvc.exception.OperationException
 
 class ReferenceRangeValue(
     val minInclusive: Boolean = true, // Mặc định là bao gồm cận dưới (>=)
@@ -10,11 +9,11 @@ class ReferenceRangeValue(
 ) {
     init {
         require(minValue != null || maxValue != null) {
-            throw OperationException("reference range value must have at least one bound (min or max)\"")
+            throw IllegalArgumentException("reference range value must have at least one bound (min or max)\"")
         }
 
         require(minValue == null || maxValue == null || minValue < maxValue) {
-            throw OperationException("minValue must be less than maxValue when both are not null")
+            throw IllegalArgumentException("minValue must be less than maxValue when both are not null")
         }
     }
 

@@ -69,7 +69,7 @@ class ExaminationService(
                     //TODO: add data
 //                    deptOrder = it.,
 //                    userOrder = it.,
-                    status = RegisterOrderEntity.RegisterOrderStatus.CREATED
+                    status = RegisterOrderEntity.RegisterOrderStatus.NEW
                 )
             }
         )

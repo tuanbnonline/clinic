@@ -8,8 +8,8 @@ import jakarta.persistence.Table
 import vn.vietlife.utils.audit.BaseEntity
 
 @Entity
-@Table(name = "sys_lis_service_lab_analyzer", schema = "system")
-class ServiceLabAnalyzer(
+@Table(name = "lis_service_parameter", schema = "system")
+class LisServiceParameter (
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,
@@ -18,15 +18,15 @@ class ServiceLabAnalyzer(
 
     var servicesCode: String? = null,
 
-    var parameterId: Long? = null,
-
     var parameterCode: String? = null,
 
-    var labAnalyzerId: Long? = null,
+    var parameterName: String? = null,
 
-    var labAnalyzerCode: String? = null,
+    var unit: String? = null,
 
-    var labTestCode: String? = null,
+    var typeData: String? = null,
+
+    var description: String? = null,
 
     var isActive: Boolean = true,
 

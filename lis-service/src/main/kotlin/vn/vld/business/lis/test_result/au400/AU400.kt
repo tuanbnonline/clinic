@@ -1,6 +1,5 @@
 package vn.vld.business.lis.test_result.au400
 
-import vn.rananu.spring.mvc.exception.OperationException
 import vn.vld.business.lis.test_result.LabTestInquiry
 import vn.vld.business.lis.test_result.LabTestParameterResult
 import vn.vld.business.lis.test_result.LabTestResult
@@ -79,7 +78,7 @@ class AU400(
             return ACK
         }
         if (result.sampleId == null)
-            throw OperationException("barcode invalid")
+            throw IllegalArgumentException("barcode invalid")
         val labTestInquiry = processInquiry(result.sampleId)
         if (classification == RH) {
             RerunSampleTestText().apply {

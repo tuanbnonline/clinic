@@ -18,7 +18,7 @@ class ClsSpecimen(
 
     var sid: String? = null,
 
-    var orderId: Long? = null,
+    var registerOrderId: Long? = null,
 
     var patientId: Long? = null,
 
@@ -44,5 +44,7 @@ class ClsSpecimen(
 
     var resultReceivedAt: LocalDateTime? = null,
 
-    var note: String? = null
+    var note: String? = null,
+    var isActive: Boolean? = true,
+    var isDeleted: Boolean? = false,
 ) : BaseEntity()

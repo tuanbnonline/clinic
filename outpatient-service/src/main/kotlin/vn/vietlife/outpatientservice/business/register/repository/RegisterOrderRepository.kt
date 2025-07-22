@@ -5,6 +5,7 @@ import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.RegisterOrderHistoryProjection
 import vn.vietlife.outpatientservice.business.register.entity.RegisterOrderEntity
+import java.util.Optional
 
 interface RegisterOrderRepository : JpaRepository<RegisterOrderEntity, Long> {
     @Query(
@@ -60,4 +61,5 @@ interface RegisterOrderRepository : JpaRepository<RegisterOrderEntity, Long> {
     """
     )
     fun softDeleteAllByRegisterId(registerId: Long)
+    fun findByRegisterOrderNumber(registerOrderNumber: String): Optional<RegisterOrderEntity>
 }

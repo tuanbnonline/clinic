@@ -3,6 +3,9 @@ package vn.vietlife.outpatientservice.business.register.entity.cls
 import jakarta.persistence.*
 import vn.vietlife.utils.audit.BaseEntity
 
+enum class ClsServiceResultTestStatus {
+    DRAFT, CONFIRM, CANCEL
+}
 
 @Entity
 //@Immutable
@@ -11,6 +14,8 @@ class ClsServiceResultTest(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,
+
+    var sid: String? = null,
 
     var serviceHeaderId: Long? = null,
 
@@ -23,8 +28,11 @@ class ClsServiceResultTest(
     var resultValue: String? = null,
 
     var unit: String? = null,
-
+    @Enumerated(EnumType.STRING)
+    var status: ClsServiceResultTestStatus? = null,
     var referenceRange: String? = null,
 
-    var abnormalFlag: String? = null
+    var abnormalFlag: String? = null,
+    var isActive: Boolean? = true,
+    var isDeleted: Boolean? = false,
 ) : BaseEntity()

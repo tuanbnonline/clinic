@@ -1,0 +1,18 @@
+package vn.vietlife.outpatientservice.business.register.dto.labtest
+
+import java.time.LocalDate
+
+data class TestResultSearch(
+    var sid: String? = null,
+//    var registerCode: String? = null,
+//    var patientCode: String? = null,
+    var patientName: String? = null,
+    var fromCollectedDate: LocalDate? = null,
+    var toCollectedDate: LocalDate? = null,
+//    var fromDateOrder: LocalDate? = null,
+//    var toDateOrder: LocalDate? = null,
+//    var serviceGroupId: Long? = null,
+//    var deptOrder: Long? = null,
+//    var userOrder: LocalDate? = null,
+//    var requestType: Long? = null,
+)

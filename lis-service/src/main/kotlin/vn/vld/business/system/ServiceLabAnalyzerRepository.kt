@@ -3,7 +3,7 @@ package vn.vld.business.system
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
-import vn.vld.entity.system.ServiceLabAnalyzer
+import vn.vld.entity.system.LisServiceLabAnalyzer
 
 
 interface ParameterId_LabTestCode {
@@ -12,11 +12,11 @@ interface ParameterId_LabTestCode {
 }
 
 @Repository
-interface ServiceLabAnalyzerRepository : JpaRepository<ServiceLabAnalyzer, Long> {
+interface ServiceLabAnalyzerRepository : JpaRepository<LisServiceLabAnalyzer, Long> {
     @Query(
         """
                 SELECT sla.parameterId AS parameterId  ,sla.labTestCode AS labTestCode
-                FROM ServiceLabAnalyzer sla 
+                FROM LisServiceLabAnalyzer sla 
                 WHERE sla.labAnalyzerId = :labAnalyzerId AND sla.labTestCode IN (:labTestCodes)
     """
     )
@@ -28,7 +28,7 @@ interface ServiceLabAnalyzerRepository : JpaRepository<ServiceLabAnalyzer, Long>
     @Query(
         """
                 SELECT sla.parameterId AS parameterId  ,sla.labTestCode AS labTestCode
-                FROM ServiceLabAnalyzer sla 
+                FROM LisServiceLabAnalyzer sla 
                 WHERE sla.labAnalyzerId = :labAnalyzerId AND sla.parameterId IN (:parameterIds)
     """
     )

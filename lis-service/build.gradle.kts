@@ -8,9 +8,16 @@ plugins {
     id("io.spring.dependency-management") version "1.1.7"
 
 }
+val springCloudVersion by extra("2024.0.1")
+
 group = "vn.vietlife"
 version = "0.0.1-SNAPSHOT"
 
+dependencyManagement {
+    imports {
+        mavenBom("org.springframework.cloud:spring-cloud-dependencies:$springCloudVersion")
+    }
+}
 java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(17)

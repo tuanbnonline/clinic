@@ -32,13 +32,13 @@ class SpecimenTest(
     var status: SpecimenTestStatus? = null,
 
     var resultValue: String? = null,
-
+    var resultAt: LocalDateTime? = null,
     var unit: String? = null,
 
-    var normalRange: String? = null,
+    var referenceRange: String? = null,
 
     @Enumerated(EnumType.STRING)
     var abnormalFlag: AbnormalFlag? = null,
 
-    var resultTime: LocalDateTime? = null
-) : BaseEntity()
+
+    ) : BaseEntity()

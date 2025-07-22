@@ -6,5 +6,4 @@ import vn.vld.entity.lis.LisSpecimenTest
 
 @Repository
 interface LisSpecimenTestRepository : JpaRepository<LisSpecimenTest, Long> {
-    fun findAllBySid(id: Long): List<LisSpecimenTest>
 }
