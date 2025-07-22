@@ -69,11 +69,10 @@ interface StockDocumentRepository : JpaRepository<StockDocument, Long> {
         select sd.*,
                storageIn.name as storageInName,
                storageOut.name as storageOutName,
-               (select count(1) 
+               (select count(distinct sdd.pharma_id) 
                     from pharma_stock_document_detail sdd
                     where sdd.is_deleted = false and sdd.is_active = true
                     and sdd.psd_id = sd.id
-                    group by sdd.pharma_id
                 ) as numberOfGoods
         from pharma_stock_document sd
             left join system.sys_storage storageIn
@@ -228,11 +227,11 @@ interface StockDocumentRepository : JpaRepository<StockDocument, Long> {
         select sd.*,
                storageIn.name as storageInName,
                storageOut.name as storageOutName,
-               (select count(1) 
+               (select count(distinct sdd.pharma_id) 
                     from pharma_stock_document_detail sdd
                     where sdd.is_deleted = false and sdd.is_active = true
                     and sdd.psd_id = sd.id
-                    group by sdd.pharma_id
+                    and sdd.pharma_id is not null
                 ) as numberOfGoods
         from pharma_stock_document sd
             left join system.sys_storage storageIn

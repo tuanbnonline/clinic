@@ -18,7 +18,7 @@ data class StockReturnDetailRequest(
     var vatRate: Double? = null,
     var vatValue: BigDecimal? = null,
     var otherTaxRate: Double? = null,
-    var otherTaxValue: Double? = null,
+    var otherTaxValue: BigDecimal? = null,
 
     var storageOutId: Long? = null,
     var storageInId: Long? = null,
@@ -30,6 +30,7 @@ data class StockReturnDetailRequest(
     var value: BigDecimal? = null,
     var paymentValue: BigDecimal? = null,
 
+    @field:NotNull
     var stockDocumentRef: Long? = null,
 
     var stockReturnItems: List<StockReturnDetailItemRequest> = emptyList(),
@@ -42,6 +43,13 @@ data class StockReturnDetailRequest(
             storageInId = storageInId,
             pharmaTypeId = pharmaTypeId,
             status = status,
+            stockDocumentRef = stockDocumentRef,
+            invoiceNum = invoiceNum,
+            series = series,
+            vatRate = vatRate,
+            vatValue = vatValue,
+            otherTaxRate = otherTaxRate,
+            otherTaxValue = otherTaxValue,
         )
     }
 
@@ -51,11 +59,13 @@ data class StockReturnDetailItemRequest(
     var id: Long? = null,
     @field:NotNull
     var pharmaId: Long? = null,
+    @field:NotNull
+    var batchNumber: String? = null,
     var unitId: Long? = null,
     @field:Min(0)
-    var requestQuantity: Int? = null,
-    @field:Min(0)
-    var stockAmount: Int? = null,
-) {
+    var returnQuantity: Int? = null,
+
+
+    ) {
 
 }

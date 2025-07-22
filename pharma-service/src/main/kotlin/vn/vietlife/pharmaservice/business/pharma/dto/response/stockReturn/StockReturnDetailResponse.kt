@@ -1,27 +1,35 @@
 package vn.vietlife.pharmaservice.business.pharma.dto.response.stockReturn
 
 import vn.vietlife.pharmaservice.business.constant.StockDocumentStatus
-import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDrugDisposalItemProjection
-import vn.vietlife.pharmaservice.business.pharma.entity.StockCouncil
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockReturnItemProjection
+import java.math.BigDecimal
 import java.time.LocalDate
 
 //Chi tiết phiếu điều chuyển
 data class StockReturnDetailResponse(
     var id: Long? = null,
-    var storageOutId: Long? = null,
-    var storageOutName: String? = null,
-    var pharmaTypeId: Long? = null,
-    var pharmaTypeName: String? = null,
-    var deliveryPersonId: Long? = null,
-    var deliveryPerson: String? = null,
+    var code: String? = null,
+    var num: String? = null,
+    //Ngày trả
     var date: LocalDate? = null,
-    var createdBy: Long? = null,
-    var createdByName: String? = null,
+    var invoiceNum: String? = null,
+    var series: String? = null,
+    var value: BigDecimal? = null,
+    var paymentValue: BigDecimal? = null,
+    var vatRate: Double? = null,
+    var vatValue: BigDecimal? = null,
+    var otherTaxRate: Double? = null,
+    var otherTaxValue: BigDecimal? = null,
 
+    var storageInId: Long? = null,
+    var storageInName: String? = null,
+    var goodsReceiverId: Long? = null,
+    var goodsReceiverName: String? = null,
+
+    var returnPersonId: Long? = null,
+    var returnPersonName: String? = null,
+    var stockDocumentRef: Long? = null,
 
     var status: StockDocumentStatus? = null,
-    var note: String? = null,
-    var items: List<StockDrugDisposalItemProjection> = emptyList(),
-    var stockCouncils: List<StockCouncil> = emptyList(),
-    val filePath: String? = null,
+    var returnItems: List<StockReturnItemProjection> = emptyList(),
 )
