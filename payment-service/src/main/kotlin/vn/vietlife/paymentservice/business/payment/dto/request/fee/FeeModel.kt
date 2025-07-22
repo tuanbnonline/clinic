@@ -19,5 +19,6 @@ data class FeeModel(
     val registerId: Long?,
     val discountType: Int?,
     val revenueType: String?,
+    val comboId: Long?,
 ) {
 }

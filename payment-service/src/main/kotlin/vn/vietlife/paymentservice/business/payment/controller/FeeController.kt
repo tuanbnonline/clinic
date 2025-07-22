@@ -31,17 +31,11 @@ class FeeController(
         return BaseResponse(feeService.saveFee(request))
     }
 
-    //    @PostMapping("/combo")
-//    fun saveFeeByCombo(
-//        @RequestBody dto: ServiceComBoCustomerRequest?
-//    ): BaseResponse {
-//        return BaseResponse(feeService.saveFeeByCombo(dto))
-//    }
     @PostMapping("/combo")
     fun saveFeeByCombo(
-        @RequestBody lstDTO: List<RegisterServiceResponseDTO>?
+        @RequestBody request: FeeRequest?
     ): BaseResponse {
-        return BaseResponse(feeService.saveFeeByCombo(lstDTO))
+        return BaseResponse(feeService.saveFeeByCombo(request))
     }
 
     @GetMapping("/{registerId}")
@@ -64,8 +58,8 @@ class FeeController(
     }
 
     @GetMapping("{patientId}/service-combo")
-    fun getRegisterServiceByServiceComBoCustomer(@PathVariable patientId: Long, pageable: Pageable): BaseResponse {
-        return BaseResponse(feeService.getRegisterServiceByServiceComBoCustomer(patientId, pageable))
+    fun getServiceComBoCustomerDetail(@PathVariable patientId: Long, pageable: Pageable): BaseResponse {
+        return BaseResponse(feeService.getServiceComBoCustomerDetail(patientId, pageable))
     }
 
     @GetMapping("/patient-histories")

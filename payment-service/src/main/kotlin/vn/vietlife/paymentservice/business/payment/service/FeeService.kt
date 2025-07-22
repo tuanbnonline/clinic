@@ -258,38 +258,36 @@ class FeeService(
         }
     }
 
-    fun getRegisterServiceByServiceComBoCustomer(patientId: Long, pageable: Pageable): Page<RegisterServiceResponse> {
-        return feeRepository.findRegisterServiceByPId(patientId, pageable)
+    fun getServiceComBoCustomerDetail(patientId: Long, pageable: Pageable): Page<RegisterServiceResponse> {
+        return feeRepository.getServiceComBoCustomerDetail(patientId, pageable)
     }
 
     @Transactional
-    fun saveFeeByCombo(lstDTO: List<RegisterServiceResponseDTO>?): Long {
+    fun saveFeeByCombo(request: FeeRequest?): Long {
         try {
             val siteCode = "PT.AA"
             val tableName = "hms_fee"
             val code = hmsFeeGenerateSeqService.generateCodeByTableNameAndDate(siteCode, tableName)
-            if (!lstDTO.isNullOrEmpty()) {
+            if (request != null) {
+                val serviceComboCustomerId = request.lstServiceModel?.get(0)?.serviceId
                 val hmsFee = Fee().apply {
                     id = null
                     siteId = requestUtils.getSiteId()
                     feeType = FeeType.G
                     feeNumber = code
-                    pid = lstDTO[0].patientId
+                    pid = request.feeModel?.patientId
                     feeDate = LocalDate.now()
                     feeTime = LocalDateTime.now()
                     feeDept = null  // đợi phân quyền để lấy tt
-                    feeEmp = null  // đợi phân quyền để lấy tt
+                    feeEmp = requestUtils.getUserId()
                     feePaymentDate = LocalDate.now()
                     feePaymentTime = LocalDateTime.now()
                     feePaymentDept = null  // đợi phân quyền để lấy tt
-                    feePaymentEmp = null   // đợi phân quyền để lấy tt
-                    feePaymentTotal = lstDTO.sumOf { it.costAfter ?: BigDecimal.ZERO }
+                    feePaymentEmp = requestUtils.getUserId()
+                    feePaymentTotal = request.lstServiceModel?.sumOf { it.costAfter ?: BigDecimal.ZERO }
                     feePaymentVAT = null
-                    feePayment = lstDTO.sumOf { it.costAfter ?: BigDecimal.ZERO } - lstDTO.sumOf {
-                        it.discount ?: BigDecimal.ZERO
-                    } //đợi có logic VAT, bảo hiểm, bảo lãnh
-                    feePaymentMethodId =
-                        lstDTO[0].paymentMethodId //set luon gia tri vao 1 object từ FE đỡ phải khởi tạo object moi
+                    feePayment = request.lstServiceModel?.sumOf { it.costAfter ?: BigDecimal.ZERO } //đợi có logic VAT, bảo hiểm, bảo lãnh
+                    feePaymentMethodId = request.feeModel?.paymentMethodId
                     feePaymentCurrency = null // đợi xem tiền là loại gì
                     feePaymentExcRate = null
                     feeStatus = 0
@@ -305,12 +303,12 @@ class FeeService(
                     vatDate = LocalDate.now()
                     vatTime = LocalDateTime.now()
                     vatEmp = null
-                    registerTypeId = lstDTO[0].registerType
+                    registerTypeId = null
                     feeRefDocument = null
                     customerCardId = null
                     voucherId = null
                     feeDiscountId = null
-                    feeDiscount = lstDTO.sumOf { it.discount ?: BigDecimal.ZERO }
+                    feeDiscount = request.lstServiceModel?.sumOf { it.discount ?: BigDecimal.ZERO }
                     isInsurance = false
                     feeInsPayment = null
                     feeVnInsPay = null
@@ -324,35 +322,20 @@ class FeeService(
 
                 feeRepository.save(hmsFee)
 
-                val lstRegisterService = mutableListOf<RegisterServiceFeignResponse>()
-                //save list feeDetail
-                val lstFeeDetail = lstDTO.map { dto ->
-                    val registerServiceResponse = outpatientClient.findRegisterServiceById(dto.serviceId)
-                    val registerService = registerServiceResponse.data
-
-                    val mapped = modelMapper.map(registerService, RegisterServiceFeignResponse::class.java)
-                    mapped.feeStatus = FeeStatus.PAID
-                    mapped.feeId = hmsFee.id
-                    lstRegisterService.add(mapped)
-                    val feeItemIdCheck = when {
-                        registerService?.comboId != null && registerService.isCombo == true -> registerService.comboId
-                        else -> dto.serviceId
-                    }
-
-                    HmsFeeDetail().apply {
+                    val feeDetail = HmsFeeDetail().apply {
                         id = null
                         siteId = requestUtils.getSiteId()
                         feeId = hmsFee.id
                         deptOrderId = null //đợi phân quyền
                         empOrderId = null //đợi phân quyền
-                        registerOrderNumber = registerService?.regNum
-                        feeItemId = feeItemIdCheck
-                        isCombo = registerService?.isCombo ?: false
-                        comboId = registerService?.comboId
-                        feeItemPriceType = registerService?.typePriceId
+                        registerOrderNumber = null
+                        feeItemId = serviceComboCustomerId
+                        isCombo = true
+                        comboId = request.feeModel?.comboId
+                        feeItemPriceType = null
                         feeCurrencyId = null
                         feeCurrencyExcRate = null
-                        quantity = dto.quantity?.toInt()
+                        quantity = null
                         paymentContent = null //Nội dung thu lấy theo danh mục dùng chung: Payment_content
                         feePriceBase =
                             null //đơn giá doanh thu (đơn giá lý thuyết theo bảng giá hoặc theo gói ...): nếu is_combo =1: lấy đơn giá từ bảng giá gói
@@ -361,29 +344,27 @@ class FeeService(
                         feePriceCash = null //Đơn giá thanh toán = đơn giá doanh thu - đơn giá hỗ trợ chi trả
                         feeTotalRevenue =
                             null //Tiền theo doanh thu (thuần theo đơn giá doanh thu) = đơn giá doanh thu x số lượng
-                        feeDiscount = dto.discount
-                        feeTotalAmount = dto.costAfter
+                        feeDiscount = null
+                        feeTotalAmount = null
                         feeInsuranceAmount = null //Tiền được bảo lãnh viện phí (Bảo hiểm tư nhân)
                         feeTotalPaid =
-                            dto.costAfter //tiền bệnh nhân phải thanh toán = tiền thực thu - Tiền được bảo lãnh viện phí
-                        feePaid =
-                            dto.costAfter //Tiền bệnh nhân đã thanh toán (Là số tiền thu ngân nhập trên giao diện hoặc do BN quét mã CK lưu xuống)
-                        feeOutstandingAmount = null //Số tiền còn phải thanh toán
+                            request.feeModel?.moneyPay //tiền bệnh nhân phải thanh toán = tiền thực thu - Tiền được bảo lãnh viện phí
+                        feePaid = request.feeModel?.patientPay //Tiền bệnh nhân đã thanh toán (Là số tiền thu ngân nhập trên giao diện hoặc do BN quét mã CK lưu xuống)
+                        feeOutstandingAmount = request.feeModel?.remaining //Số tiền còn phải thanh toán
                         feeStatus = 1 //trạng thái xuất hóa đơn, 0: chưa - 1: đã
                         feeRefDoc =
                             null //tham chiếu: trường hợp dịch vụ bị hủy thì tham chiếu là id phiếu hủy, trường hợp là miễn giảm thì là id miễn giảm, trường hợp giảm xong hủy thì id cuối cùng là id hủy.
                         usageStatus = 0 //trạng thái thực hiện dịch vụ: 0: chưa thực hiện, 1 : Đã thực hiện
                     }
-                }
-                feeDetailRepository.saveAll(lstFeeDetail)
-                outpatientClient.updateLstRegisterService(lstRegisterService)
+
+                feeDetailRepository.save(feeDetail)
 //                var isPartially = true
-//                dto.remaining?.compareTo(BigDecimal.ZERO)?.let {
-//                    if (it < 0) {
+//                request.feeModel?.remaining?.compareTo(BigDecimal.ZERO)?.let {
+//                    if (it == 0) {
 //                        isPartially = false
 //                    }
 //                }
-//                customerClient.updateServiceComboCustomer(dto.serviceComboCustomerId, isPartially)
+                customerClient.updateServiceComboCustomer(serviceComboCustomerId)
             }
 
             return 1;

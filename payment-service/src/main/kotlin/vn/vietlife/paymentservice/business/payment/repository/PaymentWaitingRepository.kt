@@ -45,41 +45,62 @@ interface PaymentWaitingRepository : JpaRepository<Fee, Long> {
     UNION ALL
 
     -- Dữ liệu từ service_combo_customer
-    SELECT DISTINCT cc.contract_number   AS registerCode,
-                    hp.code              AS customerCode,
-                    hp.id                AS patientId,
-                    hp.full_name         AS customerName,
-                    hp.year_of_birth     AS yearOfBirth,
-                    CAST(NULL AS bigint) AS requestType,
-                    hrs.register_id      AS registerId,
-                    (SELECT CASE
-                                WHEN cc.payment_status = 0 THEN cc.price_sell
-                                WHEN cc.payment_status = 1 THEN (SELECT SUM(
-                                                                                CASE
-                                                                                    WHEN rs.is_combo = TRUE THEN 0
-                                                                                    ELSE rs.price * rs.quantity
-                                                                                    END
-                                                                        )
-                                                                 FROM hms.his_register_service rs
-                                                                 WHERE rs.combo_id = cc.id)
-                                END)     AS amountWaiting,
-                    cc.contract_time     AS receptionDate,
-                    'Thu gói'            AS revenueType
-    FROM hms.his_patient hp
-             JOIN hms.service_combo_customer cc
-                  ON cc.customer_id = hp.id
-             JOIN (SELECT DISTINCT ON (combo_id) *
-                   FROM hms.his_register_service
-                   WHERE fee_status = 0) hrs ON hrs.combo_id = cc.id AND hrs.patient_id = hp.id
-    WHERE hp.is_deleted = FALSE
-      AND cc.is_deleted = FALSE
-      AND cc.is_active = TRUE
-      AND cc.active_time
-        < CURRENT_TIMESTAMP
-      AND cc.expire_time
-        > CURRENT_TIMESTAMP
-      AND (cc.payment_status IS NULL
-        OR cc.payment_status = 0))
+    SELECT DISTINCT
+    CASE WHEN cc.payment_status = 0 THEN NULL ELSE hr.code END         AS registerCode,
+    hp.code                                                            AS customerCode,
+    hp.id                                                              AS patientId,
+    hp.full_name                                                       AS customerName,
+    hp.year_of_birth                                                   AS yearOfBirth,
+    CASE WHEN cc.payment_status = 0 THEN NULL ELSE hr.request_type END AS requestType,
+    CASE WHEN cc.payment_status = 0 THEN NULL ELSE hr.id END           AS registerId,
+    CASE
+        WHEN cc.payment_status = 0 THEN cc.price_sell
+        WHEN cc.payment_status = 2 THEN (
+            SELECT SUM(
+                CASE
+                    WHEN rs.is_combo = TRUE THEN 0
+                    ELSE rs.price * rs.quantity
+                END
+            )
+            FROM hms.his_register_service rs
+            WHERE rs.combo_id = cc.id
+              AND rs.register_id = hr.id
+              AND rs.is_deleted = FALSE
+        )
+        ELSE 0
+    END                                                               AS amountWaiting,
+    CASE WHEN cc.payment_status = 0 THEN NULL ELSE hr.register_date END AS receptionDate,
+    'Thu gói'                                                         AS revenueType
+
+FROM hms.his_patient hp
+JOIN hms.service_combo_customer cc ON cc.customer_id = hp.id
+
+-- Chỉ join nếu đã phát sinh hồ sơ
+LEFT JOIN hms.his_register hr ON hr.patient_id = hp.id
+    AND hr.is_deleted = FALSE
+    AND hr.is_active = TRUE
+
+WHERE hp.is_deleted = FALSE
+  AND cc.is_deleted = FALSE
+  AND cc.is_active = TRUE
+  AND cc.active_time < CURRENT_TIMESTAMP
+  AND cc.expire_time > CURRENT_TIMESTAMP
+  AND (
+    cc.payment_status = 0
+    OR (
+        cc.payment_status = 2
+        AND EXISTS (
+            SELECT 1
+            FROM hms.his_register r
+            JOIN hms.his_register_service rs ON rs.register_id = r.id
+            WHERE r.patient_id = hp.id
+              AND r.is_deleted = FALSE
+              AND r.is_active = TRUE
+              AND rs.combo_id = cc.id
+              AND rs.is_deleted = FALSE
+        )
+    )
+  ))
 SELECT *
 FROM all_data
        WHERE 1=1
@@ -123,32 +144,62 @@ FROM all_data
            UNION ALL
 
            -- Dữ liệu từ service_combo_customer
-           SELECT DISTINCT cc.contract_number   AS registerCode,
-                    hp.code              AS customerCode,
-                    hp.id                AS patientId,
-                    hp.full_name         AS customerName,
-                    hp.year_of_birth     AS yearOfBirth,
-                    CAST(NULL AS bigint) AS requestType,
-                    hrs.register_id      AS registerId,
-                    (SELECT CASE
-                                WHEN cc.payment_status = 0 THEN cc.price_sell
-                                WHEN cc.payment_status = 1 THEN (SELECT SUM(
-                                                                                CASE
-                                                                                    WHEN rs.is_combo = TRUE THEN 0
-                                                                                    ELSE rs.price * rs.quantity
-                                                                                    END
-                                                                        )
-                                                                 FROM hms.his_register_service rs
-                                                                 WHERE rs.combo_id = cc.id)
-                                END)     AS amountWaiting,
-                    cc.contract_time     AS receptionDate,
-                    'Thu gói'            AS revenueType
-    FROM hms.his_patient hp
-             JOIN hms.service_combo_customer cc
-                  ON cc.customer_id = hp.id
-             JOIN (SELECT DISTINCT ON (combo_id) *
-                   FROM hms.his_register_service
-                   WHERE fee_status = 0) hrs ON hrs.combo_id = cc.id AND hrs.patient_id = hp.id
+           SELECT DISTINCT
+    CASE WHEN cc.payment_status = 0 THEN NULL ELSE hr.code END         AS registerCode,
+    hp.code                                                            AS customerCode,
+    hp.id                                                              AS patientId,
+    hp.full_name                                                       AS customerName,
+    hp.year_of_birth                                                   AS yearOfBirth,
+    CASE WHEN cc.payment_status = 0 THEN NULL ELSE hr.request_type END AS requestType,
+    CASE WHEN cc.payment_status = 0 THEN NULL ELSE hr.id END           AS registerId,
+    CASE
+        WHEN cc.payment_status = 0 THEN cc.price_sell
+        WHEN cc.payment_status = 2 THEN (
+            SELECT SUM(
+                CASE
+                    WHEN rs.is_combo = TRUE THEN 0
+                    ELSE rs.price * rs.quantity
+                END
+            )
+            FROM hms.his_register_service rs
+            WHERE rs.combo_id = cc.id
+              AND rs.register_id = hr.id
+              AND rs.is_deleted = FALSE
+        )
+        ELSE 0
+    END                                                               AS amountWaiting,
+    CASE WHEN cc.payment_status = 0 THEN NULL ELSE hr.register_date END AS receptionDate,
+    'Thu gói'                                                         AS revenueType
+
+FROM hms.his_patient hp
+JOIN hms.service_combo_customer cc ON cc.customer_id = hp.id
+
+-- Chỉ join nếu đã phát sinh hồ sơ
+LEFT JOIN hms.his_register hr ON hr.patient_id = hp.id
+    AND hr.is_deleted = FALSE
+    AND hr.is_active = TRUE
+
+WHERE hp.is_deleted = FALSE
+  AND cc.is_deleted = FALSE
+  AND cc.is_active = TRUE
+  AND cc.active_time < CURRENT_TIMESTAMP
+  AND cc.expire_time > CURRENT_TIMESTAMP
+  AND (
+    cc.payment_status = 0
+    OR (
+        cc.payment_status = 2
+        AND EXISTS (
+            SELECT 1
+            FROM hms.his_register r
+            JOIN hms.his_register_service rs ON rs.register_id = r.id
+            WHERE r.patient_id = hp.id
+              AND r.is_deleted = FALSE
+              AND r.is_active = TRUE
+              AND rs.combo_id = cc.id
+              AND rs.is_deleted = FALSE
+        )
+    )
+  )
        )
        SELECT COUNT(*)
        FROM all_data

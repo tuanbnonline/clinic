@@ -494,61 +494,40 @@ ORDER BY feeId DESC;
 
     @Query(
         """
-    WITH discount_total AS (SELECT fdd.discount_item AS register_service_id,
-                               SUM(fdd.discount) AS total_discount
-                        FROM hms.hms_fee_discount fd
-                                 JOIN hms.hms_fee_discount_detail fdd ON fd.id = fdd.discount_id
-                        GROUP BY fdd.discount_item)
-SELECT DISTINCT rs.id                          AS serviceId,
-                ss.name                        AS serviceName,
-                sc.name                        AS priceType,
-                rs.is_combo                    AS combo,
-                CASE
-                    WHEN ((rs.is_combo = TRUE AND scd.quantity_left = 0 AND scd.quantity_used = scd.quantity) OR
-                          rs.is_combo = FALSE) THEN spd.price
-                    ELSE 0
-                    END                        AS price,
-                rs.quantity                    AS quantity,
+    SELECT DISTINCT scc.id                   AS serviceId,
+                ss.name                  AS serviceName,
+                'Combo'                  AS priceType,
+                TRUE                     AS combo,
+                spd.price                AS price,
+                scd.quantity             AS quantity,
                 -- intoMoney = price * quantity
-                CASE
-                    WHEN ((rs.is_combo = TRUE AND scd.quantity_left = 0 AND scd.quantity_used = scd.quantity) OR
-                          rs.is_combo = FALSE) THEN spd.price * rs.quantity
-                    ELSE 0
-                    END                        AS intoMoney,
-                COALESCE(dt.total_discount, 0) AS discount,
+                spd.price * scd.quantity AS intoMoney,
+                0                        AS discount,
                 -- costAfter = price - discount
-                CASE
-                    WHEN ((rs.is_combo = TRUE AND scd.quantity_left = 0 AND scd.quantity_used = scd.quantity) OR
-                          rs.is_combo = FALSE) THEN spd.price - COALESCE(dt.total_discount, 0)
-                    ELSE 0
-                    END                        AS costAfter,
-                rs.status                      AS status,
-                rs.fee_status                  AS feeStatus,
-                NULL                           AS registerId,
-                hp.id                          AS patientId,
-                scc.contract_number            AS registerCode,
-                NULL                           AS registerType,
-                NULL                           AS feeAdvance,
-                scc.combo_id                   AS comboId
-FROM hms.his_register_service rs
-         LEFT JOIN hms.service_combo_customer scc ON rs.combo_id = scc.id
+                spd.price * scd.quantity AS costAfter,
+                NULL                     AS status,
+                scc.payment_status       AS feeStatus,
+                NULL                     AS registerId,
+                hp.id                    AS patientId,
+                NULL                     AS registerCode,
+                NULL                     AS registerType,
+                NULL                     AS feeAdvance,
+                scc.combo_id             AS comboId
+FROM hms.service_combo_customer_detail scd
+         LEFT JOIN hms.service_combo_customer scc ON scd.service_combo_customer_id = scc.id
          LEFT JOIN hms.his_patient hp ON scc.customer_id = hp.id
-         LEFT JOIN hms.service_combo_customer_detail scd ON scc.id = scd.service_combo_customer_id
-         LEFT JOIN discount_total dt ON rs.id = dt.register_service_id
-         INNER JOIN system.sys_service_price_detail spd ON rs.service_id = spd.service_id
-         LEFT JOIN system.sys_service ss ON rs.service_id = ss.id
-         LEFT JOIN system.sys_category sc ON rs.type_price_id = sc.id
-WHERE rs.patient_id = :patientId
+         INNER JOIN system.sys_service_price_detail spd ON scd.service_id = spd.service_id
+         LEFT JOIN system.sys_service ss ON scd.service_id = ss.id
+WHERE scc.customer_id = :patientId
   AND hp.is_deleted = FALSE
   AND hp.is_active = TRUE
   AND scc.is_active = TRUE
   AND scc.is_deleted = FALSE
   AND scc.active_time <= CURRENT_TIMESTAMP
-  AND (rs.fee_status IS NULL OR rs.fee_status = 0)
   AND CURRENT_TIMESTAMP < scc.expire_time
     """, nativeQuery = true
     )
-    fun findRegisterServiceByPId(patientId: Long, pageable: Pageable): Page<RegisterServiceResponse>
+    fun getServiceComBoCustomerDetail(patientId: Long, pageable: Pageable): Page<RegisterServiceResponse>
 
 
     @Query(
