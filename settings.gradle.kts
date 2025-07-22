@@ -2,6 +2,7 @@ plugins {
     id("org.gradle.toolchains.foojay-resolver-convention") version "0.8.0"
 }
 rootProject.name = "smarthis"
+include("file-service")
 include("admin-service")
 include("outpatient-service")
 include("lis-service")

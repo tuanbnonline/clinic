@@ -28,7 +28,7 @@ interface ClsSpecimenRepository : JpaRepository<ClsSpecimen, Long> {
             clsp.collected_at AS collectedAt
         FROM hms.cls_specimen clsp
         LEFT JOIN hms.his_register hr ON hr.id=clsp.register_id AND hr.is_deleted = FALSE AND hr.is_active = TRUE
-        LEFT JOIN hms.hms_register_order hro ON hro.id=clsp.order_id AND hro.is_deleted = FALSE AND hro.is_active = TRUE
+        LEFT JOIN hms.hms_register_order hro ON hro.id=clsp.register_order_id AND hro.is_deleted = FALSE AND hro.is_active = TRUE
         LEFT JOIN hms.his_patient hp ON hp.id=hro.patient_id AND hp.is_deleted = FALSE AND hp.is_active = TRUE
         LEFT JOIN system.sys_category  sc ON sc.id=hro.dept_order AND sc.is_deleted = FALSE AND sc.is_active = TRUE
         LEFT JOIN system.sys_user su ON su.id=hro.user_order AND su.is_deleted = FALSE
@@ -73,7 +73,7 @@ interface ClsSpecimenRepository : JpaRepository<ClsSpecimen, Long> {
             clsp.collected_at AS collectedAt
         FROM hms.cls_specimen clsp
         LEFT JOIN hms.his_register hr ON hr.id=clsp.register_id AND hr.is_deleted = FALSE AND hr.is_active = TRUE
-        LEFT JOIN hms.hms_register_order hro ON hro.id=clsp.order_id AND hro.is_deleted = FALSE AND hro.is_active = TRUE
+        LEFT JOIN hms.hms_register_order hro ON hro.id=clsp.register_order_id AND hro.is_deleted = FALSE AND hro.is_active = TRUE
         LEFT JOIN hms.his_patient hp ON hp.id=hro.patient_id AND hp.is_deleted = FALSE AND hp.is_active = TRUE
         LEFT JOIN system.sys_category scd ON scd.id=hro.dept_order AND scd.is_deleted = FALSE AND scd.is_active = TRUE
         LEFT JOIN system.sys_category scg ON scg.id=hp.gender AND scg.is_deleted = FALSE AND scg.is_active = TRUE
