@@ -57,42 +57,49 @@ class WaitingTestController(
         return BaseResponse(labTestService.searchTestResult(searchModel, pageable))
     }
 
-    @GetMapping("/test-result/{registerOrderNumber}/detail")
+    //testType -> lis -> KQXN,gyn-> XN KHAC PHUKHOA,
+    @GetMapping("/{testType}/test-result/{registerOrderNumber}/detail")
     fun findDetailTestResultByRegisterOrderNumber(
+        @PathVariable testType: String,
         @PathVariable registerOrderNumber: String,
     ): BaseResponse {
-        return BaseResponse(labTestService.findTestResultDetailByRegisterOrderNumber(registerOrderNumber))
+        return BaseResponse(labTestService.findTestResultDetailByRegisterOrderNumber(testType, registerOrderNumber))
     }
 
     //Luu tam
-    @PutMapping("/test-result/{registerOrderNumber}/detail")
+    @PutMapping("/{testType}/test-result/{registerOrderNumber}/detail")
     fun saveTestResult(
-        @PathVariable registerOrderNumber: String, @RequestBody param: TestResultRequest
+        @PathVariable testType: String,
+        @PathVariable registerOrderNumber: String,
+        @RequestBody param: TestResultRequest
     ): BaseResponse {
-        return BaseResponse(labTestService.saveTestResult(registerOrderNumber, param))
+        return BaseResponse(labTestService.saveTestResult(testType,registerOrderNumber, param))
     }
 
-    @PostMapping("/test-result/{registerOrderNumber}/file")
+    @PostMapping("/{testType}/test-result/{registerOrderNumber}/file")
     fun attachFile(
+        @PathVariable testType: String,
         @PathVariable registerOrderNumber: String, @RequestParam("file") fileAttach: MultipartFile
     ): BaseResponse {
         return BaseResponse(labTestService.attachFile(registerOrderNumber, fileAttach))
     }
 
     //Xac nhan ket qua
-    @PostMapping("/test-result/{registerOrderNumber}/confirm")
+    @PutMapping("/{testType}/test-result/{registerOrderNumber}/confirm")
     fun confirmResult(
+        @PathVariable testType: String,
         @PathVariable registerOrderNumber: String
     ): BaseResponse {
-        return BaseResponse(labTestService.confirmedResult(registerOrderNumber))
+        return BaseResponse(labTestService.confirmResult(testType,registerOrderNumber))
     }
 
     //tra ket qua
-    @PostMapping("/test-result/{registerOrderNumber}/delivery")
+    @PutMapping("/{testType}/test-result/{registerOrderNumber}/delivery")
     fun deliveryResult(
+        @PathVariable testType: String,
         @PathVariable registerOrderNumber: String
     ): BaseResponse {
-        return BaseResponse(labTestService.deliveredResult(registerOrderNumber))
+        return BaseResponse(labTestService.deliveryResult(testType,registerOrderNumber))
     }
 
     //Confirm  & unConfirm & Cancel chi tieu xet ngiem
@@ -103,5 +110,4 @@ class WaitingTestController(
         return BaseResponse(labTestService.updateTestParameter(param))
     }
 
-    //KQ XN PHU KHOA
 }
