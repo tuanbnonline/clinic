@@ -2,7 +2,7 @@ package vn.vietlife.customerservice.business.promotion.dto.response
 
 import vn.vietlife.customerservice.business.promotion.entity.MembershipCard
 import vn.vietlife.customerservice.business.promotion.entity.MembershipSerial
-import vn.vietlife.customerservice.business.promotion.entity.MembershipStatus
+import vn.vietlife.customerservice.business.promotion.entity.MembershipSerialStatus
 import java.io.Serializable
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -21,7 +21,7 @@ data class MembershipSerialResponse(
     var customerId: Long? = null,
     var issueDate: LocalDate? = null,
     var expireDate: LocalDate? = null,
-    var status: MembershipStatus? = null,
+    var status: MembershipSerialStatus? = null,
     var isDeleted: Boolean? = false,
     var docNum: String? = null,
     var issuedDate: LocalDateTime? = null,
@@ -34,15 +34,12 @@ data class MembershipSerialResponse(
         lastUpdatedAt = serial.lastUpdatedAt,
         lastUpdatedBy = serial.lastUpdatedBy,
         id = serial.id,
-        cardTypeId = serial.cardTypeId,
+        cardTypeId = serial.membershipPublishId,
         serial = serial.serial,
         customerId = serial.customerId,
         issueDate = serial.issueDate,
         expireDate = serial.expireDate,
         status = serial.status,
         isDeleted = serial.isDeleted,
-        docNum = card.docNum,
-        issuedDate = card.issuedDate,
-        version = card.version,
     )
 }

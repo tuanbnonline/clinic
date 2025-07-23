@@ -12,7 +12,7 @@ import vn.vietlife.minio.utils.Utils
 import java.io.File
 import java.util.*
 
-@Service
+//@Service
 class FileServiceImpl(
     private val minioService: MinioService
 ) : FileService {

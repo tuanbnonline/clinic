@@ -4,8 +4,8 @@ import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.customerservice.business.promotion.dto.request.CancelVoucherRequest
 import vn.vietlife.customerservice.business.promotion.dto.request.SearchVoucherRequest
+import vn.vietlife.customerservice.business.promotion.dto.request.VoucherPublishRequest
 import vn.vietlife.customerservice.business.promotion.dto.request.VoucherRequest
-import vn.vietlife.customerservice.business.promotion.dto.request.VoucherSerialRequest
 import vn.vietlife.customerservice.business.promotion.service.VoucherService
 import vn.vietlife.customerservice.constant.ENDPOINT_PREFIX
 import vn.vietlife.utils.payload.BaseResponse
@@ -20,19 +20,19 @@ class VoucherController(
         return BaseResponse(voucherService.create(request))
     }
 
-    @PutMapping("/{code}")
-    fun update(@PathVariable code: String, @RequestBody request: VoucherRequest): BaseResponse {
-        return BaseResponse(voucherService.update(code, request))
+    @PutMapping("/{id}")
+    fun update(@PathVariable id: Long, @RequestBody request: VoucherRequest): BaseResponse {
+        return BaseResponse(voucherService.update(id, request))
     }
 
-    @GetMapping("/{code}/details")
-    fun getByCodeDetail(@PathVariable code: String): BaseResponse {
-        return BaseResponse(voucherService.getByCodeDetail(code))
+    @GetMapping("/{id}/details")
+    fun getByIdDetail(@PathVariable id: Long): BaseResponse {
+        return BaseResponse(voucherService.getByIdDetail(id))
     }
 
-    @GetMapping("/{code}")
-    fun getByCode(@PathVariable code: String): BaseResponse {
-        return BaseResponse(voucherService.getByCode(code))
+    @GetMapping("/{id}")
+    fun getById(@PathVariable id: Long): BaseResponse {
+        return BaseResponse(voucherService.getById(id))
     }
 
     @GetMapping
@@ -45,13 +45,13 @@ class VoucherController(
         return BaseResponse(voucherService.searchDetail(search, pageable))
     }
 
-    @DeleteMapping("/{code}")
-    fun deleteByCode(@PathVariable code: String): BaseResponse {
-        return BaseResponse(voucherService.deleteByCode(code))
+    @DeleteMapping("/{id}")
+    fun deleteById(@PathVariable id: Long): BaseResponse {
+        return BaseResponse(voucherService.deleteById(id))
     }
 
     @PostMapping("/issue")
-    fun issueVoucher(@RequestBody request: VoucherSerialRequest): BaseResponse {
+    fun issueVoucher(@RequestBody request: VoucherPublishRequest): BaseResponse {
         return BaseResponse(voucherService.issueVoucher(request))
     }
 

@@ -13,23 +13,23 @@ class PromotionVoucherService(
     private val promotionVoucherRepository: PromotionVoucherRepository,
     private val modelMapper: ModelMapper
 ) {
-    fun create(programId: Long, codes: List<String>) {
-        return codes.map {
+    fun create(programId: Long, ids: List<Long>) {
+        return ids.map {
             PromotionVoucher(
                 programId = programId,
-                voucherCode = it
+                voucherId = it
             )
         }.run {
             promotionVoucherRepository.saveAll(this)
         }
     }
 
-    fun update(programId: Long, codes: List<String>) {
+    fun update(programId: Long, ids: List<Long>) {
         deleteByProgramId(programId)
-        return codes.map {
+        return ids.map {
             PromotionVoucher(
                 programId = programId,
-                voucherCode = it
+                voucherId = it
             )
         }.run {
             promotionVoucherRepository.saveAll(this)

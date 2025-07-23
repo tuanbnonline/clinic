@@ -18,13 +18,13 @@ class MembershipCardServicesService(
         return repository.saveAll(entities)
     }
 
-    fun saveAllCardServicesWithMemcardCode(
-        code: String,
-        entities: List<MembershipCardServiceRequestDTO>
+    fun saveAllCardServicesWithMemcardId(
+        id: Long,
+        entities: List<MembershipCardServiceRequestDTO>,
     ): List<MembershipCardServices> {
         return entities.map {
             MembershipCardServices(
-                memcardCode = code,
+                membershipId = id,
                 serviceId = it.serviceId,
             )
         }.run {
@@ -32,12 +32,12 @@ class MembershipCardServicesService(
         }
     }
 
-    fun deleteAllCardServicesByCardCode(code: String) {
-        return repository.deleteAllByMemcardCode(code)
+    fun deleteAllCardServicesByCardId(id: Long) {
+        return repository.deleteAllByMembershipId(id)
     }
 
 
-    fun getAllDetailByMembershipCardCode(code: String): List<MembershipCardServicesProjection> {
-        return repository.findAllByMembershipCardCodeDetail(code)
+    fun getAllDetailByMembershipCardId(id: Long): List<MembershipCardServicesProjection> {
+        return repository.findAllByMembershipCardIdDetail(id)
     }
 }

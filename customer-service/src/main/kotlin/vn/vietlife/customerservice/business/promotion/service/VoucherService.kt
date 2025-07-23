@@ -13,7 +13,6 @@ import vn.vietlife.customerservice.business.promotion.entity.Voucher
 import vn.vietlife.customerservice.business.promotion.entity.VoucherStatus
 import vn.vietlife.customerservice.business.promotion.exception.*
 import vn.vietlife.customerservice.business.promotion.repository.VoucherRepository
-import java.time.temporal.ChronoUnit
 
 @Service
 @Transactional
@@ -21,6 +20,7 @@ class VoucherService(
     private val repository: VoucherRepository,
     private val voucherSerialService: VoucherSerialService,
     private val voucherServicesService: VoucherServicesService,
+    private val voucherPublishService: VoucherPublishService,
     private val modelMapper: ModelMapper,
 ) {
 
@@ -34,11 +34,10 @@ class VoucherService(
             }
         }
         val entity = modelMapper.map(request, Voucher::class.java).apply {
-            version = 0
             status = VoucherStatus.NEW
         }
-        saveVoucherServices(entity.code!!, request.services)
         repository.save(entity)
+        saveVoucherServices(entity.id!!, request.services)
         return entity
     }
 
@@ -48,24 +47,24 @@ class VoucherService(
             .orElseThrow { throw MembershipCardNotFoundException("notFound", "Membership card not found") }
     }
 
-    fun update(code: String, request: VoucherRequest): Voucher? {
-        val firstVoucher = getByCode(code)
-        if (firstVoucher.status != VoucherStatus.NEW) {
+    fun update(id: Long, request: VoucherRequest): Voucher? {
+        val voucher = getById(id)
+        if (voucher.status != VoucherStatus.NEW) {
             throw VoucherNotValidException("notValid", "voucher cannot update")
         }
-        firstVoucher.apply {
+        voucher.apply {
             type = request.type
+            code = request.code
             name = request.name
             discountPercent = request.discountPercent
             type = request.type
-            note = request.note
-            isActive = request.isActive
-            validTo = if (quantity != null) validFrom?.plusMonths(request.monthDuration!!) else null
-        }
-        saveVoucherServices(code, request.services)
+            valid = request.valid
 
-        repository.save(firstVoucher)
-        return firstVoucher
+        }
+        saveVoucherServices(id, request.services)
+
+        repository.save(voucher)
+        return voucher
     }
 
 
@@ -89,27 +88,16 @@ class VoucherService(
         return true
     }
 
-    fun issueVoucher(request: VoucherSerialRequest): Voucher? {
-        //Lay voucher co cung code va version 0
-        val voucher = repository.findFirstByCodeAndIsActiveAndIsDeletedOrderByCreatedAtDesc(request.voucherCode)
-            ?: throw VoucherNotFoundException("notFound", "Voucher with code ${request.voucherCode} not found")
+    fun issueVoucher(request: VoucherPublishRequest): Voucher? {
+        val voucher = getById(request.voucherId)
         if (voucher.status == VoucherStatus.CANCELED || voucher.status == VoucherStatus.EXPIRED) {
-            throw VoucherCannotIssueException("cannotIssue", "Voucher with code ${request.voucherCode} cannot issued")
+            throw VoucherCannotIssueException("cannotIssue", "Voucher ${voucher.name} cannot issued")
         }
         voucher.status = VoucherStatus.USED
         repository.save(voucher)
 
-        val newVersionVoucher = voucher.clone().apply {
-            version = version!! + 1
-            id = null
-            issuedDate = request.issuedDate
-            docNum = request.docNum
-            voucher.status = VoucherStatus.USED
-            repository.save(this)
-        }
-        newVersionVoucher.voucherSerial = voucherSerialService.createByVoucher(request, newVersionVoucher)
-
-        return newVersionVoucher
+        voucherPublishService.publish(request, voucher)
+        return voucher
     }
 
     fun getByCode(code: String): Voucher {
@@ -124,13 +112,9 @@ class VoucherService(
         }
     }
 
-    fun getByCodeDetail(code: String): VoucherResponse {
-        val rs = modelMapper.map(getByCode(code), VoucherResponse::class.java)
-
-        rs.monthDuration =
-            if (rs.validTo != null && rs.validFrom != null)
-                ChronoUnit.MONTHS.between(rs.validFrom, rs.validTo) else null
-        rs.services = voucherServicesService.getAllDetailByVoucherCode(code)
+    fun getByIdDetail(id: Long): VoucherResponse {
+        val rs = modelMapper.map(getById(id), VoucherResponse::class.java)
+        rs.services = voucherServicesService.getAllDetailByVoucherId(id)
             .map { element ->
                 VoucherServicesResponse(
                     id = element.getId(),
@@ -148,17 +132,25 @@ class VoucherService(
         return repository.findAllByCodeAndIsActiveAndIsDeleted(code)
     }
 
-    private fun saveVoucherServices(voucherCode: String, services: List<VoucherServiceRequest>) {
-        voucherServicesService.deleteAllVoucherServicesByVoucherCode(voucherCode)
-        voucherServicesService.saveAllVoucherServicesWithVoucherCode(voucherCode, services)
+    private fun saveVoucherServices(voucherId: Long, services: List<VoucherServiceRequest>) {
+        voucherServicesService.deleteAllVoucherServicesByVoucherCode(voucherId)
+        voucherServicesService.saveAllVoucherServicesWithVoucherCode(voucherId, services)
     }
 
-    fun cancelVoucher(request: CancelVoucherRequest): Boolean {
-        getAllByCode(request.voucherCode).map {
-            it.status = VoucherStatus.CANCELED
-            repository.save(it)
+    fun cancelVoucher(request: CancelVoucherRequest): Voucher {
+        return getById(request.voucherId).apply {
+            status = VoucherStatus.CANCELED
+            repository.save(this)
+        }.also {
+            voucherSerialService.cancelSerialByVoucherId(request.voucherId)
         }
-        return true
+    }
+
+    fun deleteById(id: Long): Voucher {
+        return getById(id).apply {
+            isDeleted = true
+            repository.save(this)
+        }
     }
 
 }

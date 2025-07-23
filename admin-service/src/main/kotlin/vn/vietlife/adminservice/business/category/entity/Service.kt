@@ -14,6 +14,7 @@ class Service(
     var vnInsName: String? = null,
     var serviceGroupId: Long? = null,
     var serviceGroupCode: String? = null,
+    var isLis: Boolean? = null,
     var speciality: Long? = null,
     var unit: Long? = null,
     var onTheSpot: Boolean? = null,

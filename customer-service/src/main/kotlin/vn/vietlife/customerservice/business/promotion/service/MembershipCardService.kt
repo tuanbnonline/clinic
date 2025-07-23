@@ -20,7 +20,7 @@ class MembershipCardService(
     private val repository: MembershipCardRepository,
     private val membershipCardServicesService: MembershipCardServicesService,
     private val membershipCardSerialService: MembershipCardSerialService,
-
+    private val membershipCardPublishService: MembershipCardPublishService,
     private val modelMapper: ModelMapper,
 ) {
 
@@ -33,13 +33,14 @@ class MembershipCardService(
                 )
             }
         }
+
+
         val entity = modelMapper.map(request, MembershipCard::class.java).apply {
-            version = 0
             status = MembershipCardStatus.NEW
         }
 
         repository.save(entity)
-        saveMembershipCardServices(entity.code!!, request.services)
+        saveMembershipCardServices(entity.id!!, request.services)
         return entity
     }
 
@@ -49,22 +50,29 @@ class MembershipCardService(
             .orElseThrow { throw MembershipCardNotFoundException("notFound", "Membership card not found") }
     }
 
-    fun update(code: String, request: MembershipCardRequestDTO): List<MembershipCard> {
-        if (isMembershipCardIssued(code)) {
-            throw MembershipCardException("alreadyIssued", "Cannot update card already issued")
+    fun update(id: Long, request: MembershipCardRequestDTO): MembershipCard {
+        val card = getById(id)
+        if (card.status != MembershipCardStatus.NEW) {
+            throw MembershipNotValidException("notValid", "Membership cannot update")
         }
-
-        val cards = getAllByCode(code)
-        val entities = cards.map { modelMapper.map(it, MembershipCard::class.java) }
-
-        repository.saveAll(entities)
-        saveMembershipCardServices(code, request.services)
-        return entities
+        card.apply {
+            type = request.type
+            name = request.name
+            discountPercent = request.discountPercent
+            type = request.type
+            duration = request.duration
+            minRevenue = request.minRevenue
+            minVisit = request.minVisit
+            note = request.note
+        }
+        saveMembershipCardServices(id, request.services)
+        repository.save(card)
+        return card
     }
 
-    private fun saveMembershipCardServices(code: String, services: List<MembershipCardServiceRequestDTO>) {
-        membershipCardServicesService.deleteAllCardServicesByCardCode(code)
-        membershipCardServicesService.saveAllCardServicesWithMemcardCode(code, services)
+    private fun saveMembershipCardServices(id: Long, services: List<MembershipCardServiceRequestDTO>) {
+        membershipCardServicesService.deleteAllCardServicesByCardId(id)
+        membershipCardServicesService.saveAllCardServicesWithMemcardId(id, services)
     }
 
 
@@ -76,13 +84,11 @@ class MembershipCardService(
         return repository.searchDetail(search, pageable)
     }
 
-    fun deleteByCode(code: String): Boolean {
-        getAllByCode(code).map {
-            it.isDeleted = true
-            repository.save(it)
-            it
+    fun deleteById(id: Long): MembershipCard {
+        return getById(id).apply {
+            isDeleted = true
+            repository.save(this)
         }
-        return true
     }
 
     fun getByCode(code: String): MembershipCard {
@@ -98,13 +104,45 @@ class MembershipCardService(
     }
 
 
-    fun getByCodeDetail(code: String): MembershipCardResponse {
-        val rs = modelMapper.map(getByCode(code), MembershipCardResponse::class.java)
-        rs.services = membershipCardServicesService.getAllDetailByMembershipCardCode(code)
+
+    fun getAllByCode(code: String): List<MembershipCard> {
+        return repository.findAllByCodeAndIsActiveAndIsDeleted(code)
+    }
+
+    fun issueCard(request: MembershipCardPublishRequest): MembershipCard? {
+        //Lay voucher co cung code va version 0
+        val card = getById(request.membershipId)
+        if (card.status == MembershipCardStatus.CANCELED) {
+            throw MembershipCardCannotIssueException(
+                "cannotIssue",
+                "Card with code ${request.membershipId} cannot issued"
+            )
+        }
+        card.status = MembershipCardStatus.USED
+        repository.save(card)
+
+        membershipCardPublishService.publish(request, card)
+
+
+        return card
+    }
+
+    fun cancelCard(request: CancelMembershipCardRequest): MembershipCard {
+        return getById(request.membershipId).apply {
+            status = MembershipCardStatus.CANCELED
+            repository.save(this)
+        }.also {
+            membershipCardSerialService.cancelSerialByMembershipId(request.membershipId)
+        }
+    }
+
+    fun getByIdDetail(id: Long): MembershipCardResponse {
+        val rs = modelMapper.map(getById(id), MembershipCardResponse::class.java)
+        rs.services = membershipCardServicesService.getAllDetailByMembershipCardId(id)
             .map { element ->
                 MembershipCardServicesResponse(
                     id = element.getId(),
-                    memcardCode = element.getMemcardCode(),
+                    membershipId = element.getMembershipId(),
                     serviceId = element.getServiceId(),
                     serviceCode = element.getServiceCode(),
                     serviceName = element.getServiceName(),
@@ -112,44 +150,5 @@ class MembershipCardService(
                 )
             }
         return rs
-    }
-
-    fun getAllByCode(code: String): List<MembershipCard> {
-        return repository.findAllByCodeAndIsActiveAndIsDeleted(code)
-    }
-
-    fun issueCard(request: MembershipCardSerialRequest): MembershipCard? {
-        //Lay voucher co cung code va version 0
-        val card = repository.findFirstByCodeAndIsActiveAndIsDeletedOrderByCreatedAtDesc(request.memcardCode)
-            ?: throw VoucherNotFoundException("notFound", "Voucher with code ${request.memcardCode} not found")
-        if (card.status == MembershipCardStatus.CANCELED) {
-            throw VoucherCannotIssueException("cannotIssue", "Voucher with code ${request.memcardCode} cannot issued")
-        }
-        card.status = MembershipCardStatus.USED
-        repository.save(card)
-
-        val newVersionCard = card.clone().apply {
-            version = version!! + 1
-            id = null
-            issuedDate = request.issuedDate
-            docNum = request.docNum
-            card.status = MembershipCardStatus.USED
-            repository.save(this)
-        }
-        newVersionCard.memcardSerial = membershipCardSerialService.createByCard(request, newVersionCard)
-
-        return newVersionCard
-    }
-
-    fun cancelCard(request: CancelMembershipCardRequest): Boolean {
-        getAllByCode(request.memcardCode).map {
-            it.status = MembershipCardStatus.CANCELED
-            repository.save(it)
-        }
-        return true
-    }
-
-    fun isMembershipCardIssued(code: String): Boolean {
-        return membershipCardSerialService.existsByMembershipCardCode(code)
     }
 }

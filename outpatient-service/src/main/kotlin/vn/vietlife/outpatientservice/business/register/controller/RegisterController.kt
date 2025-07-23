@@ -13,7 +13,7 @@ import vn.vietlife.utils.payload.BaseResponse
 @RestController
 @RequestMapping("/api/v1/register")
 class RegisterController(
-    private val fileService: FileService,
+//    private val fileService: FileService,
     private val registerService: RegisterService
 ) {
     @PostMapping

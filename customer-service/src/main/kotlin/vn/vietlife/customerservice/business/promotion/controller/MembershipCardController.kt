@@ -3,8 +3,8 @@ package vn.vietlife.customerservice.business.promotion.controller
 import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.customerservice.business.promotion.dto.request.CancelMembershipCardRequest
+import vn.vietlife.customerservice.business.promotion.dto.request.MembershipCardPublishRequest
 import vn.vietlife.customerservice.business.promotion.dto.request.MembershipCardRequestDTO
-import vn.vietlife.customerservice.business.promotion.dto.request.MembershipCardSerialRequest
 import vn.vietlife.customerservice.business.promotion.dto.request.SearchMembershipCardDTO
 import vn.vietlife.customerservice.business.promotion.service.MembershipCardService
 import vn.vietlife.customerservice.constant.ENDPOINT_PREFIX
@@ -20,19 +20,19 @@ class MembershipCardController(
         return BaseResponse(membershipCardService.create(request))
     }
 
-    @PutMapping("/{code}")
-    fun update(@PathVariable code: String, @RequestBody request: MembershipCardRequestDTO): BaseResponse {
-        return BaseResponse(membershipCardService.update(code, request))
+    @PutMapping("/{id}")
+    fun update(@PathVariable id: Long, @RequestBody request: MembershipCardRequestDTO): BaseResponse {
+        return BaseResponse(membershipCardService.update(id, request))
     }
 
-    @GetMapping("/{code}/details")
-    fun getByIdDetail(@PathVariable code: String): BaseResponse {
-        return BaseResponse(membershipCardService.getByCodeDetail(code))
+    @GetMapping("/{id}/details")
+    fun getByIdDetail(@PathVariable id: Long): BaseResponse {
+        return BaseResponse(membershipCardService.getByIdDetail(id))
     }
 
-    @GetMapping("/{code}")
-    fun getById(@PathVariable code: String): BaseResponse {
-        return BaseResponse(membershipCardService.getByCode(code))
+    @GetMapping("/{id}")
+    fun getById(@PathVariable id: Long): BaseResponse {
+        return BaseResponse(membershipCardService.getById(id))
     }
 
     @GetMapping
@@ -45,13 +45,13 @@ class MembershipCardController(
         return BaseResponse(membershipCardService.searchDetail(search, pageable))
     }
 
-    @DeleteMapping("/{code}")
-    fun deleteById(@PathVariable code: String): BaseResponse {
-        return BaseResponse(membershipCardService.deleteByCode(code))
+    @DeleteMapping("/{id}")
+    fun deleteById(@PathVariable id: Long): BaseResponse {
+        return BaseResponse(membershipCardService.deleteById(id))
     }
 
     @PostMapping("/issue")
-    fun issueVoucher(@RequestBody request: MembershipCardSerialRequest): BaseResponse {
+    fun issueVoucher(@RequestBody request: MembershipCardPublishRequest): BaseResponse {
         return BaseResponse(membershipCardService.issueCard(request))
     }
 

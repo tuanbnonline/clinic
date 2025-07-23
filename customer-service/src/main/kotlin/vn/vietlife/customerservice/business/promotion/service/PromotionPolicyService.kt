@@ -14,15 +14,15 @@ class PromotionPolicyService(
 ) {
     fun create(request: PromotionPolicyRequestDTO): Boolean {
         promotionRegisterTypeService.create(request.programId!!, request.pricePolicyIds)
-        promotionMembershipCardService.create(request.programId!!, request.memcardCodes)
-        promotionVoucherService.create(request.programId!!, request.voucherCodes)
+        promotionMembershipCardService.create(request.programId!!, request.memcardIds)
+        promotionVoucherService.create(request.programId!!, request.voucherIds)
         return true
     }
 
     fun update(request: PromotionPolicyRequestDTO): Boolean {
         promotionRegisterTypeService.update(request.programId!!, request.pricePolicyIds)
-        promotionMembershipCardService.update(request.programId!!, request.memcardCodes)
-        promotionVoucherService.update(request.programId!!, request.voucherCodes)
+        promotionMembershipCardService.update(request.programId!!, request.memcardIds)
+        promotionVoucherService.update(request.programId!!, request.voucherIds)
         return true
     }
 

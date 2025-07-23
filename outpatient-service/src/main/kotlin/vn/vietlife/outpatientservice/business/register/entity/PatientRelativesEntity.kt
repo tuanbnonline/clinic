@@ -10,7 +10,7 @@ class PatientRelativesEntity(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,
-    var site: Long? = null,
+    var siteId: Long? = null,
     var patientId: Long,
     var relation: Long? = null,
     var fullName: String? = null,

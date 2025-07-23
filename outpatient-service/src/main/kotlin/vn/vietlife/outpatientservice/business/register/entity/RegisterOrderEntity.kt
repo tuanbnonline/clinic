@@ -24,7 +24,8 @@ class RegisterOrderEntity(
     var isDeleted: Boolean? = false,
 ) : BaseEntity() {
     enum class RegisterOrderStatus {
-        CREATED,
+        NEW,
+        WAITING_COLLECT,
         COMPLETED,
         CANCELED
     }

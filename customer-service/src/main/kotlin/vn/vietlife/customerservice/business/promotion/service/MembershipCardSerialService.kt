@@ -10,12 +10,14 @@ import vn.vietlife.customerservice.business.promotion.dto.request.AssignCustomer
 import vn.vietlife.customerservice.business.promotion.dto.request.MembershipCardSerialRequest
 import vn.vietlife.customerservice.business.promotion.dto.request.SearchCardSerialRequest
 import vn.vietlife.customerservice.business.promotion.entity.MembershipCard
+import vn.vietlife.customerservice.business.promotion.entity.MembershipPublish
 import vn.vietlife.customerservice.business.promotion.entity.MembershipSerial
-import vn.vietlife.customerservice.business.promotion.entity.MembershipStatus
+import vn.vietlife.customerservice.business.promotion.entity.MembershipSerialStatus
 import vn.vietlife.customerservice.business.promotion.exception.MembershipCardNotFoundException
 import vn.vietlife.customerservice.business.promotion.exception.MembershipSerialNotFoundException
 import vn.vietlife.customerservice.business.promotion.repository.MembershipCardRepository
 import vn.vietlife.customerservice.business.promotion.repository.MembershipCardSerialRepository
+import java.time.LocalDate
 import java.util.*
 
 @Service
@@ -31,28 +33,28 @@ class MembershipCardSerialService(
     }
 
     fun saveWithCardId(entity: MembershipSerial, cardId: Long): MembershipSerial {
-        return repository.save(entity.apply { this.cardTypeId = cardId })
+        return repository.save(entity.apply { this.membershipPublishId = cardId })
     }
 
     fun createByCard(request: MembershipCardSerialRequest, card: MembershipCard): List<MembershipSerial> {
         val rs = mutableListOf<MembershipSerial>()
-        repeat(request.quantity) {
-            rs.add(
-                save(
-                    MembershipSerial(
-                        cardTypeId = card.id,
-                        serial = generateSerial(card, it),
-                        version = card.version!!.toLong(),
-                        status = MembershipStatus.NEW,
-                        issueDate = request.issuedDate?.toLocalDate()
-                    ),
-                )
-            )
-        }
+//        repeat(request.quantity) {
+//            rs.add(
+//                save(
+//                    MembershipSerial(
+//                        membershipPublishId = card.id,
+//                        serial = generateSerial(card, it),
+//                        version = card.version!!.toLong(),
+//                        status = MembershipSerialStatus.NEW,
+//                        issueDate = request.issuedDate?.toLocalDate()
+//                    ),
+//                )
+//            )
+//        }
         return rs
     }
 
-    private fun generateSerial(card: MembershipCard, order: Int): String {
+    private fun generateSerial(card: MembershipCard): String {
         val uuid = UUID.randomUUID().toString()
         return "${card.code}_${uuid}"
     }
@@ -71,18 +73,47 @@ class MembershipCardSerialService(
     fun assignCustomer(request: AssignCustomerSerialRequest): MembershipSerial {
         val serial = getById(request.serialId)
         val card =
-            membershipCardRepository.findById(serial.cardTypeId!!)
+            membershipCardRepository.findById(serial.membershipPublishId!!)
                 .orElseThrow { MembershipCardNotFoundException("notFound", "MembershipCard not found") }
         serial.apply {
-            status = MembershipStatus.ISSUED
+            status = MembershipSerialStatus.ISSUED
             customerId = request.customerId
             expireDate = serial.issueDate?.plusMonths(card.duration?.toLong() ?: 0)
         }
         return repository.save(serial)
     }
 
-    fun existsByMembershipCardCode(code: String): Boolean {
-        val cardIds = membershipCardRepository.findAllByCodeAndIsActiveAndIsDeleted(code).mapNotNull { it.id }
-        return repository.existsByCardTypeIdInAndIsDeleted(cardIds)
+
+    fun createByMembershipPublish(
+        membershipPublish: MembershipPublish,
+        membershipCard: MembershipCard,
+    ): MutableList<MembershipSerial> {
+        val rs = mutableListOf<MembershipSerial>()
+        val validForm = membershipPublish.issuedDate ?: LocalDate.now()
+        val validTo = validForm.plusMonths((membershipCard.duration ?: 0).toLong())
+        repeat(membershipPublish.quantity?.toInt() ?: 0) {
+            rs.add(
+                save(
+                    MembershipSerial(
+                        membershipPublishId = membershipPublish.id,
+                        serial = generateSerial(membershipCard),
+                        membershipId = membershipPublish.membershipId,
+                        status = MembershipSerialStatus.NEW,
+                        issueDate = validForm,
+                        expireDate = validTo,
+                    ),
+                )
+            )
+        }
+        return rs
+    }
+
+    fun cancelSerialByMembershipId(membershipId: Long) {
+        repository.findAllByMembershipIdAndStatusNot(membershipId, MembershipSerialStatus.ISSUED).map {
+            it.status = MembershipSerialStatus.CANCELED
+            it
+        }.run {
+            repository.saveAll(this)
+        }
     }
 }

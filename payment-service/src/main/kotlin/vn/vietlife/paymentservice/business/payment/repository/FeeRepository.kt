@@ -17,15 +17,16 @@ interface FeeRepository : JpaRepository<Fee, Long> {
     @Query(
         """
         WITH discount_total AS (SELECT fdd.discount_item AS register_service_id,
-                               SUM(fdd.discount) AS total_discount
+                               SUM(fdd.discount) AS total_discount,
+                               fdd.id            AS discount_detail_id
                         FROM hms.hms_fee_discount fd
                                  JOIN hms.hms_fee_discount_detail fdd ON fd.id = fdd.discount_id
-                        GROUP BY fdd.discount_item)
+                        GROUP BY fdd.discount_item, fdd.id)
 
 SELECT hrs.id                                                      AS serviceId,
        ss.name                                                     AS serviceName,
        sc.name                                                     AS priceType,
-       hrs.is_combo                                                AS combo,
+       hrs.is_combo                                                AS isCombo,
        hrs.price                                                   AS price,
        hrs.quantity                                                AS quantity,
        hrs.price * hrs.quantity                                    AS intoMoney,
@@ -37,7 +38,8 @@ SELECT hrs.id                                                      AS serviceId,
        hp.id                                                       AS patientId,
        hr.code                                                     AS registerCode,
        hr.register_type                                            AS registerType,
-       COALESCE(fa.fee_advance, 0)                                 AS feeAdvance
+       COALESCE(fa.fee_advance, 0)                                 AS feeAdvance,
+       dt.discount_detail_id                                       AS discountDetailId
 
 FROM hms.his_register_service hrs
          JOIN hms.his_register hr ON hrs.register_id = hr.id
@@ -58,7 +60,7 @@ WHERE hr.id = :registerId
     :statusPayment = TRUE OR (hrs.fee_status IS NULL OR hrs.fee_status = 0)
     )
   AND (hrs.status IS NULL OR hrs.status = 0 OR hrs.status = 1)
-
+  AND (fa.fee_advance_status IS NULL OR fa.fee_advance_status = FALSE)
     """, nativeQuery = true
     )
     fun getLstRSForPayment(registerId: Long, statusPayment: Boolean, pageable: Pageable): Page<RegisterServiceResponse>
@@ -492,37 +494,58 @@ ORDER BY feeId DESC;
 
     @Query(
         """
-    SELECT scc.id              AS serviceId,
-       sc.name             AS serviceName,
-       NULL                AS priceType,
-       TRUE                AS combo,
-       scc.price_sell      AS price,
-       NULL                AS quantity,
-       NULL                AS intoMoney,
-       NULL                AS discount,
-       NULL                AS costAfter,
-       NULL                AS status,
-       scc.payment_status  AS feeStatus,
-       NULL                AS registerId,
-       hp.id               AS patientId,
-       scc.contract_number AS registerCode,
-       NULL                AS registerType,
-       NULL                AS feeAdvance,
-       scc.combo_id        AS comboId
-
-FROM hms.service_combo_customer scc
+    SELECT DISTINCT scc.id                   AS serviceId,
+                ss.name                  AS serviceName,
+                'Combo'                  AS priceType,
+                TRUE                     AS combo,
+                spd.price                AS price,
+                scd.quantity             AS quantity,
+                -- intoMoney = price * quantity
+                spd.price * scd.quantity AS intoMoney,
+                0                        AS discount,
+                -- costAfter = price - discount
+                spd.price * scd.quantity AS costAfter,
+                NULL                     AS status,
+                scc.payment_status       AS feeStatus,
+                NULL                     AS registerId,
+                hp.id                    AS patientId,
+                NULL                     AS registerCode,
+                NULL                     AS registerType,
+                NULL                     AS feeAdvance,
+                scc.combo_id             AS comboId
+FROM hms.service_combo_customer_detail scd
+         LEFT JOIN hms.service_combo_customer scc ON scd.service_combo_customer_id = scc.id
          LEFT JOIN hms.his_patient hp ON scc.customer_id = hp.id
-         LEFT JOIN system.sys_service_combo sc ON scc.combo_id = sc.id
+         INNER JOIN system.sys_service_price_detail spd ON scd.service_id = spd.service_id
+         LEFT JOIN system.sys_service ss ON scd.service_id = ss.id
 WHERE scc.customer_id = :patientId
   AND hp.is_deleted = FALSE
   AND hp.is_active = TRUE
   AND scc.is_active = TRUE
   AND scc.is_deleted = FALSE
-  AND (scc.payment_status IS NULL
-    OR scc.payment_status = 0)
+  AND scc.active_time <= CURRENT_TIMESTAMP
+  AND CURRENT_TIMESTAMP < scc.expire_time
     """, nativeQuery = true
     )
-    fun findServiceComboDetailByPId(patientId: Long, pageable: Pageable): Page<RegisterServiceResponse>
+    fun getServiceComBoCustomerDetail(patientId: Long, pageable: Pageable): Page<RegisterServiceResponse>
+
+
+    @Query(
+        """
+                SELECT 
+                 hr.id              AS id,
+                 hr.site_id         AS siteId,
+                 hr.code            AS code,
+                 hr.patient_id      AS patientId,
+                 hr.register_type   AS registerType,
+                 hr.request_type    AS requestType
+                 FROM hms.his_register hr
+                WHERE hr.id = :registerId
+                        AND hr.is_deleted = FALSE
+                        AND hr.is_active = TRUE
+    """, nativeQuery = true
+    )
+    fun findRegisterById(registerId: Long?): RegisterResponse
 
     @Query(
         """
