@@ -1,4 +1,4 @@
-package vn.vietlife.outpatientservice.business.register.entity.cls
+package vn.vietlife.outpatientservice.business.cls.entity
 
 import jakarta.persistence.*
 import vn.vietlife.utils.audit.BaseEntity
@@ -14,8 +14,6 @@ class ClsServiceResultTest(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,
-
-    var sid: String? = null,
 
     var serviceHeaderId: Long? = null,
 

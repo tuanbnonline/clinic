@@ -1,4 +1,4 @@
-package vn.vietlife.outpatientservice.business.register.service
+package vn.vietlife.outpatientservice.business.cls.labtest
 
 import org.modelmapper.ModelMapper
 import org.springframework.data.domain.Page
@@ -6,16 +6,27 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.multipart.MultipartFile
-import vn.vietlife.outpatientservice.business.register.dto.labtest.*
-import vn.vietlife.outpatientservice.business.register.entity.cls.ClsServiceResultHeaderStatus
-import vn.vietlife.outpatientservice.business.register.entity.cls.ClsServiceResultTestStatus
-import vn.vietlife.outpatientservice.business.register.entity.cls.SpecimenStatus
+import vn.vietlife.outpatientservice.business.cls.ClsServiceResultHeaderRepository
+import vn.vietlife.outpatientservice.business.cls.ClsServiceTestResultRepository
+import vn.vietlife.outpatientservice.business.cls.ClsSpecimenRepository
+import vn.vietlife.outpatientservice.business.cls.ClsSpecimenTestRepository
+import vn.vietlife.outpatientservice.business.cls.dto.PrescribedServiceReceptionResponse
+import vn.vietlife.outpatientservice.business.cls.dto.ServiceParameterTestResultProjection
+import vn.vietlife.outpatientservice.business.cls.dto.ServiceParameterTestResultResponse
+import vn.vietlife.outpatientservice.business.cls.dto.ServiceTestResultResponse
+import vn.vietlife.outpatientservice.business.cls.dto.SpecimenReceptionRequest
+import vn.vietlife.outpatientservice.business.cls.dto.SpecimenReceptionResponse
+import vn.vietlife.outpatientservice.business.cls.dto.TestParameterRequest
+import vn.vietlife.outpatientservice.business.cls.dto.TestResultDetailResponse
+import vn.vietlife.outpatientservice.business.cls.dto.TestResultRequest
+import vn.vietlife.outpatientservice.business.cls.dto.TestResultSearch
+import vn.vietlife.outpatientservice.business.cls.dto.TestResultSearchResponse
+import vn.vietlife.outpatientservice.business.cls.dto.WaitingTestSearch
+import vn.vietlife.outpatientservice.business.cls.dto.WaitingTestSearchResponse
+import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderStatus
+import vn.vietlife.outpatientservice.business.cls.entity.SpecimenStatus
 import vn.vietlife.outpatientservice.business.register.exception.ServiceResultHeaderNotFoundException
 import vn.vietlife.outpatientservice.business.register.exception.SpecimenNotFoundException
-import vn.vietlife.outpatientservice.business.register.repository.ClsServiceResultHeaderRepository
-import vn.vietlife.outpatientservice.business.register.repository.ClsServiceTestResultRepository
-import vn.vietlife.outpatientservice.business.register.repository.ClsSpecimenRepository
-import vn.vietlife.outpatientservice.business.register.repository.ClsSpecimenTestRepository
 import vn.vietlife.outpatientservice.business.register.repository.RegisterOrderRepository
 import vn.vietlife.outpatientservice.business.register.repository.RegisterServiceRepository
 import java.time.LocalDateTime
@@ -86,23 +97,40 @@ class LabTestService(
 
 
         val dto = modelMapper.map(serviceResultHeader, TestResultDetailResponse::class.java)
-        val serviceResultTests = clsServiceTestResultRepository.findAllByServiceHeaderId(serviceResultHeader.id!!)
-        if (serviceResultTests.isEmpty()) {
-            val specimenTests =
+        var testResults = clsServiceTestResultRepository.findAllByServiceHeaderId(serviceResultHeader.id!!)
+        if (testResults.isEmpty()) {
+            testResults =
                 clsSpecimenTestRepository.findAllByRegisterOrderId(serviceResultHeader.registerOrderId!!)
-            specimenTests.groupBy { }
-            val map = specimenTests.groupBy { it ->
-                ServiceTestResultResponse().apply {
-                    serviceId = it.serviceId
-                    serviceCode = it.serviceCode
-                    serviceName = it.serviceName
+        }
+
+        val map = testResults.groupBy { it ->
+            ServiceTestResultResponse().apply {
+                modelMapper.map(it, this)
+            }
+        }
+        dto.serviceTestResults = map.keys.map { key ->
+            if (key.hasParameter == false)
+                key
+            else {
+                key.serviceParameters = map[key]?.map { projection ->
+                    modelMapper.map(
+                        projection,
+                        ServiceParameterTestResultResponse::class.java
+                    )
+                }
+                key.apply {
+                    testId = null
+                    resultValue = null
+                    resultAt = null
+                    referenceRage = null
+                    unit = null
+                    status = null
+                    labAnalyzerCode = null
+                    typeData = null
+                    abnormalFlag = null
                 }
             }
-            dto.serviceTestResults = map.keys.map {
-                it.serviceParameters = map[it]
-                it
-            }
-            return dto
+
         }
 
         return dto
@@ -141,7 +169,7 @@ class LabTestService(
 
     fun updateTestParameter(
         param: TestParameterRequest,
-    ): List<ServiceParameterTestResultResponse> {
+    ): List<ServiceParameterTestResultProjection> {
         val testIds = param.testIds
         val serviceTestResults = clsServiceTestResultRepository.findAllByIdIn(testIds);
         serviceTestResults.forEach {

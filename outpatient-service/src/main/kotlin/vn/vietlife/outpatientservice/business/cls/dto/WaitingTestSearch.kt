@@ -1,4 +1,4 @@
-package vn.vietlife.outpatientservice.business.register.dto.labtest
+package vn.vietlife.outpatientservice.business.cls.dto
 
 import java.time.LocalDate
 

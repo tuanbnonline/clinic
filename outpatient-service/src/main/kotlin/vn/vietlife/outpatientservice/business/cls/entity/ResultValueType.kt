@@ -1,4 +1,4 @@
-package vn.vietlife.outpatientservice.business.register.entity.cls
+package vn.vietlife.outpatientservice.business.cls.entity
 
 //Các kiểu dữ liệu kết quả xét nghiệm
 enum class ResultValueType {

@@ -1,4 +1,4 @@
-package vn.vietlife.outpatientservice.business.register.dto.labtest
+package vn.vietlife.outpatientservice.business.cls.dto
 
 import java.time.LocalDate
 
@@ -6,6 +6,7 @@ data class TestResultSearch(
     var sid: String? = null,
 //    var registerCode: String? = null,
 //    var patientCode: String? = null,
+    var serviceGroupCode: String? = null,
     var patientName: String? = null,
     var fromCollectedDate: LocalDate? = null,
     var toCollectedDate: LocalDate? = null,

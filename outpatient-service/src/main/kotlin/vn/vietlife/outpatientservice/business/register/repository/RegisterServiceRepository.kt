@@ -7,7 +7,7 @@ import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.outpatientservice.business.examination.dto.response.projecttion.PrescribedServiceProjection
 import vn.vietlife.outpatientservice.business.register.constants.FeeStatus
-import vn.vietlife.outpatientservice.business.register.dto.labtest.PrescribedServiceReceptionResponse
+import vn.vietlife.outpatientservice.business.cls.dto.PrescribedServiceReceptionResponse
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceCoordinationRequest
 import vn.vietlife.outpatientservice.business.register.dto.response.PatientWaitingServiceProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.RegisterServiceCoordination

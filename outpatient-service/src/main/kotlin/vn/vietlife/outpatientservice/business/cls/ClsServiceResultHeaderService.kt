@@ -1,8 +1,7 @@
-package vn.vietlife.outpatientservice.business.register.service
+package vn.vietlife.outpatientservice.business.cls
 
 import org.springframework.stereotype.Service
-import vn.vietlife.outpatientservice.business.register.entity.cls.ClsServiceResultHeader
-import vn.vietlife.outpatientservice.business.register.repository.ClsServiceResultHeaderRepository
+import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeader
 
 
 @Service

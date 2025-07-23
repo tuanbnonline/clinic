@@ -1,16 +1,16 @@
-package vn.vietlife.outpatientservice.business.register.repository
+package vn.vietlife.outpatientservice.business.cls
 
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
-import vn.vietlife.outpatientservice.business.register.dto.labtest.SpecimenReceptionResponse
-import vn.vietlife.outpatientservice.business.register.dto.labtest.TestResultSearch
-import vn.vietlife.outpatientservice.business.register.dto.labtest.TestResultSearchResponse
-import vn.vietlife.outpatientservice.business.register.dto.labtest.WaitingTestSearchResponse
-import vn.vietlife.outpatientservice.business.register.dto.labtest.WaitingTestSearch
-import vn.vietlife.outpatientservice.business.register.entity.cls.ClsSpecimen
+import vn.vietlife.outpatientservice.business.cls.dto.SpecimenReceptionResponse
+import vn.vietlife.outpatientservice.business.cls.dto.TestResultSearch
+import vn.vietlife.outpatientservice.business.cls.dto.TestResultSearchResponse
+import vn.vietlife.outpatientservice.business.cls.dto.WaitingTestSearchResponse
+import vn.vietlife.outpatientservice.business.cls.dto.WaitingTestSearch
+import vn.vietlife.outpatientservice.business.cls.entity.ClsSpecimen
 import java.util.Optional
 
 @Repository
@@ -34,7 +34,7 @@ interface ClsSpecimenRepository : JpaRepository<ClsSpecimen, Long> {
         LEFT JOIN system.sys_user su ON su.id=hro.user_order AND su.is_deleted = FALSE
         LEFT JOIN system.sys_service_group ssg ON ssg.id=hro.service_group_id AND ssg.is_deleted = FALSE AND ssg.is_active = TRUE
         WHERE
-                (coalesce(:#{#searchModel.sid},null) is null or clsp.sid = :#{#searchModel.sid} )
+                (coalesce(:#{#searchModel.sid},null) is null or clsp.sid or lower(clsp.sid) like concat('%',lower(:#{#searchModel.sid}),'%') )
             AND (coalesce(:#{#searchModel.registerCode},null) is null or lower(hro.reg_num) like concat('%',lower(:#{#searchModel.registerCode}),'%') )
             AND (coalesce(:#{#searchModel.pid},null) is null or lower(hp.code) like concat('%',lower(:#{#searchModel.pid}),'%') )
             AND (coalesce(:#{#searchModel.patientName},null) is null or lower(hp.full_name) like concat('%',lower(:#{#searchModel.patientName}),'%') )
@@ -64,7 +64,7 @@ interface ClsSpecimenRepository : JpaRepository<ClsSpecimen, Long> {
             scg.name AS gender,
             hp.year_of_birth  AS yearOfBirth,
             hp.phone_number AS phoneNumber,
-            hp.address AS address,
+            hp.full_address AS fullAddress,
             'Dau Bung Ia Chay'  AS diagnosis,
             scd.name AS deptName,
             su.full_name AS orderName,
@@ -91,15 +91,18 @@ interface ClsSpecimenRepository : JpaRepository<ClsSpecimen, Long> {
         SELECT 
             clsp.sid AS sid,
             hp.code AS pid,
+            ssg.code AS serviceGroupCode,
             hp.full_name AS patientName,
             hro.register_order_number AS registerOrderNumber
         FROM hms.cls_specimen clsp
         LEFT JOIN hms.hms_register_order hro ON hro.id=clsp.register_order_id AND hro.is_deleted = FALSE AND hro.is_active = TRUE
+        LEFT JOIN system.sys_service_group ssg ON ssg.id=hro.service_group_id AND ssg.is_deleted = FALSE AND ssg.is_active = TRUE
         LEFT JOIN hms.his_patient hp ON hp.id=hro.patient_id AND hp.is_deleted = FALSE AND hp.is_active = TRUE
         
         WHERE 
-            (coalesce(:#{#searchModel.sid},null) is null or clsp.sid = :#{#searchModel.sid} )
+            (coalesce(:#{#searchModel.sid},null) is null or lower(clsp.sid) like concat('%',lower(:#{#searchModel.sid}),'%') )
             AND (coalesce(:#{#searchModel.patientName},null) is null or lower(hp.full_name) like concat('%',lower(:#{#searchModel.patientName}),'%') )
+            AND (coalesce(:#{#searchModel.serviceGroupCode},null) is null or lower(ssg.code) like concat('%',lower(:#{#searchModel.serviceGroupCode}),'%') )
             
             AND (coalesce(:#{#searchModel.toCollectedDate},null) is null or hp.date_of_birth <= :#{#searchModel.toCollectedDate} )
             AND (coalesce(:#{#searchModel.fromCollectedDate},null) is null or hp.date_of_birth >= :#{#searchModel.fromCollectedDate} )

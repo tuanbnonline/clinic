@@ -1,10 +1,11 @@
-package vn.vietlife.outpatientservice.business.register.repository
+package vn.vietlife.outpatientservice.business.cls
 
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
-import vn.vietlife.outpatientservice.business.register.dto.labtest.ServiceParameterTestResultResponse
-import vn.vietlife.outpatientservice.business.register.entity.cls.ClsSpecimenTest
+import vn.vietlife.outpatientservice.business.cls.dto.ServiceParameterTestResultProjection
+import vn.vietlife.outpatientservice.business.cls.dto.ServiceParameterTestResultResponse
+import vn.vietlife.outpatientservice.business.cls.entity.ClsSpecimenTest
 
 @Repository
 interface ClsSpecimenTestRepository : JpaRepository<ClsSpecimenTest, Long> {
@@ -16,6 +17,7 @@ interface ClsSpecimenTestRepository : JpaRepository<ClsSpecimenTest, Long> {
                  ss.id AS serviceId,
                  ss.code AS serviceCode,
                  ss.name AS serviceName,
+                 ss.test_parameter AS hasParameter,
                  ssg.id AS serviceGroupId,
                  ssg.code AS serviceGroupCode,
                  ssg.name AS serviceGroupName,
@@ -33,6 +35,6 @@ interface ClsSpecimenTestRepository : JpaRepository<ClsSpecimenTest, Long> {
             LEFT JOIN hms.cls_specimen hcp ON hcp.sid=hst.sid AND hcp.is_deleted = FALSE AND hcp.is_active = TRUE
             WHERE hcp.register_order_id=:registerOrderId
     """, nativeQuery = true)
-    fun findAllByRegisterOrderId(registerOrderId: Long): List<ServiceParameterTestResultResponse>
+    fun findAllByRegisterOrderId(registerOrderId: Long): List<ServiceParameterTestResultProjection>
 
 }
