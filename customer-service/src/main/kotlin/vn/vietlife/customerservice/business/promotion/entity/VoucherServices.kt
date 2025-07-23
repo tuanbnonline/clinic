@@ -8,7 +8,7 @@ class VoucherServices(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,
-    var voucherCode: String? = null,
+    var voucherId: Long? = null,
     var serviceId: Long? = null,
 ) {
 }

@@ -1,6 +1,7 @@
 package vn.vietlife.customerservice.business.promotion.dto.response
 
 import vn.vietlife.customerservice.business.promotion.entity.MembershipCard
+import vn.vietlife.customerservice.business.promotion.entity.MembershipCardStatus
 import java.io.Serializable
 import java.math.BigDecimal
 import java.time.LocalDateTime
@@ -25,7 +26,8 @@ data class MembershipCardResponse(
     var isDeleted: Boolean? = false,
     var type: Long? = null,
     var typeName: String? = null,
-    var services: List<MembershipCardServicesResponse> = emptyList()
+    var status: MembershipCardStatus? = null,
+    var services: List<MembershipCardServicesResponse> = emptyList(),
 ) : Serializable {
     constructor(c: MembershipCard) : this(
         createdAt = c.createdAt,
@@ -42,6 +44,8 @@ data class MembershipCardResponse(
         note = c.note,
         isActive = c.isActive,
         isDeleted = c.isDeleted,
+        type = c.type,
+        status = c.status,
     )
 
     constructor(typeName: Long?, code: String?, name: String?) : this() {

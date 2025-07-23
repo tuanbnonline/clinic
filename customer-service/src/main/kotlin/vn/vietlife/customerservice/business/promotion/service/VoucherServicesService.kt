@@ -19,12 +19,12 @@ class VoucherServicesService(
     }
 
     fun saveAllVoucherServicesWithVoucherCode(
-        voucher: String,
+        voucherId: Long,
         entities: List<VoucherServiceRequest>
     ): MutableList<VoucherServices> {
         return entities.map {
             VoucherServices(
-                voucherCode = voucher,
+                voucherId = voucherId,
                 serviceId = it.serviceId,
             )
         }.run {
@@ -32,11 +32,11 @@ class VoucherServicesService(
         }
     }
 
-    fun deleteAllVoucherServicesByVoucherCode(voucherCode: String) {
-        return repository.deleteAllByVoucherCode(voucherCode)
+    fun deleteAllVoucherServicesByVoucherCode(voucherId: Long) {
+        return repository.deleteAllByVoucherId(voucherId)
     }
 
-    fun getAllDetailByVoucherCode(voucherCode: String): List<VoucherServicesProjection> {
-        return repository.findAllByVoucherCodeDetail(voucherCode)
+    fun getAllDetailByVoucherId(voucherId: Long): List<VoucherServicesProjection> {
+        return repository.findAllByVoucherIdDetail(voucherId)
     }
 }

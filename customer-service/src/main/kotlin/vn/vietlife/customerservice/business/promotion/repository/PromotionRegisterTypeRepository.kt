@@ -21,6 +21,7 @@ interface PromotionRegisterTypeRepository : JpaRepository<PromotionRegisterType,
                    ON register.id = pv.register_type AND register.is_deleted = false and register.is_active = true
          LEFT JOIN system.sys_category price
                    ON price.id = pv.price_type AND price.is_deleted = false and price.is_active = true
+        where pv.program_id = :programId
     """, nativeQuery = true
     )
     fun findByProgramId(programId: Long): MutableList<PromotionRegisterTypeProjection>
