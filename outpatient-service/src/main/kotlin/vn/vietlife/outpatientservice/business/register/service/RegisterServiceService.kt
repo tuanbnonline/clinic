@@ -6,6 +6,14 @@ import org.springframework.data.domain.Pageable
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import vn.vietlife.core.config.I18n
+import vn.vietlife.outpatientservice.business.cls.ClsServiceResultHeaderService
+import vn.vietlife.outpatientservice.business.cls.ClsSpecimenService
+import vn.vietlife.outpatientservice.business.cls.ClsSpecimenTestService
+import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeader
+import vn.vietlife.outpatientservice.business.cls.entity.ClsSpecimen
+import vn.vietlife.outpatientservice.business.cls.entity.ClsSpecimenTest
+import vn.vietlife.outpatientservice.business.cls.entity.SpecimenStatus
+import vn.vietlife.outpatientservice.business.cls.entity.SpecimenTestStatus
 import vn.vietlife.outpatientservice.business.register.constants.FeeStatus
 import vn.vietlife.outpatientservice.business.register.dto.request.PrescribedService
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
@@ -19,7 +27,6 @@ import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterOrderEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterOrderEntity.RegisterOrderStatus
 import vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEntity
-import vn.vietlife.outpatientservice.business.register.entity.cls.*
 import vn.vietlife.outpatientservice.business.register.exception.RegisterNotFoundException
 import vn.vietlife.outpatientservice.business.register.exception.RegisterServiceOperationException
 import vn.vietlife.outpatientservice.business.register.repository.RegisterRepository

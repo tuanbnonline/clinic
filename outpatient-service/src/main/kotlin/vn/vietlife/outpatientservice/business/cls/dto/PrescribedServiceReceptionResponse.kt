@@ -1,4 +1,4 @@
-package vn.vietlife.outpatientservice.business.register.dto.labtest
+package vn.vietlife.outpatientservice.business.cls.dto
 
 interface PrescribedServiceReceptionResponse {
     val sid: String?

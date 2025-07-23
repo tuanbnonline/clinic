@@ -1,4 +1,4 @@
-package vn.vietlife.outpatientservice.business.register.dto.labtest
+package vn.vietlife.outpatientservice.business.cls.dto
 
 import java.time.LocalDateTime
 
@@ -14,13 +14,29 @@ class TestResultDetailResponse(
     var serviceTestResults: List<ServiceTestResultResponse>? = null
 )
 
+open class TestResultResponse(
+    var testId: Long? = null,
+    var sid: String? = null,
+    var serviceGroupId: Long? = null,
+    var serviceGroupCode: String? = null,
+    var serviceGroupName: String? = null,
+    var resultValue: String? = null,
+    var resultAt: LocalDateTime? = null,
+    var referenceRage: String? = null,
+    var unit: String? = null,
+    var status: String? = null,
+    var labAnalyzerCode: String? = null,
+    var typeData: String? = null,
+    var abnormalFlag: String? = null,
+)
 
 class ServiceTestResultResponse(
     var serviceId: Long? = null,
     var serviceCode: String? = null,
     var serviceName: String? = null,
+    var hasParameter: Boolean? = null,
     var serviceParameters: List<ServiceParameterTestResultResponse>? = null
-) {
+) : TestResultResponse() {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (other == null || javaClass != other.javaClass) return false
@@ -31,12 +47,23 @@ class ServiceTestResultResponse(
     override fun hashCode(): Int = serviceId.hashCode()
 }
 
-interface ServiceParameterTestResultResponse {
+class ServiceParameterTestResultResponse(
+    var parameterId: Long? = null,
+    var parameterCode: String? = null,
+    var parameterName: String? = null,
+) : TestResultResponse()
+
+
+interface ServiceParameterTestResultProjection {
     var testId: Long?
     var sid: String?
     var serviceId: Long?
     var serviceCode: String?
     var serviceName: String?
+    var hasParameter: Boolean?
+    var serviceGroupId: Long?
+    var serviceGroupCode: String?
+    var serviceGroupName: String?
     var parameterId: Long?
     var parameterCode: String?
     var parameterName: String?

@@ -1,4 +1,4 @@
-package vn.vietlife.outpatientservice.business.register.dto.labtest
+package vn.vietlife.outpatientservice.business.cls.dto
 
 import java.time.LocalDateTime
 
@@ -10,7 +10,7 @@ interface SpecimenReceptionResponse {
     var gender: String?
     var yearOfBirth: Int?
     var phoneNumber: String?
-    var address: String?
+    var fullAddress: String?
     var diagnosis: String?
     var deptName: String?
     var orderName: String?

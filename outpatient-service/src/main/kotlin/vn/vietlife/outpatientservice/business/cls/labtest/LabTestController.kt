@@ -1,4 +1,4 @@
-package vn.vietlife.outpatientservice.business.register.controller
+package vn.vietlife.outpatientservice.business.cls.labtest
 
 import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.GetMapping
@@ -10,13 +10,11 @@ import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.multipart.MultipartFile
-import vn.vietlife.outpatientservice.business.register.dto.labtest.SpecimenReceptionRequest
-import vn.vietlife.outpatientservice.business.register.dto.labtest.TestParameterRequest
-import vn.vietlife.outpatientservice.business.register.dto.labtest.TestResultRequest
-import vn.vietlife.outpatientservice.business.register.dto.labtest.TestResultSearch
-import vn.vietlife.outpatientservice.business.register.dto.labtest.WaitingTestSearch
-import vn.vietlife.outpatientservice.business.register.entity.cls.ClsServiceResultTestStatus
-import vn.vietlife.outpatientservice.business.register.service.LabTestService
+import vn.vietlife.outpatientservice.business.cls.dto.SpecimenReceptionRequest
+import vn.vietlife.outpatientservice.business.cls.dto.TestParameterRequest
+import vn.vietlife.outpatientservice.business.cls.dto.TestResultRequest
+import vn.vietlife.outpatientservice.business.cls.dto.TestResultSearch
+import vn.vietlife.outpatientservice.business.cls.dto.WaitingTestSearch
 import vn.vietlife.utils.payload.BaseResponse
 
 @RestController
@@ -104,4 +102,6 @@ class WaitingTestController(
     ): BaseResponse {
         return BaseResponse(labTestService.updateTestParameter(param))
     }
+
+    //KQ XN PHU KHOA
 }

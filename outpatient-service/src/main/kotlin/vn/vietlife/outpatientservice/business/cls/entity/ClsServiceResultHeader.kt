@@ -1,4 +1,4 @@
-package vn.vietlife.outpatientservice.business.register.entity.cls
+package vn.vietlife.outpatientservice.business.cls.entity
 
 import jakarta.persistence.*
 import vn.vietlife.utils.audit.BaseEntity
@@ -35,11 +35,11 @@ class ClsServiceResultHeader(
 
     var reportedBy: Long? = null,
 
-    var reportedTime: LocalDateTime? = null,
+    var reportedAt: LocalDateTime? = null,
 
     var signedBy: Long? = null,
 
-    var signedTime: LocalDateTime? = null,
+    var signedAt: LocalDateTime? = null,
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false
 ) : BaseEntity()

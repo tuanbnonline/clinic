@@ -1,10 +1,8 @@
-package vn.vietlife.outpatientservice.business.register.service
+package vn.vietlife.outpatientservice.business.cls
 
-import org.springframework.format.datetime.DateFormatter
 import org.springframework.stereotype.Service
-import vn.vietlife.outpatientservice.business.register.entity.cls.ClsSpecimen
-import vn.vietlife.outpatientservice.business.register.repository.ClsSpecimenRepository
-import java.text.DateFormat
+import vn.vietlife.outpatientservice.business.cls.entity.ClsSpecimen
+import vn.vietlife.outpatientservice.business.register.service.SeqGenerateTableService
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 

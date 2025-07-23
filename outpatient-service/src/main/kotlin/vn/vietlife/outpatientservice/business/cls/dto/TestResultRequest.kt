@@ -1,4 +1,4 @@
-package vn.vietlife.outpatientservice.business.register.dto.labtest
+package vn.vietlife.outpatientservice.business.cls.dto
 
 class TestResultRequest(
     var reportedBy: Long? = null,
@@ -7,5 +7,6 @@ class TestResultRequest(
     var practiceMethod: Long? = null,
     var note: String? = null,
     var description: String? = null,
-    var serviceTestResult: List<ServiceTestResultRequest>? = null
+    var conclusion: String? = null,
+
 )
