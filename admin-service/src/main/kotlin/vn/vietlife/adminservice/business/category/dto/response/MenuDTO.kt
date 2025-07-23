@@ -19,6 +19,7 @@ data class MenuDTO(
     var treePath: String? = null,
     val permissionId: Long? = null,
     val component: String? = null,
+    val showSidebar: Boolean? = null,
 
     var menuGroupOrder: Int? = null,
     var menuGroupName: String? = null,
@@ -40,6 +41,7 @@ data class MenuDTO(
         treePath = menu.treePath,
         permissionId = menu.permissionId,
         component = menu.component,
+        showSidebar = menu.showSidebar,
         menuGroupOrder = menuGroup?.orderNum,
         menuGroupName = menuGroup?.name,
         parentName = parentMenu?.name,
@@ -59,6 +61,7 @@ data class MenuDTO(
             path = path,
             permissionId = permissionId,
             component = component,
+            showSidebar = showSidebar,
             menuGroupOrder = menuGroupOrder,
             menuGroupName = menuGroupName,
             permissionCode = permissionCode,
