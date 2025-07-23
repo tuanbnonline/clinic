@@ -37,6 +37,10 @@ class SeqGenerateTableService(
         return getByTableName("hms_register_order")
     }
 
+    fun getByClsSpecimenSid(): SeqGenerateTableEntity {
+        return getByTableName("cls_specimen_sid_seq")
+    }
+
     fun saveSeqGenerateTable(seqGenerateTableEntity: SeqGenerateTableEntity): SeqGenerateTableEntity {
         return seqGenerateTableRepository.save(seqGenerateTableEntity)
     }

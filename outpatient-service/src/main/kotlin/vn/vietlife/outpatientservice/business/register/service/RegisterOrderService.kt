@@ -12,8 +12,7 @@ import vn.vietlife.utils.datetime.DateTimeUtils
 class RegisterOrderService(
     private val registerOrderRepository: RegisterOrderRepository,
     private val seqGenerateTableService: SeqGenerateTableService,
-
-    ) {
+) {
     fun save(registerOrder: RegisterOrderEntity): RegisterOrderEntity {
         return registerOrderRepository.save(registerOrder)
     }
@@ -31,4 +30,16 @@ class RegisterOrderService(
     }
 
     fun getRegisterOrderHistories(registerId: Long) = registerOrderRepository.getRegisterOrderHistories(registerId)
+
+    fun findByRegisterIdAndExamIdAndIsDeletedFalse(registerId: Long, examId: Long): List<RegisterOrderEntity> {
+        return registerOrderRepository.findByRegisterIdAndExamIdAndIsDeletedFalse(registerId, examId)
+    }
+
+    fun softDeleteAllByRegisterIdAndExamId(registerId: Long, examId: Long) {
+        registerOrderRepository.softDeleteAllByRegisterIdAndExamId(registerId, examId)
+    }
+
+    fun softDeleteAllByRegisterId(registerId: Long) {
+        registerOrderRepository.softDeleteAllByRegisterId(registerId)
+    }
 }

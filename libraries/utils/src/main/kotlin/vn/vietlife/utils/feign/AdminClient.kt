@@ -5,7 +5,12 @@ import org.springframework.cloud.openfeign.SpringQueryMap
 import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.utils.feign.dto.request.CategorySearchModel
-import vn.vietlife.utils.feign.dto.response.*
+import vn.vietlife.utils.feign.dto.response.AdministrativeDivisionResponse
+import vn.vietlife.utils.feign.dto.response.CategoryFeignResponseDTO
+import vn.vietlife.utils.feign.dto.response.ServiceComboDetailFeignResponse
+import vn.vietlife.utils.feign.dto.response.ServiceFeignResponse
+import vn.vietlife.utils.feign.dto.response.ServiceParameterFeignResponse
+import vn.vietlife.utils.feign.dto.response.UserSiteMenuFeignResponse
 import vn.vietlife.utils.payload.FeignResponse
 import vn.vietlife.utils.payload.FeignResponsePage
 
@@ -52,6 +57,16 @@ interface AdminClient {
     fun getServiceByIdDetail(
         @PathVariable id: Long
     ): FeignResponse<ServiceFeignResponse>
+
+    @GetMapping("/api/v1/services/details")
+    fun getAllServiceDetailByIdIn(
+        @RequestParam ids: List<Long>
+    ): FeignResponse<List<ServiceFeignResponse>>
+
+    @GetMapping("/api/v1/service-parameters/search")
+    fun getAllServiceParameterByServiceIdIn(
+        @RequestParam serviceIds: List<Long>
+    ): FeignResponse<List<ServiceParameterFeignResponse>>
 
     @GetMapping("/api/v1/users/{userId}/site-menus/{siteId}")
     fun getUserMenu(

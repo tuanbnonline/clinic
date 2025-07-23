@@ -78,7 +78,7 @@ class PatientRelativesService(
             workPlaceAddress = moreInfo.relWorkPlaceAddress,
             relation = moreInfo.relRelation,
             isActive = oldEntity?.isActive ?: true,
-            site = oldEntity?.site,
+            siteId = oldEntity?.siteId,
             isDeleted = oldEntity?.isDeleted ?: false,
         )
         return patientRelativesRepository.save(patientRelativesEntity)
