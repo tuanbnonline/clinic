@@ -102,7 +102,7 @@ interface ClsSpecimenRepository : JpaRepository<ClsSpecimen, Long> {
         WHERE 
             (coalesce(:#{#searchModel.sid},null) is null or lower(clsp.sid) like concat('%',lower(:#{#searchModel.sid}),'%') )
             AND (coalesce(:#{#searchModel.patientName},null) is null or lower(hp.full_name) like concat('%',lower(:#{#searchModel.patientName}),'%') )
-            AND (coalesce(:#{#searchModel.serviceGroupCode},null) is null or lower(ssg.code) like concat('%',lower(:#{#searchModel.serviceGroupCode}),'%') )
+            AND (:#{#searchModel.serviceGroupCode.isEmpty()}  OR ssg.code IN :#{#searchModel.serviceGroupCode} )
             
             AND (coalesce(:#{#searchModel.toCollectedDate},null) is null or hp.date_of_birth <= :#{#searchModel.toCollectedDate} )
             AND (coalesce(:#{#searchModel.fromCollectedDate},null) is null or hp.date_of_birth >= :#{#searchModel.fromCollectedDate} )

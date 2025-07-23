@@ -6,7 +6,7 @@ data class TestResultSearch(
     var sid: String? = null,
 //    var registerCode: String? = null,
 //    var patientCode: String? = null,
-    var serviceGroupCode: String? = null,
+    var serviceGroupCode: List<String> = mutableListOf(),
     var patientName: String? = null,
     var fromCollectedDate: LocalDate? = null,
     var toCollectedDate: LocalDate? = null,
