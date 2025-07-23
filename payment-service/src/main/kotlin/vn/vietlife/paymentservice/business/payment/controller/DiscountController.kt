@@ -5,6 +5,7 @@ import org.springframework.web.bind.annotation.*
 import vn.vietlife.paymentservice.business.payment.dto.request.DiscountSearchModel
 import vn.vietlife.paymentservice.business.payment.dto.request.FeeDiscountRequestDTO
 import vn.vietlife.paymentservice.business.payment.dto.request.RegisterServiceRequestDTO
+import vn.vietlife.paymentservice.business.payment.dto.request.discount.DiscountRequest
 import vn.vietlife.paymentservice.business.payment.service.FeeDiscountService
 import vn.vietlife.utils.payload.BaseResponse
 
@@ -22,8 +23,8 @@ class DiscountController(
     }
 
     @GetMapping("{registerId}")
-    fun getLstFeeDiscountByRegisterId(@PathVariable registerId: Long, pageable: Pageable): BaseResponse {
-        return BaseResponse(feeDiscountService.getLstFeeDiscountByRegisterId(registerId, pageable))
+    fun getLstFeeDiscountByRegisterId(@PathVariable registerId: Long,@RequestParam isPayment: Boolean, pageable: Pageable): BaseResponse {
+        return BaseResponse(feeDiscountService.getLstFeeDiscountByRegisterId(registerId,isPayment, pageable))
     }
 
     @GetMapping("/{registerId}/register-service")
@@ -33,9 +34,9 @@ class DiscountController(
 
     @PostMapping("/save-list-fee-discount")
     fun saveLstFeeDiscount(
-        @RequestBody lstDTO: List<RegisterServiceRequestDTO>?
+        @RequestBody request: DiscountRequest?
     ): BaseResponse {
-        return BaseResponse(feeDiscountService.saveLstFeeDiscount(lstDTO))
+        return BaseResponse(feeDiscountService.saveLstFeeDiscount(request))
     }
 
     @GetMapping("/{registerId}/register-policy")

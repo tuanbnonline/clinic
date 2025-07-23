@@ -13,8 +13,7 @@ interface CustomerClient {
 
     @PutMapping("/api/v1/service-customer-combos/payment-status")
     fun updateServiceComboCustomer(
-        @RequestParam serviceCustomerId: Long?,
-        @RequestParam isPartially: Boolean?
+        @RequestParam serviceComboCustomerId: Long?
     ): ResponseEntity<Void>
 
     @PostMapping("/api/v1/appointments/{{id}}/assign-register-and-complete")
