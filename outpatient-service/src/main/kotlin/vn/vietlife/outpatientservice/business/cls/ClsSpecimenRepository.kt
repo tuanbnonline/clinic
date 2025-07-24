@@ -34,7 +34,7 @@ interface ClsSpecimenRepository : JpaRepository<ClsSpecimen, Long> {
         LEFT JOIN system.sys_user su ON su.id=hro.user_order AND su.is_deleted = FALSE
         LEFT JOIN system.sys_service_group ssg ON ssg.id=hro.service_group_id AND ssg.is_deleted = FALSE AND ssg.is_active = TRUE
         WHERE
-                (coalesce(:#{#searchModel.sid},null) is null or clsp.sid or lower(clsp.sid) like concat('%',lower(:#{#searchModel.sid}),'%') )
+                (coalesce(:#{#searchModel.sid},null) is null or lower(clsp.sid) like concat('%',lower(:#{#searchModel.sid}),'%') )
             AND (coalesce(:#{#searchModel.registerCode},null) is null or lower(hro.reg_num) like concat('%',lower(:#{#searchModel.registerCode}),'%') )
             AND (coalesce(:#{#searchModel.pid},null) is null or lower(hp.code) like concat('%',lower(:#{#searchModel.pid}),'%') )
             AND (coalesce(:#{#searchModel.patientName},null) is null or lower(hp.full_name) like concat('%',lower(:#{#searchModel.patientName}),'%') )

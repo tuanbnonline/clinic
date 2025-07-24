@@ -5,6 +5,7 @@ import org.springframework.cloud.openfeign.SpringQueryMap
 import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.utils.feign.dto.request.CategorySearchModel
+import vn.vietlife.utils.feign.dto.request.CommonSearchModel
 import vn.vietlife.utils.feign.dto.response.AdministrativeDivisionResponse
 import vn.vietlife.utils.feign.dto.response.CategoryFeignResponseDTO
 import vn.vietlife.utils.feign.dto.response.ServiceComboDetailFeignResponse
@@ -16,6 +17,12 @@ import vn.vietlife.utils.payload.FeignResponsePage
 
 @FeignClient(name = "admin-service")
 interface AdminClient {
+    @GetMapping("/api/v1/category/{categoryName}/search")
+    fun <T> searchCommon(
+        @PathVariable categoryName: String,
+        @SpringQueryMap searchModel: CommonSearchModel,
+        pageable: Pageable = Pageable.ofSize(10)
+    ): FeignResponsePage<T>
 
     @GetMapping("/api/v1/category/search")
     fun search(

@@ -1,10 +1,11 @@
-package vn.vietlife.outpatientservice.business.cls.gyn
+package vn.vietlife.outpatientservice.business.cls.cytology
 
 import vn.vietlife.outpatientservice.business.cls.entity.NonspecificInflammationLevel
 import vn.vietlife.outpatientservice.business.cls.entity.SpecificInflammationType
 import vn.vietlife.outpatientservice.business.cls.entity.ViralInflammationType
+import java.time.LocalDateTime
 
-class GynTestResultRequest(
+class ClsCytologyTestResultResponse(
     var reportedBy: Long? = null,
     var signedBy: Long? = null,
     var deptOrder: Long? = null,
@@ -12,6 +13,9 @@ class GynTestResultRequest(
     var note: String? = null,
     var conclusion: String? = null,
     var description: String? = null,
+    var status: String? = null,
+    var collectedAt: LocalDateTime? = null,
+    var signedAt: LocalDateTime? = null,
 
     //CLS
     var isClsVaginalDischarge: Boolean? = false, //Khí hư
@@ -37,5 +41,4 @@ class GynTestResultRequest(
     var SCC: Boolean? = false,
     var AUGS: Boolean? = false
 
-) {
-}
+)

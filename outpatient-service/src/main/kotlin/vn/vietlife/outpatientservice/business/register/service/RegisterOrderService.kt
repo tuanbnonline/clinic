@@ -4,6 +4,7 @@ import jakarta.transaction.Transactional
 import org.springframework.stereotype.Service
 import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterOrderEntity
+import vn.vietlife.outpatientservice.business.register.exception.RegisterOrderNotFoundException
 import vn.vietlife.outpatientservice.business.register.repository.RegisterOrderRepository
 import vn.vietlife.utils.datetime.DateTimeUtils
 
@@ -13,6 +14,15 @@ class RegisterOrderService(
     private val registerOrderRepository: RegisterOrderRepository,
     private val seqGenerateTableService: SeqGenerateTableService,
 ) {
+    fun findByRegisterOrderNumber(registerOrderNumber: String): RegisterOrderEntity {
+        return registerOrderRepository.findByRegisterOrderNumber(registerOrderNumber).orElseThrow {
+            RegisterOrderNotFoundException(
+                "registerOrder.notFound",
+                "RegisterOrder not found for registerOrderNumber $registerOrderNumber"
+            )
+        }
+    }
+
     fun save(registerOrder: RegisterOrderEntity): RegisterOrderEntity {
         return registerOrderRepository.save(registerOrder)
     }
