@@ -2,43 +2,20 @@ package vn.vietlife.outpatientservice.business.cls.entity
 
 import jakarta.persistence.*
 import vn.vietlife.utils.audit.BaseEntity
-import java.time.LocalDateTime
 
 @Entity
-@Table(name = "cls_service_test_gyn")
-data class ClsServiceTestGyn(
+@Table(name = "cls_cytology_service_test_gyn")
+class ClsCytologyServiceTest(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,
 
-    var serviceGroupId: Long? = null,
+    var serviceHeaderId: Long? = null,
 
-    var registerOrderId: Long? = null,
-
-    var registerOrderNumber: String? = null,
-
-    @Column(length = 2000)
-    var conclusion: String? = null,
-
-    var practiceMethod: Long? = null,
+    var serviceId: Long? = null,
 
     @Column(length = 5000)
-    var description: String? = null,
-
-    @Enumerated(EnumType.STRING)
-    var status: ClsServiceResultHeaderStatus? = null,
-
     var note: String? = null,
-
-    var deptOrder: Long? = null,
-
-    var reportedBy: Long? = null,
-
-    var reportedAt: LocalDateTime? = null,
-
-    var signedBy: Long? = null,
-
-    var signedAt: LocalDateTime? = null,
 
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,

@@ -9,7 +9,7 @@ import vn.vietlife.utils.payload.BaseResponse
 
 @RestController
 @RequestMapping("/api/v1/service-parameters")
-class LisServiceParameterController(
+class ServiceParameterController(
     private val lisServiceParameterService: LisServiceParameterService
 ) {
     @GetMapping("/search")

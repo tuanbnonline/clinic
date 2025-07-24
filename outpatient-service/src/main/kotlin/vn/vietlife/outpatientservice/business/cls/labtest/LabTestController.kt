@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.multipart.MultipartFile
+import vn.vietlife.outpatientservice.business.cls.dto.OtherResultSearch
 import vn.vietlife.outpatientservice.business.cls.dto.SpecimenReceptionRequest
 import vn.vietlife.outpatientservice.business.cls.dto.TestParameterRequest
 import vn.vietlife.outpatientservice.business.cls.dto.TestResultRequest
@@ -19,7 +20,7 @@ import vn.vietlife.utils.payload.BaseResponse
 
 @RestController
 @RequestMapping("/api/v1/lab")
-class WaitingTestController(
+class LabTestController(
     private val labTestService: LabTestService
 ) {
     @GetMapping("/waiting-test/search")
@@ -27,6 +28,13 @@ class WaitingTestController(
         searchModel: WaitingTestSearch, pageable: Pageable
     ): BaseResponse {
         return BaseResponse(labTestService.waitingTestSearch(searchModel, pageable))
+    }
+
+    @GetMapping("/other-result/search")
+    fun searchOtherResult(
+        searchModel: OtherResultSearch, pageable: Pageable
+    ): BaseResponse {
+        return BaseResponse(labTestService.searchOtherResult(searchModel, pageable))
     }
 
     @GetMapping("/specimen-reception/{sid}")
@@ -57,49 +65,45 @@ class WaitingTestController(
         return BaseResponse(labTestService.searchTestResult(searchModel, pageable))
     }
 
-    //testType -> lis -> KQXN,gyn-> XN KHAC PHUKHOA,
-    @GetMapping("/{testType}/test-result/{registerOrderNumber}/detail")
+
+    @GetMapping("/test-result/{registerOrderNumber}/detail")
     fun findDetailTestResultByRegisterOrderNumber(
-        @PathVariable testType: String,
         @PathVariable registerOrderNumber: String,
     ): BaseResponse {
-        return BaseResponse(labTestService.findTestResultDetailByRegisterOrderNumber(testType, registerOrderNumber))
+        return BaseResponse(labTestService.findTestResultDetailByRegisterOrderNumber(registerOrderNumber))
     }
 
-    //Luu tam
-    @PutMapping("/{testType}/test-result/{registerOrderNumber}/detail")
-    fun saveTestResult(
-        @PathVariable testType: String,
-        @PathVariable registerOrderNumber: String,
-        @RequestBody param: TestResultRequest
-    ): BaseResponse {
-        return BaseResponse(labTestService.saveTestResult(testType,registerOrderNumber, param))
-    }
 
-    @PostMapping("/{testType}/test-result/{registerOrderNumber}/file")
+    @PostMapping("/test-result/{registerOrderNumber}/file")
     fun attachFile(
-        @PathVariable testType: String,
         @PathVariable registerOrderNumber: String, @RequestParam("file") fileAttach: MultipartFile
     ): BaseResponse {
         return BaseResponse(labTestService.attachFile(registerOrderNumber, fileAttach))
     }
 
+    //Luu tam
+    @PutMapping("/test-result/{registerOrderNumber}/detail")
+    fun saveTestResult(
+        @PathVariable registerOrderNumber: String,
+        @RequestBody param: TestResultRequest
+    ): BaseResponse {
+        return BaseResponse(labTestService.saveTestResult(registerOrderNumber, param))
+    }
+
     //Xac nhan ket qua
-    @PutMapping("/{testType}/test-result/{registerOrderNumber}/confirm")
+    @PutMapping("/test-result/{registerOrderNumber}/confirm")
     fun confirmResult(
-        @PathVariable testType: String,
         @PathVariable registerOrderNumber: String
     ): BaseResponse {
-        return BaseResponse(labTestService.confirmResult(testType,registerOrderNumber))
+        return BaseResponse(labTestService.confirmResult(registerOrderNumber))
     }
 
     //tra ket qua
-    @PutMapping("/{testType}/test-result/{registerOrderNumber}/delivery")
+    @PutMapping("/test-result/{registerOrderNumber}/delivery")
     fun deliveryResult(
-        @PathVariable testType: String,
         @PathVariable registerOrderNumber: String
     ): BaseResponse {
-        return BaseResponse(labTestService.deliveryResult(testType,registerOrderNumber))
+        return BaseResponse(labTestService.deliveryResult(registerOrderNumber))
     }
 
     //Confirm  & unConfirm & Cancel chi tieu xet ngiem

@@ -1,0 +1,10 @@
+package vn.vietlife.core.constant
+
+enum class ServiceGroupCode(
+    val code: String,
+) {
+    XNHH("XNHH"),
+    XNSH("XNSH"),
+    XNNT("XNNT"),
+    XNTBH("XNTBH")
+}

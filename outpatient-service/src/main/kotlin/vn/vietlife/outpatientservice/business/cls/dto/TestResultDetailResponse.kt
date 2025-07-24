@@ -11,6 +11,9 @@ class TestResultDetailResponse(
     var note: String? = null,
     var description: String? = null,
     var conclusion: String? = null,
+    var status: String? = null,
+    var collectedAt: LocalDateTime? = null,
+    var signedAt: LocalDateTime? = null,
     var serviceTestResults: List<ServiceTestResultResponse>? = null
 )
 

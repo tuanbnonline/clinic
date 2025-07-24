@@ -14,6 +14,9 @@ import vn.vietlife.outpatientservice.business.cls.entity.ClsSpecimen
 import vn.vietlife.outpatientservice.business.cls.entity.ClsSpecimenTest
 import vn.vietlife.outpatientservice.business.cls.entity.SpecimenStatus
 import vn.vietlife.outpatientservice.business.cls.entity.SpecimenTestStatus
+import vn.vietlife.outpatientservice.business.event.ClsPrescribedService
+import vn.vietlife.outpatientservice.business.event.CytologyPrescribedServiceEvent
+import vn.vietlife.outpatientservice.business.event.OutPatientServiceEventPublisher
 import vn.vietlife.outpatientservice.business.register.constants.FeeStatus
 import vn.vietlife.outpatientservice.business.register.dto.request.PrescribedService
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
@@ -33,7 +36,9 @@ import vn.vietlife.outpatientservice.business.register.repository.RegisterReposi
 import vn.vietlife.outpatientservice.business.register.repository.RegisterServiceRepository
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.feign.AdminClient
+import vn.vietlife.utils.feign.dto.request.CommonSearchModel
 import vn.vietlife.utils.feign.dto.response.ServiceFeignResponse
+import vn.vietlife.utils.feign.dto.response.ServiceGroupResponse
 import java.time.LocalDateTime
 
 @Service
@@ -41,6 +46,7 @@ import java.time.LocalDateTime
 class RegisterServiceService(
     private val i18n: I18n,
     private val modelMapper: ModelMapper,
+    val eventPublisher: OutPatientServiceEventPublisher,
     private val registerServiceRepository: RegisterServiceRepository,
     private val registerRepository: RegisterRepository,
     private val registerOrderService: RegisterOrderService,
@@ -272,6 +278,28 @@ class RegisterServiceService(
         }
 
         registerServices = registerServiceRepository.saveAll(registerServices)
+
+        //Cytology
+        val serviceGroup =
+            adminClient.searchCommon<ServiceGroupResponse>("SERVICE_GROUP", CommonSearchModel(code = "XNTBH")).run {
+                if (status == HttpStatus.OK.value()) this.data.content.firstOrNull() else throw RegisterServiceOperationException(
+                    code = "notFound",
+                    message = i18n.getMessage("registerService.notFound")
+                )
+            }
+        if (serviceGroup == null)
+            throw RegisterServiceOperationException(code = "serviceGroup", "serviceGroup")
+
+        val gynPrescribedServices = registerServices.filter { it.serviceGroupId != serviceGroup.id }
+        if (gynPrescribedServices.isNotEmpty()) {
+            val prescribedServiceEvents = gynPrescribedServices.map {
+                ClsPrescribedService().apply {
+                    modelMapper.map(it, this@apply)
+                }
+            }
+            eventPublisher.publishGynServicePrescribedEvent(prescribedServiceEvents)
+        }
+
 
         //CLS
 

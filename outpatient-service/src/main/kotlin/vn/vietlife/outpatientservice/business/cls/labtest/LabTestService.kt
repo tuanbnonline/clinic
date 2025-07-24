@@ -13,10 +13,8 @@ import vn.vietlife.outpatientservice.business.cls.ClsSpecimenTestRepository
 import vn.vietlife.outpatientservice.business.cls.dto.*
 import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderStatus
 import vn.vietlife.outpatientservice.business.cls.entity.SpecimenStatus
-import vn.vietlife.outpatientservice.business.cls.gyn.ClsServiceTestGynService
 import vn.vietlife.outpatientservice.business.register.exception.ServiceResultHeaderNotFoundException
 import vn.vietlife.outpatientservice.business.register.exception.SpecimenNotFoundException
-import vn.vietlife.outpatientservice.business.register.repository.RegisterOrderRepository
 import vn.vietlife.outpatientservice.business.register.repository.RegisterServiceRepository
 import java.time.LocalDateTime
 
@@ -27,7 +25,6 @@ class LabTestService(
     val clsServiceResultHeaderRepository: ClsServiceResultHeaderRepository,
     val clsServiceTestResultRepository: ClsServiceTestResultRepository,
     val registerServiceRepository: RegisterServiceRepository,
-    val clsServiceTestGynService: ClsServiceTestGynService,
     val modelMapper: ModelMapper
 ) {
     fun waitingTestSearch(searchModel: WaitingTestSearch, pageable: Pageable): Page<WaitingTestSearchResponse> {
@@ -63,7 +60,6 @@ class LabTestService(
 
     @Transactional
     fun saveTestResult(
-        testType: String,
         registerOrderNumber: String,
         param: TestResultRequest
     ): TestResultDetailResponse {
@@ -76,11 +72,10 @@ class LabTestService(
             }
         modelMapper.map(param, serviceResultHeader)
         serviceResultHeader.status = ClsServiceResultHeaderStatus.DRAFT
-        return findTestResultDetailByRegisterOrderNumber(testType, registerOrderNumber)
+        return findTestResultDetailByRegisterOrderNumber(registerOrderNumber)
     }
 
     fun findTestResultDetailByRegisterOrderNumber(
-        testType: String,
         registerOrderNumber: String
     ): TestResultDetailResponse {
         val serviceResultHeader =
@@ -137,7 +132,7 @@ class LabTestService(
     }
 
     @Transactional
-    fun confirmResult(testType: String, registerOrderNumber: String): TestResultDetailResponse {
+    fun confirmResult(registerOrderNumber: String): TestResultDetailResponse {
         val serviceResultHeader =
             clsServiceResultHeaderRepository.findByRegisterOrderNumber(registerOrderNumber).orElseThrow {
                 ServiceResultHeaderNotFoundException(
@@ -147,10 +142,11 @@ class LabTestService(
             }
         serviceResultHeader.status = ClsServiceResultHeaderStatus.CONFIRMED
 
-        return findTestResultDetailByRegisterOrderNumber(testType, registerOrderNumber)
+        return findTestResultDetailByRegisterOrderNumber(registerOrderNumber)
     }
 
-    fun deliveryResult(testType: String, registerOrderNumber: String): TestResultDetailResponse {
+    @Transactional
+    fun deliveryResult(registerOrderNumber: String): TestResultDetailResponse {
         val serviceResultHeader =
             clsServiceResultHeaderRepository.findByRegisterOrderNumber(registerOrderNumber).orElseThrow {
                 ServiceResultHeaderNotFoundException(
@@ -160,9 +156,10 @@ class LabTestService(
             }
         serviceResultHeader.status = ClsServiceResultHeaderStatus.CONFIRMED
 
-        return findTestResultDetailByRegisterOrderNumber(testType, registerOrderNumber)
+        return findTestResultDetailByRegisterOrderNumber(registerOrderNumber)
     }
 
+    @Transactional
     fun updateTestParameter(
         param: TestParameterRequest,
     ): List<ServiceParameterTestResultProjection> {
@@ -172,6 +169,10 @@ class LabTestService(
             it.status = param.status
         }
         return clsServiceTestResultRepository.findAllByTestId(testIds)
+    }
+
+    fun searchOtherResult(searchModel: OtherResultSearch, pageable: Pageable): Int {
+        return 1
     }
 
 }
