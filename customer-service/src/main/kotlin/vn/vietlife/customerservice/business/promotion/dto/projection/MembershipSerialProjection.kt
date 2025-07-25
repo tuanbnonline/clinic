@@ -5,6 +5,8 @@ import java.time.LocalDate
 interface MembershipSerialProjection {
     fun getId(): Long?
     fun getSerial(): String?
+    fun getMembershipId(): Long?
+    fun getMembershipPublishId(): Long?
     fun getCustomerName(): String?
     fun getCustomerCode(): String?
     fun getCustomerPhone(): String?

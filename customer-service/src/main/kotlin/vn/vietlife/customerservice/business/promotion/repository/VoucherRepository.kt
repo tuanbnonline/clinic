@@ -19,13 +19,13 @@ interface VoucherRepository : JpaRepository<Voucher, Long> {
 
     @Query(
         """
-        select new vn.vietlife.customerservice.business.promotion.dto.response.VoucherResponse(v.type,v.code,v.name) 
+        select new vn.vietlife.customerservice.business.promotion.dto.response.VoucherResponse(v) 
         from Voucher v
         where (coalesce(:#{#search.voucherTypeId},null) is null or v.type = :#{#search.voucherTypeId})
         and (coalesce(:#{#search.voucherName},null) is null or lower(v.name) like concat('%',lower(:#{#search.voucherName}) ,'%'))
         and (coalesce(:#{#search.voucherCode},null) is null or lower(v.code) like concat('%',lower(:#{#search.voucherCode}) ,'%'))
         and v.isActive = true
-        group by v.code,v.type,v.name
+        and v.isDeleted = false
     """
     )
     fun search(search: SearchVoucherRequest, pageable: Pageable): Page<VoucherResponse>
@@ -47,14 +47,14 @@ interface VoucherRepository : JpaRepository<Voucher, Long> {
         select  
                 voucherType.name as typeName,
                 mc.code as code,
-                mc.name as name
+                mc.name as name,
+                mc.id as id
         from voucher mc
             left join system.sys_category voucherType on voucherType.id = mc.type and voucherType.is_active = true and voucherType.is_deleted = false
         where (coalesce(:#{#search.voucherCode},null) is null or lower(mc.code) like concat('%',lower(:#{#search.voucherCode}) ,'%'))
         and (coalesce(:#{#search.voucherName},null) is null or lower(mc.name) like concat('%',lower(:#{#search.voucherName}) ,'%'))
         and (coalesce(:#{#search.voucherTypeId},null) is null or mc.type= :#{#search.voucherTypeId})
         and mc.is_active = true
-        group by mc.code,mc.type,mc.name,voucherType.name
     """, nativeQuery = true
     )
     fun searchDetail(search: SearchVoucherRequest, pageable: Pageable): Page<VoucherProjection>

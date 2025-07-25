@@ -11,23 +11,23 @@ class PromotionMembershipCardService(
     private val promotionMembershipCardRepository: PromotionMembershipCardRepository,
     private val modelMapper: ModelMapper
 ) {
-    fun create(programId: Long, codes: List<String>) {
-        return codes.map {
+    fun create(programId: Long, ids: List<Long>) {
+        return ids.map {
             PromotionMembership(
                 programId = programId,
-                membershipCardCode = it
+                membershipCardId = it
             )
         }.run {
             promotionMembershipCardRepository.saveAll(this)
         }
     }
 
-    fun update(programId: Long, codes: List<String>) {
+    fun update(programId: Long, ids: List<Long>) {
         deleteByProgramId(programId)
-        return codes.map {
+        return ids.map {
             PromotionMembership(
                 programId = programId,
-                membershipCardCode = it
+                membershipCardId = it
             )
         }.run {
             promotionMembershipCardRepository.saveAll(this)

@@ -9,5 +9,5 @@ class PromotionMembership(
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,
     var programId: Long? = null,
-    var membershipCardCode: String? = null,
+    var membershipCardId: Long? = null,
 )
