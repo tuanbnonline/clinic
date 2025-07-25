@@ -1,4 +1,4 @@
-package vn.vietlife.outpatientservice.business.cls.labtest
+package vn.vietlife.outpatientservice.business.cls.lis
 
 import org.modelmapper.ModelMapper
 import org.springframework.data.domain.Page
@@ -12,48 +12,20 @@ import vn.vietlife.outpatientservice.business.cls.ClsSpecimenRepository
 import vn.vietlife.outpatientservice.business.cls.ClsSpecimenTestRepository
 import vn.vietlife.outpatientservice.business.cls.dto.*
 import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderStatus
-import vn.vietlife.outpatientservice.business.cls.entity.SpecimenStatus
+import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultTest
+import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultTestStatus
 import vn.vietlife.outpatientservice.business.register.exception.ServiceResultHeaderNotFoundException
 import vn.vietlife.outpatientservice.business.register.exception.SpecimenNotFoundException
-import vn.vietlife.outpatientservice.business.register.repository.RegisterServiceRepository
 import java.time.LocalDateTime
 
 @Service
-class LabTestService(
+class ClsLisServiceTestResultService(
     val clsSpecimenRepository: ClsSpecimenRepository,
     val clsSpecimenTestRepository: ClsSpecimenTestRepository,
     val clsServiceResultHeaderRepository: ClsServiceResultHeaderRepository,
     val clsServiceTestResultRepository: ClsServiceTestResultRepository,
-    val registerServiceRepository: RegisterServiceRepository,
     val modelMapper: ModelMapper
 ) {
-    fun waitingTestSearch(searchModel: WaitingTestSearch, pageable: Pageable): Page<WaitingTestSearchResponse> {
-        return clsSpecimenRepository.searchWaitingTest(searchModel, pageable)
-    }
-
-    fun findSpecimenReceptionBySid(sid: String): SpecimenReceptionResponse {
-        return clsSpecimenRepository.findSpecimenReception(sid)
-            .orElseThrow { SpecimenNotFoundException("sid.notFound", "sid not found") }
-    }
-
-    fun findAllPrescribedServiceReception(
-        registerCode: String,
-        pageable: Pageable
-    ): Page<PrescribedServiceReceptionResponse> {
-        return registerServiceRepository.findAllPrescribedServiceReception(registerCode, pageable)
-
-    }
-
-    @Transactional
-    fun collectSpecimen(sid: String, param: SpecimenReceptionRequest): SpecimenReceptionResponse {
-        val specimen = clsSpecimenRepository.findBySidAndIsDeletedFalseAndIsActiveTrue(sid)
-            .orElseThrow { SpecimenNotFoundException("sid.notFound", "sid not found") }
-        modelMapper.map(param, specimen)
-        specimen.status = SpecimenStatus.COLLECTED
-        specimen.collectedAt = LocalDateTime.now()
-        return clsSpecimenRepository.findSpecimenReception(sid).get()
-    }
-
     fun searchTestResult(searchModel: TestResultSearch, pageable: Pageable): Page<TestResultSearchResponse> {
         return clsSpecimenRepository.searchTestResult(searchModel, pageable)
     }
@@ -72,6 +44,39 @@ class LabTestService(
             }
         modelMapper.map(param, serviceResultHeader)
         serviceResultHeader.status = ClsServiceResultHeaderStatus.DRAFT
+        val serviceTestResultParams = param.serviceTestResults?.flatMap {
+            if (it.serviceParameters == null)
+                listOf(it)
+            else it.serviceParameters!!
+        }
+
+        val serviceTestResultMap = serviceTestResultParams!!.associateBy { it.testId!! }
+        val clsSpecimen = clsSpecimenRepository.findByRegisterOrderId(serviceResultHeader.registerOrderId!!)
+            .orElseThrow { SpecimenNotFoundException("SpecimenNotFoundException", "SpecimenNotFoundException") }
+
+
+        val clsServiceTestResults = clsServiceTestResultRepository.findAllByServiceHeaderId(serviceResultHeader.id!!)
+        if (clsServiceTestResults.isNotEmpty()) {
+            clsServiceTestResults.forEach {
+                val serviceTestResult = serviceTestResultMap[it.id]
+                it.status = ClsServiceResultTestStatus.DRAFT
+                it.resultValue = serviceTestResult?.resultValue
+            }
+        } else {
+            val clsServiceResultTests = serviceTestResultParams.map {
+                val clsServiceResultTest = modelMapper.map(it, ClsServiceResultTest::class.java)
+                clsServiceResultTest.serviceHeaderId = serviceResultHeader.id
+                clsServiceResultTest.status = ClsServiceResultTestStatus.DRAFT
+                clsServiceResultTest
+            }
+            clsServiceTestResultRepository.saveAll(clsServiceResultTests)
+        }
+
+        val clsSpecimenTests = clsSpecimenTestRepository.findAllBySid(clsSpecimen.sid)
+        clsSpecimenTests.forEach {
+            it.resultAt = LocalDateTime.now()
+        }
+
         return findTestResultDetailByRegisterOrderNumber(registerOrderNumber)
     }
 
@@ -88,25 +93,25 @@ class LabTestService(
 
 
         val dto = modelMapper.map(serviceResultHeader, TestResultDetailResponse::class.java)
-        var testResults = clsServiceTestResultRepository.findAllByServiceHeaderId(serviceResultHeader.id!!)
-        if (testResults.isEmpty()) {
-            testResults =
+        var testResultProjs = clsServiceTestResultRepository.findAllProjByServiceHeaderId(serviceResultHeader.id!!)
+        if (testResultProjs.isEmpty()) {
+            testResultProjs =
                 clsSpecimenTestRepository.findAllByRegisterOrderId(serviceResultHeader.registerOrderId!!)
         }
 
-        val map = testResults.groupBy { it ->
-            ServiceTestResultResponse().apply {
+        val testResultMap = testResultProjs.groupBy { it ->
+            ServiceTestResult().apply {
                 modelMapper.map(it, this)
             }
         }
-        dto.serviceTestResults = map.keys.map { key ->
+        dto.serviceTestResults = testResultMap.keys.map { key ->
             if (key.hasParameter == false)
                 key
             else {
-                key.serviceParameters = map[key]?.map { projection ->
+                key.serviceParameters = testResultMap[key]?.map { projection ->
                     modelMapper.map(
                         projection,
-                        ServiceParameterTestResultResponse::class.java
+                        ServiceParameterTestResult::class.java
                     )
                 }
                 key.apply {
@@ -154,7 +159,6 @@ class LabTestService(
                     "serviceResultHeader by registerOrderNumber not found",
                 )
             }
-        serviceResultHeader.status = ClsServiceResultHeaderStatus.CONFIRMED
 
         return findTestResultDetailByRegisterOrderNumber(registerOrderNumber)
     }
@@ -170,9 +174,4 @@ class LabTestService(
         }
         return clsServiceTestResultRepository.findAllByTestId(testIds)
     }
-
-    fun searchOtherResult(searchModel: OtherResultSearch, pageable: Pageable): Int {
-        return 1
-    }
-
 }

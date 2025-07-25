@@ -8,13 +8,5 @@ class TestResultRequest(
     var note: String? = null,
     var description: String? = null,
     var conclusion: String? = null,
-    var serviceTestResults: List<ServiceTestResultRequest>? = null
-)
-
-class ServiceTestResultRequest(
-    val testId: Int? = null,
-    val serviceId: String? = null,
-    val parameterId: String? = null,
-    val resultValue: String? = null,
-    val labAnalyzerId: Long? = null
+    var serviceTestResults: List<ServiceTestResult>? = null
 )

@@ -6,3 +6,9 @@ class OtherResultSearch(
     val serviceGroupCode: String?
 )
 
+interface OtherResultSearchResponse {
+    var serviceName: String?
+    var patientName: String?
+    var serviceGroupCode: String?
+    val registerOrderNumber: String?
+}

@@ -7,31 +7,56 @@ class ClsMicrobiologyServiceTestRequest(
     var signedBy: Long? = null,
     var deptOrder: Long? = null,
     var practiceMethod: Long? = null,
-    var note: String? = null,
     var conclusion: String? = null,
     var description: String? = null,
     var status: String? = null,
     var collectedAt: LocalDateTime? = null,
-    var signedAt: LocalDateTime? = null
+    var signedAt: LocalDateTime? = null,
+
+    var wetMount: WetMount_Stain? = null,
+    var culture: Culture? = null,
+    var susceptibility: Susceptibility? = null,
 ) {
-//    Wet mount   //Soi tuoi|Nhuom
-//    Culture  //Nuoi cay | Dinh danh
 //
-//    Susceptibility //Khang sinh do
 
 }
 
 //Soi tuoi|Nhuom
 class WetMount_Stain(
+    var testId: Long? = null,
     var method: Long? = null,
     var observationText: String? = null,
-    var WBC_Count: Long? = null,
-    var RBC_Count: Long? = null,
-    var EpithelialCell_Count: Long? = null,
-    var Bacteria_Count: Long? = null,
-    var practiceMethod: Long? = null,
+    var wbcCount: Long? = null,
+    var rbcCount: Long? = null,
+    var epithelialCellCount: Long? = null,
+    var bacteriaCount: Long? = null,
+    var note: String? = null,
+)
 
-    )
+//    Culture  //Nuoi cay | Dinh danh
+class Culture(
+    var testId: Long? = null,
+    var serviceId: Long? = null,
+//    var cultivationStatus: CultivationStatus? = null,
+    var noGrowthDuration: Int? = null,
+    var organismId: Long? = null,
+    var quantity: Long? = null,
+    var identificationMethod: Long? = null,
+    var cultureNote: String? = null,
+)
+
+
+//    Susceptibility //Khang sinh do
+class Susceptibility(
+    var testId: Long? = null,
+    var method: Long? = null,
+    var observationText: String? = null,
+    var wbcCount: Long? = null,
+    var rbcCount: Long? = null,
+    var epithelialCellCount: Long? = null,
+    var bacteriaCount: Long? = null,
+    var note: String? = null,
+)
 
 class ClsMicrobiologyServiceTestResponse(
     var reportedBy: Long? = null,
@@ -44,5 +69,7 @@ class ClsMicrobiologyServiceTestResponse(
     var status: String? = null,
     var collectedAt: LocalDateTime? = null,
     var signedAt: LocalDateTime? = null,
-
-    )
+    var wetMount: WetMount_Stain? = null,
+    var culture: Culture? = null,
+    var susceptibility: Susceptibility? = null,
+)

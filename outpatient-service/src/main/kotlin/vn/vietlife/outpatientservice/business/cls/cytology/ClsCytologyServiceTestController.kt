@@ -5,19 +5,19 @@ import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.utils.payload.BaseResponse
 
 @RestController
-@RequestMapping("/api/v1/lab")
+@RequestMapping("/api/v1/lab-test-result/cytology")
 class ClsCytologyServiceTestController(//XN TBH
     val clsCytologyServiceTestService: ClsCytologyServiceTestService
 ) {
 
-    @GetMapping("/cytology-test-result/{registerOrderNumber}/detail")
+    @GetMapping("/{registerOrderNumber}/detail")
     fun findDetailTestResultByRegisterOrderNumber(
         @PathVariable registerOrderNumber: String,
     ): BaseResponse {
         return BaseResponse(clsCytologyServiceTestService.findDetailByRegisterOrderNumber(registerOrderNumber))
     }
 
-    @PostMapping("/cytology-test-result/{registerOrderNumber}/file")
+    @PostMapping("/{registerOrderNumber}/file")
     fun attachFile(
         @PathVariable registerOrderNumber: String, @RequestParam("file") fileAttach: MultipartFile
     ): BaseResponse {
@@ -25,7 +25,7 @@ class ClsCytologyServiceTestController(//XN TBH
     }
 
     //Luu tam
-    @PutMapping("/cytology-test-result/{registerOrderNumber}/detail")
+    @PutMapping("/{registerOrderNumber}/detail")
     fun saveTestResult(
         @PathVariable registerOrderNumber: String,
         @RequestBody param: ClsCytologyTestResultRequest
@@ -34,7 +34,7 @@ class ClsCytologyServiceTestController(//XN TBH
     }
 
     //Xac nhan ket qua
-    @PutMapping("/cytology-test-result/{registerOrderNumber}/confirm")
+    @PutMapping("/{registerOrderNumber}/confirm")
     fun confirmResult(
         @PathVariable registerOrderNumber: String
     ): BaseResponse {
@@ -42,7 +42,7 @@ class ClsCytologyServiceTestController(//XN TBH
     }
 
     //tra ket qua
-    @PutMapping("/cytology-test-result/{registerOrderNumber}/delivery")
+    @PutMapping("/{registerOrderNumber}/delivery")
     fun deliveryResult(
         @PathVariable registerOrderNumber: String
     ): BaseResponse {

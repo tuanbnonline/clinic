@@ -111,4 +111,5 @@ interface ClsSpecimenRepository : JpaRepository<ClsSpecimen, Long> {
     """, nativeQuery = true
     )
     fun searchTestResult(searchModel: TestResultSearch, pageable: Pageable): Page<TestResultSearchResponse>
+    fun findByRegisterOrderId(registerOrderId: Long): Optional<ClsSpecimen>
 }

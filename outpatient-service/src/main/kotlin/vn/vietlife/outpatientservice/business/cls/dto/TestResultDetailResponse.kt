@@ -14,10 +14,10 @@ class TestResultDetailResponse(
     var status: String? = null,
     var collectedAt: LocalDateTime? = null,
     var signedAt: LocalDateTime? = null,
-    var serviceTestResults: List<ServiceTestResultResponse>? = null
+    var serviceTestResults: List<ServiceTestResult>? = null
 )
 
-open class TestResultResponse(
+open class TestResult(
     var testId: Long? = null,
     var sid: String? = null,
     var serviceGroupId: Long? = null,
@@ -28,33 +28,38 @@ open class TestResultResponse(
     var referenceRage: String? = null,
     var unit: String? = null,
     var status: String? = null,
+    var labAnalyzerId: Long? = null,
     var labAnalyzerCode: String? = null,
+    var labAnalyzerName: String? = null,
     var typeData: String? = null,
     var abnormalFlag: String? = null,
 )
 
-class ServiceTestResultResponse(
+class ServiceTestResult(
     var serviceId: Long? = null,
     var serviceCode: String? = null,
     var serviceName: String? = null,
     var hasParameter: Boolean? = null,
-    var serviceParameters: List<ServiceParameterTestResultResponse>? = null
-) : TestResultResponse() {
+    var serviceParameters: List<ServiceParameterTestResult>? = null
+) : TestResult() {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (other == null || javaClass != other.javaClass) return false
-        other as ServiceTestResultResponse
+        other as ServiceTestResult
         return serviceId == other.serviceId
     }
 
     override fun hashCode(): Int = serviceId.hashCode()
 }
 
-class ServiceParameterTestResultResponse(
+class ServiceParameterTestResult(
+    var serviceId: Long? = null,
+    var serviceCode: String? = null,
+    var serviceName: String? = null,
     var parameterId: Long? = null,
     var parameterCode: String? = null,
     var parameterName: String? = null,
-) : TestResultResponse()
+) : TestResult()
 
 
 interface ServiceParameterTestResultProjection {
@@ -75,7 +80,9 @@ interface ServiceParameterTestResultProjection {
     var referenceRage: String?
     var unit: String?
     var status: String?
+    var labAnalyzerId: Long?
     var labAnalyzerCode: String?
+    var labAnalyzerName: String?
     var typeData: String?
     var abnormalFlag: String
 }
