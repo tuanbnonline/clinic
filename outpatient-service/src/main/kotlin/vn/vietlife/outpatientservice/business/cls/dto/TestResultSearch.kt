@@ -17,3 +17,11 @@ data class TestResultSearch(
 //    var userOrder: LocalDate? = null,
 //    var requestType: Long? = null,
 )
+
+interface TestResultSearchResponse {
+    var sid: String?
+    var pid: String?
+    var patientName: String?
+    var serviceGroupCode: String?
+    val registerOrderNumber: String?
+}

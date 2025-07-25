@@ -1,6 +1,7 @@
 package vn.vietlife.outpatientservice.business.cls.dto
 
 import java.time.LocalDate
+import java.time.LocalDateTime
 
 data class WaitingTestSearch(
     var sid: String? = null,
@@ -16,3 +17,14 @@ data class WaitingTestSearch(
 //    var userOrder: LocalDate? = null,
     var requestType: Long? = null,
 )
+
+interface WaitingTestSearchResponse {
+    val sid: String?
+    val registerCode: String?
+    val patientName: String?
+    val orderAt: LocalDateTime?
+    val deptName: String?
+    val orderName: String?
+    val serviceGroupName: String?
+    val collectedAt: LocalDateTime?
+}
