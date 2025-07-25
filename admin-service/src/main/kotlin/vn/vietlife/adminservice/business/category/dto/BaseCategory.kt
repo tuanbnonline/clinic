@@ -18,8 +18,11 @@ class BaseCategory(
     //Service
     val serviceGroupId: Long? = null,
 
+    //Menu
     val icon: String? = null,
     val path: String? = null,
+    val component: String? = null,
+    val menuGroupId: Long? = null,
 ) {
     constructor(category: Category) : this(
         id = category.id,
