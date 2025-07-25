@@ -6,40 +6,46 @@ import org.springframework.transaction.annotation.Transactional
 import org.springframework.transaction.event.TransactionPhase
 import org.springframework.transaction.event.TransactionalEventListener
 import org.springframework.web.multipart.MultipartFile
-import vn.vietlife.outpatientservice.business.cls.ClsServiceResultHeaderRepository
+import vn.vietlife.outpatientservice.business.cls.ClsServiceResultHeaderService
+import vn.vietlife.outpatientservice.business.cls.entity.ClsCytologyServiceTestResult
 import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeader
 import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderStatus
-import vn.vietlife.outpatientservice.business.cls.entity.ClsCytologyServiceTest
+import vn.vietlife.outpatientservice.business.cls.entity.ClsPathologyServiceTestResult
 import vn.vietlife.outpatientservice.business.event.CytologyPrescribedServiceEvent
 import vn.vietlife.outpatientservice.business.register.exception.ServiceResultHeaderNotFoundException
 
 @Service
 class ClsCytologyServiceTestService(
-    val clsServiceResultHeaderRepository: ClsServiceResultHeaderRepository,
-    val clsCytologyServiceTestGynRepository: ClsCytologyServiceTestGynRepository,
+    val clsServiceResultHeaderService: ClsServiceResultHeaderService,
+    val clsCytologyServiceTestResultRepository: ClsCytologyServiceTestResultRepository,
     val modelMapper: ModelMapper
 ) {
     @TransactionalEventListener(phase = TransactionPhase.BEFORE_COMMIT)
     fun onGynServicePrescribedEvent(event: CytologyPrescribedServiceEvent) {
-        val serviceResultHeader = modelMapper.map(event, ClsServiceResultHeader::class.java)
-        serviceResultHeader.status = ClsServiceResultHeaderStatus.DRAFT
-        clsServiceResultHeaderRepository.save(serviceResultHeader)
-        val serviceTestGyn = modelMapper.map(event, ClsCytologyServiceTest::class.java)
-        serviceTestGyn.serviceHeaderId = serviceResultHeader.id
-        clsCytologyServiceTestGynRepository.save(serviceTestGyn)
+        val clsServiceResultHeaders = event.prescribedServices.map {
+            val serviceResultHeader = modelMapper.map(event, ClsServiceResultHeader::class.java)
+            serviceResultHeader.apply {
+                status = ClsServiceResultHeaderStatus.DRAFT
+            }
+        }
+
+        clsServiceResultHeaderService.saveAll(clsServiceResultHeaders)
+
+        val clsCytologyServiceTestResults = clsServiceResultHeaders.map {
+            val pathologyServiceTestResult = modelMapper.map(event, ClsCytologyServiceTestResult::class.java)
+            pathologyServiceTestResult.apply {
+                serviceHeaderId = it.id
+            }
+        }
+
+        clsCytologyServiceTestResultRepository.saveAll(clsCytologyServiceTestResults)
     }
 
     fun findDetailByRegisterOrderNumber(registerOrderNumber: String): ClsCytologyTestResultResponse {
-        val serviceResultHeader = clsServiceResultHeaderRepository.findByRegisterOrderNumber(registerOrderNumber)
-            .orElseThrow {
-                ServiceResultHeaderNotFoundException(
-                    "ServiceResultHeader.notFound",
-                    "service result header not found"
-                )
-            }
+        val serviceResultHeader = clsServiceResultHeaderService.findByRegisterOrderNumber(registerOrderNumber)
         val dto = modelMapper.map(serviceResultHeader, ClsCytologyTestResultResponse::class.java)
         val serviceTestGyn =
-            clsCytologyServiceTestGynRepository.findDetailByServiceHeaderId(serviceResultHeader.id!!).orElseThrow {
+            clsCytologyServiceTestResultRepository.findDetailByServiceHeaderId(serviceResultHeader.id!!).orElseThrow {
                 ServiceResultHeaderNotFoundException(
                     "ServiceResultHeader.notFound",
                     "service result header not found"
@@ -54,16 +60,10 @@ class ClsCytologyServiceTestService(
         registerOrderNumber: String,
         param: ClsCytologyTestResultRequest
     ): ClsCytologyTestResultResponse {
-        val serviceResultHeader = clsServiceResultHeaderRepository.findByRegisterOrderNumber(registerOrderNumber)
-            .orElseThrow {
-                ServiceResultHeaderNotFoundException(
-                    "ServiceResultHeader.notFound",
-                    "service result header not found"
-                )
-            }
+        val serviceResultHeader = clsServiceResultHeaderService.findByRegisterOrderNumber(registerOrderNumber)
         modelMapper.map(param, serviceResultHeader)
         val serviceTestGyn =
-            clsCytologyServiceTestGynRepository.findDetailByServiceHeaderId(serviceResultHeader.id!!).orElseThrow {
+            clsCytologyServiceTestResultRepository.findDetailByServiceHeaderId(serviceResultHeader.id!!).orElseThrow {
                 ServiceResultHeaderNotFoundException(
                     "ServiceResultHeader.notFound",
                     "service result header not found"
@@ -80,13 +80,7 @@ class ClsCytologyServiceTestService(
 
     @Transactional
     fun confirmResult(registerOrderNumber: String): ClsCytologyTestResultResponse {
-        val serviceResultHeader = clsServiceResultHeaderRepository.findByRegisterOrderNumber(registerOrderNumber)
-            .orElseThrow {
-                ServiceResultHeaderNotFoundException(
-                    "ServiceResultHeader.notFound",
-                    "service result header not found"
-                )
-            }
+        val serviceResultHeader = clsServiceResultHeaderService.findByRegisterOrderNumber(registerOrderNumber)
         serviceResultHeader.status = ClsServiceResultHeaderStatus.CONFIRMED
 
         return findDetailByRegisterOrderNumber(registerOrderNumber)
@@ -94,13 +88,7 @@ class ClsCytologyServiceTestService(
 
     @Transactional
     fun deliveryResult(registerOrderNumber: String): ClsCytologyTestResultResponse {
-        val serviceResultHeader = clsServiceResultHeaderRepository.findByRegisterOrderNumber(registerOrderNumber)
-            .orElseThrow {
-                ServiceResultHeaderNotFoundException(
-                    "ServiceResultHeader.notFound",
-                    "service result header not found"
-                )
-            }
+        val serviceResultHeader = clsServiceResultHeaderService.findByRegisterOrderNumber(registerOrderNumber)
         serviceResultHeader.status = ClsServiceResultHeaderStatus.COMPLETE
         return findDetailByRegisterOrderNumber(registerOrderNumber)
     }

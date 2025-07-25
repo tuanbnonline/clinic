@@ -4,8 +4,8 @@ import jakarta.persistence.*
 import vn.vietlife.utils.audit.BaseEntity
 
 @Entity
-@Table(name = "cls_cytology_service_test_gyn")
-class ClsCytologyServiceTest(
+@Table(name = "cls_cytology_service_test")
+class ClsCytologyServiceTestResult(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,

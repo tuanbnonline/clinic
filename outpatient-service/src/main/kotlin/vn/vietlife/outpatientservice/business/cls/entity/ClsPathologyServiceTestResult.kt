@@ -9,7 +9,7 @@ import jakarta.persistence.Table
 
 @Entity
 @Table(name = "cls_pathology_service_test")
-internal class ClsPathologyServiceTest(
+class ClsPathologyServiceTestResult(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,

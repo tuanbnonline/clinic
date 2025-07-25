@@ -1,7 +1,6 @@
 package vn.vietlife.outpatientservice.business.cls.microbiology
 
 import org.modelmapper.ModelMapper
-import org.springframework.context.event.EventListener
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.transaction.event.TransactionPhase
@@ -10,7 +9,7 @@ import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.outpatientservice.business.cls.ClsServiceResultHeaderRepository
 import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeader
 import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderStatus
-import vn.vietlife.outpatientservice.business.cls.entity.ClsCytologyServiceTest
+import vn.vietlife.outpatientservice.business.cls.entity.ClsCytologyServiceTestResult
 import vn.vietlife.outpatientservice.business.event.CytologyPrescribedServiceEvent
 import vn.vietlife.outpatientservice.business.register.exception.ServiceResultHeaderNotFoundException
 
@@ -25,7 +24,7 @@ class ClsMicrobiologyServiceTestService(
         val serviceResultHeader = modelMapper.map(event, ClsServiceResultHeader::class.java)
         serviceResultHeader.status = ClsServiceResultHeaderStatus.DRAFT
         clsServiceResultHeaderRepository.save(serviceResultHeader)
-        val serviceTestGyn = modelMapper.map(event, ClsCytologyServiceTest::class.java)
+        val serviceTestGyn = modelMapper.map(event, ClsCytologyServiceTestResult::class.java)
         serviceTestGyn.serviceHeaderId = serviceResultHeader.id
         clsMicrobiologyServiceTestRepository.save(serviceTestGyn)
     }

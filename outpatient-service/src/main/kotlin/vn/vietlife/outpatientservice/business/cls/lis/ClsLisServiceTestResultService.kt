@@ -6,7 +6,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.multipart.MultipartFile
-import vn.vietlife.outpatientservice.business.cls.ClsServiceResultHeaderRepository
+import vn.vietlife.outpatientservice.business.cls.ClsServiceResultHeaderService
 import vn.vietlife.outpatientservice.business.cls.ClsServiceTestResultRepository
 import vn.vietlife.outpatientservice.business.cls.ClsSpecimenRepository
 import vn.vietlife.outpatientservice.business.cls.ClsSpecimenTestRepository
@@ -14,7 +14,6 @@ import vn.vietlife.outpatientservice.business.cls.dto.*
 import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderStatus
 import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultTest
 import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultTestStatus
-import vn.vietlife.outpatientservice.business.register.exception.ServiceResultHeaderNotFoundException
 import vn.vietlife.outpatientservice.business.register.exception.SpecimenNotFoundException
 import java.time.LocalDateTime
 
@@ -22,7 +21,7 @@ import java.time.LocalDateTime
 class ClsLisServiceTestResultService(
     val clsSpecimenRepository: ClsSpecimenRepository,
     val clsSpecimenTestRepository: ClsSpecimenTestRepository,
-    val clsServiceResultHeaderRepository: ClsServiceResultHeaderRepository,
+    val clsServiceResultHeaderService: ClsServiceResultHeaderService,
     val clsServiceTestResultRepository: ClsServiceTestResultRepository,
     val modelMapper: ModelMapper
 ) {
@@ -35,13 +34,7 @@ class ClsLisServiceTestResultService(
         registerOrderNumber: String,
         param: TestResultRequest
     ): TestResultDetailResponse {
-        val serviceResultHeader =
-            clsServiceResultHeaderRepository.findByRegisterOrderNumber(registerOrderNumber).orElseThrow {
-                ServiceResultHeaderNotFoundException(
-                    "serviceResultHeader.notFound",
-                    "serviceResultHeader by registerOrderNumber not found",
-                )
-            }
+        val serviceResultHeader = clsServiceResultHeaderService.findByRegisterOrderNumber(registerOrderNumber)
         modelMapper.map(param, serviceResultHeader)
         serviceResultHeader.status = ClsServiceResultHeaderStatus.DRAFT
         val serviceTestResultParams = param.serviceTestResults?.flatMap {
@@ -83,14 +76,7 @@ class ClsLisServiceTestResultService(
     fun findTestResultDetailByRegisterOrderNumber(
         registerOrderNumber: String
     ): TestResultDetailResponse {
-        val serviceResultHeader =
-            clsServiceResultHeaderRepository.findByRegisterOrderNumber(registerOrderNumber).orElseThrow {
-                ServiceResultHeaderNotFoundException(
-                    "serviceResultHeader.notFound",
-                    "serviceResultHeader by registerOrderNumber not found",
-                )
-            }
-
+        val serviceResultHeader = clsServiceResultHeaderService.findByRegisterOrderNumber(registerOrderNumber)
 
         val dto = modelMapper.map(serviceResultHeader, TestResultDetailResponse::class.java)
         var testResultProjs = clsServiceTestResultRepository.findAllProjByServiceHeaderId(serviceResultHeader.id!!)
@@ -138,13 +124,7 @@ class ClsLisServiceTestResultService(
 
     @Transactional
     fun confirmResult(registerOrderNumber: String): TestResultDetailResponse {
-        val serviceResultHeader =
-            clsServiceResultHeaderRepository.findByRegisterOrderNumber(registerOrderNumber).orElseThrow {
-                ServiceResultHeaderNotFoundException(
-                    "serviceResultHeader.notFound",
-                    "serviceResultHeader by registerOrderNumber not found",
-                )
-            }
+        val serviceResultHeader = clsServiceResultHeaderService.findByRegisterOrderNumber(registerOrderNumber)
         serviceResultHeader.status = ClsServiceResultHeaderStatus.CONFIRMED
 
         return findTestResultDetailByRegisterOrderNumber(registerOrderNumber)
@@ -152,14 +132,11 @@ class ClsLisServiceTestResultService(
 
     @Transactional
     fun deliveryResult(registerOrderNumber: String): TestResultDetailResponse {
-        val serviceResultHeader =
-            clsServiceResultHeaderRepository.findByRegisterOrderNumber(registerOrderNumber).orElseThrow {
-                ServiceResultHeaderNotFoundException(
-                    "serviceResultHeader.notFound",
-                    "serviceResultHeader by registerOrderNumber not found",
-                )
-            }
+        val serviceResultHeader = clsServiceResultHeaderService.findByRegisterOrderNumber(registerOrderNumber)
 
+//        if (serviceResultHeader.status != ClsServiceResultHeaderStatus.CONFIRMED)
+//            throw ServiceResultHeaderNotFoundException()
+        serviceResultHeader.signedAt = LocalDateTime.now()
         return findTestResultDetailByRegisterOrderNumber(registerOrderNumber)
     }
 
