@@ -6,9 +6,10 @@ import vn.vietlife.utils.payload.BaseResponse
 
 @RestController
 @RequestMapping("/api/v1/lab")
-class ClsPathologyServiceTestController(val clsPathologyServiceTestService: ClsPathologyServiceTestService) {
+class ClsPathologyServiceTestController(//XN Giai Phau Benh
+    val clsPathologyServiceTestService: ClsPathologyServiceTestService
+) {
 
-    //testType -> lis -> KQXN,gyn-> XN KHAC PHUKHOA,
     @GetMapping("/pathology-test-result/{registerOrderNumber}/detail")
     fun findDetailTestResultByRegisterOrderNumber(
         @PathVariable registerOrderNumber: String,

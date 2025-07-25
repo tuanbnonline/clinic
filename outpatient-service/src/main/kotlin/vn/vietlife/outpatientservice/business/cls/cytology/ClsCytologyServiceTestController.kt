@@ -6,7 +6,9 @@ import vn.vietlife.utils.payload.BaseResponse
 
 @RestController
 @RequestMapping("/api/v1/lab")
-class ClsCytologyServiceTestController(val clsCytologyServiceTestService: ClsCytologyServiceTestService) {
+class ClsCytologyServiceTestController(//XN TBH
+    val clsCytologyServiceTestService: ClsCytologyServiceTestService
+) {
 
     @GetMapping("/cytology-test-result/{registerOrderNumber}/detail")
     fun findDetailTestResultByRegisterOrderNumber(
@@ -14,7 +16,6 @@ class ClsCytologyServiceTestController(val clsCytologyServiceTestService: ClsCyt
     ): BaseResponse {
         return BaseResponse(clsCytologyServiceTestService.findDetailByRegisterOrderNumber(registerOrderNumber))
     }
-
 
     @PostMapping("/cytology-test-result/{registerOrderNumber}/file")
     fun attachFile(
