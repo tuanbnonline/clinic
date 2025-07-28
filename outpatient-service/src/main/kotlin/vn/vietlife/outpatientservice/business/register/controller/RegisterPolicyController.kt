@@ -1,5 +1,6 @@
 package vn.vietlife.outpatientservice.business.register.controller
 
+import org.springframework.validation.annotation.Validated
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
@@ -19,7 +20,7 @@ class RegisterPolicyController(
     }
 
     @GetMapping("/search-details")
-    fun searchDetails(searchModel: SearchRegisterPoliciesRequest): BaseResponse {
+    fun searchDetails(@Validated searchModel: SearchRegisterPoliciesRequest): BaseResponse {
         return BaseResponse(registerPolicyService.searchDetails(searchModel))
     }
 }

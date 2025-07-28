@@ -38,8 +38,6 @@ class StockClearanceService(
     private val stockCouncilService: StockCouncilService,
 ) : StockDocumentService(
     i18n = i18n,
-    stockDocumentPatientService = stockDocumentPatientService,
-    bookingDetailService = bookingDetailService,
     modelMapper = modelMapper,
     outpatientClient = outpatientClient,
     stockDocumentRepository = stockDocumentRepository

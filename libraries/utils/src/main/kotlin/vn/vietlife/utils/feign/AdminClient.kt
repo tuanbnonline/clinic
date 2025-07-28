@@ -5,12 +5,7 @@ import org.springframework.cloud.openfeign.SpringQueryMap
 import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.utils.feign.dto.request.CategorySearchModel
-import vn.vietlife.utils.feign.dto.response.AdministrativeDivisionResponse
-import vn.vietlife.utils.feign.dto.response.CategoryFeignResponseDTO
-import vn.vietlife.utils.feign.dto.response.ServiceComboDetailFeignResponse
-import vn.vietlife.utils.feign.dto.response.ServiceFeignResponse
-import vn.vietlife.utils.feign.dto.response.ServiceParameterFeignResponse
-import vn.vietlife.utils.feign.dto.response.UserSiteMenuFeignResponse
+import vn.vietlife.utils.feign.dto.response.*
 import vn.vietlife.utils.payload.FeignResponse
 import vn.vietlife.utils.payload.FeignResponsePage
 
@@ -73,4 +68,10 @@ interface AdminClient {
         @PathVariable userId: Long,
         @PathVariable siteId: Long
     ): FeignResponse<UserSiteMenuFeignResponse>
+
+    @GetMapping("api/v1/pharma-price-rate/by-type-and-group")
+    fun getByTypeIdAndGroupId(
+        @RequestParam typeId: Long,
+        @RequestParam groupId: Long?,
+    ): FeignResponse<PharmaPriceRateFeignResponse>
 }

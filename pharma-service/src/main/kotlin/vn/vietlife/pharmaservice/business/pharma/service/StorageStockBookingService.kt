@@ -10,7 +10,6 @@ import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchBatchesWithRe
 import vn.vietlife.pharmaservice.business.pharma.dto.request.StorageStockBookingRequestDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.response.StockDocumentPatientDTO
 import vn.vietlife.pharmaservice.business.pharma.entity.StorageStockBooking
-import vn.vietlife.pharmaservice.business.pharma.entity.StorageStockBookingDetail
 import vn.vietlife.pharmaservice.business.pharma.entity.StorageStockQuantity
 import vn.vietlife.pharmaservice.business.pharma.exception.StorageStockBookingDetailNotEnoughException
 import vn.vietlife.pharmaservice.business.pharma.exception.StorageStockQuantityNotEnoughException
@@ -116,17 +115,17 @@ class StorageStockBookingService(
         return rs
     }
 
-    fun getBookingByPharmaIdAndStorageIdAndBatchNumber(
-        pharmaId: Long,
-        storageId: Long,
-        batchNumber: String
-    ): StorageStockBookingDetail {
-        return stockBookingDetailService.findByPharmaIdAndBatchNumberAndStorageId(
-            pharmaId = pharmaId,
-            storageId = storageId,
-            batchNumber = batchNumber
-        )
-    }
+//    fun getBookingByPharmaIdAndStorageIdAndBatchNumber(
+//        pharmaId: Long,
+//        storageId: Long,
+//        batchNumber: String
+//    ): StorageStockBookingDetail {
+//        return stockBookingDetailService.findByPharmaIdAndBatchNumberAndStorageId(
+//            pharmaId = pharmaId,
+//            storageId = storageId,
+//            batchNumber = batchNumber
+//        )
+//    }
 
     fun getBookingByPharmaIdAndStorageId(
         pharmaId: Long,
