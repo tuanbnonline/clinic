@@ -23,6 +23,7 @@ data class MenuDTO(
 
     var menuGroupOrder: Int? = null,
     var menuGroupName: String? = null,
+    var menuGroupIcon: String? = null,
     var parentName: String? = null,
     var permissionCode: String? = null,
     var permissionName: String? = null,
@@ -44,6 +45,7 @@ data class MenuDTO(
         showSidebar = menu.showSidebar,
         menuGroupOrder = menuGroup?.orderNum,
         menuGroupName = menuGroup?.name,
+        menuGroupIcon = menuGroup?.icon,
         parentName = parentMenu?.name,
         permissionCode = permission?.code,
         permissionName = permission?.name,
@@ -64,6 +66,7 @@ data class MenuDTO(
             showSidebar = showSidebar,
             menuGroupOrder = menuGroupOrder,
             menuGroupName = menuGroupName,
+            menuGroupIcon = menuGroupIcon,
             permissionCode = permissionCode,
             permissionName = permissionName,
         )

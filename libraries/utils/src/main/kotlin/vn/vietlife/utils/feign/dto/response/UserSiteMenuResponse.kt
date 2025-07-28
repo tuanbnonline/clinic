@@ -21,6 +21,7 @@ data class MenuFeignResponse(
 
     var menuGroupOrder: Int? = null,
     var menuGroupName: String? = null,
+    var menuGroupIcon: String? = null,
     var permissionCode: String? = null,
     var permissionName: String? = null,
 )
