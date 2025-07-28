@@ -20,6 +20,7 @@ import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentReposit
 import vn.vietlife.utils.exception.FeignException
 import vn.vietlife.utils.feign.AdminClient
 import vn.vietlife.utils.feign.OutpatientClient
+import vn.vietlife.utils.feign.dto.response.PharmaPriceRateFeignResponse
 import vn.vietlife.utils.number.mulMC
 import java.math.BigDecimal
 import java.time.LocalDate
@@ -66,6 +67,7 @@ class StockSupplierService(
             num = generateNum()
             date = request.date ?: LocalDate.now()
             type = StockDocumentType.N
+            purposeId = getPurposeIdByCode(stockDocPurposeCode)
         }
         super.save(stockDocument)
         saveAllStockSupplierItems(stockDocument.id!!, request)
@@ -85,7 +87,25 @@ class StockSupplierService(
     }
 
     private fun saveAllStockSupplierItems(id: Long, request: StockSupplierRequest): List<StockDocumentDetail> {
-        val priceRate = adminClient.getByTypeIdAndGroupId(request.pharmaTypeId!!, null).run {
+        return request.stockSupplierDetails.map {
+            val priceRate = getPriceRateByPharmaId(it.pharmaId!!, it.pricePurchase)
+            val detail = modelMapper.map(it, StockDocumentDetail::class.java).apply {
+                this.psdId = id
+                if (priceRate != null) {
+                    this.priceSell = purchasePrice?.mulMC(BigDecimal.valueOf(1.0 + (priceRate.rate ?: 0.0)))
+                }
+            }
+
+            if (request.status != StockDocumentStatus.DRAFT) {
+                addQuantityToStock(request.storageInId!!, detail)
+            }
+            stockDocumentDetailRepository.save(detail)
+        }
+    }
+
+    private fun getPriceRateByPharmaId(pharmaId: Long, price: BigDecimal?): PharmaPriceRateFeignResponse? {
+        if (price == null) return null
+        val priceRate = adminClient.getPharmaPriceRateByPharma(pharmaId, price).run {
             if (status == 200) {
                 if (this.data != null) {
                     this.data
@@ -96,23 +116,7 @@ class StockSupplierService(
                 throw FeignException("feignException", "FeignException")
             }
         }
-
-        return request.stockSupplierDetails.map {
-            val detail = modelMapper.map(it, StockDocumentDetail::class.java).apply {
-                this.psdId = id
-                if (priceRate?.maxPrice == null) {
-
-                }
-                if (priceRate?.maxPrice!! > purchasePrice && purchasePrice!! > priceRate.minPrice!!) {
-                    this.priceSell = purchasePrice?.mulMC(BigDecimal.valueOf(1.0 + (priceRate.rate ?: 0.0)))
-                }
-            }
-
-            if (request.status != StockDocumentStatus.DRAFT) {
-                addQuantityToStock(request.storageInId!!, detail)
-            }
-            stockDocumentDetailRepository.save(detail)
-        }
+        return priceRate
     }
 
     private fun addQuantityToStock(storageId: Long, stockDetail: StockDocumentDetail) {

@@ -31,8 +31,6 @@ class StockTransferService(
     private val stockDocumentDetailRepository: StockDocumentDetailRepository,
     private val storageStockBookingService: StorageStockBookingService,
     i18n: I18n,
-    stockDocumentPatientService: StockDocumentPatientService,
-    bookingDetailService: StorageStockBookingDetailService,
     modelMapper: ModelMapper,
     outpatientClient: OutpatientClient,
 ) : StockDocumentService(

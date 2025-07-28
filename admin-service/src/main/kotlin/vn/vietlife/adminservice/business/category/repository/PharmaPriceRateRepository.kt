@@ -3,6 +3,7 @@ package vn.vietlife.adminservice.business.category.repository
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.adminservice.business.category.entity.PharmaPriceRate
+import java.math.BigDecimal
 
 interface PharmaPriceRateRepository : JpaRepository<PharmaPriceRate, Long> {
     @Query(
@@ -14,4 +15,15 @@ interface PharmaPriceRateRepository : JpaRepository<PharmaPriceRate, Long> {
     """
     )
     fun findByPharmaTypeAndPharmaGroup(pharmaType: Long, pharmaGroup: Long?): MutableList<PharmaPriceRate>
+
+    @Query(
+        """
+       select ppr
+       from Pharma p
+            left join PharmaPriceRate ppr on p.pharmaType = ppr.pharmaType and (p.pharmaGroup = ppr.pharmaGroup or (ppr.pharmaGroup is null and p.pharmaGroup is null))
+       where (coalesce(ppr.minPrice,null) is null or ppr.minPrice < :price ) 
+       and (coalesce(ppr.maxPrice,null) is null or ppr.maxPrice > :price)
+    """
+    )
+    fun findByPharmaId(pharmaId: Long, price: BigDecimal): PharmaPriceRate?
 }
