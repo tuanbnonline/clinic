@@ -40,6 +40,17 @@ class MenuService(
         return repository.save(entity)
     }
 
+    override fun update(id: Long, entity: Menu): Menu {
+        findById(id)
+        if (!validateUpdate(id, entity)) throw CategoryValidateException("notValidate", "Not validate")
+
+        if (entity.parentId != null && entity.parentId > 0L) {
+            val parentMenu = findById(entity.parentId)
+            entity.treePath = parentMenu.treePath + "/" + entity.path
+        }
+
+        return repository.save(entity.apply { this.id = id })
+    }
 
     fun getAllActive() = repository.findAllActive()
 
