@@ -6,15 +6,15 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import vn.vietlife.outpatientservice.business.cls.dto.SpecimenReceptionResponse
-import vn.vietlife.outpatientservice.business.cls.dto.TestResultSearch
+import vn.vietlife.outpatientservice.business.cls.dto.HBUTestResultSearch
 import vn.vietlife.outpatientservice.business.cls.dto.TestResultSearchResponse
 import vn.vietlife.outpatientservice.business.cls.dto.WaitingTestSearchResponse
 import vn.vietlife.outpatientservice.business.cls.dto.WaitingTestSearch
-import vn.vietlife.outpatientservice.business.cls.entity.ClsSpecimen
+import vn.vietlife.outpatientservice.business.cls.entity.Specimen
 import java.util.Optional
 
 @Repository
-interface ClsSpecimenRepository : JpaRepository<ClsSpecimen, Long> {
+interface ClsSpecimenRepository : JpaRepository<Specimen, Long> {
     @Query(
         """
         SELECT 
@@ -84,7 +84,7 @@ interface ClsSpecimenRepository : JpaRepository<ClsSpecimen, Long> {
     )
     fun findSpecimenReception(sid: String): Optional<SpecimenReceptionResponse>
 
-    fun findBySidAndIsDeletedFalseAndIsActiveTrue(sid: String): Optional<ClsSpecimen>
+    fun findBySidAndIsDeletedFalseAndIsActiveTrue(sid: String): Optional<Specimen>
 
     @Query(
         """
@@ -102,7 +102,7 @@ interface ClsSpecimenRepository : JpaRepository<ClsSpecimen, Long> {
         WHERE 
             (coalesce(:#{#searchModel.sid},null) is null or lower(clsp.sid) like concat('%',lower(:#{#searchModel.sid}),'%') )
             AND (coalesce(:#{#searchModel.patientName},null) is null or lower(hp.full_name) like concat('%',lower(:#{#searchModel.patientName}),'%') )
-            AND (:#{#searchModel.serviceGroupCode.isEmpty()}  OR ssg.code IN :#{#searchModel.serviceGroupCode} )
+            AND (:#{#searchModel.serviceGroupCode} is null  OR ssg.code IN :#{#searchModel.serviceGroupCode} )
             
             AND (coalesce(:#{#searchModel.toCollectedDate},null) is null or hp.date_of_birth <= :#{#searchModel.toCollectedDate} )
             AND (coalesce(:#{#searchModel.fromCollectedDate},null) is null or hp.date_of_birth >= :#{#searchModel.fromCollectedDate} )
@@ -110,6 +110,6 @@ interface ClsSpecimenRepository : JpaRepository<ClsSpecimen, Long> {
             AND clsp.is_deleted = FALSE AND clsp.is_active = TRUE
     """, nativeQuery = true
     )
-    fun searchTestResult(searchModel: TestResultSearch, pageable: Pageable): Page<TestResultSearchResponse>
-    fun findByRegisterOrderId(registerOrderId: Long): Optional<ClsSpecimen>
+    fun searchTestResult(searchModel: HBUTestResultSearch, pageable: Pageable): Page<TestResultSearchResponse>
+    fun findByRegisterOrderId(registerOrderId: Long): Optional<Specimen>
 }

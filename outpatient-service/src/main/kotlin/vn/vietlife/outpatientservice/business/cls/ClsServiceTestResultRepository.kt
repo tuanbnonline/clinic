@@ -3,9 +3,9 @@ package vn.vietlife.outpatientservice.business.cls
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.outpatientservice.business.cls.dto.ServiceParameterTestResultProjection
-import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultTest
+import vn.vietlife.outpatientservice.business.cls.entity.HBUServiceTestResult
 
-interface ClsServiceTestResultRepository : JpaRepository<ClsServiceResultTest, Long> {
+interface ClsServiceTestResultRepository : JpaRepository<HBUServiceTestResult, Long> {
     @Query(
         """
         SELECT 
@@ -13,7 +13,7 @@ interface ClsServiceTestResultRepository : JpaRepository<ClsServiceResultTest, L
 		 ss.id AS serviceId,
 		 ss.code AS serviceCode,
 		 ss.name AS serviceName,
-         ss.test_parameter AS hasParameter,
+         ss.test_parameter AS testParameter,
 		 ssg.id AS serviceGroupId,
 		 ssg.code AS serviceGroupCode,
 		 ssg.name AS serviceGroupName,
@@ -38,8 +38,8 @@ interface ClsServiceTestResultRepository : JpaRepository<ClsServiceResultTest, L
     """, nativeQuery = true
     )
     fun findAllProjByServiceHeaderId(serviceHeaderId: Long): List<ServiceParameterTestResultProjection>
-    fun findAllByServiceHeaderId(serviceHeaderId: Long): List<ClsServiceResultTest>
-    fun findAllByIdIn(testIds: List<Long>): List<ClsServiceResultTest>
+    fun findAllByServiceHeaderId(serviceHeaderId: Long): List<HBUServiceTestResult>
+    fun findAllByIdIn(testIds: List<Long>): List<HBUServiceTestResult>
 
     @Query(
         """
@@ -48,7 +48,7 @@ interface ClsServiceTestResultRepository : JpaRepository<ClsServiceResultTest, L
 		 ss.id AS serviceId,
 		 ss.code AS serviceCode,
 		 ss.name AS serviceName,
-         ss.test_parameter AS hasParameter,
+         ss.test_parameter AS testParameter,
 		 ssg.id AS serviceGroupId,
 		 ssg.code AS serviceGroupCode,
 		 ssg.name AS serviceGroupName,

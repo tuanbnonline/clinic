@@ -4,10 +4,10 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import vn.vietlife.outpatientservice.business.cls.dto.ServiceParameterTestResultProjection
-import vn.vietlife.outpatientservice.business.cls.entity.ClsSpecimenTest
+import vn.vietlife.outpatientservice.business.cls.entity.SpecimenTest
 
 @Repository
-interface ClsSpecimenTestRepository : JpaRepository<ClsSpecimenTest, Long> {
+interface ClsSpecimenTestRepository : JpaRepository<SpecimenTest, Long> {
 
     @Query(
         """
@@ -17,7 +17,7 @@ interface ClsSpecimenTestRepository : JpaRepository<ClsSpecimenTest, Long> {
                  ss.id AS serviceId,
                  ss.code AS serviceCode,
                  ss.name AS serviceName,
-                 ss.test_parameter AS hasParameter,
+                 ss.test_parameter AS testParameter,
                  ssg.id AS serviceGroupId,
                  ssg.code AS serviceGroupCode,
                  ssg.name AS serviceGroupName,
@@ -40,6 +40,6 @@ interface ClsSpecimenTestRepository : JpaRepository<ClsSpecimenTest, Long> {
     """, nativeQuery = true
     )
     fun findAllByRegisterOrderId(registerOrderId: Long): List<ServiceParameterTestResultProjection>
-    fun findAllBySid(sid: String?): List<ClsSpecimenTest>
+    fun findAllBySid(sid: String?): List<SpecimenTest>
 
 }
