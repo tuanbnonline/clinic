@@ -23,6 +23,7 @@ interface PharmaPriceRateRepository : JpaRepository<PharmaPriceRate, Long> {
             left join PharmaPriceRate ppr on p.pharmaType = ppr.pharmaType and (p.pharmaGroup = ppr.pharmaGroup or (ppr.pharmaGroup is null and p.pharmaGroup is null))
        where (coalesce(ppr.minPrice,null) is null or ppr.minPrice < :price ) 
        and (coalesce(ppr.maxPrice,null) is null or ppr.maxPrice > :price)
+       and p.id = :pharmaId
     """
     )
     fun findByPharmaId(pharmaId: Long, price: BigDecimal): PharmaPriceRate?
