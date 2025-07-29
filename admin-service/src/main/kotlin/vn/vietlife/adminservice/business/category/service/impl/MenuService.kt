@@ -6,6 +6,7 @@ import vn.vietlife.adminservice.business.auth.repository.UserMenuPermissionRepos
 import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.entity.Menu
 import vn.vietlife.adminservice.business.category.exception.CategoryDuplicateCodeException
+import vn.vietlife.adminservice.business.category.exception.CategoryValidateException
 import vn.vietlife.adminservice.business.category.repository.MenuRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
 
@@ -26,6 +27,29 @@ class MenuService(
             throw CategoryDuplicateCodeException("duplicateCode", "Duplicate category code")
         }
         return true
+    }
+
+    override fun create(entity: Menu): Menu {
+        if (!validateCreate(entity)) throw CategoryValidateException("notValidate", "Not validate")
+
+        if (entity.parentId != null && entity.parentId > 0L) {
+            val parentMenu = findById(entity.parentId)
+            entity.treePath = parentMenu.treePath + "/" + entity.path
+        }
+
+        return repository.save(entity)
+    }
+
+    override fun update(id: Long, entity: Menu): Menu {
+        findById(id)
+        if (!validateUpdate(id, entity)) throw CategoryValidateException("notValidate", "Not validate")
+
+        if (entity.parentId != null && entity.parentId > 0L) {
+            val parentMenu = findById(entity.parentId)
+            entity.treePath = parentMenu.treePath + "/" + entity.path
+        }
+
+        return repository.save(entity.apply { this.id = id })
     }
 
     fun getAllActive() = repository.findAllActive()
