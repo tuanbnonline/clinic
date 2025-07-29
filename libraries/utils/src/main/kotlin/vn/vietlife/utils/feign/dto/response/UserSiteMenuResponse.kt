@@ -15,6 +15,7 @@ data class MenuFeignResponse(
     var parentId: Long? = null,
     var icon: String? = null,
     var path: String? = null,
+    var treePath: String? = null,
     val permissionId: Long? = null,
     val component: String? = null,
     val showSidebar: Boolean? = null,

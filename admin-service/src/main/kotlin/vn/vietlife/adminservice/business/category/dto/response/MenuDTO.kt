@@ -61,6 +61,7 @@ data class MenuDTO(
             parentId = parentId,
             icon = icon,
             path = path,
+            treePath = treePath,
             permissionId = permissionId,
             component = component,
             showSidebar = showSidebar,
