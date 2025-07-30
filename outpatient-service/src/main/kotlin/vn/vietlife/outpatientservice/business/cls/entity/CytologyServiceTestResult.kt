@@ -5,15 +5,10 @@ import org.hibernate.annotations.SQLRestriction
 import vn.vietlife.utils.audit.BaseEntity
 
 @Entity
-<<<<<<<< HEAD:outpatient-service/src/main/kotlin/vn/vietlife/outpatientservice/business/cls/entity/ClsCytologyServiceTest.kt
-@Table(name = "cls_cytology_service_test_gyn")
-class ClsCytologyServiceTest(
-========
 @Table(name = "cls_cytology_service_test_result")
 @SQLRestriction("is_deleted = FALSE AND is_active = TRUE")
 //XNTHB
 class CytologyServiceTestResult(
->>>>>>>> vld/dev:outpatient-service/src/main/kotlin/vn/vietlife/outpatientservice/business/cls/entity/CytologyServiceTestResult.kt
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,
@@ -22,12 +17,9 @@ class CytologyServiceTestResult(
 
     var serviceId: Long? = null,
 
-<<<<<<<< HEAD:outpatient-service/src/main/kotlin/vn/vietlife/outpatientservice/business/cls/entity/ClsCytologyServiceTest.kt
-========
     @Enumerated(EnumType.STRING)
     var status: ServiceResultTestStatus? = null,
 
->>>>>>>> vld/dev:outpatient-service/src/main/kotlin/vn/vietlife/outpatientservice/business/cls/entity/CytologyServiceTestResult.kt
     @Column(length = 5000)
     var note: String? = null,
 
