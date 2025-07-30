@@ -89,12 +89,13 @@ class CytologyServiceTestService(
         val serviceResultHeader = serviceResultHeaderService.findByRegisterOrderNumber(
             registerOrderNumber
         )
-        cytologyServiceTestResultRepository.findByServiceHeaderIdAndServiceId(
+        val serviceTestResult = cytologyServiceTestResultRepository.findByServiceHeaderIdAndServiceId(
             serviceResultHeader.id!!,
             serviceId
         ).orElseThrow {
             NotFoundException("serviceTestResult.notFound", "service result not found")
         }
+        serviceTestResult.status = ServiceResultTestStatus.CONFIRM
         serviceResultHeader.status = ClsServiceResultHeaderStatus.CONFIRMED
 
         return findDetailByRegisterOrderNumber(registerOrderNumber, serviceId)
