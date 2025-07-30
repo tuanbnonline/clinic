@@ -222,13 +222,17 @@ WHERE hp.is_deleted = FALSE
             SELECT hp.code       AS customerCode,
                 hp.full_name     AS customerName,
                 hp.date_of_birth AS dateOfBirth,
-                hp.full_address  AS fullAdress,
-                hp.id            AS patientId
+                hp.full_address  AS fullAddress,
+                hp.id            AS patientId,
+                hr.code         AS registerCode,
+                hr.register_date         AS registerDate
             FROM hms.his_patient hp 
+            LEFT JOIN hms.his_register hr ON hr.patient_id = hp.id
             WHERE hp.id = :patientId
+            AND (coalesce(:#{#registerId}, null) IS NULL OR hr.id = :#{#registerId})
     """, nativeQuery = true
     )
-    fun findInforPatient(patientId: Long?): PatientInforResponse
+    fun findInforPatient(patientId: Long?, registerId: Long?): PatientInforResponse
 
 
     @Query(
@@ -241,7 +245,7 @@ WHERE hp.is_deleted = FALSE
     hrs.patient_id      AS patientId,
     hrs.register_id     AS registerId,
     hrs.exam_id         AS examId,
-    hrs.service_doc_num AS serviceDocNum,
+    hrs.register_order_number AS serviceDocNum,
     hrs.service_type_id AS serviceTypeId,
     hrs.service_id      AS serviceId,
     hrs.type_price_id   AS typePriceId,
@@ -263,8 +267,7 @@ WHERE hp.is_deleted = FALSE
     hrs.area_id         AS areaId,
     hrs.dept_service    AS deptService,
     hrs.user_service    AS userService,
-    hrs.fee_id          AS feeId,
-    ss.
+    hrs.fee_id          AS feeId
 FROM hms.his_register_service hrs
 LEFT JOIN
      system.sys_service ss ON hrs.service_id = ss.id
