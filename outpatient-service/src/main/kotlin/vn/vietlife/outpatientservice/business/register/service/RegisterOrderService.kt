@@ -7,6 +7,8 @@ import vn.vietlife.outpatientservice.business.register.entity.RegisterOrderEntit
 import vn.vietlife.outpatientservice.business.register.exception.RegisterOrderNotFoundException
 import vn.vietlife.outpatientservice.business.register.repository.RegisterOrderRepository
 import vn.vietlife.utils.datetime.DateTimeUtils
+import vn.vietlife.utils.exception.NotFoundException
+import java.util.Optional
 
 @Service
 @Transactional
@@ -41,9 +43,6 @@ class RegisterOrderService(
 
     fun getRegisterOrderHistories(registerId: Long) = registerOrderRepository.getRegisterOrderHistories(registerId)
 
-    fun findByRegisterIdAndExamIdAndIsDeletedFalse(registerId: Long, examId: Long): List<RegisterOrderEntity> {
-        return registerOrderRepository.findByRegisterIdAndExamIdAndIsDeletedFalse(registerId, examId)
-    }
 
     fun softDeleteAllByRegisterIdAndExamId(registerId: Long, examId: Long) {
         registerOrderRepository.softDeleteAllByRegisterIdAndExamId(registerId, examId)

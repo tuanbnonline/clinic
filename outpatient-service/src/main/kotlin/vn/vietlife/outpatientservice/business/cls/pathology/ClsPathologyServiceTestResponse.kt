@@ -1,8 +1,5 @@
 package vn.vietlife.outpatientservice.business.cls.pathology
 
-import vn.vietlife.outpatientservice.business.cls.entity.NonspecificInflammationLevel
-import vn.vietlife.outpatientservice.business.cls.entity.SpecificInflammationType
-import vn.vietlife.outpatientservice.business.cls.entity.ViralInflammationType
 import java.time.LocalDateTime
 
 class ClsPathologyServiceTestResponse(

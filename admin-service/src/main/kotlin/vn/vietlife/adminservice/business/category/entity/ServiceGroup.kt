@@ -7,5 +7,6 @@ import jakarta.persistence.Table
 @Table(name = "sys_service_group")
 class ServiceGroup(
     var typeId: Long? = null,
+    var parentId: Long? = null,
 ) : ACategory(), ICategoryCanDelete {
 }

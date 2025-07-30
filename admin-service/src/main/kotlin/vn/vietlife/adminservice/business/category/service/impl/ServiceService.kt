@@ -60,7 +60,9 @@ class ServiceService(
 
     fun findAllDetailByIdIn(ids: List<Long>): List<ServiceDTO> {
         val entities = repository.findAllByIdIn(ids)
-        return entities.map { modelMapper.map(it, ServiceDTO::class.java) }
+        return entities.map {
+            modelMapper.map(it, ServiceDTO::class.java)
+        }
     }
 
     fun getExaminationServices() =

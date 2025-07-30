@@ -17,4 +17,4 @@ data class ServiceGroupResponse(
     var isActive: Boolean = true,
     var isDeleted: Boolean = false,
 
-) : Serializable
+    ) : Serializable

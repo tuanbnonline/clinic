@@ -6,5 +6,10 @@ enum class ServiceGroupCode(
     XNHH("XNHH"),
     XNSH("XNSH"),
     XNNT("XNNT"),
-    XNTBH("XNTBH")
+    XNTBH("XNTBH"),
+    XNGPB("XNGPB"),
+    XNVS("XNVS"),
+    XNVS_STN("XNVS.STN"),
+    XNVS_NCDD("XNVS.NCDD"),
+    XNVS_KSD("XNVS.KSD")
 }
