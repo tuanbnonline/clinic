@@ -16,15 +16,15 @@ class ControllerAdvice(
     private val exceptionService: ExceptionService
 ) {
 
-    @ExceptionHandler(NullPointerException::class)
-    fun handleNullPointerException(e: NullPointerException): BaseResponse {
-        return BaseResponse(
-            HttpStatus.BAD_REQUEST.value(),
-            code = "nullPointerException",
-            e.message,
-            null,
-        )
-    }
+//    @ExceptionHandler(NullPointerException::class)
+//    fun handleNullPointerException(e: NullPointerException): BaseResponse {
+//        return BaseResponse(
+//            HttpStatus.BAD_REQUEST.value(),
+//            code = "nullPointerException",
+//            e.message,
+//            null,
+//        )
+//    }
 
     @ExceptionHandler(AppException::class)
     fun handleAppException(ex: AppException): BaseResponse {
