@@ -7,7 +7,7 @@ import vn.vietlife.utils.audit.BaseEntity
 
 @Entity
 @Table(name = "cls_antibiogram_service_test_result_detail")
-@SQLRestriction("is_deleted = FALSE AND AND is_active = true")
+@SQLRestriction("is_deleted = FALSE AND is_active = TRUE")
 //XNVS Soi Tuoi/ Nhuom
 class AntibiogramServiceTestResultDetail(
     @Id

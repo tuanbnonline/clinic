@@ -6,6 +6,7 @@ import vn.vietlife.outpatientservice.business.cls.entity.ViralInflammationType
 import java.time.LocalDateTime
 
 class CytologyTestResultResponse(
+    var sid: String? = null,
     var reportedBy: Long? = null,
     var signedBy: Long? = null,
     var deptOrder: Long? = null,

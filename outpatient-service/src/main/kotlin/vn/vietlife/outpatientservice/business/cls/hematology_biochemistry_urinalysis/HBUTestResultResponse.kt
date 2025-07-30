@@ -1,4 +1,4 @@
-package vn.vietlife.outpatientservice.business.cls.dto
+package vn.vietlife.outpatientservice.business.cls.hematology_biochemistry_urinalysis
 
 import java.time.LocalDateTime
 

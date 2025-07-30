@@ -14,7 +14,7 @@ import vn.vietlife.utils.audit.BaseEntity
 
 @Entity
 @Table(name = "cls_micro_observation_service_test_result")
-@SQLRestriction("is_deleted = FALSE AND AND is_active = true")
+@SQLRestriction("is_deleted = FALSE AND is_active = TRUE")
 //XNVS Nuoi Cay/ DInh Danh
 class MicroObservationServiceTestResult(
     @Id

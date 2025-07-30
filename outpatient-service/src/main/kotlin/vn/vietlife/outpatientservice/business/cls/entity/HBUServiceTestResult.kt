@@ -7,7 +7,7 @@ import vn.vietlife.utils.audit.BaseEntity
 @Entity
 //@Immutable
 @Table(name = "cls_service_test_result")
-@SQLRestriction("is_deleted = FALSE AND AND is_active = true")
+@SQLRestriction("is_deleted = FALSE AND is_active = TRUE")
 class HBUServiceTestResult(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

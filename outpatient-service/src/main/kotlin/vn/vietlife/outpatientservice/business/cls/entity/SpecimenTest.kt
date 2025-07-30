@@ -13,7 +13,7 @@ enum class SpecimenTestStatus {
 @Entity
 //@Immutable
 @Table(name = "cls_specimen_test")
-@SQLRestriction("is_deleted = FALSE AND AND is_active = true")
+@SQLRestriction("is_deleted = FALSE AND is_active = TRUE")
 class SpecimenTest(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

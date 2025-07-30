@@ -5,11 +5,11 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
-import vn.vietlife.outpatientservice.business.cls.dto.SpecimenReceptionResponse
-import vn.vietlife.outpatientservice.business.cls.dto.HBUTestResultSearch
-import vn.vietlife.outpatientservice.business.cls.dto.TestResultSearchResponse
-import vn.vietlife.outpatientservice.business.cls.dto.WaitingTestSearchResponse
-import vn.vietlife.outpatientservice.business.cls.dto.WaitingTestSearch
+import vn.vietlife.outpatientservice.business.cls.lis_test_result.SpecimenReceptionResponse
+import vn.vietlife.outpatientservice.business.cls.hematology_biochemistry_urinalysis.HBUTestResultSearch
+import vn.vietlife.outpatientservice.business.cls.hematology_biochemistry_urinalysis.TestResultSearchResponse
+import vn.vietlife.outpatientservice.business.cls.lis_test_result.WaitingTestSearchResponse
+import vn.vietlife.outpatientservice.business.cls.lis_test_result.WaitingTestSearch
 import vn.vietlife.outpatientservice.business.cls.entity.Specimen
 import java.util.Optional
 
@@ -22,8 +22,10 @@ interface ClsSpecimenRepository : JpaRepository<Specimen, Long> {
             hro.reg_num AS registerCode,
             hp.full_name AS patientName,
             clsp.order_at AS orderAt,
+            sc.id AS deptOrder,
             sc.name AS deptName,
-            su.full_name AS orderName,
+            se.id AS orderBy,
+            se.full_name AS orderName,
             ssg.name AS serviceGroupName,
             clsp.collected_at AS collectedAt
         FROM hms.cls_specimen clsp
@@ -31,7 +33,7 @@ interface ClsSpecimenRepository : JpaRepository<Specimen, Long> {
         LEFT JOIN hms.hms_register_order hro ON hro.id=clsp.register_order_id AND hro.is_deleted = FALSE AND hro.is_active = TRUE
         LEFT JOIN hms.his_patient hp ON hp.id=hro.patient_id AND hp.is_deleted = FALSE AND hp.is_active = TRUE
         LEFT JOIN system.sys_category  sc ON sc.id=hro.dept_order AND sc.is_deleted = FALSE AND sc.is_active = TRUE
-        LEFT JOIN system.sys_user su ON su.id=hro.user_order AND su.is_deleted = FALSE
+        LEFT JOIN system.sys_employee se ON se.id=clsp.collected_by AND se.is_deleted = FALSE AND se.is_active = TRUE
         LEFT JOIN system.sys_service_group ssg ON ssg.id=hro.service_group_id AND ssg.is_deleted = FALSE AND ssg.is_active = TRUE
         WHERE
                 (coalesce(:#{#searchModel.sid},null) is null or lower(clsp.sid) like concat('%',lower(:#{#searchModel.sid}),'%') )
@@ -66,9 +68,12 @@ interface ClsSpecimenRepository : JpaRepository<Specimen, Long> {
             hp.phone_number AS phoneNumber,
             hp.full_address AS fullAddress,
             'Dau Bung Ia Chay'  AS diagnosis,
+            scd.id AS deptBy,
             scd.name AS deptName,
-            su.full_name AS orderName,
+            se.id AS orderBy,
+            se.full_name AS orderName,
             clsp.order_at AS orderAt,
+            se.id AS collectedBy,
             se.full_name AS collectedName,
             clsp.collected_at AS collectedAt
         FROM hms.cls_specimen clsp
@@ -77,7 +82,6 @@ interface ClsSpecimenRepository : JpaRepository<Specimen, Long> {
         LEFT JOIN hms.his_patient hp ON hp.id=hro.patient_id AND hp.is_deleted = FALSE AND hp.is_active = TRUE
         LEFT JOIN system.sys_category scd ON scd.id=hro.dept_order AND scd.is_deleted = FALSE AND scd.is_active = TRUE
         LEFT JOIN system.sys_category scg ON scg.id=hp.gender AND scg.is_deleted = FALSE AND scg.is_active = TRUE
-        LEFT JOIN system.sys_user su ON su.id=hro.user_order AND su.is_deleted = FALSE
         LEFT JOIN system.sys_employee se ON se.id=clsp.collected_by AND se.is_deleted = FALSE AND se.is_active = TRUE
         WHERE clsp.sid=:sid AND clsp.is_deleted = FALSE AND clsp.is_active = TRUE
     """, nativeQuery = true
@@ -102,7 +106,7 @@ interface ClsSpecimenRepository : JpaRepository<Specimen, Long> {
         WHERE 
             (coalesce(:#{#searchModel.sid},null) is null or lower(clsp.sid) like concat('%',lower(:#{#searchModel.sid}),'%') )
             AND (coalesce(:#{#searchModel.patientName},null) is null or lower(hp.full_name) like concat('%',lower(:#{#searchModel.patientName}),'%') )
-            AND (:#{#searchModel.serviceGroupCode} is null  OR ssg.code IN :#{#searchModel.serviceGroupCode} )
+            AND (:#{#searchModel.serviceGroupCode.isEmpty()} OR ssg.code IN :#{#searchModel.serviceGroupCode} )
             
             AND (coalesce(:#{#searchModel.toCollectedDate},null) is null or hp.date_of_birth <= :#{#searchModel.toCollectedDate} )
             AND (coalesce(:#{#searchModel.fromCollectedDate},null) is null or hp.date_of_birth >= :#{#searchModel.fromCollectedDate} )

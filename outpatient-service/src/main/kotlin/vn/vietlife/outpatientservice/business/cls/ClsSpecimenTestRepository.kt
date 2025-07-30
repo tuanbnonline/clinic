@@ -3,7 +3,7 @@ package vn.vietlife.outpatientservice.business.cls
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
-import vn.vietlife.outpatientservice.business.cls.dto.ServiceParameterTestResultProjection
+import vn.vietlife.outpatientservice.business.cls.hematology_biochemistry_urinalysis.ServiceParameterTestResultProjection
 import vn.vietlife.outpatientservice.business.cls.entity.SpecimenTest
 
 @Repository

@@ -12,7 +12,7 @@ import org.hibernate.annotations.SQLRestriction
 
 @Entity
 @Table(name = "cls_pathology_service_test_result")
-@SQLRestriction("is_deleted = FALSE AND AND is_active = true")
+@SQLRestriction("is_deleted = FALSE AND is_active = TRUE")
 //XNGPB
 class PathologyServiceTestResult(
     @Id

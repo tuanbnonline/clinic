@@ -19,7 +19,7 @@ enum class CultivationStatus {
 
 @Entity
 @Table(name = "cls_cultivation_service_test_result")
-@SQLRestriction("is_deleted = FALSE AND AND is_active = true")
+@SQLRestriction("is_deleted = FALSE AND is_active = TRUE")
 //XNVS Soi Tuoi/ Nhuom
 class CultivationServiceTestResult(
     @Id

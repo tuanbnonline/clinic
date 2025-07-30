@@ -10,20 +10,18 @@ import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.multipart.MultipartFile
-import vn.vietlife.outpatientservice.business.cls.dto.TestParameterRequest
-import vn.vietlife.outpatientservice.business.cls.dto.HBUTestResultRequest
-import vn.vietlife.outpatientservice.business.cls.dto.HBUTestResultSearch
+import vn.vietlife.outpatientservice.business.cls.hematology_biochemistry_urinalysis.TestParameterRequest
 import vn.vietlife.utils.payload.BaseResponse
 
 @RestController
-@RequestMapping("/api/v1/lab-test-result/hbu")
+@RequestMapping("/api/v1/lis-test-result/hbu")
 // SINH HOA, HUYET HOC, NUOC TIEU
-class HBUServiceTestResultController(private val HBUServiceTestResultService: HBUServiceTestResultService) {
+class HBUServiceTestResultController(private val hbuServiceTestResultService: HBUServiceTestResultService) {
     @GetMapping("/search")
     fun searchTestResult(
         searchModel: HBUTestResultSearch, pageable: Pageable
     ): BaseResponse {
-        return BaseResponse(HBUServiceTestResultService.searchTestResult(searchModel, pageable))
+        return BaseResponse(hbuServiceTestResultService.searchTestResult(searchModel, pageable))
     }
 
 
@@ -31,7 +29,7 @@ class HBUServiceTestResultController(private val HBUServiceTestResultService: HB
     fun findDetailTestResultByRegisterOrderNumber(
         @PathVariable registerOrderNumber: String,
     ): BaseResponse {
-        return BaseResponse(HBUServiceTestResultService.findTestResultDetailByRegisterOrderNumber(registerOrderNumber))
+        return BaseResponse(hbuServiceTestResultService.findTestResultDetailByRegisterOrderNumber(registerOrderNumber))
     }
 
 
@@ -39,7 +37,7 @@ class HBUServiceTestResultController(private val HBUServiceTestResultService: HB
     fun attachFile(
         @PathVariable registerOrderNumber: String, @RequestParam("file") fileAttach: MultipartFile
     ): BaseResponse {
-        return BaseResponse(HBUServiceTestResultService.attachFile(registerOrderNumber, fileAttach))
+        return BaseResponse(hbuServiceTestResultService.attachFile(registerOrderNumber, fileAttach))
     }
 
     //Luu tam
@@ -48,7 +46,7 @@ class HBUServiceTestResultController(private val HBUServiceTestResultService: HB
         @PathVariable registerOrderNumber: String,
         @RequestBody param: HBUTestResultRequest
     ): BaseResponse {
-        return BaseResponse(HBUServiceTestResultService.saveTestResult(registerOrderNumber, param))
+        return BaseResponse(hbuServiceTestResultService.saveTestResult(registerOrderNumber, param))
     }
 
     //Xac nhan ket qua
@@ -56,7 +54,7 @@ class HBUServiceTestResultController(private val HBUServiceTestResultService: HB
     fun confirmResult(
         @PathVariable registerOrderNumber: String
     ): BaseResponse {
-        return BaseResponse(HBUServiceTestResultService.confirmResult(registerOrderNumber))
+        return BaseResponse(hbuServiceTestResultService.confirmResult(registerOrderNumber))
     }
 
     //tra ket qua
@@ -64,7 +62,7 @@ class HBUServiceTestResultController(private val HBUServiceTestResultService: HB
     fun deliveryResult(
         @PathVariable registerOrderNumber: String
     ): BaseResponse {
-        return BaseResponse(HBUServiceTestResultService.deliveryResult(registerOrderNumber))
+        return BaseResponse(hbuServiceTestResultService.deliveryResult(registerOrderNumber))
     }
 
     //Confirm  & unConfirm & Cancel chi tieu xet ngiem
@@ -72,6 +70,6 @@ class HBUServiceTestResultController(private val HBUServiceTestResultService: HB
     fun updateTestParameter(
         @RequestBody param: TestParameterRequest
     ): BaseResponse {
-        return BaseResponse(HBUServiceTestResultService.updateTestParameter(param))
+        return BaseResponse(hbuServiceTestResultService.updateTestParameter(param))
     }
 }
