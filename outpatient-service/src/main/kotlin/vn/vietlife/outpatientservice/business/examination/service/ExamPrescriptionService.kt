@@ -3,7 +3,7 @@ package vn.vietlife.outpatientservice.business.examination.service
 import jakarta.transaction.Transactional
 import org.springframework.stereotype.Service
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamPrescriptionResponse
-import vn.vietlife.outpatientservice.business.examination.dto.response.ExamPrescriptionsResponse
+import vn.vietlife.outpatientservice.business.examination.dto.response.ExamPrescriptionsDetailResponse
 import vn.vietlife.outpatientservice.business.examination.repository.ExamPrescriptionDetailRepository
 import vn.vietlife.outpatientservice.business.examination.repository.ExamPrescriptionRepository
 
@@ -19,7 +19,7 @@ class ExamPrescriptionService(
             patientId = patientId,
         )
         rs.prescriptions.addAll(examPrescriptionRepository.getPrescriptionNotRelease(patientId, storageId).map {
-            ExamPrescriptionsResponse(
+            ExamPrescriptionsDetailResponse(
                 id = it.getPrescriptionId(),
                 details = examPrescriptionDetailRepository.findByPrescriptionId(it.getPrescriptionId()!!)
             )

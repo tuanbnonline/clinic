@@ -4,10 +4,10 @@ import vn.vietlife.outpatientservice.business.examination.dto.response.projectti
 
 data class ExamPrescriptionResponse(
     val patientId: Long,
-    val prescriptions: MutableList<ExamPrescriptionsResponse> = mutableListOf(),
+    val prescriptions: MutableList<ExamPrescriptionsDetailResponse> = mutableListOf(),
 )
 
-data class ExamPrescriptionsResponse(
+data class ExamPrescriptionsDetailResponse(
     val id: Long? = null,
     val details: List<ConclusionPrescriptionDetailProjection> = emptyList(),
 )

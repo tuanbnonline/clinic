@@ -16,6 +16,6 @@ interface StorageStockBookingRepository : JpaRepository<StorageStockBooking, Lon
         and ssb.pharmaId = :pharmaId
     """
     )
-    fun getBookingByPharmaIdAndStorageId(pharmaId: Long, storageId: Long): StorageStockBooking
+    fun getBookingByPharmaIdAndStorageId(pharmaId: Long, storageId: Long): StorageStockBooking?
 
 }
