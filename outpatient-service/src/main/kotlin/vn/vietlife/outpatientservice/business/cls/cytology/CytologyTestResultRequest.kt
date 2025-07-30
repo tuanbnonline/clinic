@@ -5,7 +5,11 @@ import vn.vietlife.outpatientservice.business.cls.entity.SpecificInflammationTyp
 import vn.vietlife.outpatientservice.business.cls.entity.ViralInflammationType
 import java.time.LocalDateTime
 
+<<<<<<<< HEAD:outpatient-service/src/main/kotlin/vn/vietlife/outpatientservice/business/cls/cytology/ClsCytologyTestResultRequest.kt
+class ClsCytologyTestResultRequest(
+========
 class CytologyTestResultRequest(
+>>>>>>>> vld/dev:outpatient-service/src/main/kotlin/vn/vietlife/outpatientservice/business/cls/cytology/CytologyTestResultRequest.kt
     var reportedBy: Long? = null,
     var signedBy: Long? = null,
     var deptOrder: Long? = null,

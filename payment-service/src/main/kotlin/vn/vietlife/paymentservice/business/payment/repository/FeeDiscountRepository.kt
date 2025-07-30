@@ -33,7 +33,7 @@ interface FeeDiscountRepository : JpaRepository<HmsFeeDiscount, Long> {
             hrs.patient_id                 AS patientId,
             hrs.register_id                AS registerId,
             hrs.exam_id                    AS examId,
-            hrs.service_doc_num            AS serviceDocNum,
+            hrs.register_order_number            AS serviceDocNum,
             hrs.service_type_id            AS serviceTypeId,
             hrs.service_id                 AS serviceId,
             hrs.type_price_id              AS typePriceId,
