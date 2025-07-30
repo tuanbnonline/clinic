@@ -14,6 +14,7 @@ interface ExamReasonRepository : ICategoryHasCodeRepository<ExamReason> {
         """
             SELECT er FROM ExamReason er
             WHERE lower(er.code) LIKE :#{#searchModel.code} AND lower(er.name) LIKE :#{#searchModel.name}
+                AND er.isDeleted = false 
         """
     )
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<ExamReason>

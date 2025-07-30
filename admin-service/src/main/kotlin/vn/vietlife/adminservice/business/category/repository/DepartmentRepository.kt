@@ -24,7 +24,7 @@ interface DepartmentRepository : ICategoryHasCodeRepository<Department> {
             left join Employee e on d.managerId = e.id and e.isActive = true and e.isDeleted = false
         where (coalesce(:#{#searchModel.name},null) is null or lower(d.name) like concat('%',lower(:#{#searchModel.name}),'%'))
         and (coalesce(:#{#searchModel.code},null) is null or lower(d.code) like concat('%',lower(:#{#searchModel.code}),'%'))
-        and d.isDeleted = false and d.isActive = true
+        and d.isDeleted = false
     """
     )
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<DepartmentDTO>

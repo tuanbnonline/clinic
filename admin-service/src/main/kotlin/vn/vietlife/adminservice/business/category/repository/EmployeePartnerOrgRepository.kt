@@ -17,6 +17,7 @@ interface EmployeePartnerOrgRepository : ICategoryRepository<EmployeePartnerOrg>
             c,'partnerName','orgName','specName'
         )
         from EmployeePartnerOrg c
+        where c.isDeleted = false 
     """
     )
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<EmployeePartnerOrgDTO>
