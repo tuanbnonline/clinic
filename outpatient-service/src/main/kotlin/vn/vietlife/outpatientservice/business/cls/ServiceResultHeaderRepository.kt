@@ -5,8 +5,8 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
-import vn.vietlife.outpatientservice.business.cls.dto.OtherResultSearchResponse
-import vn.vietlife.outpatientservice.business.cls.dto.OtherTestResultSearch
+import vn.vietlife.outpatientservice.business.cls.lis_test_result.OtherResultSearchResponse
+import vn.vietlife.outpatientservice.business.cls.lis_test_result.OtherTestResultSearch
 import vn.vietlife.outpatientservice.business.cls.entity.ServiceResultHeader
 import java.util.*
 
@@ -16,7 +16,9 @@ interface ServiceResultHeaderRepository : JpaRepository<ServiceResultHeader, Lon
         """
         SELECT
             hrs.register_order_number AS registerOrderNumber,
+            hp.id AS pid,
             hp.full_name AS patientName,
+            ss.id AS serviceId,
             ss.name AS serviceName,
             ssg.id AS serviceGroupId,
             ssg.code AS serviceGroupCode
@@ -28,7 +30,7 @@ interface ServiceResultHeaderRepository : JpaRepository<ServiceResultHeader, Lon
         WHERE 
             (coalesce(:#{#searchModel.registerCode},null) is null or lower(hrs.reg_num) like concat('%',lower(:#{#searchModel.registerCode}),'%') )
             AND (coalesce(:#{#searchModel.registerOrderNumber},null) is null or lower(hcsrh.register_order_number) like concat('%',lower(:#{#searchModel.registerOrderNumber}),'%') )
-            AND (:#{#searchModel.serviceGroupCode} is null OR ssg.code IN :#{#searchModel.serviceGroupCode} )
+            AND (:#{#searchModel.serviceGroupCode.isEmpty()} OR ssg.code IN :#{#searchModel.serviceGroupCode} )
             AND hcsrh.is_deleted = FALSE AND hcsrh.is_active = TRUE
     """, nativeQuery = true
     )

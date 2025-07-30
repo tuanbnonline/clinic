@@ -1,4 +1,4 @@
-package vn.vietlife.outpatientservice.business.cls.dto
+package vn.vietlife.outpatientservice.business.cls.lis_test_result
 
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -23,7 +23,9 @@ interface WaitingTestSearchResponse {
     val registerCode: String?
     val patientName: String?
     val orderAt: LocalDateTime?
+    val deptOrder: Long?
     val deptName: String?
+    val orderBy: Long?
     val orderName: String?
     val serviceGroupName: String?
     val collectedAt: LocalDateTime?

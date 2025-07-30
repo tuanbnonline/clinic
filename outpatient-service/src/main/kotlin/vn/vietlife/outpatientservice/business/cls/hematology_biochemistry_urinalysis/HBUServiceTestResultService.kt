@@ -6,15 +6,15 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.multipart.MultipartFile
-import vn.vietlife.outpatientservice.business.cls.ClsServiceTestResultRepository
 import vn.vietlife.outpatientservice.business.cls.ClsSpecimenRepository
 import vn.vietlife.outpatientservice.business.cls.ClsSpecimenTestRepository
+import vn.vietlife.outpatientservice.business.cls.HBUServiceTestResultRepository
 import vn.vietlife.outpatientservice.business.cls.ServiceResultHeaderService
-import vn.vietlife.outpatientservice.business.cls.dto.*
 import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderStatus
 import vn.vietlife.outpatientservice.business.cls.entity.HBUServiceTestResult
 import vn.vietlife.outpatientservice.business.cls.entity.ServiceResultTestStatus
 import vn.vietlife.utils.exception.NotFoundException
+import vn.vietlife.utils.exception.OperationException
 import java.time.LocalDateTime
 
 @Service
@@ -22,7 +22,7 @@ class HBUServiceTestResultService(
     val clsSpecimenRepository: ClsSpecimenRepository,
     val clsSpecimenTestRepository: ClsSpecimenTestRepository,
     val serviceResultHeaderService: ServiceResultHeaderService,
-    val clsServiceTestResultRepository: ClsServiceTestResultRepository,
+    val hbuServiceTestResultRepository: HBUServiceTestResultRepository,
     val modelMapper: ModelMapper
 ) {
     fun searchTestResult(searchModel: HBUTestResultSearch, pageable: Pageable): Page<TestResultSearchResponse> {
@@ -50,7 +50,7 @@ class HBUServiceTestResultService(
             .orElseThrow { NotFoundException("SpecimenNotFoundException", "SpecimenNotFoundException") }
 
 
-        val clsServiceTestResults = clsServiceTestResultRepository.findAllByServiceHeaderId(serviceResultHeader.id!!)
+        val clsServiceTestResults = hbuServiceTestResultRepository.findAllByServiceHeaderId(serviceResultHeader.id!!)
         if (clsServiceTestResults.isNotEmpty()) {
             clsServiceTestResults.forEach {
                 val serviceTestResult = serviceTestResultMap[it.id]
@@ -58,13 +58,13 @@ class HBUServiceTestResultService(
                 it.resultValue = serviceTestResult?.resultValue
             }
         } else {
-            val clsServiceResultTests = serviceTestResultParams.map {
-                val HBUServiceTestResult = modelMapper.map(it, HBUServiceTestResult::class.java)
-                HBUServiceTestResult.serviceHeaderId = serviceResultHeader.id
-                HBUServiceTestResult.status = ServiceResultTestStatus.DRAFT
-                HBUServiceTestResult
+            val serviceTestResults = serviceTestResultParams.map {
+                modelMapper.map(it, HBUServiceTestResult::class.java).apply {
+                    serviceHeaderId = serviceResultHeader.id
+                    status = ServiceResultTestStatus.DRAFT
+                }
             }
-            clsServiceTestResultRepository.saveAll(clsServiceResultTests)
+            hbuServiceTestResultRepository.saveAll(serviceTestResults)
         }
 
         val clsSpecimenTests = clsSpecimenTestRepository.findAllBySid(clsSpecimen.sid)
@@ -83,7 +83,7 @@ class HBUServiceTestResultService(
         )
 
         val dto = modelMapper.map(serviceResultHeader, BHUTestResultResponse::class.java)
-        var tsProjections = clsServiceTestResultRepository.findAllProjByServiceHeaderId(serviceResultHeader.id!!)
+        var tsProjections = hbuServiceTestResultRepository.findAllProjByServiceHeaderId(serviceResultHeader.id!!)
         if (tsProjections.isEmpty()) {
             tsProjections =
                 clsSpecimenTestRepository.findAllByRegisterOrderId(serviceResultHeader.registerOrderId!!)
@@ -142,8 +142,11 @@ class HBUServiceTestResultService(
             registerOrderNumber
         )
 
-//        if (serviceResultHeader.status != ClsServiceResultHeaderStatus.CONFIRMED)
-//            throw ServiceResultHeaderNotFoundException()
+        val allConfirmed = hbuServiceTestResultRepository.findAllByServiceHeaderId(serviceResultHeader.id!!)
+            .all { it.status == ServiceResultTestStatus.CONFIRM }
+        if (!allConfirmed) {
+            throw OperationException("service.allConfirmed", "All service of register not confirmed")
+        }
         serviceResultHeader.status = ClsServiceResultHeaderStatus.COMPLETE
         serviceResultHeader.signedAt = LocalDateTime.now()
         return findTestResultDetailByRegisterOrderNumber(registerOrderNumber)
@@ -154,10 +157,10 @@ class HBUServiceTestResultService(
         param: TestParameterRequest,
     ): List<ServiceParameterTestResultProjection> {
         val testIds = param.testIds
-        val serviceTestResults = clsServiceTestResultRepository.findAllByIdIn(testIds);
+        val serviceTestResults = hbuServiceTestResultRepository.findAllByIdIn(testIds);
         serviceTestResults.forEach {
             it.status = param.status
         }
-        return clsServiceTestResultRepository.findAllByTestId(testIds)
+        return hbuServiceTestResultRepository.findAllByTestId(testIds)
     }
 }

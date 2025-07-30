@@ -2,7 +2,7 @@ package vn.vietlife.outpatientservice.business.cls
 
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
-import vn.vietlife.outpatientservice.business.cls.dto.OtherTestResultSearch
+import vn.vietlife.outpatientservice.business.cls.lis_test_result.OtherTestResultSearch
 import vn.vietlife.outpatientservice.business.cls.entity.ServiceResultHeader
 import vn.vietlife.utils.exception.NotFoundException
 

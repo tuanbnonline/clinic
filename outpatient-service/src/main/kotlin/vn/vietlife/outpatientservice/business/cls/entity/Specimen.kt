@@ -12,7 +12,7 @@ enum class SpecimenStatus {
 @Entity
 //@Immutable
 @Table(name = "cls_specimen")
-@SQLRestriction("is_deleted = FALSE AND AND is_active = true")
+@SQLRestriction("is_deleted = FALSE AND is_active = TRUE")
 class Specimen(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -32,7 +32,6 @@ class Specimen(
     var orderAt: LocalDateTime? = null,
 
     var collectedAt: LocalDateTime? = null,
-
     var collectedBy: Long? = null,
 
     var barcode: String? = null,

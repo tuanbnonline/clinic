@@ -11,21 +11,21 @@ import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.ServiceGroupCode
 import vn.vietlife.outpatientservice.business.cls.ServiceResultHeaderService
-import vn.vietlife.outpatientservice.business.cls.ClsSpecimenService
+import vn.vietlife.outpatientservice.business.cls.SpecimenService
 import vn.vietlife.outpatientservice.business.cls.ClsSpecimenTestRepository
-import vn.vietlife.outpatientservice.business.cls.dto.*
 import vn.vietlife.outpatientservice.business.cls.entity.*
 import vn.vietlife.outpatientservice.business.event.*
 import vn.vietlife.outpatientservice.business.register.exception.RegisterServiceOperationException
 import vn.vietlife.outpatientservice.business.register.exception.SpecimenNotFoundException
 import vn.vietlife.outpatientservice.business.register.repository.RegisterServiceRepository
+import vn.vietlife.utils.exception.ValidationException
 import vn.vietlife.utils.feign.AdminClient
 import java.time.LocalDateTime
 
 @Service
-class LabTestResultService(
+class LisTestResultService(
     private val serviceResultHeaderService: ServiceResultHeaderService,
-    private val clsSpecimenService: ClsSpecimenService,
+    private val specimenService: SpecimenService,
     private val clsSpecimenTestRepository: ClsSpecimenTestRepository,
     private val registerServiceRepository: RegisterServiceRepository,
     private val eventPublisher: ApplicationEventPublisher,
@@ -68,7 +68,7 @@ class LabTestResultService(
         val specimenTests = mutableListOf<SpecimenTest>()
         prescribedServiceGroupMap.forEach { (registerOrderId, group) ->
             val first = group.first()
-            val sid = clsSpecimenService.getNextSid()
+            val sid = specimenService.getNextSid()
             val specimen = Specimen().apply {
                 this.sid = sid
                 this@apply.registerOrderId = registerOrderId
@@ -108,7 +108,7 @@ class LabTestResultService(
             }
         }
 
-        clsSpecimenService.saveAll(specimens)
+        specimenService.saveAll(specimens)
         clsSpecimenTestRepository.saveAll(specimenTests)
 
         //'XNHH','XNNT','XNSH','XNGPB','XNVS','XNTBH'
@@ -165,12 +165,18 @@ class LabTestResultService(
 
     @Transactional
     fun collectSpecimen(sid: String, param: SpecimenReceptionRequest): SpecimenReceptionResponse {
-        val specimen = clsSpecimenService.findBySidAndIsDeletedFalseAndIsActiveTrue(sid)
+        adminClient.getEmployeeById(param.collectedBy).run {
+            if (this.status == HttpStatus.OK.value()) this.data else throw ValidationException(
+                "collectedBy.invalid",
+                "collectedBy.invalid"
+            )
+        }
+        val specimen = specimenService.findBySidAndIsDeletedFalseAndIsActiveTrue(sid)
             .orElseThrow { SpecimenNotFoundException("sid.notFound", "sid not found") }
         modelMapper.map(param, specimen)
         specimen.status = SpecimenStatus.COLLECTED
         specimen.collectedAt = LocalDateTime.now()
-        return clsSpecimenService.findSpecimenReception(sid).get()
+        return specimenService.findSpecimenReception(sid).get()
     }
 
 

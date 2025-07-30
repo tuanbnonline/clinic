@@ -6,6 +6,7 @@ import org.springframework.transaction.annotation.Transactional
 import org.springframework.transaction.event.TransactionPhase
 import org.springframework.transaction.event.TransactionalEventListener
 import org.springframework.web.multipart.MultipartFile
+import vn.vietlife.outpatientservice.business.cls.SpecimenService
 import vn.vietlife.utils.exception.NotFoundException
 import vn.vietlife.outpatientservice.business.cls.ServiceResultHeaderService
 import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderStatus
@@ -13,10 +14,12 @@ import vn.vietlife.outpatientservice.business.cls.entity.CytologyServiceTestResu
 import vn.vietlife.outpatientservice.business.cls.entity.ServiceResultTestStatus
 import vn.vietlife.outpatientservice.business.event.CytologyPrescribedServiceEvent
 import vn.vietlife.utils.exception.OperationException
+import java.time.LocalDateTime
 
 @Service
 class CytologyServiceTestService(
     val serviceResultHeaderService: ServiceResultHeaderService,
+    val specimenService: SpecimenService,
     val cytologyServiceTestResultRepository: CytologyServiceTestResultRepository,
     val modelMapper: ModelMapper
 ) {
@@ -35,9 +38,13 @@ class CytologyServiceTestService(
     fun findDetailByRegisterOrderNumber(registerOrderNumber: String, serviceId: Long): CytologyTestResultResponse {
         val serviceResultHeader = serviceResultHeaderService.findByRegisterOrderNumber(
             registerOrderNumber
-
         )
+
+
         val dto = modelMapper.map(serviceResultHeader, CytologyTestResultResponse::class.java)
+        val specimen = specimenService.findByRegisterOrderId(serviceResultHeader.registerOrderId!!)
+        dto.sid = specimen?.sid
+        modelMapper.map(specimen, dto)
         val serviceTestResult =
             cytologyServiceTestResultRepository.findByServiceHeaderIdAndServiceId(serviceResultHeader.id!!, serviceId)
                 .orElseThrow {
@@ -104,6 +111,7 @@ class CytologyServiceTestService(
             throw OperationException("service.allConfirmed", "All service of register not confirmed")
         }
         serviceResultHeader.status = ClsServiceResultHeaderStatus.COMPLETE
+        serviceResultHeader.signedAt = LocalDateTime.now()
         return CytologyTestResultResponse()
     }
 

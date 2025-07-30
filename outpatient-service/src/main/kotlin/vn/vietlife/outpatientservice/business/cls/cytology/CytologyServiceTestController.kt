@@ -2,10 +2,11 @@ package vn.vietlife.outpatientservice.business.cls.cytology
 
 import org.springframework.web.bind.annotation.*
 import org.springframework.web.multipart.MultipartFile
+import vn.vietlife.outpatientservice.constant.ENDPOINT_PREFIX
 import vn.vietlife.utils.payload.BaseResponse
 
 @RestController
-@RequestMapping("/api/v1/lab-test-result/cytology")
+@RequestMapping("$ENDPOINT_PREFIX/lis-test-result/cytology")
 class CytologyServiceTestController(//XN TBH
     val cytologyServiceTestService: CytologyServiceTestService
 ) {
@@ -13,7 +14,7 @@ class CytologyServiceTestController(//XN TBH
     @GetMapping("/{registerOrderNumber}/detail/{serviceId}")
     fun findDetailTestResultByRegisterOrderNumber(
         @PathVariable registerOrderNumber: String,
-        @PathVariable serviceId: Long,
+        @PathVariable serviceId: Long
     ): BaseResponse {
         return BaseResponse(cytologyServiceTestService.findDetailByRegisterOrderNumber(registerOrderNumber, serviceId))
     }
@@ -39,7 +40,7 @@ class CytologyServiceTestController(//XN TBH
     @PutMapping("/{registerOrderNumber}/confirm/{serviceId}")
     fun confirmResult(
         @PathVariable registerOrderNumber: String,
-        @PathVariable serviceId: Long,
+        @PathVariable serviceId: Long
     ): BaseResponse {
         return BaseResponse(cytologyServiceTestService.confirmResult(registerOrderNumber, serviceId))
     }

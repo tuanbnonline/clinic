@@ -2,10 +2,10 @@ package vn.vietlife.outpatientservice.business.cls
 
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
-import vn.vietlife.outpatientservice.business.cls.dto.ServiceParameterTestResultProjection
+import vn.vietlife.outpatientservice.business.cls.hematology_biochemistry_urinalysis.ServiceParameterTestResultProjection
 import vn.vietlife.outpatientservice.business.cls.entity.HBUServiceTestResult
 
-interface ClsServiceTestResultRepository : JpaRepository<HBUServiceTestResult, Long> {
+interface HBUServiceTestResultRepository : JpaRepository<HBUServiceTestResult, Long> {
     @Query(
         """
         SELECT 

@@ -5,7 +5,7 @@ import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.utils.payload.BaseResponse
 
 @RestController
-@RequestMapping("/api/v1/lab-test-result/pathology")
+@RequestMapping("/api/v1/lis-test-result/pathology")
 class PathologyServiceTestController(//XN Giai Phau Benh
     val pathologyServiceTestService: PathologyServiceTestService
 ) {

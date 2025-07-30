@@ -8,6 +8,7 @@ import vn.vietlife.utils.feign.dto.request.CategorySearchModel
 import vn.vietlife.utils.feign.dto.request.CommonSearchModel
 import vn.vietlife.utils.feign.dto.response.AdministrativeDivisionResponse
 import vn.vietlife.utils.feign.dto.response.CategoryFeignResponseDTO
+import vn.vietlife.utils.feign.dto.response.EmployeeResponseDTO
 import vn.vietlife.utils.feign.dto.response.ServiceComboDetailFeignResponse
 import vn.vietlife.utils.feign.dto.response.ServiceFeignResponse
 import vn.vietlife.utils.feign.dto.response.ServiceGroupResponse
@@ -87,6 +88,9 @@ interface AdminClient {
         @PathVariable userId: Long,
         @PathVariable siteId: Long
     ): FeignResponse<UserSiteMenuFeignResponse>
+
+    @GetMapping("/api/v1/employees/{employeeId}")
+    fun getEmployeeById(@PathVariable employeeId: Long): FeignResponse<EmployeeResponseDTO>
 
 
 }

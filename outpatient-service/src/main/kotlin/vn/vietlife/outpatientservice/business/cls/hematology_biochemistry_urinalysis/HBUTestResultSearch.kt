@@ -1,4 +1,4 @@
-package vn.vietlife.outpatientservice.business.cls.dto
+package vn.vietlife.outpatientservice.business.cls.hematology_biochemistry_urinalysis
 
 import java.time.LocalDate
 
@@ -6,7 +6,7 @@ data class HBUTestResultSearch(
     var sid: String? = null,
 //    var registerCode: String? = null,
 //    var patientCode: String? = null,
-    var serviceGroupCode: List<String>? = null,
+    var serviceGroupCode: List<String>? = listOf(),
     var patientName: String? = null,
     var fromCollectedDate: LocalDate? = null,
     var toCollectedDate: LocalDate? = null,
