@@ -21,6 +21,7 @@ class BaseCategory(
     //Menu
     val icon: String? = null,
     val path: String? = null,
+    val treePath: String? = null,
     val component: String? = null,
     val menuGroupId: Long? = null,
 ) {
