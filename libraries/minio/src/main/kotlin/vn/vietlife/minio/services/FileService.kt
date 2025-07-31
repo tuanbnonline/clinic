@@ -4,7 +4,7 @@ import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.minio.dto.ObjectFileDTO
 
 interface FileService {
-    fun uploadFiles(channel: String, files: Array<MultipartFile>): List<ObjectFileDTO>?
+    fun uploadFiles(channel: String, files: List<MultipartFile>): List<ObjectFileDTO>
 
     fun getFile(filePath: String): ByteArray?
 }
