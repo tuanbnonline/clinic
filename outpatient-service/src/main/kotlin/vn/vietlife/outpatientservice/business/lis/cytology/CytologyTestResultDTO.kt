@@ -1,8 +1,5 @@
 package vn.vietlife.outpatientservice.business.lis.cytology
 
-import vn.vietlife.outpatientservice.business.lis.entity.NonspecificInflammationLevel
-import vn.vietlife.outpatientservice.business.lis.entity.SpecificInflammationType
-import vn.vietlife.outpatientservice.business.lis.entity.ViralInflammationType
 import java.time.LocalDateTime
 
 class CytologyTestResultRequest(
@@ -29,19 +26,26 @@ class CytologyTestResultRequest(
     var isClsSpecificInflammation: Boolean? = false,//Viêm đặc hiệu
 
     //TBH
-    var nonspecificInflammation: NonspecificInflammationLevel? = null,//Viêm không đặc hiệu mức độ: nhẹ vừa nặng
-    var specificInflammation: SpecificInflammationType? = null,//Viêm do đặc hiệu Trichomonas, Nấm,Chlamydia
-    var viralInflammation: ViralInflammationType? = null,//Viêm do virus HPV,Herpes virus
+    var mild: Boolean? = false,//Viêm không đặc hiệu mức độ: nhẹ
+    var moderate: Boolean? = false,//Viêm không đặc hiệu mức độ:  vừa
+    var severe: Boolean? = false,//Viêm không đặc hiệu mức độ:  nặng
+
+    var trichomonas: Boolean? = false, //Viêm do đặc hiệu Trichomonas,
+    var fungus: Boolean? = false,//Viêm do đặc hiệu , Nấm,
+    var chlamydia: Boolean? = false,//Viêm do đặc hiệu , ,Chlamydia
+
+    var HPV: Boolean? = false,//Viêm do virus HPV,Herpes virus
+    var HERPES: Boolean? = false,
 
     var dysplasia: Boolean? = false, //Dị sản
     var ASCUS: Boolean? = false,
     var CIN_I: Boolean? = false,
     var CIN_II_III: Boolean? = false,
     var invasiveEpithelialCarcinoma: Boolean? = false,//Hình ảnh một cung thư biểu mô dạng biểu bì xâm nhập
-    var SCC: Boolean? = false,
-    var AUGS: Boolean? = false
+    var SCC: Boolean? = false,//Hình ảnh một cung thư biểu mô tuyến
+    var AUGS: Boolean? = false,
 
-)
+    )
 
 class CytologyTestResultResponse(
     var sid: String? = null,
@@ -68,9 +72,16 @@ class CytologyTestResultResponse(
     var isClsSpecificInflammation: Boolean? = false,//Viêm đặc hiệu
 
     //TBH
-    var nonspecificInflammation: NonspecificInflammationLevel? = null,//Viêm không đặc hiệu mức độ: nhẹ vừa nặng
-    var specificInflammation: SpecificInflammationType? = null,//Viêm do đặc hiệu Trichomonas, Nấm,Chlamydia
-    var viralInflammation: ViralInflammationType? = null,//Viêm do virus HPV,Herpes virus
+    var mild: Boolean? = false,//Viêm không đặc hiệu mức độ: nhẹ
+    var moderate: Boolean? = false,//Viêm không đặc hiệu mức độ:  vừa
+    var severe: Boolean? = false,//Viêm không đặc hiệu mức độ:  nặng
+
+    var trichomonas: Boolean? = false, //Viêm do đặc hiệu Trichomonas,
+    var fungus: Boolean? = false,//Viêm do đặc hiệu , Nấm,
+    var chlamydia: Boolean? = false,//Viêm do đặc hiệu , ,Chlamydia
+
+    var HPV: Boolean? = false,//Viêm do virus HPV,Herpes virus
+    var HERPES: Boolean? = false,
 
     var dysplasia: Boolean? = false, //Dị sản
     var ASCUS: Boolean? = false,

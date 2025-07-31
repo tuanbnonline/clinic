@@ -52,7 +52,7 @@ interface CultivationServiceTestResultDetailRepository : JpaRepository<Cultivati
 
     @Modifying
     @Query("UPDATE CultivationServiceTestResultDetail SET isDeleted = TRUE WHERE cultivationId=:cultivationId")
-    fun softDeleteAllByAntibiogramId(cultivationId: Long)
+    fun softDeleteAllByCultivationId(cultivationId: Long)
 
 
 }

@@ -3,6 +3,7 @@ package vn.vietlife.outpatientservice.business.lis.entity.microbiology
 import jakarta.persistence.*
 import org.hibernate.annotations.SQLRestriction
 import vn.vietlife.utils.audit.BaseEntity
+import vn.vietlife.utils.audit.SoftDeletableEntity
 
 
 @Entity
@@ -25,7 +26,4 @@ class AntibiogramServiceTestResultDetail(
     var MIC_Value: String? = null,
 
     var IsManuallyEdited: Boolean? = true,
-
-    var isActive: Boolean? = true,
-    var isDeleted: Boolean? = false
-) : BaseEntity()
+) : SoftDeletableEntity()

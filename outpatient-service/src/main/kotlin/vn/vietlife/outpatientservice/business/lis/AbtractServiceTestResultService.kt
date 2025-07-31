@@ -10,7 +10,7 @@ abstract class AbstractServiceTestResultService(
     val modelMapper: ModelMapper,
     private val adminClient: AdminClient
 ) {
-    abstract val serviceGroupCode: String
+    abstract val serviceGroupCodes: String
 
     fun validationByRegisterOrderNumber(registerOrderNumber: String) {
         val serviceResultHeader = lisServiceResultHeaderService.findByRegisterOrderNumber(
@@ -22,10 +22,10 @@ abstract class AbstractServiceTestResultService(
                 "ServiceGroup.registerOrderNumber.invalid"
             )
         }
-        if (this.serviceGroupCode != serviceGroupCode)
+        if (this.serviceGroupCodes != serviceGroupCode)
             ValidationException(
-                "registerCodeMust is ${this.serviceGroupCode}",
-                "registerCodeMust is ${this.serviceGroupCode}"
+                "registerCodeMust is ${this.serviceGroupCodes}",
+                "registerCodeMust is ${this.serviceGroupCodes}"
             )
 
 
@@ -38,10 +38,10 @@ abstract class AbstractServiceTestResultService(
                 "Service.invalid"
             )
         }
-        if (this.serviceGroupCode != serviceGroupCode)
+        if (this.serviceGroupCodes != serviceGroupCode)
             ValidationException(
-                "Service is ${this.serviceGroupCode}",
-                "Service is ${this.serviceGroupCode}"
+                "Service is ${this.serviceGroupCodes}",
+                "Service is ${this.serviceGroupCodes}"
             )
     }
 }
