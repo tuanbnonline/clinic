@@ -76,7 +76,7 @@ class RegisterServiceService(
                     serviceGroupId = service?.serviceGroupId,
                     deptOrder = registerRequest.moreInfo?.deptServiceId,
                     userOrder = registerRequest.moreInfo?.deptServiceId,
-                    status = RegisterOrderEntity.RegisterOrderStatus.NEW
+                    status = RegisterOrderEntity.RegisterOrderStatus.CREATED
                 )
             )
         } else null
@@ -104,7 +104,7 @@ class RegisterServiceService(
                 registerOrderId = registerOrder?.id
                 registerOrderNumber = registerOrder?.registerOrderNumber
                 if (registerRequest.moreInfo?.noFees == true) {
-                    status = RegisterServiceEntity.RegisterServiceStatus.PENDING_EXECUTION
+                    status = RegisterServiceEntity.RegisterServiceStatus.IN_PROGRESS
                     feeStatus = FeeStatus.UNPAID
                 } else {
                     status = RegisterServiceEntity.RegisterServiceStatus.CREATED
@@ -126,7 +126,7 @@ class RegisterServiceService(
         val prescribedServiceEntities = prescribedServices.map { prescribedService ->
             RegisterServiceEntity().apply {
                 modelMapper.map(prescribedService, this)
-                status = RegisterServiceEntity.RegisterServiceStatus.PENDING_EXECUTION
+                status = RegisterServiceEntity.RegisterServiceStatus.IN_PROGRESS
             }
         }
         return savePrescribedServices(registerId, examId, prescribedServiceEntities)
@@ -139,7 +139,7 @@ class RegisterServiceService(
         val prescribedServiceEntities = prescribedServices.map { prescribedService ->
             RegisterServiceEntity().apply {
                 modelMapper.map(prescribedService, this)
-                status = RegisterServiceEntity.RegisterServiceStatus.PENDING_EXECUTION
+                status = RegisterServiceEntity.RegisterServiceStatus.IN_PROGRESS
             }
         }
         return savePrescribedServices(registerId, null, prescribedServiceEntities)
@@ -265,7 +265,7 @@ class RegisterServiceService(
                 serviceTypeId = prescribedService.serviceTypeId
                 deptOrder = prescribedService.deptOrder
                 userOrder = prescribedService.userOrder
-                status = RegisterOrderStatus.NEW
+                status = RegisterOrderStatus.CREATED
             }
         }
         registerOrders = registerOrderService.saveAll(registerOrders)

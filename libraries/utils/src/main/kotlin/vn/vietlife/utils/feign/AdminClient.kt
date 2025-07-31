@@ -77,8 +77,8 @@ interface AdminClient {
         @RequestParam serviceIds: List<Long>
     ): FeignResponse<List<ServiceParameterFeignResponse>>
 
-    @GetMapping("/api/v1/service-groups")
-    fun getServiceGroupById(serviceGroupId: Long): FeignResponse<ServiceGroupResponse>
+    @GetMapping("/api/v1/service-groups/{serviceGroupId}")
+    fun getServiceGroupById(@PathVariable serviceGroupId: Long): FeignResponse<ServiceGroupResponse>
 
     @GetMapping("/api/v1/service-groups/search")
     fun searchServiceGroup(@RequestParam id: Set<Long>): FeignResponsePage<ServiceGroupResponse>
