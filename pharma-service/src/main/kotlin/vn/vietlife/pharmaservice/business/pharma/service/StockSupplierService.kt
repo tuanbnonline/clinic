@@ -70,7 +70,7 @@ class StockSupplierService(
             purposeId = getPurposeIdByCode(stockDocPurposeCode)
         }
         super.save(stockDocument)
-        saveAllStockSupplierItems(stockDocument.id!!, request)
+        saveAllStockSupplierItems(stockDocument, request)
         return stockDocument
     }
 
@@ -82,11 +82,14 @@ class StockSupplierService(
             type = StockDocumentType.N
         }
         super.save(stockDocument)
-        saveAllStockSupplierItems(stockDocument.id!!, request)
+        saveAllStockSupplierItems(stockDocument, request)
         return stockDocument
     }
 
-    private fun saveAllStockSupplierItems(id: Long, request: StockSupplierRequest): List<StockDocumentDetail> {
+    private fun saveAllStockSupplierItems(
+        stockDocument: StockDocument,
+        request: StockSupplierRequest,
+    ): List<StockDocumentDetail> {
         return request.stockSupplierDetails.map {
             val priceRate = getPriceRateByPharmaId(it.pharmaId!!, it.pricePurchase)
             val detail = modelMapper.map(it, StockDocumentDetail::class.java).apply {
@@ -97,7 +100,7 @@ class StockSupplierService(
             }
 
             if (request.status != StockDocumentStatus.DRAFT) {
-                addQuantityToStock(request.storageInId!!, detail)
+                addQuantityToStock(stockDocument, detail)
             }
             stockDocumentDetailRepository.save(detail)
         }
@@ -119,11 +122,11 @@ class StockSupplierService(
         return priceRate
     }
 
-    private fun addQuantityToStock(storageId: Long, stockDetail: StockDocumentDetail) {
+    private fun addQuantityToStock(stock: StockDocument, stockDetail: StockDocumentDetail) {
         storageStockQuantityService.plusQuantityByStorageStock(
             stockDetail.quantity?.toLong() ?: 0,
             StorageStockQuantity(
-                storageId = storageId,
+                storageId = stock.storageInId,
                 pharmaId = stockDetail.pharmaId,
                 batchNumber = stockDetail.batchNumber,
                 pricePurchase = stockDetail.purchasePrice,

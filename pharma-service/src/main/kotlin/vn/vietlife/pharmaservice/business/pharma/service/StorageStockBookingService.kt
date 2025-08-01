@@ -169,7 +169,10 @@ class StorageStockBookingService(
         val rs = mutableListOf<DistributedBatchPharma>()
         val batches = storageStockQuantityRepository.findAllByPharmaIdAndStorageId(
             pharmaId, storageId,
-            Sort.by(Sort.Order(Sort.Direction.ASC, "expireDate"))
+            Sort.by(
+                Sort.Order(Sort.Direction.ASC, "expireDate"),
+                Sort.Order(Sort.Direction.DESC, "docDate")
+            )
         )
         if (batches.isEmpty()) {
             return emptyList()
@@ -223,6 +226,11 @@ class StorageStockBookingService(
                     pharmaId = pharmaId,
                 )?.bookingValue ?: 0.0
                 while (quantityRemain > 0 && batchIterator.hasNext()) {
+                    //B1: Phân lô cho những thuốc booking (xem lại có thể không cần phân lô chỉ cần đảm bảo đủ thuốc cho booking)
+                    //Nghĩa là có thể ktra: Tổng đã book + số lượng <= số lượng trong kho
+                    //B2: Sau khi phân lô cho các thuốc đang booking thì phân lô tiếp cho thuốc hiện tại
+                    //Cụ thể,
+
                     val currentBatch = batchIterator.next()
                     if (currentBatch.quantity == null || currentBatch.quantity!! <= 0.0) {
                         continue
