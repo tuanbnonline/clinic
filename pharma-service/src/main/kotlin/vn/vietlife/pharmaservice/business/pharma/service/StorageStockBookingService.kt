@@ -115,7 +115,7 @@ class StorageStockBookingService(
 //    fun getBookingByPharmaIdAndStorageIdAndBatchNumber(
 //        pharmaId: Long,
 //        storageId: Long,
-//        batchNumber: String
+//        batchNumber: String,
 //    ): StorageStockBookingDetail {
 //        return stockBookingDetailService.findByPharmaIdAndBatchNumberAndStorageId(
 //            pharmaId = pharmaId,
@@ -323,5 +323,21 @@ class StorageStockBookingService(
             this.quantity = this.quantity?.minus(dto.quantity!!)
             storageStockQuantityRepository.save(this)
         }
+    }
+
+    fun addPharma(
+        stockQuantity: StorageStockQuantity,
+    ): StorageStockQuantity {
+
+        return storageStockQuantityRepository.findFirstByPharmaIdAndStorageIdAndBatchNumber(
+            pharmaId = stockQuantity.pharmaId!!,
+            storageId = stockQuantity.storageId!!,
+            batchNumber = stockQuantity.batchNumber!!,
+        )?.apply {
+            this.quantity = this.quantity?.plus(quantity!!)
+            storageStockQuantityRepository.save(this)
+        } ?: storageStockQuantityRepository.save(
+            stockQuantity.apply { id = null }
+        )
     }
 }

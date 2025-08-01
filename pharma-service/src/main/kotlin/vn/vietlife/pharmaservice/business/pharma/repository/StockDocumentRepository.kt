@@ -10,6 +10,7 @@ import vn.vietlife.pharmaservice.business.pharma.dto.request.stockClearance.Sear
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockDrugDisposal.SearchStockDrugDisposalRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockIssue.SearchStockIssueRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockSupplier.SearchStockSupplierRequest
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stockReturn.SearchStockReturnRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockTransfer.SearchStockTransferRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocPurposeProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentProjection
@@ -61,7 +62,7 @@ interface StockDocumentRepository : JpaRepository<StockDocument, Long> {
     )
     fun getPurposeIdByCode(
         purposeCode: String,
-        purposeGroupCode: String = CategoryGroupCode.STOCK_DOC_PURPOSE.code
+        purposeGroupCode: String = CategoryGroupCode.STOCK_DOC_PURPOSE.code,
     ): Long?
 
     @Query(
@@ -69,11 +70,10 @@ interface StockDocumentRepository : JpaRepository<StockDocument, Long> {
         select sd.*,
                storageIn.name as storageInName,
                storageOut.name as storageOutName,
-               (select count(1) 
+               (select count(distinct sdd.pharma_id) 
                     from pharma_stock_document_detail sdd
                     where sdd.is_deleted = false and sdd.is_active = true
                     and sdd.psd_id = sd.id
-                    group by sdd.pharma_id
                 ) as numberOfGoods
         from pharma_stock_document sd
             left join system.sys_storage storageIn
@@ -115,7 +115,7 @@ interface StockDocumentRepository : JpaRepository<StockDocument, Long> {
     fun searchStockIssue(
         search: SearchStockIssueRequest,
         purposeIds: List<Long>,
-        pageable: Pageable
+        pageable: Pageable,
     ): Page<StockDocumentProjection>
 
 
@@ -154,7 +154,7 @@ interface StockDocumentRepository : JpaRepository<StockDocument, Long> {
     )
     fun searchStockDrugDisposal(
         search: SearchStockDrugDisposalRequest,
-        pageable: Pageable
+        pageable: Pageable,
     ): Page<StockDocumentProjection>
 
 
@@ -223,6 +223,55 @@ interface StockDocumentRepository : JpaRepository<StockDocument, Long> {
     )
     fun searchStockClearance(search: SearchStockClearanceRequest, pageable: Pageable): Page<StockDocumentProjection>
 
+    @Query(
+        """
+        select sd.*,
+               storageIn.name as storageInName,
+               storageOut.name as storageOutName,
+               (select count(distinct sdd.pharma_id) 
+                    from pharma_stock_document_detail sdd
+                    where sdd.is_deleted = false and sdd.is_active = true
+                    and sdd.psd_id = sd.id
+                    and sdd.pharma_id is not null
+                ) as numberOfGoods
+        from pharma_stock_document sd
+            left join system.sys_storage storageIn
+                on storageIn.id = sd.storage_in_id and storageIn.is_active = true and storageIn.is_deleted = false
+            left join system.sys_storage storageOut
+                on storageOut.id = sd.storage_out_id and storageOut.is_active = true and storageOut.is_deleted = false
+        where (coalesce(:#{#search.purposeId},null) is null or sd.purpose_id = :#{#search.purposeId} )
+        and  (coalesce(:#{#search.storageOutId},null) is null or sd.storage_out_id = :#{#search.storageOutId} )
+        and  (coalesce(:#{#search.storageInId},null) is null or sd.storage_in_id = :#{#search.storageInId} )
+        and  (coalesce(:#{#search.status},null) is null or sd.status = :#{#search.status} )
+        and  (coalesce(:#{#search.fromDate},null) is null or sd.date >= :#{#search.fromDate} )
+        and  (coalesce(:#{#search.toDate},null) is null or sd.date <= :#{#search.toDate} )
+        and  (coalesce(:#{#search.code},null) is null or lower(sd.code) like concat('%',lower(:#{#search.code}),'%' )  )
+    """,
+        countQuery = """
+        select count(1)
+        from pharma_stock_document sd
+        where (coalesce(:#{#search.purposeId},null) is null or sd.purpose_id = :#{#search.purposeId} )
+        and  (coalesce(:#{#search.storageOutId},null) is null or sd.storage_out_id = :#{#search.storageOutId} )
+        and  (coalesce(:#{#search.storageInId},null) is null or sd.storage_in_id = :#{#search.storageInId} )
+        and  (coalesce(:#{#search.status},null) is null or sd.status = :#{#search.status} )
+        and  (coalesce(:#{#search.fromDate},null) is null or sd.date >= :#{#search.fromDate} )
+        and  (coalesce(:#{#search.toDate},null) is null or sd.date <= :#{#search.toDate} )
+        and  (coalesce(:#{#search.code},null) is null or lower(sd.code) like concat('%',lower(:#{#search.code}),'%' )  )
+    """,
+        nativeQuery = true
+    )
+    fun searchStockReturn(search: SearchStockReturnRequest, pageable: Pageable): Page<StockDocumentProjection>
+
+    @Query(
+        """
+        select sd.*
+        from pharma_stock_document sd
+        where sd.is_deleted = false and sd.is_active=true
+        and (coalesce(:stockNum,null) is null or sd.num = :stockNum)
+        and sd.purpose_id in (:purposeIds)
+    """, nativeQuery = true
+    )
+    fun getAvailableStockReturn(stockNum: String?, purposeIds: List<Long>): List<StockDocumentProjection>
     @Query(
         """
         select sd.*,
