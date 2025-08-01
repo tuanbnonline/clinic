@@ -35,6 +35,8 @@ class MenuService(
         if (entity.parentId != null && entity.parentId > 0L) {
             val parentMenu = findById(entity.parentId)
             entity.treePath = parentMenu.treePath + "/" + entity.path
+        } else {
+            entity.treePath = entity.path
         }
 
         return repository.save(entity)
@@ -47,6 +49,8 @@ class MenuService(
         if (entity.parentId != null && entity.parentId > 0L) {
             val parentMenu = findById(entity.parentId)
             entity.treePath = parentMenu.treePath + "/" + entity.path
+        } else {
+            entity.treePath = entity.path
         }
 
         return repository.save(entity.apply { this.id = id })
