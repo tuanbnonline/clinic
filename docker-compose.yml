@@ -18,6 +18,7 @@ services:
       - "8888:8888"
     depends_on:
       - eureka-server
+      - gateway
     environment:
       - eureka.client.serviceUrl.defaultZone=http://eureka-server:8761/eureka/
     networks:
@@ -46,6 +47,7 @@ services:
       - "8082:8082"
     depends_on:
       - eureka-server
+      - gateway
     environment:
       - eureka.client.serviceUrl.defaultZone=http://eureka-server:8761/eureka/
     networks:
@@ -60,6 +62,7 @@ services:
       - "8000:8000"
     depends_on:
       - eureka-server
+      - gateway
     environment:
       - eureka.client.serviceUrl.defaultZone=http://eureka-server:8761/eureka/
       - minio.endpoint= http://minio:9000
@@ -75,6 +78,7 @@ services:
       - "8010:8010"
     depends_on:
       - eureka-server
+      - gateway
     environment:
       - eureka.client.serviceUrl.defaultZone=http://eureka-server:8761/eureka/
     networks:
@@ -89,6 +93,7 @@ services:
       - "8011:8011"
     depends_on:
       - eureka-server
+      - gateway
     environment:
       - eureka.client.serviceUrl.defaultZone=http://eureka-server:8761/eureka/
     networks:
@@ -103,6 +108,7 @@ services:
       - "8012:8012"
     depends_on:
       - eureka-server
+      - gateway
     environment:
       - eureka.client.serviceUrl.defaultZone=http://eureka-server:8761/eureka/
     networks:

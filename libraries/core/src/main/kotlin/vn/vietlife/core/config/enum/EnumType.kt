@@ -1,6 +1,7 @@
 package vn.vietlife.core.config.enum
 
 import org.hibernate.engine.spi.SharedSessionContractImplementor
+import vn.vietlife.core.constant.DepartmentStorageType
 import vn.vietlife.core.constant.user.Platform
 import vn.vietlife.core.constant.user.UserLocale
 import vn.vietlife.core.constant.user.UserStatus
@@ -39,3 +40,5 @@ class UserLocaleEnumType : PostgreSQLEnumType<UserLocale>(UserLocale::class) {
 }
 
 class PlatformEnumType : PostgreSQLEnumType<Platform>(Platform::class)
+
+class DepartmentStorageEnumType : PostgreSQLEnumType<DepartmentStorageType>(DepartmentStorageType::class)

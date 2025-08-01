@@ -60,4 +60,7 @@ class StorageController(
     fun getStorage(@PathVariable storageId: Long): BaseResponse {
         return BaseResponse(storageService.findById(storageId))
     }
+
+    @GetMapping("/by-site")
+    fun getBySite(siteId: Long) = BaseResponse(storageService.getBySite(siteId))
 }
