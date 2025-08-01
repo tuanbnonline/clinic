@@ -209,11 +209,11 @@ class RegisterServiceService(
     ): List<RegisterServiceEntity> {
         //TODO: check lại, không xóa hết vì có thể còn có dịch vụ ban đầu
         if (examId != null) {
-//            registerOrderService.softDeleteAllByRegisterIdAndExamId(registerId, examId)
-//            registerServiceRepository.softDeleteAllByRegisterIdAndExamId(registerId, examId)
+            registerOrderService.softDeleteAllByRegisterIdAndExamId(registerId, examId)
+            registerServiceRepository.softDeleteAllByRegisterIdAndExamId(registerId, examId)
         } else {
-//            registerOrderService.softDeleteAllByRegisterId(registerId)
-//            registerServiceRepository.softDeleteAllByRegisterId(registerId)
+            registerOrderService.softDeleteAllByRegisterId(registerId)
+            registerServiceRepository.softDeleteAllByRegisterId(registerId)
         }
 
         if (prescribedServices.isEmpty()) return emptyList()
