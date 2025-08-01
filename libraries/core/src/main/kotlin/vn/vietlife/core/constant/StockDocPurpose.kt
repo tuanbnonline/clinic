@@ -12,20 +12,29 @@ enum class StockDocPurpose(
 
     //Xuất thanh lý
     XTL("X06"),
-    N04("N04"),
-    N03("N03"),
-    N05("N05"),
+
+    //Ngoại trú trả thuốc
+    NGTT("N04"),
+
+    //Nội trú trả thuốc
+    NTT("N03"),
+
+    //Khách mua lẻ, khám ngoại trú hoàn trả thuốc
+    LNTTT("N05"),
+
     N06("N06"),
 
-    //Xuất hủy
-    XH("N07"),
+
+    N07("N07"),
     X01("X01"),
     X03("X03"),
     X04("X04"),
 
     //Phiếu điều chuyển
     XNB("X05"),
-    X07("X07"),
+
+    //Xuất hủy
+    XH("X07"),
     DCGKK("X08"),
     X09("X09"),
     X08("X08"),
