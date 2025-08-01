@@ -234,7 +234,7 @@ class MicrobiologyServiceTestService(
             is CultivationServiceTestResult -> {
                 val cultivation = param.cultivation!!
                 modelMapper.map(cultivation, serviceTestResult)
-                antibiogramServiceTestResultDetailRepository.softDeleteAllByAntibiogramId(serviceTestResult.id!!)
+                cultivationServiceTestResultDetailRepository.softDeleteAllByCultivationId(serviceTestResult.id!!)
                 val details = cultivation.details
                 if (details != null && details.isNotEmpty()) {
                     details.map {

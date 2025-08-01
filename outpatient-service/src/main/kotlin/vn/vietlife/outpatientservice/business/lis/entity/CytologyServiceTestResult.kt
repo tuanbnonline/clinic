@@ -37,17 +37,17 @@ class CytologyServiceTestResult(
     @Column(name = "is_cls_specific_inflammation")
     var isClsSpecificInflammation: Boolean? = false,
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "tbh_nonspecific_inflammation")
-    var nonspecificInflammation: NonspecificInflammationLevel? = null,
+    //TBH
+    var mild: Boolean? = false,//Viêm không đặc hiệu mức độ: nhẹ
+    var moderate: Boolean? = false,//Viêm không đặc hiệu mức độ:  vừa
+    var severe: Boolean? = false,//Viêm không đặc hiệu mức độ:  nặng
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "tbh_specific_inflammation")
-    var specificInflammation: SpecificInflammationType? = null,
+    var trichomonas: Boolean? = false, //Viêm do đặc hiệu Trichomonas,
+    var fungus: Boolean? = false,//Viêm do đặc hiệu , Nấm,
+    var chlamydia: Boolean? = false,//Viêm do đặc hiệu , ,Chlamydia
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "tbh_viral_inflammation")
-    var viralInflammation: ViralInflammationType? = null,
+    var HPV: Boolean? = false,//Viêm do virus HPV,Herpes virus
+    var HERPES: Boolean? = false,
 
     @Column(name = "tbh_dysplasia")
     var dysplasia: Boolean? = false, //Dị sản
@@ -73,14 +73,3 @@ class CytologyServiceTestResult(
 
 ) : ServiceTestResult()
 
-enum class NonspecificInflammationLevel {
-    MILD, MODERATE, SEVERE
-}
-
-enum class SpecificInflammationType {
-    TRICHOMONAS, FUNGUS, CHLAMYDIA
-}
-
-enum class ViralInflammationType {
-    HPV, HERPES
-}

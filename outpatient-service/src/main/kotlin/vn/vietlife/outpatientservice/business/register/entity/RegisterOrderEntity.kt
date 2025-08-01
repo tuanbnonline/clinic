@@ -15,6 +15,7 @@ class RegisterOrderEntity(
     var registerId: Long? = null,
     var examId: Long? = null,
     var registerOrderNumber: String? = null,
+    var isOutService: Boolean? = false,
     var serviceTypeId: Long? = null,
     var serviceGroupId: Long? = null,
     var deptOrder: Long? = null,
