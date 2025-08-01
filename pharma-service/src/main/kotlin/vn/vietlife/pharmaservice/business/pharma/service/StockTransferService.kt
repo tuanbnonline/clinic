@@ -31,14 +31,10 @@ class StockTransferService(
     private val stockDocumentDetailRepository: StockDocumentDetailRepository,
     private val storageStockBookingService: StorageStockBookingService,
     i18n: I18n,
-    stockDocumentPatientService: StockDocumentPatientService,
-    bookingDetailService: StorageStockBookingDetailService,
     modelMapper: ModelMapper,
     outpatientClient: OutpatientClient,
 ) : StockDocumentService(
     i18n = i18n,
-    stockDocumentPatientService = stockDocumentPatientService,
-    bookingDetailService = bookingDetailService,
     modelMapper = modelMapper,
     outpatientClient = outpatientClient,
     stockDocumentRepository = stockDocumentRepository

@@ -14,8 +14,10 @@ import vn.vietlife.utils.feign.dto.response.ServiceFeignResponse
 import vn.vietlife.utils.feign.dto.response.ServiceGroupResponse
 import vn.vietlife.utils.feign.dto.response.ServiceParameterFeignResponse
 import vn.vietlife.utils.feign.dto.response.UserSiteMenuFeignResponse
+import vn.vietlife.utils.feign.dto.response.*
 import vn.vietlife.utils.payload.FeignResponse
 import vn.vietlife.utils.payload.FeignResponsePage
+import java.math.BigDecimal
 
 @FeignClient(name = "admin-service")
 interface AdminClient {
@@ -88,6 +90,18 @@ interface AdminClient {
         @PathVariable userId: Long,
         @PathVariable siteId: Long
     ): FeignResponse<UserSiteMenuFeignResponse>
+
+    @GetMapping("api/v1/pharma-price-rate/by-type-and-group")
+    fun getPharmaPriceRateByTypeIdAndGroupId(
+        @RequestParam typeId: Long,
+        @RequestParam groupId: Long?,
+    ): FeignResponse<PharmaPriceRateFeignResponse>
+
+    @GetMapping("api/v1/pharma-price-rate/by-pharma-and-price")
+    fun getPharmaPriceRateByPharma(
+        @RequestParam pharmaId: Long,
+        @RequestParam price: BigDecimal?,
+    ): FeignResponse<PharmaPriceRateFeignResponse>
 
     @GetMapping("/api/v1/employees/{employeeId}")
     fun getEmployeeById(@PathVariable employeeId: Long): FeignResponse<EmployeeResponseDTO>
