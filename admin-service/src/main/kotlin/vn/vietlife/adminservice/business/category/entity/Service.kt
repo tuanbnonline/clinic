@@ -15,6 +15,7 @@ class Service(
     var serviceGroupId: Long? = null,
     var serviceGroupCode: String? = null,
     var isLis: Boolean? = false,
+    var isOutService: Boolean? = false,
     var speciality: Long? = null,
     var unit: Long? = null,
     var onTheSpot: Boolean? = null,

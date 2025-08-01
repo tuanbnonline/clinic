@@ -76,7 +76,7 @@ class RegisterServiceService(
                     serviceGroupId = service?.serviceGroupId,
                     deptOrder = registerRequest.moreInfo?.deptServiceId,
                     userOrder = registerRequest.moreInfo?.deptServiceId,
-                    status = RegisterOrderEntity.RegisterOrderStatus.NEW
+                    status = RegisterOrderEntity.RegisterOrderStatus.CREATED
                 )
             )
         } else null
@@ -104,7 +104,7 @@ class RegisterServiceService(
                 registerOrderId = registerOrder?.id
                 registerOrderNumber = registerOrder?.registerOrderNumber
                 if (registerRequest.moreInfo?.noFees == true) {
-                    status = RegisterServiceEntity.RegisterServiceStatus.PENDING_EXECUTION
+                    status = RegisterServiceEntity.RegisterServiceStatus.IN_PROGRESS
                     feeStatus = FeeStatus.UNPAID
                 } else {
                     status = RegisterServiceEntity.RegisterServiceStatus.CREATED
@@ -126,7 +126,7 @@ class RegisterServiceService(
         val prescribedServiceEntities = prescribedServices.map { prescribedService ->
             RegisterServiceEntity().apply {
                 modelMapper.map(prescribedService, this)
-                status = RegisterServiceEntity.RegisterServiceStatus.PENDING_EXECUTION
+                status = RegisterServiceEntity.RegisterServiceStatus.IN_PROGRESS
             }
         }
         return savePrescribedServices(registerId, examId, prescribedServiceEntities)
@@ -139,7 +139,7 @@ class RegisterServiceService(
         val prescribedServiceEntities = prescribedServices.map { prescribedService ->
             RegisterServiceEntity().apply {
                 modelMapper.map(prescribedService, this)
-                status = RegisterServiceEntity.RegisterServiceStatus.PENDING_EXECUTION
+                status = RegisterServiceEntity.RegisterServiceStatus.IN_PROGRESS
             }
         }
         return savePrescribedServices(registerId, null, prescribedServiceEntities)
@@ -246,40 +246,71 @@ class RegisterServiceService(
         if (serviceGroupIds.size != serviceGroupMap.keys.size)
             throw ValidationException("service.notFound", "service.notFound")
 
-        val prescribedServiceGroupMap = prescribedServices.groupBy { serviceMap[it.serviceId]!!.serviceGroupId }
+        //TACH PHIEU KHI CO XET NGHIEM GUI NGOAI
+        var registerOrders = prescribedServices.groupBy { serviceMap[it.serviceId]!!.isOutService }
+            .map { (isOutService, group) ->
+                val prescribedServiceGroupMap = group.groupBy { serviceMap[it.serviceId]!!.serviceGroupId }
+                prescribedServiceGroupMap.keys.map { serviceGroupId ->
+                    val first = prescribedServiceGroupMap[serviceGroupId]!!.first()
+                    RegisterOrderEntity().apply {
+                        this@apply.isOutService = isOutService
+                        modelMapper.map(first, this)
+                        this@apply.serviceGroupId = serviceGroupId
+                        siteId = requestUtils.getSiteId()
+                        regNum = register.code
+                        patientId = register.patientId
+                        this@apply.registerId = register.id
+                        this@apply.examId = examId
+                        registerOrderNumber = registerOrderService.generateServiceDocNum(
+                            serviceGroupMap[first.serviceId] ?: "", register
+                        )
+                        serviceTypeId = first.serviceTypeId
+                        deptOrder = first.deptOrder
+                        userOrder = first.userOrder
+                        status = RegisterOrderStatus.CREATED
+                    }
+                }
+            }.flatMap { it }
 
-
-        var registerOrders = prescribedServiceGroupMap.keys.map { serviceGroupId ->
-            val prescribedService = prescribedServiceGroupMap[serviceGroupId]!!.first()
-            RegisterOrderEntity().apply {
-                modelMapper.map(prescribedService, this)
-                this@apply.serviceGroupId = serviceMap[prescribedService.serviceId]!!.serviceGroupId
-                siteId = requestUtils.getSiteId()
-                regNum = register.code
-                patientId = register.patientId
-                this@apply.registerId = register.id
-                this@apply.examId = examId
-                registerOrderNumber = registerOrderService.generateServiceDocNum(
-                    serviceGroupMap[prescribedService.serviceId] ?: "", register
-                )
-                serviceTypeId = prescribedService.serviceTypeId
-                deptOrder = prescribedService.deptOrder
-                userOrder = prescribedService.userOrder
-                status = RegisterOrderStatus.NEW
-            }
-        }
+//        val prescribedServiceGroupMap = prescribedServices.groupBy { serviceMap[it.serviceId]!!.serviceGroupId }
+//
+//        var registerOrders = prescribedServiceGroupMap.keys.map { serviceGroupId ->
+//            val first = prescribedServiceGroupMap[serviceGroupId]!!.first()
+//            RegisterOrderEntity().apply {
+//                modelMapper.map(first, this)
+//                this@apply.serviceGroupId = serviceMap[first.serviceId]!!.serviceGroupId
+//                siteId = requestUtils.getSiteId()
+//                regNum = register.code
+//                patientId = register.patientId
+//                this@apply.registerId = register.id
+//                this@apply.examId = examId
+//                registerOrderNumber = registerOrderService.generateServiceDocNum(
+//                    serviceGroupMap[first.serviceId] ?: "", register
+//                )
+//                serviceTypeId = first.serviceTypeId
+//                deptOrder = first.deptOrder
+//                userOrder = first.userOrder
+//                status = RegisterOrderStatus.CREATED
+//            }
+//        }
         registerOrders = registerOrderService.saveAll(registerOrders)
 
-        val registerOrderByServiceGroupMap = registerOrders.associateBy(RegisterOrderEntity::serviceGroupId)
+        val registerOrderByServiceGroupMap =
+            registerOrders.associateBy { it -> "${it.isOutService}${it.serviceGroupId}" }
 
         var registerServices = prescribedServices.map {
             modelMapper.map(it, this)
             val service =
-                serviceMap[it.serviceId] ?: throw ValidationException("service.notFound", "serviceId not found")
-            val registerOrder = registerOrderByServiceGroupMap[service.serviceGroupId] ?: throw ValidationException(
-                "registerOrder.notFound",
-                " not found registerOrder in service.serviceGroupId"
-            )
+                serviceMap[it.serviceId] ?: throw ValidationException(
+                    "service.notFound",
+                    "serviceId not found"
+                )
+            val registerOrder =
+                registerOrderByServiceGroupMap["${serviceMap[it.serviceId]?.isOutService}${serviceMap[it.serviceId]?.serviceGroupId}"]
+                    ?: throw ValidationException(
+                        "registerOrder.notFound",
+                        " not found registerOrder in service.serviceGroupId"
+                    )
             it.apply {
                 serviceGroupId = service.serviceGroupId
                 registerOrderId = registerOrder.id

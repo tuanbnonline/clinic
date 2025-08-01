@@ -57,8 +57,8 @@ class RegisterServiceEntity(
 
     enum class RegisterServiceStatus {
         CREATED,
-        PENDING_EXECUTION,
-        COMPLETED,
-        CANCEL
+        IN_PROGRESS,
+        EXECUTED,
+        CANCELLED
     }
 }
