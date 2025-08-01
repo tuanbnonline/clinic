@@ -1,5 +1,7 @@
 package vn.vietlife.fileservice.controller
 
+import org.springframework.core.io.Resource
+import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.fileservice.dto.FileUploadRequest
@@ -23,8 +25,16 @@ class FileController(
     }
 
     @PostMapping("/save-attachment")
-    fun uploadAndSaveAttachment(@ModelAttribute request: FileUploadRequest): Attachment {
-        return storageService.uploadAndSave(request)
+    fun uploadAndSaveAttachment(
+        @ModelAttribute request: FileUploadRequest,
+        @RequestPart file: MultipartFile,
+    ): Attachment {
+        return storageService.uploadAndSave(request, file)
+    }
+
+    @GetMapping("/preview/{attachmentId}")
+    fun getFilePreview(@PathVariable attachmentId: Long): ResponseEntity<Resource>? {
+        return storageService.previewResource(attachmentId)
     }
 
 

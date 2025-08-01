@@ -15,7 +15,10 @@ interface FileClient {
     fun uploadFile(@RequestParam channel: String, @RequestPart file: MultipartFile): ObjectFileResponse
 
     @PostMapping("/api/v1/file/upload-and-save")
-    fun uploadAndSave(@ModelAttribute request: FileUploadRequest): ObjectFileResponse
+    fun uploadAndSave(
+        @ModelAttribute request: FileUploadRequest,
+        @RequestPart file: MultipartFile,
+    ): ObjectFileResponse
 
 
 }

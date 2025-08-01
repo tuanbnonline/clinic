@@ -1,5 +1,10 @@
 package vn.vietlife.fileservice.service
 
+import org.springframework.core.io.ByteArrayResource
+import org.springframework.core.io.Resource
+import org.springframework.http.HttpHeaders
+import org.springframework.http.MediaType
+import org.springframework.http.ResponseEntity
 import org.springframework.stereotype.Service
 import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.fileservice.dto.FileUploadRequest
@@ -13,6 +18,7 @@ class StorageService(
     private val attachmentRepository: AttachmentRepository,
     private val fileService: FileService,
 ) {
+    private val mustConvertList = listOf("doc", "docx", "xlsx", "xls")
 
     fun getFile(path: String): ByteArray? {
         return fileService.getFile(path)
@@ -31,8 +37,8 @@ class StorageService(
         return fileService.uploadFiles(channel, files)
     }
 
-    fun uploadAndSave(request: FileUploadRequest): Attachment {
-        val rs = uploadFile(request.objectType.name, request.file)
+    fun uploadAndSave(request: FileUploadRequest, file: MultipartFile): Attachment {
+        val rs = uploadFile(request.objectType.name, file)
         val attachments = attachmentRepository.findByObjectIdAndObjectType(request.objectId, request.objectType)
         val attachmentNew = if (attachments.isEmpty()) {
             attachmentRepository.save(
@@ -60,4 +66,23 @@ class StorageService(
         return attachmentRepository.save(attachmentNew)
     }
 
+    fun previewResource(attachmentId: Long): ResponseEntity<Resource>? {
+        val document = attachmentRepository.findById(attachmentId)
+        if (document.isPresent) {
+            val fileBytes = fileService.getFile(document.get().storagePath!!)
+            val extension: String = document.get().fileExtension!!
+            if (extension == "pdf") return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION)
+                .contentType(MediaType.parseMediaType("application/pdf"))
+                .body(ByteArrayResource(fileBytes!!))
+//            if (mustConvertList.contains(extension)) {
+//                val result = ByteArrayResource(convertService.exportPdf(fileBytes))
+//                return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION)
+//                    .contentType(MediaType.parseMediaType("application/pdf")).body(result)
+//            }
+            return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION)
+                .contentType(MediaType.parseMediaType("image/jpeg"))
+                .body(ByteArrayResource(fileBytes!!))
+        }
+        throw java.lang.RuntimeException("File not found!")
+    }
 }
