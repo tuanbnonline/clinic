@@ -42,6 +42,7 @@ interface StockDocumentProjection {
     fun getPrimaryStockDocument(): String?
     fun getPrimaryStockDocumentDate(): LocalDate?
     fun getSupplierId(): Long?
+    fun getSupplierName(): String?
     fun getPaymentMethodId(): Long?
     fun getPharmaResourceId(): Long?
     fun getPatientId(): Long?

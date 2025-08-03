@@ -5,17 +5,11 @@ import org.springframework.cloud.openfeign.SpringQueryMap
 import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.utils.feign.dto.request.CategorySearchModel
+import vn.vietlife.utils.feign.dto.response.*
 import vn.vietlife.utils.feign.dto.request.CommonSearchModel
-import vn.vietlife.utils.feign.dto.response.AdministrativeDivisionResponse
-import vn.vietlife.utils.feign.dto.response.CategoryFeignResponseDTO
-import vn.vietlife.utils.feign.dto.response.EmployeeResponseDTO
-import vn.vietlife.utils.feign.dto.response.ServiceComboDetailFeignResponse
-import vn.vietlife.utils.feign.dto.response.ServiceFeignResponse
-import vn.vietlife.utils.feign.dto.response.ServiceGroupResponse
-import vn.vietlife.utils.feign.dto.response.ServiceParameterFeignResponse
-import vn.vietlife.utils.feign.dto.response.UserSiteMenuFeignResponse
 import vn.vietlife.utils.payload.FeignResponse
 import vn.vietlife.utils.payload.FeignResponsePage
+import java.math.BigDecimal
 
 @FeignClient(name = "admin-service")
 interface AdminClient {
@@ -89,8 +83,19 @@ interface AdminClient {
         @PathVariable siteId: Long
     ): FeignResponse<UserSiteMenuFeignResponse>
 
+    @GetMapping("api/v1/pharma-price-rate/by-type-and-group")
+    fun getPharmaPriceRateByTypeIdAndGroupId(
+        @RequestParam typeId: Long,
+        @RequestParam groupId: Long?,
+    ): FeignResponse<PharmaPriceRateFeignResponse>
+
+    @GetMapping("api/v1/pharma-price-rate/by-pharma-and-price")
+    fun getPharmaPriceRateByPharma(
+        @RequestParam pharmaId: Long,
+        @RequestParam price: BigDecimal?,
+    ): FeignResponse<PharmaPriceRateFeignResponse>
+
     @GetMapping("/api/v1/employees/{employeeId}")
     fun getEmployeeById(@PathVariable employeeId: Long): FeignResponse<EmployeeResponseDTO>
-
 
 }
