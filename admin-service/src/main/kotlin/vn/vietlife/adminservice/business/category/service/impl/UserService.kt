@@ -16,6 +16,7 @@ import vn.vietlife.adminservice.business.category.repository.UserDeptRepository
 import vn.vietlife.adminservice.business.category.repository.UserRepository
 import vn.vietlife.adminservice.business.category.repository.UserRoleRepository
 import vn.vietlife.core.constant.user.UserStatus
+import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.feign.AuthClient
 import vn.vietlife.utils.string.StringFormat
 
@@ -25,6 +26,7 @@ class UserService(
     private val userDeptRepository: UserDeptRepository,
     private val userRoleRepository: UserRoleRepository,
     private val authClient: AuthClient,
+    private val requestUtils: RequestUtils,
 ) {
     fun search(userTitle: String?, employeeName: String?, status: UserStatus?, pageable: Pageable): Page<UserDTO> {
         val userTitleQuery = StringFormat.addWildcards(userTitle)
@@ -74,7 +76,8 @@ class UserService(
         }
     }
 
-    fun getActive(status: UserStatus?) = userRepository.findByStatus(status)
+    fun getActive(status: UserStatus?) =
+        if (status == null) userRepository.findByStatus() else userRepository.findByStatus(status)
 
     fun getById(userId: Long): User {
         return userRepository.findById(userId).orElseThrow {
@@ -131,4 +134,10 @@ class UserService(
 
         return siteDepartmentsRoles
     }
+
+    fun getUserByRole(roleId: Long) =
+        if (requestUtils.getSiteId() == null) listOf() else userRepository.findByRole(
+            roleId,
+            requestUtils.getSiteId()!!
+        )
 }

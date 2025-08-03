@@ -69,7 +69,7 @@ class ExaminationService(
                     //TODO: add data
 //                    deptOrder = it.,
 //                    userOrder = it.,
-                    status = RegisterOrderEntity.RegisterOrderStatus.NEW
+                    status = RegisterOrderEntity.RegisterOrderStatus.CREATED
                 )
             }
         )
@@ -104,7 +104,7 @@ class ExaminationService(
                     regNum = register.code!!
                     typePriceId = register.registerType!!
                     quantity = 1
-                    status = RegisterServiceEntity.RegisterServiceStatus.PENDING_EXECUTION
+                    status = RegisterServiceEntity.RegisterServiceStatus.IN_PROGRESS
                     registerOrderId = registerOrders.find { order -> it.serviceGroupId == order.serviceGroupId }?.id
 
                     //TODO: get user logged in

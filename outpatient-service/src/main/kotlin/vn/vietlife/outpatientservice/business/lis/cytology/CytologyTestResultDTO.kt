@@ -1,0 +1,94 @@
+package vn.vietlife.outpatientservice.business.lis.cytology
+
+import java.time.LocalDateTime
+
+class CytologyTestResultRequest(
+    var reportedBy: Long? = null,
+    var signedBy: Long? = null,
+    var deptOrder: Long? = null,
+    var practiceMethod: Long? = null,
+    var note: String? = null,
+    var conclusion: String? = null,
+    var description: String? = null,
+    var status: String? = null,
+    var collectedAt: LocalDateTime? = null,
+    var signedAt: LocalDateTime? = null,
+
+    //CLS
+    var isClsVaginalDischarge: Boolean? = false, //Khí hư
+    var isClsUlcer: Boolean? = false,//Loét
+    var isClsCervicitis: Boolean? = false,//Viêm cổ tử cung
+    var isClsCervicalErosion: Boolean? = false,//Lộ tuyến
+    var isClsPolyp: Boolean? = false,//Polyp
+    var isClsVaginitis: Boolean? = false,//Viêm âm đạo
+    var isClsLesion: Boolean? = false,//Tổn thương
+    var isClsHemorrhage: Boolean? = false,//Chảy máu
+    var isClsSpecificInflammation: Boolean? = false,//Viêm đặc hiệu
+
+    //TBH
+    var mild: Boolean? = false,//Viêm không đặc hiệu mức độ: nhẹ
+    var moderate: Boolean? = false,//Viêm không đặc hiệu mức độ:  vừa
+    var severe: Boolean? = false,//Viêm không đặc hiệu mức độ:  nặng
+
+    var trichomonas: Boolean? = false, //Viêm do đặc hiệu Trichomonas,
+    var fungus: Boolean? = false,//Viêm do đặc hiệu , Nấm,
+    var chlamydia: Boolean? = false,//Viêm do đặc hiệu , ,Chlamydia
+
+    var HPV: Boolean? = false,//Viêm do virus HPV,Herpes virus
+    var HERPES: Boolean? = false,
+
+    var dysplasia: Boolean? = false, //Dị sản
+    var ASCUS: Boolean? = false,
+    var CIN_I: Boolean? = false,
+    var CIN_II_III: Boolean? = false,
+    var invasiveEpithelialCarcinoma: Boolean? = false,//Hình ảnh một cung thư biểu mô dạng biểu bì xâm nhập
+    var SCC: Boolean? = false,//Hình ảnh một cung thư biểu mô tuyến
+    var AUGS: Boolean? = false,
+
+    )
+
+class CytologyTestResultResponse(
+    var sid: String? = null,
+    var reportedBy: Long? = null,
+    var signedBy: Long? = null,
+    var deptOrder: Long? = null,
+    var practiceMethod: Long? = null,
+    var note: String? = null,
+    var conclusion: String? = null,
+    var description: String? = null,
+    var status: String? = null,
+    var collectedAt: LocalDateTime? = null,
+    var signedAt: LocalDateTime? = null,
+
+    //CLS
+    var isClsVaginalDischarge: Boolean? = false, //Khí hư
+    var isClsUlcer: Boolean? = false,//Loét
+    var isClsCervicitis: Boolean? = false,//Viêm cổ tử cung
+    var isClsCervicalErosion: Boolean? = false,//Lộ tuyến
+    var isClsPolyp: Boolean? = false,//Polyp
+    var isClsVaginitis: Boolean? = false,//Viêm âm đạo
+    var isClsLesion: Boolean? = false,//Tổn thương
+    var isClsHemorrhage: Boolean? = false,//Chảy máu
+    var isClsSpecificInflammation: Boolean? = false,//Viêm đặc hiệu
+
+    //TBH
+    var mild: Boolean? = false,//Viêm không đặc hiệu mức độ: nhẹ
+    var moderate: Boolean? = false,//Viêm không đặc hiệu mức độ:  vừa
+    var severe: Boolean? = false,//Viêm không đặc hiệu mức độ:  nặng
+
+    var trichomonas: Boolean? = false, //Viêm do đặc hiệu Trichomonas,
+    var fungus: Boolean? = false,//Viêm do đặc hiệu , Nấm,
+    var chlamydia: Boolean? = false,//Viêm do đặc hiệu , ,Chlamydia
+
+    var HPV: Boolean? = false,//Viêm do virus HPV,Herpes virus
+    var HERPES: Boolean? = false,
+
+    var dysplasia: Boolean? = false, //Dị sản
+    var ASCUS: Boolean? = false,
+    var CIN_I: Boolean? = false,
+    var CIN_II_III: Boolean? = false,
+    var invasiveEpithelialCarcinoma: Boolean? = false,//Hình ảnh một cung thư biểu mô dạng biểu bì xâm nhập
+    var SCC: Boolean? = false,
+    var AUGS: Boolean? = false
+
+)

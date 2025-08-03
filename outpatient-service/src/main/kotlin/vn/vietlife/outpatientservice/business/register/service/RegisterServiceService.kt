@@ -2,10 +2,13 @@ package vn.vietlife.outpatientservice.business.register.service
 
 import jakarta.transaction.Transactional
 import org.modelmapper.ModelMapper
+import org.springframework.context.ApplicationEventPublisher
 import org.springframework.data.domain.Pageable
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import vn.vietlife.core.config.I18n
+import vn.vietlife.outpatientservice.business.event.LisPrescribedService
+import vn.vietlife.outpatientservice.business.event.LisPrescribedServiceEvent
 import vn.vietlife.outpatientservice.business.register.constants.FeeStatus
 import vn.vietlife.outpatientservice.business.register.dto.request.PrescribedService
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
@@ -19,27 +22,25 @@ import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterOrderEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterOrderEntity.RegisterOrderStatus
 import vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEntity
-import vn.vietlife.outpatientservice.business.register.entity.cls.*
 import vn.vietlife.outpatientservice.business.register.exception.RegisterNotFoundException
 import vn.vietlife.outpatientservice.business.register.exception.RegisterServiceOperationException
 import vn.vietlife.outpatientservice.business.register.repository.RegisterRepository
 import vn.vietlife.outpatientservice.business.register.repository.RegisterServiceRepository
 import vn.vietlife.utils.RequestUtils
+import vn.vietlife.utils.exception.ValidationException
 import vn.vietlife.utils.feign.AdminClient
 import vn.vietlife.utils.feign.dto.response.ServiceFeignResponse
-import java.time.LocalDateTime
 
 @Service
 @Transactional
 class RegisterServiceService(
     private val i18n: I18n,
     private val modelMapper: ModelMapper,
+    val eventPublisher: ApplicationEventPublisher,
     private val registerServiceRepository: RegisterServiceRepository,
     private val registerRepository: RegisterRepository,
     private val registerOrderService: RegisterOrderService,
-    private val clsServiceResultHeaderService: ClsServiceResultHeaderService,
-    private val clsSpecimenService: ClsSpecimenService,
-    private val clsSpecimenTestService: ClsSpecimenTestService,
+
     private val adminClient: AdminClient,
     private val requestUtils: RequestUtils,
 ) {
@@ -75,7 +76,7 @@ class RegisterServiceService(
                     serviceGroupId = service?.serviceGroupId,
                     deptOrder = registerRequest.moreInfo?.deptServiceId,
                     userOrder = registerRequest.moreInfo?.deptServiceId,
-                    status = RegisterOrderEntity.RegisterOrderStatus.NEW
+                    status = RegisterOrderEntity.RegisterOrderStatus.CREATED
                 )
             )
         } else null
@@ -103,7 +104,7 @@ class RegisterServiceService(
                 registerOrderId = registerOrder?.id
                 registerOrderNumber = registerOrder?.registerOrderNumber
                 if (registerRequest.moreInfo?.noFees == true) {
-                    status = RegisterServiceEntity.RegisterServiceStatus.PENDING_EXECUTION
+                    status = RegisterServiceEntity.RegisterServiceStatus.IN_PROGRESS
                     feeStatus = FeeStatus.UNPAID
                 } else {
                     status = RegisterServiceEntity.RegisterServiceStatus.CREATED
@@ -125,7 +126,7 @@ class RegisterServiceService(
         val prescribedServiceEntities = prescribedServices.map { prescribedService ->
             RegisterServiceEntity().apply {
                 modelMapper.map(prescribedService, this)
-                status = RegisterServiceEntity.RegisterServiceStatus.PENDING_EXECUTION
+                status = RegisterServiceEntity.RegisterServiceStatus.IN_PROGRESS
             }
         }
         return savePrescribedServices(registerId, examId, prescribedServiceEntities)
@@ -138,7 +139,7 @@ class RegisterServiceService(
         val prescribedServiceEntities = prescribedServices.map { prescribedService ->
             RegisterServiceEntity().apply {
                 modelMapper.map(prescribedService, this)
-                status = RegisterServiceEntity.RegisterServiceStatus.PENDING_EXECUTION
+                status = RegisterServiceEntity.RegisterServiceStatus.IN_PROGRESS
             }
         }
         return savePrescribedServices(registerId, null, prescribedServiceEntities)
@@ -223,43 +224,97 @@ class RegisterServiceService(
         val serviceIds = prescribedServices.map { prescribedService -> prescribedService.serviceId!! }
 
         val services = adminClient.getAllServiceDetailByIdIn(serviceIds).run {
-            if (status == HttpStatus.OK.value()) this.data else throw RegisterServiceOperationException(
+            if (status == HttpStatus.OK.value()) this.data!! else throw RegisterServiceOperationException(
                 code = "notFound",
                 message = i18n.getMessage("registerService.notFound")
             )
         }
-        val serviceMap = services!!.associateBy(ServiceFeignResponse::id)
+        if (serviceIds.size != services.size)
+            throw ValidationException("service.notFound", "service.notFound")
 
-        val prescribedServiceGroupMap = prescribedServices.groupBy { it.serviceGroupId }
+        val serviceMap = services.associateBy(ServiceFeignResponse::id)
 
-        var registerOrders = prescribedServiceGroupMap.keys.map { serviceGroupId ->
-            val prescribedService = prescribedServiceGroupMap[serviceGroupId]!!.first()
-            RegisterOrderEntity().apply {
-                modelMapper.map(prescribedService, this)
-                siteId = requestUtils.getSiteId()
-                regNum = register.code
-                patientId = register.patientId
-                this@apply.registerId = register.id
-                this@apply.examId = examId
-                registerOrderNumber = registerOrderService.generateServiceDocNum(
-                    serviceMap[prescribedService.serviceId]!!.serviceGroupCode ?: "", register
-                )
-                serviceTypeId = prescribedService.serviceTypeId
-                this@apply.serviceGroupId = serviceGroupId
-                deptOrder = prescribedService.deptOrder
-                userOrder = prescribedService.userOrder
-                status = RegisterOrderStatus.NEW
-            }
-        }
+        val serviceGroupIds =
+            services.map { it.serviceGroupId!! }.toSet()
+        val serviceGroupMap = adminClient.searchServiceGroup(serviceGroupIds).run {
+            if (status == HttpStatus.OK.value()) this.data.content else throw ValidationException(
+                "serviceGroup.notFound",
+                "serviceGroupIds not found"
+            )
+        }.associate { it.id to it.code }
+
+        if (serviceGroupIds.size != serviceGroupMap.keys.size)
+            throw ValidationException("service.notFound", "service.notFound")
+
+        //TACH PHIEU KHI CO XET NGHIEM GUI NGOAI
+        var registerOrders = prescribedServices.groupBy { serviceMap[it.serviceId]!!.isOutService }
+            .map { (isOutService, group) ->
+                val prescribedServiceGroupMap = group.groupBy { serviceMap[it.serviceId]!!.serviceGroupId }
+                prescribedServiceGroupMap.keys.map { serviceGroupId ->
+                    val first = prescribedServiceGroupMap[serviceGroupId]!!.first()
+                    RegisterOrderEntity().apply {
+                        this@apply.isOutService = isOutService
+                        modelMapper.map(first, this)
+                        this@apply.serviceGroupId = serviceGroupId
+                        siteId = requestUtils.getSiteId()
+                        regNum = register.code
+                        patientId = register.patientId
+                        this@apply.registerId = register.id
+                        this@apply.examId = examId
+                        registerOrderNumber = registerOrderService.generateServiceDocNum(
+                            serviceGroupMap[first.serviceId] ?: "", register
+                        )
+                        serviceTypeId = first.serviceTypeId
+                        deptOrder = first.deptOrder
+                        userOrder = first.userOrder
+                        status = RegisterOrderStatus.CREATED
+                    }
+                }
+            }.flatMap { it }
+
+//        val prescribedServiceGroupMap = prescribedServices.groupBy { serviceMap[it.serviceId]!!.serviceGroupId }
+//
+//        var registerOrders = prescribedServiceGroupMap.keys.map { serviceGroupId ->
+//            val first = prescribedServiceGroupMap[serviceGroupId]!!.first()
+//            RegisterOrderEntity().apply {
+//                modelMapper.map(first, this)
+//                this@apply.serviceGroupId = serviceMap[first.serviceId]!!.serviceGroupId
+//                siteId = requestUtils.getSiteId()
+//                regNum = register.code
+//                patientId = register.patientId
+//                this@apply.registerId = register.id
+//                this@apply.examId = examId
+//                registerOrderNumber = registerOrderService.generateServiceDocNum(
+//                    serviceGroupMap[first.serviceId] ?: "", register
+//                )
+//                serviceTypeId = first.serviceTypeId
+//                deptOrder = first.deptOrder
+//                userOrder = first.userOrder
+//                status = RegisterOrderStatus.CREATED
+//            }
+//        }
         registerOrders = registerOrderService.saveAll(registerOrders)
 
-        val registerOrderByServiceGroupMap = registerOrders.associateBy(RegisterOrderEntity::serviceGroupId)
+        val registerOrderByServiceGroupMap =
+            registerOrders.associateBy { it -> "${it.isOutService}${it.serviceGroupId}" }
 
         var registerServices = prescribedServices.map {
-            RegisterServiceEntity().apply {
-                modelMapper.map(it, this)
-                registerOrderId = registerOrderByServiceGroupMap[it.serviceGroupId]!!.id
-                registerOrderNumber = registerOrderByServiceGroupMap[it.serviceGroupId]!!.registerOrderNumber
+            modelMapper.map(it, this)
+            val service =
+                serviceMap[it.serviceId] ?: throw ValidationException(
+                    "service.notFound",
+                    "serviceId not found"
+                )
+            val registerOrder =
+                registerOrderByServiceGroupMap["${serviceMap[it.serviceId]?.isOutService}${serviceMap[it.serviceId]?.serviceGroupId}"]
+                    ?: throw ValidationException(
+                        "registerOrder.notFound",
+                        " not found registerOrder in service.serviceGroupId"
+                    )
+            it.apply {
+                serviceGroupId = service.serviceGroupId
+                registerOrderId = registerOrder.id
+                registerOrderNumber = registerOrder.registerOrderNumber
                 orderType = RegisterServiceEntity.OrderType.BY_REGISTER
             }
         }
@@ -268,77 +323,15 @@ class RegisterServiceService(
 
         //CLS
 
-        val clsPrescribedServices = registerServices.filter {
+        registerServices.filter {
             serviceMap[it.serviceId]!!.isLis == true
-        }
-
-        if (clsPrescribedServices.isEmpty())
-            return registerServices
-
-        val clsPrescribedServiceGroupMap = clsPrescribedServices.groupBy { it.serviceGroupId }
-
-
-        val clsServiceResultHeaders = clsPrescribedServiceGroupMap.keys.map {
-            val registerOrder = registerOrderByServiceGroupMap[it]!!
-            ClsServiceResultHeader().apply {
-                this@apply.serviceGroupId = registerOrder.serviceGroupId
-                registerOrderId = registerOrder.id
-                registerOrderNumber = registerOrder.registerOrderNumber
-                deptOrder = registerOrder.deptOrder
+        }.map { service ->
+            modelMapper.map(service, LisPrescribedService::class.java).apply {
+                serviceGroupCode = serviceGroupMap[service.serviceGroupId]
             }
+        }.let {
+            eventPublisher.publishEvent(LisPrescribedServiceEvent(it))
         }
-        clsServiceResultHeaderService.saveAll(clsServiceResultHeaders)
-
-
-        val clsServiceIds = clsPrescribedServices.map { it.serviceId!! }
-        val serviceParameters = adminClient.getAllServiceParameterByServiceIdIn(clsServiceIds).run {
-            if (status == HttpStatus.OK.value()) this.data else throw RegisterServiceOperationException(
-                code = "notFound",
-                message = i18n.getMessage("registerService.notFound")
-            )
-        }
-        val serviceParameterMap = serviceParameters!!.groupBy { it.serviceId }
-
-        val clsSpecimens = mutableListOf<ClsSpecimen>()
-        val clsSpecimenTests = mutableListOf<ClsSpecimenTest>()
-        clsPrescribedServiceGroupMap.forEach { entry ->
-            val registerOrder = registerOrderByServiceGroupMap[entry.key]!!
-            val sid = clsSpecimenService.getNextSid()
-            val slsSpecimen = ClsSpecimen().apply {
-                this.sid = sid
-                registerOrderId = registerOrder.id
-                patientId = registerOrder.patientId
-                this.registerId = registerOrder.registerId
-                sampleType = entry.key
-                status = SpecimenStatus.NEW
-                orderAt = LocalDateTime.now()
-                //TODO:orderBy Miss
-            }
-            clsSpecimens.add(slsSpecimen)
-
-            //1 service co nhieu chi tieu chi tiet
-            entry.value.forEach { registerService ->
-                val sParameterByServiceId = serviceParameterMap[registerService.serviceId]!!
-                sParameterByServiceId.forEach { sParameters ->
-                    val clsSpecimenTest = ClsSpecimenTest().apply {
-                        this.sid = sid
-                        serviceId = sParameters.serviceId
-                        serviceCode = sParameters.serviceCode
-                        parameterId = sParameters.id
-                        parameterCode = sParameters.parameterCode
-                        status = SpecimenTestStatus.DRAFT
-                    }
-                    clsSpecimenTests.add(clsSpecimenTest)
-                }
-
-            }
-
-        }
-        clsSpecimenService.saveAll(clsSpecimens)
-        clsSpecimenTestService.saveAll(clsSpecimenTests)
-
-
-
         return registerServices
     }
 }
