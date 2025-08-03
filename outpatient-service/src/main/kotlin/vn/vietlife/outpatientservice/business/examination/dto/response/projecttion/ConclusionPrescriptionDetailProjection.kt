@@ -2,9 +2,11 @@ package vn.vietlife.outpatientservice.business.examination.dto.response.projectt
 
 interface ConclusionPrescriptionDetailProjection {
     fun getId(): Long?
+    fun getPrescriptionId(): Long?
     fun getPriceType(): Long?
     fun getPriceTypeName(): String?
     fun getItemId(): Long?
+    fun getItemCode(): String?
     fun getItemName(): String?
     fun getDosageFrequencyId(): Long?
     fun getQtyPerDosage(): Int?

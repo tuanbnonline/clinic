@@ -9,6 +9,7 @@ import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocument
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockClearance.SearchStockClearanceRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockDrugDisposal.SearchStockDrugDisposalRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockIssue.SearchStockIssueRequest
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stockSupplier.SearchStockSupplierRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockReturn.SearchStockReturnRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockTransfer.SearchStockTransferRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocPurposeProjection
@@ -271,5 +272,30 @@ interface StockDocumentRepository : JpaRepository<StockDocument, Long> {
     """, nativeQuery = true
     )
     fun getAvailableStockReturn(stockNum: String?, purposeIds: List<Long>): List<StockDocumentProjection>
+    @Query(
+        """
+        select sd.*,
+               storageIn.name as storageInName,
+               storageOut.name as storageOutName,
+               ssg.name as supplierName
+        from pharma_stock_document sd
+            left join system.sys_storage storageIn
+                on storageIn.id = sd.storage_in_id and storageIn.is_active = true and storageIn.is_deleted = false
+            left join system.sys_storage storageOut
+                on storageOut.id = sd.storage_out_id and storageOut.is_active = true and storageOut.is_deleted = false
+            left join system.sys_supplier_general ssg on sd.supplier_id = ssg.id
+        where (coalesce(:#{#search.purposeId},null) is null or sd.purpose_id = :#{#search.purposeId} )
+        and (coalesce(:#{#search.keyword},null) is null 
+                or lower(sd.code) like concat('%',lower(:#{#search.keyword}),'%' )  
+                or lower(sd.num) like concat('%',lower(:#{#search.keyword}),'%' )     
+                or lower(ssg.name) like concat('%',lower(:#{#search.keyword}),'%' )     
+                or lower(sd.goods_receiver) like concat('%',lower(:#{#search.keyword}),'%' )     
+            )
+        and  (coalesce(:#{#search.status},null) is null or sd.status = :#{#search.status} )
+        and  (coalesce(:#{#search.isActive},null) is null or sd.is_active = :#{#search.isActive} )
+    """, nativeQuery = true
+    )
+    fun searchStockSupplier(search: SearchStockSupplierRequest, pageable: Pageable): Page<StockDocumentProjection>
+
 
 }
