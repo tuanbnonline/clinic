@@ -1,7 +1,6 @@
 package vn.vld.entity.system
 
 import jakarta.persistence.*
-import org.hibernate.annotations.Immutable
 import vn.vietlife.utils.audit.BaseEntity
 import java.time.LocalDate
 

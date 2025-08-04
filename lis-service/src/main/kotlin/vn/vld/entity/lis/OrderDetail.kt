@@ -6,7 +6,7 @@ import java.math.BigDecimal
 
 @Entity
 @Table(name = "lis_order_detail")
-data class LisOrderDetail(
+data class OrderDetail(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     val id: Long? = null,

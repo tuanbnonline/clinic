@@ -112,6 +112,7 @@ class LisTestResultService(
         lisSpecimenService.saveAll(specimens)
         lisSpecimenTestRepository.saveAll(specimenTests)
 
+        //XU LY NHUNG NHOM SAU
         //'XNHH','XNNT','XNSH','XNGPB','XNVS','XNTBH'
 
         val serviceResultHeaderMap = serviceResultHeaders.associate { it.registerOrderNumber!! to it.id }
@@ -138,6 +139,7 @@ class LisTestResultService(
             }
 
         val microbiologyServiceGroupCodes = setOf(
+            ServiceGroupCode.XNVS.code,
             ServiceGroupCode.XNVS_STN.code,
             ServiceGroupCode.XNVS_NCDD.code,
             ServiceGroupCode.XNVS_KSD.code
@@ -157,11 +159,22 @@ class LisTestResultService(
             }
     }
 
+    val serviceGroupCodes = listOf(
+        ServiceGroupCode.XNSH.code,
+        ServiceGroupCode.XNNT.code,
+        ServiceGroupCode.XNHH.code,
+        ServiceGroupCode.XNTBH.code,
+        ServiceGroupCode.XNGPB.code,
+        ServiceGroupCode.XNVS.code,
+        ServiceGroupCode.XNVS_STN.code,
+        ServiceGroupCode.XNVS_NCDD.code,
+        ServiceGroupCode.XNVS_KSD.code
+    )
 
     fun findAllPrescribedServiceReception(
-        registerCode: String, pageable: Pageable
+        sid: String, pageable: Pageable
     ): Page<PrescribedServiceReceptionResponse> {
-        return registerServiceRepository.findAllPrescribedServiceReception(registerCode, pageable)
+        return registerServiceRepository.findAllPrescribedServiceReception(sid, serviceGroupCodes, pageable)
     }
 
     @Transactional
@@ -184,7 +197,7 @@ class LisTestResultService(
     fun searchOtherResult(searchModel: OtherTestResultSearch, pageable: Pageable): Page<OtherResultSearchResponse> {
         if (searchModel.serviceGroupCode?.isEmpty() == true)
             searchModel.serviceGroupCode = listOf(
-                ServiceGroupCode.XNTBH.code, ServiceGroupCode.XNGPB.code,
+                ServiceGroupCode.XNTBH.code, ServiceGroupCode.XNGPB.code, ServiceGroupCode.XNVS.code,
                 ServiceGroupCode.XNVS_KSD.code, ServiceGroupCode.XNVS_NCDD.code,
                 ServiceGroupCode.XNVS_STN.code
             )
@@ -196,6 +209,21 @@ class LisTestResultService(
         pageable: Pageable
     ): Page<TestResultHistorySearchResponse> {
         return lisTestResultRepository.searchTestResultHistory(searchModel, pageable)
+    }
+
+    fun sendOutTest(registerOrderNumber: String) {
+        eventPublisher.publishEvent(OutsourcedTestEventEvent(registerOrderNumber))
+    }
+
+    fun searchCompleteService(
+        searchModel: CompleteServiceSearch,
+        pageable: Pageable
+    ): Page<CompleteServiceSearchResponse> {
+        return lisTestResultRepository.searchCompleteService(searchModel, pageable)
+    }
+
+    fun searchOutService(searchModel: OutServiceSearch, pageable: Pageable): Page<OutServiceSearchResponse> {
+        return lisTestResultRepository.searchOutService(searchModel, pageable)
     }
 
 }

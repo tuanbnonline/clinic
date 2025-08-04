@@ -1,7 +1,9 @@
 package vn.vietlife.outpatientservice.business.lis.entity
 
 import jakarta.persistence.*
+import org.hibernate.annotations.JdbcType
 import org.hibernate.annotations.SQLRestriction
+import org.hibernate.dialect.PostgreSQLEnumJdbcType
 import vn.vietlife.utils.audit.BaseEntity
 import java.time.LocalDateTime
 
@@ -29,6 +31,9 @@ class ServiceResultHeader(
     var description: String? = null,
 
     @Enumerated(EnumType.STRING)
+    @JdbcType(
+        PostgreSQLEnumJdbcType::class
+    )
     var status: ClsServiceResultHeaderStatus? = null,
 
     var note: String? = null,

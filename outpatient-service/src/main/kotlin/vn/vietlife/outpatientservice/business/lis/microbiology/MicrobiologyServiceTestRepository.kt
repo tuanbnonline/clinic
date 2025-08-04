@@ -3,22 +3,24 @@ package vn.vietlife.outpatientservice.business.lis.microbiology
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
+import org.springframework.data.repository.NoRepositoryBean
 import org.springframework.stereotype.Repository
-import vn.vietlife.outpatientservice.business.lis.entity.microbiology.AntibiogramServiceTestResult
-import vn.vietlife.outpatientservice.business.lis.entity.microbiology.AntibiogramServiceTestResultDetail
-import vn.vietlife.outpatientservice.business.lis.entity.microbiology.CultivationServiceTestResult
-import vn.vietlife.outpatientservice.business.lis.entity.microbiology.CultivationServiceTestResultDetail
-import vn.vietlife.outpatientservice.business.lis.entity.microbiology.MicroObservationServiceTestResult
+import vn.vietlife.outpatientservice.business.lis.entity.ServiceTestResult
+import vn.vietlife.outpatientservice.business.lis.entity.microbiology.*
 import java.util.*
 
-@Repository
-interface AntibiogramServiceTestResultRepository : JpaRepository<AntibiogramServiceTestResult, Long> {
+@NoRepositoryBean
+interface MicrobiologyServiceTestResultRepository<T : ServiceTestResult> : JpaRepository<T, Long> {
+    fun findAllByServiceHeaderId(serviceHeaderId: Long): List<T>
     fun findByServiceHeaderIdAndServiceId(
         serviceHeaderId: Long,
         serviceId: Long
-    ): Optional<AntibiogramServiceTestResult>
+    ): Optional<T>
+}
 
-    fun findAllByServiceHeaderId(serviceHeaderId: Long): List<AntibiogramServiceTestResult>
+@Repository
+interface AntibiogramServiceTestResultRepository :
+    MicrobiologyServiceTestResultRepository<AntibiogramServiceTestResult> {
 }
 
 @Repository
@@ -30,18 +32,11 @@ interface AntibiogramServiceTestResultDetailRepository : JpaRepository<Antibiogr
     @Modifying
     @Query("UPDATE AntibiogramServiceTestResultDetail SET isDeleted = TRUE WHERE antibiogramId=:antibiogramId")
     fun softDeleteAllByAntibiogramId(antibiogramId: Long)
-
-
 }
 
 @Repository
-interface CultivationServiceTestResultRepository : JpaRepository<CultivationServiceTestResult, Long> {
-    fun findByServiceHeaderIdAndServiceId(
-        serviceHeaderId: Long,
-        serviceId: Long
-    ): Optional<CultivationServiceTestResult>
-
-    fun findAllByServiceHeaderId(serviceHeaderId: Long): List<CultivationServiceTestResult>
+interface CultivationServiceTestResultRepository :
+    MicrobiologyServiceTestResultRepository<CultivationServiceTestResult> {
 }
 
 @Repository
@@ -59,11 +54,6 @@ interface CultivationServiceTestResultDetailRepository : JpaRepository<Cultivati
 
 
 @Repository
-interface MicroObservationServiceTestResultRepository : JpaRepository<MicroObservationServiceTestResult, Long> {
-    fun findByServiceHeaderIdAndServiceId(
-        serviceHeaderId: Long,
-        serviceId: Long
-    ): Optional<MicroObservationServiceTestResult>
-
-    fun findAllByServiceHeaderId(serviceHeaderId: Long): List<MicroObservationServiceTestResult>
+interface MicroObservationServiceTestResultRepository :
+    MicrobiologyServiceTestResultRepository<MicroObservationServiceTestResult> {
 }

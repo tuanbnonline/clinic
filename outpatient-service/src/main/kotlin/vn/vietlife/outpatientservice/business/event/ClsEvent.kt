@@ -17,3 +17,17 @@ open class ClsPrescribedService(
     var deptOrder: Long? = null,
     var userOrder: Long? = null,
 )
+
+class OutsourcedTestEventEvent(
+    val registerOrderNumber: String
+)
+
+
+class RegisterOrderExecutedEvent(
+    val registerOrderId: Long
+)
+
+class RegisterServiceExecutedEvent(
+    val registerOrderId: Long
+)
+

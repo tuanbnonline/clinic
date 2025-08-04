@@ -1,6 +1,8 @@
 package vn.vietlife.outpatientservice.business.register.entity
 
 import jakarta.persistence.*
+import org.hibernate.annotations.JdbcType
+import org.hibernate.dialect.PostgreSQLEnumJdbcType
 import vn.vietlife.utils.audit.BaseEntity
 
 @Entity
@@ -20,7 +22,13 @@ class RegisterOrderEntity(
     var serviceGroupId: Long? = null,
     var deptOrder: Long? = null,
     var userOrder: Long? = null,
+
+    @Enumerated(EnumType.STRING)
+    @JdbcType(
+        PostgreSQLEnumJdbcType::class
+    )
     var status: RegisterOrderStatus? = null,
+
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,
 ) : BaseEntity() {

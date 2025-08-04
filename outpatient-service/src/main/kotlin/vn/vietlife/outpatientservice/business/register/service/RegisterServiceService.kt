@@ -1,14 +1,18 @@
 package vn.vietlife.outpatientservice.business.register.service
 
+import com.fasterxml.jackson.databind.ObjectMapper
 import jakarta.transaction.Transactional
 import org.modelmapper.ModelMapper
 import org.springframework.context.ApplicationEventPublisher
+import org.springframework.context.event.EventListener
 import org.springframework.data.domain.Pageable
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import vn.vietlife.core.config.I18n
+import vn.vietlife.core.constant.ServiceGroupCode
 import vn.vietlife.outpatientservice.business.event.LisPrescribedService
 import vn.vietlife.outpatientservice.business.event.LisPrescribedServiceEvent
+import vn.vietlife.outpatientservice.business.event.RegisterServiceExecutedEvent
 import vn.vietlife.outpatientservice.business.register.constants.FeeStatus
 import vn.vietlife.outpatientservice.business.register.dto.request.PrescribedService
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
@@ -27,8 +31,10 @@ import vn.vietlife.outpatientservice.business.register.exception.RegisterService
 import vn.vietlife.outpatientservice.business.register.repository.RegisterRepository
 import vn.vietlife.outpatientservice.business.register.repository.RegisterServiceRepository
 import vn.vietlife.utils.RequestUtils
+import vn.vietlife.utils.exception.NotFoundException
 import vn.vietlife.utils.exception.ValidationException
 import vn.vietlife.utils.feign.AdminClient
+import vn.vietlife.utils.feign.LisClient
 import vn.vietlife.utils.feign.dto.response.ServiceFeignResponse
 
 @Service
@@ -40,10 +46,22 @@ class RegisterServiceService(
     private val registerServiceRepository: RegisterServiceRepository,
     private val registerRepository: RegisterRepository,
     private val registerOrderService: RegisterOrderService,
-
+    private val objectMapper: ObjectMapper,
     private val adminClient: AdminClient,
+    private val lisClient: LisClient,
     private val requestUtils: RequestUtils,
 ) {
+
+    @EventListener
+    fun onRegisterServiceExecutedEvent(event: RegisterServiceExecutedEvent) {
+        val registerServices = registerServiceRepository.findAllByRegisterOrderId(event.registerOrderId)
+        registerServices.forEach {
+            it.status = RegisterServiceEntity.RegisterServiceStatus.EXECUTED
+        }
+
+    }
+
+
     fun save(registerServiceEntity: RegisterServiceEntity): RegisterServiceEntity {
         return registerServiceRepository.save(registerServiceEntity)
     }
@@ -76,7 +94,7 @@ class RegisterServiceService(
                     serviceGroupId = service?.serviceGroupId,
                     deptOrder = registerRequest.moreInfo?.deptServiceId,
                     userOrder = registerRequest.moreInfo?.deptServiceId,
-                    status = RegisterOrderEntity.RegisterOrderStatus.CREATED
+                    status = RegisterOrderStatus.CREATED
                 )
             )
         } else null
@@ -150,8 +168,9 @@ class RegisterServiceService(
 
     fun getPrescribedServices(registerId: Long) = registerServiceRepository.findByRegisterId(registerId)
 
-    fun findById(id: Long): RegisterServiceEntity? {
-        return registerServiceRepository.findById(id).orElseThrow()
+    fun findById(id: Long): RegisterServiceEntity {
+        return registerServiceRepository.findById(id)
+            .orElseThrow { NotFoundException("registerService.notFound", "RegisterService not found: $id") }
     }
 
     fun updateLstRegisterService(
@@ -236,12 +255,13 @@ class RegisterServiceService(
 
         val serviceGroupIds =
             services.map { it.serviceGroupId!! }.toSet()
-        val serviceGroupMap = adminClient.searchServiceGroup(serviceGroupIds).run {
+        val serviceGroups = adminClient.searchServiceGroup(serviceGroupIds).run {
             if (status == HttpStatus.OK.value()) this.data.content else throw ValidationException(
                 "serviceGroup.notFound",
                 "serviceGroupIds not found"
             )
-        }.associate { it.id to it.code }
+        }
+        val serviceGroupMap = serviceGroups.associate { it.id to it.code }
 
         if (serviceGroupIds.size != serviceGroupMap.keys.size)
             throw ValidationException("service.notFound", "service.notFound")
@@ -272,27 +292,6 @@ class RegisterServiceService(
                 }
             }.flatMap { it }
 
-//        val prescribedServiceGroupMap = prescribedServices.groupBy { serviceMap[it.serviceId]!!.serviceGroupId }
-//
-//        var registerOrders = prescribedServiceGroupMap.keys.map { serviceGroupId ->
-//            val first = prescribedServiceGroupMap[serviceGroupId]!!.first()
-//            RegisterOrderEntity().apply {
-//                modelMapper.map(first, this)
-//                this@apply.serviceGroupId = serviceMap[first.serviceId]!!.serviceGroupId
-//                siteId = requestUtils.getSiteId()
-//                regNum = register.code
-//                patientId = register.patientId
-//                this@apply.registerId = register.id
-//                this@apply.examId = examId
-//                registerOrderNumber = registerOrderService.generateServiceDocNum(
-//                    serviceGroupMap[first.serviceId] ?: "", register
-//                )
-//                serviceTypeId = first.serviceTypeId
-//                deptOrder = first.deptOrder
-//                userOrder = first.userOrder
-//                status = RegisterOrderStatus.CREATED
-//            }
-//        }
         registerOrders = registerOrderService.saveAll(registerOrders)
 
         val registerOrderByServiceGroupMap =
@@ -312,6 +311,9 @@ class RegisterServiceService(
                         " not found registerOrder in service.serviceGroupId"
                     )
             it.apply {
+                this.registerId = register.id
+                regNum = register.code
+                patientId = register.patientId
                 serviceGroupId = service.serviceGroupId
                 registerOrderId = registerOrder.id
                 registerOrderNumber = registerOrder.registerOrderNumber
@@ -321,13 +323,43 @@ class RegisterServiceService(
 
         registerServices = registerServiceRepository.saveAll(registerServices)
 
-        //CLS
 
+        //Gui toi Lis service API
+        try {
+            val serviceGroupCodes =
+                listOf(
+                    ServiceGroupCode.XNSH.code,
+                    ServiceGroupCode.XNHH.code,
+                    ServiceGroupCode.XNNT.code
+                )
+            val _2LisServices = registerServices.filter {
+                serviceMap[it.serviceId]!!.isLis == true && serviceGroupMap[it.serviceGroupId!!] in serviceGroupCodes
+            }.map {
+
+                 objectMapper.convertValue(it, RegisterServiceEntity::class.java).apply {
+                    id = null
+                }
+            }
+            val registerOrderMap = registerOrders.associateBy { it.id }
+            val _2LisOrders = _2LisServices.map {
+                objectMapper.convertValue(registerOrderMap[it.registerOrderId], RegisterOrderEntity::class.java).apply {
+                    id = null
+                }
+            }
+            val dto = mapOf<String, Any>("orders" to _2LisOrders, "orderDetails" to _2LisServices)
+            lisClient.createOrderAndService(dto)
+        } catch (e: Exception) {
+            //DAM bao LIS service loi ko anh hưởng tới hệ thống
+        }
+
+
+        //CLS
         registerServices.filter {
             serviceMap[it.serviceId]!!.isLis == true
-        }.map { service ->
-            modelMapper.map(service, LisPrescribedService::class.java).apply {
-                serviceGroupCode = serviceGroupMap[service.serviceGroupId]
+        }.map { registerService ->
+            modelMapper.map(registerService, LisPrescribedService::class.java).apply {
+                serviceGroupCode = serviceGroupMap[registerService.serviceGroupId]
+                testParameter = serviceMap[registerService.serviceId]?.testParameter!!
             }
         }.let {
             eventPublisher.publishEvent(LisPrescribedServiceEvent(it))

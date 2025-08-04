@@ -38,7 +38,7 @@ class HBUServiceTestResultService(
         )
         modelMapper.map(param, serviceResultHeader)
         serviceResultHeader.status = ClsServiceResultHeaderStatus.DRAFT
-        val serviceTestResultParams = param.HBUServiceTestResults?.flatMap {
+        val serviceTestResultParams = param.serviceTestResults?.flatMap {
             if (it.serviceParameters == null)
                 listOf(it)
             else it.serviceParameters!!
@@ -93,7 +93,7 @@ class HBUServiceTestResultService(
                 modelMapper.map(it, this)
             }
         }
-        dto.HBUServiceTestResults = testResultMap.keys.map { key ->
+        dto.serviceTestResults = testResultMap.keys.map { key ->
             if (key.testParameter == false)
                 key
             else {

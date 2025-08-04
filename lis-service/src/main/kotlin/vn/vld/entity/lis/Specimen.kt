@@ -9,13 +9,13 @@ enum class LisSpecimenStatus {
 }
 
 @Entity
-@Table(name = "lis_specimen")
-class LisSpecimen(
+@Table(name = "specimen")
+class Specimen(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,
 
-    var code: String? = null,
+    var sid: String? = null,
 
     var orderId: Long? = null,
 

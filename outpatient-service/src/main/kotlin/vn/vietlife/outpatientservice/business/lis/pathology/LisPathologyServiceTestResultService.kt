@@ -1,6 +1,7 @@
 package vn.vietlife.outpatientservice.business.lis.pathology
 
 import org.modelmapper.ModelMapper
+import org.springframework.context.ApplicationEventPublisher
 import org.springframework.context.event.EventListener
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
@@ -8,6 +9,8 @@ import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.core.constant.ServiceGroupCode
 import vn.vietlife.outpatientservice.business.event.PathologyPrescribedServiceEvent
+import vn.vietlife.outpatientservice.business.event.RegisterOrderExecutedEvent
+import vn.vietlife.outpatientservice.business.event.RegisterServiceExecutedEvent
 import vn.vietlife.outpatientservice.business.lis.LisServiceResultHeaderService
 import vn.vietlife.outpatientservice.business.lis.LisSpecimenService
 import vn.vietlife.outpatientservice.business.lis.entity.ClsServiceResultHeaderStatus
@@ -25,7 +28,8 @@ class LisPathologyServiceTestResultService(
     val lisServiceResultHeaderService: LisServiceResultHeaderService,
     val lisPathologyServiceTestResultRepository: LisPathologyServiceTestResultRepository,
     val modelMapper: ModelMapper,
-    private val adminClient: AdminClient
+    private val adminClient: AdminClient,
+    val eventPublisher: ApplicationEventPublisher
 ) {
     @EventListener
     fun onPathologyServicePrescribedEvent(event: PathologyPrescribedServiceEvent) {
@@ -148,7 +152,7 @@ class LisPathologyServiceTestResultService(
     }
 
     @Transactional
-    fun deliveryResult(registerOrderNumber: String): LisPathologyServiceTestResultResponse {
+    fun deliveryResult(registerOrderNumber: String) {
         validationByRegisterOrderNumber(registerOrderNumber)
 
         val serviceResultHeader = lisServiceResultHeaderService.findByRegisterOrderNumber(
@@ -160,7 +164,8 @@ class LisPathologyServiceTestResultService(
             throw OperationException("service.allConfirmed", "All service of register not confirmed")
         }
         serviceResultHeader.status = ClsServiceResultHeaderStatus.COMPLETE
-        return LisPathologyServiceTestResultResponse()
+        eventPublisher.publishEvent(RegisterOrderExecutedEvent(serviceResultHeader.registerOrderId!!))
+        eventPublisher.publishEvent(RegisterServiceExecutedEvent(serviceResultHeader.registerOrderId!!))
     }
 
 
