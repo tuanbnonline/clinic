@@ -61,7 +61,7 @@ class GatewayConfig {
                 r.path("/file-service/**")
                     .filters { f -> f.stripPrefix(1) }
                     .uri("lb://file-service")
-
+            }
             .route(
                 "mobile-api-service"
             ) { r: PredicateSpec ->
