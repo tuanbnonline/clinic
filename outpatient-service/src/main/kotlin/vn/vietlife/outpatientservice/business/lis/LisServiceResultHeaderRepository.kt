@@ -5,8 +5,8 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
-import vn.vietlife.outpatientservice.business.lis.lis_test_result.OtherResultSearchResponse
-import vn.vietlife.outpatientservice.business.lis.lis_test_result.OtherTestResultSearch
+import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.OtherResultSearchResponse
+import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.OtherTestResultSearch
 import vn.vietlife.outpatientservice.business.lis.entity.ServiceResultHeader
 import java.util.*
 

@@ -5,11 +5,11 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
-import vn.vietlife.outpatientservice.business.lis.lis_test_result.SpecimenReceptionResponse
+import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.SpecimenReceptionResponse
 import vn.vietlife.outpatientservice.business.lis.hematology_biochemistry_urinalysis.HBUTestResultSearch
 import vn.vietlife.outpatientservice.business.lis.hematology_biochemistry_urinalysis.TestResultSearchResponse
-import vn.vietlife.outpatientservice.business.lis.lis_test_result.WaitingTestSearchResponse
-import vn.vietlife.outpatientservice.business.lis.lis_test_result.WaitingTestSearch
+import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.WaitingTestSearchResponse
+import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.WaitingTestSearch
 import vn.vietlife.outpatientservice.business.lis.entity.Specimen
 import java.util.Optional
 

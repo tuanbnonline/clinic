@@ -17,10 +17,12 @@ import vn.vietlife.outpatientservice.business.lis.entity.ClsServiceResultHeaderS
 import vn.vietlife.outpatientservice.business.lis.entity.PathologyServiceTestResult
 import vn.vietlife.outpatientservice.business.lis.entity.ServiceResultTestStatus
 import vn.vietlife.outpatientservice.business.register.exception.ServiceResultHeaderNotFoundException
+import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.NotFoundException
 import vn.vietlife.utils.exception.OperationException
 import vn.vietlife.utils.exception.ValidationException
 import vn.vietlife.utils.feign.AdminClient
+import java.time.LocalDateTime
 
 @Service
 class LisPathologyServiceTestResultService(
@@ -29,7 +31,8 @@ class LisPathologyServiceTestResultService(
     val lisPathologyServiceTestResultRepository: LisPathologyServiceTestResultRepository,
     val modelMapper: ModelMapper,
     private val adminClient: AdminClient,
-    val eventPublisher: ApplicationEventPublisher
+    val eventPublisher: ApplicationEventPublisher,
+    val requestUtils: RequestUtils
 ) {
     @EventListener
     fun onPathologyServicePrescribedEvent(event: PathologyPrescribedServiceEvent) {
@@ -164,6 +167,8 @@ class LisPathologyServiceTestResultService(
             throw OperationException("service.allConfirmed", "All service of register not confirmed")
         }
         serviceResultHeader.status = ClsServiceResultHeaderStatus.COMPLETE
+        serviceResultHeader.signedBy = requestUtils.getUserId()
+        serviceResultHeader.signedAt = LocalDateTime.now()
         eventPublisher.publishEvent(RegisterOrderExecutedEvent(serviceResultHeader.registerOrderId!!))
         eventPublisher.publishEvent(RegisterServiceExecutedEvent(serviceResultHeader.registerOrderId!!))
     }

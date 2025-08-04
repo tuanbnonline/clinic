@@ -1,4 +1,4 @@
-package vn.vietlife.outpatientservice.business.lis.lis_test_result
+package vn.vietlife.outpatientservice.business.lis.lis_test_result.dto
 
 import java.time.LocalDateTime
 

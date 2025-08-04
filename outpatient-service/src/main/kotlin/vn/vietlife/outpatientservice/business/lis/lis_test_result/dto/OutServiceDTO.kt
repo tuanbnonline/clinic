@@ -1,4 +1,4 @@
-package vn.vietlife.outpatientservice.business.lis.lis_test_result
+package vn.vietlife.outpatientservice.business.lis.lis_test_result.dto
 
 import org.springframework.web.multipart.MultipartFile
 import java.time.LocalDate
@@ -73,6 +73,10 @@ class ReportedOutServiceResponse(
 
 
 //Tra KQ
+class DeliveryOutService(
+    var signedBy: Long? = null,
+)
+
 class DeliveryOutServiceResponse(
     var signedAt: LocalDateTime? = null,
 )
