@@ -13,11 +13,14 @@ interface UserDeptRepository : ICategoryRepository<UserDept> {
 
     @Query(
         """
-        select new vn.vietlife.adminservice.business.category.dto.response.UserDeptDTO(c,u.name,d.name)
+        select new vn.vietlife.adminservice.business.category.dto.response.UserDeptDTO(c,'',d.name)
         from UserDept c
-            left join User u on c.userId = u.id and u.isDeleted = false and u.isActive = true
             left join Department d on c.deptId = d.id and d.isDeleted = false and d.isActive = true
     """
     )
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<UserDeptDTO>
+
+    fun findByUserId(userId: Long): List<UserDept>
+
+    fun deleteByUserIdAndSiteId(userId: Long, siteId: Long)
 }

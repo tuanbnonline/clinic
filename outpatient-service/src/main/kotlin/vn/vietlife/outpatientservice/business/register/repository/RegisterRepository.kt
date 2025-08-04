@@ -5,13 +5,18 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.outpatientservice.business.examination.dto.response.projecttion.FeeHistoryProjection
+import vn.vietlife.outpatientservice.business.register.constants.ExaminationDocType
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterSearchModel
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterVitalSignSearch
 import vn.vietlife.outpatientservice.business.register.dto.response.IOutpatientVisit
 import vn.vietlife.outpatientservice.business.register.dto.response.RegisterCategoryResponse
 import vn.vietlife.outpatientservice.business.register.dto.response.RegisterProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.RegisterVitalSignResponse
+import vn.vietlife.outpatientservice.business.register.dto.response.projection.RegisterHistoryProjection
+import vn.vietlife.outpatientservice.business.register.dto.response.projection.RegisterStandaloneServiceProjection
+import vn.vietlife.outpatientservice.business.register.dto.response.projection.SummaryPatientProjection
 import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
+import vn.vietlife.utils.constant.FeeStatus
 
 
 interface RegisterRepository : JpaRepository<RegisterEntity, Long> {
@@ -20,26 +25,69 @@ interface RegisterRepository : JpaRepository<RegisterEntity, Long> {
         """
         select 
             r.id as id,
-            r.code as registerCode,
             p.code as patientCode,
+            r.code as registerCode,
             p.full_name as fullName,
-            c.name as gender,
             p.date_of_birth as dateOfBirth,
+            c.name as gender,
+            p.phone_number as phoneNumber,
+            r.created_at as createdAt,
             r.register_date as registerDate,
             p.address as address,
             p.full_address as fullAddress,
-            r.created_by as createdBy
+            r.request_type as requestType,
+            requestType.name as requestTypeName,
+            ex.doctor_id as doctorId,
+            doctor.name as doctorName,
+            ex.dept_id as deptId,
+            dept.name as deptName,
+            r.created_by as createdBy,
+            createdBy.name as createdByName,
+            r.register_note as note,
+            exists(select f.id
+                from hms.hms_fee f 
+                where f.register_id = r.id and f.is_active = true and f.is_deleted = false
+                and f.fee_status = :feeStatus
+            ) as  isUnpaid
         from hms.his_register r
             join hms.his_patient p on r.patient_id = p.id
             left join system.sys_category c on p.gender = c.id and c.is_deleted = false and c.is_active = true
+            left join system.sys_category requestType on r.request_type = requestType.id and requestType.is_deleted = false and requestType.is_active = true
+            left join hms.his_exam ex on ex.register_id = r.id and ex.is_deleted = false and ex.is_active = true and ex.exam_doc_type = :examDocType
+            left join system.sys_employee doctor on ex.doctor_id = doctor.id and doctor.is_deleted = false and doctor.is_active = true 
+            left join system.sys_department dept on ex.dept_id = dept.id and dept.is_deleted = false and dept.is_active = true 
+            left join system.sys_employee createdBy on r.created_by = createdBy.id and createdBy.is_deleted = false and createdBy.is_active = true
         where 
             (coalesce(:#{#searchModel.fullName},null) is null or lower(p.full_name) like concat('%',lower(:#{#searchModel.fullName}),'%') )
         and (coalesce(:#{#searchModel.registerCode},null) is null or lower(r.code) like concat('%',lower(:#{#searchModel.registerCode}),'%') )
         and (coalesce(:#{#searchModel.patientCode},null) is null or lower(p.code) like concat('%',lower(:#{#searchModel.patientCode}),'%') )
-        and (coalesce(:#{#searchModel.dateOfBirth},null) is null or p.date_of_birth = :#{#searchModel.dateOfBirth} )
+        and (coalesce(:#{#searchModel.fromDateOfBirth},null) is null or p.date_of_birth >= :#{#searchModel.fromDateOfBirth} )
+        and (coalesce(:#{#searchModel.toDateOfBirth},null) is null or p.date_of_birth <= :#{#searchModel.toDateOfBirth} )
         and (coalesce(:#{#searchModel.gender},null) is null or p.gender = :#{#searchModel.gender} )
         and (coalesce(:#{#searchModel.phoneNumber},null) is null or lower(p.phone_number) like concat('%',lower(:#{#searchModel.phoneNumber}),'%')  )
-        and (coalesce(:#{#searchModel.createdBy},null) is null or r.create_by = :#{#searchModel.createdBy} )
+        and (coalesce(:#{#searchModel.createdBy},null) is null or r.created_by = :#{#searchModel.createdBy} )
+        and (coalesce(:#{#searchModel.requestType},null) is null or r.request_type = :#{#searchModel.requestType} )
+        and (coalesce(:#{#searchModel.registerDateFromDate},null) is null or r.register_date >= :#{#searchModel.registerDateFromDate} )
+        and (coalesce(:#{#searchModel.registerDateToDate},null) is null or r.register_date <= :#{#searchModel.registerDateToDate} )
+        and (coalesce(:#{#searchModel.statusId},null) is null or r.status = :#{#searchModel.statusId} )
+        and r.is_deleted = false
+        and r.is_active = true
+        and p.is_deleted = false
+        and p.is_active = true
+    """,
+        countQuery = """
+        select count(1)
+        from hms.his_register r
+            join hms.his_patient p on r.patient_id = p.id
+        where 
+            (coalesce(:#{#searchModel.fullName},null) is null or lower(p.full_name) like concat('%',lower(:#{#searchModel.fullName}),'%') )
+        and (coalesce(:#{#searchModel.registerCode},null) is null or lower(r.code) like concat('%',lower(:#{#searchModel.registerCode}),'%') )
+        and (coalesce(:#{#searchModel.patientCode},null) is null or lower(p.code) like concat('%',lower(:#{#searchModel.patientCode}),'%') )
+        and (coalesce(:#{#searchModel.fromDateOfBirth},null) is null or p.date_of_birth >= :#{#searchModel.fromDateOfBirth} )
+        and (coalesce(:#{#searchModel.toDateOfBirth},null) is null or p.date_of_birth <= :#{#searchModel.toDateOfBirth} )
+        and (coalesce(:#{#searchModel.gender},null) is null or p.gender = :#{#searchModel.gender} )
+        and (coalesce(:#{#searchModel.phoneNumber},null) is null or lower(p.phone_number) like concat('%',lower(:#{#searchModel.phoneNumber}),'%')  )
+        and (coalesce(:#{#searchModel.createdBy},null) is null or r.created_by = :#{#searchModel.createdBy} )
         and (coalesce(:#{#searchModel.requestType},null) is null or r.request_type = :#{#searchModel.requestType} )
         and (coalesce(:#{#searchModel.registerDateFromDate},null) is null or r.register_date >= :#{#searchModel.registerDateFromDate} )
         and (coalesce(:#{#searchModel.registerDateToDate},null) is null or r.register_date <= :#{#searchModel.registerDateToDate} )
@@ -52,7 +100,9 @@ interface RegisterRepository : JpaRepository<RegisterEntity, Long> {
     )
     fun search(
         searchModel: RegisterSearchModel,
-        pageable: Pageable
+        pageable: Pageable,
+        examDocType: ExaminationDocType = ExaminationDocType.PRIMARY,
+        feeStatus: FeeStatus = FeeStatus.UNPAID,
     ): Page<RegisterProjection>
 
     fun findByCodeLikeIgnoreCaseAndIsDeletedFalseAndIsActiveTrue(code: String): List<RegisterCategoryResponse>
@@ -84,7 +134,7 @@ interface RegisterRepository : JpaRepository<RegisterEntity, Long> {
                ''              AS serviceName,
                0               AS doctorId,
                ''              AS doctorName,
-               r.create_at     AS createdAt,
+               r.created_at     AS createdAt,
                r.register_type AS registerType
         FROM hms.his_register r
                  LEFT JOIN hms.his_patient p ON r.patient_id = p.id
@@ -164,4 +214,92 @@ interface RegisterRepository : JpaRepository<RegisterEntity, Long> {
         searchParam: RegisterVitalSignSearch,
         pageable: Pageable
     ): Page<RegisterVitalSignResponse>
+
+    @Query(
+        """
+        SELECT 
+               p.id                   AS patientId,
+               p.code                 AS pid,
+               r.id                   AS registerId,
+               r.code                 AS registerCode,
+               r.register_type        AS registerType,
+               p.full_name            AS fullName,
+               p.date_of_birth        AS dateOfBirth,
+               p.gender               AS genderId,
+               gender.name            AS genderName,
+               p.phone_number         AS phoneNumber,
+               p.full_address         AS address,
+               r.resource_visit       AS resourceVisitId,
+               resourceVisit.name     AS resourceVisitName,
+               r.resource_user        AS resourceUserId,
+               resourceUser.full_name AS resourceUserName,
+               r.register_date        AS registerDate
+        FROM hms.his_register r
+                 LEFT JOIN hms.his_patient p ON p.id = r.patient_id AND p.is_deleted = false AND p.is_active = true
+                 LEFT JOIN system.sys_category gender
+                           ON gender.id = p.gender AND gender.is_deleted = false AND gender.is_active = true
+                 LEFT JOIN system.sys_category resourceVisit
+                           ON resourceVisit.id = r.resource_visit AND resourceVisit.is_deleted = false AND
+                              resourceVisit.is_active = true
+                 LEFT JOIN system.sys_employee resourceUser
+                           ON resourceUser.id = r.resource_user AND resourceUser.is_deleted = false AND
+                              resourceUser.is_active = true
+        WHERE r.code = :registerCode
+          AND r.is_deleted = false
+          AND r.is_active = true
+    """, nativeQuery = true
+    )
+    fun findRegisterStandaloneService(registerCode: String): RegisterStandaloneServiceProjection?
+
+    @Query(
+        """
+        with totalPayment as(
+            select f.register_id as registerId, sum(coalesce(f.fee_payment,0)) as totalPay
+            from hms_fee f 
+            where f.is_deleted = false and f.is_active = true
+            and f.is_cancel = false and f.is_refund = false
+            group by f.register_id
+        )    
+            
+        select re.*,
+            dept.name as deptName,
+            doctor.full_name as doctorName,
+            ec.treatment_conclusion as treatmentConclusion,
+            ec.appointment_date as appointmentDate,
+            tp.totalPay as totalPay
+        from his_register re
+            left join his_exam ex on re.id = ex.register_id and ex.is_deleted = false and ex.is_active = true and ex.exam_doc_type = :examDocType
+            left join his_exam_conclusion ec on ec.exam_id = ex.id
+            left join system.sys_employee doctor on ex.doctor_id = doctor.id and doctor.is_deleted = false and doctor.is_active = true 
+            left join system.sys_department dept on ex.dept_id = dept.id and dept.is_deleted = false and dept.is_active = true
+            left join totalPayment tp on tp.registerId = re.id 
+        where re.patient_id = :patientId
+        and re.is_deleted = false and re.is_active = true
+    """, countQuery = """
+        select count(1)
+        from his_register re
+        where re.patient_id = :patientId
+        and re.is_deleted = false and re.is_active = true
+    """, nativeQuery = true
+    )
+    fun getAllRegisterByPatientId(
+        patientId: Long, pageable: Pageable,
+        examDocType: ExaminationDocType = ExaminationDocType.PRIMARY,
+        feeStatus: FeeStatus = FeeStatus.UNPAID,
+    ): Page<RegisterHistoryProjection>
+
+    @Query(
+        """
+        select 
+         4000033200  as totalPaymentOfServiceCombo,
+         345345345  as totalPaymentOfOutServiceCombo,
+         345345345  as totalPaymentOfPrescription,
+         234234234  as totalPaymentOfRetailPres,
+         4 as numberOfOutPatient,
+         2  as numberOfInPatient,
+         9  as totalPrescription,
+         10  as totalRetailPres
+    """, nativeQuery = true
+    )
+    fun getSummaryByPatientId(patientId: Long): SummaryPatientProjection
 }

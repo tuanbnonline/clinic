@@ -6,10 +6,11 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
+import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.CategoryGroupCode
 import vn.vietlife.core.constant.StockDocPurpose
-import vn.vietlife.pharmaservice.business.pharma.constant.PresType
-import vn.vietlife.pharmaservice.business.pharma.constant.StockDocumentStatus
+import vn.vietlife.pharmaservice.business.constant.PresType
+import vn.vietlife.pharmaservice.business.constant.StockDocumentStatus
 import vn.vietlife.pharmaservice.business.pharma.dto.request.*
 import vn.vietlife.pharmaservice.business.pharma.dto.response.StockDocumentPatientDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.response.StockDocumentPresDTO
@@ -22,10 +23,12 @@ import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentPatient
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentPres
 import vn.vietlife.pharmaservice.business.pharma.exception.StockDocumentPresNotFoundException
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentPresRepository
+import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentRepository
 import vn.vietlife.utils.feign.AdminClient
 import vn.vietlife.utils.feign.OutpatientClient
 import vn.vietlife.utils.feign.dto.request.CategorySearchModel
 import vn.vietlife.utils.feign.dto.request.CreatePatientDTO
+import vn.vietlife.utils.feign.dto.response.PatientFeignResponse
 import vn.vietlife.utils.string.generateRandomString
 import java.math.BigDecimal
 
@@ -33,19 +36,27 @@ import java.math.BigDecimal
 @Transactional
 class StockDocumentPresService(
     private val stockDocumentPresRepository: StockDocumentPresRepository,
-    private val outPatientClient: OutpatientClient,
-    private val modelMapper: ModelMapper,
+    override val stockDocumentRepository: StockDocumentRepository,
+    val outPatientClient: OutpatientClient,
+    override val modelMapper: ModelMapper,
     private val stockDocumentService: StockDocumentService,
     private val stockDocumentDetailService: StockDocumentDetailService,
     private val stockDocumentPatientService: StockDocumentPatientService,
     private val storageStockBookingService: StorageStockBookingService,
+    protected val bookingDetailService: StorageStockBookingDetailService,
     private val adminClient: AdminClient,
+    override val i18n: I18n,
+) : StockDocumentService(
+    i18n = i18n,
+    modelMapper = modelMapper,
+    stockDocumentRepository = stockDocumentRepository,
+    outpatientClient = outPatientClient
 ) {
     fun search(search: SearchStockDocumentPresDTO, pageable: Pageable): Page<StockDocumentPres> {
         return stockDocumentPresRepository.search(search, pageable)
     }
 
-    fun getById(id: Long): StockDocumentPresDTO {
+    fun getPresById(id: Long): StockDocumentPresDTO {
         return StockDocumentPresDTO(
             stockDocumentPresRepository.findById(id)
                 .orElseThrow { StockDocumentPresNotFoundException("notFound", "StockDocumentNotFound") }
@@ -63,13 +74,13 @@ class StockDocumentPresService(
         )
     }
 
-    fun delete(id: Long): Long {
+    override fun delete(id: Long): Long {
         throw RuntimeException("Can not do this")
     }
 
     fun searchPending(
         search: SearchStockDocumentPresDTO,
-        pageable: Pageable
+        pageable: Pageable,
     ): Page<StockDocumentPresPendingProjection> {
         return stockDocumentPresRepository.searchPending(search, pageable = pageable)
     }
@@ -102,7 +113,7 @@ class StockDocumentPresService(
         )
         val patientRs = outPatientClient.createPatient(patient).data!!
         //Luu stock document
-        return stockDocumentService.create(
+        return stockDocumentService.save(
             modelMapper.map(model, StockDocument::class.java).apply {
                 this.customerId = patientRs.id
                 code = "TEMP_" + generateRandomString(5)
@@ -165,7 +176,7 @@ class StockDocumentPresService(
     fun getByIdDetail(id: Long, type: PresType): StockDocumentPresDetailDTO {
         return when (type) {
             PresType.RETAIL -> {
-                stockDocumentService.getStockDocumentPresDetailById(id)
+                getStockDocumentPresDetailById(id)
             }
         }
     }
@@ -186,17 +197,73 @@ class StockDocumentPresService(
 
     fun searchDispense(
         search: SearchStockDocumentPresDTO,
-        pageable: Pageable
+        pageable: Pageable,
     ): Page<StockDocumentPresPendingProjection> {
         return stockDocumentPresRepository.searchDispense(search, pageable)
     }
 
     fun searchDeclined(
         search: SearchStockDocumentPresDTO,
-        pageable: Pageable
+        pageable: Pageable,
     ): Page<StockDocumentPresPendingProjection> {
         return stockDocumentPresRepository.searchDeclined(search, pageable)
     }
 
+    fun getStockDocumentPresDetailById(psdId: Long): StockDocumentPresDetailDTO {
+        val rs = StockDocumentPresDetailDTO(
+            psdId = psdId,
+        )
+        getById(psdId).run {
+            val patientInfo = getPatientInfo(this.customerId!!)
+            rs.presCode = this.code
+            rs.approverId = this.approverId
+            rs.approverName = this.approverName
+            rs.patientId = this.customerId
+            rs.patientName = this.customerName
+            rs.patientDob = this.customerDob
+            rs.patientAdmAddressId = this.customerAddId
+            rs.patientAddress = this.customerAddText
+            rs.patientFullAddress = this.customerFulladd
+            rs.genderId = this.customerGender
+            rs.patientPhoneNumber = this.customerPhone
+            rs.pid = patientInfo?.code
+        }
+        rs.stockDocumentPatients = stockDocumentPatientService.getStockDocumentPatientsByPsdId(psdId)
+        return rs
+    }
+
+    fun declined(body: ExportPresRequestDTO): StockDocument {
+        return when (body.type) {
+            PresType.RETAIL -> getById(body.psdId).run {
+                isReceived = false
+                bookingDetailService.restoreBookingByPatientDeclined(body.psdId)
+                stockDocumentRepository.save(this)
+            }
+        }
+    }
+
+    fun unDeclined(body: ExportPresRequestDTO): StockDocument {
+        return when (body.type) {
+            PresType.RETAIL -> getById(body.psdId).run {
+                isReceived = true
+                stockDocumentRepository.save(this)
+            }
+        }
+    }
+
+    fun export(body: ExportPresRequestDTO): StockDocument {
+        // Đổi trạng thái stock document
+        //Tru di trong bang stock quantity
+        return when (body.type) {
+            PresType.RETAIL -> getById(body.psdId).run {
+                status = StockDocumentStatus.EXPORTED
+                stockDocumentRepository.save(this)
+            }
+        }
+    }
+
+    private fun getPatientInfo(patientId: Long): PatientFeignResponse? {
+        return outpatientClient.getById(patientId).data
+    }
 
 }

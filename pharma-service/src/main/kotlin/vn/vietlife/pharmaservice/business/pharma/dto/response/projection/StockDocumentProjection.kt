@@ -1,10 +1,11 @@
 package vn.vietlife.pharmaservice.business.pharma.dto.response.projection
 
-import vn.vietlife.pharmaservice.business.pharma.constant.StockDocumentStatus
+import com.fasterxml.jackson.annotation.JsonInclude
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalDateTime
 
+@JsonInclude(JsonInclude.Include.NON_NULL)
 interface StockDocumentProjection {
     fun getId(): Long?
     fun getCode(): String?
@@ -12,7 +13,11 @@ interface StockDocumentProjection {
     fun getDate(): LocalDate?
     fun getType(): Short?
     fun getPurposeId(): Long?
+    fun getPurposeName(): String?
+    fun getPharmaTypeId(): Long?
+    fun getPharmaTypeName(): String?
     fun getStorageOutId(): Long?
+    fun getStorageOutName(): String?
     fun getDeliveryPersonId(): Long?
     fun getDeliveryPerson(): String?
     fun getStorageInId(): Long?
@@ -37,6 +42,7 @@ interface StockDocumentProjection {
     fun getPrimaryStockDocument(): String?
     fun getPrimaryStockDocumentDate(): LocalDate?
     fun getSupplierId(): Long?
+    fun getSupplierName(): String?
     fun getPaymentMethodId(): Long?
     fun getPharmaResourceId(): Long?
     fun getPatientId(): Long?
@@ -51,15 +57,20 @@ interface StockDocumentProjection {
     fun getCustomerAddId(): Long?
     fun getCustomerAddText(): String?
     fun getCustomerFulladd(): String?
-    fun getStatus(): StockDocumentStatus?
+    fun getStatus(): Int?
     fun getIsReceived(): Boolean?
-    fun getPharmaRequisition(): Long?
+    fun getStockDocumentRef(): Long?
     fun getNote(): String?
+    fun getStockOutRequests(): Boolean?
+    fun getStockOutForecasts(): Boolean?
     fun getIsActive(): Boolean?
     fun getIsDeleted(): Boolean?
     fun getCreatedAt(): LocalDateTime?
     fun getCreatedBy(): String?
     fun getLastUpdatedAt(): LocalDateTime?
     fun getLastUpdateBy(): String?
-
+    fun getNumberOfGoods(): Int?
+    fun getTotalPriceCost(): BigDecimal?
+    fun getTotalCostValue(): BigDecimal?
+    fun getTotalPayment(): BigDecimal?
 }

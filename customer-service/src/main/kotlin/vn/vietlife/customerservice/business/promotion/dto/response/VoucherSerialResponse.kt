@@ -29,8 +29,5 @@ data class VoucherSerialResponse(
         customerId = voucherSerial.customerId,
         refDoc = voucherSerial.refDoc,
         date = voucherSerial.date,
-        docNum = voucher.docNum,
-        issuedDate = voucher.issuedDate,
-        voucherVersion = voucher.version,
     )
 }

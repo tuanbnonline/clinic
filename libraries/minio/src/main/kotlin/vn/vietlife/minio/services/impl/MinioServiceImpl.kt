@@ -11,7 +11,7 @@ import java.io.ByteArrayInputStream
 import java.io.File
 import java.util.*
 
-@Service
+//@Service
 class MinioServiceImpl @Autowired constructor(
     config: MinioClientProperties
 ) : MinioService {

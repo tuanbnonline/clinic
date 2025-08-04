@@ -10,11 +10,20 @@ class BaseCategory(
     val orderNum: Int? = null,
     val parentId: Long? = null,
 
+    val siteId: Long? = null,
+
     //Category
     val groupId: Long? = null,
 
     //Service
     val serviceGroupId: Long? = null,
+
+    //Menu
+    val icon: String? = null,
+    val path: String? = null,
+    val treePath: String? = null,
+    val component: String? = null,
+    val menuGroupId: Long? = null,
 ) {
     constructor(category: Category) : this(
         id = category.id,

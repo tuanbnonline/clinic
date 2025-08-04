@@ -23,6 +23,20 @@ services:
     networks:
       - microservice-net
 
+  auth-service:
+    build:
+      context: .
+      dockerfile: auth-service/Dockerfile
+    container_name: auth-service
+    ports:
+      - "8900:8900"
+    depends_on:
+      - eureka-server
+    environment:
+      - eureka.client.serviceUrl.defaultZone=http://eureka-server:8761/eureka/
+    networks:
+      - microservice-net
+
   admin-service:
     build:
       context: .

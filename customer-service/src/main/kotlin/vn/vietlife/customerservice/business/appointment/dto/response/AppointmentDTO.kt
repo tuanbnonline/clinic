@@ -1,6 +1,6 @@
 package vn.vietlife.customerservice.business.appointment.dto.response
 
-import vn.vietlife.customerservice.business.appointment.dto.response.projection.AppointmentProjectionDTO
+import vn.vietlife.customerservice.business.appointment.dto.response.projection.AppointmentProjection
 import vn.vietlife.customerservice.business.appointment.entity.Appointment
 import vn.vietlife.customerservice.business.appointment.entity.AppointmentStatus
 import java.io.Serializable
@@ -12,9 +12,9 @@ import java.time.LocalDateTime
  */
 data class AppointmentDTO(
     var createdAt: LocalDateTime? = null,
-    var createdBy: String? = null,
+    var createdBy: Long? = null,
     var lastUpdatedAt: LocalDateTime? = null,
-    var lastUpdateBy: String? = null,
+    var lastUpdatedBy: Long? = null,
     var id: Long? = null,
     var empReceivedId: Long? = null,
     var empReceivedName: String? = null,
@@ -50,7 +50,7 @@ data class AppointmentDTO(
         createdAt = apm.createdAt,
         createdBy = apm.createdBy,
         lastUpdatedAt = apm.lastUpdatedAt,
-        lastUpdateBy = apm.lastUpdatedBy,
+        lastUpdatedBy = apm.lastUpdatedBy,
         id = apm.id,
         empReceivedId = apm.empReceivedId,
         resourceId = apm.resourceId,
@@ -78,11 +78,11 @@ data class AppointmentDTO(
         isDeleted = apm.isDeleted,
     )
 
-    constructor(projection: AppointmentProjectionDTO) : this(
+    constructor(projection: AppointmentProjection) : this(
         createdAt = projection.getCreatedAt(),
         createdBy = projection.getCreatedBy(),
-        lastUpdatedAt = projection.getLastUpdateAt(),
-        lastUpdateBy = projection.getLastUpdateBy(),
+        lastUpdatedAt = projection.getLastUpdatedAt(),
+        lastUpdatedBy = projection.getLastUpdatedBy(),
         id = projection.getId(),
         empReceivedId = projection.getEmpReceivedId(),
         resourceId = projection.getResourceId(),

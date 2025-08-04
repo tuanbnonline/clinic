@@ -1,0 +1,71 @@
+package vn.vietlife.pharmaservice.business.pharma.dto.request.stockReturn
+
+import jakarta.validation.constraints.Min
+import org.jetbrains.annotations.NotNull
+import vn.vietlife.pharmaservice.business.constant.StockDocumentStatus
+import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
+import java.math.BigDecimal
+import java.time.LocalDate
+
+data class StockReturnDetailRequest(
+    var date: LocalDate? = LocalDate.now(),
+    var purposeId: Long? = null,
+    //Số series
+    var series: String? = null,
+    //Số hóa đơn
+    var invoiceNum: String? = null,
+
+    var vatRate: Double? = null,
+    var vatValue: BigDecimal? = null,
+    var otherTaxRate: Double? = null,
+    var otherTaxValue: BigDecimal? = null,
+
+    var storageOutId: Long? = null,
+    var storageInId: Long? = null,
+    var pharmaTypeId: Long? = null,
+    var status: StockDocumentStatus? = StockDocumentStatus.DRAFT,
+
+    var goodsReceiverId: Long? = null,
+    var goodsReceiverName: String? = null,
+    var value: BigDecimal? = null,
+    var paymentValue: BigDecimal? = null,
+
+    @field:NotNull
+    var stockDocumentRef: Long? = null,
+
+    var stockReturnItems: List<StockReturnDetailItemRequest> = emptyList(),
+) {
+    fun toStockDocument(): StockDocument {
+        return StockDocument(
+            date = date,
+            purposeId = purposeId,
+            storageOutId = storageOutId,
+            storageInId = storageInId,
+            pharmaTypeId = pharmaTypeId,
+            status = status,
+            stockDocumentRef = stockDocumentRef,
+            invoiceNum = invoiceNum,
+            series = series,
+            vatRate = vatRate,
+            vatValue = vatValue,
+            otherTaxRate = otherTaxRate,
+            otherTaxValue = otherTaxValue,
+        )
+    }
+
+}
+
+data class StockReturnDetailItemRequest(
+    var id: Long? = null,
+    @field:NotNull
+    var pharmaId: Long? = null,
+    @field:NotNull
+    var batchNumber: String? = null,
+    var unitId: Long? = null,
+    @field:Min(0)
+    var returnQuantity: Int? = null,
+
+
+    ) {
+
+}

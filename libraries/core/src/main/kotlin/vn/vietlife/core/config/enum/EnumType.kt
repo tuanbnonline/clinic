@@ -1,0 +1,41 @@
+package vn.vietlife.core.config.enum
+
+import org.hibernate.engine.spi.SharedSessionContractImplementor
+import vn.vietlife.core.constant.user.Platform
+import vn.vietlife.core.constant.user.UserLocale
+import vn.vietlife.core.constant.user.UserStatus
+import vn.vietlife.core.constant.user.UserType
+import java.sql.PreparedStatement
+import java.sql.ResultSet
+import java.sql.Types
+
+class UserStatusEnumType : PostgreSQLEnumType<UserStatus>(UserStatus::class)
+
+class UserTypeEnumType : PostgreSQLEnumType<UserType>(UserType::class)
+
+class UserLocaleEnumType : PostgreSQLEnumType<UserLocale>(UserLocale::class) {
+    override fun nullSafeGet(
+        rs: ResultSet,
+        position: Int,
+        session: SharedSessionContractImplementor,
+        owner: Any?
+    ): UserLocale? {
+        val dbValue = rs.getString(position)
+        return if (rs.wasNull() || dbValue == null) null else UserLocale.fromValue(dbValue)
+    }
+
+    override fun nullSafeSet(
+        st: PreparedStatement,
+        value: UserLocale?,
+        index: Int,
+        session: SharedSessionContractImplementor
+    ) {
+        if (value == null) {
+            st.setNull(index, Types.OTHER)
+        } else {
+            st.setObject(index, value.value, Types.OTHER)
+        }
+    }
+}
+
+class PlatformEnumType : PostgreSQLEnumType<Platform>(Platform::class)

@@ -1,8 +1,8 @@
 package vn.vietlife.pharmaservice.business.pharma.entity
 
 import jakarta.persistence.*
-import vn.vietlife.pharmaservice.business.pharma.constant.StockDocumentStatus
-import vn.vietlife.pharmaservice.business.pharma.constant.StockDocumentType
+import vn.vietlife.pharmaservice.business.constant.StockDocumentStatus
+import vn.vietlife.pharmaservice.business.constant.StockDocumentType
 import vn.vietlife.utils.audit.BaseEntity
 import java.math.BigDecimal
 import java.time.LocalDate
@@ -17,6 +17,7 @@ class StockDocument(
     var num: String? = null,
     var date: LocalDate? = null,
     var type: StockDocumentType? = null,
+    var pharmaTypeId: Long? = null,
     var purposeId: Long? = null,
     var storageOutId: Long? = null,
     var deliveryPersonId: Long? = null,
@@ -28,6 +29,8 @@ class StockDocument(
     var checkerName: String? = null,
     var approverId: Long? = null,
     var approverName: String? = null,
+    var stockOutRequests: Boolean? = null,
+    var stockOutForecasts: Boolean? = null,
     var series: String? = null,
     var invoiceNum: String? = null,
     var value: BigDecimal? = null,
@@ -57,12 +60,15 @@ class StockDocument(
     var customerAddText: String? = null,
     var customerFulladd: String? = null,
     var status: StockDocumentStatus? = null,
-    var isReceived: Boolean? = true,
-    var pharmaRequisition: Long? = null,
+    var isReceived: Boolean? = null,
+    var stockDocumentRef: Long? = null,
     var note: String? = null,
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,
 
     @Transient
     var customerCode: String? = null,
-) : BaseEntity()
+    @Transient
+    var items: List<Any>? = null,
+
+    ) : BaseEntity()

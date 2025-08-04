@@ -36,7 +36,7 @@ data class RegisterServiceFeignDTO(
     var createAt: LocalDateTime = LocalDateTime.now(),
     var createBy: Long = 0,
     var lastUpdatedAt: LocalDateTime? = null,
-    var lastUpdateBy: Long? = null,
+    var lastUpdatedBy: Long? = null,
     var isActive: Boolean = true,
     var isDeleted: Boolean = false,
 ) {

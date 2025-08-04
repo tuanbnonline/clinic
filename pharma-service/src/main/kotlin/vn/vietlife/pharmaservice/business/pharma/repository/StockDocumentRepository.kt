@@ -4,7 +4,15 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
+import vn.vietlife.core.constant.CategoryGroupCode
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentRequest
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stockClearance.SearchStockClearanceRequest
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stockDrugDisposal.SearchStockDrugDisposalRequest
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stockIssue.SearchStockIssueRequest
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stockSupplier.SearchStockSupplierRequest
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stockReturn.SearchStockReturnRequest
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stockTransfer.SearchStockTransferRequest
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocPurposeProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentProjection
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 
@@ -28,8 +36,266 @@ interface StockDocumentRepository : JpaRepository<StockDocument, Long> {
     )
     fun search(search: SearchStockDocumentRequest, pageable: Pageable): Page<StockDocumentProjection>
 
+    @Query(
+        """
+        select c.id,c.code,c.name
+        from system.sys_category c
+            join system.sys_group_category gc on c.group_id = gc.id and gc.code = :groupCode
+        where c.code in (:codes)
+    """, nativeQuery = true
+    )
+    fun getPurposeOptionsByCodes(codes: List<String>, groupCode: String): List<StockDocPurposeProjection>
 
-    fun findFirstByIdAndIsActiveTrueAndIsDeletedFalse(id: Long): StockDocument?
+
+    fun findFirstByIdAndIsDeletedFalse(id: Long): StockDocument?
+
+    @Query(
+        """
+        select c.id
+        from system.sys_category c
+                 join system.sys_group_category gc on gc.id = c.group_id
+        where gc.code = :purposeGroupCode
+          and c.code = :purposeCode
+          and c.is_deleted = false and gc.is_deleted = false
+        limit 1
+    """, nativeQuery = true
+    )
+    fun getPurposeIdByCode(
+        purposeCode: String,
+        purposeGroupCode: String = CategoryGroupCode.STOCK_DOC_PURPOSE.code,
+    ): Long?
+
+    @Query(
+        """
+        select sd.*,
+               storageIn.name as storageInName,
+               storageOut.name as storageOutName,
+               (select count(distinct sdd.pharma_id) 
+                    from pharma_stock_document_detail sdd
+                    where sdd.is_deleted = false and sdd.is_active = true
+                    and sdd.psd_id = sd.id
+                ) as numberOfGoods
+        from pharma_stock_document sd
+            left join system.sys_storage storageIn
+                on storageIn.id = sd.storage_in_id and storageIn.is_active = true and storageIn.is_deleted = false
+            left join system.sys_storage storageOut
+                on storageOut.id = sd.storage_out_id and storageOut.is_active = true and storageOut.is_deleted = false
+        where 1=1
+        and  (coalesce(:#{#search.storageInId},null) is null or sd.storage_in_id = :#{#search.storageInId} )
+        and  (coalesce(:#{#search.storageOutId},null) is null or sd.storage_out_id = :#{#search.storageOutId} )
+        and  (coalesce(:#{#search.status},null) is null or sd.status = :#{#search.status} )
+        and  (coalesce(:#{#search.fromDate},null) is null or sd.date >= :#{#search.fromDate} )
+        and  (coalesce(:#{#search.toDate},null) is null or sd.date <= :#{#search.toDate} )
+        and  (coalesce(:#{#search.code},null) is null or lower(sd.code) like concat('%',lower(:#{#search.code}),'%' )  )
+        and sd.is_deleted = false
+        and sd.purpose_id = :#{#search.purposeId}
+    """, nativeQuery = true
+    )
+    fun searchStockTransfer(search: SearchStockTransferRequest, pageable: Pageable): Page<StockDocumentProjection>
+
+    @Query(
+        """
+        select sd.*,
+               storageIn.name as storageInName,
+               storageOut.name as storageOutName
+        from pharma_stock_document sd
+            left join system.sys_storage storageIn
+                on storageIn.id = sd.storage_in_id and storageIn.is_active = true and storageIn.is_deleted = false
+            left join system.sys_storage storageOut
+                on storageOut.id = sd.storage_out_id and storageOut.is_active = true and storageOut.is_deleted = false
+        where sd.purpose_id in (:purposeIds)
+        and  (coalesce(:#{#search.storageInId},null) is null or sd.storage_in_id = :#{#search.storageInId} )
+        and  (coalesce(:#{#search.storageOutId},null) is null or sd.storage_out_id = :#{#search.storageOutId} )
+        and  (coalesce(:#{#search.status},null) is null or sd.status = :#{#search.status} )
+        and  (coalesce(:#{#search.fromDate},null) is null or sd.date >= :#{#search.fromDate} )
+        and  (coalesce(:#{#search.toDate},null) is null or sd.date <= :#{#search.toDate} )
+        and  (coalesce(:#{#search.code},null) is null or lower(sd.code) like concat('%',lower(:#{#search.code}),'%' )  )
+    """, nativeQuery = true
+    )
+    fun searchStockIssue(
+        search: SearchStockIssueRequest,
+        purposeIds: List<Long>,
+        pageable: Pageable,
+    ): Page<StockDocumentProjection>
+
+
+    @Query(
+        """
+        select sd.*,
+               storageIn.name as storageInName,
+               storageOut.name as storageOutName,
+               (select sum(coalesce(psdd.cost_price * psdd.quantity,0)) 
+                from pharma_stock_document_detail psdd
+                where psdd.psd_id = sd.id and psdd.is_deleted = false
+               ) as totalCostPrice
+        from pharma_stock_document sd
+            left join system.sys_storage storageIn
+                on storageIn.id = sd.storage_in_id and storageIn.is_active = true and storageIn.is_deleted = false
+            left join system.sys_storage storageOut
+                on storageOut.id = sd.storage_out_id and storageOut.is_active = true and storageOut.is_deleted = false
+        where (coalesce(:#{#search.purposeId},null) is null or sd.purpose_id = :#{#search.purposeId} )
+        and  (coalesce(:#{#search.storageOutId},null) is null or sd.storage_out_id = :#{#search.storageOutId} )
+        and  (coalesce(:#{#search.status},null) is null or sd.status = :#{#search.status} )
+        and  (coalesce(:#{#search.fromDate},null) is null or sd.date >= :#{#search.fromDate} )
+        and  (coalesce(:#{#search.toDate},null) is null or sd.date <= :#{#search.toDate} )
+        and  (coalesce(:#{#search.code},null) is null or lower(sd.code) like concat('%',lower(:#{#search.code}),'%' )  )
+    """,
+        countQuery = """
+        select count(1)
+        from pharma_stock_document sd
+        where (coalesce(:#{#search.purposeId},null) is null or sd.purpose_id = :#{#search.purposeId} )
+        and  (coalesce(:#{#search.storageOutId},null) is null or sd.storage_out_id = :#{#search.storageOutId} )
+        and  (coalesce(:#{#search.status},null) is null or sd.status = :#{#search.status} )
+        and  (coalesce(:#{#search.fromDate},null) is null or sd.date >= :#{#search.fromDate} )
+        and  (coalesce(:#{#search.toDate},null) is null or sd.date <= :#{#search.toDate} )
+        and  (coalesce(:#{#search.code},null) is null or lower(sd.code) like concat('%',lower(:#{#search.code}),'%' )  )
+    """,
+        nativeQuery = true
+    )
+    fun searchStockDrugDisposal(
+        search: SearchStockDrugDisposalRequest,
+        pageable: Pageable,
+    ): Page<StockDocumentProjection>
+
+
+    @Query(
+        """
+        select sd.*,
+           storageIn.name as storageInName,
+           storageOut.name as storageOutName,
+            pharmaType.name as pharmaTypeName,
+            purpose.name as purposeName
+        from pharma_stock_document sd
+            left join system.sys_storage storageIn
+                on storageIn.id = sd.storage_in_id and storageIn.is_active = true and storageIn.is_deleted = false
+            left join system.sys_storage storageOut
+                on storageOut.id = sd.storage_out_id and storageOut.is_active = true and storageOut.is_deleted = false
+            left join system.sys_pharma_type pharmaType
+                on sd.pharma_type_id = pharmaType.id and pharmaType.is_active = true and pharmaType.is_deleted = false
+            left join system.sys_category purpose
+                on sd.purpose_id = purpose.id and purpose.is_deleted = false and purpose.is_active = true
+            where sd.id = :id
+    """, nativeQuery = true
+    )
+    fun findByIdDetail(id: Long): StockDocumentProjection
+
+    @Query(
+        """
+        with detail_agg as (
+            select
+                psd_id,
+                sum(coalesce(total_cost_value, 0)) as totalCostValue,
+                sum(coalesce(total_payment, 0)) as totalPayment
+            from pharma_stock_document_detail
+            where is_deleted = false
+            group by psd_id
+        )
+            
+        select sd.*,
+               storageIn.name as storageInName,
+               storageOut.name as storageOutName,
+               coalesce(da.totalCostValue, 0) AS totalCostValue,
+               coalesce(da.totalPayment, 0) AS totalPayment
+        from pharma_stock_document sd
+            left join detail_agg da on da.psd_id = sd.id
+            left join system.sys_storage storageIn
+                on storageIn.id = sd.storage_in_id and storageIn.is_active = true and storageIn.is_deleted = false
+            left join system.sys_storage storageOut
+                on storageOut.id = sd.storage_out_id and storageOut.is_active = true and storageOut.is_deleted = false
+        where (coalesce(:#{#search.purposeId},null) is null or sd.purpose_id = :#{#search.purposeId} )
+        and  (coalesce(:#{#search.storageOutId},null) is null or sd.storage_out_id = :#{#search.storageOutId} )
+        and  (coalesce(:#{#search.status},null) is null or sd.status = :#{#search.status} )
+        and  (coalesce(:#{#search.fromDate},null) is null or sd.date >= :#{#search.fromDate} )
+        and  (coalesce(:#{#search.toDate},null) is null or sd.date <= :#{#search.toDate} )
+        and  (coalesce(:#{#search.code},null) is null or lower(sd.code) like concat('%',lower(:#{#search.code}),'%' )  )
+    """,
+        countQuery = """
+        select count(1)
+        from pharma_stock_document sd
+        where (coalesce(:#{#search.purposeId},null) is null or sd.purpose_id = :#{#search.purposeId} )
+        and  (coalesce(:#{#search.storageOutId},null) is null or sd.storage_out_id = :#{#search.storageOutId} )
+        and  (coalesce(:#{#search.status},null) is null or sd.status = :#{#search.status} )
+        and  (coalesce(:#{#search.fromDate},null) is null or sd.date >= :#{#search.fromDate} )
+        and  (coalesce(:#{#search.toDate},null) is null or sd.date <= :#{#search.toDate} )
+        and  (coalesce(:#{#search.code},null) is null or lower(sd.code) like concat('%',lower(:#{#search.code}),'%' )  )
+    """,
+        nativeQuery = true
+    )
+    fun searchStockClearance(search: SearchStockClearanceRequest, pageable: Pageable): Page<StockDocumentProjection>
+
+    @Query(
+        """
+        select sd.*,
+               storageIn.name as storageInName,
+               storageOut.name as storageOutName,
+               (select count(distinct sdd.pharma_id) 
+                    from pharma_stock_document_detail sdd
+                    where sdd.is_deleted = false and sdd.is_active = true
+                    and sdd.psd_id = sd.id
+                    and sdd.pharma_id is not null
+                ) as numberOfGoods
+        from pharma_stock_document sd
+            left join system.sys_storage storageIn
+                on storageIn.id = sd.storage_in_id and storageIn.is_active = true and storageIn.is_deleted = false
+            left join system.sys_storage storageOut
+                on storageOut.id = sd.storage_out_id and storageOut.is_active = true and storageOut.is_deleted = false
+        where (coalesce(:#{#search.purposeId},null) is null or sd.purpose_id = :#{#search.purposeId} )
+        and  (coalesce(:#{#search.storageOutId},null) is null or sd.storage_out_id = :#{#search.storageOutId} )
+        and  (coalesce(:#{#search.storageInId},null) is null or sd.storage_in_id = :#{#search.storageInId} )
+        and  (coalesce(:#{#search.status},null) is null or sd.status = :#{#search.status} )
+        and  (coalesce(:#{#search.fromDate},null) is null or sd.date >= :#{#search.fromDate} )
+        and  (coalesce(:#{#search.toDate},null) is null or sd.date <= :#{#search.toDate} )
+        and  (coalesce(:#{#search.code},null) is null or lower(sd.code) like concat('%',lower(:#{#search.code}),'%' )  )
+    """,
+        countQuery = """
+        select count(1)
+        from pharma_stock_document sd
+        where (coalesce(:#{#search.purposeId},null) is null or sd.purpose_id = :#{#search.purposeId} )
+        and  (coalesce(:#{#search.storageOutId},null) is null or sd.storage_out_id = :#{#search.storageOutId} )
+        and  (coalesce(:#{#search.storageInId},null) is null or sd.storage_in_id = :#{#search.storageInId} )
+        and  (coalesce(:#{#search.status},null) is null or sd.status = :#{#search.status} )
+        and  (coalesce(:#{#search.fromDate},null) is null or sd.date >= :#{#search.fromDate} )
+        and  (coalesce(:#{#search.toDate},null) is null or sd.date <= :#{#search.toDate} )
+        and  (coalesce(:#{#search.code},null) is null or lower(sd.code) like concat('%',lower(:#{#search.code}),'%' )  )
+    """,
+        nativeQuery = true
+    )
+    fun searchStockReturn(search: SearchStockReturnRequest, pageable: Pageable): Page<StockDocumentProjection>
+
+    @Query(
+        """
+        select sd.*
+        from pharma_stock_document sd
+        where sd.is_deleted = false and sd.is_active=true
+        and (coalesce(:stockNum,null) is null or sd.num = :stockNum)
+        and sd.purpose_id in (:purposeIds)
+    """, nativeQuery = true
+    )
+    fun getAvailableStockReturn(stockNum: String?, purposeIds: List<Long>): List<StockDocumentProjection>
+    @Query(
+        """
+        select sd.*,
+               storageIn.name as storageInName,
+               storageOut.name as storageOutName,
+               ssg.name as supplierName
+        from pharma_stock_document sd
+            left join system.sys_storage storageIn
+                on storageIn.id = sd.storage_in_id and storageIn.is_active = true and storageIn.is_deleted = false
+            left join system.sys_storage storageOut
+                on storageOut.id = sd.storage_out_id and storageOut.is_active = true and storageOut.is_deleted = false
+            left join system.sys_supplier_general ssg on sd.supplier_id = ssg.id
+        where (coalesce(:#{#search.purposeId},null) is null or sd.purpose_id = :#{#search.purposeId} )
+        and (coalesce(:#{#search.keyword},null) is null 
+                or lower(sd.code) like concat('%',lower(:#{#search.keyword}),'%' )  
+                or lower(sd.num) like concat('%',lower(:#{#search.keyword}),'%' )     
+                or lower(ssg.name) like concat('%',lower(:#{#search.keyword}),'%' )     
+                or lower(sd.goods_receiver) like concat('%',lower(:#{#search.keyword}),'%' )     
+            )
+        and  (coalesce(:#{#search.status},null) is null or sd.status = :#{#search.status} )
+        and  (coalesce(:#{#search.isActive},null) is null or sd.is_active = :#{#search.isActive} )
+    """, nativeQuery = true
+    )
+    fun searchStockSupplier(search: SearchStockSupplierRequest, pageable: Pageable): Page<StockDocumentProjection>
 
 
 }

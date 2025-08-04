@@ -5,9 +5,9 @@ import java.time.LocalDateTime
 
 data class ServiceFeignResponse(
     var createdAt: LocalDateTime? = null,
-    var createdBy: String? = null,
+    var createdBy: Long? = null,
     var lastUpdatedAt: LocalDateTime? = null,
-    var lastUpdateBy: String? = null,
+    var lastUpdatedBy: Long? = null,
     var id: Long? = null,
     var code: String? = null,
     var name: String? = null,
@@ -26,8 +26,10 @@ data class ServiceFeignResponse(
     var serviceGroupCode: String? = null,
     var unit: Long? = null,
     var unitName: String? = null,
+    var isLis: Boolean? = false,
+    var isOutService: Boolean? = false,
     var onTheSpot: Boolean? = null,
-    var testParameter: Boolean? = null,
+    var testParameter: Boolean? = false,
     var typeProcedureSurgery: Long? = null,
     var typeProcedureSurgeryName: String? = null,
     var timeProcess: Int? = null,

@@ -5,7 +5,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentDetailDTO
-import vn.vietlife.pharmaservice.business.pharma.dto.response.StockDocumentDetailDTO
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.*
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentDetail
 
 interface StockDocumentDetailRepository : JpaRepository<StockDocumentDetail, Long> {
@@ -28,6 +28,8 @@ interface StockDocumentDetailRepository : JpaRepository<StockDocumentDetail, Lon
             psdd.quantity as quantity,
             psdd.purchase_price as purchasePrice,
             psdd.cost_price as costPrice,
+            psdd.sell_price as sellPrice,
+            psdd.total_payment as totalPayment,
             psdd.price_type_id as priceTypeId,
             c1.name as priceTypeName,
             psdd.vat_rate as vatRate,
@@ -54,7 +56,7 @@ interface StockDocumentDetailRepository : JpaRepository<StockDocumentDetail, Lon
     """,
         nativeQuery = true
     )
-    fun search(search: SearchStockDocumentDetailDTO, pageable: Pageable): Page<StockDocumentDetailDTO>
+    fun search(search: SearchStockDocumentDetailDTO, pageable: Pageable): Page<StockDocumentDetailProjection>
 
 
     fun findFirstByIdAndIsActiveTrueAndIsDeletedFalse(id: Long): StockDocumentDetail?
@@ -73,4 +75,96 @@ interface StockDocumentDetailRepository : JpaRepository<StockDocumentDetail, Lon
         pharmaId: Long,
         psdId: Long
     ): MutableList<StockDocumentDetail>
+
+
+    @Query(
+        """
+        select psdd.*,
+               c.name as unitName,
+               p.name as pharmaName
+        from pharma_stock_document_detail psdd 
+            left join system.sys_category c on psdd.unit_id = c.id and c.is_active = true and c.is_deleted = false
+            left join system.sys_pharma p on psdd.pharma_id = p.id and p.is_active = true and p.is_deleted = false
+        where psdd.psd_id = :psdId
+    """, nativeQuery = true
+    )
+    fun getStockIssueDetailItemByPsdId(psdId: Long): List<StockIssueDetailItemProjection>
+
+    @Query(
+        """
+        select psdd.*,
+               c.name as unitName,
+               p.name as pharmaName,
+               ssq.expire_date as expireDate,
+               ssq.quantity as stockAmount
+        from pharma_stock_document_detail psdd 
+            join pharma_stock_document psd on psdd.psd_id = psd.id and psd.is_active = true and psd.is_deleted = false
+            left join system.sys_category c on psdd.unit_id = c.id and c.is_active = true and c.is_deleted = false
+            left join system.sys_pharma p on psdd.pharma_id = p.id and p.is_active = true and p.is_deleted = false
+            left join hms.storage_stock_quantity ssq on psdd.pharma_id = ssq.pharma_id and psd.storage_out_id = ssq.storage_id and psdd.batch_number = ssq.batch_number
+        where psdd.psd_id = :psdId
+    """, nativeQuery = true
+    )
+    fun getStockTransferDetailItemByPsdId(psdId: Long): List<StockTransferDetailItemProjection>
+
+    @Query(
+        """
+        select psdd.*,
+               c.name as unitName,
+               p.name as pharmaName,
+               psdd.quantity * psdd.cost_price as totalCostPrice
+        from pharma_stock_document_detail psdd 
+            join pharma_stock_document psd on psdd.psd_id = psd.id and psd.is_active = true and psd.is_deleted = false
+            left join system.sys_category c on psdd.unit_id = c.id and c.is_active = true and c.is_deleted = false
+            left join system.sys_pharma p on psdd.pharma_id = p.id and p.is_active = true and p.is_deleted = false
+        where psdd.psd_id = :psdId
+    """, nativeQuery = true
+    )
+    fun getStockDrugDisposalItemByPsdId(psdId: Long): List<StockDrugDisposalItemProjection>
+
+    @Query(
+        """
+        select psdd.*,
+               c.name as unitName,
+               p.name as pharmaName,
+               reason.name as reasonName
+        from pharma_stock_document_detail psdd 
+            join pharma_stock_document psd on psdd.psd_id = psd.id and psd.is_active = true and psd.is_deleted = false
+            left join system.sys_category c on psdd.unit_id = c.id and c.is_active = true and c.is_deleted = false
+            left join system.sys_category reason on psdd.reason = reason.id and c.is_active = true and c.is_deleted = false
+            left join system.sys_pharma p on psdd.pharma_id = p.id and p.is_active = true and p.is_deleted = false
+        where psdd.psd_id = :psdId
+    """, nativeQuery = true
+    )
+    fun getStockClearanceItemByPsdId(psdId: Long): List<StockClearanceItemProjection>
+
+    @Query(
+        """
+        select psdd.id,
+            psdd.batch_number as batchNumber,
+            psdd.register_number as registerNumber,
+            psdd.import_number as importNumber,
+            psdd.unit_id as unitId,
+            psdd.price_sell as priceSell,
+            psdd.vat_rate as vatRate,
+            psdd.vat_value as vatValue,
+            psdd.total_payment as totalPayment,
+           psdd.quantity as returnQuantity,
+           psddOri.quantity as quantity,
+           c.name as unitName,
+           p.name as pharmaName,
+           p.code as pharmaCode,
+           p.id as pharmaId
+        from pharma_stock_document_detail psdd 
+            join pharma_stock_document psd on psdd.psd_id = psd.id and psd.is_active = true and psd.is_deleted = false
+            left join system.sys_category c on psdd.unit_id = c.id and c.is_active = true and c.is_deleted = false
+            left join system.sys_pharma p on psdd.pharma_id = p.id and p.is_active = true and p.is_deleted = false
+            left join pharma_stock_document_detail psddOri on psddOri.psd_id = psd.stock_document_ref and psddOri.is_active = true and psddOri.is_deleted = false
+                and psddOri.pharma_id = psdd.pharma_id and psddOri.batch_number = psdd.batch_number
+        where psdd.psd_id = :psdId
+    """, nativeQuery = true
+    )
+    fun getStockReturnDetailItemByPsdId(psdId: Long): List<StockReturnItemProjection>
+
+
 }

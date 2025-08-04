@@ -14,6 +14,13 @@ class GatewayConfig {
     fun customRouteLocator(builder: RouteLocatorBuilder): RouteLocator {
         return builder.routes()
             .route(
+                "auth-service"
+            ) { r: PredicateSpec ->
+                r.path("/auth-service/**")
+                    .filters { f -> f.stripPrefix(1) }
+                    .uri("lb://auth-service")
+            }
+            .route(
                 "admin-service"
             ) { r: PredicateSpec ->
                 r.path("/admin-service/**")
@@ -54,6 +61,20 @@ class GatewayConfig {
                 r.path("/file-service/**")
                     .filters { f -> f.stripPrefix(1) }
                     .uri("lb://file-service")
+
+            .route(
+                "mobile-api-service"
+            ) { r: PredicateSpec ->
+                r.path("/mobile/**")
+                    .filters { f -> f.stripPrefix(1) }
+                    .uri("lb://mobile-api-service")
+            }
+            .route(
+                "lis-service"
+            ) { r: PredicateSpec ->
+                r.path("/lis-service/**")
+                    .filters { f -> f.stripPrefix(1) }
+                    .uri("lb://lis-service")
             }
             .build()
     }

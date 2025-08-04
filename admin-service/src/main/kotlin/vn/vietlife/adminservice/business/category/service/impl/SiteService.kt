@@ -8,10 +8,12 @@ import vn.vietlife.adminservice.business.category.repository.SiteRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
 
 @Service
-class SiteService(repository: SiteRepository, objectMapper: ObjectMapper) : ACategoryService<Site>(
+class SiteService(override val repository: SiteRepository, objectMapper: ObjectMapper) : ACategoryService<Site>(
     repository,
     objectMapper
 ) {
     override val categoryType: CategoryType
         get() = CategoryType.SITE
+
+    fun getById(siteId: Long) = repository.findByIdAndIsDeletedFalseAndIsActiveTrue(siteId)
 }

@@ -11,7 +11,8 @@ COPY eureka-server/build.gradle.kts ./eureka-server/
 RUN gradle :eureka-server:dependencies --no-daemon
 
 # Now copy the rest of the source code
-COPY . .
+COPY eureka-server ./eureka-server
+
 
 # Build the bootJar
 RUN gradle :eureka-server:bootJar --info --no-daemon

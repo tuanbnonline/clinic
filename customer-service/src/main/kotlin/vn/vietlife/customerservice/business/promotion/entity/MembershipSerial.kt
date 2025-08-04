@@ -12,18 +12,19 @@ class MembershipSerial(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,
-    var cardTypeId: Long? = null,
+    var membershipId: Long? = null,
+    var membershipPublishId: Long? = null,
     var serial: String? = null,
     var customerId: Long? = null,
     var issueDate: LocalDate? = null,
     var expireDate: LocalDate? = null,
-    var status: MembershipStatus? = null,
+    var status: MembershipSerialStatus? = null,
     var isDeleted: Boolean? = false,
+) : BaseEntity()
 
-    ) : BaseEntity()
-
-enum class MembershipStatus {
+enum class MembershipSerialStatus {
     NEW,
     ISSUED,
     EXPIRED,
+    CANCELED
 }

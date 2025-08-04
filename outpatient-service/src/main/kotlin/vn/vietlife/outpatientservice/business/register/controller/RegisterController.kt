@@ -13,7 +13,7 @@ import vn.vietlife.utils.payload.BaseResponse
 @RestController
 @RequestMapping("/api/v1/register")
 class RegisterController(
-    private val fileService: FileService,
+//    private val fileService: FileService,
     private val registerService: RegisterService
 ) {
     @PostMapping
@@ -50,4 +50,18 @@ class RegisterController(
     @GetMapping("/vital-sign")
     fun searchRegisterVitalSign(searchParam: RegisterVitalSignSearch, pageable: Pageable) =
         BaseResponse(registerService.searchRegisterVitalSign(searchParam, pageable))
+
+    @GetMapping("/standalone-service")
+    fun findRegisterStandaloneService(registerCode: String) =
+        BaseResponse(registerService.findRegisterStandaloneService(registerCode))
+
+    @GetMapping("/patient-histories")
+    fun getRegisterByPatientId(@RequestParam patientId: Long, pageable: Pageable): BaseResponse {
+        return BaseResponse(registerService.getAllRegisterByPatientId(patientId, pageable))
+    }
+
+    @GetMapping("/patient-histories-summary")
+    fun getSummaryByPatientId(@RequestParam patientId: Long): BaseResponse {
+        return BaseResponse(registerService.getSummaryByPatientId(patientId))
+    }
 }

@@ -1,7 +1,7 @@
 package vn.vietlife.pharmaservice.business.pharma.dto.response
 
-import vn.vietlife.pharmaservice.business.pharma.constant.StockDocumentStatus
-import vn.vietlife.pharmaservice.business.pharma.constant.StockDocumentType
+import vn.vietlife.pharmaservice.business.constant.StockDocumentStatus
+import vn.vietlife.pharmaservice.business.constant.StockDocumentType
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 import java.math.BigDecimal
 import java.time.LocalDate
@@ -55,14 +55,14 @@ data class StockDocumentDTO(
     var customerFulladd: String? = null,
     var status: StockDocumentStatus? = null,
     var isReceived: Boolean? = false,
-    var pharmaRequisition: Long? = null,
+    var stockDocumentRef: Long? = null,
     var note: String? = null,
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,
     var createdAt: LocalDateTime? = null,
-    var createdBy: String? = null,
+    var createdBy: Long? = null,
     var lastUpdatedAt: LocalDateTime? = null,
-    var lastUpdateBy: String? = null,
+    var lastUpdatedBy: Long? = null,
 ) {
     constructor(c: StockDocument) : this(
         id = c.id,
@@ -111,13 +111,13 @@ data class StockDocumentDTO(
         customerFulladd = c.customerFulladd,
         status = c.status,
         isReceived = c.isReceived,
-        pharmaRequisition = c.pharmaRequisition,
+        stockDocumentRef = c.stockDocumentRef,
         note = c.note,
         isActive = c.isActive,
         isDeleted = c.isDeleted,
         createdAt = c.createdAt,
         createdBy = c.createdBy,
         lastUpdatedAt = c.lastUpdatedAt,
-        lastUpdateBy = c.lastUpdatedBy,
+        lastUpdatedBy = c.lastUpdatedBy,
     )
 }

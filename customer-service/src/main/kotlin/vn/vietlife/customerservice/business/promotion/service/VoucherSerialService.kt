@@ -6,12 +6,15 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.customerservice.business.promotion.dto.request.SearchVoucherSerialRequest
-import vn.vietlife.customerservice.business.promotion.dto.request.VoucherSerialRequest
 import vn.vietlife.customerservice.business.promotion.dto.request.feign.VoucherSerialFeignRequest
-import vn.vietlife.customerservice.business.promotion.dto.response.VoucherSerialResponse
+import vn.vietlife.customerservice.business.promotion.dto.response.VoucherSerialProjection
 import vn.vietlife.customerservice.business.promotion.entity.Voucher
+import vn.vietlife.customerservice.business.promotion.entity.VoucherPublish
 import vn.vietlife.customerservice.business.promotion.entity.VoucherSerial
+import vn.vietlife.customerservice.business.promotion.entity.VoucherSerialStatus
 import vn.vietlife.customerservice.business.promotion.repository.VoucherSerialRepository
+import java.time.LocalDate
+import java.util.*
 
 @Service
 @Transactional
@@ -29,27 +32,12 @@ class VoucherSerialService(
         return repository.save(entity.apply { this.voucherId = voucherId })
     }
 
-    fun createByVoucher(request: VoucherSerialRequest, voucher: Voucher): List<VoucherSerial> {
-        val rs = mutableListOf<VoucherSerial>()
-        repeat(request.quantity) {
-            rs.add(
-                save(
-                    VoucherSerial(
-                        voucherId = voucher.id,
-                        serial = generateSerial(voucher, it),
-                        date = voucher.issuedDate
-                    ),
-                )
-            )
-        }
-        return rs
+    private fun generateSerial(): String {
+        val uuid = UUID.randomUUID().toString()
+        return uuid
     }
 
-    private fun generateSerial(voucher: Voucher, order: Int): String {
-        return "${voucher.code}_${order}"
-    }
-
-    fun search(search: SearchVoucherSerialRequest, pageable: Pageable): Page<VoucherSerialResponse> {
+    fun search(search: SearchVoucherSerialRequest, pageable: Pageable): Page<VoucherSerialProjection> {
         return repository.search(search, pageable)
     }
 
@@ -62,6 +50,37 @@ class VoucherSerialService(
         voucherSerialRepository.save(voucherSerial)
 
         return voucherSerial
+    }
+
+    fun createByVoucherPublish(voucherPublish: VoucherPublish, voucher: Voucher): MutableList<VoucherSerial> {
+        val rs = mutableListOf<VoucherSerial>()
+        val validForm = voucherPublish.issuedDate ?: LocalDate.now()
+        val validTo = validForm.plusDays(voucher.valid ?: 0)
+        repeat(voucherPublish.quantity?.toInt() ?: 0) {
+            rs.add(
+                save(
+                    VoucherSerial(
+                        voucherId = voucherPublish.voucherId,
+                        serial = generateSerial(),
+                        voucherPublishId = voucherPublish.id,
+                        used = false,
+                        validFrom = validForm,
+                        validTo = validTo,
+                        status = VoucherSerialStatus.NEW
+                    ),
+                )
+            )
+        }
+        return rs
+    }
+
+    fun cancelSerialByVoucherId(voucherId: Long) {
+        repository.findAllByVoucherIdAndUsed(voucherId, false).map {
+            it.status = VoucherSerialStatus.CANCELED
+            it
+        }.run {
+            voucherSerialRepository.saveAll(this)
+        }
     }
 
 }

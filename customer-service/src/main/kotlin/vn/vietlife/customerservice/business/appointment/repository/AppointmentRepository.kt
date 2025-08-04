@@ -5,8 +5,9 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.customerservice.business.appointment.dto.request.SearchAppointmentRequestDTO
-import vn.vietlife.customerservice.business.appointment.dto.response.projection.AppointmentProjectionDTO
+import vn.vietlife.customerservice.business.appointment.dto.response.projection.AppointmentProjection
 import vn.vietlife.customerservice.business.appointment.entity.Appointment
+import vn.vietlife.customerservice.business.appointment.entity.AppointmentStatus
 
 interface AppointmentRepository : JpaRepository<Appointment, Long> {
 
@@ -37,7 +38,21 @@ interface AppointmentRepository : JpaRepository<Appointment, Long> {
                apm.time_appointment  as timeAppointment,
                apm.note              as Note,
                apm.status            as Status,
-               apm.time_accept       as timeAccept
+               apm.time_accept       as timeAccept,
+               (
+                select string_agg(
+                    case
+                        when ss.name is not null and doctor.name is not null then ss.name || ' - ' || doctor.name
+                        when ss.name is not null then ss.name
+                        when doctor.name is not null then doctor.name
+                        else ''
+                      end,'; '
+                )
+                from  appointment_detail ad
+                     left join system.sys_service ss on ad.service_id = ss.id and ss.is_deleted = false and ss.is_active = true
+                     left join system.sys_employee doctor on ad.emp_service = doctor.id and doctor.is_deleted = false and doctor.is_active = true
+                     where  apm.id = ad.appointment_id and ad.is_deleted = false and ad.is_active = true
+                )                   as serviceDoctor
         from appointments apm
              left join system.sys_category gender
                        on apm.gender_id = gender.id and gender.is_active = true and gender.is_deleted = false
@@ -52,12 +67,90 @@ interface AppointmentRepository : JpaRepository<Appointment, Long> {
         and (coalesce(:#{#search.customerPhone},null) is null or lower(apm.customer_phone) like concat('%',lower(:#{#search.customerPhone}),'%') )
         and (coalesce(:#{#search.timeAppointmentFrom},null) is null or date(apm.time_appointment) >= :#{#search.timeAppointmentFrom} )
         and (coalesce(:#{#search.timeAppointmentTo},null) is null or date(apm.time_appointment) <= :#{#search.timeAppointmentTo} )
-    """, nativeQuery = true
+    """, countQuery = """
+        select count(1)
+        from appointments apm
+        where apm.is_deleted = false
+        and (coalesce(:#{#search.resourceId},null) is null or apm.resource_id = :#{#search.resourceId})
+        and (coalesce(:#{#search.empReceivedId},null) is null or apm.emp_received_id = :#{#search.empReceivedId})
+        and (coalesce(:#{#search.status},null) is null or apm.status = :#{#search.status})
+        and (coalesce(:#{#search.customerName},null) is null or lower(apm.customer_name) like concat('%',lower(:#{#search.customerName}),'%') )
+        and (coalesce(:#{#search.customerPhone},null) is null or lower(apm.customer_phone) like concat('%',lower(:#{#search.customerPhone}),'%') )
+        and (coalesce(:#{#search.timeAppointmentFrom},null) is null or date(apm.time_appointment) >= :#{#search.timeAppointmentFrom} )
+        and (coalesce(:#{#search.timeAppointmentTo},null) is null or date(apm.time_appointment) <= :#{#search.timeAppointmentTo} )
+    """,
+        nativeQuery = true
     )
     fun search(
         search: SearchAppointmentRequestDTO,
         pageable: Pageable
-    ): Page<AppointmentProjectionDTO>
+    ): Page<AppointmentProjection>
 
     fun findFirstByIdAndIsActiveTrueAndIsDeletedFalse(id: Long): Appointment
+
+    @Query(
+        """
+        with detailAgg as(
+            select apd.appointment_id as appointment_id, string_agg(e.full_name,', ') as doctorNames
+            from appointment_detail apd 
+                left join system.sys_employee e on apd.emp_service = e.id and e.is_deleted = false and e.is_active = true
+            where apd.is_deleted = false and apd.is_active = true
+            group by apd.appointment_id
+        )  
+        select apm.id                as id,
+               apm.emp_received_id   as empReceivedId,
+               employee.full_name    as empReceivedName,
+               apm.resource_id       as resourceId,
+               resource.name         as resourceName,
+               apm.referrer          as referrer,
+               apm.phone_booking     as phoneBooking,
+               apm.time_booking      as timeBooking,
+               apm.customer_id       as customerId,
+               apm.customer_name     as customerName,
+               apm.date_of_birth     as dateOfBirth,
+               apm.year_of_birth     as yearOfBirth,
+               apm.age               as age,
+               apm.gender_id         as genderId,
+               gender.name           as genderName,
+               apm.customer_phone    as customerPhone,
+               apm.customer_email    as customerEmail,
+               apm.customer_social   as customerSocial,
+               apm.customer_add      as customerAdd,
+               apm.customer_add_id   as customerAddId,
+               apm.customer_full_add as customerFullAdd,
+               apm.register_type     as registerType,
+               apm.time_appointment  as timeAppointment,
+               apm.note              as note,
+               apm.status            as status,
+               apm.time_accept       as timeAccept,
+               case 
+                    when apm.register_id is not null then true
+                    else false
+               end                  as appointmentResult,
+                da.doctorNames      as doctorNames
+        from appointments apm
+             left join system.sys_category gender
+                       on apm.gender_id = gender.id and gender.is_active = true and gender.is_deleted = false
+             left join system.sys_category resource
+                       on apm.resource_id = resource.id and resource.is_active = true and resource.is_deleted = false
+             left join system.sys_employee employee on apm.emp_received_id = employee.id
+             left join detailAgg da on apm.id = da.appointment_id 
+        where apm.is_deleted = false
+        and apm.customer_id = :customerId
+        and apm.status  != :apmStatusCreating
+    """, countQuery = """
+        select count(1)
+        from appointments apm
+        where apm.is_deleted = false
+        and apm.customer_id = :customerId
+        and apm.status != :apmStatusCreating
+        """,
+        nativeQuery = true
+    )
+    fun getAppointmentByCustomerId(
+        customerId: Long,
+        pageable: Pageable,
+        apmStatusCreating: AppointmentStatus = AppointmentStatus.CREATING,
+        apmStatusCanceled: AppointmentStatus = AppointmentStatus.CANCELED
+    ): Page<AppointmentProjection>
 }

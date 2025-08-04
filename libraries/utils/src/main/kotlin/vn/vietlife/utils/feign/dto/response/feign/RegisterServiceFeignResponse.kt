@@ -1,5 +1,6 @@
 package vn.vietlife.utils.feign.dto.response.feign
 
+import vn.vietlife.utils.constant.FeeStatus
 import java.time.LocalDateTime
 
 data class RegisterServiceFeignResponse(
@@ -32,12 +33,12 @@ data class RegisterServiceFeignResponse(
     var deptService: Long? = null,
     var userService: Long? = null,
     var feeId: Long? = null,
-    var feeStatus: Boolean? = null,
+    var feeStatus: FeeStatus? = null,
     var status: String? = null,
     var createAt: LocalDateTime = LocalDateTime.now(),
     var createBy: Long = 0,
     var lastUpdatedAt: LocalDateTime? = null,
-    var lastUpdateBy: Long? = null,
+    var lastUpdatedBy: Long? = null,
     var isActive: Boolean = true,
     var isDeleted: Boolean = false,
 ) {

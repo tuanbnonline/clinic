@@ -25,6 +25,11 @@ class CustomerController(
         return BaseResponse(customerService.findByIdDetail(id))
     }
 
+    @GetMapping("/{id}/general")
+    fun getByIdGeneral(@PathVariable id: Long): BaseResponse {
+        return BaseResponse(customerService.findByIdGeneral(id))
+    }
+
     @PostMapping
     fun createCustomer(@RequestBody request: CustomerRequest): BaseResponse {
         return BaseResponse(customerService.createCustomer(request))

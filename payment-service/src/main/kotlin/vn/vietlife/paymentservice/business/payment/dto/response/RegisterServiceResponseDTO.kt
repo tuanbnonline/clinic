@@ -4,10 +4,10 @@ import java.math.BigDecimal
 
 
 data class RegisterServiceResponseDTO(
-    val registerServiceId: Long? = null,
+    val serviceId: Long? = null,
     val serviceName: String? = null,
     val priceType: String? = null,
-    val combo: Boolean? = null,
+    val isCombo: Boolean? = null,
     val price: BigDecimal? = null,
     val quantity: Long? = null,
     val intoMoney: BigDecimal? = null,
@@ -20,5 +20,6 @@ data class RegisterServiceResponseDTO(
     val registerType: Long? = null,
     val paymentMethodId: Long? = null,
     val revenueType: String? = null,
+    val discountDetailId: Long? = null,
 ) {
 }

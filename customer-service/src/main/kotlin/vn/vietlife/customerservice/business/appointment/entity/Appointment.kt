@@ -22,6 +22,7 @@ class Appointment(
     var dateOfBirth: LocalDate? = null,
     var yearOfBirth: Int? = null,
     var age: Int? = null,
+    var monthOld: Int? = null,
     var genderId: Long? = null,
     var customerPhone: String? = null,
     var customerEmail: String? = null,
@@ -34,6 +35,7 @@ class Appointment(
     var note: String? = null,
     var status: AppointmentStatus? = AppointmentStatus.CREATING,
     var timeAccept: LocalDateTime? = null,
+    var registerId: Long? = null,
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,
 ) : BaseEntity() {

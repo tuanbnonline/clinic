@@ -4,6 +4,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.paymentservice.business.payment.dto.request.PaymentWaitingRequestDTO
 import vn.vietlife.paymentservice.business.payment.service.PaymentWaitingService
@@ -22,9 +23,9 @@ class PaymentWaitingController(
         return BaseResponse(paymentWaitingService.search(search, pageable))
     }
 
-    @GetMapping("/{registerId}")
-    fun findInforPatientByPatientId(@PathVariable registerId: Long): BaseResponse {
-        return BaseResponse(paymentWaitingService.findInforPatientByRegisterId(registerId))
+    @GetMapping("/{patientId}")
+    fun findInforPatient(@PathVariable patientId: Long, @RequestParam(required = false) registerId: Long): BaseResponse {
+        return BaseResponse(paymentWaitingService.findInforPatient(patientId, registerId))
     }
 
     @GetMapping("/{patientId}/get-register-service")

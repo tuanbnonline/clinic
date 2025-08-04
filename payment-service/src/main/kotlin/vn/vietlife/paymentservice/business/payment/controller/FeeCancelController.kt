@@ -1,9 +1,7 @@
 package vn.vietlife.paymentservice.business.payment.controller
 
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.RequestBody
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RestController
+import org.springframework.data.domain.Pageable
+import org.springframework.web.bind.annotation.*
 import vn.vietlife.paymentservice.business.payment.dto.request.FeeCancelRequestDTO
 import vn.vietlife.paymentservice.business.payment.service.FeeCancelService
 import vn.vietlife.utils.payload.BaseResponse
@@ -18,5 +16,10 @@ class FeeCancelController(
         @RequestBody feeCancelRequestDTO: FeeCancelRequestDTO?
     ): BaseResponse {
         return BaseResponse(feeCancelService.createFeeCancel(feeCancelRequestDTO))
+    }
+
+    @GetMapping("{registerId}")
+    fun getLstFeeCancelByPatientId(@PathVariable registerId: Long, pageable: Pageable): BaseResponse {
+        return BaseResponse(feeCancelService.getLstFeeCancelByRegisterId(registerId, pageable))
     }
 }

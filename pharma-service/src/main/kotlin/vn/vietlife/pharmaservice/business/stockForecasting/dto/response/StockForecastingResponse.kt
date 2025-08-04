@@ -1,0 +1,53 @@
+package vn.vietlife.pharmaservice.business.stockForecasting.dto.response
+
+import vn.vietlife.pharmaservice.business.constant.StockForecastStatus
+import vn.vietlife.pharmaservice.business.stockForecasting.entity.StockForecasting
+import java.time.LocalDate
+import java.time.LocalTime
+
+data class StockForecastingResponse(
+    var id: Long? = null,
+    var code: String? = null,
+    var stockPeriodId: Long? = null,
+    var stockPeriodValue: String? = null,
+    var date: LocalDate? = null,
+    var time: LocalTime? = null,
+    var purposeId: Long? = null,
+    var storageOrder: Long? = null,
+    var storageOrderName: String? = null,
+    var employeeOrder: Long? = null,
+    var employeeOrderName: String? = null,
+    var pharmaType: Long? = null,
+    var pharmaTypeName: String? = null,
+    var status: StockForecastStatus? = null,
+    var suggestionDate: LocalDate? = null,
+    var approveId: Long? = null,
+    var approveName: String? = null,
+    var approveDate: LocalDate? = null,
+    var approveTime: LocalTime? = null,
+    var note: String? = null,
+    var isActive: Boolean? = null,
+    var isDeleted: Boolean? = null,
+
+    var details: MutableList<StockForecastingDetailProjection> = mutableListOf(),
+) {
+    constructor(sf: StockForecasting) : this(
+        id = sf.id,
+        code = sf.code,
+        stockPeriodId = sf.stockPeriodId,
+        date = sf.date,
+        time = sf.time,
+        purposeId = sf.purposeId,
+        storageOrder = sf.storageOrder,
+        employeeOrder = sf.employeeOrder,
+        pharmaType = sf.pharmaType,
+        status = sf.status,
+        approveId = sf.approveId,
+        approveName = sf.approveName,
+        approveDate = sf.approveDate,
+        approveTime = sf.approveTime,
+        note = sf.note,
+        isActive = sf.isActive,
+        isDeleted = sf.isDeleted,
+    )
+}

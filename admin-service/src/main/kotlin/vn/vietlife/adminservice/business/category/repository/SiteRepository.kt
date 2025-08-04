@@ -26,4 +26,6 @@ interface SiteRepository : ICategoryHasCodeRepository<Site> {
     """
     )
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<SiteDTO>
+
+    fun findByIdAndIsDeletedFalseAndIsActiveTrue(siteId: Long): Site?
 }

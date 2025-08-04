@@ -1,7 +1,7 @@
 package vn.vietlife.pharmaservice.business.pharma.entity
 
 import jakarta.persistence.*
-import vn.vietlife.pharmaservice.business.pharma.constant.StockDocumentDetailStatus
+import vn.vietlife.pharmaservice.business.constant.StockDocumentDetailStatus
 import vn.vietlife.utils.audit.BaseEntity
 import java.math.BigDecimal
 import java.time.LocalDateTime
@@ -38,5 +38,7 @@ class StockDocumentDetail(
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,
     var totalPayment: BigDecimal? = null,
+    var stockAmount: Double? = null,
+    var reason: Long? = null,
 ) : BaseEntity()
 

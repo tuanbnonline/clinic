@@ -7,7 +7,7 @@ import java.io.Serializable
  */
 data class MembershipCardServicesResponse(
     var id: Long? = null,
-    var memcardCode: String? = null,
+    var membershipId: Long? = null,
     var serviceId: Long? = null,
     var serviceCode: String? = null,
     var serviceName: String? = null,

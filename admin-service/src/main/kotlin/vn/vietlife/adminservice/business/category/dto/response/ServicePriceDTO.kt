@@ -10,9 +10,9 @@ import java.time.LocalDateTime
  */
 data class ServicePriceDTO(
     var createdAt: LocalDateTime? = null,
-    var createdBy: String? = null,
+    var createdBy: Long? = null,
     var lastUpdatedAt: LocalDateTime? = null,
-    var lastUpdateBy: String? = null,
+    var lastUpdatedBy: Long? = null,
     var id: Long? = null,
     var code: String? = null,
     var name: String? = null,
@@ -36,7 +36,7 @@ data class ServicePriceDTO(
         createdAt = sp.createdAt,
         createdBy = sp.createdBy,
         lastUpdatedAt = sp.lastUpdatedAt,
-        lastUpdateBy = sp.lastUpdatedBy,
+        lastUpdatedBy = sp.lastUpdatedBy,
         id = sp.id,
         code = sp.code,
         name = sp.name,

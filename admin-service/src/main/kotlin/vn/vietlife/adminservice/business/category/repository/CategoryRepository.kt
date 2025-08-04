@@ -21,7 +21,7 @@ interface CategoryRepository : ICategoryHasCodeRepository<Category> {
         from Category c
             left join GroupCategory gc on c.groupId = gc.id and gc.isDeleted = false and gc.isActive = true
             left join Category pc on c.parentId = pc.id and gc.isDeleted = false and gc.isActive = true
-        where (coalesce(:#{#searchModel.code},null) is null or lower(c.name) like concat('%',lower(:#{#searchModel.name}),'%'))
+        where (coalesce(:#{#searchModel.name},null) is null or lower(c.name) like concat('%',lower(:#{#searchModel.name}),'%'))
         and (coalesce(:#{#searchModel.code},null) is null or lower(c.code) like concat('%',lower(:#{#searchModel.code}),'%'))
         and (coalesce(:#{#searchModel.groupId},null) is null or c.groupId = :#{#searchModel.groupId})
         and c.isDeleted = false
@@ -34,7 +34,8 @@ interface CategoryRepository : ICategoryHasCodeRepository<Category> {
         """
         select c from Category c 
             join GroupCategory gc on c.groupId = gc.id
-        where (coalesce(:#{#searchModel.groupCode},null) is null or :#{#searchModel.groupCode} = gc.code )
+        where (coalesce(:#{#searchModel.ids},null) is null or c.id in :#{#searchModel.ids}  )
+        and (coalesce(:#{#searchModel.groupCode},null) is null or :#{#searchModel.groupCode} = gc.code )
         and (coalesce(:#{#searchModel.code},null) is null or :#{#searchModel.code} = c.code )
         and c.isDeleted = false
         and c.isActive = true
@@ -56,12 +57,14 @@ interface CategoryRepository : ICategoryHasCodeRepository<Category> {
     )
     fun findApproveId(approveCode: String = ServicePrice.State.APPROVED.name, groupCode: String?): Long?
 
-    @Query("""
+    @Query(
+        """
         SELECT new vn.vietlife.adminservice.business.category.dto.BaseCategory(c) FROM Category c
             LEFT JOIN GroupCategory gc on c.groupId = gc.id and gc.isDeleted = false and c.isActive = true
         WHERE c.isDeleted = false AND c.isActive = true AND gc.code = :groupCode
         ORDER BY c.orderNum ASC
-    """)
+    """
+    )
     fun findAllActiveByGroupCode(groupCode: String): List<BaseCategory>
 
     @Query(
@@ -76,4 +79,6 @@ interface CategoryRepository : ICategoryHasCodeRepository<Category> {
         code: String,
         isDeleted: Boolean = false
     ): List<Category>
+
+    fun findByCodeAndIsDeletedFalseAndIsActiveTrue(code: String): Category?
 }

@@ -1,0 +1,185 @@
+package vn.vietlife.pharmaservice.business.pharma.service
+
+import jakarta.transaction.Transactional
+import org.modelmapper.ModelMapper
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
+import org.springframework.stereotype.Service
+import vn.vietlife.core.config.I18n
+import vn.vietlife.core.constant.StockDocPurpose
+import vn.vietlife.pharmaservice.business.constant.StockDocumentType
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stockIssue.SearchStockIssueRequest
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stockIssue.StockIssueRequest
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocPurposeProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockIssueDetailItemProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.stockIssue.StockIssueDetailResponse
+import vn.vietlife.pharmaservice.business.pharma.dto.response.stockIssue.StockIssueDistributedPharmaDetail
+import vn.vietlife.pharmaservice.business.pharma.dto.response.stockIssue.StockIssueDistributedPharmaResponse
+import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
+import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentDetail
+import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentDetailRepository
+import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentRepository
+import vn.vietlife.utils.feign.OutpatientClient
+import java.time.LocalDate
+import kotlin.random.Random
+import kotlin.random.nextUInt
+
+@Service
+@Transactional
+class StockIssueService(
+    stockDocumentRepository: StockDocumentRepository,
+    private val stockDocumentDetailRepository: StockDocumentDetailRepository,
+    i18n: I18n,
+    stockDocumentPatientService: StockDocumentPatientService,
+    bookingDetailService: StorageStockBookingDetailService,
+    private val storageStockBookingService: StorageStockBookingService,
+    modelMapper: ModelMapper,
+    outpatientClient: OutpatientClient,
+    private val stockQuantityService: StorageStockQuantityService
+) : StockDocumentService(
+    i18n = i18n,
+    modelMapper = modelMapper,
+    outpatientClient = outpatientClient,
+    stockDocumentRepository = stockDocumentRepository
+) {
+    fun searchStockIssue(search: SearchStockIssueRequest, pageable: Pageable): Page<StockDocumentProjection> {
+        val purposeIds =
+            if (search.purposeId == null) {
+                getPurposeOptions().mapNotNull { it.getId() }
+            } else {
+                listOf(search.purposeId!!)
+            }
+
+        return stockDocumentRepository.searchStockIssue(search, purposeIds, pageable)
+    }
+
+    fun createStockIssue(request: StockIssueRequest): StockDocument {
+        val stockDocument = request.toStockDocument().apply {
+            code = generateCode()
+            num = generateNum()
+            date = request.date ?: LocalDate.now()
+            type = StockDocumentType.PL
+        }
+        super.save(stockDocument)
+        saveAllStockIssueItems(stockDocument.id!!, request)
+        return stockDocument
+    }
+
+    fun updateStockIssue(id: Long, request: StockIssueRequest): StockDocument {
+        val stockDocument = getById(id).apply {
+            date = request.date
+            purposeId = request.purposeId
+            storageOutId = request.storageOutId
+            storageInId = request.storageInId
+            pharmaTypeId = request.pharmaTypeId
+            note = request.note
+        }
+        super.save(stockDocument)
+        saveAllStockIssueItems(id, request)
+        return stockDocument
+    }
+
+    override fun getByIdDetail(id: Long): StockIssueDetailResponse {
+        val rs = StockIssueDetailResponse()
+        val stockIssue = super.getByIdDetail(id)
+        modelMapper.map(stockIssue, rs)
+        rs.stockIssueItems = getStockDocDetailByPsdId(id)
+
+        return rs
+    }
+
+    fun getStockDocDetailByPsdId(psdId: Long): List<StockIssueDetailItemProjection> {
+        return stockDocumentDetailRepository.getStockIssueDetailItemByPsdId(psdId)
+    }
+
+
+    private fun generateCode(): String {
+        return "STOCK_ISSUE_CODE_" + Random.nextUInt()
+    }
+
+    private fun generateNum(): String {
+        return "STOCK_ISSUE_NUM_" + Random.nextUInt()
+    }
+
+    //Lưu vào booking
+    private fun saveAllStockIssueItems(psdId: Long, request: StockIssueRequest) {
+        return request.stockIssueDetails.map {
+            val detail = modelMapper.map(it, StockDocumentDetail::class.java).apply {
+                this.psdId = psdId
+
+            }
+            storageStockBookingService.bookingPharma(
+                pharmaId = it.pharmaId!!,
+                storageId = request.storageOutId!!,
+                quantity = it.requestQuantity!!
+            )
+            detail
+        }.run {
+            stockDocumentDetailRepository.saveAll(this)
+        }
+    }
+
+    fun getPurposeOptions(): List<StockDocPurposeProjection> {
+        return super.getPurposeOptionsByCodes(
+            listOf(
+                StockDocPurpose.PLHC,
+                StockDocPurpose.PLTT,
+                StockDocPurpose.PLTGN,
+                StockDocPurpose.PLTHT,
+                StockDocPurpose.PLVT,
+                StockDocPurpose.PLTD,
+            )
+        )
+    }
+
+    fun getDistributedPharma(stockRequestId: Long): StockIssueDistributedPharmaResponse {
+        val rs = StockIssueDistributedPharmaResponse()
+        val stockIssue = getByIdDetail(stockRequestId)
+        modelMapper.map(stockIssue, rs)
+        val details = mutableListOf<StockIssueDistributedPharmaDetail>()
+        stockIssue.stockIssueItems.forEach {
+            val distributed = storageStockBookingService.distributeBatchByPharmaIdAndStorageId(
+                pharmaId = it.getPharmaId()!!,
+                storageId = stockIssue.storageOutId!!,
+                quantity = it.getRequestQuantity()!!
+            ).map { item ->
+                StockIssueDistributedPharmaDetail(
+                    storageId = item.storageId,
+                    pharmaId = item.pharmaId,
+                    pharmaName = it.getPharmaName(),
+                    unitId = it.getUnitId(),
+                    unitName = it.getUnitName(),
+                    batchNumber = item.batchNumber,
+                    pricePurchase = item.pricePurchase,
+                    priceCost = item.priceCost,
+                    quantity = item.quantity,
+                    //Số lượng dự trù
+                    requestQuantity = it.getRequestQuantity(),
+                    expireDate = item.expireDate,
+                    stockAmount = it.getStockAmount()?.toInt(),
+                )
+            }
+            if (distributed.isEmpty()) {
+                details.add(
+                    StockIssueDistributedPharmaDetail(
+                        storageId = stockIssue.storageOutId,
+                        pharmaId = it.getPharmaId()!!,
+                        pharmaName = it.getPharmaName(),
+                        quantity = 0.0,
+                        requestQuantity = it.getRequestQuantity(),
+                        unitId = it.getUnitId(),
+                        unitName = it.getUnitName(),
+                        stockAmount = it.getStockAmount()?.toInt(),
+                    )
+                )
+            } else {
+                details.addAll(distributed)
+            }
+        }
+        rs.details = details
+        return rs
+    }
+
+
+}

@@ -1,6 +1,7 @@
 package vn.vietlife.customerservice.business.serviceCustomerCombo.entity
 
 import jakarta.persistence.*
+import vn.vietlife.customerservice.constant.PaymentStatus
 import vn.vietlife.utils.audit.BaseEntity
 import java.math.BigDecimal
 import java.time.LocalDateTime
@@ -21,6 +22,7 @@ class ServiceComboCustomer(
     var priceBase: BigDecimal? = null,
     var priceSell: BigDecimal? = null,
     var employeeId: Long? = null,
+    var paymentStatus: PaymentStatus? = PaymentStatus.UNPAID,
     var note: String? = null,
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,

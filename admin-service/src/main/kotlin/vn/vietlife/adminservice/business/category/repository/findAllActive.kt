@@ -10,24 +10,21 @@ import kotlin.reflect.KClass
 
 fun <T : ICategory, R> JpaRepository<T, *>.findAllActive(
     clazz: KClass<out ICategory>,
-    dtoClass: Class<R>,
     objectMapper: ((T) -> R)
 ): List<R> {
     @Suppress("UNCHECKED_CAST")
     val typedClass = clazz.java as Class<T>
     val probe = typedClass.getDeclaredConstructor().newInstance()
 
-    typedClass.getMethod("setActive", java.lang.Boolean.TYPE).invoke(probe, true)
-//    typedClass.getDeclaredField("isDeleted").set(probe, true)
+    typedClass.methods.find { it.name == "setActive" }?.invoke(probe, true)
     typedClass.methods.find { it.name == "setDeleted" }?.invoke(probe, false)
-//    typedClass.getMethod("setDeleted", java.lang.Boolean.TYPE).invoke(probe, false)
 
     val example = Example.of(
         probe,
         ExampleMatcher.matchingAll()
             .withIgnoreNullValues()
             .withIgnorePaths(
-                "orderNum",
+                "orderNum", "showSidebar"
             )
     )
 
@@ -36,4 +33,29 @@ fun <T : ICategory, R> JpaRepository<T, *>.findAllActive(
     }
 
     return results.map { entity -> objectMapper.invoke(entity) }
+}
+
+fun <T : ICategory, R> JpaRepository<T, *>.findByCode(
+    clazz: KClass<out ICategory>,
+    code: String,
+    objectMapper: (T) -> R
+): R? {
+    @Suppress("UNCHECKED_CAST")
+    val typedClass = clazz.java as Class<T>
+    val probe = typedClass.getDeclaredConstructor().newInstance()
+
+    // Set required fields for matching
+    typedClass.getMethod("setCode", String::class.java).invoke(probe, code)
+    typedClass.methods.find { it.name == "setActive" }?.invoke(probe, true)
+    typedClass.methods.find { it.name == "setDeleted" }?.invoke(probe, false)
+
+    val matcher = ExampleMatcher.matchingAll()
+        .withIgnoreNullValues()
+        .withIgnorePaths(
+            "orderNum",
+        )
+
+    val example = Example.of(probe, matcher)
+
+    return this.findOne(example).map { entity -> objectMapper(entity) }.orElse(null)
 }

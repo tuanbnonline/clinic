@@ -1,6 +1,7 @@
 package vn.vietlife.customerservice.business.serviceCustomerCombo.service
 
 import org.modelmapper.ModelMapper
+import org.slf4j.LoggerFactory
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.http.HttpStatus
@@ -14,6 +15,7 @@ import vn.vietlife.customerservice.business.serviceCustomerCombo.entity.ServiceC
 import vn.vietlife.customerservice.business.serviceCustomerCombo.entity.ServiceComboCustomerDetail
 import vn.vietlife.customerservice.business.serviceCustomerCombo.exception.ServiceCustomerComboNotFoundException
 import vn.vietlife.customerservice.business.serviceCustomerCombo.repository.ServiceCustomerComboRepository
+import vn.vietlife.customerservice.constant.PaymentStatus
 import vn.vietlife.utils.feign.AdminClient
 import vn.vietlife.utils.feign.OutpatientClient
 import vn.vietlife.utils.feign.dto.request.CreatePatientDTO
@@ -28,6 +30,7 @@ class ServiceCustomerComboService(
     private val modelMapper: ModelMapper,
     private val serviceCustomerComboDetailService: ServiceCustomerComboDetailService
 ) {
+    val logger = LoggerFactory.getLogger(this::class.java)
 
     fun search(search: SearchServiceCustomerComboRequestDTO, pageable: Pageable): Page<ServiceCustomerComboProjection> {
         when (search.status) {
@@ -87,6 +90,7 @@ class ServiceCustomerComboService(
             val customerServiceCombo =
                 repository.save(modelMapper.map(request, ServiceComboCustomer::class.java).apply {
                     this.isActive = isActive
+                    this.paymentStatus = PaymentStatus.UNPAID
                 })
             if (request.comboId != null) {
                 saveComboServiceDetails(customerServiceCombo.id!!, request.comboId!!)
@@ -98,12 +102,13 @@ class ServiceCustomerComboService(
 
     fun updateServiceCustomerCombo(id: Long, request: ServiceCustomerComboRequestDTO): ServiceComboCustomer {
         val now = LocalDateTime.now()
-        return getById(id).run {
+        return getById(id).let {
             val isActive =
                 (request.activeTime == null || request.activeTime!! <= now) && (request.expireTime == null || now <= request.expireTime)
             val entity = modelMapper.map(request, ServiceComboCustomer::class.java).apply {
                 this.id = id
                 this.isActive = isActive
+                this.paymentStatus = it.paymentStatus
             }
             repository.save(entity)
             if (request.comboId != null) {
@@ -151,4 +156,16 @@ class ServiceCustomerComboService(
             serviceCustomerComboDetailService.saveCustomerServiceCombo(details)
         }
     }
+
+    fun updatePaymentStatus(serviceComboCustomerId: Long) {
+        try {
+            val combo = getById(serviceComboCustomerId)
+            combo.paymentStatus = PaymentStatus.PAID
+            repository.save(combo)
+        } catch (ex: Exception) {
+            logger.error("Lỗi khi cập nhật trạng thái thanh toán cho combo có id $serviceComboCustomerId: ${ex.message}")
+            throw ex
+        }
+    }
+
 }

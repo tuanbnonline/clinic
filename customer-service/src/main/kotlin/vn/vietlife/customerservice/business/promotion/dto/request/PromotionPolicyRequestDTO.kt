@@ -4,8 +4,8 @@ package vn.vietlife.customerservice.business.promotion.dto.request
 data class PromotionPolicyRequestDTO(
     var programId: Long? = null,
     var pricePolicyIds: List<PromotionRegisterTypeRequest> = emptyList(),
-    var voucherCodes: List<String> = emptyList(),
-    var memcardCodes: List<String> = emptyList(),
+    var voucherIds: List<Long> = emptyList(),
+    var memcardIds: List<Long> = emptyList(),
 )
 
 data class PromotionRegisterTypeRequest(

@@ -54,9 +54,14 @@ class AppointmentController(
         return BaseResponse(appointmentService.cancelAppointment(id))
     }
 
-
-    @GetMapping("/test")
-    fun test(): BaseResponse {
-        return BaseResponse(appointmentService.test())
+    @PostMapping("/{id}/assign-register-and-complete")
+    fun assignRegisterToAppointment(@PathVariable id: Long, @RequestParam registerId: Long): BaseResponse {
+        return BaseResponse(appointmentService.assignRegisterToAppointmentAndComplete(id, registerId))
     }
+
+    @GetMapping("/patient-histories")
+    fun getAppointmentByPatientId(@RequestParam patientId: Long, pageable: Pageable): BaseResponse {
+        return BaseResponse(appointmentService.getAllAppointmentByPatientId(patientId, pageable))
+    }
+
 }
