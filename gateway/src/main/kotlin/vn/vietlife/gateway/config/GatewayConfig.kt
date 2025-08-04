@@ -55,6 +55,12 @@ class GatewayConfig {
                     .filters { f -> f.stripPrefix(1) }
                     .uri("lb://payment-service")
             }
+            .route(
+                "file-service"
+            ) { r: PredicateSpec ->
+                r.path("/file-service/**")
+                    .filters { f -> f.stripPrefix(1) }
+                    .uri("lb://file-service")
 
             .route(
                 "mobile-api-service"
