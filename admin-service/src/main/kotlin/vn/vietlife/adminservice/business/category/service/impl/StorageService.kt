@@ -5,13 +5,16 @@ import org.springframework.stereotype.Service
 import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.entity.Storage
 import vn.vietlife.adminservice.business.category.exception.CategoryDuplicateCodeException
+import vn.vietlife.adminservice.business.category.repository.DepartmentStorageRepository
 import vn.vietlife.adminservice.business.category.repository.StorageRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
+import vn.vietlife.core.constant.DepartmentStorageType
 
 @Service
 class StorageService(
     override val repository: StorageRepository,
-    objectMapper: ObjectMapper
+    objectMapper: ObjectMapper,
+    private val departmentStorageRepository: DepartmentStorageRepository
 ) : ACategoryService<Storage>(repository, objectMapper) {
     override val categoryType: CategoryType
         get() = CategoryType.STORAGE
@@ -41,4 +44,7 @@ class StorageService(
     }
 
     fun getBySite(siteId: Long) = repository.findBySite(siteId)
+
+    fun getBySiteAndDepartmentAndType(siteId: Long, departmentId: Long, type: DepartmentStorageType) =
+        departmentStorageRepository.findBySiteAndDepartmentAndType(siteId, departmentId, type)
 }
