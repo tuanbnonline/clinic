@@ -1,11 +1,13 @@
 package vn.vietlife.outpatientservice.business.radiology.entity
 
 import jakarta.persistence.*
+import org.hibernate.annotations.SQLRestriction
 import vn.vietlife.utils.audit.SoftDeletableEntity
 import java.time.LocalDateTime
 
 @Entity
 @Table(name = "radiology_service_result")
+@SQLRestriction("is_deleted = FALSE AND is_active = TRUE")
 class RadiologyServiceResult(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

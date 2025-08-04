@@ -9,7 +9,9 @@ import vn.vietlife.outpatientservice.business.radiology.entity.RadiologyServiceR
 
 @Repository
 interface RadiologyServiceResultRepository : JpaRepository<RadiologyServiceResult, Long> {
-    @Query("select * from radiology_waiting_response", nativeQuery = true)
+    @Query("""
+        select * from radiology_service_result
+    """, nativeQuery = true)
     fun searchWaiting(
         searchModel: RadiologyWaitingSearch,
         pageable: Pageable
