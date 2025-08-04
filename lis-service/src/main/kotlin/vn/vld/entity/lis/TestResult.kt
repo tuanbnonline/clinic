@@ -3,41 +3,31 @@ package vn.vld.entity.lis
 import jakarta.persistence.*
 import vn.vietlife.utils.audit.BaseEntity
 import vn.vld.entity.system.AbnormalFlag
-import java.time.LocalDateTime
+import vn.vld.entity.system.ResultValueType
 
-
-enum class LisSpecimenTestStatus {
-    PENDING, ANALYZING, RESULTED, ERROR
-}
 
 @Entity
-@Table(name = "lis_specimen_test")
-class LisSpecimenTest(
+@Table(name = "test_result")
+class TestResult(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,
 
-    var specimenId: Long? = null,
+    var orderId: Long? = null,
 
     var serviceId: Long? = null,
 
-    var serviceCode: String? = null,
-
     var parameterId: Long? = null,
 
-    var parameterCode: String? = null,
-
     @Enumerated(EnumType.STRING)
-    var status: LisSpecimenTestStatus? = null,
+    var typeData: ResultValueType? = null,
 
     var resultValue: String? = null,
 
     var unit: String? = null,
 
-    var normalRange: String? = null,
+    var referenceRange: String? = null,
 
     @Enumerated(EnumType.STRING)
-    var abnormalFlag: AbnormalFlag? = null,
-
-    var resultTime: LocalDateTime? = null
+    var abnormalFlag: AbnormalFlag? = null
 ) : BaseEntity()

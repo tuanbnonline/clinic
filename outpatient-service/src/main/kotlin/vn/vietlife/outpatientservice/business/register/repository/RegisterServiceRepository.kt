@@ -189,13 +189,16 @@ GROUP BY departmentName, departmentId
         FROM hms.his_register_service hrs
         LEFT JOIN hms.hms_register_order hro ON hro.id=hrs.register_order_id AND hro.is_deleted = FALSE AND hro.is_active = TRUE
         JOIN system.sys_service ss ON ss.id=hrs.service_id AND ss.is_deleted = FALSE AND ss.is_active = TRUE 
-		JOIN system.sys_service_group ssg ON ssg.id=ss.service_group_id AND ssg.is_deleted = FALSE AND ssg.is_active = TRUE AND ssg.code IN ('XNHH','XNNT','XNSH','XNGPB','XNVS','XNTBH')
+		JOIN system.sys_service_group ssg ON ssg.id=ss.service_group_id AND ssg.is_deleted = FALSE AND ssg.is_active = TRUE AND ssg.code IN :serviceGroupCodes
 		LEFT JOIN hms.cls_specimen hcp ON hcp.register_order_id=hro.id AND hcp.is_deleted = FALSE AND hcp.is_active = TRUE
-		WHERE hrs.reg_num=:registerCode AND hrs.is_deleted = FALSE AND hrs.is_active = TRUE
+		WHERE hcp.sid=:sid AND hrs.is_deleted = FALSE AND hrs.is_active = TRUE
     """, nativeQuery = true
     )
     fun findAllPrescribedServiceReception(
-        registerCode: String,
+        sid: String,
+        serviceGroupCodes: List<String>,
         pageable: Pageable
     ): Page<PrescribedServiceReceptionResponse>
+
+    fun findAllByRegisterOrderId(registerOrderId: Long): List<RegisterServiceEntity>
 }

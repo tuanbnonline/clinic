@@ -1,7 +1,10 @@
 package vn.vietlife.outpatientservice.business.register.service
 
 import jakarta.transaction.Transactional
+import org.springframework.context.event.EventListener
 import org.springframework.stereotype.Service
+import vn.vietlife.outpatientservice.business.event.OutsourcedTestEventEvent
+import vn.vietlife.outpatientservice.business.event.RegisterOrderExecutedEvent
 import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterOrderEntity
 import vn.vietlife.outpatientservice.business.register.exception.RegisterOrderNotFoundException
@@ -16,6 +19,15 @@ class RegisterOrderService(
     private val registerOrderRepository: RegisterOrderRepository,
     private val seqGenerateTableService: SeqGenerateTableService,
 ) {
+    fun findById(registerOrderId: Long): RegisterOrderEntity {
+        return registerOrderRepository.findById(registerOrderId).orElseThrow {
+            NotFoundException(
+                "registerOrder.notFound",
+                "RegisterOrder not found for registerOrderNumber $registerOrderId"
+            )
+        }
+    }
+
     fun findByRegisterOrderNumber(registerOrderNumber: String): RegisterOrderEntity {
         return registerOrderRepository.findByRegisterOrderNumber(registerOrderNumber).orElseThrow {
             RegisterOrderNotFoundException(
@@ -23,6 +35,18 @@ class RegisterOrderService(
                 "RegisterOrder not found for registerOrderNumber $registerOrderNumber"
             )
         }
+    }
+
+    @EventListener
+    fun onOutsourcedTestEventEvent(event: OutsourcedTestEventEvent) {
+        val registerOrder = findByRegisterOrderNumber(event.registerOrderNumber)
+        registerOrder.isOutService = true
+    }
+
+    @EventListener
+    fun onRegisterOrderExecutedEvent(event: RegisterOrderExecutedEvent) {
+        val registerOrder = findById(event.registerOrderId)
+        registerOrder.status = RegisterOrderEntity.RegisterOrderStatus.EXECUTED
     }
 
     fun save(registerOrder: RegisterOrderEntity): RegisterOrderEntity {
