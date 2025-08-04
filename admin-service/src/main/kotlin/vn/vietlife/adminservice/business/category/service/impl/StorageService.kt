@@ -38,6 +38,7 @@ class StorageService(
             scope = body.scope
             description = body.description
             isActive = body.isActive
+            parentId = body.parentId
         }.run {
             repository.save(this)
         }

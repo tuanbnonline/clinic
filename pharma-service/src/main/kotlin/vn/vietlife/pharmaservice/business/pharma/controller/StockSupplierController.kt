@@ -25,7 +25,7 @@ class StockSupplierController(
 
     @GetMapping("/{id}/detail")
     fun getByIdDetail(@PathVariable id: Long): BaseResponse {
-        return BaseResponse(stockSupplierService.getById(id))
+        return BaseResponse(stockSupplierService.getByIdDetail(id))
     }
 
     @PostMapping
@@ -42,4 +42,6 @@ class StockSupplierController(
     fun delete(@PathVariable id: Long): BaseResponse {
         return BaseResponse(stockSupplierService.delete(id))
     }
+
+
 }

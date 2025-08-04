@@ -2,11 +2,9 @@ package vn.vietlife.outpatientservice.business.lis
 
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
-import vn.vietlife.outpatientservice.business.lis.lis_test_result.SpecimenReceptionResponse
-import vn.vietlife.outpatientservice.business.lis.lis_test_result.WaitingTestSearch
+import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.SpecimenReceptionResponse
+import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.WaitingTestSearch
 import vn.vietlife.outpatientservice.business.lis.entity.Specimen
-import vn.vietlife.outpatientservice.business.lis.lis_test_result.CompleteServiceSearch
-import vn.vietlife.outpatientservice.business.lis.lis_test_result.CompleteServiceSearchResponse
 import vn.vietlife.outpatientservice.business.register.exception.SpecimenNotFoundException
 import vn.vietlife.outpatientservice.business.register.service.SeqGenerateTableService
 import vn.vietlife.utils.exception.NotFoundException

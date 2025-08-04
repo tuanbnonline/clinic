@@ -6,12 +6,15 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.core.config.I18n
+import vn.vietlife.core.constant.FileObjectType
 import vn.vietlife.outpatientservice.business.register.dto.request.PatientSearchRequestDTO
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
 import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
 import vn.vietlife.outpatientservice.business.register.exception.PatientNotFoundException
 import vn.vietlife.outpatientservice.business.register.repository.PatientRepository
 import vn.vietlife.utils.feign.AdminClient
+import vn.vietlife.utils.feign.FileClient
+import vn.vietlife.utils.feign.dto.request.FileUploadRequest
 import vn.vietlife.utils.string.StringFormat
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -24,13 +27,26 @@ class PatientService(
     private val i18n: I18n,
     private val seqGenerateTableService: SeqGenerateTableService,
     private val adminClient: AdminClient,
+    private val fileService: FileClient,
 ) {
     fun createPatient(dto: RegisterRequest): PatientEntity {
         val patientEntity = PatientEntity(dto).apply {
             code = generateCode()
             assignDivisionByDivisionId(this)
         }
-        return patientRepository.save(patientEntity)
+        patientRepository.save(patientEntity)
+        //Upload avatar
+        if (dto.primary.avatar != null) {
+            fileService.uploadAndSave(
+                FileUploadRequest(
+                    objectId = patientEntity.id!!,
+                    objectType = FileObjectType.AVATAR,
+                ),
+                file = dto.primary.avatar!!,
+
+                )
+        }
+        return patientEntity
     }
 
     fun updatePatient(id: Long, dto: RegisterRequest): PatientEntity {
@@ -81,7 +97,8 @@ class PatientService(
         return patientRepository.search(search, pageable)
     }
 
-    fun searchNameOrPid(keyword: String, pageable: Pageable) = patientRepository.search(StringFormat.addWildcards(keyword), pageable)
+    fun searchNameOrPid(keyword: String, pageable: Pageable) =
+        patientRepository.search(StringFormat.addWildcards(keyword), pageable)
 
     fun assignDivisionByDivisionId(patientEntity: PatientEntity): PatientEntity {
         return patientEntity.apply {

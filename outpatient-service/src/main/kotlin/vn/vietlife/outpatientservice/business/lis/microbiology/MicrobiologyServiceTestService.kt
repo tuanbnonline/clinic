@@ -17,10 +17,12 @@ import vn.vietlife.outpatientservice.business.lis.entity.ClsServiceResultHeaderS
 import vn.vietlife.outpatientservice.business.lis.entity.ServiceResultTestStatus
 import vn.vietlife.outpatientservice.business.lis.entity.microbiology.*
 import vn.vietlife.outpatientservice.business.register.service.RegisterOrderService
+import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.NotFoundException
 import vn.vietlife.utils.exception.OperationException
 import vn.vietlife.utils.exception.ValidationException
 import vn.vietlife.utils.feign.AdminClient
+import java.time.LocalDateTime
 
 @Service
 class MicrobiologyServiceTestService(
@@ -35,6 +37,7 @@ class MicrobiologyServiceTestService(
     val adminClient: AdminClient,
     val modelMapper: ModelMapper,
     val cultivationServiceTestResultDetailRepository: CultivationServiceTestResultDetailRepository,
+    val requestUtils: RequestUtils,
 ) {
 
     companion object {
@@ -48,32 +51,32 @@ class MicrobiologyServiceTestService(
     @EventListener
     fun onMicrobiologyPrescribedServiceEvent(event: MicrobiologyPrescribedServiceEvent) {
         val prescribedServices = event.prescribedServices
-//        prescribedServices.filter { it.serviceGroupCode == ServiceGroupCode.XNVS_STN.code }
-//            .map {
-//                modelMapper.map(it, MicroObservationServiceTestResult::class.java).apply {
-//                    status = ServiceResultTestStatus.DRAFT
-//                }
-//            }.also {
-//                microObservationServiceTestResultRepository.saveAll(it)
-//            }
-//
-//        prescribedServices.filter { it.serviceGroupCode == ServiceGroupCode.XNVS_NCDD.code }
-//            .map {
-//                modelMapper.map(it, CultivationServiceTestResult::class.java).apply {
-//                    status = ServiceResultTestStatus.DRAFT
-//                }
-//            }.also {
-//                cultivationServiceTestResultRepository.saveAll(it)
-//            }
-//
-//        prescribedServices.filter { it.serviceGroupCode == ServiceGroupCode.XNVS_KSD.code }
-//            .map {
-//                modelMapper.map(it, AntibiogramServiceTestResult::class.java).apply {
-//                    status = ServiceResultTestStatus.DRAFT
-//                }
-//            }.also {
-//                antibiogramServiceTestResultRepository.saveAll(it)
-//            }
+        prescribedServices.filter { it.serviceGroupCode == ServiceGroupCode.XNVS.code }
+            .map {
+                modelMapper.map(it, MicroObservationServiceTestResult::class.java).apply {
+                    status = ServiceResultTestStatus.DRAFT
+                }
+            }.also {
+                microObservationServiceTestResultRepository.saveAll(it)
+            }
+
+        prescribedServices.filter { it.serviceGroupCode == ServiceGroupCode.XNVS.code }
+            .map {
+                modelMapper.map(it, CultivationServiceTestResult::class.java).apply {
+                    status = ServiceResultTestStatus.DRAFT
+                }
+            }.also {
+                cultivationServiceTestResultRepository.saveAll(it)
+            }
+
+        prescribedServices.filter { it.serviceGroupCode == ServiceGroupCode.XNVS.code }
+            .map {
+                modelMapper.map(it, AntibiogramServiceTestResult::class.java).apply {
+                    status = ServiceResultTestStatus.DRAFT
+                }
+            }.also {
+                antibiogramServiceTestResultRepository.saveAll(it)
+            }
     }
 
     fun validationByRegisterOrderNumber(registerOrderNumber: String) {
@@ -254,7 +257,8 @@ class MicrobiologyServiceTestService(
         validationByRegisterOrderNumber(registerOrderNumber)
         val serviceResultHeader = lisServiceResultHeaderService.findByRegisterOrderNumber(registerOrderNumber)
         serviceResultHeader.status = ClsServiceResultHeaderStatus.COMPLETE
-
+        serviceResultHeader.signedBy = requestUtils.getUserId()
+        serviceResultHeader.signedAt = LocalDateTime.now()
         microObservationServiceTestResultRepository.findAllByServiceHeaderId(serviceResultHeader.id!!)
             .all { it.status == ServiceResultTestStatus.CONFIRM }.let { allConfirmed ->
                 if (!allConfirmed) {

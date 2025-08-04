@@ -15,6 +15,7 @@ import vn.vietlife.outpatientservice.business.lis.entity.ClsServiceResultHeaderS
 import vn.vietlife.outpatientservice.business.lis.entity.CytologyServiceTestResult
 import vn.vietlife.outpatientservice.business.lis.entity.ServiceResultTestStatus
 import vn.vietlife.outpatientservice.business.event.CytologyPrescribedServiceEvent
+import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.OperationException
 import vn.vietlife.utils.exception.ValidationException
 import vn.vietlife.utils.feign.AdminClient
@@ -26,6 +27,7 @@ class CytologyServiceTestResultService(
     val lisSpecimenService: LisSpecimenService,
     val cytologyServiceTestResultRepository: CytologyServiceTestResultRepository,
     val modelMapper: ModelMapper,
+    private val requestUtils: RequestUtils,
     private val adminClient: AdminClient
 ) {
     @TransactionalEventListener(phase = TransactionPhase.BEFORE_COMMIT)
@@ -156,6 +158,7 @@ class CytologyServiceTestResultService(
             throw OperationException("service.allConfirmed", "All service of register not confirmed")
         }
         serviceResultHeader.status = ClsServiceResultHeaderStatus.COMPLETE
+        serviceResultHeader.signedBy = requestUtils.getUserId()
         serviceResultHeader.signedAt = LocalDateTime.now()
     }
 

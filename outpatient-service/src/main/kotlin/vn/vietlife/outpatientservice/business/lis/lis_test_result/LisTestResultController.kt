@@ -5,6 +5,11 @@ import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.WebDataBinder
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.outpatientservice.business.lis.LisSpecimenService
+import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.CompleteServiceSearch
+import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.OtherTestResultSearch
+import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.SpecimenReceptionRequest
+import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.TestResultHistorySearch
+import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.WaitingTestSearch
 import vn.vietlife.utils.payload.BaseResponse
 
 @RestController
@@ -18,9 +23,11 @@ class LisTestResultController(
         binder.registerCustomEditor(String::class.java, StringTrimmerEditor(true))
     }
 
-    //Gửi ngoài xét nghiệm
-    @PostMapping
-    fun sendOutTest(registerOrderNumber: String) {
+    //Chuyen XN sang gui ngoai
+    @PostMapping("/{registerOrderNumber}/send-out")
+    fun sendOutTest(
+        @PathVariable registerOrderNumber: String
+    ) {
         lisTestResultService.sendOutTest(registerOrderNumber)
     }
 
@@ -38,15 +45,6 @@ class LisTestResultController(
         searchModel: CompleteServiceSearch, pageable: Pageable
     ): BaseResponse {
         return BaseResponse(lisTestResultService.searchCompleteService(searchModel, pageable))
-    }
-
-
-    //Xet nghiem GUI NGOAI
-    @GetMapping("/out-service/search")
-    fun searchOutService(
-        searchModel: OutServiceSearch, pageable: Pageable
-    ): BaseResponse {
-        return BaseResponse(lisTestResultService.searchOutService(searchModel, pageable))
     }
 
     //Cho tiep nhan mau

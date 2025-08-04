@@ -18,8 +18,16 @@ open class ClsPrescribedService(
     var userOrder: Long? = null,
 )
 
-class OutsourcedTestEventEvent(
+//Chuyen Phieu CD Qua Gui Ngoai
+class RegisterOrderMoveSendOutEvent(
     val registerOrderNumber: String
+)
+
+//Cap nhat NoiGui, Nguoi Gui
+class RegisterOrderSendOutUpdatedEvent(
+    var registerOrderNumber: String,
+    var deptSendOut: Long,
+    var userSendOut: Long
 )
 
 

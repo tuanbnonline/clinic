@@ -6,6 +6,12 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import vn.vietlife.outpatientservice.business.lis.entity.ServiceResultHeader
+import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.CompleteServiceSearch
+import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.CompleteServiceSearchResponse
+import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.OutServiceSearch
+import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.OutServiceSearchResponse
+import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.TestResultHistorySearch
+import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.TestResultHistorySearchResponse
 
 @Repository
 interface LisTestResultRepository : JpaRepository<ServiceResultHeader, Long> {

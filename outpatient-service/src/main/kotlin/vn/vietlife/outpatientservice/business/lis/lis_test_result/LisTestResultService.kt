@@ -10,14 +10,32 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.ServiceGroupCode
+import vn.vietlife.outpatientservice.business.event.*
 import vn.vietlife.outpatientservice.business.lis.LisServiceResultHeaderService
 import vn.vietlife.outpatientservice.business.lis.LisSpecimenService
 import vn.vietlife.outpatientservice.business.lis.LisSpecimenTestRepository
 import vn.vietlife.outpatientservice.business.lis.entity.*
-import vn.vietlife.outpatientservice.business.event.*
+import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.CompleteServiceSearch
+import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.CompleteServiceSearchResponse
+import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.DeliveryOutService
+import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.DeliveryOutServiceResponse
+import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.OtherResultSearchResponse
+import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.OtherTestResultSearch
+import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.OutServiceSearch
+import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.OutServiceSearchResponse
+import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.PrescribedServiceReceptionResponse
+import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.ReportedOutService
+import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.ReportedOutServiceResponse
+import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.SendOutService
+import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.SendOutServiceResponse
+import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.SpecimenReceptionRequest
+import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.SpecimenReceptionResponse
+import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.TestResultHistorySearch
+import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.TestResultHistorySearchResponse
 import vn.vietlife.outpatientservice.business.register.exception.RegisterServiceOperationException
 import vn.vietlife.outpatientservice.business.register.exception.SpecimenNotFoundException
 import vn.vietlife.outpatientservice.business.register.repository.RegisterServiceRepository
+import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.ValidationException
 import vn.vietlife.utils.feign.AdminClient
 import java.time.LocalDateTime
@@ -32,6 +50,7 @@ class LisTestResultService(
     private val eventPublisher: ApplicationEventPublisher,
     private val adminClient: AdminClient,
     private val modelMapper: ModelMapper,
+    private val requestUtils: RequestUtils,
     private val i18n: I18n
 ) {
     @EventListener
@@ -211,8 +230,10 @@ class LisTestResultService(
         return lisTestResultRepository.searchTestResultHistory(searchModel, pageable)
     }
 
+
+    //Chuyen phieu chi dinh qua gui ngoai
     fun sendOutTest(registerOrderNumber: String) {
-        eventPublisher.publishEvent(OutsourcedTestEventEvent(registerOrderNumber))
+        eventPublisher.publishEvent(RegisterOrderMoveSendOutEvent(registerOrderNumber))
     }
 
     fun searchCompleteService(
@@ -224,6 +245,45 @@ class LisTestResultService(
 
     fun searchOutService(searchModel: OutServiceSearch, pageable: Pageable): Page<OutServiceSearchResponse> {
         return lisTestResultRepository.searchOutService(searchModel, pageable)
+    }
+
+    @Transactional
+    fun sendOutService(registerOrderNumber: String, param: SendOutService): SendOutServiceResponse {
+        val serviceResultHeader = lisServiceResultHeaderService.findByRegisterOrderNumber(registerOrderNumber)
+        serviceResultHeader.status = ClsServiceResultHeaderStatus.TAKE_OUT
+        eventPublisher.publishEvent(
+            RegisterOrderSendOutUpdatedEvent(
+                registerOrderNumber,
+                param.deptSentOut!!,
+                param.userSentOut!!
+            )
+        )
+        return modelMapper.map(param, SendOutServiceResponse::class.java).apply {
+            sentOutAt = LocalDateTime.now()
+        }
+    }
+
+    @Transactional
+    fun reportedOutService(registerOrderNumber: String, param: ReportedOutService): ReportedOutServiceResponse {
+        val serviceResultHeader = lisServiceResultHeaderService.findByRegisterOrderNumber(registerOrderNumber)
+        serviceResultHeader.status = ClsServiceResultHeaderStatus.TAKE_IN
+        serviceResultHeader.reportedAt = LocalDateTime.now()
+        return ReportedOutServiceResponse(
+            reportedAt = serviceResultHeader.reportedAt,
+            "http://localhost:8080/sfsf.png",
+            param.note
+        )
+    }
+
+    @Transactional
+    fun deliveryOutService(registerOrderNumber: String): DeliveryOutServiceResponse {
+        val serviceResultHeader = lisServiceResultHeaderService.findByRegisterOrderNumber(registerOrderNumber)
+        serviceResultHeader.status = ClsServiceResultHeaderStatus.TAKE_IN
+        serviceResultHeader.signedBy = requestUtils.getUserId()
+        serviceResultHeader.signedAt = LocalDateTime.now()
+        return DeliveryOutServiceResponse(
+            signedAt = serviceResultHeader.signedAt
+        )
     }
 
 }
