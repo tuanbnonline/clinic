@@ -2,10 +2,11 @@ package vn.vld.entity.lis
 
 import jakarta.persistence.*
 import vn.vietlife.utils.audit.BaseEntity
+import vn.vietlife.utils.audit.SoftDeletableEntity
 
 @Entity
 @Table(name = "lis_order")
-data class LisOrder(
+data class Order(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,
@@ -46,9 +47,5 @@ data class LisOrder(
     @Column(name = "status")
     var status: Int? = null,
 
-    @Column(name = "is_active")
-    var isActive: Boolean = true,
 
-    @Column(name = "is_deleted")
-    var isDeleted: Boolean = false
-) : BaseEntity()
+    ) : SoftDeletableEntity()

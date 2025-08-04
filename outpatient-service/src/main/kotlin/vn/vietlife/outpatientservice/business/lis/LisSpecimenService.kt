@@ -5,6 +5,8 @@ import org.springframework.stereotype.Service
 import vn.vietlife.outpatientservice.business.lis.lis_test_result.SpecimenReceptionResponse
 import vn.vietlife.outpatientservice.business.lis.lis_test_result.WaitingTestSearch
 import vn.vietlife.outpatientservice.business.lis.entity.Specimen
+import vn.vietlife.outpatientservice.business.lis.lis_test_result.CompleteServiceSearch
+import vn.vietlife.outpatientservice.business.lis.lis_test_result.CompleteServiceSearchResponse
 import vn.vietlife.outpatientservice.business.register.exception.SpecimenNotFoundException
 import vn.vietlife.outpatientservice.business.register.service.SeqGenerateTableService
 import vn.vietlife.utils.exception.NotFoundException
@@ -43,4 +45,6 @@ class LisSpecimenService(
     fun findByRegisterOrderId(registerOrderId: Long): Specimen? =
         lisSpecimenRepository.findByRegisterOrderId(registerOrderId)
             .orElseThrow { NotFoundException("registerOrderId.notFound", "registerOrderId not found") }
+
+
 }

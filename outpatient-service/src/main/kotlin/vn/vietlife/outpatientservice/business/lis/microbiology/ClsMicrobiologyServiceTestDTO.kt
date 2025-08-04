@@ -81,7 +81,7 @@ class AntibiogramDetail(
     var IsManuallyEdited: Boolean? = null,
 )
 
-class MicrobiologyServiceTestResponse(
+class MicrobiologyServiceTestResultResponse(
     var sid: String? = null,
     var reportedBy: Long? = null,
     var signedBy: Long? = null,

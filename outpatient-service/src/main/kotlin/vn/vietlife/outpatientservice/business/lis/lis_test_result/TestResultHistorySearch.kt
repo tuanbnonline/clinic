@@ -1,6 +1,5 @@
 package vn.vietlife.outpatientservice.business.lis.lis_test_result
 
-import java.time.LocalDate
 import java.time.LocalDateTime
 
 class TestResultHistorySearch(
@@ -31,4 +30,5 @@ interface TestResultHistorySearchResponse {
     var collectedAt: LocalDateTime?
     var signedBy: Long?
     var signedName: String?
+    var isOutService: Boolean?
 }
