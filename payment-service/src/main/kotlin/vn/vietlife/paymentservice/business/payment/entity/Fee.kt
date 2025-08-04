@@ -63,6 +63,9 @@ class Fee(
     var isMembercard: Boolean = false,
     var isVoucher: Boolean = false,
     var description: String? = null,
+    var patientPay: BigDecimal? = null,
+    var patientLeftover: BigDecimal? = null,
+    var paymentContent: String? = null,
 ) : HmsFee() {}
 
 enum class FeeType {

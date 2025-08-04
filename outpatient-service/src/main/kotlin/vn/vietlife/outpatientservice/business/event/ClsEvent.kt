@@ -17,3 +17,25 @@ open class ClsPrescribedService(
     var deptOrder: Long? = null,
     var userOrder: Long? = null,
 )
+
+//Chuyen Phieu CD Qua Gui Ngoai
+class RegisterOrderMoveSendOutEvent(
+    val registerOrderNumber: String
+)
+
+//Cap nhat NoiGui, Nguoi Gui
+class RegisterOrderSendOutUpdatedEvent(
+    var registerOrderNumber: String,
+    var deptSendOut: Long,
+    var userSendOut: Long
+)
+
+
+class RegisterOrderExecutedEvent(
+    val registerOrderId: Long
+)
+
+class RegisterServiceExecutedEvent(
+    val registerOrderId: Long
+)
+

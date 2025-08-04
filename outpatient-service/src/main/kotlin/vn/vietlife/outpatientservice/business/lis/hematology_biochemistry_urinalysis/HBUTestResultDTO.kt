@@ -16,7 +16,7 @@ class HBUTestResultRequest(
     var note: String? = null,
     var description: String? = null,
     var conclusion: String? = null,
-    var HBUServiceTestResults: List<HBUServiceHBUTestResult>? = null
+    var serviceTestResults: List<HBUServiceHBUTestResult>? = null
 )
 
 
@@ -32,7 +32,7 @@ class BHUTestResultResponse(
     var status: String? = null,
     var collectedAt: LocalDateTime? = null,
     var signedAt: LocalDateTime? = null,
-    var HBUServiceTestResults: List<HBUServiceHBUTestResult>? = null
+    var serviceTestResults: List<HBUServiceHBUTestResult>? = null
 )
 
 open class HBUTestResult(

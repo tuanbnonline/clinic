@@ -11,8 +11,6 @@ import vn.vietlife.adminservice.business.category.service.ACategoryService
 @Service
 class StorageService(
     override val repository: StorageRepository,
-    private val storageUserService: StorageUserService,
-    private val storageNormService: StorageNormService,
     objectMapper: ObjectMapper,
 ) : ACategoryService<Storage>(repository, objectMapper) {
     override val categoryType: CategoryType
@@ -42,4 +40,6 @@ class StorageService(
             repository.save(this)
         }
     }
+
+    fun getBySite(siteId: Long) = repository.findBySite(siteId)
 }

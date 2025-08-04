@@ -2,8 +2,8 @@ package vn.vld.business.lis
 
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.stereotype.Repository
-import vn.vld.entity.lis.LisOrderDetail
+import vn.vld.entity.lis.OrderDetail
 
 @Repository
-interface LisOrderDetailRepository : JpaRepository<LisOrderDetail, Long> {
+interface LisOrderDetailRepository : JpaRepository<OrderDetail, Long> {
 }

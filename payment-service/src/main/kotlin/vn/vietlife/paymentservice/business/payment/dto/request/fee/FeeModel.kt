@@ -20,5 +20,7 @@ data class FeeModel(
     val discountType: Int?,
     val revenueType: String?,
     val comboId: Long?,
+    val patientPaymentAmount: BigDecimal?,
+    val patientLeftover: BigDecimal?,
 ) {
 }

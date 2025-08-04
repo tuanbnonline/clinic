@@ -15,17 +15,18 @@ import vn.vietlife.outpatientservice.business.lis.LisServiceResultHeaderService
 import vn.vietlife.outpatientservice.business.lis.LisSpecimenService
 import vn.vietlife.outpatientservice.business.lis.entity.ClsServiceResultHeaderStatus
 import vn.vietlife.outpatientservice.business.lis.entity.ServiceResultTestStatus
-import vn.vietlife.outpatientservice.business.lis.entity.ServiceTestResult
 import vn.vietlife.outpatientservice.business.lis.entity.microbiology.*
 import vn.vietlife.outpatientservice.business.register.service.RegisterOrderService
+import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.NotFoundException
 import vn.vietlife.utils.exception.OperationException
 import vn.vietlife.utils.exception.ValidationException
 import vn.vietlife.utils.feign.AdminClient
+import java.time.LocalDateTime
 
 @Service
 class MicrobiologyServiceTestService(
-    val evenPublisher: ApplicationEventPublisher,
+    val eventPublisher: ApplicationEventPublisher,
     val registerOrderService: RegisterOrderService,
     val lisSpecimenService: LisSpecimenService,
     val lisServiceResultHeaderService: LisServiceResultHeaderService,
@@ -36,20 +37,21 @@ class MicrobiologyServiceTestService(
     val adminClient: AdminClient,
     val modelMapper: ModelMapper,
     val cultivationServiceTestResultDetailRepository: CultivationServiceTestResultDetailRepository,
+    val requestUtils: RequestUtils,
 ) {
+
     companion object {
         val microbiologyServiceGroupCode = listOf(
             ServiceGroupCode.XNVS_KSD.code,
             ServiceGroupCode.XNVS_NCDD.code,
             ServiceGroupCode.XNVS_STN.code,
         )
-
     }
 
     @EventListener
     fun onMicrobiologyPrescribedServiceEvent(event: MicrobiologyPrescribedServiceEvent) {
         val prescribedServices = event.prescribedServices
-        prescribedServices.filter { it.serviceGroupCode == ServiceGroupCode.XNVS_STN.code }
+        prescribedServices.filter { it.serviceGroupCode == ServiceGroupCode.XNVS.code }
             .map {
                 modelMapper.map(it, MicroObservationServiceTestResult::class.java).apply {
                     status = ServiceResultTestStatus.DRAFT
@@ -58,7 +60,7 @@ class MicrobiologyServiceTestService(
                 microObservationServiceTestResultRepository.saveAll(it)
             }
 
-        prescribedServices.filter { it.serviceGroupCode == ServiceGroupCode.XNVS_NCDD.code }
+        prescribedServices.filter { it.serviceGroupCode == ServiceGroupCode.XNVS.code }
             .map {
                 modelMapper.map(it, CultivationServiceTestResult::class.java).apply {
                     status = ServiceResultTestStatus.DRAFT
@@ -67,7 +69,7 @@ class MicrobiologyServiceTestService(
                 cultivationServiceTestResultRepository.saveAll(it)
             }
 
-        prescribedServices.filter { it.serviceGroupCode == ServiceGroupCode.XNVS_KSD.code }
+        prescribedServices.filter { it.serviceGroupCode == ServiceGroupCode.XNVS.code }
             .map {
                 modelMapper.map(it, AntibiogramServiceTestResult::class.java).apply {
                     status = ServiceResultTestStatus.DRAFT
@@ -75,7 +77,6 @@ class MicrobiologyServiceTestService(
             }.also {
                 antibiogramServiceTestResultRepository.saveAll(it)
             }
-
     }
 
     fun validationByRegisterOrderNumber(registerOrderNumber: String) {
@@ -84,15 +85,12 @@ class MicrobiologyServiceTestService(
         )
         val serviceGroupCode = adminClient.getServiceGroupById(serviceResultHeader.serviceGroupId!!).run {
             if (status == HttpStatus.OK.value()) data!!.code else throw ValidationException(
-                "ServiceGroup.registerOrderNumber.invalid",
-                "ServiceGroup.registerOrderNumber.invalid"
+                "ServiceGroup.registerOrderNumber.invalid", "ServiceGroup.registerOrderNumber.invalid"
             )
         }
-        if (serviceGroupCode !in microbiologyServiceGroupCode)
-            throw ValidationException(
-                "registerOrderNumber.invalid",
-                "registerOrderNumber not is $microbiologyServiceGroupCode"
-            )
+        if (serviceGroupCode != ServiceGroupCode.XNVS.code) throw ValidationException(
+            "registerOrderNumber.invalid", "registerOrderNumber not is ${ServiceGroupCode.XNVS.code}"
+        )
 
 
     }
@@ -100,117 +98,59 @@ class MicrobiologyServiceTestService(
     fun validationByServiceId(serviceId: Long) {
         val serviceGroupCode = adminClient.getServiceByIdDetail(serviceId).run {
             if (status == HttpStatus.OK.value()) data!!.serviceGroupCode else throw ValidationException(
-                "Service.invalid",
-                "Service.invalid"
+                "Service.invalid", "Service.invalid"
             )
         }
-        if (serviceGroupCode !in microbiologyServiceGroupCode)
-            throw ValidationException(
-                "ServiceId.invalid",
-                "Service must is $microbiologyServiceGroupCode"
-            )
+        if (serviceGroupCode != ServiceGroupCode.XNVS.code) throw ValidationException(
+            "ServiceId.invalid", "Service must is ${ServiceGroupCode.XNVS.code}"
+        )
     }
 
-    fun findAllServiceTestResultByRegisterOrderNumberAndServiceId(
-        registerOrderNumber: String,
-        serviceId: Long
-    ): ServiceTestResult {
-        validationByRegisterOrderNumber(registerOrderNumber)
-        validationByServiceId(serviceId)
-        val serviceResultHeader = lisServiceResultHeaderService.findByRegisterOrderNumber(registerOrderNumber)
-        val serviceGroupCode = adminClient.getServiceByIdDetail(serviceId).run {
-            if (status == HttpStatus.OK.value()) this.data!!.serviceGroupCode else throw NotFoundException(
-                "service.notFound", "serviceId not found"
-            )
-        }
-        return when (serviceGroupCode) {
-            ServiceGroupCode.XNVS_STN.code -> {
-                microObservationServiceTestResultRepository.findByServiceHeaderIdAndServiceId(
-                    serviceResultHeader.id!!, serviceId
-                ).orElseThrow {
-                    NotFoundException(
-                        "ServiceResultHeader.notFound", "service result header not found"
-                    )
-                }
-            }
 
-            ServiceGroupCode.XNVS_NCDD.code -> {
-                cultivationServiceTestResultRepository.findByServiceHeaderIdAndServiceId(
-                    serviceResultHeader.id!!, serviceId
-                ).orElseThrow {
-                    NotFoundException(
-                        "ServiceResultHeader.notFound", "service result header not found"
-                    )
-                }
-            }
-
-            ServiceGroupCode.XNVS_KSD.code -> {
-                antibiogramServiceTestResultRepository.findByServiceHeaderIdAndServiceId(
-                    serviceResultHeader.id!!, serviceId
-                ).orElseThrow {
-                    NotFoundException(
-                        "ServiceResultHeader.notFound", "service result header not found"
-                    )
-                }
-            }
-
-            else -> {
-                throw ValidationException("serviceGroupCode.notSupport", "serviceGroupCode.notSupport")
-            }
-        }
-
-    }
-
-    fun findDetailByRegisterOrderNumber(registerOrderNumber: String, serviceId: Long): MicrobiologyServiceTestResponse {
+    fun findDetailByRegisterOrderNumber(
+        registerOrderNumber: String, serviceId: Long
+    ): MicrobiologyServiceTestResultResponse {
         validationByRegisterOrderNumber(registerOrderNumber)
         validationByServiceId(serviceId)
 
         val serviceResultHeader = lisServiceResultHeaderService.findByRegisterOrderNumber(registerOrderNumber)
         //ANTIBIOGRAM,CULTIVATION,MICRO_OBSERVATION
-        val dto = modelMapper.map(serviceResultHeader, MicrobiologyServiceTestResponse::class.java)
+        val dto = modelMapper.map(serviceResultHeader, MicrobiologyServiceTestResultResponse::class.java)
 
         val specimen = lisSpecimenService.findByRegisterOrderId(serviceResultHeader.registerOrderId!!)
         dto.sid = specimen?.sid
         modelMapper.map(specimen, dto)
 
-        val serviceTestResult =
-            findAllServiceTestResultByRegisterOrderNumberAndServiceId(registerOrderNumber, serviceId)
-
-        when (serviceTestResult) {
-            is MicroObservationServiceTestResult -> {
-                dto.microObservation = modelMapper.map(serviceTestResult, MicroObservation::class.java)
-            }
-
-            is CultivationServiceTestResult -> {
-                val serviceTestResult =
-                    findAllServiceTestResultByRegisterOrderNumberAndServiceId(
-                        registerOrderNumber,
-                        serviceId
-                    )
-                val cultivation = modelMapper.map(serviceTestResult, Cultivation::class.java)
-                cultivation.details =
-                    cultivationServiceTestResultDetailRepository.findAllByCultivationId(serviceTestResult.id!!).map {
-                        modelMapper.map(it, CultivationDetail::class.java)
-                    }
-
-                dto.cultivation = cultivation
-            }
-
-            is AntibiogramServiceTestResult -> {
-                val serviceTestResult = findAllServiceTestResultByRegisterOrderNumberAndServiceId(
-                    registerOrderNumber,
-                    serviceId
-                )
-
-                val antibiogram = modelMapper.map(serviceTestResult, Antibiogram::class.java)
-                antibiogram.details =
-                    antibiogramServiceTestResultDetailRepository.findAllByAntibiogramId(serviceTestResult.id!!).map {
-                        modelMapper.map(it, AntibiogramDetail::class.java)
-                    }
-
-                dto.antibiogram = antibiogram
-            }
+        microObservationServiceTestResultRepository.findByServiceHeaderIdAndServiceId(
+            serviceResultHeader.id!!, serviceId
+        ).ifPresent {
+            dto.microObservation = modelMapper.map(it, MicroObservation::class.java)
         }
+
+
+        microObservationServiceTestResultRepository.findByServiceHeaderIdAndServiceId(
+            serviceResultHeader.id!!, serviceId
+        ).ifPresent { cultivation ->
+            dto.cultivation = modelMapper.map(cultivation, Cultivation::class.java)
+            dto.cultivation?.details =
+                cultivationServiceTestResultDetailRepository.findAllByCultivationId(cultivation.id!!)
+                    .map { detail ->
+                        modelMapper.map(detail, CultivationDetail::class.java)
+                    }
+        }
+
+        antibiogramServiceTestResultRepository.findByServiceHeaderIdAndServiceId(
+            serviceResultHeader.id!!, serviceId
+        ).ifPresent { antibiogram ->
+            dto.antibiogram = modelMapper.map(antibiogram, Antibiogram::class.java)
+            dto.antibiogram?.details =
+                antibiogramServiceTestResultDetailRepository.findAllByAntibiogramId(antibiogram.id!!)
+                    .map { detail ->
+                        modelMapper.map(detail, AntibiogramDetail::class.java)
+                    }
+        }
+
+
         val status = registerOrderService.findByRegisterOrderNumber(registerOrderNumber).status
         dto.status = status?.name
         return dto
@@ -219,46 +159,53 @@ class MicrobiologyServiceTestService(
     @Transactional
     fun save(
         registerOrderNumber: String, serviceId: Long, param: MicrobiologyServiceTestRequest
-    ): MicrobiologyServiceTestResponse {
+    ): MicrobiologyServiceTestResultResponse {
         validationByRegisterOrderNumber(registerOrderNumber)
         validationByServiceId(serviceId)
         val serviceResultHeader = lisServiceResultHeaderService.findByRegisterOrderNumber(registerOrderNumber)
         modelMapper.map(param, serviceResultHeader)
-        val serviceTestResult =
-            findAllServiceTestResultByRegisterOrderNumberAndServiceId(registerOrderNumber, serviceId)
-        when (serviceTestResult) {
-            is MicroObservationServiceTestResult -> {
-                modelMapper.map(param.microObservation, serviceTestResult)
-            }
 
-            is CultivationServiceTestResult -> {
-                val cultivation = param.cultivation!!
-                modelMapper.map(cultivation, serviceTestResult)
-                cultivationServiceTestResultDetailRepository.softDeleteAllByCultivationId(serviceTestResult.id!!)
-                val details = cultivation.details
-                if (details != null && details.isNotEmpty()) {
-                    details.map {
-                        modelMapper.map(it, CultivationServiceTestResultDetail::class.java)!!
-                    }.let {
-                        cultivationServiceTestResultDetailRepository.saveAll(it)
-                    }
-                }
-            }
+        microObservationServiceTestResultRepository.findByServiceHeaderIdAndServiceId(
+            serviceResultHeader.id!!, serviceId
+        ).ifPresent {
+            modelMapper.map(param.microObservation, it)
+        }
 
-            is AntibiogramServiceTestResult -> {
-                val antibiogram = param.antibiogram!!
-                modelMapper.map(antibiogram, serviceTestResult)
-                antibiogramServiceTestResultDetailRepository.softDeleteAllByAntibiogramId(serviceTestResult.id!!)
-                val details = antibiogram.details
-                if (details != null && details.isNotEmpty()) {
-                    details.map {
-                        modelMapper.map(it, AntibiogramServiceTestResultDetail::class.java)!!
-                    }.let {
-                        antibiogramServiceTestResultDetailRepository.saveAll(it)
-                    }
+
+        cultivationServiceTestResultRepository.findByServiceHeaderIdAndServiceId(
+            serviceResultHeader.id!!, serviceId
+        ).ifPresent { cultivation ->
+            modelMapper.map(param.cultivation, cultivation)
+            cultivationServiceTestResultDetailRepository.softDeleteAllByCultivationId(cultivation.id!!)
+            param.cultivation?.details?.map { detail ->
+                modelMapper.map(detail, CultivationServiceTestResultDetail::class.java).apply {
+                    cultivationId = cultivation.id
                 }
+            }?.takeIf { details ->
+                details.isNotEmpty()
+            }?.let { details ->
+                cultivationServiceTestResultDetailRepository.saveAll(details)
             }
         }
+
+
+        antibiogramServiceTestResultRepository.findByServiceHeaderIdAndServiceId(
+            serviceResultHeader.id!!, serviceId
+        ).ifPresent { antibiogram ->
+            modelMapper.map(param.antibiogram, antibiogram)
+            antibiogramServiceTestResultDetailRepository.softDeleteAllByAntibiogramId(antibiogram.id!!)
+
+            param.antibiogram?.details?.map { detail ->
+                modelMapper.map(detail, AntibiogramServiceTestResultDetail::class.java).apply {
+                    antibiogramId = antibiogram.id
+                }
+            }?.takeIf { details ->
+                details.isNotEmpty()
+            }?.let { details ->
+                antibiogramServiceTestResultDetailRepository.saveAll(details)
+            }
+        }
+
         return findDetailByRegisterOrderNumber(registerOrderNumber, serviceId)
     }
 
@@ -268,27 +215,38 @@ class MicrobiologyServiceTestService(
     }
 
     @Transactional
-    fun confirmResult(registerOrderNumber: String, serviceId: Long): MicrobiologyServiceTestResponse {
+    fun confirmResult(registerOrderNumber: String, serviceId: Long): MicrobiologyServiceTestResultResponse {
         validationByRegisterOrderNumber(registerOrderNumber)
         validationByServiceId(serviceId)
         val serviceResultHeader = lisServiceResultHeaderService.findByRegisterOrderNumber(registerOrderNumber)
         serviceResultHeader.status = ClsServiceResultHeaderStatus.CONFIRMED
 
-        val serviceTestResult =
-            findAllServiceTestResultByRegisterOrderNumberAndServiceId(registerOrderNumber, serviceId)
-        when (serviceTestResult) {
-            is MicroObservationServiceTestResult -> {
-                serviceTestResult.status = ServiceResultTestStatus.CONFIRM
-            }
-
-            is CultivationServiceTestResult -> {
-                serviceTestResult.status = ServiceResultTestStatus.CONFIRM
-            }
-
-            is AntibiogramServiceTestResult -> {
-                serviceTestResult.status = ServiceResultTestStatus.CONFIRM
-            }
+        val microObservation = microObservationServiceTestResultRepository.findByServiceHeaderIdAndServiceId(
+            serviceResultHeader.id!!, serviceId
+        ).orElseThrow {
+            NotFoundException(
+                "microObservation.notFound", "microObservation not found"
+            )
         }
+        microObservation.status = ServiceResultTestStatus.CONFIRM
+
+        val cultivation = cultivationServiceTestResultRepository.findByServiceHeaderIdAndServiceId(
+            serviceResultHeader.id!!, serviceId
+        ).orElseThrow {
+            NotFoundException(
+                "cultivation.notFound", "cultivation not found"
+            )
+        }
+        cultivation.status = ServiceResultTestStatus.CONFIRM
+
+        val antibiogram = antibiogramServiceTestResultRepository.findByServiceHeaderIdAndServiceId(
+            serviceResultHeader.id!!, serviceId
+        ).orElseThrow {
+            NotFoundException(
+                "microObservation.notFound", "microObservation not found"
+            )
+        }
+        antibiogram.status = ServiceResultTestStatus.CONFIRM
 
 
         return findDetailByRegisterOrderNumber(registerOrderNumber, serviceId)
@@ -299,44 +257,30 @@ class MicrobiologyServiceTestService(
         validationByRegisterOrderNumber(registerOrderNumber)
         val serviceResultHeader = lisServiceResultHeaderService.findByRegisterOrderNumber(registerOrderNumber)
         serviceResultHeader.status = ClsServiceResultHeaderStatus.COMPLETE
-        val serviceGroupCode = adminClient.getServiceGroupById(serviceResultHeader.serviceGroupId!!).run {
-            if (status == HttpStatus.OK.value()) this.data!! else throw NotFoundException(
-                "serviceGroup.notFound", "serviceGroupId not found"
-            )
-        }.code
-        when (serviceGroupCode) {
-            ServiceGroupCode.XNVS_STN.code -> {
-                microObservationServiceTestResultRepository.findAllByServiceHeaderId(serviceResultHeader.id!!)
-                    .all { it.status == ServiceResultTestStatus.CONFIRM }.let { allConfirmed ->
-                        if (!allConfirmed) {
-                            throw OperationException("service.allConfirmed", "All service of register not confirmed")
-                        }
-                    }
+        serviceResultHeader.signedBy = requestUtils.getUserId()
+        serviceResultHeader.signedAt = LocalDateTime.now()
+        microObservationServiceTestResultRepository.findAllByServiceHeaderId(serviceResultHeader.id!!)
+            .all { it.status == ServiceResultTestStatus.CONFIRM }.let { allConfirmed ->
+                if (!allConfirmed) {
+                    throw OperationException("service.allConfirmed", "All service of register not confirmed")
+                }
             }
 
-            ServiceGroupCode.XNVS_NCDD.code -> {
-                cultivationServiceTestResultRepository.findAllByServiceHeaderId(serviceResultHeader.id!!)
-                    .all { it.status == ServiceResultTestStatus.CONFIRM }.let { allConfirmed ->
-                        if (!allConfirmed) {
-                            throw OperationException("service.allConfirmed", "All service of register not confirmed")
-                        }
-                    }
+        cultivationServiceTestResultRepository.findAllByServiceHeaderId(serviceResultHeader.id!!)
+            .all { it.status == ServiceResultTestStatus.CONFIRM }.let { allConfirmed ->
+                if (!allConfirmed) {
+                    throw OperationException("service.allConfirmed", "All service of register not confirmed")
+                }
             }
 
-            ServiceGroupCode.XNVS_KSD.code -> {
-                antibiogramServiceTestResultRepository.findAllByServiceHeaderId(serviceResultHeader.id!!)
-                    .all { it.status == ServiceResultTestStatus.CONFIRM }.let { allConfirmed ->
-                        if (!allConfirmed) {
-                            throw OperationException("service.allConfirmed", "All service of register not confirmed")
-                        }
-                    }
+        antibiogramServiceTestResultRepository.findAllByServiceHeaderId(serviceResultHeader.id!!)
+            .all { it.status == ServiceResultTestStatus.CONFIRM }.let { allConfirmed ->
+                if (!allConfirmed) {
+                    throw OperationException("service.allConfirmed", "All service of register not confirmed")
+                }
             }
 
-            else -> {
-                throw ValidationException("serviceGroupCode.notSupport", "serviceGroupCode.notSupport")
-            }
-        }
-        evenPublisher.publishEvent(RegisterOrderExecutedEvent(registerOrderNumber))
-        evenPublisher.publishEvent(RegisterServiceExecutedEvent(registerOrderNumber))
+        eventPublisher.publishEvent(RegisterOrderExecutedEvent(serviceResultHeader.registerOrderId!!))
+        eventPublisher.publishEvent(RegisterServiceExecutedEvent(serviceResultHeader.registerOrderId!!))
     }
 }

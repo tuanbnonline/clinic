@@ -27,4 +27,11 @@ interface StorageRepository : ICategoryHasCodeRepository<Storage> {
     """
     )
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<StorageDTO>
+
+    @Query("""
+        SELECT s FROM Storage s
+            LEFT JOIN Site site ON s.siteId = site.id AND site.isDeleted = false AND site.isActive = true 
+            WHERE s.siteId = :siteId AND s.isDeleted = false AND s.isActive = true 
+    """)
+    fun findBySite(siteId: Long): List<Storage>
 }

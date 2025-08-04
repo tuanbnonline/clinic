@@ -1,6 +1,8 @@
 package vn.vietlife.outpatientservice.business.register.entity
 
 import jakarta.persistence.*
+import org.hibernate.annotations.JdbcType
+import org.hibernate.dialect.PostgreSQLEnumJdbcType
 import vn.vietlife.outpatientservice.business.register.constants.FeeStatus
 import vn.vietlife.utils.audit.BaseEntity
 import vn.vietlife.utils.exception.ErrorCode
@@ -14,7 +16,7 @@ class RegisterServiceEntity(
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,
     var siteId: Long? = null,
-    var regNum: String = "",
+    var regNum: String? = null,
     var patientId: Long? = null,
     var registerId: Long? = null,
     var examId: Long? = null,
@@ -44,6 +46,10 @@ class RegisterServiceEntity(
     var deptService: Long? = null,
     var userService: Long? = null,
     var feeId: Long? = null,
+    @Enumerated(EnumType.STRING)
+    @JdbcType(
+        PostgreSQLEnumJdbcType::class
+    )
     var status: RegisterServiceStatus? = null,
     var feeStatus: FeeStatus? = FeeStatus.UNPAID,
     var isActive: Boolean? = true,
