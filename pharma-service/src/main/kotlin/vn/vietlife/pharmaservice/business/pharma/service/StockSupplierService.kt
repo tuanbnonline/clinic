@@ -12,6 +12,8 @@ import vn.vietlife.pharmaservice.business.constant.StockDocumentType
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockSupplier.SearchStockSupplierRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockSupplier.StockSupplierRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockSupplierDetailItemProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.stockSupplier.StockSupplierDetailResponse
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentDetail
 import vn.vietlife.pharmaservice.business.pharma.entity.StorageStockQuantity
@@ -52,6 +54,18 @@ class StockSupplierService(
         }, pageable)
     }
 
+    override fun getByIdDetail(id: Long): StockSupplierDetailResponse {
+        val rs = StockSupplierDetailResponse()
+        val stockIssue = super.getByIdDetail(id)
+        modelMapper.map(stockIssue, rs)
+        rs.items = getStockDocDetailByPsdId(id)
+
+        return rs
+    }
+
+    private fun getStockDocDetailByPsdId(id: Long): List<StockSupplierDetailItemProjection> {
+        return stockDocumentDetailRepository.getStockSupplierDetailItemByPsdId(id)
+    }
 
     private fun generateCode(): String {
         return "STOCK_SUPPLIER_CODE" + Random.nextInt()
@@ -75,11 +89,11 @@ class StockSupplierService(
     }
 
     fun updateStockSupplier(id: Long, request: StockSupplierRequest): StockDocument {
-        val stockDocument = request.toStockDocument().apply {
-            code = generateCode()
-            num = generateNum()
-            date = request.date ?: LocalDate.now()
-            type = StockDocumentType.N
+        val stockDocument = getById(id).apply {
+            date = request.date
+            storageInId = request.storageInId
+            pharmaTypeId = request.pharmaTypeId
+            note = request.note
         }
         super.save(stockDocument)
         saveAllStockSupplierItems(stockDocument, request)
@@ -93,10 +107,8 @@ class StockSupplierService(
         return request.stockSupplierDetails.map {
             val priceRate = getPriceRateByPharmaId(it.pharmaId!!, it.pricePurchase)
             val detail = modelMapper.map(it, StockDocumentDetail::class.java).apply {
-                this.psdId = id
-                if (priceRate != null) {
-                    this.priceSell = purchasePrice?.mulMC(BigDecimal.valueOf(1.0 + (priceRate.rate ?: 0.0)))
-                }
+                this.psdId = stockDocument.id
+                this.priceSell = pricePurchase?.mulMC(BigDecimal.valueOf(1.0 + (priceRate?.rate ?: 0.0).div(100)))
             }
 
             if (request.status != StockDocumentStatus.DRAFT) {
@@ -113,7 +125,7 @@ class StockSupplierService(
                 if (this.data != null) {
                     this.data
                 } else {
-                    throw FeignException("notFound", "NotFoundFeignException")
+                    null
                 }
             } else {
                 throw FeignException("feignException", "FeignException")
@@ -123,14 +135,15 @@ class StockSupplierService(
     }
 
     private fun addQuantityToStock(stock: StockDocument, stockDetail: StockDocumentDetail) {
-        storageStockQuantityService.plusQuantityByStorageStock(
-            stockDetail.quantity?.toLong() ?: 0,
+        storageStockQuantityService.save(
             StorageStockQuantity(
                 storageId = stock.storageInId,
                 pharmaId = stockDetail.pharmaId,
                 batchNumber = stockDetail.batchNumber,
-                pricePurchase = stockDetail.purchasePrice,
-                priceCost = stockDetail.costPrice,
+                pricePurchase = stockDetail.pricePurchase,
+                priceCost = stockDetail.priceCost,
+                priceSell = stockDetail.priceSell,
+                docRef = stockDetail.docRef,
                 quantity = stockDetail.quantity,
                 expireDate = stockDetail.expireDate,
             )
