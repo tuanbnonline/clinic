@@ -3,7 +3,7 @@ package vn.vietlife.outpatientservice.business.register.service
 import jakarta.transaction.Transactional
 import org.springframework.context.event.EventListener
 import org.springframework.stereotype.Service
-import vn.vietlife.outpatientservice.business.event.OutsourcedTestEventEvent
+import vn.vietlife.outpatientservice.business.event.RegisterOrderMoveSendOutEvent
 import vn.vietlife.outpatientservice.business.event.RegisterOrderExecutedEvent
 import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterOrderEntity
@@ -11,7 +11,6 @@ import vn.vietlife.outpatientservice.business.register.exception.RegisterOrderNo
 import vn.vietlife.outpatientservice.business.register.repository.RegisterOrderRepository
 import vn.vietlife.utils.datetime.DateTimeUtils
 import vn.vietlife.utils.exception.NotFoundException
-import java.util.Optional
 
 @Service
 @Transactional
@@ -38,7 +37,7 @@ class RegisterOrderService(
     }
 
     @EventListener
-    fun onOutsourcedTestEventEvent(event: OutsourcedTestEventEvent) {
+    fun onOutsourcedTestEventEvent(event: RegisterOrderMoveSendOutEvent) {
         val registerOrder = findByRegisterOrderNumber(event.registerOrderNumber)
         registerOrder.isOutService = true
     }

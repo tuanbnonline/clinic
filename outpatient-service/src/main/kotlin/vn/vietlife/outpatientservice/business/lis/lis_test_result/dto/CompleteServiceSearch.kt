@@ -1,44 +1,39 @@
-package vn.vietlife.outpatientservice.business.lis.lis_test_result
+package vn.vietlife.outpatientservice.business.lis.lis_test_result.dto
 
 import java.time.LocalDate
 import java.time.LocalDateTime
 
-class OutServiceSearch(
+class CompleteServiceSearch(
     var pid: String? = null,
     var sid: String? = null,
-    var registerCode: String? = null,
-    var registerOrderNumber: String? = null,
     var patientName: String? = null,
-
+    var registerOrderNumber: String? = null,
     var fromDateOfBirth: LocalDate? = null,
     var toDateOfBirth: LocalDate? = null,
-
     var serviceGroupCode: String? = null,
-
     var visitType: Long? = null,//Loai Tham Kham
     var fromOrderAt: LocalDate? = null,
     var toOrderAt: LocalDate? = null,
-    var deptOrder: String? = null, //noi chi dinh
+    var deptOrder: String? = null,
 )
 
 
-interface OutServiceSearchResponse {
+interface CompleteServiceSearchResponse {
     var pid: String?
     var sid: String?
     var registerCode: String?
     var registerOrderNumber: String?
     var patientName: String?
     var gender: String?
-    var dateOfBirth: LocalDate?
-    var deptOrder: Long?
+    var yearOfBirth: Int?
+    var deptBy: Long?
     var deptName: String?
-    var referralLabName: String?//Noi gui
-    var sentOutAt: LocalDateTime? //thoi gian gui
-    var sentOutBy: Long?
-    var sentOutName: String? //nguoi gui
-    var receivedOutAt: LocalDateTime?//thoi gian nhan KQ
-    var signedAt: LocalDateTime?
+    var orderBy: Long?
+    var orderName: String?
+    var orderAt: LocalDateTime?
+    var collectedBy: Long?
+    var collectedName: String?
+    var collectedAt: LocalDateTime?
     var signedBy: Long?
     var signedName: String?
-    var isOutService: Boolean?
 }
