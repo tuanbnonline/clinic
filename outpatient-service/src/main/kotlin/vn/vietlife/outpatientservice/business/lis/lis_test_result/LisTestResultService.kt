@@ -10,11 +10,11 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.ServiceGroupCode
+import vn.vietlife.outpatientservice.business.event.*
 import vn.vietlife.outpatientservice.business.lis.LisServiceResultHeaderService
 import vn.vietlife.outpatientservice.business.lis.LisSpecimenService
 import vn.vietlife.outpatientservice.business.lis.LisSpecimenTestRepository
 import vn.vietlife.outpatientservice.business.lis.entity.*
-import vn.vietlife.outpatientservice.business.event.*
 import vn.vietlife.outpatientservice.business.register.exception.RegisterServiceOperationException
 import vn.vietlife.outpatientservice.business.register.exception.SpecimenNotFoundException
 import vn.vietlife.outpatientservice.business.register.repository.RegisterServiceRepository
@@ -211,8 +211,10 @@ class LisTestResultService(
         return lisTestResultRepository.searchTestResultHistory(searchModel, pageable)
     }
 
+
+    //Chuyen phieu chi dinh qua gui ngoai
     fun sendOutTest(registerOrderNumber: String) {
-        eventPublisher.publishEvent(OutsourcedTestEventEvent(registerOrderNumber))
+        eventPublisher.publishEvent(RegisterOrderMoveSendOutEvent(registerOrderNumber))
     }
 
     fun searchCompleteService(

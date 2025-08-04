@@ -44,18 +44,21 @@ interface OutServiceSearchResponse {
     var isOutService: Boolean?
 }
 
-
+//Gui KQ
 open class SendOutService(
-    var sentOutDept: Long? = null,//Noi gui
-    var sentOutBy: Long? = null, //nguoi gui
+    var deptSentOut: Long? = null,//Noi gui
+    var userSentOut: Long? = null, //nguoi gui
     var note: String? = null
 )
 
 class SendOutServiceResponse(
+    var deptSentOut: Long? = null,//Noi gui
+    var userSentOut: Long? = null, //nguoi gui
+    var note: String? = null,
     var sentOutAt: LocalDateTime? = null, //thoi gian gui
 )
 
-
+//Nhan KQ
 open class ReportedOutService(
     var reportedBy: Long? = null,
     var attachFile: MultipartFile? = null,
@@ -68,6 +71,8 @@ class ReportedOutServiceResponse(
     var note: String? = null
 )
 
+
+//Tra KQ
 class DeliveryOutServiceResponse(
     var signedAt: LocalDateTime? = null,
 )

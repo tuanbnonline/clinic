@@ -51,7 +51,7 @@ class LisTestResultController(
 
     // GUI XN NGOAI
     @PostMapping("/out-service/send")
-    fun updateOutService(
+    fun sendOutService(
         param: SendOutService
     ): BaseResponse {
         return BaseResponse(lisTestResultService.sendOutService(param))
@@ -59,7 +59,7 @@ class LisTestResultController(
 
     //Nhan KQ XN GUI NGOAI
     @PostMapping("/out-service/reported")
-    fun updateOutService(
+    fun reportedOutService(
         param: ReportedOutService
     ): BaseResponse {
         return BaseResponse(lisTestResultService.reportedOutService(param))

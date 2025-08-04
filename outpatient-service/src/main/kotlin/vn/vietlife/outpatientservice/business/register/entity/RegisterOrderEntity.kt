@@ -18,6 +18,8 @@ class RegisterOrderEntity(
     var examId: Long? = null,
     var registerOrderNumber: String? = null,
     var isOutService: Boolean? = false,
+    var deptSendOut: Long? = null,
+    var userSendOut: Long? = null,
     var serviceTypeId: Long? = null,
     var serviceGroupId: Long? = null,
     var deptOrder: Long? = null,
