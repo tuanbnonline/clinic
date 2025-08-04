@@ -49,6 +49,30 @@ class LisTestResultController(
         return BaseResponse(lisTestResultService.searchOutService(searchModel, pageable))
     }
 
+    // GUI XN NGOAI
+    @PostMapping("/out-service/send")
+    fun updateOutService(
+        param: SendOutService
+    ): BaseResponse {
+        return BaseResponse(lisTestResultService.sendOutService(param))
+    }
+
+    //Nhan KQ XN GUI NGOAI
+    @PostMapping("/out-service/reported")
+    fun updateOutService(
+        param: ReportedOutService
+    ): BaseResponse {
+        return BaseResponse(lisTestResultService.reportedOutService(param))
+    }
+
+    //Tra KQ Xet nghiem GUI NGOAI
+    @PostMapping("/out-service/{registerOrderNumber}/delivery")
+    fun deliveryOutService(
+        @PathVariable registerOrderNumber: String
+    ): BaseResponse {
+        return BaseResponse(lisTestResultService.deliveryOutService(registerOrderNumber))
+    }
+
     //Cho tiep nhan mau
     @GetMapping("/waiting-test/search")
     fun searchWaitingTest(

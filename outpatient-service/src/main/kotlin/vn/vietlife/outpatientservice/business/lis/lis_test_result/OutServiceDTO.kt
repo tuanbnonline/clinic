@@ -1,5 +1,6 @@
 package vn.vietlife.outpatientservice.business.lis.lis_test_result
 
+import org.springframework.web.multipart.MultipartFile
 import java.time.LocalDate
 import java.time.LocalDateTime
 
@@ -42,3 +43,33 @@ interface OutServiceSearchResponse {
     var signedName: String?
     var isOutService: Boolean?
 }
+
+
+open class SendOutService(
+    var sentOutDept: Long? = null,//Noi gui
+    var sentOutBy: Long? = null, //nguoi gui
+    var note: String? = null
+)
+
+class SendOutServiceResponse(
+    var sentOutAt: LocalDateTime? = null, //thoi gian gui
+)
+
+
+open class ReportedOutService(
+    var reportedBy: Long? = null,
+    var attachFile: MultipartFile? = null,
+    var note: String? = null
+)
+
+class ReportedOutServiceResponse(
+    var reportedAt: LocalDateTime? = null,
+    var attachFileUrl: String? = null,
+    var note: String? = null
+)
+
+class DeliveryOutServiceResponse(
+    var signedAt: LocalDateTime? = null,
+)
+
+

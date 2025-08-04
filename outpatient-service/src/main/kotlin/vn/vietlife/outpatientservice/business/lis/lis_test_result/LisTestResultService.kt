@@ -226,4 +226,22 @@ class LisTestResultService(
         return lisTestResultRepository.searchOutService(searchModel, pageable)
     }
 
+    fun sendOutService(param: SendOutService): SendOutServiceResponse {
+        return SendOutServiceResponse(sentOutAt = LocalDateTime.now())
+    }
+
+    fun reportedOutService(param: ReportedOutService): ReportedOutServiceResponse {
+        return ReportedOutServiceResponse(
+            reportedAt = LocalDateTime.now(),
+            "http://localhost:8080/sfsf.png",
+            param.note
+        )
+    }
+
+    fun deliveryOutService(registerOrderNumber: String): DeliveryOutServiceResponse {
+        return DeliveryOutServiceResponse(
+            signedAt = LocalDateTime.now(),
+        )
+    }
+
 }
