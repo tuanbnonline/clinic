@@ -42,4 +42,6 @@ class StockSupplierController(
     fun delete(@PathVariable id: Long): BaseResponse {
         return BaseResponse(stockSupplierService.delete(id))
     }
+
+
 }

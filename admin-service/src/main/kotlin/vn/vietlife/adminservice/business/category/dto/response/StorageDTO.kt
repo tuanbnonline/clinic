@@ -1,6 +1,7 @@
 package vn.vietlife.adminservice.business.category.dto.response
 
 import vn.vietlife.adminservice.business.category.entity.Storage
+import vn.vietlife.core.constant.WarehouseType
 import java.io.Serializable
 
 /**
@@ -15,13 +16,13 @@ data class StorageDTO(
     var orderNum: Int? = 0,
     var siteId: Long? = null,
     var siteName: String? = null,
-    var storageType: Long? = null,
+    var storageType: WarehouseType? = null,
     var storageGroup: Long? = null,
     var isBuy: Boolean? = null,
     var areaId: Long? = null,
     var areaName: String? = null,
     var departmentId: Long? = null,
-    var departmentName: String? = null
+    var departmentName: String? = null,
 ) : Serializable {
     constructor(c: Storage, siteName: String?, areaName: String?, departmentName: String?) : this(
         id = c.id,

@@ -12,13 +12,13 @@ import vn.vietlife.minio.utils.Utils
 import java.io.File
 import java.util.*
 
-//@Service
+@Service
 class FileServiceImpl(
     private val minioService: MinioService
 ) : FileService {
     private final val logger: Logger = LoggerFactory.getLogger(MinioServiceImpl::class.java)
 
-    override fun uploadFiles(channel: String, files: Array<MultipartFile>): List<ObjectFileDTO> {
+    override fun uploadFiles(channel: String, files: List<MultipartFile>): List<ObjectFileDTO> {
         val result: MutableList<ObjectFileDTO> = ArrayList<ObjectFileDTO>()
         val rootPath = minioService.getRootFolder(channel)
         for (file in files) {
