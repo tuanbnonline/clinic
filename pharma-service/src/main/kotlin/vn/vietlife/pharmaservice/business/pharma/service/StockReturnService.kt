@@ -28,15 +28,11 @@ import kotlin.random.nextUInt
 @Transactional
 class StockReturnService(
     i18n: I18n,
-    stockDocumentPatientService: StockDocumentPatientService,
-    bookingDetailService: StorageStockBookingDetailService,
     private val storageStockBookingService: StorageStockBookingService,
     modelMapper: ModelMapper,
     outpatientClient: OutpatientClient,
     stockDocumentRepository: StockDocumentRepository,
     private val stockDocumentDetailRepository: StockDocumentDetailRepository,
-    private val stockCouncilService: StockCouncilService,
-    private val storageStockQuantityService: StorageStockQuantityService,
 ) : StockDocumentService(
     i18n = i18n,
     modelMapper = modelMapper,

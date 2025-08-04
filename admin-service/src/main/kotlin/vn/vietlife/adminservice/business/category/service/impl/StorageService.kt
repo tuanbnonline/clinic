@@ -13,7 +13,7 @@ class StorageService(
     override val repository: StorageRepository,
     private val storageUserService: StorageUserService,
     private val storageNormService: StorageNormService,
-    objectMapper: ObjectMapper
+    objectMapper: ObjectMapper,
 ) : ACategoryService<Storage>(repository, objectMapper) {
     override val categoryType: CategoryType
         get() = CategoryType.STORAGE
@@ -37,6 +37,7 @@ class StorageService(
             scope = body.scope
             description = body.description
             isActive = body.isActive
+            parentId = body.parentId
         }.run {
             repository.save(this)
         }
