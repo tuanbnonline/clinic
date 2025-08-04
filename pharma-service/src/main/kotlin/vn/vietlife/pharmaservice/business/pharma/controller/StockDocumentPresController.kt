@@ -49,7 +49,7 @@ class StockDocumentPresController(
 
     @GetMapping("/{id}")
     fun getById(@PathVariable id: Long): BaseResponse {
-        return BaseResponse(stockDocumentPresService.getById(id))
+        return BaseResponse(stockDocumentPresService.getPresById(id))
     }
 
     @GetMapping("/{id}/details")
@@ -81,17 +81,17 @@ class StockDocumentPresController(
 
     @PostMapping("/export")
     fun export(@RequestBody body: ExportPresRequestDTO): BaseResponse {
-        return BaseResponse(stockDocumentService.export(body))
+        return BaseResponse(stockDocumentPresService.export(body))
     }
 
     @PostMapping("/declined")
     fun declined(@RequestBody body: ExportPresRequestDTO): BaseResponse {
-        return BaseResponse(stockDocumentService.declined(body))
+        return BaseResponse(stockDocumentPresService.declined(body))
     }
 
     @PostMapping("/un-declined")
     fun unDeclined(@RequestBody body: ExportPresRequestDTO): BaseResponse {
-        return BaseResponse(stockDocumentService.unDeclined(body))
+        return BaseResponse(stockDocumentPresService.unDeclined(body))
     }
 
     @DeleteMapping("/{id}")

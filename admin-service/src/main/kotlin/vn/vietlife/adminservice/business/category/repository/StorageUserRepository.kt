@@ -42,7 +42,7 @@ interface StorageUserRepository : JpaRepository<StorageUser, Long> {
              left join system.sys_employee e on e.id = u.employee_id and e.is_active = true and e.is_deleted = false
         where su.is_active = true and su.is_deleted = false
         and (coalesce(:#{#search.storageId},null) is null or su.storage_id = :#{#search.storageId})
-        and (coalesce(:#{#search.userId},null) is null or su.id = :#{#search.userId})
+        and (coalesce(:#{#search.userId},null) is null or su.user_id = :#{#search.userId})
         
     """, nativeQuery = true
     )

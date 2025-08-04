@@ -20,7 +20,7 @@ class StorageStockQuantityService(
     fun getStockByPharmaIdAndStorageIdAndBatchNumber(
         pharmaId: Long,
         storageId: Long,
-        batchNumber: String
+        batchNumber: String,
     ): StorageStockQuantity {
         return storageStockQuantityRepository.findFirstByPharmaIdAndStorageIdAndBatchNumber(
             pharmaId, storageId, batchNumber
@@ -29,7 +29,7 @@ class StorageStockQuantityService(
 
     fun getTotalQuantityByPharmaIdAndStorageId(
         pharmaId: Long,
-        storageId: Long
+        storageId: Long,
     ): Double {
         return storageStockQuantityRepository.getTotalQuantityByPharmaIdAndStorageId(
             pharmaId,
@@ -39,14 +39,14 @@ class StorageStockQuantityService(
 
     fun searchPharmaWithRemain(
         search: SearchPharmaWithRemainDTO,
-        pageable: Pageable
+        pageable: Pageable,
     ): Page<StorageStockQuantityProjectionDTO> {
         return storageStockQuantityRepository.searchPharmaWithRemain(search, pageable)
     }
 
     fun searchBatchesWithRemain(
         search: SearchBatchesWithRemainDTO,
-        pageable: Pageable
+        pageable: Pageable,
     ): Page<StorageStockQuantityDTO> {
         return storageStockQuantityRepository.searchBatchesWithRemain(search, pageable)
     }
@@ -66,9 +66,28 @@ class StorageStockQuantityService(
         }
     }
 
-
-
-
     fun checkPharmaWithRemain(pharmaIds: List<Long>, storageId: Long) =
         storageStockQuantityRepository.checkPharmaRemain(pharmaIds.toTypedArray(), storageId)
+
+    fun getStockQuantityByPharmaIdAndStorageIdAndBatchNumber(
+        pharmaId: Long,
+        storageId: Long, batchNumber: String,
+    ) {
+        return
+    }
+
+    fun plusQuantityByStorageStock(
+        quantity: Long,
+        storageStockQuantity: StorageStockQuantity,
+    ) {
+        val current = storageStockQuantityRepository.findFirstByPharmaIdAndStorageIdAndBatchNumber(
+            storageStockQuantity.pharmaId!!, storageStockQuantity.storageId!!, storageStockQuantity.batchNumber!!
+        )
+        if (current == null) {
+            storageStockQuantityRepository.save(storageStockQuantity)
+        } else {
+            current.quantity = current.quantity?.plus(quantity)
+            storageStockQuantityRepository.save(current)
+        }
+    }
 }

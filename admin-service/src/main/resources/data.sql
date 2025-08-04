@@ -20,7 +20,7 @@ SELECT
     urp.permission_id,
     m.id AS menu_id,
     m.name AS menu_name,
-    m.path AS menu_path,
+    m.tree_path AS menu_path,
     a.code AS action_code,
     r.code AS resource_code
 FROM user_role_permission urp

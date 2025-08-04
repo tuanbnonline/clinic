@@ -8,9 +8,11 @@ import vn.vietlife.outpatientservice.business.examination.entity.ExamPrescriptio
 interface ExamPrescriptionDetailRepository : JpaRepository<ExamPrescriptionDetailEntity, Long> {
     @Query("""
         SELECT epd.id                  AS id,
+                epd.prescription_id    AS prescriptionId,   
                epd.price_type          AS priceType,
                pt.name                 AS priceTypeName,
                epd.item_id             AS itemId,
+               p.code                  AS itemCode,
                p.name                  AS itemName,
                epd.dosage_frequency_id AS dosageFrequencyId,
                epd.qty_per_dosage      AS qtyPerDosage,
