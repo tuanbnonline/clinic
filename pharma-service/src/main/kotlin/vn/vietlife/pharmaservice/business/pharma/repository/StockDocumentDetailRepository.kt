@@ -166,5 +166,39 @@ interface StockDocumentDetailRepository : JpaRepository<StockDocumentDetail, Lon
     )
     fun getStockReturnDetailItemByPsdId(psdId: Long): List<StockReturnItemProjection>
 
+    @Query(
+        """
+        select psdd.id,
+            psdd.batch_number as batchNumber,
+            psdd.register_number as registerNumber,
+            psdd.import_number as importNumber,
+            psdd.unit_id as unitId,
+            psdd.price_sell as priceSell,
+            psdd.price_cost as costPrice,
+            psdd.price_purchase as pricePurchase,
+            psdd.vat_rate as vatRate,
+            psdd.vat_value as vatValue,
+            psdd.total_payment as totalPayment,
+            psdd.quantity as quantity,
+            psdd.request_quantity as requestQuantity,
+            psdd.price_type_id as priceTypeId,
+           c.name as unitName,
+           p.name as pharmaName,
+           p.code as pharmaCode,
+           p.id as pharmaId,
+           priceType.name as priceTypeName,
+           psdd.total_cost_value as totalCostValue,
+           psdd.total_purchase_value as totalPurchaseValue
+           
+        from pharma_stock_document_detail psdd 
+            join pharma_stock_document psd on psdd.psd_id = psd.id and psd.is_active = true and psd.is_deleted = false
+            left join system.sys_category c on psdd.unit_id = c.id and c.is_active = true and c.is_deleted = false
+            left join system.sys_pharma p on psdd.pharma_id = p.id and p.is_active = true and p.is_deleted = false
+            left join system.sys_category priceType on psdd.price_type_id = priceType.id and p.is_active = true and p.is_deleted = false
+        where psdd.psd_id = :psdId
+    """, nativeQuery = true
+    )
+    fun getStockSupplierDetailItemByPsdId(psdId: Long): List<StockSupplierDetailItemProjection>
+
 
 }

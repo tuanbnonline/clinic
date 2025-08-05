@@ -1,0 +1,29 @@
+package vn.vietlife.pharmaservice.business.pharma.dto.response.projection
+
+import java.math.BigDecimal
+
+interface StockSupplierDetailItemProjection : StockDocDetailItemProjection {
+    override fun getId(): Long?
+    override fun getPharmaId(): Long?
+    fun getPharmaCode(): String?
+    override fun getPharmaName(): String?
+    fun getBatchNumber(): String?
+    fun getRegisterNumber(): String?
+    fun getImportNumber(): String?
+    override fun getUnitId(): Long?
+    override fun getUnitName(): String?
+    fun getQuantity(): Long?
+    fun getPriceSell(): BigDecimal?
+    fun getVatRate(): Double?
+    fun getVatValue(): BigDecimal?
+    fun getTotalPayment(): BigDecimal?
+    fun getPriceTypeName(): String?
+    fun getPriceTypeId(): Long?
+
+
+    fun getCostPrice(): BigDecimal?
+    fun getPricePurchase(): BigDecimal?
+    fun getRequestQuantity(): Long?
+    fun getTotalCostValue(): BigDecimal?
+    fun getTotalPurchaseValue(): BigDecimal?
+}

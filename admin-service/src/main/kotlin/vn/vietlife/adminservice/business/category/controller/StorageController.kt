@@ -11,6 +11,7 @@ import vn.vietlife.adminservice.business.category.service.impl.StorageNormServic
 import vn.vietlife.adminservice.business.category.service.impl.StorageService
 import vn.vietlife.adminservice.business.category.service.impl.StorageUserService
 import vn.vietlife.adminservice.constant.ENDPOINT_PREFIX
+import vn.vietlife.core.constant.DepartmentStorageType
 import vn.vietlife.utils.payload.BaseResponse
 
 @RestController
@@ -63,4 +64,8 @@ class StorageController(
 
     @GetMapping("/by-site")
     fun getBySite(siteId: Long) = BaseResponse(storageService.getBySite(siteId))
+
+    @GetMapping("/by-site-department-type")
+    fun getBySiteAndDepartmentAndType(siteId: Long, departmentId: Long, type: DepartmentStorageType) =
+        BaseResponse(storageService.getBySiteAndDepartmentAndType(siteId, departmentId, type))
 }
