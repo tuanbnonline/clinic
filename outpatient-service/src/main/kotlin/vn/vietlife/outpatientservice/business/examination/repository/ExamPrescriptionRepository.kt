@@ -7,7 +7,14 @@ import vn.vietlife.outpatientservice.business.examination.dto.response.projectti
 import vn.vietlife.outpatientservice.business.examination.entity.ExamPrescriptionEntity
 
 interface ExamPrescriptionRepository : JpaRepository<ExamPrescriptionEntity, Long> {
-    fun findByExamId(examId: Long): ExamPrescriptionEntity?
+    @Query("""
+        SELECT ep.id
+        FROM hms.his_exam_prescription ep
+                 JOIN system.sys_pharma_type pt ON ep.pharma_type = pt.id AND pt.is_deleted = false AND pt.is_active = true
+        WHERE ep.exam_id = :examId
+          AND pt.code = :pharmaTypeCode
+    """, nativeQuery = true)
+    fun findIdByExamIdAndPharmaType(examId: Long, pharmaTypeCode: String): Long?
 
     @Query(
         """

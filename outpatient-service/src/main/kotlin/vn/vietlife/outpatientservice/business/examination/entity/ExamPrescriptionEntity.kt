@@ -2,7 +2,8 @@ package vn.vietlife.outpatientservice.business.examination.entity
 
 import jakarta.persistence.*
 import vn.vietlife.outpatientservice.business.examination.constants.ExamPrescriptionStatus
-import vn.vietlife.outpatientservice.business.examination.dto.request.ConclusionPrescriptionRequest
+import vn.vietlife.outpatientservice.business.examination.dto.request.ExamPrescriptionConsumableRequest
+import vn.vietlife.outpatientservice.business.examination.dto.request.ExamPrescriptionRequest
 import vn.vietlife.utils.audit.BaseEntity
 import java.time.LocalDateTime
 
@@ -20,7 +21,7 @@ data class ExamPrescriptionEntity(
     var status: ExamPrescriptionStatus? = null,
     var prescriptionDate: LocalDateTime? = null,
 ) : BaseEntity() {
-    constructor(conclusionPrescription: ConclusionPrescriptionRequest, id: Long?, examId: Long?, code: String?) : this(
+    constructor(conclusionPrescription: ExamPrescriptionRequest, id: Long?, examId: Long?, code: String?) : this(
         id = id,
         examId = examId,
         code = code,
@@ -28,6 +29,15 @@ data class ExamPrescriptionEntity(
         storageId = conclusionPrescription.storageId,
         note = conclusionPrescription.note,
         status = conclusionPrescription.status,
+        prescriptionDate = LocalDateTime.now()
+    )
+
+    constructor(consumablePrescription: ExamPrescriptionConsumableRequest, examId: Long?, code: String?) : this(
+        examId = examId,
+        code = code,
+        pharmaType = consumablePrescription.pharmaType,
+        storageId = consumablePrescription.storageId,
+        status = consumablePrescription.status,
         prescriptionDate = LocalDateTime.now()
     )
 }

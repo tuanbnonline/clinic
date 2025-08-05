@@ -6,15 +6,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.utils.feign.dto.request.CategorySearchModel
 import vn.vietlife.utils.feign.dto.request.CommonSearchModel
-import vn.vietlife.utils.feign.dto.response.AdministrativeDivisionResponse
-import vn.vietlife.utils.feign.dto.response.CategoryFeignResponseDTO
-import vn.vietlife.utils.feign.dto.response.EmployeeResponseDTO
-import vn.vietlife.utils.feign.dto.response.PharmaPriceRateFeignResponse
-import vn.vietlife.utils.feign.dto.response.ServiceComboDetailFeignResponse
-import vn.vietlife.utils.feign.dto.response.ServiceFeignResponse
-import vn.vietlife.utils.feign.dto.response.ServiceGroupResponse
-import vn.vietlife.utils.feign.dto.response.ServiceParameterFeignResponse
-import vn.vietlife.utils.feign.dto.response.UserSiteMenuFeignResponse
+import vn.vietlife.utils.feign.dto.response.*
 import vn.vietlife.utils.payload.FeignResponse
 import vn.vietlife.utils.payload.FeignResponsePage
 import java.math.BigDecimal
@@ -106,5 +98,6 @@ interface AdminClient {
     @GetMapping("/api/v1/employees/{employeeId}")
     fun getEmployeeById(@PathVariable employeeId: Long): FeignResponse<EmployeeResponseDTO>
 
-
+    @GetMapping("/api/v1/common/category/{categoryName}/{code}")
+    fun getCategoryByCode(@PathVariable categoryName: String, @PathVariable code: String): FeignResponse<CategoryFeignResponseDTO>
 }

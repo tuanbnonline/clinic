@@ -15,8 +15,10 @@ interface DepartmentStorageRepository : JpaRepository<DepartmentStorage, Long> {
 
     @Query(
         """
-            SELECT new vn.vietlife.adminservice.business.category.dto.response.StorageDTO(s, '', '', '', ds.isDefault) FROM DepartmentStorage ds
-                JOIN Storage s ON ds.storageId = s.id AND s.isDeleted = false AND s.isActive = true 
+            SELECT new vn.vietlife.adminservice.business.category.dto.response.StorageDTO(storage, '', '', '', ds.isDefault) FROM DepartmentStorage ds
+                JOIN Storage storage ON ds.storageId = storage.id AND storage.isDeleted = false AND storage.isActive = true
+                JOIN Site site ON ds.siteId = site.id AND site.isDeleted = false AND site.isActive = true
+                JOIN Department department ON ds.departmentId = department.id AND department.isDeleted = false AND department.isActive = true
             WHERE ds.siteId = :siteId AND ds.departmentId = :departmentId AND ds.type = :type
     """
     )
@@ -25,4 +27,19 @@ interface DepartmentStorageRepository : JpaRepository<DepartmentStorage, Long> {
         departmentId: Long,
         type: DepartmentStorageType
     ): List<StorageDTO>
+
+    @Query(
+        """
+            SELECT new vn.vietlife.adminservice.business.category.dto.response.StorageDTO(storage, '', '', '', ds.isDefault) FROM DepartmentStorage ds
+                JOIN Storage storage ON ds.storageId = storage.id AND storage.isDeleted = false AND storage.isActive = true
+                JOIN Site site ON ds.siteId = site.id AND site.isDeleted = false AND site.isActive = true
+                JOIN Department department ON ds.departmentId = department.id AND department.isDeleted = false AND department.isActive = true
+            WHERE ds.siteId = :siteId AND ds.departmentId = :departmentId AND ds.type = :type AND ds.isDefault = true
+    """
+    )
+    fun findDefaultDepartmentStorage(
+        siteId: Long,
+        departmentId: Long,
+        type: DepartmentStorageType
+    ): StorageDTO
 }

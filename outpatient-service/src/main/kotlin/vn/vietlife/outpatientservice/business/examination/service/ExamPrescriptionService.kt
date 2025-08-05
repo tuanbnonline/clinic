@@ -21,7 +21,7 @@ class ExamPrescriptionService(
         rs.prescriptions.addAll(examPrescriptionRepository.getPrescriptionNotRelease(patientId, storageId).map {
             ExamPrescriptionsDetailResponse(
                 id = it.getPrescriptionId(),
-                details = examPrescriptionDetailRepository.findByPrescriptionId(it.getPrescriptionId()!!)
+                details = examPrescriptionDetailRepository.findPrescriptionConclusions(it.getPrescriptionId()!!)
             )
         })
 

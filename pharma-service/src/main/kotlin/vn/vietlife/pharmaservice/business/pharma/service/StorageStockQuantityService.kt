@@ -7,10 +7,12 @@ import org.springframework.stereotype.Service
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchBatchesWithRemainDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchPharmaWithRemainDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.response.StorageStockQuantityDTO
-import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StorageStockQuantityProjectionDTO
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.PharmaTypeStorageProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StorageStockQuantityProjection
 import vn.vietlife.pharmaservice.business.pharma.entity.StorageStockQuantity
 import vn.vietlife.pharmaservice.business.pharma.exception.StorageStockQuantityNotFoundException
 import vn.vietlife.pharmaservice.business.pharma.repository.StorageStockQuantityRepository
+import vn.vietlife.utils.string.StringFormat
 
 @Service
 @Transactional
@@ -40,7 +42,7 @@ class StorageStockQuantityService(
     fun searchPharmaWithRemain(
         search: SearchPharmaWithRemainDTO,
         pageable: Pageable,
-    ): Page<StorageStockQuantityProjectionDTO> {
+    ): Page<StorageStockQuantityProjection> {
         return storageStockQuantityRepository.searchPharmaWithRemain(search, pageable)
     }
 
@@ -90,4 +92,11 @@ class StorageStockQuantityService(
             storageStockQuantityRepository.save(current)
         }
     }
+
+    fun getByPharmaTypeStorage(keyword: String?, pharmaType: Long, storageId: Long): List<PharmaTypeStorageProjection> {
+        val keywordQuery = StringFormat.addWildcards(keyword)
+        return storageStockQuantityRepository.findByPharmaTypeStorage(keywordQuery, pharmaType, storageId)
+    }
+
+    fun getPharmaBatchStorage(pharmaId: Long, storageId: Long) = storageStockQuantityRepository.findBatchStorage(pharmaId, storageId)
 }

@@ -56,4 +56,12 @@ class StorageStockQuantityController(
         @RequestParam pharmaIds: List<Long>,
         storageId: Long
     ) = BaseResponse(storageStockQuantityService.checkPharmaWithRemain(pharmaIds, storageId))
+
+    @GetMapping("/pharma/by-type-storage")
+    fun getByPharmaTypeStorage(keyword: String?, pharmaType: Long, storageId: Long) =
+        BaseResponse(storageStockQuantityService.getByPharmaTypeStorage(keyword, pharmaType, storageId))
+
+    @GetMapping("/pharma/batches")
+    fun getPharmaBatchStorage(pharmaId: Long, storageId: Long) =
+        BaseResponse(storageStockQuantityService.getPharmaBatchStorage(pharmaId, storageId))
 }
