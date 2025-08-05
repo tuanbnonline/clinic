@@ -2,18 +2,19 @@ package vn.vietlife.outpatientservice.business.lis
 
 import org.modelmapper.ModelMapper
 import org.springframework.http.HttpStatus
+import vn.vietlife.outpatientservice.business.cls.ClsServiceResultHeaderService
 import vn.vietlife.utils.exception.ValidationException
 import vn.vietlife.utils.feign.AdminClient
 
 abstract class AbstractServiceTestResultService(
-    val lisServiceResultHeaderService: LisServiceResultHeaderService,
+    val clsServiceResultHeaderService: ClsServiceResultHeaderService,
     val modelMapper: ModelMapper,
     private val adminClient: AdminClient
 ) {
     abstract val serviceGroupCodes: String
 
     fun validationByRegisterOrderNumber(registerOrderNumber: String) {
-        val serviceResultHeader = lisServiceResultHeaderService.findByRegisterOrderNumber(
+        val serviceResultHeader = clsServiceResultHeaderService.findByRegisterOrderNumber(
             registerOrderNumber
         )
         val serviceGroupCode = adminClient.getServiceGroupById(serviceResultHeader.serviceGroupId!!).run {

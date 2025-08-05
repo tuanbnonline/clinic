@@ -7,11 +7,11 @@ import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.utils.payload.BaseResponse
 
 @RestController
-@RequestMapping("/api/v1/radiology-result/waiting")
+@RequestMapping("/api/v1/radiology-result/")
 class RadiologyServiceResultController(
     val radiologyServiceResultRepository: RadiologyServiceResultRepository
 ) {
-    @GetMapping("/search")
+    @GetMapping("/waiting/search")
     fun searchTestHistory(
         searchModel: RadiologyWaitingSearch, pageable: Pageable
     ): BaseResponse {

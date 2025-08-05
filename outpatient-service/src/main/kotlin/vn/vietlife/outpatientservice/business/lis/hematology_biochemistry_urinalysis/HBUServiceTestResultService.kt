@@ -6,10 +6,10 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.multipart.MultipartFile
+import vn.vietlife.outpatientservice.business.cls.ClsServiceResultHeaderService
 import vn.vietlife.outpatientservice.business.lis.LisSpecimenRepository
 import vn.vietlife.outpatientservice.business.lis.LisSpecimenTestRepository
-import vn.vietlife.outpatientservice.business.lis.LisServiceResultHeaderService
-import vn.vietlife.outpatientservice.business.lis.entity.ClsServiceResultHeaderStatus
+import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderStatus
 import vn.vietlife.outpatientservice.business.lis.entity.HBUServiceTestResult
 import vn.vietlife.outpatientservice.business.lis.entity.ServiceResultTestStatus
 import vn.vietlife.utils.exception.NotFoundException
@@ -20,7 +20,7 @@ import java.time.LocalDateTime
 class HBUServiceTestResultService(
     val lisSpecimenRepository: LisSpecimenRepository,
     val lisSpecimenTestRepository: LisSpecimenTestRepository,
-    val lisServiceResultHeaderService: LisServiceResultHeaderService,
+    val clsServiceResultHeaderService: ClsServiceResultHeaderService,
     val hbuServiceTestResultRepository: HBUServiceTestResultRepository,
     val modelMapper: ModelMapper
 ) {
@@ -33,7 +33,7 @@ class HBUServiceTestResultService(
         registerOrderNumber: String,
         param: HBUTestResultRequest
     ): BHUTestResultResponse {
-        val serviceResultHeader = lisServiceResultHeaderService.findByRegisterOrderNumber(
+        val serviceResultHeader = clsServiceResultHeaderService.findByRegisterOrderNumber(
             registerOrderNumber
         )
         modelMapper.map(param, serviceResultHeader)
@@ -77,7 +77,7 @@ class HBUServiceTestResultService(
     fun findTestResultDetailByRegisterOrderNumber(
         registerOrderNumber: String
     ): BHUTestResultResponse {
-        val serviceResultHeader = lisServiceResultHeaderService.findByRegisterOrderNumber(
+        val serviceResultHeader = clsServiceResultHeaderService.findByRegisterOrderNumber(
             registerOrderNumber
         )
 
@@ -127,7 +127,7 @@ class HBUServiceTestResultService(
 
     @Transactional
     fun confirmResult(registerOrderNumber: String): BHUTestResultResponse {
-        val serviceResultHeader = lisServiceResultHeaderService.findByRegisterOrderNumber(
+        val serviceResultHeader = clsServiceResultHeaderService.findByRegisterOrderNumber(
             registerOrderNumber
         )
         serviceResultHeader.status = ClsServiceResultHeaderStatus.CONFIRMED
@@ -137,7 +137,7 @@ class HBUServiceTestResultService(
 
     @Transactional
     fun deliveryResult(registerOrderNumber: String): BHUTestResultResponse {
-        val serviceResultHeader = lisServiceResultHeaderService.findByRegisterOrderNumber(
+        val serviceResultHeader = clsServiceResultHeaderService.findByRegisterOrderNumber(
             registerOrderNumber
         )
 

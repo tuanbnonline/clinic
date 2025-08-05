@@ -6,34 +6,34 @@ import vn.vietlife.utils.audit.SoftDeletableEntity
 import java.time.LocalDateTime
 
 @Entity
-@Table(name = "radiology_service_result")
+@Table(name = "cls_radiology_service_result")
 @SQLRestriction("is_deleted = FALSE AND is_active = TRUE")
 class RadiologyServiceResult(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    val id: Long? = null,
+    var id: Long? = null,
 
-    val resultHeaderId: Long? = null,
+    var resultHeaderId: Long? = null,
 
-    val registerServiceId: Long? = null,
+    var registerServiceId: Long? = null,
 
-    val accessionNo: String? = null,
+    var accessionNo: String? = null,
 
-    val studyDatetime: LocalDateTime? = null,
+    var studyDatetime: LocalDateTime? = null,
 
-    val modality: Long? = null,
+    var modality: Long? = null,
 
-    val imageCount: Int? = null,
+    var imageCount: Int? = null,
 
     @Column(length = 5000)
-    val reportText: String? = null,
+    var reportText: String? = null,
 
-    val reportTemplateId: Long? = null,
+    var reportTemplateId: Long? = null,
 
-    val pacsStudyUid: String? = null,
+    var pacsStudyUid: String? = null,
 
     @Column(columnDefinition = "jsonb")
-    val pacsSeriesInfo: String? = null,
+    var pacsSeriesInfo: String? = null,
 
-    val note: String? = null
+    var note: String? = null
 ) : SoftDeletableEntity()

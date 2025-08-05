@@ -8,12 +8,12 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.core.constant.ServiceGroupCode
+import vn.vietlife.outpatientservice.business.cls.ClsServiceResultHeaderService
+import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderStatus
 import vn.vietlife.outpatientservice.business.event.MicrobiologyPrescribedServiceEvent
 import vn.vietlife.outpatientservice.business.event.RegisterOrderExecutedEvent
 import vn.vietlife.outpatientservice.business.event.RegisterServiceExecutedEvent
-import vn.vietlife.outpatientservice.business.lis.LisServiceResultHeaderService
 import vn.vietlife.outpatientservice.business.lis.LisSpecimenService
-import vn.vietlife.outpatientservice.business.lis.entity.ClsServiceResultHeaderStatus
 import vn.vietlife.outpatientservice.business.lis.entity.ServiceResultTestStatus
 import vn.vietlife.outpatientservice.business.lis.entity.microbiology.*
 import vn.vietlife.outpatientservice.business.register.service.RegisterOrderService
@@ -29,7 +29,7 @@ class MicrobiologyServiceTestService(
     val eventPublisher: ApplicationEventPublisher,
     val registerOrderService: RegisterOrderService,
     val lisSpecimenService: LisSpecimenService,
-    val lisServiceResultHeaderService: LisServiceResultHeaderService,
+    val clsServiceResultHeaderService: ClsServiceResultHeaderService,
     val microObservationServiceTestResultRepository: MicroObservationServiceTestResultRepository,
     val cultivationServiceTestResultRepository: CultivationServiceTestResultRepository,
     val antibiogramServiceTestResultRepository: AntibiogramServiceTestResultRepository,
@@ -40,13 +40,6 @@ class MicrobiologyServiceTestService(
     val requestUtils: RequestUtils,
 ) {
 
-    companion object {
-        val microbiologyServiceGroupCode = listOf(
-            ServiceGroupCode.XNVS_KSD.code,
-            ServiceGroupCode.XNVS_NCDD.code,
-            ServiceGroupCode.XNVS_STN.code,
-        )
-    }
 
     @EventListener
     fun onMicrobiologyPrescribedServiceEvent(event: MicrobiologyPrescribedServiceEvent) {
@@ -80,7 +73,7 @@ class MicrobiologyServiceTestService(
     }
 
     fun validationByRegisterOrderNumber(registerOrderNumber: String) {
-        val serviceResultHeader = lisServiceResultHeaderService.findByRegisterOrderNumber(
+        val serviceResultHeader = clsServiceResultHeaderService.findByRegisterOrderNumber(
             registerOrderNumber
         )
         val serviceGroupCode = adminClient.getServiceGroupById(serviceResultHeader.serviceGroupId!!).run {
@@ -113,7 +106,7 @@ class MicrobiologyServiceTestService(
         validationByRegisterOrderNumber(registerOrderNumber)
         validationByServiceId(serviceId)
 
-        val serviceResultHeader = lisServiceResultHeaderService.findByRegisterOrderNumber(registerOrderNumber)
+        val serviceResultHeader = clsServiceResultHeaderService.findByRegisterOrderNumber(registerOrderNumber)
         //ANTIBIOGRAM,CULTIVATION,MICRO_OBSERVATION
         val dto = modelMapper.map(serviceResultHeader, MicrobiologyServiceTestResultResponse::class.java)
 
@@ -162,7 +155,7 @@ class MicrobiologyServiceTestService(
     ): MicrobiologyServiceTestResultResponse {
         validationByRegisterOrderNumber(registerOrderNumber)
         validationByServiceId(serviceId)
-        val serviceResultHeader = lisServiceResultHeaderService.findByRegisterOrderNumber(registerOrderNumber)
+        val serviceResultHeader = clsServiceResultHeaderService.findByRegisterOrderNumber(registerOrderNumber)
         modelMapper.map(param, serviceResultHeader)
 
         microObservationServiceTestResultRepository.findByServiceHeaderIdAndServiceId(
@@ -218,7 +211,7 @@ class MicrobiologyServiceTestService(
     fun confirmResult(registerOrderNumber: String, serviceId: Long): MicrobiologyServiceTestResultResponse {
         validationByRegisterOrderNumber(registerOrderNumber)
         validationByServiceId(serviceId)
-        val serviceResultHeader = lisServiceResultHeaderService.findByRegisterOrderNumber(registerOrderNumber)
+        val serviceResultHeader = clsServiceResultHeaderService.findByRegisterOrderNumber(registerOrderNumber)
         serviceResultHeader.status = ClsServiceResultHeaderStatus.CONFIRMED
 
         val microObservation = microObservationServiceTestResultRepository.findByServiceHeaderIdAndServiceId(
@@ -255,7 +248,7 @@ class MicrobiologyServiceTestService(
     @Transactional
     fun deliveryResult(registerOrderNumber: String) {
         validationByRegisterOrderNumber(registerOrderNumber)
-        val serviceResultHeader = lisServiceResultHeaderService.findByRegisterOrderNumber(registerOrderNumber)
+        val serviceResultHeader = clsServiceResultHeaderService.findByRegisterOrderNumber(registerOrderNumber)
         serviceResultHeader.status = ClsServiceResultHeaderStatus.COMPLETE
         serviceResultHeader.signedBy = requestUtils.getUserId()
         serviceResultHeader.signedAt = LocalDateTime.now()

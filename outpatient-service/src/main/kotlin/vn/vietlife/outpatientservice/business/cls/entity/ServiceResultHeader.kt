@@ -1,4 +1,4 @@
-package vn.vietlife.outpatientservice.business.lis.entity
+package vn.vietlife.outpatientservice.business.cls.entity
 
 import jakarta.persistence.*
 import org.hibernate.annotations.JdbcType

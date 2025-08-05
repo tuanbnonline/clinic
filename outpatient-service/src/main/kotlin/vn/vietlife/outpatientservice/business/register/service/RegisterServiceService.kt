@@ -12,6 +12,7 @@ import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.ServiceGroupCode
 import vn.vietlife.outpatientservice.business.event.LisPrescribedService
 import vn.vietlife.outpatientservice.business.event.LisPrescribedServiceEvent
+import vn.vietlife.outpatientservice.business.event.RadPrescribedServiceEvent
 import vn.vietlife.outpatientservice.business.event.RegisterServiceExecutedEvent
 import vn.vietlife.outpatientservice.business.register.constants.FeeStatus
 import vn.vietlife.outpatientservice.business.register.dto.request.PrescribedService
@@ -56,7 +57,7 @@ class RegisterServiceService(
     fun onRegisterServiceExecutedEvent(event: RegisterServiceExecutedEvent) {
         val registerServices = registerServiceRepository.findAllByRegisterOrderId(event.registerOrderId)
         registerServices.forEach {
-            it.status = RegisterServiceEntity.RegisterServiceStatus.EXECUTED
+            it.status = RegisterServiceEntity.RegisterServiceStatus.PENDING_EXECUTION
         }
 
     }
@@ -122,7 +123,7 @@ class RegisterServiceService(
                 registerOrderId = registerOrder?.id
                 registerOrderNumber = registerOrder?.registerOrderNumber
                 if (registerRequest.moreInfo?.noFees == true) {
-                    status = RegisterServiceEntity.RegisterServiceStatus.IN_PROGRESS
+                    status = RegisterServiceEntity.RegisterServiceStatus.PENDING_PAYMENT
                     feeStatus = FeeStatus.UNPAID
                 } else {
                     status = RegisterServiceEntity.RegisterServiceStatus.CREATED
@@ -144,7 +145,7 @@ class RegisterServiceService(
         val prescribedServiceEntities = prescribedServices.map { prescribedService ->
             RegisterServiceEntity().apply {
                 modelMapper.map(prescribedService, this)
-                status = RegisterServiceEntity.RegisterServiceStatus.IN_PROGRESS
+                status = RegisterServiceEntity.RegisterServiceStatus.PENDING_PAYMENT
             }
         }
         return savePrescribedServices(registerId, examId, prescribedServiceEntities)
@@ -157,7 +158,7 @@ class RegisterServiceService(
         val prescribedServiceEntities = prescribedServices.map { prescribedService ->
             RegisterServiceEntity().apply {
                 modelMapper.map(prescribedService, this)
-                status = RegisterServiceEntity.RegisterServiceStatus.IN_PROGRESS
+                status = RegisterServiceEntity.RegisterServiceStatus.PENDING_PAYMENT
             }
         }
         return savePrescribedServices(registerId, null, prescribedServiceEntities)
@@ -336,7 +337,7 @@ class RegisterServiceService(
                 serviceMap[it.serviceId]!!.isLis == true && serviceGroupMap[it.serviceGroupId!!] in serviceGroupCodes
             }.map {
 
-                 objectMapper.convertValue(it, RegisterServiceEntity::class.java).apply {
+                objectMapper.convertValue(it, RegisterServiceEntity::class.java).apply {
                     id = null
                 }
             }
@@ -353,7 +354,7 @@ class RegisterServiceService(
         }
 
 
-        //CLS
+        //CLS -> LIS
         registerServices.filter {
             serviceMap[it.serviceId]!!.isLis == true
         }.map { registerService ->
@@ -361,9 +362,28 @@ class RegisterServiceService(
                 serviceGroupCode = serviceGroupMap[registerService.serviceGroupId]
                 testParameter = serviceMap[registerService.serviceId]?.testParameter!!
             }
-        }.let {
+        }.takeIf {
+            it.isNotEmpty()
+        }?.let {
             eventPublisher.publishEvent(LisPrescribedServiceEvent(it))
         }
+
+        //CLS -> Radiology (Chuan Doan Hinh ANH)
+        registerServices.filter {
+            serviceGroupMap[it.serviceGroupId] == ServiceGroupCode.CDHA.code
+        }.map { registerService ->
+            modelMapper.map(registerService, LisPrescribedService::class.java).apply {
+                serviceGroupCode = serviceGroupMap[registerService.serviceGroupId]
+                testParameter = serviceMap[registerService.serviceId]?.testParameter!!
+                registerServiceId = registerService.id
+            }
+        }.takeIf {
+            it.isNotEmpty()
+        }?.let {
+            eventPublisher.publishEvent(RadPrescribedServiceEvent(it))
+        }
+
+
         return registerServices
     }
 }
