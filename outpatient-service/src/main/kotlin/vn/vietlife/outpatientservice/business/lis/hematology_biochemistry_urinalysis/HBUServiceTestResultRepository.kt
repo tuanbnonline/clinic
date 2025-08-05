@@ -27,7 +27,7 @@ interface HBUServiceTestResultRepository : JpaRepository<HBUServiceTestResult, L
         FROM hms.cls_service_test_result hcstr
 		
         LEFT JOIN system.sys_service ss ON ss.id=hcstr.service_id AND ss.is_deleted = FALSE AND ss.is_active = TRUE 
-		LEFT JOIN system.sys_service_group ssg ON ssg.id=ss.service_group_id AND ssg.is_deleted = FALSE AND ssg.is_active = TRUE AND ssg.code IN ('XNHH','XNNT','XNSH','XNGPB','XNVS','XNTBH')
+		LEFT JOIN system.sys_service_group ssg ON ssg.id=ss.service_group_id AND ssg.is_deleted = FALSE AND ssg.is_active = TRUE
 		LEFT JOIN system.lis_service_parameter ssp ON ssp.id=hcstr.parameter_id AND ssp.is_deleted = FALSE AND ssp.is_active = TRUE
         
         LEFT JOIN  hms.cls_service_result_header hcsrh ON hcsrh.id=hcstr.service_header_id AND hcsrh.is_deleted = FALSE AND hcsrh.is_active = TRUE
@@ -61,9 +61,8 @@ interface HBUServiceTestResultRepository : JpaRepository<HBUServiceTestResult, L
         FROM hms.cls_service_test_result hcstr
 		
         LEFT JOIN system.sys_service ss ON ss.id=hcstr.service_id AND ss.is_deleted = FALSE AND ss.is_active = TRUE 
-		LEFT JOIN system.sys_service_group ssg ON ssg.id=ss.service_group_id AND ssg.is_deleted = FALSE AND ssg.is_active = TRUE AND ssg.code IN ('XNHH','XNNT','XNSH','XNGPB','XNVS','XNTBH')
+		LEFT JOIN system.sys_service_group ssg ON ssg.id=ss.service_group_id AND ssg.is_deleted = FALSE AND ssg.is_active = TRUE
 		LEFT JOIN system.lis_service_parameter ssp ON ssp.id=hcstr.parameter_id AND ssp.is_deleted = FALSE AND ssp.is_active = TRUE
-		LEFT JOIN hms.cls_specimen hcp ON hcp.sid=hcstr.sid AND hcp.is_deleted = FALSE AND hcp.is_active = TRUE
 		WHERE hcstr.id IN :testIds
     """, nativeQuery = true
     )
