@@ -121,7 +121,7 @@ class MicrobiologyServiceTestService(
         }
 
 
-        microObservationServiceTestResultRepository.findByServiceHeaderIdAndServiceId(
+        cultivationServiceTestResultRepository.findByServiceHeaderIdAndServiceId(
             serviceResultHeader.id!!, serviceId
         ).ifPresent { cultivation ->
             dto.cultivation = modelMapper.map(cultivation, Cultivation::class.java)
@@ -139,7 +139,9 @@ class MicrobiologyServiceTestService(
             dto.antibiogram?.details =
                 antibiogramServiceTestResultDetailRepository.findAllByAntibiogramId(antibiogram.id!!)
                     .map { detail ->
-                        modelMapper.map(detail, AntibiogramDetail::class.java)
+                        modelMapper.map(detail, AntibiogramDetail::class.java).apply {
+                            testDetailId = detail.id
+                        }
                     }
         }
 
@@ -172,6 +174,7 @@ class MicrobiologyServiceTestService(
             cultivationServiceTestResultDetailRepository.softDeleteAllByCultivationId(cultivation.id!!)
             param.cultivation?.details?.map { detail ->
                 modelMapper.map(detail, CultivationServiceTestResultDetail::class.java).apply {
+                    id = null
                     cultivationId = cultivation.id
                 }
             }?.takeIf { details ->
