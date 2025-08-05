@@ -46,10 +46,6 @@ class RegisterServiceEntity(
     var deptService: Long? = null,
     var userService: Long? = null,
     var feeId: Long? = null,
-    @Enumerated(EnumType.STRING)
-    @JdbcType(
-        PostgreSQLEnumJdbcType::class
-    )
     var status: RegisterServiceStatus? = null,
     var feeStatus: FeeStatus? = FeeStatus.UNPAID,
     var isActive: Boolean? = true,
@@ -63,8 +59,8 @@ class RegisterServiceEntity(
 
     enum class RegisterServiceStatus {
         CREATED,
-        IN_PROGRESS,
-        EXECUTED,
+        PENDING_PAYMENT,
+        PENDING_EXECUTION,
         CANCELLED
     }
 }

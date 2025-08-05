@@ -12,10 +12,12 @@ open class ClsPrescribedService(
     var serviceId: Long? = null,
     var serviceCode: String? = null,
     var testParameter: Boolean = false,
+    var registerServiceId: Long? = null,
     var registerOrderId: Long? = null,
     var registerOrderNumber: String? = null,
     var deptOrder: Long? = null,
     var userOrder: Long? = null,
+    var resultHeaderId: Long? = null,
 )
 
 //Chuyen Phieu CD Qua Gui Ngoai

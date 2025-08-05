@@ -8,14 +8,14 @@ import org.springframework.transaction.event.TransactionPhase
 import org.springframework.transaction.event.TransactionalEventListener
 import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.core.constant.ServiceGroupCode
+import vn.vietlife.outpatientservice.business.cls.ClsServiceResultHeaderService
+import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderStatus
+import vn.vietlife.outpatientservice.business.event.CytologyPrescribedServiceEvent
 import vn.vietlife.outpatientservice.business.lis.LisSpecimenService
-import vn.vietlife.utils.exception.NotFoundException
-import vn.vietlife.outpatientservice.business.lis.LisServiceResultHeaderService
-import vn.vietlife.outpatientservice.business.lis.entity.ClsServiceResultHeaderStatus
 import vn.vietlife.outpatientservice.business.lis.entity.CytologyServiceTestResult
 import vn.vietlife.outpatientservice.business.lis.entity.ServiceResultTestStatus
-import vn.vietlife.outpatientservice.business.event.CytologyPrescribedServiceEvent
 import vn.vietlife.utils.RequestUtils
+import vn.vietlife.utils.exception.NotFoundException
 import vn.vietlife.utils.exception.OperationException
 import vn.vietlife.utils.exception.ValidationException
 import vn.vietlife.utils.feign.AdminClient
@@ -23,7 +23,7 @@ import java.time.LocalDateTime
 
 @Service
 class CytologyServiceTestResultService(
-    val lisServiceResultHeaderService: LisServiceResultHeaderService,
+    val clsServiceResultHeaderService: ClsServiceResultHeaderService,
     val lisSpecimenService: LisSpecimenService,
     val cytologyServiceTestResultRepository: CytologyServiceTestResultRepository,
     val modelMapper: ModelMapper,
@@ -43,7 +43,7 @@ class CytologyServiceTestResultService(
     }
 
     fun validationByRegisterOrderNumber(registerOrderNumber: String) {
-        val serviceResultHeader = lisServiceResultHeaderService.findByRegisterOrderNumber(
+        val serviceResultHeader = clsServiceResultHeaderService.findByRegisterOrderNumber(
             registerOrderNumber
         )
         val serviceGroupCode = adminClient.getServiceGroupById(serviceResultHeader.serviceGroupId!!).run {
@@ -77,7 +77,7 @@ class CytologyServiceTestResultService(
     fun findDetailByRegisterOrderNumber(registerOrderNumber: String, serviceId: Long): CytologyTestResultResponse {
         validationByRegisterOrderNumber(registerOrderNumber)
         validationByServiceId(serviceId)
-        val serviceResultHeader = lisServiceResultHeaderService.findByRegisterOrderNumber(
+        val serviceResultHeader = clsServiceResultHeaderService.findByRegisterOrderNumber(
             registerOrderNumber
         )
 
@@ -106,7 +106,7 @@ class CytologyServiceTestResultService(
     ): CytologyTestResultResponse {
         validationByRegisterOrderNumber(registerOrderNumber)
         validationByServiceId(serviceId)
-        val serviceResultHeader = lisServiceResultHeaderService.findByRegisterOrderNumber(
+        val serviceResultHeader = clsServiceResultHeaderService.findByRegisterOrderNumber(
             registerOrderNumber
         )
         modelMapper.map(param, serviceResultHeader)
@@ -131,7 +131,7 @@ class CytologyServiceTestResultService(
     fun confirmResult(registerOrderNumber: String, serviceId: Long): CytologyTestResultResponse {
         validationByRegisterOrderNumber(registerOrderNumber)
         validationByServiceId(serviceId)
-        val serviceResultHeader = lisServiceResultHeaderService.findByRegisterOrderNumber(
+        val serviceResultHeader = clsServiceResultHeaderService.findByRegisterOrderNumber(
             registerOrderNumber
         )
         val serviceTestResult = cytologyServiceTestResultRepository.findByServiceHeaderIdAndServiceId(
@@ -149,7 +149,7 @@ class CytologyServiceTestResultService(
     @Transactional
     fun deliveryResult(registerOrderNumber: String) {
         validationByRegisterOrderNumber(registerOrderNumber)
-        val serviceResultHeader = lisServiceResultHeaderService.findByRegisterOrderNumber(
+        val serviceResultHeader = clsServiceResultHeaderService.findByRegisterOrderNumber(
             registerOrderNumber
         )
         val allConfirmed = cytologyServiceTestResultRepository.findAllByServiceHeaderId(serviceResultHeader.id!!)

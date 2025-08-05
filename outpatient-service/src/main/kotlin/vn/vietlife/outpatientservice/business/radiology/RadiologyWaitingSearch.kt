@@ -35,9 +35,9 @@ interface RadiologyWaitingSearchResponse {
     var serviceCode: String?
     var serviceName: String?
 
-    var requestTypeId: Long?
+    var requestType: Long?
     var requestTypeName: String?
 
-    var deptServiceId: Long?
+    var deptService: Long?
     var deptServiceName: String?
 }
