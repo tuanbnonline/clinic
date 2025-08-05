@@ -26,10 +26,8 @@ class StockForecastingService(
 ) {
     fun createStockForecasting(request: StockForecastingRequest): StockForecasting {
         val stockForecastingEntity = modelMapper.map(request, StockForecasting::class.java)
-            .apply {
-                code = generateCodeStockForecasting()
-            }
             .run {
+                code = generateCodeStockForecasting()
                 stockForecastingRepository.save(this)
             }
         stockForecastingDetailService.saveAllDetails(stockForecastingEntity.id!!, request.stockForecastingDetails)

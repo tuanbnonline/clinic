@@ -11,7 +11,7 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener
 import java.time.LocalDateTime
 
 @MappedSuperclass
-@EntityListeners(AuditingEntityListener::class)
+@EntityListeners(value = [AuditingEntityListener::class])
 abstract class BaseEntity(
     @CreatedDate
     @Column(updatable = false)

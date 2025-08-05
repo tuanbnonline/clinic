@@ -2,6 +2,7 @@ package vn.vietlife.pharmaservice.business.stockForecasting.dto.request
 
 import jakarta.validation.constraints.Min
 import org.jetbrains.annotations.NotNull
+import vn.vietlife.core.constant.ForecastType
 import vn.vietlife.pharmaservice.business.constant.StockForecastStatus
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -25,6 +26,7 @@ data class StockForecastingRequest(
     var approveDateTime: LocalDateTime? = null,
 //    var approveTime: LocalTime? = null,
     var note: String? = null,
+    var type: ForecastType? = null,
 
     var stockForecastingDetails: List<StockForecastingDetailRequest> = emptyList(),
 ) {

@@ -1,6 +1,9 @@
 package vn.vietlife.pharmaservice.business.stockForecasting.entity
 
 import jakarta.persistence.*
+import org.hibernate.annotations.Type
+import vn.vietlife.core.config.enum.ForecastTypeEnumType
+import vn.vietlife.core.constant.ForecastType
 import vn.vietlife.pharmaservice.business.constant.StockForecastStatus
 import vn.vietlife.utils.audit.BaseEntity
 import vn.vietlife.utils.exception.ErrorCode
@@ -31,5 +34,9 @@ class StockForecasting(
     var note: String? = null,
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,
+    @Type(value = ForecastTypeEnumType::class)
+    @Column(columnDefinition = "forecast_type")
+    var type: ForecastType? = null,
+    var docRef: Long? = null,
 ) : BaseEntity() {
 }

@@ -1,17 +1,27 @@
 package vn.vietlife.adminservice.business.category.service.impl
 
 import com.fasterxml.jackson.databind.ObjectMapper
+import org.modelmapper.ModelMapper
 import org.springframework.stereotype.Service
+import vn.vietlife.adminservice.business.category.dto.request.StorageConfigRequest
+import vn.vietlife.adminservice.business.category.dto.response.StorageConfigResponse
 import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.entity.Storage
 import vn.vietlife.adminservice.business.category.exception.CategoryDuplicateCodeException
 import vn.vietlife.adminservice.business.category.repository.StorageRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
+import vn.vietlife.adminservice.business.category.service.StorageParentService
+import vn.vietlife.adminservice.business.category.service.StoragePharmaTypeService
+import vn.vietlife.utils.RequestUtils
 
 @Service
 class StorageService(
     override val repository: StorageRepository,
     objectMapper: ObjectMapper,
+    private val storageParentService: StorageParentService,
+    private val storagePharmaTypeService: StoragePharmaTypeService,
+    private val requestUtils: RequestUtils,
+    private val modelMapper: ModelMapper,
 ) : ACategoryService<Storage>(repository, objectMapper) {
     override val categoryType: CategoryType
         get() = CategoryType.STORAGE
@@ -23,7 +33,16 @@ class StorageService(
         return true
     }
 
-    fun patchStorage(storageId: Long, body: Storage): Storage {
+    fun findByIdGeneral(storageId: Long): StorageConfigResponse {
+        val response = StorageConfigResponse()
+        val entity = super.findById(storageId)
+        modelMapper.map(entity, response)
+        response.pharmaTypeIds = storagePharmaTypeService.getByStorageId(storageId).mapNotNull { it.pharmaTypeId }
+        response.parentIds = storageParentService.getByStorageId(storageId).mapNotNull { it.storageParentId }
+        return response
+    }
+
+    fun patchStorage(storageId: Long, body: StorageConfigRequest): Storage {
         //TODO: check code unique here
 
         return findById(storageId).apply {
@@ -35,8 +54,10 @@ class StorageService(
             scope = body.scope
             description = body.description
             isActive = body.isActive
-            parentId = body.parentId
         }.run {
+            storageParentService.saveAllStorageId(storageId, body.parentIds)
+            storagePharmaTypeService.saveAllStorageId(storageId, body.pharmaTypeIds)
+
             repository.save(this)
         }
     }

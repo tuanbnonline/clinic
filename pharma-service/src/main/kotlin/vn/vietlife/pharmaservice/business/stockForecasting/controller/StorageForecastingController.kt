@@ -4,15 +4,18 @@ import org.springframework.data.domain.Pageable
 import org.springframework.validation.annotation.Validated
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.pharmaservice.business.constant.ENDPOINT_PREFIX
+import vn.vietlife.pharmaservice.business.stockForecasting.dto.request.SearchForecastSummaryRequest
 import vn.vietlife.pharmaservice.business.stockForecasting.dto.request.SearchForecastingRequest
 import vn.vietlife.pharmaservice.business.stockForecasting.dto.request.StockForecastingRequest
+import vn.vietlife.pharmaservice.business.stockForecasting.service.StockForecastSatelliteService
 import vn.vietlife.pharmaservice.business.stockForecasting.service.StockForecastingService
 import vn.vietlife.utils.payload.BaseResponse
 
 @RestController
 @RequestMapping("${ENDPOINT_PREFIX}/storage-forecasting")
 class StorageForecastingController(
-    private val storageForecastingService: StockForecastingService
+    private val storageForecastingService: StockForecastingService,
+    private val storageForecastingSatelliteService: StockForecastSatelliteService,
 ) {
     @GetMapping
     fun search(search: SearchForecastingRequest, pageable: Pageable): BaseResponse {
@@ -32,7 +35,7 @@ class StorageForecastingController(
     @PutMapping("/{id}")
     fun updateStockForecasting(
         @PathVariable id: Long,
-        @Validated @RequestBody request: StockForecastingRequest
+        @Validated @RequestBody request: StockForecastingRequest,
     ): BaseResponse {
         return BaseResponse(storageForecastingService.updateStockForecasting(id, request))
     }
@@ -50,5 +53,40 @@ class StorageForecastingController(
     @GetMapping("/distribute-pharma")
     fun getDistributedPharma(forecastingId: Long, storageOutId: Long): BaseResponse {
         return BaseResponse(storageForecastingService.getDistributedPharma(forecastingId, storageOutId))
+    }
+
+    //Danh sách các phiếu dự trù
+    @GetMapping("/summary/satellite")
+    fun getSatelliteListForecast(
+        request: SearchForecastSummaryRequest,
+    ): BaseResponse {
+        return BaseResponse(storageForecastingSatelliteService.getAllForecast(request))
+    }
+
+    //Tổng hợp từ các phiếu dự trù
+    @GetMapping("/summary/cal-satellite-summary")
+    fun getSatelliteSummary(
+        @RequestParam forecastIds: List<Long>,
+    ): BaseResponse {
+        return BaseResponse(storageForecastingSatelliteService.calculateSummaryForecast(forecastIds))
+    }
+
+    //Chi tiết từ các phiếu dự trù theo mã dược
+    @GetMapping("/summary/satellite-summary-detail")
+    fun getSatelliteSummaryDetail(
+        @RequestParam pharmaId: Long,
+        @RequestParam forecastIds: List<Long>,
+    ): BaseResponse {
+        return BaseResponse(storageForecastingSatelliteService.getDetailForecastByPharmaId(pharmaId, forecastIds))
+    }
+
+    @PostMapping("/su")
+
+
+    @GetMapping("/summary/central")
+    fun getCentralSummary(
+        request: SearchForecastSummaryRequest,
+    ): BaseResponse {
+        return BaseResponse(storageForecastingSatelliteService.getAllForecast(request))
     }
 }
