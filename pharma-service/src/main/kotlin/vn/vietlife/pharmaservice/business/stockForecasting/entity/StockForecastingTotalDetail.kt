@@ -10,5 +10,10 @@ class StockForecastingTotalDetail(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,
+    var forecastingTotalId: Long? = null,
+    var pharmaId: Long? = null,
+    var quantity: Long? = null,
+    var quantityApproved: Long? = null,
+    var unitId: Long? = null,
 ) {
 }

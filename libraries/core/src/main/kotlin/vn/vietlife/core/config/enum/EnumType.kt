@@ -4,6 +4,8 @@ import org.hibernate.engine.spi.SharedSessionContractImplementor
 import vn.vietlife.core.constant.DepartmentStorageType
 import vn.vietlife.core.constant.ForecastType
 import vn.vietlife.core.constant.WarehouseType
+import vn.vietlife.core.constant.pharma.StockForecastingTotalStatus
+import vn.vietlife.core.constant.pharma.StockForecastingTotalType
 import vn.vietlife.core.constant.user.Platform
 import vn.vietlife.core.constant.user.UserLocale
 import vn.vietlife.core.constant.user.UserStatus
@@ -48,3 +50,8 @@ class DepartmentStorageEnumType : PostgreSQLEnumType<DepartmentStorageType>(Depa
 class WarehousePharmaEnumType : PostgreSQLEnumType<WarehouseType>(WarehouseType::class)
 
 class ForecastTypeEnumType : PostgreSQLEnumType<ForecastType>(ForecastType::class)
+class StockForecastingTotalTypeEnumType :
+    PostgreSQLEnumType<StockForecastingTotalType>(StockForecastingTotalType::class)
+
+class StockForecastingTotalStatusEnumType :
+    PostgreSQLEnumType<StockForecastingTotalStatus>(StockForecastingTotalStatus::class)

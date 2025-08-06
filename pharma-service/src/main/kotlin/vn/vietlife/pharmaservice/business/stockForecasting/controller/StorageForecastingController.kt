@@ -4,9 +4,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.validation.annotation.Validated
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.pharmaservice.business.constant.ENDPOINT_PREFIX
-import vn.vietlife.pharmaservice.business.stockForecasting.dto.request.SearchForecastSummaryRequest
-import vn.vietlife.pharmaservice.business.stockForecasting.dto.request.SearchForecastingRequest
-import vn.vietlife.pharmaservice.business.stockForecasting.dto.request.StockForecastingRequest
+import vn.vietlife.pharmaservice.business.stockForecasting.dto.request.*
 import vn.vietlife.pharmaservice.business.stockForecasting.service.StockForecastSatelliteService
 import vn.vietlife.pharmaservice.business.stockForecasting.service.StockForecastingService
 import vn.vietlife.utils.payload.BaseResponse
@@ -56,11 +54,27 @@ class StorageForecastingController(
     }
 
     //Danh sách các phiếu dự trù
+    @GetMapping("/summary/satellite-list")
+    fun getSatelliteSummaryList(
+        search: SearchSatelliteSummaryList,
+        pageable: Pageable,
+    ): BaseResponse {
+        return BaseResponse(storageForecastingSatelliteService.searchSatelliteList(search, pageable))
+    }
+
+    //Tìm kiếm danh sách các phiếu dự trù
     @GetMapping("/summary/satellite")
     fun getSatelliteListForecast(
         request: SearchForecastSummaryRequest,
     ): BaseResponse {
         return BaseResponse(storageForecastingSatelliteService.getAllForecast(request))
+    }
+
+    @GetMapping("/summary/satellite/{id}")
+    fun getSatelliteForecastById(
+        @PathVariable id: Long,
+    ): BaseResponse {
+        return BaseResponse(storageForecastingSatelliteService.getForecastTotalById(id))
     }
 
     //Tổng hợp từ các phiếu dự trù
@@ -80,7 +94,20 @@ class StorageForecastingController(
         return BaseResponse(storageForecastingSatelliteService.getDetailForecastByPharmaId(pharmaId, forecastIds))
     }
 
-    @PostMapping("/su")
+    @PostMapping("/summary/satellite")
+    fun saveSatelliteSummary(
+        @RequestBody request: SatelliteSummaryRequest,
+    ): BaseResponse {
+        return BaseResponse(storageForecastingSatelliteService.saveSatelliteSummary(request))
+    }
+
+    @PutMapping("/summary/satellite/{forecastTotalId}")
+    fun updateSatelliteSummary(
+        @PathVariable forecastTotalId: Long,
+        @RequestBody request: SatelliteSummaryRequest,
+    ): BaseResponse {
+        return BaseResponse(storageForecastingSatelliteService.updateSatelliteSummary(forecastTotalId, request))
+    }
 
 
     @GetMapping("/summary/central")

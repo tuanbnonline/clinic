@@ -8,3 +8,17 @@ IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = ''forecast_type'') THEN
     END IF;
 END' LANGUAGE plpgsql;
 
+DO
+'BEGIN
+IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = ''stock_forecasting_total_type'') THEN
+    CREATE TYPE stock_forecasting_total_type AS ENUM (''FROM_SATELLITE'', ''FROM_CABINET'');
+    END IF;
+END' LANGUAGE plpgsql;
+
+DO
+'BEGIN
+IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = ''stock_forecasting_total_status'') THEN
+    CREATE TYPE stock_forecasting_total_status AS ENUM (''WAITING_APPROVE'', ''APPROVED'', ''REJECTED'');
+    END IF;
+END' LANGUAGE plpgsql;
+

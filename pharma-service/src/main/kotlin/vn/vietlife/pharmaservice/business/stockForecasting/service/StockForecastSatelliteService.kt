@@ -1,17 +1,26 @@
 package vn.vietlife.pharmaservice.business.stockForecasting.service
 
 import jakarta.transaction.Transactional
+import org.modelmapper.ModelMapper
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
+import vn.vietlife.core.constant.pharma.StockForecastingTotalType
+import vn.vietlife.pharmaservice.business.stockForecasting.dto.request.SatelliteSummaryRequest
 import vn.vietlife.pharmaservice.business.stockForecasting.dto.request.SearchForecastSummaryRequest
-import vn.vietlife.pharmaservice.business.stockForecasting.dto.response.StockForecastingSummary
-import vn.vietlife.pharmaservice.business.stockForecasting.dto.response.StockForecastingSummaryDetail
-import vn.vietlife.pharmaservice.business.stockForecasting.dto.response.StockForecastingsProjection
+import vn.vietlife.pharmaservice.business.stockForecasting.dto.request.SearchSatelliteSummaryList
+import vn.vietlife.pharmaservice.business.stockForecasting.dto.response.*
+import vn.vietlife.pharmaservice.business.stockForecasting.entity.StockForecastingTotal
 import vn.vietlife.pharmaservice.business.stockForecasting.repository.StockForecastingRepository
 
 @Service
 @Transactional
 class StockForecastSatelliteService(
     private val stockForecastingRepository: StockForecastingRepository,
+    private val stockForecastingService: StockForecastingService,
+    private val stockForecastingTotalService: StockForecastingTotalService,
+    private val stockForecastingTotalDetailService: StockForecastingTotalDetailService,
+    private val modelMapper: ModelMapper,
 ) {
 
 
@@ -25,5 +34,50 @@ class StockForecastSatelliteService(
 
     fun getDetailForecastByPharmaId(pharmaId: Long, forecastIds: List<Long>): List<StockForecastingSummaryDetail> {
         return stockForecastingRepository.getDetailForecastByPharmaId(pharmaId, forecastIds)
+    }
+
+    fun saveSatelliteSummary(request: SatelliteSummaryRequest): StockForecastingTotal {
+        val stockForecastTotal =
+            stockForecastingTotalService.saveForecastingTotal(StockForecastingTotalType.FROM_CABINET, request)
+        stockForecastingTotalDetailService.saveAllDetail(stockForecastTotal.id!!, request)
+
+        stockForecastingRepository.saveAll(
+            request.forecastChildIds.map {
+                stockForecastingService.getById(it).apply {
+                    this.docRef = stockForecastTotal.id
+                }
+            }
+        )
+
+        return stockForecastTotal
+    }
+
+    fun searchSatelliteList(
+        search: SearchSatelliteSummaryList,
+        pageable: Pageable,
+    ): Page<StockForecastingTotalProjection> {
+        return stockForecastingTotalService.search(search, pageable)
+    }
+
+    fun updateSatelliteSummary(forecastTotalId: Long, request: SatelliteSummaryRequest): StockForecastingTotal {
+        return StockForecastingTotal()
+    }
+
+    fun getForecastTotalById(id: Long): StockForecastingTotalDetailResponse {
+        val rs = StockForecastingTotalDetailResponse()
+        val forecastingTotal = stockForecastingTotalService.getById(id)
+        val forecastingTotalDetail = stockForecastingTotalDetailService.getByForecastingTotalId(id)
+        val forecastChildren =
+            stockForecastingRepository.findAllByDocRefAndIsDeleted(forecastingTotal.id!!, false)
+        rs.apply {
+            status = forecastingTotal.status
+            forecastingTotalId = forecastingTotal.id
+            storageId = forecastingTotal.storageId
+            periodId = forecastingTotal.stockPeriodId
+            pharmaTypeId = forecastingTotal.pharmaType
+            summary = forecastingTotalDetail
+            this.forecastChildren = forecastChildren
+        }
+        return rs
     }
 }
