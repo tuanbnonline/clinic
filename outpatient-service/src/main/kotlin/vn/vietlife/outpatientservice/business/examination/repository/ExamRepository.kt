@@ -1,9 +1,13 @@
 package vn.vietlife.outpatientservice.business.examination.repository
 
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.outpatientservice.business.examination.constants.ExamIcdType
-import vn.vietlife.outpatientservice.business.examination.dto.response.projecttion.ExamHistoryProjection
+import vn.vietlife.outpatientservice.business.examination.dto.request.NursingCareSearch
+import vn.vietlife.outpatientservice.business.examination.dto.response.projection.ExamHistoryProjection
+import vn.vietlife.outpatientservice.business.examination.dto.response.projection.NursingCareProjection
 import vn.vietlife.outpatientservice.business.examination.entity.ExamEntity
 import vn.vietlife.outpatientservice.business.register.constants.ExaminationDocType
 import vn.vietlife.outpatientservice.business.register.constants.ExaminationStatus
@@ -121,4 +125,47 @@ interface ExamRepository : JpaRepository<ExamEntity, Long> {
     """)
     fun getPrimaryExamByRegister(registerId: Long, primary: ExaminationDocType): ExamEntity?
     fun findAllByRegisterIdAndExamStatus(registerId: Long, examStatus: ExaminationStatus): List<ExamEntity>
+
+    @Query("""
+        SELECT r.id                                     AS registerId,
+               r.code                                   AS registerCode,
+               e.id                                     AS examId,
+               e.exam_number                            AS examCode,
+               p.id                                     AS patientId,
+               p.full_name                              AS patientName,
+               gender.name                              AS genderName,
+               p.date_of_birth                          AS dateOfBirth,
+               p.phone_number                           AS phoneNumber,
+               registerType.name                        AS targetName,
+               s.name                                   AS serviceName,
+               (ei.icd_code || ' - ' || ei.icd_content) AS icd,
+               emp.id                                   AS doctorId,
+               emp.name                                 AS doctorName,
+               en.level                                 AS nursingLevel,
+               e.exam_date                              AS examDate,
+               en.note                                  AS note,
+               en.status                                AS nursingStatus
+        FROM hms.his_exam e
+                 JOIN hms.his_register r ON e.register_id = r.id
+                 JOIN hms.his_patient p ON e.patient_id = p.id AND p.is_deleted = false AND p.is_active = true
+                 LEFT JOIN system.sys_category gender
+                           on p.gender = gender.id and gender.is_active = true and gender.is_deleted = false
+                 LEFT JOIN system.sys_category registerType
+                           on r.request_type = registerType.id and registerType.is_active = true and
+                              registerType.is_deleted = false
+                 LEFT JOIN system.sys_department d ON e.dept_id = d.id AND d.is_deleted = false AND d.is_active = true
+                 LEFT JOIN system.sys_service s ON e.service_id = s.id AND s.is_deleted = false AND s.is_active = true
+                 LEFT JOIN hms.his_exam_icd ei ON e.id = ei.exam_id AND ei.type = :examIdcType AND ei.is_primary = true
+                 LEFT JOIN system.sys_employee emp ON e.doctor_id = emp.id AND emp.is_deleted = false AND emp.is_active = true
+                 LEFT JOIN hms.his_exam_nursing en ON e.id = en.exam_id
+        WHERE p.code ILIKE :#{#searchModel.pid}
+          AND r.code ILIKE :#{#searchModel.registerCode}
+          AND p.full_name ILIKE :#{#searchModel.fullName}
+          AND (:#{#searchModel.doctorId} IS NULL OR emp.id = :#{#searchModel.doctorId})
+          AND e.exam_date BETWEEN :#{#searchModel.examDateFrom} AND :#{#searchModel.examDateTo}
+          AND (:#{#searchModel.departmentId}::bigint IS NULL OR d.id = :#{#searchModel.departmentId})
+          AND (:#{#searchModel.registerTypeId}::bigint IS NULL OR registerType.id = :#{#searchModel.registerTypeId})
+          AND (:#{#searchModel.nursingLevel}::bigint IS NULL OR en.level = :#{#searchModel.nursingLevel})        
+    """, nativeQuery = true)
+    fun findNursingExams(searchModel: NursingCareSearch, examIdcType: ExamIcdType, pageable: Pageable): Page<NursingCareProjection>
 }

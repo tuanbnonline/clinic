@@ -4,8 +4,8 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
-import vn.vietlife.outpatientservice.business.examination.dto.response.projecttion.ConclusionPrescriptionDetailProjection
-import vn.vietlife.outpatientservice.business.examination.dto.response.projecttion.ConsumablePrescriptionDetailProjection
+import vn.vietlife.outpatientservice.business.examination.dto.response.projection.ConclusionPrescriptionDetailProjection
+import vn.vietlife.outpatientservice.business.examination.dto.response.projection.ConsumablePrescriptionDetailProjection
 import vn.vietlife.outpatientservice.business.examination.entity.ExamPrescriptionDetailEntity
 
 interface ExamPrescriptionDetailRepository : JpaRepository<ExamPrescriptionDetailEntity, Long> {

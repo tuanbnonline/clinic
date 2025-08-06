@@ -3,7 +3,7 @@ package vn.vietlife.outpatientservice.business.examination.dto.response
 import org.springframework.data.domain.Page
 import vn.vietlife.core.constant.ExamPrescriptionStatus
 import vn.vietlife.core.constant.ExamPrescriptionType
-import vn.vietlife.outpatientservice.business.examination.dto.response.projecttion.ConsumablePrescriptionDetailProjection
+import vn.vietlife.outpatientservice.business.examination.dto.response.projection.ConsumablePrescriptionDetailProjection
 
 data class ExamConsumableResponse(
     var id: Long? = null,

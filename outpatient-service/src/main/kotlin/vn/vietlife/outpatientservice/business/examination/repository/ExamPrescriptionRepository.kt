@@ -4,7 +4,7 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.core.constant.ExamPrescriptionStatus
 import vn.vietlife.core.constant.ExamPrescriptionType
-import vn.vietlife.outpatientservice.business.examination.dto.response.projecttion.PrescriptionHistoryProjection
+import vn.vietlife.outpatientservice.business.examination.dto.response.projection.PrescriptionHistoryProjection
 import vn.vietlife.outpatientservice.business.examination.entity.ExamPrescriptionEntity
 
 interface ExamPrescriptionRepository : JpaRepository<ExamPrescriptionEntity, Long> {

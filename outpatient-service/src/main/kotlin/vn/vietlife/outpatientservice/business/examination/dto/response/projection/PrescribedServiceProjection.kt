@@ -1,4 +1,4 @@
-package vn.vietlife.outpatientservice.business.examination.dto.response.projecttion
+package vn.vietlife.outpatientservice.business.examination.dto.response.projection
 
 interface PrescribedServiceProjection {
     var registerServiceId: Long?

@@ -12,5 +12,12 @@ IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = ''exam_prescription_status'
     END IF;
 END' LANGUAGE plpgsql;
 
+DO
+'BEGIN
+IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = ''exam_nursing_status'') THEN
+    CREATE TYPE exam_nursing_status AS ENUM (''NOT_CARED'',''IN_PROGRESS'', ''COMPLETED'');
+    END IF;
+END' LANGUAGE plpgsql;
+
 
 
