@@ -10,7 +10,7 @@ data class ExamPrescriptionDetailRequest(
     var unitUse: Long? = null,
     var unitSell: Long? = null,
     var duringDay: Int? = null,
-    var totalQty: Int? = null,
+    var totalQty: Long? = null,
     var routeId: Long? = null,
     var guideUseText: String? = null,
     var note: String? = null,

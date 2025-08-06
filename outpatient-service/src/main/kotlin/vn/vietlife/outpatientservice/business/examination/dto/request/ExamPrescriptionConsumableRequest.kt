@@ -4,19 +4,21 @@ import vn.vietlife.core.constant.ExamPrescriptionStatus
 import java.time.LocalDate
 
 data class ExamPrescriptionConsumableRequest(
-    var storageId: Long? = null,
-    var status: ExamPrescriptionStatus? = ExamPrescriptionStatus.RELEASED,
+    val storageId: Long? = null,
+    val status: ExamPrescriptionStatus? = ExamPrescriptionStatus.RELEASED,
 
-    var priceType: Long? = null,
-    var itemId: Long? = null,
-    var unitUse: Long? = null,
-    var totalQty: Int? = null,
-    var guideUseText: String? = null,
-    var note: String? = null,
+    val priceType: Long? = null,
+    val itemId: Long? = null,
+    val unitUse: Long? = null,
+    val totalQty: Long? = null,
+    val guideUseText: String? = null,
+    val note: String? = null,
 
-    var batchNumber: String? = null,
-    var expireDate: LocalDate? = null,
-    var price: Double? = null,
-    var totalAmount: Double? = null,
-    var isFree: Boolean? = null,
+    val batchNumber: String? = null,
+    val expireDate: LocalDate? = null,
+    val price: Double? = null,
+    val totalAmount: Double? = null,
+    val isFree: Boolean? = null,
+
+    val storageStockQuantityId: Long? = null,
 )

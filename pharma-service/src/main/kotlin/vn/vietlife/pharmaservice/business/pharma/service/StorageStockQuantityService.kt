@@ -10,8 +10,10 @@ import vn.vietlife.pharmaservice.business.pharma.dto.response.StorageStockQuanti
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.PharmaTypeStorageProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StorageStockQuantityProjection
 import vn.vietlife.pharmaservice.business.pharma.entity.StorageStockQuantity
+import vn.vietlife.pharmaservice.business.pharma.exception.StorageStockQuantityNotEnoughException
 import vn.vietlife.pharmaservice.business.pharma.exception.StorageStockQuantityNotFoundException
 import vn.vietlife.pharmaservice.business.pharma.repository.StorageStockQuantityRepository
+import vn.vietlife.utils.feign.dto.request.StorageBatchUsed
 import vn.vietlife.utils.string.StringFormat
 
 @Service
@@ -98,5 +100,31 @@ class StorageStockQuantityService(
         return storageStockQuantityRepository.findByPharmaTypeStorage(keywordQuery, pharmaType, storageId)
     }
 
-    fun getPharmaBatchStorage(pharmaId: Long, storageId: Long) = storageStockQuantityRepository.findBatchStorage(pharmaId, storageId)
+    fun getPharmaBatchStorage(pharmaId: Long, storageId: Long) =
+        storageStockQuantityRepository.findBatchStorage(pharmaId, storageId)
+
+    fun removeBatchEmpty(usedBatches: List<StorageBatchUsed>) {
+        usedBatches.forEach {
+            val storageStockQuantity = storageStockQuantityRepository.findById(it.storageStockQuantityId).orElse(null)
+                ?: return@forEach
+
+            val stockQuantity = storageStockQuantity.quantity ?: return@forEach
+            val usedQuantity = it.quantity
+
+            when {
+                stockQuantity == usedQuantity -> {
+                    storageStockQuantityRepository.delete(storageStockQuantity)
+                }
+
+                stockQuantity > usedQuantity -> {
+                    storageStockQuantity.quantity = stockQuantity - usedQuantity
+                    storageStockQuantityRepository.save(storageStockQuantity)
+                }
+
+                stockQuantity < usedQuantity -> {
+                    throw StorageStockQuantityNotEnoughException("notEnough", "Not enough quantity pharma")
+                }
+            }
+        }
+    }
 }

@@ -3,6 +3,7 @@ package vn.vietlife.outpatientservice.business.examination.service
 import com.fasterxml.jackson.databind.ObjectMapper
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.constant.ExamPrescriptionType
 import vn.vietlife.outpatientservice.business.examination.dto.request.ExamPrescriptionConsumableRequest
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamConsumableResponse
@@ -12,6 +13,8 @@ import vn.vietlife.outpatientservice.business.examination.exception.ExamPrescrip
 import vn.vietlife.outpatientservice.business.examination.repository.ExamPrescriptionDetailRepository
 import vn.vietlife.outpatientservice.business.examination.repository.ExamPrescriptionRepository
 import vn.vietlife.outpatientservice.business.register.service.SeqGenerateTableService
+import vn.vietlife.utils.feign.PharmaClient
+import vn.vietlife.utils.feign.dto.request.StorageBatchUsed
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
@@ -21,6 +24,7 @@ class ExamConsumableService(
     private val examPrescriptionDetailRepository: ExamPrescriptionDetailRepository,
     private val seqGenerateTableService: SeqGenerateTableService,
     private val objectMapper: ObjectMapper,
+    private val pharmaClient: PharmaClient
 ) {
     fun findByExam(examId: Long, pageable: Pageable): ExamConsumableResponse? {
         println("findByExam")
@@ -40,6 +44,7 @@ class ExamConsumableService(
         return prescriptionResponse
     }
 
+    @Transactional
     fun saveExamPrescriptionConsumable(examId: Long, consumableRequest: List<ExamPrescriptionConsumableRequest>) {
         if (consumableRequest.isEmpty()) {
             return
@@ -64,11 +69,18 @@ class ExamConsumableService(
             )
         }.toList()
 
+        pharmaClient.removeUsedBatch(consumableRequest.map {
+            StorageBatchUsed(
+                it.storageStockQuantityId!!,
+                it.totalQty!!.toDouble()
+            )
+        })
+
         examPrescriptionDetailRepository.saveAll(examPrescriptionDetails)
     }
 
     fun deleteExamPrescriptionConsumable(examId: Long, consumableDetailId: Long) {
-        examPrescriptionRepository.findByExamIdAndType(examId, ExamPrescriptionType.MEDICINE)
+        examPrescriptionRepository.findByExamIdAndType(examId, ExamPrescriptionType.CONSUMABLE)
             ?: throw ExamPrescriptionNotFoundException("examPrescriptionNotFound", "Exam prescription not found")
 
         examPrescriptionDetailRepository.deleteById(consumableDetailId)
