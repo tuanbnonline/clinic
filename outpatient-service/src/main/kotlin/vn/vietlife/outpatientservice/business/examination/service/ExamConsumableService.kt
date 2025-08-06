@@ -1,12 +1,14 @@
 package vn.vietlife.outpatientservice.business.examination.service
 
 import com.fasterxml.jackson.databind.ObjectMapper
+import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
-import vn.vietlife.core.constant.FixedCategoryCode
+import vn.vietlife.core.constant.ExamPrescriptionType
 import vn.vietlife.outpatientservice.business.examination.dto.request.ExamPrescriptionConsumableRequest
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamConsumableResponse
 import vn.vietlife.outpatientservice.business.examination.entity.ExamPrescriptionDetailEntity
 import vn.vietlife.outpatientservice.business.examination.entity.ExamPrescriptionEntity
+import vn.vietlife.outpatientservice.business.examination.exception.ExamPrescriptionNotFoundException
 import vn.vietlife.outpatientservice.business.examination.repository.ExamPrescriptionDetailRepository
 import vn.vietlife.outpatientservice.business.examination.repository.ExamPrescriptionRepository
 import vn.vietlife.outpatientservice.business.register.service.SeqGenerateTableService
@@ -20,66 +22,54 @@ class ExamConsumableService(
     private val seqGenerateTableService: SeqGenerateTableService,
     private val objectMapper: ObjectMapper,
 ) {
-    fun findByExam(examId: Long): ExamConsumableResponse? {
-        val prescriptionId =
-            examPrescriptionRepository.findIdByExamIdAndPharmaType(
-                examId,
-                FixedCategoryCode.PHARMA_TYPE_CONSUMABLE_CODE.code
-            )
+    fun findByExam(examId: Long, pageable: Pageable): ExamConsumableResponse? {
+        println("findByExam")
+        println(examPrescriptionRepository.findByExamIdAndType(examId, ExamPrescriptionType.CONSUMABLE))
         val prescription =
-            if (prescriptionId == null) null else examPrescriptionRepository.findById(prescriptionId).orElse(null)
-        if (prescription == null) {
-            return null
-        }
+            examPrescriptionRepository.findByExamIdAndType(examId, ExamPrescriptionType.CONSUMABLE) ?: return null
 
         val prescriptionResponse: ExamConsumableResponse = objectMapper.convertValue(
             prescription,
             ExamConsumableResponse::class.java
         )
-        if (prescriptionId != null) {
+        if (prescription.id != null) {
             prescriptionResponse.detail =
-                examPrescriptionDetailRepository.findPrescriptionConsumables(prescriptionId)
+                examPrescriptionDetailRepository.findPrescriptionConsumables(prescription.id!!, pageable)
         }
 
         return prescriptionResponse
     }
 
-    fun saveExamPrescriptionConsumable(examId: Long, consumableRequest: ExamPrescriptionConsumableRequest) {
-        val prescriptionId =
-            examPrescriptionRepository.findIdByExamIdAndPharmaType(
-                examId,
-                FixedCategoryCode.PHARMA_TYPE_CONSUMABLE_CODE.code
-            )
-        var prescription =
-            if (prescriptionId == null) null else examPrescriptionRepository.findById(prescriptionId).orElse(null)
+    fun saveExamPrescriptionConsumable(examId: Long, consumableRequest: List<ExamPrescriptionConsumableRequest>) {
+        if (consumableRequest.isEmpty()) {
+            return
+        }
+        var prescription = examPrescriptionRepository.findByExamIdAndType(examId, ExamPrescriptionType.CONSUMABLE)
 
         if (prescription == null) {
             val examPrescription = ExamPrescriptionEntity(
-                consumableRequest,
+                consumableRequest[0],
                 examId,
                 generatePrescriptionCode()
             )
+            examPrescription.type = ExamPrescriptionType.CONSUMABLE
             prescription = examPrescriptionRepository.save(examPrescription)
         }
 
-        val examPrescriptionDetail =
-            ExamPrescriptionDetailEntity(consumableRequest, prescription.examId, prescription.id)
+        val examPrescriptionDetails = consumableRequest.map {
+            ExamPrescriptionDetailEntity(
+                it,
+                prescription.examId,
+                prescription.id
+            )
+        }.toList()
 
-        examPrescriptionDetailRepository.save(examPrescriptionDetail)
+        examPrescriptionDetailRepository.saveAll(examPrescriptionDetails)
     }
 
     fun deleteExamPrescriptionConsumable(examId: Long, consumableDetailId: Long) {
-        val prescriptionId =
-            examPrescriptionRepository.findIdByExamIdAndPharmaType(
-                examId,
-                FixedCategoryCode.PHARMA_TYPE_CONSUMABLE_CODE.code
-            )
-        val prescription =
-            if (prescriptionId == null) null else examPrescriptionRepository.findById(prescriptionId).orElse(null)
-
-        if (prescription == null) {
-            return
-        }
+        examPrescriptionRepository.findByExamIdAndType(examId, ExamPrescriptionType.MEDICINE)
+            ?: throw ExamPrescriptionNotFoundException("examPrescriptionNotFound", "Exam prescription not found")
 
         examPrescriptionDetailRepository.deleteById(consumableDetailId)
     }

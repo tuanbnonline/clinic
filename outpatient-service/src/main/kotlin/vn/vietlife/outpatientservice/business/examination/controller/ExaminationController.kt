@@ -1,5 +1,6 @@
 package vn.vietlife.outpatientservice.business.examination.controller
 
+import org.springframework.data.domain.Pageable
 import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.outpatientservice.business.examination.dto.request.AdditionalSpecialtyRequest
@@ -85,12 +86,13 @@ class ExaminationController(
     ) = BaseResponse(examConclusionService.saveConclusion(examId, examConclusionRequest))
 
     @GetMapping("/{examId}/consumables")
-    fun getConsumables(@PathVariable examId: Long) = BaseResponse(examConsumableService.findByExam(examId))
+    fun getConsumables(@PathVariable examId: Long, pageable: Pageable) =
+        BaseResponse(examConsumableService.findByExam(examId, pageable))
 
     @PostMapping("/{examId}/consumables")
     fun saveConsumable(
         @PathVariable examId: Long,
-        @RequestBody examConsumableRequest: ExamPrescriptionConsumableRequest
+        @RequestBody examConsumableRequest: List<ExamPrescriptionConsumableRequest>
     ) = BaseResponse(examConsumableService.saveExamPrescriptionConsumable(examId, examConsumableRequest))
 
     @DeleteMapping("/{examId}/consumables/{consumableDetailId}")

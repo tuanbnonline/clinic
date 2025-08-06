@@ -1,10 +1,9 @@
 package vn.vietlife.outpatientservice.business.examination.dto.request
 
-import vn.vietlife.outpatientservice.business.examination.constants.ExamPrescriptionStatus
+import vn.vietlife.core.constant.ExamPrescriptionStatus
 import java.time.LocalDate
 
 data class ExamPrescriptionConsumableRequest(
-    var pharmaType: Long? = null,
     var storageId: Long? = null,
     var status: ExamPrescriptionStatus? = ExamPrescriptionStatus.RELEASED,
 

@@ -1,5 +1,7 @@
 package vn.vietlife.outpatientservice.business.examination.repository
 
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.outpatientservice.business.examination.dto.response.projecttion.ConclusionPrescriptionDetailProjection
@@ -7,7 +9,8 @@ import vn.vietlife.outpatientservice.business.examination.dto.response.projectti
 import vn.vietlife.outpatientservice.business.examination.entity.ExamPrescriptionDetailEntity
 
 interface ExamPrescriptionDetailRepository : JpaRepository<ExamPrescriptionDetailEntity, Long> {
-    @Query("""
+    @Query(
+        """
         SELECT epd.id                  AS id,
                 epd.prescription_id    AS prescriptionId,   
                epd.price_type          AS priceType,
@@ -30,10 +33,12 @@ interface ExamPrescriptionDetailRepository : JpaRepository<ExamPrescriptionDetai
                  LEFT JOIN system.sys_category us ON epd.unit_use = us.id AND us.is_deleted = false AND us.is_active = true
                  LEFT JOIN system.sys_category pt ON epd.price_type = pt.id AND pt.is_deleted = false AND pt.is_active = true
         WHERE epd.prescription_id = :prescriptionId
-    """, nativeQuery = true)
+    """, nativeQuery = true
+    )
     fun findPrescriptionConclusions(prescriptionId: Long): List<ConclusionPrescriptionDetailProjection>
 
-    @Query("""
+    @Query(
+        """
         SELECT epd.id              AS id,
                epd.prescription_id AS prescriptionId,
                epd.item_id         AS itemId,
@@ -53,6 +58,10 @@ interface ExamPrescriptionDetailRepository : JpaRepository<ExamPrescriptionDetai
                  LEFT JOIN system.sys_pharma p ON epd.item_id = p.id AND p.is_deleted = false AND p.is_active = true
                  LEFT JOIN system.sys_category us ON epd.unit_use = us.id AND us.is_deleted = false AND us.is_active = true
         WHERE epd.prescription_id = :prescriptionId
-    """, nativeQuery = true)
-    fun findPrescriptionConsumables(prescriptionId: Long): List<ConsumablePrescriptionDetailProjection>
+    """, nativeQuery = true
+    )
+    fun findPrescriptionConsumables(
+        prescriptionId: Long,
+        pageable: Pageable
+    ): Page<ConsumablePrescriptionDetailProjection>
 }

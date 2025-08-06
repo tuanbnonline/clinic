@@ -1,4 +1,4 @@
-package vn.vietlife.outpatientservice.business.examination.constants
+package vn.vietlife.core.constant
 
 enum class ExamPrescriptionStatus {
     PENDING,

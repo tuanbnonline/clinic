@@ -1,6 +1,6 @@
 package vn.vietlife.outpatientservice.business.examination.dto.response
 
-import vn.vietlife.outpatientservice.business.examination.constants.ExamPrescriptionStatus
+import vn.vietlife.core.constant.ExamPrescriptionStatus
 import vn.vietlife.outpatientservice.business.examination.dto.response.projecttion.ConclusionPrescriptionDetailProjection
 
 data class ConclusionPrescriptionResponse(
