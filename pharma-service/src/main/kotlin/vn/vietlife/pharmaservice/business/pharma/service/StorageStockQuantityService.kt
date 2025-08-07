@@ -26,6 +26,9 @@ class StorageStockQuantityService(
             pharmaId, storageId, batchNumber
         ) ?: throw StorageStockQuantityNotFoundException("notFound", "Not found storage stock quantity")
     }
+    fun getTotalQuantityByPharmaIdAndStorageIdAndBatchNumber() {
+
+    }
 
     fun getTotalQuantityByPharmaIdAndStorageId(
         pharmaId: Long,

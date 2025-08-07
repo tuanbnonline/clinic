@@ -7,6 +7,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.StockDocPurpose
+import vn.vietlife.core.constant.pharma.PharmaTransactionLogType
 import vn.vietlife.pharmaservice.business.constant.StockDocumentStatus
 import vn.vietlife.pharmaservice.business.constant.StockDocumentType
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockSupplier.SearchStockSupplierRequest
@@ -14,6 +15,7 @@ import vn.vietlife.pharmaservice.business.pharma.dto.request.stockSupplier.Stock
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockSupplierDetailItemProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.stockSupplier.StockSupplierDetailResponse
+import vn.vietlife.pharmaservice.business.pharma.entity.PharmaTransactionLog
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentDetail
 import vn.vietlife.pharmaservice.business.pharma.entity.StorageStockQuantity
@@ -26,6 +28,7 @@ import vn.vietlife.utils.feign.dto.response.PharmaPriceRateFeignResponse
 import vn.vietlife.utils.number.mulMC
 import java.math.BigDecimal
 import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 import kotlin.random.Random
 
 @Service
@@ -39,6 +42,7 @@ class StockSupplierService(
     private val storageStockQuantityService: StorageStockQuantityService,
     private val stockDocumentDetailRepository: StockDocumentDetailRepository,
     private val adminClient: AdminClient,
+    private val pharmaTransactionLogService: PharmaTransactionLogService,
 ) : StockDocumentService(
     i18n = i18n,
     modelMapper = modelMapper,
@@ -68,7 +72,12 @@ class StockSupplierService(
     }
 
     private fun generateCode(): String {
-        return "STOCK_SUPPLIER_CODE" + Random.nextInt()
+        val now = LocalDate.now()
+        val siteCode = "AA"
+        val fixCode = "HS"
+        val dateCode = now.format(DateTimeFormatter.ofPattern("yyMMdd"))
+
+        return dateCode + Random.nextInt()
     }
 
     private fun generateNum(): String {
@@ -114,8 +123,19 @@ class StockSupplierService(
             if (request.status != StockDocumentStatus.DRAFT) {
                 addQuantityToStock(stockDocument, detail)
             }
-            stockDocumentDetailRepository.save(detail)
+            stockDocumentDetailRepository.save(detail).also {
+                addTransactionLog(stockDocument, detail)
+            }
         }
+
+    }
+
+    private fun addTransactionLog(stockDocument: StockDocument, detail: StockDocumentDetail): PharmaTransactionLog {
+        return pharmaTransactionLogService.saveTransactionLogByDetail(
+            type = PharmaTransactionLogType.RECEIPT,
+            stockDocument,
+            detail
+        )
     }
 
     private fun getPriceRateByPharmaId(pharmaId: Long, price: BigDecimal?): PharmaPriceRateFeignResponse? {

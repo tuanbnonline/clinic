@@ -22,3 +22,10 @@ IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = ''stock_forecasting_total_s
     END IF;
 END' LANGUAGE plpgsql;
 
+DO
+'BEGIN
+IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = ''pharma_transaction_log_type'') THEN
+    CREATE TYPE pharma_transaction_log_type AS ENUM (''RECEIPT'', ''ISSUE'');
+    END IF;
+END' LANGUAGE plpgsql;
+
