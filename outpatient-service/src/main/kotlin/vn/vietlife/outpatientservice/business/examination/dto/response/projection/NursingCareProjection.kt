@@ -3,6 +3,7 @@ package vn.vietlife.outpatientservice.business.examination.dto.response.projecti
 import java.time.LocalDate
 
 interface NursingCareProjection {
+    fun getNursingId(): Long?
     fun getRegisterId(): Long?
     fun getRegisterCode(): String?
     fun getExamId(): Long?

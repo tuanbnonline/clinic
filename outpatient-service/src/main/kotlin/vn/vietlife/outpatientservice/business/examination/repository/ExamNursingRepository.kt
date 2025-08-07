@@ -5,4 +5,6 @@ import vn.vietlife.outpatientservice.business.examination.entity.ExamNursingEnti
 
 interface ExamNursingRepository : JpaRepository<ExamNursingEntity, Long> {
     fun findByExamId(examId: Long): ExamNursingEntity?
+
+    fun findByRegisterIdAndExamIdAndId(registerId: Long, examId: Long, id: Long): ExamNursingEntity?
 }

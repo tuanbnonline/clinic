@@ -127,7 +127,8 @@ interface ExamRepository : JpaRepository<ExamEntity, Long> {
     fun findAllByRegisterIdAndExamStatus(registerId: Long, examStatus: ExaminationStatus): List<ExamEntity>
 
     @Query("""
-        SELECT r.id                                     AS registerId,
+        SELECT en.id                                    AS nursingId,
+               r.id                                     AS registerId,
                r.code                                   AS registerCode,
                e.id                                     AS examId,
                e.exam_number                            AS examCode,
@@ -157,7 +158,7 @@ interface ExamRepository : JpaRepository<ExamEntity, Long> {
                  LEFT JOIN system.sys_service s ON e.service_id = s.id AND s.is_deleted = false AND s.is_active = true
                  LEFT JOIN hms.his_exam_icd ei ON e.id = ei.exam_id AND ei.type = :examIdcType AND ei.is_primary = true
                  LEFT JOIN system.sys_employee emp ON e.doctor_id = emp.id AND emp.is_deleted = false AND emp.is_active = true
-                 LEFT JOIN hms.his_exam_nursing en ON e.id = en.exam_id
+                 JOIN hms.his_exam_nursing en ON e.id = en.exam_id
                  LEFT JOIN system.sys_category level ON en.level = level.id and level.is_active = true and level.is_deleted = false
         WHERE p.code ILIKE :#{#searchModel.pid}
           AND r.code ILIKE :#{#searchModel.registerCode}
@@ -167,6 +168,9 @@ interface ExamRepository : JpaRepository<ExamEntity, Long> {
           AND (CAST(:#{#searchModel.departmentId} as bigint) IS NULL OR d.id = :#{#searchModel.departmentId})
           AND (CAST(:#{#searchModel.registerTypeId} as bigint) IS NULL OR registerType.id = :#{#searchModel.registerTypeId})
           AND (CAST(:#{#searchModel.nursingLevel} as bigint) IS NULL OR en.level = :#{#searchModel.nursingLevel})
+        ORDER e.exam_date DESC
     """, nativeQuery = true)
     fun findNursingExams(searchModel: NursingCareSearch, examIdcType: ExamIcdType, pageable: Pageable): Page<NursingCareProjection>
+
+
 }
