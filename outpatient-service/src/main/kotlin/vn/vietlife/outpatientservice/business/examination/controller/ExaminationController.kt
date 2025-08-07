@@ -134,7 +134,7 @@ class ExaminationController(
         BaseResponse(registerServiceService.getPrescribedServices(registerId, examId))
 
     @GetMapping("/{examId}/nursing")
-    fun getNursing(@PathVariable examId: Long) = BaseResponse(examNursingService.getNursing(examId))
+    fun getNursing(@PathVariable examId: Long) = BaseResponse(examNursingService.getExamNursing(examId))
 
     @PostMapping("/{examId}/nursing")
     fun saveNursing(

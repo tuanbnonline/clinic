@@ -98,6 +98,6 @@ interface AdminClient {
     @GetMapping("/api/v1/employees/{employeeId}")
     fun getEmployeeById(@PathVariable employeeId: Long): FeignResponse<EmployeeResponseDTO>
 
-    @GetMapping("/api/v1/common/category/{categoryName}/{code}")
-    fun getCategoryByCode(@PathVariable categoryName: String, @PathVariable code: String): FeignResponse<CategoryFeignResponseDTO>
+    @GetMapping("/api/v1/common/category/{categoryName}/{id}")
+    fun getCategoryById(@PathVariable categoryName: String, @PathVariable id: Long): FeignResponse<CategoryFeignResponseDTO>
 }
