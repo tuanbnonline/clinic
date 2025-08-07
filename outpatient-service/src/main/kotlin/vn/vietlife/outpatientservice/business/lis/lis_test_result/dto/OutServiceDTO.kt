@@ -41,7 +41,7 @@ interface OutServiceSearchResponse {
     var signedAt: LocalDateTime?
     var signedBy: Long?
     var signedName: String?
-    var isOutService: Boolean?
+    var outService: Boolean?
 }
 
 //Gui KQ

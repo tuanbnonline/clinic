@@ -8,8 +8,10 @@ import vn.vietlife.adminservice.business.category.dto.response.StorageConfigResp
 import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.entity.Storage
 import vn.vietlife.adminservice.business.category.exception.CategoryDuplicateCodeException
+import vn.vietlife.adminservice.business.category.repository.DepartmentStorageRepository
 import vn.vietlife.adminservice.business.category.repository.StorageRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
+import vn.vietlife.core.constant.DepartmentStorageType
 import vn.vietlife.adminservice.business.category.service.StorageParentService
 import vn.vietlife.adminservice.business.category.service.StoragePharmaTypeService
 import vn.vietlife.utils.RequestUtils
@@ -22,6 +24,7 @@ class StorageService(
     private val storagePharmaTypeService: StoragePharmaTypeService,
     private val requestUtils: RequestUtils,
     private val modelMapper: ModelMapper,
+    private val departmentStorageRepository: DepartmentStorageRepository
 ) : ACategoryService<Storage>(repository, objectMapper) {
     override val categoryType: CategoryType
         get() = CategoryType.STORAGE
@@ -63,4 +66,7 @@ class StorageService(
     }
 
     fun getBySite(siteId: Long) = repository.findBySite(siteId)
+
+    fun getBySiteAndDepartmentAndType(siteId: Long, departmentId: Long, type: DepartmentStorageType) =
+        departmentStorageRepository.findBySiteAndDepartmentAndType(siteId, departmentId, type)
 }

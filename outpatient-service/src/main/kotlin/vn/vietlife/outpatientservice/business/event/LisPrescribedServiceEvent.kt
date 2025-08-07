@@ -1,5 +1,5 @@
 package vn.vietlife.outpatientservice.business.event
-
+//EVENT XN
 class LisPrescribedService() : ClsPrescribedService()
 class LisPrescribedServiceEvent(
     val prescribedServices: List<LisPrescribedService>

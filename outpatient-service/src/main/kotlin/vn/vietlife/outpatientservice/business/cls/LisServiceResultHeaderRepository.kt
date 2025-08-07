@@ -1,13 +1,13 @@
-package vn.vietlife.outpatientservice.business.lis
+package vn.vietlife.outpatientservice.business.cls
 
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
+import vn.vietlife.outpatientservice.business.cls.entity.ServiceResultHeader
 import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.OtherResultSearchResponse
 import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.OtherTestResultSearch
-import vn.vietlife.outpatientservice.business.lis.entity.ServiceResultHeader
 import java.util.*
 
 @Repository
@@ -34,6 +34,6 @@ interface LisServiceResultHeaderRepository : JpaRepository<ServiceResultHeader, 
             AND hcsrh.is_deleted = FALSE AND hcsrh.is_active = TRUE
     """, nativeQuery = true
     )
-    fun searchOtherTestResult(searchModel: OtherTestResultSearch, pageable: Pageable): Page<OtherResultSearchResponse>
+    fun searchServiceResult(searchModel: OtherTestResultSearch, pageable: Pageable): Page<OtherResultSearchResponse>
     fun findByRegisterOrderNumber(registerOrderNumber: String): Optional<ServiceResultHeader>
 }

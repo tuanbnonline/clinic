@@ -23,8 +23,10 @@ data class StorageDTO(
     var areaName: String? = null,
     var departmentId: Long? = null,
     var departmentName: String? = null,
+    var isDefault: Boolean? = null,
 ) : Serializable {
-    constructor(c: Storage, siteName: String?, areaName: String?, departmentName: String?) : this(
+    @JvmOverloads
+    constructor(c: Storage, siteName: String?, areaName: String?, departmentName: String?, isDefault: Boolean = false) : this(
         id = c.id,
         code = c.code,
         name = c.name,
@@ -40,5 +42,6 @@ data class StorageDTO(
         areaName = areaName,
         departmentId = c.departmentId,
         departmentName = departmentName,
+        isDefault = isDefault
     )
 }
