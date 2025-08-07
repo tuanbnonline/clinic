@@ -60,7 +60,27 @@ class StockForecastSatelliteService(
     }
 
     fun updateSatelliteSummary(forecastTotalId: Long, request: SatelliteSummaryRequest): StockForecastingTotal {
-        return StockForecastingTotal()
+        val stockForecastTotal =
+            stockForecastingTotalService.saveForecastingTotal(StockForecastingTotalType.FROM_CABINET, request.apply {
+                this.forecastingTotalId = forecastTotalId
+            })
+        stockForecastingTotalDetailService.saveAllDetail(stockForecastTotal.id!!, request)
+
+        stockForecastingRepository.saveAll(
+            //Bo ref nhung cai khong phai
+            stockForecastingService.getAllByDocRefId(forecastTotalId, request.forecastChildIds).map {
+                it.docRef = null
+                it
+            }
+                    +
+                    //Gan ref nhung cai phai
+                    stockForecastingService.getAllByIds(request.forecastChildIds).map {
+                        it.docRef = stockForecastTotal.id
+                        it
+                    }
+        )
+
+        return stockForecastTotal
     }
 
     fun getForecastTotalById(id: Long): StockForecastingTotalDetailResponse {
@@ -79,5 +99,10 @@ class StockForecastSatelliteService(
             this.forecastChildren = forecastChildren
         }
         return rs
+    }
+
+    fun approveSatelliteSummary(id: Long): StockForecastingTotal {
+        return stockForecastingTotalService.approveById(id)
+
     }
 }

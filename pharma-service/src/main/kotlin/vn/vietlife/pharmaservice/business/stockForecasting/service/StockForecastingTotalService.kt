@@ -25,6 +25,7 @@ class StockForecastingTotalService(
     fun saveForecastingTotal(type: StockForecastingTotalType, request: SatelliteSummaryRequest): StockForecastingTotal {
         return stockForecastingTotalRepository.save(
             StockForecastingTotal().apply {
+                id = request.forecastingTotalId
                 this.type = type
                 code = generateCode()
                 stockPeriodId = request.periodId
@@ -33,7 +34,7 @@ class StockForecastingTotalService(
                 time = LocalTime.now()
                 employeeId = requestUtils.getUserId()
                 pharmaType = request.pharmaTypeId
-                status = StockForecastingTotalStatus.WAITING_APPROVE
+                status = request.status
             }
         )
 
@@ -54,5 +55,12 @@ class StockForecastingTotalService(
     fun getById(id: Long): StockForecastingTotal {
         return stockForecastingTotalRepository.findFirstByIdAndIsDeleted(id)
             ?: throw StockForecastingTotalNotFoundException("notFound", "Stock forecasting total not found")
+    }
+
+    fun approveById(id: Long): StockForecastingTotal {
+        return getById(id).apply {
+            status = StockForecastingTotalStatus.APPROVED
+            stockForecastingTotalRepository.save(this)
+        }
     }
 }

@@ -1,14 +1,16 @@
 package vn.vietlife.pharmaservice.business.stockForecasting.dto.request
 
+import vn.vietlife.core.constant.pharma.StockForecastingTotalStatus
+
 data class SatelliteSummaryRequest(
     var forecastingTotalId: Long? = null,
     var storageId: Long? = null,
     var periodId: Long? = null,
     var pharmaTypeId: Long? = null,
+    var status: StockForecastingTotalStatus? = null,
+    var summary: MutableList<SummaryPharma> = mutableListOf(),
 
-    var summary: List<SummaryPharma> = emptyList(),
-
-    var forecastChildIds: List<Long> = emptyList(),
+    var forecastChildIds: MutableList<Long> = mutableListOf(),
 
     )
 

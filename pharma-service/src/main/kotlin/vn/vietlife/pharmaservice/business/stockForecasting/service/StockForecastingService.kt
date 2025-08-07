@@ -58,6 +58,10 @@ class StockForecastingService(
             ?: throw StockForecastingNotFoundException("notFound", "Không tìm thấy phiếu dự trù")
     }
 
+    fun getAllByIds(ids: MutableList<Long>): List<StockForecasting> {
+        return stockForecastingRepository.findByIdInAndIsDeletedFalse(ids)
+    }
+
     fun getByIdDetail(id: Long): StockForecastingResponse {
         val rs = StockForecastingResponse()
         val stockForecasting = stockForecastingRepository.findDetailById(id)
@@ -134,5 +138,9 @@ class StockForecastingService(
         }
         rs.details = details
         return rs
+    }
+
+    fun getAllByDocRefId(forecastTotalId: Long, ids: MutableList<Long>): List<StockForecasting> {
+        return stockForecastingRepository.findByDocRefAndIdNotInAndIsDeletedFalse(forecastTotalId, ids)
     }
 }

@@ -191,4 +191,9 @@ interface StockForecastingRepository : JpaRepository<StockForecasting, Long> {
     fun getDetailForecastByPharmaId(pharmaId: Long, forecastIds: List<Long>): List<StockForecastingSummaryDetail>
     fun findAllByDocRefAndIsDeleted(docRef: Long, isDeleted: Boolean): MutableList<StockForecasting>
 
+
+    fun findByIdInAndIsDeletedFalse(ids: MutableCollection<Long>): List<StockForecasting>
+
+
+    fun findByDocRefAndIdNotInAndIsDeletedFalse(docRef: Long, id: MutableCollection<Long>): List<StockForecasting>
 }

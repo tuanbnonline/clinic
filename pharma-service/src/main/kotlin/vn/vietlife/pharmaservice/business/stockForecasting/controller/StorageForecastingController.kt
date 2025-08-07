@@ -53,6 +53,14 @@ class StorageForecastingController(
         return BaseResponse(storageForecastingService.getDistributedPharma(forecastingId, storageOutId))
     }
 
+    //Duyệt phiếu tong hop da luu
+    @PutMapping("/summary/approve-satellite/{id}")
+    fun approveSatelliteSummary(
+        @PathVariable id: Long,
+    ): BaseResponse {
+        return BaseResponse(storageForecastingSatelliteService.approveSatelliteSummary(id))
+    }
+
     //Danh sách các phiếu dự trù
     @GetMapping("/summary/satellite-list")
     fun getSatelliteSummaryList(

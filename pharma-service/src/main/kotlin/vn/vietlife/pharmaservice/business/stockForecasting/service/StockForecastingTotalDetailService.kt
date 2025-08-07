@@ -11,7 +11,11 @@ class StockForecastingTotalDetailService(
     private val stockForecastingTotalDetailRepository: StockForecastingTotalDetailRepository,
 ) {
     fun saveAllDetail(forecastingTotalId: Long, request: SatelliteSummaryRequest): List<StockForecastingTotalDetail> {
-        return request.summary?.map {
+        //Xoa tat ca detail cua total nay
+        stockForecastingTotalDetailRepository.deleteAllByForecastingTotalId(forecastingTotalId)
+
+        // Luu lai tu dau
+        return request.summary.map {
             StockForecastingTotalDetail().apply {
                 this.forecastingTotalId = forecastingTotalId
                 pharmaId = it.pharmaId
@@ -20,11 +24,7 @@ class StockForecastingTotalDetailService(
                 unitId = it.unitId
             }
         }.run {
-            if (this != null) {
-                stockForecastingTotalDetailRepository.saveAll(this)
-            } else {
-                emptyList()
-            }
+            stockForecastingTotalDetailRepository.saveAll(this)
         }
 
     }

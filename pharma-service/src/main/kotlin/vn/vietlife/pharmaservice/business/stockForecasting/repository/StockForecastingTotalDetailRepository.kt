@@ -24,4 +24,6 @@ interface StockForecastingTotalDetailRepository : JpaRepository<StockForecasting
     """, nativeQuery = true
     )
     fun findAllByForecastingTotalId(forecastingTotalId: Long): List<SummaryPharmaProjection>
+
+    fun deleteAllByForecastingTotalId(forecastingTotalId: Long): List<StockForecastingTotalDetail>
 }
