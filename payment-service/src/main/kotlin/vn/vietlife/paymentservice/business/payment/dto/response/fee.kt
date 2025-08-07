@@ -166,3 +166,90 @@ interface FeeDiscountRes {
     var discountRefNo: String?
 
 }
+
+interface DataExportPaymentSlip {
+    var feeId: Long?
+    var feeNumber: String?
+    var patientCode: String?
+    var registerCode: String?
+    var customerName: String?
+    var gender: String?
+    var age: String?
+    var fullAddress: String?
+    var siteName: String?
+    var siteAddress: String?
+    var sitePhone: String?
+    var siteEmail: String?
+    var siteFax: String?
+    var feePaymentTotal: BigDecimal?
+    var feePayment: BigDecimal?
+}
+
+interface PaymentGeneralExportDataInterface {
+    var feeNumber: String?
+    var feeId: Long?
+    var patientCode: String?
+    var registerCode: String?
+    var customerName: String?
+    var gender: String?
+    var age: Int?
+    var fullAddress: String?
+    var siteName: String?
+    var siteAddress: String?
+    var sitePhone: String?
+    var siteEmail: String?
+    var siteFax: String?
+    var feePaymentTotal: BigDecimal?
+    var feePayment: BigDecimal?
+}
+
+interface FeeDetailExportResInterface {
+    var serviceGroupId: Long?
+    var serviceGroupName: String?
+    var serviceName: String?
+    var price: BigDecimal?
+    var quantity: Int?
+}
+
+data class FeeDetailExportRes(
+    var serviceGroupId: Long? = null,
+    var serviceGroupName: String? = null,
+    var serviceName: String? = null,
+    var price: BigDecimal? = null,
+    var quantity: Int? = null,
+)
+
+data class FeeDetailExportResponse(
+    var serviceName: String? = null,
+    var price: BigDecimal? = null,
+    var quantity: Int? = null,
+)
+
+data class PaymentGeneralExportData(
+    var feeNumber: String? = null,
+    var feeId: Long? = null,
+    var patientCode: String? = null,
+    var registerCode: String? = null,
+    var customerName: String? = null,
+    var gender: String? = null,
+    var age: Int? = null,
+    var fullAddress: String? = null,
+    var siteName: String? = null,
+    var siteAddress: String? = null,
+    var sitePhone: String? = null,
+    var siteEmail: String? = null,
+    var siteFax: String? = null,
+    var feePaymentTotal: BigDecimal? = null,
+    var feePayment: BigDecimal? = null,
+)
+
+data class FeeDetailExportGroupRes(
+    var serviceGroupId: Long? = null,
+    var serviceGroupName: String? = null,
+    var details: List<FeeDetailExportResponse> = emptyList(),
+)
+
+data class InvoiceExport(
+    var paymentGeneralExportData: PaymentGeneralExportData? = null,
+    var feeDetailExportGroupRes: List<FeeDetailExportGroupRes>? = null,
+)

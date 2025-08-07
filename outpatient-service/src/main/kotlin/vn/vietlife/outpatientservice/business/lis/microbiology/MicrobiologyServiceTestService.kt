@@ -173,6 +173,7 @@ class MicrobiologyServiceTestService(
             param.cultivation?.details?.map { detail ->
                 modelMapper.map(detail, CultivationServiceTestResultDetail::class.java).apply {
                     cultivationId = cultivation.id
+                    quantity = detail.quantity?.toLong()
                 }
             }?.takeIf { details ->
                 details.isNotEmpty()

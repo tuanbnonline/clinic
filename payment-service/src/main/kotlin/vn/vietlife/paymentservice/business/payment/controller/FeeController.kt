@@ -1,6 +1,9 @@
 package vn.vietlife.paymentservice.business.payment.controller
 
 import org.springframework.data.domain.Pageable
+import org.springframework.http.HttpHeaders
+import org.springframework.http.MediaType
+import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.paymentservice.business.payment.dto.request.RegisterCompletePaymentSearchModel
 import vn.vietlife.paymentservice.business.payment.dto.request.TransactionHistorySearchModel
@@ -8,6 +11,7 @@ import vn.vietlife.paymentservice.business.payment.dto.request.fee.FeeRequest
 import vn.vietlife.paymentservice.business.payment.dto.response.RegisterServiceResponseDTO
 import vn.vietlife.paymentservice.business.payment.service.FeeService
 import vn.vietlife.utils.payload.BaseResponse
+import java.awt.PageAttributes
 
 @RestController
 @RequestMapping("/api/v1/fee")
@@ -66,4 +70,18 @@ class FeeController(
     fun getPaymentByPatientId(@RequestParam patientId: Long, pageable: Pageable): BaseResponse {
         return BaseResponse(feeService.getAllPaymentByPatientId(patientId, pageable))
     }
+
+    @GetMapping("/export-words/{patientId}/{registerId}")
+    fun exportWordDocIn(
+        @PathVariable patientId: Long, @PathVariable registerId: Long?
+    ): ResponseEntity<ByteArray>? {
+        return ResponseEntity.ok()
+            .header(
+                HttpHeaders.CONTENT_DISPOSITION,
+                "attachment; filename=Test.docx"
+            )
+            .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.wordprocessingml.document"))
+            .body(feeService.exportInvoiceWord(patientId, registerId))
+    }
+
 }

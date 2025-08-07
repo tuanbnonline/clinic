@@ -1,11 +1,17 @@
 package vn.vietlife.paymentservice.business.payment.service
 
+import com.deepoove.poi.config.Configure
+import com.deepoove.poi.plugin.table.LoopRowTableRenderPolicy
+import com.deepoove.poi.policy.RenderPolicy
 import org.modelmapper.ModelMapper
 import org.slf4j.LoggerFactory
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import pro.verron.officestamper.core.DocxStamper
+import pro.verron.officestamper.core.DocxStamperConfiguration
+import pro.verron.officestamper.preset.OfficeStampers
 import vn.vietlife.paymentservice.business.payment.dto.request.RegisterCompletePaymentSearchModel
 import vn.vietlife.paymentservice.business.payment.dto.request.TransactionHistorySearchModel
 import vn.vietlife.paymentservice.business.payment.dto.request.fee.FeeRequest
@@ -22,6 +28,11 @@ import vn.vietlife.utils.constant.FeeStatus
 import vn.vietlife.utils.feign.CustomerClient
 import vn.vietlife.utils.feign.OutpatientClient
 import vn.vietlife.utils.feign.dto.response.feign.RegisterServiceFeignResponse
+import vn.vietlife.`word-utils`.WordUtils
+import java.io.File
+import java.io.FileNotFoundException
+import java.io.FileOutputStream
+import java.io.IOException
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -384,5 +395,57 @@ class FeeService(
 
     fun getAllPaymentByPatientId(patientId: Long, pageable: Pageable): Page<PaymentDetailHistoriesProject> {
         return feeRepository.getAllPaymentByPatientId(patientId, pageable)
+    }
+
+    fun exportInvoiceWord(patientId: Long, registerId: Long?): ByteArray {
+        val siteId = requestUtils.getSiteId()
+
+        val interfaceDataPaymentGeneral = feeRepository.getDataPaymentGeneralExport(patientId, registerId, siteId)
+        val paymentGeneralData = PaymentGeneralExportData(
+            feeNumber = interfaceDataPaymentGeneral.feeNumber,
+            feeId = interfaceDataPaymentGeneral.feeId,
+            patientCode = interfaceDataPaymentGeneral.patientCode,
+            registerCode = interfaceDataPaymentGeneral.registerCode,
+            customerName = interfaceDataPaymentGeneral.customerName,
+            gender = interfaceDataPaymentGeneral.gender,
+            age = interfaceDataPaymentGeneral.age,
+            fullAddress = interfaceDataPaymentGeneral.fullAddress,
+            siteName = interfaceDataPaymentGeneral.siteName,
+            siteAddress = interfaceDataPaymentGeneral.siteAddress,
+            sitePhone = interfaceDataPaymentGeneral.sitePhone,
+            siteEmail = interfaceDataPaymentGeneral.siteEmail,
+            siteFax = interfaceDataPaymentGeneral.siteFax,
+            feePaymentTotal = interfaceDataPaymentGeneral.feePaymentTotal,
+            feePayment = interfaceDataPaymentGeneral.feePayment,
+        )
+        val lstService = feeRepository.getServicePaid(paymentGeneralData.feeId)
+
+        val groupedList = lstService
+            .groupBy { it.serviceGroupId to it.serviceGroupName }
+            .map { (group, items) ->
+                FeeDetailExportGroupRes(
+                    serviceGroupId = group.first,
+                    serviceGroupName = group.second,
+                    details = items.map {
+                        FeeDetailExportResponse(
+                            serviceName = it.serviceName,
+                            price = it.price ?: BigDecimal.ZERO,
+                            quantity = it.quantity
+                        )
+                    }
+                )
+            }
+
+        val dataExport = InvoiceExport(
+            paymentGeneralExportData = paymentGeneralData,
+            feeDetailExportGroupRes = groupedList
+        )
+
+        val templatePath = "Hoadonthutien.docx"
+        val data: MutableMap<String, Any?> = HashMap()
+        data["general"] = dataExport.paymentGeneralExportData
+        data["d"] = dataExport.feeDetailExportGroupRes
+        println(data["d"])
+        return WordUtils.exportWord(templatePath, data)
     }
 }

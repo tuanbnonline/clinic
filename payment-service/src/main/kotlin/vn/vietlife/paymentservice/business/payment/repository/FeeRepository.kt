@@ -570,4 +570,54 @@ WHERE scc.customer_id = :patientId
     )
     fun getAllPaymentByPatientId(patientId: Long, pageable: Pageable): Page<PaymentDetailHistoriesProject>
 
+    @Query(
+        """
+        SELECT f.fee_number                                                  AS feeNumber,
+       f.id                                                          AS feeId,
+       hp.code                                                       AS patientCode,
+       hr.code                                                       AS registerCode,
+       hp.full_name                                                  AS customerName,
+       CASE
+           WHEN hp.gender = 1 THEN 'Nam'
+           ELSE 'Nữ' END                                             AS gender,
+       ((SELECT EXTRACT(YEAR FROM CURRENT_DATE)) - hp.year_of_birth) AS age,
+       hp.full_address                                               AS fullAddress,
+       ss.name                                                       AS siteName,
+       ss.full_add                                                   AS siteAddress,
+       ss.phone_number                                               AS sitePhone,
+       ss.email                                                      AS siteEmail,
+       ss.fax_number                                                 AS siteFax,
+       f.fee_payment_total                                           AS feePaymentTotal,
+       f.fee_payment                                                 AS feePayment
+FROM hms.hms_fee f
+         LEFT JOIN hms.his_patient hp ON f.pid = hp.id
+         LEFT JOIN hms.his_register hr ON f.register_id = hr.id
+         LEFT JOIN system.sys_site ss ON f.site_id = ss.id
+WHERE f.pid = :patientId
+  AND f.site_id = :siteId
+  AND f.register_id = :registerId
+    """, nativeQuery = true
+    )
+    fun getDataPaymentGeneralExport(
+        patientId: Long,
+        registerId: Long?,
+        siteId: Long?
+    ): PaymentGeneralExportDataInterface
+
+    @Query(
+        """
+        SELECT hrs.id               AS registerServiceId,
+       hrs.service_group_id AS serviceGroupId,
+       sg.name              AS serviceGroupName,
+       ss.name              AS serviceName,
+       hrs.price            AS price,
+       hrs.quantity         AS quantity
+FROM hms.his_register_service hrs
+         LEFT JOIN system.sys_service_group sg ON hrs.service_group_id = sg.id
+         LEFT JOIN system.sys_service ss ON hrs.service_id = ss.id
+WHERE hrs.fee_id = :feeId
+    """, nativeQuery = true
+    )
+    fun getServicePaid(feeId: Long?): List<FeeDetailExportResInterface>
+
 }
