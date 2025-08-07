@@ -1,6 +1,6 @@
 package vn.vietlife.fileservice.dto
 
-import vn.vietlife.core.constant.FileObjectType
+import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.core.constant.StorageType
 
 data class FileUploadRequest(

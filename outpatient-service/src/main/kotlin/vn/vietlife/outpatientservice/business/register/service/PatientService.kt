@@ -7,6 +7,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.FileObjectType
+import vn.vietlife.core.constant.StorageType
 import vn.vietlife.outpatientservice.business.register.dto.request.PatientSearchRequestDTO
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
 import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
@@ -38,10 +39,8 @@ class PatientService(
         //Upload avatar
         if (dto.primary.avatar != null) {
             fileService.uploadAndSave(
-                FileUploadRequest(
-                    objectId = patientEntity.id!!,
-                    objectType = "AVATAR",
-                ),
+                objectId = patientEntity.id!!,
+                objectType = "AVATAR",
                 file = dto.primary.avatar!!,
                 channel = patientEntity.code!!,
                 storageType = StorageType.LOCAL
