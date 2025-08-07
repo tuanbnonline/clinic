@@ -46,9 +46,10 @@ class StockForecastingTotalService(
 
     fun search(search: SearchSatelliteSummaryList, pageable: Pageable): Page<StockForecastingTotalProjection> {
         return if (search.isSatelliteSummary) {
-            stockForecastingTotalRepository.search(search, pageable)
+            stockForecastingTotalRepository.searchSatellite(search, pageable)
         } else {
-            Page.empty()
+            stockForecastingTotalRepository.searchCentral(search, pageable)
+
         }
     }
 
