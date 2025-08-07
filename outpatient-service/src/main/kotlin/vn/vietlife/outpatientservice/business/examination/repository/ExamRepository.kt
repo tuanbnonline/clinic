@@ -140,8 +140,8 @@ interface ExamRepository : JpaRepository<ExamEntity, Long> {
                s.name                                   AS serviceName,
                (ei.icd_code || ' - ' || ei.icd_content) AS icd,
                emp.id                                   AS doctorId,
-               emp.name                                 AS doctorName,
-               en.level                                 AS nursingLevel,
+               emp.full_name                            AS doctorName,
+               level.name                               AS nursingLevel,
                e.exam_date                              AS examDate,
                en.note                                  AS note,
                en.status                                AS nursingStatus
@@ -158,14 +158,15 @@ interface ExamRepository : JpaRepository<ExamEntity, Long> {
                  LEFT JOIN hms.his_exam_icd ei ON e.id = ei.exam_id AND ei.type = :examIdcType AND ei.is_primary = true
                  LEFT JOIN system.sys_employee emp ON e.doctor_id = emp.id AND emp.is_deleted = false AND emp.is_active = true
                  LEFT JOIN hms.his_exam_nursing en ON e.id = en.exam_id
+                 LEFT JOIN system.sys_category level ON en.level = level.id and level.is_active = true and level.is_deleted = false
         WHERE p.code ILIKE :#{#searchModel.pid}
           AND r.code ILIKE :#{#searchModel.registerCode}
           AND p.full_name ILIKE :#{#searchModel.fullName}
-          AND (:#{#searchModel.doctorId} IS NULL OR emp.id = :#{#searchModel.doctorId})
+          AND (CAST(:#{#searchModel.doctorId} as bigint) IS NULL OR emp.id = :#{#searchModel.doctorId})
           AND e.exam_date BETWEEN :#{#searchModel.examDateFrom} AND :#{#searchModel.examDateTo}
-          AND (:#{#searchModel.departmentId}::bigint IS NULL OR d.id = :#{#searchModel.departmentId})
-          AND (:#{#searchModel.registerTypeId}::bigint IS NULL OR registerType.id = :#{#searchModel.registerTypeId})
-          AND (:#{#searchModel.nursingLevel}::bigint IS NULL OR en.level = :#{#searchModel.nursingLevel})        
+          AND (CAST(:#{#searchModel.departmentId} as bigint) IS NULL OR d.id = :#{#searchModel.departmentId})
+          AND (CAST(:#{#searchModel.registerTypeId} as bigint) IS NULL OR registerType.id = :#{#searchModel.registerTypeId})
+          AND (CAST(:#{#searchModel.nursingLevel} as bigint) IS NULL OR en.level = :#{#searchModel.nursingLevel})
     """, nativeQuery = true)
     fun findNursingExams(searchModel: NursingCareSearch, examIdcType: ExamIcdType, pageable: Pageable): Page<NursingCareProjection>
 }
