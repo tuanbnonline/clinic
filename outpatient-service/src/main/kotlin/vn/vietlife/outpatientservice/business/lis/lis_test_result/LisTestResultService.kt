@@ -138,8 +138,8 @@ class LisTestResultService(
         prescribedServices
             .filter { it.serviceGroupCode == ServiceGroupCode.XNTBH.code }
             .map {
-                val serviceHeaderId = serviceResultHeaderMap[it.registerOrderNumber]!!
-                CytologyPrescribedService(serviceHeaderId, it.serviceId!!)
+                val resultHeaderId = serviceResultHeaderMap[it.registerOrderNumber]!!
+                CytologyPrescribedService(resultHeaderId, it.serviceId!!)
             }.let {
                 eventPublisher.publishEvent(CytologyPrescribedServiceEvent(it))
             }
@@ -149,8 +149,8 @@ class LisTestResultService(
         prescribedServices
             .filter { it.serviceGroupCode == ServiceGroupCode.XNGPB.code }
             .map {
-                val serviceHeaderId = serviceResultHeaderMap[it.registerOrderNumber]!!
-                PathologyPrescribedService(serviceHeaderId, it.serviceId!!)
+                val resultHeaderId = serviceResultHeaderMap[it.registerOrderNumber]!!
+                PathologyPrescribedService(resultHeaderId, it.serviceId!!)
             }.let {
                 eventPublisher.publishEvent(PathologyPrescribedServiceEvent(it))
             }
@@ -161,8 +161,8 @@ class LisTestResultService(
                 it.serviceGroupCode == ServiceGroupCode.XNVS.code
             }
             .map {
-                val serviceHeaderId = serviceResultHeaderMap[it.registerOrderNumber]!!
-                MicrobiologyPrescribedService(serviceHeaderId, it.serviceId!!, it.serviceGroupCode!!)
+                val resultHeaderId = serviceResultHeaderMap[it.registerOrderNumber]!!
+                MicrobiologyPrescribedService(resultHeaderId, it.serviceId!!, it.serviceGroupCode!!)
             }
             .takeIf { it.isNotEmpty() }
             ?.also {
@@ -207,7 +207,7 @@ class LisTestResultService(
             searchModel.serviceGroupCode = listOf(
                 ServiceGroupCode.XNTBH.code, ServiceGroupCode.XNGPB.code, ServiceGroupCode.XNVS.code
             )
-        return clsServiceResultHeaderService.searchServiceResult(searchModel, pageable)
+        return lisTestResultRepository.searchServiceResult(searchModel, pageable)
     }
 
     fun searchTestHistory(
@@ -236,7 +236,7 @@ class LisTestResultService(
 
     @Transactional
     fun sendOutService(registerOrderNumber: String, param: SendOutService): SendOutServiceResponse {
-        val serviceResultHeader = clsServiceResultHeaderService.findByRegisterOrderNumber(registerOrderNumber)
+        val serviceResultHeader = clsServiceResultHeaderService.findFirstByRegisterOrderNumber(registerOrderNumber)
         serviceResultHeader.status = ClsServiceResultHeaderStatus.TAKE_OUT
         eventPublisher.publishEvent(
             RegisterOrderSendOutUpdatedEvent(
@@ -252,7 +252,7 @@ class LisTestResultService(
 
     @Transactional
     fun reportedOutService(registerOrderNumber: String, param: ReportedOutService): ReportedOutServiceResponse {
-        val serviceResultHeader = clsServiceResultHeaderService.findByRegisterOrderNumber(registerOrderNumber)
+        val serviceResultHeader = clsServiceResultHeaderService.findFirstByRegisterOrderNumber(registerOrderNumber)
         serviceResultHeader.status = ClsServiceResultHeaderStatus.TAKE_IN
         serviceResultHeader.reportedAt = LocalDateTime.now()
         return ReportedOutServiceResponse(
@@ -264,7 +264,7 @@ class LisTestResultService(
 
     @Transactional
     fun deliveryOutService(registerOrderNumber: String): DeliveryOutServiceResponse {
-        val serviceResultHeader = clsServiceResultHeaderService.findByRegisterOrderNumber(registerOrderNumber)
+        val serviceResultHeader = clsServiceResultHeaderService.findFirstByRegisterOrderNumber(registerOrderNumber)
         serviceResultHeader.status = ClsServiceResultHeaderStatus.TAKE_IN
         serviceResultHeader.signedBy = requestUtils.getUserId()
         serviceResultHeader.signedAt = LocalDateTime.now()

@@ -1,7 +1,9 @@
 package vn.vietlife.outpatientservice.business.radiology.entity
 
+import io.hypersistence.utils.hibernate.type.json.JsonType
 import jakarta.persistence.*
 import org.hibernate.annotations.SQLRestriction
+import org.hibernate.annotations.Type
 import vn.vietlife.utils.audit.SoftDeletableEntity
 import java.time.LocalDateTime
 
@@ -25,6 +27,8 @@ class RadiologyServiceResult(
 
     var imageCount: Int? = null,
 
+    var machineId: Long? = null,
+    
     @Column(length = 5000)
     var reportText: String? = null,
 
@@ -32,6 +36,7 @@ class RadiologyServiceResult(
 
     var pacsStudyUid: String? = null,
 
+    @Type(JsonType::class)
     @Column(columnDefinition = "jsonb")
     var pacsSeriesInfo: String? = null,
 

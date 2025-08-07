@@ -38,17 +38,16 @@ class StorageService(
     }
 
     fun uploadAndSave(request: FileUploadRequest): Attachment {
-        val rs = uploadFile(request.objectType.name, request.file)
+        val rs = uploadFile(request.objectType, request.file)
         val attachments = attachmentRepository.findByObjectIdAndObjectType(request.objectId, request.objectType)
         val attachmentNew = if (attachments.isEmpty()) {
             attachmentRepository.save(
                 Attachment(
-                    id = null,
                     objectId = request.objectId,
-                    objectType = request.objectType,
                     fileName = rs.fileName,
                     fileSize = rs.fileSize,
-                    fileExtension = rs.fileName?.substringAfterLast("."),
+                    fileExtension = rs.fileName?.substringBeforeLast("."),
+                    objectType = request.objectType,
                     storagePath = rs.filePath,
                     fileTitle = rs.fileName,
                 )

@@ -9,10 +9,11 @@ import org.springframework.data.domain.Pageable
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import vn.vietlife.core.config.I18n
-import vn.vietlife.core.constant.ServiceGroupCode
+import vn.vietlife.core.constant.ServiceType
+import vn.vietlife.outpatientservice.business.event.ClsPrescribedService
 import vn.vietlife.outpatientservice.business.event.LisPrescribedService
 import vn.vietlife.outpatientservice.business.event.LisPrescribedServiceEvent
-import vn.vietlife.outpatientservice.business.event.RadPrescribedServiceEvent
+import vn.vietlife.outpatientservice.business.event.RadiologyPrescribedServiceEvent
 import vn.vietlife.outpatientservice.business.event.RegisterServiceExecutedEvent
 import vn.vietlife.outpatientservice.business.register.constants.FeeStatus
 import vn.vietlife.outpatientservice.business.register.dto.request.PrescribedService
@@ -262,12 +263,13 @@ class RegisterServiceService(
                 "serviceGroupIds not found"
             )
         }
-        val serviceGroupMap = serviceGroups.associate { it.id to it.code }
+        val serviceGroupCodeMap = serviceGroups.associate { it.id to it.code }
 
-        if (serviceGroupIds.size != serviceGroupMap.keys.size)
+        if (serviceGroupIds.size != serviceGroupCodeMap.keys.size)
             throw ValidationException("service.notFound", "service.notFound")
 
-        //TACH PHIEU KHI CO XET NGHIEM GUI NGOAI
+
+        //TAO PHIEU CHI DINH & TACH PHIEU KHI CO DICH VU GUI NGOAI
         var registerOrders = prescribedServices.groupBy { serviceMap[it.serviceId]!!.isOutService }
             .map { (isOutService, group) ->
                 val prescribedServiceGroupMap = group.groupBy { serviceMap[it.serviceId]!!.serviceGroupId }
@@ -283,7 +285,7 @@ class RegisterServiceService(
                         this@apply.registerId = register.id
                         this@apply.examId = examId
                         registerOrderNumber = registerOrderService.generateServiceDocNum(
-                            serviceGroupMap[first.serviceId] ?: "", register
+                            serviceGroupCodeMap[first.serviceId] ?: "", register
                         )
                         serviceTypeId = first.serviceTypeId
                         deptOrder = first.deptOrder
@@ -324,17 +326,11 @@ class RegisterServiceService(
 
         registerServices = registerServiceRepository.saveAll(registerServices)
 
-
+        //CLS -> LIS
         //Gui toi Lis service API
         try {
-            val serviceGroupCodes =
-                listOf(
-                    ServiceGroupCode.XNSH.code,
-                    ServiceGroupCode.XNHH.code,
-                    ServiceGroupCode.XNNT.code
-                )
             val _2LisServices = registerServices.filter {
-                serviceMap[it.serviceId]!!.isLis == true && serviceGroupMap[it.serviceGroupId!!] in serviceGroupCodes
+                serviceMap[it.serviceId]!!.isLis == true
             }.map {
 
                 objectMapper.convertValue(it, RegisterServiceEntity::class.java).apply {
@@ -352,14 +348,13 @@ class RegisterServiceService(
         } catch (e: Exception) {
             //DAM bao LIS service loi ko anh hưởng tới hệ thống
         }
-
-
-        //CLS -> LIS
+        val serviceGroupTypeMap = serviceGroups.associate { it.id to it.typeCode }
+        //XN
         registerServices.filter {
-            serviceMap[it.serviceId]!!.isLis == true
+            serviceGroupTypeMap[it.serviceGroupId] == ServiceType.XN.code
         }.map { registerService ->
             modelMapper.map(registerService, LisPrescribedService::class.java).apply {
-                serviceGroupCode = serviceGroupMap[registerService.serviceGroupId]
+                serviceGroupCode = serviceGroupCodeMap[registerService.serviceGroupId]
                 testParameter = serviceMap[registerService.serviceId]?.testParameter!!
             }
         }.takeIf {
@@ -370,20 +365,18 @@ class RegisterServiceService(
 
         //CLS -> Radiology (Chuan Doan Hinh ANH)
         registerServices.filter {
-            serviceGroupMap[it.serviceGroupId] == ServiceGroupCode.CDHA.code
+            serviceGroupTypeMap[it.serviceGroupId] == ServiceType.CDHA.code
         }.map { registerService ->
-            modelMapper.map(registerService, LisPrescribedService::class.java).apply {
-                serviceGroupCode = serviceGroupMap[registerService.serviceGroupId]
+            modelMapper.map(registerService, ClsPrescribedService::class.java).apply {
+                serviceGroupCode = serviceGroupCodeMap[registerService.serviceGroupId]
                 testParameter = serviceMap[registerService.serviceId]?.testParameter!!
                 registerServiceId = registerService.id
             }
         }.takeIf {
             it.isNotEmpty()
         }?.let {
-            eventPublisher.publishEvent(RadPrescribedServiceEvent(it))
+            eventPublisher.publishEvent(RadiologyPrescribedServiceEvent(it))
         }
-
-
         return registerServices
     }
 }
