@@ -40,6 +40,14 @@ class FileServiceImpl(
         return result
     }
 
+    override fun deleteFiles(
+        filePaths: List<String>
+    ) {
+        filePaths.forEach {
+            minioService.removeFile(it)
+        }
+    }
+
     override fun getFile(filePath: String): ByteArray? {
         try {
             return minioService.getFile(Utils.decrypt(filePath))

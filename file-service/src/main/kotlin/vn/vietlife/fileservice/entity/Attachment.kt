@@ -11,7 +11,7 @@ class Attachment(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,
-    var objectType: FileObjectType?,
+    var objectType: String? = null,
     var objectId: Long?,
     var fileName: String?,
     var fileTitle: String?,

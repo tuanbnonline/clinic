@@ -1,7 +1,7 @@
 package vn.vietlife.outpatientservice.business.event
 
 //EVENT Chuan doan hinh anh
-class RadPrescribedServiceEvent(
+class RadiologyPrescribedServiceEvent(
     val prescribedServices: List<ClsPrescribedService>
 )
 

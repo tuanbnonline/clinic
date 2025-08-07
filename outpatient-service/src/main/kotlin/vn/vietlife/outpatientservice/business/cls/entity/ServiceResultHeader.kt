@@ -16,6 +16,8 @@ class ServiceResultHeader(
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,
 
+    var code: String? = null,
+
     var serviceGroupId: Long? = null,
 
     var registerOrderId: Long? = null,
@@ -49,7 +51,9 @@ class ServiceResultHeader(
     var signedAt: LocalDateTime? = null,
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false
-) : BaseEntity()
+) : BaseEntity() {
+
+}
 
 enum class ClsServiceResultHeaderStatus {
     /** Khi người dùng Click vào nhận mẫu (dùng cho các xét nghiệm) */

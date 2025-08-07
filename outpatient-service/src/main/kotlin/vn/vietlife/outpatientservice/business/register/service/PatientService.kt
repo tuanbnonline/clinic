@@ -40,7 +40,7 @@ class PatientService(
             fileService.uploadAndSave(
                 FileUploadRequest(
                     objectId = patientEntity.id!!,
-                    objectType = FileObjectType.AVATAR,
+                    objectType = "AVATAR",
                 ),
                 file = dto.primary.avatar!!,
 

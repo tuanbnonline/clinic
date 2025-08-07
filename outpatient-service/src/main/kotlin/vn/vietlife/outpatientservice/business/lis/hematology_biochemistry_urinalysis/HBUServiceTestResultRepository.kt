@@ -30,14 +30,14 @@ interface HBUServiceTestResultRepository : JpaRepository<HBUServiceTestResult, L
 		LEFT JOIN system.sys_service_group ssg ON ssg.id=ss.service_group_id AND ssg.is_deleted = FALSE AND ssg.is_active = TRUE
 		LEFT JOIN system.lis_service_parameter ssp ON ssp.id=hcstr.parameter_id AND ssp.is_deleted = FALSE AND ssp.is_active = TRUE
         
-        LEFT JOIN  hms.cls_service_result_header hcsrh ON hcsrh.id=hcstr.service_header_id AND hcsrh.is_deleted = FALSE AND hcsrh.is_active = TRUE
+        LEFT JOIN  hms.cls_service_result_header hcsrh ON hcsrh.id=hcstr.result_header_id AND hcsrh.is_deleted = FALSE AND hcsrh.is_active = TRUE
         LEFT JOIN hms.cls_specimen hcp ON hcp.register_order_id=hcsrh.register_order_id AND hcp.is_deleted = FALSE AND hcp.is_active = TRUE
         LEFT JOIN system.lis_lab_analyzer sla ON sla.id=hcp.lab_analyzer_id AND sla.is_deleted = FALSE AND sla.is_active = TRUE
-		WHERE hcstr.service_header_id =:serviceHeaderId
+		WHERE hcstr.result_header_id =:resultHeaderId
     """, nativeQuery = true
     )
-    fun findAllProjByServiceHeaderId(serviceHeaderId: Long): List<ServiceParameterTestResultProjection>
-    fun findAllByServiceHeaderId(serviceHeaderId: Long): List<HBUServiceTestResult>
+    fun findAllProjByResultHeaderId(resultHeaderId: Long): List<ServiceParameterTestResultProjection>
+    fun findAllByResultHeaderId(resultHeaderId: Long): List<HBUServiceTestResult>
     fun findAllByIdIn(testIds: List<Long>): List<HBUServiceTestResult>
 
     @Query(
