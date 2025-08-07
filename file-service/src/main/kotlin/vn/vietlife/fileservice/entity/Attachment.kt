@@ -17,6 +17,7 @@ class Attachment(
     var fileTitle: String?,
     var fileExtension: String?,
     var fileSize: Long?,
+    @Enumerated(EnumType.STRING)
     var storageType: StorageType = StorageType.LOCAL,
     var storagePath: String?,
     var storageUrl: String? = null,

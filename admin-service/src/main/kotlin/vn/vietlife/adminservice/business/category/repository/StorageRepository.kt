@@ -23,6 +23,7 @@ interface StorageRepository : ICategoryHasCodeRepository<Storage> {
             left join Department d on d.id = c.departmentId and d.isDeleted = false and d.isActive = true
         where (coalesce(:#{#searchModel.name},null) is null or lower(c.name) like concat('%',lower(:#{#searchModel.name}),'%'))
         and (coalesce(:#{#searchModel.code},null) is null or lower(c.code) like concat('%',lower(:#{#searchModel.code}),'%'))
+        and (coalesce(:#{#searchModel.code},null) is null or lower(c.code) like concat('%',lower(:#{#searchModel.code}),'%'))
         and c.isDeleted = false
     """
     )

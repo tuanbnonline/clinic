@@ -43,8 +43,9 @@ class PatientService(
                     objectType = "AVATAR",
                 ),
                 file = dto.primary.avatar!!,
-
-                )
+                channel = patientEntity.code!!,
+                storageType = StorageType.LOCAL
+            )
         }
         return patientEntity
     }

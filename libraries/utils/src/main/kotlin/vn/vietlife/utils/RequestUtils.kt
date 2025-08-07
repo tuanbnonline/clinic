@@ -7,6 +7,7 @@ import org.springframework.stereotype.Component
 class RequestUtils(
     private val request: HttpServletRequest
 ) {
+
     fun getHeader(name: String): String? {
         return request.getHeader(name)?.takeIf { it.isNotBlank() }
     }
