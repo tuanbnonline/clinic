@@ -168,7 +168,7 @@ interface ExamRepository : JpaRepository<ExamEntity, Long> {
           AND (CAST(:#{#searchModel.departmentId} as bigint) IS NULL OR d.id = :#{#searchModel.departmentId})
           AND (CAST(:#{#searchModel.registerTypeId} as bigint) IS NULL OR registerType.id = :#{#searchModel.registerTypeId})
           AND (CAST(:#{#searchModel.nursingLevel} as bigint) IS NULL OR en.level = :#{#searchModel.nursingLevel})
-        ORDER e.exam_date DESC
+        ORDER BY e.exam_date DESC
     """, nativeQuery = true)
     fun findNursingExams(searchModel: NursingCareSearch, examIdcType: ExamIcdType, pageable: Pageable): Page<NursingCareProjection>
 
