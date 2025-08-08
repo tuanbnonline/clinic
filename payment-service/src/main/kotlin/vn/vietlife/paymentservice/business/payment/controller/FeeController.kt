@@ -71,17 +71,18 @@ class FeeController(
         return BaseResponse(feeService.getAllPaymentByPatientId(patientId, pageable))
     }
 
-    @GetMapping("/export-words/{patientId}/{registerId}")
-    fun exportWordDocIn(
+    @GetMapping("/export-invoice/{patientId}/{registerId}")
+    fun exportInvoice(
         @PathVariable patientId: Long, @PathVariable registerId: Long?
-    ): ResponseEntity<ByteArray>? {
+    ): ResponseEntity<ByteArray> {
         return ResponseEntity.ok()
             .header(
                 HttpHeaders.CONTENT_DISPOSITION,
-                "attachment; filename=Test.docx"
+                "attachment; filename=invoice.xlsx"
             )
-            .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.wordprocessingml.document"))
-            .body(feeService.exportInvoiceWord(patientId, registerId))
+            .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+            .body(feeService.exportInvoice(patientId, registerId)) // Gọi hàm xuất Excel
     }
+
 
 }

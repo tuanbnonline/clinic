@@ -192,15 +192,17 @@ interface PaymentGeneralExportDataInterface {
     var registerCode: String?
     var customerName: String?
     var gender: String?
-    var age: Int?
+    var age: String?
     var fullAddress: String?
     var siteName: String?
     var siteAddress: String?
     var sitePhone: String?
     var siteEmail: String?
     var siteFax: String?
-    var feePaymentTotal: BigDecimal?
-    var feePayment: BigDecimal?
+    var feePaymentTotal: String?
+    var feePayment: String?
+    var patientPay: String?
+    var patientLeftover: String?
 }
 
 interface FeeDetailExportResInterface {
@@ -209,6 +211,9 @@ interface FeeDetailExportResInterface {
     var serviceName: String?
     var price: BigDecimal?
     var quantity: Int?
+    var intoMoney: BigDecimal?
+    var stt: Int?
+    var note: String?
 }
 
 data class FeeDetailExportRes(
@@ -220,9 +225,12 @@ data class FeeDetailExportRes(
 )
 
 data class FeeDetailExportResponse(
-    var serviceName: String? = null,
-    var price: BigDecimal? = null,
-    var quantity: Int? = null,
+    var sName: String? = null,
+    var pri: BigDecimal? = null,
+    var tity: Int? = null,
+    var money: BigDecimal? = null,
+    var stt: Int? = null,
+    var note: String? = null,
 )
 
 data class PaymentGeneralExportData(
@@ -232,15 +240,17 @@ data class PaymentGeneralExportData(
     var registerCode: String? = null,
     var customerName: String? = null,
     var gender: String? = null,
-    var age: Int? = null,
+    var age: String? = null,
     var fullAddress: String? = null,
     var siteName: String? = null,
     var siteAddress: String? = null,
     var sitePhone: String? = null,
     var siteEmail: String? = null,
     var siteFax: String? = null,
-    var feePaymentTotal: BigDecimal? = null,
-    var feePayment: BigDecimal? = null,
+    var feePaymentTotal: String? = null,
+    var feePayment: String? = null,
+    var patientPay: String? = null,
+    var patientLeftover: String? = null,
 )
 
 data class FeeDetailExportGroupRes(
@@ -252,4 +262,14 @@ data class FeeDetailExportGroupRes(
 data class InvoiceExport(
     var paymentGeneralExportData: PaymentGeneralExportData? = null,
     var feeDetailExportGroupRes: List<FeeDetailExportGroupRes>? = null,
+)
+
+data class TableRowData(
+    val stt: String,
+    val sName: String,
+    val pri: String,
+    val tity: String,
+    val money: String,
+    val note: String,
+    val isGroupHeader: Boolean = false
 )

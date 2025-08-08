@@ -45,7 +45,8 @@ dependencies {
     implementation("org.docx4j:docx4j-core:11.5.3")
     implementation("org.docx4j:docx4j-JAXB-ReferenceImpl:11.5.3")
     implementation("org.jetbrains.kotlin:kotlin-reflect:1.9.0")
-
+    implementation("org.apache.poi:poi:5.2.3")
+    implementation("org.apache.poi:poi-ooxml:5.2.3")
 
 }
 

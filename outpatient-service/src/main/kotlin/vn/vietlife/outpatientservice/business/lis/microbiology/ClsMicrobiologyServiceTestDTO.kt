@@ -49,7 +49,7 @@ class CultivationDetail(
     var id: Long? = null,
     var cultivationId: Long? = null,
     var organismId: Long? = null,
-    var quantity: Long? = null,
+    var quantity: String? = null,
     var identificationMethod: Long? = null,
     var note: String? = null,
 )

@@ -588,7 +588,9 @@ WHERE scc.customer_id = :patientId
        ss.email                                                      AS siteEmail,
        ss.fax_number                                                 AS siteFax,
        f.fee_payment_total                                           AS feePaymentTotal,
-       f.fee_payment                                                 AS feePayment
+       f.fee_payment                                                 AS feePayment,
+       f.patient_pay                                                 AS patientPay,
+       f.patient_leftover                                            AS patientLeftover
 FROM hms.hms_fee f
          LEFT JOIN hms.his_patient hp ON f.pid = hp.id
          LEFT JOIN hms.his_register hr ON f.register_id = hr.id
@@ -611,7 +613,8 @@ WHERE f.pid = :patientId
        sg.name              AS serviceGroupName,
        ss.name              AS serviceName,
        hrs.price            AS price,
-       hrs.quantity         AS quantity
+       hrs.quantity         AS quantity,
+       hrs.price * hrs.quantity AS intoMoney
 FROM hms.his_register_service hrs
          LEFT JOIN system.sys_service_group sg ON hrs.service_group_id = sg.id
          LEFT JOIN system.sys_service ss ON hrs.service_id = ss.id
