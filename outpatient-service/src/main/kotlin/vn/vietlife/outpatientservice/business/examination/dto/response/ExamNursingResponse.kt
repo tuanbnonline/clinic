@@ -5,6 +5,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 
 data class ExamNursingResponse(
+    var id: Long? = null,
     var registerId: String? = null,
     var examId: String? = null,
     var doctorId: Long? = null,
