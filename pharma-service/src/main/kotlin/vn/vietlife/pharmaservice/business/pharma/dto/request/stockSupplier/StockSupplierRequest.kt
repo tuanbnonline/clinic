@@ -9,7 +9,7 @@ import java.time.LocalDate
 
 data class StockSupplierRequest(
 //    var code: String? = null,
-//    var num: String? = null,
+    var num: String? = null,
     var date: LocalDate? = null,
     var type: StockDocumentType? = null,
     @field:NotNull
@@ -28,10 +28,7 @@ data class StockSupplierRequest(
     var deliveryPerson: String? = null,
     var value: BigDecimal? = null,
     var paymentValue: BigDecimal? = null,
-    var vatRate: Double? = null,
-    var vatValue: BigDecimal? = null,
-    var otherTaxRate: Double? = null,
-    var otherTaxValue: BigDecimal? = null,
+
     var goodsReceiverId: Long? = null,
     var goodsReceiver: String? = null,
     var checkerId: Long? = null,
@@ -48,7 +45,7 @@ data class StockSupplierRequest(
     fun toStockDocument(): StockDocument {
         return StockDocument(
 //            code = this.code,
-//            num = this.num,
+            num = this.num,
             date = this.date,
             storageInId = this.storageInId,
             pharmaTypeId = this.pharmaTypeId,
@@ -63,10 +60,6 @@ data class StockSupplierRequest(
             deliveryPerson = this.deliveryPerson,
             value = this.value,
             paymentValue = this.paymentValue,
-            vatRate = this.vatRate,
-            vatValue = this.vatValue,
-            otherTaxRate = this.otherTaxRate,
-            otherTaxValue = this.otherTaxValue,
             goodsReceiverId = this.goodsReceiverId,
             goodsReceiver = this.goodsReceiver,
             checkerId = this.checkerId,
@@ -84,18 +77,20 @@ data class StockSupplierDetailRequest(
     var pharmaId: Long? = null,
     var pharmaCode: String? = null,
     var pharmaName: String? = null,
-    var pharmaResourceId: Long? = null,
-    var batchNumber: String? = null,
-    var quantity: Long? = null,
-    var requestQuantity: Long? = null,
     var unitId: Long? = null,
+    var pharmaResourceId: Long? = null,
+    var quantity: Long? = null,
+    var batchNumber: String? = null,
+    var expireDate: LocalDate? = null,
     var importNumber: String? = null,
-    var priceTypeId: Long? = null,
-    var priceSell: BigDecimal? = null,
+
+    var registerNumber: String? = null,
+    //Don gia mua
     var pricePurchase: BigDecimal? = null,
-    var totalPurchaseValue: BigDecimal? = null,
+    //Ty le thue
     var vatRate: Double? = null,
-    var vatValue: BigDecimal? = null,
-    var priceCost: BigDecimal? = null,
-    var totalCostValue: BigDecimal? = null,
-)
+
+    //Tỷ lệ thuế suất khác
+    var otherTaxRate: Double? = null,
+
+    )

@@ -42,7 +42,7 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, L
     )
     fun searchPharmaWithRemain(
         search: SearchPharmaWithRemainDTO,
-        pageable: Pageable
+        pageable: Pageable,
     ): Page<StorageStockQuantityProjectionDTO>
 
 
@@ -79,7 +79,7 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, L
     fun findFirstByPharmaIdAndStorageIdAndBatchNumber(
         pharmaId: Long,
         storageId: Long,
-        batchNumber: String
+        batchNumber: String,
     ): StorageStockQuantity?
 
 
@@ -91,4 +91,19 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, L
     """
     )
     fun getTotalQuantityByPharmaIdAndStorageId(pharmaId: Long, storageId: Long): Double
+
+    @Query(
+        """
+        select coalesce(sum(ssq.quantity), 0)
+            from storage_stock_quantity ssq
+            where ssq.pharma_id = :pharmaId
+              and ssq.storage_id = :storageId
+              and ssq.batch_number = :batchNumber
+    """, nativeQuery = true
+    )
+    fun getTotalQuantityByPharmaIdAndStorageIdAndBatchNumber(
+        pharmaId: Long,
+        storageId: Long,
+        batchNumber: String,
+    ): Double
 }

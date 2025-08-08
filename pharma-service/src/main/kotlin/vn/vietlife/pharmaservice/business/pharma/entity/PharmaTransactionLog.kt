@@ -7,7 +7,6 @@ import vn.vietlife.core.constant.pharma.PharmaTransactionLogType
 import vn.vietlife.utils.exception.ErrorCode
 import java.math.BigDecimal
 import java.time.LocalDate
-import java.time.LocalDateTime
 import java.util.*
 
 @Entity
@@ -19,7 +18,7 @@ class PharmaTransactionLog(
     var id: UUID? = null,
     var pharmaId: Long? = null,
     var batchNumber: String? = null,
-    var expireDate: LocalDateTime? = null,
+    var expireDate: LocalDate? = null,
     var receiptId: Long? = null,
     var receiptCode: String? = null,
     var receiptDate: LocalDate? = null,

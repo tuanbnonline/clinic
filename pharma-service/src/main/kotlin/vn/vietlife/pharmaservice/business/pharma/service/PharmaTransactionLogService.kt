@@ -6,6 +6,7 @@ import vn.vietlife.pharmaservice.business.pharma.entity.PharmaTransactionLog
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentDetail
 import vn.vietlife.pharmaservice.business.pharma.repository.PharmaTransactionLogRepository
+import vn.vietlife.pharmaservice.business.stockForecasting.exception.PharmaTransactionLogInvalidException
 
 
 @Service
@@ -13,32 +14,48 @@ class PharmaTransactionLogService(
     private val pharmaTransactionLogRepository: PharmaTransactionLogRepository,
     private val stockQuantityService: StorageStockQuantityService,
 ) {
-    fun saveTransactionLogByDetail(
+    fun saveTransactionLogSupplierByDetail(
         type: PharmaTransactionLogType,
-        stockDocument: StockDocument,
+        stockSupplier: StockDocument,
         detail: StockDocumentDetail,
     ): PharmaTransactionLog {
+        if (detail.pharmaId == null || stockSupplier.storageInId == null || detail.batchNumber == null) {
+            throw PharmaTransactionLogInvalidException(
+                "notValid", "Cannot save transaction log"
+            )
+        }
+
+        val quantityBefore =
+            getQuantityBeforeByPharmaId(detail.pharmaId!!, stockSupplier.storageInId!!, detail.batchNumber!!)
 
         val pharmaTransactionLog = PharmaTransactionLog(
             pharmaId = detail.pharmaId,
             batchNumber = detail.batchNumber,
             expireDate = detail.expireDate,
-//                receiptId=stockDocument.id,
-//                receiptCode=stockDocument.code,
-//                receiptDate=detail.receiptDate,
+            receiptId = stockSupplier.id,
+            receiptCode = stockSupplier.code,
+            receiptDate = stockSupplier.date,
             pricePurchase = detail.pricePurchase,
             priceCost = detail.priceCost,
             type = type,
-            purposeId = stockDocument.purposeId,
-            stockDocumentId = stockDocument.id,
-            stockDocumentCode = stockDocument.code,
-            storageId = stockDocument.storageInId,
-//                quantityBefore=detail.quantityBefore,
-//                quantityTransaction=detail.quantityTransaction,
-//                quantityAfter=detail.quantityAfter,
-            note = stockDocument.textDescription,
+            purposeId = stockSupplier.purposeId,
+            stockDocumentId = stockSupplier.id,
+            stockDocumentCode = stockSupplier.code,
+            storageId = stockSupplier.storageInId,
+            quantityBefore = quantityBefore,
+            quantityTransaction = detail.quantity,
+            quantityAfter = quantityBefore + (detail.quantity ?: 0.0),
+            note = stockSupplier.textDescription,
         )
-        return pharmaTransactionLog
+        return pharmaTransactionLogRepository.save(pharmaTransactionLog)
+    }
+
+    fun getQuantityBeforeByPharmaId(pharmaId: Long, storageId: Long, batchNumber: String): Double {
+        return stockQuantityService.getTotalQuantityByPharmaIdAndStorageIdAndBatchNumber(
+            pharmaId,
+            storageId,
+            batchNumber
+        )
     }
 
 

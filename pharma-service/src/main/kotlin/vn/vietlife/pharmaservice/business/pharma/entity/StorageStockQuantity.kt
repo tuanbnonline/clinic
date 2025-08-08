@@ -4,7 +4,6 @@ import jakarta.persistence.*
 import vn.vietlife.utils.audit.BaseEntity
 import java.math.BigDecimal
 import java.time.LocalDate
-import java.time.LocalDateTime
 
 @Entity
 @Table(name = "storage_stock_quantity")
@@ -21,5 +20,5 @@ class StorageStockQuantity(
     var docRef: Long? = null,
     var docDate: LocalDate? = null,
     var quantity: Double? = null,
-    var expireDate: LocalDateTime? = null,
+    var expireDate: LocalDate? = null,
 ) : BaseEntity()

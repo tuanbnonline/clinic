@@ -5,6 +5,7 @@ import org.modelmapper.ModelMapper
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
+import vn.vietlife.pharmaservice.business.pharma.service.PharmaTransactionLogService
 import vn.vietlife.pharmaservice.business.pharma.service.StorageStockBookingService
 import vn.vietlife.pharmaservice.business.pharma.service.StorageStockQuantityService
 import vn.vietlife.pharmaservice.business.stockForecasting.dto.request.SearchForecastingRequest
@@ -23,6 +24,7 @@ class StockForecastingService(
     private val stockForecastingDetailService: StockForecastingDetailService,
     private val stockQuantityService: StorageStockQuantityService,
     private val storageStockBookingService: StorageStockBookingService,
+    private val pharmaTransactionLogService: PharmaTransactionLogService,
 ) {
     fun createStockForecasting(request: StockForecastingRequest): StockForecasting {
         val stockForecastingEntity = modelMapper.map(request, StockForecasting::class.java)
