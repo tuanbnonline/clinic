@@ -1,6 +1,6 @@
 package vn.vietlife.pharmaservice.business.pharma.dto.response.stockTransfer
 
-import vn.vietlife.pharmaservice.business.constant.StockDocumentStatus
+import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockTransferDetailItemProjection
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 

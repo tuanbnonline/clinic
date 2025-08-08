@@ -1,6 +1,6 @@
 package vn.vietlife.pharmaservice.business.pharma.dto.response.stockDrugDisposal
 
-import vn.vietlife.pharmaservice.business.constant.StockDocumentStatus
+import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDrugDisposalItemProjection
 import vn.vietlife.pharmaservice.business.pharma.entity.StockCouncil
 import java.time.LocalDate

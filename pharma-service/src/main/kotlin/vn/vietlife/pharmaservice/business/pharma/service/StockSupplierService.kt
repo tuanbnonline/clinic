@@ -8,7 +8,7 @@ import org.springframework.stereotype.Service
 import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.StockDocPurpose
 import vn.vietlife.core.constant.pharma.PharmaTransactionLogType
-import vn.vietlife.pharmaservice.business.constant.StockDocumentStatus
+import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import vn.vietlife.pharmaservice.business.constant.StockDocumentType
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockSupplier.SearchStockSupplierRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockSupplier.StockSupplierRequest
@@ -33,7 +33,6 @@ import vn.vietlife.utils.number.plusMC
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
-import kotlin.random.Random
 
 @Service
 @Transactional
@@ -90,9 +89,6 @@ class StockSupplierService(
         }
     }
 
-    private fun generateNum(): String {
-        return "STOCK_SUPPLIER_NUM" + Random.nextInt()
-    }
 
     fun createStockSupplier(request: StockSupplierRequest): StockDocument {
         val stockDocument = request.toStockDocument().apply {
@@ -111,9 +107,32 @@ class StockSupplierService(
     fun updateStockSupplier(id: Long, request: StockSupplierRequest): StockDocument {
         val stockDocument = getById(id).apply {
             date = request.date
+            num = request.num
+            date = request.date
+            pharmaResourceId = request.pharmaResourceId
+            invoiceNum = request.invoiceNum
+            series = request.series
+            primaryStockDocument = request.primaryStockDocument
+            primaryStockDocumentDate = request.primaryStockDocumentDate
+            supplierId = request.supplierId
+            deliveryPersonId = request.deliveryPersonId
+            deliveryPerson = request.deliveryPerson
+
             storageInId = request.storageInId
+            goodsReceiverId = request.goodsReceiverId
+            goodsReceiver = request.goodsReceiver
+            checkerName = request.checkerName
+            checkerId = request.checkerId
+            approverId = request.approverId
+            approverName = request.approverName
+
+            currencyId = request.currencyId
+            paymentMethodId = request.paymentMethodId
+
             pharmaTypeId = request.pharmaTypeId
             note = request.note
+            status = request.status
+
         }
         super.save(stockDocument)
         saveAllStockSupplierItems(stockDocument, request)

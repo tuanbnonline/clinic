@@ -291,7 +291,7 @@ interface StockDocumentRepository : JpaRepository<StockDocument, Long> {
                 or lower(ssg.name) like concat('%',lower(:#{#search.keyword}),'%' )     
                 or lower(sd.goods_receiver) like concat('%',lower(:#{#search.keyword}),'%' )     
             )
-        and  (coalesce(:#{#search.status},null) is null or sd.status = :#{#search.status} )
+        and  (coalesce(:#{#search.status},null) is null or sd.status = cast(:#{#search.status} as stock_document_status ))
         and  (coalesce(:#{#search.isActive},null) is null or sd.is_active = :#{#search.isActive} )
     """, nativeQuery = true
     )

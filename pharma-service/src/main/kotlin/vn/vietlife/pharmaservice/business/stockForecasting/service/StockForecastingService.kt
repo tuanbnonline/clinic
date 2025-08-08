@@ -14,7 +14,10 @@ import vn.vietlife.pharmaservice.business.stockForecasting.dto.response.*
 import vn.vietlife.pharmaservice.business.stockForecasting.entity.StockForecasting
 import vn.vietlife.pharmaservice.business.stockForecasting.exception.StockForecastingNotFoundException
 import vn.vietlife.pharmaservice.business.stockForecasting.repository.StockForecastingRepository
-import kotlin.random.Random
+import vn.vietlife.utils.RequestUtils
+import vn.vietlife.utils.jpa.JpaUtils
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 
 @Service
 @Transactional
@@ -25,6 +28,8 @@ class StockForecastingService(
     private val stockQuantityService: StorageStockQuantityService,
     private val storageStockBookingService: StorageStockBookingService,
     private val pharmaTransactionLogService: PharmaTransactionLogService,
+    private val requestUtils: RequestUtils,
+    private val jpaUtils: JpaUtils,
 ) {
     fun createStockForecasting(request: StockForecastingRequest): StockForecasting {
         val stockForecastingEntity = modelMapper.map(request, StockForecasting::class.java)
@@ -87,7 +92,14 @@ class StockForecastingService(
     }
 
     private fun generateCodeStockForecasting(): String {
-        return "STOCK" + Random.nextInt()
+        val now = LocalDate.now()
+        val siteCode = requestUtils.getSiteId()?.let { jpaUtils.getSiteById(it) }?.code
+        val dateCode = now.format(DateTimeFormatter.ofPattern("yyMMdd"))
+        val fixCode = "DT"
+        val seq: Long? = jpaUtils.getCurrentSeqByTableName("stock_forecasting")
+        return "${fixCode}.${siteCode}.${dateCode}${seq}".also {
+            jpaUtils.increaseSeqByTableName("stock_forecasting")
+        }
     }
 
     fun getDistributedPharma(id: Long, storageOutId: Long): StockForecastingDistributedPharmaResponse {

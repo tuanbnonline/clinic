@@ -1,4 +1,4 @@
-package vn.vietlife.pharmaservice.business.constant
+package vn.vietlife.core.constant.pharma
 
 
 enum class StockDocumentStatus {
