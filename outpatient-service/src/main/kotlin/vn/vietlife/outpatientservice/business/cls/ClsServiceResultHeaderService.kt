@@ -1,0 +1,58 @@
+package vn.vietlife.outpatientservice.business.cls
+
+import org.springframework.data.domain.Pageable
+import org.springframework.stereotype.Service
+import vn.vietlife.outpatientservice.business.cls.entity.ServiceResultHeader
+import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.OtherTestResultSearch
+import vn.vietlife.outpatientservice.business.register.service.SeqGenerateTableService
+import vn.vietlife.utils.exception.NotFoundException
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+
+
+@Service
+class ClsServiceResultHeaderService(
+    private val seqGenerateTableService: SeqGenerateTableService,
+    private val clsServiceResultHeaderRepository: ClsServiceResultHeaderRepository
+) {
+    fun findFirstByRegisterOrderNumber(registerOrderNumber: String): ServiceResultHeader {
+        return clsServiceResultHeaderRepository.findFirstByRegisterOrderNumber(registerOrderNumber).orElseThrow {
+            NotFoundException("RadiologyServiceResult.notFound", "RadiologyServiceResult.notFound")
+        }
+    }
+
+    fun findAllByRegisterOrderId(registerOrderId: Long): List<ServiceResultHeader> {
+        return clsServiceResultHeaderRepository.findAllByRegisterOrderId(registerOrderId)
+    }
+
+    fun getNextCode(): String {
+        val seq = seqGenerateTableService.getByTableClass(ServiceResultHeader::class.java)
+        val current = seq.currentSeq
+        seqGenerateTableService.saveSeqGenerateTable(seq.apply { currentSeq++ })
+        val date = LocalDate.now().format(DateTimeFormatter.ofPattern("yyMMdd"))
+        return "$date-${current.toString().padStart(5, '0')}"
+    }
+
+    fun save(serviceResultHeader: ServiceResultHeader): ServiceResultHeader {
+        serviceResultHeader.code = getNextCode()
+        return clsServiceResultHeaderRepository.save(serviceResultHeader)
+    }
+
+    fun saveAll(entities: List<ServiceResultHeader>): List<ServiceResultHeader> {
+        entities.forEach {
+            it.code = getNextCode()
+        }
+        return clsServiceResultHeaderRepository.saveAll(entities)
+    }
+
+
+    fun findById(resultHeaderId: Long): ServiceResultHeader {
+        return clsServiceResultHeaderRepository.findById(resultHeaderId).orElseThrow {
+            NotFoundException(
+                "serviceResultHeader.notFound",
+                "serviceResultHeader.notFound",
+            )
+        }
+    }
+
+}

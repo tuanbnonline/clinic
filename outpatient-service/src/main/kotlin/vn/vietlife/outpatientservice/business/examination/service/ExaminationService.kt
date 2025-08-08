@@ -104,7 +104,7 @@ class ExaminationService(
                     regNum = register.code!!
                     typePriceId = register.registerType!!
                     quantity = 1
-                    status = RegisterServiceEntity.RegisterServiceStatus.IN_PROGRESS
+                    status = RegisterServiceEntity.RegisterServiceStatus.PENDING_PAYMENT
                     registerOrderId = registerOrders.find { order -> it.serviceGroupId == order.serviceGroupId }?.id
 
                     //TODO: get user logged in

@@ -26,10 +26,8 @@ class StockForecastingService(
 ) {
     fun createStockForecasting(request: StockForecastingRequest): StockForecasting {
         val stockForecastingEntity = modelMapper.map(request, StockForecasting::class.java)
-            .apply {
-                code = generateCodeStockForecasting()
-            }
             .run {
+                code = generateCodeStockForecasting()
                 stockForecastingRepository.save(this)
             }
         stockForecastingDetailService.saveAllDetails(stockForecastingEntity.id!!, request.stockForecastingDetails)
@@ -58,6 +56,10 @@ class StockForecastingService(
     fun getById(id: Long): StockForecasting {
         return stockForecastingRepository.findFirstByIdAndIsDeleted(id)
             ?: throw StockForecastingNotFoundException("notFound", "Không tìm thấy phiếu dự trù")
+    }
+
+    fun getAllByIds(ids: MutableList<Long>): List<StockForecasting> {
+        return stockForecastingRepository.findByIdInAndIsDeletedFalse(ids)
     }
 
     fun getByIdDetail(id: Long): StockForecastingResponse {
@@ -136,5 +138,9 @@ class StockForecastingService(
         }
         rs.details = details
         return rs
+    }
+
+    fun getAllByDocRefId(forecastTotalId: Long, ids: MutableList<Long>): List<StockForecasting> {
+        return stockForecastingRepository.findByDocRefAndIdNotInAndIsDeletedFalse(forecastTotalId, ids)
     }
 }

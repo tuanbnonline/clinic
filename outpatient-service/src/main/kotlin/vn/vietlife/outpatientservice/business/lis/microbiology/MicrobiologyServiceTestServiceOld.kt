@@ -11,9 +11,9 @@
 //import vn.vietlife.outpatientservice.business.event.MicrobiologyPrescribedServiceEvent
 //import vn.vietlife.outpatientservice.business.event.RegisterOrderExecutedEvent
 //import vn.vietlife.outpatientservice.business.event.RegisterServiceExecutedEvent
-//import vn.vietlife.outpatientservice.business.lis.LisServiceResultHeaderService
+//import vn.vietlife.outpatientservice.business.cls.entity.LisServiceResultHeaderService
 //import vn.vietlife.outpatientservice.business.lis.LisSpecimenService
-//import vn.vietlife.outpatientservice.business.lis.entity.ClsServiceResultHeaderStatus
+//import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderStatus
 //import vn.vietlife.outpatientservice.business.lis.entity.ServiceResultTestStatus
 //import vn.vietlife.outpatientservice.business.lis.entity.ServiceTestResult
 //import vn.vietlife.outpatientservice.business.lis.entity.microbiology.*

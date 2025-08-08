@@ -22,8 +22,8 @@ class LisSpecimenService(
     }
 
     fun getNextSid(): String {
-        val seq = seqGenerateTableService.getByTableRegisterOrder()
-        val current = seq.currentSeq;
+        val seq = seqGenerateTableService.getByTableName("sid")
+        val current = seq.currentSeq
         seqGenerateTableService.saveSeqGenerateTable(seq.apply { currentSeq++ })
         val date = LocalDate.now().format(DateTimeFormatter.ofPattern("yyMMdd"))
         return "$date-${current.toString().padStart(5, '0')}"

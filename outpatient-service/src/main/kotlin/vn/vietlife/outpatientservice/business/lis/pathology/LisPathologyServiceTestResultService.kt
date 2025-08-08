@@ -8,12 +8,12 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.core.constant.ServiceGroupCode
+import vn.vietlife.outpatientservice.business.cls.ClsServiceResultHeaderService
 import vn.vietlife.outpatientservice.business.event.PathologyPrescribedServiceEvent
 import vn.vietlife.outpatientservice.business.event.RegisterOrderExecutedEvent
 import vn.vietlife.outpatientservice.business.event.RegisterServiceExecutedEvent
-import vn.vietlife.outpatientservice.business.lis.LisServiceResultHeaderService
 import vn.vietlife.outpatientservice.business.lis.LisSpecimenService
-import vn.vietlife.outpatientservice.business.lis.entity.ClsServiceResultHeaderStatus
+import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderStatus
 import vn.vietlife.outpatientservice.business.lis.entity.PathologyServiceTestResult
 import vn.vietlife.outpatientservice.business.lis.entity.ServiceResultTestStatus
 import vn.vietlife.outpatientservice.business.register.exception.ServiceResultHeaderNotFoundException
@@ -27,7 +27,7 @@ import java.time.LocalDateTime
 @Service
 class LisPathologyServiceTestResultService(
     val lisSpecimenService: LisSpecimenService,
-    val lisServiceResultHeaderService: LisServiceResultHeaderService,
+    val clsServiceResultHeaderService: ClsServiceResultHeaderService,
     val lisPathologyServiceTestResultRepository: LisPathologyServiceTestResultRepository,
     val modelMapper: ModelMapper,
     private val adminClient: AdminClient,
@@ -46,7 +46,7 @@ class LisPathologyServiceTestResultService(
     }
 
     fun validationByRegisterOrderNumber(registerOrderNumber: String) {
-        val serviceResultHeader = lisServiceResultHeaderService.findByRegisterOrderNumber(
+        val serviceResultHeader = clsServiceResultHeaderService.findFirstByRegisterOrderNumber(
             registerOrderNumber
         )
         val serviceGroupCode = adminClient.getServiceGroupById(serviceResultHeader.serviceGroupId!!).run {
@@ -85,7 +85,7 @@ class LisPathologyServiceTestResultService(
         validationByServiceId(serviceId)
 
         val serviceResultHeader =
-            lisServiceResultHeaderService.findByRegisterOrderNumber(registerOrderNumber)
+            clsServiceResultHeaderService.findFirstByRegisterOrderNumber(registerOrderNumber)
         val dto = modelMapper.map(serviceResultHeader, LisPathologyServiceTestResultResponse::class.java)
 
         val specimen = lisSpecimenService.findByRegisterOrderId(serviceResultHeader.registerOrderId!!)
@@ -93,7 +93,7 @@ class LisPathologyServiceTestResultService(
         modelMapper.map(specimen, dto)
 
         val serviceTestResult =
-            lisPathologyServiceTestResultRepository.findByServiceHeaderIdAndServiceId(
+            lisPathologyServiceTestResultRepository.findByResultHeaderIdAndServiceId(
                 serviceResultHeader.id!!,
                 serviceId
             ).orElseThrow {
@@ -114,12 +114,12 @@ class LisPathologyServiceTestResultService(
     ): LisPathologyServiceTestResultResponse {
         validationByRegisterOrderNumber(registerOrderNumber)
         validationByServiceId(serviceId)
-        val serviceResultHeader = lisServiceResultHeaderService.findByRegisterOrderNumber(
+        val serviceResultHeader = clsServiceResultHeaderService.findFirstByRegisterOrderNumber(
             registerOrderNumber
         )
         modelMapper.map(param, serviceResultHeader)
         val serviceTestResult =
-            lisPathologyServiceTestResultRepository.findByServiceHeaderIdAndServiceId(
+            lisPathologyServiceTestResultRepository.findByResultHeaderIdAndServiceId(
                 serviceResultHeader.id!!,
                 serviceId
             )
@@ -139,11 +139,11 @@ class LisPathologyServiceTestResultService(
     fun confirmResult(registerOrderNumber: String, serviceId: Long): LisPathologyServiceTestResultResponse {
         validationByRegisterOrderNumber(registerOrderNumber)
         validationByServiceId(serviceId)
-        val serviceResultHeader = lisServiceResultHeaderService.findByRegisterOrderNumber(
+        val serviceResultHeader = clsServiceResultHeaderService.findFirstByRegisterOrderNumber(
             registerOrderNumber
         )
         serviceResultHeader.status = ClsServiceResultHeaderStatus.CONFIRMED
-        val serviceTestResult = lisPathologyServiceTestResultRepository.findAllByServiceHeaderIdAndServiceId(
+        val serviceTestResult = lisPathologyServiceTestResultRepository.findAllByResultHeaderIdAndServiceId(
             serviceResultHeader.id!!,
             serviceId
         ).orElseThrow {
@@ -158,10 +158,10 @@ class LisPathologyServiceTestResultService(
     fun deliveryResult(registerOrderNumber: String) {
         validationByRegisterOrderNumber(registerOrderNumber)
 
-        val serviceResultHeader = lisServiceResultHeaderService.findByRegisterOrderNumber(
+        val serviceResultHeader = clsServiceResultHeaderService.findFirstByRegisterOrderNumber(
             registerOrderNumber
         )
-        val allConfirmed = lisPathologyServiceTestResultRepository.findAllByServiceHeaderId(serviceResultHeader.id!!)
+        val allConfirmed = lisPathologyServiceTestResultRepository.findAllByResultHeaderId(serviceResultHeader.id!!)
             .all { it.status == ServiceResultTestStatus.CONFIRM }
         if (!allConfirmed) {
             throw OperationException("service.allConfirmed", "All service of register not confirmed")

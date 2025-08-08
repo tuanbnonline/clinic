@@ -7,15 +7,15 @@ import java.util.*
 
 @Repository
 interface LisPathologyServiceTestResultRepository : JpaRepository<PathologyServiceTestResult, Long> {
-    fun findByServiceHeaderIdAndServiceId(
-        serviceHeaderId: Long,
+    fun findByResultHeaderIdAndServiceId(
+        resultHeaderId: Long,
         serviceId: Long
     ): Optional<PathologyServiceTestResult>
 
-    fun findAllByServiceHeaderId(serviceHeaderId: Long): List<PathologyServiceTestResult>
+    fun findAllByResultHeaderId(resultHeaderId: Long): List<PathologyServiceTestResult>
 
-    fun findAllByServiceHeaderIdAndServiceId(
-        serviceHeaderId: Long,
+    fun findAllByResultHeaderIdAndServiceId(
+        resultHeaderId: Long,
         serviceId: Long
     ): Optional<PathologyServiceTestResult>
 }

@@ -16,7 +16,7 @@ class StockForecastingDetailService(
 ) {
     fun saveAllDetails(
         stockForecastingId: Long,
-        details: List<StockForecastingDetailRequest>
+        details: List<StockForecastingDetailRequest>,
     ): List<StockForecastingDetail> {
         return details.map {
             modelMapper.map(it, StockForecastingDetail::class.java).apply {
@@ -25,7 +25,10 @@ class StockForecastingDetailService(
         }.run {
             stockForecastingDetailRepository.saveAll(this)
         }.also {
-            stockForecastingDetailRepository.deleteByIdNotIn(it.mapNotNull { item -> item.id })
+            stockForecastingDetailRepository.deleteByIdNotInAndStockForecastingId(
+                (it.mapNotNull { item -> item.id }),
+                stockForecastingId
+            )
         }
     }
 

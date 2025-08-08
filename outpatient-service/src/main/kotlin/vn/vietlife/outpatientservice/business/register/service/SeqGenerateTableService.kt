@@ -1,6 +1,7 @@
 package vn.vietlife.outpatientservice.business.register.service
 
 import jakarta.annotation.PostConstruct
+import jakarta.persistence.Table
 import org.springframework.stereotype.Service
 import vn.vietlife.outpatientservice.business.register.entity.SeqGenerateTableEntity
 import vn.vietlife.outpatientservice.business.register.repository.SeqGenerateTableRepository
@@ -16,6 +17,12 @@ class SeqGenerateTableService(
         return seqGenerateTableRepository.findFirstByTableName(tableName)
             ?: throw Exception("table name notfound")
     }
+
+    fun getByTableClass(clazz: Class<*>): SeqGenerateTableEntity {
+        val tableName = clazz.getAnnotation(Table::class.java)?.name
+        return getByTableName(tableName!!)
+    }
+
 
     fun getByTableRegister(): SeqGenerateTableEntity {
         return getByTableName("register")
@@ -37,9 +44,6 @@ class SeqGenerateTableService(
         return getByTableName("hms_register_order")
     }
 
-    fun getByClsSpecimenSid(): SeqGenerateTableEntity {
-        return getByTableName("cls_specimen_sid_seq")
-    }
 
     fun saveSeqGenerateTable(seqGenerateTableEntity: SeqGenerateTableEntity): SeqGenerateTableEntity {
         return seqGenerateTableRepository.save(seqGenerateTableEntity)

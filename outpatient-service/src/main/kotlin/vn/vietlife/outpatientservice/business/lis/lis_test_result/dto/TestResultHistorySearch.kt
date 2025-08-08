@@ -30,5 +30,4 @@ interface TestResultHistorySearchResponse {
     var collectedAt: LocalDateTime?
     var signedBy: Long?
     var signedName: String?
-    var isOutService: Boolean?
 }
