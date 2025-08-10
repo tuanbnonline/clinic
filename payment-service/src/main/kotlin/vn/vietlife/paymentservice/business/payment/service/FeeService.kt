@@ -1,19 +1,12 @@
 package vn.vietlife.paymentservice.business.payment.service
 
-import com.deepoove.poi.XWPFTemplate
-import com.deepoove.poi.data.RowRenderData
-import com.deepoove.poi.data.Rows
-import com.deepoove.poi.data.TableRenderData
-import com.deepoove.poi.plugin.table.LoopRowTableRenderPolicy
-import com.deepoove.poi.policy.TableRenderPolicy
-import org.apache.poi.ss.usermodel.CellStyle
-import org.apache.poi.ss.usermodel.HorizontalAlignment
-import org.apache.poi.ss.usermodel.VerticalAlignment
+import org.apache.poi.ss.usermodel.*
+import org.apache.poi.ss.util.CellRangeAddress
 import org.apache.poi.xssf.usermodel.XSSFCellStyle
 import org.apache.poi.xssf.usermodel.XSSFWorkbook
-import org.apache.poi.xwpf.usermodel.XWPFTable
 import org.modelmapper.ModelMapper
 import org.slf4j.LoggerFactory
+import org.springframework.boot.context.properties.bind.Bindable.mapOf
 import org.springframework.core.io.ClassPathResource
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
@@ -35,37 +28,32 @@ import vn.vietlife.utils.constant.FeeStatus
 import vn.vietlife.utils.feign.CustomerClient
 import vn.vietlife.utils.feign.OutpatientClient
 import vn.vietlife.utils.feign.dto.response.feign.RegisterServiceFeignResponse
-import vn.vietlife.`word-utils`.StringUtils
-import vn.vietlife.`word-utils`.WordUtils
 import java.io.ByteArrayOutputStream
-import java.io.FileInputStream
-import java.io.FileOutputStream
-import java.io.IOException
 import java.math.BigDecimal
-import java.text.DecimalFormat
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 import java.util.*
 
 
 @Service
 class FeeService(
-    private val feeRepository: FeeRepository,
-    private val feeDetailRepository: FeeDetailRepository,
-    private val outpatientClient: OutpatientClient,
-    private val modelMapper: ModelMapper,
-    private val hmsFeeGenerateSeqService: HmsFeeGenerateSeqService,
-    private val customerClient: CustomerClient,
-    private val requestUtils: RequestUtils,
-    private val feeDiscountRepository: FeeDiscountRepository,
+        private val feeRepository: FeeRepository,
+        private val feeDetailRepository: FeeDetailRepository,
+        private val outpatientClient: OutpatientClient,
+        private val modelMapper: ModelMapper,
+        private val hmsFeeGenerateSeqService: HmsFeeGenerateSeqService,
+        private val customerClient: CustomerClient,
+        private val requestUtils: RequestUtils,
+        private val feeDiscountRepository: FeeDiscountRepository,
 ) {
 
     val logger = LoggerFactory.getLogger(this::class.java)
 
     fun getLstRSByRegisterId(
-        registerId: Long,
-        statusPayment: Boolean,
-        pageable: Pageable
+            registerId: Long,
+            statusPayment: Boolean,
+            pageable: Pageable
     ): Page<RegisterServiceResponse> {
         return feeRepository.getLstRSForPayment(registerId, statusPayment, pageable)
     }
@@ -79,7 +67,7 @@ class FeeService(
             if (request != null) {
                 val register = request.feeModel?.registerId?.let { feeRepository.findRegisterById(it) }
                 val discount =
-                    request.feeModel?.discountId?.let { feeDiscountRepository.getDiscountRefByDiscountId(it) }
+                        request.feeModel?.discountId?.let { feeDiscountRepository.getDiscountRefByDiscountId(it) }
                 val hmsFee = Fee().apply {
                     id = null
                     siteId = requestUtils.getSiteId()
@@ -179,18 +167,18 @@ class FeeService(
                             feePriceSubCash = null //Đơn giá hỗ trợ chi trả (Sau khi đã tính % hỗ trợ theo đầu thẻ)
                             feePriceCash = null //Đơn giá thanh toán = đơn giá doanh thu - đơn giá hỗ trợ chi trả
                             feeTotalRevenue = BigDecimal(dto.quantity ?: 0)
-                                .multiply(dto.price ?: BigDecimal.ZERO)
+                                    .multiply(dto.price ?: BigDecimal.ZERO)
                             feeDiscount = dto.discount
                             feeTotalAmount = dto.costAfter
                             feeInsuranceAmount = null //Tiền được bảo lãnh viện phí (Bảo hiểm tư nhân)
                             feeTotalPaid = dto.costAfter //chưa có logic bảo lãnh -Tiền được bảo lãnh viện phí
                             feePaid = request.feeModel.patientPay
                             feeOutstandingAmount = (dto.costAfter ?: BigDecimal.ZERO)
-                                .subtract(request.feeModel.patientPay ?: BigDecimal.ZERO)
-                                .coerceAtLeast(BigDecimal.ZERO) //Số tiền còn phải thanh toán
+                                    .subtract(request.feeModel.patientPay ?: BigDecimal.ZERO)
+                                    .coerceAtLeast(BigDecimal.ZERO) //Số tiền còn phải thanh toán
                             feeStatus = 1 //trạng thái xuất hóa đơn, 0: chưa - 1: đã
                             feeRefDoc =
-                                request.feeModel.discountId //tham chiếu: trường hợp dịch vụ bị hủy thì tham chiếu là id phiếu hủy, trường hợp là miễn giảm thì là id miễn giảm, trường hợp giảm xong hủy thì id cuối cùng là id hủy.
+                                    request.feeModel.discountId //tham chiếu: trường hợp dịch vụ bị hủy thì tham chiếu là id phiếu hủy, trường hợp là miễn giảm thì là id miễn giảm, trường hợp giảm xong hủy thì id cuối cùng là id hủy.
                             usageStatus = 0 //trạng thái thực hiện dịch vụ: 0: chưa thực hiện, 1 : Đã thực hiện
                         }
                     }
@@ -220,8 +208,8 @@ class FeeService(
     }
 
     fun searchTransactionHistory(
-        search: TransactionHistorySearchModel?,
-        pageable: Pageable
+            search: TransactionHistorySearchModel?,
+            pageable: Pageable
     ): Page<FeeResponseSearchDataModel> {
         return feeRepository.searchTransactionHistory(search, pageable)
     }
@@ -247,8 +235,8 @@ class FeeService(
     }
 
     fun searchFeeComplete(
-        search: RegisterCompletePaymentSearchModel?,
-        pageable: Pageable
+            search: RegisterCompletePaymentSearchModel?,
+            pageable: Pageable
     ): Page<RegisterCompletePaymentSearchDataModel> {
         return feeRepository.searchFeeComplete(search, pageable)
     }
@@ -367,23 +355,23 @@ class FeeService(
                     feeCurrencyExcRate = null
                     quantity = null
                     feePriceBase =
-                        null //đơn giá doanh thu (đơn giá lý thuyết theo bảng giá hoặc theo gói ...): nếu is_combo =1: lấy đơn giá từ bảng giá gói
+                            null //đơn giá doanh thu (đơn giá lý thuyết theo bảng giá hoặc theo gói ...): nếu is_combo =1: lấy đơn giá từ bảng giá gói
                     feePriceSub = null //Đơn giá hỗ trợ (đơn giá theo BHYT nếu có)
                     feePriceSubCash = null //Đơn giá hỗ trợ chi trả (Sau khi đã tính % hỗ trợ theo đầu thẻ)
                     feePriceCash = null //Đơn giá thanh toán = đơn giá doanh thu - đơn giá hỗ trợ chi trả
                     feeTotalRevenue =
-                        null //Tiền theo doanh thu (thuần theo đơn giá doanh thu) = đơn giá doanh thu x số lượng
+                            null //Tiền theo doanh thu (thuần theo đơn giá doanh thu) = đơn giá doanh thu x số lượng
                     feeDiscount = null
                     feeTotalAmount = null
                     feeInsuranceAmount = null //Tiền được bảo lãnh viện phí (Bảo hiểm tư nhân)
                     feeTotalPaid =
-                        request.feeModel?.moneyPay //tiền bệnh nhân phải thanh toán = tiền thực thu - Tiền được bảo lãnh viện phí
+                            request.feeModel?.moneyPay //tiền bệnh nhân phải thanh toán = tiền thực thu - Tiền được bảo lãnh viện phí
                     feePaid =
-                        request.feeModel?.patientPay //Tiền bệnh nhân đã thanh toán (Là số tiền thu ngân nhập trên giao diện hoặc do BN quét mã CK lưu xuống)
+                            request.feeModel?.patientPay //Tiền bệnh nhân đã thanh toán (Là số tiền thu ngân nhập trên giao diện hoặc do BN quét mã CK lưu xuống)
                     feeOutstandingAmount = request.feeModel?.remaining //Số tiền còn phải thanh toán
                     feeStatus = 1 //trạng thái xuất hóa đơn, 0: chưa - 1: đã
                     feeRefDoc =
-                        null //tham chiếu: trường hợp dịch vụ bị hủy thì tham chiếu là id phiếu hủy, trường hợp là miễn giảm thì là id miễn giảm, trường hợp giảm xong hủy thì id cuối cùng là id hủy.
+                            null //tham chiếu: trường hợp dịch vụ bị hủy thì tham chiếu là id phiếu hủy, trường hợp là miễn giảm thì là id miễn giảm, trường hợp giảm xong hủy thì id cuối cùng là id hủy.
                     usageStatus = 0 //trạng thái thực hiện dịch vụ: 0: chưa thực hiện, 1 : Đã thực hiện
                 }
 
@@ -408,187 +396,251 @@ class FeeService(
         return feeRepository.getAllPaymentByPatientId(patientId, pageable)
     }
 
-//    fun exportInvoiceWord(patientId: Long, registerId: Long?): ByteArray {
-//        val siteId = requestUtils.getSiteId()
-//
-//        val interfaceDataPaymentGeneral = feeRepository.getDataPaymentGeneralExport(patientId, registerId, siteId)
-//        val paymentGeneralData = PaymentGeneralExportData(
-//            feeNumber = interfaceDataPaymentGeneral.feeNumber,
-//            feeId = interfaceDataPaymentGeneral.feeId,
-//            patientCode = interfaceDataPaymentGeneral.patientCode,
-//            registerCode = interfaceDataPaymentGeneral.registerCode,
-//            customerName = interfaceDataPaymentGeneral.customerName,
-//            gender = interfaceDataPaymentGeneral.gender,
-//            age = interfaceDataPaymentGeneral.age,
-//            fullAddress = interfaceDataPaymentGeneral.fullAddress,
-//            siteName = interfaceDataPaymentGeneral.siteName,
-//            siteAddress = interfaceDataPaymentGeneral.siteAddress,
-//            sitePhone = interfaceDataPaymentGeneral.sitePhone,
-//            siteEmail = interfaceDataPaymentGeneral.siteEmail,
-//            siteFax = interfaceDataPaymentGeneral.siteFax,
-//            feePaymentTotal = interfaceDataPaymentGeneral.feePaymentTotal,
-//            feePayment = interfaceDataPaymentGeneral.feePayment,
-//        )
-//
-//        val lstService = feeRepository.getServicePaid(paymentGeneralData.feeId)
-//
-//        // Tạo cấu trúc dữ liệu cho nested loop
-////        val groupedList = lstService
-////            .groupBy { it.serviceGroupId to it.serviceGroupName }
-////            .map { (group, items) ->
-////                FeeDetailExportGroupRes(
-////                    serviceGroupName = group.second,
-////                    details = items.mapIndexed { index, service ->
-////                        FeeDetailExportResponse(
-////                            stt = index + 1,
-////                            sName = service.serviceName,
-////                            pri = service.price ?: BigDecimal.ZERO,
-////                            tity = service.quantity ?: 0,
-////                            money = service.intoMoney ?: BigDecimal.ZERO,
-////                            note = service.note ?: ""
-////                        )
-////                    }
-////                )
-////            }
-//
-//        val groupedList = lstService.map { items ->
-//            FeeDetailExportResponse(
-//                stt = 1,
-//                sName = items.serviceName,
-//                pri = items.price ?: BigDecimal.ZERO,
-//                tity = items.quantity ?: 0,
-//                money = items.intoMoney ?: BigDecimal.ZERO,
-//                note = items.note ?: ""
-//            )
-//        }
-//
-//        val templatePath = "Hoadonthutien.docx"
-//        val data: MutableMap<String, Any?> = HashMap()
-//
-//        // Thêm thông tin chung
-//        data["general"] = paymentGeneralData
-//
-//        // Thêm danh sách nhóm dịch vụ (cho vòng lặp ngoài)
-//        data["d"] = groupedList
-//
-//        // Cấu hình render policy cho nested table
-//        val renderPolicies = mapOf(
-//            arrayOf("d") to LoopRowTableRenderPolicy(),
-////            arrayOf("d.details") to LoopRowTableRenderPolicy()
-//        )
-//
-//        println("Grouped data:")
-////        groupedList.forEach { group ->
-////            println("Group: ${group.serviceGroupName}")
-////            group.details.forEach { detail ->
-////                println("  ${detail.stt} | ${detail.sName} | ${detail.pri} | ${detail.tity} | ${detail.money} | ${detail.note}")
-////            }
-////        }
-//
-//        return WordUtils.exportWord(templatePath, data, renderPolicies)
-//    }
-
-
     fun exportInvoice(patientId: Long, registerId: Long?): ByteArray {
         val siteId = requestUtils.getSiteId()
 
         val interfaceDataPaymentGeneral = feeRepository.getDataPaymentGeneralExport(patientId, registerId, siteId)
         val paymentGeneralData = PaymentGeneralExportData(
-            feeNumber = interfaceDataPaymentGeneral.feeNumber,
-            feeId = interfaceDataPaymentGeneral.feeId,
-            patientCode = interfaceDataPaymentGeneral.patientCode,
-            registerCode = interfaceDataPaymentGeneral.registerCode,
-            customerName = interfaceDataPaymentGeneral.customerName,
-            gender = interfaceDataPaymentGeneral.gender,
-            age = interfaceDataPaymentGeneral.age,
-            fullAddress = interfaceDataPaymentGeneral.fullAddress,
-            siteName = interfaceDataPaymentGeneral.siteName,
-            siteAddress = interfaceDataPaymentGeneral.siteAddress,
-            sitePhone = interfaceDataPaymentGeneral.sitePhone,
-            siteEmail = interfaceDataPaymentGeneral.siteEmail,
-            siteFax = interfaceDataPaymentGeneral.siteFax,
-            feePaymentTotal = interfaceDataPaymentGeneral.feePaymentTotal,
-            feePayment = interfaceDataPaymentGeneral.feePayment,
-            patientPay = interfaceDataPaymentGeneral.patientPay,
-            patientLeftover = interfaceDataPaymentGeneral.patientLeftover,
+                feeNumber = interfaceDataPaymentGeneral.feeNumber,
+                feeId = interfaceDataPaymentGeneral.feeId,
+                patientCode = interfaceDataPaymentGeneral.patientCode,
+                registerCode = interfaceDataPaymentGeneral.registerCode,
+                customerName = interfaceDataPaymentGeneral.customerName,
+                gender = interfaceDataPaymentGeneral.gender,
+                age = interfaceDataPaymentGeneral.age,
+                fullAddress = interfaceDataPaymentGeneral.fullAddress,
+                siteName = interfaceDataPaymentGeneral.siteName,
+                siteAddress = interfaceDataPaymentGeneral.siteAddress,
+                sitePhone = interfaceDataPaymentGeneral.sitePhone,
+                siteEmail = interfaceDataPaymentGeneral.siteEmail,
+                siteFax = interfaceDataPaymentGeneral.siteFax,
+                feePaymentTotal = interfaceDataPaymentGeneral.feePaymentTotal,
+                feePayment = interfaceDataPaymentGeneral.feePayment,
+                patientPay = interfaceDataPaymentGeneral.patientPay,
+                patientLeftover = interfaceDataPaymentGeneral.patientLeftover,
+                feeDate = LocalDate.now()
         )
 
         val lstService = feeRepository.getServicePaid(paymentGeneralData.feeId)
 
         val groupedList = lstService
-            .groupBy { it.serviceGroupId to it.serviceGroupName }
-            .map { (group, items) ->
-                FeeDetailExportGroupRes(
-                    serviceGroupName = group.second ?: "Khác",
-                    details = items.mapIndexed { index, service ->
-                        FeeDetailExportResponse(
-                            stt = index + 1,
-                            sName = service.serviceName,
-                            pri = service.price ?: BigDecimal.ZERO,
-                            tity = service.quantity ?: 0,
-                            money = service.intoMoney ?: BigDecimal.ZERO,
-                            note = service.note ?: ""
-                        )
-                    }
-                )
-            }
-
-        val resource = ClassPathResource("template/Hoadonthutien.xlsx")
-        resource.inputStream.use { inputStream ->
-            val workbook = XSSFWorkbook(inputStream)
-            val sheet = workbook.getSheet("Invoice") ?: workbook.getSheetAt(0)
-
-            var rowIndex = 10
-
-            // Style
-            val styleCurrency = workbook.createCellStyle().apply {
-                dataFormat = workbook.createDataFormat().getFormat("#,##0")
-            }
-            val styleNumber = workbook.createCellStyle().apply {
-                dataFormat = workbook.createDataFormat().getFormat("#,##0")
-            }
-
-            // Ghi thông tin chung
-            sheet.getRow(3)?.getCell(1)?.setCellValue(paymentGeneralData.patientCode)
-            sheet.getRow(4)?.getCell(1)?.setCellValue(paymentGeneralData.customerName)
-            sheet.getRow(5)?.getCell(1)?.setCellValue(paymentGeneralData.siteName)
-            sheet.getRow(6)?.getCell(1)?.setCellValue(paymentGeneralData.siteAddress)
-
-            // Ghi theo nhóm
-            groupedList.forEach { group ->
-                val groupRow = sheet.createRow(rowIndex++)
-                groupRow.createCell(0).setCellValue("Nhóm dịch vụ: ${group.serviceGroupName}")
-
-                group.details.forEach { item ->
-                    val row = sheet.createRow(rowIndex++)
-                    row.createCell(0).setCellValue(item.stt.toString())
-                    row.createCell(1).setCellValue(item.sName)
-                    row.createCell(2).setCellValue(item.pri.toString())
-                    row.createCell(3).setCellValue(item.tity.toString())
-                    row.createCell(4).setCellValue(item.money.toString())
-                    row.createCell(5).setCellValue(item.note)
+                .groupBy { it.serviceGroupId to it.serviceGroupName }
+                .map { (group, items) ->
+                    FeeDetailExportGroupRes(
+                            serviceGroupName = group.second ?: "Khác",
+                            details = items.map { service ->
+                                FeeDetailExportResponse(
+                                        stt = null,
+                                        sName = service.serviceName,
+                                        pri = service.price ?: BigDecimal.ZERO,
+                                        tity = service.quantity ?: 0,
+                                        money = service.intoMoney ?: BigDecimal.ZERO,
+                                        note = service.note ?: ""
+                                )
+                            }
+                    )
                 }
 
-                rowIndex++
+        val resource = ClassPathResource("template/Hoadonthutien.xlsx")
+        val workbook = XSSFWorkbook(resource.inputStream)
+        val sheet = workbook.getSheetAt(0)
+        val dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
+
+        // Map dữ liệu chung
+        val dataMap = mapOf(
+                "general.feeNumber" to (paymentGeneralData.feeNumber ?: ""),
+                "general.patientCode" to (paymentGeneralData.patientCode ?: ""),
+                "general.registerCode" to (paymentGeneralData.registerCode ?: ""),
+                "general.customerName" to (paymentGeneralData.customerName ?: ""),
+                "general.gender" to (paymentGeneralData.gender ?: ""),
+                "general.age" to (paymentGeneralData.age?.toString() ?: ""),
+                "general.fullAddress" to (paymentGeneralData.fullAddress ?: ""),
+                "general.siteName" to (paymentGeneralData.siteName ?: ""),
+                "general.siteAddress" to (paymentGeneralData.siteAddress ?: ""),
+                "general.sitePhone" to (paymentGeneralData.sitePhone ?: ""),
+                "general.siteEmail" to (paymentGeneralData.siteEmail ?: ""),
+                "general.feePaymentTotal" to (paymentGeneralData.feePaymentTotal?.toString() ?: ""),
+                "general.feePaymentTotalDoc" to (numberToVietnameseCurrency(paymentGeneralData.feePaymentTotal) ?: ""),
+                "general.feeDate" to (paymentGeneralData.feeDate.format(dateFormatter) ?: ""),
+                "general.patientPay" to (paymentGeneralData.patientPay?.toString() ?: ""),
+                "general.patientLeftover" to (paymentGeneralData.patientLeftover?.toString() ?: "")
+        )
+
+        // Replace các placeholder chung {{general.xxx}}
+        for (row in sheet) {
+            for (cell in row) {
+                if (cell.cellType == CellType.STRING) {
+                    val value = cell.stringCellValue
+                    var newVal = value
+                    dataMap.forEach { (k, v) ->
+                        if (newVal.contains("{{$k}}")) {
+                            newVal = newVal.replace("{{$k}}", v)
+                        }
+                    }
+                    if (newVal != value) {
+                        cell.setCellValue(newVal)
+
+                        if (value.contains("{{general.siteName}}")) {
+                            val existingStyle = cell.cellStyle as? XSSFCellStyle
+                            if (existingStyle != null) {
+                                val boldStyle = workbook.createCellStyle() as XSSFCellStyle
+                                boldStyle.cloneStyleFrom(existingStyle)
+                                val boldFont = workbook.createFont()
+                                boldFont.bold = true
+                                boldStyle.setFont(boldFont)
+                                cell.cellStyle = boldStyle
+                            }
+                        }
+                    }
+                }
             }
+        }
 
-//            // Tổng tiền
-//            val summaryRowIndex = rowIndex + 2
-//            val totalRow = sheet.createRow(summaryRowIndex)
-//            totalRow.createCell(3).setCellValue("Tổng tiền:")
-//            totalRow.createCell(4).setCellValue(paymentGeneralData.feePaymentTotal.toDouble()).also {
-//                it.cellStyle = styleCurrency
-//            }
+        // --- Sửa phần render bảng dữ liệu ---
+        var groupTemplateRowIndex = -1
+        var detailTemplateRowIndex = -1
 
-            // Auto resize
-            for (i in 0..5) {
-                sheet.autoSizeColumn(i)
+        for ((i, row) in sheet.withIndex()) {
+            for (cell in row) {
+                if (cell.cellType == CellType.STRING) {
+                    val cellValue = cell.stringCellValue
+                    if (cellValue.contains("{{groupServiceName}}")) {
+                        groupTemplateRowIndex = i
+                    }
+                    if (cellValue.contains("{{sName}}")) {
+                        detailTemplateRowIndex = i
+                    }
+                }
             }
+        }
 
+        if (groupTemplateRowIndex == -1 || detailTemplateRowIndex == -1) {
             val outputStream = ByteArrayOutputStream()
-            workbook.use { it.write(outputStream) }
+            workbook.write(outputStream)
+            workbook.close()
             return outputStream.toByteArray()
         }
+
+        val groupTemplateRow = sheet.getRow(groupTemplateRowIndex)
+        val detailTemplateRow = sheet.getRow(detailTemplateRowIndex)
+
+        val groupRowStyles = groupTemplateRow.map { it.cellStyle as? XSSFCellStyle }
+        val detailRowStyles = detailTemplateRow.map { it.cellStyle as? XSSFCellStyle }
+
+        var currentRowIndex = groupTemplateRowIndex
+        var sttCounter = 1
+
+        val numGroupRows = groupedList.size
+        val numDetailRows = groupedList.sumOf { it.details.size }
+        val totalNewRows = numGroupRows + numDetailRows
+
+        // Dịch chuyển các dòng bên dưới để tạo chỗ trống
+        // +2 là để tính cả 2 dòng template group và detail
+        if (totalNewRows > 2) {
+            sheet.shiftRows(groupTemplateRowIndex + 2, sheet.lastRowNum, totalNewRows - 2)
+        }
+
+        groupedList.forEachIndexed { groupIndex, group ->
+            val groupRow = sheet.createRow(currentRowIndex)
+            groupRowStyles.forEachIndexed { colIndex, style ->
+                val cell = groupRow.createCell(colIndex)
+                style?.let { cell.cellStyle = it }
+            }
+            val groupCell = groupRow.getCell(0) ?: groupRow.createCell(0)
+            groupCell.setCellValue("Nhóm dịch vụ: ${group.serviceGroupName}")
+
+            val lastCellNum = groupRow.lastCellNum.toInt()
+            if (lastCellNum > 1 && currentRowIndex > groupTemplateRowIndex) {
+                val cellRangeAddress = CellRangeAddress(currentRowIndex, currentRowIndex, 0, lastCellNum - 1)
+                sheet.addMergedRegion(cellRangeAddress)
+            }
+
+            currentRowIndex++
+
+            group.details.forEach { item ->
+                val detailRow = sheet.createRow(currentRowIndex)
+                detailRowStyles.forEachIndexed { colIndex, style ->
+                    val cell = detailRow.createCell(colIndex)
+                    style?.let { cell.cellStyle = it }
+                }
+
+                (detailRow.getCell(0) ?: detailRow.createCell(0)).setCellValue(sttCounter.toString())
+                (detailRow.getCell(1) ?: detailRow.createCell(1)).setCellValue(item.sName)
+                (detailRow.getCell(2) ?: detailRow.createCell(2)).setCellValue(item.pri.toString())
+                (detailRow.getCell(3) ?: detailRow.createCell(3)).setCellValue(item.tity.toString())
+                (detailRow.getCell(4) ?: detailRow.createCell(4)).setCellValue(item.money.toString())
+                (detailRow.getCell(5) ?: detailRow.createCell(5)).setCellValue(item.note)
+
+                sttCounter++
+                currentRowIndex++
+            }
+        }
+
+        val outputStream = ByteArrayOutputStream()
+        workbook.write(outputStream)
+        workbook.close()
+        return outputStream.toByteArray()
     }
 
+    fun numberToVietnameseCurrency(amountStr: String?): String {
+        val amount = try {
+            amountStr?.toDouble()?.toLong() ?: return ""
+        } catch (e: NumberFormatException) {
+            return ""
+        }
+
+        if (amount == 0L) return "không đồng"
+
+        val units = arrayOf("", "nghìn", "triệu", "tỷ")
+        val numText = arrayOf(
+                "không", "một", "hai", "ba", "bốn", "năm",
+                "sáu", "bảy", "tám", "chín"
+        )
+
+        fun readThreeDigits(number: Int): String {
+            val hundreds = number / 100
+            val tens = (number % 100) / 10
+            val ones = number % 10
+
+            val sb = StringBuilder()
+            if (hundreds > 0) {
+                sb.append("${numText[hundreds]} trăm")
+                if (tens == 0 && ones > 0) sb.append(" linh")
+            }
+            if (tens > 1) {
+                sb.append(" ${numText[tens]} mươi")
+                if (ones == 1) sb.append(" mốt")
+                else if (ones == 5) sb.append(" lăm")
+                else if (ones > 0) sb.append(" ${numText[ones]}")
+            } else if (tens == 1) {
+                sb.append(" mười")
+                if (ones == 1) sb.append(" một")
+                else if (ones == 5) sb.append(" lăm")
+                else if (ones > 0) sb.append(" ${numText[ones]}")
+            } else if (tens == 0 && hundreds > 0 && ones > 0) {
+                sb.append(" ${numText[ones]}")
+            } else if (hundreds == 0 && tens == 0 && ones > 0) {
+                sb.append(numText[ones])
+            }
+            return sb.toString().trim()
+        }
+
+        var num = amount
+        var unitIndex = 0
+        val parts = mutableListOf<String>()
+
+        while (num > 0) {
+            val threeDigits = (num % 1000).toInt()
+            if (threeDigits > 0) {
+                val part = readThreeDigits(threeDigits)
+                val unit = units[unitIndex]
+                parts.add("$part ${if (unit.isNotEmpty()) unit else ""}".trim())
+            }
+            num /= 1000
+            unitIndex++
+            if (unitIndex >= units.size) unitIndex = 1
+        }
+
+        return parts.reversed().joinToString(" ").replace("\\s+".toRegex(), " ") + " đồng"
+    }
 }

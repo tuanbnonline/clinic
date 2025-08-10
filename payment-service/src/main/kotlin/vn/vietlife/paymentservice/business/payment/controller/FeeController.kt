@@ -8,10 +8,8 @@ import org.springframework.web.bind.annotation.*
 import vn.vietlife.paymentservice.business.payment.dto.request.RegisterCompletePaymentSearchModel
 import vn.vietlife.paymentservice.business.payment.dto.request.TransactionHistorySearchModel
 import vn.vietlife.paymentservice.business.payment.dto.request.fee.FeeRequest
-import vn.vietlife.paymentservice.business.payment.dto.response.RegisterServiceResponseDTO
 import vn.vietlife.paymentservice.business.payment.service.FeeService
 import vn.vietlife.utils.payload.BaseResponse
-import java.awt.PageAttributes
 
 @RestController
 @RequestMapping("/api/v1/fee")

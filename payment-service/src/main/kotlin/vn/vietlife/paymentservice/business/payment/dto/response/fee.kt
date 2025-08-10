@@ -4,6 +4,7 @@ import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
+import java.util.Collections.emptyList
 
 interface FeeResponse {
     val feeId: Long?
@@ -251,6 +252,7 @@ data class PaymentGeneralExportData(
     var feePayment: String? = null,
     var patientPay: String? = null,
     var patientLeftover: String? = null,
+    var feeDate: LocalDate
 )
 
 data class FeeDetailExportGroupRes(
