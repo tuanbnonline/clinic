@@ -9,6 +9,10 @@ import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestPart
 import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.multipart.MultipartFile
+import vn.vietlife.outpatientservice.business.radiology.dto.RadiologyCompleteSearch
+import vn.vietlife.outpatientservice.business.radiology.dto.RadiologyOrderResultSearch
+import vn.vietlife.outpatientservice.business.radiology.dto.RadiologyServiceResultRequest
+import vn.vietlife.outpatientservice.business.radiology.dto.RadiologyWaitingSearch
 import vn.vietlife.utils.payload.BaseResponse
 
 @RestController
@@ -19,24 +23,42 @@ class RadiologyServiceResultController(
     val objectMapper: ObjectMapper
 ) {
 
-    // serviceGroupTypeCode IN XDHA, TDCN
-    @GetMapping("/{serviceGroupTypeCode}/waiting/search")
+    // serviceTypeCode IN CDHA, TDCN - Doi Thuc hien dich vu
+    @GetMapping("/{serviceTypeCode}/waiting/search")
     fun searchWaiting(
-        @PathVariable serviceGroupTypeCode: String,
+        @PathVariable serviceTypeCode: String,
         searchModel: RadiologyWaitingSearch, pageable: Pageable
     ): BaseResponse {
-        return BaseResponse(radiologyServiceResultRepository.searchWaiting(serviceGroupTypeCode, searchModel, pageable))
+        return BaseResponse(radiologyServiceResultRepository.searchWaiting(serviceTypeCode, searchModel, pageable))
     }
 
-    //serviceGroupTypeCode IN XDHA, TDCN
-    @GetMapping("/{serviceGroupTypeCode}/complete/search")
+    //serviceTypeCode IN CDHA, TDCN -  dich vu hoan thanh
+    @GetMapping("/{serviceTypeCode}/complete/search")
     fun searchComplete(
-        @PathVariable serviceGroupTypeCode: String,
+        @PathVariable serviceTypeCode: String,
         searchModel: RadiologyCompleteSearch, pageable: Pageable
     ): BaseResponse {
-        return BaseResponse(radiologyServiceResultService.searchComplete(serviceGroupTypeCode, searchModel, pageable))
+        return BaseResponse(radiologyServiceResultService.searchComplete(serviceTypeCode, searchModel, pageable))
     }
 
+
+    // serviceTypeCode IN CDHA, TDCN - Ket Qua phieu Chi Dinh
+    @GetMapping("/{serviceTypeCode}/order-result/search")
+    fun searchOrderResult(
+        @PathVariable serviceTypeCode: String,
+        searchModel: RadiologyOrderResultSearch, pageable: Pageable
+    ): BaseResponse {
+        return BaseResponse(radiologyServiceResultRepository.searchOrderResult(serviceTypeCode, searchModel, pageable))
+    }
+
+    //  serviceTypeCode IN CDHA, TDCN - Chi Tiet Ket Qua phieu Chi Dinh
+    @GetMapping("/{serviceTypeCode}/order-result/{serviceResultId}")
+    fun findOrderResultByServiceResultId(
+        @PathVariable serviceTypeCode: String,
+        @PathVariable serviceResultId: Long,
+    ): BaseResponse {
+        return BaseResponse(radiologyServiceResultService.findDTOByRadiologyServiceResultId(serviceResultId))
+    }
 
     //Lay KQ
     @GetMapping("/{serviceResultId}")

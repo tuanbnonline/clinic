@@ -1,0 +1,34 @@
+DO 'BEGIN
+IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = ''register_order_status'') THEN
+   CREATE TYPE hms.register_order_status AS ENUM (
+	''CANCELED'',
+	''CREATED'',
+	''EXECUTED'',
+	''PENDING'');
+    END IF;
+END' LANGUAGE plpgsql;
+
+DO 'BEGIN
+IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = ''cls_service_result_header_status'') THEN
+CREATE TYPE hms.cls_service_result_header_status AS ENUM (
+	''CANCEL'',
+	''COMPLETE'',
+	''CONFIRMED'',
+	''DRAFT'',
+	''PROCESSING'',
+	''RECEIVED'',
+	''TAKE_IN'',
+	''TAKE_OUT'');
+    END IF;
+END' LANGUAGE plpgsql;
+
+
+DO 'BEGIN
+IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = ''service_result_test_status'') THEN
+CREATE TYPE hms.service_result_test_status AS ENUM (
+	''CANCEL'',
+	''CONFIRM'',
+	''DRAFT'');
+    END IF;
+END' LANGUAGE plpgsql;
+

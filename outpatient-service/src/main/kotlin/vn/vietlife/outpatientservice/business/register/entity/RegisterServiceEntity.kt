@@ -23,7 +23,7 @@ class RegisterServiceEntity(
     var registerOrderNumber: String? = null,
     var registerOrderId: Long? = null,
     var orderType: OrderType? = null,
-    var serviceTypeId: Long = 0,
+    var serviceTypeId: Long? = null,
     var serviceGroupId: Long? = null,
     var serviceId: Long? = null,
     var typePriceId: Long? = null,
