@@ -7,6 +7,6 @@ import java.util.Optional
 
 @Repository
 interface CytologyServiceTestResultRepository : JpaRepository<CytologyServiceTestResult, Long> {
-    fun findByServiceHeaderIdAndServiceId(serviceHeaderId: Long, serviceId: Long): Optional<CytologyServiceTestResult>
-    fun findAllByServiceHeaderId(id: Long): List<CytologyServiceTestResult>
+    fun findByResultHeaderIdAndServiceId(resultHeaderId: Long, serviceId: Long): Optional<CytologyServiceTestResult>
+    fun findAllByResultHeaderId(id: Long): List<CytologyServiceTestResult>
 }

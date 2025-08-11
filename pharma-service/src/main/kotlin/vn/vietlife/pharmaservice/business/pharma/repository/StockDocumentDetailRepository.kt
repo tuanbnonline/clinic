@@ -174,7 +174,7 @@ interface StockDocumentDetailRepository : JpaRepository<StockDocumentDetail, Lon
             psdd.import_number as importNumber,
             psdd.unit_id as unitId,
             psdd.price_sell as priceSell,
-            psdd.price_cost as costPrice,
+            psdd.price_cost as priceCost,
             psdd.price_purchase as pricePurchase,
             psdd.vat_rate as vatRate,
             psdd.vat_value as vatValue,
@@ -182,6 +182,9 @@ interface StockDocumentDetailRepository : JpaRepository<StockDocumentDetail, Lon
             psdd.quantity as quantity,
             psdd.request_quantity as requestQuantity,
             psdd.price_type_id as priceTypeId,
+            psdd.expire_date as expireDate,
+            psdd.other_tax_rate as otherTaxRate,
+            psdd.other_tax_value as otherTaxValue,
            c.name as unitName,
            p.name as pharmaName,
            p.code as pharmaCode,
@@ -199,6 +202,7 @@ interface StockDocumentDetailRepository : JpaRepository<StockDocumentDetail, Lon
     """, nativeQuery = true
     )
     fun getStockSupplierDetailItemByPsdId(psdId: Long): List<StockSupplierDetailItemProjection>
+    fun deleteAllByPsdIdAndIsDeleted(psdId: Long, isDeleted: Boolean = false)
 
 
 }

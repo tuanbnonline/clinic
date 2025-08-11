@@ -1,6 +1,7 @@
 package vn.vietlife.pharmaservice.business.pharma.dto.response.projection
 
 import java.math.BigDecimal
+import java.time.LocalDate
 
 interface StockSupplierDetailItemProjection : StockDocDetailItemProjection {
     override fun getId(): Long?
@@ -13,15 +14,18 @@ interface StockSupplierDetailItemProjection : StockDocDetailItemProjection {
     override fun getUnitId(): Long?
     override fun getUnitName(): String?
     fun getQuantity(): Long?
+    fun getExpireDate(): LocalDate?
     fun getPriceSell(): BigDecimal?
     fun getVatRate(): Double?
     fun getVatValue(): BigDecimal?
+    fun getOtherTaxRate(): Double?
+    fun getOtherTaxValue(): BigDecimal?
     fun getTotalPayment(): BigDecimal?
     fun getPriceTypeName(): String?
     fun getPriceTypeId(): Long?
 
 
-    fun getCostPrice(): BigDecimal?
+    fun getPriceCost(): BigDecimal?
     fun getPricePurchase(): BigDecimal?
     fun getRequestQuantity(): Long?
     fun getTotalCostValue(): BigDecimal?

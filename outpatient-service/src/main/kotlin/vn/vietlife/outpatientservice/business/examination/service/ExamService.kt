@@ -1,8 +1,12 @@
 package vn.vietlife.outpatientservice.business.examination.service
 
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.core.constant.FixedCategoryCode
 import vn.vietlife.outpatientservice.business.examination.constants.ExamIcdType
+import vn.vietlife.outpatientservice.business.examination.dto.request.NursingCareSearch
+import vn.vietlife.outpatientservice.business.examination.dto.response.projection.NursingCareProjection
 import vn.vietlife.outpatientservice.business.examination.entity.ExamEntity
 import vn.vietlife.outpatientservice.business.examination.entity.ExamProtocol
 import vn.vietlife.outpatientservice.business.examination.exception.ExamException
@@ -14,8 +18,10 @@ import vn.vietlife.outpatientservice.business.register.dto.request.RegisterReque
 import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEntity
+import vn.vietlife.utils.string.StringFormat
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.Month
 import kotlin.jvm.optionals.getOrElse
 
 @Service
@@ -88,5 +94,17 @@ class ExamService(
         val exam = examRepository.findById(examId).getOrElse { throw ExamException("examNotFound", "Exam not found") }
         exam.deptId = departmentId
         return examRepository.save(exam)
+    }
+
+    fun getNursingExams(searchModel: NursingCareSearch, pageable: Pageable): Page<NursingCareProjection> {
+        searchModel.pid = StringFormat.addWildcards(searchModel.pid)
+        searchModel.registerCode = StringFormat.addWildcards(searchModel.registerCode)
+        searchModel.fullName = StringFormat.addWildcards(searchModel.fullName)
+        searchModel.examDateFrom =
+            if (searchModel.examDateFrom == null) LocalDate.of(1, Month.JANUARY, 1) else searchModel.examDateFrom
+        searchModel.examDateTo =
+            if (searchModel.examDateTo == null) LocalDate.of(9999, Month.DECEMBER, 31) else searchModel.examDateTo
+
+        return examRepository.findNursingExams(searchModel, ExamIcdType.DEFINITIVE, pageable)
     }
 }

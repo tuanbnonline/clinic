@@ -15,7 +15,7 @@ abstract class ServiceTestResult(
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,
 
-    var serviceHeaderId: Long? = null,
+    var resultHeaderId: Long? = null,
 
     var serviceId: Long? = null,
 

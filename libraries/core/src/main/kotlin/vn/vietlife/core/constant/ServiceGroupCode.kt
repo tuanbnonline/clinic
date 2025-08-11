@@ -9,6 +9,5 @@ enum class ServiceGroupCode(
     XNTBH("XNTBH"),
     XNGPB("XNGPB"),
     XNVS("XNVS"),
-    CDHA("CDHA"),
 
 }

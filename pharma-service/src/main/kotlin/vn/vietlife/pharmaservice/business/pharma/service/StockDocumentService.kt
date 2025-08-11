@@ -40,6 +40,9 @@ class StockDocumentService(
     fun getByIdDetail(id: Long): Any {
         return stockDocumentRepository.findByIdDetail(id)
     }
+    fun findByIdDetail(id: Long): StockDocumentProjection {
+        return stockDocumentRepository.findByIdDetail(id)
+    }
 
 
     fun save(stockDocument: StockDocumentRequestDTO): StockDocument {

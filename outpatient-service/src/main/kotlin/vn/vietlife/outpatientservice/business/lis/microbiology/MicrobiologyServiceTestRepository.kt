@@ -11,9 +11,9 @@ import java.util.*
 
 @NoRepositoryBean
 interface MicrobiologyServiceTestResultRepository<T : ServiceTestResult> : JpaRepository<T, Long> {
-    fun findAllByServiceHeaderId(serviceHeaderId: Long): List<T>
-    fun findByServiceHeaderIdAndServiceId(
-        serviceHeaderId: Long,
+    fun findAllByResultHeaderId(resultHeaderId: Long): List<T>
+    fun findByResultHeaderIdAndServiceId(
+        resultHeaderId: Long,
         serviceId: Long
     ): Optional<T>
 }
@@ -48,8 +48,6 @@ interface CultivationServiceTestResultDetailRepository : JpaRepository<Cultivati
     @Modifying
     @Query("UPDATE CultivationServiceTestResultDetail SET isDeleted = TRUE WHERE cultivationId=:cultivationId")
     fun softDeleteAllByCultivationId(cultivationId: Long)
-
-
 }
 
 

@@ -1,6 +1,6 @@
 package vn.vietlife.outpatientservice.business.examination.dto.response
 
-import vn.vietlife.outpatientservice.business.examination.dto.response.projecttion.ConclusionPrescriptionDetailProjection
+import vn.vietlife.outpatientservice.business.examination.dto.response.projection.ConclusionPrescriptionDetailProjection
 
 data class ExamPrescriptionResponse(
     val patientId: Long,

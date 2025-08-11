@@ -35,5 +35,5 @@ interface StockForecastingDetailRepository : JpaRepository<StockForecastingDetai
     fun findAllDetailByStockForecastingId(stockForecastingId: Long): MutableList<StockForecastingDetailProjection>
 
 
-    fun deleteByIdNotIn(ids: List<Long>): Long
+    fun deleteByIdNotInAndStockForecastingId(ids: Collection<Long>, stockForecastingId: Long)
 }

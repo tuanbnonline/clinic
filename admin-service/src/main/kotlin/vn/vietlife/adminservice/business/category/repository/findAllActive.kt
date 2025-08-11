@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.repository.query.FluentQuery
 import vn.vietlife.adminservice.business.category.entity.ICategory
 import kotlin.reflect.KClass
+import kotlin.reflect.full.memberProperties
 
 fun <T : ICategory, R> JpaRepository<T, *>.findAllActive(
     clazz: KClass<out ICategory>,
@@ -29,7 +30,13 @@ fun <T : ICategory, R> JpaRepository<T, *>.findAllActive(
     )
 
     val results = this.findBy(example) { q: FluentQuery.FetchableFluentQuery<T> ->
-        q.sortBy(Sort.by(Sort.Direction.ASC, "orderNum")).all()
+        val fieldNames = clazz.memberProperties.map { it.name }
+
+        if ("orderNum" in fieldNames) {
+            q.sortBy(Sort.by(Sort.Direction.ASC, "orderNum")).all()
+        } else {
+            q.all()
+        }
     }
 
     return results.map { entity -> objectMapper.invoke(entity) }

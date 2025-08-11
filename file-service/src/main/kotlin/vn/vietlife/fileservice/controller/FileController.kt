@@ -1,9 +1,12 @@
 package vn.vietlife.fileservice.controller
 
 import org.springframework.core.io.Resource
+import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 import org.springframework.web.multipart.MultipartFile
+import vn.vietlife.core.constant.FileObjectType
+import vn.vietlife.core.constant.StorageType
 import vn.vietlife.fileservice.dto.FileUploadRequest
 import vn.vietlife.fileservice.entity.Attachment
 import vn.vietlife.fileservice.service.StorageService
@@ -24,12 +27,22 @@ class FileController(
         return storageService.uploadFile(channel, file)
     }
 
-    @PostMapping("/save-attachment")
+    @PostMapping("/upload-and-save", consumes = [MediaType.MULTIPART_FORM_DATA_VALUE])
     fun uploadAndSaveAttachment(
-        @ModelAttribute request: FileUploadRequest,
-        @RequestPart file: MultipartFile,
+        @RequestPart(name = "file") file: MultipartFile,
+        @RequestParam(name = "objectId") objectId: Long,
+        @RequestParam(name = "objectType") objectType: String,
+        @RequestParam(name = "storageType") storageType: StorageType,
+        @RequestParam(name = "channel") channel: String,
     ): Attachment {
-        return storageService.uploadAndSave(request, file)
+        val request = FileUploadRequest(
+            file = file,
+            objectId = objectId,
+            objectType = objectType,
+            storageType = storageType,
+            channel = channel
+        )
+        return storageService.uploadAndSave(request)
     }
 
     @GetMapping("/preview/{attachmentId}")

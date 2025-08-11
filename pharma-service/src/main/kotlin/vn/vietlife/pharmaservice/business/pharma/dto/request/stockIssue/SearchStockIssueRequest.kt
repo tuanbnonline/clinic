@@ -1,6 +1,6 @@
 package vn.vietlife.pharmaservice.business.pharma.dto.request.stockIssue
 
-import vn.vietlife.pharmaservice.business.constant.StockDocumentStatus
+import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import java.time.LocalDate
 
 
@@ -13,5 +13,5 @@ data class SearchStockIssueRequest(
     var purposeId: Long? = null,
     var status: StockDocumentStatus? = null,
 
-) {
+    ) {
 }
