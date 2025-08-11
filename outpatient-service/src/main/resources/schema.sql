@@ -1,4 +1,3 @@
-
 DO 'BEGIN
 IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = ''register_order_status'') THEN
    CREATE TYPE hms.register_order_status AS ENUM (
@@ -20,6 +19,7 @@ CREATE TYPE hms.cls_service_result_header_status AS ENUM (
 	''RECEIVED'',
 	''TAKE_IN'',
 	''TAKE_OUT'');
+    END IF;
 END' LANGUAGE plpgsql;
 
 DO 'BEGIN
