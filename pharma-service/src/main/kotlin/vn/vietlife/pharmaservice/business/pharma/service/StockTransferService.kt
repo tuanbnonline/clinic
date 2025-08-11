@@ -21,6 +21,7 @@ import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentDetailR
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentRepository
 import vn.vietlife.utils.feign.OutpatientClient
 import java.time.LocalDate
+import java.util.*
 import kotlin.random.Random
 import kotlin.random.nextUInt
 
@@ -61,7 +62,7 @@ class StockTransferService(
         return stockDocument
     }
 
-    fun updateStockTransfer(id: Long, request: StockTransferDetailRequest): StockDocument {
+    fun updateStockTransfer(id: UUID, request: StockTransferDetailRequest): StockDocument {
         val stockDocument = getById(id).apply {
             storageOutId = request.storageOutId
             storageInId = request.storageInId
@@ -79,7 +80,7 @@ class StockTransferService(
         return stockDocument
     }
 
-    override fun getByIdDetail(id: Long): StockTransferDetailResponse {
+    override fun getByIdDetail(id: UUID): StockTransferDetailResponse {
         val rs = StockTransferDetailResponse()
         val stockTransfer = getById(id)
         modelMapper.map(stockTransfer, rs)
@@ -88,7 +89,7 @@ class StockTransferService(
         return rs
     }
 
-    fun getStockDocDetailByPsdId(psdId: Long): List<StockTransferDetailItemProjection> {
+    fun getStockDocDetailByPsdId(psdId: UUID): List<StockTransferDetailItemProjection> {
         return stockDocumentDetailRepository.getStockTransferDetailItemByPsdId(psdId)
     }
 
@@ -100,7 +101,7 @@ class StockTransferService(
         return "STOCK_TRANSFER_NUM_" + Random.nextUInt()
     }
 
-    private fun saveAllStockTransferItems(psdId: Long, request: StockTransferDetailRequest) {
+    private fun saveAllStockTransferItems(psdId: UUID, request: StockTransferDetailRequest) {
         //Lưu vào detail
         //Trừ tồn kho luôn
         return request.transferItems.mapNotNull {

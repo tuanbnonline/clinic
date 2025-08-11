@@ -1,6 +1,11 @@
 package vn.vietlife.authservice.entity
 
-import jakarta.persistence.*
+import jakarta.persistence.Column
+import jakarta.persistence.Entity
+import jakarta.persistence.GeneratedValue
+import jakarta.persistence.GenerationType
+import jakarta.persistence.Id
+import jakarta.persistence.Table
 import jakarta.servlet.http.HttpServletRequest
 import org.hibernate.annotations.Type
 import vn.vietlife.authservice.payload.response.AuthenticatedUserDetails
@@ -10,14 +15,15 @@ import vn.vietlife.core.constant.user.Platform
 import vn.vietlife.utils.audit.BaseEntity
 import java.time.LocalDateTime
 import java.time.temporal.ChronoUnit
+import java.util.*
 
 @Entity
 @Table(name = "sys_user_session")
 data class UserSession(
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    val id: Long? = null,
-    val userId: Long,
+    @GeneratedValue(strategy = GenerationType.UUID)
+    val id: UUID? = null,
+    val userId: UUID,
     @Column(unique = true)
     val refreshToken: String,
     val ipAddress: String? = null,
@@ -48,7 +54,7 @@ data class UserSession(
         false
     )
 
-    constructor(userSession: UserSession, refreshToken: String, refreshExpirationMs: Long,) : this(
+    constructor(userSession: UserSession, refreshToken: String, refreshExpirationMs: Long) : this(
         null,
         userSession.userId,
         refreshToken,

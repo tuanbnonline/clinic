@@ -1,10 +1,12 @@
 package vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.projection
 
-interface ServiceCustomerComboDetailProjection {
-    fun getId(): Long?
-    fun getServiceComboCustomerId(): Long?
+import java.util.*
 
-    fun getServiceId(): Long?
+interface ServiceCustomerComboDetailProjection {
+    fun getId(): UUID?
+    fun getServiceComboCustomerId(): UUID?
+
+    fun getServiceId(): UUID?
     fun getQuantity(): Int?
     fun getQuantityUsed(): Int?
     fun getQuantityLeft(): Int?

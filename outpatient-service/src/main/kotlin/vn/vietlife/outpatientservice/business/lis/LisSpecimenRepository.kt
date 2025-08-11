@@ -5,16 +5,16 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
-import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.SpecimenReceptionResponse
+import vn.vietlife.outpatientservice.business.lis.entity.Specimen
 import vn.vietlife.outpatientservice.business.lis.hematology_biochemistry_urinalysis.HBUTestResultSearch
 import vn.vietlife.outpatientservice.business.lis.hematology_biochemistry_urinalysis.TestResultSearchResponse
-import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.WaitingTestSearchResponse
+import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.SpecimenReceptionResponse
 import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.WaitingTestSearch
-import vn.vietlife.outpatientservice.business.lis.entity.Specimen
-import java.util.Optional
+import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.WaitingTestSearchResponse
+import java.util.*
 
 @Repository
-interface LisSpecimenRepository : JpaRepository<Specimen, Long> {
+interface LisSpecimenRepository : JpaRepository<Specimen, UUID> {
     @Query(
         """
         SELECT 
@@ -117,5 +117,5 @@ interface LisSpecimenRepository : JpaRepository<Specimen, Long> {
     """, nativeQuery = true
     )
     fun searchTestResult(searchModel: HBUTestResultSearch, pageable: Pageable): Page<TestResultSearchResponse>
-    fun findByRegisterOrderId(registerOrderId: Long): Optional<Specimen>
+    fun findByRegisterOrderId(registerOrderId: UUID): Optional<Specimen>
 }

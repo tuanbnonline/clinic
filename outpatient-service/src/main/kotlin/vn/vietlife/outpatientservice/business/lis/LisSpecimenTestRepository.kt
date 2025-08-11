@@ -3,11 +3,12 @@ package vn.vietlife.outpatientservice.business.lis
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
-import vn.vietlife.outpatientservice.business.lis.hematology_biochemistry_urinalysis.ServiceParameterTestResultProjection
 import vn.vietlife.outpatientservice.business.lis.entity.SpecimenTest
+import vn.vietlife.outpatientservice.business.lis.hematology_biochemistry_urinalysis.ServiceParameterTestResultProjection
+import java.util.*
 
 @Repository
-interface LisSpecimenTestRepository : JpaRepository<SpecimenTest, Long> {
+interface LisSpecimenTestRepository : JpaRepository<SpecimenTest, UUID> {
 
     @Query(
         """
@@ -39,7 +40,7 @@ interface LisSpecimenTestRepository : JpaRepository<SpecimenTest, Long> {
             WHERE hcp.register_order_id=:registerOrderId
     """, nativeQuery = true
     )
-    fun findAllByRegisterOrderId(registerOrderId: Long): List<ServiceParameterTestResultProjection>
+    fun findAllByRegisterOrderId(registerOrderId: UUID): List<ServiceParameterTestResultProjection>
     fun findAllBySid(sid: String?): List<SpecimenTest>
 
 }

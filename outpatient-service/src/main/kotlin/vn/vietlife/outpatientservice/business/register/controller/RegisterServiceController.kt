@@ -1,13 +1,21 @@
 package vn.vietlife.outpatientservice.business.register.controller
 
 import org.springframework.data.domain.Pageable
-import org.springframework.web.bind.annotation.*
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.PutMapping
+import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RequestParam
+import org.springframework.web.bind.annotation.RestController
+import vn.vietlife.outpatientservice.business.register.dto.request.PrescribedService
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceCoordinationRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceDeptRequest
-import vn.vietlife.outpatientservice.business.register.dto.request.PrescribedService
 import vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEntity
 import vn.vietlife.outpatientservice.business.register.service.RegisterServiceService
 import vn.vietlife.utils.payload.BaseResponse
+import java.util.*
 
 @RestController
 @RequestMapping("/api/v1/register-service")
@@ -16,7 +24,7 @@ class RegisterServiceController(
 ) {
 
     @GetMapping("/{id}")
-    fun findRegisterServiceById(@PathVariable id: Long): BaseResponse {
+    fun findRegisterServiceById(@PathVariable id: UUID): BaseResponse {
         return BaseResponse(registerServiceService.findById(id))
     }
 
@@ -28,28 +36,28 @@ class RegisterServiceController(
     }
 
     @GetMapping("/waiting-patient")
-    fun getWaitingPatientService(@RequestParam serviceId: Long): BaseResponse {
+    fun getWaitingPatientService(@RequestParam serviceId: UUID): BaseResponse {
         return BaseResponse(registerServiceService.getWaitingPatientService(serviceId))
     }
 
     @GetMapping("/{registerId}/prescribed")
-    fun getStandalonePrescribedServices(@PathVariable registerId: Long) =
+    fun getStandalonePrescribedServices(@PathVariable registerId: UUID) =
         BaseResponse(registerServiceService.getPrescribedServices(registerId))
 
     @PostMapping("/{registerId}/prescribed")
     fun savePrescribedServices(
-        @PathVariable registerId: Long,
+        @PathVariable registerId: UUID,
         @RequestBody prescribedServices: List<PrescribedService>
     ) = BaseResponse(registerServiceService.savePrescribedServices(registerId, prescribedServices))
 
     @GetMapping("/coordination")
-    fun getLstRSCoordination( request: RegisterServiceCoordinationRequest, pageable: Pageable): BaseResponse {
+    fun getLstRSCoordination(request: RegisterServiceCoordinationRequest, pageable: Pageable): BaseResponse {
         return BaseResponse(registerServiceService.getLstRSCoordination(request, pageable))
     }
 
     @GetMapping("/statistics")
     fun statisticsRegisterService(request: RegisterServiceCoordinationRequest, pageable: Pageable): BaseResponse {
-        return BaseResponse(registerServiceService.statisticsRegisterService( request, pageable))
+        return BaseResponse(registerServiceService.statisticsRegisterService(request, pageable))
     }
 
     @PutMapping("/dept-service")

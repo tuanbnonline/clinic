@@ -5,16 +5,17 @@ import jakarta.persistence.GeneratedValue
 import jakarta.persistence.Id
 import jakarta.persistence.Table
 import java.math.BigDecimal
+import java.util.*
 
 @Entity
 @Table(name = "promotion_service")
 class PromotionService(
     @Id
     @GeneratedValue
-    var id: Long? = null,
-    var programId: Long? = null,
-    var serviceGroupId: Long? = null,
-    var serviceId: Long? = null,
+    var id: UUID? = null,
+    var programId: UUID? = null,
+    var serviceGroupId: UUID? = null,
+    var serviceId: UUID? = null,
     var discountRate: Double? = null,
     var discountValue: BigDecimal? = null,
 )

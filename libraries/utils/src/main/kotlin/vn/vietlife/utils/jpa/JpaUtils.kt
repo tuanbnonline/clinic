@@ -4,13 +4,14 @@ import jakarta.persistence.EntityManager
 import org.springframework.stereotype.Component
 import vn.vietlife.utils.jpa.dto.SiteJpaResponse
 import vn.vietlife.utils.jpa.dto.StorageJpaResponse
+import java.util.*
 
 @Component
 class JpaUtils(
     private val entityManager: EntityManager,
 ) {
 
-    fun getSiteById(siteId: Long): SiteJpaResponse? {
+    fun getSiteById(siteId: UUID): SiteJpaResponse? {
         val sql =
             """
                 select s.id,s.name,s.code
@@ -22,11 +23,11 @@ class JpaUtils(
         query.setParameter("siteId", siteId)
         val result = query.resultList.firstOrNull() ?: return null
         val row = result as Array<*>
-        return SiteJpaResponse(id = row[0] as Long, name = row[1] as String, code = row[2] as String)
+        return SiteJpaResponse(id = row[0] as UUID, name = row[1] as String, code = row[2] as String)
     }
 
 
-    fun getStorageById(storageId: Long): StorageJpaResponse? {
+    fun getStorageById(storageId: UUID): StorageJpaResponse? {
         val sql =
             """
                 select s.id,s.name,s.code
@@ -38,7 +39,7 @@ class JpaUtils(
         query.setParameter("storageId", storageId)
         val result = query.resultList.firstOrNull() ?: return null
         val row = result as Array<*>
-        return StorageJpaResponse(id = row[0] as Long, name = row[1] as String, code = row[2] as String)
+        return StorageJpaResponse(id = row[0] as UUID, name = row[1] as String, code = row[2] as String)
     }
 
     fun getCurrentSeqByTableName(tableName: String): Long? {

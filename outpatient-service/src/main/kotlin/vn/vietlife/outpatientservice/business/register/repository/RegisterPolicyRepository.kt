@@ -3,11 +3,16 @@ package vn.vietlife.outpatientservice.business.register.repository
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.outpatientservice.business.register.dto.request.SearchRegisterPoliciesRequest
-import vn.vietlife.outpatientservice.business.register.dto.response.*
+import vn.vietlife.outpatientservice.business.register.dto.response.MembershipRegisterPolicyProjection
+import vn.vietlife.outpatientservice.business.register.dto.response.PricePolicyRegisterPolicyProjection
+import vn.vietlife.outpatientservice.business.register.dto.response.PromotionRegisterPolicyProjection
+import vn.vietlife.outpatientservice.business.register.dto.response.RegisterPolicyProjection
+import vn.vietlife.outpatientservice.business.register.dto.response.VoucherRegisterPolicyProjection
 import vn.vietlife.outpatientservice.business.register.entity.RegisterPolicyEntity
+import java.util.*
 
-interface RegisterPolicyRepository : JpaRepository<RegisterPolicyEntity, Long> {
-    fun deleteAllByRegisterId(registerId: Long)
+interface RegisterPolicyRepository : JpaRepository<RegisterPolicyEntity, UUID> {
+    fun deleteAllByRegisterId(registerId: UUID)
 
     @Query(
         """
@@ -21,7 +26,7 @@ interface RegisterPolicyRepository : JpaRepository<RegisterPolicyEntity, Long> {
          where rp.register_id = :registerId
     """, nativeQuery = true
     )
-    fun findAllByRegisterId(registerId: Long): MutableList<RegisterPolicyProjection>
+    fun findAllByRegisterId(registerId: UUID): MutableList<RegisterPolicyProjection>
 
     @Query(
         """

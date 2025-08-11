@@ -13,6 +13,7 @@ import vn.vietlife.adminservice.business.category.exception.CategoryDuplicateCod
 import vn.vietlife.adminservice.business.category.exception.PharmaValidationException
 import vn.vietlife.adminservice.business.category.repository.PharmaRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
+import java.util.*
 
 @Service
 class PharmaService(
@@ -57,7 +58,7 @@ class PharmaService(
     override val categoryType: CategoryType
         get() = CategoryType.PHARMA
 
-    fun getPharmaPrice(pharmaId: Long, priceType: Long): Long = repository.getPharmaPrice(pharmaId, priceType)
+    fun getPharmaPrice(pharmaId: UUID, priceType: UUID): UUID = repository.getPharmaPrice(pharmaId, priceType)
     fun searchSimple(searchModel: SearchPharmaRequestDTO, pageable: Pageable): Page<Pharma> {
         return repository.searchSimple(searchModel, pageable)
     }

@@ -1,18 +1,23 @@
 package vn.vietlife.outpatientservice.business.examination.entity
 
-import jakarta.persistence.*
+import jakarta.persistence.Entity
+import jakarta.persistence.GeneratedValue
+import jakarta.persistence.GenerationType
+import jakarta.persistence.Id
+import jakarta.persistence.Table
 import vn.vietlife.utils.audit.BaseEntity
 import java.time.LocalDateTime
+import java.util.*
 
 @Entity
 @Table(name = "his_exam_nursing_detail")
 data class ExamNursingDetailEntity(
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    var id: Long? = null,
-    var examNursingId: Long? = null,
+    @GeneratedValue(strategy = GenerationType.UUID)
+    var id: UUID? = null,
+    var examNursingId: UUID? = null,
     var date: LocalDateTime? = null,
-    var nursingId: Long? = null,
+    var nursingId: UUID? = null,
     var note: String? = null,
     var result: String? = null
 ) : BaseEntity() {

@@ -2,32 +2,27 @@ package vn.vietlife.adminservice.business.category.dto.response
 
 import vn.vietlife.adminservice.business.category.entity.ServiceDept
 import java.io.Serializable
-import java.time.LocalDateTime
+import java.util.*
 
 /**
  * DTO for {@link vn.vietlife.adminservice.business.category.entity.ServiceDept}
  */
 data class ServiceDeptDTO(
-    var createdAt: LocalDateTime? = null,
-    var createdBy: Long? = null,
-    var lastUpdatedAt: LocalDateTime? = null,
-    var lastUpdatedBy: Long? = null,
-    var id: Long? = null,
+    var id: UUID? = null,
     var code: String? = null,
     var name: String? = null,
     var description: String? = null,
     var isActive: Boolean? = true,
-    var isDeleted: Boolean? = false,
     var orderNum: Int? = 0,
-    var siteId: Long? = null,
+    var siteId: UUID? = null,
     var siteName: String? = null,
-    var groupServiceId: Long? = null,
+    var groupServiceId: UUID? = null,
     var groupServiceName: String? = null,
-    var serviceId: Long? = null,
+    var serviceId: UUID? = null,
     var serviceName: String? = null,
-    var areaId: Long? = null,
+    var areaId: UUID? = null,
     var areaName: String? = null,
-    var deptId: Long? = null,
+    var deptId: UUID? = null,
     var deptName: String? = null,
 ) : Serializable {
     constructor(
@@ -38,13 +33,8 @@ data class ServiceDeptDTO(
         areaName: String?,
         deptName: String?
     ) : this(
-        createdAt = c.createdAt,
-        createdBy = c.createdBy,
-        lastUpdatedAt = c.lastUpdatedAt,
-        lastUpdatedBy = c.lastUpdatedBy,
         id = c.id,
         isActive = c.isActive,
-        isDeleted = c.isDeleted,
         siteId = c.siteId,
         siteName = siteName,
         groupServiceId = c.groupServiceId,

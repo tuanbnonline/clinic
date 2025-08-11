@@ -6,20 +6,21 @@ import jakarta.persistence.Table
 import org.hibernate.annotations.Type
 import vn.vietlife.core.config.enum.WarehousePharmaEnumType
 import vn.vietlife.core.constant.WarehouseType
+import java.util.*
 
 @Entity
 @Table(name = "sys_storage")
 class Storage(
-    var siteId: Long? = null,
+    var siteId: UUID? = null,
     @Type(WarehousePharmaEnumType::class)
     @Column(columnDefinition = "warehouse_type")
     var storageType: WarehouseType? = null,
-    var storageGroup: Long? = null,
+    var storageGroup: UUID? = null,
     var isBuy: Boolean? = null,
-    var areaId: Long? = null,
-    var departmentId: Long? = null,
+    var areaId: UUID? = null,
+    var departmentId: UUID? = null,
     var scope: Scope? = null,
-    var parentId: Long? = null,
+    var parentId: UUID? = null,
 ) : ACategory(), ICategoryCanDelete {
 
 }

@@ -3,9 +3,10 @@ package vn.vietlife.outpatientservice.business.register.dto.response
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.util.*
 
 data class RegisterPoliciesRegisterResponse(
-    val registerId: Long,
+    val registerId: UUID,
     var vouchers: MutableList<VoucherRegisterPolicyProjection> = mutableListOf(),
     var memberships: MutableList<MembershipRegisterPolicyProjection> = mutableListOf(),
     var promotions: MutableList<PromotionRegisterPolicyProjection> = mutableListOf(),
@@ -13,7 +14,7 @@ data class RegisterPoliciesRegisterResponse(
 )
 
 interface VoucherRegisterPolicyProjection {
-    fun getId(): Long?
+    fun getId(): UUID?
     fun getType(): Long?
     fun getTypeName(): String?
     fun getCode(): String?
@@ -27,7 +28,7 @@ interface VoucherRegisterPolicyProjection {
 }
 
 interface MembershipRegisterPolicyProjection {
-    fun getId(): Long?
+    fun getId(): UUID?
     fun getCode(): String?
     fun getName(): String?
     fun getMinRevenue(): BigDecimal?
@@ -42,17 +43,17 @@ interface MembershipRegisterPolicyProjection {
 }
 
 interface PromotionRegisterPolicyProjection {
-    fun getId(): Long?
-    fun getTypeId(): Long?
+    fun getId(): UUID?
+    fun getTypeId(): UUID?
     fun getCode(): String?
     fun getName(): String?
-    fun getSiteId(): Long?
+    fun getSiteId(): UUID?
     fun getEffectiveDate(): LocalDateTime?
     fun getExpireDate(): LocalDateTime?
     fun getMaxUsage(): Long?
     fun getOnlyVoucher(): Boolean?
     fun getOnlyMembershipcard(): Boolean?
-    fun getEmployeeId(): Long?
+    fun getEmployeeId(): UUID?
     fun getBudget(): BigDecimal?
     fun getDescription(): String?
     fun getIsActive(): Boolean?
@@ -62,17 +63,17 @@ interface PromotionRegisterPolicyProjection {
 }
 
 interface PricePolicyRegisterPolicyProjection {
-    fun getId(): Long?
-    fun getSiteId(): Long?
+    fun getId(): UUID?
+    fun getSiteId(): UUID?
     fun getSiteName(): String?
     fun getCode(): String?
     fun getName(): String?
     fun getEffectiveDate(): LocalDate?
     fun getExpireDate(): LocalDate?
     fun getDocumentNumber(): String?
-    fun getRegisterTypeId(): Long?
+    fun getRegisterTypeId(): UUID?
     fun getRegisterTypeName(): String?
-    fun getPriceTypeId(): Long?
+    fun getPriceTypeId(): UUID?
     fun getPriceTypeName(): String?
     fun getScope(): Short?
     fun getIsActive(): Boolean?

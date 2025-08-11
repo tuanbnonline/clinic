@@ -6,12 +6,13 @@ import jakarta.persistence.Id
 import jakarta.persistence.MappedSuperclass
 import org.jetbrains.annotations.NotNull
 import vn.vietlife.utils.audit.BaseEntity
+import java.util.*
 
 @MappedSuperclass
 abstract class ACategory(
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    override var id: Long? = null,
+    @GeneratedValue(strategy = GenerationType.UUID)
+    override var id: UUID? = null,
     @field:NotNull
     override var code: String? = null,
     var name: String? = null,

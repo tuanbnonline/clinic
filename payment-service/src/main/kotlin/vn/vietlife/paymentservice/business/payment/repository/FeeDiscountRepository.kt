@@ -13,9 +13,10 @@ import vn.vietlife.paymentservice.business.payment.dto.response.RegisterPolicyRe
 import vn.vietlife.paymentservice.business.payment.dto.response.RegisterServiceDTO
 import vn.vietlife.paymentservice.business.payment.entity.HmsFeeDiscount
 import java.math.BigDecimal
+import java.util.*
 
 @Repository
-interface FeeDiscountRepository : JpaRepository<HmsFeeDiscount, Long> {
+interface FeeDiscountRepository : JpaRepository<HmsFeeDiscount, UUID> {
 
     @Query(
         """
@@ -71,7 +72,7 @@ interface FeeDiscountRepository : JpaRepository<HmsFeeDiscount, Long> {
             and hrs.is_deleted = false
     """, nativeQuery = true
     )
-    fun getLstRegisterServiceByRegisterId(registerId: Long): List<RegisterServiceDTO>
+    fun getLstRegisterServiceByRegisterId(registerId: UUID): List<RegisterServiceDTO>
 
     @Query(
         """
@@ -89,7 +90,7 @@ FROM hms.hms_register_policy hrp
 WHERE hrp.register_id = :registerId
     """, nativeQuery = true
     )
-    fun getLstRegisterPolicyByRegisterId(registerId: Long): List<RegisterPolicyResponse>
+    fun getLstRegisterPolicyByRegisterId(registerId: UUID): List<RegisterPolicyResponse>
 
     @Query(
         value = """
@@ -143,7 +144,7 @@ WHERE
     """,
         nativeQuery = true
     )
-    fun getTotalAmountByRegisterIdAndPatientId(registerId: Long?, patientId: Long?): BigDecimal
+    fun getTotalAmountByRegisterIdAndPatientId(registerId: UUID?, patientId: UUID?): BigDecimal
 
     @Query(
         """
@@ -168,7 +169,7 @@ WHERE
     """, nativeQuery = true
     )
     fun getLstFeeDiscountByRegisterId(
-        registerId: Long,
+        registerId: UUID,
         isPayment: Boolean,
         pageable: Pageable
     ): Page<FeeDiscountResponseDTO>
@@ -183,5 +184,5 @@ WHERE
         WHERE fd.id = :discountId
     """, nativeQuery = true
     )
-    fun getDiscountRefByDiscountId(discountId: Long): FeeDiscountRes
+    fun getDiscountRefByDiscountId(discountId: UUID): FeeDiscountRes
 }

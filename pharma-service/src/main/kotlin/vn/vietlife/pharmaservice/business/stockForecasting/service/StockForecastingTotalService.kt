@@ -14,6 +14,7 @@ import vn.vietlife.pharmaservice.business.stockForecasting.repository.StockForec
 import vn.vietlife.utils.RequestUtils
 import java.time.LocalDate
 import java.time.LocalTime
+import java.util.*
 import kotlin.random.Random
 import kotlin.random.nextUInt
 
@@ -53,12 +54,12 @@ class StockForecastingTotalService(
         }
     }
 
-    fun getById(id: Long): StockForecastingTotal {
+    fun getById(id: UUID): StockForecastingTotal {
         return stockForecastingTotalRepository.findFirstByIdAndIsDeleted(id)
             ?: throw StockForecastingTotalNotFoundException("notFound", "Stock forecasting total not found")
     }
 
-    fun approveById(id: Long): StockForecastingTotal {
+    fun approveById(id: UUID): StockForecastingTotal {
         return getById(id).apply {
             status = StockForecastingTotalStatus.APPROVED
             stockForecastingTotalRepository.save(this)

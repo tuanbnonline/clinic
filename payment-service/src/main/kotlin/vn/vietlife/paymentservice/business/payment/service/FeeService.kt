@@ -9,7 +9,11 @@ import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.paymentservice.business.payment.dto.request.RegisterCompletePaymentSearchModel
 import vn.vietlife.paymentservice.business.payment.dto.request.TransactionHistorySearchModel
 import vn.vietlife.paymentservice.business.payment.dto.request.fee.FeeRequest
-import vn.vietlife.paymentservice.business.payment.dto.response.*
+import vn.vietlife.paymentservice.business.payment.dto.response.FeeResponse
+import vn.vietlife.paymentservice.business.payment.dto.response.FeeResponseSearchDataModel
+import vn.vietlife.paymentservice.business.payment.dto.response.PaymentDetailHistoriesProject
+import vn.vietlife.paymentservice.business.payment.dto.response.RegisterCompletePaymentSearchDataModel
+import vn.vietlife.paymentservice.business.payment.dto.response.RegisterServiceResponse
 import vn.vietlife.paymentservice.business.payment.entity.Fee
 import vn.vietlife.paymentservice.business.payment.entity.FeeType
 import vn.vietlife.paymentservice.business.payment.entity.HmsFeeDetail
@@ -25,6 +29,7 @@ import vn.vietlife.utils.feign.dto.response.feign.RegisterServiceFeignResponse
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.util.*
 
 @Service
 class FeeService(
@@ -41,7 +46,7 @@ class FeeService(
     val logger = LoggerFactory.getLogger(this::class.java)
 
     fun getLstRSByRegisterId(
-        registerId: Long,
+        registerId: UUID,
         statusPayment: Boolean,
         pageable: Pageable
     ): Page<RegisterServiceResponse> {
@@ -193,7 +198,7 @@ class FeeService(
         }
     }
 
-    fun getLstFee(registerId: Long): List<FeeResponse> {
+    fun getLstFee(registerId: UUID): List<FeeResponse> {
         return feeRepository.findByRegisterId(registerId)
     }
 
@@ -205,7 +210,7 @@ class FeeService(
     }
 
     @Transactional
-    fun cancelFee(feeId: Long?): Fee {
+    fun cancelFee(feeId: UUID?): Fee {
         try {
             if (feeId == null) {
                 throw IllegalArgumentException("feeId không được null")
@@ -261,7 +266,7 @@ class FeeService(
         }
     }
 
-    fun getServiceComBoCustomerDetail(patientId: Long, pageable: Pageable): Page<RegisterServiceResponse> {
+    fun getServiceComBoCustomerDetail(patientId: UUID, pageable: Pageable): Page<RegisterServiceResponse> {
         return feeRepository.getServiceComBoCustomerDetail(patientId, pageable)
     }
 
@@ -382,7 +387,7 @@ class FeeService(
         }
     }
 
-    fun getAllPaymentByPatientId(patientId: Long, pageable: Pageable): Page<PaymentDetailHistoriesProject> {
+    fun getAllPaymentByPatientId(patientId: UUID, pageable: Pageable): Page<PaymentDetailHistoriesProject> {
         return feeRepository.getAllPaymentByPatientId(patientId, pageable)
     }
 }

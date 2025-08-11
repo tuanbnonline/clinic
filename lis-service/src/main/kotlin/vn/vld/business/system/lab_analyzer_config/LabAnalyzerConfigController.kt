@@ -11,19 +11,19 @@
 //) {
 //
 //    @GetMapping("{id}")
-//    fun findById(@PathVariable id: Long): LabAnalyzerConfigResult {
+//    fun findById(@PathVariable id: UUID): LabAnalyzerConfigResult {
 //        return labAnalyzerConfigService.getById(id)
 //    }
 //
 //    @GetMapping
-//    fun findAll(siteId: Long, pageable: Pageable): List<LabAnalyzerConfigProj> {
+//    fun findAll(siteId: UUID, pageable: Pageable): List<LabAnalyzerConfigProj> {
 //        return labAnalyzerConfigService.findAllBySiteId(siteId, pageable)
 //    }
 //
 //
 //    @PutMapping("{id}")
 //    fun update(
-//        @PathVariable id: Long,
+//        @PathVariable id: UUID,
 //        @Valid @RequestBody param: UpdateLabAnalyzerConfigParam
 //    ): LabAnalyzerConfigResult {
 //        return labAnalyzerConfigService.update(id, param)

@@ -1,23 +1,25 @@
 package vn.vietlife.outpatientservice.business.event
 
+import java.util.*
+
 open class ClsPrescribedServiceEvent(
     val prescribedServices: List<LisPrescribedServiceEvent>
 )
 
 open class ClsPrescribedService(
-    var patientId: Long? = null,
-    var registerId: Long? = null,
-    var serviceGroupId: Long? = null,
+    var patientId: UUID? = null,
+    var registerId: UUID? = null,
+    var serviceGroupId: UUID? = null,
     var serviceGroupCode: String? = null,
-    var serviceId: Long? = null,
+    var serviceId: UUID? = null,
     var serviceCode: String? = null,
     var testParameter: Boolean = false,
-    var registerServiceId: Long? = null,
-    var registerOrderId: Long? = null,
+    var registerServiceId: UUID? = null,
+    var registerOrderId: UUID? = null,
     var registerOrderNumber: String? = null,
     var deptOrder: Long? = null,
     var userOrder: Long? = null,
-    var resultHeaderId: Long? = null,
+    var resultHeaderId: UUID? = null,
 )
 
 //Chuyen Phieu CD Qua Gui Ngoai
@@ -34,10 +36,10 @@ class RegisterOrderSendOutUpdatedEvent(
 
 
 class RegisterOrderExecutedEvent(
-    val registerOrderId: Long
+    val registerOrderId: UUID
 )
 
 class RegisterServiceExecutedEvent(
-    val registerOrderId: Long
+    val registerOrderId: UUID
 )
 

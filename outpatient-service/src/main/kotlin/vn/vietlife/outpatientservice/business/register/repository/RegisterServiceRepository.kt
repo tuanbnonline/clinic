@@ -13,8 +13,9 @@ import vn.vietlife.outpatientservice.business.register.dto.response.PatientWaiti
 import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.RegisterServiceCoordination
 import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.RegisterServiceStatistics
 import vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEntity
+import java.util.*
 
-interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, Long> {
+interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID> {
     @Query(
         """
             SELECT rs.id                       AS registerServiceId,
@@ -40,7 +41,7 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, Long>
               AND rs.is_deleted = false
     """, nativeQuery = true
     )
-    fun findByRegisterIdAndExamId(registerId: Long, examId: Long): List<PrescribedServiceProjection>
+    fun findByRegisterIdAndExamId(registerId: UUID, examId: UUID): List<PrescribedServiceProjection>
 
     @Query(
         """
@@ -66,12 +67,12 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, Long>
               AND rs.is_deleted = false
     """, nativeQuery = true
     )
-    fun findByRegisterId(registerId: Long): List<PrescribedServiceProjection>
+    fun findByRegisterId(registerId: UUID): List<PrescribedServiceProjection>
 
-    fun findByRegisterIdAndExamIdAndIsDeletedFalse(registerId: Long, examId: Long): List<RegisterServiceEntity>
-    fun findByRegisterIdAndIsDeletedFalse(registerId: Long): List<RegisterServiceEntity>
+    fun findByRegisterIdAndExamIdAndIsDeletedFalse(registerId: UUID, examId: UUID): List<RegisterServiceEntity>
+    fun findByRegisterIdAndIsDeletedFalse(registerId: UUID): List<RegisterServiceEntity>
 
-    fun findFirstByRegisterIdOrderByCreatedAtDesc(registerId: Long): RegisterServiceEntity?
+    fun findFirstByRegisterIdOrderByCreatedAtDesc(registerId: UUID): RegisterServiceEntity?
 
     @Query(
         """
@@ -89,7 +90,7 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, Long>
         group by ssd.dept_id, sd.id
     """, nativeQuery = true
     )
-    fun findAllWaitingPatientService(serviceId: Long): List<PatientWaitingServiceProjection>
+    fun findAllWaitingPatientService(serviceId: UUID): List<PatientWaitingServiceProjection>
 
     @Query(
         """
@@ -100,7 +101,7 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, Long>
         and rs.registerId = :registerId
     """
     )
-    fun isRegisterIdPaid(registerId: Long, feeStatusPaid: FeeStatus = FeeStatus.PAID): Boolean
+    fun isRegisterIdPaid(registerId: UUID, feeStatusPaid: FeeStatus = FeeStatus.PAID): Boolean
 
     @Query(
         """
@@ -168,7 +169,7 @@ GROUP BY departmentName, departmentId
         WHERE registerId = :registerId AND examId = :examId
     """
     )
-    fun softDeleteAllByRegisterIdAndExamId(registerId: Long, examId: Long)
+    fun softDeleteAllByRegisterIdAndExamId(registerId: UUID, examId: UUID)
 
     @Modifying
     @Query(
@@ -177,7 +178,7 @@ GROUP BY departmentName, departmentId
         WHERE registerId = :registerId
     """
     )
-    fun softDeleteAllByRegisterId(registerId: Long)
+    fun softDeleteAllByRegisterId(registerId: UUID)
 
     @Query(
         """
@@ -200,5 +201,5 @@ GROUP BY departmentName, departmentId
         pageable: Pageable
     ): Page<PrescribedServiceReceptionResponse>
 
-    fun findAllByRegisterOrderId(registerOrderId: Long): List<RegisterServiceEntity>
+    fun findAllByRegisterOrderId(registerOrderId: UUID): List<RegisterServiceEntity>
 }

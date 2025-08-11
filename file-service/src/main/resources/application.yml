@@ -1,6 +1,6 @@
 spring:
   datasource:
-    url: jdbc:postgresql://172.16.0.253:6543/smart_his?currentSchema=system
+    url: jdbc:postgresql://172.16.0.253:6543/vld_smart_his?currentSchema=system
     username: postgres
     password: 123456a@
     driver-class-name: org.postgresql.Driver

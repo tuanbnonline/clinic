@@ -6,8 +6,9 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.adminservice.business.category.dto.ConfigCategoryProjection
 import vn.vietlife.adminservice.business.category.entity.ConfigCategory
+import java.util.*
 
-interface ConfigCategoryRepository : JpaRepository<ConfigCategory, Long> {
+interface ConfigCategoryRepository : JpaRepository<ConfigCategory, UUID> {
     fun findByCodeLikeIgnoreCaseAndLabelLikeIgnoreCaseOrderByCode(
         code: String,
         label: String,

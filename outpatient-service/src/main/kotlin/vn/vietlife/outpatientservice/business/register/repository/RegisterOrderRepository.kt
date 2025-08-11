@@ -5,9 +5,9 @@ import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.RegisterOrderHistoryProjection
 import vn.vietlife.outpatientservice.business.register.entity.RegisterOrderEntity
-import java.util.Optional
+import java.util.*
 
-interface RegisterOrderRepository : JpaRepository<RegisterOrderEntity, Long> {
+interface RegisterOrderRepository : JpaRepository<RegisterOrderEntity, UUID> {
     @Query(
         """
         SELECT ro.id                    AS registerOrderId,
@@ -41,8 +41,8 @@ interface RegisterOrderRepository : JpaRepository<RegisterOrderEntity, Long> {
             split_part(ro.register_order_number, '.', 4)::int DESC 
     """, nativeQuery = true
     )
-    fun getRegisterOrderHistories(registerId: Long): List<RegisterOrderHistoryProjection>
-    fun findByRegisterIdAndExamIdAndIsDeletedFalse(registerId: Long, examId: Long): List<RegisterOrderEntity>
+    fun getRegisterOrderHistories(registerId: UUID): List<RegisterOrderHistoryProjection>
+    fun findByRegisterIdAndExamIdAndIsDeletedFalse(registerId: UUID, examId: UUID): List<RegisterOrderEntity>
 
     @Modifying
     @Query(
@@ -51,7 +51,7 @@ interface RegisterOrderRepository : JpaRepository<RegisterOrderEntity, Long> {
         WHERE registerId = :registerId AND examId = :examId
     """
     )
-    fun softDeleteAllByRegisterIdAndExamId(registerId: Long, examId: Long)
+    fun softDeleteAllByRegisterIdAndExamId(registerId: UUID, examId: UUID)
 
     @Modifying
     @Query(
@@ -60,6 +60,6 @@ interface RegisterOrderRepository : JpaRepository<RegisterOrderEntity, Long> {
         WHERE registerId = :registerId
     """
     )
-    fun softDeleteAllByRegisterId(registerId: Long)
+    fun softDeleteAllByRegisterId(registerId: UUID)
     fun findByRegisterOrderNumber(registerOrderNumber: String): Optional<RegisterOrderEntity>
 }

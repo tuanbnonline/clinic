@@ -10,9 +10,10 @@ import vn.vietlife.adminservice.business.category.dto.request.SearchServicePrice
 import vn.vietlife.adminservice.business.category.dto.response.ServicePriceDetailDTO
 import vn.vietlife.adminservice.business.category.dto.response.ServicePriceDetailFullDTO
 import vn.vietlife.adminservice.business.category.entity.PharmaPriceDetail
+import java.util.*
 
 @Repository
-interface PharmaPriceDetailRepository : JpaRepository<PharmaPriceDetail, String> {
+interface PharmaPriceDetailRepository : JpaRepository<PharmaPriceDetail, UUID> {
 
     @Query(
         """

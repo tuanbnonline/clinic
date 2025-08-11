@@ -11,6 +11,7 @@ import vn.vietlife.adminservice.business.category.entity.PharmaPriceDetailTemp
 import vn.vietlife.adminservice.business.category.repository.PharmaPriceDetailRepository
 import vn.vietlife.adminservice.business.category.repository.PharmaPriceDetailTempRepository
 import vn.vietlife.adminservice.business.category.repository.PharmaPriceHistoryRepository
+import java.util.*
 
 @Service
 @Transactional
@@ -28,7 +29,7 @@ class PharmaPriceDetailTempService(
         return tempRepository.saveAll(listDetail)
     }
 
-    fun transferToDetailAndHistory(cspId: Long) {
+    fun transferToDetailAndHistory(cspId: UUID) {
         val getAllDetail = tempRepository.findByCspId(cspId)
         //Xao bang detail
         detailRepository.deleteAllInBatch()

@@ -2,13 +2,14 @@ package vn.vietlife.outpatientservice.business.examination.dto.request
 
 import vn.vietlife.core.constant.ExamPrescriptionStatus
 import java.time.LocalDate
+import java.util.*
 
 data class ExamPrescriptionConsumableRequest(
-    val storageId: Long? = null,
+    val storageId: UUID? = null,
     val status: ExamPrescriptionStatus? = ExamPrescriptionStatus.RELEASED,
 
     val priceType: Long? = null,
-    val itemId: Long? = null,
+    val itemId: UUID? = null,
     val unitUse: Long? = null,
     val totalQty: Long? = null,
     val guideUseText: String? = null,
@@ -20,5 +21,5 @@ data class ExamPrescriptionConsumableRequest(
     val totalAmount: Double? = null,
     val isFree: Boolean? = null,
 
-    val storageStockQuantityId: Long? = null,
+    val storageStockQuantityId: UUID? = null,
 )

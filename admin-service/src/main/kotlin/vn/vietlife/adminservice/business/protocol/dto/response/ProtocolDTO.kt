@@ -4,38 +4,28 @@ import vn.vietlife.adminservice.business.category.entity.Category
 import vn.vietlife.adminservice.business.category.entity.Scope
 import vn.vietlife.adminservice.business.protocol.entity.Protocol
 import java.io.Serializable
-import java.time.LocalDateTime
+import java.util.*
 
 class ProtocolDTO(
-    val createdAt: LocalDateTime? = null,
-    val createdBy: Long? = null,
-    val lastUpdatedAt: LocalDateTime? = null,
-    val lastUpdatedBy: Long? = null,
-    val id: Long? = null,
+    val id: UUID? = null,
     val code: String? = null,
     val name: String? = null,
     val description: String? = null,
     val isActive: Boolean? = true,
-    val isDeleted: Boolean? = false,
     val orderNum: Int? = 0,
-    var typeId: Long? = null,
+    var typeId: UUID? = null,
     var typeName: String? = null,
     var shortName: String? = null,
-    var specialtyId: Long? = null,
+    var specialtyId: UUID? = null,
     var specialtyName: String? = null,
     var scope: Scope? = null,
 ) : Serializable {
     constructor(protocol: Protocol, type: Category?, specialty: Category?) : this(
-        createdAt = protocol.createdAt,
-        createdBy = protocol.createdBy,
-        lastUpdatedAt = protocol.lastUpdatedAt,
-        lastUpdatedBy = protocol.lastUpdatedBy,
         id = protocol.id,
         code = protocol.code,
         name = protocol.name,
         description = protocol.description,
         isActive = protocol.isActive,
-        isDeleted = protocol.isDeleted,
         orderNum = protocol.orderNum,
         typeId = protocol.typeId,
         typeName = type?.name,

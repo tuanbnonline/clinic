@@ -4,16 +4,17 @@ import vn.vietlife.outpatientservice.business.examination.entity.ExamEntity
 import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
 import java.time.LocalDate
+import java.util.*
 
 data class RegisterExamPatient(
-    val registerId: Long?,
+    val registerId: UUID?,
     val registerCode: String?,
     val registerType: Long?,
-    val examId: Long?,
+    val examId: UUID?,
     val examNumber: String?,
-    val patientId: Long?,
+    val patientId: UUID?,
     val patientName: String?,
-    val patientGenderId: Long?,
+    val patientGenderId: UUID?,
     var patientGender: String?,
     val patientBirthDate: LocalDate?,
     val patientBirthYear: Int?,

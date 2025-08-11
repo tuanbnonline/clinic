@@ -1,8 +1,10 @@
 package vn.vld.business.system.lab_analyzer_config
 
+import java.util.*
+
 data class LabAnalyzerConfigResult(
-    var id: Long? = null,
-    var labAnalyzerId: Long? = null,
+    var id: UUID? = null,
+    var labAnalyzerId: UUID? = null,
     var labAnalyzerLisCode: String? = null,
     var method: String? = null,
     var typeConnect: String? = null,

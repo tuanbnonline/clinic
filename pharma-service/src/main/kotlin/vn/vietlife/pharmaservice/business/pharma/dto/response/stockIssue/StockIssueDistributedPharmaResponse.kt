@@ -3,19 +3,20 @@ package vn.vietlife.pharmaservice.business.pharma.dto.response.stockIssue
 import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import java.math.BigDecimal
 import java.time.LocalDate
+import java.util.*
 
 data class StockIssueDistributedPharmaResponse(
-    var id: Long? = null,
-    var storageOutId: Long? = null,
+    var id: UUID? = null,
+    var storageOutId: UUID? = null,
     var storageOutName: String? = null,
-    var storageInId: Long? = null,
+    var storageInId: UUID? = null,
     var storageInName: String? = null,
-    var pharmaTypeId: Long? = null,
+    var pharmaTypeId: UUID? = null,
     var pharmaTypeName: String? = null,
     var createdBy: Long? = null,
     var createdByName: String? = null,
     var status: StockDocumentStatus? = null,
-    var purposeId: Long? = null,
+    var purposeId: UUID? = null,
     var purposeName: String? = null,
     var note: String? = null,
     var date: LocalDate? = null,
@@ -24,10 +25,10 @@ data class StockIssueDistributedPharmaResponse(
 )
 
 data class StockIssueDistributedPharmaDetail(
-    var storageId: Long? = null,
-    var pharmaId: Long? = null,
+    var storageId: UUID? = null,
+    var pharmaId: UUID? = null,
     var pharmaName: String? = null,
-    var unitId: Long? = null,
+    var unitId: UUID? = null,
     var unitName: String? = null,
     var batchNumber: String? = null,
     var pricePurchase: BigDecimal? = null,

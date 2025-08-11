@@ -6,8 +6,9 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.projection.ServiceCustomerComboDetailProjection
 import vn.vietlife.customerservice.business.serviceCustomerCombo.entity.ServiceComboCustomerDetail
+import java.util.*
 
-interface ServiceCustomerComboDetailRepository : JpaRepository<ServiceComboCustomerDetail, Long> {
+interface ServiceCustomerComboDetailRepository : JpaRepository<ServiceComboCustomerDetail, UUID> {
 
 
     @Query(
@@ -29,7 +30,7 @@ interface ServiceCustomerComboDetailRepository : JpaRepository<ServiceComboCusto
     """, nativeQuery = true
     )
     fun findAllByServiceComboCustomerId(
-        serviceCustomerComboId: Long,
+        serviceCustomerComboId: UUID,
         pageable: Pageable
     ): Page<ServiceCustomerComboDetailProjection>
 }

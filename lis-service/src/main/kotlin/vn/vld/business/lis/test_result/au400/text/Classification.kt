@@ -1,8 +1,6 @@
 package vn.vld.business.lis.test_result.au400.text
 
 import vn.vld.business.lis.test_result.au400.STX
-import kotlin.text.lastIndexOf
-import kotlin.text.substring
 
 enum class Classification(val value: String) {
     RB("RB"),

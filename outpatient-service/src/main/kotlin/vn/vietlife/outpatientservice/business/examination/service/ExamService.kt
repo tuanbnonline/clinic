@@ -22,6 +22,7 @@ import vn.vietlife.utils.string.StringFormat
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.Month
+import java.util.*
 import kotlin.jvm.optionals.getOrElse
 
 @Service
@@ -29,7 +30,7 @@ class ExamService(
     private val examRepository: ExamRepository,
     private val examProtocolRepository: ExamProtocolRepository,
 ) {
-    fun findByRegisterIdAndStatus(registerId: Long, status: ExaminationStatus): List<ExamEntity> {
+    fun findByRegisterIdAndStatus(registerId: UUID, status: ExaminationStatus): List<ExamEntity> {
         return examRepository.findAllByRegisterIdAndExamStatus(registerId, status)
     }
 
@@ -61,7 +62,7 @@ class ExamService(
         return examRepository.save(examEntity)
     }
 
-    fun saveExamProtocol(examId: Long, protocolId: Long): ExamEntity {
+    fun saveExamProtocol(examId: UUID, protocolId: UUID): ExamEntity {
         var exam = examRepository.findById(examId).getOrElse { throw ExamException("examNotFound", "Exam not found") }
         exam.protocolId = protocolId
         exam = examRepository.save(exam)
@@ -88,9 +89,9 @@ class ExamService(
         return exam
     }
 
-    fun getExamHistories(patientId: Long) = examRepository.getExamHistory(patientId, ExamIcdType.DEFINITIVE)
+    fun getExamHistories(patientId: UUID) = examRepository.getExamHistory(patientId, ExamIcdType.DEFINITIVE)
 
-    fun switchExamDepartment(examId: Long, departmentId: Long): ExamEntity {
+    fun switchExamDepartment(examId: UUID, departmentId: UUID): ExamEntity {
         val exam = examRepository.findById(examId).getOrElse { throw ExamException("examNotFound", "Exam not found") }
         exam.deptId = departmentId
         return examRepository.save(exam)

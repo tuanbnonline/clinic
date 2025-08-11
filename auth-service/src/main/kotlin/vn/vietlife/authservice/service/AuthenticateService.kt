@@ -18,6 +18,7 @@ import vn.vietlife.authservice.security.JwtService
 import vn.vietlife.authservice.security.RestAuthenticationToken
 import vn.vietlife.authservice.utils.WebUtils
 import vn.vietlife.utils.feign.AdminClient
+import vn.vietlife.utils.string.toUuidOrNull
 import java.time.LocalDateTime
 
 @Service
@@ -99,10 +100,10 @@ class AuthenticateService(
 
         val userDetails = userService.findUserDetail(userSession.userId)
         val claimsRefreshToken = jwtService.parseToken(refreshTokenRequest.refreshToken)
-        val userSiteId = (claimsRefreshToken["siteId"] as Int?)?.toLong()
+        val userSiteId = (claimsRefreshToken["siteId"] as String?)?.toUuidOrNull()
         (userDetails as AuthenticatedUserDetails).apply {
             siteId = userSiteId
-            departmentId = (claimsRefreshToken["departmentId"] as Int?)?.toLong()
+            departmentId = (claimsRefreshToken["departmentId"] as String?)?.toUuidOrNull()
         }
         val newRefreshToken = jwtService.generateRefreshToken(userDetails)
 

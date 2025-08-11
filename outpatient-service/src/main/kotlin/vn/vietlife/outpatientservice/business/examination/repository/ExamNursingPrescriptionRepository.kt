@@ -4,9 +4,10 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamNursingPrescriptionProjection
 import vn.vietlife.outpatientservice.business.examination.entity.ExamNursingPrescriptionEntity
+import java.util.*
 
-interface ExamNursingPrescriptionRepository : JpaRepository<ExamNursingPrescriptionEntity, Long> {
-    fun findByExamNursingDetailId(examNursingDetailId: Long): List<ExamNursingPrescriptionEntity>
+interface ExamNursingPrescriptionRepository : JpaRepository<ExamNursingPrescriptionEntity, UUID> {
+    fun findByExamNursingDetailId(examNursingDetailId: UUID): List<ExamNursingPrescriptionEntity>
 
     @Query(
         """
@@ -29,5 +30,5 @@ interface ExamNursingPrescriptionRepository : JpaRepository<ExamNursingPrescript
         WHERE enp.exam_nursing_detail_id = :examNursingDetailId
     """, nativeQuery = true
     )
-    fun findByExamNursingDetailIdWithPharma(examNursingDetailId: Long): List<ExamNursingPrescriptionProjection>
+    fun findByExamNursingDetailIdWithPharma(examNursingDetailId: UUID): List<ExamNursingPrescriptionProjection>
 }

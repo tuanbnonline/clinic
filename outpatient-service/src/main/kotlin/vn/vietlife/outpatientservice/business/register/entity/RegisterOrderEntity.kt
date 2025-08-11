@@ -1,29 +1,36 @@
 package vn.vietlife.outpatientservice.business.register.entity
 
-import jakarta.persistence.*
+import jakarta.persistence.Entity
+import jakarta.persistence.EnumType
+import jakarta.persistence.Enumerated
+import jakarta.persistence.GeneratedValue
+import jakarta.persistence.GenerationType
+import jakarta.persistence.Id
+import jakarta.persistence.Table
 import org.hibernate.annotations.JdbcType
 import org.hibernate.dialect.PostgreSQLEnumJdbcType
 import vn.vietlife.utils.audit.BaseEntity
+import java.util.*
 
 @Entity
 @Table(name = "hms_register_order")
 class RegisterOrderEntity(
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
-    var id: Long? = null,
-    var siteId: Long? = null,
+    var id: UUID? = null,
+    var siteId: UUID? = null,
     var regNum: String? = null,
-    var patientId: Long? = null,
-    var registerId: Long? = null,
-    var examId: Long? = null,
+    var patientId: UUID? = null,
+    var registerId: UUID? = null,
+    var examId: UUID? = null,
     var registerOrderNumber: String? = null,
     var isOutService: Boolean? = false,
-    var deptSendOut: Long? = null,
-    var userSendOut: Long? = null,
-    var serviceTypeId: Long? = null,
-    var serviceGroupId: Long? = null,
-    var deptOrder: Long? = null,
-    var userOrder: Long? = null,
+    var deptSendOut: UUID? = null,
+    var userSendOut: UUID? = null,
+    var serviceTypeId: UUID? = null,
+    var serviceGroupId: UUID? = null,
+    var deptOrder: UUID? = null,
+    var userOrder: UUID? = null,
 
     @Enumerated(EnumType.STRING)
     @JdbcType(

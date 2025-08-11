@@ -10,6 +10,7 @@ import vn.vietlife.adminservice.business.category.service.impl.EmployeeService
 import vn.vietlife.adminservice.constant.ENDPOINT_PREFIX
 import vn.vietlife.utils.payload.BaseResponse
 import vn.vietlife.utils.string.StringFormat
+import java.util.*
 
 @RestController
 @RequestMapping("$ENDPOINT_PREFIX/employees")
@@ -23,7 +24,7 @@ class EmployeeController(
     }
 
     @GetMapping("/{employeeId}")
-    fun getById(@PathVariable employeeId: Long) = BaseResponse(employeeService.findByEmployeeId(employeeId))
+    fun getById(@PathVariable employeeId: UUID) = BaseResponse(employeeService.findByEmployeeId(employeeId))
 
     @GetMapping("/collaborating-doctors")
     fun getCollaboratingDoctors(code: String, name: String, pageable: Pageable): BaseResponse {

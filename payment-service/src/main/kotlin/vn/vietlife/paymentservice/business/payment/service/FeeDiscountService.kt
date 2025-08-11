@@ -22,6 +22,7 @@ import vn.vietlife.utils.feign.CustomerClient
 import vn.vietlife.utils.feign.dto.response.feign.VoucherSerialFeignResponse
 import java.math.BigDecimal
 import java.time.LocalDateTime
+import java.util.*
 
 @Service
 class FeeDiscountService(
@@ -96,11 +97,15 @@ class FeeDiscountService(
         }
     }
 
-    fun getLstFeeDiscountByRegisterId(registerId: Long,isPayment: Boolean, pageable: Pageable): Page<FeeDiscountResponseDTO> {
-        return feeDiscountRepository.getLstFeeDiscountByRegisterId(registerId,isPayment, pageable)
+    fun getLstFeeDiscountByRegisterId(
+        registerId: UUID,
+        isPayment: Boolean,
+        pageable: Pageable
+    ): Page<FeeDiscountResponseDTO> {
+        return feeDiscountRepository.getLstFeeDiscountByRegisterId(registerId, isPayment, pageable)
     }
 
-    fun getLstRegisterServiceByRegisterId(registerId: Long): List<RegisterServiceDTO> {
+    fun getLstRegisterServiceByRegisterId(registerId: UUID): List<RegisterServiceDTO> {
         return feeDiscountRepository.getLstRegisterServiceByRegisterId(registerId)
     }
 
@@ -214,7 +219,7 @@ class FeeDiscountService(
 //        }
 //    }
 
-    fun getLstRegisterPolicyByRegisterId(registerId: Long): List<RegisterPolicyResponse> {
+    fun getLstRegisterPolicyByRegisterId(registerId: UUID): List<RegisterPolicyResponse> {
         return feeDiscountRepository.getLstRegisterPolicyByRegisterId(registerId)
     }
 

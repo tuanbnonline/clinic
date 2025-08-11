@@ -2,17 +2,18 @@ package vn.vietlife.pharmaservice.business.pharma.dto.response
 
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentPres
 import java.io.Serializable
+import java.util.*
 
 /**
  * DTO for {@link vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentPres}
  */
 data class StockDocumentPresDTO(
-    var id: Long? = null,
-    var psdId: Long? = null,
-    var prescriptionId: Long? = null,
-    var doctorId: Long? = null,
-    var registerId: Long? = null,
-    var patientId: Long? = null
+    var id: UUID? = null,
+    var psdId: UUID? = null,
+    var prescriptionId: UUID? = null,
+    var doctorId: UUID? = null,
+    var registerId: UUID? = null,
+    var patientId: UUID? = null
 ) : Serializable {
     constructor(c: StockDocumentPres) : this(
         id = c.id,

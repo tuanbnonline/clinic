@@ -2,26 +2,21 @@ package vn.vietlife.adminservice.business.category.dto.response
 
 import vn.vietlife.adminservice.business.category.entity.Site
 import java.io.Serializable
-import java.time.LocalDateTime
+import java.util.*
 
 /**
  * DTO for {@link vn.vietlife.adminservice.business.category.entity.Site}
  */
 data class SiteDTO(
-    var createdAt: LocalDateTime? = null,
-    var createdBy: Long? = null,
-    var lastUpdatedAt: LocalDateTime? = null,
-    var lastUpdatedBy: Long? = null,
-    var id: Long? = null,
+    var id: UUID? = null,
     var code: String? = null,
     var name: String? = null,
     var description: String? = null,
     var isActive: Boolean? = true,
-    var isDeleted: Boolean? = false,
     var orderNum: Int? = 0,
-    var siteTypeId: Long? = null,
+    var siteTypeId: UUID? = null,
     var siteTypeName: String? = null,
-    var areaId: Long? = null,
+    var areaId: UUID? = null,
     var areaName: String? = null,
     var fullName: String? = null,
     var documentName: String? = null,
@@ -31,16 +26,11 @@ data class SiteDTO(
     var phoneNumber: String? = null
 ) : Serializable {
     constructor(c: Site, siteTypeName: String?, areaName: String?) : this(
-        createdAt = c.createdAt,
-        createdBy = c.createdBy,
-        lastUpdatedAt = c.lastUpdatedAt,
-        lastUpdatedBy = c.lastUpdatedBy,
         id = c.id,
         code = c.code,
         name = c.name,
         description = c.description,
         isActive = c.isActive,
-        isDeleted = c.isDeleted,
         orderNum = c.orderNum,
         siteTypeId = c.siteTypeId,
         siteTypeName = siteTypeName,

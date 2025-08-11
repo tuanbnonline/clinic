@@ -12,6 +12,7 @@ import vn.vietlife.adminservice.business.protocol.dto.response.ServiceTemplateDT
 import vn.vietlife.adminservice.business.protocol.entity.ServiceTemplate
 import vn.vietlife.adminservice.business.protocol.repository.ServiceTemplateDetailRepository
 import vn.vietlife.adminservice.business.protocol.repository.ServiceTemplateRepository
+import java.util.*
 
 @Service
 class ServiceTemplateService(
@@ -26,15 +27,15 @@ class ServiceTemplateService(
         return serviceTemplateRepository.searchCommon(searchModel, pageable)
     }
 
-    fun getByProtocol(protocolId: Long) =
+    fun getByProtocol(protocolId: UUID) =
         serviceTemplateRepository.findByProtocolIdAndIsActiveTrueAndIsDeletedFalse(protocolId)
 
-    fun getBySpeciality(specialityId: Long) =
+    fun getBySpeciality(specialityId: UUID) =
         serviceTemplateRepository.findBySpecialityIdAndIsActiveTrueAndIsDeletedFalse(specialityId)
 
-    fun getById(id: Long) = serviceTemplateRepository.findById(id)
+    fun getById(id: UUID) = serviceTemplateRepository.findById(id)
 
-    override fun deleteById(id: Long): Long {
+    override fun deleteById(id: UUID): UUID {
         if (!validateDelete(id)) throw CategoryValidateException("notValidate", "Not validate")
         findById(id).run {
             isDeleted = true

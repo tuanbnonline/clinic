@@ -1,9 +1,10 @@
 package vn.vietlife.paymentservice.business.payment.dto.response
 
 import java.time.LocalDate
+import java.util.*
 
 data class PaymentWaitingResponseDTO(
-    var id: Long? = null,
+    var id: UUID? = null,
     var customerCode: String? = null,
     var registerCode: String? = null,
     var customerName: Int? = null,

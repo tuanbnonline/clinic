@@ -11,6 +11,7 @@ import vn.vietlife.outpatientservice.business.examination.entity.ExamOverviewRea
 import vn.vietlife.outpatientservice.business.examination.repository.ExamIcdRepository
 import vn.vietlife.outpatientservice.business.examination.repository.ExamOverviewReasonRepository
 import vn.vietlife.outpatientservice.business.examination.repository.ExamOverviewRepository
+import java.util.*
 
 @Service
 class ExamOverviewService(
@@ -19,17 +20,18 @@ class ExamOverviewService(
     private val examOverviewReasonRepository: ExamOverviewReasonRepository,
     private val objectMapper: ObjectMapper
 ) {
-    fun findByExam(examId: Long): ExamOverviewResponse? {
+    fun findByExam(examId: UUID): ExamOverviewResponse? {
         val examOverview = examOverviewRepository.findByExamId(examId) ?: return null
         val icds = examIcdRepository.findByExamIdAndType(examId, ExamIcdType.PRELIMINARY)
         val reasons = examOverviewReasonRepository.findByExamId(examId)
 
-        val overview = ExamOverviewResponse(examOverview, icds.map { ExamIcdResponse(it) }, reasons.map { it.reasonId!! })
+        val overview =
+            ExamOverviewResponse(examOverview, icds.map { ExamIcdResponse(it) }, reasons.map { it.reasonId!! })
 
         return overview
     }
 
-    fun saveOverview(examId: Long, examOverviewResponse: ExamOverviewResponse): ExamOverviewEntity {
+    fun saveOverview(examId: UUID, examOverviewResponse: ExamOverviewResponse): ExamOverviewEntity {
         val examOverview =
             objectMapper.convertValue(examOverviewResponse, ExamOverviewEntity::class.java) as ExamOverviewEntity
         examOverview.examId = examId

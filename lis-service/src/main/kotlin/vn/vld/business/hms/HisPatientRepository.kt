@@ -4,7 +4,7 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import vn.vld.entity.hms.HisPatient
-import java.util.Optional
+import java.util.*
 
 interface YearOfBirth_Gender {
     val gender: String
@@ -12,7 +12,7 @@ interface YearOfBirth_Gender {
 }
 
 @Repository
-interface HisPatientRepository : JpaRepository<HisPatient, Long> {
+interface HisPatientRepository : JpaRepository<HisPatient, UUID> {
     @Query(
         """
         SELECT 
@@ -23,6 +23,6 @@ interface HisPatientRepository : JpaRepository<HisPatient, Long> {
         WHERE p.id=:id
     """, nativeQuery = true
     )
-    fun findProjById(id: Long): Optional<YearOfBirth_Gender>
+    fun findProjById(id: UUID): Optional<YearOfBirth_Gender>
 
 }

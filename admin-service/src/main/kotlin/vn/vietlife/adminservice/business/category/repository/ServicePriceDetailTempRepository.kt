@@ -10,9 +10,10 @@ import vn.vietlife.adminservice.business.category.dto.response.ServicePriceDetai
 import vn.vietlife.adminservice.business.category.dto.response.ServicePriceDetailTempFullDTO
 import vn.vietlife.adminservice.business.category.dto.response.ServicePriceDetailTempFullProjection
 import vn.vietlife.adminservice.business.category.entity.ServicePriceDetailTemp
+import java.util.*
 
 @Repository
-interface ServicePriceDetailTempRepository : JpaRepository<ServicePriceDetailTemp, String> {
+interface ServicePriceDetailTempRepository : JpaRepository<ServicePriceDetailTemp, UUID> {
 
     @Query(
         """
@@ -100,7 +101,7 @@ interface ServicePriceDetailTempRepository : JpaRepository<ServicePriceDetailTem
 
 
     @Query("select s from ServicePriceDetailTemp s where s.cspId = ?1")
-    fun findByCspId(cspId: Long): List<ServicePriceDetailTemp>
+    fun findByCspId(cspId: UUID): List<ServicePriceDetailTemp>
 
-    fun deleteAllByCspId(cspId: Long)
+    fun deleteAllByCspId(cspId: UUID)
 }

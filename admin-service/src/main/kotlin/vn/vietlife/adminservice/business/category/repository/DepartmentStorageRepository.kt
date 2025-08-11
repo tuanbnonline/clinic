@@ -5,11 +5,12 @@ import org.springframework.data.jpa.repository.Query
 import vn.vietlife.adminservice.business.category.dto.response.StorageDTO
 import vn.vietlife.adminservice.business.category.entity.DepartmentStorage
 import vn.vietlife.core.constant.DepartmentStorageType
+import java.util.*
 
-interface DepartmentStorageRepository : JpaRepository<DepartmentStorage, Long> {
+interface DepartmentStorageRepository : JpaRepository<DepartmentStorage, UUID> {
     fun findBySiteIdAndDepartmentIdAndType(
-        siteId: Long,
-        departmentId: Long,
+        siteId: UUID,
+        departmentId: UUID,
         type: DepartmentStorageType
     ): List<DepartmentStorage>
 
@@ -23,8 +24,8 @@ interface DepartmentStorageRepository : JpaRepository<DepartmentStorage, Long> {
     """
     )
     fun findBySiteAndDepartmentAndType(
-        siteId: Long,
-        departmentId: Long,
+        siteId: UUID,
+        departmentId: UUID,
         type: DepartmentStorageType
     ): List<StorageDTO>
 
@@ -38,8 +39,8 @@ interface DepartmentStorageRepository : JpaRepository<DepartmentStorage, Long> {
     """
     )
     fun findDefaultDepartmentStorage(
-        siteId: Long,
-        departmentId: Long,
+        siteId: UUID,
+        departmentId: UUID,
         type: DepartmentStorageType
     ): StorageDTO
 }

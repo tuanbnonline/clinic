@@ -1,8 +1,9 @@
 package vn.vietlife.outpatientservice.business.lis.entity
 
-import jakarta.persistence.*
+import jakarta.persistence.Entity
+import jakarta.persistence.Table
 import org.hibernate.annotations.SQLRestriction
-import vn.vietlife.utils.audit.BaseEntity
+import java.util.*
 
 @Entity
 //@Immutable
@@ -10,7 +11,7 @@ import vn.vietlife.utils.audit.BaseEntity
 @SQLRestriction("is_deleted = FALSE AND is_active = TRUE")
 class HBUServiceTestResult(
 
-    var parameterId: Long? = null,
+    var parameterId: UUID? = null,
 
     var typeData: String? = null,
 
@@ -22,4 +23,4 @@ class HBUServiceTestResult(
 
     var abnormalFlag: String? = null,
 
-) : ServiceTestResult()
+    ) : ServiceTestResult()

@@ -13,7 +13,7 @@ import vn.vietlife.paymentservice.business.payment.entity.HmsFeeCashOther
 import vn.vietlife.paymentservice.business.payment.repository.FeeCashOtherRepository
 
 @Service
-class FeeCashOtherService (
+class FeeCashOtherService(
     private val feeCashOtherRepository: FeeCashOtherRepository,
     private val hmsFeeGenerateSeqService: HmsFeeGenerateSeqService,
     private val modelMapper: ModelMapper

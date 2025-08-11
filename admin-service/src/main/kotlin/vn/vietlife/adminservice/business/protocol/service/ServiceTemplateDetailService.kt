@@ -10,6 +10,7 @@ import vn.vietlife.adminservice.business.protocol.entity.ServiceTemplate
 import vn.vietlife.adminservice.business.protocol.entity.ServiceTemplateDetail
 import vn.vietlife.adminservice.business.protocol.repository.ServiceTemplateDetailRepository
 import vn.vietlife.adminservice.business.protocol.repository.ServiceTemplateRepository
+import java.util.*
 
 @Service
 class ServiceTemplateDetailService(
@@ -20,12 +21,12 @@ class ServiceTemplateDetailService(
     override val categoryType: CategoryType
         get() = CategoryType.SERVICE_TEMPLATE_DETAIL
 
-    fun getByTemplate(comboId: Long) = serviceTemplateDetailRepository.findByTemplate(comboId)
+    fun getByTemplate(comboId: UUID) = serviceTemplateDetailRepository.findByTemplate(comboId)
 
-    fun getById(id: Long) = serviceTemplateDetailRepository.findById(id)
+    fun getById(id: UUID) = serviceTemplateDetailRepository.findById(id)
 
     @Transactional
-    fun saveDetails(serviceTemplateId: Long, serviceTemplateDetails: List<ServiceTemplateDetail>) {
+    fun saveDetails(serviceTemplateId: UUID, serviceTemplateDetails: List<ServiceTemplateDetail>) {
         val currentServiceTemplateDetails =
             serviceTemplateDetailRepository.findByServiceTemplateIdAndIsActiveTrueAndIsDeletedFalse(serviceTemplateId)
         currentServiceTemplateDetails.forEach {
@@ -39,7 +40,7 @@ class ServiceTemplateDetailService(
         serviceTemplateDetailRepository.saveAll(serviceTemplateDetails)
     }
 
-    fun getPrescribedService(templateId: Long, priceTypeId: Long): List<PrescribedServiceDTO> {
+    fun getPrescribedService(templateId: UUID, priceTypeId: UUID): List<PrescribedServiceDTO> {
         val protocolServices = serviceTemplateDetailRepository.findPrescribedServiceByTemplate(templateId, priceTypeId)
         return protocolServices
             .groupBy { it.serviceId }

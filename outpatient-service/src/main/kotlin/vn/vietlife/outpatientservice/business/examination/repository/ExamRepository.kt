@@ -13,8 +13,9 @@ import vn.vietlife.outpatientservice.business.register.constants.ExaminationDocT
 import vn.vietlife.outpatientservice.business.register.constants.ExaminationStatus
 import vn.vietlife.outpatientservice.business.register.dto.response.IExamPatient
 import vn.vietlife.outpatientservice.business.register.dto.response.IOutpatientVisit
+import java.util.*
 
-interface ExamRepository : JpaRepository<ExamEntity, Long> {
+interface ExamRepository : JpaRepository<ExamEntity, UUID> {
     @Query(
         """
             SELECT 
@@ -116,17 +117,20 @@ interface ExamRepository : JpaRepository<ExamEntity, Long> {
           split_part(e.exam_number, '-', 2)::int DESC 
 """, nativeQuery = true
     )
-    fun getExamHistory(patientId: Long, examIcdType: ExamIcdType): List<ExamHistoryProjection>
+    fun getExamHistory(patientId: UUID, examIcdType: ExamIcdType): List<ExamHistoryProjection>
 
-    fun countByRegisterId(registerId: Long): Long
+    fun countByRegisterId(registerId: UUID): Long
 
-    @Query("""
+    @Query(
+        """
         SELECT e FROM ExamEntity e WHERE e.registerId = :registerId AND e.examDocType = :primary
-    """)
-    fun getPrimaryExamByRegister(registerId: Long, primary: ExaminationDocType): ExamEntity?
-    fun findAllByRegisterIdAndExamStatus(registerId: Long, examStatus: ExaminationStatus): List<ExamEntity>
+    """
+    )
+    fun getPrimaryExamByRegister(registerId: UUID, primary: ExaminationDocType): ExamEntity?
+    fun findAllByRegisterIdAndExamStatus(registerId: UUID, examStatus: ExaminationStatus): List<ExamEntity>
 
-    @Query("""
+    @Query(
+        """
         SELECT en.id                                    AS nursingId,
                r.id                                     AS registerId,
                r.code                                   AS registerCode,
@@ -169,8 +173,13 @@ interface ExamRepository : JpaRepository<ExamEntity, Long> {
           AND (CAST(:#{#searchModel.registerTypeId} as bigint) IS NULL OR registerType.id = :#{#searchModel.registerTypeId})
           AND (CAST(:#{#searchModel.nursingLevel} as bigint) IS NULL OR en.level = :#{#searchModel.nursingLevel})
         ORDER BY e.exam_date DESC
-    """, nativeQuery = true)
-    fun findNursingExams(searchModel: NursingCareSearch, examIdcType: ExamIcdType, pageable: Pageable): Page<NursingCareProjection>
+    """, nativeQuery = true
+    )
+    fun findNursingExams(
+        searchModel: NursingCareSearch,
+        examIdcType: ExamIcdType,
+        pageable: Pageable
+    ): Page<NursingCareProjection>
 
 
 }

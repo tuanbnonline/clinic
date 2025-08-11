@@ -56,11 +56,11 @@
 //
 //
 //
-//    fun findById(id: Long): LabAnalyzer {
+//    fun findById(id: UUID): LabAnalyzer {
 //        return labAnalyzerRepository.findById(id).orElseThrow { NotFoundException("No lab analyzer found for id $id") }
 //    }
 //
-//    fun getById(id: Long): LabAnalyzerResult {
+//    fun getById(id: UUID): LabAnalyzerResult {
 //        return modelMaper.toDTO(findById(id), LabAnalyzerResult::class.java)
 //    }
 //
@@ -85,7 +85,7 @@
 //        return modelMaper.toDTO(entity, LabAnalyzerResult::class.java)
 //    }
 //
-//    fun process(labAnalyzerId: Long, rawText: String): String? {
+//    fun process(labAnalyzerId: UUID, rawText: String): String? {
 //        val labAnalyzer = findById(labAnalyzerId)
 //        return when (labAnalyzer.codeLis) {
 //            "AU400" -> au400.appendText(labAnalyzerId, rawText)

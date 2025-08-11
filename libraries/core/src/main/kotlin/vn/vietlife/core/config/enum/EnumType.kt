@@ -1,8 +1,10 @@
 package vn.vietlife.core.config.enum
 
 import org.hibernate.engine.spi.SharedSessionContractImplementor
-import vn.vietlife.core.constant.*
 import vn.vietlife.core.constant.DepartmentStorageType
+import vn.vietlife.core.constant.ExamNursingStatus
+import vn.vietlife.core.constant.ExamPrescriptionStatus
+import vn.vietlife.core.constant.ExamPrescriptionType
 import vn.vietlife.core.constant.ForecastType
 import vn.vietlife.core.constant.WarehouseType
 import vn.vietlife.core.constant.pharma.PharmaTransactionLogType

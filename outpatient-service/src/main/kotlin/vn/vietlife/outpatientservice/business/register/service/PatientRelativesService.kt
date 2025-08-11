@@ -9,6 +9,7 @@ import vn.vietlife.outpatientservice.business.register.entity.PatientRelativesEn
 import vn.vietlife.outpatientservice.business.register.exception.PatientRelativesConflictException
 import vn.vietlife.outpatientservice.business.register.exception.PatientRelativesNotFoundException
 import vn.vietlife.outpatientservice.business.register.repository.PatientRelativesRepository
+import java.util.*
 
 @Service
 @Transactional
@@ -16,14 +17,14 @@ class PatientRelativesService(
     private val patientRelativesRepository: PatientRelativesRepository,
     private val modelMapper: ModelMapper,
 ) {
-    fun getById(relativeId: Long): PatientRelativesEntity {
+    fun getById(relativeId: UUID): PatientRelativesEntity {
         return patientRelativesRepository.findByIdAndIsActiveAndIsDeleted(relativeId)
             ?: throw PatientRelativesNotFoundException(
                 "notFound", "patient relatives not found",
             )
     }
 
-    fun createPatientRelatives(dto: RegisterRequest, patientId: Long): PatientRelativesEntity? {
+    fun createPatientRelatives(dto: RegisterRequest, patientId: UUID): PatientRelativesEntity? {
         if (dto.moreInfo?.relFullName.isNullOrBlank()) {
             return null
         }
@@ -60,7 +61,7 @@ class PatientRelativesService(
         return patientRelativesRepository.save(entity)
     }
 
-    fun updatePatientRelatives(dto: RegisterRequest, patientId: Long): PatientRelativesEntity? {
+    fun updatePatientRelatives(dto: RegisterRequest, patientId: UUID): PatientRelativesEntity? {
         if (dto.moreInfo?.relFullName.isNullOrBlank()) {
             return null
         }
@@ -84,7 +85,7 @@ class PatientRelativesService(
         return patientRelativesRepository.save(patientRelativesEntity)
     }
 
-//    fun updatePatientRelatives(dto: RegisterRequest, patientId: Long): PatientRelativesEntity {
+//    fun updatePatientRelatives(dto: RegisterRequest, patientId: UUID): PatientRelativesEntity {
 //        if (dto.moreInfo?.relFullName.isNullOrBlank()) {
 //            return null
 //        }
@@ -95,15 +96,15 @@ class PatientRelativesService(
 //        return patientRelativesRepository.save(patientRelativesEntity)
 //    }
 
-    fun findByPatientId(patientId: Long): PatientRelativesEntity? {
+    fun findByPatientId(patientId: UUID): PatientRelativesEntity? {
         return patientRelativesRepository.findFirstByPatientId(patientId)
     }
 
-    fun findAllByPatientId(patientId: Long): List<PatientRelativeProjection> {
+    fun findAllByPatientId(patientId: UUID): List<PatientRelativeProjection> {
         return patientRelativesRepository.findAllByPatientId(patientId)
     }
 
-    fun findByRelationIdAndPatientId(patientId: Long, relationId: Long): PatientRelativesEntity? {
+    fun findByRelationIdAndPatientId(patientId: UUID, relationId: UUID): PatientRelativesEntity? {
         return patientRelativesRepository.findByPatientIdAndRelationAndIsActiveTrueAndIsDeletedFalse(
             patientId,
             relationId

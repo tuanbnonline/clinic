@@ -27,6 +27,7 @@ import vn.vietlife.utils.string.StringFormat
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
+import java.util.*
 
 
 @Service
@@ -92,12 +93,12 @@ class RegisterService(
         return registerEntity
     }
 
-    fun findById(id: Long): RegisterEntity {
+    fun findById(id: UUID): RegisterEntity {
         return registerRepository.findById(id)
             .orElseThrow { RegisterNotFoundException("notFound", "RegisterNotFoundException") }
     }
 
-    fun updateRegister(id: Long, dto: RegisterRequest): RegisterEntity {
+    fun updateRegister(id: UUID, dto: RegisterRequest): RegisterEntity {
         //save patient info
         val register = findById(id)
         val patient = patientService.updatePatient(register.patientId!!, dto)
@@ -139,7 +140,7 @@ class RegisterService(
         return registerRepository.save(registerEntity)
     }
 
-    fun update(id: Long, dto: RegisterRequest): RegisterEntity {
+    fun update(id: UUID, dto: RegisterRequest): RegisterEntity {
         findById(id)
         val registerEntity = modelMapper.map(dto, RegisterEntity::class.java)
         registerEntity.apply {
@@ -172,7 +173,7 @@ class RegisterService(
         return seq
     }
 
-    fun getByIdDetail(id: Long): RegisterDetailResponse {
+    fun getByIdDetail(id: UUID): RegisterDetailResponse {
         val rs = RegisterDetailResponse(primary = Primary(), moreInfo = RegisterRequest.MoreInfo())
         val register = findById(id)
         val registerService = registerServiceService.findFirstByRegisterIdOrderByCreatedTime(id)
@@ -243,11 +244,11 @@ class RegisterService(
 
     fun findByCode(code: String) = registerRepository.findByCodeAndIsDeletedFalseAndIsActiveTrue(code)
 
-    fun findByPatient(patientId: Long) = registerRepository.findByPatientIdAndIsDeletedFalseAndIsActiveTrue(patientId)
+    fun findByPatient(patientId: UUID) = registerRepository.findByPatientIdAndIsDeletedFalseAndIsActiveTrue(patientId)
 
     fun findOutpatientVisitByCode(code: String) = registerRepository.findOutpatientVisitByCode(code)
 
-    fun getFeeHistories(registerId: Long) = registerRepository.getFeeHistories(registerId)
+    fun getFeeHistories(registerId: UUID) = registerRepository.getFeeHistories(registerId)
 
     fun searchRegisterVitalSign(
         searchParam: RegisterVitalSignSearch,
@@ -263,11 +264,11 @@ class RegisterService(
     fun findRegisterStandaloneService(registerCode: String) =
         registerRepository.findRegisterStandaloneService(registerCode)
 
-    fun getAllRegisterByPatientId(patientId: Long, pageable: Pageable): Page<RegisterHistoryProjection> {
+    fun getAllRegisterByPatientId(patientId: UUID, pageable: Pageable): Page<RegisterHistoryProjection> {
         return registerRepository.getAllRegisterByPatientId(patientId, pageable)
     }
 
-    fun getSummaryByPatientId(patientId: Long): SummaryPatientProjection {
+    fun getSummaryByPatientId(patientId: UUID): SummaryPatientProjection {
         return registerRepository.getSummaryByPatientId(patientId)
     }
 }

@@ -9,11 +9,11 @@ import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.core.constant.ServiceGroupCode
 import vn.vietlife.outpatientservice.business.cls.ClsServiceResultHeaderService
+import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderStatus
 import vn.vietlife.outpatientservice.business.event.PathologyPrescribedServiceEvent
 import vn.vietlife.outpatientservice.business.event.RegisterOrderExecutedEvent
 import vn.vietlife.outpatientservice.business.event.RegisterServiceExecutedEvent
 import vn.vietlife.outpatientservice.business.lis.LisSpecimenService
-import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderStatus
 import vn.vietlife.outpatientservice.business.lis.entity.PathologyServiceTestResult
 import vn.vietlife.outpatientservice.business.lis.entity.ServiceResultTestStatus
 import vn.vietlife.outpatientservice.business.register.exception.ServiceResultHeaderNotFoundException
@@ -23,6 +23,7 @@ import vn.vietlife.utils.exception.OperationException
 import vn.vietlife.utils.exception.ValidationException
 import vn.vietlife.utils.feign.AdminClient
 import java.time.LocalDateTime
+import java.util.*
 
 @Service
 class LisPathologyServiceTestResultService(
@@ -63,7 +64,7 @@ class LisPathologyServiceTestResultService(
             )
     }
 
-    fun validationByServiceId(serviceId: Long) {
+    fun validationByServiceId(serviceId: UUID) {
         val serviceGroupCode = adminClient.getServiceByIdDetail(serviceId).run {
             if (status == HttpStatus.OK.value()) data!!.serviceGroupCode else throw ValidationException(
                 "Service.invalid",
@@ -79,7 +80,7 @@ class LisPathologyServiceTestResultService(
 
     fun findDetailByRegisterOrderNumberAndServiceId(
         registerOrderNumber: String,
-        serviceId: Long
+        serviceId: UUID
     ): LisPathologyServiceTestResultResponse {
         validationByRegisterOrderNumber(registerOrderNumber)
         validationByServiceId(serviceId)
@@ -109,7 +110,7 @@ class LisPathologyServiceTestResultService(
     @Transactional
     fun save(
         registerOrderNumber: String,
-        serviceId: Long,
+        serviceId: UUID,
         param: LisPathologyServiceTestResultRequest
     ): LisPathologyServiceTestResultResponse {
         validationByRegisterOrderNumber(registerOrderNumber)
@@ -136,7 +137,7 @@ class LisPathologyServiceTestResultService(
     }
 
     @Transactional
-    fun confirmResult(registerOrderNumber: String, serviceId: Long): LisPathologyServiceTestResultResponse {
+    fun confirmResult(registerOrderNumber: String, serviceId: UUID): LisPathologyServiceTestResultResponse {
         validationByRegisterOrderNumber(registerOrderNumber)
         validationByServiceId(serviceId)
         val serviceResultHeader = clsServiceResultHeaderService.findFirstByRegisterOrderNumber(

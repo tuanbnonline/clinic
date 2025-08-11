@@ -11,9 +11,10 @@ import vn.vietlife.paymentservice.business.payment.dto.response.PatientInforResp
 import vn.vietlife.paymentservice.business.payment.dto.response.PaymentWaitingResponse
 import vn.vietlife.paymentservice.business.payment.dto.response.RegisterServiceResponse
 import vn.vietlife.paymentservice.business.payment.entity.Fee
+import java.util.*
 
 @Repository
-interface PaymentWaitingRepository : JpaRepository<Fee, Long> {
+interface PaymentWaitingRepository : JpaRepository<Fee, UUID> {
 
     @Query(
         value = """
@@ -232,7 +233,7 @@ WHERE hp.is_deleted = FALSE
             AND (coalesce(:#{#registerId}, null) IS NULL OR hr.id = :#{#registerId})
     """, nativeQuery = true
     )
-    fun findInforPatient(patientId: Long?, registerId: Long?): PatientInforResponse
+    fun findInforPatient(patientId: UUID?, registerId: UUID?): PatientInforResponse
 
 
     @Query(
@@ -274,6 +275,6 @@ LEFT JOIN
 WHERE hrs.patient_id = :patientId
     """, nativeQuery = true
     )
-    fun getLstRegisterServiceByPatientId(patientId: Long): List<RegisterServiceResponse>
+    fun getLstRegisterServiceByPatientId(patientId: UUID): List<RegisterServiceResponse>
 
 }

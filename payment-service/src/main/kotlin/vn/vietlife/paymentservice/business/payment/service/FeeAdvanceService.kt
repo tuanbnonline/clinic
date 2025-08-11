@@ -10,6 +10,7 @@ import vn.vietlife.paymentservice.business.payment.dto.response.FeeAdvanceRespon
 import vn.vietlife.paymentservice.business.payment.entity.HmsFeeAdvance
 import vn.vietlife.paymentservice.business.payment.repository.FeeAdvanceRepository
 import java.time.LocalDateTime
+import java.util.*
 
 @Service
 class FeeAdvanceService(
@@ -49,7 +50,7 @@ class FeeAdvanceService(
         }
     }
 
-    fun getLstFeeAdvance(patientId: Long, registerId: Long, pageable: Pageable): Page<FeeAdvanceResponse> {
+    fun getLstFeeAdvance(patientId: UUID, registerId: UUID, pageable: Pageable): Page<FeeAdvanceResponse> {
         return feeAdvanceRepository.getLstFeeAdvance(patientId, registerId, pageable)
     }
 }

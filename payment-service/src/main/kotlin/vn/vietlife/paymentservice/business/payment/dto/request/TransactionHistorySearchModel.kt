@@ -1,8 +1,9 @@
 package vn.vietlife.paymentservice.business.payment.dto.request
 
 import java.time.LocalDate
+import java.util.*
 
-data class  TransactionHistorySearchModel(
+data class TransactionHistorySearchModel(
     val cashierShift: String? = null,
     val customerCode: String? = null,
     val registerCode: String? = null,
@@ -10,8 +11,8 @@ data class  TransactionHistorySearchModel(
     val keywords: String? = null,
     val acceptFromDate: LocalDate? = null,
     val acceptToDate: LocalDate? = null,
-    val registerTypeId: Long? = null,
-    val paymentMethodId: Long? = null,
+    val registerTypeId: UUID? = null,
+    val paymentMethodId: UUID? = null,
     val typeTransaction: String? = null,
     val voteNumber: String? = null,
     val employee: String? = null,

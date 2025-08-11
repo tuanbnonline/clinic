@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.adminservice.business.category.dto.request.SearchIcdRequestDTO
 import vn.vietlife.adminservice.business.category.service.impl.IcdService
 import vn.vietlife.utils.payload.BaseResponse
+import java.util.*
 
 @RestController
 @RequestMapping("/api/v1/icds")
@@ -15,7 +16,7 @@ class IcdController(
     private val icdService: IcdService,
 ) {
     @GetMapping("/{id}")
-    fun getById(@PathVariable id: Long): BaseResponse {
+    fun getById(@PathVariable id: UUID): BaseResponse {
         return BaseResponse(icdService.findById(id))
     }
 

@@ -4,12 +4,13 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.PatientRelativeProjection
 import vn.vietlife.outpatientservice.business.register.entity.PatientRelativesEntity
+import java.util.*
 
-interface PatientRelativesRepository : JpaRepository<PatientRelativesEntity, Long> {
-    fun findFirstByPatientId(patientId: Long): PatientRelativesEntity?
+interface PatientRelativesRepository : JpaRepository<PatientRelativesEntity, UUID> {
+    fun findFirstByPatientId(patientId: UUID): PatientRelativesEntity?
 
     fun findByIdAndIsActiveAndIsDeleted(
-        relativeId: Long,
+        relativeId: UUID,
         isActive: Boolean = true,
         isDeleted: Boolean = false
     ): PatientRelativesEntity?
@@ -26,11 +27,11 @@ interface PatientRelativesRepository : JpaRepository<PatientRelativesEntity, Lon
         and pr.patient_id = :patientId
     """, nativeQuery = true
     )
-    fun findAllByPatientId(patientId: Long): List<PatientRelativeProjection>
+    fun findAllByPatientId(patientId: UUID): List<PatientRelativeProjection>
 
 
     fun findByPatientIdAndRelationAndIsActiveTrueAndIsDeletedFalse(
-        patientId: Long,
-        relation: Long
+        patientId: UUID,
+        relation: UUID
     ): List<PatientRelativesEntity>
 }

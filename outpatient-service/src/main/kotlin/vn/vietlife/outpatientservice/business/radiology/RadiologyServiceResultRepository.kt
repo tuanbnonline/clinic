@@ -6,7 +6,6 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.jdbc.core.BeanPropertyRowMapper
 import org.springframework.jdbc.core.JdbcTemplate
-import org.springframework.jdbc.core.namedparam.BeanPropertySqlParameterSource
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate
 import org.springframework.stereotype.Component
 import org.springframework.stereotype.Repository
@@ -66,7 +65,7 @@ class RadiologyServiceResultJDBCTemplate(
         WHERE hrsr.id=? AND hrsr.is_deleted = FALSE AND hrsr.is_active = TRUE
     """
 
-    fun findDTOByServiceResultId(serviceResultId: Long): Optional<RadiologyServiceResultResponse> {
+    fun findDTOByServiceResultId(serviceResultId: UUID): Optional<RadiologyServiceResultResponse> {
         val result = jdbcTemplate.query(
             SQLFindDTOByServiceResultId,
             BeanPropertyRowMapper(
@@ -80,7 +79,7 @@ class RadiologyServiceResultJDBCTemplate(
 }
 
 @Repository
-interface RadiologyServiceResultRepository : JpaRepository<RadiologyServiceResult, Long> {
+interface RadiologyServiceResultRepository : JpaRepository<RadiologyServiceResult, UUID> {
     @Query(
         """
         SELECT

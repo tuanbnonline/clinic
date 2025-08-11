@@ -1,13 +1,15 @@
 package vn.vietlife.pharmaservice.business.pharma.dto.response.projection
 
-interface StockIssueDetailItemProjection : StockDocDetailItemProjection {
-    override fun getId(): Long?
+import java.util.*
 
-    override fun getPharmaId(): Long?
+interface StockIssueDetailItemProjection : StockDocDetailItemProjection {
+    override fun getId(): UUID?
+
+    override fun getPharmaId(): UUID?
 
     override fun getPharmaName(): String?
 
-    override fun getUnitId(): Long?
+    override fun getUnitId(): UUID?
 
     override fun getUnitName(): String?
 

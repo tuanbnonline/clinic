@@ -4,21 +4,22 @@ import jakarta.persistence.*
 import jakarta.validation.constraints.NotNull
 import vn.vietlife.adminservice.validators.MedicineInteractionConstraint
 import vn.vietlife.utils.audit.BaseEntity
+import java.util.*
 
 @Entity
 @Table(name = "sys_medicine_interaction")
 @MedicineInteractionConstraint
 class MedicineInteraction(
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    override var id: Long? = null,
+    @GeneratedValue(strategy = GenerationType.UUID)
+    override var id: UUID? = null,
     var index: Index? = null,
-    var medicineId: Long? = null,
+    var medicineId: UUID? = null,
     //Nhom icd hoac nhom thuoc
     @field:NotNull
-    var groupId: Long? = null,
+    var groupId: UUID? = null,
     //id icd hoac id thuoc, neu icd=null => hieu la tat ca icd cua nhom deu co tuong tac
-    var itemId: Long? = null,
+    var itemId: UUID? = null,
     var type: Type? = null,
     var description: String? = null,
     override var isDeleted: Boolean? = false,

@@ -1,28 +1,33 @@
 package vn.vietlife.outpatientservice.business.register.entity
 
-import jakarta.persistence.*
+import jakarta.persistence.Entity
+import jakarta.persistence.GeneratedValue
+import jakarta.persistence.GenerationType
+import jakarta.persistence.Id
+import jakarta.persistence.Table
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
 import vn.vietlife.utils.audit.BaseEntity
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.util.*
 
 @Entity
 @Table(name = "his_patient")
 data class PatientEntity(
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    var id: Long? = null,
-    var site: Long? = null,
+    @GeneratedValue(strategy = GenerationType.UUID)
+    var id: UUID? = null,
+    var site: UUID? = null,
     var code: String? = null,
     var resource: Int? = null,
     var fullName: String? = null,
     var fullNameEn: String? = null,
     var dateOfBirth: LocalDate? = null,
     var yearOfBirth: Int? = null,
-    var gender: Long? = null,
+    var gender: UUID? = null,
     var phoneNumber: String? = null,
-    var idDocType: Long? = null,
+    var idDocType: UUID? = null,
     var idNum: String? = null,
     var idIssueDate: LocalDate? = null,
     var idIssueBy: String? = null,
@@ -30,21 +35,21 @@ data class PatientEntity(
     var passportNumber: String? = null,
     var otherDocumentNumber: String? = null,
     var email: String? = null,
-    var provinceId: Long? = null,
-    var districtId: Long? = null,
-    var wardId: Long? = null,
+    var provinceId: UUID? = null,
+    var districtId: UUID? = null,
+    var wardId: UUID? = null,
     var address: String? = null,
     //Tu day se phan tach thanh province - district - ward
-    var addressId: Long? = null,
+    var addressId: UUID? = null,
     var fullAddress: String? = null,
     var workPlace: String? = null,
     var workPlaceAddress: String? = null,
-    var nationalId: Long? = null,
-    var ethnicId: Long? = null,
-    var careerId: Long? = null,
-    var religionId: Long? = null,
-    var bloodGroup: Long? = null,
-    var rhId: Long? = null,
+    var nationalId: UUID? = null,
+    var ethnicId: UUID? = null,
+    var careerId: UUID? = null,
+    var religionId: UUID? = null,
+    var bloodGroup: UUID? = null,
+    var rhId: UUID? = null,
     var isDeath: Boolean = false,
     var isBlackList: Boolean = false,
     var dateOfFirst: LocalDateTime? = null,

@@ -1,23 +1,30 @@
 package vn.vld.entity.lis
 
-import jakarta.persistence.*
+import jakarta.persistence.Entity
+import jakarta.persistence.EnumType
+import jakarta.persistence.Enumerated
+import jakarta.persistence.GeneratedValue
+import jakarta.persistence.GenerationType
+import jakarta.persistence.Id
+import jakarta.persistence.Table
 import vn.vietlife.utils.audit.BaseEntity
 import vn.vld.entity.system.AbnormalFlag
 import vn.vld.entity.system.ResultValueType
+import java.util.*
 
 
 @Entity
 @Table(name = "test_result")
 class TestResult(
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    var id: Long? = null,
+    @GeneratedValue(strategy = GenerationType.UUID)
+    var id: UUID? = null,
 
-    var orderId: Long? = null,
+    var orderId: UUID? = null,
 
-    var serviceId: Long? = null,
+    var serviceId: UUID? = null,
 
-    var parameterId: Long? = null,
+    var parameterId: UUID? = null,
 
     @Enumerated(EnumType.STRING)
     var typeData: ResultValueType? = null,

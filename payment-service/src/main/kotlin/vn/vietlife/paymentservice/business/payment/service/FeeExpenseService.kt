@@ -6,15 +6,11 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
-import vn.vietlife.paymentservice.business.payment.dto.request.FeeReturnSearchModel
 import vn.vietlife.paymentservice.business.payment.dto.request.expense.FeeExpenseRequest
 import vn.vietlife.paymentservice.business.payment.dto.request.expense.FeeExpenseSearchModel
 import vn.vietlife.paymentservice.business.payment.dto.response.FeeExpenseSearchDataModel
-import vn.vietlife.paymentservice.business.payment.dto.response.FeeReturnSearchDataModel
 import vn.vietlife.paymentservice.business.payment.entity.HmsFeeExpense
 import vn.vietlife.paymentservice.business.payment.repository.FeeExpenseRepository
-import java.time.LocalDate
-import java.time.LocalDateTime
 
 @Service
 class FeeExpenseService(

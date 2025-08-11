@@ -16,6 +16,7 @@ import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 import vn.vietlife.pharmaservice.business.pharma.exception.StockDocumentNotFoundException
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentRepository
 import vn.vietlife.utils.feign.OutpatientClient
+import java.util.*
 
 @Service
 @Transactional
@@ -29,7 +30,7 @@ class StockDocumentService(
         return stockDocumentRepository.search(search, pageable)
     }
 
-    fun getById(id: Long): StockDocument {
+    fun getById(id: UUID): StockDocument {
         return stockDocumentRepository.findFirstByIdAndIsDeletedFalse(id)
             ?: throw StockDocumentNotFoundException(
                 "notFound",
@@ -37,10 +38,11 @@ class StockDocumentService(
             )
     }
 
-    fun getByIdDetail(id: Long): Any {
+    fun getByIdDetail(id: UUID): Any {
         return stockDocumentRepository.findByIdDetail(id)
     }
-    fun findByIdDetail(id: Long): StockDocumentProjection {
+
+    fun findByIdDetail(id: UUID): StockDocumentProjection {
         return stockDocumentRepository.findByIdDetail(id)
     }
 
@@ -56,7 +58,7 @@ class StockDocumentService(
         return stockDocumentRepository.save(stockDocumentEntity)
     }
 
-    fun update(id: Long, stockDocument: StockDocumentRequestDTO): StockDocument {
+    fun update(id: UUID, stockDocument: StockDocumentRequestDTO): StockDocument {
         getById(id)
         val entity = StockDocument().apply {
             modelMapper.map(stockDocument, this)
@@ -65,7 +67,7 @@ class StockDocumentService(
         return stockDocumentRepository.save(entity)
     }
 
-    fun updateCustomerInfo(id: Long, stockDocument: StockDocumentRequestDTO): StockDocument {
+    fun updateCustomerInfo(id: UUID, stockDocument: StockDocumentRequestDTO): StockDocument {
         getById(id).apply {
             this.customerId = stockDocument.customerId
             this.customerPhone = stockDocument.customerPhone
@@ -84,7 +86,7 @@ class StockDocumentService(
         return stockDocumentRepository.save(entity)
     }
 
-    fun delete(id: Long): Long {
+    fun delete(id: UUID): UUID {
         getById(id).run {
             this.isDeleted = true
             stockDocumentRepository.save(this)
@@ -93,11 +95,7 @@ class StockDocumentService(
     }
 
 
-
-
-
-
-    fun getPurposeIdByCode(purposeCode: StockDocPurpose): Long? {
+    fun getPurposeIdByCode(purposeCode: StockDocPurpose): UUID? {
         return stockDocumentRepository.getPurposeIdByCode(purposeCode.code)
     }
 

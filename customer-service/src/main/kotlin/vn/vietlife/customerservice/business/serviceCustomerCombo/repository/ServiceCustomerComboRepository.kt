@@ -7,8 +7,9 @@ import org.springframework.data.jpa.repository.Query
 import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.request.SearchServiceCustomerComboRequestDTO
 import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.projection.ServiceCustomerComboProjection
 import vn.vietlife.customerservice.business.serviceCustomerCombo.entity.ServiceComboCustomer
+import java.util.*
 
-interface ServiceCustomerComboRepository : JpaRepository<ServiceComboCustomer, Long> {
+interface ServiceCustomerComboRepository : JpaRepository<ServiceComboCustomer, UUID> {
 
     @Query(
         """
@@ -61,7 +62,7 @@ interface ServiceCustomerComboRepository : JpaRepository<ServiceComboCustomer, L
     fun search(search: SearchServiceCustomerComboRequestDTO, pageable: Pageable): Page<ServiceCustomerComboProjection>
 
     fun findFirstByIdAndIsDeleted(
-        id: Long,
+        id: UUID,
         isDeleted: Boolean = false
     ): ServiceComboCustomer?
 }

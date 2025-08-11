@@ -33,6 +33,7 @@ import vn.vietlife.utils.number.plusMC
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import java.util.*
 
 @Service
 @Transactional
@@ -64,7 +65,7 @@ class StockSupplierService(
         }, pageable)
     }
 
-    override fun getByIdDetail(id: Long): StockSupplierDetailResponse {
+    override fun getByIdDetail(id: UUID): StockSupplierDetailResponse {
         val rs = StockSupplierDetailResponse()
         val stockIssue = super.findByIdDetail(id)
         modelMapper.map(stockIssue, rs)
@@ -73,11 +74,11 @@ class StockSupplierService(
         return rs
     }
 
-    private fun getStockDocDetailByPsdId(id: Long): List<StockSupplierDetailItemProjection> {
+    private fun getStockDocDetailByPsdId(id: UUID): List<StockSupplierDetailItemProjection> {
         return stockDocumentDetailRepository.getStockSupplierDetailItemByPsdId(id)
     }
 
-    private fun generateCode(storageId: Long?): String {
+    private fun generateCode(storageId: UUID?): String {
         val now = LocalDate.now()
         val siteCode = requestUtils.getSiteId()?.let { jpaUtils.getSiteById(it) }?.code
         val dateCode = now.format(DateTimeFormatter.ofPattern("yyMMdd"))
@@ -104,7 +105,7 @@ class StockSupplierService(
         return stockDocument
     }
 
-    fun updateStockSupplier(id: Long, request: StockSupplierRequest): StockDocument {
+    fun updateStockSupplier(id: UUID, request: StockSupplierRequest): StockDocument {
         val stockDocument = getById(id).apply {
             date = request.date
             num = request.num
@@ -188,7 +189,7 @@ class StockSupplierService(
         )
     }
 
-    private fun getPriceRateByPharmaId(pharmaId: Long, price: BigDecimal?): PharmaPriceRateFeignResponse? {
+    private fun getPriceRateByPharmaId(pharmaId: UUID, price: BigDecimal?): PharmaPriceRateFeignResponse? {
         if (price == null) return null
         val priceRate = adminClient.getPharmaPriceRateByPharma(pharmaId, price).run {
             if (status == 200) {
@@ -207,7 +208,7 @@ class StockSupplierService(
     private fun addQuantityToStock(
         stock: StockDocument,
         stockDetail: StockDocumentDetail,
-        docRef: Long?,
+        docRef: UUID?,
         docDate: LocalDate?,
     ) {
         storageStockQuantityService.save(

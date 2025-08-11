@@ -8,8 +8,9 @@ import vn.vietlife.customerservice.business.promotion.dto.projection.MembershipS
 import vn.vietlife.customerservice.business.promotion.dto.request.SearchCardSerialRequest
 import vn.vietlife.customerservice.business.promotion.entity.MembershipSerial
 import vn.vietlife.customerservice.business.promotion.entity.MembershipSerialStatus
+import java.util.*
 
-interface MembershipCardSerialRepository : JpaRepository<MembershipSerial, Long> {
+interface MembershipCardSerialRepository : JpaRepository<MembershipSerial, UUID> {
 
     @Query(
         """
@@ -33,10 +34,10 @@ interface MembershipCardSerialRepository : JpaRepository<MembershipSerial, Long>
     )
     fun search(search: SearchCardSerialRequest, pageable: Pageable): Page<MembershipSerialProjection>
 
-    fun findByIdAndIsDeleted(id: Long, isDeleted: Boolean = false): MembershipSerial?
+    fun findByIdAndIsDeleted(id: UUID, isDeleted: Boolean = false): MembershipSerial?
 
     fun findAllByMembershipIdAndStatusNot(
-        membershipId: Long,
+        membershipId: UUID,
         status: MembershipSerialStatus,
     ): MutableList<MembershipSerial>
 }

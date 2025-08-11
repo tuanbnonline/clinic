@@ -8,6 +8,7 @@ import vn.vietlife.adminservice.business.category.entity.CustomerPricePharma
 import vn.vietlife.adminservice.business.category.entity.CustomerPriceService
 import vn.vietlife.adminservice.business.category.repository.CustomerPricePharmaRepository
 import vn.vietlife.adminservice.business.category.repository.CustomerPriceServiceRepository
+import java.util.*
 
 @Service
 class CustomerPriceServicePharmaService(
@@ -46,7 +47,7 @@ class CustomerPriceServicePharmaService(
         }
     }
 
-    fun saveCustomerPrices(customerType: Long, customerPrices: List<CustomerPriceServicePharma>) {
+    fun saveCustomerPrices(customerType: UUID, customerPrices: List<CustomerPriceServicePharma>) {
         val serviceList = mutableListOf<CustomerPriceService>()
         val pharmaList = mutableListOf<CustomerPricePharma>()
 

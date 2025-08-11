@@ -1,12 +1,13 @@
 package vn.vietlife.customerservice.business.serviceCustomerCombo.dto.request
 
 import java.time.LocalDate
+import java.util.*
 
 data class SearchServiceCustomerComboRequestDTO(
-    var patientId: Long? = null,
+    var patientId: UUID? = null,
     var patientCode: String? = null,
     var patientName: String? = null,
-    var employeeId: Long? = null,
+    var employeeId: UUID? = null,
     var comboName: String? = null,
     var activeDate: LocalDate? = null,
     var expiredDate: LocalDate? = null,

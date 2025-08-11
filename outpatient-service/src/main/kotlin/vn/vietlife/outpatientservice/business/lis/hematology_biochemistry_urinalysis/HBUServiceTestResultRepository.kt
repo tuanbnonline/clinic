@@ -3,8 +3,9 @@ package vn.vietlife.outpatientservice.business.lis.hematology_biochemistry_urina
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.outpatientservice.business.lis.entity.HBUServiceTestResult
+import java.util.*
 
-interface HBUServiceTestResultRepository : JpaRepository<HBUServiceTestResult, Long> {
+interface HBUServiceTestResultRepository : JpaRepository<HBUServiceTestResult, UUID> {
     @Query(
         """
         SELECT 
@@ -36,8 +37,8 @@ interface HBUServiceTestResultRepository : JpaRepository<HBUServiceTestResult, L
 		WHERE hcstr.result_header_id =:resultHeaderId
     """, nativeQuery = true
     )
-    fun findAllProjByResultHeaderId(resultHeaderId: Long): List<ServiceParameterTestResultProjection>
-    fun findAllByResultHeaderId(resultHeaderId: Long): List<HBUServiceTestResult>
+    fun findAllProjByResultHeaderId(resultHeaderId: UUID): List<ServiceParameterTestResultProjection>
+    fun findAllByResultHeaderId(resultHeaderId: UUID): List<HBUServiceTestResult>
     fun findAllByIdIn(testIds: List<Long>): List<HBUServiceTestResult>
 
     @Query(

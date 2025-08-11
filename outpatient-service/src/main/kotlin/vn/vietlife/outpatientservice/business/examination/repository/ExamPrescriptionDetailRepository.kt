@@ -7,8 +7,9 @@ import org.springframework.data.jpa.repository.Query
 import vn.vietlife.outpatientservice.business.examination.dto.response.projection.ConclusionPrescriptionDetailProjection
 import vn.vietlife.outpatientservice.business.examination.dto.response.projection.ConsumablePrescriptionDetailProjection
 import vn.vietlife.outpatientservice.business.examination.entity.ExamPrescriptionDetailEntity
+import java.util.*
 
-interface ExamPrescriptionDetailRepository : JpaRepository<ExamPrescriptionDetailEntity, Long> {
+interface ExamPrescriptionDetailRepository : JpaRepository<ExamPrescriptionDetailEntity, UUID> {
     @Query(
         """
         SELECT epd.id                  AS id,
@@ -35,7 +36,7 @@ interface ExamPrescriptionDetailRepository : JpaRepository<ExamPrescriptionDetai
         WHERE epd.prescription_id = :prescriptionId
     """, nativeQuery = true
     )
-    fun findPrescriptionConclusions(prescriptionId: Long): List<ConclusionPrescriptionDetailProjection>
+    fun findPrescriptionConclusions(prescriptionId: UUID): List<ConclusionPrescriptionDetailProjection>
 
     @Query(
         """
@@ -61,7 +62,7 @@ interface ExamPrescriptionDetailRepository : JpaRepository<ExamPrescriptionDetai
     """, nativeQuery = true
     )
     fun findPrescriptionConsumables(
-        prescriptionId: Long,
+        prescriptionId: UUID,
         pageable: Pageable
     ): Page<ConsumablePrescriptionDetailProjection>
 }

@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RequestPart
 import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.utils.payload.BaseResponse
+import java.util.*
 
 @RestController
 @RequestMapping("/api/v1/radiology-service-result/")
@@ -41,7 +42,7 @@ class RadiologyServiceResultController(
     //Lay KQ
     @GetMapping("/{serviceResultId}")
     fun findByServiceResultId(
-        @PathVariable serviceResultId: Long
+        @PathVariable serviceResultId: UUID
     ): BaseResponse {
         return BaseResponse(
             radiologyServiceResultService.findDTOByRadiologyServiceResultId(serviceResultId)
@@ -51,7 +52,7 @@ class RadiologyServiceResultController(
     //Luu KQ
     @PutMapping("/{serviceResultId}")
     fun save(
-        @PathVariable serviceResultId: Long,
+        @PathVariable serviceResultId: UUID,
         @RequestPart attachFile: List<MultipartFile>,
         @RequestPart metadata: String //JSON String RadiologyServiceResultRequest
     ): BaseResponse {

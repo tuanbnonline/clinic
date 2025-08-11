@@ -7,8 +7,9 @@ import org.springframework.data.jpa.repository.Query
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchPharmaResource
 import vn.vietlife.pharmaservice.business.pharma.dto.response.PharmaResourceDTO
 import vn.vietlife.pharmaservice.business.pharma.entity.PharmaResource
+import java.util.*
 
-interface PharmaResourceRepository : JpaRepository<PharmaResource, Long> {
+interface PharmaResourceRepository : JpaRepository<PharmaResource, UUID> {
 
 
     @Query(

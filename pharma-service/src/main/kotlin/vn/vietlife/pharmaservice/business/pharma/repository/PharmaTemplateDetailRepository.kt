@@ -6,8 +6,9 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.PharmaTemplateDetailProjection
 import vn.vietlife.pharmaservice.business.pharma.entity.PharmaTemplateDetail
+import java.util.*
 
-interface PharmaTemplateDetailRepository : JpaRepository<PharmaTemplateDetail, Long> {
+interface PharmaTemplateDetailRepository : JpaRepository<PharmaTemplateDetail, UUID> {
     @Query(
         """
             SELECT ptd.id                AS id,
@@ -25,9 +26,9 @@ interface PharmaTemplateDetailRepository : JpaRepository<PharmaTemplateDetail, L
             WHERE ptd.pharma_template_id = :pharmaTemplateId AND ptd.is_deleted = false AND ptd.is_active = true
     """, nativeQuery = true
     )
-    fun getPharmaTemplateDetails(pharmaTemplateId: Long, pageable: Pageable): Page<PharmaTemplateDetailProjection>
+    fun getPharmaTemplateDetails(pharmaTemplateId: UUID, pageable: Pageable): Page<PharmaTemplateDetailProjection>
 
-    fun findByPharmaTemplateId(pharmaTemplateId: Long): List<PharmaTemplateDetail>
+    fun findByPharmaTemplateId(pharmaTemplateId: UUID): List<PharmaTemplateDetail>
 
-    fun findByPharmaTemplateIdAndId(pharmaTemplateId: Long, id: Long): PharmaTemplateDetail?
+    fun findByPharmaTemplateIdAndId(pharmaTemplateId: UUID, id: UUID): PharmaTemplateDetail?
 }

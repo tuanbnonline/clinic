@@ -8,8 +8,9 @@ import vn.vietlife.paymentservice.business.payment.dto.request.FeeReturnSearchMo
 import vn.vietlife.paymentservice.business.payment.dto.response.FeeReturnResponse
 import vn.vietlife.paymentservice.business.payment.dto.response.FeeReturnSearchDataModel
 import vn.vietlife.paymentservice.business.payment.entity.HmsFeeReturn
+import java.util.*
 
-interface FeeReturnRepository : JpaRepository<HmsFeeReturn, Long>  {
+interface FeeReturnRepository : JpaRepository<HmsFeeReturn, UUID> {
 
     @Query(
         """
@@ -32,7 +33,7 @@ WHERE fr.patient_id = :patientId
   AND fr.register_id = :registerId
     """, nativeQuery = true
     )
-    fun getLstFRByPatientIdAndRegisterId(patientId: Long, registerId: Long): List<FeeReturnResponse>
+    fun getLstFRByPatientIdAndRegisterId(patientId: UUID, registerId: UUID): List<FeeReturnResponse>
 
     @Query(
         value = """

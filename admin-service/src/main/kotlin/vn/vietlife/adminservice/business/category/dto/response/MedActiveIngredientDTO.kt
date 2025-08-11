@@ -4,15 +4,16 @@ import vn.vietlife.adminservice.business.category.entity.ActiveIngredient
 import vn.vietlife.adminservice.business.category.entity.MedActiveIngredient
 import vn.vietlife.adminservice.business.category.entity.Pharma
 import java.io.Serializable
+import java.util.*
 
 /**
  * DTO for {@link vn.vietlife.adminservice.business.category.entity.ActiveIngredient}
  */
 data class MedActiveIngredientDTO(
-    val id: Long? = null,
-    val medicineId: Long? = null,
+    val id: UUID? = null,
+    val medicineId: UUID? = null,
     val medicineName: String? = null,
-    val activeIngredient: Long? = null,
+    val activeIngredient: UUID? = null,
     val activeIngredientName: String? = null,
     val activeIngredientOtherName: String? = null,
     val atcCode: String? = null,

@@ -7,12 +7,17 @@ import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import vn.vietlife.paymentservice.business.payment.dto.request.RegisterCompletePaymentSearchModel
 import vn.vietlife.paymentservice.business.payment.dto.request.TransactionHistorySearchModel
-import vn.vietlife.paymentservice.business.payment.dto.response.*
+import vn.vietlife.paymentservice.business.payment.dto.response.FeeResponse
+import vn.vietlife.paymentservice.business.payment.dto.response.FeeResponseSearchDataModel
+import vn.vietlife.paymentservice.business.payment.dto.response.PaymentDetailHistoriesProject
+import vn.vietlife.paymentservice.business.payment.dto.response.RegisterCompletePaymentSearchDataModel
+import vn.vietlife.paymentservice.business.payment.dto.response.RegisterResponse
+import vn.vietlife.paymentservice.business.payment.dto.response.RegisterServiceResponse
 import vn.vietlife.paymentservice.business.payment.entity.Fee
 import java.util.*
 
 @Repository
-interface FeeRepository : JpaRepository<Fee, Long> {
+interface FeeRepository : JpaRepository<Fee, UUID> {
 
     @Query(
         """
@@ -63,7 +68,7 @@ WHERE hr.id = :registerId
   AND (fa.fee_advance_status IS NULL OR fa.fee_advance_status = FALSE)
     """, nativeQuery = true
     )
-    fun getLstRSForPayment(registerId: Long, statusPayment: Boolean, pageable: Pageable): Page<RegisterServiceResponse>
+    fun getLstRSForPayment(registerId: UUID, statusPayment: Boolean, pageable: Pageable): Page<RegisterServiceResponse>
 
     @Query(
         """
@@ -76,7 +81,7 @@ WHERE hf.is_deleted = FALSE
   AND hf.register_id = :registerId
     """, nativeQuery = true
     )
-    fun findByRegisterId(registerId: Long): List<FeeResponse>
+    fun findByRegisterId(registerId: UUID): List<FeeResponse>
 
 //    @Query(
 //        value = """
@@ -447,7 +452,7 @@ WHERE hf.is_deleted = FALSE
         pageable: Pageable
     ): Page<FeeResponseSearchDataModel>
 
-    override fun findById(id: Long): Optional<Fee>
+    override fun findById(id: UUID): Optional<Fee>
 
     @Query(
         value = """
@@ -490,7 +495,7 @@ ORDER BY feeId DESC;
         pageable: Pageable
     ): Page<RegisterCompletePaymentSearchDataModel>
 
-    fun findByRegisterIdAndPid(registerId: Long, pid: Long): Optional<Fee>
+    fun findByRegisterIdAndPid(registerId: UUID, pid: UUID): Optional<Fee>
 
     @Query(
         """
@@ -527,7 +532,7 @@ WHERE scc.customer_id = :patientId
   AND CURRENT_TIMESTAMP < scc.expire_time
     """, nativeQuery = true
     )
-    fun getServiceComBoCustomerDetail(patientId: Long, pageable: Pageable): Page<RegisterServiceResponse>
+    fun getServiceComBoCustomerDetail(patientId: UUID, pageable: Pageable): Page<RegisterServiceResponse>
 
 
     @Query(
@@ -545,7 +550,7 @@ WHERE scc.customer_id = :patientId
                         AND hr.is_active = TRUE
     """, nativeQuery = true
     )
-    fun findRegisterById(registerId: Long?): RegisterResponse
+    fun findRegisterById(registerId: UUID?): RegisterResponse
 
     @Query(
         """
@@ -568,6 +573,6 @@ WHERE scc.customer_id = :patientId
         where fd.is_active = true and fd.is_deleted = false
     """, nativeQuery = true
     )
-    fun getAllPaymentByPatientId(patientId: Long, pageable: Pageable): Page<PaymentDetailHistoriesProject>
+    fun getAllPaymentByPatientId(patientId: UUID, pageable: Pageable): Page<PaymentDetailHistoriesProject>
 
 }

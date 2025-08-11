@@ -2,25 +2,22 @@ package vn.vietlife.utils
 
 import jakarta.servlet.http.HttpServletRequest
 import org.springframework.stereotype.Component
+import vn.vietlife.utils.string.toUuidOrNull
+import java.util.*
 
 @Component
 class RequestUtils(
     private val request: HttpServletRequest
 ) {
+    fun getHeader(name: String): String? =
+        request.getHeader(name)?.trim()?.takeIf { it.isNotEmpty() }
 
-    fun getHeader(name: String): String? {
-        return request.getHeader(name)?.takeIf { it.isNotBlank() }
-    }
+    fun getUserId(): UUID? =
+        getHeader("X-User-Id")?.toUuidOrNull()
 
-    fun getUserId(): Long? {
-        return getHeader("X-User-Id")?.toLongOrNull()
-    }
+    fun getSiteId(): UUID? =
+        getHeader("X-Site-Id")?.toUuidOrNull()
 
-    fun getSiteId(): Long? {
-        return getHeader("X-Site-Id")?.toLongOrNull()
-    }
-
-    fun getUsername(): String? {
-        return getHeader("X-Username")
-    }
+    fun getUsername(): String? =
+        getHeader("X-Username")
 }

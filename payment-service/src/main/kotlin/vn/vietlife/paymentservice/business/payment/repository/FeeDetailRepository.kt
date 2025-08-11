@@ -5,9 +5,10 @@ import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import vn.vietlife.paymentservice.business.payment.dto.response.FeeDetailResponse
 import vn.vietlife.paymentservice.business.payment.entity.HmsFeeDetail
+import java.util.*
 
 @Repository
-interface FeeDetailRepository : JpaRepository<HmsFeeDetail, Long> {
+interface FeeDetailRepository : JpaRepository<HmsFeeDetail, UUID> {
 
     @Query(
         """
@@ -25,5 +26,5 @@ WHERE hfd.is_deleted = FALSE
   AND hfd.fee_id = :feeId;
     """, nativeQuery = true
     )
-    fun findByFeeId(feeId: Long): List<FeeDetailResponse>
+    fun findByFeeId(feeId: UUID): List<FeeDetailResponse>
 }

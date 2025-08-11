@@ -7,9 +7,10 @@ import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import vn.vietlife.paymentservice.business.payment.dto.response.FeeCancelResponse
 import vn.vietlife.paymentservice.business.payment.entity.HmsFeeCancelDetail
+import java.util.*
 
 @Repository
-interface FeeCancelDetailRepository : JpaRepository<HmsFeeCancelDetail, Long> {
+interface FeeCancelDetailRepository : JpaRepository<HmsFeeCancelDetail, UUID> {
 
     @Query(
         """
@@ -38,5 +39,5 @@ FROM hms.hms_fee_cancel_detail fcd
 WHERE fc.register_id = :registerId
     """, nativeQuery = true
     )
-    fun getLstFeeCancelByRegisterId(registerId: Long, pageable: Pageable): Page<FeeCancelResponse>
+    fun getLstFeeCancelByRegisterId(registerId: UUID, pageable: Pageable): Page<FeeCancelResponse>
 }

@@ -7,6 +7,7 @@ import org.springframework.stereotype.Repository
 import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.response.EmployeePartnerSaleDTO
 import vn.vietlife.adminservice.business.category.entity.EmployeePartnerSale
+import java.util.*
 
 @Repository
 interface EmployeePartnerSaleRepository : ICategoryRepository<EmployeePartnerSale> {
@@ -24,5 +25,5 @@ interface EmployeePartnerSaleRepository : ICategoryRepository<EmployeePartnerSal
     )
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<EmployeePartnerSaleDTO>
 
-    fun findByPartnerIdAndIsDeletedFalseOrderByStartDate(partnerId: Long, pageable: Pageable): Page<EmployeePartnerSale>
+    fun findByPartnerIdAndIsDeletedFalseOrderByStartDate(partnerId: UUID, pageable: Pageable): Page<EmployeePartnerSale>
 }

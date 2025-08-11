@@ -6,9 +6,10 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.customerservice.business.promotion.dto.response.PromotionServiceProjection
 import vn.vietlife.customerservice.business.promotion.entity.PromotionService
+import java.util.*
 
-interface PromotionServiceRepository : JpaRepository<PromotionService, Long> {
-    fun deleteAllByProgramId(programId: Long)
+interface PromotionServiceRepository : JpaRepository<PromotionService, UUID> {
+    fun deleteAllByProgramId(programId: UUID)
 
     @Query(
         """
@@ -27,5 +28,5 @@ interface PromotionServiceRepository : JpaRepository<PromotionService, Long> {
         where ps.program_id = :programId
     """, nativeQuery = true
     )
-    fun findAllByProgramId(programId: Long, pageable: Pageable): Page<PromotionServiceProjection>
+    fun findAllByProgramId(programId: UUID, pageable: Pageable): Page<PromotionServiceProjection>
 }

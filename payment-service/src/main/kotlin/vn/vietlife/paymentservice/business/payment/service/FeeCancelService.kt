@@ -12,6 +12,7 @@ import vn.vietlife.paymentservice.business.payment.entity.HmsFeeCancelDetail
 import vn.vietlife.paymentservice.business.payment.repository.FeeCancelDetailRepository
 import vn.vietlife.paymentservice.business.payment.repository.FeeCancelRepository
 import java.time.LocalDateTime
+import java.util.*
 
 @Service
 class FeeCancelService(
@@ -71,7 +72,7 @@ class FeeCancelService(
         }
     }
 
-    fun getLstFeeCancelByRegisterId(registerId: Long, pageable: Pageable): Page<FeeCancelResponse> {
+    fun getLstFeeCancelByRegisterId(registerId: UUID, pageable: Pageable): Page<FeeCancelResponse> {
         return feeCancelDetailRepository.getLstFeeCancelByRegisterId(registerId, pageable)
     }
 }

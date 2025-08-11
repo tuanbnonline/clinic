@@ -4,20 +4,21 @@ import vn.vietlife.adminservice.business.auth.entity.Permission
 import vn.vietlife.adminservice.business.category.entity.Menu
 import vn.vietlife.adminservice.business.category.entity.MenuGroup
 import vn.vietlife.utils.feign.dto.response.MenuFeignResponse
+import java.util.*
 
 data class MenuDTO(
-    var id: Long? = null,
+    var id: UUID? = null,
     var code: String? = null,
     var name: String? = null,
     var description: String? = null,
     var isActive: Boolean? = true,
     var orderNum: Int? = 0,
-    var menuGroupId: Long? = null,
-    var parentId: Long? = null,
+    var menuGroupId: UUID? = null,
+    var parentId: UUID? = null,
     var icon: String? = null,
     var path: String? = null,
     var treePath: String? = null,
-    val permissionId: Long? = null,
+    val permissionId: UUID? = null,
     val component: String? = null,
     val showSidebar: Boolean? = null,
 

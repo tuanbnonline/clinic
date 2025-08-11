@@ -1,6 +1,5 @@
 package vn.vietlife.outpatientservice.business.radiology
 
-import jakarta.persistence.Table
 import jakarta.transaction.Transactional
 import org.apache.commons.io.FilenameUtils
 import org.modelmapper.ModelMapper
@@ -26,8 +25,8 @@ import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.NotFoundException
 import vn.vietlife.utils.feign.AdminClient
 import vn.vietlife.utils.feign.FileClient
-import vn.vietlife.utils.feign.dto.request.FileUploadRequest
 import java.time.LocalDateTime
+import java.util.*
 
 @Service
 class RadiologyServiceResultService(
@@ -60,7 +59,7 @@ class RadiologyServiceResultService(
         }
     }
 
-    fun findDTOByRadiologyServiceResultId(serviceResultId: Long): RadiologyServiceResultResponse {
+    fun findDTOByRadiologyServiceResultId(serviceResultId: UUID): RadiologyServiceResultResponse {
         val dto = radiologyServiceResultJDBCTemplate.findDTOByServiceResultId(serviceResultId).orElseThrow {
             NotFoundException("serviceResultId.notFound", "serviceResultId.notFound")
         }
@@ -70,7 +69,7 @@ class RadiologyServiceResultService(
 
     @Transactional
     fun save(
-        serviceResultId: Long,
+        serviceResultId: UUID,
         param: RadiologyServiceResultRequest,
         attachFiles: List<MultipartFile>
     ): RadiologyServiceResultResponse {

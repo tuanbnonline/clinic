@@ -5,11 +5,12 @@ import org.springframework.data.jpa.repository.Query
 import vn.vietlife.authservice.entity.User
 import vn.vietlife.authservice.payload.response.SiteDepartmentProjection
 import vn.vietlife.core.constant.user.UserStatus
+import java.util.*
 
-interface UserRepository : JpaRepository<User, Long> {
-    fun existsByIdAndStatus(userId: Long, status: UserStatus = UserStatus.ACTIVE): Boolean
+interface UserRepository : JpaRepository<User, UUID> {
+    fun existsByIdAndStatus(userId: UUID, status: UserStatus = UserStatus.ACTIVE): Boolean
 
-    fun findByIdAndStatus(id: Long, status: UserStatus = UserStatus.ACTIVE): User?
+    fun findByIdAndStatus(id: UUID, status: UserStatus = UserStatus.ACTIVE): User?
 
     @Query(
         """
@@ -28,5 +29,5 @@ interface UserRepository : JpaRepository<User, Long> {
         WHERE ud.user_id = :userId
     """, nativeQuery = true
     )
-    fun findUserSiteDepartment(userId: Long, status: String = UserStatus.ACTIVE.name): List<SiteDepartmentProjection>
+    fun findUserSiteDepartment(userId: UUID, status: String = UserStatus.ACTIVE.name): List<SiteDepartmentProjection>
 }

@@ -11,8 +11,9 @@ import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocument
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.PresPatientSearchProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentPresPendingProjection
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentPres
+import java.util.*
 
-interface StockDocumentPresRepository : JpaRepository<StockDocumentPres, Long> {
+interface StockDocumentPresRepository : JpaRepository<StockDocumentPres, UUID> {
 
     @Query(
         """

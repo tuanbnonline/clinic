@@ -1,13 +1,14 @@
 package vn.vietlife.customerservice.business.promotion.dto.response
 
 import java.math.BigDecimal
+import java.util.*
 
 interface PromotionServiceProjection {
 
-    fun getId(): Long?
-    fun getProgramId(): Long?
-    fun getServiceGroupId(): Long?
-    fun getServiceId(): Long?
+    fun getId(): UUID?
+    fun getProgramId(): UUID?
+    fun getServiceGroupId(): UUID?
+    fun getServiceId(): UUID?
     fun getDiscountRate(): Double?
     fun getDiscountValue(): BigDecimal?
 

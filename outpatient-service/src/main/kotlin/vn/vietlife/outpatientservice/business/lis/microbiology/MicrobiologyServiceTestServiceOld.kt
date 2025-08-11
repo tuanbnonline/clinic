@@ -97,7 +97,7 @@
 //
 //    }
 //
-//    fun validationByServiceId(serviceId: Long) {
+//    fun validationByServiceId(serviceId: UUID) {
 //        val serviceGroupCode = adminClient.getServiceByIdDetail(serviceId).run {
 //            if (status == HttpStatus.OK.value()) data!!.serviceGroupCode else throw ValidationException(
 //                "Service.invalid",
@@ -113,7 +113,7 @@
 //
 //    fun findAllServiceTestResultByRegisterOrderNumberAndServiceId(
 //        registerOrderNumber: String,
-//        serviceId: Long
+//        serviceId: UUID
 //    ): ServiceTestResult {
 //        validationByRegisterOrderNumber(registerOrderNumber)
 //        validationByServiceId(serviceId)
@@ -143,7 +143,7 @@
 //
 //    fun findDetailByRegisterOrderNumber(
 //        registerOrderNumber: String,
-//        serviceId: Long
+//        serviceId: UUID
 //    ): MicrobiologyServiceTestResultResponse {
 //        validationByRegisterOrderNumber(registerOrderNumber)
 //        validationByServiceId(serviceId)
@@ -192,7 +192,7 @@
 //
 //    @Transactional
 //    fun save(
-//        registerOrderNumber: String, serviceId: Long, param: MicrobiologyServiceTestRequest
+//        registerOrderNumber: String, serviceId: UUID, param: MicrobiologyServiceTestRequest
 //    ): MicrobiologyServiceTestResultResponse {
 //        validationByRegisterOrderNumber(registerOrderNumber)
 //        validationByServiceId(serviceId)
@@ -242,7 +242,7 @@
 //    }
 //
 //    @Transactional
-//    fun confirmResult(registerOrderNumber: String, serviceId: Long): MicrobiologyServiceTestResultResponse {
+//    fun confirmResult(registerOrderNumber: String, serviceId: UUID): MicrobiologyServiceTestResultResponse {
 //        validationByRegisterOrderNumber(registerOrderNumber)
 //        validationByServiceId(serviceId)
 //        val serviceResultHeader = lisServiceResultHeaderService.findByRegisterOrderNumber(registerOrderNumber)

@@ -17,9 +17,10 @@ import vn.vietlife.outpatientservice.business.register.dto.response.projection.R
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.SummaryPatientProjection
 import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
 import vn.vietlife.utils.constant.FeeStatus
+import java.util.*
 
 
-interface RegisterRepository : JpaRepository<RegisterEntity, Long> {
+interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
 
     @Query(
         """
@@ -107,7 +108,7 @@ interface RegisterRepository : JpaRepository<RegisterEntity, Long> {
 
     fun findByCodeLikeIgnoreCaseAndIsDeletedFalseAndIsActiveTrue(code: String): List<RegisterCategoryResponse>
     fun findByCodeAndIsDeletedFalseAndIsActiveTrue(code: String): RegisterCategoryResponse
-    fun findByPatientIdAndIsDeletedFalseAndIsActiveTrue(patientId: Long): List<RegisterCategoryResponse>
+    fun findByPatientIdAndIsDeletedFalseAndIsActiveTrue(patientId: UUID): List<RegisterCategoryResponse>
 
     @Query(
         """
@@ -193,7 +194,7 @@ interface RegisterRepository : JpaRepository<RegisterEntity, Long> {
                 f.fee_time DESC 
     """, nativeQuery = true
     )
-    fun getFeeHistories(registerId: Long): List<FeeHistoryProjection>
+    fun getFeeHistories(registerId: UUID): List<FeeHistoryProjection>
 
     @Query(
         """
@@ -283,7 +284,7 @@ interface RegisterRepository : JpaRepository<RegisterEntity, Long> {
     """, nativeQuery = true
     )
     fun getAllRegisterByPatientId(
-        patientId: Long, pageable: Pageable,
+        patientId: UUID, pageable: Pageable,
         examDocType: ExaminationDocType = ExaminationDocType.PRIMARY,
         feeStatus: FeeStatus = FeeStatus.UNPAID,
     ): Page<RegisterHistoryProjection>
@@ -301,5 +302,5 @@ interface RegisterRepository : JpaRepository<RegisterEntity, Long> {
          10  as totalRetailPres
     """, nativeQuery = true
     )
-    fun getSummaryByPatientId(patientId: Long): SummaryPatientProjection
+    fun getSummaryByPatientId(patientId: UUID): SummaryPatientProjection
 }

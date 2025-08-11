@@ -1,9 +1,16 @@
 package vn.vld.entity.lis
 
-import jakarta.persistence.*
+import jakarta.persistence.Entity
+import jakarta.persistence.EnumType
+import jakarta.persistence.Enumerated
+import jakarta.persistence.GeneratedValue
+import jakarta.persistence.GenerationType
+import jakarta.persistence.Id
+import jakarta.persistence.Table
 import vn.vietlife.utils.audit.BaseEntity
 import vn.vld.entity.system.AbnormalFlag
 import java.time.LocalDateTime
+import java.util.*
 
 
 enum class SpecimenTestStatus {
@@ -14,16 +21,16 @@ enum class SpecimenTestStatus {
 @Table(name = "specimen_test")
 class LisSpecimenTest(
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    var id: Long? = null,
+    @GeneratedValue(strategy = GenerationType.UUID)
+    var id: UUID? = null,
 
     var sid: String? = null,
 
-    var serviceId: Long? = null,
+    var serviceId: UUID? = null,
 
     var serviceCode: String? = null,
 
-    var parameterId: Long? = null,
+    var parameterId: UUID? = null,
 
     var parameterCode: String? = null,
 

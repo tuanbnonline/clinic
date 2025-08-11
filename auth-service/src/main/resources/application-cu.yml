@@ -4,7 +4,7 @@ server:
 
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:6543/smart_his?currentSchema=system
+    url: jdbc:postgresql://localhost:6543/vld_smart_his?currentSchema=system
     username: postgres
     password: 123456a@
     driver-class-name: org.postgresql.Driver

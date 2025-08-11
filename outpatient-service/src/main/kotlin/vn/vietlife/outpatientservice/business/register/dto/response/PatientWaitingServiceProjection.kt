@@ -1,8 +1,10 @@
 package vn.vietlife.outpatientservice.business.register.dto.response
 
+import java.util.*
+
 interface PatientWaitingServiceProjection {
     fun getDeptName(): String?
-    fun getDeptId(): Long?
+    fun getDeptId(): UUID?
     fun getWaitingPatient(): Int?
     fun getTotalPatient(): Int?
 }

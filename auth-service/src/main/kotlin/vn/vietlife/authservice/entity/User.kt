@@ -1,6 +1,11 @@
 package vn.vietlife.authservice.entity
 
-import jakarta.persistence.*
+import jakarta.persistence.Column
+import jakarta.persistence.Entity
+import jakarta.persistence.GeneratedValue
+import jakarta.persistence.GenerationType
+import jakarta.persistence.Id
+import jakarta.persistence.Table
 import org.hibernate.annotations.Type
 import vn.vietlife.core.config.enum.UserLocaleEnumType
 import vn.vietlife.core.config.enum.UserStatusEnumType
@@ -10,17 +15,18 @@ import vn.vietlife.core.constant.user.UserLocale
 import vn.vietlife.core.constant.user.UserStatus
 import vn.vietlife.core.constant.user.UserType
 import vn.vietlife.utils.audit.BaseEntity
+import java.util.*
 
 @Entity
 @Table(name = "sys_user")
 data class User(
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    val id: Long? = null,
+    @GeneratedValue(strategy = GenerationType.UUID)
+    val id: UUID? = null,
     @Type(UserTypeEnumType::class)
     @Column(columnDefinition = "user_type")
     val userType: UserType = UserType.USER,
-    val employeeId: Long? = null,
+    val employeeId: UUID? = null,
     val userTitle: String? = null,
     val avatar: String? = null,
     @Type(UserStatusEnumType::class)

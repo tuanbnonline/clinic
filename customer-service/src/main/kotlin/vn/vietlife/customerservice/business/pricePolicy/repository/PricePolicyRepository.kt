@@ -7,10 +7,11 @@ import org.springframework.data.jpa.repository.Query
 import vn.vietlife.customerservice.business.pricePolicy.dto.request.SearchPricePolicyRequest
 import vn.vietlife.customerservice.business.pricePolicy.dto.response.PricePolicyProjection
 import vn.vietlife.customerservice.business.pricePolicy.entity.PricePolicy
+import java.util.*
 
-interface PricePolicyRepository : JpaRepository<PricePolicy, Long> {
+interface PricePolicyRepository : JpaRepository<PricePolicy, UUID> {
     fun findByIdAndIsActiveAndIsDeleted(
-        id: Long,
+        id: UUID,
         isActive: Boolean = true,
         isDeleted: Boolean = false
     ): PricePolicy?

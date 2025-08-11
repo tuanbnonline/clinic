@@ -9,8 +9,9 @@ import vn.vietlife.outpatientservice.business.register.dto.response.CustomerProj
 import vn.vietlife.outpatientservice.business.register.dto.response.CustomerResponse
 import vn.vietlife.outpatientservice.business.register.dto.response.PatientCategoryResponse
 import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
+import java.util.*
 
-interface PatientRepository : JpaRepository<PatientEntity, Long> {
+interface PatientRepository : JpaRepository<PatientEntity, UUID> {
 
 
     @Query(
@@ -47,7 +48,7 @@ interface PatientRepository : JpaRepository<PatientEntity, Long> {
         and p.isActive = true and p.isDeleted = false
     """
     )
-    fun findCustomerByIdDetail(id: Long): CustomerResponse?
+    fun findCustomerByIdDetail(id: UUID): CustomerResponse?
 
 
     @Query(
@@ -112,7 +113,7 @@ interface PatientRepository : JpaRepository<PatientEntity, Long> {
         where p.id = :id
     """, nativeQuery = true
     )
-    fun findByIdGeneral(id: Long): CustomerProjection
+    fun findByIdGeneral(id: UUID): CustomerProjection
 
 
 }

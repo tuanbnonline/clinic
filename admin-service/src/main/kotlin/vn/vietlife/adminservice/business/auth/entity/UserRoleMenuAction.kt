@@ -1,16 +1,21 @@
 package vn.vietlife.adminservice.business.auth.entity
 
-import jakarta.persistence.*
+import jakarta.persistence.Entity
+import jakarta.persistence.GeneratedValue
+import jakarta.persistence.GenerationType
+import jakarta.persistence.Id
+import jakarta.persistence.Table
+import java.util.*
 
 @Entity
 @Table(name = "sys_user_role_menu_action")
 data class UserRoleMenuAction(
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    val id: Long? = null,
-    val userId: Long,
-    val roleId: Long,
-    val menuId: Long,
+    @GeneratedValue(strategy = GenerationType.UUID)
+    val id: UUID? = null,
+    val userId: UUID,
+    val roleId: UUID,
+    val menuId: UUID,
     val action: String
 ) {
 }

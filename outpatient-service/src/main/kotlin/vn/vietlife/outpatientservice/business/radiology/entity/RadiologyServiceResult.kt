@@ -1,23 +1,29 @@
 package vn.vietlife.outpatientservice.business.radiology.entity
 
 import io.hypersistence.utils.hibernate.type.json.JsonType
-import jakarta.persistence.*
+import jakarta.persistence.Column
+import jakarta.persistence.Entity
+import jakarta.persistence.GeneratedValue
+import jakarta.persistence.GenerationType
+import jakarta.persistence.Id
+import jakarta.persistence.Table
 import org.hibernate.annotations.SQLRestriction
 import org.hibernate.annotations.Type
 import vn.vietlife.utils.audit.SoftDeletableEntity
 import java.time.LocalDateTime
+import java.util.*
 
 @Entity
 @Table(name = "cls_radiology_service_result")
 @SQLRestriction("is_deleted = FALSE AND is_active = TRUE")
 class RadiologyServiceResult(
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    var id: Long? = null,
+    @GeneratedValue(strategy = GenerationType.UUID)
+    var id: UUID? = null,
 
-    var resultHeaderId: Long? = null,
+    var resultHeaderId: UUID? = null,
 
-    var registerServiceId: Long? = null,
+    var registerServiceId: UUID? = null,
 
     var accessionNo: String? = null,
 
@@ -27,12 +33,12 @@ class RadiologyServiceResult(
 
     var imageCount: Int? = null,
 
-    var machineId: Long? = null,
-    
+    var machineId: UUID? = null,
+
     @Column(length = 5000)
     var reportText: String? = null,
 
-    var reportTemplateId: Long? = null,
+    var reportTemplateId: UUID? = null,
 
     var pacsStudyUid: String? = null,
 

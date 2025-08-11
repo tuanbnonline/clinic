@@ -18,4 +18,4 @@ class CultivationServiceTestResult(
     var practiceMethod: Long? = null,
     var cultivationStatus: CultivationStatus? = null,
     var noGrowthDuration: Int? = null,
-): ServiceTestResult()
+) : ServiceTestResult()

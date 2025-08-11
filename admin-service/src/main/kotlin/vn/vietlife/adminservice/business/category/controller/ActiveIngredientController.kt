@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.adminservice.business.category.dto.request.SearchActiveIngredientRequestDTO
 import vn.vietlife.adminservice.business.category.service.impl.ActiveIngredientService
 import vn.vietlife.utils.payload.BaseResponse
+import java.util.*
 
 @RestController
 @RequestMapping("/api/v1/active-ingredients")
@@ -16,7 +17,7 @@ class ActiveIngredientController(
 ) {
 
     @GetMapping("/{id}")
-    fun getById(@PathVariable id: Long): BaseResponse {
+    fun getById(@PathVariable id: UUID): BaseResponse {
         return BaseResponse(activeIngredientService.findById(id))
     }
 

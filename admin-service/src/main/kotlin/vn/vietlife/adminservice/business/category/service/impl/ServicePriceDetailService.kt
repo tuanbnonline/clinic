@@ -14,6 +14,7 @@ import vn.vietlife.adminservice.business.category.entity.ServicePriceDetailTemp
 import vn.vietlife.adminservice.business.category.repository.ServicePriceDetailRepository
 import vn.vietlife.core.constant.FAKE_SITE_ID
 import java.math.BigDecimal
+import java.util.*
 
 @Service
 @Transactional
@@ -28,7 +29,7 @@ class ServicePriceDetailService(
     fun search(
         dto: SearchServicePriceDetailRequestDTO,
         pageable: Pageable = Pageable.unpaged()
-    ): Map<Long?, Map<Long?, List<BigDecimal?>>> {
+    ): Map<UUID?, Map<UUID?, List<BigDecimal?>>> {
         //Lay gia hien tai o bang detail, lay gia moi o bang detail temp
         val rs = servicePriceDetailTempService.searchFull(dto, pageable).content
         return rs.groupBy { it.serviceId }
@@ -43,7 +44,7 @@ class ServicePriceDetailService(
     fun viewHistory(
         request: SearchServicePriceDetailRequestDTO,
         pageable: Pageable
-    ): Map<Long?, Map<Long?, List<Double>?>> {
+    ): Map<UUID?, Map<UUID?, List<Double>?>> {
         val rs = servicePriceHistoryService.searchFull(request, pageable).content
         return rs.groupBy { it.serviceId }
             .mapValues { (_, list) ->
@@ -78,7 +79,7 @@ class ServicePriceDetailService(
         return servicePriceHistoryService.searchFullV2(request, pageable)
     }
 
-    fun getPriceByServiceIdAndPriceTypeId(serviceId: Long, priceTypeId: Long): BigDecimal? {
+    fun getPriceByServiceIdAndPriceTypeId(serviceId: UUID, priceTypeId: UUID): BigDecimal? {
         return repository.findFirstByServiceIdAndTypePriceIdAndSiteId(serviceId, priceTypeId, FAKE_SITE_ID)?.price
     }
 

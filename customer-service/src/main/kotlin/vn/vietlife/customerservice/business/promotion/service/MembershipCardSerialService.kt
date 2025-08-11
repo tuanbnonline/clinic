@@ -32,7 +32,7 @@ class MembershipCardSerialService(
         return repository.save(entity)
     }
 
-    fun saveWithCardId(entity: MembershipSerial, cardId: Long): MembershipSerial {
+    fun saveWithCardId(entity: MembershipSerial, cardId: UUID): MembershipSerial {
         return repository.save(entity.apply { this.membershipPublishId = cardId })
     }
 
@@ -63,7 +63,7 @@ class MembershipCardSerialService(
         return repository.search(search, pageable)
     }
 
-    fun getById(serialId: Long): MembershipSerial {
+    fun getById(serialId: UUID): MembershipSerial {
         return repository.findByIdAndIsDeleted(serialId) ?: throw MembershipSerialNotFoundException(
             "notFound",
             "MembershipSerial not found"
@@ -108,7 +108,7 @@ class MembershipCardSerialService(
         return rs
     }
 
-    fun cancelSerialByMembershipId(membershipId: Long) {
+    fun cancelSerialByMembershipId(membershipId: UUID) {
         repository.findAllByMembershipIdAndStatusNot(membershipId, MembershipSerialStatus.ISSUED).map {
             it.status = MembershipSerialStatus.CANCELED
             it

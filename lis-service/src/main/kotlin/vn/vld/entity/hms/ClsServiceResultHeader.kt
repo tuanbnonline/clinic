@@ -1,8 +1,16 @@
 package vn.vld.entity.hms
 
-import jakarta.persistence.*
+import jakarta.persistence.Column
+import jakarta.persistence.Entity
+import jakarta.persistence.EnumType
+import jakarta.persistence.Enumerated
+import jakarta.persistence.GeneratedValue
+import jakarta.persistence.GenerationType
+import jakarta.persistence.Id
+import jakarta.persistence.Table
 import vn.vietlife.utils.audit.BaseEntity
 import java.time.LocalDateTime
+import java.util.*
 
 
 @Entity
@@ -10,12 +18,12 @@ import java.time.LocalDateTime
 @Table(name = "cls_service_result_header", schema = "hms")
 class ClsServiceResultHeader(
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    val id: Long? = null,
+    @GeneratedValue(strategy = GenerationType.UUID)
+    val id: UUID? = null,
 
-    val serviceGroupId: Long? = null,
+    val serviceGroupId: UUID? = null,
 
-    val orderId: Long? = null,
+    val orderId: UUID? = null,
 
     val registerOrderNumber: String? = null,
 

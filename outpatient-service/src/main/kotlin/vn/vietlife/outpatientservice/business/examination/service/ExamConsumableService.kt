@@ -17,6 +17,7 @@ import vn.vietlife.utils.feign.PharmaClient
 import vn.vietlife.utils.feign.dto.request.StorageBatchUsed
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import java.util.*
 
 @Service
 class ExamConsumableService(
@@ -26,7 +27,7 @@ class ExamConsumableService(
     private val objectMapper: ObjectMapper,
     private val pharmaClient: PharmaClient
 ) {
-    fun findByExam(examId: Long, pageable: Pageable): ExamConsumableResponse? {
+    fun findByExam(examId: UUID, pageable: Pageable): ExamConsumableResponse? {
         println("findByExam")
         println(examPrescriptionRepository.findByExamIdAndType(examId, ExamPrescriptionType.CONSUMABLE))
         val prescription =
@@ -45,7 +46,7 @@ class ExamConsumableService(
     }
 
     @Transactional
-    fun saveExamPrescriptionConsumable(examId: Long, consumableRequest: List<ExamPrescriptionConsumableRequest>) {
+    fun saveExamPrescriptionConsumable(examId: UUID, consumableRequest: List<ExamPrescriptionConsumableRequest>) {
         if (consumableRequest.isEmpty()) {
             return
         }
@@ -79,7 +80,7 @@ class ExamConsumableService(
         examPrescriptionDetailRepository.saveAll(examPrescriptionDetails)
     }
 
-    fun deleteExamPrescriptionConsumable(examId: Long, consumableDetailId: Long) {
+    fun deleteExamPrescriptionConsumable(examId: UUID, consumableDetailId: UUID) {
         examPrescriptionRepository.findByExamIdAndType(examId, ExamPrescriptionType.CONSUMABLE)
             ?: throw ExamPrescriptionNotFoundException("examPrescriptionNotFound", "Exam prescription not found")
 

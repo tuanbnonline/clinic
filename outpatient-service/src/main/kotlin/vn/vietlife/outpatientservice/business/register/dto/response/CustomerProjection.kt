@@ -2,13 +2,14 @@ package vn.vietlife.outpatientservice.business.register.dto.response
 
 import com.fasterxml.jackson.annotation.JsonInclude
 import java.time.LocalDate
+import java.util.*
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 interface CustomerProjection {
     fun getSite(): String?
 
 
-    fun getId(): Long?
+    fun getId(): UUID?
 
     fun getAvatarPath(): String?
     fun getFullName(): String?
@@ -19,9 +20,9 @@ interface CustomerProjection {
     fun getPhoneNumber(): String?
     fun getAddress(): String?
     fun getFullAddress(): String?
-    fun getAddressId(): Long?
+    fun getAddressId(): UUID?
     fun getEmail(): String?
-    fun getNationalId(): Long?
+    fun getNationalId(): UUID?
     fun getNationalName(): String?
     fun getCreatedAt(): LocalDate?
 
@@ -29,7 +30,7 @@ interface CustomerProjection {
     //Bo sung
     fun getPassportNumber(): String?
     fun getIdNum(): String?
-    fun getIdDocType(): Long?
+    fun getIdDocType(): UUID?
     fun getIdDocTypeCode(): String?
     fun getIdDocTypeName(): String?
 
@@ -37,11 +38,11 @@ interface CustomerProjection {
     fun getIdIssueBy(): String?
     fun getIdExpiredDate(): LocalDate?
 
-    fun getEthnicId(): Long?
+    fun getEthnicId(): UUID?
     fun getEthnicName(): String?
-    fun getReligionId(): Long?
+    fun getReligionId(): UUID?
     fun getReligionName(): String?
-    fun getCareerId(): Long?
+    fun getCareerId(): UUID?
     fun getCareerName(): String?
     fun getWorkPlaceAddress(): String?
     fun getWorkPlace(): String?

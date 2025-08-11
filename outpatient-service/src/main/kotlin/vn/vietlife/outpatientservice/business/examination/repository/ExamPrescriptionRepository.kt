@@ -6,9 +6,10 @@ import vn.vietlife.core.constant.ExamPrescriptionStatus
 import vn.vietlife.core.constant.ExamPrescriptionType
 import vn.vietlife.outpatientservice.business.examination.dto.response.projection.PrescriptionHistoryProjection
 import vn.vietlife.outpatientservice.business.examination.entity.ExamPrescriptionEntity
+import java.util.*
 
-interface ExamPrescriptionRepository : JpaRepository<ExamPrescriptionEntity, Long> {
-    fun findByExamIdAndType(examId: Long, type: ExamPrescriptionType): ExamPrescriptionEntity?
+interface ExamPrescriptionRepository : JpaRepository<ExamPrescriptionEntity, UUID> {
+    fun findByExamIdAndType(examId: UUID, type: ExamPrescriptionType): ExamPrescriptionEntity?
 
     @Query(
         """
@@ -42,7 +43,7 @@ interface ExamPrescriptionRepository : JpaRepository<ExamPrescriptionEntity, Lon
     """, nativeQuery = true
     )
     fun getMedicinePrescriptionHistory(
-        patientId: Long,
+        patientId: UUID,
         type: String = ExamPrescriptionType.MEDICINE.name
     ): List<PrescriptionHistoryProjection>
 
@@ -81,8 +82,8 @@ interface ExamPrescriptionRepository : JpaRepository<ExamPrescriptionEntity, Lon
     """, nativeQuery = true
     )
     fun getPrescriptionNotRelease(
-        patientId: Long,
-        storageId: Long,
+        patientId: UUID,
+        storageId: UUID,
         status: String = ExamPrescriptionStatus.PENDING.name,
     ): List<PrescriptionHistoryProjection>
 

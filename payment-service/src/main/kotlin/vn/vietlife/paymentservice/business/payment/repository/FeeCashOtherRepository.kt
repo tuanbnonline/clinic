@@ -6,12 +6,12 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import vn.vietlife.paymentservice.business.payment.dto.request.cashother.FeeCashOtherSearchModel
-import vn.vietlife.paymentservice.business.payment.dto.request.expense.FeeExpenseSearchModel
 import vn.vietlife.paymentservice.business.payment.dto.response.FeeCashOtherSearchDataModel
 import vn.vietlife.paymentservice.business.payment.entity.HmsFeeCashOther
+import java.util.*
 
 @Repository
-interface FeeCashOtherRepository : JpaRepository<HmsFeeCashOther, Long> {
+interface FeeCashOtherRepository : JpaRepository<HmsFeeCashOther, UUID> {
 
     @Query(
         value = """

@@ -12,17 +12,17 @@ ON ur.site_id = s.id AND s.is_active = true AND s.is_deleted = false
     JOIN sys_role_permissions rp ON r.id = rp.role_id
     JOIN sys_permission p ON rp.permission_id = p.id AND p.is_active = true AND p.is_deleted = false;
 
-CREATE OR REPLACE VIEW user_menu_permission AS
-SELECT
-    urp.site_id,
-    urp.user_id,
-    urp.role_id,
-    urp.permission_id,
-    m.id AS menu_id,
-    m.name AS menu_name,
-    m.tree_path AS menu_path,
-    a.code AS action_code,
-    r.code AS resource_code
+CREATE
+OR REPLACE VIEW user_menu_permission AS
+SELECT urp.site_id,
+       urp.user_id,
+       urp.role_id,
+       urp.permission_id,
+       m.id        AS menu_id,
+       m.name      AS menu_name,
+       m.tree_path AS menu_path,
+       a.code      AS action_code,
+       r.code      AS resource_code
 FROM user_role_permission urp
          JOIN sys_permission p ON urp.permission_id = p.id
          JOIN sys_menu m ON p.id = m.permission_id AND m.is_active = true AND m.is_deleted = false

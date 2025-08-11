@@ -1,14 +1,27 @@
 package vn.vietlife.pharmaservice.business.pharma.controller
 
 import org.springframework.data.domain.Pageable
-import org.springframework.web.bind.annotation.*
+import org.springframework.web.bind.annotation.DeleteMapping
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.PutMapping
+import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RequestParam
+import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.pharmaservice.business.constant.ENDPOINT_PREFIX
 import vn.vietlife.pharmaservice.business.constant.PresType
-import vn.vietlife.pharmaservice.business.pharma.dto.request.*
+import vn.vietlife.pharmaservice.business.pharma.dto.request.ExportPresRequestDTO
+import vn.vietlife.pharmaservice.business.pharma.dto.request.PresPatientSearchRequestDTO
+import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentPresDTO
+import vn.vietlife.pharmaservice.business.pharma.dto.request.StockDocumentPatientRequestDTO
+import vn.vietlife.pharmaservice.business.pharma.dto.request.StockDocumentRetailRequestDTO
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentPres
 import vn.vietlife.pharmaservice.business.pharma.service.StockDocumentPresService
 import vn.vietlife.pharmaservice.business.pharma.service.StockDocumentService
 import vn.vietlife.utils.payload.BaseResponse
+import java.util.*
 
 @RestController
 @RequestMapping("$ENDPOINT_PREFIX/stock-document/prescriptions")
@@ -43,17 +56,17 @@ class StockDocumentPresController(
     }
 
     @GetMapping("/find-pres-ids")
-    fun findPresIds(@RequestParam patientId: Long, @RequestParam type: PresType): BaseResponse {
+    fun findPresIds(@RequestParam patientId: UUID, @RequestParam type: PresType): BaseResponse {
         return BaseResponse(stockDocumentPresService.searchByPatientId(patientId, type))
     }
 
     @GetMapping("/{id}")
-    fun getById(@PathVariable id: Long): BaseResponse {
+    fun getById(@PathVariable id: UUID): BaseResponse {
         return BaseResponse(stockDocumentPresService.getPresById(id))
     }
 
     @GetMapping("/{id}/details")
-    fun getByIdDetail(@PathVariable id: Long, @RequestParam type: PresType): BaseResponse {
+    fun getByIdDetail(@PathVariable id: UUID, @RequestParam type: PresType): BaseResponse {
         return BaseResponse(stockDocumentPresService.getByIdDetail(id, type))
     }
 
@@ -75,7 +88,7 @@ class StockDocumentPresController(
     }
 
     @PutMapping("/{id}")
-    fun update(@PathVariable id: Long, model: StockDocumentPres): BaseResponse {
+    fun update(@PathVariable id: UUID, model: StockDocumentPres): BaseResponse {
         return BaseResponse(stockDocumentPresService.update(id, model))
     }
 
@@ -95,7 +108,7 @@ class StockDocumentPresController(
     }
 
     @DeleteMapping("/{id}")
-    fun deleteById(@PathVariable id: Long): BaseResponse {
+    fun deleteById(@PathVariable id: UUID): BaseResponse {
         return BaseResponse(stockDocumentService.delete(id))
     }
 

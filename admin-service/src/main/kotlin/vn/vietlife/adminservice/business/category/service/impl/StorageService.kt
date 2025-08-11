@@ -11,10 +11,11 @@ import vn.vietlife.adminservice.business.category.exception.CategoryDuplicateCod
 import vn.vietlife.adminservice.business.category.repository.DepartmentStorageRepository
 import vn.vietlife.adminservice.business.category.repository.StorageRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
-import vn.vietlife.core.constant.DepartmentStorageType
 import vn.vietlife.adminservice.business.category.service.StorageParentService
 import vn.vietlife.adminservice.business.category.service.StoragePharmaTypeService
+import vn.vietlife.core.constant.DepartmentStorageType
 import vn.vietlife.utils.RequestUtils
+import java.util.*
 
 @Service
 class StorageService(
@@ -36,7 +37,7 @@ class StorageService(
         return true
     }
 
-    fun findByIdGeneral(storageId: Long): StorageConfigResponse {
+    fun findByIdGeneral(storageId: UUID): StorageConfigResponse {
         val response = StorageConfigResponse()
         val entity = super.findById(storageId)
         modelMapper.map(entity, response)
@@ -45,7 +46,7 @@ class StorageService(
         return response
     }
 
-    fun patchStorage(storageId: Long, body: StorageConfigRequest): Storage {
+    fun patchStorage(storageId: UUID, body: StorageConfigRequest): Storage {
         //TODO: check code unique here
 
         return findById(storageId).apply {
@@ -65,11 +66,11 @@ class StorageService(
         }
     }
 
-    fun getBySite(siteId: Long) = repository.findBySite(siteId)
+    fun getBySite(siteId: UUID) = repository.findBySite(siteId)
 
-    fun getBySiteAndDepartmentAndType(siteId: Long, departmentId: Long, type: DepartmentStorageType) =
+    fun getBySiteAndDepartmentAndType(siteId: UUID, departmentId: UUID, type: DepartmentStorageType) =
         departmentStorageRepository.findBySiteAndDepartmentAndType(siteId, departmentId, type)
 
-    fun getDefaultDepartmentStorage(siteId: Long, departmentId: Long, type: DepartmentStorageType) =
+    fun getDefaultDepartmentStorage(siteId: UUID, departmentId: UUID, type: DepartmentStorageType) =
         departmentStorageRepository.findDefaultDepartmentStorage(siteId, departmentId, type)
 }

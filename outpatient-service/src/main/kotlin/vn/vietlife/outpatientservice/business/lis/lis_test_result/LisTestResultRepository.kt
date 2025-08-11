@@ -14,9 +14,10 @@ import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.OutService
 import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.OutServiceSearchResponse
 import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.TestResultHistorySearch
 import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.TestResultHistorySearchResponse
+import java.util.*
 
 @Repository
-interface LisTestResultRepository : JpaRepository<ServiceResultHeader, Long> {
+interface LisTestResultRepository : JpaRepository<ServiceResultHeader, UUID> {
     @Query(
         """
            SELECT
@@ -166,8 +167,7 @@ interface LisTestResultRepository : JpaRepository<ServiceResultHeader, Long> {
     fun searchOutService(
         searchModel: OutServiceSearch,
         pageable: Pageable
-    ):  Page<OutServiceSearchResponse>
-
+    ): Page<OutServiceSearchResponse>
 
 
     @Query(

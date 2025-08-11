@@ -6,23 +6,24 @@ import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.Table
 import vn.vietlife.utils.audit.BaseEntity
+import java.util.*
 
 @Entity
 @Table(name = "lis_service_lab_analyzer", schema = "system")
 class LisServiceLabAnalyzer(
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    var id: Long? = null,
+    @GeneratedValue(strategy = GenerationType.UUID)
+    var id: UUID? = null,
 
-    var serviceId: Long? = null,
+    var serviceId: UUID? = null,
 
     var servicesCode: String? = null,
 
-    var parameterId: Long? = null,
+    var parameterId: UUID? = null,
 
     var parameterCode: String? = null,
 
-    var labAnalyzerId: Long? = null,
+    var labAnalyzerId: UUID? = null,
 
     var labAnalyzerCode: String? = null,
 
@@ -31,4 +32,4 @@ class LisServiceLabAnalyzer(
     var isActive: Boolean = true,
 
     var isDeleted: Boolean = false
-): BaseEntity()
+) : BaseEntity()

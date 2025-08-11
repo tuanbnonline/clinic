@@ -8,9 +8,10 @@ import org.springframework.stereotype.Repository
 import vn.vietlife.paymentservice.business.payment.dto.request.expense.FeeExpenseSearchModel
 import vn.vietlife.paymentservice.business.payment.dto.response.FeeExpenseSearchDataModel
 import vn.vietlife.paymentservice.business.payment.entity.HmsFeeExpense
+import java.util.*
 
 @Repository
-interface FeeExpenseRepository : JpaRepository<HmsFeeExpense, Long> {
+interface FeeExpenseRepository : JpaRepository<HmsFeeExpense, UUID> {
 
     @Query(
         value = """

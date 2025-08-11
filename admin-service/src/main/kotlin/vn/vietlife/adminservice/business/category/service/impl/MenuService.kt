@@ -9,6 +9,7 @@ import vn.vietlife.adminservice.business.category.exception.CategoryDuplicateCod
 import vn.vietlife.adminservice.business.category.exception.CategoryValidateException
 import vn.vietlife.adminservice.business.category.repository.MenuRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
+import java.util.*
 
 @Service
 class MenuService(
@@ -32,7 +33,7 @@ class MenuService(
     override fun create(entity: Menu): Menu {
         if (!validateCreate(entity)) throw CategoryValidateException("notValidate", "Not validate")
 
-        if (entity.parentId != null && entity.parentId > 0L) {
+        if (entity.parentId != null) {
             val parentMenu = findById(entity.parentId)
             entity.treePath = parentMenu.treePath + "/" + entity.path
         } else {
@@ -42,11 +43,11 @@ class MenuService(
         return repository.save(entity)
     }
 
-    override fun update(id: Long, entity: Menu): Menu {
+    override fun update(id: UUID, entity: Menu): Menu {
         findById(id)
         if (!validateUpdate(id, entity)) throw CategoryValidateException("notValidate", "Not validate")
 
-        if (entity.parentId != null && entity.parentId > 0L) {
+        if (entity.parentId != null) {
             val parentMenu = findById(entity.parentId)
             entity.treePath = parentMenu.treePath + "/" + entity.path
         } else {
@@ -58,5 +59,5 @@ class MenuService(
 
     fun getAllActive() = repository.findAllActive()
 
-    fun getUserMenus(siteId: Long, userId: Long) = userMenuPermissionRepository.findBySiteIdAndUserId(siteId, userId)
+    fun getUserMenus(siteId: UUID, userId: UUID) = userMenuPermissionRepository.findBySiteIdAndUserId(siteId, userId)
 }
