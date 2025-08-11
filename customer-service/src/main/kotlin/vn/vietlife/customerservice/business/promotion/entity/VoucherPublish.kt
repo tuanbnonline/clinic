@@ -17,7 +17,5 @@ class VoucherPublish(
     var docNum: String? = null,
     var issuedDate: LocalDate? = null,
     var issuedEmp: Long? = null,
-    var isActive: Boolean? = true,
-    var isDeleted: Boolean? = false,
 ) {
 }

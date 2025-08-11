@@ -1,7 +1,7 @@
 package vn.vietlife.outpatientservice.business.examination.entity
 
 import jakarta.persistence.*
-import vn.vietlife.utils.audit.BaseEntity
+import vn.vietlife.utils.audit.SoftDeletableEntity
 
 @Entity
 @Table(name = "his_exam_overview")
@@ -15,5 +15,5 @@ data class ExamOverviewEntity(
     var compPhysicalExam: String? = null,
     var systemicExamination: String? = null,
     var preliminaryDiagnosis: String? = null,
-) : BaseEntity() {
+) : SoftDeletableEntity() {
 }

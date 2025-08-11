@@ -1,7 +1,7 @@
 package vn.vietlife.pharmaservice.business.pharma.dto
 
 import java.math.BigDecimal
-import java.time.LocalDateTime
+import java.time.LocalDate
 
 data class DistributedBatchPharma(
     var storageId: Long? = null,
@@ -10,5 +10,5 @@ data class DistributedBatchPharma(
     var pricePurchase: BigDecimal? = null,
     var priceCost: BigDecimal? = null,
     var quantity: Double? = null,
-    var expireDate: LocalDateTime? = null,
+    var expireDate: LocalDate? = null,
 )

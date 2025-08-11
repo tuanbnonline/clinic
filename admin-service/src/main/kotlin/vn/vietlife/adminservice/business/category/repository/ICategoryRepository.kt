@@ -17,4 +17,6 @@ interface ICategoryRepository<T : ICategory> : JpaRepository<T, Long> {
 @NoRepositoryBean
 interface ICategoryHasCodeRepository<T : ICategory> : ICategoryRepository<T> {
     fun findAllByCodeAndIsDeleted(code: String, isDeleted: Boolean = false): List<T>
+
+    fun existsByIdAndCodeAndIsDeleted(id: Long, code: String, isDeleted: Boolean = false): Boolean
 }

@@ -27,8 +27,6 @@ class VoucherPublishService(
         )
         voucherSerialService.createByVoucherPublish(voucherPublish, voucher)
 
-
-
         return voucherPublish
     }
 

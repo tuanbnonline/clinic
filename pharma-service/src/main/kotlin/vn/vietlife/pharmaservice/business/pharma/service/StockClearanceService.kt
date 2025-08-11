@@ -6,7 +6,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.StockDocPurpose
-import vn.vietlife.pharmaservice.business.constant.StockDocumentStatus
+import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import vn.vietlife.pharmaservice.business.constant.StockDocumentType
 import vn.vietlife.pharmaservice.business.pharma.dto.DistributedBatchPharma
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockClearance.SearchStockClearanceRequest
@@ -38,8 +38,6 @@ class StockClearanceService(
     private val stockCouncilService: StockCouncilService,
 ) : StockDocumentService(
     i18n = i18n,
-    stockDocumentPatientService = stockDocumentPatientService,
-    bookingDetailService = bookingDetailService,
     modelMapper = modelMapper,
     outpatientClient = outpatientClient,
     stockDocumentRepository = stockDocumentRepository

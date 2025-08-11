@@ -157,13 +157,13 @@ class ServiceCustomerComboService(
         }
     }
 
-    fun updatePaymentStatus(id: Long, isPartially: Boolean) {
+    fun updatePaymentStatus(serviceComboCustomerId: Long) {
         try {
-            val combo = getById(id)
-            combo.paymentStatus = if (!isPartially) PaymentStatus.PAID else PaymentStatus.PARTIALLY_PAID
+            val combo = getById(serviceComboCustomerId)
+            combo.paymentStatus = PaymentStatus.PAID
             repository.save(combo)
         } catch (ex: Exception) {
-            logger.error("Lỗi khi cập nhật trạng thái thanh toán cho combo có id $id: ${ex.message}")
+            logger.error("Lỗi khi cập nhật trạng thái thanh toán cho combo có id $serviceComboCustomerId: ${ex.message}")
             throw ex
         }
     }

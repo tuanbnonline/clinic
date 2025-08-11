@@ -1,19 +1,53 @@
 package vn.vietlife.outpatientservice.business.register.service
 
 import jakarta.transaction.Transactional
+import org.springframework.context.event.EventListener
 import org.springframework.stereotype.Service
+import vn.vietlife.outpatientservice.business.event.RegisterOrderMoveSendOutEvent
+import vn.vietlife.outpatientservice.business.event.RegisterOrderExecutedEvent
 import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterOrderEntity
+import vn.vietlife.outpatientservice.business.register.exception.RegisterOrderNotFoundException
 import vn.vietlife.outpatientservice.business.register.repository.RegisterOrderRepository
 import vn.vietlife.utils.datetime.DateTimeUtils
+import vn.vietlife.utils.exception.NotFoundException
 
 @Service
 @Transactional
 class RegisterOrderService(
     private val registerOrderRepository: RegisterOrderRepository,
     private val seqGenerateTableService: SeqGenerateTableService,
+) {
+    fun findById(registerOrderId: Long): RegisterOrderEntity {
+        return registerOrderRepository.findById(registerOrderId).orElseThrow {
+            NotFoundException(
+                "registerOrder.notFound",
+                "RegisterOrder not found for registerOrderNumber $registerOrderId"
+            )
+        }
+    }
 
-    ) {
+    fun findByRegisterOrderNumber(registerOrderNumber: String): RegisterOrderEntity {
+        return registerOrderRepository.findByRegisterOrderNumber(registerOrderNumber).orElseThrow {
+            RegisterOrderNotFoundException(
+                "registerOrder.notFound",
+                "RegisterOrder not found for registerOrderNumber $registerOrderNumber"
+            )
+        }
+    }
+
+    @EventListener
+    fun onOutsourcedTestEventEvent(event: RegisterOrderMoveSendOutEvent) {
+        val registerOrder = findByRegisterOrderNumber(event.registerOrderNumber)
+        registerOrder.isOutService = true
+    }
+
+    @EventListener
+    fun onRegisterOrderExecutedEvent(event: RegisterOrderExecutedEvent) {
+        val registerOrder = findById(event.registerOrderId)
+        registerOrder.status = RegisterOrderEntity.RegisterOrderStatus.EXECUTED
+    }
+
     fun save(registerOrder: RegisterOrderEntity): RegisterOrderEntity {
         return registerOrderRepository.save(registerOrder)
     }
@@ -31,4 +65,13 @@ class RegisterOrderService(
     }
 
     fun getRegisterOrderHistories(registerId: Long) = registerOrderRepository.getRegisterOrderHistories(registerId)
+
+
+    fun softDeleteAllByRegisterIdAndExamId(registerId: Long, examId: Long) {
+        registerOrderRepository.softDeleteAllByRegisterIdAndExamId(registerId, examId)
+    }
+
+    fun softDeleteAllByRegisterId(registerId: Long) {
+        registerOrderRepository.softDeleteAllByRegisterId(registerId)
+    }
 }

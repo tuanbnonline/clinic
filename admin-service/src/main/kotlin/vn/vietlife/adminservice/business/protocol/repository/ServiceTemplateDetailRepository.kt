@@ -24,10 +24,10 @@ interface ServiceTemplateDetailRepository : ICategoryRepository<ServiceTemplateD
             LEFT JOIN Service s ON std.serviceId = s.id AND st.isDeleted = false AND st.isActive = true
             LEFT JOIN Category c ON s.unit = c.id AND c.isDeleted = false AND c.isActive = true 
             LEFT JOIN ServicePriceDetail spd ON s.id = spd.serviceId
-        WHERE std.isDeleted = false AND std.isActive = true
+        WHERE std.isDeleted = false AND std.isActive = true AND st.id = :templateId
     """
     )
-    fun findByTemplate(comboId: Long): List<ServiceTemplateDetailDTO>
+    fun findByTemplate(templateId: Long): List<ServiceTemplateDetailDTO>
 
     fun findByServiceTemplateIdAndIsActiveTrueAndIsDeletedFalse(serviceTemplateId: Long): List<ServiceTemplateDetail>
 

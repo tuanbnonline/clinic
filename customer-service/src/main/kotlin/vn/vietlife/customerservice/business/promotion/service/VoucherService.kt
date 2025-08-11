@@ -33,7 +33,9 @@ class VoucherService(
                 )
             }
         }
-        val entity = modelMapper.map(request, Voucher::class.java)
+        val entity = modelMapper.map(request, Voucher::class.java).apply {
+            status = VoucherStatus.NEW
+        }
         repository.save(entity)
         saveVoucherServices(entity.id!!, request.services)
         return entity
@@ -52,9 +54,12 @@ class VoucherService(
         }
         voucher.apply {
             type = request.type
+            code = request.code
             name = request.name
             discountPercent = request.discountPercent
             type = request.type
+            valid = request.valid
+
         }
         saveVoucherServices(id, request.services)
 
@@ -132,16 +137,20 @@ class VoucherService(
         voucherServicesService.saveAllVoucherServicesWithVoucherCode(voucherId, services)
     }
 
-    fun cancelVoucher(request: CancelVoucherRequest): Boolean {
-        getAllByCode(request.voucherCode).map {
-            it.status = VoucherStatus.CANCELED
-            repository.save(it)
+    fun cancelVoucher(request: CancelVoucherRequest): Voucher {
+        return getById(request.voucherId).apply {
+            status = VoucherStatus.CANCELED
+            repository.save(this)
+        }.also {
+            voucherSerialService.cancelSerialByVoucherId(request.voucherId)
         }
-        return true
     }
 
-    fun deleteById(id: Long): Int {
-        TODO("Not yet implemented")
+    fun deleteById(id: Long): Voucher {
+        return getById(id).apply {
+            isDeleted = true
+            repository.save(this)
+        }
     }
 
 }

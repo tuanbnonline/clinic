@@ -39,8 +39,6 @@ class StockIssueService(
     private val stockQuantityService: StorageStockQuantityService
 ) : StockDocumentService(
     i18n = i18n,
-    stockDocumentPatientService = stockDocumentPatientService,
-    bookingDetailService = bookingDetailService,
     modelMapper = modelMapper,
     outpatientClient = outpatientClient,
     stockDocumentRepository = stockDocumentRepository

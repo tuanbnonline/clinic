@@ -19,4 +19,10 @@ class VoucherSerial(
     var customerId: Long? = null,
     var refDoc: Long? = null,
     var date: LocalDateTime? = null,
+    var status: VoucherSerialStatus? = null,
 )
+
+enum class VoucherSerialStatus {
+    NEW,
+    CANCELED
+}

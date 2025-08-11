@@ -1,6 +1,7 @@
 package vn.vietlife.adminservice.business.category.service.impl
 
 import com.fasterxml.jackson.databind.ObjectMapper
+import org.modelmapper.ModelMapper
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.adminservice.business.category.dto.response.ServiceDTO
@@ -17,7 +18,8 @@ import vn.vietlife.adminservice.business.category.entity.Service as ServiceEntit
 class ServiceService(
     override val repository: ServiceRepository,
     private val serviceGroupRepository: ServiceGroupRepository,
-    objectMapper: ObjectMapper
+    objectMapper: ObjectMapper,
+    private val modelMapper: ModelMapper
 ) : ACategoryService<ServiceEntity>(repository, objectMapper) {
     override val categoryType: CategoryType
         get() = CategoryType.SERVICE
@@ -54,6 +56,13 @@ class ServiceService(
 
     fun findByIdDetail(id: Long): ServiceDTO? {
         return repository.findByIdDetail(id)
+    }
+
+    fun findAllDetailByIdIn(ids: List<Long>): List<ServiceDTO> {
+        val entities = repository.findAllByIdIn(ids)
+        return entities.map {
+            modelMapper.map(it, ServiceDTO::class.java)
+        }
     }
 
     fun getExaminationServices() =

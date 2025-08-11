@@ -149,3 +149,20 @@ interface PaymentDetailHistoriesProject {
     fun getSiteName(): String?
     fun getEmpOrderName(): String?
 }
+
+interface RegisterResponse {
+    var id: Long?
+    var siteId: Long?
+    var code: String?
+    var patientId: Long?
+    var registerType: Long?
+    var requestType: Long?
+}
+
+interface FeeDiscountRes {
+    var discountNo: String?
+    var discountReason: Int?
+    var discountRef: Long?
+    var discountRefNo: String?
+
+}

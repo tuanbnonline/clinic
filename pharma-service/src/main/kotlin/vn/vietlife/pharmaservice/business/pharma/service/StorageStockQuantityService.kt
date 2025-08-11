@@ -7,10 +7,14 @@ import org.springframework.stereotype.Service
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchBatchesWithRemainDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchPharmaWithRemainDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.response.StorageStockQuantityDTO
-import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StorageStockQuantityProjectionDTO
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.PharmaTypeStorageProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StorageStockQuantityProjection
 import vn.vietlife.pharmaservice.business.pharma.entity.StorageStockQuantity
+import vn.vietlife.pharmaservice.business.pharma.exception.StorageStockQuantityNotEnoughException
 import vn.vietlife.pharmaservice.business.pharma.exception.StorageStockQuantityNotFoundException
 import vn.vietlife.pharmaservice.business.pharma.repository.StorageStockQuantityRepository
+import vn.vietlife.utils.feign.dto.request.StorageBatchUsed
+import vn.vietlife.utils.string.StringFormat
 
 @Service
 @Transactional
@@ -20,16 +24,17 @@ class StorageStockQuantityService(
     fun getStockByPharmaIdAndStorageIdAndBatchNumber(
         pharmaId: Long,
         storageId: Long,
-        batchNumber: String
+        batchNumber: String,
     ): StorageStockQuantity {
         return storageStockQuantityRepository.findFirstByPharmaIdAndStorageIdAndBatchNumber(
             pharmaId, storageId, batchNumber
         ) ?: throw StorageStockQuantityNotFoundException("notFound", "Not found storage stock quantity")
     }
 
+
     fun getTotalQuantityByPharmaIdAndStorageId(
         pharmaId: Long,
-        storageId: Long
+        storageId: Long,
     ): Double {
         return storageStockQuantityRepository.getTotalQuantityByPharmaIdAndStorageId(
             pharmaId,
@@ -39,14 +44,14 @@ class StorageStockQuantityService(
 
     fun searchPharmaWithRemain(
         search: SearchPharmaWithRemainDTO,
-        pageable: Pageable
-    ): Page<StorageStockQuantityProjectionDTO> {
+        pageable: Pageable,
+    ): Page<StorageStockQuantityProjection> {
         return storageStockQuantityRepository.searchPharmaWithRemain(search, pageable)
     }
 
     fun searchBatchesWithRemain(
         search: SearchBatchesWithRemainDTO,
-        pageable: Pageable
+        pageable: Pageable,
     ): Page<StorageStockQuantityDTO> {
         return storageStockQuantityRepository.searchBatchesWithRemain(search, pageable)
     }
@@ -66,9 +71,73 @@ class StorageStockQuantityService(
         }
     }
 
-
-
-
     fun checkPharmaWithRemain(pharmaIds: List<Long>, storageId: Long) =
         storageStockQuantityRepository.checkPharmaRemain(pharmaIds.toTypedArray(), storageId)
+
+    fun getStockQuantityByPharmaIdAndStorageIdAndBatchNumber(
+        pharmaId: Long,
+        storageId: Long, batchNumber: String,
+    ) {
+        return
+    }
+
+    fun plusQuantityByStorageStock(
+        quantity: Long,
+        storageStockQuantity: StorageStockQuantity,
+    ) {
+        val current = storageStockQuantityRepository.findFirstByPharmaIdAndStorageIdAndBatchNumber(
+            storageStockQuantity.pharmaId!!, storageStockQuantity.storageId!!, storageStockQuantity.batchNumber!!
+        )
+        if (current == null) {
+            storageStockQuantityRepository.save(storageStockQuantity)
+        } else {
+            current.quantity = current.quantity?.plus(quantity)
+            storageStockQuantityRepository.save(current)
+        }
+    }
+
+    fun getByPharmaTypeStorage(keyword: String?, pharmaType: Long, storageId: Long): List<PharmaTypeStorageProjection> {
+        val keywordQuery = StringFormat.addWildcards(keyword)
+        return storageStockQuantityRepository.findByPharmaTypeStorage(keywordQuery, pharmaType, storageId)
+    }
+
+    fun getPharmaBatchStorage(pharmaId: Long, storageId: Long) =
+        storageStockQuantityRepository.findBatchStorage(pharmaId, storageId)
+
+    fun removeBatchEmpty(usedBatches: List<StorageBatchUsed>) {
+        usedBatches.forEach {
+            val storageStockQuantity = storageStockQuantityRepository.findById(it.storageStockQuantityId).orElse(null)
+                ?: return@forEach
+
+            val stockQuantity = storageStockQuantity.quantity ?: return@forEach
+            val usedQuantity = it.quantity
+
+            when {
+                stockQuantity == usedQuantity -> {
+                    storageStockQuantityRepository.delete(storageStockQuantity)
+                }
+
+                stockQuantity > usedQuantity -> {
+                    storageStockQuantity.quantity = stockQuantity - usedQuantity
+                    storageStockQuantityRepository.save(storageStockQuantity)
+                }
+
+                stockQuantity < usedQuantity -> {
+                    throw StorageStockQuantityNotEnoughException("notEnough", "Not enough quantity pharma")
+                }
+            }
+        }
+    }
+
+    fun getTotalQuantityByPharmaIdAndStorageIdAndBatchNumber(
+        pharmaId: Long,
+        storageId: Long,
+        batchNumber: String,
+    ): Double {
+        return storageStockQuantityRepository.getTotalQuantityByPharmaIdAndStorageIdAndBatchNumber(
+            pharmaId,
+            storageId,
+            batchNumber
+        )
+    }
 }

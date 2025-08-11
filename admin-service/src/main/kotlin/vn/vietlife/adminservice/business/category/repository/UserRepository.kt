@@ -37,4 +37,10 @@ interface UserRepository : JpaRepository<User, Long> {
 
     fun findByStatus(status: UserStatus? = UserStatus.ACTIVE): List<User>
 
+    @Query("""
+        SELECT u FROM User u
+        JOIN UserRole ur ON u.id = ur.userId
+        WHERE ur.roleId = :roleId AND ur.siteId = :siteId
+    """)
+    fun findByRole(roleId: Long, siteId: Long): List<User>
 }

@@ -3,7 +3,7 @@ package vn.vietlife.pharmaservice.business.pharma.entity
 import jakarta.persistence.*
 import vn.vietlife.utils.audit.BaseEntity
 import java.math.BigDecimal
-import java.time.LocalDateTime
+import java.time.LocalDate
 
 @Entity
 @Table(name = "storage_stock_quantity")
@@ -16,6 +16,9 @@ class StorageStockQuantity(
     var batchNumber: String? = null,
     var pricePurchase: BigDecimal? = null,
     var priceCost: BigDecimal? = null,
+    var priceSell: BigDecimal? = null,
+    var docRef: Long? = null,
+    var docDate: LocalDate? = null,
     var quantity: Double? = null,
-    var expireDate: LocalDateTime? = null,
+    var expireDate: LocalDate? = null,
 ) : BaseEntity()

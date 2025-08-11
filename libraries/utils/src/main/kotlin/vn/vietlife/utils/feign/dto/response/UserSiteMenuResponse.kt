@@ -15,10 +15,14 @@ data class MenuFeignResponse(
     var parentId: Long? = null,
     var icon: String? = null,
     var path: String? = null,
+    var treePath: String? = null,
     val permissionId: Long? = null,
+    val component: String? = null,
+    val showSidebar: Boolean? = null,
 
     var menuGroupOrder: Int? = null,
     var menuGroupName: String? = null,
+    var menuGroupIcon: String? = null,
     var permissionCode: String? = null,
     var permissionName: String? = null,
 )

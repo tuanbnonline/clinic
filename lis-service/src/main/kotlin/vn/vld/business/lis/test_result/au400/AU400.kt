@@ -1,0 +1,109 @@
+package vn.vld.business.lis.test_result.au400
+
+import vn.vld.business.lis.test_result.LabTestInquiry
+import vn.vld.business.lis.test_result.LabTestParameterResult
+import vn.vld.business.lis.test_result.LabTestResult
+import vn.vld.business.lis.test_result.au400.text.*
+import vn.vld.business.lis.test_result.au400.text.Classification.*
+import java.util.concurrent.ConcurrentHashMap
+import kotlin.toString
+
+class AU400(
+    val processTestResult: (LabTestResult) -> Unit,
+    val processInquiry: (String) -> LabTestInquiry
+) {
+    private val testResultParser = TestResultParser()
+    private val triInquiryParser = TRIInquiryParser()
+    private val labTextMap = ConcurrentHashMap<Long, StringBuilder>()
+    private val regex = Regex("\u0002\u0002(.*?)\u0003\u0003")
+    private val lock = Any()
+
+    fun appendText(
+        labAnalyzerId: Long,
+        rawText: String
+    ): String? {
+        val instrumentBuilder = labTextMap.computeIfAbsent(labAnalyzerId) { StringBuilder() }
+        val hostBuilder = StringBuilder()
+        synchronized(lock) {
+            instrumentBuilder.append(rawText)
+            if (!rawText.contains(ETX + ETX))
+                return null
+
+            val matches = regex.findAll(instrumentBuilder).toList()
+            for (match in matches) {
+                val result = process(labAnalyzerId, match.value)
+                hostBuilder.append(result)
+            }
+
+            if (matches.isNotEmpty()) {
+                val last = matches.last()
+                instrumentBuilder.delete(0, last.range.last + 1)
+            }
+        }
+        return hostBuilder.toString()
+    }
+
+    fun process(
+        labAnalyzerId: Long,
+        rawText: String,
+    ): String {
+        val classification = Classification.parse(rawText)
+//        val isEnd = classification in setOf(RE, DE)
+
+        val isInquiry = classification in setOf(R_, RH)
+        val isTestResult = classification in setOf(D_, DH, DR, DA, d_, dH, DQ)
+
+        val parser = when {
+            isInquiry -> triInquiryParser
+            isTestResult -> testResultParser
+            else -> null
+        }
+        if (parser == null)
+            return ACK
+
+        val result = parser.parse(rawText)
+
+        if (isTestResult) {
+            val testCodeList = result.testCodeList?.map { it ->
+                LabTestParameterResult(it.code, it.value, flag = it.flag)
+            }
+            val labTestResult = LabTestResult(
+                labAnalyzerId,
+                result.sampleId!!,
+                result.sex!!,
+                result.age!!,
+                testCodeList!!
+            )
+            processTestResult(labTestResult)
+            return ACK
+        }
+        if (result.sampleId == null)
+            throw IllegalArgumentException("barcode invalid")
+        val labTestInquiry = processInquiry(result.sampleId)
+        if (classification == RH) {
+            RerunSampleTestText().apply {
+                rackNo = result.rackNo!!
+                cupPosition = result.cupPosition!!
+                sampleType = result.sampleType!!
+                sampleNo = result.sampleNo!!
+                sampleId = result.sampleId
+                sex = labTestInquiry.sex!!
+                age = labTestInquiry.age.toString()
+                month = labTestInquiry.month.toString()
+                testCodeList = labTestInquiry.labTestCodeList
+            }.toString()
+        }
+        return NormalSampleTestText().apply {
+            rackNo = result.rackNo!!
+            cupPosition = result.cupPosition!!
+            sampleType = result.sampleType!!
+            sampleNo = result.sampleNo!!
+            sampleId = result.sampleId
+            sex = labTestInquiry.sex!!
+            age = labTestInquiry.age.toString()
+            month = labTestInquiry.month.toString()
+            testCodeList = labTestInquiry.labTestCodeList
+        }.toString()
+//        + EndTRITransmissionText().toString()
+    }
+}

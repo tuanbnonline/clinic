@@ -54,15 +54,17 @@ class RegisterService(
         //Thong tin nguoi than
         patientRelativesService.savePatientRelatives(dto, patient.id!!)
 
-        //Thong tin tiep nhan
-        val registerEntity = createRegisterInfo(dto, patient)
 
+            //Thong tin tiep nhan
+        val registerEntity = createRegisterInfo(dto, patient)
+        if (dto.registerServiceInfo?.serviceId != null) {
         //Thong tin dang ki dich vu
         //Nếu thanh toán sau: tạo exam trạng thái chờ khám
-        //Nếu không thanh toán sau: chưa tạo exam, thu phí xong mới tạo exam
+            //Nếu không thanh toán sau: chưa tạo exam, thu phí xong mới tạo exam
         val registerService = registerServiceService.savePrescribedService(dto, patient, registerEntity)
         if (dto.registerInfo?.noFees == true) {
-            examService.saveExam(dto, patient, registerEntity, registerService)
+                examService.saveExam(dto, patient, registerEntity, registerService)
+            }
         }
 
         //Thong tin khuyen mai

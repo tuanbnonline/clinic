@@ -8,7 +8,7 @@ import vn.vietlife.utils.audit.BaseEntity
 class ServiceMachine(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    var id: String? = null,
+    var id: Long? = null,
     var serviceId: String? = null,
     var parameterId: String? = null,
     var machineId: String? = null,

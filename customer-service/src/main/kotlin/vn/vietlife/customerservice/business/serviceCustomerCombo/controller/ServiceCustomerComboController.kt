@@ -45,7 +45,7 @@ class ServiceCustomerComboController(
     }
 
     @PutMapping("/payment-status")
-    fun updatePaymentStatus(@RequestParam serviceCustomerId: Long, @RequestParam isPartially: Boolean): BaseResponse {
-        return BaseResponse(serviceCustomerComboService.updatePaymentStatus(serviceCustomerId, isPartially))
+    fun updatePaymentStatus(@RequestParam serviceComboCustomerId: Long): BaseResponse {
+        return BaseResponse(serviceCustomerComboService.updatePaymentStatus(serviceComboCustomerId))
     }
 }

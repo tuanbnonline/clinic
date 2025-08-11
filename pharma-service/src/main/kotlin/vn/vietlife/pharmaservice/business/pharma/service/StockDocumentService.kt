@@ -8,26 +8,19 @@ import org.springframework.stereotype.Service
 import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.CategoryGroupCode
 import vn.vietlife.core.constant.StockDocPurpose
-import vn.vietlife.pharmaservice.business.constant.PresType
-import vn.vietlife.pharmaservice.business.constant.StockDocumentStatus
-import vn.vietlife.pharmaservice.business.pharma.dto.request.ExportPresRequestDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.StockDocumentRequestDTO
-import vn.vietlife.pharmaservice.business.pharma.dto.response.StockDocumentPresDetailDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocPurposeProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentProjection
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 import vn.vietlife.pharmaservice.business.pharma.exception.StockDocumentNotFoundException
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentRepository
 import vn.vietlife.utils.feign.OutpatientClient
-import vn.vietlife.utils.feign.dto.response.PatientFeignResponse
 
 @Service
 @Transactional
 class StockDocumentService(
     protected val stockDocumentRepository: StockDocumentRepository,
-    protected val stockDocumentPatientService: StockDocumentPatientService,
-    protected val bookingDetailService: StorageStockBookingDetailService,
     protected val modelMapper: ModelMapper,
     protected val i18n: I18n,
     protected val outpatientClient: OutpatientClient
@@ -45,6 +38,9 @@ class StockDocumentService(
     }
 
     fun getByIdDetail(id: Long): Any {
+        return stockDocumentRepository.findByIdDetail(id)
+    }
+    fun findByIdDetail(id: Long): StockDocumentProjection {
         return stockDocumentRepository.findByIdDetail(id)
     }
 
@@ -96,62 +92,10 @@ class StockDocumentService(
         return id
     }
 
-    fun getStockDocumentPresDetailById(psdId: Long): StockDocumentPresDetailDTO {
-        val rs = StockDocumentPresDetailDTO(
-            psdId = psdId,
-        )
-        getById(psdId).run {
-            val patientInfo = getPatientInfo(this.customerId!!)
-            rs.presCode = this.code
-            rs.approverId = this.approverId
-            rs.approverName = this.approverName
-            rs.patientId = this.customerId
-            rs.patientName = this.customerName
-            rs.patientDob = this.customerDob
-            rs.patientAdmAddressId = this.customerAddId
-            rs.patientAddress = this.customerAddText
-            rs.patientFullAddress = this.customerFulladd
-            rs.genderId = this.customerGender
-            rs.patientPhoneNumber = this.customerPhone
-            rs.pid = patientInfo?.code
-        }
-        rs.stockDocumentPatients = stockDocumentPatientService.getStockDocumentPatientsByPsdId(psdId)
-        return rs
-    }
 
-    private fun getPatientInfo(patientId: Long): PatientFeignResponse? {
-        return outpatientClient.getById(patientId).data
-    }
 
-    fun export(body: ExportPresRequestDTO): StockDocument {
-        // Đổi trạng thái stock document
-        //Tru di trong bang stock quantity
-        return when (body.type) {
-            PresType.RETAIL -> getById(body.psdId).run {
-                status = StockDocumentStatus.EXPORTED
-                stockDocumentRepository.save(this)
-            }
-        }
-    }
 
-    fun declined(body: ExportPresRequestDTO): StockDocument {
-        return when (body.type) {
-            PresType.RETAIL -> getById(body.psdId).run {
-                isReceived = false
-                bookingDetailService.restoreBookingByPatientDeclined(body.psdId)
-                stockDocumentRepository.save(this)
-            }
-        }
-    }
 
-    fun unDeclined(body: ExportPresRequestDTO): StockDocument {
-        return when (body.type) {
-            PresType.RETAIL -> getById(body.psdId).run {
-                isReceived = true
-                stockDocumentRepository.save(this)
-            }
-        }
-    }
 
     fun getPurposeIdByCode(purposeCode: StockDocPurpose): Long? {
         return stockDocumentRepository.getPurposeIdByCode(purposeCode.code)

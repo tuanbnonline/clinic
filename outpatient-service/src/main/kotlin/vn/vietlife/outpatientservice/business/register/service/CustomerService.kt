@@ -69,7 +69,7 @@ class CustomerService(
     private fun savePatientRelative(patient: PatientEntity, request: CustomerRequest) {
         patientRelativesService.savePatientRelatives(
             PatientRelativesEntity(
-                site = request.site,
+                siteId = request.site,
                 patientId = patient.id!!,
                 relation = request.relRelation,
                 fullName = request.relFullName,

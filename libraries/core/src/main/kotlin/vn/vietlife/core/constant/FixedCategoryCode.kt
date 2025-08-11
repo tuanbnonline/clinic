@@ -5,4 +5,7 @@ enum class FixedCategoryCode(
 ) {
     EXAMINATION_CODE("KB"),
     HR_GROUP_COLLABORATING_CODE("HT"),
+
+    PHARMA_TYPE_MEDICINE_CODE("T"),
+    PHARMA_TYPE_CONSUMABLE_CODE("VT")
 }

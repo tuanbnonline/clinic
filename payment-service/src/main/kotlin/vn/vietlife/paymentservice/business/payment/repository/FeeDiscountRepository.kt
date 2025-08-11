@@ -6,10 +6,13 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import vn.vietlife.paymentservice.business.payment.dto.request.DiscountSearchModel
+import vn.vietlife.paymentservice.business.payment.dto.response.FeeDiscountRes
+import vn.vietlife.paymentservice.business.payment.dto.response.FeeDiscountResponseDTO
 import vn.vietlife.paymentservice.business.payment.dto.response.FeeDiscountSearchDataModel
 import vn.vietlife.paymentservice.business.payment.dto.response.RegisterPolicyResponse
 import vn.vietlife.paymentservice.business.payment.dto.response.RegisterServiceDTO
 import vn.vietlife.paymentservice.business.payment.entity.HmsFeeDiscount
+import java.math.BigDecimal
 
 @Repository
 interface FeeDiscountRepository : JpaRepository<HmsFeeDiscount, Long> {
@@ -30,7 +33,7 @@ interface FeeDiscountRepository : JpaRepository<HmsFeeDiscount, Long> {
             hrs.patient_id                 AS patientId,
             hrs.register_id                AS registerId,
             hrs.exam_id                    AS examId,
-            hrs.service_doc_num            AS serviceDocNum,
+            hrs.register_order_number            AS serviceDocNum,
             hrs.service_type_id            AS serviceTypeId,
             hrs.service_id                 AS serviceId,
             hrs.type_price_id              AS typePriceId,
@@ -64,7 +67,6 @@ interface FeeDiscountRepository : JpaRepository<HmsFeeDiscount, Long> {
         WHERE hrs.register_id = :registerId
             and hp.is_deleted = false
             and hp.is_active = true
-            and hrs.is_combo = false
             and hrs.is_active = true
             and hrs.is_deleted = false
     """, nativeQuery = true
@@ -127,4 +129,59 @@ ORDER BY discountId DESC;
         nativeQuery = true
     )
     fun search(searchModel: DiscountSearchModel?, pageable: Pageable): Page<FeeDiscountSearchDataModel>
+
+    @Query(
+        value = """
+       SELECT
+    SUM(price * quantity)
+FROM
+    hms.his_register_service
+WHERE
+    register_id = :registerId
+    AND patient_id = :patientId
+    AND is_deleted = FALSE
+    """,
+        nativeQuery = true
+    )
+    fun getTotalAmountByRegisterIdAndPatientId(registerId: Long?, patientId: Long?): BigDecimal
+
+    @Query(
+        """
+        SELECT  fd.discount_no     AS discountNo,
+                fd.discount_reason AS discountReason,
+                fd.discount_ref_no AS discountRefNo,
+                fd.discount_method AS discountMethod,
+                fd.discount_total  AS discountTotal,
+                fd.discount_type   AS discountType,
+                fd.description     AS description,
+                se.full_name       AS employee,
+                fd.fee_discount_time AS feeDiscountTime,
+                fd.id              AS discountId,
+                (SELECT array_agg(hdd.discount_item)
+        FROM hms.hms_fee_discount_detail hdd
+        WHERE hdd.discount_id = fd.id) AS lstDiscountItem
+        FROM hms.hms_fee_discount fd
+        LEFT JOIN
+                system.sys_employee se ON fd.id = fd.employee_id
+        WHERE fd.register_id = :registerId
+        AND (:isPayment = TRUE OR fd.pay_id IS NULL)
+    """, nativeQuery = true
+    )
+    fun getLstFeeDiscountByRegisterId(
+        registerId: Long,
+        isPayment: Boolean,
+        pageable: Pageable
+    ): Page<FeeDiscountResponseDTO>
+
+    @Query(
+        """
+        SELECT  fd.discount_no     AS discountNo,
+                fd.discount_reason AS discountReason,
+                fd.discount_ref    AS discountRef,
+                fd.discount_ref_no AS discountRefNo
+        FROM hms.hms_fee_discount fd
+        WHERE fd.id = :discountId
+    """, nativeQuery = true
+    )
+    fun getDiscountRefByDiscountId(discountId: Long): FeeDiscountRes
 }

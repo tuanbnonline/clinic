@@ -11,6 +11,7 @@ class HmsFeeDiscount(
 
     var patientId: Long? = null,
     var registerId: Long? = null,
+    var payId: Long? = null,
     var discountNo: String? = null,
     var discountType: Int? = null,
     var discountMethod: Int? = null,
@@ -20,6 +21,6 @@ class HmsFeeDiscount(
     var discountTotal: BigDecimal? = null,
     var description: String? = null,
     var employeeId: Long? = null,
-    var feeReturnTime: LocalDateTime? = null
+    var feeDiscountTime: LocalDateTime? = null
 ) : HmsFee() {
 }

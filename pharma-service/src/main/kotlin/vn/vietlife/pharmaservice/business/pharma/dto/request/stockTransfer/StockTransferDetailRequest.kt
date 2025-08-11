@@ -2,7 +2,7 @@ package vn.vietlife.pharmaservice.business.pharma.dto.request.stockTransfer
 
 import jakarta.validation.constraints.Min
 import jakarta.validation.constraints.NotNull
-import vn.vietlife.pharmaservice.business.constant.StockDocumentStatus
+import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 
 //Chi tiết phiếu điều chuyển

@@ -29,6 +29,10 @@ dependencies {
     implementation("io.jsonwebtoken:jjwt-jackson:0.12.6")
     runtimeOnly("io.jsonwebtoken:jjwt-impl:0.12.6")
     runtimeOnly("io.jsonwebtoken:jjwt-jackson:0.12.6")
+    implementation("io.github.openfeign:feign-core:10.12")
+    implementation("io.github.openfeign.form:feign-form:3.8.0")
+    implementation("io.github.openfeign.form:feign-form-spring:3.8.0")
+
     testImplementation(kotlin("test"))
 }
 

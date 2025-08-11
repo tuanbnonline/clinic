@@ -7,7 +7,7 @@ import org.springframework.stereotype.Service
 import vn.vietlife.core.config.I18n
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentDetailDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.StockDocumentDetailRequestDTO
-import vn.vietlife.pharmaservice.business.pharma.dto.response.StockDocumentDetailDTO
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentDetailProjection
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentDetail
 import vn.vietlife.pharmaservice.business.pharma.exception.StockDocumentNotFoundException
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentDetailRepository
@@ -18,7 +18,7 @@ class StockDocumentDetailService(
     private val modelMapper: ModelMapper,
     private val i18n: I18n,
 ) {
-    fun search(search: SearchStockDocumentDetailDTO, pageable: Pageable): Page<StockDocumentDetailDTO> {
+    fun search(search: SearchStockDocumentDetailDTO, pageable: Pageable): Page<StockDocumentDetailProjection> {
         return stockDocumentDetailRepository.search(search, pageable)
     }
 
@@ -69,5 +69,9 @@ class StockDocumentDetailService(
                 val saved = stockDocumentDetailRepository.save(it)
                 saved.id!!
             }
+    }
+
+    fun deleteAllByPsdId(psdId: Long) {
+        stockDocumentDetailRepository.deleteAllByPsdIdAndIsDeleted(psdId)
     }
 }

@@ -17,8 +17,8 @@ class PaymentWaitingService(
         return paymentWaitingRepo.search(search, pageable)
     }
 
-    fun findInforPatient(patientId: Long): PatientInforResponse {
-        return paymentWaitingRepo.findInforPatient(patientId)
+    fun findInforPatient(patientId: Long, registerId: Long): PatientInforResponse {
+        return paymentWaitingRepo.findInforPatient(patientId, registerId)
     }
 
     fun getLstRegisterServiceByPatientId(patientId: Long): List<RegisterServiceResponse> {

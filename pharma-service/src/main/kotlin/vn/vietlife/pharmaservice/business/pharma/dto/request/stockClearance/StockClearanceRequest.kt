@@ -3,7 +3,7 @@ package vn.vietlife.pharmaservice.business.pharma.dto.request.stockClearance
 import jakarta.validation.constraints.Min
 import org.jetbrains.annotations.NotNull
 import org.springframework.web.multipart.MultipartFile
-import vn.vietlife.pharmaservice.business.constant.StockDocumentStatus
+import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import vn.vietlife.pharmaservice.business.pharma.entity.StockCouncil
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 import java.math.BigDecimal

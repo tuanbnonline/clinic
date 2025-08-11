@@ -8,8 +8,10 @@ import org.springframework.data.jpa.repository.Query
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchBatchesWithRemainDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchPharmaWithRemainDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.response.StorageStockQuantityDTO
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.BatchStorageProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.PharmaStorageStockRemainProjection
-import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StorageStockQuantityProjectionDTO
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.PharmaTypeStorageProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StorageStockQuantityProjection
 import vn.vietlife.pharmaservice.business.pharma.entity.StorageStockQuantity
 
 interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, Long> {
@@ -42,8 +44,8 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, L
     )
     fun searchPharmaWithRemain(
         search: SearchPharmaWithRemainDTO,
-        pageable: Pageable
-    ): Page<StorageStockQuantityProjectionDTO>
+        pageable: Pageable,
+    ): Page<StorageStockQuantityProjection>
 
 
     @Query(
@@ -79,16 +81,78 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, L
     fun findFirstByPharmaIdAndStorageIdAndBatchNumber(
         pharmaId: Long,
         storageId: Long,
-        batchNumber: String
+        batchNumber: String,
     ): StorageStockQuantity?
 
 
     @Query(
         """
-        select sum(coalesce(ssq.quantity,0))
+        select coalesce(sum(coalesce(ssq.quantity, 0)), 0)
         from StorageStockQuantity ssq
         where ssq.pharmaId = :pharmaId and ssq.storageId = :storageId
     """
     )
     fun getTotalQuantityByPharmaIdAndStorageId(pharmaId: Long, storageId: Long): Double
+
+    @Query(
+        """
+        select coalesce(sum(ssq.quantity), 0)
+            from storage_stock_quantity ssq
+            where ssq.pharma_id = :pharmaId
+              and ssq.storage_id = :storageId
+              and ssq.batch_number = :batchNumber
+    """, nativeQuery = true
+    )
+    fun getTotalQuantityByPharmaIdAndStorageIdAndBatchNumber(
+        pharmaId: Long,
+        storageId: Long,
+        batchNumber: String,
+    ): Double
+
+    @Query(
+        """
+            SELECT p.id   AS pharmaId,
+                   p.name AS pharmaName,
+                   p.code AS pharmaCode,
+                   SUM(ssq.quantity) AS remainQuantity
+            FROM hms.storage_stock_quantity ssq
+                     JOIN system.sys_pharma p ON ssq.pharma_id = p.id AND p.is_deleted = false AND p.is_active = true
+                     JOIN system.sys_pharma_type ps ON p.pharma_type = ps.id AND ps.is_deleted = false AND p.is_active = true
+            WHERE (p.code ilike :keyword OR p.name ilike :keyword)
+              AND p.pharma_type = :pharmaType
+              AND ssq.storage_id = :storageId
+            GROUP BY p.id, p.name, p.code
+    """, nativeQuery = true
+    )
+    fun findByPharmaTypeStorage(keyword: String, pharmaType: Long, storageId: Long): List<PharmaTypeStorageProjection>
+
+    @Query(
+        """
+            WITH batch AS (SELECT ssq.id,
+                                  ssq.pharma_id,
+                                  ssq.storage_id,
+                                  ssq.batch_number,
+                                  ssq.expire_date,
+                                  ssq.doc_date,
+                                  ssq.price_cost,
+                                  ssq.quantity
+                           FROM hms.storage_stock_quantity ssq
+                           WHERE ssq.pharma_id = :pharmaId
+                             AND ssq.storage_id = :storageId),
+                 ranked_batch AS (SELECT *,
+                                         ROW_NUMBER() OVER (
+                                             PARTITION BY batch_number
+                                             ORDER BY expire_date , doc_date
+                                             ) AS rn
+                                  FROM batch)
+            SELECT id           AS storageStockQuantityId,
+                   batch_number AS batchNumber,
+                   price_cost   AS priceCost,
+                   expire_date  AS expireDate,
+                   quantity     AS quantity
+            FROM ranked_batch
+            WHERE rn = 1
+    """, nativeQuery = true
+    )
+    fun findBatchStorage(pharmaId: Long, storageId: Long): List<BatchStorageProjection>
 }

@@ -14,3 +14,6 @@ open class RegisterServiceException(
 
 class RegisterServiceNotFoundException(code: String, message: String, data: Any? = null) :
     RegisterServiceException(code, message, data)
+
+class RegisterServiceOperationException(code: String, message: String, data: Any? = null) :
+    RegisterServiceException(code, message, data)

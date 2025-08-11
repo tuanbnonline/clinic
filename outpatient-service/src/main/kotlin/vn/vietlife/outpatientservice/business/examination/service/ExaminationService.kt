@@ -26,7 +26,7 @@ class ExaminationService(
     private val registerOrderService: RegisterOrderService,
     private val registerServiceService: RegisterServiceService
 ) {
-    fun getPrescriptionHistories(patientId: Long) = examPrescriptionRepository.getPrescriptionHistory(patientId)
+    fun getPrescriptionHistories(patientId: Long) = examPrescriptionRepository.getMedicinePrescriptionHistory(patientId)
 
     @Transactional
     fun saveAdditionalSpecialties(
@@ -104,7 +104,7 @@ class ExaminationService(
                     regNum = register.code!!
                     typePriceId = register.registerType!!
                     quantity = 1
-                    status = RegisterServiceEntity.RegisterServiceStatus.PENDING_EXECUTION
+                    status = RegisterServiceEntity.RegisterServiceStatus.PENDING_PAYMENT
                     registerOrderId = registerOrders.find { order -> it.serviceGroupId == order.serviceGroupId }?.id
 
                     //TODO: get user logged in
