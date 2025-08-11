@@ -65,12 +65,14 @@ class RegisterService(
             this.siteId = requestUtils.getSiteId()
         }
         registerEntity = registerRepository.save(registerEntity)
-        val registerService = registerServiceService.savePrescribedService(dto, patient, registerEntity)
+        if (dto.moreInfo?.serviceId != null) {
+            val registerService = registerServiceService.savePrescribedService(dto, patient, registerEntity)
 
-        //Nếu thanh toán sau: tạo exam trạng thái chờ khám
-        //Nếu không thanh toán sau: chưa tạo exam, thu phí xong mới tạo exam
-        if (dto.moreInfo?.noFees == true) {
-            examService.saveExam(dto, patient, registerEntity, registerService)
+            //Nếu thanh toán sau: tạo exam trạng thái chờ khám
+            //Nếu không thanh toán sau: chưa tạo exam, thu phí xong mới tạo exam
+            if (dto.moreInfo?.noFees == true) {
+                examService.saveExam(dto, patient, registerEntity, registerService)
+            }
         }
 
         //Save register
@@ -148,7 +150,7 @@ class RegisterService(
 
     fun searchAll(
         searchModel: RegisterSearchModel,
-        pageable: Pageable
+        pageable: Pageable,
     ): Page<RegisterProjection> {
         return registerRepository.search(searchModel, pageable)
     }
@@ -249,7 +251,7 @@ class RegisterService(
 
     fun searchRegisterVitalSign(
         searchParam: RegisterVitalSignSearch,
-        pageable: Pageable
+        pageable: Pageable,
     ): Page<RegisterVitalSignResponse> {
         searchParam.patientName = StringFormat.addWildcards(searchParam.patientName)
         searchParam.registerNumber = StringFormat.addWildcards(searchParam.registerNumber)

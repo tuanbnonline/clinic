@@ -1,7 +1,7 @@
 package vn.vietlife.pharmaservice.business.pharma.dto.request.stockSupplier
 
 import com.fasterxml.jackson.annotation.JsonIgnore
-import vn.vietlife.pharmaservice.business.constant.StockDocumentStatus
+import vn.vietlife.core.constant.pharma.StockDocumentStatus
 
 data class SearchStockSupplierRequest(
     var keyword: String? = null,

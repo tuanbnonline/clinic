@@ -1,8 +1,8 @@
 package vn.vietlife.pharmaservice.business.pharma.entity
 
 import jakarta.persistence.*
+import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import vn.vietlife.pharmaservice.business.constant.Scope
-import vn.vietlife.pharmaservice.business.constant.StockDocumentStatus
 import vn.vietlife.utils.audit.BaseEntity
 import java.math.BigDecimal
 

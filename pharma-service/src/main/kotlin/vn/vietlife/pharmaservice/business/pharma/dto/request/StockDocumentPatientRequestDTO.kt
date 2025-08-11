@@ -1,7 +1,7 @@
 package vn.vietlife.pharmaservice.business.pharma.dto.request
 
+import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import vn.vietlife.pharmaservice.business.constant.Scope
-import vn.vietlife.pharmaservice.business.constant.StockDocumentStatus
 import java.math.BigDecimal
 
 data class StockDocumentPatientRequestDTO(

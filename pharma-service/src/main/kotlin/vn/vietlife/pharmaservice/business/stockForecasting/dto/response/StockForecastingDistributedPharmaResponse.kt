@@ -3,7 +3,6 @@ package vn.vietlife.pharmaservice.business.stockForecasting.dto.response
 import vn.vietlife.pharmaservice.business.constant.StockForecastStatus
 import java.math.BigDecimal
 import java.time.LocalDate
-import java.time.LocalDateTime
 import java.time.LocalTime
 
 data class StockForecastingDistributedPharmaResponse(
@@ -43,7 +42,7 @@ data class StockForecastingDistributedPharmaDetail(
     var quantity: Double? = null,
     //Số lượng dự trù
     var forecastQuantity: Double? = null,
-    var expireDate: LocalDateTime? = null,
+    var expireDate: LocalDate? = null,
     //Tồn kho
     var stockAmount: Int? = null,
     var quantityApproved: Int? = null,
