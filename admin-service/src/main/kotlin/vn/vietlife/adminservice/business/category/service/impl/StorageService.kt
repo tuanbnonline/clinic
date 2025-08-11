@@ -69,4 +69,7 @@ class StorageService(
 
     fun getBySiteAndDepartmentAndType(siteId: Long, departmentId: Long, type: DepartmentStorageType) =
         departmentStorageRepository.findBySiteAndDepartmentAndType(siteId, departmentId, type)
+
+    fun getDefaultDepartmentStorage(siteId: Long, departmentId: Long, type: DepartmentStorageType) =
+        departmentStorageRepository.findDefaultDepartmentStorage(siteId, departmentId, type)
 }

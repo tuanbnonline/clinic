@@ -2,25 +2,35 @@ package vn.vietlife.outpatientservice.business.examination.service
 
 import org.modelmapper.ModelMapper
 import org.springframework.stereotype.Service
+import vn.vietlife.core.constant.CategoryGroupCode
+import vn.vietlife.core.constant.ExamNursingStatus
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamNursingDetailResponse
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamNursingPrescriptionResponse
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamNursingResponse
+import vn.vietlife.outpatientservice.business.examination.dto.response.RegisterExamPatient
 import vn.vietlife.outpatientservice.business.examination.entity.ExamNursingDetailEntity
 import vn.vietlife.outpatientservice.business.examination.entity.ExamNursingEntity
 import vn.vietlife.outpatientservice.business.examination.entity.ExamNursingPrescriptionEntity
+import vn.vietlife.outpatientservice.business.examination.exception.ExamNursingNotFoundException
 import vn.vietlife.outpatientservice.business.examination.repository.ExamNursingDetailRepository
 import vn.vietlife.outpatientservice.business.examination.repository.ExamNursingPrescriptionRepository
 import vn.vietlife.outpatientservice.business.examination.repository.ExamNursingRepository
+import vn.vietlife.utils.feign.AdminClient
 
 @Service
 class ExamNursingService(
     val examNursingRepository: ExamNursingRepository,
     val examNursingDetailRepository: ExamNursingDetailRepository,
     val examNursingPrescriptionRepository: ExamNursingPrescriptionRepository,
-    val modelMapper: ModelMapper
+    val modelMapper: ModelMapper,
+    val adminClient: AdminClient
 ) {
-    fun getNursing(examId: Long): ExamNursingResponse? {
+    fun getExamNursing(examId: Long): ExamNursingResponse? {
         val nursing = examNursingRepository.findByExamId(examId)
+        return getNursing(nursing)
+    }
+
+    fun getNursing(nursing: ExamNursingEntity?): ExamNursingResponse? {
         if (nursing != null) {
             val nursingResponse = modelMapper.map(nursing, ExamNursingResponse::class.java)
             val detail = examNursingDetailRepository.findByExamNursingId(nursing.id!!)
@@ -81,5 +91,33 @@ class ExamNursingService(
 
             return@detail detail
         }
+    }
+
+    fun completeNursing(registerId: Long, examId: Long, examNursingId: Long) {
+        val examNursing = examNursingRepository.findByRegisterIdAndExamIdAndId(registerId, examId, examNursingId)
+            ?: throw ExamNursingNotFoundException("notFound", "Exam nursing not found")
+        examNursing.status = ExamNursingStatus.COMPLETED
+        examNursingRepository.save(examNursing)
+    }
+
+    fun getNursing(examNursingId: Long): ExamNursingResponse? {
+        val nursing = examNursingRepository.findById(examNursingId).orElseThrow {
+            ExamNursingNotFoundException("notFound", "Exam nursing not found")
+        }
+        return getNursing(nursing)
+    }
+
+    fun getRegisterExamPatientByNursing(nursingId: Long): RegisterExamPatient? {
+        val registerExamPatient = examNursingRepository.findRegisterExamPatientByNursing(nursingId)
+
+        if (registerExamPatient.patientGenderId != null) {
+            val genderResponse =
+                adminClient.getCategoryById(CategoryGroupCode.CATEGORY.code, registerExamPatient.patientGenderId)
+            if (genderResponse.data != null) {
+                registerExamPatient.patientGender = genderResponse.data!!.name
+            }
+        }
+
+        return registerExamPatient
     }
 }

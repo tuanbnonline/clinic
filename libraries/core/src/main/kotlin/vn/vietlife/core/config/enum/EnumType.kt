@@ -1,6 +1,7 @@
 package vn.vietlife.core.config.enum
 
 import org.hibernate.engine.spi.SharedSessionContractImplementor
+import vn.vietlife.core.constant.*
 import vn.vietlife.core.constant.DepartmentStorageType
 import vn.vietlife.core.constant.ForecastType
 import vn.vietlife.core.constant.WarehouseType
@@ -48,6 +49,9 @@ class PlatformEnumType : PostgreSQLEnumType<Platform>(Platform::class)
 class DepartmentStorageEnumType : PostgreSQLEnumType<DepartmentStorageType>(DepartmentStorageType::class)
 
 class WarehousePharmaEnumType : PostgreSQLEnumType<WarehouseType>(WarehouseType::class)
+class ExamPrescriptionStatusEnumType : PostgreSQLEnumType<ExamPrescriptionStatus>(ExamPrescriptionStatus::class)
+class ExamPrescriptionTypeEnumType : PostgreSQLEnumType<ExamPrescriptionType>(ExamPrescriptionType::class)
+class ExamNursingStatusEnumType : PostgreSQLEnumType<ExamNursingStatus>(ExamNursingStatus::class)
 
 class ForecastTypeEnumType : PostgreSQLEnumType<ForecastType>(ForecastType::class)
 class StockForecastingTotalTypeEnumType :

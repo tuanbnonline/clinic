@@ -26,7 +26,7 @@ class ExaminationService(
     private val registerOrderService: RegisterOrderService,
     private val registerServiceService: RegisterServiceService
 ) {
-    fun getPrescriptionHistories(patientId: Long) = examPrescriptionRepository.getPrescriptionHistory(patientId)
+    fun getPrescriptionHistories(patientId: Long) = examPrescriptionRepository.getMedicinePrescriptionHistory(patientId)
 
     @Transactional
     fun saveAdditionalSpecialties(

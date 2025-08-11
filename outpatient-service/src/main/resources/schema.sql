@@ -1,3 +1,4 @@
+
 DO 'BEGIN
 IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = ''register_order_status'') THEN
    CREATE TYPE hms.register_order_status AS ENUM (
@@ -19,9 +20,7 @@ CREATE TYPE hms.cls_service_result_header_status AS ENUM (
 	''RECEIVED'',
 	''TAKE_IN'',
 	''TAKE_OUT'');
-    END IF;
 END' LANGUAGE plpgsql;
-
 
 DO 'BEGIN
 IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = ''service_result_test_status'') THEN
@@ -31,4 +30,27 @@ CREATE TYPE hms.service_result_test_status AS ENUM (
 	''DRAFT'');
     END IF;
 END' LANGUAGE plpgsql;
+
+DO
+'BEGIN
+IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = ''exam_prescription_type'') THEN
+    CREATE TYPE exam_prescription_type AS ENUM (''MEDICINE'',''CONSUMABLE'');
+    END IF;
+END' LANGUAGE plpgsql;
+
+DO
+'BEGIN
+IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = ''exam_prescription_status'') THEN
+    CREATE TYPE exam_prescription_status AS ENUM (''PENDING'',''RELEASED'', ''NOT_PURCHASED'');
+    END IF;
+END' LANGUAGE plpgsql;
+
+DO
+'BEGIN
+IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = ''exam_nursing_status'') THEN
+    CREATE TYPE exam_nursing_status AS ENUM (''NOT_CARED'',''IN_PROGRESS'', ''COMPLETED'');
+    END IF;
+END' LANGUAGE plpgsql;
+
+
 

@@ -1,6 +1,6 @@
 package vn.vietlife.pharmaservice.business.pharma.dto.response.projection
 
-interface StorageStockQuantityProjectionDTO {
+interface StorageStockQuantityProjection {
     fun getPharmaId(): Long?
     fun getRemainQuantity(): Double?
     fun getPharmaName(): String?

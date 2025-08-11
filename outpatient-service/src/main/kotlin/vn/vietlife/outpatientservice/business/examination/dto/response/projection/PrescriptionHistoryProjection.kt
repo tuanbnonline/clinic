@@ -1,4 +1,4 @@
-package vn.vietlife.outpatientservice.business.examination.dto.response.projecttion
+package vn.vietlife.outpatientservice.business.examination.dto.response.projection
 
 import java.time.LocalDateTime
 
@@ -9,8 +9,7 @@ interface PrescriptionHistoryProjection {
     fun getRegisterCode(): String?
     fun getExamId(): Long?
     fun getExamCode(): String?
-    fun getPharmaType(): Long?
-    fun getPharmaTypeName(): String?
+    fun getType(): String?
     fun getPrescriptionId(): Long?
     fun getPrescriptionCode(): String?
     fun getPrescriptionDate(): LocalDateTime?
