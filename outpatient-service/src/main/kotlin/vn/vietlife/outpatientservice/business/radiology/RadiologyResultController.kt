@@ -85,6 +85,16 @@ class RadiologyServiceResultController(
         )
     }
 
+    //Xac nhan thuc hien dich vu
+    @PutMapping("/{serviceResultId}/confirm")
+    fun confirm(
+        @PathVariable serviceResultId: Long
+    ): BaseResponse {
+        return BaseResponse(
+            radiologyServiceResultService.confirm(serviceResultId)
+        )
+    }
+
 
 }
 

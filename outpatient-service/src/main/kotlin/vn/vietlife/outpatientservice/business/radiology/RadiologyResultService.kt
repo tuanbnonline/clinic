@@ -143,4 +143,12 @@ class RadiologyServiceResultService(
         return PageImpl(content, page.pageable, page.totalElements)
     }
 
+    @Transactional
+    fun confirm(serviceResultId: Long) {
+        val serviceResult = radiologyServiceResultRepository.findById(serviceResultId)
+            .orElseThrow { NotFoundException("RadiologyServiceResult.notFound", "RadiologyServiceResult.notFound") }
+        val serviceResultHeader = clsServiceResultHeaderService.findById(serviceResult.resultHeaderId!!)
+        serviceResultHeader.status = ClsServiceResultHeaderStatus.PROCESSING
+    }
+
 }
