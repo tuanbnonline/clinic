@@ -13,9 +13,9 @@ import vn.vietlife.outpatientservice.business.register.dto.request.RegisterReque
 import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
 import vn.vietlife.outpatientservice.business.register.exception.PatientNotFoundException
 import vn.vietlife.outpatientservice.business.register.repository.PatientRepository
-import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.feign.AdminClient
 import vn.vietlife.utils.feign.FileClient
+import vn.vietlife.utils.feign.dto.request.FileUploadRequest
 import vn.vietlife.utils.string.StringFormat
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -28,8 +28,7 @@ class PatientService(
     private val i18n: I18n,
     private val seqGenerateTableService: SeqGenerateTableService,
     private val adminClient: AdminClient,
-    private val fileClient: FileClient,
-    private val requestUtils: RequestUtils,
+    private val fileService: FileClient,
 ) {
     fun createPatient(dto: RegisterRequest): PatientEntity {
         val patientEntity = PatientEntity(dto).apply {
@@ -39,9 +38,9 @@ class PatientService(
         patientRepository.save(patientEntity)
         //Upload avatar
         if (dto.primary.avatar != null) {
-            fileClient.uploadAndSave(
+            fileService.uploadAndSave(
                 objectId = patientEntity.id!!,
-                objectType = FileObjectType.AVATAR,
+                objectType = "AVATAR",
                 file = dto.primary.avatar!!,
                 channel = patientEntity.code!!,
                 storageType = StorageType.LOCAL

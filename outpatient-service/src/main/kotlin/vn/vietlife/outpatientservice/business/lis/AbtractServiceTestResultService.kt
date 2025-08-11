@@ -14,7 +14,7 @@ abstract class AbstractServiceTestResultService(
     abstract val serviceGroupCodes: String
 
     fun validationByRegisterOrderNumber(registerOrderNumber: String) {
-        val serviceResultHeader = clsServiceResultHeaderService.findByRegisterOrderNumber(
+        val serviceResultHeader = clsServiceResultHeaderService.findFirstByRegisterOrderNumber(
             registerOrderNumber
         )
         val serviceGroupCode = adminClient.getServiceGroupById(serviceResultHeader.serviceGroupId!!).run {

@@ -1,9 +1,11 @@
 package vn.vietlife.outpatientservice.business.examination.controller
 
+import org.springframework.data.domain.Pageable
 import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.outpatientservice.business.examination.dto.request.AdditionalSpecialtyRequest
 import vn.vietlife.outpatientservice.business.examination.dto.request.ExamConclusionRequest
+import vn.vietlife.outpatientservice.business.examination.dto.request.ExamPrescriptionConsumableRequest
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamNursingResponse
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamOverviewResponse
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamSurveyDTO
@@ -26,6 +28,7 @@ class ExaminationController(
     private val examService: ExamService,
     private val examOverviewService: ExamOverviewService,
     private val examConclusionService: ExamConclusionService,
+    private val examConsumableService: ExamConsumableService,
     private val examProtocolService: ExamProtocolService,
     private val examNursingService: ExamNursingService,
     private val adminClient: AdminClient,
@@ -82,6 +85,21 @@ class ExaminationController(
         @RequestBody examConclusionRequest: ExamConclusionRequest
     ) = BaseResponse(examConclusionService.saveConclusion(examId, examConclusionRequest))
 
+    @GetMapping("/{examId}/consumables")
+    fun getConsumables(@PathVariable examId: Long, pageable: Pageable) =
+        BaseResponse(examConsumableService.findByExam(examId, pageable))
+
+    @PostMapping("/{examId}/consumables")
+    fun saveConsumable(
+        @PathVariable examId: Long,
+        @RequestBody examConsumableRequest: List<ExamPrescriptionConsumableRequest>
+    ) = BaseResponse(examConsumableService.saveExamPrescriptionConsumable(examId, examConsumableRequest))
+
+    @DeleteMapping("/{examId}/consumables/{consumableDetailId}")
+    fun deleteConsumable(
+        @PathVariable examId: Long, @PathVariable consumableDetailId: Long,
+    ) = BaseResponse(examConsumableService.deleteExamPrescriptionConsumable(examId, consumableDetailId))
+
     @GetMapping("/{examId}/protocol/{protocolId}")
     fun getProtocolDetail(@PathVariable examId: Long, @PathVariable protocolId: Long) =
         BaseResponse(examProtocolService.getExamProtocolDetails(examId, protocolId))
@@ -116,7 +134,7 @@ class ExaminationController(
         BaseResponse(registerServiceService.getPrescribedServices(registerId, examId))
 
     @GetMapping("/{examId}/nursing")
-    fun getNursing(@PathVariable examId: Long) = BaseResponse(examNursingService.getNursing(examId))
+    fun getNursing(@PathVariable examId: Long) = BaseResponse(examNursingService.getExamNursing(examId))
 
     @PostMapping("/{examId}/nursing")
     fun saveNursing(

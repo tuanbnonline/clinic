@@ -1,7 +1,7 @@
 package vn.vietlife.outpatientservice.business.examination.dto
 
-import vn.vietlife.outpatientservice.business.examination.dto.request.ConclusionPrescriptionRequest
 import vn.vietlife.outpatientservice.business.examination.dto.request.ExamConclusionRequest
+import vn.vietlife.outpatientservice.business.examination.dto.request.ExamPrescriptionRequest
 import vn.vietlife.outpatientservice.business.examination.dto.response.ConclusionPrescriptionResponse
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamConclusionResponse
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamIcdResponse
@@ -52,7 +52,7 @@ fun ExamConclusionPayload.toResponse(
 }
 
 fun ExamConclusionPayload.toRequest(
-    prescription: ConclusionPrescriptionRequest? = null
+    prescription: ExamPrescriptionRequest? = null
 ): ExamConclusionRequest {
     val request = ExamConclusionRequest(prescription)
     request.id = this.id

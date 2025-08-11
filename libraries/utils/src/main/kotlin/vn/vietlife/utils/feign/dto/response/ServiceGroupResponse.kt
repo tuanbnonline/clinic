@@ -13,6 +13,8 @@ data class ServiceGroupResponse(
     var lastUpdatedBy: Long? = null,
     var id: Long? = null,
     var code: String? = null,
+    var typeId: String? = null,
+    var typeCode: String? = null,
     var name: String? = null,
     var isActive: Boolean = true,
     var isDeleted: Boolean = false,

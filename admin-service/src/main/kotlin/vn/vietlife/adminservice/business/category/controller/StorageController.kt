@@ -69,4 +69,8 @@ class StorageController(
     @GetMapping("/by-site-department-type")
     fun getBySiteAndDepartmentAndType(siteId: Long, departmentId: Long, type: DepartmentStorageType) =
         BaseResponse(storageService.getBySiteAndDepartmentAndType(siteId, departmentId, type))
+
+    @GetMapping("/default-department-storage")
+    fun getDefaultDepartmentStorage(siteId: Long, departmentId: Long, type: DepartmentStorageType) =
+        BaseResponse(storageService.getDefaultDepartmentStorage(siteId, departmentId, type))
 }

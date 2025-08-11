@@ -24,7 +24,7 @@ interface FileClient {
     fun uploadAndSave(
         @RequestPart(name = "file") file: MultipartFile,
         @RequestParam(name = "objectId") objectId: Long,
-        @RequestParam(name = "objectType") objectType: FileObjectType,
+        @RequestParam(name = "objectType") objectType: String,
         @RequestParam(name = "storageType") storageType: StorageType,
         @RequestParam(name = "channel") channel: String,
     ): ObjectFileResponse

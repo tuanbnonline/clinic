@@ -21,7 +21,7 @@ interface LisSpecimenRepository : JpaRepository<Specimen, Long> {
             clsp.sid AS sid,
             hro.reg_num AS registerCode,
             hp.full_name AS patientName,
-            clsp.order_at AS orderAt,
+            hro.created_at AS orderAt,
             sc.id AS deptOrder,
             sc.name AS deptName,
             se.id AS orderBy,
@@ -52,6 +52,7 @@ interface LisSpecimenRepository : JpaRepository<Specimen, Long> {
             AND (coalesce(:#{#searchModel.requestType},null) is null or hr.request_type = :#{#searchModel.requestType} )
             AND clsp.is_deleted = false
             AND clsp.is_active = true
+        ORDER BY hro.created_at ASC 
     """, nativeQuery = true
     )
     fun searchWaitingTest(searchModel: WaitingTestSearch, pageable: Pageable): Page<WaitingTestSearchResponse>
@@ -67,7 +68,7 @@ interface LisSpecimenRepository : JpaRepository<Specimen, Long> {
             hp.year_of_birth  AS yearOfBirth,
             hp.phone_number AS phoneNumber,
             hp.full_address AS fullAddress,
-            'Dau Bung Ia Chay'  AS diagnosis,
+            heo.preliminary_diagnosis  AS diagnosis,
             scd.id AS deptBy,
             scd.name AS deptName,
             se.id AS orderBy,
@@ -79,6 +80,7 @@ interface LisSpecimenRepository : JpaRepository<Specimen, Long> {
         FROM hms.cls_specimen clsp
         LEFT JOIN hms.his_register hr ON hr.id=clsp.register_id AND hr.is_deleted = FALSE AND hr.is_active = TRUE
         LEFT JOIN hms.hms_register_order hro ON hro.id=clsp.register_order_id AND hro.is_deleted = FALSE AND hro.is_active = TRUE
+        LEFT JOIN hms.his_exam_overview heo ON heo.exam_id=hro.exam_id AND heo.is_deleted = FALSE AND heo.is_active = TRUE
         LEFT JOIN hms.his_patient hp ON hp.id=hro.patient_id AND hp.is_deleted = FALSE AND hp.is_active = TRUE
         LEFT JOIN system.sys_category scd ON scd.id=hro.dept_order AND scd.is_deleted = FALSE AND scd.is_active = TRUE
         LEFT JOIN system.sys_category scg ON scg.id=hp.gender AND scg.is_deleted = FALSE AND scg.is_active = TRUE
