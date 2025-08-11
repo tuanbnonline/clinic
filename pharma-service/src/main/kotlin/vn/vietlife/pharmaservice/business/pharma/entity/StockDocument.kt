@@ -1,7 +1,9 @@
 package vn.vietlife.pharmaservice.business.pharma.entity
 
 import jakarta.persistence.*
-import vn.vietlife.pharmaservice.business.constant.StockDocumentStatus
+import org.hibernate.annotations.Type
+import vn.vietlife.core.config.enum.StockDocumentStatusEnumType
+import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import vn.vietlife.pharmaservice.business.constant.StockDocumentType
 import vn.vietlife.utils.audit.BaseEntity
 import java.math.BigDecimal
@@ -59,6 +61,8 @@ class StockDocument(
     var customerAddId: Long? = null,
     var customerAddText: String? = null,
     var customerFulladd: String? = null,
+    @Type(StockDocumentStatusEnumType::class)
+    @Column(columnDefinition = "stock_document_status")
     var status: StockDocumentStatus? = null,
     var isReceived: Boolean? = null,
     var stockDocumentRef: Long? = null,

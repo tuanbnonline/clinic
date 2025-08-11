@@ -70,4 +70,8 @@ class StockDocumentDetailService(
                 saved.id!!
             }
     }
+
+    fun deleteAllByPsdId(psdId: Long) {
+        stockDocumentDetailRepository.deleteAllByPsdIdAndIsDeleted(psdId)
+    }
 }

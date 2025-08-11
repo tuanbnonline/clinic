@@ -2,7 +2,7 @@ package vn.vietlife.pharmaservice.business.pharma.dto.request.stockReturn
 
 import jakarta.validation.constraints.Min
 import org.jetbrains.annotations.NotNull
-import vn.vietlife.pharmaservice.business.constant.StockDocumentStatus
+import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 import java.math.BigDecimal
 import java.time.LocalDate

@@ -1,9 +1,8 @@
 package vn.vietlife.pharmaservice.business.pharma.dto.response.stockIssue
 
-import vn.vietlife.pharmaservice.business.constant.StockDocumentStatus
+import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import java.math.BigDecimal
 import java.time.LocalDate
-import java.time.LocalDateTime
 
 data class StockIssueDistributedPharmaResponse(
     var id: Long? = null,
@@ -40,7 +39,7 @@ data class StockIssueDistributedPharmaDetail(
 //    var forecastQuantity: Double? = null,
     //Số lượng yêu cầu
     var requestQuantity: Double? = null,
-    var expireDate: LocalDateTime? = null,
+    var expireDate: LocalDate? = null,
     //Tồn kho
     var stockAmount: Int? = null,
     var quantityApproved: Int? = null,
