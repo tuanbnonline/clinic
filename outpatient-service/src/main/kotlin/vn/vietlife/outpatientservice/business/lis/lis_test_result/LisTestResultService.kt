@@ -265,7 +265,11 @@ class LisTestResultService(
         searchModel: CompleteServiceSearch,
         pageable: Pageable
     ): Page<CompleteServiceSearchResponse> {
-        return lisTestResultRepository.searchCompleteService(searchModel, pageable)
+        return lisTestResultRepository.searchCompleteService(
+            searchModel,
+            ClsServiceResultHeaderStatus.COMPLETE.name,
+            pageable
+        )
     }
 
     fun searchOutService(searchModel: OutServiceSearch, pageable: Pageable): Page<OutServiceSearchResponse> {

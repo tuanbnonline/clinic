@@ -9,6 +9,7 @@ import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate
 import org.springframework.stereotype.Component
 import org.springframework.stereotype.Repository
+import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderStatus
 import vn.vietlife.outpatientservice.business.radiology.dto.RadiologyCompleteSearch
 import vn.vietlife.outpatientservice.business.radiology.dto.RadiologyCompleteSearchProj
 import vn.vietlife.outpatientservice.business.radiology.dto.RadiologyOrderResultSearch
@@ -42,7 +43,7 @@ class RadiologyServiceResultJDBCTemplate(
             hro.user_order AS userOrder,
             seo.full_name AS userOrderName,
             hro.created_at AS orderAt,
-            hsrh.conclusion
+            hsrh.conclusion,
             hsrh.reported_by AS reportedBy,
             hsrh.signed_by AS signedBy,
             ssg.id AS serviceGroupId,
@@ -201,11 +202,12 @@ interface RadiologyServiceResultRepository : JpaRepository<RadiologyServiceResul
                 AND (coalesce(:#{#searchModel.requestType},null) is null or hr.request_type =:#{#searchModel.requestType} )
                 AND (coalesce(:#{#searchModel.deptService},null) is null or hrs.dept_order =:#{#searchModel.deptService} )
                 
-                AND ssgt.code=:serviceTypeCode AND hsrh.status='COMPLETE' AND hrsr.is_deleted = FALSE AND hrsr.is_active = TRUE
+                AND ssgt.code=:serviceTypeCode AND hsrh.status=CAST(:resultHeaderStatus AS hms.cls_service_result_header_status) AND hrsr.is_deleted = FALSE AND hrsr.is_active = TRUE
     """, nativeQuery = true
     )
     fun searchComplete(
         serviceTypeCode: String,
+        resultHeaderStatus: String,
         searchModel: RadiologyCompleteSearch,
         pageable: Pageable
     ): Page<RadiologyCompleteSearchProj>

@@ -93,7 +93,7 @@ class RadiologyServiceResultService(
                     file = item,
                     objectId = serviceResultAttachment.id!!,
                     objectType = tableName!!,
-                    storageType = StorageType.CLOUD,
+                    storageType = StorageType.LOCAL,
                     channel = ServiceType.CDHA.code
                 )
                 serviceResultAttachment.apply {
@@ -131,7 +131,12 @@ class RadiologyServiceResultService(
         searchModel: RadiologyCompleteSearch,
         pageable: Pageable
     ): Page<RadiologyCompleteSearchResponse> {
-        val page = radiologyServiceResultRepository.searchComplete(serviceTypeCode, searchModel, pageable)
+        val page = radiologyServiceResultRepository.searchComplete(
+            serviceTypeCode,
+            ClsServiceResultHeaderStatus.COMPLETE.name,
+            searchModel,
+            pageable
+        )
         val content = page.content.map { item ->
             modelMapper.map(item, RadiologyCompleteSearchResponse::class.java).apply {
                 fileUrls = clsServiceResultAttachmentRepository.findAllByResultHeaderId(resultHeaderId!!)
