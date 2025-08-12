@@ -7,12 +7,14 @@ import vn.vietlife.outpatientservice.business.register.dto.request.registerservi
 import vn.vietlife.outpatientservice.business.register.dto.request.PrescribedService
 import vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEntity
 import vn.vietlife.outpatientservice.business.register.service.RegisterServiceService
+import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.payload.BaseResponse
 
 @RestController
 @RequestMapping("/api/v1/register-service")
 class RegisterServiceController(
-    private val registerServiceService: RegisterServiceService
+    private val registerServiceService: RegisterServiceService,
+    private val requestUtils: RequestUtils
 ) {
 
     @GetMapping("/{id}")
@@ -49,6 +51,7 @@ class RegisterServiceController(
 
     @GetMapping("/statistics")
     fun statisticsRegisterService(request: RegisterServiceCoordinationRequest, pageable: Pageable): BaseResponse {
+        request.siteId = requestUtils.getSiteId()!!
         return BaseResponse(registerServiceService.statisticsRegisterService( request, pageable))
     }
 
