@@ -24,16 +24,16 @@ data class User(
     @GeneratedValue(strategy = GenerationType.UUID)
     val id: UUID? = null,
     @Type(UserTypeEnumType::class)
-    @Column(columnDefinition = "user_type")
+    @Column(columnDefinition = "system.user_type")
     val userType: UserType = UserType.USER,
     val employeeId: UUID? = null,
     val userTitle: String? = null,
     val avatar: String? = null,
     @Type(UserStatusEnumType::class)
-    @Column(columnDefinition = "user_status")
+    @Column(columnDefinition = "system.user_status")
     val status: UserStatus? = UserStatus.PENDING,
     @Type(UserLocaleEnumType::class)
-    @Column(columnDefinition = "user_locale")
+    @Column(columnDefinition = "system.user_locale")
     val locale: UserLocale? = UserLocale.VIETNAMESE
 ) : BaseEntity() {
     fun initAdministrator(): User {

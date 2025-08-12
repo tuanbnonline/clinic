@@ -8,9 +8,9 @@ data class ExamPrescriptionConsumableRequest(
     val storageId: UUID? = null,
     val status: ExamPrescriptionStatus? = ExamPrescriptionStatus.RELEASED,
 
-    val priceType: Long? = null,
+    val priceType: UUID? = null,
     val itemId: UUID? = null,
-    val unitUse: Long? = null,
+    val unitUse: UUID? = null,
     val totalQty: Long? = null,
     val guideUseText: String? = null,
     val note: String? = null,

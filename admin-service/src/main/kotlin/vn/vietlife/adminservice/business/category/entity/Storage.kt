@@ -13,7 +13,7 @@ import java.util.*
 class Storage(
     var siteId: UUID? = null,
     @Type(WarehousePharmaEnumType::class)
-    @Column(columnDefinition = "warehouse_type")
+    @Column(columnDefinition = "system.warehouse_type")
     var storageType: WarehouseType? = null,
     var storageGroup: UUID? = null,
     var isBuy: Boolean? = null,

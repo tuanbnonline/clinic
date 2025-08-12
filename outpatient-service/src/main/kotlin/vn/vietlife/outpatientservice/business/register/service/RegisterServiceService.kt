@@ -136,7 +136,7 @@ class RegisterServiceService(
             }
         }
 
-        return savePrescribedServices(register.id!!, null, mutableListOf(registerServiceEntity)).first()
+        return savePrescribedServiceEntities(register.id!!, null, mutableListOf(registerServiceEntity)).first()
     }
 
     //Chi Dinh Kham Benh
@@ -150,7 +150,7 @@ class RegisterServiceService(
                 status = RegisterServiceEntity.RegisterServiceStatus.PENDING_PAYMENT
             }
         }
-        return savePrescribedServices(registerId, examId, prescribedServiceEntities)
+        return savePrescribedServiceEntities(registerId, examId, prescribedServiceEntities)
     }
 
     //Chi Dinh Le
@@ -163,7 +163,7 @@ class RegisterServiceService(
                 status = RegisterServiceEntity.RegisterServiceStatus.PENDING_PAYMENT
             }
         }
-        return savePrescribedServices(registerId, null, prescribedServiceEntities)
+        return savePrescribedServiceEntities(registerId, null, prescribedServiceEntities)
     }
 
     fun getPrescribedServices(registerId: UUID, examId: UUID) =
@@ -226,7 +226,7 @@ class RegisterServiceService(
     }
 
     //LIEN KET CLS & LIS
-    fun savePrescribedServices(
+    fun savePrescribedServiceEntities(
         registerId: UUID, examId: UUID?, prescribedServices: List<RegisterServiceEntity>
     ): List<RegisterServiceEntity> {
         //TODO: check lại, không xóa hết vì có thể còn có dịch vụ ban đầu

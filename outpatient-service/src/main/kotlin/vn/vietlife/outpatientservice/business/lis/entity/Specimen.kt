@@ -33,13 +33,13 @@ class Specimen(
 
     var registerId: UUID? = null,
 
-    var sampleType: Long? = null,
+    var sampleType: UUID? = null,
 
-    var orderBy: Long? = null,
+    var orderBy: UUID? = null,
     var orderAt: LocalDateTime? = null,
 
     var collectedAt: LocalDateTime? = null,
-    var collectedBy: Long? = null,
+    var collectedBy: UUID? = null,
 
     var barcode: String? = null,
 

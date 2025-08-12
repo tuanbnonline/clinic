@@ -17,8 +17,8 @@ open class ClsPrescribedService(
     var registerServiceId: UUID? = null,
     var registerOrderId: UUID? = null,
     var registerOrderNumber: String? = null,
-    var deptOrder: Long? = null,
-    var userOrder: Long? = null,
+    var deptOrder: UUID? = null,
+    var userOrder: UUID? = null,
     var resultHeaderId: UUID? = null,
 )
 
@@ -30,8 +30,8 @@ class RegisterOrderMoveSendOutEvent(
 //Cap nhat NoiGui, Nguoi Gui
 class RegisterOrderSendOutUpdatedEvent(
     var registerOrderNumber: String,
-    var deptSendOut: Long,
-    var userSendOut: Long
+    var deptSendOut: UUID,
+    var userSendOut: UUID
 )
 
 

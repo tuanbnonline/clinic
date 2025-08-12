@@ -12,7 +12,7 @@ import vn.vietlife.adminservice.business.category.dto.response.ServicePriceDetai
 import vn.vietlife.adminservice.business.category.dto.response.ServicePriceHistoryProjection
 import vn.vietlife.adminservice.business.category.entity.ServicePriceDetailTemp
 import vn.vietlife.adminservice.business.category.repository.ServicePriceDetailRepository
-import vn.vietlife.core.constant.FAKE_SITE_ID
+import vn.vietlife.utils.RequestUtils
 import java.math.BigDecimal
 import java.util.*
 
@@ -22,7 +22,8 @@ class ServicePriceDetailService(
     private val repository: ServicePriceDetailRepository,
     private val objectMapper: ObjectMapper,
     private val servicePriceHistoryService: ServicePriceHistoryService,
-    private val servicePriceDetailTempService: ServicePriceDetailTempService
+    private val servicePriceDetailTempService: ServicePriceDetailTempService,
+    private val requestUtils: RequestUtils
 ) {
 
     //Search o bang tam
@@ -80,7 +81,7 @@ class ServicePriceDetailService(
     }
 
     fun getPriceByServiceIdAndPriceTypeId(serviceId: UUID, priceTypeId: UUID): BigDecimal? {
-        return repository.findFirstByServiceIdAndTypePriceIdAndSiteId(serviceId, priceTypeId, FAKE_SITE_ID)?.price
+        return repository.findFirstByServiceIdAndTypePriceIdAndSiteId(serviceId, priceTypeId, requestUtils.getSiteId()!!)?.price
     }
 
 

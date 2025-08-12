@@ -77,8 +77,8 @@ class FeeDiscountService(
                 feeDiscountDetailRepository.save(hmsFeeDiscountDetail)
             }
 
-
-            if ((dto?.discountReason?.toInt() == 1) && dto.discountRef != null) {
+            //TODO: Học check lại, lấy theo danh mục động
+            if ((dto?.discountReason != null) && dto.discountRef != null) {
                 val mapped = VoucherSerialFeignResponse(
                     id = dto.discountRef,
                     used = true,
@@ -150,7 +150,9 @@ class FeeDiscountService(
                     feeDiscountDetailRepository.saveAll(discountDetails)
 
                 }
-                if ((request.discountDTO?.discountReason?.toInt() == 1) && request.discountDTO.discountRef != null) {
+
+                //TODO: Học check lại, lấy theo danh mục động
+                if ((request.discountDTO?.discountReason != null) && request.discountDTO.discountRef != null) {
                     val mapped = VoucherSerialFeignResponse(
                         id = request.discountDTO.discountRef,
                         used = true,

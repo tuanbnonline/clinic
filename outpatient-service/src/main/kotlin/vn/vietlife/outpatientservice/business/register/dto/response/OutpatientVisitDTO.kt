@@ -47,12 +47,12 @@ data class OutpatientVisitDTO(
         registerEntity.priorityType,
         "",
         "",
-        0L,
+        null,
         "",
         registerEntity.status,
         registerServiceEntity.serviceId,
         "",
-        0L,
+        null,
         "",
         registerEntity.createdAt
     )

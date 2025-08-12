@@ -7,5 +7,5 @@ import java.util.*
 
 @Repository
 interface LisSpecimenRepository : JpaRepository<Specimen, UUID> {
-    fun findByCode(specimenCode: String): Optional<Specimen>
+//    fun findByCode(specimenCode: String): Optional<Specimen>
 }

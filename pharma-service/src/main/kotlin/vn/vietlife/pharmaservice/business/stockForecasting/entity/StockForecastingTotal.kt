@@ -32,7 +32,7 @@ class StockForecastingTotal(
     var date: LocalDate? = null,
     var time: LocalTime? = null,
     var employeeId: UUID? = null,
-    var pharmaType: Long? = null,
+    var pharmaType: UUID? = null,
     @Type(StockForecastingTotalStatusEnumType::class)
     @Column(columnDefinition = "stock_forecasting_total_status")
     var status: StockForecastingTotalStatus? = null,

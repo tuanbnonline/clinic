@@ -21,7 +21,7 @@ data class DepartmentStorage(
     var departmentId: UUID? = null,
     val storageId: UUID? = null,
     @Type(DepartmentStorageEnumType::class)
-    @Column(columnDefinition = "department_storage_type")
+    @Column(columnDefinition = "system.department_storage_type")
     var type: DepartmentStorageType? = null,
     val isDefault: Boolean? = null
 ) {

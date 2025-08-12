@@ -11,7 +11,7 @@ data class SatelliteSummaryRequest(
     var status: StockForecastingTotalStatus? = null,
     var summary: MutableList<SummaryPharma> = mutableListOf(),
 
-    var forecastChildIds: MutableList<Long> = mutableListOf(),
+    var forecastChildIds: MutableList<UUID> = mutableListOf(),
 
     )
 

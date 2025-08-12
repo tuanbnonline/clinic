@@ -30,7 +30,7 @@ data class UserSession(
     val userAgent: String? = null,
     val deviceId: String? = null,
     @Type(PlatformEnumType::class)
-    @Column(columnDefinition = "platform")
+    @Column(columnDefinition = "system.platform")
     val platform: Platform? = null,
     val issuedAt: LocalDateTime = LocalDateTime.now(),
     val expiresAt: LocalDateTime,

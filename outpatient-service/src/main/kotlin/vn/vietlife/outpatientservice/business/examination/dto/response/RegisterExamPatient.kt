@@ -9,7 +9,7 @@ import java.util.*
 data class RegisterExamPatient(
     val registerId: UUID?,
     val registerCode: String?,
-    val registerType: Long?,
+    val registerType: UUID?,
     val examId: UUID?,
     val examNumber: String?,
     val patientId: UUID?,

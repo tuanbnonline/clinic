@@ -15,7 +15,7 @@ data class StockTransferDetailResponse(
     override var goodsReceiver: String? = null,
     override var pharmaTypeId: UUID? = null,
     override var stockOutForecasts: Boolean? = false,
-    override var stockDocumentRef: Long? = null,
+    override var stockDocumentRef: UUID? = null,
     override var status: StockDocumentStatus? = StockDocumentStatus.DRAFT,
     var transferItems: List<StockTransferDetailItemProjection> = emptyList(),
 ) : StockDocument() {

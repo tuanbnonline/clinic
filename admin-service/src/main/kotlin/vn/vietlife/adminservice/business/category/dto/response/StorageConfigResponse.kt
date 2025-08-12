@@ -24,6 +24,6 @@ data class StorageConfigResponse(
     var departmentId: UUID? = null,
     var scope: Scope? = null,
 
-    var pharmaTypeIds: List<Long> = emptyList(),
-    var parentIds: List<Long> = emptyList(),
+    var pharmaTypeIds: List<UUID> = emptyList(),
+    var parentIds: List<UUID> = emptyList(),
 ) : Serializable

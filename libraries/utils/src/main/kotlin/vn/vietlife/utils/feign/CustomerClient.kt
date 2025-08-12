@@ -21,7 +21,7 @@ interface CustomerClient {
         @RequestParam serviceComboCustomerId: UUID?
     ): ResponseEntity<Void>
 
-    @PostMapping("/api/v1/appointments/{{id}}/assign-register-and-complete")
+    @PostMapping("/api/v1/appointments/{id}/assign-register-and-complete")
     fun assignRegisterToAppointmentAndComplete(
         @PathVariable id: UUID, @RequestParam registerId: UUID
     ): ResponseEntity<Unit>

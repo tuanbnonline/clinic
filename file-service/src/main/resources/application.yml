@@ -1,8 +1,8 @@
 spring:
   datasource:
-    url: jdbc:postgresql://172.16.0.253:6543/vld_smart_his?currentSchema=system
+    url: jdbc:postgresql://172.16.0.90:5786/vld_smart_his
     username: postgres
-    password: 123456a@
+    password: vld_psql_admin
     driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
@@ -12,6 +12,7 @@ spring:
     properties:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
+        default_schema: system
 
 eureka:
   client:

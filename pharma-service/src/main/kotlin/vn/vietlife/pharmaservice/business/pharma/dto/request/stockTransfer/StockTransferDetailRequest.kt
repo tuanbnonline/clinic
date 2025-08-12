@@ -20,7 +20,7 @@ data class StockTransferDetailRequest(
     val pharmaTypeId: UUID? = null,
     val stockOutForecasts: Boolean? = false,
     val stockOutRequests: Boolean? = false,
-    val stockDocumentRef: LonUUIDg? = null,
+    val stockDocumentRef: UUID? = null,
     val status: StockDocumentStatus? = StockDocumentStatus.DRAFT,
     val transferItems: List<StockTransferItemRequest> = emptyList(),
 ) {

@@ -33,11 +33,11 @@ class StockForecastCentralService(
         return stockForecastingRepository.findAllForecastByStorageIdPeriodAndPharmaTypeInSummarySatellite(request)
     }
 
-    fun calculateSummaryForecast(stockForecasts: List<Long>): List<StockForecastingSummary> {
+    fun calculateSummaryForecast(stockForecasts: List<UUID>): List<StockForecastingSummary> {
         return stockForecastingRepository.calculateSummarySatellite(stockForecasts)
     }
 
-    fun getDetailForecastByPharmaId(pharmaId: UUID, forecastIds: List<Long>): List<StockForecastingSummaryDetail> {
+    fun getDetailForecastByPharmaId(pharmaId: UUID, forecastIds: List<UUID>): List<StockForecastingSummaryDetail> {
         return stockForecastingRepository.getDetailForecastByPharmaId(pharmaId, forecastIds)
     }
 

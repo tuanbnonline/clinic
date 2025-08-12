@@ -32,7 +32,7 @@ data class StockReturnDetailRequest(
     var paymentValue: BigDecimal? = null,
 
     @field:NotNull
-    var stockDocumentRef: Long? = null,
+    var stockDocumentRef: UUID? = null,
 
     var stockReturnItems: List<StockReturnDetailItemRequest> = emptyList(),
 ) {
