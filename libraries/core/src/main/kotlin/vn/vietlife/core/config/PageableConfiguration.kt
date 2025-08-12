@@ -1,4 +1,4 @@
-package vn.vietlife.adminservice.config
+package vn.vietlife.core.config
 
 import org.springframework.context.annotation.Configuration
 import org.springframework.data.domain.PageRequest
