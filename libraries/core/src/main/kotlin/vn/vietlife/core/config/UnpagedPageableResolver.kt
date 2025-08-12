@@ -1,4 +1,4 @@
-package vn.vietlife.adminservice.config
+package vn.vietlife.core.config
 
 import jakarta.servlet.http.HttpServletRequest
 import org.springframework.core.MethodParameter
