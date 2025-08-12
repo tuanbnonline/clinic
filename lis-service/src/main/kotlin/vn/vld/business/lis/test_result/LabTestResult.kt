@@ -2,7 +2,7 @@ package vn.vld.business.lis.test_result
 
 class LabTestResult(
     val labAnalyzerId: Long,
-    val specimenCode: String,
+    val sid: String,
     val sex: String?,
     val age: Int?,
     val testResultList: List<LabTestParameterResult>

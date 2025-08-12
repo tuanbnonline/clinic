@@ -1,0 +1,25 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://172.16.0.253:6543/smart_his?currentSchema=system
+    username: postgres
+    password: 123456a@
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+      naming:
+        implicit-strategy: org.springframework.boot.orm.jpa.hibernate.SpringImplicitNamingStrategy
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+eureka:
+  client:
+    serviceUrl:
+      defaultZone: http://localhost:7761/eureka
+
+minio:
+  endpoint: http://172.16.0.89:9000
+  accessKey: minioadmin
+  secretKey: minioadmin
+  bucket: my-bucket

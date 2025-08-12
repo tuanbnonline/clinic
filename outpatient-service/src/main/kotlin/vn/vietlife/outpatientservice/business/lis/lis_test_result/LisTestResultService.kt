@@ -1,5 +1,6 @@
 package vn.vietlife.outpatientservice.business.lis.lis_test_result
 
+import com.fasterxml.jackson.databind.ObjectMapper
 import org.modelmapper.ModelMapper
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.context.event.EventListener
@@ -43,6 +44,7 @@ import java.time.LocalDateTime
 
 @Service
 class LisTestResultService(
+    private val objectMapper: ObjectMapper,
     private val lisTestResultRepository: LisTestResultRepository,
     private val clsServiceResultHeaderService: ClsServiceResultHeaderService,
     private val lisSpecimenService: LisSpecimenService,
@@ -101,24 +103,25 @@ class LisTestResultService(
 
             //1 service co nhieu chi tieu chi tiet
             group.forEach { prescribedService ->
+                val sParameterByServiceId = serviceParameterMap[prescribedService.serviceId]
                 if (prescribedService.testParameter) {
-                    val sParameterByServiceId = serviceParameterMap[prescribedService.serviceId]
-                    sParameterByServiceId?.forEach { sParameters ->
+                    sParameterByServiceId?.forEach { sParameter ->
                         val specimenTest = SpecimenTest().apply {
                             this.sid = sid
-                            serviceId = sParameters.serviceId
-                            serviceCode = sParameters.serviceCode
-                            parameterId = sParameters.id
-                            parameterCode = sParameters.parameterCode
+                            serviceId = sParameter.serviceId
+                            serviceCode = sParameter.servicesCode
+                            parameterId = sParameter.id
+                            parameterCode = sParameter.parameterCode
                             status = SpecimenTestStatus.DRAFT
                         }
                         specimenTests.add(specimenTest)
                     }
                 } else {
+                    val sParameter = sParameterByServiceId?.first()
                     val specimenTest = SpecimenTest().apply {
                         this.sid = sid
-                        serviceId = prescribedService.serviceId
-                        serviceCode = prescribedService.serviceCode
+                        serviceId = sParameter?.serviceId
+                        serviceCode = sParameter?.servicesCode
                         status = SpecimenTestStatus.DRAFT
                     }
                     specimenTests.add(specimenTest)
@@ -126,6 +129,41 @@ class LisTestResultService(
             }
         }
 
+
+        //CLS -> LIS
+        //Gui toi Lis service API
+        try {
+            val serviceGroupCodes =
+                listOf(
+                    ServiceGroupCode.XNHH.code,
+                    ServiceGroupCode.XNSH.code,
+                    ServiceGroupCode.XNNT.code
+                )
+            val _2LisSpecimens = specimens.filter {
+                prescribedServiceGroupMap[it.registerOrderId]!!.firstOrNull()?.serviceGroupCode in serviceGroupCodes
+            }.map {
+                objectMapper.convertValue(it, Specimen::class.java).apply {
+                    id = null
+                }
+            }
+            val specimenMap = _2LisSpecimens.groupBy { it.sid }
+            val _2LisSpecimenTests = specimenTests
+                .filter { specimenMap[it.sid] != null }
+                .map {
+                    objectMapper.convertValue(it, SpecimenTest::class.java)
+                        .apply {
+                            id = null
+                        }
+                }
+            eventPublisher.publishEvent(
+                Cls2LisServiceSentEvent(
+                    specimens = _2LisSpecimens,
+                    specimenTests = _2LisSpecimenTests
+                )
+            )
+        } catch (e: Exception) {
+            //DAM bao LIS service loi ko anh hưởng tới hệ thống
+        }
         lisSpecimenService.saveAll(specimens)
         lisSpecimenTestRepository.saveAll(specimenTests)
 
@@ -227,7 +265,11 @@ class LisTestResultService(
         searchModel: CompleteServiceSearch,
         pageable: Pageable
     ): Page<CompleteServiceSearchResponse> {
-        return lisTestResultRepository.searchCompleteService(searchModel, pageable)
+        return lisTestResultRepository.searchCompleteService(
+            searchModel,
+            ClsServiceResultHeaderStatus.COMPLETE.name,
+            pageable
+        )
     }
 
     fun searchOutService(searchModel: OutServiceSearch, pageable: Pageable): Page<OutServiceSearchResponse> {

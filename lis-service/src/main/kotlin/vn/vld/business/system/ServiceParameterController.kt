@@ -6,7 +6,7 @@ import org.springframework.web.bind.annotation.RestController
 @RestController
 @RequestMapping("/api/v1/service-parameters")
 class ServiceParameterController(
-    private val lisServiceParameterService: LisServiceParameterService
+    private val lisServiceParameterService: ClsServiceParameterService
 ) {
 //
 //    @GetMapping("/search")
