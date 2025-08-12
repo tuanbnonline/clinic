@@ -107,11 +107,17 @@ FROM all_data
          AND (coalesce(:#{#searchModel.customerCode}, null) IS NULL OR lower(customerCode) LIKE concat('%', lower(:#{#searchModel.customerCode}), '%'))
          AND (coalesce(:#{#searchModel.registerCode}, null) IS NULL OR lower(registerCode) LIKE concat('%', lower(:#{#searchModel.registerCode}), '%'))
          AND (coalesce(:#{#searchModel.customerName}, null) IS NULL OR lower(customerName) LIKE concat('%', lower(:#{#searchModel.customerName}), '%'))
-         AND (coalesce(:#{#searchModel.acceptFromDate}, null) IS NULL OR receptionDate >= TO_TIMESTAMP(:#{#searchModel.acceptFromDate}, 'YYYY-MM-DD HH24:MI:SS'))
-         AND (coalesce(:#{#searchModel.acceptToDate}, null) IS NULL OR receptionDate <= TO_TIMESTAMP(:#{#searchModel.acceptToDate}, 'YYYY-MM-DD HH24:MI:SS'))
+         AND (
+            coalesce(:#{#searchModel.acceptFromDate}, null) IS NULL
+            OR receptionDate >= TO_TIMESTAMP(:#{#searchModel.acceptFromDate}, 'YYYY-MM-DD')  
+            )
+        AND (
+            coalesce(:#{#searchModel.acceptToDate}, null) IS NULL
+            OR receptionDate < TO_TIMESTAMP(:#{#searchModel.acceptToDate}, 'YYYY-MM-DD') + interval '1 day'
+            )
          AND (coalesce(:#{#searchModel.revenueType}, null) IS NULL OR lower(revenueType) = lower(:#{#searchModel.revenueType}))
-         AND (coalesce(:#{#searchModel.requestType}, null) IS NULL OR requestType = :#{#searchModel.revenueType})
-       ORDER BY patientId DESC 
+         AND (coalesce(:#{#searchModel.requestType}, null) IS NULL OR requestType = :#{#searchModel.requestType})
+       ORDER BY receptionDate DESC 
     """,
         countQuery = """
        WITH all_data AS (
@@ -207,10 +213,16 @@ WHERE hp.is_deleted = FALSE
          AND (coalesce(:#{#searchModel.customerCode}, null) IS NULL OR lower(customerCode) LIKE concat('%', lower(:#{#searchModel.customerCode}), '%'))
          AND (coalesce(:#{#searchModel.registerCode}, null) IS NULL OR lower(registerCode) LIKE concat('%', lower(:#{#searchModel.registerCode}), '%'))
          AND (coalesce(:#{#searchModel.customerName}, null) IS NULL OR lower(customerName) LIKE concat('%', lower(:#{#searchModel.customerName}), '%'))
-         AND (coalesce(:#{#searchModel.acceptFromDate}, null) IS NULL OR receptionDate >= TO_TIMESTAMP(:#{#searchModel.acceptFromDate}, 'YYYY-MM-DD HH24:MI:SS'))
-         AND (coalesce(:#{#searchModel.acceptToDate}, null) IS NULL OR receptionDate <= TO_TIMESTAMP(:#{#searchModel.acceptToDate}, 'YYYY-MM-DD HH24:MI:SS'))
+         AND (
+            coalesce(:#{#searchModel.acceptFromDate}, null) IS NULL
+            OR receptionDate >= TO_TIMESTAMP(:#{#searchModel.acceptFromDate}, 'YYYY-MM-DD') 
+            )
+        AND (
+            coalesce(:#{#searchModel.acceptToDate}, null) IS NULL
+            OR receptionDate < TO_TIMESTAMP(:#{#searchModel.acceptToDate}, 'YYYY-MM-DD') + interval '1 day'
+            )
          AND (coalesce(:#{#searchModel.revenueType}, null) IS NULL OR lower(revenueType) = lower(:#{#searchModel.revenueType}))
-         AND (coalesce(:#{#searchModel.requestType}, null) IS NULL OR requestType = :#{#searchModel.revenueType})
+         AND (coalesce(:#{#searchModel.requestType}, null) IS NULL OR requestType = :#{#searchModel.requestType})
 
     """,
         nativeQuery = true
@@ -225,6 +237,7 @@ WHERE hp.is_deleted = FALSE
                 hp.full_address  AS fullAddress,
                 hp.id            AS patientId,
                 hr.code         AS registerCode,
+                hr.register_date         AS registerDate,
                 hr.register_date         AS registerDate
             FROM hms.his_patient hp 
             LEFT JOIN hms.his_register hr ON hr.patient_id = hp.id
