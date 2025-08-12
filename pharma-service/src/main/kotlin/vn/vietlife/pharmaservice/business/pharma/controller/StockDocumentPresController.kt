@@ -6,92 +6,92 @@ import vn.vietlife.pharmaservice.business.constant.ENDPOINT_PREFIX
 import vn.vietlife.pharmaservice.business.constant.PresType
 import vn.vietlife.pharmaservice.business.pharma.dto.request.*
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentPres
-import vn.vietlife.pharmaservice.business.pharma.service.StockDocumentPresService
 import vn.vietlife.pharmaservice.business.pharma.service.StockDocumentService
+import vn.vietlife.pharmaservice.business.pharma.service.StockPresService
 import vn.vietlife.utils.payload.BaseResponse
 
 @RestController
 @RequestMapping("$ENDPOINT_PREFIX/stock-document/prescriptions")
 class StockDocumentPresController(
-    private val stockDocumentPresService: StockDocumentPresService,
-    private val stockDocumentService: StockDocumentService
+    private val stockPresService: StockPresService,
+    private val stockDocumentService: StockDocumentService,
 ) {
 
     @GetMapping
     fun search(search: SearchStockDocumentPresDTO, pageable: Pageable): BaseResponse {
-        return BaseResponse(stockDocumentPresService.search(search, pageable))
+        return BaseResponse(stockPresService.search(search, pageable))
     }
 
     @GetMapping("/pending-preses")
     fun searchPendingPreses(search: SearchStockDocumentPresDTO, pageable: Pageable): BaseResponse {
-        return BaseResponse(stockDocumentPresService.searchPending(search, pageable))
+        return BaseResponse(stockPresService.searchPending(search, pageable))
     }
 
     @GetMapping("/dispensed-preses")
     fun searchDispensePreses(search: SearchStockDocumentPresDTO, pageable: Pageable): BaseResponse {
-        return BaseResponse(stockDocumentPresService.searchDispense(search, pageable))
+        return BaseResponse(stockPresService.searchDispense(search, pageable))
     }
 
     @GetMapping("/declined-preses")
     fun searchDeclined(search: SearchStockDocumentPresDTO, pageable: Pageable): BaseResponse {
-        return BaseResponse(stockDocumentPresService.searchDeclined(search, pageable))
+        return BaseResponse(stockPresService.searchDeclined(search, pageable))
     }
 
     @GetMapping("/search-patients")
     fun searchByPatient(search: PresPatientSearchRequestDTO, pageable: Pageable): BaseResponse {
-        return BaseResponse(stockDocumentPresService.searchByPatient(search, pageable))
+        return BaseResponse(stockPresService.searchByPatient(search, pageable))
     }
 
     @GetMapping("/find-pres-ids")
     fun findPresIds(@RequestParam patientId: Long, @RequestParam type: PresType): BaseResponse {
-        return BaseResponse(stockDocumentPresService.searchByPatientId(patientId, type))
+        return BaseResponse(stockPresService.searchByPatientId(patientId, type))
     }
 
     @GetMapping("/{id}")
     fun getById(@PathVariable id: Long): BaseResponse {
-        return BaseResponse(stockDocumentPresService.getPresById(id))
+        return BaseResponse(stockPresService.getPresById(id))
     }
 
     @GetMapping("/{id}/details")
     fun getByIdDetail(@PathVariable id: Long, @RequestParam type: PresType): BaseResponse {
-        return BaseResponse(stockDocumentPresService.getByIdDetail(id, type))
+        return BaseResponse(stockPresService.getByIdDetail(id, type))
     }
 
     @PostMapping
     fun create(model: StockDocumentPres): BaseResponse {
-        return BaseResponse(stockDocumentPresService.create(model))
+        return BaseResponse(stockPresService.create(model))
     }
 
     //Tao chung tu tạm
     @PostMapping("/temp")
     fun createTemp(@RequestBody model: StockDocumentRetailRequestDTO): BaseResponse {
-        return BaseResponse(stockDocumentPresService.createTempStockDocument(model))
+        return BaseResponse(stockPresService.createTempStockDocument(model))
     }
 
     //Them thuoc vao chung tu
     @PostMapping("/add-medicine")
     fun addMedicine(@RequestBody detail: StockDocumentPatientRequestDTO): BaseResponse {
-        return BaseResponse(stockDocumentPresService.createPresDetail(detail))
+        return BaseResponse(stockPresService.createPresDetail(detail))
     }
 
     @PutMapping("/{id}")
     fun update(@PathVariable id: Long, model: StockDocumentPres): BaseResponse {
-        return BaseResponse(stockDocumentPresService.update(id, model))
+        return BaseResponse(stockPresService.update(id, model))
     }
 
     @PostMapping("/export")
     fun export(@RequestBody body: ExportPresRequestDTO): BaseResponse {
-        return BaseResponse(stockDocumentPresService.export(body))
+        return BaseResponse(stockPresService.export(body))
     }
 
     @PostMapping("/declined")
     fun declined(@RequestBody body: ExportPresRequestDTO): BaseResponse {
-        return BaseResponse(stockDocumentPresService.declined(body))
+        return BaseResponse(stockPresService.declined(body))
     }
 
     @PostMapping("/un-declined")
     fun unDeclined(@RequestBody body: ExportPresRequestDTO): BaseResponse {
-        return BaseResponse(stockDocumentPresService.unDeclined(body))
+        return BaseResponse(stockPresService.unDeclined(body))
     }
 
     @DeleteMapping("/{id}")

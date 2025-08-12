@@ -34,7 +34,7 @@ import java.math.BigDecimal
 
 @Service
 @Transactional
-class StockDocumentPresService(
+class StockPresService(
     private val stockDocumentPresRepository: StockDocumentPresRepository,
     override val stockDocumentRepository: StockDocumentRepository,
     val outPatientClient: OutpatientClient,
