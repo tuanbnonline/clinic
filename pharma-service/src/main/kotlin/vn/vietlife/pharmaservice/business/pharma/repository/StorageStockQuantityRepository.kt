@@ -102,12 +102,14 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, L
             where ssq.pharma_id = :pharmaId
               and ssq.storage_id = :storageId
               and ssq.batch_number = :batchNumber
+              and (coalesce(:batchNumber,null) is null or ssq.batch_number = :batchNumber)
     """, nativeQuery = true
     )
-    fun getTotalQuantityByPharmaIdAndStorageIdAndBatchNumber(
+    fun getTotalQuantityByPharmaIdAndStorageIdAndBatchNumberAndDocRef(
         pharmaId: Long,
         storageId: Long,
         batchNumber: String,
+        docRef: Long? = null,
     ): Double
 
 
@@ -169,4 +171,12 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, L
     """, nativeQuery = true
     )
     fun findBatchStorage(pharmaId: Long, storageId: Long): List<BatchStorageProjection>
+
+
+    fun findFirstByStorageIdAndPharmaIdAndBatchNumberAndDocRef(
+        storageId: Long,
+        pharmaId: Long,
+        batchNumber: String,
+        docRef: Long,
+    ): StorageStockQuantity?
 }

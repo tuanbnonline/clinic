@@ -325,7 +325,7 @@ interface StockDocumentRepository : JpaRepository<StockDocument, Long> {
         where sd.is_deleted = false
         and(coalesce(:#{#search.purposeId},null) is null or sd.purpose_id = :#{#search.purposeId} )
         and (coalesce(:#{#search.storageOutId},null) is null or sd.storage_out_id = :#{#search.storageOutId} )
-        and (coalesce(:#{#search.code},null) is null or lower(sd.code) like  lower( concat('%',:#{#search.code},'%')  )
+        and (coalesce(:#{#search.code},null) is null or lower(sd.code) like  concat('%',lower(:#{#search.code}),'%' ))
         and  (coalesce(:#{#search.fromDate},null) is null or sd.date >= :#{#search.fromDate} )
         and  (coalesce(:#{#search.toDate},null) is null or sd.date <= :#{#search.toDate} )
         and  (coalesce(:#{#search.status},null) is null or sd.status = cast(:#{#search.status} as stock_document_status ))

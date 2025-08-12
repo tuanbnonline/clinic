@@ -134,15 +134,38 @@ class StorageStockQuantityService(
         pharmaId: Long,
         storageId: Long,
         batchNumber: String,
+        docRef: Long? = null,
     ): Double {
-        return storageStockQuantityRepository.getTotalQuantityByPharmaIdAndStorageIdAndBatchNumber(
+        return storageStockQuantityRepository.getTotalQuantityByPharmaIdAndStorageIdAndBatchNumberAndDocRef(
             pharmaId,
             storageId,
-            batchNumber
+            batchNumber,
+            docRef
         )
     }
 
     fun getBatchesOrdered(search: SearchBatchOrdered): List<StorageStockQuantity> {
         return storageStockQuantityRepository.getBatchesOrdered(search)
+    }
+
+    fun minusStockQuantity(
+        storageId: Long,
+        pharmaId: Long,
+        batchNumber: String,
+        docRef: Long,
+        subtrahend: Double,
+    ): StorageStockQuantity {
+        return storageStockQuantityRepository.findFirstByStorageIdAndPharmaIdAndBatchNumberAndDocRef(
+            storageId = storageId,
+            pharmaId = pharmaId,
+            batchNumber = batchNumber,
+            docRef = docRef
+        )?.run {
+            if (quantity!! <= subtrahend) {
+                throw StorageStockQuantityNotEnoughException("notEnough", "Not enough quantity pharma")
+            }
+            quantity = quantity!! - subtrahend
+            storageStockQuantityRepository.save(this)
+        } ?: throw StorageStockQuantityNotFoundException("notFound", "Storage stock quantity not found")
     }
 }

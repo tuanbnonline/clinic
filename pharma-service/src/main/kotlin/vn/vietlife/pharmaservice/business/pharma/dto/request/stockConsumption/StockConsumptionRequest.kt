@@ -2,21 +2,17 @@ package vn.vietlife.pharmaservice.business.pharma.dto.request.stockConsumption
 
 import jakarta.validation.constraints.Min
 import org.jetbrains.annotations.NotNull
-import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.core.constant.pharma.StockDocumentStatus
-import vn.vietlife.pharmaservice.business.pharma.entity.StockCouncil
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 import java.math.BigDecimal
 import java.time.LocalDate
-import java.time.LocalDateTime
 
 data class StockConsumptionRequest(
+    @field:NotNull
     var storageOutId: Long? = null,
     var deliveryPersonId: Long? = null,
     var deliveryPerson: String? = null,
     var date: LocalDate? = LocalDate.now(),
-    var stockCouncils: List<StockCouncil>? = emptyList(),
-    var file: MultipartFile? = null,
     var pharmaTypeId: Long? = null,
     var status: StockDocumentStatus? = StockDocumentStatus.DRAFT,
     var note: String? = null,
@@ -39,21 +35,22 @@ data class StockConsumptionRequest(
 data class StockConsumptionItemRequest(
     var id: Long? = null,
     @field:NotNull
-    var pharmaId: Long? = null,
+    var pharmaId: Long,
     var unitId: Long? = null,
     @field:Min(0)
+    @field:NotNull
     var quantity: Double? = null,
     @field:Min(0)
-    var batchNumber: String? = null,
+    var batchNumber: String,
 
-    var expireDate: LocalDateTime? = null,
+    var expireDate: LocalDate? = null,
 
-    var priceCost: Double? = null,
+    var priceCost: Double,
     var totalCostValue: BigDecimal? = null,
-    var priceSell: Double? = null,
-    var totalPayment: BigDecimal? = null,
 
-    var reason: Long? = null,
-) {
+    val docReceiptId: Long,
+    val priceSell: BigDecimal? = null,
+
+    ) {
 
 }

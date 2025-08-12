@@ -6,11 +6,14 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.StockDocPurpose
+import vn.vietlife.core.constant.pharma.PharmaTransactionLogType
 import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import vn.vietlife.pharmaservice.business.constant.StockDocumentType
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockConsumption.SearchStockConsumptionRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockConsumption.StockConsumptionRequest
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockConsumptionItemProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.stockConsumption.StockConsumptionDetailResponse
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentDetail
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentDetailRepository
@@ -18,10 +21,10 @@ import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentReposit
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.feign.OutpatientClient
 import vn.vietlife.utils.jpa.JpaUtils
+import vn.vietlife.utils.number.mulMC
+import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
-import kotlin.random.Random
-import kotlin.random.nextUInt
 
 //Phiếu xuất sử dụng
 @Service
@@ -33,6 +36,8 @@ class StockConsumptionService(
     override val i18n: I18n,
     private val jpaUtils: JpaUtils,
     private val requestUtils: RequestUtils,
+    private val storageStockQuantityService: StorageStockQuantityService,
+    private val stockTransactionLogService: PharmaTransactionLogService,
 ) : StockDocumentService(
     i18n = i18n,
     modelMapper = modelMapper,
@@ -58,7 +63,7 @@ class StockConsumptionService(
             purposeId = getPurposeIdByCode(stockDocPurposeCode)
         }
         super.save(stockDocument)
-        saveAllStockConsumptionItems(stockDocument.id!!, request)
+        saveAllStockConsumptionItems(stockDocument, request)
             .run { stockDocument.items = this }
         return stockDocument
     }
@@ -70,7 +75,7 @@ class StockConsumptionService(
             purposeId = getPurposeIdByCode(stockDocPurposeCode)
         }
         super.save(stockDocument)
-        saveAllStockConsumptionItems(stockDocument.id!!, request)
+        saveAllStockConsumptionItems(stockDocument, request)
             .run { stockDocument.items = this }
         return stockDocument
 
@@ -87,35 +92,47 @@ class StockConsumptionService(
         }
     }
 
-    private fun generateNum(): String {
-        return "CLEARANCE_NUM_" + Random.nextUInt()
-    }
-
     private fun saveAllStockConsumptionItems(
-        psdId: Long,
+        stockDocument: StockDocument,
         request: StockConsumptionRequest,
     ): List<StockDocumentDetail> {
         return request.items.map {
             val detail = modelMapper.map(it, StockDocumentDetail::class.java).apply {
                 this.psdId = psdId
+                this.totalCostValue = if (priceCost == null || quantity == null) null else this.priceCost!!.mulMC(
+                    BigDecimal.valueOf(quantity!!)
+                )
             }
+
+            stockDocumentDetailRepository.save(detail)
+
             if (request.status == StockDocumentStatus.WAITING_EXPORT) {
-//                storageStockBookingService.minusStockQuantity(
-//                    DistributedBatchPharma(
-//                        storageId = request.storageOutId,
-//                        pharmaId = it.pharmaId,
-//                        batchNumber = it.batchNumber,
-//                        quantity = it.quantity,
-//                    )
-//                )
+                storageStockQuantityService.minusStockQuantity(
+                    pharmaId = it.pharmaId,
+                    docRef = it.docReceiptId,
+                    storageId = stockDocument.storageOutId!!,
+                    batchNumber = it.batchNumber,
+                    subtrahend = it.quantity!!
+                )
+                stockTransactionLogService.saveTransactionLogConsumptionByDetail(
+                    type = PharmaTransactionLogType.ISSUE,
+                    stockConsumption = stockDocument,
+                    detail = detail
+                )
             }
             detail
-        }.run {
-            stockDocumentDetailRepository.saveAll(this)
         }
     }
 
     override fun getByIdDetail(id: Long): Any {
-        return super.getByIdDetail(id)
+        val rs = StockConsumptionDetailResponse()
+        val stockClearance = super.getByIdDetail(id)
+        modelMapper.map(stockClearance, rs)
+        rs.items = getStockDocDetailByPsdId(id)
+        return rs
+    }
+
+    private fun getStockDocDetailByPsdId(id: Long): List<StockConsumptionItemProjection> {
+        return stockDocumentDetailRepository.getStockConsumptionDetailItemByPsdId(id)
     }
 }

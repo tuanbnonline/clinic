@@ -39,7 +39,7 @@ interface StockDocumentDetailRepository : JpaRepository<StockDocumentDetail, Lon
             psdd.status as status,
             psdd.pharma_resource_id as pharmaResourceId,
             pr.name as pharmaResourceName,
-            psdd.doc_ref as docRef,
+            psdd.doc_ref as docReceiptId,
             psdd.description as description,
             psdd.is_active as isActive,
             psdd.is_deleted as isDeleted
@@ -203,6 +203,21 @@ interface StockDocumentDetailRepository : JpaRepository<StockDocumentDetail, Lon
     )
     fun getStockSupplierDetailItemByPsdId(psdId: Long): List<StockSupplierDetailItemProjection>
     fun deleteAllByPsdIdAndIsDeleted(psdId: Long, isDeleted: Boolean = false)
+
+    @Query(
+        """
+        select psdd.*,
+               c.name as unitName,
+               p.name as pharmaName,
+               p.code as pharmaCode
+        from pharma_stock_document_detail psdd 
+            join pharma_stock_document psd on psdd.psd_id = psd.id and psd.is_active = true and psd.is_deleted = false
+            left join system.sys_category c on psdd.unit_id = c.id and c.is_active = true and c.is_deleted = false
+            left join system.sys_pharma p on psdd.pharma_id = p.id and p.is_active = true and p.is_deleted = false
+        where psdd.psd_id = :psdId
+    """, nativeQuery = true
+    )
+    fun getStockConsumptionDetailItemByPsdId(psdId: Long): List<StockConsumptionItemProjection>
 
 
 }
