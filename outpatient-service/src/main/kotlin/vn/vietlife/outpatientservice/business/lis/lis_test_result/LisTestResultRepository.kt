@@ -111,7 +111,7 @@ interface LisTestResultRepository : JpaRepository<ServiceResultHeader, Long> {
                 AND (coalesce(:#{#searchModel.serviceGroupCode},null) is null or lower(ssg.code) like concat('%',lower(:#{#searchModel.serviceGroupCode}),'%') )
                 AND (coalesce(:#{#searchModel.deptOrder},null) is null or hro.dept_order =:#{#searchModel.deptOrder} )
               
-                AND hrs.is_deleted=FALSE AND hrs.is_active=TRUE AND csrh.status=CAST(:resultHeaderStatus AS AS hms.cls_service_result_header_status)
+                AND hrs.is_deleted=FALSE AND hrs.is_active=TRUE AND csrh.status=CAST(:resultHeaderStatus AS hms.cls_service_result_header_status)
             ORDER BY csrh.signed_at DESC
         """, nativeQuery = true
     )

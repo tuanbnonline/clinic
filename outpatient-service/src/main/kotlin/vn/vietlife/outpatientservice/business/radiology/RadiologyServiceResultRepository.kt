@@ -43,6 +43,7 @@ class RadiologyServiceResultJDBCTemplate(
             hro.user_order AS userOrder,
             seo.full_name AS userOrderName,
             hro.created_at AS orderAt,
+            hsrh.id AS resultHeaderId,
             hsrh.conclusion,
             hsrh.reported_by AS reportedBy,
             hsrh.signed_by AS signedBy,

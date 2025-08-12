@@ -17,12 +17,17 @@ class ClsServiceResultHeaderService(
 ) {
     fun findFirstByRegisterOrderNumber(registerOrderNumber: String): ServiceResultHeader {
         return clsServiceResultHeaderRepository.findFirstByRegisterOrderNumber(registerOrderNumber).orElseThrow {
-            NotFoundException("RadiologyServiceResult.notFound", "RadiologyServiceResult.notFound")
+            NotFoundException("ClsServiceResultHeader.notFound", "ClsServiceResultHeader.notFound")
         }
     }
 
     fun findAllByRegisterOrderId(registerOrderId: Long): List<ServiceResultHeader> {
         return clsServiceResultHeaderRepository.findAllByRegisterOrderId(registerOrderId)
+    }
+    fun findFirstByRegisterOrderId(registerOrderId: Long): ServiceResultHeader {
+        return clsServiceResultHeaderRepository.findFirstByRegisterOrderId(registerOrderId).orElseThrow {
+            NotFoundException("ClsServiceResultHeader.notFound", "ClsServiceResultHeader.notFound")
+        }
     }
 
     fun getNextCode(): String {

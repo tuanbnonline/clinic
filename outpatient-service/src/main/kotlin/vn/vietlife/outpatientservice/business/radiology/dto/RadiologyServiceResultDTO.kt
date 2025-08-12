@@ -23,6 +23,7 @@ class RadiologyServiceResultRequest {
 
 class RadiologyServiceResultResponse {
     var serviceResultId: Long? = null
+    var resultHeaderId: Long? = null
     var registerCode: String? = null
     var registerOrderNumber: String? = null
     var patientName: String? = null
@@ -51,6 +52,6 @@ class RadiologyServiceResultResponse {
     var accessionNo: Long? = null  //Mã phiếu PACS/HIS (HL7 accession)
     var pacsStudyUid: String? = null
     var pacsSeriesInfo: Any? = null   //lưu trong DB là JSON  - Thông tin ảnh PACS (link, UID, số lượng ảnh…)
-
+    var fileUrls: List<String>? = listOf()//Sau khi đã upload file. Nếu chưa lưu file thì rỗng
 }
 

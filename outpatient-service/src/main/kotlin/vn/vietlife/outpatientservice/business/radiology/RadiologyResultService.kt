@@ -66,6 +66,11 @@ class RadiologyServiceResultService(
         val dto = radiologyServiceResultJDBCTemplate.findDTOByServiceResultId(serviceResultId).orElseThrow {
             NotFoundException("serviceResultId.notFound", "serviceResultId.notFound")
         }
+
+        dto.fileUrls = clsServiceResultAttachmentRepository.findAllByResultHeaderId(dto.resultHeaderId!!)
+            .map { it ->
+                "http://172.16.0.89:8888/file-service/api/v1/file?path=${it.filePath}"
+            }
         dto.signedBy = dto.signedBy ?: requestUtils.getUserId()
         return dto
     }
@@ -87,8 +92,8 @@ class RadiologyServiceResultService(
 
             val tableName = ServiceResultAttachment::class.java.getAnnotation(Table::class.java)?.name
             attachFiles.forEach { item ->
-                val serviceResultAttachment = ServiceResultAttachment()
-                clsServiceResultAttachmentRepository.save(serviceResultAttachment)
+                var serviceResultAttachment = ServiceResultAttachment()
+                serviceResultAttachment=  clsServiceResultAttachmentRepository.save(serviceResultAttachment)
                 val objectFile = fileClient.uploadAndSave(
                     file = item,
                     objectId = serviceResultAttachment.id!!,
