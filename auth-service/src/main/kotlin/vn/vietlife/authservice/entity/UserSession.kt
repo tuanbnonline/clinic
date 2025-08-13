@@ -24,7 +24,7 @@ data class UserSession(
     @GeneratedValue(strategy = GenerationType.UUID)
     val id: UUID? = null,
     val userId: UUID,
-    @Column(unique = true)
+    @Column(unique = true, length = 512)
     val refreshToken: String,
     val ipAddress: String? = null,
     val userAgent: String? = null,

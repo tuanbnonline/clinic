@@ -25,7 +25,7 @@ interface UserRepository : JpaRepository<User, UUID> {
         FROM system.sys_user_dept ud
                  JOIN system.sys_department d ON ud.dept_id = d.id AND d.is_active = true AND d.is_deleted = false
                  JOIN system.sys_site s ON ud.site_id = s.id AND s.is_active = true AND s.is_deleted = false
-                 JOIN system.sys_user u ON ud.user_id = u.id AND u.status = CAST(:status AS user_status)
+                 JOIN system.sys_user u ON ud.user_id = u.id AND u.status = CAST(:status AS system.user_status)
         WHERE ud.user_id = :userId
     """, nativeQuery = true
     )

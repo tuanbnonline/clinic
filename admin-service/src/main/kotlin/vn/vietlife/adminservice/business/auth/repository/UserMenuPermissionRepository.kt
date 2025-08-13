@@ -19,4 +19,15 @@ interface UserMenuPermissionRepository : JpaRepository<UserMenuPermission, UserM
     """
     )
     fun findBySiteIdAndUserId(siteId: UUID, userId: UUID): List<MenuDTO>
+
+    @Query(
+        """
+        SELECT new vn.vietlife.adminservice.business.category.dto.response.MenuDTO(m, mg, pm, null) 
+        FROM Menu m
+            LEFT JOIN MenuGroup mg ON m.menuGroupId = mg.id AND mg.isDeleted = false AND mg.isActive = true 
+            LEFT JOIN Menu pm ON m.parentId = pm.id AND pm.isDeleted = false AND pm.isActive = true
+        WHERE m.isDeleted = false AND m.isActive = true
+    """
+    )
+    fun findAdminMenus(): List<MenuDTO>
 }
