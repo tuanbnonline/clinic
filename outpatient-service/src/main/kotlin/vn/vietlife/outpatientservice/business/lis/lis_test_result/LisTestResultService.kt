@@ -231,11 +231,13 @@ class LisTestResultService(
                 "collectedBy.invalid"
             )
         }
-        val specimen = lisSpecimenService.findBySidAndIsDeletedFalseAndIsActiveTrue(sid)
+        val specimen = lisSpecimenService.findBySid(sid)
             .orElseThrow { SpecimenNotFoundException("sid.notFound", "sid not found") }
         modelMapper.map(param, specimen)
         specimen.status = SpecimenStatus.COLLECTED
         specimen.collectedAt = LocalDateTime.now()
+        val serviceResultHeader = clsServiceResultHeaderService.findFirstByRegisterOrderId(specimen.registerOrderId!!)
+        serviceResultHeader.status = ClsServiceResultHeaderStatus.RECEIVED
         return lisSpecimenService.findSpecimenReception(sid).get()
     }
 

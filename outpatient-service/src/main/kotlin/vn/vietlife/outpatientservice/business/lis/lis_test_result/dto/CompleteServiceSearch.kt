@@ -31,6 +31,9 @@ interface CompleteServiceSearchResponse {
     var orderBy: Long?
     var orderName: String?
     var orderAt: LocalDateTime?
+    var serviceId: Long?
+    var serviceCode: String?
+    var serviceName: String?
     var collectedBy: Long?
     var collectedName: String?
     var collectedAt: LocalDateTime?
