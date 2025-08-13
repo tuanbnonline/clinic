@@ -5,6 +5,7 @@ import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.utils.feign.dto.request.CreatePatientDTO
 import vn.vietlife.utils.feign.dto.request.CustomerFeignRequest
+import vn.vietlife.utils.feign.dto.response.ExamResponse
 import vn.vietlife.utils.feign.dto.response.PatientFeignResponse
 import vn.vietlife.utils.feign.dto.response.PatientResponseDTO
 import vn.vietlife.utils.feign.dto.response.ServiceCustomerComboFeignResponse
@@ -32,5 +33,8 @@ interface OutpatientClient {
 
     @GetMapping("/api/v1/service-customer-combos/{id}")
     fun findServiceCustomerComboById(@PathVariable id: Long?): FeignResponse<ServiceCustomerComboFeignResponse>
+
+    @GetMapping("/api/v1/exam/{id}")
+    fun getByExamId(@PathVariable id: Long?): FeignResponse<ExamResponse>
 
 }

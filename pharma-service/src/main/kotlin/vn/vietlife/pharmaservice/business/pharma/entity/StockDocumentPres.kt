@@ -13,5 +13,6 @@ class StockDocumentPres(
     var doctorId: Long? = null,
     var registerId: Long? = null,
     var patientId: Long? = null,
+    var examId: Long? = null,
 ) {
 }

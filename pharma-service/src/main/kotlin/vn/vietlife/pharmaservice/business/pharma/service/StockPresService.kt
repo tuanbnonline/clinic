@@ -5,6 +5,7 @@ import org.modelmapper.ModelMapper
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable
+import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.CategoryGroupCode
@@ -12,23 +13,30 @@ import vn.vietlife.core.constant.StockDocPurpose
 import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import vn.vietlife.pharmaservice.business.constant.PresType
 import vn.vietlife.pharmaservice.business.pharma.dto.request.*
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stockPres.StockDocumentRetailRequestDTO
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stockPres.StockPresDetailItemRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.response.StockDocumentPatientDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.response.StockDocumentPresDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.response.StockDocumentPresDetailDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.PresPatientSearchProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentPresPendingProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.stockPres.StockPresDetailResponse
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentDetail
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentPatient
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentPres
 import vn.vietlife.pharmaservice.business.pharma.exception.StockDocumentPresNotFoundException
+import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentDetailRepository
+import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentPatientRepository
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentPresRepository
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentRepository
+import vn.vietlife.utils.exception.FeignException
 import vn.vietlife.utils.feign.AdminClient
 import vn.vietlife.utils.feign.OutpatientClient
-import vn.vietlife.utils.feign.dto.request.CategorySearchModel
-import vn.vietlife.utils.feign.dto.request.CreatePatientDTO
+import vn.vietlife.utils.feign.dto.request.*
+import vn.vietlife.utils.feign.dto.response.ExamResponse
 import vn.vietlife.utils.feign.dto.response.PatientFeignResponse
+import vn.vietlife.utils.number.mulMC
 import vn.vietlife.utils.string.generateRandomString
 import java.math.BigDecimal
 
@@ -46,12 +54,18 @@ class StockPresService(
     protected val bookingDetailService: StorageStockBookingDetailService,
     private val adminClient: AdminClient,
     override val i18n: I18n,
+    private val stockDocumentDetailRepository: StockDocumentDetailRepository,
+    private val storageStockQuantityService: StorageStockQuantityService,
+    private val stockDocumentPatientRepository: StockDocumentPatientRepository,
 ) : StockDocumentService(
     i18n = i18n,
     modelMapper = modelMapper,
     stockDocumentRepository = stockDocumentRepository,
     outpatientClient = outPatientClient
 ) {
+    private final val stockDocPurposeCode = StockDocPurpose.XBLNT
+
+
     fun search(search: SearchStockDocumentPresDTO, pageable: Pageable): Page<StockDocumentPres> {
         return stockDocumentPresRepository.search(search, pageable)
     }
@@ -82,7 +96,8 @@ class StockPresService(
         search: SearchStockDocumentPresDTO,
         pageable: Pageable,
     ): Page<StockDocumentPresPendingProjection> {
-        return stockDocumentPresRepository.searchPending(search, pageable = pageable)
+        return stockDocumentRepository.searchPending(search.apply {
+        }, pageable = pageable)
     }
 
 
@@ -199,14 +214,14 @@ class StockPresService(
         search: SearchStockDocumentPresDTO,
         pageable: Pageable,
     ): Page<StockDocumentPresPendingProjection> {
-        return stockDocumentPresRepository.searchDispense(search, pageable)
+        return stockDocumentRepository.searchDispense(search, pageable)
     }
 
     fun searchDeclined(
         search: SearchStockDocumentPresDTO,
         pageable: Pageable,
     ): Page<StockDocumentPresPendingProjection> {
-        return stockDocumentPresRepository.searchDeclined(search, pageable)
+        return stockDocumentRepository.searchDeclined(search, pageable)
     }
 
     fun getStockDocumentPresDetailById(psdId: Long): StockDocumentPresDetailDTO {
@@ -232,7 +247,7 @@ class StockPresService(
         return rs
     }
 
-    fun declined(body: ExportPresRequestDTO): StockDocument {
+    fun declined(body: DispensePresRequestDTO): StockDocument {
         return when (body.type) {
             PresType.RETAIL -> getById(body.psdId).run {
                 isReceived = false
@@ -242,7 +257,7 @@ class StockPresService(
         }
     }
 
-    fun unDeclined(body: ExportPresRequestDTO): StockDocument {
+    fun unDeclined(body: DispensePresRequestDTO): StockDocument {
         return when (body.type) {
             PresType.RETAIL -> getById(body.psdId).run {
                 isReceived = true
@@ -251,7 +266,7 @@ class StockPresService(
         }
     }
 
-    fun export(body: ExportPresRequestDTO): StockDocument {
+    fun dispense(body: DispensePresRequestDTO): StockDocument {
         // Đổi trạng thái stock document
         //Tru di trong bang stock quantity
         return when (body.type) {
@@ -266,4 +281,148 @@ class StockPresService(
         return outpatientClient.getById(patientId).data
     }
 
+    fun createStockByPres(body: ExamPrescriptionFeignRequest): String {
+        val conclusion = modelMapper.map(body.conclusion, ConclusionFeignRequest::class.java)
+        val exam = outPatientClient.getByExamId(body.examId).run {
+            if (this.status == HttpStatus.OK.value()) {
+                this.data
+            } else {
+                throw FeignException("examNotFound", "Exam not found")
+            }
+        }
+        val stockDocument = mapToStockDocument(exam!!)
+        //Luu chung tu
+        stockDocumentRepository.save(stockDocument)
+
+        //TODO: Doạn này với mỗi thuốc phải phân lô
+        conclusion.detail?.map {
+            val detail = mapToStockDocumentDetail(it)
+            //Luu chi tiet chung tu
+            stockDocumentDetailRepository.save(detail)
+            //Luu chi tiet stock document patient
+            stockDocumentPatientService.create(
+                StockDocumentPatient(
+                    psdDetailId = detail.id,
+                    pharmaId = detail.pharmaId,
+                    batchNumber = detail.batchNumber,
+                    requestQuantity = detail.requestQuantity?.toLong()
+                )
+            )
+        }
+        //Luu stockDocumentPres
+        stockDocumentPresRepository.save(
+            StockDocumentPres(
+                psdId = stockDocument.id,
+                prescriptionId = body.prescriptionId,
+                doctorId = exam.doctorId,
+                registerId = exam.registerId,
+                patientId = exam.patientId,
+                examId = exam.id,
+            )
+        )
+        return "OK"
+    }
+
+    private fun mapToStockDocument(exam: ExamResponse): StockDocument {
+        return StockDocument()
+    }
+
+    private fun mapToStockDocumentDetail(detail: ExamPrescriptionDetailRequest): StockDocumentDetail {
+        return StockDocumentDetail()
+    }
+
+
+    fun addMedicine(item: StockPresDetailItemRequest): List<StockDocumentDetail> {
+        //Save vao booking
+        storageStockBookingService.bookingPharma(
+            pharmaId = item.pharmaId,
+            storageId = item.storageId,
+            quantity = item.quantity
+        )
+        val batches = storageStockBookingService.distributeBatchByPharmaIdAndStorageId(
+            pharmaId = item.pharmaId,
+            storageId = item.storageId,
+            quantity = item.quantity,
+        )
+        //Luu vao detail
+        val rs = batches.map {
+            val detail = it.toStockDocumentDetail(item.psdId).apply {
+                vatRate = item.vatRate
+                vatValue = item.vatValue
+                discountRate = item.discountRate
+                discountValue = item.discountValue
+                totalPayment = it.priceSell?.mulMC(BigDecimal.valueOf(it.quantity ?: 0.0))
+            }
+            stockDocumentDetailRepository.save(detail)
+            stockDocumentPatientRepository.save(
+                detail.toStockDocumentPatient(
+                    psdDetailId = detail.id,
+                    reasonDiscount = item.reasonDiscount,
+                    qtyPerDosage = item.qtyPerDosage,
+                    dosageFrequencyId = item.dosageFrequencyId,
+                    guideUserText = item.guideUserText,
+                    patientId = item.patientId,
+                    note = item.note,
+                )
+            )
+            detail
+        }
+        return rs
+
+    }
+
+    fun createRetailPres(request: StockDocumentRetailRequestDTO): StockDocument? {
+        val patientId = if (request.patientId == null) {
+            val patient = CreatePatientDTO(
+                fullName = request.customerName,
+                phoneNumber = request.customerPhone,
+                gender = request.customerGender,
+                dateOfBirth = request.customerDob,
+                wardId = request.customerAddId,
+                address = request.customerAddText,
+                fullAddress = request.customerFulladd,
+            )
+            outPatientClient.createPatient(patient).run {
+                if (status == HttpStatus.OK.value() && data != null) {
+                    data
+                } else {
+                    throw FeignException("cannotCreatePatient", "cannot create patient not found")
+                }
+            }!!.id
+        } else {
+            request.patientId
+        }
+        val stockDocument = modelMapper.map(request, StockDocument::class.java).apply {
+            purposeId = getPurposeIdByCode(stockDocPurposeCode)
+            this.patientId = patientId
+        }
+        //Luu stock document
+        return stockDocumentService.save(stockDocument)
+    }
+
+    fun getDetailById(id: Long): StockPresDetailResponse {
+        val rs = StockPresDetailResponse()
+        val stockDocument = stockDocumentRepository.findPresByDocumentId(id)
+        modelMapper.map(stockDocument, rs)
+        rs.items = emptyList()
+
+        return rs
+    }
+
+
+    ///Thanh toan
+    fun payPresById(psdId: Long) {
+        //
+
+
+    }
+
+    ///Xuat ban
+    fun dispensePresById(psdId: Long) {
+        //Tru booking
+
+        //Tru ton
+
+        //Chuyen trang thai
+    }
 }

@@ -1,15 +1,21 @@
 package vn.vietlife.pharmaservice.business.pharma.controller
 
 import org.springframework.data.domain.Pageable
+import org.springframework.validation.annotation.Validated
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.pharmaservice.business.constant.PresType
-import vn.vietlife.pharmaservice.business.pharma.dto.request.*
+import vn.vietlife.pharmaservice.business.pharma.dto.request.DispensePresRequestDTO
+import vn.vietlife.pharmaservice.business.pharma.dto.request.PresPatientSearchRequestDTO
+import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentPresDTO
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stockPres.StockDocumentRetailRequestDTO
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stockPres.StockPresDetailItemRequest
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentPres
 import vn.vietlife.pharmaservice.business.pharma.service.StockPresService
+import vn.vietlife.utils.feign.dto.request.ExamPrescriptionFeignRequest
 import vn.vietlife.utils.payload.BaseResponse
 
 @RestController
-@RequestMapping("/v1/stock-pres")
+@RequestMapping("/api/v1/stock-pres")
 class StockPresController(
     private val stockPresService: StockPresService,
 ) {
@@ -49,6 +55,11 @@ class StockPresController(
         return BaseResponse(stockPresService.getPresById(id))
     }
 
+    @GetMapping("/{id}/detail")
+    fun getDetailById(@PathVariable id: Long): BaseResponse {
+        return BaseResponse(stockPresService.getDetailById(id))
+    }
+
     @GetMapping("/{id}/details")
     fun getByIdDetail(@PathVariable id: Long, @RequestParam type: PresType): BaseResponse {
         return BaseResponse(stockPresService.getByIdDetail(id, type))
@@ -65,10 +76,15 @@ class StockPresController(
         return BaseResponse(stockPresService.createTempStockDocument(model))
     }
 
+    @PostMapping("/create-retail")
+    fun createRetailPres(@RequestBody request: StockDocumentRetailRequestDTO): BaseResponse {
+        return BaseResponse(stockPresService.createRetailPres(request))
+    }
+
     //Them thuoc vao chung tu
     @PostMapping("/add-medicine")
-    fun addMedicine(@RequestBody detail: StockDocumentPatientRequestDTO): BaseResponse {
-        return BaseResponse(stockPresService.createPresDetail(detail))
+    fun addMedicine(@RequestBody @Validated detail: StockPresDetailItemRequest): BaseResponse {
+        return BaseResponse(stockPresService.addMedicine(detail))
     }
 
     @PutMapping("/{id}")
@@ -76,19 +92,25 @@ class StockPresController(
         return BaseResponse(stockPresService.update(id, model))
     }
 
-    @PostMapping("/export")
-    fun export(@RequestBody body: ExportPresRequestDTO): BaseResponse {
-        return BaseResponse(stockPresService.export(body))
+    @PostMapping("/dispense")
+    fun dispense(@RequestBody body: DispensePresRequestDTO): BaseResponse {
+        return BaseResponse(stockPresService.dispense(body))
     }
 
     @PostMapping("/declined")
-    fun declined(@RequestBody body: ExportPresRequestDTO): BaseResponse {
+    fun declined(@RequestBody body: DispensePresRequestDTO): BaseResponse {
         return BaseResponse(stockPresService.declined(body))
     }
 
     @PostMapping("/un-declined")
-    fun unDeclined(@RequestBody body: ExportPresRequestDTO): BaseResponse {
+    fun unDeclined(@RequestBody body: DispensePresRequestDTO): BaseResponse {
         return BaseResponse(stockPresService.unDeclined(body))
+    }
+
+    //Tao stock document/stock document detail/... tu don thuoc bac sy ke
+    @PostMapping("/create-stock-by-pres")
+    fun createStockByPres(@RequestBody body: ExamPrescriptionFeignRequest): BaseResponse {
+        return BaseResponse(stockPresService.createStockByPres(body))
     }
 
 }

@@ -134,7 +134,7 @@ class StorageStockBookingService(
         )
     }
 
-    fun bookingPharma(pharmaId: Long, storageId: Long, quantity: Int) {
+    fun bookingPharma(pharmaId: Long, storageId: Long, quantity: Double) {
         val totalQuantity = storageStockQuantityService.getTotalQuantityByPharmaIdAndStorageId(
             pharmaId = pharmaId,
             storageId = storageId,
@@ -195,6 +195,7 @@ class StorageStockBookingService(
                                 batchNumber = currentBatch.batchNumber!!,
                                 pricePurchase = currentBatch.pricePurchase,
                                 priceCost = currentBatch.priceCost,
+                                priceSell = currentBatch.priceSell,
                                 quantity = quantityRemain,
                                 expireDate = currentBatch.expireDate,
                             )
@@ -208,6 +209,7 @@ class StorageStockBookingService(
                                 batchNumber = currentBatch.batchNumber!!,
                                 pricePurchase = currentBatch.pricePurchase,
                                 priceCost = currentBatch.priceCost,
+                                priceSell = currentBatch.priceSell,
                                 quantity = currentBatch.quantity!!,
                                 expireDate = currentBatch.expireDate,
                             )
@@ -255,6 +257,7 @@ class StorageStockBookingService(
                                 batchNumber = currentBatch.batchNumber!!,
                                 pricePurchase = currentBatch.pricePurchase,
                                 priceCost = currentBatch.priceCost,
+                                priceSell = currentBatch.priceSell,
                                 quantity = quantityRemain,
                                 expireDate = currentBatch.expireDate,
                             )
@@ -268,6 +271,7 @@ class StorageStockBookingService(
                                 batchNumber = currentBatch.batchNumber!!,
                                 pricePurchase = currentBatch.pricePurchase,
                                 priceCost = currentBatch.priceCost,
+                                priceSell = currentBatch.priceSell,
                                 quantity = remainInBatch,
                                 expireDate = currentBatch.expireDate,
                             )

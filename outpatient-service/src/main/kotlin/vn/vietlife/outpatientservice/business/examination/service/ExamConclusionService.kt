@@ -21,6 +21,8 @@ import vn.vietlife.outpatientservice.business.examination.repository.ExamIcdRepo
 import vn.vietlife.outpatientservice.business.examination.repository.ExamPrescriptionDetailRepository
 import vn.vietlife.outpatientservice.business.examination.repository.ExamPrescriptionRepository
 import vn.vietlife.outpatientservice.business.register.service.SeqGenerateTableService
+import vn.vietlife.utils.feign.PharmaClient
+import vn.vietlife.utils.feign.dto.request.ExamPrescriptionFeignRequest
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
@@ -32,6 +34,7 @@ class ExamConclusionService(
     private val examPrescriptionDetailRepository: ExamPrescriptionDetailRepository,
     private val seqGenerateTableService: SeqGenerateTableService,
     private val objectMapper: ObjectMapper,
+    private val pharmaClient: PharmaClient,
 ) {
     fun findByExam(examId: Long): ExamConclusionResponse? {
         val examConclusion = examConclusionRepository.findByExamId(examId) ?: return null
@@ -85,7 +88,7 @@ class ExamConclusionService(
 
     fun savePrescriptionByExamId(
         examId: Long,
-        conclusionPrescription: ExamPrescriptionRequest?
+        conclusionPrescription: ExamPrescriptionRequest?,
     ) {
         var prescription = examPrescriptionRepository.findByExamIdAndType(examId, ExamPrescriptionType.MEDICINE)
 
@@ -120,6 +123,13 @@ class ExamConclusionService(
                 examPrescriptionDetailRepository.saveAll(conclusionPrescription.detail!!.map {
                     ExamPrescriptionDetailEntity(it, examId, prescription.id)
                 })
+                pharmaClient.createStockByPres(
+                    ExamPrescriptionFeignRequest(
+                        examId = examId,
+                        prescriptionId = prescription.id,
+                        conclusion = conclusionPrescription
+                    ),
+                )
             }
 
         }

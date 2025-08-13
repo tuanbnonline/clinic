@@ -21,4 +21,9 @@ class ExamController(
     @GetMapping("/nursing-cares")
     fun getNursingExams(searchModel: NursingCareSearch, pageable: Pageable) =
         BaseResponse(examService.getNursingExams(searchModel, pageable))
+
+    @GetMapping("/{id}")
+    fun getByExamId(@PathVariable id: Long): BaseResponse {
+        return BaseResponse(examService.findById(id))
+    }
 }

@@ -23,7 +23,6 @@ interface StockDocumentPresRepository : JpaRepository<StockDocumentPres, Long> {
     )
     fun search(search: SearchStockDocumentPresDTO, pageable: Pageable): Page<StockDocumentPres>
 
-    //Truy van them don thuoc bac si ke
     @Query(
         """
         select 
@@ -51,7 +50,6 @@ interface StockDocumentPresRepository : JpaRepository<StockDocumentPres, Long> {
     fun searchPending(
         search: SearchStockDocumentPresDTO,
         pageable: Pageable,
-        retailCode: StockDocPurpose = StockDocPurpose.XBLNT,
     ): Page<StockDocumentPresPendingProjection>
 
     @Query(
