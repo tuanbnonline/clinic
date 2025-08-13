@@ -5,6 +5,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.domain.Sort
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
+import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchBatchOrdered
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchBatchesWithRemainDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchPharmaWithRemainDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.response.StorageStockQuantityDTO
@@ -109,6 +110,19 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, U
         storageId: UUID,
         batchNumber: String,
     ): Double
+
+
+    @Query(
+        """
+        select ssq
+        from StorageStockQuantity ssq
+        where ssq.pharmaId = :#{#search.pharmaId}
+        and ssq.storageId = :#{#search.storageId}
+        and ssq.quantity > 0
+        order by ssq.expireDate asc, ssq.docDate asc
+    """
+    )
+    fun getBatchesOrdered(search: SearchBatchOrdered): List<StorageStockQuantity>
 
     @Query(
         """

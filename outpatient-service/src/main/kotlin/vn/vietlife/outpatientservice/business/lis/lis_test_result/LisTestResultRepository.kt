@@ -5,7 +5,9 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
+import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderStatus
 import vn.vietlife.outpatientservice.business.cls.entity.ServiceResultHeader
+import vn.vietlife.outpatientservice.business.lis.entity.ServiceResultTestStatus
 import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.CompleteServiceSearch
 import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.CompleteServiceSearchResponse
 import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.OtherResultSearchResponse
@@ -110,12 +112,13 @@ interface LisTestResultRepository : JpaRepository<ServiceResultHeader, UUID> {
                 AND (coalesce(:#{#searchModel.serviceGroupCode},null) is null or lower(ssg.code) like concat('%',lower(:#{#searchModel.serviceGroupCode}),'%') )
                 AND (coalesce(:#{#searchModel.deptOrder},null) is null or hro.dept_order =:#{#searchModel.deptOrder} )
               
-                AND hrs.is_deleted=FALSE AND hrs.is_active=TRUE AND csrh.status='COMPLETE'
+                AND hrs.is_deleted=FALSE AND hrs.is_active=TRUE AND csrh.status=CAST(:resultHeaderStatus AS hms.cls_service_result_header_status)
             ORDER BY csrh.signed_at DESC
         """, nativeQuery = true
     )
     fun searchCompleteService(
         searchModel: CompleteServiceSearch,
+        resultHeaderStatus: String,
         pageable: Pageable
     ): Page<CompleteServiceSearchResponse>
 

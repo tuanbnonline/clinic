@@ -1,12 +1,10 @@
 package vn.vietlife.outpatientservice.business.register.entity
 
-import jakarta.persistence.Entity
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
+import jakarta.persistence.*
 import vn.vietlife.outpatientservice.business.register.constants.FeeStatus
 import vn.vietlife.utils.audit.BaseEntity
+import vn.vietlife.utils.audit.HasSiteIdEntity
+import vn.vietlife.utils.audit.HasSiteIdEntityListener
 import vn.vietlife.utils.exception.ErrorCode
 import java.math.BigDecimal
 import java.util.*
@@ -14,11 +12,12 @@ import java.util.*
 @Entity
 @Table(name = "register_service")
 @ErrorCode("HRS")
+@EntityListeners(value = [HasSiteIdEntityListener::class])
 class RegisterServiceEntity(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     var id: UUID? = null,
-    var siteId: UUID? = null,
+    override var siteId: UUID? = null,
     var regNum: String? = null,
     var patientId: UUID? = null,
     var registerId: UUID? = null,
@@ -53,7 +52,7 @@ class RegisterServiceEntity(
     var feeStatus: FeeStatus? = FeeStatus.UNPAID,
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,
-) : BaseEntity() {
+) : BaseEntity(), HasSiteIdEntity {
     //=1: là chỉ định dịch vụ theo register_id; =2: là chỉ định mua gói theo patient_id
     enum class OrderType {
         BY_REGISTER,

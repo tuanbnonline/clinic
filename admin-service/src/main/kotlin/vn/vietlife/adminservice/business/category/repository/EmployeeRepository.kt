@@ -46,6 +46,7 @@ interface EmployeeRepository : ICategoryHasCodeRepository<Employee> {
         where (coalesce(:#{#search.fullName},null) is null or lower(e.full_name) like concat('%',lower(:#{#search.fullName}),'%'))
         and (coalesce(:#{#search.isActive},null) is null or e.is_active=:#{#search.isActive})
         and (coalesce(:#{#search.hrGroupCode},null) is null or c1.code=:#{#search.hrGroupCode})
+        and (coalesce(:#{#search.id},null) is null or e.id=:#{#search.id})
         and e.is_deleted = false
     """, nativeQuery = true
     )

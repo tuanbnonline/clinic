@@ -26,6 +26,8 @@ class StockDocumentService(
     protected val i18n: I18n,
     protected val outpatientClient: OutpatientClient
 ) {
+
+
     fun search(search: SearchStockDocumentRequest, pageable: Pageable): Page<StockDocumentProjection> {
         return stockDocumentRepository.search(search, pageable)
     }

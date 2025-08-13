@@ -9,12 +9,9 @@ import org.springframework.data.domain.Pageable
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import vn.vietlife.core.config.I18n
+import vn.vietlife.core.constant.ServiceGroupCode
 import vn.vietlife.core.constant.ServiceType
-import vn.vietlife.outpatientservice.business.event.ClsPrescribedService
-import vn.vietlife.outpatientservice.business.event.LisPrescribedService
-import vn.vietlife.outpatientservice.business.event.LisPrescribedServiceEvent
-import vn.vietlife.outpatientservice.business.event.RadiologyPrescribedServiceEvent
-import vn.vietlife.outpatientservice.business.event.RegisterServiceExecutedEvent
+import vn.vietlife.outpatientservice.business.event.*
 import vn.vietlife.outpatientservice.business.register.constants.FeeStatus
 import vn.vietlife.outpatientservice.business.register.dto.request.PrescribedService
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
@@ -120,7 +117,10 @@ class RegisterServiceService(
                 patientId = patient.id!!
                 registerId = register.id!!
                 regNum = register.code!!
-                typePriceId = register.registerType!!
+                typePriceId = it.priceTypeId!!
+                deptService = it.deptServiceId
+                price = it.price
+
                 quantity = 1
                 registerOrderId = registerOrder?.id
                 registerOrderNumber = registerOrder?.registerOrderNumber
@@ -264,6 +264,7 @@ class RegisterServiceService(
                 "serviceGroupIds not found"
             )
         }
+        val serviceGroupMap = serviceGroups.associateBy { it.id }
         val serviceGroupCodeMap = serviceGroups.associate { it.id to it.code }
 
         if (serviceGroupIds.size != serviceGroupCodeMap.keys.size)
@@ -286,9 +287,9 @@ class RegisterServiceService(
                         this@apply.registerId = register.id
                         this@apply.examId = examId
                         registerOrderNumber = registerOrderService.generateServiceDocNum(
-                            serviceGroupCodeMap[first.serviceId] ?: "", register
+                            serviceGroupCodeMap[serviceMap[first.serviceId]?.serviceGroupId] ?: "", register
                         )
-                        serviceTypeId = first.serviceTypeId
+                        serviceTypeId = serviceGroupMap[serviceMap[first.serviceId]?.serviceGroupId!!]?.typeId
                         deptOrder = first.deptOrder
                         userOrder = first.userOrder
                         status = RegisterOrderStatus.CREATED
@@ -321,19 +322,24 @@ class RegisterServiceService(
                 serviceGroupId = service.serviceGroupId
                 registerOrderId = registerOrder.id
                 registerOrderNumber = registerOrder.registerOrderNumber
+                serviceTypeId = registerOrder.serviceTypeId
                 orderType = RegisterServiceEntity.OrderType.BY_REGISTER
             }
         }
 
         registerServices = registerServiceRepository.saveAll(registerServices)
-
+        val serviceGroupCodes =
+            listOf(
+                ServiceGroupCode.XNHH.code,
+                ServiceGroupCode.XNSH.code,
+                ServiceGroupCode.XNNT.code
+            )
         //CLS -> LIS
         //Gui toi Lis service API
         try {
             val _2LisServices = registerServices.filter {
-                serviceMap[it.serviceId]!!.isLis == true
+                serviceMap[it.serviceId]!!.isLis == true && serviceGroupCodeMap[it.serviceGroupId] in serviceGroupCodes
             }.map {
-
                 objectMapper.convertValue(it, RegisterServiceEntity::class.java).apply {
                     id = null
                 }
@@ -344,8 +350,7 @@ class RegisterServiceService(
                     id = null
                 }
             }
-            val dto = mapOf<String, Any>("orders" to _2LisOrders, "orderDetails" to _2LisServices)
-            lisClient.createOrderAndService(dto)
+            eventPublisher.publishEvent(Cls2LisServiceSentEvent(orders = _2LisOrders, orderDetails = _2LisServices))
         } catch (e: Exception) {
             //DAM bao LIS service loi ko anh hưởng tới hệ thống
         }
@@ -357,6 +362,7 @@ class RegisterServiceService(
             modelMapper.map(registerService, LisPrescribedService::class.java).apply {
                 serviceGroupCode = serviceGroupCodeMap[registerService.serviceGroupId]
                 testParameter = serviceMap[registerService.serviceId]?.testParameter!!
+                serviceCode = serviceMap[registerService.serviceId]?.code
             }
         }.takeIf {
             it.isNotEmpty()

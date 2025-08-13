@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.pharmaservice.business.constant.ENDPOINT_PREFIX
+import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchBatchOrdered
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchBatchesWithRemainDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchPharmaWithRemainDTO
 import vn.vietlife.pharmaservice.business.pharma.service.StorageStockBookingService
@@ -72,4 +73,12 @@ class StorageStockQuantityController(
     @PostMapping("/remove-used-batch")
     fun removeUsedBatch(@RequestBody usedBatches: List<StorageBatchUsed>) =
         BaseResponse(storageStockQuantityService.removeBatchEmpty(usedBatches))
+
+
+    @GetMapping("/batches-ordered")
+    fun getBatchesOrdered(
+        search: SearchBatchOrdered,
+    ): BaseResponse {
+        return BaseResponse(storageStockQuantityService.getBatchesOrdered(search))
+    }
 }

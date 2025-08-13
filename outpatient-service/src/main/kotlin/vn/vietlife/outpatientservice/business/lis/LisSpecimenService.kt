@@ -37,8 +37,8 @@ class LisSpecimenService(
         lisSpecimenRepository.findSpecimenReception(sid)
             .orElseThrow { SpecimenNotFoundException("sid.notFound", "sid not found") }
 
-    fun findBySidAndIsDeletedFalseAndIsActiveTrue(sid: String) =
-        lisSpecimenRepository.findBySidAndIsDeletedFalseAndIsActiveTrue(sid)
+    fun findBySid(sid: String) =
+        lisSpecimenRepository.findBySid(sid)
 
     fun findSpecimenReception(sid: String) = lisSpecimenRepository.findSpecimenReception(sid)
     fun findByRegisterOrderId(registerOrderId: UUID): Specimen? =

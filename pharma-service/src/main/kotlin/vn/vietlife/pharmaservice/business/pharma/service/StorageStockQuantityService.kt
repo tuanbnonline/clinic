@@ -4,6 +4,7 @@ import jakarta.transaction.Transactional
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
+import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchBatchOrdered
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchBatchesWithRemainDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchPharmaWithRemainDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.response.StorageStockQuantityDTO
@@ -140,5 +141,9 @@ class StorageStockQuantityService(
             storageId,
             batchNumber
         )
+    }
+
+    fun getBatchesOrdered(search: SearchBatchOrdered): List<StorageStockQuantity> {
+        return storageStockQuantityRepository.getBatchesOrdered(search)
     }
 }

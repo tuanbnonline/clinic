@@ -4,7 +4,7 @@ import java.util.*
 
 class LabTestResult(
     val labAnalyzerId: UUID,
-    val specimenCode: String,
+    val sid: String,
     val sex: String?,
     val age: Int?,
     val testResultList: List<LabTestParameterResult>

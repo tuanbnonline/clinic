@@ -163,7 +163,7 @@ class RegisterService(
         val fixCode = "HS"
         val dateCode = now.format(DateTimeFormatter.ofPattern("yyMMdd"))
         val seq = index
-        val current = index.toString().padStart(4, '0')
+        val current = index.currentSeq.toString().padStart(4, '0')
         seqGenerateTableService.saveSeqGenerateTable(seq.apply { currentSeq++ })
         return "$fixCode.$siteCode.$dateCode.$current"
     }

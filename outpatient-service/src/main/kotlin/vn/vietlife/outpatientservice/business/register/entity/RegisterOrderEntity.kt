@@ -7,8 +7,8 @@ import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.Table
-import org.hibernate.annotations.JdbcType
-import org.hibernate.dialect.PostgreSQLEnumJdbcType
+import org.hibernate.annotations.Type
+import vn.vietlife.core.config.enum.PostgreSQLEnumType
 import vn.vietlife.utils.audit.BaseEntity
 import java.util.*
 
@@ -33,9 +33,8 @@ class RegisterOrderEntity(
     var userOrder: UUID? = null,
 
     @Enumerated(EnumType.STRING)
-    @JdbcType(
-        PostgreSQLEnumJdbcType::class
-    )
+    @Column(columnDefinition = "register_order_status")
+    @Type(RegisterOrderStatusEnumType::class)
     var status: RegisterOrderStatus? = null,
 
     var isActive: Boolean? = true,
@@ -48,3 +47,6 @@ class RegisterOrderEntity(
         CANCELED
     }
 }
+
+class RegisterOrderStatusEnumType :
+    PostgreSQLEnumType<RegisterOrderEntity.RegisterOrderStatus>(RegisterOrderEntity.RegisterOrderStatus::class)

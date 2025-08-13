@@ -3,11 +3,12 @@ package vn.vld.business.system
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
-import vn.vld.entity.system.LisServiceLabAnalyzer
+import vn.vld.business.system.entity.LisServiceLabAnalyzer
 import java.util.*
 
 
-interface ParameterId_LabTestCode {
+interface ServiceId_ParameterId_LabTestCode {
+    val serviceId: Long?
     val parameterId: UUID?
     val labTestCode: String?
 }
@@ -16,15 +17,14 @@ interface ParameterId_LabTestCode {
 interface ServiceLabAnalyzerRepository : JpaRepository<LisServiceLabAnalyzer, UUID> {
     @Query(
         """
-                SELECT sla.parameterId AS parameterId  ,sla.labTestCode AS labTestCode
                 FROM LisServiceLabAnalyzer sla 
                 WHERE sla.labAnalyzerId = :labAnalyzerId AND sla.labTestCode IN (:labTestCodes)
     """
     )
     fun findAllByLabAnalyzerIdAndLabTestCodeIn(
         labAnalyzerId: UUID,
-        labTestCodes: List<String>
-    ): List<ParameterId_LabTestCode>
+        labTestCodes: Collection<String>
+    ): List<LisServiceLabAnalyzer>
 
     @Query(
         """
@@ -36,5 +36,5 @@ interface ServiceLabAnalyzerRepository : JpaRepository<LisServiceLabAnalyzer, UU
     fun findAllByParameterIdInAndLabAnalyzerId(
         parameterIds: List<UUID>,
         labAnalyzerId: UUID
-    ): List<ParameterId_LabTestCode>
+    ): List<ServiceId_ParameterId_LabTestCode>
 }
