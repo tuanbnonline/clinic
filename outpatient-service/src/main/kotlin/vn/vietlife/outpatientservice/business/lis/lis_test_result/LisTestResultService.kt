@@ -14,15 +14,7 @@ import vn.vietlife.core.constant.ServiceGroupCode
 import vn.vietlife.outpatientservice.business.cls.ClsServiceResultHeaderService
 import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderStatus
 import vn.vietlife.outpatientservice.business.cls.entity.ServiceResultHeader
-import vn.vietlife.outpatientservice.business.event.CytologyPrescribedService
-import vn.vietlife.outpatientservice.business.event.CytologyPrescribedServiceEvent
-import vn.vietlife.outpatientservice.business.event.LisPrescribedServiceEvent
-import vn.vietlife.outpatientservice.business.event.MicrobiologyPrescribedService
-import vn.vietlife.outpatientservice.business.event.MicrobiologyPrescribedServiceEvent
-import vn.vietlife.outpatientservice.business.event.PathologyPrescribedService
-import vn.vietlife.outpatientservice.business.event.PathologyPrescribedServiceEvent
-import vn.vietlife.outpatientservice.business.event.RegisterOrderMoveSendOutEvent
-import vn.vietlife.outpatientservice.business.event.RegisterOrderSendOutUpdatedEvent
+import vn.vietlife.outpatientservice.business.event.*
 import vn.vietlife.outpatientservice.business.lis.LisSpecimenService
 import vn.vietlife.outpatientservice.business.lis.LisSpecimenTestRepository
 import vn.vietlife.outpatientservice.business.lis.entity.Specimen

@@ -7,12 +7,8 @@ import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.MappedSuperclass
-import org.hibernate.annotations.JdbcType
 import org.hibernate.annotations.Type
-import org.hibernate.dialect.PostgreSQLEnumJdbcType
 import vn.vietlife.core.config.enum.PostgreSQLEnumType
-import vn.vietlife.core.config.enum.StockForecastingTotalStatusEnumType
-import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderStatus
 import vn.vietlife.utils.audit.SoftDeletableEntity
 import java.util.*
 

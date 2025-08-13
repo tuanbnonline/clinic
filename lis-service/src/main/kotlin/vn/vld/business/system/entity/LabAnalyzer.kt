@@ -5,7 +5,6 @@ import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.Table
-import vn.vietlife.utils.audit.BaseEntity
 import vn.vietlife.utils.audit.SoftDeletableEntity
 import java.time.LocalDate
 import java.util.*

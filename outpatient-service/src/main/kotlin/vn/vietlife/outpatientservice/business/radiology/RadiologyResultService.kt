@@ -1,5 +1,6 @@
 package vn.vietlife.outpatientservice.business.radiology
 
+import jakarta.persistence.Table
 import jakarta.transaction.Transactional
 import org.apache.commons.io.FilenameUtils
 import org.modelmapper.ModelMapper
@@ -154,7 +155,7 @@ class RadiologyServiceResultService(
     }
 
     @Transactional
-    fun confirm(serviceResultId: Long) {
+    fun confirm(serviceResultId: UUID) {
         val serviceResult = radiologyServiceResultRepository.findById(serviceResultId)
             .orElseThrow { NotFoundException("RadiologyServiceResult.notFound", "RadiologyServiceResult.notFound") }
         val serviceResultHeader = clsServiceResultHeaderService.findById(serviceResult.resultHeaderId!!)

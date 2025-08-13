@@ -5,11 +5,9 @@ import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.Table
-import vn.vietlife.utils.audit.BaseEntity
-import java.util.*
-import jakarta.persistence.*
 import org.hibernate.annotations.SQLRestriction
 import vn.vietlife.utils.audit.SoftDeletableEntity
+import java.util.*
 
 @Entity
 @Table(name = "cls_service_parameter")

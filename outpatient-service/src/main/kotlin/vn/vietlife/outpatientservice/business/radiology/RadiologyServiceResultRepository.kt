@@ -9,7 +9,6 @@ import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate
 import org.springframework.stereotype.Component
 import org.springframework.stereotype.Repository
-import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderStatus
 import vn.vietlife.outpatientservice.business.radiology.dto.RadiologyCompleteSearch
 import vn.vietlife.outpatientservice.business.radiology.dto.RadiologyCompleteSearchProj
 import vn.vietlife.outpatientservice.business.radiology.dto.RadiologyOrderResultSearch

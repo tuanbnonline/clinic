@@ -56,7 +56,7 @@ class RadiologyServiceResultController(
     @GetMapping("/{serviceTypeCode}/order-result/{serviceResultId}")
     fun findOrderResultByServiceResultId(
         @PathVariable serviceTypeCode: String,
-        @PathVariable serviceResultId: Long,
+        @PathVariable serviceResultId: UUID,
     ): BaseResponse {
         return BaseResponse(radiologyServiceResultService.findDTOByRadiologyServiceResultId(serviceResultId))
     }
@@ -89,7 +89,7 @@ class RadiologyServiceResultController(
     //Xac nhan thuc hien dich vu
     @PutMapping("/{serviceResultId}/confirm")
     fun confirm(
-        @PathVariable serviceResultId: Long
+        @PathVariable serviceResultId: UUID
     ): BaseResponse {
         return BaseResponse(
             radiologyServiceResultService.confirm(serviceResultId)

@@ -8,7 +8,7 @@ import java.util.*
 
 
 interface ServiceId_ParameterId_LabTestCode {
-    val serviceId: Long?
+    val serviceId: UUID?
     val parameterId: UUID?
     val labTestCode: String?
 }

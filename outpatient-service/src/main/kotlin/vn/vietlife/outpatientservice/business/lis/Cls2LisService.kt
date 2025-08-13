@@ -6,7 +6,6 @@ import org.slf4j.LoggerFactory
 import org.springframework.context.event.EventListener
 import org.springframework.scheduling.annotation.Async
 import org.springframework.stereotype.Service
-import vn.vietlife.minio.services.impl.MinioServiceImpl
 import vn.vietlife.outpatientservice.business.event.Cls2LisServiceSentEvent
 import vn.vietlife.utils.feign.LisClient
 

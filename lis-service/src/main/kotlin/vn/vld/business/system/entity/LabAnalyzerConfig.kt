@@ -9,9 +9,8 @@ import jakarta.persistence.Id
 import jakarta.persistence.JoinColumn
 import jakarta.persistence.ManyToOne
 import jakarta.persistence.Table
-import vn.vietlife.utils.audit.BaseEntity
-import java.util.*
 import vn.vietlife.utils.audit.SoftDeletableEntity
+import java.util.*
 
 @Entity
 @Table(name = "lis_lab_config", schema = "system")

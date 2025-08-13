@@ -9,7 +9,7 @@ import java.util.*
 data class ServiceGroupResponse(
     var id: UUID? = null,
     var code: String? = null,
-    var typeId: Long? = null,
+    var typeId: UUID? = null,
     var typeCode: String? = null,
     var name: String? = null,
     var isActive: Boolean = true,

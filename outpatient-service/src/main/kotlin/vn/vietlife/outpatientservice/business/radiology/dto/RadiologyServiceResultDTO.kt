@@ -24,7 +24,7 @@ class RadiologyServiceResultRequest {
 
 class RadiologyServiceResultResponse {
     var serviceResultId: UUID? = null
-    var resultHeaderId: Long? = null
+    var resultHeaderId: UUID? = null
     var registerCode: String? = null
     var registerOrderNumber: String? = null
     var patientName: String? = null

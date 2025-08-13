@@ -10,10 +10,9 @@ import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.Table
 import org.hibernate.annotations.Type
-import vn.vietlife.utils.audit.BaseEntity
-import java.util.*
 import vn.vietlife.utils.audit.SoftDeletableEntity
 import vn.vld.shared.ResultValueType
+import java.util.*
 
 /**
  * Giá trị tham chiếu cho chỉ tiêu xét nghiệm

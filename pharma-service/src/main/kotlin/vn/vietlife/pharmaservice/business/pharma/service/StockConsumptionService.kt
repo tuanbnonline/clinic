@@ -20,6 +20,7 @@ import vn.vietlife.utils.feign.OutpatientClient
 import vn.vietlife.utils.jpa.JpaUtils
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import java.util.*
 import kotlin.random.Random
 import kotlin.random.nextUInt
 
@@ -63,7 +64,7 @@ class StockConsumptionService(
         return stockDocument
     }
 
-    fun updateStockConsumption(id: Long, request: StockConsumptionRequest): StockDocument {
+    fun updateStockConsumption(id: UUID, request: StockConsumptionRequest): StockDocument {
         val stockDocument = request.toStockDocument().apply {
             code = generateCode()
             type = StockDocumentType.X
@@ -92,7 +93,7 @@ class StockConsumptionService(
     }
 
     private fun saveAllStockConsumptionItems(
-        psdId: Long,
+        psdId: UUID,
         request: StockConsumptionRequest,
     ): List<StockDocumentDetail> {
         return request.items.map {
@@ -115,7 +116,7 @@ class StockConsumptionService(
         }
     }
 
-    override fun getByIdDetail(id: Long): Any {
+    override fun getByIdDetail(id: UUID): Any {
         return super.getByIdDetail(id)
     }
 }
