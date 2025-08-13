@@ -90,7 +90,7 @@ interface LisSpecimenRepository : JpaRepository<Specimen, Long> {
     )
     fun findSpecimenReception(sid: String): Optional<SpecimenReceptionResponse>
 
-    fun findBySidAndIsDeletedFalseAndIsActiveTrue(sid: String): Optional<Specimen>
+    fun findBySid(sid: String): Optional<Specimen>
 
     @Query(
         """

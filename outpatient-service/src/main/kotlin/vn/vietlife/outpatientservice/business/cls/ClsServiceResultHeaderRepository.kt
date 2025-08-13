@@ -9,5 +9,6 @@ import java.util.*
 interface ClsServiceResultHeaderRepository : JpaRepository<ServiceResultHeader, Long> {
 
     fun findFirstByRegisterOrderNumber(registerOrderNumber: String): Optional<ServiceResultHeader>
+    fun findFirstByRegisterOrderId(registerOrderId: Long): Optional<ServiceResultHeader>
     fun findAllByRegisterOrderId(registerOrderId: Long): List<ServiceResultHeader>
 }
