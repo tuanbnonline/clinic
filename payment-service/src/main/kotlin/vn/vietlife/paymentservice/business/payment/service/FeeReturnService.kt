@@ -28,7 +28,7 @@ class FeeReturnService(
     fun saveFeeReturn(dto: FeeReturnRequest?): HmsFeeReturn {
         try {
             val siteCode = "RT.AA"
-            val tableName = "hms_fee_return"
+            val tableName = "fee_return"
             val code = hmsFeeGenerateSeqService.generateCodeByTableName(siteCode, tableName)
             val hmsFeeReturn = HmsFeeReturn().apply {
                 id = null

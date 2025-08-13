@@ -61,7 +61,7 @@ interface SurveyResponseRepository : JpaRepository<SurveyResponse, UUID> {
             sr.submitted_at AS submittedAt
         FROM system.sys_survey_response sr
             LEFT JOIN system.sys_survey s on s.id = sr.survey_id
-            LEFT JOIN hms.his_patient p ON p.id = sr.patient_id
+            LEFT JOIN hms.patient p ON p.id = sr.patient_id
         WHERE sr.patient_id = :patientId
     """, nativeQuery = true
     )
@@ -87,7 +87,7 @@ interface SurveyResponseRepository : JpaRepository<SurveyResponse, UUID> {
             sr.submitted_at AS submittedAt
         FROM system.sys_survey_response sr
             LEFT JOIN system.sys_survey s on s.id = sr.survey_id
-            LEFT JOIN hms.his_patient p ON p.id = sr.patient_id
+            LEFT JOIN hms.patient p ON p.id = sr.patient_id
         WHERE sr.is_confirmed = false AND sr.patient_id IS NULL
     """, nativeQuery = true
     )
@@ -113,7 +113,7 @@ interface SurveyResponseRepository : JpaRepository<SurveyResponse, UUID> {
             sr.submitted_at AS submittedAt
         FROM system.sys_survey_response sr
             LEFT JOIN system.sys_survey s on s.id = sr.survey_id
-            LEFT JOIN hms.his_patient p ON p.id = sr.patient_id
+            LEFT JOIN hms.patient p ON p.id = sr.patient_id
         WHERE sr.register_id = :registerId AND sr.exam_id = :examId AND sr.patient_id = :patientId 
     """, nativeQuery = true
     )

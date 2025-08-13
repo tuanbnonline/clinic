@@ -41,7 +41,7 @@ class SeqGenerateTableService(
     }
 
     fun getByTableRegisterOrder(): SeqGenerateTableEntity {
-        return getByTableName("hms_register_order")
+        return getByTableName("register_order")
     }
 
 

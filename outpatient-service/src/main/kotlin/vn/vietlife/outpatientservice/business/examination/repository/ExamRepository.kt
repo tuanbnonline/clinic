@@ -37,9 +37,9 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID> {
                     gender.name AS patientGenderName,
                     p.year_of_birth AS patientAge,
                     p.date_of_birth AS patientBirth
-            FROM hms.his_exam e
-                     LEFT JOIN hms.his_register r ON r.id = e.register_id
-                     LEFT JOIN hms.his_patient p ON p.id = r.patient_id
+            FROM hms.exam e
+                     LEFT JOIN hms.register r ON r.id = e.register_id
+                     LEFT JOIN hms.patient p ON p.id = r.patient_id
                      LEFT JOIN system.sys_category gender ON p.gender = gender.id
             WHERE r.code = :registerCode
         """, nativeQuery = true
@@ -73,9 +73,9 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID> {
                    ''              AS doctorName,
                    r.created_at     AS createdAt,
                    r.register_type AS registerType
-            FROM hms.his_exam e
-                     LEFT JOIN hms.his_register r ON e.register_id = r.id
-                     LEFT JOIN hms.his_patient p ON r.patient_id = p.id
+            FROM hms.exam e
+                     LEFT JOIN hms.register r ON e.register_id = r.id
+                     LEFT JOIN hms.patient p ON r.patient_id = p.id
                      LEFT JOIN system.sys_category gender ON p.gender = gender.id
                      LEFT JOIN system.sys_category priority ON r.priority_type = priority.id
                      LEFT JOIN system.sys_service s ON e.service_id = s.id
@@ -101,16 +101,16 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID> {
                ep.id                          AS prescriptionId,
                ep.code                        AS prescriptionCode,
                (SELECT STRING_AGG(ei.icd_code, ', ')
-                FROM hms.his_exam_icd ei
+                FROM hms.exam_icd ei
                 WHERE ei.exam_id = e.id
                   AND ei.type = :examIcdType) AS icdCodes,
                e.exam_status                  AS examStatus,
                e.finished_at                  AS finishedAt
-        FROM hms.his_register r
-                 LEFT JOIN hms.his_exam e ON e.register_id = r.id AND e.patient_id = r.patient_id
+        FROM hms.register r
+                 LEFT JOIN hms.exam e ON e.register_id = r.id AND e.patient_id = r.patient_id
                  LEFT JOIN system.sys_category c ON c.id = r.request_type AND c.is_deleted = false AND c.is_active = true
                  LEFT JOIN system.sys_site s ON s.id = r.site_id AND s.is_deleted = false AND s.is_active = true
-                 LEFT JOIN hms.his_exam_prescription ep ON ep.exam_id = e.id
+                 LEFT JOIN hms.exam_prescription ep ON ep.exam_id = e.id
         WHERE r.patient_id = :patientId
         ORDER BY
           split_part(e.exam_number, '-', 1) DESC ,
@@ -150,9 +150,9 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID> {
                e.exam_date                              AS examDate,
                en.note                                  AS note,
                en.status                                AS nursingStatus
-        FROM hms.his_exam e
-                 JOIN hms.his_register r ON e.register_id = r.id
-                 JOIN hms.his_patient p ON e.patient_id = p.id AND p.is_deleted = false AND p.is_active = true
+        FROM hms.exam e
+                 JOIN hms.register r ON e.register_id = r.id
+                 JOIN hms.patient p ON e.patient_id = p.id AND p.is_deleted = false AND p.is_active = true
                  LEFT JOIN system.sys_category gender
                            on p.gender = gender.id and gender.is_active = true and gender.is_deleted = false
                  LEFT JOIN system.sys_category registerType
@@ -160,9 +160,9 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID> {
                               registerType.is_deleted = false
                  LEFT JOIN system.sys_department d ON e.dept_id = d.id AND d.is_deleted = false AND d.is_active = true
                  LEFT JOIN system.sys_service s ON e.service_id = s.id AND s.is_deleted = false AND s.is_active = true
-                 LEFT JOIN hms.his_exam_icd ei ON e.id = ei.exam_id AND ei.type = :examIdcType AND ei.is_primary = true
+                 LEFT JOIN hms.exam_icd ei ON e.id = ei.exam_id AND ei.type = :examIdcType AND ei.is_primary = true
                  LEFT JOIN system.sys_employee emp ON e.doctor_id = emp.id AND emp.is_deleted = false AND emp.is_active = true
-                 JOIN hms.his_exam_nursing en ON e.id = en.exam_id
+                 JOIN hms.exam_nursing en ON e.id = en.exam_id
                  LEFT JOIN system.sys_category level ON en.level = level.id and level.is_active = true and level.is_deleted = false
         WHERE p.code ILIKE :#{#searchModel.pid}
           AND r.code ILIKE :#{#searchModel.registerCode}

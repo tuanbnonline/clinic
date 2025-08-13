@@ -4,7 +4,7 @@ import vn.vietlife.utils.audit.BaseEntity
 import java.util.*
 
 //@Entity
-//@Table(name = "hms_survey_answer")
+//@Table(name = "survey_answer")
 class SurveyAnswerEntity(
     var surveyResponseId: UUID? = null,
     var questionId: UUID? = null,

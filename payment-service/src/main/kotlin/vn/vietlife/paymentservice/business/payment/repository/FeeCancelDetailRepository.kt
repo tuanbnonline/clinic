@@ -24,11 +24,11 @@ interface FeeCancelDetailRepository : JpaRepository<HmsFeeCancelDetail, UUID> {
        fc.fee_cancel_reason AS feeCancelReason,
        sc.name              AS serviceName,
        fc.note              AS note
-FROM hms.hms_fee_cancel_detail fcd
+FROM hms.fee_cancel_detail fcd
          LEFT JOIN
-     hms.hms_fee_cancel fc ON fcd.cancel_id = fc.id
+     hms.fee_cancel fc ON fcd.cancel_id = fc.id
          LEFT JOIN
-     hms.hms_fee f ON fc.fee_cancel_ref = f.id
+     hms.fee f ON fc.fee_cancel_ref = f.id
          LEFT JOIN
      system.sys_employee se1 ON fc.employee_id = se1.id
          LEFT JOIN

@@ -20,7 +20,7 @@ interface PatientRelativesRepository : JpaRepository<PatientRelativesEntity, UUI
         select  pr.*,
                 gender.name as genderName,
                 relation.name as relationName
-        from his_patient_relatives pr
+        from patient_relatives pr
             left join system.sys_category gender on pr.gender = gender.id and gender.is_active = true and gender.is_deleted = false
             left join system.sys_category relation on pr.relation = relation.id and relation.is_active = true and relation.is_deleted = false
         where pr.is_active = true and pr.is_deleted = false

@@ -10,7 +10,7 @@ import java.util.*
 
 @Entity
 @Immutable
-@Table(name = "his_patient", schema = "hms")
+@Table(name = "patient", schema = "hms")
 class HisPatient(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

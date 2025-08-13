@@ -19,7 +19,7 @@ enum class SpecimenTestStatus {
 
 @Entity
 //@Immutable
-@Table(name = "cls_specimen_test", schema = "hms")
+@Table(name = "specimen_test", schema = "hms")
 class SpecimenTest(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

@@ -48,17 +48,17 @@ class RadiologyServiceResultJDBCTemplate(
             scr.name AS requestTypeName,
             ssd.id AS deptService,
             ssd.name AS deptServiceName
-        FROM hms.cls_radiology_service_result hrsr
-                 LEFT JOIN hms.cls_service_result_header hsrh ON hsrh.id=hrsr.result_header_id AND hsrh.is_deleted = FALSE AND hsrh.is_active = TRUE
-                 LEFT JOIN hms.his_register_service hrs ON hrs.id=hrsr.register_service_id AND hrs.is_deleted = FALSE AND hrs.is_active = TRUE
+        FROM hms.radiology_service_result hrsr
+                 LEFT JOIN hms.service_result_header hsrh ON hsrh.id=hrsr.result_header_id AND hsrh.is_deleted = FALSE AND hsrh.is_active = TRUE
+                 LEFT JOIN hms.register_service hrs ON hrs.id=hrsr.register_service_id AND hrs.is_deleted = FALSE AND hrs.is_active = TRUE
                  LEFT JOIN system.sys_service ss ON ss.id=hrs.service_id AND ss.is_deleted = FALSE AND ss.is_active = TRUE
                  LEFT JOIN system.sys_service_group ssg ON ssg.id=ss.service_group_id AND ssg.is_deleted = FALSE AND ssg.is_active = TRUE
                  LEFT JOIN system.sys_category ssgt ON ssgt.id=ssg.type_id AND ssgt.is_deleted = FALSE AND ssgt.is_active = TRUE
-                 LEFT JOIN hms.hms_register_order hro ON hro.id=hrs.register_order_id AND hro.is_deleted = FALSE AND hro.is_active = TRUE
+                 LEFT JOIN hms.register_order hro ON hro.id=hrs.register_order_id AND hro.is_deleted = FALSE AND hro.is_active = TRUE
                  LEFT JOIN system.sys_employee seo ON seo.id=hro.user_order AND seo.is_deleted = FALSE AND seo.is_active = TRUE
-                 LEFT JOIN hms.his_register hr ON hr.id=hrs.register_id AND hr.is_deleted = FALSE AND hr.is_active = TRUE
+                 LEFT JOIN hms.register hr ON hr.id=hrs.register_id AND hr.is_deleted = FALSE AND hr.is_active = TRUE
                  LEFT JOIN system.sys_category scr ON scr.id=hr.request_type AND scr.is_deleted =FALSE AND scr.is_active = TRUE
-                 LEFT JOIN hms.his_patient hp ON hp.id=hro.patient_id AND hp.is_deleted = FALSE AND hp.is_active = TRUE
+                 LEFT JOIN hms.patient hp ON hp.id=hro.patient_id AND hp.is_deleted = FALSE AND hp.is_active = TRUE
                  LEFT JOIN system.sys_category scg ON scg.id=hp.gender AND scg.is_deleted =FALSE AND scg.is_active = TRUE
                  LEFT JOIN system.sys_department sd ON sd.id=hro.dept_order AND sd.is_deleted = FALSE AND sd.is_active = TRUE
                  LEFT JOIN system.sys_service_dept ssd ON ssd.id=hrs.dept_service AND ssd.is_deleted = FALSE AND ssd.is_active = TRUE
@@ -103,15 +103,15 @@ interface RadiologyServiceResultRepository : JpaRepository<RadiologyServiceResul
             scr.name AS requestTypeName,
             ssd.id AS deptService,
             ssd.name AS deptServiceName
-        FROM hms.cls_radiology_service_result hrsr
-                 LEFT JOIN hms.his_register_service hrs ON hrs.id=hrsr.register_service_id AND hrs.is_deleted = FALSE AND hrs.is_active = TRUE
+        FROM hms.radiology_service_result hrsr
+                 LEFT JOIN hms.register_service hrs ON hrs.id=hrsr.register_service_id AND hrs.is_deleted = FALSE AND hrs.is_active = TRUE
                  LEFT JOIN system.sys_service ss ON ss.id=hrs.service_id AND ss.is_deleted = FALSE AND ss.is_active = TRUE
                  LEFT JOIN system.sys_service_group ssg ON ssg.id=ss.service_group_id AND ssg.is_deleted = FALSE AND ssg.is_active = TRUE
                  LEFT JOIN system.sys_category ssgt ON ssgt.id=ssg.type_id AND ssgt.is_deleted = FALSE AND ssgt.is_active = TRUE
-                 LEFT JOIN hms.hms_register_order hro ON hro.id=hrs.register_order_id AND hro.is_deleted = FALSE AND hro.is_active = TRUE
-                 LEFT JOIN hms.his_register hr ON hr.id=hrs.register_id AND hr.is_deleted = FALSE AND hr.is_active = TRUE
+                 LEFT JOIN hms.register_order hro ON hro.id=hrs.register_order_id AND hro.is_deleted = FALSE AND hro.is_active = TRUE
+                 LEFT JOIN hms.register hr ON hr.id=hrs.register_id AND hr.is_deleted = FALSE AND hr.is_active = TRUE
                  LEFT JOIN system.sys_category scr ON scr.id=hr.request_type AND scr.is_deleted =FALSE AND scr.is_active = TRUE
-                 LEFT JOIN hms.his_patient hp ON hp.id=hro.patient_id AND hp.is_deleted = FALSE AND hp.is_active = TRUE
+                 LEFT JOIN hms.patient hp ON hp.id=hro.patient_id AND hp.is_deleted = FALSE AND hp.is_active = TRUE
                  LEFT JOIN system.sys_category scg ON scg.id=hp.gender AND scg.is_deleted =FALSE AND scg.is_active = TRUE
                  LEFT JOIN system.sys_department sd ON sd.id=hro.dept_order AND sd.is_deleted = FALSE AND sd.is_active = TRUE
                  LEFT JOIN system.sys_service_dept ssd ON ssd.id=hrs.dept_service AND ssd.is_deleted = FALSE AND ssd.is_active = TRUE
@@ -164,16 +164,16 @@ interface RadiologyServiceResultRepository : JpaRepository<RadiologyServiceResul
             scr.name AS requestTypeName,
             ssd.id AS deptService,
             ssd.name AS deptServiceName
-        FROM hms.cls_radiology_service_result hrsr
-                 LEFT JOIN hms.cls_service_result_header hsrh ON hsrh.id=hrsr.result_header_id AND hsrh.is_deleted = FALSE AND hsrh.is_active = TRUE
-                 LEFT JOIN hms.his_register_service hrs ON hrs.id=hrsr.register_service_id AND hrs.is_deleted = FALSE AND hrs.is_active = TRUE
+        FROM hms.radiology_service_result hrsr
+                 LEFT JOIN hms.service_result_header hsrh ON hsrh.id=hrsr.result_header_id AND hsrh.is_deleted = FALSE AND hsrh.is_active = TRUE
+                 LEFT JOIN hms.register_service hrs ON hrs.id=hrsr.register_service_id AND hrs.is_deleted = FALSE AND hrs.is_active = TRUE
                  LEFT JOIN system.sys_service ss ON ss.id=hrs.service_id AND ss.is_deleted = FALSE AND ss.is_active = TRUE
                  LEFT JOIN system.sys_service_group ssg ON ssg.id=ss.service_group_id AND ssg.is_deleted = FALSE AND ssg.is_active = TRUE
                  LEFT JOIN system.sys_category ssgt ON ssgt.id=ssg.type_id AND ssgt.is_deleted = FALSE AND ssgt.is_active = TRUE
-                 LEFT JOIN hms.hms_register_order hro ON hro.id=hrs.register_order_id AND hro.is_deleted = FALSE AND hro.is_active = TRUE
-                 LEFT JOIN hms.his_register hr ON hr.id=hrs.register_id AND hr.is_deleted = FALSE AND hr.is_active = TRUE
+                 LEFT JOIN hms.register_order hro ON hro.id=hrs.register_order_id AND hro.is_deleted = FALSE AND hro.is_active = TRUE
+                 LEFT JOIN hms.register hr ON hr.id=hrs.register_id AND hr.is_deleted = FALSE AND hr.is_active = TRUE
                  LEFT JOIN system.sys_category scr ON scr.id=hr.request_type AND scr.is_deleted =FALSE AND scr.is_active = TRUE
-                 LEFT JOIN hms.his_patient hp ON hp.id=hro.patient_id AND hp.is_deleted = FALSE AND hp.is_active = TRUE
+                 LEFT JOIN hms.patient hp ON hp.id=hro.patient_id AND hp.is_deleted = FALSE AND hp.is_active = TRUE
                  LEFT JOIN system.sys_category scg ON scg.id=hp.gender AND scg.is_deleted =FALSE AND scg.is_active = TRUE
                  LEFT JOIN system.sys_department sd ON sd.id=hro.dept_order AND sd.is_deleted = FALSE AND sd.is_active = TRUE
                  LEFT JOIN system.sys_service_dept ssd ON ssd.id=hrs.dept_service AND ssd.is_deleted = FALSE AND ssd.is_active = TRUE

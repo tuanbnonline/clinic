@@ -13,7 +13,7 @@ import java.time.LocalDateTime
 import java.util.*
 
 @Entity
-@Table(name = "his_exam")
+@Table(name = "exam")
 data class ExamEntity(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

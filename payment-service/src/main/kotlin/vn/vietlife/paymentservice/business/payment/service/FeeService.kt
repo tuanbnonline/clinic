@@ -57,7 +57,7 @@ class FeeService(
     fun saveFee(request: FeeRequest?): Long {
         try {
             val siteCode = "PT.AA"
-            val tableName = "hms_fee"
+            val tableName = "fee"
             val code = hmsFeeGenerateSeqService.generateCodeByTableNameAndDate(siteCode, tableName)
             if (request != null) {
                 val register = request.feeModel?.registerId?.let { feeRepository.findRegisterById(it) }
@@ -274,7 +274,7 @@ class FeeService(
     fun saveFeeByCombo(request: FeeRequest?): Long {
         try {
             val siteCode = "PT.AA"
-            val tableName = "hms_fee"
+            val tableName = "fee"
             val code = hmsFeeGenerateSeqService.generateCodeByTableNameAndDate(siteCode, tableName)
             if (request != null) {
                 val serviceComboCustomerId = request.lstServiceModel?.get(0)?.serviceId

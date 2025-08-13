@@ -18,7 +18,7 @@ interface HisPatientRepository : JpaRepository<HisPatient, UUID> {
         SELECT 
             c.code AS gender,
             year_of_birth AS yearOfBirth
-        FROM hms.his_patient p
+        FROM hms.patient p
         JOIN system.sys_category c ON p.gender=c.id
         WHERE p.id=:id
     """, nativeQuery = true

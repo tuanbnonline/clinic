@@ -6,7 +6,7 @@ import java.math.BigDecimal
 import java.util.*
 
 @Entity
-@Table(name = "hms_fee_cancel_detail")
+@Table(name = "fee_cancel_detail")
 class HmsFeeCancelDetail(
 
     var cancelId: UUID? = null,

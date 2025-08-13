@@ -24,7 +24,7 @@ class FeeAdvanceService(
     fun createFeeAdvance(dto: FeeAdvanceRequestDTO?): HmsFeeAdvance {
         try {
             val siteCode = "PA.AA"
-            val tableName = "hms_fee_advance"
+            val tableName = "fee_advance"
             val code = hmsFeeGenerateSeqService.generateCodeByTableName(siteCode, tableName)
             val feeAdvance = HmsFeeAdvance().apply {
                 id = null

@@ -25,7 +25,7 @@ class FeeExpenseService(
     fun saveFeeExpense(dto: FeeExpenseRequest?): HmsFeeExpense {
         try {
             val siteCode = "PE.AA"
-            val tableName = "hms_fee_expense"
+            val tableName = "fee_expense"
             val codeRender = hmsFeeGenerateSeqService.generateCodeByTableName(siteCode, tableName)
             val hmsFeeExpense = HmsFeeExpense().apply {
                 id = null

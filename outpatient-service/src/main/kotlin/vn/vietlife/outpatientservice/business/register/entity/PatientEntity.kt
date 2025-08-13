@@ -12,7 +12,7 @@ import java.time.LocalDateTime
 import java.util.*
 
 @Entity
-@Table(name = "his_patient")
+@Table(name = "patient")
 data class PatientEntity(
 
     @Id

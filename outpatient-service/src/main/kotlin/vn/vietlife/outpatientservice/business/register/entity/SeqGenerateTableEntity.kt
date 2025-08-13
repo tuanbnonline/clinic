@@ -8,7 +8,7 @@ import jakarta.persistence.Table
 import java.util.*
 
 @Entity
-@Table(name = "his_seq_generate_table")
+@Table(name = "seq_generate_table")
 class SeqGenerateTableEntity(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

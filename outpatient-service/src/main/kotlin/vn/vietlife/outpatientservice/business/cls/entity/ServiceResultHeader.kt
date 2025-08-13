@@ -17,7 +17,7 @@ import java.util.*
 
 
 @Entity
-@Table(name = "cls_service_result_header")
+@Table(name = "service_result_header")
 @SQLRestriction("is_deleted = FALSE AND is_active = TRUE")
 class ServiceResultHeader(
     @Id

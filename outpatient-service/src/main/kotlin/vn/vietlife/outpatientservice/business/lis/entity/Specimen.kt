@@ -18,7 +18,7 @@ enum class SpecimenStatus {
 
 @Entity
 //@Immutable
-@Table(name = "cls_specimen")
+@Table(name = "specimen")
 @SQLRestriction("is_deleted = FALSE AND is_active = TRUE")
 class Specimen(
     @Id

@@ -26,7 +26,7 @@ interface FeeCashOtherRepository : JpaRepository<HmsFeeCashOther, UUID> {
        se.full_name  AS employee,
        fo.date       AS date
 
-FROM hms.hms_fee_cash_other fo
+FROM hms.fee_cash_other fo
          LEFT JOIN
      system.sys_employee se ON fo.employee = se.id
 WHERE fo.is_active = TRUE

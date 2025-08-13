@@ -31,7 +31,7 @@ class FeeCancelService(
 
             val fee = feeService.cancelFee(dto?.feeNumber)
             val siteCode = "PC.AA"
-            val tableName = "hms_fee_cancel"
+            val tableName = "fee_cancel"
             val code = hmsFeeGenerateSeqService.generateCodeByTableName(siteCode, tableName)
             val feeCancel = HmsFeeCancel().apply {
                 id = null

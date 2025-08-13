@@ -10,7 +10,7 @@ import vn.vietlife.utils.audit.SoftDeletableEntity
 import java.util.*
 
 @Entity
-@Table(name = "cls_service_result_attachment")
+@Table(name = "service_result_attachment")
 @SQLRestriction("is_deleted = FALSE AND is_active = TRUE")
 class ServiceResultAttachment : SoftDeletableEntity() {
     @Id

@@ -15,7 +15,7 @@ import java.util.*
 
 @Entity
 //@Immutable
-@Table(name = "cls_service_test_result", schema = "hms")
+@Table(name = "service_test_result", schema = "hms")
 class ClsServiceResultTest(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

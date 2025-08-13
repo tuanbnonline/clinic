@@ -46,7 +46,7 @@ class JpaUtils(
         val sql =
             """
                 select seq.current_seq
-                from hms.his_seq_generate_table seq 
+                from hms.seq_generate_table seq 
                 where seq.table_name = :tableName
             """
                 .trimIndent()
@@ -58,7 +58,7 @@ class JpaUtils(
 
     fun increaseSeqByTableName(tableName: String, increment: Long = 1L): Int {
         val sql = """
-        update hms.his_seq_generate_table
+        update hms.seq_generate_table
         set current_seq = current_seq + :increment
         where table_name = :tableName
     """.trimIndent()

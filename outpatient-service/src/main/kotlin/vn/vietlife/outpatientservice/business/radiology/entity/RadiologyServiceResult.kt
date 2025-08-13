@@ -14,7 +14,7 @@ import java.time.LocalDateTime
 import java.util.*
 
 @Entity
-@Table(name = "cls_radiology_service_result")
+@Table(name = "radiology_service_result")
 @SQLRestriction("is_deleted = FALSE AND is_active = TRUE")
 class RadiologyServiceResult(
     @Id

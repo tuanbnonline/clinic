@@ -7,7 +7,7 @@ import org.hibernate.annotations.SQLRestriction
 import vn.vietlife.outpatientservice.business.lis.entity.ServiceTestResult
 
 @Entity
-@Table(name = "cls_micro_observation_service_test_result")
+@Table(name = "micro_observation_service_test_result")
 @SQLRestriction("is_deleted = FALSE AND is_active = TRUE")
 //XNVS Nuoi Cay/ DInh Danh
 class MicroObservationServiceTestResult(

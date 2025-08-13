@@ -9,7 +9,7 @@ import java.time.LocalDate
 import java.util.*
 
 @Entity
-@Table(name = "hms_fee_generate_seq")
+@Table(name = "fee_generate_seq")
 class HmsFeeGenerateSeq(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

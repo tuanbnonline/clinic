@@ -8,7 +8,7 @@ import java.time.LocalDateTime
 import java.util.*
 
 @Entity
-@Table(name = "hms_fee")
+@Table(name = "fee")
 class Fee(
 
     var feeType: FeeType? = null,

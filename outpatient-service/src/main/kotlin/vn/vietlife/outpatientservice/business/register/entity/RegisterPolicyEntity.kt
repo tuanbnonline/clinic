@@ -11,7 +11,7 @@ import java.time.LocalDate
 import java.util.*
 
 @Entity
-@Table(name = "hms_register_policy")
+@Table(name = "register_policy")
 @ErrorCode("HRP")
 class RegisterPolicyEntity(
     @Id

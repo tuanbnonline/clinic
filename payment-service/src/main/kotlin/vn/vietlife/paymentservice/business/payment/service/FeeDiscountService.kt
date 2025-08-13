@@ -40,7 +40,7 @@ class FeeDiscountService(
     fun createFeeDiscount(dto: FeeDiscountRequestDTO?): HmsFeeDiscount {
         try {
             val siteCode = "PD.AA"
-            val tableName = "hms_fee_discount"
+            val tableName = "fee_discount"
             val code = hmsFeeGenerateSeqService.generateCodeByTableName(siteCode, tableName)
             val totalAmount =
                 feeDiscountRepository.getTotalAmountByRegisterIdAndPatientId(dto?.registerId, dto?.patientId)
@@ -113,7 +113,7 @@ class FeeDiscountService(
     fun saveLstFeeDiscount(request: DiscountRequest?): Long {
         try {
             val siteCode = "PD.AA"
-            val tableName = "hms_fee_discount"
+            val tableName = "fee_discount"
             val code = hmsFeeGenerateSeqService.generateCodeByTableName(siteCode, tableName)
             if (request != null) {
                 val feeDiscount = HmsFeeDiscount().apply {
@@ -175,7 +175,7 @@ class FeeDiscountService(
 //    fun saveLstFeeDiscount(lstDTO: List<RegisterServiceRequestDTO>?): Long {
 //        try {
 //            val siteCode = "PD.AA"
-//            val tableName = "hms_fee_discount"
+//            val tableName = "fee_discount"
 //            val code = hmsFeeGenerateSeqService.generateCodeByTableName(siteCode, tableName)
 //            if (!lstDTO.isNullOrEmpty()) {
 //                val feeDiscountList = lstDTO.map { dto ->

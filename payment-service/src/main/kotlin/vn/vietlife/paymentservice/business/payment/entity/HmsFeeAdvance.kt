@@ -7,7 +7,7 @@ import java.time.LocalDateTime
 import java.util.*
 
 @Entity
-@Table(name = "hms_fee_advance")
+@Table(name = "fee_advance")
 class HmsFeeAdvance(
 
     var advanceNo: String? = null,

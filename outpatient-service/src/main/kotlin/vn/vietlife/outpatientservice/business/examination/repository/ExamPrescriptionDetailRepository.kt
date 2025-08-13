@@ -29,7 +29,7 @@ interface ExamPrescriptionDetailRepository : JpaRepository<ExamPrescriptionDetai
                epd.route_id            AS routeId,
                epd.guide_use_text      AS guideUseText,
                epd.note                AS note
-        FROM hms.his_exam_prescription_detail epd
+        FROM hms.exam_prescription_detail epd
                  LEFT JOIN system.sys_pharma p ON epd.item_id = p.id AND p.is_deleted = false AND p.is_active = true
                  LEFT JOIN system.sys_category us ON epd.unit_use = us.id AND us.is_deleted = false AND us.is_active = true
                  LEFT JOIN system.sys_category pt ON epd.price_type = pt.id AND pt.is_deleted = false AND pt.is_active = true
@@ -55,7 +55,7 @@ interface ExamPrescriptionDetailRepository : JpaRepository<ExamPrescriptionDetai
                epd.price           AS price,
                epd.total_amount    AS totalAmount,
                epd.is_free         AS isFree
-        FROM hms.his_exam_prescription_detail epd
+        FROM hms.exam_prescription_detail epd
                  LEFT JOIN system.sys_pharma p ON epd.item_id = p.id AND p.is_deleted = false AND p.is_active = true
                  LEFT JOIN system.sys_category us ON epd.unit_use = us.id AND us.is_deleted = false AND us.is_active = true
         WHERE epd.prescription_id = :prescriptionId

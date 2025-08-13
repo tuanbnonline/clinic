@@ -30,9 +30,9 @@ interface ExamPrescriptionRepository : JpaRepository<ExamPrescriptionEntity, UUI
                psd.created_at         AS dispensingDate,
                psd.delivery_person_id AS dispenserId,
                psd.delivery_person    AS dispenserName
-        FROM hms.his_exam_prescription ep
-                 LEFT JOIN hms.his_exam e ON e.id = ep.exam_id
-                 LEFT JOIN hms.his_register r ON r.id = e.register_id
+        FROM hms.exam_prescription ep
+                 LEFT JOIN hms.exam e ON e.id = ep.exam_id
+                 LEFT JOIN hms.register r ON r.id = e.register_id
                  LEFT JOIN system.sys_employee emp ON emp.id = e.doctor_id
                  LEFT JOIN hms.pharma_document_pres pds ON pds.prescription_id = ep.id AND pds.register_id = r.id
                  LEFT JOIN hms.pharma_stock_document psd ON psd.id = pds.psd_id
@@ -67,9 +67,9 @@ interface ExamPrescriptionRepository : JpaRepository<ExamPrescriptionEntity, UUI
                psd.created_at         AS dispensingDate,
                psd.delivery_person_id AS dispenserId,
                psd.delivery_person    AS dispenserName
-        FROM hms.his_exam_prescription ep
-                 LEFT JOIN hms.his_exam e ON e.id = ep.exam_id
-                 LEFT JOIN hms.his_register r ON r.id = e.register_id
+        FROM hms.exam_prescription ep
+                 LEFT JOIN hms.exam e ON e.id = ep.exam_id
+                 LEFT JOIN hms.register r ON r.id = e.register_id
                  LEFT JOIN system.sys_employee emp ON emp.id = e.doctor_id
                  LEFT JOIN hms.pharma_document_pres pds ON pds.prescription_id = ep.id AND pds.register_id = r.id
                  LEFT JOIN hms.pharma_stock_document psd ON psd.id = pds.psd_id

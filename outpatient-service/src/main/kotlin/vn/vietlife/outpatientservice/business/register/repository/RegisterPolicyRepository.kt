@@ -20,7 +20,7 @@ interface RegisterPolicyRepository : JpaRepository<RegisterPolicyEntity, UUID> {
                         when rp.member_card_id is not null then ms.serial
                         else null
                     end as serial
-         from hms_register_policy rp
+         from register_policy rp
             left join voucher_serial vs on rp.voucher_id = vs.id
             left join membership_serial ms on rp.member_card_id = ms.id
          where rp.register_id = :registerId
@@ -41,7 +41,7 @@ interface RegisterPolicyRepository : JpaRepository<RegisterPolicyEntity, UUID> {
             vs.valid_from as validFrom,
             vs.valid_to as validTo,
             vs.used as used
-        from hms_register_policy rp
+        from register_policy rp
             left join voucher_serial vs on rp.voucher_id = vs.id
             left join voucher v on vs.voucher_id = v.id
             left join system.sys_category voucherType on v.type = voucherType.id and voucherType.is_active = true and voucherType.is_deleted = false
@@ -55,7 +55,7 @@ interface RegisterPolicyRepository : JpaRepository<RegisterPolicyEntity, UUID> {
         select rp.*,cardType.name as typeName,
             cs.issue_date as issueDate,
             cs.expire_date as expireDate
-        from hms_register_policy rp
+        from register_policy rp
             left join membership_serial cs on rp.member_card_id = cs.id
             left join membership_card c on cs.card_type_id = c.id
             left join system.sys_category cardType on c.type = cardType.id and cardType.is_active = true and cardType.is_deleted = false
@@ -70,7 +70,7 @@ interface RegisterPolicyRepository : JpaRepository<RegisterPolicyEntity, UUID> {
         promitionType.name as typeName,
         pp.expire_date as expireDate,
         pp.effective_date as effectiveDate
-        from hms_register_policy rp
+        from register_policy rp
             left join promotion_program pp on rp.promotion_id = pp.id and pp.is_deleted = false and pp.is_active = true
             left join system.sys_category promitionType on pp.type_id = promitionType.id and promitionType.is_active = true and promitionType.is_deleted = false
         where rp.register_id = :#{#searchModel.registerId} and rp.promotion_id is not null
@@ -83,7 +83,7 @@ interface RegisterPolicyRepository : JpaRepository<RegisterPolicyEntity, UUID> {
         select rp.*,pp.name as name,
         pp.expire_date as expireDate,
         pp.effective_date as effectiveDate
-        from hms_register_policy rp
+        from register_policy rp
             left join price_policy pp on rp.price_policy_id = pp.id and pp.is_active = true and pp.is_deleted = false
             
         where rp.register_id = :#{#searchModel.registerId} and rp.price_policy_id is not null

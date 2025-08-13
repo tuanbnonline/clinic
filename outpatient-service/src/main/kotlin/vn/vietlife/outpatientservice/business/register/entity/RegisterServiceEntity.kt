@@ -12,7 +12,7 @@ import java.math.BigDecimal
 import java.util.*
 
 @Entity
-@Table(name = "his_register_service")
+@Table(name = "register_service")
 @ErrorCode("HRS")
 class RegisterServiceEntity(
     @Id

@@ -9,7 +9,7 @@ import vn.vietlife.utils.audit.BaseEntity
 import java.util.*
 
 @Entity
-@Table(name = "hms_vital_sign")
+@Table(name = "vital_sign")
 data class VitalSignEntity(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

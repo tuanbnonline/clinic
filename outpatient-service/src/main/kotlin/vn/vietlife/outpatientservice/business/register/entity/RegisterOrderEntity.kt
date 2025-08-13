@@ -13,7 +13,7 @@ import vn.vietlife.utils.audit.BaseEntity
 import java.util.*
 
 @Entity
-@Table(name = "hms_register_order")
+@Table(name = "register_order")
 class RegisterOrderEntity(
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)

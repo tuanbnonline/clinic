@@ -18,7 +18,7 @@ import java.time.LocalDateTime
 import java.util.*
 
 @Entity
-@Table(name = "his_exam_prescription")
+@Table(name = "exam_prescription")
 data class ExamPrescriptionEntity(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
