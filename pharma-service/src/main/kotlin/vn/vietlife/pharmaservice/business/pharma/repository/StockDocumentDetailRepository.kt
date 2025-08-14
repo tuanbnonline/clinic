@@ -44,7 +44,7 @@ interface StockDocumentDetailRepository : JpaRepository<StockDocumentDetail, UUI
             psdd.description as description,
             psdd.is_active as isActive,
             psdd.is_deleted as isDeleted
-        from pharma_stock_document_detail psdd
+        from hms.pharma_stock_document_detail psdd
                  left join system.sys_pharma pharma
                            on psdd.pharma_id = pharma.id and pharma.is_active = true and pharma.is_deleted = false
                  left join system.sys_category c on psdd.unit_id = c.id and c.is_active = true and c.is_deleted = false
