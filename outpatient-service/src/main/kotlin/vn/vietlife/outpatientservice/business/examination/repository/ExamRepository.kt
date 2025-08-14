@@ -48,31 +48,31 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID> {
 
     @Query(
         """
-            SELECT r.id            AS registerId,
-                   r.code          AS registerCode,
-                   p.id            AS patientId,
-                   p.code          AS pid,
-                   p.full_name     AS fullName,
-                   p.gender        AS genderId,
-                   gender.name     AS genderName,
-                   p.phone_number  AS phoneNumber,
-                   p.full_address  AS address,
-                   p.date_of_birth AS dateOfBirth,
-                   p.year_of_birth AS yearOfBirth,
-                   p.id_num        AS citizenId,
-                   r.prioritize    AS priority,
-                   r.priority_type AS priorityId,
-                   priority.name   AS priorityName,
-                   ''              AS diagnosis,
-                   0               AS treatmentPlanId,
-                   ''              AS treatmentPlanName,
-                   r.status        AS examinationStatus,
-                   e.service_id    AS serviceId,
-                   s.name          AS serviceName,
-                   0               AS doctorId,
-                   ''              AS doctorName,
-                   r.created_at     AS createdAt,
-                   r.register_type AS registerType
+            SELECT r.id                    AS registerId,
+                   r.code                  AS registerCode,
+                   p.id                    AS patientId,
+                   p.code                  AS pid,
+                   p.full_name             AS fullName,
+                   p.gender                AS genderId,
+                   gender.name             AS genderName,
+                   p.phone_number          AS phoneNumber,
+                   p.full_address          AS address,
+                   p.date_of_birth         AS dateOfBirth,
+                   p.year_of_birth         AS yearOfBirth,
+                   p.id_num                AS citizenId,
+                   r.prioritize            AS priority,
+                   r.priority_type         AS priorityId,
+                   priority.name           AS priorityName,
+                   ec.definitive_diagnosis AS diagnosis,
+                   ec.treatment_plan       AS treatmentPlanId,
+                   treatmentPlan.name      AS treatmentPlanName,
+                   r.status                AS examinationStatus,
+                   e.service_id            AS serviceId,
+                   s.name                  AS serviceName,
+                   e.doctor_id             AS doctorId,
+                   emp.full_name           AS doctorName,
+                   r.created_at            AS createdAt,
+                   r.register_type         AS registerType
             FROM hms.exam e
                      LEFT JOIN hms.register r ON e.register_id = r.id
                      LEFT JOIN hms.patient p ON r.patient_id = p.id
@@ -81,11 +81,19 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID> {
                      LEFT JOIN system.sys_service s ON e.service_id = s.id
                      LEFT JOIN system.sys_service_group sg ON s.service_group_id = sg.id
                      LEFT JOIN system.sys_category groupType ON sg.type_id = groupType.id
+                     LEFT JOIN hms.fee f ON r.id = f.register_id
+                     LEFT JOIN hms.exam_conclusion ec ON e.id = ec.exam_id
+                     LEFT JOIN system.sys_category treatmentPlan ON ec.treatment_plan = treatmentPlan.id
+                     LEFT JOIN system.sys_employee emp ON e.doctor_id = emp.id AND emp.is_deleted = false AND emp.is_active = true
             WHERE groupType.code = :examinationCode
+              AND CASE
+                      WHEN r.no_fees = 1 THEN true
+                      ELSE f.fee_status = :feeStatus
+                END
             ORDER BY r.created_at DESC
     """, nativeQuery = true
     )
-    fun search(examinationCode: String): List<IOutpatientVisit>
+    fun search(examinationCode: String, feeStatus: Int): List<IOutpatientVisit>
 
     @Query(
         """

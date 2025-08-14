@@ -112,39 +112,44 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
 
     @Query(
         """
-            SELECT r.id            AS registerId,
-               r.code          AS registerCode,
-               p.id            AS patientId,
-               p.code          AS pid,
-               p.full_name     AS fullName,
-               p.gender        AS genderId,
-               gender.name     AS genderName,
-               p.phone_number  AS phoneNumber,
-               p.full_address  AS address,
-               p.date_of_birth AS dateOfBirth,
-               p.year_of_birth AS yearOfBirth,
-               p.id_num        AS citizenId,
-               r.prioritize    AS priority,
-               r.priority_type AS priorityId,
-               priority.name   AS priorityName,
-               ''              AS diagnosis,
-               0               AS treatmentPlanId,
-               ''              AS treatmentPlanName,
-               r.status        AS examinationStatus,
-               0               AS serviceId,
-               ''              AS serviceName,
-               0               AS doctorId,
-               ''              AS doctorName,
-               r.created_at     AS createdAt,
-               r.register_type AS registerType
-        FROM hms.register r
-                 LEFT JOIN hms.patient p ON r.patient_id = p.id
-                 LEFT JOIN system.sys_category gender ON p.gender = gender.id
-                 LEFT JOIN system.sys_category priority ON r.priority_type = priority.id
-        WHERE r.code = :registerCode
+            SELECT r.id                    AS registerId,
+                   r.code                  AS registerCode,
+                   p.id                    AS patientId,
+                   p.code                  AS pid,
+                   p.full_name             AS fullName,
+                   p.gender                AS genderId,
+                   gender.name             AS genderName,
+                   p.phone_number          AS phoneNumber,
+                   p.full_address          AS address,
+                   p.date_of_birth         AS dateOfBirth,
+                   p.year_of_birth         AS yearOfBirth,
+                   p.id_num                AS citizenId,
+                   r.prioritize            AS priority,
+                   r.priority_type         AS priorityId,
+                   priority.name           AS priorityName,
+                   ec.definitive_diagnosis AS diagnosis,
+                   ec.treatment_plan       AS treatmentPlanId,
+                   treatmentPlan.name      AS treatmentPlanName,
+                   r.status                AS examinationStatus,
+                   e.service_id            AS serviceId,
+                   s.name                  AS serviceName,
+                   e.doctor_id             AS doctorId,
+                   emp.full_name           AS doctorName,
+                   r.created_at            AS createdAt,
+                   r.register_type         AS registerType
+            FROM hms.register r
+                     LEFT JOIN hms.patient p ON r.patient_id = p.id
+                     LEFT JOIN system.sys_category gender ON p.gender = gender.id
+                     LEFT JOIN system.sys_category priority ON r.priority_type = priority.id
+                     LEFT JOIN hms.exam e ON r.id = e.register_id AND e.exam_doc_type = :examDocType
+                     LEFT JOIN hms.exam_conclusion ec ON e.id = ec.exam_id
+                     LEFT JOIN system.sys_category treatmentPlan ON ec.treatment_plan = treatmentPlan.id
+                     LEFT JOIN system.sys_service s ON e.service_id = s.id AND s.is_deleted = false AND s.is_active = true
+                     LEFT JOIN system.sys_employee emp ON e.doctor_id = emp.id AND emp.is_deleted = false AND emp.is_active = true
+            WHERE r.code = :registerCode
     """, nativeQuery = true
     )
-    fun findOutpatientVisitByCode(registerCode: String): IOutpatientVisit
+    fun findOutpatientVisitByCode(registerCode: String, examDocType: ExaminationDocType = ExaminationDocType.PRIMARY): IOutpatientVisit
 
     @Query(
         """
@@ -256,7 +261,7 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
         """
         with totalPayment as(
             select f.register_id as registerId, sum(coalesce(f.fee_payment,0)) as totalPay
-            from fee f 
+            from hms.fee f 
             where f.is_deleted = false and f.is_active = true
             and f.is_cancel = false and f.is_refund = false
             group by f.register_id
@@ -268,9 +273,9 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
             ec.treatment_conclusion as treatmentConclusion,
             ec.appointment_date as appointmentDate,
             tp.totalPay as totalPay
-        from register re
-            left join exam ex on re.id = ex.register_id and ex.is_deleted = false and ex.is_active = true and ex.exam_doc_type = :examDocType
-            left join exam_conclusion ec on ec.exam_id = ex.id
+        from hms.register re
+            left join hms.exam ex on re.id = ex.register_id and ex.is_deleted = false and ex.is_active = true and ex.exam_doc_type = :examDocType
+            left join hms.exam_conclusion ec on ec.exam_id = ex.id
             left join system.sys_employee doctor on ex.doctor_id = doctor.id and doctor.is_deleted = false and doctor.is_active = true 
             left join system.sys_department dept on ex.dept_id = dept.id and dept.is_deleted = false and dept.is_active = true
             left join totalPayment tp on tp.registerId = re.id 
@@ -278,7 +283,7 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
         and re.is_deleted = false and re.is_active = true
     """, countQuery = """
         select count(1)
-        from register re
+        from hms.register re
         where re.patient_id = :patientId
         and re.is_deleted = false and re.is_active = true
     """, nativeQuery = true

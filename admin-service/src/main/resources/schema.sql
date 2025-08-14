@@ -1,3 +1,5 @@
+CREATE EXTENSION IF NOT EXISTS unaccent schema public;
+
 DO
 'BEGIN
 IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = ''department_storage_type'') THEN

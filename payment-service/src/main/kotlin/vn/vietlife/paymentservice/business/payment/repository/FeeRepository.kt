@@ -565,8 +565,8 @@ WHERE scc.customer_id = :patientId
                 f.vat_number as vatNumber,
                 s.name as siteName,
                 e.full_name as empOrderName
-        from fee_detail fd 
-            join fee f on fd.fee_id = f.id and f.pid = :patientId
+        from hms.fee_detail fd 
+            join hms.fee f on fd.fee_id = f.id and f.pid = :patientId
             left join system.sys_service_combo scc on fd.fee_item_id = scc.id
             left join system.sys_site s on fd.site_id =s.id and s.is_deleted = false and s.is_active = true
             left join system.sys_employee e on fd.emp_order_id = e.id and s.is_deleted = false and s.is_active = true

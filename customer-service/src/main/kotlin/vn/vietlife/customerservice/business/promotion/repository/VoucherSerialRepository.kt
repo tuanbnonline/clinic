@@ -14,8 +14,8 @@ interface VoucherSerialRepository : JpaRepository<VoucherSerial, UUID> {
     @Query(
         """
         select vs.*
-        from voucher_serial vs
-            join Voucher v on v.id = vs.voucher_id and v.is_active = true and v.is_deleted = false and v.id = :#{#search.voucherId}
+        from hms.voucher_serial vs
+            join hms.voucher v on v.id = vs.voucher_id and v.is_active = true and v.is_deleted = false and v.id = :#{#search.voucherId}
         where (coalesce(:#{#search.keyword},null) is null 
                         or lower(vs.serial) like concat('%', lower(:#{#search.keyword}),'%') 
                         or lower(v.code) like concat('%', lower(:#{#search.keyword}),'%') 

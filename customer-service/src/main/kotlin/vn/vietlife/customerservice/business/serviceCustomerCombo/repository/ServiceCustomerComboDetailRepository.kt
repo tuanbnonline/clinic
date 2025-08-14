@@ -23,7 +23,7 @@ interface ServiceCustomerComboDetailRepository : JpaRepository<ServiceComboCusto
             s.name as serviceName,
             sg.name as serviceGroupName
         from service_combo_customer_detail sccd
-            join service_combo_customer scc on scc.id = sccd.service_combo_customer_id and scc.is_deleted = false and scc.is_active = true
+            join hms.service_combo_customer scc on scc.id = sccd.service_combo_customer_id and scc.is_deleted = false and scc.is_active = true
             left join system.sys_service s on sccd.service_id = s.id and s.is_active = true and s.is_deleted = false
             left join system.sys_service_group sg on s.service_group_id = sg.id and sg.is_active = true and sg.is_deleted = false
         where scc.id = :serviceCustomerComboId

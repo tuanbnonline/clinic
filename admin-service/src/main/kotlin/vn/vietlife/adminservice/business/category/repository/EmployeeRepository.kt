@@ -42,7 +42,7 @@ interface EmployeeRepository : ICategoryHasCodeRepository<Employee> {
         select e.*,u.id as userId
         from system.sys_employee e
             left join system.sys_category c1 on c1.id = e.hr_group_id and c1.is_active = true and c1.is_deleted = false
-            left join system.sys_user u on e.id = u.employee_id and u.status= cast(:userStatus as system.user_status) and u.is_deleted = false
+            left join system.sys_user u on e.id = u.employee_id and u.status= cast(:userStatus as system.user_status)
         where (coalesce(:#{#search.fullName},null) is null or lower(e.full_name) like concat('%',lower(:#{#search.fullName}),'%'))
         and (coalesce(:#{#search.isActive},null) is null or e.is_active=:#{#search.isActive})
         and (coalesce(:#{#search.hrGroupCode},null) is null or c1.code=:#{#search.hrGroupCode})
