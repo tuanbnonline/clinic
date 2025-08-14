@@ -47,12 +47,12 @@
 //    )
 //
 //
-//    fun findById(id: Long): LabAnalyzer {
+//    fun findById(id: UUID): LabAnalyzer {
 //        return labAnalyzerRepository.findById(id)
 //            .orElseThrow { NotFoundException("", "No lab analyzer found for id $id") }
 //    }
 //
-//    fun process(labAnalyzerId: Long, rawText: String): String? {
+//    fun process(labAnalyzerId: UUID, rawText: String): String? {
 //        val labAnalyzer = findById(labAnalyzerId)
 //        return when (labAnalyzer.codeLis) {
 //            "AU400" -> au400.appendText(labAnalyzerId, rawText)

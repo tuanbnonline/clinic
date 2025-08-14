@@ -29,7 +29,7 @@ enum class PresenceResultType {
 }
 
 //Ban Dinh Tinh
-enum class SemiQuantitativeResultType{
+enum class SemiQuantitativeResultType {
     NONE,      // (Có thể dùng khi không áp dụng bán định lượng)
     PLUS_1,    // +
     PLUS_2,    // ++

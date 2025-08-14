@@ -1,12 +1,19 @@
 package vn.vietlife.outpatientservice.business.register.controller
 
 import org.springframework.data.domain.Pageable
-import org.springframework.web.bind.annotation.*
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.PutMapping
+import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.outpatientservice.business.register.dto.request.CustomerRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.PatientSearchRequestDTO
 import vn.vietlife.outpatientservice.business.register.service.CustomerService
 import vn.vietlife.outpatientservice.business.register.service.PatientService
 import vn.vietlife.utils.payload.BaseResponse
+import java.util.*
 
 @RestController
 @RequestMapping("/api/v1/customers")
@@ -16,17 +23,17 @@ class CustomerController(
 ) {
 
     @GetMapping("/{id}")
-    fun getById(@PathVariable id: Long): BaseResponse {
+    fun getById(@PathVariable id: UUID): BaseResponse {
         return BaseResponse(patientService.findById(id))
     }
 
     @GetMapping("/{id}/detail")
-    fun getByIdDetail(@PathVariable id: Long): BaseResponse {
+    fun getByIdDetail(@PathVariable id: UUID): BaseResponse {
         return BaseResponse(customerService.findByIdDetail(id))
     }
 
     @GetMapping("/{id}/general")
-    fun getByIdGeneral(@PathVariable id: Long): BaseResponse {
+    fun getByIdGeneral(@PathVariable id: UUID): BaseResponse {
         return BaseResponse(customerService.findByIdGeneral(id))
     }
 
@@ -41,7 +48,7 @@ class CustomerController(
     }
 
     @PutMapping("/{id}")
-    fun updateCustomer(@PathVariable id: Long, @RequestBody request: CustomerRequest): BaseResponse {
+    fun updateCustomer(@PathVariable id: UUID, @RequestBody request: CustomerRequest): BaseResponse {
         return BaseResponse(customerService.updateCustomer(id, request))
     }
 }

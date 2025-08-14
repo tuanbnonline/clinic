@@ -31,6 +31,7 @@ import vn.vietlife.utils.exception.NotFoundException
 import vn.vietlife.utils.feign.AdminClient
 import vn.vietlife.utils.feign.FileClient
 import java.time.LocalDateTime
+import java.util.*
 
 @Service
 class RadiologyServiceResultService(
@@ -62,7 +63,7 @@ class RadiologyServiceResultService(
         }
     }
 
-    fun findDTOByRadiologyServiceResultId(serviceResultId: Long): RadiologyServiceResultResponse {
+    fun findDTOByRadiologyServiceResultId(serviceResultId: UUID): RadiologyServiceResultResponse {
         val dto = radiologyServiceResultJDBCTemplate.findDTOByServiceResultId(serviceResultId).orElseThrow {
             NotFoundException("serviceResultId.notFound", "serviceResultId.notFound")
         }
@@ -77,7 +78,7 @@ class RadiologyServiceResultService(
 
     @Transactional
     fun save(
-        serviceResultId: Long,
+        serviceResultId: UUID,
         param: RadiologyServiceResultRequest,
         attachFiles: List<MultipartFile>
     ): RadiologyServiceResultResponse {
@@ -154,7 +155,7 @@ class RadiologyServiceResultService(
     }
 
     @Transactional
-    fun confirm(serviceResultId: Long) {
+    fun confirm(serviceResultId: UUID) {
         val serviceResult = radiologyServiceResultRepository.findById(serviceResultId)
             .orElseThrow { NotFoundException("RadiologyServiceResult.notFound", "RadiologyServiceResult.notFound") }
         val serviceResultHeader = clsServiceResultHeaderService.findById(serviceResult.resultHeaderId!!)

@@ -2,17 +2,13 @@ package vn.vietlife.adminservice.business.category.dto.response
 
 import vn.vietlife.adminservice.business.category.entity.PharmaClass
 import java.io.Serializable
-import java.time.LocalDateTime
+import java.util.*
 
 /**
  * DTO for {@link vn.vietlife.adminservice.business.category.entity.PharmaClass}
  */
 data class PharmaClassDTO(
-    var createdAt: LocalDateTime? = null,
-    var createdBy: Long? = null,
-    var lastUpdatedAt: LocalDateTime? = null,
-    var lastUpdatedBy: Long? = null,
-    var id: Long? = null,
+    var id: UUID? = null,
     var code: String? = null,
     var name: String? = null,
     var description: String? = null,
@@ -21,10 +17,6 @@ data class PharmaClassDTO(
     var orderNum: Int? = 0
 ) : Serializable {
     constructor(pharmaClass: PharmaClass) : this(
-        createdAt = pharmaClass.createdAt,
-        createdBy = pharmaClass.createdBy,
-        lastUpdatedAt = pharmaClass.lastUpdatedAt,
-        lastUpdatedBy = pharmaClass.lastUpdatedBy,
         id = pharmaClass.id,
         code = pharmaClass.code,
         name = pharmaClass.name,

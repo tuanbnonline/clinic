@@ -1,16 +1,17 @@
 package vn.vietlife.outpatientservice.business.register.dto.request
 
 import java.time.LocalDate
+import java.util.*
 
 class RegisterVitalSignSearch(
     var patientName: String?,
     var registerNumber: String?,
     var pid: String?,
     val birthDate: LocalDate?,
-    val gender: Long?,
+    val gender: UUID?,
     var phoneNumber: String?,
-    val receptionist: Long?,
-    val requestType: Long?,
+    val receptionist: UUID?,
+    val requestType: UUID?,
 ) {
 
 }

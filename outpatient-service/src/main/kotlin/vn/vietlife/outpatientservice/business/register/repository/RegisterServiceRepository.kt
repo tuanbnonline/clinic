@@ -13,8 +13,9 @@ import vn.vietlife.outpatientservice.business.register.dto.response.PatientWaiti
 import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.RegisterServiceCoordination
 import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.RegisterServiceStatistics
 import vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEntity
+import java.util.*
 
-interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, Long> {
+interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID> {
     @Query(
         """
             SELECT rs.id                       AS registerServiceId,
@@ -32,7 +33,7 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, Long>
                     WHERE sd.service_id = s.id
                       AND sd.is_deleted = false
                       AND sd.is_active = true) AS departmentIds
-            FROM hms.his_register_service rs
+            FROM hms.register_service rs
                      LEFT JOIN system.sys_service s ON rs.service_id = s.id AND s.is_active = true AND s.is_deleted = false
                      LEFT JOIN system.sys_department d ON d.id = rs.dept_service AND d.is_active = true AND d.is_deleted = false
             WHERE rs.register_id = :registerId
@@ -40,7 +41,7 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, Long>
               AND rs.is_deleted = false
     """, nativeQuery = true
     )
-    fun findByRegisterIdAndExamId(registerId: Long, examId: Long): List<PrescribedServiceProjection>
+    fun findByRegisterIdAndExamId(registerId: UUID, examId: UUID): List<PrescribedServiceProjection>
 
     @Query(
         """
@@ -59,19 +60,19 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, Long>
                     WHERE sd.service_id = s.id
                       AND sd.is_deleted = false
                       AND sd.is_active = true) AS departmentIds
-            FROM hms.his_register_service rs
+            FROM hms.register_service rs
                      LEFT JOIN system.sys_service s ON rs.service_id = s.id AND s.is_active = true AND s.is_deleted = false
                      LEFT JOIN system.sys_department d ON d.id = rs.dept_service AND d.is_active = true AND d.is_deleted = false
             WHERE rs.register_id = :registerId
               AND rs.is_deleted = false
     """, nativeQuery = true
     )
-    fun findByRegisterId(registerId: Long): List<PrescribedServiceProjection>
+    fun findByRegisterId(registerId: UUID): List<PrescribedServiceProjection>
 
-    fun findByRegisterIdAndExamIdAndIsDeletedFalse(registerId: Long, examId: Long): List<RegisterServiceEntity>
-    fun findByRegisterIdAndIsDeletedFalse(registerId: Long): List<RegisterServiceEntity>
+    fun findByRegisterIdAndExamIdAndIsDeletedFalse(registerId: UUID, examId: UUID): List<RegisterServiceEntity>
+    fun findByRegisterIdAndIsDeletedFalse(registerId: UUID): List<RegisterServiceEntity>
 
-    fun findFirstByRegisterIdOrderByCreatedAtDesc(registerId: Long): RegisterServiceEntity?
+    fun findFirstByRegisterIdOrderByCreatedAtDesc(registerId: UUID): RegisterServiceEntity?
 
     @Query(
         """
@@ -79,7 +80,7 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, Long>
                ssd.dept_id                                     as deptId,
                sum(case when hrs.status = 2 then 1 else 0 end) as waitingPatient,
                sum(case when hrs.status in (1, 2, 3) then 1 else 0 end)        as totalPatient
-        from his_register_service hrs
+        from register_service hrs
                  join system.sys_service_dept ssd
                       on hrs.service_id = ssd.service_id and ssd.is_active = true and ssd.is_deleted = false
                  left join system.sys_department sd on ssd.dept_id = sd.id and sd.is_active = true and sd.is_deleted = false
@@ -89,7 +90,7 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, Long>
         group by ssd.dept_id, sd.id
     """, nativeQuery = true
     )
-    fun findAllWaitingPatientService(serviceId: Long): List<PatientWaitingServiceProjection>
+    fun findAllWaitingPatientService(serviceId: UUID): List<PatientWaitingServiceProjection>
 
     @Query(
         """
@@ -100,7 +101,7 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, Long>
         and rs.registerId = :registerId
     """
     )
-    fun isRegisterIdPaid(registerId: Long, feeStatusPaid: FeeStatus = FeeStatus.PAID): Boolean
+    fun isRegisterIdPaid(registerId: UUID, feeStatusPaid: FeeStatus = FeeStatus.PAID): Boolean
 
     @Query(
         """
@@ -113,10 +114,10 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, Long>
        s.name                   AS serviceName,
        r.register_date          AS registerDate,
        rs.dept_service          AS departmentId
-FROM hms.his_register_service rs
-         LEFT JOIN hms.his_register r ON r.id = rs.register_id
-         LEFT JOIN hms.his_patient p ON rs.patient_id = p.id
-         LEFT JOIN hms.hms_register_order ro
+FROM hms.register_service rs
+         LEFT JOIN hms.register r ON r.id = rs.register_id
+         LEFT JOIN hms.patient p ON rs.patient_id = p.id
+         LEFT JOIN hms.register_order ro
                    ON rs.register_order_id = ro.id AND rs.register_id = ro.register_id AND p.id = ro.patient_id AND
                       ro.is_active = TRUE AND ro.is_deleted = FALSE
          LEFT JOIN system.sys_service s ON rs.service_id = s.id
@@ -144,9 +145,9 @@ WHERE rs.is_active = TRUE
            sd.id                                 AS departmentId,
        COUNT(*) FILTER (WHERE rs.status = 1) AS registerServiceWaiting,
        COUNT(*)                              AS totalRegisterService
-FROM hms.his_register_service rs
+FROM hms.register_service rs
          LEFT JOIN system.sys_department sd ON rs.dept_service = sd.id
-         LEFT JOIN hms.his_register r ON rs.register_id = r.id
+         LEFT JOIN hms.register r ON rs.register_id = r.id
 where rs.is_active = TRUE
   AND rs.is_deleted = FALSE
   AND r.register_date::date = CURRENT_DATE
@@ -168,7 +169,7 @@ GROUP BY departmentName, departmentId
         WHERE registerId = :registerId AND examId = :examId
     """
     )
-    fun softDeleteAllByRegisterIdAndExamId(registerId: Long, examId: Long)
+    fun softDeleteAllByRegisterIdAndExamId(registerId: UUID, examId: UUID)
 
     @Modifying
     @Query(
@@ -177,7 +178,7 @@ GROUP BY departmentName, departmentId
         WHERE registerId = :registerId
     """
     )
-    fun softDeleteAllByRegisterId(registerId: Long)
+    fun softDeleteAllByRegisterId(registerId: UUID)
 
     @Query(
         """
@@ -186,11 +187,11 @@ GROUP BY departmentName, departmentId
             ss.name AS serviceName,
             hro.register_order_number AS registerOrderNumber,
             hcp.sid AS sid
-        FROM hms.his_register_service hrs
-        LEFT JOIN hms.hms_register_order hro ON hro.id=hrs.register_order_id AND hro.is_deleted = FALSE AND hro.is_active = TRUE
+        FROM hms.register_service hrs
+        LEFT JOIN hms.register_order hro ON hro.id=hrs.register_order_id AND hro.is_deleted = FALSE AND hro.is_active = TRUE
         JOIN system.sys_service ss ON ss.id=hrs.service_id AND ss.is_deleted = FALSE AND ss.is_active = TRUE 
 		JOIN system.sys_service_group ssg ON ssg.id=ss.service_group_id AND ssg.is_deleted = FALSE AND ssg.is_active = TRUE AND ssg.code IN :serviceGroupCodes
-		LEFT JOIN hms.cls_specimen hcp ON hcp.register_order_id=hro.id AND hcp.is_deleted = FALSE AND hcp.is_active = TRUE
+		LEFT JOIN hms.specimen hcp ON hcp.register_order_id=hro.id AND hcp.is_deleted = FALSE AND hcp.is_active = TRUE
 		WHERE hcp.sid=:sid AND hrs.is_deleted = FALSE AND hrs.is_active = TRUE
     """, nativeQuery = true
     )
@@ -200,5 +201,5 @@ GROUP BY departmentName, departmentId
         pageable: Pageable
     ): Page<PrescribedServiceReceptionResponse>
 
-    fun findAllByRegisterOrderId(registerOrderId: Long): List<RegisterServiceEntity>
+    fun findAllByRegisterOrderId(registerOrderId: UUID): List<RegisterServiceEntity>
 }

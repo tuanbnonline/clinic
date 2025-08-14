@@ -2,38 +2,35 @@ package vn.vietlife.customerservice.business.appointment.dto.response.projection
 
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.util.*
 
 /**
  * DTO for {@link vn.vietlife.customerservice.business.appointment.entity.Appointment}
  */
 interface AppointmentProjection {
-    fun getCreatedAt(): LocalDateTime?
-    fun getCreatedBy(): Long?
-    fun getLastUpdatedAt(): LocalDateTime?
-    fun getLastUpdatedBy(): Long?
-    fun getId(): Long?
-    fun getEmpReceivedId(): Long?
+    fun getId(): UUID?
+    fun getEmpReceivedId(): UUID?
     fun getEmpReceivedName(): String?
-    fun getResourceId(): Long?
+    fun getResourceId(): UUID?
     fun getResourceName(): String?
-    fun getReferrer(): Long?
+    fun getReferrer(): UUID?
     fun getReferrerName(): String?
     fun getPhoneBooking(): String?
     fun getTimeBooking(): LocalDateTime?
-    fun getCustomerId(): Long?
+    fun getCustomerId(): UUID?
     fun getCustomerName(): String?
     fun getDateOfBirth(): LocalDate?
     fun getYearOfBirth(): Int?
     fun getAge(): Int?
-    fun getGenderId(): Long?
+    fun getGenderId(): UUID?
     fun getGenderName(): String?
     fun getCustomerPhone(): String?
     fun getCustomerEmail(): String?
     fun getCustomerSocial(): String?
     fun getCustomerAdd(): String?
-    fun getCustomerAddId(): Long?
+    fun getCustomerAddId(): UUID?
     fun getCustomerFullAdd(): String?
-    fun getRegisterType(): Long?
+    fun getRegisterType(): UUID?
     fun getTimeAppointment(): LocalDateTime?
     fun getNote(): String?
     fun getStatus(): Int?

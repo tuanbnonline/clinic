@@ -5,18 +5,19 @@ import jakarta.persistence.Table
 import vn.vietlife.adminservice.business.category.entity.ACategory
 import vn.vietlife.adminservice.business.category.entity.ICategoryCanDelete
 import java.time.LocalDate
+import java.util.*
 
 @Entity
 @Table(name = "sys_service_combo")
 data class ServiceCombo(
-    var siteId: Long? = null,
-    var comboTypeId: Long? = null,
-    var protocolId: Long? = null,
+    var siteId: UUID? = null,
+    var comboTypeId: UUID? = null,
+    var protocolId: UUID? = null,
     var activeDate: LocalDate? = null,
     var expireDate: LocalDate? = null,
     var discountRate: Float? = null,
     var price: Double? = null,
     var priceSell: Double? = null,
-    var servicePriceType: Long? = null,
+    var servicePriceType: UUID? = null,
 ) : ACategory(), ICategoryCanDelete {
 }

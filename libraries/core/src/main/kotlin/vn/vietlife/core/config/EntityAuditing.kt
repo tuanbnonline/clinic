@@ -1,18 +1,22 @@
 package vn.vietlife.core.config
 
-import jakarta.servlet.http.HttpServletRequest
 import org.springframework.data.domain.AuditorAware
 import org.springframework.stereotype.Component
+import org.springframework.web.context.request.RequestContextHolder
+import org.springframework.web.context.request.ServletRequestAttributes
 import java.util.*
 
 @Component("auditorAware")
-class EntityAuditing(private val request: HttpServletRequest) : AuditorAware<Long> {
-    override fun getCurrentAuditor(): Optional<Long> {
+class EntityAuditing : AuditorAware<UUID> {
+    override fun getCurrentAuditor(): Optional<UUID> {
+        val attrs = RequestContextHolder.getRequestAttributes() as? ServletRequestAttributes
+            ?: return Optional.empty()
+        val request = attrs.request
         val userId = request.getHeader("X-User-Id")
-        return if (userId == null || userId.isEmpty()) {
+        return if (userId.isNullOrBlank()) {
             Optional.empty()
         } else {
-            Optional.of(userId.toLong())
+            Optional.of(UUID.fromString(userId))
         }
     }
 }

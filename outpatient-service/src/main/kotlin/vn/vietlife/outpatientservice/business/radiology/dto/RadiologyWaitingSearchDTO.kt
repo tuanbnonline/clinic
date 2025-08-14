@@ -2,6 +2,7 @@ package vn.vietlife.outpatientservice.business.radiology.dto
 
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.util.*
 
 class RadiologyWaitingSearch {
     var registerCode: String? = null
@@ -14,11 +15,11 @@ class RadiologyWaitingSearch {
     var toOrderAt: LocalDateTime? = null
     var requestType: Long? = null //Loai tham kham
     var deptService: Long? = null
-    var serviceGroupId: Long? = null
+    var serviceGroupId: UUID? = null
 }
 
 interface RadiologyWaitingSearchResponse {
-    var serviceResultId: Long?
+    var serviceResultId: UUID?
     var registerCode: String?
     var registerOrderNumber: String?
     var patientName: String?
@@ -29,11 +30,11 @@ interface RadiologyWaitingSearchResponse {
     var deptOrderName: String?
     var orderAt: LocalDateTime?
 
-    var serviceGroupId: Long?
+    var serviceGroupId: UUID?
     var serviceGroupCode: String?
     var serviceGroupName: String?
     var serviceGroupTypeCode: String?
-    var serviceId: Long?
+    var serviceId: UUID?
     var serviceCode: String?
     var serviceName: String?
 

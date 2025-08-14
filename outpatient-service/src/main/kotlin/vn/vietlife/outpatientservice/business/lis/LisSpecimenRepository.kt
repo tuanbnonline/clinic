@@ -5,16 +5,16 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
-import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.SpecimenReceptionResponse
+import vn.vietlife.outpatientservice.business.lis.entity.Specimen
 import vn.vietlife.outpatientservice.business.lis.hematology_biochemistry_urinalysis.HBUTestResultSearch
 import vn.vietlife.outpatientservice.business.lis.hematology_biochemistry_urinalysis.TestResultSearchResponse
-import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.WaitingTestSearchResponse
+import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.SpecimenReceptionResponse
 import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.WaitingTestSearch
-import vn.vietlife.outpatientservice.business.lis.entity.Specimen
-import java.util.Optional
+import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.WaitingTestSearchResponse
+import java.util.*
 
 @Repository
-interface LisSpecimenRepository : JpaRepository<Specimen, Long> {
+interface LisSpecimenRepository : JpaRepository<Specimen, UUID> {
     @Query(
         """
         SELECT 
@@ -28,10 +28,10 @@ interface LisSpecimenRepository : JpaRepository<Specimen, Long> {
             se.full_name AS orderName,
             ssg.name AS serviceGroupName,
             clsp.collected_at AS collectedAt
-        FROM hms.cls_specimen clsp
-        LEFT JOIN hms.his_register hr ON hr.id=clsp.register_id AND hr.is_deleted = FALSE AND hr.is_active = TRUE
-        LEFT JOIN hms.hms_register_order hro ON hro.id=clsp.register_order_id AND hro.is_deleted = FALSE AND hro.is_active = TRUE
-        LEFT JOIN hms.his_patient hp ON hp.id=hro.patient_id AND hp.is_deleted = FALSE AND hp.is_active = TRUE
+        FROM hms.specimen clsp
+        LEFT JOIN hms.register hr ON hr.id=clsp.register_id AND hr.is_deleted = FALSE AND hr.is_active = TRUE
+        LEFT JOIN hms.register_order hro ON hro.id=clsp.register_order_id AND hro.is_deleted = FALSE AND hro.is_active = TRUE
+        LEFT JOIN hms.patient hp ON hp.id=hro.patient_id AND hp.is_deleted = FALSE AND hp.is_active = TRUE
         LEFT JOIN system.sys_category  sc ON sc.id=hro.dept_order AND sc.is_deleted = FALSE AND sc.is_active = TRUE
         LEFT JOIN system.sys_employee se ON se.id=clsp.collected_by AND se.is_deleted = FALSE AND se.is_active = TRUE
         LEFT JOIN system.sys_service_group ssg ON ssg.id=hro.service_group_id AND ssg.is_deleted = FALSE AND ssg.is_active = TRUE
@@ -77,11 +77,11 @@ interface LisSpecimenRepository : JpaRepository<Specimen, Long> {
             se.id AS collectedBy,
             se.full_name AS collectedName,
             clsp.collected_at AS collectedAt
-        FROM hms.cls_specimen clsp
-        LEFT JOIN hms.his_register hr ON hr.id=clsp.register_id AND hr.is_deleted = FALSE AND hr.is_active = TRUE
-        LEFT JOIN hms.hms_register_order hro ON hro.id=clsp.register_order_id AND hro.is_deleted = FALSE AND hro.is_active = TRUE
-        LEFT JOIN hms.his_exam_overview heo ON heo.exam_id=hro.exam_id AND heo.is_deleted = FALSE AND heo.is_active = TRUE
-        LEFT JOIN hms.his_patient hp ON hp.id=hro.patient_id AND hp.is_deleted = FALSE AND hp.is_active = TRUE
+        FROM hms.specimen clsp
+        LEFT JOIN hms.register hr ON hr.id=clsp.register_id AND hr.is_deleted = FALSE AND hr.is_active = TRUE
+        LEFT JOIN hms.register_order hro ON hro.id=clsp.register_order_id AND hro.is_deleted = FALSE AND hro.is_active = TRUE
+        LEFT JOIN hms.exam_overview heo ON heo.exam_id=hro.exam_id AND heo.is_deleted = FALSE AND heo.is_active = TRUE
+        LEFT JOIN hms.patient hp ON hp.id=hro.patient_id AND hp.is_deleted = FALSE AND hp.is_active = TRUE
         LEFT JOIN system.sys_category scd ON scd.id=hro.dept_order AND scd.is_deleted = FALSE AND scd.is_active = TRUE
         LEFT JOIN system.sys_category scg ON scg.id=hp.gender AND scg.is_deleted = FALSE AND scg.is_active = TRUE
         LEFT JOIN system.sys_employee se ON se.id=clsp.collected_by AND se.is_deleted = FALSE AND se.is_active = TRUE
@@ -100,10 +100,10 @@ interface LisSpecimenRepository : JpaRepository<Specimen, Long> {
             ssg.code AS serviceGroupCode,
             hp.full_name AS patientName,
             hro.register_order_number AS registerOrderNumber
-        FROM hms.cls_specimen clsp
-        LEFT JOIN hms.hms_register_order hro ON hro.id=clsp.register_order_id AND hro.is_deleted = FALSE AND hro.is_active = TRUE
+        FROM hms.specimen clsp
+        LEFT JOIN hms.register_order hro ON hro.id=clsp.register_order_id AND hro.is_deleted = FALSE AND hro.is_active = TRUE
         LEFT JOIN system.sys_service_group ssg ON ssg.id=hro.service_group_id AND ssg.is_deleted = FALSE AND ssg.is_active = TRUE
-        LEFT JOIN hms.his_patient hp ON hp.id=hro.patient_id AND hp.is_deleted = FALSE AND hp.is_active = TRUE
+        LEFT JOIN hms.patient hp ON hp.id=hro.patient_id AND hp.is_deleted = FALSE AND hp.is_active = TRUE
         
         WHERE 
             (coalesce(:#{#searchModel.sid},null) is null or lower(clsp.sid) like concat('%',lower(:#{#searchModel.sid}),'%') )
@@ -117,5 +117,5 @@ interface LisSpecimenRepository : JpaRepository<Specimen, Long> {
     """, nativeQuery = true
     )
     fun searchTestResult(searchModel: HBUTestResultSearch, pageable: Pageable): Page<TestResultSearchResponse>
-    fun findByRegisterOrderId(registerOrderId: Long): Optional<Specimen>
+    fun findByRegisterOrderId(registerOrderId: UUID): Optional<Specimen>
 }

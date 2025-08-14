@@ -1,11 +1,16 @@
 package vn.vietlife.adminservice.business.category.controller
 
-import org.springframework.web.bind.annotation.*
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.adminservice.business.category.dto.request.DepartmentStorageRequest
 import vn.vietlife.adminservice.business.category.service.DepartmentStorageService
 import vn.vietlife.adminservice.business.category.service.impl.DepartmentService
 import vn.vietlife.core.constant.DepartmentStorageType
 import vn.vietlife.utils.payload.BaseResponse
+import java.util.*
 
 @RestController
 @RequestMapping("/api/v1/department")
@@ -15,10 +20,10 @@ internal class DepartmentController(
 ) {
 
     @GetMapping("/by-site")
-    fun getBySite(siteId: Long) = BaseResponse(departmentService.getBySite(siteId))
+    fun getBySite(siteId: UUID) = BaseResponse(departmentService.getBySite(siteId))
 
     @GetMapping("/by-parent")
-    fun getByParent(parentId: Long) = BaseResponse(departmentService.getByParent(parentId))
+    fun getByParent(parentId: UUID) = BaseResponse(departmentService.getByParent(parentId))
 
     @PostMapping("/storage")
     fun saveDepartmentStorages(
@@ -27,6 +32,6 @@ internal class DepartmentController(
 
     @GetMapping("/storage")
     fun getDepartmentStorages(
-        siteId: Long, departmentId: Long, type: DepartmentStorageType
+        siteId: UUID, departmentId: UUID, type: DepartmentStorageType
     ) = BaseResponse(departmentStorageService.getDepartmentStorages(siteId, departmentId, type))
 }

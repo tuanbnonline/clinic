@@ -1,7 +1,9 @@
 package vn.vietlife.authservice.payload.response
 
+import java.util.*
+
 class LoginValidateResponse(
-    val userId: Long? = null,
+    val userId: UUID? = null,
     val sites: List<SiteCategoryProjection>,
     val departments: List<DepartmentCategoryProjection>
 ) {
@@ -9,26 +11,26 @@ class LoginValidateResponse(
 }
 
 interface SiteDepartmentProjection {
-    fun getSiteId(): Long
+    fun getSiteId(): UUID
     fun getSiteCode(): String
     fun getSiteName(): String
-    fun getDepartmentId(): Long
+    fun getDepartmentId(): UUID
     fun getDepartmentCode(): String
     fun getDepartmentName(): String
-    fun getDepartmentParentId(): Long?
-    fun getDepartmentSiteId(): Long
+    fun getDepartmentParentId(): UUID?
+    fun getDepartmentSiteId(): UUID
 }
 
 interface SiteCategoryProjection {
-    fun getId(): Long
+    fun getId(): UUID
     fun getCode(): String
     fun getName(): String
 }
 
 interface DepartmentCategoryProjection {
-    fun getId(): Long
+    fun getId(): UUID
     fun getCode(): String
     fun getName(): String
-    fun getParentId(): Long?
-    fun getSiteId(): Long
+    fun getParentId(): UUID?
+    fun getSiteId(): UUID
 }

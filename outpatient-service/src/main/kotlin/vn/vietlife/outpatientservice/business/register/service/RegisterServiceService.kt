@@ -11,7 +11,12 @@ import org.springframework.stereotype.Service
 import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.ServiceGroupCode
 import vn.vietlife.core.constant.ServiceType
-import vn.vietlife.outpatientservice.business.event.*
+import vn.vietlife.outpatientservice.business.event.Cls2LisServiceSentEvent
+import vn.vietlife.outpatientservice.business.event.ClsPrescribedService
+import vn.vietlife.outpatientservice.business.event.LisPrescribedService
+import vn.vietlife.outpatientservice.business.event.LisPrescribedServiceEvent
+import vn.vietlife.outpatientservice.business.event.RadiologyPrescribedServiceEvent
+import vn.vietlife.outpatientservice.business.event.RegisterServiceExecutedEvent
 import vn.vietlife.outpatientservice.business.register.constants.FeeStatus
 import vn.vietlife.outpatientservice.business.register.dto.request.PrescribedService
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
@@ -35,6 +40,7 @@ import vn.vietlife.utils.exception.ValidationException
 import vn.vietlife.utils.feign.AdminClient
 import vn.vietlife.utils.feign.LisClient
 import vn.vietlife.utils.feign.dto.response.ServiceFeignResponse
+import java.util.*
 
 @Service
 @Transactional
@@ -135,13 +141,13 @@ class RegisterServiceService(
             }
         }
 
-        return savePrescribedServices(register.id!!, null, mutableListOf(registerServiceEntity)).first()
+        return savePrescribedServiceEntities(register.id!!, null, mutableListOf(registerServiceEntity)).first()
     }
 
     //Chi Dinh Kham Benh
     @Transactional
     fun savePrescribedServices(
-        registerId: Long, examId: Long, prescribedServices: List<PrescribedService>
+        registerId: UUID, examId: UUID, prescribedServices: List<PrescribedService>
     ): List<RegisterServiceEntity> {
         val prescribedServiceEntities = prescribedServices.map { prescribedService ->
             RegisterServiceEntity().apply {
@@ -149,12 +155,12 @@ class RegisterServiceService(
                 status = RegisterServiceEntity.RegisterServiceStatus.PENDING_PAYMENT
             }
         }
-        return savePrescribedServices(registerId, examId, prescribedServiceEntities)
+        return savePrescribedServiceEntities(registerId, examId, prescribedServiceEntities)
     }
 
     //Chi Dinh Le
     fun savePrescribedServices(
-        registerId: Long, prescribedServices: List<PrescribedService>
+        registerId: UUID, prescribedServices: List<PrescribedService>
     ): List<RegisterServiceEntity> {
         val prescribedServiceEntities = prescribedServices.map { prescribedService ->
             RegisterServiceEntity().apply {
@@ -162,15 +168,15 @@ class RegisterServiceService(
                 status = RegisterServiceEntity.RegisterServiceStatus.PENDING_PAYMENT
             }
         }
-        return savePrescribedServices(registerId, null, prescribedServiceEntities)
+        return savePrescribedServiceEntities(registerId, null, prescribedServiceEntities)
     }
 
-    fun getPrescribedServices(registerId: Long, examId: Long) =
+    fun getPrescribedServices(registerId: UUID, examId: UUID) =
         registerServiceRepository.findByRegisterIdAndExamId(registerId, examId)
 
-    fun getPrescribedServices(registerId: Long) = registerServiceRepository.findByRegisterId(registerId)
+    fun getPrescribedServices(registerId: UUID) = registerServiceRepository.findByRegisterId(registerId)
 
-    fun findById(id: Long): RegisterServiceEntity {
+    fun findById(id: UUID): RegisterServiceEntity {
         return registerServiceRepository.findById(id)
             .orElseThrow { NotFoundException("registerService.notFound", "RegisterService not found: $id") }
     }
@@ -189,15 +195,15 @@ class RegisterServiceService(
         }
     }
 
-    fun findFirstByRegisterIdOrderByCreatedTime(registerId: Long): RegisterServiceEntity? {
+    fun findFirstByRegisterIdOrderByCreatedTime(registerId: UUID): RegisterServiceEntity? {
         return registerServiceRepository.findFirstByRegisterIdOrderByCreatedAtDesc(registerId)
     }
 
-    fun getWaitingPatientService(serviceId: Long): List<PatientWaitingServiceProjection> {
+    fun getWaitingPatientService(serviceId: UUID): List<PatientWaitingServiceProjection> {
         return registerServiceRepository.findAllWaitingPatientService(serviceId)
     }
 
-    fun isRegisterIsPaid(registerId: Long): Boolean {
+    fun isRegisterIsPaid(registerId: UUID): Boolean {
         return registerServiceRepository.isRegisterIdPaid(registerId)
     }
 
@@ -225,8 +231,8 @@ class RegisterServiceService(
     }
 
     //LIEN KET CLS & LIS
-    fun savePrescribedServices(
-        registerId: Long, examId: Long?, prescribedServices: List<RegisterServiceEntity>
+    fun savePrescribedServiceEntities(
+        registerId: UUID, examId: UUID?, prescribedServices: List<RegisterServiceEntity>
     ): List<RegisterServiceEntity> {
         //TODO: check lại, không xóa hết vì có thể còn có dịch vụ ban đầu
         if (examId != null) {

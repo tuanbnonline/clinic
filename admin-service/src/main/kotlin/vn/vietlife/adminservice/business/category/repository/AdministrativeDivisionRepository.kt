@@ -6,8 +6,9 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.adminservice.business.category.dto.AdministrativeDivisionSearchModel
 import vn.vietlife.adminservice.business.category.entity.AdministrativeDivision
+import java.util.*
 
-interface AdministrativeDivisionRepository : JpaRepository<AdministrativeDivision, Long> {
+interface AdministrativeDivisionRepository : JpaRepository<AdministrativeDivision, UUID> {
 
 
     @Query(

@@ -1,18 +1,23 @@
 package vn.vietlife.adminservice.business.category.entity
 
-import jakarta.persistence.*
+import jakarta.persistence.Entity
+import jakarta.persistence.GeneratedValue
+import jakarta.persistence.GenerationType
+import jakarta.persistence.Id
+import jakarta.persistence.Table
 import org.hibernate.annotations.SQLRestriction
 import vn.vietlife.utils.audit.SoftDeletableEntity
+import java.util.*
 
 @Entity
 @Table(name = "cls_service_parameter")
 @SQLRestriction("is_deleted = FALSE AND is_active = TRUE")
-class ClsServiceParameter (
+class ClsServiceParameter(
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    var id: Long? = null,
+    @GeneratedValue(strategy = GenerationType.UUID)
+    var id: UUID? = null,
 
-    var serviceId: Long? = null,
+    var serviceId: UUID? = null,
 
     var servicesCode: String? = null,
 

@@ -12,6 +12,7 @@ import vn.vietlife.pharmaservice.business.pharma.exception.PharmaTemplateNotFoun
 import vn.vietlife.pharmaservice.business.pharma.repository.PharmaTemplateDetailRepository
 import vn.vietlife.pharmaservice.business.pharma.repository.PharmaTemplateRepository
 import vn.vietlife.utils.string.StringFormat
+import java.util.*
 
 @Service
 class PharmaTemplateService(
@@ -20,7 +21,7 @@ class PharmaTemplateService(
 ) {
     fun searchOutpatientPrescriptionTemplate(
         pharmaTemplateName: String,
-        ownerId: Long?,
+        ownerId: UUID?,
         pageable: Pageable
     ): Page<PharmaTemplateProjection> {
         val name = StringFormat.addWildcards(pharmaTemplateName)
@@ -36,17 +37,17 @@ class PharmaTemplateService(
         return pharmaTemplateRepository.save(pharmaTemplate)
     }
 
-    fun getPharmaTemplate(pharmaTemplateId: Long): PharmaTemplate {
+    fun getPharmaTemplate(pharmaTemplateId: UUID): PharmaTemplate {
         return pharmaTemplateRepository.findById(pharmaTemplateId).orElseThrow {
             PharmaTemplateNotFoundException("pharmaTemplateNotFound", "Pharma Template Not Found")
         }
     }
 
-    fun getPharmaTemplateDetails(pharmaTemplateId: Long, pageable: Pageable) =
+    fun getPharmaTemplateDetails(pharmaTemplateId: UUID, pageable: Pageable) =
         pharmaTemplateDetailRepository.getPharmaTemplateDetails(pharmaTemplateId, pageable)
 
     fun savePharmaTemplateDetails(
-        pharmaTemplateId: Long,
+        pharmaTemplateId: UUID,
         pharmaTemplateDetails: List<PharmaTemplateDetail>
     ): List<PharmaTemplateDetail> {
         val savedPharmaTemplateDetails = pharmaTemplateDetailRepository.findByPharmaTemplateId(pharmaTemplateId)
@@ -60,13 +61,13 @@ class PharmaTemplateService(
     }
 
     fun savePharmaTemplateDetail(
-        pharmaTemplateId: Long,
+        pharmaTemplateId: UUID,
         pharmaTemplateDetail: PharmaTemplateDetail
     ): PharmaTemplateDetail {
         return pharmaTemplateDetailRepository.save(pharmaTemplateDetail)
     }
 
-    fun removePharmaTemplateDetail(pharmaTemplateId: Long, pharmaTemplateDetailId: Long): PharmaTemplateDetail {
+    fun removePharmaTemplateDetail(pharmaTemplateId: UUID, pharmaTemplateDetailId: UUID): PharmaTemplateDetail {
         val pharmaTemplateDetail =
             pharmaTemplateDetailRepository.findByPharmaTemplateIdAndId(pharmaTemplateId, pharmaTemplateDetailId)
                 ?: throw PharmaTemplateDetailNotFoundException(

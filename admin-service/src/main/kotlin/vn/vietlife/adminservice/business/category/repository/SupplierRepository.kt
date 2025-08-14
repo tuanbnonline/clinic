@@ -7,8 +7,9 @@ import org.springframework.data.jpa.repository.Query
 import vn.vietlife.adminservice.business.category.dto.request.SearchSupplierRequestDTO
 import vn.vietlife.adminservice.business.category.dto.response.SupplierDTO
 import vn.vietlife.adminservice.business.category.entity.Supplier
+import java.util.*
 
-interface SupplierRepository : JpaRepository<Supplier, Long> {
+interface SupplierRepository : JpaRepository<Supplier, UUID> {
 
     @Query(
         """

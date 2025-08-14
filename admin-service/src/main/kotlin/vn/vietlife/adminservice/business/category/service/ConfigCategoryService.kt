@@ -8,6 +8,7 @@ import vn.vietlife.adminservice.business.category.entity.ConfigCategory
 import vn.vietlife.adminservice.business.category.exception.ConfigCategoryNotFoundException
 import vn.vietlife.adminservice.business.category.repository.ConfigCategoryRepository
 import vn.vietlife.utils.string.StringFormat
+import java.util.*
 
 @Service
 class ConfigCategoryService(
@@ -17,7 +18,11 @@ class ConfigCategoryService(
     fun search(code: String, label: String, pageable: Pageable): Page<ConfigCategory> {
         val codeQuery = StringFormat.addWildcards(code)
         val labelQuery = StringFormat.addWildcards(label)
-        return configCategoryRepository.findByCodeLikeIgnoreCaseAndLabelLikeIgnoreCaseOrderByCode(codeQuery, labelQuery, pageable)
+        return configCategoryRepository.findByCodeLikeIgnoreCaseAndLabelLikeIgnoreCaseOrderByCode(
+            codeQuery,
+            labelQuery,
+            pageable
+        )
     }
 
 
@@ -40,16 +45,16 @@ class ConfigCategoryService(
         return configCategoryRepository.save(configCategory)
     }
 
-    fun update(id: Long, configCategory: ConfigCategory): ConfigCategory {
+    fun update(id: UUID, configCategory: ConfigCategory): ConfigCategory {
         val config = configCategoryRepository.findById(id).get()
         return configCategoryRepository.save(config.apply { this.id = id })
     }
 
-    fun delete(id: Long) {
+    fun delete(id: UUID) {
         return configCategoryRepository.deleteById(id);
     }
 
-    fun toggleStatus(id: Long): ConfigCategory {
+    fun toggleStatus(id: UUID): ConfigCategory {
         val config = configCategoryRepository.findById(id).get()
         return configCategoryRepository.save(config.apply { this.isActive = !this.isActive!! })
     }

@@ -28,7 +28,7 @@ class VoucherSerialService(
         return repository.save(entity)
     }
 
-    fun saveWithVoucherId(entity: VoucherSerial, voucherId: Long): VoucherSerial {
+    fun saveWithVoucherId(entity: VoucherSerial, voucherId: UUID): VoucherSerial {
         return repository.save(entity.apply { this.voucherId = voucherId })
     }
 
@@ -74,7 +74,7 @@ class VoucherSerialService(
         return rs
     }
 
-    fun cancelSerialByVoucherId(voucherId: Long) {
+    fun cancelSerialByVoucherId(voucherId: UUID) {
         repository.findAllByVoucherIdAndUsed(voucherId, false).map {
             it.status = VoucherSerialStatus.CANCELED
             it

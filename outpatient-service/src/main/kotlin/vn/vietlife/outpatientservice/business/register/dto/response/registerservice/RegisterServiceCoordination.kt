@@ -1,10 +1,10 @@
 package vn.vietlife.outpatientservice.business.register.dto.response.registerservice
 
-import java.time.LocalDate
 import java.time.LocalDateTime
+import java.util.*
 
 interface RegisterServiceCoordination {
-    val registerServiceId: Long?
+    val registerServiceId: UUID?
     val registerCode: String?
     val registerOrderNumber: String?
     val customerName: String?
@@ -12,6 +12,6 @@ interface RegisterServiceCoordination {
     val age: Long?
     val serviceName: String?
     val registerDate: LocalDateTime?
-    val departmentId: Long?
+    val departmentId: UUID?
 
 }

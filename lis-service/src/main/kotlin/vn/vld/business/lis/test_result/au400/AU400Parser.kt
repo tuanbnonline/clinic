@@ -5,7 +5,7 @@ import kotlin.experimental.xor
 
 const val STX = "\u0002"
 const val ETX = "\u0003"
-const val ACK ="\u0006"
+const val ACK = "\u0006"
 val _20_SPACE = " ".repeat(20)
 
 fun calculateBCC(data: ByteArray): Byte {

@@ -1,23 +1,19 @@
 package vn.vietlife.pharmaservice.business.stockForecasting.dto.response
 
 import vn.vietlife.pharmaservice.business.stockForecasting.entity.StockForecastingDetail
-import java.time.LocalDateTime
+import java.util.*
 
 data class StockForecastingDetailResponse(
-    var id: Long? = null,
-    var stockForecastingId: Long? = null,
-    var pharmaId: Long? = null,
-    var unitId: Long? = null,
+    var id: UUID? = null,
+    var stockForecastingId: UUID? = null,
+    var pharmaId: UUID? = null,
+    var unitId: UUID? = null,
     var planning: Int? = null,
     var quantity: Int? = null,
     var stockAmount: Int? = null,
     var stockBase: Int? = null,
     var usedQuantity: Int? = null,
     var quantityApproved: Int? = null,
-    var createdAt: LocalDateTime? = null,
-    var createdBy: Long? = null,
-    var lastUpdatedAt: LocalDateTime? = null,
-    var lastUpdatedBy: Long? = null,
 ) {
     constructor(sfd: StockForecastingDetail) : this(
         id = sfd.id,
@@ -29,10 +25,6 @@ data class StockForecastingDetailResponse(
         stockAmount = sfd.stockAmount,
         stockBase = sfd.stockBase,
         usedQuantity = sfd.usedQuantity,
-        quantityApproved = sfd.quantityApproved,
-        createdAt = sfd.createdAt,
-        createdBy = sfd.createdBy,
-        lastUpdatedAt = sfd.lastUpdatedAt,
-        lastUpdatedBy = sfd.lastUpdatedBy,
+        quantityApproved = sfd.quantityApproved
     )
 }

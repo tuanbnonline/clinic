@@ -2,13 +2,14 @@ package vn.vietlife.adminservice.business.auth.entity.id
 
 import jakarta.persistence.Embeddable
 import java.io.Serializable
+import java.util.*
 
 @Embeddable
 data class UserMenuPermissionId(
-    val siteId: Long? = null,
-    val userId: Long? = null,
-    val roleId: Long? = null,
-    val permissionId: Long? = null,
-    val menuId: Long? = null,
+    val siteId: UUID? = null,
+    val userId: UUID? = null,
+    val roleId: UUID? = null,
+    val permissionId: UUID? = null,
+    val menuId: UUID? = null,
 ) : Serializable {
 }

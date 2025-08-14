@@ -4,14 +4,15 @@ import vn.vietlife.adminservice.business.category.entity.Service
 import vn.vietlife.adminservice.business.category.entity.ServiceGroup
 import vn.vietlife.adminservice.business.protocol.entity.ServiceComboDetail
 import java.io.Serializable
+import java.util.*
 
 class ServiceComboDetailDTO(
-    val id: Long? = null,
+    val id: UUID? = null,
     val description: String? = null,
     val orderNum: Int? = 0,
-    var comboId: Long? = null,
-    var serviceId: Long? = null,
-    var priceTypeId: Long? = null,
+    var comboId: UUID? = null,
+    var serviceId: UUID? = null,
+    var priceTypeId: UUID? = null,
     var priceBasic: Double? = null,
     var priceCombo: Double? = null,
     var quantity: Int? = null,
@@ -20,7 +21,7 @@ class ServiceComboDetailDTO(
 
     var serviceName: String? = null,
     var serviceCode: String? = null,
-    var serviceGroupId: Long? = null,
+    var serviceGroupId: UUID? = null,
     var serviceGroupName: String? = null,
 ) : Serializable {
     constructor(serviceComboDetail: ServiceComboDetail, service: Service, serviceGroup: ServiceGroup) : this(

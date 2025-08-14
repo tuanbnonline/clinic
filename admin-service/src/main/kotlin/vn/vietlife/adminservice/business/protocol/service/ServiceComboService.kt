@@ -12,6 +12,7 @@ import vn.vietlife.adminservice.business.protocol.dto.response.ServiceComboDTO
 import vn.vietlife.adminservice.business.protocol.entity.ServiceCombo
 import vn.vietlife.adminservice.business.protocol.repository.ServiceComboDetailRepository
 import vn.vietlife.adminservice.business.protocol.repository.ServiceComboRepository
+import java.util.*
 
 @Service
 class ServiceComboService(
@@ -26,12 +27,12 @@ class ServiceComboService(
         return serviceComboRepository.searchCommon(searchModel, pageable)
     }
 
-    fun getByProtocol(protocolId: Long) =
+    fun getByProtocol(protocolId: UUID) =
         serviceComboRepository.findByProtocolIdAndIsActiveTrueAndIsDeletedFalse(protocolId)
 
-    fun getById(id: Long) = serviceComboRepository.findById(id)
+    fun getById(id: UUID) = serviceComboRepository.findById(id)
 
-    override fun deleteById(id: Long): Long {
+    override fun deleteById(id: UUID): UUID {
         if (!validateDelete(id)) throw CategoryValidateException("notValidate", "Not validate")
         findById(id).run {
             isDeleted = true

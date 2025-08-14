@@ -3,17 +3,18 @@ package vn.vietlife.outpatientservice.business.radiology.dto
 import org.springframework.web.multipart.MultipartFile
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.util.*
 
 class RadiologyServiceResultRequest {
     var studyDatetime: LocalDateTime? = null
     var imageCount: Int? = null
     var conclusion: String? = null
     var reportText: String? = null
-    var reportTemplateId: Long? = null
+    var reportTemplateId: UUID? = null
     var attachFile: MultipartFile? = null
     var reportedBy: Long? = null
-    var signedBy: Long? = null
-    var machineId: Long? = null
+    var signedBy: UUID? = null
+    var machineId: UUID? = null
 
     //Nhóm bên dưới đang chờ PACS
     var accessionNo: Long? = null //Mã phiếu PACS/HIS (HL7 accession)
@@ -22,29 +23,29 @@ class RadiologyServiceResultRequest {
 }
 
 class RadiologyServiceResultResponse {
-    var serviceResultId: Long? = null
-    var resultHeaderId: Long? = null
+    var serviceResultId: UUID? = null
+    var resultHeaderId: UUID? = null
     var registerCode: String? = null
     var registerOrderNumber: String? = null
     var patientName: String? = null
     var dateOfBirth: LocalDate? = null
-    var userOrder: Long? = null
+    var userOrder: UUID? = null
     var orderAt: LocalDateTime? = null
-    var reportedBy: Long? = null
+    var reportedBy: UUID? = null
     var signedAt: Long? = null
-    var signedBy: Long? = null
-    var serviceId: Long? = null
+    var signedBy: UUID? = null
+    var serviceId: UUID? = null
     var serviceCode: String? = null
     var serviceName: String? = null
-    var serviceGroupId: Long? = null
+    var serviceGroupId: UUID? = null
     var serviceGroupCode: String? = null
     var serviceGroupName: String? = null
     var serviceGroupTypeCode: String? = null
-    var machineId: Long? = null
+    var machineId: UUID? = null
     var imageCount: Int? = null  //Nếu Có PACS thì truyền lên
     var conclusion: String? = null
     var reportText: String? = null
-    var reportTemplateId: Long? = null
+    var reportTemplateId: UUID? = null
     var studyDatetime: LocalDateTime? = null
 
 

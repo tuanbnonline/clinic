@@ -1,51 +1,59 @@
 package vn.vietlife.outpatientservice.business.cls.entity
 
-import jakarta.persistence.*
+import jakarta.persistence.Column
+import jakarta.persistence.Entity
+import jakarta.persistence.EnumType
+import jakarta.persistence.Enumerated
+import jakarta.persistence.GeneratedValue
+import jakarta.persistence.GenerationType
+import jakarta.persistence.Id
+import jakarta.persistence.Table
 import org.hibernate.annotations.SQLRestriction
 import org.hibernate.annotations.Type
 import vn.vietlife.core.config.enum.PostgreSQLEnumType
 import vn.vietlife.utils.audit.BaseEntity
 import java.time.LocalDateTime
+import java.util.*
 
 
 @Entity
-@Table(name = "cls_service_result_header")
+@Table(name = "service_result_header")
 @SQLRestriction("is_deleted = FALSE AND is_active = TRUE")
 class ServiceResultHeader(
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    var id: Long? = null,
+    @GeneratedValue(strategy = GenerationType.UUID)
+    var id: UUID? = null,
 
     var code: String? = null,
 
-    var serviceGroupId: Long? = null,
+    var serviceGroupId: UUID? = null,
 
-    var registerOrderId: Long? = null,
+    var registerOrderId: UUID? = null,
 
     var registerOrderNumber: String? = null,
 
     @Column(length = 2000)
     var conclusion: String? = null,
 
-    var practiceMethod: Long? = null,
+    var practiceMethod: UUID? = null,
 
     @Column(length = 5000)
     var description: String? = null,
 
     @Enumerated(EnumType.STRING)
-    @Column(columnDefinition = "cls_service_result_header_status")
+    @Column(columnDefinition = "hms.cls_service_result_header_status")
     @Type(ClsServiceResultHeaderStatusEnumType::class)
     var status: ClsServiceResultHeaderStatus? = null,
 
     var note: String? = null,
 
-    var deptOrder: Long? = null,
+    var deptOrder: UUID? = null,
 
-    var reportedBy: Long? = null,
+    var reportedBy: UUID? = null,
 
     var reportedAt: LocalDateTime? = null,
 
-    var signedBy: Long? = null,
+    var signedBy: UUID? = null,
 
     var signedAt: LocalDateTime? = null,
     var isActive: Boolean? = true,

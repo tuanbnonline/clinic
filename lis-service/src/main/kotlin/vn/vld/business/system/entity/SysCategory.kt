@@ -6,13 +6,14 @@ import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.Table
 import org.springframework.data.annotation.Immutable
+import java.util.*
 
 @Entity
 @Immutable
 @Table(name = "sys_category", schema = "system")
 class SysCategory(
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    var id: Long? = null,
+    @GeneratedValue(strategy = GenerationType.UUID)
+    var id: UUID? = null,
     var code: String? = null,
 )

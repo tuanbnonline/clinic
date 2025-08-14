@@ -1,6 +1,8 @@
 package vn.vietlife.pharmaservice.business.pharma.dto.request
 
+import java.util.*
+
 data class SearchBatchOrdered(
-    val pharmaId: Long,
-    val storageId: Long,
+    val pharmaId: UUID,
+    val storageId: UUID,
 )

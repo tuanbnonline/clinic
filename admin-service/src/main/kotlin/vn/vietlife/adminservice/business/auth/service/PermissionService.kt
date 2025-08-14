@@ -13,6 +13,7 @@ import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.exception.CategoryDuplicateCodeException
 import vn.vietlife.adminservice.business.category.service.ACategoryService
 import vn.vietlife.adminservice.business.category.service.impl.UserService
+import java.util.*
 
 @Service
 class PermissionService(
@@ -37,7 +38,7 @@ class PermissionService(
     fun getAllActive() = repository.findAllActive()
 
     @Transactional
-    fun saveRoleMenuAction(roleId: Long, menuActions: Map<Long, List<String>>) {
+    fun saveRoleMenuAction(roleId: UUID, menuActions: Map<UUID, List<String>>) {
         val roleMenuActions = menuActions.flatMap { (menuId, actions) ->
             actions.map { action -> RoleMenuAction(null, roleId, menuId, action) }
         }
@@ -61,9 +62,9 @@ class PermissionService(
         roleMenuActionRepository.saveAll(roleMenuActions)
     }
 
-    fun getRoleMenuAction(roleId: Long) = roleMenuActionRepository.findByRoleId(roleId)
-    fun getUserRoleMenuAction(userId: Long) = userRoleMenuActionRepository.findByUserId(userId)
-    fun getUserRoleMenuAction(userId: Long, menuId: Long) =
+    fun getRoleMenuAction(roleId: UUID) = roleMenuActionRepository.findByRoleId(roleId)
+    fun getUserRoleMenuAction(userId: UUID) = userRoleMenuActionRepository.findByUserId(userId)
+    fun getUserRoleMenuAction(userId: UUID, menuId: UUID) =
         userRoleMenuActionRepository.findByUserIdAndMenuId(userId, menuId)
 
 }

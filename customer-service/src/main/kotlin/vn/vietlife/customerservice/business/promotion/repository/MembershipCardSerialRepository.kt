@@ -8,8 +8,9 @@ import vn.vietlife.customerservice.business.promotion.dto.projection.MembershipS
 import vn.vietlife.customerservice.business.promotion.dto.request.SearchCardSerialRequest
 import vn.vietlife.customerservice.business.promotion.entity.MembershipSerial
 import vn.vietlife.customerservice.business.promotion.entity.MembershipSerialStatus
+import java.util.*
 
-interface MembershipCardSerialRepository : JpaRepository<MembershipSerial, Long> {
+interface MembershipCardSerialRepository : JpaRepository<MembershipSerial, UUID> {
 
     @Query(
         """
@@ -24,7 +25,7 @@ interface MembershipCardSerialRepository : JpaRepository<MembershipSerial, Long>
                 ms.membership_publish_id as membershipPublishId
         from membership_serial ms
                  left join membership_card mc on mc.id = ms.card_type_id and mc.is_active = true and mc.is_deleted = false
-                 left join his_patient p on p.id = ms.customer_id
+                 left join patient p on p.id = ms.customer_id
         where (coalesce(:#{#search.membershipId},null) is null or ms.membership_id = :#{#search.membershipId})
         and (coalesce(:#{#search.serial},null) is null or lower(ms.serial) like concat('%', lower(:#{#search.serial}),'%') )
         and (coalesce(:#{#search.customerId},null) is null or ms.customer_id = :#{#search.customerId} )
@@ -33,10 +34,10 @@ interface MembershipCardSerialRepository : JpaRepository<MembershipSerial, Long>
     )
     fun search(search: SearchCardSerialRequest, pageable: Pageable): Page<MembershipSerialProjection>
 
-    fun findByIdAndIsDeleted(id: Long, isDeleted: Boolean = false): MembershipSerial?
+    fun findByIdAndIsDeleted(id: UUID, isDeleted: Boolean = false): MembershipSerial?
 
     fun findAllByMembershipIdAndStatusNot(
-        membershipId: Long,
+        membershipId: UUID,
         status: MembershipSerialStatus,
     ): MutableList<MembershipSerial>
 }

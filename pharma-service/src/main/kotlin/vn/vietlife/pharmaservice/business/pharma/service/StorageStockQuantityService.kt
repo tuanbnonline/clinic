@@ -16,6 +16,7 @@ import vn.vietlife.pharmaservice.business.pharma.exception.StorageStockQuantityN
 import vn.vietlife.pharmaservice.business.pharma.repository.StorageStockQuantityRepository
 import vn.vietlife.utils.feign.dto.request.StorageBatchUsed
 import vn.vietlife.utils.string.StringFormat
+import java.util.*
 
 @Service
 @Transactional
@@ -23,8 +24,8 @@ class StorageStockQuantityService(
     private val storageStockQuantityRepository: StorageStockQuantityRepository,
 ) {
     fun getStockByPharmaIdAndStorageIdAndBatchNumber(
-        pharmaId: Long,
-        storageId: Long,
+        pharmaId: UUID,
+        storageId: UUID,
         batchNumber: String,
     ): StorageStockQuantity {
         return storageStockQuantityRepository.findFirstByPharmaIdAndStorageIdAndBatchNumber(
@@ -34,8 +35,8 @@ class StorageStockQuantityService(
 
 
     fun getTotalQuantityByPharmaIdAndStorageId(
-        pharmaId: Long,
-        storageId: Long,
+        pharmaId: UUID,
+        storageId: UUID,
     ): Double {
         return storageStockQuantityRepository.getTotalQuantityByPharmaIdAndStorageId(
             pharmaId,
@@ -61,23 +62,23 @@ class StorageStockQuantityService(
         return storageStockQuantityRepository.save(entity)
     }
 
-    fun getById(id: Long): StorageStockQuantity {
+    fun getById(id: UUID): StorageStockQuantity {
         return storageStockQuantityRepository.findById(id)
             .orElseThrow { StorageStockQuantityNotFoundException("notFound", "Not found") }
     }
 
-    fun delete(id: Long) {
+    fun delete(id: UUID) {
         return getById(id).run {
             storageStockQuantityRepository.delete(this)
         }
     }
 
-    fun checkPharmaWithRemain(pharmaIds: List<Long>, storageId: Long) =
+    fun checkPharmaWithRemain(pharmaIds: List<UUID>, storageId: UUID) =
         storageStockQuantityRepository.checkPharmaRemain(pharmaIds.toTypedArray(), storageId)
 
     fun getStockQuantityByPharmaIdAndStorageIdAndBatchNumber(
-        pharmaId: Long,
-        storageId: Long, batchNumber: String,
+        pharmaId: UUID,
+        storageId: UUID, batchNumber: String,
     ) {
         return
     }
@@ -97,12 +98,12 @@ class StorageStockQuantityService(
         }
     }
 
-    fun getByPharmaTypeStorage(keyword: String?, pharmaType: Long, storageId: Long): List<PharmaTypeStorageProjection> {
+    fun getByPharmaTypeStorage(keyword: String?, pharmaType: UUID, storageId: UUID): List<PharmaTypeStorageProjection> {
         val keywordQuery = StringFormat.addWildcards(keyword)
         return storageStockQuantityRepository.findByPharmaTypeStorage(keywordQuery, pharmaType, storageId)
     }
 
-    fun getPharmaBatchStorage(pharmaId: Long, storageId: Long) =
+    fun getPharmaBatchStorage(pharmaId: UUID, storageId: UUID) =
         storageStockQuantityRepository.findBatchStorage(pharmaId, storageId)
 
     fun removeBatchEmpty(usedBatches: List<StorageBatchUsed>) {
@@ -131,8 +132,8 @@ class StorageStockQuantityService(
     }
 
     fun getTotalQuantityByPharmaIdAndStorageIdAndBatchNumber(
-        pharmaId: Long,
-        storageId: Long,
+        pharmaId: UUID,
+        storageId: UUID,
         batchNumber: String,
         docRef: Long? = null,
     ): Double {

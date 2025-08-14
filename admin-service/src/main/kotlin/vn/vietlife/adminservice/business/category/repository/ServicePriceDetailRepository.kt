@@ -12,9 +12,10 @@ import vn.vietlife.adminservice.business.category.dto.response.ServicePriceDetai
 import vn.vietlife.adminservice.business.category.dto.response.ServicePriceDetailFullDTO
 import vn.vietlife.adminservice.business.category.entity.PharmaPriceDetail
 import vn.vietlife.adminservice.business.category.entity.ServicePriceDetail
+import java.util.*
 
 @Repository
-interface ServicePriceDetailRepository : JpaRepository<ServicePriceDetail, String> {
+interface ServicePriceDetailRepository : JpaRepository<ServicePriceDetail, UUID> {
 
     @Query(
         """
@@ -67,7 +68,7 @@ interface ServicePriceDetailRepository : JpaRepository<ServicePriceDetail, Strin
     )
     fun saveHistoryServicePriceDetail()
 
-    fun findFirstByCspId(cspId: Long): ServicePriceDetail?
+    fun findFirstByCspId(cspId: UUID): ServicePriceDetail?
 
     @Query(
         """
@@ -78,13 +79,13 @@ interface ServicePriceDetailRepository : JpaRepository<ServicePriceDetail, Strin
     """
     )
     fun searchPricePresRetail(search: SearchPricePresRequestDTO): List<PharmaPriceDetail>
-    fun deleteAllBySiteIdAndTypePriceId(siteId: Long, typePriceId: Long)
+    fun deleteAllBySiteIdAndTypePriceId(siteId: UUID, typePriceId: UUID)
 
-    fun findFirstByServiceIdAndTypePriceId(serviceId: Long, typePriceId: Long): ServicePriceDetail?
+    fun findFirstByServiceIdAndTypePriceId(serviceId: UUID, typePriceId: UUID): ServicePriceDetail?
     fun findFirstByServiceIdAndTypePriceIdAndSiteId(
-        serviceId: Long,
-        typePriceId: Long,
-        siteId: Long
+        serviceId: UUID,
+        typePriceId: UUID,
+        siteId: UUID
     ): ServicePriceDetail?
 
 

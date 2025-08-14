@@ -1,7 +1,9 @@
 package vn.vld.business.lis.test_result
 
+import java.util.*
+
 class LabTestResult(
-    val labAnalyzerId: Long,
+    val labAnalyzerId: UUID,
     val sid: String,
     val sex: String?,
     val age: Int?,

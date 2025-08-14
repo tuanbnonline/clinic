@@ -1,23 +1,24 @@
 package vn.vietlife.adminservice.business.category.dto.response
 
 import java.time.LocalDate
+import java.util.*
 
 interface EmployeeProjection {
-    fun getId(): Long?
+    fun getId(): UUID?
     fun getFullName(): String?
-    fun getGenderId(): Long?
+    fun getGenderId(): UUID?
     fun getDateOfBirth(): LocalDate?
 
-    fun getSiteId(): Long?
-    fun getDepartmentId(): Long?
-    fun getPositionId(): Long?
-    fun getEducationLevelId(): Long?
+    fun getSiteId(): UUID?
+    fun getDepartmentId(): UUID?
+    fun getPositionId(): UUID?
+    fun getEducationLevelId(): UUID?
     fun getPhone(): String?
     fun getEmailPersonal(): String?
     fun getDateOfWork(): LocalDate?
 
-    fun getHrGroupId(): Long?
-    fun getHrStatusId(): Long?
+    fun getHrGroupId(): UUID?
+    fun getHrStatusId(): UUID?
 
-    fun getUserId(): Long?
+    fun getUserId(): UUID?
 }

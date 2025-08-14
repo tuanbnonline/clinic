@@ -1,8 +1,10 @@
 package vn.vietlife.adminservice.business.category.dto.request
 
+import java.util.*
+
 data class SearchPricePresRequestDTO(
-    var storageId: String? = null,
-    var siteId: String? = null,
+    var storageId: UUID? = null,
+    var siteId: UUID? = null,
     var type: SearchPricePresType,
 )
 

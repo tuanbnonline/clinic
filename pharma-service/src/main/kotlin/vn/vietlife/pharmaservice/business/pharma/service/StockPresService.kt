@@ -12,6 +12,13 @@ import vn.vietlife.core.constant.CategoryGroupCode
 import vn.vietlife.core.constant.StockDocPurpose
 import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import vn.vietlife.pharmaservice.business.constant.PresType
+import vn.vietlife.pharmaservice.business.pharma.dto.request.ExportPresRequestDTO
+import vn.vietlife.pharmaservice.business.pharma.dto.request.PresPatientSearchRequestDTO
+import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentPresDTO
+import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentRequest
+import vn.vietlife.pharmaservice.business.pharma.dto.request.StockDocumentPatientRequestDTO
+import vn.vietlife.pharmaservice.business.pharma.dto.request.StockDocumentRetailRequestDTO
+import vn.vietlife.pharmaservice.business.pharma.dto.request.StorageStockBookingRequestDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.*
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockPres.StockDocumentRetailRequestDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockPres.StockPresDetailItemRequest
@@ -39,6 +46,7 @@ import vn.vietlife.utils.feign.dto.response.PatientFeignResponse
 import vn.vietlife.utils.number.mulMC
 import vn.vietlife.utils.string.generateRandomString
 import java.math.BigDecimal
+import java.util.*
 
 @Service
 @Transactional
@@ -70,7 +78,7 @@ class StockPresService(
         return stockDocumentPresRepository.search(search, pageable)
     }
 
-    fun getPresById(id: Long): StockDocumentPresDTO {
+    fun getPresById(id: UUID): StockDocumentPresDTO {
         return StockDocumentPresDTO(
             stockDocumentPresRepository.findById(id)
                 .orElseThrow { StockDocumentPresNotFoundException("notFound", "StockDocumentNotFound") }
@@ -81,14 +89,14 @@ class StockPresService(
         return StockDocumentPresDTO(stockDocumentPresRepository.save(model))
     }
 
-    fun update(id: Long, model: StockDocumentPres): StockDocumentPresDTO {
+    fun update(id: UUID, model: StockDocumentPres): StockDocumentPresDTO {
         getById(id)
         return StockDocumentPresDTO(
             stockDocumentPresRepository.save(model.apply { this.id = id })
         )
     }
 
-    override fun delete(id: Long): Long {
+    override fun delete(id: UUID): UUID {
         throw RuntimeException("Can not do this")
     }
 
@@ -188,7 +196,7 @@ class StockPresService(
         return createBooking
     }
 
-    fun getByIdDetail(id: Long, type: PresType): StockDocumentPresDetailDTO {
+    fun getByIdDetail(id: UUID, type: PresType): StockDocumentPresDetailDTO {
         return when (type) {
             PresType.RETAIL -> {
                 getStockDocumentPresDetailById(id)
@@ -197,7 +205,7 @@ class StockPresService(
     }
 
     //Tra ve list id don thuoc
-    fun searchByPatientId(patientId: Long, type: PresType): List<Long> {
+    fun searchByPatientId(patientId: UUID, type: PresType): List<UUID> {
         return when (type) {
             PresType.RETAIL -> stockDocumentService.search(
                 SearchStockDocumentRequest(
@@ -224,7 +232,7 @@ class StockPresService(
         return stockDocumentRepository.searchDeclined(search, pageable)
     }
 
-    fun getStockDocumentPresDetailById(psdId: Long): StockDocumentPresDetailDTO {
+    fun getStockDocumentPresDetailById(psdId: UUID): StockDocumentPresDetailDTO {
         val rs = StockDocumentPresDetailDTO(
             psdId = psdId,
         )
@@ -277,7 +285,7 @@ class StockPresService(
         }
     }
 
-    private fun getPatientInfo(patientId: Long): PatientFeignResponse? {
+    private fun getPatientInfo(patientId: UUID): PatientFeignResponse? {
         return outpatientClient.getById(patientId).data
     }
 

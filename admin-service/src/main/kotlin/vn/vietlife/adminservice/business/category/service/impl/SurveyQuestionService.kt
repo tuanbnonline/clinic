@@ -9,6 +9,7 @@ import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.entity.SurveyQuestion
 import vn.vietlife.adminservice.business.category.repository.SurveyQuestionRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
+import java.util.*
 
 @Service
 @Transactional
@@ -21,7 +22,7 @@ class SurveyQuestionService(
     override val categoryType: CategoryType
         get() = CategoryType.SURVEY_QUESTION
 
-    fun saveQuestion(surveyId: Long, question: SurveyQuestionRequestDTO): SurveyQuestion {
+    fun saveQuestion(surveyId: UUID, question: SurveyQuestionRequestDTO): SurveyQuestion {
         return repository.save(
             SurveyQuestion(
                 id = null,
@@ -37,14 +38,14 @@ class SurveyQuestionService(
         }
     }
 
-    fun saveQuestions(surveyId: Long, questions: List<SurveyQuestionRequestDTO>): List<SurveyQuestion> {
+    fun saveQuestions(surveyId: UUID, questions: List<SurveyQuestionRequestDTO>): List<SurveyQuestion> {
         repository.deleteBySurveyId(surveyId)
         return questions.map {
             saveQuestion(surveyId, it)
         }
     }
 
-    fun getQuestions(surveyId: Long): List<SurveyQuestionResponseDTO> {
+    fun getQuestions(surveyId: UUID): List<SurveyQuestionResponseDTO> {
         return repository.findBySurveyIdAndIsDeletedFalseAndIsActiveTrueOrderByOrderNumAsc(surveyId)
             .map {
                 if (it.questionType == SurveyQuestion.QuestionType.CHECKBOXES || it.questionType == SurveyQuestion.QuestionType.MULTIPLE_CHOICE) {

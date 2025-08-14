@@ -7,6 +7,7 @@ import vn.vietlife.pharmaservice.business.stockForecasting.dto.request.StockFore
 import vn.vietlife.pharmaservice.business.stockForecasting.dto.response.StockForecastingDetailProjection
 import vn.vietlife.pharmaservice.business.stockForecasting.entity.StockForecastingDetail
 import vn.vietlife.pharmaservice.business.stockForecasting.repository.StockForecastingDetailRepository
+import java.util.*
 
 @Service
 @Transactional
@@ -15,7 +16,7 @@ class StockForecastingDetailService(
     private val modelMapper: ModelMapper,
 ) {
     fun saveAllDetails(
-        stockForecastingId: Long,
+        stockForecastingId: UUID,
         details: List<StockForecastingDetailRequest>,
     ): List<StockForecastingDetail> {
         return details.map {
@@ -32,7 +33,7 @@ class StockForecastingDetailService(
         }
     }
 
-    fun getDetailsByStockForecastingId(stockForecastingId: Long): MutableList<StockForecastingDetailProjection> {
+    fun getDetailsByStockForecastingId(stockForecastingId: UUID): MutableList<StockForecastingDetailProjection> {
         return stockForecastingDetailRepository.findAllDetailByStockForecastingId(stockForecastingId)
     }
 }

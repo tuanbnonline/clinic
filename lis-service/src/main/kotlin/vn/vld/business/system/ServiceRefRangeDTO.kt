@@ -1,5 +1,7 @@
 package vn.vld.business.system
 
+import java.util.*
+
 class ServiceRefRangeDTO {
     var age: Int? = null
     var sex: String? = null
@@ -7,8 +9,8 @@ class ServiceRefRangeDTO {
 }
 
 class ServiceParameter {
-    var serviceId: Long? = null
-    var parameterId: Long? = null
+    var serviceId: UUID? = null
+    var parameterId: UUID? = null
     var value: String? = null
     var unit: String? = null
     var referenceRange: String? = null //Cho Response

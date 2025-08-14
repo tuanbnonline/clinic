@@ -12,6 +12,7 @@ import vn.vietlife.customerservice.business.promotion.entity.PromotionProgram
 import vn.vietlife.customerservice.business.promotion.exception.PromotionProgramDuplicateCodeException
 import vn.vietlife.customerservice.business.promotion.exception.PromotionProgramNotFoundException
 import vn.vietlife.customerservice.business.promotion.repository.PromotionProgramRepository
+import java.util.*
 
 @Service
 class PromotionProgramService(
@@ -26,7 +27,7 @@ class PromotionProgramService(
         return promotionProgramRepository.searchDetail(search, pageable)
     }
 
-    fun getById(id: Long): PromotionProgram {
+    fun getById(id: UUID): PromotionProgram {
         return promotionProgramRepository.findFirstByIdAndIsDeletedFalse(id)
             ?: throw PromotionProgramNotFoundException("notFound", "PromotionProgram not found")
     }
@@ -39,7 +40,7 @@ class PromotionProgramService(
         return promotionProgramRepository.save(entity)
     }
 
-    fun update(id: Long, request: PromotionProgramRequestDTO): PromotionProgram {
+    fun update(id: UUID, request: PromotionProgramRequestDTO): PromotionProgram {
         getById(id)
         val sameCodeEntities = promotionProgramRepository.findAllByCodeAndIsDeleted(request.code)
         if (sameCodeEntities.find { it.id != id } != null) {
@@ -52,7 +53,7 @@ class PromotionProgramService(
         return promotionProgramRepository.save(entity)
     }
 
-    fun delete(id: Long) {
+    fun delete(id: UUID) {
         getById(id).apply {
             this.isDeleted = true
             promotionProgramRepository.save(this)

@@ -25,6 +25,9 @@ import vn.vietlife.utils.number.mulMC
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import java.util.*
+import kotlin.random.Random
+import kotlin.random.nextUInt
 
 //Phiếu xuất sử dụng
 @Service
@@ -68,7 +71,7 @@ class StockConsumptionService(
         return stockDocument
     }
 
-    fun updateStockConsumption(id: Long, request: StockConsumptionRequest): StockDocument {
+    fun updateStockConsumption(id: UUID, request: StockConsumptionRequest): StockDocument {
         val stockDocument = request.toStockDocument().apply {
             code = generateCode()
             type = StockDocumentType.X
@@ -124,7 +127,7 @@ class StockConsumptionService(
         }
     }
 
-    override fun getByIdDetail(id: Long): Any {
+    override fun getByIdDetail(id: UUID): Any {
         val rs = StockConsumptionDetailResponse()
         val stockClearance = super.getByIdDetail(id)
         modelMapper.map(stockClearance, rs)

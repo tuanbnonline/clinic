@@ -5,10 +5,11 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import vn.vld.business.system.entity.LabAnalyzerConfig
+import java.util.*
 
 interface LabAnalyzerConfigProj {
-    val id: Long?
-    val labAnalyzerId: Long?
+    val id: UUID?
+    val labAnalyzerId: UUID?
     val labAnalyzerName: String?
     val labAnalyzerLisCode: String?
     val port: String?
@@ -18,11 +19,11 @@ interface LabAnalyzerConfigProj {
     val stopBit: String?
     val dtr: Boolean?
     val rts: Boolean?
-    val siteId: Long?
+    val siteId: UUID?
 }
 
 @Repository
-interface LabAnalyzerConfigRepository : JpaRepository<LabAnalyzerConfig, Long> {
+interface LabAnalyzerConfigRepository : JpaRepository<LabAnalyzerConfig, UUID> {
     @Query(
         """
             SELECT 
@@ -43,5 +44,5 @@ interface LabAnalyzerConfigRepository : JpaRepository<LabAnalyzerConfig, Long> {
             WHERE la.siteId = :siteId
     """
     )
-    fun findAllBySiteId(siteId: Long, pageable: Pageable): List<LabAnalyzerConfigProj>
+    fun findAllBySiteId(siteId: UUID, pageable: Pageable): List<LabAnalyzerConfigProj>
 }

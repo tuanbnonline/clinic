@@ -15,7 +15,7 @@
 //) {
 //
 //    @GetMapping("/{id}")
-//    fun findById(@PathVariable id: Long): LabAnalyzerResult {
+//    fun findById(@PathVariable id: UUID): LabAnalyzerResult {
 //        return LabAnalyzerResult();
 //    }
 //
@@ -30,7 +30,7 @@
 ////    }
 ////
 ////    @PostMapping("/{id}/com-ports")
-////    fun processResultTest(@PathVariable id: Long, @RequestBody rawText: String): String? {
+////    fun processResultTest(@PathVariable id: UUID, @RequestBody rawText: String): String? {
 ////        return testResultService.process(id, rawText)
 ////    }
 ////

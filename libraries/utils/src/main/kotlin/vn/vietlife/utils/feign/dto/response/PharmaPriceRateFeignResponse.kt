@@ -1,9 +1,10 @@
 package vn.vietlife.utils.feign.dto.response
 
 import java.math.BigDecimal
+import java.util.*
 
 data class PharmaPriceRateFeignResponse(
-    var id: Long? = null,
+    var id: UUID? = null,
     var pharmaType: Long? = null,
     var pharmaGroup: Long? = null,
     var minPrice: BigDecimal? = null,

@@ -2,9 +2,10 @@ package vn.vietlife.outpatientservice.business.register.dto.response
 
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest.MoreInfo
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest.Primary
+import java.util.*
 
 data class RegisterDetailResponse(
-    val id: Long? = null,
+    val id: UUID? = null,
     var primary: Primary? = null,
     var moreInfo: MoreInfo? = null,
 

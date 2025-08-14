@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.paymentservice.business.payment.dto.request.PaymentWaitingRequestDTO
 import vn.vietlife.paymentservice.business.payment.service.PaymentWaitingService
 import vn.vietlife.utils.payload.BaseResponse
+import java.util.*
 
 @RestController
 @RequestMapping("/api/v1/payment-waiting")
@@ -24,12 +25,15 @@ class PaymentWaitingController(
     }
 
     @GetMapping("/{patientId}")
-    fun findInforPatient(@PathVariable patientId: Long, @RequestParam(required = false) registerId: Long): BaseResponse {
+    fun findInforPatient(
+        @PathVariable patientId: UUID,
+        @RequestParam(required = false) registerId: UUID
+    ): BaseResponse {
         return BaseResponse(paymentWaitingService.findInforPatient(patientId, registerId))
     }
 
     @GetMapping("/{patientId}/get-register-service")
-    fun getLstRegisterServiceByPatientId(@PathVariable patientId: Long): BaseResponse {
+    fun getLstRegisterServiceByPatientId(@PathVariable patientId: UUID): BaseResponse {
         return BaseResponse(paymentWaitingService.getLstRegisterServiceByPatientId(patientId))
     }
 }

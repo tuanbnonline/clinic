@@ -2,12 +2,13 @@ package vn.vietlife.customerservice.business.promotion.dto.request
 
 import jakarta.validation.constraints.NotNull
 import java.math.BigDecimal
+import java.util.*
 
 data class MembershipCardRequestDTO(
     @field:NotNull
     var code: String,
     var name: String? = null,
-    var type: Long? = null,
+    var type: UUID? = null,
     var minRevenue: BigDecimal? = null,
     var minVisit: Int? = null,
     var discountPercent: Double? = null,
@@ -19,6 +20,6 @@ data class MembershipCardRequestDTO(
 )
 
 data class MembershipCardServiceRequestDTO(
-    var serviceId: Long? = null,
+    var serviceId: UUID? = null,
 )
 

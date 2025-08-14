@@ -17,6 +17,7 @@ import vn.vietlife.customerservice.business.appointment.entity.AppointmentStatus
 import vn.vietlife.customerservice.business.appointment.repository.AppointmentRepository
 import vn.vietlife.utils.number.NumberService
 import java.time.LocalDateTime
+import java.util.*
 
 @Service
 @Transactional
@@ -31,11 +32,11 @@ class AppointmentService(
         return appointmentRepository.search(search, pageable)
     }
 
-    fun getById(id: Long): Appointment {
+    fun getById(id: UUID): Appointment {
         return appointmentRepository.findFirstByIdAndIsActiveTrueAndIsDeletedFalse(id)
     }
 
-    fun getByIdMoreDetail(id: Long): AppointmentDTO {
+    fun getByIdMoreDetail(id: UUID): AppointmentDTO {
         val appointment = getById(id)
         val services = appointmentDetailService.getAllByAppointmentId(id)
         return AppointmentDTO(appointment).apply {
@@ -55,7 +56,7 @@ class AppointmentService(
         }
     }
 
-    fun updateAppointment(id: Long, request: AppointmentRequestDTO): Appointment {
+    fun updateAppointment(id: UUID, request: AppointmentRequestDTO): Appointment {
         return getById(id).run {
             modelMapper.map(request, this)
             appointmentRepository.save(this)
@@ -65,19 +66,19 @@ class AppointmentService(
     }
 
     fun createDetailAppointments(
-        appointmentId: Long,
+        appointmentId: UUID,
         services: List<AppointmentRequestDetailDTO>
     ): List<AppointmentDetail> {
         return appointmentDetailService.createAll(appointmentId, services)
     }
 
     //TODO: tối ưu bằng cách chỉ lưu những gì thay đổi
-    fun updateDetailAppointment(appointmentId: Long, services: List<AppointmentRequestDetailDTO>) {
+    fun updateDetailAppointment(appointmentId: UUID, services: List<AppointmentRequestDetailDTO>) {
         appointmentDetailService.deleteAllByAppointmentId(appointmentId)
         createDetailAppointments(appointmentId, services)
     }
 
-    fun confirmAppointment(id: Long): Appointment {
+    fun confirmAppointment(id: UUID): Appointment {
         return getById(id).apply {
             this.status = AppointmentStatus.CONFIRMED
             this.timeAccept = LocalDateTime.now()
@@ -85,21 +86,21 @@ class AppointmentService(
         }
     }
 
-    fun cancelAppointment(id: Long): Appointment {
+    fun cancelAppointment(id: UUID): Appointment {
         return getById(id).apply {
             this.status = AppointmentStatus.CANCELED
             appointmentRepository.save(this)
         }
     }
 
-    fun deleteById(id: Long): Appointment {
+    fun deleteById(id: UUID): Appointment {
         return getById(id).apply {
             this.isDeleted = true
             appointmentRepository.save(this)
         }
     }
 
-    fun assignRegisterToAppointmentAndComplete(id: Long, registerId: Long): Appointment {
+    fun assignRegisterToAppointmentAndComplete(id: UUID, registerId: UUID): Appointment {
         return getById(id).run {
             this.registerId = registerId
             this.status = AppointmentStatus.COMPLETED
@@ -107,7 +108,7 @@ class AppointmentService(
         }
     }
 
-    fun getAllAppointmentByPatientId(patientId: Long, pageable: Pageable): Page<AppointmentProjection> {
+    fun getAllAppointmentByPatientId(patientId: UUID, pageable: Pageable): Page<AppointmentProjection> {
         return appointmentRepository.getAppointmentByCustomerId(patientId, pageable)
     }
 

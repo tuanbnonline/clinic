@@ -7,9 +7,10 @@ import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import vn.vietlife.paymentservice.business.payment.dto.response.FeeAdvanceResponse
 import vn.vietlife.paymentservice.business.payment.entity.HmsFeeAdvance
+import java.util.*
 
 @Repository
-interface FeeAdvanceRepository : JpaRepository<HmsFeeAdvance, Long> {
+interface FeeAdvanceRepository : JpaRepository<HmsFeeAdvance, UUID> {
 
     @Query(
         """
@@ -20,7 +21,7 @@ interface FeeAdvanceRepository : JpaRepository<HmsFeeAdvance, Long> {
        fa.fee_advance      AS feeAdvance,
        fa.fee_advance_time AS feeAdvanceTime,
        se.full_name        AS fullName
-FROM hms.hms_fee_advance fa
+FROM hms.fee_advance fa
          LEFT JOIN
      system.sys_category sc ON fa.fee_advance_reason = sc.id
          LEFT JOIN
@@ -29,5 +30,5 @@ WHERE fa.patient_id = :patientId
   AND fa.register_id = :registerId
     """, nativeQuery = true
     )
-    fun getLstFeeAdvance(patientId: Long, registerId: Long, pageable: Pageable): Page<FeeAdvanceResponse>
+    fun getLstFeeAdvance(patientId: UUID, registerId: UUID, pageable: Pageable): Page<FeeAdvanceResponse>
 }

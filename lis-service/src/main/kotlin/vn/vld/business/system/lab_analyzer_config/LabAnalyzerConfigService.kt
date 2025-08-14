@@ -15,12 +15,12 @@
 //        val modelMapper = ModelMapper.INSTANCE
 //    }
 //
-//    fun findById(id: Long): LabAnalyzerConfig {
+//    fun findById(id: UUID): LabAnalyzerConfig {
 //        return labAnalyzerConfigRepository.findById(id)
 //            .orElseThrow { NotFoundException("No lab analyzer found for id $id") }
 //    }
 //
-//    fun getById(id: Long): LabAnalyzerConfigResult {
+//    fun getById(id: UUID): LabAnalyzerConfigResult {
 //        val entity = findById(id)
 //        return modelMapper.toDTO(entity, LabAnalyzerConfigResult::class.java)
 //    }
@@ -33,13 +33,13 @@
 //    }
 //
 //    @Transactional
-//    fun update(id: Long, param: UpdateLabAnalyzerConfigParam): LabAnalyzerConfigResult {
+//    fun update(id: UUID, param: UpdateLabAnalyzerConfigParam): LabAnalyzerConfigResult {
 //        val entity = findById(id)
 //        modelMapper.transferFields(param, entity, true)
 //        return modelMapper.toDTO(entity, LabAnalyzerConfigResult::class.java)
 //    }
 //
-//    fun findAllBySiteId(siteId: Long, pageable: Pageable): List<LabAnalyzerConfigProj> {
+//    fun findAllBySiteId(siteId: UUID, pageable: Pageable): List<LabAnalyzerConfigProj> {
 //        return labAnalyzerConfigRepository.findAllBySiteId(siteId, pageable)
 //    }
 //}

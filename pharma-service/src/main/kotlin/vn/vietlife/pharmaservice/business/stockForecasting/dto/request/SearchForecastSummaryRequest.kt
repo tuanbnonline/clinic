@@ -1,8 +1,10 @@
 package vn.vietlife.pharmaservice.business.stockForecasting.dto.request
 
+import java.util.*
+
 data class SearchForecastSummaryRequest(
-    var storageId: Long,
-    var periodId: Long,
-    var pharmaTypeId: Long,
+    var storageId: UUID,
+    var periodId: UUID,
+    var pharmaTypeId: UUID,
     var inEditView: Boolean = false,
 )

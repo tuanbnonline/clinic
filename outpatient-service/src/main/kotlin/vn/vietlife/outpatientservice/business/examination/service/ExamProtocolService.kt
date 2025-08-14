@@ -3,17 +3,18 @@ package vn.vietlife.outpatientservice.business.examination.service
 import org.springframework.stereotype.Service
 import vn.vietlife.outpatientservice.business.examination.entity.ExamProtocolDetail
 import vn.vietlife.outpatientservice.business.examination.repository.ExamProtocolDetailRepository
+import java.util.*
 
 @Service
 class ExamProtocolService(
     private var examProtocolDetailRepository: ExamProtocolDetailRepository
 ) {
-    fun getExamProtocolDetails(examId: Long, protocolId: Long) =
+    fun getExamProtocolDetails(examId: UUID, protocolId: UUID) =
         examProtocolDetailRepository.findByExamIdAndProtocolId(examId, protocolId)
 
     fun saveExamProtocolDetails(
-        examId: Long,
-        protocolId: Long,
+        examId: UUID,
+        protocolId: UUID,
         examProtocolDetails: List<ExamProtocolDetail>
     ): List<ExamProtocolDetail> {
         val existExamProtocolDetails = examProtocolDetailRepository.findByExamIdAndProtocolId(examId, protocolId)

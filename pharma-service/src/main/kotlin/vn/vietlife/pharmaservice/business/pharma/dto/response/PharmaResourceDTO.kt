@@ -2,17 +2,13 @@ package vn.vietlife.pharmaservice.business.pharma.dto.response
 
 import vn.vietlife.pharmaservice.business.pharma.entity.PharmaResource
 import java.io.Serializable
-import java.time.LocalDateTime
+import java.util.*
 
 /**
  * DTO for {@link vn.vietlife.pharmaservice.business.pharma.entity.PharmaResource}
  */
 data class PharmaResourceDTO(
-    var createdAt: LocalDateTime? = null,
-    var createdBy: Long? = null,
-    var lastUpdatedAt: LocalDateTime? = null,
-    var lastUpdatedBy: Long? = null,
-    var id: Long? = null,
+    var id: UUID? = null,
     var code: String? = null,
     var name: String? = null,
     var description: String? = null,
@@ -22,10 +18,6 @@ data class PharmaResourceDTO(
     constructor(
         c: PharmaResource,
     ) : this(
-        createdAt = c.createdAt,
-        createdBy = c.createdBy,
-        lastUpdatedAt = c.lastUpdatedAt,
-        lastUpdatedBy = c.lastUpdatedBy,
         id = c.id,
         code = c.code,
         name = c.name,

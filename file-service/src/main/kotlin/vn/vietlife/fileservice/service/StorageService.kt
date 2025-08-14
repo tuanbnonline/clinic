@@ -12,6 +12,7 @@ import vn.vietlife.fileservice.entity.Attachment
 import vn.vietlife.fileservice.repository.AttachmentRepository
 import vn.vietlife.minio.dto.ObjectFileDTO
 import vn.vietlife.minio.services.FileService
+import java.util.*
 
 @Service
 class StorageService(
@@ -66,7 +67,7 @@ class StorageService(
         return attachmentRepository.save(attachmentNew)
     }
 
-    fun previewResource(attachmentId: Long): ResponseEntity<Resource>? {
+    fun previewResource(attachmentId: UUID): ResponseEntity<Resource>? {
         val document = attachmentRepository.findById(attachmentId)
         if (document.isPresent) {
             val fileBytes = fileService.getFile(document.get().storagePath!!)

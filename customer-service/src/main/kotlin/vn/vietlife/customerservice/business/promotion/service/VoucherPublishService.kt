@@ -7,6 +7,7 @@ import vn.vietlife.customerservice.business.promotion.dto.response.VoucherPublis
 import vn.vietlife.customerservice.business.promotion.entity.Voucher
 import vn.vietlife.customerservice.business.promotion.entity.VoucherPublish
 import vn.vietlife.customerservice.business.promotion.repository.VoucherPublishRepository
+import java.util.*
 
 @Service
 @Transactional
@@ -30,7 +31,7 @@ class VoucherPublishService(
         return voucherPublish
     }
 
-    fun getAllByVoucherId(voucherId: Long): List<VoucherPublishProjection> {
+    fun getAllByVoucherId(voucherId: UUID): List<VoucherPublishProjection> {
         return voucherPublishRepository.findAllByVoucherId(voucherId = voucherId)
     }
 }

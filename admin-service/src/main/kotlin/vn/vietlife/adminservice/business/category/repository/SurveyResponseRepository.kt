@@ -11,7 +11,7 @@ import vn.vietlife.adminservice.business.category.dto.response.SurveyResponseRes
 import vn.vietlife.adminservice.business.category.entity.SurveyResponse
 import java.util.*
 
-interface SurveyResponseRepository : JpaRepository<SurveyResponse, Long> {
+interface SurveyResponseRepository : JpaRepository<SurveyResponse, UUID> {
 
     @Query(
         """
@@ -36,7 +36,7 @@ interface SurveyResponseRepository : JpaRepository<SurveyResponse, Long> {
     """
     )
     fun findByIdAndIsActiveAndIsDeleted(
-        @Param("id") id: Long,
+        @Param("id") id: UUID,
         @Param("isActive") isActive: Boolean = true,
         @Param("isDeleted") isDeleted: Boolean = false,
     ): Optional<SurveyResponseResponse>
@@ -61,11 +61,11 @@ interface SurveyResponseRepository : JpaRepository<SurveyResponse, Long> {
             sr.submitted_at AS submittedAt
         FROM system.sys_survey_response sr
             LEFT JOIN system.sys_survey s on s.id = sr.survey_id
-            LEFT JOIN hms.his_patient p ON p.id = sr.patient_id
+            LEFT JOIN hms.patient p ON p.id = sr.patient_id
         WHERE sr.patient_id = :patientId
     """, nativeQuery = true
     )
-    fun findByPatientId(patientId: Long): List<SurveyResponseProjection>
+    fun findByPatientId(patientId: UUID): List<SurveyResponseProjection>
 
     @Query(
         """
@@ -87,7 +87,7 @@ interface SurveyResponseRepository : JpaRepository<SurveyResponse, Long> {
             sr.submitted_at AS submittedAt
         FROM system.sys_survey_response sr
             LEFT JOIN system.sys_survey s on s.id = sr.survey_id
-            LEFT JOIN hms.his_patient p ON p.id = sr.patient_id
+            LEFT JOIN hms.patient p ON p.id = sr.patient_id
         WHERE sr.is_confirmed = false AND sr.patient_id IS NULL
     """, nativeQuery = true
     )
@@ -113,11 +113,11 @@ interface SurveyResponseRepository : JpaRepository<SurveyResponse, Long> {
             sr.submitted_at AS submittedAt
         FROM system.sys_survey_response sr
             LEFT JOIN system.sys_survey s on s.id = sr.survey_id
-            LEFT JOIN hms.his_patient p ON p.id = sr.patient_id
+            LEFT JOIN hms.patient p ON p.id = sr.patient_id
         WHERE sr.register_id = :registerId AND sr.exam_id = :examId AND sr.patient_id = :patientId 
     """, nativeQuery = true
     )
-    fun findByRegisterExamPatientId(registerId: Long, examId: Long, patientId: Long): SurveyResponseProjection?
+    fun findByRegisterExamPatientId(registerId: UUID, examId: UUID, patientId: UUID): SurveyResponseProjection?
 
-    fun findByRegisterIdAndExamIdAndPatientId(registerId: Long, examId: Long, patientId: Long): SurveyResponse?
+    fun findByRegisterIdAndExamIdAndPatientId(registerId: UUID, examId: UUID, patientId: UUID): SurveyResponse?
 }

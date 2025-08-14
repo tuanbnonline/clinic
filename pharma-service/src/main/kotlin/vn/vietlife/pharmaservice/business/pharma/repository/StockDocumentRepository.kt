@@ -20,8 +20,9 @@ import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDo
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentPresPendingProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentProjection
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
+import java.util.*
 
-interface StockDocumentRepository : JpaRepository<StockDocument, Long> {
+interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
 
     @Query(
         """
@@ -52,7 +53,7 @@ interface StockDocumentRepository : JpaRepository<StockDocument, Long> {
     fun getPurposeOptionsByCodes(codes: List<String>, groupCode: String): List<StockDocPurposeProjection>
 
 
-    fun findFirstByIdAndIsDeletedFalse(id: Long): StockDocument?
+    fun findFirstByIdAndIsDeletedFalse(id: UUID): StockDocument?
 
     @Query(
         """
@@ -68,7 +69,7 @@ interface StockDocumentRepository : JpaRepository<StockDocument, Long> {
     fun getPurposeIdByCode(
         purposeCode: String,
         purposeGroupCode: String = CategoryGroupCode.STOCK_DOC_PURPOSE.code,
-    ): Long?
+    ): UUID?
 
     @Query(
         """
@@ -121,7 +122,7 @@ interface StockDocumentRepository : JpaRepository<StockDocument, Long> {
     )
     fun searchStockIssue(
         search: SearchStockIssueRequest,
-        purposeIds: List<Long>,
+        purposeIds: List<UUID>,
         pageable: Pageable,
     ): Page<StockDocumentProjection>
 
@@ -188,7 +189,7 @@ interface StockDocumentRepository : JpaRepository<StockDocument, Long> {
             where sd.id = :id
     """, nativeQuery = true
     )
-    fun findByIdDetail(id: Long): StockDocumentProjection
+    fun findByIdDetail(id: UUID): StockDocumentProjection
 
     @Query(
         """
@@ -290,8 +291,7 @@ interface StockDocumentRepository : JpaRepository<StockDocument, Long> {
         and sd.purpose_id in (:purposeIds)
     """, nativeQuery = true
     )
-    fun getAvailableStockReturn(stockNum: String?, purposeIds: List<Long>): List<StockDocumentProjection>
-
+    fun getAvailableStockReturn(stockNum: String?, purposeIds: List<UUID>): List<StockDocumentProjection>
     @Query(
         """
         select sd.*,

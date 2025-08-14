@@ -1,19 +1,20 @@
 package vn.vietlife.adminservice.business.category.dto.response
 
 import java.time.LocalDateTime
+import java.util.*
 
 interface SurveyResponseProjection {
-    fun getId(): Long?
+    fun getId(): UUID?
     fun getCode(): String?
     fun getName(): String?
     fun getDescription(): String?
     fun getOrderNum(): Int?
-    fun getSurveyId(): Long?
+    fun getSurveyId(): UUID?
     fun getSurveyName(): String?
-    fun getPatientId(): Long?
+    fun getPatientId(): UUID?
     fun getPatientName(): String?
-    fun getRegisterId(): Long?
-    fun getExamId(): Long?
+    fun getRegisterId(): UUID?
+    fun getExamId(): UUID?
     fun getIsConfirmed(): Boolean?
     fun getCustomerName(): String?
     fun getPhoneNumber(): String?

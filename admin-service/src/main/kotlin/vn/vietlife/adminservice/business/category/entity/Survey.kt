@@ -2,9 +2,10 @@ package vn.vietlife.adminservice.business.category.entity
 
 import jakarta.persistence.Entity
 import jakarta.persistence.Table
+import java.util.*
 
 @Entity
 @Table(name = "sys_survey")
 class Survey(
-    var surveyTypeId: Long? = null
+    var surveyTypeId: UUID? = null
 ) : ACategory(), ICategoryCanDelete

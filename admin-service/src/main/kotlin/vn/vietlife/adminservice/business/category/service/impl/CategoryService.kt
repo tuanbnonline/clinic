@@ -11,6 +11,7 @@ import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.exception.CategoryDuplicateCodeException
 import vn.vietlife.adminservice.business.category.repository.CategoryRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
+import java.util.*
 
 @Service
 class CategoryService(
@@ -26,7 +27,7 @@ class CategoryService(
 
     fun findAllActiveByGroupCode(groupCode: String) = repository.findAllActiveByGroupCode(groupCode)
 
-    fun getById(id: Long) = repository.findByIdOrNull(id)
+    fun getById(id: UUID) = repository.findByIdOrNull(id)
     fun getByCode(code: String) = repository.findByCodeAndIsDeletedFalseAndIsActiveTrue(code)
 
     override fun validateCreate(entity: Category): Boolean {
@@ -40,7 +41,7 @@ class CategoryService(
         return true
     }
 
-    override fun validateUpdate(id: Long, entity: Category): Boolean {
+    override fun validateUpdate(id: UUID, entity: Category): Boolean {
         if (entity.groupId == null || entity.code == null) {
             return true
         }

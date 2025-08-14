@@ -6,6 +6,7 @@ import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.service.ACategoryService
 import vn.vietlife.adminservice.business.protocol.entity.ProtocolConfig
 import vn.vietlife.adminservice.business.protocol.repository.ProtocolConfigRepository
+import java.util.*
 
 @Service
 class ProtocolConfigService(
@@ -15,8 +16,8 @@ class ProtocolConfigService(
     override val categoryType: CategoryType
         get() = CategoryType.PROTOCOL_CONFIG
 
-    fun getByProtocol(protocolId: Long) =
+    fun getByProtocol(protocolId: UUID) =
         protocolConfigRepository.findByProtocolIdAndIsActiveTrueAndIsDeletedFalseOrderByOrderNum(protocolId)
 
-    fun getById(id: Long) = protocolConfigRepository.findById(id)
+    fun getById(id: UUID) = protocolConfigRepository.findById(id)
 }

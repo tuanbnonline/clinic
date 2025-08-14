@@ -4,13 +4,14 @@ import jakarta.transaction.Transactional
 import org.springframework.stereotype.Service
 import vn.vietlife.adminservice.business.category.entity.StoragePharmaType
 import vn.vietlife.adminservice.business.category.repository.StoragePharmaTypeRepository
+import java.util.*
 
 @Service
 @Transactional
 class StoragePharmaTypeService(
     private val storagePharmaTypeRepository: StoragePharmaTypeRepository,
 ) {
-    fun saveAllStorageId(storageId: Long, pharmaTypes: List<Long>): List<StoragePharmaType> {
+    fun saveAllStorageId(storageId: UUID, pharmaTypes: List<UUID>): List<StoragePharmaType> {
         storagePharmaTypeRepository.deleteAllByStorageId(storageId)
         return storagePharmaTypeRepository.saveAll(pharmaTypes.map {
             StoragePharmaType(
@@ -20,7 +21,7 @@ class StoragePharmaTypeService(
         })
     }
 
-    fun getByStorageId(storageId: Long): List<StoragePharmaType> {
+    fun getByStorageId(storageId: UUID): List<StoragePharmaType> {
         return storagePharmaTypeRepository.findAllByStorageId(storageId)
     }
 }
