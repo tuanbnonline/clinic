@@ -6,14 +6,15 @@ import vn.vietlife.core.constant.user.UserLocale
 import vn.vietlife.core.constant.user.UserStatus
 import vn.vietlife.core.constant.user.UserType
 import java.io.Serializable
+import java.util.*
 
 /**
  * DTO for {@link vn.vietlife.adminservice.business.category.entity.User}
  */
 data class UserDTO(
-    val id: Long? = null,
+    val id: UUID? = null,
     val userType: UserType? = null,
-    val employeeId: Long? = null,
+    val employeeId: UUID? = null,
     val userTitle: String? = null,
     val avatar: String? = null,
     val status: UserStatus? = null,

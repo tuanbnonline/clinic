@@ -10,12 +10,13 @@ import vn.vietlife.adminservice.business.category.repository.ServicePriceHistory
 
 @Service
 class ServicePriceHistoryService(
-   private val repository: ServicePriceHistoryRepository,
+    private val repository: ServicePriceHistoryRepository,
 ) {
 
     fun searchFull(request: SearchServicePriceDetailRequestDTO, pageable: Pageable): Page<ServicePriceHistoryFullDTO> {
-      return repository.searchFull(request, pageable)
-   }
+        return repository.searchFull(request, pageable)
+    }
+
     fun searchFullV2(
         request: SearchServicePriceDetailRequestDTO,
         pageable: Pageable

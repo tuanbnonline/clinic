@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.adminservice.business.category.dto.CategorySearchModel
 import vn.vietlife.adminservice.business.category.service.impl.CategoryService
 import vn.vietlife.utils.payload.BaseResponse
+import java.util.*
 
 @RestController
 @RequestMapping("/api/v1/category")
@@ -24,7 +25,7 @@ class CategoryController(
     fun findAllActiveByGroupCode(groupCode: String) = BaseResponse(categoryService.findAllActiveByGroupCode(groupCode))
 
     @GetMapping("/{id}")
-    fun getById(@PathVariable id: Long) = BaseResponse(categoryService.getById(id))
+    fun getById(@PathVariable id: UUID) = BaseResponse(categoryService.getById(id))
 
     @GetMapping("/code/{code}")
     fun getByCode(@PathVariable code: String) = BaseResponse(categoryService.getByCode(code))

@@ -8,9 +8,10 @@ import org.springframework.stereotype.Repository
 import vn.vietlife.paymentservice.business.payment.dto.request.expense.FeeExpenseSearchModel
 import vn.vietlife.paymentservice.business.payment.dto.response.FeeExpenseSearchDataModel
 import vn.vietlife.paymentservice.business.payment.entity.HmsFeeExpense
+import java.util.*
 
 @Repository
-interface FeeExpenseRepository : JpaRepository<HmsFeeExpense, Long> {
+interface FeeExpenseRepository : JpaRepository<HmsFeeExpense, UUID> {
 
     @Query(
         value = """
@@ -24,7 +25,7 @@ interface FeeExpenseRepository : JpaRepository<HmsFeeExpense, Long> {
        se.full_name AS employee,
        fe.date      AS date
 
-FROM hms.hms_fee_expense fe
+FROM hms.fee_expense fe
          LEFT JOIN
      system.sys_employee se ON fe.employee = se.id
 WHERE fe.is_active = TRUE

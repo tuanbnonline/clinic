@@ -2,9 +2,10 @@ package vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.p
 
 import java.math.BigDecimal
 import java.time.LocalDateTime
+import java.util.*
 
 interface ServiceCustomerComboProjection {
-    fun getId(): Long?
+    fun getId(): UUID?
     fun getCustomerCode(): String?
     fun getCustomerName(): String?
     fun getCustomerGender(): String?

@@ -15,27 +15,27 @@
 //) {
 //
 //    @GetMapping("/{id}")
-//    fun findById(@PathVariable id: Long): LabAnalyzerResult {
+//    fun findById(@PathVariable id: UUID): LabAnalyzerResult {
 //        return LabAnalyzerResult();
 //    }
 //
-//    @GetMapping
-//    fun findAll(pageable: Pageable): Page<LabAnalyzerResult> {
-//        return testResultService.findAll(pageable)
-//    }
-//
-//    @PostMapping
-//    fun create(param: CreationLabAnalyzerParam): LabAnalyzerResult {
-//        return testResultService.create(param)
-//    }
-//
-//    @PostMapping("/{id}/com-ports")
-//    fun processResultTest(@PathVariable id: Long, @RequestBody rawText: String): String? {
-//        return testResultService.process(id, rawText)
-//    }
-//
-//    @PutMapping("/{id}")
-//    fun update(param: UpdateLabAnalyzerParam): LabAnalyzerResult {
-//        return testResultService.update(param)
-//    }
+////    @GetMapping
+////    fun findAll(pageable: Pageable): Page<LabAnalyzerResult> {
+////        return testResultService.findAll(pageable)
+////    }
+////
+////    @PostMapping
+////    fun create(param: CreationLabAnalyzerParam): LabAnalyzerResult {
+////        return testResultService.create(param)
+////    }
+////
+////    @PostMapping("/{id}/com-ports")
+////    fun processResultTest(@PathVariable id: UUID, @RequestBody rawText: String): String? {
+////        return testResultService.process(id, rawText)
+////    }
+////
+////    @PutMapping("/{id}")
+////    fun update(param: UpdateLabAnalyzerParam): LabAnalyzerResult {
+////        return testResultService.update(param)
+////    }
 //}

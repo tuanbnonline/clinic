@@ -3,13 +3,14 @@ package vn.vietlife.adminservice.business.category.dto.request
 import vn.vietlife.adminservice.business.category.entity.Scope
 import vn.vietlife.core.constant.WarehouseType
 import java.io.Serializable
+import java.util.*
 
 /**
  * DTO for {@link vn.vietlife.adminservice.business.category.entity.Storage}
  */
 data class StorageConfigRequest(
-    var siteId: Long? = null,
-    var id: Long? = null,
+    var siteId: UUID? = null,
+    var id: UUID? = null,
     var code: String? = null,
     var name: String? = null,
     var description: String? = null,
@@ -17,12 +18,12 @@ data class StorageConfigRequest(
     var isDeleted: Boolean? = false,
     var orderNum: Int? = 0,
     var storageType: WarehouseType? = null,
-    var storageGroup: Long? = null,
+    var storageGroup: UUID? = null,
     var isBuy: Boolean? = null,
-    var areaId: Long? = null,
-    var departmentId: Long? = null,
+    var areaId: UUID? = null,
+    var departmentId: UUID? = null,
     var scope: Scope? = null,
 
-    var pharmaTypeIds: List<Long> = emptyList(),
-    var parentIds: List<Long> = emptyList(),
+    var pharmaTypeIds: List<UUID> = emptyList(),
+    var parentIds: List<UUID> = emptyList(),
 ) : Serializable

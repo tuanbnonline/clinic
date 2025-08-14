@@ -10,6 +10,7 @@ import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.entity.MedActiveIngredient
 import vn.vietlife.adminservice.business.category.repository.MedActiveIngredientRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
+import java.util.*
 
 @Service
 class MedActiveIngredientService(
@@ -44,7 +45,7 @@ class MedActiveIngredientService(
         return saved
     }
 
-    override fun deleteById(id: Long): Long {
+    override fun deleteById(id: UUID): UUID {
         val entity = findById(id)
         repository.deleteById(id)
         val allMed = search(

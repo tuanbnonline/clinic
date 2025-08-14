@@ -1,19 +1,20 @@
 package vn.vietlife.outpatientservice.business.register.dto.response
 
+import vn.vietlife.outpatientservice.business.examination.entity.ExamEntity
 import vn.vietlife.outpatientservice.business.register.constants.ExaminationDocType
 import vn.vietlife.outpatientservice.business.register.constants.ExaminationStatus
-import vn.vietlife.outpatientservice.business.examination.entity.ExamEntity
 import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.util.*
 
 data class ExamPatientDTO(
-    val examId: Long?,
+    val examId: UUID?,
     val examNumber: String?,
-    val patientId: Long?,
-    val serviceId: Long?,
-    val deptId: Long?,
-    val doctorId: Long?,
+    val patientId: UUID?,
+    val serviceId: UUID?,
+    val deptId: UUID?,
+    val doctorId: UUID?,
     val examDocType: ExaminationDocType?,
     val examDate: LocalDate?,
     val examTime: LocalDateTime?,
@@ -22,7 +23,7 @@ data class ExamPatientDTO(
 
     val patientName: String?,
     val patientAddress: String?,
-    val patientGender: Long?,
+    val patientGender: UUID?,
     val patientGenderName: String?,
     val patientAge: Int?,
     val patientBirth: LocalDate?,

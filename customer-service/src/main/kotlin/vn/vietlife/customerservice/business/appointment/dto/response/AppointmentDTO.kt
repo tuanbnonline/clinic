@@ -6,51 +6,43 @@ import vn.vietlife.customerservice.business.appointment.entity.AppointmentStatus
 import java.io.Serializable
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.util.*
 
 /**
  * DTO for {@link vn.vietlife.customerservice.business.appointment.entity.Appointment}
  */
 data class AppointmentDTO(
-    var createdAt: LocalDateTime? = null,
-    var createdBy: Long? = null,
-    var lastUpdatedAt: LocalDateTime? = null,
-    var lastUpdatedBy: Long? = null,
-    var id: Long? = null,
-    var empReceivedId: Long? = null,
+    var id: UUID? = null,
+    var empReceivedId: UUID? = null,
     var empReceivedName: String? = null,
-    var resourceId: Long? = null,
+    var resourceId: UUID? = null,
     var resourceName: String? = null,
-    var referrer: Long? = null,
+    var referrer: UUID? = null,
     var phoneBooking: String? = null,
     var timeBooking: LocalDateTime? = null,
-    var customerId: Long? = null,
+    var customerId: UUID? = null,
     var customerName: String? = null,
     var dateOfBirth: LocalDate? = null,
     var yearOfBirth: Int? = null,
     var age: Int? = null,
-    var genderId: Long? = null,
+    var genderId: UUID? = null,
     var genderName: String? = null,
     var customerPhone: String? = null,
     var customerEmail: String? = null,
     var customerSocial: String? = null,
     var customerAdd: String? = null,
-    var customerAddId: Long? = null,
+    var customerAddId: UUID? = null,
     var customerFullAdd: String? = null,
-    var registerType: Long? = null,
+    var registerType: UUID? = null,
     var timeAppointment: LocalDateTime? = null,
     var note: String? = null,
     var status: AppointmentStatus? = AppointmentStatus.CREATING,
     var timeAccept: LocalDateTime? = null,
     var isActive: Boolean? = true,
-    var isDeleted: Boolean? = false,
 
     var services: List<AppointmentDetailDTO>? = null
 ) : Serializable {
     constructor(apm: Appointment) : this(
-        createdAt = apm.createdAt,
-        createdBy = apm.createdBy,
-        lastUpdatedAt = apm.lastUpdatedAt,
-        lastUpdatedBy = apm.lastUpdatedBy,
         id = apm.id,
         empReceivedId = apm.empReceivedId,
         resourceId = apm.resourceId,
@@ -75,14 +67,9 @@ data class AppointmentDTO(
         status = apm.status,
         timeAccept = apm.timeAccept,
         isActive = apm.isActive,
-        isDeleted = apm.isDeleted,
     )
 
     constructor(projection: AppointmentProjection) : this(
-        createdAt = projection.getCreatedAt(),
-        createdBy = projection.getCreatedBy(),
-        lastUpdatedAt = projection.getLastUpdatedAt(),
-        lastUpdatedBy = projection.getLastUpdatedBy(),
         id = projection.getId(),
         empReceivedId = projection.getEmpReceivedId(),
         resourceId = projection.getResourceId(),
@@ -106,7 +93,6 @@ data class AppointmentDTO(
         note = projection.getNote(),
         timeAccept = projection.getTimeAccept(),
         isActive = projection.getIsActive(),
-        isDeleted = projection.getIsDeleted(),
     ) {
         genderName = projection.getGenderName()
         empReceivedName = projection.getEmpReceivedName()

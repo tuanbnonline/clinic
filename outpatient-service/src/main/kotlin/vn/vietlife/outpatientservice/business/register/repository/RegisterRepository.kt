@@ -17,9 +17,10 @@ import vn.vietlife.outpatientservice.business.register.dto.response.projection.R
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.SummaryPatientProjection
 import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
 import vn.vietlife.utils.constant.FeeStatus
+import java.util.*
 
 
-interface RegisterRepository : JpaRepository<RegisterEntity, Long> {
+interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
 
     @Query(
         """
@@ -45,15 +46,15 @@ interface RegisterRepository : JpaRepository<RegisterEntity, Long> {
             createdBy.name as createdByName,
             r.register_note as note,
             exists(select f.id
-                from hms.hms_fee f 
+                from hms.fee f 
                 where f.register_id = r.id and f.is_active = true and f.is_deleted = false
                 and f.fee_status = :feeStatus
             ) as  isUnpaid
-        from hms.his_register r
-            join hms.his_patient p on r.patient_id = p.id
+        from hms.register r
+            join hms.patient p on r.patient_id = p.id
             left join system.sys_category c on p.gender = c.id and c.is_deleted = false and c.is_active = true
             left join system.sys_category requestType on r.request_type = requestType.id and requestType.is_deleted = false and requestType.is_active = true
-            left join hms.his_exam ex on ex.register_id = r.id and ex.is_deleted = false and ex.is_active = true and ex.exam_doc_type = :examDocType
+            left join hms.exam ex on ex.register_id = r.id and ex.is_deleted = false and ex.is_active = true and ex.exam_doc_type = :examDocType
             left join system.sys_employee doctor on ex.doctor_id = doctor.id and doctor.is_deleted = false and doctor.is_active = true 
             left join system.sys_department dept on ex.dept_id = dept.id and dept.is_deleted = false and dept.is_active = true 
             left join system.sys_employee createdBy on r.created_by = createdBy.id and createdBy.is_deleted = false and createdBy.is_active = true
@@ -77,8 +78,8 @@ interface RegisterRepository : JpaRepository<RegisterEntity, Long> {
     """,
         countQuery = """
         select count(1)
-        from hms.his_register r
-            join hms.his_patient p on r.patient_id = p.id
+        from hms.register r
+            join hms.patient p on r.patient_id = p.id
         where 
             (coalesce(:#{#searchModel.fullName},null) is null or lower(p.full_name) like concat('%',lower(:#{#searchModel.fullName}),'%') )
         and (coalesce(:#{#searchModel.registerCode},null) is null or lower(r.code) like concat('%',lower(:#{#searchModel.registerCode}),'%') )
@@ -107,7 +108,7 @@ interface RegisterRepository : JpaRepository<RegisterEntity, Long> {
 
     fun findByCodeLikeIgnoreCaseAndIsDeletedFalseAndIsActiveTrue(code: String): List<RegisterCategoryResponse>
     fun findByCodeAndIsDeletedFalseAndIsActiveTrue(code: String): RegisterCategoryResponse
-    fun findByPatientIdAndIsDeletedFalseAndIsActiveTrue(patientId: Long): List<RegisterCategoryResponse>
+    fun findByPatientIdAndIsDeletedFalseAndIsActiveTrue(patientId: UUID): List<RegisterCategoryResponse>
 
     @Query(
         """
@@ -136,8 +137,8 @@ interface RegisterRepository : JpaRepository<RegisterEntity, Long> {
                ''              AS doctorName,
                r.created_at     AS createdAt,
                r.register_type AS registerType
-        FROM hms.his_register r
-                 LEFT JOIN hms.his_patient p ON r.patient_id = p.id
+        FROM hms.register r
+                 LEFT JOIN hms.patient p ON r.patient_id = p.id
                  LEFT JOIN system.sys_category gender ON p.gender = gender.id
                  LEFT JOIN system.sys_category priority ON r.priority_type = priority.id
         WHERE r.code = :registerCode
@@ -156,7 +157,7 @@ interface RegisterRepository : JpaRepository<RegisterEntity, Long> {
                    CASE
                        WHEN fd.fee_request_doc IS NOT NULL AND fd.fee_request_doc <> '' THEN
                            (SELECT rs.created_at
-                            FROM hms.his_register_service rs
+                            FROM hms.register_service rs
                             WHERE rs.register_id = r.id
                             limit 1)
                        WHEN fd.is_combo = TRUE THEN (SELECT scc.contract_time
@@ -166,7 +167,7 @@ interface RegisterRepository : JpaRepository<RegisterEntity, Long> {
                    CASE
                        WHEN fd.fee_request_doc IS NOT NULL AND fd.fee_request_doc <> '' THEN
                            (SELECT e.full_name
-                            FROM hms.his_register_service rs
+                            FROM hms.register_service rs
                                      LEFT JOIN system.sys_employee e ON e.id = rs.user_order
                             WHERE rs.register_id = r.id
                             limit 1)
@@ -184,16 +185,16 @@ interface RegisterRepository : JpaRepository<RegisterEntity, Long> {
                    f.fee_number        AS feeNumber,
                    concat(f.fee_date, ' ', f.fee_time) AS paymentTime,
                    fd.usage_status     AS usageStatus
-            FROM hms.hms_fee_detail fd
-                     LEFT JOIN hms.hms_fee f ON f.id = fd.fee_id
-                     LEFT JOIN hms.his_register r ON r.id = f.register_id
+            FROM hms.fee_detail fd
+                     LEFT JOIN hms.fee f ON f.id = fd.fee_id
+                     LEFT JOIN hms.register r ON r.id = f.register_id
             WHERE r.id = :registerId
             ORDER BY
                 f.fee_date DESC,
                 f.fee_time DESC 
     """, nativeQuery = true
     )
-    fun getFeeHistories(registerId: Long): List<FeeHistoryProjection>
+    fun getFeeHistories(registerId: UUID): List<FeeHistoryProjection>
 
     @Query(
         """
@@ -234,8 +235,8 @@ interface RegisterRepository : JpaRepository<RegisterEntity, Long> {
                r.resource_user        AS resourceUserId,
                resourceUser.full_name AS resourceUserName,
                r.register_date        AS registerDate
-        FROM hms.his_register r
-                 LEFT JOIN hms.his_patient p ON p.id = r.patient_id AND p.is_deleted = false AND p.is_active = true
+        FROM hms.register r
+                 LEFT JOIN hms.patient p ON p.id = r.patient_id AND p.is_deleted = false AND p.is_active = true
                  LEFT JOIN system.sys_category gender
                            ON gender.id = p.gender AND gender.is_deleted = false AND gender.is_active = true
                  LEFT JOIN system.sys_category resourceVisit
@@ -255,7 +256,7 @@ interface RegisterRepository : JpaRepository<RegisterEntity, Long> {
         """
         with totalPayment as(
             select f.register_id as registerId, sum(coalesce(f.fee_payment,0)) as totalPay
-            from hms_fee f 
+            from fee f 
             where f.is_deleted = false and f.is_active = true
             and f.is_cancel = false and f.is_refund = false
             group by f.register_id
@@ -267,9 +268,9 @@ interface RegisterRepository : JpaRepository<RegisterEntity, Long> {
             ec.treatment_conclusion as treatmentConclusion,
             ec.appointment_date as appointmentDate,
             tp.totalPay as totalPay
-        from his_register re
-            left join his_exam ex on re.id = ex.register_id and ex.is_deleted = false and ex.is_active = true and ex.exam_doc_type = :examDocType
-            left join his_exam_conclusion ec on ec.exam_id = ex.id
+        from register re
+            left join exam ex on re.id = ex.register_id and ex.is_deleted = false and ex.is_active = true and ex.exam_doc_type = :examDocType
+            left join exam_conclusion ec on ec.exam_id = ex.id
             left join system.sys_employee doctor on ex.doctor_id = doctor.id and doctor.is_deleted = false and doctor.is_active = true 
             left join system.sys_department dept on ex.dept_id = dept.id and dept.is_deleted = false and dept.is_active = true
             left join totalPayment tp on tp.registerId = re.id 
@@ -277,13 +278,13 @@ interface RegisterRepository : JpaRepository<RegisterEntity, Long> {
         and re.is_deleted = false and re.is_active = true
     """, countQuery = """
         select count(1)
-        from his_register re
+        from register re
         where re.patient_id = :patientId
         and re.is_deleted = false and re.is_active = true
     """, nativeQuery = true
     )
     fun getAllRegisterByPatientId(
-        patientId: Long, pageable: Pageable,
+        patientId: UUID, pageable: Pageable,
         examDocType: ExaminationDocType = ExaminationDocType.PRIMARY,
         feeStatus: FeeStatus = FeeStatus.UNPAID,
     ): Page<RegisterHistoryProjection>
@@ -301,5 +302,5 @@ interface RegisterRepository : JpaRepository<RegisterEntity, Long> {
          10  as totalRetailPres
     """, nativeQuery = true
     )
-    fun getSummaryByPatientId(patientId: Long): SummaryPatientProjection
+    fun getSummaryByPatientId(patientId: UUID): SummaryPatientProjection
 }

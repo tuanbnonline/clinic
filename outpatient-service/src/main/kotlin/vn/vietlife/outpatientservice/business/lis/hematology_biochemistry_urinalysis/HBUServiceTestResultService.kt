@@ -7,9 +7,9 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.outpatientservice.business.cls.ClsServiceResultHeaderService
+import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderStatus
 import vn.vietlife.outpatientservice.business.lis.LisSpecimenRepository
 import vn.vietlife.outpatientservice.business.lis.LisSpecimenTestRepository
-import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderStatus
 import vn.vietlife.outpatientservice.business.lis.entity.HBUServiceTestResult
 import vn.vietlife.outpatientservice.business.lis.entity.ServiceResultTestStatus
 import vn.vietlife.utils.exception.NotFoundException
@@ -89,9 +89,10 @@ class HBUServiceTestResultService(
         }
 
         val testResultMap = tsProjections.groupBy { it ->
-            vn.vietlife.outpatientservice.business.lis.hematology_biochemistry_urinalysis.HBUServiceHBUTestResult().apply {
-                modelMapper.map(it, this)
-            }
+            vn.vietlife.outpatientservice.business.lis.hematology_biochemistry_urinalysis.HBUServiceHBUTestResult()
+                .apply {
+                    modelMapper.map(it, this)
+                }
         }
         dto.serviceTestResults = testResultMap.keys.map { key ->
             if (key.testParameter == false)

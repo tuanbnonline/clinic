@@ -10,6 +10,7 @@ import vn.vietlife.customerservice.business.pricePolicy.dto.request.SearchPriceP
 import vn.vietlife.customerservice.business.pricePolicy.dto.response.PricePolicyDetailProjection
 import vn.vietlife.customerservice.business.pricePolicy.entity.PricePolicyDetail
 import vn.vietlife.customerservice.business.pricePolicy.repository.PricePolicyDetailRepository
+import java.util.*
 
 @Service
 @Transactional
@@ -21,7 +22,7 @@ class PricePolicyDetailService(
         return pricePolicyDetailRepository.save(modelMapper.map(request, PricePolicyDetail::class.java))
     }
 
-    fun deletePricePolicyDetail(id: Long) {
+    fun deletePricePolicyDetail(id: UUID) {
         return pricePolicyDetailRepository.deleteById(id)
     }
 

@@ -1,40 +1,41 @@
 package vn.vietlife.outpatientservice.business.lis.entity
 
-import jakarta.persistence.*
+import jakarta.persistence.Column
+import jakarta.persistence.Entity
+import jakarta.persistence.Table
 import org.hibernate.annotations.SQLRestriction
-import vn.vietlife.utils.audit.BaseEntity
 
 @Entity
-@Table(name = "cls_cytology_service_test_result")
+@Table(name = "cytology_service_test_result")
 @SQLRestriction("is_deleted = FALSE AND is_active = TRUE")
 //XNTHB
 class CytologyServiceTestResult(
 
-    @Column(name = "is_cls_vaginal_discharge")
+    @Column(name = "is_vaginal_discharge")
     var isClsVaginalDischarge: Boolean? = false,
 
-    @Column(name = "is_cls_ulcer")
+    @Column(name = "is_ulcer")
     var isClsUlcer: Boolean? = false,
 
-    @Column(name = "is_cls_cervicitis")
+    @Column(name = "is_cervicitis")
     var isClsCervicitis: Boolean? = false,
 
-    @Column(name = "is_cls_cervical_erosion")
+    @Column(name = "is_cervical_erosion")
     var isClsCervicalErosion: Boolean? = false,
 
-    @Column(name = "is_cls_polyp")
+    @Column(name = "is_polyp")
     var isClsPolyp: Boolean? = false,
 
-    @Column(name = "is_cls_vaginitis")
+    @Column(name = "is_vaginitis")
     var isClsVaginitis: Boolean? = false,
 
-    @Column(name = "is_cls_lesion")
+    @Column(name = "is_lesion")
     var isClsLesion: Boolean? = false,
 
-    @Column(name = "is_cls_hemorrhage")
+    @Column(name = "is_hemorrhage")
     var isClsHemorrhage: Boolean? = false,
 
-    @Column(name = "is_cls_specific_inflammation")
+    @Column(name = "is_specific_inflammation")
     var isClsSpecificInflammation: Boolean? = false,
 
     //TBH

@@ -1,7 +1,9 @@
 package vn.vietlife.customerservice.business.promotion.dto.request
 
+import java.util.*
+
 class SearchCardSerialRequest(
-    val membershipId: Long? = null,
+    val membershipId: UUID? = null,
     val serial: String? = null,
-    var customerId: Long? = null,
+    var customerId: UUID? = null,
 )

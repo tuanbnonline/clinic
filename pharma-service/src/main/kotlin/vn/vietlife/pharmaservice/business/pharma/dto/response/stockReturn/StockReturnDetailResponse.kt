@@ -1,13 +1,14 @@
 package vn.vietlife.pharmaservice.business.pharma.dto.response.stockReturn
 
-import vn.vietlife.pharmaservice.business.constant.StockDocumentStatus
+import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockReturnItemProjection
 import java.math.BigDecimal
 import java.time.LocalDate
+import java.util.*
 
 //Chi tiết phiếu điều chuyển
 data class StockReturnDetailResponse(
-    var id: Long? = null,
+    var id: UUID? = null,
     var code: String? = null,
     var num: String? = null,
     //Ngày trả
@@ -21,12 +22,12 @@ data class StockReturnDetailResponse(
     var otherTaxRate: Double? = null,
     var otherTaxValue: BigDecimal? = null,
 
-    var storageInId: Long? = null,
+    var storageInId: UUID? = null,
     var storageInName: String? = null,
-    var goodsReceiverId: Long? = null,
+    var goodsReceiverId: UUID? = null,
     var goodsReceiverName: String? = null,
 
-    var returnPersonId: Long? = null,
+    var returnPersonId: UUID? = null,
     var returnPersonName: String? = null,
     var stockDocumentRef: Long? = null,
 

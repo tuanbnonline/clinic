@@ -2,14 +2,15 @@ package vn.vietlife.pharmaservice.business.pharma.dto.request.stockReturn
 
 import jakarta.validation.constraints.Min
 import org.jetbrains.annotations.NotNull
-import vn.vietlife.pharmaservice.business.constant.StockDocumentStatus
+import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 import java.math.BigDecimal
 import java.time.LocalDate
+import java.util.*
 
 data class StockReturnDetailRequest(
     var date: LocalDate? = LocalDate.now(),
-    var purposeId: Long? = null,
+    var purposeId: UUID? = null,
     //Số series
     var series: String? = null,
     //Số hóa đơn
@@ -20,18 +21,18 @@ data class StockReturnDetailRequest(
     var otherTaxRate: Double? = null,
     var otherTaxValue: BigDecimal? = null,
 
-    var storageOutId: Long? = null,
-    var storageInId: Long? = null,
-    var pharmaTypeId: Long? = null,
+    var storageOutId: UUID? = null,
+    var storageInId: UUID? = null,
+    var pharmaTypeId: UUID? = null,
     var status: StockDocumentStatus? = StockDocumentStatus.DRAFT,
 
-    var goodsReceiverId: Long? = null,
+    var goodsReceiverId: UUID? = null,
     var goodsReceiverName: String? = null,
     var value: BigDecimal? = null,
     var paymentValue: BigDecimal? = null,
 
     @field:NotNull
-    var stockDocumentRef: Long? = null,
+    var stockDocumentRef: UUID? = null,
 
     var stockReturnItems: List<StockReturnDetailItemRequest> = emptyList(),
 ) {
@@ -56,12 +57,12 @@ data class StockReturnDetailRequest(
 }
 
 data class StockReturnDetailItemRequest(
-    var id: Long? = null,
+    var id: UUID? = null,
     @field:NotNull
-    var pharmaId: Long? = null,
+    var pharmaId: UUID? = null,
     @field:NotNull
     var batchNumber: String? = null,
-    var unitId: Long? = null,
+    var unitId: UUID? = null,
     @field:Min(0)
     var returnQuantity: Int? = null,
 

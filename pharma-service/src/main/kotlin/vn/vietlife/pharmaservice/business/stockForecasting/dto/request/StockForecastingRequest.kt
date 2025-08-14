@@ -7,21 +7,22 @@ import vn.vietlife.pharmaservice.business.constant.StockForecastStatus
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
+import java.util.*
 
 data class StockForecastingRequest(
     var code: String? = null,
     @field:NotNull
-    var stockPeriodId: Long? = null,
+    var stockPeriodId: UUID? = null,
     var dateTime: LocalDateTime? = LocalDateTime.now(),
 //    var time: LocalTime? = null,
-    var purposeId: Long? = null,
-    var storageOrder: Long? = null,
+    var purposeId: UUID? = null,
+    var storageOrder: UUID? = null,
     @field:NotNull
-    var employeeOrder: Long? = null,
-    var pharmaType: Long? = null,
+    var employeeOrder: UUID? = null,
+    var pharmaType: UUID? = null,
     var status: StockForecastStatus? = StockForecastStatus.DRAFT,
     var suggestionDate: LocalDate? = null,
-    var approveId: Long? = null,
+    var approveId: UUID? = null,
     var approveName: String? = null,
     var approveDateTime: LocalDateTime? = null,
 //    var approveTime: LocalTime? = null,
@@ -41,11 +42,11 @@ data class StockForecastingRequest(
 }
 
 data class StockForecastingDetailRequest(
-    var id: Long? = null,
-    var stockForecastingId: Long? = null,
+    var id: UUID? = null,
+    var stockForecastingId: UUID? = null,
     @field:NotNull
-    var pharmaId: Long? = null,
-    var unitId: Long? = null,
+    var pharmaId: UUID? = null,
+    var unitId: UUID? = null,
     @field:Min(0)
     var planning: Int? = null,
     @field:Min(0)

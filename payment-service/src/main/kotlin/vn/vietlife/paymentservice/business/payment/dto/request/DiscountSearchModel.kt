@@ -1,6 +1,7 @@
 package vn.vietlife.paymentservice.business.payment.dto.request
 
 import java.time.LocalDate
+import java.util.*
 
 data class DiscountSearchModel(
     val discountNo: String? = null,
@@ -10,8 +11,8 @@ data class DiscountSearchModel(
     val discountToDate: LocalDate? = null,
     val customerCode: String? = null,
     val customerName: String? = null,
-    val discountType: Long? = null,
-    val requestType: Long? = null,
-    val siteId: Long? = null,
+    val discountType: UUID? = null,
+    val requestType: UUID? = null,
+    val siteId: UUID? = null,
 ) {
 }

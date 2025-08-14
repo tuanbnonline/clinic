@@ -18,6 +18,7 @@ import vn.vietlife.adminservice.business.category.repository.CategoryRepository
 import vn.vietlife.adminservice.business.category.repository.ServicePriceRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
 import java.time.LocalDate
+import java.util.*
 
 @Service
 @Transactional
@@ -47,7 +48,7 @@ class ServicePriceService(
     }
 
 
-    fun update(id: Long, dto: ServicePriceRequestDTO): ServicePrice {
+    fun update(id: UUID, dto: ServicePriceRequestDTO): ServicePrice {
         return repository.findById(id).orElseThrow { ServicePriceNotFoundException("notFound", "ServicePriceNotFound") }
             .apply {
                 modelMapper.map(dto, this)
@@ -56,7 +57,7 @@ class ServicePriceService(
             }
     }
 
-    fun delete(id: Long): ServicePrice {
+    fun delete(id: UUID): ServicePrice {
         return repository.findById(id).orElseThrow { ServicePriceNotFoundException("notFound", "ServicePriceNotFound") }
             .apply {
                 isDeleted = true
@@ -64,7 +65,7 @@ class ServicePriceService(
             }
     }
 
-    fun approve(id: Long): Boolean {
+    fun approve(id: UUID): Boolean {
         val approveStateId =
             categoryRepository.findApproveId(groupCode = "PRICE_STATE") ?: throw CategoryNotFoundException(
                 "notFound",
@@ -104,7 +105,7 @@ class ServicePriceService(
 
     }
 
-    fun findByIdDetail(id: Long): ServicePriceDTO {
+    fun findByIdDetail(id: UUID): ServicePriceDTO {
         return repository.findByIdDetail(id)
             ?: throw ServicePriceNotFoundException(
                 "notFound",

@@ -13,6 +13,7 @@ import vn.vietlife.paymentservice.business.payment.dto.response.FeeReturnSearchD
 import vn.vietlife.paymentservice.business.payment.entity.HmsFeeReturn
 import vn.vietlife.paymentservice.business.payment.repository.FeeReturnRepository
 import java.time.LocalDateTime
+import java.util.*
 
 @Service
 class FeeReturnService(
@@ -27,7 +28,7 @@ class FeeReturnService(
     fun saveFeeReturn(dto: FeeReturnRequest?): HmsFeeReturn {
         try {
             val siteCode = "RT.AA"
-            val tableName = "hms_fee_return"
+            val tableName = "fee_return"
             val code = hmsFeeGenerateSeqService.generateCodeByTableName(siteCode, tableName)
             val hmsFeeReturn = HmsFeeReturn().apply {
                 id = null
@@ -46,7 +47,7 @@ class FeeReturnService(
         }
     }
 
-    fun getLstFeeReturnByPatientIdAndRegisterId(patientId: Long, registerId: Long): List<FeeReturnResponse> {
+    fun getLstFeeReturnByPatientIdAndRegisterId(patientId: UUID, registerId: UUID): List<FeeReturnResponse> {
         return feeReturnRepository.getLstFRByPatientIdAndRegisterId(patientId, registerId)
     }
 

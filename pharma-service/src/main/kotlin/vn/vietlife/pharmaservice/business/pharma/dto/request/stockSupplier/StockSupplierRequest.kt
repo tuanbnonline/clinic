@@ -1,45 +1,43 @@
 package vn.vietlife.pharmaservice.business.pharma.dto.request.stockSupplier
 
 import jakarta.validation.constraints.NotNull
-import vn.vietlife.pharmaservice.business.constant.StockDocumentStatus
+import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import vn.vietlife.pharmaservice.business.constant.StockDocumentType
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 import java.math.BigDecimal
 import java.time.LocalDate
+import java.util.*
 
 data class StockSupplierRequest(
 //    var code: String? = null,
-//    var num: String? = null,
+    var num: String? = null,
     var date: LocalDate? = null,
     var type: StockDocumentType? = null,
     @field:NotNull
-    var storageInId: Long? = null,
+    var storageInId: UUID? = null,
     @field:NotNull
-    var pharmaTypeId: Long? = null,
+    var pharmaTypeId: UUID? = null,
     var status: StockDocumentStatus? = StockDocumentStatus.DRAFT,
-    var pharmaResourceId: Long? = null,
+    var pharmaResourceId: UUID? = null,
     var invoiceNum: String? = null,
     var series: String? = null,
     var primaryStockDocument: String? = null,
     var primaryStockDocumentDate: LocalDate? = null,
 
-    var supplierId: Long? = null,
-    var deliveryPersonId: Long? = null,
+    var supplierId: UUID? = null,
+    var deliveryPersonId: UUID? = null,
     var deliveryPerson: String? = null,
     var value: BigDecimal? = null,
     var paymentValue: BigDecimal? = null,
-    var vatRate: Double? = null,
-    var vatValue: BigDecimal? = null,
-    var otherTaxRate: Double? = null,
-    var otherTaxValue: BigDecimal? = null,
-    var goodsReceiverId: Long? = null,
+
+    var goodsReceiverId: UUID? = null,
     var goodsReceiver: String? = null,
-    var checkerId: Long? = null,
+    var checkerId: UUID? = null,
     var checkerName: String? = null,
-    var approverId: Long? = null,
+    var approverId: UUID? = null,
     var approverName: String? = null,
-    var currencyId: Long? = null,
-    var paymentMethodId: Long? = null,
+    var currencyId: UUID? = null,
+    var paymentMethodId: UUID? = null,
     var note: String? = null,
 
     var stockSupplierDetails: List<StockSupplierDetailRequest> = emptyList(),
@@ -48,7 +46,7 @@ data class StockSupplierRequest(
     fun toStockDocument(): StockDocument {
         return StockDocument(
 //            code = this.code,
-//            num = this.num,
+            num = this.num,
             date = this.date,
             storageInId = this.storageInId,
             pharmaTypeId = this.pharmaTypeId,
@@ -63,10 +61,6 @@ data class StockSupplierRequest(
             deliveryPerson = this.deliveryPerson,
             value = this.value,
             paymentValue = this.paymentValue,
-            vatRate = this.vatRate,
-            vatValue = this.vatValue,
-            otherTaxRate = this.otherTaxRate,
-            otherTaxValue = this.otherTaxValue,
             goodsReceiverId = this.goodsReceiverId,
             goodsReceiver = this.goodsReceiver,
             checkerId = this.checkerId,
@@ -81,21 +75,23 @@ data class StockSupplierRequest(
 }
 
 data class StockSupplierDetailRequest(
-    var pharmaId: Long? = null,
+    var pharmaId: UUID? = null,
     var pharmaCode: String? = null,
     var pharmaName: String? = null,
-    var pharmaResourceId: Long? = null,
-    var batchNumber: String? = null,
+    var unitId: UUID? = null,
+    var pharmaResourceId: UUID? = null,
     var quantity: Long? = null,
-    var requestQuantity: Long? = null,
-    var unitId: Long? = null,
+    var batchNumber: String? = null,
+    var expireDate: LocalDate? = null,
     var importNumber: String? = null,
-    var priceTypeId: Long? = null,
-    var priceSell: BigDecimal? = null,
+
+    var registerNumber: String? = null,
+    //Don gia mua
     var pricePurchase: BigDecimal? = null,
-    var totalPurchaseValue: BigDecimal? = null,
+    //Ty le thue
     var vatRate: Double? = null,
-    var vatValue: BigDecimal? = null,
-    var priceCost: BigDecimal? = null,
-    var totalCostValue: BigDecimal? = null,
-)
+
+    //Tỷ lệ thuế suất khác
+    var otherTaxRate: Double? = null,
+
+    )

@@ -15,7 +15,11 @@ import vn.vietlife.outpatientservice.business.event.RegisterOrderExecutedEvent
 import vn.vietlife.outpatientservice.business.event.RegisterServiceExecutedEvent
 import vn.vietlife.outpatientservice.business.lis.LisSpecimenService
 import vn.vietlife.outpatientservice.business.lis.entity.ServiceResultTestStatus
-import vn.vietlife.outpatientservice.business.lis.entity.microbiology.*
+import vn.vietlife.outpatientservice.business.lis.entity.microbiology.AntibiogramServiceTestResult
+import vn.vietlife.outpatientservice.business.lis.entity.microbiology.AntibiogramServiceTestResultDetail
+import vn.vietlife.outpatientservice.business.lis.entity.microbiology.CultivationServiceTestResult
+import vn.vietlife.outpatientservice.business.lis.entity.microbiology.CultivationServiceTestResultDetail
+import vn.vietlife.outpatientservice.business.lis.entity.microbiology.MicroObservationServiceTestResult
 import vn.vietlife.outpatientservice.business.register.service.RegisterOrderService
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.NotFoundException
@@ -23,6 +27,7 @@ import vn.vietlife.utils.exception.OperationException
 import vn.vietlife.utils.exception.ValidationException
 import vn.vietlife.utils.feign.AdminClient
 import java.time.LocalDateTime
+import java.util.*
 
 @Service
 class MicrobiologyServiceTestService(
@@ -88,7 +93,7 @@ class MicrobiologyServiceTestService(
 
     }
 
-    fun validationByServiceId(serviceId: Long) {
+    fun validationByServiceId(serviceId: UUID) {
         val serviceGroupCode = adminClient.getServiceByIdDetail(serviceId).run {
             if (status == HttpStatus.OK.value()) data!!.serviceGroupCode else throw ValidationException(
                 "Service.invalid", "Service.invalid"
@@ -101,7 +106,7 @@ class MicrobiologyServiceTestService(
 
 
     fun findDetailByRegisterOrderNumber(
-        registerOrderNumber: String, serviceId: Long
+        registerOrderNumber: String, serviceId: UUID
     ): MicrobiologyServiceTestResultResponse {
         validationByRegisterOrderNumber(registerOrderNumber)
         validationByServiceId(serviceId)
@@ -153,7 +158,7 @@ class MicrobiologyServiceTestService(
 
     @Transactional
     fun save(
-        registerOrderNumber: String, serviceId: Long, param: MicrobiologyServiceTestRequest
+        registerOrderNumber: String, serviceId: UUID, param: MicrobiologyServiceTestRequest
     ): MicrobiologyServiceTestResultResponse {
         validationByRegisterOrderNumber(registerOrderNumber)
         validationByServiceId(serviceId)
@@ -211,7 +216,7 @@ class MicrobiologyServiceTestService(
     }
 
     @Transactional
-    fun confirmResult(registerOrderNumber: String, serviceId: Long): MicrobiologyServiceTestResultResponse {
+    fun confirmResult(registerOrderNumber: String, serviceId: UUID): MicrobiologyServiceTestResultResponse {
         validationByRegisterOrderNumber(registerOrderNumber)
         validationByServiceId(serviceId)
         val serviceResultHeader = clsServiceResultHeaderService.findFirstByRegisterOrderNumber(registerOrderNumber)

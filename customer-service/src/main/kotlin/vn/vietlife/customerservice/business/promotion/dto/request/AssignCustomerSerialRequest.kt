@@ -1,6 +1,8 @@
 package vn.vietlife.customerservice.business.promotion.dto.request
 
+import java.util.*
+
 data class AssignCustomerSerialRequest(
-    var serialId: Long,
-    var customerId: Long,
+    var serialId: UUID,
+    var customerId: UUID,
 )

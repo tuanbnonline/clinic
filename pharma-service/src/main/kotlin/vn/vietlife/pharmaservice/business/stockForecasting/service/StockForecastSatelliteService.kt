@@ -9,9 +9,14 @@ import vn.vietlife.core.constant.pharma.StockForecastingTotalType
 import vn.vietlife.pharmaservice.business.stockForecasting.dto.request.SatelliteSummaryRequest
 import vn.vietlife.pharmaservice.business.stockForecasting.dto.request.SearchForecastSummaryRequest
 import vn.vietlife.pharmaservice.business.stockForecasting.dto.request.SearchSatelliteSummaryList
-import vn.vietlife.pharmaservice.business.stockForecasting.dto.response.*
+import vn.vietlife.pharmaservice.business.stockForecasting.dto.response.StockForecastingSummary
+import vn.vietlife.pharmaservice.business.stockForecasting.dto.response.StockForecastingSummaryDetail
+import vn.vietlife.pharmaservice.business.stockForecasting.dto.response.StockForecastingTotalDetailResponse
+import vn.vietlife.pharmaservice.business.stockForecasting.dto.response.StockForecastingTotalProjection
+import vn.vietlife.pharmaservice.business.stockForecasting.dto.response.StockForecastingsProjection
 import vn.vietlife.pharmaservice.business.stockForecasting.entity.StockForecastingTotal
 import vn.vietlife.pharmaservice.business.stockForecasting.repository.StockForecastingRepository
+import java.util.*
 
 @Service
 @Transactional
@@ -28,11 +33,11 @@ class StockForecastSatelliteService(
         return stockForecastingRepository.findAllForecastByStorageIdPeriodAndPharmaTypeInSummarySatellite(request)
     }
 
-    fun calculateSummaryForecast(stockForecasts: List<Long>): List<StockForecastingSummary> {
+    fun calculateSummaryForecast(stockForecasts: List<UUID>): List<StockForecastingSummary> {
         return stockForecastingRepository.calculateSummarySatellite(stockForecasts)
     }
 
-    fun getDetailForecastByPharmaId(pharmaId: Long, forecastIds: List<Long>): List<StockForecastingSummaryDetail> {
+    fun getDetailForecastByPharmaId(pharmaId: UUID, forecastIds: List<UUID>): List<StockForecastingSummaryDetail> {
         return stockForecastingRepository.getDetailForecastByPharmaId(pharmaId, forecastIds)
     }
 
@@ -59,7 +64,7 @@ class StockForecastSatelliteService(
         return stockForecastingTotalService.search(search, pageable)
     }
 
-    fun updateSatelliteSummary(forecastTotalId: Long, request: SatelliteSummaryRequest): StockForecastingTotal {
+    fun updateSatelliteSummary(forecastTotalId: UUID, request: SatelliteSummaryRequest): StockForecastingTotal {
         val stockForecastTotal =
             stockForecastingTotalService.saveForecastingTotal(StockForecastingTotalType.FROM_CABINET, request.apply {
                 this.forecastingTotalId = forecastTotalId
@@ -83,7 +88,7 @@ class StockForecastSatelliteService(
         return stockForecastTotal
     }
 
-    fun getForecastTotalById(id: Long): StockForecastingTotalDetailResponse {
+    fun getForecastTotalById(id: UUID): StockForecastingTotalDetailResponse {
         val rs = StockForecastingTotalDetailResponse()
         val forecastingTotal = stockForecastingTotalService.getById(id)
         val forecastingTotalDetail = stockForecastingTotalDetailService.getByForecastingTotalId(id)
@@ -101,7 +106,7 @@ class StockForecastSatelliteService(
         return rs
     }
 
-    fun approveSatelliteSummary(id: Long): StockForecastingTotal {
+    fun approveSatelliteSummary(id: UUID): StockForecastingTotal {
         return stockForecastingTotalService.approveById(id)
 
     }

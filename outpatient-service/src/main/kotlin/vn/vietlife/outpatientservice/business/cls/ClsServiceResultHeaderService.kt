@@ -1,13 +1,12 @@
 package vn.vietlife.outpatientservice.business.cls
 
-import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.outpatientservice.business.cls.entity.ServiceResultHeader
-import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.OtherTestResultSearch
 import vn.vietlife.outpatientservice.business.register.service.SeqGenerateTableService
 import vn.vietlife.utils.exception.NotFoundException
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import java.util.*
 
 
 @Service
@@ -17,12 +16,17 @@ class ClsServiceResultHeaderService(
 ) {
     fun findFirstByRegisterOrderNumber(registerOrderNumber: String): ServiceResultHeader {
         return clsServiceResultHeaderRepository.findFirstByRegisterOrderNumber(registerOrderNumber).orElseThrow {
-            NotFoundException("RadiologyServiceResult.notFound", "RadiologyServiceResult.notFound")
+            NotFoundException("ClsServiceResultHeader.notFound", "ClsServiceResultHeader.notFound")
         }
     }
 
-    fun findAllByRegisterOrderId(registerOrderId: Long): List<ServiceResultHeader> {
+    fun findAllByRegisterOrderId(registerOrderId: UUID): List<ServiceResultHeader> {
         return clsServiceResultHeaderRepository.findAllByRegisterOrderId(registerOrderId)
+    }
+    fun findFirstByRegisterOrderId(registerOrderId: UUID): ServiceResultHeader {
+        return clsServiceResultHeaderRepository.findFirstByRegisterOrderId(registerOrderId).orElseThrow {
+            NotFoundException("ClsServiceResultHeader.notFound", "ClsServiceResultHeader.notFound")
+        }
     }
 
     fun getNextCode(): String {
@@ -46,7 +50,7 @@ class ClsServiceResultHeaderService(
     }
 
 
-    fun findById(resultHeaderId: Long): ServiceResultHeader {
+    fun findById(resultHeaderId: UUID): ServiceResultHeader {
         return clsServiceResultHeaderRepository.findById(resultHeaderId).orElseThrow {
             NotFoundException(
                 "serviceResultHeader.notFound",

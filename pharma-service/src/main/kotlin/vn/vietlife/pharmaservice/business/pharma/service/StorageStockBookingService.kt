@@ -15,6 +15,7 @@ import vn.vietlife.pharmaservice.business.pharma.exception.StorageStockQuantityN
 import vn.vietlife.pharmaservice.business.pharma.exception.StorageStockQuantityNotFoundException
 import vn.vietlife.pharmaservice.business.pharma.repository.StorageStockBookingRepository
 import vn.vietlife.pharmaservice.business.pharma.repository.StorageStockQuantityRepository
+import java.util.*
 
 @Service
 @Transactional
@@ -25,7 +26,7 @@ class StorageStockBookingService(
     private val stockBookingDetailService: StorageStockBookingDetailService,
     private val storageStockBookingDetailService: StorageStockBookingDetailService,
 ) {
-    fun createBooking(psdId: Long, entity: StorageStockBookingRequestDTO): MutableList<StockDocumentPatientDTO> {
+    fun createBooking(psdId: UUID, entity: StorageStockBookingRequestDTO): MutableList<StockDocumentPatientDTO> {
         if (entity.bookingValue <= 0.0) {
             return mutableListOf()
         }
@@ -113,8 +114,8 @@ class StorageStockBookingService(
     }
 
 //    fun getBookingByPharmaIdAndStorageIdAndBatchNumber(
-//        pharmaId: Long,
-//        storageId: Long,
+//        pharmaId: UUID,
+//        storageId: UUID,
 //        batchNumber: String,
 //    ): StorageStockBookingDetail {
 //        return stockBookingDetailService.findByPharmaIdAndBatchNumberAndStorageId(
@@ -125,8 +126,8 @@ class StorageStockBookingService(
 //    }
 
     fun getBookingByPharmaIdAndStorageId(
-        pharmaId: Long,
-        storageId: Long,
+        pharmaId: UUID,
+        storageId: UUID,
     ): StorageStockBooking? {
         return storageStockBookingRepository.getBookingByPharmaIdAndStorageId(
             pharmaId = pharmaId,
@@ -134,7 +135,7 @@ class StorageStockBookingService(
         )
     }
 
-    fun bookingPharma(pharmaId: Long, storageId: Long, quantity: Int) {
+    fun bookingPharma(pharmaId: UUID, storageId: UUID, quantity: Double) {
         val totalQuantity = storageStockQuantityService.getTotalQuantityByPharmaIdAndStorageId(
             pharmaId = pharmaId,
             storageId = storageId,
@@ -157,8 +158,8 @@ class StorageStockBookingService(
 
     //TODO: Kiểm tra kĩ phần này
     fun distributeBatchByPharmaIdAndStorageId(
-        pharmaId: Long,
-        storageId: Long,
+        pharmaId: UUID,
+        storageId: UUID,
         quantity: Double,
         ignoreBooking: Boolean = false,
     ): List<DistributedBatchPharma> {
@@ -195,6 +196,7 @@ class StorageStockBookingService(
                                 batchNumber = currentBatch.batchNumber!!,
                                 pricePurchase = currentBatch.pricePurchase,
                                 priceCost = currentBatch.priceCost,
+                                priceSell = currentBatch.priceSell,
                                 quantity = quantityRemain,
                                 expireDate = currentBatch.expireDate,
                             )
@@ -208,6 +210,7 @@ class StorageStockBookingService(
                                 batchNumber = currentBatch.batchNumber!!,
                                 pricePurchase = currentBatch.pricePurchase,
                                 priceCost = currentBatch.priceCost,
+                                priceSell = currentBatch.priceSell,
                                 quantity = currentBatch.quantity!!,
                                 expireDate = currentBatch.expireDate,
                             )
@@ -255,6 +258,7 @@ class StorageStockBookingService(
                                 batchNumber = currentBatch.batchNumber!!,
                                 pricePurchase = currentBatch.pricePurchase,
                                 priceCost = currentBatch.priceCost,
+                                priceSell = currentBatch.priceSell,
                                 quantity = quantityRemain,
                                 expireDate = currentBatch.expireDate,
                             )
@@ -268,6 +272,7 @@ class StorageStockBookingService(
                                 batchNumber = currentBatch.batchNumber!!,
                                 pricePurchase = currentBatch.pricePurchase,
                                 priceCost = currentBatch.priceCost,
+                                priceSell = currentBatch.priceSell,
                                 quantity = remainInBatch,
                                 expireDate = currentBatch.expireDate,
                             )

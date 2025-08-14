@@ -7,6 +7,7 @@ import org.springframework.stereotype.Repository
 import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.response.SiteDTO
 import vn.vietlife.adminservice.business.category.entity.Site
+import java.util.*
 
 
 @Repository
@@ -27,5 +28,5 @@ interface SiteRepository : ICategoryHasCodeRepository<Site> {
     )
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<SiteDTO>
 
-    fun findByIdAndIsDeletedFalseAndIsActiveTrue(siteId: Long): Site?
+    fun findByIdAndIsDeletedFalseAndIsActiveTrue(siteId: UUID): Site?
 }

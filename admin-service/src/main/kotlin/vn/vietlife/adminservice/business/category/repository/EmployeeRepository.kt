@@ -10,8 +10,9 @@ import vn.vietlife.adminservice.business.category.dto.response.CollaboratingDoct
 import vn.vietlife.adminservice.business.category.dto.response.EmployeeDTO
 import vn.vietlife.adminservice.business.category.dto.response.EmployeeProjection
 import vn.vietlife.adminservice.business.category.entity.Employee
-import vn.vietlife.core.constant.user.UserStatus
 import vn.vietlife.core.constant.FixedCategoryCode
+import vn.vietlife.core.constant.user.UserStatus
+import java.util.*
 
 @Repository
 interface EmployeeRepository : ICategoryHasCodeRepository<Employee> {
@@ -45,6 +46,7 @@ interface EmployeeRepository : ICategoryHasCodeRepository<Employee> {
         where (coalesce(:#{#search.fullName},null) is null or lower(e.full_name) like concat('%',lower(:#{#search.fullName}),'%'))
         and (coalesce(:#{#search.isActive},null) is null or e.is_active=:#{#search.isActive})
         and (coalesce(:#{#search.hrGroupCode},null) is null or c1.code=:#{#search.hrGroupCode})
+        and (coalesce(:#{#search.id},null) is null or e.id=:#{#search.id})
         and e.is_deleted = false
     """, nativeQuery = true
     )
@@ -70,7 +72,7 @@ interface EmployeeRepository : ICategoryHasCodeRepository<Employee> {
         WHERE e.isDeleted = false AND e.id = :employeeId
     """
     )
-    fun findByEmployeeId(employeeId: Long): EmployeeDTO?
+    fun findByEmployeeId(employeeId: UUID): EmployeeDTO?
 
     @Query(
         """

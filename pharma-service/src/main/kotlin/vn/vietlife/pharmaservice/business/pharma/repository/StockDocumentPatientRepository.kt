@@ -7,8 +7,9 @@ import org.springframework.data.jpa.repository.Query
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentPatientDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentPatientProjection
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentPatient
+import java.util.*
 
-interface StockDocumentPatientRepository : JpaRepository<StockDocumentPatient, Long> {
+interface StockDocumentPatientRepository : JpaRepository<StockDocumentPatient, UUID> {
 
     @Query(
         """
@@ -19,11 +20,11 @@ interface StockDocumentPatientRepository : JpaRepository<StockDocumentPatient, L
     )
     fun search(search: SearchStockDocumentPatientDTO, pageable: Pageable): Page<StockDocumentPatient>
     fun findByIdAndIsActiveTrueAndIsDeletedFalse(
-        id: Long
+        id: UUID
     ): StockDocumentPatient?
 
     fun findByPsdDetailIdInAndIsActiveTrueAndIsDeletedFalse(
-        psdDetailIds: List<Long>
+        psdDetailIds: List<UUID>
     ): MutableList<StockDocumentPatient>
 
     @Query(
@@ -51,6 +52,6 @@ interface StockDocumentPatientRepository : JpaRepository<StockDocumentPatient, L
           and sdp.is_deleted = false
     """, nativeQuery = true
     )
-    fun getStockDocumentPatientsByPsdId(psdId: Long): List<StockDocumentPatientProjection>
+    fun getStockDocumentPatientsByPsdId(psdId: UUID): List<StockDocumentPatientProjection>
 
 }

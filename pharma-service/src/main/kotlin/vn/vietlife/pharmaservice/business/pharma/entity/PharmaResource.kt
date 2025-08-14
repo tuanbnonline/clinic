@@ -4,12 +4,13 @@ import jakarta.persistence.Entity
 import jakarta.persistence.Id
 import jakarta.persistence.Table
 import vn.vietlife.utils.audit.BaseEntity
+import java.util.*
 
 @Entity
 @Table(name = "pharma_resource")
 class PharmaResource(
     @Id
-    var id: Long? = null,
+    var id: UUID? = null,
     var code: String? = null,
     var name: String? = null,
     var description: String? = null,

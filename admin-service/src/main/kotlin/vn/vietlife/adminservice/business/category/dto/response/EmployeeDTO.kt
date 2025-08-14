@@ -6,37 +6,38 @@ import vn.vietlife.adminservice.business.category.entity.Employee
 import vn.vietlife.adminservice.business.category.entity.Site
 import java.io.Serializable
 import java.time.LocalDate
+import java.util.*
 
 /**
  * DTO for {@link vn.vietlife.adminservice.business.category.entity.Employee}
  */
 data class EmployeeDTO(
-    var id: Long? = null,
+    var id: UUID? = null,
     var code: String? = null,
     var name: String? = null,
     var description: String? = null,
     var isActive: Boolean? = true,
     var orderNum: Int? = 0,
     var fullName: String? = null,
-    var genderId: Long? = null,
+    var genderId: UUID? = null,
     var genderName: String? = null,
     var dateOfBirth: LocalDate? = null,
-    var siteId: Long? = null,
+    var siteId: UUID? = null,
     var siteName: String? = null,
-    var departmentId: Long? = null,
+    var departmentId: UUID? = null,
     var departmentName: String? = null,
-    var positionId: Long? = null,
+    var positionId: UUID? = null,
     var positionName: String? = null,
-    var educationLevelId: Long? = null,
+    var educationLevelId: UUID? = null,
     var educationLevelName: String? = null,
     var phone: String? = null,
     var emailPersonal: String? = null,
     var emailWork: String? = null,
     var dateOfWork: LocalDate? = null,
     var endDateOfWork: LocalDate? = null,
-    var hrGroupId: Long? = null,
+    var hrGroupId: UUID? = null,
     var hrGroupName: String? = null,
-    var hrStatusId: Long? = null,
+    var hrStatusId: UUID? = null,
     var hrStatusName: String? = null,
 ) : Serializable {
     constructor(

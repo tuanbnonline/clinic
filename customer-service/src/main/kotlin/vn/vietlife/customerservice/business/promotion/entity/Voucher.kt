@@ -1,17 +1,23 @@
 package vn.vietlife.customerservice.business.promotion.entity
 
-import jakarta.persistence.*
+import jakarta.persistence.Entity
+import jakarta.persistence.GeneratedValue
+import jakarta.persistence.GenerationType
+import jakarta.persistence.Id
+import jakarta.persistence.Table
+import jakarta.persistence.Transient
 import vn.vietlife.utils.audit.BaseEntity
 import vn.vietlife.utils.exception.ErrorCode
+import java.util.*
 
 @Entity
 @Table(name = "voucher")
 @ErrorCode("VOU")
 class Voucher(
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    var id: Long? = null,
-    var type: Long? = null,
+    @GeneratedValue(strategy = GenerationType.UUID)
+    var id: UUID? = null,
+    var type: UUID? = null,
     var code: String? = null,
     var name: String? = null,
     var valid: Long? = null,

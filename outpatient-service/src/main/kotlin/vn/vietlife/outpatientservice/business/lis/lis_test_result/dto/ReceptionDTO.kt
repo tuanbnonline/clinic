@@ -1,6 +1,7 @@
 package vn.vietlife.outpatientservice.business.lis.lis_test_result.dto
 
 import java.time.LocalDateTime
+import java.util.*
 
 
 interface PrescribedServiceReceptionResponse {
@@ -11,7 +12,7 @@ interface PrescribedServiceReceptionResponse {
 }
 
 class SpecimenReceptionRequest(
-    val collectedBy: Long
+    val collectedBy: UUID
 )
 
 interface SpecimenReceptionResponse {
@@ -28,11 +29,11 @@ interface SpecimenReceptionResponse {
     var deptBy: String?
     var deptName: String?
 
-    var orderBy: Long?
+    var orderBy: UUID?
     var orderName: String?
     var orderAt: LocalDateTime?
 
-    var collectedBy: Long?
+    var collectedBy: UUID?
     var collectedName: String?
     var collectedAt: LocalDateTime?
 }

@@ -12,6 +12,7 @@ import vn.vietlife.adminservice.business.protocol.dto.response.ProtocolDTO
 import vn.vietlife.adminservice.business.protocol.entity.Protocol
 import vn.vietlife.adminservice.business.protocol.repository.ProtocolConfigRepository
 import vn.vietlife.adminservice.business.protocol.repository.ProtocolRepository
+import java.util.*
 
 @Service
 class ProtocolService(
@@ -28,14 +29,14 @@ class ProtocolService(
 
     fun getAllActive() = protocolRepository.findByIsActiveTrueAndIsDeletedFalse()
 
-    fun getById(id: Long) = protocolRepository.findByIdAndIsDeletedFalse(id)
+    fun getById(id: UUID) = protocolRepository.findByIdAndIsDeletedFalse(id)
 
-    fun getBySpecialty(specialtyId: Long) =
+    fun getBySpecialty(specialtyId: UUID) =
         protocolRepository.findBySpecialtyIdAndIsActiveTrueAndIsDeletedFalse(specialtyId)
 
-    fun getByType(typeId: Long) = protocolRepository.findByTypeIdAndIsActiveTrueAndIsDeletedFalse(typeId)
+    fun getByType(typeId: UUID) = protocolRepository.findByTypeIdAndIsActiveTrueAndIsDeletedFalse(typeId)
 
-    override fun deleteById(id: Long): Long {
+    override fun deleteById(id: UUID): UUID {
         if (!validateDelete(id)) throw CategoryValidateException("notValidate", "Not validate")
         findById(id).run {
             isDeleted = true

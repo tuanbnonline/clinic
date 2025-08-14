@@ -1,14 +1,15 @@
 package vn.vietlife.outpatientservice.business.examination.dto.response.projection
 
 import java.time.LocalDate
+import java.util.*
 
 interface NursingCareProjection {
-    fun getNursingId(): Long?
-    fun getRegisterId(): Long?
+    fun getNursingId(): UUID?
+    fun getRegisterId(): UUID?
     fun getRegisterCode(): String?
-    fun getExamId(): Long?
+    fun getExamId(): UUID?
     fun getExamCode(): String?
-    fun getPatientId(): Long?
+    fun getPatientId(): UUID?
     fun getPatientName(): String?
     fun getGenderName(): String?
     fun getDateOfBirth(): LocalDate?
@@ -16,7 +17,7 @@ interface NursingCareProjection {
     fun getTargetName(): String?
     fun getServiceName(): String?
     fun getIcd(): String?
-    fun getDoctorId(): Long?
+    fun getDoctorId(): UUID?
     fun getDoctorName(): String?
     fun getNursingLevel(): Int?
     fun getExamDate(): LocalDate?

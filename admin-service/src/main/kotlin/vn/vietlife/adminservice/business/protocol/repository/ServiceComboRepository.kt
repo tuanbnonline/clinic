@@ -7,6 +7,7 @@ import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.repository.ICategoryRepository
 import vn.vietlife.adminservice.business.protocol.dto.response.ServiceComboDTO
 import vn.vietlife.adminservice.business.protocol.entity.ServiceCombo
+import java.util.*
 
 interface ServiceComboRepository : ICategoryRepository<ServiceCombo> {
     @Query(
@@ -26,5 +27,5 @@ interface ServiceComboRepository : ICategoryRepository<ServiceCombo> {
     )
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<ServiceComboDTO>
 
-    fun findByProtocolIdAndIsActiveTrueAndIsDeletedFalse(protocolId: Long): List<ServiceCombo>
+    fun findByProtocolIdAndIsActiveTrueAndIsDeletedFalse(protocolId: UUID): List<ServiceCombo>
 }

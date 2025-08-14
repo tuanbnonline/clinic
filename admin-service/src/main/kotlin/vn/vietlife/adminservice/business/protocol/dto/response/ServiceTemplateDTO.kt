@@ -5,19 +5,20 @@ import vn.vietlife.adminservice.business.category.entity.Employee
 import vn.vietlife.adminservice.business.protocol.entity.Protocol
 import vn.vietlife.adminservice.business.protocol.entity.ServiceTemplate
 import java.io.Serializable
+import java.util.*
 
 data class ServiceTemplateDTO(
-    val id: Long? = null,
+    val id: UUID? = null,
     val code: String? = null,
     val name: String? = null,
     val description: String? = null,
     val isActive: Boolean = true,
     val orderNum: Int? = 0,
 
-    var specialityId: Long? = null,
-    var protocolId: Long? = null,
+    var specialityId: UUID? = null,
+    var protocolId: UUID? = null,
     var private: Boolean? = null,
-    var owner: Long? = null,
+    var owner: UUID? = null,
 
     var specialityName: String? = null,
     var protocolName: String? = null,

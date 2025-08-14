@@ -5,12 +5,13 @@ import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import vn.vietlife.utils.payload.FeignResponse
+import java.util.*
 
 @FeignClient(name = "auth-service")
 interface AuthClient {
     @PostMapping("/api/v1/{userId}/user-credentials")
     fun saveUserCredentials(
-        @PathVariable userId: Long,
+        @PathVariable userId: UUID,
         @RequestBody data: Map<String, String?>
     ): FeignResponse<Map<String, String>>
 }

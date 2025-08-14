@@ -7,6 +7,7 @@ import org.springframework.stereotype.Repository
 import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.response.UserDeptDTO
 import vn.vietlife.adminservice.business.category.entity.UserDept
+import java.util.*
 
 @Repository
 interface UserDeptRepository : ICategoryRepository<UserDept> {
@@ -20,7 +21,7 @@ interface UserDeptRepository : ICategoryRepository<UserDept> {
     )
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<UserDeptDTO>
 
-    fun findByUserId(userId: Long): List<UserDept>
+    fun findByUserId(userId: UUID): List<UserDept>
 
-    fun deleteByUserIdAndSiteId(userId: Long, siteId: Long)
+    fun deleteByUserIdAndSiteId(userId: UUID, siteId: UUID)
 }

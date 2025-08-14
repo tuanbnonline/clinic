@@ -1,5 +1,7 @@
 package vn.vietlife.utils.feign.dto.response
 
+import java.util.*
+
 
 data class UserSiteMenuFeignResponse(
     val siteCode: String? = null,
@@ -7,16 +9,16 @@ data class UserSiteMenuFeignResponse(
 )
 
 data class MenuFeignResponse(
-    var id: Long? = null,
+    var id: UUID? = null,
     var code: String? = null,
     var name: String? = null,
     var orderNum: Int? = 0,
-    var menuGroupId: Long? = null,
-    var parentId: Long? = null,
+    var menuGroupId: UUID? = null,
+    var parentId: UUID? = null,
     var icon: String? = null,
     var path: String? = null,
     var treePath: String? = null,
-    val permissionId: Long? = null,
+    val permissionId: UUID? = null,
     val component: String? = null,
     val showSidebar: Boolean? = null,
 

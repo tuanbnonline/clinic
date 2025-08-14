@@ -7,13 +7,14 @@ import org.springframework.stereotype.Service
 import vn.vietlife.customerservice.business.promotion.dto.response.PromotionServiceProjection
 import vn.vietlife.customerservice.business.promotion.entity.PromotionService
 import vn.vietlife.customerservice.business.promotion.repository.PromotionServiceRepository
+import java.util.*
 
 @Service
 @Transactional
 class PromotionServiceService(
     private val promotionServiceRepository: PromotionServiceRepository
 ) {
-    fun savePromotionServices(programId: Long, services: List<PromotionService>): List<PromotionService> {
+    fun savePromotionServices(programId: UUID, services: List<PromotionService>): List<PromotionService> {
         deletePromotionService(programId)
         return services.map {
             PromotionService(
@@ -28,11 +29,11 @@ class PromotionServiceService(
         }
     }
 
-    fun deletePromotionService(programId: Long) {
+    fun deletePromotionService(programId: UUID) {
         promotionServiceRepository.deleteAllByProgramId(programId)
     }
 
-    fun findAllByProgramId(programId: Long, pageable: Pageable): Page<PromotionServiceProjection> {
+    fun findAllByProgramId(programId: UUID, pageable: Pageable): Page<PromotionServiceProjection> {
         return promotionServiceRepository.findAllByProgramId(programId, pageable)
     }
 

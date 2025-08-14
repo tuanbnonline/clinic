@@ -4,6 +4,7 @@ import jakarta.transaction.Transactional
 import org.springframework.stereotype.Service
 import vn.vietlife.customerservice.business.promotion.dto.request.PromotionPolicyRequestDTO
 import vn.vietlife.customerservice.business.promotion.dto.response.ProgramPoliciesResponse
+import java.util.*
 
 @Service
 @Transactional
@@ -26,7 +27,7 @@ class PromotionPolicyService(
         return true
     }
 
-    fun getByProgramId(programId: Long): ProgramPoliciesResponse {
+    fun getByProgramId(programId: UUID): ProgramPoliciesResponse {
         return ProgramPoliciesResponse(
             vouchers = promotionVoucherService.getByProgramId(programId),
             cards = promotionMembershipCardService.getByProgramId(programId),

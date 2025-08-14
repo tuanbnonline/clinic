@@ -2,21 +2,22 @@ package vn.vietlife.adminservice.business.category.dto.request
 
 import jakarta.validation.constraints.NotNull
 import vn.vietlife.adminservice.constant.StorageRole
+import java.util.*
 
 data class StorageUserRequest(
-    var deletedIds: List<Long> = emptyList(),
+    var deletedIds: List<UUID> = emptyList(),
     var storageData: List<StorageUserData> = emptyList(),
 )
 
 data class StorageUserData(
     @field:NotNull
-    var userId: Long,
+    var userId: UUID,
     @field:NotNull
     var storageRole: StorageRole,
 )
 
 data class SearchStorageUserRequest(
-    val storageId: Long? = null,
+    val storageId: UUID? = null,
     val keyword: String? = null,
-    val userId: Long? = null,
+    val userId: UUID? = null,
 )

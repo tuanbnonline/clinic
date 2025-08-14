@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.paymentservice.business.payment.service.FeeDetailService
 import vn.vietlife.utils.payload.BaseResponse
+import java.util.*
 
 @RestController
 @RequestMapping("/api/v1/fee-detail")
@@ -13,7 +14,7 @@ class FeeDetailController(
     val feeDetailService: FeeDetailService
 ) {
     @GetMapping("/{feeId}")
-    fun getLstFeeByRegisterId(@PathVariable feeId: Long): BaseResponse {
+    fun getLstFeeByRegisterId(@PathVariable feeId: UUID): BaseResponse {
         return BaseResponse(feeDetailService.getLstFeeDetailByFeeId(feeId))
     }
 }

@@ -5,6 +5,7 @@ import org.springframework.http.HttpStatus
 import vn.vietlife.outpatientservice.business.cls.ClsServiceResultHeaderService
 import vn.vietlife.utils.exception.ValidationException
 import vn.vietlife.utils.feign.AdminClient
+import java.util.*
 
 abstract class AbstractServiceTestResultService(
     val clsServiceResultHeaderService: ClsServiceResultHeaderService,
@@ -32,7 +33,7 @@ abstract class AbstractServiceTestResultService(
 
     }
 
-    fun validationByServiceId(serviceId: Long) {
+    fun validationByServiceId(serviceId: UUID) {
         val serviceGroupCode = adminClient.getServiceById(serviceId).run {
             if (status == HttpStatus.OK.value()) data!!.serviceGroupCode else throw ValidationException(
                 "Service.invalid",

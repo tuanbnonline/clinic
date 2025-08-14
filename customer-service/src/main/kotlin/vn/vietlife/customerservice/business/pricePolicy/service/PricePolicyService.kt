@@ -11,6 +11,7 @@ import vn.vietlife.customerservice.business.pricePolicy.dto.response.PricePolicy
 import vn.vietlife.customerservice.business.pricePolicy.entity.PricePolicy
 import vn.vietlife.customerservice.business.pricePolicy.exception.PricePolicyNotFoundException
 import vn.vietlife.customerservice.business.pricePolicy.repository.PricePolicyRepository
+import java.util.*
 
 @Service
 @Transactional
@@ -18,11 +19,11 @@ class PricePolicyService(
     private val pricePolicyRepository: PricePolicyRepository,
     private val modelMapper: ModelMapper
 ) {
-    fun getPricePolicyByIdDetail(id: Long) {
+    fun getPricePolicyByIdDetail(id: UUID) {
 
     }
 
-    fun getById(id: Long): PricePolicy {
+    fun getById(id: UUID): PricePolicy {
         return pricePolicyRepository.findByIdAndIsActiveAndIsDeleted(id)
             ?: throw PricePolicyNotFoundException("notFound", "Price policy not found")
     }
@@ -31,7 +32,7 @@ class PricePolicyService(
         return pricePolicyRepository.save(modelMapper.map(request, PricePolicy::class.java))
     }
 
-    fun deletePricePolicy(id: Long): PricePolicy {
+    fun deletePricePolicy(id: UUID): PricePolicy {
         return getById(id).apply {
             isDeleted = true
             pricePolicyRepository.save(this)

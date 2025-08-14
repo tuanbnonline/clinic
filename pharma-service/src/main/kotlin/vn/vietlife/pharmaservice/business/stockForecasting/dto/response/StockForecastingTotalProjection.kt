@@ -4,21 +4,22 @@ import vn.vietlife.core.constant.pharma.StockForecastingTotalStatus
 import vn.vietlife.core.constant.pharma.StockForecastingTotalType
 import java.time.LocalDate
 import java.time.LocalTime
+import java.util.*
 
 interface StockForecastingTotalProjection {
-    fun getId(): Long?
+    fun getId(): UUID?
     fun getType(): StockForecastingTotalType?
     fun getCode(): String?
-    fun getStockPeriodId(): Long?
+    fun getStockPeriodId(): UUID?
     fun getStockPeriodValue(): String?
-    fun getStorageId(): Long?
+    fun getStorageId(): UUID?
     fun getDate(): LocalDate?
     fun getTime(): LocalTime?
-    fun getEmployeeId(): Long?
+    fun getEmployeeId(): UUID?
     fun getPharmaType(): Long?
     fun getPharmaTypeName(): String?
     fun getStatus(): StockForecastingTotalStatus?
-    fun getApproveId(): Long?
+    fun getApproveId(): UUID?
     fun getApproveName(): String?
     fun getApproveDate(): LocalDate?
     fun getApproveTime(): LocalTime?

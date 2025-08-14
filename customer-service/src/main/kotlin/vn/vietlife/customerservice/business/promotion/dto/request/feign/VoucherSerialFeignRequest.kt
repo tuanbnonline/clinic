@@ -1,12 +1,13 @@
 package vn.vietlife.customerservice.business.promotion.dto.request.feign
 
 import java.time.LocalDateTime
+import java.util.*
 
 data class VoucherSerialFeignRequest(
-    var id: Long?,
+    var id: UUID?,
     var used: Boolean? = false,
-    var customerId: Long? = null,
-    var refDoc: Long? = null,
+    var customerId: UUID? = null,
+    var refDoc: UUID? = null,
     var date: LocalDateTime? = null,
 ) {
 }

@@ -1,7 +1,14 @@
 package vn.vietlife.adminservice.business.category.controller
 
 import org.springframework.data.domain.Pageable
-import org.springframework.web.bind.annotation.*
+import org.springframework.web.bind.annotation.DeleteMapping
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.PutMapping
+import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.adminservice.business.auth.service.UserRolePermissionService
 import vn.vietlife.adminservice.business.category.dto.SiteDepartmentsRoles
 import vn.vietlife.adminservice.business.category.dto.request.UserAccountRequest
@@ -11,6 +18,7 @@ import vn.vietlife.adminservice.business.category.service.impl.UserService
 import vn.vietlife.core.constant.user.UserStatus
 import vn.vietlife.utils.feign.dto.response.UserSiteMenuFeignResponse
 import vn.vietlife.utils.payload.BaseResponse
+import java.util.*
 
 @RestController
 @RequestMapping("/api/v1/users")
@@ -32,36 +40,36 @@ class UserController(
     fun findAllActive(status: UserStatus?) = BaseResponse(userService.getActive(status))
 
     @GetMapping("/{userId}")
-    fun getById(@PathVariable userId: Long) = BaseResponse(userService.getById(userId))
+    fun getById(@PathVariable userId: UUID) = BaseResponse(userService.getById(userId))
 
     @PostMapping
     fun create(@RequestBody user: UserAccountRequest) = BaseResponse(userService.create(user))
 
     @PutMapping("/{userId}")
-    fun update(@PathVariable userId: Long, @RequestBody user: UserAccountRequest) =
+    fun update(@PathVariable userId: UUID, @RequestBody user: UserAccountRequest) =
         BaseResponse(userService.update(userId, user))
 
     @DeleteMapping("/{userId}")
-    fun delete(@PathVariable userId: Long) = BaseResponse(userService.delete(userId))
+    fun delete(@PathVariable userId: UUID) = BaseResponse(userService.delete(userId))
 
     @GetMapping("/{userId}/site-departments-roles")
-    fun getUserSiteDepartmentsRoles(@PathVariable userId: Long) =
+    fun getUserSiteDepartmentsRoles(@PathVariable userId: UUID) =
         BaseResponse(userService.getUserSiteDepartmentsRoles(userId))
 
     @PostMapping("/{userId}/site-departments-roles")
     fun saveUserSiteDepartmentsRoles(
-        @PathVariable userId: Long,
+        @PathVariable userId: UUID,
         @RequestBody siteDepartmentsRoles: SiteDepartmentsRoles
     ) = BaseResponse(userService.saveUserSiteDepartmentsRoles(userId, siteDepartmentsRoles))
 
     @GetMapping("/{userId}/permissions")
-    fun getUserPermissions(@PathVariable userId: Long) = BaseResponse(userRolePermissionService.getByUser(userId))
+    fun getUserPermissions(@PathVariable userId: UUID) = BaseResponse(userRolePermissionService.getByUser(userId))
 
     @GetMapping("/permissions")
     fun getUserPermissions() = BaseResponse(userRolePermissionService.getByUser(null))
 
     @GetMapping("/{userId}/site-menus/{siteId}")
-    fun getUserSiteMenus(@PathVariable userId: Long, @PathVariable siteId: Long): BaseResponse {
+    fun getUserSiteMenus(@PathVariable userId: UUID, @PathVariable siteId: UUID): BaseResponse {
         val siteCode = siteService.getById(siteId)?.code
         val menus = menuService.getUserMenus(siteId, userId)
 

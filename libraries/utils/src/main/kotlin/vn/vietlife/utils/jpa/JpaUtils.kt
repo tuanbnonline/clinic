@@ -1,0 +1,72 @@
+package vn.vietlife.utils.jpa
+
+import jakarta.persistence.EntityManager
+import org.springframework.stereotype.Component
+import vn.vietlife.utils.jpa.dto.SiteJpaResponse
+import vn.vietlife.utils.jpa.dto.StorageJpaResponse
+import java.util.*
+
+@Component
+class JpaUtils(
+    private val entityManager: EntityManager,
+) {
+
+    fun getSiteById(siteId: UUID): SiteJpaResponse? {
+        val sql =
+            """
+                select s.id,s.name,s.code
+                from system.sys_site s 
+                where s.id = :siteId and s.is_deleted = false and s.is_active = true
+            """
+                .trimIndent()
+        val query = entityManager.createNativeQuery(sql)
+        query.setParameter("siteId", siteId)
+        val result = query.resultList.firstOrNull() ?: return null
+        val row = result as Array<*>
+        return SiteJpaResponse(id = row[0] as UUID, name = row[1] as String, code = row[2] as String)
+    }
+
+
+    fun getStorageById(storageId: UUID): StorageJpaResponse? {
+        val sql =
+            """
+                select s.id,s.name,s.code
+                from system.sys_storage s 
+                where s.id = :storageId and s.is_deleted = false and s.is_active = true
+            """
+                .trimIndent()
+        val query = entityManager.createNativeQuery(sql)
+        query.setParameter("storageId", storageId)
+        val result = query.resultList.firstOrNull() ?: return null
+        val row = result as Array<*>
+        return StorageJpaResponse(id = row[0] as UUID, name = row[1] as String, code = row[2] as String)
+    }
+
+    fun getCurrentSeqByTableName(tableName: String): Long? {
+        val sql =
+            """
+                select seq.current_seq
+                from hms.seq_generate_table seq 
+                where seq.table_name = :tableName
+            """
+                .trimIndent()
+        val query = entityManager.createNativeQuery(sql)
+        query.setParameter("tableName", tableName)
+        val result = query.resultList.firstOrNull() ?: return null
+        return (result as Int).toLong()
+    }
+
+    fun increaseSeqByTableName(tableName: String, increment: Long = 1L): Int {
+        val sql = """
+        update hms.seq_generate_table
+        set current_seq = current_seq + :increment
+        where table_name = :tableName
+    """.trimIndent()
+
+        val query = entityManager.createNativeQuery(sql)
+        query.setParameter("increment", increment)
+        query.setParameter("tableName", tableName)
+
+        return query.executeUpdate()
+    }
+}

@@ -1,13 +1,14 @@
 package vn.vietlife.pharmaservice.business.stockForecasting.dto.response
 
 import java.time.LocalDateTime
+import java.util.*
 
 interface StockForecastingDetailProjection {
-    fun getId(): Long?
-    fun getStockForecastingId(): Long?
-    fun getPharmaId(): Long?
+    fun getId(): UUID?
+    fun getStockForecastingId(): UUID?
+    fun getPharmaId(): UUID?
     fun getPharmaName(): String?
-    fun getUnitId(): Long?
+    fun getUnitId(): UUID?
     fun getUnitName(): String?
     fun getPlanning(): Int?
     fun getQuantity(): Double?

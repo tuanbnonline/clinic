@@ -1,33 +1,42 @@
 package vn.vietlife.pharmaservice.business.pharma.entity
 
-import jakarta.persistence.*
-import vn.vietlife.pharmaservice.business.constant.StockDocumentStatus
+import jakarta.persistence.Column
+import jakarta.persistence.Entity
+import jakarta.persistence.GeneratedValue
+import jakarta.persistence.GenerationType
+import jakarta.persistence.Id
+import jakarta.persistence.Table
+import jakarta.persistence.Transient
+import org.hibernate.annotations.Type
+import vn.vietlife.core.config.enum.StockDocumentStatusEnumType
+import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import vn.vietlife.pharmaservice.business.constant.StockDocumentType
 import vn.vietlife.utils.audit.BaseEntity
 import java.math.BigDecimal
 import java.time.LocalDate
+import java.util.*
 
 @Entity
 @Table(name = "pharma_stock_document")
 class StockDocument(
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    var id: Long? = null,
+    @GeneratedValue(strategy = GenerationType.UUID)
+    var id: UUID? = null,
     var code: String? = null,
     var num: String? = null,
     var date: LocalDate? = null,
     var type: StockDocumentType? = null,
-    var pharmaTypeId: Long? = null,
-    var purposeId: Long? = null,
-    var storageOutId: Long? = null,
-    var deliveryPersonId: Long? = null,
+    var pharmaTypeId: UUID? = null,
+    var purposeId: UUID? = null,
+    var storageOutId: UUID? = null,
+    var deliveryPersonId: UUID? = null,
     var deliveryPerson: String? = null,
-    var storageInId: Long? = null,
-    var goodsReceiverId: Long? = null,
+    var storageInId: UUID? = null,
+    var goodsReceiverId: UUID? = null,
     var goodsReceiver: String? = null,
-    var checkerId: Long? = null,
+    var checkerId: UUID? = null,
     var checkerName: String? = null,
-    var approverId: Long? = null,
+    var approverId: UUID? = null,
     var approverName: String? = null,
     var stockOutRequests: Boolean? = null,
     var stockOutForecasts: Boolean? = null,
@@ -41,27 +50,29 @@ class StockDocument(
     var otherTaxValue: BigDecimal? = null,
     var discountRate: Double? = null,
     var discountValue: BigDecimal? = null,
-    var currencyId: Long? = null,
+    var currencyId: UUID? = null,
     var primaryStockDocument: String? = null,
     var primaryStockDocumentDate: LocalDate? = null,
-    var supplierId: Long? = null,
-    var paymentMethodId: Long? = null,
-    var pharmaResourceId: Long? = null,
-    var patientId: Long? = null,
-    var registerId: Long? = null,
-    var medicalReportId: Long? = null,
+    var supplierId: UUID? = null,
+    var paymentMethodId: UUID? = null,
+    var pharmaResourceId: UUID? = null,
+    var patientId: UUID? = null,
+    var registerId: UUID? = null,
+    var medicalReportId: UUID? = null,
     var textDescription: String? = null,
-    var customerId: Long? = null,
+    var customerId: UUID? = null,
     var customerName: String? = null,
     var customerPhone: String? = null,
-    var customerGender: Long? = null,
+    var customerGender: UUID? = null,
     var customerDob: LocalDate? = null,
-    var customerAddId: Long? = null,
+    var customerAddId: UUID? = null,
     var customerAddText: String? = null,
     var customerFulladd: String? = null,
+    @Type(StockDocumentStatusEnumType::class)
+    @Column(columnDefinition = "hms.stock_document_status")
     var status: StockDocumentStatus? = null,
     var isReceived: Boolean? = null,
-    var stockDocumentRef: Long? = null,
+    var stockDocumentRef: UUID? = null,
     var note: String? = null,
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,

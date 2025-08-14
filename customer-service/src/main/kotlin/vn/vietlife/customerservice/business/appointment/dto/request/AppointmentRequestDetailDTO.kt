@@ -1,7 +1,9 @@
 package vn.vietlife.customerservice.business.appointment.dto.request
 
+import java.util.*
+
 data class AppointmentRequestDetailDTO(
-    var serviceGroupId: Long? = null,
-    var serviceId: Long? = null,
-    var empService: Long? = null,
+    var serviceGroupId: UUID? = null,
+    var serviceId: UUID? = null,
+    var empService: UUID? = null,
 )

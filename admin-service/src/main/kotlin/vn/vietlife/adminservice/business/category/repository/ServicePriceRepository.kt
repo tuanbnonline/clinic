@@ -7,6 +7,7 @@ import org.springframework.stereotype.Repository
 import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.response.ServicePriceDTO
 import vn.vietlife.adminservice.business.category.entity.ServicePrice
+import java.util.*
 
 @Repository
 interface ServicePriceRepository : ICategoryHasCodeRepository<ServicePrice> {
@@ -50,7 +51,7 @@ interface ServicePriceRepository : ICategoryHasCodeRepository<ServicePrice> {
         where sp.id = :id
     """
     )
-    fun findByIdDetail(id: Long): ServicePriceDTO?
+    fun findByIdDetail(id: UUID): ServicePriceDTO?
 
     @Query(
         """
@@ -61,8 +62,8 @@ interface ServicePriceRepository : ICategoryHasCodeRepository<ServicePrice> {
     """
     )
     fun findBySiteIdAndPriceTypeAndIsActiveAndIsDeleted(
-        siteId: Long,
-        priceType: Long,
+        siteId: UUID,
+        priceType: UUID,
         isActive: Boolean = true,
         isDeleted: Boolean = false
     ): List<ServicePrice>

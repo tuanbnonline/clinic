@@ -3,12 +3,13 @@ package vn.vietlife.pharmaservice.business.pharma.dto.response
 import vn.vietlife.pharmaservice.business.pharma.entity.StorageStockQuantity
 import java.io.Serializable
 import java.math.BigDecimal
-import java.time.LocalDateTime
+import java.time.LocalDate
+import java.util.*
 
 data class StorageStockQuantityDTO(
-    var id: Long? = null,
-    var storageId: Long? = null,
-    var pharmaId: Long? = null,
+    var id: UUID? = null,
+    var storageId: UUID? = null,
+    var pharmaId: UUID? = null,
     var pharmaCode: String? = null,
     var pharmaName: String? = null,
     var activeIngredient: String? = null,
@@ -16,7 +17,7 @@ data class StorageStockQuantityDTO(
     var pricePurchase: BigDecimal? = null,
     var priceCost: BigDecimal? = null,
     var quantity: Double? = null,
-    var expireDate: LocalDateTime? = null,
+    var expireDate: LocalDate? = null,
 ) : Serializable {
     constructor(entity: StorageStockQuantity) : this(
         id = entity.id,

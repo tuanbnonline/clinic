@@ -1,9 +1,11 @@
 package vn.vietlife.pharmaservice.business.pharma.dto.response.projection
 
+import java.util.*
+
 interface StockDocDetailItemProjection {
-    fun getId(): Long?
-    fun getPharmaId(): Long?
+    fun getId(): UUID?
+    fun getPharmaId(): UUID?
     fun getPharmaName(): String?
-    fun getUnitId(): Long?
+    fun getUnitId(): UUID?
     fun getUnitName(): String?
 }

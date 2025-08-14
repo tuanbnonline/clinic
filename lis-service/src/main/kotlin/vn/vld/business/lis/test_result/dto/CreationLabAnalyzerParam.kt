@@ -1,12 +1,13 @@
 package vn.vld.business.lis.test_result.dto
 
 import java.time.LocalDate
+import java.util.*
 
 
 data class CreationLabAnalyzerParam(
-    var siteId: Long? = null,
+    var siteId: UUID? = null,
 
-    var typeId: Long? = null,
+    var typeId: UUID? = null,
 
     var code: String? = null,
 
@@ -26,5 +27,5 @@ data class CreationLabAnalyzerParam(
 
     var manufacture: String? = null,
 
-    var purchaseId: Long? = null
+    var purchaseId: UUID? = null
 )

@@ -6,13 +6,14 @@ import vn.vietlife.customerservice.business.promotion.dto.request.PromotionRegis
 import vn.vietlife.customerservice.business.promotion.dto.response.RegisterTypesResponse
 import vn.vietlife.customerservice.business.promotion.entity.PromotionRegisterType
 import vn.vietlife.customerservice.business.promotion.repository.PromotionRegisterTypeRepository
+import java.util.*
 
 @Service
 @Transactional
 class PromotionRegisterTypeService(
     private val promotionRegisterTypeRepository: PromotionRegisterTypeRepository
 ) {
-    fun create(programId: Long, request: List<PromotionRegisterTypeRequest>): MutableList<PromotionRegisterType> {
+    fun create(programId: UUID, request: List<PromotionRegisterTypeRequest>): MutableList<PromotionRegisterType> {
         return request.map {
             PromotionRegisterType(
                 programId = programId,
@@ -24,7 +25,7 @@ class PromotionRegisterTypeService(
         }
     }
 
-    fun update(programId: Long, request: List<PromotionRegisterTypeRequest>) {
+    fun update(programId: UUID, request: List<PromotionRegisterTypeRequest>) {
         deleteByProgramId(programId)
         return request.map {
             PromotionRegisterType(
@@ -37,11 +38,11 @@ class PromotionRegisterTypeService(
         }
     }
 
-    fun deleteByProgramId(programId: Long) {
+    fun deleteByProgramId(programId: UUID) {
         promotionRegisterTypeRepository.deleteAllByProgramId(programId)
     }
 
-    fun getByProgramId(programId: Long): MutableList<RegisterTypesResponse> {
+    fun getByProgramId(programId: UUID): MutableList<RegisterTypesResponse> {
         return promotionRegisterTypeRepository.findByProgramId(programId)
             .mapTo(mutableListOf()) {
                 RegisterTypesResponse(

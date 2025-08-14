@@ -1,5 +1,5 @@
 CREATE
-    EXTENSION IF NOT EXISTS unaccent;
+EXTENSION IF NOT EXISTS unaccent;
 
 DO
 'BEGIN
@@ -19,6 +19,21 @@ DO
 'BEGIN
 IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = ''stock_forecasting_total_status'') THEN
     CREATE TYPE stock_forecasting_total_status AS ENUM (''WAITING_APPROVE'', ''APPROVED'', ''REJECTED'');
+    END IF;
+END' LANGUAGE plpgsql;
+
+DO
+'BEGIN
+IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = ''pharma_transaction_log_type'') THEN
+    CREATE TYPE pharma_transaction_log_type AS ENUM (''RECEIPT'', ''ISSUE'');
+    END IF;
+END' LANGUAGE plpgsql;
+
+
+DO
+'BEGIN
+IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = ''stock_document_status'') THEN
+    CREATE TYPE stock_document_status AS ENUM (''DRAFT'', ''WAITING_EXPORT'', ''EXPORTED'', ''WAITING_RECEIVE'', ''COMPLETED'');
     END IF;
 END' LANGUAGE plpgsql;
 

@@ -4,14 +4,15 @@ import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.util.*
 
 data class RegisterVitalSignResponse(
     val pid: String?,
-    val patientId: Long?,
-    val registerId: Long?,
+    val patientId: UUID?,
+    val registerId: UUID?,
     val registerNumber: String?,
     val patientName: String?,
-    val gender: Long?,
+    val gender: UUID?,
     val dateOfBirth: LocalDate?,
     val address: String?,
     val createdDate: LocalDateTime?,

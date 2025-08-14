@@ -3,14 +3,15 @@ package vn.vietlife.outpatientservice.business.register.service
 import jakarta.transaction.Transactional
 import org.springframework.context.event.EventListener
 import org.springframework.stereotype.Service
-import vn.vietlife.outpatientservice.business.event.RegisterOrderMoveSendOutEvent
 import vn.vietlife.outpatientservice.business.event.RegisterOrderExecutedEvent
+import vn.vietlife.outpatientservice.business.event.RegisterOrderMoveSendOutEvent
 import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterOrderEntity
 import vn.vietlife.outpatientservice.business.register.exception.RegisterOrderNotFoundException
 import vn.vietlife.outpatientservice.business.register.repository.RegisterOrderRepository
 import vn.vietlife.utils.datetime.DateTimeUtils
 import vn.vietlife.utils.exception.NotFoundException
+import java.util.*
 
 @Service
 @Transactional
@@ -18,7 +19,7 @@ class RegisterOrderService(
     private val registerOrderRepository: RegisterOrderRepository,
     private val seqGenerateTableService: SeqGenerateTableService,
 ) {
-    fun findById(registerOrderId: Long): RegisterOrderEntity {
+    fun findById(registerOrderId: UUID): RegisterOrderEntity {
         return registerOrderRepository.findById(registerOrderId).orElseThrow {
             NotFoundException(
                 "registerOrder.notFound",
@@ -64,14 +65,14 @@ class RegisterOrderService(
         return "AA.${serviceGroupCode}.${dateCode}.${current}"
     }
 
-    fun getRegisterOrderHistories(registerId: Long) = registerOrderRepository.getRegisterOrderHistories(registerId)
+    fun getRegisterOrderHistories(registerId: UUID) = registerOrderRepository.getRegisterOrderHistories(registerId)
 
 
-    fun softDeleteAllByRegisterIdAndExamId(registerId: Long, examId: Long) {
+    fun softDeleteAllByRegisterIdAndExamId(registerId: UUID, examId: UUID) {
         registerOrderRepository.softDeleteAllByRegisterIdAndExamId(registerId, examId)
     }
 
-    fun softDeleteAllByRegisterId(registerId: Long) {
+    fun softDeleteAllByRegisterId(registerId: UUID) {
         registerOrderRepository.softDeleteAllByRegisterId(registerId)
     }
 }

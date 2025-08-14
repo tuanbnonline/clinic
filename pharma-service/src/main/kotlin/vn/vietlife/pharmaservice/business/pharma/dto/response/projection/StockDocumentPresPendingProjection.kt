@@ -2,9 +2,10 @@ package vn.vietlife.pharmaservice.business.pharma.dto.response.projection
 
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.util.*
 
 interface StockDocumentPresPendingProjection {
-    fun getStockDocumentId(): Long?
+    fun getStockDocumentId(): UUID?
     fun getPresType(): String?
     fun getRegisterCode(): String?
     fun getPresCode(): String?

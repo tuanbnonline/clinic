@@ -10,13 +10,14 @@ import vn.vietlife.adminservice.business.category.dto.response.SupplierContactDT
 import vn.vietlife.adminservice.business.category.entity.SupplierContact
 import vn.vietlife.adminservice.business.category.exception.SupplierNotFoundException
 import vn.vietlife.adminservice.business.category.repository.SupplierContactRepository
+import java.util.*
 
 @Service
 class SupplierContactService(
     private val supplierContactRepository: SupplierContactRepository,
     private val modelMapper: ModelMapper,
 ) {
-    fun getById(id: Long): SupplierContact {
+    fun getById(id: UUID): SupplierContact {
         return supplierContactRepository.findById(id)
             .orElseThrow { SupplierNotFoundException("notFound", "Supplier with id $id not found") }
     }
@@ -34,7 +35,7 @@ class SupplierContactService(
         )
     }
 
-    fun saveAll(supplierContacts: List<SupplierContactRequestDTO>, supplierId: Long): List<SupplierContact> {
+    fun saveAll(supplierContacts: List<SupplierContactRequestDTO>, supplierId: UUID): List<SupplierContact> {
         val contacts = supplierContacts.map {
             it.supplierId = supplierId
             save(it)
@@ -45,13 +46,13 @@ class SupplierContactService(
 
     }
 
-    fun update(id: Long, supplierContact: SupplierContactRequestDTO): SupplierContact {
+    fun update(id: UUID, supplierContact: SupplierContactRequestDTO): SupplierContact {
         getById(id)
         return supplierContactRepository.save(
             modelMapper.map(supplierContact, SupplierContact::class.java).apply { this.id = id })
     }
 
-    fun delete(id: Long): SupplierContact {
+    fun delete(id: UUID): SupplierContact {
         return getById(id).apply {
             this.isDeleted = true
             supplierContactRepository.save(this)

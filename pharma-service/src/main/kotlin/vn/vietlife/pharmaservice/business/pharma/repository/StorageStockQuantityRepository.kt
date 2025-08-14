@@ -5,6 +5,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.domain.Sort
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
+import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchBatchOrdered
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchBatchesWithRemainDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchPharmaWithRemainDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.response.StorageStockQuantityDTO
@@ -13,8 +14,9 @@ import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.PharmaS
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.PharmaTypeStorageProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StorageStockQuantityProjection
 import vn.vietlife.pharmaservice.business.pharma.entity.StorageStockQuantity
+import java.util.*
 
-interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, Long> {
+interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, UUID> {
 
     @Query(
         """
@@ -44,7 +46,7 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, L
     )
     fun searchPharmaWithRemain(
         search: SearchPharmaWithRemainDTO,
-        pageable: Pageable
+        pageable: Pageable,
     ): Page<StorageStockQuantityProjection>
 
 
@@ -57,7 +59,7 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, L
     """
     )
     fun searchBatchesWithRemain(search: SearchBatchesWithRemainDTO, pageable: Pageable): Page<StorageStockQuantityDTO>
-    fun findAllByPharmaIdAndStorageId(pharmaId: Long, storageId: Long, sort: Sort): MutableList<StorageStockQuantity>
+    fun findAllByPharmaIdAndStorageId(pharmaId: UUID, storageId: UUID, sort: Sort): MutableList<StorageStockQuantity>
 
     @Query(
         """
@@ -77,11 +79,11 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, L
             WHERE p.id = ANY(:pharmaIds)
         """, nativeQuery = true
     )
-    fun checkPharmaRemain(pharmaIds: Array<Long>, storageId: Long?): List<PharmaStorageStockRemainProjection>
+    fun checkPharmaRemain(pharmaIds: Array<UUID>, storageId: UUID?): List<PharmaStorageStockRemainProjection>
     fun findFirstByPharmaIdAndStorageIdAndBatchNumber(
-        pharmaId: Long,
-        storageId: Long,
-        batchNumber: String
+        pharmaId: UUID,
+        storageId: UUID,
+        batchNumber: String,
     ): StorageStockQuantity?
 
 
@@ -92,7 +94,37 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, L
         where ssq.pharmaId = :pharmaId and ssq.storageId = :storageId
     """
     )
-    fun getTotalQuantityByPharmaIdAndStorageId(pharmaId: Long, storageId: Long): Double
+    fun getTotalQuantityByPharmaIdAndStorageId(pharmaId: UUID, storageId: UUID): Double
+
+    @Query(
+        """
+        select coalesce(sum(ssq.quantity), 0)
+            from storage_stock_quantity ssq
+            where ssq.pharma_id = :pharmaId
+              and ssq.storage_id = :storageId
+              and ssq.batch_number = :batchNumber
+              and (coalesce(:batchNumber,null) is null or ssq.batch_number = :batchNumber)
+    """, nativeQuery = true
+    )
+    fun getTotalQuantityByPharmaIdAndStorageIdAndBatchNumberAndDocRef(
+        pharmaId: UUID,
+        storageId: UUID,
+        batchNumber: String,
+        docRef: UUID? = null,
+    ): Double
+
+
+    @Query(
+        """
+        select ssq
+        from StorageStockQuantity ssq
+        where ssq.pharmaId = :#{#search.pharmaId}
+        and ssq.storageId = :#{#search.storageId}
+        and ssq.quantity > 0
+        order by ssq.expireDate asc, ssq.docDate asc
+    """
+    )
+    fun getBatchesOrdered(search: SearchBatchOrdered): List<StorageStockQuantity>
 
     @Query(
         """
@@ -109,7 +141,7 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, L
             GROUP BY p.id, p.name, p.code
     """, nativeQuery = true
     )
-    fun findByPharmaTypeStorage(keyword: String, pharmaType: Long, storageId: Long): List<PharmaTypeStorageProjection>
+    fun findByPharmaTypeStorage(keyword: String, pharmaType: UUID, storageId: UUID): List<PharmaTypeStorageProjection>
 
     @Query(
         """
@@ -139,5 +171,13 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, L
             WHERE rn = 1
     """, nativeQuery = true
     )
-    fun findBatchStorage(pharmaId: Long, storageId: Long): List<BatchStorageProjection>
+    fun findBatchStorage(pharmaId: UUID, storageId: UUID): List<BatchStorageProjection>
+
+
+    fun findFirstByStorageIdAndPharmaIdAndBatchNumberAndDocRef(
+        storageId: UUID,
+        pharmaId: UUID,
+        batchNumber: String,
+        docRef: UUID,
+    ): StorageStockQuantity?
 }

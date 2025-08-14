@@ -1,20 +1,25 @@
 package vn.vietlife.adminservice.business.category.entity
 
-import jakarta.persistence.*
+import jakarta.persistence.Entity
+import jakarta.persistence.GeneratedValue
+import jakarta.persistence.GenerationType
+import jakarta.persistence.Id
+import jakarta.persistence.Table
 import vn.vietlife.utils.audit.BaseEntity
+import java.util.*
 
 @Entity
 @Table(name = "sys_supplier_general")
 class Supplier(
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    var id: Long? = null,
+    @GeneratedValue(strategy = GenerationType.UUID)
+    var id: UUID? = null,
     var code: String? = null,
     var name: String,
     var isWholeSale: Boolean? = false,
-    var type: Long? = null,
-    var orgGroup: Long,
-    var administrativeUnit: Long,
+    var type: UUID? = null,
+    var orgGroup: UUID,
+    var administrativeUnit: UUID,
     var orgAddress: String? = null,
     var orgFullAddress: String? = null,
     var orgPhone: String? = null,
@@ -23,7 +28,7 @@ class Supplier(
     var orgWebsite: String? = null,
     var registNumber: String? = null,
     var taxCode: String? = null,
-    var taxAuthority: Long? = null,
+    var taxAuthority: UUID? = null,
     var bankName: String? = null,
     var accountNumber: String? = null,
     var represName: String? = null,
@@ -33,7 +38,7 @@ class Supplier(
     var represEmail: String? = null,
     var orderNum: Int? = null,
     var notes: String? = null,
-    var accSwSupplierId: Long? = null,
+    var accSwSupplierId: UUID? = null,
     var accSwSupplierCode: String? = null,
     var accSwSupplierName: String? = null,
     var isActive: Boolean? = true,

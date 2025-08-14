@@ -4,19 +4,20 @@ import jakarta.persistence.Entity
 import jakarta.persistence.Table
 import java.math.BigDecimal
 import java.time.LocalDateTime
+import java.util.*
 
 @Entity
-@Table(name = "hms_fee_cancel")
+@Table(name = "fee_cancel")
 class HmsFeeCancel(
-    var patientId: Long? = null,
-    var registerId: Long? = null,
+    var patientId: UUID? = null,
+    var registerId: UUID? = null,
     var cancelNo: String? = null,
-    var typeCancel: Long? = null,
+    var typeCancel: UUID? = null,
     var feeCancel: BigDecimal? = null,
-    var feeCancelReason: Long? = null,
-    var feeCancelRef: Long? = null,
+    var feeCancelReason: UUID? = null,
+    var feeCancelRef: UUID? = null,
     var feeCancelNo: String? = null,
-    var employeeId: Long? = null,
+    var employeeId: UUID? = null,
     var feeCancelTime: LocalDateTime? = null,
     var note: String? = null,
 ) : HmsFee() {

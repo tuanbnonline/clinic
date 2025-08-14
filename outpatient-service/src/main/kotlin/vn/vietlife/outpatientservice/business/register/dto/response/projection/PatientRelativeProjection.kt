@@ -1,11 +1,12 @@
 package vn.vietlife.outpatientservice.business.register.dto.response.projection
 
 import java.time.LocalDate
+import java.util.*
 
 interface PatientRelativeProjection {
-    fun getId(): Long?
+    fun getId(): UUID?
     fun getSite(): Long?
-    fun getPatientId(): Long?
+    fun getPatientId(): UUID?
     fun getRelation(): Long?
     fun getRelationName(): String?
     fun getFullName(): String?

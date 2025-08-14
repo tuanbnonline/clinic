@@ -3,11 +3,17 @@ package vn.vietlife.adminservice.business.category.entity
 import vn.vietlife.adminservice.business.auth.entity.Permission
 import vn.vietlife.adminservice.business.auth.entity.Resource
 import vn.vietlife.adminservice.business.auth.entity.Role
-import vn.vietlife.adminservice.business.protocol.entity.*
+import vn.vietlife.adminservice.business.protocol.entity.Protocol
+import vn.vietlife.adminservice.business.protocol.entity.ProtocolConfig
+import vn.vietlife.adminservice.business.protocol.entity.ServiceCombo
+import vn.vietlife.adminservice.business.protocol.entity.ServiceComboDetail
+import vn.vietlife.adminservice.business.protocol.entity.ServiceTemplate
+import vn.vietlife.adminservice.business.protocol.entity.ServiceTemplateDetail
+import java.util.*
 import kotlin.reflect.KClass
 
 interface ICategory {
-    var id: Long?
+    var id: UUID?
 }
 
 interface ICategoryCanDelete : ICategory {
@@ -29,7 +35,8 @@ enum class CategoryType(val categoryClass: KClass<out ICategory>) {
     EMPLOYEE_PARTNER_SALE(EmployeePartnerSale::class),
     EMPLOYEE_PARTNER_ORG(EmployeePartnerOrg::class),
     SPECS_PARTNER(SpecsPartner::class),
-//    USER(User::class),
+
+    //    USER(User::class),
     ROLE(Role::class),
     USER_ROLE(UserRole::class),
     USER_SITE(UserSite::class),

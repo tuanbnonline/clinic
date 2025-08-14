@@ -1,6 +1,7 @@
 package vn.vietlife.adminservice.business.category.dto.response
 
 import java.io.Serializable
+import java.util.*
 
 /**
  * DTO for {@link vn.vietlife.adminservice.business.category.entity.Supplier}
@@ -17,9 +18,9 @@ data class SupplierGeneralResponseDTO(
     var code: String? = null,
     var name: String? = null,
     var isWholeSale: Boolean? = false,
-    var type: Long? = null,
-    var orgGroup: Long? = null,
-    var administrativeUnit: Long? = null,
+    var type: UUID? = null,
+    var orgGroup: UUID? = null,
+    var administrativeUnit: UUID? = null,
     var orgAddress: String? = null,
     var orgFullAddress: String? = null,
     var orgPhone: String? = null,
@@ -28,7 +29,7 @@ data class SupplierGeneralResponseDTO(
     var orgWebsite: String? = null,
     var registNumber: String? = null,
     var taxCode: String? = null,
-    var taxAuthority: Long? = null,
+    var taxAuthority: UUID? = null,
     var bankName: String? = null,
     var accountNumber: String? = null,
     var represName: String? = null,
@@ -38,7 +39,7 @@ data class SupplierGeneralResponseDTO(
     var represEmail: String? = null,
     var orderNum: Int? = null,
     var notes: String? = null,
-    var accSwSupplierId: Long? = null,
+    var accSwSupplierId: UUID? = null,
     var accSwSupplierCode: String? = null,
     var accSwSupplierName: String? = null
 ) {
@@ -46,7 +47,7 @@ data class SupplierGeneralResponseDTO(
 }
 
 data class SupplierContactResponseDTO(
-    var id: Long? = null,
+    var id: UUID? = null,
     var supplierId: String? = null,
     var contactName: String? = null,
     var contactPhone: String? = null,
@@ -58,5 +59,5 @@ data class SupplierContactResponseDTO(
 )
 
 data class SupplierGoodResponseDTO(
-    var id: Long? = null
+    var id: UUID? = null
 )

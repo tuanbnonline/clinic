@@ -7,6 +7,7 @@ import org.springframework.stereotype.Repository
 import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.response.UserRoleDTO
 import vn.vietlife.adminservice.business.category.entity.UserRole
+import java.util.*
 
 
 @Repository
@@ -23,7 +24,7 @@ interface UserRoleRepository : ICategoryRepository<UserRole> {
     )
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<UserRoleDTO>
 
-    fun findByUserId(userId: Long): List<UserRole>
+    fun findByUserId(userId: UUID): List<UserRole>
 
-    fun deleteByUserIdAndSiteId(userId: Long, siteId: Long)
+    fun deleteByUserIdAndSiteId(userId: UUID, siteId: UUID)
 }

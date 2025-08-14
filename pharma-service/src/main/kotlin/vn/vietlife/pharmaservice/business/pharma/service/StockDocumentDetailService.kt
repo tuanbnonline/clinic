@@ -11,6 +11,7 @@ import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDo
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentDetail
 import vn.vietlife.pharmaservice.business.pharma.exception.StockDocumentNotFoundException
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentDetailRepository
+import java.util.*
 
 @Service
 class StockDocumentDetailService(
@@ -22,7 +23,7 @@ class StockDocumentDetailService(
         return stockDocumentDetailRepository.search(search, pageable)
     }
 
-    fun getById(id: Long): StockDocumentDetail {
+    fun getById(id: UUID): StockDocumentDetail {
         return stockDocumentDetailRepository.findFirstByIdAndIsActiveTrueAndIsDeletedFalse(id)
             ?: throw StockDocumentNotFoundException(
                 "notFound",
@@ -41,7 +42,7 @@ class StockDocumentDetailService(
         return stockDocumentDetailRepository.save(entity)
     }
 
-    fun update(id: Long, body: StockDocumentDetailRequestDTO): StockDocumentDetail {
+    fun update(id: UUID, body: StockDocumentDetailRequestDTO): StockDocumentDetail {
         getById(id)
         val entity = StockDocumentDetail().apply {
             modelMapper.map(body, this)
@@ -50,7 +51,7 @@ class StockDocumentDetailService(
         return stockDocumentDetailRepository.save(entity)
     }
 
-    fun delete(id: Long): Long {
+    fun delete(id: UUID): UUID {
         getById(id).run {
             this.isDeleted = true
             stockDocumentDetailRepository.save(this)
@@ -58,16 +59,20 @@ class StockDocumentDetailService(
         return id
     }
 
-    fun getNumBookingByPsdIdAndPharmaId(psdId: Long, pharmaId: Long): Double {
+    fun getNumBookingByPsdIdAndPharmaId(psdId: UUID, pharmaId: UUID): Double {
         return stockDocumentDetailRepository.getNumBookingByPsdIdAndPharmaId(psdId, pharmaId)
     }
 
-    fun deleteByPharmaIdAndPsdId(pharmaId: Long, psdId: Long): List<Long> {
+    fun deleteByPharmaIdAndPsdId(pharmaId: UUID, psdId: UUID): List<UUID> {
         return stockDocumentDetailRepository.findByPharmaIdAndPsdIdAndIsActiveTrueAndIsDeletedFalse(pharmaId, psdId)
             .map {
                 it.isDeleted = true
                 val saved = stockDocumentDetailRepository.save(it)
                 saved.id!!
             }
+    }
+
+    fun deleteAllByPsdId(psdId: UUID) {
+        stockDocumentDetailRepository.deleteAllByPsdIdAndIsDeleted(psdId)
     }
 }

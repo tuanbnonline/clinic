@@ -3,8 +3,9 @@ package vn.vietlife.adminservice.business.category.repository
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.adminservice.business.category.entity.StockPeriod
+import java.util.*
 
-interface StockPeriodRepository : JpaRepository<StockPeriod, Long> {
+interface StockPeriodRepository : JpaRepository<StockPeriod, UUID> {
     @Query(
         """
         select sp

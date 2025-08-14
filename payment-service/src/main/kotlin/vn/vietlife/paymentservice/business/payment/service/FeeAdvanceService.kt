@@ -10,6 +10,7 @@ import vn.vietlife.paymentservice.business.payment.dto.response.FeeAdvanceRespon
 import vn.vietlife.paymentservice.business.payment.entity.HmsFeeAdvance
 import vn.vietlife.paymentservice.business.payment.repository.FeeAdvanceRepository
 import java.time.LocalDateTime
+import java.util.*
 
 @Service
 class FeeAdvanceService(
@@ -23,7 +24,7 @@ class FeeAdvanceService(
     fun createFeeAdvance(dto: FeeAdvanceRequestDTO?): HmsFeeAdvance {
         try {
             val siteCode = "PA.AA"
-            val tableName = "hms_fee_advance"
+            val tableName = "fee_advance"
             val code = hmsFeeGenerateSeqService.generateCodeByTableName(siteCode, tableName)
             val feeAdvance = HmsFeeAdvance().apply {
                 id = null
@@ -49,7 +50,7 @@ class FeeAdvanceService(
         }
     }
 
-    fun getLstFeeAdvance(patientId: Long, registerId: Long, pageable: Pageable): Page<FeeAdvanceResponse> {
+    fun getLstFeeAdvance(patientId: UUID, registerId: UUID, pageable: Pageable): Page<FeeAdvanceResponse> {
         return feeAdvanceRepository.getLstFeeAdvance(patientId, registerId, pageable)
     }
 }

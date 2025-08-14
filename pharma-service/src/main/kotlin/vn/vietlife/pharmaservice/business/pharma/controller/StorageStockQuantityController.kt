@@ -1,14 +1,21 @@
 package vn.vietlife.pharmaservice.business.pharma.controller
 
 import org.springframework.data.domain.Pageable
-import org.springframework.web.bind.annotation.*
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RequestParam
+import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.pharmaservice.business.constant.ENDPOINT_PREFIX
+import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchBatchOrdered
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchBatchesWithRemainDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchPharmaWithRemainDTO
 import vn.vietlife.pharmaservice.business.pharma.service.StorageStockBookingService
 import vn.vietlife.pharmaservice.business.pharma.service.StorageStockQuantityService
 import vn.vietlife.utils.feign.dto.request.StorageBatchUsed
 import vn.vietlife.utils.payload.BaseResponse
+import java.util.*
 
 @RestController
 @RequestMapping("$ENDPOINT_PREFIX/stock-quantities")
@@ -35,8 +42,8 @@ class StorageStockQuantityController(
 
     @GetMapping("/distribute-pharma")
     fun distributePharma(
-        pharmaId: Long,
-        storageId: Long,
+        pharmaId: UUID,
+        storageId: UUID,
         quantity: Double,
         ignoreBooking: Boolean = true
     ): BaseResponse {
@@ -51,19 +58,27 @@ class StorageStockQuantityController(
 
     @GetMapping("/pharma-remain")
     fun checkPharmaWithRemain(
-        @RequestParam pharmaIds: List<Long>,
-        storageId: Long
+        @RequestParam pharmaIds: List<UUID>,
+        storageId: UUID
     ) = BaseResponse(storageStockQuantityService.checkPharmaWithRemain(pharmaIds, storageId))
 
     @GetMapping("/pharma/by-type-storage")
-    fun getByPharmaTypeStorage(keyword: String?, pharmaType: Long, storageId: Long) =
+    fun getByPharmaTypeStorage(keyword: String?, pharmaType: UUID, storageId: UUID) =
         BaseResponse(storageStockQuantityService.getByPharmaTypeStorage(keyword, pharmaType, storageId))
 
     @GetMapping("/pharma/batches")
-    fun getPharmaBatchStorage(pharmaId: Long, storageId: Long) =
+    fun getPharmaBatchStorage(pharmaId: UUID, storageId: UUID) =
         BaseResponse(storageStockQuantityService.getPharmaBatchStorage(pharmaId, storageId))
 
     @PostMapping("/remove-used-batch")
     fun removeUsedBatch(@RequestBody usedBatches: List<StorageBatchUsed>) =
         BaseResponse(storageStockQuantityService.removeBatchEmpty(usedBatches))
+
+
+    @GetMapping("/batches-ordered")
+    fun getBatchesOrdered(
+        search: SearchBatchOrdered,
+    ): BaseResponse {
+        return BaseResponse(storageStockQuantityService.getBatchesOrdered(search))
+    }
 }

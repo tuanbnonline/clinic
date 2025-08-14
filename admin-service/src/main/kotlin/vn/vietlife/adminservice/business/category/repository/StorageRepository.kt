@@ -7,6 +7,7 @@ import org.springframework.stereotype.Repository
 import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.response.StorageDTO
 import vn.vietlife.adminservice.business.category.entity.Storage
+import java.util.*
 
 
 @Repository
@@ -15,11 +16,12 @@ interface StorageRepository : ICategoryHasCodeRepository<Storage> {
     @Query(
         """
         select new vn.vietlife.adminservice.business.category.dto.response.StorageDTO(
-            c,s.name,c1.name,d.name
+            c,s.name,c1.name,d.name,false,c2.name
         )
         from Storage c
             left join Site s on c.siteId = s.id and s.isDeleted = false and s.isActive = true
             left join Category c1 on c1.id = c.areaId and c1.isDeleted = false and c1.isActive = true
+            left join Category c2 on c2.id = c.storageGroup and c2.isDeleted = false and c2.isActive = true
             left join Department d on d.id = c.departmentId and d.isDeleted = false and d.isActive = true
         where (coalesce(:#{#searchModel.name},null) is null or lower(c.name) like concat('%',lower(:#{#searchModel.name}),'%'))
         and (coalesce(:#{#searchModel.code},null) is null or lower(c.code) like concat('%',lower(:#{#searchModel.code}),'%'))
@@ -29,10 +31,12 @@ interface StorageRepository : ICategoryHasCodeRepository<Storage> {
     )
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<StorageDTO>
 
-    @Query("""
+    @Query(
+        """
         SELECT s FROM Storage s
             LEFT JOIN Site site ON s.siteId = site.id AND site.isDeleted = false AND site.isActive = true 
             WHERE s.siteId = :siteId AND s.isDeleted = false AND s.isActive = true 
-    """)
-    fun findBySite(siteId: Long): List<Storage>
+    """
+    )
+    fun findBySite(siteId: UUID): List<Storage>
 }

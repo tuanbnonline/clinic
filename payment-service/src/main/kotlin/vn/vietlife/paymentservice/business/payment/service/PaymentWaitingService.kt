@@ -8,6 +8,7 @@ import vn.vietlife.paymentservice.business.payment.dto.response.PatientInforResp
 import vn.vietlife.paymentservice.business.payment.dto.response.PaymentWaitingResponse
 import vn.vietlife.paymentservice.business.payment.dto.response.RegisterServiceResponse
 import vn.vietlife.paymentservice.business.payment.repository.PaymentWaitingRepository
+import java.util.*
 
 @Service
 class PaymentWaitingService(
@@ -17,11 +18,11 @@ class PaymentWaitingService(
         return paymentWaitingRepo.search(search, pageable)
     }
 
-    fun findInforPatient(patientId: Long, registerId: Long): PatientInforResponse {
+    fun findInforPatient(patientId: UUID, registerId: UUID): PatientInforResponse {
         return paymentWaitingRepo.findInforPatient(patientId, registerId)
     }
 
-    fun getLstRegisterServiceByPatientId(patientId: Long): List<RegisterServiceResponse> {
+    fun getLstRegisterServiceByPatientId(patientId: UUID): List<RegisterServiceResponse> {
         return paymentWaitingRepo.getLstRegisterServiceByPatientId(patientId)
     }
 

@@ -1,7 +1,9 @@
 package vn.vietlife.customerservice.business.promotion.dto.request
 
+import java.util.*
+
 data class VoucherRequest(
-    var type: Long? = null,
+    var type: UUID? = null,
     var code: String,
     var name: String? = null,
 
@@ -13,6 +15,6 @@ data class VoucherRequest(
 }
 
 data class VoucherServiceRequest(
-    var serviceId: Long? = null,
+    var serviceId: UUID? = null,
 )
 

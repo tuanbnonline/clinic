@@ -9,6 +9,7 @@ import vn.vietlife.adminservice.business.category.dto.request.SearchPharmaPriceD
 import vn.vietlife.adminservice.business.category.dto.response.PharmaPriceDetailDTO
 import vn.vietlife.adminservice.business.category.dto.response.PharmaPriceDetailTempFullDTO
 import vn.vietlife.adminservice.business.category.entity.PharmaPriceDetailTemp
+import java.util.*
 
 @Repository
 interface PharmaPriceDetailTempRepository : JpaRepository<PharmaPriceDetailTemp, String> {
@@ -64,7 +65,7 @@ interface PharmaPriceDetailTempRepository : JpaRepository<PharmaPriceDetailTemp,
 
 
     @Query("select s from PharmaPriceDetailTemp s where s.cspId = ?1")
-    fun findByCspId(cspId: Long): List<PharmaPriceDetailTemp>
+    fun findByCspId(cspId: UUID): List<PharmaPriceDetailTemp>
 
-    fun deleteAllByCspId(cspId: Long)
+    fun deleteAllByCspId(cspId: UUID)
 }

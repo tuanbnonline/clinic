@@ -7,8 +7,9 @@ import org.springframework.data.jpa.repository.Query
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentDetailDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.*
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentDetail
+import java.util.*
 
-interface StockDocumentDetailRepository : JpaRepository<StockDocumentDetail, Long> {
+interface StockDocumentDetailRepository : JpaRepository<StockDocumentDetail, UUID> {
 
 
     @Query(
@@ -39,7 +40,7 @@ interface StockDocumentDetailRepository : JpaRepository<StockDocumentDetail, Lon
             psdd.status as status,
             psdd.pharma_resource_id as pharmaResourceId,
             pr.name as pharmaResourceName,
-            psdd.doc_ref as docRef,
+            psdd.doc_ref as docReceiptId,
             psdd.description as description,
             psdd.is_active as isActive,
             psdd.is_deleted as isDeleted
@@ -59,7 +60,7 @@ interface StockDocumentDetailRepository : JpaRepository<StockDocumentDetail, Lon
     fun search(search: SearchStockDocumentDetailDTO, pageable: Pageable): Page<StockDocumentDetailProjection>
 
 
-    fun findFirstByIdAndIsActiveTrueAndIsDeletedFalse(id: Long): StockDocumentDetail?
+    fun findFirstByIdAndIsActiveTrueAndIsDeletedFalse(id: UUID): StockDocumentDetail?
 
     @Query(
         """
@@ -69,11 +70,11 @@ interface StockDocumentDetailRepository : JpaRepository<StockDocumentDetail, Lon
         and sdd.isActive = true and sdd.isDeleted = false
     """
     )
-    fun getNumBookingByPsdIdAndPharmaId(psdId: Long, pharmaId: Long): Double
+    fun getNumBookingByPsdIdAndPharmaId(psdId: UUID, pharmaId: UUID): Double
 
     fun findByPharmaIdAndPsdIdAndIsActiveTrueAndIsDeletedFalse(
-        pharmaId: Long,
-        psdId: Long
+        pharmaId: UUID,
+        psdId: UUID
     ): MutableList<StockDocumentDetail>
 
 
@@ -88,7 +89,7 @@ interface StockDocumentDetailRepository : JpaRepository<StockDocumentDetail, Lon
         where psdd.psd_id = :psdId
     """, nativeQuery = true
     )
-    fun getStockIssueDetailItemByPsdId(psdId: Long): List<StockIssueDetailItemProjection>
+    fun getStockIssueDetailItemByPsdId(psdId: UUID): List<StockIssueDetailItemProjection>
 
     @Query(
         """
@@ -105,7 +106,7 @@ interface StockDocumentDetailRepository : JpaRepository<StockDocumentDetail, Lon
         where psdd.psd_id = :psdId
     """, nativeQuery = true
     )
-    fun getStockTransferDetailItemByPsdId(psdId: Long): List<StockTransferDetailItemProjection>
+    fun getStockTransferDetailItemByPsdId(psdId: UUID): List<StockTransferDetailItemProjection>
 
     @Query(
         """
@@ -120,7 +121,7 @@ interface StockDocumentDetailRepository : JpaRepository<StockDocumentDetail, Lon
         where psdd.psd_id = :psdId
     """, nativeQuery = true
     )
-    fun getStockDrugDisposalItemByPsdId(psdId: Long): List<StockDrugDisposalItemProjection>
+    fun getStockDrugDisposalItemByPsdId(psdId: UUID): List<StockDrugDisposalItemProjection>
 
     @Query(
         """
@@ -136,7 +137,7 @@ interface StockDocumentDetailRepository : JpaRepository<StockDocumentDetail, Lon
         where psdd.psd_id = :psdId
     """, nativeQuery = true
     )
-    fun getStockClearanceItemByPsdId(psdId: Long): List<StockClearanceItemProjection>
+    fun getStockClearanceItemByPsdId(psdId: UUID): List<StockClearanceItemProjection>
 
     @Query(
         """
@@ -164,7 +165,7 @@ interface StockDocumentDetailRepository : JpaRepository<StockDocumentDetail, Lon
         where psdd.psd_id = :psdId
     """, nativeQuery = true
     )
-    fun getStockReturnDetailItemByPsdId(psdId: Long): List<StockReturnItemProjection>
+    fun getStockReturnDetailItemByPsdId(psdId: UUID): List<StockReturnItemProjection>
 
     @Query(
         """
@@ -174,7 +175,7 @@ interface StockDocumentDetailRepository : JpaRepository<StockDocumentDetail, Lon
             psdd.import_number as importNumber,
             psdd.unit_id as unitId,
             psdd.price_sell as priceSell,
-            psdd.price_cost as costPrice,
+            psdd.price_cost as priceCost,
             psdd.price_purchase as pricePurchase,
             psdd.vat_rate as vatRate,
             psdd.vat_value as vatValue,
@@ -182,6 +183,9 @@ interface StockDocumentDetailRepository : JpaRepository<StockDocumentDetail, Lon
             psdd.quantity as quantity,
             psdd.request_quantity as requestQuantity,
             psdd.price_type_id as priceTypeId,
+            psdd.expire_date as expireDate,
+            psdd.other_tax_rate as otherTaxRate,
+            psdd.other_tax_value as otherTaxValue,
            c.name as unitName,
            p.name as pharmaName,
            p.code as pharmaCode,
@@ -198,7 +202,23 @@ interface StockDocumentDetailRepository : JpaRepository<StockDocumentDetail, Lon
         where psdd.psd_id = :psdId
     """, nativeQuery = true
     )
-    fun getStockSupplierDetailItemByPsdId(psdId: Long): List<StockSupplierDetailItemProjection>
+    fun getStockSupplierDetailItemByPsdId(psdId: UUID): List<StockSupplierDetailItemProjection>
+    fun deleteAllByPsdIdAndIsDeleted(psdId: UUID, isDeleted: Boolean = false)
+
+    @Query(
+        """
+        select psdd.*,
+               c.name as unitName,
+               p.name as pharmaName,
+               p.code as pharmaCode
+        from pharma_stock_document_detail psdd 
+            join pharma_stock_document psd on psdd.psd_id = psd.id and psd.is_active = true and psd.is_deleted = false
+            left join system.sys_category c on psdd.unit_id = c.id and c.is_active = true and c.is_deleted = false
+            left join system.sys_pharma p on psdd.pharma_id = p.id and p.is_active = true and p.is_deleted = false
+        where psdd.psd_id = :psdId
+    """, nativeQuery = true
+    )
+    fun getStockConsumptionDetailItemByPsdId(psdId: UUID): List<StockConsumptionItemProjection>
 
 
 }

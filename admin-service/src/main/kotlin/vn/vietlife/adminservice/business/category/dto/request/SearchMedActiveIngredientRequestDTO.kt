@@ -1,6 +1,8 @@
 package vn.vietlife.adminservice.business.category.dto.request
 
+import java.util.*
+
 data class SearchMedActiveIngredientRequestDTO(
-    var medicineId: Long? = null
+    var medicineId: UUID? = null
 ) {
 }

@@ -5,13 +5,14 @@ import org.springframework.stereotype.Service
 import vn.vietlife.customerservice.business.promotion.dto.response.PromotionMembershipResponse
 import vn.vietlife.customerservice.business.promotion.entity.PromotionMembership
 import vn.vietlife.customerservice.business.promotion.repository.PromotionMembershipCardRepository
+import java.util.*
 
 @Service
 class PromotionMembershipCardService(
     private val promotionMembershipCardRepository: PromotionMembershipCardRepository,
     private val modelMapper: ModelMapper
 ) {
-    fun create(programId: Long, ids: List<Long>) {
+    fun create(programId: UUID, ids: List<UUID>) {
         return ids.map {
             PromotionMembership(
                 programId = programId,
@@ -22,7 +23,7 @@ class PromotionMembershipCardService(
         }
     }
 
-    fun update(programId: Long, ids: List<Long>) {
+    fun update(programId: UUID, ids: List<UUID>) {
         deleteByProgramId(programId)
         return ids.map {
             PromotionMembership(
@@ -34,11 +35,11 @@ class PromotionMembershipCardService(
         }
     }
 
-    fun deleteByProgramId(programId: Long) {
+    fun deleteByProgramId(programId: UUID) {
         promotionMembershipCardRepository.deleteAllByProgramId(programId)
     }
 
-    fun getByProgramId(programId: Long): MutableList<PromotionMembershipResponse> {
+    fun getByProgramId(programId: UUID): MutableList<PromotionMembershipResponse> {
         return promotionMembershipCardRepository.findByProgramId(programId)
     }
 }

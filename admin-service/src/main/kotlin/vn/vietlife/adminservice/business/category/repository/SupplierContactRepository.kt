@@ -7,8 +7,9 @@ import org.springframework.data.jpa.repository.Query
 import vn.vietlife.adminservice.business.category.dto.request.SearchSupplierRequestDTO
 import vn.vietlife.adminservice.business.category.dto.response.SupplierContactDTO
 import vn.vietlife.adminservice.business.category.entity.SupplierContact
+import java.util.*
 
-interface SupplierContactRepository : JpaRepository<SupplierContact, Long> {
+interface SupplierContactRepository : JpaRepository<SupplierContact, UUID> {
 
     @Query(
         """
@@ -20,5 +21,5 @@ interface SupplierContactRepository : JpaRepository<SupplierContact, Long> {
     )
     fun search(searchModel: SearchSupplierRequestDTO, pageable: Pageable): Page<SupplierContactDTO>
 
-    fun deleteAllByIdNotIn(ids: List<Long>): Long
+    fun deleteAllByIdNotIn(ids: List<UUID>): Long
 }

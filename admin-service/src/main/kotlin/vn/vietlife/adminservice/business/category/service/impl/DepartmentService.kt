@@ -7,6 +7,7 @@ import vn.vietlife.adminservice.business.category.entity.Department
 import vn.vietlife.adminservice.business.category.exception.CategoryDuplicateCodeException
 import vn.vietlife.adminservice.business.category.repository.DepartmentRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
+import java.util.*
 
 @Service
 class DepartmentService(
@@ -17,8 +18,8 @@ class DepartmentService(
     override val categoryType: CategoryType
         get() = CategoryType.DEPARTMENT
 
-    fun getBySite(siteId: Long) = departmentRepository.findBySite(siteId)
-    fun getByParent(parentId: Long) = departmentRepository.findByParent(parentId)
+    fun getBySite(siteId: UUID) = departmentRepository.findBySite(siteId)
+    fun getByParent(parentId: UUID) = departmentRepository.findByParent(parentId)
     override fun validateCreate(entity: Department): Boolean {
         if (departmentRepository.findAllByCodeAndIsDeleted(entity.code!!).isNotEmpty()) {
             throw CategoryDuplicateCodeException("duplicateCode", "Duplicate category code")
