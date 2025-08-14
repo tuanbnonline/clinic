@@ -30,6 +30,10 @@ class ExamService(
     private val examRepository: ExamRepository,
     private val examProtocolRepository: ExamProtocolRepository,
 ) {
+    fun findById(id: UUID): ExamEntity {
+        return examRepository.findById(id).orElseThrow { ExamException("examNotFound", "Exam not found") }
+    }
+
     fun findByRegisterIdAndStatus(registerId: UUID, status: ExaminationStatus): List<ExamEntity> {
         return examRepository.findAllByRegisterIdAndExamStatus(registerId, status)
     }

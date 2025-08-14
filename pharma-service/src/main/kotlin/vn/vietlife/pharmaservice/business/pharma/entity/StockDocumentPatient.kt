@@ -1,12 +1,13 @@
 package vn.vietlife.pharmaservice.business.pharma.entity
 
+import jakarta.persistence.*
+import vn.vietlife.core.constant.Scope
 import jakarta.persistence.Entity
 import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.Table
 import vn.vietlife.core.constant.pharma.StockDocumentStatus
-import vn.vietlife.pharmaservice.business.constant.Scope
 import vn.vietlife.utils.audit.BaseEntity
 import java.math.BigDecimal
 import java.util.*
