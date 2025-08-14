@@ -2,20 +2,21 @@ package vn.vietlife.pharmaservice.business.pharma.dto.response.stockPres
 
 import java.math.BigDecimal
 import java.time.LocalDate
+import java.util.*
 
 data class StockPresDetailResponse(
 
 
-    var id: Long? = null,
+    var id: UUID? = null,
     var code: String? = null,
-    var registerId: Long? = null,
-    var patientId: Long? = null,
+    var registerId: UUID? = null,
+    var patientId: UUID? = null,
 
     var customerName: String? = null,
     var customerPhone: String? = null,
-    var customerGender: Long? = null,
+    var customerGender: UUID? = null,
     var customerDob: LocalDate? = null,
-    var customerAddId: Long? = null,
+    var customerAddId: UUID? = null,
     var customerAddText: String? = null,
     var customerFulladd: String? = null,
 

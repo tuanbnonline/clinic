@@ -31,7 +31,7 @@ interface StockDocumentDetailProjection {
     fun getStatus(): Int?
     fun getPharmaResourceId(): UUID?
     fun getPharmaResourceName(): String?
-    fun getDocRef(): Long?
+    fun getDocRef(): UUID?
     fun getDescription(): String?
     fun getIsActive(): Boolean?
     fun getIsDeleted(): Boolean?

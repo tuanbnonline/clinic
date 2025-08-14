@@ -6,7 +6,6 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.core.constant.CategoryGroupCode
 import vn.vietlife.core.constant.StockDocPurpose
-import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentPresDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockClearance.SearchStockClearanceRequest
@@ -177,7 +176,7 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
            storageOut.name as storageOutName,
             pharmaType.name as pharmaTypeName,
             purpose.name as purposeName
-        from pharma_stock_document sd
+        from  hms.pharma_stock_document sd
             left join system.sys_storage storageIn
                 on storageIn.id = sd.storage_in_id and storageIn.is_active = true and storageIn.is_deleted = false
             left join system.sys_storage storageOut
@@ -198,7 +197,7 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
                 psd_id,
                 sum(coalesce(total_cost_value, 0)) as totalCostValue,
                 sum(coalesce(total_payment, 0)) as totalPayment
-            from pharma_stock_document_detail
+            from  hms.pharma_stock_document_detail
             where is_deleted = false
             group by psd_id
         )
@@ -208,7 +207,7 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
                storageOut.name as storageOutName,
                coalesce(da.totalCostValue, 0) AS totalCostValue,
                coalesce(da.totalPayment, 0) AS totalPayment
-        from pharma_stock_document sd
+        from  hms.pharma_stock_document sd
             left join detail_agg da on da.psd_id = sd.id
             left join system.sys_storage storageIn
                 on storageIn.id = sd.storage_in_id and storageIn.is_active = true and storageIn.is_deleted = false
@@ -225,7 +224,7 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
     """,
         countQuery = """
         select count(1)
-        from pharma_stock_document sd
+        from  hms.pharma_stock_document sd
         where (coalesce(:#{#search.purposeId},null) is null or sd.purpose_id = :#{#search.purposeId} )
         and  (coalesce(:#{#search.storageOutId},null) is null or sd.storage_out_id = :#{#search.storageOutId} )
         and  (coalesce(:#{#search.status},null) is null or sd.status = cast(:#{#search.status} as stock_document_status) )
@@ -250,7 +249,7 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
                     and sdd.psd_id = sd.id
                     and sdd.pharma_id is not null
                 ) as numberOfGoods
-        from pharma_stock_document sd
+        from  hms.pharma_stock_document sd
             left join system.sys_storage storageIn
                 on storageIn.id = sd.storage_in_id and storageIn.is_active = true and storageIn.is_deleted = false
             left join system.sys_storage storageOut
@@ -267,7 +266,7 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
     """,
         countQuery = """
         select count(1)
-        from pharma_stock_document sd
+        from  hms.pharma_stock_document sd
         where (coalesce(:#{#search.purposeId},null) is null or sd.purpose_id = :#{#search.purposeId} )
         and  (coalesce(:#{#search.storageOutId},null) is null or sd.storage_out_id = :#{#search.storageOutId} )
         and  (coalesce(:#{#search.storageInId},null) is null or sd.storage_in_id = :#{#search.storageInId} )
@@ -285,20 +284,21 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
     @Query(
         """
         select sd.*
-        from pharma_stock_document sd
+        from  hms.pharma_stock_document sd
         where sd.is_deleted = false and sd.is_active=true
         and (coalesce(:stockNum,null) is null or sd.num = :stockNum)
         and sd.purpose_id in (:purposeIds)
     """, nativeQuery = true
     )
     fun getAvailableStockReturn(stockNum: String?, purposeIds: List<UUID>): List<StockDocumentProjection>
+
     @Query(
         """
         select sd.*,
                storageIn.name as storageInName,
                storageOut.name as storageOutName,
                ssg.name as supplierName
-        from pharma_stock_document sd
+        from hms.pharma_stock_document sd
             left join system.sys_storage storageIn
                 on storageIn.id = sd.storage_in_id and storageIn.is_active = true and storageIn.is_deleted = false
             left join system.sys_storage storageOut
@@ -323,7 +323,7 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
         """
         select sd.*,
                storageOut.name as storageOutName
-        from pharma_stock_document sd
+        from  hms.pharma_stock_document sd
             left join system.sys_storage storageOut
                 on storageOut.id = sd.storage_out_id and storageOut.is_active = true and storageOut.is_deleted = false
         where sd.is_deleted = false
@@ -344,8 +344,8 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
     @Query(
         """
         select psd.*, p.code as patientCode
-        from pharma_stock_document psd
-            left join his_patient p on psd.patient_id = p.id
+        from hms.pharma_stock_document psd
+            left join hms.patient p on psd.patient_id = p.id
         where psd.id = :id
         and psd.is_deleted = false and psd.is_active = true
     """, nativeQuery = true
@@ -365,19 +365,20 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
                p.full_address         as patientAdd,
                psd.created_at    as createdAt,
                psd.approver_name as approverName
-        from pharma_stock_document psd
-             left join his_patient p on psd.customer_id = p.id
-        where psd.status = cast(:stockDocumentStatus as stock_document_status) and psd.is_deleted = false and psd.is_active=true
-        and(coalesce(:#{#search.purposeId},null) is null or sd.purpose_id = :#{#search.purposeId} )
+        from  hms.pharma_stock_document psd
+             left join  hms.patient p on psd.customer_id = p.id
+             left join  hms.fee_pharma_stock_doc fpsd on fpsd.stock_doc_id = psd.id
+        where psd.is_deleted = false and psd.is_active=true
+        and(coalesce(:#{#search.purposeId},null) is null or psd.purpose_id = :#{#search.purposeId} )
         and (coalesce(:#{#search.presCode},null) is null or lower(psd.code) like concat('%',lower(:#{#search.presCode}),'%'))
         and (coalesce(:#{#search.registerCode},null) is null)
         and (coalesce(:#{#search.patientName},null) is null or lower(p.full_name) like concat('%',lower(:#{#search.patientName}),'%'))
+        and fpsd.id is null
     """, nativeQuery = true
     )
     fun searchPending(
         search: SearchStockDocumentPresDTO,
         pageable: Pageable,
-        stockDocumentStatus: StockDocumentStatus = StockDocumentStatus.WAITING_EXPORT,
     ): Page<StockDocumentPresPendingProjection>
 
 
@@ -385,7 +386,6 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
         """
         select 
                psd.id         as stockDocumentId,
-               'RETAIL'          as presType,
                null              as registerCode,
                psd.code          as presCode,
                p.code            as patientCode,
@@ -395,18 +395,19 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
                p.full_address         as patientAdd,
                psd.created_at    as createdAt,
                psd.approver_name as approverName
-        from pharma_stock_document psd
-             left join his_patient p on psd.customer_id = p.id
-        where psd.status = cast(:stockDocumentStatus as stock_document_status) and psd.is_deleted = false and psd.is_active=true
+        from  hms.pharma_stock_document psd
+             left join hms.patient p on psd.customer_id = p.id
+             left join hms.fee_pharma_stock_doc fpsd on fpsd.stock_doc_id = psd.id
+        where psd.is_deleted = false and psd.is_active=true
         and (coalesce(:#{#search.presCode},null) is null or lower(psd.code) like concat('%',lower(:#{#search.presCode}),'%'))
         and (coalesce(:#{#search.registerCode},null) is null)
         and (coalesce(:#{#search.patientName},null) is null or lower(p.full_name) like concat('%',lower(:#{#search.patientName}),'%'))
+        and fpsd.id is not null
     """, nativeQuery = true
     )
     fun searchDispense(
         search: SearchStockDocumentPresDTO,
         pageable: Pageable,
-        stockDocumentStatus: StockDocumentStatus = StockDocumentStatus.WAITING_EXPORT,
     ): Page<StockDocumentPresPendingProjection>
 
     @Query(
@@ -422,7 +423,7 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
                p.full_address         as patientAdd,
                psd.created_at    as createdAt,
                psd.approver_name as approverName
-        from pharma_stock_document psd
+        from  hms.pharma_stock_document psd
              left join his_patient p on psd.customer_id = p.id
         where psd.status = cast(:stockDocumentStatus as stock_document_status)  and psd.is_deleted = false and psd.is_active=true
         and (coalesce(:#{#search.presCode},null) is null or lower(psd.code) like concat('%',lower(:#{#search.presCode}),'%'))

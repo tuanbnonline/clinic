@@ -7,6 +7,8 @@ import vn.vietlife.pharmaservice.business.constant.PresType
 import vn.vietlife.pharmaservice.business.pharma.dto.request.DispensePresRequestDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.PresPatientSearchRequestDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentPresDTO
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stockPres.DispensePresRequest
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stockPres.PayPresRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockPres.StockDocumentRetailRequestDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockPres.StockPresDetailItemRequest
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentPres
@@ -93,10 +95,10 @@ class StockPresController(
         return BaseResponse(stockPresService.update(id, model))
     }
 
-    @PostMapping("/dispense")
-    fun dispense(@RequestBody body: DispensePresRequestDTO): BaseResponse {
-        return BaseResponse(stockPresService.dispense(body))
-    }
+//    @PostMapping("/dispense")
+//    fun dispense(@RequestBody body: DispensePresRequestDTO): BaseResponse {
+//        return BaseResponse(stockPresService.dispense(body))
+//    }
 
     @PostMapping("/declined")
     fun declined(@RequestBody body: DispensePresRequestDTO): BaseResponse {
@@ -112,6 +114,21 @@ class StockPresController(
     @PostMapping("/create-stock-by-pres")
     fun createStockByPres(@RequestBody body: ExamPrescriptionFeignRequest): BaseResponse {
         return BaseResponse(stockPresService.createStockByPres(body))
+    }
+
+    @PostMapping("/pay")
+    fun pay(@RequestBody request: PayPresRequest): BaseResponse {
+        return BaseResponse(stockPresService.payPresById(request))
+    }
+
+    @GetMapping("/pay")
+    fun getPayInfo(@RequestParam psdIds: List<UUID>): BaseResponse {
+        return BaseResponse(stockPresService.getPayInfo(psdIds = psdIds))
+    }
+
+    @PostMapping("/dispense")
+    fun dispense(@RequestBody body: DispensePresRequest): BaseResponse {
+        return BaseResponse(stockPresService.dispensePresByIds(body))
     }
 
 }

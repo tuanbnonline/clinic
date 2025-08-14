@@ -99,7 +99,7 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, U
     @Query(
         """
         select coalesce(sum(ssq.quantity), 0)
-            from storage_stock_quantity ssq
+            from hms.storage_stock_quantity ssq
             where ssq.pharma_id = :pharmaId
               and ssq.storage_id = :storageId
               and ssq.batch_number = :batchNumber
