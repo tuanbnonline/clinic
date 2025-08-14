@@ -1,11 +1,17 @@
 package vn.vietlife.paymentservice.business.payment.controller
 
 import org.springframework.data.domain.Pageable
-import org.springframework.web.bind.annotation.*
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.paymentservice.business.payment.dto.request.FeeReturnRequest
 import vn.vietlife.paymentservice.business.payment.dto.request.FeeReturnSearchModel
 import vn.vietlife.paymentservice.business.payment.service.FeeReturnService
 import vn.vietlife.utils.payload.BaseResponse
+import java.util.*
 
 @RestController
 @RequestMapping("/api/v1/fee-return")
@@ -15,8 +21,8 @@ class FeeReturnController(
 
     @GetMapping("/{patientId}/{registerId}")
     fun getLstFeeReturnByPatientIdAndRegisterId(
-        @PathVariable patientId: Long,
-        @PathVariable registerId: Long
+        @PathVariable patientId: UUID,
+        @PathVariable registerId: UUID
     ): BaseResponse {
         return BaseResponse(feeReturnService.getLstFeeReturnByPatientIdAndRegisterId(patientId, registerId))
     }

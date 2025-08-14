@@ -9,9 +9,10 @@ import vn.vietlife.core.constant.user.UserLocale
 import vn.vietlife.core.constant.user.UserStatus
 import vn.vietlife.core.constant.user.UserType
 import vn.vietlife.utils.feign.dto.response.UserSiteMenuFeignResponse
+import java.util.*
 
 class AuthenticatedUserDetails(
-    val userId: Long? = null,
+    val userId: UUID? = null,
     val _username: String? = null,
     val _password: String? = null,
     val fullName: String? = null,
@@ -19,9 +20,9 @@ class AuthenticatedUserDetails(
     val userType: UserType? = null,
     val status: UserStatus? = null,
     val locale: UserLocale? = null,
-    val employeeId: Long? = null,
-    var siteId: Long? = null,
-    var departmentId: Long? = null,
+    val employeeId: UUID? = null,
+    var siteId: UUID? = null,
+    var departmentId: UUID? = null,
 ) : UserDetails {
     constructor(user: User, userCredential: UserCredential) : this(
         userId = user.id,

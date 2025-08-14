@@ -3,19 +3,20 @@ package vn.vietlife.outpatientservice.business.register.dto.response
 import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
 import vn.vietlife.outpatientservice.business.register.entity.PatientRelativesEntity
 import java.time.LocalDate
+import java.util.*
 
 data class CustomerResponse(
-    var site: Long? = null,
+    var site: UUID? = null,
 
     var avatarPath: String? = null,
     var fullName: String? = null,
     var dateOfBirth: LocalDate? = null,
-    var gender: Long? = null,
+    var gender: UUID? = null,
     var phoneNumber: String? = null,
     var address: String? = null,
-    var addressId: Long? = null,
+    var addressId: UUID? = null,
     var email: String? = null,
-    var nationalId: Long? = null,
+    var nationalId: UUID? = null,
 
 
     //Bo sung
@@ -26,17 +27,17 @@ data class CustomerResponse(
     var idIssueBy: String? = null,
     var idExpiredDate: LocalDate? = null,
 
-    var ethnicId: Long? = null,
-    var religionId: Long? = null,
-    var careerId: Long? = null,
+    var ethnicId: UUID? = null,
+    var religionId: UUID? = null,
+    var careerId: UUID? = null,
     var workPlaceAddress: String? = null,
 
 
     //Nguoi than
     var relFullName: String? = null,
     var relDateOfBirth: LocalDate? = null,
-    var relGender: Long? = null,
-    var relRelation: Long? = null,
+    var relGender: UUID? = null,
+    var relRelation: UUID? = null,
     var relPhoneNumber: String? = null,
     var relWorkPlaceAddress: String? = null,
     var relWorkPlace: String? = null,

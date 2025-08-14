@@ -1,10 +1,11 @@
 package vn.vietlife.customerservice.business.promotion.dto.response
 
 import java.time.LocalDate
+import java.util.*
 
 interface MembershipCardPublishProjection {
-    fun getId(): Long?
-    fun getMembershipCardId(): Long?
+    fun getId(): UUID?
+    fun getMembershipCardId(): UUID?
     fun getVersion(): Long?
     fun getQuantity(): Long?
     fun getDocNum(): String?

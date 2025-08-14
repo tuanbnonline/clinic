@@ -1,16 +1,17 @@
 package vn.vietlife.outpatientservice.business.register.dto.response
 
 import com.fasterxml.jackson.annotation.JsonInclude
+import java.util.*
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 interface RegisterPolicyProjection {
-    fun getId(): Long?
-    fun getSiteId(): Long?
-    fun getRegisterId(): Long?
-    fun getComboId(): Long?
-    fun getVoucherId(): Long?
-    fun getPromotionId(): Long?
-    fun getMemberCardId(): Long?
-    fun getPricePolicyId(): Long?
+    fun getId(): UUID?
+    fun getSiteId(): UUID?
+    fun getRegisterId(): UUID?
+    fun getComboId(): UUID?
+    fun getVoucherId(): UUID?
+    fun getPromotionId(): UUID?
+    fun getMemberCardId(): UUID?
+    fun getPricePolicyId(): UUID?
     fun getSerial(): String?
 }

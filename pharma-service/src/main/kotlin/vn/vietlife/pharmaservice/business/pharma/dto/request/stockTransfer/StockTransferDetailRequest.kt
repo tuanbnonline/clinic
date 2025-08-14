@@ -4,22 +4,23 @@ import jakarta.validation.constraints.Min
 import jakarta.validation.constraints.NotNull
 import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
+import java.util.*
 
 //Chi tiết phiếu điều chuyển
 data class StockTransferDetailRequest(
     @field:NotNull
-    val storageOutId: Long,
+    val storageOutId: UUID,
     @field:NotNull
-    val storageInId: Long,
+    val storageInId: UUID,
     @field:NotNull
-    val deliveryPersonId: Long? = null,
+    val deliveryPersonId: UUID? = null,
     val deliveryPerson: String? = null,
-    val goodsReceiverId: Long? = null,
+    val goodsReceiverId: UUID? = null,
     val goodsReceiver: String? = null,
-    val pharmaTypeId: Long? = null,
+    val pharmaTypeId: UUID? = null,
     val stockOutForecasts: Boolean? = false,
     val stockOutRequests: Boolean? = false,
-    val stockDocumentRef: Long? = null,
+    val stockDocumentRef: UUID? = null,
     val status: StockDocumentStatus? = StockDocumentStatus.DRAFT,
     val transferItems: List<StockTransferItemRequest> = emptyList(),
 ) {
@@ -41,10 +42,10 @@ data class StockTransferDetailRequest(
 }
 
 data class StockTransferItemRequest(
-    val id: Long? = null,
+    val id: UUID? = null,
     @field:NotNull
-    val pharmaId: Long,
-    val unitId: Long? = null,
+    val pharmaId: UUID,
+    val unitId: UUID? = null,
     @field:NotNull
     @field:Min(0)
     val quantity: Double,

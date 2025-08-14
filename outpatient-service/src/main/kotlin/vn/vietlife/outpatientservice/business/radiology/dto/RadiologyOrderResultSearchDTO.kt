@@ -1,6 +1,7 @@
 package vn.vietlife.outpatientservice.business.radiology.dto
 
 import java.time.LocalDateTime
+import java.util.*
 
 class RadiologyOrderResultSearch {
     var registerCode: String? = null
@@ -15,7 +16,7 @@ class RadiologyOrderResultSearch {
 
 interface RadiologyOrderResultSearchResponse {
     var registerOrderNumber: String?
-    var serviceId: Long?
+    var serviceId: UUID?
     var serviceCode: String?
     var serviceName: String?
     var orderAt: LocalDateTime?

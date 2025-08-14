@@ -2,14 +2,15 @@ package vn.vietlife.adminservice.business.category.dto.response
 
 import vn.vietlife.adminservice.business.category.entity.CustomerPriceService
 import java.io.Serializable
+import java.util.*
 
 /**
  * DTO for {@link vn.vietlife.adminservice.business.category.entity.CustomerPriceService}
  */
 data class CustomerPriceServiceMoreInfoResponse(
-    var id: Long? = null,
-    var customerType: Long? = null,
-    var priceType: Long? = null,
+    var id: UUID? = null,
+    var customerType: UUID? = null,
+    var priceType: UUID? = null,
     var priceTypeName: String? = null,
     var isDefault: Boolean? = null
 ) : Serializable {

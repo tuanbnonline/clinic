@@ -1,9 +1,11 @@
 package vn.vietlife.adminservice.business.category.dto.request
 
+import java.util.*
+
 data class SearchServicePriceDetailRequestDTO(
     var keyword: String? = null,
-    var serviceGroupId: Long? = null,
-    var cspId: Long,
-    var serviceTypeId: Long? = null,
+    var serviceGroupId: UUID? = null,
+    var cspId: UUID,
+    var serviceTypeId: UUID? = null,
 ) {
 }

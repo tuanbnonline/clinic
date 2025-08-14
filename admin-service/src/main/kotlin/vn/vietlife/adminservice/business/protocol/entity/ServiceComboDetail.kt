@@ -4,13 +4,14 @@ import jakarta.persistence.Entity
 import jakarta.persistence.Table
 import vn.vietlife.adminservice.business.category.entity.ACategory
 import vn.vietlife.adminservice.business.category.entity.ICategoryCanDelete
+import java.util.*
 
 @Entity
 @Table(name = "sys_service_combo_detail")
 data class ServiceComboDetail(
-    var comboId: Long? = null,
-    var serviceId: Long? = null,
-    var priceTypeId: Long? = null,
+    var comboId: UUID? = null,
+    var serviceId: UUID? = null,
+    var priceTypeId: UUID? = null,
     var priceBasic: Double? = null,
     var priceCombo: Double? = null,
     var quantity: Int? = null,

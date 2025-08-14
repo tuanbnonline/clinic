@@ -4,13 +4,14 @@ import jakarta.persistence.Entity
 import jakarta.persistence.Table
 import vn.vietlife.adminservice.business.category.entity.ACategoryWithoutCodeName
 import vn.vietlife.adminservice.business.category.entity.ICategoryCanDelete
+import java.util.*
 
 @Entity
 @Table(name = "sys_protocol_survey")
 data class ProtocolSurvey(
-    var protocolId: Long? = null,
-    var surveyId: Long? = null,
-    var protocolConfigId: Long? = null,
-    var surveyQuestionId: Long? = null,
+    var protocolId: UUID? = null,
+    var surveyId: UUID? = null,
+    var protocolConfigId: UUID? = null,
+    var surveyQuestionId: UUID? = null,
 ) : ACategoryWithoutCodeName(), ICategoryCanDelete {
 }

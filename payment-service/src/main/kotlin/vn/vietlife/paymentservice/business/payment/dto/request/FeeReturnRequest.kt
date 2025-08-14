@@ -1,14 +1,15 @@
 package vn.vietlife.paymentservice.business.payment.dto.request
 
 import java.math.BigDecimal
+import java.util.*
 
 data class FeeReturnRequest(
-    val typeReturn: Long?,
+    val typeReturn: UUID?,
     val feeReturn: BigDecimal?,
-    val feeReturnReason: Long?,
-    val feeReturnRef: Long?,
+    val feeReturnReason: UUID?,
+    val feeReturnRef: UUID?,
     val feeReturnNo: String?,
-    val patientId: Long?,
-    val registerId: Long?,
+    val patientId: UUID?,
+    val registerId: UUID?,
 ) {
 }

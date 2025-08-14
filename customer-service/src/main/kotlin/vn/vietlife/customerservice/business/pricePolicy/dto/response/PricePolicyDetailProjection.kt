@@ -1,11 +1,13 @@
 package vn.vietlife.customerservice.business.pricePolicy.dto.response
 
+import java.util.*
+
 interface PricePolicyDetailProjection {
-    fun getId(): Long?
-    fun getPricePolicyId(): Long?
-    fun getServiceGroupId(): Long?
+    fun getId(): UUID?
+    fun getPricePolicyId(): UUID?
+    fun getServiceGroupId(): UUID?
     fun getServiceGroupName(): String?
-    fun getServiceId(): Long?
+    fun getServiceId(): UUID?
     fun getServiceName(): String?
     fun getValue(): Double?
 }

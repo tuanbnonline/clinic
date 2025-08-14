@@ -7,8 +7,9 @@ import org.springframework.data.jpa.repository.Query
 import vn.vietlife.customerservice.business.promotion.dto.request.SearchVoucherSerialRequest
 import vn.vietlife.customerservice.business.promotion.dto.response.VoucherSerialProjection
 import vn.vietlife.customerservice.business.promotion.entity.VoucherSerial
+import java.util.*
 
-interface VoucherSerialRepository : JpaRepository<VoucherSerial, Long> {
+interface VoucherSerialRepository : JpaRepository<VoucherSerial, UUID> {
 
     @Query(
         """
@@ -25,6 +26,6 @@ interface VoucherSerialRepository : JpaRepository<VoucherSerial, Long> {
     """, nativeQuery = true
     )
     fun search(search: SearchVoucherSerialRequest, pageable: Pageable): Page<VoucherSerialProjection>
-    fun findAllByVoucherIdAndUsed(voucherId: Long, used: Boolean): MutableList<VoucherSerial>
+    fun findAllByVoucherIdAndUsed(voucherId: UUID, used: Boolean): MutableList<VoucherSerial>
 
 }

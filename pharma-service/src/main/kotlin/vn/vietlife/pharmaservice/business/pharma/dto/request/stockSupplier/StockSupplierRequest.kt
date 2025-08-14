@@ -6,6 +6,7 @@ import vn.vietlife.pharmaservice.business.constant.StockDocumentType
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 import java.math.BigDecimal
 import java.time.LocalDate
+import java.util.*
 
 data class StockSupplierRequest(
 //    var code: String? = null,
@@ -13,30 +14,30 @@ data class StockSupplierRequest(
     var date: LocalDate? = null,
     var type: StockDocumentType? = null,
     @field:NotNull
-    var storageInId: Long? = null,
+    var storageInId: UUID? = null,
     @field:NotNull
-    var pharmaTypeId: Long? = null,
+    var pharmaTypeId: UUID? = null,
     var status: StockDocumentStatus? = StockDocumentStatus.DRAFT,
-    var pharmaResourceId: Long? = null,
+    var pharmaResourceId: UUID? = null,
     var invoiceNum: String? = null,
     var series: String? = null,
     var primaryStockDocument: String? = null,
     var primaryStockDocumentDate: LocalDate? = null,
 
-    var supplierId: Long? = null,
-    var deliveryPersonId: Long? = null,
+    var supplierId: UUID? = null,
+    var deliveryPersonId: UUID? = null,
     var deliveryPerson: String? = null,
     var value: BigDecimal? = null,
     var paymentValue: BigDecimal? = null,
 
-    var goodsReceiverId: Long? = null,
+    var goodsReceiverId: UUID? = null,
     var goodsReceiver: String? = null,
-    var checkerId: Long? = null,
+    var checkerId: UUID? = null,
     var checkerName: String? = null,
-    var approverId: Long? = null,
+    var approverId: UUID? = null,
     var approverName: String? = null,
-    var currencyId: Long? = null,
-    var paymentMethodId: Long? = null,
+    var currencyId: UUID? = null,
+    var paymentMethodId: UUID? = null,
     var note: String? = null,
 
     var stockSupplierDetails: List<StockSupplierDetailRequest> = emptyList(),
@@ -74,11 +75,11 @@ data class StockSupplierRequest(
 }
 
 data class StockSupplierDetailRequest(
-    var pharmaId: Long? = null,
+    var pharmaId: UUID? = null,
     var pharmaCode: String? = null,
     var pharmaName: String? = null,
-    var unitId: Long? = null,
-    var pharmaResourceId: Long? = null,
+    var unitId: UUID? = null,
+    var pharmaResourceId: UUID? = null,
     var quantity: Long? = null,
     var batchNumber: String? = null,
     var expireDate: LocalDate? = null,

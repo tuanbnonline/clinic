@@ -22,6 +22,7 @@ import vn.vietlife.utils.feign.CustomerClient
 import vn.vietlife.utils.feign.dto.response.feign.VoucherSerialFeignResponse
 import java.math.BigDecimal
 import java.time.LocalDateTime
+import java.util.*
 
 @Service
 class FeeDiscountService(
@@ -39,7 +40,7 @@ class FeeDiscountService(
     fun createFeeDiscount(dto: FeeDiscountRequestDTO?): HmsFeeDiscount {
         try {
             val siteCode = "PD.AA"
-            val tableName = "hms_fee_discount"
+            val tableName = "fee_discount"
             val code = hmsFeeGenerateSeqService.generateCodeByTableName(siteCode, tableName)
             val totalAmount =
                 feeDiscountRepository.getTotalAmountByRegisterIdAndPatientId(dto?.registerId, dto?.patientId)
@@ -76,8 +77,8 @@ class FeeDiscountService(
                 feeDiscountDetailRepository.save(hmsFeeDiscountDetail)
             }
 
-
-            if ((dto?.discountReason?.toInt() == 1) && dto.discountRef != null) {
+            //TODO: Học check lại, lấy theo danh mục động
+            if ((dto?.discountReason != null) && dto.discountRef != null) {
                 val mapped = VoucherSerialFeignResponse(
                     id = dto.discountRef,
                     used = true,
@@ -96,11 +97,15 @@ class FeeDiscountService(
         }
     }
 
-    fun getLstFeeDiscountByRegisterId(registerId: Long,isPayment: Boolean, pageable: Pageable): Page<FeeDiscountResponseDTO> {
-        return feeDiscountRepository.getLstFeeDiscountByRegisterId(registerId,isPayment, pageable)
+    fun getLstFeeDiscountByRegisterId(
+        registerId: UUID,
+        isPayment: Boolean,
+        pageable: Pageable
+    ): Page<FeeDiscountResponseDTO> {
+        return feeDiscountRepository.getLstFeeDiscountByRegisterId(registerId, isPayment, pageable)
     }
 
-    fun getLstRegisterServiceByRegisterId(registerId: Long): List<RegisterServiceDTO> {
+    fun getLstRegisterServiceByRegisterId(registerId: UUID): List<RegisterServiceDTO> {
         return feeDiscountRepository.getLstRegisterServiceByRegisterId(registerId)
     }
 
@@ -108,7 +113,7 @@ class FeeDiscountService(
     fun saveLstFeeDiscount(request: DiscountRequest?): Long {
         try {
             val siteCode = "PD.AA"
-            val tableName = "hms_fee_discount"
+            val tableName = "fee_discount"
             val code = hmsFeeGenerateSeqService.generateCodeByTableName(siteCode, tableName)
             if (request != null) {
                 val feeDiscount = HmsFeeDiscount().apply {
@@ -145,7 +150,9 @@ class FeeDiscountService(
                     feeDiscountDetailRepository.saveAll(discountDetails)
 
                 }
-                if ((request.discountDTO?.discountReason?.toInt() == 1) && request.discountDTO.discountRef != null) {
+
+                //TODO: Học check lại, lấy theo danh mục động
+                if ((request.discountDTO?.discountReason != null) && request.discountDTO.discountRef != null) {
                     val mapped = VoucherSerialFeignResponse(
                         id = request.discountDTO.discountRef,
                         used = true,
@@ -168,7 +175,7 @@ class FeeDiscountService(
 //    fun saveLstFeeDiscount(lstDTO: List<RegisterServiceRequestDTO>?): Long {
 //        try {
 //            val siteCode = "PD.AA"
-//            val tableName = "hms_fee_discount"
+//            val tableName = "fee_discount"
 //            val code = hmsFeeGenerateSeqService.generateCodeByTableName(siteCode, tableName)
 //            if (!lstDTO.isNullOrEmpty()) {
 //                val feeDiscountList = lstDTO.map { dto ->
@@ -214,7 +221,7 @@ class FeeDiscountService(
 //        }
 //    }
 
-    fun getLstRegisterPolicyByRegisterId(registerId: Long): List<RegisterPolicyResponse> {
+    fun getLstRegisterPolicyByRegisterId(registerId: UUID): List<RegisterPolicyResponse> {
         return feeDiscountRepository.getLstRegisterPolicyByRegisterId(registerId)
     }
 

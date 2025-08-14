@@ -3,12 +3,13 @@ package vn.vietlife.adminservice.business.category.dto.response
 import vn.vietlife.adminservice.business.category.entity.Pharma
 import vn.vietlife.adminservice.business.category.entity.Storage
 import vn.vietlife.adminservice.business.category.entity.StorageNorm
+import java.util.*
 
 data class StorageNormResponse(
-    var id: Long? = null,
-    var storageId: Long? = null,
+    var id: UUID? = null,
+    var storageId: UUID? = null,
     var storageName: String? = null,
-    var pharmaId: Long? = null,
+    var pharmaId: UUID? = null,
     var pharmaName: String? = null,
     var quantity: Int? = null,
     var quantityAlert: Int? = null,

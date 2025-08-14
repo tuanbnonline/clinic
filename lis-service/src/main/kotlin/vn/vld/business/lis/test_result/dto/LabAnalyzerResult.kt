@@ -1,11 +1,12 @@
 package vn.vld.business.lis.test_result.dto
 
 import java.time.LocalDate
+import java.util.*
 
-class LabAnalyzerResult (
-    var siteId: Long? = null,
+class LabAnalyzerResult(
+    var siteId: UUID? = null,
 
-    var typeId: Long? = null,
+    var typeId: UUID? = null,
 
     var code: String? = null,
 
@@ -25,7 +26,7 @@ class LabAnalyzerResult (
 
     var manufacture: String? = null,
 
-    var purchaseId: Long? = null,
+    var purchaseId: UUID? = null,
 
     var isActive: Boolean = true,
 

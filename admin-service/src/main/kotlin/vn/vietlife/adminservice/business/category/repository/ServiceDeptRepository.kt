@@ -7,6 +7,7 @@ import org.springframework.stereotype.Repository
 import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.response.ServiceDeptDTO
 import vn.vietlife.adminservice.business.category.entity.ServiceDept
+import java.util.*
 
 @Repository
 interface ServiceDeptRepository : ICategoryRepository<ServiceDept> {
@@ -43,5 +44,5 @@ interface ServiceDeptRepository : ICategoryRepository<ServiceDept> {
     )
     fun findAllByDeletedFalse(): List<ServiceDeptDTO>
 
-    fun deleteAllByDeptId(deptId: Long)
+    fun deleteAllByDeptId(deptId: UUID)
 }

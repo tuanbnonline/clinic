@@ -1,20 +1,24 @@
 package vn.vld.business.system.entity
 
-import jakarta.persistence.*
-import vn.vietlife.utils.audit.BaseEntity
+import jakarta.persistence.Entity
+import jakarta.persistence.GeneratedValue
+import jakarta.persistence.GenerationType
+import jakarta.persistence.Id
+import jakarta.persistence.Table
 import vn.vietlife.utils.audit.SoftDeletableEntity
 import java.time.LocalDate
+import java.util.*
 
 @Entity
 @Table(name = "lis_lab_analyzer", schema = "system")
 class LabAnalyzer(
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    var id: Long? = null,
+    @GeneratedValue(strategy = GenerationType.UUID)
+    var id: UUID? = null,
 
-    var siteId: Long? = null,
+    var siteId: UUID? = null,
 
-    var typeId: Long? = null,
+    var typeId: UUID? = null,
 
     var code: String? = null,
 
@@ -34,5 +38,5 @@ class LabAnalyzer(
 
     var manufacture: String? = null,
 
-    var purchaseId: Long? = null,
+    var purchaseId: UUID? = null,
 ) : SoftDeletableEntity()

@@ -2,16 +2,17 @@ package vn.vietlife.outpatientservice.business.register.dto.response.projection
 
 import java.math.BigDecimal
 import java.time.LocalDateTime
+import java.util.*
 
 interface RegisterOrderHistoryProjection {
-    fun getRegisterOrderId(): Long?
+    fun getRegisterOrderId(): UUID?
     fun getRegisterOrderNumber(): String?
-    fun getServiceGroupId(): Long?
+    fun getServiceGroupId(): UUID?
     fun getServiceGroupName(): String?
     fun getRegisterOrderCreatedBy(): String?
     fun getRegisterOrderCreatedAt(): LocalDateTime?
     fun getServiceName(): String?
-    fun getTypePriceId(): Long?
+    fun getTypePriceId(): UUID?
     fun getTypePriceName(): String?
     fun getIsCombo(): Boolean?
     fun getPrice(): BigDecimal?

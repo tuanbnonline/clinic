@@ -1,12 +1,14 @@
 package vn.vietlife.outpatientservice.business.examination.dto.request
 
+import java.util.*
+
 class AdditionalSpecialtyRequest(
-    val serviceId: Long?,
-    val serviceTypeId: Long?,
-    val serviceGroupId: Long?,
+    val serviceId: UUID?,
+    val serviceTypeId: UUID?,
+    val serviceGroupId: UUID?,
     val serviceGroupCode: String?,
-    val departmentId: Long?,
-    val doctorId: Long?,
+    val departmentId: UUID?,
+    val doctorId: UUID?,
     val isPrimary: Boolean?,
     val finishCurrentExamination: Boolean?,
     val note: String?,

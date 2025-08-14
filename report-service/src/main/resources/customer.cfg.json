@@ -1,0 +1,38 @@
+{
+  "dimFields": [
+    {
+      "name": "Mã KH",
+      "isSelected": true,
+      "code": "hms_his_patient.code"
+    },
+    {
+      "name": "Họ và tên",
+      "isSelected": true,
+      "code": "hms_his_patient.full_name"
+    },
+    {
+      "name": "Giới tính",
+      "code": "system_sys_category_gender.name"
+    },
+    {
+      "name": "Giới tính",
+      "code": "system_sys_category_gender.id"
+    },
+    {
+      "name": "Ngày sinh",
+      "code": "system_sys_category_gender.date_of_birth"
+    },
+    {
+      "name": "CMND/CCCD",
+      "code": "hms_his_patient.id_num"
+    },
+    {
+      "name": "Điện thoại",
+      "code": "hms_his_patient.phone_number"
+    },
+    {
+      "name": "Email",
+      "code": "hms_his_patient.email"
+    }
+  ]
+}

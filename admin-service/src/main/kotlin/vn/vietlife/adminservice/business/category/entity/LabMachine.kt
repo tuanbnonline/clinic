@@ -4,16 +4,16 @@ import jakarta.persistence.*
 import vn.vietlife.utils.audit.BaseEntity
 import vn.vietlife.utils.audit.SoftDeletableEntity
 import java.time.LocalDate
+import java.util.UUID
 
 @Entity
 @Table(name = "sys_lab_machine")
 class LabMachine(
+    var siteId: UUID? = null,
 
-    var siteId: Long? = null,
+    var typeId: UUID? = null,
 
-    var typeId: Long? = null,
-
-    var groupId: Long? = null,
+    var groupId: UUID? = null,
 
     var codeAccount: String? = null,
 
@@ -29,5 +29,5 @@ class LabMachine(
 
     var manufacture: String? = null,
 
-    var purchaseId: Long? = null,
+    var purchaseId: UUID? = null,
 ) : ACategory(), ICategoryCanDelete

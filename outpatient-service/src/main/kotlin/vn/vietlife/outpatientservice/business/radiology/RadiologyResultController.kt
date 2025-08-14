@@ -14,6 +14,7 @@ import vn.vietlife.outpatientservice.business.radiology.dto.RadiologyOrderResult
 import vn.vietlife.outpatientservice.business.radiology.dto.RadiologyServiceResultRequest
 import vn.vietlife.outpatientservice.business.radiology.dto.RadiologyWaitingSearch
 import vn.vietlife.utils.payload.BaseResponse
+import java.util.*
 
 @RestController
 @RequestMapping("/api/v1/radiology-service-result/")
@@ -55,7 +56,7 @@ class RadiologyServiceResultController(
     @GetMapping("/{serviceTypeCode}/order-result/{serviceResultId}")
     fun findOrderResultByServiceResultId(
         @PathVariable serviceTypeCode: String,
-        @PathVariable serviceResultId: Long,
+        @PathVariable serviceResultId: UUID,
     ): BaseResponse {
         return BaseResponse(radiologyServiceResultService.findDTOByRadiologyServiceResultId(serviceResultId))
     }
@@ -63,7 +64,7 @@ class RadiologyServiceResultController(
     //Lay KQ
     @GetMapping("/{serviceResultId}")
     fun findByServiceResultId(
-        @PathVariable serviceResultId: Long
+        @PathVariable serviceResultId: UUID
     ): BaseResponse {
         return BaseResponse(
             radiologyServiceResultService.findDTOByRadiologyServiceResultId(serviceResultId)
@@ -73,7 +74,7 @@ class RadiologyServiceResultController(
     //Luu KQ
     @PutMapping("/{serviceResultId}")
     fun save(
-        @PathVariable serviceResultId: Long,
+        @PathVariable serviceResultId: UUID,
         @RequestPart(required = false) attachFile: List<MultipartFile>?,
         @RequestPart(required = false) metadata: String? //JSON String RadiologyServiceResultRequest
     ): BaseResponse {
@@ -89,7 +90,7 @@ class RadiologyServiceResultController(
     //Xac nhan thuc hien dich vu
     @PutMapping("/{serviceResultId}/confirm")
     fun confirm(
-        @PathVariable serviceResultId: Long
+        @PathVariable serviceResultId: UUID
     ): BaseResponse {
         return BaseResponse(
             radiologyServiceResultService.confirm(serviceResultId)

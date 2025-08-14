@@ -2,6 +2,7 @@ package vn.vietlife.outpatientservice.business.lis.hematology_biochemistry_urina
 
 import vn.vietlife.outpatientservice.business.lis.entity.ServiceResultTestStatus
 import java.time.LocalDateTime
+import java.util.*
 
 class HBUTestParameterRequest(
     val testIds: List<Long>,
@@ -36,9 +37,9 @@ class BHUTestResultResponse(
 )
 
 open class HBUTestResult(
-    var testId: Long? = null,
+    var testId: UUID? = null,
     var sid: String? = null,
-    var serviceGroupId: Long? = null,
+    var serviceGroupId: UUID? = null,
     var serviceGroupCode: String? = null,
     var serviceGroupName: String? = null,
     var resultValue: String? = null,
@@ -46,7 +47,7 @@ open class HBUTestResult(
     var referenceRage: String? = null,
     var unit: String? = null,
     var status: String? = null,
-    var labAnalyzerId: Long? = null,
+    var labAnalyzerId: UUID? = null,
     var labAnalyzerCode: String? = null,
     var labAnalyzerName: String? = null,
     var typeData: String? = null,
@@ -54,7 +55,7 @@ open class HBUTestResult(
 )
 
 class HBUServiceHBUTestResult(
-    var serviceId: Long? = null,
+    var serviceId: UUID? = null,
     var serviceCode: String? = null,
     var serviceName: String? = null,
     var testParameter: Boolean? = null,
@@ -71,26 +72,26 @@ class HBUServiceHBUTestResult(
 }
 
 class HBUServiceParameterTestResult(
-    var serviceId: Long? = null,
+    var serviceId: UUID? = null,
     var serviceCode: String? = null,
     var serviceName: String? = null,
-    var parameterId: Long? = null,
+    var parameterId: UUID? = null,
     var parameterCode: String? = null,
     var parameterName: String? = null,
 ) : HBUTestResult()
 
 
 interface ServiceParameterTestResultProjection {
-    var testId: Long?
+    var testId: UUID?
     var sid: String?
-    var serviceId: Long?
+    var serviceId: UUID?
     var serviceCode: String?
     var serviceName: String?
     var testParameter: Boolean?
-    var serviceGroupId: Long?
+    var serviceGroupId: UUID?
     var serviceGroupCode: String?
     var serviceGroupName: String?
-    var parameterId: Long?
+    var parameterId: UUID?
     var parameterCode: String?
     var parameterName: String?
     var resultValue: String?
@@ -98,7 +99,7 @@ interface ServiceParameterTestResultProjection {
     var referenceRage: String?
     var unit: String?
     var status: String?
-    var labAnalyzerId: Long?
+    var labAnalyzerId: UUID?
     var labAnalyzerCode: String?
     var labAnalyzerName: String?
     var typeData: String?

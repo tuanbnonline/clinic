@@ -8,10 +8,15 @@ import org.springframework.stereotype.Service
 import vn.vietlife.adminservice.business.category.dto.request.SearchSupplierRequestDTO
 import vn.vietlife.adminservice.business.category.dto.request.SupplierGeneralRequestDTO
 import vn.vietlife.adminservice.business.category.dto.request.SupplierRequestDTO
-import vn.vietlife.adminservice.business.category.dto.response.*
+import vn.vietlife.adminservice.business.category.dto.response.SupplierContactResponseDTO
+import vn.vietlife.adminservice.business.category.dto.response.SupplierDTO
+import vn.vietlife.adminservice.business.category.dto.response.SupplierGeneralResponseDTO
+import vn.vietlife.adminservice.business.category.dto.response.SupplierGoodResponseDTO
+import vn.vietlife.adminservice.business.category.dto.response.SupplierResponseDTO
 import vn.vietlife.adminservice.business.category.entity.Supplier
 import vn.vietlife.adminservice.business.category.exception.SupplierNotFoundException
 import vn.vietlife.adminservice.business.category.repository.SupplierRepository
+import java.util.*
 
 @Service
 @Transactional
@@ -20,12 +25,12 @@ class SupplierService(
     private val supplierContactService: SupplierContactService,
     private val modelMapper: ModelMapper,
 ) {
-    fun getById(id: Long): Supplier {
+    fun getById(id: UUID): Supplier {
         return supplierRepository.findById(id)
             .orElseThrow { SupplierNotFoundException("notFound", "Supplier with id $id not found") }
     }
 
-    fun getFullInfoById(id: Long): SupplierResponseDTO {
+    fun getFullInfoById(id: UUID): SupplierResponseDTO {
         val general: Supplier = getById(id)
 
         return SupplierResponseDTO(
@@ -46,12 +51,12 @@ class SupplierService(
         return supplierRepository.save(modelMapper.map(dto, Supplier::class.java))
     }
 
-    fun update(id: Long, supplier: SupplierRequestDTO): Supplier {
+    fun update(id: UUID, supplier: SupplierRequestDTO): Supplier {
         getById(id)
         return supplierRepository.save(modelMapper.map(supplier.general, Supplier::class.java).apply { this.id = id })
     }
 
-    fun delete(id: Long): Supplier {
+    fun delete(id: UUID): Supplier {
         return getById(id).apply {
             this.isDeleted = true
             supplierRepository.save(this)

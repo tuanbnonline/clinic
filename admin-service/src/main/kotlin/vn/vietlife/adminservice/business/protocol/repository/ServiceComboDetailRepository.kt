@@ -8,6 +8,7 @@ import vn.vietlife.adminservice.business.category.repository.ICategoryRepository
 import vn.vietlife.adminservice.business.protocol.dto.response.PrescribedServiceDTO
 import vn.vietlife.adminservice.business.protocol.dto.response.ServiceComboDetailDTO
 import vn.vietlife.adminservice.business.protocol.entity.ServiceComboDetail
+import java.util.*
 
 interface ServiceComboDetailRepository : ICategoryRepository<ServiceComboDetail> {
     @Query(
@@ -26,9 +27,9 @@ interface ServiceComboDetailRepository : ICategoryRepository<ServiceComboDetail>
         WHERE scd.isDeleted = false AND scd.isActive = true AND sc.id = :comboId
         """
     )
-    fun findByCombo(comboId: Long): List<ServiceComboDetailDTO>
+    fun findByCombo(comboId: UUID): List<ServiceComboDetailDTO>
 
-    fun findByComboIdAndIsActiveTrueAndIsDeletedFalse(comboId: Long): List<ServiceComboDetail>
+    fun findByComboIdAndIsActiveTrueAndIsDeletedFalse(comboId: UUID): List<ServiceComboDetail>
 
     @Query(
         """
@@ -39,5 +40,5 @@ interface ServiceComboDetailRepository : ICategoryRepository<ServiceComboDetail>
         WHERE scd.isDeleted = false AND scd.isActive = true AND scd.comboId = :comboId
         """
     )
-    fun findPrescribedServiceByCombo(comboId: Long): List<PrescribedServiceDTO>
+    fun findPrescribedServiceByCombo(comboId: UUID): List<PrescribedServiceDTO>
 }

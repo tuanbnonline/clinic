@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service
 import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.projection.ServiceCustomerComboDetailProjection
 import vn.vietlife.customerservice.business.serviceCustomerCombo.entity.ServiceComboCustomerDetail
 import vn.vietlife.customerservice.business.serviceCustomerCombo.repository.ServiceCustomerComboDetailRepository
+import java.util.*
 
 @Service
 class ServiceCustomerComboDetailService(
@@ -16,7 +17,7 @@ class ServiceCustomerComboDetailService(
     }
 
     fun getByServiceCustomerComboId(
-        serviceCustomerComboId: Long,
+        serviceCustomerComboId: UUID,
         pageable: Pageable
     ): Page<ServiceCustomerComboDetailProjection> {
         return repository.findAllByServiceComboCustomerId(serviceCustomerComboId, pageable)

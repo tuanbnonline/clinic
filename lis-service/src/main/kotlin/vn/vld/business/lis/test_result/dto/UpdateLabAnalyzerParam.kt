@@ -1,13 +1,14 @@
 package vn.vld.business.lis.test_result.dto
 
 import java.time.LocalDate
+import java.util.*
 
-data class UpdateLabAnalyzerParam (
-    var id: Long,
+data class UpdateLabAnalyzerParam(
+    var id: UUID,
 
-    var siteId: Long? = null,
+    var siteId: UUID? = null,
 
-    var typeId: Long? = null,
+    var typeId: UUID? = null,
 
     var code: String? = null,
 
@@ -27,5 +28,5 @@ data class UpdateLabAnalyzerParam (
 
     var manufacture: String? = null,
 
-    var purchaseId: Long? = null
+    var purchaseId: UUID? = null
 )

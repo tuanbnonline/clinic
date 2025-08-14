@@ -3,6 +3,7 @@ package vn.vietlife.pharmaservice.business.pharma.service
 import org.springframework.stereotype.Service
 import vn.vietlife.pharmaservice.business.pharma.entity.StockCouncil
 import vn.vietlife.pharmaservice.business.pharma.repository.StockCouncilRepository
+import java.util.*
 
 @Service
 class StockCouncilService(
@@ -12,12 +13,12 @@ class StockCouncilService(
         return stockCouncilRepository.saveAll(stockCouncils)
     }
 
-    fun saveAllCouncilsWithPsdId(psdId: Long, stockCouncils: List<StockCouncil>): MutableList<StockCouncil> {
+    fun saveAllCouncilsWithPsdId(psdId: UUID, stockCouncils: List<StockCouncil>): MutableList<StockCouncil> {
         stockCouncilRepository.deleteAllByPsdId(psdId)
         return stockCouncilRepository.saveAll(stockCouncils)
     }
 
-    fun getAllByPsdId(psdId: Long): List<StockCouncil> {
+    fun getAllByPsdId(psdId: UUID): List<StockCouncil> {
         return stockCouncilRepository.findAllByPsdId(psdId)
     }
 

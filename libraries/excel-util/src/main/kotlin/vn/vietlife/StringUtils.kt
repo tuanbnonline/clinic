@@ -15,7 +15,8 @@ class StringUtils : ANeedsPublicContext() {
     fun lowerCase(text: String?): String {
         return text?.lowercase() ?: ""
     }
-    fun joinArrStr(arr:Array<String?>?):String{
+
+    fun joinArrStr(arr: Array<String?>?): String {
         return arr?.joinToString() ?: ""
     }
 

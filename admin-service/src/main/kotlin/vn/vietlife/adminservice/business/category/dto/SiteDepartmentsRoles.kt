@@ -1,8 +1,10 @@
 package vn.vietlife.adminservice.business.category.dto
 
+import java.util.*
+
 class SiteDepartmentsRoles(
-    val siteId: Long,
-    val departmentIds: List<Long>,
-    val roleIds: List<Long>,
+    val siteId: UUID,
+    val departmentIds: List<UUID>,
+    val roleIds: List<UUID>,
 ) {
 }

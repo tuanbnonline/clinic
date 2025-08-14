@@ -1,23 +1,27 @@
-DO 'BEGIN
+DO
+'BEGIN
 IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = ''user_type'') THEN
-    CREATE TYPE user_type AS ENUM (''SYSTEM_ADMIN'',''SITE_ADMIN'',''USER'');
+    CREATE TYPE system.user_type AS ENUM (''SYSTEM_ADMIN'',''SITE_ADMIN'',''USER'');
     END IF;
 END' LANGUAGE plpgsql;
 
-DO 'BEGIN
+DO
+'BEGIN
     IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = ''user_status'') THEN
-        CREATE TYPE user_status AS ENUM (''PENDING'',''ACTIVE'',''INACTIVE'',''SUSPEND'',''LOCKED'',''DELETED'');
+        CREATE TYPE system.user_status AS ENUM (''PENDING'',''ACTIVE'',''INACTIVE'',''SUSPEND'',''LOCKED'',''DELETED'');
     END IF;
 END' LANGUAGE plpgsql;
 
-DO 'BEGIN
+DO
+'BEGIN
     IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = ''user_locale'') THEN
-        CREATE TYPE user_locale AS ENUM (''vi_VN'',''en_US'');
+        CREATE TYPE system.user_locale AS ENUM (''vi_VN'',''en_US'');
     END IF;
 END' LANGUAGE plpgsql;
 
-DO 'BEGIN
+DO
+'BEGIN
 IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = ''platform'') THEN
-    CREATE TYPE platform AS ENUM (''WEB'', ''ANDROID'', ''IOS'');
+    CREATE TYPE system.platform AS ENUM (''WEB'', ''ANDROID'', ''IOS'');
     END IF;
 END' LANGUAGE plpgsql;

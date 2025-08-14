@@ -7,5 +7,5 @@ import org.springframework.boot.runApplication
 class LisApplication
 
 fun main(args: Array<String>) {
-	runApplication<LisApplication>(*args)
+    runApplication<LisApplication>(*args)
 }

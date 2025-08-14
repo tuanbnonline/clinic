@@ -3,26 +3,21 @@ package vn.vietlife.adminservice.business.category.dto.response
 import vn.vietlife.adminservice.business.category.entity.ServiceRefRange
 import vn.vietlife.adminservice.business.category.entity.TypeData
 import java.io.Serializable
-import java.time.LocalDateTime
+import java.util.*
 
 /**
  * DTO for {@link vn.vietlife.adminservice.business.category.entity.ServiceRefRange}
  */
 data class ServiceRefRangeDTO(
-    var createdAt: LocalDateTime? = null,
-    var createdBy: Long? = null,
-    var lastUpdatedAt: LocalDateTime? = null,
-    var lastUpdatedBy: Long? = null,
-    var id: Long? = null,
+    var id: UUID? = null,
     var code: String? = null,
     var name: String? = null,
     var description: String? = null,
     var isActive: Boolean? = true,
-    var isDeleted: Boolean? = false,
     var orderNum: Int? = 0,
-    var serviceId: Long? = null,
+    var serviceId: UUID? = null,
     var serviceName: String? = null,
-    var parameterId: Long? = null,
+    var parameterId: UUID? = null,
     var maleMinValue: Double? = null,
     var maleMaxValue: Double? = null,
     var femaleMinValue: Double? = null,
@@ -36,16 +31,11 @@ data class ServiceRefRangeDTO(
     var generateValueMax: Double? = null,
 ) : Serializable {
     constructor(c: ServiceRefRange, serviceName: String?) : this(
-        createdAt = c.createdAt,
-        createdBy = c.createdBy,
-        lastUpdatedAt = c.lastUpdatedAt,
-        lastUpdatedBy = c.lastUpdatedBy,
         id = c.id,
         code = c.code,
         name = c.name,
         description = c.description,
         isActive = c.isActive,
-        isDeleted = c.isDeleted,
         orderNum = c.orderNum,
         serviceId = c.serviceId,
         parameterId = c.parameterId,

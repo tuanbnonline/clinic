@@ -6,6 +6,7 @@ import vn.vietlife.adminservice.business.category.dto.request.SurveyAnswerReques
 import vn.vietlife.adminservice.business.category.dto.response.SurveyAnswerResponse
 import vn.vietlife.adminservice.business.category.entity.SurveyAnswer
 import vn.vietlife.adminservice.business.category.repository.SurveyAnswerRepository
+import java.util.*
 
 @Service
 @Transactional
@@ -13,7 +14,7 @@ class SurveyAnswerService(
     private val repository: SurveyAnswerRepository,
 ) {
 
-    fun saveAnswers(responseId: Long, answers: List<SurveyAnswerRequestDTO>): MutableList<SurveyAnswer> {
+    fun saveAnswers(responseId: UUID, answers: List<SurveyAnswerRequestDTO>): MutableList<SurveyAnswer> {
         val surveyAnswers = repository.findBySurveyResponseId(responseId)
         repository.deleteAll(surveyAnswers)
 
@@ -41,7 +42,7 @@ class SurveyAnswerService(
         )
     }
 
-    fun getAnswerByResponseId(responseId: Long): List<SurveyAnswerResponse> {
+    fun getAnswerByResponseId(responseId: UUID): List<SurveyAnswerResponse> {
         return repository.findByResponseId(responseId)
     }
 }

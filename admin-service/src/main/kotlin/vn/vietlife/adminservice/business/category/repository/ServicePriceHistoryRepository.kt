@@ -11,9 +11,10 @@ import vn.vietlife.adminservice.business.category.dto.response.ServicePriceHisto
 import vn.vietlife.adminservice.business.category.dto.response.ServicePriceHistoryFullDTO
 import vn.vietlife.adminservice.business.category.dto.response.ServicePriceHistoryProjection
 import vn.vietlife.adminservice.business.category.entity.ServicePriceHistory
+import java.util.*
 
 @Repository
-interface ServicePriceHistoryRepository : JpaRepository<ServicePriceHistory, String> {
+interface ServicePriceHistoryRepository : JpaRepository<ServicePriceHistory, UUID> {
 
     @Query(
         """

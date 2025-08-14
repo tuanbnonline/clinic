@@ -1,15 +1,17 @@
 package vn.vietlife.adminservice.business.category.dto.request
 
+import java.util.*
+
 data class SurveyResponseRequestDTO(
     var answers: List<SurveyAnswerRequestDTO> = mutableListOf(),
-    var surveyId: Long,
+    var surveyId: UUID,
     var customerName: String? = null,
     var phoneNumber: String? = null,
 )
 
 data class SurveyAnswerRequestDTO(
     var customText: String? = null,
-    var optionId: List<Long?>? = null,
-    var questionId: Long,
+    var optionId: List<UUID?>? = null,
+    var questionId: UUID,
 )
 

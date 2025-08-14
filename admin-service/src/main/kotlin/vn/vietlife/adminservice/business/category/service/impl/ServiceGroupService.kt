@@ -7,6 +7,7 @@ import vn.vietlife.adminservice.business.category.entity.ServiceGroup
 import vn.vietlife.adminservice.business.category.exception.CategoryDuplicateCodeException
 import vn.vietlife.adminservice.business.category.repository.ServiceGroupRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
+import java.util.*
 
 @Service
 class ServiceGroupService(
@@ -16,7 +17,7 @@ class ServiceGroupService(
     override val categoryType: CategoryType
         get() = CategoryType.SERVICE_GROUP
 
-    fun getGroupTypeName(groupId: Long) = repository.getGroupTypeName(groupId) ?: ""
+    fun getGroupTypeName(groupId: UUID) = repository.getGroupTypeName(groupId) ?: ""
 
     override fun validateCreate(entity: ServiceGroup): Boolean {
         if (repository.findAllByCodeAndIsDeleted(entity.code!!).isNotEmpty()) {

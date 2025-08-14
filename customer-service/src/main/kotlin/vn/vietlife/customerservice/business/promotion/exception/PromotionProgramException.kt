@@ -10,6 +10,7 @@ class PromotionProgramNotFoundException(code: String, message: String, data: Any
     PromotionProgramException(code, message, data) {
     override fun getResponseCode(): ResponseCode = ResponseCode.CUSTOMER_NOT_FOUND
 }
+
 class PromotionProgramDuplicateCodeException(code: String, message: String, data: Any? = null) :
     PromotionProgramException(code, message, data) {
     override fun getResponseCode(): ResponseCode = ResponseCode.CUSTOMER_PRECONDITION_FAILED

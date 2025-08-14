@@ -4,24 +4,25 @@ import vn.vietlife.pharmaservice.business.constant.StockForecastStatus
 import vn.vietlife.pharmaservice.business.stockForecasting.entity.StockForecasting
 import java.time.LocalDate
 import java.time.LocalTime
+import java.util.*
 
 data class StockForecastingResponse(
-    var id: Long? = null,
+    var id: UUID? = null,
     var code: String? = null,
-    var stockPeriodId: Long? = null,
+    var stockPeriodId: UUID? = null,
     var stockPeriodValue: String? = null,
     var date: LocalDate? = null,
     var time: LocalTime? = null,
-    var purposeId: Long? = null,
-    var storageOrder: Long? = null,
+    var purposeId: UUID? = null,
+    var storageOrder: UUID? = null,
     var storageOrderName: String? = null,
-    var employeeOrder: Long? = null,
+    var employeeOrder: UUID? = null,
     var employeeOrderName: String? = null,
-    var pharmaType: Long? = null,
+    var pharmaType: UUID? = null,
     var pharmaTypeName: String? = null,
     var status: StockForecastStatus? = null,
     var suggestionDate: LocalDate? = null,
-    var approveId: Long? = null,
+    var approveId: UUID? = null,
     var approveName: String? = null,
     var approveDate: LocalDate? = null,
     var approveTime: LocalTime? = null,

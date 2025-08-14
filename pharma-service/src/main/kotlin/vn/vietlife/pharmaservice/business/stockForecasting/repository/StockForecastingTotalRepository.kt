@@ -7,8 +7,9 @@ import org.springframework.data.jpa.repository.Query
 import vn.vietlife.pharmaservice.business.stockForecasting.dto.request.SearchSatelliteSummaryList
 import vn.vietlife.pharmaservice.business.stockForecasting.dto.response.StockForecastingTotalProjection
 import vn.vietlife.pharmaservice.business.stockForecasting.entity.StockForecastingTotal
+import java.util.*
 
-interface StockForecastingTotalRepository : JpaRepository<StockForecastingTotal, Long> {
+interface StockForecastingTotalRepository : JpaRepository<StockForecastingTotal, UUID> {
     @Query(
         """
        select sft.*,pt.name as pharmaTypeName,sp.value as stockPeriodValue
@@ -45,5 +46,5 @@ interface StockForecastingTotalRepository : JpaRepository<StockForecastingTotal,
     )
     fun searchCentral(search: SearchSatelliteSummaryList, pageable: Pageable): Page<StockForecastingTotalProjection>
 
-    fun findFirstByIdAndIsDeleted(id: Long, isDeleted: Boolean = false): StockForecastingTotal?
+    fun findFirstByIdAndIsDeleted(id: UUID, isDeleted: Boolean = false): StockForecastingTotal?
 }

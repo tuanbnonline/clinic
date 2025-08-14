@@ -4,9 +4,10 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.customerservice.business.promotion.dto.projection.VoucherServicesProjection
 import vn.vietlife.customerservice.business.promotion.entity.VoucherServices
+import java.util.*
 
-interface VoucherServicesRepository : JpaRepository<VoucherServices, Long> {
-    fun deleteAllByVoucherId(voucherId: Long)
+interface VoucherServicesRepository : JpaRepository<VoucherServices, UUID> {
+    fun deleteAllByVoucherId(voucherId: UUID)
 
     @Query(
         """
@@ -23,6 +24,6 @@ interface VoucherServicesRepository : JpaRepository<VoucherServices, Long> {
         where vs.voucher_id = :voucherId
     """, nativeQuery = true
     )
-    fun findAllByVoucherIdDetail(voucherId: Long): List<VoucherServicesProjection>
+    fun findAllByVoucherIdDetail(voucherId: UUID): List<VoucherServicesProjection>
 
 }

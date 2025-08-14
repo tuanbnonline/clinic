@@ -1,4 +1,7 @@
 package vn.vietlife.outpatientservice.business.event
+
+import java.util.*
+
 //EVENT XN
 class LisPrescribedService() : ClsPrescribedService()
 class LisPrescribedServiceEvent(
@@ -6,19 +9,19 @@ class LisPrescribedServiceEvent(
 )
 
 
-class CytologyPrescribedService(val resultHeaderId: Long, val serviceId: Long)
+class CytologyPrescribedService(val resultHeaderId: UUID, val serviceId: UUID)
 class CytologyPrescribedServiceEvent(
     val prescribedServices: List<CytologyPrescribedService>
 )
 
-class PathologyPrescribedService(val resultHeaderId: Long, val serviceId: Long)
+class PathologyPrescribedService(val resultHeaderId: UUID, val serviceId: UUID)
 class PathologyPrescribedServiceEvent(
     val prescribedServices: List<PathologyPrescribedService>
 )
 
 class MicrobiologyPrescribedService(
-    val resultHeaderId: Long,
-    val serviceId: Long,
+    val resultHeaderId: UUID,
+    val serviceId: UUID,
     val serviceGroupCode: String
 )
 

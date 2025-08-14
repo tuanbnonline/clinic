@@ -16,6 +16,7 @@ import vn.vietlife.authservice.repository.UserRepository
 import vn.vietlife.core.constant.user.UserConstants.Companion.ADMINISTRATOR_PASSWORD
 import vn.vietlife.core.constant.user.UserConstants.Companion.ADMINISTRATOR_USERNAME
 import vn.vietlife.core.constant.user.UserStatus
+import java.util.*
 
 @Service
 class UserService(
@@ -38,12 +39,12 @@ class UserService(
         }
     }
 
-    fun findByUserId(userId: Long) = userRepository.findByIdAndStatus(userId)
+    fun findByUserId(userId: UUID) = userRepository.findByIdAndStatus(userId)
 
     fun findUserDetail(username: String, status: UserStatus? = UserStatus.ACTIVE) =
         userCredentialRepository.findUserDetail(username, status)
 
-    fun findUserDetail(userId: Long, status: UserStatus? = UserStatus.ACTIVE) =
+    fun findUserDetail(userId: UUID, status: UserStatus? = UserStatus.ACTIVE) =
         userCredentialRepository.findUserDetail(userId, status)
 
     fun existByUsername(username: String) = userCredentialRepository.existByUsername(username)
@@ -55,13 +56,13 @@ class UserService(
         return findUserDetail(username) ?: throw UsernameNotFoundException("User not found with username: $username")
     }
 
-    fun findUserSiteDepartment(userId: Long?): LoginValidateResponse? {
+    fun findUserSiteDepartment(userId: UUID?): LoginValidateResponse? {
         if (userId == null) {
             return null
         }
 
         val siteDepartments = userRepository.findUserSiteDepartment(userId)
-        val siteMap = LinkedHashMap<Long, SiteCategoryProjection>()
+        val siteMap = LinkedHashMap<UUID, SiteCategoryProjection>()
         val departments = mutableListOf<DepartmentCategoryProjection>()
 
         for (siteDepartment in siteDepartments) {
@@ -76,7 +77,7 @@ class UserService(
 
             val deptId = siteDepartment.getDepartmentId()
             departments.add(object : DepartmentCategoryProjection {
-                override fun getId(): Long = deptId
+                override fun getId(): UUID = deptId
                 override fun getCode() = siteDepartment.getDepartmentCode()
                 override fun getName() = siteDepartment.getDepartmentName()
                 override fun getParentId() = siteDepartment.getDepartmentParentId()

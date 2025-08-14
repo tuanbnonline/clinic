@@ -1,23 +1,28 @@
 package vn.vietlife.outpatientservice.business.register.entity
 
-import jakarta.persistence.*
+import jakarta.persistence.Entity
+import jakarta.persistence.GeneratedValue
+import jakarta.persistence.GenerationType
+import jakarta.persistence.Id
+import jakarta.persistence.Table
 import vn.vietlife.utils.audit.BaseEntity
 import vn.vietlife.utils.exception.ErrorCode
 import java.time.LocalDate
+import java.util.*
 
 @Entity
-@Table(name = "hms_register_policy")
+@Table(name = "register_policy")
 @ErrorCode("HRP")
 class RegisterPolicyEntity(
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    var id: Long? = null,
-    var siteId: Long? = null,
-    var registerId: Long? = null,
+    @GeneratedValue(strategy = GenerationType.UUID)
+    var id: UUID? = null,
+    var siteId: UUID? = null,
+    var registerId: UUID? = null,
     var registerDate: LocalDate? = null,
-    var comboId: Long? = null,
-    var voucherId: Long? = null,
-    var promotionId: Long? = null,
-    var memberCardId: Long? = null,
-    var pricePolicyId: Long? = null,
+    var comboId: UUID? = null,
+    var voucherId: UUID? = null,
+    var promotionId: UUID? = null,
+    var memberCardId: UUID? = null,
+    var pricePolicyId: UUID? = null,
 ) : BaseEntity()

@@ -4,8 +4,9 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.adminservice.business.category.entity.PharmaPriceRate
 import java.math.BigDecimal
+import java.util.*
 
-interface PharmaPriceRateRepository : JpaRepository<PharmaPriceRate, Long> {
+interface PharmaPriceRateRepository : JpaRepository<PharmaPriceRate, UUID> {
     @Query(
         """
         select ppr
@@ -14,7 +15,7 @@ interface PharmaPriceRateRepository : JpaRepository<PharmaPriceRate, Long> {
         and (coalesce(:pharmaGroup,null) is null or ppr.pharmaGroup = :pharmaGroup )
     """
     )
-    fun findByPharmaTypeAndPharmaGroup(pharmaType: Long, pharmaGroup: Long?): MutableList<PharmaPriceRate>
+    fun findByPharmaTypeAndPharmaGroup(pharmaType: UUID, pharmaGroup: UUID?): MutableList<PharmaPriceRate>
 
     @Query(
         """
@@ -26,5 +27,5 @@ interface PharmaPriceRateRepository : JpaRepository<PharmaPriceRate, Long> {
        and p.id = :pharmaId
     """
     )
-    fun findByPharmaId(pharmaId: Long, price: BigDecimal): PharmaPriceRate?
+    fun findByPharmaId(pharmaId: UUID, price: BigDecimal): PharmaPriceRate?
 }

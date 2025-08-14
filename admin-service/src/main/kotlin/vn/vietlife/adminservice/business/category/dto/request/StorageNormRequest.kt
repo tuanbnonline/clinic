@@ -2,15 +2,16 @@ package vn.vietlife.adminservice.business.category.dto.request
 
 import jakarta.validation.constraints.Min
 import jakarta.validation.constraints.NotNull
+import java.util.*
 
 data class StorageNormRequest(
-    var deletedIds: List<Long> = emptyList(),
+    var deletedIds: List<UUID> = emptyList(),
     var storageNormData: List<StorageNormData> = emptyList(),
 )
 
 data class StorageNormData(
     @field:NotNull
-    var pharmaId: Long,
+    var pharmaId: UUID,
 
     @field:Min(0)
     var quantity: Int? = null,
@@ -20,6 +21,6 @@ data class StorageNormData(
 )
 
 data class SearchStorageNormRequest(
-    val storageId: Long? = null,
+    val storageId: UUID? = null,
     val keyword: String? = null,
 )

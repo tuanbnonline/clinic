@@ -4,27 +4,28 @@ import vn.vietlife.outpatientservice.business.register.constants.ExaminationStat
 import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
 import java.time.LocalDateTime
+import java.util.*
 
 data class OutpatientVisitDTO(
     val registerCode: String? = "",
-    val patientId: Long? = null,
+    val patientId: UUID? = null,
     val pid: String? = "",
     val fullName: String? = "",
-    val genderId: Long? = null,
+    val genderId: UUID? = null,
     val genderName: String? = "",
     val phoneNumber: String? = "",
     val address: String? = "",
     val citizenId: String? = "",
     val priority: Boolean? = null,
-    val priorityId: Long? = null,
+    val priorityId: UUID? = null,
     val priorityName: String? = "",
     val diagnosis: String? = "",
-    val treatmentPlanId: Long? = null,
+    val treatmentPlanId: UUID? = null,
     val treatmentPlanName: String? = "",
     val examinationStatus: ExaminationStatus? = null,
-    val serviceId: Long? = null,
+    val serviceId: UUID? = null,
     val serviceName: String? = "",
-    val doctorId: Long? = null,
+    val doctorId: UUID? = null,
     val doctorName: String? = "",
     val createdAt: LocalDateTime? = null
 ) {
@@ -46,12 +47,12 @@ data class OutpatientVisitDTO(
         registerEntity.priorityType,
         "",
         "",
-        0L,
+        null,
         "",
         registerEntity.status,
         registerServiceEntity.serviceId,
         "",
-        0L,
+        null,
         "",
         registerEntity.createdAt
     )
