@@ -26,12 +26,12 @@ data class ExamPrescriptionEntity(
     var examId: UUID? = null,
     var code: String? = null,
     @Type(ExamPrescriptionTypeEnumType::class)
-    @Column(columnDefinition = "exam_prescription_type")
+    @Column(columnDefinition = "hms.exam_prescription_type")
     var type: ExamPrescriptionType? = null,
     var storageId: UUID? = null,
     var note: String? = null,
     @Type(ExamPrescriptionStatusEnumType::class)
-    @Column(columnDefinition = "exam_prescription_status")
+    @Column(columnDefinition = "hms.exam_prescription_status")
     var status: ExamPrescriptionStatus? = null,
     var prescriptionDate: LocalDateTime? = null,
 ) : BaseEntity() {

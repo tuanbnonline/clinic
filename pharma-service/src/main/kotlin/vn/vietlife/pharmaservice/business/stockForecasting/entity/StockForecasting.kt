@@ -41,7 +41,7 @@ class StockForecasting(
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,
     @Type(value = ForecastTypeEnumType::class)
-    @Column(columnDefinition = "forecast_type")
+    @Column(columnDefinition = "hms.forecast_type")
     var type: ForecastType? = null,
     var docRef: UUID? = null,
 ) : BaseEntity() {

@@ -30,7 +30,7 @@ class PharmaTransactionLog(
     var pricePurchase: BigDecimal? = null,
     var priceCost: BigDecimal? = null,
     @Type(PharmaTransactionLogTypeEnumType::class)
-    @Column(columnDefinition = "pharma_transaction_log_type")
+    @Column(columnDefinition = "hms.pharma_transaction_log_type")
     var type: PharmaTransactionLogType? = null,
     var purposeId: UUID? = null,
     var stockDocumentId: UUID? = null,

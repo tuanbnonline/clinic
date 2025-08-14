@@ -34,7 +34,7 @@ class StockForecastingTotal(
     var employeeId: UUID? = null,
     var pharmaType: UUID? = null,
     @Type(StockForecastingTotalStatusEnumType::class)
-    @Column(columnDefinition = "stock_forecasting_total_status")
+    @Column(columnDefinition = "hms.stock_forecasting_total_status")
     var status: StockForecastingTotalStatus? = null,
     var approveId: UUID? = null,
     var approveName: String? = null,

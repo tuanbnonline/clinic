@@ -69,7 +69,7 @@ class StockDocument(
     var customerAddText: String? = null,
     var customerFulladd: String? = null,
     @Type(StockDocumentStatusEnumType::class)
-    @Column(columnDefinition = "stock_document_status")
+    @Column(columnDefinition = "hms.stock_document_status")
     var status: StockDocumentStatus? = null,
     var isReceived: Boolean? = null,
     var stockDocumentRef: UUID? = null,

@@ -3,7 +3,7 @@ server:
 
 spring:
   datasource:
-    url: ${DATABASE_URL:jdbc:postgresql://172.16.0.90:5786/vld_smart_his}
+    url: ${DATABASE_URL:jdbc:postgresql://172.16.0.90:5786/vld_smart_his}?currentSchema=system
     username: ${DATABASE_USERNAME:postgres}
     password: ${DATABASE_PASSWORD:vld_psql_admin}
     driver-class-name: org.postgresql.Driver
