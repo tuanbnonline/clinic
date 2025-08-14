@@ -57,7 +57,7 @@ class PharmaTransactionLogService(
         pharmaId: UUID,
         storageId: UUID,
         batchNumber: String,
-        docRef: Long? = null,
+        docRef: UUID? = null,
     ): Double {
         return stockQuantityService.getTotalQuantityByPharmaIdAndStorageIdAndBatchNumber(
             pharmaId,

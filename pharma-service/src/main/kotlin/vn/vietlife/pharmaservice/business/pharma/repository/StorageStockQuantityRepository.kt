@@ -110,7 +110,7 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, U
         pharmaId: UUID,
         storageId: UUID,
         batchNumber: String,
-        docRef: Long? = null,
+        docRef: UUID? = null,
     ): Double
 
 
@@ -175,9 +175,9 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, U
 
 
     fun findFirstByStorageIdAndPharmaIdAndBatchNumberAndDocRef(
-        storageId: Long,
-        pharmaId: Long,
+        storageId: UUID,
+        pharmaId: UUID,
         batchNumber: String,
-        docRef: Long,
+        docRef: UUID,
     ): StorageStockQuantity?
 }

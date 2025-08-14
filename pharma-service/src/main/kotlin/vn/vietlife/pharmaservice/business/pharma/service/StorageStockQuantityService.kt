@@ -135,7 +135,7 @@ class StorageStockQuantityService(
         pharmaId: UUID,
         storageId: UUID,
         batchNumber: String,
-        docRef: Long? = null,
+        docRef: UUID? = null,
     ): Double {
         return storageStockQuantityRepository.getTotalQuantityByPharmaIdAndStorageIdAndBatchNumberAndDocRef(
             pharmaId,
@@ -150,10 +150,10 @@ class StorageStockQuantityService(
     }
 
     fun minusStockQuantity(
-        storageId: Long,
-        pharmaId: Long,
+        storageId: UUID,
+        pharmaId: UUID,
         batchNumber: String,
-        docRef: Long,
+        docRef: UUID,
         subtrahend: Double,
     ): StorageStockQuantity {
         return storageStockQuantityRepository.findFirstByStorageIdAndPharmaIdAndBatchNumberAndDocRef(

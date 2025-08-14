@@ -350,7 +350,7 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
         and psd.is_deleted = false and psd.is_active = true
     """, nativeQuery = true
     )
-    fun findPresByDocumentId(id: Long): StockDocumentProjection
+    fun findPresByDocumentId(id: UUID): StockDocumentProjection
 
     @Query(
         """

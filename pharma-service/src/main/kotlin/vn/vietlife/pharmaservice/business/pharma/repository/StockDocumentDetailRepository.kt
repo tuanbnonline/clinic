@@ -5,13 +5,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentDetailDTO
-import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockClearanceItemProjection
-import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentDetailProjection
-import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDrugDisposalItemProjection
-import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockIssueDetailItemProjection
-import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockReturnItemProjection
-import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockSupplierDetailItemProjection
-import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockTransferDetailItemProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.*
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentDetail
 import java.util.*
 
@@ -224,7 +218,7 @@ interface StockDocumentDetailRepository : JpaRepository<StockDocumentDetail, UUI
         where psdd.psd_id = :psdId
     """, nativeQuery = true
     )
-    fun getStockConsumptionDetailItemByPsdId(psdId: Long): List<StockConsumptionItemProjection>
+    fun getStockConsumptionDetailItemByPsdId(psdId: UUID): List<StockConsumptionItemProjection>
 
 
 }

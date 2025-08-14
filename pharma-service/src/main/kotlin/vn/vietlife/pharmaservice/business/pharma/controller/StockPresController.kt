@@ -13,6 +13,7 @@ import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentPres
 import vn.vietlife.pharmaservice.business.pharma.service.StockPresService
 import vn.vietlife.utils.feign.dto.request.ExamPrescriptionFeignRequest
 import vn.vietlife.utils.payload.BaseResponse
+import java.util.*
 
 @RestController
 @RequestMapping("/api/v1/stock-pres")
@@ -46,22 +47,22 @@ class StockPresController(
     }
 
     @GetMapping("/find-pres-ids")
-    fun findPresIds(@RequestParam patientId: Long, @RequestParam type: PresType): BaseResponse {
+    fun findPresIds(@RequestParam patientId: UUID, @RequestParam type: PresType): BaseResponse {
         return BaseResponse(stockPresService.searchByPatientId(patientId, type))
     }
 
     @GetMapping("/{id}")
-    fun getById(@PathVariable id: Long): BaseResponse {
+    fun getById(@PathVariable id: UUID): BaseResponse {
         return BaseResponse(stockPresService.getPresById(id))
     }
 
     @GetMapping("/{id}/detail")
-    fun getDetailById(@PathVariable id: Long): BaseResponse {
+    fun getDetailById(@PathVariable id: UUID): BaseResponse {
         return BaseResponse(stockPresService.getDetailById(id))
     }
 
     @GetMapping("/{id}/details")
-    fun getByIdDetail(@PathVariable id: Long, @RequestParam type: PresType): BaseResponse {
+    fun getByIdDetail(@PathVariable id: UUID, @RequestParam type: PresType): BaseResponse {
         return BaseResponse(stockPresService.getByIdDetail(id, type))
     }
 
@@ -71,10 +72,10 @@ class StockPresController(
     }
 
     //Tao chung tu tạm
-    @PostMapping("/temp")
-    fun createTemp(@RequestBody model: StockDocumentRetailRequestDTO): BaseResponse {
-        return BaseResponse(stockPresService.createTempStockDocument(model))
-    }
+//    @PostMapping("/temp")
+//    fun createTemp(@RequestBody model: StockDocumentRetailRequestDTO): BaseResponse {
+//        return BaseResponse(stockPresService.createTempStockDocument(model))
+//    }
 
     @PostMapping("/create-retail")
     fun createRetailPres(@RequestBody request: StockDocumentRetailRequestDTO): BaseResponse {
@@ -88,7 +89,7 @@ class StockPresController(
     }
 
     @PutMapping("/{id}")
-    fun update(@PathVariable id: Long, model: StockDocumentPres): BaseResponse {
+    fun update(@PathVariable id: UUID, model: StockDocumentPres): BaseResponse {
         return BaseResponse(stockPresService.update(id, model))
     }
 

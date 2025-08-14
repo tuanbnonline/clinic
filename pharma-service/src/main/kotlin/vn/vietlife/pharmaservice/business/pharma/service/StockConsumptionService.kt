@@ -26,8 +26,6 @@ import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.*
-import kotlin.random.Random
-import kotlin.random.nextUInt
 
 //Phiếu xuất sử dụng
 @Service
@@ -111,7 +109,7 @@ class StockConsumptionService(
 
             if (request.status == StockDocumentStatus.WAITING_EXPORT) {
                 storageStockQuantityService.minusStockQuantity(
-                    pharmaId = it.pharmaId,
+                    pharmaId = it.pharmaId!!,
                     docRef = it.docReceiptId,
                     storageId = stockDocument.storageOutId!!,
                     batchNumber = it.batchNumber,
@@ -135,7 +133,7 @@ class StockConsumptionService(
         return rs
     }
 
-    private fun getStockDocDetailByPsdId(id: Long): List<StockConsumptionItemProjection> {
+    private fun getStockDocDetailByPsdId(id: UUID): List<StockConsumptionItemProjection> {
         return stockDocumentDetailRepository.getStockConsumptionDetailItemByPsdId(id)
     }
 }

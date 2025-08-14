@@ -12,13 +12,6 @@ import vn.vietlife.core.constant.CategoryGroupCode
 import vn.vietlife.core.constant.StockDocPurpose
 import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import vn.vietlife.pharmaservice.business.constant.PresType
-import vn.vietlife.pharmaservice.business.pharma.dto.request.ExportPresRequestDTO
-import vn.vietlife.pharmaservice.business.pharma.dto.request.PresPatientSearchRequestDTO
-import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentPresDTO
-import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentRequest
-import vn.vietlife.pharmaservice.business.pharma.dto.request.StockDocumentPatientRequestDTO
-import vn.vietlife.pharmaservice.business.pharma.dto.request.StockDocumentRetailRequestDTO
-import vn.vietlife.pharmaservice.business.pharma.dto.request.StorageStockBookingRequestDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.*
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockPres.StockDocumentRetailRequestDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockPres.StockPresDetailItemRequest
@@ -408,7 +401,7 @@ class StockPresService(
         return stockDocumentService.save(stockDocument)
     }
 
-    fun getDetailById(id: Long): StockPresDetailResponse {
+    fun getDetailById(id: UUID): StockPresDetailResponse {
         val rs = StockPresDetailResponse()
         val stockDocument = stockDocumentRepository.findPresByDocumentId(id)
         modelMapper.map(stockDocument, rs)

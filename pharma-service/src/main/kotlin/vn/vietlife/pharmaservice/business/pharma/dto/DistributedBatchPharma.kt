@@ -12,12 +12,12 @@ data class DistributedBatchPharma(
     var pricePurchase: BigDecimal? = null,
     var priceCost: BigDecimal? = null,
     var priceSell: BigDecimal? = null,
-    var docRef: Long? = null,
+    var docRef: UUID? = null,
     var docDate: LocalDate? = null,
     var quantity: Double? = null,
     var expireDate: LocalDate? = null,
 ) {
-    fun toStockDocumentDetail(psdId: Long): StockDocumentDetail {
+    fun toStockDocumentDetail(psdId: UUID): StockDocumentDetail {
         return StockDocumentDetail(
             psdId = psdId,
             pharmaId = this.pharmaId,

@@ -4,19 +4,20 @@ import org.jetbrains.annotations.NotNull
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentDetail
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentPatient
 import java.math.BigDecimal
+import java.util.*
 
 data class StockPresDetailItemRequest(
     //From Form add
     @field:NotNull
-    var pharmaId: Long,
+    var pharmaId: UUID,
     var requestQuantity: Double? = null,
     @field:NotNull
     var quantity: Double,
     var discountRate: Double? = null,
     var discountValue: BigDecimal? = null,
-    var reasonDiscount: Long? = null,
-    var routeId: Long? = null,
-    var dosageFrequencyId: Long? = null,
+    var reasonDiscount: UUID? = null,
+    var routeId: UUID? = null,
+    var dosageFrequencyId: UUID? = null,
     var qtyPerDosage: Double? = null,
     var vatRate: Double? = null,
     var vatValue: BigDecimal? = null,
@@ -24,12 +25,12 @@ data class StockPresDetailItemRequest(
     var guideUserText: String? = null,
     //For distribute batch
     @field:NotNull
-    var storageId: Long,
+    var storageId: UUID,
     //For stock document
     @field:NotNull
-    var psdId: Long,
+    var psdId: UUID,
 
-    var patientId: Long? = null,
+    var patientId: UUID? = null,
 
     ) {
 
@@ -46,7 +47,7 @@ data class StockPresDetailItemRequest(
         )
     }
 
-    fun toStockDocumentPatient(psdDetailId: Long): StockDocumentPatient {
+    fun toStockDocumentPatient(psdDetailId: UUID): StockDocumentPatient {
         return StockDocumentPatient(
             pharmaId = this.pharmaId,
             requestQuantity = this.requestQuantity?.toLong(),

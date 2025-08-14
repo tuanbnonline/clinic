@@ -6,7 +6,6 @@ import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 import java.math.BigDecimal
 import java.time.LocalDate
-import java.time.LocalDateTime
 import java.util.*
 
 data class StockConsumptionRequest(
@@ -50,7 +49,7 @@ data class StockConsumptionItemRequest(
     var priceCost: Double,
     var totalCostValue: BigDecimal? = null,
 
-    val docReceiptId: Long,
+    val docReceiptId: UUID,
     val priceSell: BigDecimal? = null,
 
     ) {
