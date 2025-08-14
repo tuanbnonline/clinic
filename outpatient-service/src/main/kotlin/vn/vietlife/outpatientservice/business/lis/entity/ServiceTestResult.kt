@@ -24,7 +24,7 @@ abstract class ServiceTestResult(
     var serviceId: UUID? = null,
 
     @Enumerated(EnumType.STRING)
-    @Column(columnDefinition = "service_result_test_status")
+    @Column(columnDefinition = "hms.service_result_test_status")
     @Type(ServiceResultTestStatusEnumType::class)
     var status: ServiceResultTestStatus? = null,
 

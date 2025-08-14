@@ -34,7 +34,7 @@ class RegisterOrderEntity(
     var userOrder: UUID? = null,
 
     @Enumerated(EnumType.STRING)
-    @Column(columnDefinition = "register_order_status")
+    @Column(columnDefinition = "hms.register_order_status")
     @Type(RegisterOrderStatusEnumType::class)
     var status: RegisterOrderStatus? = null,
 

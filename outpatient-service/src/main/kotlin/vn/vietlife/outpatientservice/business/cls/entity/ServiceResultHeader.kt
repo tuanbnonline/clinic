@@ -41,7 +41,7 @@ class ServiceResultHeader(
     var description: String? = null,
 
     @Enumerated(EnumType.STRING)
-    @Column(columnDefinition = "cls_service_result_header_status")
+    @Column(columnDefinition = "hms.cls_service_result_header_status")
     @Type(ClsServiceResultHeaderStatusEnumType::class)
     var status: ClsServiceResultHeaderStatus? = null,
 

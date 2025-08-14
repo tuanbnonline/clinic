@@ -75,7 +75,7 @@ interface ExamPrescriptionRepository : JpaRepository<ExamPrescriptionEntity, UUI
                  LEFT JOIN hms.pharma_stock_document psd ON psd.id = pds.psd_id
         WHERE r.patient_id = :patientId
         and (coalesce(:storageId,null) is null or ep.storage_id = :storageId)
-        and ep.status = CAST(:status AS exam_prescription_status)
+        and ep.status = CAST(:status AS hms.exam_prescription_status)
         ORDER BY 
             split_part(ep.code, '.', 2)::int DESC,
             split_part(ep.code, '.', 3)::int DESC 
