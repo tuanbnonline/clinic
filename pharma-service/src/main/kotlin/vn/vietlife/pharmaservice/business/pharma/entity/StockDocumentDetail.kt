@@ -1,10 +1,8 @@
 package vn.vietlife.pharmaservice.business.pharma.entity
 
-import jakarta.persistence.Entity
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
+import jakarta.persistence.*
+import vn.vietlife.core.constant.Scope
+import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import vn.vietlife.pharmaservice.business.constant.StockDocumentDetailStatus
 import vn.vietlife.utils.audit.BaseEntity
 import java.math.BigDecimal
@@ -23,7 +21,7 @@ class StockDocumentDetail(
     var registerNumber: String? = null,
     var importNumber: String? = null,
     var unitId: UUID? = null,
-    var requestQuantity: Int? = null,
+    var requestQuantity: Long? = null,
     var quantity: Double? = null,
     var discountRate: Double? = null,
     var discountValue: BigDecimal? = null,
@@ -48,5 +46,70 @@ class StockDocumentDetail(
     var stockAmount: Double? = null,
     var reason: UUID? = null,
     var docReceiptId: UUID? = null,
-) : BaseEntity()
+) : BaseEntity() {
+    fun toStockDocumentPatient(
+        psdDetailId: UUID? = null,
+        scope: Scope? = null,
+        reasonDiscount: UUID? = null,
+        dosageFrequencyId: UUID? = null,
+        qtyPerDosage: Double? = null,
+        unitUse: UUID? = null,
+        duringDay: Long? = null,
+        totalQty: Double? = null,
+        routeId: UUID? = null,
+        guideUserText: String? = null,
+        note: String? = null,
+        patientId: UUID? = null,
+        medicalRecordId: UUID? = null,
+        registerId: UUID? = null,
+        examId: UUID? = null,
+        prescriptionId: UUID? = null,
+        doctorId: UUID? = null,
+        deptId: UUID? = null,
+        paymentStatus: UUID? = null,
+        amountPaid: BigDecimal? = null,
+        statusDocument: StockDocumentStatus? = null,
+    ): StockDocumentPatient {
+        return StockDocumentPatient(
+            id = this.id,
+            scope = scope,
+            psdDetailId = psdDetailId,
+            pharmaId = this.pharmaId,
+            batchNumber = this.batchNumber,
+            registerNumber = this.registerNumber,
+            importNumber = this.importNumber,
+            unitId = this.unitId,
+            requestQuantity = this.requestQuantity,
+            quantity = this.quantity,
+            priceTypeId = this.priceTypeId,
+            priceSell = this.priceSell,
+            pricePurchase = this.pricePurchase,
+            vatRate = this.vatRate,
+            vatValue = this.vatValue,
+            discountRate = this.discountRate,
+            discountValue = this.discountValue,
+            reasonDiscount = reasonDiscount,
+            totalPayment = this.totalPayment,
+            dosageFrequencyId = dosageFrequencyId,
+            qtyPerDosage = qtyPerDosage,
+            unitUse = unitUse,
+            duringDay = duringDay,
+            totalQty = totalQty,
+            routeId = routeId,
+            guideUserText = guideUserText,
+            note = note,
+            patientId = patientId,
+            medicalRecordId = medicalRecordId,
+            registerId = registerId,
+            examId = examId,
+            prescriptionId = prescriptionId,
+            doctorId = doctorId,
+            deptId = deptId,
+            paymentStatus = paymentStatus,
+            amountPaid = amountPaid,
+            statusDocument = statusDocument,
+            description = this.description,
+        )
+    }
+}
 

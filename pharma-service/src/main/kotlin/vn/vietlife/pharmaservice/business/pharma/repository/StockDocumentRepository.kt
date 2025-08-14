@@ -5,6 +5,9 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.core.constant.CategoryGroupCode
+import vn.vietlife.core.constant.StockDocPurpose
+import vn.vietlife.core.constant.pharma.StockDocumentStatus
+import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentPresDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockClearance.SearchStockClearanceRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockConsumption.SearchStockConsumptionRequest
@@ -14,6 +17,7 @@ import vn.vietlife.pharmaservice.business.pharma.dto.request.stockReturn.SearchS
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockSupplier.SearchStockSupplierRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockTransfer.SearchStockTransferRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocPurposeProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentPresPendingProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentProjection
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 import java.util.*
@@ -325,7 +329,7 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
         where sd.is_deleted = false
         and(coalesce(:#{#search.purposeId},null) is null or sd.purpose_id = :#{#search.purposeId} )
         and (coalesce(:#{#search.storageOutId},null) is null or sd.storage_out_id = :#{#search.storageOutId} )
-        and (coalesce(:#{#search.code},null) is null or lower(sd.code) like  lower( concat('%',:#{#search.code},'%')  )
+        and (coalesce(:#{#search.code},null) is null or lower(sd.code) like  concat('%',lower(:#{#search.code}),'%' ))
         and  (coalesce(:#{#search.fromDate},null) is null or sd.date >= :#{#search.fromDate} )
         and  (coalesce(:#{#search.toDate},null) is null or sd.date <= :#{#search.toDate} )
         and  (coalesce(:#{#search.status},null) is null or sd.status = cast(:#{#search.status} as stock_document_status ))
@@ -337,5 +341,98 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
         pageable: Pageable,
     ): Page<StockDocumentProjection>
 
+    @Query(
+        """
+        select psd.*, p.code as patientCode
+        from pharma_stock_document psd
+            left join his_patient p on psd.patient_id = p.id
+        where psd.id = :id
+        and psd.is_deleted = false and psd.is_active = true
+    """, nativeQuery = true
+    )
+    fun findPresByDocumentId(id: UUID): StockDocumentProjection
 
+    @Query(
+        """
+        select 
+               psd.id         as stockDocumentId,
+               null              as registerCode,
+               psd.code          as presCode,
+               p.code            as patientCode,
+               p.full_name       as patientName,
+               p.gender          as gender,
+               p.date_of_birth   as patientDob,
+               p.full_address         as patientAdd,
+               psd.created_at    as createdAt,
+               psd.approver_name as approverName
+        from pharma_stock_document psd
+             left join his_patient p on psd.customer_id = p.id
+        where psd.status = cast(:stockDocumentStatus as stock_document_status) and psd.is_deleted = false and psd.is_active=true
+        and(coalesce(:#{#search.purposeId},null) is null or sd.purpose_id = :#{#search.purposeId} )
+        and (coalesce(:#{#search.presCode},null) is null or lower(psd.code) like concat('%',lower(:#{#search.presCode}),'%'))
+        and (coalesce(:#{#search.registerCode},null) is null)
+        and (coalesce(:#{#search.patientName},null) is null or lower(p.full_name) like concat('%',lower(:#{#search.patientName}),'%'))
+    """, nativeQuery = true
+    )
+    fun searchPending(
+        search: SearchStockDocumentPresDTO,
+        pageable: Pageable,
+        stockDocumentStatus: StockDocumentStatus = StockDocumentStatus.WAITING_EXPORT,
+    ): Page<StockDocumentPresPendingProjection>
+
+
+    @Query(
+        """
+        select 
+               psd.id         as stockDocumentId,
+               'RETAIL'          as presType,
+               null              as registerCode,
+               psd.code          as presCode,
+               p.code            as patientCode,
+               p.full_name       as patientName,
+               p.gender          as gender,
+               p.date_of_birth   as patientDob,
+               p.full_address         as patientAdd,
+               psd.created_at    as createdAt,
+               psd.approver_name as approverName
+        from pharma_stock_document psd
+             left join his_patient p on psd.customer_id = p.id
+        where psd.status = cast(:stockDocumentStatus as stock_document_status) and psd.is_deleted = false and psd.is_active=true
+        and (coalesce(:#{#search.presCode},null) is null or lower(psd.code) like concat('%',lower(:#{#search.presCode}),'%'))
+        and (coalesce(:#{#search.registerCode},null) is null)
+        and (coalesce(:#{#search.patientName},null) is null or lower(p.full_name) like concat('%',lower(:#{#search.patientName}),'%'))
+    """, nativeQuery = true
+    )
+    fun searchDispense(
+        search: SearchStockDocumentPresDTO,
+        pageable: Pageable,
+        stockDocumentStatus: StockDocumentStatus = StockDocumentStatus.WAITING_EXPORT,
+    ): Page<StockDocumentPresPendingProjection>
+
+    @Query(
+        """
+        select 
+               psd.id         as stockDocumentId,
+               null              as registerCode,
+               psd.code          as presCode,
+               p.code            as patientCode,
+               p.full_name       as patientName,
+               p.gender          as gender,
+               p.date_of_birth   as patientDob,
+               p.full_address         as patientAdd,
+               psd.created_at    as createdAt,
+               psd.approver_name as approverName
+        from pharma_stock_document psd
+             left join his_patient p on psd.customer_id = p.id
+        where psd.status = cast(:stockDocumentStatus as stock_document_status)  and psd.is_deleted = false and psd.is_active=true
+        and (coalesce(:#{#search.presCode},null) is null or lower(psd.code) like concat('%',lower(:#{#search.presCode}),'%'))
+        and (coalesce(:#{#search.registerCode},null) is null)
+        and (coalesce(:#{#search.patientName},null) is null or lower(p.full_name) like concat('%',lower(:#{#search.patientName}),'%'))
+    """, nativeQuery = true
+    )
+    fun searchDeclined(
+        search: SearchStockDocumentPresDTO,
+        pageable: Pageable,
+        retailCode: StockDocPurpose = StockDocPurpose.XBLNT,
+    ): Page<StockDocumentPresPendingProjection>
 }
