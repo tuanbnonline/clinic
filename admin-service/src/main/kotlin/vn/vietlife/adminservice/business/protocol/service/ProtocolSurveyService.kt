@@ -5,14 +5,15 @@ import vn.vietlife.adminservice.business.protocol.dto.request.ProtocolConfigSurv
 import vn.vietlife.adminservice.business.protocol.entity.ProtocolSurvey
 import vn.vietlife.adminservice.business.protocol.repository.ProtocolSurveyRepository
 import java.time.LocalDateTime
+import java.util.*
 
 @Service
 class ProtocolSurveyService(
     private val protocolSurveyRepository: ProtocolSurveyRepository,
 ) {
     fun saveConfigQuestion(
-        protocolId: Long,
-        surveyId: Long,
+        protocolId: UUID,
+        surveyId: UUID,
         protocolConfigSurveyQuestions: List<ProtocolConfigSurveyQuestionDTO>
     ) {
         val mapConfQuestion = protocolConfigSurveyQuestions.map {
@@ -29,6 +30,6 @@ class ProtocolSurveyService(
         protocolSurveyRepository.saveAll(mapConfQuestion)
     }
 
-    fun getByProtocolSurvey(protocolId: Long) =
+    fun getByProtocolSurvey(protocolId: UUID) =
         protocolSurveyRepository.findByProtocolIdAndIsDeletedFalse(protocolId)
 }

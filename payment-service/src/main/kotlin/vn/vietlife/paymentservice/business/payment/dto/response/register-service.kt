@@ -1,9 +1,10 @@
 package vn.vietlife.paymentservice.business.payment.dto.response
 
 import java.math.BigDecimal
+import java.util.*
 
 interface RegisterServiceResponse {
-    val serviceId: Long?
+    val serviceId: UUID?
     val serviceName: String?
     val priceType: String?
     val combo: Boolean?
@@ -14,10 +15,10 @@ interface RegisterServiceResponse {
     val costAfter: BigDecimal?
     val status: Long?
     val feeStatus: Long?
-    val registerId: Long?
-    val patientId: Long?
+    val registerId: UUID?
+    val patientId: UUID?
     val registerCode: String?
-    val registerType: Long?
+    val registerType: UUID?
     val feeAdvance: BigDecimal?
-    val comboId: Long?
+    val comboId: UUID?
 }

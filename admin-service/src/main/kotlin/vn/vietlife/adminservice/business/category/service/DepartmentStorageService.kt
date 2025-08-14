@@ -5,6 +5,7 @@ import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.adminservice.business.category.dto.request.DepartmentStorageRequest
 import vn.vietlife.adminservice.business.category.repository.DepartmentStorageRepository
 import vn.vietlife.core.constant.DepartmentStorageType
+import java.util.*
 
 @Service
 class DepartmentStorageService(
@@ -31,6 +32,6 @@ class DepartmentStorageService(
         })
     }
 
-    fun getDepartmentStorages(siteId: Long, departmentId: Long, type: DepartmentStorageType) =
+    fun getDepartmentStorages(siteId: UUID, departmentId: UUID, type: DepartmentStorageType) =
         departmentStorageRepository.findBySiteIdAndDepartmentIdAndType(siteId, departmentId, type)
 }

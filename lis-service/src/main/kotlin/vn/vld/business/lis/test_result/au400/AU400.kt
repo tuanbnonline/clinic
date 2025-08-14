@@ -3,10 +3,14 @@ package vn.vld.business.lis.test_result.au400
 import vn.vld.business.lis.test_result.LabTestInquiry
 import vn.vld.business.lis.test_result.LabTestParameterResult
 import vn.vld.business.lis.test_result.LabTestResult
-import vn.vld.business.lis.test_result.au400.text.*
+import vn.vld.business.lis.test_result.au400.text.Classification
 import vn.vld.business.lis.test_result.au400.text.Classification.*
+import vn.vld.business.lis.test_result.au400.text.NormalSampleTestText
+import vn.vld.business.lis.test_result.au400.text.RerunSampleTestText
+import vn.vld.business.lis.test_result.au400.text.TRIInquiryParser
+import vn.vld.business.lis.test_result.au400.text.TestResultParser
+import java.util.*
 import java.util.concurrent.ConcurrentHashMap
-import kotlin.toString
 
 class AU400(
     val processTestResult: (LabTestResult) -> Unit,
@@ -14,12 +18,12 @@ class AU400(
 ) {
     private val testResultParser = TestResultParser()
     private val triInquiryParser = TRIInquiryParser()
-    private val labTextMap = ConcurrentHashMap<Long, StringBuilder>()
+    private val labTextMap = ConcurrentHashMap<UUID, StringBuilder>()
     private val regex = Regex("\u0002\u0002(.*?)\u0003\u0003")
     private val lock = Any()
 
     fun appendText(
-        labAnalyzerId: Long,
+        labAnalyzerId: UUID,
         rawText: String
     ): String? {
         val instrumentBuilder = labTextMap.computeIfAbsent(labAnalyzerId) { StringBuilder() }
@@ -44,7 +48,7 @@ class AU400(
     }
 
     fun process(
-        labAnalyzerId: Long,
+        labAnalyzerId: UUID,
         rawText: String,
     ): String {
         val classification = Classification.parse(rawText)

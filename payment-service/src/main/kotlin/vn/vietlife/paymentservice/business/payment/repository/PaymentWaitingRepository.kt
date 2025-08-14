@@ -11,14 +11,15 @@ import vn.vietlife.paymentservice.business.payment.dto.response.PatientInforResp
 import vn.vietlife.paymentservice.business.payment.dto.response.PaymentWaitingResponse
 import vn.vietlife.paymentservice.business.payment.dto.response.RegisterServiceResponse
 import vn.vietlife.paymentservice.business.payment.entity.Fee
+import java.util.*
 
 @Repository
-interface PaymentWaitingRepository : JpaRepository<Fee, Long> {
+interface PaymentWaitingRepository : JpaRepository<Fee, UUID> {
 
     @Query(
         value = """
        WITH all_data AS (
-    -- Dữ liệu từ his_register
+    -- Dữ liệu từ register
     SELECT hr.code           AS registerCode,
            hp.code           AS customerCode,
            hp.id             AS patientId,
@@ -29,11 +30,11 @@ interface PaymentWaitingRepository : JpaRepository<Fee, Long> {
            rs.sum_pay        AS amountWaiting,
            hr.register_date  AS receptionDate,
            'Thu phí dịch vụ' AS revenueType
-    FROM hms.his_patient hp
-             LEFT JOIN hms.his_register hr ON hp.id = hr.patient_id
+    FROM hms.patient hp
+             LEFT JOIN hms.register hr ON hp.id = hr.patient_id
              LEFT JOIN (SELECT hrs.register_id,
                                SUM(hrs.price * hrs.quantity) AS sum_pay
-                        FROM hms.his_register_service hrs
+                        FROM hms.register_service hrs
                         WHERE hrs.is_deleted = FALSE
                           AND (hrs.fee_status IS NULL OR hrs.fee_status = 0)
                           AND (hrs.status IS NULL OR hrs.status = 0 OR hrs.status = 1)
@@ -62,7 +63,7 @@ interface PaymentWaitingRepository : JpaRepository<Fee, Long> {
                     ELSE rs.price * rs.quantity
                 END
             )
-            FROM hms.his_register_service rs
+            FROM hms.register_service rs
             WHERE rs.combo_id = cc.id
               AND rs.register_id = hr.id
               AND rs.is_deleted = FALSE
@@ -72,11 +73,11 @@ interface PaymentWaitingRepository : JpaRepository<Fee, Long> {
     CASE WHEN cc.payment_status = 0 THEN NULL ELSE hr.register_date END AS receptionDate,
     'Thu gói'                                                         AS revenueType
 
-FROM hms.his_patient hp
+FROM hms.patient hp
 JOIN hms.service_combo_customer cc ON cc.customer_id = hp.id
 
 -- Chỉ join nếu đã phát sinh hồ sơ
-LEFT JOIN hms.his_register hr ON hr.patient_id = hp.id
+LEFT JOIN hms.register hr ON hr.patient_id = hp.id
     AND hr.is_deleted = FALSE
     AND hr.is_active = TRUE
 
@@ -91,8 +92,8 @@ WHERE hp.is_deleted = FALSE
         cc.payment_status = 2
         AND EXISTS (
             SELECT 1
-            FROM hms.his_register r
-            JOIN hms.his_register_service rs ON rs.register_id = r.id
+            FROM hms.register r
+            JOIN hms.register_service rs ON rs.register_id = r.id
             WHERE r.patient_id = hp.id
               AND r.is_deleted = FALSE
               AND r.is_active = TRUE
@@ -121,7 +122,7 @@ FROM all_data
     """,
         countQuery = """
        WITH all_data AS (
-           -- Dữ liệu từ his_register
+           -- Dữ liệu từ register
            SELECT hr.code           AS registerCode,
                   hp.code           AS customerCode,
                   hp.id             AS patientId,
@@ -132,12 +133,12 @@ FROM all_data
                   rs.sum_pay        AS amountWaiting,
                   hr.register_date  AS receptionDate,
                   'thu phí dịch vụ' AS revenueType
-           FROM hms.his_patient hp
-                    LEFT JOIN hms.his_register hr ON hp.id = hr.patient_id
+           FROM hms.patient hp
+                    LEFT JOIN hms.register hr ON hp.id = hr.patient_id
                     LEFT JOIN (
                         SELECT hrs.register_id,
                                SUM(hrs.price * hrs.quantity) AS sum_pay
-                        FROM hms.his_register_service hrs
+                        FROM hms.register_service hrs
                         WHERE hrs.is_deleted = FALSE
                           AND (hrs.fee_status IS NULL OR hrs.fee_status = 0)
                           AND (hrs.status IS NULL OR hrs.status = 0 OR hrs.status = 1)
@@ -167,7 +168,7 @@ FROM all_data
                     ELSE rs.price * rs.quantity
                 END
             )
-            FROM hms.his_register_service rs
+            FROM hms.register_service rs
             WHERE rs.combo_id = cc.id
               AND rs.register_id = hr.id
               AND rs.is_deleted = FALSE
@@ -177,11 +178,11 @@ FROM all_data
     CASE WHEN cc.payment_status = 0 THEN NULL ELSE hr.register_date END AS receptionDate,
     'Thu gói'                                                         AS revenueType
 
-FROM hms.his_patient hp
+FROM hms.patient hp
 JOIN hms.service_combo_customer cc ON cc.customer_id = hp.id
 
 -- Chỉ join nếu đã phát sinh hồ sơ
-LEFT JOIN hms.his_register hr ON hr.patient_id = hp.id
+LEFT JOIN hms.register hr ON hr.patient_id = hp.id
     AND hr.is_deleted = FALSE
     AND hr.is_active = TRUE
 
@@ -196,8 +197,8 @@ WHERE hp.is_deleted = FALSE
         cc.payment_status = 2
         AND EXISTS (
             SELECT 1
-            FROM hms.his_register r
-            JOIN hms.his_register_service rs ON rs.register_id = r.id
+            FROM hms.register r
+            JOIN hms.register_service rs ON rs.register_id = r.id
             WHERE r.patient_id = hp.id
               AND r.is_deleted = FALSE
               AND r.is_active = TRUE
@@ -239,19 +240,19 @@ WHERE hp.is_deleted = FALSE
                 hr.code         AS registerCode,
                 hr.register_date         AS registerDate,
                 hr.register_date         AS registerDate
-            FROM hms.his_patient hp 
-            LEFT JOIN hms.his_register hr ON hr.patient_id = hp.id
+            FROM hms.patient hp 
+            LEFT JOIN hms.register hr ON hr.patient_id = hp.id
             WHERE hp.id = :patientId
             AND (coalesce(:#{#registerId}, null) IS NULL OR hr.id = :#{#registerId})
     """, nativeQuery = true
     )
-    fun findInforPatient(patientId: Long?, registerId: Long?): PatientInforResponse
+    fun findInforPatient(patientId: UUID?, registerId: UUID?): PatientInforResponse
 
 
     @Query(
         """
         SELECT
-    -- LIỆT KÊ TƯỜNG MINH TẤT CẢ CÁC CỘT TỪ his_register_service VỚI ALIAS KHỚP DTO
+    -- LIỆT KÊ TƯỜNG MINH TẤT CẢ CÁC CỘT TỪ register_service VỚI ALIAS KHỚP DTO
     hrs.id              AS id,
     hrs.site_id         AS siteId,
     hrs.reg_num         AS regNum,
@@ -281,12 +282,12 @@ WHERE hp.is_deleted = FALSE
     hrs.dept_service    AS deptService,
     hrs.user_service    AS userService,
     hrs.fee_id          AS feeId
-FROM hms.his_register_service hrs
+FROM hms.register_service hrs
 LEFT JOIN
      system.sys_service ss ON hrs.service_id = ss.id
 WHERE hrs.patient_id = :patientId
     """, nativeQuery = true
     )
-    fun getLstRegisterServiceByPatientId(patientId: Long): List<RegisterServiceResponse>
+    fun getLstRegisterServiceByPatientId(patientId: UUID): List<RegisterServiceResponse>
 
 }

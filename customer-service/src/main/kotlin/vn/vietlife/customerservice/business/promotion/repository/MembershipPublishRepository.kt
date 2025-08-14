@@ -5,8 +5,9 @@ import org.springframework.data.jpa.repository.Query
 import vn.vietlife.customerservice.business.promotion.dto.request.MembershipCardPublishRequest
 import vn.vietlife.customerservice.business.promotion.dto.response.MembershipCardPublishProjection
 import vn.vietlife.customerservice.business.promotion.entity.MembershipPublish
+import java.util.*
 
-interface MembershipPublishRepository : JpaRepository<MembershipPublish, Long> {
+interface MembershipPublishRepository : JpaRepository<MembershipPublish, UUID> {
 
     @Query(
         """
@@ -24,6 +25,6 @@ interface MembershipPublishRepository : JpaRepository<MembershipPublish, Long> {
         where mp.membership_id = :membershipId
     """, nativeQuery = true
     )
-    fun findAllByMembershipCardId(membershipId: Long): MutableList<MembershipCardPublishProjection>
+    fun findAllByMembershipCardId(membershipId: UUID): MutableList<MembershipCardPublishProjection>
 
 }

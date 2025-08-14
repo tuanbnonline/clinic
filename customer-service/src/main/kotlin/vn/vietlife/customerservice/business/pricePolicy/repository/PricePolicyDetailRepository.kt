@@ -7,8 +7,9 @@ import org.springframework.data.jpa.repository.Query
 import vn.vietlife.customerservice.business.pricePolicy.dto.request.SearchPricePolicyDetailRequest
 import vn.vietlife.customerservice.business.pricePolicy.dto.response.PricePolicyDetailProjection
 import vn.vietlife.customerservice.business.pricePolicy.entity.PricePolicyDetail
+import java.util.*
 
-interface PricePolicyDetailRepository : JpaRepository<PricePolicyDetail, Long> {
+interface PricePolicyDetailRepository : JpaRepository<PricePolicyDetail, UUID> {
 
     @Query(
         """

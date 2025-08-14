@@ -5,6 +5,7 @@ import vn.vietlife.customerservice.business.promotion.dto.projection.VoucherServ
 import vn.vietlife.customerservice.business.promotion.dto.request.VoucherServiceRequest
 import vn.vietlife.customerservice.business.promotion.entity.VoucherServices
 import vn.vietlife.customerservice.business.promotion.repository.VoucherServicesRepository
+import java.util.*
 
 @Service
 class VoucherServicesService(
@@ -19,7 +20,7 @@ class VoucherServicesService(
     }
 
     fun saveAllVoucherServicesWithVoucherCode(
-        voucherId: Long,
+        voucherId: UUID,
         entities: List<VoucherServiceRequest>
     ): MutableList<VoucherServices> {
         return entities.map {
@@ -32,11 +33,11 @@ class VoucherServicesService(
         }
     }
 
-    fun deleteAllVoucherServicesByVoucherCode(voucherId: Long) {
+    fun deleteAllVoucherServicesByVoucherCode(voucherId: UUID) {
         return repository.deleteAllByVoucherId(voucherId)
     }
 
-    fun getAllDetailByVoucherId(voucherId: Long): List<VoucherServicesProjection> {
+    fun getAllDetailByVoucherId(voucherId: UUID): List<VoucherServicesProjection> {
         return repository.findAllByVoucherIdDetail(voucherId)
     }
 }

@@ -1,13 +1,14 @@
 package vn.vietlife.paymentservice.business.payment.dto.request
 
 import java.time.LocalDate
+import java.util.*
 
 data class PaymentWaitingRequestDTO(
-    var customerCode: String? = null,
-    var registerCode: String? = null,
-    var customerName: String? = null,
-    var acceptFromDate: LocalDate? = null,
-    var acceptToDate: LocalDate? = null,
-    var revenueType: String? = null,
-    var requestType: Long? = null,
+    val customerCode: String?,
+    val registerCode: String?,
+    val customerName: String?,
+    val acceptFromDate: LocalDate? = null,
+    val acceptToDate: LocalDate? = null,
+    val revenueType: String?,
+    val requestType: UUID?,
 )

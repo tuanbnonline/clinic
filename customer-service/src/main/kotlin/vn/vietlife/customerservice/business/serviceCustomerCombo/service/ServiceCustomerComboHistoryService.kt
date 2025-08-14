@@ -5,6 +5,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.projection.ServiceCustomerComboHistoryProjection
 import vn.vietlife.customerservice.business.serviceCustomerCombo.repository.ServiceCustomerComboHistoryRepository
+import java.util.*
 
 @Service
 class ServiceCustomerComboHistoryService(
@@ -12,8 +13,8 @@ class ServiceCustomerComboHistoryService(
 ) {
 
     fun getByServiceCustomerComboIdAndServiceId(
-        serviceComboCustomerId: Long,
-        serviceId: Long,
+        serviceComboCustomerId: UUID,
+        serviceId: UUID,
         pageable: Pageable
     ): Page<ServiceCustomerComboHistoryProjection> {
         return repository.findAllByServiceComboCustomerId(serviceComboCustomerId, serviceId, pageable)

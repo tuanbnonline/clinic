@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.customerservice.business.serviceCustomerCombo.service.ServiceCustomerComboDetailService
 import vn.vietlife.customerservice.constant.ENDPOINT_PREFIX
 import vn.vietlife.utils.payload.BaseResponse
+import java.util.*
 
 @RestController
 @RequestMapping("$ENDPOINT_PREFIX/service-customer-combo-details")
@@ -16,7 +17,7 @@ class ServiceCustomerComboDetailController(
 ) {
     @GetMapping
     fun searchByServiceCustomerComboId(
-        @RequestParam serviceCustomerComboId: Long,
+        @RequestParam serviceCustomerComboId: UUID,
         pageable: Pageable
     ): BaseResponse {
         return BaseResponse(service.getByServiceCustomerComboId(serviceCustomerComboId, pageable))

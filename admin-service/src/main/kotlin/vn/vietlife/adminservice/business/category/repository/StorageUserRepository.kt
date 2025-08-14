@@ -9,19 +9,20 @@ import vn.vietlife.adminservice.business.category.dto.response.StorageUserProjec
 import vn.vietlife.adminservice.business.category.entity.StorageUser
 import vn.vietlife.adminservice.constant.StorageRole
 import vn.vietlife.core.constant.user.UserStatus
+import java.util.*
 
-interface StorageUserRepository : JpaRepository<StorageUser, Long> {
+interface StorageUserRepository : JpaRepository<StorageUser, UUID> {
     fun findByIdAndIsActiveAndIsDeleted(
-        id: Long,
+        id: UUID,
         isActive: Boolean = true,
         isDeleted: Boolean = false
     ): StorageUser?
 
     fun findAllByIdInAndIsActiveAndIsDeleted(
-        id: Collection<Long>, isActive: Boolean = true, isDeleted: Boolean = false
+        id: Collection<UUID>, isActive: Boolean = true, isDeleted: Boolean = false
     ): MutableList<StorageUser>
 
-    fun findAllByStorageId(storageId: Long): MutableList<StorageUser>
+    fun findAllByStorageId(storageId: UUID): MutableList<StorageUser>
 
     @Query(
         """
@@ -53,9 +54,9 @@ interface StorageUserRepository : JpaRepository<StorageUser, Long> {
     ): Page<StorageUserProjection>
 
 
-    fun existsByUserIdAndStorageIdAndIsActive(userId: Long, storageId: Long, isActive: Boolean = true): Boolean
+    fun existsByUserIdAndStorageIdAndIsActive(userId: UUID, storageId: UUID, isActive: Boolean = true): Boolean
     fun existsByStorageIdAndStorageRoleAndIsActiveAndIsDeleted(
-        storageId: Long,
+        storageId: UUID,
         storageRole: StorageRole,
         isActive: Boolean = true,
         isDeleted: Boolean = false

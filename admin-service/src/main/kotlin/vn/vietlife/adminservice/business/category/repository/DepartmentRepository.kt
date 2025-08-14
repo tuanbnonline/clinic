@@ -7,6 +7,7 @@ import org.springframework.stereotype.Repository
 import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.response.DepartmentDTO
 import vn.vietlife.adminservice.business.category.entity.Department
+import java.util.*
 
 @Repository
 interface DepartmentRepository : ICategoryHasCodeRepository<Department> {
@@ -43,7 +44,7 @@ interface DepartmentRepository : ICategoryHasCodeRepository<Department> {
         where d.siteId = :siteId and d.isDeleted = false and d.isActive = true
     """
     )
-    fun findBySite(siteId: Long): List<DepartmentDTO>
+    fun findBySite(siteId: UUID): List<DepartmentDTO>
 
     @Query(
         """
@@ -59,5 +60,5 @@ interface DepartmentRepository : ICategoryHasCodeRepository<Department> {
         where d.parentId = :parentId and d.isDeleted = false and d.isActive = true
     """
     )
-    fun findByParent(parentId: Long): List<DepartmentDTO>
+    fun findByParent(parentId: UUID): List<DepartmentDTO>
 }

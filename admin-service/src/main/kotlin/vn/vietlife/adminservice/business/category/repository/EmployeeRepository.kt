@@ -12,6 +12,7 @@ import vn.vietlife.adminservice.business.category.dto.response.EmployeeProjectio
 import vn.vietlife.adminservice.business.category.entity.Employee
 import vn.vietlife.core.constant.FixedCategoryCode
 import vn.vietlife.core.constant.user.UserStatus
+import java.util.*
 
 @Repository
 interface EmployeeRepository : ICategoryHasCodeRepository<Employee> {
@@ -71,7 +72,7 @@ interface EmployeeRepository : ICategoryHasCodeRepository<Employee> {
         WHERE e.isDeleted = false AND e.id = :employeeId
     """
     )
-    fun findByEmployeeId(employeeId: Long): EmployeeDTO?
+    fun findByEmployeeId(employeeId: UUID): EmployeeDTO?
 
     @Query(
         """

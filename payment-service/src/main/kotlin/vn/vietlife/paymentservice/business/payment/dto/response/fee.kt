@@ -4,18 +4,19 @@ import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
+import java.util.*
 import java.util.Collections.emptyList
 
 interface FeeResponse {
-    val feeId: Long?
+    val feeId: UUID?
     val feeNumber: String?
 }
 
 interface FeeDetailResponse {
-    val feeDetailId: Long?
-    val feeId: Long?
+    val feeDetailId: UUID?
+    val feeId: UUID?
     val serviceName: String?
-    val serviceId: Long?
+    val serviceId: UUID?
     val intoMoney: BigDecimal?
 }
 
@@ -24,7 +25,7 @@ interface FeeResponseSearchDataModel {
     val registerCode: String?
     val customerName: String?
     val yearOfBirth: String?
-    val patientId: Long?
+    val patientId: UUID?
     val transactionDate: LocalDate?
     val transactionType: String?
     val amount: BigDecimal?
@@ -37,43 +38,43 @@ interface RegisterCompletePaymentSearchDataModel {
     val registerCode: String?
     val customerName: String?
     val yearOfBirth: String?
-    val gender: Long?
+    val gender: UUID?
     val feePaymentTotal: BigDecimal?
     val feeDate: LocalDate?
-    val feeType: Long?
+    val feeType: UUID?
     val feeStatus: Long?
-    val feeEmp: Long?
+    val feeEmp: UUID?
 }
 
 interface PaymentHistoriesProjection {
-    fun getId(): Long?
-    fun getSiteId(): Long?
+    fun getId(): UUID?
+    fun getSiteId(): UUID?
     fun getIsActive(): Boolean?
     fun getIsDeleted(): Boolean?
 
     fun getFeeType(): Short?
     fun getFeeNumber(): String?
-    fun getPid(): Long?
-    fun getRegisterId(): Long?
+    fun getPid(): UUID?
+    fun getRegisterId(): UUID?
     fun getRegisterNum(): String?
-    fun getRegisterType(): Long?
+    fun getRegisterType(): UUID?
     fun getFeeDate(): LocalDate?
     fun getFeeTime(): LocalDateTime?
-    fun getFeeDept(): Long?
-    fun getFeeEmp(): Long?
+    fun getFeeDept(): UUID?
+    fun getFeeEmp(): UUID?
     fun getFeeRefundDate(): LocalDate?
     fun getFeeRefundTime(): LocalDateTime?
-    fun getFeeRefundEmp(): Long?
+    fun getFeeRefundEmp(): UUID?
     fun getFeeRefund(): BigDecimal?
     fun getFeePaymentDate(): LocalDate?
     fun getFeePaymentTime(): LocalDateTime?
-    fun getFeePaymentDept(): Long?
-    fun getFeePaymentEmp(): Long?
+    fun getFeePaymentDept(): UUID?
+    fun getFeePaymentEmp(): UUID?
     fun getFeePaymentTotal(): BigDecimal?
     fun getFeePaymentVAT(): BigDecimal?
     fun getFeePayment(): BigDecimal?
-    fun getFeePaymentMethodId(): Long?
-    fun getFeePaymentCurrency(): Long?
+    fun getFeePaymentMethodId(): UUID?
+    fun getFeePaymentCurrency(): UUID?
     fun getFeePaymentExcRate(): BigDecimal?
     fun getFeeStatus(): Int?
     fun getIsCancel(): Boolean?
@@ -81,58 +82,58 @@ interface PaymentHistoriesProjection {
     fun getFeeIdx(): Long?
     fun getIsVAT(): Boolean
     fun getVatSeries(): String?
-    fun getVatNumber(): Long?
-    fun getVatTax(): Long?
+    fun getVatNumber(): String?
+    fun getVatTax(): String?
     fun getVatName(): String?
     fun getVatAddress(): String?
     fun getVatDate(): LocalDate?
     fun getVatTime(): LocalDateTime?
-    fun getVatEmp(): Long?
-    fun getRegisterTypeId(): Long?
+    fun getVatEmp(): UUID?
+    fun getRegisterTypeId(): UUID?
     fun getFeeRefDocument(): String?
-    fun getCustomerCardId(): Long?
-    fun getVoucherId(): Long?
-    fun getFeeDiscountId(): Long?
+    fun getCustomerCardId(): UUID?
+    fun getVoucherId(): UUID?
+    fun getFeeDiscountId(): UUID?
     fun getFeeDiscount(): BigDecimal?
     fun getIsInsurance(): Boolean
     fun getFeeInsPayment(): BigDecimal?
     fun getFeeVnInsPay(): BigDecimal?
     fun getFeeCash(): BigDecimal?
     fun getOutstandingAmount(): BigDecimal?
-    fun getShiftId(): Long?
+    fun getShiftId(): UUID?
     fun getIsMembercard(): Boolean?
     fun getIsVoucher(): Boolean?
     fun getDescription(): String?
 }
 
 interface PaymentDetailHistoriesProject {
-    fun getId(): Long?
-    fun getSiteId(): Long?
+    fun getId(): UUID?
+    fun getSiteId(): UUID?
     fun getIsActive(): Boolean?
     fun getIsDeleted(): Boolean?
 
     //For fee
-    fun getFeeId(): Long?
+    fun getFeeId(): UUID?
     fun getFeeNumber(): String?
     fun getFeePaymentDate(): LocalDate?
     fun getFeePaymentTime(): LocalTime?
     fun getFeePayment(): BigDecimal?
     fun getFeeType(): Short?
-    fun getVatNumber(): Long?
+    fun getVatNumber(): String?
 
     //
-    fun getDeptOrderId(): Long?
-    fun getEmpOrderId(): Long?
+    fun getDeptOrderId(): UUID?
+    fun getEmpOrderId(): UUID?
     fun getRegisterOrderNumber(): String?
-    fun getFeeItemId(): Long?
+    fun getFeeItemId(): UUID?
     fun getFeeItemName(): String?
     fun getIsCombo(): Boolean
-    fun getComboId(): Long?
-    fun getFeeItemPriceType(): Long?
-    fun getFeeCurrencyId(): Long?
+    fun getComboId(): UUID?
+    fun getFeeItemPriceType(): UUID?
+    fun getFeeCurrencyId(): UUID?
     fun getFeeCurrencyExcRate(): BigDecimal?
     fun getQuantity(): Int?
-    fun getPaymentContent(): Long?
+    fun getPaymentContent(): String?
     fun getFeePriceBase(): BigDecimal?
     fun getFeePriceSub(): BigDecimal?
     fun getFeePriceSubCash(): BigDecimal?
@@ -145,25 +146,25 @@ interface PaymentDetailHistoriesProject {
     fun getFeePaid(): BigDecimal?
     fun getFeeOutstandingAmount(): BigDecimal?
     fun getFeeStatus(): Int?
-    fun getFeeRefDoc(): Long?
+    fun getFeeRefDoc(): UUID?
     fun getUsageStatus(): Int?
     fun getSiteName(): String?
     fun getEmpOrderName(): String?
 }
 
 interface RegisterResponse {
-    var id: Long?
-    var siteId: Long?
+    var id: UUID?
+    var siteId: UUID?
     var code: String?
-    var patientId: Long?
-    var registerType: Long?
-    var requestType: Long?
+    var patientId: UUID?
+    var registerType: UUID?
+    var requestType: UUID?
 }
 
 interface FeeDiscountRes {
     var discountNo: String?
     var discountReason: Int?
-    var discountRef: Long?
+    var discountRef: UUID?
     var discountRefNo: String?
 
 }

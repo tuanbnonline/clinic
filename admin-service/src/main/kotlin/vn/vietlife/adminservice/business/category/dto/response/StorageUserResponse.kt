@@ -4,12 +4,13 @@ import vn.vietlife.adminservice.business.category.entity.Employee
 import vn.vietlife.adminservice.business.category.entity.Storage
 import vn.vietlife.adminservice.business.category.entity.StorageUser
 import vn.vietlife.adminservice.constant.StorageRole
+import java.util.*
 
 data class StorageUserResponse(
-    var id: Long? = null,
-    var storageId: Long? = null,
+    var id: UUID? = null,
+    var storageId: UUID? = null,
     var storageName: String? = null,
-    var userId: Long? = null,
+    var userId: UUID? = null,
     var userName: String? = null,
     var storageRole: StorageRole? = null,
     var isActive: Boolean? = true,
@@ -28,12 +29,12 @@ data class StorageUserResponse(
 }
 
 interface StorageUserProjection {
-    fun getId(): Long?
-    fun getStorageId(): Long?
+    fun getId(): UUID?
+    fun getStorageId(): UUID?
     fun getStorageName(): String?
-    fun getUserId(): Long?
+    fun getUserId(): UUID?
     fun getUserName(): String?
-    fun getEmployeeId(): Long?
+    fun getEmployeeId(): UUID?
     fun getEmployeeName(): String?
     fun getStorageRole(): Short?
 }

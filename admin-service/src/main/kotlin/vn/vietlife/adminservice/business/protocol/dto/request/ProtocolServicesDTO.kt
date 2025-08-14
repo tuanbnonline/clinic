@@ -1,6 +1,8 @@
 package vn.vietlife.adminservice.business.protocol.dto.request
 
+import java.util.*
+
 data class ProtocolServicesDTO(
-    var speciality: Long,
-    var serviceId: Long,
+    var speciality: UUID,
+    var serviceId: UUID,
 )

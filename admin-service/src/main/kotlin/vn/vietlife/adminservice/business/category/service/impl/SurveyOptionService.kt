@@ -8,6 +8,7 @@ import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.entity.SurveyOption
 import vn.vietlife.adminservice.business.category.repository.SurveyOptionRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
+import java.util.*
 
 @Service
 class SurveyOptionService(
@@ -18,7 +19,7 @@ class SurveyOptionService(
     override val categoryType: CategoryType
         get() = CategoryType.SURVEY_OPTION
 
-    fun saveOptions(questionId: Long, options: List<SurveyOptionRequestDTO>?): List<SurveyOption>? {
+    fun saveOptions(questionId: UUID, options: List<SurveyOptionRequestDTO>?): List<SurveyOption>? {
         repository.deleteByQuestionId(questionId)
         return options?.map {
             SurveyOption(
@@ -33,7 +34,7 @@ class SurveyOptionService(
         }
     }
 
-    fun getOptions(questionId: Long): List<SurveyOptionResponseDTO>? {
+    fun getOptions(questionId: UUID): List<SurveyOptionResponseDTO>? {
         return repository.findByQuestionIdAndIsActiveTrueAndIsDeletedFalseOrderByOrderNumAsc(questionId)
     }
 

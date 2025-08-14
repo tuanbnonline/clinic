@@ -7,6 +7,7 @@ import vn.vietlife.pharmaservice.business.pharma.dto.response.StockDocumentPatie
 import vn.vietlife.pharmaservice.business.pharma.entity.StorageStockBookingDetail
 import vn.vietlife.pharmaservice.business.pharma.exception.StorageStockBookingDetailNotFoundException
 import vn.vietlife.pharmaservice.business.pharma.repository.StorageStockBookingDetailRepository
+import java.util.*
 
 
 @Service
@@ -16,14 +17,14 @@ class StorageStockBookingDetailService(
     val stockDocumentPatientService: StockDocumentPatientService,
     val modelMapper: ModelMapper,
 ) {
-    fun deleteBookingWithBatch(pharmaId: Long, storageId: Long, psdId: Long) {
+    fun deleteBookingWithBatch(pharmaId: UUID, storageId: UUID, psdId: UUID) {
         return storageStockBookingDetailRepository.deleteByPharmaIdAndStorageIdAndPsdId(pharmaId, storageId, psdId)
     }
 
     fun findByPharmaIdAndBatchNumberAndStorageId(
-        pharmaId: Long,
+        pharmaId: UUID,
         batchNumber: String,
-        storageId: Long
+        storageId: UUID
     ): StorageStockBookingDetail {
         return storageStockBookingDetailRepository.findFirstByPharmaIdAndBatchNumberAndStorageId(
             pharmaId,
@@ -32,7 +33,7 @@ class StorageStockBookingDetailService(
         ) ?: throw StorageStockBookingDetailNotFoundException("notFound", "Storage Stock Booking Detail not found")
     }
 
-    fun createBookingWithBatch(psdId: Long, storageId: Long, dtos: List<StockDocumentPatientDTO>) {
+    fun createBookingWithBatch(psdId: UUID, storageId: UUID, dtos: List<StockDocumentPatientDTO>) {
         if (dtos.isNotEmpty()) {
             val pharmaId = dtos.first().pharmaId!!
             dtos.forEach {
@@ -54,11 +55,11 @@ class StorageStockBookingDetailService(
     }
 
 
-    fun getByPharmaIdAndStorageId(pharmaId: Long, storageId: Long): MutableList<StorageStockBookingDetail> {
+    fun getByPharmaIdAndStorageId(pharmaId: UUID, storageId: UUID): MutableList<StorageStockBookingDetail> {
         return storageStockBookingDetailRepository.findByPharmaIdAndStorageId(pharmaId, storageId)
     }
 
-    fun restoreBookingByPatientDeclined(psdId: Long) {
+    fun restoreBookingByPatientDeclined(psdId: UUID) {
         stockDocumentPatientService.getStockDocumentPatientsByPsdId(psdId).forEach {
             findByPharmaIdAndBatchNumberAndStorageId(
                 storageId = it.getStorageOutId()!!,

@@ -4,9 +4,10 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.customerservice.business.promotion.dto.projection.PromotionRegisterTypeProjection
 import vn.vietlife.customerservice.business.promotion.entity.PromotionRegisterType
+import java.util.*
 
-interface PromotionRegisterTypeRepository : JpaRepository<PromotionRegisterType, Long> {
-    fun deleteAllByProgramId(programId: Long)
+interface PromotionRegisterTypeRepository : JpaRepository<PromotionRegisterType, UUID> {
+    fun deleteAllByProgramId(programId: UUID)
 
 
     @Query(
@@ -24,5 +25,5 @@ interface PromotionRegisterTypeRepository : JpaRepository<PromotionRegisterType,
         where pv.program_id = :programId
     """, nativeQuery = true
     )
-    fun findByProgramId(programId: Long): MutableList<PromotionRegisterTypeProjection>
+    fun findByProgramId(programId: UUID): MutableList<PromotionRegisterTypeProjection>
 }

@@ -4,8 +4,9 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.adminservice.business.category.dto.response.SurveyAnswerResponse
 import vn.vietlife.adminservice.business.category.entity.SurveyAnswer
+import java.util.*
 
-interface SurveyAnswerRepository : JpaRepository<SurveyAnswer, Long> {
+interface SurveyAnswerRepository : JpaRepository<SurveyAnswer, UUID> {
 
     @Query(
         """
@@ -16,7 +17,7 @@ interface SurveyAnswerRepository : JpaRepository<SurveyAnswer, Long> {
         where sa.surveyResponseId = :responseId and sa.isDeleted = false
     """
     )
-    fun findByResponseId(responseId: Long): List<SurveyAnswerResponse>
+    fun findByResponseId(responseId: UUID): List<SurveyAnswerResponse>
 
-    fun findBySurveyResponseId(surveyResponseId: Long): List<SurveyAnswer>
+    fun findBySurveyResponseId(surveyResponseId: UUID): List<SurveyAnswer>
 }

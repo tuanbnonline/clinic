@@ -15,6 +15,7 @@ import vn.vietlife.adminservice.business.category.exception.ServicePriceNotFound
 import vn.vietlife.adminservice.business.category.repository.CategoryRepository
 import vn.vietlife.adminservice.business.category.repository.PharmaPriceRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
+import java.util.*
 
 @Service
 class PharmaPriceService(
@@ -42,7 +43,7 @@ class PharmaPriceService(
         return searchCommon(dto, pageable)
     }
 
-    fun update(id: Long, dto: PharmaPriceRequestDTO): PharmaPrice {
+    fun update(id: UUID, dto: PharmaPriceRequestDTO): PharmaPrice {
         return repository.findById(id).orElseThrow { ServicePriceNotFoundException("notFound", "ServicePriceNotFound") }
             .apply {
                 modelMapper.map(dto, this)
@@ -51,7 +52,7 @@ class PharmaPriceService(
             }
     }
 
-    fun delete(id: Long): PharmaPrice {
+    fun delete(id: UUID): PharmaPrice {
         return repository.findById(id).orElseThrow { ServicePriceNotFoundException("notFound", "ServicePriceNotFound") }
             .apply {
                 isDeleted = true
@@ -59,7 +60,7 @@ class PharmaPriceService(
             }
     }
 
-    fun approve(id: Long): Boolean {
+    fun approve(id: UUID): Boolean {
         val approveStateId =
             categoryRepository.findApproveId(groupCode = "PHARMA_PRICE_STATE") ?: throw CategoryNotFoundException(
                 "notFound",

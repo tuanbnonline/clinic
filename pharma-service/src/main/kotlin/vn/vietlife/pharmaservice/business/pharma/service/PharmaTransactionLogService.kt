@@ -7,6 +7,7 @@ import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentDetail
 import vn.vietlife.pharmaservice.business.pharma.repository.PharmaTransactionLogRepository
 import vn.vietlife.pharmaservice.business.stockForecasting.exception.PharmaTransactionLogInvalidException
+import java.util.*
 
 
 @Service
@@ -50,7 +51,7 @@ class PharmaTransactionLogService(
         return pharmaTransactionLogRepository.save(pharmaTransactionLog)
     }
 
-    fun getQuantityBeforeByPharmaId(pharmaId: Long, storageId: Long, batchNumber: String): Double {
+    fun getQuantityBeforeByPharmaId(pharmaId: UUID, storageId: UUID, batchNumber: String): Double {
         return stockQuantityService.getTotalQuantityByPharmaIdAndStorageIdAndBatchNumber(
             pharmaId,
             storageId,

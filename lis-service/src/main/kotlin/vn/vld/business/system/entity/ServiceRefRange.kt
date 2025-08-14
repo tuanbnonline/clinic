@@ -10,9 +10,9 @@ import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.Table
 import org.hibernate.annotations.Type
-import vn.vietlife.utils.audit.BaseEntity
 import vn.vietlife.utils.audit.SoftDeletableEntity
 import vn.vld.shared.ResultValueType
+import java.util.*
 
 /**
  * Giá trị tham chiếu cho chỉ tiêu xét nghiệm
@@ -21,14 +21,14 @@ import vn.vld.shared.ResultValueType
 @Table(name = "lis_service_ref_range", schema = "system")
 class ServiceRefRange(
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    var id: Long? = null,
+    @GeneratedValue(strategy = GenerationType.UUID)
+    var id: UUID? = null,
 
-    var serviceId: Long? = null,
+    var serviceId: UUID? = null,
 
     var serviceCode: String? = null,
 
-    var parameterId: Long? = null,
+    var parameterId: UUID? = null,
 
     var parameterCode: String? = null,
 

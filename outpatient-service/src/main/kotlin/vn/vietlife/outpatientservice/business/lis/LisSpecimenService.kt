@@ -2,14 +2,15 @@ package vn.vietlife.outpatientservice.business.lis
 
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
+import vn.vietlife.outpatientservice.business.lis.entity.Specimen
 import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.SpecimenReceptionResponse
 import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.WaitingTestSearch
-import vn.vietlife.outpatientservice.business.lis.entity.Specimen
 import vn.vietlife.outpatientservice.business.register.exception.SpecimenNotFoundException
 import vn.vietlife.outpatientservice.business.register.service.SeqGenerateTableService
 import vn.vietlife.utils.exception.NotFoundException
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import java.util.*
 
 
 @Service
@@ -36,11 +37,11 @@ class LisSpecimenService(
         lisSpecimenRepository.findSpecimenReception(sid)
             .orElseThrow { SpecimenNotFoundException("sid.notFound", "sid not found") }
 
-    fun findBySidAndIsDeletedFalseAndIsActiveTrue(sid: String) =
-        lisSpecimenRepository.findBySidAndIsDeletedFalseAndIsActiveTrue(sid)
+    fun findBySid(sid: String) =
+        lisSpecimenRepository.findBySid(sid)
 
     fun findSpecimenReception(sid: String) = lisSpecimenRepository.findSpecimenReception(sid)
-    fun findByRegisterOrderId(registerOrderId: Long): Specimen? =
+    fun findByRegisterOrderId(registerOrderId: UUID): Specimen? =
         lisSpecimenRepository.findByRegisterOrderId(registerOrderId)
             .orElseThrow { NotFoundException("registerOrderId.notFound", "registerOrderId not found") }
 

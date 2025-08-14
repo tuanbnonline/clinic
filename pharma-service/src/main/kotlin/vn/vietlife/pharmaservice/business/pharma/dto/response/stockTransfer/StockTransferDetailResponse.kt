@@ -3,18 +3,19 @@ package vn.vietlife.pharmaservice.business.pharma.dto.response.stockTransfer
 import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockTransferDetailItemProjection
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
+import java.util.*
 
 //Chi tiết phiếu điều chuyển
 data class StockTransferDetailResponse(
-    override var storageOutId: Long? = null,
-    override var storageInId: Long? = null,
-    override var deliveryPersonId: Long? = null,
+    override var storageOutId: UUID? = null,
+    override var storageInId: UUID? = null,
+    override var deliveryPersonId: UUID? = null,
     override var deliveryPerson: String? = null,
-    override var goodsReceiverId: Long? = null,
+    override var goodsReceiverId: UUID? = null,
     override var goodsReceiver: String? = null,
-    override var pharmaTypeId: Long? = null,
+    override var pharmaTypeId: UUID? = null,
     override var stockOutForecasts: Boolean? = false,
-    override var stockDocumentRef: Long? = null,
+    override var stockDocumentRef: UUID? = null,
     override var status: StockDocumentStatus? = StockDocumentStatus.DRAFT,
     var transferItems: List<StockTransferDetailItemProjection> = emptyList(),
 ) : StockDocument() {
@@ -33,8 +34,8 @@ data class StockTransferDetailResponse(
 }
 
 data class StockTransferItemRequest(
-    val id: Long? = null,
-    val pharmaId: Long? = null,
-    val unitId: Long? = null,
+    val id: UUID? = null,
+    val pharmaId: UUID? = null,
+    val unitId: UUID? = null,
     val quantity: Int? = null,
 )

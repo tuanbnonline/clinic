@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.customerservice.business.serviceCustomerCombo.service.ServiceCustomerComboHistoryService
 import vn.vietlife.customerservice.constant.ENDPOINT_PREFIX
 import vn.vietlife.utils.payload.BaseResponse
+import java.util.*
 
 @RestController
 @RequestMapping("$ENDPOINT_PREFIX/service-customer-combo-histories")
@@ -16,8 +17,8 @@ class ServiceCustomerComboHistoryController(
 ) {
     @GetMapping
     fun searchByServiceCustomerComboIdAndServiceId(
-        @RequestParam serviceCustomerComboId: Long,
-        @RequestParam serviceId: Long,
+        @RequestParam serviceCustomerComboId: UUID,
+        @RequestParam serviceId: UUID,
         pageable: Pageable
     ): BaseResponse {
         return BaseResponse(

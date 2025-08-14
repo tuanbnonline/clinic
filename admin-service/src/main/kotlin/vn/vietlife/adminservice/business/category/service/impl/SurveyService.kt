@@ -14,6 +14,7 @@ import vn.vietlife.adminservice.business.category.entity.SurveyQuestion
 import vn.vietlife.adminservice.business.category.exception.CategoryDuplicateCodeException
 import vn.vietlife.adminservice.business.category.repository.SurveyRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
+import java.util.*
 
 @Service
 class SurveyService(
@@ -40,7 +41,7 @@ class SurveyService(
         return surveyQuestionService.saveQuestions(config.surveyId, config.questions)
     }
 
-    fun getConfigById(id: Long): SurveyConfigResponseDTO {
+    fun getConfigById(id: UUID): SurveyConfigResponseDTO {
         val survey = findById(id)
         return SurveyConfigResponseDTO(
             surveyId = id,

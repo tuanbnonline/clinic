@@ -5,14 +5,23 @@ import org.modelmapper.ModelMapper
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
-import vn.vietlife.customerservice.business.promotion.dto.request.*
+import vn.vietlife.customerservice.business.promotion.dto.request.CancelMembershipCardRequest
+import vn.vietlife.customerservice.business.promotion.dto.request.MembershipCardPublishRequest
+import vn.vietlife.customerservice.business.promotion.dto.request.MembershipCardRequestDTO
+import vn.vietlife.customerservice.business.promotion.dto.request.MembershipCardServiceRequestDTO
+import vn.vietlife.customerservice.business.promotion.dto.request.SearchMembershipCardDTO
 import vn.vietlife.customerservice.business.promotion.dto.response.MembershipCardProjection
 import vn.vietlife.customerservice.business.promotion.dto.response.MembershipCardResponse
 import vn.vietlife.customerservice.business.promotion.dto.response.MembershipCardServicesResponse
 import vn.vietlife.customerservice.business.promotion.entity.MembershipCard
 import vn.vietlife.customerservice.business.promotion.entity.MembershipCardStatus
-import vn.vietlife.customerservice.business.promotion.exception.*
+import vn.vietlife.customerservice.business.promotion.exception.MembershipCardCannotIssueException
+import vn.vietlife.customerservice.business.promotion.exception.MembershipCardNotFoundException
+import vn.vietlife.customerservice.business.promotion.exception.MembershipNotValidException
+import vn.vietlife.customerservice.business.promotion.exception.VoucherDuplicatedException
+import vn.vietlife.customerservice.business.promotion.exception.VoucherNotFoundException
 import vn.vietlife.customerservice.business.promotion.repository.MembershipCardRepository
+import java.util.*
 
 @Service
 @Transactional
@@ -45,12 +54,12 @@ class MembershipCardService(
     }
 
 
-    fun getById(id: Long): MembershipCard {
+    fun getById(id: UUID): MembershipCard {
         return repository.findByIdAndIsActiveAndIsDeleted(id)
             .orElseThrow { throw MembershipCardNotFoundException("notFound", "Membership card not found") }
     }
 
-    fun update(id: Long, request: MembershipCardRequestDTO): MembershipCard {
+    fun update(id: UUID, request: MembershipCardRequestDTO): MembershipCard {
         val card = getById(id)
         if (card.status != MembershipCardStatus.NEW) {
             throw MembershipNotValidException("notValid", "Membership cannot update")
@@ -70,7 +79,7 @@ class MembershipCardService(
         return card
     }
 
-    private fun saveMembershipCardServices(id: Long, services: List<MembershipCardServiceRequestDTO>) {
+    private fun saveMembershipCardServices(id: UUID, services: List<MembershipCardServiceRequestDTO>) {
         membershipCardServicesService.deleteAllCardServicesByCardId(id)
         membershipCardServicesService.saveAllCardServicesWithMemcardId(id, services)
     }
@@ -84,7 +93,7 @@ class MembershipCardService(
         return repository.searchDetail(search, pageable)
     }
 
-    fun deleteById(id: Long): MembershipCard {
+    fun deleteById(id: UUID): MembershipCard {
         return getById(id).apply {
             isDeleted = true
             repository.save(this)
@@ -102,7 +111,6 @@ class MembershipCardService(
             it
         }
     }
-
 
 
     fun getAllByCode(code: String): List<MembershipCard> {
@@ -136,7 +144,7 @@ class MembershipCardService(
         }
     }
 
-    fun getByIdDetail(id: Long): MembershipCardResponse {
+    fun getByIdDetail(id: UUID): MembershipCardResponse {
         val rs = modelMapper.map(getById(id), MembershipCardResponse::class.java)
         rs.services = membershipCardServicesService.getAllDetailByMembershipCardId(id)
             .map { element ->

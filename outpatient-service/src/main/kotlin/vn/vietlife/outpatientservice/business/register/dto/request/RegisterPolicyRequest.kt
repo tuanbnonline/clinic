@@ -1,12 +1,14 @@
 package vn.vietlife.outpatientservice.business.register.dto.request
 
+import java.util.*
+
 data class RegisterPolicyRequest(
-    var siteId: Long? = null,
-    var registerId: Long? = null,
-    var comboId: Long? = null,
-    var voucherId: Long? = null,
-    var promotionId: Long? = null,
-    var memberCardId: Long? = null,
-    var pricePolicyId: Long? = null,
+    var siteId: UUID? = null,
+    var registerId: UUID? = null,
+    var comboId: UUID? = null,
+    var voucherId: UUID? = null,
+    var promotionId: UUID? = null,
+    var memberCardId: UUID? = null,
+    var pricePolicyId: UUID? = null,
 ) {
 }

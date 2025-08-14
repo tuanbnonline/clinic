@@ -10,6 +10,7 @@ import vn.vietlife.paymentservice.business.payment.dto.request.TransactionHistor
 import vn.vietlife.paymentservice.business.payment.dto.request.fee.FeeRequest
 import vn.vietlife.paymentservice.business.payment.service.FeeService
 import vn.vietlife.utils.payload.BaseResponse
+import java.util.*
 
 @RestController
 @RequestMapping("/api/v1/fee")
@@ -19,7 +20,7 @@ class FeeController(
 
     @GetMapping("/{registerId}/rs-payment")
     fun getLstRegisterServiceByRegisterId(
-        @PathVariable registerId: Long,
+        @PathVariable registerId: UUID,
         statusPayment: Boolean,
         pageable: Pageable
     ): BaseResponse {
@@ -41,7 +42,7 @@ class FeeController(
     }
 
     @GetMapping("/{registerId}")
-    fun getLstFeeByRegisterId(@PathVariable registerId: Long): BaseResponse {
+    fun getLstFeeByRegisterId(@PathVariable registerId: UUID): BaseResponse {
         return BaseResponse(feeService.getLstFee(registerId))
     }
 
@@ -60,12 +61,12 @@ class FeeController(
     }
 
     @GetMapping("{patientId}/service-combo")
-    fun getServiceComBoCustomerDetail(@PathVariable patientId: Long, pageable: Pageable): BaseResponse {
+    fun getServiceComBoCustomerDetail(@PathVariable patientId: UUID, pageable: Pageable): BaseResponse {
         return BaseResponse(feeService.getServiceComBoCustomerDetail(patientId, pageable))
     }
 
     @GetMapping("/patient-histories")
-    fun getPaymentByPatientId(@RequestParam patientId: Long, pageable: Pageable): BaseResponse {
+    fun getPaymentByPatientId(@RequestParam patientId: UUID, pageable: Pageable): BaseResponse {
         return BaseResponse(feeService.getAllPaymentByPatientId(patientId, pageable))
     }
 

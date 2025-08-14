@@ -7,6 +7,7 @@ import org.springframework.stereotype.Repository
 import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.response.ServiceGroupDTO
 import vn.vietlife.adminservice.business.category.entity.ServiceGroup
+import java.util.*
 
 @Repository
 interface ServiceGroupRepository : ICategoryHasCodeRepository<ServiceGroup> {
@@ -36,5 +37,5 @@ interface ServiceGroupRepository : ICategoryHasCodeRepository<ServiceGroup> {
         WHERE sg.id = :groupId AND sg.isDeleted = false AND sg.isActive = true 
     """
     )
-    fun getGroupTypeName(groupId: Long): String?
+    fun getGroupTypeName(groupId: UUID): String?
 }

@@ -2,31 +2,22 @@ package vn.vietlife.adminservice.business.category.dto.response
 
 import vn.vietlife.adminservice.business.category.entity.SupplierContact
 import java.io.Serializable
-import java.time.LocalDateTime
+import java.util.*
 
 /**
  * DTO for {@link vn.vietlife.adminservice.business.category.entity.SupplierContact}
  */
 data class SupplierContactDTO(
-    var createdAt: LocalDateTime? = null,
-    var createdBy: Long? = null,
-    var lastUpdatedAt: LocalDateTime? = null,
-    var lastUpdatedBy: Long? = null,
-    var id: Long? = null,
-    var supplierId: Long? = null,
+    var id: UUID? = null,
+    var supplierId: UUID? = null,
     var contactName: String? = null,
     var contactPhone: String? = null,
     var contactAddress: String? = null,
     var contactPosition: String? = null,
     var contactEmail: String? = null,
-    var isActive: Boolean? = true,
-    var isDeleted: Boolean? = false
+    var isActive: Boolean? = true
 ) : Serializable {
     constructor(supplierContact: SupplierContact) : this(
-        createdAt = supplierContact.createdAt,
-        createdBy = supplierContact.createdBy,
-        lastUpdatedAt = supplierContact.lastUpdatedAt,
-        lastUpdatedBy = supplierContact.lastUpdatedBy,
         id = supplierContact.id,
         supplierId = supplierContact.supplierId,
         contactName = supplierContact.contactName,
@@ -34,7 +25,6 @@ data class SupplierContactDTO(
         contactAddress = supplierContact.contactAddress,
         contactPosition = supplierContact.contactPosition,
         contactEmail = supplierContact.contactEmail,
-        isActive = supplierContact.isActive,
-        isDeleted = supplierContact.isDeleted,
+        isActive = supplierContact.isActive
     )
 }

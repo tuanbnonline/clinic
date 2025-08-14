@@ -17,6 +17,7 @@ import vn.vietlife.outpatientservice.business.register.service.RegisterOrderServ
 import vn.vietlife.outpatientservice.business.register.service.RegisterServiceService
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.util.*
 
 @Service
 class ExaminationService(
@@ -26,12 +27,12 @@ class ExaminationService(
     private val registerOrderService: RegisterOrderService,
     private val registerServiceService: RegisterServiceService
 ) {
-    fun getPrescriptionHistories(patientId: Long) = examPrescriptionRepository.getMedicinePrescriptionHistory(patientId)
+    fun getPrescriptionHistories(patientId: UUID) = examPrescriptionRepository.getMedicinePrescriptionHistory(patientId)
 
     @Transactional
     fun saveAdditionalSpecialties(
-        regId: Long,
-        examId: Long,
+        regId: UUID,
+        examId: UUID,
         additionalSpecialties: List<AdditionalSpecialtyRequest>
     ): List<ExamEntity> {
         val register = registerRepository.findById(regId).orElseThrow {

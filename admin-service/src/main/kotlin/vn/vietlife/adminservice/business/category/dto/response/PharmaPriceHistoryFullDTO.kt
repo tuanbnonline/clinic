@@ -1,20 +1,22 @@
 package vn.vietlife.adminservice.business.category.dto.response
 
+import java.util.*
+
 /**
  * DTO for {@link vn.vietlife.adminservice.business.category.entity.ServicePriceHistory}
  */
 data class PharmaPriceHistoryFullDTO(
     var id: String? = null,
-    var cspId: Long? = null,
+    var cspId: UUID? = null,
     var cspName: String? = null,
-    var pharmaId: Long? = null,
+    var pharmaId: UUID? = null,
     var pharmaCode: String? = null,
     var pharmaName: String? = null,
     var unitName: String? = null,
-    var typePriceId: Long? = null,
+    var typePriceId: UUID? = null,
     var typePriceName: String? = null,
     var price: Double? = 0.0,
-//    var siteId: Long? = null,
+//    var siteId: UUID? = null,
 //    var siteName: String? = null,
 //    var version: Long? = null
 )

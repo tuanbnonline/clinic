@@ -4,16 +4,17 @@ import jakarta.validation.constraints.Min
 import jakarta.validation.constraints.NotNull
 import java.math.BigDecimal
 import java.time.LocalDateTime
+import java.util.*
 
 data class StockDocumentDetailRequestDTO(
-    var psdId: Long? = null,
+    var psdId: UUID? = null,
     @field:NotNull
-    var pharmaId: Long? = null,
+    var pharmaId: UUID? = null,
     @field:NotNull
     var batchNumber: String? = null,
     var registerNumber: String? = null,
     var importNumber: String? = null,
-    var unitId: Long? = null,
+    var unitId: UUID? = null,
     var requestQuantity: Int? = null,
     @field:NotNull
     @field:Min(0)
@@ -22,7 +23,7 @@ data class StockDocumentDetailRequestDTO(
     var purchasePrice: BigDecimal? = null,
     @field:Min(0)
     var costPrice: BigDecimal? = null,
-    var priceTypeId: Long? = null,
+    var priceTypeId: UUID? = null,
     @field:Min(0)
     var vatRate: Double? = null,
     @field:Min(0)
@@ -32,10 +33,10 @@ data class StockDocumentDetailRequestDTO(
     @field:Min(0)
     var totalCostValue: BigDecimal? = null,
     var status: String? = null,
-    var pharmaResourceId: Long? = null,
+    var pharmaResourceId: UUID? = null,
     @field:NotNull
     var expireDate: LocalDateTime? = null,
-    var docRef: Long? = null,
+    var docRef: UUID? = null,
     var description: String? = null,
     var isActive: Boolean? = true,
 )

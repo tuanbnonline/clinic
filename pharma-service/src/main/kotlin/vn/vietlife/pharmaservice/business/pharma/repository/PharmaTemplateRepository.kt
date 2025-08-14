@@ -7,8 +7,9 @@ import org.springframework.data.jpa.repository.Query
 import vn.vietlife.pharmaservice.business.pharma.constant.PharmaTemplateType
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.PharmaTemplateProjection
 import vn.vietlife.pharmaservice.business.pharma.entity.PharmaTemplate
+import java.util.*
 
-interface PharmaTemplateRepository : JpaRepository<PharmaTemplate, Long> {
+interface PharmaTemplateRepository : JpaRepository<PharmaTemplate, UUID> {
     @Query(
         """
             SELECT pt.id            AS id,
@@ -37,7 +38,7 @@ interface PharmaTemplateRepository : JpaRepository<PharmaTemplate, Long> {
     fun searchPharmaTemplate(
         type: PharmaTemplateType?,
         pharmaTemplateName: String,
-        ownerId: Long?,
+        ownerId: UUID?,
         pageable: Pageable
     ): Page<PharmaTemplateProjection>
 }

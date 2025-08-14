@@ -10,6 +10,7 @@ import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.core.constant.StorageType
 import vn.vietlife.utils.feign.config.MultipartFeignConfig
 import vn.vietlife.utils.feign.dto.response.ObjectFileResponse
+import java.util.*
 
 @FeignClient(name = "file-service", configuration = [MultipartFeignConfig::class])
 interface FileClient {
@@ -22,7 +23,7 @@ interface FileClient {
     @PostMapping("/api/v1/file/upload-and-save", consumes = [MediaType.MULTIPART_FORM_DATA_VALUE])
     fun uploadAndSave(
         @RequestPart(name = "file") file: MultipartFile,
-        @RequestParam(name = "objectId") objectId: Long,
+        @RequestParam(name = "objectId") objectId: UUID,
         @RequestParam(name = "objectType") objectType: String,
         @RequestParam(name = "storageType") storageType: StorageType,
         @RequestParam(name = "channel") channel: String,

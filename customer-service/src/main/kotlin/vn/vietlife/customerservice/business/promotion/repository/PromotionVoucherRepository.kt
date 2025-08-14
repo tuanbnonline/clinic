@@ -4,9 +4,10 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.customerservice.business.promotion.dto.response.PromotionVoucherResponse
 import vn.vietlife.customerservice.business.promotion.entity.PromotionVoucher
+import java.util.*
 
-interface PromotionVoucherRepository : JpaRepository<PromotionVoucher, Long> {
-    fun deleteAllByProgramId(programId: Long)
+interface PromotionVoucherRepository : JpaRepository<PromotionVoucher, UUID> {
+    fun deleteAllByProgramId(programId: UUID)
 
     @Query(
         """
@@ -16,6 +17,6 @@ interface PromotionVoucherRepository : JpaRepository<PromotionVoucher, Long> {
         where pv.programId = :programId
     """
     )
-    fun findByProgramId(programId: Long): MutableList<PromotionVoucherResponse>
+    fun findByProgramId(programId: UUID): MutableList<PromotionVoucherResponse>
 
 }

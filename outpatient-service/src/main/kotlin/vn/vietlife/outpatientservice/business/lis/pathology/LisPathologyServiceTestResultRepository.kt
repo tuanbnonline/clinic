@@ -6,16 +6,16 @@ import vn.vietlife.outpatientservice.business.lis.entity.PathologyServiceTestRes
 import java.util.*
 
 @Repository
-interface LisPathologyServiceTestResultRepository : JpaRepository<PathologyServiceTestResult, Long> {
+interface LisPathologyServiceTestResultRepository : JpaRepository<PathologyServiceTestResult, UUID> {
     fun findByResultHeaderIdAndServiceId(
-        resultHeaderId: Long,
-        serviceId: Long
+        resultHeaderId: UUID,
+        serviceId: UUID
     ): Optional<PathologyServiceTestResult>
 
-    fun findAllByResultHeaderId(resultHeaderId: Long): List<PathologyServiceTestResult>
+    fun findAllByResultHeaderId(resultHeaderId: UUID): List<PathologyServiceTestResult>
 
     fun findAllByResultHeaderIdAndServiceId(
-        resultHeaderId: Long,
-        serviceId: Long
+        resultHeaderId: UUID,
+        serviceId: UUID
     ): Optional<PathologyServiceTestResult>
 }

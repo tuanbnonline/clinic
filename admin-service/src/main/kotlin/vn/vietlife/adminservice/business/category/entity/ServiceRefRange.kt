@@ -2,14 +2,15 @@ package vn.vietlife.adminservice.business.category.entity
 
 import jakarta.persistence.Entity
 import jakarta.persistence.Table
+import java.util.*
 
 @Entity
 @Table(
     name = "sys_service_ref_range",
 )
 class ServiceRefRange(
-    var serviceId: Long? = null,
-    var parameterId: Long? = null,
+    var serviceId: UUID? = null,
+    var parameterId: UUID? = null,
     var typeData: TypeData? = null,
     var splitData: Boolean? = null,
     var generateValue: String? = null,

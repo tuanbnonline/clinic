@@ -5,17 +5,18 @@ import jakarta.persistence.Id
 import jakarta.persistence.Table
 import vn.vietlife.utils.audit.BaseEntity
 import java.math.BigDecimal
+import java.util.*
 
 @Entity
 @Table(name = "sys_service_price_history")
 class ServicePriceHistory(
     @Id
-    var id: String? = null,
-    var cspId: Long? = null,
-    var serviceId: Long? = null,
-    var typePriceId: Long? = null,
+    var id: UUID? = null,
+    var cspId: UUID? = null,
+    var serviceId: UUID? = null,
+    var typePriceId: UUID? = null,
     var price: BigDecimal? = null,
-    var siteId: Long? = null,
+    var siteId: UUID? = null,
     var version: Long? = null,
 ) : BaseEntity() {
 }

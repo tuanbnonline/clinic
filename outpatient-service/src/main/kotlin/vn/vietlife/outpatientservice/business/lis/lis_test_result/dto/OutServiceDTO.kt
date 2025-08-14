@@ -3,6 +3,7 @@ package vn.vietlife.outpatientservice.business.lis.lis_test_result.dto
 import org.springframework.web.multipart.MultipartFile
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.util.*
 
 class OutServiceSearch(
     var pid: String? = null,
@@ -16,7 +17,7 @@ class OutServiceSearch(
 
     var serviceGroupCode: String? = null,
 
-    var visitType: Long? = null,//Loai Tham Kham
+    var visitType: UUID? = null,//Loai Tham Kham
     var fromOrderAt: LocalDate? = null,
     var toOrderAt: LocalDate? = null,
     var deptOrder: String? = null, //noi chi dinh
@@ -31,36 +32,36 @@ interface OutServiceSearchResponse {
     var patientName: String?
     var gender: String?
     var dateOfBirth: LocalDate?
-    var deptOrder: Long?
+    var deptOrder: UUID?
     var deptName: String?
     var referralLabName: String?//Noi gui
     var sentOutAt: LocalDateTime? //thoi gian gui
-    var sentOutBy: Long?
+    var sentOutBy: UUID?
     var sentOutName: String? //nguoi gui
     var receivedOutAt: LocalDateTime?//thoi gian nhan KQ
     var signedAt: LocalDateTime?
-    var signedBy: Long?
+    var signedBy: UUID?
     var signedName: String?
     var outService: Boolean?
 }
 
 //Gui KQ
 open class SendOutService(
-    var deptSentOut: Long? = null,//Noi gui
-    var userSentOut: Long? = null, //nguoi gui
+    var deptSentOut: UUID? = null,//Noi gui
+    var userSentOut: UUID? = null, //nguoi gui
     var note: String? = null
 )
 
 class SendOutServiceResponse(
-    var deptSentOut: Long? = null,//Noi gui
-    var userSentOut: Long? = null, //nguoi gui
+    var deptSentOut: UUID? = null,//Noi gui
+    var userSentOut: UUID? = null, //nguoi gui
     var note: String? = null,
     var sentOutAt: LocalDateTime? = null, //thoi gian gui
 )
 
 //Nhan KQ
 open class ReportedOutService(
-    var reportedBy: Long? = null,
+    var reportedBy: UUID? = null,
     var attachFile: MultipartFile? = null,
     var note: String? = null
 )
@@ -74,7 +75,7 @@ class ReportedOutServiceResponse(
 
 //Tra KQ
 class DeliveryOutService(
-    var signedBy: Long? = null,
+    var signedBy: UUID? = null,
 )
 
 class DeliveryOutServiceResponse(

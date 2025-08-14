@@ -2,11 +2,12 @@ package vn.vietlife.outpatientservice.business.register.dto.response
 
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.util.*
 
 
 interface RegisterProjection {
 
-    fun getId(): Long?
+    fun getId(): UUID?
 
     fun getPatientCode(): String? = null
     fun getRegisterCode(): String? = null
@@ -16,15 +17,15 @@ interface RegisterProjection {
     fun getRegisterDate(): LocalDate? = null
     fun getAddress(): String? = null
     fun getFullAddress(): String? = null
-    fun getCreatedBy(): Long? = null
+    fun getCreatedBy(): UUID? = null
     fun getCreatedByName(): String? = null
     fun getCreatedAt(): LocalDateTime? = null
     fun getPhoneNumber(): String? = null
-    fun getRequestType(): Long? = null
+    fun getRequestType(): UUID? = null
     fun getRequestTypeName(): String? = null
-    fun getDoctorId(): Long? = null
+    fun getDoctorId(): UUID? = null
     fun getDoctorName(): String? = null
-    fun getDeptId(): Long? = null
+    fun getDeptId(): UUID? = null
     fun getDeptName(): String? = null
     fun getRegisterNote(): String? = null
     fun getIsUnpaid(): Boolean? = null

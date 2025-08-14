@@ -1,23 +1,24 @@
 package vn.vietlife.outpatientservice.business.examination.dto.response.projection
 
 import java.time.LocalDateTime
+import java.util.*
 
 interface PrescriptionHistoryProjection {
-    fun getSiteId(): Long?
+    fun getSiteId(): UUID?
     fun getSiteName(): String?
-    fun getRegisterId(): Long?
+    fun getRegisterId(): UUID?
     fun getRegisterCode(): String?
-    fun getExamId(): Long?
+    fun getExamId(): UUID?
     fun getExamCode(): String?
     fun getType(): String?
-    fun getPrescriptionId(): Long?
+    fun getPrescriptionId(): UUID?
     fun getPrescriptionCode(): String?
     fun getPrescriptionDate(): LocalDateTime?
     fun getPrescriptionStatus(): Int?
     fun getExamStatus(): Int?
-    fun getDoctorId(): Long?
+    fun getDoctorId(): UUID?
     fun getDoctorName(): String?
     fun getDispensingDate(): LocalDateTime?
-    fun getDispenserId(): Long?
+    fun getDispenserId(): UUID?
     fun getDispenserName(): String?
 }

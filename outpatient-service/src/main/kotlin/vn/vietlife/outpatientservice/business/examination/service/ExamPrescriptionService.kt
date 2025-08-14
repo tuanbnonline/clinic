@@ -6,6 +6,7 @@ import vn.vietlife.outpatientservice.business.examination.dto.response.ExamPresc
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamPrescriptionsDetailResponse
 import vn.vietlife.outpatientservice.business.examination.repository.ExamPrescriptionDetailRepository
 import vn.vietlife.outpatientservice.business.examination.repository.ExamPrescriptionRepository
+import java.util.*
 
 @Service
 @Transactional
@@ -14,7 +15,7 @@ class ExamPrescriptionService(
     private val examPrescriptionDetailRepository: ExamPrescriptionDetailRepository,
 ) {
 
-    fun searchDetail(patientId: Long, storageId: Long): ExamPrescriptionResponse {
+    fun searchDetail(patientId: UUID, storageId: UUID): ExamPrescriptionResponse {
         val rs = ExamPrescriptionResponse(
             patientId = patientId,
         )

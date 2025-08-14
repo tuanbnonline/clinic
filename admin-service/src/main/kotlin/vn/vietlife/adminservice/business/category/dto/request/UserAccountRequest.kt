@@ -3,11 +3,12 @@ package vn.vietlife.adminservice.business.category.dto.request
 import vn.vietlife.adminservice.business.category.entity.User
 import vn.vietlife.core.constant.user.UserStatus
 import vn.vietlife.core.constant.user.UserType
+import java.util.*
 
 class UserAccountRequest(
     val userTitle: String,
     val userType: UserType,
-    val employeeId: Long? = null,
+    val employeeId: UUID? = null,
     val status: UserStatus,
 
     val username: String? = null,

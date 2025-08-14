@@ -8,8 +8,9 @@ import vn.vietlife.customerservice.business.appointment.dto.request.SearchAppoin
 import vn.vietlife.customerservice.business.appointment.dto.response.projection.AppointmentProjection
 import vn.vietlife.customerservice.business.appointment.entity.Appointment
 import vn.vietlife.customerservice.business.appointment.entity.AppointmentStatus
+import java.util.*
 
-interface AppointmentRepository : JpaRepository<Appointment, Long> {
+interface AppointmentRepository : JpaRepository<Appointment, UUID> {
 
     @Query(
         """
@@ -86,7 +87,7 @@ interface AppointmentRepository : JpaRepository<Appointment, Long> {
         pageable: Pageable
     ): Page<AppointmentProjection>
 
-    fun findFirstByIdAndIsActiveTrueAndIsDeletedFalse(id: Long): Appointment
+    fun findFirstByIdAndIsActiveTrueAndIsDeletedFalse(id: UUID): Appointment
 
     @Query(
         """
@@ -148,7 +149,7 @@ interface AppointmentRepository : JpaRepository<Appointment, Long> {
         nativeQuery = true
     )
     fun getAppointmentByCustomerId(
-        customerId: Long,
+        customerId: UUID,
         pageable: Pageable,
         apmStatusCreating: AppointmentStatus = AppointmentStatus.CREATING,
         apmStatusCanceled: AppointmentStatus = AppointmentStatus.CANCELED

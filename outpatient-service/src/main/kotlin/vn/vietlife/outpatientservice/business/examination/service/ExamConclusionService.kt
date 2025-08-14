@@ -23,6 +23,7 @@ import vn.vietlife.outpatientservice.business.examination.repository.ExamPrescri
 import vn.vietlife.outpatientservice.business.register.service.SeqGenerateTableService
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import java.util.*
 
 @Service
 class ExamConclusionService(
@@ -33,7 +34,7 @@ class ExamConclusionService(
     private val seqGenerateTableService: SeqGenerateTableService,
     private val objectMapper: ObjectMapper,
 ) {
-    fun findByExam(examId: Long): ExamConclusionResponse? {
+    fun findByExam(examId: UUID): ExamConclusionResponse? {
         val examConclusion = examConclusionRepository.findByExamId(examId) ?: return null
         val idcs = examIcdRepository.findByExamIdAndType(examId, ExamIcdType.DEFINITIVE)
         val conclusion = ExamConclusionPayload(examConclusion, idcs.map { ExamIcdResponse(it) })
@@ -53,7 +54,7 @@ class ExamConclusionService(
         return prescriptionResponse
     }
 
-    fun saveConclusion(examId: Long, examConclusionRequest: ExamConclusionRequest): ExamConclusionEntity {
+    fun saveConclusion(examId: UUID, examConclusionRequest: ExamConclusionRequest): ExamConclusionEntity {
         val examConclusion =
             objectMapper.convertValue(examConclusionRequest, ExamConclusionEntity::class.java) as ExamConclusionEntity
         examConclusion.examId = examId
@@ -70,7 +71,7 @@ class ExamConclusionService(
         return examConclusionRepository.save(examConclusion)
     }
 
-    fun getPrescriptionByExamId(examId: Long): ConclusionPrescriptionResponse? {
+    fun getPrescriptionByExamId(examId: UUID): ConclusionPrescriptionResponse? {
         val prescription = examPrescriptionRepository.findByExamIdAndType(examId, ExamPrescriptionType.MEDICINE)
 
         var conclusionPrescription: ConclusionPrescriptionResponse? = null
@@ -84,7 +85,7 @@ class ExamConclusionService(
     }
 
     fun savePrescriptionByExamId(
-        examId: Long,
+        examId: UUID,
         conclusionPrescription: ExamPrescriptionRequest?
     ) {
         var prescription = examPrescriptionRepository.findByExamIdAndType(examId, ExamPrescriptionType.MEDICINE)
@@ -125,7 +126,7 @@ class ExamConclusionService(
         }
     }
 
-    fun getPrescriptionDetails(prescriptionId: Long) =
+    fun getPrescriptionDetails(prescriptionId: UUID) =
         examPrescriptionDetailRepository.findPrescriptionConclusions(prescriptionId)
 
     fun generatePrescriptionCode(): String {

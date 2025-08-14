@@ -6,13 +6,14 @@ import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.Table
 import java.time.LocalDate
+import java.util.*
 
 @Entity
-@Table(name = "hms_fee_generate_seq")
+@Table(name = "fee_generate_seq")
 class HmsFeeGenerateSeq(
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    var id: Long? = null,
+    @GeneratedValue(strategy = GenerationType.UUID)
+    var id: UUID? = null,
     var tableName: String? = null,
     var currentSeq: Int = 1,
     var date: LocalDate = LocalDate.now()

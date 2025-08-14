@@ -2,6 +2,7 @@ package vn.vietlife.outpatientservice.business.radiology.dto
 
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.util.*
 
 class RadiologyCompleteSearch {
     var registerCode: String? = null
@@ -14,13 +15,13 @@ class RadiologyCompleteSearch {
     var toOrderAt: LocalDateTime? = null
     var requestType: Long? = null //Loai tham kham
     var deptService: Long? = null
-    var serviceGroupId: Long? = null
+    var serviceGroupId: UUID? = null
 }
 
 
 class RadiologyCompleteSearchResponse {
-    var serviceResultId: Long? = null
-    var resultHeaderId: Long? = null
+    var serviceResultId: UUID? = null
+    var resultHeaderId: UUID? = null
     var registerCode: String? = null
     var registerOrderNumber: String? = null
     var patientName: String? = null
@@ -31,11 +32,11 @@ class RadiologyCompleteSearchResponse {
     var deptOrderName: String? = null
     var orderAt: LocalDateTime? = null
 
-    var serviceGroupId: Long? = null
+    var serviceGroupId: UUID? = null
     var serviceGroupCode: String? = null
     var serviceGroupName: String? = null
     var serviceGroupTypeCode: String? = null
-    var serviceId: Long? = null
+    var serviceId: UUID? = null
     var serviceCode: String? = null
     var serviceName: String? = null
 
@@ -50,8 +51,8 @@ class RadiologyCompleteSearchResponse {
 
 
 interface RadiologyCompleteSearchProj {
-    var serviceResultId: Long?
-    var resultHeaderId: Long?
+    var serviceResultId: UUID?
+    var resultHeaderId: UUID?
     var registerCode: String?
     var registerOrderNumber: String?
     var patientName: String?
@@ -62,11 +63,11 @@ interface RadiologyCompleteSearchProj {
     var deptOrderName: String?
     var orderAt: LocalDateTime?
 
-    var serviceGroupId: Long?
+    var serviceGroupId: UUID?
     var serviceGroupCode: String?
     var serviceGroupName: String?
     var serviceGroupTypeCode: String?
-    var serviceId: Long?
+    var serviceId: UUID?
     var serviceCode: String?
     var serviceName: String?
 

@@ -31,6 +31,7 @@ import vn.vietlife.utils.exception.NotFoundException
 import vn.vietlife.utils.feign.AdminClient
 import vn.vietlife.utils.feign.FileClient
 import java.time.LocalDateTime
+import java.util.*
 
 @Service
 class RadiologyServiceResultService(
@@ -62,17 +63,22 @@ class RadiologyServiceResultService(
         }
     }
 
-    fun findDTOByRadiologyServiceResultId(serviceResultId: Long): RadiologyServiceResultResponse {
+    fun findDTOByRadiologyServiceResultId(serviceResultId: UUID): RadiologyServiceResultResponse {
         val dto = radiologyServiceResultJDBCTemplate.findDTOByServiceResultId(serviceResultId).orElseThrow {
             NotFoundException("serviceResultId.notFound", "serviceResultId.notFound")
         }
+
+        dto.fileUrls = clsServiceResultAttachmentRepository.findAllByResultHeaderId(dto.resultHeaderId!!)
+            .map { it ->
+                "http://172.16.0.89:8888/file-service/api/v1/file?path=${it.filePath}"
+            }
         dto.signedBy = dto.signedBy ?: requestUtils.getUserId()
         return dto
     }
 
     @Transactional
     fun save(
-        serviceResultId: Long,
+        serviceResultId: UUID,
         param: RadiologyServiceResultRequest,
         attachFiles: List<MultipartFile>
     ): RadiologyServiceResultResponse {
@@ -87,8 +93,8 @@ class RadiologyServiceResultService(
 
             val tableName = ServiceResultAttachment::class.java.getAnnotation(Table::class.java)?.name
             attachFiles.forEach { item ->
-                val serviceResultAttachment = ServiceResultAttachment()
-                clsServiceResultAttachmentRepository.save(serviceResultAttachment)
+                var serviceResultAttachment = ServiceResultAttachment()
+                serviceResultAttachment=  clsServiceResultAttachmentRepository.save(serviceResultAttachment)
                 val objectFile = fileClient.uploadAndSave(
                     file = item,
                     objectId = serviceResultAttachment.id!!,
@@ -149,7 +155,7 @@ class RadiologyServiceResultService(
     }
 
     @Transactional
-    fun confirm(serviceResultId: Long) {
+    fun confirm(serviceResultId: UUID) {
         val serviceResult = radiologyServiceResultRepository.findById(serviceResultId)
             .orElseThrow { NotFoundException("RadiologyServiceResult.notFound", "RadiologyServiceResult.notFound") }
         val serviceResultHeader = clsServiceResultHeaderService.findById(serviceResult.resultHeaderId!!)

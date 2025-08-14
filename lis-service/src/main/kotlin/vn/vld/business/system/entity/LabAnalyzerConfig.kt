@@ -9,22 +9,22 @@ import jakarta.persistence.Id
 import jakarta.persistence.JoinColumn
 import jakarta.persistence.ManyToOne
 import jakarta.persistence.Table
-import vn.vietlife.utils.audit.BaseEntity
 import vn.vietlife.utils.audit.SoftDeletableEntity
+import java.util.*
 
 @Entity
 @Table(name = "lis_lab_config", schema = "system")
 class LabAnalyzerConfig(
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    var id: Long?,
+    @GeneratedValue(strategy = GenerationType.UUID)
+    var id: UUID?,
 
     @ManyToOne(optional = false)
     @JoinColumn(foreignKey = ForeignKey(name = "fk_sys_lab_config_ref_sys_lab_analyzer"), nullable = false)
     var labAnalyzer: LabAnalyzer?,
 
     @Column(name = "lab_analyzer_id", insertable = false, updatable = false)
-    var labAnalyzerId: Long?,
+    var labAnalyzerId: UUID?,
     var labAnalyzerLisCode: String?,
     var method: String?,
     var typeConnect: String?,

@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.outpatientservice.business.examination.service.ExamPrescriptionService
 import vn.vietlife.utils.payload.BaseResponse
+import java.util.*
 
 @RestController
 @RequestMapping("/api/v1/exam-pres")
@@ -14,7 +15,7 @@ class ExamPrescriptionController(
 ) {
 
     @GetMapping("/search-detail")
-    fun searchDetail(@RequestParam patientId: Long, @RequestParam storageId: Long): BaseResponse {
+    fun searchDetail(@RequestParam patientId: UUID, @RequestParam storageId: UUID): BaseResponse {
         return BaseResponse(examPrescriptionService.searchDetail(patientId, storageId))
     }
 

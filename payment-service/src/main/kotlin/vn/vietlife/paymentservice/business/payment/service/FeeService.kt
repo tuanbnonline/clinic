@@ -1,12 +1,11 @@
 package vn.vietlife.paymentservice.business.payment.service
 
-import org.apache.poi.ss.usermodel.*
+import org.apache.poi.ss.usermodel.CellType
 import org.apache.poi.ss.util.CellRangeAddress
 import org.apache.poi.xssf.usermodel.XSSFCellStyle
 import org.apache.poi.xssf.usermodel.XSSFWorkbook
 import org.modelmapper.ModelMapper
 import org.slf4j.LoggerFactory
-import org.springframework.boot.context.properties.bind.Bindable.mapOf
 import org.springframework.core.io.ClassPathResource
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
@@ -35,25 +34,24 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.*
 
-
 @Service
 class FeeService(
-        private val feeRepository: FeeRepository,
-        private val feeDetailRepository: FeeDetailRepository,
-        private val outpatientClient: OutpatientClient,
-        private val modelMapper: ModelMapper,
-        private val hmsFeeGenerateSeqService: HmsFeeGenerateSeqService,
-        private val customerClient: CustomerClient,
-        private val requestUtils: RequestUtils,
-        private val feeDiscountRepository: FeeDiscountRepository,
+    private val feeRepository: FeeRepository,
+    private val feeDetailRepository: FeeDetailRepository,
+    private val outpatientClient: OutpatientClient,
+    private val modelMapper: ModelMapper,
+    private val hmsFeeGenerateSeqService: HmsFeeGenerateSeqService,
+    private val customerClient: CustomerClient,
+    private val requestUtils: RequestUtils,
+    private val feeDiscountRepository: FeeDiscountRepository,
 ) {
 
     val logger = LoggerFactory.getLogger(this::class.java)
 
     fun getLstRSByRegisterId(
-            registerId: Long,
-            statusPayment: Boolean,
-            pageable: Pageable
+        registerId: UUID,
+        statusPayment: Boolean,
+        pageable: Pageable
     ): Page<RegisterServiceResponse> {
         return feeRepository.getLstRSForPayment(registerId, statusPayment, pageable)
     }
@@ -62,12 +60,12 @@ class FeeService(
     fun saveFee(request: FeeRequest?): Long {
         try {
             val siteCode = "PT.AA"
-            val tableName = "hms_fee"
+            val tableName = "fee"
             val code = hmsFeeGenerateSeqService.generateCodeByTableNameAndDate(siteCode, tableName)
             if (request != null) {
                 val register = request.feeModel?.registerId?.let { feeRepository.findRegisterById(it) }
                 val discount =
-                        request.feeModel?.discountId?.let { feeDiscountRepository.getDiscountRefByDiscountId(it) }
+                    request.feeModel?.discountId?.let { feeDiscountRepository.getDiscountRefByDiscountId(it) }
                 val hmsFee = Fee().apply {
                     id = null
                     siteId = requestUtils.getSiteId()
@@ -167,18 +165,18 @@ class FeeService(
                             feePriceSubCash = null //Đơn giá hỗ trợ chi trả (Sau khi đã tính % hỗ trợ theo đầu thẻ)
                             feePriceCash = null //Đơn giá thanh toán = đơn giá doanh thu - đơn giá hỗ trợ chi trả
                             feeTotalRevenue = BigDecimal(dto.quantity ?: 0)
-                                    .multiply(dto.price ?: BigDecimal.ZERO)
+                                .multiply(dto.price ?: BigDecimal.ZERO)
                             feeDiscount = dto.discount
                             feeTotalAmount = dto.costAfter
                             feeInsuranceAmount = null //Tiền được bảo lãnh viện phí (Bảo hiểm tư nhân)
                             feeTotalPaid = dto.costAfter //chưa có logic bảo lãnh -Tiền được bảo lãnh viện phí
                             feePaid = request.feeModel.patientPay
                             feeOutstandingAmount = (dto.costAfter ?: BigDecimal.ZERO)
-                                    .subtract(request.feeModel.patientPay ?: BigDecimal.ZERO)
-                                    .coerceAtLeast(BigDecimal.ZERO) //Số tiền còn phải thanh toán
+                                .subtract(request.feeModel.patientPay ?: BigDecimal.ZERO)
+                                .coerceAtLeast(BigDecimal.ZERO) //Số tiền còn phải thanh toán
                             feeStatus = 1 //trạng thái xuất hóa đơn, 0: chưa - 1: đã
                             feeRefDoc =
-                                    request.feeModel.discountId //tham chiếu: trường hợp dịch vụ bị hủy thì tham chiếu là id phiếu hủy, trường hợp là miễn giảm thì là id miễn giảm, trường hợp giảm xong hủy thì id cuối cùng là id hủy.
+                                request.feeModel.discountId //tham chiếu: trường hợp dịch vụ bị hủy thì tham chiếu là id phiếu hủy, trường hợp là miễn giảm thì là id miễn giảm, trường hợp giảm xong hủy thì id cuối cùng là id hủy.
                             usageStatus = 0 //trạng thái thực hiện dịch vụ: 0: chưa thực hiện, 1 : Đã thực hiện
                         }
                     }
@@ -203,19 +201,19 @@ class FeeService(
         }
     }
 
-    fun getLstFee(registerId: Long): List<FeeResponse> {
+    fun getLstFee(registerId: UUID): List<FeeResponse> {
         return feeRepository.findByRegisterId(registerId)
     }
 
     fun searchTransactionHistory(
-            search: TransactionHistorySearchModel?,
-            pageable: Pageable
+        search: TransactionHistorySearchModel?,
+        pageable: Pageable
     ): Page<FeeResponseSearchDataModel> {
         return feeRepository.searchTransactionHistory(search, pageable)
     }
 
     @Transactional
-    fun cancelFee(feeId: Long?): Fee {
+    fun cancelFee(feeId: UUID?): Fee {
         try {
             if (feeId == null) {
                 throw IllegalArgumentException("feeId không được null")
@@ -235,8 +233,8 @@ class FeeService(
     }
 
     fun searchFeeComplete(
-            search: RegisterCompletePaymentSearchModel?,
-            pageable: Pageable
+        search: RegisterCompletePaymentSearchModel?,
+        pageable: Pageable
     ): Page<RegisterCompletePaymentSearchDataModel> {
         return feeRepository.searchFeeComplete(search, pageable)
     }
@@ -271,7 +269,7 @@ class FeeService(
         }
     }
 
-    fun getServiceComBoCustomerDetail(patientId: Long, pageable: Pageable): Page<RegisterServiceResponse> {
+    fun getServiceComBoCustomerDetail(patientId: UUID, pageable: Pageable): Page<RegisterServiceResponse> {
         return feeRepository.getServiceComBoCustomerDetail(patientId, pageable)
     }
 
@@ -279,7 +277,7 @@ class FeeService(
     fun saveFeeByCombo(request: FeeRequest?): Long {
         try {
             val siteCode = "PT.AA"
-            val tableName = "hms_fee"
+            val tableName = "fee"
             val code = hmsFeeGenerateSeqService.generateCodeByTableNameAndDate(siteCode, tableName)
             if (request != null) {
                 val serviceComboCustomerId = request.lstServiceModel?.get(0)?.serviceId
@@ -355,23 +353,23 @@ class FeeService(
                     feeCurrencyExcRate = null
                     quantity = null
                     feePriceBase =
-                            null //đơn giá doanh thu (đơn giá lý thuyết theo bảng giá hoặc theo gói ...): nếu is_combo =1: lấy đơn giá từ bảng giá gói
+                        null //đơn giá doanh thu (đơn giá lý thuyết theo bảng giá hoặc theo gói ...): nếu is_combo =1: lấy đơn giá từ bảng giá gói
                     feePriceSub = null //Đơn giá hỗ trợ (đơn giá theo BHYT nếu có)
                     feePriceSubCash = null //Đơn giá hỗ trợ chi trả (Sau khi đã tính % hỗ trợ theo đầu thẻ)
                     feePriceCash = null //Đơn giá thanh toán = đơn giá doanh thu - đơn giá hỗ trợ chi trả
                     feeTotalRevenue =
-                            null //Tiền theo doanh thu (thuần theo đơn giá doanh thu) = đơn giá doanh thu x số lượng
+                        null //Tiền theo doanh thu (thuần theo đơn giá doanh thu) = đơn giá doanh thu x số lượng
                     feeDiscount = null
                     feeTotalAmount = null
                     feeInsuranceAmount = null //Tiền được bảo lãnh viện phí (Bảo hiểm tư nhân)
                     feeTotalPaid =
-                            request.feeModel?.moneyPay //tiền bệnh nhân phải thanh toán = tiền thực thu - Tiền được bảo lãnh viện phí
+                        request.feeModel?.moneyPay //tiền bệnh nhân phải thanh toán = tiền thực thu - Tiền được bảo lãnh viện phí
                     feePaid =
-                            request.feeModel?.patientPay //Tiền bệnh nhân đã thanh toán (Là số tiền thu ngân nhập trên giao diện hoặc do BN quét mã CK lưu xuống)
+                        request.feeModel?.patientPay //Tiền bệnh nhân đã thanh toán (Là số tiền thu ngân nhập trên giao diện hoặc do BN quét mã CK lưu xuống)
                     feeOutstandingAmount = request.feeModel?.remaining //Số tiền còn phải thanh toán
                     feeStatus = 1 //trạng thái xuất hóa đơn, 0: chưa - 1: đã
                     feeRefDoc =
-                            null //tham chiếu: trường hợp dịch vụ bị hủy thì tham chiếu là id phiếu hủy, trường hợp là miễn giảm thì là id miễn giảm, trường hợp giảm xong hủy thì id cuối cùng là id hủy.
+                        null //tham chiếu: trường hợp dịch vụ bị hủy thì tham chiếu là id phiếu hủy, trường hợp là miễn giảm thì là id miễn giảm, trường hợp giảm xong hủy thì id cuối cùng là id hủy.
                     usageStatus = 0 //trạng thái thực hiện dịch vụ: 0: chưa thực hiện, 1 : Đã thực hiện
                 }
 
@@ -392,7 +390,7 @@ class FeeService(
         }
     }
 
-    fun getAllPaymentByPatientId(patientId: Long, pageable: Pageable): Page<PaymentDetailHistoriesProject> {
+    fun getAllPaymentByPatientId(patientId: UUID, pageable: Pageable): Page<PaymentDetailHistoriesProject> {
         return feeRepository.getAllPaymentByPatientId(patientId, pageable)
     }
 
@@ -401,45 +399,45 @@ class FeeService(
 
         val interfaceDataPaymentGeneral = feeRepository.getDataPaymentGeneralExport(patientId, registerId, siteId)
         val paymentGeneralData = PaymentGeneralExportData(
-                feeNumber = interfaceDataPaymentGeneral.feeNumber,
-                feeId = interfaceDataPaymentGeneral.feeId,
-                patientCode = interfaceDataPaymentGeneral.patientCode,
-                registerCode = interfaceDataPaymentGeneral.registerCode,
-                customerName = interfaceDataPaymentGeneral.customerName,
-                gender = interfaceDataPaymentGeneral.gender,
-                age = interfaceDataPaymentGeneral.age,
-                fullAddress = interfaceDataPaymentGeneral.fullAddress,
-                siteName = interfaceDataPaymentGeneral.siteName,
-                siteAddress = interfaceDataPaymentGeneral.siteAddress,
-                sitePhone = interfaceDataPaymentGeneral.sitePhone,
-                siteEmail = interfaceDataPaymentGeneral.siteEmail,
-                siteFax = interfaceDataPaymentGeneral.siteFax,
-                feePaymentTotal = interfaceDataPaymentGeneral.feePaymentTotal,
-                feePayment = interfaceDataPaymentGeneral.feePayment,
-                patientPay = interfaceDataPaymentGeneral.patientPay,
-                patientLeftover = interfaceDataPaymentGeneral.patientLeftover,
-                feeDate = LocalDate.now()
+            feeNumber = interfaceDataPaymentGeneral.feeNumber,
+            feeId = interfaceDataPaymentGeneral.feeId,
+            patientCode = interfaceDataPaymentGeneral.patientCode,
+            registerCode = interfaceDataPaymentGeneral.registerCode,
+            customerName = interfaceDataPaymentGeneral.customerName,
+            gender = interfaceDataPaymentGeneral.gender,
+            age = interfaceDataPaymentGeneral.age,
+            fullAddress = interfaceDataPaymentGeneral.fullAddress,
+            siteName = interfaceDataPaymentGeneral.siteName,
+            siteAddress = interfaceDataPaymentGeneral.siteAddress,
+            sitePhone = interfaceDataPaymentGeneral.sitePhone,
+            siteEmail = interfaceDataPaymentGeneral.siteEmail,
+            siteFax = interfaceDataPaymentGeneral.siteFax,
+            feePaymentTotal = interfaceDataPaymentGeneral.feePaymentTotal,
+            feePayment = interfaceDataPaymentGeneral.feePayment,
+            patientPay = interfaceDataPaymentGeneral.patientPay,
+            patientLeftover = interfaceDataPaymentGeneral.patientLeftover,
+            feeDate = LocalDate.now()
         )
 
         val lstService = feeRepository.getServicePaid(paymentGeneralData.feeId)
 
         val groupedList = lstService
-                .groupBy { it.serviceGroupId to it.serviceGroupName }
-                .map { (group, items) ->
-                    FeeDetailExportGroupRes(
-                            serviceGroupName = group.second ?: "Khác",
-                            details = items.map { service ->
-                                FeeDetailExportResponse(
-                                        stt = null,
-                                        sName = service.serviceName,
-                                        pri = service.price ?: BigDecimal.ZERO,
-                                        tity = service.quantity ?: 0,
-                                        money = service.intoMoney ?: BigDecimal.ZERO,
-                                        note = service.note ?: ""
-                                )
-                            }
-                    )
-                }
+            .groupBy { it.serviceGroupId to it.serviceGroupName }
+            .map { (group, items) ->
+                FeeDetailExportGroupRes(
+                    serviceGroupName = group.second ?: "Khác",
+                    details = items.map { service ->
+                        FeeDetailExportResponse(
+                            stt = null,
+                            sName = service.serviceName,
+                            pri = service.price ?: BigDecimal.ZERO,
+                            tity = service.quantity ?: 0,
+                            money = service.intoMoney ?: BigDecimal.ZERO,
+                            note = service.note ?: ""
+                        )
+                    }
+                )
+            }
 
         val resource = ClassPathResource("template/Hoadonthutien.xlsx")
         val workbook = XSSFWorkbook(resource.inputStream)
@@ -448,22 +446,22 @@ class FeeService(
 
         // Map dữ liệu chung
         val dataMap = mapOf(
-                "general.feeNumber" to (paymentGeneralData.feeNumber ?: ""),
-                "general.patientCode" to (paymentGeneralData.patientCode ?: ""),
-                "general.registerCode" to (paymentGeneralData.registerCode ?: ""),
-                "general.customerName" to (paymentGeneralData.customerName ?: ""),
-                "general.gender" to (paymentGeneralData.gender ?: ""),
-                "general.age" to (paymentGeneralData.age?.toString() ?: ""),
-                "general.fullAddress" to (paymentGeneralData.fullAddress ?: ""),
-                "general.siteName" to (paymentGeneralData.siteName ?: ""),
-                "general.siteAddress" to (paymentGeneralData.siteAddress ?: ""),
-                "general.sitePhone" to (paymentGeneralData.sitePhone ?: ""),
-                "general.siteEmail" to (paymentGeneralData.siteEmail ?: ""),
-                "general.feePaymentTotal" to (paymentGeneralData.feePaymentTotal?.toString() ?: ""),
-                "general.feePaymentTotalDoc" to (numberToVietnameseCurrency(paymentGeneralData.feePaymentTotal) ?: ""),
-                "general.feeDate" to (paymentGeneralData.feeDate.format(dateFormatter) ?: ""),
-                "general.patientPay" to (paymentGeneralData.patientPay?.toString() ?: ""),
-                "general.patientLeftover" to (paymentGeneralData.patientLeftover?.toString() ?: "")
+            "general.feeNumber" to (paymentGeneralData.feeNumber ?: ""),
+            "general.patientCode" to (paymentGeneralData.patientCode ?: ""),
+            "general.registerCode" to (paymentGeneralData.registerCode ?: ""),
+            "general.customerName" to (paymentGeneralData.customerName ?: ""),
+            "general.gender" to (paymentGeneralData.gender ?: ""),
+            "general.age" to (paymentGeneralData.age?.toString() ?: ""),
+            "general.fullAddress" to (paymentGeneralData.fullAddress ?: ""),
+            "general.siteName" to (paymentGeneralData.siteName ?: ""),
+            "general.siteAddress" to (paymentGeneralData.siteAddress ?: ""),
+            "general.sitePhone" to (paymentGeneralData.sitePhone ?: ""),
+            "general.siteEmail" to (paymentGeneralData.siteEmail ?: ""),
+            "general.feePaymentTotal" to (paymentGeneralData.feePaymentTotal?.toString() ?: ""),
+            "general.feePaymentTotalDoc" to (numberToVietnameseCurrency(paymentGeneralData.feePaymentTotal) ?: ""),
+            "general.feeDate" to (paymentGeneralData.feeDate.format(dateFormatter) ?: ""),
+            "general.patientPay" to (paymentGeneralData.patientPay?.toString() ?: ""),
+            "general.patientLeftover" to (paymentGeneralData.patientLeftover?.toString() ?: "")
         )
 
         // Replace các placeholder chung {{general.xxx}}
@@ -593,8 +591,8 @@ class FeeService(
 
         val units = arrayOf("", "nghìn", "triệu", "tỷ")
         val numText = arrayOf(
-                "không", "một", "hai", "ba", "bốn", "năm",
-                "sáu", "bảy", "tám", "chín"
+            "không", "một", "hai", "ba", "bốn", "năm",
+            "sáu", "bảy", "tám", "chín"
         )
 
         fun readThreeDigits(number: Int): String {

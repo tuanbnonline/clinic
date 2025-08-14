@@ -2,6 +2,7 @@ package vn.vietlife.outpatientservice.business.lis.microbiology
 
 import vn.vietlife.outpatientservice.business.lis.entity.microbiology.CultivationStatus
 import java.time.LocalDateTime
+import java.util.*
 
 enum class MicrobiologyKind {
     MICRO_OBSERVATION, CULTIVATION, ANTIBIOGRAM
@@ -24,9 +25,9 @@ class MicrobiologyServiceTestRequest(
 
 //Soi tuoi|Nhuom
 class MicroObservation(
-    var id: Long? = null,
+    var id: UUID? = null,
     var method: Long? = null,
-    var serviceId: Long? = null,
+    var serviceId: UUID? = null,
     var observationText: String? = null,
     var wbcCount: Long? = null,
     var rbcCount: Long? = null,
@@ -37,8 +38,8 @@ class MicroObservation(
 
 //    Cultivation  //Nuoi cay | Dinh danh
 class Cultivation(
-    var id: Long? = null,
-    var serviceId: Long? = null,
+    var id: UUID? = null,
+    var serviceId: UUID? = null,
     var cultivationStatus: CultivationStatus? = null,
     var noGrowthDuration: Int? = null,
     var details: List<CultivationDetail>? = null,
@@ -46,9 +47,9 @@ class Cultivation(
 )
 
 class CultivationDetail(
-    var id: Long? = null,
-    var cultivationId: Long? = null,
-    var organismId: Long? = null,
+    var id: UUID? = null,
+    var cultivationId: UUID? = null,
+    var organismId: UUID? = null,
     var quantity: Int? = null,
     var identificationMethod: Long? = null,
     var note: String? = null,
@@ -57,20 +58,20 @@ class CultivationDetail(
 
 //    Antibiogram //Khang sinh do
 class Antibiogram(
-    var id: Long? = null,
-    var serviceId: Long? = null,
-    var cultivationId: Long? = null,
-    var methodId: Long? = null,
+    var id: UUID? = null,
+    var serviceId: UUID? = null,
+    var cultivationId: UUID? = null,
+    var methodId: UUID? = null,
     var details: List<AntibiogramDetail>? = null,
     var note: String? = null,
 )
 
 class AntibiogramDetail(
-    var testDetailId: Long? = null,
+    var testDetailId: UUID? = null,
 
-    var antibiogramId: Long? = null,
+    var antibiogramId: UUID? = null,
 
-    var antibioticId: Long? = null,
+    var antibioticId: UUID? = null,
 
     var result: String? = null,
 

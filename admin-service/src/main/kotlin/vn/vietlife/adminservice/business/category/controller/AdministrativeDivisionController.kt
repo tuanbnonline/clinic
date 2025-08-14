@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.adminservice.business.category.dto.AdministrativeDivisionSearchModel
 import vn.vietlife.adminservice.business.category.service.AdministrativeDivisionService
 import vn.vietlife.utils.payload.BaseResponse
+import java.util.*
 
 @RestController
 @RequestMapping("/api/v1/administrative-division")
@@ -24,7 +25,7 @@ class AdministrativeDivisionController(
     }
 
     @GetMapping("/{id}")
-    fun findById(@PathVariable id: Long): BaseResponse {
+    fun findById(@PathVariable id: UUID): BaseResponse {
         return BaseResponse(administrativeDivisionService.findById(id))
     }
 }

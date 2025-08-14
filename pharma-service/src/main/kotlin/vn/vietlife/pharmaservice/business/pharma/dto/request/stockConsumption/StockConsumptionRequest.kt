@@ -9,15 +9,16 @@ import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.util.*
 
 data class StockConsumptionRequest(
-    var storageOutId: Long? = null,
-    var deliveryPersonId: Long? = null,
+    var storageOutId: UUID? = null,
+    var deliveryPersonId: UUID? = null,
     var deliveryPerson: String? = null,
     var date: LocalDate? = LocalDate.now(),
     var stockCouncils: List<StockCouncil>? = emptyList(),
     var file: MultipartFile? = null,
-    var pharmaTypeId: Long? = null,
+    var pharmaTypeId: UUID? = null,
     var status: StockDocumentStatus? = StockDocumentStatus.DRAFT,
     var note: String? = null,
     var items: List<StockConsumptionItemRequest> = emptyList(),
@@ -39,8 +40,8 @@ data class StockConsumptionRequest(
 data class StockConsumptionItemRequest(
     var id: Long? = null,
     @field:NotNull
-    var pharmaId: Long? = null,
-    var unitId: Long? = null,
+    var pharmaId: UUID? = null,
+    var unitId: UUID? = null,
     @field:Min(0)
     var quantity: Double? = null,
     @field:Min(0)

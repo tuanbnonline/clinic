@@ -7,6 +7,7 @@ import vn.vietlife.adminservice.business.category.dto.AdministrativeDivisionSear
 import vn.vietlife.adminservice.business.category.entity.AdministrativeDivision
 import vn.vietlife.adminservice.business.category.exception.AdministrativeDivisionNotFoundException
 import vn.vietlife.adminservice.business.category.repository.AdministrativeDivisionRepository
+import java.util.*
 
 @Service
 class AdministrativeDivisionService(
@@ -19,7 +20,7 @@ class AdministrativeDivisionService(
         return repo.search(searchModel, pageable)
     }
 
-    fun findById(id: Long): AdministrativeDivision? {
+    fun findById(id: UUID): AdministrativeDivision? {
         return repo.findById(id)
             .orElseThrow { AdministrativeDivisionNotFoundException("notFound", "Administrative division not found") }
     }

@@ -11,16 +11,17 @@ import vn.vietlife.adminservice.business.category.exception.EmployeePartnerSaleV
 import vn.vietlife.adminservice.business.category.repository.EmployeePartnerOrgRepository
 import vn.vietlife.adminservice.business.category.repository.EmployeePartnerSaleRepository
 import java.time.LocalDate
+import java.util.*
 
 @Service
 class EmployeePartnerService(
     private val employeePartnerOrgRepository: EmployeePartnerOrgRepository,
     private val employeePartnerSaleRepository: EmployeePartnerSaleRepository,
 ) {
-    fun getEmployeePartnerOrgs(partnerId: Long, pageable: Pageable) =
+    fun getEmployeePartnerOrgs(partnerId: UUID, pageable: Pageable) =
         employeePartnerOrgRepository.findByPartnerIdAndIsDeletedFalseOrderByStartDate(partnerId, pageable)
 
-    fun createEmployeePartnerOrg(partnerId: Long, employeePartnerOrg: EmployeePartnerOrg): EmployeePartnerOrg {
+    fun createEmployeePartnerOrg(partnerId: UUID, employeePartnerOrg: EmployeePartnerOrg): EmployeePartnerOrg {
         validateDate(employeePartnerOrg.startDate, employeePartnerOrg.endDate, { code, msg ->
             EmployeePartnerOrgValidateException(code, msg)
         })
@@ -29,8 +30,8 @@ class EmployeePartnerService(
     }
 
     fun updateEmployeePartnerOrg(
-        partnerId: Long,
-        employeePartnerOrgId: Long,
+        partnerId: UUID,
+        employeePartnerOrgId: UUID,
         employeePartnerOrg: EmployeePartnerOrg
     ): EmployeePartnerOrg {
         validateDate(employeePartnerOrg.startDate, employeePartnerOrg.endDate, { code, msg ->
@@ -52,7 +53,7 @@ class EmployeePartnerService(
         return employeePartnerOrgRepository.save(employeePartnerOrg)
     }
 
-    fun deleteEmployeePartnerOrg(partnerId: Long, employeePartnerOrgId: Long) {
+    fun deleteEmployeePartnerOrg(partnerId: UUID, employeePartnerOrgId: UUID) {
         val employeePartnerOrg =
             employeePartnerOrgRepository.findById(employeePartnerOrgId).orElseThrow {
                 EmployeePartnerOrgNotFoundException(
@@ -67,10 +68,10 @@ class EmployeePartnerService(
         employeePartnerOrgRepository.save(employeePartnerOrg)
     }
 
-    fun getEmployeePartnerSales(partnerId: Long, pageable: Pageable) =
+    fun getEmployeePartnerSales(partnerId: UUID, pageable: Pageable) =
         employeePartnerSaleRepository.findByPartnerIdAndIsDeletedFalseOrderByStartDate(partnerId, pageable)
 
-    fun createEmployeePartnerSale(partnerId: Long, employeePartnerSale: EmployeePartnerSale): EmployeePartnerSale {
+    fun createEmployeePartnerSale(partnerId: UUID, employeePartnerSale: EmployeePartnerSale): EmployeePartnerSale {
         validateDate(employeePartnerSale.startDate, employeePartnerSale.endDate, { code, msg ->
             EmployeePartnerSaleValidateException(code, msg)
         })
@@ -79,8 +80,8 @@ class EmployeePartnerService(
     }
 
     fun updateEmployeePartnerSale(
-        partnerId: Long,
-        employeePartnerSaleId: Long,
+        partnerId: UUID,
+        employeePartnerSaleId: UUID,
         employeePartnerSale: EmployeePartnerSale
     ): EmployeePartnerSale {
         validateDate(employeePartnerSale.startDate, employeePartnerSale.endDate, { code, msg ->
@@ -102,7 +103,7 @@ class EmployeePartnerService(
         return employeePartnerSaleRepository.save(employeePartnerSale)
     }
 
-    fun deleteEmployeePartnerSale(partnerId: Long, employeePartnerSaleId: Long) {
+    fun deleteEmployeePartnerSale(partnerId: UUID, employeePartnerSaleId: UUID) {
         val employeePartnerSale =
             employeePartnerSaleRepository.findById(employeePartnerSaleId).orElseThrow {
                 EmployeePartnerSaleNotFoundException(

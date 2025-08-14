@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.Query
 import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.response.SurveyQuestionResponseDTO
 import vn.vietlife.adminservice.business.category.entity.SurveyQuestion
+import java.util.*
 
 interface SurveyQuestionRepository : ICategoryRepository<SurveyQuestion> {
 
@@ -36,8 +37,8 @@ interface SurveyQuestionRepository : ICategoryRepository<SurveyQuestion> {
         order by s.orderNum
         """
     )
-    fun findBySurveyIdAndIsDeletedFalseAndIsActiveTrueOrderByOrderNumAsc(surveyId: Long): List<SurveyQuestionResponseDTO>
+    fun findBySurveyIdAndIsDeletedFalseAndIsActiveTrueOrderByOrderNumAsc(surveyId: UUID): List<SurveyQuestionResponseDTO>
 
 
-    fun deleteBySurveyId(surveyId: Long): Long
+    fun deleteBySurveyId(surveyId: UUID): Long
 }

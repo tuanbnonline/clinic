@@ -6,16 +6,17 @@ import vn.vietlife.adminservice.business.category.entity.ServicePriceDetail
 import vn.vietlife.adminservice.business.protocol.entity.ServiceComboDetail
 import vn.vietlife.adminservice.business.protocol.entity.ServiceTemplateDetail
 import java.math.BigDecimal
+import java.util.*
 
 data class PrescribedServiceDTO(
-    var serviceId: Long? = null,
+    var serviceId: UUID? = null,
     var serviceCode: String? = null,
     var serviceName: String? = null,
-    var serviceGroupId: Long? = null,
-    var priceTypeId: Long? = null,
+    var serviceGroupId: UUID? = null,
+    var priceTypeId: UUID? = null,
     var price: BigDecimal? = null,
     var quantity: Int? = null,
-    var departmentIds: List<Long?> = ArrayList(),
+    var departmentIds: List<UUID?> = ArrayList(),
 ) {
     constructor(
         service: Service?,

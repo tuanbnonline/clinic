@@ -2,8 +2,9 @@ package vn.vietlife.adminservice.business.auth.repository
 
 import org.springframework.data.jpa.repository.JpaRepository
 import vn.vietlife.adminservice.business.auth.entity.RolePermission
+import java.util.*
 
 
-interface RolePermissionRepository : JpaRepository<RolePermission, Long> {
-    fun findByRoleId(roleId: Long): List<RolePermission>
+interface RolePermissionRepository : JpaRepository<RolePermission, UUID> {
+    fun findByRoleId(roleId: UUID): List<RolePermission>
 }

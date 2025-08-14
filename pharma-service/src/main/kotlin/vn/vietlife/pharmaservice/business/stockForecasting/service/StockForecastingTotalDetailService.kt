@@ -5,12 +5,13 @@ import vn.vietlife.pharmaservice.business.stockForecasting.dto.request.Satellite
 import vn.vietlife.pharmaservice.business.stockForecasting.dto.response.SummaryPharmaProjection
 import vn.vietlife.pharmaservice.business.stockForecasting.entity.StockForecastingTotalDetail
 import vn.vietlife.pharmaservice.business.stockForecasting.repository.StockForecastingTotalDetailRepository
+import java.util.*
 
 @Service
 class StockForecastingTotalDetailService(
     private val stockForecastingTotalDetailRepository: StockForecastingTotalDetailRepository,
 ) {
-    fun saveAllDetail(forecastingTotalId: Long, request: SatelliteSummaryRequest): List<StockForecastingTotalDetail> {
+    fun saveAllDetail(forecastingTotalId: UUID, request: SatelliteSummaryRequest): List<StockForecastingTotalDetail> {
         //Xoa tat ca detail cua total nay
         stockForecastingTotalDetailRepository.deleteAllByForecastingTotalId(forecastingTotalId)
 
@@ -29,7 +30,7 @@ class StockForecastingTotalDetailService(
 
     }
 
-    fun getByForecastingTotalId(forecastingTotalId: Long): List<SummaryPharmaProjection> {
+    fun getByForecastingTotalId(forecastingTotalId: UUID): List<SummaryPharmaProjection> {
         return stockForecastingTotalDetailRepository.findAllByForecastingTotalId(forecastingTotalId)
     }
 }

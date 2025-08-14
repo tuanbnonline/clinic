@@ -1,10 +1,16 @@
 package vn.vietlife.outpatientservice.business.examination.controller
 
 import org.springframework.data.domain.Pageable
-import org.springframework.web.bind.annotation.*
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PatchMapping
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.outpatientservice.business.examination.dto.request.NursingCareSearch
 import vn.vietlife.outpatientservice.business.examination.service.ExamService
 import vn.vietlife.utils.payload.BaseResponse
+import java.util.*
 
 @RestController
 @RequestMapping("/api/v1/exam")
@@ -15,8 +21,8 @@ class ExamController(
     fun findByRegisterCode(registerCode: String) = BaseResponse(examService.findByRegisterCode(registerCode))
 
     @PatchMapping("/{examId}/protocol")
-    fun saveExamProtocol(@PathVariable examId: Long, @RequestBody data: Map<String, Long>) =
-        BaseResponse(examService.saveExamProtocol(examId, data["protocolId"] as Long))
+    fun saveExamProtocol(@PathVariable examId: UUID, @RequestBody data: Map<String, UUID>) =
+        BaseResponse(examService.saveExamProtocol(examId, data["protocolId"] as UUID))
 
     @GetMapping("/nursing-cares")
     fun getNursingExams(searchModel: NursingCareSearch, pageable: Pageable) =

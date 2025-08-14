@@ -1,25 +1,30 @@
 package vn.vietlife.customerservice.business.pricePolicy.entity
 
-import jakarta.persistence.*
+import jakarta.persistence.Entity
+import jakarta.persistence.GeneratedValue
+import jakarta.persistence.GenerationType
+import jakarta.persistence.Id
+import jakarta.persistence.Table
 import vn.vietlife.core.constant.Scope
 import vn.vietlife.utils.audit.BaseEntity
 import java.math.BigDecimal
 import java.time.LocalDate
+import java.util.*
 
 @Entity
 @Table(name = "price_policy")
 class PricePolicy(
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    var id: Long? = null,
-    var siteId: Long? = null,
+    @GeneratedValue(strategy = GenerationType.UUID)
+    var id: UUID? = null,
+    var siteId: UUID? = null,
     var code: String? = null,
     var name: String? = null,
     var effectiveDate: LocalDate? = null,
     var expireDate: LocalDate? = null,
     var documentNumber: String? = null,
-    var registerTypeId: Long? = null,
-    var priceTypeId: Long? = null,
+    var registerTypeId: UUID? = null,
+    var priceTypeId: UUID? = null,
     var scope: Scope? = null,
     var maxLimitOutpatient: BigDecimal? = null,
     var maxLimitInpatient: BigDecimal? = null,

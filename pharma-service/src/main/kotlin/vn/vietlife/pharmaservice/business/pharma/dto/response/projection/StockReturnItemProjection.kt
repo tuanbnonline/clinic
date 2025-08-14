@@ -1,16 +1,17 @@
 package vn.vietlife.pharmaservice.business.pharma.dto.response.projection
 
 import java.math.BigDecimal
+import java.util.*
 
 interface StockReturnItemProjection {
-    fun getId(): Long?
-    fun getPharmaId(): Long?
+    fun getId(): UUID?
+    fun getPharmaId(): UUID?
     fun getPharmaCode(): String?
     fun getPharmaName(): String?
     fun getBatchNumber(): String?
     fun getRegisterNumber(): String?
     fun getImportNumber(): String?
-    fun getUnitId(): Long?
+    fun getUnitId(): UUID?
     fun getUnitName(): String?
     fun getQuantity(): Long?
     fun getPriceSell(): Double?
