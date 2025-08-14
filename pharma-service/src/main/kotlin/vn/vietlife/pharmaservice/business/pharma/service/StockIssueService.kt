@@ -113,7 +113,7 @@ class StockIssueService(
             storageStockBookingService.bookingPharma(
                 pharmaId = it.pharmaId!!,
                 storageId = request.storageOutId!!,
-                quantity = it.requestQuantity!!
+                quantity = it.requestQuantity!!.toDouble()
             )
             detail
         }.run {
