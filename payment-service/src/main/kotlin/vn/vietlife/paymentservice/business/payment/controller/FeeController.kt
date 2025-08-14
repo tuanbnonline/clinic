@@ -72,7 +72,7 @@ class FeeController(
 
     @GetMapping("/export-invoice/{patientId}/{registerId}")
     fun exportInvoice(
-        @PathVariable patientId: Long, @PathVariable registerId: Long?
+        @PathVariable patientId: UUID, @PathVariable registerId: UUID?
     ): ResponseEntity<ByteArray> {
         return ResponseEntity.ok()
             .header(

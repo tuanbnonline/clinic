@@ -394,7 +394,7 @@ class FeeService(
         return feeRepository.getAllPaymentByPatientId(patientId, pageable)
     }
 
-    fun exportInvoice(patientId: Long, registerId: Long?): ByteArray {
+    fun exportInvoice(patientId: UUID, registerId: UUID?): ByteArray {
         val siteId = requestUtils.getSiteId()
 
         val interfaceDataPaymentGeneral = feeRepository.getDataPaymentGeneralExport(patientId, registerId, siteId)

@@ -241,9 +241,8 @@ WHERE hp.is_deleted = FALSE
                 hr.register_date         AS registerDate,
                 hr.register_date         AS registerDate
             FROM hms.patient hp 
-            LEFT JOIN hms.register hr ON hr.patient_id = hp.id
+            LEFT JOIN hms.register hr ON hr.patient_id = hp.id AND (:#{#registerId} IS NOT NULL OR hr.id = :#{#registerId})
             WHERE hp.id = :patientId
-            AND (coalesce(:#{#registerId}, null) IS NULL OR hr.id = :#{#registerId})
     """, nativeQuery = true
     )
     fun findInforPatient(patientId: UUID?, registerId: UUID?): PatientInforResponse

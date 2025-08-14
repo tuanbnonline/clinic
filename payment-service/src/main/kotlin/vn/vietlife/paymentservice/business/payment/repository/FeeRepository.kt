@@ -7,12 +7,7 @@ import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import vn.vietlife.paymentservice.business.payment.dto.request.RegisterCompletePaymentSearchModel
 import vn.vietlife.paymentservice.business.payment.dto.request.TransactionHistorySearchModel
-import vn.vietlife.paymentservice.business.payment.dto.response.FeeResponse
-import vn.vietlife.paymentservice.business.payment.dto.response.FeeResponseSearchDataModel
-import vn.vietlife.paymentservice.business.payment.dto.response.PaymentDetailHistoriesProject
-import vn.vietlife.paymentservice.business.payment.dto.response.RegisterCompletePaymentSearchDataModel
-import vn.vietlife.paymentservice.business.payment.dto.response.RegisterResponse
-import vn.vietlife.paymentservice.business.payment.dto.response.RegisterServiceResponse
+import vn.vietlife.paymentservice.business.payment.dto.response.*
 import vn.vietlife.paymentservice.business.payment.entity.Fee
 import java.util.*
 
@@ -606,9 +601,9 @@ WHERE f.pid = :patientId
     """, nativeQuery = true
     )
     fun getDataPaymentGeneralExport(
-        patientId: Long,
-        registerId: Long?,
-        siteId: Long?
+        patientId: UUID,
+        registerId: UUID?,
+        siteId: UUID?
     ): PaymentGeneralExportDataInterface
 
     @Query(
@@ -626,6 +621,6 @@ FROM hms.his_register_service hrs
 WHERE hrs.fee_id = :feeId
     """, nativeQuery = true
     )
-    fun getServicePaid(feeId: Long?): List<FeeDetailExportResInterface>
+    fun getServicePaid(feeId: UUID?): List<FeeDetailExportResInterface>
 
 }

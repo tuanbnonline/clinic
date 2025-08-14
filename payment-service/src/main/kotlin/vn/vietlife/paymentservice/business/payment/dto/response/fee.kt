@@ -170,7 +170,7 @@ interface FeeDiscountRes {
 }
 
 interface DataExportPaymentSlip {
-    var feeId: Long?
+    var feeId: UUID?
     var feeNumber: String?
     var patientCode: String?
     var registerCode: String?
@@ -189,7 +189,7 @@ interface DataExportPaymentSlip {
 
 interface PaymentGeneralExportDataInterface {
     var feeNumber: String?
-    var feeId: Long?
+    var feeId: UUID?
     var patientCode: String?
     var registerCode: String?
     var customerName: String?
@@ -237,7 +237,7 @@ data class FeeDetailExportResponse(
 
 data class PaymentGeneralExportData(
     var feeNumber: String? = null,
-    var feeId: Long? = null,
+    var feeId: UUID? = null,
     var patientCode: String? = null,
     var registerCode: String? = null,
     var customerName: String? = null,
