@@ -78,22 +78,21 @@ class RadiologyServiceResultService(
     @Transactional
     fun save(
         serviceResultId: Long,
-        param: RadiologyServiceResultRequest,
-        attachFiles: List<MultipartFile>
+        param: RadiologyServiceResultRequest?,
+        attachFiles: List<MultipartFile>?
     ): RadiologyServiceResultResponse {
         val serviceResult = radiologyServiceResultRepository.findById(serviceResultId)
             .orElseThrow { NotFoundException("RadiologyServiceResult.notFound", "RadiologyServiceResult.notFound") }
-        modelMapper.map(param, serviceResult)
+
 
         val resultHeaderId = serviceResult.resultHeaderId!!
         var filePaths = mutableListOf<String>()
 
         try {
-
             val tableName = ServiceResultAttachment::class.java.getAnnotation(Table::class.java)?.name
-            attachFiles.forEach { item ->
+            attachFiles?.forEach { item ->
                 var serviceResultAttachment = ServiceResultAttachment()
-                serviceResultAttachment=  clsServiceResultAttachmentRepository.save(serviceResultAttachment)
+                serviceResultAttachment = clsServiceResultAttachmentRepository.save(serviceResultAttachment)
                 val objectFile = fileClient.uploadAndSave(
                     file = item,
                     objectId = serviceResultAttachment.id!!,
@@ -111,6 +110,11 @@ class RadiologyServiceResultService(
             }
 
 
+            if (param == null)
+                return findDTOByRadiologyServiceResultId(serviceResultId)
+
+            modelMapper.map(param, serviceResult)
+
             val serviceResultHeader = clsServiceResultHeaderService.findById(resultHeaderId)
             modelMapper.map(param, serviceResultHeader)
             serviceResultHeader.status = ClsServiceResultHeaderStatus.COMPLETE
@@ -124,7 +128,10 @@ class RadiologyServiceResultService(
                     .all { it.status == ClsServiceResultHeaderStatus.COMPLETE }
             if (allConfirmed)
                 eventPublisher.publishEvent(RegisterOrderExecutedEvent(serviceResultHeader.registerOrderId!!))
+
+
             return findDTOByRadiologyServiceResultId(serviceResultId)
+
         } catch (throwable: Throwable) {
 //            fileService.deleteFiles(filePaths)
             throw throwable

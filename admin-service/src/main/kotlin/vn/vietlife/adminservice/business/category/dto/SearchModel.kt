@@ -11,9 +11,11 @@ data class SearchModel(
 
     //Cho danh mục groupId category và category
     var groupId: Long? = null,
+    var groupCode: String? = null,
 
     var serviceGroupId: Long? = null,
     var typeId: Long? = null,
+    var typeCode: String? = null,
 
     //Lọc loại gói dịch vụ
     var comboTypeId: Long? = null,

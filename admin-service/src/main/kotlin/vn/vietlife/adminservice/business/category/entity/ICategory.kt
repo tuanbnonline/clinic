@@ -75,5 +75,5 @@ enum class CategoryType(val categoryClass: KClass<out ICategory>) {
     PERMISSION(Permission::class),
     ACTION(Action::class),
     RESOURCE(Resource::class),
-    ;
+    LAB_MACHINE(Resource::class),
 }
