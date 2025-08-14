@@ -148,24 +148,26 @@ WHERE
 
     @Query(
         """
-        SELECT  fd.discount_no     AS discountNo,
-                fd.discount_reason AS discountReason,
-                fd.discount_ref_no AS discountRefNo,
-                fd.discount_method AS discountMethod,
-                fd.discount_total  AS discountTotal,
-                fd.discount_type   AS discountType,
-                fd.description     AS description,
-                se.full_name       AS employee,
-                fd.fee_discount_time AS feeDiscountTime,
-                fd.id              AS discountId,
-                (SELECT array_agg(hdd.discount_item)
-        FROM hms.fee_discount_detail hdd
+        SELECT fd.discount_no                  AS discountNo,
+       fd.discount_reason              AS discountReason,
+       fd.discount_ref_no              AS discountRefNo,
+       fd.discount_method              AS discountMethod,
+       fd.discount_total               AS discountTotal,
+       fd.discount_type                AS discountType,
+       fd.description                  AS description,
+       se.full_name                    AS employee,
+       fd.fee_discount_time            AS feeDiscountTime,
+       fd.id                           AS discountId,
+       (SELECT array_agg(hdd.discount_item)
+        FROM hms.hms_fee_discount_detail hdd
         WHERE hdd.discount_id = fd.id) AS lstDiscountItem
-        FROM hms.fee_discount fd
-        LEFT JOIN
-                system.sys_employee se ON fd.id = fd.employee_id
-        WHERE fd.register_id = :registerId
-        AND (:isPayment = TRUE OR fd.pay_id IS NULL)
+FROM hms.hms_fee_discount fd
+         LEFT JOIN
+     system.sys_employee se ON fd.id = fd.employee_id
+WHERE fd.register_id = :registerId
+  AND (:isPayment = TRUE OR fd.pay_id IS NULL)
+  AND fd.is_active = TRUE
+  AND fd.is_deleted = FALSE
     """, nativeQuery = true
     )
     fun getLstFeeDiscountByRegisterId(

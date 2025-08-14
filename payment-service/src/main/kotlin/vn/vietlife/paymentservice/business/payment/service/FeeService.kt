@@ -115,7 +115,14 @@ class FeeService(
                     isInsurance = false
                     feeInsPayment = null
                     feeVnInsPay = null
-                    feeCash = request.feeModel?.patientPay
+                    feeCash = if (
+                        request.feeModel?.patientPaymentAmount != null &&
+                        request.feeModel.patientLeftover != null
+                    ) {
+                        request.feeModel.patientPaymentAmount - request.feeModel.patientLeftover
+                    } else {
+                        null // hoặc xử lý logic khác ở đây
+                    }
                     outstandingAmount = request.feeModel?.remaining
                     shiftId = null
                     isMembercard = discount?.let { it.discountReason == 1 } ?: false
