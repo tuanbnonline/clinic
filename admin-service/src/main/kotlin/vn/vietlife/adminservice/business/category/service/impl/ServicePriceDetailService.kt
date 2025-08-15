@@ -59,7 +59,7 @@ class ServicePriceDetailService(
     }
 
     //Chi luu vao bang tam
-    fun saveV2(dto: ServicePriceDetailRequestV2): MutableList<ServicePriceDetailTemp> {
+    fun saveV2(dto: ServicePriceDetailRequestV2): List<ServicePriceDetailTemp>? {
         return servicePriceDetailTempService.saveV2(dto)
     }
 
