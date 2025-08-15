@@ -4,6 +4,7 @@ import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.MappedSuperclass
+import org.hibernate.annotations.ColumnDefault
 import org.jetbrains.annotations.NotNull
 import vn.vietlife.utils.audit.BaseEntity
 import java.util.*
@@ -19,6 +20,7 @@ abstract class ACategory(
     var description: String? = null,
     open var isActive: Boolean = true,
     override var isDeleted: Boolean? = false,
+    @ColumnDefault(value = "0")
     open var orderNum: Int? = 0,
 ) : BaseEntity(), ICategoryCanDelete, ICategoryHasCode {
 }

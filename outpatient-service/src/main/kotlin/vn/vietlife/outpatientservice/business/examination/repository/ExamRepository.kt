@@ -87,7 +87,7 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID> {
                      LEFT JOIN system.sys_employee emp ON e.doctor_id = emp.id AND emp.is_deleted = false AND emp.is_active = true
             WHERE groupType.code = :examinationCode
               AND CASE
-                      WHEN r.no_fees = 1 THEN true
+                      WHEN r.no_fees = true THEN true
                       ELSE f.fee_status = :feeStatus
                 END
             ORDER BY r.created_at DESC
