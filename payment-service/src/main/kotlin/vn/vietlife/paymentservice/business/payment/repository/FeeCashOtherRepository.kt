@@ -38,7 +38,7 @@ WHERE fo.is_active = TRUE
   AND (coalesce(:#{#searchModel.fromDate}, null) IS NULL OR fo.date >= TO_DATE(:#{#searchModel.fromDate}, 'YYYY-MM-DD'))
   AND (coalesce(:#{#searchModel.toDate}, null) IS NULL OR fo.date <= TO_DATE(:#{#searchModel.toDate}, 'YYYY-MM-DD'))
 
-ORDER BY id DESC;
+ORDER BY fo.date DESC;
     """,
         nativeQuery = true
     )

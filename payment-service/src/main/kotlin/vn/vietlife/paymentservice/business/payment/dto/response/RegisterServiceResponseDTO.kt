@@ -22,5 +22,7 @@ data class RegisterServiceResponseDTO(
     val paymentMethodId: UUID? = null,
     val revenueType: String? = null,
     val discountDetailId: UUID? = null,
+    val comboId: UUID? = null,
+    val sId: UUID? = null,
 ) {
 }

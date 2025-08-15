@@ -27,3 +27,8 @@ enum class ServiceCustomerComboStatus {
     EFFECTIVE,
     EXPIRED,
 }
+
+data class ComboServiceCustomerUpdateUsageCount (
+    var comboId: UUID?,
+    var sId: UUID?,
+)

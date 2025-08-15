@@ -125,7 +125,7 @@ AND
 (coalesce(:#{#searchModel.customerName}, null) is null or lower(hp.full_name) like concat('%',lower(:#{#searchModel.customerName}),'%'))
 AND (coalesce(:#{#searchModel.discountType}, null) IS NULL OR fd.discount_type = :#{#searchModel.discountType}) 
 AND (coalesce(:#{#searchModel.requestType}, null) IS NULL OR hr.request_type = :#{#searchModel.requestType}) 
-ORDER BY discountId DESC;
+ORDER BY fd.fee_discount_time DESC;
     """,
         nativeQuery = true
     )
@@ -166,6 +166,7 @@ FROM hms.hms_fee_discount fd
      system.sys_employee se ON fd.id = fd.employee_id
 WHERE fd.register_id = :registerId
   AND (:isPayment = TRUE OR fd.pay_id IS NULL)
+  AND fd.discount_type = 2
   AND fd.is_active = TRUE
   AND fd.is_deleted = FALSE
     """, nativeQuery = true

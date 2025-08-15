@@ -21,7 +21,13 @@ interface FeeRepository : JpaRepository<Fee, UUID> {
                                fdd.id            AS discount_detail_id
                         FROM hms.fee_discount fd
                                  JOIN hms.fee_discount_detail fdd ON fd.id = fdd.discount_id
-                        GROUP BY fdd.discount_item, fdd.id)
+                        GROUP BY fdd.discount_item, fdd.id),
+fee_advance_total AS (
+    SELECT register_id,
+           SUM(fee_advance) AS total_fee_advance
+    FROM hms.fee_advance
+    GROUP BY register_id
+)
 
 SELECT hrs.id                                                      AS serviceId,
        ss.name                                                     AS serviceName,
@@ -38,8 +44,10 @@ SELECT hrs.id                                                      AS serviceId,
        hp.id                                                       AS patientId,
        hr.code                                                     AS registerCode,
        hr.register_type                                            AS registerType,
-       COALESCE(fa.fee_advance, 0)                                 AS feeAdvance,
-       dt.discount_detail_id                                       AS discountDetailId
+       COALESCE(fat.total_fee_advance, 0)                          AS feeAdvance,
+       dt.discount_detail_id                                       AS discountDetailId,
+       hrs.combo_id                                                AS comboId,
+       hrs.service_id AS                                           sId
 
 FROM hms.register_service hrs
          JOIN hms.register hr ON hrs.register_id = hr.id
@@ -47,7 +55,7 @@ FROM hms.register_service hrs
          LEFT JOIN system.sys_service ss ON hrs.service_id = ss.id
          LEFT JOIN system.sys_category sc ON hrs.type_price_id = sc.id
          LEFT JOIN discount_total dt ON hrs.id = dt.register_service_id
-         LEFT JOIN hms.fee_advance fa ON hr.id = fa.register_id AND hp.id = fa.patient_id
+         LEFT JOIN fee_advance_total fat ON hr.id = fat.register_id
 WHERE hr.id = :registerId
   AND hp.is_deleted = FALSE
   AND hp.is_active = TRUE
@@ -481,7 +489,7 @@ WHERE hf.is_active = TRUE
   AND (coalesce(:#{#searchModel.requestType}, null) IS NULL OR hr.request_type = :#{#searchModel.requestType})
 AND (coalesce(:#{#searchModel.feeEmp}, null) IS NULL OR hf.fee_emp = :#{#searchModel.feeEmp})
 
-ORDER BY feeId DESC;
+ORDER BY hf.fee_time DESC
     """,
         nativeQuery = true
     )

@@ -20,28 +20,33 @@ interface PaymentWaitingRepository : JpaRepository<Fee, UUID> {
         value = """
        WITH all_data AS (
     -- Dữ liệu từ register
-    SELECT hr.code           AS registerCode,
-           hp.code           AS customerCode,
-           hp.id             AS patientId,
-           hp.full_name      AS customerName,
-           hp.year_of_birth  AS yearOfBirth,
-           hr.request_type   AS requestType,
-           hr.id             AS registerId,
-           rs.sum_pay        AS amountWaiting,
-           hr.register_date  AS receptionDate,
-           'Thu phí dịch vụ' AS revenueType
-    FROM hms.patient hp
-             LEFT JOIN hms.register hr ON hp.id = hr.patient_id
-             LEFT JOIN (SELECT hrs.register_id,
-                               SUM(hrs.price * hrs.quantity) AS sum_pay
-                        FROM hms.register_service hrs
-                        WHERE hrs.is_deleted = FALSE
-                          AND (hrs.fee_status IS NULL OR hrs.fee_status = 0)
-                          AND (hrs.status IS NULL OR hrs.status = 0 OR hrs.status = 1)
-                        GROUP BY hrs.register_id) rs ON rs.register_id = hr.id
-    WHERE hp.is_deleted = FALSE
-      AND hr.is_active = TRUE
-      AND hr.is_deleted = FALSE
+    SELECT hr.code                       AS registerCode,
+       hp.code                       AS customerCode,
+       hp.id                         AS patientId,
+       hp.full_name                  AS customerName,
+       hp.year_of_birth              AS yearOfBirth,
+       hr.request_type               AS requestType,
+       hr.id                         AS registerId,
+       SUM(hrs.price * hrs.quantity) AS amountWaiting,
+       hr.register_date              AS receptionDate,
+       'Thu phí dịch vụ'             AS revenueType
+FROM hms.his_register_service hrs
+         JOIN hms.his_register hr ON hrs.register_id = hr.id
+         JOIN hms.his_patient hp ON hr.patient_id = hp.id
+WHERE hp.is_deleted = FALSE
+  AND hr.is_active = TRUE
+  AND hr.is_deleted = FALSE
+  AND hrs.is_deleted = FALSE
+  AND (hrs.fee_status IS NULL OR hrs.fee_status = 0)
+  AND (hrs.status IS NULL OR hrs.status = 0 OR hrs.status = 1)
+GROUP BY hr.code,
+         hp.code,
+         hp.id,
+         hp.full_name,
+         hp.year_of_birth,
+         hr.request_type,
+         hr.id,
+         hr.register_date
 
     UNION ALL
 
@@ -123,30 +128,33 @@ FROM all_data
         countQuery = """
        WITH all_data AS (
            -- Dữ liệu từ register
-           SELECT hr.code           AS registerCode,
-                  hp.code           AS customerCode,
-                  hp.id             AS patientId,
-                  hp.full_name      AS customerName,
-                  hp.year_of_birth  AS yearOfBirth,
-                  hr.request_type   AS requestType,
-                  hr.id             AS registerId,
-                  rs.sum_pay        AS amountWaiting,
-                  hr.register_date  AS receptionDate,
-                  'thu phí dịch vụ' AS revenueType
-           FROM hms.patient hp
-                    LEFT JOIN hms.register hr ON hp.id = hr.patient_id
-                    LEFT JOIN (
-                        SELECT hrs.register_id,
-                               SUM(hrs.price * hrs.quantity) AS sum_pay
-                        FROM hms.register_service hrs
-                        WHERE hrs.is_deleted = FALSE
-                          AND (hrs.fee_status IS NULL OR hrs.fee_status = 0)
-                          AND (hrs.status IS NULL OR hrs.status = 0 OR hrs.status = 1)
-                        GROUP BY hrs.register_id
-                    ) rs ON rs.register_id = hr.id
-           WHERE hp.is_deleted = FALSE
-             AND hr.is_active = TRUE
-             AND hr.is_deleted = FALSE
+           SELECT hr.code                       AS registerCode,
+       hp.code                       AS customerCode,
+       hp.id                         AS patientId,
+       hp.full_name                  AS customerName,
+       hp.year_of_birth              AS yearOfBirth,
+       hr.request_type               AS requestType,
+       hr.id                         AS registerId,
+       SUM(hrs.price * hrs.quantity) AS amountWaiting,
+       hr.register_date              AS receptionDate,
+       'Thu phí dịch vụ'             AS revenueType
+FROM hms.his_register_service hrs
+         JOIN hms.his_register hr ON hrs.register_id = hr.id
+         JOIN hms.his_patient hp ON hr.patient_id = hp.id
+WHERE hp.is_deleted = FALSE
+  AND hr.is_active = TRUE
+  AND hr.is_deleted = FALSE
+  AND hrs.is_deleted = FALSE
+  AND (hrs.fee_status IS NULL OR hrs.fee_status = 0)
+  AND (hrs.status IS NULL OR hrs.status = 0 OR hrs.status = 1)
+GROUP BY hr.code,
+         hp.code,
+         hp.id,
+         hp.full_name,
+         hp.year_of_birth,
+         hr.request_type,
+         hr.id,
+         hr.register_date
 
            UNION ALL
 

@@ -18,14 +18,17 @@ import vn.vietlife.paymentservice.business.payment.dto.response.*
 import vn.vietlife.paymentservice.business.payment.entity.Fee
 import vn.vietlife.paymentservice.business.payment.entity.FeeType
 import vn.vietlife.paymentservice.business.payment.entity.HmsFeeDetail
+import vn.vietlife.paymentservice.business.payment.entity.HmsFeeMethod
 import vn.vietlife.paymentservice.business.payment.entity.HmsFeeReturn
 import vn.vietlife.paymentservice.business.payment.repository.FeeDetailRepository
 import vn.vietlife.paymentservice.business.payment.repository.FeeDiscountRepository
+import vn.vietlife.paymentservice.business.payment.repository.FeeMethodRepository
 import vn.vietlife.paymentservice.business.payment.repository.FeeRepository
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.constant.FeeStatus
 import vn.vietlife.utils.feign.CustomerClient
 import vn.vietlife.utils.feign.OutpatientClient
+import vn.vietlife.utils.feign.dto.request.ComboServiceCustomerUpdateUsageCountFeign
 import vn.vietlife.utils.feign.dto.response.feign.RegisterServiceFeignResponse
 import java.io.ByteArrayOutputStream
 import java.math.BigDecimal
@@ -44,6 +47,7 @@ class FeeService(
     private val customerClient: CustomerClient,
     private val requestUtils: RequestUtils,
     private val feeDiscountRepository: FeeDiscountRepository,
+    private val feeMethodRepository: FeeMethodRepository,
 ) {
 
     val logger = LoggerFactory.getLogger(this::class.java)
@@ -69,11 +73,7 @@ class FeeService(
                 val hmsFee = Fee().apply {
                     id = null
                     siteId = requestUtils.getSiteId()
-                    feeType = when (request.feeModel?.revenueType) {
-                        "Thu phí dịch vụ" -> FeeType.T
-                        "Thu gói" -> FeeType.G
-                        else -> FeeType.T
-                    }
+                    feeType = FeeType.T
                     feeNumber = code
                     pid = request.feeModel?.patientId
                     registerId = request.feeModel?.registerId
@@ -81,12 +81,12 @@ class FeeService(
                     registerType = register?.registerType
                     feeDate = LocalDate.now()
                     feeTime = LocalDateTime.now()
-                    feeDept = null  // đợi phân quyền để lấy tt
+                    feeDept = request.feeModel?.feePaymentDept
                     feeEmp = requestUtils.getUserId()
                     feePaymentDate = LocalDate.now()
                     feePaymentTime = LocalDateTime.now()
-                    feePaymentDept = null  // đợi phân quyền để lấy tt
-                    feePaymentEmp = null   // đợi phân quyền để lấy tt
+                    feePaymentDept = request.feeModel?.feePaymentDept
+                    feePaymentEmp = requestUtils.getUserId()
                     feePaymentTotal = request.feeModel?.moneyPay
                     feePaymentVAT = null
                     feePayment = request.feeModel?.moneyPay //đợi có logic VAT, bảo hiểm, bảo lãnh thì tính thêm
@@ -108,8 +108,8 @@ class FeeService(
                     vatEmp = null
                     registerTypeId = register?.registerType
                     feeRefDocument = null
-                    customerCardId = discount?.takeIf { it.discountReason == 1 }?.discountRef
-                    voucherId = discount?.takeIf { it.discountReason == 2 }?.discountRef
+                    customerCardId = discount?.takeIf { it.discountReason == 2 }?.discountRef
+                    voucherId = discount?.takeIf { it.discountReason == 1 }?.discountRef
                     feeDiscountId = request.feeModel?.discountId
                     feeDiscount = (request.feeModel?.discount ?: BigDecimal.ZERO)
                     isInsurance = false
@@ -121,12 +121,12 @@ class FeeService(
                     ) {
                         request.feeModel.patientPaymentAmount - request.feeModel.patientLeftover
                     } else {
-                        null // hoặc xử lý logic khác ở đây
+                        request.feeModel?.patientPay
                     }
                     outstandingAmount = request.feeModel?.remaining
                     shiftId = null
-                    isMembercard = discount?.let { it.discountReason == 1 } ?: false
-                    isVoucher = discount?.let { it.discountReason == 2 } ?: false
+                    isMembercard = discount?.let { it.discountReason == 2 } ?: false
+                    isVoucher = discount?.let { it.discountReason == 1 } ?: false
                     description = null
                     patientPay = request.feeModel?.patientPaymentAmount
                     patientLeftover = request.feeModel?.patientLeftover
@@ -181,7 +181,7 @@ class FeeService(
                             feeOutstandingAmount = (dto.costAfter ?: BigDecimal.ZERO)
                                 .subtract(request.feeModel.patientPay ?: BigDecimal.ZERO)
                                 .coerceAtLeast(BigDecimal.ZERO) //Số tiền còn phải thanh toán
-                            feeStatus = 1 //trạng thái xuất hóa đơn, 0: chưa - 1: đã
+                            feeStatus = 0 //trạng thái xuất hóa đơn, 0: chưa - 1: đã
                             feeRefDoc =
                                 request.feeModel.discountId //tham chiếu: trường hợp dịch vụ bị hủy thì tham chiếu là id phiếu hủy, trường hợp là miễn giảm thì là id miễn giảm, trường hợp giảm xong hủy thì id cuối cùng là id hủy.
                             usageStatus = 0 //trạng thái thực hiện dịch vụ: 0: chưa thực hiện, 1 : Đã thực hiện
@@ -189,6 +189,11 @@ class FeeService(
                     }
                     feeDetailRepository.saveAll(lstFeeDetail)
                     outpatientClient.updateLstRegisterService(lstRegisterService)
+
+                    val lstRSInCombo = request.lstServiceModel
+                        .filter { it.isCombo == true }
+                        .map { ComboServiceCustomerUpdateUsageCountFeign(it.comboId, it.sId) }
+                    customerClient.updateUsageCount(lstRSInCombo)
                 }
 
                 request.feeModel?.discountId?.let { discountId ->
@@ -199,6 +204,8 @@ class FeeService(
                     }
                 }
 
+                val paymentMethodId = request.feeModel?.paymentMethodId
+                saveFeeMethod(hmsFee, paymentMethodId)
             }
 
             return 1;
@@ -296,11 +303,11 @@ class FeeService(
                     pid = request.feeModel?.patientId
                     feeDate = LocalDate.now()
                     feeTime = LocalDateTime.now()
-                    feeDept = null  // đợi phân quyền để lấy tt
+                    feeDept = request.feeModel?.feePaymentDept
                     feeEmp = requestUtils.getUserId()
                     feePaymentDate = LocalDate.now()
                     feePaymentTime = LocalDateTime.now()
-                    feePaymentDept = null  // đợi phân quyền để lấy tt
+                    feePaymentDept = request.feeModel?.feePaymentDept
                     feePaymentEmp = requestUtils.getUserId()
                     feePaymentTotal = request.lstServiceModel?.sumOf { it.costAfter ?: BigDecimal.ZERO }
                     feePaymentVAT = null
@@ -332,8 +339,15 @@ class FeeService(
                     isInsurance = false
                     feeInsPayment = null
                     feeVnInsPay = null
-                    feeCash = null
-                    outstandingAmount = null
+                    feeCash = if (
+                        request.feeModel?.patientPaymentAmount != null &&
+                        request.feeModel.patientLeftover != null
+                    ) {
+                        request.feeModel.patientPaymentAmount - request.feeModel.patientLeftover
+                    } else {
+                        request.feeModel?.patientPay
+                    }
+                    outstandingAmount = request.feeModel?.remaining
                     shiftId = null
                     isMembercard = false
                     isVoucher = false
@@ -387,6 +401,10 @@ class FeeService(
 //                        isPartially = false
 //                    }
 //                }
+
+                val paymentMethodId = request.feeModel?.paymentMethodId
+                saveFeeMethod(hmsFee, paymentMethodId)
+
                 customerClient.updateServiceComboCustomer(serviceComboCustomerId)
             }
 
@@ -647,5 +665,26 @@ class FeeService(
         }
 
         return parts.reversed().joinToString(" ").replace("\\s+".toRegex(), " ") + " đồng"
+    }
+
+    fun saveFeeMethod(hmsFee: Fee, paymentMethodId: UUID?) {
+        try {
+            val hmsFeeMethod = HmsFeeMethod().apply {
+                id = null
+                siteId = requestUtils.getSiteId()
+                feeId = hmsFee.id
+                feeMethodId = paymentMethodId
+                feeDate = LocalDate.now()
+                feeTime = LocalDateTime.now()
+                feeCash = hmsFee.feeCash
+                transactionRef = null
+                accountNumber = null
+                bankId = null
+            }
+            feeMethodRepository.save(hmsFeeMethod)
+        } catch (ex: Exception) {
+            logger.error("Error save FeeMethod", ex)
+            throw ex
+        }
     }
 }
