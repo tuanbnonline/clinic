@@ -32,6 +32,8 @@ class RadiologyServiceResultJDBCTemplate(
             hrsr.report_text AS reportText,
             hrsr.report_template_id AS reportTemplateId,
             hrsr.study_datetime AS studyDatetime,
+            hrsr.is_film_print AS isFilmPrint,
+            hrsr.storage_external AS storageExternal,
             hr.code AS registerCode,
             hro.register_order_number AS registerOrderNumber,
             hp.full_name AS patientName,
@@ -56,13 +58,16 @@ class RadiologyServiceResultJDBCTemplate(
             hr.request_type AS requestType,
             scr.name AS requestTypeName,
             sdsd.id AS deptService,
-            sdsd.name AS deptServiceName
+            sdsd.name AS deptServiceName,
+            scsma.code AS machineGroupCode
         FROM hms.radiology_service_result hrsr
                  LEFT JOIN hms.service_result_header hsrh ON hsrh.id=hrsr.result_header_id AND hsrh.is_deleted = FALSE AND hsrh.is_active = TRUE
                  LEFT JOIN hms.register_service hrs ON hrs.id=hrsr.register_service_id AND hrs.is_deleted = FALSE AND hrs.is_active = TRUE
                  LEFT JOIN system.sys_service ss ON ss.id=hrs.service_id AND ss.is_deleted = FALSE AND ss.is_active = TRUE
                  LEFT JOIN system.sys_service_group ssg ON ssg.id=ss.service_group_id AND ssg.is_deleted = FALSE AND ssg.is_active = TRUE
                  LEFT JOIN system.sys_category ssgt ON ssgt.id=ssg.type_id AND ssgt.is_deleted = FALSE AND ssgt.is_active = TRUE
+                 LEFT JOIN system.cls_service_machine scsm ON scsm.service_group_id = hrs.service_group_id AND scsm.service_id=hrs.service_id AND scsm.is_deleted = FALSE AND scsm.is_active = TRUE
+                 LEFT JOIN system.sys_category scsma ON scsma.id=scsm.machine_group_id AND scsma.is_deleted =FALSE AND scsma.is_active = TRUE
                  LEFT JOIN hms.register_order hro ON hro.id=hrs.register_order_id AND hro.is_deleted = FALSE AND hro.is_active = TRUE
                  LEFT JOIN system.sys_employee seo ON seo.id=hro.user_order AND seo.is_deleted = FALSE AND seo.is_active = TRUE
                  LEFT JOIN hms.register hr ON hr.id=hrs.register_id AND hr.is_deleted = FALSE AND hr.is_active = TRUE

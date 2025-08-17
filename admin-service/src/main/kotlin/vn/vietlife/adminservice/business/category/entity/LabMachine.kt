@@ -1,10 +1,9 @@
 package vn.vietlife.adminservice.business.category.entity
 
-import jakarta.persistence.*
-import vn.vietlife.utils.audit.BaseEntity
-import vn.vietlife.utils.audit.SoftDeletableEntity
+import jakarta.persistence.Entity
+import jakarta.persistence.Table
 import java.time.LocalDate
-import java.util.UUID
+import java.util.*
 
 @Entity
 @Table(name = "sys_lab_machine")

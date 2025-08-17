@@ -40,15 +40,13 @@ dependencies {
     implementation("com.fasterxml.jackson.module:jackson-module-kotlin")
     implementation("org.jetbrains.kotlin:kotlin-reflect")
 
-    implementation("org.modelmapper:modelmapper:3.2.2")
-
+    implementation("org.apache.poi:poi-ooxml:5.4.1")
 //    implementation("org.springframework.cloud:spring-cloud-starter-netflix-eureka-client")
 //    implementation("org.springframework.cloud:spring-cloud-starter-openfeign")
 
-//    implementation(project(":libraries:utils"))
-//    implementation(project(":libraries:core"))
-    implementation("org.mybatis.spring.boot:mybatis-spring-boot-starter:3.0.5")
-    implementation("dev.nicklasw:squiggly-filter-jackson:2.0.1")
+    implementation(project(":libraries:utils"))
+    implementation(project(":libraries:core"))
+
     implementation("com.fasterxml.jackson.datatype:jackson-datatype-hibernate6:2.19.2")
     implementation("org.springframework.boot:spring-boot-starter-jooq:3.5.4")
 
@@ -69,7 +67,6 @@ jooq {
             }
             name = "org.jooq.codegen.KotlinGenerator"
             database {
-
                 schemata = listOf(
                     org.jooq.meta.jaxb.SchemaMappingType().withInputSchema("system"),
                     org.jooq.meta.jaxb.SchemaMappingType().withInputSchema("hms")
@@ -82,9 +79,9 @@ jooq {
         }
         jdbc {
             driver = "org.postgresql.Driver"
-            url = "jdbc:postgresql://172.16.0.90:5786/vld_smart_his"
+            url = "jdbc:postgresql://172.16.0.253:6543/smart_his"
             user = "postgres"
-            password = "vld_psql_admin"
+            password = "123456a@"
         }
     }
 

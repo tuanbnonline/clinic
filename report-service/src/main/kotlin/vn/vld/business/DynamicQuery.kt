@@ -19,6 +19,8 @@ class DynamicQuery {
     var base: TableQuery? = null
     var dim: Dim? = null
     var fact: Fact? = null
+    var whereConditions: Map<String, ConditionQuery>? = mapOf()
+    var havingConditions: Map<String, ConditionQuery>? = mapOf()
 }
 
 class TableQuery {
@@ -40,113 +42,24 @@ class JoinCondition {
     var right: Any? = null
 }
 
-class DimSelectField {
+open class SelectField {
+    var name: String? = null
     var isSelected: Boolean? = false
-    var alias: String? = null
-    var field: String? = null
+    var tableAlias: String? = null
+    var column: String? = null
 }
 
-class FactSelectField {
-    var isSelected: Boolean? = false
+class DimSelectField : SelectField() {
+}
+
+class FactSelectField : SelectField() {
     var func: String? = null
-    var alias: String? = null
-    var field: String? = null
 }
-//        val d = DynamicQuery().apply {
-//            baseTable = TableQuery().apply {
-//                schema = "hms"
-//                table = "his_patient"
-//                alias = "hp"
-//            }
-//
-//            joinTables = listOf(
-//                TableQuery().apply {
-//                    schema = "system"
-//                    table = "sys_category"
-//                    alias = "scge"
-//                    joinType = JoinType.LEFT
-//                    onConditions = listOf(
-//                        JoinConditionQuery().apply {
-//                            left = FieldRefQuery().apply {
-//                                tableAlias = "hp"
-//                                column = "gender"
-//                            }
-//                            operator = "="
-//                            right = FieldRefQuery().apply {
-//                                tableAlias = "scge"
-//                                column = "id"
-//                            }
-//
-//                        },
-//                        JoinConditionQuery().apply {
-//                            left = FieldRefQuery().apply {
-//                                tableAlias = "scge"
-//                                column = "is_deleted"
-//                            }
-//                            operator = "="
-//                            right = false
-//
-//                        }
-//                    )
-//                }
-//            )
-//
-//            selectColumns = listOf(
-//                SelectFieldQuery().apply {
-//                    tableAlias = "scge"
-//                    column = "name"
-//                }
-//            )
-//        }
 
-
-//    fun findAllFields(dq: DynamicQuery) {
-//        val base = dq.baseTable?.let {
-//            DSL.table(DSL.name(it.schema, it.table)).`as`(it.alias)
-//        }
-//        val selectFields = dq.selectColumns.map {
-//            DSL.field(DSL.name(it.tableAlias, it.column))
-//        }
-//        var query: SelectJoinStep<Record?> = dslContext.select(selectFields)
-//            .from(base)
-//
-//        dq.joinTables.forEach { jt ->
-//            val joinTable = DSL.table(DSL.name(jt.schema, jt.table)).`as`(jt.alias)
-//
-//            // Convert JoinType
-//            val step = when (jt.joinType!!) {
-//                JoinType.LEFT -> query.leftJoin(joinTable)
-//                JoinType.RIGHT -> query.rightJoin(joinTable)
-//                JoinType.INNER -> query.join(joinTable)
-//            }
-//
-//            // Build ON conditions
-//            val onConditions = jt.onConditions
-//                .map { cond ->
-//                    val leftField = DSL.field(DSL.name(cond.left?.tableAlias, cond.left?.column))
-//                    var rightField: Any? = null
-//                    val right = cond.right
-//                    rightField = if (right is FieldRefQuery) {
-//                        DSL.field(DSL.name(right.tableAlias, right.column))
-//                    } else
-//                        right
-//
-//
-//                    when (cond.operator) {
-//                        "=" -> leftField.eq(rightField)
-//                        "!=" -> leftField.ne(rightField)
-//                        ">" -> leftField.gt(rightField)
-//                        "<" -> leftField.lt(rightField)
-//                        ">=" -> leftField.ge(rightField)
-//                        "<=" -> leftField.le(rightField)
-//                        else -> throw IllegalArgumentException("Unsupported operator: ${cond.operator}")
-//                    }
-//                }
-//                .reduce { acc, c -> acc.and(c) }
-//
-//            // Apply join with conditions
-//            query = step.on(onConditions)
-//        }
-//        query.select
-//        val a = query.fetch()
-//    }
+class ConditionQuery {
+    var tableAlias: String? = null
+    var column: String? = null
+    var operator: String? = null
+    var value: Any? = null
+    var type: String? = null
+}

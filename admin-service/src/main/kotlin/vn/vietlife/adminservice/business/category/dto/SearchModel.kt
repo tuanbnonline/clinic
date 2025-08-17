@@ -3,7 +3,7 @@ package vn.vietlife.adminservice.business.category.dto
 import java.util.*
 
 data class SearchModel(
-    var id: List<UUID>? = null,
+    var id: List<UUID>? = listOf(),
     var keyword: String? = null,
     var name: String? = null,
     var code: String? = null,

@@ -20,7 +20,7 @@ interface ServiceGroupRepository : ICategoryHasCodeRepository<ServiceGroup> {
         from ServiceGroup sg
             left join Category c1 on sg.typeId = c1.id and c1.isActive = true and c1.isDeleted = false
         where
-         (:#{#searchModel.id} is null OR sg.id IN :#{#searchModel.id})
+         (:#{#searchModel.id.isEmpty()} = false OR sg.id IN :#{#searchModel.id})
         and (coalesce(:#{#searchModel.name},null) is null or lower(sg.name) like concat('%',lower(:#{#searchModel.name}),'%'))
         and (coalesce(:#{#searchModel.code},null) is null or lower(sg.code) like concat('%',lower(:#{#searchModel.code}),'%'))
         and (:#{#searchModel.codes} is null OR sg.code IN :#{#searchModel.codes})
