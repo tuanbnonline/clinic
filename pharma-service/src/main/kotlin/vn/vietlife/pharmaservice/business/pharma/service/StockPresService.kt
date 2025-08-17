@@ -20,9 +20,9 @@ import vn.vietlife.pharmaservice.business.pharma.dto.request.stockPres.StockDocu
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockPres.StockPresDetailItemRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.response.StockDocumentPatientDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.response.StockDocumentPresDTO
-import vn.vietlife.pharmaservice.business.pharma.dto.response.StockDocumentPresDetailDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.PresPatientSearchProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentPresPendingProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.stockPres.StockPresDetailItemProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.stockPres.StockPresDetailResponse
 import vn.vietlife.pharmaservice.business.pharma.dto.response.stockPres.StockPresPayResponse
 import vn.vietlife.pharmaservice.business.pharma.entity.*
@@ -194,13 +194,6 @@ class StockPresService(
         return createBooking
     }
 
-    fun getByIdDetail(id: UUID, type: PresType): StockDocumentPresDetailDTO {
-        return when (type) {
-            PresType.RETAIL -> {
-                getStockDocumentPresDetailById(id)
-            }
-        }
-    }
 
     //Tra ve list id don thuoc
     fun searchByPatientId(patientId: UUID, type: PresType): List<UUID> {
@@ -227,28 +220,6 @@ class StockPresService(
         return stockDocumentRepository.searchDeclined(search, pageable)
     }
 
-    fun getStockDocumentPresDetailById(psdId: UUID): StockDocumentPresDetailDTO {
-        val rs = StockDocumentPresDetailDTO(
-            psdId = psdId,
-        )
-        getById(psdId).run {
-            val patientInfo = getPatientInfo(this.customerId!!)
-            rs.presCode = this.code
-            rs.approverId = this.approverId
-            rs.approverName = this.approverName
-            rs.patientId = this.customerId
-            rs.patientName = this.customerName
-            rs.patientDob = this.customerDob
-            rs.patientAdmAddressId = this.customerAddId
-            rs.patientAddress = this.customerAddText
-            rs.patientFullAddress = this.customerFulladd
-            rs.genderId = this.customerGender
-            rs.patientPhoneNumber = this.customerPhone
-            rs.pid = patientInfo?.code
-        }
-        rs.stockDocumentPatients = stockDocumentPatientService.getStockDocumentPatientsByPsdId(psdId)
-        return rs
-    }
 
     fun declined(body: DispensePresRequestDTO): StockDocument {
         return when (body.type) {
@@ -284,6 +255,7 @@ class StockPresService(
         return outpatientClient.getById(patientId).data
     }
 
+    //Dung cho don bac si ke goi feign
     fun createStockByPres(body: ExamPrescriptionFeignRequest): String {
         val conclusion = modelMapper.map(body.conclusion, ConclusionFeignRequest::class.java)
         val exam = outPatientClient.getByExamId(body.examId).run {
@@ -406,9 +378,13 @@ class StockPresService(
         val rs = StockPresDetailResponse()
         val stockDocument = stockDocumentRepository.findPresByDocumentId(id)
         modelMapper.map(stockDocument, rs)
-        rs.items = emptyList()
+        rs.items = getPresItemsByPsdId(id)
 
         return rs
+    }
+
+    fun getPresItemsByPsdId(id: UUID): List<StockPresDetailItemProjection> {
+        return stockDocumentPatientRepository.getStockDocumentPatientsByPsdId(id)
     }
 
     private fun generateCode(): String {
@@ -438,13 +414,11 @@ class StockPresService(
             feePharmaDetailService.saveAllDetail(fee.id!!, detail.map { d ->
                 FeePharmaDetail.fromStockDocumentDetailProjection(
                     d
-                ).apply {
-                    feeId = fee.id
-                }
+                )
             })
             //Save feePharmaStockDoc
             feePharmaStockDocService.createPharmaStockDoc(
-                stockDocId = it, storageStatus = StorageExportStatus.WAITING_EXPORT, feeId = fee.id!!
+                feeId = fee.id!!, stockDocId = it, storageStatus = StorageExportStatus.WAITING_EXPORT,
             )
 
         }
@@ -476,8 +450,10 @@ class StockPresService(
 
     fun getPayInfo(psdIds: List<UUID>): StockPresPayResponse {
         val rs = StockPresPayResponse()
+
         psdIds.forEach {
-            rs.totalPayment = BigDecimal("5030000")
+            val stockDoc = getById(it)
+            rs.totalPayment = rs.totalPayment.plus(stockDoc.paymentValue ?: BigDecimal.ZERO)
         }
 
         return rs

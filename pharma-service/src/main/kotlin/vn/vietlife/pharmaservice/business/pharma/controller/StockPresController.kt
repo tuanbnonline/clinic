@@ -63,10 +63,6 @@ class StockPresController(
         return BaseResponse(stockPresService.getDetailById(id))
     }
 
-    @GetMapping("/{id}/details")
-    fun getByIdDetail(@PathVariable id: UUID, @RequestParam type: PresType): BaseResponse {
-        return BaseResponse(stockPresService.getByIdDetail(id, type))
-    }
 
     @PostMapping
     fun create(model: StockDocumentPres): BaseResponse {

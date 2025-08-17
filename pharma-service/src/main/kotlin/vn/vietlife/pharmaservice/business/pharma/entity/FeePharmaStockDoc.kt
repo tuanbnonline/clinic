@@ -19,7 +19,7 @@ class FeePharmaStockDoc(
     var stockDocId: UUID? = null,
     var paymentStatus: UUID? = null,
     @Type(StorageExportStatusEnumType::class)
-    @Column(columnDefinition = "storage_export_status")
+    @Column(columnDefinition = "hms.storage_export_status")
     var storageStatus: StorageExportStatus? = null,
 ) : BaseEntity() {
 }

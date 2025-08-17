@@ -11,6 +11,7 @@ data class StockPresDetailResponse(
     var code: String? = null,
     var registerId: UUID? = null,
     var patientId: UUID? = null,
+    var patientCode: String? = null,
 
     var customerName: String? = null,
     var customerPhone: String? = null,
@@ -24,10 +25,10 @@ data class StockPresDetailResponse(
 )
 
 interface StockPresDetailItemProjection {
-    fun getPharmaId(): Long?
+    fun getPharmaId(): UUID?
     fun getPharmaName(): String?
-    fun getStorageOutId(): Long?
-    fun getUnitId(): Long?
+    fun getStorageOutId(): UUID?
+    fun getUnitId(): UUID?
     fun getUnitName(): String?
     fun getRequestQuantity(): Double?
     fun getQuantity(): Double?

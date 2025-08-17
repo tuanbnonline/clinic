@@ -42,7 +42,7 @@ class FeePharmaDetail(
     var feeOutstandingAmount: BigDecimal? = null,
     var feeRefDoc: UUID? = null,
     @Type(StorageExportStatusEnumType::class)
-    @Column(columnDefinition = "storage_export_status")
+    @Column(columnDefinition = "hms.storage_export_status")
     var storageStatus: StorageExportStatus? = null,
     var status: FeeStatus? = null,
 ) : BaseEntity(), HasSiteIdEntity {

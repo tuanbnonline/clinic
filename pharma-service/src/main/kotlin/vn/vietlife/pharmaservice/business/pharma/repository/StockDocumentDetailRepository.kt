@@ -27,9 +27,9 @@ interface StockDocumentDetailRepository : JpaRepository<StockDocumentDetail, UUI
             c.name as unitName,
             psdd.request_quantity as requestQuantity,
             psdd.quantity as quantity,
-            psdd.purchase_price as purchasePrice,
-            psdd.cost_price as costPrice,
-            psdd.sell_price as sellPrice,
+            psdd.price_purchase as purchasePrice,
+            psdd.price_cost as costPrice,
+            psdd.price_sell as sellPrice,
             psdd.total_payment as totalPayment,
             psdd.price_type_id as priceTypeId,
             c1.name as priceTypeName,
@@ -50,7 +50,7 @@ interface StockDocumentDetailRepository : JpaRepository<StockDocumentDetail, UUI
                  left join system.sys_category c on psdd.unit_id = c.id and c.is_active = true and c.is_deleted = false
                  left join system.sys_category c1
                            on psdd.price_type_id = c1.id and c1.is_active = true and c1.is_deleted = false
-                 left join pharma_resource pr
+                 left join hms.pharma_resource pr
                            on psdd.pharma_resource_id = pr.id and pr.is_active = true and pr.is_deleted = false
         where (coalesce(:#{#search.stockDocumentId},null) is null or psdd.psd_id = :#{#search.stockDocumentId} )
         and psdd.is_active = true and psdd.is_deleted = false
