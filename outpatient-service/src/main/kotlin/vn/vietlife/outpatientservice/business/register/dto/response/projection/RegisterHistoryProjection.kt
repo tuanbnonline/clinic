@@ -16,13 +16,13 @@ interface RegisterHistoryProjection {
     fun getAddressId(): UUID?
     fun getAddressDetail(): String?
     fun getFullAddress(): String?
-    fun getRegisterType(): Long?
-    fun getCustomerType(): Long?
-    fun getGroupPatient(): Long?
+    fun getRegisterType(): UUID?
+    fun getCustomerType(): UUID?
+    fun getGroupPatient(): UUID?
     fun getRegisterDate(): LocalDateTime?
-    fun getRequestType(): Long?
-    fun getResourceVisit(): Long?
-    fun getResourceUser(): Long?
+    fun getRequestType(): UUID?
+    fun getResourceVisit(): UUID?
+    fun getResourceUser(): UUID?
     fun getIsInsurance(): Boolean?
     fun getInsId(): UUID?
     fun getInsNum(): String?
@@ -42,7 +42,7 @@ interface RegisterHistoryProjection {
     fun getIsExam(): Long?
     fun getPrioritize(): Boolean?
     fun getRegisterNote(): String?
-    fun getPriorityType(): Long?
+    fun getPriorityType(): UUID?
     fun getIsAppointment(): Long?
     fun getAppointmentId(): UUID?
     fun getStatus(): Short?

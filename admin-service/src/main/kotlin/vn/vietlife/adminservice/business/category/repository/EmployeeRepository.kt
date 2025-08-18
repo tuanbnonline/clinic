@@ -92,16 +92,16 @@ interface EmployeeRepository : ICategoryHasCodeRepository<Employee> {
                e.end_date_of_work AS endDateOfWork,
                sale.id            AS saleId,
                sale.full_name     AS saleName
-        FROM sys_employee e
-                 JOIN sys_category hrGroup
+        FROM system.sys_employee e
+                 JOIN system.sys_category hrGroup
                       ON e.hr_group_id = hrGroup.id AND hrGroup.is_deleted = false AND hrGroup.is_active = true
-                 LEFT JOIN sys_category c ON e.gender_id = c.id AND c.is_deleted = false AND c.is_active = true
-                 LEFT JOIN sys_department d ON e.department_id = d.id AND d.is_deleted = false AND d.is_active = true
-                 LEFT JOIN sys_site s ON e.site_id = s.id AND s.is_deleted = false AND s.is_active = true
+                 LEFT JOIN system.sys_category c ON e.gender_id = c.id AND c.is_deleted = false AND c.is_active = true
+                 LEFT JOIN system.sys_department d ON e.department_id = d.id AND d.is_deleted = false AND d.is_active = true
+                 LEFT JOIN system.sys_site s ON e.site_id = s.id AND s.is_deleted = false AND s.is_active = true
                  LEFT JOIN LATERAL (
             SELECT emp.*
-            FROM sys_employee emp
-                     JOIN sys_employee_partner_sale eps ON emp.id = eps.employee_id
+            FROM system.sys_employee emp
+                     JOIN system.sys_employee_partner_sale eps ON emp.id = eps.employee_id
             WHERE eps.partner_id = e.id
               AND eps.is_deleted = false
               AND eps.is_active = true
