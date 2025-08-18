@@ -26,7 +26,7 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
     @Query(
         """
         select sd.*,c2.name as storageInName
-        from pharma_stock_document sd
+        from hms.pharma_stock_document sd
             left join system.sys_category c
                   on c.id = sd.purpose_id and c.is_active = true and c.is_deleted = false
             left join system.sys_storage c2
@@ -76,11 +76,11 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
                storageIn.name as storageInName,
                storageOut.name as storageOutName,
                (select count(distinct sdd.pharma_id) 
-                    from pharma_stock_document_detail sdd
+                    from hms.pharma_stock_document_detail sdd
                     where sdd.is_deleted = false and sdd.is_active = true
                     and sdd.psd_id = sd.id
                 ) as numberOfGoods
-        from pharma_stock_document sd
+        from hms.pharma_stock_document sd
             left join system.sys_storage storageIn
                 on storageIn.id = sd.storage_in_id and storageIn.is_active = true and storageIn.is_deleted = false
             left join system.sys_storage storageOut
@@ -103,7 +103,7 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
         select sd.*,
                storageIn.name as storageInName,
                storageOut.name as storageOutName
-        from pharma_stock_document sd
+        from hms.pharma_stock_document sd
             left join system.sys_storage storageIn
                 on storageIn.id = sd.storage_in_id and storageIn.is_active = true and storageIn.is_deleted = false
             left join system.sys_storage storageOut
@@ -132,10 +132,10 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
                storageIn.name as storageInName,
                storageOut.name as storageOutName,
                (select sum(coalesce(psdd.price_cost * psdd.quantity,0)) 
-                from pharma_stock_document_detail psdd
+                from hms.pharma_stock_document_detail psdd
                 where psdd.psd_id = sd.id and psdd.is_deleted = false
                ) as totalCostPrice
-        from pharma_stock_document sd
+        from hms.pharma_stock_document sd
             left join system.sys_storage storageIn
                 on storageIn.id = sd.storage_in_id and storageIn.is_active = true and storageIn.is_deleted = false
             left join system.sys_storage storageOut
@@ -151,7 +151,7 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
     """,
         countQuery = """
         select count(1)
-        from pharma_stock_document sd
+        from hms.pharma_stock_document sd
         where (coalesce(:#{#search.purposeId},null) is null or sd.purpose_id = :#{#search.purposeId} )
         and  (coalesce(:#{#search.storageOutId},null) is null or sd.storage_out_id = :#{#search.storageOutId} )
         and  (coalesce(:#{#search.status},null) is null or sd.status = :#{#search.status} )
@@ -244,7 +244,7 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
                storageIn.name as storageInName,
                storageOut.name as storageOutName,
                (select count(distinct sdd.pharma_id) 
-                    from pharma_stock_document_detail sdd
+                    from hms.pharma_stock_document_detail sdd
                     where sdd.is_deleted = false and sdd.is_active = true
                     and sdd.psd_id = sd.id
                     and sdd.pharma_id is not null
@@ -428,7 +428,7 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
                psd.created_at    as createdAt,
                psd.approver_name as approverName
         from  hms.pharma_stock_document psd
-             left join his_patient p on psd.customer_id = p.id
+             left join hms.his_patient p on psd.customer_id = p.id
         where psd.status = cast(:stockDocumentStatus as stock_document_status)  and psd.is_deleted = false and psd.is_active=true
         and (coalesce(:#{#search.presCode},null) is null or lower(psd.code) like concat('%',lower(:#{#search.presCode}),'%'))
         and (coalesce(:#{#search.registerCode},null) is null)
