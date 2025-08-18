@@ -41,7 +41,7 @@ WHERE fe.is_active = TRUE
   AND
     (coalesce(:#{#searchModel.expenseToDate}, null) IS NULL OR fe.date <= TO_DATE(:#{#searchModel.expenseToDate}, 'YYYY-MM-DD'))
 
-ORDER BY id DESC;
+ORDER BY fe.date DESC;
     """,
         nativeQuery = true
     )

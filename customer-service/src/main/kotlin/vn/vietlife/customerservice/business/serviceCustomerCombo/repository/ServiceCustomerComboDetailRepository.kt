@@ -33,4 +33,10 @@ interface ServiceCustomerComboDetailRepository : JpaRepository<ServiceComboCusto
         serviceCustomerComboId: UUID,
         pageable: Pageable
     ): Page<ServiceCustomerComboDetailProjection>
+
+    fun findByServiceComboCustomerIdAndServiceId(
+        serviceCustomerComboId: UUID?,
+        serviceId: UUID?
+    ): ServiceComboCustomerDetail
+
 }

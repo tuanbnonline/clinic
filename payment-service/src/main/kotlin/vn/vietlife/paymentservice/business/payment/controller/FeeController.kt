@@ -1,13 +1,10 @@
 package vn.vietlife.paymentservice.business.payment.controller
 
 import org.springframework.data.domain.Pageable
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.PathVariable
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.RequestBody
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RequestParam
-import org.springframework.web.bind.annotation.RestController
+import org.springframework.http.HttpHeaders
+import org.springframework.http.MediaType
+import org.springframework.http.ResponseEntity
+import org.springframework.web.bind.annotation.*
 import vn.vietlife.paymentservice.business.payment.dto.request.RegisterCompletePaymentSearchModel
 import vn.vietlife.paymentservice.business.payment.dto.request.TransactionHistorySearchModel
 import vn.vietlife.paymentservice.business.payment.dto.request.fee.FeeRequest
@@ -72,4 +69,19 @@ class FeeController(
     fun getPaymentByPatientId(@RequestParam patientId: UUID, pageable: Pageable): BaseResponse {
         return BaseResponse(feeService.getAllPaymentByPatientId(patientId, pageable))
     }
+
+    @GetMapping("/export-invoice/{patientId}/{registerId}")
+    fun exportInvoice(
+        @PathVariable patientId: UUID, @PathVariable registerId: UUID?
+    ): ResponseEntity<ByteArray> {
+        return ResponseEntity.ok()
+            .header(
+                HttpHeaders.CONTENT_DISPOSITION,
+                "attachment; filename=invoice.xlsx"
+            )
+            .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+            .body(feeService.exportInvoice(patientId, registerId)) // Gọi hàm xuất Excel
+    }
+
+
 }

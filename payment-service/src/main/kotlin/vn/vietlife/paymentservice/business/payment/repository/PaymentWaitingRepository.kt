@@ -20,28 +20,33 @@ interface PaymentWaitingRepository : JpaRepository<Fee, UUID> {
         value = """
        WITH all_data AS (
     -- Dữ liệu từ register
-    SELECT hr.code           AS registerCode,
-           hp.code           AS customerCode,
-           hp.id             AS patientId,
-           hp.full_name      AS customerName,
-           hp.year_of_birth  AS yearOfBirth,
-           hr.request_type   AS requestType,
-           hr.id             AS registerId,
-           rs.sum_pay        AS amountWaiting,
-           hr.register_date  AS receptionDate,
-           'Thu phí dịch vụ' AS revenueType
-    FROM hms.patient hp
-             LEFT JOIN hms.register hr ON hp.id = hr.patient_id
-             LEFT JOIN (SELECT hrs.register_id,
-                               SUM(hrs.price * hrs.quantity) AS sum_pay
-                        FROM hms.register_service hrs
-                        WHERE hrs.is_deleted = FALSE
-                          AND (hrs.fee_status IS NULL OR hrs.fee_status = 0)
-                          AND (hrs.status IS NULL OR hrs.status = 0 OR hrs.status = 1)
-                        GROUP BY hrs.register_id) rs ON rs.register_id = hr.id
-    WHERE hp.is_deleted = FALSE
-      AND hr.is_active = TRUE
-      AND hr.is_deleted = FALSE
+    SELECT hr.code                       AS registerCode,
+       hp.code                       AS customerCode,
+       hp.id                         AS patientId,
+       hp.full_name                  AS customerName,
+       hp.year_of_birth              AS yearOfBirth,
+       hr.request_type               AS requestType,
+       hr.id                         AS registerId,
+       SUM(hrs.price * hrs.quantity) AS amountWaiting,
+       hr.register_date              AS receptionDate,
+       'Thu phí dịch vụ'             AS revenueType
+FROM hms.his_register_service hrs
+         JOIN hms.his_register hr ON hrs.register_id = hr.id
+         JOIN hms.his_patient hp ON hr.patient_id = hp.id
+WHERE hp.is_deleted = FALSE
+  AND hr.is_active = TRUE
+  AND hr.is_deleted = FALSE
+  AND hrs.is_deleted = FALSE
+  AND (hrs.fee_status IS NULL OR hrs.fee_status = 0)
+  AND (hrs.status IS NULL OR hrs.status = 0 OR hrs.status = 1)
+GROUP BY hr.code,
+         hp.code,
+         hp.id,
+         hp.full_name,
+         hp.year_of_birth,
+         hr.request_type,
+         hr.id,
+         hr.register_date
 
     UNION ALL
 
@@ -108,39 +113,48 @@ FROM all_data
          AND (coalesce(:#{#searchModel.customerCode}, null) IS NULL OR lower(customerCode) LIKE concat('%', lower(:#{#searchModel.customerCode}), '%'))
          AND (coalesce(:#{#searchModel.registerCode}, null) IS NULL OR lower(registerCode) LIKE concat('%', lower(:#{#searchModel.registerCode}), '%'))
          AND (coalesce(:#{#searchModel.customerName}, null) IS NULL OR lower(customerName) LIKE concat('%', lower(:#{#searchModel.customerName}), '%'))
-         AND (coalesce(:#{#searchModel.acceptFromDate}, null) IS NULL OR receptionDate >= TO_TIMESTAMP(:#{#searchModel.acceptFromDate}, 'YYYY-MM-DD HH24:MI:SS'))
-         AND (coalesce(:#{#searchModel.acceptToDate}, null) IS NULL OR receptionDate <= TO_TIMESTAMP(:#{#searchModel.acceptToDate}, 'YYYY-MM-DD HH24:MI:SS'))
+         AND (
+            coalesce(:#{#searchModel.acceptFromDate}, null) IS NULL
+            OR receptionDate >= TO_TIMESTAMP(:#{#searchModel.acceptFromDate}, 'YYYY-MM-DD')  
+            )
+        AND (
+            coalesce(:#{#searchModel.acceptToDate}, null) IS NULL
+            OR receptionDate < TO_TIMESTAMP(:#{#searchModel.acceptToDate}, 'YYYY-MM-DD') + interval '1 day'
+            )
          AND (coalesce(:#{#searchModel.revenueType}, null) IS NULL OR lower(revenueType) = lower(:#{#searchModel.revenueType}))
-         AND (coalesce(:#{#searchModel.requestType}, null) IS NULL OR requestType = :#{#searchModel.revenueType})
-       ORDER BY patientId DESC 
+         AND (coalesce(:#{#searchModel.requestType}, null) IS NULL OR requestType = :#{#searchModel.requestType})
+       ORDER BY receptionDate DESC 
     """,
         countQuery = """
        WITH all_data AS (
            -- Dữ liệu từ register
-           SELECT hr.code           AS registerCode,
-                  hp.code           AS customerCode,
-                  hp.id             AS patientId,
-                  hp.full_name      AS customerName,
-                  hp.year_of_birth  AS yearOfBirth,
-                  hr.request_type   AS requestType,
-                  hr.id             AS registerId,
-                  rs.sum_pay        AS amountWaiting,
-                  hr.register_date  AS receptionDate,
-                  'thu phí dịch vụ' AS revenueType
-           FROM hms.patient hp
-                    LEFT JOIN hms.register hr ON hp.id = hr.patient_id
-                    LEFT JOIN (
-                        SELECT hrs.register_id,
-                               SUM(hrs.price * hrs.quantity) AS sum_pay
-                        FROM hms.register_service hrs
-                        WHERE hrs.is_deleted = FALSE
-                          AND (hrs.fee_status IS NULL OR hrs.fee_status = 0)
-                          AND (hrs.status IS NULL OR hrs.status = 0 OR hrs.status = 1)
-                        GROUP BY hrs.register_id
-                    ) rs ON rs.register_id = hr.id
-           WHERE hp.is_deleted = FALSE
-             AND hr.is_active = TRUE
-             AND hr.is_deleted = FALSE
+           SELECT hr.code                       AS registerCode,
+       hp.code                       AS customerCode,
+       hp.id                         AS patientId,
+       hp.full_name                  AS customerName,
+       hp.year_of_birth              AS yearOfBirth,
+       hr.request_type               AS requestType,
+       hr.id                         AS registerId,
+       SUM(hrs.price * hrs.quantity) AS amountWaiting,
+       hr.register_date              AS receptionDate,
+       'Thu phí dịch vụ'             AS revenueType
+FROM hms.his_register_service hrs
+         JOIN hms.his_register hr ON hrs.register_id = hr.id
+         JOIN hms.his_patient hp ON hr.patient_id = hp.id
+WHERE hp.is_deleted = FALSE
+  AND hr.is_active = TRUE
+  AND hr.is_deleted = FALSE
+  AND hrs.is_deleted = FALSE
+  AND (hrs.fee_status IS NULL OR hrs.fee_status = 0)
+  AND (hrs.status IS NULL OR hrs.status = 0 OR hrs.status = 1)
+GROUP BY hr.code,
+         hp.code,
+         hp.id,
+         hp.full_name,
+         hp.year_of_birth,
+         hr.request_type,
+         hr.id,
+         hr.register_date
 
            UNION ALL
 
@@ -208,10 +222,16 @@ WHERE hp.is_deleted = FALSE
          AND (coalesce(:#{#searchModel.customerCode}, null) IS NULL OR lower(customerCode) LIKE concat('%', lower(:#{#searchModel.customerCode}), '%'))
          AND (coalesce(:#{#searchModel.registerCode}, null) IS NULL OR lower(registerCode) LIKE concat('%', lower(:#{#searchModel.registerCode}), '%'))
          AND (coalesce(:#{#searchModel.customerName}, null) IS NULL OR lower(customerName) LIKE concat('%', lower(:#{#searchModel.customerName}), '%'))
-         AND (coalesce(:#{#searchModel.acceptFromDate}, null) IS NULL OR receptionDate >= TO_TIMESTAMP(:#{#searchModel.acceptFromDate}, 'YYYY-MM-DD HH24:MI:SS'))
-         AND (coalesce(:#{#searchModel.acceptToDate}, null) IS NULL OR receptionDate <= TO_TIMESTAMP(:#{#searchModel.acceptToDate}, 'YYYY-MM-DD HH24:MI:SS'))
+         AND (
+            coalesce(:#{#searchModel.acceptFromDate}, null) IS NULL
+            OR receptionDate >= TO_TIMESTAMP(:#{#searchModel.acceptFromDate}, 'YYYY-MM-DD') 
+            )
+        AND (
+            coalesce(:#{#searchModel.acceptToDate}, null) IS NULL
+            OR receptionDate < TO_TIMESTAMP(:#{#searchModel.acceptToDate}, 'YYYY-MM-DD') + interval '1 day'
+            )
          AND (coalesce(:#{#searchModel.revenueType}, null) IS NULL OR lower(revenueType) = lower(:#{#searchModel.revenueType}))
-         AND (coalesce(:#{#searchModel.requestType}, null) IS NULL OR requestType = :#{#searchModel.revenueType})
+         AND (coalesce(:#{#searchModel.requestType}, null) IS NULL OR requestType = :#{#searchModel.requestType})
 
     """,
         nativeQuery = true
@@ -226,11 +246,11 @@ WHERE hp.is_deleted = FALSE
                 hp.full_address  AS fullAddress,
                 hp.id            AS patientId,
                 hr.code         AS registerCode,
+                hr.register_date         AS registerDate,
                 hr.register_date         AS registerDate
             FROM hms.patient hp 
-            LEFT JOIN hms.register hr ON hr.patient_id = hp.id
+            LEFT JOIN hms.register hr ON hr.patient_id = hp.id AND (:#{#registerId} IS NOT NULL OR hr.id = :#{#registerId})
             WHERE hp.id = :patientId
-            AND (coalesce(:#{#registerId}, null) IS NULL OR hr.id = :#{#registerId})
     """, nativeQuery = true
     )
     fun findInforPatient(patientId: UUID?, registerId: UUID?): PatientInforResponse

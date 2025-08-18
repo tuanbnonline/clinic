@@ -2,11 +2,8 @@ package vn.vietlife.utils.feign
 
 import org.springframework.cloud.openfeign.FeignClient
 import org.springframework.http.ResponseEntity
-import org.springframework.web.bind.annotation.PathVariable
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.PutMapping
-import org.springframework.web.bind.annotation.RequestBody
-import org.springframework.web.bind.annotation.RequestParam
+import org.springframework.web.bind.annotation.*
+import vn.vietlife.utils.feign.dto.request.ComboServiceCustomerUpdateUsageCountFeign
 import vn.vietlife.utils.feign.dto.response.feign.VoucherSerialFeignResponse
 import java.util.*
 
@@ -25,5 +22,8 @@ interface CustomerClient {
     fun assignRegisterToAppointmentAndComplete(
         @PathVariable id: UUID, @RequestParam registerId: UUID
     ): ResponseEntity<Unit>
+
+    @PutMapping("/api/v1/service-customer-combo-details/update-usage-count-service")
+    fun updateUsageCount(@RequestBody lstRequestDTO: List<ComboServiceCustomerUpdateUsageCountFeign>): ResponseEntity<Void>
 
 }
