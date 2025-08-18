@@ -32,6 +32,7 @@ class HmsFeeDetail(
     var feePaid: BigDecimal? = null,
     var feeOutstandingAmount: BigDecimal? = null,
     var feeStatus: Int? = null,
+    var isCancel: Boolean = false,
     var feeRefDoc: UUID? = null,
     var usageStatus: Int? = null
 ) : HmsFee() {

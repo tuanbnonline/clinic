@@ -30,6 +30,8 @@ import vn.vietlife.utils.feign.CustomerClient
 import vn.vietlife.utils.feign.OutpatientClient
 import vn.vietlife.utils.feign.dto.request.ComboServiceCustomerUpdateUsageCountFeign
 import vn.vietlife.utils.feign.dto.response.feign.RegisterServiceFeignResponse
+import vn.vietlife.utils.feign.dto.response.feign.VoucherHistoryFeign
+import vn.vietlife.utils.feign.dto.response.feign.VoucherSerialFeignResponse
 import java.io.ByteArrayOutputStream
 import java.math.BigDecimal
 import java.time.LocalDate
@@ -61,16 +63,17 @@ class FeeService(
     }
 
     @Transactional
-    fun saveFee(request: FeeRequest?): Long {
+    fun saveFee(request: FeeRequest?): Fee? {
         try {
             val siteCode = "PT.AA"
             val tableName = "fee"
             val code = hmsFeeGenerateSeqService.generateCodeByTableNameAndDate(siteCode, tableName)
+            var hmsFee: Fee? = null
             if (request != null) {
                 val register = request.feeModel?.registerId?.let { feeRepository.findRegisterById(it) }
                 val discount =
                     request.feeModel?.discountId?.let { feeDiscountRepository.getDiscountRefByDiscountId(it) }
-                val hmsFee = Fee().apply {
+                hmsFee = Fee().apply {
                     id = null
                     siteId = requestUtils.getSiteId()
                     feeType = FeeType.T
@@ -108,8 +111,8 @@ class FeeService(
                     vatEmp = null
                     registerTypeId = register?.registerType
                     feeRefDocument = null
-                    customerCardId = discount?.takeIf { it.discountReason == 2 }?.discountRef
-                    voucherId = discount?.takeIf { it.discountReason == 1 }?.discountRef
+                    customerCardId = discount?.takeIf { it.discountReasonCode == "MemberCard" }?.discountRef
+                    voucherId = discount?.takeIf { it.discountReasonCode == "Voucher" }?.discountRef
                     feeDiscountId = request.feeModel?.discountId
                     feeDiscount = (request.feeModel?.discount ?: BigDecimal.ZERO)
                     isInsurance = false
@@ -125,8 +128,8 @@ class FeeService(
                     }
                     outstandingAmount = request.feeModel?.remaining
                     shiftId = null
-                    isMembercard = discount?.let { it.discountReason == 2 } ?: false
-                    isVoucher = discount?.let { it.discountReason == 1 } ?: false
+                    isMembercard = discount?.let { it.discountReasonCode == "MemberCard" } ?: false
+                    isVoucher = discount?.let { it.discountReasonCode == "Voucher" } ?: false
                     description = null
                     patientPay = request.feeModel?.patientPaymentAmount
                     patientLeftover = request.feeModel?.patientLeftover
@@ -139,6 +142,9 @@ class FeeService(
                 val lstRegisterService = mutableListOf<RegisterServiceFeignResponse>()
                 //save list feeDetail
                 if (!request.lstServiceModel.isNullOrEmpty()) {
+                    val lstRegisterServiceId = request.lstServiceModel
+                        .mapNotNull { it.serviceId }
+                        .toMutableList()
 
                     val lstFeeDetail = request.lstServiceModel.map { dto ->
                         val registerServiceResponse = outpatientClient.findRegisterServiceById(dto.serviceId)
@@ -189,6 +195,7 @@ class FeeService(
                     }
                     feeDetailRepository.saveAll(lstFeeDetail)
                     outpatientClient.updateLstRegisterService(lstRegisterService)
+                    outpatientClient.insertExam(lstRegisterServiceId)
 
                     val lstRSInCombo = request.lstServiceModel
                         .filter { it.isCombo == true }
@@ -202,13 +209,27 @@ class FeeService(
                         discountItem.payId = hmsFee.id
                         feeDiscountRepository.save(discountItem)
                     }
+
+//                    if (discount?.discountReasonCode == "Voucher")
+//                    val mapped = VoucherHistoryFeign(
+//                        voucherId = discountItem.discountRef,
+//                        serial = null,
+//                        patientId = request.feeModel.patientId,
+//                        registerId = request.feeModel.registerId,
+//                        paymentId = hmsFee.id,
+//                        total = hmsFee.feePaymentTotal,
+//                        payment = hmsFee.feePayment,
+//                        discount = hmsFee.feeDiscount,
+//                    )
+//
+//                    customerClient.insertVoucherHistory(mapped)
                 }
 
                 val paymentMethodId = request.feeModel?.paymentMethodId
                 saveFeeMethod(hmsFee, paymentMethodId)
             }
 
-            return 1;
+            return hmsFee;
         } catch (e: Exception) {
             logger.error("Lỗi khi tạo phiếu thanh toán theo hình thức dịch vụ: ", e)
             throw e
@@ -288,14 +309,15 @@ class FeeService(
     }
 
     @Transactional
-    fun saveFeeByCombo(request: FeeRequest?): Long {
+    fun saveFeeByCombo(request: FeeRequest?): Fee? {
         try {
             val siteCode = "PT.AA"
             val tableName = "fee"
             val code = hmsFeeGenerateSeqService.generateCodeByTableNameAndDate(siteCode, tableName)
+            var hmsFee: Fee? = null
             if (request != null) {
                 val serviceComboCustomerId = request.lstServiceModel?.get(0)?.serviceId
-                val hmsFee = Fee().apply {
+                hmsFee = Fee().apply {
                     id = null
                     siteId = requestUtils.getSiteId()
                     feeType = FeeType.G
@@ -408,7 +430,7 @@ class FeeService(
                 customerClient.updateServiceComboCustomer(serviceComboCustomerId)
             }
 
-            return 1;
+            return hmsFee;
         } catch (e: Exception) {
             logger.error("Lỗi khi tạo phiếu thanh toán theo gói: ", e)
             throw e
@@ -686,5 +708,191 @@ class FeeService(
             logger.error("Error save FeeMethod", ex)
             throw ex
         }
+    }
+
+    fun exportTransactionHistory(feeId: UUID): ByteArray {
+        val siteId = requestUtils.getSiteId()
+
+        val interfaceDataPaymentGeneral = feeRepository.getDataExportTransactionHistory(feeId)
+        val paymentGeneralData = PaymentGeneralExportData(
+            feeNumber = interfaceDataPaymentGeneral.feeNumber,
+            feeId = interfaceDataPaymentGeneral.feeId,
+            patientCode = interfaceDataPaymentGeneral.patientCode,
+            registerCode = interfaceDataPaymentGeneral.registerCode,
+            customerName = interfaceDataPaymentGeneral.customerName,
+            gender = interfaceDataPaymentGeneral.gender,
+            age = interfaceDataPaymentGeneral.age,
+            fullAddress = interfaceDataPaymentGeneral.fullAddress,
+            siteName = interfaceDataPaymentGeneral.siteName,
+            siteAddress = interfaceDataPaymentGeneral.siteAddress,
+            sitePhone = interfaceDataPaymentGeneral.sitePhone,
+            siteEmail = interfaceDataPaymentGeneral.siteEmail,
+            siteFax = interfaceDataPaymentGeneral.siteFax,
+            feePaymentTotal = interfaceDataPaymentGeneral.feePaymentTotal,
+            feePayment = interfaceDataPaymentGeneral.feePayment,
+            patientPay = interfaceDataPaymentGeneral.patientPay,
+            patientLeftover = interfaceDataPaymentGeneral.patientLeftover,
+            feeDate = LocalDate.now()
+        )
+
+        val lstService = feeRepository.getServicePaid(paymentGeneralData.feeId)
+
+        val groupedList = lstService
+            .groupBy { it.serviceGroupId to it.serviceGroupName }
+            .map { (group, items) ->
+                FeeDetailExportGroupRes(
+                    serviceGroupName = group.second ?: "Khác",
+                    details = items.map { service ->
+                        FeeDetailExportResponse(
+                            stt = null,
+                            sName = service.serviceName,
+                            pri = service.price ?: BigDecimal.ZERO,
+                            tity = service.quantity ?: 0,
+                            money = service.intoMoney ?: BigDecimal.ZERO,
+                            note = service.note ?: ""
+                        )
+                    }
+                )
+            }
+
+        val resource = ClassPathResource("template/Hoadonthutien.xlsx")
+        val workbook = XSSFWorkbook(resource.inputStream)
+        val sheet = workbook.getSheetAt(0)
+        val dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
+
+        // Map dữ liệu chung
+        val dataMap = mapOf(
+            "general.feeNumber" to (paymentGeneralData.feeNumber ?: ""),
+            "general.patientCode" to (paymentGeneralData.patientCode ?: ""),
+            "general.registerCode" to (paymentGeneralData.registerCode ?: ""),
+            "general.customerName" to (paymentGeneralData.customerName ?: ""),
+            "general.gender" to (paymentGeneralData.gender ?: ""),
+            "general.age" to (paymentGeneralData.age?.toString() ?: ""),
+            "general.fullAddress" to (paymentGeneralData.fullAddress ?: ""),
+            "general.siteName" to (paymentGeneralData.siteName ?: ""),
+            "general.siteAddress" to (paymentGeneralData.siteAddress ?: ""),
+            "general.sitePhone" to (paymentGeneralData.sitePhone ?: ""),
+            "general.siteEmail" to (paymentGeneralData.siteEmail ?: ""),
+            "general.feePaymentTotal" to (paymentGeneralData.feePaymentTotal?.toString() ?: ""),
+            "general.feePaymentTotalDoc" to (numberToVietnameseCurrency(paymentGeneralData.feePaymentTotal) ?: ""),
+            "general.feeDate" to (paymentGeneralData.feeDate.format(dateFormatter) ?: ""),
+            "general.patientPay" to (paymentGeneralData.patientPay?.toString() ?: ""),
+            "general.patientLeftover" to (paymentGeneralData.patientLeftover?.toString() ?: "")
+        )
+
+        // Replace các placeholder chung {{general.xxx}}
+        for (row in sheet) {
+            for (cell in row) {
+                if (cell.cellType == CellType.STRING) {
+                    val value = cell.stringCellValue
+                    var newVal = value
+                    dataMap.forEach { (k, v) ->
+                        if (newVal.contains("{{$k}}")) {
+                            newVal = newVal.replace("{{$k}}", v)
+                        }
+                    }
+                    if (newVal != value) {
+                        cell.setCellValue(newVal)
+
+                        if (value.contains("{{general.siteName}}")) {
+                            val existingStyle = cell.cellStyle as? XSSFCellStyle
+                            if (existingStyle != null) {
+                                val boldStyle = workbook.createCellStyle() as XSSFCellStyle
+                                boldStyle.cloneStyleFrom(existingStyle)
+                                val boldFont = workbook.createFont()
+                                boldFont.bold = true
+                                boldStyle.setFont(boldFont)
+                                cell.cellStyle = boldStyle
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // --- Sửa phần render bảng dữ liệu ---
+        var groupTemplateRowIndex = -1
+        var detailTemplateRowIndex = -1
+
+        for ((i, row) in sheet.withIndex()) {
+            for (cell in row) {
+                if (cell.cellType == CellType.STRING) {
+                    val cellValue = cell.stringCellValue
+                    if (cellValue.contains("{{groupServiceName}}")) {
+                        groupTemplateRowIndex = i
+                    }
+                    if (cellValue.contains("{{sName}}")) {
+                        detailTemplateRowIndex = i
+                    }
+                }
+            }
+        }
+
+        if (groupTemplateRowIndex == -1 || detailTemplateRowIndex == -1) {
+            val outputStream = ByteArrayOutputStream()
+            workbook.write(outputStream)
+            workbook.close()
+            return outputStream.toByteArray()
+        }
+
+        val groupTemplateRow = sheet.getRow(groupTemplateRowIndex)
+        val detailTemplateRow = sheet.getRow(detailTemplateRowIndex)
+
+        val groupRowStyles = groupTemplateRow.map { it.cellStyle as? XSSFCellStyle }
+        val detailRowStyles = detailTemplateRow.map { it.cellStyle as? XSSFCellStyle }
+
+        var currentRowIndex = groupTemplateRowIndex
+        var sttCounter = 1
+
+        val numGroupRows = groupedList.size
+        val numDetailRows = groupedList.sumOf { it.details.size }
+        val totalNewRows = numGroupRows + numDetailRows
+
+        // Dịch chuyển các dòng bên dưới để tạo chỗ trống
+        // +2 là để tính cả 2 dòng template group và detail
+        if (totalNewRows > 2) {
+            sheet.shiftRows(groupTemplateRowIndex + 2, sheet.lastRowNum, totalNewRows - 2)
+        }
+
+        groupedList.forEachIndexed { groupIndex, group ->
+            val groupRow = sheet.createRow(currentRowIndex)
+            groupRowStyles.forEachIndexed { colIndex, style ->
+                val cell = groupRow.createCell(colIndex)
+                style?.let { cell.cellStyle = it }
+            }
+            val groupCell = groupRow.getCell(0) ?: groupRow.createCell(0)
+            groupCell.setCellValue("Nhóm dịch vụ: ${group.serviceGroupName}")
+
+            val lastCellNum = groupRow.lastCellNum.toInt()
+            if (lastCellNum > 1 && currentRowIndex > groupTemplateRowIndex) {
+                val cellRangeAddress = CellRangeAddress(currentRowIndex, currentRowIndex, 0, lastCellNum - 1)
+                sheet.addMergedRegion(cellRangeAddress)
+            }
+
+            currentRowIndex++
+
+            group.details.forEach { item ->
+                val detailRow = sheet.createRow(currentRowIndex)
+                detailRowStyles.forEachIndexed { colIndex, style ->
+                    val cell = detailRow.createCell(colIndex)
+                    style?.let { cell.cellStyle = it }
+                }
+
+                (detailRow.getCell(0) ?: detailRow.createCell(0)).setCellValue(sttCounter.toString())
+                (detailRow.getCell(1) ?: detailRow.createCell(1)).setCellValue(item.sName)
+                (detailRow.getCell(2) ?: detailRow.createCell(2)).setCellValue(item.pri.toString())
+                (detailRow.getCell(3) ?: detailRow.createCell(3)).setCellValue(item.tity.toString())
+                (detailRow.getCell(4) ?: detailRow.createCell(4)).setCellValue(item.money.toString())
+                (detailRow.getCell(5) ?: detailRow.createCell(5)).setCellValue(item.note)
+
+                sttCounter++
+                currentRowIndex++
+            }
+        }
+
+        val outputStream = ByteArrayOutputStream()
+        workbook.write(outputStream)
+        workbook.close()
+        return outputStream.toByteArray()
     }
 }

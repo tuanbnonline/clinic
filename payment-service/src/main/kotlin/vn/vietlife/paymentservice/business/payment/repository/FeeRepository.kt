@@ -502,29 +502,30 @@ ORDER BY hf.fee_time DESC
 
     @Query(
         """
-    SELECT DISTINCT scc.id                   AS serviceId,
-                ss.name                  AS serviceName,
-                'Combo'                  AS priceType,
-                TRUE                     AS combo,
-                spd.price                AS price,
-                scd.quantity             AS quantity,
+    SELECT DISTINCT scc.id                         AS serviceId,
+                ss.name                        AS serviceName,
+                'Combo'                        AS priceType,
+                TRUE                           AS combo,
+                spd.price_combo                AS price,
+                scd.quantity                   AS quantity,
                 -- intoMoney = price * quantity
-                spd.price * scd.quantity AS intoMoney,
-                0                        AS discount,
+                spd.price_combo * scd.quantity AS intoMoney,
+                0                              AS discount,
                 -- costAfter = price - discount
-                spd.price * scd.quantity AS costAfter,
-                NULL                     AS status,
-                scc.payment_status       AS feeStatus,
-                NULL                     AS registerId,
-                hp.id                    AS patientId,
-                NULL                     AS registerCode,
-                NULL                     AS registerType,
-                NULL                     AS feeAdvance,
-                scc.combo_id             AS comboId
+                spd.price_combo * scd.quantity AS costAfter,
+                NULL                           AS status,
+                scc.payment_status             AS feeStatus,
+                NULL                           AS registerId,
+                hp.id                          AS patientId,
+                NULL                           AS registerCode,
+                NULL                           AS registerType,
+                NULL                           AS feeAdvance,
+                scc.combo_id                   AS comboId
 FROM hms.service_combo_customer_detail scd
          LEFT JOIN hms.service_combo_customer scc ON scd.service_combo_customer_id = scc.id
          LEFT JOIN hms.patient hp ON scc.customer_id = hp.id
-         INNER JOIN system.sys_service_price_detail spd ON scd.service_id = spd.service_id
+         INNER JOIN system.sys_service_combo_detail spd
+                    ON scd.service_id = spd.service_id AND scd.combo_id = spd.combo_id
          LEFT JOIN system.sys_service ss ON scd.service_id = ss.id
 WHERE scc.customer_id = :patientId
   AND hp.is_deleted = FALSE
@@ -630,5 +631,37 @@ WHERE hrs.fee_id = :feeId
     """, nativeQuery = true
     )
     fun getServicePaid(feeId: UUID?): List<FeeDetailExportResInterface>
+
+    @Query(
+        """
+        SELECT f.fee_number                                                  AS feeNumber,
+       f.id                                                          AS feeId,
+       hp.code                                                       AS patientCode,
+       hr.code                                                       AS registerCode,
+       hp.full_name                                                  AS customerName,
+       CASE
+           WHEN hp.gender = 1 THEN 'Nam'
+           ELSE 'Nữ' END                                             AS gender,
+       ((SELECT EXTRACT(YEAR FROM CURRENT_DATE)) - hp.year_of_birth) AS age,
+       hp.full_address                                               AS fullAddress,
+       ss.name                                                       AS siteName,
+       ss.full_add                                                   AS siteAddress,
+       ss.phone_number                                               AS sitePhone,
+       ss.email                                                      AS siteEmail,
+       ss.fax_number                                                 AS siteFax,
+       f.fee_payment_total                                           AS feePaymentTotal,
+       f.fee_payment                                                 AS feePayment,
+       f.patient_pay                                                 AS patientPay,
+       f.patient_leftover                                            AS patientLeftover
+FROM hms.hms_fee f
+         LEFT JOIN hms.his_patient hp ON f.pid = hp.id
+         LEFT JOIN hms.his_register hr ON f.register_id = hr.id
+         LEFT JOIN system.sys_site ss ON f.site_id = ss.id
+WHERE f.id = :feeId
+    """, nativeQuery = true
+    )
+    fun getDataExportTransactionHistory(
+        feeId: UUID?
+    ): PaymentGeneralExportDataInterface
 
 }

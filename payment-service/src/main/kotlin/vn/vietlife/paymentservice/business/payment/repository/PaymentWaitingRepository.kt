@@ -30,9 +30,9 @@ interface PaymentWaitingRepository : JpaRepository<Fee, UUID> {
        SUM(hrs.price * hrs.quantity) AS amountWaiting,
        hr.register_date              AS receptionDate,
        'Thu phí dịch vụ'             AS revenueType
-FROM hms.his_register_service hrs
-         JOIN hms.his_register hr ON hrs.register_id = hr.id
-         JOIN hms.his_patient hp ON hr.patient_id = hp.id
+FROM hms.register_service hrs
+         JOIN hms.register hr ON hrs.register_id = hr.id
+         JOIN hms.patient hp ON hr.patient_id = hp.id
 WHERE hp.is_deleted = FALSE
   AND hr.is_active = TRUE
   AND hr.is_deleted = FALSE
@@ -138,9 +138,9 @@ FROM all_data
        SUM(hrs.price * hrs.quantity) AS amountWaiting,
        hr.register_date              AS receptionDate,
        'Thu phí dịch vụ'             AS revenueType
-FROM hms.his_register_service hrs
-         JOIN hms.his_register hr ON hrs.register_id = hr.id
-         JOIN hms.his_patient hp ON hr.patient_id = hp.id
+FROM hms.register_service hrs
+         JOIN hms.register hr ON hrs.register_id = hr.id
+         JOIN hms.patient hp ON hr.patient_id = hp.id
 WHERE hp.is_deleted = FALSE
   AND hr.is_active = TRUE
   AND hr.is_deleted = FALSE
