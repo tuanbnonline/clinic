@@ -134,7 +134,7 @@ interface StockForecastingRepository : JpaRepository<StockForecasting, UUID> {
                  where (coalesce(:#{#request.storageId}, null) is null or ssp.storage_parent_id = :#{#request.storageId})
                  )
             select *
-            from stock_forecasting sf
+            from hms.stock_forecasting sf
             where (coalesce(:#{#request.periodId},null) is null or sf.stock_period_id = :#{#request.periodId})
               and (coalesce(:#{#request.pharmaTypeId},null) is null or sf.pharma_type = :#{#request.pharmaTypeId})
               and (coalesce(:#{#request.storageId},null) is null or exists (

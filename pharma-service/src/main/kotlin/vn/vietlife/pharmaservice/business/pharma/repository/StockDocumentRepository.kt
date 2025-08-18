@@ -111,7 +111,7 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
         where sd.purpose_id in (:purposeIds)
         and  (coalesce(:#{#search.storageInId},null) is null or sd.storage_in_id = :#{#search.storageInId} )
         and  (coalesce(:#{#search.storageOutId},null) is null or sd.storage_out_id = :#{#search.storageOutId} )
-        and  (coalesce(:#{#search.status},null) is null or sd.status = cast(:#{#search.status} as stock_document_status) )
+        and  (coalesce(:#{#search.status},null) is null or sd.status = cast(:#{#search.status.name()} as stock_document_status) )
         and  (coalesce(:#{#search.fromDate},null) is null or sd.date >= :#{#search.fromDate} )
         and  (coalesce(:#{#search.toDate},null) is null or sd.date <= :#{#search.toDate} )
         and  (coalesce(:#{#search.code},null) is null or lower(sd.code) like concat('%',lower(:#{#search.code}),'%' )  )
