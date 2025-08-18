@@ -221,4 +221,10 @@ interface StockDocumentDetailRepository : JpaRepository<StockDocumentDetail, UUI
     fun getStockConsumptionDetailItemByPsdId(psdId: UUID): List<StockConsumptionItemProjection>
 
 
+    fun findByPsdIdAndPharmaIdAndIsDeletedAndIsActive(
+        psdId: UUID,
+        pharmaId: UUID,
+        isDeleted: Boolean = false,
+        isActive: Boolean = true,
+    ): List<StockDocumentDetail>
 }

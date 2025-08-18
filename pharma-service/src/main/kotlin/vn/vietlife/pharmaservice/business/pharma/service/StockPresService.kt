@@ -21,7 +21,7 @@ import vn.vietlife.pharmaservice.business.pharma.dto.request.stockPres.StockPres
 import vn.vietlife.pharmaservice.business.pharma.dto.response.StockDocumentPatientDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.response.StockDocumentPresDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.PresPatientSearchProjection
-import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentPresPendingProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentPresProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.stockPres.StockPresDetailItemProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.stockPres.StockPresDetailResponse
 import vn.vietlife.pharmaservice.business.pharma.dto.response.stockPres.StockPresPayResponse
@@ -104,7 +104,7 @@ class StockPresService(
     fun searchPending(
         search: SearchStockDocumentPresDTO,
         pageable: Pageable,
-    ): Page<StockDocumentPresPendingProjection> {
+    ): Page<StockDocumentPresProjection> {
         return stockDocumentRepository.searchPending(search.apply {
             purposeId = getPurposeIdByCode(stockDocPurposeCode)
         }, pageable = pageable)
@@ -203,20 +203,22 @@ class StockPresService(
                     customerId = patientId, isActive = true, stockDocPurpose = StockDocPurpose.XBLNT
                 ), Pageable.unpaged()
             ).content.mapNotNull { it.getId() }
+
+            PresType.PRESCRIPTION -> TODO()
         }
     }
 
     fun searchDispense(
         search: SearchStockDocumentPresDTO,
         pageable: Pageable,
-    ): Page<StockDocumentPresPendingProjection> {
+    ): Page<StockDocumentPresProjection> {
         return stockDocumentRepository.searchDispense(search, pageable)
     }
 
     fun searchDeclined(
         search: SearchStockDocumentPresDTO,
         pageable: Pageable,
-    ): Page<StockDocumentPresPendingProjection> {
+    ): Page<StockDocumentPresProjection> {
         return stockDocumentRepository.searchDeclined(search, pageable)
     }
 
@@ -228,6 +230,8 @@ class StockPresService(
                 bookingDetailService.restoreBookingByPatientDeclined(body.psdId)
                 stockDocumentRepository.save(this)
             }
+
+            PresType.PRESCRIPTION -> TODO()
         }
     }
 
@@ -237,6 +241,8 @@ class StockPresService(
                 isReceived = true
                 stockDocumentRepository.save(this)
             }
+
+            PresType.PRESCRIPTION -> TODO()
         }
     }
 
@@ -248,6 +254,8 @@ class StockPresService(
                 status = StockDocumentStatus.EXPORTED
                 stockDocumentRepository.save(this)
             }
+
+            PresType.PRESCRIPTION -> TODO()
         }
     }
 
@@ -312,6 +320,7 @@ class StockPresService(
         storageStockBookingService.bookingPharma(
             pharmaId = item.pharmaId, storageId = item.storageId, quantity = item.quantity
         )
+        //Phan lo
         val batches = storageStockBookingService.distributeBatchByPharmaIdAndStorageId(
             pharmaId = item.pharmaId,
             storageId = item.storageId,
@@ -342,6 +351,25 @@ class StockPresService(
         }
         return rs
 
+    }
+
+    @Transactional
+    fun deleteMedicine(item: StockPresDetailItemRequest) {
+        //Lay tat ca thuoc co pharmaId trong chung tu xoa di, xoa ca trong stock document patient
+        val details = stockDocumentDetailService.getAllByPsdIdAndPharmaId(item.psdId, item.pharmaId)
+        val detailIds = details.mapNotNull {
+            it.isDeleted = true
+            stockDocumentDetailRepository.save(it)
+            it.id
+        }
+        stockDocumentPatientService.deleteByPsdDetailIds(detailIds)
+
+        val totalQuantity =
+            details.fold(0.0) { acc, stockDocumentDetail -> acc + (stockDocumentDetail.quantity ?: 0.0) }
+        //Xoa booking
+        storageStockBookingService.removeBooking(
+            pharmaId = item.pharmaId, storageId = item.storageId, quantity = totalQuantity
+        )
     }
 
     fun createRetailPres(request: StockDocumentRetailRequestDTO): StockDocument? {

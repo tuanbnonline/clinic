@@ -16,7 +16,7 @@ import vn.vietlife.pharmaservice.business.pharma.dto.request.stockReturn.SearchS
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockSupplier.SearchStockSupplierRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockTransfer.SearchStockTransferRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocPurposeProjection
-import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentPresPendingProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentPresProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentProjection
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 import java.util.*
@@ -356,7 +356,7 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
         """
         select 
                psd.id         as stockDocumentId,
-               null              as registerCode,
+               r.code              as registerCode,
                psd.code          as presCode,
                p.code            as patientCode,
                p.full_name       as patientName,
@@ -364,11 +364,16 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
                p.date_of_birth   as patientDob,
                p.full_address         as patientAdd,
                psd.created_at    as createdAt,
-               psd.approver_name as approverName
+               psd.approver_name as approverName,
+               case when pdp.prescription_id is null then 'RETAIL'
+                    else 'PRESCRIPTION'
+                    end as presType
         from  hms.pharma_stock_document psd
              left join  hms.patient p on psd.patient_id = p.id
              left join system.sys_category gender on p.gender = gender.id and gender.is_active = true and gender.is_deleted = false
              left join  hms.fee_pharma_stock_doc fpsd on fpsd.stock_doc_id = psd.id
+             left join hms.pharma_document_pres pdp on psd.id = pdp.psd_id
+             left join hms.register r on pdp.register_id = r.id and r.is_active = true and r.is_deleted = false
         where psd.is_deleted = false and psd.is_active=true
         and(coalesce(:#{#search.purposeId},null) is null or psd.purpose_id = :#{#search.purposeId} )
         and (coalesce(:#{#search.presCode},null) is null or lower(psd.code) like concat('%',lower(:#{#search.presCode}),'%'))
@@ -380,14 +385,14 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
     fun searchPending(
         search: SearchStockDocumentPresDTO,
         pageable: Pageable,
-    ): Page<StockDocumentPresPendingProjection>
+    ): Page<StockDocumentPresProjection>
 
 
     @Query(
         """
         select 
                psd.id         as stockDocumentId,
-               null              as registerCode,
+               r.code              as registerCode,
                psd.code          as presCode,
                p.code            as patientCode,
                p.full_name       as patientName,
@@ -397,11 +402,17 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
                psd.created_at    as createdAt,
                psd.approver_name as approverName,
                fpsd.storage_status as storageExportStatus,
-               fpsd.payment_status as paymentStatus
+               fpsd.payment_status as paymentStatus,
+               case when pdp.prescription_id is null then 'RETAIL'
+                    else 'PRESCRIPTION'
+                    end as presType
+               
         from  hms.pharma_stock_document psd
              left join hms.patient p on psd.patient_id = p.id
              left join system.sys_category gender on p.gender = gender.id and gender.is_active = true and gender.is_deleted = false
              left join hms.fee_pharma_stock_doc fpsd on fpsd.stock_doc_id = psd.id
+             left join hms.pharma_document_pres pdp on psd.id = pdp.psd_id
+             left join hms.register r on pdp.register_id = r.id and r.is_active = true and r.is_deleted = false
         where psd.is_deleted = false and psd.is_active=true
         and (coalesce(:#{#search.presCode},null) is null or lower(psd.code) like concat('%',lower(:#{#search.presCode}),'%'))
         and (coalesce(:#{#search.registerCode},null) is null)
@@ -412,7 +423,7 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
     fun searchDispense(
         search: SearchStockDocumentPresDTO,
         pageable: Pageable,
-    ): Page<StockDocumentPresPendingProjection>
+    ): Page<StockDocumentPresProjection>
 
     @Query(
         """
@@ -439,5 +450,5 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
         search: SearchStockDocumentPresDTO,
         pageable: Pageable,
         retailCode: StockDocPurpose = StockDocPurpose.XBLNT,
-    ): Page<StockDocumentPresPendingProjection>
+    ): Page<StockDocumentPresProjection>
 }

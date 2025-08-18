@@ -9,7 +9,7 @@ import vn.vietlife.core.constant.StockDocPurpose
 import vn.vietlife.pharmaservice.business.pharma.dto.request.PresPatientSearchRequestDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentPresDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.PresPatientSearchProjection
-import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentPresPendingProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentPresProjection
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentPres
 import java.util.*
 
@@ -51,7 +51,7 @@ interface StockDocumentPresRepository : JpaRepository<StockDocumentPres, UUID> {
     fun searchPending(
         search: SearchStockDocumentPresDTO,
         pageable: Pageable,
-    ): Page<StockDocumentPresPendingProjection>
+    ): Page<StockDocumentPresProjection>
 
     @Query(
         """
@@ -105,7 +105,7 @@ interface StockDocumentPresRepository : JpaRepository<StockDocumentPres, UUID> {
         search: SearchStockDocumentPresDTO,
         pageable: Pageable,
         retailCode: StockDocPurpose = StockDocPurpose.XBLNT,
-    ): Page<StockDocumentPresPendingProjection>
+    ): Page<StockDocumentPresProjection>
 
 
     @Query(
@@ -136,6 +136,6 @@ interface StockDocumentPresRepository : JpaRepository<StockDocumentPres, UUID> {
         search: SearchStockDocumentPresDTO,
         pageable: Pageable,
         retailCode: StockDocPurpose = StockDocPurpose.XBLNT,
-    ): Page<StockDocumentPresPendingProjection>
+    ): Page<StockDocumentPresProjection>
 
 }
