@@ -28,7 +28,9 @@ interface FeeCashOtherRepository : JpaRepository<HmsFeeCashOther, UUID> {
 
 FROM hms.fee_cash_other fo
          LEFT JOIN
-     system.sys_employee se ON fo.employee = se.id
+     system.sys_user su ON fo.employee = su.id
+         LEFT JOIN
+     system.sys_employee se ON su.employee_id = se.id
 WHERE fo.is_active = TRUE
   AND fo.is_deleted = FALSE
   AND (coalesce(:#{#searchModel.code}, null) is null or

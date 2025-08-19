@@ -30,10 +30,13 @@ FROM hms.fee_cancel_detail fcd
          LEFT JOIN
      hms.fee f ON fc.fee_cancel_ref = f.id
          LEFT JOIN
-     system.sys_employee se1 ON fc.employee_id = se1.id
+     system.sys_user su1 ON fc.employee_id = su1.id
          LEFT JOIN
-     system.sys_employee se2 ON f.fee_payment_emp = se2.id
-
+     system.sys_employee se1 ON su1.employee_id = se1.id
+         LEFT JOIN
+     system.sys_user su2 ON f.fee_payment_emp = su2.id
+         LEFT JOIN
+     system.sys_employee se2 ON su2.employee_id = se2.id
          LEFT JOIN system.sys_category sc
                    ON fcd.cancel_item = sc.id
 WHERE fc.register_id = :registerId

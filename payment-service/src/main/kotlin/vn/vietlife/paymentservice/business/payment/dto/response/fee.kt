@@ -163,10 +163,10 @@ interface RegisterResponse {
 
 interface FeeDiscountRes {
     var discountNo: String?
-    var discountReason: Int?
+    var discountReason: UUID?
     var discountRef: UUID?
     var discountRefNo: String?
-
+    var discountReasonCode: String?
 }
 
 interface DataExportPaymentSlip {
@@ -276,3 +276,9 @@ data class TableRowData(
     val note: String,
     val isGroupHeader: Boolean = false
 )
+
+interface DiscountItem {
+    var id: UUID
+    var code: String
+    var discountAmount: BigDecimal
+}

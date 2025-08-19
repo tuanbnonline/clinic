@@ -34,7 +34,7 @@ class FeeController(
         return BaseResponse(feeService.saveFee(request))
     }
 
-    @PostMapping("/combo")
+    @PostMapping("combo")
     fun saveFeeByCombo(
         @RequestBody request: FeeRequest?
     ): BaseResponse {
@@ -46,14 +46,14 @@ class FeeController(
         return BaseResponse(feeService.getLstFee(registerId))
     }
 
-    @GetMapping("/transaction-history")
+    @GetMapping("transaction-history")
     fun search(
         search: TransactionHistorySearchModel?, pageable: Pageable
     ): BaseResponse {
         return BaseResponse(feeService.searchTransactionHistory(search, pageable))
     }
 
-    @GetMapping("/fee-complete")
+    @GetMapping("fee-complete")
     fun getLstFeeComplete(
         search: RegisterCompletePaymentSearchModel?, pageable: Pageable
     ): BaseResponse {
@@ -70,9 +70,21 @@ class FeeController(
         return BaseResponse(feeService.getAllPaymentByPatientId(patientId, pageable))
     }
 
-    @GetMapping("/export-invoice/{patientId}/{registerId}")
+    //    @GetMapping("/export-invoice/{patientId}/{registerId}")
+//    fun exportInvoice(
+//        @PathVariable patientId: UUID, @PathVariable registerId: UUID?
+//    ): ResponseEntity<ByteArray> {
+//        return ResponseEntity.ok()
+//            .header(
+//                HttpHeaders.CONTENT_DISPOSITION,
+//                "attachment; filename=invoice.xlsx"
+//            )
+//            .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+//            .body(feeService.exportInvoice(patientId, registerId)) // Gọi hàm xuất Excel
+//    }
+    @GetMapping("/export-invoice/{feeId}")
     fun exportInvoice(
-        @PathVariable patientId: UUID, @PathVariable registerId: UUID?
+        @PathVariable feeId: UUID
     ): ResponseEntity<ByteArray> {
         return ResponseEntity.ok()
             .header(
@@ -80,7 +92,7 @@ class FeeController(
                 "attachment; filename=invoice.xlsx"
             )
             .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
-            .body(feeService.exportInvoice(patientId, registerId)) // Gọi hàm xuất Excel
+            .body(feeService.exportTransactionHistory(feeId))
     }
 
 
