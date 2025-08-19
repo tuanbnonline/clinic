@@ -107,4 +107,8 @@ internal class ProtocolController(
         speciality: UUID,
         @RequestBody serviceIds: List<UUID>
     ) = BaseResponse(protocolServicesService.saveProtocolServices(protocolId, speciality, serviceIds))
+
+    @GetMapping("/service-protocols")
+    fun getServiceProtocols(serviceId: UUID) =
+        BaseResponse(protocolService.getServiceProtocols(serviceId))
 }

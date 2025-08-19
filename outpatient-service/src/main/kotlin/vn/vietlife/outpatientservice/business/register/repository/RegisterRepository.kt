@@ -155,29 +155,29 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
         """
             SELECT f.fee_type          AS feeType,
                    CASE
-                       WHEN fd.fee_request_doc IS NOT NULL AND fd.fee_request_doc <> '' THEN
+                       WHEN fd.register_order_number IS NOT NULL AND fd.register_order_number <> '' THEN
                                (SELECT s.name FROM system.sys_service s WHERE s.id = fd.fee_item_id)
                        WHEN fd.is_combo = TRUE THEN (SELECT sc.name FROM system.sys_service_combo sc WHERE sc.id = fd.fee_item_id)
                        END             AS name,
                    CASE
-                       WHEN fd.fee_request_doc IS NOT NULL AND fd.fee_request_doc <> '' THEN
+                       WHEN fd.register_order_number IS NOT NULL AND fd.register_order_number <> '' THEN
                            (SELECT rs.created_at
                             FROM hms.register_service rs
                             WHERE rs.register_id = r.id
                             limit 1)
                        WHEN fd.is_combo = TRUE THEN (SELECT scc.contract_time
-                                                     FROM hms.service_customer_combo scc
+                                                     FROM hms.service_combo_customer scc
                                                      WHERE scc.id = fd.fee_item_id)
                        END             AS prescribeTime,
                    CASE
-                       WHEN fd.fee_request_doc IS NOT NULL AND fd.fee_request_doc <> '' THEN
+                       WHEN fd.register_order_number IS NOT NULL AND fd.register_order_number <> '' THEN
                            (SELECT e.full_name
                             FROM hms.register_service rs
                                      LEFT JOIN system.sys_employee e ON e.id = rs.user_order
                             WHERE rs.register_id = r.id
                             limit 1)
                        WHEN fd.is_combo = TRUE THEN (SELECT e.full_name
-                                                     FROM hms.service_customer_combo scc
+                                                     FROM hms.service_combo_customer scc
                                                               LEFT JOIN system.sys_employee e ON e.id = scc.employee_id
                                                      WHERE scc.id = fd.fee_item_id)
                        END             AS prescriber,
