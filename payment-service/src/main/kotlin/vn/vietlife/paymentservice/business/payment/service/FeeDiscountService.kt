@@ -77,19 +77,6 @@ class FeeDiscountService(
                 feeDiscountDetailRepository.save(hmsFeeDiscountDetail)
             }
 
-            //TODO: Học check lại, lấy theo danh mục động
-            if ((dto?.discountReason != null) && dto.discountRef != null) {
-                val mapped = VoucherSerialFeignResponse(
-                    id = dto.discountRef,
-                    used = true,
-                    refDoc = dto.registerId,
-                    customerId = dto.patientId,
-                    date = LocalDateTime.now(),
-                )
-
-                customerClient.updateVoucherSerial(mapped)
-            }
-
             return hmsFeeDiscount
         } catch (e: Exception) {
             logger.error("Lỗi khi tạo phiếu miễn giảm theo hình thức giá trị: ", e)

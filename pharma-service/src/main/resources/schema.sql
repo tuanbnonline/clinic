@@ -37,3 +37,10 @@ IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = ''stock_document_status'') 
     END IF;
 END' LANGUAGE plpgsql;
 
+DO
+'BEGIN
+IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = ''storage_export_status'') THEN
+    CREATE TYPE storage_export_status AS ENUM (''EXPORTED'', ''WAITING_EXPORT'');
+    END IF;
+END' LANGUAGE plpgsql;
+

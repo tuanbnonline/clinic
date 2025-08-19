@@ -38,4 +38,7 @@ interface OutpatientClient {
     @GetMapping("/api/v1/exam/{id}")
     fun getByExamId(@PathVariable id: UUID?): FeignResponse<ExamResponse>
 
+    @PostMapping("/api/v1/exam/insert-after-payment")
+    fun insertExam(@RequestBody lstRegisterServiceId: MutableList<UUID>): ResponseEntity<Void>
+
 }

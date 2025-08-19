@@ -23,5 +23,6 @@ data class FeeModel(
     val comboId: UUID?,
     val patientPaymentAmount: BigDecimal?,
     val patientLeftover: BigDecimal?,
+    val feePaymentDept: UUID?,
 ) {
 }

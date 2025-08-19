@@ -19,7 +19,7 @@ class FeeAdvanceController(
 ) {
 
     @PostMapping("")
-    fun createFeeDiscount(
+    fun createFeeAdvance(
         @RequestBody feeAdvanceRequestDTO: FeeAdvanceRequestDTO?
     ): BaseResponse {
         return BaseResponse(feeAdvanceService.createFeeAdvance(feeAdvanceRequestDTO))

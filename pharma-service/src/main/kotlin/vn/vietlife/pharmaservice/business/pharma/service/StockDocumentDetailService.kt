@@ -23,6 +23,14 @@ class StockDocumentDetailService(
         return stockDocumentDetailRepository.search(search, pageable)
     }
 
+    fun getAllByPsdId(stockDocumentId: UUID?): MutableList<StockDocumentDetailProjection> {
+        return search(
+            SearchStockDocumentDetailDTO(
+                stockDocumentId = stockDocumentId
+            ), Pageable.unpaged()
+        ).content
+    }
+
     fun getById(id: UUID): StockDocumentDetail {
         return stockDocumentDetailRepository.findFirstByIdAndIsActiveTrueAndIsDeletedFalse(id)
             ?: throw StockDocumentNotFoundException(

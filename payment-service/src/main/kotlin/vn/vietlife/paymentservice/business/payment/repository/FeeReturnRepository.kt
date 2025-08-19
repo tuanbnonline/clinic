@@ -28,7 +28,9 @@ FROM hms.fee_return fr
          LEFT JOIN
      system.sys_category sc1 ON fr.type_return = sc1.id
          LEFT JOIN
-     system.sys_employee se ON fr.employee_id = se.id
+     system.sys_user su ON fr.employee_id = su.id
+         LEFT JOIN
+     system.sys_employee se ON su.employee_id = se.id
 WHERE fr.patient_id = :patientId
   AND fr.register_id = :registerId
     """, nativeQuery = true
@@ -63,7 +65,7 @@ WHERE fr.is_active = TRUE
        lower(hp.full_name) like concat('%', lower(:#{#searchModel.customerName}), '%'))
   AND (coalesce(:#{#searchModel.typeReturn}, null) IS NULL OR fr.type_return = :#{#searchModel.typeReturn})
   AND (coalesce(:#{#searchModel.requestType}, null) IS NULL OR hr.request_type = :#{#searchModel.requestType})
-ORDER BY feeReturnId DESC;
+ORDER BY fr.fee_return_time DESC;
     """,
         nativeQuery = true
     )

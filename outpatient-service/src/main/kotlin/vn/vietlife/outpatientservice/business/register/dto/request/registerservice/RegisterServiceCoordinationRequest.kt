@@ -3,7 +3,7 @@ package vn.vietlife.outpatientservice.business.register.dto.request.registerserv
 import java.util.*
 
 data class RegisterServiceCoordinationRequest(
-    val siteId: UUID,
+    var siteId: UUID,
     val serviceGroupId: UUID?,
     val areaId: UUID?,
 ) {

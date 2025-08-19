@@ -1,5 +1,6 @@
 package vn.vietlife.outpatientservice.business.examination.service
 
+import org.slf4j.LoggerFactory
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
@@ -19,6 +20,8 @@ import vn.vietlife.outpatientservice.business.register.dto.request.RegisterReque
 import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEntity
+import vn.vietlife.outpatientservice.business.register.repository.RegisterRepository
+import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.string.StringFormat
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -30,7 +33,11 @@ import kotlin.jvm.optionals.getOrElse
 class ExamService(
     private val examRepository: ExamRepository,
     private val examProtocolRepository: ExamProtocolRepository,
+    private val requestUtils: RequestUtils,
+    private val registerRepository: RegisterRepository,
 ) {
+    val logger = LoggerFactory.getLogger(this::class.java)
+
     fun findById(id: UUID): ExamEntity {
         return examRepository.findById(id).orElseThrow { ExamException("examNotFound", "Exam not found") }
     }
@@ -112,5 +119,31 @@ class ExamService(
             if (searchModel.examDateTo == null) LocalDate.of(9999, Month.DECEMBER, 31) else searchModel.examDateTo
 
         return examRepository.findNursingExams(searchModel, ExamIcdType.DEFINITIVE, pageable)
+    }
+
+    fun saveExamAfterPayment(lstRSServiceTypeKB: List<RegisterServiceEntity>): List<ExamEntity> {
+        try {
+            val examEntities = lstRSServiceTypeKB.map { it ->
+                val registerEntity = registerRepository.findById(it.registerId!!).get()
+                ExamEntity().apply {
+                    siteId = requestUtils.getSiteId()
+                    registerId = it.registerId!!
+                    patientId = it.patientId!!
+                    serviceId = it.serviceId!!
+                    deptId = null
+                    doctorId = null
+                    protocolId = null
+                    examNumber = registerEntity.code + "-1"
+                    examDocType = ExaminationDocType.PRIMARY
+                    examDate = LocalDate.now()
+                    examTime = LocalDateTime.now()
+                    examStatus = ExaminationStatus.NEW
+                }
+            }
+            return examRepository.saveAll(examEntities)
+        } catch (e: ExamException) {
+            logger.error("Error save Exam after payment", e)
+            throw e
+        }
     }
 }

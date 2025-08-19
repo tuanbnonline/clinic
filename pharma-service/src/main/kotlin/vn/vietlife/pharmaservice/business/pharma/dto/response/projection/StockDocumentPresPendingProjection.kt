@@ -1,5 +1,6 @@
 package vn.vietlife.pharmaservice.business.pharma.dto.response.projection
 
+import vn.vietlife.core.constant.pharma.StorageExportStatus
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.*
@@ -16,4 +17,6 @@ interface StockDocumentPresPendingProjection {
     fun getPatientAdd(): String?
     fun getCreatedAt(): LocalDateTime?
     fun getApproverName(): String?
+    fun getPaymentStatus(): String?
+    fun getStorageExportStatus(): StorageExportStatus?
 }

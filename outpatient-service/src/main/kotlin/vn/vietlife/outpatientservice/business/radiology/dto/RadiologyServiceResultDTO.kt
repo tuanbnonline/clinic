@@ -11,7 +11,7 @@ class RadiologyServiceResultRequest {
     var conclusion: String? = null
     var reportText: String? = null
     var reportTemplateId: UUID? = null
-    var attachFile: MultipartFile? = null
+//    var attachFile: MultipartFile? = null
     var reportedBy: Long? = null
     var signedBy: UUID? = null
     var machineId: UUID? = null

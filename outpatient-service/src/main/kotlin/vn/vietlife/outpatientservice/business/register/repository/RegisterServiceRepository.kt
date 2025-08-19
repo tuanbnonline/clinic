@@ -202,4 +202,17 @@ GROUP BY departmentName, departmentId
     ): Page<PrescribedServiceReceptionResponse>
 
     fun findAllByRegisterOrderId(registerOrderId: UUID): List<RegisterServiceEntity>
+
+    @Query(
+        value = """
+        SELECT rs.* 
+        FROM hms.register_service rs
+        JOIN system.sys_category sc ON rs.service_type_id = sc.id
+        WHERE rs.id = ANY(:ids)
+          AND sc.code = 'KB'
+    """,
+        nativeQuery = true
+    )
+    fun findByIdsAndServiceTypeId( ids: List<UUID>): List<RegisterServiceEntity>
+
 }

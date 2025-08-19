@@ -5,6 +5,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.util.*
+import java.util.Collections.emptyList
 
 interface FeeResponse {
     val feeId: UUID?
@@ -162,8 +163,122 @@ interface RegisterResponse {
 
 interface FeeDiscountRes {
     var discountNo: String?
-    var discountReason: Int?
+    var discountReason: UUID?
     var discountRef: UUID?
     var discountRefNo: String?
+    var discountReasonCode: String?
+}
 
+interface DataExportPaymentSlip {
+    var feeId: UUID?
+    var feeNumber: String?
+    var patientCode: String?
+    var registerCode: String?
+    var customerName: String?
+    var gender: String?
+    var age: String?
+    var fullAddress: String?
+    var siteName: String?
+    var siteAddress: String?
+    var sitePhone: String?
+    var siteEmail: String?
+    var siteFax: String?
+    var feePaymentTotal: BigDecimal?
+    var feePayment: BigDecimal?
+}
+
+interface PaymentGeneralExportDataInterface {
+    var feeNumber: String?
+    var feeId: UUID?
+    var patientCode: String?
+    var registerCode: String?
+    var customerName: String?
+    var gender: String?
+    var age: String?
+    var fullAddress: String?
+    var siteName: String?
+    var siteAddress: String?
+    var sitePhone: String?
+    var siteEmail: String?
+    var siteFax: String?
+    var feePaymentTotal: String?
+    var feePayment: String?
+    var patientPay: String?
+    var patientLeftover: String?
+}
+
+interface FeeDetailExportResInterface {
+    var serviceGroupId: Long?
+    var serviceGroupName: String?
+    var serviceName: String?
+    var price: BigDecimal?
+    var quantity: Int?
+    var intoMoney: BigDecimal?
+    var stt: Int?
+    var note: String?
+}
+
+data class FeeDetailExportRes(
+    var serviceGroupId: Long? = null,
+    var serviceGroupName: String? = null,
+    var serviceName: String? = null,
+    var price: BigDecimal? = null,
+    var quantity: Int? = null,
+)
+
+data class FeeDetailExportResponse(
+    var sName: String? = null,
+    var pri: BigDecimal? = null,
+    var tity: Int? = null,
+    var money: BigDecimal? = null,
+    var stt: Int? = null,
+    var note: String? = null,
+)
+
+data class PaymentGeneralExportData(
+    var feeNumber: String? = null,
+    var feeId: UUID? = null,
+    var patientCode: String? = null,
+    var registerCode: String? = null,
+    var customerName: String? = null,
+    var gender: String? = null,
+    var age: String? = null,
+    var fullAddress: String? = null,
+    var siteName: String? = null,
+    var siteAddress: String? = null,
+    var sitePhone: String? = null,
+    var siteEmail: String? = null,
+    var siteFax: String? = null,
+    var feePaymentTotal: String? = null,
+    var feePayment: String? = null,
+    var patientPay: String? = null,
+    var patientLeftover: String? = null,
+    var feeDate: LocalDate
+)
+
+data class FeeDetailExportGroupRes(
+    var serviceGroupId: Long? = null,
+    var serviceGroupName: String? = null,
+    var details: List<FeeDetailExportResponse> = emptyList(),
+)
+
+data class InvoiceExport(
+    var paymentGeneralExportData: PaymentGeneralExportData? = null,
+    var feeDetailExportGroupRes: List<FeeDetailExportGroupRes>? = null,
+)
+
+data class TableRowData(
+    val stt: String,
+    val sName: String,
+    val pri: String,
+    val tity: String,
+    val money: String,
+    val note: String,
+    val isGroupHeader: Boolean = false
+)
+
+interface DiscountItem {
+    var id: UUID
+    var code: String
+    var discountAmount: BigDecimal
 }
