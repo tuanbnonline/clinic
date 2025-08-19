@@ -19,8 +19,8 @@ class DynamicQuery {
     var base: TableQuery? = null
     var dim: Dim? = null
     var fact: Fact? = null
-    var whereConditions: Map<String, ConditionQuery>? = mapOf()
-    var havingConditions: Map<String, ConditionQuery>? = mapOf()
+    var whereConditions: MutableMap<String, ConditionQuery>? = mutableMapOf()
+    var havingConditions: MutableMap<String, ConditionQuery>? = mutableMapOf()
 }
 
 class TableQuery {
@@ -43,8 +43,9 @@ class JoinCondition {
 }
 
 open class SelectField {
-    var name: String? = null
+    var xslHeader: String? = null
     var isSelected: Boolean? = false
+    var code: String? = null
     var tableAlias: String? = null
     var column: String? = null
 }
@@ -61,5 +62,6 @@ class ConditionQuery {
     var column: String? = null
     var operator: String? = null
     var value: Any? = null
-    var type: String? = null
+    var type: String? =
+        null//   "number" -> 0.333   "date" ->  yyyy-MM-dd   "datetime", "timestamp" ->  yyyy-MM-ddTHH:mm:ss || "boolean" || null-> String
 }

@@ -78,7 +78,6 @@ class RadiologyServiceResultController(
         @RequestPart(required = false) attachFile: List<MultipartFile>?,
         @RequestPart(required = false) metadata: String? //JSON String RadiologyServiceResultRequest
     ): BaseResponse {
-
         val param = metadata?.let { objectMapper.readValue(metadata, RadiologyServiceResultRequest::class.java) }
         return BaseResponse(
             radiologyServiceResultService.save(

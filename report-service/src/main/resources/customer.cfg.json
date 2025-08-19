@@ -1,7 +1,7 @@
 {
   "base": {
     "schema": "hms",
-    "table": "his_patient",
+    "table": "patient",
     "alias": "hms_patient"
   },
   "dim": {
@@ -254,122 +254,142 @@
     ],
     "selectFields": [
       {
-        "name": "Mã KH",
+        "xslHeader": "Mã KH",
         "isSelected": true,
+        "code": "pid",
         "tableAlias": "hms_patient",
         "column": "code"
       },
       {
-        "name": "Họ và tên",
+        "xslHeader": "Họ và tên",
         "isSelected": true,
+        "code": "fullName",
         "tableAlias": "hms_patient",
         "column": "full_name"
       },
       {
-        "name": "Giới tính",
+        "xslHeader": "Giới tính",
         "isSelected": true,
+        "code": "gender",
         "tableAlias": "sc_gender",
         "column": "name"
       },
       {
-        "name": "Ngày sinh",
+        "xslHeader": "Ngày sinh",
         "isSelected": true,
+        "code": "dateOfBirth",
         "tableAlias": "hms_patient",
         "column": "date_of_birth"
       },
       {
-        "name": "CMND/CCCD",
+        "xslHeader": "CMND/CCCD",
         "isSelected": true,
+        "code": "idNum",
         "tableAlias": "hms_patient",
         "column": "id_num"
       },
       {
-        "name": "Điện thoại",
+        "xslHeader": "Điện thoại",
         "isSelected": true,
+        "code": "phoneNumber",
         "tableAlias": "hms_patient",
         "column": "phone_number"
       },
       {
-        "name": "Email",
+        "xslHeader": "Email",
         "isSelected": true,
+        "code": "email",
         "tableAlias": "hms_patient",
         "column": "email"
       },
       {
-        "name": "Nghề nghiệp",
+        "xslHeader": "Nghề nghiệp",
         "isSelected": true,
+        "code": "career",
         "tableAlias": "sc_career",
         "column": "name"
       },
       {
-        "name": "Địa chỉ nhà",
+        "xslHeader": "Địa chỉ nhà",
         "isSelected": false,
+        "code": "homeAddress",
         "tableAlias": "hms_patient",
         "column": "email"
       },
       {
-        "name": "Cơ quan làm việc",
+        "xslHeader": "Cơ quan làm việc",
         "isSelected": false,
+        "code": "office",
         "tableAlias": "hms_patient",
         "column": "email"
       },
       {
-        "name": "Nơi làm việc",
+        "xslHeader": "Nơi làm việc",
         "isSelected": false,
+        "code": "workAddress",
         "tableAlias": "hms_patient",
         "column": "email"
       },
       {
-        "name": "Quốc tịch",
+        "xslHeader": "Quốc tịch",
         "isSelected": true,
+        "code": "national",
         "tableAlias": "sc_national",
         "column": "name"
       },
       {
-        "name": "Dân tộc",
+        "xslHeader": "Dân tộc",
         "isSelected": true,
+        "code": "ethnic",
         "tableAlias": "sc_ethnic",
         "column": "name"
       },
       {
-        "name": "Tôn giáo",
+        "xslHeader": "Tôn giáo",
         "isSelected": true,
+        "code": "religion",
         "tableAlias": "sc_religion",
         "column": "name"
       },
       {
-        "name": "Nhóm máu",
+        "xslHeader": "Nhóm máu",
         "isSelected": true,
+        "code": "bloodGroup",
         "tableAlias": "sc_blood_group",
         "column": "name"
       },
       {
-        "name": "Yếu tố RH",
+        "xslHeader": "Yếu tố RH",
         "isSelected": true,
+        "code": "rh",
         "tableAlias": "sc_rh",
         "column": "name"
       },
       {
-        "name": "Sở thích cá nhân",
+        "xslHeader": "Sở thích cá nhân",
         "isSelected": false,
+        "code": "hobby",
         "tableAlias": "hms_patient",
         "column": "email"
       },
       {
-        "name": "MXH Zalo",
+        "xslHeader": "MXH Zalo",
         "isSelected": false,
+        "code": "zalo",
         "tableAlias": "hms_patient",
         "column": "email"
       },
       {
-        "name": "MXH Facebook",
+        "xslHeader": "MXH Facebook",
         "isSelected": false,
+        "code": "facebook",
         "tableAlias": "hms_patient",
         "column": "email"
       },
       {
-        "name": "MXH Tiktok",
+        "xslHeader": "MXH Tiktok",
         "isSelected": false,
+        "code": "tiktok",
         "tableAlias": "hms_patient",
         "column": "email"
       }
@@ -379,7 +399,7 @@
     "tables": [
       {
         "schema": "hms",
-        "table": "his_register",
+        "table": "register",
         "alias": "hms_register",
         "joinType": "LEFT",
         "onConditions": [
@@ -454,20 +474,119 @@
             "right": true
           }
         ]
+      },
+      {
+        "schema": "hms",
+        "table": "fee_pharma",
+        "alias": "hms_fee_pharma",
+        "joinType": "LEFT",
+        "onConditions": [
+          {
+            "left": {
+              "tableAlias": "hms_fee_pharma",
+              "column": "pid"
+            },
+            "operator": "=",
+            "right": {
+              "tableAlias": "hms_patient",
+              "column": "id"
+            }
+          },
+          {
+            "left": {
+              "tableAlias": "hms_fee_pharma",
+              "column": "status"
+            },
+            "operator": "=",
+            "right": 1
+          },
+          {
+            "left": {
+              "tableAlias": "hms_fee_pharma",
+              "column": "is_deleted"
+            },
+            "operator": "=",
+            "right": false
+          },
+          {
+            "left": {
+              "tableAlias": "hms_fee_pharma",
+              "column": "is_active"
+            },
+            "operator": "=",
+            "right": true
+          }
+        ]
+      },
+      {
+        "schema": "hms",
+        "table": "fee_pharma_detail",
+        "alias": "hms_fee_pharma_detail",
+        "joinType": "LEFT",
+        "onConditions": [
+          {
+            "left": {
+              "tableAlias": "hms_fee_pharma_detail",
+              "column": "fee_id"
+            },
+            "operator": "=",
+            "right": {
+              "tableAlias": "hms_fee_pharma",
+              "column": "id"
+            }
+          },
+          {
+            "left": {
+              "tableAlias": "hms_fee_pharma",
+              "column": "fee_id"
+            },
+            "operator": "=",
+            "right": {
+              "tableAlias": "hms_fee_pharma",
+              "column": "id"
+            }
+          },
+          {
+            "left": {
+              "tableAlias": "hms_fee_pharma",
+              "column": "is_deleted"
+            },
+            "operator": "=",
+            "right": false
+          },
+          {
+            "left": {
+              "tableAlias": "hms_fee_pharma",
+              "column": "is_active"
+            },
+            "operator": "=",
+            "right": true
+          }
+        ]
       }
     ],
     "funcFields": [
       {
-        "name": "Số lượt khám bệnh",
+        "xslHeader": "Số lượt khám bệnh",
         "func": "count",
         "isSelected": true,
+        "code": "soLuotKhamBenh",
         "tableAlias": "hms_register",
         "column": "patient_id"
       },
       {
-        "name": "Số lượt khám bệnh",
+        "xslHeader": "Số lượt khám bệnh",
         "func": "count",
         "isSelected": true,
+        "code": "soLanDatHen",
+        "tableAlias": "hms_appointments",
+        "column": "customer_id"
+      },
+      {
+        "xslHeader": "Số lượt mua thuốc",
+        "func": "count",
+        "isSelected": true,
+        "code": "soLanDatHen",
         "tableAlias": "hms_appointments",
         "column": "customer_id"
       }
@@ -478,8 +597,22 @@
       "aliasTable": "hms_patient",
       "column": "site",
       "operator": "=",
-      "value": 5,
+      "value": null,
       "type": "number"
+    },
+    "fromCreatedAt": {
+      "aliasTable": "hms_patient",
+      "column": "created_at",
+      "operator": ">=",
+      "value": null,
+      "type": "date"
+    },
+    "toCreatedAt": {
+      "aliasTable": "hms_patient",
+      "column": "created_at",
+      "operator": "<=",
+      "value": null,
+      "type": "date"
     }
   }
 }

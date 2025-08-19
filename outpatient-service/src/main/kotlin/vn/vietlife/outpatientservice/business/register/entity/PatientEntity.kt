@@ -14,7 +14,6 @@ import java.util.*
 @Entity
 @Table(name = "patient")
 data class PatientEntity(
-
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     var id: UUID? = null,

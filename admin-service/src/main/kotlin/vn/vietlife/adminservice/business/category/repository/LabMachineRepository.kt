@@ -7,7 +7,6 @@ import org.springframework.stereotype.Repository
 import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.response.SiteDTO
 import vn.vietlife.adminservice.business.category.entity.LabMachine
-import vn.vietlife.adminservice.business.category.entity.Site
 
 
 @Repository

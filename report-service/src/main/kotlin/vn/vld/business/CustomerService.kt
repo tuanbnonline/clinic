@@ -1,6 +1,5 @@
 package vn.vld.business
 
-import com.fasterxml.jackson.databind.ObjectMapper
 import jakarta.servlet.http.HttpServletResponse
 import org.apache.poi.xssf.streaming.SXSSFWorkbook
 import org.jooq.DSLContext
@@ -20,7 +19,23 @@ class CustomerService(
         return ClassPathResource("customer.cfg.json").file.readText();
     }
 
+    fun validateByCondition(conditions: MutableMap<String, ConditionQuery>?) {
+        val iterator = conditions?.entries?.iterator()
+        if (iterator != null)
+            while (iterator.hasNext()) {
+                val condition = iterator.next().value
+                if (condition.value == null
+                    || (
+                            condition.type == null
+                                    && (condition.value as String).trim().isEmpty()
+                            )
+                )
+                    iterator.remove()
+            }
+    }
+
     fun exportExcel(dynamicQuery: DynamicQuery, response: HttpServletResponse) {
+        validateByCondition(dynamicQuery.whereConditions)
         response.contentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
         response.setHeader("Content-Disposition", "attachment; filename=\"data.xlsx\"")
         SXSSFWorkbook(100).use { workbook ->
@@ -31,12 +46,11 @@ class CustomerService(
                 dynamicQuery.fact?.funcFields?.filter { it.isSelected == true } as List<SelectField>
             ).flatten()
 
-            val headers = selectFields.map { it.name }
-
-
-            val sheetHeader = sheet.createRow(0)
-            headers.forEachIndexed { i, header ->
-                sheetHeader.createCell(i).setCellValue(header)
+            val headers = selectFields.map { it.xslHeader }
+            sheet.createRow(0).apply {
+                headers.forEachIndexed { i, header ->
+                    createCell(i).setCellValue(header)
+                }
             }
 
             val aliasFields = selectFields.map { "${it.tableAlias}.${it.column}" }
@@ -45,7 +59,11 @@ class CustomerService(
                 for (record in cursor) {
                     val row = sheet.createRow(rowIndex++)
                     aliasFields.forEachIndexed { i, alias ->
-                        row.createCell(i).setCellValue(record.get(alias).toString())
+                        val value = record.get(alias)
+                        row.createCell(i).apply {
+                            if (value != null)
+                                setCellValue(value.toString())
+                        }
                     }
                 }
             }
@@ -58,6 +76,7 @@ class CustomerService(
 
     fun findAll(dynamicQuery: DynamicQuery, pageable: Pageable):
             Page<Map<String, Any?>> {
+        validateByCondition(dynamicQuery.whereConditions)
         val baseQuery = jooqService.buildQuery(dslContext, dynamicQuery)
         val totalCount = dslContext
             .selectCount()
