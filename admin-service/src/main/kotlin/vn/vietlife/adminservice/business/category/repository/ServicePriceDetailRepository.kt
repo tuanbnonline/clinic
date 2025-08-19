@@ -42,18 +42,18 @@ interface ServicePriceDetailRepository : JpaRepository<ServicePriceDetail, UUID>
            priceType.id as typePriceId,
            priceType.name as typePriceName,
            spd.price as price
-        from sys_service sv
-        join sys_service_group sg 
+        from system.sys_service sv
+        join system.sys_service_group sg 
             on sv.service_group_id = sg.id 
             and sg.is_deleted = false 
             and sg.is_active = true 
             and (coalesce(:#{#searchModel.serviceGroupId},null) is null or sg.id = :#{#searchModel.serviceGroupId})
-        join sys_category priceType on true
-        join sys_group_category gc on priceType.group_id = gc.id and gc.code = 'PRICE_TYPE'
-        join sys_service_price_detail spd 
+        join system.sys_category priceType on true
+        join system.sys_group_category gc on priceType.group_id = gc.id and gc.code = 'PRICE_TYPE'
+        join system.sys_service_price_detail spd 
             on spd.service_id = sv.id 
             and spd.type_price_id = priceType.id 
-        left join sys_category unit on sv.unit = unit.id and unit.is_active = true and unit.is_deleted = false
+        left join system.sys_category unit on sv.unit = unit.id and unit.is_active = true and unit.is_deleted = false
         """, nativeQuery = true
     )
     fun searchFull(searchModel: SearchServicePriceDetailRequestDTO, pageable: Pageable): Page<ServicePriceDetailFullDTO>
@@ -61,7 +61,7 @@ interface ServicePriceDetailRepository : JpaRepository<ServicePriceDetail, UUID>
     @Modifying
     @Query(
         """
-        INSERT INTO sys_service_price_history (id,csp_id, service_id, version, site_id, price, type_price_id)
+        INSERT INTO system.sys_service_price_history (id,csp_id, service_id, version, site_id, price, type_price_id)
         SELECT gen_random_uuid(),csp_id, service_id, version, site_id, price, type_price_id FROM sys_service_price_detail
         """,
         nativeQuery = true,

@@ -20,7 +20,7 @@ interface ServiceCustomerComboHistoryRepository : JpaRepository<ServiceComboCust
             scch.register_id as registerId,
             r.code as registerCode,
             scch.date as date
-        from service_combo_customer_history scch
+        from hms.service_combo_customer_history scch
             left join hms.register r on scch.register_id = r.id
         where scch.service_combo_customer_id = :serviceCustomerComboId and scch.service_id = :serviceId
     """, nativeQuery = true

@@ -49,7 +49,7 @@ interface AppointmentRepository : JpaRepository<Appointment, UUID> {
                         else ''
                       end,'; '
                 )
-                from  appointment_detail ad
+                from  hms.appointment_detail ad
                      left join system.sys_service ss on ad.service_id = ss.id and ss.is_deleted = false and ss.is_active = true
                      left join system.sys_employee doctor on ad.emp_service = doctor.id and doctor.is_deleted = false and doctor.is_active = true
                      where  apm.id = ad.appointment_id and ad.is_deleted = false and ad.is_active = true

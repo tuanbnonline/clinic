@@ -11,7 +11,12 @@ import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchPharmaWithRem
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockExpirationWarning.SearchStockExpirationWarning
 import vn.vietlife.pharmaservice.business.pharma.dto.request.storageStockQuantity.SearchStorageStockQuantity
 import vn.vietlife.pharmaservice.business.pharma.dto.response.StorageStockQuantityDTO
-import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.*
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.BatchStorageProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.PharmaStorageStockRemainProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.PharmaTypeStorageProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockExpirationWarningProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StorageStockQuantityProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StorageStockQuantitySummary
 import vn.vietlife.pharmaservice.business.pharma.entity.StorageStockQuantity
 import java.util.*
 
@@ -20,12 +25,12 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, U
     @Query(
         """
         with sumQuantity as (select ssq.pharma_id, sum(ssq.quantity) as quantity
-                     from storage_stock_quantity ssq
+                     from hms.storage_stock_quantity ssq
                      where (coalesce(:#{#search.storageId}, null) is null or :#{#search.storageId} = ssq.storage_id)
                      and (coalesce(:#{#search.pharmaId}, null) is null or :#{#search.pharmaId} = ssq.pharma_id)
                      group by ssq.pharma_id),
              sumBooking as (select ssb.pharma_id, sum(ssb.booking_value) as bookingQuantity
-                            from storage_stock_booking_detail ssb
+                            from hms.storage_stock_booking_detail ssb
                             where (coalesce(:#{#search.storageId}, null) is null or :#{#search.storageId} = ssb.storage_id)
                             and (coalesce(:#{#search.pharmaId}, null) is null or :#{#search.pharmaId} = ssb.pharma_id)
                             group by ssb.pharma_id)
@@ -63,11 +68,11 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, U
     @Query(
         """
             with sumQuantity as (select ssq.pharma_id, sum(ssq.quantity) as quantity
-                             from storage_stock_quantity ssq
+                             from hms.storage_stock_quantity ssq
                              where (:storageId is null or :storageId = ssq.storage_id)
                              group by ssq.pharma_id),
              sumBooking as (select ssb.pharma_id, sum(ssb.booking_value) as bookingQuantity
-                            from storage_stock_booking_detail ssb
+                            from hms.storage_stock_booking_detail ssb
                             where (:storageId is null or :storageId = ssb.storage_id)
                             group by ssb.pharma_id)
             select sq.pharma_id                                               as pharmaId,

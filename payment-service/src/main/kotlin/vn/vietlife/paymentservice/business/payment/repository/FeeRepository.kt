@@ -7,7 +7,14 @@ import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import vn.vietlife.paymentservice.business.payment.dto.request.RegisterCompletePaymentSearchModel
 import vn.vietlife.paymentservice.business.payment.dto.request.TransactionHistorySearchModel
-import vn.vietlife.paymentservice.business.payment.dto.response.*
+import vn.vietlife.paymentservice.business.payment.dto.response.FeeDetailExportResInterface
+import vn.vietlife.paymentservice.business.payment.dto.response.FeeResponse
+import vn.vietlife.paymentservice.business.payment.dto.response.FeeResponseSearchDataModel
+import vn.vietlife.paymentservice.business.payment.dto.response.PaymentDetailHistoriesProject
+import vn.vietlife.paymentservice.business.payment.dto.response.PaymentGeneralExportDataInterface
+import vn.vietlife.paymentservice.business.payment.dto.response.RegisterCompletePaymentSearchDataModel
+import vn.vietlife.paymentservice.business.payment.dto.response.RegisterResponse
+import vn.vietlife.paymentservice.business.payment.dto.response.RegisterServiceResponse
 import vn.vietlife.paymentservice.business.payment.entity.Fee
 import java.util.*
 
@@ -54,8 +61,8 @@ FROM hms.register_service hrs
          JOIN hms.patient hp ON hrs.patient_id = hp.id
          LEFT JOIN system.sys_service ss ON hrs.service_id = ss.id
          LEFT JOIN system.sys_category sc ON hrs.type_price_id = sc.id
-         LEFT JOIN discount_total dt ON hrs.id = dt.register_service_id
-         LEFT JOIN fee_advance_total fat ON hr.id = fat.register_id
+         LEFT JOIN hms.discount_total dt ON hrs.id = dt.register_service_id
+         LEFT JOIN hms.fee_advance_total fat ON hr.id = fat.register_id
 WHERE hr.id = :registerId
   AND hp.is_deleted = FALSE
   AND hp.is_active = TRUE

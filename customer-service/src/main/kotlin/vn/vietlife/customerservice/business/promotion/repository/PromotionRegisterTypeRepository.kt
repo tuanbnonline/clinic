@@ -17,7 +17,7 @@ interface PromotionRegisterTypeRepository : JpaRepository<PromotionRegisterType,
                 register.id as registerTypeId,
                  price.name as priceTypeName,
                  price.id as priceTypeId
-        FROM promotion_register_type pv
+        FROM hms.promotion_register_type pv
          LEFT JOIN system.sys_category register
                    ON register.id = pv.register_type AND register.is_deleted = false and register.is_active = true
          LEFT JOIN system.sys_category price

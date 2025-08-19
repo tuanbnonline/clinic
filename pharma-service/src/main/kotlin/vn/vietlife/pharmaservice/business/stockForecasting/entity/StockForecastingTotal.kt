@@ -24,7 +24,7 @@ class StockForecastingTotal(
     @Id @GeneratedValue(strategy = GenerationType.UUID)
     var id: UUID? = null,
     @Type(StockForecastingTotalTypeEnumType::class)
-    @Column(columnDefinition = "stock_forecasting_total_type")
+    @Column(columnDefinition = "hms.stock_forecasting_total_type")
     var type: StockForecastingTotalType? = null,
     var code: String? = null,
     var stockPeriodId: UUID? = null,
