@@ -43,7 +43,7 @@ interface PromotionProgramRepository : JpaRepository<PromotionProgram, UUID> {
                 pp.is_active as isActive,
                 promoteType.name as typeName,
                 site.name as siteName
-        from promotion_program pp
+        from hms.promotion_program pp
             left join system.sys_category promoteType on pp.type_id = promoteType.id and promoteType.is_active = true and promoteType.is_deleted = false
             left join system.sys_site site on pp.site_id = site.id and site.is_deleted = false and site.is_active = true
         where (coalesce(:#{#search.programName},null) is null or lower(pp.name) like concat('%',lower(:#{#search.programName}),'%'))

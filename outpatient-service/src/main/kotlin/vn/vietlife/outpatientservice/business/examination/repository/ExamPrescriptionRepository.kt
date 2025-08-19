@@ -36,7 +36,7 @@ interface ExamPrescriptionRepository : JpaRepository<ExamPrescriptionEntity, UUI
                  LEFT JOIN system.sys_employee emp ON emp.id = e.doctor_id
                  LEFT JOIN hms.pharma_document_pres pds ON pds.prescription_id = ep.id AND pds.register_id = r.id
                  LEFT JOIN hms.pharma_stock_document psd ON psd.id = pds.psd_id
-        WHERE r.patient_id = :patientId and ep.type = CAST(:type AS exam_prescription_type)
+        WHERE r.patient_id = :patientId and ep.type = CAST(:type AS hms.exam_prescription_type)
         ORDER BY 
             split_part(ep.code, '.', 2)::int DESC,
             split_part(ep.code, '.', 3)::int DESC 

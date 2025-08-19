@@ -27,7 +27,9 @@ interface FeeExpenseRepository : JpaRepository<HmsFeeExpense, UUID> {
 
 FROM hms.fee_expense fe
          LEFT JOIN
-     system.sys_employee se ON fe.employee = se.id
+     system.sys_user su ON fe.employee = su.id
+         LEFT JOIN
+     system.sys_employee se ON su.employee_id = se.id
 WHERE fe.is_active = TRUE
   AND fe.is_deleted = FALSE
   AND
@@ -41,7 +43,7 @@ WHERE fe.is_active = TRUE
   AND
     (coalesce(:#{#searchModel.expenseToDate}, null) IS NULL OR fe.date <= TO_DATE(:#{#searchModel.expenseToDate}, 'YYYY-MM-DD'))
 
-ORDER BY id DESC;
+ORDER BY fe.date DESC;
     """,
         nativeQuery = true
     )

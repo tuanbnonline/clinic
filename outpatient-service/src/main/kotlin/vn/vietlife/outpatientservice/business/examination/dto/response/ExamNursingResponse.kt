@@ -6,6 +6,7 @@ import java.time.LocalDateTime
 import java.util.*
 
 data class ExamNursingResponse(
+    var id: Long? = null,
     var registerId: String? = null,
     var examId: String? = null,
     var doctorId: UUID? = null,

@@ -49,12 +49,12 @@ interface AppointmentRepository : JpaRepository<Appointment, UUID> {
                         else ''
                       end,'; '
                 )
-                from  appointment_detail ad
+                from  hms.appointment_detail ad
                      left join system.sys_service ss on ad.service_id = ss.id and ss.is_deleted = false and ss.is_active = true
                      left join system.sys_employee doctor on ad.emp_service = doctor.id and doctor.is_deleted = false and doctor.is_active = true
                      where  apm.id = ad.appointment_id and ad.is_deleted = false and ad.is_active = true
                 )                   as serviceDoctor
-        from appointments apm
+        from hms.appointments apm
              left join system.sys_category gender
                        on apm.gender_id = gender.id and gender.is_active = true and gender.is_deleted = false
              left join system.sys_category resource
@@ -70,7 +70,7 @@ interface AppointmentRepository : JpaRepository<Appointment, UUID> {
         and (coalesce(:#{#search.timeAppointmentTo},null) is null or date(apm.time_appointment) <= :#{#search.timeAppointmentTo} )
     """, countQuery = """
         select count(1)
-        from appointments apm
+        from hms.appointments apm
         where apm.is_deleted = false
         and (coalesce(:#{#search.resourceId},null) is null or apm.resource_id = :#{#search.resourceId})
         and (coalesce(:#{#search.empReceivedId},null) is null or apm.emp_received_id = :#{#search.empReceivedId})
@@ -93,7 +93,7 @@ interface AppointmentRepository : JpaRepository<Appointment, UUID> {
         """
         with detailAgg as(
             select apd.appointment_id as appointment_id, string_agg(e.full_name,', ') as doctorNames
-            from appointment_detail apd 
+            from hms.appointment_detail apd 
                 left join system.sys_employee e on apd.emp_service = e.id and e.is_deleted = false and e.is_active = true
             where apd.is_deleted = false and apd.is_active = true
             group by apd.appointment_id
@@ -129,7 +129,7 @@ interface AppointmentRepository : JpaRepository<Appointment, UUID> {
                     else false
                end                  as appointmentResult,
                 da.doctorNames      as doctorNames
-        from appointments apm
+        from hms.appointments apm
              left join system.sys_category gender
                        on apm.gender_id = gender.id and gender.is_active = true and gender.is_deleted = false
              left join system.sys_category resource
@@ -141,7 +141,7 @@ interface AppointmentRepository : JpaRepository<Appointment, UUID> {
         and apm.status  != :apmStatusCreating
     """, countQuery = """
         select count(1)
-        from appointments apm
+        from hms.appointments apm
         where apm.is_deleted = false
         and apm.customer_id = :customerId
         and apm.status != :apmStatusCreating

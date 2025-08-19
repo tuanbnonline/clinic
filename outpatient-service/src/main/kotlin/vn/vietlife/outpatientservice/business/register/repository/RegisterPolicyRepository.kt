@@ -20,9 +20,9 @@ interface RegisterPolicyRepository : JpaRepository<RegisterPolicyEntity, UUID> {
                         when rp.member_card_id is not null then ms.serial
                         else null
                     end as serial
-         from register_policy rp
-            left join voucher_serial vs on rp.voucher_id = vs.id
-            left join membership_serial ms on rp.member_card_id = ms.id
+         from hms.register_policy rp
+            left join hms.voucher_serial vs on rp.voucher_id = vs.id
+            left join hms.membership_serial ms on rp.member_card_id = ms.id
          where rp.register_id = :registerId
     """, nativeQuery = true
     )
@@ -41,9 +41,9 @@ interface RegisterPolicyRepository : JpaRepository<RegisterPolicyEntity, UUID> {
             vs.valid_from as validFrom,
             vs.valid_to as validTo,
             vs.used as used
-        from register_policy rp
-            left join voucher_serial vs on rp.voucher_id = vs.id
-            left join voucher v on vs.voucher_id = v.id
+        from hms.register_policy rp
+            left join hms.voucher_serial vs on rp.voucher_id = vs.id
+            left join hms.voucher v on vs.voucher_id = v.id
             left join system.sys_category voucherType on v.type = voucherType.id and voucherType.is_active = true and voucherType.is_deleted = false
         where rp.register_id = :#{#searchModel.registerId} and rp.voucher_id is not null
     """, nativeQuery = true
@@ -55,9 +55,9 @@ interface RegisterPolicyRepository : JpaRepository<RegisterPolicyEntity, UUID> {
         select rp.*,cardType.name as typeName,
             cs.issue_date as issueDate,
             cs.expire_date as expireDate
-        from register_policy rp
-            left join membership_serial cs on rp.member_card_id = cs.id
-            left join membership_card c on cs.card_type_id = c.id
+        from hms.register_policy rp
+            left join hms.membership_serial cs on rp.member_card_id = cs.id
+            left join hms.membership_card c on cs.card_type_id = c.id
             left join system.sys_category cardType on c.type = cardType.id and cardType.is_active = true and cardType.is_deleted = false
         where rp.register_id = :#{#searchModel.registerId} and rp.member_card_id is not null
     """, nativeQuery = true

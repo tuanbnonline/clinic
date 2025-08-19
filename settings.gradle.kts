@@ -18,6 +18,7 @@ include("auth-service")
 include("mobile-api-service")
 
 include("libraries:excel-util")
+include("libraries:word-util")
 include("libraries:utils")
 include("libraries:minio")
 include("libraries:core")

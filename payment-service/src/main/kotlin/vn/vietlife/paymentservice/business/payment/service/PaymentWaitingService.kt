@@ -1,5 +1,6 @@
 package vn.vietlife.paymentservice.business.payment.service
 
+import org.apache.commons.lang3.StringUtils
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
@@ -15,6 +16,19 @@ class PaymentWaitingService(
     private val paymentWaitingRepo: PaymentWaitingRepository
 ) {
     fun search(search: PaymentWaitingRequestDTO?, pageable: Pageable): Page<PaymentWaitingResponse> {
+        if (StringUtils.isBlank(search?.customerCode)) {
+            search?.customerCode = null;
+        }
+        if (StringUtils.isBlank(search?.registerCode)) {
+            search?.registerCode = null;
+        }
+        if (StringUtils.isBlank(search?.customerName)) {
+            search?.customerName = null;
+        }
+        if (StringUtils.isBlank(search?.revenueType)) {
+            search?.revenueType = null;
+        }
+
         return paymentWaitingRepo.search(search, pageable)
     }
 

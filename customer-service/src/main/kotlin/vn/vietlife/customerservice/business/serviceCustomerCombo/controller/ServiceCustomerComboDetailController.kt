@@ -1,10 +1,8 @@
 package vn.vietlife.customerservice.business.serviceCustomerCombo.controller
 
 import org.springframework.data.domain.Pageable
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RequestParam
-import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.bind.annotation.*
+import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.request.ComboServiceCustomerUpdateUsageCount
 import vn.vietlife.customerservice.business.serviceCustomerCombo.service.ServiceCustomerComboDetailService
 import vn.vietlife.customerservice.constant.ENDPOINT_PREFIX
 import vn.vietlife.utils.payload.BaseResponse
@@ -21,5 +19,12 @@ class ServiceCustomerComboDetailController(
         pageable: Pageable
     ): BaseResponse {
         return BaseResponse(service.getByServiceCustomerComboId(serviceCustomerComboId, pageable))
+    }
+
+    @PutMapping
+    fun updateUsageCount(
+        @RequestBody lstComboDetail: List<ComboServiceCustomerUpdateUsageCount>
+    ): BaseResponse {
+        return BaseResponse(service.updateUsageCount(lstComboDetail))
     }
 }

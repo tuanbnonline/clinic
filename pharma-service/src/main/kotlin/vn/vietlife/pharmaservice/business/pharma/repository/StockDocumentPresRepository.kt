@@ -38,8 +38,8 @@ interface StockDocumentPresRepository : JpaRepository<StockDocumentPres, UUID> {
                p.full_address         as patientAdd,
                psd.created_at    as createdAt,
                psd.approver_name as approverName
-        from pharma_stock_document psd
-             left join patient p on psd.customer_id = p.id
+        from hms.pharma_stock_document psd
+             left join hms.patient p on psd.customer_id = p.id
              join system.sys_category c
                   on c.id = psd.purpose_id and c.is_active = true and c.is_deleted = false and c.code = :#{#retailCode.code}
         where psd.status = 1 and psd.is_received = true and psd.is_deleted = false and psd.is_active=true
@@ -56,16 +56,16 @@ interface StockDocumentPresRepository : JpaRepository<StockDocumentPres, UUID> {
     @Query(
         """
         select p.id as PID, p.full_name as fullName, p.phone_number as phoneNumber, epp.id as predId, ex.doctor_id as presDoctorId
-        from exam_protocol_pres epp
-         join exam ex on epp.exam_id = ex.id
-         left join patient p on ex.patient_id = p.id
+        from hms.exam_protocol_pres epp
+         join hms.exam ex on epp.exam_id = ex.id
+         left join hms.patient p on ex.patient_id = p.id
         where epp.status = 1
         
         union all
         
         select p.id, p.full_name, p.phone_number, psd.id, null
-        from pharma_stock_document psd
-        left join patient p on psd.patient_id = p.id
+        from hms.pharma_stock_document psd
+        left join hms.patient p on psd.patient_id = p.id
         join system.sys_category c
               on c.id = psd.purpose_id and c.is_active = true and c.is_deleted = false and c.code = :#{#retailCode.code}
         where psd.status = 1 
@@ -91,8 +91,8 @@ interface StockDocumentPresRepository : JpaRepository<StockDocumentPres, UUID> {
                p.full_address         as patientAdd,
                psd.created_at    as createdAt,
                psd.approver_name as approverName
-        from pharma_stock_document psd
-             left join patient p on psd.customer_id = p.id
+        from hms.pharma_stock_document psd
+             left join hms.patient p on psd.customer_id = p.id
              join system.sys_category c
                   on c.id = psd.purpose_id and c.is_active = true and c.is_deleted = false and c.code = :#{#retailCode.code}
         where psd.status = 2 and psd.is_deleted = false and psd.is_active=true
@@ -122,8 +122,8 @@ interface StockDocumentPresRepository : JpaRepository<StockDocumentPres, UUID> {
                p.full_address         as patientAdd,
                psd.created_at    as createdAt,
                psd.approver_name as approverName
-        from pharma_stock_document psd
-             left join patient p on psd.customer_id = p.id
+        from hms.pharma_stock_document psd
+             left join hms.patient p on psd.customer_id = p.id
              join system.sys_category c
                   on c.id = psd.purpose_id and c.is_active = true and c.is_deleted = false and c.code = :#{#retailCode.code}
         where psd.status = 1 and psd.is_received = false and psd.is_deleted = false and psd.is_active=true

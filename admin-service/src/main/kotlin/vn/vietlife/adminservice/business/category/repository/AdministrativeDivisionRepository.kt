@@ -14,7 +14,7 @@ interface AdministrativeDivisionRepository : JpaRepository<AdministrativeDivisio
     @Query(
         """
         select e.*
-        from  sysytem.sys_administrative_division e
+        from system.sys_administrative_division e
         where (coalesce(:#{#searchModel.keyword},null) is null or 
                 (
                     unaccent(e.full_name) ilike concat('%',unaccent(:#{#searchModel.keyword}),'%')

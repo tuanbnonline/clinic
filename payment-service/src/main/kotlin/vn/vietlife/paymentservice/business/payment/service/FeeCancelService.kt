@@ -20,6 +20,7 @@ class FeeCancelService(
     private val feeCancelRepository: FeeCancelRepository,
     private val hmsFeeGenerateSeqService: HmsFeeGenerateSeqService,
     private val feeService: FeeService,
+    private val feeDetailService: FeeDetailService,
 
     ) {
 
@@ -51,8 +52,8 @@ class FeeCancelService(
 
             feeCancelRepository.save(feeCancel)
 
-
             val lstFeeDetail = dto?.cancelItem
+            feeDetailService.updateIsCancel(lstFeeDetail)
             val lstFeeCancelDetail = lstFeeDetail!!.map { it ->
 
                 HmsFeeCancelDetail().apply {
@@ -67,7 +68,7 @@ class FeeCancelService(
 
             return feeCancel
         } catch (e: Exception) {
-            logger.error("Lỗi khi tạo phiếu hủy thanh toán: ", e)
+            logger.error("Error create fee_cancel: ", e)
             throw e
         }
     }

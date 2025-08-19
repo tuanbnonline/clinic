@@ -27,7 +27,7 @@ class ServicePriceService(
     private val servicePriceDetailTempService: ServicePriceDetailTempService,
     private val categoryRepository: CategoryRepository,
     objectMapper: ObjectMapper,
-    private val modelMapper: ModelMapper
+    private val modelMapper: ModelMapper,
 ) : ACategoryService<ServicePrice>(repository, objectMapper) {
     override val categoryType: CategoryType
         get() = CategoryType.SERVICE_PRICE
@@ -65,26 +65,25 @@ class ServicePriceService(
             }
     }
 
-    fun approve(id: UUID): Boolean {
+    fun apply(id: UUID): Boolean {
+        //Tim trang thai chua duyet
         val approveStateId =
             categoryRepository.findApproveId(groupCode = "PRICE_STATE") ?: throw CategoryNotFoundException(
                 "notFound",
                 "Can not find approve state id"
             )
-        //Chuyen trang thai hien tai
+        //Kiem tra trang thai duyet neu chua thi bao loi
         findById(id).run {
-            if (this.state == approveStateId) {
-                throw ServicePriceInvalidException("approved", "Can not approved again")
+            if (this.state != approveStateId) {
+                throw ServicePriceInvalidException("cannotApply", "Service price not approved, cannot apply ")
             }
-            this.state = approveStateId
-            repository.save(this)
         }
         //TH1: chua den ngay hieu luc thi không có gì xảy ra
         //TH2: đến ngày hiệu lực thì cập nhật vào bảng detail và history
         val csp = findById(id)
         //TH chua den ngay hieu luc
         if (csp.date!!.isAfter(LocalDate.now())) {
-            //Không làm gì cả
+            throw ServicePriceInvalidException("chuaDenNgayHieuLuc", "Chưa đến ngày hiệu lực")
         }
         //TH đã đến ngày hiệu lực
         else {
@@ -111,5 +110,22 @@ class ServicePriceService(
                 "notFound",
                 "ServicePriceNotFound"
             )
+    }
+
+    fun approve(id: UUID): Boolean {
+        val approveStateId =
+            categoryRepository.findApproveId(groupCode = "PRICE_STATE") ?: throw CategoryNotFoundException(
+                "notFound",
+                "Can not find approve state id"
+            )
+        //Chuyen trang thai hien tai
+        findById(id).run {
+            if (this.state == approveStateId) {
+                throw ServicePriceInvalidException("approved", "Can not approved again")
+            }
+            this.state = approveStateId
+            repository.save(this)
+        }
+        return true
     }
 }

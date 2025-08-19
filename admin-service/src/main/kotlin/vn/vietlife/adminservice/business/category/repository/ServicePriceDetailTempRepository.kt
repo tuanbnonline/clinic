@@ -103,6 +103,8 @@ interface ServicePriceDetailTempRepository : JpaRepository<ServicePriceDetailTem
     @Query("select s from ServicePriceDetailTemp s where s.cspId = ?1")
     fun findByCspId(cspId: UUID): List<ServicePriceDetailTemp>
 
+    fun existsByCspId(cspId: UUID): Boolean
+
     fun deleteAllByCspId(cspId: UUID)
     fun findByCspIdAndServiceId(cspId: UUID, serviceId: UUID): ServicePriceDetailTemp?
 }

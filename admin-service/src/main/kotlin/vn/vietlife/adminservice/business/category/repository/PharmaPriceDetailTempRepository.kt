@@ -40,22 +40,22 @@ interface PharmaPriceDetailTempRepository : JpaRepository<PharmaPriceDetailTemp,
            priceType.name as typePriceName,
            spd.price as price,
            spdt.price as newPrice
-        from sys_pharma sv
-        join sys_pharma_group sg 
+        from system.sys_pharma sv
+        join system.sys_pharma_group sg 
             on sv.pharma_group = sg.id 
             and sg.is_deleted = false 
             and sg.is_active = true 
             and (coalesce(:#{#searchModel.pharmaGroupId},null) is null or sg.id = :#{#searchModel.pharmaGroupId})
-        join sys_category priceType on true
-        join sys_group_category gc on priceType.group_id = gc.id and gc.code = 'PHARMA_PRICE_TYPE'
+        join system.sys_category priceType on true
+        join system.sys_group_category gc on priceType.group_id = gc.id and gc.code = 'PHARMA_PRICE_TYPE'
         left join sys_pharma_price_detail spd 
             on spd.pharma_id = sv.id 
             and spd.type_price_id = priceType.id 
-        left join sys_pharma_price_detail_temp spdt
+        left join system.sys_pharma_price_detail_temp spdt
             on spdt.pharma_id = sv.id 
             and spdt.type_price_id = priceType.id 
             and (coalesce(:#{#searchModel.cspId},null) is null or spdt.csp_id = :#{#searchModel.cspId})
-        left join sys_category unit on sv.unit_use_id = unit.id and unit.is_active = true and unit.is_deleted = false
+        left join system.sys_category unit on sv.unit_use_id = unit.id and unit.is_active = true and unit.is_deleted = false
         """, nativeQuery = true
     )
     fun searchFull(

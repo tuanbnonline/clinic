@@ -109,7 +109,9 @@ FROM hms.fee_discount fd
          LEFT JOIN
      system.sys_category sc ON fd.discount_reason = sc.id
          LEFT JOIN
-     system.sys_employee se ON fd.employee_id = se.id
+     system.sys_user su ON fd.employee_id = su.id
+         LEFT JOIN
+     system.sys_employee se ON su.employee_id = se.id
 WHERE fd.is_active = TRUE
   AND fd.is_deleted = FALSE
   AND hp.is_deleted = FALSE
@@ -125,7 +127,7 @@ AND
 (coalesce(:#{#searchModel.customerName}, null) is null or lower(hp.full_name) like concat('%',lower(:#{#searchModel.customerName}),'%'))
 AND (coalesce(:#{#searchModel.discountType}, null) IS NULL OR fd.discount_type = :#{#searchModel.discountType}) 
 AND (coalesce(:#{#searchModel.requestType}, null) IS NULL OR hr.request_type = :#{#searchModel.requestType}) 
-ORDER BY discountId DESC;
+ORDER BY fd.fee_discount_time DESC;
     """,
         nativeQuery = true
     )
@@ -148,24 +150,29 @@ WHERE
 
     @Query(
         """
-        SELECT  fd.discount_no     AS discountNo,
-                fd.discount_reason AS discountReason,
-                fd.discount_ref_no AS discountRefNo,
-                fd.discount_method AS discountMethod,
-                fd.discount_total  AS discountTotal,
-                fd.discount_type   AS discountType,
-                fd.description     AS description,
-                se.full_name       AS employee,
-                fd.fee_discount_time AS feeDiscountTime,
-                fd.id              AS discountId,
-                (SELECT array_agg(hdd.discount_item)
-        FROM hms.fee_discount_detail hdd
+        SELECT fd.discount_no                  AS discountNo,
+       fd.discount_reason              AS discountReason,
+       fd.discount_ref_no              AS discountRefNo,
+       fd.discount_method              AS discountMethod,
+       fd.discount_total               AS discountTotal,
+       fd.discount_type                AS discountType,
+       fd.description                  AS description,
+       se.full_name                    AS employee,
+       fd.fee_discount_time            AS feeDiscountTime,
+       fd.id                           AS discountId,
+       (SELECT array_agg(hdd.discount_item)
+        FROM hms.hms_fee_discount_detail hdd
         WHERE hdd.discount_id = fd.id) AS lstDiscountItem
-        FROM hms.fee_discount fd
-        LEFT JOIN
-                system.sys_employee se ON fd.id = fd.employee_id
-        WHERE fd.register_id = :registerId
-        AND (:isPayment = TRUE OR fd.pay_id IS NULL)
+FROM hms.hms_fee_discount fd
+         LEFT JOIN
+     system.sys_user su ON fd.employee_id = su.id
+         LEFT JOIN
+     system.sys_employee se ON su.employee_id = se.id
+WHERE fd.register_id = :registerId
+  AND (:isPayment = TRUE OR fd.pay_id IS NULL)
+  AND fd.discount_type = 2
+  AND fd.is_active = TRUE
+  AND fd.is_deleted = FALSE
     """, nativeQuery = true
     )
     fun getLstFeeDiscountByRegisterId(
@@ -179,10 +186,25 @@ WHERE
         SELECT  fd.discount_no     AS discountNo,
                 fd.discount_reason AS discountReason,
                 fd.discount_ref    AS discountRef,
+                fd.discount_ref_no AS discountRefNo,
+                sc.code            AS discountReasonCode
+        FROM hms.fee_discount fd
+        LEFT JOIN
+     system.sys_category sc ON fd.discount_reason = sc.id 
+        WHERE fd.id = :discountId
+    """, nativeQuery = true
+    )
+    fun getDiscountRefByDiscountId(discountId: UUID): FeeDiscountRes
+
+    @Query(
+        """
+        SELECT  fd.discount_no     AS discountNo,
+                fd.discount_reason AS discountReason,
+                fd.discount_ref    AS discountRef,
                 fd.discount_ref_no AS discountRefNo
         FROM hms.fee_discount fd
         WHERE fd.id = :discountId
     """, nativeQuery = true
     )
-    fun getDiscountRefByDiscountId(discountId: UUID): FeeDiscountRes
+    fun getDetailDiscountItem(discountId: UUID): FeeDiscountRes
 }

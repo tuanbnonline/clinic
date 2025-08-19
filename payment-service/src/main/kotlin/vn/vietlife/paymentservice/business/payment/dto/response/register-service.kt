@@ -21,4 +21,5 @@ interface RegisterServiceResponse {
     val registerType: UUID?
     val feeAdvance: BigDecimal?
     val comboId: UUID?
+    val sId: UUID?
 }

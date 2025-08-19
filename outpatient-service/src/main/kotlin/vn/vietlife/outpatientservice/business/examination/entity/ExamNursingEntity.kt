@@ -25,7 +25,7 @@ data class ExamNursingEntity(
     var level: UUID? = null,
     var note: String? = null,
     @Type(ExamNursingStatusEnumType::class)
-    @Column(columnDefinition = "exam_nursing_status")
+    @Column(columnDefinition = "hms.exam_nursing_status")
     var status: ExamNursingStatus? = ExamNursingStatus.NOT_CARED,
 ) : BaseEntity() {
     constructor(registerId: UUID, examId: UUID, examNursing: ExamNursingResponse) : this(

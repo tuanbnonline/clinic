@@ -75,7 +75,7 @@ interface PatientRepository : JpaRepository<PatientEntity, UUID> {
                p.career_id           as careerId,
                p.work_place_address  as workPlaceAddress,
                p.created_at  as created_at
-        from patient p
+        from hms.patient p
                  left join system.sys_category site on p.site = site.id and site.is_deleted = false and site.is_active = true
                  left join system.sys_category gender
                            on p.gender = gender.id and gender.is_deleted = false and gender.is_active = true
@@ -103,7 +103,7 @@ interface PatientRepository : JpaRepository<PatientEntity, UUID> {
             career.name as careerName,
             idDocType.name as idDocTypeName,
             idDocType.code as idDocTypeCode
-        from patient p
+        from hms.patient p
             left join system.sys_category gender on p.gender = gender.id and gender.is_deleted = false and gender.is_active = true
             left join system.sys_category national on p.national_id = national.id and national.is_deleted = false and national.is_active = true
             left join system.sys_category ethnic on p.ethnic_id = ethnic.id and ethnic.is_deleted = false and ethnic.is_active = true
