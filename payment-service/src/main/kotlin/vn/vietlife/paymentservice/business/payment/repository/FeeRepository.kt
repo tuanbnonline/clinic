@@ -7,12 +7,7 @@ import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import vn.vietlife.paymentservice.business.payment.dto.request.RegisterCompletePaymentSearchModel
 import vn.vietlife.paymentservice.business.payment.dto.request.TransactionHistorySearchModel
-import vn.vietlife.paymentservice.business.payment.dto.response.FeeResponse
-import vn.vietlife.paymentservice.business.payment.dto.response.FeeResponseSearchDataModel
-import vn.vietlife.paymentservice.business.payment.dto.response.PaymentDetailHistoriesProject
-import vn.vietlife.paymentservice.business.payment.dto.response.RegisterCompletePaymentSearchDataModel
-import vn.vietlife.paymentservice.business.payment.dto.response.RegisterResponse
-import vn.vietlife.paymentservice.business.payment.dto.response.RegisterServiceResponse
+import vn.vietlife.paymentservice.business.payment.dto.response.*
 import vn.vietlife.paymentservice.business.payment.entity.Fee
 import java.util.*
 
@@ -26,7 +21,13 @@ interface FeeRepository : JpaRepository<Fee, UUID> {
                                fdd.id            AS discount_detail_id
                         FROM hms.fee_discount fd
                                  JOIN hms.fee_discount_detail fdd ON fd.id = fdd.discount_id
-                        GROUP BY fdd.discount_item, fdd.id)
+                        GROUP BY fdd.discount_item, fdd.id),
+fee_advance_total AS (
+    SELECT register_id,
+           SUM(fee_advance) AS total_fee_advance
+    FROM hms.fee_advance
+    GROUP BY register_id
+)
 
 SELECT hrs.id                                                      AS serviceId,
        ss.name                                                     AS serviceName,
@@ -43,8 +44,10 @@ SELECT hrs.id                                                      AS serviceId,
        hp.id                                                       AS patientId,
        hr.code                                                     AS registerCode,
        hr.register_type                                            AS registerType,
-       COALESCE(fa.fee_advance, 0)                                 AS feeAdvance,
-       dt.discount_detail_id                                       AS discountDetailId
+       COALESCE(fat.total_fee_advance, 0)                          AS feeAdvance,
+       dt.discount_detail_id                                       AS discountDetailId,
+       hrs.combo_id                                                AS comboId,
+       hrs.service_id AS                                           sId
 
 FROM hms.register_service hrs
          JOIN hms.register hr ON hrs.register_id = hr.id
@@ -52,7 +55,7 @@ FROM hms.register_service hrs
          LEFT JOIN system.sys_service ss ON hrs.service_id = ss.id
          LEFT JOIN system.sys_category sc ON hrs.type_price_id = sc.id
          LEFT JOIN discount_total dt ON hrs.id = dt.register_service_id
-         LEFT JOIN hms.fee_advance fa ON hr.id = fa.register_id AND hp.id = fa.patient_id
+         LEFT JOIN fee_advance_total fat ON hr.id = fat.register_id
 WHERE hr.id = :registerId
   AND hp.is_deleted = FALSE
   AND hp.is_active = TRUE
@@ -486,7 +489,7 @@ WHERE hf.is_active = TRUE
   AND (coalesce(:#{#searchModel.requestType}, null) IS NULL OR hr.request_type = :#{#searchModel.requestType})
 AND (coalesce(:#{#searchModel.feeEmp}, null) IS NULL OR hf.fee_emp = :#{#searchModel.feeEmp})
 
-ORDER BY feeId DESC;
+ORDER BY hf.fee_time DESC
     """,
         nativeQuery = true
     )
@@ -499,29 +502,30 @@ ORDER BY feeId DESC;
 
     @Query(
         """
-    SELECT DISTINCT scc.id                   AS serviceId,
-                ss.name                  AS serviceName,
-                'Combo'                  AS priceType,
-                TRUE                     AS combo,
-                spd.price                AS price,
-                scd.quantity             AS quantity,
+    SELECT DISTINCT scc.id                         AS serviceId,
+                ss.name                        AS serviceName,
+                'Combo'                        AS priceType,
+                TRUE                           AS combo,
+                spd.price_combo                AS price,
+                scd.quantity                   AS quantity,
                 -- intoMoney = price * quantity
-                spd.price * scd.quantity AS intoMoney,
-                0                        AS discount,
+                spd.price_combo * scd.quantity AS intoMoney,
+                0                              AS discount,
                 -- costAfter = price - discount
-                spd.price * scd.quantity AS costAfter,
-                NULL                     AS status,
-                scc.payment_status       AS feeStatus,
-                NULL                     AS registerId,
-                hp.id                    AS patientId,
-                NULL                     AS registerCode,
-                NULL                     AS registerType,
-                NULL                     AS feeAdvance,
-                scc.combo_id             AS comboId
+                spd.price_combo * scd.quantity AS costAfter,
+                NULL                           AS status,
+                scc.payment_status             AS feeStatus,
+                NULL                           AS registerId,
+                hp.id                          AS patientId,
+                NULL                           AS registerCode,
+                NULL                           AS registerType,
+                NULL                           AS feeAdvance,
+                scc.combo_id                   AS comboId
 FROM hms.service_combo_customer_detail scd
          LEFT JOIN hms.service_combo_customer scc ON scd.service_combo_customer_id = scc.id
          LEFT JOIN hms.patient hp ON scc.customer_id = hp.id
-         INNER JOIN system.sys_service_price_detail spd ON scd.service_id = spd.service_id
+         INNER JOIN system.sys_service_combo_detail spd
+                    ON scd.service_id = spd.service_id AND scd.combo_id = spd.combo_id
          LEFT JOIN system.sys_service ss ON scd.service_id = ss.id
 WHERE scc.customer_id = :patientId
   AND hp.is_deleted = FALSE
@@ -565,8 +569,8 @@ WHERE scc.customer_id = :patientId
                 f.vat_number as vatNumber,
                 s.name as siteName,
                 e.full_name as empOrderName
-        from fee_detail fd 
-            join fee f on fd.fee_id = f.id and f.pid = :patientId
+        from hms.fee_detail fd 
+            join hms.fee f on fd.fee_id = f.id and f.pid = :patientId
             left join system.sys_service_combo scc on fd.fee_item_id = scc.id
             left join system.sys_site s on fd.site_id =s.id and s.is_deleted = false and s.is_active = true
             left join system.sys_employee e on fd.emp_order_id = e.id and s.is_deleted = false and s.is_active = true
@@ -574,5 +578,90 @@ WHERE scc.customer_id = :patientId
     """, nativeQuery = true
     )
     fun getAllPaymentByPatientId(patientId: UUID, pageable: Pageable): Page<PaymentDetailHistoriesProject>
+
+    @Query(
+        """
+        SELECT f.fee_number                                                  AS feeNumber,
+       f.id                                                          AS feeId,
+       hp.code                                                       AS patientCode,
+       hr.code                                                       AS registerCode,
+       hp.full_name                                                  AS customerName,
+       CASE
+           WHEN hp.gender = 1 THEN 'Nam'
+           ELSE 'Nữ' END                                             AS gender,
+       ((SELECT EXTRACT(YEAR FROM CURRENT_DATE)) - hp.year_of_birth) AS age,
+       hp.full_address                                               AS fullAddress,
+       ss.name                                                       AS siteName,
+       ss.full_add                                                   AS siteAddress,
+       ss.phone_number                                               AS sitePhone,
+       ss.email                                                      AS siteEmail,
+       ss.fax_number                                                 AS siteFax,
+       f.fee_payment_total                                           AS feePaymentTotal,
+       f.fee_payment                                                 AS feePayment,
+       f.patient_pay                                                 AS patientPay,
+       f.patient_leftover                                            AS patientLeftover
+FROM hms.hms_fee f
+         LEFT JOIN hms.his_patient hp ON f.pid = hp.id
+         LEFT JOIN hms.his_register hr ON f.register_id = hr.id
+         LEFT JOIN system.sys_site ss ON f.site_id = ss.id
+WHERE f.pid = :patientId
+  AND f.site_id = :siteId
+  AND f.register_id = :registerId
+    """, nativeQuery = true
+    )
+    fun getDataPaymentGeneralExport(
+        patientId: UUID,
+        registerId: UUID?,
+        siteId: UUID?
+    ): PaymentGeneralExportDataInterface
+
+    @Query(
+        """
+        SELECT hrs.id               AS registerServiceId,
+       hrs.service_group_id AS serviceGroupId,
+       sg.name              AS serviceGroupName,
+       ss.name              AS serviceName,
+       hrs.price            AS price,
+       hrs.quantity         AS quantity,
+       hrs.price * hrs.quantity AS intoMoney
+FROM hms.his_register_service hrs
+         LEFT JOIN system.sys_service_group sg ON hrs.service_group_id = sg.id
+         LEFT JOIN system.sys_service ss ON hrs.service_id = ss.id
+WHERE hrs.fee_id = :feeId
+    """, nativeQuery = true
+    )
+    fun getServicePaid(feeId: UUID?): List<FeeDetailExportResInterface>
+
+    @Query(
+        """
+        SELECT f.fee_number                                                  AS feeNumber,
+       f.id                                                          AS feeId,
+       hp.code                                                       AS patientCode,
+       hr.code                                                       AS registerCode,
+       hp.full_name                                                  AS customerName,
+       CASE
+           WHEN hp.gender = 1 THEN 'Nam'
+           ELSE 'Nữ' END                                             AS gender,
+       ((SELECT EXTRACT(YEAR FROM CURRENT_DATE)) - hp.year_of_birth) AS age,
+       hp.full_address                                               AS fullAddress,
+       ss.name                                                       AS siteName,
+       ss.full_add                                                   AS siteAddress,
+       ss.phone_number                                               AS sitePhone,
+       ss.email                                                      AS siteEmail,
+       ss.fax_number                                                 AS siteFax,
+       f.fee_payment_total                                           AS feePaymentTotal,
+       f.fee_payment                                                 AS feePayment,
+       f.patient_pay                                                 AS patientPay,
+       f.patient_leftover                                            AS patientLeftover
+FROM hms.hms_fee f
+         LEFT JOIN hms.his_patient hp ON f.pid = hp.id
+         LEFT JOIN hms.his_register hr ON f.register_id = hr.id
+         LEFT JOIN system.sys_site ss ON f.site_id = ss.id
+WHERE f.id = :feeId
+    """, nativeQuery = true
+    )
+    fun getDataExportTransactionHistory(
+        feeId: UUID?
+    ): PaymentGeneralExportDataInterface
 
 }

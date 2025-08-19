@@ -31,16 +31,16 @@ interface StorageUserRepository : JpaRepository<StorageUser, UUID> {
             su.storage_id as storageId,
             s.name as storageName,
             su.user_id as userId,
-            u.name as userName,
+            u.user_title as userName,
             e.full_name as employeeName,
             e.id as employeeId,
             su.storage_role as storageRole,
             su.is_active as isActive,
             su.is_deleted as isDeleted
         from system.sys_storage_user su
-            left join system.sys_storage s on su.storage_id = s.id and s.is_active = true and s.is_deleted = false
-            left join system.sys_user u on su.user_id = u.id and u.is_deleted = false and u.status= cast(:userStatus as user_status)
-             left join system.sys_employee e on e.id = u.employee_id and e.is_active = true and e.is_deleted = false
+            join system.sys_storage s on su.storage_id = s.id and s.is_active = true and s.is_deleted = false
+            join system.sys_user u on su.user_id = u.id and u.status= cast(:userStatus as system.user_status)
+            left join system.sys_employee e on e.id = u.employee_id and e.is_active = true and e.is_deleted = false
         where su.is_active = true and su.is_deleted = false
         and (coalesce(:#{#search.storageId},null) is null or su.storage_id = :#{#search.storageId})
         and (coalesce(:#{#search.userId},null) is null or su.user_id = :#{#search.userId})

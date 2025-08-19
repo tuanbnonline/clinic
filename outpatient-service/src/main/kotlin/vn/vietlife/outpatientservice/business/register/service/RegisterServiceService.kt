@@ -3,6 +3,7 @@ package vn.vietlife.outpatientservice.business.register.service
 import com.fasterxml.jackson.databind.ObjectMapper
 import jakarta.transaction.Transactional
 import org.modelmapper.ModelMapper
+import org.slf4j.LoggerFactory
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.context.event.EventListener
 import org.springframework.data.domain.Pageable
@@ -11,12 +12,8 @@ import org.springframework.stereotype.Service
 import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.ServiceGroupCode
 import vn.vietlife.core.constant.ServiceType
-import vn.vietlife.outpatientservice.business.event.Cls2LisServiceSentEvent
-import vn.vietlife.outpatientservice.business.event.ClsPrescribedService
-import vn.vietlife.outpatientservice.business.event.LisPrescribedService
-import vn.vietlife.outpatientservice.business.event.LisPrescribedServiceEvent
-import vn.vietlife.outpatientservice.business.event.RadiologyPrescribedServiceEvent
-import vn.vietlife.outpatientservice.business.event.RegisterServiceExecutedEvent
+import vn.vietlife.outpatientservice.business.event.*
+import vn.vietlife.outpatientservice.business.examination.service.ExamService
 import vn.vietlife.outpatientservice.business.register.constants.FeeStatus
 import vn.vietlife.outpatientservice.business.register.dto.request.PrescribedService
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
@@ -55,7 +52,9 @@ class RegisterServiceService(
     private val adminClient: AdminClient,
     private val lisClient: LisClient,
     private val requestUtils: RequestUtils,
+    private val examService: ExamService,
 ) {
+    val logger = LoggerFactory.getLogger(this::class.java)
 
     @EventListener
     fun onRegisterServiceExecutedEvent(event: RegisterServiceExecutedEvent) {
@@ -122,7 +121,7 @@ class RegisterServiceService(
                 patientId = patient.id!!
                 registerId = register.id!!
                 regNum = register.code!!
-                typePriceId = it.priceTypeId!!
+                typePriceId = it.priceTypeId
                 deptService = it.deptServiceId
                 price = it.price
 
@@ -184,14 +183,26 @@ class RegisterServiceService(
     fun updateLstRegisterService(
         lstRegisterService: List<RegisterServiceEntity>
     ): List<RegisterServiceEntity> {
-        return lstRegisterService.mapNotNull { input ->
-            input.id?.let { id ->
-                registerServiceRepository.findById(id).orElse(null)?.apply {
-                    modelMapper.map(input, this)
+        try {
+            val lstRegisterServiceId = lstRegisterService.mapNotNull { it.serviceId }
+            val lstRSServiceTypeKB = registerServiceRepository.findByIdsAndServiceTypeId(lstRegisterServiceId)
+            examService.saveExamAfterPayment(lstRSServiceTypeKB)
+            val inputIds = lstRegisterService.mapNotNull { it.id }
+            val existingById = registerServiceRepository.findAllById(inputIds)
+                .associateBy { it.id }
+
+            val updatedEntities = lstRegisterService.mapNotNull { input ->
+                input.id?.let { id ->
+                    existingById[id]?.apply {
+                        modelMapper.map(input, this)
+                    }
                 }
             }
-        }.let {
-            registerServiceRepository.saveAll(it)
+
+            return registerServiceRepository.saveAll(updatedEntities)
+        } catch (e: Exception) {
+            logger.error("Error updating register services after payment: ${e.message}", e)
+            throw e
         }
     }
 

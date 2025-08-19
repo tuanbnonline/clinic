@@ -25,6 +25,7 @@ extra["springCloudVersion"] = "2024.0.1"
 
 dependencies {
     implementation(project(":libraries:utils"))
+    implementation(project(":libraries:word-util"))
     implementation(project(":libraries:core"))
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("org.springframework.boot:spring-boot-starter-web")
@@ -40,6 +41,12 @@ dependencies {
     testImplementation("org.springframework.boot:spring-boot-starter-test")
     testImplementation("org.jetbrains.kotlin:kotlin-test-junit5")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+    implementation("pro.verron.office-stamper:engine:2.5.0")
+    implementation("org.docx4j:docx4j-core:11.5.3")
+    implementation("org.docx4j:docx4j-JAXB-ReferenceImpl:11.5.3")
+    implementation("org.jetbrains.kotlin:kotlin-reflect:1.9.0")
+    implementation("org.apache.poi:poi:5.2.3")
+    implementation("org.apache.poi:poi-ooxml:5.2.3")
 
 }
 

@@ -25,7 +25,9 @@ FROM hms.fee_advance fa
          LEFT JOIN
      system.sys_category sc ON fa.fee_advance_reason = sc.id
          LEFT JOIN
-     system.sys_employee se ON fa.employee_id = se.id
+     system.sys_user su ON fa.employee_id = su.id
+         LEFT JOIN
+     system.sys_employee se ON su.employee_id = se.id
 WHERE fa.patient_id = :patientId
   AND fa.register_id = :registerId
     """, nativeQuery = true

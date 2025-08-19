@@ -14,4 +14,5 @@ data class FeeDiscountRequestDTO(
     val registerId: UUID?,
     val discountRef: UUID?,
     val discountRefNo: String?,
+    val discountReasonName: String?,
 )

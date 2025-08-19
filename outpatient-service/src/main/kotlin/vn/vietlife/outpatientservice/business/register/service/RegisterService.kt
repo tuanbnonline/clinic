@@ -71,6 +71,7 @@ class RegisterService(
 
             //Nếu thanh toán sau: tạo exam trạng thái chờ khám
             //Nếu không thanh toán sau: chưa tạo exam, thu phí xong mới tạo exam
+            //TODO: check thêm loại service là Khám bệnh
             if (dto.moreInfo?.noFees == true) {
                 examService.saveExam(dto, patient, registerEntity, registerService)
             }
