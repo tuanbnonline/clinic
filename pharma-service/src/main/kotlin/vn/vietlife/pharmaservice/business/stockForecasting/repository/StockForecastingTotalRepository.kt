@@ -13,7 +13,7 @@ interface StockForecastingTotalRepository : JpaRepository<StockForecastingTotal,
     @Query(
         """
        select sft.*,pt.name as pharmaTypeName,sp.value as stockPeriodValue
-        from stock_forecasting_total sft
+        from hms.stock_forecasting_total sft
             left join system.sys_pharma_type pt on sft.pharma_type = pt.id and pt.is_active = true and pt.is_deleted = false
             left join system.sys_stock_period sp on sft.stock_period_id = sp.id
             left join system.sys_storage ss on ss.id = sft.storage_id
@@ -32,7 +32,7 @@ interface StockForecastingTotalRepository : JpaRepository<StockForecastingTotal,
     @Query(
         """
        select sft.*,pt.name as pharmaTypeName,sp.value as stockPeriodValue
-        from stock_forecasting_total sft
+        from hms.stock_forecasting_total sft
             left join system.sys_pharma_type pt on sft.pharma_type = pt.id and pt.is_active = true and pt.is_deleted = false
             left join system.sys_stock_period sp on sft.stock_period_id = sp.id
             left join system.sys_storage ss on ss.id = sft.storage_id

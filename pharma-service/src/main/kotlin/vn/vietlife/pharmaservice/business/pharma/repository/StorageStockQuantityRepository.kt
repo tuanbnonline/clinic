@@ -8,11 +8,10 @@ import org.springframework.data.jpa.repository.Query
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchBatchOrdered
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchBatchesWithRemainDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchPharmaWithRemainDTO
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stockExpirationWarning.SearchStockExpirationWarning
+import vn.vietlife.pharmaservice.business.pharma.dto.request.storageStockQuantity.SearchStorageStockQuantity
 import vn.vietlife.pharmaservice.business.pharma.dto.response.StorageStockQuantityDTO
-import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.BatchStorageProjection
-import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.PharmaStorageStockRemainProjection
-import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.PharmaTypeStorageProjection
-import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StorageStockQuantityProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.*
 import vn.vietlife.pharmaservice.business.pharma.entity.StorageStockQuantity
 import java.util.*
 
@@ -99,7 +98,7 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, U
     @Query(
         """
         select coalesce(sum(ssq.quantity), 0)
-            from storage_stock_quantity ssq
+            from hms.storage_stock_quantity ssq
             where ssq.pharma_id = :pharmaId
               and ssq.storage_id = :storageId
               and ssq.batch_number = :batchNumber
@@ -180,4 +179,57 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, U
         batchNumber: String,
         docRef: UUID,
     ): StorageStockQuantity?
+
+    @Query(
+        """
+        select 
+            ssq.pharma_id as pharmaId,
+            p.code as pharmaCode,
+            p.name as pharmaName,
+            unit.id as unitId,
+            unit.name as unitName,
+            p.active_pharma_ingredient as activePharmaIngredient,
+            coalesce(sum(ssq.quantity),0) as quantity
+        from hms.storage_stock_quantity ssq
+            left join system.sys_pharma p on ssq.pharma_id = p.id and p.is_active = true and p.is_deleted = false
+            left join system.sys_category unit on unit.id = p.unit_storage_id and unit.is_active = true and unit.is_deleted = false
+        where (coalesce(:#{#search.storageIds},null) is null or ssq.storage_id in (:#{#search.storageIds}))
+        and (coalesce(:#{#search.pharmaCode},null) is null or lower(p.code) like concat('%',lower(:#{#search.pharmaCode}),'%') )
+        and (coalesce(:#{#search.pharmaName},null) is null or lower(p.name) like concat('%',lower(:#{#search.pharmaName}),'%') )
+        group by ssq.pharma_id,p.code,p.name,p.active_pharma_ingredient,unit.id
+    """, nativeQuery = true
+    )
+    fun searchStockSummary(search: SearchStorageStockQuantity, pageable: Pageable): Page<StorageStockQuantitySummary>
+
+    @Query(
+        """
+        select 
+            p.pharma_type as pharmaType,
+            spt.name as pharmaTypeName,
+            ssq.pharma_id as pharmaId,
+            p.code as pharmaCode,
+            p.name as pharmaName,
+            unit.id as unitId,
+            unit.name as unitName,
+            ssq.batch_number as batchNumber,
+            ssq.expire_date as expireDate,
+            ssq.quantity as quantity,
+            ssq.doc_ref as docRef,
+            psd.code as docRefCode,
+            date_part('days', ssq.expire_date - current_timestamp) as remainDuration
+        from hms.storage_stock_quantity ssq
+            left join system.sys_pharma p on ssq.pharma_id = p.id and p.is_active = true and p.is_deleted = false
+            left join system.sys_pharma_type spt on spt.id = p.pharma_type and spt.is_active = true and spt.is_deleted = false
+            left join system.sys_category unit on unit.id = p.unit_storage_id and unit.is_active = true and unit.is_deleted = false
+            left join hms.pharma_stock_document psd on ssq.doc_ref = psd.id and psd.is_active = true and psd.is_deleted = false
+        where (coalesce(:#{#search.storageId},null) is null or ssq.storage_id in (:#{#search.storageId}))
+        and (coalesce(:#{#search.pharmaCode},null) is null or lower(p.code) like concat('%',lower(:#{#search.pharmaCode}),'%') )
+        and (coalesce(:#{#search.pharmaType},null) is null or p.pharma_type = :#{#search.pharmaType})
+        and (coalesce(:#{#search.pharmaName},null) is null or lower(p.name) like concat('%',lower(:#{#search.pharmaName}),'%') )
+    """, nativeQuery = true
+    )
+    fun searchStockExpirationWarning(
+        search: SearchStockExpirationWarning,
+        pageable: Pageable,
+    ): Page<StockExpirationWarningProjection>
 }

@@ -4,12 +4,15 @@ import jakarta.transaction.Transactional
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
+import vn.vietlife.ExcelUtils
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchBatchOrdered
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchBatchesWithRemainDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchPharmaWithRemainDTO
+import vn.vietlife.pharmaservice.business.pharma.dto.request.storageStockQuantity.SearchStorageStockQuantity
 import vn.vietlife.pharmaservice.business.pharma.dto.response.StorageStockQuantityDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.PharmaTypeStorageProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StorageStockQuantityProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StorageStockQuantitySummary
 import vn.vietlife.pharmaservice.business.pharma.entity.StorageStockQuantity
 import vn.vietlife.pharmaservice.business.pharma.exception.StorageStockQuantityNotEnoughException
 import vn.vietlife.pharmaservice.business.pharma.exception.StorageStockQuantityNotFoundException
@@ -168,5 +171,20 @@ class StorageStockQuantityService(
             quantity = quantity!! - subtrahend
             storageStockQuantityRepository.save(this)
         } ?: throw StorageStockQuantityNotFoundException("notFound", "Storage stock quantity not found")
+    }
+
+    fun searchStockSummary(search: SearchStorageStockQuantity, pageable: Pageable): Page<StorageStockQuantitySummary> {
+        return storageStockQuantityRepository.searchStockSummary(search, pageable)
+    }
+
+    fun exportSearchStockSummary(search: SearchStorageStockQuantity): ByteArray {
+        val result = searchStockSummary(search, Pageable.unpaged()).content
+        val map = mutableMapOf<String, Any?>(
+            "data" to result
+        )
+        return ExcelUtils.exportExcel(
+            "stockSummaryQuantity.xlsx",
+            map,
+        )
     }
 }
