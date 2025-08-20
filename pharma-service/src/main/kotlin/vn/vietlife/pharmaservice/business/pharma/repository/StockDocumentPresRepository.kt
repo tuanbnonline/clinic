@@ -38,7 +38,7 @@ interface StockDocumentPresRepository : JpaRepository<StockDocumentPres, UUID> {
                p.full_address         as patientAdd,
                psd.created_at    as createdAt,
                psd.approver_name as approverName
-        from pharma_stock_document psd
+        from hms.pharma_stock_document psd
              left join hms.patient p on psd.customer_id = p.id
              join system.sys_category c
                   on c.id = psd.purpose_id and c.is_active = true and c.is_deleted = false and c.code = :#{#retailCode.code}
@@ -91,7 +91,7 @@ interface StockDocumentPresRepository : JpaRepository<StockDocumentPres, UUID> {
                p.full_address         as patientAdd,
                psd.created_at    as createdAt,
                psd.approver_name as approverName
-        from pharma_stock_document psd
+        from hms.pharma_stock_document psd
              left join hms.patient p on psd.customer_id = p.id
              join system.sys_category c
                   on c.id = psd.purpose_id and c.is_active = true and c.is_deleted = false and c.code = :#{#retailCode.code}
@@ -122,7 +122,7 @@ interface StockDocumentPresRepository : JpaRepository<StockDocumentPres, UUID> {
                p.full_address         as patientAdd,
                psd.created_at    as createdAt,
                psd.approver_name as approverName
-        from pharma_stock_document psd
+        from hms.pharma_stock_document psd
              left join hms.patient p on psd.customer_id = p.id
              join system.sys_category c
                   on c.id = psd.purpose_id and c.is_active = true and c.is_deleted = false and c.code = :#{#retailCode.code}

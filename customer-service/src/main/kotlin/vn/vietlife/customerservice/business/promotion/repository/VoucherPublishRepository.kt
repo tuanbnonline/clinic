@@ -20,7 +20,7 @@ interface VoucherPublishRepository : JpaRepository<VoucherPublish, UUID> {
     @Query(
         """
         select vp.*
-        from voucher_publish vp
+        from hms.voucher_publish vp
         where vp.voucher_id = :voucherId
     """, nativeQuery = true
     )

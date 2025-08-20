@@ -42,10 +42,10 @@ interface PharmaTransactionLogRepository : JpaRepository<PharmaTransactionLog, S
             unit.name as unitName,
             sum.startQuantity as startQuantity,
             sum.endQuantity as endQuantity,
-            (select sum(case when l.type = cast(:logTypeReceipt as pharma_transaction_log_type) then l.quantity_transaction
+            (select sum(case when l.type = cast(:logTypeReceipt as hms.pharma_transaction_log_type) then l.quantity_transaction
                               else 0 
                        end) ) as totalIn,
-            (select sum(case when l.type = cast(:logTypeIssue as pharma_transaction_log_type) then l.quantity_transaction
+            (select sum(case when l.type = cast(:logTypeIssue as hms.pharma_transaction_log_type) then l.quantity_transaction
                               else 0 
                        end)) as totalOut
         from hms.pharma_transaction_log l
