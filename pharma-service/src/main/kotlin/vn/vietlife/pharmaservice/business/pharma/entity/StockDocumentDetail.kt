@@ -71,7 +71,6 @@ class StockDocumentDetail(
         statusDocument: StockDocumentStatus? = null,
     ): StockDocumentPatient {
         return StockDocumentPatient(
-            id = this.id,
             scope = scope,
             psdDetailId = psdDetailId,
             pharmaId = this.pharmaId,

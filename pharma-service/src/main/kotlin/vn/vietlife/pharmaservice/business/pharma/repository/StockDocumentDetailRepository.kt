@@ -5,7 +5,14 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentDetailDTO
-import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.*
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockClearanceItemProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockConsumptionItemProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentDetailProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDrugDisposalItemProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockIssueDetailItemProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockReturnItemProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockSupplierDetailItemProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockTransferDetailItemProjection
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentDetail
 import java.util.*
 
@@ -27,9 +34,9 @@ interface StockDocumentDetailRepository : JpaRepository<StockDocumentDetail, UUI
             c.name as unitName,
             psdd.request_quantity as requestQuantity,
             psdd.quantity as quantity,
-            psdd.purchase_price as purchasePrice,
-            psdd.cost_price as costPrice,
-            psdd.sell_price as sellPrice,
+            psdd.price_purchase as purchasePrice,
+            psdd.price_cost as costPrice,
+            psdd.price_sell as sellPrice,
             psdd.total_payment as totalPayment,
             psdd.price_type_id as priceTypeId,
             c1.name as priceTypeName,
@@ -44,13 +51,13 @@ interface StockDocumentDetailRepository : JpaRepository<StockDocumentDetail, UUI
             psdd.description as description,
             psdd.is_active as isActive,
             psdd.is_deleted as isDeleted
-        from pharma_stock_document_detail psdd
+        from hms.pharma_stock_document_detail psdd
                  left join system.sys_pharma pharma
                            on psdd.pharma_id = pharma.id and pharma.is_active = true and pharma.is_deleted = false
                  left join system.sys_category c on psdd.unit_id = c.id and c.is_active = true and c.is_deleted = false
                  left join system.sys_category c1
                            on psdd.price_type_id = c1.id and c1.is_active = true and c1.is_deleted = false
-                 left join pharma_resource pr
+                 left join hms.pharma_resource pr
                            on psdd.pharma_resource_id = pr.id and pr.is_active = true and pr.is_deleted = false
         where (coalesce(:#{#search.stockDocumentId},null) is null or psdd.psd_id = :#{#search.stockDocumentId} )
         and psdd.is_active = true and psdd.is_deleted = false
@@ -83,7 +90,7 @@ interface StockDocumentDetailRepository : JpaRepository<StockDocumentDetail, UUI
         select psdd.*,
                c.name as unitName,
                p.name as pharmaName
-        from pharma_stock_document_detail psdd 
+        from hms.pharma_stock_document_detail psdd 
             left join system.sys_category c on psdd.unit_id = c.id and c.is_active = true and c.is_deleted = false
             left join system.sys_pharma p on psdd.pharma_id = p.id and p.is_active = true and p.is_deleted = false
         where psdd.psd_id = :psdId
@@ -98,8 +105,8 @@ interface StockDocumentDetailRepository : JpaRepository<StockDocumentDetail, UUI
                p.name as pharmaName,
                ssq.expire_date as expireDate,
                ssq.quantity as stockAmount
-        from pharma_stock_document_detail psdd 
-            join pharma_stock_document psd on psdd.psd_id = psd.id and psd.is_active = true and psd.is_deleted = false
+        from hms.pharma_stock_document_detail psdd 
+            join hms.pharma_stock_document psd on psdd.psd_id = psd.id and psd.is_active = true and psd.is_deleted = false
             left join system.sys_category c on psdd.unit_id = c.id and c.is_active = true and c.is_deleted = false
             left join system.sys_pharma p on psdd.pharma_id = p.id and p.is_active = true and p.is_deleted = false
             left join hms.storage_stock_quantity ssq on psdd.pharma_id = ssq.pharma_id and psd.storage_out_id = ssq.storage_id and psdd.batch_number = ssq.batch_number

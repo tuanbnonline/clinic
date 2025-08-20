@@ -1,16 +1,8 @@
 package vn.vietlife.core.config.enum
 
 import org.hibernate.engine.spi.SharedSessionContractImplementor
-import vn.vietlife.core.constant.DepartmentStorageType
-import vn.vietlife.core.constant.ExamNursingStatus
-import vn.vietlife.core.constant.ExamPrescriptionStatus
-import vn.vietlife.core.constant.ExamPrescriptionType
-import vn.vietlife.core.constant.ForecastType
-import vn.vietlife.core.constant.WarehouseType
-import vn.vietlife.core.constant.pharma.PharmaTransactionLogType
-import vn.vietlife.core.constant.pharma.StockDocumentStatus
-import vn.vietlife.core.constant.pharma.StockForecastingTotalStatus
-import vn.vietlife.core.constant.pharma.StockForecastingTotalType
+import vn.vietlife.core.constant.*
+import vn.vietlife.core.constant.pharma.*
 import vn.vietlife.core.constant.user.Platform
 import vn.vietlife.core.constant.user.UserLocale
 import vn.vietlife.core.constant.user.UserStatus
@@ -69,3 +61,6 @@ class PharmaTransactionLogTypeEnumType :
 
 class StockDocumentStatusEnumType :
     PostgreSQLEnumType<StockDocumentStatus>(StockDocumentStatus::class)
+
+class StorageExportStatusEnumType :
+    PostgreSQLEnumType<StorageExportStatus>(StorageExportStatus::class)

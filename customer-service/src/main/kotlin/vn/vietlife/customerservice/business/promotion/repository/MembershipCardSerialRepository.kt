@@ -23,9 +23,9 @@ interface MembershipCardSerialRepository : JpaRepository<MembershipSerial, UUID>
                 ms.version as version,
                 ms.membership_id as membershipId,
                 ms.membership_publish_id as membershipPublishId
-        from membership_serial ms
-                 left join membership_card mc on mc.id = ms.card_type_id and mc.is_active = true and mc.is_deleted = false
-                 left join patient p on p.id = ms.customer_id
+        from hms.membership_serial ms
+                 left join hms.membership_card mc on mc.id = ms.card_type_id and mc.is_active = true and mc.is_deleted = false
+                 left join hms.patient p on p.id = ms.customer_id
         where (coalesce(:#{#search.membershipId},null) is null or ms.membership_id = :#{#search.membershipId})
         and (coalesce(:#{#search.serial},null) is null or lower(ms.serial) like concat('%', lower(:#{#search.serial}),'%') )
         and (coalesce(:#{#search.customerId},null) is null or ms.customer_id = :#{#search.customerId} )

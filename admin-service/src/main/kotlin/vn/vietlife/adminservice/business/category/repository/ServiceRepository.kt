@@ -72,7 +72,12 @@ interface ServiceRepository : ICategoryHasCodeRepository<Service> {
     )
     fun findServicePriceByGroup(serviceGroupId: UUID, priceTypeId: UUID, pageable: Pageable): Page<ServicePriceDTO>
 
-    fun findBySpecialityAndIsDeletedFalseAndIsActiveTrue(specialityId: UUID): List<Service>
+    @Query("""
+        SELECT s FROM Service s
+        WHERE (s.speciality = :specialityId OR s.speciality IS NULL)
+            AND s.isDeleted = false AND s.isActive = true 
+    """)
+    fun findBySpeciality(specialityId: UUID): List<Service>
 
     @Query(
         """

@@ -48,4 +48,6 @@ class ProtocolService(
         }
         return id
     }
+
+    fun getServiceProtocols(serviceId: UUID) = protocolRepository.findServiceProtocols(serviceId)
 }

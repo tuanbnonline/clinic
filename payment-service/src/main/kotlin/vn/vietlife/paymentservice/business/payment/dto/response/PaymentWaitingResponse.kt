@@ -9,7 +9,7 @@ interface PaymentWaitingResponse {
     val registerCode: String?
     val customerName: String?
     val yearOfBirth: Long?
-    val requestType: Int?
+    val requestType: UUID?
     val amountWaiting: Int?
     val receptionDate: LocalDateTime?
     val revenueType: String?

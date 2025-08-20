@@ -4,7 +4,7 @@ import java.time.LocalDateTime
 import java.util.*
 
 interface ExamHistoryProjection {
-    fun getMedicalTreatmentType(): Long?
+    fun getMedicalTreatmentType(): UUID?
     fun getMedicalTreatmentName(): String?
     fun getSiteId(): UUID?
     fun getSiteName(): String?

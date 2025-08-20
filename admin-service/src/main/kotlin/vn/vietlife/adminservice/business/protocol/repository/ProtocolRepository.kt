@@ -39,4 +39,15 @@ interface ProtocolRepository : ICategoryRepository<Protocol> {
     fun findBySpecialtyIdAndIsActiveTrueAndIsDeletedFalse(specialtyId: UUID): Protocol
 
     fun findByTypeIdAndIsActiveTrueAndIsDeletedFalse(typeId: UUID): List<Protocol>
+
+    @Query(
+        """
+        SELECT p
+        FROM Protocol p 
+            JOIN ProtocolServices ps ON p.id = ps.protocolId AND ps.isDeleted = false AND ps.isActive = true 
+            JOIN Service s ON ps.serviceId = s.id AND s.isDeleted = false AND s.isActive = true 
+        WHERE s.id = :serviceId AND p.isDeleted = false AND p.isActive = true
+    """
+    )
+    fun findServiceProtocols(serviceId: UUID): List<Protocol>
 }

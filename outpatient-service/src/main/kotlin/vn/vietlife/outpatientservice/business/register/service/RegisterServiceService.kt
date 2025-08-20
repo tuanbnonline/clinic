@@ -121,7 +121,7 @@ class RegisterServiceService(
                 patientId = patient.id!!
                 registerId = register.id!!
                 regNum = register.code!!
-                typePriceId = it.priceTypeId!!
+                typePriceId = it.priceTypeId
                 deptService = it.deptServiceId
                 price = it.price
 

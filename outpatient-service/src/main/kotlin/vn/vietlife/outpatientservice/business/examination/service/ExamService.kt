@@ -15,6 +15,7 @@ import vn.vietlife.outpatientservice.business.examination.repository.ExamProtoco
 import vn.vietlife.outpatientservice.business.examination.repository.ExamRepository
 import vn.vietlife.outpatientservice.business.register.constants.ExaminationDocType
 import vn.vietlife.outpatientservice.business.register.constants.ExaminationStatus
+import vn.vietlife.outpatientservice.business.register.constants.FeeStatus
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
 import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
@@ -48,7 +49,7 @@ class ExamService(
     fun findByRegisterCode(registerCode: String) =
         examRepository.findByRegisterCode(registerCode)
 
-    fun search() = examRepository.search(FixedCategoryCode.EXAMINATION_CODE.code)
+    fun search() = examRepository.search(FixedCategoryCode.EXAMINATION_CODE.code, FeeStatus.PAID.ordinal)
 
     fun saveExam(
         registerRequest: RegisterRequest,

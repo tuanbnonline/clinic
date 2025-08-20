@@ -40,7 +40,7 @@ class ServiceService(
         repository.findServicePriceByGroup(groupId, priceTypeId, pageable)
 
     fun getBySpeciality(speciality: UUID) =
-        repository.findBySpecialityAndIsDeletedFalseAndIsActiveTrue(speciality)
+        repository.findBySpeciality(speciality)
 
     fun generateCode(groupId: UUID): String {
         val groupTypeCode = serviceGroupRepository.getGroupTypeName(groupId)

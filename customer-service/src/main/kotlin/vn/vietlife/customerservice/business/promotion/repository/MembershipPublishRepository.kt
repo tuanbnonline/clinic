@@ -21,7 +21,7 @@ interface MembershipPublishRepository : JpaRepository<MembershipPublish, UUID> {
     @Query(
         """
         select mp.*
-        from membership_publish mp
+        from hms.membership_publish mp
         where mp.membership_id = :membershipId
     """, nativeQuery = true
     )

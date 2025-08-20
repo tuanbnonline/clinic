@@ -13,13 +13,13 @@ interface StockForecastingTotalRepository : JpaRepository<StockForecastingTotal,
     @Query(
         """
        select sft.*,pt.name as pharmaTypeName,sp.value as stockPeriodValue
-        from stock_forecasting_total sft
+        from hms.stock_forecasting_total sft
             left join system.sys_pharma_type pt on sft.pharma_type = pt.id and pt.is_active = true and pt.is_deleted = false
             left join system.sys_stock_period sp on sft.stock_period_id = sp.id
             left join system.sys_storage ss on ss.id = sft.storage_id
         where (coalesce(:#{#search.periodId},null) is null or sft.stock_period_id = :#{#search.periodId} )
         and (coalesce(:#{#search.pharmaTypeId},null) is null or sft.pharma_type = :#{#search.pharmaTypeId} )
-        and (coalesce(:#{#search.status},null) is null or sft.status =cast( :#{#search.status} as stock_forecasting_total_status))
+        and (coalesce(:#{#search.status},null) is null or sft.status =cast( :#{#search.status} as hms.stock_forecasting_total_status))
         and (coalesce(:#{#search.approveDateFrom},null) is null or sft.approve_date >= :#{#search.approveDateFrom})
         and (coalesce(:#{#search.approveDateTo},null) is null or sft.approve_date <= :#{#search.approveDateTo})
         and ss.storage_type in  (cast ('PHARMACY_WAREHOUSE' as system.warehouse_type),cast ('SATELLITE_WAREHOUSE' as system.warehouse_type))
@@ -32,13 +32,13 @@ interface StockForecastingTotalRepository : JpaRepository<StockForecastingTotal,
     @Query(
         """
        select sft.*,pt.name as pharmaTypeName,sp.value as stockPeriodValue
-        from stock_forecasting_total sft
+        from hms.stock_forecasting_total sft
             left join system.sys_pharma_type pt on sft.pharma_type = pt.id and pt.is_active = true and pt.is_deleted = false
             left join system.sys_stock_period sp on sft.stock_period_id = sp.id
             left join system.sys_storage ss on ss.id = sft.storage_id
         where (coalesce(:#{#search.periodId},null) is null or sft.stock_period_id = :#{#search.periodId} )
         and (coalesce(:#{#search.pharmaTypeId},null) is null or sft.pharma_type = :#{#search.pharmaTypeId} )
-        and (coalesce(:#{#search.status},null) is null or sft.status =cast( :#{#search.status} as stock_forecasting_total_status))
+        and (coalesce(:#{#search.status},null) is null or sft.status =cast( :#{#search.status} as hms.stock_forecasting_total_status))
         and (coalesce(:#{#search.approveDateFrom},null) is null or sft.approve_date >= :#{#search.approveDateFrom})
         and (coalesce(:#{#search.approveDateTo},null) is null or sft.approve_date <= :#{#search.approveDateTo})
         and ss.storage_type = cast ('CENTRAL_WAREHOUSE' as system.warehouse_type)
