@@ -15,11 +15,7 @@ import vn.vietlife.paymentservice.business.payment.dto.request.RegisterCompleteP
 import vn.vietlife.paymentservice.business.payment.dto.request.TransactionHistorySearchModel
 import vn.vietlife.paymentservice.business.payment.dto.request.fee.FeeRequest
 import vn.vietlife.paymentservice.business.payment.dto.response.*
-import vn.vietlife.paymentservice.business.payment.entity.Fee
-import vn.vietlife.paymentservice.business.payment.entity.FeeType
-import vn.vietlife.paymentservice.business.payment.entity.HmsFeeDetail
-import vn.vietlife.paymentservice.business.payment.entity.HmsFeeMethod
-import vn.vietlife.paymentservice.business.payment.entity.HmsFeeReturn
+import vn.vietlife.paymentservice.business.payment.entity.*
 import vn.vietlife.paymentservice.business.payment.repository.FeeDetailRepository
 import vn.vietlife.paymentservice.business.payment.repository.FeeDiscountRepository
 import vn.vietlife.paymentservice.business.payment.repository.FeeMethodRepository
@@ -29,9 +25,9 @@ import vn.vietlife.utils.constant.FeeStatus
 import vn.vietlife.utils.feign.CustomerClient
 import vn.vietlife.utils.feign.OutpatientClient
 import vn.vietlife.utils.feign.dto.request.ComboServiceCustomerUpdateUsageCountFeign
+import vn.vietlife.utils.feign.dto.response.feign.MembershipHistoryFeign
 import vn.vietlife.utils.feign.dto.response.feign.RegisterServiceFeignResponse
 import vn.vietlife.utils.feign.dto.response.feign.VoucherHistoryFeign
-import vn.vietlife.utils.feign.dto.response.feign.VoucherSerialFeignResponse
 import java.io.ByteArrayOutputStream
 import java.math.BigDecimal
 import java.time.LocalDate
@@ -86,8 +82,8 @@ class FeeService(
                     feeTime = LocalDateTime.now()
                     feeDept = request.feeModel?.feePaymentDept
                     feeEmp = requestUtils.getUserId()
-                    feePaymentDate = LocalDate.now()
-                    feePaymentTime = LocalDateTime.now()
+//                    feePaymentDate = LocalDate.now()
+//                    feePaymentTime = LocalDateTime.now()
                     feePaymentDept = request.feeModel?.feePaymentDept
                     feePaymentEmp = requestUtils.getUserId()
                     feePaymentTotal = request.feeModel?.moneyPay
@@ -202,7 +198,9 @@ class FeeService(
                         .map { ComboServiceCustomerUpdateUsageCountFeign(it.comboId, it.sId) }
                     customerClient.updateUsageCount(lstRSInCombo)
                 }
-
+                val patientId = request.feeModel?.patientId
+                val registerId = request.feeModel?.registerId
+                //luồng discount: cap nhat feeId, insert voucher_history, membership_history
                 request.feeModel?.discountId?.let { discountId ->
                     val discountItem = feeDiscountRepository.findById(discountId).orElse(null)
                     if (discountItem != null) {
@@ -210,21 +208,14 @@ class FeeService(
                         feeDiscountRepository.save(discountItem)
                     }
 
-//                    if (discount?.discountReasonCode == "Voucher")
-//                    val mapped = VoucherHistoryFeign(
-//                        voucherId = discountItem.discountRef,
-//                        serial = null,
-//                        patientId = request.feeModel.patientId,
-//                        registerId = request.feeModel.registerId,
-//                        paymentId = hmsFee.id,
-//                        total = hmsFee.feePaymentTotal,
-//                        payment = hmsFee.feePayment,
-//                        discount = hmsFee.feeDiscount,
-//                    )
-//
-//                    customerClient.insertVoucherHistory(mapped)
+                    if (discount?.discountReasonCode == "Voucher") {
+                        insertVoucherHistory(discountItem, hmsFee, patientId, registerId)
+                    }
+                    if (discount?.discountReasonCode == "MemberCard") {
+                        insertMembershipHistory(discountItem, hmsFee, patientId, registerId)
+                    }
                 }
-
+                // insert fee_method
                 val paymentMethodId = request.feeModel?.paymentMethodId
                 saveFeeMethod(hmsFee, paymentMethodId)
             }
@@ -327,8 +318,8 @@ class FeeService(
                     feeTime = LocalDateTime.now()
                     feeDept = request.feeModel?.feePaymentDept
                     feeEmp = requestUtils.getUserId()
-                    feePaymentDate = LocalDate.now()
-                    feePaymentTime = LocalDateTime.now()
+//                    feePaymentDate = LocalDate.now()
+//                    feePaymentTime = LocalDateTime.now()
                     feePaymentDept = request.feeModel?.feePaymentDept
                     feePaymentEmp = requestUtils.getUserId()
                     feePaymentTotal = request.lstServiceModel?.sumOf { it.costAfter ?: BigDecimal.ZERO }
@@ -410,7 +401,7 @@ class FeeService(
                     feePaid =
                         request.feeModel?.patientPay //Tiền bệnh nhân đã thanh toán (Là số tiền thu ngân nhập trên giao diện hoặc do BN quét mã CK lưu xuống)
                     feeOutstandingAmount = request.feeModel?.remaining //Số tiền còn phải thanh toán
-                    feeStatus = 1 //trạng thái xuất hóa đơn, 0: chưa - 1: đã
+                    feeStatus = 0 //trạng thái xuất hóa đơn, 0: chưa - 1: đã
                     feeRefDoc =
                         null //tham chiếu: trường hợp dịch vụ bị hủy thì tham chiếu là id phiếu hủy, trường hợp là miễn giảm thì là id miễn giảm, trường hợp giảm xong hủy thì id cuối cùng là id hủy.
                     usageStatus = 0 //trạng thái thực hiện dịch vụ: 0: chưa thực hiện, 1 : Đã thực hiện
@@ -894,5 +885,36 @@ class FeeService(
         workbook.write(outputStream)
         workbook.close()
         return outputStream.toByteArray()
+    }
+
+    fun insertVoucherHistory(discountItem: HmsFeeDiscount, fee: Fee, patientId: UUID?, registerId: UUID?) {
+        val voucherHistory = VoucherHistoryFeign(
+            voucherId = discountItem.discountRef,
+            serial = discountItem.discountRefNo,
+            patientId = patientId,
+            registerId = registerId,
+            paymentId = fee.id,
+            total = fee.feePaymentTotal,
+            payment = fee.feePayment,
+            discount = fee.feeDiscount,
+        )
+
+        customerClient.insertVoucherHistory(voucherHistory)
+    }
+
+    fun insertMembershipHistory(discountItem: HmsFeeDiscount, fee: Fee, patientId: UUID?, registerId: UUID?) {
+        val item = MembershipHistoryFeign(
+            membershipCardId = discountItem.discountRef,
+            patientId = patientId,
+            registerId = registerId,
+            paymentId = fee.id,
+            total = fee.feePaymentTotal,
+            payment = fee.feePayment,
+            discount = fee.feeDiscount,
+            point = null,
+            level = null
+        )
+
+        customerClient.insertMemberShipHistory(item)
     }
 }

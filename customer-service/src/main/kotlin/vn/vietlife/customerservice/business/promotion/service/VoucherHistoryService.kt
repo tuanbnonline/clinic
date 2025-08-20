@@ -16,7 +16,6 @@ class VoucherHistoryService(
     fun create(request: VoucherHistoryRequest): VoucherHistory? {
         val entity = modelMapper.map(request, VoucherHistory::class.java).apply {
             date = LocalDate.now()
-            serial = request.discountRefNo
         }
 
         return voucherHistoryRepository.save(entity)

@@ -4,6 +4,7 @@ import org.springframework.cloud.openfeign.FeignClient
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.utils.feign.dto.request.ComboServiceCustomerUpdateUsageCountFeign
+import vn.vietlife.utils.feign.dto.response.feign.MembershipHistoryFeign
 import vn.vietlife.utils.feign.dto.response.feign.VoucherHistoryFeign
 import vn.vietlife.utils.feign.dto.response.feign.VoucherSerialFeignResponse
 import java.util.*
@@ -29,5 +30,8 @@ interface CustomerClient {
 
     @PostMapping("/api/v1/voucher-history")
     fun insertVoucherHistory(@RequestBody request: VoucherHistoryFeign): ResponseEntity<Void>
+
+    @PostMapping("/api/v1/membership-history")
+    fun insertMemberShipHistory(@RequestBody request: MembershipHistoryFeign): ResponseEntity<Void>
 
 }
