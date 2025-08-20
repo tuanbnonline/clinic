@@ -63,6 +63,11 @@ class StockPresController(
         return BaseResponse(stockPresService.getDetailById(id))
     }
 
+    @GetMapping("/{id}/detail-items")
+    fun getDetailItemsById(@PathVariable id: UUID): BaseResponse {
+        return BaseResponse(stockPresService.getPresItemsByPsdId(id))
+    }
+
 
     @PostMapping
     fun create(model: StockDocumentPres): BaseResponse {
@@ -84,6 +89,12 @@ class StockPresController(
     @PostMapping("/add-medicine")
     fun addMedicine(@RequestBody @Validated detail: StockPresDetailItemRequest): BaseResponse {
         return BaseResponse(stockPresService.addMedicine(detail))
+    }
+
+    //Xoa thuoc khoi chung tu
+    @PostMapping("/delete-medicine")
+    fun deleteMedicine(@RequestBody detail: StockPresDetailItemRequest): BaseResponse {
+        return BaseResponse(stockPresService.deleteMedicine(detail))
     }
 
     @PutMapping("/{id}")

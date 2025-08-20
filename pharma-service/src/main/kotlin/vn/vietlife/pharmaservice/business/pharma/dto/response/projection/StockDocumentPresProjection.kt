@@ -1,13 +1,14 @@
 package vn.vietlife.pharmaservice.business.pharma.dto.response.projection
 
 import vn.vietlife.core.constant.pharma.StorageExportStatus
+import vn.vietlife.pharmaservice.business.constant.PresType
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.*
 
-interface StockDocumentPresPendingProjection {
+interface StockDocumentPresProjection {
     fun getStockDocumentId(): UUID?
-    fun getPresType(): String?
+    fun getPresType(): PresType?
     fun getRegisterCode(): String?
     fun getPresCode(): String?
     fun getPatientCode(): String?

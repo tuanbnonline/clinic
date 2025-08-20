@@ -83,4 +83,8 @@ class StockDocumentDetailService(
     fun deleteAllByPsdId(psdId: UUID) {
         stockDocumentDetailRepository.deleteAllByPsdIdAndIsDeleted(psdId)
     }
+
+    fun getAllByPsdIdAndPharmaId(psdId: UUID, pharmaId: UUID): List<StockDocumentDetail> {
+        return stockDocumentDetailRepository.findByPsdIdAndPharmaIdAndIsDeletedAndIsActive(pharmaId, pharmaId)
+    }
 }
