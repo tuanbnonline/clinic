@@ -110,9 +110,9 @@ class RegisterServiceService(
     fun savePrescribedService(
         registerRequest: RegisterRequest, patient: PatientEntity, register: RegisterEntity
     ): RegisterServiceEntity {
-        val registerOrder = saveToRegisterOrder(
-            registerRequest, patient, register
-        )
+//        val registerOrder = saveToRegisterOrder(
+//            registerRequest, patient, register
+//        )
 
         val registerServiceEntity = RegisterServiceEntity().apply {
             registerRequest.moreInfo?.let {
@@ -126,8 +126,8 @@ class RegisterServiceService(
                 price = it.price
 
                 quantity = 1
-                registerOrderId = registerOrder?.id
-                registerOrderNumber = registerOrder?.registerOrderNumber
+//                registerOrderId = registerOrder?.id
+//                registerOrderNumber = registerOrder?.registerOrderNumber
                 if (registerRequest.moreInfo?.noFees == true) {
                     status = RegisterServiceEntity.RegisterServiceStatus.PENDING_PAYMENT
                     feeStatus = FeeStatus.UNPAID

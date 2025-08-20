@@ -2,6 +2,7 @@ package vn.vietlife.core.config.enum
 
 import org.hibernate.engine.spi.SharedSessionContractImplementor
 import vn.vietlife.core.constant.*
+import vn.vietlife.core.constant.outpatient.RegisterTypePolicy
 import vn.vietlife.core.constant.pharma.*
 import vn.vietlife.core.constant.user.Platform
 import vn.vietlife.core.constant.user.UserLocale
@@ -64,3 +65,6 @@ class StockDocumentStatusEnumType :
 
 class StorageExportStatusEnumType :
     PostgreSQLEnumType<StorageExportStatus>(StorageExportStatus::class)
+
+class RegisterTypePolicyEnumType :
+    PostgreSQLEnumType<RegisterTypePolicy>(RegisterTypePolicy::class)

@@ -4,8 +4,11 @@ import org.springframework.cloud.openfeign.FeignClient
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.utils.feign.dto.request.ComboServiceCustomerUpdateUsageCountFeign
+import vn.vietlife.utils.feign.dto.response.PricePolicyFeignResponse
+import vn.vietlife.utils.feign.dto.response.PromotionProgramFeignResponse
 import vn.vietlife.utils.feign.dto.response.feign.VoucherHistoryFeign
 import vn.vietlife.utils.feign.dto.response.feign.VoucherSerialFeignResponse
+import vn.vietlife.utils.payload.BaseResponse
 import java.util.*
 
 @FeignClient(name = "customer-service")
@@ -29,5 +32,24 @@ interface CustomerClient {
 
     @PostMapping("/api/v1/voucher-history")
     fun insertVoucherHistory(@RequestBody request: VoucherHistoryFeign): ResponseEntity<Void>
+
+
+    @GetMapping("/api/v1/price-policies/{id}")
+    fun getPricePolicyById(@PathVariable id: UUID): ResponseEntity<PricePolicyFeignResponse>
+
+    @GetMapping("/api/v1/vouchers/{id}")
+    fun getVoucherById(@PathVariable id: UUID): ResponseEntity<BaseResponse>
+
+    @GetMapping("/api/v1/membership-cards/{id}")
+    fun getMembershipById(@PathVariable id: UUID): ResponseEntity<BaseResponse>
+
+    @GetMapping("/api/v1/promotion-programs/{id}")
+    fun getPromotionProgramById(@PathVariable id: UUID): ResponseEntity<PromotionProgramFeignResponse>
+
+
+    @GetMapping("/api/v1/service-customer-combos/{id}")
+    fun getComboById(@PathVariable id: UUID): ResponseEntity<BaseResponse>
+
+
 
 }
