@@ -11,6 +11,8 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import vn.vietlife.paymentservice.business.payment.constant.MEMBERCARD
+import vn.vietlife.paymentservice.business.payment.constant.VOUCHER
 import vn.vietlife.paymentservice.business.payment.dto.request.RegisterCompletePaymentSearchModel
 import vn.vietlife.paymentservice.business.payment.dto.request.TransactionHistorySearchModel
 import vn.vietlife.paymentservice.business.payment.dto.request.fee.FeeRequest
@@ -25,9 +27,8 @@ import vn.vietlife.utils.constant.FeeStatus
 import vn.vietlife.utils.feign.CustomerClient
 import vn.vietlife.utils.feign.OutpatientClient
 import vn.vietlife.utils.feign.dto.request.ComboServiceCustomerUpdateUsageCountFeign
-import vn.vietlife.utils.feign.dto.response.feign.MembershipHistoryFeign
 import vn.vietlife.utils.feign.dto.response.feign.RegisterServiceFeignResponse
-import vn.vietlife.utils.feign.dto.response.feign.VoucherHistoryFeign
+import vn.vietlife.utils.feign.dto.response.feign.VoucherSerialFeignResponse
 import java.io.ByteArrayOutputStream
 import java.math.BigDecimal
 import java.time.LocalDate
@@ -46,6 +47,8 @@ class FeeService(
     private val requestUtils: RequestUtils,
     private val feeDiscountRepository: FeeDiscountRepository,
     private val feeMethodRepository: FeeMethodRepository,
+    private val voucherHistoryService: VoucherHistoryService,
+    private val membershipHistoryService: MembershipHistoryService
 ) {
 
     val logger = LoggerFactory.getLogger(this::class.java)
@@ -107,8 +110,8 @@ class FeeService(
                     vatEmp = null
                     registerTypeId = register?.registerType
                     feeRefDocument = null
-                    customerCardId = discount?.takeIf { it.discountReasonCode == "MemberCard" }?.discountRef
-                    voucherId = discount?.takeIf { it.discountReasonCode == "Voucher" }?.discountRef
+                    customerCardId = discount?.takeIf { it.discountReasonCode == MEMBERCARD }?.discountRef
+                    voucherId = discount?.takeIf { it.discountReasonCode == VOUCHER }?.discountRef
                     feeDiscountId = request.feeModel?.discountId
                     feeDiscount = (request.feeModel?.discount ?: BigDecimal.ZERO)
                     isInsurance = false
@@ -124,8 +127,8 @@ class FeeService(
                     }
                     outstandingAmount = request.feeModel?.remaining
                     shiftId = null
-                    isMembercard = discount?.let { it.discountReasonCode == "MemberCard" } ?: false
-                    isVoucher = discount?.let { it.discountReasonCode == "Voucher" } ?: false
+                    isMembercard = discount?.let { it.discountReasonCode == MEMBERCARD } ?: false
+                    isVoucher = discount?.let { it.discountReasonCode == VOUCHER } ?: false
                     description = null
                     patientPay = request.feeModel?.patientPaymentAmount
                     patientLeftover = request.feeModel?.patientLeftover
@@ -190,13 +193,21 @@ class FeeService(
                         }
                     }
                     feeDetailRepository.saveAll(lstFeeDetail)
+                    //update lst register-service bao gồm cả việc insert exam(phiếu thu)
                     outpatientClient.updateLstRegisterService(lstRegisterService)
-//                    outpatientClient.insertExam(lstRegisterServiceId)
-
+                    val serviceComboCustomerId = request.feeModel?.serviceComboCustomerId
+                    //cap nhat luot su dung dich vu voi dich vu trong goi
                     val lstRSInCombo = request.lstServiceModel
                         .filter { it.isCombo == true }
-                        .map { ComboServiceCustomerUpdateUsageCountFeign(it.comboId, it.sId) }
-                    customerClient.updateUsageCount(lstRSInCombo)
+                        .mapNotNull { item ->
+                            if (item.comboId != null && item.sId != null) {
+                                ComboServiceCustomerUpdateUsageCountFeign(item.comboId, item.sId)
+                            } else null
+                        }
+
+                    if (lstRSInCombo.isNotEmpty()) {
+                        customerClient.updateUsageCount(lstRSInCombo, serviceComboCustomerId)
+                    }
                 }
                 val patientId = request.feeModel?.patientId
                 val registerId = request.feeModel?.registerId
@@ -208,11 +219,14 @@ class FeeService(
                         feeDiscountRepository.save(discountItem)
                     }
 
-                    if (discount?.discountReasonCode == "Voucher") {
-                        insertVoucherHistory(discountItem, hmsFee, patientId, registerId)
+                    if (discount?.discountReasonCode == VOUCHER) {
+                        voucherHistoryService.insertVoucherHistory(discountItem, hmsFee)
+
+                        //update luot su dung voucher serial
+                        updateVoucherSerial(hmsFee, discountItem)
                     }
-                    if (discount?.discountReasonCode == "MemberCard") {
-                        insertMembershipHistory(discountItem, hmsFee, patientId, registerId)
+                    if (discount?.discountReasonCode == MEMBERCARD) {
+                        membershipHistoryService.insertMembershipHistory(discountItem, hmsFee)
                     }
                 }
                 // insert fee_method
@@ -887,34 +901,18 @@ class FeeService(
         return outputStream.toByteArray()
     }
 
-    fun insertVoucherHistory(discountItem: HmsFeeDiscount, fee: Fee, patientId: UUID?, registerId: UUID?) {
-        val voucherHistory = VoucherHistoryFeign(
-            voucherId = discountItem.discountRef,
-            serial = discountItem.discountRefNo,
-            patientId = patientId,
-            registerId = registerId,
-            paymentId = fee.id,
-            total = fee.feePaymentTotal,
-            payment = fee.feePayment,
-            discount = fee.feeDiscount,
+    fun updateVoucherSerial(fee: Fee, discount: HmsFeeDiscount) {
+
+        val mapped = VoucherSerialFeignResponse(
+            serial = discount.discountRefNo,
+            used = true,
+            refDoc = fee.registerNum,
+            customerId = fee.pid,
+            date = LocalDateTime.now(),
         )
 
-        customerClient.insertVoucherHistory(voucherHistory)
+        customerClient.updateVoucherSerial(mapped)
     }
 
-    fun insertMembershipHistory(discountItem: HmsFeeDiscount, fee: Fee, patientId: UUID?, registerId: UUID?) {
-        val item = MembershipHistoryFeign(
-            membershipCardId = discountItem.discountRef,
-            patientId = patientId,
-            registerId = registerId,
-            paymentId = fee.id,
-            total = fee.feePaymentTotal,
-            payment = fee.feePayment,
-            discount = fee.feeDiscount,
-            point = null,
-            level = null
-        )
 
-        customerClient.insertMemberShipHistory(item)
-    }
 }

@@ -28,4 +28,6 @@ interface VoucherSerialRepository : JpaRepository<VoucherSerial, UUID> {
     fun search(search: SearchVoucherSerialRequest, pageable: Pageable): Page<VoucherSerialProjection>
     fun findAllByVoucherIdAndUsed(voucherId: UUID, used: Boolean): MutableList<VoucherSerial>
 
+    fun findBySerial(serial: String): VoucherSerial
+
 }

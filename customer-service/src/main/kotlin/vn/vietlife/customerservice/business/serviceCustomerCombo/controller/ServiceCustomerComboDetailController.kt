@@ -21,10 +21,10 @@ class ServiceCustomerComboDetailController(
         return BaseResponse(service.getByServiceCustomerComboId(serviceCustomerComboId, pageable))
     }
 
-    @PutMapping
+    @PutMapping("/update-usage-count-service")
     fun updateUsageCount(
-        @RequestBody lstComboDetail: List<ComboServiceCustomerUpdateUsageCount>
+        @RequestBody lstComboDetail: List<ComboServiceCustomerUpdateUsageCount>, @RequestParam serviceComboCustomerId: UUID?
     ): BaseResponse {
-        return BaseResponse(service.updateUsageCount(lstComboDetail))
+        return BaseResponse(service.updateUsageCount(lstComboDetail, serviceComboCustomerId))
     }
 }

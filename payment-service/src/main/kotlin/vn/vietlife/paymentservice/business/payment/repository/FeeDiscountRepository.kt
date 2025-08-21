@@ -76,17 +76,14 @@ interface FeeDiscountRepository : JpaRepository<HmsFeeDiscount, UUID> {
 
     @Query(
         """
-        SELECT hrp.id             AS id,
-       hrp.register_id    AS registerId,
-       hrp.combo_id       AS comboId,
-       hrp.voucher_id     AS voucherSerialId,
-       hrp.promotion_id   AS promotionId,
-       hrp.member_card_id AS memberCardId,
-       vs.serial          AS voucherSerial
+       SELECT hrp.id            AS id,
+       hrp.register_date AS registerDate,
+       hrp.register_id   AS registerId,
+       hrp.type_policy   AS typePolicy,
+       hrp.ref_id        AS refId,
+       hrp.ref_value     AS refValue
 
 FROM hms.register_policy hrp
-          LEFT JOIN
-     hms.voucher_serial vs ON hrp.voucher_id = vs.id AND vs.used = FALSE
 WHERE hrp.register_id = :registerId
     """, nativeQuery = true
     )

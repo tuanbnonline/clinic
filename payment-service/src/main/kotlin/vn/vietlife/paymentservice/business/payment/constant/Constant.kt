@@ -8,3 +8,6 @@ enum class FeeStatus {
     UNPAID,
     PAID
 }
+
+const val VOUCHER = "VOUCHER"
+const val MEMBERCARD = "MEMBERCARD"

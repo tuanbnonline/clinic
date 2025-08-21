@@ -208,7 +208,7 @@ GROUP BY departmentName, departmentId
         SELECT rs.* 
         FROM hms.register_service rs
         JOIN system.sys_category sc ON rs.service_type_id = sc.id
-        WHERE rs.id = ANY(:ids)
+        WHERE rs.id IN (:ids)
           AND sc.code = 'KB'
     """,
         nativeQuery = true

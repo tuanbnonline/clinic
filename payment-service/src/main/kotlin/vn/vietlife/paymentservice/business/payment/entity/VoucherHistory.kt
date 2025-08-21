@@ -1,22 +1,19 @@
-package vn.vietlife.customerservice.business.promotion.entity
+package vn.vietlife.paymentservice.business.payment.entity
 
-import jakarta.persistence.Entity
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
+import jakarta.persistence.*
 import vn.vietlife.utils.audit.BaseEntity
 import java.math.BigDecimal
 import java.time.LocalDate
-import java.util.UUID
+import java.util.*
 
 @Entity
-@Table(name = "membership_history")
-class MembershipHistory(
+@Table(name = "voucher_history")
+class VoucherHistory(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     var id: UUID? = null,
-    var membershipCardId: UUID? = null,
+    var voucherId: UUID? = null,
+    var serial: String? = null,
     var patientId: UUID? = null,
     var registerId: UUID? = null,
     var date: LocalDate? = null,
@@ -24,7 +21,5 @@ class MembershipHistory(
     var total: BigDecimal? = null,
     var payment: BigDecimal? = null,
     var discount: BigDecimal? = null,
-    var point: Int? = null,
-    var level: Int? = null,
 ) : BaseEntity() {
 }
