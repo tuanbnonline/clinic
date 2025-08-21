@@ -14,9 +14,9 @@ class JpaUtils(
     fun getSiteById(siteId: UUID): SiteJpaResponse? {
         val sql =
             """
-                select s.id,s.name,s.code
-                from system.sys_site s 
-                where s.id = :siteId and s.is_deleted = false and s.is_active = true
+                SELECT s.id,s.name,s.code
+                FROM system.sys_site s 
+                WHERE s.id = :siteId and s.is_deleted = false and s.is_active = true
             """
                 .trimIndent()
         val query = entityManager.createNativeQuery(sql)
@@ -30,9 +30,9 @@ class JpaUtils(
     fun getStorageById(storageId: UUID): StorageJpaResponse? {
         val sql =
             """
-                select s.id,s.name,s.code
-                from system.sys_storage s 
-                where s.id = :storageId and s.is_deleted = false and s.is_active = true
+                SELECT s.id,s.name,s.code
+                FROM system.sys_storage s 
+                WHERE s.id = :storageId and s.is_deleted = false and s.is_active = true
             """
                 .trimIndent()
         val query = entityManager.createNativeQuery(sql)
@@ -45,9 +45,9 @@ class JpaUtils(
     fun getCurrentSeqByTableName(tableName: String): Long? {
         val sql =
             """
-                select seq.current_seq
-                from hms.seq_generate_table seq 
-                where seq.table_name = :tableName
+                SELECT seq.current_seq
+                FROM hms.seq_generate_table seq 
+                WHERE seq.table_name = :tableName
             """
                 .trimIndent()
         val query = entityManager.createNativeQuery(sql)
@@ -60,7 +60,7 @@ class JpaUtils(
         val sql = """
         update hms.seq_generate_table
         set current_seq = current_seq + :increment
-        where table_name = :tableName
+        WHERE table_name = :tableName
     """.trimIndent()
 
         val query = entityManager.createNativeQuery(sql)

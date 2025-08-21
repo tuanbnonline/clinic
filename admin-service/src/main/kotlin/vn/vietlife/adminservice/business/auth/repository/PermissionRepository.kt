@@ -14,8 +14,8 @@ interface PermissionRepository : ICategoryHasCodeRepository<Permission> {
         SELECT new vn.vietlife.adminservice.business.auth.dto.response.PermissionDTO(p, a, r) FROM Permission p
             LEFT JOIN Action a ON p.actionId = a.id AND a.isDeleted = false AND a.isActive = true 
             LEFT JOIN Resource r ON p.resourceId = r.id AND r.isDeleted = false AND r.isActive = true
-        WHERE function('unaccent', p.code) ILIKE concat('%',lower(function('unaccent', :#{#searchModel.code})),'%')
-            AND function('unaccent', p.name) ILIKE concat('%',lower(function('unaccent', :#{#searchModel.name})),'%')
+        WHERE CAST(FUNCTION('unaccent', p.code) AS STRING) ILIKE CONCAT('%', FUNCTION('unaccent', :#{#searchModel.code}), '%')
+            AND CAST(FUNCTION('unaccent', p.name) AS STRING) ILIKE CONCAT('%', FUNCTION('unaccent', :#{#searchModel.name}), '%')
             AND p.isDeleted = false
     """
     )

@@ -12,25 +12,25 @@ interface SurveyRepository : ICategoryHasCodeRepository<Survey> {
 
     @Query(
         """
-        select c
-        from Survey c
+        SELECT c
+        FROM Survey c
     """
     )
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<Survey>
 
     @Query(
         """
-        select new vn.vietlife.adminservice.business.category.dto.response.SurveyDTO(
+        SELECT new vn.vietlife.adminservice.business.category.dto.response.SurveyDTO(
             c,st.name
         )
-        from Survey c
-            left join SurveyType st on c.surveyTypeId = st.id and st.isDeleted = false and st.isActive = true
-        where c.isDeleted = false
-        and (coalesce(:#{#search.keyword},null) is null 
-            or (lower(function('unaccent', c.code)) like concat('%',lower(function('unaccent', :#{#search.keyword})),'%'))
-            or (lower(function('unaccent', c.name)) like concat('%',lower(function('unaccent', :#{#search.keyword})),'%'))
+        FROM Survey c
+            LEFT JOIN SurveyType st ON c.surveyTypeId = st.id AND st.isDeleted = false AND st.isActive = true
+        WHERE c.isDeleted = false
+        AND (COALESCE(:#{#search.keyword}, NULL) IS NULL 
+            OR (FUNCTION('unaccent', c.code) ILIKE FUNCTION('unaccent', CONCAT('%', :#{#search.keyword}, '%')))
+            OR (FUNCTION('unaccent', c.name) ILIKE FUNCTION('unaccent', CONCAT('%', :#{#search.keyword}, '%')))
         )
-        and (coalesce(:#{#search.isActive},null) is null or c.isActive = :#{#search.isActive})
+        AND (COALESCE(:#{#search.isActive}, NULL) IS NULL OR c.isActive = :#{#search.isActive})
     """
     )
     fun search(search: SearchSurveyRequestDTO, pageable: Pageable): Page<SurveyDTO>

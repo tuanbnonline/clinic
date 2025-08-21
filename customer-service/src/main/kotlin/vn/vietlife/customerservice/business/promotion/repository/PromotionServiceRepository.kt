@@ -14,18 +14,18 @@ interface PromotionServiceRepository : JpaRepository<PromotionService, UUID> {
     @Query(
         """
         select
-            ps.id as id,
-            ps.program_id as programId,
-            ps.service_group_id as serviceGroupId,
-            ps.service_id as serviceId,
-            ps.discount_rate as discountRate,
-            ps.discount_value as discountValue,
-            sg.name as serviceGroupName,
-            s.name as serviceName
-        from hms.promotion_service ps
-            left join system.sys_service s on ps.service_id = s.id and s.is_deleted = false and s.is_active = true
-            left join system.sys_service_group sg on ps.service_group_id = sg.id and sg.is_deleted = false and s.is_active =true
-        where ps.program_id = :programId
+            ps.id AS id,
+            ps.program_id AS programId,
+            ps.service_group_id AS serviceGroupId,
+            ps.service_id AS serviceId,
+            ps.discount_rate AS discountRate,
+            ps.discount_value AS discountValue,
+            sg.name AS serviceGroupName,
+            s.name AS serviceName
+        FROM hms.promotion_service ps
+            LEFT JOIN system.sys_service s ON ps.service_id = s.id AND s.is_deleted = false AND s.is_active = true
+            LEFT JOIN system.sys_service_group sg ON ps.service_group_id = sg.id AND sg.is_deleted = false AND s.is_active =true
+        WHERE ps.program_id = :programId
     """, nativeQuery = true
     )
     fun findAllByProgramId(programId: UUID, pageable: Pageable): Page<PromotionServiceProjection>

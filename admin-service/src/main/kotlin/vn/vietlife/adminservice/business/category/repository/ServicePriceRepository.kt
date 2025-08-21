@@ -14,51 +14,51 @@ interface ServicePriceRepository : ICategoryHasCodeRepository<ServicePrice> {
 
     @Query(
         """
-        select new vn.vietlife.adminservice.business.category.dto.response.ServicePriceDTO(sp, s.name,c1.name,c2.name)
-        from ServicePrice sp
-            left join Site s on sp.siteId = s.id and s.isActive = true and s.isDeleted = false
-            left join Category c1 on sp.state = c1.id and c1.isActive = true and c1.isDeleted = false
-            left join Category c2 on sp.priceType = c2.id and c2.isActive = true and c2.isDeleted = false
-        where (coalesce(:#{#searchModel.name},null) is null or lower(function('unaccent', sp.name)) like concat('%',lower(function('unaccent', :#{#searchModel.name})),'%'))
-        and (coalesce(:#{#searchModel.code},null) is null or lower(function('unaccent', sp.code)) like concat('%',lower(function('unaccent', :#{#searchModel.code})),'%'))
-        and (coalesce(:#{#searchModel.keyword},null) is null 
-                or lower(sp.docNum) like concat('%',lower(:#{#searchModel.keyword}),'%')
-                or lower(sp.description) like concat('%',lower(:#{#searchModel.keyword}),'%')
+        SELECT new vn.vietlife.adminservice.business.category.dto.response.ServicePriceDTO(sp, s.name,c1.name,c2.name)
+        FROM ServicePrice sp
+            LEFT JOIN Site s ON sp.siteId = s.id AND s.isActive = true AND s.isDeleted = false
+            LEFT JOIN Category c1 ON sp.state = c1.id AND c1.isActive = true AND c1.isDeleted = false
+            LEFT JOIN Category c2 ON sp.priceType = c2.id AND c2.isActive = true AND c2.isDeleted = false
+        WHERE (COALESCE(:#{#searchModel.name}, NULL) IS NULL OR CAST(FUNCTION('unaccent', sp.name) AS STRING) ILIKE FUNCTION('unaccent', CONCAT('%', :#{#searchModel.name}, '%')))
+        AND (COALESCE(:#{#searchModel.code}, NULL) IS NULL OR CAST(FUNCTION('unaccent', sp.code) AS STRING) ILIKE FUNCTION('unaccent', CONCAT('%', :#{#searchModel.code}, '%')))
+        AND (COALESCE(:#{#searchModel.keyword}, NULL) IS NULL 
+                OR LOWER(sp.docNum) ILIKE LOWER(CONCAT('%', :#{#searchModel.keyword}), '%')
+                OR LOWER(sp.description) ILIKE LOWER(CONCAT('%', :#{#searchModel.keyword}), '%')
             )
-        and sp.isDeleted = false
+        AND sp.isDeleted = false
     """
     )
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<ServicePriceDTO>
 
     @Query(
         """
-        select coalesce(max(sp.version),0)
-        from ServicePrice sp
-        where sp.isActive = true and sp.isDeleted = false
+        SELECT coalesce(max(sp.version),0)
+        FROM ServicePrice sp
+        WHERE sp.isActive = true AND sp.isDeleted = false
     """
     )
     fun findCurrentVersion(): Long
 
     @Query(
         """
-        select new vn.vietlife.adminservice.business.category.dto.response.ServicePriceDTO(
+        SELECT new vn.vietlife.adminservice.business.category.dto.response.ServicePriceDTO(
             sp,s.name,state.name,priceType.name
         )
-        from ServicePrice sp
-            left join Site s on sp.siteId = s.id and s.isActive = true and s.isDeleted = false
-            left join Category state on sp.state = sp.id and state.isDeleted = false and state.isActive = true
-            left join Category priceType on sp.priceType = priceType.id and priceType.isDeleted = false and priceType.isActive = true
-        where sp.id = :id
+        FROM ServicePrice sp
+            LEFT JOIN Site s ON sp.siteId = s.id AND s.isActive = true AND s.isDeleted = false
+            LEFT JOIN Category state ON sp.state = sp.id AND state.isDeleted = false AND state.isActive = true
+            LEFT JOIN Category priceType ON sp.priceType = priceType.id AND priceType.isDeleted = false AND priceType.isActive = true
+        WHERE sp.id = :id
     """
     )
     fun findByIdDetail(id: UUID): ServicePriceDTO?
 
     @Query(
         """
-        select sp
-        from ServicePrice sp
-        where sp.siteId = :siteId and sp.priceType = :priceType
-        and sp.isActive = :isActive and sp.isDeleted = :isDeleted
+        SELECT sp
+        FROM ServicePrice sp
+        WHERE sp.siteId = :siteId AND sp.priceType = :priceType
+        AND sp.isActive = :isActive AND sp.isDeleted = :isDeleted
     """
     )
     fun findBySiteIdAndPriceTypeAndIsActiveAndIsDeleted(

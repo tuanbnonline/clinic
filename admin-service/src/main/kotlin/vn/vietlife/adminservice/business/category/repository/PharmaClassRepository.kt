@@ -13,15 +13,15 @@ interface PharmaClassRepository : ICategoryHasCodeRepository<PharmaClass> {
 
     @Query(
         """
-        select new vn.vietlife.adminservice.business.category.dto.response.PharmaClassDTO(
+        SELECT new vn.vietlife.adminservice.business.category.dto.response.PharmaClassDTO(
             c
         )
-        from PharmaClass c
-        where (coalesce(:#{#searchModel.name},null) is null or lower(function('unaccent', c.name)) like concat('%',lower(function('unaccent', :#{#searchModel.name})),'%'))
-        and (coalesce(:#{#searchModel.code},null) is null or lower(function('unaccent', c.code)) like concat('%',lower(function('unaccent', :#{#searchModel.code})),'%'))
-        and (coalesce(:#{#searchModel.isActive},null) is null or c.isActive = :#{#searchModel.isActive})
+        FROM PharmaClass c
+        WHERE (COALESCE(:#{#searchModel.name}, NULL) IS NULL OR CAST(FUNCTION('unaccent', c.name) AS STRING) ILIKE FUNCTION('unaccent', CONCAT('%', :#{#searchModel.name}, '%')))
+        AND (COALESCE(:#{#searchModel.code}, NULL) IS NULL OR CAST(FUNCTION('unaccent', c.code) AS STRING) ILIKE FUNCTION('unaccent', CONCAT('%', :#{#searchModel.code}, '%')))
+        AND (COALESCE(:#{#searchModel.isActive}, NULL) IS NULL OR c.isActive = :#{#searchModel.isActive})
 
-        and c.isDeleted = false
+        AND c.isDeleted = false
     """
     )
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<PharmaClassDTO>

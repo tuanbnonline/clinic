@@ -15,13 +15,12 @@ interface UserRepository : JpaRepository<User, UUID> {
 
     @Query(
         """
-        SELECT new vn.vietlife.adminservice.business.category.dto.response.UserDTO(
-            u, e
-        )
+        SELECT new vn.vietlife.adminservice.business.category.dto.response.UserDTO(u, e)
         FROM User u
             LEFT JOIN Employee e ON e.id = u.employeeId AND e.isDeleted = false AND e.isActive = true 
-        WHERE function('unaccent', u.userTitle) ILIKE function('unaccent', :userTitle)
-            AND (u.employeeId IS NULL OR function('unaccent', e.fullName) ILIKE function('unaccent', :employeeName))
+        WHERE CAST(FUNCTION('unaccent', u.userTitle) AS STRING) ILIKE CAST(FUNCTION('unaccent', :userTitle) AS STRING) 
+            AND ((u.employeeId IS NULL AND :employeeName = '%') 
+                OR CAST(FUNCTION('unaccent', e.fullName) AS STRING) ILIKE CAST(FUNCTION('unaccent', :employeeName) AS STRING))
             AND (:status IS NULL OR STR(u.status) = :status) 
             AND STR(u.status) <> :deletedStatus
     """

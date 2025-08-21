@@ -9,22 +9,22 @@ import java.util.*
 interface PharmaPriceRateRepository : JpaRepository<PharmaPriceRate, UUID> {
     @Query(
         """
-        select ppr
-        from PharmaPriceRate ppr
-        where ppr.pharmaType = :pharmaType
-        and (coalesce(:pharmaGroup,null) is null or ppr.pharmaGroup = :pharmaGroup )
+        SELECT ppr
+        FROM PharmaPriceRate ppr
+        WHERE ppr.pharmaType = :pharmaType
+        AND (COALESCE(:pharmaGroup,null) IS NULL OR ppr.pharmaGroup = :pharmaGroup )
     """
     )
     fun findByPharmaTypeAndPharmaGroup(pharmaType: UUID, pharmaGroup: UUID?): MutableList<PharmaPriceRate>
 
     @Query(
         """
-       select ppr
-       from Pharma p
-            left join PharmaPriceRate ppr on p.pharmaType = ppr.pharmaType and (p.pharmaGroup = ppr.pharmaGroup or (ppr.pharmaGroup is null and p.pharmaGroup is null))
-       where (coalesce(ppr.minPrice,null) is null or ppr.minPrice < :price ) 
-       and (coalesce(ppr.maxPrice,null) is null or ppr.maxPrice > :price)
-       and p.id = :pharmaId
+       SELECT ppr
+       FROM Pharma p
+            LEFT JOIN PharmaPriceRate ppr ON p.pharmaType = ppr.pharmaType AND (p.pharmaGroup = ppr.pharmaGroup OR (ppr.pharmaGroup IS NULL AND p.pharmaGroup is null))
+       WHERE (COALESCE(ppr.minPrice,null) IS NULL OR ppr.minPrice < :price ) 
+       AND (COALESCE(ppr.maxPrice,null) IS NULL OR ppr.maxPrice > :price)
+       AND p.id = :pharmaId
     """
     )
     fun findByPharmaId(pharmaId: UUID, price: BigDecimal): PharmaPriceRate?

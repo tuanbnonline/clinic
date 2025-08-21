@@ -24,28 +24,28 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, U
 
     @Query(
         """
-        with sumQuantity as (select ssq.pharma_id, sum(ssq.quantity) as quantity
-                     from hms.storage_stock_quantity ssq
-                     where (coalesce(:#{#search.storageId}, null) is null or :#{#search.storageId} = ssq.storage_id)
-                     and (coalesce(:#{#search.pharmaId}, null) is null or :#{#search.pharmaId} = ssq.pharma_id)
-                     group by ssq.pharma_id),
-             sumBooking as (select ssb.pharma_id, sum(ssb.booking_value) as bookingQuantity
-                            from hms.storage_stock_booking_detail ssb
-                            where (coalesce(:#{#search.storageId}, null) is null or :#{#search.storageId} = ssb.storage_id)
-                            and (coalesce(:#{#search.pharmaId}, null) is null or :#{#search.pharmaId} = ssb.pharma_id)
-                            group by ssb.pharma_id)
-        select sq.pharma_id as pharmaId,
-               coalesce(sq.quantity, 0) - coalesce(sb.bookingQuantity, 0) as remainQuantity,
-               p.name as pharmaName,
-               p.code as pharmaCode,
-               p.active_pharma_ingredient as pharmaActiveIngredient,
-               p.unit_use_id as pharmaUnitUseId,
+        with sumQuantity AS (SELECT ssq.pharma_id, sum(ssq.quantity) AS quantity
+                     FROM hms.storage_stock_quantity ssq
+                     WHERE (COALESCE(:#{#search.storageId}, NULL) IS NULL OR :#{#search.storageId} = ssq.storage_id)
+                     AND (COALESCE(:#{#search.pharmaId}, NULL) IS NULL OR :#{#search.pharmaId} = ssq.pharma_id)
+                     GROUP BY ssq.pharma_id),
+             sumBooking AS (SELECT ssb.pharma_id, sum(ssb.booking_value) AS bookingQuantity
+                            FROM hms.storage_stock_booking_detail ssb
+                            WHERE (COALESCE(:#{#search.storageId}, NULL) IS NULL OR :#{#search.storageId} = ssb.storage_id)
+                            AND (COALESCE(:#{#search.pharmaId}, NULL) IS NULL OR :#{#search.pharmaId} = ssb.pharma_id)
+                            GROUP BY ssb.pharma_id)
+        SELECT sq.pharma_id AS pharmaId,
+               coalesce(sq.quantity, 0) - coalesce(sb.bookingQuantity, 0) AS remainQuantity,
+               p.name AS pharmaName,
+               p.code AS pharmaCode,
+               p.active_pharma_ingredient AS pharmaActiveIngredient,
+               p.unit_use_id AS pharmaUnitUseId,
                c.name   as pharmaUnitUseName
-        from sumQuantity sq
-                 left join sumBooking sb on sq.pharma_id = sb.pharma_id
-                 left join system.sys_pharma p on sq.pharma_id = p.id and p.is_deleted = false and p.is_active = true
-                 left join system.sys_category c on p.unit_use_id = c.id and c.is_deleted = false and c.is_active = true
-        where (coalesce(:#{#search.name}, null) is null or lower(unaccent(p.name)) ilike concat('%', lower(unaccent(:#{#search.name})), '%'))
+        FROM sumQuantity sq
+                 LEFT JOIN sumBooking sb ON sq.pharma_id = sb.pharma_id
+                 LEFT JOIN system.sys_pharma p ON sq.pharma_id = p.id AND p.is_deleted = false AND p.is_active = true
+                 LEFT JOIN system.sys_category c ON p.unit_use_id = c.id AND c.is_deleted = false AND c.is_active = true
+        WHERE (COALESCE(:#{#search.name}, NULL) IS NULL OR LOWER(UNACCENT(p.name)) ILIKE LOWER(UNACCENT(CONCAT('%', :#{#search.name}, '%')))
     """, nativeQuery = true
     )
     fun searchPharmaWithRemain(
@@ -56,10 +56,10 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, U
 
     @Query(
         """
-        select new vn.vietlife.pharmaservice.business.pharma.dto.response.StorageStockQuantityDTO(ssq)
-        from StorageStockQuantity ssq
-        where (coalesce(:#{#search.storageId}, null) is null or ssq.storageId = :#{#search.storageId})
-        and (coalesce(:#{#search.pharmaId}, null) is null or ssq.pharmaId = :#{#search.pharmaId})
+        SELECT new vn.vietlife.pharmaservice.business.pharma.dto.response.StorageStockQuantityDTO(ssq)
+        FROM StorageStockQuantity ssq
+        WHERE (COALESCE(:#{#search.storageId}, NULL) IS NULL OR ssq.storageId = :#{#search.storageId})
+        AND (COALESCE(:#{#search.pharmaId}, NULL) IS NULL OR ssq.pharmaId = :#{#search.pharmaId})
     """
     )
     fun searchBatchesWithRemain(search: SearchBatchesWithRemainDTO, pageable: Pageable): Page<StorageStockQuantityDTO>
@@ -67,19 +67,19 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, U
 
     @Query(
         """
-            with sumQuantity as (select ssq.pharma_id, sum(ssq.quantity) as quantity
-                             from hms.storage_stock_quantity ssq
-                             where (:storageId is null or :storageId = ssq.storage_id)
-                             group by ssq.pharma_id),
-             sumBooking as (select ssb.pharma_id, sum(ssb.booking_value) as bookingQuantity
-                            from hms.storage_stock_booking_detail ssb
-                            where (:storageId is null or :storageId = ssb.storage_id)
-                            group by ssb.pharma_id)
-            select sq.pharma_id                                               as pharmaId,
-                   coalesce(sq.quantity, 0) - coalesce(sb.bookingQuantity, 0) as remainQuantity
-            from sumQuantity sq
-                     left join sumBooking sb on sq.pharma_id = sb.pharma_id
-                     left join system.sys_pharma p on sq.pharma_id = p.id and p.is_deleted = false and p.is_active = true
+            with sumQuantity AS (SELECT ssq.pharma_id, sum(ssq.quantity) AS quantity
+                             FROM hms.storage_stock_quantity ssq
+                             WHERE (:storageId IS NULL OR :storageId = ssq.storage_id)
+                             GROUP BY ssq.pharma_id),
+             sumBooking AS (SELECT ssb.pharma_id, sum(ssb.booking_value) AS bookingQuantity
+                            FROM hms.storage_stock_booking_detail ssb
+                            WHERE (:storageId IS NULL OR :storageId = ssb.storage_id)
+                            GROUP BY ssb.pharma_id)
+            SELECT sq.pharma_id                                               as pharmaId,
+                   coalesce(sq.quantity, 0) - coalesce(sb.bookingQuantity, 0) AS remainQuantity
+            FROM sumQuantity sq
+                     LEFT JOIN sumBooking sb ON sq.pharma_id = sb.pharma_id
+                     LEFT JOIN system.sys_pharma p ON sq.pharma_id = p.id AND p.is_deleted = false AND p.is_active = true
             WHERE p.id = ANY(:pharmaIds)
         """, nativeQuery = true
     )
@@ -93,21 +93,21 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, U
 
     @Query(
         """
-        select coalesce(sum(coalesce(ssq.quantity, 0)), 0)
-        from StorageStockQuantity ssq
-        where ssq.pharmaId = :pharmaId and ssq.storageId = :storageId
+        SELECT coalesce(sum(COALESCE(ssq.quantity, 0)), 0)
+        FROM StorageStockQuantity ssq
+        WHERE ssq.pharmaId = :pharmaId AND ssq.storageId = :storageId
     """
     )
     fun getTotalQuantityByPharmaIdAndStorageId(pharmaId: UUID, storageId: UUID): Double
 
     @Query(
         """
-        select coalesce(sum(ssq.quantity), 0)
-            from hms.storage_stock_quantity ssq
-            where ssq.pharma_id = :pharmaId
-              and ssq.storage_id = :storageId
-              and ssq.batch_number = :batchNumber
-              and (coalesce(:batchNumber,null) is null or ssq.batch_number = :batchNumber)
+        SELECT coalesce(sum(ssq.quantity), 0)
+            FROM hms.storage_stock_quantity ssq
+            WHERE ssq.pharma_id = :pharmaId
+              AND ssq.storage_id = :storageId
+              AND ssq.batch_number = :batchNumber
+              AND (COALESCE(:batchNumber,null) IS NULL OR ssq.batch_number = :batchNumber)
     """, nativeQuery = true
     )
     fun getTotalQuantityByPharmaIdAndStorageIdAndBatchNumberAndDocRef(
@@ -120,12 +120,12 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, U
 
     @Query(
         """
-        select ssq
-        from StorageStockQuantity ssq
-        where ssq.pharmaId = :#{#search.pharmaId}
-        and ssq.storageId = :#{#search.storageId}
-        and ssq.quantity > 0
-        order by ssq.expireDate asc, ssq.docDate asc
+        SELECT ssq
+        FROM StorageStockQuantity ssq
+        WHERE ssq.pharmaId = :#{#search.pharmaId}
+        AND ssq.storageId = :#{#search.storageId}
+        AND ssq.quantity > 0
+        ORDER BY ssq.expireDate asc, ssq.docDate asc
     """
     )
     fun getBatchesOrdered(search: SearchBatchOrdered): List<StorageStockQuantity>
@@ -139,7 +139,7 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, U
             FROM hms.storage_stock_quantity ssq
                      JOIN system.sys_pharma p ON ssq.pharma_id = p.id AND p.is_deleted = false AND p.is_active = true
                      JOIN system.sys_pharma_type ps ON p.pharma_type = ps.id AND ps.is_deleted = false AND p.is_active = true
-            WHERE (p.code ilike :keyword OR p.name ilike :keyword)
+            WHERE (p.code ILIKE :keyword OR p.name ILIKE :keyword)
               AND p.pharma_type = :pharmaType
               AND ssq.storage_id = :storageId
             GROUP BY p.id, p.name, p.code
@@ -187,50 +187,50 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, U
 
     @Query(
         """
-        select 
-            ssq.pharma_id as pharmaId,
-            p.code as pharmaCode,
-            p.name as pharmaName,
-            unit.id as unitId,
-            unit.name as unitName,
-            p.active_pharma_ingredient as activePharmaIngredient,
-            coalesce(sum(ssq.quantity),0) as quantity
-        from hms.storage_stock_quantity ssq
-            left join system.sys_pharma p on ssq.pharma_id = p.id and p.is_active = true and p.is_deleted = false
-            left join system.sys_category unit on unit.id = p.unit_storage_id and unit.is_active = true and unit.is_deleted = false
-        where (coalesce(:#{#search.storageIds},null) is null or ssq.storage_id in (:#{#search.storageIds}))
-        and (coalesce(:#{#search.pharmaCode},null) is null or lower(unaccent(p.code)) like concat('%',lower(unaccent(:#{#search.pharmaCode})),'%') )
-        and (coalesce(:#{#search.pharmaName},null) is null or lower(unaccent(p.name)) like concat('%',lower(unaccent(:#{#search.pharmaName})),'%') )
-        group by ssq.pharma_id,p.code,p.name,p.active_pharma_ingredient,unit.id
+        SELECT 
+            ssq.pharma_id AS pharmaId,
+            p.code AS pharmaCode,
+            p.name AS pharmaName,
+            unit.id AS unitId,
+            unit.name AS unitName,
+            p.active_pharma_ingredient AS activePharmaIngredient,
+            coalesce(sum(ssq.quantity),0) AS quantity
+        FROM hms.storage_stock_quantity ssq
+            LEFT JOIN system.sys_pharma p ON ssq.pharma_id = p.id AND p.is_active = true AND p.is_deleted = false
+            LEFT JOIN system.sys_category unit ON unit.id = p.unit_storage_id AND unit.is_active = true AND unit.is_deleted = false
+        WHERE (COALESCE(:#{#search.storageIds}, NULL) IS NULL OR ssq.storage_id IN (:#{#search.storageIds}))
+        AND (COALESCE(:#{#search.pharmaCode}, NULL) IS NULL OR LOWER(UNACCENT(p.code)) ILIKE LOWER(UNACCENT(CONCAT('%', :#{#search.pharmaCode}, '%')))
+        AND (COALESCE(:#{#search.pharmaName}, NULL) IS NULL OR LOWER(UNACCENT(p.name)) ILIKE LOWER(UNACCENT(CONCAT('%', :#{#search.pharmaName}, '%')))
+        GROUP BY ssq.pharma_id,p.code,p.name,p.active_pharma_ingredient,unit.id
     """, nativeQuery = true
     )
     fun searchStockSummary(search: SearchStorageStockQuantity, pageable: Pageable): Page<StorageStockQuantitySummary>
 
     @Query(
         """
-        select 
-            p.pharma_type as pharmaType,
-            spt.name as pharmaTypeName,
-            ssq.pharma_id as pharmaId,
-            p.code as pharmaCode,
-            p.name as pharmaName,
-            unit.id as unitId,
-            unit.name as unitName,
-            ssq.batch_number as batchNumber,
-            ssq.expire_date as expireDate,
-            ssq.quantity as quantity,
-            ssq.doc_ref as docRef,
-            psd.code as docRefCode,
-            date_part('days', ssq.expire_date - current_timestamp) as remainDuration
-        from hms.storage_stock_quantity ssq
-            left join system.sys_pharma p on ssq.pharma_id = p.id and p.is_active = true and p.is_deleted = false
-            left join system.sys_pharma_type spt on spt.id = p.pharma_type and spt.is_active = true and spt.is_deleted = false
-            left join system.sys_category unit on unit.id = p.unit_storage_id and unit.is_active = true and unit.is_deleted = false
-            left join hms.pharma_stock_document psd on ssq.doc_ref = psd.id and psd.is_active = true and psd.is_deleted = false
-        where (coalesce(:#{#search.storageId},null) is null or ssq.storage_id in (:#{#search.storageId}))
-        and (coalesce(:#{#search.pharmaCode},null) is null or lower(unaccent(p.code)) like concat('%',lower(unaccent(:#{#search.pharmaCode})),'%') )
-        and (coalesce(:#{#search.pharmaType},null) is null or p.pharma_type = :#{#search.pharmaType})
-        and (coalesce(:#{#search.pharmaName},null) is null or lower(unaccent(p.name)) like concat('%',lower(unaccent(:#{#search.pharmaName})),'%') )
+        SELECT 
+            p.pharma_type AS pharmaType,
+            spt.name AS pharmaTypeName,
+            ssq.pharma_id AS pharmaId,
+            p.code AS pharmaCode,
+            p.name AS pharmaName,
+            unit.id AS unitId,
+            unit.name AS unitName,
+            ssq.batch_number AS batchNumber,
+            ssq.expire_date AS expireDate,
+            ssq.quantity AS quantity,
+            ssq.doc_ref AS docRef,
+            psd.code AS docRefCode,
+            date_part('days', ssq.expire_date - current_timestamp) AS remainDuration
+        FROM hms.storage_stock_quantity ssq
+            LEFT JOIN system.sys_pharma p ON ssq.pharma_id = p.id AND p.is_active = true AND p.is_deleted = false
+            LEFT JOIN system.sys_pharma_type spt ON spt.id = p.pharma_type AND spt.is_active = true AND spt.is_deleted = false
+            LEFT JOIN system.sys_category unit ON unit.id = p.unit_storage_id AND unit.is_active = true AND unit.is_deleted = false
+            LEFT JOIN hms.pharma_stock_document psd ON ssq.doc_ref = psd.id AND psd.is_active = true AND psd.is_deleted = false
+        WHERE (COALESCE(:#{#search.storageId}, NULL) IS NULL OR ssq.storage_id IN (:#{#search.storageId}))
+        AND (COALESCE(:#{#search.pharmaCode}, NULL) IS NULL OR LOWER(UNACCENT(p.code)) ILIKE LOWER(UNACCENT(CONCAT('%', :#{#search.pharmaCode}, '%')))
+        AND (COALESCE(:#{#search.pharmaType}, NULL) IS NULL OR p.pharma_type = :#{#search.pharmaType})
+        AND (COALESCE(:#{#search.pharmaName}, NULL) IS NULL OR LOWER(UNACCENT(p.name)) ILIKE LOWER(UNACCENT(CONCAT('%', :#{#search.pharmaName}, '%')))
     """, nativeQuery = true
     )
     fun searchStockExpirationWarning(

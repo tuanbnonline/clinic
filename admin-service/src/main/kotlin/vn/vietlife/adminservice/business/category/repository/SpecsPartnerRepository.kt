@@ -13,13 +13,13 @@ interface SpecsPartnerRepository : ICategoryHasCodeRepository<SpecsPartner> {
 
     @Query(
         """
-        select new vn.vietlife.adminservice.business.category.dto.response.SpecsPartnerDTO(
+        SELECT new vn.vietlife.adminservice.business.category.dto.response.SpecsPartnerDTO(
             c,c.name
         )
-        from SpecsPartner c
-        where (coalesce(:#{#searchModel.name},null) is null or lower(function('unaccent', c.name)) like concat('%',lower(function('unaccent', :#{#searchModel.name})),'%'))
-        and (coalesce(:#{#searchModel.code},null) is null or lower(function('unaccent', c.code)) like concat('%',lower(function('unaccent', :#{#searchModel.code})),'%'))
-        and c.isDeleted = false
+        FROM SpecsPartner c
+        WHERE (COALESCE(:#{#searchModel.name}, NULL) IS NULL OR CAST(FUNCTION('unaccent', c.name) AS STRING) ILIKE FUNCTION('unaccent', CONCAT('%', :#{#searchModel.name}, '%')))
+        AND (COALESCE(:#{#searchModel.code}, NULL) IS NULL OR CAST(FUNCTION('unaccent', c.code) AS STRING) ILIKE FUNCTION('unaccent', CONCAT('%', :#{#searchModel.code}, '%')))
+        AND c.isDeleted = false
     """
     )
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<SpecsPartnerDTO>

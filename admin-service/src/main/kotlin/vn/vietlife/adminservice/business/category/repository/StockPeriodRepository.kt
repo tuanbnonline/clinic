@@ -8,16 +8,16 @@ import java.util.*
 interface StockPeriodRepository : JpaRepository<StockPeriod, UUID> {
     @Query(
         """
-        select sp
-        from StockPeriod sp
-        where 
+        SELECT sp
+        FROM StockPeriod sp
+        WHERE 
         (
             sp.year > :currentYear 
-            or (
-                sp.year = :currentYear and sp.quarter >= :currentQuarter
+            OR (
+                sp.year = :currentYear AND sp.quarter >= :currentQuarter
             )
-            or (
-                sp.year = :currentYear and sp.month >= :currentMonth
+            OR (
+                sp.year = :currentYear AND sp.month >= :currentMonth
             )
         )
     """

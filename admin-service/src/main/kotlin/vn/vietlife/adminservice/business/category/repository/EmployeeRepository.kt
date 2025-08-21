@@ -19,19 +19,19 @@ interface EmployeeRepository : ICategoryHasCodeRepository<Employee> {
 
     @Query(
         """
-        select new vn.vietlife.adminservice.business.category.dto.response.EmployeeDTO(
+        SELECT new vn.vietlife.adminservice.business.category.dto.response.EmployeeDTO(
             e,c1.name,s.name,p.name,c2.name,c3.name,c4.name,c5.name
         ) 
-        from Employee e
-            left join Category c1 ON e.genderId = c1.id AND c1.isActive = true AND c1.isDeleted = false
-            left join Site s ON e.siteId = s.id AND s.isActive = true AND s.isDeleted = false
-            left join Department p ON e.departmentId = p.id AND p.isActive=true AND p.isDeleted = false
-            left join Category c2 ON e.positionId = c2.id AND c2.isActive=true AND c2.isDeleted = false
-            left join Category c3 ON e.educationLevelId = c3.id AND c3.isActive=true AND c3.isDeleted = false
-            left join Category c4 ON e.hrGroupId = c4.id AND c4.isActive=true AND c4.isDeleted = false
-            left join Category c5 ON e.hrStatusId = c5.id AND c5.isActive=true AND c5.isDeleted = false
-        where (coalesce(:#{#searchModel.name},null) is null or lower(function('unaccent', e.fullName)) like concat('%',lower(function('unaccent', :#{#searchModel.fullName})),'%'))
-        AND (coalesce(:#{#searchModel.code},null) is null or lower(function('unaccent', e.code)) like concat('%',lower(function('unaccent', :#{#searchModel.code})),'%'))
+        FROM Employee e
+            LEFT JOIN Category c1 ON e.genderId = c1.id AND c1.isActive = true AND c1.isDeleted = false
+            LEFT JOIN Site s ON e.siteId = s.id AND s.isActive = true AND s.isDeleted = false
+            LEFT JOIN Department p ON e.departmentId = p.id AND p.isActive=true AND p.isDeleted = false
+            LEFT JOIN Category c2 ON e.positionId = c2.id AND c2.isActive=true AND c2.isDeleted = false
+            LEFT JOIN Category c3 ON e.educationLevelId = c3.id AND c3.isActive=true AND c3.isDeleted = false
+            LEFT JOIN Category c4 ON e.hrGroupId = c4.id AND c4.isActive=true AND c4.isDeleted = false
+            LEFT JOIN Category c5 ON e.hrStatusId = c5.id AND c5.isActive=true AND c5.isDeleted = false
+        WHERE (COALESCE(:#{#searchModel.name}, NULL) IS NULL OR CAST(FUNCTION('unaccent', e.fullName) AS STRING) ILIKE FUNCTION('unaccent', CONCAT('%', :#{#searchModel.fullName}, '%')))
+        AND (COALESCE(:#{#searchModel.code}, NULL) IS NULL OR CAST(FUNCTION('unaccent', e.code) AS STRING) ILIKE FUNCTION('unaccent', CONCAT('%', :#{#searchModel.code}, '%')))
         AND e.isDeleted = false
     """
     )
@@ -39,15 +39,15 @@ interface EmployeeRepository : ICategoryHasCodeRepository<Employee> {
 
     @Query(
         """
-        select e.*,u.id as userId
-        from system.sys_employee e
-            left join system.sys_category c1 on c1.id = e.hr_group_id and c1.is_active = true and c1.is_deleted = false
-            left join system.sys_user u on e.id = u.employee_id and u.status= cast(:userStatus as system.user_status)
-        where (coalesce(:#{#search.fullName},null) is null or lower(function('unaccent', e.full_name)) like concat('%',lower(function('unaccent', :#{#search.fullName})),'%'))
-        and (coalesce(:#{#search.isActive},null) is null or e.is_active=:#{#search.isActive})
-        and (coalesce(:#{#search.hrGroupCode},null) is null or c1.code=:#{#search.hrGroupCode})
-        and (coalesce(:#{#search.id},null) is null or e.id=:#{#search.id})
-        and e.is_deleted = false
+        SELECT e.*, u.id AS userId
+        FROM system.sys_employee e
+            LEFT JOIN system.sys_category c1 ON c1.id = e.hr_group_id AND c1.is_active = true AND c1.is_deleted = false
+            LEFT JOIN system.sys_user u ON e.id = u.employee_id AND u.status = CAST(:userStatus AS system.user_status)
+        WHERE (COALESCE(:#{#search.fullName}, NULL) IS NULL OR UNACCENT(e.full_name) ILIKE UNACCENT(CONCAT('%', CAST(:#{#search.fullName} AS text), '%')))
+        AND (COALESCE(:#{#search.isActive}, NULL) IS NULL OR e.is_active = :#{#search.isActive})
+        AND (COALESCE(:#{#search.hrGroupCode}, NULL) IS NULL OR c1.code = :#{#search.hrGroupCode})
+        AND (COALESCE(:#{#search.id}, NULL) IS NULL OR e.id = :#{#search.id})
+        AND e.is_deleted = false
     """, nativeQuery = true
     )
     fun search(

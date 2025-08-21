@@ -11,17 +11,17 @@ interface StockForecastingTotalDetailRepository : JpaRepository<StockForecasting
     @Query(
         """
         select
-            sfd.pharma_id as pharmaId,
-            p.code as pharmaCode,
-            p.name as pharmaName,
-            sfd.unit_id as unitId,
-            c.name as unitName,
-            sfd.quantity as forecastQuantity,
-            sfd.quantity_approved as approveQuantity
-        from hms.stock_forecasting_total_dt sfd
-                 left join system.sys_pharma p on sfd.pharma_id = p.id and p.is_deleted = false and p.is_active = true
-                 left join system.sys_category c on sfd.unit_id = c.id and p.is_deleted = false and p.is_active = true
-        where sfd.forecasting_total_id = :forecastingTotalId
+            sfd.pharma_id AS pharmaId,
+            p.code AS pharmaCode,
+            p.name AS pharmaName,
+            sfd.unit_id AS unitId,
+            c.name AS unitName,
+            sfd.quantity AS forecastQuantity,
+            sfd.quantity_approved AS approveQuantity
+        FROM hms.stock_forecasting_total_dt sfd
+                 LEFT JOIN system.sys_pharma p ON sfd.pharma_id = p.id AND p.is_deleted = false AND p.is_active = true
+                 LEFT JOIN system.sys_category c ON sfd.unit_id = c.id AND p.is_deleted = false AND p.is_active = true
+        WHERE sfd.forecasting_total_id = :forecastingTotalId
     """, nativeQuery = true
     )
     fun findAllByForecastingTotalId(forecastingTotalId: UUID): List<SummaryPharmaProjection>

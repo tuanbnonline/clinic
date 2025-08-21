@@ -11,10 +11,10 @@ interface PromotionMembershipCardRepository : JpaRepository<PromotionMembership,
 
     @Query(
         """
-        select new vn.vietlife.customerservice.business.promotion.dto.response.PromotionMembershipResponse(pv,v.name)
-        from PromotionMembership pv
-        left join MembershipCard v on v.id = pv.membershipCardId
-        where pv.programId = :programId
+        SELECT new vn.vietlife.customerservice.business.promotion.dto.response.PromotionMembershipResponse(pv,v.name)
+        FROM PromotionMembership pv
+        LEFT JOIN MembershipCard v ON v.id = pv.membershipCardId
+        WHERE pv.programId = :programId
     """
     )
     fun findByProgramId(programId: UUID): MutableList<PromotionMembershipResponse>

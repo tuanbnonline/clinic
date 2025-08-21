@@ -66,10 +66,10 @@ interface FeeDiscountRepository : JpaRepository<HmsFeeDiscount, UUID> {
         LEFT JOIN
             system.sys_category sc ON hrs.type_price_id = sc.id
         WHERE hrs.register_id = :registerId
-            and hp.is_deleted = false
-            and hp.is_active = true
-            and hrs.is_active = true
-            and hrs.is_deleted = false
+            AND hp.is_deleted = false
+            AND hp.is_active = true
+            AND hrs.is_active = true
+            AND hrs.is_deleted = false
     """, nativeQuery = true
     )
     fun getLstRegisterServiceByRegisterId(registerId: UUID): List<RegisterServiceDTO>
@@ -116,17 +116,17 @@ WHERE fd.is_active = TRUE
   AND fd.is_deleted = FALSE
   AND hp.is_deleted = FALSE
     AND
-(coalesce(:#{#searchModel.discountNo}, null) is null or lower(unaccent(fd.discount_no)) like concat('%',lower(unaccent(:#{#searchModel.discountNo})),'%'))
+(COALESCE(:#{#searchModel.discountNo}, NULL) IS NULL OR LOWER(UNACCENT(fd.discount_no)) ILIKE LOWER(UNACCENT(CONCAT('%', :#{#searchModel.discountNo}, '%')))
     AND
-(coalesce(:#{#searchModel.discountFromDate}, null) IS NULL OR fd.created_at >= TO_TIMESTAMP(:#{#searchModel.discountFromDate}, 'YYYY-MM-DD HH24:MI:SS'))
+(COALESCE(:#{#searchModel.discountFromDate}, NULL) IS NULL OR fd.created_at >= TO_TIMESTAMP(:#{#searchModel.discountFromDate}, 'YYYY-MM-DD HH24:MI:SS'))
 AND
-(coalesce(:#{#searchModel.discountToDate}, null) IS NULL OR fd.created_at <= TO_TIMESTAMP(:#{#searchModel.discountToDate}, 'YYYY-MM-DD HH24:MI:SS'))
+(COALESCE(:#{#searchModel.discountToDate}, NULL) IS NULL OR fd.created_at <= TO_TIMESTAMP(:#{#searchModel.discountToDate}, 'YYYY-MM-DD HH24:MI:SS'))
   AND
-(coalesce(:#{#searchModel.customerCode}, null) is null or lower(unaccent(hp.code)) like concat('%',lower(unaccent(:#{#searchModel.customerCode})),'%'))
+(COALESCE(:#{#searchModel.customerCode}, NULL) IS NULL OR LOWER(UNACCENT(hp.code)) ILIKE LOWER(UNACCENT(CONCAT('%', :#{#searchModel.customerCode}, '%')))
 AND
-(coalesce(:#{#searchModel.customerName}, null) is null or lower(unaccent(hp.full_name)) like concat('%',lower(unaccent(:#{#searchModel.customerName})),'%'))
-AND (coalesce(:#{#searchModel.discountType}, null) IS NULL OR fd.discount_type = :#{#searchModel.discountType}) 
-AND (coalesce(:#{#searchModel.requestType}, null) IS NULL OR hr.request_type = :#{#searchModel.requestType}) 
+(COALESCE(:#{#searchModel.customerName}, NULL) IS NULL OR LOWER(UNACCENT(hp.full_name)) ILIKE LOWER(UNACCENT(CONCAT('%', :#{#searchModel.customerName}, '%')))
+AND (COALESCE(:#{#searchModel.discountType}, NULL) IS NULL OR fd.discount_type = :#{#searchModel.discountType}) 
+AND (COALESCE(:#{#searchModel.requestType}, NULL) IS NULL OR hr.request_type = :#{#searchModel.requestType}) 
 ORDER BY fd.fee_discount_time DESC;
     """,
         nativeQuery = true

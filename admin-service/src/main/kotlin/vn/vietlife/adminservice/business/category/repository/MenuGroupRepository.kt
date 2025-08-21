@@ -11,8 +11,8 @@ interface MenuGroupRepository : ICategoryHasCodeRepository<MenuGroup> {
     @Query(
         """
         SELECT mg FROM MenuGroup mg
-        WHERE function('unaccent', mg.code) ILIKE concat('%',function('unaccent', :#{#searchModel.code}),'%')
-            AND function('unaccent', mg.name) ILIKE concat('%',function('unaccent', :#{#searchModel.name}),'%')
+        WHERE CAST(FUNCTION('unaccent', mg.code) AS STRING) ILIKE CONCAT('%', FUNCTION('unaccent', :#{#searchModel.code}), '%')
+            AND CAST(FUNCTION('unaccent', mg.name) AS STRING) ILIKE CONCAT('%', FUNCTION('unaccent', :#{#searchModel.name}), '%')
             AND mg.isDeleted = false
     """
     )

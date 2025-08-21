@@ -14,9 +14,9 @@ interface UserDeptRepository : ICategoryRepository<UserDept> {
 
     @Query(
         """
-        select new vn.vietlife.adminservice.business.category.dto.response.UserDeptDTO(c,'',d.name)
-        from UserDept c
-            left join Department d on c.deptId = d.id and d.isDeleted = false and d.isActive = true
+        SELECT new vn.vietlife.adminservice.business.category.dto.response.UserDeptDTO(c,'',d.name)
+        FROM UserDept c
+            LEFT JOIN Department d ON c.deptId = d.id AND d.isDeleted = false AND d.isActive = true
     """
     )
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<UserDeptDTO>

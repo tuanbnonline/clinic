@@ -14,10 +14,11 @@ interface PharmaResourceRepository : JpaRepository<PharmaResource, UUID> {
 
     @Query(
         """
-        select new vn.vietlife.pharmaservice.business.pharma.dto.response.PharmaResourceDTO(sdd)
-        from PharmaResource sdd
-        where (coalesce(:#{#search.keyword},null) is null or function('unaccent', sdd.name) ilike concat('%',lower(function('unaccent', :#{#search.keyword})),'%' )  )
-        and sdd.isActive = true and sdd.isDeleted = false
+        SELECT new vn.vietlife.pharmaservice.business.pharma.dto.response.PharmaResourceDTO(sdd)
+        FROM PharmaResource sdd
+        WHERE (COALESCE(:#{#search.keyword}, NULL) IS NULL 
+            OR CAST(FUNCTION('unaccent', sdd.name) AS STRING) ILIKE CONCAT('%', CAST(FUNCTION('unaccent', :#{#search.keyword}) AS STRING), '%'))
+        AND sdd.isActive = true AND sdd.isDeleted = false
     """
     )
     fun search(search: SearchPharmaResource, pageable: Pageable): Page<PharmaResourceDTO>

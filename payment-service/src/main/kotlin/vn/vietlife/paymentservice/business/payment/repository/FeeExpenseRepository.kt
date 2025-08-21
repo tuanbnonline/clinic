@@ -33,15 +33,15 @@ FROM hms.fee_expense fe
 WHERE fe.is_active = TRUE
   AND fe.is_deleted = FALSE
   AND
-    (coalesce(:#{#searchModel.code}, null) is null or
-     lower(unaccent(fe.code)) like concat('%', lower(unaccent(:#{#searchModel.code})), '%'))
+    (COALESCE(:#{#searchModel.code}, NULL) IS NULL or
+     LOWER(UNACCENT(fe.code)) ILIKE LOWER(UNACCENT(CONCAT('%', :#{#searchModel.code}, '%')))
   AND
-    (coalesce(:#{#searchModel.employee}, null) is null or
-     lower(unaccent(se.full_name)) like concat('%', lower(unaccent(:#{#searchModel.employee})), '%'))
+    (COALESCE(:#{#searchModel.employee}, NULL) IS NULL or
+     LOWER(UNACCENT(se.full_name)) ILIKE LOWER(UNACCENT(CONCAT('%', :#{#searchModel.employee}, '%')))
   AND
-    (coalesce(:#{#searchModel.expenseFromDate}, null) IS NULL OR fe.date >= TO_DATE(:#{#searchModel.expenseFromDate}, 'YYYY-MM-DD'))
+    (COALESCE(:#{#searchModel.expenseFromDate}, NULL) IS NULL OR fe.date >= TO_DATE(:#{#searchModel.expenseFromDate}, 'YYYY-MM-DD'))
   AND
-    (coalesce(:#{#searchModel.expenseToDate}, null) IS NULL OR fe.date <= TO_DATE(:#{#searchModel.expenseToDate}, 'YYYY-MM-DD'))
+    (COALESCE(:#{#searchModel.expenseToDate}, NULL) IS NULL OR fe.date <= TO_DATE(:#{#searchModel.expenseToDate}, 'YYYY-MM-DD'))
 
 ORDER BY fe.date DESC;
     """,

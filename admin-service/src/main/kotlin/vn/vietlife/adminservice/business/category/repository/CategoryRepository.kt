@@ -18,14 +18,14 @@ interface CategoryRepository : ICategoryHasCodeRepository<Category> {
 
     @Query(
         """
-        select new vn.vietlife.adminservice.business.category.dto.response.CategoryDTO(c,gc.name,pc.name)
-        from Category c
-            left join GroupCategory gc on c.groupId = gc.id and gc.isDeleted = false and gc.isActive = true
-            left join Category pc on c.parentId = pc.id and gc.isDeleted = false and gc.isActive = true
-        where (coalesce(:#{#searchModel.name},null) is null or lower(function('unaccent', c.name)) like concat('%',lower(function('unaccent', :#{#searchModel.name})),'%'))
-        and (coalesce(:#{#searchModel.code},null) is null or lower(function('unaccent', c.code)) like concat('%',lower(function('unaccent', :#{#searchModel.code})),'%'))
-        and (coalesce(:#{#searchModel.groupId},null) is null or c.groupId = :#{#searchModel.groupId})
-        and c.isDeleted = false
+        SELECT new vn.vietlife.adminservice.business.category.dto.response.CategoryDTO(c,gc.name,pc.name)
+        FROM Category c
+            LEFT JOIN GroupCategory gc ON c.groupId = gc.id AND gc.isDeleted = false AND gc.isActive = true
+            LEFT JOIN Category pc ON c.parentId = pc.id AND gc.isDeleted = false AND gc.isActive = true
+        WHERE (COALESCE(:#{#searchModel.name}, NULL) IS NULL OR CAST(FUNCTION('unaccent', c.name) AS STRING) ILIKE FUNCTION('unaccent', CONCAT('%', :#{#searchModel.name}, '%')))
+        AND (COALESCE(:#{#searchModel.code}, NULL) IS NULL OR CAST(FUNCTION('unaccent', c.code) AS STRING) ILIKE FUNCTION('unaccent', CONCAT('%', :#{#searchModel.code}, '%')))
+        AND (COALESCE(:#{#searchModel.groupId}, NULL) IS NULL OR c.groupId = :#{#searchModel.groupId})
+        AND c.isDeleted = false
     """
     )
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<CategoryDTO>
@@ -33,15 +33,15 @@ interface CategoryRepository : ICategoryHasCodeRepository<Category> {
 
     @Query(
         """
-        select c from Category c 
-            join GroupCategory gc on c.groupId = gc.id
-        where (coalesce(:#{#searchModel.ids},null) is null or c.id in :#{#searchModel.ids}  )
-        and (coalesce(:#{#searchModel.groupCode},null) is null or :#{#searchModel.groupCode} = gc.code )
-        and (coalesce(:#{#searchModel.code},null) is null or :#{#searchModel.code} = c.code )
-        and c.isDeleted = false
-        and c.isActive = true
-        and gc.isDeleted = false
-        and gc.isActive = true
+        SELECT c FROM Category c 
+            JOIN GroupCategory gc ON c.groupId = gc.id
+        WHERE (COALESCE(:#{#searchModel.ids}, NULL) IS NULL OR c.id IN :#{#searchModel.ids}  )
+        AND (COALESCE(:#{#searchModel.groupCode}, NULL) IS NULL OR :#{#searchModel.groupCode} = gc.code )
+        AND (COALESCE(:#{#searchModel.code}, NULL) IS NULL OR :#{#searchModel.code} = c.code )
+        AND c.isDeleted = false
+        AND c.isActive = true
+        AND gc.isDeleted = false
+        AND gc.isActive = true
     """
     )
     fun searchDetail(searchModel: CategorySearchModel, pageable: Pageable): Page<Category>
@@ -49,10 +49,10 @@ interface CategoryRepository : ICategoryHasCodeRepository<Category> {
 
     @Query(
         """
-        select max(c.id)
-        from Category c
-            join GroupCategory gc on c.groupId = gc.id and gc.code = :groupCode and gc.isDeleted = false and gc.isActive = true
-        where c.code = :approveCode and c.isDeleted = false and c.isActive = true
+        SELECT max(c.id)
+        FROM Category c
+            JOIN GroupCategory gc ON c.groupId = gc.id AND gc.code = :groupCode AND gc.isDeleted = false AND gc.isActive = true
+        WHERE c.code = :approveCode AND c.isDeleted = false AND c.isActive = true
         
     """
     )
@@ -61,7 +61,7 @@ interface CategoryRepository : ICategoryHasCodeRepository<Category> {
     @Query(
         """
         SELECT new vn.vietlife.adminservice.business.category.dto.BaseCategory(c) FROM Category c
-            LEFT JOIN GroupCategory gc on c.groupId = gc.id and gc.isDeleted = false and c.isActive = true
+            LEFT JOIN GroupCategory gc ON c.groupId = gc.id AND gc.isDeleted = false AND c.isActive = true
         WHERE c.isDeleted = false AND c.isActive = true AND gc.code = :groupCode
         ORDER BY c.orderNum ASC
     """
@@ -70,9 +70,9 @@ interface CategoryRepository : ICategoryHasCodeRepository<Category> {
 
     @Query(
         """
-        select c
-        from Category c
-        where c.groupId = :groupId and c.code = :code and c.isDeleted = :isDeleted
+        SELECT c
+        FROM Category c
+        WHERE c.groupId = :groupId AND c.code = :code AND c.isDeleted = :isDeleted
     """
     )
     fun findAllByGroupIdAndCodeAndIsDeleted(

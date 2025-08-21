@@ -15,15 +15,15 @@ interface SiteRepository : ICategoryHasCodeRepository<Site> {
 
     @Query(
         """
-        select new vn.vietlife.adminservice.business.category.dto.response.SiteDTO(
+        SELECT new vn.vietlife.adminservice.business.category.dto.response.SiteDTO(
             c,c1.name,c2.name
         ) 
-        from Site c
-            left join Category c1 on c.siteTypeId = c1.id and c1.isDeleted = false and c1.isActive = true
-            left join Category c2 on c.areaId = c2.id and c2.isDeleted = false and c2.isActive = true
-        where (coalesce(:#{#searchModel.name},null) is null or lower(function('unaccent', c.name)) like concat('%',lower(function('unaccent', :#{#searchModel.name})),'%'))
-        and (coalesce(:#{#searchModel.code},null) is null or lower(function('unaccent', c.code)) like concat('%',lower(function('unaccent', :#{#searchModel.code})),'%'))
-        and c.isDeleted = false
+        FROM Site c
+            LEFT JOIN Category c1 ON c.siteTypeId = c1.id AND c1.isDeleted = false AND c1.isActive = true
+            LEFT JOIN Category c2 ON c.areaId = c2.id AND c2.isDeleted = false AND c2.isActive = true
+        WHERE (COALESCE(:#{#searchModel.name}, NULL) IS NULL OR LOWER(c.name) ILIKE FUNCTION('unaccent', CONCAT('%', :#{#searchModel.name}, '%')))
+        AND (COALESCE(:#{#searchModel.code}, NULL) IS NULL OR LOWER(c.code) ILIKE FUNCTION('unaccent', CONCAT('%', :#{#searchModel.code}, '%')))
+        AND c.isDeleted = false
     """
     )
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<SiteDTO>

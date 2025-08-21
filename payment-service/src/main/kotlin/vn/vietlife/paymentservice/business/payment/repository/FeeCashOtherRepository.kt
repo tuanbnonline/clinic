@@ -33,12 +33,12 @@ FROM hms.fee_cash_other fo
      system.sys_employee se ON su.employee_id = se.id
 WHERE fo.is_active = TRUE
   AND fo.is_deleted = FALSE
-  AND (coalesce(:#{#searchModel.code}, null) is null or
-       lower(unaccent(fo.code)) like concat('%', lower(unaccent(:#{#searchModel.code})), '%'))
-  AND (coalesce(:#{#searchModel.employee}, null) is null or
-       lower(unaccent(se.full_name)) like concat('%', lower(unaccent(:#{#searchModel.employee})), '%'))
-  AND (coalesce(:#{#searchModel.fromDate}, null) IS NULL OR fo.date >= TO_DATE(:#{#searchModel.fromDate}, 'YYYY-MM-DD'))
-  AND (coalesce(:#{#searchModel.toDate}, null) IS NULL OR fo.date <= TO_DATE(:#{#searchModel.toDate}, 'YYYY-MM-DD'))
+  AND (COALESCE(:#{#searchModel.code}, NULL) IS NULL or
+       LOWER(UNACCENT(fo.code)) ILIKE LOWER(UNACCENT(CONCAT('%', :#{#searchModel.code}, '%')))
+  AND (COALESCE(:#{#searchModel.employee}, NULL) IS NULL or
+       LOWER(UNACCENT(se.full_name)) ILIKE LOWER(UNACCENT(CONCAT('%', :#{#searchModel.employee}, '%')))
+  AND (COALESCE(:#{#searchModel.fromDate}, NULL) IS NULL OR fo.date >= TO_DATE(:#{#searchModel.fromDate}, 'YYYY-MM-DD'))
+  AND (COALESCE(:#{#searchModel.toDate}, NULL) IS NULL OR fo.date <= TO_DATE(:#{#searchModel.toDate}, 'YYYY-MM-DD'))
 
 ORDER BY fo.date DESC;
     """,

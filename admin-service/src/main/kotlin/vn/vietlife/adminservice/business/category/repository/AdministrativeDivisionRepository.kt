@@ -13,12 +13,12 @@ interface AdministrativeDivisionRepository : JpaRepository<AdministrativeDivisio
 
     @Query(
         """
-        select e.*
-        from system.sys_administrative_division e
-        where (coalesce(:#{#searchModel.keyword},null) is null or 
+        SELECT e.*
+        FROM system.sys_administrative_division e
+        WHERE (COALESCE(:#{#searchModel.keyword}, NULL) IS NULL OR 
                 (
-                    unaccent(e.full_name) ilike concat('%',unaccent(:#{#searchModel.keyword}),'%')
-                or unaccent(e.short_name) ilike concat('%',unaccent(:#{#searchModel.keyword}),'%')
+                    UNACCENT(e.full_name) ILIKE CONCAT('%',UNACCENT(:#{#searchModel.keyword}), '%')
+                OR UNACCENT(e.short_name) ILIKE CONCAT('%',UNACCENT(:#{#searchModel.keyword}), '%')
                )  
         )
     """,

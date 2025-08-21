@@ -19,13 +19,13 @@ interface VoucherRepository : JpaRepository<Voucher, UUID> {
 
     @Query(
         """
-        select new vn.vietlife.customerservice.business.promotion.dto.response.VoucherResponse(v) 
-        from Voucher v
-        where (coalesce(:#{#search.voucherTypeId},null) is null or v.type = :#{#search.voucherTypeId})
-        and (coalesce(:#{#search.voucherName},null) is null or lower(function('unaccent', v.name)) like concat('%',lower(function('unaccent', :#{#search.voucherName})),'%'))
-        and (coalesce(:#{#search.voucherCode},null) is null or lower(function('unaccent', v.code)) like concat('%',lower(function('unaccent', :#{#search.voucherCode})),'%'))
-        and v.isActive = true
-        and v.isDeleted = false
+        SELECT new vn.vietlife.customerservice.business.promotion.dto.response.VoucherResponse(v) 
+        FROM Voucher v
+        WHERE (COALESCE(:#{#search.voucherTypeId}, NULL) IS NULL OR v.type = :#{#search.voucherTypeId})
+        AND (COALESCE(:#{#search.voucherName}, NULL) IS NULL OR CAST(FUNCTION('unaccent', v.name) AS STRING) ILIKE FUNCTION('unaccent', CONCAT('%', :#{#search.voucherName}, '%')))
+        AND (COALESCE(:#{#search.voucherCode}, NULL) IS NULL OR CAST(FUNCTION('unaccent', v.code) AS STRING) ILIKE FUNCTION('unaccent', CONCAT('%', :#{#search.voucherCode}, '%')))
+        AND v.isActive = true
+        AND v.isDeleted = false
     """
     )
     fun search(search: SearchVoucherRequest, pageable: Pageable): Page<VoucherResponse>
@@ -45,16 +45,16 @@ interface VoucherRepository : JpaRepository<Voucher, UUID> {
     @Query(
         """
         select  
-                voucherType.name as typeName,
-                mc.code as code,
-                mc.name as name,
-                mc.id as id
-        from hms.voucher mc
-            left join system.sys_category voucherType on voucherType.id = mc.type and voucherType.is_active = true and voucherType.is_deleted = false
-        where (coalesce(:#{#search.voucherCode},null) is null or lower(unaccent(mc.code)) like concat('%',lower(unaccent(:#{#search.voucherCode})),'%'))
-        and (coalesce(:#{#search.voucherName},null) is null or lower(unaccent(mc.name)) like concat('%',lower(unaccent(:#{#search.voucherName})),'%'))
-        and (coalesce(:#{#search.voucherTypeId},null) is null or mc.type= :#{#search.voucherTypeId})
-        and mc.is_active = true
+                voucherType.name AS typeName,
+                mc.code AS code,
+                mc.name AS name,
+                mc.id AS id
+        FROM hms.voucher mc
+            LEFT JOIN system.sys_category voucherType ON voucherType.id = mc.type AND voucherType.is_active = true AND voucherType.is_deleted = false
+        WHERE (COALESCE(:#{#search.voucherCode}, NULL) IS NULL OR LOWER(UNACCENT(mc.code)) ILIKE LOWER(UNACCENT(CONCAT('%', :#{#search.voucherCode}, '%')))
+        AND (COALESCE(:#{#search.voucherName}, NULL) IS NULL OR LOWER(UNACCENT(mc.name)) ILIKE LOWER(UNACCENT(CONCAT('%', :#{#search.voucherName}, '%')))
+        AND (COALESCE(:#{#search.voucherTypeId}, NULL) IS NULL OR mc.type= :#{#search.voucherTypeId})
+        AND mc.is_active = true
     """, nativeQuery = true
     )
     fun searchDetail(search: SearchVoucherRequest, pageable: Pageable): Page<VoucherProjection>

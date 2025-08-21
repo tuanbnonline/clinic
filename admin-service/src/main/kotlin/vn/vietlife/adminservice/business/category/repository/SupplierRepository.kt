@@ -13,15 +13,14 @@ interface SupplierRepository : JpaRepository<Supplier, UUID> {
 
     @Query(
         """
-        select new vn.vietlife.adminservice.business.category.dto.response.SupplierDTO(s)
-        from Supplier s
-        where (coalesce(:#{#searchModel.keyword},null) is null 
-            or lower(function('unaccent', s.name)) like concat('%',lower(function('unaccent', :#{#searchModel.keyword})),'%') 
-            or lower(function('unaccent', s.code)) like concat('%',lower(function('unaccent', :#{#searchModel.keyword})),'%')
+        SELECT new vn.vietlife.adminservice.business.category.dto.response.SupplierDTO(s)
+        FROM Supplier s
+        WHERE (COALESCE(:#{#searchModel.keyword}, NULL) IS NULL 
+            OR CAST(FUNCTION('unaccent', s.name) AS STRING) ILIKE FUNCTION('unaccent', CONCAT('%', :#{#searchModel.keyword}, '%'))) 
+            OR CAST(FUNCTION('unaccent', s.code) AS STRING) ILIKE FUNCTION('unaccent', CONCAT('%', :#{#searchModel.keyword}, '%')))
             )
-        and (coalesce(:#{#searchModel.orgName},null) is null or 
-            lower(function('unaccent', s.orgFullAddress)) like concat('%',lower(function('unaccent', :#{#searchModel.orgName})),'%') )
-        and s.isDeleted = false
+        AND (COALESCE(:#{#searchModel.orgName}, NULL) IS NULL OR CAST(FUNCTION('unaccent', s.orgFullAddress) AS STRING) ILIKE FUNCTION('unaccent', CONCAT('%', :#{#searchModel.orgName}, '%')))
+        AND s.isDeleted = false
     """
     )
     fun search(searchModel: SearchSupplierRequestDTO, pageable: Pageable): Page<SupplierDTO>

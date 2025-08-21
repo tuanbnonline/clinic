@@ -13,16 +13,16 @@ interface ServiceCustomerComboHistoryRepository : JpaRepository<ServiceComboCust
 
     @Query(
         """
-        select 
-            scch.id as id,
-            scch.service_combo_customer_id as serviceComboCustomerId,
-            scch.service_id as serviceId,
-            scch.register_id as registerId,
-            r.code as registerCode,
-            scch.date as date
-        from hms.service_combo_customer_history scch
-            left join hms.register r on scch.register_id = r.id
-        where scch.service_combo_customer_id = :serviceCustomerComboId and scch.service_id = :serviceId
+        SELECT 
+            scch.id AS id,
+            scch.service_combo_customer_id AS serviceComboCustomerId,
+            scch.service_id AS serviceId,
+            scch.register_id AS registerId,
+            r.code AS registerCode,
+            scch.date AS date
+        FROM hms.service_combo_customer_history scch
+            LEFT JOIN hms.register r ON scch.register_id = r.id
+        WHERE scch.service_combo_customer_id = :serviceCustomerComboId AND scch.service_id = :serviceId
     """, nativeQuery = true
     )
     fun findAllByServiceComboCustomerId(

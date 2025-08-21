@@ -11,10 +11,10 @@ interface StorageStockBookingRepository : JpaRepository<StorageStockBooking, UUI
 
     @Query(
         """
-        select ssb
-        from StorageStockBooking ssb
-        where ssb.storageId = :storageId
-        and ssb.pharmaId = :pharmaId
+        SELECT ssb
+        FROM StorageStockBooking ssb
+        WHERE ssb.storageId = :storageId
+        AND ssb.pharmaId = :pharmaId
     """
     )
     fun getBookingByPharmaIdAndStorageId(pharmaId: UUID, storageId: UUID): StorageStockBooking?

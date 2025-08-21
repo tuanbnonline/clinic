@@ -22,45 +22,45 @@ interface StockDocumentDetailRepository : JpaRepository<StockDocumentDetail, UUI
     @Query(
         """
         select
-            psdd.id as id,
-            psdd.psd_id as psdId,
-            psdd.pharma_id as pharmaId,
-            pharma.name as pharmaName,
-            pharma.code as pharmaCode,
-            psdd.batch_number as batchNumber,
-            psdd.register_number as registerNumber,
-            psdd.import_number as importNumber,
-            psdd.unit_id as unitId,
-            c.name as unitName,
-            psdd.request_quantity as requestQuantity,
-            psdd.quantity as quantity,
-            psdd.price_purchase as purchasePrice,
-            psdd.price_cost as costPrice,
-            psdd.price_sell as sellPrice,
-            psdd.total_payment as totalPayment,
-            psdd.price_type_id as priceTypeId,
-            c1.name as priceTypeName,
-            psdd.vat_rate as vatRate,
-            psdd.vat_value as vatValue,
-            psdd.total_purchase_value as totalPurchaseValue,
-            psdd.total_cost_value as totalCostValue,
-            psdd.status as status,
-            psdd.pharma_resource_id as pharmaResourceId,
-            pr.name as pharmaResourceName,
-            psdd.doc_ref as docReceiptId,
-            psdd.description as description,
-            psdd.is_active as isActive,
-            psdd.is_deleted as isDeleted
-        from hms.pharma_stock_document_detail psdd
-                 left join system.sys_pharma pharma
-                           on psdd.pharma_id = pharma.id and pharma.is_active = true and pharma.is_deleted = false
-                 left join system.sys_category c on psdd.unit_id = c.id and c.is_active = true and c.is_deleted = false
-                 left join system.sys_category c1
-                           on psdd.price_type_id = c1.id and c1.is_active = true and c1.is_deleted = false
-                 left join hms.pharma_resource pr
-                           on psdd.pharma_resource_id = pr.id and pr.is_active = true and pr.is_deleted = false
-        where (coalesce(:#{#search.stockDocumentId},null) is null or psdd.psd_id = :#{#search.stockDocumentId} )
-        and psdd.is_active = true and psdd.is_deleted = false
+            psdd.id AS id,
+            psdd.psd_id AS psdId,
+            psdd.pharma_id AS pharmaId,
+            pharma.name AS pharmaName,
+            pharma.code AS pharmaCode,
+            psdd.batch_number AS batchNumber,
+            psdd.register_number AS registerNumber,
+            psdd.import_number AS importNumber,
+            psdd.unit_id AS unitId,
+            c.name AS unitName,
+            psdd.request_quantity AS requestQuantity,
+            psdd.quantity AS quantity,
+            psdd.price_purchase AS purchasePrice,
+            psdd.price_cost AS costPrice,
+            psdd.price_sell AS sellPrice,
+            psdd.total_payment AS totalPayment,
+            psdd.price_type_id AS priceTypeId,
+            c1.name AS priceTypeName,
+            psdd.vat_rate AS vatRate,
+            psdd.vat_value AS vatValue,
+            psdd.total_purchase_value AS totalPurchaseValue,
+            psdd.total_cost_value AS totalCostValue,
+            psdd.status AS status,
+            psdd.pharma_resource_id AS pharmaResourceId,
+            pr.name AS pharmaResourceName,
+            psdd.doc_ref AS docReceiptId,
+            psdd.description AS description,
+            psdd.is_active AS isActive,
+            psdd.is_deleted AS isDeleted
+        FROM hms.pharma_stock_document_detail psdd
+                 LEFT JOIN system.sys_pharma pharma
+                           ON psdd.pharma_id = pharma.id AND pharma.is_active = true AND pharma.is_deleted = false
+                 LEFT JOIN system.sys_category c ON psdd.unit_id = c.id AND c.is_active = true AND c.is_deleted = false
+                 LEFT JOIN system.sys_category c1
+                           ON psdd.price_type_id = c1.id AND c1.is_active = true AND c1.is_deleted = false
+                 LEFT JOIN hms.pharma_resource pr
+                           ON psdd.pharma_resource_id = pr.id AND pr.is_active = true AND pr.is_deleted = false
+        WHERE (COALESCE(:#{#search.stockDocumentId}, NULL) IS NULL OR psdd.psd_id = :#{#search.stockDocumentId})
+        AND psdd.is_active = true AND psdd.is_deleted = false
     """,
         nativeQuery = true
     )
@@ -71,10 +71,10 @@ interface StockDocumentDetailRepository : JpaRepository<StockDocumentDetail, UUI
 
     @Query(
         """
-        select coalesce(sum(coalesce(sdd.quantity,0) ),0) 
-        from StockDocumentDetail sdd
-        where sdd.psdId = :psdId and sdd.pharmaId = :pharmaId
-        and sdd.isActive = true and sdd.isDeleted = false
+        SELECT coalesce(sum(COALESCE(sdd.quantity,0)),0) 
+        FROM StockDocumentDetail sdd
+        WHERE sdd.psdId = :psdId AND sdd.pharmaId = :pharmaId
+        AND sdd.isActive = true AND sdd.isDeleted = false
     """
     )
     fun getNumBookingByPsdIdAndPharmaId(psdId: UUID, pharmaId: UUID): Double
@@ -87,126 +87,126 @@ interface StockDocumentDetailRepository : JpaRepository<StockDocumentDetail, UUI
 
     @Query(
         """
-        select psdd.*,
-               c.name as unitName,
-               p.name as pharmaName
-        from hms.pharma_stock_document_detail psdd 
-            left join system.sys_category c on psdd.unit_id = c.id and c.is_active = true and c.is_deleted = false
-            left join system.sys_pharma p on psdd.pharma_id = p.id and p.is_active = true and p.is_deleted = false
-        where psdd.psd_id = :psdId
+        SELECT psdd.*,
+               c.name AS unitName,
+               p.name AS pharmaName
+        FROM hms.pharma_stock_document_detail psdd 
+            LEFT JOIN system.sys_category c ON psdd.unit_id = c.id AND c.is_active = true AND c.is_deleted = false
+            LEFT JOIN system.sys_pharma p ON psdd.pharma_id = p.id AND p.is_active = true AND p.is_deleted = false
+        WHERE psdd.psd_id = :psdId
     """, nativeQuery = true
     )
     fun getStockIssueDetailItemByPsdId(psdId: UUID): List<StockIssueDetailItemProjection>
 
     @Query(
         """
-        select psdd.*,
-               c.name as unitName,
-               p.name as pharmaName,
-               ssq.expire_date as expireDate,
-               ssq.quantity as stockAmount
-        from hms.pharma_stock_document_detail psdd 
-            join hms.pharma_stock_document psd on psdd.psd_id = psd.id and psd.is_active = true and psd.is_deleted = false
-            left join system.sys_category c on psdd.unit_id = c.id and c.is_active = true and c.is_deleted = false
-            left join system.sys_pharma p on psdd.pharma_id = p.id and p.is_active = true and p.is_deleted = false
-            left join hms.storage_stock_quantity ssq on psdd.pharma_id = ssq.pharma_id and psd.storage_out_id = ssq.storage_id and psdd.batch_number = ssq.batch_number
-        where psdd.psd_id = :psdId
+        SELECT psdd.*,
+               c.name AS unitName,
+               p.name AS pharmaName,
+               ssq.expire_date AS expireDate,
+               ssq.quantity AS stockAmount
+        FROM hms.pharma_stock_document_detail psdd 
+            JOIN hms.pharma_stock_document psd ON psdd.psd_id = psd.id AND psd.is_active = true AND psd.is_deleted = false
+            LEFT JOIN system.sys_category c ON psdd.unit_id = c.id AND c.is_active = true AND c.is_deleted = false
+            LEFT JOIN system.sys_pharma p ON psdd.pharma_id = p.id AND p.is_active = true AND p.is_deleted = false
+            LEFT JOIN hms.storage_stock_quantity ssq ON psdd.pharma_id = ssq.pharma_id AND psd.storage_out_id = ssq.storage_id AND psdd.batch_number = ssq.batch_number
+        WHERE psdd.psd_id = :psdId
     """, nativeQuery = true
     )
     fun getStockTransferDetailItemByPsdId(psdId: UUID): List<StockTransferDetailItemProjection>
 
     @Query(
         """
-        select psdd.*,
-               c.name as unitName,
-               p.name as pharmaName,
-               psdd.quantity * psdd.cost_price as totalCostPrice
-        from pharma_stock_document_detail psdd 
-            join pharma_stock_document psd on psdd.psd_id = psd.id and psd.is_active = true and psd.is_deleted = false
-            left join system.sys_category c on psdd.unit_id = c.id and c.is_active = true and c.is_deleted = false
-            left join system.sys_pharma p on psdd.pharma_id = p.id and p.is_active = true and p.is_deleted = false
-        where psdd.psd_id = :psdId
+        SELECT psdd.*,
+               c.name AS unitName,
+               p.name AS pharmaName,
+               psdd.quantity * psdd.cost_price AS totalCostPrice
+        FROM pharma_stock_document_detail psdd 
+            JOIN pharma_stock_document psd ON psdd.psd_id = psd.id AND psd.is_active = true AND psd.is_deleted = false
+            LEFT JOIN system.sys_category c ON psdd.unit_id = c.id AND c.is_active = true AND c.is_deleted = false
+            LEFT JOIN system.sys_pharma p ON psdd.pharma_id = p.id AND p.is_active = true AND p.is_deleted = false
+        WHERE psdd.psd_id = :psdId
     """, nativeQuery = true
     )
     fun getStockDrugDisposalItemByPsdId(psdId: UUID): List<StockDrugDisposalItemProjection>
 
     @Query(
         """
-        select psdd.*,
-               c.name as unitName,
-               p.name as pharmaName,
-               reason.name as reasonName
-        from pharma_stock_document_detail psdd 
-            join pharma_stock_document psd on psdd.psd_id = psd.id and psd.is_active = true and psd.is_deleted = false
-            left join system.sys_category c on psdd.unit_id = c.id and c.is_active = true and c.is_deleted = false
-            left join system.sys_category reason on psdd.reason = reason.id and c.is_active = true and c.is_deleted = false
-            left join system.sys_pharma p on psdd.pharma_id = p.id and p.is_active = true and p.is_deleted = false
-        where psdd.psd_id = :psdId
+        SELECT psdd.*,
+               c.name AS unitName,
+               p.name AS pharmaName,
+               reason.name AS reasonName
+        FROM pharma_stock_document_detail psdd 
+            JOIN pharma_stock_document psd ON psdd.psd_id = psd.id AND psd.is_active = true AND psd.is_deleted = false
+            LEFT JOIN system.sys_category c ON psdd.unit_id = c.id AND c.is_active = true AND c.is_deleted = false
+            LEFT JOIN system.sys_category reason ON psdd.reason = reason.id AND c.is_active = true AND c.is_deleted = false
+            LEFT JOIN system.sys_pharma p ON psdd.pharma_id = p.id AND p.is_active = true AND p.is_deleted = false
+        WHERE psdd.psd_id = :psdId
     """, nativeQuery = true
     )
     fun getStockClearanceItemByPsdId(psdId: UUID): List<StockClearanceItemProjection>
 
     @Query(
         """
-        select psdd.id,
-            psdd.batch_number as batchNumber,
-            psdd.register_number as registerNumber,
-            psdd.import_number as importNumber,
-            psdd.unit_id as unitId,
-            psdd.price_sell as priceSell,
-            psdd.vat_rate as vatRate,
-            psdd.vat_value as vatValue,
-            psdd.total_payment as totalPayment,
-           psdd.quantity as returnQuantity,
-           psddOri.quantity as quantity,
-           c.name as unitName,
-           p.name as pharmaName,
-           p.code as pharmaCode,
-           p.id as pharmaId
-        from pharma_stock_document_detail psdd 
-            join pharma_stock_document psd on psdd.psd_id = psd.id and psd.is_active = true and psd.is_deleted = false
-            left join system.sys_category c on psdd.unit_id = c.id and c.is_active = true and c.is_deleted = false
-            left join system.sys_pharma p on psdd.pharma_id = p.id and p.is_active = true and p.is_deleted = false
-            left join pharma_stock_document_detail psddOri on psddOri.psd_id = psd.stock_document_ref and psddOri.is_active = true and psddOri.is_deleted = false
-                and psddOri.pharma_id = psdd.pharma_id and psddOri.batch_number = psdd.batch_number
-        where psdd.psd_id = :psdId
+        SELECT psdd.id,
+            psdd.batch_number AS batchNumber,
+            psdd.register_number AS registerNumber,
+            psdd.import_number AS importNumber,
+            psdd.unit_id AS unitId,
+            psdd.price_sell AS priceSell,
+            psdd.vat_rate AS vatRate,
+            psdd.vat_value AS vatValue,
+            psdd.total_payment AS totalPayment,
+           psdd.quantity AS returnQuantity,
+           psddOri.quantity AS quantity,
+           c.name AS unitName,
+           p.name AS pharmaName,
+           p.code AS pharmaCode,
+           p.id AS pharmaId
+        FROM pharma_stock_document_detail psdd 
+            JOIN pharma_stock_document psd ON psdd.psd_id = psd.id AND psd.is_active = true AND psd.is_deleted = false
+            LEFT JOIN system.sys_category c ON psdd.unit_id = c.id AND c.is_active = true AND c.is_deleted = false
+            LEFT JOIN system.sys_pharma p ON psdd.pharma_id = p.id AND p.is_active = true AND p.is_deleted = false
+            LEFT JOIN pharma_stock_document_detail psddOri ON psddOri.psd_id = psd.stock_document_ref AND psddOri.is_active = true AND psddOri.is_deleted = false
+                AND psddOri.pharma_id = psdd.pharma_id AND psddOri.batch_number = psdd.batch_number
+        WHERE psdd.psd_id = :psdId
     """, nativeQuery = true
     )
     fun getStockReturnDetailItemByPsdId(psdId: UUID): List<StockReturnItemProjection>
 
     @Query(
         """
-        select psdd.id,
-            psdd.batch_number as batchNumber,
-            psdd.register_number as registerNumber,
-            psdd.import_number as importNumber,
-            psdd.unit_id as unitId,
-            psdd.price_sell as priceSell,
-            psdd.price_cost as priceCost,
-            psdd.price_purchase as pricePurchase,
-            psdd.vat_rate as vatRate,
-            psdd.vat_value as vatValue,
-            psdd.total_payment as totalPayment,
-            psdd.quantity as quantity,
-            psdd.request_quantity as requestQuantity,
-            psdd.price_type_id as priceTypeId,
-            psdd.expire_date as expireDate,
-            psdd.other_tax_rate as otherTaxRate,
-            psdd.other_tax_value as otherTaxValue,
-           c.name as unitName,
-           p.name as pharmaName,
-           p.code as pharmaCode,
-           p.id as pharmaId,
-           priceType.name as priceTypeName,
-           psdd.total_cost_value as totalCostValue,
-           psdd.total_purchase_value as totalPurchaseValue
+        SELECT psdd.id,
+            psdd.batch_number AS batchNumber,
+            psdd.register_number AS registerNumber,
+            psdd.import_number AS importNumber,
+            psdd.unit_id AS unitId,
+            psdd.price_sell AS priceSell,
+            psdd.price_cost AS priceCost,
+            psdd.price_purchase AS pricePurchase,
+            psdd.vat_rate AS vatRate,
+            psdd.vat_value AS vatValue,
+            psdd.total_payment AS totalPayment,
+            psdd.quantity AS quantity,
+            psdd.request_quantity AS requestQuantity,
+            psdd.price_type_id AS priceTypeId,
+            psdd.expire_date AS expireDate,
+            psdd.other_tax_rate AS otherTaxRate,
+            psdd.other_tax_value AS otherTaxValue,
+           c.name AS unitName,
+           p.name AS pharmaName,
+           p.code AS pharmaCode,
+           p.id AS pharmaId,
+           priceType.name AS priceTypeName,
+           psdd.total_cost_value AS totalCostValue,
+           psdd.total_purchase_value AS totalPurchaseValue
            
-        from pharma_stock_document_detail psdd 
-            join pharma_stock_document psd on psdd.psd_id = psd.id and psd.is_active = true and psd.is_deleted = false
-            left join system.sys_category c on psdd.unit_id = c.id and c.is_active = true and c.is_deleted = false
-            left join system.sys_pharma p on psdd.pharma_id = p.id and p.is_active = true and p.is_deleted = false
-            left join system.sys_category priceType on psdd.price_type_id = priceType.id and p.is_active = true and p.is_deleted = false
-        where psdd.psd_id = :psdId
+        FROM pharma_stock_document_detail psdd 
+            JOIN pharma_stock_document psd ON psdd.psd_id = psd.id AND psd.is_active = true AND psd.is_deleted = false
+            LEFT JOIN system.sys_category c ON psdd.unit_id = c.id AND c.is_active = true AND c.is_deleted = false
+            LEFT JOIN system.sys_pharma p ON psdd.pharma_id = p.id AND p.is_active = true AND p.is_deleted = false
+            LEFT JOIN system.sys_category priceType ON psdd.price_type_id = priceType.id AND p.is_active = true AND p.is_deleted = false
+        WHERE psdd.psd_id = :psdId
     """, nativeQuery = true
     )
     fun getStockSupplierDetailItemByPsdId(psdId: UUID): List<StockSupplierDetailItemProjection>
@@ -214,15 +214,15 @@ interface StockDocumentDetailRepository : JpaRepository<StockDocumentDetail, UUI
 
     @Query(
         """
-        select psdd.*,
-               c.name as unitName,
-               p.name as pharmaName,
-               p.code as pharmaCode
-        from pharma_stock_document_detail psdd 
-            join pharma_stock_document psd on psdd.psd_id = psd.id and psd.is_active = true and psd.is_deleted = false
-            left join system.sys_category c on psdd.unit_id = c.id and c.is_active = true and c.is_deleted = false
-            left join system.sys_pharma p on psdd.pharma_id = p.id and p.is_active = true and p.is_deleted = false
-        where psdd.psd_id = :psdId
+        SELECT psdd.*,
+               c.name AS unitName,
+               p.name AS pharmaName,
+               p.code AS pharmaCode
+        FROM pharma_stock_document_detail psdd 
+            JOIN pharma_stock_document psd ON psdd.psd_id = psd.id AND psd.is_active = true AND psd.is_deleted = false
+            LEFT JOIN system.sys_category c ON psdd.unit_id = c.id AND c.is_active = true AND c.is_deleted = false
+            LEFT JOIN system.sys_pharma p ON psdd.pharma_id = p.id AND p.is_active = true AND p.is_deleted = false
+        WHERE psdd.psd_id = :psdId
     """, nativeQuery = true
     )
     fun getStockConsumptionDetailItemByPsdId(psdId: UUID): List<StockConsumptionItemProjection>

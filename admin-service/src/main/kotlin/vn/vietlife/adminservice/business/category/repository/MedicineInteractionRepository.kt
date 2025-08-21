@@ -12,11 +12,11 @@ interface MedicineInteractionRepository : ICategoryRepository<MedicineInteractio
 
     @Query(
         """
-        select new vn.vietlife.adminservice.business.category.dto.response.MedicineInteractionDTO(
+        SELECT new vn.vietlife.adminservice.business.category.dto.response.MedicineInteractionDTO(
             c,m.name,null,null,null,null
         )
-        from MedicineInteraction c
-            left join Pharma m on c.medicineId = m.id and m.isActive = true and m.isDeleted = false
+        FROM MedicineInteraction c
+            LEFT JOIN Pharma m ON c.medicineId = m.id AND m.isActive = true AND m.isDeleted = false
         where  c.isDeleted = false
     """
     )
@@ -27,36 +27,36 @@ interface MedicineInteractionRepository : ICategoryRepository<MedicineInteractio
 
     @Query(
         """
-        select new vn.vietlife.adminservice.business.category.dto.response.MedicineInteractionDTO(
+        SELECT new vn.vietlife.adminservice.business.category.dto.response.MedicineInteractionDTO(
             mi,m.name,ig.code,ig.name,i.code,i.name
         )
-        from MedicineInteraction mi
-            left join Pharma m on mi.medicineId = m.id and m.isActive = true and m.isDeleted = false
-            left join Icd i on i.id = mi.itemId and i.isActive=true and i.isDeleted = false
-            left join IcdGroup ig on ig.id = mi.groupId and ig.isActive=true and ig.isDeleted = false
+        FROM MedicineInteraction mi
+            LEFT JOIN Pharma m ON mi.medicineId = m.id AND m.isActive = true AND m.isDeleted = false
+            LEFT JOIN Icd i ON i.id = mi.itemId AND i.isActive=true AND i.isDeleted = false
+            LEFT JOIN IcdGroup ig ON ig.id = mi.groupId AND ig.isActive=true AND ig.isDeleted = false
         where
-            ( coalesce(:#{#search.medicineId},null) is null or  mi.medicineId = :#{#search.medicineId})
-        and ( coalesce(:#{#search.index},null) is null or  mi.index = :#{#search.index})
-        and ( coalesce(:#{#search.active},null) is null or  mi.isActive = :#{#search.active})
-        and mi.isDeleted = false 
+            ( coalesce(:#{#search.medicineId}, NULL) IS NULL or  mi.medicineId = :#{#search.medicineId})
+        AND ( coalesce(:#{#search.index}, NULL) IS NULL or  mi.index = :#{#search.index})
+        AND ( coalesce(:#{#search.active}, NULL) IS NULL or  mi.isActive = :#{#search.active})
+        AND mi.isDeleted = false 
     """
     )
     fun searchIcdInteraction(search: SearchMedicineInteractionRequest, pageable: Pageable): Page<MedicineInteractionDTO>
 
     @Query(
         """
-        select new vn.vietlife.adminservice.business.category.dto.response.MedicineInteractionDTO(
+        SELECT new vn.vietlife.adminservice.business.category.dto.response.MedicineInteractionDTO(
             c,m.name,pg.code,pg.name,p.code,p.name
         )
-        from MedicineInteraction c
-            left join Pharma m on c.medicineId = m.id and m.isActive = true and m.isDeleted = false
-            left join Pharma p on p.id = c.itemId and p.isActive=true and p.isDeleted = false
-            left join PharmaGroup pg on pg.id = c.groupId and pg.isActive=true and pg.isDeleted = false
+        FROM MedicineInteraction c
+            LEFT JOIN Pharma m ON c.medicineId = m.id AND m.isActive = true AND m.isDeleted = false
+            LEFT JOIN Pharma p ON p.id = c.itemId AND p.isActive=true AND p.isDeleted = false
+            LEFT JOIN PharmaGroup pg ON pg.id = c.groupId AND pg.isActive=true AND pg.isDeleted = false
         where
-            ( coalesce(:#{#search.medicineId},null) is null or  c.medicineId = :#{#search.medicineId})
-        and ( coalesce(:#{#search.index},null) is null or  c.index = :#{#search.index})
-        and ( coalesce(:#{#search.active},null) is null or  c.isActive = :#{#search.active})
-        and c.isDeleted = false 
+            ( coalesce(:#{#search.medicineId}, NULL) IS NULL or  c.medicineId = :#{#search.medicineId})
+        AND ( coalesce(:#{#search.index}, NULL) IS NULL or  c.index = :#{#search.index})
+        AND ( coalesce(:#{#search.active}, NULL) IS NULL or  c.isActive = :#{#search.active})
+        AND c.isDeleted = false 
     """
     )
     fun searchMedicineInteraction(

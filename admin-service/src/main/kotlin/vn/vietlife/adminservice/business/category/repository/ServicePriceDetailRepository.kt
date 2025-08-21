@@ -19,12 +19,12 @@ interface ServicePriceDetailRepository : JpaRepository<ServicePriceDetail, UUID>
 
     @Query(
         """
-        select new vn.vietlife.adminservice.business.category.dto.response.ServicePriceDetailDTO(
+        SELECT new vn.vietlife.adminservice.business.category.dto.response.ServicePriceDetailDTO(
             c,'csp',s.name,'typePriceName',si.fullName
         )
-        from ServicePriceDetail c
-            left join Service s on c.serviceId = s.id and s.isActive = true and s.isDeleted = false
-            left join Site si on si.id = c.siteId and si.isActive = true and si.isDeleted = false
+        FROM ServicePriceDetail c
+            LEFT JOIN Service s ON c.serviceId = s.id AND s.isActive = true AND s.isDeleted = false
+            LEFT JOIN Site si ON si.id = c.siteId AND si.isActive = true AND si.isDeleted = false
     """
     )
     fun search(searchModel: SearchServicePriceDetailRequestDTO, pageable: Pageable): Page<ServicePriceDetailDTO>
@@ -32,28 +32,28 @@ interface ServicePriceDetailRepository : JpaRepository<ServicePriceDetail, UUID>
     //TODO: Thịnh chuyển gc.code = 'PRICE_TYPE' => lấy theo param truyền vào
     @Query(
         """
-        select spd.id as id,
-           spd.csp_id as cspId,
-           'cspName' as cspName,
-           sv.id as serviceId,
-           sv.code as serviceCode,
-           sv.name as serviceName,
-           unit.name as unitName,
-           priceType.id as typePriceId,
-           priceType.name as typePriceName,
-           spd.price as price
-        from system.sys_service sv
-        join system.sys_service_group sg 
-            on sv.service_group_id = sg.id 
-            and sg.is_deleted = false 
-            and sg.is_active = true 
-            and (coalesce(:#{#searchModel.serviceGroupId},null) is null or sg.id = :#{#searchModel.serviceGroupId})
-        join system.sys_category priceType on true
-        join system.sys_group_category gc on priceType.group_id = gc.id and gc.code = 'PRICE_TYPE'
-        join system.sys_service_price_detail spd 
-            on spd.service_id = sv.id 
-            and spd.type_price_id = priceType.id 
-        left join system.sys_category unit on sv.unit = unit.id and unit.is_active = true and unit.is_deleted = false
+        SELECT spd.id AS id,
+           spd.csp_id AS cspId,
+           'cspName' AS cspName,
+           sv.id AS serviceId,
+           sv.code AS serviceCode,
+           sv.name AS serviceName,
+           unit.name AS unitName,
+           priceType.id AS typePriceId,
+           priceType.name AS typePriceName,
+           spd.price AS price
+        FROM system.sys_service sv
+        JOIN system.sys_service_group sg 
+            ON sv.service_group_id = sg.id 
+            AND sg.is_deleted = false 
+            AND sg.is_active = true 
+            AND (COALESCE(:#{#searchModel.serviceGroupId}, NULL) IS NULL OR sg.id = :#{#searchModel.serviceGroupId})
+        JOIN system.sys_category priceType ON true
+        JOIN system.sys_group_category gc ON priceType.group_id = gc.id AND gc.code = 'PRICE_TYPE'
+        JOIN system.sys_service_price_detail spd 
+            ON spd.service_id = sv.id 
+            AND spd.type_price_id = priceType.id 
+        LEFT JOIN system.sys_category unit ON sv.unit = unit.id AND unit.is_active = true AND unit.is_deleted = false
         """, nativeQuery = true
     )
     fun searchFull(searchModel: SearchServicePriceDetailRequestDTO, pageable: Pageable): Page<ServicePriceDetailFullDTO>
@@ -72,10 +72,10 @@ interface ServicePriceDetailRepository : JpaRepository<ServicePriceDetail, UUID>
 
     @Query(
         """
-        select ppd
-        from PharmaPriceDetail ppd 
-            join Category c on ppd.typePriceId = c.id and c.isDeleted = false and c.isActive = true and c.code = 'GBL'
-        where (coalesce(:#{#search.siteId},null) is null or ppd.siteId = :#{#search.siteId} )
+        SELECT ppd
+        FROM PharmaPriceDetail ppd 
+            JOIN Category c ON ppd.typePriceId = c.id AND c.isDeleted = false AND c.isActive = true AND c.code = 'GBL'
+        WHERE (COALESCE(:#{#search.siteId}, NULL) IS NULL OR ppd.siteId = :#{#search.siteId})
     """
     )
     fun searchPricePresRetail(search: SearchPricePresRequestDTO): List<PharmaPriceDetail>

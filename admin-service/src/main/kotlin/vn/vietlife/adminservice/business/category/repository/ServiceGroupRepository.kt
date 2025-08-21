@@ -14,18 +14,18 @@ interface ServiceGroupRepository : ICategoryHasCodeRepository<ServiceGroup> {
 
     @Query(
         """
-        select new vn.vietlife.adminservice.business.category.dto.response.ServiceGroupDTO(
+        SELECT new vn.vietlife.adminservice.business.category.dto.response.ServiceGroupDTO(
             sg,c1
         ) 
-        from ServiceGroup sg
-            left join Category c1 on sg.typeId = c1.id and c1.isActive = true and c1.isDeleted = false
+        FROM ServiceGroup sg
+            LEFT JOIN Category c1 ON sg.typeId = c1.id AND c1.isActive = true AND c1.isDeleted = false
         where
-         (:#{#searchModel.id} is null OR sg.id IN :#{#searchModel.id})
-        and (coalesce(:#{#searchModel.name},null) is null or lower(function('unaccent', sg.name)) like concat('%',lower(function('unaccent', :#{#searchModel.name})),'%'))
-        and (coalesce(:#{#searchModel.code},null) is null or lower(function('unaccent', sg.code)) like concat('%',lower(function('unaccent', :#{#searchModel.code})),'%'))
-        and (:#{#searchModel.codes} is null OR sg.code IN :#{#searchModel.codes})
-        and (coalesce(:#{#searchModel.isActive},null) is null or sg.isActive = :#{#searchModel.isActive})
-        and sg.isDeleted = false
+         (:#{#searchModel.id} IS NULL OR sg.id IN :#{#searchModel.id})
+        AND (COALESCE(:#{#searchModel.name}, NULL) IS NULL OR CAST(FUNCTION('unaccent', sg.name) AS STRING) ILIKE FUNCTION('unaccent', CONCAT('%', :#{#searchModel.name}, '%')))
+        AND (COALESCE(:#{#searchModel.code}, NULL) IS NULL OR CAST(FUNCTION('unaccent', sg.code) AS STRING) ILIKE FUNCTION('unaccent', CONCAT('%', :#{#searchModel.code}, '%')))
+        AND (:#{#searchModel.codes} IS NULL OR sg.code IN :#{#searchModel.codes})
+        AND (COALESCE(:#{#searchModel.isActive}, NULL) IS NULL OR sg.isActive = :#{#searchModel.isActive})
+        AND sg.isDeleted = false
     """
     )
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<ServiceGroupDTO>

@@ -34,7 +34,7 @@ interface AntibiogramServiceTestResultDetailRepository : JpaRepository<Antibiogr
     ): List<AntibiogramServiceTestResultDetail>
 
     @Modifying
-    @Query("UPDATE AntibiogramServiceTestResultDetail SET isDeleted = TRUE WHERE antibiogramId=:antibiogramId")
+    @Query("UPDATE AntibiogramServiceTestResultDetail SET isDeleted = TRUE WHERE antibiogramId= :antibiogramId")
     fun softDeleteAllByAntibiogramId(antibiogramId: UUID)
 }
 
@@ -50,7 +50,7 @@ interface CultivationServiceTestResultDetailRepository : JpaRepository<Cultivati
     ): List<CultivationServiceTestResultDetail>
 
     @Modifying
-    @Query("UPDATE CultivationServiceTestResultDetail SET isDeleted = TRUE WHERE cultivationId=:cultivationId")
+    @Query("UPDATE CultivationServiceTestResultDetail SET isDeleted = TRUE WHERE cultivationId= :cultivationId")
     fun softDeleteAllByCultivationId(cultivationId: UUID)
 }
 

@@ -26,24 +26,24 @@ interface StorageUserRepository : JpaRepository<StorageUser, UUID> {
 
     @Query(
         """
-        select 
-            su.id as id,
-            su.storage_id as storageId,
-            s.name as storageName,
-            su.user_id as userId,
-            u.user_title as userName,
-            e.full_name as employeeName,
-            e.id as employeeId,
-            su.storage_role as storageRole,
-            su.is_active as isActive,
-            su.is_deleted as isDeleted
-        from system.sys_storage_user su
-            join system.sys_storage s on su.storage_id = s.id and s.is_active = true and s.is_deleted = false
-            join system.sys_user u on su.user_id = u.id and u.status= cast(:userStatus as system.user_status)
-            left join system.sys_employee e on e.id = u.employee_id and e.is_active = true and e.is_deleted = false
-        where su.is_active = true and su.is_deleted = false
-        and (coalesce(:#{#search.storageId},null) is null or su.storage_id = :#{#search.storageId})
-        and (coalesce(:#{#search.userId},null) is null or su.user_id = :#{#search.userId})
+        SELECT 
+            su.id AS id,
+            su.storage_id AS storageId,
+            s.name AS storageName,
+            su.user_id AS userId,
+            u.user_title AS userName,
+            e.full_name AS employeeName,
+            e.id AS employeeId,
+            su.storage_role AS storageRole,
+            su.is_active AS isActive,
+            su.is_deleted AS isDeleted
+        FROM system.sys_storage_user su
+            JOIN system.sys_storage s ON su.storage_id = s.id AND s.is_active = true AND s.is_deleted = false
+            JOIN system.sys_user u ON su.user_id = u.id AND u.status= CAST(:userStatus AS system.user_status)
+            LEFT JOIN system.sys_employee e ON e.id = u.employee_id AND e.is_active = true AND e.is_deleted = false
+        WHERE su.is_active = true AND su.is_deleted = false
+        AND (COALESCE(:#{#search.storageId}, NULL) IS NULL OR su.storage_id = :#{#search.storageId})
+        AND (COALESCE(:#{#search.userId}, NULL) IS NULL OR su.user_id = :#{#search.userId})
         
     """, nativeQuery = true
     )

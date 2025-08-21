@@ -162,24 +162,24 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID> {
                  JOIN hms.register r ON e.register_id = r.id
                  JOIN hms.patient p ON e.patient_id = p.id AND p.is_deleted = false AND p.is_active = true
                  LEFT JOIN system.sys_category gender
-                           on p.gender = gender.id and gender.is_active = true and gender.is_deleted = false
+                           ON p.gender = gender.id AND gender.is_active = true AND gender.is_deleted = false
                  LEFT JOIN system.sys_category registerType
-                           on r.request_type = registerType.id and registerType.is_active = true and
+                           ON r.request_type = registerType.id AND registerType.is_active = true AND
                               registerType.is_deleted = false
                  LEFT JOIN system.sys_department d ON e.dept_id = d.id AND d.is_deleted = false AND d.is_active = true
                  LEFT JOIN system.sys_service s ON e.service_id = s.id AND s.is_deleted = false AND s.is_active = true
                  LEFT JOIN hms.exam_icd ei ON e.id = ei.exam_id AND ei.type = :examIdcType AND ei.is_primary = true
                  LEFT JOIN system.sys_employee emp ON e.doctor_id = emp.id AND emp.is_deleted = false AND emp.is_active = true
                  JOIN hms.exam_nursing en ON e.id = en.exam_id
-                 LEFT JOIN system.sys_category level ON en.level = level.id and level.is_active = true and level.is_deleted = false
+                 LEFT JOIN system.sys_category level ON en.level = level.id AND level.is_active = true AND level.is_deleted = false
         WHERE p.code ILIKE :#{#searchModel.pid}
           AND r.code ILIKE :#{#searchModel.registerCode}
           AND p.full_name ILIKE :#{#searchModel.fullName}
-          AND (CAST(:#{#searchModel.doctorId} as bigint) IS NULL OR emp.id = :#{#searchModel.doctorId})
+          AND (CAST(:#{#searchModel.doctorId} AS bigint) IS NULL OR emp.id = :#{#searchModel.doctorId})
           AND e.exam_date BETWEEN :#{#searchModel.examDateFrom} AND :#{#searchModel.examDateTo}
-          AND (CAST(:#{#searchModel.departmentId} as bigint) IS NULL OR d.id = :#{#searchModel.departmentId})
-          AND (CAST(:#{#searchModel.registerTypeId} as bigint) IS NULL OR registerType.id = :#{#searchModel.registerTypeId})
-          AND (CAST(:#{#searchModel.nursingLevel} as bigint) IS NULL OR en.level = :#{#searchModel.nursingLevel})
+          AND (CAST(:#{#searchModel.departmentId} AS bigint) IS NULL OR d.id = :#{#searchModel.departmentId})
+          AND (CAST(:#{#searchModel.registerTypeId} AS bigint) IS NULL OR registerType.id = :#{#searchModel.registerTypeId})
+          AND (CAST(:#{#searchModel.nursingLevel} AS bigint) IS NULL OR en.level = :#{#searchModel.nursingLevel})
         ORDER BY e.exam_date DESC
     """, nativeQuery = true
     )

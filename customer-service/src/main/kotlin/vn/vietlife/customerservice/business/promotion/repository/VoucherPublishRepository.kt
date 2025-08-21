@@ -10,18 +10,18 @@ import java.util.*
 interface VoucherPublishRepository : JpaRepository<VoucherPublish, UUID> {
     @Query(
         """
-        select coalesce(max(vp.version),0) 
-        from VoucherPublish vp
-        where :#{#request.voucherId} = vp.voucherId
+        SELECT coalesce(max(vp.version),0) 
+        FROM VoucherPublish vp
+        WHERE :#{#request.voucherId} = vp.voucherId
     """
     )
     fun getCurrentVersionByVoucherId(request: VoucherPublishRequest): Long
 
     @Query(
         """
-        select vp.*
-        from hms.voucher_publish vp
-        where vp.voucher_id = :voucherId
+        SELECT vp.*
+        FROM hms.voucher_publish vp
+        WHERE vp.voucher_id = :voucherId
     """, nativeQuery = true
     )
     fun findAllByVoucherId(voucherId: UUID): MutableList<VoucherPublishProjection>

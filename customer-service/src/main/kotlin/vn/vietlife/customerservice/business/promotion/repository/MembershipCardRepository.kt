@@ -19,12 +19,12 @@ interface MembershipCardRepository : JpaRepository<MembershipCard, UUID> {
 
     @Query(
         """
-        select new vn.vietlife.customerservice.business.promotion.dto.response.MembershipCardResponse(mc)
-        from MembershipCard mc
-        where (coalesce(:#{#search.membershipCardId},null) is null or mc.id = :#{#search.membershipCardId})
-        and (coalesce(:#{#search.cardCode},null) is null or lower(function('unaccent', mc.name)) like concat('%',lower(function('unaccent', :#{#search.cardCode})) ,'%'))
-        and (coalesce(:#{#search.cardTypeId},null) is null or  mc.type= :#{#search.cardTypeId})
-        and mc.isActive = true
+        SELECT new vn.vietlife.customerservice.business.promotion.dto.response.MembershipCardResponse(mc)
+        FROM MembershipCard mc
+        WHERE (COALESCE(:#{#search.membershipCardId}, NULL) IS NULL OR mc.id = :#{#search.membershipCardId})
+        AND (COALESCE(:#{#search.cardCode}, NULL) IS NULL OR CAST(FUNCTION('unaccent', mc.name) AS STRING) ILIKE FUNCTION('unaccent', CONCAT('%', :#{#search.cardCode}, '%')))
+        AND (COALESCE(:#{#search.cardTypeId}, NULL) IS NULL or  mc.type= :#{#search.cardTypeId})
+        AND mc.isActive = true
     """
     )
     fun search(search: SearchMembershipCardDTO, pageable: Pageable): Page<MembershipCardResponse>
@@ -33,14 +33,14 @@ interface MembershipCardRepository : JpaRepository<MembershipCard, UUID> {
         """
         select  
                 mc.*,
-                cardType.name as typeName
-        from hms.membership_card mc
-            left join system.sys_category cardType on cardType.id = mc.type and cardType.is_active = true and cardType.is_deleted = false
-        where (coalesce(:#{#search.membershipCardId},null) is null or mc.id = :#{#search.membershipCardId})
-        and (coalesce(:#{#search.cardCode},null) is null or lower(unaccent(mc.code)) like concat('%',lower(unaccent(:#{#search.cardCode})), '%'))
-        and (coalesce(:#{#search.cardName},null) is null or lower(unaccent(mc.name)) like concat('%',lower(unaccent(:#{#search.cardName})), '%'))
-        and (coalesce(:#{#search.cardTypeId},null) is null or mc.type= :#{#search.cardTypeId})
-        and mc.is_active = true
+                cardType.name AS typeName
+        FROM hms.membership_card mc
+            LEFT JOIN system.sys_category cardType ON cardType.id = mc.type AND cardType.is_active = true AND cardType.is_deleted = false
+        WHERE (COALESCE(:#{#search.membershipCardId}, NULL) IS NULL OR mc.id = :#{#search.membershipCardId})
+        AND (COALESCE(:#{#search.cardCode}, NULL) IS NULL OR LOWER(UNACCENT(mc.code)) ILIKE LOWER(UNACCENT(CONCAT('%', :#{#search.cardCode}, '%')))
+        AND (COALESCE(:#{#search.cardName}, NULL) IS NULL OR LOWER(UNACCENT(mc.name)) ILIKE LOWER(UNACCENT(CONCAT('%', :#{#search.cardName}, '%')))
+        AND (COALESCE(:#{#search.cardTypeId}, NULL) IS NULL OR mc.type= :#{#search.cardTypeId})
+        AND mc.is_active = true
     """, nativeQuery = true
     )
     fun searchDetail(search: SearchMembershipCardDTO, pageable: Pageable): Page<MembershipCardProjection>

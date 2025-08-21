@@ -17,23 +17,23 @@ interface ServiceRepository : ICategoryHasCodeRepository<Service> {
 
     @Query(
         """
-        select new vn.vietlife.adminservice.business.category.dto.response.ServiceDTO(
+        SELECT new vn.vietlife.adminservice.business.category.dto.response.ServiceDTO(
         s,sg,c1.name,c2.name
         )
-        from Service s
-            left join ServiceGroup sg on sg.id = s.serviceGroupId and sg.isActive = true and sg.isDeleted = false
-            left join Category c1 on s.unit = c1.id and c1.isActive = true and c1.isDeleted = false
-            left join Category c2 on s.typeProcedureSurgery = c2.id and c2.isActive = true and c2.isDeleted = false
-        where (coalesce(:#{#searchModel.name},null) is null or lower(function('unaccent', s.name)) like concat('%',lower(function('unaccent', :#{#searchModel.name})),'%'))
-        and (coalesce(:#{#searchModel.code},null) is null or lower(function('unaccent', s.code)) like concat('%',lower(function('unaccent', :#{#searchModel.code})),'%'))
-        and (coalesce(:#{#searchModel.serviceGroupId},null) is null or s.serviceGroupId = :#{#searchModel.serviceGroupId})
-        and (coalesce(:#{#searchModel.isActive},null) is null or s.isActive = :#{#searchModel.isActive})
-        and (coalesce(:#{#searchModel.keyword},null) is null 
-                or lower(function('unaccent', s.name)) like concat('%',lower(function('unaccent', :#{#searchModel.keyword})),'%')
-                or lower(function('unaccent', s.code)) like concat('%',lower(function('unaccent', :#{#searchModel.keyword})),'%')
+        FROM Service s
+            LEFT JOIN ServiceGroup sg ON sg.id = s.serviceGroupId AND sg.isActive = true AND sg.isDeleted = false
+            LEFT JOIN Category c1 ON s.unit = c1.id AND c1.isActive = true AND c1.isDeleted = false
+            LEFT JOIN Category c2 ON s.typeProcedureSurgery = c2.id AND c2.isActive = true AND c2.isDeleted = false
+        WHERE (COALESCE(:#{#searchModel.name}, NULL) IS NULL OR CAST(FUNCTION('unaccent', s.name) AS STRING) ILIKE FUNCTION('unaccent', CONCAT('%', :#{#searchModel.name}, '%')))
+        AND (COALESCE(:#{#searchModel.code}, NULL) IS NULL OR CAST(FUNCTION('unaccent', s.code) AS STRING) ILIKE FUNCTION('unaccent', CONCAT('%', :#{#searchModel.code}, '%')))
+        AND (COALESCE(:#{#searchModel.serviceGroupId}, NULL) IS NULL OR s.serviceGroupId = :#{#searchModel.serviceGroupId})
+        AND (COALESCE(:#{#searchModel.isActive}, NULL) IS NULL OR s.isActive = :#{#searchModel.isActive})
+        AND (COALESCE(:#{#searchModel.keyword}, NULL) IS NULL 
+                OR CAST(FUNCTION('unaccent', s.name) AS STRING) ILIKE CAST(FUNCTION('unaccent', CONCAT('%', :#{#searchModel.keyword}, '%')) AS STRING)
+                OR CAST(FUNCTION('unaccent', s.code) AS STRING) ILIKE CAST(FUNCTION('unaccent', CONCAT('%', :#{#searchModel.keyword}, '%')) AS STRING)
             )
-        and (coalesce(:#{#searchModel.typeId},null) is null or sg.typeId = :#{#searchModel.typeId})
-        and s.isDeleted = false
+        AND (COALESCE(:#{#searchModel.typeId}, NULL) IS NULL OR sg.typeId = :#{#searchModel.typeId})
+        AND s.isDeleted = false
     """
     )
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<ServiceDTO>
@@ -42,7 +42,7 @@ interface ServiceRepository : ICategoryHasCodeRepository<Service> {
         """
         SELECT new vn.vietlife.adminservice.business.category.dto.response.service.ServicePriceDTO(s.id, s.code, s.name, s.serviceGroupId, spd.price)
         FROM Service s
-            LEFT JOIN ServiceCombo sc ON sc.id = :serviceComboId AND sc.isActive = true and sc.isDeleted = false
+            LEFT JOIN ServiceCombo sc ON sc.id = :serviceComboId AND sc.isActive = true AND sc.isDeleted = false
             LEFT JOIN ServicePriceDetail spd ON s.id = spd.serviceId AND spd.typePriceId = sc.servicePriceType
         WHERE s.isActive = true AND s.isDeleted = false
     """
@@ -53,8 +53,8 @@ interface ServiceRepository : ICategoryHasCodeRepository<Service> {
         """
         SELECT new vn.vietlife.adminservice.business.protocol.dto.response.ServiceUnitDTO(s, sg, c)
         FROM Service s
-            LEFT JOIN ServiceGroup sg on sg.id = s.serviceGroupId and sg.isActive = true and sg.isDeleted = false
-            LEFT JOIN Category c on s.unit = c.id and c.isActive = true and c.isDeleted = false
+            LEFT JOIN ServiceGroup sg ON sg.id = s.serviceGroupId AND sg.isActive = true AND sg.isDeleted = false
+            LEFT JOIN Category c ON s.unit = c.id AND c.isActive = true AND c.isDeleted = false
         WHERE s.isActive = true AND s.isDeleted = false
     """
     )
@@ -83,29 +83,29 @@ interface ServiceRepository : ICategoryHasCodeRepository<Service> {
         """
         SELECT s.code
         FROM Service s
-        WHERE s.code LIKE CONCAT(:code, '%') AND s.isDeleted = false
+        WHERE s.code ILIKE CONCAT(:code, '%') AND s.isDeleted = false
     """
     )
     fun findExistCodeLike(code: String): List<String>
 
     @Query(
         """
-        select new vn.vietlife.adminservice.business.category.dto.response.ServiceDTO(
+        SELECT new vn.vietlife.adminservice.business.category.dto.response.ServiceDTO(
             s,sg,unit.name,typeSurgery.name,serviceType
         )
-        from Service s
-            left join ServiceGroup sg on sg.id =s.serviceGroupId and sg.isActive = true and sg.isDeleted = false 
-            left join Category serviceType on serviceType.id = sg.typeId and serviceType.isActive = true and serviceType.isDeleted = false
-            left join Category unit on s.unit = unit.id and unit.isActive = true and unit.isDeleted = false
-            left join Category typeSurgery on s.typeProcedureSurgery = typeSurgery.id and typeSurgery.isActive = true and typeSurgery.isDeleted = false
-        where s.id = :id
+        FROM Service s
+            LEFT JOIN ServiceGroup sg ON sg.id =s.serviceGroupId AND sg.isActive = true AND sg.isDeleted = false 
+            LEFT JOIN Category serviceType ON serviceType.id = sg.typeId AND serviceType.isActive = true AND serviceType.isDeleted = false
+            LEFT JOIN Category unit ON s.unit = unit.id AND unit.isActive = true AND unit.isDeleted = false
+            LEFT JOIN Category typeSurgery ON s.typeProcedureSurgery = typeSurgery.id AND typeSurgery.isActive = true AND typeSurgery.isDeleted = false
+        WHERE s.id = :id
     """
     )
     fun findByIdDetail(id: UUID): ServiceDTO?
 
     @Query(
         """
-        select new vn.vietlife.adminservice.business.category.dto.response.ServiceDTO(
+        SELECT new vn.vietlife.adminservice.business.category.dto.response.ServiceDTO(
             s, sg, '', '', c
         ) FROM Service s
             LEFT JOIN ServiceGroup  sg ON sg.id = s.serviceGroupId

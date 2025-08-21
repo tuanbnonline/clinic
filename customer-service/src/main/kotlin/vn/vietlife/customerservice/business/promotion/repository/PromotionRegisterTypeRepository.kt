@@ -12,17 +12,17 @@ interface PromotionRegisterTypeRepository : JpaRepository<PromotionRegisterType,
 
     @Query(
         """
-        SELECT pv.id as id,
-                register.name as registerTypeName,
-                register.id as registerTypeId,
-                 price.name as priceTypeName,
-                 price.id as priceTypeId
+        SELECT pv.id AS id,
+                register.name AS registerTypeName,
+                register.id AS registerTypeId,
+                 price.name AS priceTypeName,
+                 price.id AS priceTypeId
         FROM hms.promotion_register_type pv
          LEFT JOIN system.sys_category register
-                   ON register.id = pv.register_type AND register.is_deleted = false and register.is_active = true
+                   ON register.id = pv.register_type AND register.is_deleted = false AND register.is_active = true
          LEFT JOIN system.sys_category price
-                   ON price.id = pv.price_type AND price.is_deleted = false and price.is_active = true
-        where pv.program_id = :programId
+                   ON price.id = pv.price_type AND price.is_deleted = false AND price.is_active = true
+        WHERE pv.program_id = :programId
     """, nativeQuery = true
     )
     fun findByProgramId(programId: UUID): MutableList<PromotionRegisterTypeProjection>

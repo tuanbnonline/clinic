@@ -125,22 +125,22 @@ interface RadiologyServiceResultRepository : JpaRepository<RadiologyServiceResul
                  LEFT JOIN system.sys_department sd ON sd.id=hro.dept_order AND sd.is_deleted = FALSE AND sd.is_active = TRUE
                  LEFT JOIN system.sys_service_dept ssd ON ssd.id=hrs.dept_service AND ssd.is_deleted = FALSE AND ssd.is_active = TRUE
         WHERE 
-                 (coalesce(:#{#searchModel.registerCode},null) is null or lower(hr.code) like concat('%',lower(:#{#searchModel.registerCode}),'%') )
-                AND (coalesce(:#{#searchModel.patientName},null) is null or lower(hp.full_name) like concat('%',lower(:#{#searchModel.patientName}),'%') )
-                AND (coalesce(:#{#searchModel.registerOrderNumber},null) is null or lower(hro.register_order_number) like concat('%',lower(:#{#searchModel.registerOrderNumber}),'%') )
+                 (COALESCE(:#{#searchModel.registerCode}, NULL) IS NULL OR UNACCENT(hr.code) ILIKE UNACCENT(CONCAT('%', :#{#searchModel.registerCode}, '%')))
+                AND (COALESCE(:#{#searchModel.patientName}, NULL) IS NULL OR UNACCENT(hp.full_name) ILIKE UNACCENT(CONCAT('%', :#{#searchModel.patientName}, '%')))
+                AND (COALESCE(:#{#searchModel.registerOrderNumber}, NULL) IS NULL OR UNACCENT(hro.register_order_number) ILIKE UNACCENT(CONCAT('%', :#{#searchModel.registerOrderNumber}, '%')))
                 
-                AND (coalesce(:#{#searchModel.fromDateOfBirth}, null) IS NULL OR hp.date_of_birth >= TO_DATE(:#{#searchModel.fromDateOfBirth}, 'YYYY-MM-DD'))
-                AND (coalesce(:#{#searchModel.toDateOfBirth}, null) IS NULL OR hp.date_of_birth <= TO_DATE(:#{#searchModel.toDateOfBirth}, 'YYYY-MM-DD'))
+                AND (COALESCE(:#{#searchModel.fromDateOfBirth}, NULL) IS NULL OR hp.date_of_birth >= TO_DATE(:#{#searchModel.fromDateOfBirth}, 'YYYY-MM-DD'))
+                AND (COALESCE(:#{#searchModel.toDateOfBirth}, NULL) IS NULL OR hp.date_of_birth <= TO_DATE(:#{#searchModel.toDateOfBirth}, 'YYYY-MM-DD'))
                 
-                 AND (coalesce(:#{#searchModel.fromOrderAt}, null) IS NULL OR hro.created_at >= TO_DATE(:#{#searchModel.fromOrderAt}, 'YYYY-MM-DD'))
-                AND (coalesce(:#{#searchModel.fromOrderAt}, null) IS NULL OR hp.created_at <= TO_DATE(:#{#searchModel.toOrderAt}, 'YYYY-MM-DD'))
+                 AND (COALESCE(:#{#searchModel.fromOrderAt}, NULL) IS NULL OR hro.created_at >= TO_DATE(:#{#searchModel.fromOrderAt}, 'YYYY-MM-DD'))
+                AND (COALESCE(:#{#searchModel.fromOrderAt}, NULL) IS NULL OR hp.created_at <= TO_DATE(:#{#searchModel.toOrderAt}, 'YYYY-MM-DD'))
                 
-                AND (coalesce(:#{#searchModel.serviceGroupId},null) is null or hro.service_group_id =:#{#searchModel.serviceGroupId} )
-                AND (coalesce(:#{#searchModel.deptOrder},null) is null or hro.dept_order =:#{#searchModel.deptOrder} )
-                AND (coalesce(:#{#searchModel.requestType},null) is null or hr.request_type =:#{#searchModel.requestType} )
-                AND (coalesce(:#{#searchModel.deptService},null) is null or hrs.dept_order =:#{#searchModel.deptService} )
+                AND (COALESCE(:#{#searchModel.serviceGroupId}, NULL) IS NULL OR hro.service_group_id = :#{#searchModel.serviceGroupId})
+                AND (COALESCE(:#{#searchModel.deptOrder}, NULL) IS NULL OR hro.dept_order = :#{#searchModel.deptOrder})
+                AND (COALESCE(:#{#searchModel.requestType}, NULL) IS NULL OR hr.request_type = :#{#searchModel.requestType})
+                AND (COALESCE(:#{#searchModel.deptService}, NULL) IS NULL OR hrs.dept_order = :#{#searchModel.deptService})
                 
-                AND ssgt.code=:serviceTypeCode AND hrsr.is_deleted = FALSE AND hrsr.is_active = TRUE
+                AND ssgt.code= :serviceTypeCode AND hrsr.is_deleted = FALSE AND hrsr.is_active = TRUE
     """, nativeQuery = true
     )
     fun searchWaiting(
@@ -187,22 +187,22 @@ interface RadiologyServiceResultRepository : JpaRepository<RadiologyServiceResul
                  LEFT JOIN system.sys_department sd ON sd.id=hro.dept_order AND sd.is_deleted = FALSE AND sd.is_active = TRUE
                  LEFT JOIN system.sys_service_dept ssd ON ssd.id=hrs.dept_service AND ssd.is_deleted = FALSE AND ssd.is_active = TRUE
         WHERE 
-                 (coalesce(:#{#searchModel.registerCode},null) is null or lower(hr.code) like concat('%',lower(:#{#searchModel.registerCode}),'%') )
-                AND (coalesce(:#{#searchModel.patientName},null) is null or lower(hp.full_name) like concat('%',lower(:#{#searchModel.patientName}),'%') )
-                AND (coalesce(:#{#searchModel.registerOrderNumber},null) is null or lower(hro.register_order_number) like concat('%',lower(:#{#searchModel.registerOrderNumber}),'%') )
+                 (COALESCE(:#{#searchModel.registerCode}, NULL) IS NULL OR UNACCENT(hr.code) ILIKE UNACCENT(CONCAT('%', :#{#searchModel.registerCode}, '%')))
+                AND (COALESCE(:#{#searchModel.patientName}, NULL) IS NULL OR UNACCENT(hp.full_name) ILIKE UNACCENT(CONCAT('%', :#{#searchModel.patientName}, '%')))
+                AND (COALESCE(:#{#searchModel.registerOrderNumber}, NULL) IS NULL OR UNACCENT(hro.register_order_number) ILIKE UNACCENT(CONCAT('%', :#{#searchModel.registerOrderNumber}, '%')))
                 
-                AND (coalesce(:#{#searchModel.fromDateOfBirth}, null) IS NULL OR hp.date_of_birth >= TO_DATE(:#{#searchModel.fromDateOfBirth}, 'YYYY-MM-DD'))
-                AND (coalesce(:#{#searchModel.toDateOfBirth}, null) IS NULL OR hp.date_of_birth <= TO_DATE(:#{#searchModel.toDateOfBirth}, 'YYYY-MM-DD'))
+                AND (COALESCE(:#{#searchModel.fromDateOfBirth}, NULL) IS NULL OR hp.date_of_birth >= TO_DATE(:#{#searchModel.fromDateOfBirth}, 'YYYY-MM-DD'))
+                AND (COALESCE(:#{#searchModel.toDateOfBirth}, NULL) IS NULL OR hp.date_of_birth <= TO_DATE(:#{#searchModel.toDateOfBirth}, 'YYYY-MM-DD'))
                 
-                 AND (coalesce(:#{#searchModel.fromOrderAt}, null) IS NULL OR hro.created_at >= TO_DATE(:#{#searchModel.fromOrderAt}, 'YYYY-MM-DD'))
-                AND (coalesce(:#{#searchModel.fromOrderAt}, null) IS NULL OR hp.created_at <= TO_DATE(:#{#searchModel.toOrderAt}, 'YYYY-MM-DD'))
+                 AND (COALESCE(:#{#searchModel.fromOrderAt}, NULL) IS NULL OR hro.created_at >= TO_DATE(:#{#searchModel.fromOrderAt}, 'YYYY-MM-DD'))
+                AND (COALESCE(:#{#searchModel.fromOrderAt}, NULL) IS NULL OR hp.created_at <= TO_DATE(:#{#searchModel.toOrderAt}, 'YYYY-MM-DD'))
                 
-                AND (coalesce(:#{#searchModel.serviceGroupId},null) is null or hro.service_group_id =:#{#searchModel.serviceGroupId} )
-                AND (coalesce(:#{#searchModel.deptOrder},null) is null or hro.dept_order =:#{#searchModel.deptOrder} )
-                AND (coalesce(:#{#searchModel.requestType},null) is null or hr.request_type =:#{#searchModel.requestType} )
-                AND (coalesce(:#{#searchModel.deptService},null) is null or hrs.dept_order =:#{#searchModel.deptService} )
+                AND (COALESCE(:#{#searchModel.serviceGroupId}, NULL) IS NULL OR hro.service_group_id = :#{#searchModel.serviceGroupId})
+                AND (COALESCE(:#{#searchModel.deptOrder}, NULL) IS NULL OR hro.dept_order = :#{#searchModel.deptOrder})
+                AND (COALESCE(:#{#searchModel.requestType}, NULL) IS NULL OR hr.request_type = :#{#searchModel.requestType})
+                AND (COALESCE(:#{#searchModel.deptService}, NULL) IS NULL OR hrs.dept_order = :#{#searchModel.deptService})
                 
-                AND ssgt.code=:serviceTypeCode AND hsrh.status=CAST(:resultHeaderStatus AS hms.cls_service_result_header_status) AND hrsr.is_deleted = FALSE AND hrsr.is_active = TRUE
+                AND ssgt.code= :serviceTypeCode AND hsrh.status=CAST(:resultHeaderStatus AS hms.cls_service_result_header_status) AND hrsr.is_deleted = FALSE AND hrsr.is_active = TRUE
     """, nativeQuery = true
     )
     fun searchComplete(
@@ -249,18 +249,18 @@ interface RadiologyServiceResultRepository : JpaRepository<RadiologyServiceResul
                  LEFT JOIN system.sys_department sd ON sd.id=hro.dept_order AND sd.is_deleted = FALSE AND sd.is_active = TRUE
                  LEFT JOIN system.sys_service_dept ssd ON ssd.id=hrs.dept_service AND ssd.is_deleted = FALSE AND ssd.is_active = TRUE
         WHERE 
-                 (coalesce(:#{#searchModel.registerCode},null) is null or lower(hr.code) like concat('%',lower(:#{#searchModel.registerCode}),'%') )
-                AND (coalesce(:#{#searchModel.patientName},null) is null or lower(hp.full_name) like concat('%',lower(:#{#searchModel.patientName}),'%') )
-                AND (coalesce(:#{#searchModel.registerOrderNumber},null) is null or lower(hro.register_order_number) like concat('%',lower(:#{#searchModel.registerOrderNumber}),'%') )
+                 (COALESCE(:#{#searchModel.registerCode}, NULL) IS NULL OR UNACCENT(hr.code) ILIKE UNACCENT(CONCAT('%', :#{#searchModel.registerCode}, '%')))
+                AND (COALESCE(:#{#searchModel.patientName}, NULL) IS NULL OR UNACCENT(hp.full_name) ILIKE UNACCENT(CONCAT('%', :#{#searchModel.patientName}, '%')))
+                AND (COALESCE(:#{#searchModel.registerOrderNumber}, NULL) IS NULL OR UNACCENT(hro.register_order_number) ILIKE UNACCENT(CONCAT('%', :#{#searchModel.registerOrderNumber}, '%')))
                 
                 
-                 AND (coalesce(:#{#searchModel.fromOrderAt}, null) IS NULL OR hro.created_at >= TO_DATE(:#{#searchModel.fromOrderAt}, 'YYYY-MM-DD'))
-                AND (coalesce(:#{#searchModel.fromOrderAt}, null) IS NULL OR hp.created_at <= TO_DATE(:#{#searchModel.toOrderAt}, 'YYYY-MM-DD'))
+                 AND (COALESCE(:#{#searchModel.fromOrderAt}, NULL) IS NULL OR hro.created_at >= TO_DATE(:#{#searchModel.fromOrderAt}, 'YYYY-MM-DD'))
+                AND (COALESCE(:#{#searchModel.fromOrderAt}, NULL) IS NULL OR hp.created_at <= TO_DATE(:#{#searchModel.toOrderAt}, 'YYYY-MM-DD'))
                 
-                AND (coalesce(:#{#searchModel.deptOrder},null) is null or hro.dept_order =:#{#searchModel.deptOrder} )
-                AND (coalesce(:#{#searchModel.userOrder},null) is null or hro.user_order =:#{#searchModel.userOrder} )
+                AND (COALESCE(:#{#searchModel.deptOrder}, NULL) IS NULL OR hro.dept_order = :#{#searchModel.deptOrder})
+                AND (COALESCE(:#{#searchModel.userOrder}, NULL) IS NULL OR hro.user_order = :#{#searchModel.userOrder})
                 
-                AND ssgt.code=:serviceTypeCode AND hrsr.is_deleted = FALSE AND hrsr.is_active = TRUE
+                AND ssgt.code= :serviceTypeCode AND hrsr.is_deleted = FALSE AND hrsr.is_active = TRUE
     """, nativeQuery = true
     )
     fun searchOrderResult(

@@ -55,16 +55,16 @@ FROM hms.fee_return fr
 WHERE fr.is_active = TRUE
   AND fr.is_deleted = FALSE
   AND hp.is_deleted = FALSE
-  AND (coalesce(:#{#searchModel.returnNo}, null) is null or
-       lower(unaccent(fr.return_no)) like concat('%', lower(unaccent(:#{#searchModel.returnNo})), '%'))
-  AND (coalesce(:#{#searchModel.returnFromDate}, null) IS NULL OR fr.fee_return_time >= TO_TIMESTAMP(:#{#searchModel.returnFromDate}, 'YYYY-MM-DD HH24:MI:SS'))
-  AND (coalesce(:#{#searchModel.returnToDate}, null) IS NULL OR fr.fee_return_time <= TO_TIMESTAMP(:#{#searchModel.returnToDate}, 'YYYY-MM-DD HH24:MI:SS'))
-  AND (coalesce(:#{#searchModel.customerCode}, null) is null or
-       lower(unaccent(hp.code)) like concat('%', lower(unaccent(:#{#searchModel.customerCode})), '%'))
-  AND (coalesce(:#{#searchModel.customerName}, null) is null or
-       lower(unaccent(hp.full_name)) like concat('%', lower(unaccent(:#{#searchModel.customerName})), '%'))
-  AND (coalesce(:#{#searchModel.typeReturn}, null) IS NULL OR fr.type_return = :#{#searchModel.typeReturn})
-  AND (coalesce(:#{#searchModel.requestType}, null) IS NULL OR hr.request_type = :#{#searchModel.requestType})
+  AND (COALESCE(:#{#searchModel.returnNo}, NULL) IS NULL or
+       LOWER(UNACCENT(fr.return_no)) ILIKE LOWER(UNACCENT(CONCAT('%', :#{#searchModel.returnNo}, '%')))
+  AND (COALESCE(:#{#searchModel.returnFromDate}, NULL) IS NULL OR fr.fee_return_time >= TO_TIMESTAMP(:#{#searchModel.returnFromDate}, 'YYYY-MM-DD HH24:MI:SS'))
+  AND (COALESCE(:#{#searchModel.returnToDate}, NULL) IS NULL OR fr.fee_return_time <= TO_TIMESTAMP(:#{#searchModel.returnToDate}, 'YYYY-MM-DD HH24:MI:SS'))
+  AND (COALESCE(:#{#searchModel.customerCode}, NULL) IS NULL or
+       LOWER(UNACCENT(hp.code)) ILIKE LOWER(UNACCENT(CONCAT('%', :#{#searchModel.customerCode}, '%')))
+  AND (COALESCE(:#{#searchModel.customerName}, NULL) IS NULL or
+       LOWER(UNACCENT(hp.full_name)) ILIKE LOWER(UNACCENT(CONCAT('%', :#{#searchModel.customerName}, '%')))
+  AND (COALESCE(:#{#searchModel.typeReturn}, NULL) IS NULL OR fr.type_return = :#{#searchModel.typeReturn})
+  AND (COALESCE(:#{#searchModel.requestType}, NULL) IS NULL OR hr.request_type = :#{#searchModel.requestType})
 ORDER BY fr.fee_return_time DESC;
     """,
         nativeQuery = true

@@ -17,16 +17,16 @@ interface StockDocumentPresRepository : JpaRepository<StockDocumentPres, UUID> {
 
     @Query(
         """
-        select sdp 
-        from StockDocumentPres sdp
-        where (coalesce(:#{#search.isActive},null) is null )
+        SELECT sdp 
+        FROM StockDocumentPres sdp
+        WHERE (COALESCE(:#{#search.isActive}, NULL) IS NULL )
     """
     )
     fun search(search: SearchStockDocumentPresDTO, pageable: Pageable): Page<StockDocumentPres>
 
     @Query(
         """
-        select 
+        SELECT 
                psd.id         as stockDocumentId,
                'RETAIL'          as presType,
                null              as registerCode,
@@ -37,15 +37,15 @@ interface StockDocumentPresRepository : JpaRepository<StockDocumentPres, UUID> {
                p.date_of_birth   as patientDob,
                p.full_address         as patientAdd,
                psd.created_at    as createdAt,
-               psd.approver_name as approverName
-        from hms.pharma_stock_document psd
-             left join hms.patient p on psd.customer_id = p.id
-             join system.sys_category c
-                  on c.id = psd.purpose_id and c.is_active = true and c.is_deleted = false and c.code = :#{#retailCode.code}
-        where psd.status = 1 and psd.is_received = true and psd.is_deleted = false and psd.is_active=true
-        and (coalesce(:#{#search.presCode},null) is null or lower(unaccent(psd.code)) like concat('%',lower(unaccent(:#{#search.presCode})),'%'))
-        and (coalesce(:#{#search.registerCode},null) is null)
-        and (coalesce(:#{#search.patientName},null) is null or lower(unaccent(p.full_name)) like concat('%',lower(unaccent(:#{#search.patientName})),'%'))
+               psd.approver_name AS approverName
+        FROM hms.pharma_stock_document psd
+             LEFT JOIN hms.patient p ON psd.customer_id = p.id
+             JOIN system.sys_category c
+                  ON c.id = psd.purpose_id AND c.is_active = true AND c.is_deleted = false AND c.code = :#{#retailCode.code}
+        WHERE psd.status = 1 AND psd.is_received = true AND psd.is_deleted = false AND psd.is_active=true
+        AND (COALESCE(:#{#search.presCode}, NULL) IS NULL OR LOWER(UNACCENT(psd.code)) ILIKE LOWER(UNACCENT(CONCAT('%', :#{#search.presCode}, '%')))
+        AND (COALESCE(:#{#search.registerCode}, NULL) is null)
+        AND (COALESCE(:#{#search.patientName}, NULL) IS NULL OR LOWER(UNACCENT(p.full_name)) ILIKE LOWER(UNACCENT(CONCAT('%', :#{#search.patientName}, '%')))
     """, nativeQuery = true
     )
     fun searchPending(
@@ -55,20 +55,20 @@ interface StockDocumentPresRepository : JpaRepository<StockDocumentPres, UUID> {
 
     @Query(
         """
-        select p.id as PID, p.full_name as fullName, p.phone_number as phoneNumber, epp.id as predId, ex.doctor_id as presDoctorId
-        from hms.exam_protocol_pres epp
-         join hms.exam ex on epp.exam_id = ex.id
-         left join hms.patient p on ex.patient_id = p.id
-        where epp.status = 1
+        SELECT p.id AS PID, p.full_name AS fullName, p.phone_number AS phoneNumber, epp.id AS predId, ex.doctor_id AS presDoctorId
+        FROM hms.exam_protocol_pres epp
+         JOIN hms.exam ex ON epp.exam_id = ex.id
+         LEFT JOIN hms.patient p ON ex.patient_id = p.id
+        WHERE epp.status = 1
         
         union all
         
-        select p.id, p.full_name, p.phone_number, psd.id, null
-        from hms.pharma_stock_document psd
-        left join hms.patient p on psd.patient_id = p.id
-        join system.sys_category c
-              on c.id = psd.purpose_id and c.is_active = true and c.is_deleted = false and c.code = :#{#retailCode.code}
-        where psd.status = 1 
+        SELECT p.id, p.full_name, p.phone_number, psd.id, null
+        FROM hms.pharma_stock_document psd
+        LEFT JOIN hms.patient p ON psd.patient_id = p.id
+        JOIN system.sys_category c
+              ON c.id = psd.purpose_id AND c.is_active = true AND c.is_deleted = false AND c.code = :#{#retailCode.code}
+        WHERE psd.status = 1 
     """, nativeQuery = true
     )
     fun searchByPatient(
@@ -79,7 +79,7 @@ interface StockDocumentPresRepository : JpaRepository<StockDocumentPres, UUID> {
 
     @Query(
         """
-        select 
+        SELECT 
                psd.id         as stockDocumentId,
                'RETAIL'          as presType,
                null              as registerCode,
@@ -90,15 +90,15 @@ interface StockDocumentPresRepository : JpaRepository<StockDocumentPres, UUID> {
                p.date_of_birth   as patientDob,
                p.full_address         as patientAdd,
                psd.created_at    as createdAt,
-               psd.approver_name as approverName
-        from hms.pharma_stock_document psd
-             left join hms.patient p on psd.customer_id = p.id
-             join system.sys_category c
-                  on c.id = psd.purpose_id and c.is_active = true and c.is_deleted = false and c.code = :#{#retailCode.code}
-        where psd.status = 2 and psd.is_deleted = false and psd.is_active=true
-        and (coalesce(:#{#search.presCode},null) is null or lower(unaccent(psd.code)) like concat('%',lower(unaccent(:#{#search.presCode})),'%'))
-        and (coalesce(:#{#search.registerCode},null) is null)
-        and (coalesce(:#{#search.patientName},null) is null or lower(unaccent(p.full_name)) like concat('%',lower(unaccent(:#{#search.patientName})),'%'))
+               psd.approver_name AS approverName
+        FROM hms.pharma_stock_document psd
+             LEFT JOIN hms.patient p ON psd.customer_id = p.id
+             JOIN system.sys_category c
+                  ON c.id = psd.purpose_id AND c.is_active = true AND c.is_deleted = false AND c.code = :#{#retailCode.code}
+        WHERE psd.status = 2 AND psd.is_deleted = false AND psd.is_active=true
+        AND (COALESCE(:#{#search.presCode}, NULL) IS NULL OR LOWER(UNACCENT(psd.code)) ILIKE LOWER(UNACCENT(CONCAT('%', :#{#search.presCode}, '%')))
+        AND (COALESCE(:#{#search.registerCode}, NULL) is null)
+        AND (COALESCE(:#{#search.patientName}, NULL) IS NULL OR LOWER(UNACCENT(p.full_name)) ILIKE LOWER(UNACCENT(CONCAT('%', :#{#search.patientName}, '%')))
     """, nativeQuery = true
     )
     fun searchDispense(
@@ -110,7 +110,7 @@ interface StockDocumentPresRepository : JpaRepository<StockDocumentPres, UUID> {
 
     @Query(
         """
-        select 
+        SELECT 
                psd.id         as stockDocumentId,
                'RETAIL'          as presType,
                null              as registerCode,
@@ -121,15 +121,15 @@ interface StockDocumentPresRepository : JpaRepository<StockDocumentPres, UUID> {
                p.date_of_birth   as patientDob,
                p.full_address         as patientAdd,
                psd.created_at    as createdAt,
-               psd.approver_name as approverName
-        from hms.pharma_stock_document psd
-             left join hms.patient p on psd.customer_id = p.id
-             join system.sys_category c
-                  on c.id = psd.purpose_id and c.is_active = true and c.is_deleted = false and c.code = :#{#retailCode.code}
-        where psd.status = 1 and psd.is_received = false and psd.is_deleted = false and psd.is_active=true
-        and (coalesce(:#{#search.presCode},null) is null or lower(unaccent(psd.code)) like concat('%',lower(unaccent(:#{#search.presCode})),'%'))
-        and (coalesce(:#{#search.registerCode},null) is null)
-        and (coalesce(:#{#search.patientName},null) is null or lower(unaccent(p.full_name)) like concat('%',lower(unaccent(:#{#search.patientName})),'%'))
+               psd.approver_name AS approverName
+        FROM hms.pharma_stock_document psd
+             LEFT JOIN hms.patient p ON psd.customer_id = p.id
+             JOIN system.sys_category c
+                  ON c.id = psd.purpose_id AND c.is_active = true AND c.is_deleted = false AND c.code = :#{#retailCode.code}
+        WHERE psd.status = 1 AND psd.is_received = false AND psd.is_deleted = false AND psd.is_active=true
+        AND (COALESCE(:#{#search.presCode}, NULL) IS NULL OR LOWER(UNACCENT(psd.code)) ILIKE LOWER(UNACCENT(CONCAT('%', :#{#search.presCode}, '%')))
+        AND (COALESCE(:#{#search.registerCode}, NULL) is null)
+        AND (COALESCE(:#{#search.patientName}, NULL) IS NULL OR LOWER(UNACCENT(p.full_name)) ILIKE LOWER(UNACCENT(CONCAT('%', :#{#search.patientName}, '%')))
     """, nativeQuery = true
     )
     fun searchDeclined(

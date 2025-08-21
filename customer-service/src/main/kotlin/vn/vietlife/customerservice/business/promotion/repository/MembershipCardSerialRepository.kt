@@ -14,22 +14,22 @@ interface MembershipCardSerialRepository : JpaRepository<MembershipSerial, UUID>
 
     @Query(
         """
-        select  ms.id as id,
-                ms.serial as serial,
-                p.full_name as customerName,
-                p.code as customerCode,
-                p.phone_number as customerPhone,
-                ms.issue_date as issueDate,
-                ms.version as version,
-                ms.membership_id as membershipId,
-                ms.membership_publish_id as membershipPublishId
-        from hms.membership_serial ms
-                 left join hms.membership_card mc on mc.id = ms.card_type_id and mc.is_active = true and mc.is_deleted = false
-                 left join hms.patient p on p.id = ms.customer_id
-        where (coalesce(:#{#search.membershipId},null) is null or ms.membership_id = :#{#search.membershipId})
-        and (coalesce(:#{#search.serial},null) is null or lower(unaccent(ms.serial)) like concat('%', lower(unaccent(:#{#search.serial})),'%') )
-        and (coalesce(:#{#search.customerId},null) is null or ms.customer_id = :#{#search.customerId} )
-        order by mc.version
+        select  ms.id AS id,
+                ms.serial AS serial,
+                p.full_name AS customerName,
+                p.code AS customerCode,
+                p.phone_number AS customerPhone,
+                ms.issue_date AS issueDate,
+                ms.version AS version,
+                ms.membership_id AS membershipId,
+                ms.membership_publish_id AS membershipPublishId
+        FROM hms.membership_serial ms
+                 LEFT JOIN hms.membership_card mc ON mc.id = ms.card_type_id AND mc.is_active = true AND mc.is_deleted = false
+                 LEFT JOIN hms.patient p ON p.id = ms.customer_id
+        WHERE (COALESCE(:#{#search.membershipId}, NULL) IS NULL OR ms.membership_id = :#{#search.membershipId})
+        AND (COALESCE(:#{#search.serial}, NULL) IS NULL OR LOWER(UNACCENT(ms.serial)) ILIKE LOWER(UNACCENT(CONCAT('%', :#{#search.serial}, '%')))
+        AND (COALESCE(:#{#search.customerId}, NULL) IS NULL OR ms.customer_id = :#{#search.customerId})
+        ORDER BY mc.version
     """, nativeQuery = true
     )
     fun search(search: SearchCardSerialRequest, pageable: Pageable): Page<MembershipSerialProjection>

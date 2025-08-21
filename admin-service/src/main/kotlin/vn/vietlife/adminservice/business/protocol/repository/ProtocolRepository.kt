@@ -16,8 +16,8 @@ interface ProtocolRepository : ICategoryRepository<Protocol> {
         FROM Protocol p
             LEFT JOIN Category c1 ON c1.id = p.typeId AND c1.isActive = true AND c1.isDeleted = false 
             LEFT JOIN Category c2 ON c2.id = p.specialtyId AND c2.isActive = true AND c2.isDeleted = false
-        WHERE (coalesce(:#{#searchModel.name}, null) is null or lower(function('unaccent', p.name)) like concat('%', lower(function('unaccent', :#{#searchModel.name})), '%'))
-            AND (coalesce(:#{#searchModel.code}, null) is null or lower(function('unaccent', p.code)) like concat('%', lower(function('unaccent', :#{#searchModel.code})), '%'))
+        WHERE (COALESCE(:#{#searchModel.name}, NULL) IS NULL OR CAST(FUNCTION('unaccent', p.name) AS STRING) ILIKE FUNCTION('unaccent', CONCAT('%', :#{#searchModel.name}, '%')))
+            AND (COALESCE(:#{#searchModel.code}, NULL) IS NULL OR CAST(FUNCTION('unaccent', p.code) AS STRING) ILIKE FUNCTION('unaccent', CONCAT('%', :#{#searchModel.code}, '%')))
             AND p.isDeleted = false
     """
     )

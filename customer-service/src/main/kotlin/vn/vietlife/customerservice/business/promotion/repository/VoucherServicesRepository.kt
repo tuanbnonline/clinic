@@ -11,17 +11,17 @@ interface VoucherServicesRepository : JpaRepository<VoucherServices, UUID> {
 
     @Query(
         """
-        select vs.id           as id,
-               vs.voucher_code as voucherCode,
+        SELECT vs.id           as id,
+               vs.voucher_code AS voucherCode,
                vs.service_id   as serviceId,
                s.code   as serviceCode,
                s.name          as serviceName,
                sg.name         as serviceGroupName
-        from hms.voucher_services vs
-         left join system.sys_service s on s.id = vs.service_id and s.is_active = true and s.is_deleted = false
-         left join system.sys_service_group sg
-                   on sg.id = s.service_group_id and sg.is_active = true and sg.is_deleted = false
-        where vs.voucher_id = :voucherId
+        FROM hms.voucher_services vs
+         LEFT JOIN system.sys_service s ON s.id = vs.service_id AND s.is_active = true AND s.is_deleted = false
+         LEFT JOIN system.sys_service_group sg
+                   ON sg.id = s.service_group_id AND sg.is_active = true AND sg.is_deleted = false
+        WHERE vs.voucher_id = :voucherId
     """, nativeQuery = true
     )
     fun findAllByVoucherIdDetail(voucherId: UUID): List<VoucherServicesProjection>

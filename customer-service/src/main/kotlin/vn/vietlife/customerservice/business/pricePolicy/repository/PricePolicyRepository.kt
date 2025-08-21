@@ -18,18 +18,18 @@ interface PricePolicyRepository : JpaRepository<PricePolicy, UUID> {
 
     @Query(
         """
-        select pp.*,s.name as sitename,registerType.name as registerTypeName,
-            priceType.name as priceTypeName
-        from hms.price_policy pp
-            left join system.sys_site s on pp.site_id = s.id and s.is_deleted = false and s.is_active = true
-            left join system.sys_category registerType on pp.register_type_id = registerType.id and registerType.is_deleted = false and registerType.is_active = true
-            left join system.sys_category priceType on pp.price_type_id = priceType.id and priceType.is_deleted = false and priceType.is_active = true
-        where pp.is_deleted = false
-         and (coalesce(:#{#search.registerTypeId},null) is null or pp.register_type_id = :#{#search.registerTypeId}  
+        SELECT pp.*,s.name AS sitename,registerType.name AS registerTypeName,
+            priceType.name AS priceTypeName
+        FROM hms.price_policy pp
+            LEFT JOIN system.sys_site s ON pp.site_id = s.id AND s.is_deleted = false AND s.is_active = true
+            LEFT JOIN system.sys_category registerType ON pp.register_type_id = registerType.id AND registerType.is_deleted = false AND registerType.is_active = true
+            LEFT JOIN system.sys_category priceType ON pp.price_type_id = priceType.id AND priceType.is_deleted = false AND priceType.is_active = true
+        WHERE pp.is_deleted = false
+         AND (COALESCE(:#{#search.registerTypeId}, NULL) IS NULL OR pp.register_type_id = :#{#search.registerTypeId}  
         ) 
-         and (coalesce(:#{#search.keyword},null) is null 
-            or unaccent(pp.code) ilike concat('%',trim(unaccent(:#{#search.keyword})),'%')  
-            or unaccent(pp.name) ilike concat('%',trim(unaccent(:#{#search.keyword})),'%')
+         AND (COALESCE(:#{#search.keyword}, NULL) IS NULL 
+            OR UNACCENT(pp.code) ILIKE CONCAT('%',trim(UNACCENT(:#{#search.keyword}, '%')))  
+            OR UNACCENT(pp.name) ILIKE CONCAT('%',trim(UNACCENT(:#{#search.keyword}, '%')))
         ) 
     """, nativeQuery = true
     )

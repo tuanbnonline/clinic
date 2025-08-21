@@ -17,8 +17,8 @@ interface ServiceTemplateRepository : ICategoryRepository<ServiceTemplate> {
             LEFT JOIN Category c ON c.id = st.specialityId AND c.isActive = true AND c.isDeleted = false
             LEFT JOIN Employee e ON e.id = st.owner AND e.isActive = true AND e.isDeleted = false
             LEFT JOIN Protocol p ON p.id = st.protocolId AND p.isActive = true AND p.isDeleted = false
-        where (coalesce(:#{#searchModel.name}, null) is null or lower(function('unaccent', st.name)) like concat('%', lower(function('unaccent', :#{#searchModel.name})), '%'))
-            AND (coalesce(:#{#searchModel.code}, null) is null or lower(function('unaccent', st.code)) like concat('%', lower(function('unaccent', :#{#searchModel.code})), '%'))
+        WHERE (COALESCE(:#{#searchModel.name}, NULL) IS NULL OR CAST(FUNCTION('unaccent', st.name) AS STRING) ILIKE FUNCTION('unaccent', CONCAT('%', :#{#searchModel.name}, '%')))
+            AND (COALESCE(:#{#searchModel.code}, NULL) IS NULL OR CAST(FUNCTION('unaccent', st.code) AS STRING) ILIKE FUNCTION('unaccent', CONCAT('%', :#{#searchModel.code}, '%')))
             AND st.isDeleted = false
     """
     )

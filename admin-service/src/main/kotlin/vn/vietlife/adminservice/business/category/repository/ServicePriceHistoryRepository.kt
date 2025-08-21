@@ -18,14 +18,14 @@ interface ServicePriceHistoryRepository : JpaRepository<ServicePriceHistory, UUI
 
     @Query(
         """
-        select new vn.vietlife.adminservice.business.category.dto.response.ServicePriceHistoryDTO(
+        SELECT new vn.vietlife.adminservice.business.category.dto.response.ServicePriceHistoryDTO(
             c,sp.name,s.name,c1.name,si.fullName
         ) 
-        from ServicePriceHistory c
-            left join Service s on c.serviceId = s.id and s.isActive = true and s.isDeleted = false
-            left join Site si on si.id = c.siteId and si.isActive = true and si.isDeleted = false
-            left join ServicePrice sp on c.cspId = sp.id and sp.isActive = true and sp.isDeleted = false
-            left join Category c1 on c1.id = c.typePriceId and c1.isActive = true and c1.isDeleted = false
+        FROM ServicePriceHistory c
+            LEFT JOIN Service s ON c.serviceId = s.id AND s.isActive = true AND s.isDeleted = false
+            LEFT JOIN Site si ON si.id = c.siteId AND si.isActive = true AND si.isDeleted = false
+            LEFT JOIN ServicePrice sp ON c.cspId = sp.id AND sp.isActive = true AND sp.isDeleted = false
+            LEFT JOIN Category c1 ON c1.id = c.typePriceId AND c1.isActive = true AND c1.isDeleted = false
     """
     )
     fun search(searchModel: SearchModel, pageable: Pageable): Page<ServicePriceHistoryDTO>
@@ -33,29 +33,29 @@ interface ServicePriceHistoryRepository : JpaRepository<ServicePriceHistory, UUI
     //TODO: Thịnh chuyển gc.code = 'PRICE_TYPE' => lấy theo param truyền vào
     @Query(
         """
-        select sph.id as id,
-           sph.csp_id as cspId,
-           'cspName' as cspName,
-           sv.id as serviceId,
-           sv.code as serviceCode,
-           sv.name as serviceName,
-           unit.name as unitName,
-           priceType.id as typePriceId,
-           priceType.name as typePriceName,
-           sph.price as price
-        from system.sys_service sv
-        join system.sys_service_group sg 
-            on sv.service_group_id = sg.id 
-            and sg.is_deleted = false 
-            and sg.is_active = true 
-            and (coalesce(:#{#searchModel.serviceGroupId},null) is null or sg.id = :#{#searchModel.serviceGroupId})
-        join system.sys_category priceType on true
-        join system.sys_group_category gc on priceType.group_id = gc.id and gc.code = 'PRICE_TYPE'
-        left join sys_service_price_history sph 
-            on sph.service_id = sv.id 
-            and sph.type_price_id = priceType.id
-            and (coalesce(:#{#searchModel.cspId},null) is null or sph.csp_id = :#{#searchModel.cspId})
-        left join system.sys_category unit on sv.unit = unit.id and unit.is_active = true and unit.is_deleted = false
+        SELECT sph.id AS id,
+           sph.csp_id AS cspId,
+           'cspName' AS cspName,
+           sv.id AS serviceId,
+           sv.code AS serviceCode,
+           sv.name AS serviceName,
+           unit.name AS unitName,
+           priceType.id AS typePriceId,
+           priceType.name AS typePriceName,
+           sph.price AS price
+        FROM system.sys_service sv
+        JOIN system.sys_service_group sg 
+            ON sv.service_group_id = sg.id 
+            AND sg.is_deleted = false 
+            AND sg.is_active = true 
+            AND (COALESCE(:#{#searchModel.serviceGroupId}, NULL) IS NULL OR sg.id = :#{#searchModel.serviceGroupId})
+        JOIN system.sys_category priceType ON true
+        JOIN system.sys_group_category gc ON priceType.group_id = gc.id AND gc.code = 'PRICE_TYPE'
+        LEFT JOIN sys_service_price_history sph 
+            ON sph.service_id = sv.id 
+            AND sph.type_price_id = priceType.id
+            AND (COALESCE(:#{#searchModel.cspId}, NULL) IS NULL OR sph.csp_id = :#{#searchModel.cspId})
+        LEFT JOIN system.sys_category unit ON sv.unit = unit.id AND unit.is_active = true AND unit.is_deleted = false
     """, nativeQuery = true
     )
     fun searchFull(
@@ -65,7 +65,7 @@ interface ServicePriceHistoryRepository : JpaRepository<ServicePriceHistory, UUI
 
     @Query(
         """
-        select sph.id         as id,
+        SELECT sph.id         as id,
        ssp.id         as cspId,
        'cspName'      as cspName,
        sv.id          as serviceId,
@@ -73,24 +73,24 @@ interface ServicePriceHistoryRepository : JpaRepository<ServicePriceHistory, UUI
        sv.name        as serviceName,
        unit.name      as unitName,
        priceType.id   as typePriceId,
-       priceType.name as typePriceName,
+       priceType.name AS typePriceName,
        sph.price      as price,
        sspd.price      as currPrice
-        from system.sys_service sv
-             left join system.sys_service_group sg
-                       on sv.service_group_id = sg.id
-                           and sg.is_deleted = false
-                           and sg.is_active = true
-             join system.sys_category priceType on true
-             join system.sys_service_price ssp on ssp.price_type = priceType.id and ssp.id = :#{#searchModel.cspId}
-             left join system.sys_service_price_history sph
-                       on sph.service_id = sv.id
-                       and sph.type_price_id = priceType.id
-                       and sph.csp_id = ssp.id
-             left join system.sys_service_price_detail sspd
-                       on sspd.service_id = sv.id and sspd.type_price_id = priceType.id and sspd.site_id = ssp.site_id
-             left join system.sys_category unit on sv.unit = unit.id and unit.is_active = true and unit.is_deleted = false
-        where (coalesce(:#{#searchModel.serviceGroupId}, null) is null or sg.id = :#{#searchModel.serviceGroupId})
+        FROM system.sys_service sv
+             LEFT JOIN system.sys_service_group sg
+                       ON sv.service_group_id = sg.id
+                           AND sg.is_deleted = false
+                           AND sg.is_active = true
+             JOIN system.sys_category priceType ON true
+             JOIN system.sys_service_price ssp ON ssp.price_type = priceType.id AND ssp.id = :#{#searchModel.cspId}
+             LEFT JOIN system.sys_service_price_history sph
+                       ON sph.service_id = sv.id
+                       AND sph.type_price_id = priceType.id
+                       AND sph.csp_id = ssp.id
+             LEFT JOIN system.sys_service_price_detail sspd
+                       ON sspd.service_id = sv.id AND sspd.type_price_id = priceType.id AND sspd.site_id = ssp.site_id
+             LEFT JOIN system.sys_category unit ON sv.unit = unit.id AND unit.is_active = true AND unit.is_deleted = false
+        WHERE (COALESCE(:#{#searchModel.serviceGroupId}, NULL) IS NULL OR sg.id = :#{#searchModel.serviceGroupId})
     """, nativeQuery = true
     )
     fun searchFullV2(

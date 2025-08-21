@@ -13,26 +13,26 @@ interface IcdRepository : ICategoryHasCodeRepository<Icd> {
 
     @Query(
         """
-        select new vn.vietlife.adminservice.business.category.dto.response.IcdDTO(c,ig.name,ig.code)
-        from Icd c
-            left join IcdGroup ig on c.icdGroupId = ig.id and ig.isDeleted = false and ig.isActive = true
-        where (coalesce(:#{#searchModel.name},null) is null or lower(function('unaccent', c.name)) like concat('%',lower(function('unaccent', :#{#searchModel.name})),'%'))
-        and (coalesce(:#{#searchModel.code},null) is null or lower(function('unaccent', c.code)) like concat('%',lower(function('unaccent', :#{#searchModel.code})),'%'))
-        and c.isDeleted = false
+        SELECT new vn.vietlife.adminservice.business.category.dto.response.IcdDTO(c,ig.name,ig.code)
+        FROM Icd c
+            LEFT JOIN IcdGroup ig ON c.icdGroupId = ig.id AND ig.isDeleted = false AND ig.isActive = true
+        WHERE (COALESCE(:#{#searchModel.name}, NULL) IS NULL OR CAST(FUNCTION('unaccent', c.name) AS STRING) ILIKE FUNCTION('unaccent', CONCAT('%', :#{#searchModel.name}, '%')))
+        AND (COALESCE(:#{#searchModel.code}, NULL) IS NULL OR CAST(FUNCTION('unaccent', c.code) AS STRING) ILIKE FUNCTION('unaccent', CONCAT('%', :#{#searchModel.code}, '%')))
+        AND c.isDeleted = false
     """
     )
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<IcdDTO>
 
     @Query(
         """
-        select new vn.vietlife.adminservice.business.category.dto.response.IcdDTO(c,ig.name,ig.code)
-        from Icd c
-            join IcdGroup ig on c.icdGroupId = ig.id and ig.isDeleted = false and ig.isActive = true   
-                and ( coalesce(:#{#search.groupIcd},null) is null or ig.id = :#{#search.groupIcd})
-        where (coalesce(:#{#search.keyword},null) is null or lower(function('unaccent', c.name)) like concat('%',lower(function('unaccent', :#{#search.keyword})),'%'))
-        and (coalesce(:#{#search.code},null) is null or c.code =:#{#search.code})
-        and (coalesce(:#{#search.name},null) is null or lower(function('unaccent', c.name)) like concat('%',lower(function('unaccent', :#{#search.name})),'%'))
-        and c.isDeleted = false and c.isActive = true
+        SELECT new vn.vietlife.adminservice.business.category.dto.response.IcdDTO(c,ig.name,ig.code)
+        FROM Icd c
+            JOIN IcdGroup ig ON c.icdGroupId = ig.id AND ig.isDeleted = false AND ig.isActive = true   
+                AND ( coalesce(:#{#search.groupIcd}, NULL) IS NULL OR ig.id = :#{#search.groupIcd})
+        WHERE (COALESCE(:#{#search.keyword}, NULL) IS NULL OR CAST(FUNCTION('unaccent', c.name) AS STRING) ILIKE FUNCTION('unaccent', CONCAT('%', :#{#search.keyword}, '%')))
+        AND (COALESCE(:#{#search.code}, NULL) IS NULL OR c.code = :#{#search.code})
+        AND (COALESCE(:#{#search.name}, NULL) IS NULL OR CAST(FUNCTION('unaccent', c.name) AS STRING) ILIKE FUNCTION('unaccent', CONCAT('%', :#{#search.name}, '%')))
+        AND c.isDeleted = false AND c.isActive = true
     """
     )
     fun search(search: SearchIcdRequestDTO, pageable: Pageable): Page<IcdDTO>
@@ -41,7 +41,7 @@ interface IcdRepository : ICategoryHasCodeRepository<Icd> {
         """
         SELECT new vn.vietlife.adminservice.business.category.dto.response.IcdCategoryDTO(c) 
         FROM Icd c
-        WHERE (lower(function('unaccent', c.code)) LIKE lower(function('unaccent', :keyword)) OR lower(function('unaccent', c.name)) LIKE lower(function('unaccent', :keyword)) OR lower(function('unaccent', c.nameEn)) LIKE lower(function('unaccent', :keyword))) 
+        WHERE (FUNCTION('unaccent', c.code) ILIKE FUNCTION('unaccent', :keyword)) OR CAST(FUNCTION('unaccent', c.name) AS STRING) ILIKE FUNCTION('unaccent', :keyword)) OR CAST(FUNCTION('unaccent', c.nameEn) AS STRING) ILIKE FUNCTION('unaccent', :keyword))) 
             AND c.isDeleted = false AND c.isActive = true 
         ORDER BY c.orderNum
     """

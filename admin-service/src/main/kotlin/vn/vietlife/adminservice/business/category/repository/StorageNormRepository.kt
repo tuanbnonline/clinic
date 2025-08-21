@@ -24,12 +24,12 @@ interface StorageNormRepository : JpaRepository<StorageNorm, UUID> {
 
     @Query(
         """
-        select new vn.vietlife.adminservice.business.category.dto.response.StorageNormResponse(sn,s,p)
-        from StorageNorm sn
-            left join Storage s on sn.storageId = s.id and s.isActive = true and s.isDeleted = false
-             left join Pharma p on sn.pharmaId = p.id and p.isActive = true and p.isDeleted = false
-        where sn.isActive = true and sn.isDeleted = false
-        and (coalesce(:#{#search.storageId},null) is null or sn.storageId = :#{#search.storageId})
+        SELECT new vn.vietlife.adminservice.business.category.dto.response.StorageNormResponse(sn,s,p)
+        FROM StorageNorm sn
+            LEFT JOIN Storage s ON sn.storageId = s.id AND s.isActive = true AND s.isDeleted = false
+             LEFT JOIN Pharma p ON sn.pharmaId = p.id AND p.isActive = true AND p.isDeleted = false
+        WHERE sn.isActive = true AND sn.isDeleted = false
+        AND (COALESCE(:#{#search.storageId}, NULL) IS NULL OR sn.storageId = :#{#search.storageId})
     """
     )
     fun search(search: SearchStorageNormRequest, pageable: Pageable): Page<StorageNormResponse>
