@@ -76,17 +76,14 @@ interface FeeDiscountRepository : JpaRepository<HmsFeeDiscount, UUID> {
 
     @Query(
         """
-        SELECT hrp.id             AS id,
-       hrp.register_id    AS registerId,
-       hrp.combo_id       AS comboId,
-       hrp.voucher_id     AS voucherSerialId,
-       hrp.promotion_id   AS promotionId,
-       hrp.member_card_id AS memberCardId,
-       vs.serial          AS voucherSerial
+       SELECT hrp.id            AS id,
+       hrp.register_date AS registerDate,
+       hrp.register_id   AS registerId,
+       hrp.type_policy   AS typePolicy,
+       hrp.ref_id        AS refId,
+       hrp.ref_value     AS refValue
 
 FROM hms.register_policy hrp
-          LEFT JOIN
-     hms.voucher_serial vs ON hrp.voucher_id = vs.id AND vs.used = FALSE
 WHERE hrp.register_id = :registerId
     """, nativeQuery = true
     )
@@ -116,15 +113,15 @@ WHERE fd.is_active = TRUE
   AND fd.is_deleted = FALSE
   AND hp.is_deleted = FALSE
     AND
-(coalesce(:#{#searchModel.discountNo}, null) is null or lower(unaccent(fd.discount_no)) like concat('%',lower(unaccent(:#{#searchModel.discountNo})),'%'))
+(coalesce(:#{#searchModel.discountNo}, null) is null or lower(fd.discount_no) like concat('%',lower(:#{#searchModel.discountNo}),'%'))
     AND
 (coalesce(:#{#searchModel.discountFromDate}, null) IS NULL OR fd.created_at >= TO_TIMESTAMP(:#{#searchModel.discountFromDate}, 'YYYY-MM-DD HH24:MI:SS'))
 AND
 (coalesce(:#{#searchModel.discountToDate}, null) IS NULL OR fd.created_at <= TO_TIMESTAMP(:#{#searchModel.discountToDate}, 'YYYY-MM-DD HH24:MI:SS'))
   AND
-(coalesce(:#{#searchModel.customerCode}, null) is null or lower(unaccent(hp.code)) like concat('%',lower(unaccent(:#{#searchModel.customerCode})),'%'))
+(coalesce(:#{#searchModel.customerCode}, null) is null or lower(hp.code) like concat('%',lower(:#{#searchModel.customerCode}),'%'))
 AND
-(coalesce(:#{#searchModel.customerName}, null) is null or lower(unaccent(hp.full_name)) like concat('%',lower(unaccent(:#{#searchModel.customerName})),'%'))
+(coalesce(:#{#searchModel.customerName}, null) is null or lower(hp.full_name) like concat('%',lower(:#{#searchModel.customerName}),'%'))
 AND (coalesce(:#{#searchModel.discountType}, null) IS NULL OR fd.discount_type = :#{#searchModel.discountType}) 
 AND (coalesce(:#{#searchModel.requestType}, null) IS NULL OR hr.request_type = :#{#searchModel.requestType}) 
 ORDER BY fd.fee_discount_time DESC;
@@ -161,9 +158,9 @@ WHERE
        fd.fee_discount_time            AS feeDiscountTime,
        fd.id                           AS discountId,
        (SELECT array_agg(hdd.discount_item)
-        FROM hms.hms_fee_discount_detail hdd
+        FROM hms.fee_discount_detail hdd
         WHERE hdd.discount_id = fd.id) AS lstDiscountItem
-FROM hms.hms_fee_discount fd
+FROM hms.fee_discount fd
          LEFT JOIN
      system.sys_user su ON fd.employee_id = su.id
          LEFT JOIN

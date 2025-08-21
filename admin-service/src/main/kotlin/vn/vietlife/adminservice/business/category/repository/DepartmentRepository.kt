@@ -23,8 +23,8 @@ interface DepartmentRepository : ICategoryHasCodeRepository<Department> {
             left join Category c2 on c2.id = d.typeId and c2.isActive = true and c2.isDeleted = false 
             left join Department d2 on d.parentId = d2.id and d2.isActive = true and d2.isDeleted = false
             left join Employee e on d.managerId = e.id and e.isActive = true and e.isDeleted = false
-        where (coalesce(:#{#searchModel.name},null) is null or lower(function('unaccent', d.name)) like concat('%',lower(function('unaccent', :#{#searchModel.name})),'%'))
-        and (coalesce(:#{#searchModel.code},null) is null or lower(function('unaccent', d.code)) like concat('%',lower(function('unaccent', :#{#searchModel.code})),'%'))
+        where (coalesce(:#{#searchModel.name},null) is null or lower(d.name) like concat('%',lower(:#{#searchModel.name}),'%'))
+        and (coalesce(:#{#searchModel.code},null) is null or lower(d.code) like concat('%',lower(:#{#searchModel.code}),'%'))
         and d.isDeleted = false
     """
     )

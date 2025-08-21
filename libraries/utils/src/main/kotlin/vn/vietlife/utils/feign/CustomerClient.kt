@@ -28,10 +28,13 @@ interface CustomerClient {
     ): ResponseEntity<Unit>
 
     @PutMapping("/api/v1/service-customer-combo-details/update-usage-count-service")
-    fun updateUsageCount(@RequestBody lstRequestDTO: List<ComboServiceCustomerUpdateUsageCountFeign>): ResponseEntity<Void>
+    fun updateUsageCount(
+        @RequestBody lstRequestDTO: List<ComboServiceCustomerUpdateUsageCountFeign>,
+        @RequestParam serviceComboCustomerId: UUID?
+    ): ResponseEntity<Void>
 
-    @PostMapping("/api/v1/voucher-history")
-    fun insertVoucherHistory(@RequestBody request: VoucherHistoryFeign): ResponseEntity<Void>
+    @PutMapping("/api/v1/membership-history")
+    fun insertMemberShipHistory(@RequestBody request: MembershipHistoryFeign): ResponseEntity<Void>
 
 
     @GetMapping("/api/v1/price-policies/{id}")

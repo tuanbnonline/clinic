@@ -27,8 +27,8 @@ interface SurveyRepository : ICategoryHasCodeRepository<Survey> {
             left join SurveyType st on c.surveyTypeId = st.id and st.isDeleted = false and st.isActive = true
         where c.isDeleted = false
         and (coalesce(:#{#search.keyword},null) is null 
-            or (lower(function('unaccent', c.code)) like concat('%',lower(function('unaccent', :#{#search.keyword})),'%'))
-            or (lower(function('unaccent', c.name)) like concat('%',lower(function('unaccent', :#{#search.keyword})),'%'))
+            or (lower(c.code) like concat('%',lower(:#{#search.keyword}),'%'))
+            or (lower(c.name) like concat('%',lower(:#{#search.keyword}),'%'))
         )
         and (coalesce(:#{#search.isActive},null) is null or c.isActive = :#{#search.isActive})
     """

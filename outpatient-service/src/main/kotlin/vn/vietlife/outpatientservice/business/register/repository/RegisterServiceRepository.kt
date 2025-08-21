@@ -203,13 +203,12 @@ GROUP BY departmentName, departmentId
 
     fun findAllByRegisterOrderId(registerOrderId: UUID): List<RegisterServiceEntity>
 
-    //TODO: Học chuyển sc.code = 'KB' => lấy theo param truyền vào
     @Query(
         value = """
         SELECT rs.* 
         FROM hms.register_service rs
         JOIN system.sys_category sc ON rs.service_type_id = sc.id
-        WHERE rs.id = ANY(:ids)
+        WHERE rs.id IN (:ids)
           AND sc.code = 'KB'
     """,
         nativeQuery = true

@@ -19,8 +19,8 @@ interface ServicePriceRepository : ICategoryHasCodeRepository<ServicePrice> {
             left join Site s on sp.siteId = s.id and s.isActive = true and s.isDeleted = false
             left join Category c1 on sp.state = c1.id and c1.isActive = true and c1.isDeleted = false
             left join Category c2 on sp.priceType = c2.id and c2.isActive = true and c2.isDeleted = false
-        where (coalesce(:#{#searchModel.name},null) is null or lower(function('unaccent', sp.name)) like concat('%',lower(function('unaccent', :#{#searchModel.name})),'%'))
-        and (coalesce(:#{#searchModel.code},null) is null or lower(function('unaccent', sp.code)) like concat('%',lower(function('unaccent', :#{#searchModel.code})),'%'))
+        where (coalesce(:#{#searchModel.name},null) is null or lower(sp.name) like concat('%',lower(:#{#searchModel.name}),'%'))
+        and (coalesce(:#{#searchModel.code},null) is null or lower(sp.code) like concat('%',lower(:#{#searchModel.code}),'%'))
         and (coalesce(:#{#searchModel.keyword},null) is null 
                 or lower(sp.docNum) like concat('%',lower(:#{#searchModel.keyword}),'%')
                 or lower(sp.description) like concat('%',lower(:#{#searchModel.keyword}),'%')

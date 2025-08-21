@@ -34,10 +34,10 @@ WHERE fe.is_active = TRUE
   AND fe.is_deleted = FALSE
   AND
     (coalesce(:#{#searchModel.code}, null) is null or
-     lower(unaccent(fe.code)) like concat('%', lower(unaccent(:#{#searchModel.code})), '%'))
+     lower(fe.code) like concat('%', lower(:#{#searchModel.code}), '%'))
   AND
     (coalesce(:#{#searchModel.employee}, null) is null or
-     lower(unaccent(se.full_name)) like concat('%', lower(unaccent(:#{#searchModel.employee})), '%'))
+     lower(se.full_name) like concat('%', lower(:#{#searchModel.employee}), '%'))
   AND
     (coalesce(:#{#searchModel.expenseFromDate}, null) IS NULL OR fe.date >= TO_DATE(:#{#searchModel.expenseFromDate}, 'YYYY-MM-DD'))
   AND

@@ -10,6 +10,7 @@ import vn.vietlife.paymentservice.business.payment.dto.response.FeeAdvanceRespon
 import vn.vietlife.paymentservice.business.payment.entity.HmsFeeAdvance
 import vn.vietlife.paymentservice.business.payment.repository.FeeAdvanceRepository
 import vn.vietlife.utils.RequestUtils
+import java.math.BigDecimal
 import java.time.LocalDateTime
 import java.util.*
 
@@ -33,7 +34,7 @@ class FeeAdvanceService(
                 siteId = requestUtils.getSiteId()
                 advanceNo = code
                 feeAdvance = dto?.feeAdvance
-                feeAdvanceReason = dto?.feeAdvanceType
+                feeAdvanceReason = dto?.feeAdvanceReason
                 feeAdvanceStatus = false
                 feeAdvanceRef = null // cho TH hoàn
                 feeAdvanceNo = null
@@ -54,5 +55,9 @@ class FeeAdvanceService(
 
     fun getLstFeeAdvance(patientId: UUID, registerId: UUID, pageable: Pageable): Page<FeeAdvanceResponse> {
         return feeAdvanceRepository.getLstFeeAdvance(patientId, registerId, pageable)
+    }
+
+    fun getTotalPayment(patientId: UUID, registerId: UUID): BigDecimal {
+        return feeAdvanceRepository.getTotalPayment(patientId, registerId)
     }
 }

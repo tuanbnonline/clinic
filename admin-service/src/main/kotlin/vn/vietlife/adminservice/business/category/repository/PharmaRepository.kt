@@ -27,8 +27,8 @@ interface PharmaRepository : ICategoryHasCodeRepository<Pharma> {
             left join Category c5 on c5.id = m.unitUseId and c5.isActive = true and c5.isDeleted = false
             left join Category c6 on c6.id = m.dosageFormsId and c6.isActive = true and c6.isDeleted = false
             left join Category c7 on c7.id = m.pharmaPreparation and c7.isActive = true and c7.isDeleted = false
-        where (coalesce(:#{#searchModel.code},null) is null or lower(function('unaccent', m.name)) like concat('%',lower(function('unaccent', :#{#searchModel.name})),'%'))
-        and (coalesce(:#{#searchModel.code},null) is null or lower(function('unaccent', m.code)) like concat('%',lower(function('unaccent', :#{#searchModel.code})),'%'))
+        where (coalesce(:#{#searchModel.code},null) is null or lower(m.name) like concat('%',lower(:#{#searchModel.name}),'%'))
+        and (coalesce(:#{#searchModel.code},null) is null or lower(m.code) like concat('%',lower(:#{#searchModel.code}),'%'))
         and m.isDeleted = false
     """
     )
@@ -51,20 +51,20 @@ interface PharmaRepository : ICategoryHasCodeRepository<Pharma> {
             left join Category c6 on c6.id = m.dosageFormsId and c6.isActive = true and c6.isDeleted = false
             left join Category c7 on c7.id = m.pharmaPreparation and c7.isActive = true and c7.isDeleted = false
         where (coalesce(:#{#search.keyword},null) is null or (
-                lower(function('unaccent', m.code)) like concat('%',lower(function('unaccent', :#{#search.keyword})),'%') 
-            or lower(function('unaccent', m.name)) like concat('%',lower(function('unaccent', :#{#search.keyword})),'%') 
-            or lower(function('unaccent', m.strength)) like concat('%',lower(function('unaccent', :#{#search.keyword})),'%') 
-            or lower(function('unaccent', m.activePharmaIngredient)) like concat('%',lower(function('unaccent', :#{#search.keyword})),'%') 
-            or lower(function('unaccent', c5.name)) like concat('%',lower(function('unaccent', :#{#search.keyword})),'%') 
-            or lower(function('unaccent', mg.name)) like concat('%',lower(function('unaccent', :#{#search.keyword})),'%') 
-            or lower(function('unaccent', m.registerNumber)) like concat('%',lower(function('unaccent', :#{#search.keyword})),'%') 
-            or lower(function('unaccent', c1.name)) like concat('%',lower(function('unaccent', :#{#search.keyword})),'%') 
+                lower(m.code) like concat('%',lower(:#{#search.keyword}),'%') 
+            or lower(m.name) like concat('%',lower(:#{#search.keyword}),'%') 
+            or lower(m.strength) like concat('%',lower(:#{#search.keyword}),'%') 
+            or lower(m.activePharmaIngredient) like concat('%',lower(:#{#search.keyword}),'%') 
+            or lower(c5.name) like concat('%',lower(:#{#search.keyword}),'%') 
+            or lower(mg.name) like concat('%',lower(:#{#search.keyword}),'%') 
+            or lower(m.registerNumber) like concat('%',lower(:#{#search.keyword}),'%') 
+            or lower(c1.name) like concat('%',lower(:#{#search.keyword}),'%') 
             ))
         and (coalesce(:#{#search.isInactive},null) is null or m.isActive != :#{#search.isInactive})
         and (coalesce(:#{#search.pharmaTypeId},null) is null or m.pharmaType = :#{#search.pharmaTypeId})
         and (coalesce(:#{#search.pharmaGroupId},null) is null or m.pharmaGroup = :#{#search.pharmaGroupId})
-        and (coalesce(:#{#search.name},null) is null or lower(function('unaccent', m.name)) like concat('%',lower(function('unaccent', :#{#search.name})),'%'))
-        and (coalesce(:#{#search.code},null) is null or lower(function('unaccent', m.code)) like concat('%',lower(function('unaccent', :#{#search.code})),'%'))
+        and (coalesce(:#{#search.name},null) is null or lower(m.name) like concat('%',lower(:#{#search.name}),'%'))
+        and (coalesce(:#{#search.code},null) is null or lower(m.code) like concat('%',lower(:#{#search.code}),'%'))
         and m.isDeleted = false
     """
     )
@@ -106,12 +106,12 @@ interface PharmaRepository : ICategoryHasCodeRepository<Pharma> {
         select m
         from Pharma m
         where (coalesce(:#{#search.keyword},null) is null or (
-                lower(function('unaccent', m.code)) like concat('%',lower(function('unaccent', :#{#search.keyword})),'%') 
-            or lower(function('unaccent', m.name)) like concat('%',lower(function('unaccent', :#{#search.keyword})),'%') 
+                lower(m.code) like concat('%',lower(:#{#search.keyword}),'%') 
+            or lower(m.name) like concat('%',lower(:#{#search.keyword}),'%') 
             ))
         and (coalesce(:#{#search.id},null) is null or m.id = :#{#search.id})
-        and (coalesce(:#{#search.name},null) is null or lower(function('unaccent', m.name)) like concat('%',lower(function('unaccent', :#{#search.name})),'%'))
-        and (coalesce(:#{#search.code},null) is null or lower(function('unaccent', m.code)) like concat('%',lower(function('unaccent', :#{#search.code})),'%'))
+        and (coalesce(:#{#search.name},null) is null or lower(m.name) like concat('%',lower(:#{#search.name}),'%'))
+        and (coalesce(:#{#search.code},null) is null or lower(m.code) like concat('%',lower(:#{#search.code}),'%'))
         and (coalesce(:#{#search.pharmaTypeId},null) is null or m.pharmaType = :#{#search.pharmaTypeId})
         and m.isDeleted = false
     """

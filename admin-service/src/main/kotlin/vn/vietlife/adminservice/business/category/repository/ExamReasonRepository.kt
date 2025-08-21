@@ -13,7 +13,7 @@ interface ExamReasonRepository : ICategoryHasCodeRepository<ExamReason> {
     @Query(
         """
             SELECT er FROM ExamReason er
-            WHERE function('unaccent', er.code) ILIKE function('unaccent', :#{#searchModel.code}) AND function('unaccent', er.name) ILIKE function('unaccent', :#{#searchModel.name})
+            WHERE lower(er.code) LIKE :#{#searchModel.code} AND lower(er.name) LIKE :#{#searchModel.name}
         """
     )
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<ExamReason>

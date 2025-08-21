@@ -19,8 +19,8 @@ interface RoleRepository : ICategoryHasCodeRepository<Role> {
         )
         from Role r
             left join Site s on r.siteId = s.id and s.isActive = true and s.isDeleted = false
-        where (coalesce(:#{#searchModel.name},null) is null or lower(function('unaccent', r.name)) like concat('%',lower(function('unaccent', :#{#searchModel.name})),'%'))
-        and (coalesce(:#{#searchModel.code},null) is null or lower(function('unaccent', r.code)) like concat('%',lower(function('unaccent', :#{#searchModel.code})),'%'))
+        where (coalesce(:#{#searchModel.name},null) is null or lower(r.name) like concat('%',lower(:#{#searchModel.name}),'%'))
+        and (coalesce(:#{#searchModel.code},null) is null or lower(r.code) like concat('%',lower(:#{#searchModel.code}),'%'))
         and r.isDeleted = false
     """
     )

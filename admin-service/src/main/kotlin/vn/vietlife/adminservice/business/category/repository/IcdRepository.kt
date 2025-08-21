@@ -16,8 +16,8 @@ interface IcdRepository : ICategoryHasCodeRepository<Icd> {
         select new vn.vietlife.adminservice.business.category.dto.response.IcdDTO(c,ig.name,ig.code)
         from Icd c
             left join IcdGroup ig on c.icdGroupId = ig.id and ig.isDeleted = false and ig.isActive = true
-        where (coalesce(:#{#searchModel.name},null) is null or lower(function('unaccent', c.name)) like concat('%',lower(function('unaccent', :#{#searchModel.name})),'%'))
-        and (coalesce(:#{#searchModel.code},null) is null or lower(function('unaccent', c.code)) like concat('%',lower(function('unaccent', :#{#searchModel.code})),'%'))
+        where (coalesce(:#{#searchModel.name},null) is null or lower(c.name) like concat('%',lower(:#{#searchModel.name}),'%'))
+        and (coalesce(:#{#searchModel.code},null) is null or lower(c.code) like concat('%',lower(:#{#searchModel.code}),'%'))
         and c.isDeleted = false
     """
     )
@@ -29,9 +29,9 @@ interface IcdRepository : ICategoryHasCodeRepository<Icd> {
         from Icd c
             join IcdGroup ig on c.icdGroupId = ig.id and ig.isDeleted = false and ig.isActive = true   
                 and ( coalesce(:#{#search.groupIcd},null) is null or ig.id = :#{#search.groupIcd})
-        where (coalesce(:#{#search.keyword},null) is null or lower(function('unaccent', c.name)) like concat('%',lower(function('unaccent', :#{#search.keyword})),'%'))
+        where (coalesce(:#{#search.keyword},null) is null or lower(c.name) like concat('%',lower(:#{#search.keyword}),'%'))
         and (coalesce(:#{#search.code},null) is null or c.code =:#{#search.code})
-        and (coalesce(:#{#search.name},null) is null or lower(function('unaccent', c.name)) like concat('%',lower(function('unaccent', :#{#search.name})),'%'))
+        and (coalesce(:#{#search.name},null) is null or lower(c.name) like concat('%',lower(:#{#search.name}),'%'))
         and c.isDeleted = false and c.isActive = true
     """
     )
@@ -41,7 +41,7 @@ interface IcdRepository : ICategoryHasCodeRepository<Icd> {
         """
         SELECT new vn.vietlife.adminservice.business.category.dto.response.IcdCategoryDTO(c) 
         FROM Icd c
-        WHERE (lower(function('unaccent', c.code)) LIKE lower(function('unaccent', :keyword)) OR lower(function('unaccent', c.name)) LIKE lower(function('unaccent', :keyword)) OR lower(function('unaccent', c.nameEn)) LIKE lower(function('unaccent', :keyword))) 
+        WHERE (lower(c.code) LIKE :keyword OR lower(c.name) LIKE :keyword OR lower(c.nameEn) LIKE :keyword) 
             AND c.isDeleted = false AND c.isActive = true 
         ORDER BY c.orderNum
     """

@@ -23,8 +23,9 @@ interface StorageRepository : ICategoryHasCodeRepository<Storage> {
             left join Category c1 on c1.id = c.areaId and c1.isDeleted = false and c1.isActive = true
             left join Category c2 on c2.id = c.storageGroup and c2.isDeleted = false and c2.isActive = true
             left join Department d on d.id = c.departmentId and d.isDeleted = false and d.isActive = true
-        where (coalesce(:#{#searchModel.name},null) is null or lower(function('unaccent', c.name)) like concat('%',lower(function('unaccent', :#{#searchModel.name})),'%'))
-        and (coalesce(:#{#searchModel.code},null) is null or lower(function('unaccent', c.code)) like concat('%',lower(function('unaccent', :#{#searchModel.code})),'%'))
+        where (coalesce(:#{#searchModel.name},null) is null or lower(c.name) like concat('%',lower(:#{#searchModel.name}),'%'))
+        and (coalesce(:#{#searchModel.code},null) is null or lower(c.code) like concat('%',lower(:#{#searchModel.code}),'%'))
+        and (coalesce(:#{#searchModel.code},null) is null or lower(c.code) like concat('%',lower(:#{#searchModel.code}),'%'))
         and c.isDeleted = false
     """
     )

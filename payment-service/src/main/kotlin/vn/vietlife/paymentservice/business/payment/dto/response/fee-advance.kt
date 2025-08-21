@@ -11,4 +11,5 @@ interface FeeAdvanceResponse {
     val feeAdvance: BigDecimal?
     val feeAdvanceTime: LocalDate?
     val fullName: String?
+    val feeAdvanceStatus: Boolean?
 }

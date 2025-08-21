@@ -110,8 +110,9 @@ WHERE hp.is_deleted = FALSE
 SELECT *
 FROM all_data
        WHERE 1=1
-         AND (coalesce(:#{#searchModel.customerCode}, null) IS NULL OR lower(unaccent(customerCode)) LIKE concat('%', lower(unaccent(:#{#searchModel.customerCode})), '%'))
-         AND (coalesce(:#{#searchModel.customerName}, null) IS NULL OR lower(unaccent(customerName)) LIKE concat('%', lower(unaccent(:#{#searchModel.customerName})), '%'))
+         AND (coalesce(:#{#searchModel.customerCode}, null) IS NULL OR lower(customerCode) LIKE concat('%', lower(:#{#searchModel.customerCode}), '%'))
+         AND (coalesce(:#{#searchModel.registerCode}, null) IS NULL OR lower(registerCode) LIKE concat('%', lower(:#{#searchModel.registerCode}), '%'))
+         AND (coalesce(:#{#searchModel.customerName}, null) IS NULL OR lower(customerName) LIKE concat('%', lower(:#{#searchModel.customerName}), '%'))
          AND (
             coalesce(:#{#searchModel.acceptFromDate}, null) IS NULL
             OR receptionDate >= TO_TIMESTAMP(:#{#searchModel.acceptFromDate}, 'YYYY-MM-DD')  
@@ -218,8 +219,9 @@ WHERE hp.is_deleted = FALSE
        SELECT COUNT(*)
        FROM all_data
        WHERE 1=1
-         AND (coalesce(:#{#searchModel.customerCode}, null) IS NULL OR lower(unaccent(customerCode)) LIKE concat('%', lower(unaccent(:#{#searchModel.customerCode})), '%'))
-         AND (coalesce(:#{#searchModel.customerName}, null) IS NULL OR lower(unaccent(customerName)) LIKE concat('%', lower(unaccent(:#{#searchModel.customerName})), '%'))
+         AND (coalesce(:#{#searchModel.customerCode}, null) IS NULL OR lower(customerCode) LIKE concat('%', lower(:#{#searchModel.customerCode}), '%'))
+         AND (coalesce(:#{#searchModel.registerCode}, null) IS NULL OR lower(registerCode) LIKE concat('%', lower(:#{#searchModel.registerCode}), '%'))
+         AND (coalesce(:#{#searchModel.customerName}, null) IS NULL OR lower(customerName) LIKE concat('%', lower(:#{#searchModel.customerName}), '%'))
          AND (
             coalesce(:#{#searchModel.acceptFromDate}, null) IS NULL
             OR receptionDate >= TO_TIMESTAMP(:#{#searchModel.acceptFromDate}, 'YYYY-MM-DD') 
@@ -247,7 +249,10 @@ WHERE hp.is_deleted = FALSE
                 hr.register_date         AS registerDate,
                 hr.register_date         AS registerDate
             FROM hms.patient hp 
-            LEFT JOIN hms.register hr ON hr.patient_id = hp.id AND (:#{#registerId} IS NOT NULL OR hr.id = :#{#registerId})
+            LEFT JOIN hms.register hr 
+       ON hr.patient_id = hp.id 
+      AND (:#{#registerId} IS NULL OR hr.id = :#{#registerId})
+
             WHERE hp.id = :patientId
     """, nativeQuery = true
     )

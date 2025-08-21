@@ -59,13 +59,13 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
             left join system.sys_department dept on ex.dept_id = dept.id and dept.is_deleted = false and dept.is_active = true 
             left join system.sys_employee e on r.register_emp_id = e.id and e.is_deleted = false and e.is_active = true
         where 
-            (coalesce(:#{#searchModel.fullName},null) is null or lower(unaccent(p.full_name)) like concat('%',lower(unaccent(:#{#searchModel.fullName})),'%') )
-        and (coalesce(:#{#searchModel.registerCode},null) is null or lower(unaccent(r.code)) like concat('%',lower(unaccent(:#{#searchModel.registerCode})),'%') )
-        and (coalesce(:#{#searchModel.patientCode},null) is null or lower(unaccent(p.code)) like concat('%',lower(unaccent(:#{#searchModel.patientCode})),'%') )
+            (coalesce(:#{#searchModel.fullName},null) is null or lower(p.full_name) like concat('%',lower(:#{#searchModel.fullName}),'%') )
+        and (coalesce(:#{#searchModel.registerCode},null) is null or lower(r.code) like concat('%',lower(:#{#searchModel.registerCode}),'%') )
+        and (coalesce(:#{#searchModel.patientCode},null) is null or lower(p.code) like concat('%',lower(:#{#searchModel.patientCode}),'%') )
         and (coalesce(:#{#searchModel.fromDateOfBirth},null) is null or p.date_of_birth >= :#{#searchModel.fromDateOfBirth} )
         and (coalesce(:#{#searchModel.toDateOfBirth},null) is null or p.date_of_birth <= :#{#searchModel.toDateOfBirth} )
         and (coalesce(:#{#searchModel.gender},null) is null or p.gender = :#{#searchModel.gender} )
-        and (coalesce(:#{#searchModel.phoneNumber},null) is null or lower(unaccent(p.phone_number)) like concat('%',lower(unaccent(:#{#searchModel.phoneNumber})),'%')  )
+        and (coalesce(:#{#searchModel.phoneNumber},null) is null or lower(p.phone_number) like concat('%',lower(:#{#searchModel.phoneNumber}),'%')  )
         and (coalesce(:#{#searchModel.createdBy},null) is null or r.created_by = :#{#searchModel.createdBy} )
         and (coalesce(:#{#searchModel.requestType},null) is null or r.request_type = :#{#searchModel.requestType} )
         and (coalesce(:#{#searchModel.registerDateFromDate},null) is null or date(r.register_date) >= :#{#searchModel.registerDateFromDate} )
@@ -82,13 +82,13 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
         from hms.register r
             join hms.patient p on r.patient_id = p.id
         where 
-            (coalesce(:#{#searchModel.fullName},null) is null or lower(unaccent(p.full_name)) like concat('%',lower(unaccent(:#{#searchModel.fullName})),'%') )
-        and (coalesce(:#{#searchModel.registerCode},null) is null or lower(unaccent(r.code)) like concat('%',lower(unaccent(:#{#searchModel.registerCode})),'%') )
-        and (coalesce(:#{#searchModel.patientCode},null) is null or lower(unaccent(p.code)) like concat('%',lower(unaccent(:#{#searchModel.patientCode})),'%') )
+            (coalesce(:#{#searchModel.fullName},null) is null or lower(p.full_name) like concat('%',lower(:#{#searchModel.fullName}),'%') )
+        and (coalesce(:#{#searchModel.registerCode},null) is null or lower(r.code) like concat('%',lower(:#{#searchModel.registerCode}),'%') )
+        and (coalesce(:#{#searchModel.patientCode},null) is null or lower(p.code) like concat('%',lower(:#{#searchModel.patientCode}),'%') )
         and (coalesce(:#{#searchModel.fromDateOfBirth},null) is null or p.date_of_birth >= :#{#searchModel.fromDateOfBirth} )
         and (coalesce(:#{#searchModel.toDateOfBirth},null) is null or p.date_of_birth <= :#{#searchModel.toDateOfBirth} )
         and (coalesce(:#{#searchModel.gender},null) is null or p.gender = :#{#searchModel.gender} )
-        and (coalesce(:#{#searchModel.phoneNumber},null) is null or lower(unaccent(p.phone_number)) like concat('%',lower(unaccent(:#{#searchModel.phoneNumber})),'%')  )
+        and (coalesce(:#{#searchModel.phoneNumber},null) is null or lower(p.phone_number) like concat('%',lower(:#{#searchModel.phoneNumber}),'%')  )
         and (coalesce(:#{#searchModel.createdBy},null) is null or r.created_by = :#{#searchModel.createdBy} )
         and (coalesce(:#{#searchModel.requestType},null) is null or r.request_type = :#{#searchModel.requestType} )
         and (coalesce(:#{#searchModel.registerDateFromDate},null) is null or r.register_date >= :#{#searchModel.registerDateFromDate} )
@@ -208,12 +208,12 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
         SELECT new vn.vietlife.outpatientservice.business.register.dto.response.RegisterVitalSignResponse(r, p)
         FROM RegisterEntity r
             LEFT JOIN PatientEntity p ON p.id = r.patientId AND p.isDeleted = false AND p.isActive = true
-        WHERE function('unaccent', p.fullName) ILIKE function('unaccent', :#{#searchParam.patientName})  
-            AND function('unaccent', r.code) ILIKE function('unaccent', :#{#searchParam.registerNumber})  
-            AND function('unaccent', p.code) ILIKE function('unaccent', :#{#searchParam.pid})  
+        WHERE p.fullName ILIKE :#{#searchParam.patientName}  
+            AND r.code ILIKE :#{#searchParam.registerNumber}  
+            AND p.code ILIKE :#{#searchParam.pid}  
             AND (:#{#searchParam.birthDate} IS NULL OR p.dateOfBirth = :#{#searchParam.birthDate})
             AND (:#{#searchParam.gender} IS NULL OR p.gender = :#{#searchParam.gender})
-            AND function('unaccent', p.phoneNumber) ILIKE function('unaccent', :#{#searchParam.phoneNumber})
+            AND p.phoneNumber ILIKE :#{#searchParam.phoneNumber}
             AND (:#{#searchParam.requestType} IS NULL OR r.requestType = :#{#searchParam.requestType})
             AND r.isDeleted = false AND r.isActive = true
     """
