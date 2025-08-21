@@ -1,4 +1,4 @@
-package vn.vld.business.system
+package vn.vld.business.system.ref_range
 
 import org.springframework.stereotype.Service
 import vn.vld.business.lis.test_result.Gender
@@ -9,7 +9,7 @@ import vn.vld.shared.ResultValueType
 class ServiceRefRangeService(
     val serviceRefRangeRepository: ServiceRefRangeRepository,
 ) {
-    fun getReferenceRangeAndAbnormalFlag(param: ServiceRefRangeDTO): List<ServiceParameterDTO> {
+    fun getReferenceRangeAndAbnormalFlag(param: ServiceRefRangeRequest): List<ServiceParameterRequest> {
         val age = param.age
         val sex = param.sex
         val serviceParameters = param.serviceParameters
@@ -36,14 +36,17 @@ class ServiceRefRangeService(
                 range != null && ref.typeData == ResultValueType.QUANTITATIVE -> range.getFlag(value!!.toFloat())
                 else -> null
             }
-            ServiceParameterDTO().apply {
+            ServiceParameterRequest().apply {
                 serviceId = it.serviceId
                 parameterId = it.parameterId
                 typeDate = ref.typeData
+                unit = it.unit
                 this.value = it.value
                 this.abnormalFlag = abnormalFlag
             }
         } ?: emptyList()
 
     }
+
+
 }

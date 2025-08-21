@@ -1,4 +1,4 @@
-package vn.vld.business.system
+package vn.vld.business.system.ref_range
 
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query

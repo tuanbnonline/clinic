@@ -42,18 +42,31 @@ class JoinCondition {
     var right: Any? = null
 }
 
-open class SelectField {
+open class SelectFieldSpec {
     var xslHeader: String? = null
     var isSelected: Boolean? = false
     var code: String? = null
     var tableAlias: String? = null
     var column: String? = null
+    var case: Case? = null
+
+    class Case {
+        class When {
+            var left: Any? = null
+            var operator: String? = null
+            var right: Any? = null
+            var then: Any? = null
+        }
+
+        var when_: List<When>? = listOf()
+        var otherwise: Any? = null
+    }
 }
 
-class DimSelectField : SelectField() {
+class DimSelectField : SelectFieldSpec() {
 }
 
-class FactSelectField : SelectField() {
+class FactSelectField : SelectFieldSpec() {
     var func: String? = null
 }
 

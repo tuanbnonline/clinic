@@ -32,6 +32,8 @@ class ServiceRefRange(
 
     var parameterCode: String? = null,
 
+    var unit: String? = null,
+
     @Enumerated(EnumType.STRING)
     var typeData: ResultValueType? = null,
 
@@ -56,5 +58,4 @@ class ServiceRefRange(
     var childRange: ReferenceRangeValue? = null,
 
     var description: String? = null,
-
-    ) : SoftDeletableEntity()
+) : SoftDeletableEntity()

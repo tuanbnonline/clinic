@@ -42,8 +42,8 @@ class CustomerService(
             val sheet = workbook.createSheet("Data")
 
             val selectFields = listOf(
-                dynamicQuery.dim?.selectFields?.filter { it.isSelected == true } as List<SelectField>,
-                dynamicQuery.fact?.funcFields?.filter { it.isSelected == true } as List<SelectField>
+                dynamicQuery.dim?.selectFields?.filter { it.isSelected == true } as List<SelectFieldSpec>,
+                dynamicQuery.fact?.funcFields?.filter { it.isSelected == true } as List<SelectFieldSpec>
             ).flatten()
 
             val headers = selectFields.map { it.xslHeader }

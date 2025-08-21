@@ -1,7 +1,6 @@
 package vn.vld.business
 
 import org.jooq.*
-import org.jooq.SelectField
 import org.jooq.impl.DSL
 import org.springframework.stereotype.Service
 import java.math.BigDecimal
@@ -68,7 +67,10 @@ class JooqService {
             .map {
                 val isNumericAgg = it.func?.uppercase() in listOf("SUM", "AVG")
                 val baseType = if (isNumericAgg) BigDecimal::class.java else Any::class.java
-                val rawField = DSL.field(DSL.name(it.tableAlias, it.column), baseType)
+                val rawField = if (it.case == null)
+                    DSL.field(DSL.name(it.tableAlias, it.column), baseType)
+                else
+                    buildCase(it.case!!)
 
                 val agg = when (it.func?.uppercase()) {
                     "SUM" -> DSL.sum(rawField as Field<out Number>)
@@ -81,6 +83,37 @@ class JooqService {
 
                 agg.`as`("${it.tableAlias}.${it.column}")
             }
+    }
+
+    fun buildCase(caseSpec: SelectFieldSpec.Case): Field<Any> {
+        var caseCondition: CaseConditionStep<Any>? = null
+
+        caseSpec.when_?.forEach { w ->
+            val leftField = when (val l = w.left) {
+                is Map<*, *> -> DSL.field(DSL.name(l["tableAlias"] as String, l["column"] as String))
+                else -> DSL.`val`(l)
+            }
+            val rightField = when (val l = w.right) {
+                is Map<*, *> -> DSL.field(DSL.name(l["tableAlias"] as String, l["column"] as String))
+                else -> DSL.`val`(l)
+            }
+            val rightVal = w.right
+            val condition = when (w.operator) {
+                "=" -> leftField.eq(rightField)
+                "!=" -> leftField.ne(rightField)
+                ">" -> leftField.gt(rightField)
+                "<" -> leftField.lt(rightField)
+                ">=" -> leftField.ge(rightField)
+                "<=" -> leftField.le(rightField)
+                else -> throw IllegalArgumentException("Unsupported operator ${w.operator}")
+            }
+
+            val thenVal = w.then
+            caseCondition = caseCondition?.`when`(condition, thenVal) ?: DSL.`when`(condition, thenVal)
+        }
+
+        val otherwiseVal = caseSpec.otherwise
+        return caseCondition!!.otherwise(otherwiseVal)
     }
 
 

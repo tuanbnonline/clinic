@@ -13,6 +13,9 @@ import vn.vld.business.lis.entity.TestResult
 import vn.vld.business.lis.test_result.au400.AU400
 import vn.vld.business.system.*
 import vn.vld.business.system.entity.LabAnalyzer
+import vn.vld.business.system.ref_range.ServiceParameterRequest
+import vn.vld.business.system.ref_range.ServiceRefRangeRequest
+import vn.vld.business.system.ref_range.ServiceRefRangeService
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.*
@@ -25,7 +28,7 @@ class TestResultService(
     private val specimenTestRepository: SpecimenTestRepository,
     val serviceRefRangeService: ServiceRefRangeService,
     private val lisResultTestRepository: LisResultTestRepository,
-    private val adminClient: AdminClient,
+    private val adminClient: AdminClient
 ) {
     val au400 = AU400(
         this::processTestResult,
@@ -63,11 +66,11 @@ class TestResultService(
         )
 
 
-        val serviceRefRangeParam = ServiceRefRangeDTO().apply {
+        val serviceRefRangeParam = ServiceRefRangeRequest().apply {
             this.age = age
             this.sex = sex
             this.serviceParameters = serviceLabAnalyzers.map {
-                ServiceParameterDTO().apply {
+                ServiceParameterRequest().apply {
                     serviceId = it.serviceId
                     parameterId = it.parameterId
                     value = testResultMap[it.labTestCode]?.value
@@ -96,7 +99,7 @@ class TestResultService(
                 parameterId = refRange.parameterId
                 typeData = refRange.typeDate
                 resultValue = refRange.value
-                unit = serviceParameterMap?.get("${refRange.serviceId}${refRange.parameterId}")?.unit
+                unit = refRange.unit
                 referenceRange = refRange.referenceRange
                 abnormalFlag = refRange.abnormalFlag
             }

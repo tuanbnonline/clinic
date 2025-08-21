@@ -520,31 +520,122 @@
       },
       {
         "schema": "hms",
-        "table": "fee_pharma_detail",
-        "alias": "hms_fee_pharma_detail",
+        "table": "fee",
+        "alias": "hms_fee",
         "joinType": "LEFT",
         "onConditions": [
           {
             "left": {
-              "tableAlias": "hms_fee_pharma_detail",
+              "tableAlias": "hms_fee",
+              "column": "pid"
+            },
+            "operator": "=",
+            "right": {
+              "tableAlias": "hms_patient",
+              "column": "id"
+            }
+          },
+          {
+            "left": {
+              "tableAlias": "hms_fee",
+              "column": "is_deleted"
+            },
+            "operator": "=",
+            "right": false
+          },
+          {
+            "left": {
+              "tableAlias": "hms_fee",
+              "column": "is_active"
+            },
+            "operator": "=",
+            "right": true
+          }
+        ]
+      },
+      {
+        "schema": "hms",
+        "table": "fee_detail",
+        "alias": "hms_fee_detail",
+        "joinType": "LEFT",
+        "onConditions": [
+          {
+            "left": {
+              "tableAlias": "hms_fee_detail",
               "column": "fee_id"
             },
             "operator": "=",
             "right": {
+              "tableAlias": "hms_fee",
+              "column": "id"
+            }
+          },
+          {
+            "left": {
+              "tableAlias": "hms_fee",
+              "column": "fee_type"
+            },
+            "operator": "=",
+            "right": 0
+          },
+          {
+            "left": {
+              "tableAlias": "hms_fee_detail",
+              "column": "is_cancel"
+            },
+            "operator": "=",
+            "right": false
+          },
+          {
+            "left": {
+              "tableAlias": "hms_fee_detail",
+              "column": "is_deleted"
+            },
+            "operator": "=",
+            "right": false
+          },
+          {
+            "left": {
+              "tableAlias": "hms_fee_detail",
+              "column": "is_active"
+            },
+            "operator": "=",
+            "right": true
+          }
+        ]
+      },
+      {
+        "schema": "hms",
+        "table": "fee_pharma",
+        "alias": "hms_fee_pharma",
+        "joinType": "LEFT",
+        "onConditions": [
+          {
+            "left": {
               "tableAlias": "hms_fee_pharma",
+              "column": "pid"
+            },
+            "operator": "=",
+            "right": {
+              "tableAlias": "hms_patient",
               "column": "id"
             }
           },
           {
             "left": {
               "tableAlias": "hms_fee_pharma",
-              "column": "fee_id"
+              "column": "is_cancel"
             },
             "operator": "=",
-            "right": {
+            "right": false
+          },
+          {
+            "left": {
               "tableAlias": "hms_fee_pharma",
-              "column": "id"
-            }
+              "column": "is_refund"
+            },
+            "operator": "=",
+            "right": false
           },
           {
             "left": {
@@ -557,6 +648,76 @@
           {
             "left": {
               "tableAlias": "hms_fee_pharma",
+              "column": "is_active"
+            },
+            "operator": "=",
+            "right": true
+          }
+        ]
+      },
+      {
+        "schema": "hms",
+        "table": "fee_pharma_detail",
+        "alias": "hms_fee_pharma_detail",
+        "joinType": "LEFT",
+        "onConditions": [
+          {
+            "left": {
+              "tableAlias": "fee_pharma_detail",
+              "column": "fee_id"
+            },
+            "operator": "=",
+            "right": {
+              "tableAlias": "hms_fee_pharma",
+              "column": "id"
+            }
+          },
+          {
+            "left": {
+              "tableAlias": "hms_fee_pharma_detail",
+              "column": "is_deleted"
+            },
+            "operator": "=",
+            "right": false
+          },
+          {
+            "left": {
+              "tableAlias": "hms_fee_pharma_detail",
+              "column": "is_active"
+            },
+            "operator": "=",
+            "right": true
+          }
+        ]
+      },
+      {
+        "schema": "system",
+        "table": "sys_category",
+        "alias": "sc_pharma",
+        "joinType": "LEFT",
+        "onConditions": [
+          {
+            "left": {
+              "tableAlias": "sc_pharma",
+              "column": "id"
+            },
+            "operator": "=",
+            "right": {
+              "tableAlias": "hms_fee_pharma_detail",
+              "column": "pharmar_id"
+            }
+          },
+          {
+            "left": {
+              "tableAlias": "sc_pharma",
+              "column": "is_deleted"
+            },
+            "operator": "=",
+            "right": false
+          },
+          {
+            "left": {
+              "tableAlias": "sc_pharma",
               "column": "is_active"
             },
             "operator": "=",
@@ -589,6 +750,41 @@
         "code": "soLanDatHen",
         "tableAlias": "hms_appointments",
         "column": "customer_id"
+      },
+      {
+        "xslHeader": "Số tiền dịch vụ KCB",
+        "func": "sum",
+        "isSelected": true,
+        "code": "soTienKCB",
+        "tableAlias": "hms_fee_detail",
+        "column": "fee_paid"
+      },
+      {
+        "xslHeader": "Số tiền mua thuốc",
+        "func": "sum",
+        "isSelected": true,
+        "code": "soTienMuaThuoc",
+        "tableAlias": "hms_fee_pharma",
+        "column": "fee_payment"
+      },
+      {
+        "xslHeader": "Số tiền mua Dược Nano",
+        "func": "sum",
+        "case": {
+          "when": {
+            "left": {
+              "tableAlias": "sc_pharma",
+              "column": "code"
+            },
+            "operator": "=",
+            "right": "NANO"
+          },
+          "otherwise": 0
+        },
+        "isSelected": true,
+        "code": "soTienMuaDuocNano",
+        "tableAlias": "hms_fee_pharma",
+        "column": "fee_payment"
       }
     ]
   },
