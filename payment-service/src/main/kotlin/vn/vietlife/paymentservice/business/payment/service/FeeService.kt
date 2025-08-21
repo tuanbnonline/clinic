@@ -191,7 +191,7 @@ class FeeService(
                     }
                     feeDetailRepository.saveAll(lstFeeDetail)
                     outpatientClient.updateLstRegisterService(lstRegisterService)
-                    outpatientClient.insertExam(lstRegisterServiceId)
+//                    outpatientClient.insertExam(lstRegisterServiceId)
 
                     val lstRSInCombo = request.lstServiceModel
                         .filter { it.isCombo == true }

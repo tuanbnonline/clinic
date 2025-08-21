@@ -249,7 +249,10 @@ WHERE hp.is_deleted = FALSE
                 hr.register_date         AS registerDate,
                 hr.register_date         AS registerDate
             FROM hms.patient hp 
-            LEFT JOIN hms.register hr ON hr.patient_id = hp.id AND (:#{#registerId} IS NOT NULL OR hr.id = :#{#registerId})
+            LEFT JOIN hms.register hr 
+       ON hr.patient_id = hp.id 
+      AND (:#{#registerId} IS NULL OR hr.id = :#{#registerId})
+
             WHERE hp.id = :patientId
     """, nativeQuery = true
     )

@@ -6,7 +6,7 @@ import java.util.*
 data class FeeAdvanceRequestDTO(
     val expense: String?,
     val patientAdvance: BigDecimal? = null,
-    val feeAdvanceType: UUID?,
+    val feeAdvanceReason: UUID?,
     val feeAdvance: BigDecimal? = null,
     val patientId: UUID? = null,
     val registerId: UUID? = null

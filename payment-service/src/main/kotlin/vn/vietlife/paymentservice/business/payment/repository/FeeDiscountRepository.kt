@@ -161,9 +161,9 @@ WHERE
        fd.fee_discount_time            AS feeDiscountTime,
        fd.id                           AS discountId,
        (SELECT array_agg(hdd.discount_item)
-        FROM hms.hms_fee_discount_detail hdd
+        FROM hms.fee_discount_detail hdd
         WHERE hdd.discount_id = fd.id) AS lstDiscountItem
-FROM hms.hms_fee_discount fd
+FROM hms.fee_discount fd
          LEFT JOIN
      system.sys_user su ON fd.employee_id = su.id
          LEFT JOIN
