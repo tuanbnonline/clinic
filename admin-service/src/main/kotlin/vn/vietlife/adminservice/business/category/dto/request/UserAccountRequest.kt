@@ -18,7 +18,7 @@ class UserAccountRequest(
         return User(userTitle = userTitle, userType = userType, employeeId = employeeId, status = status)
     }
 
-    fun toUserCredential(): Map<String, String?> {
-        return mapOf("username" to username, "password" to password)
+    fun toUserCredential(userId: UUID): Map<String, String?> {
+        return mapOf("userId" to userId.toString(), "username" to username, "password" to password)
     }
 }

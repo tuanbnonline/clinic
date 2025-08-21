@@ -72,7 +72,7 @@ class UserService(
             if (userAccountRequest.password == null) {
                 throw UserValidateException("passwordEmpty", "Password required")
             } else {
-                authClient.saveUserCredentials(userId, userAccountRequest.toUserCredential())
+                authClient.saveUserCredentials(userId, userAccountRequest.toUserCredential(userId))
             }
         }
     }

@@ -23,7 +23,7 @@ interface ActiveIngredientRepository : ICategoryHasCodeRepository<ActiveIngredie
         select new vn.vietlife.adminservice.business.category.dto.response.ActiveIngredientDTO(ag)
         from ActiveIngredient ag
         where (coalesce(:#{#search.code},null) is null or ag.code = :#{#search.code})
-        and (coalesce(:#{#search.name},null) is null or lower(ag.name) like concat('%',lower(:#{#search.name}),'%'))
+        and (coalesce(:#{#search.name},null) is null or lower(function('unaccent', ag.name)) like concat('%',lower(function('unaccent', :#{#search.name})),'%'))
     """
     )
     fun search(search: SearchActiveIngredientRequestDTO, pageable: Pageable): Page<ActiveIngredientDTO>
