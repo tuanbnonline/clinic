@@ -8,9 +8,10 @@ import org.springframework.stereotype.Repository
 import vn.vietlife.adminservice.business.category.dto.response.UserDTO
 import vn.vietlife.adminservice.business.category.entity.User
 import vn.vietlife.core.constant.user.UserStatus
+import java.util.*
 
 @Repository
-interface UserRepository : JpaRepository<User, Long> {
+interface UserRepository : JpaRepository<User, UUID> {
 
     @Query(
         """
@@ -33,8 +34,16 @@ interface UserRepository : JpaRepository<User, Long> {
         deletedStatus: String = UserStatus.DELETED.name
     ): Page<UserDTO>
 
-    fun existsByEmployeeIdAndStatusNot(employeeId: Long, status: UserStatus = UserStatus.DELETED): Boolean
+    fun existsByEmployeeIdAndStatusNot(employeeId: UUID, status: UserStatus = UserStatus.DELETED): Boolean
 
     fun findByStatus(status: UserStatus? = UserStatus.ACTIVE): List<User>
 
+    @Query(
+        """
+        SELECT u FROM User u
+        JOIN UserRole ur ON u.id = ur.userId
+        WHERE ur.roleId = :roleId AND ur.siteId = :siteId
+    """
+    )
+    fun findByRole(roleId: UUID, siteId: UUID): List<User>
 }

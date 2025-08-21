@@ -4,11 +4,12 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.adminservice.business.category.dto.response.CustomerPricePharmaMoreInfoResponse
 import vn.vietlife.adminservice.business.category.entity.CustomerPricePharma
+import java.util.*
 
-interface CustomerPricePharmaRepository : JpaRepository<CustomerPricePharma, Long> {
+interface CustomerPricePharmaRepository : JpaRepository<CustomerPricePharma, UUID> {
 
 
-    fun findByCustomerTypeAndIsDefault(customerType: Long, isDefault: Boolean): CustomerPricePharma?
+    fun findByCustomerTypeAndIsDefault(customerType: UUID, isDefault: Boolean): CustomerPricePharma?
 
     @Query(
         """
@@ -17,7 +18,7 @@ interface CustomerPricePharmaRepository : JpaRepository<CustomerPricePharma, Lon
         where (coalesce(:customerType,null) is null or cpp.customerType = :customerType)
     """
     )
-    fun findByCustomerType(customerType: Long?): List<CustomerPricePharma>
+    fun findByCustomerType(customerType: UUID?): List<CustomerPricePharma>
 
     @Query(
         """
@@ -27,5 +28,5 @@ interface CustomerPricePharmaRepository : JpaRepository<CustomerPricePharma, Lon
         where (coalesce(:customerType,null) is null or cpp.customerType = :customerType)
     """
     )
-    fun findByCustomerTypeMoreInfo(customerType: Long?): List<CustomerPricePharmaMoreInfoResponse>
+    fun findByCustomerTypeMoreInfo(customerType: UUID?): List<CustomerPricePharmaMoreInfoResponse>
 }

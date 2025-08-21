@@ -9,6 +9,7 @@ import vn.vietlife.adminservice.business.category.dto.response.ServiceDTO
 import vn.vietlife.adminservice.business.category.dto.response.service.ServicePriceDTO
 import vn.vietlife.adminservice.business.category.entity.Service
 import vn.vietlife.adminservice.business.protocol.dto.response.ServiceUnitDTO
+import java.util.*
 
 
 @Repository
@@ -46,7 +47,7 @@ interface ServiceRepository : ICategoryHasCodeRepository<Service> {
         WHERE s.isActive = true AND s.isDeleted = false
     """
     )
-    fun findServicePrice(serviceComboId: Long): List<ServicePriceDTO>
+    fun findServicePrice(serviceComboId: UUID): List<ServicePriceDTO>
 
     @Query(
         """
@@ -65,19 +66,21 @@ interface ServiceRepository : ICategoryHasCodeRepository<Service> {
         FROM Service s
             LEFT JOIN ServiceGroup sg ON sg.id = s.serviceGroupId AND sg.isActive = true AND sg.isDeleted = false
             LEFT JOIN ServicePriceDetail spd ON s.id = spd.serviceId AND spd.typePriceId = :priceTypeId
-        WHERE s.isActive = true AND s.isDeleted = false AND (:serviceGroupId < 0 OR s.serviceGroupId = :serviceGroupId)
+        WHERE s.isActive = true AND s.isDeleted = false AND s.serviceGroupId = :serviceGroupId
         ORDER BY s.orderNum
     """
     )
-    fun findServicePriceByGroup(serviceGroupId: Long, priceTypeId: Long, pageable: Pageable): Page<ServicePriceDTO>
+    fun findServicePriceByGroup(serviceGroupId: UUID, priceTypeId: UUID, pageable: Pageable): Page<ServicePriceDTO>
 
-    fun findBySpecialityAndIsDeletedFalseAndIsActiveTrue(specialityId: Long): List<Service>
+    fun findBySpecialityAndIsDeletedFalseAndIsActiveTrue(specialityId: UUID): List<Service>
 
-    @Query("""
+    @Query(
+        """
         SELECT s.code
         FROM Service s
         WHERE s.code LIKE CONCAT(:code, '%') AND s.isDeleted = false
-    """)
+    """
+    )
     fun findExistCodeLike(code: String): List<String>
 
     @Query(
@@ -93,7 +96,7 @@ interface ServiceRepository : ICategoryHasCodeRepository<Service> {
         where s.id = :id
     """
     )
-    fun findByIdDetail(id: Long): ServiceDTO?
+    fun findByIdDetail(id: UUID): ServiceDTO?
 
     @Query(
         """
@@ -106,4 +109,6 @@ interface ServiceRepository : ICategoryHasCodeRepository<Service> {
     """
     )
     fun getExaminationServices(examinationCode: String): List<ServiceDTO>
+
+    fun findAllByIdIn(ids: List<UUID>): List<Service>
 }

@@ -1,5 +1,9 @@
 package vn.vietlife.outpatientservice.business.register.dto.request
 
+import jakarta.validation.constraints.NotNull
+import java.util.*
+
 data class SearchRegisterPoliciesRequest(
-    val registerId: Long
+    @field:NotNull
+    val registerId: UUID,
 )

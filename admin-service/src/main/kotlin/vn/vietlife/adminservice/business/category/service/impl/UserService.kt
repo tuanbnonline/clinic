@@ -16,8 +16,10 @@ import vn.vietlife.adminservice.business.category.repository.UserDeptRepository
 import vn.vietlife.adminservice.business.category.repository.UserRepository
 import vn.vietlife.adminservice.business.category.repository.UserRoleRepository
 import vn.vietlife.core.constant.user.UserStatus
+import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.feign.AuthClient
 import vn.vietlife.utils.string.StringFormat
+import java.util.*
 
 @Service
 class UserService(
@@ -25,6 +27,7 @@ class UserService(
     private val userDeptRepository: UserDeptRepository,
     private val userRoleRepository: UserRoleRepository,
     private val authClient: AuthClient,
+    private val requestUtils: RequestUtils,
 ) {
     fun search(userTitle: String?, employeeName: String?, status: UserStatus?, pageable: Pageable): Page<UserDTO> {
         val userTitleQuery = StringFormat.addWildcards(userTitle)
@@ -46,7 +49,7 @@ class UserService(
         return user
     }
 
-    fun update(userId: Long, userAccountRequest: UserAccountRequest): User {
+    fun update(userId: UUID, userAccountRequest: UserAccountRequest): User {
         var user = userAccountRequest.toUser()
         val savedUser = getById(userId)
 
@@ -64,7 +67,7 @@ class UserService(
         return user
     }
 
-    private fun saveUserCredential(userId: Long, userAccountRequest: UserAccountRequest) {
+    private fun saveUserCredential(userId: UUID, userAccountRequest: UserAccountRequest) {
         if (userAccountRequest.username != null) {
             if (userAccountRequest.password == null) {
                 throw UserValidateException("passwordEmpty", "Password required")
@@ -74,22 +77,23 @@ class UserService(
         }
     }
 
-    fun getActive(status: UserStatus?) = userRepository.findByStatus(status)
+    fun getActive(status: UserStatus?) =
+        if (status == null) userRepository.findByStatus() else userRepository.findByStatus(status)
 
-    fun getById(userId: Long): User {
+    fun getById(userId: UUID): User {
         return userRepository.findById(userId).orElseThrow {
             UserNotFoundException("userNotFound", "User not found")
         }
     }
 
-    fun delete(userId: Long): User {
+    fun delete(userId: UUID): User {
         val user = getById(userId)
         user.status = UserStatus.DELETED
 
         return userRepository.save(user)
     }
 
-    fun getUserSiteDepartmentsRoles(userId: Long): List<SiteDepartmentsRoles> {
+    fun getUserSiteDepartmentsRoles(userId: UUID): List<SiteDepartmentsRoles> {
         val userDepartments = userDeptRepository.findByUserId(userId)
         val userRoles = userRoleRepository.findByUserId(userId)
 
@@ -113,7 +117,7 @@ class UserService(
     }
 
     @Transactional
-    fun saveUserSiteDepartmentsRoles(userId: Long, siteDepartmentsRoles: SiteDepartmentsRoles): SiteDepartmentsRoles {
+    fun saveUserSiteDepartmentsRoles(userId: UUID, siteDepartmentsRoles: SiteDepartmentsRoles): SiteDepartmentsRoles {
         val siteId = siteDepartmentsRoles.siteId
 
         val userDepartments = siteDepartmentsRoles.departmentIds.map { departmentId ->
@@ -131,4 +135,10 @@ class UserService(
 
         return siteDepartmentsRoles
     }
+
+    fun getUserByRole(roleId: UUID) =
+        if (requestUtils.getSiteId() == null) listOf() else userRepository.findByRole(
+            roleId,
+            requestUtils.getSiteId()!!
+        )
 }

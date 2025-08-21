@@ -12,6 +12,7 @@ import vn.vietlife.paymentservice.business.payment.entity.HmsFeeCancelDetail
 import vn.vietlife.paymentservice.business.payment.repository.FeeCancelDetailRepository
 import vn.vietlife.paymentservice.business.payment.repository.FeeCancelRepository
 import java.time.LocalDateTime
+import java.util.*
 
 @Service
 class FeeCancelService(
@@ -19,6 +20,7 @@ class FeeCancelService(
     private val feeCancelRepository: FeeCancelRepository,
     private val hmsFeeGenerateSeqService: HmsFeeGenerateSeqService,
     private val feeService: FeeService,
+    private val feeDetailService: FeeDetailService,
 
     ) {
 
@@ -30,7 +32,7 @@ class FeeCancelService(
 
             val fee = feeService.cancelFee(dto?.feeNumber)
             val siteCode = "PC.AA"
-            val tableName = "hms_fee_cancel"
+            val tableName = "fee_cancel"
             val code = hmsFeeGenerateSeqService.generateCodeByTableName(siteCode, tableName)
             val feeCancel = HmsFeeCancel().apply {
                 id = null
@@ -50,8 +52,8 @@ class FeeCancelService(
 
             feeCancelRepository.save(feeCancel)
 
-
             val lstFeeDetail = dto?.cancelItem
+            feeDetailService.updateIsCancel(lstFeeDetail)
             val lstFeeCancelDetail = lstFeeDetail!!.map { it ->
 
                 HmsFeeCancelDetail().apply {
@@ -66,12 +68,12 @@ class FeeCancelService(
 
             return feeCancel
         } catch (e: Exception) {
-            logger.error("Lỗi khi tạo phiếu hủy thanh toán: ", e)
+            logger.error("Error create fee_cancel: ", e)
             throw e
         }
     }
 
-    fun getLstFeeCancelByRegisterId(registerId: Long, pageable: Pageable): Page<FeeCancelResponse> {
+    fun getLstFeeCancelByRegisterId(registerId: UUID, pageable: Pageable): Page<FeeCancelResponse> {
         return feeCancelDetailRepository.getLstFeeCancelByRegisterId(registerId, pageable)
     }
 }

@@ -1,17 +1,26 @@
 package vn.vietlife.adminservice.business.category.controller
 
 import org.springframework.data.domain.Pageable
-import org.springframework.web.bind.annotation.*
+import org.springframework.web.bind.annotation.DeleteMapping
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PatchMapping
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.adminservice.business.category.dto.request.SearchStorageNormRequest
 import vn.vietlife.adminservice.business.category.dto.request.SearchStorageUserRequest
+import vn.vietlife.adminservice.business.category.dto.request.StorageConfigRequest
 import vn.vietlife.adminservice.business.category.dto.request.StorageNormData
 import vn.vietlife.adminservice.business.category.dto.request.StorageUserData
-import vn.vietlife.adminservice.business.category.entity.Storage
 import vn.vietlife.adminservice.business.category.service.impl.StorageNormService
 import vn.vietlife.adminservice.business.category.service.impl.StorageService
 import vn.vietlife.adminservice.business.category.service.impl.StorageUserService
 import vn.vietlife.adminservice.constant.ENDPOINT_PREFIX
+import vn.vietlife.core.constant.DepartmentStorageType
 import vn.vietlife.utils.payload.BaseResponse
+import java.util.*
 
 @RestController
 @RequestMapping("${ENDPOINT_PREFIX}/storages")
@@ -27,12 +36,12 @@ class StorageController(
     }
 
     @PostMapping("/{storageId}/storage-users")
-    fun saveStorageUser(@RequestBody request: StorageUserData, @PathVariable storageId: Long): BaseResponse {
+    fun saveStorageUser(@RequestBody request: StorageUserData, @PathVariable storageId: UUID): BaseResponse {
         return BaseResponse(storageUserService.saveStorageUser(request, storageId))
     }
 
     @DeleteMapping("/{storageId}/storage-users/{id}")
-    fun deleteStorageUser(@PathVariable id: Long, @PathVariable storageId: String): BaseResponse {
+    fun deleteStorageUser(@PathVariable id: UUID, @PathVariable storageId: String): BaseResponse {
         return BaseResponse(storageUserService.deleteById(id))
     }
 
@@ -42,22 +51,38 @@ class StorageController(
     }
 
     @PostMapping("/{storageId}/storage-norms")
-    fun saveStorageNorm(@RequestBody request: StorageNormData, @PathVariable storageId: Long): BaseResponse {
+    fun saveStorageNorm(@RequestBody request: StorageNormData, @PathVariable storageId: UUID): BaseResponse {
         return BaseResponse(storageNormService.saveStorageNorm(request, storageId))
     }
 
     @DeleteMapping("/{storageId}/storage-norms/{id}")
-    fun deleteStorageNorm(@PathVariable id: Long, @PathVariable storageId: Long): BaseResponse {
+    fun deleteStorageNorm(@PathVariable id: UUID, @PathVariable storageId: UUID): BaseResponse {
         return BaseResponse(storageNormService.deleteById(id))
     }
 
     @PatchMapping("/{storageId}")
-    fun patchStorage(@PathVariable storageId: Long, @RequestBody body: Storage): BaseResponse {
+    fun patchStorage(@PathVariable storageId: UUID, @RequestBody body: StorageConfigRequest): BaseResponse {
         return BaseResponse(storageService.patchStorage(storageId, body))
     }
 
     @GetMapping("/{storageId}")
-    fun getStorage(@PathVariable storageId: Long): BaseResponse {
+    fun getStorage(@PathVariable storageId: UUID): BaseResponse {
         return BaseResponse(storageService.findById(storageId))
     }
+
+    @GetMapping("/{storageId}/general")
+    fun getStorageGeneral(@PathVariable storageId: UUID): BaseResponse {
+        return BaseResponse(storageService.findByIdGeneral(storageId))
+    }
+
+    @GetMapping("/by-site")
+    fun getBySite(siteId: UUID) = BaseResponse(storageService.getBySite(siteId))
+
+    @GetMapping("/by-site-department-type")
+    fun getBySiteAndDepartmentAndType(siteId: UUID, departmentId: UUID, type: DepartmentStorageType) =
+        BaseResponse(storageService.getBySiteAndDepartmentAndType(siteId, departmentId, type))
+
+    @GetMapping("/default-department-storage")
+    fun getDefaultDepartmentStorage(siteId: UUID, departmentId: UUID, type: DepartmentStorageType) =
+        BaseResponse(storageService.getDefaultDepartmentStorage(siteId, departmentId, type))
 }

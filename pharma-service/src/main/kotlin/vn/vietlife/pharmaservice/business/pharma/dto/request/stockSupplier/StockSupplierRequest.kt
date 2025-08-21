@@ -1,0 +1,97 @@
+package vn.vietlife.pharmaservice.business.pharma.dto.request.stockSupplier
+
+import jakarta.validation.constraints.NotNull
+import vn.vietlife.core.constant.pharma.StockDocumentStatus
+import vn.vietlife.pharmaservice.business.constant.StockDocumentType
+import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
+import java.math.BigDecimal
+import java.time.LocalDate
+import java.util.*
+
+data class StockSupplierRequest(
+//    var code: String? = null,
+    var num: String? = null,
+    var date: LocalDate? = null,
+    var type: StockDocumentType? = null,
+    @field:NotNull
+    var storageInId: UUID? = null,
+    @field:NotNull
+    var pharmaTypeId: UUID? = null,
+    var status: StockDocumentStatus? = StockDocumentStatus.DRAFT,
+    var pharmaResourceId: UUID? = null,
+    var invoiceNum: String? = null,
+    var series: String? = null,
+    var primaryStockDocument: String? = null,
+    var primaryStockDocumentDate: LocalDate? = null,
+
+    var supplierId: UUID? = null,
+    var deliveryPersonId: UUID? = null,
+    var deliveryPerson: String? = null,
+    var value: BigDecimal? = null,
+    var paymentValue: BigDecimal? = null,
+
+    var goodsReceiverId: UUID? = null,
+    var goodsReceiver: String? = null,
+    var checkerId: UUID? = null,
+    var checkerName: String? = null,
+    var approverId: UUID? = null,
+    var approverName: String? = null,
+    var currencyId: UUID? = null,
+    var paymentMethodId: UUID? = null,
+    var note: String? = null,
+
+    var stockSupplierDetails: List<StockSupplierDetailRequest> = emptyList(),
+
+    ) {
+    fun toStockDocument(): StockDocument {
+        return StockDocument(
+//            code = this.code,
+            num = this.num,
+            date = this.date,
+            storageInId = this.storageInId,
+            pharmaTypeId = this.pharmaTypeId,
+            status = this.status,
+            pharmaResourceId = this.pharmaResourceId,
+            invoiceNum = this.invoiceNum,
+            series = this.series,
+            primaryStockDocument = this.primaryStockDocument,
+            primaryStockDocumentDate = this.primaryStockDocumentDate,
+            supplierId = this.supplierId,
+            deliveryPersonId = this.deliveryPersonId,
+            deliveryPerson = this.deliveryPerson,
+            value = this.value,
+            paymentValue = this.paymentValue,
+            goodsReceiverId = this.goodsReceiverId,
+            goodsReceiver = this.goodsReceiver,
+            checkerId = this.checkerId,
+            checkerName = this.checkerName,
+            approverId = this.approverId,
+            approverName = this.approverName,
+            currencyId = this.currencyId,
+            paymentMethodId = this.paymentMethodId,
+            note = this.note,
+        )
+    }
+}
+
+data class StockSupplierDetailRequest(
+    var pharmaId: UUID? = null,
+    var pharmaCode: String? = null,
+    var pharmaName: String? = null,
+    var unitId: UUID? = null,
+    var pharmaResourceId: UUID? = null,
+    var quantity: Long? = null,
+    var batchNumber: String? = null,
+    var expireDate: LocalDate? = null,
+    var importNumber: String? = null,
+
+    var registerNumber: String? = null,
+    //Don gia mua
+    var pricePurchase: BigDecimal? = null,
+    //Ty le thue
+    var vatRate: Double? = null,
+
+    //Tỷ lệ thuế suất khác
+    var otherTaxRate: Double? = null,
+
+    )

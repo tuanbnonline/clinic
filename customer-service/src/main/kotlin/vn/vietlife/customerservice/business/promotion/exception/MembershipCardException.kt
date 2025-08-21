@@ -8,3 +8,13 @@ class MembershipCardNotFoundException(code: String, message: String, data: Any? 
     MembershipCardException(code, message, data) {
     override fun getResponseCode(): ResponseCode = ResponseCode.CUSTOMER_NOT_FOUND
 }
+
+class MembershipCardCannotIssueException(code: String, message: String, data: Any? = null) :
+    MembershipCardException(code, message, data) {
+    override fun getResponseCode(): ResponseCode = ResponseCode.CUSTOMER_PRECONDITION_FAILED
+}
+
+class MembershipNotValidException(code: String, message: String, data: Any? = null) :
+    MembershipCardException(code, message, data) {
+    override fun getResponseCode(): ResponseCode = ResponseCode.CUSTOMER_PRECONDITION_FAILED
+}

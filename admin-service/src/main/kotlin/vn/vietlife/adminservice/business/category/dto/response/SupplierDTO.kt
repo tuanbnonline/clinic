@@ -2,23 +2,19 @@ package vn.vietlife.adminservice.business.category.dto.response
 
 import vn.vietlife.adminservice.business.category.entity.Supplier
 import java.io.Serializable
-import java.time.LocalDateTime
+import java.util.*
 
 /**
  * DTO for {@link vn.vietlife.adminservice.business.category.entity.Supplier}
  */
 data class SupplierDTO(
-    var createdAt: LocalDateTime? = null,
-    var createdBy: Long? = null,
-    var lastUpdatedAt: LocalDateTime? = null,
-    var lastUpdatedBy: Long? = null,
-    var id: Long? = null,
+    var id: UUID? = null,
     var code: String? = null,
     var name: String? = null,
     var isWholeSale: Boolean? = false,
-    var type: Long? = null,
-    var orgGroup: Long? = null,
-    var administrativeUnit: Long? = null,
+    var type: UUID? = null,
+    var orgGroup: UUID? = null,
+    var administrativeUnit: UUID? = null,
     var orgAddress: String? = null,
     var orgFullAddress: String? = null,
     var orgPhone: String? = null,
@@ -27,7 +23,7 @@ data class SupplierDTO(
     var orgWebsite: String? = null,
     var registNumber: String? = null,
     var taxCode: String? = null,
-    var taxAuthority: Long? = null,
+    var taxAuthority: UUID? = null,
     var bankName: String? = null,
     var accountNumber: String? = null,
     var represName: String? = null,
@@ -37,17 +33,12 @@ data class SupplierDTO(
     var represEmail: String? = null,
     var orderNum: Int? = null,
     var notes: String? = null,
-    var accSwSupplierId: Long? = null,
+    var accSwSupplierId: UUID? = null,
     var accSwSupplierCode: String? = null,
     var accSwSupplierName: String? = null,
-    var isActive: Boolean? = true,
-    var isDeleted: Boolean? = false
+    var isActive: Boolean? = true
 ) : Serializable {
     constructor(supplier: Supplier) : this(
-        createdAt = supplier.createdAt,
-        createdBy = supplier.createdBy,
-        lastUpdatedAt = supplier.lastUpdatedAt,
-        lastUpdatedBy = supplier.lastUpdatedBy,
         id = supplier.id,
         code = supplier.code,
         name = supplier.name,
@@ -76,7 +67,6 @@ data class SupplierDTO(
         accSwSupplierId = supplier.accSwSupplierId,
         accSwSupplierCode = supplier.accSwSupplierCode,
         accSwSupplierName = supplier.accSwSupplierName,
-        isActive = supplier.isActive,
-        isDeleted = supplier.isDeleted,
+        isActive = supplier.isActive
     )
 }

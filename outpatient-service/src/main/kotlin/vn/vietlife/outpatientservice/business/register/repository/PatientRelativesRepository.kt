@@ -4,12 +4,13 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.PatientRelativeProjection
 import vn.vietlife.outpatientservice.business.register.entity.PatientRelativesEntity
+import java.util.*
 
-interface PatientRelativesRepository : JpaRepository<PatientRelativesEntity, Long> {
-    fun findFirstByPatientId(patientId: Long): PatientRelativesEntity?
+interface PatientRelativesRepository : JpaRepository<PatientRelativesEntity, UUID> {
+    fun findFirstByPatientId(patientId: UUID): PatientRelativesEntity?
 
     fun findByIdAndIsActiveAndIsDeleted(
-        relativeId: Long,
+        relativeId: UUID,
         isActive: Boolean = true,
         isDeleted: Boolean = false
     ): PatientRelativesEntity?
@@ -19,18 +20,18 @@ interface PatientRelativesRepository : JpaRepository<PatientRelativesEntity, Lon
         select  pr.*,
                 gender.name as genderName,
                 relation.name as relationName
-        from his_patient_relatives pr
+        from hms.patient_relatives pr
             left join system.sys_category gender on pr.gender = gender.id and gender.is_active = true and gender.is_deleted = false
             left join system.sys_category relation on pr.relation = relation.id and relation.is_active = true and relation.is_deleted = false
         where pr.is_active = true and pr.is_deleted = false
         and pr.patient_id = :patientId
     """, nativeQuery = true
     )
-    fun findAllByPatientId(patientId: Long): List<PatientRelativeProjection>
+    fun findAllByPatientId(patientId: UUID): List<PatientRelativeProjection>
 
 
     fun findByPatientIdAndRelationAndIsActiveTrueAndIsDeletedFalse(
-        patientId: Long,
-        relation: Long
+        patientId: UUID,
+        relation: UUID
     ): List<PatientRelativesEntity>
 }

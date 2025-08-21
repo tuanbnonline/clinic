@@ -10,6 +10,7 @@ import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.response.CategoryDTO
 import vn.vietlife.adminservice.business.category.entity.Category
 import vn.vietlife.adminservice.business.category.entity.ServicePrice
+import java.util.*
 
 @Repository
 interface CategoryRepository : ICategoryHasCodeRepository<Category> {
@@ -21,7 +22,7 @@ interface CategoryRepository : ICategoryHasCodeRepository<Category> {
         from Category c
             left join GroupCategory gc on c.groupId = gc.id and gc.isDeleted = false and gc.isActive = true
             left join Category pc on c.parentId = pc.id and gc.isDeleted = false and gc.isActive = true
-        where (coalesce(:#{#searchModel.code},null) is null or lower(c.name) like concat('%',lower(:#{#searchModel.name}),'%'))
+        where (coalesce(:#{#searchModel.name},null) is null or lower(c.name) like concat('%',lower(:#{#searchModel.name}),'%'))
         and (coalesce(:#{#searchModel.code},null) is null or lower(c.code) like concat('%',lower(:#{#searchModel.code}),'%'))
         and (coalesce(:#{#searchModel.groupId},null) is null or c.groupId = :#{#searchModel.groupId})
         and c.isDeleted = false
@@ -34,7 +35,8 @@ interface CategoryRepository : ICategoryHasCodeRepository<Category> {
         """
         select c from Category c 
             join GroupCategory gc on c.groupId = gc.id
-        where (coalesce(:#{#searchModel.groupCode},null) is null or :#{#searchModel.groupCode} = gc.code )
+        where (coalesce(:#{#searchModel.ids},null) is null or c.id in :#{#searchModel.ids}  )
+        and (coalesce(:#{#searchModel.groupCode},null) is null or :#{#searchModel.groupCode} = gc.code )
         and (coalesce(:#{#searchModel.code},null) is null or :#{#searchModel.code} = c.code )
         and c.isDeleted = false
         and c.isActive = true
@@ -54,7 +56,7 @@ interface CategoryRepository : ICategoryHasCodeRepository<Category> {
         
     """
     )
-    fun findApproveId(approveCode: String = ServicePrice.State.APPROVED.name, groupCode: String?): Long?
+    fun findApproveId(approveCode: String = ServicePrice.State.APPROVED.name, groupCode: String?): UUID?
 
     @Query(
         """
@@ -74,7 +76,7 @@ interface CategoryRepository : ICategoryHasCodeRepository<Category> {
     """
     )
     fun findAllByGroupIdAndCodeAndIsDeleted(
-        groupId: Long,
+        groupId: UUID,
         code: String,
         isDeleted: Boolean = false
     ): List<Category>

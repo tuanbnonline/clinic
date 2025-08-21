@@ -1,23 +1,30 @@
 package vn.vietlife.outpatientservice.business.register.entity
 
 import jakarta.persistence.*
+import org.hibernate.annotations.Type
+import vn.vietlife.core.config.enum.RegisterTypePolicyEnumType
+import vn.vietlife.core.constant.outpatient.RegisterTypePolicy
 import vn.vietlife.utils.audit.BaseEntity
+import vn.vietlife.utils.audit.HasSiteIdEntity
+import vn.vietlife.utils.audit.HasSiteIdEntityListener
 import vn.vietlife.utils.exception.ErrorCode
-import java.time.LocalDateTime
+import java.time.LocalDate
+import java.util.*
 
 @Entity
-@Table(name = "hms_register_policy")
+@Table(name = "register_policy")
 @ErrorCode("HRP")
+@EntityListeners(HasSiteIdEntityListener::class)
 class RegisterPolicyEntity(
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    var id: Long? = null,
-    var siteId: Long? = null,
-    var registerId: Long? = null,
-    var registerDate: LocalDateTime? = null,
-    var comboId: Long? = null,
-    var voucherId: Long? = null,
-    var promotionId: Long? = null,
-    var memberCardId: Long? = null,
-    var pricePolicyId: Long? = null,
-) : BaseEntity()
+    @GeneratedValue(strategy = GenerationType.UUID)
+    var id: UUID? = null,
+    override var siteId: UUID? = null,
+    var registerId: UUID? = null,
+    var registerDate: LocalDate? = null,
+    @Type(RegisterTypePolicyEnumType::class)
+    @Column(columnDefinition = "register_type_policy")
+    var typePolicy: RegisterTypePolicy? = null,
+    var refId: UUID? = null,
+    var refValue: String? = null,
+) : BaseEntity(), HasSiteIdEntity

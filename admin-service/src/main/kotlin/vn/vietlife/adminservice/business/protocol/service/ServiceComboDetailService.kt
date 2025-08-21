@@ -8,6 +8,7 @@ import vn.vietlife.adminservice.business.category.service.ACategoryService
 import vn.vietlife.adminservice.business.protocol.dto.response.PrescribedServiceDTO
 import vn.vietlife.adminservice.business.protocol.entity.ServiceComboDetail
 import vn.vietlife.adminservice.business.protocol.repository.ServiceComboDetailRepository
+import java.util.*
 
 @Service
 class ServiceComboDetailService(
@@ -17,12 +18,12 @@ class ServiceComboDetailService(
     override val categoryType: CategoryType
         get() = CategoryType.SERVICE_COMBO_DETAIL
 
-    fun getByCombo(comboId: Long) = serviceComboDetailRepository.findByCombo(comboId)
+    fun getByCombo(comboId: UUID) = serviceComboDetailRepository.findByCombo(comboId)
 
-    fun getById(id: Long) = serviceComboDetailRepository.findById(id)
+    fun getById(id: UUID) = serviceComboDetailRepository.findById(id)
 
     @Transactional
-    fun saveDetails(comboId: Long, serviceComboDetails: List<ServiceComboDetail>) {
+    fun saveDetails(comboId: UUID, serviceComboDetails: List<ServiceComboDetail>) {
         val currentServiceComboDetails =
             serviceComboDetailRepository.findByComboIdAndIsActiveTrueAndIsDeletedFalse(comboId)
         currentServiceComboDetails.forEach {
@@ -34,7 +35,7 @@ class ServiceComboDetailService(
         serviceComboDetailRepository.saveAll(serviceComboDetails)
     }
 
-    fun getPrescribedService(comboId: Long): List<PrescribedServiceDTO> {
+    fun getPrescribedService(comboId: UUID): List<PrescribedServiceDTO> {
         val protocolServices = serviceComboDetailRepository.findPrescribedServiceByCombo(comboId)
         return protocolServices
             .groupBy { it.serviceId }

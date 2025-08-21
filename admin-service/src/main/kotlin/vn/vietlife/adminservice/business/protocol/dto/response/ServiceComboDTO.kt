@@ -6,30 +6,36 @@ import vn.vietlife.adminservice.business.protocol.entity.Protocol
 import vn.vietlife.adminservice.business.protocol.entity.ServiceCombo
 import java.io.Serializable
 import java.time.LocalDate
-import java.time.LocalDateTime
+import java.util.*
 
 class ServiceComboDTO(
-    val id: Long? = null,
+    val id: UUID? = null,
     val code: String? = null,
     val name: String? = null,
     val description: String? = null,
     val isActive: Boolean = true,
     val orderNum: Int? = 0,
-    var comboTypeId: Long? = null,
+    var comboTypeId: UUID? = null,
     var comboTypeName: String? = null,
-    var protocolId: Long? = null,
+    var protocolId: UUID? = null,
     var protocolName: String? = null,
-    var siteId: Long? = null,
+    var siteId: UUID? = null,
     var siteName: String? = null,
     var activeDate: LocalDate? = null,
     var expireDate: LocalDate? = null,
     var discountRate: Float? = null,
     var price: Double? = null,
     var priceSell: Double? = null,
-    var servicePriceType: Long? = null,
+    var servicePriceType: UUID? = null,
     var servicePriceTypeName: String? = null,
 ) : Serializable {
-    constructor(serviceCombo: ServiceCombo, site: Site?, comboType: Category?, priceType: Category?, protocol: Protocol?) : this(
+    constructor(
+        serviceCombo: ServiceCombo,
+        site: Site?,
+        comboType: Category?,
+        priceType: Category?,
+        protocol: Protocol?
+    ) : this(
         id = serviceCombo.id,
         code = serviceCombo.code,
         name = serviceCombo.name,

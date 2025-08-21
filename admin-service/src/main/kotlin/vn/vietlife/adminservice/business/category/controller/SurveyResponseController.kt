@@ -1,7 +1,13 @@
 package vn.vietlife.adminservice.business.category.controller
 
 import org.springframework.data.domain.Pageable
-import org.springframework.web.bind.annotation.*
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.PutMapping
+import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.adminservice.business.category.dto.request.ResponseLinkToCustomerRequest
 import vn.vietlife.adminservice.business.category.dto.request.SearchSurveyResponseRequest
 import vn.vietlife.adminservice.business.category.dto.request.SurveyAnswerRequestDTO
@@ -9,6 +15,7 @@ import vn.vietlife.adminservice.business.category.dto.request.SurveyResponseRequ
 import vn.vietlife.adminservice.business.category.entity.SurveyResponse
 import vn.vietlife.adminservice.business.category.service.impl.SurveyResponseService
 import vn.vietlife.utils.payload.BaseResponse
+import java.util.*
 
 @RestController
 @RequestMapping("/api/v1/survey-responses")
@@ -23,7 +30,7 @@ class SurveyResponseController(
 
     @PostMapping("/{surveyResponseId}/answers")
     fun saveResponseAnswers(
-        @PathVariable surveyResponseId: Long,
+        @PathVariable surveyResponseId: UUID,
         @RequestBody answers: List<SurveyAnswerRequestDTO>
     ): BaseResponse {
         return BaseResponse(surveyResponseService.saveResponseAnswers(surveyResponseId, answers))
@@ -35,12 +42,12 @@ class SurveyResponseController(
     }
 
     @GetMapping("/{id}")
-    fun getSurveyResponseById(@PathVariable id: Long): BaseResponse {
+    fun getSurveyResponseById(@PathVariable id: UUID): BaseResponse {
         return BaseResponse(surveyResponseService.getByIdDetail(id))
     }
 
     @PutMapping("/{id}/confirm")
-    fun confirm(@PathVariable id: Long): BaseResponse {
+    fun confirm(@PathVariable id: UUID): BaseResponse {
         return BaseResponse(surveyResponseService.confirm(id))
     }
 
@@ -50,16 +57,16 @@ class SurveyResponseController(
     }
 
     @GetMapping("/patient")
-    fun getByPatient(patientId: Long) = BaseResponse(surveyResponseService.getByPatient(patientId))
+    fun getByPatient(patientId: UUID) = BaseResponse(surveyResponseService.getByPatient(patientId))
 
     @GetMapping("/un-confirmed")
     fun getByUnconfirmed() = BaseResponse(surveyResponseService.getByUnconfirmed())
 
     @GetMapping("/register-exam-patient")
-    fun getByRegisterExamPatient(registerId: Long, examId: Long, patientId: Long) =
+    fun getByRegisterExamPatient(registerId: UUID, examId: UUID, patientId: UUID) =
         BaseResponse(surveyResponseService.getByRegisterExamPatient(registerId, examId, patientId))
 
     @PostMapping("/{surveyResponseId}/examination")
-    fun saveExamSurveyResponse(@PathVariable surveyResponseId: Long, @RequestBody surveyResponse: SurveyResponse) =
+    fun saveExamSurveyResponse(@PathVariable surveyResponseId: UUID, @RequestBody surveyResponse: SurveyResponse) =
         BaseResponse(surveyResponseService.saveExamSurveyResponse(surveyResponseId, surveyResponse))
 }

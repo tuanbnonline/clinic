@@ -4,15 +4,16 @@ import org.springframework.stereotype.Service
 import vn.vietlife.adminservice.business.protocol.entity.ProtocolServices
 import vn.vietlife.adminservice.business.protocol.repository.ProtocolServicesRepository
 import java.time.LocalDateTime
+import java.util.*
 
 @Service
 class ProtocolServicesService(
     private val protocolServicesRepository: ProtocolServicesRepository
 ) {
     fun saveProtocolServices(
-        protocolId: Long,
-        speciality: Long,
-        serviceIds: List<Long>
+        protocolId: UUID,
+        speciality: UUID,
+        serviceIds: List<UUID>
     ): List<ProtocolServices> {
         val mapSpecialityServices = serviceIds.map { ProtocolServices(protocolId, speciality, it) }
 
@@ -26,10 +27,10 @@ class ProtocolServicesService(
         return protocolServicesRepository.saveAll(mapSpecialityServices)
     }
 
-    fun getByProtocolServices(protocolId: Long) =
+    fun getByProtocolServices(protocolId: UUID) =
         protocolServicesRepository.findByProtocolIdAndIsDeletedFalse(protocolId)
 
 
-    fun getByProtocolSpecialityServices(protocolId: Long, speciality: Long) =
+    fun getByProtocolSpecialityServices(protocolId: UUID, speciality: UUID) =
         protocolServicesRepository.findByProtocolIdAndSpecialityAndIsDeletedFalse(protocolId, speciality)
 }

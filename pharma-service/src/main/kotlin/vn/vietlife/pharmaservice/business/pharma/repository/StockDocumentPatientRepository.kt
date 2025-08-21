@@ -5,10 +5,11 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentPatientDTO
-import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentPatientProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.stockPres.StockPresDetailItemProjection
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentPatient
+import java.util.*
 
-interface StockDocumentPatientRepository : JpaRepository<StockDocumentPatient, Long> {
+interface StockDocumentPatientRepository : JpaRepository<StockDocumentPatient, UUID> {
 
     @Query(
         """
@@ -19,11 +20,11 @@ interface StockDocumentPatientRepository : JpaRepository<StockDocumentPatient, L
     )
     fun search(search: SearchStockDocumentPatientDTO, pageable: Pageable): Page<StockDocumentPatient>
     fun findByIdAndIsActiveTrueAndIsDeletedFalse(
-        id: Long
+        id: UUID
     ): StockDocumentPatient?
 
     fun findByPsdDetailIdInAndIsActiveTrueAndIsDeletedFalse(
-        psdDetailIds: List<Long>
+        psdDetailIds: List<UUID>
     ): MutableList<StockDocumentPatient>
 
     @Query(
@@ -42,15 +43,15 @@ interface StockDocumentPatientRepository : JpaRepository<StockDocumentPatient, L
            sdp.discount_value as discountValue,
            sdp.total_payment as totalPayment,
            sdp.guide_user_text as guideUserText
-        from pharma_stock_document_patient sdp
-                 join pharma_stock_document_detail sdd on sdp.psd_detail_id = sdd.id
-                 join pharma_stock_document sd on sdd.psd_id = sd.id and sd.id = :psdId
+        from hms.pharma_stock_document_patient sdp
+                 join hms.pharma_stock_document_detail sdd on sdp.psd_detail_id = sdd.id
+                 join hms.pharma_stock_document sd on sdd.psd_id = sd.id and sd.id = :psdId
                  left join system.sys_pharma p on p.id = sdp.pharma_id and p.is_deleted = false and p.is_active = true
                  left join system.sys_category c on p.unit_use_id = c.id and c.is_deleted = false and c.is_active = true
         where sdp.is_active = true
           and sdp.is_deleted = false
     """, nativeQuery = true
     )
-    fun getStockDocumentPatientsByPsdId(psdId: Long): List<StockDocumentPatientProjection>
+    fun getStockDocumentPatientsByPsdId(psdId: UUID): List<StockPresDetailItemProjection>
 
 }

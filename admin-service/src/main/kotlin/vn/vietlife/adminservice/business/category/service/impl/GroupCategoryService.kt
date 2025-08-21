@@ -7,6 +7,7 @@ import vn.vietlife.adminservice.business.category.entity.GroupCategory
 import vn.vietlife.adminservice.business.category.exception.CategoryDuplicateCodeException
 import vn.vietlife.adminservice.business.category.repository.GroupCategoryRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
+import java.util.*
 
 @Service
 class GroupCategoryService(
@@ -17,14 +18,21 @@ class GroupCategoryService(
     override val categoryType: CategoryType
         get() = CategoryType.GROUP_CATEGORY
 
-    override fun validateUpdate(id: Long, entity: GroupCategory): Boolean {
+    override fun validateCreate(entity: GroupCategory): Boolean {
         if (repository.findAllByCodeAndIsDeleted(entity.code!!).isNotEmpty()) {
             throw CategoryDuplicateCodeException("duplicateCode", "Duplicate category code")
         }
         return true
     }
 
-    override fun validateDelete(id: Long): Boolean {
+    override fun validateUpdate(id: UUID, entity: GroupCategory): Boolean {
+        if (repository.existsByIdAndCodeAndIsDeleted(id, entity.code!!)) {
+            throw CategoryDuplicateCodeException("duplicateCode", "Duplicate category code")
+        }
+        return true
+    }
+
+    override fun validateDelete(id: UUID): Boolean {
 //        val entity = findById(id)
 //        if (groupCategoryCodeService.findByCode(entity.code!!) != null) {
 //            throw CategoryPermissionException("notAllowed", "Nhom danh muc he thong khong duoc xoa")

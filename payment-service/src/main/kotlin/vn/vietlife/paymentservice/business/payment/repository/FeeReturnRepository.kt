@@ -8,8 +8,9 @@ import vn.vietlife.paymentservice.business.payment.dto.request.FeeReturnSearchMo
 import vn.vietlife.paymentservice.business.payment.dto.response.FeeReturnResponse
 import vn.vietlife.paymentservice.business.payment.dto.response.FeeReturnSearchDataModel
 import vn.vietlife.paymentservice.business.payment.entity.HmsFeeReturn
+import java.util.*
 
-interface FeeReturnRepository : JpaRepository<HmsFeeReturn, Long>  {
+interface FeeReturnRepository : JpaRepository<HmsFeeReturn, UUID> {
 
     @Query(
         """
@@ -21,18 +22,20 @@ interface FeeReturnRepository : JpaRepository<HmsFeeReturn, Long>  {
        fr.fee_return_time AS feeReturnTime,
        se.full_name       AS fullName,
        sc1.name           AS typeReturn
-FROM hms.hms_fee_return fr
+FROM hms.fee_return fr
          LEFT JOIN
      system.sys_category sc ON fr.fee_return_reason = sc.id
          LEFT JOIN
      system.sys_category sc1 ON fr.type_return = sc1.id
          LEFT JOIN
-     system.sys_employee se ON fr.employee_id = se.id
+     system.sys_user su ON fr.employee_id = su.id
+         LEFT JOIN
+     system.sys_employee se ON su.employee_id = se.id
 WHERE fr.patient_id = :patientId
   AND fr.register_id = :registerId
     """, nativeQuery = true
     )
-    fun getLstFRByPatientIdAndRegisterId(patientId: Long, registerId: Long): List<FeeReturnResponse>
+    fun getLstFRByPatientIdAndRegisterId(patientId: UUID, registerId: UUID): List<FeeReturnResponse>
 
     @Query(
         value = """
@@ -44,9 +47,9 @@ WHERE fr.patient_id = :patientId
        fr.type_return       AS typeReturn,
        se.full_name         AS employee
 
-FROM hms.hms_fee_return fr
-         LEFT JOIN hms.his_patient hp ON fr.patient_id = hp.id
-         LEFT JOIN hms.his_register hr ON fr.register_id = hr.id
+FROM hms.fee_return fr
+         LEFT JOIN hms.patient hp ON fr.patient_id = hp.id
+         LEFT JOIN hms.register hr ON fr.register_id = hr.id
          LEFT JOIN
      system.sys_employee se ON fr.employee_id = se.id
 WHERE fr.is_active = TRUE
@@ -62,7 +65,7 @@ WHERE fr.is_active = TRUE
        lower(hp.full_name) like concat('%', lower(:#{#searchModel.customerName}), '%'))
   AND (coalesce(:#{#searchModel.typeReturn}, null) IS NULL OR fr.type_return = :#{#searchModel.typeReturn})
   AND (coalesce(:#{#searchModel.requestType}, null) IS NULL OR hr.request_type = :#{#searchModel.requestType})
-ORDER BY feeReturnId DESC;
+ORDER BY fr.fee_return_time DESC;
     """,
         nativeQuery = true
     )

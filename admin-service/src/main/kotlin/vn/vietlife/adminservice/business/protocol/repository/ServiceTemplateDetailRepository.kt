@@ -8,6 +8,7 @@ import vn.vietlife.adminservice.business.category.repository.ICategoryRepository
 import vn.vietlife.adminservice.business.protocol.dto.response.PrescribedServiceDTO
 import vn.vietlife.adminservice.business.protocol.dto.response.ServiceTemplateDetailDTO
 import vn.vietlife.adminservice.business.protocol.entity.ServiceTemplateDetail
+import java.util.*
 
 interface ServiceTemplateDetailRepository : ICategoryRepository<ServiceTemplateDetail> {
     @Query(
@@ -24,12 +25,12 @@ interface ServiceTemplateDetailRepository : ICategoryRepository<ServiceTemplateD
             LEFT JOIN Service s ON std.serviceId = s.id AND st.isDeleted = false AND st.isActive = true
             LEFT JOIN Category c ON s.unit = c.id AND c.isDeleted = false AND c.isActive = true 
             LEFT JOIN ServicePriceDetail spd ON s.id = spd.serviceId
-        WHERE std.isDeleted = false AND std.isActive = true
+        WHERE std.isDeleted = false AND std.isActive = true AND st.id = :templateId
     """
     )
-    fun findByTemplate(comboId: Long): List<ServiceTemplateDetailDTO>
+    fun findByTemplate(templateId: UUID): List<ServiceTemplateDetailDTO>
 
-    fun findByServiceTemplateIdAndIsActiveTrueAndIsDeletedFalse(serviceTemplateId: Long): List<ServiceTemplateDetail>
+    fun findByServiceTemplateIdAndIsActiveTrueAndIsDeletedFalse(serviceTemplateId: UUID): List<ServiceTemplateDetail>
 
     @Query(
         """
@@ -41,5 +42,5 @@ interface ServiceTemplateDetailRepository : ICategoryRepository<ServiceTemplateD
         WHERE std.isDeleted = false AND std.isActive = true AND std.serviceTemplateId = :templateId
     """
     )
-    fun findPrescribedServiceByTemplate(templateId: Long, priceTypeId: Long): List<PrescribedServiceDTO>
+    fun findPrescribedServiceByTemplate(templateId: UUID, priceTypeId: UUID): List<PrescribedServiceDTO>
 }

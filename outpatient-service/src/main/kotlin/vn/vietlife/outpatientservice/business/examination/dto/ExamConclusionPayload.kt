@@ -1,23 +1,24 @@
 package vn.vietlife.outpatientservice.business.examination.dto
 
-import vn.vietlife.outpatientservice.business.examination.dto.request.ConclusionPrescriptionRequest
 import vn.vietlife.outpatientservice.business.examination.dto.request.ExamConclusionRequest
+import vn.vietlife.outpatientservice.business.examination.dto.request.ExamPrescriptionRequest
 import vn.vietlife.outpatientservice.business.examination.dto.response.ConclusionPrescriptionResponse
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamConclusionResponse
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamIcdResponse
 import vn.vietlife.outpatientservice.business.examination.entity.ExamConclusionEntity
 import java.time.LocalDate
+import java.util.*
 
 open class ExamConclusionPayload(
-    var id: Long? = null,
+    var id: UUID? = null,
     var definitiveDiagnosis: String? = null,
     var treatmentConsultation: String? = null,
     var treatmentConclusion: String? = null,
     var appointment: Boolean? = null,
     var appointmentDate: LocalDate? = null,
-    var treatmentPlan: Long? = null,
-    var inpDept: Long? = null,
-    var hospitalId: Long? = null,
+    var treatmentPlan: UUID? = null,
+    var inpDept: UUID? = null,
+    var hospitalId: UUID? = null,
     var icds: List<ExamIcdResponse>? = ArrayList(),
 ) {
     constructor(examConclusion: ExamConclusionEntity, icds: List<ExamIcdResponse>?) : this(
@@ -52,7 +53,7 @@ fun ExamConclusionPayload.toResponse(
 }
 
 fun ExamConclusionPayload.toRequest(
-    prescription: ConclusionPrescriptionRequest? = null
+    prescription: ExamPrescriptionRequest? = null
 ): ExamConclusionRequest {
     val request = ExamConclusionRequest(prescription)
     request.id = this.id

@@ -1,17 +1,18 @@
 package vn.vietlife.pharmaservice.business.pharma.dto.request.stockIssue
 
-import vn.vietlife.pharmaservice.business.constant.StockDocumentStatus
+import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import java.time.LocalDate
+import java.util.*
 
 
 data class SearchStockIssueRequest(
-    var storageOutId: Long? = null,
-    var storageInId: Long? = null,
+    var storageOutId: UUID? = null,
+    var storageInId: UUID? = null,
     var fromDate: LocalDate? = null,
     var toDate: LocalDate? = null,
     var code: String? = null,
-    var purposeId: Long? = null,
+    var purposeId: UUID? = null,
     var status: StockDocumentStatus? = null,
 
-) {
+    ) {
 }

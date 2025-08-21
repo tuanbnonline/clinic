@@ -16,6 +16,7 @@ import vn.vietlife.outpatientservice.business.register.exception.PatientNotFound
 import vn.vietlife.outpatientservice.business.register.repository.PatientRepository
 import vn.vietlife.utils.feign.AdminClient
 import java.time.LocalDate
+import java.util.*
 
 @Service
 @Transactional
@@ -41,7 +42,7 @@ class CustomerService(
         return patient
     }
 
-    fun findByIdDetail(id: Long): CustomerResponse {
+    fun findByIdDetail(id: UUID): CustomerResponse {
         return patientRepository.findCustomerByIdDetail(id) ?: throw PatientNotFoundException(
             "notFound",
             i18n.getMessage("patient.notFound")
@@ -52,7 +53,7 @@ class CustomerService(
         return patientRepository.searchCustomer(search, pageable)
     }
 
-    fun updateCustomer(id: Long, request: CustomerRequest): PatientEntity? {
+    fun updateCustomer(id: UUID, request: CustomerRequest): PatientEntity? {
         findByIdDetail(id)
         val patient = modelMapper.map(request, PatientEntity::class.java)
         patient.apply {
@@ -69,7 +70,7 @@ class CustomerService(
     private fun savePatientRelative(patient: PatientEntity, request: CustomerRequest) {
         patientRelativesService.savePatientRelatives(
             PatientRelativesEntity(
-                site = request.site,
+                siteId = request.site,
                 patientId = patient.id!!,
                 relation = request.relRelation,
                 fullName = request.relFullName,
@@ -85,7 +86,7 @@ class CustomerService(
         )
     }
 
-    fun findByIdGeneral(id: Long): CustomerProjection {
+    fun findByIdGeneral(id: UUID): CustomerProjection {
         return patientRepository.findByIdGeneral(id)
     }
 }

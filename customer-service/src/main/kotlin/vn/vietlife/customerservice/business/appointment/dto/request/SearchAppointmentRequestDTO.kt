@@ -2,11 +2,12 @@ package vn.vietlife.customerservice.business.appointment.dto.request
 
 import vn.vietlife.customerservice.business.appointment.entity.AppointmentStatus
 import java.time.LocalDate
+import java.util.*
 
 data class SearchAppointmentRequestDTO(
-    val resourceId: Long? = null,
-    val empService: Long? = null,
-    val empReceivedId: Long? = null,
+    val resourceId: UUID? = null,
+    val empService: UUID? = null,
+    val empReceivedId: UUID? = null,
     val status: AppointmentStatus? = null,
     val customerName: String? = null,
     val customerPhone: String? = null,

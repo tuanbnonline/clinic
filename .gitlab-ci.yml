@@ -1,7 +1,7 @@
 stages:
-    - build
-    - deploy
-    - log
+  - build
+  - deploy
+  - log
 build:
   stage: build
   script:

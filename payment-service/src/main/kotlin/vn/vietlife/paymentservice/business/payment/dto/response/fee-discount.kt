@@ -3,22 +3,24 @@ package vn.vietlife.paymentservice.business.payment.dto.response
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.util.*
 
 interface FeeDiscountResponseDTO {
-    var patientDiscountDetailId: String?
-    var discountReason: Long?
+    var discountNo: String?
+    var discountReason: UUID?
     var discountRefNo: String?
-    var discountMethod: Long?
+    var discountMethod: UUID?
     var discountTotal: BigDecimal?
-    var discountType: Long?
-    var costBefore: BigDecimal?
+    var discountType: UUID?
     var description: String?
-    var employeeId: Long?
-    var feeReturnTime: LocalDateTime?
+    var employee: String?
+    var feeDiscountTime: LocalDateTime?
+    var discountId: UUID?
+    var lstDiscountItem: List<UUID>?
 }
 
 interface RegisterServiceDTO {
-    var registerServiceId: Long?
+    var registerServiceId: UUID?
     var serviceName: String?
     var priceType: String?
     var price: Double?
@@ -28,49 +30,49 @@ interface RegisterServiceDTO {
     var discountAmount: Double?
     var realRevenue: Double?
     var regNum: String?
-    var patientId: Long?
-    var registerId: Long?
-    var examId: Long?
+    var patientId: UUID?
+    var registerId: UUID?
+    var examId: UUID?
     var serviceDocNum: String?
-    var serviceTypeId: Long?
-    var serviceId: Long?
-    var typePriceId: Long?
-    var priceId: Long?
+    var serviceTypeId: UUID?
+    var serviceId: UUID?
+    var typePriceId: UUID?
+    var priceId: UUID?
     var cost: Double?
     var payBefore: Boolean?
     var combo: Boolean?
-    var comboId: Long?
+    var comboId: UUID?
     var comboPrice: Double?
     var cancel: Boolean?
     var vnIns: Boolean?
     var vnInsRate: Float?
     var vnInsPay: Double?
     var pay: Double?
-    var deptOrder: Long?
-    var userOrder: Long?
-    var areaId: Long?
-    var deptService: Long?
-    var userService: Long?
-    var feeId: Long?
+    var deptOrder: UUID?
+    var userOrder: UUID?
+    var areaId: UUID?
+    var deptService: UUID?
+    var userService: UUID?
+    var feeId: UUID?
 }
 
 interface RegisterPolicyResponse {
-    var registerId: Long?
+    var registerId: UUID?
     var registerDate: LocalDate?
-    var comboId: Long?
-    var voucherSerialId: Long?
-    var promotionId: Long?
-    var memberCardId: Long?
+    var comboId: UUID?
+    var voucherSerialId: UUID?
+    var promotionId: UUID?
+    var memberCardId: UUID?
     var voucherSerial: String?
 }
 
 interface FeeDiscountSearchDataModel {
-    var discountId: Long?
+    var discountId: UUID?
     var customerName: String?
     var description: String?
     var discountTotal: BigDecimal?
-    var discountReason: Long?
+    var discountReason: UUID?
     var discountReasonName: String?
-    var discountType: Long?
+    var discountType: UUID?
     var employee: String?
 }

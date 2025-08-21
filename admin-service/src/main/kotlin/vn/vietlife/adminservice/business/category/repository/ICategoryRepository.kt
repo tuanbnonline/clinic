@@ -6,9 +6,10 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.repository.NoRepositoryBean
 import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.entity.ICategory
+import java.util.*
 
 @NoRepositoryBean
-interface ICategoryRepository<T : ICategory> : JpaRepository<T, Long> {
+interface ICategoryRepository<T : ICategory> : JpaRepository<T, UUID> {
 
     fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<out Any>
 
@@ -17,4 +18,6 @@ interface ICategoryRepository<T : ICategory> : JpaRepository<T, Long> {
 @NoRepositoryBean
 interface ICategoryHasCodeRepository<T : ICategory> : ICategoryRepository<T> {
     fun findAllByCodeAndIsDeleted(code: String, isDeleted: Boolean = false): List<T>
+
+    fun existsByIdAndCodeAndIsDeleted(id: UUID, code: String, isDeleted: Boolean = false): Boolean
 }

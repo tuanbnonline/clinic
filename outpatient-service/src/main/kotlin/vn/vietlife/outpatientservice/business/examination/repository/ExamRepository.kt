@@ -1,16 +1,21 @@
 package vn.vietlife.outpatientservice.business.examination.repository
 
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.outpatientservice.business.examination.constants.ExamIcdType
-import vn.vietlife.outpatientservice.business.examination.dto.response.projecttion.ExamHistoryProjection
+import vn.vietlife.outpatientservice.business.examination.dto.request.NursingCareSearch
+import vn.vietlife.outpatientservice.business.examination.dto.response.projection.ExamHistoryProjection
+import vn.vietlife.outpatientservice.business.examination.dto.response.projection.NursingCareProjection
 import vn.vietlife.outpatientservice.business.examination.entity.ExamEntity
 import vn.vietlife.outpatientservice.business.register.constants.ExaminationDocType
 import vn.vietlife.outpatientservice.business.register.constants.ExaminationStatus
 import vn.vietlife.outpatientservice.business.register.dto.response.IExamPatient
 import vn.vietlife.outpatientservice.business.register.dto.response.IOutpatientVisit
+import java.util.*
 
-interface ExamRepository : JpaRepository<ExamEntity, Long> {
+interface ExamRepository : JpaRepository<ExamEntity, UUID> {
     @Query(
         """
             SELECT 
@@ -32,9 +37,9 @@ interface ExamRepository : JpaRepository<ExamEntity, Long> {
                     gender.name AS patientGenderName,
                     p.year_of_birth AS patientAge,
                     p.date_of_birth AS patientBirth
-            FROM hms.his_exam e
-                     LEFT JOIN hms.his_register r ON r.id = e.register_id
-                     LEFT JOIN hms.his_patient p ON p.id = r.patient_id
+            FROM hms.exam e
+                     LEFT JOIN hms.register r ON r.id = e.register_id
+                     LEFT JOIN hms.patient p ON p.id = r.patient_id
                      LEFT JOIN system.sys_category gender ON p.gender = gender.id
             WHERE r.code = :registerCode
         """, nativeQuery = true
@@ -43,44 +48,52 @@ interface ExamRepository : JpaRepository<ExamEntity, Long> {
 
     @Query(
         """
-            SELECT r.id            AS registerId,
-                   r.code          AS registerCode,
-                   p.id            AS patientId,
-                   p.code          AS pid,
-                   p.full_name     AS fullName,
-                   p.gender        AS genderId,
-                   gender.name     AS genderName,
-                   p.phone_number  AS phoneNumber,
-                   p.full_address  AS address,
-                   p.date_of_birth AS dateOfBirth,
-                   p.year_of_birth AS yearOfBirth,
-                   p.id_num        AS citizenId,
-                   r.prioritize    AS priority,
-                   r.priority_type AS priorityId,
-                   priority.name   AS priorityName,
-                   ''              AS diagnosis,
-                   0               AS treatmentPlanId,
-                   ''              AS treatmentPlanName,
-                   r.status        AS examinationStatus,
-                   e.service_id    AS serviceId,
-                   s.name          AS serviceName,
-                   0               AS doctorId,
-                   ''              AS doctorName,
-                   r.created_at     AS createdAt,
-                   r.register_type AS registerType
-            FROM hms.his_exam e
-                     LEFT JOIN hms.his_register r ON e.register_id = r.id
-                     LEFT JOIN hms.his_patient p ON r.patient_id = p.id
+            SELECT r.id                    AS registerId,
+                   r.code                  AS registerCode,
+                   p.id                    AS patientId,
+                   p.code                  AS pid,
+                   p.full_name             AS fullName,
+                   p.gender                AS genderId,
+                   gender.name             AS genderName,
+                   p.phone_number          AS phoneNumber,
+                   p.full_address          AS address,
+                   p.date_of_birth         AS dateOfBirth,
+                   p.year_of_birth         AS yearOfBirth,
+                   p.id_num                AS citizenId,
+                   r.prioritize            AS priority,
+                   r.priority_type         AS priorityId,
+                   priority.name           AS priorityName,
+                   ec.definitive_diagnosis AS diagnosis,
+                   ec.treatment_plan       AS treatmentPlanId,
+                   treatmentPlan.name      AS treatmentPlanName,
+                   r.status                AS examinationStatus,
+                   e.service_id            AS serviceId,
+                   s.name                  AS serviceName,
+                   e.doctor_id             AS doctorId,
+                   emp.full_name           AS doctorName,
+                   r.created_at            AS createdAt,
+                   r.register_type         AS registerType
+            FROM hms.exam e
+                     LEFT JOIN hms.register r ON e.register_id = r.id
+                     LEFT JOIN hms.patient p ON r.patient_id = p.id
                      LEFT JOIN system.sys_category gender ON p.gender = gender.id
                      LEFT JOIN system.sys_category priority ON r.priority_type = priority.id
                      LEFT JOIN system.sys_service s ON e.service_id = s.id
                      LEFT JOIN system.sys_service_group sg ON s.service_group_id = sg.id
                      LEFT JOIN system.sys_category groupType ON sg.type_id = groupType.id
+                     LEFT JOIN hms.fee f ON r.id = f.register_id
+                     LEFT JOIN hms.exam_conclusion ec ON e.id = ec.exam_id
+                     LEFT JOIN system.sys_category treatmentPlan ON ec.treatment_plan = treatmentPlan.id
+                     LEFT JOIN system.sys_employee emp ON e.doctor_id = emp.id AND emp.is_deleted = false AND emp.is_active = true
             WHERE groupType.code = :examinationCode
+              AND CASE
+                      WHEN r.no_fees = true THEN true
+                      ELSE f.fee_status = :feeStatus
+                END
             ORDER BY r.created_at DESC
     """, nativeQuery = true
     )
-    fun search(examinationCode: String): List<IOutpatientVisit>
+    fun search(examinationCode: String, feeStatus: Int): List<IOutpatientVisit>
 
     @Query(
         """
@@ -96,29 +109,85 @@ interface ExamRepository : JpaRepository<ExamEntity, Long> {
                ep.id                          AS prescriptionId,
                ep.code                        AS prescriptionCode,
                (SELECT STRING_AGG(ei.icd_code, ', ')
-                FROM hms.his_exam_icd ei
+                FROM hms.exam_icd ei
                 WHERE ei.exam_id = e.id
                   AND ei.type = :examIcdType) AS icdCodes,
                e.exam_status                  AS examStatus,
                e.finished_at                  AS finishedAt
-        FROM hms.his_register r
-                 LEFT JOIN hms.his_exam e ON e.register_id = r.id AND e.patient_id = r.patient_id
+        FROM hms.register r
+                 LEFT JOIN hms.exam e ON e.register_id = r.id AND e.patient_id = r.patient_id
                  LEFT JOIN system.sys_category c ON c.id = r.request_type AND c.is_deleted = false AND c.is_active = true
                  LEFT JOIN system.sys_site s ON s.id = r.site_id AND s.is_deleted = false AND s.is_active = true
-                 LEFT JOIN hms.his_exam_prescription ep ON ep.exam_id = e.id
+                 LEFT JOIN hms.exam_prescription ep ON ep.exam_id = e.id
         WHERE r.patient_id = :patientId
         ORDER BY
           split_part(e.exam_number, '-', 1) DESC ,
           split_part(e.exam_number, '-', 2)::int DESC 
 """, nativeQuery = true
     )
-    fun getExamHistory(patientId: Long, examIcdType: ExamIcdType): List<ExamHistoryProjection>
+    fun getExamHistory(patientId: UUID, examIcdType: ExamIcdType): List<ExamHistoryProjection>
 
-    fun countByRegisterId(registerId: Long): Long
+    fun countByRegisterId(registerId: UUID): Long
 
-    @Query("""
+    @Query(
+        """
         SELECT e FROM ExamEntity e WHERE e.registerId = :registerId AND e.examDocType = :primary
-    """)
-    fun getPrimaryExamByRegister(registerId: Long, primary: ExaminationDocType): ExamEntity?
-    fun findAllByRegisterIdAndExamStatus(registerId: Long, examStatus: ExaminationStatus): List<ExamEntity>
+    """
+    )
+    fun getPrimaryExamByRegister(registerId: UUID, primary: ExaminationDocType): ExamEntity?
+    fun findAllByRegisterIdAndExamStatus(registerId: UUID, examStatus: ExaminationStatus): List<ExamEntity>
+
+    @Query(
+        """
+        SELECT en.id                                    AS nursingId,
+               r.id                                     AS registerId,
+               r.code                                   AS registerCode,
+               e.id                                     AS examId,
+               e.exam_number                            AS examCode,
+               p.id                                     AS patientId,
+               p.full_name                              AS patientName,
+               gender.name                              AS genderName,
+               p.date_of_birth                          AS dateOfBirth,
+               p.phone_number                           AS phoneNumber,
+               registerType.name                        AS targetName,
+               s.name                                   AS serviceName,
+               (ei.icd_code || ' - ' || ei.icd_content) AS icd,
+               emp.id                                   AS doctorId,
+               emp.full_name                            AS doctorName,
+               level.name                               AS nursingLevel,
+               e.exam_date                              AS examDate,
+               en.note                                  AS note,
+               en.status                                AS nursingStatus
+        FROM hms.exam e
+                 JOIN hms.register r ON e.register_id = r.id
+                 JOIN hms.patient p ON e.patient_id = p.id AND p.is_deleted = false AND p.is_active = true
+                 LEFT JOIN system.sys_category gender
+                           on p.gender = gender.id and gender.is_active = true and gender.is_deleted = false
+                 LEFT JOIN system.sys_category registerType
+                           on r.request_type = registerType.id and registerType.is_active = true and
+                              registerType.is_deleted = false
+                 LEFT JOIN system.sys_department d ON e.dept_id = d.id AND d.is_deleted = false AND d.is_active = true
+                 LEFT JOIN system.sys_service s ON e.service_id = s.id AND s.is_deleted = false AND s.is_active = true
+                 LEFT JOIN hms.exam_icd ei ON e.id = ei.exam_id AND ei.type = :examIdcType AND ei.is_primary = true
+                 LEFT JOIN system.sys_employee emp ON e.doctor_id = emp.id AND emp.is_deleted = false AND emp.is_active = true
+                 JOIN hms.exam_nursing en ON e.id = en.exam_id
+                 LEFT JOIN system.sys_category level ON en.level = level.id and level.is_active = true and level.is_deleted = false
+        WHERE p.code ILIKE :#{#searchModel.pid}
+          AND r.code ILIKE :#{#searchModel.registerCode}
+          AND p.full_name ILIKE :#{#searchModel.fullName}
+          AND (CAST(:#{#searchModel.doctorId} as bigint) IS NULL OR emp.id = :#{#searchModel.doctorId})
+          AND e.exam_date BETWEEN :#{#searchModel.examDateFrom} AND :#{#searchModel.examDateTo}
+          AND (CAST(:#{#searchModel.departmentId} as bigint) IS NULL OR d.id = :#{#searchModel.departmentId})
+          AND (CAST(:#{#searchModel.registerTypeId} as bigint) IS NULL OR registerType.id = :#{#searchModel.registerTypeId})
+          AND (CAST(:#{#searchModel.nursingLevel} as bigint) IS NULL OR en.level = :#{#searchModel.nursingLevel})
+        ORDER BY e.exam_date DESC
+    """, nativeQuery = true
+    )
+    fun findNursingExams(
+        searchModel: NursingCareSearch,
+        examIdcType: ExamIcdType,
+        pageable: Pageable
+    ): Page<NursingCareProjection>
+
+
 }

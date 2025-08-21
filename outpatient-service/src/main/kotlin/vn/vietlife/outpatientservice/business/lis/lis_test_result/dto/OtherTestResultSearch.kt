@@ -1,0 +1,20 @@
+package vn.vietlife.outpatientservice.business.lis.lis_test_result.dto
+
+import java.util.*
+
+class OtherTestResultSearch(
+    var registerCode: String? = null,
+    var registerOrderNumber: String? = null,
+//    val serviceGroupId: UUID? = null,
+    var serviceGroupCode: List<String>? = listOf()
+)
+
+interface OtherResultSearchResponse {
+    val serviceId: UUID?
+    var serviceName: String?
+    val pid: Long?
+    var patientName: String?
+    val serviceGroupId: UUID?
+    var serviceGroupCode: String?
+    val registerOrderNumber: String?
+}

@@ -1,54 +1,63 @@
 package vn.vietlife.outpatientservice.business.register.entity
 
-import jakarta.persistence.*
+import jakarta.persistence.Entity
+import jakarta.persistence.EntityListeners
+import jakarta.persistence.GeneratedValue
+import jakarta.persistence.GenerationType
+import jakarta.persistence.Id
+import jakarta.persistence.Table
 import vn.vietlife.outpatientservice.business.register.constants.FeeStatus
 import vn.vietlife.utils.audit.BaseEntity
+import vn.vietlife.utils.audit.HasSiteIdEntity
+import vn.vietlife.utils.audit.HasSiteIdEntityListener
 import vn.vietlife.utils.exception.ErrorCode
 import java.math.BigDecimal
+import java.util.*
 
 @Entity
-@Table(name = "his_register_service")
+@Table(name = "register_service")
 @ErrorCode("HRS")
+@EntityListeners(value = [HasSiteIdEntityListener::class])
 class RegisterServiceEntity(
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    var id: Long? = null,
-    var siteId: Long? = null,
-    var regNum: String = "",
-    var patientId: Long? = null,
-    var registerId: Long? = null,
-    var examId: Long? = null,
+    @GeneratedValue(strategy = GenerationType.UUID)
+    var id: UUID? = null,
+    override var siteId: UUID? = null,
+    var regNum: String? = null,
+    var patientId: UUID? = null,
+    var registerId: UUID? = null,
+    var examId: UUID? = null,
     var registerOrderNumber: String? = null,
-    var registerOrderId: Long? = null,
+    var registerOrderId: UUID? = null,
     var orderType: OrderType? = null,
-    var serviceTypeId: Long = 0,
-    var serviceGroupId: Long? = null,
-    var serviceId: Long? = null,
-    var typePriceId: Long? = null,
-    var priceId: Long? = null,
+    var serviceTypeId: UUID? = null,
+    var serviceGroupId: UUID? = null,
+    var serviceId: UUID? = null,
+    var typePriceId: UUID? = null,
+    var priceId: UUID? = null,
     var price: BigDecimal? = null,
     var quantity: Int? = null,
     var cost: BigDecimal? = null,
     var isPayBefore: Boolean? = null,
     var isCombo: Boolean? = null,
-    var comboId: Long? = null,
+    var comboId: UUID? = null,
     var comboPrice: BigDecimal? = null,
     var isCancel: Boolean? = null,
     var isVnIns: Boolean? = null,
     var vnInsRate: Double? = null,
     var vnInsPay: BigDecimal? = null,
     var pay: BigDecimal? = null,
-    var deptOrder: Long? = null,
-    var userOrder: Long? = null,
-    var areaId: Long? = null,
-    var deptService: Long? = null,
-    var userService: Long? = null,
-    var feeId: Long? = null,
+    var deptOrder: UUID? = null,
+    var userOrder: UUID? = null,
+    var areaId: UUID? = null,
+    var deptService: UUID? = null,
+    var userService: UUID? = null,
+    var feeId: UUID? = null,
     var status: RegisterServiceStatus? = null,
     var feeStatus: FeeStatus? = FeeStatus.UNPAID,
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,
-) : BaseEntity() {
+) : BaseEntity(), HasSiteIdEntity {
     //=1: là chỉ định dịch vụ theo register_id; =2: là chỉ định mua gói theo patient_id
     enum class OrderType {
         BY_REGISTER,
@@ -57,8 +66,8 @@ class RegisterServiceEntity(
 
     enum class RegisterServiceStatus {
         CREATED,
+        PENDING_PAYMENT,
         PENDING_EXECUTION,
-        COMPLETED,
-        CANCEL
+        CANCELLED
     }
 }

@@ -1,28 +1,34 @@
 package vn.vietlife.pharmaservice.business.pharma.controller
 
+import org.springframework.core.io.ByteArrayResource
+import org.springframework.core.io.Resource
 import org.springframework.data.domain.Pageable
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RequestParam
-import org.springframework.web.bind.annotation.RestController
+import org.springframework.http.HttpHeaders
+import org.springframework.http.MediaType
+import org.springframework.http.ResponseEntity
+import org.springframework.web.bind.annotation.*
 import vn.vietlife.pharmaservice.business.constant.ENDPOINT_PREFIX
+import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchBatchOrdered
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchBatchesWithRemainDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchPharmaWithRemainDTO
+import vn.vietlife.pharmaservice.business.pharma.dto.request.storageStockQuantity.SearchStorageStockQuantity
 import vn.vietlife.pharmaservice.business.pharma.service.StorageStockBookingService
 import vn.vietlife.pharmaservice.business.pharma.service.StorageStockQuantityService
+import vn.vietlife.utils.feign.dto.request.StorageBatchUsed
 import vn.vietlife.utils.payload.BaseResponse
+import java.util.*
 
 @RestController
 @RequestMapping("$ENDPOINT_PREFIX/stock-quantities")
 class StorageStockQuantityController(
     private val storageStockQuantityService: StorageStockQuantityService,
-    private val storageStockBookingService: StorageStockBookingService
+    private val storageStockBookingService: StorageStockBookingService,
 ) {
 
     @GetMapping
     fun searchPharmaWithRemain(
         search: SearchPharmaWithRemainDTO,
-        pageable: Pageable
+        pageable: Pageable,
     ): BaseResponse {
         return BaseResponse(storageStockQuantityService.searchPharmaWithRemain(search, pageable))
     }
@@ -30,17 +36,17 @@ class StorageStockQuantityController(
     @GetMapping("/batches")
     fun searchBatchesWithRemain(
         search: SearchBatchesWithRemainDTO,
-        pageable: Pageable
+        pageable: Pageable,
     ): BaseResponse {
         return BaseResponse(storageStockQuantityService.searchBatchesWithRemain(search, pageable))
     }
 
     @GetMapping("/distribute-pharma")
     fun distributePharma(
-        pharmaId: Long,
-        storageId: Long,
+        pharmaId: UUID,
+        storageId: UUID,
         quantity: Double,
-        ignoreBooking: Boolean = true
+        ignoreBooking: Boolean = true,
     ): BaseResponse {
         return BaseResponse(
             storageStockBookingService.distributeBatchByPharmaIdAndStorageId(
@@ -53,7 +59,45 @@ class StorageStockQuantityController(
 
     @GetMapping("/pharma-remain")
     fun checkPharmaWithRemain(
-        @RequestParam pharmaIds: List<Long>,
-        storageId: Long
+        @RequestParam pharmaIds: List<UUID>,
+        storageId: UUID,
     ) = BaseResponse(storageStockQuantityService.checkPharmaWithRemain(pharmaIds, storageId))
+
+    @GetMapping("/pharma/by-type-storage")
+    fun getByPharmaTypeStorage(keyword: String?, pharmaType: UUID, storageId: UUID) =
+        BaseResponse(storageStockQuantityService.getByPharmaTypeStorage(keyword, pharmaType, storageId))
+
+    @GetMapping("/pharma/batches")
+    fun getPharmaBatchStorage(pharmaId: UUID, storageId: UUID) =
+        BaseResponse(storageStockQuantityService.getPharmaBatchStorage(pharmaId, storageId))
+
+    @PostMapping("/remove-used-batch")
+    fun removeUsedBatch(@RequestBody usedBatches: List<StorageBatchUsed>) =
+        BaseResponse(storageStockQuantityService.removeBatchEmpty(usedBatches))
+
+
+    @GetMapping("/batches-ordered")
+    fun getBatchesOrdered(
+        search: SearchBatchOrdered,
+    ): BaseResponse {
+        return BaseResponse(storageStockQuantityService.getBatchesOrdered(search))
+    }
+
+    @GetMapping("/stock-summary")
+    fun getStockSummary(
+        search: SearchStorageStockQuantity,
+        pageable: Pageable,
+    ): BaseResponse {
+        return BaseResponse(storageStockQuantityService.searchStockSummary(search, pageable))
+    }
+
+    @GetMapping("/export/stock-summary")
+    fun getExportStockSummary(
+        search: SearchStorageStockQuantity,
+    ): ResponseEntity<Resource> {
+        return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION)
+            .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+            .body(ByteArrayResource(storageStockQuantityService.exportSearchStockSummary(search)))
+
+    }
 }

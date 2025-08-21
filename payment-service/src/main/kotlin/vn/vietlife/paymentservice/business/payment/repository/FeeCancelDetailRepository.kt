@@ -7,9 +7,10 @@ import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import vn.vietlife.paymentservice.business.payment.dto.response.FeeCancelResponse
 import vn.vietlife.paymentservice.business.payment.entity.HmsFeeCancelDetail
+import java.util.*
 
 @Repository
-interface FeeCancelDetailRepository : JpaRepository<HmsFeeCancelDetail, Long> {
+interface FeeCancelDetailRepository : JpaRepository<HmsFeeCancelDetail, UUID> {
 
     @Query(
         """
@@ -23,20 +24,23 @@ interface FeeCancelDetailRepository : JpaRepository<HmsFeeCancelDetail, Long> {
        fc.fee_cancel_reason AS feeCancelReason,
        sc.name              AS serviceName,
        fc.note              AS note
-FROM hms.hms_fee_cancel_detail fcd
+FROM hms.fee_cancel_detail fcd
          LEFT JOIN
-     hms.hms_fee_cancel fc ON fcd.cancel_id = fc.id
+     hms.fee_cancel fc ON fcd.cancel_id = fc.id
          LEFT JOIN
-     hms.hms_fee f ON fc.fee_cancel_ref = f.id
+     hms.fee f ON fc.fee_cancel_ref = f.id
          LEFT JOIN
-     system.sys_employee se1 ON fc.employee_id = se1.id
+     system.sys_user su1 ON fc.employee_id = su1.id
          LEFT JOIN
-     system.sys_employee se2 ON f.fee_payment_emp = se2.id
-
+     system.sys_employee se1 ON su1.employee_id = se1.id
+         LEFT JOIN
+     system.sys_user su2 ON f.fee_payment_emp = su2.id
+         LEFT JOIN
+     system.sys_employee se2 ON su2.employee_id = se2.id
          LEFT JOIN system.sys_category sc
                    ON fcd.cancel_item = sc.id
 WHERE fc.register_id = :registerId
     """, nativeQuery = true
     )
-    fun getLstFeeCancelByRegisterId(registerId: Long, pageable: Pageable): Page<FeeCancelResponse>
+    fun getLstFeeCancelByRegisterId(registerId: UUID, pageable: Pageable): Page<FeeCancelResponse>
 }

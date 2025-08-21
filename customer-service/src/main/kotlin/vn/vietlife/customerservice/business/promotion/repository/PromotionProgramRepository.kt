@@ -8,8 +8,9 @@ import vn.vietlife.customerservice.business.promotion.dto.request.SearchPromotio
 import vn.vietlife.customerservice.business.promotion.dto.response.PromotionProgramDTO
 import vn.vietlife.customerservice.business.promotion.dto.response.PromotionProgramProjection
 import vn.vietlife.customerservice.business.promotion.entity.PromotionProgram
+import java.util.*
 
-interface PromotionProgramRepository : JpaRepository<PromotionProgram, Long> {
+interface PromotionProgramRepository : JpaRepository<PromotionProgram, UUID> {
 
     @Query(
         """
@@ -42,7 +43,7 @@ interface PromotionProgramRepository : JpaRepository<PromotionProgram, Long> {
                 pp.is_active as isActive,
                 promoteType.name as typeName,
                 site.name as siteName
-        from promotion_program pp
+        from hms.promotion_program pp
             left join system.sys_category promoteType on pp.type_id = promoteType.id and promoteType.is_active = true and promoteType.is_deleted = false
             left join system.sys_site site on pp.site_id = site.id and site.is_deleted = false and site.is_active = true
         where (coalesce(:#{#search.programName},null) is null or lower(pp.name) like concat('%',lower(:#{#search.programName}),'%'))
@@ -54,7 +55,7 @@ interface PromotionProgramRepository : JpaRepository<PromotionProgram, Long> {
     )
     fun searchDetail(search: SearchPromotionProgramDTO, pageable: Pageable): Page<PromotionProgramProjection>
     fun findFirstByIdAndIsDeletedFalse(
-        id: Long,
+        id: UUID,
     ): PromotionProgram?
 
     fun findAllByCodeAndIsDeleted(code: String, isDeleted: Boolean = false): List<PromotionProgram>

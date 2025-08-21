@@ -2,11 +2,12 @@ package vn.vietlife.outpatientservice.business.examination.service
 
 import com.fasterxml.jackson.databind.ObjectMapper
 import org.springframework.stereotype.Service
+import vn.vietlife.core.constant.ExamPrescriptionStatus
+import vn.vietlife.core.constant.ExamPrescriptionType
 import vn.vietlife.outpatientservice.business.examination.constants.ExamIcdType
-import vn.vietlife.outpatientservice.business.examination.constants.ExamPrescriptionStatus
 import vn.vietlife.outpatientservice.business.examination.dto.ExamConclusionPayload
-import vn.vietlife.outpatientservice.business.examination.dto.request.ConclusionPrescriptionRequest
 import vn.vietlife.outpatientservice.business.examination.dto.request.ExamConclusionRequest
+import vn.vietlife.outpatientservice.business.examination.dto.request.ExamPrescriptionRequest
 import vn.vietlife.outpatientservice.business.examination.dto.response.ConclusionPrescriptionResponse
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamConclusionResponse
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamIcdResponse
@@ -20,8 +21,11 @@ import vn.vietlife.outpatientservice.business.examination.repository.ExamIcdRepo
 import vn.vietlife.outpatientservice.business.examination.repository.ExamPrescriptionDetailRepository
 import vn.vietlife.outpatientservice.business.examination.repository.ExamPrescriptionRepository
 import vn.vietlife.outpatientservice.business.register.service.SeqGenerateTableService
+import vn.vietlife.utils.feign.PharmaClient
+import vn.vietlife.utils.feign.dto.request.ExamPrescriptionFeignRequest
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import java.util.*
 
 @Service
 class ExamConclusionService(
@@ -30,30 +34,30 @@ class ExamConclusionService(
     private val examPrescriptionRepository: ExamPrescriptionRepository,
     private val examPrescriptionDetailRepository: ExamPrescriptionDetailRepository,
     private val seqGenerateTableService: SeqGenerateTableService,
-    private val objectMapper: ObjectMapper
+    private val objectMapper: ObjectMapper,
+    private val pharmaClient: PharmaClient,
 ) {
-    fun findByExam(examId: Long): ExamConclusionResponse? {
+    fun findByExam(examId: UUID): ExamConclusionResponse? {
         val examConclusion = examConclusionRepository.findByExamId(examId) ?: return null
         val idcs = examIcdRepository.findByExamIdAndType(examId, ExamIcdType.DEFINITIVE)
         val conclusion = ExamConclusionPayload(examConclusion, idcs.map { ExamIcdResponse(it) })
 
-        val prescription = examPrescriptionRepository.findByExamId(examId)
-        var prescriptionResponse: ExamConclusionResponse? = null
-        prescriptionResponse = conclusion.toResponse(
+        val prescription = examPrescriptionRepository.findByExamIdAndType(examId, ExamPrescriptionType.MEDICINE)
+        val prescriptionResponse: ExamConclusionResponse = conclusion.toResponse(
             objectMapper.convertValue(
                 prescription,
                 ConclusionPrescriptionResponse::class.java
             )
         )
-        if (prescription != null) {
+        if (prescription?.id != null) {
             prescriptionResponse.prescription?.detail =
-                examPrescriptionDetailRepository.findByPrescriptionId(prescription.id!!)
+                examPrescriptionDetailRepository.findPrescriptionConclusions(prescription.id!!)
         }
 
         return prescriptionResponse
     }
 
-    fun saveConclusion(examId: Long, examConclusionRequest: ExamConclusionRequest): ExamConclusionEntity {
+    fun saveConclusion(examId: UUID, examConclusionRequest: ExamConclusionRequest): ExamConclusionEntity {
         val examConclusion =
             objectMapper.convertValue(examConclusionRequest, ExamConclusionEntity::class.java) as ExamConclusionEntity
         examConclusion.examId = examId
@@ -70,23 +74,25 @@ class ExamConclusionService(
         return examConclusionRepository.save(examConclusion)
     }
 
-    fun getPrescriptionByExamId(examId: Long): ConclusionPrescriptionResponse? {
-        val prescription = examPrescriptionRepository.findByExamId(examId);
+    fun getPrescriptionByExamId(examId: UUID): ConclusionPrescriptionResponse? {
+        val prescription = examPrescriptionRepository.findByExamIdAndType(examId, ExamPrescriptionType.MEDICINE)
+
         var conclusionPrescription: ConclusionPrescriptionResponse? = null
         if (prescription != null) {
             conclusionPrescription =
                 objectMapper.convertValue(prescription, ConclusionPrescriptionResponse::class.java)
             conclusionPrescription.detail =
-                examPrescriptionDetailRepository.findByPrescriptionId(conclusionPrescription.id!!)
+                examPrescriptionDetailRepository.findPrescriptionConclusions(conclusionPrescription.id!!)
         }
         return conclusionPrescription
     }
 
     fun savePrescriptionByExamId(
-        examId: Long,
-        conclusionPrescription: ConclusionPrescriptionRequest?
+        examId: UUID,
+        conclusionPrescription: ExamPrescriptionRequest?,
     ) {
-        var prescription = examPrescriptionRepository.findByExamId(examId)
+        var prescription = examPrescriptionRepository.findByExamIdAndType(examId, ExamPrescriptionType.MEDICINE)
+
         if (conclusionPrescription == null) {
             if (prescription != null) {
                 examPrescriptionRepository.delete(prescription)
@@ -106,7 +112,7 @@ class ExamConclusionService(
                     examId,
                     prescription?.code ?: generatePrescriptionCode()
                 )
-
+            prescription.type = ExamPrescriptionType.MEDICINE
             prescription = examPrescriptionRepository.save(prescription)
 
             val prescriptionDetails = getPrescriptionDetails(prescription.id!!)
@@ -118,13 +124,20 @@ class ExamConclusionService(
                 examPrescriptionDetailRepository.saveAll(conclusionPrescription.detail!!.map {
                     ExamPrescriptionDetailEntity(it, examId, prescription.id)
                 })
+                pharmaClient.createStockByPres(
+                    ExamPrescriptionFeignRequest(
+                        examId = examId,
+                        prescriptionId = prescription.id,
+                        conclusion = conclusionPrescription
+                    ),
+                )
             }
 
         }
     }
 
-    fun getPrescriptionDetails(prescriptionId: Long) =
-        examPrescriptionDetailRepository.findByPrescriptionId(prescriptionId)
+    fun getPrescriptionDetails(prescriptionId: UUID) =
+        examPrescriptionDetailRepository.findPrescriptionConclusions(prescriptionId)
 
     fun generatePrescriptionCode(): String {
         val now = LocalDate.now()

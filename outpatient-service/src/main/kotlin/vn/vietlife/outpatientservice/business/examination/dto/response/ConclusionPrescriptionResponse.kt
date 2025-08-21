@@ -1,13 +1,14 @@
 package vn.vietlife.outpatientservice.business.examination.dto.response
 
-import vn.vietlife.outpatientservice.business.examination.constants.ExamPrescriptionStatus
-import vn.vietlife.outpatientservice.business.examination.dto.response.projecttion.ConclusionPrescriptionDetailProjection
+import vn.vietlife.core.constant.ExamPrescriptionStatus
+import vn.vietlife.outpatientservice.business.examination.dto.response.projection.ConclusionPrescriptionDetailProjection
+import java.util.*
 
 data class ConclusionPrescriptionResponse(
-    var id: Long? = null,
+    var id: UUID? = null,
     var code: String? = null,
-    var pharmaType: Long? = null,
-    var storageId: Long? = null,
+    var pharmaType: UUID? = null,
+    var storageId: UUID? = null,
     var note: String? = null,
     var status: ExamPrescriptionStatus? = null,
     var detail: List<ConclusionPrescriptionDetailProjection>? = ArrayList(),

@@ -3,39 +3,29 @@ package vn.vietlife.adminservice.business.category.dto.response
 import vn.vietlife.adminservice.business.category.entity.PharmaGroup
 import vn.vietlife.adminservice.business.category.entity.PharmaType
 import java.io.Serializable
-import java.time.LocalDateTime
+import java.util.*
 
 /**
  * DTO for {@link vn.vietlife.adminservice.business.category.entity.PharmaGroup}
  */
 data class PharmaGroupResponse(
-    var createdAt: LocalDateTime? = null,
-    var createdBy: Long? = null,
-    var lastUpdatedAt: LocalDateTime? = null,
-    var lastUpdatedBy: Long? = null,
-    var id: Long? = null,
+    var id: UUID? = null,
     var code: String? = null,
     var name: String? = null,
     var description: String? = null,
     var isActive: Boolean = true,
-    var isDeleted: Boolean? = false,
     var orderNum: Int? = 0,
-    var pharmaTypeId: Long? = null,
+    var pharmaTypeId: UUID? = null,
     var pharmaTypeName: String? = null,
 ) : Serializable {
-    constructor(pg: PharmaGroup, pharmaType: PharmaType) : this(
-        createdAt = pg.createdAt,
-        createdBy = pg.createdBy,
-        lastUpdatedAt = pg.lastUpdatedAt,
-        lastUpdatedBy = pg.lastUpdatedBy,
+    constructor(pg: PharmaGroup, pharmaType: PharmaType?) : this(
         id = pg.id,
         code = pg.code,
         name = pg.name,
         description = pg.description,
         isActive = pg.isActive,
-        isDeleted = pg.isDeleted,
         orderNum = pg.orderNum,
         pharmaTypeId = pg.pharmaTypeId,
-        pharmaTypeName = pharmaType.name,
+        pharmaTypeName = pharmaType?.name,
     )
 }

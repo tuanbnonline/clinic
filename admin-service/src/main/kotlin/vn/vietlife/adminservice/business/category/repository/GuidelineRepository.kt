@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.Query
 import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.response.GuidelineDTO
 import vn.vietlife.adminservice.business.category.entity.Guideline
+import java.util.*
 
 interface GuidelineRepository : ICategoryRepository<Guideline> {
     @Query(
@@ -20,5 +21,5 @@ interface GuidelineRepository : ICategoryRepository<Guideline> {
     )
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<GuidelineDTO>
 
-    fun findByProtocolIdAndIsActiveTrueAndIsDeletedFalseOrderByOrderNum(protocolId: Long): List<Guideline>
+    fun findByProtocolIdAndIsActiveTrueAndIsDeletedFalseOrderByOrderNum(protocolId: UUID): List<Guideline>
 }

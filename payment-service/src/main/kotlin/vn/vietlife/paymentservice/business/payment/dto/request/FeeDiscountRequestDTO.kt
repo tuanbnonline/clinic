@@ -1,14 +1,18 @@
 package vn.vietlife.paymentservice.business.payment.dto.request
 
+import java.math.BigDecimal
+import java.util.*
+
 data class FeeDiscountRequestDTO(
-    val discountReason: String?,
-    val discountType: Long?,
-    val discountTotal: String?,
-    val discountMethod: Long? = null,
-    val amount: Long? = null,
+    val discountReason: UUID?,
+    val discountType: Int?,
+    val discountTotal: BigDecimal?,
+    val discountMethod: Int?,
+    val discountAmount: BigDecimal?,
     val description: String?,
-    val patientId: Long?,
-    val registerId: Long?,
-    val discountRef: Long?,
+    val patientId: UUID?,
+    val registerId: UUID?,
+    val discountRef: UUID?,
     val discountRefNo: String?,
+    val discountReasonName: String?,
 )

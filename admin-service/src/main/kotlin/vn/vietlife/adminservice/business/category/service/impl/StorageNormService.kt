@@ -11,13 +11,14 @@ import vn.vietlife.adminservice.business.category.entity.StorageNorm
 import vn.vietlife.adminservice.business.category.exception.StorageNormExistsRoleException
 import vn.vietlife.adminservice.business.category.exception.StorageUserNotFoundException
 import vn.vietlife.adminservice.business.category.repository.StorageNormRepository
+import java.util.*
 
 @Service
 @Transactional
 class StorageNormService(
     private val storageNormRepository: StorageNormRepository
 ) {
-    fun saveStorageNorm(request: StorageNormData, storageId: Long): StorageNorm {
+    fun saveStorageNorm(request: StorageNormData, storageId: UUID): StorageNorm {
         if (storageNormRepository.existsByPharmaIdAndStorageIdAndIsActive(request.pharmaId, storageId)) {
             throw StorageNormExistsRoleException("pharmaNormExists", "pharma norm already exists")
         }
@@ -30,23 +31,23 @@ class StorageNormService(
         )
     }
 
-    fun getById(id: Long): StorageNorm {
+    fun getById(id: UUID): StorageNorm {
         return storageNormRepository.findByIdAndIsActiveAndIsDeleted(id)
             ?: throw StorageUserNotFoundException("notFound", "Storage user not found")
     }
 
-    fun getAllByIds(ids: List<Long>): List<StorageNorm> {
+    fun getAllByIds(ids: List<UUID>): List<StorageNorm> {
         return storageNormRepository.findAllByIdInAndIsActiveAndIsDeleted(ids)
     }
 
-    fun deleteById(id: Long): StorageNorm {
+    fun deleteById(id: UUID): StorageNorm {
         return getById(id).run {
             isDeleted = true
             storageNormRepository.save(this)
         }
     }
 
-    fun deleteAllByIds(ids: List<Long>): MutableList<StorageNorm> {
+    fun deleteAllByIds(ids: List<UUID>): MutableList<StorageNorm> {
         return storageNormRepository.saveAll(
             getAllByIds(ids).map {
                 it.isDeleted = true
@@ -55,7 +56,7 @@ class StorageNormService(
         )
     }
 
-    fun deleteAllByStorageId(storageId: Long) {
+    fun deleteAllByStorageId(storageId: UUID) {
         return storageNormRepository.findAllByStorageId(storageId).map {
             it.isDeleted = true
             it

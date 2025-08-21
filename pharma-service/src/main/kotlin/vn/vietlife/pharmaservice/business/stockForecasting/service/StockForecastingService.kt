@@ -5,15 +5,24 @@ import org.modelmapper.ModelMapper
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
+import vn.vietlife.pharmaservice.business.pharma.service.PharmaTransactionLogService
 import vn.vietlife.pharmaservice.business.pharma.service.StorageStockBookingService
 import vn.vietlife.pharmaservice.business.pharma.service.StorageStockQuantityService
 import vn.vietlife.pharmaservice.business.stockForecasting.dto.request.SearchForecastingRequest
 import vn.vietlife.pharmaservice.business.stockForecasting.dto.request.StockForecastingRequest
-import vn.vietlife.pharmaservice.business.stockForecasting.dto.response.*
+import vn.vietlife.pharmaservice.business.stockForecasting.dto.response.QuantitiesPharmaProjection
+import vn.vietlife.pharmaservice.business.stockForecasting.dto.response.StockForecastingDistributedPharmaDetail
+import vn.vietlife.pharmaservice.business.stockForecasting.dto.response.StockForecastingDistributedPharmaResponse
+import vn.vietlife.pharmaservice.business.stockForecasting.dto.response.StockForecastingResponse
+import vn.vietlife.pharmaservice.business.stockForecasting.dto.response.StockForecastingsProjection
 import vn.vietlife.pharmaservice.business.stockForecasting.entity.StockForecasting
 import vn.vietlife.pharmaservice.business.stockForecasting.exception.StockForecastingNotFoundException
 import vn.vietlife.pharmaservice.business.stockForecasting.repository.StockForecastingRepository
-import kotlin.random.Random
+import vn.vietlife.utils.RequestUtils
+import vn.vietlife.utils.jpa.JpaUtils
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.*
 
 @Service
 @Transactional
@@ -23,20 +32,21 @@ class StockForecastingService(
     private val stockForecastingDetailService: StockForecastingDetailService,
     private val stockQuantityService: StorageStockQuantityService,
     private val storageStockBookingService: StorageStockBookingService,
+    private val pharmaTransactionLogService: PharmaTransactionLogService,
+    private val requestUtils: RequestUtils,
+    private val jpaUtils: JpaUtils,
 ) {
     fun createStockForecasting(request: StockForecastingRequest): StockForecasting {
         val stockForecastingEntity = modelMapper.map(request, StockForecasting::class.java)
-            .apply {
-                code = generateCodeStockForecasting()
-            }
             .run {
+                code = generateCodeStockForecasting()
                 stockForecastingRepository.save(this)
             }
         stockForecastingDetailService.saveAllDetails(stockForecastingEntity.id!!, request.stockForecastingDetails)
         return stockForecastingEntity
     }
 
-    fun updateStockForecasting(id: Long, request: StockForecastingRequest): StockForecasting {
+    fun updateStockForecasting(id: UUID, request: StockForecastingRequest): StockForecasting {
         val stockForecastingEntity = getById(id).apply {
             stockPeriodId = request.stockPeriodId
             storageOrder = request.storageOrder
@@ -55,12 +65,16 @@ class StockForecastingService(
         return stockForecastingRepository.search(search, pageable)
     }
 
-    fun getById(id: Long): StockForecasting {
+    fun getById(id: UUID): StockForecasting {
         return stockForecastingRepository.findFirstByIdAndIsDeleted(id)
             ?: throw StockForecastingNotFoundException("notFound", "Không tìm thấy phiếu dự trù")
     }
 
-    fun getByIdDetail(id: Long): StockForecastingResponse {
+    fun getAllByIds(ids: MutableList<UUID>): List<StockForecasting> {
+        return stockForecastingRepository.findByIdInAndIsDeletedFalse(ids)
+    }
+
+    fun getByIdDetail(id: UUID): StockForecastingResponse {
         val rs = StockForecastingResponse()
         val stockForecasting = stockForecastingRepository.findDetailById(id)
         modelMapper.map(stockForecasting, rs)
@@ -69,7 +83,7 @@ class StockForecastingService(
         return rs
     }
 
-    fun deleteById(id: Long): StockForecasting {
+    fun deleteById(id: UUID): StockForecasting {
         val stockForecasting = stockForecastingRepository.findFirstByIdAndIsDeleted(id)
             ?: throw StockForecastingNotFoundException("notFound", "Phiếu dự trù đã bị xóa")
         return stockForecasting.apply {
@@ -78,15 +92,22 @@ class StockForecastingService(
         }
     }
 
-    fun getQuantityPharma(pharmaId: Long, storageOrder: Long): QuantitiesPharmaProjection {
+    fun getQuantityPharma(pharmaId: UUID, storageOrder: UUID): QuantitiesPharmaProjection {
         return stockForecastingRepository.getQuantityPharma(pharmaId, storageOrder)
     }
 
     private fun generateCodeStockForecasting(): String {
-        return "STOCK" + Random.nextInt()
+        val now = LocalDate.now()
+        val siteCode = requestUtils.getSiteId()?.let { jpaUtils.getSiteById(it) }?.code
+        val dateCode = now.format(DateTimeFormatter.ofPattern("yyMMdd"))
+        val fixCode = "DT"
+        val seq: Long? = jpaUtils.getCurrentSeqByTableName("stock_forecasting")
+        return "${fixCode}.${siteCode}.${dateCode}${seq}".also {
+            jpaUtils.increaseSeqByTableName("stock_forecasting")
+        }
     }
 
-    fun getDistributedPharma(id: Long, storageOutId: Long): StockForecastingDistributedPharmaResponse {
+    fun getDistributedPharma(id: UUID, storageOutId: UUID): StockForecastingDistributedPharmaResponse {
         val rs = StockForecastingDistributedPharmaResponse()
         val stockForecast = getByIdDetail(id)
         modelMapper.map(stockForecast, rs)
@@ -136,5 +157,9 @@ class StockForecastingService(
         }
         rs.details = details
         return rs
+    }
+
+    fun getAllByDocRefId(forecastTotalId: UUID, ids: MutableList<UUID>): List<StockForecasting> {
+        return stockForecastingRepository.findByDocRefAndIdNotInAndIsDeletedFalse(forecastTotalId, ids)
     }
 }

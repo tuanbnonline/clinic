@@ -5,14 +5,24 @@ import org.modelmapper.ModelMapper
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
-import vn.vietlife.customerservice.business.promotion.dto.request.*
+import vn.vietlife.customerservice.business.promotion.dto.request.CancelVoucherRequest
+import vn.vietlife.customerservice.business.promotion.dto.request.SearchVoucherRequest
+import vn.vietlife.customerservice.business.promotion.dto.request.VoucherPublishRequest
+import vn.vietlife.customerservice.business.promotion.dto.request.VoucherRequest
+import vn.vietlife.customerservice.business.promotion.dto.request.VoucherServiceRequest
 import vn.vietlife.customerservice.business.promotion.dto.response.VoucherProjection
 import vn.vietlife.customerservice.business.promotion.dto.response.VoucherResponse
 import vn.vietlife.customerservice.business.promotion.dto.response.VoucherServicesResponse
 import vn.vietlife.customerservice.business.promotion.entity.Voucher
 import vn.vietlife.customerservice.business.promotion.entity.VoucherStatus
-import vn.vietlife.customerservice.business.promotion.exception.*
+import vn.vietlife.customerservice.business.promotion.exception.MembershipCardNotFoundException
+import vn.vietlife.customerservice.business.promotion.exception.VoucherCannotIssueException
+import vn.vietlife.customerservice.business.promotion.exception.VoucherDuplicatedException
+import vn.vietlife.customerservice.business.promotion.exception.VoucherNotFoundException
+import vn.vietlife.customerservice.business.promotion.exception.VoucherNotNewException
+import vn.vietlife.customerservice.business.promotion.exception.VoucherNotValidException
 import vn.vietlife.customerservice.business.promotion.repository.VoucherRepository
+import java.util.*
 
 @Service
 @Transactional
@@ -33,28 +43,33 @@ class VoucherService(
                 )
             }
         }
-        val entity = modelMapper.map(request, Voucher::class.java)
+        val entity = modelMapper.map(request, Voucher::class.java).apply {
+            status = VoucherStatus.NEW
+        }
         repository.save(entity)
         saveVoucherServices(entity.id!!, request.services)
         return entity
     }
 
 
-    fun getById(id: Long): Voucher {
+    fun getById(id: UUID): Voucher {
         return repository.findByIdAndIsActiveAndIsDeleted(id)
             .orElseThrow { throw MembershipCardNotFoundException("notFound", "Membership card not found") }
     }
 
-    fun update(id: Long, request: VoucherRequest): Voucher? {
+    fun update(id: UUID, request: VoucherRequest): Voucher? {
         val voucher = getById(id)
         if (voucher.status != VoucherStatus.NEW) {
             throw VoucherNotValidException("notValid", "voucher cannot update")
         }
         voucher.apply {
             type = request.type
+            code = request.code
             name = request.name
             discountPercent = request.discountPercent
             type = request.type
+            valid = request.valid
+
         }
         saveVoucherServices(id, request.services)
 
@@ -107,7 +122,7 @@ class VoucherService(
         }
     }
 
-    fun getByIdDetail(id: Long): VoucherResponse {
+    fun getByIdDetail(id: UUID): VoucherResponse {
         val rs = modelMapper.map(getById(id), VoucherResponse::class.java)
         rs.services = voucherServicesService.getAllDetailByVoucherId(id)
             .map { element ->
@@ -127,21 +142,25 @@ class VoucherService(
         return repository.findAllByCodeAndIsActiveAndIsDeleted(code)
     }
 
-    private fun saveVoucherServices(voucherId: Long, services: List<VoucherServiceRequest>) {
+    private fun saveVoucherServices(voucherId: UUID, services: List<VoucherServiceRequest>) {
         voucherServicesService.deleteAllVoucherServicesByVoucherCode(voucherId)
         voucherServicesService.saveAllVoucherServicesWithVoucherCode(voucherId, services)
     }
 
-    fun cancelVoucher(request: CancelVoucherRequest): Boolean {
-        getAllByCode(request.voucherCode).map {
-            it.status = VoucherStatus.CANCELED
-            repository.save(it)
+    fun cancelVoucher(request: CancelVoucherRequest): Voucher {
+        return getById(request.voucherId).apply {
+            status = VoucherStatus.CANCELED
+            repository.save(this)
+        }.also {
+            voucherSerialService.cancelSerialByVoucherId(request.voucherId)
         }
-        return true
     }
 
-    fun deleteById(id: Long): Int {
-        TODO("Not yet implemented")
+    fun deleteById(id: UUID): Voucher {
+        return getById(id).apply {
+            isDeleted = true
+            repository.save(this)
+        }
     }
 
 }

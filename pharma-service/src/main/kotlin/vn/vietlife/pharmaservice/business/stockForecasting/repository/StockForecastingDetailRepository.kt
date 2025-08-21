@@ -4,8 +4,9 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.pharmaservice.business.stockForecasting.dto.response.StockForecastingDetailProjection
 import vn.vietlife.pharmaservice.business.stockForecasting.entity.StockForecastingDetail
+import java.util.*
 
-interface StockForecastingDetailRepository : JpaRepository<StockForecastingDetail, Long> {
+interface StockForecastingDetailRepository : JpaRepository<StockForecastingDetail, UUID> {
 
     @Query(
         """
@@ -32,8 +33,8 @@ interface StockForecastingDetailRepository : JpaRepository<StockForecastingDetai
         where sfd.stock_forecasting_id = :stockForecastingId
     """, nativeQuery = true
     )
-    fun findAllDetailByStockForecastingId(stockForecastingId: Long): MutableList<StockForecastingDetailProjection>
+    fun findAllDetailByStockForecastingId(stockForecastingId: UUID): MutableList<StockForecastingDetailProjection>
 
 
-    fun deleteByIdNotIn(ids: List<Long>): Long
+    fun deleteByIdNotInAndStockForecastingId(ids: Collection<UUID>, stockForecastingId: UUID)
 }

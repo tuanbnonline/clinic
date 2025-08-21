@@ -7,7 +7,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.StockDocPurpose
-import vn.vietlife.pharmaservice.business.constant.StockDocumentStatus
+import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import vn.vietlife.pharmaservice.business.constant.StockDocumentType
 import vn.vietlife.pharmaservice.business.pharma.dto.DistributedBatchPharma
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockDrugDisposal.SearchStockDrugDisposalRequest
@@ -24,6 +24,7 @@ import vn.vietlife.utils.feign.OutpatientClient
 import vn.vietlife.utils.number.mulMC
 import java.math.BigDecimal
 import java.time.LocalDate
+import java.util.*
 import kotlin.random.Random
 import kotlin.random.nextUInt
 
@@ -42,8 +43,6 @@ class StockDrugDisposalService(
     private val storageStockQuantityService: StorageStockQuantityService,
 ) : StockDocumentService(
     i18n = i18n,
-    stockDocumentPatientService = stockDocumentPatientService,
-    bookingDetailService = bookingDetailService,
     modelMapper = modelMapper,
     outpatientClient = outpatientClient,
     stockDocumentRepository = stockDocumentRepository
@@ -83,7 +82,7 @@ class StockDrugDisposalService(
         return stockDocument
     }
 
-    fun updateStockDrugDisposal(id: Long, request: StockDrugDisposalRequest): StockDocument {
+    fun updateStockDrugDisposal(id: UUID, request: StockDrugDisposalRequest): StockDocument {
         val stockDocument = getById(id).apply {
             storageOutId = request.storageOutId
             deliveryPersonId = request.deliveryPersonId
@@ -107,7 +106,7 @@ class StockDrugDisposalService(
         return stockDocument
     }
 
-    override fun getByIdDetail(id: Long): StockDrugDisposalDetailResponse {
+    override fun getByIdDetail(id: UUID): StockDrugDisposalDetailResponse {
         val rs = StockDrugDisposalDetailResponse()
         val stockIssue = super.getByIdDetail(id)
         modelMapper.map(stockIssue, rs)
@@ -116,11 +115,11 @@ class StockDrugDisposalService(
         return rs
     }
 
-    fun getStockDocDetailByPsdId(psdId: Long): List<StockDrugDisposalItemProjection> {
+    fun getStockDocDetailByPsdId(psdId: UUID): List<StockDrugDisposalItemProjection> {
         return stockDocumentDetailRepository.getStockDrugDisposalItemByPsdId(psdId)
     }
 
-    fun getStockCouncilByPsdId(psdId: Long): List<StockCouncil> {
+    fun getStockCouncilByPsdId(psdId: UUID): List<StockCouncil> {
         return stockCouncilService.getAllByPsdId(psdId)
     }
 
@@ -133,7 +132,7 @@ class StockDrugDisposalService(
     }
 
     private fun saveAllStockDrugDisposalItems(
-        psdId: Long,
+        psdId: UUID,
         request: StockDrugDisposalRequest
     ): List<StockDocumentDetail> {
         return request.items.map {

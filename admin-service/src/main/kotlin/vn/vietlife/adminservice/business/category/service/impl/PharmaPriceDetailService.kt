@@ -11,6 +11,7 @@ import vn.vietlife.adminservice.business.category.dto.request.SearchPricePresTyp
 import vn.vietlife.adminservice.business.category.entity.PharmaPriceDetail
 import vn.vietlife.adminservice.business.category.entity.PharmaPriceDetailTemp
 import vn.vietlife.adminservice.business.category.repository.ServicePriceDetailRepository
+import java.util.*
 
 @Service
 @Transactional
@@ -25,7 +26,7 @@ class PharmaPriceDetailService(
     fun search(
         dto: SearchPharmaPriceDetailRequestDTO,
         pageable: Pageable = Pageable.unpaged()
-    ): Map<Long?, Map<Long?, List<Double?>>> {
+    ): Map<UUID?, Map<UUID?, List<Double?>>> {
         //Lay gia hien tai o bang detail, lay gia moi o bang detail temp
         val rs = pharmaPriceDetailTempService.searchFull(dto, pageable).content
         return rs.groupBy { it.pharmaId }
@@ -40,7 +41,7 @@ class PharmaPriceDetailService(
     fun viewHistory(
         request: SearchPharmaPriceDetailRequestDTO,
         pageable: Pageable
-    ): Map<Long?, Map<Long?, List<Double>?>> {
+    ): Map<UUID?, Map<UUID?, List<Double>?>> {
         val rs = servicePriceHistoryService.searchFull(request, pageable).content
         return rs.groupBy { it.pharmaId }
             .mapValues { (_, list) ->

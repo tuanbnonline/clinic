@@ -2,15 +2,16 @@ package vn.vietlife.outpatientservice.business.register.dto.response
 
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.util.*
 
 interface IExamPatient {
-    val examId: Long?
+    val examId: UUID?
     val examNumber: String?
-    val patientId: Long?
-    val serviceId: Long?
-    val deptId: Long?
-    val doctorId: Long?
-    val protocolId: Long?
+    val patientId: UUID?
+    val serviceId: UUID?
+    val deptId: UUID?
+    val doctorId: UUID?
+    val protocolId: UUID?
     val examDocType: Int?
     val examDate: LocalDate?
     val examTime: LocalDateTime?
@@ -19,7 +20,7 @@ interface IExamPatient {
 
     val patientName: String?
     val patientAddress: String?
-    val patientGender: Long?
+    val patientGender: UUID?
     val patientGenderName: String?
     val patientAge: Long?
     val patientBirth: LocalDate?

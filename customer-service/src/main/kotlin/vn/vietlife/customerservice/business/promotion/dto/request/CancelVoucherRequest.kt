@@ -1,5 +1,7 @@
 package vn.vietlife.customerservice.business.promotion.dto.request
 
+import java.util.*
+
 data class CancelVoucherRequest(
-    var voucherCode: String
+    var voucherId: UUID,
 )

@@ -7,8 +7,9 @@ import org.springframework.data.jpa.repository.Query
 import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.request.SearchServiceCustomerComboRequestDTO
 import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.projection.ServiceCustomerComboProjection
 import vn.vietlife.customerservice.business.serviceCustomerCombo.entity.ServiceComboCustomer
+import java.util.*
 
-interface ServiceCustomerComboRepository : JpaRepository<ServiceComboCustomer, Long> {
+interface ServiceCustomerComboRepository : JpaRepository<ServiceComboCustomer, UUID> {
 
     @Query(
         """
@@ -28,8 +29,8 @@ interface ServiceCustomerComboRepository : JpaRepository<ServiceComboCustomer, L
                scc.expire_time   as expiredTime,
                scc.is_active     as isActive,
                :#{#search.status} as status
-        from service_combo_customer scc
-             left join his_patient p on scc.customer_id = p.id and p.is_deleted = false and p.is_active = true
+        from hms.service_combo_customer scc
+             left join hms.patient p on scc.customer_id = p.id and p.is_deleted = false and p.is_active = true
              left join system.sys_category gender
                        on p.gender = gender.id and gender.is_deleted = false and gender.is_active = true
              left join system.sys_service_combo sc on scc.combo_id = sc.id and sc.is_deleted = false and sc.is_active = true
@@ -61,7 +62,7 @@ interface ServiceCustomerComboRepository : JpaRepository<ServiceComboCustomer, L
     fun search(search: SearchServiceCustomerComboRequestDTO, pageable: Pageable): Page<ServiceCustomerComboProjection>
 
     fun findFirstByIdAndIsDeleted(
-        id: Long,
+        id: UUID,
         isDeleted: Boolean = false
     ): ServiceComboCustomer?
 }

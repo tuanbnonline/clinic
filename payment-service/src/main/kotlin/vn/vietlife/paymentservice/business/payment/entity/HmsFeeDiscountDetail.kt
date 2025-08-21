@@ -1,21 +1,19 @@
 package vn.vietlife.paymentservice.business.payment.entity
 
-import jakarta.persistence.*
+import jakarta.persistence.Entity
+import jakarta.persistence.Table
 import java.math.BigDecimal
+import java.util.*
 
 @Entity
-@Table(name = "hms_fee_discount_detail")
+@Table(name = "fee_discount_detail")
 class HmsFeeDiscountDetail(
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    var id: String? = null,
-
-    var discountId: Long? = null,
+    var discountId: UUID? = null,
     var discountNo: String? = null,
-    var discountItem: Long? = null,
+    var discountItem: UUID? = null,
     var discount: BigDecimal? = null,
     var costBefore: BigDecimal? = null,
     var costAfter: BigDecimal? = null
-) {
+) : HmsFee() {
 }

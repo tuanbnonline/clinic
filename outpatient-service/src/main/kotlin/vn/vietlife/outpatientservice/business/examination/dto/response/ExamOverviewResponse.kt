@@ -1,18 +1,19 @@
 package vn.vietlife.outpatientservice.business.examination.dto.response
 
 import vn.vietlife.outpatientservice.business.examination.entity.ExamOverviewEntity
+import java.util.*
 
 data class ExamOverviewResponse(
-    var id: Long? = null,
+    var id: UUID? = null,
     var reasonOther: String? = null,
     var pathologicalProcess: String? = null,
     var compPhysicalExam: String? = null,
     var systemicExamination: String? = null,
     var preliminaryDiagnosis: String? = null,
     var icds: List<ExamIcdResponse>?,
-    var reasons: List<Long>?
+    var reasons: List<UUID>?
 ) {
-    constructor(examOverview: ExamOverviewEntity, icds: List<ExamIcdResponse>?, reasons: List<Long>?) : this(
+    constructor(examOverview: ExamOverviewEntity, icds: List<ExamIcdResponse>?, reasons: List<UUID>?) : this(
         id = examOverview.id,
         reasonOther = examOverview.reasonOther,
         pathologicalProcess = examOverview.pathologicalProcess,

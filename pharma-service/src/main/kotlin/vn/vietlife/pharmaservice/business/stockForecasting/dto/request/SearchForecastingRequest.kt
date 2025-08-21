@@ -2,11 +2,12 @@ package vn.vietlife.pharmaservice.business.stockForecasting.dto.request
 
 import vn.vietlife.pharmaservice.business.constant.StockForecastStatus
 import java.time.LocalDate
+import java.util.*
 
 
 data class SearchForecastingRequest(
-    var storageId: Long? = null,
-    var pharmaType: Long? = null,
+    var storageId: UUID? = null,
+    var pharmaType: UUID? = null,
     var fromDate: LocalDate? = null,
     var toDate: LocalDate? = null,
     var fromApproveDate: LocalDate? = null,

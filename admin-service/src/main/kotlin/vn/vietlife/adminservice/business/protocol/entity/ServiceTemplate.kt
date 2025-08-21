@@ -4,13 +4,14 @@ import jakarta.persistence.Entity
 import jakarta.persistence.Table
 import vn.vietlife.adminservice.business.category.entity.ACategory
 import vn.vietlife.adminservice.business.category.entity.ICategoryCanDelete
+import java.util.*
 
 @Entity
 @Table(name = "sys_service_template")
 data class ServiceTemplate(
-    var specialityId: Long? = null,
-    var protocolId: Long? = null,
+    var specialityId: UUID? = null,
+    var protocolId: UUID? = null,
     var private: Boolean? = null,
-    var owner: Long? = null,
+    var owner: UUID? = null,
 ) : ACategory(), ICategoryCanDelete {
 }

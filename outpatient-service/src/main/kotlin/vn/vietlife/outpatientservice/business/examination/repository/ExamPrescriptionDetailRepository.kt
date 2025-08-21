@@ -1,16 +1,23 @@
 package vn.vietlife.outpatientservice.business.examination.repository
 
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
-import vn.vietlife.outpatientservice.business.examination.dto.response.projecttion.ConclusionPrescriptionDetailProjection
+import vn.vietlife.outpatientservice.business.examination.dto.response.projection.ConclusionPrescriptionDetailProjection
+import vn.vietlife.outpatientservice.business.examination.dto.response.projection.ConsumablePrescriptionDetailProjection
 import vn.vietlife.outpatientservice.business.examination.entity.ExamPrescriptionDetailEntity
+import java.util.*
 
-interface ExamPrescriptionDetailRepository : JpaRepository<ExamPrescriptionDetailEntity, Long> {
-    @Query("""
+interface ExamPrescriptionDetailRepository : JpaRepository<ExamPrescriptionDetailEntity, UUID> {
+    @Query(
+        """
         SELECT epd.id                  AS id,
+                epd.prescription_id    AS prescriptionId,   
                epd.price_type          AS priceType,
                pt.name                 AS priceTypeName,
                epd.item_id             AS itemId,
+               p.code                  AS itemCode,
                p.name                  AS itemName,
                epd.dosage_frequency_id AS dosageFrequencyId,
                epd.qty_per_dosage      AS qtyPerDosage,
@@ -22,11 +29,40 @@ interface ExamPrescriptionDetailRepository : JpaRepository<ExamPrescriptionDetai
                epd.route_id            AS routeId,
                epd.guide_use_text      AS guideUseText,
                epd.note                AS note
-        FROM hms.his_exam_prescription_detail epd
+        FROM hms.exam_prescription_detail epd
                  LEFT JOIN system.sys_pharma p ON epd.item_id = p.id AND p.is_deleted = false AND p.is_active = true
                  LEFT JOIN system.sys_category us ON epd.unit_use = us.id AND us.is_deleted = false AND us.is_active = true
                  LEFT JOIN system.sys_category pt ON epd.price_type = pt.id AND pt.is_deleted = false AND pt.is_active = true
         WHERE epd.prescription_id = :prescriptionId
-    """, nativeQuery = true)
-    fun findByPrescriptionId(prescriptionId: Long): List<ConclusionPrescriptionDetailProjection>
+    """, nativeQuery = true
+    )
+    fun findPrescriptionConclusions(prescriptionId: UUID): List<ConclusionPrescriptionDetailProjection>
+
+    @Query(
+        """
+        SELECT epd.id              AS id,
+               epd.prescription_id AS prescriptionId,
+               epd.item_id         AS itemId,
+               p.code              AS itemCode,
+               p.name              AS itemName,
+               epd.unit_use        AS unitUse,
+               us.name             AS unitUseName,
+               epd.total_qty       AS totalQty,
+               epd.guide_use_text  AS guideUseText,
+               epd.note            AS note,
+               epd.batch_number    AS batchNumber,
+               epd.expire_date     AS expireDate,
+               epd.price           AS price,
+               epd.total_amount    AS totalAmount,
+               epd.is_free         AS isFree
+        FROM hms.exam_prescription_detail epd
+                 LEFT JOIN system.sys_pharma p ON epd.item_id = p.id AND p.is_deleted = false AND p.is_active = true
+                 LEFT JOIN system.sys_category us ON epd.unit_use = us.id AND us.is_deleted = false AND us.is_active = true
+        WHERE epd.prescription_id = :prescriptionId
+    """, nativeQuery = true
+    )
+    fun findPrescriptionConsumables(
+        prescriptionId: UUID,
+        pageable: Pageable
+    ): Page<ConsumablePrescriptionDetailProjection>
 }

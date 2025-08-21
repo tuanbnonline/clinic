@@ -10,9 +10,10 @@ import vn.vietlife.adminservice.business.category.dto.request.SearchServicePrice
 import vn.vietlife.adminservice.business.category.dto.response.ServicePriceDetailDTO
 import vn.vietlife.adminservice.business.category.dto.response.ServicePriceDetailFullDTO
 import vn.vietlife.adminservice.business.category.entity.PharmaPriceDetail
+import java.util.*
 
 @Repository
-interface PharmaPriceDetailRepository : JpaRepository<PharmaPriceDetail, String> {
+interface PharmaPriceDetailRepository : JpaRepository<PharmaPriceDetail, UUID> {
 
     @Query(
         """
@@ -39,18 +40,18 @@ interface PharmaPriceDetailRepository : JpaRepository<PharmaPriceDetail, String>
            priceType.id as typePriceId,
            priceType.name as typePriceName,
            spd.price as price
-        from sys_pharma sv
-        join sys_pharma_group sg 
+        from system.sys_pharma sv
+        join system.sys_pharma_group sg 
             on sv.pharma_group_id = sg.id 
             and sg.is_deleted = false 
             and sg.is_active = true 
             and (coalesce(:#{#searchModel.serviceGroupId},null) is null or sg.id = :#{#searchModel.serviceGroupId})
-        join sys_category priceType on true
-        join sys_group_category gc on priceType.group_id = gc.id and gc.code = 'PRICE_TYPE'
-        join sys_pharma_price_detail spd 
+        join system.sys_category priceType on true
+        join system.sys_group_category gc on priceType.group_id = gc.id and gc.code = 'PRICE_TYPE'
+        join system.sys_pharma_price_detail spd 
             on spd.pharma_id = sv.id 
             and spd.type_price_id = priceType.id 
-        left join sys_category unit on sv.unit = unit.id and unit.is_active = true and unit.is_deleted = false
+        left join system.sys_category unit on sv.unit = unit.id and unit.is_active = true and unit.is_deleted = false
         """, nativeQuery = true
     )
     fun searchFull(searchModel: SearchServicePriceDetailRequestDTO, pageable: Pageable): Page<ServicePriceDetailFullDTO>
@@ -58,7 +59,7 @@ interface PharmaPriceDetailRepository : JpaRepository<PharmaPriceDetail, String>
     @Modifying
     @Query(
         """
-        INSERT INTO sys_pharma_price_history (id,csp_id, pharma_id, version, site_id, price, type_price_id)
+        INSERT INTO system.sys_pharma_price_history (id,csp_id, pharma_id, version, site_id, price, type_price_id)
         SELECT gen_random_uuid(),csp_id, pharma_id, version, site_id, price, type_price_id FROM sys_pharma_price_detail
         """,
         nativeQuery = true,

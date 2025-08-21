@@ -6,7 +6,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.StockDocPurpose
-import vn.vietlife.pharmaservice.business.constant.StockDocumentStatus
+import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import vn.vietlife.pharmaservice.business.constant.StockDocumentType
 import vn.vietlife.pharmaservice.business.pharma.dto.DistributedBatchPharma
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockClearance.SearchStockClearanceRequest
@@ -21,6 +21,7 @@ import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentDetailR
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentRepository
 import vn.vietlife.utils.feign.OutpatientClient
 import java.time.LocalDate
+import java.util.*
 import kotlin.random.Random
 import kotlin.random.nextUInt
 
@@ -38,8 +39,6 @@ class StockClearanceService(
     private val stockCouncilService: StockCouncilService,
 ) : StockDocumentService(
     i18n = i18n,
-    stockDocumentPatientService = stockDocumentPatientService,
-    bookingDetailService = bookingDetailService,
     modelMapper = modelMapper,
     outpatientClient = outpatientClient,
     stockDocumentRepository = stockDocumentRepository
@@ -79,7 +78,7 @@ class StockClearanceService(
         return stockDocument
     }
 
-    fun updateStockClearance(id: Long, request: StockClearanceRequest): StockDocument {
+    fun updateStockClearance(id: UUID, request: StockClearanceRequest): StockDocument {
         val stockDocument = getById(id).apply {
             storageOutId = request.storageOutId
             deliveryPersonId = request.deliveryPersonId
@@ -103,7 +102,7 @@ class StockClearanceService(
         return stockDocument
     }
 
-    override fun getByIdDetail(id: Long): StockClearanceDetailResponse {
+    override fun getByIdDetail(id: UUID): StockClearanceDetailResponse {
         val rs = StockClearanceDetailResponse()
         val stockClearance = super.getByIdDetail(id)
         modelMapper.map(stockClearance, rs)
@@ -112,11 +111,11 @@ class StockClearanceService(
         return rs
     }
 
-    fun getStockDocDetailByPsdId(psdId: Long): List<StockClearanceItemProjection> {
+    fun getStockDocDetailByPsdId(psdId: UUID): List<StockClearanceItemProjection> {
         return stockDocumentDetailRepository.getStockClearanceItemByPsdId(psdId)
     }
 
-    fun getStockCouncilByPsdId(psdId: Long): List<StockCouncil> {
+    fun getStockCouncilByPsdId(psdId: UUID): List<StockCouncil> {
         return stockCouncilService.getAllByPsdId(psdId)
     }
 
@@ -129,7 +128,7 @@ class StockClearanceService(
     }
 
     private fun saveAllStockClearanceItems(
-        psdId: Long,
+        psdId: UUID,
         request: StockClearanceRequest
     ): List<StockDocumentDetail> {
         return request.items.map {

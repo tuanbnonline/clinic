@@ -2,24 +2,29 @@ package vn.vietlife.adminservice.business.category.dto
 
 import vn.vietlife.adminservice.business.category.entity.Category
 import vn.vietlife.adminservice.business.category.entity.Employee
+import java.util.*
 
 class BaseCategory(
-    val id: Long? = null,
+    val id: UUID? = null,
     val code: String? = null,
     val name: String? = null,
     val orderNum: Int? = null,
-    val parentId: Long? = null,
+    val parentId: UUID? = null,
 
-    val siteId: Long? = null,
+    val siteId: UUID? = null,
 
     //Category
-    val groupId: Long? = null,
+    val groupId: UUID? = null,
 
     //Service
-    val serviceGroupId: Long? = null,
+    val serviceGroupId: UUID? = null,
 
+    //Menu
     val icon: String? = null,
     val path: String? = null,
+    val treePath: String? = null,
+    val component: String? = null,
+    val menuGroupId: UUID? = null,
 ) {
     constructor(category: Category) : this(
         id = category.id,

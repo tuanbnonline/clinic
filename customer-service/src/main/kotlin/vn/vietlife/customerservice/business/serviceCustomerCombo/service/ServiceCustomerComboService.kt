@@ -21,6 +21,7 @@ import vn.vietlife.utils.feign.OutpatientClient
 import vn.vietlife.utils.feign.dto.request.CreatePatientDTO
 import vn.vietlife.utils.feign.dto.response.PatientResponseDTO
 import java.time.LocalDateTime
+import java.util.*
 
 @Service
 class ServiceCustomerComboService(
@@ -57,12 +58,12 @@ class ServiceCustomerComboService(
 
     }
 
-    fun getById(id: Long): ServiceComboCustomer {
+    fun getById(id: UUID): ServiceComboCustomer {
         return repository.findFirstByIdAndIsDeleted(id)
             ?: throw ServiceCustomerComboNotFoundException("notFound", "ServiceComboCustomer not found")
     }
 
-    fun getByIdDetail(id: Long): ServiceCustomerComboDTO {
+    fun getByIdDetail(id: UUID): ServiceCustomerComboDTO {
         return getById(id).run {
             val rs = modelMapper.map(this, ServiceCustomerComboDTO::class.java)
             rs.serviceComboDetails = emptyList()
@@ -100,7 +101,7 @@ class ServiceCustomerComboService(
 
     }
 
-    fun updateServiceCustomerCombo(id: Long, request: ServiceCustomerComboRequestDTO): ServiceComboCustomer {
+    fun updateServiceCustomerCombo(id: UUID, request: ServiceCustomerComboRequestDTO): ServiceComboCustomer {
         val now = LocalDateTime.now()
         return getById(id).let {
             val isActive =
@@ -134,14 +135,14 @@ class ServiceCustomerComboService(
         ).data
     }
 
-    fun deleteById(id: Long): ServiceComboCustomer {
+    fun deleteById(id: UUID): ServiceComboCustomer {
         return getById(id).apply {
             isDeleted = true
             repository.save(this)
         }
     }
 
-    fun saveComboServiceDetails(customerServiceComboId: Long, comboId: Long) {
+    fun saveComboServiceDetails(customerServiceComboId: UUID, comboId: UUID) {
         val response = adminClient.getServiceComboDetailByComboId(comboId)
         if (response.status == HttpStatus.OK.value()) {
             val details = response.data?.map {
@@ -157,13 +158,13 @@ class ServiceCustomerComboService(
         }
     }
 
-    fun updatePaymentStatus(id: Long, isPartially: Boolean) {
+    fun updatePaymentStatus(serviceComboCustomerId: UUID) {
         try {
-            val combo = getById(id)
-            combo.paymentStatus = if (!isPartially) PaymentStatus.PAID else PaymentStatus.PARTIALLY_PAID
+            val combo = getById(serviceComboCustomerId)
+            combo.paymentStatus = PaymentStatus.PAID
             repository.save(combo)
         } catch (ex: Exception) {
-            logger.error("Lỗi khi cập nhật trạng thái thanh toán cho combo có id $id: ${ex.message}")
+            logger.error("Lỗi khi cập nhật trạng thái thanh toán cho combo có id $serviceComboCustomerId: ${ex.message}")
             throw ex
         }
     }

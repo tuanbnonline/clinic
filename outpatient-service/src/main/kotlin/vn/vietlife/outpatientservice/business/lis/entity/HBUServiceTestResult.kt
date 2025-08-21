@@ -1,0 +1,26 @@
+package vn.vietlife.outpatientservice.business.lis.entity
+
+import jakarta.persistence.Entity
+import jakarta.persistence.Table
+import org.hibernate.annotations.SQLRestriction
+import java.util.*
+
+@Entity
+//@Immutable
+@Table(name = "service_test_result")
+@SQLRestriction("is_deleted = FALSE AND is_active = TRUE")
+class HBUServiceTestResult(
+
+    var parameterId: UUID? = null,
+
+    var typeData: String? = null,
+
+    var resultValue: String? = null,
+
+    var unit: String? = null,
+
+    var referenceRange: String? = null,
+
+    var abnormalFlag: String? = null,
+
+    ) : ServiceTestResult()

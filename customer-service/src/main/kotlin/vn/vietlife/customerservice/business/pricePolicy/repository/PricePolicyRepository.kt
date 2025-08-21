@@ -7,10 +7,11 @@ import org.springframework.data.jpa.repository.Query
 import vn.vietlife.customerservice.business.pricePolicy.dto.request.SearchPricePolicyRequest
 import vn.vietlife.customerservice.business.pricePolicy.dto.response.PricePolicyProjection
 import vn.vietlife.customerservice.business.pricePolicy.entity.PricePolicy
+import java.util.*
 
-interface PricePolicyRepository : JpaRepository<PricePolicy, Long> {
+interface PricePolicyRepository : JpaRepository<PricePolicy, UUID> {
     fun findByIdAndIsActiveAndIsDeleted(
-        id: Long,
+        id: UUID,
         isActive: Boolean = true,
         isDeleted: Boolean = false
     ): PricePolicy?
@@ -19,7 +20,7 @@ interface PricePolicyRepository : JpaRepository<PricePolicy, Long> {
         """
         select pp.*,s.name as sitename,registerType.name as registerTypeName,
             priceType.name as priceTypeName
-        from price_policy pp
+        from hms.price_policy pp
             left join system.sys_site s on pp.site_id = s.id and s.is_deleted = false and s.is_active = true
             left join system.sys_category registerType on pp.register_type_id = registerType.id and registerType.is_deleted = false and registerType.is_active = true
             left join system.sys_category priceType on pp.price_type_id = priceType.id and priceType.is_deleted = false and priceType.is_active = true

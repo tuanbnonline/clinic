@@ -7,6 +7,7 @@ import org.springframework.stereotype.Repository
 import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.response.DepartmentDTO
 import vn.vietlife.adminservice.business.category.entity.Department
+import java.util.*
 
 @Repository
 interface DepartmentRepository : ICategoryHasCodeRepository<Department> {
@@ -24,7 +25,7 @@ interface DepartmentRepository : ICategoryHasCodeRepository<Department> {
             left join Employee e on d.managerId = e.id and e.isActive = true and e.isDeleted = false
         where (coalesce(:#{#searchModel.name},null) is null or lower(d.name) like concat('%',lower(:#{#searchModel.name}),'%'))
         and (coalesce(:#{#searchModel.code},null) is null or lower(d.code) like concat('%',lower(:#{#searchModel.code}),'%'))
-        and d.isDeleted = false and d.isActive = true
+        and d.isDeleted = false
     """
     )
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<DepartmentDTO>
@@ -43,7 +44,7 @@ interface DepartmentRepository : ICategoryHasCodeRepository<Department> {
         where d.siteId = :siteId and d.isDeleted = false and d.isActive = true
     """
     )
-    fun findBySite(siteId: Long): List<DepartmentDTO>
+    fun findBySite(siteId: UUID): List<DepartmentDTO>
 
     @Query(
         """
@@ -59,5 +60,5 @@ interface DepartmentRepository : ICategoryHasCodeRepository<Department> {
         where d.parentId = :parentId and d.isDeleted = false and d.isActive = true
     """
     )
-    fun findByParent(parentId: Long): List<DepartmentDTO>
+    fun findByParent(parentId: UUID): List<DepartmentDTO>
 }

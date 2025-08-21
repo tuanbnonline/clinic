@@ -1,0 +1,13 @@
+package vn.vietlife.pharmaservice.business.pharma.dto.response.projection
+
+import java.util.*
+
+interface StorageStockQuantityProjection {
+    fun getPharmaId(): UUID?
+    fun getRemainQuantity(): Double?
+    fun getPharmaName(): String?
+    fun getPharmaCode(): String?
+    fun getActivePharmaIngredient(): String?
+    fun getPharmaUnitUseId(): UUID?
+    fun getPharmaUnitUseName(): String?
+}

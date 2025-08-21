@@ -62,6 +62,7 @@ tasks.withType<KotlinCompile> {
 tasks.withType<Test> {
     useJUnitPlatform()
 }
+
 tasks.withType<BootBuildImage> {
     imageName.set("vietlife/product/${project.name}:${project.version}")
 }

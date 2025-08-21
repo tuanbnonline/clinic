@@ -4,9 +4,10 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamNursingPrescriptionProjection
 import vn.vietlife.outpatientservice.business.examination.entity.ExamNursingPrescriptionEntity
+import java.util.*
 
-interface ExamNursingPrescriptionRepository : JpaRepository<ExamNursingPrescriptionEntity, Long> {
-    fun findByExamNursingDetailId(examNursingDetailId: Long): List<ExamNursingPrescriptionEntity>
+interface ExamNursingPrescriptionRepository : JpaRepository<ExamNursingPrescriptionEntity, UUID> {
+    fun findByExamNursingDetailId(examNursingDetailId: UUID): List<ExamNursingPrescriptionEntity>
 
     @Query(
         """
@@ -23,11 +24,11 @@ interface ExamNursingPrescriptionRepository : JpaRepository<ExamNursingPrescript
                enp.price_type   AS priceType,
                enp.price        AS price,
                enp.total        AS total
-        FROM hms.his_exam_nursing_prescription enp
+        FROM hms.exam_nursing_prescription enp
                  LEFT JOIN system.sys_pharma p ON enp.pharma_id = p.id AND p.is_deleted = false AND p.is_active = true
                  LEFT JOIN hms.storage_stock_quantity ssq ON enp.pharma_id = p.id AND p.is_deleted = false AND p.is_active = true
         WHERE enp.exam_nursing_detail_id = :examNursingDetailId
     """, nativeQuery = true
     )
-    fun findByExamNursingDetailIdWithPharma(examNursingDetailId: Long): List<ExamNursingPrescriptionProjection>
+    fun findByExamNursingDetailIdWithPharma(examNursingDetailId: UUID): List<ExamNursingPrescriptionProjection>
 }

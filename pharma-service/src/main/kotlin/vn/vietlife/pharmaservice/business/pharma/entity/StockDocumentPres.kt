@@ -1,17 +1,19 @@
 package vn.vietlife.pharmaservice.business.pharma.entity
 
 import jakarta.persistence.*
+import java.util.*
 
 @Entity
 @Table(name = "pharma_document_pres")
 class StockDocumentPres(
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    var id: Long? = null,
-    var psdId: Long? = null,
-    var prescriptionId: Long? = null,
-    var doctorId: Long? = null,
-    var registerId: Long? = null,
-    var patientId: Long? = null,
+    @GeneratedValue(strategy = GenerationType.UUID)
+    var id: UUID? = null,
+    var psdId: UUID? = null,
+    var prescriptionId: UUID? = null,
+    var doctorId: UUID? = null,
+    var registerId: UUID? = null,
+    var patientId: UUID? = null,
+    var examId: UUID? = null,
 ) {
 }

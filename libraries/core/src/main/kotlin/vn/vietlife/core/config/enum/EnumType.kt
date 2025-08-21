@@ -1,6 +1,9 @@
 package vn.vietlife.core.config.enum
 
 import org.hibernate.engine.spi.SharedSessionContractImplementor
+import vn.vietlife.core.constant.*
+import vn.vietlife.core.constant.outpatient.RegisterTypePolicy
+import vn.vietlife.core.constant.pharma.*
 import vn.vietlife.core.constant.user.Platform
 import vn.vietlife.core.constant.user.UserLocale
 import vn.vietlife.core.constant.user.UserStatus
@@ -18,7 +21,7 @@ class UserLocaleEnumType : PostgreSQLEnumType<UserLocale>(UserLocale::class) {
         rs: ResultSet,
         position: Int,
         session: SharedSessionContractImplementor,
-        owner: Any?
+        owner: Any?,
     ): UserLocale? {
         val dbValue = rs.getString(position)
         return if (rs.wasNull() || dbValue == null) null else UserLocale.fromValue(dbValue)
@@ -28,7 +31,7 @@ class UserLocaleEnumType : PostgreSQLEnumType<UserLocale>(UserLocale::class) {
         st: PreparedStatement,
         value: UserLocale?,
         index: Int,
-        session: SharedSessionContractImplementor
+        session: SharedSessionContractImplementor,
     ) {
         if (value == null) {
             st.setNull(index, Types.OTHER)
@@ -39,3 +42,29 @@ class UserLocaleEnumType : PostgreSQLEnumType<UserLocale>(UserLocale::class) {
 }
 
 class PlatformEnumType : PostgreSQLEnumType<Platform>(Platform::class)
+
+class DepartmentStorageEnumType : PostgreSQLEnumType<DepartmentStorageType>(DepartmentStorageType::class)
+
+class WarehousePharmaEnumType : PostgreSQLEnumType<WarehouseType>(WarehouseType::class)
+class ExamPrescriptionStatusEnumType : PostgreSQLEnumType<ExamPrescriptionStatus>(ExamPrescriptionStatus::class)
+class ExamPrescriptionTypeEnumType : PostgreSQLEnumType<ExamPrescriptionType>(ExamPrescriptionType::class)
+class ExamNursingStatusEnumType : PostgreSQLEnumType<ExamNursingStatus>(ExamNursingStatus::class)
+
+class ForecastTypeEnumType : PostgreSQLEnumType<ForecastType>(ForecastType::class)
+class StockForecastingTotalTypeEnumType :
+    PostgreSQLEnumType<StockForecastingTotalType>(StockForecastingTotalType::class)
+
+class StockForecastingTotalStatusEnumType :
+    PostgreSQLEnumType<StockForecastingTotalStatus>(StockForecastingTotalStatus::class)
+
+class PharmaTransactionLogTypeEnumType :
+    PostgreSQLEnumType<PharmaTransactionLogType>(PharmaTransactionLogType::class)
+
+class StockDocumentStatusEnumType :
+    PostgreSQLEnumType<StockDocumentStatus>(StockDocumentStatus::class)
+
+class StorageExportStatusEnumType :
+    PostgreSQLEnumType<StorageExportStatus>(StorageExportStatus::class)
+
+class RegisterTypePolicyEnumType :
+    PostgreSQLEnumType<RegisterTypePolicy>(RegisterTypePolicy::class)

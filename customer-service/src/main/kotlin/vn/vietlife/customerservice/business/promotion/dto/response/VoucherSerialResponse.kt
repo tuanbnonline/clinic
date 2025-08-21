@@ -4,17 +4,18 @@ import vn.vietlife.customerservice.business.promotion.entity.Voucher
 import vn.vietlife.customerservice.business.promotion.entity.VoucherSerial
 import java.io.Serializable
 import java.time.LocalDateTime
+import java.util.*
 
 /**
  * DTO for {@link vn.vietlife.customerservice.business.promotion.entity.VoucherSerial}
  */
 data class VoucherSerialResponse(
-    var id: Long? = null,
-    var voucherId: Long? = null,
+    var id: UUID? = null,
+    var voucherId: UUID? = null,
     var serial: String? = null,
     var used: Boolean? = false,
-    var customerId: Long? = null,
-    var refDoc: Long? = null,
+    var customerId: UUID? = null,
+    var refDoc: UUID? = null,
     var date: LocalDateTime? = null,
     var docNum: String? = null,
     var issuedDate: LocalDateTime? = null,

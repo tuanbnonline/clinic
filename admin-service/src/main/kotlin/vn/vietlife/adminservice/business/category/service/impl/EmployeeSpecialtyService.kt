@@ -6,6 +6,7 @@ import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.entity.EmployeeSpecialty
 import vn.vietlife.adminservice.business.category.repository.EmployeeSpecialtyRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
+import java.util.*
 
 @Service
 class EmployeeSpecialtyService(
@@ -19,7 +20,7 @@ class EmployeeSpecialtyService(
         return true
     }
 
-    override fun validateUpdate(id: Long, entity: EmployeeSpecialty): Boolean {
+    override fun validateUpdate(id: UUID, entity: EmployeeSpecialty): Boolean {
         return true
     }
 }

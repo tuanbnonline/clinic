@@ -22,6 +22,7 @@ import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentDetailR
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentRepository
 import vn.vietlife.utils.feign.OutpatientClient
 import java.time.LocalDate
+import java.util.*
 import kotlin.random.Random
 import kotlin.random.nextUInt
 
@@ -39,8 +40,6 @@ class StockIssueService(
     private val stockQuantityService: StorageStockQuantityService
 ) : StockDocumentService(
     i18n = i18n,
-    stockDocumentPatientService = stockDocumentPatientService,
-    bookingDetailService = bookingDetailService,
     modelMapper = modelMapper,
     outpatientClient = outpatientClient,
     stockDocumentRepository = stockDocumentRepository
@@ -68,7 +67,7 @@ class StockIssueService(
         return stockDocument
     }
 
-    fun updateStockIssue(id: Long, request: StockIssueRequest): StockDocument {
+    fun updateStockIssue(id: UUID, request: StockIssueRequest): StockDocument {
         val stockDocument = getById(id).apply {
             date = request.date
             purposeId = request.purposeId
@@ -82,7 +81,7 @@ class StockIssueService(
         return stockDocument
     }
 
-    override fun getByIdDetail(id: Long): StockIssueDetailResponse {
+    override fun getByIdDetail(id: UUID): StockIssueDetailResponse {
         val rs = StockIssueDetailResponse()
         val stockIssue = super.getByIdDetail(id)
         modelMapper.map(stockIssue, rs)
@@ -91,7 +90,7 @@ class StockIssueService(
         return rs
     }
 
-    fun getStockDocDetailByPsdId(psdId: Long): List<StockIssueDetailItemProjection> {
+    fun getStockDocDetailByPsdId(psdId: UUID): List<StockIssueDetailItemProjection> {
         return stockDocumentDetailRepository.getStockIssueDetailItemByPsdId(psdId)
     }
 
@@ -105,7 +104,7 @@ class StockIssueService(
     }
 
     //Lưu vào booking
-    private fun saveAllStockIssueItems(psdId: Long, request: StockIssueRequest) {
+    private fun saveAllStockIssueItems(psdId: UUID, request: StockIssueRequest) {
         return request.stockIssueDetails.map {
             val detail = modelMapper.map(it, StockDocumentDetail::class.java).apply {
                 this.psdId = psdId
@@ -114,7 +113,7 @@ class StockIssueService(
             storageStockBookingService.bookingPharma(
                 pharmaId = it.pharmaId!!,
                 storageId = request.storageOutId!!,
-                quantity = it.requestQuantity!!
+                quantity = it.requestQuantity!!.toDouble()
             )
             detail
         }.run {
@@ -135,7 +134,7 @@ class StockIssueService(
         )
     }
 
-    fun getDistributedPharma(stockRequestId: Long): StockIssueDistributedPharmaResponse {
+    fun getDistributedPharma(stockRequestId: UUID): StockIssueDistributedPharmaResponse {
         val rs = StockIssueDistributedPharmaResponse()
         val stockIssue = getByIdDetail(stockRequestId)
         modelMapper.map(stockIssue, rs)

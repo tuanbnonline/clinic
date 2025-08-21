@@ -2,12 +2,13 @@ package vn.vietlife.adminservice.business.category.dto.request
 
 import org.jetbrains.annotations.NotNull
 import java.math.BigDecimal
+import java.util.*
 
 data class ServicePriceDetailRequestV2(
     @field:NotNull
-    var cspId: Long,
+    var cspId: UUID,
     var version: Long? = null,
     @field:NotNull
-    var siteId: Long,
-    var mapServiceIdPrice: MutableMap<Long, BigDecimal>? = null,
+    var siteId: UUID,
+    var mapServiceIdPrice: MutableMap<UUID, BigDecimal>? = null,
 )

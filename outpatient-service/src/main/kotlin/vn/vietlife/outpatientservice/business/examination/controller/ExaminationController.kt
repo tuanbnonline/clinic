@@ -1,15 +1,30 @@
 package vn.vietlife.outpatientservice.business.examination.controller
 
+import org.springframework.data.domain.Pageable
 import org.springframework.http.HttpStatus
-import org.springframework.web.bind.annotation.*
+import org.springframework.web.bind.annotation.DeleteMapping
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.outpatientservice.business.examination.dto.request.AdditionalSpecialtyRequest
 import vn.vietlife.outpatientservice.business.examination.dto.request.ExamConclusionRequest
+import vn.vietlife.outpatientservice.business.examination.dto.request.ExamPrescriptionConsumableRequest
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamNursingResponse
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamOverviewResponse
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamSurveyDTO
 import vn.vietlife.outpatientservice.business.examination.entity.ExamProtocolDetail
 import vn.vietlife.outpatientservice.business.examination.entity.ExamProtocolGuideline
-import vn.vietlife.outpatientservice.business.examination.service.*
+import vn.vietlife.outpatientservice.business.examination.service.ExamConclusionService
+import vn.vietlife.outpatientservice.business.examination.service.ExamConsumableService
+import vn.vietlife.outpatientservice.business.examination.service.ExamNursingService
+import vn.vietlife.outpatientservice.business.examination.service.ExamOverviewService
+import vn.vietlife.outpatientservice.business.examination.service.ExamProtocolGuidelineService
+import vn.vietlife.outpatientservice.business.examination.service.ExamProtocolService
+import vn.vietlife.outpatientservice.business.examination.service.ExamService
+import vn.vietlife.outpatientservice.business.examination.service.ExaminationService
 import vn.vietlife.outpatientservice.business.register.dto.request.PrescribedService
 import vn.vietlife.outpatientservice.business.register.service.RegisterOrderService
 import vn.vietlife.outpatientservice.business.register.service.RegisterService
@@ -17,6 +32,8 @@ import vn.vietlife.outpatientservice.business.register.service.RegisterServiceSe
 import vn.vietlife.utils.feign.AdminClient
 import vn.vietlife.utils.payload.BaseResponse
 import vn.vietlife.utils.payload.FeignResponse
+import vn.vietlife.utils.string.toUuidOrNull
+import java.util.*
 
 @RestController
 @RequestMapping("/api/v1/examination")
@@ -26,6 +43,7 @@ class ExaminationController(
     private val examService: ExamService,
     private val examOverviewService: ExamOverviewService,
     private val examConclusionService: ExamConclusionService,
+    private val examConsumableService: ExamConsumableService,
     private val examProtocolService: ExamProtocolService,
     private val examNursingService: ExamNursingService,
     private val adminClient: AdminClient,
@@ -41,7 +59,7 @@ class ExaminationController(
     fun getByCode(registerCode: String) = BaseResponse(registerService.findOutpatientVisitByCode(registerCode))
 
     @PostMapping("/{examId}/survey")
-    fun saveSurvey(@PathVariable examId: Long, @RequestBody examSurvey: ExamSurveyDTO): FeignResponse<Nothing> {
+    fun saveSurvey(@PathVariable examId: UUID, @RequestBody examSurvey: ExamSurveyDTO): FeignResponse<Nothing> {
         val examSurveyResponse = adminClient.saveExamSurveyResponse(
             examSurvey.surveyResponseId,
             mapOf(
@@ -63,94 +81,109 @@ class ExaminationController(
     }
 
     @GetMapping("/{examId}/survey")
-    fun getSurvey(@PathVariable examId: Long, registerId: Long, patientId: Long) =
+    fun getSurvey(@PathVariable examId: UUID, registerId: UUID, patientId: UUID) =
         adminClient.getSurveyByRegisterExamPatient(registerId, examId, patientId)
 
     @GetMapping("/{examId}/overview")
-    fun getOverview(@PathVariable examId: Long) = BaseResponse(examOverviewService.findByExam(examId))
+    fun getOverview(@PathVariable examId: UUID) = BaseResponse(examOverviewService.findByExam(examId))
 
     @PostMapping("/{examId}/overview")
-    fun saveOverview(@PathVariable examId: Long, @RequestBody examOverview: ExamOverviewResponse) =
+    fun saveOverview(@PathVariable examId: UUID, @RequestBody examOverview: ExamOverviewResponse) =
         BaseResponse(examOverviewService.saveOverview(examId, examOverview))
 
     @GetMapping("/{examId}/conclusion")
-    fun getConclusion(@PathVariable examId: Long) = BaseResponse(examConclusionService.findByExam(examId))
+    fun getConclusion(@PathVariable examId: UUID) = BaseResponse(examConclusionService.findByExam(examId))
 
     @PostMapping("/{examId}/conclusion")
     fun saveConclusion(
-        @PathVariable examId: Long,
+        @PathVariable examId: UUID,
         @RequestBody examConclusionRequest: ExamConclusionRequest
     ) = BaseResponse(examConclusionService.saveConclusion(examId, examConclusionRequest))
 
+    @GetMapping("/{examId}/consumables")
+    fun getConsumables(@PathVariable examId: UUID, pageable: Pageable) =
+        BaseResponse(examConsumableService.findByExam(examId, pageable))
+
+    @PostMapping("/{examId}/consumables")
+    fun saveConsumable(
+        @PathVariable examId: UUID,
+        @RequestBody examConsumableRequest: List<ExamPrescriptionConsumableRequest>
+    ) = BaseResponse(examConsumableService.saveExamPrescriptionConsumable(examId, examConsumableRequest))
+
+    @DeleteMapping("/{examId}/consumables/{consumableDetailId}")
+    fun deleteConsumable(
+        @PathVariable examId: UUID, @PathVariable consumableDetailId: UUID,
+    ) = BaseResponse(examConsumableService.deleteExamPrescriptionConsumable(examId, consumableDetailId))
+
     @GetMapping("/{examId}/protocol/{protocolId}")
-    fun getProtocolDetail(@PathVariable examId: Long, @PathVariable protocolId: Long) =
+    fun getProtocolDetail(@PathVariable examId: UUID, @PathVariable protocolId: UUID) =
         BaseResponse(examProtocolService.getExamProtocolDetails(examId, protocolId))
 
     @PostMapping("/{examId}/protocol/{protocolId}")
     fun saveProtocolDetail(
-        @PathVariable examId: Long,
-        @PathVariable protocolId: Long,
+        @PathVariable examId: UUID,
+        @PathVariable protocolId: UUID,
         @RequestBody examProtocolDetails: List<ExamProtocolDetail>
     ) = BaseResponse(examProtocolService.saveExamProtocolDetails(examId, protocolId, examProtocolDetails))
 
     @GetMapping("/{examId}/guideline/{protocolId}")
-    fun getProtocolGuideline(@PathVariable examId: Long, @PathVariable protocolId: Long) =
+    fun getProtocolGuideline(@PathVariable examId: UUID, @PathVariable protocolId: UUID) =
         BaseResponse(examProtocolGuidelineService.getExamProtocolGuideline(examId, protocolId))
 
     @PostMapping("/{examId}/guideline/{protocolId}")
     fun saveProtocolGuideline(
-        @PathVariable examId: Long,
-        @PathVariable protocolId: Long,
+        @PathVariable examId: UUID,
+        @PathVariable protocolId: UUID,
         @RequestBody examProtocolGuideline: ExamProtocolGuideline
     ) = BaseResponse(examProtocolGuidelineService.saveExamProtocolGuideline(examId, protocolId, examProtocolGuideline))
 
     @PostMapping("/{examId}/prescribed")
     fun savePrescribedServices(
-        registerId: Long,
-        @PathVariable examId: Long,
+        registerId: UUID,
+        @PathVariable examId: UUID,
         @RequestBody prescribedServices: List<PrescribedService>
     ) = BaseResponse(registerServiceService.savePrescribedServices(registerId, examId, prescribedServices))
 
     @GetMapping("/{examId}/prescribed")
-    fun getPrescribedServices(registerId: Long, @PathVariable examId: Long) =
+    fun getPrescribedServices(registerId: UUID, @PathVariable examId: UUID) =
         BaseResponse(registerServiceService.getPrescribedServices(registerId, examId))
 
     @GetMapping("/{examId}/nursing")
-    fun getNursing(@PathVariable examId: Long) = BaseResponse(examNursingService.getNursing(examId))
+    fun getNursing(@PathVariable examId: UUID) = BaseResponse(examNursingService.getExamNursing(examId))
 
     @PostMapping("/{examId}/nursing")
     fun saveNursing(
-        @PathVariable examId: Long,
-        registerId: Long,
+        @PathVariable examId: UUID,
+        registerId: UUID,
         @RequestBody examNursingResponse: ExamNursingResponse
     ) = BaseResponse(examNursingService.saveNursing(registerId, examId, examNursingResponse))
 
     @GetMapping("/{registerId}/register-orders-histories")
-    fun getRegisterOrders(@PathVariable registerId: Long) =
+    fun getRegisterOrders(@PathVariable registerId: UUID) =
         BaseResponse(registerOrderService.getRegisterOrderHistories(registerId))
 
     @GetMapping("/{patientId}/medicine-histories")
-    fun getPrescriptionHistories(@PathVariable patientId: Long) =
+    fun getPrescriptionHistories(@PathVariable patientId: UUID) =
         BaseResponse(examinationService.getPrescriptionHistories(patientId))
 
     @GetMapping("/{registerId}/fee-histories")
-    fun getFeeHistories(@PathVariable registerId: Long) =
+    fun getFeeHistories(@PathVariable registerId: UUID) =
         BaseResponse(registerService.getFeeHistories(registerId))
 
     @GetMapping("/{patientId}/exam-histories")
-    fun getExamHistories(@PathVariable patientId: Long) =
+    fun getExamHistories(@PathVariable patientId: UUID) =
         BaseResponse(examService.getExamHistories(patientId))
 
     @PostMapping("/{registerId}/additional-specialities/{examId}")
     fun saveAdditionalSpecialties(
-        @PathVariable registerId: Long,
-        @PathVariable examId: Long,
+        @PathVariable registerId: UUID,
+        @PathVariable examId: UUID,
         @RequestBody additionalSpecialty: List<AdditionalSpecialtyRequest>
     ) = BaseResponse(examinationService.saveAdditionalSpecialties(registerId, examId, additionalSpecialty))
 
     @PostMapping("/{examId}/switch-department")
     fun switchDepartment(
-        @PathVariable examId: Long,
+        @PathVariable examId: UUID,
         @RequestBody department: Map<String, Any>
-    ) = BaseResponse(examService.switchExamDepartment(examId, (department["departmentId"] as? Number)?.toLong()!!))
+    ) = BaseResponse(examService.switchExamDepartment(examId, (department["departmentId"] as? String)?.toUuidOrNull()!!))
 }

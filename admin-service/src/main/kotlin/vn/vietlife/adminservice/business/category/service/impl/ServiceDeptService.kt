@@ -7,6 +7,7 @@ import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.entity.ServiceDept
 import vn.vietlife.adminservice.business.category.repository.ServiceDeptRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
+import java.util.*
 
 @Service
 class ServiceDeptService(
@@ -19,12 +20,12 @@ class ServiceDeptService(
 
     fun findAllDeletedFalse() = serviceDeptRepository.findAllByDeletedFalse()
 
-    fun deleteByDept(deptId: Long) = serviceDeptRepository.deleteAllByDeptId(deptId)
+    fun deleteByDept(deptId: UUID) = serviceDeptRepository.deleteAllByDeptId(deptId)
 
     fun saveServiceDepts(serviceDepts: List<ServiceDept>) = serviceDeptRepository.saveAll(serviceDepts)
 
     @Transactional
-    fun save(deptId: Long, serviceDepts: List<ServiceDept>): MutableList<ServiceDept> {
+    fun save(deptId: UUID, serviceDepts: List<ServiceDept>): MutableList<ServiceDept> {
         deleteByDept(deptId)
         return saveServiceDepts(serviceDepts)
     }

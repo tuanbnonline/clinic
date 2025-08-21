@@ -1,0 +1,45 @@
+server:
+  forward-headers-strategy: framework
+  port: 7900
+
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:6543/vld_smart_his
+    username: postgres
+    password: vld_psql_admin
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximumPoolSize: 1
+      connectionTimeout: 30000
+      idleTimeout: 600000
+      maxLifetime: 1800000
+  jpa:
+    hibernate:
+      ddl-auto: update
+      naming:
+        implicit-strategy: org.springframework.boot.orm.jpa.hibernate.SpringImplicitNamingStrategy
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        default_schema: system
+  sql:
+    init:
+      mode: always
+
+eureka:
+  client:
+    serviceUrl:
+      defaultZone: http://localhost:7761/eureka
+
+jwt:
+  secret: "R2nhuqNpIG3DoyByYSBsw6BtIGfDrD8gVMOyIG3DsiDEkeG6v24gduG6rXkgYWs/"
+  expirationMilliseconds: 288000000000
+  refreshExpirationMilliseconds: 864000000
+
+springdoc:
+  api-docs:
+    enabled: true
+    path: /v1/api-docs
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html

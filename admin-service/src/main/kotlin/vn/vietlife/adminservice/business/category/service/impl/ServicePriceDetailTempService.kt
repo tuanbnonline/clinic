@@ -16,6 +16,7 @@ import vn.vietlife.adminservice.business.category.repository.ServicePriceDetailR
 import vn.vietlife.adminservice.business.category.repository.ServicePriceDetailTempRepository
 import vn.vietlife.adminservice.business.category.repository.ServicePriceHistoryRepository
 import vn.vietlife.adminservice.business.category.repository.ServicePriceRepository
+import vn.vietlife.utils.RequestUtils
 
 @Service
 @Transactional
@@ -24,6 +25,7 @@ class ServicePriceDetailTempService(
     private val detailRepository: ServicePriceDetailRepository,
     private val historyRepository: ServicePriceHistoryRepository,
     private val servicePriceRepository: ServicePriceRepository,
+    private val requestUtils: RequestUtils,
 ) {
     fun save(dto: ServicePriceDetailRequestDTO): MutableList<ServicePriceDetailTemp> {
         //Xoa het data ma co cspId = cai dang cap nhat
@@ -34,24 +36,49 @@ class ServicePriceDetailTempService(
         return tempRepository.saveAll(listDetail)
     }
 
-    fun saveV2(dto: ServicePriceDetailRequestV2): MutableList<ServicePriceDetailTemp> {
+    fun saveV2(dto: ServicePriceDetailRequestV2): List<ServicePriceDetailTemp>? {
         val csp = servicePriceRepository.findById(dto.cspId)
             .orElseThrow { ServicePriceNotFoundException("notFound", "Service price not found") }
-        //Xoa het data ma co cspId = cai dang cap nhat
-        tempRepository.deleteAllByCspId(dto.cspId)
+//        //Xoa het data ma co cspId = cai dang cap nhat
+//        tempRepository.deleteAllByCspId(dto.cspId)
+
+
+        //Copy bang gia hien tai vao temp neu nhu chua ton tai cspId, de lay nhung gia tu cac bang gia truoc da dc phe duyet
+        if (tempRepository.existsByCspId(csp.id!!)) {
+            val priceDetails = detailRepository.findAllBySiteIdAndTypePriceId(
+                siteId = csp.siteId!!,
+                typePriceId = csp.priceType!!
+            )
+            tempRepository.saveAll(priceDetails.map {
+                ServicePriceDetailTemp(
+                    serviceId = it.serviceId,
+                    price = it.price,
+                    typePriceId = csp.priceType,
+                    cspId = dto.cspId,
+                    siteId = requestUtils.getSiteId(),
+                    version = (dto.version ?: 0) + 1
+                )
+            })
+        }
+
 
         //Chi luu data vao bang tam
-        val listDetail = dto.mapServiceIdPrice?.map {
-            ServicePriceDetailTemp(
+        return dto.mapServiceIdPrice?.map {
+            val detail = tempRepository.findByCspIdAndServiceId(
+                dto.cspId, it.key
+            )?.apply {
+                price = it.value
+                version = (dto.version ?: 0) + 1
+            } ?: ServicePriceDetailTemp(
                 serviceId = it.key,
                 price = it.value,
                 typePriceId = csp.priceType,
                 cspId = dto.cspId,
-                siteId = dto.siteId,
+                siteId = requestUtils.getSiteId(),
                 version = (dto.version ?: 0) + 1
             )
-        } ?: emptyList()
-        return tempRepository.saveAll(listDetail)
+            tempRepository.save(detail)
+        }
     }
 
     fun transferToDetailAndHistory(csp: ServicePrice) {
@@ -73,14 +100,14 @@ class ServicePriceDetailTempService(
 
     fun searchFull(
         request: SearchServicePriceDetailRequestDTO,
-        pageable: Pageable
+        pageable: Pageable,
     ): Page<ServicePriceDetailTempFullDTO> {
         return tempRepository.searchFull(request, pageable)
     }
 
     fun searchFullV2(
         request: SearchServicePriceDetailRequestDTO,
-        pageable: Pageable
+        pageable: Pageable,
     ): Page<ServicePriceDetailTempFullProjection> {
         return tempRepository.searchFullV2(request, pageable)
     }

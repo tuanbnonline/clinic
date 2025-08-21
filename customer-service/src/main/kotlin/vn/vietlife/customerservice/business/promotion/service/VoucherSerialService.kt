@@ -11,6 +11,7 @@ import vn.vietlife.customerservice.business.promotion.dto.response.VoucherSerial
 import vn.vietlife.customerservice.business.promotion.entity.Voucher
 import vn.vietlife.customerservice.business.promotion.entity.VoucherPublish
 import vn.vietlife.customerservice.business.promotion.entity.VoucherSerial
+import vn.vietlife.customerservice.business.promotion.entity.VoucherSerialStatus
 import vn.vietlife.customerservice.business.promotion.repository.VoucherSerialRepository
 import java.time.LocalDate
 import java.util.*
@@ -27,24 +28,9 @@ class VoucherSerialService(
         return repository.save(entity)
     }
 
-    fun saveWithVoucherId(entity: VoucherSerial, voucherId: Long): VoucherSerial {
+    fun saveWithVoucherId(entity: VoucherSerial, voucherId: UUID): VoucherSerial {
         return repository.save(entity.apply { this.voucherId = voucherId })
     }
-
-//    fun createByVoucher(request: VoucherPublishRequest, voucher: Voucher): List<VoucherSerial> {
-//        val rs = mutableListOf<VoucherSerial>()
-//        repeat(request.quantity) {
-//            rs.add(
-//                save(
-//                    VoucherSerial(
-//                        voucherId = voucher.id,
-//                        serial = generateSerial(voucher, it),
-//                    ),
-//                )
-//            )
-//        }
-//        return rs
-//    }
 
     private fun generateSerial(): String {
         val uuid = UUID.randomUUID().toString()
@@ -80,11 +66,21 @@ class VoucherSerialService(
                         used = false,
                         validFrom = validForm,
                         validTo = validTo,
+                        status = VoucherSerialStatus.NEW
                     ),
                 )
             )
         }
         return rs
+    }
+
+    fun cancelSerialByVoucherId(voucherId: UUID) {
+        repository.findAllByVoucherIdAndUsed(voucherId, false).map {
+            it.status = VoucherSerialStatus.CANCELED
+            it
+        }.run {
+            voucherSerialRepository.saveAll(this)
+        }
     }
 
 }

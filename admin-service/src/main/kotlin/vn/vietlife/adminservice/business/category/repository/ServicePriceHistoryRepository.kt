@@ -11,9 +11,10 @@ import vn.vietlife.adminservice.business.category.dto.response.ServicePriceHisto
 import vn.vietlife.adminservice.business.category.dto.response.ServicePriceHistoryFullDTO
 import vn.vietlife.adminservice.business.category.dto.response.ServicePriceHistoryProjection
 import vn.vietlife.adminservice.business.category.entity.ServicePriceHistory
+import java.util.*
 
 @Repository
-interface ServicePriceHistoryRepository : JpaRepository<ServicePriceHistory, String> {
+interface ServicePriceHistoryRepository : JpaRepository<ServicePriceHistory, UUID> {
 
     @Query(
         """
@@ -42,19 +43,19 @@ interface ServicePriceHistoryRepository : JpaRepository<ServicePriceHistory, Str
            priceType.id as typePriceId,
            priceType.name as typePriceName,
            sph.price as price
-        from sys_service sv
-        join sys_service_group sg 
+        from system.sys_service sv
+        join system.sys_service_group sg 
             on sv.service_group_id = sg.id 
             and sg.is_deleted = false 
             and sg.is_active = true 
             and (coalesce(:#{#searchModel.serviceGroupId},null) is null or sg.id = :#{#searchModel.serviceGroupId})
-        join sys_category priceType on true
-        join sys_group_category gc on priceType.group_id = gc.id and gc.code = 'PRICE_TYPE'
+        join system.sys_category priceType on true
+        join system.sys_group_category gc on priceType.group_id = gc.id and gc.code = 'PRICE_TYPE'
         left join sys_service_price_history sph 
             on sph.service_id = sv.id 
             and sph.type_price_id = priceType.id
             and (coalesce(:#{#searchModel.cspId},null) is null or sph.csp_id = :#{#searchModel.cspId})
-        left join sys_category unit on sv.unit = unit.id and unit.is_active = true and unit.is_deleted = false
+        left join system.sys_category unit on sv.unit = unit.id and unit.is_active = true and unit.is_deleted = false
     """, nativeQuery = true
     )
     fun searchFull(
@@ -75,20 +76,20 @@ interface ServicePriceHistoryRepository : JpaRepository<ServicePriceHistory, Str
        priceType.name as typePriceName,
        sph.price      as price,
        sspd.price      as currPrice
-        from sys_service sv
-             left join sys_service_group sg
+        from system.sys_service sv
+             left join system.sys_service_group sg
                        on sv.service_group_id = sg.id
                            and sg.is_deleted = false
                            and sg.is_active = true
-             join sys_category priceType on true
-             join sys_service_price ssp on ssp.price_type = priceType.id and ssp.id = :#{#searchModel.cspId}
-             left join sys_service_price_history sph
+             join system.sys_category priceType on true
+             join system.sys_service_price ssp on ssp.price_type = priceType.id and ssp.id = :#{#searchModel.cspId}
+             left join system.sys_service_price_history sph
                        on sph.service_id = sv.id
                        and sph.type_price_id = priceType.id
                        and sph.csp_id = ssp.id
-             left join sys_service_price_detail sspd
+             left join system.sys_service_price_detail sspd
                        on sspd.service_id = sv.id and sspd.type_price_id = priceType.id and sspd.site_id = ssp.site_id
-             left join sys_category unit on sv.unit = unit.id and unit.is_active = true and unit.is_deleted = false
+             left join system.sys_category unit on sv.unit = unit.id and unit.is_active = true and unit.is_deleted = false
         where (coalesce(:#{#searchModel.serviceGroupId}, null) is null or sg.id = :#{#searchModel.serviceGroupId})
     """, nativeQuery = true
     )

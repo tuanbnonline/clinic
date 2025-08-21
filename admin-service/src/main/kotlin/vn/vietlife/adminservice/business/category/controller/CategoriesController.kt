@@ -1,11 +1,19 @@
 package vn.vietlife.adminservice.business.category.controller
 
 import org.springframework.data.domain.Pageable
-import org.springframework.web.bind.annotation.*
+import org.springframework.web.bind.annotation.DeleteMapping
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.PutMapping
+import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.service.ACategoryServiceFactory
 import vn.vietlife.utils.payload.BaseResponse
+import java.util.*
 
 @RestController
 @RequestMapping("/api/v1/common/category/{categoryName}")
@@ -33,12 +41,12 @@ class CategoriesController(
     }
 
     @GetMapping("/{id}")
-    fun getById(@PathVariable categoryName: CategoryType, @PathVariable id: Long): BaseResponse {
+    fun getById(@PathVariable categoryName: CategoryType, @PathVariable id: UUID): BaseResponse {
         return BaseResponse(factory.getService(categoryName).findById(id))
     }
 
     @GetMapping("/category-code/{code}")
-    fun getById(@PathVariable categoryName: CategoryType, @PathVariable code: String): BaseResponse {
+    fun getByCode(@PathVariable categoryName: CategoryType, @PathVariable code: String): BaseResponse {
         return BaseResponse(factory.getService(categoryName).findByCode(code))
     }
 
@@ -53,7 +61,7 @@ class CategoriesController(
     @PutMapping("/{id}")
     fun update(
         @PathVariable categoryName: CategoryType,
-        @PathVariable id: Long,
+        @PathVariable id: UUID,
         @RequestBody categoryDTO: Map<String, Any>
     ): BaseResponse {
         return BaseResponse(
@@ -63,7 +71,7 @@ class CategoriesController(
     }
 
     @DeleteMapping("/{id}")
-    fun delete(@PathVariable categoryName: CategoryType, @PathVariable id: Long): BaseResponse {
+    fun delete(@PathVariable categoryName: CategoryType, @PathVariable id: UUID): BaseResponse {
         return BaseResponse(factory.getService(categoryName).deleteById(id))
     }
 }

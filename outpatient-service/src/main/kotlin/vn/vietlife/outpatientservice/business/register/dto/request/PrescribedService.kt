@@ -1,24 +1,27 @@
 package vn.vietlife.outpatientservice.business.register.dto.request
 
+import java.util.*
+
 class PrescribedService(
-    var siteId: Long? = null,
-    var regNum: String = "",
-    var patientId: Long = 0,
-    var registerId: Long = 0,
-    var examId: Long = 0,
-    var serviceTypeId: Long = 0,
-    var serviceId: Long = 0,
-    var typePriceId: Long = 0,
+    var siteId: UUID? = null,
+    var regNum: String? = null,
+    var patientId: UUID? = null,
+    var registerId: UUID? = null,
+    var examId: UUID? = null,
+    var serviceTypeId: UUID? = null,
+    var serviceGroupId: UUID? = null,
+    var serviceId: UUID? = null,
+    var typePriceId: UUID? = null,
     var price: Double? = null,
     var quantity: Int? = null,
     var cost: Double? = null,
     var isCombo: Boolean? = null,
-    var comboId: Long? = null,
-    var deptOrder: Long? = null,
-    var userOrder: Long? = null,
-    var areaId: Long? = null,
-    var deptService: Long? = null,
-    var userService: Long? = null,
-    var feeId: Long? = null,
+    var comboId: UUID? = null,
+    var deptOrder: UUID? = null,
+    var userOrder: UUID? = null,
+    var areaId: UUID? = null,
+    var deptService: UUID? = null,
+    var userService: UUID? = null,
+    var feeId: UUID? = null,
 ) {
 }

@@ -7,6 +7,7 @@ import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.request.ServicePriceRequestDTO
 import vn.vietlife.adminservice.business.category.service.impl.ServicePriceService
 import vn.vietlife.utils.payload.BaseResponse
+import java.util.*
 
 @RestController
 @RequestMapping("/api/v1/service-price")
@@ -20,7 +21,7 @@ class ServicePriceController(
 
     @PutMapping("/{id}")
     fun updateServicePrice(
-        @PathVariable id: Long,
+        @PathVariable id: UUID,
         @Validated @ModelAttribute servicePrice: ServicePriceRequestDTO,
     ): BaseResponse {
         return BaseResponse(servicePriceService.update(id, servicePrice))
@@ -28,13 +29,13 @@ class ServicePriceController(
 
     @DeleteMapping("/{id}")
     fun deleteServicePrice(
-        @PathVariable id: Long,
+        @PathVariable id: UUID,
     ): BaseResponse {
         return BaseResponse(servicePriceService.delete(id))
     }
 
     @GetMapping("/{id}")
-    fun getServicePrice(@PathVariable id: Long): BaseResponse {
+    fun getServicePrice(@PathVariable id: UUID): BaseResponse {
         return BaseResponse(servicePriceService.findByIdDetail(id))
     }
 
@@ -44,8 +45,14 @@ class ServicePriceController(
     }
 
     @PostMapping("/{id}/approve")
-    fun approveServicePrice(@PathVariable id: Long): BaseResponse {
+    fun approveServicePrice(@PathVariable id: UUID): BaseResponse {
         return BaseResponse(servicePriceService.approve(id))
+    }
+
+
+    @PostMapping("/{id}/apply")
+    fun applyServicePrice(@PathVariable id: UUID): BaseResponse {
+        return BaseResponse(servicePriceService.apply(id))
     }
 
 }

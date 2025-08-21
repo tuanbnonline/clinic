@@ -5,6 +5,7 @@ import org.modelmapper.ModelMapper
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
+import vn.vietlife.core.constant.outpatient.RegisterTypePolicy
 import vn.vietlife.outpatientservice.business.examination.service.ExamService
 import vn.vietlife.outpatientservice.business.register.constants.ExaminationStatus
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
@@ -25,6 +26,7 @@ import vn.vietlife.utils.feign.CustomerClient
 import vn.vietlife.utils.string.StringFormat
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import java.util.*
 import java.time.temporal.ChronoUnit
 
 
@@ -60,13 +62,19 @@ class RegisterService(
         //Thong tin dang ki dich vu
         //Nếu thanh toán sau: tạo exam trạng thái chờ khám
         //Nếu không thanh toán sau: chưa tạo exam, thu phí xong mới tạo exam
-        val registerService = registerServiceService.savePrescribedService(dto, patient, registerEntity)
-        if (dto.registerInfo?.noFees == true) {
-            examService.saveExam(dto, patient, registerEntity, registerService)
+        if (dto.registerServiceInfo?.serviceId != null) {
+            val registerService = registerServiceService.savePrescribedService(dto, patient, registerEntity)
+            if (dto.registerInfo?.noFees == true) {
+                examService.saveExam(dto, patient, registerEntity, registerService)
+            }
         }
 
-        //Thong tin khuyen mai
-        registerPolicyService.saveAllPolicies(dto, registerEntity.id!!)
+
+        //Save register
+        saveRegisterPolicy(
+            dto = dto,
+            registerEntity = registerEntity,
+        )
 
         //Link appointment
         if (dto.appointmentId != null) {
@@ -105,7 +113,7 @@ class RegisterService(
     }
 
 
-    fun updateRegister(id: Long, dto: RegisterRequest): RegisterEntity {
+    fun updateRegister(id: UUID, dto: RegisterRequest): RegisterEntity {
         //Thong tin hanh chinh va thong tin bo sung
         //Neu co benh nhan roi thi update
         val patient = if (dto.administrativeInfo.id == null) {
@@ -125,8 +133,10 @@ class RegisterService(
         }
 
         //Luu chuong trinh khuyen mai, voucher,the,...
-        registerPolicyService.saveAllPolicies(dto, registerEntity.id!!)
-        //Link appointment
+        saveRegisterPolicy(
+            dto = dto,
+            registerEntity = registerEntity,
+        )
         if (dto.appointmentId != null) {
             customerClient.assignRegisterToAppointmentAndComplete(
                 registerId = registerEntity.id!!,
@@ -175,6 +185,15 @@ class RegisterService(
         }
     }
 
+    fun update(id: UUID, dto: RegisterRequest): RegisterEntity {
+        findById(id)
+        val registerEntity = modelMapper.map(dto, RegisterEntity::class.java)
+        registerEntity.apply {
+            this.id = id
+        }
+        return registerRepository.save(registerEntity)
+    }
+
     fun findById(id: Long): RegisterEntity {
         return registerRepository.findById(id)
             .orElseThrow { RegisterNotFoundException("notFound", "RegisterNotFoundException") }
@@ -193,7 +212,7 @@ class RegisterService(
         val siteCode = "AA"
         val fixCode = "HS"
         val dateCode = now.format(DateTimeFormatter.ofPattern("yyMMdd"))
-        val current = index.toString().padStart(4, '0')
+        val current = index.currentSeq.toString().padStart(4, '0')
         seqGenerateTableService.saveSeqGenerateTable(index.apply { currentSeq++ })
         return "$fixCode.$siteCode.$dateCode.$current"
     }
@@ -201,7 +220,7 @@ class RegisterService(
     private fun getIndex(): SeqGenerateTableEntity = seqGenerateTableService.getByTableRegisterService()
 
 
-    fun getByIdDetail(id: Long): RegisterDetailResponse {
+    fun getByIdDetail(id: UUID): RegisterDetailResponse {
         val rs = RegisterDetailResponse()
         val register = findById(id)
         val patient = patientService.findById(register.patientId!!)
@@ -240,11 +259,11 @@ class RegisterService(
 
     fun findByCode(code: String) = registerRepository.findByCodeAndIsDeletedFalseAndIsActiveTrue(code)
 
-    fun findByPatient(patientId: Long) = registerRepository.findByPatientIdAndIsDeletedFalseAndIsActiveTrue(patientId)
+    fun findByPatient(patientId: UUID) = registerRepository.findByPatientIdAndIsDeletedFalseAndIsActiveTrue(patientId)
 
     fun findOutpatientVisitByCode(code: String) = registerRepository.findOutpatientVisitByCode(code)
 
-    fun getFeeHistories(registerId: Long) = registerRepository.getFeeHistories(registerId)
+    fun getFeeHistories(registerId: UUID) = registerRepository.getFeeHistories(registerId)
 
     fun searchRegisterVitalSign(
         searchParam: RegisterVitalSignSearch,
@@ -260,11 +279,64 @@ class RegisterService(
     fun findRegisterStandaloneService(registerCode: String) =
         registerRepository.findRegisterStandaloneService(registerCode)
 
-    fun getAllRegisterByPatientId(patientId: Long, pageable: Pageable): Page<RegisterHistoryProjection> {
+    fun getAllRegisterByPatientId(patientId: UUID, pageable: Pageable): Page<RegisterHistoryProjection> {
         return registerRepository.getAllRegisterByPatientId(patientId, pageable)
     }
 
-    fun getSummaryByPatientId(patientId: Long): SummaryPatientProjection {
+    fun getSummaryByPatientId(patientId: UUID): SummaryPatientProjection {
         return registerRepository.getSummaryByPatientId(patientId)
+    }
+
+    private fun saveRegisterPolicy(dto: RegisterRequest, registerEntity: RegisterEntity) {
+        val combos = dto.combos.map {
+            RegisterPolicyEntity(
+                registerDate = LocalDate.now(),
+                refId = it.comboId,
+                registerId = registerEntity.id,
+                typePolicy = RegisterTypePolicy.SERVICE_COMBO,
+                refValue = "",
+            )
+        }
+        val voucher = dto.vouchers.map {
+            RegisterPolicyEntity(
+                registerDate = LocalDate.now(),
+                refId = it.voucherId,
+                registerId = registerEntity.id,
+                typePolicy = RegisterTypePolicy.VOUCHER,
+                refValue = "",
+            )
+        }
+        val membershipCard = dto.memberCards.map {
+            RegisterPolicyEntity(
+                registerDate = LocalDate.now(),
+                refId = it.memberCardId,
+                registerId = registerEntity.id,
+                typePolicy = RegisterTypePolicy.MEMBERSHIP_CARD,
+                refValue = "",
+            )
+        }
+        val promotionProgram = dto.promotions.map {
+            RegisterPolicyEntity(
+                registerDate = LocalDate.now(),
+                refId = it.promotionId,
+                registerId = registerEntity.id,
+                typePolicy = RegisterTypePolicy.PROMOTION_PROGRAM,
+                refValue = "",
+            )
+        }
+        val pricePolicies = dto.pricePolicies.map {
+            RegisterPolicyEntity(
+                registerDate = LocalDate.now(),
+                refId = it.promotionId,
+                registerId = registerEntity.id,
+                typePolicy = RegisterTypePolicy.PRICE_POLICY,
+                refValue = "",
+            )
+        }
+
+        registerPolicyService.saveAllWithRegisterId(
+            registerId = registerEntity.id!!,
+            combos + voucher + membershipCard + promotionProgram + pricePolicies
+        )
     }
 }

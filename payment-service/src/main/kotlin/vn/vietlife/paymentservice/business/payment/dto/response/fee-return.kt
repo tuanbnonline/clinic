@@ -2,9 +2,10 @@ package vn.vietlife.paymentservice.business.payment.dto.response
 
 import java.math.BigDecimal
 import java.time.LocalDate
+import java.util.*
 
 interface FeeReturnResponse {
-    val id: Long?
+    val id: UUID?
     val returnNo: String?
     val feeReturn: BigDecimal?
     val feeReturnNo: String?
@@ -15,11 +16,11 @@ interface FeeReturnResponse {
 }
 
 interface FeeReturnSearchDataModel {
-    var feeReturnId: Long?
+    var feeReturnId: UUID?
     var customerName: String?
     var returnNo: String?
     var feeReturn: BigDecimal?
-    var feeReturnReason: Long?
-    var typeReturn: Long?
+    var feeReturnReason: UUID?
+    var typeReturn: UUID?
     var employee: String?
 }

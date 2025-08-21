@@ -10,9 +10,10 @@ import vn.vietlife.adminservice.business.category.dto.response.ServicePriceDetai
 import vn.vietlife.adminservice.business.category.dto.response.ServicePriceDetailTempFullDTO
 import vn.vietlife.adminservice.business.category.dto.response.ServicePriceDetailTempFullProjection
 import vn.vietlife.adminservice.business.category.entity.ServicePriceDetailTemp
+import java.util.*
 
 @Repository
-interface ServicePriceDetailTempRepository : JpaRepository<ServicePriceDetailTemp, String> {
+interface ServicePriceDetailTempRepository : JpaRepository<ServicePriceDetailTemp, UUID> {
 
     @Query(
         """
@@ -40,22 +41,22 @@ interface ServicePriceDetailTempRepository : JpaRepository<ServicePriceDetailTem
            priceType.name as typePriceName,
            spd.price as price,
            spdt.price as newPrice
-        from sys_service sv
-        join sys_service_group sg 
+        from system.sys_service sv
+        join system.sys_service_group sg 
             on sv.service_group_id = sg.id 
             and sg.is_deleted = false 
             and sg.is_active = true 
             and (coalesce(:#{#searchModel.serviceGroupId},null) is null or sg.id = :#{#searchModel.serviceGroupId})
-        join sys_category priceType on true
-        join sys_group_category gc on priceType.group_id = gc.id and gc.code = 'PRICE_TYPE'
-        left join sys_service_price_detail spd 
+        join system.sys_category priceType on true
+        join system.sys_group_category gc on priceType.group_id = gc.id and gc.code = 'PRICE_TYPE'
+        left join system.sys_service_price_detail spd 
             on spd.service_id = sv.id 
             and spd.type_price_id = priceType.id 
-        left join sys_service_price_detail_temp spdt
+        left join system.sys_service_price_detail_temp spdt
             on spdt.service_id = sv.id 
             and spdt.type_price_id = priceType.id 
             and (coalesce(:#{#searchModel.cspId},null) is null or spdt.csp_id = :#{#searchModel.cspId})
-        left join sys_category unit on sv.unit = unit.id and unit.is_active = true and unit.is_deleted = false
+        left join system.sys_category unit on sv.unit = unit.id and unit.is_active = true and unit.is_deleted = false
         """, nativeQuery = true
     )
     fun searchFull(
@@ -76,19 +77,19 @@ interface ServicePriceDetailTempRepository : JpaRepository<ServicePriceDetailTem
            priceType.name as typePriceName,
            sspd.price as price,
            sspdt.price as newPrice
-        from sys_service sv
-                 left join sys_service_group sg
+        from system.sys_service sv
+                 left join system.sys_service_group sg
                            on sv.service_group_id = sg.id
                                and sg.is_deleted = false
                                and sg.is_active = true
-                 join sys_category priceType on true
-                 join sys_service_price ssp on ssp.price_type = priceType.id and ssp.id = :#{#searchModel.cspId}
-                 left join sys_service_price_detail_temp sspdt
+                 join system.sys_category priceType on true
+                 join system.sys_service_price ssp on ssp.price_type = priceType.id and ssp.id = :#{#searchModel.cspId}
+                 left join system.sys_service_price_detail_temp sspdt
                            on sspdt.csp_id = ssp.id and sspdt.service_id = sv.id and
                               sspdt.type_price_id = priceType.id
-                 left join sys_service_price_detail sspd
+                 left join system.sys_service_price_detail sspd
                            on sspd.service_id = sv.id and sspd.type_price_id = priceType.id and sspd.site_id = ssp.site_id
-               left join sys_category unit on sv.unit = unit.id and unit.is_active = true and unit.is_deleted = false
+               left join system.sys_category unit on sv.unit = unit.id and unit.is_active = true and unit.is_deleted = false
         where (coalesce(:#{#searchModel.serviceGroupId},null) is null or sv.service_group_id = :#{#searchModel.serviceGroupId})
         and (coalesce(:#{#searchModel.serviceTypeId},null) is null or sg.type_id = :#{#searchModel.serviceTypeId})
     """, nativeQuery = true
@@ -100,7 +101,10 @@ interface ServicePriceDetailTempRepository : JpaRepository<ServicePriceDetailTem
 
 
     @Query("select s from ServicePriceDetailTemp s where s.cspId = ?1")
-    fun findByCspId(cspId: Long): List<ServicePriceDetailTemp>
+    fun findByCspId(cspId: UUID): List<ServicePriceDetailTemp>
 
-    fun deleteAllByCspId(cspId: Long)
+    fun existsByCspId(cspId: UUID): Boolean
+
+    fun deleteAllByCspId(cspId: UUID)
+    fun findByCspIdAndServiceId(cspId: UUID, serviceId: UUID): ServicePriceDetailTemp?
 }

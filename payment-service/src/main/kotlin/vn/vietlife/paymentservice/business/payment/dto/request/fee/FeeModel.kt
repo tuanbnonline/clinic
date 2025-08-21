@@ -1,0 +1,28 @@
+package vn.vietlife.paymentservice.business.payment.dto.request.fee
+
+import java.math.BigDecimal
+import java.util.*
+
+data class FeeModel(
+    val totalPayment: BigDecimal?,
+    val advance: BigDecimal?,
+    val isCombo: Boolean = false,
+    val applicablePackage: Long?,
+    val discount: BigDecimal?,
+    val moneyPay: BigDecimal?,
+    val isGuarantee: Boolean = false,
+    val warrantyCompany: UUID?,
+    val patientPay: BigDecimal?,
+    val remaining: BigDecimal?,
+    val paymentMethodId: UUID?,
+    val discountId: UUID?,
+    val patientId: UUID?,
+    val registerId: UUID?,
+    val discountType: Int?,
+    val revenueType: String?,
+    val comboId: UUID?,
+    val patientPaymentAmount: BigDecimal?,
+    val patientLeftover: BigDecimal?,
+    val feePaymentDept: UUID?,
+) {
+}

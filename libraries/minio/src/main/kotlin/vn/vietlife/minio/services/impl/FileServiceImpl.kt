@@ -18,7 +18,7 @@ class FileServiceImpl(
 ) : FileService {
     private final val logger: Logger = LoggerFactory.getLogger(MinioServiceImpl::class.java)
 
-    override fun uploadFiles(channel: String, files: Array<MultipartFile>): List<ObjectFileDTO> {
+    override fun uploadFiles(channel: String, files: List<MultipartFile>): List<ObjectFileDTO> {
         val result: MutableList<ObjectFileDTO> = ArrayList<ObjectFileDTO>()
         val rootPath = minioService.getRootFolder(channel)
         for (file in files) {
@@ -38,6 +38,14 @@ class FileServiceImpl(
             }
         }
         return result
+    }
+
+    override fun deleteFiles(
+        filePaths: List<String>
+    ) {
+        filePaths.forEach {
+            minioService.removeFile(it)
+        }
     }
 
     override fun getFile(filePath: String): ByteArray? {
