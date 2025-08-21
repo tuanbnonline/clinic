@@ -7,7 +7,7 @@ data class FeeModel(
     val totalPayment: BigDecimal?,
     val advance: BigDecimal?,
     val isCombo: Boolean = false,
-    val applicablePackage: Long?,
+    val serviceComboCustomerId: UUID?,
     val discount: BigDecimal?,
     val moneyPay: BigDecimal?,
     val isGuarantee: Boolean = false,

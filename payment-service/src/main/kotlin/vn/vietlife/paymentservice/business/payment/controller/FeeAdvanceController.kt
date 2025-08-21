@@ -31,4 +31,11 @@ class FeeAdvanceController(
     ): BaseResponse {
         return BaseResponse(feeAdvanceService.getLstFeeAdvance(patientId, registerId, pageable))
     }
+
+    @GetMapping("total-payment/{patientId}/{registerId}")
+    fun getTotalPayment(
+        @PathVariable patientId: UUID, @PathVariable registerId: UUID
+    ): BaseResponse {
+        return BaseResponse(feeAdvanceService.getTotalPayment(patientId, registerId))
+    }
 }

@@ -57,13 +57,12 @@ interface RegisterServiceDTO {
 }
 
 interface RegisterPolicyResponse {
+    var id: UUID?
     var registerId: UUID?
     var registerDate: LocalDate?
-    var comboId: UUID?
-    var voucherSerialId: UUID?
-    var promotionId: UUID?
-    var memberCardId: UUID?
-    var voucherSerial: String?
+    var typePolicy: Long?
+    var refId: UUID?
+    var refValue: UUID?
 }
 
 interface FeeDiscountSearchDataModel {

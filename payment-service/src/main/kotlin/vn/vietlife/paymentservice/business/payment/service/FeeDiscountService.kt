@@ -138,18 +138,6 @@ class FeeDiscountService(
 
                 }
 
-                //TODO: Học check lại, lấy theo danh mục động
-                if ((request.discountDTO?.discountReason != null) && request.discountDTO.discountRef != null) {
-                    val mapped = VoucherSerialFeignResponse(
-                        id = request.discountDTO.discountRef,
-                        used = true,
-                        refDoc = request.discountDTO.registerId,
-                        customerId = request.discountDTO.patientId,
-                        date = LocalDateTime.now(),
-                    )
-
-                    customerClient.updateVoucherSerial(mapped)
-                }
             }
 
             return 1;
