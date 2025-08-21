@@ -42,11 +42,11 @@ interface RegisterPolicyRepository : JpaRepository<RegisterPolicyEntity, UUID> {
     )
     fun findAllByRegisterId(
         registerId: UUID,
-        typePolicyCombo: RegisterTypePolicy = RegisterTypePolicy.SERVICE_COMBO,
-        typePolicyVoucher: RegisterTypePolicy = RegisterTypePolicy.VOUCHER,
-        typePolicyCard: RegisterTypePolicy = RegisterTypePolicy.MEMBERSHIP_CARD,
-        typePolicyProgram: RegisterTypePolicy = RegisterTypePolicy.PROMOTION_PROGRAM,
-        typePolicyPrice: RegisterTypePolicy = RegisterTypePolicy.PRICE_POLICY,
+        typePolicyCombo: String = RegisterTypePolicy.SERVICE_COMBO.name,
+        typePolicyVoucher: String = RegisterTypePolicy.VOUCHER.name,
+        typePolicyCard: String = RegisterTypePolicy.MEMBERSHIP_CARD.name,
+        typePolicyProgram: String = RegisterTypePolicy.PROMOTION_PROGRAM.name,
+        typePolicyPrice: String = RegisterTypePolicy.PRICE_POLICY.name,
     ): MutableList<RegisterPolicyProjection>
 
     @Query(

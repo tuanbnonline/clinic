@@ -11,10 +11,10 @@ import vn.vietlife.outpatientservice.business.register.exception.PatientRelative
 import vn.vietlife.outpatientservice.business.register.exception.PatientRelativesNotFoundException
 import vn.vietlife.outpatientservice.business.register.exception.PatientRelativesNotValidException
 import vn.vietlife.outpatientservice.business.register.repository.PatientRelativesRepository
-import java.util.*
 import vn.vietlife.utils.RequestUtils
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
+import java.util.*
 
 @Service
 @Transactional
@@ -70,10 +70,10 @@ class PatientRelativesService(
         }
     }
 
-    private fun createPatientRelatives(relative: RelativeInformation, patientId: Long): PatientRelativesEntity {
+    private fun createPatientRelatives(relative: RelativeInformation, patientId: UUID): PatientRelativesEntity {
         return PatientRelativesEntity(
             id = relative.id,
-            site = requestUtils.getSiteId(),
+            siteId = requestUtils.getSiteId(),
             patientId = patientId,
             relation = relative.relation,
             fullName = relative.fullName,

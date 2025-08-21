@@ -1,12 +1,10 @@
 package vn.vietlife.outpatientservice.business.register.dto.response
 
-import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest.MoreInfo
-import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest.Primary
-import java.util.*
 import vn.vietlife.outpatientservice.business.register.dto.request.AdditionalInformation
 import vn.vietlife.outpatientservice.business.register.dto.request.AdministrativeInformation
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterInformation
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterServiceInformation
+import java.util.*
 
 
 data class RegisterDetailResponse(

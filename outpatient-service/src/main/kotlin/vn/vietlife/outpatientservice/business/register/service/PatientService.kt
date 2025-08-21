@@ -9,6 +9,7 @@ import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.StorageType
 import vn.vietlife.outpatientservice.business.register.dto.request.PatientSearchRequestDTO
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
+import vn.vietlife.outpatientservice.business.register.dto.response.projection.PatientEntityProjection
 import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
 import vn.vietlife.outpatientservice.business.register.exception.PatientNotFoundException
 import vn.vietlife.outpatientservice.business.register.repository.PatientRepository
@@ -37,11 +38,11 @@ class PatientService(
         }
         patientRepository.save(patientEntity)
         //Upload avatar
-        if (dto.primary.avatar != null) {
+        if (dto.administrativeInfo.avatar != null) {
             fileService.uploadAndSave(
                 objectId = patientEntity.id!!,
                 objectType = "AVATAR",
-                file = dto.primary.avatar!!,
+                file = dto.administrativeInfo.avatar!!,
                 channel = patientEntity.code!!,
                 storageType = StorageType.LOCAL
             )
@@ -93,7 +94,7 @@ class PatientService(
         return "$year.$siteCode.$current"
     }
 
-    fun search(search: PatientSearchRequestDTO, pageable: Pageable): Page<PatientEntity> {
+    fun search(search: PatientSearchRequestDTO, pageable: Pageable): Page<PatientEntityProjection> {
         return patientRepository.search(search, pageable)
     }
 

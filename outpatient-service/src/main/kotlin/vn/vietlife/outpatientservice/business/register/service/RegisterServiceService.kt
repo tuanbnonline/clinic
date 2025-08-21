@@ -122,7 +122,7 @@ class RegisterServiceService(
                 registerId = register.id!!
                 regNum = register.code!!
                 typePriceId = it.priceTypeId
-                deptService = it.deptServiceId
+                deptService = it.deptService
                 price = it.price
 
                 quantity = 1

@@ -8,6 +8,7 @@ import vn.vietlife.outpatientservice.business.register.dto.request.PatientSearch
 import vn.vietlife.outpatientservice.business.register.dto.response.CustomerProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.CustomerResponse
 import vn.vietlife.outpatientservice.business.register.dto.response.PatientCategoryResponse
+import vn.vietlife.outpatientservice.business.register.dto.response.projection.PatientEntityProjection
 import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
 import java.util.*
 
@@ -16,18 +17,21 @@ interface PatientRepository : JpaRepository<PatientEntity, UUID> {
 
     @Query(
         """
-        select p 
-        from PatientEntity p
-        where (coalesce(:#{#search.pid},null) is null or p.code ilike concat('%',:#{#search.pid},'%'))
-        and (coalesce(:#{#search.fullName},null) is null or p.fullName ilike concat('%',:#{#search.fullName},'%'))
-        and (coalesce(:#{#search.dateOfBirth},null) is null or p.dateOfBirth = :#{#search.dateOfBirth} )
-        and (coalesce(:#{#search.phoneNumber},null) is null or p.phoneNumber ilike concat('%',:#{#search.phoneNumber},'%'))
+        select p.*,
+                gender.name as genderName
+        from hms.patient p
+            left join system.sys_category gender on p.gender = gender.id and gender.is_deleted = false and gender.is_active = true
+        where (coalesce(:#{#search.pid},null) is null or p.code ilike concat('%',lower(:#{#search.pid}),'%'))
+        and (coalesce(:#{#search.fullName},null) is null or p.full_name ilike concat('%',lower(:#{#search.fullName}),'%'))
+        and (coalesce(:#{#search.dateOfBirth},null) is null or p.date_of_birth = :#{#search.dateOfBirth} )
+        and (coalesce(:#{#search.phoneNumber},null) is null or p.phone_number ilike concat('%',lower(:#{#search.phoneNumber}),'%'))
         and (coalesce(:#{#search.gender},null) is null or p.gender = :#{#search.gender})
-        and (coalesce(:#{#search.idNum},null) is null or p.idNum = :#{#search.idNum})
-        and p.isActive = true and p.isDeleted = false
-    """
+        and (coalesce(:#{#search.idNum},null) is null or p.id_num = :#{#search.idNum})
+        and p.is_active = true and p.is_deleted = false
+    """,
+        nativeQuery = true
     )
-    fun search(search: PatientSearchRequestDTO, pageable: Pageable): Page<PatientEntity>
+    fun search(search: PatientSearchRequestDTO, pageable: Pageable): Page<PatientEntityProjection>
 
     @Query(
         """

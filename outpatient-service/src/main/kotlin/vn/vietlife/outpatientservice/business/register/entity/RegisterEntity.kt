@@ -1,10 +1,6 @@
 package vn.vietlife.outpatientservice.business.register.entity
 
-import jakarta.persistence.Entity
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
+import jakarta.persistence.*
 import vn.vietlife.outpatientservice.business.register.constants.ExaminationStatus
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
 import vn.vietlife.utils.audit.BaseEntity
@@ -58,6 +54,7 @@ class RegisterEntity(
     var status: ExaminationStatus = ExaminationStatus.NEW,
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,
+    var registerEmpId: UUID? = null,
 //    var statusId: UUID? = null,
 ) : BaseEntity() {
     constructor(request: RegisterRequest) : this(
