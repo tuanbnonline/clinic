@@ -13,8 +13,8 @@ interface IcdChapterRepository : ICategoryHasCodeRepository<IcdChapter> {
         """
         select new vn.vietlife.adminservice.business.category.dto.response.IcdChapterDTO(c)
         from IcdChapter c
-        where (coalesce(:#{#searchModel.name},null) is null or lower(c.name) like concat('%',lower(:#{#searchModel.name}),'%'))
-        and (coalesce(:#{#searchModel.code},null) is null or lower(c.code) like concat('%',lower(:#{#searchModel.code}),'%'))
+        where (coalesce(:#{#searchModel.name},null) is null or lower(function('unaccent', c.name)) like concat('%',lower(function('unaccent', :#{#searchModel.name})),'%'))
+        and (coalesce(:#{#searchModel.code},null) is null or lower(function('unaccent', c.code)) like concat('%',lower(function('unaccent', :#{#searchModel.code})),'%'))
         and c.isDeleted = false
     """
     )

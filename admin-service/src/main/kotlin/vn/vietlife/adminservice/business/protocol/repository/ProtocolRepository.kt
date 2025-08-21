@@ -16,8 +16,8 @@ interface ProtocolRepository : ICategoryRepository<Protocol> {
         FROM Protocol p
             LEFT JOIN Category c1 ON c1.id = p.typeId AND c1.isActive = true AND c1.isDeleted = false 
             LEFT JOIN Category c2 ON c2.id = p.specialtyId AND c2.isActive = true AND c2.isDeleted = false
-        WHERE (coalesce(:#{#searchModel.name}, null) is null or lower(p.name) like concat('%', lower(:#{#searchModel.name}), '%'))
-            AND (coalesce(:#{#searchModel.code}, null) is null or lower(p.code) like concat('%', lower(:#{#searchModel.code}), '%'))
+        WHERE (coalesce(:#{#searchModel.name}, null) is null or lower(function('unaccent', p.name)) like concat('%', lower(function('unaccent', :#{#searchModel.name})), '%'))
+            AND (coalesce(:#{#searchModel.code}, null) is null or lower(function('unaccent', p.code)) like concat('%', lower(function('unaccent', :#{#searchModel.code})), '%'))
             AND p.isDeleted = false
     """
     )
@@ -39,4 +39,15 @@ interface ProtocolRepository : ICategoryRepository<Protocol> {
     fun findBySpecialtyIdAndIsActiveTrueAndIsDeletedFalse(specialtyId: UUID): Protocol
 
     fun findByTypeIdAndIsActiveTrueAndIsDeletedFalse(typeId: UUID): List<Protocol>
+
+    @Query(
+        """
+        SELECT p
+        FROM Protocol p 
+            JOIN ProtocolServices ps ON p.id = ps.protocolId AND ps.isDeleted = false AND ps.isActive = true 
+            JOIN Service s ON ps.serviceId = s.id AND s.isDeleted = false AND s.isActive = true 
+        WHERE s.id = :serviceId AND p.isDeleted = false AND p.isActive = true
+    """
+    )
+    fun findServiceProtocols(serviceId: UUID): List<Protocol>
 }

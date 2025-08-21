@@ -18,8 +18,8 @@ interface ServiceRefRangeRepository : ICategoryRepository<ServiceRefRange> {
         )
         from ServiceRefRange c
             left join Service s on c.serviceId = s.id and s.isDeleted = false and c.isActive = true
-        where (coalesce(:#{#searchModel.name},null) is null or lower(c.name) like concat('%',lower(:#{#searchModel.name}),'%'))
-        and (coalesce(:#{#searchModel.code},null) is null or lower(c.code) like concat('%',lower(:#{#searchModel.code}),'%'))
+        where (coalesce(:#{#searchModel.name},null) is null or lower(function('unaccent', c.name)) like concat('%',lower(function('unaccent', :#{#searchModel.name})),'%'))
+        and (coalesce(:#{#searchModel.code},null) is null or lower(function('unaccent', c.code)) like concat('%',lower(function('unaccent', :#{#searchModel.code})),'%'))
         and c.isDeleted = false and c.isActive = true
     """
     )

@@ -37,7 +37,7 @@ interface PatientRepository : JpaRepository<PatientEntity, UUID> {
         """
         SELECT new vn.vietlife.outpatientservice.business.register.dto.response.PatientCategoryResponse(p) 
         FROM PatientEntity p
-        WHERE (p.code ILIKE :keyword OR p.fullName ILIKE :keyword)
+        WHERE (function('unaccent', p.code) ILIKE function('unaccent', :keyword) OR function('unaccent', p.fullName) ILIKE function('unaccent', :keyword))
             AND p.isActive = true AND p.isDeleted = false
     """
     )
@@ -83,12 +83,12 @@ interface PatientRepository : JpaRepository<PatientEntity, UUID> {
                  left join system.sys_category site on p.site = site.id and site.is_deleted = false and site.is_active = true
                  left join system.sys_category gender
                            on p.gender = gender.id and gender.is_deleted = false and gender.is_active = true
-        where (coalesce(:#{#searchModel.pid},null) is null or lower(p.code) like concat('%',lower(:#{#searchModel.pid}),'%'))
-        and (coalesce(:#{#searchModel.fullName},null) is null or lower(p.full_name) like concat('%',lower(:#{#searchModel.fullName}),'%'))
+        where (coalesce(:#{#searchModel.pid},null) is null or lower(unaccent(p.code)) like concat('%',lower(unaccent(:#{#searchModel.pid})),'%'))
+        and (coalesce(:#{#searchModel.fullName},null) is null or lower(unaccent(p.full_name)) like concat('%',lower(unaccent(:#{#searchModel.fullName})),'%'))
         and (coalesce(:#{#searchModel.dateOfBirth},null) is null or p.date_of_birth = :#{#searchModel.dateOfBirth} )
-        and (coalesce(:#{#searchModel.phoneNumber},null) is null or lower(p.phone_number) like concat('%',lower(:#{#searchModel.phoneNumber}),'%'))
+        and (coalesce(:#{#searchModel.phoneNumber},null) is null or lower(unaccent(p.phone_number)) like concat('%',lower(unaccent(:#{#searchModel.phoneNumber})),'%'))
         and (coalesce(:#{#searchModel.gender},null) is null or p.gender = :#{#searchModel.gender})
-        and (coalesce(:#{#searchModel.fullAddress},null) is null or lower(p.full_address) like concat('%',lower(:#{#searchModel.fullAddress}),'%'))
+        and (coalesce(:#{#searchModel.fullAddress},null) is null or lower(unaccent(p.full_address)) like concat('%',lower(unaccent(:#{#searchModel.fullAddress})),'%'))
         and (coalesce(:#{#searchModel.site},null) is null or p.site = :#{#searchModel.site})
         and (coalesce(:#{#searchModel.createdFrom},null) is null or p.created_at >= :#{#searchModel.createdFrom})
         and (coalesce(:#{#searchModel.createdTo},null) is null or p.created_at <= :#{#searchModel.createdTo})

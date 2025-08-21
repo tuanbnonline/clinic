@@ -59,13 +59,13 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
             left join system.sys_department dept on ex.dept_id = dept.id and dept.is_deleted = false and dept.is_active = true 
             left join system.sys_employee e on r.register_emp_id = e.id and e.is_deleted = false and e.is_active = true
         where 
-            (coalesce(:#{#searchModel.fullName},null) is null or lower(p.full_name) like concat('%',lower(:#{#searchModel.fullName}),'%') )
-        and (coalesce(:#{#searchModel.registerCode},null) is null or lower(r.code) like concat('%',lower(:#{#searchModel.registerCode}),'%') )
-        and (coalesce(:#{#searchModel.patientCode},null) is null or lower(p.code) like concat('%',lower(:#{#searchModel.patientCode}),'%') )
+            (coalesce(:#{#searchModel.fullName},null) is null or lower(unaccent(p.full_name)) like concat('%',lower(unaccent(:#{#searchModel.fullName})),'%') )
+        and (coalesce(:#{#searchModel.registerCode},null) is null or lower(unaccent(r.code)) like concat('%',lower(unaccent(:#{#searchModel.registerCode})),'%') )
+        and (coalesce(:#{#searchModel.patientCode},null) is null or lower(unaccent(p.code)) like concat('%',lower(unaccent(:#{#searchModel.patientCode})),'%') )
         and (coalesce(:#{#searchModel.fromDateOfBirth},null) is null or p.date_of_birth >= :#{#searchModel.fromDateOfBirth} )
         and (coalesce(:#{#searchModel.toDateOfBirth},null) is null or p.date_of_birth <= :#{#searchModel.toDateOfBirth} )
         and (coalesce(:#{#searchModel.gender},null) is null or p.gender = :#{#searchModel.gender} )
-        and (coalesce(:#{#searchModel.phoneNumber},null) is null or lower(p.phone_number) like concat('%',lower(:#{#searchModel.phoneNumber}),'%')  )
+        and (coalesce(:#{#searchModel.phoneNumber},null) is null or lower(unaccent(p.phone_number)) like concat('%',lower(unaccent(:#{#searchModel.phoneNumber})),'%')  )
         and (coalesce(:#{#searchModel.createdBy},null) is null or r.created_by = :#{#searchModel.createdBy} )
         and (coalesce(:#{#searchModel.requestType},null) is null or r.request_type = :#{#searchModel.requestType} )
         and (coalesce(:#{#searchModel.registerDateFromDate},null) is null or date(r.register_date) >= :#{#searchModel.registerDateFromDate} )
@@ -82,13 +82,13 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
         from hms.register r
             join hms.patient p on r.patient_id = p.id
         where 
-            (coalesce(:#{#searchModel.fullName},null) is null or lower(p.full_name) like concat('%',lower(:#{#searchModel.fullName}),'%') )
-        and (coalesce(:#{#searchModel.registerCode},null) is null or lower(r.code) like concat('%',lower(:#{#searchModel.registerCode}),'%') )
-        and (coalesce(:#{#searchModel.patientCode},null) is null or lower(p.code) like concat('%',lower(:#{#searchModel.patientCode}),'%') )
+            (coalesce(:#{#searchModel.fullName},null) is null or lower(unaccent(p.full_name)) like concat('%',lower(unaccent(:#{#searchModel.fullName})),'%') )
+        and (coalesce(:#{#searchModel.registerCode},null) is null or lower(unaccent(r.code)) like concat('%',lower(unaccent(:#{#searchModel.registerCode})),'%') )
+        and (coalesce(:#{#searchModel.patientCode},null) is null or lower(unaccent(p.code)) like concat('%',lower(unaccent(:#{#searchModel.patientCode})),'%') )
         and (coalesce(:#{#searchModel.fromDateOfBirth},null) is null or p.date_of_birth >= :#{#searchModel.fromDateOfBirth} )
         and (coalesce(:#{#searchModel.toDateOfBirth},null) is null or p.date_of_birth <= :#{#searchModel.toDateOfBirth} )
         and (coalesce(:#{#searchModel.gender},null) is null or p.gender = :#{#searchModel.gender} )
-        and (coalesce(:#{#searchModel.phoneNumber},null) is null or lower(p.phone_number) like concat('%',lower(:#{#searchModel.phoneNumber}),'%')  )
+        and (coalesce(:#{#searchModel.phoneNumber},null) is null or lower(unaccent(p.phone_number)) like concat('%',lower(unaccent(:#{#searchModel.phoneNumber})),'%')  )
         and (coalesce(:#{#searchModel.createdBy},null) is null or r.created_by = :#{#searchModel.createdBy} )
         and (coalesce(:#{#searchModel.requestType},null) is null or r.request_type = :#{#searchModel.requestType} )
         and (coalesce(:#{#searchModel.registerDateFromDate},null) is null or r.register_date >= :#{#searchModel.registerDateFromDate} )
@@ -157,29 +157,29 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
         """
             SELECT f.fee_type          AS feeType,
                    CASE
-                       WHEN fd.fee_request_doc IS NOT NULL AND fd.fee_request_doc <> '' THEN
+                       WHEN fd.register_order_number IS NOT NULL AND fd.register_order_number <> '' THEN
                                (SELECT s.name FROM system.sys_service s WHERE s.id = fd.fee_item_id)
                        WHEN fd.is_combo = TRUE THEN (SELECT sc.name FROM system.sys_service_combo sc WHERE sc.id = fd.fee_item_id)
                        END             AS name,
                    CASE
-                       WHEN fd.fee_request_doc IS NOT NULL AND fd.fee_request_doc <> '' THEN
+                       WHEN fd.register_order_number IS NOT NULL AND fd.register_order_number <> '' THEN
                            (SELECT rs.created_at
                             FROM hms.register_service rs
                             WHERE rs.register_id = r.id
                             limit 1)
                        WHEN fd.is_combo = TRUE THEN (SELECT scc.contract_time
-                                                     FROM hms.service_customer_combo scc
+                                                     FROM hms.service_combo_customer scc
                                                      WHERE scc.id = fd.fee_item_id)
                        END             AS prescribeTime,
                    CASE
-                       WHEN fd.fee_request_doc IS NOT NULL AND fd.fee_request_doc <> '' THEN
+                       WHEN fd.register_order_number IS NOT NULL AND fd.register_order_number <> '' THEN
                            (SELECT e.full_name
                             FROM hms.register_service rs
                                      LEFT JOIN system.sys_employee e ON e.id = rs.user_order
                             WHERE rs.register_id = r.id
                             limit 1)
                        WHEN fd.is_combo = TRUE THEN (SELECT e.full_name
-                                                     FROM hms.service_customer_combo scc
+                                                     FROM hms.service_combo_customer scc
                                                               LEFT JOIN system.sys_employee e ON e.id = scc.employee_id
                                                      WHERE scc.id = fd.fee_item_id)
                        END             AS prescriber,
@@ -208,12 +208,12 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
         SELECT new vn.vietlife.outpatientservice.business.register.dto.response.RegisterVitalSignResponse(r, p)
         FROM RegisterEntity r
             LEFT JOIN PatientEntity p ON p.id = r.patientId AND p.isDeleted = false AND p.isActive = true
-        WHERE p.fullName ILIKE :#{#searchParam.patientName}  
-            AND r.code ILIKE :#{#searchParam.registerNumber}  
-            AND p.code ILIKE :#{#searchParam.pid}  
+        WHERE function('unaccent', p.fullName) ILIKE function('unaccent', :#{#searchParam.patientName})  
+            AND function('unaccent', r.code) ILIKE function('unaccent', :#{#searchParam.registerNumber})  
+            AND function('unaccent', p.code) ILIKE function('unaccent', :#{#searchParam.pid})  
             AND (:#{#searchParam.birthDate} IS NULL OR p.dateOfBirth = :#{#searchParam.birthDate})
             AND (:#{#searchParam.gender} IS NULL OR p.gender = :#{#searchParam.gender})
-            AND p.phoneNumber ILIKE :#{#searchParam.phoneNumber}
+            AND function('unaccent', p.phoneNumber) ILIKE function('unaccent', :#{#searchParam.phoneNumber})
             AND (:#{#searchParam.requestType} IS NULL OR r.requestType = :#{#searchParam.requestType})
             AND r.isDeleted = false AND r.isActive = true
     """

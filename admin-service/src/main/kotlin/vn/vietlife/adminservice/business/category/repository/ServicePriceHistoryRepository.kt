@@ -30,7 +30,7 @@ interface ServicePriceHistoryRepository : JpaRepository<ServicePriceHistory, UUI
     )
     fun search(searchModel: SearchModel, pageable: Pageable): Page<ServicePriceHistoryDTO>
 
-
+    //TODO: Thịnh chuyển gc.code = 'PRICE_TYPE' => lấy theo param truyền vào
     @Query(
         """
         select sph.id as id,
