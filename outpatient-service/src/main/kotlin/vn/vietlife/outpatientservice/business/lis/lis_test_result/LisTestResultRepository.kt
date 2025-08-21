@@ -49,12 +49,12 @@ interface LisTestResultRepository : JpaRepository<ServiceResultHeader, UUID> {
             LEFT JOIN hms.patient hp ON hp.id=hro.patient_id AND hp.is_deleted=FALSE AND hp.is_active=TRUE
             LEFT JOIN system.sys_category scgd ON scgd.id=hp.gender AND scgd.is_deleted=FALSE AND scgd.is_active=TRUE
             WHERE
-                (COALESCE(:#{#searchModel.sid}, NULL) IS NULL OR LOWER(hcs.sid) ILIKE LOWER(CONCAT('%', :#{#searchModel.sid}, '%')))
-                AND (COALESCE(:#{#searchModel.registerCode}, NULL) IS NULL OR LOWER(hro.reg_num) ILIKE LOWER(CONCAT('%', :#{#searchModel.registerCode}, '%')))
-                AND (COALESCE(:#{#searchModel.registerOrderNumber}, NULL) IS NULL OR LOWER(hro.register_order_number) ILIKE LOWER(CONCAT('%', :#{#searchModel.registerOrderNumber}, '%')))
-                AND (COALESCE(:#{#searchModel.pid}, NULL) IS NULL OR LOWER(hp.code) ILIKE LOWER(CONCAT('%', :#{#searchModel.pid}, '%')))
-                AND (COALESCE(:#{#searchModel.patientName}, NULL) IS NULL OR LOWER(hp.full_name) ILIKE LOWER(CONCAT('%', :#{#searchModel.patientName}, '%')))
-                AND (COALESCE(:#{#searchModel.orderName}, NULL) IS NULL OR LOWER(seo.full_name) ILIKE LOWER(CONCAT('%', :#{#searchModel.orderName}, '%')))
+                (coalesce(:#{#searchModel.sid},null) is null or lower(hcs.sid) like concat('%',lower(:#{#searchModel.sid}),'%') )
+                AND (coalesce(:#{#searchModel.registerCode},null) is null or lower(hro.reg_num) like concat('%',lower(:#{#searchModel.registerCode}),'%') )
+                AND (coalesce(:#{#searchModel.registerOrderNumber},null) is null or lower(hro.register_order_number) like concat('%',lower(:#{#searchModel.registerOrderNumber}),'%') )
+                AND (coalesce(:#{#searchModel.pid},null) is null or lower(hp.code) like concat('%',lower(:#{#searchModel.pid}),'%') )
+                AND (coalesce(:#{#searchModel.patientName},null) is null or lower(hp.full_name) like concat('%',lower(:#{#searchModel.patientName}),'%') )
+                AND (coalesce(:#{#searchModel.orderName},null) is null or lower(seo.full_name) like concat('%',lower(:#{#searchModel.orderName}),'%') )
                 AND csrh.is_deleted = false
                 AND csrh.is_active = true
             ORDER BY csrh.signed_at DESC
@@ -96,19 +96,19 @@ interface LisTestResultRepository : JpaRepository<ServiceResultHeader, UUID> {
              LEFT JOIN hms.patient hp ON hp.id=hro.patient_id AND hp.is_deleted=FALSE AND hp.is_active=TRUE
              LEFT JOIN system.sys_category scgd ON scgd.id=hp.gender AND scgd.is_deleted=FALSE AND scgd.is_active=TRUE
             WHERE  
-                (COALESCE(:#{#searchModel.pid}, NULL) IS NULL OR LOWER(hp.code) ILIKE LOWER(CONCAT('%', :#{#searchModel.pid}, '%')))
-                AND (COALESCE(:#{#searchModel.sid}, NULL) IS NULL OR LOWER(hcs.sid) ILIKE LOWER(CONCAT('%', :#{#searchModel.sid}, '%')))
-                AND (COALESCE(:#{#searchModel.patientName}, NULL) IS NULL OR LOWER(hp.full_name) ILIKE LOWER(CONCAT('%', :#{#searchModel.patientName}, '%')))
-                AND (COALESCE(:#{#searchModel.registerOrderNumber}, NULL) IS NULL OR LOWER(hro.register_order_number) ILIKE LOWER(CONCAT('%', :#{#searchModel.registerOrderNumber}, '%')))
+                (coalesce(:#{#searchModel.pid},null) is null or lower(hp.code) like concat('%',lower(:#{#searchModel.pid}),'%') )
+                AND (coalesce(:#{#searchModel.sid},null) is null or lower(hcs.sid) like concat('%',lower(:#{#searchModel.sid}),'%') )
+                AND (coalesce(:#{#searchModel.patientName},null) is null or lower(hp.full_name) like concat('%',lower(:#{#searchModel.patientName}),'%') )
+                AND (coalesce(:#{#searchModel.registerOrderNumber},null) is null or lower(hro.register_order_number) like concat('%',lower(:#{#searchModel.registerOrderNumber}),'%') )
                 
-                AND (COALESCE(:#{#searchModel.fromDateOfBirth}, NULL) IS NULL OR hp.date_of_birth >= TO_DATE(:#{#searchModel.fromDateOfBirth}, 'YYYY-MM-DD'))
-                AND (COALESCE(:#{#searchModel.toDateOfBirth}, NULL) IS NULL OR hp.date_of_birth <= TO_DATE(:#{#searchModel.toDateOfBirth}, 'YYYY-MM-DD'))
+                AND (coalesce(:#{#searchModel.fromDateOfBirth}, null) IS NULL OR hp.date_of_birth >= TO_DATE(:#{#searchModel.fromDateOfBirth}, 'YYYY-MM-DD'))
+                AND (coalesce(:#{#searchModel.toDateOfBirth}, null) IS NULL OR hp.date_of_birth <= TO_DATE(:#{#searchModel.toDateOfBirth}, 'YYYY-MM-DD'))
                 
-                 AND (COALESCE(:#{#searchModel.fromOrderAt}, NULL) IS NULL OR hro.created_at >= TO_DATE(:#{#searchModel.fromOrderAt}, 'YYYY-MM-DD'))
-                AND (COALESCE(:#{#searchModel.fromOrderAt}, NULL) IS NULL OR hp.created_at <= TO_DATE(:#{#searchModel.toOrderAt}, 'YYYY-MM-DD'))
+                 AND (coalesce(:#{#searchModel.fromOrderAt}, null) IS NULL OR hro.created_at >= TO_DATE(:#{#searchModel.fromOrderAt}, 'YYYY-MM-DD'))
+                AND (coalesce(:#{#searchModel.fromOrderAt}, null) IS NULL OR hp.created_at <= TO_DATE(:#{#searchModel.toOrderAt}, 'YYYY-MM-DD'))
                 
-                AND (COALESCE(:#{#searchModel.serviceGroupCode}, NULL) IS NULL OR LOWER(ssg.code) ILIKE LOWER(CONCAT('%', :#{#searchModel.serviceGroupCode}, '%')))
-                AND (COALESCE(:#{#searchModel.deptOrder}, NULL) IS NULL OR hro.dept_order = :#{#searchModel.deptOrder})
+                AND (coalesce(:#{#searchModel.serviceGroupCode},null) is null or lower(ssg.code) like concat('%',lower(:#{#searchModel.serviceGroupCode}),'%') )
+                AND (coalesce(:#{#searchModel.deptOrder},null) is null or hro.dept_order =:#{#searchModel.deptOrder} )
               
                 AND hrs.is_deleted=FALSE AND hrs.is_active=TRUE AND csrh.status=CAST(:resultHeaderStatus AS hms.cls_service_result_header_status)
             ORDER BY csrh.signed_at DESC
@@ -147,19 +147,19 @@ interface LisTestResultRepository : JpaRepository<ServiceResultHeader, UUID> {
              LEFT JOIN hms.patient hp ON hp.id=hro.patient_id AND hp.is_deleted=FALSE AND hp.is_active=TRUE
              LEFT JOIN system.sys_category scgd ON scgd.id=hp.gender AND scgd.is_deleted=FALSE AND scgd.is_active=TRUE
             WHERE  
-                (COALESCE(:#{#searchModel.pid}, NULL) IS NULL OR LOWER(hp.code) ILIKE LOWER(CONCAT('%', :#{#searchModel.pid}, '%')))
-                AND (COALESCE(:#{#searchModel.sid}, NULL) IS NULL OR LOWER(hcs.sid) ILIKE LOWER(CONCAT('%', :#{#searchModel.sid}, '%')))
-                AND (COALESCE(:#{#searchModel.patientName}, NULL) IS NULL OR LOWER(hp.full_name) ILIKE LOWER(CONCAT('%', :#{#searchModel.patientName}, '%')))
-                AND (COALESCE(:#{#searchModel.registerOrderNumber}, NULL) IS NULL OR LOWER(hro.register_order_number) ILIKE LOWER(CONCAT('%', :#{#searchModel.registerOrderNumber}, '%')))
+                (coalesce(:#{#searchModel.pid},null) is null or lower(hp.code) like concat('%',lower(:#{#searchModel.pid}),'%') )
+                AND (coalesce(:#{#searchModel.sid},null) is null or lower(hcs.sid) like concat('%',lower(:#{#searchModel.sid}),'%') )
+                AND (coalesce(:#{#searchModel.patientName},null) is null or lower(hp.full_name) like concat('%',lower(:#{#searchModel.patientName}),'%') )
+                AND (coalesce(:#{#searchModel.registerOrderNumber},null) is null or lower(hro.register_order_number) like concat('%',lower(:#{#searchModel.registerOrderNumber}),'%') )
                 
-                AND (COALESCE(:#{#searchModel.fromDateOfBirth}, NULL) IS NULL OR hp.date_of_birth >= TO_DATE(:#{#searchModel.fromDateOfBirth}, 'YYYY-MM-DD'))
-                AND (COALESCE(:#{#searchModel.toDateOfBirth}, NULL) IS NULL OR hp.date_of_birth <= TO_DATE(:#{#searchModel.toDateOfBirth}, 'YYYY-MM-DD'))
+                AND (coalesce(:#{#searchModel.fromDateOfBirth}, null) IS NULL OR hp.date_of_birth >= TO_DATE(:#{#searchModel.fromDateOfBirth}, 'YYYY-MM-DD'))
+                AND (coalesce(:#{#searchModel.toDateOfBirth}, null) IS NULL OR hp.date_of_birth <= TO_DATE(:#{#searchModel.toDateOfBirth}, 'YYYY-MM-DD'))
                 
-                 AND (COALESCE(:#{#searchModel.fromOrderAt}, NULL) IS NULL OR hro.created_at >= TO_DATE(:#{#searchModel.fromOrderAt}, 'YYYY-MM-DD'))
-                AND (COALESCE(:#{#searchModel.fromOrderAt}, NULL) IS NULL OR hp.created_at <= TO_DATE(:#{#searchModel.toOrderAt}, 'YYYY-MM-DD'))
+                 AND (coalesce(:#{#searchModel.fromOrderAt}, null) IS NULL OR hro.created_at >= TO_DATE(:#{#searchModel.fromOrderAt}, 'YYYY-MM-DD'))
+                AND (coalesce(:#{#searchModel.fromOrderAt}, null) IS NULL OR hp.created_at <= TO_DATE(:#{#searchModel.toOrderAt}, 'YYYY-MM-DD'))
                 
-                AND (COALESCE(:#{#searchModel.serviceGroupCode}, NULL) IS NULL OR LOWER(ssg.code) ILIKE LOWER(CONCAT('%', :#{#searchModel.serviceGroupCode}, '%')))
-                AND (COALESCE(:#{#searchModel.deptOrder}, NULL) IS NULL OR hro.dept_order = :#{#searchModel.deptOrder})
+                AND (coalesce(:#{#searchModel.serviceGroupCode},null) is null or lower(ssg.code) like concat('%',lower(:#{#searchModel.serviceGroupCode}),'%') )
+                AND (coalesce(:#{#searchModel.deptOrder},null) is null or hro.dept_order =:#{#searchModel.deptOrder} )
               
                 AND hro.is_out_service = TRUE AND csrh.is_deleted=FALSE AND csrh.is_active=TRUE 
             ORDER BY csrh.signed_at DESC
@@ -187,9 +187,9 @@ interface LisTestResultRepository : JpaRepository<ServiceResultHeader, UUID> {
         LEFT JOIN system.sys_service ss ON ss.id=hrs.service_id AND ss.is_deleted = FALSE AND ss.is_active = TRUE
         LEFT JOIN system.sys_service_group ssg ON ssg.id=ss.service_group_id AND ssg.is_deleted = FALSE AND ssg.is_active = TRUE
         WHERE 
-            (COALESCE(:#{#searchModel.registerCode}, NULL) IS NULL OR LOWER(hrs.reg_num) ILIKE LOWER(CONCAT('%', :#{#searchModel.registerCode}, '%')))
-            AND (COALESCE(:#{#searchModel.registerOrderNumber}, NULL) IS NULL OR LOWER(hcsrh.register_order_number) ILIKE LOWER(CONCAT('%', :#{#searchModel.registerOrderNumber}, '%')))
-            AND (:#{#searchModel.serviceGroupCode.isEmpty()} OR ssg.code IN :#{#searchModel.serviceGroupCode})
+            (coalesce(:#{#searchModel.registerCode},null) is null or lower(hrs.reg_num) like concat('%',lower(:#{#searchModel.registerCode}),'%') )
+            AND (coalesce(:#{#searchModel.registerOrderNumber},null) is null or lower(hcsrh.register_order_number) like concat('%',lower(:#{#searchModel.registerOrderNumber}),'%') )
+            AND (:#{#searchModel.serviceGroupCode.isEmpty()} OR ssg.code IN :#{#searchModel.serviceGroupCode} )
             AND hcsrh.is_deleted = FALSE AND hcsrh.is_active = TRUE
     """, nativeQuery = true
     )

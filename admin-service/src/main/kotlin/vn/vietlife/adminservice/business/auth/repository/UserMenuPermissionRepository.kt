@@ -22,7 +22,7 @@ interface UserMenuPermissionRepository : JpaRepository<UserMenuPermission, UserM
 
     @Query(
         """
-        SELECT new vn.vietlife.adminservice.business.category.dto.response.MenuDTO(m, mg, pm, NULL) 
+        SELECT new vn.vietlife.adminservice.business.category.dto.response.MenuDTO(m, mg, pm, null) 
         FROM Menu m
             LEFT JOIN MenuGroup mg ON m.menuGroupId = mg.id AND mg.isDeleted = false AND mg.isActive = true 
             LEFT JOIN Menu pm ON m.parentId = pm.id AND pm.isDeleted = false AND pm.isActive = true

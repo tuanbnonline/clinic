@@ -15,17 +15,18 @@ interface StorageRepository : ICategoryHasCodeRepository<Storage> {
 
     @Query(
         """
-        SELECT new vn.vietlife.adminservice.business.category.dto.response.StorageDTO(
+        select new vn.vietlife.adminservice.business.category.dto.response.StorageDTO(
             c,s.name,c1.name,d.name,false,c2.name
         )
-        FROM Storage c
-            LEFT JOIN Site s ON c.siteId = s.id AND s.isDeleted = false AND s.isActive = true
-            LEFT JOIN Category c1 ON c1.id = c.areaId AND c1.isDeleted = false AND c1.isActive = true
-            LEFT JOIN Category c2 ON c2.id = c.storageGroup AND c2.isDeleted = false AND c2.isActive = true
-            LEFT JOIN Department d ON d.id = c.departmentId AND d.isDeleted = false AND d.isActive = true
-        WHERE (COALESCE(:#{#searchModel.name}, NULL) IS NULL OR CAST(FUNCTION('unaccent', c.name) AS STRING) ILIKE FUNCTION('unaccent', CONCAT('%', :#{#searchModel.name}, '%')))
-        AND (COALESCE(:#{#searchModel.code}, NULL) IS NULL OR CAST(FUNCTION('unaccent', c.code) AS STRING) ILIKE FUNCTION('unaccent', CONCAT('%', :#{#searchModel.code}, '%')))
-        AND c.isDeleted = false
+        from Storage c
+            left join Site s on c.siteId = s.id and s.isDeleted = false and s.isActive = true
+            left join Category c1 on c1.id = c.areaId and c1.isDeleted = false and c1.isActive = true
+            left join Category c2 on c2.id = c.storageGroup and c2.isDeleted = false and c2.isActive = true
+            left join Department d on d.id = c.departmentId and d.isDeleted = false and d.isActive = true
+        where (coalesce(:#{#searchModel.name},null) is null or lower(c.name) like concat('%',lower(:#{#searchModel.name}),'%'))
+        and (coalesce(:#{#searchModel.code},null) is null or lower(c.code) like concat('%',lower(:#{#searchModel.code}),'%'))
+        and (coalesce(:#{#searchModel.code},null) is null or lower(c.code) like concat('%',lower(:#{#searchModel.code}),'%'))
+        and c.isDeleted = false
     """
     )
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<StorageDTO>

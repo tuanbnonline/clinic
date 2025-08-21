@@ -12,8 +12,8 @@ interface SurveyQuestionRepository : ICategoryRepository<SurveyQuestion> {
 
     @Query(
         """
-        SELECT c
-        FROM SurveyQuestion c
+        select c
+        from SurveyQuestion c
     """
     )
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<SurveyQuestion>
@@ -21,20 +21,20 @@ interface SurveyQuestionRepository : ICategoryRepository<SurveyQuestion> {
 
 //    @Query(
 //        """
-//        SELECT new vn.vietlife.adminservice.business.category.dto.response.ActiveIngredientDTO(ag)
-//        FROM ActiveIngredient ag
-//        WHERE (COALESCE(:#{#search.code}, NULL) IS NULL OR ag.code = :#{#search.code})
-//        AND (COALESCE(:#{#search.name}, NULL) IS NULL OR LOWER(ag.name) ILIKE LOWER(CONCAT('%', :#{#search.name}, '%')))
+//        select new vn.vietlife.adminservice.business.category.dto.response.ActiveIngredientDTO(ag)
+//        from ActiveIngredient ag
+//        where (coalesce(:#{#search.code},null) is null or ag.code = :#{#search.code})
+//        and (coalesce(:#{#search.name},null) is null or lower(ag.name) like concat('%',lower(:#{#search.name}),'%'))
 //    """
 //    )
 //    fun search(search: SearchActiveIngredientRequestDTO, pageable: Pageable): Page<ActiveIngredientDTO>
 
 
     @Query(
-        """SELECT new vn.vietlife.adminservice.business.category.dto.response.SurveyQuestionResponseDTO(s)
-         FROM SurveyQuestion s
-        WHERE s.surveyId = :surveyId AND s.isDeleted = false AND s.isActive = true
-        ORDER BY s.orderNum
+        """select new vn.vietlife.adminservice.business.category.dto.response.SurveyQuestionResponseDTO(s)
+         from SurveyQuestion s
+        where s.surveyId =:surveyId and s.isDeleted = false and s.isActive = true
+        order by s.orderNum
         """
     )
     fun findBySurveyIdAndIsDeletedFalseAndIsActiveTrueOrderByOrderNumAsc(surveyId: UUID): List<SurveyQuestionResponseDTO>

@@ -10,11 +10,11 @@ interface SurveyAnswerRepository : JpaRepository<SurveyAnswer, UUID> {
 
     @Query(
         """
-        SELECT new vn.vietlife.adminservice.business.category.dto.response.SurveyAnswerResponse(sa,sq,so)
-        FROM SurveyAnswer sa
-            LEFT JOIN SurveyQuestion sq ON sa.questionId = sq.id 
-            LEFT JOIN SurveyOption so ON sa.optionId = so.id
-        WHERE sa.surveyResponseId = :responseId AND sa.isDeleted = false
+        select new vn.vietlife.adminservice.business.category.dto.response.SurveyAnswerResponse(sa,sq,so)
+        from SurveyAnswer sa
+            left join SurveyQuestion sq on sa.questionId = sq.id 
+            left join SurveyOption so on sa.optionId = so.id
+        where sa.surveyResponseId = :responseId and sa.isDeleted = false
     """
     )
     fun findByResponseId(responseId: UUID): List<SurveyAnswerResponse>

@@ -13,14 +13,14 @@ interface PharmaCategoryRepository : ICategoryHasCodeRepository<PharmaCategory> 
 
     @Query(
         """
-        SELECT new vn.vietlife.adminservice.business.category.dto.response.PharmaCategoryDTO(
+        select new vn.vietlife.adminservice.business.category.dto.response.PharmaCategoryDTO(
             c
         )
-        FROM PharmaCategory c
-        WHERE (COALESCE(:#{#searchModel.name}, NULL) IS NULL OR CAST(FUNCTION('unaccent', c.name) AS STRING) ILIKE FUNCTION('unaccent', CONCAT('%', :#{#searchModel.name}, '%')))
-        AND (COALESCE(:#{#searchModel.code}, NULL) IS NULL OR CAST(FUNCTION('unaccent', c.code) AS STRING) ILIKE FUNCTION('unaccent', CONCAT('%', :#{#searchModel.code}, '%')))
-        AND (COALESCE(:#{#searchModel.isActive}, NULL) IS NULL OR c.isActive = :#{#searchModel.isActive})
-        AND c.isDeleted = false
+        from PharmaCategory c
+        where (coalesce(:#{#searchModel.name},null) is null or lower(c.name) like concat('%',lower(:#{#searchModel.name}),'%'))
+        and (coalesce(:#{#searchModel.code},null) is null or lower(c.code) like concat('%',lower(:#{#searchModel.code}),'%'))
+        and (coalesce(:#{#searchModel.isActive},null) is null or c.isActive = :#{#searchModel.isActive})
+        and c.isDeleted = false
     """
     )
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<PharmaCategoryDTO>

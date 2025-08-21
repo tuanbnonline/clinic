@@ -11,18 +11,18 @@ interface MembershipPublishRepository : JpaRepository<MembershipPublish, UUID> {
 
     @Query(
         """
-        SELECT coalesce(max(mp.version),0) 
-        FROM MembershipPublish mp
-        WHERE :#{#request.membershipId} = mp.membershipId
+        select coalesce(max(mp.version),0) 
+        from MembershipPublish mp
+        where :#{#request.membershipId} = mp.membershipId
     """
     )
     fun getCurrentVersionByMembershipCardId(request: MembershipCardPublishRequest): Long
 
     @Query(
         """
-        SELECT mp.*
-        FROM hms.membership_publish mp
-        WHERE mp.membership_id = :membershipId
+        select mp.*
+        from hms.membership_publish mp
+        where mp.membership_id = :membershipId
     """, nativeQuery = true
     )
     fun findAllByMembershipCardId(membershipId: UUID): MutableList<MembershipCardPublishProjection>

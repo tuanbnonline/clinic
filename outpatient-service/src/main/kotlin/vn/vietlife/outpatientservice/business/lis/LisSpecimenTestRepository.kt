@@ -37,7 +37,7 @@ interface LisSpecimenTestRepository : JpaRepository<SpecimenTest, UUID> {
             LEFT JOIN system.lis_service_parameter ssp ON ssp.id=hst.parameter_id AND ssp.is_deleted = FALSE AND ssp.is_active = TRUE
             LEFT JOIN hms.specimen hcp ON hcp.sid=hst.sid AND hcp.is_deleted = FALSE AND hcp.is_active = TRUE
             LEFT JOIN system.lis_lab_analyzer sla ON sla.id=hcp.lab_analyzer_id AND sla.is_deleted = FALSE AND sla.is_active = TRUE
-            WHERE hcp.register_order_id= :registerOrderId
+            WHERE hcp.register_order_id=:registerOrderId
     """, nativeQuery = true
     )
     fun findAllByRegisterOrderId(registerOrderId: UUID): List<ServiceParameterTestResultProjection>

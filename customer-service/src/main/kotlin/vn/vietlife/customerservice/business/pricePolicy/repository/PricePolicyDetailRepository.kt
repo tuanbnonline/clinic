@@ -13,11 +13,11 @@ interface PricePolicyDetailRepository : JpaRepository<PricePolicyDetail, UUID> {
 
     @Query(
         """
-        SELECT pp.*,ss.name AS servicename,ssg.name AS serviceGroupName
-        FROM hms.price_policy_detail pp
-            LEFT JOIN system.sys_service ss ON pp.service_id = ss.id AND ss.is_deleted = false AND ss.is_active = true
-            LEFT JOIN system.sys_service_group ssg on  pp.service_group_id = ssg.id AND ssg.is_deleted=false AND ssg.is_active = true 
-        WHERE (COALESCE(:#{#search.pricePolicyId}, NULL) IS NULL or  pp.price_policy_id = :#{#search.pricePolicyId})
+        select pp.*,ss.name as servicename,ssg.name as serviceGroupName
+        from hms.price_policy_detail pp
+            left join system.sys_service ss on pp.service_id = ss.id and ss.is_deleted = false and ss.is_active = true
+            left join system.sys_service_group ssg on  pp.service_group_id = ssg.id and ssg.is_deleted=false and  ssg.is_active = true 
+        where (coalesce(:#{#search.pricePolicyId},null) is null or  pp.price_policy_id = :#{#search.pricePolicyId})
     """, nativeQuery = true
     )
     fun search(search: SearchPricePolicyDetailRequest, pageable: Pageable): Page<PricePolicyDetailProjection>

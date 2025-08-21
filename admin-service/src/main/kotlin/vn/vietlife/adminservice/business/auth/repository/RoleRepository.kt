@@ -11,16 +11,17 @@ import vn.vietlife.adminservice.business.category.repository.ICategoryHasCodeRep
 
 @Repository
 interface RoleRepository : ICategoryHasCodeRepository<Role> {
+
     @Query(
         """
-        SELECT new vn.vietlife.adminservice.business.auth.dto.response.RoleDTO(r, s.name)
-        FROM Role r
-            LEFT JOIN Site s ON r.siteId = s.id AND s.isActive = true AND s.isDeleted = false
-        WHERE (COALESCE(:#{#searchModel.name}, NULL) IS NULL 
-                OR CAST(FUNCTION('unaccent', r.name) AS STRING) ILIKE CAST(FUNCTION('unaccent', CONCAT('%', :#{#searchModel.name}, '%')) AS STRING))
-        AND (COALESCE(:#{#searchModel.code}, NULL) IS NULL 
-                OR CAST(FUNCTION('unaccent', r.code) AS STRING) ILIKE CAST(FUNCTION('unaccent', CONCAT('%', :#{#searchModel.code}, '%')) AS STRING))
-        AND r.isDeleted = false
+        select new vn.vietlife.adminservice.business.auth.dto.response.RoleDTO(
+            r, s.name
+        )
+        from Role r
+            left join Site s on r.siteId = s.id and s.isActive = true and s.isDeleted = false
+        where (coalesce(:#{#searchModel.name},null) is null or lower(r.name) like concat('%',lower(:#{#searchModel.name}),'%'))
+        and (coalesce(:#{#searchModel.code},null) is null or lower(r.code) like concat('%',lower(:#{#searchModel.code}),'%'))
+        and r.isDeleted = false
     """
     )
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<RoleDTO>

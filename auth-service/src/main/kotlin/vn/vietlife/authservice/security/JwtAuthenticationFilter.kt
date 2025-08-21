@@ -39,15 +39,15 @@
 //
 //        // Check if the Authorization header exists and starts with "Bearer"
 //        if (header != null && header.startsWith("Bearer ")) {
-//            val token = header.substring(7) // Extract token FROM "Bearer <token>"
+//            val token = header.substring(7) // Extract token from "Bearer <token>"
 //
 //            if (jwtService.validateToken(token)) {
-//                // Get username FROM the token
+//                // Get username from the token
 //                val username = jwtService.extractUsername(token)
 //
 //                // Prevent re-authentication if already authenticated
 //                if (SecurityContextHolder.getContext().authentication == null) {
-//                    // Load user FROM DB (should implement UserDetailsService)
+//                    // Load user from DB (should implement UserDetailsService)
 //                    val user = userService.loadUserByUsername(username)
 //
 //                    // Optional: validate token against user details

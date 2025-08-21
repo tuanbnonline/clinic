@@ -11,10 +11,10 @@ interface PromotionVoucherRepository : JpaRepository<PromotionVoucher, UUID> {
 
     @Query(
         """
-        SELECT new vn.vietlife.customerservice.business.promotion.dto.response.PromotionVoucherResponse(pv,v.name)
-        FROM PromotionVoucher pv
-        LEFT JOIN Voucher v ON v.id = pv.voucherId
-        WHERE pv.programId = :programId
+        select new vn.vietlife.customerservice.business.promotion.dto.response.PromotionVoucherResponse(pv,v.name)
+        from PromotionVoucher pv
+        left join Voucher v on v.id = pv.voucherId
+        where pv.programId = :programId
     """
     )
     fun findByProgramId(programId: UUID): MutableList<PromotionVoucherResponse>

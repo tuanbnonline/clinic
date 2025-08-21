@@ -194,11 +194,11 @@ WHERE hf.is_deleted = FALSE
 //        ) AS t
 //        WHERE 1=1
 //            AND
-//                (COALESCE(:#{#searchModel.customerCode}, NULL) IS NULL OR LOWER(t.customerCode) ILIKE LOWER(CONCAT('%', :#{#searchModel.customerCode}, '%')))
+//                (coalesce(:#{#searchModel.customerCode}, null) is null or lower(t.customerCode) like concat('%',lower(:#{#searchModel.customerCode}),'%'))
 //            AND
-//                (COALESCE(:#{#searchModel.registerCode}, NULL) IS NULL OR LOWER(t.registerCode) ILIKE LOWER(CONCAT('%', :#{#searchModel.registerCode}, '%')))
+//                (coalesce(:#{#searchModel.registerCode}, null) is null or lower(t.registerCode) like concat('%',lower(:#{#searchModel.registerCode}),'%'))
 //            AND
-//                (COALESCE(:#{#searchModel.customerName}, NULL) IS NULL OR LOWER(t.customerName) ILIKE LOWER(CONCAT('%', :#{#searchModel.customerName}, '%')));
+//                (coalesce(:#{#searchModel.customerName}, null) is null or lower(t.customerName) like concat('%',lower(:#{#searchModel.customerName}),'%'));
 //        """,
 //        nativeQuery = true
 //    )
@@ -329,9 +329,11 @@ WHERE hf.is_deleted = FALSE
             ) t
             WHERE 1 = 1
             AND
-                (COALESCE(:#{#searchModel.customerCode}, NULL) IS NULL OR LOWER(UNACCENT(t.customerCode)) ILIKE LOWER(UNACCENT(CONCAT('%', :#{#searchModel.customerCode}, '%')))
+                (coalesce(:#{#searchModel.customerCode}, null) is null or lower(t.customerCode) like concat('%',lower(:#{#searchModel.customerCode}),'%'))
             AND
-                (COALESCE(:#{#searchModel.customerName}, NULL) IS NULL OR LOWER(UNACCENT(t.customerName)) ILIKE LOWER(UNACCENT(CONCAT('%', :#{#searchModel.customerName}, '%')))
+                (coalesce(:#{#searchModel.registerCode}, null) is null or lower(t.registerCode) like concat('%',lower(:#{#searchModel.registerCode}),'%'))
+            AND
+                (coalesce(:#{#searchModel.customerName}, null) is null or lower(t.customerName) like concat('%',lower(:#{#searchModel.customerName}),'%'))
         """,
         countQuery = """
             SELECT COUNT(1)
@@ -447,9 +449,11 @@ WHERE hf.is_deleted = FALSE
             ) t
             WHERE 1 = 1
                       AND
-                (COALESCE(:#{#searchModel.customerCode}, NULL) IS NULL OR LOWER(UNACCENT(t.customerCode)) ILIKE LOWER(UNACCENT(CONCAT('%', :#{#searchModel.customerCode}, '%')))
+                (coalesce(:#{#searchModel.customerCode}, null) is null or lower(t.customerCode) like concat('%',lower(:#{#searchModel.customerCode}),'%'))
             AND
-                (COALESCE(:#{#searchModel.customerName}, NULL) IS NULL OR LOWER(UNACCENT(t.customerName)) ILIKE LOWER(UNACCENT(CONCAT('%', :#{#searchModel.customerName}, '%')))
+                (coalesce(:#{#searchModel.registerCode}, null) is null or lower(t.registerCode) like concat('%',lower(:#{#searchModel.registerCode}),'%'))
+            AND
+                (coalesce(:#{#searchModel.customerName}, null) is null or lower(t.customerName) like concat('%',lower(:#{#searchModel.customerName}),'%'))
         """,
         nativeQuery = true
     )
@@ -482,15 +486,15 @@ FROM hms.fee hf
 WHERE hf.is_active = TRUE
   AND hf.is_deleted = FALSE
   AND hp.is_deleted = FALSE
-    AND (COALESCE(:#{#searchModel.vnInsNum}, NULL) IS NULL or
-       LOWER(hr.vn_ins_num) ILIKE LOWER(CONCAT('%', :#{#searchModel.vnInsNum}, '%')))
-  AND (COALESCE(:#{#searchModel.gender}, NULL) IS NULL OR hp.gender = :#{#searchModel.gender})
-  AND (COALESCE(:#{#searchModel.registerCode}, NULL) IS NULL or
-       LOWER(UNACCENT(hr.code)) ILIKE LOWER(UNACCENT(CONCAT('%', :#{#searchModel.registerCode}, '%')))
-  AND (COALESCE(:#{#searchModel.customerName}, NULL) IS NULL or
-       LOWER(UNACCENT(hp.full_name)) ILIKE LOWER(UNACCENT(CONCAT('%', :#{#searchModel.customerName}, '%')))
-  AND (COALESCE(:#{#searchModel.requestType}, NULL) IS NULL OR hr.request_type = :#{#searchModel.requestType})
-AND (COALESCE(:#{#searchModel.feeEmp}, NULL) IS NULL OR hf.fee_emp = :#{#searchModel.feeEmp})
+    AND (coalesce(:#{#searchModel.vnInsNum}, null) is null or
+       lower(hr.vn_ins_num) like concat('%', lower(:#{#searchModel.vnInsNum}), '%'))
+  AND (coalesce(:#{#searchModel.gender}, null) IS NULL OR hp.gender = :#{#searchModel.gender})
+  AND (coalesce(:#{#searchModel.registerCode}, null) is null or
+       lower(hr.code) like concat('%', lower(:#{#searchModel.registerCode}), '%'))
+  AND (coalesce(:#{#searchModel.customerName}, null) is null or
+       lower(hp.full_name) like concat('%', lower(:#{#searchModel.customerName}), '%'))
+  AND (coalesce(:#{#searchModel.requestType}, null) IS NULL OR hr.request_type = :#{#searchModel.requestType})
+AND (coalesce(:#{#searchModel.feeEmp}, null) IS NULL OR hf.fee_emp = :#{#searchModel.feeEmp})
 
 ORDER BY hf.fee_time DESC
     """,
@@ -562,22 +566,22 @@ WHERE scc.customer_id = :patientId
     @Query(
         """
         select  fd.*,
-                scc.name AS feeItemName,
-                f.id AS feeId,
-                f.fee_type AS feeType,
-                f.fee_number AS feeNumber,
-                f.fee_payment_date AS feePaymentDate,
-                f.fee_payment_time AS feePaymentTime,
-                f.fee_payment AS feePayment,
-                f.vat_number AS vatNumber,
-                s.name AS siteName,
-                e.full_name AS empOrderName
-        FROM hms.fee_detail fd 
-            JOIN hms.fee f ON fd.fee_id = f.id AND f.pid = :patientId
-            LEFT JOIN system.sys_service_combo scc ON fd.fee_item_id = scc.id
-            LEFT JOIN system.sys_site s ON fd.site_id =s.id AND s.is_deleted = false AND s.is_active = true
-            LEFT JOIN system.sys_employee e ON fd.emp_order_id = e.id AND s.is_deleted = false AND s.is_active = true
-        WHERE fd.is_active = true AND fd.is_deleted = false
+                scc.name as feeItemName,
+                f.id as feeId,
+                f.fee_type as feeType,
+                f.fee_number as feeNumber,
+                f.fee_payment_date as feePaymentDate,
+                f.fee_payment_time as feePaymentTime,
+                f.fee_payment as feePayment,
+                f.vat_number as vatNumber,
+                s.name as siteName,
+                e.full_name as empOrderName
+        from hms.fee_detail fd 
+            join hms.fee f on fd.fee_id = f.id and f.pid = :patientId
+            left join system.sys_service_combo scc on fd.fee_item_id = scc.id
+            left join system.sys_site s on fd.site_id =s.id and s.is_deleted = false and s.is_active = true
+            left join system.sys_employee e on fd.emp_order_id = e.id and s.is_deleted = false and s.is_active = true
+        where fd.is_active = true and fd.is_deleted = false
     """, nativeQuery = true
     )
     fun getAllPaymentByPatientId(patientId: UUID, pageable: Pageable): Page<PaymentDetailHistoriesProject>

@@ -14,13 +14,13 @@ interface EmployeePartnerSaleRepository : ICategoryRepository<EmployeePartnerSal
 
     @Query(
         """
-        SELECT new vn.vietlife.adminservice.business.category.dto.response.EmployeePartnerSaleDTO(
+        select new vn.vietlife.adminservice.business.category.dto.response.EmployeePartnerSaleDTO(
             c,'partnerName',e.name,f.name
         ) 
-        FROM EmployeePartnerSale c
-            LEFT JOIN Employee e ON e.id = c.employeeId AND e.isActive = true AND e.isDeleted = false
-            LEFT JOIN Facility f ON c.facilityId = f.id AND f.isActive = true AND f.isDeleted = false
-        WHERE c.isDeleted = false
+        from EmployeePartnerSale c
+            left join Employee e on e.id = c.employeeId and e.isActive = true and e.isDeleted = false
+            left join Facility f on c.facilityId = f.id and f.isActive = true and f.isDeleted = false
+        where c.isDeleted = false
     """
     )
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<EmployeePartnerSaleDTO>

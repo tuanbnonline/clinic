@@ -11,33 +11,33 @@ interface PharmaGroupRepository : ICategoryHasCodeRepository<PharmaGroup> {
 
     @Query(
         """
-        SELECT c FROM PharmaGroup c
-        WHERE (COALESCE(:#{#searchModel.code}, NULL) IS NULL OR CAST(FUNCTION('unaccent', c.name) AS STRING) ILIKE FUNCTION('unaccent', CONCAT('%', :#{#searchModel.name}, '%')))
-        AND (COALESCE(:#{#searchModel.code}, NULL) IS NULL OR CAST(FUNCTION('unaccent', c.code) AS STRING) ILIKE FUNCTION('unaccent', CONCAT('%', :#{#searchModel.code}, '%')))
-        AND c.isDeleted = false
+        select c from PharmaGroup c
+        where (coalesce(:#{#searchModel.code},null) is null or lower(c.name) like concat('%',lower(:#{#searchModel.name}),'%'))
+        and (coalesce(:#{#searchModel.code},null) is null or lower(c.code) like concat('%',lower(:#{#searchModel.code}),'%'))
+        and c.isDeleted = false
     """
     )
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<PharmaGroup>
 
     @Query(
         """
-        SELECT new vn.vietlife.adminservice.business.category.dto.response.PharmaGroupResponse(
+        select new vn.vietlife.adminservice.business.category.dto.response.PharmaGroupResponse(
             c,pt)
-        FROM PharmaGroup c
-            LEFT JOIN PharmaType pt ON c.pharmaTypeId = pt.id AND pt.isDeleted = false AND c.isActive = true
-        WHERE c.isDeleted = false AND c.isActive = true
+        from PharmaGroup c
+            left join PharmaType pt on c.pharmaTypeId = pt.id and pt.isDeleted = false and c.isActive = true
+        where c.isDeleted = false and c.isActive = true
     """
     )
     fun findAllDetails(): List<PharmaGroupResponse>
 
     @Query(
         """
-        SELECT pg 
-        FROM PharmaGroup pg
-        WHERE pg.isDeleted = false 
-        AND (COALESCE(:#{#searchModel.isActive}, NULL) IS NULL OR pg.isActive = :#{#searchModel.isActive})
-        AND (COALESCE(:#{#searchModel.code}, NULL) IS NULL OR CAST(FUNCTION('unaccent', pg.code) AS STRING) ILIKE FUNCTION('unaccent', CONCAT('%', :#{#searchModel.code}, '%')))
-        AND (COALESCE(:#{#searchModel.name}, NULL) IS NULL OR CAST(FUNCTION('unaccent', pg.name) AS STRING) ILIKE FUNCTION('unaccent', CONCAT('%', :#{#searchModel.name}, '%')))
+        select pg 
+        from PharmaGroup pg
+        where pg.isDeleted = false 
+        and (coalesce(:#{#searchModel.isActive},null) is null or pg.isActive = :#{#searchModel.isActive})
+        and (coalesce(:#{#searchModel.code},null) is null or lower(pg.code) like concat('%',lower(:#{#searchModel.code}),'%'))
+        and (coalesce(:#{#searchModel.name},null) is null or lower(pg.name) like concat('%',lower(:#{#searchModel.name}),'%'))
     """
     )
     fun search(

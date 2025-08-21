@@ -24,79 +24,79 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
 
     @Query(
         """
-        SELECT 
-            r.id AS id,
-            p.code AS patientCode,
-            r.code AS registerCode,
-            p.full_name AS fullName,
-            p.date_of_birth AS dateOfBirth,
-            c.name AS gender,
-            p.phone_number AS phoneNumber,
-            r.created_at AS createdAt,
-            r.register_date AS registerDate,
-            p.address AS address,
-            p.full_address AS fullAddress,
-            r.request_type AS requestType,
-            requestType.name AS requestTypeName,
-            ex.doctor_id AS doctorId,
-            doctor.name AS doctorName,
-            ex.dept_id AS deptId,
-            dept.name AS deptName,
-            r.created_by AS createdBy,
-            createdBy.name AS createdByName,
-            r.register_note AS note,
-            exists(SELECT f.id
-                FROM hms.fee f 
-                WHERE f.register_id = r.id AND f.is_active = true AND f.is_deleted = false
-                AND f.fee_status = :feeStatus
+        select 
+            r.id as id,
+            p.code as patientCode,
+            r.code as registerCode,
+            p.full_name as fullName,
+            p.date_of_birth as dateOfBirth,
+            c.name as gender,
+            p.phone_number as phoneNumber,
+            r.created_at as createdAt,
+            r.register_date as registerDate,
+            p.address as address,
+            p.full_address as fullAddress,
+            r.request_type as requestType,
+            requestType.name as requestTypeName,
+            ex.doctor_id as doctorId,
+            doctor.name as doctorName,
+            ex.dept_id as deptId,
+            dept.name as deptName,
+            r.created_by as createdBy,
+            createdBy.name as createdByName,
+            r.register_note as note,
+            exists(select f.id
+                from hms.fee f 
+                where f.register_id = r.id and f.is_active = true and f.is_deleted = false
+                and f.fee_status = :feeStatus
             ) as  isUnpaid
-        FROM hms.register r
-            JOIN hms.patient p ON r.patient_id = p.id
-            LEFT JOIN system.sys_category c ON p.gender = c.id AND c.is_deleted = false AND c.is_active = true
-            LEFT JOIN system.sys_category requestType ON r.request_type = requestType.id AND requestType.is_deleted = false AND requestType.is_active = true
-            LEFT JOIN hms.exam ex ON ex.register_id = r.id AND ex.is_deleted = false AND ex.is_active = true AND ex.exam_doc_type = :examDocType
-            LEFT JOIN system.sys_employee doctor ON ex.doctor_id = doctor.id AND doctor.is_deleted = false AND doctor.is_active = true 
-            LEFT JOIN system.sys_department dept ON ex.dept_id = dept.id AND dept.is_deleted = false AND dept.is_active = true 
-            LEFT JOIN system.sys_employee createdBy ON r.created_by = createdBy.id AND createdBy.is_deleted = false AND createdBy.is_active = true
-        WHERE 
-            (COALESCE(:#{#searchModel.fullName}, NULL) IS NULL OR LOWER(UNACCENT(p.full_name)) ILIKE LOWER(UNACCENT(CONCAT('%', :#{#searchModel.fullName}, '%')))
-        AND (COALESCE(:#{#searchModel.registerCode}, NULL) IS NULL OR LOWER(UNACCENT(r.code)) ILIKE LOWER(UNACCENT(CONCAT('%', :#{#searchModel.registerCode}, '%')))
-        AND (COALESCE(:#{#searchModel.patientCode}, NULL) IS NULL OR LOWER(UNACCENT(p.code)) ILIKE LOWER(UNACCENT(CONCAT('%', :#{#searchModel.patientCode}, '%')))
-        AND (COALESCE(:#{#searchModel.fromDateOfBirth}, NULL) IS NULL OR p.date_of_birth >= :#{#searchModel.fromDateOfBirth})
-        AND (COALESCE(:#{#searchModel.toDateOfBirth}, NULL) IS NULL OR p.date_of_birth <= :#{#searchModel.toDateOfBirth})
-        AND (COALESCE(:#{#searchModel.gender}, NULL) IS NULL OR p.gender = :#{#searchModel.gender})
-        AND (COALESCE(:#{#searchModel.phoneNumber}, NULL) IS NULL OR LOWER(UNACCENT(p.phone_number)) ILIKE LOWER(UNACCENT(CONCAT('%', :#{#searchModel.phoneNumber}, '%')))  )
-        AND (COALESCE(:#{#searchModel.createdBy}, NULL) IS NULL OR r.created_by = :#{#searchModel.createdBy})
-        AND (COALESCE(:#{#searchModel.requestType}, NULL) IS NULL OR r.request_type = :#{#searchModel.requestType})
-        AND (COALESCE(:#{#searchModel.registerDateFromDate}, NULL) IS NULL OR r.register_date >= :#{#searchModel.registerDateFromDate})
-        AND (COALESCE(:#{#searchModel.registerDateToDate}, NULL) IS NULL OR r.register_date <= :#{#searchModel.registerDateToDate})
-        AND (COALESCE(:#{#searchModel.statusId}, NULL) IS NULL OR r.status = :#{#searchModel.statusId})
-        AND r.is_deleted = false
-        AND r.is_active = true
-        AND p.is_deleted = false
-        AND p.is_active = true
+        from hms.register r
+            join hms.patient p on r.patient_id = p.id
+            left join system.sys_category c on p.gender = c.id and c.is_deleted = false and c.is_active = true
+            left join system.sys_category requestType on r.request_type = requestType.id and requestType.is_deleted = false and requestType.is_active = true
+            left join hms.exam ex on ex.register_id = r.id and ex.is_deleted = false and ex.is_active = true and ex.exam_doc_type = :examDocType
+            left join system.sys_employee doctor on ex.doctor_id = doctor.id and doctor.is_deleted = false and doctor.is_active = true 
+            left join system.sys_department dept on ex.dept_id = dept.id and dept.is_deleted = false and dept.is_active = true 
+            left join system.sys_employee createdBy on r.created_by = createdBy.id and createdBy.is_deleted = false and createdBy.is_active = true
+        where 
+            (coalesce(:#{#searchModel.fullName},null) is null or lower(p.full_name) like concat('%',lower(:#{#searchModel.fullName}),'%') )
+        and (coalesce(:#{#searchModel.registerCode},null) is null or lower(r.code) like concat('%',lower(:#{#searchModel.registerCode}),'%') )
+        and (coalesce(:#{#searchModel.patientCode},null) is null or lower(p.code) like concat('%',lower(:#{#searchModel.patientCode}),'%') )
+        and (coalesce(:#{#searchModel.fromDateOfBirth},null) is null or p.date_of_birth >= :#{#searchModel.fromDateOfBirth} )
+        and (coalesce(:#{#searchModel.toDateOfBirth},null) is null or p.date_of_birth <= :#{#searchModel.toDateOfBirth} )
+        and (coalesce(:#{#searchModel.gender},null) is null or p.gender = :#{#searchModel.gender} )
+        and (coalesce(:#{#searchModel.phoneNumber},null) is null or lower(p.phone_number) like concat('%',lower(:#{#searchModel.phoneNumber}),'%')  )
+        and (coalesce(:#{#searchModel.createdBy},null) is null or r.created_by = :#{#searchModel.createdBy} )
+        and (coalesce(:#{#searchModel.requestType},null) is null or r.request_type = :#{#searchModel.requestType} )
+        and (coalesce(:#{#searchModel.registerDateFromDate},null) is null or r.register_date >= :#{#searchModel.registerDateFromDate} )
+        and (coalesce(:#{#searchModel.registerDateToDate},null) is null or r.register_date <= :#{#searchModel.registerDateToDate} )
+        and (coalesce(:#{#searchModel.statusId},null) is null or r.status = :#{#searchModel.statusId} )
+        and r.is_deleted = false
+        and r.is_active = true
+        and p.is_deleted = false
+        and p.is_active = true
     """,
         countQuery = """
-        SELECT count(1)
-        FROM hms.register r
-            JOIN hms.patient p ON r.patient_id = p.id
-        WHERE 
-            (COALESCE(:#{#searchModel.fullName}, NULL) IS NULL OR LOWER(UNACCENT(p.full_name)) ILIKE LOWER(UNACCENT(CONCAT('%', :#{#searchModel.fullName}, '%')))
-        AND (COALESCE(:#{#searchModel.registerCode}, NULL) IS NULL OR LOWER(UNACCENT(r.code)) ILIKE LOWER(UNACCENT(CONCAT('%', :#{#searchModel.registerCode}, '%')))
-        AND (COALESCE(:#{#searchModel.patientCode}, NULL) IS NULL OR LOWER(UNACCENT(p.code)) ILIKE LOWER(UNACCENT(CONCAT('%', :#{#searchModel.patientCode}, '%')))
-        AND (COALESCE(:#{#searchModel.fromDateOfBirth}, NULL) IS NULL OR p.date_of_birth >= :#{#searchModel.fromDateOfBirth})
-        AND (COALESCE(:#{#searchModel.toDateOfBirth}, NULL) IS NULL OR p.date_of_birth <= :#{#searchModel.toDateOfBirth})
-        AND (COALESCE(:#{#searchModel.gender}, NULL) IS NULL OR p.gender = :#{#searchModel.gender})
-        AND (COALESCE(:#{#searchModel.phoneNumber}, NULL) IS NULL OR LOWER(UNACCENT(p.phone_number)) ILIKE LOWER(UNACCENT(CONCAT('%', :#{#searchModel.phoneNumber}, '%')))  )
-        AND (COALESCE(:#{#searchModel.createdBy}, NULL) IS NULL OR r.created_by = :#{#searchModel.createdBy})
-        AND (COALESCE(:#{#searchModel.requestType}, NULL) IS NULL OR r.request_type = :#{#searchModel.requestType})
-        AND (COALESCE(:#{#searchModel.registerDateFromDate}, NULL) IS NULL OR r.register_date >= :#{#searchModel.registerDateFromDate})
-        AND (COALESCE(:#{#searchModel.registerDateToDate}, NULL) IS NULL OR r.register_date <= :#{#searchModel.registerDateToDate})
-        AND (COALESCE(:#{#searchModel.statusId}, NULL) IS NULL OR r.status = :#{#searchModel.statusId})
-        AND r.is_deleted = false
-        AND r.is_active = true
-        AND p.is_deleted = false
-        AND p.is_active = true
+        select count(1)
+        from hms.register r
+            join hms.patient p on r.patient_id = p.id
+        where 
+            (coalesce(:#{#searchModel.fullName},null) is null or lower(p.full_name) like concat('%',lower(:#{#searchModel.fullName}),'%') )
+        and (coalesce(:#{#searchModel.registerCode},null) is null or lower(r.code) like concat('%',lower(:#{#searchModel.registerCode}),'%') )
+        and (coalesce(:#{#searchModel.patientCode},null) is null or lower(p.code) like concat('%',lower(:#{#searchModel.patientCode}),'%') )
+        and (coalesce(:#{#searchModel.fromDateOfBirth},null) is null or p.date_of_birth >= :#{#searchModel.fromDateOfBirth} )
+        and (coalesce(:#{#searchModel.toDateOfBirth},null) is null or p.date_of_birth <= :#{#searchModel.toDateOfBirth} )
+        and (coalesce(:#{#searchModel.gender},null) is null or p.gender = :#{#searchModel.gender} )
+        and (coalesce(:#{#searchModel.phoneNumber},null) is null or lower(p.phone_number) like concat('%',lower(:#{#searchModel.phoneNumber}),'%')  )
+        and (coalesce(:#{#searchModel.createdBy},null) is null or r.created_by = :#{#searchModel.createdBy} )
+        and (coalesce(:#{#searchModel.requestType},null) is null or r.request_type = :#{#searchModel.requestType} )
+        and (coalesce(:#{#searchModel.registerDateFromDate},null) is null or r.register_date >= :#{#searchModel.registerDateFromDate} )
+        and (coalesce(:#{#searchModel.registerDateToDate},null) is null or r.register_date <= :#{#searchModel.registerDateToDate} )
+        and (coalesce(:#{#searchModel.statusId},null) is null or r.status = :#{#searchModel.statusId} )
+        and r.is_deleted = false
+        and r.is_active = true
+        and p.is_deleted = false
+        and p.is_active = true
     """, nativeQuery = true
     )
     fun search(
@@ -188,7 +188,7 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
                    fd.fee_paid         AS paymentAmount,
                    fd.fee_status       AS paymentStatus,
                    f.fee_number        AS feeNumber,
-                   CONCAT(f.fee_date, ' ', f.fee_time) AS paymentTime,
+                   concat(f.fee_date, ' ', f.fee_time) AS paymentTime,
                    fd.usage_status     AS usageStatus
             FROM hms.fee_detail fd
                      LEFT JOIN hms.fee f ON f.id = fd.fee_id
@@ -206,12 +206,12 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
         SELECT new vn.vietlife.outpatientservice.business.register.dto.response.RegisterVitalSignResponse(r, p)
         FROM RegisterEntity r
             LEFT JOIN PatientEntity p ON p.id = r.patientId AND p.isDeleted = false AND p.isActive = true
-        WHERE CAST(FUNCTION('unaccent', p.fullName) AS STRING) ILIKE CAST(FUNCTION('unaccent', :#{#searchParam.patientName}) AS STRING)  
-            AND CAST(FUNCTION('unaccent', r.code) AS STRING) ILIKE CAST(FUNCTION('unaccent', :#{#searchParam.registerNumber}) AS STRING)  
-            AND CAST(FUNCTION('unaccent', p.code) AS STRING) ILIKE CAST(FUNCTION('unaccent', :#{#searchParam.pid}) AS STRING) 
+        WHERE p.fullName ILIKE :#{#searchParam.patientName}  
+            AND r.code ILIKE :#{#searchParam.registerNumber}  
+            AND p.code ILIKE :#{#searchParam.pid}  
             AND (:#{#searchParam.birthDate} IS NULL OR p.dateOfBirth = :#{#searchParam.birthDate})
             AND (:#{#searchParam.gender} IS NULL OR p.gender = :#{#searchParam.gender})
-            AND CAST(FUNCTION('unaccent', p.phoneNumber) AS STRING) ILIKE CAST(FUNCTION('unaccent', :#{#searchParam.phoneNumber}) AS STRING)
+            AND p.phoneNumber ILIKE :#{#searchParam.phoneNumber}
             AND (:#{#searchParam.requestType} IS NULL OR r.requestType = :#{#searchParam.requestType})
             AND r.isDeleted = false AND r.isActive = true
     """
@@ -260,32 +260,32 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
     @Query(
         """
         with totalPayment as(
-            SELECT f.register_id AS registerId, sum(COALESCE(f.fee_payment,0)) AS totalPay
-            FROM hms.fee f 
-            WHERE f.is_deleted = false AND f.is_active = true
-            AND f.is_cancel = false AND f.is_refund = false
-            GROUP BY f.register_id
+            select f.register_id as registerId, sum(coalesce(f.fee_payment,0)) as totalPay
+            from hms.fee f 
+            where f.is_deleted = false and f.is_active = true
+            and f.is_cancel = false and f.is_refund = false
+            group by f.register_id
         )    
             
-        SELECT re.*,
-            dept.name AS deptName,
-            doctor.full_name AS doctorName,
-            ec.treatment_conclusion AS treatmentConclusion,
-            ec.appointment_date AS appointmentDate,
-            tp.totalPay AS totalPay
-        FROM hms.register re
-            LEFT JOIN hms.exam ex ON re.id = ex.register_id AND ex.is_deleted = false AND ex.is_active = true AND ex.exam_doc_type = :examDocType
-            LEFT JOIN hms.exam_conclusion ec ON ec.exam_id = ex.id
-            LEFT JOIN system.sys_employee doctor ON ex.doctor_id = doctor.id AND doctor.is_deleted = false AND doctor.is_active = true 
-            LEFT JOIN system.sys_department dept ON ex.dept_id = dept.id AND dept.is_deleted = false AND dept.is_active = true
-            LEFT JOIN totalPayment tp ON tp.registerId = re.id 
-        WHERE re.patient_id = :patientId
-        AND re.is_deleted = false AND re.is_active = true
+        select re.*,
+            dept.name as deptName,
+            doctor.full_name as doctorName,
+            ec.treatment_conclusion as treatmentConclusion,
+            ec.appointment_date as appointmentDate,
+            tp.totalPay as totalPay
+        from hms.register re
+            left join hms.exam ex on re.id = ex.register_id and ex.is_deleted = false and ex.is_active = true and ex.exam_doc_type = :examDocType
+            left join hms.exam_conclusion ec on ec.exam_id = ex.id
+            left join system.sys_employee doctor on ex.doctor_id = doctor.id and doctor.is_deleted = false and doctor.is_active = true 
+            left join system.sys_department dept on ex.dept_id = dept.id and dept.is_deleted = false and dept.is_active = true
+            left join totalPayment tp on tp.registerId = re.id 
+        where re.patient_id = :patientId
+        and re.is_deleted = false and re.is_active = true
     """, countQuery = """
-        SELECT count(1)
-        FROM hms.register re
-        WHERE re.patient_id = :patientId
-        AND re.is_deleted = false AND re.is_active = true
+        select count(1)
+        from hms.register re
+        where re.patient_id = :patientId
+        and re.is_deleted = false and re.is_active = true
     """, nativeQuery = true
     )
     fun getAllRegisterByPatientId(
@@ -296,12 +296,12 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
 
     @Query(
         """
-        SELECT 
+        select 
          4000033200  as totalPaymentOfServiceCombo,
          345345345  as totalPaymentOfOutServiceCombo,
          345345345  as totalPaymentOfPrescription,
          234234234  as totalPaymentOfRetailPres,
-         4 AS numberOfOutPatient,
+         4 as numberOfOutPatient,
          2  as numberOfInPatient,
          9  as totalPrescription,
          10  as totalRetailPres

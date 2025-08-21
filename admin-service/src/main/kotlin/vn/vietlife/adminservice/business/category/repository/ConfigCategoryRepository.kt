@@ -17,9 +17,9 @@ interface ConfigCategoryRepository : JpaRepository<ConfigCategory, UUID> {
 
     fun findFirstByCode(code: String): ConfigCategory?
 
-    @Query("SELECT c FROM ConfigCategory c ORDER BY c.code")
+    @Query("select c from ConfigCategory c ORDER BY c.code")
     fun findAllMenus(): List<ConfigCategoryProjection>
 
-    @Query("SELECT c FROM ConfigCategory c WHERE c.isActive = true ORDER BY c.code")
+    @Query("select c from ConfigCategory c WHERE c.isActive = true ORDER BY c.code")
     fun findAllActiveMenus(): List<ConfigCategoryProjection>
 }

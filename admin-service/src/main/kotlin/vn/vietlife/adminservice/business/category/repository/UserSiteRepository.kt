@@ -13,14 +13,14 @@ interface UserSiteRepository : ICategoryRepository<UserSite> {
 
     @Query(
         """
-        SELECT new vn.vietlife.adminservice.business.category.dto.response.UserSiteDTO(
+        select new vn.vietlife.adminservice.business.category.dto.response.UserSiteDTO(
             us,'',s.name
         )
-        FROM UserSite us
+        from UserSite us
             
-            LEFT JOIN Site s ON us.siteId = s.id AND s.isActive=true AND s.isDeleted=false
+            left join Site s on us.siteId = s.id and s.isActive=true and s.isDeleted=false
     """
     )
-//    LEFT JOIN User u ON us.userId = u.id AND u.isActive=true AND u.isDeleted=false
+//    left join User u on us.userId = u.id and u.isActive=true and u.isDeleted=false
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<UserSiteDTO>
 }

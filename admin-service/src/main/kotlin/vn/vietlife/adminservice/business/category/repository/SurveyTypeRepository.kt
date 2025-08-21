@@ -10,8 +10,8 @@ interface SurveyTypeRepository : ICategoryHasCodeRepository<SurveyType> {
 
     @Query(
         """
-        SELECT c
-        FROM SurveyType c
+        select c
+        from SurveyType c
     """
     )
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<SurveyType>
@@ -19,10 +19,10 @@ interface SurveyTypeRepository : ICategoryHasCodeRepository<SurveyType> {
 
 //    @Query(
 //        """
-//        SELECT new vn.vietlife.adminservice.business.category.dto.response.ActiveIngredientDTO(ag)
-//        FROM ActiveIngredient ag
-//        WHERE (COALESCE(:#{#search.code}, NULL) IS NULL OR ag.code = :#{#search.code})
-//        AND (COALESCE(:#{#search.name}, NULL) IS NULL OR LOWER(ag.name) ILIKE LOWER(CONCAT('%', :#{#search.name}, '%')))
+//        select new vn.vietlife.adminservice.business.category.dto.response.ActiveIngredientDTO(ag)
+//        from ActiveIngredient ag
+//        where (coalesce(:#{#search.code},null) is null or ag.code = :#{#search.code})
+//        and (coalesce(:#{#search.name},null) is null or lower(ag.name) like concat('%',lower(:#{#search.name}),'%'))
 //    """
 //    )
 //    fun search(search: SearchActiveIngredientRequestDTO, pageable: Pageable): Page<ActiveIngredientDTO>

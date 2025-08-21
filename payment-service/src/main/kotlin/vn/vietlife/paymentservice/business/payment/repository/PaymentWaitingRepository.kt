@@ -81,7 +81,7 @@ GROUP BY hr.code,
 FROM hms.patient hp
 JOIN hms.service_combo_customer cc ON cc.customer_id = hp.id
 
--- Chỉ JOIN nếu đã phát sinh hồ sơ
+-- Chỉ join nếu đã phát sinh hồ sơ
 LEFT JOIN hms.register hr ON hr.patient_id = hp.id
     AND hr.is_deleted = FALSE
     AND hr.is_active = TRUE
@@ -110,18 +110,19 @@ WHERE hp.is_deleted = FALSE
 SELECT *
 FROM all_data
        WHERE 1=1
-         AND (COALESCE(:#{#searchModel.customerCode}, NULL) IS NULL OR LOWER(UNACCENT(customerCode)) ILIKE LOWER(UNACCENT(CONCAT('%', :#{#searchModel.customerCode}, '%')))
-         AND (COALESCE(:#{#searchModel.customerName}, NULL) IS NULL OR LOWER(UNACCENT(customerName)) ILIKE LOWER(UNACCENT(CONCAT('%', :#{#searchModel.customerName}, '%')))
+         AND (coalesce(:#{#searchModel.customerCode}, null) IS NULL OR lower(customerCode) LIKE concat('%', lower(:#{#searchModel.customerCode}), '%'))
+         AND (coalesce(:#{#searchModel.registerCode}, null) IS NULL OR lower(registerCode) LIKE concat('%', lower(:#{#searchModel.registerCode}), '%'))
+         AND (coalesce(:#{#searchModel.customerName}, null) IS NULL OR lower(customerName) LIKE concat('%', lower(:#{#searchModel.customerName}), '%'))
          AND (
-            coalesce(:#{#searchModel.acceptFromDate}, NULL) IS NULL
+            coalesce(:#{#searchModel.acceptFromDate}, null) IS NULL
             OR receptionDate >= TO_TIMESTAMP(:#{#searchModel.acceptFromDate}, 'YYYY-MM-DD')  
             )
         AND (
-            coalesce(:#{#searchModel.acceptToDate}, NULL) IS NULL
+            coalesce(:#{#searchModel.acceptToDate}, null) IS NULL
             OR receptionDate < TO_TIMESTAMP(:#{#searchModel.acceptToDate}, 'YYYY-MM-DD') + interval '1 day'
             )
-         AND (COALESCE(:#{#searchModel.revenueType}, NULL) IS NULL OR LOWER(revenueType) = LOWER(:#{#searchModel.revenueType}))
-         AND (COALESCE(:#{#searchModel.requestType}, NULL) IS NULL OR requestType = :#{#searchModel.requestType})
+         AND (coalesce(:#{#searchModel.revenueType}, null) IS NULL OR lower(revenueType) = lower(:#{#searchModel.revenueType}))
+         AND (coalesce(:#{#searchModel.requestType}, null) IS NULL OR requestType = :#{#searchModel.requestType})
        ORDER BY receptionDate DESC 
     """,
         countQuery = """
@@ -188,7 +189,7 @@ GROUP BY hr.code,
 FROM hms.patient hp
 JOIN hms.service_combo_customer cc ON cc.customer_id = hp.id
 
--- Chỉ JOIN nếu đã phát sinh hồ sơ
+-- Chỉ join nếu đã phát sinh hồ sơ
 LEFT JOIN hms.register hr ON hr.patient_id = hp.id
     AND hr.is_deleted = FALSE
     AND hr.is_active = TRUE
@@ -218,18 +219,19 @@ WHERE hp.is_deleted = FALSE
        SELECT COUNT(*)
        FROM all_data
        WHERE 1=1
-         AND (COALESCE(:#{#searchModel.customerCode}, NULL) IS NULL OR LOWER(UNACCENT(customerCode)) ILIKE LOWER(UNACCENT(CONCAT('%', :#{#searchModel.customerCode}, '%')))
-         AND (COALESCE(:#{#searchModel.customerName}, NULL) IS NULL OR LOWER(UNACCENT(customerName)) ILIKE LOWER(UNACCENT(CONCAT('%', :#{#searchModel.customerName}, '%')))
+         AND (coalesce(:#{#searchModel.customerCode}, null) IS NULL OR lower(customerCode) LIKE concat('%', lower(:#{#searchModel.customerCode}), '%'))
+         AND (coalesce(:#{#searchModel.registerCode}, null) IS NULL OR lower(registerCode) LIKE concat('%', lower(:#{#searchModel.registerCode}), '%'))
+         AND (coalesce(:#{#searchModel.customerName}, null) IS NULL OR lower(customerName) LIKE concat('%', lower(:#{#searchModel.customerName}), '%'))
          AND (
-            coalesce(:#{#searchModel.acceptFromDate}, NULL) IS NULL
+            coalesce(:#{#searchModel.acceptFromDate}, null) IS NULL
             OR receptionDate >= TO_TIMESTAMP(:#{#searchModel.acceptFromDate}, 'YYYY-MM-DD') 
             )
         AND (
-            coalesce(:#{#searchModel.acceptToDate}, NULL) IS NULL
+            coalesce(:#{#searchModel.acceptToDate}, null) IS NULL
             OR receptionDate < TO_TIMESTAMP(:#{#searchModel.acceptToDate}, 'YYYY-MM-DD') + interval '1 day'
             )
-         AND (COALESCE(:#{#searchModel.revenueType}, NULL) IS NULL OR LOWER(revenueType) = LOWER(:#{#searchModel.revenueType}))
-         AND (COALESCE(:#{#searchModel.requestType}, NULL) IS NULL OR requestType = :#{#searchModel.requestType})
+         AND (coalesce(:#{#searchModel.revenueType}, null) IS NULL OR lower(revenueType) = lower(:#{#searchModel.revenueType}))
+         AND (coalesce(:#{#searchModel.requestType}, null) IS NULL OR requestType = :#{#searchModel.requestType})
 
     """,
         nativeQuery = true

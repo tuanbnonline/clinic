@@ -76,29 +76,29 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
 
     @Query(
         """
-        SELECT sd.name                                         as deptName,
+        select sd.name                                         as deptName,
                ssd.dept_id                                     as deptId,
-               sum(case when hrs.status = 2 then 1 else 0 end) AS waitingPatient,
-               sum(case when hrs.status IN (1, 2, 3) then 1 else 0 end)        as totalPatient
-        FROM hms.register_service hrs
-                 JOIN system.sys_service_dept ssd
-                      ON hrs.service_id = ssd.service_id AND ssd.is_active = true AND ssd.is_deleted = false
-                 LEFT JOIN system.sys_department sd ON ssd.dept_id = sd.id AND sd.is_active = true AND sd.is_deleted = false
-        WHERE hrs.service_id = :serviceId
-        AND (hrs.created_at >= CURRENT_DATE
+               sum(case when hrs.status = 2 then 1 else 0 end) as waitingPatient,
+               sum(case when hrs.status in (1, 2, 3) then 1 else 0 end)        as totalPatient
+        from hms.register_service hrs
+                 join system.sys_service_dept ssd
+                      on hrs.service_id = ssd.service_id and ssd.is_active = true and ssd.is_deleted = false
+                 left join system.sys_department sd on ssd.dept_id = sd.id and sd.is_active = true and sd.is_deleted = false
+        where hrs.service_id = :serviceId
+        and (hrs.created_at >= CURRENT_DATE
             AND hrs.created_at < CURRENT_DATE + INTERVAL '1 day')
-        GROUP BY ssd.dept_id, sd.id
+        group by ssd.dept_id, sd.id
     """, nativeQuery = true
     )
     fun findAllWaitingPatientService(serviceId: UUID): List<PatientWaitingServiceProjection>
 
     @Query(
         """
-        SELECT count(rs) > 0
-        FROM RegisterServiceEntity rs
-        WHERE rs.isActive = true AND rs.isDeleted = false
-        AND rs.feeStatus = :feeStatusPaid
-        AND rs.registerId = :registerId
+        select count(rs) > 0
+        from RegisterServiceEntity rs
+        where rs.isActive = true and rs.isDeleted = false
+        and rs.feeStatus = :feeStatusPaid
+        and rs.registerId = :registerId
     """
     )
     fun isRegisterIdPaid(registerId: UUID, feeStatusPaid: FeeStatus = FeeStatus.PAID): Boolean
@@ -129,9 +129,9 @@ WHERE rs.is_active = TRUE
   AND p.is_active = TRUE
   AND p.is_deleted = FALSE
   AND r.register_date::date = CURRENT_DATE
-  AND (COALESCE(:#{#request.siteId}, NULL) IS NULL OR rs.site_id = :#{#request.siteId})
-  AND (COALESCE(:#{#request.serviceGroupId}, NULL) IS NULL OR rs.service_group_id = :#{#request.serviceGroupId})
-  AND (COALESCE(:#{#request.areaId}, NULL) IS NULL OR rs.area_id = :#{#request.areaId})
+  AND (coalesce(:#{#request.siteId}, null) IS NULL OR rs.site_id = :#{#request.siteId})
+  AND (coalesce(:#{#request.serviceGroupId}, null) IS NULL OR rs.service_group_id = :#{#request.serviceGroupId})
+  AND (coalesce(:#{#request.areaId}, null) IS NULL OR rs.area_id = :#{#request.areaId})
     """, nativeQuery = true
     )
     fun getLstRSCoordination(
@@ -148,12 +148,12 @@ WHERE rs.is_active = TRUE
 FROM hms.register_service rs
          LEFT JOIN system.sys_department sd ON rs.dept_service = sd.id
          LEFT JOIN hms.register r ON rs.register_id = r.id
-WHERE rs.is_active = TRUE
+where rs.is_active = TRUE
   AND rs.is_deleted = FALSE
   AND r.register_date::date = CURRENT_DATE
-  AND (COALESCE(:#{#request.siteId}, NULL) IS NULL OR rs.site_id = :#{#request.siteId})
-  AND (COALESCE(:#{#request.serviceGroupId}, NULL) IS NULL OR rs.service_group_id = :#{#request.serviceGroupId})
-  AND (COALESCE(:#{#request.areaId}, NULL) IS NULL OR rs.area_id = :#{#request.areaId})
+  AND (coalesce(:#{#request.siteId}, null) IS NULL OR rs.site_id = :#{#request.siteId})
+  AND (coalesce(:#{#request.serviceGroupId}, null) IS NULL OR rs.service_group_id = :#{#request.serviceGroupId})
+  AND (coalesce(:#{#request.areaId}, null) IS NULL OR rs.area_id = :#{#request.areaId})
 GROUP BY departmentName, departmentId
     """, nativeQuery = true
     )
@@ -192,7 +192,7 @@ GROUP BY departmentName, departmentId
         JOIN system.sys_service ss ON ss.id=hrs.service_id AND ss.is_deleted = FALSE AND ss.is_active = TRUE 
 		JOIN system.sys_service_group ssg ON ssg.id=ss.service_group_id AND ssg.is_deleted = FALSE AND ssg.is_active = TRUE AND ssg.code IN :serviceGroupCodes
 		LEFT JOIN hms.specimen hcp ON hcp.register_order_id=hro.id AND hcp.is_deleted = FALSE AND hcp.is_active = TRUE
-		WHERE hcp.sid= :sid AND hrs.is_deleted = FALSE AND hrs.is_active = TRUE
+		WHERE hcp.sid=:sid AND hrs.is_deleted = FALSE AND hrs.is_active = TRUE
     """, nativeQuery = true
     )
     fun findAllPrescribedServiceReception(
@@ -203,7 +203,6 @@ GROUP BY departmentName, departmentId
 
     fun findAllByRegisterOrderId(registerOrderId: UUID): List<RegisterServiceEntity>
 
-    //TODO: Học chuyển sc.code = 'KB' => lấy theo param truyền vào
     @Query(
         value = """
         SELECT rs.* 

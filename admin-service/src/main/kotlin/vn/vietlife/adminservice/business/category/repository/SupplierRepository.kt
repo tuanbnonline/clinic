@@ -13,14 +13,15 @@ interface SupplierRepository : JpaRepository<Supplier, UUID> {
 
     @Query(
         """
-        SELECT new vn.vietlife.adminservice.business.category.dto.response.SupplierDTO(s)
-        FROM Supplier s
-        WHERE (COALESCE(:#{#searchModel.keyword}, NULL) IS NULL 
-            OR CAST(FUNCTION('unaccent', s.name) AS STRING) ILIKE FUNCTION('unaccent', CONCAT('%', :#{#searchModel.keyword}, '%'))) 
-            OR CAST(FUNCTION('unaccent', s.code) AS STRING) ILIKE FUNCTION('unaccent', CONCAT('%', :#{#searchModel.keyword}, '%')))
+        select new vn.vietlife.adminservice.business.category.dto.response.SupplierDTO(s)
+        from Supplier s
+        where (coalesce(:#{#searchModel.keyword},null) is null 
+            or lower(s.name) like concat('%',lower(:#{#searchModel.keyword}),'%') 
+            or lower(s.code) like concat('%',lower(:#{#searchModel.keyword}),'%')
             )
-        AND (COALESCE(:#{#searchModel.orgName}, NULL) IS NULL OR CAST(FUNCTION('unaccent', s.orgFullAddress) AS STRING) ILIKE FUNCTION('unaccent', CONCAT('%', :#{#searchModel.orgName}, '%')))
-        AND s.isDeleted = false
+        and (coalesce(:#{#searchModel.orgName},null) is null or 
+            lower(s.orgFullAddress) like concat('%',lower(:#{#searchModel.orgName}),'%') )
+        and s.isDeleted = false
     """
     )
     fun search(searchModel: SearchSupplierRequestDTO, pageable: Pageable): Page<SupplierDTO>

@@ -18,13 +18,13 @@ interface PatientRelativesRepository : JpaRepository<PatientRelativesEntity, UUI
     @Query(
         """
         select  pr.*,
-                gender.name AS genderName,
-                relation.name AS relationName
-        FROM hms.patient_relatives pr
-            LEFT JOIN system.sys_category gender ON pr.gender = gender.id AND gender.is_active = true AND gender.is_deleted = false
-            LEFT JOIN system.sys_category relation ON pr.relation = relation.id AND relation.is_active = true AND relation.is_deleted = false
-        WHERE pr.is_active = true AND pr.is_deleted = false
-        AND pr.patient_id = :patientId
+                gender.name as genderName,
+                relation.name as relationName
+        from hms.patient_relatives pr
+            left join system.sys_category gender on pr.gender = gender.id and gender.is_active = true and gender.is_deleted = false
+            left join system.sys_category relation on pr.relation = relation.id and relation.is_active = true and relation.is_deleted = false
+        where pr.is_active = true and pr.is_deleted = false
+        and pr.patient_id = :patientId
     """, nativeQuery = true
     )
     fun findAllByPatientId(patientId: UUID): List<PatientRelativeProjection>

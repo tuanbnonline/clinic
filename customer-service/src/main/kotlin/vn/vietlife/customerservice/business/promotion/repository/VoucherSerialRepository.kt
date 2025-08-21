@@ -13,16 +13,16 @@ interface VoucherSerialRepository : JpaRepository<VoucherSerial, UUID> {
 
     @Query(
         """
-        SELECT vs.*
-        FROM hms.voucher_serial vs
-            JOIN hms.voucher v ON v.id = vs.voucher_id AND v.is_active = true AND v.is_deleted = false AND v.id = :#{#search.voucherId}
-        WHERE (COALESCE(:#{#search.keyword}, NULL) IS NULL 
-                        OR LOWER(UNACCENT(vs.serial)) ILIKE LOWER(UNACCENT(CONCAT('%', :#{#search.keyword}, '%'))) 
-                        OR LOWER(UNACCENT(v.code)) ILIKE LOWER(UNACCENT(CONCAT('%', :#{#search.keyword}, '%'))) 
+        select vs.*
+        from hms.voucher_serial vs
+            join hms.voucher v on v.id = vs.voucher_id and v.is_active = true and v.is_deleted = false and v.id = :#{#search.voucherId}
+        where (coalesce(:#{#search.keyword},null) is null 
+                        or lower(vs.serial) like concat('%', lower(:#{#search.keyword}),'%') 
+                        or lower(v.code) like concat('%', lower(:#{#search.keyword}),'%') 
                 )
-        AND (COALESCE(:#{#search.voucherCode}, NULL) IS NULL OR LOWER(UNACCENT(v.code)) ILIKE LOWER(UNACCENT(CONCAT('%', :#{#search.voucherCode} , '%')))
-        AND (COALESCE(:#{#search.serial}, NULL) IS NULL OR LOWER(UNACCENT(vs.serial)) ILIKE LOWER(UNACCENT(CONCAT('%', :#{#search.serial}, '%')))
-        AND (COALESCE(:#{#search.used}, NULL) IS NULL OR vs.used = :#{#search.used})
+        and (coalesce(:#{#search.voucherCode},null) is null or lower(v.code) like concat('%',lower(:#{#search.voucherCode}) ,'%') )
+        and (coalesce(:#{#search.serial},null) is null or lower(vs.serial) like concat('%', lower(:#{#search.serial}),'%') )
+        and (coalesce(:#{#search.used},null) is null or vs.used = :#{#search.used} )
     """, nativeQuery = true
     )
     fun search(search: SearchVoucherSerialRequest, pageable: Pageable): Page<VoucherSerialProjection>

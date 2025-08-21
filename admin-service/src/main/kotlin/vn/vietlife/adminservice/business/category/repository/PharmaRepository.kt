@@ -14,22 +14,22 @@ interface PharmaRepository : ICategoryHasCodeRepository<Pharma> {
 
     @Query(
         """
-        SELECT new vn.vietlife.adminservice.business.category.dto.response.PharmaDTO(
+        select new vn.vietlife.adminservice.business.category.dto.response.PharmaDTO(
             m,mt.name,mg.code,mg.name,c1.name,c2.name,'',c4.name,c5.name,c6.name,c7.name
         ) 
-        FROM Pharma m
-            LEFT JOIN PharmaType mt ON mt.id = m.pharmaType AND mt.isActive = true AND mt.isDeleted = false
-            LEFT JOIN PharmaGroup mg ON mg.id = m.pharmaGroup AND mg.isActive = true AND mg.isDeleted = false
-            LEFT JOIN Category c1 ON c1.id = m.manufacturer AND c1.isActive = true AND c1.isDeleted = false
-            LEFT JOIN Category c2 ON c2.id = m.country AND c2.isActive = true AND c2.isDeleted = false
+        from Pharma m
+            left join PharmaType mt on mt.id = m.pharmaType and mt.isActive = true and mt.isDeleted = false
+            left join PharmaGroup mg on mg.id = m.pharmaGroup and mg.isActive = true and mg.isDeleted = false
+            left join Category c1 on c1.id = m.manufacturer and c1.isActive = true and c1.isDeleted = false
+            left join Category c2 on c2.id = m.country and c2.isActive = true and c2.isDeleted = false
             
-            LEFT JOIN Category c4 ON c4.id = m.unitStorageId AND c4.isActive = true AND c4.isDeleted = false
-            LEFT JOIN Category c5 ON c5.id = m.unitUseId AND c5.isActive = true AND c5.isDeleted = false
-            LEFT JOIN Category c6 ON c6.id = m.dosageFormsId AND c6.isActive = true AND c6.isDeleted = false
-            LEFT JOIN Category c7 ON c7.id = m.pharmaPreparation AND c7.isActive = true AND c7.isDeleted = false
-        WHERE (COALESCE(:#{#searchModel.code}, NULL) IS NULL OR CAST(FUNCTION('unaccent', m.name) AS STRING) ILIKE FUNCTION('unaccent', CONCAT('%', :#{#searchModel.name}, '%')))
-        AND (COALESCE(:#{#searchModel.code}, NULL) IS NULL OR CAST(FUNCTION('unaccent', m.code) AS STRING) ILIKE FUNCTION('unaccent', CONCAT('%', :#{#searchModel.code}, '%')))
-        AND m.isDeleted = false
+            left join Category c4 on c4.id = m.unitStorageId and c4.isActive = true and c4.isDeleted = false
+            left join Category c5 on c5.id = m.unitUseId and c5.isActive = true and c5.isDeleted = false
+            left join Category c6 on c6.id = m.dosageFormsId and c6.isActive = true and c6.isDeleted = false
+            left join Category c7 on c7.id = m.pharmaPreparation and c7.isActive = true and c7.isDeleted = false
+        where (coalesce(:#{#searchModel.code},null) is null or lower(m.name) like concat('%',lower(:#{#searchModel.name}),'%'))
+        and (coalesce(:#{#searchModel.code},null) is null or lower(m.code) like concat('%',lower(:#{#searchModel.code}),'%'))
+        and m.isDeleted = false
     """
     )
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<PharmaDTO>
@@ -37,35 +37,35 @@ interface PharmaRepository : ICategoryHasCodeRepository<Pharma> {
 
     @Query(
         """
-        SELECT new vn.vietlife.adminservice.business.category.dto.response.PharmaDTO(
+        select new vn.vietlife.adminservice.business.category.dto.response.PharmaDTO(
                 m,mt.name,mg.code,mg.name,c1.name,c2.name,'',c4.name,c5.name,c6.name,c7.name
         )
-        FROM Pharma m
-            LEFT JOIN PharmaType mt ON mt.id = m.pharmaType AND mt.isActive = true AND mt.isDeleted = false
-            LEFT JOIN PharmaGroup mg ON mg.id = m.pharmaGroup AND mg.isActive = true AND mg.isDeleted = false
-            LEFT JOIN Category c1 ON c1.id = m.manufacturer AND c1.isActive = true AND c1.isDeleted = false
-            LEFT JOIN Category c2 ON c2.id = m.country AND c2.isActive = true AND c2.isDeleted = false
+        from Pharma m
+            left join PharmaType mt on mt.id = m.pharmaType and mt.isActive = true and mt.isDeleted = false
+            left join PharmaGroup mg on mg.id = m.pharmaGroup and mg.isActive = true and mg.isDeleted = false
+            left join Category c1 on c1.id = m.manufacturer and c1.isActive = true and c1.isDeleted = false
+            left join Category c2 on c2.id = m.country and c2.isActive = true and c2.isDeleted = false
             
-            LEFT JOIN Category c4 ON c4.id = m.unitStorageId AND c4.isActive = true AND c4.isDeleted = false
-            LEFT JOIN Category c5 ON c5.id = m.unitUseId AND c5.isActive = true AND c5.isDeleted = false
-            LEFT JOIN Category c6 ON c6.id = m.dosageFormsId AND c6.isActive = true AND c6.isDeleted = false
-            LEFT JOIN Category c7 ON c7.id = m.pharmaPreparation AND c7.isActive = true AND c7.isDeleted = false
-        WHERE (COALESCE(:#{#search.keyword}, NULL) IS NULL OR (
-                FUNCTION('unaccent', m.code) ILIKE FUNCTION('unaccent', CONCAT('%', :#{#search.keyword}, '%'))) 
-            OR CAST(FUNCTION('unaccent', m.name) AS STRING) ILIKE FUNCTION('unaccent', CONCAT('%', :#{#search.keyword}, '%'))) 
-            OR CAST(FUNCTION('unaccent', m.strength) AS STRING) ILIKE FUNCTION('unaccent', CONCAT('%', :#{#search.keyword}, '%'))) 
-            OR CAST(FUNCTION('unaccent', m.activePharmaIngredient) AS STRING) ILIKE FUNCTION('unaccent', CONCAT('%', :#{#search.keyword}, '%'))) 
-            OR CAST(FUNCTION('unaccent', c5.name) AS STRING) ILIKE FUNCTION('unaccent', CONCAT('%', :#{#search.keyword}, '%'))) 
-            OR CAST(FUNCTION('unaccent', mg.name) AS STRING) ILIKE FUNCTION('unaccent', CONCAT('%', :#{#search.keyword}, '%'))) 
-            OR CAST(FUNCTION('unaccent', m.registerNumber) AS STRING) ILIKE FUNCTION('unaccent', CONCAT('%', :#{#search.keyword}, '%'))) 
-            OR CAST(FUNCTION('unaccent', c1.name) AS STRING) ILIKE FUNCTION('unaccent', CONCAT('%', :#{#search.keyword}, '%'))) 
+            left join Category c4 on c4.id = m.unitStorageId and c4.isActive = true and c4.isDeleted = false
+            left join Category c5 on c5.id = m.unitUseId and c5.isActive = true and c5.isDeleted = false
+            left join Category c6 on c6.id = m.dosageFormsId and c6.isActive = true and c6.isDeleted = false
+            left join Category c7 on c7.id = m.pharmaPreparation and c7.isActive = true and c7.isDeleted = false
+        where (coalesce(:#{#search.keyword},null) is null or (
+                lower(m.code) like concat('%',lower(:#{#search.keyword}),'%') 
+            or lower(m.name) like concat('%',lower(:#{#search.keyword}),'%') 
+            or lower(m.strength) like concat('%',lower(:#{#search.keyword}),'%') 
+            or lower(m.activePharmaIngredient) like concat('%',lower(:#{#search.keyword}),'%') 
+            or lower(c5.name) like concat('%',lower(:#{#search.keyword}),'%') 
+            or lower(mg.name) like concat('%',lower(:#{#search.keyword}),'%') 
+            or lower(m.registerNumber) like concat('%',lower(:#{#search.keyword}),'%') 
+            or lower(c1.name) like concat('%',lower(:#{#search.keyword}),'%') 
             ))
-        AND (COALESCE(:#{#search.isInactive}, NULL) IS NULL OR m.isActive != :#{#search.isInactive})
-        AND (COALESCE(:#{#search.pharmaTypeId}, NULL) IS NULL OR m.pharmaType = :#{#search.pharmaTypeId})
-        AND (COALESCE(:#{#search.pharmaGroupId}, NULL) IS NULL OR m.pharmaGroup = :#{#search.pharmaGroupId})
-        AND (COALESCE(:#{#search.name}, NULL) IS NULL OR CAST(FUNCTION('unaccent', m.name) AS STRING) ILIKE FUNCTION('unaccent', CONCAT('%', :#{#search.name}, '%')))
-        AND (COALESCE(:#{#search.code}, NULL) IS NULL OR CAST(FUNCTION('unaccent', m.code) AS STRING) ILIKE FUNCTION('unaccent', CONCAT('%', :#{#search.code}, '%')))
-        AND m.isDeleted = false
+        and (coalesce(:#{#search.isInactive},null) is null or m.isActive != :#{#search.isInactive})
+        and (coalesce(:#{#search.pharmaTypeId},null) is null or m.pharmaType = :#{#search.pharmaTypeId})
+        and (coalesce(:#{#search.pharmaGroupId},null) is null or m.pharmaGroup = :#{#search.pharmaGroupId})
+        and (coalesce(:#{#search.name},null) is null or lower(m.name) like concat('%',lower(:#{#search.name}),'%'))
+        and (coalesce(:#{#search.code},null) is null or lower(m.code) like concat('%',lower(:#{#search.code}),'%'))
+        and m.isDeleted = false
     """
     )
     fun search(search: SearchPharmaRequestDTO, pageable: Pageable): Page<PharmaDTO>
@@ -81,18 +81,18 @@ interface PharmaRepository : ICategoryHasCodeRepository<Pharma> {
 
     @Query(
         """
-        SELECT upper(p.code)
-        FROM Pharma p
-        WHERE upper(p.code) ILIKE CONCAT(upper(:code), '%')
-        AND p.isDeleted = false
-        ORDER BY p.code asc
+        select upper(p.code)
+        from Pharma p
+        where upper(p.code) like concat(upper(:code),'%')
+        and p.isDeleted = false
+        order by p.code asc
     """
     )
     fun getListCodeExistsByCode(code: String): List<String>
 
     @Query(
-        """SELECT (count(p) > 0) FROM Pharma p
-            WHERE p.code = :code AND p.isActive = :isActive AND p.isDeleted = :isDeleted
+        """select (count(p) > 0) from Pharma p
+            where p.code = :code and p.isActive = :isActive and p.isDeleted = :isDeleted
         """
     )
     fun existsByCodeAndIsActiveAndIsDeleted(
@@ -103,17 +103,17 @@ interface PharmaRepository : ICategoryHasCodeRepository<Pharma> {
 
     @Query(
         """
-        SELECT m
-        FROM Pharma m
-        WHERE (COALESCE(:#{#search.keyword}, NULL) IS NULL OR (
-                FUNCTION('unaccent', m.code) ILIKE FUNCTION('unaccent', CONCAT('%', :#{#search.keyword}, '%')))
-            OR CAST(FUNCTION('unaccent', m.name) AS STRING) ILIKE FUNCTION('unaccent', CONCAT('%', :#{#search.keyword}, '%'))) 
+        select m
+        from Pharma m
+        where (coalesce(:#{#search.keyword},null) is null or (
+                lower(m.code) like concat('%',lower(:#{#search.keyword}),'%') 
+            or lower(m.name) like concat('%',lower(:#{#search.keyword}),'%') 
             ))
-        AND (COALESCE(:#{#search.id}, NULL) IS NULL OR m.id = :#{#search.id})
-        AND (COALESCE(:#{#search.name}, NULL) IS NULL OR CAST(FUNCTION('unaccent', m.name) AS STRING) ILIKE FUNCTION('unaccent', CONCAT('%', :#{#search.name}, '%')))
-        AND (COALESCE(:#{#search.code}, NULL) IS NULL OR CAST(FUNCTION('unaccent', m.code) AS STRING) ILIKE FUNCTION('unaccent', CONCAT('%', :#{#search.code}, '%')))
-        AND (COALESCE(:#{#search.pharmaTypeId}, NULL) IS NULL OR m.pharmaType = :#{#search.pharmaTypeId})
-        AND m.isDeleted = false
+        and (coalesce(:#{#search.id},null) is null or m.id = :#{#search.id})
+        and (coalesce(:#{#search.name},null) is null or lower(m.name) like concat('%',lower(:#{#search.name}),'%'))
+        and (coalesce(:#{#search.code},null) is null or lower(m.code) like concat('%',lower(:#{#search.code}),'%'))
+        and (coalesce(:#{#search.pharmaTypeId},null) is null or m.pharmaType = :#{#search.pharmaTypeId})
+        and m.isDeleted = false
     """
     )
     fun searchSimple(search: SearchPharmaRequestDTO, pageable: Pageable): Page<Pharma>

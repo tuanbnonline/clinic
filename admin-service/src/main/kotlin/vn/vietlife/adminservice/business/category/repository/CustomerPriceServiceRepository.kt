@@ -11,19 +11,19 @@ interface CustomerPriceServiceRepository : JpaRepository<CustomerPriceService, U
 
     @Query(
         """
-        SELECT cps
-        FROM CustomerPriceService cps
-        WHERE (COALESCE(:customerType,null) IS NULL OR cps.customerType = :customerType)
+        select cps
+        from CustomerPriceService cps
+        where (coalesce(:customerType,null) is null or cps.customerType = :customerType)
     """
     )
     fun findByCustomerType(customerType: UUID?): List<CustomerPriceService>
 
     @Query(
         """
-        SELECT new vn.vietlife.adminservice.business.category.dto.response.CustomerPriceServiceMoreInfoResponse(cps,priceType.name)
-        FROM CustomerPriceService cps
-            LEFT JOIN Category priceType ON cps.priceType = priceType.id AND priceType.isActive = true AND priceType.isDeleted = false
-        WHERE (COALESCE(:customerType,null) IS NULL OR cps.customerType = :customerType)
+        select new vn.vietlife.adminservice.business.category.dto.response.CustomerPriceServiceMoreInfoResponse(cps,priceType.name)
+        from CustomerPriceService cps
+            left join Category priceType on cps.priceType = priceType.id and priceType.isActive = true and priceType.isDeleted = false
+        where (coalesce(:customerType,null) is null or cps.customerType = :customerType)
     """
     )
     fun findByCustomerTypeMoreInfo(customerType: UUID?): List<CustomerPriceServiceMoreInfoResponse>

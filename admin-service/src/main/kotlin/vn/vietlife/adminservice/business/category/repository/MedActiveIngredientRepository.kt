@@ -12,9 +12,9 @@ interface MedActiveIngredientRepository : ICategoryRepository<MedActiveIngredien
 
     @Query(
         """
-        SELECT new vn.vietlife.adminservice.business.category.dto.response.MedActiveIngredientDTO(c,'active',m.name)
-        FROM MedActiveIngredient c
-            LEFT JOIN Pharma m ON m.id = c.medicineId AND m.isDeleted = false AND m.isActive = true
+        select new vn.vietlife.adminservice.business.category.dto.response.MedActiveIngredientDTO(c,'active',m.name)
+        from MedActiveIngredient c
+            left join Pharma m on m.id = c.medicineId and m.isDeleted = false and m.isActive = true
     """
     )
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<MedActiveIngredientDTO>
@@ -22,12 +22,12 @@ interface MedActiveIngredientRepository : ICategoryRepository<MedActiveIngredien
 
     @Query(
         """
-        SELECT new vn.vietlife.adminservice.business.category.dto.response.MedActiveIngredientDTO(
+        select new vn.vietlife.adminservice.business.category.dto.response.MedActiveIngredientDTO(
                 mai,m,ai
         )
-        FROM MedActiveIngredient mai
-            JOIN Pharma m ON mai.medicineId = m.id AND m.isDeleted = false AND m.isActive = true AND mai.medicineId = :#{#search.medicineId}
-            LEFT JOIN ActiveIngredient ai ON mai.activeIngredient = ai.id AND ai.isDeleted = false AND ai.isActive = true
+        from MedActiveIngredient mai
+            join Pharma m on mai.medicineId = m.id and m.isDeleted = false and m.isActive = true and mai.medicineId = :#{#search.medicineId}
+            left join ActiveIngredient ai on mai.activeIngredient = ai.id and ai.isDeleted = false and ai.isActive = true
     """
     )
     fun search(search: SearchMedActiveIngredientRequestDTO, pageable: Pageable): Page<MedActiveIngredientDTO>

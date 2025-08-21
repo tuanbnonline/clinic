@@ -13,18 +13,18 @@ interface FacilityRepository : ICategoryHasCodeRepository<Facility> {
 
     @Query(
         """
-        SELECT new vn.vietlife.adminservice.business.category.dto.response.FacilityDTO(
+        select new vn.vietlife.adminservice.business.category.dto.response.FacilityDTO(
             c,c1.name,c2.name, c3.name,c4.name,c5.name
         )
-        FROM Facility c
-            LEFT JOIN Category c1 ON c.specialityFacilityId = c1.id AND c1.isDeleted = false AND c1.isActive = true
-            LEFT JOIN Category c2 ON c.typeFacilityId = c2.id AND c2.isDeleted = false AND c2.isActive = true
-            LEFT JOIN Category c3 ON c.groupFacilityId = c3.id AND c3.isDeleted = false AND c3.isActive = true
-            LEFT JOIN Category c4 ON c.areaId = c4.id AND c4.isDeleted = false AND c4.isActive = true
-            LEFT JOIN Category c5 ON c.provinceId = c5.id AND c5.isDeleted = false AND c5.isActive = true
-        WHERE (COALESCE(:#{#searchModel.name}, NULL) IS NULL OR CAST(FUNCTION('unaccent', c.name) AS STRING) ILIKE FUNCTION('unaccent', CONCAT('%', :#{#searchModel.name}, '%')))
-        AND (COALESCE(:#{#searchModel.code}, NULL) IS NULL OR CAST(FUNCTION('unaccent', c.code) AS STRING) ILIKE FUNCTION('unaccent', CONCAT('%', :#{#searchModel.code}, '%')))
-        AND c.isDeleted = false
+        from Facility c
+            left join Category c1 on c.specialityFacilityId = c1.id and c1.isDeleted = false and c1.isActive = true
+            left join Category c2 on c.typeFacilityId = c2.id and c2.isDeleted = false and c2.isActive = true
+            left join Category c3 on c.groupFacilityId = c3.id and c3.isDeleted = false and c3.isActive = true
+            left join Category c4 on c.areaId = c4.id and c4.isDeleted = false and c4.isActive = true
+            left join Category c5 on c.provinceId = c5.id and c5.isDeleted = false and c5.isActive = true
+        where (coalesce(:#{#searchModel.name},null) is null or lower(c.name) like concat('%',lower(:#{#searchModel.name}),'%'))
+        and (coalesce(:#{#searchModel.code},null) is null or lower(c.code) like concat('%',lower(:#{#searchModel.code}),'%'))
+        and c.isDeleted = false
     """
     )
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<FacilityDTO>

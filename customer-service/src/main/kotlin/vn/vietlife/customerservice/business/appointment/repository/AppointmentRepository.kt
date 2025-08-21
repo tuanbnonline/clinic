@@ -14,7 +14,7 @@ interface AppointmentRepository : JpaRepository<Appointment, UUID> {
 
     @Query(
         """
-        SELECT apm.id                as id,
+        select apm.id                as id,
                apm.emp_received_id   as empReceivedId,
                employee.full_name    as empReceivedName,
                apm.resource_id       as resourceId,
@@ -34,51 +34,51 @@ interface AppointmentRepository : JpaRepository<Appointment, UUID> {
                apm.customer_social   as customerSocial,
                apm.customer_add      as customerAdd,
                apm.customer_add_id   as customerAddId,
-               apm.customer_full_add AS customerFullAdd,
+               apm.customer_full_add as customerFullAdd,
                apm.register_type     as registerType,
                apm.time_appointment  as timeAppointment,
                apm.note              as Note,
                apm.status            as Status,
                apm.time_accept       as timeAccept,
                (
-                SELECT string_agg(
+                select string_agg(
                     case
-                        when ss.name IS NOT NULL AND doctor.name IS NOT NULL then ss.name || ' - ' || doctor.name
-                        when ss.name IS NOT NULL then ss.name
-                        when doctor.name IS NOT NULL then doctor.name
+                        when ss.name is not null and doctor.name is not null then ss.name || ' - ' || doctor.name
+                        when ss.name is not null then ss.name
+                        when doctor.name is not null then doctor.name
                         else ''
                       end,'; '
                 )
                 from  hms.appointment_detail ad
-                     LEFT JOIN system.sys_service ss ON ad.service_id = ss.id AND ss.is_deleted = false AND ss.is_active = true
-                     LEFT JOIN system.sys_employee doctor ON ad.emp_service = doctor.id AND doctor.is_deleted = false AND doctor.is_active = true
-                     where  apm.id = ad.appointment_id AND ad.is_deleted = false AND ad.is_active = true
+                     left join system.sys_service ss on ad.service_id = ss.id and ss.is_deleted = false and ss.is_active = true
+                     left join system.sys_employee doctor on ad.emp_service = doctor.id and doctor.is_deleted = false and doctor.is_active = true
+                     where  apm.id = ad.appointment_id and ad.is_deleted = false and ad.is_active = true
                 )                   as serviceDoctor
-        FROM hms.appointments apm
-             LEFT JOIN system.sys_category gender
-                       ON apm.gender_id = gender.id AND gender.is_active = true AND gender.is_deleted = false
-             LEFT JOIN system.sys_category resource
-                       ON apm.resource_id = resource.id AND resource.is_active = true AND resource.is_deleted = false
-             LEFT JOIN system.sys_employee employee ON apm.emp_received_id = employee.id
-        WHERE apm.is_deleted = false
-        AND (COALESCE(:#{#search.resourceId}, NULL) IS NULL OR apm.resource_id = :#{#search.resourceId})
-        AND (COALESCE(:#{#search.empReceivedId}, NULL) IS NULL OR apm.emp_received_id = :#{#search.empReceivedId})
-        AND (COALESCE(:#{#search.status}, NULL) IS NULL OR apm.status = :#{#search.status})
-        AND (COALESCE(:#{#search.customerName}, NULL) IS NULL OR LOWER(UNACCENT(apm.customer_name)) ILIKE LOWER(UNACCENT(CONCAT('%', :#{#search.customerName}, '%')))
-        AND (COALESCE(:#{#search.customerPhone}, NULL) IS NULL OR LOWER(UNACCENT(apm.customer_phone)) ILIKE LOWER(UNACCENT(CONCAT('%', :#{#search.customerPhone}, '%')))
-        AND (COALESCE(:#{#search.timeAppointmentFrom}, NULL) IS NULL OR date(apm.time_appointment) >= :#{#search.timeAppointmentFrom})
-        AND (COALESCE(:#{#search.timeAppointmentTo}, NULL) IS NULL OR date(apm.time_appointment) <= :#{#search.timeAppointmentTo})
+        from hms.appointments apm
+             left join system.sys_category gender
+                       on apm.gender_id = gender.id and gender.is_active = true and gender.is_deleted = false
+             left join system.sys_category resource
+                       on apm.resource_id = resource.id and resource.is_active = true and resource.is_deleted = false
+             left join system.sys_employee employee on apm.emp_received_id = employee.id
+        where apm.is_deleted = false
+        and (coalesce(:#{#search.resourceId},null) is null or apm.resource_id = :#{#search.resourceId})
+        and (coalesce(:#{#search.empReceivedId},null) is null or apm.emp_received_id = :#{#search.empReceivedId})
+        and (coalesce(:#{#search.status},null) is null or apm.status = :#{#search.status})
+        and (coalesce(:#{#search.customerName},null) is null or lower(apm.customer_name) like concat('%',lower(:#{#search.customerName}),'%') )
+        and (coalesce(:#{#search.customerPhone},null) is null or lower(apm.customer_phone) like concat('%',lower(:#{#search.customerPhone}),'%') )
+        and (coalesce(:#{#search.timeAppointmentFrom},null) is null or date(apm.time_appointment) >= :#{#search.timeAppointmentFrom} )
+        and (coalesce(:#{#search.timeAppointmentTo},null) is null or date(apm.time_appointment) <= :#{#search.timeAppointmentTo} )
     """, countQuery = """
-        SELECT count(1)
-        FROM hms.appointments apm
-        WHERE apm.is_deleted = false
-        AND (COALESCE(:#{#search.resourceId}, NULL) IS NULL OR apm.resource_id = :#{#search.resourceId})
-        AND (COALESCE(:#{#search.empReceivedId}, NULL) IS NULL OR apm.emp_received_id = :#{#search.empReceivedId})
-        AND (COALESCE(:#{#search.status}, NULL) IS NULL OR apm.status = :#{#search.status})
-        AND (COALESCE(:#{#search.customerName}, NULL) IS NULL OR LOWER(UNACCENT(apm.customer_name)) ILIKE LOWER(UNACCENT(CONCAT('%', :#{#search.customerName}, '%')))
-        AND (COALESCE(:#{#search.customerPhone}, NULL) IS NULL OR LOWER(UNACCENT(apm.customer_phone)) ILIKE LOWER(UNACCENT(CONCAT('%', :#{#search.customerPhone}, '%')))
-        AND (COALESCE(:#{#search.timeAppointmentFrom}, NULL) IS NULL OR date(apm.time_appointment) >= :#{#search.timeAppointmentFrom})
-        AND (COALESCE(:#{#search.timeAppointmentTo}, NULL) IS NULL OR date(apm.time_appointment) <= :#{#search.timeAppointmentTo})
+        select count(1)
+        from hms.appointments apm
+        where apm.is_deleted = false
+        and (coalesce(:#{#search.resourceId},null) is null or apm.resource_id = :#{#search.resourceId})
+        and (coalesce(:#{#search.empReceivedId},null) is null or apm.emp_received_id = :#{#search.empReceivedId})
+        and (coalesce(:#{#search.status},null) is null or apm.status = :#{#search.status})
+        and (coalesce(:#{#search.customerName},null) is null or lower(apm.customer_name) like concat('%',lower(:#{#search.customerName}),'%') )
+        and (coalesce(:#{#search.customerPhone},null) is null or lower(apm.customer_phone) like concat('%',lower(:#{#search.customerPhone}),'%') )
+        and (coalesce(:#{#search.timeAppointmentFrom},null) is null or date(apm.time_appointment) >= :#{#search.timeAppointmentFrom} )
+        and (coalesce(:#{#search.timeAppointmentTo},null) is null or date(apm.time_appointment) <= :#{#search.timeAppointmentTo} )
     """,
         nativeQuery = true
     )
@@ -92,13 +92,13 @@ interface AppointmentRepository : JpaRepository<Appointment, UUID> {
     @Query(
         """
         with detailAgg as(
-            SELECT apd.appointment_id AS appointment_id, string_agg(e.full_name,', ') AS doctorNames
-            FROM hms.appointment_detail apd 
-                LEFT JOIN system.sys_employee e ON apd.emp_service = e.id AND e.is_deleted = false AND e.is_active = true
-            WHERE apd.is_deleted = false AND apd.is_active = true
-            GROUP BY apd.appointment_id
+            select apd.appointment_id as appointment_id, string_agg(e.full_name,', ') as doctorNames
+            from hms.appointment_detail apd 
+                left join system.sys_employee e on apd.emp_service = e.id and e.is_deleted = false and e.is_active = true
+            where apd.is_deleted = false and apd.is_active = true
+            group by apd.appointment_id
         )  
-        SELECT apm.id                as id,
+        select apm.id                as id,
                apm.emp_received_id   as empReceivedId,
                employee.full_name    as empReceivedName,
                apm.resource_id       as resourceId,
@@ -118,33 +118,33 @@ interface AppointmentRepository : JpaRepository<Appointment, UUID> {
                apm.customer_social   as customerSocial,
                apm.customer_add      as customerAdd,
                apm.customer_add_id   as customerAddId,
-               apm.customer_full_add AS customerFullAdd,
+               apm.customer_full_add as customerFullAdd,
                apm.register_type     as registerType,
                apm.time_appointment  as timeAppointment,
                apm.note              as note,
                apm.status            as status,
                apm.time_accept       as timeAccept,
                case 
-                    when apm.register_id IS NOT NULL then true
+                    when apm.register_id is not null then true
                     else false
                end                  as appointmentResult,
                 da.doctorNames      as doctorNames
-        FROM hms.appointments apm
-             LEFT JOIN system.sys_category gender
-                       ON apm.gender_id = gender.id AND gender.is_active = true AND gender.is_deleted = false
-             LEFT JOIN system.sys_category resource
-                       ON apm.resource_id = resource.id AND resource.is_active = true AND resource.is_deleted = false
-             LEFT JOIN system.sys_employee employee ON apm.emp_received_id = employee.id
-             LEFT JOIN detailAgg da ON apm.id = da.appointment_id 
-        WHERE apm.is_deleted = false
-        AND apm.customer_id = :customerId
-        AND apm.status  != :apmStatusCreating
+        from hms.appointments apm
+             left join system.sys_category gender
+                       on apm.gender_id = gender.id and gender.is_active = true and gender.is_deleted = false
+             left join system.sys_category resource
+                       on apm.resource_id = resource.id and resource.is_active = true and resource.is_deleted = false
+             left join system.sys_employee employee on apm.emp_received_id = employee.id
+             left join detailAgg da on apm.id = da.appointment_id 
+        where apm.is_deleted = false
+        and apm.customer_id = :customerId
+        and apm.status  != :apmStatusCreating
     """, countQuery = """
-        SELECT count(1)
-        FROM hms.appointments apm
-        WHERE apm.is_deleted = false
-        AND apm.customer_id = :customerId
-        AND apm.status != :apmStatusCreating
+        select count(1)
+        from hms.appointments apm
+        where apm.is_deleted = false
+        and apm.customer_id = :customerId
+        and apm.status != :apmStatusCreating
         """,
         nativeQuery = true
     )

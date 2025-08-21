@@ -10,27 +10,27 @@ interface StockForecastingDetailRepository : JpaRepository<StockForecastingDetai
 
     @Query(
         """
-        SELECT 
-        sfd.id AS id,
-        sfd.stock_forecasting_id AS stockForecastingId,
-        sfd.pharma_id AS pharmaId,
-        sp.name AS pharmaName,
-        sfd.unit_id AS unitId,
-        unit.name AS unitName,
-        sfd.planning AS planning,
-        sfd.quantity AS quantity,
-        sfd.stock_amount AS stockAmount,
-        sfd.stock_base AS stockBase,
-        sfd.used_quantity AS usedQuantity,
-        sfd.quantity_approved AS quantityApproved,
-        sfd.created_at AS createdAt,
-        sfd.created_by AS createdBy,
-        sfd.last_updated_at AS lastUpdatedAt,
-        sfd.last_updated_by AS lastUpdatedBy
-        FROM hms.stock_forecasting_detail sfd
-            LEFT JOIN system.sys_pharma sp ON sfd.pharma_id = sp.id AND sp.is_deleted = false
-            LEFT JOIN system.sys_category unit ON sfd.unit_id = unit.id AND unit.is_deleted = false
-        WHERE sfd.stock_forecasting_id = :stockForecastingId
+        select 
+        sfd.id as id,
+        sfd.stock_forecasting_id as stockForecastingId,
+        sfd.pharma_id as pharmaId,
+        sp.name as pharmaName,
+        sfd.unit_id as unitId,
+        unit.name as unitName,
+        sfd.planning as planning,
+        sfd.quantity as quantity,
+        sfd.stock_amount as stockAmount,
+        sfd.stock_base as stockBase,
+        sfd.used_quantity as usedQuantity,
+        sfd.quantity_approved as quantityApproved,
+        sfd.created_at as createdAt,
+        sfd.created_by as createdBy,
+        sfd.last_updated_at as lastUpdatedAt,
+        sfd.last_updated_by as lastUpdatedBy
+        from hms.stock_forecasting_detail sfd
+            left join system.sys_pharma sp on sfd.pharma_id = sp.id and sp.is_deleted = false
+            left join system.sys_category unit on sfd.unit_id = unit.id and unit.is_deleted = false
+        where sfd.stock_forecasting_id = :stockForecastingId
     """, nativeQuery = true
     )
     fun findAllDetailByStockForecastingId(stockForecastingId: UUID): MutableList<StockForecastingDetailProjection>

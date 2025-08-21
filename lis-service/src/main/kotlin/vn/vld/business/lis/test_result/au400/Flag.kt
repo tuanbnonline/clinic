@@ -19,7 +19,7 @@ val AU400_FLAG = mapOf(
     "*" to "Linearity error in kinetics.",
     "&" to "Prozone data error (prozone check point data error).",
     "Z" to "Prozone error.",
-    "Y" to "The reagent lot No. used at the time of sample analysis differs FROM the reagent lot No. used at the time of calibration analysis.",
+    "Y" to "The reagent lot No. used at the time of sample analysis differs from the reagent lot No. used at the time of calibration analysis.",
     "F" to "Result higher than the dynamic range specified in the Parameters.",
     "G" to "Result lower than the dynamic range specified in the Parameters.",
     "x" to "Other QC data error.",

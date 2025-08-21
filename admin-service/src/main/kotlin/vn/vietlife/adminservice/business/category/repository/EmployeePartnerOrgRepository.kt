@@ -14,10 +14,10 @@ interface EmployeePartnerOrgRepository : ICategoryRepository<EmployeePartnerOrg>
 
     @Query(
         """
-        SELECT new vn.vietlife.adminservice.business.category.dto.response.EmployeePartnerOrgDTO(
+        select new vn.vietlife.adminservice.business.category.dto.response.EmployeePartnerOrgDTO(
             c,'partnerName','orgName','specName'
         )
-        FROM EmployeePartnerOrg c
+        from EmployeePartnerOrg c
     """
     )
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<EmployeePartnerOrgDTO>

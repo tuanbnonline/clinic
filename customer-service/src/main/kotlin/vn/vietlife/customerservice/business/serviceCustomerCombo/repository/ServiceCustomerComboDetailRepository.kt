@@ -13,20 +13,20 @@ interface ServiceCustomerComboDetailRepository : JpaRepository<ServiceComboCusto
 
     @Query(
         """
-        SELECT 
-            sccd.ID AS id,
-            sccd.service_combo_customer_id AS serviceComboCustomerId,
-            sccd.service_id AS serviceId,
-            sccd.quantity AS quantity,
-            sccd.quantity_used AS quantityUsed,
-            sccd.quantity_left AS quantityLeft,
-            s.name AS serviceName,
-            sg.name AS serviceGroupName
-        FROM hms.service_combo_customer_detail sccd
-            JOIN hms.service_combo_customer scc ON scc.id = sccd.service_combo_customer_id AND scc.is_deleted = false AND scc.is_active = true
-            LEFT JOIN system.sys_service s ON sccd.service_id = s.id AND s.is_active = true AND s.is_deleted = false
-            LEFT JOIN system.sys_service_group sg ON s.service_group_id = sg.id AND sg.is_active = true AND sg.is_deleted = false
-        WHERE scc.id = :serviceCustomerComboId
+        select 
+            sccd.ID as id,
+            sccd.service_combo_customer_id as serviceComboCustomerId,
+            sccd.service_id as serviceId,
+            sccd.quantity as quantity,
+            sccd.quantity_used as quantityUsed,
+            sccd.quantity_left as quantityLeft,
+            s.name as serviceName,
+            sg.name as serviceGroupName
+        from hms.service_combo_customer_detail sccd
+            join hms.service_combo_customer scc on scc.id = sccd.service_combo_customer_id and scc.is_deleted = false and scc.is_active = true
+            left join system.sys_service s on sccd.service_id = s.id and s.is_active = true and s.is_deleted = false
+            left join system.sys_service_group sg on s.service_group_id = sg.id and sg.is_active = true and sg.is_deleted = false
+        where scc.id = :serviceCustomerComboId
     """, nativeQuery = true
     )
     fun findAllByServiceComboCustomerId(

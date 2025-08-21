@@ -13,8 +13,8 @@ interface ServiceCustomerComboRepository : JpaRepository<ServiceComboCustomer, U
 
     @Query(
         """
-        SELECT 
-              scc.id AS id,
+        select 
+              scc.id as id,
               p.code            as customerCode,
                p.full_name       as customerName,
                gender.name       as customerGender,
@@ -24,35 +24,35 @@ interface ServiceCustomerComboRepository : JpaRepository<ServiceComboCustomer, U
                sc.code            as comboCode,
                scc.price_sell    as priceSell,
                e.full_name       as employeeName,
-               scc.contract_time AS contractTime,
+               scc.contract_time as contractTime,
                scc.active_time   as activeTime,
                scc.expire_time   as expiredTime,
                scc.is_active     as isActive,
-               :#{#search.status} AS status
-        FROM hms.service_combo_customer scc
-             LEFT JOIN hms.patient p ON scc.customer_id = p.id AND p.is_deleted = false AND p.is_active = true
-             LEFT JOIN system.sys_category gender
-                       ON p.gender = gender.id AND gender.is_deleted = false AND gender.is_active = true
-             LEFT JOIN system.sys_service_combo sc ON scc.combo_id = sc.id AND sc.is_deleted = false AND sc.is_active = true
-             LEFT JOIN system.sys_employee e ON scc.employee_id = e.id AND e.is_deleted = false AND e.is_active = true
-         WHERE scc.is_deleted = false
-         AND (COALESCE(:#{#search.patientCode}, NULL) IS NULL OR p.code = :#{#search.patientCode})
-         AND (COALESCE(:#{#search.patientId}, NULL) IS NULL OR scc.customer_id = :#{#search.patientId})
-         AND (COALESCE(:#{#search.patientName}, NULL) IS NULL OR LOWER(p.full_name) ILIKE LOWER(CONCAT('%', :#{#search.patientName}, '%')))
-         AND (COALESCE(:#{#search.employeeId}, NULL) IS NULL OR e.id = :#{#search.employeeId})
-         AND (COALESCE(:#{#search.comboName}, NULL) IS NULL OR sc.name = :#{#search.comboName})
-         AND (COALESCE(:#{#search.activeDateFrom}, NULL) IS NULL OR scc.active_time >= :#{#search.activeDateFrom})
-         AND (COALESCE(:#{#search.activeDateTo}, NULL) IS NULL OR scc.active_time <= :#{#search.activeDateTo})
-         AND (COALESCE(:#{#search.expiredDateFrom}, NULL) IS NULL OR scc.expire_time >= :#{#search.expiredDateFrom})
-         AND (COALESCE(:#{#search.expiredDateTo}, NULL) IS NULL OR scc.expire_time <= :#{#search.expiredDateTo})
-         AND (COALESCE(:#{#search.contractDateFrom}, NULL) IS NULL OR scc.contract_time >= :#{#search.contractDateFrom})
-         AND (COALESCE(:#{#search.contractDateTo}, NULL) IS NULL OR scc.contract_time <= :#{#search.contractDateTo})
-         AND (COALESCE(:#{#search.isActive}, NULL) IS NULL OR scc.is_active = :#{#search.isActive})
-         AND (COALESCE(:#{#search.status}, NULL) IS NULL OR (
-                                case when :#{#search.status} = 0 then CURRENT_TIMESTAMP <scc.active_time OR scc.active_time is null
-                                    when :#{#search.status} = 2 then scc.expire_time <=CURRENT_TIMESTAMP OR scc.expire_time is null
-                                    when :#{#search.status} = 1 then (CURRENT_TIMESTAMP >=scc.active_time OR scc.active_time is null) 
-                                            AND (CURRENT_TIMESTAMP <= scc.expire_time OR scc.expire_time is null)
+               :#{#search.status} as status
+        from hms.service_combo_customer scc
+             left join hms.patient p on scc.customer_id = p.id and p.is_deleted = false and p.is_active = true
+             left join system.sys_category gender
+                       on p.gender = gender.id and gender.is_deleted = false and gender.is_active = true
+             left join system.sys_service_combo sc on scc.combo_id = sc.id and sc.is_deleted = false and sc.is_active = true
+             left join system.sys_employee e on scc.employee_id = e.id and e.is_deleted = false and e.is_active = true
+         where scc.is_deleted = false
+         and (coalesce(:#{#search.patientCode},null) is null or p.code = :#{#search.patientCode} )
+         and (coalesce(:#{#search.patientId},null) is null or scc.customer_id = :#{#search.patientId} )
+         and (coalesce(:#{#search.patientName},null) is null or lower(p.full_name) like concat('%',lower(:#{#search.patientName}),'%'))
+         and (coalesce(:#{#search.employeeId},null) is null or e.id = :#{#search.employeeId} )
+         and (coalesce(:#{#search.comboName},null) is null or sc.name = :#{#search.comboName} )
+         and (coalesce(:#{#search.activeDateFrom},null) is null or scc.active_time >= :#{#search.activeDateFrom} )
+         and (coalesce(:#{#search.activeDateTo},null) is null or scc.active_time <= :#{#search.activeDateTo} )
+         and (coalesce(:#{#search.expiredDateFrom},null) is null or scc.expire_time >= :#{#search.expiredDateFrom} )
+         and (coalesce(:#{#search.expiredDateTo},null) is null or scc.expire_time <= :#{#search.expiredDateTo} )
+         and (coalesce(:#{#search.contractDateFrom},null) is null or scc.contract_time >= :#{#search.contractDateFrom} )
+         and (coalesce(:#{#search.contractDateTo},null) is null or scc.contract_time <= :#{#search.contractDateTo} )
+         and (coalesce(:#{#search.isActive},null) is null or scc.is_active = :#{#search.isActive} )
+         and (coalesce(:#{#search.status},null) is null or (
+                                case when :#{#search.status} = 0 then CURRENT_TIMESTAMP <scc.active_time or scc.active_time is null
+                                    when :#{#search.status} = 2 then scc.expire_time <=CURRENT_TIMESTAMP or scc.expire_time is null
+                                    when :#{#search.status} = 1 then (CURRENT_TIMESTAMP >=scc.active_time or scc.active_time is null) 
+                                            and (CURRENT_TIMESTAMP <= scc.expire_time or scc.expire_time is null)
                                     else false
                                 end 
                                 )

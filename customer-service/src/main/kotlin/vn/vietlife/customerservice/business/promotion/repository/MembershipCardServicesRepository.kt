@@ -11,17 +11,17 @@ interface MembershipCardServicesRepository : JpaRepository<MembershipCardService
 
     @Query(
         """
-        SELECT vs.id           as id,
-               vs.membership_id AS membershipId,
+        select vs.id           as id,
+               vs.membership_id as membershipId,
                vs.service_id   as serviceId,
                s.code          as serviceCode,
                s.name          as serviceName,
                sg.name         as serviceGroupName
-        FROM hms.membership_card_services vs
-         LEFT JOIN system.sys_service s ON s.id = vs.service_id AND s.is_active = true AND s.is_deleted = false
-         LEFT JOIN system.sys_service_group sg
-                   ON sg.id = s.service_group_id AND sg.is_active = true AND sg.is_deleted = false
-        WHERE vs.membership_id = :id
+        from hms.membership_card_services vs
+         left join system.sys_service s on s.id = vs.service_id and s.is_active = true and s.is_deleted = false
+         left join system.sys_service_group sg
+                   on sg.id = s.service_group_id and sg.is_active = true and sg.is_deleted = false
+        where vs.membership_id = :id
     """, nativeQuery = true
     )
     fun findAllByMembershipCardIdDetail(id: UUID): List<MembershipCardServicesProjection>

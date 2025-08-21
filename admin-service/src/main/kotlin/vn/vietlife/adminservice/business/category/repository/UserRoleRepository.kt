@@ -15,11 +15,11 @@ interface UserRoleRepository : ICategoryRepository<UserRole> {
 
     @Query(
         """
-        SELECT new vn.vietlife.adminservice.business.category.dto.response.UserRoleDTO(
+        select new vn.vietlife.adminservice.business.category.dto.response.UserRoleDTO(
             c,'',r.name
         )
-        FROM UserRole c
-            LEFT JOIN Role r ON c.roleId = r.id AND r.isDeleted = false AND r.isActive = true
+        from UserRole c
+            left join Role r on c.roleId = r.id and r.isDeleted = false and r.isActive = true
     """
     )
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<UserRoleDTO>

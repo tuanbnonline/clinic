@@ -15,13 +15,13 @@ interface SurveyResponseRepository : JpaRepository<SurveyResponse, UUID> {
 
     @Query(
         """
-        SELECT new vn.vietlife.adminservice.business.category.dto.response.SurveyResponseResponse(sr, s.name, '')
-        FROM SurveyResponse sr
-            LEFT JOIN Survey s ON s.id = sr.surveyId
-        WHERE (COALESCE(:#{#search.keyword}, NULL) IS NULL OR CAST(FUNCTION('unaccent', s.name) AS STRING) ILIKE FUNCTION('unaccent', CONCAT('%', :#{#search.keyword}, '%')))
-        AND (COALESCE(:#{#search.surveyName}, NULL) IS NULL OR CAST(FUNCTION('unaccent', s.name) AS STRING) ILIKE FUNCTION('unaccent', CONCAT('%', :#{#search.surveyName}, '%')))
-        AND (COALESCE(:#{#search.customerName}, NULL) IS NULL OR CAST(FUNCTION('unaccent', sr.customerName) AS STRING) ILIKE FUNCTION('unaccent', CONCAT('%', :#{#search.customerName}, '%')))
-        AND (COALESCE(:#{#search.phoneNumber}, NULL) IS NULL OR CAST(FUNCTION('unaccent', sr.phoneNumber) AS STRING) ILIKE FUNCTION('unaccent', CONCAT('%', :#{#search.phoneNumber}, '%')))
+        select new vn.vietlife.adminservice.business.category.dto.response.SurveyResponseResponse(sr, s.name, '')
+        from SurveyResponse sr
+            left join Survey s on s.id = sr.surveyId
+        where (coalesce(:#{#search.keyword},null) is null or lower(s.name) like concat('%',lower(:#{#search.keyword}),'%') )
+        and (coalesce(:#{#search.surveyName},null) is null or lower(s.name) like concat('%',lower(:#{#search.surveyName}),'%') )
+        and (coalesce(:#{#search.customerName},null) is null or lower(sr.customerName) like concat('%',lower(:#{#search.customerName}),'%') )
+        and (coalesce(:#{#search.phoneNumber},null) is null or lower(sr.phoneNumber) like concat('%',lower(:#{#search.phoneNumber}),'%') )
     """
     )
     fun search(search: SearchSurveyResponseRequest, pageable: Pageable): Page<SurveyResponseResponse>
@@ -29,10 +29,10 @@ interface SurveyResponseRepository : JpaRepository<SurveyResponse, UUID> {
 
     @Query(
         """
-        SELECT new vn.vietlife.adminservice.business.category.dto.response.SurveyResponseResponse(sr,s.name, '')
-        FROM SurveyResponse sr
-            LEFT JOIN Survey s ON s.id = sr.surveyId
-        WHERE sr.id = :id AND sr.isActive = :isActive AND sr.isDeleted = :isDeleted
+        select new vn.vietlife.adminservice.business.category.dto.response.SurveyResponseResponse(sr,s.name, '')
+        from SurveyResponse sr
+            left join Survey s on s.id = sr.surveyId
+        where sr.id = :id and sr.isActive = :isActive and sr.isDeleted = :isDeleted
     """
     )
     fun findByIdAndIsActiveAndIsDeleted(
@@ -60,7 +60,7 @@ interface SurveyResponseRepository : JpaRepository<SurveyResponse, UUID> {
             sr.phone_number AS phoneNumber,
             sr.submitted_at AS submittedAt
         FROM system.sys_survey_response sr
-            LEFT JOIN system.sys_survey s ON s.id = sr.survey_id
+            LEFT JOIN system.sys_survey s on s.id = sr.survey_id
             LEFT JOIN hms.patient p ON p.id = sr.patient_id
         WHERE sr.patient_id = :patientId
     """, nativeQuery = true
@@ -86,7 +86,7 @@ interface SurveyResponseRepository : JpaRepository<SurveyResponse, UUID> {
             sr.phone_number AS phoneNumber,
             sr.submitted_at AS submittedAt
         FROM system.sys_survey_response sr
-            LEFT JOIN system.sys_survey s ON s.id = sr.survey_id
+            LEFT JOIN system.sys_survey s on s.id = sr.survey_id
             LEFT JOIN hms.patient p ON p.id = sr.patient_id
         WHERE sr.is_confirmed = false AND sr.patient_id IS NULL
     """, nativeQuery = true
@@ -112,7 +112,7 @@ interface SurveyResponseRepository : JpaRepository<SurveyResponse, UUID> {
             sr.phone_number AS phoneNumber,
             sr.submitted_at AS submittedAt
         FROM system.sys_survey_response sr
-            LEFT JOIN system.sys_survey s ON s.id = sr.survey_id
+            LEFT JOIN system.sys_survey s on s.id = sr.survey_id
             LEFT JOIN hms.patient p ON p.id = sr.patient_id
         WHERE sr.register_id = :registerId AND sr.exam_id = :examId AND sr.patient_id = :patientId 
     """, nativeQuery = true
