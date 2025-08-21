@@ -43,9 +43,9 @@ interface StockDocumentPresRepository : JpaRepository<StockDocumentPres, UUID> {
              join system.sys_category c
                   on c.id = psd.purpose_id and c.is_active = true and c.is_deleted = false and c.code = :#{#retailCode.code}
         where psd.status = 1 and psd.is_received = true and psd.is_deleted = false and psd.is_active=true
-        and (coalesce(:#{#search.presCode},null) is null or lower(psd.code) like concat('%',lower(:#{#search.presCode}),'%'))
+        and (coalesce(:#{#search.presCode},null) is null or lower(unaccent(psd.code)) like concat('%',lower(unaccent(:#{#search.presCode})),'%'))
         and (coalesce(:#{#search.registerCode},null) is null)
-        and (coalesce(:#{#search.patientName},null) is null or lower(p.full_name) like concat('%',lower(:#{#search.patientName}),'%'))
+        and (coalesce(:#{#search.patientName},null) is null or lower(unaccent(p.full_name)) like concat('%',lower(unaccent(:#{#search.patientName})),'%'))
     """, nativeQuery = true
     )
     fun searchPending(
@@ -96,9 +96,9 @@ interface StockDocumentPresRepository : JpaRepository<StockDocumentPres, UUID> {
              join system.sys_category c
                   on c.id = psd.purpose_id and c.is_active = true and c.is_deleted = false and c.code = :#{#retailCode.code}
         where psd.status = 2 and psd.is_deleted = false and psd.is_active=true
-        and (coalesce(:#{#search.presCode},null) is null or lower(psd.code) like concat('%',lower(:#{#search.presCode}),'%'))
+        and (coalesce(:#{#search.presCode},null) is null or lower(unaccent(psd.code)) like concat('%',lower(unaccent(:#{#search.presCode})),'%'))
         and (coalesce(:#{#search.registerCode},null) is null)
-        and (coalesce(:#{#search.patientName},null) is null or lower(p.full_name) like concat('%',lower(:#{#search.patientName}),'%'))
+        and (coalesce(:#{#search.patientName},null) is null or lower(unaccent(p.full_name)) like concat('%',lower(unaccent(:#{#search.patientName})),'%'))
     """, nativeQuery = true
     )
     fun searchDispense(
@@ -127,9 +127,9 @@ interface StockDocumentPresRepository : JpaRepository<StockDocumentPres, UUID> {
              join system.sys_category c
                   on c.id = psd.purpose_id and c.is_active = true and c.is_deleted = false and c.code = :#{#retailCode.code}
         where psd.status = 1 and psd.is_received = false and psd.is_deleted = false and psd.is_active=true
-        and (coalesce(:#{#search.presCode},null) is null or lower(psd.code) like concat('%',lower(:#{#search.presCode}),'%'))
+        and (coalesce(:#{#search.presCode},null) is null or lower(unaccent(psd.code)) like concat('%',lower(unaccent(:#{#search.presCode})),'%'))
         and (coalesce(:#{#search.registerCode},null) is null)
-        and (coalesce(:#{#search.patientName},null) is null or lower(p.full_name) like concat('%',lower(:#{#search.patientName}),'%'))
+        and (coalesce(:#{#search.patientName},null) is null or lower(unaccent(p.full_name)) like concat('%',lower(unaccent(:#{#search.patientName})),'%'))
     """, nativeQuery = true
     )
     fun searchDeclined(

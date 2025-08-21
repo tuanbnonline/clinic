@@ -16,7 +16,7 @@ interface PharmaResourceRepository : JpaRepository<PharmaResource, UUID> {
         """
         select new vn.vietlife.pharmaservice.business.pharma.dto.response.PharmaResourceDTO(sdd)
         from PharmaResource sdd
-        where (coalesce(:#{#search.keyword},null) is null or sdd.name ilike concat('%',lower(:#{#search.keyword}),'%' )  )
+        where (coalesce(:#{#search.keyword},null) is null or function('unaccent', sdd.name) ilike concat('%',lower(function('unaccent', :#{#search.keyword})),'%' )  )
         and sdd.isActive = true and sdd.isDeleted = false
     """
     )

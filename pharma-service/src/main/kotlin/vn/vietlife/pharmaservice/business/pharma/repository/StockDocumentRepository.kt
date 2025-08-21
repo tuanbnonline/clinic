@@ -32,7 +32,7 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
             left join system.sys_storage c2
                 on c2.id = sd.storage_in_id and c2.is_active = true and c2.is_deleted = false
         where (coalesce(:#{#search.stockDocPurpose},null) is null or c.code = :#{#search.stockDocPurpose.code})
-        and  (coalesce(:#{#search.keyword},null) is null or lower(sd.code) like concat('%',lower(:#{#search.keyword}),'%' ) )
+        and  (coalesce(:#{#search.keyword},null) is null or lower(unaccent(sd.code)) like concat('%',lower(unaccent(:#{#search.keyword})),'%' ) )
         and  (coalesce(:#{#search.isActive},null) is null or sd.is_active = :#{#search.isActive} )
         and  (coalesce(:#{#search.customerId},null) is null or sd.customer_id = :#{#search.customerId} )
         and sd.is_deleted = false
@@ -91,7 +91,7 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
         and  (coalesce(:#{#search.status},null) is null or sd.status = cast(:#{#search.status} as hms.stock_document_status) )
         and  (coalesce(:#{#search.fromDate},null) is null or sd.date >= :#{#search.fromDate} )
         and  (coalesce(:#{#search.toDate},null) is null or sd.date <= :#{#search.toDate} )
-        and  (coalesce(:#{#search.code},null) is null or lower(sd.code) like concat('%',lower(:#{#search.code}),'%' )  )
+        and  (coalesce(:#{#search.code},null) is null or lower(unaccent(sd.code)) like concat('%',lower(unaccent(:#{#search.code})),'%' )  )
         and sd.is_deleted = false
         and sd.purpose_id = :#{#search.purposeId}
     """, nativeQuery = true
@@ -114,7 +114,7 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
         and  (coalesce(:#{#search.status},null) is null or sd.status = cast(:#{#search.status.name()} as hms.stock_document_status) )
         and  (coalesce(:#{#search.fromDate},null) is null or sd.date >= :#{#search.fromDate} )
         and  (coalesce(:#{#search.toDate},null) is null or sd.date <= :#{#search.toDate} )
-        and  (coalesce(:#{#search.code},null) is null or lower(sd.code) like concat('%',lower(:#{#search.code}),'%' )  )
+        and  (coalesce(:#{#search.code},null) is null or lower(unaccent(sd.code)) like concat('%',lower(unaccent(:#{#search.code})),'%' )  )
         and sd.is_deleted = false
         
     """, nativeQuery = true
@@ -145,7 +145,7 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
         and  (coalesce(:#{#search.status},null) is null or sd.status = cast(:#{#search.status} as hms.stock_document_status) )
         and  (coalesce(:#{#search.fromDate},null) is null or sd.date >= :#{#search.fromDate} )
         and  (coalesce(:#{#search.toDate},null) is null or sd.date <= :#{#search.toDate} )
-        and  (coalesce(:#{#search.code},null) is null or lower(sd.code) like concat('%',lower(:#{#search.code}),'%' )  )
+        and  (coalesce(:#{#search.code},null) is null or lower(unaccent(sd.code)) like concat('%',lower(unaccent(:#{#search.code})),'%' )  )
         and sd.is_deleted = false
         
     """,
@@ -157,7 +157,7 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
         and  (coalesce(:#{#search.status},null) is null or sd.status = :#{#search.status} )
         and  (coalesce(:#{#search.fromDate},null) is null or sd.date >= :#{#search.fromDate} )
         and  (coalesce(:#{#search.toDate},null) is null or sd.date <= :#{#search.toDate} )
-        and  (coalesce(:#{#search.code},null) is null or lower(sd.code) like concat('%',lower(:#{#search.code}),'%' )  )
+        and  (coalesce(:#{#search.code},null) is null or lower(unaccent(sd.code)) like concat('%',lower(unaccent(:#{#search.code})),'%' )  )
         and sd.is_deleted = false
         
     """,
@@ -218,7 +218,7 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
         and  (coalesce(:#{#search.status},null) is null or sd.status = cast(:#{#search.status} as hms.stock_document_status) )
         and  (coalesce(:#{#search.fromDate},null) is null or sd.date >= :#{#search.fromDate} )
         and  (coalesce(:#{#search.toDate},null) is null or sd.date <= :#{#search.toDate} )
-        and  (coalesce(:#{#search.code},null) is null or lower(sd.code) like concat('%',lower(:#{#search.code}),'%' )  )
+        and  (coalesce(:#{#search.code},null) is null or lower(unaccent(sd.code)) like concat('%',lower(unaccent(:#{#search.code})),'%' )  )
         and sd.is_deleted = false
         
     """,
@@ -230,7 +230,7 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
         and  (coalesce(:#{#search.status},null) is null or sd.status = cast(:#{#search.status} as hms.stock_document_status) )
         and  (coalesce(:#{#search.fromDate},null) is null or sd.date >= :#{#search.fromDate} )
         and  (coalesce(:#{#search.toDate},null) is null or sd.date <= :#{#search.toDate} )
-        and  (coalesce(:#{#search.code},null) is null or lower(sd.code) like concat('%',lower(:#{#search.code}),'%' )  )
+        and  (coalesce(:#{#search.code},null) is null or lower(unaccent(sd.code)) like concat('%',lower(unaccent(:#{#search.code})),'%' )  )
         and sd.is_deleted = false
         
     """,
@@ -260,7 +260,7 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
         and  (coalesce(:#{#search.status},null) is null or sd.status = cast(:#{#search.status} as hms.stock_document_status) )
         and  (coalesce(:#{#search.fromDate},null) is null or sd.date >= :#{#search.fromDate} )
         and  (coalesce(:#{#search.toDate},null) is null or sd.date <= :#{#search.toDate} )
-        and  (coalesce(:#{#search.code},null) is null or lower(sd.code) like concat('%',lower(:#{#search.code}),'%' )  )
+        and  (coalesce(:#{#search.code},null) is null or lower(unaccent(sd.code)) like concat('%',lower(unaccent(:#{#search.code})),'%' )  )
         and sd.is_deleted = false
         
     """,
@@ -273,7 +273,7 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
         and  (coalesce(:#{#search.status},null) is null or sd.status = cast(:#{#search.status} as hms.stock_document_status) )
         and  (coalesce(:#{#search.fromDate},null) is null or sd.date >= :#{#search.fromDate} )
         and  (coalesce(:#{#search.toDate},null) is null or sd.date <= :#{#search.toDate} )
-        and  (coalesce(:#{#search.code},null) is null or lower(sd.code) like concat('%',lower(:#{#search.code}),'%' )  )
+        and  (coalesce(:#{#search.code},null) is null or lower(unaccent(sd.code)) like concat('%',lower(unaccent(:#{#search.code})),'%' )  )
         and sd.is_deleted = false
         
     """,
@@ -306,10 +306,10 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
             left join system.sys_supplier_general ssg on sd.supplier_id = ssg.id
         where (coalesce(:#{#search.purposeId},null) is null or sd.purpose_id = :#{#search.purposeId} )
         and (coalesce(:#{#search.keyword},null) is null 
-                or lower(sd.code) like concat('%',lower(:#{#search.keyword}),'%' )  
-                or lower(sd.num) like concat('%',lower(:#{#search.keyword}),'%' )     
-                or lower(ssg.name) like concat('%',lower(:#{#search.keyword}),'%' )     
-                or lower(sd.goods_receiver) like concat('%',lower(:#{#search.keyword}),'%' )     
+                or lower(unaccent(sd.code)) like concat('%',lower(unaccent(:#{#search.keyword})),'%' )  
+                or lower(unaccent(sd.num)) like concat('%',lower(unaccent(:#{#search.keyword})),'%' )     
+                or lower(unaccent(ssg.name)) like concat('%',lower(unaccent(:#{#search.keyword})),'%' )     
+                or lower(unaccent(sd.goods_receiver)) like concat('%',lower(unaccent(:#{#search.keyword})),'%' )     
             )
         and  (coalesce(:#{#search.status},null) is null or sd.status = cast(:#{#search.status} as hms.stock_document_status ))
         and  (coalesce(:#{#search.isActive},null) is null or sd.is_active = :#{#search.isActive} )
@@ -329,8 +329,8 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
         where sd.is_deleted = false
         and(coalesce(:#{#search.purposeId},null) is null or sd.purpose_id = :#{#search.purposeId} )
         and (coalesce(:#{#search.storageOutId},null) is null or sd.storage_out_id = :#{#search.storageOutId} )
-        and (coalesce(:#{#search.code},null) is null or lower(sd.code) like  concat('%',lower(:#{#search.code}),'%' ))
-        and  (coalesce(:#{#search.fromDate},null) is null or sd.date >= :#{#search.fromDate} )
+        and (coalesce(:#{#search.code},null) is null or lower(unaccent(sd.code)) like concat('%',lower(unaccent(:#{#search.code})unaccent(),'%' ))
+)        and  (coalesce(:#{#sunaccent(earch.fromDate},n)ull) is null or sd.date >= :#{#search.fromDate} )
         and  (coalesce(:#{#search.toDate},null) is null or sd.date <= :#{#search.toDate} )
         and  (coalesce(:#{#search.status},null) is null or sd.status = cast(:#{#search.status} as hms.stock_document_status ))
         
@@ -371,9 +371,9 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
              left join  hms.fee_pharma_stock_doc fpsd on fpsd.stock_doc_id = psd.id
         where psd.is_deleted = false and psd.is_active=true
         and(coalesce(:#{#search.purposeId},null) is null or psd.purpose_id = :#{#search.purposeId} )
-        and (coalesce(:#{#search.presCode},null) is null or lower(psd.code) like concat('%',lower(:#{#search.presCode}),'%'))
+        and (coalesce(:#{#search.presCode},null) is null or lower(unaccent(psd.code)) like concat('%',lower(unaccent(:#{#search.presCode})),'%'))
         and (coalesce(:#{#search.registerCode},null) is null)
-        and (coalesce(:#{#search.patientName},null) is null or lower(p.full_name) like concat('%',lower(:#{#search.patientName}),'%'))
+        and (coalesce(:#{#search.patientName},null) is null or lower(unaccent(p.full_name)) like concat('%',lower(unaccent(:#{#search.patientName})),'%'))
         and fpsd.id is null
     """, nativeQuery = true
     )
@@ -403,9 +403,9 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
              left join system.sys_category gender on p.gender = gender.id and gender.is_active = true and gender.is_deleted = false
              left join hms.fee_pharma_stock_doc fpsd on fpsd.stock_doc_id = psd.id
         where psd.is_deleted = false and psd.is_active=true
-        and (coalesce(:#{#search.presCode},null) is null or lower(psd.code) like concat('%',lower(:#{#search.presCode}),'%'))
+        and (coalesce(:#{#search.presCode},null) is null or lower(unaccent(psd.code)) like concat('%',lower(unaccent(:#{#search.presCode})),'%'))
         and (coalesce(:#{#search.registerCode},null) is null)
-        and (coalesce(:#{#search.patientName},null) is null or lower(p.full_name) like concat('%',lower(:#{#search.patientName}),'%'))
+        and (coalesce(:#{#search.patientName},null) is null or lower(unaccent(p.full_name)) like concat('%',lower(unaccent(:#{#search.patientName})),'%'))
         and fpsd.id is not null
     """, nativeQuery = true
     )
@@ -430,9 +430,9 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
         from  hms.pharma_stock_document psd
              left join hms.his_patient p on psd.customer_id = p.id
         where psd.status = cast(:stockDocumentStatus as hms.stock_document_status)  and psd.is_deleted = false and psd.is_active=true
-        and (coalesce(:#{#search.presCode},null) is null or lower(psd.code) like concat('%',lower(:#{#search.presCode}),'%'))
+        and (coalesce(:#{#search.presCode},null) is null or lower(unaccent(psd.code)) like concat('%',lower(unaccent(:#{#search.presCode})),'%'))
         and (coalesce(:#{#search.registerCode},null) is null)
-        and (coalesce(:#{#search.patientName},null) is null or lower(p.full_name) like concat('%',lower(:#{#search.patientName}),'%'))
+        and (coalesce(:#{#search.patientName},null) is null or lower(unaccent(p.full_name)) like concat('%',lower(unaccent(:#{#search.patientName})),'%'))
     """, nativeQuery = true
     )
     fun searchDeclined(

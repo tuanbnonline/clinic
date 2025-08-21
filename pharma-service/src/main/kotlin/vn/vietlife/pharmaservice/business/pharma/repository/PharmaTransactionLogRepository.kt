@@ -23,9 +23,9 @@ interface PharmaTransactionLogRepository : JpaRepository<PharmaTransactionLog, S
                           left join system.sys_pharma p on l2.pharma_id = p.id and p.is_active = true and p.is_deleted = false
                           left join system.sys_category unit on unit.id = p.unit_storage_id and unit.is_active = true and unit.is_deleted = false
                       where (coalesce(:#{#search.storageId},null) is null or l2.storage_id in (:#{#search.storageId}))
-                        and (coalesce(:#{#search.pharmaCode},null) is null or lower(p.code) like concat('%',lower(:#{#search.pharmaCode}),'%') )
+                        and (coalesce(:#{#search.pharmaCode},null) is null or lower(unaccent(p.code)) like concat('%',lower(unaccent(:#{#search.pharmaCode})),'%') )
                         and (coalesce(:#{#search.pharmaType},null) is null or p.pharma_type = :#{#search.pharmaType})
-                        and (coalesce(:#{#search.pharmaName},null) is null or lower(p.name) like concat('%',lower(:#{#search.pharmaName}),'%') )
+                        and (coalesce(:#{#search.pharmaName},null) is null or lower(unaccent(p.name)) like concat('%',lower(unaccent(:#{#search.pharmaName})),'%') )
                         and (coalesce(:#{#search.fromDate},null) is null or l2.last_updated_at >= :#{#search.fromDate} )
                         and (coalesce(:#{#search.toDate},null) is null or l2.last_updated_at <= :#{#search.toDate} )
                       ),
@@ -54,9 +54,9 @@ interface PharmaTransactionLogRepository : JpaRepository<PharmaTransactionLog, S
             left join sum on l.storage_id = sum.storage_id and l.batch_number = sum.batch_number and
                           l.pharma_id = sum.pharma_id
         where (coalesce(:#{#search.storageId},null) is null or l.storage_id in (:#{#search.storageId}))
-        and (coalesce(:#{#search.pharmaCode},null) is null or lower(p.code) like concat('%',lower(:#{#search.pharmaCode}),'%') )
+        and (coalesce(:#{#search.pharmaCode},null) is null or lower(unaccent(p.code)) like concat('%',lower(unaccent(:#{#search.pharmaCode})),'%') )
         and (coalesce(:#{#search.pharmaType},null) is null or p.pharma_type = :#{#search.pharmaType})
-        and (coalesce(:#{#search.pharmaName},null) is null or lower(p.name) like concat('%',lower(:#{#search.pharmaName}),'%') )
+        and (coalesce(:#{#search.pharmaName},null) is null or lower(unaccent(p.name)) like concat('%',lower(unaccent(:#{#search.pharmaName})),'%') )
         and (coalesce(:#{#search.fromDate},null) is null or l.last_updated_at >= :#{#search.fromDate} )
         and (coalesce(:#{#search.toDate},null) is null or l.last_updated_at <= :#{#search.toDate} )
         group by l.pharma_id,p.code, l.pharma_id, p.name, unit.id, unit.name,sum.startQuantity,sum.endQuantity
@@ -67,9 +67,9 @@ interface PharmaTransactionLogRepository : JpaRepository<PharmaTransactionLog, S
             left join system.sys_pharma p on l.pharma_id = p.id and p.is_active = true and p.is_deleted = false
             left join system.sys_category unit on unit.id = p.unit_storage_id and unit.is_active = true and unit.is_deleted = false
         where (coalesce(:#{#search.storageId},null) is null or l.storage_id in (:#{#search.storageId}))
-        and (coalesce(:#{#search.pharmaCode},null) is null or lower(p.code) like concat('%',lower(:#{#search.pharmaCode}),'%') )
+        and (coalesce(:#{#search.pharmaCode},null) is null or lower(unaccent(p.code)) like concat('%',lower(unaccent(:#{#search.pharmaCode})),'%') )
         and (coalesce(:#{#search.pharmaType},null) is null or p.pharma_type = :#{#search.pharmaType})
-        and (coalesce(:#{#search.pharmaName},null) is null or lower(p.name) like concat('%',lower(:#{#search.pharmaName}),'%') )
+        and (coalesce(:#{#search.pharmaName},null) is null or lower(unaccent(p.name)) like concat('%',lower(unaccent(:#{#search.pharmaName})),'%') )
         and (coalesce(:#{#search.fromDate},null) is null or l.last_updated_at >= :#{#search.fromDate} )
         and (coalesce(:#{#search.toDate},null) is null or l.last_updated_at <= :#{#search.toDate} )
         """,

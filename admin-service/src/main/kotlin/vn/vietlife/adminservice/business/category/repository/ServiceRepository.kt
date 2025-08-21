@@ -24,13 +24,13 @@ interface ServiceRepository : ICategoryHasCodeRepository<Service> {
             left join ServiceGroup sg on sg.id = s.serviceGroupId and sg.isActive = true and sg.isDeleted = false
             left join Category c1 on s.unit = c1.id and c1.isActive = true and c1.isDeleted = false
             left join Category c2 on s.typeProcedureSurgery = c2.id and c2.isActive = true and c2.isDeleted = false
-        where (coalesce(:#{#searchModel.name},null) is null or lower(s.name) like concat('%',lower(:#{#searchModel.name}),'%'))
-        and (coalesce(:#{#searchModel.code},null) is null or lower(s.code) like concat('%',lower(:#{#searchModel.code}),'%'))
+        where (coalesce(:#{#searchModel.name},null) is null or lower(function('unaccent', s.name)) like concat('%',lower(function('unaccent', :#{#searchModel.name})),'%'))
+        and (coalesce(:#{#searchModel.code},null) is null or lower(function('unaccent', s.code)) like concat('%',lower(function('unaccent', :#{#searchModel.code})),'%'))
         and (coalesce(:#{#searchModel.serviceGroupId},null) is null or s.serviceGroupId = :#{#searchModel.serviceGroupId})
         and (coalesce(:#{#searchModel.isActive},null) is null or s.isActive = :#{#searchModel.isActive})
         and (coalesce(:#{#searchModel.keyword},null) is null 
-                or lower(s.name) like concat('%',lower(:#{#searchModel.keyword}),'%')
-                or lower(s.code) like concat('%',lower(:#{#searchModel.keyword}),'%')
+                or lower(function('unaccent', s.name)) like concat('%',lower(function('unaccent', :#{#searchModel.keyword})),'%')
+                or lower(function('unaccent', s.code)) like concat('%',lower(function('unaccent', :#{#searchModel.keyword})),'%')
             )
         and (coalesce(:#{#searchModel.typeId},null) is null or sg.typeId = :#{#searchModel.typeId})
         and s.isDeleted = false

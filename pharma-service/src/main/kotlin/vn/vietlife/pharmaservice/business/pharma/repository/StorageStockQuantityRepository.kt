@@ -45,7 +45,7 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, U
                  left join sumBooking sb on sq.pharma_id = sb.pharma_id
                  left join system.sys_pharma p on sq.pharma_id = p.id and p.is_deleted = false and p.is_active = true
                  left join system.sys_category c on p.unit_use_id = c.id and c.is_deleted = false and c.is_active = true
-        where (coalesce(:#{#search.name}, null) is null or lower(p.name) ilike concat('%', lower(:#{#search.name}), '%'))
+        where (coalesce(:#{#search.name}, null) is null or lower(unaccent(p.name)) ilike concat('%', lower(unaccent(:#{#search.name})), '%'))
     """, nativeQuery = true
     )
     fun searchPharmaWithRemain(
@@ -199,8 +199,8 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, U
             left join system.sys_pharma p on ssq.pharma_id = p.id and p.is_active = true and p.is_deleted = false
             left join system.sys_category unit on unit.id = p.unit_storage_id and unit.is_active = true and unit.is_deleted = false
         where (coalesce(:#{#search.storageIds},null) is null or ssq.storage_id in (:#{#search.storageIds}))
-        and (coalesce(:#{#search.pharmaCode},null) is null or lower(p.code) like concat('%',lower(:#{#search.pharmaCode}),'%') )
-        and (coalesce(:#{#search.pharmaName},null) is null or lower(p.name) like concat('%',lower(:#{#search.pharmaName}),'%') )
+        and (coalesce(:#{#search.pharmaCode},null) is null or lower(unaccent(p.code)) like concat('%',lower(unaccent(:#{#search.pharmaCode})),'%') )
+        and (coalesce(:#{#search.pharmaName},null) is null or lower(unaccent(p.name)) like concat('%',lower(unaccent(:#{#search.pharmaName})),'%') )
         group by ssq.pharma_id,p.code,p.name,p.active_pharma_ingredient,unit.id
     """, nativeQuery = true
     )
@@ -228,9 +228,9 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, U
             left join system.sys_category unit on unit.id = p.unit_storage_id and unit.is_active = true and unit.is_deleted = false
             left join hms.pharma_stock_document psd on ssq.doc_ref = psd.id and psd.is_active = true and psd.is_deleted = false
         where (coalesce(:#{#search.storageId},null) is null or ssq.storage_id in (:#{#search.storageId}))
-        and (coalesce(:#{#search.pharmaCode},null) is null or lower(p.code) like concat('%',lower(:#{#search.pharmaCode}),'%') )
+        and (coalesce(:#{#search.pharmaCode},null) is null or lower(unaccent(p.code)) like concat('%',lower(unaccent(:#{#search.pharmaCode})),'%') )
         and (coalesce(:#{#search.pharmaType},null) is null or p.pharma_type = :#{#search.pharmaType})
-        and (coalesce(:#{#search.pharmaName},null) is null or lower(p.name) like concat('%',lower(:#{#search.pharmaName}),'%') )
+        and (coalesce(:#{#search.pharmaName},null) is null or lower(unaccent(p.name)) like concat('%',lower(unaccent(:#{#search.pharmaName})),'%') )
     """, nativeQuery = true
     )
     fun searchStockExpirationWarning(

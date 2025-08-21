@@ -12,8 +12,8 @@ interface PharmaGroupRepository : ICategoryHasCodeRepository<PharmaGroup> {
     @Query(
         """
         select c from PharmaGroup c
-        where (coalesce(:#{#searchModel.code},null) is null or lower(c.name) like concat('%',lower(:#{#searchModel.name}),'%'))
-        and (coalesce(:#{#searchModel.code},null) is null or lower(c.code) like concat('%',lower(:#{#searchModel.code}),'%'))
+        where (coalesce(:#{#searchModel.code},null) is null or lower(function('unaccent', c.name)) like concat('%',lower(function('unaccent', :#{#searchModel.name})),'%'))
+        and (coalesce(:#{#searchModel.code},null) is null or lower(function('unaccent', c.code)) like concat('%',lower(function('unaccent', :#{#searchModel.code})),'%'))
         and c.isDeleted = false
     """
     )
@@ -36,8 +36,8 @@ interface PharmaGroupRepository : ICategoryHasCodeRepository<PharmaGroup> {
         from PharmaGroup pg
         where pg.isDeleted = false 
         and (coalesce(:#{#searchModel.isActive},null) is null or pg.isActive = :#{#searchModel.isActive})
-        and (coalesce(:#{#searchModel.code},null) is null or lower(pg.code) like concat('%',lower(:#{#searchModel.code}),'%'))
-        and (coalesce(:#{#searchModel.name},null) is null or lower(pg.name) like concat('%',lower(:#{#searchModel.name}),'%'))
+        and (coalesce(:#{#searchModel.code},null) is null or lower(function('unaccent', pg.code)) like concat('%',lower(function('unaccent', :#{#searchModel.code})),'%'))
+        and (coalesce(:#{#searchModel.name},null) is null or lower(function('unaccent', pg.name)) like concat('%',lower(function('unaccent', :#{#searchModel.name})),'%'))
     """
     )
     fun search(

@@ -34,9 +34,9 @@ FROM hms.fee_cash_other fo
 WHERE fo.is_active = TRUE
   AND fo.is_deleted = FALSE
   AND (coalesce(:#{#searchModel.code}, null) is null or
-       lower(fo.code) like concat('%', lower(:#{#searchModel.code}), '%'))
+       lower(unaccent(fo.code)) like concat('%', lower(unaccent(:#{#searchModel.code})), '%'))
   AND (coalesce(:#{#searchModel.employee}, null) is null or
-       lower(se.full_name) like concat('%', lower(:#{#searchModel.employee}), '%'))
+       lower(unaccent(se.full_name)) like concat('%', lower(unaccent(:#{#searchModel.employee})), '%'))
   AND (coalesce(:#{#searchModel.fromDate}, null) IS NULL OR fo.date >= TO_DATE(:#{#searchModel.fromDate}, 'YYYY-MM-DD'))
   AND (coalesce(:#{#searchModel.toDate}, null) IS NULL OR fo.date <= TO_DATE(:#{#searchModel.toDate}, 'YYYY-MM-DD'))
 

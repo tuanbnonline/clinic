@@ -21,8 +21,8 @@ interface PharmaPriceRepository : ICategoryHasCodeRepository<PharmaPrice> {
         where (coalesce(:#{#searchModel.name},null) is null or lower(sp.name) like concat('%',lower(:#{#searchModel.name}),'%'))
         and (coalesce(:#{#searchModel.code},null) is null or lower(sp.code) like concat('%',lower(:#{#searchModel.code}),'%'))
         and (coalesce(:#{#searchModel.keyword},null) is null 
-                or lower(sp.docNum) like concat('%',lower(:#{#searchModel.keyword}),'%')
-                or lower(sp.description) like concat('%',lower(:#{#searchModel.keyword}),'%')
+                or lower(function('unaccent', sp.docNum)) like concat('%',lower(function('unaccent', :#{#searchModel.keyword})),'%')
+                or lower(function('unaccent', sp.description)) like concat('%',lower(function('unaccent', :#{#searchModel.keyword})),'%')
             )
         and (coalesce(:#{#searchModel.isActive},null) is null or sp.code = :#{#searchModel.isActive})
         and sp.isDeleted = false
