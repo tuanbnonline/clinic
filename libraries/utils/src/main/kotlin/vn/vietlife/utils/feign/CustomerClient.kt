@@ -2,11 +2,16 @@ package vn.vietlife.utils.feign
 
 import org.springframework.cloud.openfeign.FeignClient
 import org.springframework.http.ResponseEntity
-import org.springframework.web.bind.annotation.*
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.PutMapping
+import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestParam
 import vn.vietlife.utils.feign.dto.request.ComboServiceCustomerUpdateUsageCountFeign
 import vn.vietlife.utils.feign.dto.response.PricePolicyFeignResponse
 import vn.vietlife.utils.feign.dto.response.PromotionProgramFeignResponse
-import vn.vietlife.utils.feign.dto.response.feign.VoucherHistoryFeign
+import vn.vietlife.utils.feign.dto.response.feign.MembershipHistoryFeign
 import vn.vietlife.utils.feign.dto.response.feign.VoucherSerialFeignResponse
 import vn.vietlife.utils.payload.BaseResponse
 import java.util.*
@@ -52,7 +57,6 @@ interface CustomerClient {
 
     @GetMapping("/api/v1/service-customer-combos/{id}")
     fun getComboById(@PathVariable id: UUID): ResponseEntity<BaseResponse>
-
 
 
 }
