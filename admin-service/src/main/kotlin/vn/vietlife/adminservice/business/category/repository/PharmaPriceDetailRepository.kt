@@ -27,7 +27,7 @@ interface PharmaPriceDetailRepository : JpaRepository<PharmaPriceDetail, UUID> {
     )
     fun search(searchModel: SearchServicePriceDetailRequestDTO, pageable: Pageable): Page<ServicePriceDetailDTO>
 
-
+//TODO: Thịnh chuyển gc.code = 'PRICE_TYPE' => lấy theo param truyền vào
     @Query(
         """
         select spd.id as id,

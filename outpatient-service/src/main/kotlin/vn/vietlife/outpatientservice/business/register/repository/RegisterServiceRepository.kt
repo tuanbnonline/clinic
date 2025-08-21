@@ -203,6 +203,7 @@ GROUP BY departmentName, departmentId
 
     fun findAllByRegisterOrderId(registerOrderId: UUID): List<RegisterServiceEntity>
 
+    //TODO: Học chuyển sc.code = 'KB' => lấy theo param truyền vào
     @Query(
         value = """
         SELECT rs.* 

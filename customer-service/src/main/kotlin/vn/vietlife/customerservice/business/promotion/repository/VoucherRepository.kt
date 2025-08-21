@@ -22,8 +22,8 @@ interface VoucherRepository : JpaRepository<Voucher, UUID> {
         select new vn.vietlife.customerservice.business.promotion.dto.response.VoucherResponse(v) 
         from Voucher v
         where (coalesce(:#{#search.voucherTypeId},null) is null or v.type = :#{#search.voucherTypeId})
-        and (coalesce(:#{#search.voucherName},null) is null or lower(v.name) like concat('%',lower(:#{#search.voucherName}) ,'%'))
-        and (coalesce(:#{#search.voucherCode},null) is null or lower(v.code) like concat('%',lower(:#{#search.voucherCode}) ,'%'))
+        and (coalesce(:#{#search.voucherName},null) is null or lower(function('unaccent', v.name)) like concat('%',lower(function('unaccent', :#{#search.voucherName})),'%'))
+        and (coalesce(:#{#search.voucherCode},null) is null or lower(function('unaccent', v.code)) like concat('%',lower(function('unaccent', :#{#search.voucherCode})),'%'))
         and v.isActive = true
         and v.isDeleted = false
     """
@@ -51,8 +51,8 @@ interface VoucherRepository : JpaRepository<Voucher, UUID> {
                 mc.id as id
         from hms.voucher mc
             left join system.sys_category voucherType on voucherType.id = mc.type and voucherType.is_active = true and voucherType.is_deleted = false
-        where (coalesce(:#{#search.voucherCode},null) is null or lower(mc.code) like concat('%',lower(:#{#search.voucherCode}) ,'%'))
-        and (coalesce(:#{#search.voucherName},null) is null or lower(mc.name) like concat('%',lower(:#{#search.voucherName}) ,'%'))
+        where (coalesce(:#{#search.voucherCode},null) is null or lower(unaccent(mc.code)) like concat('%',lower(unaccent(:#{#search.voucherCode})),'%'))
+        and (coalesce(:#{#search.voucherName},null) is null or lower(unaccent(mc.name)) like concat('%',lower(unaccent(:#{#search.voucherName})),'%'))
         and (coalesce(:#{#search.voucherTypeId},null) is null or mc.type= :#{#search.voucherTypeId})
         and mc.is_active = true
     """, nativeQuery = true

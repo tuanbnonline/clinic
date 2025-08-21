@@ -336,11 +336,9 @@ WHERE hf.is_deleted = FALSE
             ) t
             WHERE 1 = 1
             AND
-                (coalesce(:#{#searchModel.customerCode}, null) is null or lower(t.customerCode) like concat('%',lower(:#{#searchModel.customerCode}),'%'))
+                (coalesce(:#{#searchModel.customerCode}, null) is null or lower(unaccent(t.customerCode)) like concat('%',lower(unaccent(:#{#searchModel.customerCode})),'%'))
             AND
-                (coalesce(:#{#searchModel.registerCode}, null) is null or lower(t.registerCode) like concat('%',lower(:#{#searchModel.registerCode}),'%'))
-            AND
-                (coalesce(:#{#searchModel.customerName}, null) is null or lower(t.customerName) like concat('%',lower(:#{#searchModel.customerName}),'%'))
+                (coalesce(:#{#searchModel.customerName}, null) is null or lower(unaccent(t.customerName)) like concat('%',lower(unaccent(:#{#searchModel.customerName})),'%'))
         """,
         countQuery = """
             SELECT COUNT(1)
@@ -456,11 +454,9 @@ WHERE hf.is_deleted = FALSE
             ) t
             WHERE 1 = 1
                       AND
-                (coalesce(:#{#searchModel.customerCode}, null) is null or lower(t.customerCode) like concat('%',lower(:#{#searchModel.customerCode}),'%'))
+                (coalesce(:#{#searchModel.customerCode}, null) is null or lower(unaccent(t.customerCode)) like concat('%',lower(unaccent(:#{#searchModel.customerCode})),'%'))
             AND
-                (coalesce(:#{#searchModel.registerCode}, null) is null or lower(t.registerCode) like concat('%',lower(:#{#searchModel.registerCode}),'%'))
-            AND
-                (coalesce(:#{#searchModel.customerName}, null) is null or lower(t.customerName) like concat('%',lower(:#{#searchModel.customerName}),'%'))
+                (coalesce(:#{#searchModel.customerName}, null) is null or lower(unaccent(t.customerName)) like concat('%',lower(unaccent(:#{#searchModel.customerName})),'%'))
         """,
         nativeQuery = true
     )
@@ -497,9 +493,9 @@ WHERE hf.is_active = TRUE
        lower(hr.vn_ins_num) like concat('%', lower(:#{#searchModel.vnInsNum}), '%'))
   AND (coalesce(:#{#searchModel.gender}, null) IS NULL OR hp.gender = :#{#searchModel.gender})
   AND (coalesce(:#{#searchModel.registerCode}, null) is null or
-       lower(hr.code) like concat('%', lower(:#{#searchModel.registerCode}), '%'))
+       lower(unaccent(hr.code)) like concat('%', lower(unaccent(:#{#searchModel.registerCode})), '%'))
   AND (coalesce(:#{#searchModel.customerName}, null) is null or
-       lower(hp.full_name) like concat('%', lower(:#{#searchModel.customerName}), '%'))
+       lower(unaccent(hp.full_name)) like concat('%', lower(unaccent(:#{#searchModel.customerName})), '%'))
   AND (coalesce(:#{#searchModel.requestType}, null) IS NULL OR hr.request_type = :#{#searchModel.requestType})
 AND (coalesce(:#{#searchModel.feeEmp}, null) IS NULL OR hf.fee_emp = :#{#searchModel.feeEmp})
 

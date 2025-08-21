@@ -15,8 +15,8 @@ interface MenuRepository : ICategoryHasCodeRepository<Menu> {
             LEFT JOIN MenuGroup mg ON m.menuGroupId = mg.id AND mg.isDeleted = false AND mg.isActive = true 
             LEFT JOIN Menu pm ON m.parentId = pm.id AND pm.isDeleted = false AND pm.isActive = true 
             LEFT JOIN Permission p ON m.permissionId = p.id AND p.isDeleted = false AND p.isActive = true 
-        WHERE m.code ILIKE concat('%',lower(:#{#searchModel.code}),'%')
-            AND m.name ILIKE concat('%',lower(:#{#searchModel.name}),'%')
+        WHERE function('unaccent', m.code) ILIKE concat('%',function('unaccent', :#{#searchModel.code}),'%')
+            AND function('unaccent', m.name) ILIKE concat('%',function('unaccent', :#{#searchModel.name}),'%')
             AND m.isDeleted = false
         ORDER BY m.menuGroupId ASC, m.orderNum ASC 
     """
