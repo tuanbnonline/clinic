@@ -14,4 +14,6 @@ interface RegisterPolicyProjection {
     fun getMemberCardId(): UUID?
     fun getPricePolicyId(): UUID?
     fun getSerial(): String?
+    fun getRefId(): UUID?
+    fun getRefValue(): String?
 }

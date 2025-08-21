@@ -1,11 +1,8 @@
 package vn.vietlife.outpatientservice.business.register.entity
 
-import jakarta.persistence.Entity
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
+import jakarta.persistence.*
 import vn.vietlife.outpatientservice.business.register.constants.ExaminationStatus
+import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
 import vn.vietlife.utils.audit.BaseEntity
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -57,6 +54,29 @@ class RegisterEntity(
     var status: ExaminationStatus = ExaminationStatus.NEW,
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,
+    var registerEmpId: UUID? = null,
 //    var statusId: UUID? = null,
 ) : BaseEntity() {
+    constructor(request: RegisterRequest) : this(
+
+        registerType = request.registerInfo?.registerType,
+        customerType = request.registerInfo?.customerType,
+        groupPatient = request.registerInfo?.groupPatient,
+        registerDate = request.registerInfo?.registerDate,
+        requestType = request.registerInfo?.requestType,
+        resourceVisit = request.registerInfo?.resourceVisit,
+        resourceUser = request.registerInfo?.resourceUser,
+        isInsurance = request.registerInfo?.isInsurance,
+        insId = request.registerInfo?.insId,
+        reason = request.registerInfo?.reason,
+        noFees = request.registerInfo?.noFees,
+
+        prioritize = request.registerInfo?.prioritize,
+        registerNote = request.registerInfo?.registerNote,
+        priorityType = request.registerInfo?.priorityType,
+
+        isExam = request.registerInfo?.isExam
+
+
+    )
 }

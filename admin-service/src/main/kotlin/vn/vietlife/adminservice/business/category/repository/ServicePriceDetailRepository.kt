@@ -88,5 +88,10 @@ interface ServicePriceDetailRepository : JpaRepository<ServicePriceDetail, UUID>
         siteId: UUID
     ): ServicePriceDetail?
 
+    fun findAllBySiteIdAndTypePriceId(
+        siteId: UUID,
+        typePriceId: UUID,
+    ): MutableList<ServicePriceDetail>
+
 
 }

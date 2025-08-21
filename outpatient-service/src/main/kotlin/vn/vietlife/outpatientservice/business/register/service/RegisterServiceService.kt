@@ -77,8 +77,8 @@ class RegisterServiceService(
     fun saveToRegisterOrder(
         registerRequest: RegisterRequest, patient: PatientEntity, register: RegisterEntity
     ): RegisterOrderEntity? {
-        return if (registerRequest.moreInfo?.serviceId != null) {
-            val service = adminClient.getServiceByIdDetail(registerRequest.moreInfo!!.serviceId!!).run {
+        return if (registerRequest.registerServiceInfo?.serviceId != null) {
+            val service = adminClient.getServiceByIdDetail(registerRequest.registerServiceInfo!!.serviceId!!).run {
                 if (status == HttpStatus.OK.value()) {
                     this.data
                 } else {
@@ -96,8 +96,8 @@ class RegisterServiceService(
                     ),
                     serviceTypeId = service?.serviceTypeId,
                     serviceGroupId = service?.serviceGroupId,
-                    deptOrder = registerRequest.moreInfo?.deptServiceId,
-                    userOrder = registerRequest.moreInfo?.deptServiceId,
+                    deptOrder = registerRequest.registerServiceInfo?.deptService,
+                    userOrder = registerRequest.registerServiceInfo?.deptService,
                     status = RegisterOrderStatus.CREATED
                 )
             )
@@ -110,25 +110,25 @@ class RegisterServiceService(
     fun savePrescribedService(
         registerRequest: RegisterRequest, patient: PatientEntity, register: RegisterEntity
     ): RegisterServiceEntity {
-        val registerOrder = saveToRegisterOrder(
-            registerRequest, patient, register
-        )
+//        val registerOrder = saveToRegisterOrder(
+//            registerRequest, patient, register
+//        )
 
         val registerServiceEntity = RegisterServiceEntity().apply {
-            registerRequest.moreInfo?.let {
+            registerRequest.registerServiceInfo?.let {
                 serviceId = it.serviceId!!
-                deptService = it.deptServiceId
+                deptService = it.deptService
                 patientId = patient.id!!
                 registerId = register.id!!
                 regNum = register.code!!
                 typePriceId = it.priceTypeId
-                deptService = it.deptServiceId
+                deptService = it.deptService
                 price = it.price
 
                 quantity = 1
-                registerOrderId = registerOrder?.id
-                registerOrderNumber = registerOrder?.registerOrderNumber
-                if (registerRequest.moreInfo?.noFees == true) {
+//                registerOrderId = registerOrder?.id
+//                registerOrderNumber = registerOrder?.registerOrderNumber
+                if (registerRequest.registerInfo?.noFees == true) {
                     status = RegisterServiceEntity.RegisterServiceStatus.PENDING_PAYMENT
                     feeStatus = FeeStatus.UNPAID
                 } else {

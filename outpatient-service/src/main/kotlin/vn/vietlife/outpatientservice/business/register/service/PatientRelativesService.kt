@@ -4,11 +4,16 @@ import jakarta.transaction.Transactional
 import org.modelmapper.ModelMapper
 import org.springframework.stereotype.Service
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
+import vn.vietlife.outpatientservice.business.register.dto.request.RelativeInformation
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.PatientRelativeProjection
 import vn.vietlife.outpatientservice.business.register.entity.PatientRelativesEntity
 import vn.vietlife.outpatientservice.business.register.exception.PatientRelativesConflictException
 import vn.vietlife.outpatientservice.business.register.exception.PatientRelativesNotFoundException
+import vn.vietlife.outpatientservice.business.register.exception.PatientRelativesNotValidException
 import vn.vietlife.outpatientservice.business.register.repository.PatientRelativesRepository
+import vn.vietlife.utils.RequestUtils
+import java.time.LocalDate
+import java.time.temporal.ChronoUnit
 import java.util.*
 
 @Service
@@ -16,6 +21,7 @@ import java.util.*
 class PatientRelativesService(
     private val patientRelativesRepository: PatientRelativesRepository,
     private val modelMapper: ModelMapper,
+    private val requestUtils: RequestUtils,
 ) {
     fun getById(relativeId: UUID): PatientRelativesEntity {
         return patientRelativesRepository.findByIdAndIsActiveAndIsDeleted(relativeId)
@@ -24,77 +30,68 @@ class PatientRelativesService(
             )
     }
 
-    fun createPatientRelatives(dto: RegisterRequest, patientId: UUID): PatientRelativesEntity? {
-        if (dto.moreInfo?.relFullName.isNullOrBlank()) {
+    fun savePatientRelatives(dto: RegisterRequest, patientId: UUID): PatientRelativesEntity? {
+        if (dto.relativeInfo == null) {
             return null
         }
-        val moreInfo = dto.moreInfo!!
-        val entity = if (moreInfo.relId != null) {
-            getById(moreInfo.relId!!).apply {
-                this.phoneNumber = moreInfo.relPhoneNumber
-                this.dateOfBirth = moreInfo.relDateOfBirth
-                this.fullAddress = moreInfo.relFullAddress
-                this.fullName = moreInfo.relFullName
-                this.gender = moreInfo.relGender
-                this.yearOfBirth = moreInfo.relDateOfBirth?.year?.toLong()
-                this.workPlaceAddress = moreInfo.relWorkPlaceAddress
-                this.relation = moreInfo.relRelation
-            }
+        val relativeInfo = dto.relativeInfo
+        if (relativeInfo?.fullName.isNullOrBlank()) {
+            throw PatientRelativesNotValidException("fullNameNullOrBlank", "Tên người thân không được để trống")
+        }
+        if (relativeInfo?.relation == null) {
+            throw PatientRelativesNotValidException("relationNull", "Quan hệ không được để trống")
+        }
+        val relativeEntity = if (relativeInfo.id != null) {
+            updatePatientRelatives(relativeInfo, patientId)
         } else {
-            PatientRelativesEntity(
-                patientId = patientId,
-                phoneNumber = moreInfo.relPhoneNumber,
-                dateOfBirth = moreInfo.relDateOfBirth,
-                fullAddress = moreInfo.relFullAddress,
-                fullName = moreInfo.relFullName,
-                gender = moreInfo.relGender,
-                yearOfBirth = moreInfo.relDateOfBirth?.year?.toLong(),
-                workPlaceAddress = moreInfo.relWorkPlaceAddress,
-                relation = moreInfo.relRelation,
-            )
+            createPatientRelatives(relativeInfo, patientId)
+
         }
 
-        return patientRelativesRepository.save(entity)
+        return patientRelativesRepository.save(relativeEntity)
     }
 
     fun savePatientRelatives(entity: PatientRelativesEntity): PatientRelativesEntity {
         return patientRelativesRepository.save(entity)
     }
 
-    fun updatePatientRelatives(dto: RegisterRequest, patientId: UUID): PatientRelativesEntity? {
-        if (dto.moreInfo?.relFullName.isNullOrBlank()) {
-            return null
+    private fun updatePatientRelatives(relative: RelativeInformation, patientId: UUID): PatientRelativesEntity {
+        return getById(relative.id!!).apply {
+            this.patientId = patientId
+            this.relation = relative.relation
+            this.fullName = relative.fullName
+            this.dateOfBirth = relative.dateOfBirth
+            this.yearOfBirth = relative.dateOfBirth?.year
+            this.gender = relative.gender
+            this.phoneNumber = relative.phoneNumber
+            this.fullAddress = relative.fullAddress
+            this.workPlaceAddress = relative.workPlaceAddress
+            patientRelativesRepository.save(this)
         }
-        val oldEntity = findByPatientId(patientId)
-        val moreInfo = dto.moreInfo!!
-        val patientRelativesEntity = PatientRelativesEntity(
-            id = oldEntity?.id,
-            patientId = patientId,
-            phoneNumber = moreInfo.relPhoneNumber,
-            dateOfBirth = moreInfo.relDateOfBirth,
-            fullAddress = moreInfo.relFullAddress,
-            fullName = moreInfo.relFullName,
-            gender = moreInfo.relGender,
-            yearOfBirth = moreInfo.relDateOfBirth?.year?.toLong(),
-            workPlaceAddress = moreInfo.relWorkPlaceAddress,
-            relation = moreInfo.relRelation,
-            isActive = oldEntity?.isActive ?: true,
-            siteId = oldEntity?.siteId,
-            isDeleted = oldEntity?.isDeleted ?: false,
-        )
-        return patientRelativesRepository.save(patientRelativesEntity)
     }
 
-//    fun updatePatientRelatives(dto: RegisterRequest, patientId: UUID): PatientRelativesEntity {
-//        if (dto.moreInfo?.relFullName.isNullOrBlank()) {
-//            return null
-//        }
-//
-//        val patientRelativesEntity = PatientRelativesEntity(patientId = patientId).apply {
-//            modelMapper.map(dto.moreInfo, this)
-//        }
-//        return patientRelativesRepository.save(patientRelativesEntity)
-//    }
+    private fun createPatientRelatives(relative: RelativeInformation, patientId: UUID): PatientRelativesEntity {
+        return PatientRelativesEntity(
+            id = relative.id,
+            siteId = requestUtils.getSiteId(),
+            patientId = patientId,
+            relation = relative.relation,
+            fullName = relative.fullName,
+            dateOfBirth = relative.dateOfBirth,
+            yearOfBirth = relative.dateOfBirth?.year,
+            gender = relative.gender,
+            age = if (relative.dateOfBirth != null) ChronoUnit.YEARS.between(
+                relative.dateOfBirth,
+                LocalDate.now()
+            ) else null,
+            phoneNumber = relative.phoneNumber,
+            fullAddress = relative.fullAddress,
+            workPlaceAddress = relative.workPlaceAddress,
+        ).apply {
+            patientRelativesRepository.save(this)
+        }
+    }
+
 
     fun findByPatientId(patientId: UUID): PatientRelativesEntity? {
         return patientRelativesRepository.findFirstByPatientId(patientId)

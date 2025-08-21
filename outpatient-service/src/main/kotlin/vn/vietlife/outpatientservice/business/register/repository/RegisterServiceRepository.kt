@@ -110,7 +110,7 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
        ro.register_order_number AS registerOrderNumber,
        p.full_name              AS customerName,
        p.gender                 AS gender,
-       r.age                    AS age,
+       r.yearOfBirth                    AS yearOfBirth,
        s.name                   AS serviceName,
        r.register_date          AS registerDate,
        rs.dept_service          AS departmentId

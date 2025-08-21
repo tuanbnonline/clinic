@@ -75,7 +75,7 @@ class CustomerService(
                 relation = request.relRelation,
                 fullName = request.relFullName,
                 dateOfBirth = request.relDateOfBirth,
-                yearOfBirth = request.relDateOfBirth?.year?.toLong(),
+                yearOfBirth = request.relDateOfBirth?.year,
                 gender = request.relGender,
                 age = if (request.relDateOfBirth?.year != null) LocalDate.now().year - request.relDateOfBirth?.year?.toLong()!! else null,
                 phoneNumber = request.relPhoneNumber,

@@ -18,7 +18,7 @@ data class PharmaGroupResponse(
     var pharmaTypeId: UUID? = null,
     var pharmaTypeName: String? = null,
 ) : Serializable {
-    constructor(pg: PharmaGroup, pharmaType: PharmaType) : this(
+    constructor(pg: PharmaGroup, pharmaType: PharmaType?) : this(
         id = pg.id,
         code = pg.code,
         name = pg.name,
@@ -26,6 +26,6 @@ data class PharmaGroupResponse(
         isActive = pg.isActive,
         orderNum = pg.orderNum,
         pharmaTypeId = pg.pharmaTypeId,
-        pharmaTypeName = pharmaType.name,
+        pharmaTypeName = pharmaType?.name,
     )
 }

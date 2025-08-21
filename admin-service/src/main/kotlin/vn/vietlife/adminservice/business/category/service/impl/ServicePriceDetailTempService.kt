@@ -42,6 +42,26 @@ class ServicePriceDetailTempService(
 //        //Xoa het data ma co cspId = cai dang cap nhat
 //        tempRepository.deleteAllByCspId(dto.cspId)
 
+
+        //Copy bang gia hien tai vao temp neu nhu chua ton tai cspId, de lay nhung gia tu cac bang gia truoc da dc phe duyet
+        if (tempRepository.existsByCspId(csp.id!!)) {
+            val priceDetails = detailRepository.findAllBySiteIdAndTypePriceId(
+                siteId = csp.siteId!!,
+                typePriceId = csp.priceType!!
+            )
+            tempRepository.saveAll(priceDetails.map {
+                ServicePriceDetailTemp(
+                    serviceId = it.serviceId,
+                    price = it.price,
+                    typePriceId = csp.priceType,
+                    cspId = dto.cspId,
+                    siteId = requestUtils.getSiteId(),
+                    version = (dto.version ?: 0) + 1
+                )
+            })
+        }
+
+
         //Chi luu data vao bang tam
         return dto.mapServiceIdPrice?.map {
             val detail = tempRepository.findByCspIdAndServiceId(

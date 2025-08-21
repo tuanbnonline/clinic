@@ -2,6 +2,7 @@ package vn.vietlife.utils.jpa
 
 import jakarta.persistence.EntityManager
 import org.springframework.stereotype.Component
+import vn.vietlife.utils.jpa.dto.EmpJpaResponse
 import vn.vietlife.utils.jpa.dto.SiteJpaResponse
 import vn.vietlife.utils.jpa.dto.StorageJpaResponse
 import java.util.*
@@ -24,6 +25,22 @@ class JpaUtils(
         val result = query.resultList.firstOrNull() ?: return null
         val row = result as Array<*>
         return SiteJpaResponse(id = row[0] as UUID, name = row[1] as String, code = row[2] as String)
+    }
+
+    fun getEmployeeByUserId(userId: UUID): EmpJpaResponse? {
+        val sql =
+            """
+                select e.id,e.full_name,e.code
+                from system.sys_employee e 
+                    join system.sys_user u on e.id = u.employee_id
+                where u.id = :userId and e.is_deleted = false and e.is_active = true
+            """
+                .trimIndent()
+        val query = entityManager.createNativeQuery(sql)
+        query.setParameter("userId", userId)
+        val result = query.resultList.firstOrNull() ?: return null
+        val row = result as Array<*>
+        return EmpJpaResponse(id = row[0] as UUID?, name = row[1] as String?, code = row[2] as String?)
     }
 
 
@@ -69,4 +86,5 @@ class JpaUtils(
 
         return query.executeUpdate()
     }
+
 }
