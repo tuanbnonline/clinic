@@ -9,17 +9,17 @@ import vn.vld.shared.ResultValueType
 class ServiceRefRangeService(
     val serviceRefRangeRepository: ServiceRefRangeRepository,
 ) {
-    fun getReferenceRangeAndAbnormalFlag(param: ServiceRefRangeDTO): List<ServiceParameter> {
+    fun getReferenceRangeAndAbnormalFlag(param: ServiceRefRangeDTO): List<ServiceParameterDTO> {
         val age = param.age
         val sex = param.sex
         val serviceParameters = param.serviceParameters
-        val serviceIdParameterIdList = serviceParameters.map {
+        val serviceIdParameterIdList = serviceParameters?.map {
             "${it.serviceId}${it.parameterId}"
-        }
+        } ?: emptyList()
         val serviceRefRanges =
             serviceRefRangeRepository.findAllByConcatServiceIdAndParameterIdIn(serviceIdParameterIdList)
         val serviceRefRangeMap = serviceRefRanges.associateBy { "${it.serviceId}${it.parameterId}" }
-        return serviceParameters.map {
+        return serviceParameters?.map {
             val ref = serviceRefRangeMap["${it.serviceId}${it.parameterId}"]!!
             val range = when {
                 !ref.splitData -> ref.generateRange
@@ -36,13 +36,14 @@ class ServiceRefRangeService(
                 range != null && ref.typeData == ResultValueType.QUANTITATIVE -> range.getFlag(value!!.toFloat())
                 else -> null
             }
-            ServiceParameter().apply {
+            ServiceParameterDTO().apply {
                 serviceId = it.serviceId
                 parameterId = it.parameterId
+                typeDate = ref.typeData
                 this.value = it.value
-                this.abnormalFlag = abnormalFlag?.name
+                this.abnormalFlag = abnormalFlag
             }
-        }
+        } ?: emptyList()
 
     }
 }
