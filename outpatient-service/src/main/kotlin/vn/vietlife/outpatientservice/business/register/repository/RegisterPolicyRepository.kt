@@ -2,12 +2,9 @@ package vn.vietlife.outpatientservice.business.register.repository
 
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
+import vn.vietlife.core.constant.outpatient.RegisterTypePolicy
 import vn.vietlife.outpatientservice.business.register.dto.request.SearchRegisterPoliciesRequest
-import vn.vietlife.outpatientservice.business.register.dto.response.MembershipRegisterPolicyProjection
-import vn.vietlife.outpatientservice.business.register.dto.response.PricePolicyRegisterPolicyProjection
-import vn.vietlife.outpatientservice.business.register.dto.response.PromotionRegisterPolicyProjection
-import vn.vietlife.outpatientservice.business.register.dto.response.RegisterPolicyProjection
-import vn.vietlife.outpatientservice.business.register.dto.response.VoucherRegisterPolicyProjection
+import vn.vietlife.outpatientservice.business.register.dto.response.*
 import vn.vietlife.outpatientservice.business.register.entity.RegisterPolicyEntity
 import java.util.*
 
@@ -16,17 +13,41 @@ interface RegisterPolicyRepository : JpaRepository<RegisterPolicyEntity, UUID> {
 
     @Query(
         """
-        select rp.*,case when rp.voucher_id is not null then vs.serial 
-                        when rp.member_card_id is not null then ms.serial
-                        else null
-                    end as serial
+        select  rp.*,
+                case when rp.type_policy = cast(:typePolicyCombo as register_type_policy) then rp.ref_id
+                    else null
+                end as comboId,
+                case when rp.type_policy = cast(:typePolicyVoucher as register_type_policy) then rp.ref_id
+                    else null
+                end as voucherId,
+                case when rp.type_policy = cast(:typePolicyCard as register_type_policy) then rp.ref_id
+                    else null
+                end as cardId,
+                case when rp.type_policy = cast(:typePolicyProgram as register_type_policy) then rp.ref_id
+                    else null
+                end as promotionId,
+                case when rp.type_policy = cast(:typePolicyPrice as register_type_policy) then rp.ref_id
+                    else null
+                end as pricePolicyId,
+                case when rp.type_policy = cast(:typePolicyVoucher as register_type_policy) 
+                        or rp.type_policy = cast(:typePolicyCard as register_type_policy) 
+                    then rp.ref_value
+                    else null
+                end as serial
          from hms.register_policy rp
             left join hms.voucher_serial vs on rp.voucher_id = vs.id
             left join hms.membership_serial ms on rp.member_card_id = ms.id
          where rp.register_id = :registerId
     """, nativeQuery = true
     )
-    fun findAllByRegisterId(registerId: UUID): MutableList<RegisterPolicyProjection>
+    fun findAllByRegisterId(
+        registerId: UUID,
+        typePolicyCombo: String = RegisterTypePolicy.SERVICE_COMBO.name,
+        typePolicyVoucher: String = RegisterTypePolicy.VOUCHER.name,
+        typePolicyCard: String = RegisterTypePolicy.MEMBERSHIP_CARD.name,
+        typePolicyProgram: String = RegisterTypePolicy.PROMOTION_PROGRAM.name,
+        typePolicyPrice: String = RegisterTypePolicy.PRICE_POLICY.name,
+    ): MutableList<RegisterPolicyProjection>
 
     @Query(
         """

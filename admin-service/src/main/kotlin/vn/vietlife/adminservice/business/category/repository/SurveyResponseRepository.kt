@@ -18,10 +18,10 @@ interface SurveyResponseRepository : JpaRepository<SurveyResponse, UUID> {
         select new vn.vietlife.adminservice.business.category.dto.response.SurveyResponseResponse(sr, s.name, '')
         from SurveyResponse sr
             left join Survey s on s.id = sr.surveyId
-        where (coalesce(:#{#search.keyword},null) is null or lower(function('unaccent', s.name)) like concat('%',lower(function('unaccent', :#{#search.keyword})),'%') )
-        and (coalesce(:#{#search.surveyName},null) is null or lower(function('unaccent', s.name)) like concat('%',lower(function('unaccent', :#{#search.surveyName})),'%') )
-        and (coalesce(:#{#search.customerName},null) is null or lower(function('unaccent', sr.customerName)) like concat('%',lower(function('unaccent', :#{#search.customerName})),'%') )
-        and (coalesce(:#{#search.phoneNumber},null) is null or lower(function('unaccent', sr.phoneNumber)) like concat('%',lower(function('unaccent', :#{#search.phoneNumber})),'%') )
+        where (coalesce(:#{#search.keyword},null) is null or lower(s.name) like concat('%',lower(:#{#search.keyword}),'%') )
+        and (coalesce(:#{#search.surveyName},null) is null or lower(s.name) like concat('%',lower(:#{#search.surveyName}),'%') )
+        and (coalesce(:#{#search.customerName},null) is null or lower(sr.customerName) like concat('%',lower(:#{#search.customerName}),'%') )
+        and (coalesce(:#{#search.phoneNumber},null) is null or lower(sr.phoneNumber) like concat('%',lower(:#{#search.phoneNumber}),'%') )
     """
     )
     fun search(search: SearchSurveyResponseRequest, pageable: Pageable): Page<SurveyResponseResponse>

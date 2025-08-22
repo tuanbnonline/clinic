@@ -56,13 +56,13 @@ WHERE fr.is_active = TRUE
   AND fr.is_deleted = FALSE
   AND hp.is_deleted = FALSE
   AND (coalesce(:#{#searchModel.returnNo}, null) is null or
-       lower(unaccent(fr.return_no)) like concat('%', lower(unaccent(:#{#searchModel.returnNo})), '%'))
+       lower(fr.return_no) like concat('%', lower(:#{#searchModel.returnNo}), '%'))
   AND (coalesce(:#{#searchModel.returnFromDate}, null) IS NULL OR fr.fee_return_time >= TO_TIMESTAMP(:#{#searchModel.returnFromDate}, 'YYYY-MM-DD HH24:MI:SS'))
   AND (coalesce(:#{#searchModel.returnToDate}, null) IS NULL OR fr.fee_return_time <= TO_TIMESTAMP(:#{#searchModel.returnToDate}, 'YYYY-MM-DD HH24:MI:SS'))
   AND (coalesce(:#{#searchModel.customerCode}, null) is null or
-       lower(unaccent(hp.code)) like concat('%', lower(unaccent(:#{#searchModel.customerCode})), '%'))
+       lower(hp.code) like concat('%', lower(:#{#searchModel.customerCode}), '%'))
   AND (coalesce(:#{#searchModel.customerName}, null) is null or
-       lower(unaccent(hp.full_name)) like concat('%', lower(unaccent(:#{#searchModel.customerName})), '%'))
+       lower(hp.full_name) like concat('%', lower(:#{#searchModel.customerName}), '%'))
   AND (coalesce(:#{#searchModel.typeReturn}, null) IS NULL OR fr.type_return = :#{#searchModel.typeReturn})
   AND (coalesce(:#{#searchModel.requestType}, null) IS NULL OR hr.request_type = :#{#searchModel.requestType})
 ORDER BY fr.fee_return_time DESC;

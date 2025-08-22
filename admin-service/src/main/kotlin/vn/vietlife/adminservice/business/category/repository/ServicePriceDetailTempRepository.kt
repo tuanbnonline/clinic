@@ -27,7 +27,7 @@ interface ServicePriceDetailTempRepository : JpaRepository<ServicePriceDetailTem
     )
     fun search(searchModel: SearchServicePriceDetailRequestDTO, pageable: Pageable): Page<ServicePriceDetailDTO>
 
-    //TODO: Thịnh chuyển gc.code = 'PRICE_TYPE' => lấy theo param truyền vào
+
     @Query(
         """
         select spd.id as id,
@@ -102,6 +102,8 @@ interface ServicePriceDetailTempRepository : JpaRepository<ServicePriceDetailTem
 
     @Query("select s from ServicePriceDetailTemp s where s.cspId = ?1")
     fun findByCspId(cspId: UUID): List<ServicePriceDetailTemp>
+
+    fun existsByCspId(cspId: UUID): Boolean
 
     fun deleteAllByCspId(cspId: UUID)
     fun findByCspIdAndServiceId(cspId: UUID, serviceId: UUID): ServicePriceDetailTemp?

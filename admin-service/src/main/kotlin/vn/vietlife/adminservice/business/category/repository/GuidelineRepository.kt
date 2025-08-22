@@ -14,7 +14,7 @@ interface GuidelineRepository : ICategoryRepository<Guideline> {
         SELECT NEW vn.vietlife.adminservice.business.category.dto.response.GuidelineDTO(g, p) 
         FROM Guideline g
             LEFT JOIN Protocol p ON p.id = g.protocolId AND p.isActive = true AND p.isDeleted = false
-        WHERE (COALESCE(:#{#searchModel.name}, null) IS NULL OR LOWER(function('unaccent', g.name)) LIKE CONCAT('%', LOWER(function('unaccent', :#{#searchModel.name})), '%'))
+        WHERE (COALESCE(:#{#searchModel.name}, null) IS NULL OR LOWER(g.name) LIKE CONCAT('%', LOWER(:#{#searchModel.name}), '%'))
             AND (COALESCE(:#{#searchModel.protocolId}, null) IS NULL OR p.id = :#{#searchModel.protocolId})
             AND g.isDeleted = false
     """

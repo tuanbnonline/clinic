@@ -5,6 +5,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.request.SearchServiceCustomerComboRequestDTO
+import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.ServiceComboCustomerResponse
 import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.projection.ServiceCustomerComboProjection
 import vn.vietlife.customerservice.business.serviceCustomerCombo.entity.ServiceComboCustomer
 import java.util.*
@@ -65,4 +66,19 @@ interface ServiceCustomerComboRepository : JpaRepository<ServiceComboCustomer, U
         id: UUID,
         isDeleted: Boolean = false
     ): ServiceComboCustomer?
+
+    @Query(
+        """
+        SELECT scc.id              AS id,
+       scc.contract_number AS contractNumber,
+       sc.name             AS comboName
+FROM hms.service_combo_customer scc
+         LEFT JOIN system.sys_service_combo sc ON scc.combo_id = sc.id AND sc.is_deleted = FALSE AND sc.is_active = TRUE
+WHERE scc.is_deleted = FALSE
+  AND scc.active_time <= CURRENT_TIMESTAMP
+  AND scc.expire_time >= CURRENT_TIMESTAMP
+  AND scc.customer_id = :patientId 
+    """, nativeQuery = true
+    )
+    fun findByPatientId(patientId: UUID): List<ServiceComboCustomerResponse>
 }

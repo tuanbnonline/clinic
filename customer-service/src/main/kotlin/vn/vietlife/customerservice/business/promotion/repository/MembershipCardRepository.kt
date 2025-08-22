@@ -22,7 +22,7 @@ interface MembershipCardRepository : JpaRepository<MembershipCard, UUID> {
         select new vn.vietlife.customerservice.business.promotion.dto.response.MembershipCardResponse(mc)
         from MembershipCard mc
         where (coalesce(:#{#search.membershipCardId},null) is null or mc.id = :#{#search.membershipCardId})
-        and (coalesce(:#{#search.cardCode},null) is null or lower(function('unaccent', mc.name)) like concat('%',lower(function('unaccent', :#{#search.cardCode})) ,'%'))
+        and (coalesce(:#{#search.cardCode},null) is null or lower(mc.name) like concat('%',lower(:#{#search.cardCode}) ,'%'))
         and (coalesce(:#{#search.cardTypeId},null) is null or  mc.type= :#{#search.cardTypeId})
         and mc.isActive = true
     """
@@ -37,8 +37,8 @@ interface MembershipCardRepository : JpaRepository<MembershipCard, UUID> {
         from hms.membership_card mc
             left join system.sys_category cardType on cardType.id = mc.type and cardType.is_active = true and cardType.is_deleted = false
         where (coalesce(:#{#search.membershipCardId},null) is null or mc.id = :#{#search.membershipCardId})
-        and (coalesce(:#{#search.cardCode},null) is null or lower(unaccent(mc.code)) like concat('%',lower(unaccent(:#{#search.cardCode})), '%'))
-        and (coalesce(:#{#search.cardName},null) is null or lower(unaccent(mc.name)) like concat('%',lower(unaccent(:#{#search.cardName})), '%'))
+        and (coalesce(:#{#search.cardCode},null) is null or lower(mc.code) like concat('%',lower(:#{#search.cardCode}) ,'%'))
+        and (coalesce(:#{#search.cardName},null) is null or lower(mc.name) like concat('%',lower(:#{#search.cardName}) ,'%'))
         and (coalesce(:#{#search.cardTypeId},null) is null or mc.type= :#{#search.cardTypeId})
         and mc.is_active = true
     """, nativeQuery = true

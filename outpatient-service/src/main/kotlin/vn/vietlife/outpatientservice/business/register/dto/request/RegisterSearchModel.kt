@@ -12,6 +12,7 @@ data class RegisterSearchModel(
     var gender: UUID? = null,
     var phoneNumber: String? = null,
     var createdBy: UUID? = null,
+    var registerEmpId: UUID? = null,
     var requestType: UUID? = null,
     var registerDateFromDate: LocalDate? = null,
     var registerDateToDate: LocalDate? = null,

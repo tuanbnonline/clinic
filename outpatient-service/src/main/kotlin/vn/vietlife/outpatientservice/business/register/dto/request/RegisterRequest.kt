@@ -18,86 +18,100 @@ data class RegisterRequest(
     //Hanh chinh
     @field:Valid
     @field:NotNull
-    var primary: Primary,
+    var administrativeInfo: AdministrativeInformation,
     @field:Valid
-    var moreInfo: MoreInfo? = null,
-
-    var promotions: List<RegisterPolicyRequest> = emptyList(),
-    var vouchers: List<RegisterPolicyRequest> = emptyList(),
-    var memberCards: List<RegisterPolicyRequest> = emptyList(),
-    var combos: List<RegisterPolicyRequest> = emptyList(),
-    var pricePolicies: List<RegisterPolicyRequest> = emptyList(),
+    var additionalInfo: AdditionalInformation? = null,
+    @field:Valid
+    var relativeInfo: RelativeInformation? = null,
+    @field:Valid
+    var registerInfo: RegisterInformation? = null,
+    @field:Valid
+    var registerServiceInfo: RegisterServiceInformation? = null,
+    @field:Valid
+    var registerPoliciesInfo: RegisterPoliciesInformation? = null,
 
     var appointmentId: UUID? = null,
 
     ) : Serializable {
-    data class MoreInfo(
-        //Bo sung
-        var idDocType: UUID? = null,
-        var passportNumber: String? = null,
-        var idNum: String? = null,
-
-        var idIssueDate: LocalDate? = null,
-        var idIssueBy: String? = null,
-        var idExpiredDate: LocalDate? = null,
-
-        var ethnicId: UUID? = null,
-        var religionId: UUID? = null,
-        var careerId: UUID? = null,
-        var workPlaceAddress: String? = null,
-        val otherDocumentNumber: String? = null,
-
-
-        //Register
-        var registerDate: LocalDateTime? = null,
-        var registerType: UUID? = null,
-        var requestType: UUID? = null,
-        var resourceVisit: UUID? = null,
-        var resourceUser: UUID? = null,
-        var isInsurance: Boolean? = null,
-        var insId: UUID? = null,
-        var customerType: UUID? = null,
-
-
-        //Relative prefix:rel
-        var relId: UUID? = null,
-        var relFullName: String? = null,
-        var relDateOfBirth: LocalDate? = null,
-        var relGender: UUID? = null,
-        var relRelation: UUID? = null,
-        var relPhoneNumber: String? = null,
-        var relWorkPlaceAddress: String? = null,
-        var relFullAddress: String? = null,
-
-        //Service
-        var reason: String? = null,
-        var registerNote: String? = null,
-        var serviceId: UUID? = null,
-        var deptServiceId: UUID? = null,
-        var prioritize: Boolean? = null,
-        var priorityType: UUID? = null,
-        var noFees: Boolean? = null,
-        var priceTypeId: UUID? = null,
-        var price: BigDecimal? = null,
-        var unit: UUID? = null,
-    ) {
-    }
-
-    data class Primary(
-        var id: UUID? = null,
-
-        var avatar: MultipartFile? = null,
-        var avatarPath: String? = null,
-        var fullName: String? = null,
-        var dateOfBirth: LocalDate? = null,
-        var gender: UUID? = null,
-        @field:TelecomCodeConstraint
-        var phoneNumber: String? = null,
-        var address: String? = null,
-        var addressId: UUID? = null,
-        @field:Email
-        var email: String? = null,
-        var nationalId: UUID? = null,
-    )
 }
 
+data class AdministrativeInformation(
+    var id: UUID? = null,
+    var avatar: MultipartFile? = null,
+    var avatarPath: String? = null,
+    var fullName: String? = null,
+    var dateOfBirth: LocalDate? = null,
+    var monthOld: Int? = null,
+    var yearOfBirth: Int? = null,
+    var gender: UUID? = null,
+    @field:TelecomCodeConstraint
+    var phoneNumber: String? = null,
+    //Địa chỉ số nhà
+    var address: String? = null,
+    var addressId: UUID? = null,
+    var fullAddress: String? = null,
+    @field:Email
+    var email: String? = null,
+    var nationalId: UUID? = null,
+)
+
+data class AdditionalInformation(
+    var idDocType: UUID? = null,
+    var passportNumber: String? = null,
+    var idNum: String? = null,
+
+    var idIssueDate: LocalDate? = null,
+    var idIssueBy: String? = null,
+    var idExpiredDate: LocalDate? = null,
+
+    var ethnicId: UUID? = null,
+    var religionId: UUID? = null,
+    var careerId: UUID? = null,
+    var workPlaceAddress: String? = null,
+    val otherDocumentNumber: String? = null,
+)
+data class RelativeInformation(
+    var id: UUID? = null,
+    var fullName: String? = null,
+    var dateOfBirth: LocalDate? = null,
+    var gender: UUID? = null,
+    var relation: UUID? = null,
+    var phoneNumber: String? = null,
+    var workPlaceAddress: String? = null,
+    var fullAddress: String? = null,
+)
+
+data class RegisterInformation(
+    var registerDate: LocalDateTime? = null,
+    var registerType: UUID? = null,
+    var requestType: UUID? = null,
+    var resourceVisit: UUID? = null,
+    var resourceUser: UUID? = null,
+    var isInsurance: Boolean? = null,
+    var insId: UUID? = null,
+    var customerType: UUID? = null,
+    var noFees: Boolean? = null,
+    var reason: String? = null,
+    var registerNote: String? = null,
+    var prioritize: Boolean? = null,
+    var priorityType: UUID? = null,
+    val groupPatient: UUID? = null,
+    val isExam: Boolean? = null,
+)
+
+data class RegisterServiceInformation(
+    var serviceId: UUID? = null,
+    var deptService: UUID? = null,
+    var priceTypeId: UUID? = null,
+    var price: BigDecimal? = null,
+    var unit: UUID? = null,
+    var isCombo: Boolean? = null,
+)
+
+data class RegisterPoliciesInformation(
+    var promotions: MutableList<RegisterPolicyRequest> = mutableListOf(),
+    var vouchers: MutableList<RegisterPolicyRequest> = mutableListOf(),
+    var memberCards: MutableList<RegisterPolicyRequest> = mutableListOf(),
+    var combos: MutableList<RegisterPolicyRequest> = mutableListOf(),
+    var pricePolicies: MutableList<RegisterPolicyRequest> = mutableListOf(),
+)

@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import vn.vietlife.paymentservice.business.payment.dto.response.FeeAdvanceResponse
 import vn.vietlife.paymentservice.business.payment.entity.HmsFeeAdvance
+import java.math.BigDecimal
 import java.util.*
 
 @Repository
@@ -20,7 +21,8 @@ interface FeeAdvanceRepository : JpaRepository<HmsFeeAdvance, UUID> {
        fa.advance_no       AS advanceNo,
        fa.fee_advance      AS feeAdvance,
        fa.fee_advance_time AS feeAdvanceTime,
-       se.full_name        AS fullName
+       se.full_name        AS fullName,
+       fa.fee_advance_status AS feeAdvanceStatus
 FROM hms.fee_advance fa
          LEFT JOIN
      system.sys_category sc ON fa.fee_advance_reason = sc.id
@@ -32,5 +34,16 @@ WHERE fa.patient_id = :patientId
   AND fa.register_id = :registerId
     """, nativeQuery = true
     )
+
     fun getLstFeeAdvance(patientId: UUID, registerId: UUID, pageable: Pageable): Page<FeeAdvanceResponse>
+
+    @Query(
+        """
+        SELECT (sum(rs.price * rs.quantity))
+FROM hms.register_service rs
+WHERE rs.patient_id = :patientId
+  AND rs.register_id = :registerId
+    """, nativeQuery = true
+    )
+    fun getTotalPayment(patientId: UUID, registerId: UUID): BigDecimal
 }

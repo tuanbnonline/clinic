@@ -57,4 +57,9 @@ class ServiceCustomerComboController(
     fun updatePaymentStatus(@RequestParam serviceComboCustomerId: UUID): BaseResponse {
         return BaseResponse(serviceCustomerComboService.updatePaymentStatus(serviceComboCustomerId))
     }
+
+    @GetMapping("/{patientId}/search")
+    fun getByPatientId(@PathVariable patientId: UUID): BaseResponse {
+        return BaseResponse(serviceCustomerComboService.getByPatientId(patientId))
+    }
 }

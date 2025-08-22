@@ -42,9 +42,8 @@ class VoucherSerialService(
     }
 
     fun update(request: VoucherSerialFeignRequest): VoucherSerial {
-        val id = requireNotNull(request.id) { "ID không tồn tại" }
-        val voucherSerial = voucherSerialRepository.findById(id)
-            .orElseThrow { IllegalArgumentException("VoucherSerial with id $id not found") }
+        val serial = requireNotNull(request.serial) { "serial không tồn tại" }
+        val voucherSerial = voucherSerialRepository.findBySerial(serial)
 
         modelMapper.map(request, voucherSerial)
         voucherSerialRepository.save(voucherSerial)

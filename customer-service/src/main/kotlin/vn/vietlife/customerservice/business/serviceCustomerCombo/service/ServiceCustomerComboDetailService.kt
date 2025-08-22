@@ -27,40 +27,30 @@ class ServiceCustomerComboDetailService(
         return repository.findAllByServiceComboCustomerId(serviceCustomerComboId, pageable)
     }
 
-    fun updateUsageCount(lstComboDetail: List<ComboServiceCustomerUpdateUsageCount>): Long {
-        if (lstComboDetail.isEmpty()) {
-            return 0
-        }
+    fun updateUsageCount(lstComboDetail: List<ComboServiceCustomerUpdateUsageCount>, serviceComboCustomerId: UUID?) {
+        if (lstComboDetail.isEmpty()) return
 
-        val updatedDetails = lstComboDetail.mapNotNull { dto ->
-            try {
-                repository.findByServiceComboCustomerIdAndServiceId(dto.comboId, dto.sId)
-                    .takeIf { detail ->
-                        val currentUsed = detail.quantityUsed ?: 0
-                        val totalQuantity = detail.quantity ?: 0
-                        currentUsed < totalQuantity && totalQuantity > 0
-                    }
-                    ?.apply {
-                        val currentUsed = quantityUsed ?: 0
-                        quantityUsed = currentUsed + 1
-                        quantityLeft = (quantity ?: 0) - (currentUsed + 1)
-                    }
-            } catch (e: Exception) {
-                logger.error("Error updating usage count for comboId: ${dto.comboId}, serviceId: ${dto.sId}", e)
-                null
+        try {
+            val updatedDetails = lstComboDetail.mapNotNull { dto ->
+                repository.findByServiceComboCustomerIdAndServiceId(
+                    serviceComboCustomerId ?: dto.comboId,
+                    dto.sId
+                ).takeIf {
+                    val currentUsed = it.quantityUsed ?: 0
+                    val totalQuantity = it.quantity ?: 0
+                    currentUsed < totalQuantity && totalQuantity > 0
+                }?.apply {
+                    val currentUsed = quantityUsed ?: 0
+                    quantityUsed = currentUsed + 1
+                    quantityLeft = (quantity ?: 0) - (currentUsed + 1)
+                }
             }
-        }
 
-        return if (updatedDetails.isNotEmpty()) {
-            try {
+            if (updatedDetails.isNotEmpty()) {
                 repository.saveAll(updatedDetails)
-                updatedDetails.size.toLong()
-            } catch (e: Exception) {
-                logger.error("Error saving updated details", e)
-                0
             }
-        } else {
-            0
+        } catch (e: Exception) {
+            logger.error("Error in updateUsageCount for serviceComboCustomerId: $serviceComboCustomerId", e)
         }
     }
 

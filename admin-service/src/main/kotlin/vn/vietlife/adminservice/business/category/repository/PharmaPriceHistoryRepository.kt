@@ -28,7 +28,7 @@ interface PharmaPriceHistoryRepository : JpaRepository<PharmaPriceHistory, Strin
     )
     fun search(searchModel: SearchModel, pageable: Pageable): Page<PharmaPriceHistoryDTO>
 
-    //TODO: Thịnh chuyển gc.code = 'PHARMA_PRICE_TYPE' => lấy theo param truyền vào
+
     @Query(
         """
         select sph.id as id,

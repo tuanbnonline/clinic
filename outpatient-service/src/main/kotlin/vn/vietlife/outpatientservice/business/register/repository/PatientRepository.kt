@@ -8,6 +8,7 @@ import vn.vietlife.outpatientservice.business.register.dto.request.PatientSearch
 import vn.vietlife.outpatientservice.business.register.dto.response.CustomerProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.CustomerResponse
 import vn.vietlife.outpatientservice.business.register.dto.response.PatientCategoryResponse
+import vn.vietlife.outpatientservice.business.register.dto.response.projection.PatientEntityProjection
 import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
 import java.util.*
 
@@ -16,24 +17,27 @@ interface PatientRepository : JpaRepository<PatientEntity, UUID> {
 
     @Query(
         """
-        select p 
-        from PatientEntity p
-        where (coalesce(:#{#search.pid},null) is null or function('unaccent', p.code) ilike concat('%', function('unaccent', :#{#search.pid}), '%'))
-        and (coalesce(:#{#search.fullName},null) is null or function('unaccent', p.fullName) ilike concat('%', function('unaccent', :#{#search.fullName}), '%'))
-        and (coalesce(:#{#search.dateOfBirth},null) is null or p.dateOfBirth = :#{#search.dateOfBirth} )
-        and (coalesce(:#{#search.phoneNumber},null) is null or function('unaccent', p.phoneNumber) ilike concat('%', function('unaccent', :#{#search.phoneNumber}), '%'))
+        select p.*,
+                gender.name as genderName
+        from hms.patient p
+            left join system.sys_category gender on p.gender = gender.id and gender.is_deleted = false and gender.is_active = true
+        where (coalesce(:#{#search.pid},null) is null or p.code ilike concat('%',lower(:#{#search.pid}),'%'))
+        and (coalesce(:#{#search.fullName},null) is null or p.full_name ilike concat('%',lower(:#{#search.fullName}),'%'))
+        and (coalesce(:#{#search.dateOfBirth},null) is null or p.date_of_birth = :#{#search.dateOfBirth} )
+        and (coalesce(:#{#search.phoneNumber},null) is null or p.phone_number ilike concat('%',lower(:#{#search.phoneNumber}),'%'))
         and (coalesce(:#{#search.gender},null) is null or p.gender = :#{#search.gender})
-        and (coalesce(:#{#search.idNum},null) is null or p.idNum = :#{#search.idNum})
-        and p.isActive = true and p.isDeleted = false
-    """
+        and (coalesce(:#{#search.idNum},null) is null or p.id_num = :#{#search.idNum})
+        and p.is_active = true and p.is_deleted = false
+    """,
+        nativeQuery = true
     )
-    fun search(search: PatientSearchRequestDTO, pageable: Pageable): Page<PatientEntity>
+    fun search(search: PatientSearchRequestDTO, pageable: Pageable): Page<PatientEntityProjection>
 
     @Query(
         """
         SELECT new vn.vietlife.outpatientservice.business.register.dto.response.PatientCategoryResponse(p) 
         FROM PatientEntity p
-        WHERE (function('unaccent', p.code) ILIKE function('unaccent', :keyword) OR function('unaccent', p.fullName) ILIKE function('unaccent', :keyword))
+        WHERE (p.code ILIKE :keyword OR p.fullName ILIKE :keyword)
             AND p.isActive = true AND p.isDeleted = false
     """
     )
@@ -79,12 +83,12 @@ interface PatientRepository : JpaRepository<PatientEntity, UUID> {
                  left join system.sys_category site on p.site = site.id and site.is_deleted = false and site.is_active = true
                  left join system.sys_category gender
                            on p.gender = gender.id and gender.is_deleted = false and gender.is_active = true
-        where (coalesce(:#{#searchModel.pid},null) is null or lower(unaccent(p.code)) like concat('%',lower(unaccent(:#{#searchModel.pid})),'%'))
-        and (coalesce(:#{#searchModel.fullName},null) is null or lower(unaccent(p.full_name)) like concat('%',lower(unaccent(:#{#searchModel.fullName})),'%'))
+        where (coalesce(:#{#searchModel.pid},null) is null or lower(p.code) like concat('%',lower(:#{#searchModel.pid}),'%'))
+        and (coalesce(:#{#searchModel.fullName},null) is null or lower(p.full_name) like concat('%',lower(:#{#searchModel.fullName}),'%'))
         and (coalesce(:#{#searchModel.dateOfBirth},null) is null or p.date_of_birth = :#{#searchModel.dateOfBirth} )
-        and (coalesce(:#{#searchModel.phoneNumber},null) is null or lower(unaccent(p.phone_number)) like concat('%',lower(unaccent(:#{#searchModel.phoneNumber})),'%'))
+        and (coalesce(:#{#searchModel.phoneNumber},null) is null or lower(p.phone_number) like concat('%',lower(:#{#searchModel.phoneNumber}),'%'))
         and (coalesce(:#{#searchModel.gender},null) is null or p.gender = :#{#searchModel.gender})
-        and (coalesce(:#{#searchModel.fullAddress},null) is null or lower(unaccent(p.full_address)) like concat('%',lower(unaccent(:#{#searchModel.fullAddress})),'%'))
+        and (coalesce(:#{#searchModel.fullAddress},null) is null or lower(p.full_address) like concat('%',lower(:#{#searchModel.fullAddress}),'%'))
         and (coalesce(:#{#searchModel.site},null) is null or p.site = :#{#searchModel.site})
         and (coalesce(:#{#searchModel.createdFrom},null) is null or p.created_at >= :#{#searchModel.createdFrom})
         and (coalesce(:#{#searchModel.createdTo},null) is null or p.created_at <= :#{#searchModel.createdTo})

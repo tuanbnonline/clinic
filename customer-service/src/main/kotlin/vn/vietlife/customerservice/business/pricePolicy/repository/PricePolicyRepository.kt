@@ -28,8 +28,8 @@ interface PricePolicyRepository : JpaRepository<PricePolicy, UUID> {
          and (coalesce(:#{#search.registerTypeId},null) is null or pp.register_type_id = :#{#search.registerTypeId}  
         ) 
          and (coalesce(:#{#search.keyword},null) is null 
-            or unaccent(pp.code) ilike concat('%',trim(unaccent(:#{#search.keyword})),'%')  
-            or unaccent(pp.name) ilike concat('%',trim(unaccent(:#{#search.keyword})),'%')
+            or pp.code ilike concat('%',trim(:#{#search.keyword}),'%')  
+            or pp.name ilike concat('%',trim(:#{#search.keyword}),'%')
         ) 
     """, nativeQuery = true
     )
