@@ -91,7 +91,7 @@ class AU400(
                 sampleType = result.sampleType!!
                 sampleNo = result.sampleNo!!
                 sampleId = result.sampleId
-                sex = labTestInquiry.sex!!
+                sex = labTestInquiry.sex
                 age = labTestInquiry.age.toString()
                 month = labTestInquiry.month.toString()
                 testCodeList = labTestInquiry.labTestCodeList

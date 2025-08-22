@@ -17,7 +17,15 @@ open class SampleTestText {
 
     val dummy = " ".repeat(4)
 
-    var sex = "0"
+    var sex: String? = "0"
+        set(value) {
+            val sexList = listOf("0", "M", "F", "SP")
+            val safeValue = value ?: "0"   // nếu null thì gán "0"
+            if (safeValue !in sexList) {
+                throw IllegalArgumentException("sex value not support")
+            }
+            field = safeValue
+        }
 
     var age: String = " ".repeat(3)
         set(value) {

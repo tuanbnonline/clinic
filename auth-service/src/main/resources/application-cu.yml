@@ -1,18 +1,12 @@
 server:
   forward-headers-strategy: framework
   port: 7900
-
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:6543/vld_smart_his
-    username: postgres
-    password: vld_psql_admin
+    url: ${DATABASE_URL:jdbc:postgresql://172.16.0.90:5786/vld_smart_his}?currentSchema=system
+    username: ${DATABASE_USERNAME:postgres}
+    password: ${DATABASE_PASSWORD:vld_psql_admin}
     driver-class-name: org.postgresql.Driver
-    hikari:
-      maximumPoolSize: 1
-      connectionTimeout: 30000
-      idleTimeout: 600000
-      maxLifetime: 1800000
   jpa:
     hibernate:
       ddl-auto: update
@@ -33,8 +27,8 @@ eureka:
 
 jwt:
   secret: "R2nhuqNpIG3DoyByYSBsw6BtIGfDrD8gVMOyIG3DsiDEkeG6v24gduG6rXkgYWs/"
-  expirationMilliseconds: 288000000000
-  refreshExpirationMilliseconds: 864000000
+  expirationMilliseconds: 28800000
+  refreshExpirationMilliseconds: 86400000
 
 springdoc:
   api-docs:

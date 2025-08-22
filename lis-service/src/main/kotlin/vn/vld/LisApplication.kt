@@ -3,7 +3,7 @@ package vn.vld
 import org.springframework.boot.autoconfigure.SpringBootApplication
 import org.springframework.boot.runApplication
 
-@SpringBootApplication(scanBasePackages = ["vn.vld"])
+@SpringBootApplication
 class LisApplication
 
 fun main(args: Array<String>) {
