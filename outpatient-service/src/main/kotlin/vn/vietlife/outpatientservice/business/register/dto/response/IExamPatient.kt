@@ -17,6 +17,7 @@ interface IExamPatient {
     val examTime: LocalDateTime?
     val examStatus: Int?
     val finishedAt: LocalDateTime?
+    val hasSurvey: Boolean?
 
     val patientName: String?
     val patientAddress: String?

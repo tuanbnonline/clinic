@@ -45,15 +45,16 @@ interface AdminClient {
     @GetMapping("/api/v1/service-combo/{serviceComboId}/details")
     fun getServiceComboDetailByComboId(@PathVariable serviceComboId: UUID): FeignResponse<List<ServiceComboDetailFeignResponse>>
 
-    @PostMapping("/api/v1/survey-responses/{surveyResponseId}/examination")
+    @PostMapping("/api/v1/survey-responses/examination")
     fun saveExamSurveyResponse(
-        @PathVariable surveyResponseId: UUID,
-        @RequestBody data: Map<String, UUID>
+        @RequestParam surveyResponseId: UUID?,
+        @RequestParam hasSurvey: Boolean,
+        @RequestBody data: Map<String, Any?>
     ): FeignResponse<Nothing>
 
     @PostMapping("/api/v1/survey-responses/{surveyResponseId}/answers")
     fun saveSurveyResponseAnswers(
-        @PathVariable surveyResponseId: UUID,
+        @PathVariable surveyResponseId: UUID?,
         @RequestBody data: List<Map<String, Any?>>
     ): FeignResponse<Nothing>
 
