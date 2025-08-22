@@ -5,6 +5,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
+import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.outpatientservice.business.examination.dto.response.projection.PrescribedServiceProjection
 import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.PrescribedServiceReceptionResponse
 import vn.vietlife.outpatientservice.business.register.constants.FeeStatus
@@ -78,19 +79,33 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
         """
         select sd.name                                         as deptName,
                ssd.dept_id                                     as deptId,
-               sum(case when hrs.status = 2 then 1 else 0 end) as waitingPatient,
-               sum(case when hrs.status in (1, 2, 3) then 1 else 0 end)        as totalPatient
-        from hms.register_service hrs
-                 join system.sys_service_dept ssd
+               sum(case when hrs.status2 = cast(:pendingExecutionStatus as register_service_status) 
+                    and (hrs.created_at >= CURRENT_DATE
+                    AND hrs.created_at < CURRENT_DATE + INTERVAL '1 day')
+                    then 1 else 0 end
+                    ) as waitingPatient,
+               sum(case when hrs.status2 in (
+                                   cast(:pendingExecutionStatus as register_service_status),
+                                    cast(:pendingPaymentStatus as register_service_status),
+                                     cast(:cancelledStatus as register_service_status)
+                                     ) 
+                     and (hrs.created_at >= CURRENT_DATE
+                    AND hrs.created_at < CURRENT_DATE + INTERVAL '1 day')
+                    then 1 else 0 end)        as totalPatient
+        from system.sys_service_dept ssd
+                 left join hms.register_service hrs
                       on hrs.service_id = ssd.service_id and ssd.is_active = true and ssd.is_deleted = false
                  left join system.sys_department sd on ssd.dept_id = sd.id and sd.is_active = true and sd.is_deleted = false
         where hrs.service_id = :serviceId
-        and (hrs.created_at >= CURRENT_DATE
-            AND hrs.created_at < CURRENT_DATE + INTERVAL '1 day')
         group by ssd.dept_id, sd.id
     """, nativeQuery = true
     )
-    fun findAllWaitingPatientService(serviceId: UUID): List<PatientWaitingServiceProjection>
+    fun findAllWaitingPatientService(
+        serviceId: UUID,
+        pendingExecutionStatus: String = RegisterServiceStatus.PENDING_EXECUTION.name,
+        pendingPaymentStatus: String = RegisterServiceStatus.PENDING_PAYMENT.name,
+        cancelledStatus: String = RegisterServiceStatus.CANCELLED.name,
+    ): List<PatientWaitingServiceProjection>
 
     @Query(
         """
@@ -136,7 +151,7 @@ WHERE rs.is_active = TRUE
     )
     fun getLstRSCoordination(
         request: RegisterServiceCoordinationRequest,
-        pageable: Pageable
+        pageable: Pageable,
     ): List<RegisterServiceCoordination>
 
     @Query(
@@ -159,7 +174,7 @@ GROUP BY departmentName, departmentId
     )
     fun statisticsRegisterService(
         request: RegisterServiceCoordinationRequest,
-        pageable: Pageable
+        pageable: Pageable,
     ): List<RegisterServiceStatistics>
 
     @Modifying
@@ -198,7 +213,7 @@ GROUP BY departmentName, departmentId
     fun findAllPrescribedServiceReception(
         sid: String,
         serviceGroupCodes: List<String>,
-        pageable: Pageable
+        pageable: Pageable,
     ): Page<PrescribedServiceReceptionResponse>
 
     fun findAllByRegisterOrderId(registerOrderId: UUID): List<RegisterServiceEntity>
@@ -213,6 +228,6 @@ GROUP BY departmentName, departmentId
     """,
         nativeQuery = true
     )
-    fun findByIdsAndServiceTypeId( ids: List<UUID>): List<RegisterServiceEntity>
+    fun findByIdsAndServiceTypeId(ids: List<UUID>): List<RegisterServiceEntity>
 
 }

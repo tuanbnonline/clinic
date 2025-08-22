@@ -44,12 +44,7 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
             dept.name as deptName,
             r.register_emp_id as registerEmpId,
             e.full_name as registerEmpName,
-            r.register_note as note,
-            exists(select f.id
-                from hms.fee f 
-                where f.register_id = r.id and f.is_active = true and f.is_deleted = false
-                and f.fee_status = :feeStatus
-            ) as  isUnpaid
+            r.register_note as note
         from hms.register r
             join hms.patient p on r.patient_id = p.id
             left join system.sys_category c on p.gender = c.id and c.is_deleted = false and c.is_active = true
@@ -105,7 +100,7 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
         searchModel: RegisterSearchModel,
         pageable: Pageable,
         examDocType: ExaminationDocType = ExaminationDocType.PRIMARY,
-        feeStatus: FeeStatus = FeeStatus.UNPAID,
+        feeStatus: FeeStatus = FeeStatus.PAID,
     ): Page<RegisterProjection>
 
     fun findByCodeLikeIgnoreCaseAndIsDeletedFalseAndIsActiveTrue(code: String): List<RegisterCategoryResponse>

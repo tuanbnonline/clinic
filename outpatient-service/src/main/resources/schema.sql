@@ -59,5 +59,12 @@ IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = ''register_type_policy'') T
     END IF;
 END' LANGUAGE plpgsql;
 
+DO
+'BEGIN
+IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = ''register_service_status'') THEN
+    CREATE TYPE register_service_status AS ENUM (''CREATED'',''PENDING_PAYMENT'', ''PENDING_EXECUTION'', ''CANCELLED'');
+    END IF;
+END' LANGUAGE plpgsql;
+
 
 

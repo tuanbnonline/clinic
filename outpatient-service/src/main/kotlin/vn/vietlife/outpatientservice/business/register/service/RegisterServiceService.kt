@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service
 import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.ServiceGroupCode
 import vn.vietlife.core.constant.ServiceType
+import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.outpatientservice.business.event.*
 import vn.vietlife.outpatientservice.business.examination.service.ExamService
 import vn.vietlife.outpatientservice.business.register.constants.FeeStatus
@@ -60,7 +61,7 @@ class RegisterServiceService(
     fun onRegisterServiceExecutedEvent(event: RegisterServiceExecutedEvent) {
         val registerServices = registerServiceRepository.findAllByRegisterOrderId(event.registerOrderId)
         registerServices.forEach {
-            it.status = RegisterServiceEntity.RegisterServiceStatus.PENDING_EXECUTION
+            it.status = RegisterServiceStatus.PENDING_EXECUTION
         }
 
     }
@@ -75,7 +76,7 @@ class RegisterServiceService(
     }
 
     fun saveToRegisterOrder(
-        registerRequest: RegisterRequest, patient: PatientEntity, register: RegisterEntity
+        registerRequest: RegisterRequest, patient: PatientEntity, register: RegisterEntity,
     ): RegisterOrderEntity? {
         return if (registerRequest.registerServiceInfo?.serviceId != null) {
             val service = adminClient.getServiceByIdDetail(registerRequest.registerServiceInfo!!.serviceId!!).run {
@@ -108,7 +109,7 @@ class RegisterServiceService(
 
     //Tiep nhan
     fun savePrescribedService(
-        registerRequest: RegisterRequest, patient: PatientEntity, register: RegisterEntity
+        registerRequest: RegisterRequest, patient: PatientEntity, register: RegisterEntity,
     ): RegisterServiceEntity {
 //        val registerOrder = saveToRegisterOrder(
 //            registerRequest, patient, register
@@ -116,12 +117,13 @@ class RegisterServiceService(
 
         val registerServiceEntity = RegisterServiceEntity().apply {
             registerRequest.registerServiceInfo?.let {
+                id = it.id
                 serviceId = it.serviceId!!
                 deptService = it.deptService
                 patientId = patient.id!!
                 registerId = register.id!!
                 regNum = register.code!!
-                typePriceId = it.priceTypeId
+                priceTypeId = it.priceTypeId
                 deptService = it.deptService
                 price = it.price
 
@@ -129,10 +131,10 @@ class RegisterServiceService(
 //                registerOrderId = registerOrder?.id
 //                registerOrderNumber = registerOrder?.registerOrderNumber
                 if (registerRequest.registerInfo?.noFees == true) {
-                    status = RegisterServiceEntity.RegisterServiceStatus.PENDING_PAYMENT
+                    status = RegisterServiceStatus.PENDING_PAYMENT
                     feeStatus = FeeStatus.UNPAID
                 } else {
-                    status = RegisterServiceEntity.RegisterServiceStatus.CREATED
+                    status = RegisterServiceStatus.CREATED
                     feeStatus = FeeStatus.UNPAID
                 }
                 //TODO: get user logged in
@@ -146,12 +148,12 @@ class RegisterServiceService(
     //Chi Dinh Kham Benh
     @Transactional
     fun savePrescribedServices(
-        registerId: UUID, examId: UUID, prescribedServices: List<PrescribedService>
+        registerId: UUID, examId: UUID, prescribedServices: List<PrescribedService>,
     ): List<RegisterServiceEntity> {
         val prescribedServiceEntities = prescribedServices.map { prescribedService ->
             RegisterServiceEntity().apply {
                 modelMapper.map(prescribedService, this)
-                status = RegisterServiceEntity.RegisterServiceStatus.PENDING_PAYMENT
+                status = RegisterServiceStatus.PENDING_PAYMENT
             }
         }
         return savePrescribedServiceEntities(registerId, examId, prescribedServiceEntities)
@@ -159,12 +161,12 @@ class RegisterServiceService(
 
     //Chi Dinh Le
     fun savePrescribedServices(
-        registerId: UUID, prescribedServices: List<PrescribedService>
+        registerId: UUID, prescribedServices: List<PrescribedService>,
     ): List<RegisterServiceEntity> {
         val prescribedServiceEntities = prescribedServices.map { prescribedService ->
             RegisterServiceEntity().apply {
                 modelMapper.map(prescribedService, this)
-                status = RegisterServiceEntity.RegisterServiceStatus.PENDING_PAYMENT
+                status = RegisterServiceStatus.PENDING_PAYMENT
             }
         }
         return savePrescribedServiceEntities(registerId, null, prescribedServiceEntities)
@@ -181,7 +183,7 @@ class RegisterServiceService(
     }
 
     fun updateLstRegisterService(
-        lstRegisterService: List<RegisterServiceEntity>
+        lstRegisterService: List<RegisterServiceEntity>,
     ): List<RegisterServiceEntity> {
         try {
             val lstRegisterServiceId = lstRegisterService.mapNotNull { it.serviceId }
@@ -219,13 +221,13 @@ class RegisterServiceService(
     }
 
     fun getLstRSCoordination(
-        request: RegisterServiceCoordinationRequest, pageable: Pageable
+        request: RegisterServiceCoordinationRequest, pageable: Pageable,
     ): List<RegisterServiceCoordination> {
         return registerServiceRepository.getLstRSCoordination(request, pageable)
     }
 
     fun statisticsRegisterService(
-        request: RegisterServiceCoordinationRequest, pageable: Pageable
+        request: RegisterServiceCoordinationRequest, pageable: Pageable,
     ): List<RegisterServiceStatistics> {
         return registerServiceRepository.statisticsRegisterService(request, pageable)
     }
@@ -243,7 +245,7 @@ class RegisterServiceService(
 
     //LIEN KET CLS & LIS
     fun savePrescribedServiceEntities(
-        registerId: UUID, examId: UUID?, prescribedServices: List<RegisterServiceEntity>
+        registerId: UUID, examId: UUID?, prescribedServices: List<RegisterServiceEntity>,
     ): List<RegisterServiceEntity> {
         //TODO: check lại, không xóa hết vì có thể còn có dịch vụ ban đầu
         if (examId != null) {
