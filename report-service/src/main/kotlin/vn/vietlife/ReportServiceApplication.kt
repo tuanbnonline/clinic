@@ -8,7 +8,7 @@ import org.springframework.data.web.config.EnableSpringDataWebSupport.PageSerial
 
 @EnableSpringDataWebSupport(pageSerializationMode = VIA_DTO)
 @SpringBootApplication
-class ReportApplication {
+class ReportServiceApplication {
 //    @Bean
 //    fun squigglyRequestFilter(): FilterRegistrationBean<*> {
 //        val filter = FilterRegistrationBean<SquigglyRequestFilter>()
@@ -21,7 +21,7 @@ class ReportApplication {
 
 
 fun main(args: Array<String>) {
-    val context = runApplication<ReportApplication>(*args)
+    val context = runApplication<ReportServiceApplication>(*args)
 
 //    val objectMappers: Iterable<ObjectMapper?> = context.getBeansOfType(ObjectMapper::class.java)
 //        .values

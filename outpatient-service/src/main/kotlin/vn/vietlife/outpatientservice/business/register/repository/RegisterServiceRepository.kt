@@ -69,6 +69,8 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
     )
     fun findByRegisterId(registerId: UUID): List<PrescribedServiceProjection>
 
+    fun findAllByRegisterIdAndIsDeletedFalseAndIsActiveTrue(registerId: UUID): List<RegisterServiceEntity>
+
     fun findByRegisterIdAndExamIdAndIsDeletedFalse(registerId: UUID, examId: UUID): List<RegisterServiceEntity>
     fun findByRegisterIdAndIsDeletedFalse(registerId: UUID): List<RegisterServiceEntity>
 
@@ -213,6 +215,6 @@ GROUP BY departmentName, departmentId
     """,
         nativeQuery = true
     )
-    fun findByIdsAndServiceTypeId( ids: List<UUID>): List<RegisterServiceEntity>
+    fun findByIdsAndServiceTypeId(ids: List<UUID>): List<RegisterServiceEntity>
 
 }

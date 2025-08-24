@@ -37,6 +37,7 @@ class RegisterOrderService(
         }
     }
 
+    //CẬP NHẬT LẠI PHIẾU CHỈ ĐỊNH (REGISTER ORDER) -> GỬI NGOÀI TRƯỜNG HỢP MÁY HỎNG HOẶC LÝ DO GÌ ĐÓ KO THỰC HIỆN ĐƯỢC
     @EventListener
     fun onOutsourcedTestEventEvent(event: RegisterOrderMoveSendOutEvent) {
         val registerOrder = findByRegisterOrderNumber(event.registerOrderNumber)

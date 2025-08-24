@@ -19,31 +19,30 @@ class CustomerService(
         return ClassPathResource("customer.cfg.json").file.readText();
     }
 
-    fun validateByCondition(conditions: MutableMap<String, ConditionQuery>?) {
-        val iterator = conditions?.entries?.iterator()
-        if (iterator != null)
-            while (iterator.hasNext()) {
-                val condition = iterator.next().value
-                if (condition.value == null
-                    || (
-                            condition.type == null
-                                    && (condition.value as String).trim().isEmpty()
-                            )
-                )
-                    iterator.remove()
-            }
+    fun validateByCondition(conditions: MutableMap<String, ConditionQuery>) {
+        val iterator = conditions.entries.iterator()
+        while (iterator.hasNext()) {
+            val condition = iterator.next().value
+            if (condition.value == null
+                || (
+                        condition.type == null
+                                && (condition.value as String).trim().isEmpty()
+                        )
+            )
+                iterator.remove()
+        }
     }
 
     fun exportExcel(dynamicQuery: DynamicQuery, response: HttpServletResponse) {
-        validateByCondition(dynamicQuery.whereConditions)
+        validateByCondition(dynamicQuery.whereConditions!!)
         response.contentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
         response.setHeader("Content-Disposition", "attachment; filename=\"data.xlsx\"")
         SXSSFWorkbook(100).use { workbook ->
             val sheet = workbook.createSheet("Data")
 
             val selectFields = listOf(
-                dynamicQuery.dim?.selectFields?.filter { it.isSelected == true } as List<SelectFieldSpec>,
-                dynamicQuery.fact?.funcFields?.filter { it.isSelected == true } as List<SelectFieldSpec>
+                dynamicQuery.dim.selectFields.filter { it.isSelected == true } as List<SelectFieldSpec>,
+                dynamicQuery.fact.funcFields.filter { it.isSelected == true } as List<SelectFieldSpec>
             ).flatten()
 
             val headers = selectFields.map { it.xslHeader }
@@ -53,13 +52,13 @@ class CustomerService(
                 }
             }
 
-            val aliasFields = selectFields.map { "${it.tableAlias}.${it.column}" }
+            val fieldAliases = selectFields.map { it.fieldAlias }
             var rowIndex = 1
             jooqService.buildQuery(dslContext, dynamicQuery).fetchLazy().use { cursor ->
                 for (record in cursor) {
                     val row = sheet.createRow(rowIndex++)
-                    aliasFields.forEachIndexed { i, alias ->
-                        val value = record.get(alias)
+                    fieldAliases.forEachIndexed { i, fieldAlias ->
+                        val value = record.get(fieldAlias)
                         row.createCell(i).apply {
                             if (value != null)
                                 setCellValue(value.toString())
@@ -76,7 +75,7 @@ class CustomerService(
 
     fun findAll(dynamicQuery: DynamicQuery, pageable: Pageable):
             Page<Map<String, Any?>> {
-        validateByCondition(dynamicQuery.whereConditions)
+        validateByCondition(dynamicQuery.whereConditions!!)
         val baseQuery = jooqService.buildQuery(dslContext, dynamicQuery)
         val totalCount = dslContext
             .selectCount()

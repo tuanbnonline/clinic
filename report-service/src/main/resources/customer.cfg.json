@@ -256,140 +256,140 @@
       {
         "xslHeader": "Mã KH",
         "isSelected": true,
-        "code": "pid",
+        "fieldAlias": "hms_patient_code",
         "tableAlias": "hms_patient",
         "column": "code"
       },
       {
         "xslHeader": "Họ và tên",
         "isSelected": true,
-        "code": "fullName",
+        "fieldAlias": "hms_patient_full_name",
         "tableAlias": "hms_patient",
         "column": "full_name"
       },
       {
         "xslHeader": "Giới tính",
         "isSelected": true,
-        "code": "gender",
+        "fieldAlias": "sc_gender_name",
         "tableAlias": "sc_gender",
         "column": "name"
       },
       {
         "xslHeader": "Ngày sinh",
         "isSelected": true,
-        "code": "dateOfBirth",
+        "fieldAlias": "hms_patient_date_of_birth",
         "tableAlias": "hms_patient",
         "column": "date_of_birth"
       },
       {
         "xslHeader": "CMND/CCCD",
         "isSelected": true,
-        "code": "idNum",
+        "fieldAlias": "hms_patient_id_num",
         "tableAlias": "hms_patient",
         "column": "id_num"
       },
       {
         "xslHeader": "Điện thoại",
         "isSelected": true,
-        "code": "phoneNumber",
+        "fieldAlias": "hms_patient_phone_number",
         "tableAlias": "hms_patient",
         "column": "phone_number"
       },
       {
         "xslHeader": "Email",
         "isSelected": true,
-        "code": "email",
+        "fieldAlias": "hms_patient_email",
         "tableAlias": "hms_patient",
         "column": "email"
       },
       {
         "xslHeader": "Nghề nghiệp",
         "isSelected": true,
-        "code": "career",
+        "fieldAlias": "sc_career_name",
         "tableAlias": "sc_career",
         "column": "name"
       },
       {
         "xslHeader": "Địa chỉ nhà",
         "isSelected": false,
-        "code": "homeAddress",
+        "fieldAlias": "hms_patient_address",
         "tableAlias": "hms_patient",
-        "column": "email"
+        "column": "address"
       },
       {
         "xslHeader": "Cơ quan làm việc",
         "isSelected": false,
-        "code": "office",
+        "fieldAlias": "hms_patient_work_place",
         "tableAlias": "hms_patient",
-        "column": "email"
+        "column": "work_place"
       },
       {
         "xslHeader": "Nơi làm việc",
         "isSelected": false,
-        "code": "workAddress",
+        "fieldAlias": "hms_patient_work_place_address",
         "tableAlias": "hms_patient",
-        "column": "email"
+        "column": "work_place_address"
       },
       {
         "xslHeader": "Quốc tịch",
         "isSelected": true,
-        "code": "national",
+        "fieldAlias": "sc_national_name",
         "tableAlias": "sc_national",
         "column": "name"
       },
       {
         "xslHeader": "Dân tộc",
         "isSelected": true,
-        "code": "ethnic",
+        "fieldAlias": "sc_ethnic_name",
         "tableAlias": "sc_ethnic",
         "column": "name"
       },
       {
         "xslHeader": "Tôn giáo",
         "isSelected": true,
-        "code": "religion",
+        "fieldAlias": "sc_religion_name",
         "tableAlias": "sc_religion",
         "column": "name"
       },
       {
         "xslHeader": "Nhóm máu",
         "isSelected": true,
-        "code": "bloodGroup",
+        "fieldAlias": "sc_blood_group_name",
         "tableAlias": "sc_blood_group",
         "column": "name"
       },
       {
         "xslHeader": "Yếu tố RH",
         "isSelected": true,
-        "code": "rh",
+        "fieldAlias": "sc_rh_name",
         "tableAlias": "sc_rh",
         "column": "name"
       },
       {
         "xslHeader": "Sở thích cá nhân",
         "isSelected": false,
-        "code": "hobby",
+        "fieldAlias": "hobby",
         "tableAlias": "hms_patient",
         "column": "email"
       },
       {
         "xslHeader": "MXH Zalo",
         "isSelected": false,
-        "code": "zalo",
+        "fieldAlias": "zalo",
         "tableAlias": "hms_patient",
         "column": "email"
       },
       {
         "xslHeader": "MXH Facebook",
         "isSelected": false,
-        "code": "facebook",
+        "fieldAlias": "facebook",
         "tableAlias": "hms_patient",
         "column": "email"
       },
       {
         "xslHeader": "MXH Tiktok",
         "isSelected": false,
-        "code": "tiktok",
+        "fieldAlias": "tiktok",
         "tableAlias": "hms_patient",
         "column": "email"
       }
@@ -477,49 +477,6 @@
       },
       {
         "schema": "hms",
-        "table": "fee_pharma",
-        "alias": "hms_fee_pharma",
-        "joinType": "LEFT",
-        "onConditions": [
-          {
-            "left": {
-              "tableAlias": "hms_fee_pharma",
-              "column": "pid"
-            },
-            "operator": "=",
-            "right": {
-              "tableAlias": "hms_patient",
-              "column": "id"
-            }
-          },
-          {
-            "left": {
-              "tableAlias": "hms_fee_pharma",
-              "column": "status"
-            },
-            "operator": "=",
-            "right": 1
-          },
-          {
-            "left": {
-              "tableAlias": "hms_fee_pharma",
-              "column": "is_deleted"
-            },
-            "operator": "=",
-            "right": false
-          },
-          {
-            "left": {
-              "tableAlias": "hms_fee_pharma",
-              "column": "is_active"
-            },
-            "operator": "=",
-            "right": true
-          }
-        ]
-      },
-      {
-        "schema": "hms",
         "table": "fee",
         "alias": "hms_fee",
         "joinType": "LEFT",
@@ -572,22 +529,6 @@
           },
           {
             "left": {
-              "tableAlias": "hms_fee",
-              "column": "fee_type"
-            },
-            "operator": "=",
-            "right": 0
-          },
-          {
-            "left": {
-              "tableAlias": "hms_fee_detail",
-              "column": "is_cancel"
-            },
-            "operator": "=",
-            "right": false
-          },
-          {
-            "left": {
               "tableAlias": "hms_fee_detail",
               "column": "is_deleted"
             },
@@ -597,6 +538,76 @@
           {
             "left": {
               "tableAlias": "hms_fee_detail",
+              "column": "is_active"
+            },
+            "operator": "=",
+            "right": true
+          }
+        ]
+      },
+      {
+        "schema": "hms",
+        "table": "register_order",
+        "alias": "hms_register_order",
+        "joinType": "LEFT",
+        "onConditions": [
+          {
+            "left": {
+              "tableAlias": "hms_register_order",
+              "column": "register_order_number"
+            },
+            "operator": "=",
+            "right": {
+              "tableAlias": "hms_fee_detail",
+              "column": "register_order_number"
+            }
+          },
+          {
+            "left": {
+              "tableAlias": "hms_register_order",
+              "column": "is_deleted"
+            },
+            "operator": "=",
+            "right": false
+          },
+          {
+            "left": {
+              "tableAlias": "hms_register_order",
+              "column": "is_active"
+            },
+            "operator": "=",
+            "right": true
+          }
+        ]
+      },
+      {
+        "schema": "system",
+        "table": "sys_category",
+        "alias": "sc_service_type",
+        "joinType": "LEFT",
+        "onConditions": [
+          {
+            "left": {
+              "tableAlias": "sc_service_type",
+              "column": "id"
+            },
+            "operator": "=",
+            "right": {
+              "tableAlias": "hms_register_order",
+              "column": "service_type_id"
+            }
+          },
+          {
+            "left": {
+              "tableAlias": "sc_service_type",
+              "column": "is_deleted"
+            },
+            "operator": "=",
+            "right": false
+          },
+          {
+            "left": {
+              "tableAlias": "sc_service_type",
               "column": "is_active"
             },
             "operator": "=",
@@ -624,22 +635,6 @@
           {
             "left": {
               "tableAlias": "hms_fee_pharma",
-              "column": "is_cancel"
-            },
-            "operator": "=",
-            "right": false
-          },
-          {
-            "left": {
-              "tableAlias": "hms_fee_pharma",
-              "column": "is_refund"
-            },
-            "operator": "=",
-            "right": false
-          },
-          {
-            "left": {
-              "tableAlias": "hms_fee_pharma",
               "column": "is_deleted"
             },
             "operator": "=",
@@ -663,7 +658,7 @@
         "onConditions": [
           {
             "left": {
-              "tableAlias": "fee_pharma_detail",
+              "tableAlias": "hms_fee_pharma_detail",
               "column": "fee_id"
             },
             "operator": "=",
@@ -731,84 +726,454 @@
         "xslHeader": "Số lượt khám bệnh",
         "func": "count",
         "isSelected": true,
-        "code": "soLuotKhamBenh",
+        "fieldAlias": "soLuotKhamBenh",
         "tableAlias": "hms_register",
         "column": "patient_id"
       },
       {
-        "xslHeader": "Số lượt khám bệnh",
+        "xslHeader": "Số lần đặt hẹn",
         "func": "count",
         "isSelected": true,
-        "code": "soLanDatHen",
+        "fieldAlias": "soLanDatHen",
         "tableAlias": "hms_appointments",
         "column": "customer_id"
       },
       {
         "xslHeader": "Số lượt mua thuốc",
+        "fieldAlias": "soLuotMuaThuoc",
+        "isSelected": true,
         "func": "count",
-        "isSelected": true,
-        "code": "soLanDatHen",
-        "tableAlias": "hms_appointments",
-        "column": "customer_id"
-      },
-      {
-        "xslHeader": "Số tiền dịch vụ KCB",
-        "func": "sum",
-        "isSelected": true,
-        "code": "soTienKCB",
-        "tableAlias": "hms_fee_detail",
-        "column": "fee_paid"
+        "case": {
+          "whenClauses": [
+            {
+              "condition": {
+                "left": {
+                  "tableAlias": "hms_fee_pharma",
+                  "column": "fee_status"
+                },
+                "operator": "=",
+                "right": 1
+              },
+              "then": {
+                "tableAlias": "hms_fee_pharma",
+                "column": "id"
+              }
+            }
+          ]
+        },
+        "tableAlias": null,
+        "column": null
       },
       {
         "xslHeader": "Số tiền mua thuốc",
-        "func": "sum",
+        "fieldAlias": "soTienMuaThuoc",
         "isSelected": true,
-        "code": "soTienMuaThuoc",
-        "tableAlias": "hms_fee_pharma",
-        "column": "fee_payment"
+        "func": "sum",
+        "case": {
+          "whenClauses": [
+            {
+              "condition": {
+                "operator": "AND",
+                "conditions": [
+                  {
+                    "left": {
+                      "tableAlias": "hms_fee_pharma",
+                      "column": "is_cancel"
+                    },
+                    "operator": "=",
+                    "right": false
+                  },
+                  {
+                    "left": {
+                      "tableAlias": "hms_fee_pharma",
+                      "column": "is_refund"
+                    },
+                    "operator": "=",
+                    "right": false
+                  }
+                ]
+              },
+              "then": {
+                "tableAlias": "hms_fee_pharma",
+                "column": "fee_payment"
+              }
+            }
+          ],
+          "otherwise": 0
+        },
+        "tableAlias": null,
+        "column": null
       },
       {
         "xslHeader": "Số tiền mua Dược Nano",
         "func": "sum",
         "case": {
-          "when": {
-            "left": {
-              "tableAlias": "sc_pharma",
-              "column": "code"
-            },
-            "operator": "=",
-            "right": "NANO"
-          },
+          "whenClauses": [
+            {
+              "condition": {
+                "left": {
+                  "tableAlias": "sc_pharma",
+                  "column": "code"
+                },
+                "operator": "=",
+                "right": "NANO"
+              },
+              "then": {
+                "tableAlias": "hms_fee_pharma",
+                "column": "fee_payment"
+              }
+            }
+          ],
           "otherwise": 0
         },
         "isSelected": true,
-        "code": "soTienMuaDuocNano",
-        "tableAlias": "hms_fee_pharma",
-        "column": "fee_payment"
+        "fieldAlias": "soTienMuaDuocNano",
+        "tableAlias": null,
+        "column": null
+      },
+      {
+        "xslHeader": "Số tiền dịch vụ KCB",
+        "fieldAlias": "soTienDVKCB",
+        "isSelected": true,
+        "func": "sum",
+        "case": {
+          "whenClauses": [
+            {
+              "condition": {
+                "operator": "AND",
+                "conditions": [
+                  {
+                    "left": {
+                      "tableAlias": "hms_fee",
+                      "column": "fee_type"
+                    },
+                    "operator": "=",
+                    "right": 0
+                  },
+                  {
+                    "left": {
+                      "tableAlias": "hms_fee_detail",
+                      "column": "is_cancel"
+                    },
+                    "operator": "=",
+                    "right": false
+                  }
+                ]
+              },
+              "then": {
+                "tableAlias": "hms_fee_detail",
+                "column": "fee_paid"
+              }
+            }
+          ],
+          "otherwise": 0
+        },
+        "tableAlias": null,
+        "column": null
+      },
+      {
+        "xslHeader": "Số tiền DV Khám bệnh",
+        "fieldAlias": "soTienDVKhamBenh",
+        "isSelected": true,
+        "func": "sum",
+        "case": {
+          "whenClauses": [
+            {
+              "condition": {
+                "operator": "AND",
+                "conditions": [
+                  {
+                    "left": {
+                      "tableAlias": "sc_service_type",
+                      "column": "code"
+                    },
+                    "operator": "=",
+                    "right": "KB"
+                  },
+                  {
+                    "left": {
+                      "tableAlias": "hms_fee",
+                      "column": "fee_type"
+                    },
+                    "operator": "=",
+                    "right": 0
+                  },
+                  {
+                    "left": {
+                      "tableAlias": "hms_fee_detail",
+                      "column": "is_cancel"
+                    },
+                    "operator": "=",
+                    "right": false
+                  }
+                ]
+              },
+              "then": {
+                "tableAlias": "hms_fee_detail",
+                "column": "fee_paid"
+              }
+            }
+          ],
+          "otherwise": 0
+        },
+        "tableAlias": null,
+        "column": null
+      },
+      {
+        "xslHeader": "Số tiền DV CĐHA",
+        "fieldAlias": "soTienDVCDHA",
+        "isSelected": true,
+        "func": "sum",
+        "case": {
+          "whenClauses": [
+            {
+              "condition": {
+                "operator": "AND",
+                "conditions": [
+                  {
+                    "left": {
+                      "tableAlias": "sc_service_type",
+                      "column": "code"
+                    },
+                    "operator": "=",
+                    "right": "CDHA"
+                  },
+                  {
+                    "left": {
+                      "tableAlias": "hms_fee",
+                      "column": "fee_type"
+                    },
+                    "operator": "=",
+                    "right": 0
+                  },
+                  {
+                    "left": {
+                      "tableAlias": "hms_fee_detail",
+                      "column": "is_cancel"
+                    },
+                    "operator": "=",
+                    "right": false
+                  }
+                ]
+              },
+              "then": {
+                "tableAlias": "hms_fee_detail",
+                "column": "fee_paid"
+              }
+            }
+          ],
+          "otherwise": 0
+        },
+        "tableAlias": null,
+        "column": null
+      },
+      {
+        "xslHeader": "Số tiền DV XN",
+        "fieldAlias": "soTienDVXN",
+        "isSelected": true,
+        "func": "sum",
+        "case": {
+          "whenClauses": [
+            {
+              "condition": {
+                "operator": "AND",
+                "conditions": [
+                  {
+                    "left": {
+                      "tableAlias": "sc_service_type",
+                      "column": "code"
+                    },
+                    "operator": "=",
+                    "right": "XN"
+                  },
+                  {
+                    "left": {
+                      "tableAlias": "hms_fee",
+                      "column": "fee_type"
+                    },
+                    "operator": "=",
+                    "right": 0
+                  },
+                  {
+                    "left": {
+                      "tableAlias": "hms_fee_detail",
+                      "column": "is_cancel"
+                    },
+                    "operator": "=",
+                    "right": false
+                  }
+                ]
+              },
+              "then": {
+                "tableAlias": "hms_fee_detail",
+                "column": "fee_paid"
+              }
+            }
+          ],
+          "otherwise": 0
+        },
+        "tableAlias": null,
+        "column": null
+      },
+      {
+        "xslHeader": "Số tiền DV TT",
+        "fieldAlias": "soTienDVTT",
+        "isSelected": true,
+        "func": "sum",
+        "case": {
+          "whenClauses": [
+            {
+              "condition": {
+                "operator": "AND",
+                "conditions": [
+                  {
+                    "left": {
+                      "tableAlias": "sc_service_type",
+                      "column": "code"
+                    },
+                    "operator": "=",
+                    "right": "PTTT"
+                  },
+                  {
+                    "left": {
+                      "tableAlias": "hms_fee",
+                      "column": "fee_type"
+                    },
+                    "operator": "=",
+                    "right": 0
+                  },
+                  {
+                    "left": {
+                      "tableAlias": "hms_fee_detail",
+                      "column": "is_cancel"
+                    },
+                    "operator": "=",
+                    "right": false
+                  }
+                ]
+              },
+              "then": {
+                "tableAlias": "hms_fee_detail",
+                "column": "fee_paid"
+              }
+            }
+          ],
+          "otherwise": 0
+        },
+        "tableAlias": null,
+        "column": null
+      },
+      {
+        "xslHeader": "Số tiền được khuyến mại giảm giá",
+        "fieldAlias": "soTienKMGG",
+        "isSelected": true,
+        "func": "sum",
+        "case": {
+          "whenClauses": [
+            {
+              "condition": {
+                "operator": "AND",
+                "conditions": [
+                  {
+                    "left": {
+                      "tableAlias": "sc_service_type",
+                      "column": "code"
+                    },
+                    "operator": "=",
+                    "right": "PTTT"
+                  },
+                  {
+                    "left": {
+                      "tableAlias": "hms_fee",
+                      "column": "fee_type"
+                    },
+                    "operator": "=",
+                    "right": 0
+                  },
+                  {
+                    "left": {
+                      "tableAlias": "hms_fee_detail",
+                      "column": "is_cancel"
+                    },
+                    "operator": "=",
+                    "right": false
+                  }
+                ]
+              },
+              "then": {
+                "tableAlias": "hms_fee_detail",
+                "column": "fee_paid"
+              }
+            }
+          ],
+          "otherwise": 0
+        },
+        "tableAlias": null,
+        "column": null
+      },
+      {
+        "xslHeader": "Số tiền mua gói",
+        "fieldAlias": "soTienMuaGoi",
+        "isSelected": true,
+        "func": "sum",
+        "case": {
+          "whenClauses": [
+            {
+              "condition": {
+                "operator": "AND",
+                "conditions": [
+                  {
+                    "left": {
+                      "tableAlias": "hms_fee",
+                      "column": "fee_type"
+                    },
+                    "operator": "=",
+                    "right": 3
+                  },
+                  {
+                    "left": {
+                      "tableAlias": "hms_fee_detail",
+                      "column": "is_cancel"
+                    },
+                    "operator": "=",
+                    "right": false
+                  }
+                ]
+              },
+              "then": {
+                "tableAlias": "hms_fee_detail",
+                "column": "fee_paid"
+              }
+            }
+          ],
+          "otherwise": 0
+        },
+        "tableAlias": null,
+        "column": null
       }
-    ]
-  },
-  "whereConditions": {
-    "siteId": {
-      "aliasTable": "hms_patient",
-      "column": "site",
-      "operator": "=",
-      "value": null,
-      "type": "number"
-    },
-    "fromCreatedAt": {
-      "aliasTable": "hms_patient",
-      "column": "created_at",
-      "operator": ">=",
-      "value": null,
-      "type": "date"
-    },
-    "toCreatedAt": {
-      "aliasTable": "hms_patient",
-      "column": "created_at",
-      "operator": "<=",
-      "value": null,
-      "type": "date"
+    ],
+    "whereConditions": {
+      "siteId": {
+        "aliasTable": "hms_patient",
+        "column": "site",
+        "operator": "=",
+        "value": null,
+        "type": "number"
+      },
+      "fromCreatedAt": {
+        "aliasTable": "hms_patient",
+        "column": "created_at",
+        "operator": ">=",
+        "value": null,
+        "type": "date"
+      },
+      "toCreatedAt": {
+        "aliasTable": "hms_patient",
+        "column": "created_at",
+        "operator": "<=",
+        "value": null,
+        "type": "date"
+      }
     }
   }
 }
