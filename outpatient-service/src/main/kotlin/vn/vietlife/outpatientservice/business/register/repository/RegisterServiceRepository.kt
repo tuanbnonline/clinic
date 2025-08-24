@@ -14,6 +14,7 @@ import vn.vietlife.outpatientservice.business.register.dto.response.PatientWaiti
 import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.RegisterServiceCoordination
 import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.RegisterServiceStatistics
 import vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEntity
+import java.time.LocalDate
 import java.util.*
 
 interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID> {
@@ -79,22 +80,20 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
         """
         select sd.name                                         as deptName,
                ssd.dept_id                                     as deptId,
-               sum(case when hrs.status2 = cast(:pendingExecutionStatus as register_service_status) 
-                    and (hrs.created_at >= CURRENT_DATE
-                    AND hrs.created_at < CURRENT_DATE + INTERVAL '1 day')
+               sum(case when hrs.status = cast(:pendingExecutionStatus as register_service_status) 
+                    and (date(hrs.created_at) = :currentDate)
                     then 1 else 0 end
                     ) as waitingPatient,
-               sum(case when hrs.status2 in (
+               sum(case when hrs.status in (
                                    cast(:pendingExecutionStatus as register_service_status),
                                     cast(:pendingPaymentStatus as register_service_status),
                                      cast(:cancelledStatus as register_service_status)
                                      ) 
-                     and (hrs.created_at >= CURRENT_DATE
-                    AND hrs.created_at < CURRENT_DATE + INTERVAL '1 day')
+                     and (date(hrs.created_at) = :currentDate)
                     then 1 else 0 end)        as totalPatient
         from system.sys_service_dept ssd
                  left join hms.register_service hrs
-                      on hrs.service_id = ssd.service_id and ssd.is_active = true and ssd.is_deleted = false
+                      on hrs.service_id = ssd.service_id and ssd.is_active = true and hrs.dept_service = ssd.dept_id and ssd.is_deleted = false
                  left join system.sys_department sd on ssd.dept_id = sd.id and sd.is_active = true and sd.is_deleted = false
         where hrs.service_id = :serviceId
         group by ssd.dept_id, sd.id
@@ -105,6 +104,7 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
         pendingExecutionStatus: String = RegisterServiceStatus.PENDING_EXECUTION.name,
         pendingPaymentStatus: String = RegisterServiceStatus.PENDING_PAYMENT.name,
         cancelledStatus: String = RegisterServiceStatus.CANCELLED.name,
+        currentDate: LocalDate = LocalDate.now(),
     ): List<PatientWaitingServiceProjection>
 
     @Query(

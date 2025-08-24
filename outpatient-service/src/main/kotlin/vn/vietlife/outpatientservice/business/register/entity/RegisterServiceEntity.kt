@@ -51,10 +51,10 @@ class RegisterServiceEntity(
     var deptService: UUID? = null,
     var userService: UUID? = null,
     var feeId: UUID? = null,
-    var status: RegisterServiceStatus? = null,
+//    var status: RegisterServiceStatus? = null,
     @Type(RegisterServiceStatusEnumType::class)
     @Column(columnDefinition = "register_service_status")
-    var status2: RegisterServiceStatus? = null,
+    var status: RegisterServiceStatus? = null,
     var feeStatus: FeeStatus? = FeeStatus.UNPAID,
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,
