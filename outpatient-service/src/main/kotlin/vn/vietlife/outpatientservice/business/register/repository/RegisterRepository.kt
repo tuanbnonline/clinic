@@ -44,7 +44,8 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
             dept.name as deptName,
             r.register_emp_id as registerEmpId,
             e.full_name as registerEmpName,
-            r.register_note as note
+            r.register_note as note,
+            p.id as patientId
         from hms.register r
             join hms.patient p on r.patient_id = p.id
             left join system.sys_category c on p.gender = c.id and c.is_deleted = false and c.is_active = true

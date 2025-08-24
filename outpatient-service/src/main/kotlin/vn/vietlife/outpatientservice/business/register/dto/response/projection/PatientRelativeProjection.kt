@@ -5,14 +5,14 @@ import java.util.*
 
 interface PatientRelativeProjection {
     fun getId(): UUID?
-    fun getSite(): Long?
+    fun getSite(): UUID?
     fun getPatientId(): UUID?
-    fun getRelation(): Long?
+    fun getRelation(): UUID?
     fun getRelationName(): String?
     fun getFullName(): String?
     fun getDateOfBirth(): LocalDate?
     fun getYearOfBirth(): Long?
-    fun getGender(): Long?
+    fun getGender(): UUID?
     fun getGenderName(): String?
     fun getAge(): Long?
     fun getPhoneNumber(): String?

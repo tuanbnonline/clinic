@@ -1,15 +1,7 @@
 package vn.vietlife.customerservice.business.serviceCustomerCombo.controller
 
 import org.springframework.data.domain.Pageable
-import org.springframework.web.bind.annotation.DeleteMapping
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.PathVariable
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.PutMapping
-import org.springframework.web.bind.annotation.RequestBody
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RequestParam
-import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.bind.annotation.*
 import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.request.SearchServiceCustomerComboRequestDTO
 import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.request.ServiceCustomerComboRequestDTO
 import vn.vietlife.customerservice.business.serviceCustomerCombo.service.ServiceCustomerComboService
@@ -26,6 +18,11 @@ class ServiceCustomerComboController(
     @GetMapping
     fun search(search: SearchServiceCustomerComboRequestDTO, pageable: Pageable): BaseResponse {
         return BaseResponse(serviceCustomerComboService.search(search, pageable))
+    }
+
+    @GetMapping("details")
+    fun searchDetails(search: SearchServiceCustomerComboRequestDTO, pageable: Pageable): BaseResponse {
+        return BaseResponse(serviceCustomerComboService.searchDetails(search, pageable))
     }
 
     @GetMapping("/{id}")

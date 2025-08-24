@@ -81,4 +81,6 @@ WHERE scc.is_deleted = FALSE
     """, nativeQuery = true
     )
     fun findByPatientId(patientId: UUID): List<ServiceComboCustomerResponse>
+
+
 }
