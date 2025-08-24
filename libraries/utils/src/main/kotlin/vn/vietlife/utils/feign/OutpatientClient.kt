@@ -5,11 +5,13 @@ import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.utils.feign.dto.request.CreatePatientDTO
 import vn.vietlife.utils.feign.dto.request.CustomerFeignRequest
+import vn.vietlife.utils.feign.dto.response.ExamResponse
 import vn.vietlife.utils.feign.dto.response.PatientFeignResponse
 import vn.vietlife.utils.feign.dto.response.PatientResponseDTO
 import vn.vietlife.utils.feign.dto.response.ServiceCustomerComboFeignResponse
 import vn.vietlife.utils.feign.dto.response.feign.RegisterServiceFeignResponse
 import vn.vietlife.utils.payload.FeignResponse
+import java.util.*
 
 @FeignClient(name = "outpatient-service")
 interface OutpatientClient {
@@ -19,18 +21,24 @@ interface OutpatientClient {
 
 
     @GetMapping("/api/v1/patients/{id}")
-    fun getById(@PathVariable id: Long): FeignResponse<PatientFeignResponse>
+    fun getById(@PathVariable id: UUID): FeignResponse<PatientFeignResponse>
 
     @PostMapping("api/v1/customers")
     fun createCustomer(@RequestBody request: CustomerFeignRequest): FeignResponse<PatientFeignResponse>
 
     @GetMapping("/api/v1/register-service/{id}")
-    fun findRegisterServiceById(@PathVariable id: Long?): FeignResponse<RegisterServiceFeignResponse>
+    fun findRegisterServiceById(@PathVariable id: UUID?): FeignResponse<RegisterServiceFeignResponse>
 
     @PutMapping("/api/v1/register-service/update-list-register-service")
     fun updateLstRegisterService(@RequestBody lstRequestDTO: List<RegisterServiceFeignResponse>): ResponseEntity<Void>
 
     @GetMapping("/api/v1/service-customer-combos/{id}")
-    fun findServiceCustomerComboById(@PathVariable id: Long?): FeignResponse<ServiceCustomerComboFeignResponse>
+    fun findServiceCustomerComboById(@PathVariable id: UUID?): FeignResponse<ServiceCustomerComboFeignResponse>
+
+    @GetMapping("/api/v1/exam/{id}")
+    fun getByExamId(@PathVariable id: UUID?): FeignResponse<ExamResponse>
+
+    @PostMapping("/api/v1/exam/insert-after-payment")
+    fun insertExam(@RequestBody lstRegisterServiceId: MutableList<UUID>): ResponseEntity<Void>
 
 }

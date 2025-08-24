@@ -12,6 +12,7 @@ import vn.vietlife.adminservice.business.category.repository.ServiceGroupReposit
 import vn.vietlife.adminservice.business.category.repository.ServiceRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
 import vn.vietlife.core.constant.FixedCategoryCode
+import java.util.*
 import vn.vietlife.adminservice.business.category.entity.Service as ServiceEntity
 
 @Service
@@ -31,17 +32,17 @@ class ServiceService(
         return true
     }
 
-    fun getServicesPriceByCombo(serviceComboId: Long) = repository.findServicePrice(serviceComboId)
+    fun getServicesPriceByCombo(serviceComboId: UUID) = repository.findServicePrice(serviceComboId)
 
     fun getServicesUnit() = repository.findServicesUnit()
 
-    fun findServicePriceByGroup(groupId: Long, priceTypeId: Long, pageable: Pageable) =
+    fun findServicePriceByGroup(groupId: UUID, priceTypeId: UUID, pageable: Pageable) =
         repository.findServicePriceByGroup(groupId, priceTypeId, pageable)
 
-    fun getBySpeciality(speciality: Long) =
-        repository.findBySpecialityAndIsDeletedFalseAndIsActiveTrue(speciality)
+    fun getBySpeciality(speciality: UUID) =
+        repository.findBySpeciality(speciality)
 
-    fun generateCode(groupId: Long): String {
+    fun generateCode(groupId: UUID): String {
         val groupTypeCode = serviceGroupRepository.getGroupTypeName(groupId)
             ?: throw ServiceValidationException("groupTypeCodeNotFound", "Group type $groupId does not exist")
         val existCodes = repository.findExistCodeLike(groupTypeCode)
@@ -54,11 +55,11 @@ class ServiceService(
         return groupTypeCode + index
     }
 
-    fun findByIdDetail(id: Long): ServiceDTO? {
+    fun findByIdDetail(id: UUID): ServiceDTO? {
         return repository.findByIdDetail(id)
     }
 
-    fun findAllDetailByIdIn(ids: List<Long>): List<ServiceDTO> {
+    fun findAllDetailByIdIn(ids: List<UUID>): List<ServiceDTO> {
         val entities = repository.findAllByIdIn(ids)
         return entities.map {
             modelMapper.map(it, ServiceDTO::class.java)

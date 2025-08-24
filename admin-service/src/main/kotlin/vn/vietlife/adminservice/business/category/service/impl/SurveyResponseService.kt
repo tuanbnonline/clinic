@@ -17,6 +17,7 @@ import vn.vietlife.adminservice.business.category.exception.SurveyResponseNotFou
 import vn.vietlife.adminservice.business.category.repository.SurveyResponseRepository
 import vn.vietlife.utils.feign.OutpatientClient
 import java.time.LocalDateTime
+import java.util.*
 
 @Service
 @Transactional
@@ -39,14 +40,14 @@ class SurveyResponseService(
         return response;
     }
 
-    fun saveResponseAnswers(surveyResponseId: Long, answers: List<SurveyAnswerRequestDTO>) =
+    fun saveResponseAnswers(surveyResponseId: UUID, answers: List<SurveyAnswerRequestDTO>) =
         surveyAnswerService.saveAnswers(surveyResponseId, answers)
 
     fun search(search: SearchSurveyResponseRequest, pageable: Pageable): Page<SurveyResponseResponse> {
         return repository.search(search, pageable)
     }
 
-    fun getById(id: Long): SurveyResponse {
+    fun getById(id: UUID): SurveyResponse {
         return repository.findById(id).orElseThrow {
             throw SurveyResponseNotFoundException(
                 "notFound",
@@ -55,7 +56,7 @@ class SurveyResponseService(
         }
     }
 
-    fun getByIdDetail(id: Long): SurveyResponseDetailsResponse {
+    fun getByIdDetail(id: UUID): SurveyResponseDetailsResponse {
         val response = repository.findByIdAndIsActiveAndIsDeleted(id).orElseThrow {
             throw SurveyResponseNotFoundException(
                 "notFound",
@@ -81,7 +82,7 @@ class SurveyResponseService(
         )
     }
 
-    fun confirm(id: Long): SurveyResponse {
+    fun confirm(id: UUID): SurveyResponse {
         return getById(id).run {
             this.isConfirmed = true
             repository.save(this)
@@ -102,14 +103,14 @@ class SurveyResponseService(
         }
     }
 
-    fun getByPatient(patientId: Long) = repository.findByPatientId(patientId)
+    fun getByPatient(patientId: UUID) = repository.findByPatientId(patientId)
 
     fun getByUnconfirmed() = repository.findByUnconfirmed()
 
-    fun getByRegisterExamPatient(registerId: Long, examId: Long, patientId: Long) =
+    fun getByRegisterExamPatient(registerId: UUID, examId: UUID, patientId: UUID) =
         repository.findByRegisterExamPatientId(registerId, examId, patientId)
 
-    fun saveExamSurveyResponse(surveyResponseId: Long, surveyResponse: SurveyResponse): SurveyResponse {
+    fun saveExamSurveyResponse(surveyResponseId: UUID, surveyResponse: SurveyResponse): SurveyResponse {
         if (surveyResponse.registerId == null || surveyResponse.examId == null || surveyResponse.patientId == null) {
             throw SurveyResponseBadRequestException("examSurveyParamsInvalid", "Exam survey response params invalid")
         }

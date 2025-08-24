@@ -15,6 +15,7 @@ import vn.vietlife.adminservice.business.category.exception.CategoryValidateExce
 import vn.vietlife.adminservice.business.category.repository.ICategoryRepository
 import vn.vietlife.adminservice.business.category.repository.findAllActive
 import vn.vietlife.adminservice.business.category.repository.findByCode
+import java.util.*
 
 @Service
 abstract class ACategoryService<T : ICategory>(
@@ -28,15 +29,15 @@ abstract class ACategoryService<T : ICategory>(
     }
 
     //Validate
-    fun validateFindById(id: Long): Boolean = true
+    fun validateFindById(id: UUID): Boolean = true
     fun validateFindByCode(code: String): Boolean = true
     fun validateCreate(entity: T): Boolean {
 
         return true
     }
 
-    fun validateUpdate(id: Long, entity: T): Boolean = true
-    fun validateDelete(id: Long): Boolean = true
+    fun validateUpdate(id: UUID, entity: T): Boolean = true
+    fun validateDelete(id: UUID): Boolean = true
 
     fun findAll(): List<T> = repository.findAll()
 
@@ -50,7 +51,7 @@ abstract class ACategoryService<T : ICategory>(
         }
     }
 
-    fun findById(id: Long): T {
+    fun findById(id: UUID): T {
         if (!validateFindById(id)) throw CategoryValidateException("notValidate", "Not validate")
         return repository.findById(id)
             .orElseThrow { CategoryNotFoundException("notFound", "$categoryType not found with $id") }
@@ -80,7 +81,7 @@ abstract class ACategoryService<T : ICategory>(
         return create(entity)
     }
 
-    fun update(id: Long, entity: T): T {
+    fun update(id: UUID, entity: T): T {
         findById(id)
         if (!validateUpdate(id, entity)) throw CategoryValidateException("notValidate", "Not validate")
         return repository.save(entity.apply { this.id = id })
@@ -88,14 +89,14 @@ abstract class ACategoryService<T : ICategory>(
 
     fun update(
         category: CategoryType,
-        id: Long,
+        id: UUID,
         entityDTO: Map<String, Any>,
     ): ICategory {
         val entity = objectMapper.convertValue(entityDTO, categoryType.categoryClass.java) as T
         return update(id, entity)
     }
 
-    fun deleteById(id: Long): Long {
+    fun deleteById(id: UUID): UUID {
         if (!validateDelete(id)) throw CategoryValidateException("notValidate", "Not validate")
         findById(id).run {
             if (this is ICategoryCanDelete) {
@@ -106,14 +107,14 @@ abstract class ACategoryService<T : ICategory>(
         return id
     }
 
-//    fun activeById(id: Long) {
+//    fun activeById(id: UUID) {
 //        findById(id).run {
 //            isActive = true
 //            repository.save(this)
 //        }
 //    }
 //
-//    fun deActiveById(id: Long) {
+//    fun deActiveById(id: UUID) {
 //        findById(id).run {
 //            isActive = false
 //            repository.save(this)

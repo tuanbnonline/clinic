@@ -4,10 +4,11 @@ import jakarta.persistence.Entity
 import jakarta.persistence.Table
 import vn.vietlife.adminservice.business.category.entity.ACategory
 import vn.vietlife.adminservice.business.category.entity.ICategoryCanDelete
+import java.util.*
 
 @Entity
 @Table(name = "sys_role")
 class Role(
-    var siteId: Long? = null,
+    var siteId: UUID? = null,
 ) : ACategory(), ICategoryCanDelete {
 }

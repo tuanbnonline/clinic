@@ -1,16 +1,22 @@
 package vn.vietlife.authservice.entity
 
-import jakarta.persistence.*
+import jakarta.persistence.Column
+import jakarta.persistence.Entity
+import jakarta.persistence.GeneratedValue
+import jakarta.persistence.GenerationType
+import jakarta.persistence.Id
+import jakarta.persistence.Table
 import vn.vietlife.utils.audit.BaseEntity
 import java.time.LocalDateTime
+import java.util.*
 
 @Entity
 @Table(name = "sys_user_credential")
 data class UserCredential(
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    val id: Long? = null,
-    var userId: Long,
+    @GeneratedValue(strategy = GenerationType.UUID)
+    val id: UUID? = null,
+    var userId: UUID,
     @Column(unique = true)
     var username: String,
     var password: String,

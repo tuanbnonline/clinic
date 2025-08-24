@@ -1,11 +1,13 @@
 package vn.vietlife.adminservice.business.category.dto.request
 
+import java.util.*
+
 data class SearchPharmaRequestDTO(
     var keyword: String? = null,
     var isInactive: Boolean? = null,
-    var pharmaTypeId: Long? = null,
-    var pharmaGroupId: Long? = null,
+    var pharmaTypeId: UUID? = null,
+    var pharmaGroupId: UUID? = null,
     var name: String? = null,
     var code: String? = null,
-    var id: Long? = null
+    var id: UUID? = null
 )

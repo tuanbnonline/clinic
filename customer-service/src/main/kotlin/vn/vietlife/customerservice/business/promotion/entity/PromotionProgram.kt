@@ -8,6 +8,7 @@ import vn.vietlife.utils.audit.BaseEntity
 import vn.vietlife.utils.exception.ErrorCode
 import java.math.BigDecimal
 import java.time.LocalDateTime
+import java.util.*
 
 @Entity
 @Table(name = "promotion_program")
@@ -15,17 +16,17 @@ import java.time.LocalDateTime
 class PromotionProgram(
     @Id
     @GeneratedValue
-    var id: Long? = null,
-    var typeId: Long? = null,
+    var id: UUID? = null,
+    var typeId: UUID? = null,
     var code: String? = null,
     var name: String? = null,
-    var siteId: Long? = null,
+    var siteId: UUID? = null,
     var effectiveDate: LocalDateTime? = null,
     var expireDate: LocalDateTime? = null,
     var maxUsage: Long? = null,
     var onlyVoucher: Boolean? = null,
     var onlyMembershipcard: Boolean? = null,
-    var employeeId: Long? = null,
+    var employeeId: UUID? = null,
     var budget: BigDecimal? = null,
     var description: String? = null,
     var isActive: Boolean? = true,

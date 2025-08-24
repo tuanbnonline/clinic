@@ -1,12 +1,13 @@
 package vn.vietlife.customerservice.business.promotion.dto.projection
 
 import java.time.LocalDate
+import java.util.*
 
 interface MembershipSerialProjection {
-    fun getId(): Long?
+    fun getId(): UUID?
     fun getSerial(): String?
-    fun getMembershipId(): Long?
-    fun getMembershipPublishId(): Long?
+    fun getMembershipId(): UUID?
+    fun getMembershipPublishId(): UUID?
     fun getCustomerName(): String?
     fun getCustomerCode(): String?
     fun getCustomerPhone(): String?

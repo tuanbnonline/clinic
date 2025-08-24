@@ -10,6 +10,7 @@ import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.response.CategoryDTO
 import vn.vietlife.adminservice.business.category.entity.Category
 import vn.vietlife.adminservice.business.category.entity.ServicePrice
+import java.util.*
 
 @Repository
 interface CategoryRepository : ICategoryHasCodeRepository<Category> {
@@ -55,7 +56,7 @@ interface CategoryRepository : ICategoryHasCodeRepository<Category> {
         
     """
     )
-    fun findApproveId(approveCode: String = ServicePrice.State.APPROVED.name, groupCode: String?): Long?
+    fun findApproveId(approveCode: String = ServicePrice.State.APPROVED.name, groupCode: String?): UUID?
 
     @Query(
         """
@@ -75,7 +76,7 @@ interface CategoryRepository : ICategoryHasCodeRepository<Category> {
     """
     )
     fun findAllByGroupIdAndCodeAndIsDeleted(
-        groupId: Long,
+        groupId: UUID,
         code: String,
         isDeleted: Boolean = false
     ): List<Category>

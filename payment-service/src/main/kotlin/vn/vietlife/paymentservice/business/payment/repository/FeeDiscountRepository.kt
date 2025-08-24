@@ -13,9 +13,10 @@ import vn.vietlife.paymentservice.business.payment.dto.response.RegisterPolicyRe
 import vn.vietlife.paymentservice.business.payment.dto.response.RegisterServiceDTO
 import vn.vietlife.paymentservice.business.payment.entity.HmsFeeDiscount
 import java.math.BigDecimal
+import java.util.*
 
 @Repository
-interface FeeDiscountRepository : JpaRepository<HmsFeeDiscount, Long> {
+interface FeeDiscountRepository : JpaRepository<HmsFeeDiscount, UUID> {
 
     @Query(
         """
@@ -55,11 +56,11 @@ interface FeeDiscountRepository : JpaRepository<HmsFeeDiscount, Long> {
             hrs.user_service               AS userService,
             hrs.fee_id                     AS feeId
 
-        FROM hms.his_register_service hrs
+        FROM hms.register_service hrs
         LEFT JOIN
-            hms.his_register hr ON hrs.register_id = hr.id
+            hms.register hr ON hrs.register_id = hr.id
         LEFT JOIN
-            hms.his_patient hp ON hrs.patient_id = hp.id
+            hms.patient hp ON hrs.patient_id = hp.id
         LEFT JOIN
             system.sys_service ss ON hrs.service_id = ss.id
         LEFT JOIN
@@ -71,25 +72,22 @@ interface FeeDiscountRepository : JpaRepository<HmsFeeDiscount, Long> {
             and hrs.is_deleted = false
     """, nativeQuery = true
     )
-    fun getLstRegisterServiceByRegisterId(registerId: Long): List<RegisterServiceDTO>
+    fun getLstRegisterServiceByRegisterId(registerId: UUID): List<RegisterServiceDTO>
 
     @Query(
         """
-        SELECT hrp.id             AS id,
-       hrp.register_id    AS registerId,
-       hrp.combo_id       AS comboId,
-       hrp.voucher_id     AS voucherSerialId,
-       hrp.promotion_id   AS promotionId,
-       hrp.member_card_id AS memberCardId,
-       vs.serial          AS voucherSerial
+       SELECT hrp.id            AS id,
+       hrp.register_date AS registerDate,
+       hrp.register_id   AS registerId,
+       hrp.type_policy   AS typePolicy,
+       hrp.ref_id        AS refId,
+       hrp.ref_value     AS refValue
 
-FROM hms.hms_register_policy hrp
-          LEFT JOIN
-     hms.voucher_serial vs ON hrp.voucher_id = vs.id AND vs.used = FALSE
+FROM hms.register_policy hrp
 WHERE hrp.register_id = :registerId
     """, nativeQuery = true
     )
-    fun getLstRegisterPolicyByRegisterId(registerId: Long): List<RegisterPolicyResponse>
+    fun getLstRegisterPolicyByRegisterId(registerId: UUID): List<RegisterPolicyResponse>
 
     @Query(
         value = """
@@ -102,13 +100,15 @@ WHERE hrp.register_id = :registerId
        fd.discount_type   AS discountType,
        se.full_name       AS employee
 
-FROM hms.hms_fee_discount fd
-         LEFT JOIN hms.his_patient hp ON fd.patient_id = hp.id
-         LEFT JOIN hms.his_register hr ON fd.register_id = hr.id
+FROM hms.fee_discount fd
+         LEFT JOIN hms.patient hp ON fd.patient_id = hp.id
+         LEFT JOIN hms.register hr ON fd.register_id = hr.id
          LEFT JOIN
      system.sys_category sc ON fd.discount_reason = sc.id
          LEFT JOIN
-     system.sys_employee se ON fd.employee_id = se.id
+     system.sys_user su ON fd.employee_id = su.id
+         LEFT JOIN
+     system.sys_employee se ON su.employee_id = se.id
 WHERE fd.is_active = TRUE
   AND fd.is_deleted = FALSE
   AND hp.is_deleted = FALSE
@@ -124,7 +124,7 @@ AND
 (coalesce(:#{#searchModel.customerName}, null) is null or lower(hp.full_name) like concat('%',lower(:#{#searchModel.customerName}),'%'))
 AND (coalesce(:#{#searchModel.discountType}, null) IS NULL OR fd.discount_type = :#{#searchModel.discountType}) 
 AND (coalesce(:#{#searchModel.requestType}, null) IS NULL OR hr.request_type = :#{#searchModel.requestType}) 
-ORDER BY discountId DESC;
+ORDER BY fd.fee_discount_time DESC;
     """,
         nativeQuery = true
     )
@@ -135,7 +135,7 @@ ORDER BY discountId DESC;
        SELECT
     SUM(price * quantity)
 FROM
-    hms.his_register_service
+    hms.register_service
 WHERE
     register_id = :registerId
     AND patient_id = :patientId
@@ -143,32 +143,37 @@ WHERE
     """,
         nativeQuery = true
     )
-    fun getTotalAmountByRegisterIdAndPatientId(registerId: Long?, patientId: Long?): BigDecimal
+    fun getTotalAmountByRegisterIdAndPatientId(registerId: UUID?, patientId: UUID?): BigDecimal
 
     @Query(
         """
-        SELECT  fd.discount_no     AS discountNo,
-                fd.discount_reason AS discountReason,
-                fd.discount_ref_no AS discountRefNo,
-                fd.discount_method AS discountMethod,
-                fd.discount_total  AS discountTotal,
-                fd.discount_type   AS discountType,
-                fd.description     AS description,
-                se.full_name       AS employee,
-                fd.fee_discount_time AS feeDiscountTime,
-                fd.id              AS discountId,
-                (SELECT array_agg(hdd.discount_item)
-        FROM hms.hms_fee_discount_detail hdd
+        SELECT fd.discount_no                  AS discountNo,
+       fd.discount_reason              AS discountReason,
+       fd.discount_ref_no              AS discountRefNo,
+       fd.discount_method              AS discountMethod,
+       fd.discount_total               AS discountTotal,
+       fd.discount_type                AS discountType,
+       fd.description                  AS description,
+       se.full_name                    AS employee,
+       fd.fee_discount_time            AS feeDiscountTime,
+       fd.id                           AS discountId,
+       (SELECT array_agg(hdd.discount_item)
+        FROM hms.fee_discount_detail hdd
         WHERE hdd.discount_id = fd.id) AS lstDiscountItem
-        FROM hms.hms_fee_discount fd
-        LEFT JOIN
-                system.sys_employee se ON fd.id = fd.employee_id
-        WHERE fd.register_id = :registerId
-        AND (:isPayment = TRUE OR fd.pay_id IS NULL)
+FROM hms.fee_discount fd
+         LEFT JOIN
+     system.sys_user su ON fd.employee_id = su.id
+         LEFT JOIN
+     system.sys_employee se ON su.employee_id = se.id
+WHERE fd.register_id = :registerId
+  AND (:isPayment = TRUE OR fd.pay_id IS NULL)
+  AND fd.discount_type = 2
+  AND fd.is_active = TRUE
+  AND fd.is_deleted = FALSE
     """, nativeQuery = true
     )
     fun getLstFeeDiscountByRegisterId(
-        registerId: Long,
+        registerId: UUID,
         isPayment: Boolean,
         pageable: Pageable
     ): Page<FeeDiscountResponseDTO>
@@ -178,10 +183,25 @@ WHERE
         SELECT  fd.discount_no     AS discountNo,
                 fd.discount_reason AS discountReason,
                 fd.discount_ref    AS discountRef,
-                fd.discount_ref_no AS discountRefNo
-        FROM hms.hms_fee_discount fd
+                fd.discount_ref_no AS discountRefNo,
+                sc.code            AS discountReasonCode
+        FROM hms.fee_discount fd
+        LEFT JOIN
+     system.sys_category sc ON fd.discount_reason = sc.id 
         WHERE fd.id = :discountId
     """, nativeQuery = true
     )
-    fun getDiscountRefByDiscountId(discountId: Long): FeeDiscountRes
+    fun getDiscountRefByDiscountId(discountId: UUID): FeeDiscountRes
+
+    @Query(
+        """
+        SELECT  fd.discount_no     AS discountNo,
+                fd.discount_reason AS discountReason,
+                fd.discount_ref    AS discountRef,
+                fd.discount_ref_no AS discountRefNo
+        FROM hms.fee_discount fd
+        WHERE fd.id = :discountId
+    """, nativeQuery = true
+    )
+    fun getDetailDiscountItem(discountId: UUID): FeeDiscountRes
 }

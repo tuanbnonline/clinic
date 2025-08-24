@@ -5,6 +5,7 @@ import org.springframework.data.jpa.repository.Query
 import vn.vietlife.adminservice.business.auth.entity.UserMenuPermission
 import vn.vietlife.adminservice.business.auth.entity.id.UserMenuPermissionId
 import vn.vietlife.adminservice.business.category.dto.response.MenuDTO
+import java.util.*
 
 interface UserMenuPermissionRepository : JpaRepository<UserMenuPermission, UserMenuPermissionId> {
     @Query(
@@ -17,5 +18,16 @@ interface UserMenuPermissionRepository : JpaRepository<UserMenuPermission, UserM
         WHERE ump.id.siteId = :siteId AND ump.id.userId = :userId
     """
     )
-    fun findBySiteIdAndUserId(siteId: Long, userId: Long): List<MenuDTO>
+    fun findBySiteIdAndUserId(siteId: UUID, userId: UUID): List<MenuDTO>
+
+    @Query(
+        """
+        SELECT new vn.vietlife.adminservice.business.category.dto.response.MenuDTO(m, mg, pm, null) 
+        FROM Menu m
+            LEFT JOIN MenuGroup mg ON m.menuGroupId = mg.id AND mg.isDeleted = false AND mg.isActive = true 
+            LEFT JOIN Menu pm ON m.parentId = pm.id AND pm.isDeleted = false AND pm.isActive = true
+        WHERE m.isDeleted = false AND m.isActive = true
+    """
+    )
+    fun findAdminMenus(): List<MenuDTO>
 }

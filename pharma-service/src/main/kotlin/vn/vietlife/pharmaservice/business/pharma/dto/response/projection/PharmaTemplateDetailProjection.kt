@@ -1,13 +1,15 @@
 package vn.vietlife.pharmaservice.business.pharma.dto.response.projection
 
+import java.util.*
+
 interface PharmaTemplateDetailProjection {
-    fun getId(): Long?
-    fun getPharmaId(): Long?
+    fun getId(): UUID?
+    fun getPharmaId(): UUID?
     fun getPharmaName(): String?
     fun getTotal(): Int?
-    fun getRouteId(): Long?
-    fun getUnitId(): Long?
-    fun getFrequency(): Long?
+    fun getRouteId(): UUID?
+    fun getUnitId(): UUID?
+    fun getFrequency(): UUID?
     fun getQuantityPerTime(): Int?
     fun getDuration(): Int?
     fun getNote(): String?

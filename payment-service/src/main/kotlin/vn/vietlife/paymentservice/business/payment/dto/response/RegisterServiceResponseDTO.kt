@@ -1,10 +1,11 @@
 package vn.vietlife.paymentservice.business.payment.dto.response
 
 import java.math.BigDecimal
+import java.util.*
 
 
 data class RegisterServiceResponseDTO(
-    val serviceId: Long? = null,
+    val serviceId: UUID? = null,
     val serviceName: String? = null,
     val priceType: String? = null,
     val isCombo: Boolean? = null,
@@ -14,12 +15,14 @@ data class RegisterServiceResponseDTO(
     val discount: BigDecimal? = null,
     val costAfter: BigDecimal? = null,
     val status: Long? = null,
-    val registerId: Long? = null,
-    val patientId: Long? = null,
+    val registerId: UUID? = null,
+    val patientId: UUID? = null,
     val registerCode: String? = null,
-    val registerType: Long? = null,
-    val paymentMethodId: Long? = null,
+    val registerType: UUID? = null,
+    val paymentMethodId: UUID? = null,
     val revenueType: String? = null,
-    val discountDetailId: Long? = null,
+    val discountDetailId: UUID? = null,
+    val comboId: UUID? = null,
+    val sId: UUID? = null,
 ) {
 }

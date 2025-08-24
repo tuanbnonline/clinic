@@ -1,6 +1,7 @@
 package vn.vietlife.outpatientservice.business.register.dto.request
 
 import java.time.LocalDate
+import java.util.*
 
 data class RegisterSearchModel(
     var fullName: String? = null,
@@ -8,12 +9,13 @@ data class RegisterSearchModel(
     var patientCode: String? = null,
     var fromDateOfBirth: LocalDate? = null,
     var toDateOfBirth: LocalDate? = null,
-    var gender: Long? = null,
+    var gender: UUID? = null,
     var phoneNumber: String? = null,
-    var createdBy: Long? = null,
-    var requestType: Long? = null,
+    var createdBy: UUID? = null,
+    var registerEmpId: UUID? = null,
+    var requestType: UUID? = null,
     var registerDateFromDate: LocalDate? = null,
     var registerDateToDate: LocalDate? = null,
-    var statusId: Long? = null,
+    var statusId: UUID? = null,
 ) {
 }

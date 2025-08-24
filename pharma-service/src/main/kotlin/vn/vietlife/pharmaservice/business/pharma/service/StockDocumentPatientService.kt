@@ -5,10 +5,11 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentPatientDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.response.StockDocumentPatientDTO
-import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentPatientProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.stockPres.StockPresDetailItemProjection
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentPatient
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentPatientRepository
 import vn.vietlife.utils.feign.AdminClient
+import java.util.*
 
 @Service
 class StockDocumentPatientService(
@@ -19,14 +20,14 @@ class StockDocumentPatientService(
         return stockDocumentPatientRepository.search(search, pageable)
     }
 
-    fun getByIdMoreDetail(id: Long): StockDocumentPatientDTO {
+    fun getByIdMoreDetail(id: UUID): StockDocumentPatientDTO {
         return StockDocumentPatientDTO(
             stockDocumentPatientRepository.findByIdAndIsActiveTrueAndIsDeletedFalse(id)
                 ?: throw RuntimeException("Unknown error occurred")
         )
     }
 
-    fun getById(id: Long): StockDocumentPatient {
+    fun getById(id: UUID): StockDocumentPatient {
         return stockDocumentPatientRepository.findByIdAndIsActiveTrueAndIsDeletedFalse(id)
             ?: throw RuntimeException("Unknown error occurred")
 
@@ -38,26 +39,26 @@ class StockDocumentPatientService(
         )
     }
 
-    fun update(id: Long, model: StockDocumentPatient): StockDocumentPatientDTO {
+    fun update(id: UUID, model: StockDocumentPatient): StockDocumentPatientDTO {
         getById(id)
         return StockDocumentPatientDTO(stockDocumentPatientRepository.save(model.apply { this.id = id }))
     }
 
-    fun delete(id: Long) {
+    fun delete(id: UUID) {
         getById(id).apply {
             this.isDeleted = true
             stockDocumentPatientRepository.save(this)
         }
     }
 
-    fun deleteByPsdDetailIds(psdDetailIds: List<Long>) {
+    fun deleteByPsdDetailIds(psdDetailIds: List<UUID>) {
         stockDocumentPatientRepository.findByPsdDetailIdInAndIsActiveTrueAndIsDeletedFalse(psdDetailIds).forEach {
             it.isDeleted = true
             stockDocumentPatientRepository.save(it)
         }
     }
 
-    fun getStockDocumentPatientsByPsdId(psdId: Long): List<StockDocumentPatientProjection> {
+    fun getStockDocumentPatientsByPsdId(psdId: UUID): List<StockPresDetailItemProjection> {
         return stockDocumentPatientRepository.getStockDocumentPatientsByPsdId(psdId)
     }
 }

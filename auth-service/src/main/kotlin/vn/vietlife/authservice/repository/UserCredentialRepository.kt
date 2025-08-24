@@ -5,8 +5,9 @@ import org.springframework.data.jpa.repository.Query
 import org.springframework.security.core.userdetails.UserDetails
 import vn.vietlife.authservice.entity.UserCredential
 import vn.vietlife.core.constant.user.UserStatus
+import java.util.*
 
-interface UserCredentialRepository : JpaRepository<UserCredential, Long> {
+interface UserCredentialRepository : JpaRepository<UserCredential, UUID> {
     @Query(
         """
         SELECT new vn.vietlife.authservice.payload.response.AuthenticatedUserDetails(u, uc) 
@@ -25,7 +26,7 @@ interface UserCredentialRepository : JpaRepository<UserCredential, Long> {
         WHERE uc.userId = :userId AND (COALESCE(:status, NULL) IS NULL OR u.status = :status)
     """
     )
-    fun findUserDetail(userId: Long, status: UserStatus? = UserStatus.ACTIVE): UserDetails?
+    fun findUserDetail(userId: UUID, status: UserStatus? = UserStatus.ACTIVE): UserDetails?
 
     @Query(
         """
@@ -47,5 +48,5 @@ interface UserCredentialRepository : JpaRepository<UserCredential, Long> {
     )
     fun findByUsername(username: String, status: UserStatus? = UserStatus.ACTIVE): UserCredential?
 
-    fun findByUserId(userid: Long): UserCredential?
+    fun findByUserId(userid: UUID): UserCredential?
 }

@@ -1,11 +1,13 @@
 package vn.vietlife.utils.feign.dto.response
 
+import java.util.*
+
 data class AdministrativeDivisionResponse(
-    var id: Long? = null,
+    var id: UUID? = null,
     var type: Type? = null,
     var code: String? = null,
     var name: String? = null,
-    var parentId: Long? = null,
+    var parentId: UUID? = null,
     var shortName: String? = null,
     var fullName: String? = null,
     var path: String? = null,

@@ -7,6 +7,7 @@ import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.repository.ICategoryRepository
 import vn.vietlife.adminservice.business.protocol.dto.response.ProtocolDTO
 import vn.vietlife.adminservice.business.protocol.entity.Protocol
+import java.util.*
 
 interface ProtocolRepository : ICategoryRepository<Protocol> {
     @Query(
@@ -31,11 +32,22 @@ interface ProtocolRepository : ICategoryRepository<Protocol> {
         WHERE p.id = :protocolId AND p.isDeleted = false
     """
     )
-    fun findByIdAndIsDeletedFalse(protocolId: Long): ProtocolDTO
+    fun findByIdAndIsDeletedFalse(protocolId: UUID): ProtocolDTO
 
     fun findByIsActiveTrueAndIsDeletedFalse(): List<Protocol>
 
-    fun findBySpecialtyIdAndIsActiveTrueAndIsDeletedFalse(specialtyId: Long): Protocol
+    fun findBySpecialtyIdAndIsActiveTrueAndIsDeletedFalse(specialtyId: UUID): Protocol
 
-    fun findByTypeIdAndIsActiveTrueAndIsDeletedFalse(typeId: Long): List<Protocol>
+    fun findByTypeIdAndIsActiveTrueAndIsDeletedFalse(typeId: UUID): List<Protocol>
+
+    @Query(
+        """
+        SELECT p
+        FROM Protocol p 
+            JOIN ProtocolServices ps ON p.id = ps.protocolId AND ps.isDeleted = false AND ps.isActive = true 
+            JOIN Service s ON ps.serviceId = s.id AND s.isDeleted = false AND s.isActive = true 
+        WHERE s.id = :serviceId AND p.isDeleted = false AND p.isActive = true
+    """
+    )
+    fun findServiceProtocols(serviceId: UUID): List<Protocol>
 }

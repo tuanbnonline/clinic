@@ -9,12 +9,16 @@ import vn.vietlife.paymentservice.business.payment.dto.request.FeeAdvanceRequest
 import vn.vietlife.paymentservice.business.payment.dto.response.FeeAdvanceResponse
 import vn.vietlife.paymentservice.business.payment.entity.HmsFeeAdvance
 import vn.vietlife.paymentservice.business.payment.repository.FeeAdvanceRepository
+import vn.vietlife.utils.RequestUtils
+import java.math.BigDecimal
 import java.time.LocalDateTime
+import java.util.*
 
 @Service
 class FeeAdvanceService(
     private val feeAdvanceRepository: FeeAdvanceRepository,
-    private val hmsFeeGenerateSeqService: HmsFeeGenerateSeqService
+    private val hmsFeeGenerateSeqService: HmsFeeGenerateSeqService,
+    private val requestUtils: RequestUtils
 ) {
 
     val logger = LoggerFactory.getLogger(this::class.java)
@@ -23,18 +27,18 @@ class FeeAdvanceService(
     fun createFeeAdvance(dto: FeeAdvanceRequestDTO?): HmsFeeAdvance {
         try {
             val siteCode = "PA.AA"
-            val tableName = "hms_fee_advance"
+            val tableName = "fee_advance"
             val code = hmsFeeGenerateSeqService.generateCodeByTableName(siteCode, tableName)
             val feeAdvance = HmsFeeAdvance().apply {
                 id = null
-                siteId = null
+                siteId = requestUtils.getSiteId()
                 advanceNo = code
                 feeAdvance = dto?.feeAdvance
-                feeAdvanceReason = dto?.feeAdvanceType
+                feeAdvanceReason = dto?.feeAdvanceReason
                 feeAdvanceStatus = false
                 feeAdvanceRef = null // cho TH hoàn
                 feeAdvanceNo = null
-                employeeId = null  // đợi phân quyền
+                employeeId = requestUtils.getUserId()
                 feeAdvanceTime = LocalDateTime.now()
                 patientId = dto?.patientId
                 registerId = dto?.registerId
@@ -49,7 +53,11 @@ class FeeAdvanceService(
         }
     }
 
-    fun getLstFeeAdvance(patientId: Long, registerId: Long, pageable: Pageable): Page<FeeAdvanceResponse> {
+    fun getLstFeeAdvance(patientId: UUID, registerId: UUID, pageable: Pageable): Page<FeeAdvanceResponse> {
         return feeAdvanceRepository.getLstFeeAdvance(patientId, registerId, pageable)
+    }
+
+    fun getTotalPayment(patientId: UUID, registerId: UUID): BigDecimal {
+        return feeAdvanceRepository.getTotalPayment(patientId, registerId)
     }
 }

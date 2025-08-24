@@ -12,7 +12,7 @@ data class HBUTestResultSearch(
     var toCollectedDate: LocalDate? = null,
 //    var fromDateOrder: LocalDate? = null,
 //    var toDateOrder: LocalDate? = null,
-//    var serviceGroupId: Long? = null,
+//    var serviceGroupId: UUID? = null,
 //    var deptOrder: Long? = null,
 //    var userOrder: LocalDate? = null,
 //    var requestType: Long? = null,

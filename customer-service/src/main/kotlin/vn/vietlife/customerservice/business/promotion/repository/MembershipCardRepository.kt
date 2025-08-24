@@ -10,9 +10,9 @@ import vn.vietlife.customerservice.business.promotion.dto.response.MembershipCar
 import vn.vietlife.customerservice.business.promotion.entity.MembershipCard
 import java.util.*
 
-interface MembershipCardRepository : JpaRepository<MembershipCard, Long> {
+interface MembershipCardRepository : JpaRepository<MembershipCard, UUID> {
     fun findByIdAndIsActiveAndIsDeleted(
-        id: Long,
+        id: UUID,
         isActive: Boolean = true,
         isDeleted: Boolean = false
     ): Optional<MembershipCard>
@@ -34,7 +34,7 @@ interface MembershipCardRepository : JpaRepository<MembershipCard, Long> {
         select  
                 mc.*,
                 cardType.name as typeName
-        from membership_card mc
+        from hms.membership_card mc
             left join system.sys_category cardType on cardType.id = mc.type and cardType.is_active = true and cardType.is_deleted = false
         where (coalesce(:#{#search.membershipCardId},null) is null or mc.id = :#{#search.membershipCardId})
         and (coalesce(:#{#search.cardCode},null) is null or lower(mc.code) like concat('%',lower(:#{#search.cardCode}) ,'%'))

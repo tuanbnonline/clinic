@@ -7,19 +7,20 @@ import org.springframework.data.jpa.repository.Query
 import vn.vietlife.adminservice.business.category.dto.request.SearchStorageNormRequest
 import vn.vietlife.adminservice.business.category.dto.response.StorageNormResponse
 import vn.vietlife.adminservice.business.category.entity.StorageNorm
+import java.util.*
 
-interface StorageNormRepository : JpaRepository<StorageNorm, Long> {
+interface StorageNormRepository : JpaRepository<StorageNorm, UUID> {
     fun findByIdAndIsActiveAndIsDeleted(
-        id: Long,
+        id: UUID,
         isActive: Boolean = true,
         isDeleted: Boolean = false
     ): StorageNorm?
 
     fun findAllByIdInAndIsActiveAndIsDeleted(
-        id: Collection<Long>, isActive: Boolean = true, isDeleted: Boolean = false
+        id: Collection<UUID>, isActive: Boolean = true, isDeleted: Boolean = false
     ): MutableList<StorageNorm>
 
-    fun findAllByStorageId(storageId: Long): MutableList<StorageNorm>
+    fun findAllByStorageId(storageId: UUID): MutableList<StorageNorm>
 
     @Query(
         """
@@ -32,5 +33,5 @@ interface StorageNormRepository : JpaRepository<StorageNorm, Long> {
     """
     )
     fun search(search: SearchStorageNormRequest, pageable: Pageable): Page<StorageNormResponse>
-    fun existsByPharmaIdAndStorageIdAndIsActive(pharmaId: Long, storageId: Long, isActive: Boolean = true): Boolean
+    fun existsByPharmaIdAndStorageIdAndIsActive(pharmaId: UUID, storageId: UUID, isActive: Boolean = true): Boolean
 }

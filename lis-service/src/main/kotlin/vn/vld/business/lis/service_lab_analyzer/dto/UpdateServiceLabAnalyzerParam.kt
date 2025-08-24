@@ -1,17 +1,19 @@
 package vn.vld.business.lis.service_lab_analyzer.dto
 
-data class UpdateServiceLabAnalyzerParam (
-    var id: Long,
+import java.util.*
 
-    var serviceId: Long? = null,
+data class UpdateServiceLabAnalyzerParam(
+    var id: UUID,
+
+    var serviceId: UUID? = null,
 
     var servicesLisCode: String? = null,
 
-    var parameterId: Long? = null,
+    var parameterId: UUID? = null,
 
     var parameterCode: String? = null,
 
-    var labAnalyzerId: Long? = null,
+    var labAnalyzerId: UUID? = null,
 
     var labAnalyzerLisCode: String? = null,
 

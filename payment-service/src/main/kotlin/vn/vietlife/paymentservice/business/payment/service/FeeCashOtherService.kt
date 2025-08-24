@@ -13,7 +13,7 @@ import vn.vietlife.paymentservice.business.payment.entity.HmsFeeCashOther
 import vn.vietlife.paymentservice.business.payment.repository.FeeCashOtherRepository
 
 @Service
-class FeeCashOtherService (
+class FeeCashOtherService(
     private val feeCashOtherRepository: FeeCashOtherRepository,
     private val hmsFeeGenerateSeqService: HmsFeeGenerateSeqService,
     private val modelMapper: ModelMapper
@@ -25,7 +25,7 @@ class FeeCashOtherService (
     fun saveFeeCashOther(dto: FeeCashOtherRequest?): HmsFeeCashOther {
         try {
             val siteCode = "PO.AA"
-            val tableName = "hms_fee_cash_other"
+            val tableName = "fee_cash_other"
             val codeRender = hmsFeeGenerateSeqService.generateCodeByTableName(siteCode, tableName)
             val feeCashOther = HmsFeeCashOther().apply {
                 id = null

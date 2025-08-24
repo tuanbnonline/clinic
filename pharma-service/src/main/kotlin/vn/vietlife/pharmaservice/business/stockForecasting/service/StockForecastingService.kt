@@ -10,7 +10,11 @@ import vn.vietlife.pharmaservice.business.pharma.service.StorageStockBookingServ
 import vn.vietlife.pharmaservice.business.pharma.service.StorageStockQuantityService
 import vn.vietlife.pharmaservice.business.stockForecasting.dto.request.SearchForecastingRequest
 import vn.vietlife.pharmaservice.business.stockForecasting.dto.request.StockForecastingRequest
-import vn.vietlife.pharmaservice.business.stockForecasting.dto.response.*
+import vn.vietlife.pharmaservice.business.stockForecasting.dto.response.QuantitiesPharmaProjection
+import vn.vietlife.pharmaservice.business.stockForecasting.dto.response.StockForecastingDistributedPharmaDetail
+import vn.vietlife.pharmaservice.business.stockForecasting.dto.response.StockForecastingDistributedPharmaResponse
+import vn.vietlife.pharmaservice.business.stockForecasting.dto.response.StockForecastingResponse
+import vn.vietlife.pharmaservice.business.stockForecasting.dto.response.StockForecastingsProjection
 import vn.vietlife.pharmaservice.business.stockForecasting.entity.StockForecasting
 import vn.vietlife.pharmaservice.business.stockForecasting.exception.StockForecastingNotFoundException
 import vn.vietlife.pharmaservice.business.stockForecasting.repository.StockForecastingRepository
@@ -18,6 +22,7 @@ import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.jpa.JpaUtils
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import java.util.*
 
 @Service
 @Transactional
@@ -41,7 +46,7 @@ class StockForecastingService(
         return stockForecastingEntity
     }
 
-    fun updateStockForecasting(id: Long, request: StockForecastingRequest): StockForecasting {
+    fun updateStockForecasting(id: UUID, request: StockForecastingRequest): StockForecasting {
         val stockForecastingEntity = getById(id).apply {
             stockPeriodId = request.stockPeriodId
             storageOrder = request.storageOrder
@@ -60,16 +65,16 @@ class StockForecastingService(
         return stockForecastingRepository.search(search, pageable)
     }
 
-    fun getById(id: Long): StockForecasting {
+    fun getById(id: UUID): StockForecasting {
         return stockForecastingRepository.findFirstByIdAndIsDeleted(id)
             ?: throw StockForecastingNotFoundException("notFound", "Không tìm thấy phiếu dự trù")
     }
 
-    fun getAllByIds(ids: MutableList<Long>): List<StockForecasting> {
+    fun getAllByIds(ids: MutableList<UUID>): List<StockForecasting> {
         return stockForecastingRepository.findByIdInAndIsDeletedFalse(ids)
     }
 
-    fun getByIdDetail(id: Long): StockForecastingResponse {
+    fun getByIdDetail(id: UUID): StockForecastingResponse {
         val rs = StockForecastingResponse()
         val stockForecasting = stockForecastingRepository.findDetailById(id)
         modelMapper.map(stockForecasting, rs)
@@ -78,7 +83,7 @@ class StockForecastingService(
         return rs
     }
 
-    fun deleteById(id: Long): StockForecasting {
+    fun deleteById(id: UUID): StockForecasting {
         val stockForecasting = stockForecastingRepository.findFirstByIdAndIsDeleted(id)
             ?: throw StockForecastingNotFoundException("notFound", "Phiếu dự trù đã bị xóa")
         return stockForecasting.apply {
@@ -87,7 +92,7 @@ class StockForecastingService(
         }
     }
 
-    fun getQuantityPharma(pharmaId: Long, storageOrder: Long): QuantitiesPharmaProjection {
+    fun getQuantityPharma(pharmaId: UUID, storageOrder: UUID): QuantitiesPharmaProjection {
         return stockForecastingRepository.getQuantityPharma(pharmaId, storageOrder)
     }
 
@@ -102,7 +107,7 @@ class StockForecastingService(
         }
     }
 
-    fun getDistributedPharma(id: Long, storageOutId: Long): StockForecastingDistributedPharmaResponse {
+    fun getDistributedPharma(id: UUID, storageOutId: UUID): StockForecastingDistributedPharmaResponse {
         val rs = StockForecastingDistributedPharmaResponse()
         val stockForecast = getByIdDetail(id)
         modelMapper.map(stockForecast, rs)
@@ -154,7 +159,7 @@ class StockForecastingService(
         return rs
     }
 
-    fun getAllByDocRefId(forecastTotalId: Long, ids: MutableList<Long>): List<StockForecasting> {
+    fun getAllByDocRefId(forecastTotalId: UUID, ids: MutableList<UUID>): List<StockForecasting> {
         return stockForecastingRepository.findByDocRefAndIdNotInAndIsDeletedFalse(forecastTotalId, ids)
     }
 }

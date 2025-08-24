@@ -3,14 +3,15 @@ package vn.vietlife.paymentservice.business.payment.entity
 import jakarta.persistence.Entity
 import jakarta.persistence.Table
 import java.math.BigDecimal
+import java.util.*
 
 @Entity
-@Table(name = "hms_fee_cancel_detail")
+@Table(name = "fee_cancel_detail")
 class HmsFeeCancelDetail(
 
-    var cancelId: Long? = null,
+    var cancelId: UUID? = null,
     var cancelNo: String? = null,
-    var cancelItem: Long? = null,
+    var cancelItem: UUID? = null,
     var cancel: BigDecimal? = null,
 ) : HmsFee() {
 }

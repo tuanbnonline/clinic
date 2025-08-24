@@ -11,6 +11,7 @@ import vn.vietlife.adminservice.business.category.entity.Employee
 import vn.vietlife.adminservice.business.category.exception.EmployeeNotFoundException
 import vn.vietlife.adminservice.business.category.repository.EmployeeRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
+import java.util.*
 
 @Service
 class EmployeeService(
@@ -25,7 +26,7 @@ class EmployeeService(
         return repository.search(search, pageable)
     }
 
-    fun findByEmployeeId(employeeId: Long) = repository.findByEmployeeId(employeeId) ?: throw EmployeeNotFoundException(
+    fun findByEmployeeId(employeeId: UUID) = repository.findByEmployeeId(employeeId) ?: throw EmployeeNotFoundException(
         "employeeNotFound",
         "Employee not found"
     )

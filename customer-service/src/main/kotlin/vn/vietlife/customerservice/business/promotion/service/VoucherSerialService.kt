@@ -28,7 +28,7 @@ class VoucherSerialService(
         return repository.save(entity)
     }
 
-    fun saveWithVoucherId(entity: VoucherSerial, voucherId: Long): VoucherSerial {
+    fun saveWithVoucherId(entity: VoucherSerial, voucherId: UUID): VoucherSerial {
         return repository.save(entity.apply { this.voucherId = voucherId })
     }
 
@@ -42,9 +42,8 @@ class VoucherSerialService(
     }
 
     fun update(request: VoucherSerialFeignRequest): VoucherSerial {
-        val id = requireNotNull(request.id) { "ID không tồn tại" }
-        val voucherSerial = voucherSerialRepository.findById(id)
-            .orElseThrow { IllegalArgumentException("VoucherSerial with id $id not found") }
+        val serial = requireNotNull(request.serial) { "serial không tồn tại" }
+        val voucherSerial = voucherSerialRepository.findBySerial(serial)
 
         modelMapper.map(request, voucherSerial)
         voucherSerialRepository.save(voucherSerial)
@@ -74,7 +73,7 @@ class VoucherSerialService(
         return rs
     }
 
-    fun cancelSerialByVoucherId(voucherId: Long) {
+    fun cancelSerialByVoucherId(voucherId: UUID) {
         repository.findAllByVoucherIdAndUsed(voucherId, false).map {
             it.status = VoucherSerialStatus.CANCELED
             it

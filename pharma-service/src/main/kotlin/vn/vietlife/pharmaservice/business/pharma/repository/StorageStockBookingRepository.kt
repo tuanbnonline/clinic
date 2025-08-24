@@ -3,19 +3,21 @@ package vn.vietlife.pharmaservice.business.pharma.repository
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.pharmaservice.business.pharma.entity.StorageStockBooking
+import java.util.*
 
-interface StorageStockBookingRepository : JpaRepository<StorageStockBooking, Long> {
+interface StorageStockBookingRepository : JpaRepository<StorageStockBooking, UUID> {
 
-    fun findFirstByPharmaIdAndStorageId(pharmaId: Long, storageId: Long): StorageStockBooking?
+    fun findFirstByPharmaIdAndStorageId(pharmaId: UUID, storageId: UUID): StorageStockBooking?
 
     @Query(
         """
-        select ssb.bookingValue
+        select ssb
         from StorageStockBooking ssb
         where ssb.storageId = :storageId
         and ssb.pharmaId = :pharmaId
     """
     )
-    fun getBookingByPharmaIdAndStorageId(pharmaId: Long, storageId: Long): StorageStockBooking?
+    fun getBookingByPharmaIdAndStorageId(pharmaId: UUID, storageId: UUID): StorageStockBooking?
+    fun deleteByStorageIdAndPharmaId(storageId: UUID, pharmaId: UUID): StorageStockBooking?
 
 }

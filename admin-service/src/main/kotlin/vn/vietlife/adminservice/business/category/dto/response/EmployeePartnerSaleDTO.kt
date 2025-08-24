@@ -3,21 +3,22 @@ package vn.vietlife.adminservice.business.category.dto.response
 import vn.vietlife.adminservice.business.category.entity.EmployeePartnerSale
 import java.io.Serializable
 import java.time.LocalDate
+import java.util.*
 
 /**
  * DTO for {@link vn.vietlife.adminservice.business.category.entity.EmployeePartnerSale}
  */
 data class EmployeePartnerSaleDTO(
-    var id: Long? = null,
+    var id: UUID? = null,
     var description: String? = null,
     var isActive: Boolean? = true,
-    var partnerId: Long? = null,
+    var partnerId: UUID? = null,
     var partnerName: String? = null,
-    var employeeId: Long? = null,
+    var employeeId: UUID? = null,
     var employeeName: String? = null,
     var startDate: LocalDate? = null,
     var endDate: LocalDate? = null,
-    var facilityId: Long? = null,
+    var facilityId: UUID? = null,
     var facilityName: String? = null,
     var status: EmployeePartnerSale.Status? = null
 ) : Serializable {

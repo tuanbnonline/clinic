@@ -20,6 +20,7 @@ class VoucherDuplicatedException(code: String, message: String, data: Any? = nul
 class VoucherNotNewException(code: String, message: String, data: Any? = null) : VoucherException(code, message, data) {
     override fun getResponseCode(): ResponseCode = ResponseCode.CUSTOMER_FORBIDDEN
 }
+
 class VoucherNotValidException(code: String, message: String, data: Any? = null) :
     VoucherException(code, message, data) {
     override fun getResponseCode(): ResponseCode = ResponseCode.CUSTOMER_PRECONDITION_FAILED

@@ -10,9 +10,9 @@ import vn.vietlife.customerservice.business.promotion.dto.response.VoucherRespon
 import vn.vietlife.customerservice.business.promotion.entity.Voucher
 import java.util.*
 
-interface VoucherRepository : JpaRepository<Voucher, Long> {
+interface VoucherRepository : JpaRepository<Voucher, UUID> {
     fun findByIdAndIsActiveAndIsDeleted(
-        id: Long,
+        id: UUID,
         isActive: Boolean = true,
         isDeleted: Boolean = false
     ): Optional<Voucher>
@@ -49,7 +49,7 @@ interface VoucherRepository : JpaRepository<Voucher, Long> {
                 mc.code as code,
                 mc.name as name,
                 mc.id as id
-        from voucher mc
+        from hms.voucher mc
             left join system.sys_category voucherType on voucherType.id = mc.type and voucherType.is_active = true and voucherType.is_deleted = false
         where (coalesce(:#{#search.voucherCode},null) is null or lower(mc.code) like concat('%',lower(:#{#search.voucherCode}) ,'%'))
         and (coalesce(:#{#search.voucherName},null) is null or lower(mc.name) like concat('%',lower(:#{#search.voucherName}) ,'%'))

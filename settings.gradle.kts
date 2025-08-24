@@ -12,11 +12,13 @@ include("payment-service")          //8012 => 8854
 include("schedule-service")         //8087 => 8865
 include("file-service")             //8085 => 8876
 include("lis-service")
+include("report-service")
 include("gateway")
 include("auth-service")
 include("mobile-api-service")
 
 include("libraries:excel-util")
+include("libraries:word-util")
 include("libraries:utils")
 include("libraries:minio")
 include("libraries:core")

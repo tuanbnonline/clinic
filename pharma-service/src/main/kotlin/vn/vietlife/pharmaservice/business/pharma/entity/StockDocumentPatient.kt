@@ -1,28 +1,34 @@
 package vn.vietlife.pharmaservice.business.pharma.entity
 
 import jakarta.persistence.*
+import vn.vietlife.core.constant.Scope
+import jakarta.persistence.Entity
+import jakarta.persistence.GeneratedValue
+import jakarta.persistence.GenerationType
+import jakarta.persistence.Id
+import jakarta.persistence.Table
 import vn.vietlife.core.constant.pharma.StockDocumentStatus
-import vn.vietlife.pharmaservice.business.constant.Scope
 import vn.vietlife.utils.audit.BaseEntity
 import java.math.BigDecimal
+import java.util.*
 
 
 @Entity
 @Table(name = "pharma_stock_document_patient")
 class StockDocumentPatient(
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    var id: Long? = null,
+    @GeneratedValue(strategy = GenerationType.UUID)
+    var id: UUID? = null,
     var scope: Scope? = null,
-    var psdDetailId: Long? = null,
-    var pharmaId: Long? = null,
+    var psdDetailId: UUID? = null,
+    var pharmaId: UUID? = null,
     var batchNumber: String? = null,
     var registerNumber: String? = null,
     var importNumber: String? = null,
-    var unitId: Long? = null,
+    var unitId: UUID? = null,
     var requestQuantity: Long? = null,
     var quantity: Double? = null,
-    var priceTypeId: Long? = null,
+    var priceTypeId: UUID? = null,
     var priceSell: BigDecimal? = null,
     var pricePurchase: BigDecimal? = null,
     var priceBase: BigDecimal? = null,
@@ -33,24 +39,24 @@ class StockDocumentPatient(
     var vatValue: BigDecimal? = null,
     var discountRate: Double? = null,
     var discountValue: BigDecimal? = null,
-    var reasonDiscount: Long? = null,
+    var reasonDiscount: UUID? = null,
     var totalPayment: BigDecimal? = null,
-    var dosageFrequencyId: Long? = null,
+    var dosageFrequencyId: UUID? = null,
     var qtyPerDosage: Double? = null,
-    var unitUse: Long? = null,
+    var unitUse: UUID? = null,
     var duringDay: Long? = null,
     var totalQty: Double? = null,
-    var routeId: Long? = null,
+    var routeId: UUID? = null,
     var guideUserText: String? = null,
     var note: String? = null,
-    var patientId: Long? = null,
-    var medicalRecordId: Long? = null,
-    var registerId: Long? = null,
-    var examId: Long? = null,
-    var prescriptionId: Long? = null,
-    var doctorId: Long? = null,
-    var deptId: Long? = null,
-    var paymentStatus: Long? = null,
+    var patientId: UUID? = null,
+    var medicalRecordId: UUID? = null,
+    var registerId: UUID? = null,
+    var examId: UUID? = null,
+    var prescriptionId: UUID? = null,
+    var doctorId: UUID? = null,
+    var deptId: UUID? = null,
+    var paymentStatus: UUID? = null,
     var amountPaid: BigDecimal? = null,
     var statusDocument: StockDocumentStatus? = null,
     var description: String? = null,

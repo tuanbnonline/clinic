@@ -3,18 +3,19 @@ package vn.vietlife.adminservice.business.category.dto.request
 import org.jetbrains.annotations.NotNull
 import org.springframework.web.multipart.MultipartFile
 import java.time.LocalDate
+import java.util.*
 
 data class ServicePriceRequestDTO(
     var docNum: String? = null,
     @field:NotNull
     var date: LocalDate,
     @field:NotNull
-    var siteId: Long,
+    var siteId: UUID,
     @field:NotNull
-    var priceType: Long,
+    var priceType: UUID,
     var description: String? = null,
     var attachment: MultipartFile? = null,
     @field:NotNull
-    var state: Long,
+    var state: UUID,
 ) {
 }

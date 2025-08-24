@@ -5,29 +5,30 @@ import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.util.*
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 interface StockDocumentProjection {
-    fun getId(): Long?
+    fun getId(): UUID?
     fun getCode(): String?
     fun getNum(): String?
     fun getDate(): LocalDate?
     fun getType(): Short?
-    fun getPurposeId(): Long?
+    fun getPurposeId(): UUID?
     fun getPurposeName(): String?
-    fun getPharmaTypeId(): Long?
+    fun getPharmaTypeId(): UUID?
     fun getPharmaTypeName(): String?
-    fun getStorageOutId(): Long?
+    fun getStorageOutId(): UUID?
     fun getStorageOutName(): String?
-    fun getDeliveryPersonId(): Long?
+    fun getDeliveryPersonId(): UUID?
     fun getDeliveryPerson(): String?
-    fun getStorageInId(): Long?
+    fun getStorageInId(): UUID?
     fun getStorageInName(): String?
-    fun getGoodsReceiverId(): Long?
+    fun getGoodsReceiverId(): UUID?
     fun getGoodsReceiver(): String?
-    fun getCheckerId(): Long?
+    fun getCheckerId(): UUID?
     fun getCheckerName(): String?
-    fun getApproverId(): Long?
+    fun getApproverId(): UUID?
     fun getApproverName(): String?
     fun getSeries(): String?
     fun getInvoiceNum(): String?
@@ -39,28 +40,28 @@ interface StockDocumentProjection {
     fun getOtherTaxValue(): BigDecimal?
     fun getDiscountRate(): Double?
     fun getDiscountValue(): BigDecimal?
-    fun getCurrencyId(): Long?
+    fun getCurrencyId(): UUID?
     fun getPrimaryStockDocument(): String?
     fun getPrimaryStockDocumentDate(): LocalDate?
-    fun getSupplierId(): Long?
+    fun getSupplierId(): UUID?
     fun getSupplierName(): String?
-    fun getPaymentMethodId(): Long?
-    fun getPharmaResourceId(): Long?
-    fun getPatientId(): Long?
-    fun getRegisterId(): Long?
-    fun getMedicalReportId(): Long?
+    fun getPaymentMethodId(): UUID?
+    fun getPharmaResourceId(): UUID?
+    fun getPatientId(): UUID?
+    fun getRegisterId(): UUID?
+    fun getMedicalReportId(): UUID?
     fun getTextDescription(): String?
-    fun getCustomerId(): Long?
+    fun getCustomerId(): UUID?
     fun getCustomerName(): String?
     fun getCustomerPhone(): String?
-    fun getCustomerGender(): Long?
+    fun getCustomerGender(): UUID?
     fun getCustomerDob(): LocalDate?
-    fun getCustomerAddId(): Long?
+    fun getCustomerAddId(): UUID?
     fun getCustomerAddText(): String?
     fun getCustomerFulladd(): String?
     fun getStatus(): StockDocumentStatus?
     fun getIsReceived(): Boolean?
-    fun getStockDocumentRef(): Long?
+    fun getStockDocumentRef(): UUID?
     fun getNote(): String?
     fun getStockOutRequests(): Boolean?
     fun getStockOutForecasts(): Boolean?
@@ -74,4 +75,5 @@ interface StockDocumentProjection {
     fun getTotalPriceCost(): BigDecimal?
     fun getTotalCostValue(): BigDecimal?
     fun getTotalPayment(): BigDecimal?
+    fun getPatientCode(): String?
 }

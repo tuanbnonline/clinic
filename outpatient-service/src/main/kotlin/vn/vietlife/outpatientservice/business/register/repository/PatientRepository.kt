@@ -8,25 +8,30 @@ import vn.vietlife.outpatientservice.business.register.dto.request.PatientSearch
 import vn.vietlife.outpatientservice.business.register.dto.response.CustomerProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.CustomerResponse
 import vn.vietlife.outpatientservice.business.register.dto.response.PatientCategoryResponse
+import vn.vietlife.outpatientservice.business.register.dto.response.projection.PatientEntityProjection
 import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
+import java.util.*
 
-interface PatientRepository : JpaRepository<PatientEntity, Long> {
+interface PatientRepository : JpaRepository<PatientEntity, UUID> {
 
 
     @Query(
         """
-        select p 
-        from PatientEntity p
-        where (coalesce(:#{#search.pid},null) is null or p.code ilike concat('%',:#{#search.pid},'%'))
-        and (coalesce(:#{#search.fullName},null) is null or p.fullName ilike concat('%',:#{#search.fullName},'%'))
-        and (coalesce(:#{#search.dateOfBirth},null) is null or p.dateOfBirth = :#{#search.dateOfBirth} )
-        and (coalesce(:#{#search.phoneNumber},null) is null or p.phoneNumber ilike concat('%',:#{#search.phoneNumber},'%'))
+        select p.*,
+                gender.name as genderName
+        from hms.patient p
+            left join system.sys_category gender on p.gender = gender.id and gender.is_deleted = false and gender.is_active = true
+        where (coalesce(:#{#search.pid},null) is null or p.code ilike concat('%',lower(:#{#search.pid}),'%'))
+        and (coalesce(:#{#search.fullName},null) is null or p.full_name ilike concat('%',lower(:#{#search.fullName}),'%'))
+        and (coalesce(:#{#search.dateOfBirth},null) is null or p.date_of_birth = :#{#search.dateOfBirth} )
+        and (coalesce(:#{#search.phoneNumber},null) is null or p.phone_number ilike concat('%',lower(:#{#search.phoneNumber}),'%'))
         and (coalesce(:#{#search.gender},null) is null or p.gender = :#{#search.gender})
-        and (coalesce(:#{#search.idNum},null) is null or p.idNum = :#{#search.idNum})
-        and p.isActive = true and p.isDeleted = false
-    """
+        and (coalesce(:#{#search.idNum},null) is null or p.id_num = :#{#search.idNum})
+        and p.is_active = true and p.is_deleted = false
+    """,
+        nativeQuery = true
     )
-    fun search(search: PatientSearchRequestDTO, pageable: Pageable): Page<PatientEntity>
+    fun search(search: PatientSearchRequestDTO, pageable: Pageable): Page<PatientEntityProjection>
 
     @Query(
         """
@@ -47,7 +52,7 @@ interface PatientRepository : JpaRepository<PatientEntity, Long> {
         and p.isActive = true and p.isDeleted = false
     """
     )
-    fun findCustomerByIdDetail(id: Long): CustomerResponse?
+    fun findCustomerByIdDetail(id: UUID): CustomerResponse?
 
 
     @Query(
@@ -74,7 +79,7 @@ interface PatientRepository : JpaRepository<PatientEntity, Long> {
                p.career_id           as careerId,
                p.work_place_address  as workPlaceAddress,
                p.created_at  as created_at
-        from his_patient p
+        from hms.patient p
                  left join system.sys_category site on p.site = site.id and site.is_deleted = false and site.is_active = true
                  left join system.sys_category gender
                            on p.gender = gender.id and gender.is_deleted = false and gender.is_active = true
@@ -102,7 +107,7 @@ interface PatientRepository : JpaRepository<PatientEntity, Long> {
             career.name as careerName,
             idDocType.name as idDocTypeName,
             idDocType.code as idDocTypeCode
-        from his_patient p
+        from hms.patient p
             left join system.sys_category gender on p.gender = gender.id and gender.is_deleted = false and gender.is_active = true
             left join system.sys_category national on p.national_id = national.id and national.is_deleted = false and national.is_active = true
             left join system.sys_category ethnic on p.ethnic_id = ethnic.id and ethnic.is_deleted = false and ethnic.is_active = true
@@ -112,7 +117,7 @@ interface PatientRepository : JpaRepository<PatientEntity, Long> {
         where p.id = :id
     """, nativeQuery = true
     )
-    fun findByIdGeneral(id: Long): CustomerProjection
+    fun findByIdGeneral(id: UUID): CustomerProjection
 
 
 }

@@ -5,8 +5,9 @@ import org.springframework.data.jpa.repository.Query
 import vn.vietlife.customerservice.business.promotion.dto.request.VoucherPublishRequest
 import vn.vietlife.customerservice.business.promotion.dto.response.VoucherPublishProjection
 import vn.vietlife.customerservice.business.promotion.entity.VoucherPublish
+import java.util.*
 
-interface VoucherPublishRepository : JpaRepository<VoucherPublish, Long> {
+interface VoucherPublishRepository : JpaRepository<VoucherPublish, UUID> {
     @Query(
         """
         select coalesce(max(vp.version),0) 
@@ -19,9 +20,9 @@ interface VoucherPublishRepository : JpaRepository<VoucherPublish, Long> {
     @Query(
         """
         select vp.*
-        from voucher_publish vp
+        from hms.voucher_publish vp
         where vp.voucher_id = :voucherId
     """, nativeQuery = true
     )
-    fun findAllByVoucherId(voucherId: Long): MutableList<VoucherPublishProjection>
+    fun findAllByVoucherId(voucherId: UUID): MutableList<VoucherPublishProjection>
 }

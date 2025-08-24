@@ -1,8 +1,10 @@
 package vn.vietlife.customerservice.business.pricePolicy.dto.request
 
+import java.util.*
+
 data class SearchPricePolicyRequest(
     val keyword: String? = null,
     val isOverdue: Boolean = false,
-    val registerTypeId: Long? = null,
+    val registerTypeId: UUID? = null,
 ) {
 }

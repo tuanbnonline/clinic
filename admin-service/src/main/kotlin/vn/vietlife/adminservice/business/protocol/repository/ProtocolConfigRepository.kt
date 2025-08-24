@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.Query
 import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.repository.ICategoryRepository
 import vn.vietlife.adminservice.business.protocol.entity.ProtocolConfig
+import java.util.*
 
 interface ProtocolConfigRepository : ICategoryRepository<ProtocolConfig> {
     @Query(
@@ -15,5 +16,5 @@ interface ProtocolConfigRepository : ICategoryRepository<ProtocolConfig> {
     )
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<ProtocolConfig>
 
-    fun findByProtocolIdAndIsActiveTrueAndIsDeletedFalseOrderByOrderNum(protocolId: Long): List<ProtocolConfig>
+    fun findByProtocolIdAndIsActiveTrueAndIsDeletedFalseOrderByOrderNum(protocolId: UUID): List<ProtocolConfig>
 }

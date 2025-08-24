@@ -6,23 +6,24 @@ import vn.vietlife.utils.validator.commons.dateTimeRange.DateFromBeforeDateToCon
 import vn.vietlife.utils.validator.commons.dateTimeRange.IDateFromDateToConstraint
 import java.math.BigDecimal
 import java.time.LocalDateTime
+import java.util.*
 
 @DateFromBeforeDateToConstraint
 data class PromotionProgramRequestDTO(
     //Để kiểm tra xem đây là tạo mới hay chỉnh sửa để validate ngày cho đúng
-    var id: Long? = null,
-    var typeId: Long? = null,
+    var id: UUID? = null,
+    var typeId: UUID? = null,
     @field:NotBlank
     var code: String,
     var name: String? = null,
     @field:NotNull
-    var siteId: Long? = null,
+    var siteId: UUID? = null,
     var effectiveDate: LocalDateTime? = null,
     var expireDate: LocalDateTime? = null,
     var maxUsage: Long? = null,
     var onlyVoucher: Boolean? = null,
     var onlyMembershipcard: Boolean? = null,
-    var employeeId: Long? = null,
+    var employeeId: UUID? = null,
     var budget: BigDecimal? = null,
     var description: String? = null,
     @field:NotNull

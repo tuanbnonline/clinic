@@ -1,0 +1,40 @@
+package vn.vietlife.paymentservice.business.payment.service
+
+import org.slf4j.LoggerFactory
+import org.springframework.stereotype.Service
+import vn.vietlife.paymentservice.business.payment.entity.Fee
+import vn.vietlife.paymentservice.business.payment.entity.HmsFeeDiscount
+import vn.vietlife.paymentservice.business.payment.entity.MembershipHistory
+import vn.vietlife.paymentservice.business.payment.repository.MembershipHistoryRepository
+import java.time.LocalDate
+
+@Service
+class MembershipHistoryService(
+    private val repo: MembershipHistoryRepository,
+) {
+    val logger = LoggerFactory.getLogger(this::class.java)
+
+    fun insertMembershipHistory(
+        discountItem: HmsFeeDiscount, fee: Fee
+    ): MembershipHistory {
+        try {
+            val membershipHistory = MembershipHistory().apply {
+                membershipCardId = discountItem.discountRef
+                patientId = discountItem.patientId
+                registerId = discountItem.registerId
+                paymentId = fee.id
+                total = fee.feePaymentTotal
+                payment = fee.feePayment
+                discount = fee.feeDiscount
+                point = null
+                level = null
+                date = LocalDate.now()
+            }
+            return repo.save(membershipHistory)
+        } catch (e: Exception) {
+            logger.error("Error inserting membership_history after payment", e)
+            throw e
+        }
+
+    }
+}

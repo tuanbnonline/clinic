@@ -1,19 +1,20 @@
 package vn.vietlife.paymentservice.business.payment.dto.request
 
 import java.time.LocalDate
+import java.util.*
 
 data class RegisterCompletePaymentSearchModel(
     val specialty: String?,
     val vnInsNum: String?,
-    val gender: Long?,
+    val gender: UUID?,
     val registerCode: String?,
     val customerName: String?,
     val dateOfBirth: LocalDate? = null,
     val paymentFromDate: String?,
     val paymentToDate: String?,
-    val requestType: Long?,
+    val requestType: UUID?,
     val customerType: String?,
-    val feeEmp: Long?,
+    val feeEmp: UUID?,
     val medicalStatus: String?,
     val treatmentDirection: String?,
 ) {

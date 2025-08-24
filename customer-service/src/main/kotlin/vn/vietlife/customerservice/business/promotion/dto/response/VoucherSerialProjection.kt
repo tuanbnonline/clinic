@@ -1,17 +1,18 @@
 package vn.vietlife.customerservice.business.promotion.dto.response
 
 import java.time.LocalDateTime
+import java.util.*
 
 interface VoucherSerialProjection {
-    fun getId(): Long?
-    fun getVoucherId(): Long?
-    fun getVoucherPublishId(): Long?
+    fun getId(): UUID?
+    fun getVoucherId(): UUID?
+    fun getVoucherPublishId(): UUID?
     fun getSerial(): String?
     fun getUsed(): Boolean?
-    fun getCustomerId(): Long?
+    fun getCustomerId(): UUID?
     fun getCustomerCode(): String?
     fun getCustomerPhoneNumber(): String?
-    fun getRefDoc(): Long?
+    fun getRefDoc(): UUID?
     fun getDate(): LocalDateTime?
     fun getDocNum(): String?
     fun getIssuedDate(): LocalDateTime?

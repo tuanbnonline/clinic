@@ -6,40 +6,31 @@ import vn.vietlife.customerservice.business.promotion.entity.MembershipSerialSta
 import java.io.Serializable
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.util.*
 
 /**
  * DTO for {@link vn.vietlife.customerservice.business.promotion.entity.MembershipSerial}
  */
 data class MembershipSerialResponse(
-    var createdAt: LocalDateTime? = null,
-    var createdBy: Long? = null,
-    var lastUpdatedAt: LocalDateTime? = null,
-    var lastUpdatedBy: Long? = null,
-    var id: Long? = null,
-    var cardTypeId: Long? = null,
+    var id: UUID? = null,
+    var cardTypeId: UUID? = null,
     var serial: String? = null,
-    var customerId: Long? = null,
+    var customerId: UUID? = null,
     var issueDate: LocalDate? = null,
     var expireDate: LocalDate? = null,
     var status: MembershipSerialStatus? = null,
-    var isDeleted: Boolean? = false,
     var docNum: String? = null,
     var issuedDate: LocalDateTime? = null,
 
     var version: Int? = null,
 ) : Serializable {
     constructor(serial: MembershipSerial, card: MembershipCard) : this(
-        createdAt = serial.createdAt,
-        createdBy = serial.createdBy,
-        lastUpdatedAt = serial.lastUpdatedAt,
-        lastUpdatedBy = serial.lastUpdatedBy,
         id = serial.id,
         cardTypeId = serial.membershipPublishId,
         serial = serial.serial,
         customerId = serial.customerId,
         issueDate = serial.issueDate,
         expireDate = serial.expireDate,
-        status = serial.status,
-        isDeleted = serial.isDeleted,
+        status = serial.status
     )
 }

@@ -5,14 +5,15 @@ import org.jetbrains.annotations.NotNull
 import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 import java.time.LocalDate
+import java.util.*
 
 data class StockIssueRequest(
     var date: LocalDate? = LocalDate.now(),
 //    var time: LocalTime? = null,
-    var purposeId: Long? = null,
-    var storageOutId: Long? = null,
-    var storageInId: Long? = null,
-    var pharmaTypeId: Long? = null,
+    var purposeId: UUID? = null,
+    var storageOutId: UUID? = null,
+    var storageInId: UUID? = null,
+    var pharmaTypeId: UUID? = null,
     var status: StockDocumentStatus? = StockDocumentStatus.DRAFT,
 //    var approveTime: LocalTime? = null,
     var note: String? = null,
@@ -34,10 +35,10 @@ data class StockIssueRequest(
 }
 
 data class StockIssueDetailRequest(
-    var id: Long? = null,
+    var id: UUID? = null,
     @field:NotNull
-    var pharmaId: Long? = null,
-    var unitId: Long? = null,
+    var pharmaId: UUID? = null,
+    var unitId: UUID? = null,
     @field:Min(0)
     var requestQuantity: Int? = null,
     @field:Min(0)

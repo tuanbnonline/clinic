@@ -6,19 +6,20 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.core.config.I18n
-import vn.vietlife.core.constant.FileObjectType
 import vn.vietlife.core.constant.StorageType
 import vn.vietlife.outpatientservice.business.register.dto.request.PatientSearchRequestDTO
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
+import vn.vietlife.outpatientservice.business.register.dto.response.projection.PatientEntityProjection
 import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
 import vn.vietlife.outpatientservice.business.register.exception.PatientNotFoundException
 import vn.vietlife.outpatientservice.business.register.repository.PatientRepository
 import vn.vietlife.utils.feign.AdminClient
 import vn.vietlife.utils.feign.FileClient
-import vn.vietlife.utils.feign.dto.request.FileUploadRequest
 import vn.vietlife.utils.string.StringFormat
+import vn.vietlife.utils.string.toUuidOrNull
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import java.util.*
 
 @Service
 @Transactional
@@ -37,11 +38,11 @@ class PatientService(
         }
         patientRepository.save(patientEntity)
         //Upload avatar
-        if (dto.primary.avatar != null) {
+        if (dto.administrativeInfo.avatar != null) {
             fileService.uploadAndSave(
                 objectId = patientEntity.id!!,
                 objectType = "AVATAR",
-                file = dto.primary.avatar!!,
+                file = dto.administrativeInfo.avatar!!,
                 channel = patientEntity.code!!,
                 storageType = StorageType.LOCAL
             )
@@ -49,7 +50,7 @@ class PatientService(
         return patientEntity
     }
 
-    fun updatePatient(id: Long, dto: RegisterRequest): PatientEntity {
+    fun updatePatient(id: UUID, dto: RegisterRequest): PatientEntity {
         val oldPatient = findById(id)
         val patientEntity = PatientEntity(dto).apply {
             this.id = id
@@ -73,7 +74,7 @@ class PatientService(
         })
     }
 
-    fun findById(id: Long): PatientEntity {
+    fun findById(id: UUID): PatientEntity {
         return patientRepository.findById(id)
             .orElseThrow {
                 PatientNotFoundException(
@@ -93,7 +94,7 @@ class PatientService(
         return "$year.$siteCode.$current"
     }
 
-    fun search(search: PatientSearchRequestDTO, pageable: Pageable): Page<PatientEntity> {
+    fun search(search: PatientSearchRequestDTO, pageable: Pageable): Page<PatientEntityProjection> {
         return patientRepository.search(search, pageable)
     }
 
@@ -104,10 +105,10 @@ class PatientService(
         return patientEntity.apply {
             if (patientEntity.addressId != null) {
                 val division = adminClient.getAdministrativeDivisionsById(patientEntity.addressId!!).data
-                val divisionArr = division!!.path!!.split("/").map { it.toLong() }
-                provinceId = divisionArr.getOrNull(0)
-                districtId = divisionArr.getOrNull(1)
-                wardId = divisionArr.getOrNull(2)
+                val divisionArr = division!!.path!!.split("/").map { it }
+                provinceId = divisionArr.getOrNull(0)?.toUuidOrNull()
+                districtId = divisionArr.getOrNull(1)?.toUuidOrNull()
+                wardId = divisionArr.getOrNull(2)?.toUuidOrNull()
                 fullAddress = listOf(patientEntity.address, division.fullName).joinToString(", ")
             }
         }

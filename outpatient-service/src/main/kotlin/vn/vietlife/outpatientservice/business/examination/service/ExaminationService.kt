@@ -2,6 +2,7 @@ package vn.vietlife.outpatientservice.business.examination.service
 
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.outpatientservice.business.examination.dto.ServiceGroupTypePayload
 import vn.vietlife.outpatientservice.business.examination.dto.request.AdditionalSpecialtyRequest
 import vn.vietlife.outpatientservice.business.examination.entity.ExamEntity
@@ -17,6 +18,7 @@ import vn.vietlife.outpatientservice.business.register.service.RegisterOrderServ
 import vn.vietlife.outpatientservice.business.register.service.RegisterServiceService
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.util.*
 
 @Service
 class ExaminationService(
@@ -26,12 +28,12 @@ class ExaminationService(
     private val registerOrderService: RegisterOrderService,
     private val registerServiceService: RegisterServiceService
 ) {
-    fun getPrescriptionHistories(patientId: Long) = examPrescriptionRepository.getMedicinePrescriptionHistory(patientId)
+    fun getPrescriptionHistories(patientId: UUID) = examPrescriptionRepository.getMedicinePrescriptionHistory(patientId)
 
     @Transactional
     fun saveAdditionalSpecialties(
-        regId: Long,
-        examId: Long,
+        regId: UUID,
+        examId: UUID,
         additionalSpecialties: List<AdditionalSpecialtyRequest>
     ): List<ExamEntity> {
         val register = registerRepository.findById(regId).orElseThrow {
@@ -102,9 +104,9 @@ class ExaminationService(
                     patientId = register.patientId!!
                     registerId = register.id!!
                     regNum = register.code!!
-                    typePriceId = register.registerType!!
+                    priceTypeId = register.registerType!!
                     quantity = 1
-                    status = RegisterServiceEntity.RegisterServiceStatus.PENDING_PAYMENT
+                    status = RegisterServiceStatus.PENDING_PAYMENT
                     registerOrderId = registerOrders.find { order -> it.serviceGroupId == order.serviceGroupId }?.id
 
                     //TODO: get user logged in

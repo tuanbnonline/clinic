@@ -3,13 +3,26 @@ package vn.vietlife.utils.feign
 import org.springframework.cloud.openfeign.FeignClient
 import org.springframework.cloud.openfeign.SpringQueryMap
 import org.springframework.data.domain.Pageable
-import org.springframework.web.bind.annotation.*
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestParam
 import vn.vietlife.utils.feign.dto.request.CategorySearchModel
 import vn.vietlife.utils.feign.dto.request.CommonSearchModel
-import vn.vietlife.utils.feign.dto.response.*
+import vn.vietlife.utils.feign.dto.response.AdministrativeDivisionResponse
+import vn.vietlife.utils.feign.dto.response.CategoryFeignResponseDTO
+import vn.vietlife.utils.feign.dto.response.EmployeeResponseDTO
+import vn.vietlife.utils.feign.dto.response.PharmaPriceRateFeignResponse
+import vn.vietlife.utils.feign.dto.response.ServiceComboDetailFeignResponse
+import vn.vietlife.utils.feign.dto.response.ServiceFeignResponse
+import vn.vietlife.utils.feign.dto.response.ServiceGroupResponse
+import vn.vietlife.utils.feign.dto.response.ServiceParameterFeignResponse
+import vn.vietlife.utils.feign.dto.response.UserSiteMenuFeignResponse
 import vn.vietlife.utils.payload.FeignResponse
 import vn.vietlife.utils.payload.FeignResponsePage
 import java.math.BigDecimal
+import java.util.*
 
 @FeignClient(name = "admin-service")
 interface AdminClient {
@@ -27,77 +40,80 @@ interface AdminClient {
     ): FeignResponsePage<CategoryFeignResponseDTO>
 
     @GetMapping("api/v1/administrative-division/{id}")
-    fun getAdministrativeDivisionsById(@PathVariable id: Long): FeignResponse<AdministrativeDivisionResponse>
+    fun getAdministrativeDivisionsById(@PathVariable id: UUID): FeignResponse<AdministrativeDivisionResponse>
 
     @GetMapping("/api/v1/service-combo/{serviceComboId}/details")
-    fun getServiceComboDetailByComboId(@PathVariable serviceComboId: Long): FeignResponse<List<ServiceComboDetailFeignResponse>>
+    fun getServiceComboDetailByComboId(@PathVariable serviceComboId: UUID): FeignResponse<List<ServiceComboDetailFeignResponse>>
 
     @PostMapping("/api/v1/survey-responses/{surveyResponseId}/examination")
     fun saveExamSurveyResponse(
-        @PathVariable surveyResponseId: Long,
-        @RequestBody data: Map<String, Long>
+        @PathVariable surveyResponseId: UUID,
+        @RequestBody data: Map<String, UUID>
     ): FeignResponse<Nothing>
 
     @PostMapping("/api/v1/survey-responses/{surveyResponseId}/answers")
     fun saveSurveyResponseAnswers(
-        @PathVariable surveyResponseId: Long,
+        @PathVariable surveyResponseId: UUID,
         @RequestBody data: List<Map<String, Any?>>
     ): FeignResponse<Nothing>
 
     @GetMapping("/api/v1/survey-responses/register-exam-patient")
     fun getSurveyByRegisterExamPatient(
-        @RequestParam registerId: Long,
-        @RequestParam examId: Long,
-        @RequestParam patientId: Long
+        @RequestParam registerId: UUID,
+        @RequestParam examId: UUID,
+        @RequestParam patientId: UUID
     ): FeignResponse<Map<String, Any?>>
 
     @GetMapping("/api/v1/services/{id}")
     fun getServiceById(
-        @PathVariable id: Long
+        @PathVariable id: UUID
     ): FeignResponse<ServiceFeignResponse>
 
     @GetMapping("/api/v1/services/{id}/details")
     fun getServiceByIdDetail(
-        @PathVariable id: Long
+        @PathVariable id: UUID
     ): FeignResponse<ServiceFeignResponse>
 
     @GetMapping("/api/v1/services/details")
     fun getAllServiceDetailByIdIn(
-        @RequestParam ids: List<Long>
+        @RequestParam ids: List<UUID>
     ): FeignResponse<List<ServiceFeignResponse>>
 
     @GetMapping("/api/v1/service-parameters/search")
     fun getAllServiceParameterByServiceIdIn(
-        @RequestParam serviceIds: List<Long>
+        @RequestParam serviceIds: List<UUID>
     ): FeignResponse<List<ServiceParameterFeignResponse>>
 
     @GetMapping("/api/v1/service-groups/{serviceGroupId}")
-    fun getServiceGroupById(@PathVariable serviceGroupId: Long): FeignResponse<ServiceGroupResponse>
+    fun getServiceGroupById(@PathVariable serviceGroupId: UUID): FeignResponse<ServiceGroupResponse>
 
     @GetMapping("/api/v1/service-groups/search")
-    fun searchServiceGroup(@RequestParam id: Set<Long>): FeignResponsePage<ServiceGroupResponse>
+    fun searchServiceGroup(@RequestParam id: Set<UUID>): FeignResponsePage<ServiceGroupResponse>
 
     @GetMapping("/api/v1/users/{userId}/site-menus/{siteId}")
     fun getUserMenu(
-        @PathVariable userId: Long,
-        @PathVariable siteId: Long
+        @PathVariable userId: UUID,
+        @PathVariable siteId: UUID
     ): FeignResponse<UserSiteMenuFeignResponse>
 
     @GetMapping("api/v1/pharma-price-rate/by-type-and-group")
     fun getPharmaPriceRateByTypeIdAndGroupId(
-        @RequestParam typeId: Long,
-        @RequestParam groupId: Long?,
+        @RequestParam typeId: UUID,
+        @RequestParam groupId: UUID?,
     ): FeignResponse<PharmaPriceRateFeignResponse>
 
     @GetMapping("api/v1/pharma-price-rate/by-pharma-and-price")
     fun getPharmaPriceRateByPharma(
-        @RequestParam pharmaId: Long,
+        @RequestParam pharmaId: UUID,
         @RequestParam price: BigDecimal?,
     ): FeignResponse<PharmaPriceRateFeignResponse>
 
     @GetMapping("/api/v1/employees/{employeeId}")
-    fun getEmployeeById(@PathVariable employeeId: Long): FeignResponse<EmployeeResponseDTO>
+    fun getEmployeeById(@PathVariable employeeId: UUID): FeignResponse<EmployeeResponseDTO>
 
     @GetMapping("/api/v1/common/category/{categoryName}/{id}")
-    fun getCategoryById(@PathVariable categoryName: String, @PathVariable id: Long): FeignResponse<CategoryFeignResponseDTO>
+    fun getCategoryById(
+        @PathVariable categoryName: String,
+        @PathVariable id: UUID
+    ): FeignResponse<CategoryFeignResponseDTO>
 }

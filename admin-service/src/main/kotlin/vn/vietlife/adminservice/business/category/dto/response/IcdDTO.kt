@@ -2,40 +2,30 @@ package vn.vietlife.adminservice.business.category.dto.response
 
 import vn.vietlife.adminservice.business.category.entity.Icd
 import java.io.Serializable
-import java.time.LocalDateTime
+import java.util.*
 
 /**
  * DTO for {@link vn.vietlife.adminservice.business.category.entity.Icd}
  */
 data class IcdDTO(
-    var createdAt: LocalDateTime? = null,
-    var createdBy: Long? = null,
-    var lastUpdatedAt: LocalDateTime? = null,
-    var lastUpdatedBy: Long? = null,
-    var id: Long? = null,
+    var id: UUID? = null,
     var code: String? = null,
     var name: String? = null,
     var description: String? = null,
     var isActive: Boolean? = true,
-    var isDeleted: Boolean? = false,
     var orderNum: Int? = 0,
-    var icdGroupId: Long? = null,
+    var icdGroupId: UUID? = null,
     var icdGroupCode: String? = null,
     var icdGroupName: String? = null,
     var nameEn: String? = null,
-    var parentId: Long? = null,
+    var parentId: UUID? = null,
 ) : Serializable {
     constructor(c: Icd, icdGroupName: String?, icdGroupCode: String?) : this(
-        createdAt = c.createdAt,
-        createdBy = c.createdBy,
-        lastUpdatedAt = c.lastUpdatedAt,
-        lastUpdatedBy = c.lastUpdatedBy,
         id = c.id,
         code = c.code,
         name = c.name,
         description = c.description,
         isActive = c.isActive,
-        isDeleted = c.isDeleted,
         orderNum = c.orderNum,
         icdGroupId = c.icdGroupId,
         icdGroupCode = icdGroupCode,

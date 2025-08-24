@@ -8,6 +8,7 @@ import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.entity.Guideline
 import vn.vietlife.adminservice.business.category.repository.GuidelineRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
+import java.util.*
 
 @Service
 class GuidelineService(
@@ -20,6 +21,6 @@ class GuidelineService(
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable) =
         repository.searchCommon(searchModel, pageable)
 
-    fun findByProtocol(protocolId: Long) =
+    fun findByProtocol(protocolId: UUID) =
         repository.findByProtocolIdAndIsActiveTrueAndIsDeletedFalseOrderByOrderNum(protocolId)
 }

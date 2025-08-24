@@ -2,14 +2,15 @@ package vn.vietlife.outpatientservice.business.register.dto.response
 
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.util.*
 
 interface IOutpatientVisit {
-    val registerId: Long?
+    val registerId: UUID?
     val registerCode: String?
-    val patientId: Long?
+    val patientId: UUID?
     val pid: String?
     val fullName: String?
-    val genderId: Long?
+    val genderId: UUID?
     val genderName: String?
     val phoneNumber: String?
     val address: String?
@@ -17,16 +18,16 @@ interface IOutpatientVisit {
     val yearOfBirth: Int?
     val citizenId: String?
     val priority: Boolean?
-    val priorityId: Long?
+    val priorityId: UUID?
     val priorityName: String?
     val diagnosis: String?
-    val treatmentPlanId: Long?
+    val treatmentPlanId: UUID?
     val treatmentPlanName: String?
     val examinationStatus: Int?
-    val serviceId: Long?
+    val serviceId: UUID?
     val serviceName: String?
-    val doctorId: Long?
+    val doctorId: UUID?
     val doctorName: String?
     val createdAt: LocalDateTime?
-    val registerType: Long?
+    val registerType: UUID?
 }

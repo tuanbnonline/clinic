@@ -5,26 +5,32 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.domain.Sort
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
+import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchBatchOrdered
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchBatchesWithRemainDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchPharmaWithRemainDTO
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stockExpirationWarning.SearchStockExpirationWarning
+import vn.vietlife.pharmaservice.business.pharma.dto.request.storageStockQuantity.SearchStorageStockQuantity
 import vn.vietlife.pharmaservice.business.pharma.dto.response.StorageStockQuantityDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.BatchStorageProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.PharmaStorageStockRemainProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.PharmaTypeStorageProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockExpirationWarningProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StorageStockQuantityProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StorageStockQuantitySummary
 import vn.vietlife.pharmaservice.business.pharma.entity.StorageStockQuantity
+import java.util.*
 
-interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, Long> {
+interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, UUID> {
 
     @Query(
         """
         with sumQuantity as (select ssq.pharma_id, sum(ssq.quantity) as quantity
-                     from storage_stock_quantity ssq
+                     from hms.storage_stock_quantity ssq
                      where (coalesce(:#{#search.storageId}, null) is null or :#{#search.storageId} = ssq.storage_id)
                      and (coalesce(:#{#search.pharmaId}, null) is null or :#{#search.pharmaId} = ssq.pharma_id)
                      group by ssq.pharma_id),
              sumBooking as (select ssb.pharma_id, sum(ssb.booking_value) as bookingQuantity
-                            from storage_stock_booking_detail ssb
+                            from hms.storage_stock_booking_detail ssb
                             where (coalesce(:#{#search.storageId}, null) is null or :#{#search.storageId} = ssb.storage_id)
                             and (coalesce(:#{#search.pharmaId}, null) is null or :#{#search.pharmaId} = ssb.pharma_id)
                             group by ssb.pharma_id)
@@ -57,16 +63,16 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, L
     """
     )
     fun searchBatchesWithRemain(search: SearchBatchesWithRemainDTO, pageable: Pageable): Page<StorageStockQuantityDTO>
-    fun findAllByPharmaIdAndStorageId(pharmaId: Long, storageId: Long, sort: Sort): MutableList<StorageStockQuantity>
+    fun findAllByPharmaIdAndStorageId(pharmaId: UUID, storageId: UUID, sort: Sort): MutableList<StorageStockQuantity>
 
     @Query(
         """
             with sumQuantity as (select ssq.pharma_id, sum(ssq.quantity) as quantity
-                             from storage_stock_quantity ssq
+                             from hms.storage_stock_quantity ssq
                              where (:storageId is null or :storageId = ssq.storage_id)
                              group by ssq.pharma_id),
              sumBooking as (select ssb.pharma_id, sum(ssb.booking_value) as bookingQuantity
-                            from storage_stock_booking_detail ssb
+                            from hms.storage_stock_booking_detail ssb
                             where (:storageId is null or :storageId = ssb.storage_id)
                             group by ssb.pharma_id)
             select sq.pharma_id                                               as pharmaId,
@@ -77,10 +83,10 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, L
             WHERE p.id = ANY(:pharmaIds)
         """, nativeQuery = true
     )
-    fun checkPharmaRemain(pharmaIds: Array<Long>, storageId: Long?): List<PharmaStorageStockRemainProjection>
+    fun checkPharmaRemain(pharmaIds: Array<UUID>, storageId: UUID?): List<PharmaStorageStockRemainProjection>
     fun findFirstByPharmaIdAndStorageIdAndBatchNumber(
-        pharmaId: Long,
-        storageId: Long,
+        pharmaId: UUID,
+        storageId: UUID,
         batchNumber: String,
     ): StorageStockQuantity?
 
@@ -92,22 +98,37 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, L
         where ssq.pharmaId = :pharmaId and ssq.storageId = :storageId
     """
     )
-    fun getTotalQuantityByPharmaIdAndStorageId(pharmaId: Long, storageId: Long): Double
+    fun getTotalQuantityByPharmaIdAndStorageId(pharmaId: UUID, storageId: UUID): Double
 
     @Query(
         """
         select coalesce(sum(ssq.quantity), 0)
-            from storage_stock_quantity ssq
+            from hms.storage_stock_quantity ssq
             where ssq.pharma_id = :pharmaId
               and ssq.storage_id = :storageId
               and ssq.batch_number = :batchNumber
+              and (coalesce(:batchNumber,null) is null or ssq.batch_number = :batchNumber)
     """, nativeQuery = true
     )
-    fun getTotalQuantityByPharmaIdAndStorageIdAndBatchNumber(
-        pharmaId: Long,
-        storageId: Long,
+    fun getTotalQuantityByPharmaIdAndStorageIdAndBatchNumberAndDocRef(
+        pharmaId: UUID,
+        storageId: UUID,
         batchNumber: String,
+        docRef: UUID? = null,
     ): Double
+
+
+    @Query(
+        """
+        select ssq
+        from StorageStockQuantity ssq
+        where ssq.pharmaId = :#{#search.pharmaId}
+        and ssq.storageId = :#{#search.storageId}
+        and ssq.quantity > 0
+        order by ssq.expireDate asc, ssq.docDate asc
+    """
+    )
+    fun getBatchesOrdered(search: SearchBatchOrdered): List<StorageStockQuantity>
 
     @Query(
         """
@@ -124,7 +145,7 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, L
             GROUP BY p.id, p.name, p.code
     """, nativeQuery = true
     )
-    fun findByPharmaTypeStorage(keyword: String, pharmaType: Long, storageId: Long): List<PharmaTypeStorageProjection>
+    fun findByPharmaTypeStorage(keyword: String, pharmaType: UUID, storageId: UUID): List<PharmaTypeStorageProjection>
 
     @Query(
         """
@@ -154,5 +175,66 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, L
             WHERE rn = 1
     """, nativeQuery = true
     )
-    fun findBatchStorage(pharmaId: Long, storageId: Long): List<BatchStorageProjection>
+    fun findBatchStorage(pharmaId: UUID, storageId: UUID): List<BatchStorageProjection>
+
+
+    fun findFirstByStorageIdAndPharmaIdAndBatchNumberAndDocRef(
+        storageId: UUID,
+        pharmaId: UUID,
+        batchNumber: String,
+        docRef: UUID,
+    ): StorageStockQuantity?
+
+    @Query(
+        """
+        select 
+            ssq.pharma_id as pharmaId,
+            p.code as pharmaCode,
+            p.name as pharmaName,
+            unit.id as unitId,
+            unit.name as unitName,
+            p.active_pharma_ingredient as activePharmaIngredient,
+            coalesce(sum(ssq.quantity),0) as quantity
+        from hms.storage_stock_quantity ssq
+            left join system.sys_pharma p on ssq.pharma_id = p.id and p.is_active = true and p.is_deleted = false
+            left join system.sys_category unit on unit.id = p.unit_storage_id and unit.is_active = true and unit.is_deleted = false
+        where (coalesce(:#{#search.storageIds},null) is null or ssq.storage_id in (:#{#search.storageIds}))
+        and (coalesce(:#{#search.pharmaCode},null) is null or lower(p.code) like concat('%',lower(:#{#search.pharmaCode}),'%') )
+        and (coalesce(:#{#search.pharmaName},null) is null or lower(p.name) like concat('%',lower(:#{#search.pharmaName}),'%') )
+        group by ssq.pharma_id,p.code,p.name,p.active_pharma_ingredient,unit.id
+    """, nativeQuery = true
+    )
+    fun searchStockSummary(search: SearchStorageStockQuantity, pageable: Pageable): Page<StorageStockQuantitySummary>
+
+    @Query(
+        """
+        select 
+            p.pharma_type as pharmaType,
+            spt.name as pharmaTypeName,
+            ssq.pharma_id as pharmaId,
+            p.code as pharmaCode,
+            p.name as pharmaName,
+            unit.id as unitId,
+            unit.name as unitName,
+            ssq.batch_number as batchNumber,
+            ssq.expire_date as expireDate,
+            ssq.quantity as quantity,
+            ssq.doc_ref as docRef,
+            psd.code as docRefCode,
+            date_part('days', ssq.expire_date - current_timestamp) as remainDuration
+        from hms.storage_stock_quantity ssq
+            left join system.sys_pharma p on ssq.pharma_id = p.id and p.is_active = true and p.is_deleted = false
+            left join system.sys_pharma_type spt on spt.id = p.pharma_type and spt.is_active = true and spt.is_deleted = false
+            left join system.sys_category unit on unit.id = p.unit_storage_id and unit.is_active = true and unit.is_deleted = false
+            left join hms.pharma_stock_document psd on ssq.doc_ref = psd.id and psd.is_active = true and psd.is_deleted = false
+        where (coalesce(:#{#search.storageId},null) is null or ssq.storage_id in (:#{#search.storageId}))
+        and (coalesce(:#{#search.pharmaCode},null) is null or lower(p.code) like concat('%',lower(:#{#search.pharmaCode}),'%') )
+        and (coalesce(:#{#search.pharmaType},null) is null or p.pharma_type = :#{#search.pharmaType})
+        and (coalesce(:#{#search.pharmaName},null) is null or lower(p.name) like concat('%',lower(:#{#search.pharmaName}),'%') )
+    """, nativeQuery = true
+    )
+    fun searchStockExpirationWarning(
+        search: SearchStockExpirationWarning,
+        pageable: Pageable,
+    ): Page<StockExpirationWarningProjection>
 }

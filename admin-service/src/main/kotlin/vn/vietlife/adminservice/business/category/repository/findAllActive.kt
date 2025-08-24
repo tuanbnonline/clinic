@@ -33,9 +33,9 @@ fun <T : ICategory, R> JpaRepository<T, *>.findAllActive(
         val fieldNames = clazz.memberProperties.map { it.name }
 
         if ("orderNum" in fieldNames) {
-            q.sortBy(Sort.by(Sort.Direction.ASC, "orderNum")).all()
+            q.sortBy(Sort.by(Sort.Direction.ASC, "orderNum").and(Sort.by(Sort.Direction.ASC, "name"))).all()
         } else {
-            q.all()
+            q.sortBy(Sort.by(Sort.Direction.ASC, "name")).all()
         }
     }
 

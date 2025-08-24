@@ -2,16 +2,17 @@ package vn.vietlife.paymentservice.business.payment.dto.response
 
 import java.math.BigDecimal
 import java.time.LocalDate
+import java.util.*
 
 interface FeeCashOtherSearchDataModel {
-    var id: Long?
+    var id: UUID?
     var code: String?
     var payerName: String?
     var note: String?
     var total: BigDecimal?
-    var reasonId: Long?
+    var reasonId: UUID?
     var type: Long?
-    var feeMethod: Long?
+    var feeMethod: UUID?
     var employee: String?
     var date: LocalDate?
 }

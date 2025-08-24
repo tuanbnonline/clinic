@@ -1,5 +1,6 @@
 package vn.vietlife.outpatientservice.business.lis.lis_test_result
 
+import com.fasterxml.jackson.databind.ObjectMapper
 import org.modelmapper.ModelMapper
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.context.event.EventListener
@@ -16,23 +17,11 @@ import vn.vietlife.outpatientservice.business.cls.entity.ServiceResultHeader
 import vn.vietlife.outpatientservice.business.event.*
 import vn.vietlife.outpatientservice.business.lis.LisSpecimenService
 import vn.vietlife.outpatientservice.business.lis.LisSpecimenTestRepository
-import vn.vietlife.outpatientservice.business.lis.entity.*
-import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.CompleteServiceSearch
-import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.CompleteServiceSearchResponse
-import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.DeliveryOutServiceResponse
-import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.OtherResultSearchResponse
-import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.OtherTestResultSearch
-import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.OutServiceSearch
-import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.OutServiceSearchResponse
-import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.PrescribedServiceReceptionResponse
-import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.ReportedOutService
-import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.ReportedOutServiceResponse
-import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.SendOutService
-import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.SendOutServiceResponse
-import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.SpecimenReceptionRequest
-import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.SpecimenReceptionResponse
-import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.TestResultHistorySearch
-import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.TestResultHistorySearchResponse
+import vn.vietlife.outpatientservice.business.lis.entity.Specimen
+import vn.vietlife.outpatientservice.business.lis.entity.SpecimenStatus
+import vn.vietlife.outpatientservice.business.lis.entity.SpecimenTest
+import vn.vietlife.outpatientservice.business.lis.entity.SpecimenTestStatus
+import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.*
 import vn.vietlife.outpatientservice.business.register.exception.RegisterServiceOperationException
 import vn.vietlife.outpatientservice.business.register.exception.SpecimenNotFoundException
 import vn.vietlife.outpatientservice.business.register.repository.RegisterServiceRepository
@@ -43,6 +32,7 @@ import java.time.LocalDateTime
 
 @Service
 class LisTestResultService(
+    private val objectMapper: ObjectMapper,
     private val lisTestResultRepository: LisTestResultRepository,
     private val clsServiceResultHeaderService: ClsServiceResultHeaderService,
     private val lisSpecimenService: LisSpecimenService,
@@ -101,24 +91,25 @@ class LisTestResultService(
 
             //1 service co nhieu chi tieu chi tiet
             group.forEach { prescribedService ->
+                val sParameterByServiceId = serviceParameterMap[prescribedService.serviceId]
                 if (prescribedService.testParameter) {
-                    val sParameterByServiceId = serviceParameterMap[prescribedService.serviceId]
-                    sParameterByServiceId?.forEach { sParameters ->
+                    sParameterByServiceId?.forEach { sParameter ->
                         val specimenTest = SpecimenTest().apply {
                             this.sid = sid
-                            serviceId = sParameters.serviceId
-                            serviceCode = sParameters.serviceCode
-                            parameterId = sParameters.id
-                            parameterCode = sParameters.parameterCode
+                            serviceId = sParameter.serviceId
+                            serviceCode = sParameter.servicesCode
+                            parameterId = sParameter.id
+                            parameterCode = sParameter.parameterCode
                             status = SpecimenTestStatus.DRAFT
                         }
                         specimenTests.add(specimenTest)
                     }
                 } else {
+                    val sParameter = sParameterByServiceId?.first()
                     val specimenTest = SpecimenTest().apply {
                         this.sid = sid
-                        serviceId = prescribedService.serviceId
-                        serviceCode = prescribedService.serviceCode
+                        serviceId = sParameter?.serviceId
+                        serviceCode = sParameter?.servicesCode
                         status = SpecimenTestStatus.DRAFT
                     }
                     specimenTests.add(specimenTest)
@@ -126,6 +117,41 @@ class LisTestResultService(
             }
         }
 
+
+        //CLS -> LIS
+        //Gui toi Lis service API
+        try {
+            val serviceGroupCodes =
+                listOf(
+                    ServiceGroupCode.XNHH.code,
+                    ServiceGroupCode.XNSH.code,
+                    ServiceGroupCode.XNNT.code
+                )
+            val _2LisSpecimens = specimens.filter {
+                prescribedServiceGroupMap[it.registerOrderId]!!.firstOrNull()?.serviceGroupCode in serviceGroupCodes
+            }.map {
+                objectMapper.convertValue(it, Specimen::class.java).apply {
+                    id = null
+                }
+            }
+            val specimenMap = _2LisSpecimens.groupBy { it.sid }
+            val _2LisSpecimenTests = specimenTests
+                .filter { specimenMap[it.sid] != null }
+                .map {
+                    objectMapper.convertValue(it, SpecimenTest::class.java)
+                        .apply {
+                            id = null
+                        }
+                }
+            eventPublisher.publishEvent(
+                Cls2LisServiceSentEvent(
+                    specimens = _2LisSpecimens,
+                    specimenTests = _2LisSpecimenTests
+                )
+            )
+        } catch (e: Exception) {
+            //DAM bao LIS service loi ko anh hưởng tới hệ thống
+        }
         lisSpecimenService.saveAll(specimens)
         lisSpecimenTestRepository.saveAll(specimenTests)
 
@@ -193,11 +219,13 @@ class LisTestResultService(
                 "collectedBy.invalid"
             )
         }
-        val specimen = lisSpecimenService.findBySidAndIsDeletedFalseAndIsActiveTrue(sid)
+        val specimen = lisSpecimenService.findBySid(sid)
             .orElseThrow { SpecimenNotFoundException("sid.notFound", "sid not found") }
         modelMapper.map(param, specimen)
         specimen.status = SpecimenStatus.COLLECTED
         specimen.collectedAt = LocalDateTime.now()
+        val serviceResultHeader = clsServiceResultHeaderService.findFirstByRegisterOrderId(specimen.registerOrderId!!)
+        serviceResultHeader.status = ClsServiceResultHeaderStatus.RECEIVED
         return lisSpecimenService.findSpecimenReception(sid).get()
     }
 
@@ -227,7 +255,11 @@ class LisTestResultService(
         searchModel: CompleteServiceSearch,
         pageable: Pageable
     ): Page<CompleteServiceSearchResponse> {
-        return lisTestResultRepository.searchCompleteService(searchModel, pageable)
+        return lisTestResultRepository.searchCompleteService(
+            searchModel,
+            ClsServiceResultHeaderStatus.COMPLETE.name,
+            pageable
+        )
     }
 
     fun searchOutService(searchModel: OutServiceSearch, pageable: Pageable): Page<OutServiceSearchResponse> {

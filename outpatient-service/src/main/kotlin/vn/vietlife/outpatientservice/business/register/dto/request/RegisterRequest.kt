@@ -9,6 +9,7 @@ import java.io.Serializable
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.util.*
 
 /**
  * DTO for {@link vn.vietlife.registerservice.business.register.entity.Register}
@@ -29,33 +30,33 @@ data class RegisterRequest(
     @field:Valid
     var registerPoliciesInfo: RegisterPoliciesInformation? = null,
 
-    var appointmentId: Long? = null,
+    var appointmentId: UUID? = null,
 
     ) : Serializable {
 }
 
 data class AdministrativeInformation(
-    var id: Long? = null,
+    var id: UUID? = null,
     var avatar: MultipartFile? = null,
     var avatarPath: String? = null,
     var fullName: String? = null,
     var dateOfBirth: LocalDate? = null,
     var monthOld: Int? = null,
     var yearOfBirth: Int? = null,
-    var gender: Long? = null,
+    var gender: UUID? = null,
     @field:TelecomCodeConstraint
     var phoneNumber: String? = null,
     //Địa chỉ số nhà
     var address: String? = null,
-    var addressId: Long? = null,
+    var addressId: UUID? = null,
     var fullAddress: String? = null,
     @field:Email
     var email: String? = null,
-    var nationalId: Long? = null,
+    var nationalId: UUID? = null,
 )
 
 data class AdditionalInformation(
-    var idDocType: Long? = null,
+    var idDocType: UUID? = null,
     var passportNumber: String? = null,
     var idNum: String? = null,
 
@@ -63,19 +64,19 @@ data class AdditionalInformation(
     var idIssueBy: String? = null,
     var idExpiredDate: LocalDate? = null,
 
-    var ethnicId: Long? = null,
-    var religionId: Long? = null,
-    var careerId: Long? = null,
+    var ethnicId: UUID? = null,
+    var religionId: UUID? = null,
+    var careerId: UUID? = null,
     var workPlaceAddress: String? = null,
     val otherDocumentNumber: String? = null,
 )
 
 data class RelativeInformation(
-    var id: Long? = null,
+    var id: UUID? = null,
     var fullName: String? = null,
     var dateOfBirth: LocalDate? = null,
-    var gender: Long? = null,
-    var relation: Long? = null,
+    var gender: UUID? = null,
+    var relation: UUID? = null,
     var phoneNumber: String? = null,
     var workPlaceAddress: String? = null,
     var fullAddress: String? = null,
@@ -83,28 +84,29 @@ data class RelativeInformation(
 
 data class RegisterInformation(
     var registerDate: LocalDateTime? = null,
-    var registerType: Long? = null,
-    var requestType: Long? = null,
-    var resourceVisit: Long? = null,
-    var resourceUser: Long? = null,
+    var registerType: UUID? = null,
+    var requestType: UUID? = null,
+    var resourceVisit: UUID? = null,
+    var resourceUser: UUID? = null,
     var isInsurance: Boolean? = null,
-    var insId: Long? = null,
-    var customerType: Long? = null,
+    var insId: UUID? = null,
+    var customerType: UUID? = null,
     var noFees: Boolean? = null,
     var reason: String? = null,
     var registerNote: String? = null,
     var prioritize: Boolean? = null,
-    var priorityType: Long? = null,
-    val groupPatient: Long? = null,
+    var priorityType: UUID? = null,
+    val groupPatient: UUID? = null,
     val isExam: Boolean? = null,
 )
 
 data class RegisterServiceInformation(
-    var serviceId: Long? = null,
-    var deptService: Long? = null,
-    var priceTypeId: Long? = null,
+    var id: UUID? = null,
+    var serviceId: UUID? = null,
+    var deptService: UUID? = null,
+    var priceTypeId: UUID? = null,
     var price: BigDecimal? = null,
-    var unit: Long? = null,
+    var unit: UUID? = null,
     var isCombo: Boolean? = null,
 )
 

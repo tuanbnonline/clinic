@@ -6,6 +6,7 @@ import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.entity.Site
 import vn.vietlife.adminservice.business.category.repository.SiteRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
+import java.util.*
 
 @Service
 class SiteService(override val repository: SiteRepository, objectMapper: ObjectMapper) : ACategoryService<Site>(
@@ -15,5 +16,5 @@ class SiteService(override val repository: SiteRepository, objectMapper: ObjectM
     override val categoryType: CategoryType
         get() = CategoryType.SITE
 
-    fun getById(siteId: Long) = repository.findByIdAndIsDeletedFalseAndIsActiveTrue(siteId)
+    fun getById(siteId: UUID) = repository.findByIdAndIsDeletedFalseAndIsActiveTrue(siteId)
 }

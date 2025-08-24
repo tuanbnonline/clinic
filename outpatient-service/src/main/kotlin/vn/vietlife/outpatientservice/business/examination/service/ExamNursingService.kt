@@ -16,6 +16,7 @@ import vn.vietlife.outpatientservice.business.examination.repository.ExamNursing
 import vn.vietlife.outpatientservice.business.examination.repository.ExamNursingPrescriptionRepository
 import vn.vietlife.outpatientservice.business.examination.repository.ExamNursingRepository
 import vn.vietlife.utils.feign.AdminClient
+import java.util.*
 
 @Service
 class ExamNursingService(
@@ -25,7 +26,7 @@ class ExamNursingService(
     val modelMapper: ModelMapper,
     val adminClient: AdminClient
 ) {
-    fun getExamNursing(examId: Long): ExamNursingResponse? {
+    fun getExamNursing(examId: UUID): ExamNursingResponse? {
         val nursing = examNursingRepository.findByExamId(examId)
         return getNursing(nursing)
     }
@@ -58,11 +59,11 @@ class ExamNursingService(
         return null
     }
 
-    fun getNursingDetail(nursingId: Long) = examNursingDetailRepository.findByExamNursingId(nursingId)
+    fun getNursingDetail(nursingId: UUID) = examNursingDetailRepository.findByExamNursingId(nursingId)
 
-    fun getNursingPrescription(detailId: Long) = examNursingPrescriptionRepository.findByExamNursingDetailId(detailId)
+    fun getNursingPrescription(detailId: UUID) = examNursingPrescriptionRepository.findByExamNursingDetailId(detailId)
 
-    fun saveNursing(registerId: Long, examId: Long, examNursing: ExamNursingResponse) {
+    fun saveNursing(registerId: UUID, examId: UUID, examNursing: ExamNursingResponse) {
         val savedNursing = examNursingRepository.findByExamId(examId);
         var nursing = ExamNursingEntity(registerId, examId, examNursing)
         if (savedNursing != null) {
@@ -93,21 +94,21 @@ class ExamNursingService(
         }
     }
 
-    fun completeNursing(registerId: Long, examId: Long, examNursingId: Long) {
+    fun completeNursing(registerId: UUID, examId: UUID, examNursingId: UUID) {
         val examNursing = examNursingRepository.findByRegisterIdAndExamIdAndId(registerId, examId, examNursingId)
             ?: throw ExamNursingNotFoundException("notFound", "Exam nursing not found")
         examNursing.status = ExamNursingStatus.COMPLETED
         examNursingRepository.save(examNursing)
     }
 
-    fun getNursing(examNursingId: Long): ExamNursingResponse? {
+    fun getNursing(examNursingId: UUID): ExamNursingResponse? {
         val nursing = examNursingRepository.findById(examNursingId).orElseThrow {
             ExamNursingNotFoundException("notFound", "Exam nursing not found")
         }
         return getNursing(nursing)
     }
 
-    fun getRegisterExamPatientByNursing(nursingId: Long): RegisterExamPatient? {
+    fun getRegisterExamPatientByNursing(nursingId: UUID): RegisterExamPatient? {
         val registerExamPatient = examNursingRepository.findRegisterExamPatientByNursing(nursingId)
 
         if (registerExamPatient.patientGenderId != null) {

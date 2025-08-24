@@ -7,23 +7,24 @@ import vn.vietlife.adminservice.business.protocol.entity.ServiceTemplate
 import vn.vietlife.adminservice.business.protocol.entity.ServiceTemplateDetail
 import java.io.Serializable
 import java.math.BigDecimal
+import java.util.*
 
 data class ServiceTemplateDetailDTO(
-    val id: Long? = null,
+    val id: UUID? = null,
     val description: String? = null,
     val isActive: Boolean = true,
     val orderNum: Int? = 0,
 
-    var serviceTemplateId: Long? = null,
-    var serviceId: Long? = null,
+    var serviceTemplateId: UUID? = null,
+    var serviceId: UUID? = null,
     var quantity: Int? = null,
-    var unitId: Long? = null,
+    var unitId: UUID? = null,
     var unitName: String? = null,
 
     var serviceTemplateName: String? = null,
     var serviceCode: String? = null,
     var serviceName: String? = null,
-    var serviceGroupId: Long? = null,
+    var serviceGroupId: UUID? = null,
 
     var price: BigDecimal? = null,
 ) : Serializable {

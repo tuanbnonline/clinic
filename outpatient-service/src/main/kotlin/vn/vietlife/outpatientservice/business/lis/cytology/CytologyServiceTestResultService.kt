@@ -23,6 +23,7 @@ import vn.vietlife.utils.exception.OperationException
 import vn.vietlife.utils.exception.ValidationException
 import vn.vietlife.utils.feign.AdminClient
 import java.time.LocalDateTime
+import java.util.*
 
 @Service
 class CytologyServiceTestResultService(
@@ -64,7 +65,7 @@ class CytologyServiceTestResultService(
             )
     }
 
-    fun validationByServiceId(serviceId: Long) {
+    fun validationByServiceId(serviceId: UUID) {
         val serviceGroupCode = adminClient.getServiceByIdDetail(serviceId).run {
             if (status == HttpStatus.OK.value()) data!!.serviceGroupCode else throw ValidationException(
                 "Service.invalid",
@@ -78,7 +79,7 @@ class CytologyServiceTestResultService(
             )
     }
 
-    fun findDetailByRegisterOrderNumber(registerOrderNumber: String, serviceId: Long): CytologyTestResultResponse {
+    fun findDetailByRegisterOrderNumber(registerOrderNumber: String, serviceId: UUID): CytologyTestResultResponse {
         validationByRegisterOrderNumber(registerOrderNumber)
         validationByServiceId(serviceId)
         val serviceResultHeader = clsServiceResultHeaderService.findFirstByRegisterOrderNumber(
@@ -105,7 +106,7 @@ class CytologyServiceTestResultService(
     @Transactional
     fun save(
         registerOrderNumber: String,
-        serviceId: Long,
+        serviceId: UUID,
         param: CytologyTestResultRequest
     ): CytologyTestResultResponse {
         validationByRegisterOrderNumber(registerOrderNumber)
@@ -132,7 +133,7 @@ class CytologyServiceTestResultService(
     }
 
     @Transactional
-    fun confirmResult(registerOrderNumber: String, serviceId: Long): CytologyTestResultResponse {
+    fun confirmResult(registerOrderNumber: String, serviceId: UUID): CytologyTestResultResponse {
         validationByRegisterOrderNumber(registerOrderNumber)
         validationByServiceId(serviceId)
         val serviceResultHeader = clsServiceResultHeaderService.findFirstByRegisterOrderNumber(

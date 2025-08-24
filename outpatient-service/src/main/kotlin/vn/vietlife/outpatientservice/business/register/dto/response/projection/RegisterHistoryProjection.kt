@@ -3,27 +3,28 @@ package vn.vietlife.outpatientservice.business.register.dto.response.projection
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.util.*
 
 interface RegisterHistoryProjection {
-    fun getId(): Long?
-    fun getSiteId(): Long?
+    fun getId(): UUID?
+    fun getSiteId(): UUID?
     fun getIndex(): Long?
     fun getCode(): String?
-    fun getPatientId(): Long?
+    fun getPatientId(): UUID?
     fun getAge(): Long?
     fun getMonthOld(): Long?
-    fun getAddressId(): Long?
+    fun getAddressId(): UUID?
     fun getAddressDetail(): String?
     fun getFullAddress(): String?
-    fun getRegisterType(): Long?
-    fun getCustomerType(): Long?
-    fun getGroupPatient(): Long?
+    fun getRegisterType(): UUID?
+    fun getCustomerType(): UUID?
+    fun getGroupPatient(): UUID?
     fun getRegisterDate(): LocalDateTime?
-    fun getRequestType(): Long?
-    fun getResourceVisit(): Long?
-    fun getResourceUser(): Long?
+    fun getRequestType(): UUID?
+    fun getResourceVisit(): UUID?
+    fun getResourceUser(): UUID?
     fun getIsInsurance(): Boolean?
-    fun getInsId(): Long?
+    fun getInsId(): UUID?
     fun getInsNum(): String?
     fun getInsGuarantee(): Boolean?
     fun getInsNote(): String?
@@ -41,9 +42,9 @@ interface RegisterHistoryProjection {
     fun getIsExam(): Long?
     fun getPrioritize(): Boolean?
     fun getRegisterNote(): String?
-    fun getPriorityType(): Long?
+    fun getPriorityType(): UUID?
     fun getIsAppointment(): Long?
-    fun getAppointmentId(): Long?
+    fun getAppointmentId(): UUID?
     fun getStatus(): Short?
     fun getIsActive(): Boolean?
     fun getIsDeleted(): Boolean?

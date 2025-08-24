@@ -2,12 +2,13 @@ package vn.vietlife.adminservice.business.category.entity
 
 import jakarta.persistence.Entity
 import jakarta.persistence.Table
+import java.util.*
 
 @Entity
 @Table(name = "sys_site")
 class Site(
-    var siteTypeId: Long? = null,
-    var areaId: Long? = null,
+    var siteTypeId: UUID? = null,
+    var areaId: UUID? = null,
     var fullName: String? = null,
     var documentName: String? = null,
     var fullAdd: String? = null,

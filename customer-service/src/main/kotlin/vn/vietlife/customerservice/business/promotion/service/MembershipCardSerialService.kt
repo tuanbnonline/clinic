@@ -17,6 +17,7 @@ import vn.vietlife.customerservice.business.promotion.exception.MembershipCardNo
 import vn.vietlife.customerservice.business.promotion.exception.MembershipSerialNotFoundException
 import vn.vietlife.customerservice.business.promotion.repository.MembershipCardRepository
 import vn.vietlife.customerservice.business.promotion.repository.MembershipCardSerialRepository
+import vn.vietlife.utils.string.generateRandomString
 import java.time.LocalDate
 import java.util.*
 
@@ -32,7 +33,7 @@ class MembershipCardSerialService(
         return repository.save(entity)
     }
 
-    fun saveWithCardId(entity: MembershipSerial, cardId: Long): MembershipSerial {
+    fun saveWithCardId(entity: MembershipSerial, cardId: UUID): MembershipSerial {
         return repository.save(entity.apply { this.membershipPublishId = cardId })
     }
 
@@ -55,15 +56,14 @@ class MembershipCardSerialService(
     }
 
     private fun generateSerial(card: MembershipCard): String {
-        val uuid = UUID.randomUUID().toString()
-        return "${card.code}_${uuid}"
+        return "${card.code}_${generateRandomString(12)}"
     }
 
     fun search(search: SearchCardSerialRequest, pageable: Pageable): Page<MembershipSerialProjection> {
         return repository.search(search, pageable)
     }
 
-    fun getById(serialId: Long): MembershipSerial {
+    fun getById(serialId: UUID): MembershipSerial {
         return repository.findByIdAndIsDeleted(serialId) ?: throw MembershipSerialNotFoundException(
             "notFound",
             "MembershipSerial not found"
@@ -73,7 +73,7 @@ class MembershipCardSerialService(
     fun assignCustomer(request: AssignCustomerSerialRequest): MembershipSerial {
         val serial = getById(request.serialId)
         val card =
-            membershipCardRepository.findById(serial.membershipPublishId!!)
+            membershipCardRepository.findById(serial.membershipId!!)
                 .orElseThrow { MembershipCardNotFoundException("notFound", "MembershipCard not found") }
         serial.apply {
             status = MembershipSerialStatus.ISSUED
@@ -108,7 +108,7 @@ class MembershipCardSerialService(
         return rs
     }
 
-    fun cancelSerialByMembershipId(membershipId: Long) {
+    fun cancelSerialByMembershipId(membershipId: UUID) {
         repository.findAllByMembershipIdAndStatusNot(membershipId, MembershipSerialStatus.ISSUED).map {
             it.status = MembershipSerialStatus.CANCELED
             it

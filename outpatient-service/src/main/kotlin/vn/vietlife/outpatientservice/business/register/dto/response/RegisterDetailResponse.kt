@@ -4,10 +4,11 @@ import vn.vietlife.outpatientservice.business.register.dto.request.AdditionalInf
 import vn.vietlife.outpatientservice.business.register.dto.request.AdministrativeInformation
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterInformation
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterServiceInformation
+import java.util.*
 
 
 data class RegisterDetailResponse(
-    val id: Long? = null,
+    val id: UUID? = null,
     var administrativeInfo: AdministrativeInformation = AdministrativeInformation(),
 
     var additionalInfo: AdditionalInformation = AdditionalInformation(),

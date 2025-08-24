@@ -1,8 +1,10 @@
 package vn.vietlife.outpatientservice.business.examination.dto
 
+import java.util.*
+
 class ServiceGroupTypePayload(
-    val serviceTypeId: Long?,
-    val serviceGroupId: Long?,
+    val serviceTypeId: UUID?,
+    val serviceGroupId: UUID?,
     val serviceGroupCode: String?
 ) {
 

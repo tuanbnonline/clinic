@@ -3,6 +3,7 @@ package vn.vietlife.adminservice.business.category.entity
 import jakarta.persistence.Entity
 import jakarta.persistence.Table
 import vn.vietlife.utils.exception.ErrorCode
+import java.util.*
 
 @Entity
 @Table(name = "sys_pharma")
@@ -12,25 +13,25 @@ class Pharma(
     var codeMoh: String? = null,
     var codeGlobal: String? = null,
     var codeVnIns: String? = null,
-    var pharmaType: Long? = null,
-    var pharmaClass: Long? = null,
-    var pharmaGroup: Long? = null,
-    var pharmaCategory: Long? = null,
+    var pharmaType: UUID? = null,
+    var pharmaClass: UUID? = null,
+    var pharmaGroup: UUID? = null,
+    var pharmaCategory: UUID? = null,
     var registerNumber: String? = null,
     var importNumber: String? = null,
-    var manufacturer: Long? = null,
-    var country: Long? = null,
+    var manufacturer: UUID? = null,
+    var country: UUID? = null,
     var nameAp: String? = null,
     var shortName: String? = null,
     var activePharmaIngredient: String? = null,
     var strength: String? = null,
     var packaging: String? = null,
-    var routeId: Long? = null,
+    var routeId: UUID? = null,
     var ingredients: String? = null,
-    var unitStorageId: Long? = null,
-    var unitUseId: Long? = null,
-    var dosageFormsId: Long? = null,
-    var pharmaPreparation: Long? = null,
+    var unitStorageId: UUID? = null,
+    var unitUseId: UUID? = null,
+    var dosageFormsId: UUID? = null,
+    var pharmaPreparation: UUID? = null,
     var useManual: String? = null,
     var prescription: Boolean? = null,
     var vnNumDoc: String? = null,

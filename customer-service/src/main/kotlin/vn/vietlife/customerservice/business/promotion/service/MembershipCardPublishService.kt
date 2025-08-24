@@ -7,6 +7,7 @@ import vn.vietlife.customerservice.business.promotion.dto.response.MembershipCar
 import vn.vietlife.customerservice.business.promotion.entity.MembershipCard
 import vn.vietlife.customerservice.business.promotion.entity.MembershipPublish
 import vn.vietlife.customerservice.business.promotion.repository.MembershipPublishRepository
+import java.util.*
 
 @Service
 @Transactional
@@ -14,7 +15,7 @@ class MembershipCardPublishService(
     private val membershipPublishRepository: MembershipPublishRepository,
     private val membershipSerialService: MembershipCardSerialService,
 ) {
-    fun getAllByMembershipCardId(membershipId: Long): MutableList<MembershipCardPublishProjection> {
+    fun getAllByMembershipCardId(membershipId: UUID): MutableList<MembershipCardPublishProjection> {
         return membershipPublishRepository.findAllByMembershipCardId(membershipId = membershipId)
     }
 

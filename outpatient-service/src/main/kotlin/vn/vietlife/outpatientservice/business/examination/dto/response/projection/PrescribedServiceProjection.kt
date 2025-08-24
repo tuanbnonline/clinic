@@ -1,15 +1,17 @@
 package vn.vietlife.outpatientservice.business.examination.dto.response.projection
 
+import java.util.*
+
 interface PrescribedServiceProjection {
-    var registerServiceId: Long?
-    var serviceId: Long?
+    var registerServiceId: UUID?
+    var serviceId: UUID?
     var serviceCode: String?
     var serviceName: String?
-    var serviceGroupId: Long?
-    var priceTypeId: Long?
+    var serviceGroupId: UUID?
+    var priceTypeId: UUID?
     var price: Double?
     var quantity: Int?
-    var departmentId: Long?
+    var departmentId: UUID?
     var departmentName: String?
     var departmentIds: List<Long>?
 }

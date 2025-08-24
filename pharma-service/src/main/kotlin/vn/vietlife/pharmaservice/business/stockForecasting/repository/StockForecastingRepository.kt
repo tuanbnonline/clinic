@@ -12,8 +12,9 @@ import vn.vietlife.pharmaservice.business.stockForecasting.dto.response.StockFor
 import vn.vietlife.pharmaservice.business.stockForecasting.dto.response.StockForecastingSummaryDetail
 import vn.vietlife.pharmaservice.business.stockForecasting.dto.response.StockForecastingsProjection
 import vn.vietlife.pharmaservice.business.stockForecasting.entity.StockForecasting
+import java.util.*
 
-interface StockForecastingRepository : JpaRepository<StockForecasting, Long> {
+interface StockForecastingRepository : JpaRepository<StockForecasting, UUID> {
     @Query(
         """
         select 
@@ -68,7 +69,7 @@ interface StockForecastingRepository : JpaRepository<StockForecasting, Long> {
     """, nativeQuery = true
     )
     fun search(search: SearchForecastingRequest, pageable: Pageable): Page<StockForecastingsProjection>
-    fun findFirstByIdAndIsDeleted(id: Long, isDeleted: Boolean = false): StockForecasting?
+    fun findFirstByIdAndIsDeleted(id: UUID, isDeleted: Boolean = false): StockForecasting?
 
     @Query(
         """
@@ -86,7 +87,7 @@ interface StockForecastingRepository : JpaRepository<StockForecasting, Long> {
               ) as stockAmount
     """, nativeQuery = true
     )
-    fun getQuantityPharma(pharmaId: Long, storageOrder: Long): QuantitiesPharmaProjection
+    fun getQuantityPharma(pharmaId: UUID, storageOrder: UUID): QuantitiesPharmaProjection
 
     @Query(
         """
@@ -124,7 +125,7 @@ interface StockForecastingRepository : JpaRepository<StockForecasting, Long> {
         and sf.id = :id
     """, nativeQuery = true
     )
-    fun findDetailById(id: Long): StockForecastingsProjection
+    fun findDetailById(id: UUID): StockForecastingsProjection
 
 
     @Query(
@@ -133,7 +134,7 @@ interface StockForecastingRepository : JpaRepository<StockForecasting, Long> {
                  where (coalesce(:#{#request.storageId}, null) is null or ssp.storage_parent_id = :#{#request.storageId})
                  )
             select *
-            from stock_forecasting sf
+            from hms.stock_forecasting sf
             where (coalesce(:#{#request.periodId},null) is null or sf.stock_period_id = :#{#request.periodId})
               and (coalesce(:#{#request.pharmaTypeId},null) is null or sf.pharma_type = :#{#request.pharmaTypeId})
               and (coalesce(:#{#request.storageId},null) is null or exists (
@@ -141,7 +142,7 @@ interface StockForecastingRepository : JpaRepository<StockForecasting, Long> {
                 where sf.storage_order = so.childId
             ))
             and (:#{#request.inEditView} = true or  sf.doc_ref is null)
-            and sf.type = cast(:type as forecast_type )
+            and sf.type = cast(:type as hms.forecast_type )
             and sf.is_deleted = false
     """, nativeQuery = true
     )
@@ -168,7 +169,7 @@ interface StockForecastingRepository : JpaRepository<StockForecasting, Long> {
         group by sfd.pharma_id,pharma.code, pharma.name, sfd.unit_id, unit.name
     """, nativeQuery = true
     )
-    fun calculateSummarySatellite(forecastIds: List<Long>): List<StockForecastingSummary>
+    fun calculateSummarySatellite(forecastIds: List<UUID>): List<StockForecastingSummary>
 
     @Query(
         """
@@ -188,12 +189,12 @@ interface StockForecastingRepository : JpaRepository<StockForecasting, Long> {
           and sf.id in (:forecastIds)
     """, nativeQuery = true
     )
-    fun getDetailForecastByPharmaId(pharmaId: Long, forecastIds: List<Long>): List<StockForecastingSummaryDetail>
-    fun findAllByDocRefAndIsDeleted(docRef: Long, isDeleted: Boolean): MutableList<StockForecasting>
+    fun getDetailForecastByPharmaId(pharmaId: UUID, forecastIds: List<UUID>): List<StockForecastingSummaryDetail>
+    fun findAllByDocRefAndIsDeleted(docRef: UUID, isDeleted: Boolean): MutableList<StockForecasting>
 
 
-    fun findByIdInAndIsDeletedFalse(ids: MutableCollection<Long>): List<StockForecasting>
+    fun findByIdInAndIsDeletedFalse(ids: MutableCollection<UUID>): List<StockForecasting>
 
 
-    fun findByDocRefAndIdNotInAndIsDeletedFalse(docRef: Long, id: MutableCollection<Long>): List<StockForecasting>
+    fun findByDocRefAndIdNotInAndIsDeletedFalse(docRef: UUID, id: MutableCollection<UUID>): List<StockForecasting>
 }

@@ -5,6 +5,7 @@ import vn.vietlife.customerservice.business.promotion.dto.projection.MembershipC
 import vn.vietlife.customerservice.business.promotion.dto.request.MembershipCardServiceRequestDTO
 import vn.vietlife.customerservice.business.promotion.entity.MembershipCardServices
 import vn.vietlife.customerservice.business.promotion.repository.MembershipCardServicesRepository
+import java.util.*
 
 @Service
 class MembershipCardServicesService(
@@ -19,7 +20,7 @@ class MembershipCardServicesService(
     }
 
     fun saveAllCardServicesWithMemcardId(
-        id: Long,
+        id: UUID,
         entities: List<MembershipCardServiceRequestDTO>,
     ): List<MembershipCardServices> {
         return entities.map {
@@ -32,12 +33,12 @@ class MembershipCardServicesService(
         }
     }
 
-    fun deleteAllCardServicesByCardId(id: Long) {
+    fun deleteAllCardServicesByCardId(id: UUID) {
         return repository.deleteAllByMembershipId(id)
     }
 
 
-    fun getAllDetailByMembershipCardId(id: Long): List<MembershipCardServicesProjection> {
+    fun getAllDetailByMembershipCardId(id: UUID): List<MembershipCardServicesProjection> {
         return repository.findAllByMembershipCardIdDetail(id)
     }
 }

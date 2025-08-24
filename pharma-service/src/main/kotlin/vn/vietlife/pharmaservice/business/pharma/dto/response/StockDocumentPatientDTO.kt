@@ -1,53 +1,49 @@
 package vn.vietlife.pharmaservice.business.pharma.dto.response
 
+import vn.vietlife.core.constant.Scope
 import vn.vietlife.core.constant.pharma.StockDocumentStatus
-import vn.vietlife.pharmaservice.business.constant.Scope
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentPatient
 import java.io.Serializable
 import java.math.BigDecimal
-import java.time.LocalDateTime
+import java.util.*
 
 /**
  * DTO for {@link vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentPatient}
  */
 data class StockDocumentPatientDTO(
-    var createdAt: LocalDateTime? = null,
-    var createdBy: Long? = null,
-    var lastUpdatedAt: LocalDateTime? = null,
-    var lastUpdatedBy: Long? = null,
-    var id: Long? = null,
+    var id: UUID? = null,
     var scope: Scope? = null,
-    var psdDetailId: Long? = null,
-    var pharmaId: Long? = null,
+    var psdDetailId: UUID? = null,
+    var pharmaId: UUID? = null,
     var batchNumber: String? = null,
     var registerNumber: String? = null,
     var importNumber: String? = null,
-    var unitId: Long? = null,
+    var unitId: UUID? = null,
     var requestQuantity: Long? = null,
     var quantity: Double? = null,
-    var priceTypeId: Long? = null,
+    var priceTypeId: UUID? = null,
     var pricePurchase: BigDecimal? = null,
     var priceBase: BigDecimal? = null,
     var priceSub: BigDecimal? = null,
     var totalCost: BigDecimal? = null,
     var totalSub: BigDecimal? = null,
     var totalPayment: BigDecimal? = null,
-    var dosageFrequencyId: Long? = null,
+    var dosageFrequencyId: UUID? = null,
     var qtyPerDosage: Double? = null,
-    var unitUse: Long? = null,
+    var unitUse: UUID? = null,
     var duringDay: Long? = null,
     var totalQty: Double? = null,
-    var routeId: Long? = null,
+    var routeId: UUID? = null,
     var guideUserText: String? = null,
     var note: String? = null,
-    var patientId: Long? = null,
-    var medicalRecordId: Long? = null,
-    var registerId: Long? = null,
-    var examId: Long? = null,
-    var prescriptionId: Long? = null,
-    var doctorId: Long? = null,
-    var deptId: Long? = null,
-    var paymentStatus: Long? = null,
+    var patientId: UUID? = null,
+    var medicalRecordId: UUID? = null,
+    var registerId: UUID? = null,
+    var examId: UUID? = null,
+    var prescriptionId: UUID? = null,
+    var doctorId: UUID? = null,
+    var deptId: UUID? = null,
+    var paymentStatus: UUID? = null,
     var amountPaid: BigDecimal? = null,
     var statusDocument: StockDocumentStatus? = null,
     var description: String? = null,
@@ -55,10 +51,6 @@ data class StockDocumentPatientDTO(
     var isDeleted: Boolean? = false
 ) : Serializable {
     constructor(c: StockDocumentPatient) : this(
-        createdAt = c.createdAt,
-        createdBy = c.createdBy,
-        lastUpdatedAt = c.lastUpdatedAt,
-        lastUpdatedBy = c.lastUpdatedBy,
         id = c.id,
         scope = c.scope,
         psdDetailId = c.psdDetailId,

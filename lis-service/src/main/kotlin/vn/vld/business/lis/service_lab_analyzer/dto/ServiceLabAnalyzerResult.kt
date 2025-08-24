@@ -1,15 +1,17 @@
 package vn.vld.business.lis.service_lab_analyzer.dto
 
-class ServiceLabAnalyzerResult (
-    var serviceId: Long? = null,
+import java.util.*
+
+class ServiceLabAnalyzerResult(
+    var serviceId: UUID? = null,
 
     var servicesLisCode: String? = null,
 
-    var parameterId: Long? = null,
+    var parameterId: UUID? = null,
 
     var parameterCode: String? = null,
 
-    var labAnalyzerId: Long? = null,
+    var labAnalyzerId: UUID? = null,
 
     var labAnalyzerLisCode: String? = null,
 

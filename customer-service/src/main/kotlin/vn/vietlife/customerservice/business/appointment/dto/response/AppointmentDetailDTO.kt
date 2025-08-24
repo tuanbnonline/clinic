@@ -2,16 +2,17 @@ package vn.vietlife.customerservice.business.appointment.dto.response
 
 import vn.vietlife.customerservice.business.appointment.entity.AppointmentDetail
 import java.io.Serializable
+import java.util.*
 
 /**
  * DTO for {@link vn.vietlife.customerservice.business.appointment.entity.AppointmentDetail}
  */
 data class AppointmentDetailDTO(
-    var id: Long? = null,
-    var appointmentId: Long? = null,
-    var serviceGroupId: Long? = null,
-    var serviceId: Long? = null,
-    var empService: Long? = null,
+    var id: UUID? = null,
+    var appointmentId: UUID? = null,
+    var serviceGroupId: UUID? = null,
+    var serviceId: UUID? = null,
+    var empService: UUID? = null,
     var isDeleted: Boolean? = false,
     var isActive: Boolean? = true
 ) : Serializable {

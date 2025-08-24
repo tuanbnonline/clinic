@@ -4,20 +4,21 @@ import vn.vietlife.pharmaservice.business.constant.StockForecastStatus
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalTime
+import java.util.*
 
 data class StockForecastingDistributedPharmaResponse(
-    var id: Long? = null,
+    var id: UUID? = null,
     var code: String? = null,
-    var stockPeriodId: Long? = null,
+    var stockPeriodId: UUID? = null,
     var date: LocalDate? = null,
     var time: LocalTime? = null,
-    var purposeId: Long? = null,
+    var purposeId: UUID? = null,
     var storageOrder: Long? = null,
     var employeeOrder: Long? = null,
     var pharmaType: Long? = null,
     var status: StockForecastStatus? = null,
     var suggestionDate: LocalDate? = null,
-    var approveId: Long? = null,
+    var approveId: UUID? = null,
     var approveName: String? = null,
     var approveDate: LocalDate? = null,
     var approveTime: LocalTime? = null,
@@ -29,10 +30,10 @@ data class StockForecastingDistributedPharmaResponse(
 )
 
 data class StockForecastingDistributedPharmaDetail(
-    var storageId: Long? = null,
-    var pharmaId: Long? = null,
+    var storageId: UUID? = null,
+    var pharmaId: UUID? = null,
     var pharmaName: String? = null,
-    var unitId: Long? = null,
+    var unitId: UUID? = null,
     var unitName: String? = null,
     var batchNumber: String? = null,
     var pricePurchase: BigDecimal? = null,

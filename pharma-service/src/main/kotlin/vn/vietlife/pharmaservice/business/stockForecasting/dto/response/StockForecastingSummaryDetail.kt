@@ -1,14 +1,16 @@
 package vn.vietlife.pharmaservice.business.stockForecasting.dto.response
 
+import java.util.*
+
 interface StockForecastingSummaryDetail {
-    fun getStorageId(): Long?
+    fun getStorageId(): UUID?
     fun getStorageName(): String?
 
     fun getStockForecastCode(): String?
-    fun getStockForecastId(): Long?
+    fun getStockForecastId(): UUID?
     fun getForecastQuantity(): Long?
     fun getStockQuantity(): String?
-    fun getPharmaId(): Long?
+    fun getPharmaId(): UUID?
     fun getPharmaCode(): String?
     fun getPharmaName(): String?
 }

@@ -21,6 +21,7 @@ import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentDetailR
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentRepository
 import vn.vietlife.utils.feign.OutpatientClient
 import java.time.LocalDate
+import java.util.*
 import kotlin.random.Random
 import kotlin.random.nextUInt
 
@@ -47,7 +48,7 @@ class StockReturnService(
     }
 
 
-    override fun getByIdDetail(id: Long): StockReturnDetailResponse {
+    override fun getByIdDetail(id: UUID): StockReturnDetailResponse {
         val rs = StockReturnDetailResponse()
         val stockReturn = super.getByIdDetail(id)
         modelMapper.map(stockReturn, rs)
@@ -55,7 +56,7 @@ class StockReturnService(
         return rs
     }
 
-    private fun getStockDocDetailByPsdId(psdId: Long): List<StockReturnItemProjection> {
+    private fun getStockDocDetailByPsdId(psdId: UUID): List<StockReturnItemProjection> {
         return stockDocumentDetailRepository.getStockReturnDetailItemByPsdId(psdId)
     }
 
@@ -78,16 +79,16 @@ class StockReturnService(
         return stockDocument
     }
 
-    private fun createAllStockReturnItems(psdId: Long, request: StockReturnDetailRequest): List<StockDocumentDetail> {
+    private fun createAllStockReturnItems(psdId: UUID, request: StockReturnDetailRequest): List<StockDocumentDetail> {
         return saveAllStockReturnItems(psdId, request, isCreate = true)
     }
 
-    private fun updateAllStockReturnItems(psdId: Long, request: StockReturnDetailRequest): List<StockDocumentDetail> {
+    private fun updateAllStockReturnItems(psdId: UUID, request: StockReturnDetailRequest): List<StockDocumentDetail> {
         return saveAllStockReturnItems(psdId, request, isCreate = false)
     }
 
     private fun saveAllStockReturnItems(
-        psdId: Long,
+        psdId: UUID,
         request: StockReturnDetailRequest,
         isCreate: Boolean,
     ): List<StockDocumentDetail> {
@@ -114,7 +115,7 @@ class StockReturnService(
         }
     }
 
-    fun updateStockReturn(id: Long, request: StockReturnDetailRequest): StockDocument {
+    fun updateStockReturn(id: UUID, request: StockReturnDetailRequest): StockDocument {
         return StockDocument()
     }
 

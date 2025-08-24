@@ -2,21 +2,17 @@ package vn.vietlife.adminservice.business.category.dto.response
 
 import vn.vietlife.adminservice.business.category.entity.AdministrativeDivision
 import java.io.Serializable
-import java.time.LocalDateTime
+import java.util.*
 
 /**
  * DTO for {@link vn.vietlife.adminservice.business.category.entity.AdministrativeDivision}
  */
 data class AdministrativeDivisionDTO(
-    val createdAt: LocalDateTime? = null,
-    val createdBy: Long? = null,
-    val lastUpdatedAt: LocalDateTime? = null,
-    val lastUpdatedBy: Long? = null,
-    val id: Long? = null,
+    val id: UUID? = null,
     val type: AdministrativeDivision.Type? = null,
     val code: String? = null,
     val name: String? = null,
-    val parentId: Long? = null,
+    val parentId: UUID? = null,
     val parentName: String? = null,
     val shortName: String? = null,
     val fullName: String? = null,
