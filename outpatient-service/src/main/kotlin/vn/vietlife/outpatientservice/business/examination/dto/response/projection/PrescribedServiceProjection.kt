@@ -13,5 +13,5 @@ interface PrescribedServiceProjection {
     var quantity: Int?
     var departmentId: UUID?
     var departmentName: String?
-    var departmentIds: List<Long>?
+    var departmentIds: List<UUID>?
 }
