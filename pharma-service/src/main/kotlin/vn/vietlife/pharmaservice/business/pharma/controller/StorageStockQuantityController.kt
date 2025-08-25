@@ -100,4 +100,22 @@ class StorageStockQuantityController(
             .body(ByteArrayResource(storageStockQuantityService.exportSearchStockSummary(search)))
 
     }
+
+    @GetMapping("/stock-detail")
+    fun getStockSummaryDetail(
+        search: SearchStorageStockQuantity,
+        pageable: Pageable,
+    ): BaseResponse {
+        return BaseResponse(storageStockQuantityService.searchStockDetail(search, pageable))
+    }
+
+    @GetMapping("/export/stock-detail")
+    fun getExportStockDetail(
+        search: SearchStorageStockQuantity,
+    ): ResponseEntity<Resource> {
+        return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION)
+            .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+            .body(ByteArrayResource(storageStockQuantityService.exportSearchStockDetail(search)))
+
+    }
 }
