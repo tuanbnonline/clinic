@@ -40,4 +40,6 @@ interface MembershipCardSerialRepository : JpaRepository<MembershipSerial, UUID>
         membershipId: UUID,
         status: MembershipSerialStatus,
     ): MutableList<MembershipSerial>
+
+    fun findBySerialAndStatus(serial: String, status: MembershipSerialStatus): MembershipSerial?
 }

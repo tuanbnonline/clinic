@@ -5,6 +5,7 @@ import org.modelmapper.ModelMapper
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
+import org.springframework.web.bind.annotation.RequestParam
 import vn.vietlife.customerservice.business.promotion.dto.request.SearchVoucherSerialRequest
 import vn.vietlife.customerservice.business.promotion.dto.request.feign.VoucherSerialFeignRequest
 import vn.vietlife.customerservice.business.promotion.dto.response.VoucherSerialProjection
@@ -80,6 +81,17 @@ class VoucherSerialService(
         }.run {
             voucherSerialRepository.saveAll(this)
         }
+    }
+
+    fun getAndUpdate(serial: String?, patientId: UUID?, registerId: UUID?): Long {
+        if (serial == null) return 0
+        val voucherSerial = voucherSerialRepository.findBySerial(serial)
+        voucherSerial.used = true
+        voucherSerial.customerId = patientId
+        voucherSerial.refDoc = registerId
+        voucherSerialRepository.save(voucherSerial)
+
+        return 1
     }
 
 }

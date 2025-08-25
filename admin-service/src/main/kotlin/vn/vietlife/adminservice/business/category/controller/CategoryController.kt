@@ -12,7 +12,7 @@ import java.util.*
 
 @RestController
 @RequestMapping("/api/v1/category")
-class CategoryController(
+class  CategoryController(
     private val categoryService: CategoryService
 ) {
 
