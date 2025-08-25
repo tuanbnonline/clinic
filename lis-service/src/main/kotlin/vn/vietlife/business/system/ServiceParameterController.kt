@@ -8,7 +8,7 @@ import vn.vietlife.business.system.ref_range.CreateOrUpdateServiceParameter
 import vn.vietlife.business.system.ref_range.ServiceParameterRequest
 
 @Controller
-@RequestMapping("/api/v1/lis/service-parameter")
+@RequestMapping("/api/v1/service-parameter")
 class ServiceParameterController(
     val serviceParameterService: ServiceParameterService,
 ) {
