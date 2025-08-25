@@ -1,4 +1,4 @@
-package vn.vietlife.outpatientservice.business.config
+package vn.vietlife.outpatientservice.config
 
 import io.swagger.v3.oas.annotations.OpenAPIDefinition
 import io.swagger.v3.oas.models.Components
