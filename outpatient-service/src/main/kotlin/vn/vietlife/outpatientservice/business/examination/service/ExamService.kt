@@ -74,6 +74,8 @@ class ExamService(
         return examRepository.save(examEntity)
     }
 
+    fun saveExam(exam: ExamEntity) = examRepository.save(exam)
+
     fun saveExamProtocol(examId: UUID, protocolId: UUID): ExamEntity {
         var exam = examRepository.findById(examId).getOrElse { throw ExamException("examNotFound", "Exam not found") }
         exam.protocolId = protocolId

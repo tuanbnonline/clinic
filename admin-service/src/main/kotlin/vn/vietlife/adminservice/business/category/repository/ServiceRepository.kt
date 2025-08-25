@@ -24,12 +24,19 @@ interface ServiceRepository : ICategoryHasCodeRepository<Service> {
             left join ServiceGroup sg on sg.id = s.serviceGroupId and sg.isActive = true and sg.isDeleted = false
             left join Category c1 on s.unit = c1.id and c1.isActive = true and c1.isDeleted = false
             left join Category c2 on s.typeProcedureSurgery = c2.id and c2.isActive = true and c2.isDeleted = false
-        where (coalesce(:#{#searchModel.name},null) is null or lower(s.name) like concat('%',lower(:#{#searchModel.name}),'%'))
+        where 
+        
+         (coalesce(:#{#searchModel.name},null) is null or lower(function('unaccent',  s.name)) like concat('%',lower(function('unaccent', cast(:#{#searchModel.name} as text))),'%'))
         and (coalesce(:#{#searchModel.code},null) is null or lower(s.code) like concat('%',lower(:#{#searchModel.code}),'%'))
+        
         and (coalesce(:#{#searchModel.serviceGroupId},null) is null or s.serviceGroupId = :#{#searchModel.serviceGroupId})
+        and (coalesce(:#{#searchModel.groupCode},null) is null or lower(sg.code) like concat('%',lower(:#{#searchModel.groupCode}),'%'))
+        
+        AND (:#{#searchModel.groupCodes.isEmpty()} = TRUE OR sg.code IN :#{#searchModel.groupCodes} )
+        
         and (coalesce(:#{#searchModel.isActive},null) is null or s.isActive = :#{#searchModel.isActive})
         and (coalesce(:#{#searchModel.keyword},null) is null 
-                or lower(s.name) like concat('%',lower(:#{#searchModel.keyword}),'%')
+                or lower(function('unaccent',  s.name)) like concat('%',lower(function('unaccent', cast(:#{#searchModel.keyword} as text))),'%')
                 or lower(s.code) like concat('%',lower(:#{#searchModel.keyword}),'%')
             )
         and (coalesce(:#{#searchModel.typeId},null) is null or sg.typeId = :#{#searchModel.typeId})
@@ -40,7 +47,7 @@ interface ServiceRepository : ICategoryHasCodeRepository<Service> {
 
     @Query(
         """
-        SELECT new vn.vietlife.adminservice.business.category.dto.response.service.ServicePriceDTO(s.id, s.code, s.name, s.serviceGroupId, spd.price)
+        SELECT new vn.vietlife.adminservice.business.category.dto.response.service.ServicePriceDTO(s.id, s.code, s.name, s.serviceGroupId, spd.price, spd.typePriceId)
         FROM Service s
             LEFT JOIN ServiceCombo sc ON sc.id = :serviceComboId AND sc.isActive = true and sc.isDeleted = false
             LEFT JOIN ServicePriceDetail spd ON s.id = spd.serviceId AND spd.typePriceId = sc.servicePriceType
@@ -62,7 +69,7 @@ interface ServiceRepository : ICategoryHasCodeRepository<Service> {
 
     @Query(
         """
-        SELECT new vn.vietlife.adminservice.business.category.dto.response.service.ServicePriceDTO(s.id, s.code, s.name, sg.id, spd.price)
+        SELECT new vn.vietlife.adminservice.business.category.dto.response.service.ServicePriceDTO(s.id, s.code, s.name, sg.id, spd.price, spd.typePriceId)
         FROM Service s
             LEFT JOIN ServiceGroup sg ON sg.id = s.serviceGroupId AND sg.isActive = true AND sg.isDeleted = false
             LEFT JOIN ServicePriceDetail spd ON s.id = spd.serviceId AND spd.typePriceId = :priceTypeId

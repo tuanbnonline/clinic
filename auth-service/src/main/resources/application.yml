@@ -14,7 +14,7 @@ spring:
         implicit-strategy: org.springframework.boot.orm.jpa.hibernate.SpringImplicitNamingStrategy
     properties:
       hibernate:
-        dialect: org.hibernate.dialect.PostgreSQLDialect
+        dialect: vn.vietlife.authservice.config.CustomPostgreSQLDialect
         default_schema: system
   sql:
     init:

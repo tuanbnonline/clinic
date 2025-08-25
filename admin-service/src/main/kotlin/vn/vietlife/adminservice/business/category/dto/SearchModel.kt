@@ -14,8 +14,9 @@ data class SearchModel(
     //Cho danh mục groupId category và category
 
     var groupId: UUID? = null,
-
     var groupCode: String? = null,
+
+    var groupCodes: List<String>? = listOf(),
 
     var serviceGroupId: UUID? = null,
     var typeId: UUID? = null,

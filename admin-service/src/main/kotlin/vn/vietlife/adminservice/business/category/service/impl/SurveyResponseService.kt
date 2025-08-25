@@ -110,9 +110,16 @@ class SurveyResponseService(
     fun getByRegisterExamPatient(registerId: UUID, examId: UUID, patientId: UUID) =
         repository.findByRegisterExamPatientId(registerId, examId, patientId)
 
-    fun saveExamSurveyResponse(surveyResponseId: UUID, surveyResponse: SurveyResponse): SurveyResponse {
+    fun saveExamSurveyResponse(
+        surveyResponseId: UUID?,
+        hasSurvey: Boolean,
+        surveyResponse: SurveyResponse
+    ): SurveyResponse? {
         if (surveyResponse.registerId == null || surveyResponse.examId == null || surveyResponse.patientId == null) {
-            throw SurveyResponseBadRequestException("examSurveyParamsInvalid", "Exam survey response params invalid")
+            throw SurveyResponseBadRequestException(
+                "examSurveyParamsInvalid",
+                "Exam survey response params invalid"
+            )
         }
         val existingSurveyResponse = repository.findByRegisterIdAndExamIdAndPatientId(
             surveyResponse.registerId!!,
@@ -122,20 +129,22 @@ class SurveyResponseService(
         if (existingSurveyResponse != null) {
             existingSurveyResponse.registerId = null
             existingSurveyResponse.examId = null
-            existingSurveyResponse.patientId = null
-            existingSurveyResponse.isConfirmed = false
-            existingSurveyResponse.submittedAt = null
+            existingSurveyResponse.patientId = if (hasSurvey) existingSurveyResponse.patientId else null
+            existingSurveyResponse.isConfirmed = if (hasSurvey) existingSurveyResponse.isConfirmed else null
+            existingSurveyResponse.submittedAt = if (hasSurvey) existingSurveyResponse.submittedAt else null
             repository.save(existingSurveyResponse)
         }
-        return getById(surveyResponseId).apply {
+
+        return if (hasSurvey && surveyResponseId != null) getById(surveyResponseId).apply {
             registerId = surveyResponse.registerId
             examId = surveyResponse.examId
             patientId = surveyResponse.patientId
             isConfirmed = true
-            if (submittedAt != null) {
+            if (submittedAt == null) {
                 submittedAt = LocalDateTime.now()
             }
             repository.save(this)
         }
+        else null
     }
 }

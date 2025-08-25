@@ -9,5 +9,6 @@ data class ServicePriceDTO(
     var name: String? = null,
     var serviceGroupId: UUID? = null,
     var price: BigDecimal? = null,
+    var priceTypeId: UUID? = null,
 ) {
 }

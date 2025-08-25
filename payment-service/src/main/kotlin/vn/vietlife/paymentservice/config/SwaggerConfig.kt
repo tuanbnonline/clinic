@@ -1,4 +1,4 @@
-package vn.vietlife.paymentservice.business.payment.config
+package vn.vietlife.paymentservice.config
 
 import io.swagger.v3.oas.annotations.OpenAPIDefinition
 import io.swagger.v3.oas.models.Components
