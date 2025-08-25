@@ -18,7 +18,7 @@ data class StorageConfigResponse(
     var isDeleted: Boolean? = false,
     var orderNum: Int? = 0,
     var storageType: WarehouseType? = null,
-    var storageGroup: Long? = null,
+    var storageGroup: UUID? = null,
     var isBuy: Boolean? = null,
     var areaId: UUID? = null,
     var departmentId: UUID? = null,

@@ -156,10 +156,7 @@ WHERE
        fd.description                  AS description,
        se.full_name                    AS employee,
        fd.fee_discount_time            AS feeDiscountTime,
-       fd.id                           AS discountId,
-       (SELECT array_agg(hdd.discount_item)
-        FROM hms.fee_discount_detail hdd
-        WHERE hdd.discount_id = fd.id) AS lstDiscountItem
+       fd.id                           AS discountId
 FROM hms.fee_discount fd
          LEFT JOIN
      system.sys_user su ON fd.employee_id = su.id
@@ -167,7 +164,6 @@ FROM hms.fee_discount fd
      system.sys_employee se ON su.employee_id = se.id
 WHERE fd.register_id = :registerId
   AND (:isPayment = TRUE OR fd.pay_id IS NULL)
-  AND fd.discount_type = 2
   AND fd.is_active = TRUE
   AND fd.is_deleted = FALSE
     """, nativeQuery = true

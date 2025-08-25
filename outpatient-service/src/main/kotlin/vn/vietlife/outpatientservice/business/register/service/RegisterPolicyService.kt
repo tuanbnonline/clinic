@@ -5,6 +5,7 @@ import org.modelmapper.ModelMapper
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
 import org.springframework.stereotype.Service
+import vn.vietlife.outpatientservice.business.register.dto.request.RegisterPolicyRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.SearchRegisterPoliciesRequest
 import vn.vietlife.outpatientservice.business.register.dto.response.RegisterPoliciesRegisterResponse
@@ -17,9 +18,9 @@ import vn.vietlife.utils.RequestUtils
 @Service
 @Transactional
 class RegisterPolicyService(
-    private val repository: RegisterPolicyRepository,
-    private val modelMapper: ModelMapper,
-    private val requestUtils: RequestUtils,
+        private val repository: RegisterPolicyRepository,
+        private val modelMapper: ModelMapper,
+        private val requestUtils: RequestUtils,
 ) {
 
     fun save(entity: RegisterPolicyEntity): RegisterPolicyEntity {
@@ -41,7 +42,7 @@ class RegisterPolicyService(
 
     fun search(searchModel: SearchRegisterPoliciesRequest): RegisterPoliciesRegisterResponse {
         return RegisterPoliciesRegisterResponse(
-            registerId = searchModel.registerId,
+                registerId = searchModel.registerId,
         )
     }
 
@@ -62,6 +63,14 @@ class RegisterPolicyService(
             rs
         }
 
+    }
+
+    fun create(request: RegisterPolicyRequest): RegisterPolicyEntity {
+        val registerPolicy = RegisterPolicyEntity().apply {
+            modelMapper.map(request, this)
+//            this.id = id
+        }
+        return repository.save(registerPolicy)
     }
 
 }

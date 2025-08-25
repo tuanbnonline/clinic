@@ -1,5 +1,7 @@
 package vn.vietlife.paymentservice.business.payment.dto.response
 
+import vn.vietlife.paymentservice.business.payment.entity.HmsFeeDiscount
+import vn.vietlife.paymentservice.business.payment.entity.HmsFeeDiscountDetail
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -9,14 +11,14 @@ interface FeeDiscountResponseDTO {
     var discountNo: String?
     var discountReason: UUID?
     var discountRefNo: String?
-    var discountMethod: UUID?
+    var discountMethod: Long?
     var discountTotal: BigDecimal?
-    var discountType: UUID?
+    var discountType: Long?
     var description: String?
     var employee: String?
     var feeDiscountTime: LocalDateTime?
     var discountId: UUID?
-    var lstDiscountItem: List<UUID>?
+    var lstDiscountItem: List<HmsFeeDiscountDetail>?
 }
 
 interface RegisterServiceDTO {

@@ -1,11 +1,9 @@
 package vn.vietlife.outpatientservice.business.register.entity
 
-import jakarta.persistence.Entity
-import jakarta.persistence.EntityListeners
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
+import jakarta.persistence.*
+import org.hibernate.annotations.Type
+import vn.vietlife.core.config.enum.RegisterServiceStatusEnumType
+import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.outpatientservice.business.register.constants.FeeStatus
 import vn.vietlife.utils.audit.BaseEntity
 import vn.vietlife.utils.audit.HasSiteIdEntity
@@ -33,7 +31,7 @@ class RegisterServiceEntity(
     var serviceTypeId: UUID? = null,
     var serviceGroupId: UUID? = null,
     var serviceId: UUID? = null,
-    var typePriceId: UUID? = null,
+    var priceTypeId: UUID? = null,
     var priceId: UUID? = null,
     var price: BigDecimal? = null,
     var quantity: Int? = null,
@@ -53,6 +51,9 @@ class RegisterServiceEntity(
     var deptService: UUID? = null,
     var userService: UUID? = null,
     var feeId: UUID? = null,
+//    var status: RegisterServiceStatus? = null,
+    @Type(RegisterServiceStatusEnumType::class)
+    @Column(columnDefinition = "register_service_status")
     var status: RegisterServiceStatus? = null,
     var feeStatus: FeeStatus? = FeeStatus.UNPAID,
     var isActive: Boolean? = true,
@@ -64,10 +65,4 @@ class RegisterServiceEntity(
         BY_PATIENT
     }
 
-    enum class RegisterServiceStatus {
-        CREATED,
-        PENDING_PAYMENT,
-        PENDING_EXECUTION,
-        CANCELLED
-    }
 }

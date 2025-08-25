@@ -3,12 +3,14 @@ package vn.vietlife.customerservice.business.serviceCustomerCombo.service
 import org.modelmapper.ModelMapper
 import org.slf4j.LoggerFactory
 import org.springframework.data.domain.Page
+import org.springframework.data.domain.PageImpl
 import org.springframework.data.domain.Pageable
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.request.SearchServiceCustomerComboRequestDTO
 import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.request.ServiceCustomerComboRequestDTO
 import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.request.ServiceCustomerComboStatus
+import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.PatientServiceComboDetails
 import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.ServiceComboCustomerResponse
 import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.ServiceCustomerComboDTO
 import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.projection.ServiceCustomerComboProjection
@@ -30,7 +32,7 @@ class ServiceCustomerComboService(
     private val outpatientClient: OutpatientClient,
     private val adminClient: AdminClient,
     private val modelMapper: ModelMapper,
-    private val serviceCustomerComboDetailService: ServiceCustomerComboDetailService
+    private val serviceCustomerComboDetailService: ServiceCustomerComboDetailService,
 ) {
     val logger = LoggerFactory.getLogger(this::class.java)
 
@@ -56,6 +58,29 @@ class ServiceCustomerComboService(
 
 
         return repository.search(search, pageable)
+
+    }
+
+    fun searchDetails(
+        search: SearchServiceCustomerComboRequestDTO,
+        pageable: Pageable,
+    ): Page<PatientServiceComboDetails> {
+        val rs: MutableList<PatientServiceComboDetails> = mutableListOf()
+        val serviceCombos = search(search, pageable)
+        val serviceComboIds = serviceCombos.mapNotNull { it.getId() }
+        val details = serviceCustomerComboDetailService.getByServiceCustomerComboIds(serviceComboIds)
+            .groupBy { it.getServiceComboCustomerId() }
+        serviceCombos.forEach {
+            val newItem = PatientServiceComboDetails(
+                id = it.getId().toString(),
+                serviceCombo = it,
+                details = details[it.getId()] ?: emptyList()
+            )
+            rs.add(newItem)
+        }
+
+
+        return PageImpl(rs, serviceCombos.pageable, serviceCombos.totalElements)
 
     }
 

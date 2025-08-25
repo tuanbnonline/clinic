@@ -27,7 +27,7 @@ class LisSpecimenService(
         val current = seq.currentSeq
         seqGenerateTableService.saveSeqGenerateTable(seq.apply { currentSeq++ })
         val date = LocalDate.now().format(DateTimeFormatter.ofPattern("yyMMdd"))
-        return "$date-${current.toString().padStart(5, '0')}"
+        return "${date}_${current.toString().padStart(5, '0')}"
     }
 
     fun waitingTestSearch(searchModel: WaitingTestSearch, pageable: Pageable) =

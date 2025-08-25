@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service
 import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.ServiceGroupCode
 import vn.vietlife.core.constant.ServiceType
+import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.outpatientservice.business.event.*
 import vn.vietlife.outpatientservice.business.examination.service.ExamService
 import vn.vietlife.outpatientservice.business.register.constants.FeeStatus
@@ -60,9 +61,8 @@ class RegisterServiceService(
     fun onRegisterServiceExecutedEvent(event: RegisterServiceExecutedEvent) {
         val registerServices = registerServiceRepository.findAllByRegisterOrderId(event.registerOrderId)
         registerServices.forEach {
-            it.status = RegisterServiceEntity.RegisterServiceStatus.PENDING_EXECUTION
+            it.status = RegisterServiceStatus.EXECUTED
         }
-
     }
 
 
@@ -74,54 +74,21 @@ class RegisterServiceService(
         return registerServiceRepository.saveAll(registerServices)
     }
 
-    fun saveToRegisterOrder(
-        registerRequest: RegisterRequest, patient: PatientEntity, register: RegisterEntity
-    ): RegisterOrderEntity? {
-        return if (registerRequest.registerServiceInfo?.serviceId != null) {
-            val service = adminClient.getServiceByIdDetail(registerRequest.registerServiceInfo!!.serviceId!!).run {
-                if (status == HttpStatus.OK.value()) {
-                    this.data
-                } else {
-                    null
-                }
-            }
-
-            registerOrderService.save(
-                RegisterOrderEntity(
-                    regNum = register.code,
-                    patientId = patient.id,
-                    registerId = register.id,
-                    registerOrderNumber = registerOrderService.generateServiceDocNum(
-                        service?.serviceGroupCode ?: "", register
-                    ),
-                    serviceTypeId = service?.serviceTypeId,
-                    serviceGroupId = service?.serviceGroupId,
-                    deptOrder = registerRequest.registerServiceInfo?.deptService,
-                    userOrder = registerRequest.registerServiceInfo?.deptService,
-                    status = RegisterOrderStatus.CREATED
-                )
-            )
-        } else null
-
-    }
-
 
     //Tiep nhan
     fun savePrescribedService(
-        registerRequest: RegisterRequest, patient: PatientEntity, register: RegisterEntity
+        registerRequest: RegisterRequest, patient: PatientEntity, register: RegisterEntity,
     ): RegisterServiceEntity {
-//        val registerOrder = saveToRegisterOrder(
-//            registerRequest, patient, register
-//        )
 
         val registerServiceEntity = RegisterServiceEntity().apply {
             registerRequest.registerServiceInfo?.let {
+                id = it.id
                 serviceId = it.serviceId!!
                 deptService = it.deptService
                 patientId = patient.id!!
                 registerId = register.id!!
                 regNum = register.code!!
-                typePriceId = it.priceTypeId
+                priceTypeId = it.priceTypeId
                 deptService = it.deptService
                 price = it.price
 
@@ -129,10 +96,10 @@ class RegisterServiceService(
 //                registerOrderId = registerOrder?.id
 //                registerOrderNumber = registerOrder?.registerOrderNumber
                 if (registerRequest.registerInfo?.noFees == true) {
-                    status = RegisterServiceEntity.RegisterServiceStatus.PENDING_PAYMENT
+                    status = RegisterServiceStatus.PENDING_PAYMENT
                     feeStatus = FeeStatus.UNPAID
                 } else {
-                    status = RegisterServiceEntity.RegisterServiceStatus.CREATED
+                    status = RegisterServiceStatus.CREATED
                     feeStatus = FeeStatus.UNPAID
                 }
                 //TODO: get user logged in
@@ -146,12 +113,12 @@ class RegisterServiceService(
     //Chi Dinh Kham Benh
     @Transactional
     fun savePrescribedServices(
-        registerId: UUID, examId: UUID, prescribedServices: List<PrescribedService>
+        registerId: UUID, examId: UUID, prescribedServices: List<PrescribedService>,
     ): List<RegisterServiceEntity> {
         val prescribedServiceEntities = prescribedServices.map { prescribedService ->
             RegisterServiceEntity().apply {
                 modelMapper.map(prescribedService, this)
-                status = RegisterServiceEntity.RegisterServiceStatus.PENDING_PAYMENT
+                status = RegisterServiceStatus.PENDING_PAYMENT
             }
         }
         return savePrescribedServiceEntities(registerId, examId, prescribedServiceEntities)
@@ -159,12 +126,12 @@ class RegisterServiceService(
 
     //Chi Dinh Le
     fun savePrescribedServices(
-        registerId: UUID, prescribedServices: List<PrescribedService>
+        registerId: UUID, prescribedServices: List<PrescribedService>,
     ): List<RegisterServiceEntity> {
         val prescribedServiceEntities = prescribedServices.map { prescribedService ->
             RegisterServiceEntity().apply {
                 modelMapper.map(prescribedService, this)
-                status = RegisterServiceEntity.RegisterServiceStatus.PENDING_PAYMENT
+                status = RegisterServiceStatus.PENDING_PAYMENT
             }
         }
         return savePrescribedServiceEntities(registerId, null, prescribedServiceEntities)
@@ -181,7 +148,7 @@ class RegisterServiceService(
     }
 
     fun updateLstRegisterService(
-        lstRegisterService: List<RegisterServiceEntity>
+        lstRegisterService: List<RegisterServiceEntity>,
     ): List<RegisterServiceEntity> {
         try {
             val lstRegisterServiceId = lstRegisterService.mapNotNull { it.serviceId }
@@ -219,13 +186,13 @@ class RegisterServiceService(
     }
 
     fun getLstRSCoordination(
-        request: RegisterServiceCoordinationRequest, pageable: Pageable
+        request: RegisterServiceCoordinationRequest, pageable: Pageable,
     ): List<RegisterServiceCoordination> {
         return registerServiceRepository.getLstRSCoordination(request, pageable)
     }
 
     fun statisticsRegisterService(
-        request: RegisterServiceCoordinationRequest, pageable: Pageable
+        request: RegisterServiceCoordinationRequest, pageable: Pageable,
     ): List<RegisterServiceStatistics> {
         return registerServiceRepository.statisticsRegisterService(request, pageable)
     }
@@ -241,9 +208,45 @@ class RegisterServiceService(
         return registerServices.size.toLong()
     }
 
+    fun editPrescribedService(
+        registerId: UUID,
+        examId: UUID?,
+        prescribedServices: List<RegisterServiceEntity>
+    ): List<RegisterServiceEntity> {
+//        if (examId == null) {
+//            val registerServices =
+//                registerServiceRepository.findAllByRegisterIdAndIsDeletedFalseAndIsActiveTrue(registerId)
+//
+//            val executedServiceIds =
+//                registerServices.filter {
+//                    it.status == RegisterServiceEntity.RegisterServiceStatus.EXECUTED
+//                }.map { it.serviceId }
+//
+//            val prescribedServiceIds = prescribedServices.map { it.serviceId }
+//
+//            val unexecutedServiceIds =
+//                registerServices.filter {
+//                    it.status == RegisterServiceEntity.RegisterServiceStatus.PENDING_EXECUTION
+//                            || it.status == RegisterServiceEntity.RegisterServiceStatus.CREATED
+//                }.map { it.serviceId }
+//
+//            prescribedServiceIds.filter { it !in executedServiceIds }.forEach { serviceId ->
+//                val serviceName = adminClient.getServiceById(serviceId!!).run {
+//                    if (status == HttpStatus.OK.value()) data?.name else throw NotFoundException(
+//                        "service.NotFound",
+//                        "$serviceId not found"
+//                    )
+//                }
+//                throw OperationException("edit.registerService.invalid", "Không thể xóa dịch vụ đã thực hiện.")
+//            }
+//
+//        }
+        return emptyList()
+    }
+
     //LIEN KET CLS & LIS
     fun savePrescribedServiceEntities(
-        registerId: UUID, examId: UUID?, prescribedServices: List<RegisterServiceEntity>
+        registerId: UUID, examId: UUID?, prescribedServices: List<RegisterServiceEntity>,
     ): List<RegisterServiceEntity> {
         //TODO: check lại, không xóa hết vì có thể còn có dịch vụ ban đầu
         if (examId != null) {
@@ -256,6 +259,7 @@ class RegisterServiceService(
 
         if (prescribedServices.isEmpty()) return emptyList()
 
+        // VALIDATE registerId, serviceIds, serviceGroupIds EXISTS
         val register = registerRepository.findById(registerId)
             .orElseThrow { RegisterNotFoundException("notFound", "RegisterNotFoundException") }
 
@@ -287,7 +291,14 @@ class RegisterServiceService(
             throw ValidationException("service.notFound", "service.notFound")
 
 
-        //TAO PHIEU CHI DINH & TACH PHIEU KHI CO DICH VU GUI NGOAI
+        // TAO PHIEU CHI DINH & TACH PHIEU KHI CO DICH VU GUI NGOAI
+
+        //  ServiceGroupCode | Service Name | isOutService  |
+        //  XNSH             | GLU          |true           |
+        //  XNSH             | URC          |false          |
+        //  XNSH            | ALT           |true          |
+        //  XNSH             | AXLT         |false          |
+        //
         var registerOrders = prescribedServices.groupBy { serviceMap[it.serviceId]!!.isOutService }
             .map { (isOutService, group) ->
                 val prescribedServiceGroupMap = group.groupBy { serviceMap[it.serviceId]!!.serviceGroupId }
@@ -315,6 +326,8 @@ class RegisterServiceService(
 
         registerOrders = registerOrderService.saveAll(registerOrders)
 
+
+        // MAP registerOrderId cho RegisterServices & SAVE RegisterServices
         val registerOrderByServiceGroupMap =
             registerOrders.associateBy { it -> "${it.isOutService}${it.serviceGroupId}" }
 
@@ -344,12 +357,14 @@ class RegisterServiceService(
         }
 
         registerServices = registerServiceRepository.saveAll(registerServices)
+
         val serviceGroupCodes =
             listOf(
                 ServiceGroupCode.XNHH.code,
                 ServiceGroupCode.XNSH.code,
                 ServiceGroupCode.XNNT.code
             )
+
         //CLS -> LIS
         //Gui toi Lis service API
         try {
@@ -370,8 +385,12 @@ class RegisterServiceService(
         } catch (e: Exception) {
             //DAM bao LIS service loi ko anh hưởng tới hệ thống
         }
+
+
+        //Push Event các service XN, CDHA, TDCN, PTTT xử lý tiếp nghiệp vụ
+
         val serviceGroupTypeMap = serviceGroups.associate { it.id to it.typeCode }
-        //XN
+        //CLS -> XN
         registerServices.filter {
             serviceGroupTypeMap[it.serviceGroupId] == ServiceType.XN.code
         }.map { registerService ->

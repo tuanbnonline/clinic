@@ -117,4 +117,7 @@ interface AdminClient {
         @PathVariable categoryName: String,
         @PathVariable id: UUID
     ): FeignResponse<CategoryFeignResponseDTO>
+
+    @GetMapping("/api/v1/lis/service-parameter")
+    fun createServiceParameter(@RequestBody dtoList: List<Map<String, Any>>): FeignResponse<List<ServiceParameterFeignResponse>>
 }

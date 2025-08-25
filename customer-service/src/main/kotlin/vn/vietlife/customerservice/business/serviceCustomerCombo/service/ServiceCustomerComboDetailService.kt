@@ -27,6 +27,12 @@ class ServiceCustomerComboDetailService(
         return repository.findAllByServiceComboCustomerId(serviceCustomerComboId, pageable)
     }
 
+    fun getByServiceCustomerComboIds(
+        serviceCustomerComboIds: List<UUID>,
+    ): List<ServiceCustomerComboDetailProjection> {
+        return repository.findAllByServiceComboCustomerIds(serviceCustomerComboIds)
+    }
+
     fun updateUsageCount(lstComboDetail: List<ComboServiceCustomerUpdateUsageCount>, serviceComboCustomerId: UUID?) {
         if (lstComboDetail.isEmpty()) return
 

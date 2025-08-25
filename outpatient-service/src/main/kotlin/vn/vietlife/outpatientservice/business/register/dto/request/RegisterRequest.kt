@@ -70,6 +70,7 @@ data class AdditionalInformation(
     var workPlaceAddress: String? = null,
     val otherDocumentNumber: String? = null,
 )
+
 data class RelativeInformation(
     var id: UUID? = null,
     var fullName: String? = null,
@@ -100,6 +101,7 @@ data class RegisterInformation(
 )
 
 data class RegisterServiceInformation(
+    var id: UUID? = null,
     var serviceId: UUID? = null,
     var deptService: UUID? = null,
     var priceTypeId: UUID? = null,

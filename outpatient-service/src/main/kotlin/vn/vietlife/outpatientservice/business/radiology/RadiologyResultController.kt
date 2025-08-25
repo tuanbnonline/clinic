@@ -75,10 +75,10 @@ class RadiologyServiceResultController(
     @PutMapping("/{serviceResultId}")
     fun save(
         @PathVariable serviceResultId: UUID,
-        @RequestPart attachFile: List<MultipartFile>,
-        @RequestPart metadata: String //JSON String RadiologyServiceResultRequest
+        @RequestPart(required = false) attachFile: List<MultipartFile>?,
+        @RequestPart(required = false) metadata: String? //JSON String RadiologyServiceResultRequest
     ): BaseResponse {
-        val param = objectMapper.readValue(metadata, RadiologyServiceResultRequest::class.java)
+        val param = metadata?.let { objectMapper.readValue(metadata, RadiologyServiceResultRequest::class.java) }
         return BaseResponse(
             radiologyServiceResultService.save(
                 serviceResultId, param, attachFile

@@ -10,6 +10,7 @@ interface RegisterProjection {
     fun getId(): UUID?
 
     fun getPatientCode(): String? = null
+    fun getPatientId(): UUID? = null
     fun getRegisterCode(): String? = null
     fun getFullName(): String? = null
     fun getGender(): String? = null
@@ -29,6 +30,7 @@ interface RegisterProjection {
     fun getDeptName(): String? = null
     fun getRegisterNote(): String? = null
     fun getIsUnpaid(): Boolean? = null
+    fun getIsPaid(): Boolean? = null
     fun getRegisterEmpId(): UUID? = null
     fun getRegisterEmpName(): String? = null
 }
