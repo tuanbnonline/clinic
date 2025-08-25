@@ -5,23 +5,16 @@ import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.Table
-import vn.vietlife.utils.audit.BaseEntity
-import java.util.*
+import vn.vietlife.utils.audit.SoftDeletableEntity
+import java.util.UUID
 
 @Entity
-@Table(name = "sys_service_machine")
-class ServiceMachine(
+@Table(name = "cls_service_machine")
+class ServiceMachine : SoftDeletableEntity() {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
-    var id: UUID? = null,
-    var serviceId: String? = null,
-    var parameterId: UUID? = null,
-    var machineId: UUID? = null,
-    var machineCode: String? = null,
-    var testCode: String? = null,
-    var parameterCode: String? = null,
-    var description: String? = null,
-    var isActive: Boolean? = true,
-    var isDeleted: Boolean? = false,
-) : BaseEntity() {
+    var id: UUID? = null
+    var serviceId: UUID? = null
+    var serviceGroupId: UUID? = null
+    var machineGroupId: UUID? = null
 }

@@ -30,11 +30,11 @@ interface ServiceLabAnalyzerRepository : JpaRepository<LisServiceLabAnalyzer, UU
         """
                 SELECT sla.parameterId AS parameterId  ,sla.labTestCode AS labTestCode
                 FROM LisServiceLabAnalyzer sla 
-                WHERE sla.labAnalyzerId = :labAnalyzerId AND sla.parameterId IN (:parameterIds)
+                WHERE sla.labAnalyzerId = :labAnalyzerId AND CONCAT(sla.serviceId,sla.parameterId)  IN (:parameterIds)
     """
     )
     fun findAllByParameterIdInAndLabAnalyzerId(
-        parameterIds: List<UUID>,
+        serviceId_parameterIdList: List<String>,
         labAnalyzerId: UUID
     ): List<ServiceId_ParameterId_LabTestCode>
 }

@@ -1,0 +1,618 @@
+{
+  "base": {
+    "schema": "hms",
+    "table": "patient",
+    "alias": "hms_patient"
+  },
+  "dim": {
+    "tables": [
+      {
+        "schema": "system",
+        "table": "sys_category",
+        "alias": "sc_gender",
+        "joinType": "LEFT",
+        "onConditions": [
+          {
+            "left": {
+              "tableAlias": "sc_gender",
+              "column": "id"
+            },
+            "operator": "=",
+            "right": {
+              "tableAlias": "hms_patient",
+              "column": "gender"
+            }
+          },
+          {
+            "left": {
+              "tableAlias": "sc_gender",
+              "column": "is_deleted"
+            },
+            "operator": "=",
+            "right": false
+          },
+          {
+            "left": {
+              "tableAlias": "sc_gender",
+              "column": "is_active"
+            },
+            "operator": "=",
+            "right": true
+          }
+        ]
+      },
+      {
+        "schema": "system",
+        "table": "sys_category",
+        "alias": "sc_national",
+        "joinType": "LEFT",
+        "onConditions": [
+          {
+            "left": {
+              "tableAlias": "sc_national",
+              "column": "id"
+            },
+            "operator": "=",
+            "right": {
+              "tableAlias": "hms_patient",
+              "column": "national_id"
+            }
+          },
+          {
+            "left": {
+              "tableAlias": "sc_national",
+              "column": "is_deleted"
+            },
+            "operator": "=",
+            "column": false
+          },
+          {
+            "left": {
+              "tableAlias": "sc_national",
+              "column": "is_active"
+            },
+            "operator": "=",
+            "right": true
+          }
+        ]
+      },
+      {
+        "schema": "system",
+        "table": "sys_category",
+        "alias": "sc_ethnic",
+        "joinType": "LEFT",
+        "onConditions": [
+          {
+            "left": {
+              "tableAlias": "sc_ethnic",
+              "column": "id"
+            },
+            "operator": "=",
+            "right": {
+              "tableAlias": "hms_patient",
+              "column": "ethnic_id"
+            }
+          },
+          {
+            "left": {
+              "tableAlias": "sc_ethnic",
+              "column": "is_deleted"
+            },
+            "operator": "=",
+            "right": false
+          },
+          {
+            "left": {
+              "tableAlias": "sc_ethnic",
+              "column": "is_active"
+            },
+            "operator": "=",
+            "right": true
+          }
+        ]
+      },
+      {
+        "schema": "system",
+        "table": "sys_category",
+        "alias": "sc_religion",
+        "joinType": "LEFT",
+        "onConditions": [
+          {
+            "left": {
+              "tableAlias": "sc_religion",
+              "column": "id"
+            },
+            "operator": "=",
+            "right": {
+              "tableAlias": "hms_patient",
+              "column": "religion_id"
+            }
+          },
+          {
+            "left": {
+              "tableAlias": "sc_religion",
+              "column": "is_deleted"
+            },
+            "operator": "=",
+            "right": false
+          },
+          {
+            "left": {
+              "tableAlias": "sc_religion",
+              "column": "is_active"
+            },
+            "operator": "=",
+            "right": true
+          }
+        ]
+      },
+      {
+        "schema": "system",
+        "table": "sys_category",
+        "alias": "sc_career",
+        "joinType": "LEFT",
+        "onConditions": [
+          {
+            "left": {
+              "tableAlias": "sc_career",
+              "column": "id"
+            },
+            "operator": "=",
+            "right": {
+              "tableAlias": "hms_patient",
+              "column": "career_id"
+            }
+          },
+          {
+            "left": {
+              "tableAlias": "sc_career",
+              "column": "is_deleted"
+            },
+            "operator": "=",
+            "right": false
+          },
+          {
+            "left": {
+              "tableAlias": "sc_career",
+              "column": "is_active"
+            },
+            "operator": "=",
+            "right": true
+          }
+        ]
+      },
+      {
+        "schema": "system",
+        "table": "sys_category",
+        "alias": "sc_blood_group",
+        "joinType": "LEFT",
+        "onConditions": [
+          {
+            "left": {
+              "tableAlias": "sc_blood_group",
+              "column": "id"
+            },
+            "operator": "=",
+            "right": {
+              "tableAlias": "hms_patient",
+              "column": "blood_group"
+            }
+          },
+          {
+            "left": {
+              "tableAlias": "sc_blood_group",
+              "column": "is_deleted"
+            },
+            "operator": "=",
+            "right": false
+          },
+          {
+            "left": {
+              "tableAlias": "sc_blood_group",
+              "column": "is_active"
+            },
+            "operator": "=",
+            "right": true
+          }
+        ]
+      },
+      {
+        "schema": "system",
+        "table": "sys_category",
+        "alias": "sc_rh",
+        "joinType": "LEFT",
+        "onConditions": [
+          {
+            "left": {
+              "tableAlias": "sc_rh",
+              "column": "id"
+            },
+            "operator": "=",
+            "right": {
+              "tableAlias": "hms_patient",
+              "column": "rh_id"
+            }
+          },
+          {
+            "left": {
+              "tableAlias": "sc_rh",
+              "column": "is_deleted"
+            },
+            "operator": "=",
+            "right": false
+          },
+          {
+            "left": {
+              "tableAlias": "sc_rh",
+              "column": "is_active"
+            },
+            "operator": "=",
+            "right": true
+          }
+        ]
+      }
+    ],
+    "selectFields": [
+      {
+        "xslHeader": "Mã KH",
+        "isSelected": true,
+        "code": "pid",
+        "tableAlias": "hms_patient",
+        "column": "code"
+      },
+      {
+        "xslHeader": "Họ và tên",
+        "isSelected": true,
+        "code": "fullName",
+        "tableAlias": "hms_patient",
+        "column": "full_name"
+      },
+      {
+        "xslHeader": "Giới tính",
+        "isSelected": true,
+        "code": "gender",
+        "tableAlias": "sc_gender",
+        "column": "name"
+      },
+      {
+        "xslHeader": "Ngày sinh",
+        "isSelected": true,
+        "code": "dateOfBirth",
+        "tableAlias": "hms_patient",
+        "column": "date_of_birth"
+      },
+      {
+        "xslHeader": "CMND/CCCD",
+        "isSelected": true,
+        "code": "idNum",
+        "tableAlias": "hms_patient",
+        "column": "id_num"
+      },
+      {
+        "xslHeader": "Điện thoại",
+        "isSelected": true,
+        "code": "phoneNumber",
+        "tableAlias": "hms_patient",
+        "column": "phone_number"
+      },
+      {
+        "xslHeader": "Email",
+        "isSelected": true,
+        "code": "email",
+        "tableAlias": "hms_patient",
+        "column": "email"
+      },
+      {
+        "xslHeader": "Nghề nghiệp",
+        "isSelected": true,
+        "code": "career",
+        "tableAlias": "sc_career",
+        "column": "name"
+      },
+      {
+        "xslHeader": "Địa chỉ nhà",
+        "isSelected": false,
+        "code": "homeAddress",
+        "tableAlias": "hms_patient",
+        "column": "email"
+      },
+      {
+        "xslHeader": "Cơ quan làm việc",
+        "isSelected": false,
+        "code": "office",
+        "tableAlias": "hms_patient",
+        "column": "email"
+      },
+      {
+        "xslHeader": "Nơi làm việc",
+        "isSelected": false,
+        "code": "workAddress",
+        "tableAlias": "hms_patient",
+        "column": "email"
+      },
+      {
+        "xslHeader": "Quốc tịch",
+        "isSelected": true,
+        "code": "national",
+        "tableAlias": "sc_national",
+        "column": "name"
+      },
+      {
+        "xslHeader": "Dân tộc",
+        "isSelected": true,
+        "code": "ethnic",
+        "tableAlias": "sc_ethnic",
+        "column": "name"
+      },
+      {
+        "xslHeader": "Tôn giáo",
+        "isSelected": true,
+        "code": "religion",
+        "tableAlias": "sc_religion",
+        "column": "name"
+      },
+      {
+        "xslHeader": "Nhóm máu",
+        "isSelected": true,
+        "code": "bloodGroup",
+        "tableAlias": "sc_blood_group",
+        "column": "name"
+      },
+      {
+        "xslHeader": "Yếu tố RH",
+        "isSelected": true,
+        "code": "rh",
+        "tableAlias": "sc_rh",
+        "column": "name"
+      },
+      {
+        "xslHeader": "Sở thích cá nhân",
+        "isSelected": false,
+        "code": "hobby",
+        "tableAlias": "hms_patient",
+        "column": "email"
+      },
+      {
+        "xslHeader": "MXH Zalo",
+        "isSelected": false,
+        "code": "zalo",
+        "tableAlias": "hms_patient",
+        "column": "email"
+      },
+      {
+        "xslHeader": "MXH Facebook",
+        "isSelected": false,
+        "code": "facebook",
+        "tableAlias": "hms_patient",
+        "column": "email"
+      },
+      {
+        "xslHeader": "MXH Tiktok",
+        "isSelected": false,
+        "code": "tiktok",
+        "tableAlias": "hms_patient",
+        "column": "email"
+      }
+    ]
+  },
+  "fact": {
+    "tables": [
+      {
+        "schema": "hms",
+        "table": "register",
+        "alias": "hms_register",
+        "joinType": "LEFT",
+        "onConditions": [
+          {
+            "left": {
+              "tableAlias": "hms_register",
+              "column": "patient_id"
+            },
+            "operator": "=",
+            "right": {
+              "tableAlias": "hms_patient",
+              "column": "id"
+            }
+          },
+          {
+            "left": {
+              "tableAlias": "hms_register",
+              "column": "is_deleted"
+            },
+            "operator": "=",
+            "right": false
+          },
+          {
+            "left": {
+              "tableAlias": "hms_register",
+              "column": "is_active"
+            },
+            "operator": "=",
+            "right": true
+          }
+        ]
+      },
+      {
+        "schema": "hms",
+        "table": "appointments",
+        "alias": "hms_appointments",
+        "joinType": "LEFT",
+        "onConditions": [
+          {
+            "left": {
+              "tableAlias": "hms_appointments",
+              "column": "customer_id"
+            },
+            "operator": "=",
+            "right": {
+              "tableAlias": "hms_patient",
+              "column": "id"
+            }
+          },
+          {
+            "left": {
+              "tableAlias": "hms_appointments",
+              "column": "status"
+            },
+            "operator": "=",
+            "right": 2
+          },
+          {
+            "left": {
+              "tableAlias": "hms_register",
+              "column": "is_deleted"
+            },
+            "operator": "=",
+            "right": false
+          },
+          {
+            "left": {
+              "tableAlias": "hms_register",
+              "column": "is_active"
+            },
+            "operator": "=",
+            "right": true
+          }
+        ]
+      },
+      {
+        "schema": "hms",
+        "table": "fee_pharma",
+        "alias": "hms_fee_pharma",
+        "joinType": "LEFT",
+        "onConditions": [
+          {
+            "left": {
+              "tableAlias": "hms_fee_pharma",
+              "column": "pid"
+            },
+            "operator": "=",
+            "right": {
+              "tableAlias": "hms_patient",
+              "column": "id"
+            }
+          },
+          {
+            "left": {
+              "tableAlias": "hms_fee_pharma",
+              "column": "status"
+            },
+            "operator": "=",
+            "right": 1
+          },
+          {
+            "left": {
+              "tableAlias": "hms_fee_pharma",
+              "column": "is_deleted"
+            },
+            "operator": "=",
+            "right": false
+          },
+          {
+            "left": {
+              "tableAlias": "hms_fee_pharma",
+              "column": "is_active"
+            },
+            "operator": "=",
+            "right": true
+          }
+        ]
+      },
+      {
+        "schema": "hms",
+        "table": "fee_pharma_detail",
+        "alias": "hms_fee_pharma_detail",
+        "joinType": "LEFT",
+        "onConditions": [
+          {
+            "left": {
+              "tableAlias": "hms_fee_pharma_detail",
+              "column": "fee_id"
+            },
+            "operator": "=",
+            "right": {
+              "tableAlias": "hms_fee_pharma",
+              "column": "id"
+            }
+          },
+          {
+            "left": {
+              "tableAlias": "hms_fee_pharma",
+              "column": "fee_id"
+            },
+            "operator": "=",
+            "right": {
+              "tableAlias": "hms_fee_pharma",
+              "column": "id"
+            }
+          },
+          {
+            "left": {
+              "tableAlias": "hms_fee_pharma",
+              "column": "is_deleted"
+            },
+            "operator": "=",
+            "right": false
+          },
+          {
+            "left": {
+              "tableAlias": "hms_fee_pharma",
+              "column": "is_active"
+            },
+            "operator": "=",
+            "right": true
+          }
+        ]
+      }
+    ],
+    "funcFields": [
+      {
+        "xslHeader": "Số lượt khám bệnh",
+        "func": "count",
+        "isSelected": true,
+        "code": "soLuotKhamBenh",
+        "tableAlias": "hms_register",
+        "column": "patient_id"
+      },
+      {
+        "xslHeader": "Số lượt khám bệnh",
+        "func": "count",
+        "isSelected": true,
+        "code": "soLanDatHen",
+        "tableAlias": "hms_appointments",
+        "column": "customer_id"
+      },
+      {
+        "xslHeader": "Số lượt mua thuốc",
+        "func": "count",
+        "isSelected": true,
+        "code": "soLanDatHen",
+        "tableAlias": "hms_appointments",
+        "column": "customer_id"
+      }
+    ]
+  },
+  "whereConditions": {
+    "siteId": {
+      "aliasTable": "hms_patient",
+      "column": "site",
+      "operator": "=",
+      "value": null,
+      "type": "number"
+    },
+    "fromCreatedAt": {
+      "aliasTable": "hms_patient",
+      "column": "created_at",
+      "operator": ">=",
+      "value": null,
+      "type": "date"
+    },
+    "toCreatedAt": {
+      "aliasTable": "hms_patient",
+      "column": "created_at",
+      "operator": "<=",
+      "value": null,
+      "type": "date"
+    }
+  }
+}
