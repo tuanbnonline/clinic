@@ -8,4 +8,5 @@ import java.util.*
 @Repository
 interface FeeDiscountDetailRepository : JpaRepository<HmsFeeDiscountDetail, UUID> {
 
+    fun findAllByDiscountId(discountId: UUID): List<HmsFeeDiscountDetail>
 }

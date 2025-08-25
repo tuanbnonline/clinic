@@ -177,6 +177,10 @@ class StorageStockQuantityService(
         return storageStockQuantityRepository.searchStockSummary(search, pageable)
     }
 
+    fun searchStockDetail(search: SearchStorageStockQuantity, pageable: Pageable): Page<StorageStockQuantitySummary> {
+        return storageStockQuantityRepository.searchStockSummaryDetail(search, pageable)
+    }
+
     fun exportSearchStockSummary(search: SearchStorageStockQuantity): ByteArray {
         val result = searchStockSummary(search, Pageable.unpaged()).content
         val map = mutableMapOf<String, Any?>(
@@ -184,6 +188,17 @@ class StorageStockQuantityService(
         )
         return ExcelUtils.exportExcel(
             "stockSummaryQuantity.xlsx",
+            map,
+        )
+    }
+
+    fun exportSearchStockDetail(search: SearchStorageStockQuantity): ByteArray {
+        val result = searchStockDetail(search, Pageable.unpaged()).content
+        val map = mutableMapOf<String, Any?>(
+            "data" to result
+        )
+        return ExcelUtils.exportExcel(
+            "stockDetailQuantity.xlsx",
             map,
         )
     }

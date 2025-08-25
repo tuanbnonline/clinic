@@ -22,8 +22,8 @@ interface PharmaPriceRateRepository : JpaRepository<PharmaPriceRate, UUID> {
        select ppr
        from Pharma p
             left join PharmaPriceRate ppr on p.pharmaType = ppr.pharmaType and (p.pharmaGroup = ppr.pharmaGroup or (ppr.pharmaGroup is null and p.pharmaGroup is null))
-       where (coalesce(ppr.minPrice,null) is null or ppr.minPrice < :price ) 
-       and (coalesce(ppr.maxPrice,null) is null or ppr.maxPrice > :price)
+       where (coalesce(ppr.minPrice,null) is null or ppr.minPrice <= :price ) 
+       and (coalesce(ppr.maxPrice,null) is null or ppr.maxPrice >= :price)
        and p.id = :pharmaId
     """
     )

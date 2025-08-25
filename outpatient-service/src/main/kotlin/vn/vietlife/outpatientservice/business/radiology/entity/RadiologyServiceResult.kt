@@ -35,6 +35,10 @@ class RadiologyServiceResult(
 
     var machineId: UUID? = null,
 
+    var isFilmPrint: Boolean? = false,
+
+    var storageExternal: Boolean? = false,
+
     @Column(length = 5000)
     var reportText: String? = null,
 

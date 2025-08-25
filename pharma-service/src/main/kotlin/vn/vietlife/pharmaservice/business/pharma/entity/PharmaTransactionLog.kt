@@ -31,6 +31,7 @@ class PharmaTransactionLog(
     var purposeId: UUID? = null,
     var stockDocumentId: UUID? = null,
     var stockDocumentCode: String? = null,
+    var stockDocumentDate: LocalDate? = null,
     var storageId: UUID? = null,
     var quantityBefore: Double? = null,
     var quantityTransaction: Double? = null,

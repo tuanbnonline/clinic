@@ -204,4 +204,10 @@ class FeeDiscountService(
         return feeDiscountRepository.search(search, pageable)
     }
 
+    fun delete(id: UUID): HmsFeeDiscount {
+        val feeDiscount = feeDiscountRepository.findById(id).get()
+        feeDiscount.isDeleted = true
+        return feeDiscountRepository.save(feeDiscount)
+    }
+
 }
