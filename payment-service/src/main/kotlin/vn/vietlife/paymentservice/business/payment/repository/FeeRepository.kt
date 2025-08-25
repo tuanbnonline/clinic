@@ -23,61 +23,40 @@ interface FeeRepository : JpaRepository<Fee, UUID> {
 
     @Query(
         """
-    WITH discount_total AS (
-        SELECT fdd.discount_item AS register_service_id,
-               SUM(fdd.discount) AS total_discount,
-               fdd.id            AS discount_detail_id
-        FROM hms.fee_discount fd
-                 JOIN hms.fee_discount_detail fdd ON fd.id = fdd.discount_id
-        GROUP BY fdd.discount_item, fdd.id
-    ),
-    fee_advance_total AS (
-        SELECT register_id,
-               SUM(fee_advance) AS total_fee_advance
-        FROM hms.fee_advance
-        WHERE fee_advance_status IS NULL OR fee_advance_status = FALSE
-        GROUP BY register_id
+    SELECT hrs.id                             AS serviceId,
+       ss.name                            AS serviceName,
+       sc.name                            AS priceType,
+       hrs.is_combo                       AS isCombo,
+       hrs.price                          AS price,
+       hrs.quantity                       AS quantity,
+       hrs.price * hrs.quantity           AS intoMoney,
+       (hrs.price * hrs.quantity)         AS costAfter,
+       hrs.status                         AS status,
+       hrs.fee_status                     AS feeStatus,
+       hr.id                              AS registerId,
+       hp.id                              AS patientId,
+       hr.code                            AS registerCode,
+       hr.register_type                   AS registerType,
+       hrs.combo_id                       AS comboId,
+       hrs.service_id                     AS sId
+
+FROM hms.register_service hrs
+         JOIN hms.register hr ON hrs.register_id = hr.id
+         JOIN hms.patient hp ON hrs.patient_id = hp.id
+         LEFT JOIN system.sys_service ss ON hrs.service_id = ss.id
+         LEFT JOIN system.sys_category sc ON hrs.type_price_id = sc.id
+WHERE hr.id = CAST(:registerId AS uuid)
+  AND hp.is_deleted = FALSE
+  AND hp.is_active = TRUE
+  AND (hrs.is_combo IS NULL OR hrs.is_combo = FALSE)
+  AND hrs.is_active = TRUE
+  AND hrs.is_deleted = FALSE
+  AND hr.is_deleted = FALSE
+  AND hr.is_active = TRUE
+  AND (
+    :statusPayment = TRUE OR (hrs.fee_status IS NULL OR hrs.fee_status = 0)
     )
-
-    SELECT hrs.id                                                      AS serviceId,
-           ss.name                                                     AS serviceName,
-           sc.name                                                     AS priceType,
-           hrs.is_combo                                                AS isCombo,
-           hrs.price                                                   AS price,
-           hrs.quantity                                                AS quantity,
-           hrs.price * hrs.quantity                                    AS intoMoney,
-           COALESCE(dt.total_discount, 0)                              AS discount,
-           (hrs.price * hrs.quantity - COALESCE(dt.total_discount, 0)) AS costAfter,
-           hrs.status                                                  AS status,
-           hrs.fee_status                                              AS feeStatus,
-           hr.id                                                       AS registerId,
-           hp.id                                                       AS patientId,
-           hr.code                                                     AS registerCode,
-           hr.register_type                                            AS registerType,
-           COALESCE(fat.total_fee_advance, 0)                          AS feeAdvance,
-           dt.discount_detail_id                                       AS discountDetailId,
-           hrs.combo_id                                                AS comboId,
-           hrs.service_id                                              AS sId
-
-    FROM hms.register_service hrs
-             JOIN hms.register hr ON hrs.register_id = hr.id
-             JOIN hms.patient hp ON hrs.patient_id = hp.id
-             LEFT JOIN system.sys_service ss ON hrs.service_id = ss.id
-             LEFT JOIN system.sys_category sc ON hrs.type_price_id = sc.id
-             LEFT JOIN discount_total dt ON hrs.id = dt.register_service_id
-             LEFT JOIN fee_advance_total fat ON hr.id = fat.register_id 
-    WHERE hr.id = CAST(:registerId AS uuid)
-      AND hp.is_deleted = FALSE
-      AND hp.is_active = TRUE
-      AND (hrs.is_combo IS NULL OR hrs.is_combo = FALSE)
-      AND hrs.is_active = TRUE
-      AND hrs.is_deleted = FALSE
-      AND hr.is_deleted = FALSE
-      AND hr.is_active = TRUE
-      AND (
-        :statusPayment = TRUE OR (hrs.fee_status IS NULL OR hrs.fee_status = 0)
-      )
-      AND (hrs.status IS NULL OR hrs.status = 0 OR hrs.status = 1)
+  AND (hrs.status IS NULL OR hrs.status = 0 OR hrs.status = 1)
     """,
         nativeQuery = true
     )

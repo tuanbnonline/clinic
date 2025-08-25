@@ -43,4 +43,18 @@ WHERE fc.register_id = :registerId
     """, nativeQuery = true
     )
     fun getLstFeeCancelByRegisterId(registerId: UUID, pageable: Pageable): Page<FeeCancelResponse>
+
+    @Query(
+        """
+       SELECT fcd.*
+    FROM hms.fee_cancel_detail fcd
+             LEFT JOIN hms.fee_cancel fc ON fcd.cancel_id = fc.id
+    WHERE fc.is_deleted = FALSE
+      AND fc.is_active = TRUE
+      AND fc.patient_id = :patientId
+      AND (:registerId IS NULL OR fc.register_id = :registerId)
+    """, nativeQuery = true
+    )
+
+    fun getLstFeeCancelDetail(patientId: UUID, registerId: UUID?): List<HmsFeeCancelDetail>
 }
