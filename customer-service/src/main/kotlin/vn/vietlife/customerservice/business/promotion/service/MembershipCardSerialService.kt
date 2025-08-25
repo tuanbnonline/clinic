@@ -17,6 +17,7 @@ import vn.vietlife.customerservice.business.promotion.exception.MembershipCardNo
 import vn.vietlife.customerservice.business.promotion.exception.MembershipSerialNotFoundException
 import vn.vietlife.customerservice.business.promotion.repository.MembershipCardRepository
 import vn.vietlife.customerservice.business.promotion.repository.MembershipCardSerialRepository
+import vn.vietlife.utils.string.generateRandomString
 import java.time.LocalDate
 import java.util.*
 
@@ -55,8 +56,7 @@ class MembershipCardSerialService(
     }
 
     private fun generateSerial(card: MembershipCard): String {
-        val uuid = UUID.randomUUID().toString()
-        return "${card.code}_${uuid}"
+        return "${card.code}_${generateRandomString(12)}"
     }
 
     fun search(search: SearchCardSerialRequest, pageable: Pageable): Page<MembershipSerialProjection> {
@@ -73,7 +73,7 @@ class MembershipCardSerialService(
     fun assignCustomer(request: AssignCustomerSerialRequest): MembershipSerial {
         val serial = getById(request.serialId)
         val card =
-            membershipCardRepository.findById(serial.membershipPublishId!!)
+            membershipCardRepository.findById(serial.membershipId!!)
                 .orElseThrow { MembershipCardNotFoundException("notFound", "MembershipCard not found") }
         serial.apply {
             status = MembershipSerialStatus.ISSUED

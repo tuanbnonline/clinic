@@ -27,6 +27,7 @@ import vn.vietlife.utils.feign.CustomerClient
 import vn.vietlife.utils.jpa.JpaUtils
 import vn.vietlife.utils.string.StringFormat
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.util.*
@@ -91,6 +92,7 @@ class RegisterService(
 
     private fun createRegisterInfo(dto: RegisterRequest, patient: PatientEntity): RegisterEntity {
         return RegisterEntity(dto).apply {
+            registerDate = LocalDateTime.now()
             isAppointment = dto.appointmentId != null
             appointmentId = dto.appointmentId
             status = ExaminationStatus.NEW
@@ -106,7 +108,6 @@ class RegisterService(
             addressId = patient.addressId
             addressDetail = patient.address
             fullAddress = patient.fullAddress
-
             val indexSeq = getIndex()
             index = indexSeq.currentSeq.toLong()
             code = generateCode(indexSeq)

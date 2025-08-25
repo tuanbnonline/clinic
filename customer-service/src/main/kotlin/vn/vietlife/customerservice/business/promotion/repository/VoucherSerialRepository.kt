@@ -15,12 +15,13 @@ interface VoucherSerialRepository : JpaRepository<VoucherSerial, UUID> {
         """
         select vs.*
         from hms.voucher_serial vs
-            join hms.voucher v on v.id = vs.voucher_id and v.is_active = true and v.is_deleted = false and v.id = :#{#search.voucherId}
+            join hms.voucher v on v.id = vs.voucher_id and v.is_active = true and v.is_deleted = false
         where (coalesce(:#{#search.keyword},null) is null 
                         or lower(vs.serial) like concat('%', lower(:#{#search.keyword}),'%') 
                         or lower(v.code) like concat('%', lower(:#{#search.keyword}),'%') 
                 )
         and (coalesce(:#{#search.voucherCode},null) is null or lower(v.code) like concat('%',lower(:#{#search.voucherCode}) ,'%') )
+        and (coalesce(:#{#search.voucherId},null) is null or v.id = :#{#search.voucherId} )
         and (coalesce(:#{#search.serial},null) is null or lower(vs.serial) like concat('%', lower(:#{#search.serial}),'%') )
         and (coalesce(:#{#search.used},null) is null or vs.used = :#{#search.used} )
     """, nativeQuery = true

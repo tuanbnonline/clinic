@@ -17,7 +17,7 @@ interface RegisterOrderRepository : JpaRepository<RegisterOrderEntity, UUID> {
                ro.created_by            AS registerOrderCreatedBy,
                ro.created_at            AS registerOrderCreatedAt,
                s.name                   AS serviceName,
-               rs.type_price_id         AS typePriceId,
+               rs.type_price_id         AS priceTypeId,
                c.name                   AS typePriceName,
                rs.is_combo              AS isCombo,
                CASE
