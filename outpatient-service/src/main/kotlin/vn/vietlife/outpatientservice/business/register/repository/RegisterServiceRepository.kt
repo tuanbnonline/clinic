@@ -70,6 +70,8 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
     )
     fun findByRegisterId(registerId: UUID): List<PrescribedServiceProjection>
 
+    fun findAllByRegisterIdAndIsDeletedFalseAndIsActiveTrue(registerId: UUID): List<RegisterServiceEntity>
+
     fun findByRegisterIdAndExamIdAndIsDeletedFalse(registerId: UUID, examId: UUID): List<RegisterServiceEntity>
     fun findByRegisterIdAndIsDeletedFalse(registerId: UUID): List<RegisterServiceEntity>
 

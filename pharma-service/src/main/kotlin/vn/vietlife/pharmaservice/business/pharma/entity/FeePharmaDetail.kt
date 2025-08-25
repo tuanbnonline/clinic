@@ -8,6 +8,7 @@ import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDo
 import vn.vietlife.utils.audit.BaseEntity
 import vn.vietlife.utils.audit.HasSiteIdEntity
 import vn.vietlife.utils.audit.HasSiteIdEntityListener
+import vn.vietlife.utils.audit.SoftDeletableEntity
 import vn.vietlife.utils.constant.FeeStatus
 import java.math.BigDecimal
 import java.util.*
@@ -45,7 +46,7 @@ class FeePharmaDetail(
     @Column(columnDefinition = "hms.storage_export_status")
     var storageStatus: StorageExportStatus? = null,
     var status: FeeStatus? = null,
-) : BaseEntity(), HasSiteIdEntity {
+) : SoftDeletableEntity(), HasSiteIdEntity {
 
     companion object {
         fun fromStockDocumentDetailProjection(detail: StockDocumentDetailProjection): FeePharmaDetail {

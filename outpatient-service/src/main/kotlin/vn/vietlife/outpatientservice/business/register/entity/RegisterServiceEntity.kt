@@ -65,4 +65,11 @@ class RegisterServiceEntity(
         BY_PATIENT
     }
 
+    enum class RegisterServiceStatus {
+        CREATED,
+        PENDING_PAYMENT,
+        PENDING_EXECUTION,
+        CANCELLED,
+        EXECUTED
+    }
 }
