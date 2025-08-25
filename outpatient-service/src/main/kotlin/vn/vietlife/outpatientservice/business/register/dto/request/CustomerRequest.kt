@@ -42,6 +42,5 @@ data class CustomerRequest(
     var relWorkPlace: String? = null,
     var relFullAddress: String? = null,
 
-    var registerPolicy: List<*> = emptyList<String>(),
 
     )

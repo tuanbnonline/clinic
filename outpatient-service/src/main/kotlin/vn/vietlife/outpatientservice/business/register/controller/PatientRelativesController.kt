@@ -11,7 +11,7 @@ import java.util.*
 @RestController
 @RequestMapping("/api/v1/relative-patients")
 class PatientRelativesController(
-    private val patientRelativesService: PatientRelativesService
+    private val patientRelativesService: PatientRelativesService,
 ) {
     @GetMapping
     fun getPatientRelatives(@RequestParam patientId: UUID): BaseResponse {

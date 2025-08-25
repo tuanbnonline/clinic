@@ -66,7 +66,7 @@ class SurveyResponseController(
     fun getByRegisterExamPatient(registerId: UUID, examId: UUID, patientId: UUID) =
         BaseResponse(surveyResponseService.getByRegisterExamPatient(registerId, examId, patientId))
 
-    @PostMapping("/{surveyResponseId}/examination")
-    fun saveExamSurveyResponse(@PathVariable surveyResponseId: UUID, @RequestBody surveyResponse: SurveyResponse) =
-        BaseResponse(surveyResponseService.saveExamSurveyResponse(surveyResponseId, surveyResponse))
+    @PostMapping("/examination")
+    fun saveExamSurveyResponse(surveyResponseId: UUID?, hasSurvey: Boolean, @RequestBody surveyResponse: SurveyResponse) =
+        BaseResponse(surveyResponseService.saveExamSurveyResponse(surveyResponseId, hasSurvey, surveyResponse))
 }

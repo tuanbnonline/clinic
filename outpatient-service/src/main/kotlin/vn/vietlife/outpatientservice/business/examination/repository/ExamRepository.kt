@@ -31,6 +31,7 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID> {
                     e.exam_time AS examTime,
                     e.exam_status AS examStatus,
                     e.finished_at AS finishedAt,
+                    e.has_survey AS hasSurvey,
                     p.full_name AS patientName,
                     p.full_address AS patientAddress,
                     p.gender AS patientGender,

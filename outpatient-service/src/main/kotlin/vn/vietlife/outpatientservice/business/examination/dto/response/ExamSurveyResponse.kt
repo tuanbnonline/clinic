@@ -5,7 +5,8 @@ import java.util.*
 data class ExamSurveyDTO(
     var registerId: UUID,
     var patientId: UUID,
-    var surveyResponseId: UUID,
+    var surveyResponseId: UUID?,
+    var hasSurvey: Boolean = true,
     var answers: List<SurveyAnswerRequestDTO>
 )
 

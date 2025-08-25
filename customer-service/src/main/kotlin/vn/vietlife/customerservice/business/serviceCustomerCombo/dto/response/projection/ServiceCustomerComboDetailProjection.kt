@@ -1,5 +1,6 @@
 package vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.projection
 
+import java.math.BigDecimal
 import java.util.*
 
 interface ServiceCustomerComboDetailProjection {
@@ -12,5 +13,5 @@ interface ServiceCustomerComboDetailProjection {
     fun getQuantityLeft(): Int?
     fun getServiceName(): String?
     fun getServiceGroupName(): String?
-
+    fun getPriceCombo(): BigDecimal?
 }

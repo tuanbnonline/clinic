@@ -2,6 +2,7 @@ package vn.vietlife.outpatientservice.business.examination.service
 
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.outpatientservice.business.examination.dto.ServiceGroupTypePayload
 import vn.vietlife.outpatientservice.business.examination.dto.request.AdditionalSpecialtyRequest
 import vn.vietlife.outpatientservice.business.examination.entity.ExamEntity
@@ -103,9 +104,9 @@ class ExaminationService(
                     patientId = register.patientId!!
                     registerId = register.id!!
                     regNum = register.code!!
-                    typePriceId = register.registerType!!
+                    priceTypeId = register.registerType!!
                     quantity = 1
-                    status = RegisterServiceEntity.RegisterServiceStatus.PENDING_PAYMENT
+                    status = RegisterServiceStatus.PENDING_PAYMENT
                     registerOrderId = registerOrders.find { order -> it.serviceGroupId == order.serviceGroupId }?.id
 
                     //TODO: get user logged in

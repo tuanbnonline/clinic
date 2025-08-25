@@ -60,15 +60,22 @@ class ExaminationController(
 
     @PostMapping("/{examId}/survey")
     fun saveSurvey(@PathVariable examId: UUID, @RequestBody examSurvey: ExamSurveyDTO): FeignResponse<Nothing> {
+        val exam = examService.findById(examId)
+        if (exam.hasSurvey != examSurvey.hasSurvey) {
+            exam.hasSurvey = examSurvey.hasSurvey
+            examService.saveExam(exam)
+        }
+
         val examSurveyResponse = adminClient.saveExamSurveyResponse(
             examSurvey.surveyResponseId,
+            examSurvey.hasSurvey,
             mapOf(
                 "examId" to examId,
                 "registerId" to examSurvey.registerId,
-                "patientId" to examSurvey.patientId,
+                "patientId" to examSurvey.patientId
             )
         )
-        if (examSurveyResponse.status == HttpStatus.OK.value()) {
+        if (examSurveyResponse.status == HttpStatus.OK.value() && examSurvey.hasSurvey) {
             adminClient.saveSurveyResponseAnswers(examSurvey.surveyResponseId, examSurvey.answers.map {
                 mapOf(
                     "customText" to it.customText,
@@ -185,5 +192,10 @@ class ExaminationController(
     fun switchDepartment(
         @PathVariable examId: UUID,
         @RequestBody department: Map<String, Any>
-    ) = BaseResponse(examService.switchExamDepartment(examId, (department["departmentId"] as? String)?.toUuidOrNull()!!))
+    ) = BaseResponse(
+        examService.switchExamDepartment(
+            examId,
+            (department["departmentId"] as? String)?.toUuidOrNull()!!
+        )
+    )
 }

@@ -20,16 +20,16 @@ interface MembershipCardSerialRepository : JpaRepository<MembershipSerial, UUID>
                 p.code as customerCode,
                 p.phone_number as customerPhone,
                 ms.issue_date as issueDate,
-                ms.version as version,
+                mp.version as version,
                 ms.membership_id as membershipId,
                 ms.membership_publish_id as membershipPublishId
         from hms.membership_serial ms
-                 left join hms.membership_card mc on mc.id = ms.card_type_id and mc.is_active = true and mc.is_deleted = false
+                left join hms.membership_publish mp on ms.membership_publish_id = mp.id 
+                 left join hms.membership_card mc on mc.id = mp.membership_id and mc.is_active = true and mc.is_deleted = false
                  left join hms.patient p on p.id = ms.customer_id
         where (coalesce(:#{#search.membershipId},null) is null or ms.membership_id = :#{#search.membershipId})
         and (coalesce(:#{#search.serial},null) is null or lower(ms.serial) like concat('%', lower(:#{#search.serial}),'%') )
         and (coalesce(:#{#search.customerId},null) is null or ms.customer_id = :#{#search.customerId} )
-        order by mc.version
     """, nativeQuery = true
     )
     fun search(search: SearchCardSerialRequest, pageable: Pageable): Page<MembershipSerialProjection>
