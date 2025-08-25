@@ -34,7 +34,6 @@ import vn.vietlife.outpatientservice.business.register.repository.RegisterReposi
 import vn.vietlife.outpatientservice.business.register.repository.RegisterServiceRepository
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.NotFoundException
-import vn.vietlife.utils.exception.OperationException
 import vn.vietlife.utils.exception.ValidationException
 import vn.vietlife.utils.feign.AdminClient
 import vn.vietlife.utils.feign.LisClient
