@@ -75,7 +75,7 @@ GROUP BY hr.code,
         )
         ELSE 0
     END                                                               AS amountWaiting,
-    CASE WHEN cc.payment_status = 0 THEN NULL ELSE hr.register_date END AS receptionDate,
+    cc.contract_time                                                  AS receptionDate,
     'Thu gói'                                                         AS revenueType
 
 FROM hms.patient hp
@@ -183,7 +183,7 @@ GROUP BY hr.code,
         )
         ELSE 0
     END                                                               AS amountWaiting,
-    CASE WHEN cc.payment_status = 0 THEN NULL ELSE hr.register_date END AS receptionDate,
+    cc.contract_time                                                  AS receptionDate,
     'Thu gói'                                                         AS revenueType
 
 FROM hms.patient hp
@@ -250,8 +250,8 @@ WHERE hp.is_deleted = FALSE
                 hr.register_date         AS registerDate
             FROM hms.patient hp 
             LEFT JOIN hms.register hr 
-       ON hr.patient_id = hp.id 
-      AND (:#{#registerId} IS NULL OR hr.id = :#{#registerId})
+        ON hr.patient_id = hp.id 
+        AND hr.id = :registerId
 
             WHERE hp.id = :patientId
     """, nativeQuery = true

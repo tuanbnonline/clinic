@@ -1,6 +1,6 @@
 package vn.vietlife.paymentservice.business.payment.dto.response
 
-import vn.vietlife.paymentservice.business.payment.entity.HmsFeeDiscount
+import vn.vietlife.core.constant.outpatient.RegisterTypePolicy
 import vn.vietlife.paymentservice.business.payment.entity.HmsFeeDiscountDetail
 import java.math.BigDecimal
 import java.time.LocalDate
@@ -62,7 +62,7 @@ interface RegisterPolicyResponse {
     var id: UUID?
     var registerId: UUID?
     var registerDate: LocalDate?
-    var typePolicy: Long?
+    var typePolicy: RegisterTypePolicy?
     var refId: UUID?
     var refValue: UUID?
 }
