@@ -81,7 +81,7 @@ interface StockForecastingRepository : JpaRepository<StockForecasting, UUID> {
                   and ssn.storage_id = :storageOrder
                   )   as stockBase,
                (select sum(coalesce(quantity,0)) as stockAmount
-                    from storage_stock_quantity ssq
+                    from hms.storage_stock_quantity ssq
                     where ssq.pharma_id = :pharmaId
                       and ssq.storage_id = :storageOrder
               ) as stockAmount
@@ -160,7 +160,7 @@ interface StockForecastingRepository : JpaRepository<StockForecasting, UUID> {
                 sum(quantity) as forecastQuantity,
                 sfd.unit_id as unitId,
                 unit.name as unitName
-        from stock_forecasting_detail sfd
+        from hms.stock_forecasting_detail sfd
              left join system.sys_pharma pharma
                        on pharma.id = sfd.pharma_id and pharma.is_active = true and pharma.is_deleted = false
              left join system.sys_category unit
@@ -181,9 +181,9 @@ interface StockForecastingRepository : JpaRepository<StockForecasting, UUID> {
             p.id as pharmaId,
              sfd.quantity as forecastQuantity,
               sfd.stock_amount as stockQuantity
-        from stock_forecasting sf
+        from hms.stock_forecasting sf
                  left join system.sys_storage s on sf.storage_order = s.id and s.is_active = true and s.is_deleted = false
-                 left join stock_forecasting_detail sfd on sf.id = sfd.stock_forecasting_id
+                 left join hms.stock_forecasting_detail sfd on sf.id = sfd.stock_forecasting_id
                  left join system.sys_pharma p on p.id = :pharmaId
         where sfd.pharma_id = :pharmaId
           and sf.id in (:forecastIds)

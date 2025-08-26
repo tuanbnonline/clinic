@@ -44,6 +44,7 @@ class PharmaTransactionLogService(
             purposeId = stockSupplier.purposeId,
             stockDocumentId = stockSupplier.id,
             stockDocumentCode = stockSupplier.code,
+            stockDocumentDate = stockSupplier.date,
             storageId = stockSupplier.storageInId,
             quantityBefore = quantityBefore,
             quantityTransaction = detail.quantity,
