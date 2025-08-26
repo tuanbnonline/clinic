@@ -13,6 +13,7 @@ import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.request.Ser
 import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.PatientServiceComboDetails
 import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.ServiceComboCustomerResponse
 import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.ServiceCustomerComboDTO
+import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.projection.ServiceComboProjection
 import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.projection.ServiceCustomerComboProjection
 import vn.vietlife.customerservice.business.serviceCustomerCombo.entity.ServiceComboCustomer
 import vn.vietlife.customerservice.business.serviceCustomerCombo.entity.ServiceComboCustomerDetail
@@ -197,5 +198,9 @@ class ServiceCustomerComboService(
 
     fun getByPatientId(patientId: UUID): List<ServiceComboCustomerResponse> {
         return repository.findByPatientId(patientId)
+    }
+
+    fun getAllServiceComboByServiceCustomerComboIds(ids: List<UUID>): List<ServiceComboProjection> {
+        return repository.getAllServiceComboByServiceCustomerComboIds(ids)
     }
 }

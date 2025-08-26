@@ -5,21 +5,13 @@ import org.modelmapper.ModelMapper
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
-import vn.vietlife.customerservice.business.promotion.dto.request.CancelMembershipCardRequest
-import vn.vietlife.customerservice.business.promotion.dto.request.MembershipCardPublishRequest
-import vn.vietlife.customerservice.business.promotion.dto.request.MembershipCardRequestDTO
-import vn.vietlife.customerservice.business.promotion.dto.request.MembershipCardServiceRequestDTO
-import vn.vietlife.customerservice.business.promotion.dto.request.SearchMembershipCardDTO
+import vn.vietlife.customerservice.business.promotion.dto.request.*
 import vn.vietlife.customerservice.business.promotion.dto.response.MembershipCardProjection
 import vn.vietlife.customerservice.business.promotion.dto.response.MembershipCardResponse
 import vn.vietlife.customerservice.business.promotion.dto.response.MembershipCardServicesResponse
 import vn.vietlife.customerservice.business.promotion.entity.MembershipCard
 import vn.vietlife.customerservice.business.promotion.entity.MembershipCardStatus
-import vn.vietlife.customerservice.business.promotion.exception.MembershipCardCannotIssueException
-import vn.vietlife.customerservice.business.promotion.exception.MembershipCardNotFoundException
-import vn.vietlife.customerservice.business.promotion.exception.MembershipNotValidException
-import vn.vietlife.customerservice.business.promotion.exception.VoucherDuplicatedException
-import vn.vietlife.customerservice.business.promotion.exception.VoucherNotFoundException
+import vn.vietlife.customerservice.business.promotion.exception.*
 import vn.vietlife.customerservice.business.promotion.repository.MembershipCardRepository
 import java.util.*
 
@@ -158,5 +150,9 @@ class MembershipCardService(
                 )
             }
         return rs
+    }
+
+    fun getAllServiceComboByServiceCustomerComboIds(ids: List<UUID>): Int {
+        return 0
     }
 }

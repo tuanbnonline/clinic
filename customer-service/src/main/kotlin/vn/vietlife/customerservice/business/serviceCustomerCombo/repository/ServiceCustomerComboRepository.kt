@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.request.SearchServiceCustomerComboRequestDTO
 import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.ServiceComboCustomerResponse
+import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.projection.ServiceComboProjection
 import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.projection.ServiceCustomerComboProjection
 import vn.vietlife.customerservice.business.serviceCustomerCombo.entity.ServiceComboCustomer
 import java.util.*
@@ -81,6 +82,17 @@ WHERE scc.is_deleted = FALSE
     """, nativeQuery = true
     )
     fun findByPatientId(patientId: UUID): List<ServiceComboCustomerResponse>
+
+    @Query(
+        """
+        select sc.id,sc.name
+        from hms.service_combo_customer scc 
+            left join system.sys_service_combo sc on sc.id = scc.combo_id and sc.is_deleted = false and sc.is_active = true
+        where scc.is_deleted = false and scc.is_active = true
+        and scc.id in (:ids)
+    """, nativeQuery = true
+    )
+    fun getAllServiceComboByServiceCustomerComboIds(ids: List<UUID>): List<ServiceComboProjection>
 
 
 }
