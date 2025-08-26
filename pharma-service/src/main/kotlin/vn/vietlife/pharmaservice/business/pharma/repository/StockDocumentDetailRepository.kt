@@ -160,7 +160,7 @@ interface StockDocumentDetailRepository : JpaRepository<StockDocumentDetail, UUI
             join hms.pharma_stock_document psd on psdd.psd_id = psd.id and psd.is_active = true and psd.is_deleted = false
             left join system.sys_category c on psdd.unit_id = c.id and c.is_active = true and c.is_deleted = false
             left join system.sys_pharma p on psdd.pharma_id = p.id and p.is_active = true and p.is_deleted = false
-            left join pharma_stock_document_detail psddOri on psddOri.psd_id = psd.stock_document_ref and psddOri.is_active = true and psddOri.is_deleted = false
+            left join hms.pharma_stock_document_detail psddOri on psddOri.psd_id = psd.stock_document_ref and psddOri.is_active = true and psddOri.is_deleted = false
                 and psddOri.pharma_id = psdd.pharma_id and psddOri.batch_number = psdd.batch_number
         where psdd.psd_id = :psdId
     """, nativeQuery = true
