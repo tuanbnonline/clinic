@@ -518,7 +518,7 @@ FROM hms.service_combo_customer_detail scd
          LEFT JOIN hms.service_combo_customer scc ON scd.service_combo_customer_id = scc.id
          LEFT JOIN hms.patient hp ON scc.customer_id = hp.id
          INNER JOIN system.sys_service_combo_detail spd
-                    ON scd.service_id = spd.service_id AND scd.combo_id = spd.combo_id
+                    ON scd.service_id = spd.service_id AND scc.combo_id = spd.combo_id
          LEFT JOIN system.sys_service ss ON scd.service_id = ss.id
 WHERE scc.customer_id = :patientId
   AND hp.is_deleted = FALSE

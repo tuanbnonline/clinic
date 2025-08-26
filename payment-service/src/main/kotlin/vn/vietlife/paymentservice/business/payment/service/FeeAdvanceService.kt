@@ -57,7 +57,7 @@ class FeeAdvanceService(
         return feeAdvanceRepository.getLstFeeAdvance(patientId, registerId, pageable)
     }
 
-    fun getTotalPayment(patientId: UUID, registerId: UUID): BigDecimal {
+    fun getTotalPayment(patientId: UUID, registerId: UUID): BigDecimal? {
         return feeAdvanceRepository.getTotalPayment(patientId, registerId)
     }
 }
