@@ -2,21 +2,21 @@ package vn.vietlife.business.system.ref_range
 
 import vn.vietlife.business.system.entity.ReferenceRangeValue
 import vn.vietlife.shared.AbnormalFlag
-import vn.vietlife.shared.ResultValueType
+import vn.vietlife.shared.TypeData
 import java.util.*
 
-class CreateOrUpdateServiceParameter {
+open class LisServiceParameterRequest {
     var serviceId: UUID? = null
-
-    var servicesCode: String? = null
 
     var parameterId: UUID? = null
 
     var parameterCode: String? = null
 
+    var parameterName: String? = null
+
     var unit: String? = null
 
-    var typeData: ResultValueType? = null
+    var typeData: TypeData? = null
 
     var splitData: Boolean = false
 
@@ -35,6 +35,9 @@ class CreateOrUpdateServiceParameter {
     var isActive: Boolean = false
 }
 
+class LisServiceParameterResponse : LisServiceParameterRequest() {
+
+}
 
 class ServiceRefRangeRequest {
     var age: Int? = null
@@ -47,7 +50,7 @@ class ServiceParameterRequest {
     var parameterId: UUID? = null
     var value: String? = null
     var unit: String? = null
-    var typeDate: ResultValueType? = null
+    var typeDate: TypeData? = null
     var referenceRange: String? = null //Cho Response
     var abnormalFlag: AbnormalFlag? = null //Cho Response
 }

@@ -9,7 +9,7 @@ import vn.vietlife.business.lis.SpecimenTestRepository
 import vn.vietlife.business.lis.entity.TestResult
 import vn.vietlife.business.lis.test_result.au400.AU400
 import vn.vietlife.business.system.LabAnalyzerRepository
-import vn.vietlife.business.system.ServiceLabAnalyzerRepository
+import vn.vietlife.business.system.service_parameter.ServiceLabAnalyzerRepository
 import vn.vietlife.business.system.entity.LabAnalyzer
 import vn.vietlife.business.system.ref_range.ServiceParameterRequest
 import vn.vietlife.business.system.ref_range.ServiceRefRangeRequest

@@ -89,7 +89,7 @@ class HBUServiceTestResultService(
         }
 
         val testResultMap = tsProjections.groupBy { it ->
-            vn.vietlife.outpatientservice.business.lis.hematology_biochemistry_urinalysis.HBUServiceHBUTestResult()
+            HBUServiceHBUTestResult()
                 .apply {
                     modelMapper.map(it, this)
                 }

@@ -9,8 +9,9 @@ import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.Table
+import org.hibernate.annotations.SQLRestriction
 import org.hibernate.annotations.Type
-import vn.vietlife.shared.ResultValueType
+import vn.vietlife.shared.TypeData
 import vn.vietlife.utils.audit.SoftDeletableEntity
 import java.util.*
 
@@ -19,6 +20,7 @@ import java.util.*
  */
 @Entity
 @Table(name = "lis_service_ref_range", schema = "system")
+@SQLRestriction("is_deleted = FALSE AND is_active = TRUE")
 class ServiceRefRange(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -26,7 +28,7 @@ class ServiceRefRange(
 
     var serviceId: UUID? = null,
 
-    var serviceCode: String? = null,
+    var servicesCode: String? = null,
 
     var parameterId: UUID? = null,
 
@@ -35,7 +37,7 @@ class ServiceRefRange(
     var unit: String? = null,
 
     @Enumerated(EnumType.STRING)
-    var typeData: ResultValueType? = null,
+    var typeData: TypeData? = null,
 
     var splitData: Boolean = false,
 
