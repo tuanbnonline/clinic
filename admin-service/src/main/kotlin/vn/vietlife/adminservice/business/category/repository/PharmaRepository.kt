@@ -113,6 +113,7 @@ interface PharmaRepository : ICategoryHasCodeRepository<Pharma> {
         and (coalesce(:#{#search.name},null) is null or lower(m.name) like concat('%',lower(:#{#search.name}),'%'))
         and (coalesce(:#{#search.code},null) is null or lower(m.code) like concat('%',lower(:#{#search.code}),'%'))
         and (coalesce(:#{#search.pharmaTypeId},null) is null or m.pharmaType = :#{#search.pharmaTypeId})
+        and (coalesce(:#{#search.pharmaGroupId},null) is null or m.pharmaGroup = :#{#search.pharmaGroupId})
         and m.isDeleted = false
     """
     )

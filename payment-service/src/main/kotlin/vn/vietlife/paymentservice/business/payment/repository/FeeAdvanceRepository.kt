@@ -45,5 +45,5 @@ WHERE rs.patient_id = :patientId
   AND rs.register_id = :registerId
     """, nativeQuery = true
     )
-    fun getTotalPayment(patientId: UUID, registerId: UUID): BigDecimal
+    fun getTotalPayment(patientId: UUID, registerId: UUID): BigDecimal?
 }

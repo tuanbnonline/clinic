@@ -196,6 +196,9 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, U
         where (coalesce(:#{#search.storageIds},null) is null or ssq.storage_id in (:#{#search.storageIds}))
         and (coalesce(:#{#search.pharmaCode},null) is null or lower(p.code) like concat('%',lower(:#{#search.pharmaCode}),'%') )
         and (coalesce(:#{#search.pharmaName},null) is null or lower(p.name) like concat('%',lower(:#{#search.pharmaName}),'%') )
+        and (coalesce(:#{#search.keyword},null) is null or lower(p.name) like concat('%',lower(:#{#search.keyword}),'%') 
+         or lower(p.code) like concat('%',lower(:#{#search.keyword}),'%')
+         )
         group by ssq.pharma_id,p.code,p.name,p.active_pharma_ingredient,unit.id
     """, nativeQuery = true
     )
