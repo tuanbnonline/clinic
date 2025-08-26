@@ -13,7 +13,7 @@ interface RegisterPolicyRepository : JpaRepository<RegisterPolicyEntity, UUID> {
 
     @Query(
         """
-        select  rp.*,
+        select  
                 case when rp.type_policy = cast(:typePolicyCombo as register_type_policy) then rp.ref_id
                     else null
                 end as comboId,
@@ -30,13 +30,14 @@ interface RegisterPolicyRepository : JpaRepository<RegisterPolicyEntity, UUID> {
                     else null
                 end as pricePolicyId,
                 case when rp.type_policy = cast(:typePolicyVoucher as register_type_policy) 
-                        or rp.type_policy = cast(:typePolicyCard as register_type_policy) 
-                    then rp.ref_value
+                        then vs.serial
+                    when rp.type_policy = cast(:typePolicyCard as register_type_policy) 
+                    then ms.serial
                     else null
-                end as serial
+                end as refValue
          from hms.register_policy rp
-            left join hms.voucher_serial vs on rp.voucher_id = vs.id
-            left join hms.membership_serial ms on rp.member_card_id = ms.id
+            left join hms.voucher_serial vs on rp.ref_id = vs.id
+            left join hms.membership_serial ms on rp.ref_id = ms.id
          where rp.register_id = :registerId
     """, nativeQuery = true
     )
