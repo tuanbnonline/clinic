@@ -27,7 +27,7 @@ class PaymentWaitingController(
     @GetMapping("/{patientId}")
     fun findInforPatient(
         @PathVariable patientId: UUID,
-        @RequestParam(required = false) registerId: UUID
+        @RequestParam(required = false) registerId: UUID?
     ): BaseResponse {
         return BaseResponse(paymentWaitingService.findInforPatient(patientId, registerId))
     }

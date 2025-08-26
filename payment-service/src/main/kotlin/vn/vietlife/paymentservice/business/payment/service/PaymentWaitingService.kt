@@ -32,7 +32,7 @@ class PaymentWaitingService(
         return paymentWaitingRepo.search(search, pageable)
     }
 
-    fun findInforPatient(patientId: UUID, registerId: UUID): PatientInforResponse {
+    fun findInforPatient(patientId: UUID, registerId: UUID?): PatientInforResponse {
         return paymentWaitingRepo.findInforPatient(patientId, registerId)
     }
 

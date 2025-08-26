@@ -5,8 +5,13 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.core.constant.pharma.PharmaTransactionLogType
+import vn.vietlife.pharmaservice.business.pharma.dto.request.reportStorageStock.SearchReportStorageStock
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stockCard.SearchStockCard
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockIODetail.SearchStockIODetail
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockIOSummary.SearchStockIOSummary
+import vn.vietlife.pharmaservice.business.pharma.dto.response.reportStorageStock.ReportStorageStockDetailProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.reportStorageStock.ReportStorageStockSummaryProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.stockCard.StockCardProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.stockIODetail.StockIODetailProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.stockIOSummary.StockIOSummaryProjection
 import vn.vietlife.pharmaservice.business.pharma.entity.PharmaTransactionLog
@@ -230,4 +235,90 @@ interface PharmaTransactionLogRepository : JpaRepository<PharmaTransactionLog, S
         logTypeReceipt: String = PharmaTransactionLogType.RECEIPT.name,
         logTypeIssue: String = PharmaTransactionLogType.ISSUE.name,
     ): Page<StockIODetailProjection>
+
+
+    @Query(
+        """
+        select  
+                l.pharma_id as pharmaId,
+                p.name as pharmaName,
+                p.code as pharmaCode,                
+                p.active_pharma_ingredient as activePharmaIngredient,
+                unit.id as unitId,
+                unit.name as unitName,
+                sum(l.quantity_after) as totalQuantity
+        from hms.pharma_transaction_log l
+            left join system.sys_pharma p on l.pharma_id = p.id and p.is_active = true and p.is_deleted = false
+            left join system.sys_category unit on unit.id = p.unit_storage_id and unit.is_active = true and unit.is_deleted = false
+        where l.storage_id = :#{#search.storageId} 
+             and (coalesce(:#{#search.date},null) is null or l.stock_document_date = :#{#search.date} )
+            and (coalesce(:#{#search.keyword},null) is null or lower(p.code) like concat('%',lower(:#{#search.keyword}),'%') 
+                or lower(p.name) like concat('%',lower(:#{#search.keyword}),'%')
+             )
+        group by l.pharma_id, l.batch_number,l.storage_id,p.id,unit.id,unit.name
+    """, nativeQuery = true
+    )
+    fun searchReportStorageStockSummary(
+        search: SearchReportStorageStock,
+        pageable: Pageable,
+    ): Page<ReportStorageStockSummaryProjection>
+
+    @Query(
+        """
+        select  l.pharma_id as pharmaId,
+                p.name as pharmaName,
+                p.code as pharmaCode,
+                p.active_pharma_ingredient as activePharmaIngredient,
+                unit.id as unitId,
+                unit.name as unitName,
+                l.batch_number as batchNumber,
+                l.quantity_after as totalQuantity
+        from hms.pharma_transaction_log l
+            left join system.sys_pharma p on l.pharma_id = p.id and p.is_active = true and p.is_deleted = false
+            left join system.sys_category unit on unit.id = p.unit_storage_id and unit.is_active = true and unit.is_deleted = false
+        where l.storage_id = :#{#search.storageId} 
+             and (coalesce(:#{#search.date},null) is null or l.stock_document_date = :#{#search.date} )
+            and (coalesce(:#{#search.keyword},null) is null or lower(p.code) like concat('%',lower(:#{#search.keyword}),'%') 
+                or lower(p.name) like concat('%',lower(:#{#search.keyword}),'%')
+             )
+    """, nativeQuery = true
+    )
+    fun searchReportStorageStockDetail(
+        search: SearchReportStorageStock,
+        pageable: Pageable,
+    ): Page<ReportStorageStockDetailProjection>
+
+    @Query(
+        """
+        select  l.receipt_id as receiptId,
+                l.receipt_code as receiptCode,
+                l.receipt_date as receiptDate,
+                l.batch_number as batchNumber,
+                l.type as type,
+                l.stock_document_code as stockDocumentCode,
+                l.stock_document_date as stockDocumentDate,
+                case when l.type = cast(:transactionLogTypeIn as hms.pharma_transaction_log_type) then storage.name
+                    else null end as storageIn,
+                case when l.type = cast(:transactionLogTypeOut as hms.pharma_transaction_log_type) then storage.name
+                    else null end as storageOut,
+                l.quantity_before as quantityBefore,
+                l.quantity_transaction as quantityTransaction,
+                l.quantity_after as quantityAfter
+        from hms.pharma_transaction_log l
+            left join system.sys_pharma p on l.pharma_id = p.id and p.is_active = true and p.is_deleted = false
+            left join system.sys_category unit on unit.id = p.unit_storage_id and unit.is_active = true and unit.is_deleted = false
+            left join system.sys_storage storage on storage.id = l.storage_id and storage.is_active = true and storage.is_deleted = false
+        where l.storage_id = :#{#search.storageId} 
+            and (coalesce(:#{#search.fromDate},null) is null or l.stock_document_code >= :#{#search.fromDate} )
+            and (coalesce(:#{#search.toDate},null) is null or l.stock_document_code <= :#{#search.toDate} )
+            and (coalesce(:#{#search.pharmaId},null) is null or l.pharma_id = :#{#search.pharmaId} )
+    """, nativeQuery = true
+    )
+    fun searchStockCard(
+        search: SearchStockCard,
+        pageable: Pageable,
+        transactionLogTypeIn: String = PharmaTransactionLogType.RECEIPT.name,
+        transactionLogTypeOut: String = PharmaTransactionLogType.ISSUE.name,
+    ): Page<StockCardProjection>
+
 }

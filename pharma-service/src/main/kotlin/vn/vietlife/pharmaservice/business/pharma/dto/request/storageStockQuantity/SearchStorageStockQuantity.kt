@@ -9,4 +9,5 @@ data class SearchStorageStockQuantity(
     var pharmaId: UUID? = null,
     var pharmaCode: String? = null,
     var pharmaName: String? = null,
+    var keyword: String? = null,
 )
