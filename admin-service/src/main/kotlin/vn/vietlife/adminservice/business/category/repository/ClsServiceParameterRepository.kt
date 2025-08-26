@@ -21,4 +21,5 @@ interface ClsServiceParameterRepository : JpaRepository<ClsServiceParameter, UUI
     """
     )
     fun softDeleteAllByIds(ids: List<UUID>)
+    fun findByIdAndServiceId(serviceId: UUID, parameterId: UUID): Optional<ClsServiceParameter>
 }

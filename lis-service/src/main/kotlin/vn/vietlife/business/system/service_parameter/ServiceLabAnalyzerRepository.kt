@@ -1,4 +1,4 @@
-package vn.vietlife.business.system
+package vn.vietlife.business.system.service_parameter
 
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query

@@ -3,6 +3,7 @@ package vn.vietlife.utils.feign
 import org.springframework.cloud.openfeign.FeignClient
 import org.springframework.cloud.openfeign.SpringQueryMap
 import org.springframework.data.domain.Pageable
+import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
@@ -80,10 +81,6 @@ interface AdminClient {
         @RequestParam ids: List<UUID>
     ): FeignResponse<List<ServiceFeignResponse>>
 
-    @GetMapping("/api/v1/service-parameters/search")
-    fun getAllServiceParameterByServiceIdIn(
-        @RequestParam serviceIds: List<UUID>
-    ): FeignResponse<List<ServiceParameterFeignResponse>>
 
     @GetMapping("/api/v1/service-groups/{serviceGroupId}")
     fun getServiceGroupById(@PathVariable serviceGroupId: UUID): FeignResponse<ServiceGroupResponse>
@@ -118,6 +115,20 @@ interface AdminClient {
         @PathVariable id: UUID
     ): FeignResponse<CategoryFeignResponseDTO>
 
-    @GetMapping("/api/v1/lis/service-parameter")
-    fun createServiceParameter(@RequestBody dtoList: List<Map<String, Any>>): FeignResponse<List<ServiceParameterFeignResponse>>
+    @GetMapping("/api/v1/service-parameters/search")
+    fun getAllServiceParameterByServiceIdIn(
+        @RequestParam serviceIds: List<UUID>
+    ): FeignResponse<List<ServiceParameterFeignResponse>>
+
+    @GetMapping("/api/v1/service-parameters/{id}")
+    fun getServiceParameterById(
+        @PathVariable id: UUID
+    ): FeignResponse<ServiceParameterFeignResponse>
+
+    @PostMapping("/api/v1/service-parameters")
+    fun createServiceParameter(@RequestBody request: List<Map<String, Any?>>): FeignResponse<List<ServiceParameterFeignResponse>>
+
+    @DeleteMapping("/api/v1/service-parameters")
+    fun softDeleteAllByIds(@RequestParam ids: List<UUID>): FeignResponse<Unit>
+
 }
