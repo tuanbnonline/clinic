@@ -79,7 +79,7 @@ class RegisterServiceService(
     fun savePrescribedService(
         registerRequest: RegisterRequest, patient: PatientEntity, register: RegisterEntity,
     ): RegisterServiceEntity {
-
+        val isCombo = registerRequest.registerPoliciesInfo?.combos?.isNotEmpty() ?: false
         val registerServiceEntity = RegisterServiceEntity().apply {
             registerRequest.registerServiceInfo?.let {
                 id = it.id
@@ -91,7 +91,10 @@ class RegisterServiceService(
                 priceTypeId = it.priceTypeId
                 deptService = it.deptService
                 price = it.price
-
+                this.isCombo = isCombo
+                comboId =
+                    if (isCombo) registerRequest.registerPoliciesInfo?.combos?.first()?.comboId else null
+                comboPrice = if (isCombo) it.price else null
                 quantity = 1
 //                registerOrderId = registerOrder?.id
 //                registerOrderNumber = registerOrder?.registerOrderNumber
@@ -211,7 +214,7 @@ class RegisterServiceService(
     fun editPrescribedService(
         registerId: UUID,
         examId: UUID?,
-        prescribedServices: List<RegisterServiceEntity>
+        prescribedServices: List<RegisterServiceEntity>,
     ): List<RegisterServiceEntity> {
 //        if (examId == null) {
 //            val registerServices =
