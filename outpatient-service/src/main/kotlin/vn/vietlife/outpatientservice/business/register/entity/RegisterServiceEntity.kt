@@ -29,7 +29,7 @@ class RegisterServiceEntity(
     var serviceTypeId: UUID? = null,
     var serviceGroupId: UUID? = null,
     var serviceId: UUID? = null,
-    var priceTypeId: UUID? = null,
+    var typePriceId: UUID? = null,
     var priceId: UUID? = null,
     var price: BigDecimal? = null,
     var quantity: Int? = null,

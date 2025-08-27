@@ -88,7 +88,7 @@ class RegisterServiceService(
                 patientId = patient.id!!
                 registerId = register.id!!
                 regNum = register.code!!
-                priceTypeId = it.priceTypeId
+                typePriceId = it.priceTypeId
                 deptService = it.deptService
                 price = it.price
                 this.isCombo = isCombo
