@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.adminservice.business.category.dto.SearchModel
+import vn.vietlife.adminservice.business.category.dto.ServiceSearchRequest
 import vn.vietlife.adminservice.business.category.service.impl.ServiceService
 import vn.vietlife.utils.payload.BaseResponse
 import java.util.*
@@ -19,10 +20,10 @@ class ServiceController(
 
     @GetMapping("/search")
     fun search(
-        searchModel: SearchModel,
+        searchModel: ServiceSearchRequest,
         pageable: Pageable = Pageable.ofSize(10)
     ): BaseResponse {
-        return BaseResponse(serviceService.searchCommon(searchModel, pageable))
+        return BaseResponse(serviceService.search(searchModel, pageable))
     }
 
     @GetMapping("/{id}")

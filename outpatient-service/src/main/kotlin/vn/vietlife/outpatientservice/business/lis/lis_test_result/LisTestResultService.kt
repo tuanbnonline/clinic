@@ -65,12 +65,12 @@ class LisTestResultService(
 
         val serviceIds = prescribedServices.map { it.serviceId!! }
         val serviceParameters = adminClient.getAllServiceParameterByServiceIdIn(serviceIds).run {
-            if (status == HttpStatus.OK.value()) this.data else throw RegisterServiceOperationException(
+            if (status == HttpStatus.OK.value()) this.data.content else throw RegisterServiceOperationException(
                 code = "notFound",
                 message = i18n.getMessage("registerService.notFound")
             )
         }
-        val serviceParameterMap = serviceParameters!!.groupBy { it.serviceId }
+        val serviceParameterMap = serviceParameters.groupBy { it.serviceId }
 
         val specimens = mutableListOf<Specimen>()
         val specimenTests = mutableListOf<SpecimenTest>()
