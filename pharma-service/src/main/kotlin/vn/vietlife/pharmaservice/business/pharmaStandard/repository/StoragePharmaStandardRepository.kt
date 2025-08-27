@@ -16,7 +16,8 @@ interface StoragePharmaStandardRepository : JpaRepository<StoragePharmaStandard,
         select sps.*, s.name as storageName
         from hms.storage_pharma_standard sps  
             left join system.sys_storage s on sps.storage_id = s.id and s.is_deleted = false and s.is_active = true
-        where (coalesce(:#{#search.storageId},null) is null or sps.storage_id = :#{#search.storageId} )
+        where sps.is_deleted = false 
+        and (coalesce(:#{#search.storageId},null) is null or sps.storage_id = :#{#search.storageId} )
         and (coalesce(:#{#search.name},null) is null or sps.name = :#{#search.name} )
         and (coalesce(:#{#search.id},null) is null or sps.id = :#{#search.id} )
         and (coalesce(:#{#search.keyword},null) is null or unaccent(sps.name) ilike concat('%',unaccent(:#{#search.keyword}),'%')

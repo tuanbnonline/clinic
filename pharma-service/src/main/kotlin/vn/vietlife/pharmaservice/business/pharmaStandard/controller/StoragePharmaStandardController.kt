@@ -28,6 +28,13 @@ class StoragePharmaStandardController(
         return BaseResponse(storagePharmaStandardService.updateStoragePharmaStandard(id, body))
     }
 
+    @DeleteMapping("/{id}")
+    fun deleteStoragePharmaStandard(
+        @PathVariable id: UUID,
+    ): BaseResponse {
+        return BaseResponse(storagePharmaStandardService.deleteStoragePharmaStandard(id))
+    }
+
     @GetMapping
     fun search(search: SearchStoragePharmaStandardRequest, pageable: Pageable): BaseResponse {
         return BaseResponse(storagePharmaStandardService.search(search, pageable))

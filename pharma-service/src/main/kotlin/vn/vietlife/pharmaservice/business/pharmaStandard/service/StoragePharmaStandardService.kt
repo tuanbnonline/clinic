@@ -68,6 +68,13 @@ class StoragePharmaStandardService(
             ?: throw StoragePharmaStandardNotFoundException("notFound", "Storage pharma standard not found")
     }
 
+    fun deleteStoragePharmaStandard(id: UUID): StoragePharmaStandard {
+        return getById(id).apply {
+            isDeleted = true
+            storagePharmaStandardRepository.save(this)
+        }
+    }
+
     private fun generateCode(): String {
         val now = LocalDate.now()
         val dateCode = now.format(DateTimeFormatter.ofPattern("yyMMdd"))
