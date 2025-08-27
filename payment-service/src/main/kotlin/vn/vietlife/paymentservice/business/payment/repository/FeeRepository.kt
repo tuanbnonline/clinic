@@ -48,7 +48,6 @@ FROM hms.register_service hrs
 WHERE hr.id = CAST(:registerId AS uuid)
   AND hp.is_deleted = FALSE
   AND hp.is_active = TRUE
-  AND (hrs.is_combo IS NULL OR hrs.is_combo = FALSE)
   AND hrs.is_active = TRUE
   AND hrs.is_deleted = FALSE
   AND hr.is_deleted = FALSE
@@ -520,7 +519,7 @@ FROM hms.service_combo_customer_detail scd
          INNER JOIN system.sys_service_combo_detail spd
                     ON scd.service_id = spd.service_id AND scc.combo_id = spd.combo_id
          LEFT JOIN system.sys_service ss ON scd.service_id = ss.id
-WHERE scc.customer_id = :patientId
+WHERE scd.service_combo_customer_id = :serviceComboCustomerId
   AND hp.is_deleted = FALSE
   AND hp.is_active = TRUE
   AND scc.is_active = TRUE
@@ -529,7 +528,7 @@ WHERE scc.customer_id = :patientId
   AND CURRENT_TIMESTAMP < scc.expire_time
     """, nativeQuery = true
     )
-    fun getServiceComBoCustomerDetail(patientId: UUID, pageable: Pageable): Page<RegisterServiceResponse>
+    fun getServiceComBoCustomerDetail(serviceComboCustomerId: UUID, pageable: Pageable): Page<RegisterServiceResponse>
 
 
     @Query(
@@ -593,9 +592,9 @@ WHERE scc.customer_id = :patientId
        f.fee_payment                                                 AS feePayment,
        f.patient_pay                                                 AS patientPay,
        f.patient_leftover                                            AS patientLeftover
-FROM hms.hms_fee f
-         LEFT JOIN hms.his_patient hp ON f.pid = hp.id
-         LEFT JOIN hms.his_register hr ON f.register_id = hr.id
+FROM hms.fee f
+         LEFT JOIN hms.patient hp ON f.pid = hp.id
+         LEFT JOIN hms.register hr ON f.register_id = hr.id
          LEFT JOIN system.sys_site ss ON f.site_id = ss.id
 WHERE f.pid = :patientId
   AND f.site_id = :siteId
@@ -617,7 +616,7 @@ WHERE f.pid = :patientId
        hrs.price            AS price,
        hrs.quantity         AS quantity,
        hrs.price * hrs.quantity AS intoMoney
-FROM hms.his_register_service hrs
+FROM hms.register_service hrs
          LEFT JOIN system.sys_service_group sg ON hrs.service_group_id = sg.id
          LEFT JOIN system.sys_service ss ON hrs.service_id = ss.id
 WHERE hrs.fee_id = :feeId
@@ -627,14 +626,12 @@ WHERE hrs.fee_id = :feeId
 
     @Query(
         """
-        SELECT f.fee_number                                                  AS feeNumber,
+       SELECT f.fee_number                                                  AS feeNumber,
        f.id                                                          AS feeId,
        hp.code                                                       AS patientCode,
        hr.code                                                       AS registerCode,
        hp.full_name                                                  AS customerName,
-       CASE
-           WHEN hp.gender = 1 THEN 'Nam'
-           ELSE 'Nữ' END                                             AS gender,
+       gender.name                                                   as gender,
        ((SELECT EXTRACT(YEAR FROM CURRENT_DATE)) - hp.year_of_birth) AS age,
        hp.full_address                                               AS fullAddress,
        ss.name                                                       AS siteName,
@@ -646,10 +643,12 @@ WHERE hrs.fee_id = :feeId
        f.fee_payment                                                 AS feePayment,
        f.patient_pay                                                 AS patientPay,
        f.patient_leftover                                            AS patientLeftover
-FROM hms.hms_fee f
-         LEFT JOIN hms.his_patient hp ON f.pid = hp.id
-         LEFT JOIN hms.his_register hr ON f.register_id = hr.id
+FROM hms.fee f
+         LEFT JOIN hms.patient hp ON f.pid = hp.id
+         LEFT JOIN hms.register hr ON f.register_id = hr.id
          LEFT JOIN system.sys_site ss ON f.site_id = ss.id
+         LEFT JOIN system.sys_category gender
+                   ON hp.gender = gender.id and gender.is_active = TRUE AND gender.is_deleted = FALSE
 WHERE f.id = :feeId
     """, nativeQuery = true
     )

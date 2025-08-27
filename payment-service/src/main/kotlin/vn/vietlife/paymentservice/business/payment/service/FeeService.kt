@@ -162,8 +162,8 @@ class FeeService(
                             id = null
                             siteId = requestUtils.getSiteId()
                             feeId = hmsFee.id
-                            deptOrderId = null //đợi phân quyền
-                            empOrderId = null //đợi phân quyền
+                            deptOrderId = request.feeModel?.feePaymentDept
+                            empOrderId = requestUtils.getUserId()
                             registerOrderNumber = registerService?.regNum
                             feeItemId = feeItemIdCheck
                             isCombo = request.feeModel?.isCombo!!
@@ -172,10 +172,10 @@ class FeeService(
                             feeCurrencyId = null
                             feeCurrencyExcRate = null
                             quantity = dto.quantity?.toInt()
-                            feePriceBase = dto.price
+                            feePriceBase = dto.price //đơn giá doanh thu (đơn giá lý thuyết theo bảng giá hoặc theo gói ...): nếu is_combo =1: lấy đơn giá từ bảng giá gói
                             feePriceSub = null //Đơn giá hỗ trợ (đơn giá theo BHYT nếu có)
                             feePriceSubCash = null //Đơn giá hỗ trợ chi trả (Sau khi đã tính % hỗ trợ theo đầu thẻ)
-                            feePriceCash = null //Đơn giá thanh toán = đơn giá doanh thu - đơn giá hỗ trợ chi trả
+                            feePriceCash = dto.price //Đơn giá thanh toán = đơn giá doanh thu - đơn giá hỗ trợ chi trả
                             feeTotalRevenue = BigDecimal(dto.quantity ?: 0)
                                 .multiply(dto.price ?: BigDecimal.ZERO)
                             feeDiscount = dto.discount
@@ -309,8 +309,8 @@ class FeeService(
         }
     }
 
-    fun getServiceComBoCustomerDetail(patientId: UUID, pageable: Pageable): Page<RegisterServiceResponse> {
-        return feeRepository.getServiceComBoCustomerDetail(patientId, pageable)
+    fun getServiceComBoCustomerDetail(serviceComboCustomerId: UUID, pageable: Pageable): Page<RegisterServiceResponse> {
+        return feeRepository.getServiceComBoCustomerDetail(serviceComboCustomerId, pageable)
     }
 
     @Transactional

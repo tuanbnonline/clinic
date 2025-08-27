@@ -27,6 +27,7 @@ interface PaymentWaitingRepository : JpaRepository<Fee, UUID> {
        hp.year_of_birth              AS yearOfBirth,
        hr.request_type               AS requestType,
        hr.id                         AS registerId,
+       NULL::uuid                    AS serviceComboCustomerId,
        SUM(hrs.price * hrs.quantity) AS amountWaiting,
        hr.register_date              AS receptionDate,
        'Thu phí dịch vụ'             AS revenueType
@@ -59,6 +60,7 @@ GROUP BY hr.code,
     hp.year_of_birth                                                   AS yearOfBirth,
     CASE WHEN cc.payment_status = 0 THEN NULL ELSE hr.request_type END AS requestType,
     CASE WHEN cc.payment_status = 0 THEN NULL ELSE hr.id END           AS registerId,
+    cc.id                                                              AS serviceComboCustomerId,
     CASE
         WHEN cc.payment_status = 0 THEN cc.price_sell
         WHEN cc.payment_status = 2 THEN (
@@ -91,22 +93,7 @@ WHERE hp.is_deleted = FALSE
   AND cc.is_active = TRUE
   AND cc.active_time < CURRENT_TIMESTAMP
   AND cc.expire_time > CURRENT_TIMESTAMP
-  AND (
-    cc.payment_status = 0
-    OR (
-        cc.payment_status = 2
-        AND EXISTS (
-            SELECT 1
-            FROM hms.register r
-            JOIN hms.register_service rs ON rs.register_id = r.id
-            WHERE r.patient_id = hp.id
-              AND r.is_deleted = FALSE
-              AND r.is_active = TRUE
-              AND rs.combo_id = cc.id
-              AND rs.is_deleted = FALSE
-        )
-    )
-  ))
+  AND cc.payment_status = 0)
 SELECT *
 FROM all_data
        WHERE 1=1
@@ -128,13 +115,14 @@ FROM all_data
         countQuery = """
        WITH all_data AS (
            -- Dữ liệu từ register
-           SELECT hr.code                       AS registerCode,
+           SELECT hr.code            AS registerCode,
        hp.code                       AS customerCode,
        hp.id                         AS patientId,
        hp.full_name                  AS customerName,
        hp.year_of_birth              AS yearOfBirth,
        hr.request_type               AS requestType,
        hr.id                         AS registerId,
+       NULL::uuid                    AS serviceComboCustomerId,
        SUM(hrs.price * hrs.quantity) AS amountWaiting,
        hr.register_date              AS receptionDate,
        'Thu phí dịch vụ'             AS revenueType
@@ -167,6 +155,7 @@ GROUP BY hr.code,
     hp.year_of_birth                                                   AS yearOfBirth,
     CASE WHEN cc.payment_status = 0 THEN NULL ELSE hr.request_type END AS requestType,
     CASE WHEN cc.payment_status = 0 THEN NULL ELSE hr.id END           AS registerId,
+    cc.id                                                              AS serviceComboCustomerId,
     CASE
         WHEN cc.payment_status = 0 THEN cc.price_sell
         WHEN cc.payment_status = 2 THEN (
@@ -199,22 +188,7 @@ WHERE hp.is_deleted = FALSE
   AND cc.is_active = TRUE
   AND cc.active_time < CURRENT_TIMESTAMP
   AND cc.expire_time > CURRENT_TIMESTAMP
-  AND (
-    cc.payment_status = 0
-    OR (
-        cc.payment_status = 2
-        AND EXISTS (
-            SELECT 1
-            FROM hms.register r
-            JOIN hms.register_service rs ON rs.register_id = r.id
-            WHERE r.patient_id = hp.id
-              AND r.is_deleted = FALSE
-              AND r.is_active = TRUE
-              AND rs.combo_id = cc.id
-              AND rs.is_deleted = FALSE
-        )
-    )
-  )
+  AND cc.payment_status = 0
        )
        SELECT COUNT(*)
        FROM all_data
