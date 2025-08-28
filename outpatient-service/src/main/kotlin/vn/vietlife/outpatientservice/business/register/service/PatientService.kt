@@ -7,6 +7,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.StorageType
+import vn.vietlife.core.constant.outpatient.PatientResource
 import vn.vietlife.outpatientservice.business.register.dto.request.PatientSearchRequestDTO
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.PatientEntityProjection
@@ -18,6 +19,7 @@ import vn.vietlife.utils.feign.FileClient
 import vn.vietlife.utils.string.StringFormat
 import vn.vietlife.utils.string.toUuidOrNull
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.*
 
@@ -31,10 +33,14 @@ class PatientService(
     private val adminClient: AdminClient,
     private val fileService: FileClient,
 ) {
-    fun createPatient(dto: RegisterRequest): PatientEntity {
+    fun createPatient(dto: RegisterRequest, patientResource: PatientResource): PatientEntity {
         val patientEntity = PatientEntity(dto).apply {
             code = generateCode()
             assignDivisionByDivisionId(this)
+            resource = patientResource
+            if (patientResource == PatientResource.CLINIC_SYSTEM) {
+                dateOfFirst = LocalDateTime.now()
+            }
         }
         patientRepository.save(patientEntity)
         //Upload avatar
@@ -50,12 +56,15 @@ class PatientService(
         return patientEntity
     }
 
-    fun updatePatient(id: UUID, dto: RegisterRequest): PatientEntity {
+    fun updatePatient(id: UUID, dto: RegisterRequest, patientResource: PatientResource): PatientEntity {
         val oldPatient = findById(id)
         val patientEntity = PatientEntity(dto).apply {
             this.id = id
             this.code = oldPatient.code
             assignDivisionByDivisionId(this)
+            if (oldPatient.dateOfFirst == null && patientResource == PatientResource.CLINIC_SYSTEM) {
+                dateOfFirst = LocalDateTime.now()
+            }
         }
         return patientRepository.save(patientEntity)
     }

@@ -2,6 +2,7 @@ package vn.vietlife.core.config.enum
 
 import org.hibernate.engine.spi.SharedSessionContractImplementor
 import vn.vietlife.core.constant.*
+import vn.vietlife.core.constant.outpatient.PatientResource
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.core.constant.outpatient.RegisterTypePolicy
 import vn.vietlife.core.constant.pharma.*
@@ -72,3 +73,6 @@ class RegisterTypePolicyEnumType :
 
 class RegisterServiceStatusEnumType :
     PostgreSQLEnumType<RegisterServiceStatus>(RegisterServiceStatus::class)
+
+class PatientResourceEnumType :
+    PostgreSQLEnumType<PatientResource>(PatientResource::class)

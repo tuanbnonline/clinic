@@ -105,8 +105,10 @@ class RegisterServiceService(
                     status = RegisterServiceStatus.CREATED
                     feeStatus = FeeStatus.UNPAID
                 }
+
                 //TODO: get user logged in
-//        registerServiceEntity.deptOrder = id user logged in
+                deptOrder = requestUtils.getUserId()
+                userOrder = requestUtils.getUserId()
             }
         }
 
@@ -181,7 +183,7 @@ class RegisterServiceService(
     }
 
     fun getWaitingPatientService(serviceId: UUID): List<PatientWaitingServiceProjection> {
-        return registerServiceRepository.findAllWaitingPatientService(serviceId)
+        return registerServiceRepository.findAllWaitingPatientService(serviceId, siteId = requestUtils.getSiteId())
     }
 
     fun isRegisterIsPaid(registerId: UUID): Boolean {

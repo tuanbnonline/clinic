@@ -24,6 +24,7 @@ interface ServiceDeptRepository : ICategoryRepository<ServiceDept> {
             left join Category c1 on sd.areaId = c1.id and c1.isActive = true and c1.isDeleted = false
             left join Department d on sd.deptId = d.id and d.isActive = true and d.isDeleted = false
         where sd.isDeleted = false
+        and (coalesce(:#{#searchModel.siteId},null) is null or sd.siteId =:#{#searchModel.siteId})
     """
     )
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<ServiceDeptDTO>

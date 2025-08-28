@@ -66,5 +66,12 @@ IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = ''register_service_status''
     END IF;
 END' LANGUAGE plpgsql;
 
+DO
+'BEGIN
+IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = ''patient_service'') THEN
+    CREATE TYPE patient_service AS ENUM (''CLINIC_SYSTEM'',''PHARMACY_SYSTEM'');
+    END IF;
+END' LANGUAGE plpgsql;
+
 
 
