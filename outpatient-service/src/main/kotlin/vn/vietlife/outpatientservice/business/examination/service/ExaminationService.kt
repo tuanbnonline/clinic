@@ -104,7 +104,7 @@ class ExaminationService(
                     patientId = register.patientId!!
                     registerId = register.id!!
                     regNum = register.code!!
-                    priceTypeId = register.registerType!!
+                    typePriceId = register.registerType!!
                     quantity = 1
                     status = RegisterServiceStatus.PENDING_PAYMENT
                     registerOrderId = registerOrders.find { order -> it.serviceGroupId == order.serviceGroupId }?.id
