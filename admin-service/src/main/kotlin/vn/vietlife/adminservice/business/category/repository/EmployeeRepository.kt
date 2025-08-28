@@ -20,7 +20,7 @@ interface EmployeeRepository : ICategoryHasCodeRepository<Employee> {
     @Query(
         """
         select new vn.vietlife.adminservice.business.category.dto.response.EmployeeDTO(
-            e,c1.name,s.name,p.name,c2.name,c3.name,c4.name,c5.name
+            e,c1.name,s.name,p.name,c2.name,c3.name,c4.name,c5.name,c6.name
         ) 
         from Employee e
             left join Category c1 ON e.genderId = c1.id AND c1.isActive = true AND c1.isDeleted = false
@@ -30,6 +30,7 @@ interface EmployeeRepository : ICategoryHasCodeRepository<Employee> {
             left join Category c3 ON e.educationLevelId = c3.id AND c3.isActive=true AND c3.isDeleted = false
             left join Category c4 ON e.hrGroupId = c4.id AND c4.isActive=true AND c4.isDeleted = false
             left join Category c5 ON e.hrStatusId = c5.id AND c5.isActive=true AND c5.isDeleted = false
+            left join Category c6 ON e.proTitleId = c6.id AND c6.isActive=true AND c6.isDeleted = false
         where (coalesce(:#{#searchModel.name},null) is null or lower(e.fullName) like concat('%',lower(:#{#searchModel.fullName}),'%'))
         AND (coalesce(:#{#searchModel.code},null) is null or lower(e.code) like concat('%',lower(:#{#searchModel.code}),'%'))
         AND e.isDeleted = false

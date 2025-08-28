@@ -17,6 +17,7 @@ class Employee(
     var siteId: UUID? = null,
     var departmentId: UUID? = null,
     var positionId: UUID? = null,
+    var proTitleId: UUID? = null,
     var educationLevelId: UUID? = null,
     var phone: String? = null,
     var emailPersonal: String? = null,
