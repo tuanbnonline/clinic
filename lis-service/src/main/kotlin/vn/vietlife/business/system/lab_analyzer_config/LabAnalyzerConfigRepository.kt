@@ -39,8 +39,8 @@ interface LabAnalyzerConfigRepository : JpaRepository<LabAnalyzerConfig, UUID> {
                 lac.stop_bit AS stopBit,
                 lac.is_dtr AS dtr,
                 lac.is_rts AS rts
-            FROM lab_analyzer_config lac
-            LEFT JOIN sys_lab_machine la ON la.id = lac.lab_analyzer_id
+            FROM system.lis_lab_config lac
+            LEFT JOIN system.sys_lab_machine la ON la.id = lac.lab_analyzer_id
             WHERE la.site_id = :site_id
     """, nativeQuery = true
     )

@@ -2,7 +2,7 @@ package vn.vietlife.adminservice.business.category.dto
 
 import java.util.*
 
-class ServiceSearchRequest {
+class LisServiceSearchRequest {
     var id: List<UUID>? = listOf()
     var keyword: String? = null
     var name: String? = null

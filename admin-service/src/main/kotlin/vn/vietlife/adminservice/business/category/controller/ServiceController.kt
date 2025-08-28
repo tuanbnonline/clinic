@@ -1,13 +1,9 @@
 package vn.vietlife.adminservice.business.category.controller
 
 import org.springframework.data.domain.Pageable
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.PathVariable
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RequestParam
-import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.bind.annotation.*
+import vn.vietlife.adminservice.business.category.dto.LisServiceSearchRequest
 import vn.vietlife.adminservice.business.category.dto.SearchModel
-import vn.vietlife.adminservice.business.category.dto.ServiceSearchRequest
 import vn.vietlife.adminservice.business.category.service.impl.ServiceService
 import vn.vietlife.utils.payload.BaseResponse
 import java.util.*
@@ -20,7 +16,15 @@ class ServiceController(
 
     @GetMapping("/search")
     fun search(
-        searchModel: ServiceSearchRequest,
+        searchModel: SearchModel,
+        pageable: Pageable = Pageable.ofSize(10)
+    ): BaseResponse {
+        return BaseResponse(serviceService.searchCommon(searchModel, pageable))
+    }
+
+    @GetMapping("/lis-search")
+    fun searchLisService(
+        searchModel: LisServiceSearchRequest,
         pageable: Pageable = Pageable.ofSize(10)
     ): BaseResponse {
         return BaseResponse(serviceService.search(searchModel, pageable))

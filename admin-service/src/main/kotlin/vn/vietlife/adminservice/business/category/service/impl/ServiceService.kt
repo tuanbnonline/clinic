@@ -5,7 +5,7 @@ import org.modelmapper.ModelMapper
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
-import vn.vietlife.adminservice.business.category.dto.ServiceSearchRequest
+import vn.vietlife.adminservice.business.category.dto.LisServiceSearchRequest
 import vn.vietlife.adminservice.business.category.dto.response.ServiceDTO
 import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.exception.CategoryDuplicateCodeException
@@ -71,7 +71,7 @@ class ServiceService(
     fun getExaminationServices() =
         repository.getExaminationServices(FixedCategoryCode.EXAMINATION_CODE.code)
 
-    fun search(searchModel: ServiceSearchRequest, pageable: Pageable): Page<ServiceDTO> {
+    fun search(searchModel: LisServiceSearchRequest, pageable: Pageable): Page<ServiceDTO> {
         return repository.search(searchModel, pageable)
     }
 }

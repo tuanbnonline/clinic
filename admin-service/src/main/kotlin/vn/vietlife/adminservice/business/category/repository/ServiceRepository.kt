@@ -5,7 +5,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import vn.vietlife.adminservice.business.category.dto.SearchModel
-import vn.vietlife.adminservice.business.category.dto.ServiceSearchRequest
+import vn.vietlife.adminservice.business.category.dto.LisServiceSearchRequest
 import vn.vietlife.adminservice.business.category.dto.response.ServiceDTO
 import vn.vietlife.adminservice.business.category.dto.response.service.ServicePriceDTO
 import vn.vietlife.adminservice.business.category.entity.Service
@@ -77,7 +77,7 @@ interface ServiceRepository : ICategoryHasCodeRepository<Service> {
         and s.isDeleted = false
     """
     )
-    fun search(searchModel: ServiceSearchRequest, pageable: Pageable): Page<ServiceDTO>
+    fun search(searchModel: LisServiceSearchRequest, pageable: Pageable): Page<ServiceDTO>
 
     @Query(
         """
