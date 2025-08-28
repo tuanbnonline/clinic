@@ -5,19 +5,20 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import vn.vietlife.adminservice.business.category.dto.SearchModel
+import vn.vietlife.adminservice.business.category.dto.request.MachineSearchModel
 import vn.vietlife.adminservice.business.category.dto.response.SiteDTO
-import vn.vietlife.adminservice.business.category.entity.LabMachine
+import vn.vietlife.adminservice.business.category.entity.Machine
 
 
 @Repository
-interface LabMachineRepository : ICategoryHasCodeRepository<LabMachine> {
+interface MachineRepository : ICategoryHasCodeRepository<Machine> {
 
     @Query(
         """
         select new vn.vietlife.adminservice.business.category.dto.response.LabMachineDTO(
             c,c1.code,c2.code,c3.code
         ) 
-        from LabMachine c
+        from Machine c
             left join Category c1 on c.siteId = c1.id and c1.isDeleted = false and c1.isActive = true
             left join Category c2 on c.typeId = c2.id and c2.isDeleted = false and c2.isActive = true
             left join Category c3 on c.groupId = c3.id and c3.isDeleted = false and c3.isActive = true
@@ -31,4 +32,20 @@ interface LabMachineRepository : ICategoryHasCodeRepository<LabMachine> {
     """
     )
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<SiteDTO>
+
+    @Query(
+        """
+        from Machine c
+            left join Category c1 on c.siteId = c1.id and c1.isDeleted = false and c1.isActive = true
+            left join Category c2 on c.typeId = c2.id and c2.isDeleted = false and c2.isActive = true
+            left join Category c3 on c.groupId = c3.id and c3.isDeleted = false and c3.isActive = true
+        where 
+         (coalesce(:#{#searchModel.name},null) is null or unaccent(c.name) ilike concat('%',unaccent(:#{#searchModel.name}),'%'))
+        and (coalesce(:#{#searchModel.codeLis},null) is null or unaccent(c.codeLis) ilike concat('%',unaccent(:#{#searchModel.codeLis}),'%'))
+        and (coalesce(:#{#searchModel.typeCode},null) is null or unaccent(c2.code) like concat('%',unaccent(:#{#searchModel.typeCode}),'%'))
+        and (coalesce(:#{#searchModel.groupCode},null) is null or unaccent(c3.code) like concat('%',unaccent(:#{#searchModel.groupCode}),'%'))
+        and c.isDeleted = false and c.isActive = true
+    """
+    )
+    fun search(searchModel: MachineSearchModel, pageable: Pageable): Page<Machine>
 }

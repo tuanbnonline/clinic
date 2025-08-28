@@ -5,6 +5,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import vn.vietlife.adminservice.business.category.dto.SearchModel
+import vn.vietlife.adminservice.business.category.dto.LisServiceSearchRequest
 import vn.vietlife.adminservice.business.category.dto.response.ServiceDTO
 import vn.vietlife.adminservice.business.category.dto.response.service.ServicePriceDTO
 import vn.vietlife.adminservice.business.category.entity.Service
@@ -47,6 +48,39 @@ interface ServiceRepository : ICategoryHasCodeRepository<Service> {
 
     @Query(
         """
+        select new vn.vietlife.adminservice.business.category.dto.response.ServiceDTO(
+        s,sg,c1.name,c2.name
+        )
+        from Service s
+            left join ServiceGroup sg on sg.id = s.serviceGroupId and sg.isActive = true and sg.isDeleted = false
+            left join Category c1 on s.unit = c1.id and c1.isActive = true and c1.isDeleted = false
+            left join Category c2 on s.typeProcedureSurgery = c2.id and c2.isActive = true and c2.isDeleted = false
+            left join Category c_type on c_type.id=sg.typeId and sg.isActive = true and sg.isDeleted = false
+        where 
+        
+         (coalesce(:#{#searchModel.name},null) is null or lower(function('unaccent',  s.name)) like concat('%',lower(function('unaccent', cast(:#{#searchModel.name} as text))),'%'))
+        and (coalesce(:#{#searchModel.code},null) is null or lower(s.code) like concat('%',lower(:#{#searchModel.code}),'%'))
+        
+        and (coalesce(:#{#searchModel.serviceGroupId},null) is null or s.serviceGroupId = :#{#searchModel.serviceGroupId})
+        and (coalesce(:#{#searchModel.groupCode},null) is null or lower(sg.code) like concat('%',lower(:#{#searchModel.groupCode}),'%'))
+        
+        AND (:#{#searchModel.groupCodes.isEmpty()} = TRUE OR sg.code IN :#{#searchModel.groupCodes} )
+        
+        and (coalesce(:#{#searchModel.isActive},null) is null or s.isActive = :#{#searchModel.isActive})
+        and (coalesce(:#{#searchModel.keyword},null) is null 
+                or lower(function('unaccent',  s.name)) like concat('%',lower(function('unaccent', cast(:#{#searchModel.keyword} as text))),'%')
+                or lower(s.code) like concat('%',lower(:#{#searchModel.keyword}),'%')
+            )
+        and (coalesce(:#{#searchModel.typeId},null) is null or sg.typeId = :#{#searchModel.typeId})
+        and (coalesce(:#{#searchModel.isLis},null) is null or s.isLis = :#{#searchModel.isLis})
+        and (coalesce(:#{#searchModel.typeCode},null) is null or c_type.code = :#{#searchModel.typeCode})
+        and s.isDeleted = false
+    """
+    )
+    fun search(searchModel: LisServiceSearchRequest, pageable: Pageable): Page<ServiceDTO>
+
+    @Query(
+        """
         SELECT new vn.vietlife.adminservice.business.category.dto.response.service.ServicePriceDTO(s.id, s.code, s.name, s.serviceGroupId, spd.price, spd.typePriceId)
         FROM Service s
             LEFT JOIN ServiceCombo sc ON sc.id = :serviceComboId AND sc.isActive = true and sc.isDeleted = false
@@ -79,11 +113,13 @@ interface ServiceRepository : ICategoryHasCodeRepository<Service> {
     )
     fun findServicePriceByGroup(serviceGroupId: UUID, priceTypeId: UUID, pageable: Pageable): Page<ServicePriceDTO>
 
-    @Query("""
+    @Query(
+        """
         SELECT s FROM Service s
         WHERE (s.speciality = :specialityId OR s.speciality IS NULL)
             AND s.isDeleted = false AND s.isActive = true 
-    """)
+    """
+    )
     fun findBySpeciality(specialityId: UUID): List<Service>
 
     @Query(
@@ -123,4 +159,5 @@ interface ServiceRepository : ICategoryHasCodeRepository<Service> {
     fun getExaminationServices(examinationCode: String): List<ServiceDTO>
 
     fun findAllByIdIn(ids: List<UUID>): List<Service>
+
 }

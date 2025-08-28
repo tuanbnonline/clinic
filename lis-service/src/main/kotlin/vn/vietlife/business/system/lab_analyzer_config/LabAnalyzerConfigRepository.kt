@@ -28,21 +28,21 @@ interface LabAnalyzerConfigRepository : JpaRepository<LabAnalyzerConfig, UUID> {
         """
             SELECT 
                 la.name AS labAnalyzerName,
-                la.codeLis AS labAnalyzerLisCode,
+                la.code_lis AS labAnalyzerLisCode,
                 lac.id AS id,
-                lac.labAnalyzerId AS labAnalyzerId,
-                la.siteId AS siteId,
+                lac.lab_analyzer_id AS labAnalyzerId,
+                la.site_id AS siteId,
                 lac.port AS port,
-                lac.dataBit AS dataBit,
+                lac.data_bit AS dataBit,
                 lac.parity AS parity,
-                lac.bitRate AS bitRate,
-                lac.stopBit AS stopBit,
-                lac.isDtr AS dtr,
-                lac.isRts AS rts
-            FROM LabAnalyzerConfig lac
-            LEFT JOIN LabAnalyzer la ON la.id = lac.labAnalyzerId
-            WHERE la.siteId = :siteId
-    """
+                lac.bit_rate AS bitRate,
+                lac.stop_bit AS stopBit,
+                lac.is_dtr AS dtr,
+                lac.is_rts AS rts
+            FROM system.lis_lab_config lac
+            LEFT JOIN system.sys_lab_machine la ON la.id = lac.lab_analyzer_id
+            WHERE la.site_id = :site_id
+    """, nativeQuery = true
     )
     fun findAllBySiteId(siteId: UUID, pageable: Pageable): List<LabAnalyzerConfigProj>
 }

@@ -8,23 +8,19 @@ import vn.vietlife.business.lis.SpecimenRepository
 import vn.vietlife.business.lis.SpecimenTestRepository
 import vn.vietlife.business.lis.entity.TestResult
 import vn.vietlife.business.lis.test_result.au400.AU400
-import vn.vietlife.business.system.LabAnalyzerRepository
-import vn.vietlife.business.system.service_parameter.ServiceLabAnalyzerRepository
-import vn.vietlife.business.system.entity.LabAnalyzer
 import vn.vietlife.business.system.ref_range.ServiceParameterRequest
 import vn.vietlife.business.system.ref_range.ServiceRefRangeRequest
 import vn.vietlife.business.system.ref_range.ServiceRefRangeService
+import vn.vietlife.business.system.service_lab_analyzer.ServiceLabAnalyzerRepository
 import vn.vietlife.utils.exception.NotFoundException
 import vn.vietlife.utils.exception.OperationException
 import vn.vietlife.utils.feign.AdminClient
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.*
-import kotlin.collections.get
 
 @Service
 class TestResultService(
-    private val labAnalyzerRepository: LabAnalyzerRepository,
     private val serviceLabAnalyzerRepository: ServiceLabAnalyzerRepository,
     private val specimenRepository: SpecimenRepository,
     private val specimenTestRepository: SpecimenTestRepository,
@@ -38,17 +34,19 @@ class TestResultService(
     )
 
 
-    fun findById(id: UUID): LabAnalyzer {
-        return labAnalyzerRepository.findById(id)
-            .orElseThrow { NotFoundException("", "No lab analyzer found for id $id") }
+    fun findById(id: UUID): Map<String, Any> {
+//        return labAnalyzerRepository.findById(id)
+//            .orElseThrow { NotFoundException("", "No lab analyzer found for id $id") }
+        return mapOf()
     }
 
     fun process(labAnalyzerId: UUID, rawText: String): String? {
-        val labAnalyzer = findById(labAnalyzerId)
-        return when (labAnalyzer.codeLis) {
-            "AU400" -> au400.appendText(labAnalyzerId, rawText)
-            else -> throw OperationException("labAnalyzer.notSupport", "labAnalyzer $labAnalyzerId not found")
-        }
+//        val labAnalyzer = findById(labAnalyzerId)
+//        return when (labAnalyzer.codeLis) {
+//            "AU400" -> au400.appendText(labAnalyzerId, rawText)
+//            else -> throw OperationException("labAnalyzer.notSupport", "labAnalyzer $labAnalyzerId not found")
+//        }
+        return ""
     }
 
     @Transactional
@@ -88,12 +86,12 @@ class TestResultService(
         }
         val serviceIds = serviceLabAnalyzers.map { it.serviceId!! }.toSet().toList()
         val serviceParameters = adminClient.getAllServiceParameterByServiceIdIn(serviceIds).run {
-            if (status == HttpStatus.OK.value()) this.data else throw OperationException(
+            if (status == HttpStatus.OK.value()) this.data.content else throw OperationException(
                 "notFound",
                 "serviceIds.notFound"
             )
         }
-        val serviceParameterMap = serviceParameters?.associateBy { "${it.serviceId}${it.id}" }
+        val serviceParameterMap = serviceParameters.associateBy { "${it.serviceId}${it.id}" }
         val lisTestResults = referenceRanges.map { refRange ->
             TestResult().apply {
                 orderId = specimen.orderId
