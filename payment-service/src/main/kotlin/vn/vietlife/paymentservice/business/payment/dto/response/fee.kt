@@ -208,7 +208,7 @@ interface PaymentGeneralExportDataInterface {
 }
 
 interface FeeDetailExportResInterface {
-    var serviceGroupId: Long?
+    var serviceGroupId: UUID?
     var serviceGroupName: String?
     var serviceName: String?
     var price: BigDecimal?
@@ -257,7 +257,7 @@ data class PaymentGeneralExportData(
 )
 
 data class FeeDetailExportGroupRes(
-    var serviceGroupId: Long? = null,
+    var serviceGroupId: UUID? = null,
     var serviceGroupName: String? = null,
     var details: List<FeeDetailExportResponse> = emptyList(),
 )

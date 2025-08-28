@@ -214,24 +214,31 @@ WHERE hp.is_deleted = FALSE
 
     @Query(
         """
-            SELECT hp.code       AS customerCode,
-                hp.full_name     AS customerName,
-                hp.date_of_birth AS dateOfBirth,
-                hp.full_address  AS fullAddress,
-                hp.id            AS patientId,
-                hr.code         AS registerCode,
-                hr.register_date         AS registerDate,
-                hr.register_date         AS registerDate
-            FROM hms.patient hp 
-            LEFT JOIN hms.register hr 
-        ON hr.patient_id = hp.id 
-        AND hr.id = :registerId
-
-            WHERE hp.id = :patientId
+        SELECT
+    hp.code          AS customerCode,
+    hp.full_name     AS customerName,
+    hp.date_of_birth AS dateOfBirth,
+    hp.full_address  AS fullAddress,
+    hp.id            AS patientId,
+    COALESCE(hr.code, scc.contract_number)         AS registerCode,
+    COALESCE(hr.register_date, scc.contract_time)  AS registerDate,
+    COALESCE(se1.full_name, se2.full_name)         AS receptionStaff,
+    COALESCE(se1.department, se2.department)       AS roomDoctor
+FROM hms.patient hp
+LEFT JOIN hms.register hr
+       ON hr.patient_id = hp.id
+      AND hr.id = :registerId
+LEFT JOIN system.sys_employee se1
+       ON hr.register_emp_id = se1.id
+LEFT JOIN hms.service_combo_customer scc
+       ON scc.customer_id = hp.id
+      AND scc.id = :serviceComboCustomerId
+LEFT JOIN system.sys_employee se2
+       ON scc.employee_id = se2.id
+WHERE hp.id = :patientId
     """, nativeQuery = true
     )
-    fun findInforPatient(patientId: UUID?, registerId: UUID?): PatientInforResponse
-
+    fun findInforPatient(patientId: UUID?, registerId: UUID?, serviceComboCustomerId: UUID?): PatientInforResponse
 
     @Query(
         """

@@ -1,5 +1,6 @@
 package vn.vietlife.paymentservice.business.payment.dto.response
 
+import com.fasterxml.jackson.annotation.JsonProperty
 import java.math.BigDecimal
 import java.util.*
 
@@ -7,6 +8,7 @@ interface RegisterServiceResponse {
     val serviceId: UUID?
     val serviceName: String?
     val priceType: String?
+    @get:JsonProperty("isCombo")
     val combo: Boolean?
     val price: BigDecimal?
     val quantity: Long?

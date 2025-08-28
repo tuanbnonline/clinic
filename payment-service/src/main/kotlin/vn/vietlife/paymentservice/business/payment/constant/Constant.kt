@@ -11,3 +11,5 @@ enum class FeeStatus {
 
 const val VOUCHER = "VOUCHER"
 const val MEMBERCARD = "MEMBERCARD"
+
+const val HU = "HU"

@@ -64,4 +64,9 @@ class ServiceCustomerComboController(
     fun getAllServiceComboByServiceCustomerComboIds(@RequestParam ids: List<UUID>): BaseResponse {
         return BaseResponse(serviceCustomerComboService.getAllServiceComboByServiceCustomerComboIds(ids))
     }
+
+    @GetMapping("{serviceComboCustomerId}/total-amount")
+    fun getTotalAmountByServiceComboCustomerId(@PathVariable serviceComboCustomerId: UUID): BaseResponse {
+        return BaseResponse(serviceCustomerComboService.getTotalAmountByServiceComboCustomerId(serviceComboCustomerId))
+    }
 }

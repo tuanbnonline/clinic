@@ -84,7 +84,7 @@ class FeeController(
 //    }
     @GetMapping("/export-invoice/{feeId}")
     fun exportInvoice(
-        @PathVariable feeId: UUID
+        @PathVariable feeId: UUID, @RequestParam registerId: UUID?, @RequestParam serviceComboCustomerId: UUID?
     ): ResponseEntity<ByteArray> {
         return ResponseEntity.ok()
             .header(
@@ -92,7 +92,7 @@ class FeeController(
                 "attachment; filename=invoice.xlsx"
             )
             .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
-            .body(feeService.exportTransactionHistory(feeId))
+            .body(feeService.exportTransactionHistory(feeId, registerId, serviceComboCustomerId))
     }
 
 //    @GetMapping("/export-invoice/{feeId}")

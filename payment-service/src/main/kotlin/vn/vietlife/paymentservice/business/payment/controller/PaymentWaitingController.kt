@@ -27,9 +27,10 @@ class PaymentWaitingController(
     @GetMapping("/{patientId}")
     fun findInforPatient(
         @PathVariable patientId: UUID,
-        @RequestParam(required = false) registerId: UUID?
+        @RequestParam(required = false) registerId: UUID?,
+        @RequestParam(required = false) serviceComboCustomerId: UUID?
     ): BaseResponse {
-        return BaseResponse(paymentWaitingService.findInforPatient(patientId, registerId))
+        return BaseResponse(paymentWaitingService.findInforPatient(patientId, registerId, serviceComboCustomerId))
     }
 
     @GetMapping("/{patientId}/get-register-service")
