@@ -3,12 +3,13 @@ package vn.vietlife.business.lis.test_result
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
-import vn.vietlife.business.lis.HmsRepository
+import vn.vietlife.business.lis.HisRepository
 import vn.vietlife.business.lis.SpecimenRepository
 import vn.vietlife.business.lis.SpecimenTestRepository
 import vn.vietlife.business.lis.TestResultRepository
 import vn.vietlife.business.lis.entity.TestResult
 import vn.vietlife.business.lis.test_result.au400.AU400
+import vn.vietlife.business.lis.test_result.celldyn3200.CellDyn3200
 import vn.vietlife.business.system.ref_range.ServiceParameterRequest
 import vn.vietlife.business.system.ref_range.ServiceRefRangeRequest
 import vn.vietlife.business.system.ref_range.ServiceRefRangeService
@@ -27,7 +28,7 @@ class TestResultService(
     private val specimenTestRepository: SpecimenTestRepository,
     val serviceRefRangeService: ServiceRefRangeService,
     private val testResultRepository: TestResultRepository,
-    private val hmsRepository: HmsRepository,
+    private val hisRepository: HisRepository,
     private val adminClient: AdminClient
 ) {
     val au400 = AU400(
@@ -35,19 +36,18 @@ class TestResultService(
         this::processInquiry
     )
 
+    val cellDyn3200 = CellDyn3200()
 
-    fun findById(id: UUID): Map<String, Any> {
-//        return labAnalyzerRepository.findById(id)
-//            .orElseThrow { NotFoundException("", "No lab analyzer found for id $id") }
-        return mapOf()
-    }
 
     fun process(labAnalyzerId: UUID, rawText: String): String? {
-        val labAnalyzer = findById(labAnalyzerId)
-//        return when (labAnalyzer.codeLis) {
-//            "AU400" -> au400.appendText(labAnalyzerId, rawText)
-//            else -> throw OperationException("labAnalyzer.notSupport", "labAnalyzer $labAnalyzerId not found")
-//        }
+        val labAnalyzer = hisRepository.findMachineDTOByMachineId(labAnalyzerId)
+            .orElseThrow { NotFoundException("", "No lab analyzer found for labAnalyzerId $labAnalyzerId") }
+        return when (labAnalyzer.codeLis?.uppercase()) {
+            "AU400" -> au400.appendText(labAnalyzerId, rawText)
+            "CELLDYN3200" -> au400.appendText(labAnalyzerId, rawText)
+            "CLINITEKSTATUS" -> au400.appendText(labAnalyzerId, rawText)
+            else -> throw OperationException("labAnalyzer.notSupport", "labAnalyzer $labAnalyzerId not found")
+        }
         return ""
     }
 
@@ -57,7 +57,7 @@ class TestResultService(
         val prefix = now.format(DateTimeFormatter.ofPattern("yyMMdd"))
         val sid = "${prefix}_${labTestResult.sid}"
 
-        val patientDTO = hmsRepository.findPatientDTOBySid(sid).orElseThrow({
+        val patientDTO = hisRepository.findPatientDTOBySid(sid).orElseThrow({
             NotFoundException("patient.notFound", "HMS not found")
         })
 
