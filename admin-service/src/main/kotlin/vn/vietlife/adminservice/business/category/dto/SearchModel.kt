@@ -3,15 +3,14 @@ package vn.vietlife.adminservice.business.category.dto
 import java.util.*
 
 data class SearchModel(
-    var id: List<UUID>? = listOf(),
-
+    var id: UUID? = null,
+    var ids: List<UUID>? = listOf(),
     var keyword: String? = null,
     var name: String? = null,
     var code: String? = null,
-    var ids: List<UUID>? = listOf(),
     var codes: List<String>? = listOf(),
     var fullName: String? = null,
-
+    var siteId: UUID? = null,
 
     //Cho danh mục groupId category và category
 
