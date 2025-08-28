@@ -12,13 +12,14 @@ interface VoucherServicesRepository : JpaRepository<VoucherServices, UUID> {
     @Query(
         """
         select vs.id           as id,
-               vs.voucher_code as voucherCode,
+               v.code as voucherCode,
                vs.service_id   as serviceId,
                s.code   as serviceCode,
                s.name          as serviceName,
                sg.name         as serviceGroupName
         from hms.voucher_services vs
          left join system.sys_service s on s.id = vs.service_id and s.is_active = true and s.is_deleted = false
+         left join hms.voucher v on vs.voucher_id = v.id 
          left join system.sys_service_group sg
                    on sg.id = s.service_group_id and sg.is_active = true and sg.is_deleted = false
         where vs.voucher_id = :voucherId
