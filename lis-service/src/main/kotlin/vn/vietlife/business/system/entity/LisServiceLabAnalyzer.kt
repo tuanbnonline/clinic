@@ -28,4 +28,4 @@ class LisServiceLabAnalyzer(
     var labAnalyzerCode: String? = null,
 
     var labTestCode: String? = null,
-): SoftDeletableEntity()
+) : SoftDeletableEntity()

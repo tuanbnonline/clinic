@@ -1,6 +1,6 @@
 package vn.vietlife.adminservice.business.category.dto.response
 
-import vn.vietlife.adminservice.business.category.entity.LabMachine
+import vn.vietlife.adminservice.business.category.entity.Machine
 import java.util.UUID
 
 class LabMachineDTO {
@@ -17,13 +17,13 @@ class LabMachineDTO {
     var groupCode: String? = null
     var groupName: String? = null
 
-    constructor(labMachine: LabMachine, siteCode: String?, typeCode: String?, groupCode: String?) {
-        id = labMachine.id
-        code = labMachine.code
-        name = labMachine.name
-        siteId = labMachine.siteId
-        typeId = labMachine.typeId
-        groupId = labMachine.groupId
+    constructor(machine: Machine, siteCode: String?, typeCode: String?, groupCode: String?) {
+        id = machine.id
+        code = machine.code
+        name = machine.name
+        siteId = machine.siteId
+        typeId = machine.typeId
+        groupId = machine.groupId
         this.siteCode = siteCode
         this.typeCode = typeCode
         this.groupCode = groupCode

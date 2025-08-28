@@ -18,12 +18,6 @@ class LabAnalyzerConfig(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     var id: UUID?,
-
-    @ManyToOne(optional = false)
-    @JoinColumn(foreignKey = ForeignKey(name = "fk_sys_lab_config_ref_sys_lab_analyzer"), nullable = false)
-    var labAnalyzer: LabAnalyzer?,
-
-    @Column(name = "lab_analyzer_id", insertable = false, updatable = false)
     var labAnalyzerId: UUID?,
     var labAnalyzerLisCode: String?,
     var method: String?,
@@ -35,4 +29,4 @@ class LabAnalyzerConfig(
     var parity: String?,
     var isDtr: Boolean? = false,
     var isRts: Boolean? = false,
-    ) : SoftDeletableEntity()
+) : SoftDeletableEntity()

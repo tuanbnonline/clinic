@@ -1,32 +1,22 @@
-package vn.vietlife.business.system.entity
+package vn.vietlife.adminservice.business.category.entity
 
 import jakarta.persistence.Entity
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
 import jakarta.persistence.Table
-import vn.vietlife.utils.audit.SoftDeletableEntity
 import java.time.LocalDate
 import java.util.*
 
 @Entity
-@Table(name = "lis_lab_analyzer", schema = "system")
-class LabAnalyzer(
-    @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    var id: UUID? = null,
-
+@Table(name = "sys_lab_machine")
+class Machine(
     var siteId: UUID? = null,
 
     var typeId: UUID? = null,
 
-    var code: String? = null,
+    var groupId: UUID? = null,
 
     var codeAccount: String? = null,
 
     var codeLis: String? = null,
-
-    var name: String? = null,
 
     var isLease: Boolean = false,
 
@@ -39,4 +29,4 @@ class LabAnalyzer(
     var manufacture: String? = null,
 
     var purchaseId: UUID? = null,
-) : SoftDeletableEntity()
+) : ACategory(), ICategoryCanDelete

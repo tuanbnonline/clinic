@@ -1,5 +1,7 @@
-package vn.vietlife.business.system.service_parameter
+package vn.vietlife.business.system.service_lab_analyzer
 
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
@@ -37,4 +39,9 @@ interface ServiceLabAnalyzerRepository : JpaRepository<LisServiceLabAnalyzer, UU
         serviceId_parameterIdList: List<String>,
         labAnalyzerId: UUID
     ): List<ServiceId_ParameterId_LabTestCode>
+
+    fun findAllByLabAnalyzerIdAndServiceId(
+        labAnalyzerId: UUID,
+        serviceId: UUID,
+    ): List<LisServiceLabAnalyzer>
 }
