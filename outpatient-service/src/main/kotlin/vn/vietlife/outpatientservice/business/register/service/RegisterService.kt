@@ -137,7 +137,7 @@ class RegisterService(
         val registerEntity = updateRegisterInfo(id, dto, patient)
 
         //Sửa exam thì mới được sửa
-        if (checkCanUpdateRegisterService(registerEntity)) {
+        if (checkCanUpdateRegisterService(registerEntity) && dto.registerServiceInfo?.serviceId != null) {
             val registerService = registerServiceService.savePrescribedService(dto, patient, registerEntity)
             examService.saveExam(dto, patient, registerEntity, registerService)
         }
