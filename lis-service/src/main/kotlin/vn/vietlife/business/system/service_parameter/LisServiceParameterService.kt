@@ -77,7 +77,7 @@ class LisServiceParameterService(
     fun findAllByServiceId(serviceId: UUID, pageable: Pageable): Page<LisServiceParameterResponse> {
         val serviceParameterMap = adminClient.getAllServiceParameterByServiceIdIn(listOf(serviceId))
             .run {
-                if (status == HttpStatus.OK.value()) data!! else throw OperationException(
+                if (status == HttpStatus.OK.value()) data.content else throw OperationException(
                     "ServiceParameter.getAllFailed",
                     "ServiceParameter.getAllFailed"
                 )

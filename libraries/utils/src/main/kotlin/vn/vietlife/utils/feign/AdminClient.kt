@@ -20,6 +20,8 @@ import vn.vietlife.utils.feign.dto.response.ServiceFeignResponse
 import vn.vietlife.utils.feign.dto.response.ServiceGroupResponse
 import vn.vietlife.utils.feign.dto.response.ServiceParameterFeignResponse
 import vn.vietlife.utils.feign.dto.response.UserSiteMenuFeignResponse
+import vn.vietlife.utils.feign.dto.response.MachineFeignResponse
+
 import vn.vietlife.utils.payload.FeignResponse
 import vn.vietlife.utils.payload.FeignResponsePage
 import java.math.BigDecimal
@@ -117,8 +119,8 @@ interface AdminClient {
 
     @GetMapping("/api/v1/service-parameters/search")
     fun getAllServiceParameterByServiceIdIn(
-        @RequestParam serviceIds: List<UUID>
-    ): FeignResponse<List<ServiceParameterFeignResponse>>
+        @RequestParam serviceIds: List<UUID>, pageable: Pageable? = null
+    ): FeignResponsePage<ServiceParameterFeignResponse>
 
     @GetMapping("/api/v1/service-parameters/{id}")
     fun getServiceParameterById(
@@ -130,5 +132,8 @@ interface AdminClient {
 
     @DeleteMapping("/api/v1/service-parameters")
     fun softDeleteAllByIds(@RequestParam ids: List<UUID>): FeignResponse<Unit>
+
+    @GetMapping("/api/v1/machines/{id}")
+    fun getMachineById(@PathVariable id: UUID): FeignResponse<MachineFeignResponse>
 
 }

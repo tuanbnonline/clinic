@@ -1,5 +1,7 @@
 package vn.vietlife.adminservice.business.category.repository
 
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
@@ -9,9 +11,10 @@ import java.util.*
 
 
 @Repository
-interface ClsServiceParameterRepository : JpaRepository<ClsServiceParameter, UUID> {
+interface ServiceParameterRepository : JpaRepository<ClsServiceParameter, UUID> {
 
-    fun findAllByServiceIdIn(serviceIds: Collection<UUID>): List<ClsServiceParameter>
+
+    fun findAllByServiceIdIn(serviceIds: Collection<UUID>, pageable: Pageable): Page<ClsServiceParameter>
 
     @Modifying
     @Query(
@@ -21,5 +24,4 @@ interface ClsServiceParameterRepository : JpaRepository<ClsServiceParameter, UUI
     """
     )
     fun softDeleteAllByIds(ids: List<UUID>)
-    fun findByIdAndServiceId(serviceId: UUID, parameterId: UUID): Optional<ClsServiceParameter>
 }

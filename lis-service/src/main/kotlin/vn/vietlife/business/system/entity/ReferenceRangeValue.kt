@@ -1,6 +1,7 @@
 package vn.vietlife.business.system.entity
 
 import vn.vietlife.shared.AbnormalFlag
+import vn.vietlife.utils.exception.ValidationException
 
 
 class ReferenceRangeValue(
@@ -11,11 +12,17 @@ class ReferenceRangeValue(
 ) {
     init {
         require(minValue != null || maxValue != null) {
-            throw IllegalArgumentException("reference range value must have at least one bound (min or max)\"")
+            throw ValidationException(
+                "ReferenceRangeValue.minValue.invalid",
+                "reference range value must have at least one bound (min or max)\""
+            )
         }
 
         require(minValue == null || maxValue == null || minValue < maxValue) {
-            throw IllegalArgumentException("minValue must be less than maxValue when both are not null")
+            throw ValidationException(
+                "ReferenceRangeValue.minValue.invalid",
+                "minValue must be less than maxValue when both are not null"
+            )
         }
     }
 

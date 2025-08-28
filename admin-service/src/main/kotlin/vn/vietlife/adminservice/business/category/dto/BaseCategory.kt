@@ -12,7 +12,7 @@ class BaseCategory(
     val parentId: UUID? = null,
 
     val siteId: UUID? = null,
-
+    val isDefault: Boolean = false,
     //Category
     val groupId: UUID? = null,
 
@@ -32,7 +32,7 @@ class BaseCategory(
         name = category.name,
         orderNum = category.orderNum,
         parentId = category.parentId,
-
+        isDefault = category.isDefault,
         groupId = category.groupId,
     )
 
