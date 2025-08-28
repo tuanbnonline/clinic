@@ -44,10 +44,10 @@ class TestResultService(
 
     fun process(labAnalyzerId: UUID, rawText: String): String? {
         val labAnalyzer = findById(labAnalyzerId)
-        return when (labAnalyzer.codeLis) {
-            "AU400" -> au400.appendText(labAnalyzerId, rawText)
-            else -> throw OperationException("labAnalyzer.notSupport", "labAnalyzer $labAnalyzerId not found")
-        }
+//        return when (labAnalyzer.codeLis) {
+//            "AU400" -> au400.appendText(labAnalyzerId, rawText)
+//            else -> throw OperationException("labAnalyzer.notSupport", "labAnalyzer $labAnalyzerId not found")
+//        }
         return ""
     }
 

@@ -2,6 +2,7 @@ package vn.vietlife.business.lis
 
 import org.springframework.jdbc.core.BeanPropertyRowMapper
 import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.stereotype.Component
 import java.util.*
 
 class GenderCode_YearOfBirth {
@@ -9,6 +10,7 @@ class GenderCode_YearOfBirth {
     var yearOfBirth: Int? = null
 }
 
+@Component
 class HmsRepository(val jdbcTemplate: JdbcTemplate) {
 
     val SQLfindPatientDTOBySid: String = """
