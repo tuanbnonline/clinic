@@ -9,7 +9,7 @@ data class SearchModel(
     var code: String? = null,
     var codes: List<String>? = null,
     var fullName: String? = null,
-
+    var siteId: UUID? = null,
 
     //Cho danh mục groupId category và category
 
