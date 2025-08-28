@@ -2,6 +2,7 @@ package vn.vietlife.adminservice.business.category.controller
 
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
@@ -21,11 +22,15 @@ class ServiceParameterController(
     fun findAllByServiceIdIn(@RequestParam serviceIds: Collection<UUID>) =
         BaseResponse(clsServiceParameterService.findAllByServiceIdIn(serviceIds))
 
+    @GetMapping("/{id}")
+    fun findById(@PathVariable id: UUID) =
+        BaseResponse(clsServiceParameterService.findById(id))
+
     @PostMapping
-    fun create(@RequestBody param: List<ClsServiceParameter>) =
-        BaseResponse(clsServiceParameterService.create(param))
+    fun createOrUpdate(@RequestBody param: List<ClsServiceParameter>) =
+        BaseResponse(clsServiceParameterService.createOrUpdate(param))
 
     @DeleteMapping
-    fun softDeleteAllByIds(id: List<UUID>) =
-        BaseResponse(clsServiceParameterService.softDeleteAllByIds(id))
+    fun softDeleteAllByIds(@RequestParam ids: List<UUID>) =
+        BaseResponse(clsServiceParameterService.softDeleteAllByIds(ids))
 }

@@ -59,4 +59,9 @@ class ServiceCustomerComboController(
     fun getByPatientId(@PathVariable patientId: UUID): BaseResponse {
         return BaseResponse(serviceCustomerComboService.getByPatientId(patientId))
     }
+
+    @GetMapping("get-all-service-combo-by-ids")
+    fun getAllServiceComboByServiceCustomerComboIds(@RequestParam ids: List<UUID>): BaseResponse {
+        return BaseResponse(serviceCustomerComboService.getAllServiceComboByServiceCustomerComboIds(ids))
+    }
 }

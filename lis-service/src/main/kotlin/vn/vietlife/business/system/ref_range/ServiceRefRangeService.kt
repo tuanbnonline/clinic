@@ -2,8 +2,10 @@ package vn.vietlife.business.system.ref_range
 
 import org.springframework.stereotype.Service
 import vn.vietlife.business.lis.test_result.Gender
+import vn.vietlife.business.system.entity.ServiceRefRange
 import vn.vietlife.shared.AbnormalFlag
-import vn.vietlife.shared.ResultValueType
+import vn.vietlife.shared.TypeData
+import java.util.UUID
 
 @Service
 class ServiceRefRangeService(
@@ -32,8 +34,8 @@ class ServiceRefRangeService(
             }
             val value = it.value
             val abnormalFlag = when {
-                ref.typeData != ResultValueType.QUANTITATIVE && value == ref.generateValue -> AbnormalFlag.H
-                range != null && ref.typeData == ResultValueType.QUANTITATIVE -> range.getFlag(value!!.toFloat())
+                ref.typeData != TypeData.NUMBER && value == ref.generateValue -> AbnormalFlag.H
+                range != null && ref.typeData == TypeData.NUMBER -> range.getFlag(value!!.toFloat())
                 else -> null
             }
             ServiceParameterRequest().apply {
@@ -46,6 +48,15 @@ class ServiceRefRangeService(
             }
         } ?: emptyList()
 
+    }
+
+    fun findAllDisplayNameTypeData(): List<Map<String, String>> {
+        return TypeData.entries.map { entry ->
+            mapOf(
+                "displayName" to entry.displayName,
+                "value" to entry.name
+            )
+        }
     }
 
 

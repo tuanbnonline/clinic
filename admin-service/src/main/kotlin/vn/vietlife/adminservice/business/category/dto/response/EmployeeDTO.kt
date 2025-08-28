@@ -27,6 +27,8 @@ data class EmployeeDTO(
     var departmentId: UUID? = null,
     var departmentName: String? = null,
     var positionId: UUID? = null,
+    var proTitleId: UUID? = null,
+    var proTitleName: String? = null,
     var positionName: String? = null,
     var educationLevelId: UUID? = null,
     var educationLevelName: String? = null,
@@ -48,7 +50,8 @@ data class EmployeeDTO(
         positionName: String?,
         educationLevelName: String?,
         hrGroupName: String?,
-        hrStatusName: String?
+        hrStatusName: String?,
+        proTitleName: String?,
     ) : this(
         id = c.id,
         code = c.code,
@@ -75,6 +78,8 @@ data class EmployeeDTO(
         hrGroupName = hrGroupName,
         hrStatusId = c.hrStatusId,
         hrStatusName = hrStatusName,
+        proTitleId = c.proTitleId,
+        proTitleName = proTitleName,
     ) {
     }
 

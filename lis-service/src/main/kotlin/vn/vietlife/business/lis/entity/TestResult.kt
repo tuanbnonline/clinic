@@ -8,7 +8,7 @@ import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.Table
 import vn.vietlife.shared.AbnormalFlag
-import vn.vietlife.shared.ResultValueType
+import vn.vietlife.shared.TypeData
 import vn.vietlife.utils.audit.BaseEntity
 import java.util.*
 
@@ -27,7 +27,7 @@ class TestResult(
     var parameterId: UUID? = null,
 
     @Enumerated(EnumType.STRING)
-    var typeData: ResultValueType? = null,
+    var typeData: TypeData? = null,
 
     var resultValue: String? = null,
 

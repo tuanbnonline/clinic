@@ -97,7 +97,7 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
                  left join hms.register_service hrs
                       on hrs.service_id = ssd.service_id and hrs.dept_service = ssd.dept_id and ssd.is_active = true and ssd.is_deleted = false
                  left join system.sys_department sd on ssd.dept_id = sd.id and sd.is_active = true and sd.is_deleted = false
-        where hrs.service_id = :serviceId
+        where ssd.service_id = :serviceId
         group by ssd.dept_id, sd.id
     """, nativeQuery = true
     )

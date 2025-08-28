@@ -237,6 +237,9 @@ class RegisterService(
         modelMapper.map(patient, rs.additionalInfo)
         if (registerService != null) {
             modelMapper.map(registerService, rs.registerServiceInfo)
+            rs.registerServiceInfo.apply {
+                priceTypeId = registerService.typePriceId
+            }
         }
 
         registerPolicyService.getAllByRegisterId(id).forEach {

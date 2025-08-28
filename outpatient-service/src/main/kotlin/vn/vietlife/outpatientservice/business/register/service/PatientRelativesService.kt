@@ -31,7 +31,7 @@ class PatientRelativesService(
     }
 
     fun savePatientRelatives(dto: RegisterRequest, patientId: UUID): PatientRelativesEntity? {
-        if (dto.relativeInfo == null) {
+        if (dto.relativeInfo == null || dto.relativeInfo?.fullName == null) {
             return null
         }
         val relativeInfo = dto.relativeInfo

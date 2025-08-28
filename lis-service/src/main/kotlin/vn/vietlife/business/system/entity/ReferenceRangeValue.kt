@@ -6,8 +6,8 @@ import vn.vietlife.shared.AbnormalFlag
 class ReferenceRangeValue(
     val minInclusive: Boolean = true, // Mặc định là bao gồm cận dưới (>=)
     val maxInclusive: Boolean = true, // Mặc định là bao gồm cận trên (<=)
-    val minValue: Float?, // Giá trị cận dưới (có thể null nếu không có cận dưới)
-    val maxValue: Float?  // Giá trị cận trên (có thể null nếu không có cận trên)
+    val minValue: Float? = null, // Giá trị cận dưới (có thể null nếu không có cận dưới)
+    val maxValue: Float? = null  // Giá trị cận trên (có thể null nếu không có cận trên)
 ) {
     init {
         require(minValue != null || maxValue != null) {
