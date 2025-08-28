@@ -88,7 +88,7 @@ interface AdminClient {
     fun getServiceGroupById(@PathVariable serviceGroupId: UUID): FeignResponse<ServiceGroupResponse>
 
     @GetMapping("/api/v1/service-groups/search")
-    fun searchServiceGroup(@RequestParam id: Set<UUID>): FeignResponsePage<ServiceGroupResponse>
+    fun searchServiceGroup(@RequestParam ids: Set<UUID>): FeignResponsePage<ServiceGroupResponse>
 
     @GetMapping("/api/v1/users/{userId}/site-menus/{siteId}")
     fun getUserMenu(

@@ -8,16 +8,16 @@ import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.business.lis.test_result.dto.HisModel
 
 @RestController
-@RequestMapping("/api/v1/lis-test-result")
-class LisTestResultController(
-    val lisTestResultService: LisTestResultService,
+@RequestMapping("/api/v1/his")
+class HisController(
+    val hisService: HisService,
     val objectMapper: ObjectMapper
 ) {
     //his truyền dữ liệu sang
     @PostMapping("/his")
     fun saveHis(@RequestBody json: String) {
         val hisModel = objectMapper.readValue(json, HisModel::class.java)
-        lisTestResultService.saveHis(hisModel)
+        hisService.saveHis(hisModel)
     }
 
 }

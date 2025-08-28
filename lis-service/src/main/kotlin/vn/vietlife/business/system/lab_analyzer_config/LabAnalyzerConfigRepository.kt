@@ -27,9 +27,9 @@ interface LabAnalyzerConfigRepository : JpaRepository<LabAnalyzerConfig, UUID> {
     @Query(
         """
             SELECT 
+                lac.id AS id,
                 la.name AS labAnalyzerName,
                 la.code_lis AS labAnalyzerLisCode,
-                lac.id AS id,
                 lac.lab_analyzer_id AS labAnalyzerId,
                 la.site_id AS siteId,
                 lac.port AS port,
@@ -40,8 +40,8 @@ interface LabAnalyzerConfigRepository : JpaRepository<LabAnalyzerConfig, UUID> {
                 lac.is_dtr AS dtr,
                 lac.is_rts AS rts
             FROM system.lis_lab_config lac
-            LEFT JOIN system.sys_lab_machine la ON la.id = lac.lab_analyzer_id
-            WHERE la.site_id = :site_id
+            LEFT JOIN system.sys_lab_machine la ON la.id = lac.lab_analyzer_id AND la.is_active=TRUE AND la.is_deleted=FALSE 
+            WHERE la.site_id = :siteId AND lac.is_active=TRUE AND lac.is_deleted=FALSE 
     """, nativeQuery = true
     )
     fun findAllBySiteId(siteId: UUID, pageable: Pageable): List<LabAnalyzerConfigProj>

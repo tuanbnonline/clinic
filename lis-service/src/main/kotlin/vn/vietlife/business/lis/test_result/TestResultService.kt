@@ -3,9 +3,10 @@ package vn.vietlife.business.lis.test_result
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
-import vn.vietlife.business.lis.LisResultTestRepository
+import vn.vietlife.business.lis.HmsRepository
 import vn.vietlife.business.lis.SpecimenRepository
 import vn.vietlife.business.lis.SpecimenTestRepository
+import vn.vietlife.business.lis.TestResultRepository
 import vn.vietlife.business.lis.entity.TestResult
 import vn.vietlife.business.lis.test_result.au400.AU400
 import vn.vietlife.business.system.ref_range.ServiceParameterRequest
@@ -25,7 +26,8 @@ class TestResultService(
     private val specimenRepository: SpecimenRepository,
     private val specimenTestRepository: SpecimenTestRepository,
     val serviceRefRangeService: ServiceRefRangeService,
-    private val lisResultTestRepository: LisResultTestRepository,
+    private val testResultRepository: TestResultRepository,
+    private val hmsRepository: HmsRepository,
     private val adminClient: AdminClient
 ) {
     val au400 = AU400(
@@ -41,30 +43,36 @@ class TestResultService(
     }
 
     fun process(labAnalyzerId: UUID, rawText: String): String? {
-//        val labAnalyzer = findById(labAnalyzerId)
-//        return when (labAnalyzer.codeLis) {
-//            "AU400" -> au400.appendText(labAnalyzerId, rawText)
-//            else -> throw OperationException("labAnalyzer.notSupport", "labAnalyzer $labAnalyzerId not found")
-//        }
+        val labAnalyzer = findById(labAnalyzerId)
+        return when (labAnalyzer.codeLis) {
+            "AU400" -> au400.appendText(labAnalyzerId, rawText)
+            else -> throw OperationException("labAnalyzer.notSupport", "labAnalyzer $labAnalyzerId not found")
+        }
         return ""
     }
 
     @Transactional
     fun processTestResult(labTestResult: LabTestResult) {
-        val age = labTestResult.age
-        val sex = labTestResult.sex
+        val now = LocalDate.now()
+        val prefix = now.format(DateTimeFormatter.ofPattern("yyMMdd"))
+        val sid = "${prefix}_${labTestResult.sid}"
+
+        val patientDTO = hmsRepository.findPatientDTOBySid(sid).orElseThrow({
+            NotFoundException("patient.notFound", "HMS not found")
+        })
+
+        val age = now.year - patientDTO.yearOfBirth!!
+        val sex = patientDTO.gender
+
         val labAnalyzerId = labTestResult.labAnalyzerId
-        labTestResult.sid
+
         val testResultList = labTestResult.testResultList
 
-
         val testResultMap = testResultList.associateBy { it.code!! }
-
 
         val serviceLabAnalyzers = serviceLabAnalyzerRepository.findAllByLabAnalyzerIdAndLabTestCodeIn(
             labAnalyzerId, testResultMap.keys
         )
-
 
         val serviceRefRangeParam = ServiceRefRangeRequest().apply {
             this.age = age
@@ -79,8 +87,7 @@ class TestResultService(
         }
 
         val referenceRanges = serviceRefRangeService.getReferenceRangeAndAbnormalFlag(serviceRefRangeParam)
-        val prefix = LocalDate.now().format(DateTimeFormatter.ofPattern("yyMMdd"))
-        val sid = "${prefix}_${labTestResult.sid}"
+
         val specimen = specimenRepository.findBySid(sid).orElseThrow {
             NotFoundException("specimen.notFound", "specimen.notFound")
         }
@@ -92,7 +99,7 @@ class TestResultService(
             )
         }
         val serviceParameterMap = serviceParameters.associateBy { "${it.serviceId}${it.id}" }
-        val lisTestResults = referenceRanges.map { refRange ->
+        val testResults = referenceRanges.map { refRange ->
             TestResult().apply {
                 orderId = specimen.orderId
                 serviceId = refRange.serviceId
@@ -104,11 +111,11 @@ class TestResultService(
                 abnormalFlag = refRange.abnormalFlag
             }
         }
-        lisResultTestRepository.saveAll(lisTestResults)
+        testResultRepository.saveAll(testResults)
 
     }
 
-
+    // sid=20250805_12345;  sidSuffix = 12345
     fun processInquiry(sidSuffix: String): LabTestInquiry {
         val prefix = LocalDate.now().format(DateTimeFormatter.ofPattern("yyMMdd"))
         val sid = "${prefix}_${sidSuffix}"
@@ -122,7 +129,6 @@ class TestResultService(
                 specimen.labAnalyzerId!!
             )
             .associate { it -> it.parameterId to it.labTestCode!! }
-
         return LabTestInquiry(null, null, null, projectionMap.values.toList())
     }
 

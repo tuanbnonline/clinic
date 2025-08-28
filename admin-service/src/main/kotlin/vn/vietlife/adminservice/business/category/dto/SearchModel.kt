@@ -4,10 +4,12 @@ import java.util.*
 
 data class SearchModel(
     var id: List<UUID>? = listOf(),
+
     var keyword: String? = null,
     var name: String? = null,
     var code: String? = null,
-    var codes: List<String>? = null,
+    var ids: List<UUID>? = listOf(),
+    var codes: List<String>? = listOf(),
     var fullName: String? = null,
 
 

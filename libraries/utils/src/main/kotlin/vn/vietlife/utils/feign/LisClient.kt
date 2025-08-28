@@ -15,6 +15,6 @@ interface LisClient {
         @RequestParam serviceIds: List<Long>
     ): FeignResponse<List<ServiceParameterFeignResponse>>
 
-    @PostMapping("/api/v1/lis-test-result/his")
+    @PostMapping("/api/v1/his")
     fun sendToLis(@RequestBody json: String)
 }
