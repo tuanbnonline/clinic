@@ -10,8 +10,13 @@ class GenderCode_YearOfBirth {
     var yearOfBirth: Int? = null
 }
 
+class MachineDTO {
+    var id: UUID? = null
+    var codeLis: String? = null
+}
+
 @Component
-class HmsRepository(val jdbcTemplate: JdbcTemplate) {
+class HisRepository(val jdbcTemplate: JdbcTemplate) {
 
     val SQLfindPatientDTOBySid: String = """
         SELECT sc_gender.code AS gender,hp.year_of_birth AS yearOfBirth
@@ -29,6 +34,23 @@ class HmsRepository(val jdbcTemplate: JdbcTemplate) {
                 GenderCode_YearOfBirth::class.java
             ),
             sid
+        ).firstOrNull()
+        return Optional.ofNullable(result)
+    }
+
+    val SQLfindMachineDTOByMachineId: String = """
+        SELECT slm.id AS id,slm.codeLis AS codeLis
+        FROM system.sys_lab_machine slm
+        WHERE slm.id= :machineId AND slm.is_deleted = FALSE AND slm.is_active = FALSE
+    """
+
+    fun findMachineDTOByMachineId(machineId: UUID): Optional<MachineDTO> {
+        val result = jdbcTemplate.query(
+            SQLfindMachineDTOByMachineId,
+            BeanPropertyRowMapper(
+                MachineDTO::class.java
+            ),
+            machineId
         ).firstOrNull()
         return Optional.ofNullable(result)
     }
