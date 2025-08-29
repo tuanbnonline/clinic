@@ -4,7 +4,7 @@ import org.springframework.stereotype.Service
 import vn.vietlife.business.lis.test_result.dto.HisModel
 
 @Service
-class LisTestResultService(
+class HisService(
     val lisOrderRepository: LisOrderRepository,
     val lisOrderDetailRepository: LisOrderDetailRepository,
     val specimenRepository: SpecimenRepository,
@@ -27,7 +27,6 @@ class LisTestResultService(
         specimenTests?.let {
             lisSpecimenTestRepository.saveAll(it)
         }
-
     }
 
 }

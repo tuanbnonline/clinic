@@ -1,25 +1,29 @@
 package vn.vietlife.outpatientservice.business.register.entity
 
-import jakarta.persistence.Entity
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
+import jakarta.persistence.*
+import org.hibernate.annotations.Type
+import vn.vietlife.core.config.enum.PatientResourceEnumType
+import vn.vietlife.core.constant.outpatient.PatientResource
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
 import vn.vietlife.utils.audit.BaseEntity
+import vn.vietlife.utils.audit.HasSiteIdEntity
+import vn.vietlife.utils.audit.HasSiteIdEntityListener
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.*
 
 @Entity
 @Table(name = "patient")
+@EntityListeners(HasSiteIdEntityListener::class)
 data class PatientEntity(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     var id: UUID? = null,
     var site: UUID? = null,
     var code: String? = null,
-    var resource: Int? = null,
+    @Type(PatientResourceEnumType::class)
+    @Column(columnDefinition = "hms.patient_resource")
+    var resource: PatientResource? = null,
     var fullName: String? = null,
     var fullNameEn: String? = null,
     var dateOfBirth: LocalDate? = null,
@@ -55,12 +59,13 @@ data class PatientEntity(
     var dateOfFirst: LocalDateTime? = null,
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,
-) : BaseEntity() {
+    override var siteId: UUID? = null,
+) : BaseEntity(), HasSiteIdEntity {
     constructor(dto: RegisterRequest) : this(
         id = dto.administrativeInfo.id,
         fullName = dto.administrativeInfo.fullName,
         dateOfBirth = dto.administrativeInfo.dateOfBirth,
-        yearOfBirth = dto.administrativeInfo.yearOfBirth,
+        yearOfBirth = dto.administrativeInfo.yearOfBirth ?: dto.administrativeInfo.dateOfBirth?.year,
         monthOld = dto.administrativeInfo.monthOld,
         gender = dto.administrativeInfo.gender,
         phoneNumber = dto.administrativeInfo.phoneNumber,

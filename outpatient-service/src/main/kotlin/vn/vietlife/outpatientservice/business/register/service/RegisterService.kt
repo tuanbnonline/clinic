@@ -5,6 +5,7 @@ import org.modelmapper.ModelMapper
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
+import vn.vietlife.core.constant.outpatient.PatientResource
 import vn.vietlife.core.constant.outpatient.RegisterTypePolicy
 import vn.vietlife.outpatientservice.business.examination.service.ExamService
 import vn.vietlife.outpatientservice.business.register.constants.ExaminationStatus
@@ -49,13 +50,13 @@ class RegisterService(
     private val jpaUtils: JpaUtils,
 ) {
 
-    fun register(dto: RegisterRequest): RegisterEntity {
+    fun register(dto: RegisterRequest, resource: PatientResource = PatientResource.CLINIC_SYSTEM): RegisterEntity {
         //Thong tin hanh chinh va thong tin bo sung
         //Neu co benh nhan roi thi update
         val patient = if (dto.administrativeInfo.id == null) {
-            patientService.createPatient(dto)
+            patientService.createPatient(dto, resource)
         } else {
-            patientService.updatePatient(dto.administrativeInfo.id!!, dto)
+            patientService.updatePatient(dto.administrativeInfo.id!!, dto, resource)
         }
         //Thong tin nguoi than
         patientRelativesService.savePatientRelatives(dto, patient.id!!)
@@ -118,13 +119,17 @@ class RegisterService(
     }
 
 
-    fun updateRegister(id: UUID, dto: RegisterRequest): RegisterEntity {
+    fun updateRegister(
+        id: UUID,
+        dto: RegisterRequest,
+        resource: PatientResource = PatientResource.CLINIC_SYSTEM,
+    ): RegisterEntity {
         //Thong tin hanh chinh va thong tin bo sung
         //Neu co benh nhan roi thi update
         val patient = if (dto.administrativeInfo.id == null) {
-            patientService.createPatient(dto)
+            patientService.createPatient(dto, resource)
         } else {
-            patientService.updatePatient(dto.administrativeInfo.id!!, dto)
+            patientService.updatePatient(dto.administrativeInfo.id!!, dto, resource)
         }
         //Thong tin nguoi than
         patientRelativesService.savePatientRelatives(dto, patient.id!!)
@@ -132,7 +137,7 @@ class RegisterService(
         val registerEntity = updateRegisterInfo(id, dto, patient)
 
         //Sửa exam thì mới được sửa
-        if (checkCanUpdateRegisterService(registerEntity)) {
+        if (checkCanUpdateRegisterService(registerEntity) && dto.registerServiceInfo?.serviceId != null) {
             val registerService = registerServiceService.savePrescribedService(dto, patient, registerEntity)
             examService.saveExam(dto, patient, registerEntity, registerService)
         }

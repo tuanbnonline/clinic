@@ -31,8 +31,7 @@ data class RegisterRequest(
     var registerPoliciesInfo: RegisterPoliciesInformation? = null,
 
     var appointmentId: UUID? = null,
-
-    ) : Serializable {
+) : Serializable {
 }
 
 data class AdministrativeInformation(
@@ -77,6 +76,7 @@ data class RelativeInformation(
     var dateOfBirth: LocalDate? = null,
     var gender: UUID? = null,
     var relation: UUID? = null,
+    @field:TelecomCodeConstraint
     var phoneNumber: String? = null,
     var workPlaceAddress: String? = null,
     var fullAddress: String? = null,

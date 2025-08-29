@@ -24,7 +24,7 @@ class ServiceComboDetailDTO(
     var serviceGroupId: UUID? = null,
     var serviceGroupName: String? = null,
 ) : Serializable {
-    constructor(serviceComboDetail: ServiceComboDetail, service: Service, serviceGroup: ServiceGroup) : this(
+    constructor(serviceComboDetail: ServiceComboDetail, service: Service?, serviceGroup: ServiceGroup?) : this(
         id = serviceComboDetail.id,
         description = serviceComboDetail.description,
         orderNum = serviceComboDetail.orderNum,
@@ -37,9 +37,9 @@ class ServiceComboDetailDTO(
         discountRate = serviceComboDetail.discountRate,
         discountValue = serviceComboDetail.discountValue,
 
-        serviceName = service.name,
-        serviceCode = service.code,
-        serviceGroupId = service.serviceGroupId,
-        serviceGroupName = serviceGroup.name,
+        serviceName = service?.name,
+        serviceCode = service?.code,
+        serviceGroupId = service?.serviceGroupId,
+        serviceGroupName = serviceGroup?.name,
     )
 }

@@ -1,5 +1,6 @@
 package vn.vietlife.outpatientservice.business.register.dto.response.projection
 
+import vn.vietlife.core.constant.outpatient.PatientResource
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.*
@@ -8,7 +9,7 @@ interface PatientEntityProjection {
     fun getId(): UUID?
     fun getSite(): UUID?
     fun getCode(): String?
-    fun getResource(): Int?
+    fun getResource(): PatientResource?
     fun getFullName(): String?
     fun getFullNameEn(): String?
     fun getDateOfBirth(): LocalDate?
