@@ -28,9 +28,7 @@ FROM hms.fee_return fr
          LEFT JOIN
      system.sys_category sc1 ON fr.type_return = sc1.id
          LEFT JOIN
-     system.sys_user su ON fr.employee_id = su.id
-         LEFT JOIN
-     system.sys_employee se ON su.employee_id = se.id
+     system.sys_employee se ON fr.employee_id = se.id
 WHERE fr.patient_id = :patientId
   AND fr.register_id = :registerId
     """, nativeQuery = true

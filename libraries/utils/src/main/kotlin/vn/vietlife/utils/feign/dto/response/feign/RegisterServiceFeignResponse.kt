@@ -10,7 +10,7 @@ data class RegisterServiceFeignResponse(
     var patientId: UUID? = null,
     var registerId: UUID? = null,
     var examId: UUID? = null,
-    var serviceDocNum: String? = null,
+    var registerOrderNumber: String? = null,
     var serviceTypeId: UUID? = null,
     var serviceId: UUID? = null,
     var typePriceId: UUID? = null,

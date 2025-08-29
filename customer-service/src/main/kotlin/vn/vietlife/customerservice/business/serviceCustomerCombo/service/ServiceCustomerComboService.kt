@@ -11,6 +11,7 @@ import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.request.Sea
 import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.request.ServiceCustomerComboRequestDTO
 import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.request.ServiceCustomerComboStatus
 import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.PatientServiceComboDetails
+import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.ServiceComboCustomerAmount
 import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.ServiceComboCustomerResponse
 import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.ServiceCustomerComboDTO
 import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.projection.ServiceComboProjection
@@ -24,6 +25,7 @@ import vn.vietlife.utils.feign.AdminClient
 import vn.vietlife.utils.feign.OutpatientClient
 import vn.vietlife.utils.feign.dto.request.CreatePatientDTO
 import vn.vietlife.utils.feign.dto.response.PatientResponseDTO
+import java.math.BigDecimal
 import java.time.LocalDateTime
 import java.util.*
 
@@ -202,5 +204,9 @@ class ServiceCustomerComboService(
 
     fun getAllServiceComboByServiceCustomerComboIds(ids: List<UUID>): List<ServiceComboProjection> {
         return repository.getAllServiceComboByServiceCustomerComboIds(ids)
+    }
+
+    fun getTotalAmountByServiceComboCustomerId(serviceComboCustomerId: UUID): ServiceComboCustomerAmount {
+        return repository.getTotalAmountByServiceComboCustomerId(serviceComboCustomerId)
     }
 }

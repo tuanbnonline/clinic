@@ -5,10 +5,12 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.request.SearchServiceCustomerComboRequestDTO
+import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.ServiceComboCustomerAmount
 import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.ServiceComboCustomerResponse
 import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.projection.ServiceComboProjection
 import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.projection.ServiceCustomerComboProjection
 import vn.vietlife.customerservice.business.serviceCustomerCombo.entity.ServiceComboCustomer
+import java.math.BigDecimal
 import java.util.*
 
 interface ServiceCustomerComboRepository : JpaRepository<ServiceComboCustomer, UUID> {
@@ -93,6 +95,17 @@ WHERE scc.is_deleted = FALSE
     """, nativeQuery = true
     )
     fun getAllServiceComboByServiceCustomerComboIds(ids: List<UUID>): List<ServiceComboProjection>
+
+    @Query(
+        """
+        SELECT scc.id AS serviceComboCustomerId,
+        scc.price_sell AS priceCell, 
+        scc.price_base AS priceBase
+        FROM hms.service_combo_customer scc
+        WHERE scc.id = :serviceComboCustomerId
+    """, nativeQuery = true
+    )
+    fun getTotalAmountByServiceComboCustomerId(serviceComboCustomerId: UUID): ServiceComboCustomerAmount
 
 
 }

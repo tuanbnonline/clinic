@@ -6,12 +6,15 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import vn.vietlife.paymentservice.business.payment.constant.HU
 import vn.vietlife.paymentservice.business.payment.dto.request.FeeReturnRequest
 import vn.vietlife.paymentservice.business.payment.dto.request.FeeReturnSearchModel
 import vn.vietlife.paymentservice.business.payment.dto.response.FeeReturnResponse
 import vn.vietlife.paymentservice.business.payment.dto.response.FeeReturnSearchDataModel
 import vn.vietlife.paymentservice.business.payment.entity.HmsFeeReturn
 import vn.vietlife.paymentservice.business.payment.repository.FeeReturnRepository
+import vn.vietlife.utils.RequestUtils
+import vn.vietlife.utils.jpa.JpaUtils
 import java.time.LocalDateTime
 import java.util.*
 
@@ -20,7 +23,9 @@ class FeeReturnService(
     private val feeReturnRepository: FeeReturnRepository,
     private val hmsFeeGenerateSeqService: HmsFeeGenerateSeqService,
     private val feeService: FeeService,
-    private val modelMapper: ModelMapper
+    private val modelMapper: ModelMapper,
+    private val requestUtils: RequestUtils,
+    private val jpaUtils: JpaUtils,
 ) {
     val logger = LoggerFactory.getLogger(this::class.java)
 
@@ -30,15 +35,19 @@ class FeeReturnService(
             val siteCode = "RT.AA"
             val tableName = "fee_return"
             val code = hmsFeeGenerateSeqService.generateCodeByTableName(siteCode, tableName)
+            val employee = jpaUtils.getEmployeeByUserId(requestUtils.getUserId()!!)
             val hmsFeeReturn = HmsFeeReturn().apply {
                 id = null
+                siteId = requestUtils.getSiteId()
+                employeeId = employee?.id
                 modelMapper.map(dto, this)
                 returnNo = code
                 feeReturnTime = LocalDateTime.now()
             }
-
-            feeService.updateFeeWhenReturn(hmsFeeReturn)
             feeReturnRepository.save(hmsFeeReturn)
+            if (dto?.codeTypeReturn != HU) {
+                feeService.updateFeeWhenReturn(hmsFeeReturn)
+            }
 
             return hmsFeeReturn
         } catch (e: Exception) {

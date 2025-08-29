@@ -60,9 +60,9 @@ class FeeController(
         return BaseResponse(feeService.searchFeeComplete(search, pageable))
     }
 
-    @GetMapping("{patientId}/service-combo")
-    fun getServiceComBoCustomerDetail(@PathVariable patientId: UUID, pageable: Pageable): BaseResponse {
-        return BaseResponse(feeService.getServiceComBoCustomerDetail(patientId, pageable))
+    @GetMapping("{serviceComboCustomerId}/service-combo")
+    fun getServiceComBoCustomerDetail(@PathVariable serviceComboCustomerId: UUID, pageable: Pageable): BaseResponse {
+        return BaseResponse(feeService.getServiceComBoCustomerDetail(serviceComboCustomerId, pageable))
     }
 
     @GetMapping("/patient-histories")
@@ -84,7 +84,7 @@ class FeeController(
 //    }
     @GetMapping("/export-invoice/{feeId}")
     fun exportInvoice(
-        @PathVariable feeId: UUID
+        @PathVariable feeId: UUID, @RequestParam registerId: UUID?, @RequestParam serviceComboCustomerId: UUID?
     ): ResponseEntity<ByteArray> {
         return ResponseEntity.ok()
             .header(
@@ -92,8 +92,17 @@ class FeeController(
                 "attachment; filename=invoice.xlsx"
             )
             .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
-            .body(feeService.exportTransactionHistory(feeId))
+            .body(feeService.exportTransactionHistory(feeId, registerId, serviceComboCustomerId))
     }
+
+//    @GetMapping("/export-invoice/{feeId}")
+//    fun exportInvoice(@PathVariable feeId: UUID): ResponseEntity<ByteArray> {
+//        val pdf = exportTransactionHistoryPdf(feeId)
+//        return ResponseEntity.ok()
+//            .header("Content-Disposition", "attachment; filename=invoice.pdf")
+//            .contentType(MediaType.APPLICATION_PDF)
+//            .body(pdf)
+//    }
 
 
 }

@@ -41,7 +41,8 @@ WHERE fa.patient_id = :patientId
         """
         SELECT (sum(rs.price * rs.quantity))
 FROM hms.register_service rs
-WHERE rs.patient_id = :patientId
+WHERE rs.is_active = TRUE AND rs.is_deleted = FALSE
+  AND rs.patient_id = :patientId
   AND rs.register_id = :registerId
     """, nativeQuery = true
     )

@@ -14,6 +14,7 @@ interface PaymentWaitingResponse {
     val receptionDate: LocalDateTime?
     val revenueType: String?
     val registerId: UUID?
+    val serviceComboCustomerId: UUID?
 }
 
 interface PatientInforResponse {
