@@ -3,9 +3,9 @@ server:
   port: 7900
 spring:
   datasource:
-    url: ${DATABASE_URL:jdbc:postgresql://172.16.0.90:5786/vld_smart_his}?currentSchema=system
+    url: ${DATABASE_URL:jdbc:postgresql://172.16.0.253:6543/vld_smart_his}?currentSchema=system
     username: ${DATABASE_USERNAME:postgres}
-    password: ${DATABASE_PASSWORD:vld_psql_admin}
+    password: ${DATABASE_PASSWORD:123456a@}
     driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
