@@ -11,6 +11,8 @@ import vn.vietlife.paymentservice.business.payment.entity.HmsFeeCancel
 import vn.vietlife.paymentservice.business.payment.entity.HmsFeeCancelDetail
 import vn.vietlife.paymentservice.business.payment.repository.FeeCancelDetailRepository
 import vn.vietlife.paymentservice.business.payment.repository.FeeCancelRepository
+import vn.vietlife.utils.RequestUtils
+import vn.vietlife.utils.jpa.JpaUtils
 import java.time.LocalDateTime
 import java.util.*
 
@@ -21,6 +23,8 @@ class FeeCancelService(
     private val hmsFeeGenerateSeqService: HmsFeeGenerateSeqService,
     private val feeService: FeeService,
     private val feeDetailService: FeeDetailService,
+    private val requestUtils: RequestUtils,
+    private val jpaUtils: JpaUtils,
 
     ) {
 
@@ -31,12 +35,13 @@ class FeeCancelService(
         try {
 
             val fee = feeService.cancelFee(dto?.feeNumber)
-            val siteCode = "PC.AA"
+            val siteCode = "PC." + requestUtils.getSiteId()?.let { jpaUtils.getSiteById(it) }?.code
+//            val siteCode = "PC.AA"
             val tableName = "fee_cancel"
             val code = hmsFeeGenerateSeqService.generateCodeByTableName(siteCode, tableName)
             val feeCancel = HmsFeeCancel().apply {
                 id = null
-                siteId = null
+                siteId = requestUtils.getSiteId()
                 patientId = fee.pid
                 registerId = fee.registerId
                 cancelNo = code
@@ -45,7 +50,7 @@ class FeeCancelService(
                 feeCancelReason = dto?.feeCancelReason
                 feeCancelRef = dto?.feeNumber
                 feeCancelNo = dto?.feeNumberNo
-                employeeId = null  // đợi phân quyền
+                employeeId = requestUtils.getUserId()?.let { jpaUtils.getEmployeeByUserId(it)?.id }
                 feeCancelTime = LocalDateTime.now()
                 note = dto?.note
             }
