@@ -17,6 +17,7 @@ import vn.vietlife.adminservice.business.category.exception.ServicePriceNotFound
 import vn.vietlife.adminservice.business.category.repository.CategoryRepository
 import vn.vietlife.adminservice.business.category.repository.ServicePriceRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
+import vn.vietlife.utils.feign.FileClient
 import java.time.LocalDate
 import java.util.*
 
@@ -28,13 +29,13 @@ class ServicePriceService(
     private val categoryRepository: CategoryRepository,
     objectMapper: ObjectMapper,
     private val modelMapper: ModelMapper,
+    private val fileClient: FileClient,
 ) : ACategoryService<ServicePrice>(repository, objectMapper) {
     override val categoryType: CategoryType
         get() = CategoryType.SERVICE_PRICE
 
     fun create(dto: ServicePriceRequestDTO): ServicePrice {
         //TODO: xu ly file
-//        val currentVersion = repository.findCurrentVersion()
         val servicePrice = ServicePrice().apply {
             modelMapper.map(dto, this)
             id = null
