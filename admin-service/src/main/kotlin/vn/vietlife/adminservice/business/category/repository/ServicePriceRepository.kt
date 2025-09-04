@@ -65,8 +65,23 @@ interface ServicePriceRepository : ICategoryHasCodeRepository<ServicePrice> {
         siteId: UUID,
         priceType: UUID,
         isActive: Boolean = true,
-        isDeleted: Boolean = false
+        isDeleted: Boolean = false,
     ): List<ServicePrice>
+
+    @Query(
+        """
+        select coalesce(max(sp.version),0)
+        from ServicePrice sp
+        where sp.siteId = :siteId and sp.priceType = :priceType 
+        and sp.isActive = :isActive and sp.isDeleted = :isDeleted
+    """
+    )
+    fun findCurrentVersionBySiteIdAndPriceTypeAndIsActiveAndIsDeleted(
+        siteId: UUID,
+        priceType: UUID,
+        isActive: Boolean = true,
+        isDeleted: Boolean = false,
+    ): Long
 
 
 }

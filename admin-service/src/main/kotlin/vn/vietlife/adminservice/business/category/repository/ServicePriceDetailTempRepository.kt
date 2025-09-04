@@ -68,7 +68,7 @@ interface ServicePriceDetailTempRepository : JpaRepository<ServicePriceDetailTem
         """
         select sspd.id as id,
            ssp.id as cspId,
-           'cspName' as cspName,
+           ssp.name as cspName,
            sv.id as serviceId,
            sv.code as serviceCode,
            sv.name as serviceName,
