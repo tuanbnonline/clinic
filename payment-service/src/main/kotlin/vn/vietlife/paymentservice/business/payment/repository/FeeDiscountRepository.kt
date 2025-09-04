@@ -106,9 +106,7 @@ FROM hms.fee_discount fd
          LEFT JOIN
      system.sys_category sc ON fd.discount_reason = sc.id
          LEFT JOIN
-     system.sys_user su ON fd.employee_id = su.id
-         LEFT JOIN
-     system.sys_employee se ON su.employee_id = se.id
+     system.sys_employee se ON fd.employee_id = se.id
 WHERE fd.is_active = TRUE
   AND fd.is_deleted = FALSE
   AND hp.is_deleted = FALSE
@@ -159,9 +157,7 @@ WHERE
        fd.id                           AS discountId
 FROM hms.fee_discount fd
          LEFT JOIN
-     system.sys_user su ON fd.employee_id = su.id
-         LEFT JOIN
-     system.sys_employee se ON su.employee_id = se.id
+     system.sys_employee se ON fd.employee_id = se.id
 WHERE fd.register_id = :registerId
   AND (:isPayment = TRUE OR fd.pay_id IS NULL)
   AND fd.is_active = TRUE

@@ -87,11 +87,11 @@ class FeeService(
                     feeDate = LocalDate.now()
                     feeTime = LocalDateTime.now()
                     feeDept = request.feeModel?.feePaymentDept
-                    feeEmp = requestUtils.getUserId()
+                    feeEmp = requestUtils.getUserId()?.let { jpaUtils.getEmployeeByUserId(it)?.id }
 //                    feePaymentDate = LocalDate.now()
 //                    feePaymentTime = LocalDateTime.now()
                     feePaymentDept = request.feeModel?.feePaymentDept
-                    feePaymentEmp = requestUtils.getUserId()
+                    feePaymentEmp = requestUtils.getUserId()?.let { jpaUtils.getEmployeeByUserId(it)?.id }
                     feePaymentTotal = request.feeModel?.moneyPay
                     feePaymentVAT = null
                     feePayment = request.feeModel?.moneyPay //đợi có logic VAT, bảo hiểm, bảo lãnh thì tính thêm
@@ -166,7 +166,7 @@ class FeeService(
                             siteId = requestUtils.getSiteId()
                             feeId = hmsFee.id
                             deptOrderId = request.feeModel?.feePaymentDept
-                            empOrderId = requestUtils.getUserId()
+                            empOrderId = requestUtils.getUserId()?.let { jpaUtils.getEmployeeByUserId(it)?.id }
                             registerOrderNumber = registerService?.registerOrderNumber
                             feeItemId = feeItemIdCheck
                             isCombo = request.feeModel?.isCombo!!
@@ -335,11 +335,11 @@ class FeeService(
                     feeDate = LocalDate.now()
                     feeTime = LocalDateTime.now()
                     feeDept = request.feeModel?.feePaymentDept
-                    feeEmp = requestUtils.getUserId()
+                    feeEmp = requestUtils.getUserId()?.let { jpaUtils.getEmployeeByUserId(it)?.id }
 //                    feePaymentDate = LocalDate.now()
 //                    feePaymentTime = LocalDateTime.now()
                     feePaymentDept = request.feeModel?.feePaymentDept
-                    feePaymentEmp = requestUtils.getUserId()
+                    feePaymentEmp = requestUtils.getUserId()?.let { jpaUtils.getEmployeeByUserId(it)?.id }
                     feePaymentTotal = request.feeModel?.totalPayment
                     feePaymentVAT = null
                     feePayment = request.feeModel?.totalPayment //đợi có logic VAT, bảo hiểm, bảo lãnh
@@ -393,7 +393,7 @@ class FeeService(
                     siteId = requestUtils.getSiteId()
                     feeId = hmsFee.id
                     deptOrderId = request.feeModel?.feePaymentDept
-                    empOrderId = requestUtils.getUserId()
+                    empOrderId = requestUtils.getUserId()?.let { jpaUtils.getEmployeeByUserId(it)?.id }
                     registerOrderNumber = null
                     feeItemId = serviceComboCustomerId
 //                    isCombo = true

@@ -50,7 +50,7 @@ class FeeDiscountService(
                 patientId = dto?.patientId
                 registerId = dto?.registerId
                 payId = null
-                employeeId = requestUtils.getUserId()
+                employeeId = requestUtils.getUserId()?.let { jpaUtils.getEmployeeByUserId(it)?.id }
                 siteId = requestUtils.getSiteId()
                 discountRef = dto?.discountRef
                 discountRefNo = dto?.discountRefNo
@@ -105,7 +105,7 @@ class FeeDiscountService(
             if (request != null) {
                 val feeDiscount = HmsFeeDiscount().apply {
                     id = null
-                    employeeId = requestUtils.getUserId()
+                    employeeId = requestUtils.getUserId()?.let { jpaUtils.getEmployeeByUserId(it)?.id }
                     siteId = requestUtils.getSiteId()
                     discountRef = request.discountDTO?.discountRef
                     discountRefNo = request.discountDTO?.discountRefNo

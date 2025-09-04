@@ -43,7 +43,7 @@ class FeeAdvanceService(
                 feeAdvanceStatus = false
                 feeAdvanceRef = null // cho TH hoàn
                 feeAdvanceNo = null
-                employeeId = requestUtils.getUserId()
+                employeeId = requestUtils.getUserId()?.let { jpaUtils.getEmployeeByUserId(it)?.id }
                 feeAdvanceTime = LocalDateTime.now()
                 patientId = dto?.patientId
                 registerId = dto?.registerId
