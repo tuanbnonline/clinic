@@ -34,11 +34,11 @@ class ServicePriceService(
 
     fun create(dto: ServicePriceRequestDTO): ServicePrice {
         //TODO: xu ly file
-        val currentVersion = repository.findCurrentVersion()
+//        val currentVersion = repository.findCurrentVersion()
         val servicePrice = ServicePrice().apply {
             modelMapper.map(dto, this)
             id = null
-            version = currentVersion + 1
+//            version = currentVersion + 1
         }
         return repository.save(servicePrice)
     }
@@ -77,6 +77,9 @@ class ServicePriceService(
             if (this.state != approveStateId) {
                 throw ServicePriceInvalidException("cannotApply", "Service price not approved, cannot apply ")
             }
+            if (this.isActive) {
+                throw ServicePriceInvalidException("cannotApply", "Service price already applied")
+            }
         }
         //TH1: chua den ngay hieu luc thi không có gì xảy ra
         //TH2: đến ngày hiệu lực thì cập nhật vào bảng detail và history
@@ -87,16 +90,20 @@ class ServicePriceService(
         }
         //TH đã đến ngày hiệu lực
         else {
+            val currentVersion = repository.findCurrentVersionBySiteIdAndPriceTypeAndIsActiveAndIsDeleted(
+                csp.siteId!!, csp.priceType!!
+            )
             //Bỏ bảng giá cũ với siteId,priceTypeId, gán bảng giá cũ trong service_price isActive = false
             repository.findBySiteIdAndPriceTypeAndIsActiveAndIsDeleted(csp.siteId!!, csp.priceType!!).forEach {
                 it.isActive = false
                 repository.save(it)
             }
             csp.isActive = true
+            csp.version = currentVersion + 1
             repository.save(csp)
 
             //Copy bang temp -> detail voi co csp = id
-            //Luu xong bao detail luu tiep vao bang history
+            //Luu xong vao detail luu tiep vao bang history
             servicePriceDetailTempService.transferToDetailAndHistory(csp)
         }
 

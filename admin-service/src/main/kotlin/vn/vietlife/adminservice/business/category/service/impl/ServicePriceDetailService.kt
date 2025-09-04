@@ -9,9 +9,10 @@ import vn.vietlife.adminservice.business.category.dto.request.SearchServicePrice
 import vn.vietlife.adminservice.business.category.dto.request.ServicePriceDetailRequestDTO
 import vn.vietlife.adminservice.business.category.dto.request.ServicePriceDetailRequestV2
 import vn.vietlife.adminservice.business.category.dto.response.ServicePriceDetailTempFullProjection
-import vn.vietlife.adminservice.business.category.dto.response.ServicePriceHistoryProjection
 import vn.vietlife.adminservice.business.category.entity.ServicePriceDetailTemp
+import vn.vietlife.adminservice.business.category.exception.ServicePriceNotFoundException
 import vn.vietlife.adminservice.business.category.repository.ServicePriceDetailRepository
+import vn.vietlife.adminservice.business.category.repository.ServicePriceRepository
 import vn.vietlife.utils.RequestUtils
 import java.math.BigDecimal
 import java.util.*
@@ -20,16 +21,17 @@ import java.util.*
 @Transactional
 class ServicePriceDetailService(
     private val repository: ServicePriceDetailRepository,
+    private val servicePriceRepository: ServicePriceRepository,
     private val objectMapper: ObjectMapper,
     private val servicePriceHistoryService: ServicePriceHistoryService,
     private val servicePriceDetailTempService: ServicePriceDetailTempService,
-    private val requestUtils: RequestUtils
+    private val requestUtils: RequestUtils,
 ) {
 
     //Search o bang tam
     fun search(
         dto: SearchServicePriceDetailRequestDTO,
-        pageable: Pageable = Pageable.unpaged()
+        pageable: Pageable = Pageable.unpaged(),
     ): Map<UUID?, Map<UUID?, List<BigDecimal?>>> {
         //Lay gia hien tai o bang detail, lay gia moi o bang detail temp
         val rs = servicePriceDetailTempService.searchFull(dto, pageable).content
@@ -44,7 +46,7 @@ class ServicePriceDetailService(
     //Lay tu bang servicePriceHistory
     fun viewHistory(
         request: SearchServicePriceDetailRequestDTO,
-        pageable: Pageable
+        pageable: Pageable,
     ): Map<UUID?, Map<UUID?, List<Double>?>> {
         val rs = servicePriceHistoryService.searchFull(request, pageable).content
         return rs.groupBy { it.serviceId }
@@ -63,10 +65,12 @@ class ServicePriceDetailService(
         return servicePriceDetailTempService.saveV2(dto)
     }
 
+    //Th chua ap dung
     fun searchV2(
         request: SearchServicePriceDetailRequestDTO,
-        pageable: Pageable
+        pageable: Pageable,
     ): Page<ServicePriceDetailTempFullProjection> {
+
         //Lọc dịch vụ theo groupServiceId
         //Tìm giá hiện tại, trong bảng detail
         //Tìm giá mới trong bang temp_detail
@@ -75,13 +79,25 @@ class ServicePriceDetailService(
 
     fun searchHistoryV2(
         request: SearchServicePriceDetailRequestDTO,
-        pageable: Pageable
-    ): Page<ServicePriceHistoryProjection> {
-        return servicePriceHistoryService.searchFullV2(request, pageable)
+        pageable: Pageable,
+    ): Page<*> {
+        val csp = servicePriceRepository.findById(request.cspId)
+            .orElseThrow { ServicePriceNotFoundException("notFound", "Service price not found") }
+        return if (csp.isActive || csp.version != null) {
+            //TH đã áp dụng và đang áp dụng
+            servicePriceHistoryService.searchFullV2(request, pageable)
+        } else {
+            //TH chưa áp dụng
+            searchV2(request, pageable)
+        }
     }
 
     fun getPriceByServiceIdAndPriceTypeId(serviceId: UUID, priceTypeId: UUID): BigDecimal? {
-        return repository.findFirstByServiceIdAndTypePriceIdAndSiteId(serviceId, priceTypeId, requestUtils.getSiteId()!!)?.price
+        return repository.findFirstByServiceIdAndTypePriceIdAndSiteId(
+            serviceId,
+            priceTypeId,
+            requestUtils.getSiteId()!!
+        )?.price
     }
 
 

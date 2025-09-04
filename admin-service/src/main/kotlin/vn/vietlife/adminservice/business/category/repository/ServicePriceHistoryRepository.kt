@@ -60,42 +60,46 @@ interface ServicePriceHistoryRepository : JpaRepository<ServicePriceHistory, UUI
     )
     fun searchFull(
         searchModel: SearchServicePriceDetailRequestDTO,
-        pageable: Pageable
+        pageable: Pageable,
     ): Page<ServicePriceHistoryFullDTO>
 
     @Query(
         """
         select sph.id         as id,
-       ssp.id         as cspId,
-       'cspName'      as cspName,
-       sv.id          as serviceId,
-       sv.code        as serviceCode,
-       sv.name        as serviceName,
-       unit.name      as unitName,
-       priceType.id   as typePriceId,
-       priceType.name as typePriceName,
-       sph.price      as price,
-       sspd.price      as currPrice
+               ssp.id         as cspId,
+               ssp.name       as cspName,
+               sv.id          as serviceId,
+               sv.code        as serviceCode,
+               sv.name        as serviceName,
+               unit.name      as unitName,
+               priceType.id   as typePriceId,
+               priceType.name as typePriceName,
+               sph2.price     as price,
+               sph.price      as currPrice
         from system.sys_service sv
-             left join system.sys_service_group sg
-                       on sv.service_group_id = sg.id
-                           and sg.is_deleted = false
-                           and sg.is_active = true
-             join system.sys_category priceType on true
-             join system.sys_service_price ssp on ssp.price_type = priceType.id and ssp.id = :#{#searchModel.cspId}
-             left join system.sys_service_price_history sph
-                       on sph.service_id = sv.id
+         left join system.sys_service_group sg
+                   on sv.service_group_id = sg.id
+                       and sg.is_deleted = false
+                       and sg.is_active = true
+         join system.sys_category priceType on true
+         join system.sys_service_price ssp on ssp.price_type = priceType.id and ssp.id = :#{#searchModel.cspId}
+         left join system.sys_service_price_history sph
+                   on sph.service_id = sv.id
                        and sph.type_price_id = priceType.id
                        and sph.csp_id = ssp.id
-             left join system.sys_service_price_detail sspd
-                       on sspd.service_id = sv.id and sspd.type_price_id = priceType.id and sspd.site_id = ssp.site_id
-             left join system.sys_category unit on sv.unit = unit.id and unit.is_active = true and unit.is_deleted = false
+         left join system.sys_service_price_history sph2
+                   on sph2.service_id = sph.service_id
+                       and sph2.type_price_id = sph.type_price_id
+                       and sph2.version = sph.version - 1
+                       and sph2.site_id = sph.site_id
+         left join system.sys_category unit on sv.unit = unit.id and unit.is_active = true and unit.is_deleted = false
         where (coalesce(:#{#searchModel.serviceGroupId}, null) is null or sg.id = :#{#searchModel.serviceGroupId})
     """, nativeQuery = true
     )
     fun searchFullV2(
         searchModel: SearchServicePriceDetailRequestDTO,
-        pageable: Pageable
+        pageable: Pageable,
+        prevVersion: Long? = null,
     ): Page<ServicePriceHistoryProjection>
 
 

@@ -55,8 +55,8 @@ class ServicePriceDetailTempService(
                     price = it.price,
                     typePriceId = csp.priceType,
                     cspId = dto.cspId,
-                    siteId = requestUtils.getSiteId(),
-                    version = (dto.version ?: 0) + 1
+                    siteId = csp.siteId,
+                    version = csp.version
                 )
             })
         }
@@ -68,14 +68,14 @@ class ServicePriceDetailTempService(
                 dto.cspId, it.key
             )?.apply {
                 price = it.value
-                version = (dto.version ?: 0) + 1
+                version = csp.version
             } ?: ServicePriceDetailTemp(
                 serviceId = it.key,
                 price = it.value,
                 typePriceId = csp.priceType,
                 cspId = dto.cspId,
-                siteId = requestUtils.getSiteId(),
-                version = (dto.version ?: 0) + 1
+                siteId = csp.siteId,
+                version = csp.version
             )
             tempRepository.save(detail)
         }
@@ -91,7 +91,10 @@ class ServicePriceDetailTempService(
         //Save tu bang temp vao detail
         //Dong thoi save luon vao bang history
         getAllDetail.forEach {
-            val detail = detailRepository.save(it.toServicePriceDetail().apply { this.id = null })
+            val detail = detailRepository.save(it.toServicePriceDetail().apply {
+                this.id = null
+                version = csp.version
+            })
             val history = historyRepository.save(detail.toServicePriceHistory())
         }
         //Xoa bang data bang temp co cspId
