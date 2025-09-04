@@ -30,6 +30,15 @@ class PharmaService(
         return true
     }
 
+    @Override
+    override fun create(entity: Pharma): Pharma {
+        entity.apply {
+            code = getPharmaCode(entity.name!!)
+        }
+
+        return super.create(entity)
+    }
+
     fun search(searchModel: SearchPharmaRequestDTO, pageable: Pageable): Page<PharmaDTO> {
         return repository.search(searchModel, pageable)
     }

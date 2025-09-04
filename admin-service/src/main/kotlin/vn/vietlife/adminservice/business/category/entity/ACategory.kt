@@ -16,7 +16,7 @@ abstract class ACategory(
     override var id: UUID? = null,
     @field:NotNull
     override var code: String? = null,
-    var name: String? = null,
+    open var name: String? = null,
     var description: String? = null,
     open var isActive: Boolean = true,
     override var isDeleted: Boolean? = false,
