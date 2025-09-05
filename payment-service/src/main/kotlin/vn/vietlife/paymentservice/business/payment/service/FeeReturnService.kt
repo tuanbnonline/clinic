@@ -6,6 +6,7 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import vn.vietlife.paymentservice.business.payment.constant.HPDV
 import vn.vietlife.paymentservice.business.payment.constant.HU
 import vn.vietlife.paymentservice.business.payment.dto.request.FeeReturnRequest
 import vn.vietlife.paymentservice.business.payment.dto.request.FeeReturnSearchModel
@@ -26,13 +27,15 @@ class FeeReturnService(
     private val modelMapper: ModelMapper,
     private val requestUtils: RequestUtils,
     private val jpaUtils: JpaUtils,
+    private val feeAdvanceService: FeeAdvanceService,
 ) {
     val logger = LoggerFactory.getLogger(this::class.java)
 
     @Transactional
     fun saveFeeReturn(dto: FeeReturnRequest?): HmsFeeReturn {
         try {
-            val siteCode = "RT.AA"
+//            val siteCode = "RT.AA"
+            val siteCode = "RT." + requestUtils.getSiteId()?.let { jpaUtils.getSiteById(it) }?.code
             val tableName = "fee_return"
             val code = hmsFeeGenerateSeqService.generateCodeByTableName(siteCode, tableName)
             val employee = jpaUtils.getEmployeeByUserId(requestUtils.getUserId()!!)
@@ -45,8 +48,11 @@ class FeeReturnService(
                 feeReturnTime = LocalDateTime.now()
             }
             feeReturnRepository.save(hmsFeeReturn)
-            if (dto?.codeTypeReturn != HU) {
+            if (dto?.codeTypeReturn == HPDV) {
                 feeService.updateFeeWhenReturn(hmsFeeReturn)
+            }
+            if (dto?.codeTypeReturn == HU) {
+                feeAdvanceService.updateFeeAdvanceWhenReturn(hmsFeeReturn)
             }
 
             return hmsFeeReturn

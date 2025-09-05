@@ -11,20 +11,26 @@ import vn.vietlife.paymentservice.business.payment.dto.request.expense.FeeExpens
 import vn.vietlife.paymentservice.business.payment.dto.response.FeeExpenseSearchDataModel
 import vn.vietlife.paymentservice.business.payment.entity.HmsFeeExpense
 import vn.vietlife.paymentservice.business.payment.repository.FeeExpenseRepository
+import vn.vietlife.utils.RequestUtils
+import vn.vietlife.utils.jpa.JpaUtils
 
 @Service
 class FeeExpenseService(
     private val feeExpenseRepository: FeeExpenseRepository,
     private val hmsFeeGenerateSeqService: HmsFeeGenerateSeqService,
-    private val modelMapper: ModelMapper
-) {
+    private val modelMapper: ModelMapper,
+    private val requestUtils: RequestUtils,
+    private val jpaUtils: JpaUtils,
+
+    ) {
 
     val logger = LoggerFactory.getLogger(this::class.java)
 
     @Transactional
     fun saveFeeExpense(dto: FeeExpenseRequest?): HmsFeeExpense {
         try {
-            val siteCode = "PE.AA"
+//            val siteCode = "PE.AA"
+            val siteCode = "PE." + requestUtils.getSiteId()?.let { jpaUtils.getSiteById(it) }?.code
             val tableName = "fee_expense"
             val codeRender = hmsFeeGenerateSeqService.generateCodeByTableName(siteCode, tableName)
             val hmsFeeExpense = HmsFeeExpense().apply {

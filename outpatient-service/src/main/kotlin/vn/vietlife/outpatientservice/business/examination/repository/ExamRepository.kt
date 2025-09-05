@@ -190,5 +190,16 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID> {
         pageable: Pageable
     ): Page<NursingCareProjection>
 
+    @Query(
+        """
+        SELECT *
+        FROM hms.exam e
+        WHERE e.patient_id = :patientId
+            AND e.register_id = :registerId
+            AND e.is_deleted = FALSE
+            AND e.is_active = TRUE
+    """, nativeQuery = true
+    )
+    fun findAllByPatientIdAndRegisterId(patientId: UUID, registerId: UUID): List<ExamEntity>
 
 }

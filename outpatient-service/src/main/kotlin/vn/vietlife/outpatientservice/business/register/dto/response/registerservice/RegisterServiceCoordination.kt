@@ -8,7 +8,7 @@ interface RegisterServiceCoordination {
     val registerCode: String?
     val registerOrderNumber: String?
     val customerName: String?
-    val gender: Long?
+    val gender: String?
     val age: Long?
     val serviceName: String?
     val registerDate: LocalDateTime?
