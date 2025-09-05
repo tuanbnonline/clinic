@@ -7,4 +7,6 @@ data class SearchEmployeeRequestDTO(
     var hrGroupCode: String? = null,
     var isActive: Boolean? = null,
     var id: UUID? = null,
+    var userId: UUID? = null,
+    var hasUserId: Boolean? = null,
 )

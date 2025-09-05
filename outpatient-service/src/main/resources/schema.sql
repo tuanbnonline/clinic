@@ -68,8 +68,8 @@ END' LANGUAGE plpgsql;
 
 DO
 'BEGIN
-IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = ''patient_service'') THEN
-    CREATE TYPE patient_service AS ENUM (''CLINIC_SYSTEM'',''PHARMACY_SYSTEM'');
+IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = ''patient_resource'') THEN
+    CREATE TYPE patient_resource AS ENUM (''CLINIC_SYSTEM'',''PHARMACY_SYSTEM'');
     END IF;
 END' LANGUAGE plpgsql;
 
