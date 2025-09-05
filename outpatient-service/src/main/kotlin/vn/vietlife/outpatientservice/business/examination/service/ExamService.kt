@@ -123,24 +123,40 @@ class ExamService(
         return examRepository.findNursingExams(searchModel, ExamIcdType.DEFINITIVE, pageable)
     }
 
+    //dvu có type khám bệnh thì tạo phiếu khám
     fun saveExamAfterPayment(lstRSServiceTypeKB: List<RegisterServiceEntity>): List<ExamEntity> {
         try {
-            val examEntities = lstRSServiceTypeKB.map { it ->
-                val registerEntity = registerRepository.findById(it.registerId!!).get()
+            if (lstRSServiceTypeKB.isEmpty()) return emptyList()
+
+            val pId = lstRSServiceTypeKB[0].patientId
+            val rId = lstRSServiceTypeKB[0].registerId
+
+            val lstExamCheck = if (pId != null && rId != null) {
+                examRepository.findAllByPatientIdAndRegisterId(pId, rId)
+            } else emptyList()
+
+            var nextNumber = lstExamCheck.mapNotNull { exam ->
+                exam.examNumber?.substringAfterLast("-")?.toIntOrNull()
+            }.maxOrNull()?.plus(1) ?: 1
+
+            val examEntities = lstRSServiceTypeKB.map { service ->
+                val registerEntity = registerRepository.findById(service.registerId!!)
+                    .orElseThrow { RuntimeException("Register not found") }
+
                 ExamEntity().apply {
                     siteId = requestUtils.getSiteId()
-                    registerId = it.registerId!!
-                    patientId = it.patientId!!
-                    serviceId = it.serviceId!!
+                    registerId = service.registerId!!
+                    patientId = service.patientId!!
+                    serviceId = service.serviceId!!
                     deptId = null
                     doctorId = null
                     protocolId = null
-                    examNumber = registerEntity.code + "-1"
-                    examDocType = ExaminationDocType.PRIMARY
+                    examNumber = "${registerEntity.code}-$nextNumber"
+                    examDocType = ExaminationDocType.SECONDARY
                     examDate = LocalDate.now()
                     examTime = LocalDateTime.now()
                     examStatus = ExaminationStatus.NEW
-                }
+                }.also { nextNumber++ }
             }
             return examRepository.saveAll(examEntities)
         } catch (e: ExamException) {
