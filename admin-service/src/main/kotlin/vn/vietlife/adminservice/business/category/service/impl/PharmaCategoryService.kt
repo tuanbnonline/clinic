@@ -1,7 +1,11 @@
 package vn.vietlife.adminservice.business.category.service.impl
 
 import com.fasterxml.jackson.databind.ObjectMapper
+import org.springframework.data.domain.Pageable
+import org.springframework.data.domain.Sort
 import org.springframework.stereotype.Service
+import vn.vietlife.adminservice.business.category.dto.SearchModel
+import vn.vietlife.adminservice.business.category.dto.response.PharmaCategoryDTO
 import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.entity.PharmaCategory
 import vn.vietlife.adminservice.business.category.exception.CategoryDuplicateCodeException
@@ -21,5 +25,16 @@ class PharmaCategoryService(
             throw CategoryDuplicateCodeException("duplicateCode", "Duplicate category code")
         }
         return true
+    }
+
+    override fun findAllActive(): MutableList<PharmaCategoryDTO> {
+        return repository.searchCommon(
+            SearchModel(isActive = true), Pageable.unpaged(
+                Sort.by(
+                    Sort.Order(Sort.Direction.ASC, "orderNum"),
+                    Sort.Order(Sort.Direction.ASC, "name"),
+                )
+            )
+        ).content
     }
 }
