@@ -83,6 +83,13 @@ class GatewayConfig {
                     .filters { f -> f.stripPrefix(1) }
                     .uri("lb://file-service")
             }
+            .route(
+                "paraclinical-service"
+            ) { r: PredicateSpec ->
+                r.path("/paraclinical-service/**")
+                    .filters { f -> f.stripPrefix(1) }
+                    .uri("lb://paraclinical-service")
+            }
             .build()
     }
 }

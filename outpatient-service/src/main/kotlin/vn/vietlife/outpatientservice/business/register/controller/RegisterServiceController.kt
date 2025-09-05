@@ -5,6 +5,7 @@ import org.springframework.web.bind.annotation.*
 import vn.vietlife.outpatientservice.business.register.dto.request.PrescribedService
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceCoordinationRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceDeptRequest
+import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceFunctionalTestRequest
 import vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEntity
 import vn.vietlife.outpatientservice.business.register.service.RegisterServiceService
 import vn.vietlife.utils.RequestUtils
@@ -61,5 +62,10 @@ class RegisterServiceController(
         @RequestBody registerService: RegisterServiceDeptRequest
     ): BaseResponse {
         return BaseResponse(registerServiceService.updateDeptService(registerService))
+    }
+
+    @GetMapping("/functional-test/search")
+    fun getLstRSFunctionalTest(request: RegisterServiceFunctionalTestRequest, pageable: Pageable): BaseResponse {
+        return BaseResponse(registerServiceService.getLstRSFunctionalTest( request, pageable))
     }
 }
