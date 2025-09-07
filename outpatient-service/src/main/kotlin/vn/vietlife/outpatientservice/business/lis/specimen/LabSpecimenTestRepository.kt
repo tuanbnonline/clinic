@@ -8,7 +8,7 @@ import vn.vietlife.outpatientservice.business.lis.hematology_biochemistry_urinal
 import java.util.*
 
 @Repository
-interface labSpecimenTestRepository : JpaRepository<SpecimenTest, UUID> {
+interface LabSpecimenTestRepository : JpaRepository<SpecimenTest, UUID> {
 
     @Query(
         """

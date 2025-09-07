@@ -14,7 +14,7 @@ import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.WaitingTes
 import java.util.*
 
 @Repository
-interface labSpecimenRepository : JpaRepository<Specimen, UUID> {
+interface LabSpecimenRepository : JpaRepository<Specimen, UUID> {
     @Query(
         """
         SELECT 

@@ -57,7 +57,7 @@ interface LisTestResultRepository : JpaRepository<ServiceResultHeader, UUID> {
                 AND (coalesce(:#{#searchModel.orderName},null) is null or lower(seo.full_name) like concat('%',lower(:#{#searchModel.orderName}),'%') )
                 AND csrh.is_deleted = false
                 AND csrh.is_active = true
-                AND csrh.status = 'RECEIVED'
+                AND csrh.status <> 'DRAFT'
             ORDER BY csrh.signed_at DESC
         """, nativeQuery = true
     )

@@ -11,8 +11,8 @@ import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.outpatientservice.business.cls.ClsServiceResultHeaderService
 import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderStatus
 import vn.vietlife.outpatientservice.business.event.Lis2ClsTestResultEvent
-import vn.vietlife.outpatientservice.business.lis.specimen.labSpecimenRepository
-import vn.vietlife.outpatientservice.business.lis.specimen.labSpecimenTestRepository
+import vn.vietlife.outpatientservice.business.lis.specimen.LabSpecimenRepository
+import vn.vietlife.outpatientservice.business.lis.specimen.LabSpecimenTestRepository
 import vn.vietlife.outpatientservice.business.lis.entity.HBUServiceTestResult
 import vn.vietlife.outpatientservice.business.lis.entity.ServiceResultTestStatus
 import vn.vietlife.utils.exception.NotFoundException
@@ -21,8 +21,8 @@ import java.time.LocalDateTime
 
 @Service
 class HBUServiceTestResultService(
-    val labSpecimenRepository: labSpecimenRepository,
-    val labSpecimenTestRepository: labSpecimenTestRepository,
+    val labSpecimenRepository: LabSpecimenRepository,
+    val labSpecimenTestRepository: LabSpecimenTestRepository,
     val clsServiceResultHeaderService: ClsServiceResultHeaderService,
     val hbuServiceTestResultRepository: HBUServiceTestResultRepository,
     val modelMapper: ModelMapper,

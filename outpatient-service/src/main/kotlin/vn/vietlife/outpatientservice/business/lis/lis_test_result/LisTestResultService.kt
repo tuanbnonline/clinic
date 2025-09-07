@@ -16,7 +16,7 @@ import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderS
 import vn.vietlife.outpatientservice.business.cls.entity.ServiceResultHeader
 import vn.vietlife.outpatientservice.business.event.*
 import vn.vietlife.outpatientservice.business.lis.specimen.LisSpecimenService
-import vn.vietlife.outpatientservice.business.lis.specimen.labSpecimenTestRepository
+import vn.vietlife.outpatientservice.business.lis.specimen.LabSpecimenTestRepository
 import vn.vietlife.outpatientservice.business.lis.entity.Specimen
 import vn.vietlife.outpatientservice.business.lis.entity.SpecimenStatus
 import vn.vietlife.outpatientservice.business.lis.entity.SpecimenTest
@@ -36,7 +36,7 @@ class LisTestResultService(
     private val lisTestResultRepository: LisTestResultRepository,
     private val clsServiceResultHeaderService: ClsServiceResultHeaderService,
     private val lisSpecimenService: LisSpecimenService,
-    private val labSpecimenTestRepository: labSpecimenTestRepository,
+    private val labSpecimenTestRepository: LabSpecimenTestRepository,
     private val registerServiceRepository: RegisterServiceRepository,
     private val eventPublisher: ApplicationEventPublisher,
     private val adminClient: AdminClient,

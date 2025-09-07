@@ -15,7 +15,7 @@ import java.util.*
 
 @Service
 class LisSpecimenService(
-    private val labSpecimenRepository: labSpecimenRepository,
+    private val labSpecimenRepository: LabSpecimenRepository,
     private val seqGenerateTableService: SeqGenerateTableService
 ) {
     fun saveAll(entities: List<Specimen>): List<Specimen> {
