@@ -21,7 +21,7 @@ class TestResultParser : AU400Parser {
 
         val sampleNo = resultText.substring(9..12)
 
-        val sampleId = resultText.substring(13..32)
+        val sampleId = resultText.substring(13..32).trim()
 
         val sex = resultText.substring(38..38)
 

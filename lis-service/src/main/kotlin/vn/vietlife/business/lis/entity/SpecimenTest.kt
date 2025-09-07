@@ -28,7 +28,7 @@ class SpecimenTest(
 
     var serviceId: UUID? = null,
 
-    var serviceCode: String? = null,
+    var servicesCode: String? = null,
 
     var parameterId: UUID? = null,
 

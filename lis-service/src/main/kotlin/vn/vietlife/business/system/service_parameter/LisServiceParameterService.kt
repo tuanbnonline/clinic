@@ -85,6 +85,8 @@ class LisServiceParameterService(
         val page = serviceRefRangeRepository.findAllByServiceId(serviceId, pageable)
         return page.map {
             modelMapper.map(it, LisServiceParameterResponse::class.java).apply {
+                if (it.parameterCode == null)
+                    parameterCode = it.servicesCode
                 parameterName = serviceParameterMap[parameterId]
             }
         }
