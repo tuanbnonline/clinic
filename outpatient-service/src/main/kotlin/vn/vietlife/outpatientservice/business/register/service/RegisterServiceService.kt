@@ -183,7 +183,10 @@ class RegisterServiceService(
     }
 
     fun getWaitingPatientService(serviceId: UUID): List<PatientWaitingServiceProjection> {
-        return registerServiceRepository.findAllWaitingPatientService(serviceId, siteId = requestUtils.getSiteId())
+        return registerServiceRepository.findAllWaitingPatientService(
+            serviceId = serviceId,
+            siteId = requestUtils.getSiteId()
+        )
     }
 
     fun isRegisterIsPaid(registerId: UUID): Boolean {

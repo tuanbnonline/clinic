@@ -219,7 +219,7 @@ class RegisterService(
     //Tao mã tiếp nhận
     private fun generateCode(index: SeqGenerateTableEntity): String {
         val now = LocalDate.now()
-        val siteCode = "AA"
+        val siteCode = jpaUtils.getSiteById(requestUtils.getSiteId()!!)?.code
         val fixCode = "HS"
         val dateCode = now.format(DateTimeFormatter.ofPattern("yyMMdd"))
         val current = index.currentSeq.toString().padStart(4, '0')
