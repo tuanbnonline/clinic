@@ -1,4 +1,4 @@
-rootProject.name = "vlg-lis"
+rootProject.name = "report-service"
 //include("libraries:excel-util")
 //include("libraries:utils")
 //include("libraries:minio")

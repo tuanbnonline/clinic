@@ -44,11 +44,13 @@ dependencies {
 //    implementation("org.springframework.cloud:spring-cloud-starter-netflix-eureka-client")
 //    implementation("org.springframework.cloud:spring-cloud-starter-openfeign")
 
-    implementation(project(":libraries:utils"))
-    implementation(project(":libraries:core"))
+//    implementation(project(":libraries:utils"))
+//    implementation(project(":libraries:core"))
 
     implementation("com.fasterxml.jackson.datatype:jackson-datatype-hibernate6:2.19.2")
     implementation("org.springframework.boot:spring-boot-starter-jooq:3.5.4")
+
+    jooqCodegen("org.jooq:jooq-codegen")
 
     testImplementation("org.springframework.boot:spring-boot-starter-test")
     testImplementation("org.jetbrains.kotlin:kotlin-test-junit5")
@@ -58,13 +60,17 @@ dependencies {
 }
 
 jooq {
-    version = "3.19.25"
     configuration {
-//        basedir = "main/kotlin"
+        logging = org.jooq.meta.jaxb.Logging.WARN
+
+        jdbc {
+            driver = "org.postgresql.Driver"
+            url = "jdbc:postgresql://172.16.0.253:6543/vld_smart_his"
+            user = "postgres"
+            password = "123456a@"
+        }
+
         generator {
-            generate {
-                records = false
-            }
             name = "org.jooq.codegen.KotlinGenerator"
             database {
                 schemata = listOf(
@@ -72,19 +78,61 @@ jooq {
                     org.jooq.meta.jaxb.SchemaMappingType().withInputSchema("hms")
                 )
             }
+            generate {
+                isRecords = false
+                isPojos = true
+                isDaos = true
+            }
             target {
-                packageName = "vn.vld.jooq"
-                directory = "$projectDir/src/main/kotlin"
+                packageName = "vn.vietlife.reportservice.jooq"
+                directory = layout.buildDirectory.dir("generated-sources/jooq").get().asFile.absolutePath
             }
         }
-        jdbc {
-            driver = "org.postgresql.Driver"
-            url = "jdbc:postgresql://172.16.0.253:6543/smart_his"
-            user = "postgres"
-            password = "123456a@"
+    }
+}
+
+// build.gradle.kts
+jooq {
+    version = "3.19.0" // Match your plugin version
+
+    // Define a code generation execution
+    executions {
+        create("main") {
+            configuration {
+                logging = org.jooq.meta.jaxb.Logging.WARN
+
+                jdbc {
+                    driver = "org.postgresql.Driver"
+                    url = "jdbc:postgresql://172.16.0.253:6543/vld_smart_his"
+                    user = "postgres"
+                    password = "123456a@"
+                }
+
+                generator {
+                    name = "org.jooq.codegen.KotlinGenerator"
+                    database {
+                        schemata = listOf(
+                            org.jooq.meta.jaxb.SchemaMappingType().withInputSchema("system"),
+                            org.jooq.meta.jaxb.SchemaMappingType().withInputSchema("hms")
+                        )
+                    }
+                    generate {
+                        isRecords = false
+                        isPojos = true
+                        isDaos = true
+                    }
+                    target {
+                        packageName = "vn.vietlife.reportservice.jooq"
+                        directory = layout.buildDirectory.dir("generated-sources/jooq").get().asFile.absolutePath
+                    }
+                }
+            }
         }
     }
+}
 
+sourceSets["main"].java {
+    srcDir(layout.buildDirectory.dir("generated-sources/jooq"))
 }
 
 kotlin {
