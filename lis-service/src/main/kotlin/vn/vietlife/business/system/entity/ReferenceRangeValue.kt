@@ -44,17 +44,18 @@ class ReferenceRangeValue(
         }
 
         return when {
-            isBelowMin -> AbnormalFlag.L
-            isAboveMax -> AbnormalFlag.H
-            else -> AbnormalFlag.N // Nếu không thấp hơn min và không cao hơn max, thì là bình thường
+            isBelowMin -> AbnormalFlag.LOW
+            isAboveMax -> AbnormalFlag.HIGH
+            else -> AbnormalFlag.NORMAL // Nếu không thấp hơn min và không cao hơn max, thì là bình thường
         }
     }
 
     override fun toString(): String {
         return when {
+            minValue != null && maxValue != null -> "$minValue - $maxValue"
             minValue != null -> if (minInclusive) "&le; $minValue" else "&lt; $minValue"
             maxValue != null -> if (maxInclusive) "&ge; $maxValue" else "&lt; $maxValue"
-            else -> "$minValue - $maxValue"
+            else -> ""
         }
     }
 }

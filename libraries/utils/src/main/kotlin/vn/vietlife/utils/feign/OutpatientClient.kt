@@ -41,4 +41,7 @@ interface OutpatientClient {
     @PostMapping("/api/v1/exam/insert-after-payment")
     fun insertExam(@RequestBody lstRegisterServiceId: MutableList<UUID>): ResponseEntity<Void>
 
+    @PostMapping("/api/v1/cls-lis/hbu/test-result")
+    fun sendLisTestResult2His(@RequestBody json: String): FeignResponse<Unit>
+
 }

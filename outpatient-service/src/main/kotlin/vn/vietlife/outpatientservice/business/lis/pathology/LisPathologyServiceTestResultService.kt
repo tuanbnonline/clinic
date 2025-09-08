@@ -13,7 +13,7 @@ import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderS
 import vn.vietlife.outpatientservice.business.event.PathologyPrescribedServiceEvent
 import vn.vietlife.outpatientservice.business.event.RegisterOrderExecutedEvent
 import vn.vietlife.outpatientservice.business.event.RegisterServiceExecutedEvent
-import vn.vietlife.outpatientservice.business.lis.LisSpecimenService
+import vn.vietlife.outpatientservice.business.lis.specimen.LisSpecimenService
 import vn.vietlife.outpatientservice.business.lis.entity.PathologyServiceTestResult
 import vn.vietlife.outpatientservice.business.lis.entity.ServiceResultTestStatus
 import vn.vietlife.outpatientservice.business.register.exception.ServiceResultHeaderNotFoundException

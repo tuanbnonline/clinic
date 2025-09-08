@@ -4,11 +4,11 @@ import vn.vietlife.adminservice.business.category.entity.Category
 import vn.vietlife.adminservice.business.category.entity.Employee
 import java.util.*
 
-class BaseCategory(
-    val id: UUID? = null,
-    val code: String? = null,
-    val name: String? = null,
-    val orderNum: Int? = null,
+open class BaseCategory(
+    open val id: UUID? = null,
+    open val code: String? = null,
+    open val name: String? = null,
+    open val orderNum: Int? = null,
     val parentId: UUID? = null,
 
     val siteId: UUID? = null,

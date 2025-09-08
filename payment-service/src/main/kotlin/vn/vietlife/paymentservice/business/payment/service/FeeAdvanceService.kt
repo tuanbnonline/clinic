@@ -8,8 +8,10 @@ import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.paymentservice.business.payment.dto.request.FeeAdvanceRequestDTO
 import vn.vietlife.paymentservice.business.payment.dto.response.FeeAdvanceResponse
 import vn.vietlife.paymentservice.business.payment.entity.HmsFeeAdvance
+import vn.vietlife.paymentservice.business.payment.entity.HmsFeeReturn
 import vn.vietlife.paymentservice.business.payment.repository.FeeAdvanceRepository
 import vn.vietlife.utils.RequestUtils
+import vn.vietlife.utils.jpa.JpaUtils
 import java.math.BigDecimal
 import java.time.LocalDateTime
 import java.util.*
@@ -18,15 +20,18 @@ import java.util.*
 class FeeAdvanceService(
     private val feeAdvanceRepository: FeeAdvanceRepository,
     private val hmsFeeGenerateSeqService: HmsFeeGenerateSeqService,
-    private val requestUtils: RequestUtils
-) {
+    private val requestUtils: RequestUtils,
+    private val jpaUtils: JpaUtils,
+
+    ) {
 
     val logger = LoggerFactory.getLogger(this::class.java)
 
     @Transactional
     fun createFeeAdvance(dto: FeeAdvanceRequestDTO?): HmsFeeAdvance {
         try {
-            val siteCode = "PA.AA"
+//            val siteCode = "PA.AA"
+            val siteCode = "PA." + requestUtils.getSiteId()?.let { jpaUtils.getSiteById(it) }?.code
             val tableName = "fee_advance"
             val code = hmsFeeGenerateSeqService.generateCodeByTableName(siteCode, tableName)
             val feeAdvance = HmsFeeAdvance().apply {
@@ -38,7 +43,7 @@ class FeeAdvanceService(
                 feeAdvanceStatus = false
                 feeAdvanceRef = null // cho TH hoàn
                 feeAdvanceNo = null
-                employeeId = requestUtils.getUserId()
+                employeeId = requestUtils.getUserId()?.let { jpaUtils.getEmployeeByUserId(it)?.id }
                 feeAdvanceTime = LocalDateTime.now()
                 patientId = dto?.patientId
                 registerId = dto?.registerId
@@ -59,5 +64,21 @@ class FeeAdvanceService(
 
     fun getTotalPayment(patientId: UUID, registerId: UUID): BigDecimal? {
         return feeAdvanceRepository.getTotalPayment(patientId, registerId)
+    }
+
+    @Transactional
+    fun updateFeeAdvanceWhenReturn(feeReturn: HmsFeeReturn?): HmsFeeAdvance? {
+        return try {
+            val feeAdvanceId = feeReturn?.feeReturnRef ?: return null
+            val feeAdvance = feeAdvanceRepository.findById(feeAdvanceId).orElse(null) ?: return null
+            feeAdvance.apply {
+                feeAdvanceRef = feeReturn.id
+                feeAdvanceNo = feeReturn.returnNo
+            }.let { feeAdvanceRepository.save(it) }
+
+        } catch (e: Exception) {
+            logger.error("Lỗi khi cập nhật trạng thái phiếu tạm ứng khi hoàn phí: ${e.message}", e)
+            throw e
+        }
     }
 }

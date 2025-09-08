@@ -2,6 +2,7 @@ package vn.vietlife.adminservice.business.category.entity
 
 import jakarta.persistence.Entity
 import jakarta.persistence.Table
+import jakarta.validation.constraints.NotNull
 import vn.vietlife.utils.exception.ErrorCode
 import java.util.*
 
@@ -13,8 +14,10 @@ class Pharma(
     var codeMoh: String? = null,
     var codeGlobal: String? = null,
     var codeVnIns: String? = null,
+    @field:NotNull
     var pharmaType: UUID? = null,
     var pharmaClass: UUID? = null,
+    @field:NotNull
     var pharmaGroup: UUID? = null,
     var pharmaCategory: UUID? = null,
     var registerNumber: String? = null,
@@ -26,6 +29,7 @@ class Pharma(
     var activePharmaIngredient: String? = null,
     var strength: String? = null,
     var packaging: String? = null,
+    @field:NotNull
     var routeId: UUID? = null,
     var ingredients: String? = null,
     var unitStorageId: UUID? = null,
@@ -41,6 +45,8 @@ class Pharma(
     var integrationNational: Boolean? = null,
     var expireNotify: Int? = null,
     var notice: String? = null,
+    @field:NotNull
+    override var name: String? = null,
 ) : ACategory(), ICategory {
 
 }

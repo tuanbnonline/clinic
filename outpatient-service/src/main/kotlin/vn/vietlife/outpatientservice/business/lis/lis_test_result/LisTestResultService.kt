@@ -15,8 +15,8 @@ import vn.vietlife.outpatientservice.business.cls.ClsServiceResultHeaderService
 import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderStatus
 import vn.vietlife.outpatientservice.business.cls.entity.ServiceResultHeader
 import vn.vietlife.outpatientservice.business.event.*
-import vn.vietlife.outpatientservice.business.lis.LisSpecimenService
-import vn.vietlife.outpatientservice.business.lis.LisSpecimenTestRepository
+import vn.vietlife.outpatientservice.business.lis.specimen.LisSpecimenService
+import vn.vietlife.outpatientservice.business.lis.specimen.LabSpecimenTestRepository
 import vn.vietlife.outpatientservice.business.lis.entity.Specimen
 import vn.vietlife.outpatientservice.business.lis.entity.SpecimenStatus
 import vn.vietlife.outpatientservice.business.lis.entity.SpecimenTest
@@ -36,7 +36,7 @@ class LisTestResultService(
     private val lisTestResultRepository: LisTestResultRepository,
     private val clsServiceResultHeaderService: ClsServiceResultHeaderService,
     private val lisSpecimenService: LisSpecimenService,
-    private val lisSpecimenTestRepository: LisSpecimenTestRepository,
+    private val labSpecimenTestRepository: LabSpecimenTestRepository,
     private val registerServiceRepository: RegisterServiceRepository,
     private val eventPublisher: ApplicationEventPublisher,
     private val adminClient: AdminClient,
@@ -97,7 +97,7 @@ class LisTestResultService(
                         val specimenTest = SpecimenTest().apply {
                             this.sid = sid
                             serviceId = sParameter.serviceId
-                            serviceCode = sParameter.servicesCode
+                            servicesCode = sParameter.servicesCode
                             parameterId = sParameter.id
                             parameterCode = sParameter.parameterCode
                             status = SpecimenTestStatus.DRAFT
@@ -109,7 +109,7 @@ class LisTestResultService(
                     val specimenTest = SpecimenTest().apply {
                         this.sid = sid
                         serviceId = sParameter?.serviceId
-                        serviceCode = sParameter?.servicesCode
+                        servicesCode = sParameter?.servicesCode
                         status = SpecimenTestStatus.DRAFT
                     }
                     specimenTests.add(specimenTest)
@@ -153,7 +153,7 @@ class LisTestResultService(
             //DAM bao LIS service loi ko anh hưởng tới hệ thống
         }
         lisSpecimenService.saveAll(specimens)
-        lisSpecimenTestRepository.saveAll(specimenTests)
+        labSpecimenTestRepository.saveAll(specimenTests)
 
         //XU LY NHUNG NHOM SAU
         //'XNHH','XNNT','XNSH','XNGPB','XNVS','XNTBH'

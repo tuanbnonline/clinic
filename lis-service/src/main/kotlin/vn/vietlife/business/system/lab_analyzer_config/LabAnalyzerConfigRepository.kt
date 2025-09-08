@@ -40,7 +40,7 @@ interface LabAnalyzerConfigRepository : JpaRepository<LabAnalyzerConfig, UUID> {
                 lac.is_dtr AS dtr,
                 lac.is_rts AS rts
             FROM system.lis_lab_config lac
-            LEFT JOIN system.sys_lab_machine la ON la.id = lac.lab_analyzer_id AND la.is_active=TRUE AND la.is_deleted=FALSE 
+            LEFT JOIN system.sys_machine la ON la.id = lac.lab_analyzer_id AND la.is_active=TRUE AND la.is_deleted=FALSE 
             WHERE la.site_id = :siteId AND lac.is_active=TRUE AND lac.is_deleted=FALSE 
     """, nativeQuery = true
     )

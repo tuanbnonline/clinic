@@ -23,6 +23,7 @@ class ClsServiceResultHeaderService(
     fun findAllByRegisterOrderId(registerOrderId: UUID): List<ServiceResultHeader> {
         return clsServiceResultHeaderRepository.findAllByRegisterOrderId(registerOrderId)
     }
+
     fun findFirstByRegisterOrderId(registerOrderId: UUID): ServiceResultHeader {
         return clsServiceResultHeaderRepository.findFirstByRegisterOrderId(registerOrderId).orElseThrow {
             NotFoundException("ClsServiceResultHeader.notFound", "ClsServiceResultHeader.notFound")
@@ -59,4 +60,12 @@ class ClsServiceResultHeaderService(
         }
     }
 
+    fun findBySid(sid: String): ServiceResultHeader {
+        return clsServiceResultHeaderRepository.findBySid(sid).orElseThrow {
+            NotFoundException(
+                "serviceResultHeader.notFound",
+                "serviceResultHeader by SID notFound",
+            )
+        }
+    }
 }

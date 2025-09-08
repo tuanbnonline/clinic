@@ -1,6 +1,7 @@
 package vn.vietlife.outpatientservice.business.lis.lis_test_result.dto
 
 import java.time.LocalDateTime
+import java.util.UUID
 
 class TestResultHistorySearch(
     var pid: String? = null,
@@ -20,14 +21,14 @@ interface TestResultHistorySearchResponse {
     var patientName: String?
     var gender: String?
     var yearOfBirth: Int?
-    var deptBy: Long?
+    var deptBy: UUID?
     var deptName: String?
-    var orderBy: Long?
+    var orderBy: UUID?
     var orderName: String?
     var orderAt: LocalDateTime?
-    var collectedBy: Long?
+    var collectedBy: UUID?
     var collectedName: String?
     var collectedAt: LocalDateTime?
-    var signedBy: Long?
+    var signedBy: UUID?
     var signedName: String?
 }
