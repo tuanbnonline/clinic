@@ -13,6 +13,8 @@ interface ActiveIngredientRepository : ICategoryHasCodeRepository<ActiveIngredie
         """
         select c
         from ActiveIngredient c
+        where c.isDeleted = false
+        order by c.orderNum desc ,c.name asc
     """
     )
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<ActiveIngredient>
