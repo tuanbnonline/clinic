@@ -1,11 +1,19 @@
 package vn.vietlife.shared
 
+import vn.vietlife.business.lis.test_result.Gender
+import vn.vietlife.business.lis.test_result.Gender.FEMALE
+import vn.vietlife.business.lis.test_result.Gender.INTERSEX
+import vn.vietlife.business.lis.test_result.Gender.MALE
+import vn.vietlife.business.lis.test_result.Gender.OTHER
+import vn.vietlife.business.lis.test_result.Gender.UNKNOWN
+
 //Các kiểu dữ liệu kết quả xét nghiệm
 enum class TypeData(val displayName: String) {
-    NUMBER("Số"), //Định lượng
+    NUMERIC("Số"), //Định lượng
     TEXT("Ký tự"),//Định tính
-    YES_NO("Có/Không"),
-    N("Âm tính/Dương tính"),
+
+//    YES_NO("Có/Không"),
+//    N("Âm tính/Dương tính"),
 //    ABNORMAL_FLAG("Bất thường")
 
 //    QUANTITATIVE("Định lượng"), //Định lượng
@@ -17,22 +25,32 @@ enum class TypeData(val displayName: String) {
 
 //Cờ Bất thường
 enum class AbnormalFlag {
-    H, //HIGH
-    L, //LOW
-    N //NORMAL
+    HIGH, //HIGH
+    LOW, //LOW
+    NORMAL //NORMAL
 }
 
-//Định tính (Positive/Negative)
-enum class QualitativeResultType {
-    POSITIVE, //Dương tính
-    NEGATIVE //  Âm tính
+//Định tính
+enum class QualitativeResultType(val displayName: String) {
+    POSITIVE("Dương tính"), //Dương tính
+    NEGATIVE("Âm tính"), //  Âm tính
+    PRESENT("Có mặt"), //Có mặt
+    ABSENT("Không có mặt"), // Không có mặt
+    UNKNOWN(""); // Không có mặt
+
+    companion object {
+        fun parse(value: String?): QualitativeResultType {
+            return when (value) {
+                "Positive", "POS", "+" -> POSITIVE
+                "Negative", "NEG", "-" -> NEGATIVE
+                "Present" -> PRESENT
+                "Absent" -> ABSENT
+                else -> UNKNOWN
+            }
+        }
+    }
 }
 
-
-enum class PresenceResultType {
-    PRESENT, //Có mặt
-    ABSENT // Không có mặt
-}
 
 //Ban Dinh Tinh
 enum class SemiQuantitativeResultType {

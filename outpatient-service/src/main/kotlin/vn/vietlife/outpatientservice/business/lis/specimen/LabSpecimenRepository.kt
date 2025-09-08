@@ -1,4 +1,4 @@
-package vn.vietlife.outpatientservice.business.lis
+package vn.vietlife.outpatientservice.business.lis.specimen
 
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
@@ -14,7 +14,7 @@ import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.WaitingTes
 import java.util.*
 
 @Repository
-interface LisSpecimenRepository : JpaRepository<Specimen, UUID> {
+interface LabSpecimenRepository : JpaRepository<Specimen, UUID> {
     @Query(
         """
         SELECT 
@@ -50,6 +50,7 @@ interface LisSpecimenRepository : JpaRepository<Specimen, UUID> {
             AND (coalesce(:#{#searchModel.serviceGroupId},null) is null or hro.service_group_id = :#{#searchModel.serviceGroupId} )
             AND (coalesce(:#{#searchModel.deptOrder},null) is null or hro.dept_order = :#{#searchModel.deptOrder} )
             AND (coalesce(:#{#searchModel.requestType},null) is null or hr.request_type = :#{#searchModel.requestType} )
+            AND clsp.status = 'NEW'
             AND clsp.is_deleted = false
             AND clsp.is_active = true
         ORDER BY hro.created_at ASC 
@@ -112,7 +113,7 @@ interface LisSpecimenRepository : JpaRepository<Specimen, UUID> {
             
             AND (coalesce(:#{#searchModel.toCollectedDate},null) is null or hp.date_of_birth <= :#{#searchModel.toCollectedDate} )
             AND (coalesce(:#{#searchModel.fromCollectedDate},null) is null or hp.date_of_birth >= :#{#searchModel.fromCollectedDate} )
-            
+            AND clsp.status = 'COLLECTED'
             AND clsp.is_deleted = FALSE AND clsp.is_active = TRUE
     """, nativeQuery = true
     )

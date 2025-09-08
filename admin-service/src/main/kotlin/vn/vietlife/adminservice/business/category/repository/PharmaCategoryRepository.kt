@@ -14,9 +14,10 @@ interface PharmaCategoryRepository : ICategoryHasCodeRepository<PharmaCategory> 
     @Query(
         """
         select new vn.vietlife.adminservice.business.category.dto.response.PharmaCategoryDTO(
-            c
+            c,pt
         )
         from PharmaCategory c
+            left join PharmaType pt on c.pharmaTypeId = pt.id and pt.isActive = true and pt.isDeleted = false
         where (coalesce(:#{#searchModel.name},null) is null or lower(c.name) like concat('%',lower(:#{#searchModel.name}),'%'))
         and (coalesce(:#{#searchModel.code},null) is null or lower(c.code) like concat('%',lower(:#{#searchModel.code}),'%'))
         and (coalesce(:#{#searchModel.isActive},null) is null or c.isActive = :#{#searchModel.isActive})

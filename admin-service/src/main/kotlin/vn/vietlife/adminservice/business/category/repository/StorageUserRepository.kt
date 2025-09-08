@@ -15,11 +15,11 @@ interface StorageUserRepository : JpaRepository<StorageUser, UUID> {
     fun findByIdAndIsActiveAndIsDeleted(
         id: UUID,
         isActive: Boolean = true,
-        isDeleted: Boolean = false
+        isDeleted: Boolean = false,
     ): StorageUser?
 
     fun findAllByIdInAndIsActiveAndIsDeleted(
-        id: Collection<UUID>, isActive: Boolean = true, isDeleted: Boolean = false
+        id: Collection<UUID>, isActive: Boolean = true, isDeleted: Boolean = false,
     ): MutableList<StorageUser>
 
     fun findAllByStorageId(storageId: UUID): MutableList<StorageUser>
@@ -50,16 +50,22 @@ interface StorageUserRepository : JpaRepository<StorageUser, UUID> {
     fun search(
         search: SearchStorageUserRequest,
         pageable: Pageable,
-        userStatus: String = UserStatus.ACTIVE.name
+        userStatus: String = UserStatus.ACTIVE.name,
     ): Page<StorageUserProjection>
 
 
-    fun existsByUserIdAndStorageIdAndIsActive(userId: UUID, storageId: UUID, isActive: Boolean = true): Boolean
+    fun existsByUserIdAndStorageIdAndIsActiveAndIsDeleted(
+        userId: UUID,
+        storageId: UUID,
+        isActive: Boolean = true,
+        isDeleted: Boolean = false,
+    ): Boolean
+
     fun existsByStorageIdAndStorageRoleAndIsActiveAndIsDeleted(
         storageId: UUID,
         storageRole: StorageRole,
         isActive: Boolean = true,
-        isDeleted: Boolean = false
+        isDeleted: Boolean = false,
     ): Boolean
 
 }

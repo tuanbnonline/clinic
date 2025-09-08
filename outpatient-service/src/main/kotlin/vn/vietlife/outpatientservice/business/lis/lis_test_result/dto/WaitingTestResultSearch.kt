@@ -14,9 +14,9 @@ data class WaitingTestSearch(
     var fromDateOrder: LocalDate? = null,
     var toDateOrder: LocalDate? = null,
     var serviceGroupId: UUID? = null,
-    var deptOrder: Long? = null,
+    var deptOrder: UUID? = null,
 //    var userOrder: LocalDate? = null,
-    var requestType: Long? = null,
+    var requestType: UUID? = null,
 )
 
 interface WaitingTestSearchResponse {
@@ -26,7 +26,7 @@ interface WaitingTestSearchResponse {
     val orderAt: LocalDateTime?
     val deptOrder: Long?
     val deptName: String?
-    val orderBy: Long?
+    val orderBy: UUID?
     val orderName: String?
     val serviceGroupName: String?
     val collectedAt: LocalDateTime?

@@ -37,13 +37,13 @@ interface RegisterCompletePaymentSearchDataModel {
     val feeNumber: String?
     val registerCode: String?
     val customerName: String?
-    val yearOfBirth: String?
-    val gender: UUID?
+    val yearOfBirth: Long?
+    val gender: String?
     val feePaymentTotal: BigDecimal?
     val feeDate: LocalDate?
-    val feeType: UUID?
+    val feeType: Long?
     val feeStatus: Long?
-    val feeEmp: UUID?
+    val feeEmp: String?
 }
 
 interface PaymentHistoriesProjection {

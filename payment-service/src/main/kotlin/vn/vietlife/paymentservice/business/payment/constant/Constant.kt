@@ -13,3 +13,5 @@ const val VOUCHER = "VOUCHER"
 const val MEMBERCARD = "MEMBERCARD"
 
 const val HU = "HU"
+const val HPDV = "TR01"
+const val HPMG = "T03"

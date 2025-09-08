@@ -27,9 +27,9 @@ interface CompleteServiceSearchResponse {
     var patientName: String?
     var gender: String?
     var yearOfBirth: Int?
-    var deptBy: Long?
+    var deptBy: UUID?
     var deptName: String?
-    var orderBy: Long?
+    var orderBy: UUID?
     var orderName: String?
     var orderAt: LocalDateTime?
     var serviceId: UUID?

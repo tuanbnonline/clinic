@@ -130,8 +130,8 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
        r.code                   AS registerCode,
        ro.register_order_number AS registerOrderNumber,
        p.full_name              AS customerName,
-       p.gender                 AS gender,
-       r.yearOfBirth                    AS yearOfBirth,
+       gender.name              AS gender,
+       p.year_of_birth          AS yearOfBirth,
        s.name                   AS serviceName,
        r.register_date          AS registerDate,
        rs.dept_service          AS departmentId
@@ -142,6 +142,7 @@ FROM hms.register_service rs
                    ON rs.register_order_id = ro.id AND rs.register_id = ro.register_id AND p.id = ro.patient_id AND
                       ro.is_active = TRUE AND ro.is_deleted = FALSE
          LEFT JOIN system.sys_service s ON rs.service_id = s.id
+         LEFT JOIN system.sys_category gender ON p.gender = gender.id AND gender.is_deleted = FALSE AND gender.is_active = TRUE
 WHERE rs.is_active = TRUE
   AND rs.is_deleted = FALSE
   AND (rs.fee_status IS NULL OR rs.fee_status = 0)

@@ -7,5 +7,5 @@ import java.util.*
 @Entity
 @Table(name = "sys_pharma_class")
 class PharmaClass(
-    pharmaTypeId: UUID? = null,
+    var pharmaTypeId: UUID? = null,
 ) : ACategory(), ICategoryCanDelete

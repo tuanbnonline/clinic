@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
-import vn.vietlife.outpatientservice.business.lis.LisSpecimenService
+import vn.vietlife.outpatientservice.business.lis.specimen.LisSpecimenService
 import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.CompleteServiceSearch
 import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.OtherTestResultSearch
 import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.SpecimenReceptionRequest

@@ -214,27 +214,30 @@ WHERE hp.is_deleted = FALSE
 
     @Query(
         """
-        SELECT
-    hp.code          AS customerCode,
-    hp.full_name     AS customerName,
-    hp.date_of_birth AS dateOfBirth,
-    hp.full_address  AS fullAddress,
-    hp.id            AS patientId,
-    COALESCE(hr.code, scc.contract_number)         AS registerCode,
-    COALESCE(hr.register_date, scc.contract_time)  AS registerDate,
-    COALESCE(se1.full_name, se2.full_name)         AS receptionStaff,
-    COALESCE(se1.department, se2.department)       AS roomDoctor
+        SELECT hp.code                                       AS customerCode,
+       hp.full_name                                  AS customerName,
+       hp.date_of_birth                              AS dateOfBirth,
+       hp.full_address                               AS fullAddress,
+       hp.id                                         AS patientId,
+       COALESCE(hr.code, scc.contract_number)        AS registerCode,
+       COALESCE(hr.register_date, scc.contract_time) AS registerDate,
+       COALESCE(se1.full_name, se2.full_name)        AS receptionStaff,
+       COALESCE(sd1.name, sd2.name)                  AS roomDoctor
 FROM hms.patient hp
-LEFT JOIN hms.register hr
-       ON hr.patient_id = hp.id
-      AND hr.id = :registerId
-LEFT JOIN system.sys_employee se1
-       ON hr.register_emp_id = se1.id
-LEFT JOIN hms.service_combo_customer scc
-       ON scc.customer_id = hp.id
-      AND scc.id = :serviceComboCustomerId
-LEFT JOIN system.sys_employee se2
-       ON scc.employee_id = se2.id
+         LEFT JOIN hms.register hr
+                   ON hr.patient_id = hp.id
+                       AND hr.id = :registerId
+         LEFT JOIN system.sys_employee se1
+                   ON hr.register_emp_id = se1.id
+         LEFT JOIN system.sys_department sd1
+                   ON se1.department_id = sd1.id
+         LEFT JOIN hms.service_combo_customer scc
+                   ON scc.customer_id = hp.id
+                       AND scc.id = :serviceComboCustomerId
+         LEFT JOIN system.sys_employee se2
+                   ON scc.employee_id = se2.id
+         LEFT JOIN system.sys_department sd2
+                   ON se2.department_id = sd2.id
 WHERE hp.id = :patientId
     """, nativeQuery = true
     )

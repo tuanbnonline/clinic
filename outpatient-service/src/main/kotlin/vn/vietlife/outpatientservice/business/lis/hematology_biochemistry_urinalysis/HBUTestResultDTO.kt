@@ -5,15 +5,15 @@ import java.time.LocalDateTime
 import java.util.*
 
 class HBUTestParameterRequest(
-    val testIds: List<Long>,
+    val testIds: List<UUID>,
     val status: ServiceResultTestStatus
 )
 
 class HBUTestResultRequest(
-    var reportedBy: Long? = null,
-    var signedBy: Long? = null,
-    var deptOrder: Long? = null,
-    var practiceMethod: Long? = null,
+    var reportedBy: UUID? = null,
+    var signedBy: UUID? = null,
+    var deptOrder: UUID? = null,
+    var practiceMethod: UUID? = null,
     var note: String? = null,
     var description: String? = null,
     var conclusion: String? = null,
@@ -23,10 +23,10 @@ class HBUTestResultRequest(
 
 class BHUTestResultResponse(
     var registerOrderNumber: String? = null,
-    var reportedBy: Long? = null,
-    var signedBy: Long? = null,
-    var deptOrder: Long? = null,
-    var practiceMethod: Long? = null,
+    var reportedBy: UUID? = null,
+    var signedBy: UUID? = null,
+    var deptOrder: UUID? = null,
+    var practiceMethod: UUID? = null,
     var note: String? = null,
     var description: String? = null,
     var conclusion: String? = null,
@@ -44,7 +44,7 @@ open class HBUTestResult(
     var serviceGroupName: String? = null,
     var resultValue: String? = null,
     var resultAt: LocalDateTime? = null,
-    var referenceRage: String? = null,
+    var referenceRange: String? = null,
     var unit: String? = null,
     var status: String? = null,
     var labAnalyzerId: UUID? = null,
@@ -96,7 +96,7 @@ interface ServiceParameterTestResultProjection {
     var parameterName: String?
     var resultValue: String?
     var resultAt: LocalDateTime?
-    var referenceRage: String?
+    var referenceRange: String?
     var unit: String?
     var status: String?
     var labAnalyzerId: UUID?
