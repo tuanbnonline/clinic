@@ -343,7 +343,7 @@ class RegisterService(
         val pricePolicies = dto.registerPoliciesInfo?.pricePolicies?.map {
             RegisterPolicyEntity(
                 registerDate = LocalDate.now(),
-                refId = it.promotionId,
+                refId = it.pricePolicyId,
                 registerId = registerEntity.id,
                 typePolicy = RegisterTypePolicy.PRICE_POLICY,
                 refValue = "",
