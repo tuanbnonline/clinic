@@ -1,4 +1,4 @@
-package vn.vietlife.outpatientservice.business.lis
+package vn.vietlife.outpatientservice.business.lis.specimen
 
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
@@ -15,11 +15,11 @@ import java.util.*
 
 @Service
 class LisSpecimenService(
-    private val lisSpecimenRepository: LisSpecimenRepository,
+    private val labSpecimenRepository: LabSpecimenRepository,
     private val seqGenerateTableService: SeqGenerateTableService
 ) {
     fun saveAll(entities: List<Specimen>): List<Specimen> {
-        return lisSpecimenRepository.saveAll(entities)
+        return labSpecimenRepository.saveAll(entities)
     }
 
     fun getNextSid(): String {
@@ -31,18 +31,18 @@ class LisSpecimenService(
     }
 
     fun waitingTestSearch(searchModel: WaitingTestSearch, pageable: Pageable) =
-        lisSpecimenRepository.searchWaitingTest(searchModel, pageable)
+        labSpecimenRepository.searchWaitingTest(searchModel, pageable)
 
     fun findSpecimenReceptionBySid(sid: String): SpecimenReceptionResponse =
-        lisSpecimenRepository.findSpecimenReception(sid)
+        labSpecimenRepository.findSpecimenReception(sid)
             .orElseThrow { SpecimenNotFoundException("sid.notFound", "sid not found") }
 
     fun findBySid(sid: String) =
-        lisSpecimenRepository.findBySid(sid)
+        labSpecimenRepository.findBySid(sid)
 
-    fun findSpecimenReception(sid: String) = lisSpecimenRepository.findSpecimenReception(sid)
+    fun findSpecimenReception(sid: String) = labSpecimenRepository.findSpecimenReception(sid)
     fun findByRegisterOrderId(registerOrderId: UUID): Specimen? =
-        lisSpecimenRepository.findByRegisterOrderId(registerOrderId)
+        labSpecimenRepository.findByRegisterOrderId(registerOrderId)
             .orElseThrow { NotFoundException("registerOrderId.notFound", "registerOrderId not found") }
 
 

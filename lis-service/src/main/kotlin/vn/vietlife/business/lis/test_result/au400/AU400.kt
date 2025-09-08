@@ -81,9 +81,9 @@ class AU400(
             val labTestResult = LabTestResult(
                 labAnalyzerId,
                 result.sampleId!!,
+                testCodeList!!,
                 result.sex!!,
-                result.age!!,
-                testCodeList!!
+                result.age!!
             )
             processTestResult(labTestResult)
             return ACK

@@ -1,6 +1,8 @@
 package vn.vietlife.outpatientservice.business.lis.hematology_biochemistry_urinalysis
 
+import com.fasterxml.jackson.databind.ObjectMapper
 import org.modelmapper.ModelMapper
+import org.springframework.context.event.EventListener
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
@@ -8,8 +10,9 @@ import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.outpatientservice.business.cls.ClsServiceResultHeaderService
 import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderStatus
-import vn.vietlife.outpatientservice.business.lis.LisSpecimenRepository
-import vn.vietlife.outpatientservice.business.lis.LisSpecimenTestRepository
+import vn.vietlife.outpatientservice.business.event.Lis2ClsTestResultEvent
+import vn.vietlife.outpatientservice.business.lis.specimen.LabSpecimenRepository
+import vn.vietlife.outpatientservice.business.lis.specimen.LabSpecimenTestRepository
 import vn.vietlife.outpatientservice.business.lis.entity.HBUServiceTestResult
 import vn.vietlife.outpatientservice.business.lis.entity.ServiceResultTestStatus
 import vn.vietlife.utils.exception.NotFoundException
@@ -18,14 +21,29 @@ import java.time.LocalDateTime
 
 @Service
 class HBUServiceTestResultService(
-    val lisSpecimenRepository: LisSpecimenRepository,
-    val lisSpecimenTestRepository: LisSpecimenTestRepository,
+    val labSpecimenRepository: LabSpecimenRepository,
+    val labSpecimenTestRepository: LabSpecimenTestRepository,
     val clsServiceResultHeaderService: ClsServiceResultHeaderService,
     val hbuServiceTestResultRepository: HBUServiceTestResultRepository,
-    val modelMapper: ModelMapper
+    val modelMapper: ModelMapper,
+    val objectMapper: ObjectMapper
 ) {
     fun searchTestResult(searchModel: HBUTestResultSearch, pageable: Pageable): Page<TestResultSearchResponse> {
-        return lisSpecimenRepository.searchTestResult(searchModel, pageable)
+        return labSpecimenRepository.searchTestResult(searchModel, pageable)
+    }
+
+    @EventListener
+    fun onLis2ClsTestResultEvent(event: Lis2ClsTestResultEvent) {
+        val param = objectMapper.readValue(event.json, LisHbuResult::class.java)
+        val serviceResultHeader = clsServiceResultHeaderService.findBySid(param.sid)
+        param.testResults?.map {
+            modelMapper.map(it, HBUServiceTestResult::class.java).apply {
+                resultHeaderId = serviceResultHeader.id
+                status = ServiceResultTestStatus.DRAFT
+            }
+        }?.let {
+            hbuServiceTestResultRepository.saveAll(it)
+        }
     }
 
     @Transactional
@@ -45,7 +63,7 @@ class HBUServiceTestResultService(
         }
 
         val serviceTestResultMap = serviceTestResultParams!!.associateBy { it.testId!! }
-        val clsSpecimen = lisSpecimenRepository.findByRegisterOrderId(serviceResultHeader.registerOrderId!!)
+        val clsSpecimen = labSpecimenRepository.findByRegisterOrderId(serviceResultHeader.registerOrderId!!)
             .orElseThrow { NotFoundException("SpecimenNotFoundException", "SpecimenNotFoundException") }
 
 
@@ -66,7 +84,7 @@ class HBUServiceTestResultService(
             hbuServiceTestResultRepository.saveAll(serviceTestResults)
         }
 
-        val clsSpecimenTests = lisSpecimenTestRepository.findAllBySid(clsSpecimen.sid)
+        val clsSpecimenTests = labSpecimenTestRepository.findAllBySid(clsSpecimen.sid)
         clsSpecimenTests.forEach {
             it.resultAt = LocalDateTime.now()
         }
@@ -82,10 +100,13 @@ class HBUServiceTestResultService(
         )
 
         val dto = modelMapper.map(serviceResultHeader, BHUTestResultResponse::class.java)
+        val clsSpecimen = labSpecimenRepository.findByRegisterOrderId(serviceResultHeader.registerOrderId!!)
+            .orElseThrow { NotFoundException("SpecimenNotFoundException", "SpecimenNotFoundException") }
+        dto.collectedAt=clsSpecimen.collectedAt
         var tsProjections = hbuServiceTestResultRepository.findAllProjByResultHeaderId(serviceResultHeader.id!!)
         if (tsProjections.isEmpty()) {
             tsProjections =
-                lisSpecimenTestRepository.findAllByRegisterOrderId(serviceResultHeader.registerOrderId!!)
+                labSpecimenTestRepository.findAllByRegisterOrderId(serviceResultHeader.registerOrderId!!)
         }
 
         val testResultMap = tsProjections.groupBy { it ->
@@ -108,7 +129,7 @@ class HBUServiceTestResultService(
                     testId = null
                     resultValue = null
                     resultAt = null
-                    referenceRage = null
+                    referenceRange = null
                     unit = null
                     status = null
                     labAnalyzerCode = null

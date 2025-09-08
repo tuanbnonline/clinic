@@ -9,7 +9,7 @@ import java.util.*
 
 
 @RestController
-@RequestMapping("api/v1/test-result")
+@RequestMapping("api/v1/test-results")
 class TestResultController(
     private val testResultService: TestResultService
 ) {

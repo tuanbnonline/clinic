@@ -4,7 +4,7 @@ import org.springframework.stereotype.Service
 import vn.vietlife.business.lis.test_result.dto.HisModel
 
 @Service
-class HisService(
+class His2LisService(
     val lisOrderRepository: LisOrderRepository,
     val lisOrderDetailRepository: LisOrderDetailRepository,
     val specimenRepository: SpecimenRepository,

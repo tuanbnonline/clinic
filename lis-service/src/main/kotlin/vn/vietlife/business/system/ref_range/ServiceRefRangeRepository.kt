@@ -15,7 +15,7 @@ interface ServiceRefRangeRepository : JpaRepository<ServiceRefRange, UUID> {
 
     @Query(
         """
-            FROM ServiceRefRange srr WHERE CONCAT(srr.serviceId, srr.parameterId) IN :serviceIdParameterIdList
+            FROM ServiceRefRange srr WHERE COALESCE(CAST(srr.serviceId AS string),'')|| COALESCE(CAST(srr.parameterId AS string),'') IN :serviceIdParameterIdList
         """
     )
     fun findAllByConcatServiceIdAndParameterIdIn(serviceIdParameterIdList: List<String>): List<ServiceRefRange>
