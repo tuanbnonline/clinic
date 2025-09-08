@@ -5,7 +5,6 @@ import org.modelmapper.ModelMapper
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
-import org.springframework.web.bind.annotation.RequestParam
 import vn.vietlife.customerservice.business.promotion.dto.request.SearchVoucherSerialRequest
 import vn.vietlife.customerservice.business.promotion.dto.request.feign.VoucherSerialFeignRequest
 import vn.vietlife.customerservice.business.promotion.dto.response.VoucherSerialProjection
@@ -14,6 +13,7 @@ import vn.vietlife.customerservice.business.promotion.entity.VoucherPublish
 import vn.vietlife.customerservice.business.promotion.entity.VoucherSerial
 import vn.vietlife.customerservice.business.promotion.entity.VoucherSerialStatus
 import vn.vietlife.customerservice.business.promotion.repository.VoucherSerialRepository
+import vn.vietlife.utils.string.generateRandomString
 import java.time.LocalDate
 import java.util.*
 
@@ -33,9 +33,8 @@ class VoucherSerialService(
         return repository.save(entity.apply { this.voucherId = voucherId })
     }
 
-    private fun generateSerial(): String {
-        val uuid = UUID.randomUUID().toString()
-        return uuid
+    private fun generateSerial(voucher: Voucher): String {
+        return "${voucher.code}_${generateRandomString(12)}"
     }
 
     fun search(search: SearchVoucherSerialRequest, pageable: Pageable): Page<VoucherSerialProjection> {
@@ -61,7 +60,7 @@ class VoucherSerialService(
                 save(
                     VoucherSerial(
                         voucherId = voucherPublish.voucherId,
-                        serial = generateSerial(),
+                        serial = generateSerial(voucher),
                         voucherPublishId = voucherPublish.id,
                         used = false,
                         validFrom = validForm,

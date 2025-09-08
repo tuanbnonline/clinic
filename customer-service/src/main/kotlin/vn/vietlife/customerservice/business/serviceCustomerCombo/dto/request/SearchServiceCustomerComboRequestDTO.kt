@@ -20,6 +20,7 @@ data class SearchServiceCustomerComboRequestDTO(
     var contractDateTo: LocalDate? = null,
     var status: ServiceCustomerComboStatus? = null,
     var isActive: Boolean? = null,
+    var serviceCustomerComboId: UUID? = null,
 )
 
 enum class ServiceCustomerComboStatus {

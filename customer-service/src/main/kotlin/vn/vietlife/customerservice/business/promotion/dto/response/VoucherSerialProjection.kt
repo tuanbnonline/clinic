@@ -1,5 +1,6 @@
 package vn.vietlife.customerservice.business.promotion.dto.response
 
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.*
 
@@ -15,5 +16,5 @@ interface VoucherSerialProjection {
     fun getRefDoc(): UUID?
     fun getDate(): LocalDateTime?
     fun getDocNum(): String?
-    fun getIssuedDate(): LocalDateTime?
+    fun getIssuedDate(): LocalDate?
 }

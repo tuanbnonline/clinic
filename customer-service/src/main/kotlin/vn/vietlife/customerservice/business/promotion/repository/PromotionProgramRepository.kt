@@ -20,6 +20,7 @@ interface PromotionProgramRepository : JpaRepository<PromotionProgram, UUID> {
         and (coalesce(:#{#search.isActive},null) is null or pp.isActive = :#{#search.isActive})
         and (coalesce(:#{#search.siteId},null) is null or pp.siteId = :#{#search.siteId})
         and (coalesce(:#{#search.typeId},null) is null or pp.typeId = :#{#search.typeId})
+        and (coalesce(:#{#search.programId},null) is null or pp.id = :#{#search.programId})
         and pp.isDeleted = false
     """
     )
