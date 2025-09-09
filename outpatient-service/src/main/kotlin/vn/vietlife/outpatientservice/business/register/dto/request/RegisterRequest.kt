@@ -4,6 +4,7 @@ import jakarta.validation.Valid
 import jakarta.validation.constraints.Email
 import jakarta.validation.constraints.NotNull
 import org.springframework.web.multipart.MultipartFile
+import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
 import vn.vietlife.utils.validator.commons.telecomCode.TelecomCodeConstraint
 import java.io.Serializable
 import java.math.BigDecimal
@@ -53,7 +54,17 @@ data class AdministrativeInformation(
     @field:Email
     var email: String? = null,
     var nationalId: UUID? = null,
-)
+
+    ) {
+    fun fromRegister(register: RegisterEntity): AdministrativeInformation {
+        return this.apply {
+            address = register.addressDetail
+            addressId = register.addressId
+            fullAddress = register.fullAddress
+            monthOld = register.monthOld?.toInt()
+        }
+    }
+}
 
 data class AdditionalInformation(
     var idDocType: UUID? = null,

@@ -238,6 +238,9 @@ class RegisterService(
         val registerService = registerServiceService.findFirstByRegisterIdOrderByCreatedTime(id)
         modelMapper.map(register, rs.registerInfo)
         modelMapper.map(patient, rs.administrativeInfo)
+        rs.administrativeInfo.run {
+            this.fromRegister(register)
+        }
         modelMapper.map(patient, rs.additionalInfo)
         if (registerService != null) {
             modelMapper.map(registerService, rs.registerServiceInfo)
