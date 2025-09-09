@@ -2,6 +2,7 @@ package vn.vietlife.outpatientservice.business.register.dto.request
 
 import jakarta.validation.Valid
 import jakarta.validation.constraints.Email
+import jakarta.validation.constraints.Min
 import jakarta.validation.constraints.NotNull
 import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
@@ -117,6 +118,8 @@ data class RegisterServiceInformation(
     var serviceId: UUID? = null,
     var deptService: UUID? = null,
     var priceTypeId: UUID? = null,
+    @field:NotNull
+    @field:Min(value = 0)
     var price: BigDecimal? = null,
     var unit: UUID? = null,
     var isCombo: Boolean? = null,
