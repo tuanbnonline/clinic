@@ -9,5 +9,6 @@ data class FeeAdvanceRequestDTO(
     val feeAdvanceReason: UUID?,
     val feeAdvance: BigDecimal? = null,
     val patientId: UUID? = null,
-    val registerId: UUID? = null
+    val registerId: UUID? = null,
+    val serviceComboCustomerId: UUID? = null,
 )

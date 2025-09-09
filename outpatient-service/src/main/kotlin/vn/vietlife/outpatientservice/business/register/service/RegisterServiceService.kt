@@ -6,6 +6,7 @@ import org.modelmapper.ModelMapper
 import org.slf4j.LoggerFactory
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.context.event.EventListener
+import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
@@ -20,8 +21,10 @@ import vn.vietlife.outpatientservice.business.register.dto.request.PrescribedSer
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceCoordinationRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceDeptRequest
+import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceFunctionalTestRequest
 import vn.vietlife.outpatientservice.business.register.dto.response.PatientWaitingServiceProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.RegisterServiceCoordination
+import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.RegisterServiceFunctionalTestResponse
 import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.RegisterServiceStatistics
 import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
@@ -167,6 +170,10 @@ class RegisterServiceService(
                 input.id?.let { id ->
                     existingById[id]?.apply {
                         modelMapper.map(input, this)
+                        if (this.isCombo == true && input.isCombo == false) {
+                            this.comboId = null
+                            this.priceId = input.priceId
+                        }
                     }
                 }
             }
@@ -426,4 +433,17 @@ class RegisterServiceService(
         }
         return registerServices
     }
+
+    fun getLstRSFunctionalTest(
+        request: RegisterServiceFunctionalTestRequest, pageable: Pageable,
+    ): Page<RegisterServiceFunctionalTestResponse> {
+        return registerServiceRepository.findAllRSFunctionalTest(request, pageable)
+    }
+
+    fun getPrice(registerServiceId: UUID): BigDecimal? {
+        return registerServiceRepository.findById(registerServiceId)
+            .orElse(null)
+            ?.price
+    }
+
 }

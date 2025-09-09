@@ -135,7 +135,7 @@ class FeeService(
                     description = null
                     patientPay = request.feeModel?.patientPaymentAmount
                     patientLeftover = request.feeModel?.patientLeftover
-                    paymentContent = "Thu phí chi phí khám chữa bệnh"
+                    paymentContent = "Thu phí gói"
 
                 }
 
@@ -155,6 +155,19 @@ class FeeService(
                         val mapped = modelMapper.map(registerService, RegisterServiceFeignResponse::class.java)
                         mapped.feeStatus = FeeStatus.PAID
                         mapped.feeId = hmsFee.id
+                        mapped.price = dto.price
+                        mapped.isCombo = dto.isCombo
+                        mapped.comboId =  dto.isCombo
+                            .takeIf { it == true }
+                            ?.let { request.feeModel?.comboId ?: dto.comboId }
+                        mapped.comboPrice =  dto.isCombo
+                            .takeIf { it == true }
+                            ?.let { dto.price }
+
+                        mapped.priceId =  dto.isCombo
+                            .takeIf { it == false }
+                            ?.let { dto.priceId }
+
                         lstRegisterService.add(mapped)
                         val feeItemIdCheck = when {
                             registerService?.comboId != null && registerService.isCombo == true -> registerService.comboId

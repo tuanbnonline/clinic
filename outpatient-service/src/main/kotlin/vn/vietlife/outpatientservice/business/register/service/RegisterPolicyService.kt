@@ -70,6 +70,7 @@ class RegisterPolicyService(
     }
 
     fun create(request: RegisterPolicyModel): Long {
+        val register = registerRepository.findById(request.registerId).get()
         val result: Any = when (request.typePolicy) {
             TypePolicy.VOUCHER -> customerClient.getAndUpdateVoucherSerial(
                 request.refValue,
@@ -87,6 +88,7 @@ class RegisterPolicyService(
         val registerPolicy = RegisterPolicyEntity().apply {
             modelMapper.map(request, this)
             siteId = requestUtils.getSiteId()
+            register.registerDate.also { registerDate = it?.toLocalDate() }
         }
         repository.save(registerPolicy)
         return 1L
