@@ -6,7 +6,7 @@ import java.util.*
 /**
  * DTO for {@link vn.vietlife.adminservice.business.category.entity.Category}
  */
-data class ServiceGroupResponse(
+data class ServiceGroupFeignResponse(
     var id: UUID? = null,
     var code: String? = null,
     var typeId: UUID? = null,

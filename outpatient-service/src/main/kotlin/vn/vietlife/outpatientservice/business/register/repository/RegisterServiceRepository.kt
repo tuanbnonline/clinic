@@ -21,6 +21,7 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
     @Query(
         """
             SELECT rs.id                       AS registerServiceId,
+                   rs.register_order_id        AS registerOrderId,
                    s.id                        AS serviceId,
                    s.code                      AS serviceCode,
                    s.name                      AS serviceName,
@@ -69,12 +70,15 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
               AND rs.is_deleted = false
     """, nativeQuery = true
     )
-    fun findByRegisterId(registerId: UUID): List<PrescribedServiceProjection>
+    fun findAllPrescribedServiceByRegisterId(registerId: UUID): List<PrescribedServiceProjection>
+
 
     fun findAllByRegisterIdAndIsDeletedFalseAndIsActiveTrue(registerId: UUID): List<RegisterServiceEntity>
 
-    fun findByRegisterIdAndExamIdAndIsDeletedFalse(registerId: UUID, examId: UUID): List<RegisterServiceEntity>
-    fun findByRegisterIdAndIsDeletedFalse(registerId: UUID): List<RegisterServiceEntity>
+    fun findByRegisterIdAndExamIdAndIsDeletedFalseAndIsActiveTrue(
+        registerId: UUID,
+        examId: UUID?
+    ): List<RegisterServiceEntity>
 
     fun findFirstByRegisterIdOrderByCreatedAtDesc(registerId: UUID): RegisterServiceEntity?
 
@@ -234,5 +238,16 @@ GROUP BY departmentName, departmentId
         nativeQuery = true
     )
     fun findByIdsAndServiceTypeId(ids: List<UUID>): List<RegisterServiceEntity>
+    fun findFirstByRegisterIdAndServiceId(registerId: UUID, serviceId: UUID): Optional<RegisterServiceEntity>
+    fun findAllByExamId(examId: UUID): List<RegisterServiceEntity>
 
+    @Modifying
+    @Query(
+        """
+        UPDATE RegisterServiceEntity SET isDeleted = TRUE
+        WHERE id = :id
+    """
+    )
+    fun softDeleteAllById(id: UUID?)
+    fun countAllByRegisterOrderId(registerOrderId: UUID): Long
 }

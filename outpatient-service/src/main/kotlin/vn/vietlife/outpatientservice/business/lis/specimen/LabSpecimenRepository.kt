@@ -19,7 +19,7 @@ interface LabSpecimenRepository : JpaRepository<Specimen, UUID> {
         """
         SELECT 
             clsp.sid AS sid,
-            hro.reg_num AS registerCode,
+            hr.code AS registerCode,
             hp.full_name AS patientName,
             hro.created_at AS orderAt,
             sc.id AS deptOrder,
@@ -31,9 +31,9 @@ interface LabSpecimenRepository : JpaRepository<Specimen, UUID> {
         FROM hms.specimen clsp
         LEFT JOIN hms.register hr ON hr.id=clsp.register_id AND hr.is_deleted = FALSE AND hr.is_active = TRUE
         LEFT JOIN hms.register_order hro ON hro.id=clsp.register_order_id AND hro.is_deleted = FALSE AND hro.is_active = TRUE
-        LEFT JOIN hms.patient hp ON hp.id=hro.patient_id AND hp.is_deleted = FALSE AND hp.is_active = TRUE
+        LEFT JOIN hms.patient hp ON hp.id=clsp.patient_id AND hp.is_deleted = FALSE AND hp.is_active = TRUE
         LEFT JOIN system.sys_category  sc ON sc.id=hro.dept_order AND sc.is_deleted = FALSE AND sc.is_active = TRUE
-        LEFT JOIN system.sys_employee se ON se.id=clsp.collected_by AND se.is_deleted = FALSE AND se.is_active = TRUE
+        LEFT JOIN system.sys_employee se ON se.id=hro.user_order AND se.is_deleted = FALSE AND se.is_active = TRUE
         LEFT JOIN system.sys_service_group ssg ON ssg.id=hro.service_group_id AND ssg.is_deleted = FALSE AND ssg.is_active = TRUE
         WHERE
                 (coalesce(:#{#searchModel.sid},null) is null or lower(clsp.sid) like concat('%',lower(:#{#searchModel.sid}),'%') )

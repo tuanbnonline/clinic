@@ -68,7 +68,7 @@ class RegisterService(
         //Nếu thanh toán sau: tạo exam trạng thái chờ khám
         //Nếu không thanh toán sau: chưa tạo exam, thu phí xong mới tạo exam
         if (dto.registerServiceInfo?.serviceId != null) {
-            val registerService = registerServiceService.savePrescribedService(dto, patient, registerEntity)
+            val registerService = registerServiceService.editOrSaveRegisterPrescribedService(dto, patient, registerEntity)
             if (dto.registerInfo?.noFees == true) {
                 examService.saveExam(dto, patient, registerEntity, registerService)
             }
@@ -138,7 +138,7 @@ class RegisterService(
 
         //Sửa exam thì mới được sửa
         if (checkCanUpdateRegisterService(registerEntity) && dto.registerServiceInfo?.serviceId != null) {
-            val registerService = registerServiceService.savePrescribedService(dto, patient, registerEntity)
+            val registerService = registerServiceService.editOrSaveRegisterPrescribedService(dto, patient, registerEntity)
             examService.saveExam(dto, patient, registerEntity, registerService)
         }
 

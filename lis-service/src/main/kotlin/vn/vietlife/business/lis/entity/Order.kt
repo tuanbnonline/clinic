@@ -8,7 +8,6 @@ import java.util.*
 @Table(name = "lis_order")
 data class Order(
     @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
     var id: UUID? = null,
 
     var siteId: UUID? = null,

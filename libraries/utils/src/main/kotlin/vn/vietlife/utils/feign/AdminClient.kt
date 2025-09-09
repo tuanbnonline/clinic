@@ -17,7 +17,7 @@ import vn.vietlife.utils.feign.dto.response.EmployeeResponseDTO
 import vn.vietlife.utils.feign.dto.response.PharmaPriceRateFeignResponse
 import vn.vietlife.utils.feign.dto.response.ServiceComboDetailFeignResponse
 import vn.vietlife.utils.feign.dto.response.ServiceFeignResponse
-import vn.vietlife.utils.feign.dto.response.ServiceGroupResponse
+import vn.vietlife.utils.feign.dto.response.ServiceGroupFeignResponse
 import vn.vietlife.utils.feign.dto.response.ServiceParameterFeignResponse
 import vn.vietlife.utils.feign.dto.response.UserSiteMenuFeignResponse
 import vn.vietlife.utils.feign.dto.response.MachineFeignResponse
@@ -85,10 +85,10 @@ interface AdminClient {
 
 
     @GetMapping("/api/v1/service-groups/{serviceGroupId}")
-    fun getServiceGroupById(@PathVariable serviceGroupId: UUID): FeignResponse<ServiceGroupResponse>
+    fun getServiceGroupById(@PathVariable serviceGroupId: UUID): FeignResponse<ServiceGroupFeignResponse>
 
     @GetMapping("/api/v1/service-groups/search")
-    fun searchServiceGroup(@RequestParam ids: Set<UUID>): FeignResponsePage<ServiceGroupResponse>
+    fun searchServiceGroup(@RequestParam ids: List<UUID>): FeignResponsePage<ServiceGroupFeignResponse>
 
     @GetMapping("/api/v1/users/{userId}/site-menus/{siteId}")
     fun getUserMenu(

@@ -14,7 +14,7 @@ import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderS
 import vn.vietlife.outpatientservice.business.event.CytologyPrescribedServiceEvent
 import vn.vietlife.outpatientservice.business.event.RegisterOrderExecutedEvent
 import vn.vietlife.outpatientservice.business.event.RegisterServiceExecutedEvent
-import vn.vietlife.outpatientservice.business.lis.specimen.LisSpecimenService
+import vn.vietlife.outpatientservice.business.lis.specimen.LabSpecimenService
 import vn.vietlife.outpatientservice.business.lis.entity.CytologyServiceTestResult
 import vn.vietlife.outpatientservice.business.lis.entity.ServiceResultTestStatus
 import vn.vietlife.utils.RequestUtils
@@ -29,7 +29,7 @@ import java.util.*
 class CytologyServiceTestResultService(
     val eventPublisher: ApplicationEventPublisher,
     val clsServiceResultHeaderService: ClsServiceResultHeaderService,
-    val lisSpecimenService: LisSpecimenService,
+    val lisSpecimenService: LabSpecimenService,
     val cytologyServiceTestResultRepository: CytologyServiceTestResultRepository,
     val modelMapper: ModelMapper,
     private val requestUtils: RequestUtils,
