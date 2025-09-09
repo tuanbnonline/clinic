@@ -44,7 +44,7 @@ class ServicePriceDetailTempService(
 
 
         //Copy bang gia hien tai vao temp neu nhu chua ton tai cspId, de lay nhung gia tu cac bang gia truoc da dc phe duyet
-        if (tempRepository.existsByCspId(csp.id!!)) {
+        if (!tempRepository.existsByCspId(csp.id!!)) {
             val priceDetails = detailRepository.findAllBySiteIdAndTypePriceId(
                 siteId = csp.siteId!!,
                 typePriceId = csp.priceType!!
