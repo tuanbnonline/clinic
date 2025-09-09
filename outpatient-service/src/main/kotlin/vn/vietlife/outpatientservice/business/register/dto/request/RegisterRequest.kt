@@ -31,6 +31,7 @@ data class RegisterRequest(
     var registerPoliciesInfo: RegisterPoliciesInformation? = null,
 
     var appointmentId: UUID? = null,
+    var deptId: UUID? = null,
 ) : Serializable {
 }
 

@@ -38,6 +38,7 @@ import vn.vietlife.utils.exception.ValidationException
 import vn.vietlife.utils.feign.AdminClient
 import vn.vietlife.utils.feign.LisClient
 import vn.vietlife.utils.feign.dto.response.ServiceFeignResponse
+import vn.vietlife.utils.jpa.JpaUtils
 import java.util.*
 
 @Service
@@ -54,6 +55,7 @@ class RegisterServiceService(
     private val lisClient: LisClient,
     private val requestUtils: RequestUtils,
     private val examService: ExamService,
+    private val jpaUtils: JpaUtils,
 ) {
     val logger = LoggerFactory.getLogger(this::class.java)
 
@@ -107,8 +109,25 @@ class RegisterServiceService(
                 }
 
                 //TODO: get user logged in
-                deptOrder = requestUtils.getUserId()
+                deptOrder =
+                    registerRequest.deptId
                 userOrder = requestUtils.getUserId()
+
+                areaId =
+                    registerRequest.registerServiceInfo?.deptService?.let { deptId ->
+                        adminClient.getByCategoryNameAndId<LinkedHashMap<String, Any>>(
+                            "DEPARTMENT",
+                            deptId
+                        ).run {
+                            if (this.status == HttpStatus.OK.value()) {
+                                (this.data?.getOrDefault("areaId", null) as String?)?.let { areaId ->
+                                    UUID.fromString(areaId)
+                                }
+                            } else {
+                                null
+                            }
+                        }
+                    }
             }
         }
 

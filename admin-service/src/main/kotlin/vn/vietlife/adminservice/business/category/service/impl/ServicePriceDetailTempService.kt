@@ -95,7 +95,7 @@ class ServicePriceDetailTempService(
                 this.id = null
                 version = csp.version
             })
-            val history = historyRepository.save(detail.toServicePriceHistory())
+            historyRepository.save(detail.toServicePriceHistory())
         }
         //Xoa bang data bang temp co cspId
         tempRepository.deleteAllByCspId(csp.id!!)
