@@ -83,15 +83,14 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
         select sd.name                                         as deptName,
                ssd.dept_id                                     as deptId,
                sum(case when hrs.status = :pendingExecutionStatus 
-                    and (date(hrs.created_at) = :localDateNow)
+                    and (date(hrs.created_at) = :localDateNow
+                    and hrs.is_deleted = false and hrs.is_active = true
+                    )
                     then 1 else 0 end
                     ) as waitingPatient,
-               sum(case when hrs.status in (
-                                   :pendingExecutionStatus ,
-                                    :pendingPaymentStatus ,
-                                     :cancelledStatus 
-                                     ) 
-                     and (date(hrs.created_at) = :localDateNow)
+               sum(case when (date(hrs.created_at) = :localDateNow
+                            and hrs.is_deleted = false and hrs.is_active = true
+                        )
                     then 1 else 0 end)        as totalPatient
         from system.sys_service_dept ssd
                  left join hms.register_service hrs
