@@ -1,9 +1,10 @@
 package vn.vietlife.outpatientservice.business.register.service
 
 import jakarta.transaction.Transactional
-import org.modelmapper.ModelMapper
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
+import org.modelmapper.ModelMapper
+import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import vn.vietlife.outpatientservice.business.register.constants.TypePolicy
 import vn.vietlife.outpatientservice.business.register.dto.request.SearchRegisterPoliciesRequest
@@ -13,9 +14,10 @@ import vn.vietlife.outpatientservice.business.register.dto.response.RegisterPoli
 import vn.vietlife.outpatientservice.business.register.entity.RegisterPolicyEntity
 import vn.vietlife.outpatientservice.business.register.repository.RegisterPolicyRepository
 import vn.vietlife.outpatientservice.business.register.repository.RegisterRepository
-import java.util.*
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.feign.CustomerClient
+import java.util.*
+
 
 @Service
 @Transactional
@@ -26,6 +28,7 @@ class RegisterPolicyService(
     private val registerRepository: RegisterRepository,
     private val customerClient: CustomerClient,
 ) {
+    val logger = LoggerFactory.getLogger(this::class.java)
 
     fun save(entity: RegisterPolicyEntity): RegisterPolicyEntity {
         return repository.save(entity)
@@ -69,29 +72,35 @@ class RegisterPolicyService(
 
     }
 
+    @Transactional
     fun create(request: RegisterPolicyModel): Long {
-        val register = registerRepository.findById(request.registerId).get()
-        val result: Any = when (request.typePolicy) {
-            TypePolicy.VOUCHER -> customerClient.getAndUpdateVoucherSerial(
-                request.refValue,
-                request.patientId,
-                request.registerId
-            )
+         try {
+            val register = registerRepository.findById(request.registerId).get()
+            val result: Any = when (request.typePolicy) {
+                TypePolicy.VOUCHER -> customerClient.getAndUpdateVoucherSerial(
+                    request.refValue,
+                    request.patientId,
+                    request.registerId
+                ).data as Long
 
-            TypePolicy.MEMBERSHIP_CARD -> customerClient.getMembershipSerial(
-                request.refValue
-            )
+                TypePolicy.MEMBERSHIP_CARD -> customerClient.getMembershipSerial(
+                    request.refValue
+                ).data as Long
 
-            else -> 0L
+                else -> 1L
+            }
+            if (result == 0L) return 0L
+            val registerPolicy = RegisterPolicyEntity().apply {
+                modelMapper.map(request, this)
+                siteId = requestUtils.getSiteId()
+                register.registerDate.also { registerDate = it?.toLocalDate() }
+            }
+            repository.save(registerPolicy)
+             return 1L
+        } catch (e: Exception) {
+            logger.error("Error in create register policy: ${e.message}", e)
+            return 0L
         }
-        if (result == 0L) return 0L
-        val registerPolicy = RegisterPolicyEntity().apply {
-            modelMapper.map(request, this)
-            siteId = requestUtils.getSiteId()
-            register.registerDate.also { registerDate = it?.toLocalDate() }
-        }
-        repository.save(registerPolicy)
-        return 1L
     }
 
 }

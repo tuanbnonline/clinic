@@ -145,6 +145,7 @@ FROM hms.register_service rs
          LEFT JOIN system.sys_category gender ON p.gender = gender.id AND gender.is_deleted = FALSE AND gender.is_active = TRUE
 WHERE rs.is_active = TRUE
   AND rs.is_deleted = FALSE
+  AND (coalesce(:#{#request.status}, null) IS NULL OR rs.status = :#{#request.status})
   AND (rs.fee_status IS NULL OR rs.fee_status = 0)
   AND r.is_active = TRUE
   AND r.is_deleted = FALSE

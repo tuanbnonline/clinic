@@ -156,6 +156,7 @@ class RegisterServiceService(
             .orElseThrow { NotFoundException("registerService.notFound", "RegisterService not found: $id") }
     }
 
+    //update sau khi thanh toan
     fun updateLstRegisterService(
         lstRegisterService: List<RegisterServiceEntity>,
     ): List<RegisterServiceEntity> {

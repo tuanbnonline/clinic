@@ -1,5 +1,6 @@
 package vn.vietlife.utils.feign.dto.response.feign
 
+import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.utils.constant.FeeStatus
 import java.math.BigDecimal
 import java.util.*
@@ -38,7 +39,7 @@ data class RegisterServiceFeignResponse(
     var userService: UUID? = null,
     var feeId: UUID? = null,
     var feeStatus: FeeStatus? = null,
-    var status: String? = null,
+    var status: RegisterServiceStatus? = null,
     var isActive: Boolean = true,
 ) {
 }
