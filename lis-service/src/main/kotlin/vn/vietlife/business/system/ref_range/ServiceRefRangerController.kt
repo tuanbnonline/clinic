@@ -6,7 +6,6 @@ import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.utils.payload.BaseResponse
-import java.util.UUID
 
 @RestController
 @RequestMapping("/api/v1/service-ref-range")
@@ -17,6 +16,11 @@ class ServiceRefRangerController(
     @GetMapping("/type-data")
     fun findAllDisplayNameTypeData(): Any? {
         return BaseResponse(serviceRefRangeService.findAllDisplayNameTypeData())
+    }
+
+    @PostMapping("/reference-range")
+    fun findAllReferenceRangeByServiceParameter(@RequestBody param: ServiceRefRangeRequest): Any? {
+        return BaseResponse(serviceRefRangeService.findAllByServiceParameter(param))
     }
 
     @PostMapping

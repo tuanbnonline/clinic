@@ -25,10 +25,10 @@ interface LisTestResultRepository : JpaRepository<ServiceResultHeader, UUID> {
                 hp.full_name AS patientName,
                 hp.year_of_birth AS yearOfBirth,
                 scgd.name AS gender,
-                scd.id AS deptBy,
-                scd.name AS deptName,
-                seo.id AS orderBy,
-                seo.full_name AS orderName,
+                hro.dept_order AS deptBy,
+                sd_dept_order.name AS deptName,
+                hro.user_order AS orderBy,
+                se_user_order.full_name AS orderName,
                 hcs.order_at AS orderAt,
                 hro.reg_num AS registerCode,
                 hro.register_order_number AS registerOrderNumber,
@@ -39,11 +39,11 @@ interface LisTestResultRepository : JpaRepository<ServiceResultHeader, UUID> {
                 hcs.collected_at AS collectedAt,
                 csrh.signed_at AS signedAt,
                 csrh.signed_by AS signedBy
-            FROM hms.service_result_header csrh
-            LEFT JOIN hms.specimen hcs ON hcs.register_order_id=csrh.register_order_id AND hcs.is_deleted=FALSE AND hcs.is_active=TRUE
+            FROM hms.specimen hcs
+            LEFT JOIN hms.service_result_header csrh ON csrh.register_order_id=hcs.register_order_id AND hcs.is_deleted=FALSE AND hcs.is_active=TRUE
             LEFT JOIN hms.register_order hro ON hro.id=csrh.register_order_id AND hro.is_deleted=FALSE AND hro.is_active=TRUE
-            LEFT JOIN system.sys_category scd ON scd.id=csrh.dept_order AND scd.is_deleted=FALSE AND scd.is_active=TRUE
-            LEFT JOIN system.sys_employee seo ON seo.id=hro.user_order AND seo.is_deleted=FALSE AND seo.is_active=TRUE
+            LEFT JOIN system.sys_department sd_dept_order ON sd_dept_order.id=hro.dept_order AND sd_dept_order.is_deleted=FALSE AND sd_dept_order.is_active=TRUE
+            LEFT JOIN system.sys_employee se_user_order ON se_user_order.id=hro.user_order AND se_user_order.is_deleted=FALSE AND se_user_order.is_active=TRUE
             LEFT JOIN system.sys_employee sec ON sec.id=hcs.collected_by AND sec.is_deleted=FALSE AND sec.is_active=TRUE
             LEFT JOIN system.sys_employee sesh ON sesh.id=csrh.signed_by AND sesh.is_deleted=FALSE AND sesh.is_active=TRUE
             LEFT JOIN hms.patient hp ON hp.id=hro.patient_id AND hp.is_deleted=FALSE AND hp.is_active=TRUE
@@ -54,10 +54,9 @@ interface LisTestResultRepository : JpaRepository<ServiceResultHeader, UUID> {
                 AND (coalesce(:#{#searchModel.registerOrderNumber},null) is null or lower(hro.register_order_number) like concat('%',lower(:#{#searchModel.registerOrderNumber}),'%') )
                 AND (coalesce(:#{#searchModel.pid},null) is null or lower(hp.code) like concat('%',lower(:#{#searchModel.pid}),'%') )
                 AND (coalesce(:#{#searchModel.patientName},null) is null or lower(hp.full_name) like concat('%',lower(:#{#searchModel.patientName}),'%') )
-                AND (coalesce(:#{#searchModel.orderName},null) is null or lower(seo.full_name) like concat('%',lower(:#{#searchModel.orderName}),'%') )
+                AND (coalesce(:#{#searchModel.orderName},null) is null or lower(se_user_order.full_name) like concat('%',lower(:#{#searchModel.orderName}),'%') )
                 AND csrh.is_deleted = false
                 AND csrh.is_active = true
-                AND csrh.status <> 'DRAFT'
             ORDER BY csrh.signed_at DESC
         """, nativeQuery = true
     )

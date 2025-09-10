@@ -2,6 +2,7 @@ package vn.vietlife.outpatientservice.business.cls
 
 import org.springframework.stereotype.Service
 import vn.vietlife.outpatientservice.business.cls.entity.ServiceResultHeader
+import vn.vietlife.outpatientservice.business.lis.hematology_biochemistry_urinalysis.ResultHeaderPatientDTO
 import vn.vietlife.outpatientservice.business.register.service.SeqGenerateTableService
 import vn.vietlife.utils.exception.NotFoundException
 import java.time.LocalDate
@@ -66,6 +67,12 @@ class ClsServiceResultHeaderService(
                 "serviceResultHeader.notFound",
                 "serviceResultHeader by SID notFound",
             )
+        }
+    }
+
+    fun findPatientDTOByRegisterOrderId(registerOrderId: UUID): ResultHeaderPatientDTO {
+        return clsServiceResultHeaderRepository.findPatientDTOByRegisterOrderId(registerOrderId).orElseThrow {
+            throw NotFoundException("registerOrder.notFound", "registerOrder.notFound")
         }
     }
 }
