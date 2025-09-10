@@ -10,6 +10,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import vn.vietlife.core.config.I18n
+import vn.vietlife.core.constant.ServiceType
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.outpatientservice.business.event.*
 import vn.vietlife.outpatientservice.business.examination.service.ExamService
@@ -232,8 +233,8 @@ class RegisterServiceService(
             val registerServices = registerServiceRepository.saveAll(updatedEntities)
 
             //Push Event tới CLS khi thanh toan xong
-            val registerServiceIds = registerServices.mapNotNull { it.id }
-            eventPublisher.publishEvent(ClsServicePaymentCompletedEvent(registerServiceIds))
+//            val registerServiceIds = registerServices.mapNotNull { it.id }
+//            eventPublisher.publishEvent(ClsServicePaymentCompletedEvent(registerServiceIds))
 
             return registerServices
         } catch (e: Exception) {
@@ -424,7 +425,7 @@ class RegisterServiceService(
         registerServices = registerServiceRepository.saveAll(registerServices)
 
 
-        //Push Event các service XN, CDHA, TDCN, PTTT xử lý tiếp nghiệp vụ
+//        Push Event các service XN, CDHA, TDCN, PTTT xử lý tiếp nghiệp vụ
 
 //        val serviceGroupTypeMap = serviceGroups.associate { it.id to it.typeCode }
 //        //CLS -> XN
@@ -441,7 +442,7 @@ class RegisterServiceService(
 //        }?.let {
 //            eventPublisher.publishEvent(LisPrescribedServiceEvent(it))
 //        }
-
+//
 //        //CLS -> Radiology (Chuan Doan Hinh ANH)
 //        registerServices.filter {
 //            serviceGroupTypeMap[it.serviceGroupId] == ServiceType.CDHA.code
@@ -456,6 +457,7 @@ class RegisterServiceService(
 //        }?.let {
 //            eventPublisher.publishEvent(RadiologyPrescribedServiceEvent(it))
 //        }
+        eventPublisher.publishEvent(ClsServicePaymentCompletedEvent(registerServices.mapNotNull { it.id }))
         return registerServices
     }
 

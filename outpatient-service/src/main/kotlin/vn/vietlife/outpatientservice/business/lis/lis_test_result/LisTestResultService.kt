@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.ServiceGroupCode
+import vn.vietlife.core.constant.ServiceGroupTypeCode
 import vn.vietlife.outpatientservice.business.cls.ClsServiceResultHeaderService
 import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderStatus
 import vn.vietlife.outpatientservice.business.cls.entity.ServiceResultHeader
@@ -23,7 +24,6 @@ import vn.vietlife.outpatientservice.business.lis.entity.SpecimenTest
 import vn.vietlife.outpatientservice.business.lis.entity.SpecimenTestStatus
 import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.*
 import vn.vietlife.outpatientservice.business.register.exception.RegisterServiceOperationException
-import vn.vietlife.outpatientservice.business.register.exception.SpecimenNotFoundException
 import vn.vietlife.outpatientservice.business.register.repository.RegisterServiceRepository
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.ValidationException
@@ -162,19 +162,10 @@ class LisTestResultService(
             }
     }
 
-    val serviceGroupCodes = listOf(
-        ServiceGroupCode.XNSH.code,
-        ServiceGroupCode.XNNT.code,
-        ServiceGroupCode.XNHH.code,
-        ServiceGroupCode.XNTBH.code,
-        ServiceGroupCode.XNGPB.code,
-        ServiceGroupCode.XNVS.code,
-    )
-
     fun findAllPrescribedServiceReception(
         sid: String, pageable: Pageable
     ): Page<PrescribedServiceReceptionResponse> {
-        return registerServiceRepository.findAllPrescribedServiceReception(sid, serviceGroupCodes, pageable)
+        return registerServiceRepository.findAllPrescribedServiceReception(sid, ServiceGroupTypeCode.XN.value, pageable)
     }
 
     @Transactional
