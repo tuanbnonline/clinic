@@ -29,4 +29,6 @@ interface ServiceCustomerComboHistoryRepository : JpaRepository<ServiceComboCust
         serviceCustomerComboId: UUID,
         serviceId: UUID, pageable: Pageable
     ): Page<ServiceCustomerComboHistoryProjection>
+
+    fun existsByServiceComboCustomerId(serviceComboCustomerId: UUID): Boolean
 }
