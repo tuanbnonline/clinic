@@ -30,6 +30,7 @@ interface CustomerClient {
 
     @PostMapping("/api/v1/appointments/{id}/assign-register-and-complete")
     fun assignRegisterToAppointmentAndComplete(
+        @RequestHeader requestHeader: Map<String, Any?>,
         @PathVariable id: UUID, @RequestParam registerId: UUID,
     ): ResponseEntity<Unit>
 

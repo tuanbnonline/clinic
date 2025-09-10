@@ -139,7 +139,7 @@ interface ServiceRepository : ICategoryHasCodeRepository<Service> {
             s,sg,unit.name,typeSurgery.name,serviceType
         )
         from Service s
-            left join ServiceGroup sg on sg.id =s.serviceGroupId and sg.isActive = true and sg.isDeleted = false 
+            left join ServiceGroup sg on sg.id = s.serviceGroupId and sg.isActive = true and sg.isDeleted = false 
             left join Category serviceType on serviceType.id = sg.typeId and serviceType.isActive = true and serviceType.isDeleted = false
             left join Category unit on s.unit = unit.id and unit.isActive = true and unit.isDeleted = false
             left join Category typeSurgery on s.typeProcedureSurgery = typeSurgery.id and typeSurgery.isActive = true and typeSurgery.isDeleted = false

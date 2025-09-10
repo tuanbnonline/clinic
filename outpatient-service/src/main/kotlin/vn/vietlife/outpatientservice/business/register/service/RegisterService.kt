@@ -83,6 +83,7 @@ class RegisterService(
         //Link appointment
         if (dto.appointmentId != null) {
             customerClient.assignRegisterToAppointmentAndComplete(
+                requestUtils.getHeaders(),
                 registerId = registerEntity.id!!,
                 id = dto.appointmentId!!
             )
@@ -148,6 +149,7 @@ class RegisterService(
         )
         if (dto.appointmentId != null) {
             customerClient.assignRegisterToAppointmentAndComplete(
+                requestUtils.getHeaders(),
                 registerId = registerEntity.id!!,
                 id = dto.appointmentId!!
             )

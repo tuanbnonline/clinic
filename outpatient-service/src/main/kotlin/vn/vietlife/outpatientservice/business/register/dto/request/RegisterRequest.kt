@@ -119,7 +119,7 @@ data class RegisterServiceInformation(
     var deptService: UUID? = null,
     var priceTypeId: UUID? = null,
     @field:NotNull
-    @field:Min(value = 0)
+    @field:Min(value = 0, message = "Giá nhỏ nhất là 0")
     var price: BigDecimal? = null,
     var unit: UUID? = null,
     var isCombo: Boolean? = null,

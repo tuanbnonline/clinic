@@ -82,10 +82,39 @@ class RegisterServiceService(
         registerRequest: RegisterRequest, patient: PatientEntity, register: RegisterEntity,
     ): RegisterServiceEntity {
         val isCombo = registerRequest.registerPoliciesInfo?.combos?.isNotEmpty() ?: false
+        val areaIdFeign = registerRequest.registerServiceInfo?.deptService?.let { deptId ->
+            adminClient.getByCategoryNameAndId<LinkedHashMap<String, Any>>(
+                "DEPARTMENT",
+                deptId
+            ).run {
+                if (this.status == HttpStatus.OK.value()) {
+                    (this.data?.getOrDefault("areaId", null) as String?)?.let { areaId ->
+                        UUID.fromString(areaId)
+                    }
+                } else {
+                    null
+                }
+            }
+        }
+        val service =
+            registerRequest.registerServiceInfo?.serviceId?.let { serviceId ->
+                adminClient.getServiceByIdDetail(
+                    serviceId
+                )
+            }
+                ?.run {
+                    if (this.status == HttpStatus.OK.value()) {
+                        this.data
+                    } else {
+                        null
+                    }
+                }
         val registerServiceEntity = RegisterServiceEntity().apply {
             registerRequest.registerServiceInfo?.let {
                 id = it.id
                 serviceId = it.serviceId!!
+                serviceGroupId = service?.serviceGroupId
+                serviceTypeId = service?.serviceTypeId
                 deptService = it.deptService
                 patientId = patient.id!!
                 registerId = register.id!!
@@ -113,21 +142,8 @@ class RegisterServiceService(
                     registerRequest.deptId
                 userOrder = requestUtils.getUserId()
 
-                areaId =
-                    registerRequest.registerServiceInfo?.deptService?.let { deptId ->
-                        adminClient.getByCategoryNameAndId<LinkedHashMap<String, Any>>(
-                            "DEPARTMENT",
-                            deptId
-                        ).run {
-                            if (this.status == HttpStatus.OK.value()) {
-                                (this.data?.getOrDefault("areaId", null) as String?)?.let { areaId ->
-                                    UUID.fromString(areaId)
-                                }
-                            } else {
-                                null
-                            }
-                        }
-                    }
+                areaId = areaIdFeign
+
             }
         }
 
