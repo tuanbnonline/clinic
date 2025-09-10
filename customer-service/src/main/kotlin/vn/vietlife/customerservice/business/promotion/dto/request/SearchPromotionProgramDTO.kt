@@ -7,4 +7,5 @@ data class SearchPromotionProgramDTO(
     var isActive: Boolean? = null,
     var siteId: UUID? = null,
     var typeId: String? = null,
+    var programId: UUID? = null,
 )

@@ -20,4 +20,5 @@ data class EmpJpaResponse(
     val id: UUID? = null,
     val name: String? = null,
     val code: String? = null,
+    val departmentId: UUID? = null,
 )

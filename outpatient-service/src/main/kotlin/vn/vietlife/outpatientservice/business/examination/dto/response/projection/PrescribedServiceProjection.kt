@@ -3,6 +3,7 @@ package vn.vietlife.outpatientservice.business.examination.dto.response.projecti
 import java.util.*
 
 interface PrescribedServiceProjection {
+    var registerOrderId: UUID
     var registerServiceId: UUID?
     var serviceId: UUID?
     var serviceCode: String?

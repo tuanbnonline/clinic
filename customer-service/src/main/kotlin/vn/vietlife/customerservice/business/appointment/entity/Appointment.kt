@@ -1,22 +1,21 @@
 package vn.vietlife.customerservice.business.appointment.entity
 
-import jakarta.persistence.Entity
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
+import jakarta.persistence.*
 import vn.vietlife.utils.audit.BaseEntity
+import vn.vietlife.utils.audit.HasSiteIdEntity
+import vn.vietlife.utils.audit.HasSiteIdEntityListener
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.*
 
 @Entity
 @Table(name = "appointments")
+@EntityListeners(HasSiteIdEntityListener::class)
 class Appointment(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     var id: UUID? = null,
-    var siteId: UUID? = null,
+    override var siteId: UUID? = null,
     var empReceivedId: UUID? = null,
     var resourceId: UUID? = null,
     var referrer: UUID? = null,
@@ -43,7 +42,7 @@ class Appointment(
     var registerId: UUID? = null,
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,
-) : BaseEntity() {
+) : BaseEntity(), HasSiteIdEntity {
 
 }
 

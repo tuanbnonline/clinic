@@ -11,13 +11,10 @@ class Department(
     var blockId: UUID? = null,
     var typeId: UUID? = null,
     var nameEn: String? = null,
+    var areaId: UUID? = null,
     var nameShort: String? = null,
     var parentId: UUID? = null,
     var path: String? = null,
     var managerId: UUID? = null,
-    var status: Status? = null,
 ) : ACategory(), ICategoryCanDelete {
-    enum class Status {
-        STATUS1
-    }
 }

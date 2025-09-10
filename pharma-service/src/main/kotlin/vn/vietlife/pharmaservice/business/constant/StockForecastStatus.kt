@@ -5,5 +5,10 @@ enum class StockForecastStatus {
     WAITING_APPROVE,
     APPROVED,
     REJECTED,
-    DISTRIBUTED
+    DISTRIBUTED;
+
+    companion object {
+        fun fromOrdinal(ordinal: Int): StockForecastStatus =
+            StockForecastStatus.entries[ordinal]
+    }
 }
