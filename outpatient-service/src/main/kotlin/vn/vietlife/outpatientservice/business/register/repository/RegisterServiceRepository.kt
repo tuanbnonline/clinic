@@ -10,8 +10,10 @@ import vn.vietlife.outpatientservice.business.examination.dto.response.projectio
 import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.PrescribedServiceReceptionResponse
 import vn.vietlife.outpatientservice.business.register.constants.FeeStatus
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceCoordinationRequest
+import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceFunctionalTestRequest
 import vn.vietlife.outpatientservice.business.register.dto.response.PatientWaitingServiceProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.RegisterServiceCoordination
+import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.RegisterServiceFunctionalTestResponse
 import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.RegisterServiceStatistics
 import vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEntity
 import java.time.LocalDate
@@ -146,6 +148,7 @@ FROM hms.register_service rs
          LEFT JOIN system.sys_category gender ON p.gender = gender.id AND gender.is_deleted = FALSE AND gender.is_active = TRUE
 WHERE rs.is_active = TRUE
   AND rs.is_deleted = FALSE
+  AND (coalesce(:#{#request.status}, null) IS NULL OR rs.status = :#{#request.status})
   AND (rs.fee_status IS NULL OR rs.fee_status = 0)
   AND r.is_active = TRUE
   AND r.is_deleted = FALSE
@@ -251,4 +254,63 @@ GROUP BY departmentName, departmentId
     )
     fun softDeleteAllById(id: UUID?)
     fun countAllByRegisterOrderId(registerOrderId: UUID): Long
+    @Query(
+        """
+       SELECT rs.id                    AS registerServiceId,
+       ro.register_order_number AS registerOrderNumber,
+       r.code                   AS registerCode,
+       p.full_name              AS patientName,
+       gender.name              AS gender,
+       p.date_of_birth          AS dateOfBirth,
+       sd.name                  AS departmentOrder,
+       rs.created_at            AS createdAt,
+       g.name                   AS groupService
+
+FROM hms.register_service rs
+         LEFT JOIN hms.register r ON r.id = rs.register_id
+         LEFT JOIN hms.patient p ON rs.patient_id = p.id
+         LEFT JOIN hms.register_order ro
+                   ON rs.register_order_id = ro.id AND rs.register_id = ro.register_id AND p.id = ro.patient_id AND
+                      ro.is_active = TRUE AND ro.is_deleted = FALSE
+         LEFT JOIN system.sys_service s ON rs.service_id = s.id
+         LEFT JOIN system.sys_service_group g ON s.service_group_id = g.id
+         LEFT JOIN system.sys_category sc ON g.type_id = sc.id
+         LEFT JOIN system.sys_category gender
+                   ON p.gender = gender.id AND gender.is_deleted = FALSE AND gender.is_active = TRUE
+         LEFT JOIN system.sys_department sd ON rs.dept_service = sd.id
+WHERE rs.is_active = TRUE
+  AND rs.is_deleted = FALSE
+  AND r.is_active = TRUE
+  AND r.is_deleted = FALSE
+  AND p.is_active = TRUE
+  AND p.is_deleted = FALSE
+  AND rs.fee_status = :#{#request.feeStatus}
+  AND rs.status = :#{#request.status}
+  AND sc.code = :#{#request.typeCategory}
+  AND (coalesce(:#{#request.registerCode}, null) IS NULL OR LOWER(r.code) like CONCAT('%',LOWER(:#{#request.registerCode}),'%'))
+  AND (coalesce(:#{#request.registerOrderNumber}, null) IS NULL OR LOWER(ro.register_order_number) like CONCAT('%',LOWER(:#{#request.registerOrderNumber}),'%'))
+  AND (coalesce(:#{#request.patientName}, null) IS NULL OR LOWER(p.full_name) like CONCAT('%',LOWER(:#{#request.patientName}),'%'))
+  AND (coalesce(:#{#request.dateOfBirth},null) is null or p.date_of_birth = :#{#request.dateOfBirth} )
+  AND (coalesce(:#{#request.deptOrder}, null) IS NULL OR rs.dept_order = :#{#request.deptOrder})
+    AND (
+            coalesce(:#{#request.fromDateOrder}, null) IS NULL
+            OR rs.created_at >= TO_TIMESTAMP(:#{#request.fromDateOrder}, 'YYYY-MM-DD')  
+            )
+  AND (
+            coalesce(:#{#request.toDateOrder}, null) IS NULL
+            OR rs.created_at < TO_TIMESTAMP(:#{#request.toDateOrder}, 'YYYY-MM-DD') + interval '1 day'
+            )
+  AND (coalesce(:#{#request.requestType}, null) IS NULL OR r.request_type = :#{#request.requestType})
+  AND (coalesce(:#{#request.deptService}, null) IS NULL OR rs.dept_service = :#{#request.deptService})
+  AND (coalesce(:#{#request.serviceGroupId}, null) IS NULL OR rs.service_group_id = :#{#request.serviceGroupId})
+
+ORDER BY rs.created_at DESC
+
+    """, nativeQuery = true
+    )
+    fun findAllRSFunctionalTest(
+        request: RegisterServiceFunctionalTestRequest,
+        pageable: Pageable,
+    ): Page<RegisterServiceFunctionalTestResponse>
+
 }

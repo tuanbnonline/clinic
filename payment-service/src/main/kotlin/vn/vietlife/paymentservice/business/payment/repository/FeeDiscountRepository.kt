@@ -85,9 +85,10 @@ interface FeeDiscountRepository : JpaRepository<HmsFeeDiscount, UUID> {
 
 FROM hms.register_policy hrp
 WHERE hrp.register_id = :registerId
+     AND hrp.site_id = :siteId
     """, nativeQuery = true
     )
-    fun getLstRegisterPolicyByRegisterId(registerId: UUID): List<RegisterPolicyResponse>
+    fun getLstRegisterPolicyByRegisterId(registerId: UUID, siteId: UUID?): List<RegisterPolicyResponse>
 
     @Query(
         value = """

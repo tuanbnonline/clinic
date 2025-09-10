@@ -219,7 +219,7 @@ WHERE hp.is_deleted = FALSE
        hp.date_of_birth                              AS dateOfBirth,
        hp.full_address                               AS fullAddress,
        hp.id                                         AS patientId,
-       COALESCE(hr.code, scc.contract_number)        AS registerCode,
+       COALESCE(hr.code, null)                       AS registerCode,
        COALESCE(hr.register_date, scc.contract_time) AS registerDate,
        COALESCE(se1.full_name, se2.full_name)        AS receptionStaff,
        COALESCE(sd1.name, sd2.name)                  AS roomDoctor
