@@ -37,6 +37,7 @@ import vn.vietlife.utils.exception.ValidationException
 import vn.vietlife.utils.feign.AdminClient
 import vn.vietlife.utils.feign.dto.response.ServiceFeignResponse
 import vn.vietlife.utils.feign.dto.response.ServiceGroupFeignResponse
+import vn.vietlife.utils.jpa.JpaUtils
 import java.util.*
 
 @Service
@@ -53,6 +54,7 @@ class RegisterServiceService(
     private val requestUtils: RequestUtils,
     private val examService: ExamService,
     private val registerRepository: RegisterRepository,
+    private val jpaUtils: JpaUtils,
 ) {
     val logger = LoggerFactory.getLogger(this::class.java)
 
@@ -103,10 +105,40 @@ class RegisterServiceService(
         registerRequest: RegisterRequest, patient: PatientEntity, register: RegisterEntity,
     ): RegisterServiceEntity {
         val isCombo = registerRequest.registerPoliciesInfo?.combos?.isNotEmpty() ?: false
+
+        val areaIdFeign = registerRequest.registerServiceInfo?.deptService?.let { deptId ->
+            adminClient.getByCategoryNameAndId<LinkedHashMap<String, Any>>(
+                "DEPARTMENT",
+                deptId
+            ).run {
+                if (this.status == HttpStatus.OK.value()) {
+                    (this.data?.getOrDefault("areaId", null) as String?)?.let { areaId ->
+                        UUID.fromString(areaId)
+                    }
+                } else {
+                    null
+                }
+            }
+        }
+        val service =
+            registerRequest.registerServiceInfo?.serviceId?.let { serviceId ->
+                adminClient.getServiceByIdDetail(
+                    serviceId
+                )
+            }
+                ?.run {
+                    if (this.status == HttpStatus.OK.value()) {
+                        this.data
+                    } else {
+                        null
+                    }
+                }
         val newRegisterServiceEntity = RegisterServiceEntity().apply {
             registerRequest.registerServiceInfo?.let {
                 id = it.id
                 serviceId = it.serviceId!!
+                serviceGroupId = service?.serviceGroupId
+                serviceTypeId = service?.serviceTypeId
                 deptService = it.deptService
                 patientId = patient.id!!
                 registerId = register.id!!
@@ -130,8 +162,12 @@ class RegisterServiceService(
                 }
 
                 //TODO: get user logged in
-                deptOrder = requestUtils.getUserId()
+                deptOrder =
+                    registerRequest.deptId
                 userOrder = requestUtils.getUserId()
+
+                areaId = areaIdFeign
+
             }
         }
 
@@ -248,7 +284,10 @@ class RegisterServiceService(
     }
 
     fun getWaitingPatientService(serviceId: UUID): List<PatientWaitingServiceProjection> {
-        return registerServiceRepository.findAllWaitingPatientService(serviceId, siteId = requestUtils.getSiteId())
+        return registerServiceRepository.findAllWaitingPatientService(
+            serviceId = serviceId,
+            siteId = requestUtils.getSiteId()
+        )
     }
 
     fun isRegisterIsPaid(registerId: UUID): Boolean {
@@ -355,7 +394,10 @@ class RegisterServiceService(
             newPrescribedServices.addAll(prescribedServices)
 
         if (newPrescribedServices.isEmpty())
-            return registerServiceRepository.findByRegisterIdAndExamIdAndIsDeletedFalseAndIsActiveTrue(registerId, examId)
+            return registerServiceRepository.findByRegisterIdAndExamIdAndIsDeletedFalseAndIsActiveTrue(
+                registerId,
+                examId
+            )
 
         // TAO PHIEU CHI DINH & TACH PHIEU KHI CO DICH VU GUI NGOAI
 

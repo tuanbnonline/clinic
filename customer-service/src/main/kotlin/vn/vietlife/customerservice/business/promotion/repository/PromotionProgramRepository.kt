@@ -16,10 +16,11 @@ interface PromotionProgramRepository : JpaRepository<PromotionProgram, UUID> {
         """
         select new vn.vietlife.customerservice.business.promotion.dto.response.PromotionProgramDTO(pp)
         from PromotionProgram pp
-        where (coalesce(:#{#search.programName},null) is null or lower(pp.name) like concat('%',lower(:#{#search.programName}),'%'))
+        where (coalesce(:#{#search.programName},null) is null or lower(function('unaccent',pp.name) ) like concat('%',lower(function('unaccent',:#{#search.programName})),'%'))
         and (coalesce(:#{#search.isActive},null) is null or pp.isActive = :#{#search.isActive})
         and (coalesce(:#{#search.siteId},null) is null or pp.siteId = :#{#search.siteId})
         and (coalesce(:#{#search.typeId},null) is null or pp.typeId = :#{#search.typeId})
+        and (coalesce(:#{#search.programId},null) is null or pp.id = :#{#search.programId})
         and pp.isDeleted = false
     """
     )
