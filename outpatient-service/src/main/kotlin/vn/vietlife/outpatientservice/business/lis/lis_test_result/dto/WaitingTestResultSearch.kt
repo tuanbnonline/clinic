@@ -24,7 +24,7 @@ interface WaitingTestSearchResponse {
     val registerCode: String?
     val patientName: String?
     val orderAt: LocalDateTime?
-    val deptOrder: Long?
+    val deptOrder: UUID?
     val deptName: String?
     val orderBy: UUID?
     val orderName: String?

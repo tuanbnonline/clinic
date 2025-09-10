@@ -21,6 +21,7 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
     @Query(
         """
             SELECT rs.id                       AS registerServiceId,
+                   rs.register_order_id        AS registerOrderId,
                    s.id                        AS serviceId,
                    s.code                      AS serviceCode,
                    s.name                      AS serviceName,
@@ -69,12 +70,15 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
               AND rs.is_deleted = false
     """, nativeQuery = true
     )
-    fun findByRegisterId(registerId: UUID): List<PrescribedServiceProjection>
+    fun findAllPrescribedServiceByRegisterId(registerId: UUID): List<PrescribedServiceProjection>
+
 
     fun findAllByRegisterIdAndIsDeletedFalseAndIsActiveTrue(registerId: UUID): List<RegisterServiceEntity>
 
-    fun findByRegisterIdAndExamIdAndIsDeletedFalse(registerId: UUID, examId: UUID): List<RegisterServiceEntity>
-    fun findByRegisterIdAndIsDeletedFalse(registerId: UUID): List<RegisterServiceEntity>
+    fun findByRegisterIdAndExamIdAndIsDeletedFalseAndIsActiveTrue(
+        registerId: UUID,
+        examId: UUID?
+    ): List<RegisterServiceEntity>
 
     fun findFirstByRegisterIdOrderByCreatedAtDesc(registerId: UUID): RegisterServiceEntity?
 
@@ -209,14 +213,16 @@ GROUP BY departmentName, departmentId
         FROM hms.register_service hrs
         LEFT JOIN hms.register_order hro ON hro.id=hrs.register_order_id AND hro.is_deleted = FALSE AND hro.is_active = TRUE
         JOIN system.sys_service ss ON ss.id=hrs.service_id AND ss.is_deleted = FALSE AND ss.is_active = TRUE 
-		JOIN system.sys_service_group ssg ON ssg.id=ss.service_group_id AND ssg.is_deleted = FALSE AND ssg.is_active = TRUE AND ssg.code IN :serviceGroupCodes
+		JOIN system.sys_service_group ssg ON ssg.id=ss.service_group_id AND ssg.is_deleted = FALSE AND ssg.is_active = TRUE
+        JOIN system.sys_category sc_service_group_type ON sc_service_group_type.id=ssg.type_id AND sc_service_group_type.is_deleted = FALSE 
+		AND sc_service_group_type.is_active = TRUE AND sc_service_group_type.code=:serviceGroupTypeCode
 		LEFT JOIN hms.specimen hcp ON hcp.register_order_id=hro.id AND hcp.is_deleted = FALSE AND hcp.is_active = TRUE
 		WHERE hcp.sid=:sid AND hrs.is_deleted = FALSE AND hrs.is_active = TRUE
     """, nativeQuery = true
     )
     fun findAllPrescribedServiceReception(
         sid: String,
-        serviceGroupCodes: List<String>,
+        serviceGroupTypeCode: String,
         pageable: Pageable,
     ): Page<PrescribedServiceReceptionResponse>
 
@@ -233,5 +239,16 @@ GROUP BY departmentName, departmentId
         nativeQuery = true
     )
     fun findByIdsAndServiceTypeId(ids: List<UUID>): List<RegisterServiceEntity>
+    fun findFirstByRegisterIdAndServiceId(registerId: UUID, serviceId: UUID): Optional<RegisterServiceEntity>
+    fun findAllByExamId(examId: UUID): List<RegisterServiceEntity>
 
+    @Modifying
+    @Query(
+        """
+        UPDATE RegisterServiceEntity SET isDeleted = TRUE
+        WHERE id = :id
+    """
+    )
+    fun softDeleteAllById(id: UUID?)
+    fun countAllByRegisterOrderId(registerOrderId: UUID): Long
 }

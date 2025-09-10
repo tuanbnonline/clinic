@@ -62,4 +62,12 @@ interface RegisterOrderRepository : JpaRepository<RegisterOrderEntity, UUID> {
     )
     fun softDeleteAllByRegisterId(registerId: UUID)
     fun findByRegisterOrderNumber(registerOrderNumber: String): Optional<RegisterOrderEntity>
+    @Modifying
+    @Query(
+        """
+        UPDATE RegisterOrderEntity SET isDeleted = TRUE
+        WHERE id = :id
+    """
+    )
+    fun softDeleteAllById(id: UUID)
 }

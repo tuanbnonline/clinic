@@ -21,25 +21,3 @@ open class ClsPrescribedService(
     var userOrder: UUID? = null,
     var resultHeaderId: UUID? = null,
 )
-
-//Chuyen Phieu CD Qua Gui Ngoai
-class RegisterOrderMoveSendOutEvent(
-    val registerOrderNumber: String
-)
-
-//Cap nhat NoiGui, Nguoi Gui
-class RegisterOrderSendOutUpdatedEvent(
-    var registerOrderNumber: String,
-    var deptSendOut: UUID,
-    var userSendOut: UUID
-)
-
-
-class RegisterOrderExecutedEvent(
-    val registerOrderId: UUID
-)
-
-class RegisterServiceExecutedEvent(
-    val registerOrderId: UUID
-)
-
