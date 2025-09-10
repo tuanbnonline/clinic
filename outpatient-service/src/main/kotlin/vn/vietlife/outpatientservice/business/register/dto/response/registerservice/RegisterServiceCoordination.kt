@@ -10,6 +10,7 @@ interface RegisterServiceCoordination {
     val customerName: String?
     val gender: String?
     val age: Long?
+    val yearOfBirth: Long?
     val serviceName: String?
     val registerDate: LocalDateTime?
     val departmentId: UUID?

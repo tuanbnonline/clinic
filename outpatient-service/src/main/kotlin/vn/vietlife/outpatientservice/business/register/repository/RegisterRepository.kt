@@ -72,6 +72,7 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
         and r.is_active = true
         and p.is_deleted = false
         and p.is_active = true
+        ORDER BY r.created_at DESC
     """,
         countQuery = """
         select count(1)
