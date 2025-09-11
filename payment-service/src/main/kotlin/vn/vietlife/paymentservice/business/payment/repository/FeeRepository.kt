@@ -56,7 +56,10 @@ WHERE hr.id = CAST(:registerId AS uuid)
   AND (
     :statusPayment = TRUE OR (hrs.fee_status IS NULL OR hrs.fee_status = 0)
     )
-  AND (hrs.status IS NULL OR hrs.status = 0 OR hrs.status = 1)
+   AND (
+        (:statusPayment = TRUE AND (hrs.status IS NULL OR hrs.status IN (0, 1, 2)))
+        OR (:statusPayment = FALSE AND (hrs.status IS NULL OR hrs.status IN (0, 1)))
+      )
     """,
         nativeQuery = true
     )

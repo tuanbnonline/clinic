@@ -2,6 +2,7 @@ package vn.vietlife.outpatientservice.business.register.service
 
 import com.fasterxml.jackson.databind.ObjectMapper
 import jakarta.transaction.Transactional
+import org.apache.commons.lang3.StringUtils
 import org.modelmapper.ModelMapper
 import org.slf4j.LoggerFactory
 import org.springframework.context.ApplicationEventPublisher
@@ -525,9 +526,19 @@ class RegisterServiceService(
     }
 
     fun getLstRSFunctionalTest(
+        serviceTypeCode: String?,
         request: RegisterServiceFunctionalTestRequest, pageable: Pageable,
     ): Page<RegisterServiceFunctionalTestResponse> {
-        return registerServiceRepository.findAllRSFunctionalTest(request, pageable)
+        if (StringUtils.isBlank(request.registerCode)) {
+            request.registerCode = null
+        }
+        if (StringUtils.isBlank(request.registerOrderNumber)) {
+            request.registerOrderNumber = null
+        }
+        if (StringUtils.isBlank(request.patientName)) {
+            request.patientName = null
+        }
+        return registerServiceRepository.findAllRSFunctionalTest(serviceTypeCode, request, pageable)
     }
 
     fun getPrice(registerServiceId: UUID): BigDecimal? {

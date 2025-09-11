@@ -64,9 +64,9 @@ class RegisterServiceController(
         return BaseResponse(registerServiceService.updateDeptService(registerService))
     }
 
-    @GetMapping("/functional-test/search")
-    fun getLstRSFunctionalTest(request: RegisterServiceFunctionalTestRequest, pageable: Pageable): BaseResponse {
-        return BaseResponse(registerServiceService.getLstRSFunctionalTest( request, pageable))
+    @GetMapping("{serviceTypeCode}/functional-test/search")
+    fun getLstRSFunctionalTest(@PathVariable serviceTypeCode: String?, request: RegisterServiceFunctionalTestRequest, pageable: Pageable): BaseResponse {
+        return BaseResponse(registerServiceService.getLstRSFunctionalTest( serviceTypeCode, request, pageable))
     }
 
     @GetMapping("get-price/{registerServiceId}")
