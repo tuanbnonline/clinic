@@ -22,4 +22,5 @@ class MachineController(
 
     @GetMapping("/{id}")
     fun getById(@PathVariable id: UUID) = BaseResponse(machineService.findById(id))
+
 }

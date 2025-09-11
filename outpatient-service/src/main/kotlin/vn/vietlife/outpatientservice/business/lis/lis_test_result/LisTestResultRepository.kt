@@ -176,7 +176,7 @@ interface LisTestResultRepository : JpaRepository<ServiceResultHeader, UUID> {
         """
         SELECT
             hrs.register_order_number AS registerOrderNumber,
-            hp.id AS pid,
+            hp.code AS pid,
             hp.full_name AS patientName,
             ss.id AS serviceId,
             ss.name AS serviceName,

@@ -2,8 +2,10 @@ package vn.vietlife.outpatientservice.business.register.dto.request
 
 import jakarta.validation.Valid
 import jakarta.validation.constraints.Email
+import jakarta.validation.constraints.Min
 import jakarta.validation.constraints.NotNull
 import org.springframework.web.multipart.MultipartFile
+import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
 import vn.vietlife.utils.validator.commons.telecomCode.TelecomCodeConstraint
 import java.io.Serializable
 import java.math.BigDecimal
@@ -31,6 +33,7 @@ data class RegisterRequest(
     var registerPoliciesInfo: RegisterPoliciesInformation? = null,
 
     var appointmentId: UUID? = null,
+    var deptId: UUID? = null,
 ) : Serializable {
 }
 
@@ -52,7 +55,17 @@ data class AdministrativeInformation(
     @field:Email
     var email: String? = null,
     var nationalId: UUID? = null,
-)
+
+    ) {
+    fun fromRegister(register: RegisterEntity): AdministrativeInformation {
+        return this.apply {
+            address = register.addressDetail
+            addressId = register.addressId
+            fullAddress = register.fullAddress
+            monthOld = register.monthOld?.toInt()
+        }
+    }
+}
 
 data class AdditionalInformation(
     var idDocType: UUID? = null,
@@ -105,6 +118,8 @@ data class RegisterServiceInformation(
     var serviceId: UUID? = null,
     var deptService: UUID? = null,
     var priceTypeId: UUID? = null,
+    @field:NotNull
+    @field:Min(value = 0, message = "Giá nhỏ nhất là 0")
     var price: BigDecimal? = null,
     var unit: UUID? = null,
     var isCombo: Boolean? = null,

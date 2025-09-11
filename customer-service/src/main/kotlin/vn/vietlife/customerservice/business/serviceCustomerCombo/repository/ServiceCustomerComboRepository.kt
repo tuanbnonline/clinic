@@ -10,7 +10,6 @@ import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.Se
 import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.projection.ServiceComboProjection
 import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.projection.ServiceCustomerComboProjection
 import vn.vietlife.customerservice.business.serviceCustomerCombo.entity.ServiceComboCustomer
-import java.math.BigDecimal
 import java.util.*
 
 interface ServiceCustomerComboRepository : JpaRepository<ServiceComboCustomer, UUID> {
@@ -52,6 +51,7 @@ interface ServiceCustomerComboRepository : JpaRepository<ServiceComboCustomer, U
          and (coalesce(:#{#search.contractDateFrom},null) is null or scc.contract_time >= :#{#search.contractDateFrom} )
          and (coalesce(:#{#search.contractDateTo},null) is null or scc.contract_time <= :#{#search.contractDateTo} )
          and (coalesce(:#{#search.isActive},null) is null or scc.is_active = :#{#search.isActive} )
+         and (coalesce(:#{#search.serviceCustomerComboId},null) is null or scc.id = :#{#search.serviceCustomerComboId} )
          and (coalesce(:#{#search.status},null) is null or (
                                 case when :#{#search.status} = 0 then CURRENT_TIMESTAMP <scc.active_time or scc.active_time is null
                                     when :#{#search.status} = 2 then scc.expire_time <=CURRENT_TIMESTAMP or scc.expire_time is null

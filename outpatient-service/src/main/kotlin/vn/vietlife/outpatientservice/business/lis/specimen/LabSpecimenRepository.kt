@@ -19,21 +19,21 @@ interface LabSpecimenRepository : JpaRepository<Specimen, UUID> {
         """
         SELECT 
             clsp.sid AS sid,
-            hro.reg_num AS registerCode,
+            hr.code AS registerCode,
             hp.full_name AS patientName,
             hro.created_at AS orderAt,
-            sc.id AS deptOrder,
-            sc.name AS deptName,
-            se.id AS orderBy,
+            hro.id AS deptOrder,
+            sd_dept.name AS deptName,
+            hro.id AS orderBy,
             se.full_name AS orderName,
             ssg.name AS serviceGroupName,
             clsp.collected_at AS collectedAt
         FROM hms.specimen clsp
         LEFT JOIN hms.register hr ON hr.id=clsp.register_id AND hr.is_deleted = FALSE AND hr.is_active = TRUE
         LEFT JOIN hms.register_order hro ON hro.id=clsp.register_order_id AND hro.is_deleted = FALSE AND hro.is_active = TRUE
-        LEFT JOIN hms.patient hp ON hp.id=hro.patient_id AND hp.is_deleted = FALSE AND hp.is_active = TRUE
-        LEFT JOIN system.sys_category  sc ON sc.id=hro.dept_order AND sc.is_deleted = FALSE AND sc.is_active = TRUE
-        LEFT JOIN system.sys_employee se ON se.id=clsp.collected_by AND se.is_deleted = FALSE AND se.is_active = TRUE
+        LEFT JOIN hms.patient hp ON hp.id=clsp.patient_id AND hp.is_deleted = FALSE AND hp.is_active = TRUE
+        LEFT JOIN system.sys_department  sd_dept ON sd_dept.id=hro.dept_order AND sd_dept.is_deleted = FALSE AND sd_dept.is_active = TRUE
+        LEFT JOIN system.sys_employee se ON se.id=hro.user_order AND se.is_deleted = FALSE AND se.is_active = TRUE
         LEFT JOIN system.sys_service_group ssg ON ssg.id=hro.service_group_id AND ssg.is_deleted = FALSE AND ssg.is_active = TRUE
         WHERE
                 (coalesce(:#{#searchModel.sid},null) is null or lower(clsp.sid) like concat('%',lower(:#{#searchModel.sid}),'%') )
@@ -70,22 +70,23 @@ interface LabSpecimenRepository : JpaRepository<Specimen, UUID> {
             hp.phone_number AS phoneNumber,
             hp.full_address AS fullAddress,
             heo.preliminary_diagnosis  AS diagnosis,
-            scd.id AS deptBy,
-            scd.name AS deptName,
-            se.id AS orderBy,
-            se.full_name AS orderName,
+            hro.dept_order AS deptBy,
+            sd_dept_order.name AS deptName,
+            hro.user_order AS orderBy,
+            se_user_order.full_name AS orderName,
             clsp.order_at AS orderAt,
-            se.id AS collectedBy,
-            se.full_name AS collectedName,
+            clsp.id AS collectedBy,
+            se_collected_by.full_name AS collectedName,
             clsp.collected_at AS collectedAt
         FROM hms.specimen clsp
         LEFT JOIN hms.register hr ON hr.id=clsp.register_id AND hr.is_deleted = FALSE AND hr.is_active = TRUE
         LEFT JOIN hms.register_order hro ON hro.id=clsp.register_order_id AND hro.is_deleted = FALSE AND hro.is_active = TRUE
         LEFT JOIN hms.exam_overview heo ON heo.exam_id=hro.exam_id AND heo.is_deleted = FALSE AND heo.is_active = TRUE
         LEFT JOIN hms.patient hp ON hp.id=hro.patient_id AND hp.is_deleted = FALSE AND hp.is_active = TRUE
-        LEFT JOIN system.sys_category scd ON scd.id=hro.dept_order AND scd.is_deleted = FALSE AND scd.is_active = TRUE
+        LEFT JOIN system.sys_department sd_dept_order ON sd_dept_order.id=hro.dept_order AND sd_dept_order.is_deleted = FALSE AND sd_dept_order.is_active = TRUE
         LEFT JOIN system.sys_category scg ON scg.id=hp.gender AND scg.is_deleted = FALSE AND scg.is_active = TRUE
-        LEFT JOIN system.sys_employee se ON se.id=clsp.collected_by AND se.is_deleted = FALSE AND se.is_active = TRUE
+        LEFT JOIN system.sys_employee se_user_order ON se_user_order.id=clsp.collected_by AND se_user_order.is_deleted = FALSE AND se_user_order.is_active = TRUE
+        LEFT JOIN system.sys_employee se_collected_by ON se_collected_by.id=clsp.collected_by AND se_collected_by.is_deleted = FALSE AND se_collected_by.is_active = TRUE
         WHERE clsp.sid=:sid AND clsp.is_deleted = FALSE AND clsp.is_active = TRUE
     """, nativeQuery = true
     )
@@ -111,8 +112,8 @@ interface LabSpecimenRepository : JpaRepository<Specimen, UUID> {
             AND (coalesce(:#{#searchModel.patientName},null) is null or lower(hp.full_name) like concat('%',lower(:#{#searchModel.patientName}),'%') )
             AND (:#{#searchModel.serviceGroupCode.isEmpty()} OR ssg.code IN :#{#searchModel.serviceGroupCode} )
             
-            AND (coalesce(:#{#searchModel.toCollectedDate},null) is null or hp.date_of_birth <= :#{#searchModel.toCollectedDate} )
-            AND (coalesce(:#{#searchModel.fromCollectedDate},null) is null or hp.date_of_birth >= :#{#searchModel.fromCollectedDate} )
+            AND (coalesce(:#{#searchModel.toCollectedDate},null) is null or DATE(clsp.collected_at) <= :#{#searchModel.toCollectedDate} )
+            AND (coalesce(:#{#searchModel.fromCollectedDate},null) is null or DATE(clsp.collected_at) >= :#{#searchModel.fromCollectedDate} )
             AND clsp.status = 'COLLECTED'
             AND clsp.is_deleted = FALSE AND clsp.is_active = TRUE
     """, nativeQuery = true

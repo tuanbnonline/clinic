@@ -76,4 +76,8 @@ class RegisterOrderService(
     fun softDeleteAllByRegisterId(registerId: UUID) {
         registerOrderRepository.softDeleteAllByRegisterId(registerId)
     }
+
+    fun softDeleteAllById(id: UUID) {
+        registerOrderRepository.softDeleteAllById(id)
+    }
 }

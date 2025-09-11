@@ -5,18 +5,16 @@ import org.modelmapper.ModelMapper
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
+import vn.vietlife.pharmaservice.business.constant.StockForecastStatus
 import vn.vietlife.pharmaservice.business.pharma.service.PharmaTransactionLogService
 import vn.vietlife.pharmaservice.business.pharma.service.StorageStockBookingService
 import vn.vietlife.pharmaservice.business.pharma.service.StorageStockQuantityService
 import vn.vietlife.pharmaservice.business.stockForecasting.dto.request.SearchForecastingRequest
 import vn.vietlife.pharmaservice.business.stockForecasting.dto.request.StockForecastingRequest
-import vn.vietlife.pharmaservice.business.stockForecasting.dto.response.QuantitiesPharmaProjection
-import vn.vietlife.pharmaservice.business.stockForecasting.dto.response.StockForecastingDistributedPharmaDetail
-import vn.vietlife.pharmaservice.business.stockForecasting.dto.response.StockForecastingDistributedPharmaResponse
-import vn.vietlife.pharmaservice.business.stockForecasting.dto.response.StockForecastingResponse
-import vn.vietlife.pharmaservice.business.stockForecasting.dto.response.StockForecastingsProjection
+import vn.vietlife.pharmaservice.business.stockForecasting.dto.response.*
 import vn.vietlife.pharmaservice.business.stockForecasting.entity.StockForecasting
 import vn.vietlife.pharmaservice.business.stockForecasting.exception.StockForecastingNotFoundException
+import vn.vietlife.pharmaservice.business.stockForecasting.exception.StockForecastingNotValidException
 import vn.vietlife.pharmaservice.business.stockForecasting.repository.StockForecastingRepository
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.jpa.JpaUtils
@@ -37,6 +35,12 @@ class StockForecastingService(
     private val jpaUtils: JpaUtils,
 ) {
     fun createStockForecasting(request: StockForecastingRequest): StockForecasting {
+        if (request.stockForecastingDetails.isEmpty() && request.status == StockForecastStatus.WAITING_APPROVE) {
+            throw StockForecastingNotValidException(
+                "cannotCreate",
+                "Không thể lưu phiếu do thiếu thông tin bắt buộc."
+            )
+        }
         val stockForecastingEntity = modelMapper.map(request, StockForecasting::class.java)
             .run {
                 code = generateCodeStockForecasting()
@@ -48,6 +52,10 @@ class StockForecastingService(
 
     fun updateStockForecasting(id: UUID, request: StockForecastingRequest): StockForecasting {
         val stockForecastingEntity = getById(id).apply {
+            if (this.status == StockForecastStatus.APPROVED) throw StockForecastingNotValidException(
+                "cannotUpdate",
+                "Dự trù đã được phê duyệt không được sửa."
+            )
             stockPeriodId = request.stockPeriodId
             storageOrder = request.storageOrder
             employeeOrder = request.employeeOrder

@@ -30,7 +30,6 @@ class FeeAdvanceService(
     @Transactional
     fun createFeeAdvance(dto: FeeAdvanceRequestDTO?): HmsFeeAdvance {
         try {
-//            val siteCode = "PA.AA"
             val siteCode = "PA." + requestUtils.getSiteId()?.let { jpaUtils.getSiteById(it) }?.code
             val tableName = "fee_advance"
             val code = hmsFeeGenerateSeqService.generateCodeByTableName(siteCode, tableName)
@@ -47,6 +46,7 @@ class FeeAdvanceService(
                 feeAdvanceTime = LocalDateTime.now()
                 patientId = dto?.patientId
                 registerId = dto?.registerId
+                serviceComboCustomerId = dto?.serviceComboCustomerId
             }
 
             feeAdvanceRepository.save(feeAdvance)
@@ -58,8 +58,13 @@ class FeeAdvanceService(
         }
     }
 
-    fun getLstFeeAdvance(patientId: UUID, registerId: UUID, pageable: Pageable): Page<FeeAdvanceResponse> {
-        return feeAdvanceRepository.getLstFeeAdvance(patientId, registerId, pageable)
+    fun getLstFeeAdvance(
+        patientId: UUID,
+        registerId: UUID?,
+        serviceComboCustomerId: UUID?,
+        pageable: Pageable
+    ): Page<FeeAdvanceResponse> {
+        return feeAdvanceRepository.getLstFeeAdvance(patientId, registerId, serviceComboCustomerId, pageable)
     }
 
     fun getTotalPayment(patientId: UUID, registerId: UUID): BigDecimal? {

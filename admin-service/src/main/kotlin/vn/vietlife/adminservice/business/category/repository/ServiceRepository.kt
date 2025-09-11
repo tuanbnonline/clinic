@@ -4,8 +4,8 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
-import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.LisServiceSearchRequest
+import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.response.ServiceDTO
 import vn.vietlife.adminservice.business.category.dto.response.service.ServicePriceDTO
 import vn.vietlife.adminservice.business.category.entity.Service
@@ -38,6 +38,7 @@ interface ServiceRepository : ICategoryHasCodeRepository<Service> {
         and (coalesce(:#{#searchModel.isActive},null) is null or s.isActive = :#{#searchModel.isActive})
         and (coalesce(:#{#searchModel.keyword},null) is null 
                 or lower(function('unaccent',  s.name)) like concat('%',lower(function('unaccent', cast(:#{#searchModel.keyword} as text))),'%')
+                or lower(function('unaccent',  sg.name)) like concat('%',lower(function('unaccent', cast(:#{#searchModel.keyword} as text))),'%')
                 or lower(s.code) like concat('%',lower(:#{#searchModel.keyword}),'%')
             )
         and (coalesce(:#{#searchModel.typeId},null) is null or sg.typeId = :#{#searchModel.typeId})
@@ -138,7 +139,7 @@ interface ServiceRepository : ICategoryHasCodeRepository<Service> {
             s,sg,unit.name,typeSurgery.name,serviceType
         )
         from Service s
-            left join ServiceGroup sg on sg.id =s.serviceGroupId and sg.isActive = true and sg.isDeleted = false 
+            left join ServiceGroup sg on sg.id = s.serviceGroupId and sg.isActive = true and sg.isDeleted = false 
             left join Category serviceType on serviceType.id = sg.typeId and serviceType.isActive = true and serviceType.isDeleted = false
             left join Category unit on s.unit = unit.id and unit.isActive = true and unit.isDeleted = false
             left join Category typeSurgery on s.typeProcedureSurgery = typeSurgery.id and typeSurgery.isActive = true and typeSurgery.isDeleted = false

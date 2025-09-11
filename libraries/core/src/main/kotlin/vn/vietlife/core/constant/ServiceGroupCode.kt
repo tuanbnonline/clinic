@@ -9,5 +9,10 @@ enum class ServiceGroupCode(
     XNTBH("XNTBH"),
     XNGPB("XNGPB"),
     XNVS("XNVS"),
+}
 
+enum class ServiceGroupTypeCode(
+    val value: String,
+) {
+    XN("XN")
 }

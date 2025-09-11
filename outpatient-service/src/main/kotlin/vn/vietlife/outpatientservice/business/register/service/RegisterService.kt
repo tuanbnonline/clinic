@@ -4,6 +4,7 @@ import jakarta.transaction.Transactional
 import org.modelmapper.ModelMapper
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
+import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import vn.vietlife.core.constant.outpatient.PatientResource
 import vn.vietlife.core.constant.outpatient.RegisterTypePolicy
@@ -68,13 +69,11 @@ class RegisterService(
         //Nếu thanh toán sau: tạo exam trạng thái chờ khám
         //Nếu không thanh toán sau: chưa tạo exam, thu phí xong mới tạo exam
         if (dto.registerServiceInfo?.serviceId != null) {
-            val registerService = registerServiceService.savePrescribedService(dto, patient, registerEntity)
+            val registerService = registerServiceService.editOrSaveRegisterPrescribedService(dto, patient, registerEntity)
             if (dto.registerInfo?.noFees == true) {
                 examService.saveExam(dto, patient, registerEntity, registerService)
             }
         }
-
-
         //Save register
         saveRegisterPolicy(
             dto = dto,
@@ -84,6 +83,7 @@ class RegisterService(
         //Link appointment
         if (dto.appointmentId != null) {
             customerClient.assignRegisterToAppointmentAndComplete(
+                requestUtils.getHeaders(),
                 registerId = registerEntity.id!!,
                 id = dto.appointmentId!!
             )
@@ -138,7 +138,7 @@ class RegisterService(
 
         //Sửa exam thì mới được sửa
         if (checkCanUpdateRegisterService(registerEntity) && dto.registerServiceInfo?.serviceId != null) {
-            val registerService = registerServiceService.savePrescribedService(dto, patient, registerEntity)
+            val registerService = registerServiceService.editOrSaveRegisterPrescribedService(dto, patient, registerEntity)
             examService.saveExam(dto, patient, registerEntity, registerService)
         }
 
@@ -149,6 +149,7 @@ class RegisterService(
         )
         if (dto.appointmentId != null) {
             customerClient.assignRegisterToAppointmentAndComplete(
+                requestUtils.getHeaders(),
                 registerId = registerEntity.id!!,
                 id = dto.appointmentId!!
             )
@@ -220,7 +221,7 @@ class RegisterService(
     //Tao mã tiếp nhận
     private fun generateCode(index: SeqGenerateTableEntity): String {
         val now = LocalDate.now()
-        val siteCode = "AA"
+        val siteCode = jpaUtils.getSiteById(requestUtils.getSiteId()!!)?.code
         val fixCode = "HS"
         val dateCode = now.format(DateTimeFormatter.ofPattern("yyMMdd"))
         val current = index.currentSeq.toString().padStart(4, '0')
@@ -239,6 +240,9 @@ class RegisterService(
         val registerService = registerServiceService.findFirstByRegisterIdOrderByCreatedTime(id)
         modelMapper.map(register, rs.registerInfo)
         modelMapper.map(patient, rs.administrativeInfo)
+        rs.administrativeInfo.run {
+            this.fromRegister(register)
+        }
         modelMapper.map(patient, rs.additionalInfo)
         if (registerService != null) {
             modelMapper.map(registerService, rs.registerServiceInfo)
@@ -304,49 +308,79 @@ class RegisterService(
     }
 
     private fun saveRegisterPolicy(dto: RegisterRequest, registerEntity: RegisterEntity) {
+        val now = LocalDate.now()
         val combos = dto.registerPoliciesInfo?.combos?.map {
+            val combo =
+                customerClient.searchServiceCustomerCombo(serviceCustomerComboId = it.comboId, Pageable.ofSize(1))
+                    .run {
+                        if (this.status == HttpStatus.OK.value()) {
+                            this.data.content.first()
+                        } else null
+                    }
             RegisterPolicyEntity(
-                registerDate = LocalDate.now(),
+                registerDate = now,
                 refId = it.comboId,
                 registerId = registerEntity.id,
                 typePolicy = RegisterTypePolicy.SERVICE_COMBO,
-                refValue = "",
+                refValue = combo?.comboName,
             )
         } ?: emptyList()
         val voucher = dto.registerPoliciesInfo?.vouchers?.map {
+            val voucher = customerClient.searchVoucherSerial(voucherSerialId = it.voucherId, Pageable.ofSize(1)).run {
+                if (this.status == HttpStatus.OK.value()) {
+                    this.data.content.first()
+                } else null
+            }
             RegisterPolicyEntity(
-                registerDate = LocalDate.now(),
+                registerDate = now,
                 refId = it.voucherId,
                 registerId = registerEntity.id,
                 typePolicy = RegisterTypePolicy.VOUCHER,
-                refValue = "",
+                refValue = voucher?.serial,
             )
         } ?: mutableListOf()
         val membershipCard = dto.registerPoliciesInfo?.memberCards?.map {
+            val card =
+                customerClient.searchMembershipSerial(membershipSerialId = it.memberCardId, Pageable.ofSize(1)).run {
+                    if (this.status == HttpStatus.OK.value()) {
+                        this.data.content.first()
+                    } else null
+                }
             RegisterPolicyEntity(
-                registerDate = LocalDate.now(),
+                registerDate = now,
                 refId = it.memberCardId,
                 registerId = registerEntity.id,
                 typePolicy = RegisterTypePolicy.MEMBERSHIP_CARD,
-                refValue = "",
+                refValue = card?.serial,
             )
         } ?: mutableListOf()
         val promotionProgram = dto.registerPoliciesInfo?.promotions?.map {
+            val program = customerClient.searchPromotionPrograms(programId = it.promotionId, Pageable.ofSize(1)).run {
+                if (this.status == HttpStatus.OK.value()) {
+                    this.data.content.first()
+                } else null
+            }
             RegisterPolicyEntity(
-                registerDate = LocalDate.now(),
+                registerDate = now,
                 refId = it.promotionId,
                 registerId = registerEntity.id,
                 typePolicy = RegisterTypePolicy.PROMOTION_PROGRAM,
-                refValue = "",
+                refValue = program?.name,
             )
         } ?: mutableListOf()
         val pricePolicies = dto.registerPoliciesInfo?.pricePolicies?.map {
+            val pricePolicy =
+                customerClient.searchPricePolicy(pricePolicyId = it.pricePolicyId, Pageable.ofSize(1)).run {
+                    if (this.status == HttpStatus.OK.value()) {
+                        this.data.content.first()
+                    } else null
+                }
             RegisterPolicyEntity(
-                registerDate = LocalDate.now(),
-                refId = it.promotionId,
+                registerDate = now,
+                refId = it.pricePolicyId,
                 registerId = registerEntity.id,
                 typePolicy = RegisterTypePolicy.PRICE_POLICY,
-                refValue = "",
+                refValue = pricePolicy?.name,
             )
         } ?: mutableListOf()
 
