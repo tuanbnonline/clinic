@@ -127,4 +127,7 @@ interface AdminClient {
     @GetMapping("/api/v1/machines/{id}")
     fun getMachineById(@PathVariable id: UUID): FeignResponse<MachineFeignResponse>
 
+    @GetMapping("/api/v1/services/list-all")
+    fun getAllService(): FeignResponse<List<ServiceFeignResponse>>
+
 }

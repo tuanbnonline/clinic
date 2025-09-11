@@ -110,5 +110,41 @@ class StockDocumentDetail(
             description = this.description,
         )
     }
+
+
+//    fun fromExamPrescriptionDetailRequest(request: ExamPrescriptionDetailRequest): StockDocumentDetail {
+//        return StockDocumentDetail(
+//            pharmaId = request.itemId,
+//            batchNumber = request.batchNumber,
+//            registerNumber = request.registerNumber,
+//            importNumber = request.importNumber,
+//            unitId = request.unitId,
+//            requestQuantity = request.requestQuantity,
+//            quantity = request.quantity,
+//            discountRate = request.discountRate,
+//            discountValue = request.discountValue,
+//            pricePurchase = request.pricePurchase,
+//            priceCost = request.priceCost,
+//            priceSell = request.priceSell,
+//            priceTypeId = request.priceTypeId,
+//            vatRate = request.vatRate,
+//            vatValue = request.vatValue,
+//            otherTaxRate = request.otherTaxRate,
+//            otherTaxValue = request.otherTaxValue,
+//            totalPurchaseValue = request.totalPurchaseValue,
+//            totalCostValue = request.totalCostValue,
+//            status = request.status,
+//            pharmaResourceId = request.pharmaResourceId,
+//            docRef = request.docRef,
+//            expireDate = request.expireDate,
+//            description = request.description,
+//            isActive = request.isActive,
+//            isDeleted = request.isDeleted,
+//            totalPayment = request.totalPayment,
+//            stockAmount = request.stockAmount,
+//            reason = request.reason,
+//            docReceiptId = request.docReceiptId,
+//        )
+//    }
 }
 

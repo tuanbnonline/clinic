@@ -26,13 +26,17 @@ import vn.vietlife.pharmaservice.business.pharma.dto.response.stockPres.StockPre
 import vn.vietlife.pharmaservice.business.pharma.dto.response.stockPres.StockPresDetailResponse
 import vn.vietlife.pharmaservice.business.pharma.dto.response.stockPres.StockPresPayResponse
 import vn.vietlife.pharmaservice.business.pharma.entity.*
+import vn.vietlife.pharmaservice.business.pharma.exception.StockDocumentPresException
 import vn.vietlife.pharmaservice.business.pharma.exception.StockDocumentPresNotFoundException
 import vn.vietlife.pharmaservice.business.pharma.repository.*
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.FeignException
 import vn.vietlife.utils.feign.AdminClient
 import vn.vietlife.utils.feign.OutpatientClient
-import vn.vietlife.utils.feign.dto.request.*
+import vn.vietlife.utils.feign.dto.request.CategorySearchModel
+import vn.vietlife.utils.feign.dto.request.ConclusionFeignRequest
+import vn.vietlife.utils.feign.dto.request.CreatePatientDTO
+import vn.vietlife.utils.feign.dto.request.ExamPrescriptionFeignRequest
 import vn.vietlife.utils.feign.dto.response.ExamResponse
 import vn.vietlife.utils.feign.dto.response.PatientFeignResponse
 import vn.vietlife.utils.jpa.JpaUtils
@@ -266,6 +270,9 @@ class StockPresService(
     //Dung cho don bac si ke goi feign
     fun createStockByPres(body: ExamPrescriptionFeignRequest): String {
         val conclusion = modelMapper.map(body.conclusion, ConclusionFeignRequest::class.java)
+        if (conclusion?.storageId == null) {
+            throw StockDocumentPresException("storageNotFound", "Storage not found for stock document")
+        }
         val exam = outPatientClient.getByExamId(body.examId).run {
             if (this.status == HttpStatus.OK.value()) {
                 this.data
@@ -273,24 +280,37 @@ class StockPresService(
                 throw FeignException("examNotFound", "Exam not found")
             }
         }
-        val stockDocument = mapToStockDocument(exam!!)
+        val stockDocument = mapToStockDocument(exam!!, conclusion)
         //Luu chung tu
         stockDocumentRepository.save(stockDocument)
 
-        //TODO: Doạn này với mỗi thuốc phải phân lô
-        conclusion.detail?.map {
-            val detail = mapToStockDocumentDetail(it)
-            //Luu chi tiet chung tu
-            stockDocumentDetailRepository.save(detail)
-            //Luu chi tiet stock document patient
-            stockDocumentPatientService.create(
-                StockDocumentPatient(
-                    psdDetailId = detail.id,
-                    pharmaId = detail.pharmaId,
-                    batchNumber = detail.batchNumber,
-                    requestQuantity = detail.requestQuantity?.toLong()
-                )
+        conclusion.detail?.forEach {
+            if (it.itemId == null) return@forEach
+            val distributed = storageStockBookingService.distributeBatchByPharmaIdAndStorageId(
+                storageId = conclusion.storageId!!,
+                quantity = it.totalQty?.toDouble()!!,
+                pharmaId = it.itemId!!,
             )
+            val stockDetails = distributed.map { item -> item.toStockDocumentDetail(stockDocument.id!!) }
+
+
+            //Luu chi tiet chung tu
+            stockDocumentDetailRepository.saveAll(stockDetails)
+            //Luu chi tiet stock document patient
+            stockDetails.forEach { item ->
+                storageStockBookingService.bookingPharma(
+                    pharmaId = item.pharmaId!!, quantity = item.quantity!!, storageId = conclusion.storageId!!
+                )
+
+                stockDocumentPatientService.create(
+                    StockDocumentPatient(
+                        psdDetailId = item.id,
+                        pharmaId = item.pharmaId,
+                        batchNumber = item.batchNumber,
+                        requestQuantity = item.requestQuantity
+                    )
+                )
+            }
         }
         //Luu stockDocumentPres
         stockDocumentPresRepository.save(
@@ -306,12 +326,13 @@ class StockPresService(
         return "OK"
     }
 
-    private fun mapToStockDocument(exam: ExamResponse): StockDocument {
-        return StockDocument()
-    }
-
-    private fun mapToStockDocumentDetail(detail: ExamPrescriptionDetailRequest): StockDocumentDetail {
-        return StockDocumentDetail()
+    private fun mapToStockDocument(exam: ExamResponse, body: ConclusionFeignRequest): StockDocument {
+        return StockDocument(
+            purposeId = getPurposeIdByCode(stockDocPurposeCode),
+            registerId = exam.registerId,
+            patientId = exam.patientId,
+            storageOutId = body.storageId,
+        )
     }
 
 

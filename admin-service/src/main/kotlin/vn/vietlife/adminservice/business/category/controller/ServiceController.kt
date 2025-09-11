@@ -57,4 +57,7 @@ class ServiceController(
 
     @GetMapping("/examination")
     fun getExaminationServices() = BaseResponse(serviceService.getExaminationServices())
+
+    @GetMapping("/list-all")
+    fun getAllService() = BaseResponse(serviceService.getAllService())
 }
