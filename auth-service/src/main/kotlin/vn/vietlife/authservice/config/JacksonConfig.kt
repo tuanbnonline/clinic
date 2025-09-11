@@ -1,18 +1,24 @@
-package vn.vietlife.authservice.utils
+package vn.vietlife.authservice.config
 
+import com.fasterxml.jackson.core.JsonParser
+import com.fasterxml.jackson.databind.DeserializationContext
+import com.fasterxml.jackson.databind.JsonDeserializer
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.fasterxml.jackson.databind.module.SimpleModule
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
-import org.springframework.data.domain.Page
 
 @Configuration
 class JacksonConfig {
     @Bean
     fun objectMapper(): ObjectMapper {
         val module = SimpleModule().apply {
-            addSerializer(Page::class.java, SimplePageSerializer())
+            addDeserializer(String::class.java, object : JsonDeserializer<String>() {
+                override fun deserialize(p: JsonParser, ctxt: DeserializationContext): String? {
+                    return p.valueAsString?.trim()
+                }
+            })
         }
         return ObjectMapper()
             .registerModule(module)
