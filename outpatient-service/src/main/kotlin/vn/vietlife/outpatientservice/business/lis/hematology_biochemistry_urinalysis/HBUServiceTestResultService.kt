@@ -14,6 +14,8 @@ import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderS
 import vn.vietlife.outpatientservice.business.event.Lis2ClsTestResultEvent
 import vn.vietlife.outpatientservice.business.lis.entity.HBUServiceTestResult
 import vn.vietlife.outpatientservice.business.lis.entity.ServiceResultTestStatus
+import vn.vietlife.outpatientservice.business.lis.entity.SpecimenTest
+import vn.vietlife.outpatientservice.business.lis.entity.SpecimenTestStatus
 import vn.vietlife.outpatientservice.business.lis.specimen.LabSpecimenRepository
 import vn.vietlife.outpatientservice.business.lis.specimen.LabSpecimenTestJDBCTemplate
 import vn.vietlife.outpatientservice.business.lis.specimen.LabSpecimenTestRepository
@@ -143,7 +145,6 @@ class HBUServiceTestResultService(
                 tsProjection?.referenceRange = serviceRefRange.referenceRange
                 tsProjection?.unit = serviceRefRange.unit
             }
-
         }
 
         val testResultMap = tsProjections.groupBy { it ->
@@ -222,6 +223,6 @@ class HBUServiceTestResultService(
         serviceTestResults.forEach {
             it.status = param.status
         }
-        return hbuServiceTestResultRepository.findAllByTestId(testIds)
+        return hbuServiceTestResultJDBCTemplate.findAllByTestId(testIds)
     }
 }

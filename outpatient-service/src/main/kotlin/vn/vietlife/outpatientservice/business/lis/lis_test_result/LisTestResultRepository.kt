@@ -38,7 +38,8 @@ interface LisTestResultRepository : JpaRepository<ServiceResultHeader, UUID> {
                 sec.full_name AS collectedName,
                 hcs.collected_at AS collectedAt,
                 csrh.signed_at AS signedAt,
-                csrh.signed_by AS signedBy
+                csrh.signed_by AS signedBy,
+                sesh.full_name AS signedName
             FROM hms.specimen hcs
             LEFT JOIN hms.service_result_header csrh ON csrh.register_order_id=hcs.register_order_id AND hcs.is_deleted=FALSE AND hcs.is_active=TRUE
             LEFT JOIN hms.register_order hro ON hro.id=csrh.register_order_id AND hro.is_deleted=FALSE AND hro.is_active=TRUE
@@ -72,8 +73,10 @@ interface LisTestResultRepository : JpaRepository<ServiceResultHeader, UUID> {
                 hp.full_name AS patientName,
                 hp.date_of_birth AS dateOfBirth,
                 hcs.order_at AS orderAt,
-                scd_hro.id AS deptOrder,
-                scd_hro.name AS deptOrderName,
+                hro.dept_order AS deptOrder,
+                scd_dept_order.name AS deptOrderName,
+                hrs.dept_service AS deptService,
+                scd_dept_service.name AS deptServiceName,
                 hro.register_order_number AS registerOrderNumber,
                 hcs.sid,
                 ss.id AS serviceId,
@@ -81,15 +84,15 @@ interface LisTestResultRepository : JpaRepository<ServiceResultHeader, UUID> {
                 ss.name AS serviceName,
                 csrh.signed_at AS signedAt,
                 csrh.signed_by AS signedBy,
-                sesh.name AS signedName
+                sesh.full_name AS signedName
           FROM hms.register_service hrs
              LEFT JOIN  hms.service_result_header csrh ON csrh.register_order_id=hrs.register_order_id AND csrh.is_deleted=FALSE AND csrh.is_active=TRUE
              LEFT JOIN hms.specimen hcs ON hcs.register_order_id=csrh.register_order_id AND hcs.is_deleted=FALSE AND hcs.is_active=TRUE
              LEFT JOIN system.sys_service ss ON ss.id=hrs.service_id AND ss.is_deleted=FALSE AND ss.is_active=TRUE  
              LEFT JOIN system.sys_service_group ssg ON ssg.id=hrs.service_group_id AND ssg.is_deleted=FALSE AND ssg.is_active=TRUE
              LEFT JOIN hms.register_order hro ON hro.id=csrh.register_order_id AND hro.is_deleted=FALSE AND hro.is_active=TRUE
-             LEFT JOIN system.sys_category scd_csrh ON scd_csrh.id=csrh.dept_order AND scd_csrh.is_deleted=FALSE AND scd_csrh.is_active=TRUE
-             LEFT JOIN system.sys_category scd_hro ON scd_hro.id=hro.dept_order AND scd_hro.is_deleted=FALSE AND scd_hro.is_active=TRUE
+             LEFT JOIN system.sys_department scd_dept_order ON scd_dept_order.id=hro.dept_order AND scd_dept_order.is_deleted=FALSE AND scd_dept_order.is_active=TRUE
+             LEFT JOIN system.sys_department scd_dept_service ON scd_dept_service.id=hrs.dept_service AND scd_dept_service.is_deleted=FALSE AND scd_dept_service.is_active=TRUE
              LEFT JOIN system.sys_employee seo ON seo.id=hro.user_order AND seo.is_deleted=FALSE AND seo.is_active=TRUE
              LEFT JOIN system.sys_employee sec ON sec.id=hcs.collected_by AND sec.is_deleted=FALSE AND sec.is_active=TRUE
              LEFT JOIN system.sys_employee sesh ON sesh.id=csrh.signed_by AND sesh.is_deleted=FALSE AND sesh.is_active=TRUE
@@ -190,8 +193,9 @@ interface LisTestResultRepository : JpaRepository<ServiceResultHeader, UUID> {
             (coalesce(:#{#searchModel.registerCode},null) is null or lower(hrs.reg_num) like concat('%',lower(:#{#searchModel.registerCode}),'%') )
             AND (coalesce(:#{#searchModel.registerOrderNumber},null) is null or lower(hcsrh.register_order_number) like concat('%',lower(:#{#searchModel.registerOrderNumber}),'%') )
             AND (:#{#searchModel.serviceGroupCode.isEmpty()} OR ssg.code IN :#{#searchModel.serviceGroupCode} )
+            AND hcsrh.status=CAST(:resultHeaderStatus AS hms.cls_service_result_header_status)
             AND hcsrh.is_deleted = FALSE AND hcsrh.is_active = TRUE
     """, nativeQuery = true
     )
-    fun searchServiceResult(searchModel: OtherTestResultSearch, pageable: Pageable): Page<OtherResultSearchResponse>
+    fun searchServiceResult( resultHeaderStatus: String,searchModel: OtherTestResultSearch, pageable: Pageable): Page<OtherResultSearchResponse>
 }

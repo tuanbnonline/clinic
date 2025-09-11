@@ -192,7 +192,11 @@ class LisTestResultService(
             searchModel.serviceGroupCode = listOf(
                 ServiceGroupCode.XNTBH.code, ServiceGroupCode.XNGPB.code, ServiceGroupCode.XNVS.code
             )
-        return lisTestResultRepository.searchServiceResult(searchModel, pageable)
+        return lisTestResultRepository.searchServiceResult(
+            ClsServiceResultHeaderStatus.RECEIVED.name,
+            searchModel,
+            pageable
+        )
     }
 
     fun searchTestHistory(

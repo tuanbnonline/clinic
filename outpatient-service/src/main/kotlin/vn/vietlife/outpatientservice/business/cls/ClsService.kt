@@ -5,6 +5,8 @@ import org.springframework.context.ApplicationEventPublisher
 import org.springframework.context.event.EventListener
 import org.springframework.scheduling.annotation.Async
 import org.springframework.stereotype.Service
+import org.springframework.transaction.event.TransactionPhase
+import org.springframework.transaction.event.TransactionalEventListener
 import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.ServiceType
 import vn.vietlife.outpatientservice.business.event.ClsPrescribedService
@@ -24,7 +26,7 @@ class ClsService(
     val eventPublisher: ApplicationEventPublisher,
     val i18n: I18n
 ) {
-    @EventListener
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     @Async
     fun onClsServicePaymentCompleted(event: ClsServicePaymentCompletedEvent) {
         val registerServices = registerServiceService.findAllById(event.registerServiceIds)

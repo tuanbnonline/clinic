@@ -1,6 +1,8 @@
 package vn.vietlife.outpatientservice.business.cls
 
 import org.springframework.stereotype.Service
+import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderStatus
+import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderStatus.entries
 import vn.vietlife.outpatientservice.business.cls.entity.ServiceResultHeader
 import vn.vietlife.outpatientservice.business.lis.hematology_biochemistry_urinalysis.ResultHeaderPatientDTO
 import vn.vietlife.outpatientservice.business.register.service.SeqGenerateTableService
@@ -74,5 +76,9 @@ class ClsServiceResultHeaderService(
         return clsServiceResultHeaderRepository.findPatientDTOByRegisterOrderId(registerOrderId).orElseThrow {
             throw NotFoundException("registerOrder.notFound", "registerOrder.notFound")
         }
+    }
+
+    fun findServiceResultHeaderStatus(): Map<String, String> {
+        return ClsServiceResultHeaderStatus.entries.associate { it.name to it.value }
     }
 }
