@@ -5,18 +5,18 @@ import java.util.*
 interface ConclusionPrescriptionDetailProjection {
     fun getId(): UUID?
     fun getPrescriptionId(): UUID?
-    fun getPriceType(): Long?
+    fun getPriceType(): UUID?
     fun getPriceTypeName(): String?
     fun getItemId(): UUID?
     fun getItemCode(): String?
     fun getItemName(): String?
     fun getDosageFrequencyId(): UUID?
     fun getQtyPerDosage(): Int?
-    fun getUnitUse(): Long?
+    fun getUnitUse(): UUID?
     fun getUnitUseName(): String?
-    fun getUnitSell(): Long?
+    fun getUnitSell(): UUID?
     fun getDuringDay(): Int?
-    fun getTotalQty(): Int?
+    fun getTotalQty(): Long?
     fun getRouteId(): UUID?
     fun getGuideUseText(): String?
     fun getNote(): String?

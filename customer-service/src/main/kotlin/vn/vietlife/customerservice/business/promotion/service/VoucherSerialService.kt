@@ -41,14 +41,12 @@ class VoucherSerialService(
         return repository.search(search, pageable)
     }
 
-    fun update(request: VoucherSerialFeignRequest): VoucherSerial {
+    fun update(request: VoucherSerialFeignRequest): VoucherSerial? {
         val serial = requireNotNull(request.serial) { "serial không tồn tại" }
-        val voucherSerial = voucherSerialRepository.findBySerial(serial)
+        val voucherSerial = voucherSerialRepository.findBySerial(serial) ?: return null
 
         modelMapper.map(request, voucherSerial)
-        voucherSerialRepository.save(voucherSerial)
-
-        return voucherSerial
+        return voucherSerialRepository.save(voucherSerial)
     }
 
     fun createByVoucherPublish(voucherPublish: VoucherPublish, voucher: Voucher): MutableList<VoucherSerial> {
@@ -84,12 +82,12 @@ class VoucherSerialService(
 
     fun getAndUpdate(serial: String?, patientId: UUID?, registerId: UUID?): Long {
         if (serial == null) return 0
-        val voucherSerial = voucherSerialRepository.findBySerial(serial)
+        val voucherSerial = voucherSerialRepository.findBySerial(serial) ?: return 0
+
         voucherSerial.used = true
         voucherSerial.customerId = patientId
         voucherSerial.refDoc = registerId
         voucherSerialRepository.save(voucherSerial)
-
         return 1
     }
 

@@ -17,7 +17,7 @@ spring:
 eureka:
   client:
     serviceUrl:
-      defaultZone: http://localhost:7761/eureka
+      defaultZone: http://localhost:8761/eureka
 
 minio:
   endpoint: http://172.16.0.89:9000

@@ -24,5 +24,6 @@ data class RegisterServiceResponseDTO(
     val discountDetailId: UUID? = null,
     val comboId: UUID? = null,
     val sId: UUID? = null,
+    val priceId: UUID? = null,
 ) {
 }

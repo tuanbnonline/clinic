@@ -14,12 +14,12 @@ import java.util.*
 
 
 @Service
-class LisSpecimenService(
-    private val labSpecimenRepository: LabSpecimenRepository,
+class LabSpecimenService(
+    private val specimenRepository: LabSpecimenRepository,
     private val seqGenerateTableService: SeqGenerateTableService
 ) {
     fun saveAll(entities: List<Specimen>): List<Specimen> {
-        return labSpecimenRepository.saveAll(entities)
+        return specimenRepository.saveAll(entities)
     }
 
     fun getNextSid(): String {
@@ -31,18 +31,18 @@ class LisSpecimenService(
     }
 
     fun waitingTestSearch(searchModel: WaitingTestSearch, pageable: Pageable) =
-        labSpecimenRepository.searchWaitingTest(searchModel, pageable)
+        specimenRepository.searchWaitingTest(searchModel, pageable)
 
     fun findSpecimenReceptionBySid(sid: String): SpecimenReceptionResponse =
-        labSpecimenRepository.findSpecimenReception(sid)
+        specimenRepository.findSpecimenReception(sid)
             .orElseThrow { SpecimenNotFoundException("sid.notFound", "sid not found") }
 
-    fun findBySid(sid: String) =
-        labSpecimenRepository.findBySid(sid)
+    fun findBySid(sid: String): Specimen =
+        specimenRepository.findBySid(sid).orElseThrow { NotFoundException("sid.notFound", "sid.notFound") }
 
-    fun findSpecimenReception(sid: String) = labSpecimenRepository.findSpecimenReception(sid)
+    fun findSpecimenReception(sid: String) = specimenRepository.findSpecimenReception(sid)
     fun findByRegisterOrderId(registerOrderId: UUID): Specimen? =
-        labSpecimenRepository.findByRegisterOrderId(registerOrderId)
+        specimenRepository.findByRegisterOrderId(registerOrderId)
             .orElseThrow { NotFoundException("registerOrderId.notFound", "registerOrderId not found") }
 
 

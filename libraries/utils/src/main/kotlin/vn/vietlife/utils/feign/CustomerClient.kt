@@ -48,14 +48,10 @@ interface CustomerClient {
 
 
     @PutMapping("/api/v1/voucher-serials/get-and-update")
-    fun getAndUpdateVoucherSerial(
-        @RequestParam serial: String?,
-        @RequestParam patientId: UUID?,
-        @RequestParam registerId: UUID?,
-    ): ResponseEntity<BaseResponse>
+    fun getAndUpdateVoucherSerial(@RequestParam serial: String?, @RequestParam patientId: UUID?, @RequestParam registerId: UUID? ): FeignResponse<Long>
 
     @GetMapping("/api/v1/membership-card-serials/check-not-exists")
-    fun getMembershipSerial(@RequestParam serial: String?): ResponseEntity<BaseResponse>
+    fun getMembershipSerial(@RequestParam serial: String?): FeignResponse<Long>
 
 
     @GetMapping("/api/v1/price-policies")
