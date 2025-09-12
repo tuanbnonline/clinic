@@ -114,6 +114,7 @@ class FeeService(
                     vatEmp = null
                     registerTypeId = register?.registerType
                     feeRefDocument = null
+                    contractId = request.feeModel?.serviceComboCustomerId
                     customerCardId = discount?.takeIf { it.discountReasonCode == MEMBERCARD }?.discountRef
                     voucherId = discount?.takeIf { it.discountReasonCode == VOUCHER }?.discountRef
                     feeDiscountId = request.feeModel?.discountId
@@ -260,8 +261,8 @@ class FeeService(
         }
     }
 
-    fun getLstFee(registerId: UUID): List<FeeResponse> {
-        return feeRepository.findByRegisterId(registerId)
+    fun getLstFeeByRegisterIdOrComboId(registerId: UUID?, serviceComboCustomerId: UUID?): List<FeeResponse> {
+        return feeRepository.findAllByRegisterIdOrComboId(registerId, serviceComboCustomerId)
     }
 
     fun searchTransactionHistory(
@@ -376,6 +377,7 @@ class FeeService(
                     vatEmp = null
                     registerTypeId = null
                     feeRefDocument = null
+                    contractId = serviceComboCustomerId
                     customerCardId = null
                     voucherId = null
                     feeDiscountId = null

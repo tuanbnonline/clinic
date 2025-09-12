@@ -10,7 +10,7 @@ class FeeCancelDetailService(
     private val feeCancelDetailRepository: FeeCancelDetailRepository
 ) {
 
-    fun getLstFeeCancelDetail(patientId: UUID, registerId: UUID?): List<HmsFeeCancelDetail> {
-        return feeCancelDetailRepository.getLstFeeCancelDetail(patientId, registerId)
+    fun getLstFeeCancelDetail(patientId: UUID, registerId: UUID?, serviceComboCustomerId: UUID?): List<HmsFeeCancelDetail> {
+        return feeCancelDetailRepository.getLstFeeCancelDetail(patientId, registerId, serviceComboCustomerId)
     }
 }
