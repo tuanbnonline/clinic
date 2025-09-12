@@ -41,9 +41,9 @@ class FeeController(
         return BaseResponse(feeService.saveFeeByCombo(request))
     }
 
-    @GetMapping("/{registerId}")
-    fun getLstFeeByRegisterId(@PathVariable registerId: UUID): BaseResponse {
-        return BaseResponse(feeService.getLstFee(registerId))
+    @GetMapping("")
+    fun getLstFeeByRegisterIdOrComboId(@RequestParam registerId: UUID?,@RequestParam serviceComboCustomerId: UUID? ): BaseResponse {
+        return BaseResponse(feeService.getLstFeeByRegisterIdOrComboId(registerId, serviceComboCustomerId))
     }
 
     @GetMapping("transaction-history")

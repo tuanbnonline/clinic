@@ -3,6 +3,7 @@ package vn.vietlife.paymentservice.business.payment.repository
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
+import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.paymentservice.business.payment.dto.response.FeeDetailResponse
 import vn.vietlife.paymentservice.business.payment.entity.HmsFeeDetail
 import java.util.*
@@ -14,17 +15,19 @@ interface FeeDetailRepository : JpaRepository<HmsFeeDetail, UUID> {
         """
 SELECT hfd.id                   AS feeDetailId,
        hfd.fee_id               AS feeId,
-       sc.name                  AS serviceName,
-       sc.id                    AS serviceId,
-       hrs.price * hrs.quantity AS intoMoney
+       ss.name                  AS serviceName,
+       ss.id                    AS serviceId,
+       hrs.price * hrs.quantity AS intoMoney,
+       hfd.fee_item_id          AS feeItemId
 FROM hms.fee_detail hfd
 
 LEFT JOIN hms.register_service hrs ON hfd.fee_item_id = hrs.id
-LEFT JOIN system.sys_category sc ON hrs.service_id = sc.id
+LEFT JOIN system.sys_service ss ON hrs.service_id = ss.id
 WHERE hfd.is_deleted = FALSE
   AND hfd.is_active = TRUE
-  AND hfd.fee_id = :feeId;
+  AND hfd.fee_id = :feeId
+  AND (:status IS NULL OR hrs.status = :status)
     """, nativeQuery = true
     )
-    fun findByFeeId(feeId: UUID): List<FeeDetailResponse>
+    fun findByFeeId(feeId: UUID, status: RegisterServiceStatus?): List<FeeDetailResponse>
 }

@@ -50,6 +50,7 @@ class Fee(
     var vatEmp: UUID? = null,
     var registerTypeId: UUID? = null,
     var feeRefDocument: String? = null,
+    var contractId: UUID? = null,
     var customerCardId: UUID? = null,
     var voucherId: UUID? = null,
     var feeDiscountId: UUID? = null,
