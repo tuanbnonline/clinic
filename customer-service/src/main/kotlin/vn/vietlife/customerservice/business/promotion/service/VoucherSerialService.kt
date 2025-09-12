@@ -80,15 +80,15 @@ class VoucherSerialService(
         }
     }
 
-    fun getAndUpdate(serial: String?, patientId: UUID?, registerId: UUID?): Long {
-        if (serial == null) return 0
-        val voucherSerial = voucherSerialRepository.findBySerial(serial) ?: return 0
+    fun getAndUpdate(serial: String?, patientId: UUID?, registerId: UUID?): UUID? {
+        if (serial == null) return null
+        val voucherSerial = voucherSerialRepository.findBySerialAndUsedFalse(serial) ?: return null
 
         voucherSerial.used = true
         voucherSerial.customerId = patientId
         voucherSerial.refDoc = registerId
         voucherSerialRepository.save(voucherSerial)
-        return 1
+        return voucherSerial.id
     }
 
 }

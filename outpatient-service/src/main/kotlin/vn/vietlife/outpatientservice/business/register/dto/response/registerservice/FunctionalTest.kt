@@ -9,10 +9,13 @@ interface RegisterServiceFunctionalTestResponse {
     val registerOrderNumber: String?
     val registerCode: String?
     val patientName: String?
-    val gender: Long?
+    val gender: String?
     val dateOfBirth: LocalDate?
-    val departmentOrder: String?
+    val deptOrder: String?
     val createdAt: LocalDateTime?
     val groupService: String?
+    val serviceName: String?
+    val requestType: String?
+    val deptService: String?
 
 }

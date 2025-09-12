@@ -74,32 +74,38 @@ class RegisterPolicyService(
 
     @Transactional
     fun create(request: RegisterPolicyModel): Long {
-         try {
+        return try {
             val register = registerRepository.findById(request.registerId).get()
-            val result: Any = when (request.typePolicy) {
-                TypePolicy.VOUCHER -> customerClient.getAndUpdateVoucherSerial(
-                    request.refValue,
-                    request.patientId,
-                    request.registerId
-                ).data as Long
 
-                TypePolicy.MEMBERSHIP_CARD -> customerClient.getMembershipSerial(
-                    request.refValue
-                ).data as Long
+            val (result, refId) = when (request.typePolicy) {
+                TypePolicy.VOUCHER -> {
+                    val rs = customerClient.getAndUpdateVoucherSerial(
+                        request.refValue,
+                        request.patientId,
+                        request.registerId
+                    ).data
+                    if (rs != null) 1L to rs else 0L to null
+                }
 
-                else -> 1L
+                TypePolicy.MEMBERSHIP_CARD -> {
+                    val rs = customerClient.getMembershipSerial(request.refValue).data
+                    if (rs != null) 1L to rs else 0L to null
+                }
+
+                else -> 1L to null
             }
             if (result == 0L) return 0L
             val registerPolicy = RegisterPolicyEntity().apply {
                 modelMapper.map(request, this)
                 siteId = requestUtils.getSiteId()
-                register.registerDate.also { registerDate = it?.toLocalDate() }
+                this.refId = refId
+                register.registerDate?.toLocalDate()?.also { registerDate = it }
             }
             repository.save(registerPolicy)
-             return 1L
+            1L
         } catch (e: Exception) {
             logger.error("Error in create register policy: ${e.message}", e)
-            return 0L
+            0L
         }
     }
 
