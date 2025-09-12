@@ -123,7 +123,7 @@ class RegisterService(
             personalDocType = dto.additionalInfo?.idDocType
             //Ktra docType
             setPersonalDocType(this, dto)
-            relativeId = patientRelative?.id
+            relativeId = dto.relativeInfo?.relation
 
             registerRepository.save(this)
         }
@@ -207,7 +207,7 @@ class RegisterService(
             priorityType = dto.registerInfo?.priorityType
 
             setPersonalDocType(this, dto)
-            relativeId = patientRelative?.id
+            relativeId = dto.relativeInfo?.relation
 
             isExam = dto.registerInfo?.isExam
             registerEmpId = requestUtils.getUserId()?.let { jpaUtils.getEmployeeByUserId(it)?.id }
