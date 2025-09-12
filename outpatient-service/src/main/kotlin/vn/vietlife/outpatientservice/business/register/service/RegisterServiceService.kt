@@ -12,9 +12,9 @@ import org.springframework.data.domain.Pageable
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import vn.vietlife.core.config.I18n
-import vn.vietlife.core.constant.ServiceType
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
-import vn.vietlife.outpatientservice.business.event.*
+import vn.vietlife.outpatientservice.business.event.ClsServicePaymentCompletedEvent
+import vn.vietlife.outpatientservice.business.event.RegisterServiceExecutedEvent
 import vn.vietlife.outpatientservice.business.examination.service.ExamService
 import vn.vietlife.outpatientservice.business.register.constants.FeeStatus
 import vn.vietlife.outpatientservice.business.register.dto.request.PrescribedService
@@ -112,7 +112,7 @@ class RegisterServiceService(
         val isCombo = registerRequest.registerPoliciesInfo?.combos?.isNotEmpty() ?: false
 
         val areaIdFeign = registerRequest.registerServiceInfo?.deptService?.let { deptId ->
-            adminClient.getByCategoryNameAndId<LinkedHashMap<String, Any>>(
+            adminClient.getByTableNameAndId<LinkedHashMap<String, Any>>(
                 "DEPARTMENT",
                 deptId
             ).run {

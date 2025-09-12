@@ -162,4 +162,6 @@ interface ServiceRepository : ICategoryHasCodeRepository<Service> {
 
     fun findAllByIdIn(ids: List<UUID>): List<Service>
 
+
+    fun findByIsActiveTrueAndIsDeletedFalse(): List<Service>
 }

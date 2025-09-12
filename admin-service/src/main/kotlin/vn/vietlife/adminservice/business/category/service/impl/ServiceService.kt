@@ -74,4 +74,8 @@ class ServiceService(
     fun search(searchModel: LisServiceSearchRequest, pageable: Pageable): Page<ServiceDTO> {
         return repository.search(searchModel, pageable)
     }
+
+    fun getAllService(): List<ServiceEntity> {
+        return repository.findByIsActiveTrueAndIsDeletedFalse()
+    }
 }

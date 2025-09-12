@@ -12,6 +12,7 @@ import vn.vietlife.outpatientservice.business.register.dto.response.IOutpatientV
 import vn.vietlife.outpatientservice.business.register.dto.response.RegisterCategoryResponse
 import vn.vietlife.outpatientservice.business.register.dto.response.RegisterProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.RegisterVitalSignResponse
+import vn.vietlife.outpatientservice.business.register.dto.response.projection.RegisterEntityProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.RegisterHistoryProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.RegisterStandaloneServiceProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.SummaryPatientProjection
@@ -68,11 +69,11 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
         and (coalesce(:#{#searchModel.registerDateToDate},null) is null or date(r.register_date) <= :#{#searchModel.registerDateToDate} )
         and (coalesce(:#{#searchModel.statusId},null) is null or r.status = :#{#searchModel.statusId} )
         and (coalesce(:#{#searchModel.registerEmpId},null) is null or r.register_emp_id = :#{#searchModel.registerEmpId} )
+        and (coalesce(:siteId,null) is null or r.site_id = :siteId )
         and r.is_deleted = false
         and r.is_active = true
         and p.is_deleted = false
         and p.is_active = true
-        ORDER BY r.created_at DESC
     """,
         countQuery = """
         select count(1)
@@ -92,6 +93,7 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
         and (coalesce(:#{#searchModel.registerDateToDate},null) is null or r.register_date <= :#{#searchModel.registerDateToDate} )
         and (coalesce(:#{#searchModel.statusId},null) is null or r.status = :#{#searchModel.statusId} )
         and (coalesce(:#{#searchModel.registerEmpId},null) is null or r.register_emp_id = :#{#searchModel.registerEmpId} )
+        and (coalesce(:siteId,null) is null or r.site_id = :siteId )
         and r.is_deleted = false
         and r.is_active = true
         and p.is_deleted = false
@@ -103,6 +105,7 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
         pageable: Pageable,
         examDocType: ExaminationDocType = ExaminationDocType.PRIMARY,
         feeStatus: FeeStatus = FeeStatus.PAID,
+        siteId: UUID? = null,
     ): Page<RegisterProjection>
 
     fun findByCodeLikeIgnoreCaseAndIsDeletedFalseAndIsActiveTrue(code: String): List<RegisterCategoryResponse>
@@ -307,4 +310,15 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
     """, nativeQuery = true
     )
     fun getSummaryByPatientId(patientId: UUID): SummaryPatientProjection
+
+
+    @Query(
+        """
+        select r.*,docType.code as docTypeCode
+        from hms.register r
+            left join system.sys_category docType on r.personal_doc_type = docType.id and docType.is_deleted = false and docType.is_active = true
+      where r.id = :id
+    """, nativeQuery = true
+    )
+    fun findByIdWithDocTypeCode(id: UUID): RegisterEntityProjection
 }
