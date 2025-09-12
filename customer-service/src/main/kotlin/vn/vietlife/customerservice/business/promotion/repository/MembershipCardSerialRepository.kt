@@ -30,6 +30,7 @@ interface MembershipCardSerialRepository : JpaRepository<MembershipSerial, UUID>
         where (coalesce(:#{#search.membershipId},null) is null or ms.membership_id = :#{#search.membershipId})
         and (coalesce(:#{#search.serial},null) is null or lower(ms.serial) like concat('%', lower(:#{#search.serial}),'%') )
         and (coalesce(:#{#search.customerId},null) is null or ms.customer_id = :#{#search.customerId} )
+        and (coalesce(:#{#search.membershipSerialId},null) is null or ms.id = :#{#search.membershipSerialId} )
     """, nativeQuery = true
     )
     fun search(search: SearchCardSerialRequest, pageable: Pageable): Page<MembershipSerialProjection>

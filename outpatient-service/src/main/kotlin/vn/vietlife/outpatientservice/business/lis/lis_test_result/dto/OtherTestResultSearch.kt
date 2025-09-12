@@ -12,7 +12,7 @@ class OtherTestResultSearch(
 interface OtherResultSearchResponse {
     val serviceId: UUID?
     var serviceName: String?
-    val pid: Long?
+    val pid: String?
     var patientName: String?
     val serviceGroupId: UUID?
     var serviceGroupCode: String?

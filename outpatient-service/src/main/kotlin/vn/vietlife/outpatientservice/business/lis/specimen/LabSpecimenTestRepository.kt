@@ -41,6 +41,6 @@ interface LabSpecimenTestRepository : JpaRepository<SpecimenTest, UUID> {
     """, nativeQuery = true
     )
     fun findAllByRegisterOrderId(registerOrderId: UUID): List<ServiceParameterTestResultProjection>
-    fun findAllBySid(sid: String?): List<SpecimenTest>
+    fun findAllBySid(sid: String): List<SpecimenTest>
 
 }

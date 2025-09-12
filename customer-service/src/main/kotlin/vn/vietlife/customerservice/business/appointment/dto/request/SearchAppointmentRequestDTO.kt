@@ -5,12 +5,13 @@ import java.time.LocalDate
 import java.util.*
 
 data class SearchAppointmentRequestDTO(
-    val resourceId: UUID? = null,
-    val empService: UUID? = null,
-    val empReceivedId: UUID? = null,
-    val status: AppointmentStatus? = null,
-    val customerName: String? = null,
-    val customerPhone: String? = null,
-    val timeAppointmentFrom: LocalDate? = null,
-    val timeAppointmentTo: LocalDate? = null,
+    var resourceId: UUID? = null,
+    var empService: UUID? = null,
+    var empReceivedId: UUID? = null,
+    var status: AppointmentStatus? = null,
+    var customerName: String? = null,
+    var customerPhone: String? = null,
+    var timeAppointmentFrom: LocalDate? = null,
+    var timeAppointmentTo: LocalDate? = null,
+    var siteId: UUID? = null,
 )

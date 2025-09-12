@@ -30,7 +30,7 @@ class JpaUtils(
     fun getEmployeeByUserId(userId: UUID): EmpJpaResponse? {
         val sql =
             """
-                select e.id,e.full_name,e.code
+                select e.id,e.full_name,e.code,e.department_id
                 from system.sys_employee e 
                     join system.sys_user u on e.id = u.employee_id
                 where u.id = :userId and e.is_deleted = false and e.is_active = true
@@ -40,7 +40,12 @@ class JpaUtils(
         query.setParameter("userId", userId)
         val result = query.resultList.firstOrNull() ?: return null
         val row = result as Array<*>
-        return EmpJpaResponse(id = row[0] as UUID?, name = row[1] as String?, code = row[2] as String?)
+        return EmpJpaResponse(
+            id = row[0] as UUID?,
+            name = row[1] as String?,
+            code = row[2] as String?,
+            departmentId = row[3] as UUID?
+        )
     }
 
 

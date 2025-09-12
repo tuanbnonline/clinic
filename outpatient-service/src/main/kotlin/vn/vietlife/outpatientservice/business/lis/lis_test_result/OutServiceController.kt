@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
-import vn.vietlife.outpatientservice.business.lis.specimen.LisSpecimenService
+import vn.vietlife.outpatientservice.business.lis.specimen.LabSpecimenService
 import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.OutServiceSearch
 import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.ReportedOutService
 import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.SendOutService
@@ -20,7 +20,7 @@ import vn.vietlife.utils.payload.BaseResponse
 @RestController
 @RequestMapping("/api/v1/lis-test-result")
 class OutServiceController(
-    private val lisTestResultService: LisTestResultService, private val lisSpecimenService: LisSpecimenService
+    private val lisTestResultService: LisTestResultService, private val lisSpecimenService: LabSpecimenService
 ) {
     @InitBinder
     fun initBinder(binder: WebDataBinder) {

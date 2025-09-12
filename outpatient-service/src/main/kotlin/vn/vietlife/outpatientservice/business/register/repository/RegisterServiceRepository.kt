@@ -10,8 +10,10 @@ import vn.vietlife.outpatientservice.business.examination.dto.response.projectio
 import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.PrescribedServiceReceptionResponse
 import vn.vietlife.outpatientservice.business.register.constants.FeeStatus
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceCoordinationRequest
+import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceFunctionalTestRequest
 import vn.vietlife.outpatientservice.business.register.dto.response.PatientWaitingServiceProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.RegisterServiceCoordination
+import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.RegisterServiceFunctionalTestResponse
 import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.RegisterServiceStatistics
 import vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEntity
 import java.time.LocalDate
@@ -21,6 +23,7 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
     @Query(
         """
             SELECT rs.id                       AS registerServiceId,
+                   rs.register_order_id        AS registerOrderId,
                    s.id                        AS serviceId,
                    s.code                      AS serviceCode,
                    s.name                      AS serviceName,
@@ -69,12 +72,15 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
               AND rs.is_deleted = false
     """, nativeQuery = true
     )
-    fun findByRegisterId(registerId: UUID): List<PrescribedServiceProjection>
+    fun findAllPrescribedServiceByRegisterId(registerId: UUID): List<PrescribedServiceProjection>
+
 
     fun findAllByRegisterIdAndIsDeletedFalseAndIsActiveTrue(registerId: UUID): List<RegisterServiceEntity>
 
-    fun findByRegisterIdAndExamIdAndIsDeletedFalse(registerId: UUID, examId: UUID): List<RegisterServiceEntity>
-    fun findByRegisterIdAndIsDeletedFalse(registerId: UUID): List<RegisterServiceEntity>
+    fun findByRegisterIdAndExamIdAndIsDeletedFalseAndIsActiveTrue(
+        registerId: UUID,
+        examId: UUID?
+    ): List<RegisterServiceEntity>
 
     fun findFirstByRegisterIdOrderByCreatedAtDesc(registerId: UUID): RegisterServiceEntity?
 
@@ -83,15 +89,14 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
         select sd.name                                         as deptName,
                ssd.dept_id                                     as deptId,
                sum(case when hrs.status = :pendingExecutionStatus 
-                    and (date(hrs.created_at) = :localDateNow)
+                    and (date(hrs.created_at) = :localDateNow
+                    and hrs.is_deleted = false and hrs.is_active = true
+                    )
                     then 1 else 0 end
                     ) as waitingPatient,
-               sum(case when hrs.status in (
-                                   :pendingExecutionStatus ,
-                                    :pendingPaymentStatus ,
-                                     :cancelledStatus 
-                                     ) 
-                     and (date(hrs.created_at) = :localDateNow)
+               sum(case when (date(hrs.created_at) = :localDateNow
+                            and hrs.is_deleted = false and hrs.is_active = true
+                        )
                     then 1 else 0 end)        as totalPatient
         from system.sys_service_dept ssd
                  left join hms.register_service hrs
@@ -143,6 +148,7 @@ FROM hms.register_service rs
          LEFT JOIN system.sys_category gender ON p.gender = gender.id AND gender.is_deleted = FALSE AND gender.is_active = TRUE
 WHERE rs.is_active = TRUE
   AND rs.is_deleted = FALSE
+  AND (coalesce(:#{#request.status}, null) IS NULL OR rs.status = :#{#request.status})
   AND (rs.fee_status IS NULL OR rs.fee_status = 0)
   AND r.is_active = TRUE
   AND r.is_deleted = FALSE
@@ -210,14 +216,16 @@ GROUP BY departmentName, departmentId
         FROM hms.register_service hrs
         LEFT JOIN hms.register_order hro ON hro.id=hrs.register_order_id AND hro.is_deleted = FALSE AND hro.is_active = TRUE
         JOIN system.sys_service ss ON ss.id=hrs.service_id AND ss.is_deleted = FALSE AND ss.is_active = TRUE 
-		JOIN system.sys_service_group ssg ON ssg.id=ss.service_group_id AND ssg.is_deleted = FALSE AND ssg.is_active = TRUE AND ssg.code IN :serviceGroupCodes
+		JOIN system.sys_service_group ssg ON ssg.id=ss.service_group_id AND ssg.is_deleted = FALSE AND ssg.is_active = TRUE
+        JOIN system.sys_category sc_service_group_type ON sc_service_group_type.id=ssg.type_id AND sc_service_group_type.is_deleted = FALSE 
+		AND sc_service_group_type.is_active = TRUE AND sc_service_group_type.code=:serviceGroupTypeCode
 		LEFT JOIN hms.specimen hcp ON hcp.register_order_id=hro.id AND hcp.is_deleted = FALSE AND hcp.is_active = TRUE
 		WHERE hcp.sid=:sid AND hrs.is_deleted = FALSE AND hrs.is_active = TRUE
     """, nativeQuery = true
     )
     fun findAllPrescribedServiceReception(
         sid: String,
-        serviceGroupCodes: List<String>,
+        serviceGroupTypeCode: String,
         pageable: Pageable,
     ): Page<PrescribedServiceReceptionResponse>
 
@@ -234,5 +242,86 @@ GROUP BY departmentName, departmentId
         nativeQuery = true
     )
     fun findByIdsAndServiceTypeId(ids: List<UUID>): List<RegisterServiceEntity>
+    fun findFirstByRegisterIdAndServiceId(registerId: UUID, serviceId: UUID): Optional<RegisterServiceEntity>
+    fun findAllByExamId(examId: UUID): List<RegisterServiceEntity>
+
+    @Modifying
+    @Query(
+        """
+        UPDATE RegisterServiceEntity SET isDeleted = TRUE
+        WHERE id = :id
+    """
+    )
+    fun softDeleteAllById(id: UUID?)
+    fun countAllByRegisterOrderId(registerOrderId: UUID): Long
+    @Query(
+        """
+       SELECT rs.id                    AS registerServiceId,
+       rs.register_order_number AS registerOrderNumber,
+       r.code                   AS registerCode,
+       p.full_name              AS patientName,
+       gender.name              AS gender,
+       p.date_of_birth          AS dateOfBirth,
+       dept_order.name          AS deptOrder,
+       rs.created_at            AS createdAt,
+       g.name                   AS groupService,
+       s.name                   AS serviceName,
+       request_type.name        AS requestType,
+       dept_service.name        AS deptService
+       
+
+FROM hms.register_service rs
+         LEFT JOIN hms.register r ON r.id = rs.register_id
+         LEFT JOIN hms.patient p ON rs.patient_id = p.id
+         LEFT JOIN system.sys_service s ON rs.service_id = s.id
+         LEFT JOIN system.sys_service_group g ON rs.service_group_id = g.id
+         LEFT JOIN system.sys_category sc ON rs.service_type_id = sc.id
+         LEFT JOIN system.sys_category request_type ON r.request_type = request_type.id
+         LEFT JOIN system.sys_category gender
+                   ON p.gender = gender.id AND gender.is_deleted = FALSE AND gender.is_active = TRUE
+         LEFT JOIN system.sys_department dept_order ON rs.dept_order = dept_order.id
+         LEFT JOIN system.sys_department dept_service ON rs.dept_service = dept_service.id
+WHERE rs.is_active = TRUE
+  AND rs.is_deleted = FALSE
+  AND r.is_active = TRUE
+  AND r.is_deleted = FALSE
+  AND p.is_active = TRUE
+  AND p.is_deleted = FALSE
+  AND rs.fee_status = :#{#request.feeStatus}
+  AND rs.status = :#{#request.status}
+  AND sc.code = :#{#serviceTypeCode}
+  AND (coalesce(:#{#request.registerCode}, null) IS NULL OR LOWER(r.code) like CONCAT('%',LOWER(:#{#request.registerCode}),'%'))
+  AND (coalesce(:#{#request.registerOrderNumber}, null) IS NULL OR LOWER(rs.register_order_number) like CONCAT('%',LOWER(:#{#request.registerOrderNumber}),'%'))
+  AND (coalesce(:#{#request.patientName}, null) IS NULL OR LOWER(p.full_name) like CONCAT('%',LOWER(:#{#request.patientName}),'%'))
+  AND (coalesce(:#{#request.deptOrder}, null) IS NULL OR rs.dept_order = :#{#request.deptOrder})
+    AND (
+            coalesce(:#{#request.fromDateOfBirth}, null) IS NULL
+            OR p.date_of_birth >= TO_TIMESTAMP(:#{#request.fromDateOfBirth}, 'YYYY-MM-DD')  
+            )
+  AND (
+            coalesce(:#{#request.toDateOfBirth}, null) IS NULL
+            OR p.date_of_birth < TO_TIMESTAMP(:#{#request.toDateOfBirth}, 'YYYY-MM-DD') + interval '1 day'
+            )
+    AND (
+            coalesce(:#{#request.fromDateOrder}, null) IS NULL
+            OR rs.created_at >= TO_TIMESTAMP(:#{#request.fromDateOrder}, 'YYYY-MM-DD')  
+            )
+  AND (
+            coalesce(:#{#request.toDateOrder}, null) IS NULL
+            OR rs.created_at < TO_TIMESTAMP(:#{#request.toDateOrder}, 'YYYY-MM-DD') + interval '1 day'
+            )
+  AND (coalesce(:#{#request.requestType}, null) IS NULL OR r.request_type = :#{#request.requestType})
+  AND (coalesce(:#{#request.deptService}, null) IS NULL OR rs.dept_service = :#{#request.deptService})
+  AND (coalesce(:#{#request.serviceGroupId}, null) IS NULL OR rs.service_group_id = :#{#request.serviceGroupId})
+
+ORDER BY rs.created_at DESC
+
+    """, nativeQuery = true
+    )
+    fun findAllRSFunctionalTest(
+        serviceTypeCode: String?,
+        request: RegisterServiceFunctionalTestRequest,
+        pageable: Pageable,
+    ): Page<RegisterServiceFunctionalTestResponse>
 
 }

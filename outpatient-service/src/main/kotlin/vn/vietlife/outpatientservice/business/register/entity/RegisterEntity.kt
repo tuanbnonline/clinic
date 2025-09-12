@@ -3,19 +3,23 @@ package vn.vietlife.outpatientservice.business.register.entity
 import jakarta.persistence.*
 import vn.vietlife.outpatientservice.business.register.constants.ExaminationStatus
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
+import vn.vietlife.outpatientservice.business.register.dto.response.projection.RegisterEntityProjection
 import vn.vietlife.utils.audit.BaseEntity
+import vn.vietlife.utils.audit.HasSiteIdEntity
+import vn.vietlife.utils.audit.HasSiteIdEntityListener
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.*
 
 @Entity
 @Table(name = "register")
+@EntityListeners(HasSiteIdEntityListener::class)
 class RegisterEntity(
 
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     var id: UUID? = null,
-    var siteId: UUID? = null,
+    override var siteId: UUID? = null,
     var index: Long? = null,
     var code: String? = null,
     var patientId: UUID? = null,
@@ -51,12 +55,21 @@ class RegisterEntity(
     var priorityType: UUID? = null,
     var isAppointment: Boolean? = null,
     var appointmentId: UUID? = null,
-    var status: ExaminationStatus = ExaminationStatus.NEW,
+    var status: ExaminationStatus? = ExaminationStatus.NEW,
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,
     var registerEmpId: UUID? = null,
 //    var statusId: UUID? = null,
-) : BaseEntity() {
+    var personalDocType: UUID? = null,
+    var personalDocNumber: String? = null,
+    var personalDocDateStart: LocalDate? = null,
+    var personalDocDateEnd: LocalDate? = null,
+    var personalDocIssuedBy: String? = null,
+    var relativeId: UUID? = null,
+
+    ) : BaseEntity(), HasSiteIdEntity {
+
+
     constructor(request: RegisterRequest) : this(
 
         registerType = request.registerInfo?.registerType,
@@ -76,7 +89,56 @@ class RegisterEntity(
         priorityType = request.registerInfo?.priorityType,
 
         isExam = request.registerInfo?.isExam
-
-
     )
+
+    constructor(projection: RegisterEntityProjection) : this(
+        id = projection.getId(),
+        siteId = projection.getSiteId(),
+        index = projection.getIndex(),
+        code = projection.getCode(),
+        patientId = projection.getPatientId(),
+        age = projection.getAge(),
+        monthOld = projection.getMonthOld(),
+        addressId = projection.getAddressId(),
+        addressDetail = projection.getAddressDetail(),
+        fullAddress = projection.getFullAddress(),
+        registerType = projection.getRegisterType(),
+        customerType = projection.getCustomerType(),
+        groupPatient = projection.getGroupPatient(),
+        registerDate = projection.getRegisterDate(),
+        requestType = projection.getRequestType(),
+        resourceVisit = projection.getResourceVisit(),
+        resourceUser = projection.getResourceUser(),
+        isInsurance = projection.getIsInsurance(),
+        insId = projection.getInsId(),
+        insNum = projection.getInsNum(),
+        insGuarantee = projection.getInsGuarantee(),
+        insNote = projection.getInsNote(),
+        vnInsNum = projection.getVnInsNum(),
+        vnInsReg = projection.getVnInsReg(),
+        vnInsCode = projection.getVnInsCode(),
+        vnInsFrom = projection.getVnInsFrom(),
+        vnInsTo = projection.getVnInsTo(),
+        vnInsYear5 = projection.getVnInsYear5(),
+        vnInsAddress = projection.getVnInsAddress(),
+        reason = projection.getReason(),
+        noFees = projection.getNoFees(),
+        isExam = projection.getIsExam(),
+        prioritize = projection.getPrioritize(),
+        registerNote = projection.getRegisterNote(),
+        priorityType = projection.getPriorityType(),
+        isAppointment = projection.getIsAppointment(),
+        appointmentId = projection.getAppointmentId(),
+        status = projection.getStatus()?.let { ExaminationStatus.entries[it.toInt()] },
+        isActive = projection.getIsActive(),
+        isDeleted = projection.getIsDeleted(),
+        registerEmpId = projection.getRegisterEmpId(),
+        personalDocType = projection.getPersonalDocType(),
+        personalDocNumber = projection.getPersonalDocNumber(),
+        personalDocDateStart = projection.getPersonalDocDateStart(),
+        personalDocDateEnd = projection.getPersonalDocDateEnd(),
+        personalDocIssuedBy = projection.getPersonalDocIssuedBy(),
+        relativeId = projection.getRelativeId(),
+    )
+
 }

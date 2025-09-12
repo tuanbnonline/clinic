@@ -38,7 +38,8 @@ interface FeeRepository : JpaRepository<Fee, UUID> {
        hr.code                            AS registerCode,
        hr.register_type                   AS registerType,
        hrs.combo_id                       AS comboId,
-       hrs.service_id                     AS sId
+       hrs.service_id                     AS sId,
+       hrs.type_price_id                  AS typePriceId
 
 FROM hms.register_service hrs
          JOIN hms.register hr ON hrs.register_id = hr.id
@@ -48,14 +49,17 @@ FROM hms.register_service hrs
 WHERE hr.id = CAST(:registerId AS uuid)
   AND hp.is_deleted = FALSE
   AND hp.is_active = TRUE
-  AND hrs.is_active = TRUE
+  AND hrs.is_active = TRUE  
   AND hrs.is_deleted = FALSE
   AND hr.is_deleted = FALSE
   AND hr.is_active = TRUE
   AND (
     :statusPayment = TRUE OR (hrs.fee_status IS NULL OR hrs.fee_status = 0)
     )
-  AND (hrs.status IS NULL OR hrs.status = 0 OR hrs.status = 1)
+   AND (
+        (:statusPayment = TRUE AND (hrs.status IS NULL OR hrs.status IN (0, 1, 2)))
+        OR (:statusPayment = FALSE AND (hrs.status IS NULL OR hrs.status IN (0, 1)))
+      )
     """,
         nativeQuery = true
     )

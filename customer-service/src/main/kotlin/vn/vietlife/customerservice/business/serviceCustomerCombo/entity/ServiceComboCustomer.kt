@@ -1,10 +1,6 @@
 package vn.vietlife.customerservice.business.serviceCustomerCombo.entity
 
-import jakarta.persistence.Entity
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
+import jakarta.persistence.*
 import vn.vietlife.customerservice.constant.PaymentStatus
 import vn.vietlife.utils.audit.BaseEntity
 import java.math.BigDecimal
@@ -15,7 +11,7 @@ import java.util.*
 @Table(name = "service_combo_customer")
 class ServiceComboCustomer(
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
+    @GeneratedValue(strategy = GenerationType.UUID)
     var id: UUID? = null,
     var siteId: UUID? = null,
     var comboId: UUID? = null,

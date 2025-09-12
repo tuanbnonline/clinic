@@ -49,4 +49,8 @@ class SurveyService(
             surveyName = survey.name,
         )
     }
+
+    override fun deleteById(id: UUID): UUID {
+        return super.deleteById(id)
+    }
 }

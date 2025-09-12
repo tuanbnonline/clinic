@@ -3,25 +3,10 @@ package vn.vietlife.utils.feign
 import org.springframework.cloud.openfeign.FeignClient
 import org.springframework.cloud.openfeign.SpringQueryMap
 import org.springframework.data.domain.Pageable
-import org.springframework.web.bind.annotation.DeleteMapping
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.PathVariable
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.RequestBody
-import org.springframework.web.bind.annotation.RequestParam
+import org.springframework.web.bind.annotation.*
 import vn.vietlife.utils.feign.dto.request.CategorySearchModel
 import vn.vietlife.utils.feign.dto.request.CommonSearchModel
-import vn.vietlife.utils.feign.dto.response.AdministrativeDivisionResponse
-import vn.vietlife.utils.feign.dto.response.CategoryFeignResponseDTO
-import vn.vietlife.utils.feign.dto.response.EmployeeResponseDTO
-import vn.vietlife.utils.feign.dto.response.PharmaPriceRateFeignResponse
-import vn.vietlife.utils.feign.dto.response.ServiceComboDetailFeignResponse
-import vn.vietlife.utils.feign.dto.response.ServiceFeignResponse
-import vn.vietlife.utils.feign.dto.response.ServiceGroupResponse
-import vn.vietlife.utils.feign.dto.response.ServiceParameterFeignResponse
-import vn.vietlife.utils.feign.dto.response.UserSiteMenuFeignResponse
-import vn.vietlife.utils.feign.dto.response.MachineFeignResponse
-
+import vn.vietlife.utils.feign.dto.response.*
 import vn.vietlife.utils.payload.FeignResponse
 import vn.vietlife.utils.payload.FeignResponsePage
 import java.math.BigDecimal
@@ -33,13 +18,24 @@ interface AdminClient {
     fun <T> searchCommon(
         @PathVariable categoryName: String,
         @SpringQueryMap searchModel: CommonSearchModel,
-        pageable: Pageable = Pageable.ofSize(10)
+        pageable: Pageable = Pageable.ofSize(10),
     ): FeignResponsePage<T>
+
+    @GetMapping("/api/v1/common/category/{categoryName}/{id}")
+    fun <T> getByTableNameAndId(
+        @PathVariable categoryName: String,
+        @PathVariable id: UUID,
+    ): FeignResponse<T>
+
+    @GetMapping("/api/v1/category/{id}")
+    fun getByCategoryById(
+        @PathVariable id: UUID,
+    ): FeignResponse<CategoryFeignResponseDTO>
 
     @GetMapping("/api/v1/category/search")
     fun search(
         @SpringQueryMap searchModel: CategorySearchModel,
-        pageable: Pageable
+        pageable: Pageable,
     ): FeignResponsePage<CategoryFeignResponseDTO>
 
     @GetMapping("api/v1/administrative-division/{id}")
@@ -52,48 +48,48 @@ interface AdminClient {
     fun saveExamSurveyResponse(
         @RequestParam surveyResponseId: UUID?,
         @RequestParam hasSurvey: Boolean,
-        @RequestBody data: Map<String, Any?>
+        @RequestBody data: Map<String, Any?>,
     ): FeignResponse<Nothing>
 
     @PostMapping("/api/v1/survey-responses/{surveyResponseId}/answers")
     fun saveSurveyResponseAnswers(
         @PathVariable surveyResponseId: UUID?,
-        @RequestBody data: List<Map<String, Any?>>
+        @RequestBody data: List<Map<String, Any?>>,
     ): FeignResponse<Nothing>
 
     @GetMapping("/api/v1/survey-responses/register-exam-patient")
     fun getSurveyByRegisterExamPatient(
         @RequestParam registerId: UUID,
         @RequestParam examId: UUID,
-        @RequestParam patientId: UUID
+        @RequestParam patientId: UUID,
     ): FeignResponse<Map<String, Any?>>
 
     @GetMapping("/api/v1/services/{id}")
     fun getServiceById(
-        @PathVariable id: UUID
+        @PathVariable id: UUID,
     ): FeignResponse<ServiceFeignResponse>
 
     @GetMapping("/api/v1/services/{id}/details")
     fun getServiceByIdDetail(
-        @PathVariable id: UUID
+        @PathVariable id: UUID,
     ): FeignResponse<ServiceFeignResponse>
 
     @GetMapping("/api/v1/services/details")
     fun getAllServiceDetailByIdIn(
-        @RequestParam ids: List<UUID>
+        @RequestParam ids: List<UUID>,
     ): FeignResponse<List<ServiceFeignResponse>>
 
 
     @GetMapping("/api/v1/service-groups/{serviceGroupId}")
-    fun getServiceGroupById(@PathVariable serviceGroupId: UUID): FeignResponse<ServiceGroupResponse>
+    fun getServiceGroupById(@PathVariable serviceGroupId: UUID): FeignResponse<ServiceGroupFeignResponse>
 
     @GetMapping("/api/v1/service-groups/search")
-    fun searchServiceGroup(@RequestParam ids: Set<UUID>): FeignResponsePage<ServiceGroupResponse>
+    fun searchServiceGroup(@RequestParam ids: List<UUID>): FeignResponsePage<ServiceGroupFeignResponse>
 
     @GetMapping("/api/v1/users/{userId}/site-menus/{siteId}")
     fun getUserMenu(
         @PathVariable userId: UUID,
-        @PathVariable siteId: UUID
+        @PathVariable siteId: UUID,
     ): FeignResponse<UserSiteMenuFeignResponse>
 
     @GetMapping("api/v1/pharma-price-rate/by-type-and-group")
@@ -114,17 +110,17 @@ interface AdminClient {
     @GetMapping("/api/v1/common/category/{categoryName}/{id}")
     fun getCategoryById(
         @PathVariable categoryName: String,
-        @PathVariable id: UUID
+        @PathVariable id: UUID,
     ): FeignResponse<CategoryFeignResponseDTO>
 
     @GetMapping("/api/v1/service-parameters/search")
     fun getAllServiceParameterByServiceIdIn(
-        @RequestParam serviceIds: List<UUID>, pageable: Pageable? = null
+        @RequestParam serviceIds: List<UUID>, pageable: Pageable? = null,
     ): FeignResponsePage<ServiceParameterFeignResponse>
 
     @GetMapping("/api/v1/service-parameters/{id}")
     fun getServiceParameterById(
-        @PathVariable id: UUID
+        @PathVariable id: UUID,
     ): FeignResponse<ServiceParameterFeignResponse>
 
     @PostMapping("/api/v1/service-parameters")
@@ -135,5 +131,8 @@ interface AdminClient {
 
     @GetMapping("/api/v1/machines/{id}")
     fun getMachineById(@PathVariable id: UUID): FeignResponse<MachineFeignResponse>
+
+    @GetMapping("/api/v1/services/list-all")
+    fun getAllService(): FeignResponse<List<ServiceFeignResponse>>
 
 }

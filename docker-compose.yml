@@ -164,6 +164,24 @@ services:
     networks:
       - microservice-net
 
+  paraclinical-service:
+    build:
+      context: .
+      dockerfile: paraclinical-service/Dockerfile
+    container_name: paraclinical-service
+    ports:
+      - "8013:8013"
+    depends_on:
+      - eureka-server
+      - gateway
+    environment:
+      - eureka.client.serviceUrl.defaultZone=http://eureka-server:8761/eureka/
+      - DATABASE_URL=${DATABASE_URL}
+      - DATABASE_USERNAME=${DATABASE_USERNAME}
+      - DATABASE_PASSWORD=${DATABASE_PASSWORD}
+    networks:
+      - microservice-net
+
 networks:
   microservice-net:
     driver: bridge
