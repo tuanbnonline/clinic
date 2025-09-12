@@ -14,8 +14,10 @@ import vn.vietlife.outpatientservice.business.register.dto.response.projection.P
 import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
 import vn.vietlife.outpatientservice.business.register.exception.PatientNotFoundException
 import vn.vietlife.outpatientservice.business.register.repository.PatientRepository
+import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.feign.AdminClient
 import vn.vietlife.utils.feign.FileClient
+import vn.vietlife.utils.jpa.JpaUtils
 import vn.vietlife.utils.string.StringFormat
 import vn.vietlife.utils.string.toUuidOrNull
 import java.time.LocalDate
@@ -32,6 +34,8 @@ class PatientService(
     private val seqGenerateTableService: SeqGenerateTableService,
     private val adminClient: AdminClient,
     private val fileService: FileClient,
+    private val jpaUtils: JpaUtils,
+    private val requestUtils: RequestUtils,
 ) {
     fun createPatient(dto: RegisterRequest, patientResource: PatientResource): PatientEntity {
         val patientEntity = PatientEntity(dto).apply {
@@ -96,7 +100,7 @@ class PatientService(
 
     fun generateCode(): String {
         val year = LocalDate.now().format(DateTimeFormatter.ofPattern("yy"))
-        val siteCode = "AA"
+        val siteCode = jpaUtils.getSiteById(requestUtils.getSiteId()!!)?.code
         val seq = seqGenerateTableService.getByTablePatient()
         val current = seq.currentSeq.toString().padStart(7, '0')
         seqGenerateTableService.saveSeqGenerateTable(seq.apply { currentSeq++ })

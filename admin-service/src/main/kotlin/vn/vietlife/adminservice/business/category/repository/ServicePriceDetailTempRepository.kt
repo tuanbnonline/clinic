@@ -61,7 +61,7 @@ interface ServicePriceDetailTempRepository : JpaRepository<ServicePriceDetailTem
     )
     fun searchFull(
         searchModel: SearchServicePriceDetailRequestDTO,
-        pageable: Pageable
+        pageable: Pageable,
     ): Page<ServicePriceDetailTempFullDTO>
 
     @Query(
@@ -96,7 +96,7 @@ interface ServicePriceDetailTempRepository : JpaRepository<ServicePriceDetailTem
     )
     fun searchFullV2(
         searchModel: SearchServicePriceDetailRequestDTO,
-        pageable: Pageable
+        pageable: Pageable,
     ): Page<ServicePriceDetailTempFullProjection>
 
 
@@ -107,4 +107,13 @@ interface ServicePriceDetailTempRepository : JpaRepository<ServicePriceDetailTem
 
     fun deleteAllByCspId(cspId: UUID)
     fun findByCspIdAndServiceId(cspId: UUID, serviceId: UUID): ServicePriceDetailTemp?
+
+    @Query(
+        """
+        select t.service_id
+        from system.sys_service_price_detail_temp t
+        where t.csp_id = :cspId
+    """, nativeQuery = true
+    )
+    fun findAllServiceIdsByCspId(cspId: UUID): List<UUID>
 }

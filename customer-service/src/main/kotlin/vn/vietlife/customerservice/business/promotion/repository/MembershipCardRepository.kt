@@ -38,7 +38,7 @@ interface MembershipCardRepository : JpaRepository<MembershipCard, UUID> {
             left join system.sys_category cardType on cardType.id = mc.type and cardType.is_active = true and cardType.is_deleted = false
         where (coalesce(:#{#search.membershipCardId},null) is null or mc.id = :#{#search.membershipCardId})
         and (coalesce(:#{#search.cardCode},null) is null or lower(mc.code) like concat('%',lower(:#{#search.cardCode}) ,'%'))
-        and (coalesce(:#{#search.cardName},null) is null or lower(mc.name) like concat('%',lower(:#{#search.cardName}) ,'%'))
+        and (coalesce(:#{#search.cardName},null) is null or unaccent(mc.name) ilike concat('%',unaccent(:#{#search.cardName}) ,'%'))
         and (coalesce(:#{#search.cardTypeId},null) is null or mc.type= :#{#search.cardTypeId})
         and mc.is_active = true
     """, nativeQuery = true

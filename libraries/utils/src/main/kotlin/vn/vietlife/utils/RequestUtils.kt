@@ -20,4 +20,11 @@ class RequestUtils(
 
     fun getUsername(): String? =
         getHeader("X-Username")
+    fun getHeaders(): Map<String, Any?> {
+        val header = mutableMapOf<String, Any?>()
+        header["X-User-Id"] = getUserId()
+        header["X-Site-Id"] = getSiteId()
+
+        return header
+    }
 }

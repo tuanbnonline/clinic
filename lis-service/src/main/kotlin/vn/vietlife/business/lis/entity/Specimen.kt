@@ -20,7 +20,6 @@ enum class SpecimenStatus {
 @Table(name = "specimen")
 class Specimen(
     @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
     var id: UUID? = null,
 
     var sid: String? = null,

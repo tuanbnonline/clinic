@@ -8,4 +8,5 @@ class SearchVoucherSerialRequest(
     val serial: String? = null,
     val keyword: String? = null,
     var used: Boolean? = null,
+    val voucherSerialId: UUID? = null,
 )

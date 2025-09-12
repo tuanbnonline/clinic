@@ -11,11 +11,12 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.ServiceGroupCode
+import vn.vietlife.core.constant.ServiceGroupTypeCode
 import vn.vietlife.outpatientservice.business.cls.ClsServiceResultHeaderService
 import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderStatus
 import vn.vietlife.outpatientservice.business.cls.entity.ServiceResultHeader
 import vn.vietlife.outpatientservice.business.event.*
-import vn.vietlife.outpatientservice.business.lis.specimen.LisSpecimenService
+import vn.vietlife.outpatientservice.business.lis.specimen.LabSpecimenService
 import vn.vietlife.outpatientservice.business.lis.specimen.LabSpecimenTestRepository
 import vn.vietlife.outpatientservice.business.lis.entity.Specimen
 import vn.vietlife.outpatientservice.business.lis.entity.SpecimenStatus
@@ -23,7 +24,6 @@ import vn.vietlife.outpatientservice.business.lis.entity.SpecimenTest
 import vn.vietlife.outpatientservice.business.lis.entity.SpecimenTestStatus
 import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.*
 import vn.vietlife.outpatientservice.business.register.exception.RegisterServiceOperationException
-import vn.vietlife.outpatientservice.business.register.exception.SpecimenNotFoundException
 import vn.vietlife.outpatientservice.business.register.repository.RegisterServiceRepository
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.ValidationException
@@ -35,7 +35,7 @@ class LisTestResultService(
     private val objectMapper: ObjectMapper,
     private val lisTestResultRepository: LisTestResultRepository,
     private val clsServiceResultHeaderService: ClsServiceResultHeaderService,
-    private val lisSpecimenService: LisSpecimenService,
+    private val lisSpecimenService: LabSpecimenService,
     private val labSpecimenTestRepository: LabSpecimenTestRepository,
     private val registerServiceRepository: RegisterServiceRepository,
     private val eventPublisher: ApplicationEventPublisher,
@@ -118,45 +118,11 @@ class LisTestResultService(
         }
 
 
-        //CLS -> LIS
-        //Gui toi Lis service API
-        try {
-            val serviceGroupCodes =
-                listOf(
-                    ServiceGroupCode.XNHH.code,
-                    ServiceGroupCode.XNSH.code,
-                    ServiceGroupCode.XNNT.code
-                )
-            val _2LisSpecimens = specimens.filter {
-                prescribedServiceGroupMap[it.registerOrderId]!!.firstOrNull()?.serviceGroupCode in serviceGroupCodes
-            }.map {
-                objectMapper.convertValue(it, Specimen::class.java).apply {
-                    id = null
-                }
-            }
-            val specimenMap = _2LisSpecimens.groupBy { it.sid }
-            val _2LisSpecimenTests = specimenTests
-                .filter { specimenMap[it.sid] != null }
-                .map {
-                    objectMapper.convertValue(it, SpecimenTest::class.java)
-                        .apply {
-                            id = null
-                        }
-                }
-            eventPublisher.publishEvent(
-                Cls2LisServiceSentEvent(
-                    specimens = _2LisSpecimens,
-                    specimenTests = _2LisSpecimenTests
-                )
-            )
-        } catch (e: Exception) {
-            //DAM bao LIS service loi ko anh hưởng tới hệ thống
-        }
         lisSpecimenService.saveAll(specimens)
         labSpecimenTestRepository.saveAll(specimenTests)
 
         //XU LY NHUNG NHOM SAU
-        //'XNHH','XNNT','XNSH','XNGPB','XNVS','XNTBH'
+        //,'XNGPB','XNVS','XNTBH'
 
         val serviceResultHeaderMap = serviceResultHeaders.associate { it.registerOrderNumber!! to it.id }
 
@@ -196,19 +162,10 @@ class LisTestResultService(
             }
     }
 
-    val serviceGroupCodes = listOf(
-        ServiceGroupCode.XNSH.code,
-        ServiceGroupCode.XNNT.code,
-        ServiceGroupCode.XNHH.code,
-        ServiceGroupCode.XNTBH.code,
-        ServiceGroupCode.XNGPB.code,
-        ServiceGroupCode.XNVS.code,
-    )
-
     fun findAllPrescribedServiceReception(
         sid: String, pageable: Pageable
     ): Page<PrescribedServiceReceptionResponse> {
-        return registerServiceRepository.findAllPrescribedServiceReception(sid, serviceGroupCodes, pageable)
+        return registerServiceRepository.findAllPrescribedServiceReception(sid, ServiceGroupTypeCode.XN.value, pageable)
     }
 
     @Transactional
@@ -220,12 +177,12 @@ class LisTestResultService(
             )
         }
         val specimen = lisSpecimenService.findBySid(sid)
-            .orElseThrow { SpecimenNotFoundException("sid.notFound", "sid not found") }
         modelMapper.map(param, specimen)
         specimen.status = SpecimenStatus.COLLECTED
         specimen.collectedAt = LocalDateTime.now()
         val serviceResultHeader = clsServiceResultHeaderService.findFirstByRegisterOrderId(specimen.registerOrderId!!)
         serviceResultHeader.status = ClsServiceResultHeaderStatus.RECEIVED
+        eventPublisher.publishEvent(Cls2LisEvent(sid))
         return lisSpecimenService.findSpecimenReception(sid).get()
     }
 

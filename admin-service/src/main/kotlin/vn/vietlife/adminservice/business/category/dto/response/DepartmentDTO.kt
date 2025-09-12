@@ -27,7 +27,6 @@ data class DepartmentDTO(
     var path: String? = null,
     var managerId: UUID? = null,
     var managerName: String? = null,
-    var status: Department.Status? = null
 ) : Serializable {
     constructor(
         c: Department,
@@ -56,6 +55,5 @@ data class DepartmentDTO(
         path = c.path,
         managerId = c.managerId,
         managerName = managerName,
-        status = c.status,
     )
 }

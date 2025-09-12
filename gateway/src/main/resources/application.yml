@@ -25,4 +25,6 @@ springdoc:
         url: /pharma-service/v1/api-docs
       - name: schedule-service
         url: /schedule-service/v1/api-docs
+      - name: paraclinical-service
+        url: /paraclinical-service/v1/api-docs
     persistAuthorization: true

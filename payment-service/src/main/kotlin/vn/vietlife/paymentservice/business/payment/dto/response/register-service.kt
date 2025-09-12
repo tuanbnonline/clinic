@@ -5,7 +5,7 @@ import java.math.BigDecimal
 import java.util.*
 
 interface RegisterServiceResponse {
-    val serviceId: UUID?
+    val serviceId: UUID? //là id của registerService
     val serviceName: String?
     val priceType: String?
     @get:JsonProperty("isCombo")
@@ -23,5 +23,6 @@ interface RegisterServiceResponse {
     val registerType: UUID?
     val feeAdvance: BigDecimal?
     val comboId: UUID?
-    val sId: UUID?
+    val sId: UUID?  // là serviceId
+    val typePriceId: UUID?
 }

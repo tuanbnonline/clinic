@@ -8,7 +8,7 @@ interface ConsumablePrescriptionDetailProjection {
     fun getItemId(): UUID?
     fun getItemCode(): String?
     fun getItemName(): String?
-    fun getUnitUse(): Long?
+    fun getUnitUse(): UUID?
     fun getUnitUseName(): String?
     fun getTotalQty(): Long?
     fun getGuideUseText(): String?

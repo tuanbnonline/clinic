@@ -9,7 +9,6 @@ import java.util.*
 @Table(name = "lis_order_detail")
 data class OrderDetail(
     @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
     val id: UUID? = null,
 
     val siteId: UUID? = null,

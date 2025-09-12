@@ -22,7 +22,7 @@ interface RegisterPolicyRepository : JpaRepository<RegisterPolicyEntity, UUID> {
                 end as voucherId,
                 case when rp.type_policy = cast(:typePolicyCard as register_type_policy) then rp.ref_id
                     else null
-                end as cardId,
+                end as memberCardId,
                 case when rp.type_policy = cast(:typePolicyProgram as register_type_policy) then rp.ref_id
                     else null
                 end as promotionId,
