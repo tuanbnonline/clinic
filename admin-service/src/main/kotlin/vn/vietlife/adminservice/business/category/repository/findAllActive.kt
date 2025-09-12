@@ -25,7 +25,10 @@ fun <T : ICategory, R> JpaRepository<T, *>.findAllActive(
         ExampleMatcher.matchingAll()
             .withIgnoreNullValues()
             .withIgnorePaths(
-                "orderNum", "showSidebar"
+                *clazz.memberProperties
+                    .map { it.name }
+                    .filterNot { it == "active" || it == "deleted" }
+                    .toTypedArray()
             )
     )
 
@@ -59,7 +62,10 @@ fun <T : ICategory, R> JpaRepository<T, *>.findByCode(
     val matcher = ExampleMatcher.matchingAll()
         .withIgnoreNullValues()
         .withIgnorePaths(
-            "orderNum",
+            *clazz.memberProperties
+                .map { it.name }
+                .filterNot { it == "active" || it == "deleted" }
+                .toTypedArray()
         )
 
     val example = Example.of(probe, matcher)

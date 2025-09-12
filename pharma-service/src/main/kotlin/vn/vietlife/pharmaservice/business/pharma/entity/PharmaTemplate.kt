@@ -26,6 +26,7 @@ class PharmaTemplate(
     var scope: Scope? = null,
     var ownerId: UUID? = null,
     var specialityId: UUID? = null,
+    var remind: String? = null,
     var note: String? = null,
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,

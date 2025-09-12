@@ -289,7 +289,12 @@ class RegisterService(
         searchParam.registerNumber = StringFormat.addWildcards(searchParam.registerNumber)
         searchParam.pid = StringFormat.addWildcards(searchParam.pid)
         searchParam.phoneNumber = StringFormat.addWildcards(searchParam.phoneNumber)
-        return registerRepository.searchRegisterVitalSign(searchParam, pageable)
+
+        val today = searchParam.registerDate ?: LocalDate.now()
+        val fromDate = today.atStartOfDay()
+        val toDate = today.plusDays(1).atStartOfDay()
+
+        return registerRepository.searchRegisterVitalSign(searchParam, fromDate, toDate, pageable)
     }
 
     fun findRegisterStandaloneService(registerCode: String) =

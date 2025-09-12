@@ -4,6 +4,7 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
+import vn.vietlife.adminservice.business.category.dto.BaseCategory
 import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.request.SearchEmployeeRequestDTO
 import vn.vietlife.adminservice.business.category.dto.response.CollaboratingDoctorProjection
@@ -124,4 +125,14 @@ interface EmployeeRepository : ICategoryHasCodeRepository<Employee> {
         pageable: Pageable,
         hrGroupCode: String = FixedCategoryCode.HR_GROUP_COLLABORATING_CODE.code,
     ): Page<CollaboratingDoctorProjection>
+
+    @Query(
+        """
+        SELECT new vn.vietlife.adminservice.business.category.dto.BaseCategory(e) 
+        FROM Employee e
+            JOIN Category pt ON e.proTitleId = pt.id AND pt.isActive = true AND pt.isDeleted = false AND pt.code = :doctorTitleCode
+        WHERE e.isDeleted = false AND e.isActive = true
+    """
+    )
+    fun findDoctors(doctorTitleCode: String): List<BaseCategory>
 }

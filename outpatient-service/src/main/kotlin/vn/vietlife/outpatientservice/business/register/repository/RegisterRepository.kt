@@ -17,6 +17,7 @@ import vn.vietlife.outpatientservice.business.register.dto.response.projection.R
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.SummaryPatientProjection
 import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
 import vn.vietlife.utils.constant.FeeStatus
+import java.time.LocalDateTime
 import java.util.*
 
 
@@ -147,7 +148,10 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
             WHERE r.code = :registerCode
     """, nativeQuery = true
     )
-    fun findOutpatientVisitByCode(registerCode: String, examDocType: ExaminationDocType = ExaminationDocType.PRIMARY): IOutpatientVisit
+    fun findOutpatientVisitByCode(
+        registerCode: String,
+        examDocType: ExaminationDocType = ExaminationDocType.PRIMARY
+    ): IOutpatientVisit
 
     @Query(
         """
@@ -207,15 +211,20 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
         WHERE p.fullName ILIKE :#{#searchParam.patientName}  
             AND r.code ILIKE :#{#searchParam.registerNumber}  
             AND p.code ILIKE :#{#searchParam.pid}  
-            AND (:#{#searchParam.birthDate} IS NULL OR p.dateOfBirth = :#{#searchParam.birthDate})
+            AND (COALESCE(:#{#searchParam.birthDate}, NULL) IS NULL OR p.dateOfBirth = :#{#searchParam.birthDate})
             AND (:#{#searchParam.gender} IS NULL OR p.gender = :#{#searchParam.gender})
-            AND p.phoneNumber ILIKE :#{#searchParam.phoneNumber}
+            AND COALESCE(p.phoneNumber, '') ILIKE :#{#searchParam.phoneNumber}
+            AND (:#{#searchParam.receptionist} IS NULL OR r.registerEmpId = :#{#searchParam.receptionist})
             AND (:#{#searchParam.requestType} IS NULL OR r.requestType = :#{#searchParam.requestType})
             AND r.isDeleted = false AND r.isActive = true
+            AND (r.registerDate >= :fromDate AND r.registerDate < :toDate)
+        ORDER BY r.code DESC 
     """
     )
     fun searchRegisterVitalSign(
         searchParam: RegisterVitalSignSearch,
+        fromDate: LocalDateTime,
+        toDate: LocalDateTime,
         pageable: Pageable
     ): Page<RegisterVitalSignResponse>
 
