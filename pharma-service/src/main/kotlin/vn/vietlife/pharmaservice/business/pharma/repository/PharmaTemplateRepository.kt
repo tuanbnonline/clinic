@@ -25,13 +25,11 @@ interface PharmaTemplateRepository : JpaRepository<PharmaTemplate, UUID> {
                    pt.speciality_id AS specialityId,
                    c.name           AS specialityName,
                    pt.note          AS note,
-                   emp.full_name    AS createdBy,
+                   pt.created_by    AS createdBy,
                    pt.created_at    AS createdAt
             FROM hms.pharma_template pt
                      LEFT JOIN system.sys_employee e ON e.id = pt.owner_id AND e.is_active = true AND e.is_deleted = false
                      LEFT JOIN system.sys_category c ON c.id = pt.speciality_id AND c.is_active = true AND c.is_deleted = false
-                     LEFT JOIN system.sys_user u ON u.id = pt.created_by AND u.status = 'ACTIVE'::system.user_status
-                     LEFT JOIN system.sys_employee emp ON emp.id = u.employee_id AND emp.is_deleted = false AND emp.is_active = true
             WHERE (:type IS NULL OR pt.type = :type) 
                 AND pt.name ILIKE :pharmaTemplateName
                 AND (:ownerId IS NULL OR pt.owner_id = :ownerId)    
