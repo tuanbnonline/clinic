@@ -2,10 +2,9 @@ package vn.vietlife.outpatientservice.business.register.dto.request
 
 import jakarta.validation.Valid
 import jakarta.validation.constraints.Email
-import jakarta.validation.constraints.Min
 import jakarta.validation.constraints.NotNull
 import org.springframework.web.multipart.MultipartFile
-import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
+import vn.vietlife.outpatientservice.business.register.dto.response.projection.RegisterEntityProjection
 import vn.vietlife.utils.validator.commons.telecomCode.TelecomCodeConstraint
 import java.io.Serializable
 import java.math.BigDecimal
@@ -57,30 +56,38 @@ data class AdministrativeInformation(
     var nationalId: UUID? = null,
 
     ) {
-    fun fromRegister(register: RegisterEntity): AdministrativeInformation {
+    fun fromRegister(register: RegisterEntityProjection): AdministrativeInformation {
         return this.apply {
-            address = register.addressDetail
-            addressId = register.addressId
-            fullAddress = register.fullAddress
-            monthOld = register.monthOld?.toInt()
+            address = register.getAddressDetail()
+            addressId = register.getAddressId()
+            fullAddress = register.getFullAddress()
+            monthOld = register.getMonthOld()?.toInt()
         }
     }
 }
 
 data class AdditionalInformation(
     var idDocType: UUID? = null,
-    var passportNumber: String? = null,
-    var idNum: String? = null,
 
+    var idNum: String? = null,
     var idIssueDate: LocalDate? = null,
     var idIssueBy: String? = null,
     var idExpiredDate: LocalDate? = null,
+
+    var passportNumber: String? = null,
+    var passportIssueDate: LocalDate? = null,
+    var passportIssueBy: String? = null,
+    var passportExpiredDate: LocalDate? = null,
+
+    var otherDocumentNumber: String? = null,
+    var otherDocumentIssueDate: LocalDate? = null,
+    var otherDocumentIssueBy: String? = null,
+    var otherDocumentExpiredDate: LocalDate? = null,
 
     var ethnicId: UUID? = null,
     var religionId: UUID? = null,
     var careerId: UUID? = null,
     var workPlaceAddress: String? = null,
-    val otherDocumentNumber: String? = null,
 )
 
 data class RelativeInformation(
@@ -111,15 +118,20 @@ data class RegisterInformation(
     var priorityType: UUID? = null,
     val groupPatient: UUID? = null,
     val isExam: Boolean? = null,
+    var personalDocType: UUID? = null,
+    var personalDocNumber: String? = null,
+    var personalDocDateStart: LocalDate? = null,
+    var personalDocDateEnd: LocalDate? = null,
+    var relativeId: UUID? = null,
+    var docTypeCode: String? = null,
 )
+
 
 data class RegisterServiceInformation(
     var id: UUID? = null,
     var serviceId: UUID? = null,
     var deptService: UUID? = null,
     var priceTypeId: UUID? = null,
-    @field:NotNull
-    @field:Min(value = 0, message = "Giá nhỏ nhất là 0")
     var price: BigDecimal? = null,
     var unit: UUID? = null,
     var isCombo: Boolean? = null,
