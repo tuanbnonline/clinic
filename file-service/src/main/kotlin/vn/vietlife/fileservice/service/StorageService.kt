@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service
 import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.core.constant.file.ObjectType
 import vn.vietlife.fileservice.dto.FileUploadRequest
+import vn.vietlife.fileservice.dto.request.DeleteAttachmentRequest
 import vn.vietlife.fileservice.dto.request.SearchAttachmentRequest
 import vn.vietlife.fileservice.entity.Attachment
 import vn.vietlife.fileservice.repository.AttachmentRepository
@@ -134,12 +135,12 @@ class StorageService(
             channel = createPathByObjectTypeAndObjectId(objectType, objectId),
             files = files,
         )
-        val attachments = uploadFiles.map {
-            Attachment.fromObjectFile(it).apply {
+        val attachments = uploadFiles.mapIndexed { index, objectFile ->
+            Attachment.fromObjectFile(objectFile).apply {
                 this.objectId = objectId
                 this.objectType = objectType
+                this.objectIndex = index
             }
-
         }
         return attachmentRepository.saveAll(
             attachments
@@ -165,6 +166,30 @@ class StorageService(
         return getAttachmentByPath(path).run {
             isDeleted = true
             attachmentRepository.save(this)
+        }
+    }
+
+    fun editSingleFile(file: MultipartFile, objectId: UUID, objectType: ObjectType): Attachment? {
+        return editMultipleFile(listOf(file), objectId, objectType).firstOrNull()
+    }
+
+    fun editMultipleFile(files: List<MultipartFile>, objectId: UUID, objectType: ObjectType): List<Attachment> {
+        deleteByObjectIdAndObjectType(objectId, objectType)
+        return localMultiUpload(files, objectId, objectType)
+    }
+
+    fun delete(request: DeleteAttachmentRequest): List<Attachment> {
+        return attachmentRepository.findAllByStoragePathInAndIdInAndIsDeleted(request.paths, request.ids).map {
+            it.isDeleted = true
+            attachmentRepository.save(it)
+        }
+
+    }
+
+    fun deleteByObjectIdAndObjectType(objectId: UUID, objectType: ObjectType): List<Attachment> {
+        return attachmentRepository.findAllByObjectIdAndObjectType(objectId, objectType).map {
+            it.isDeleted = true
+            attachmentRepository.save(it)
         }
     }
 

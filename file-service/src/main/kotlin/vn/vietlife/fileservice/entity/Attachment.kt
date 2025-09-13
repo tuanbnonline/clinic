@@ -4,7 +4,7 @@ import jakarta.persistence.*
 import vn.vietlife.core.constant.StorageType
 import vn.vietlife.core.constant.file.ObjectType
 import vn.vietlife.minio.dto.ObjectFileDTO
-import java.time.LocalDateTime
+import vn.vietlife.utils.audit.BaseEntity
 import java.util.*
 
 @Entity
@@ -24,12 +24,10 @@ class Attachment(
     var storageType: StorageType = StorageType.LOCAL,
     var storagePath: String? = null,
     var storageUrl: String? = null,
-    var objectIndex: Long? = null,
+    var objectIndex: Int? = null,
     var description: String? = null,
-    var lastUpdatedAt: LocalDateTime? = null,
-    var lastUpdatedBy: Long? = null,
     var isDeleted: Boolean? = false,
-) {
+) : BaseEntity() {
     companion object {
         fun fromObjectFile(objectFileDTO: ObjectFileDTO): Attachment {
             return Attachment(

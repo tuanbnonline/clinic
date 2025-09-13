@@ -9,6 +9,7 @@ import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.core.constant.StorageType
 import vn.vietlife.core.constant.file.ObjectType
 import vn.vietlife.fileservice.dto.FileUploadRequest
+import vn.vietlife.fileservice.dto.request.DeleteAttachmentRequest
 import vn.vietlife.fileservice.dto.request.SearchAttachmentRequest
 import vn.vietlife.fileservice.entity.Attachment
 import vn.vietlife.fileservice.service.StorageService
@@ -77,27 +78,16 @@ class FileController(
         @RequestPart("file") file: MultipartFile,
         @RequestParam objectId: UUID,
         @RequestParam objectType: ObjectType,
-    ): ResponseEntity<Resource> {
-        // TODO: implement update logic
-        return ResponseEntity.noContent().build()
-    }
+    ): BaseResponse = BaseResponse(storageService.editSingleFile(file, objectId, objectType))
 
     @PutMapping("/local/multi-upload")
     fun editMultipleFiles(
         @RequestPart("files") files: List<MultipartFile>,
         @RequestParam objectId: UUID,
         @RequestParam objectType: ObjectType,
-    ): ResponseEntity<List<Resource>> {
-        // TODO: implement update logic
-        return ResponseEntity.noContent().build()
-    }
+    ): BaseResponse = BaseResponse(storageService.editMultipleFile(files, objectId, objectType))
 
     // ========== Delete ==========
-    @DeleteMapping
-    fun deleteFile(@RequestPart("file") file: MultipartFile) {
-        // TODO: implement delete by file
-    }
-
     @DeleteMapping("/{id}")
     fun deleteById(@PathVariable id: UUID): BaseResponse {
         return BaseResponse(storageService.deleteById(id))
@@ -106,6 +96,19 @@ class FileController(
     @DeleteMapping("/path/{path}")
     fun deleteByPath(@PathVariable path: String): BaseResponse {
         return BaseResponse(storageService.deleteByPath(path))
+    }
+
+    @DeleteMapping
+    fun delete(@RequestBody request: DeleteAttachmentRequest): BaseResponse {
+        return BaseResponse(storageService.delete(request))
+    }
+
+    @DeleteMapping("/by-object-id-and-object-type")
+    fun deleteByObjectIdAndObjectType(
+        @RequestParam objectId: UUID,
+        @RequestParam objectType: ObjectType,
+    ): BaseResponse {
+        return BaseResponse(storageService.deleteByObjectIdAndObjectType(objectId, objectType))
     }
 
     // ========== Search & Preview ==========

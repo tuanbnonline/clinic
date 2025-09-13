@@ -14,5 +14,12 @@ interface AttachmentRepository : JpaRepository<Attachment, UUID> {
 
     fun findFirstByStoragePathAndIsDeleted(storagePath: String, isDeleted: Boolean = false): Attachment?
     fun findByIdAndIsDeleted(id: UUID, isDeleted: Boolean = false): Attachment?
+    fun findAllByStoragePathInAndIdInAndIsDeleted(
+        storagePaths: Collection<String>,
+        ids: Collection<UUID>,
+        isDeleted: Boolean = false,
+    ): MutableList<Attachment>
+
+    fun findAllByObjectIdAndObjectType(objectId: UUID, objectType: ObjectType): MutableList<Attachment>
 
 }
