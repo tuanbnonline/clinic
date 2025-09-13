@@ -327,7 +327,7 @@ class RegisterServiceService(
     }
 
 
-    //LIEN KET CLS & LIS
+    //LIEN KET CLS
     fun editOrSavePrescribedServiceEntities(
         registerId: UUID, examId: UUID?, prescribedServices: List<RegisterServiceEntity>,
     ): List<RegisterServiceEntity> {
@@ -434,6 +434,13 @@ class RegisterServiceService(
                             serviceGroupCodeMap[serviceMap[first.serviceId]?.serviceGroupId] ?: "", register
                         )
                         serviceTypeId = serviceGroupMap[serviceMap[first.serviceId]?.serviceGroupId!!]?.typeId
+
+                        //TODO: Tam thoi de la OUTPATIENT
+                        scope = "OUTPATIENT"
+
+                        //TODO:Khi 2 dịch vụ cùng một nhóm dịch vụ nhưng khác nơi thực hiện thì chuyện gì sẽ xảy ra?
+                        deptService = first.deptService
+
                         deptOrder = first.deptOrder
                         userOrder = first.userOrder
                         status = RegisterOrderStatus.CREATED

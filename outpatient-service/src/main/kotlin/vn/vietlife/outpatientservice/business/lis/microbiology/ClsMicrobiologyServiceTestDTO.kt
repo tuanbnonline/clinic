@@ -10,9 +10,9 @@ enum class MicrobiologyKind {
 
 class MicrobiologyServiceTestRequest(
 //    var reportedBy: Long? = null,
-    var signedBy: Long? = null,
-    var deptOrder: Long? = null,
-    var practiceMethod: Long? = null,
+    var signedBy: UUID? = null,
+    var deptOrder: UUID? = null,
+    var practiceMethod: UUID? = null,
     var conclusion: String? = null,
     var description: String? = null,
     var status: String? = null,

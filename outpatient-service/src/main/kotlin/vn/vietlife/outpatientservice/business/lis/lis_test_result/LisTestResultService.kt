@@ -208,8 +208,8 @@ class LisTestResultService(
 
 
     //Chuyen phieu chi dinh qua gui ngoai
-    fun sendOutTest(registerOrderNumber: String) {
-        eventPublisher.publishEvent(RegisterOrderMoveSendOutEvent(registerOrderNumber))
+    fun moveRegisterOrderSendOut(registerOrderNumber: String) {
+        eventPublisher.publishEvent(MoveRegisterOrderSendOutEvent(registerOrderNumber))
     }
 
     fun searchCompleteService(
