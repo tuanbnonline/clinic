@@ -72,3 +72,30 @@ fun <T : ICategory, R> JpaRepository<T, *>.findByCode(
 
     return this.findOne(example).map { entity -> objectMapper(entity) }.orElse(null)
 }
+
+fun <T : ICategory> JpaRepository<T, *>.existsByCode(
+    clazz: KClass<out ICategory>,
+    code: String
+): Boolean {
+    @Suppress("UNCHECKED_CAST")
+    val typedClass = clazz.java as Class<T>
+    val probe = typedClass.getDeclaredConstructor().newInstance()
+
+    // Set required fields for matching
+    typedClass.getMethod("setCode", String::class.java).invoke(probe, code)
+    typedClass.methods.find { it.name == "setActive" }?.invoke(probe, true)
+    typedClass.methods.find { it.name == "setDeleted" }?.invoke(probe, false)
+
+    val matcher = ExampleMatcher.matchingAll()
+        .withIgnoreNullValues()
+        .withIgnorePaths(
+            *clazz.memberProperties
+                .map { it.name }
+                .filterNot { it == "active" || it == "deleted" }
+                .toTypedArray()
+        )
+
+    val example = Example.of(probe, matcher)
+
+    return this.exists(example)
+}
