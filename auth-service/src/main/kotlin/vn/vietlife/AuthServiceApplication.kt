@@ -8,9 +8,9 @@ import org.springframework.data.jpa.repository.config.EnableJpaAuditing
 import org.springframework.data.web.config.EnableSpringDataWebSupport
 import org.springframework.data.web.config.EnableSpringDataWebSupport.PageSerializationMode
 
-@SpringBootApplication(scanBasePackages = ["vn.vietlife.authservice", "vn.vietlife.core"])
+@SpringBootApplication
 @EnableJpaAuditing(auditorAwareRef = "auditorAware")
-@EnableFeignClients(basePackages = ["vn.vietlife.utils"])
+@EnableFeignClients
 @EnableSpringDataWebSupport(pageSerializationMode = PageSerializationMode.VIA_DTO)
 @EnableDiscoveryClient
 class AuthServiceApplication
