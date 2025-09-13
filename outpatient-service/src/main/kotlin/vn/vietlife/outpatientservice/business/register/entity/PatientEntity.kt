@@ -32,12 +32,23 @@ data class PatientEntity(
     var monthOld: Int? = null,
     var phoneNumber: String? = null,
     var idDocType: UUID? = null,
+
     var idNum: String? = null,
     var idIssueDate: LocalDate? = null,
     var idIssueBy: String? = null,
     var idExpiredDate: LocalDate? = null,
+
     var passportNumber: String? = null,
+    var passportIssueDate: LocalDate? = null,
+    var passportIssueBy: String? = null,
+    var passportExpiredDate: LocalDate? = null,
+
     var otherDocumentNumber: String? = null,
+    var otherDocumentIssueDate: LocalDate? = null,
+    var otherDocumentIssueBy: String? = null,
+    var otherDocumentExpiredDate: LocalDate? = null,
+
+
     var email: String? = null,
     var provinceId: UUID? = null,
     var districtId: UUID? = null,
@@ -69,12 +80,23 @@ data class PatientEntity(
         monthOld = dto.administrativeInfo.monthOld,
         gender = dto.administrativeInfo.gender,
         phoneNumber = dto.administrativeInfo.phoneNumber,
+
         idNum = dto.additionalInfo?.idNum,
         idIssueDate = dto.additionalInfo?.idIssueDate,
         idIssueBy = dto.additionalInfo?.idIssueBy,
         idExpiredDate = dto.additionalInfo?.idExpiredDate,
+
         passportNumber = dto.additionalInfo?.passportNumber,
+        passportIssueDate = dto.additionalInfo?.passportIssueDate,
+        passportIssueBy = dto.additionalInfo?.passportIssueBy,
+        passportExpiredDate = dto.additionalInfo?.passportExpiredDate,
+
         otherDocumentNumber = dto.additionalInfo?.otherDocumentNumber,
+        otherDocumentIssueDate = dto.additionalInfo?.otherDocumentIssueDate,
+        otherDocumentIssueBy = dto.additionalInfo?.otherDocumentIssueBy,
+        otherDocumentExpiredDate = dto.additionalInfo?.otherDocumentExpiredDate,
+
+
         email = dto.administrativeInfo.email,
         address = dto.administrativeInfo.address,
         addressId = dto.administrativeInfo.addressId,

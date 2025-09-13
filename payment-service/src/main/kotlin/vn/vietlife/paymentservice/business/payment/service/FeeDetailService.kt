@@ -2,6 +2,7 @@ package vn.vietlife.paymentservice.business.payment.service
 
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
+import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.paymentservice.business.payment.dto.response.FeeDetailResponse
 import vn.vietlife.paymentservice.business.payment.entity.HmsFeeDetail
 import vn.vietlife.paymentservice.business.payment.repository.FeeDetailRepository
@@ -13,8 +14,8 @@ class FeeDetailService(
 ) {
     val logger = LoggerFactory.getLogger(this::class.java)
 
-    fun getLstFeeDetailByFeeId(feeId: UUID): List<FeeDetailResponse> {
-        return feeDetailRepository.findByFeeId(feeId)
+    fun getLstFeeDetailByFeeId(feeId: UUID, status: RegisterServiceStatus?): List<FeeDetailResponse> {
+        return feeDetailRepository.findByFeeId(feeId, status)
     }
 
     fun updateIsCancel(lstFeeDetailId: List<UUID>?): List<HmsFeeDetail> {

@@ -257,27 +257,30 @@ GROUP BY departmentName, departmentId
     @Query(
         """
        SELECT rs.id                    AS registerServiceId,
-       ro.register_order_number AS registerOrderNumber,
+       rs.register_order_number AS registerOrderNumber,
        r.code                   AS registerCode,
        p.full_name              AS patientName,
        gender.name              AS gender,
        p.date_of_birth          AS dateOfBirth,
-       sd.name                  AS departmentOrder,
+       dept_order.name          AS deptOrder,
        rs.created_at            AS createdAt,
-       g.name                   AS groupService
+       g.name                   AS groupService,
+       s.name                   AS serviceName,
+       request_type.name        AS requestType,
+       dept_service.name        AS deptService
+       
 
 FROM hms.register_service rs
          LEFT JOIN hms.register r ON r.id = rs.register_id
          LEFT JOIN hms.patient p ON rs.patient_id = p.id
-         LEFT JOIN hms.register_order ro
-                   ON rs.register_order_id = ro.id AND rs.register_id = ro.register_id AND p.id = ro.patient_id AND
-                      ro.is_active = TRUE AND ro.is_deleted = FALSE
          LEFT JOIN system.sys_service s ON rs.service_id = s.id
-         LEFT JOIN system.sys_service_group g ON s.service_group_id = g.id
-         LEFT JOIN system.sys_category sc ON g.type_id = sc.id
+         LEFT JOIN system.sys_service_group g ON rs.service_group_id = g.id
+         LEFT JOIN system.sys_category sc ON rs.service_type_id = sc.id
+         LEFT JOIN system.sys_category request_type ON r.request_type = request_type.id
          LEFT JOIN system.sys_category gender
                    ON p.gender = gender.id AND gender.is_deleted = FALSE AND gender.is_active = TRUE
-         LEFT JOIN system.sys_department sd ON rs.dept_service = sd.id
+         LEFT JOIN system.sys_department dept_order ON rs.dept_order = dept_order.id
+         LEFT JOIN system.sys_department dept_service ON rs.dept_service = dept_service.id
 WHERE rs.is_active = TRUE
   AND rs.is_deleted = FALSE
   AND r.is_active = TRUE
@@ -286,12 +289,19 @@ WHERE rs.is_active = TRUE
   AND p.is_deleted = FALSE
   AND rs.fee_status = :#{#request.feeStatus}
   AND rs.status = :#{#request.status}
-  AND sc.code = :#{#request.typeCategory}
+  AND sc.code = :#{#serviceTypeCode}
   AND (coalesce(:#{#request.registerCode}, null) IS NULL OR LOWER(r.code) like CONCAT('%',LOWER(:#{#request.registerCode}),'%'))
-  AND (coalesce(:#{#request.registerOrderNumber}, null) IS NULL OR LOWER(ro.register_order_number) like CONCAT('%',LOWER(:#{#request.registerOrderNumber}),'%'))
+  AND (coalesce(:#{#request.registerOrderNumber}, null) IS NULL OR LOWER(rs.register_order_number) like CONCAT('%',LOWER(:#{#request.registerOrderNumber}),'%'))
   AND (coalesce(:#{#request.patientName}, null) IS NULL OR LOWER(p.full_name) like CONCAT('%',LOWER(:#{#request.patientName}),'%'))
-  AND (coalesce(:#{#request.dateOfBirth},null) is null or p.date_of_birth = :#{#request.dateOfBirth} )
   AND (coalesce(:#{#request.deptOrder}, null) IS NULL OR rs.dept_order = :#{#request.deptOrder})
+    AND (
+            coalesce(:#{#request.fromDateOfBirth}, null) IS NULL
+            OR p.date_of_birth >= TO_TIMESTAMP(:#{#request.fromDateOfBirth}, 'YYYY-MM-DD')  
+            )
+  AND (
+            coalesce(:#{#request.toDateOfBirth}, null) IS NULL
+            OR p.date_of_birth < TO_TIMESTAMP(:#{#request.toDateOfBirth}, 'YYYY-MM-DD') + interval '1 day'
+            )
     AND (
             coalesce(:#{#request.fromDateOrder}, null) IS NULL
             OR rs.created_at >= TO_TIMESTAMP(:#{#request.fromDateOrder}, 'YYYY-MM-DD')  
@@ -309,6 +319,7 @@ ORDER BY rs.created_at DESC
     """, nativeQuery = true
     )
     fun findAllRSFunctionalTest(
+        serviceTypeCode: String?,
         request: RegisterServiceFunctionalTestRequest,
         pageable: Pageable,
     ): Page<RegisterServiceFunctionalTestResponse>

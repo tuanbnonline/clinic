@@ -56,7 +56,10 @@ WHERE hr.id = CAST(:registerId AS uuid)
   AND (
     :statusPayment = TRUE OR (hrs.fee_status IS NULL OR hrs.fee_status = 0)
     )
-  AND (hrs.status IS NULL OR hrs.status = 0 OR hrs.status = 1)
+   AND (
+        (:statusPayment = TRUE AND (hrs.status IS NULL OR hrs.status IN (0, 1, 2)))
+        OR (:statusPayment = FALSE AND (hrs.status IS NULL OR hrs.status IN (0, 1)))
+      )
     """,
         nativeQuery = true
     )
@@ -69,15 +72,20 @@ WHERE hr.id = CAST(:registerId AS uuid)
     @Query(
         """
 SELECT hf.id          AS feeId,
-       hf.fee_number AS feeNumber
+       hf.fee_number AS feeNumber,
+       hf.register_id AS registerId,
+       hf.contract_id AS contractId
 FROM hms.fee hf
 WHERE hf.is_deleted = FALSE
   AND hf.is_active = TRUE
   AND hf.is_cancel is NULL OR hf.is_cancel = FALSE
-  AND hf.register_id = :registerId
+  AND (
+        (:registerId IS NOT NULL AND hf.register_id = :registerId)
+     OR (:serviceComboCustomerId IS NOT NULL AND hf.contract_id = :serviceComboCustomerId)
+  )
     """, nativeQuery = true
     )
-    fun findByRegisterId(registerId: UUID): List<FeeResponse>
+    fun findAllByRegisterIdOrComboId(registerId: UUID?, serviceComboCustomerId: UUID?): List<FeeResponse>
 
     @Query(
         value = """

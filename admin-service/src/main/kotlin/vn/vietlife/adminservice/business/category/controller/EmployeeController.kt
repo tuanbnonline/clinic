@@ -32,4 +32,7 @@ class EmployeeController(
         val nameQuery = StringFormat.addWildcards(name)
         return BaseResponse(employeeService.getCollaboratingDoctors(codeQuery, nameQuery, pageable))
     }
+
+    @GetMapping("/doctors")
+    fun getDoctors() = BaseResponse(employeeService.getDoctors())
 }

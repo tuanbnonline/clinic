@@ -117,10 +117,10 @@ class MembershipCardSerialService(
         }
     }
 
-    fun checkNotExists(serial: String): Long {
+    fun checkNotExists(serial: String): UUID? {
         val membershipSerial = repository.findBySerialAndStatus(serial, MembershipSerialStatus.ISSUED)
         if (membershipSerial != null) {
-            return 1
-        } else return 0
+            return membershipSerial.id
+        } else return null
     }
 }

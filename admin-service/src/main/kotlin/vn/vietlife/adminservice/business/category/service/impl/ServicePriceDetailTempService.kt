@@ -3,6 +3,7 @@ package vn.vietlife.adminservice.business.category.service.impl
 import jakarta.transaction.Transactional
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
+import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import vn.vietlife.adminservice.business.category.dto.request.SearchServicePriceDetailRequestDTO
 import vn.vietlife.adminservice.business.category.dto.request.ServicePriceDetailRequestDTO
@@ -17,6 +18,9 @@ import vn.vietlife.adminservice.business.category.repository.ServicePriceDetailT
 import vn.vietlife.adminservice.business.category.repository.ServicePriceHistoryRepository
 import vn.vietlife.adminservice.business.category.repository.ServicePriceRepository
 import vn.vietlife.utils.RequestUtils
+import vn.vietlife.utils.exception.FeignException
+import vn.vietlife.utils.feign.AdminClient
+import java.math.BigDecimal
 
 @Service
 @Transactional
@@ -26,6 +30,7 @@ class ServicePriceDetailTempService(
     private val historyRepository: ServicePriceHistoryRepository,
     private val servicePriceRepository: ServicePriceRepository,
     private val requestUtils: RequestUtils,
+    private val adminClient: AdminClient,
 ) {
     fun save(dto: ServicePriceDetailRequestDTO): MutableList<ServicePriceDetailTemp> {
         //Xoa het data ma co cspId = cai dang cap nhat
@@ -41,9 +46,7 @@ class ServicePriceDetailTempService(
             .orElseThrow { ServicePriceNotFoundException("notFound", "Service price not found") }
 //        //Xoa het data ma co cspId = cai dang cap nhat
 //        tempRepository.deleteAllByCspId(dto.cspId)
-
-
-        //Copy bang gia hien tai vao temp neu nhu chua ton tai cspId, de lay nhung gia tu cac bang gia truoc da dc phe duyet
+        //Copy bang gia hien tai vao temp neu nhu chua ton tai cspId, de lay nhung gia tu cac bang gia truoc dang duoc ap dung
         if (!tempRepository.existsByCspId(csp.id!!)) {
             val priceDetails = detailRepository.findAllBySiteIdAndTypePriceId(
                 siteId = csp.siteId!!,
@@ -61,10 +64,35 @@ class ServicePriceDetailTempService(
             })
         }
 
+        //Lấy tất cả dịch vụ ra, nếu không có trong bảng giá temp thi gia = 0
+        val services = adminClient.getAllService().run {
+            if (this.status == HttpStatus.OK.value()) {
+                this.data
+            } else {
+                throw FeignException("feignException", "Cannot get all services")
+            }
+        }
+        //Lay tat ca dich vu ma khong chua chua duoc khoi tao gia; nghia la dich vu có tồn tại, nhưng chưa nằm trong bảng giá
+        val serviceHasPrice = tempRepository.findAllServiceIdsByCspId(cspId = csp.id!!).associateBy { it }
+        services?.forEach {
+            if (serviceHasPrice[it.id] === null) {
+                tempRepository.save(
+                    ServicePriceDetailTemp(
+                        serviceId = it.id,
+                        price = BigDecimal.ZERO,
+                        typePriceId = csp.priceType,
+                        cspId = dto.cspId,
+                        siteId = csp.siteId,
+                        version = csp.version
+                    )
+                )
+            }
+        }
 
         //Chi luu data vao bang tam
         return dto.mapServiceIdPrice?.map {
-            val detail = tempRepository.findByCspIdAndServiceId(
+
+        val detail = tempRepository.findByCspIdAndServiceId(
                 dto.cspId, it.key
             )?.apply {
                 price = it.value

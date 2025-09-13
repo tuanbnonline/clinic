@@ -2,6 +2,7 @@ package vn.vietlife.outpatientservice.business.register.service
 
 import com.fasterxml.jackson.databind.ObjectMapper
 import jakarta.transaction.Transactional
+import org.apache.commons.lang3.StringUtils
 import org.modelmapper.ModelMapper
 import org.slf4j.LoggerFactory
 import org.springframework.context.ApplicationEventPublisher
@@ -11,9 +12,9 @@ import org.springframework.data.domain.Pageable
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import vn.vietlife.core.config.I18n
-import vn.vietlife.core.constant.ServiceType
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
-import vn.vietlife.outpatientservice.business.event.*
+import vn.vietlife.outpatientservice.business.event.ClsServicePaymentCompletedEvent
+import vn.vietlife.outpatientservice.business.event.RegisterServiceExecutedEvent
 import vn.vietlife.outpatientservice.business.examination.service.ExamService
 import vn.vietlife.outpatientservice.business.register.constants.FeeStatus
 import vn.vietlife.outpatientservice.business.register.dto.request.PrescribedService
@@ -111,7 +112,7 @@ class RegisterServiceService(
         val isCombo = registerRequest.registerPoliciesInfo?.combos?.isNotEmpty() ?: false
 
         val areaIdFeign = registerRequest.registerServiceInfo?.deptService?.let { deptId ->
-            adminClient.getByCategoryNameAndId<LinkedHashMap<String, Any>>(
+            adminClient.getByTableNameAndId<LinkedHashMap<String, Any>>(
                 "DEPARTMENT",
                 deptId
             ).run {
@@ -532,9 +533,19 @@ class RegisterServiceService(
     }
 
     fun getLstRSFunctionalTest(
+        serviceTypeCode: String?,
         request: RegisterServiceFunctionalTestRequest, pageable: Pageable,
     ): Page<RegisterServiceFunctionalTestResponse> {
-        return registerServiceRepository.findAllRSFunctionalTest(request, pageable)
+        if (StringUtils.isBlank(request.registerCode)) {
+            request.registerCode = null
+        }
+        if (StringUtils.isBlank(request.registerOrderNumber)) {
+            request.registerOrderNumber = null
+        }
+        if (StringUtils.isBlank(request.patientName)) {
+            request.patientName = null
+        }
+        return registerServiceRepository.findAllRSFunctionalTest(serviceTypeCode, request, pageable)
     }
 
     fun getPrice(registerServiceId: UUID): BigDecimal? {

@@ -49,8 +49,9 @@ WHERE fc.register_id = :registerId
       AND fc.is_active = TRUE
       AND fc.patient_id = :patientId
       AND (:registerId IS NULL OR fc.register_id = :registerId)
+      AND (:serviceComboCustomerId IS NULL OR fcd.cancel_item = :serviceComboCustomerId)
     """, nativeQuery = true
     )
 
-    fun getLstFeeCancelDetail(patientId: UUID, registerId: UUID?): List<HmsFeeCancelDetail>
+    fun getLstFeeCancelDetail(patientId: UUID, registerId: UUID?, serviceComboCustomerId: UUID?): List<HmsFeeCancelDetail>
 }

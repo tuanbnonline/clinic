@@ -79,6 +79,7 @@ class FeeAdvanceService(
             feeAdvance.apply {
                 feeAdvanceRef = feeReturn.id
                 feeAdvanceNo = feeReturn.returnNo
+                feeAdvanceStatus = true
             }.let { feeAdvanceRepository.save(it) }
 
         } catch (e: Exception) {

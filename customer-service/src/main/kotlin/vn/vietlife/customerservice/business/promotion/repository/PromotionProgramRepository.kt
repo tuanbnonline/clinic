@@ -47,10 +47,12 @@ interface PromotionProgramRepository : JpaRepository<PromotionProgram, UUID> {
         from hms.promotion_program pp
             left join system.sys_category promoteType on pp.type_id = promoteType.id and promoteType.is_active = true and promoteType.is_deleted = false
             left join system.sys_site site on pp.site_id = site.id and site.is_deleted = false and site.is_active = true
-        where (coalesce(:#{#search.programName},null) is null or lower(pp.name) like concat('%',lower(:#{#search.programName}),'%'))
+        where (coalesce(:#{#search.programName},null) is null or unaccent(pp.name) ilike concat('%',unaccent(:#{#search.programName}),'%'))
         and (coalesce(:#{#search.isActive},null) is null or pp.is_active = :#{#search.isActive})
         and (coalesce(:#{#search.siteId},null) is null or pp.site_id = :#{#search.siteId})
         and (coalesce(:#{#search.typeId},null) is null or pp.type_id = :#{#search.typeId})
+        and (coalesce(:#{#search.fromDate},null) is null or pp.effective_date >= :#{#search.fromDate})
+        and (coalesce(:#{#search.toDate},null) is null or pp.effective_date <= :#{#search.toDate})
         and pp.is_deleted = false
     """, nativeQuery = true
     )

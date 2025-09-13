@@ -22,7 +22,8 @@ interface FeeAdvanceRepository : JpaRepository<HmsFeeAdvance, UUID> {
         fa.fee_advance       AS feeAdvance,
         fa.fee_advance_time  AS feeAdvanceTime,
         se.full_name         AS fullName,
-        fa.fee_advance_status AS feeAdvanceStatus
+        fa.fee_advance_status AS feeAdvanceStatus,
+        fa.fee_advance_no    AS feeAdvanceNo
     FROM hms.fee_advance fa
              LEFT JOIN system.sys_category sc ON fa.fee_advance_reason = sc.id
              LEFT JOIN system.sys_employee se ON fa.employee_id = se.id

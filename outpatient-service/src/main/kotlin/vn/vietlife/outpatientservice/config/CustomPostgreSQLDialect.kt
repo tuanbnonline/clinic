@@ -14,7 +14,7 @@ class CustomPostgreSQLDialect : PostgreSQLDialect() {
 
         functionRegistry.registerPattern(
             "unaccent",
-            "unaccent(coalesce(?1::text, ''))",
+            "lower(public.unaccent(coalesce(?1::text, '')))",
             typeConfiguration.basicTypeRegistry.resolve(StandardBasicTypes.STRING)
         )
     }
