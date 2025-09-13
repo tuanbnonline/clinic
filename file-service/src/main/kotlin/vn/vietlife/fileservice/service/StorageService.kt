@@ -2,12 +2,16 @@ package vn.vietlife.fileservice.service
 
 import org.springframework.core.io.ByteArrayResource
 import org.springframework.core.io.Resource
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
 import org.springframework.http.HttpHeaders
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
 import org.springframework.stereotype.Service
 import org.springframework.web.multipart.MultipartFile
+import vn.vietlife.core.constant.file.ObjectType
 import vn.vietlife.fileservice.dto.FileUploadRequest
+import vn.vietlife.fileservice.dto.request.SearchAttachmentRequest
 import vn.vietlife.fileservice.entity.Attachment
 import vn.vietlife.fileservice.repository.AttachmentRepository
 import vn.vietlife.minio.dto.ObjectFileDTO
@@ -19,7 +23,21 @@ class StorageService(
     private val attachmentRepository: AttachmentRepository,
     private val fileService: FileService,
 ) {
+
+    private fun createPathByObjectTypeAndObjectId(objectType: ObjectType, objectId: UUID): String {
+        return UUID.randomUUID().toString()
+    }
+
     private val mustConvertList = listOf("doc", "docx", "xlsx", "xls")
+
+    fun getAttachmentById(id: UUID): Attachment {
+        return attachmentRepository.findByIdAndIsDeleted(id) ?: throw RuntimeException("Attachment not found")
+    }
+
+    fun getAttachmentByPath(path: String): Attachment {
+        return attachmentRepository.findFirstByStoragePathAndIsDeleted(path)
+            ?: throw RuntimeException("Attachment not found")
+    }
 
     fun getFile(path: String): ByteArray? {
         return fileService.getFile(path)
@@ -39,8 +57,11 @@ class StorageService(
     }
 
     fun uploadAndSave(request: FileUploadRequest): Attachment {
-        val rs = uploadFile(request.objectType, request.file)
-        val attachments = attachmentRepository.findByObjectIdAndObjectType(request.objectId, request.objectType)
+        val rs = uploadFile(request.objectType.toString(), request.file)
+        val attachments = attachmentRepository.findByObjectIdAndObjectTypeAndIsDeleted(
+            request.objectId,
+            request.objectType
+        )
         val attachmentNew = if (attachments.isEmpty()) {
             attachmentRepository.save(
                 Attachment(
@@ -67,23 +88,85 @@ class StorageService(
         return attachmentRepository.save(attachmentNew)
     }
 
+
+    //New version
+
+
+    fun searchAttachment(search: SearchAttachmentRequest, pageable: Pageable): Page<Any> {
+        return Page.empty()
+    }
+
     fun previewResource(attachmentId: UUID): ResponseEntity<Resource>? {
-        val document = attachmentRepository.findById(attachmentId)
-        if (document.isPresent) {
-            val fileBytes = fileService.getFile(document.get().storagePath!!)
-            val extension: String = document.get().fileExtension!!
-            if (extension == "pdf") return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION)
-                .contentType(MediaType.parseMediaType("application/pdf"))
-                .body(ByteArrayResource(fileBytes!!))
+        val document = getAttachmentById(attachmentId)
+        return previewByPath(document.storagePath!!)
+    }
+
+
+    fun previewResourceByPath(path: String): ResponseEntity<Resource>? {
+        val document = getAttachmentByPath(path)
+        return previewByPath(document.storagePath!!)
+
+    }
+
+    private fun previewByPath(path: String): ResponseEntity<Resource> {
+        val fileBytes = fileService.getFile(path)
+        val extension: String = path.substringAfterLast(".")
+        if (extension == "pdf") return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION)
+            .contentType(MediaType.parseMediaType("application/pdf"))
+            .body(ByteArrayResource(fileBytes!!))
 //            if (mustConvertList.contains(extension)) {
 //                val result = ByteArrayResource(convertService.exportPdf(fileBytes))
 //                return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION)
 //                    .contentType(MediaType.parseMediaType("application/pdf")).body(result)
 //            }
-            return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION)
-                .contentType(MediaType.parseMediaType("image/jpeg"))
-                .body(ByteArrayResource(fileBytes!!))
-        }
-        throw java.lang.RuntimeException("File not found!")
+        return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION)
+            .contentType(MediaType.parseMediaType("image/jpeg"))
+            .body(ByteArrayResource(fileBytes!!))
     }
+
+
+    fun localSingleUpload(file: MultipartFile, objectId: UUID, objectType: ObjectType): Attachment? {
+        return localMultiUpload(listOf(file), objectId, objectType).firstOrNull()
+    }
+
+    fun localMultiUpload(files: List<MultipartFile>, objectId: UUID, objectType: ObjectType): MutableList<Attachment> {
+        val uploadFiles = fileService.uploadFiles(
+            channel = createPathByObjectTypeAndObjectId(objectType, objectId),
+            files = files,
+        )
+        val attachments = uploadFiles.map {
+            Attachment.fromObjectFile(it).apply {
+                this.objectId = objectId
+                this.objectType = objectType
+            }
+
+        }
+        return attachmentRepository.saveAll(
+            attachments
+        )
+    }
+
+    fun getFileById(id: UUID): ByteArray? {
+        return getAttachmentById(id).run {
+            storagePath?.let {
+                fileService.getFile(this.storagePath!!)
+            } ?: throw RuntimeException("Storage path is null")
+        }
+    }
+
+    fun deleteById(id: UUID): Attachment {
+        return getAttachmentById(id).run {
+            isDeleted = true
+            attachmentRepository.save(this)
+        }
+    }
+
+    fun deleteByPath(path: String): Attachment {
+        return getAttachmentByPath(path).run {
+            isDeleted = true
+            attachmentRepository.save(this)
+        }
+    }
+
+
 }
