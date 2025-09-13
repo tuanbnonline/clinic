@@ -42,7 +42,10 @@ class FeeController(
     }
 
     @GetMapping("")
-    fun getLstFeeByRegisterIdOrComboId(@RequestParam registerId: UUID?,@RequestParam serviceComboCustomerId: UUID? ): BaseResponse {
+    fun getLstFeeByRegisterIdOrComboId(
+        @RequestParam registerId: UUID?,
+        @RequestParam serviceComboCustomerId: UUID?
+    ): BaseResponse {
         return BaseResponse(feeService.getLstFeeByRegisterIdOrComboId(registerId, serviceComboCustomerId))
     }
 
@@ -61,8 +64,8 @@ class FeeController(
     }
 
     @GetMapping("{serviceComboCustomerId}/service-combo")
-    fun getServiceComBoCustomerDetail(@PathVariable serviceComboCustomerId: UUID, pageable: Pageable): BaseResponse {
-        return BaseResponse(feeService.getServiceComBoCustomerDetail(serviceComboCustomerId, pageable))
+    fun getServiceComBoCustomer(@PathVariable serviceComboCustomerId: UUID, pageable: Pageable): BaseResponse {
+        return BaseResponse(feeService.getServiceComBoCustomer(serviceComboCustomerId, pageable))
     }
 
     @GetMapping("/patient-histories")

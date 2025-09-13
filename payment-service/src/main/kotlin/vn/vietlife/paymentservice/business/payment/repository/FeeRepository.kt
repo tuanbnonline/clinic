@@ -74,7 +74,8 @@ WHERE hr.id = CAST(:registerId AS uuid)
 SELECT hf.id          AS feeId,
        hf.fee_number AS feeNumber,
        hf.register_id AS registerId,
-       hf.contract_id AS contractId
+       hf.contract_id AS contractId,
+       hf.fee_payment_total AS feePaymentTotal
 FROM hms.fee hf
 WHERE hf.is_deleted = FALSE
   AND hf.is_active = TRUE
@@ -393,32 +394,27 @@ ORDER BY hf.fee_time DESC
 
     @Query(
         """
-    SELECT DISTINCT scd.id                         AS serviceId,
-                ss.name                        AS serviceName,
-                'Combo'                        AS priceType,
-                TRUE                           AS combo,
-                spd.price_combo                AS price,
-                scd.quantity                   AS quantity,
-                -- intoMoney = price * quantity
-                spd.price_combo * scd.quantity AS intoMoney,
-                0                              AS discount,
-                -- costAfter = price - discount
-                spd.price_combo * scd.quantity AS costAfter,
-                NULL                           AS status,
-                scc.payment_status             AS feeStatus,
-                NULL                           AS registerId,
-                hp.id                          AS patientId,
-                NULL                           AS registerCode,
-                NULL                           AS registerType,
-                NULL                           AS feeAdvance,
-                scc.combo_id                   AS comboId
-FROM hms.service_combo_customer_detail scd
-         LEFT JOIN hms.service_combo_customer scc ON scd.service_combo_customer_id = scc.id
+    SELECT DISTINCT scc.id             AS serviceId,
+                sc.name            AS serviceName,
+                ''                 AS priceType,
+                TRUE               AS combo,
+                scc.price_sell     AS price,
+                1                  AS quantity,
+                scc.price_sell * 1 AS intoMoney,
+                0                  AS discount,
+                scc.price_sell * 1 AS costAfter,
+                NULL               AS status,
+                scc.payment_status AS feeStatus,
+                NULL               AS registerId,
+                hp.id              AS patientId,
+                NULL               AS registerCode,
+                NULL               AS registerType,
+                NULL               AS feeAdvance,
+                scc.combo_id       AS comboId
+FROM hms.service_combo_customer scc
          LEFT JOIN hms.patient hp ON scc.customer_id = hp.id
-         INNER JOIN system.sys_service_combo_detail spd
-                    ON scd.service_id = spd.service_id AND scc.combo_id = spd.combo_id
-         LEFT JOIN system.sys_service ss ON scd.service_id = ss.id
-WHERE scd.service_combo_customer_id = :serviceComboCustomerId
+LEFT JOIN system.sys_service_combo sc ON scc.combo_id = sc.id
+WHERE scc.id = :serviceComboCustomerId
   AND hp.is_deleted = FALSE
   AND hp.is_active = TRUE
   AND scc.is_active = TRUE
@@ -428,7 +424,7 @@ WHERE scd.service_combo_customer_id = :serviceComboCustomerId
   AND CURRENT_TIMESTAMP < scc.expire_time
     """, nativeQuery = true
     )
-    fun getServiceComBoCustomerDetail(serviceComboCustomerId: UUID, pageable: Pageable): Page<RegisterServiceResponse>
+    fun getServiceComBoCustomer(serviceComboCustomerId: UUID, pageable: Pageable): Page<RegisterServiceResponse>
 
 
     @Query(

@@ -329,8 +329,8 @@ class FeeService(
         }
     }
 
-    fun getServiceComBoCustomerDetail(serviceComboCustomerId: UUID, pageable: Pageable): Page<RegisterServiceResponse> {
-        return feeRepository.getServiceComBoCustomerDetail(serviceComboCustomerId, pageable)
+    fun getServiceComBoCustomer(serviceComboCustomerId: UUID, pageable: Pageable): Page<RegisterServiceResponse> {
+        return feeRepository.getServiceComBoCustomer(serviceComboCustomerId, pageable)
     }
 
     @Transactional

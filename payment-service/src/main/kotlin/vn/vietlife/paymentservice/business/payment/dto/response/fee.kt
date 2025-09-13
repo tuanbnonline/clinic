@@ -12,6 +12,7 @@ interface FeeResponse {
     val feeNumber: String?
     val registerId: UUID?
     val contractId: UUID?
+    val feePaymentTotal: BigDecimal?
 }
 
 interface FeeDetailResponse {

@@ -5,7 +5,10 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.RequestParam
 import vn.vietlife.paymentservice.business.payment.dto.request.FeeCancelRequestDTO
+import vn.vietlife.paymentservice.business.payment.dto.response.CancelReturn
 import vn.vietlife.paymentservice.business.payment.dto.response.FeeCancelResponse
 import vn.vietlife.paymentservice.business.payment.entity.HmsFeeCancel
 import vn.vietlife.paymentservice.business.payment.entity.HmsFeeCancelDetail
@@ -45,8 +48,9 @@ class FeeCancelService(
                 patientId = fee.pid
                 registerId = fee.registerId
                 cancelNo = code
-                typeCancel = null // chưa biết
+                typeCancel = dto?.typeCancel
                 feeCancel = dto?.feeCancel?.toBigDecimal()
+                typeCancel = dto?.typeCancel
                 feeCancelReason = dto?.feeCancelReason
                 feeCancelRef = dto?.feeNumber
                 feeCancelNo = dto?.feeNumberNo
@@ -57,19 +61,30 @@ class FeeCancelService(
 
             feeCancelRepository.save(feeCancel)
 
-            val lstFeeDetail = dto?.cancelItem
-            feeDetailService.updateIsCancel(lstFeeDetail)
-            val lstFeeCancelDetail = lstFeeDetail!!.map { it ->
+            if (fee.registerId != null) {
 
+                val lstFeeDetail = dto?.cancelItem
+                feeDetailService.updateIsCancel(lstFeeDetail)
+                val lstFeeCancelDetail = lstFeeDetail!!.map { it ->
+
+                    HmsFeeCancelDetail().apply {
+                        id = null
+                        cancelId = feeCancel.id
+                        cancelNo = feeCancel.cancelNo
+                        cancelItem = it
+                        cancel = dto.feeCancel?.toBigDecimal()
+                    }
+                }
+                feeCancelDetailRepository.saveAll(lstFeeCancelDetail)
+            } else {
                 HmsFeeCancelDetail().apply {
                     id = null
                     cancelId = feeCancel.id
                     cancelNo = feeCancel.cancelNo
-                    cancelItem = it
-                    cancel = dto.feeCancel?.toBigDecimal()
+                    cancelItem = dto?.feeNumber
+                    cancel = dto?.feeCancel?.toBigDecimal()
                 }
             }
-            feeCancelDetailRepository.saveAll(lstFeeCancelDetail)
 
             return feeCancel
         } catch (e: Exception) {
@@ -80,5 +95,23 @@ class FeeCancelService(
 
     fun getLstFeeCancelByRegisterId(registerId: UUID, pageable: Pageable): Page<FeeCancelResponse> {
         return feeCancelDetailRepository.getLstFeeCancelByRegisterId(registerId, pageable)
+    }
+
+    fun getLstFeeCancelForReturn(
+        patientId: UUID?,
+        registerId: UUID?,
+        typeCancel: String?
+    ): List<CancelReturn> {
+        println(typeCancel)
+        return feeCancelRepository.getLstCancelForReturn(patientId, registerId, typeCancel)
+    }
+
+    fun getFeeCancelForReturnCombo(
+        patientId: UUID?,
+        serviceComboCustomerId: UUID?,
+        typeCancel: String?
+    ): List<CancelReturn> {
+        println(typeCancel)
+        return feeCancelRepository.getLstCancelForReturnCombo(patientId, serviceComboCustomerId, typeCancel)
     }
 }

@@ -213,7 +213,7 @@ class ServiceCustomerComboService(
         return repository.getAllServiceComboByServiceCustomerComboIds(ids)
     }
 
-    fun getTotalAmountByServiceComboCustomerId(serviceComboCustomerId: UUID): ServiceComboCustomerAmount {
+    fun getTotalAmountByServiceComboCustomerId(serviceComboCustomerId: UUID): ServiceComboCustomerAmount? {
         return repository.getTotalAmountByServiceComboCustomerId(serviceComboCustomerId)
     }
 }

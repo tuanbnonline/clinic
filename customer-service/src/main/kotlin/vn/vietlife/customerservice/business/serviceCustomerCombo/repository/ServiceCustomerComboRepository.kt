@@ -103,9 +103,10 @@ WHERE scc.is_deleted = FALSE
         scc.price_base AS priceBase
         FROM hms.service_combo_customer scc
         WHERE scc.id = :serviceComboCustomerId
+        AND scc.payment_status = 0
     """, nativeQuery = true
     )
-    fun getTotalAmountByServiceComboCustomerId(serviceComboCustomerId: UUID): ServiceComboCustomerAmount
+    fun getTotalAmountByServiceComboCustomerId(serviceComboCustomerId: UUID): ServiceComboCustomerAmount?
 
 
 }
