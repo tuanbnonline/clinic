@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.outpatientservice.business.examination.dto.request.AdditionalSpecialtyRequest
 import vn.vietlife.outpatientservice.business.examination.dto.request.ExamConclusionRequest
 import vn.vietlife.outpatientservice.business.examination.dto.request.ExamPrescriptionConsumableRequest
+import vn.vietlife.outpatientservice.business.examination.dto.request.ExaminationSearch
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamNursingResponse
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamOverviewResponse
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamSurveyDTO
@@ -53,7 +54,7 @@ class ExaminationController(
 ) {
 
     @GetMapping("/search")
-    fun search() = BaseResponse(examService.search())
+    fun search(examinationSearch: ExaminationSearch, pageable: Pageable) = BaseResponse(examService.search(examinationSearch, pageable))
 
     @GetMapping("/register/code")
     fun getByCode(registerCode: String) = BaseResponse(registerService.findOutpatientVisitByCode(registerCode))
