@@ -19,10 +19,11 @@ interface ServiceRepository : ICategoryHasCodeRepository<Service> {
     @Query(
         """
         select new vn.vietlife.adminservice.business.category.dto.response.ServiceDTO(
-        s,sg,c1.name,c2.name
+        s,sg,c1.name,c2.name,st
         )
         from Service s
             left join ServiceGroup sg on sg.id = s.serviceGroupId and sg.isActive = true and sg.isDeleted = false
+            left join Category st on st.id = sg.typeId and st.isActive = true and st.isDeleted = false
             left join Category c1 on s.unit = c1.id and c1.isActive = true and c1.isDeleted = false
             left join Category c2 on s.typeProcedureSurgery = c2.id and c2.isActive = true and c2.isDeleted = false
         where 
