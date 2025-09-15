@@ -103,6 +103,8 @@ data class RelativeInformation(
 )
 
 data class RegisterInformation(
+    var code: String? = null,
+    var age: Int? = null,
     var registerDate: LocalDateTime? = null,
     var registerType: UUID? = null,
     var requestType: UUID? = null,
@@ -122,6 +124,7 @@ data class RegisterInformation(
     var personalDocNumber: String? = null,
     var personalDocDateStart: LocalDate? = null,
     var personalDocDateEnd: LocalDate? = null,
+    var personalDocIssuedBy: String? = null,
     var relativeId: UUID? = null,
     var docTypeCode: String? = null,
 )
