@@ -2,6 +2,10 @@ package vn.vietlife.outpatientservice.business.lis.specimen
 
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
+import org.springframework.jdbc.core.BeanPropertyRowMapper
+import org.springframework.jdbc.core.namedparam.MapSqlParameterSource
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate
+import org.springframework.stereotype.Component
 import org.springframework.stereotype.Repository
 import vn.vietlife.outpatientservice.business.lis.entity.SpecimenTest
 import vn.vietlife.outpatientservice.business.lis.hematology_biochemistry_urinalysis.ServiceParameterTestResultProjection
@@ -10,7 +14,14 @@ import java.util.*
 @Repository
 interface LabSpecimenTestRepository : JpaRepository<SpecimenTest, UUID> {
 
-    @Query(
+
+    fun findAllBySid(sid: String): List<SpecimenTest>
+
+}
+
+@Component
+class LabSpecimenTestJDBCTemplate(val namedParameterJdbcTemplate: NamedParameterJdbcTemplate) {
+    val SQLfindAllByRegisterOrderId=
         """
             SELECT 
                  hst.id AS testId,
@@ -38,9 +49,15 @@ interface LabSpecimenTestRepository : JpaRepository<SpecimenTest, UUID> {
             LEFT JOIN hms.specimen hcp ON hcp.sid=hst.sid AND hcp.is_deleted = FALSE AND hcp.is_active = TRUE
             LEFT JOIN system.sys_machine sla ON sla.id=hcp.lab_analyzer_id AND sla.is_deleted = FALSE AND sla.is_active = TRUE
             WHERE hcp.register_order_id=:registerOrderId
-    """, nativeQuery = true
-    )
-    fun findAllByRegisterOrderId(registerOrderId: UUID): List<ServiceParameterTestResultProjection>
-    fun findAllBySid(sid: String): List<SpecimenTest>
-
+    """
+    fun findAllByRegisterOrderId(registerOrderId: UUID): List<ServiceParameterTestResultProjection>{
+       return namedParameterJdbcTemplate.query(
+            SQLfindAllByRegisterOrderId,
+            MapSqlParameterSource()
+                .addValue("registerOrderId", registerOrderId),
+            BeanPropertyRowMapper(
+                ServiceParameterTestResultProjection::class.java
+            )
+        )
+    }
 }

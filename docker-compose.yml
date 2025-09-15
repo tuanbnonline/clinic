@@ -182,6 +182,20 @@ services:
     networks:
       - microservice-net
 
+  schedule-service:
+    build:
+      context: .
+      dockerfile: schedule-service/Dockerfile
+    container_name: schedule-service
+    ports:
+      - "8087:8087"
+    environment:
+      - DATABASE_URL=${DATABASE_URL}
+      - DATABASE_USERNAME=${DATABASE_USERNAME}
+      - DATABASE_PASSWORD=${DATABASE_PASSWORD}
+    networks:
+      - microservice-net
+
 networks:
   microservice-net:
     driver: bridge

@@ -7,6 +7,7 @@ import java.util.*
 interface IOutpatientVisit {
     val registerId: UUID?
     val registerCode: String?
+    val examNumber: String?
     val patientId: UUID?
     val pid: String?
     val fullName: String?

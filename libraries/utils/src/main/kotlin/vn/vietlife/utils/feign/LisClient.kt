@@ -5,6 +5,8 @@ import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestParam
+import vn.vietlife.utils.feign.dto.ReferenceRangeFeignRequest
+import vn.vietlife.utils.feign.dto.ReferenceRangeFeignResponse
 import vn.vietlife.utils.feign.dto.response.ServiceParameterFeignResponse
 import vn.vietlife.utils.payload.FeignResponse
 
@@ -14,6 +16,12 @@ interface LisClient {
     fun getAllServiceParameterByServiceIdIn(
         @RequestParam serviceIds: List<Long>
     ): FeignResponse<List<ServiceParameterFeignResponse>>
+
+    @PostMapping("/api/v1/service-ref-range/reference-range")
+    fun findAllServiceRefRangeByServiceParameter(
+        @RequestBody param: ReferenceRangeFeignRequest
+    ): FeignResponse<List<ReferenceRangeFeignResponse>>
+
 
     @PostMapping("/api/v1/his2lis")
     fun sendHis2Lis(@RequestBody json: String): FeignResponse<Unit>

@@ -26,9 +26,9 @@ data class Order(
 
     var serviceGroupId: UUID? = null,
 
-    var deptOrder: Long? = null,
+    var deptOrder: UUID? = null,
 
-    var userOrder: Long? = null,
+    var userOrder: UUID? = null,
 
     var statusPayment: Int? = null,
 

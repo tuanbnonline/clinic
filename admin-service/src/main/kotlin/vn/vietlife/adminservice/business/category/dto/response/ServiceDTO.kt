@@ -39,8 +39,9 @@ data class ServiceDTO(
     var serviceTypeId: UUID? = null,
     var serviceTypeName: String? = null,
     var serviceTypeCode: String? = null,
+    var specialityName: String? = null,
 ) : Serializable {
-    constructor(s: Service, serviceGroup: ServiceGroup?, unitName: String?, typeProcedureSurgeryName: String?) : this(
+    constructor(s: Service, serviceGroup: ServiceGroup?, unitName: String?, typeProcedureSurgeryName: String?, specialityName: String?) : this(
         id = s.id,
         code = s.code,
         name = s.name,
@@ -65,6 +66,7 @@ data class ServiceDTO(
         typeProcedureSurgeryName = typeProcedureSurgeryName,
         timeProcess = s.timeProcess,
         scope = s.scope,
+        specialityName = specialityName
     ) {
 
     }
@@ -75,7 +77,7 @@ data class ServiceDTO(
         unitName: String?,
         typeProcedureSurgeryName: String?,
         serviceType: Category? = null,
-    ) : this(s, serviceGroup, unitName, typeProcedureSurgeryName) {
+    ) : this(s, serviceGroup, unitName, typeProcedureSurgeryName, "") {
         serviceTypeId = serviceType?.id
         serviceTypeName = serviceType?.name
         serviceTypeCode = serviceType?.code

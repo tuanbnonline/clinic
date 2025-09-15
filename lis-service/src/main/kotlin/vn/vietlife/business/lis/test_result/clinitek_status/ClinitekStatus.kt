@@ -28,7 +28,7 @@ class ClinitekStatus(val processTestResult: (LabTestResult) -> Unit) {
             for (match in matches) {
                 if (match.value.split(",").size < 30)
                     continue
-                process(labAnalyzerId, match.value)
+                    process(labAnalyzerId, match.value)
             }
 
             if (matches.isNotEmpty()) {
