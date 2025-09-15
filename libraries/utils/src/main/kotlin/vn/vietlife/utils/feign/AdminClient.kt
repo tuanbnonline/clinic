@@ -22,10 +22,15 @@ interface AdminClient {
     ): FeignResponsePage<T>
 
     @GetMapping("/api/v1/common/category/{categoryName}/{id}")
-    fun <T> getByCategoryNameAndId(
+    fun <T> getByTableNameAndId(
         @PathVariable categoryName: String,
         @PathVariable id: UUID,
     ): FeignResponse<T>
+
+    @GetMapping("/api/v1/category/{id}")
+    fun getByCategoryById(
+        @PathVariable id: UUID,
+    ): FeignResponse<CategoryFeignResponseDTO>
 
     @GetMapping("/api/v1/category/search")
     fun search(
@@ -126,5 +131,8 @@ interface AdminClient {
 
     @GetMapping("/api/v1/machines/{id}")
     fun getMachineById(@PathVariable id: UUID): FeignResponse<MachineFeignResponse>
+
+    @GetMapping("/api/v1/services/list-all")
+    fun getAllService(): FeignResponse<List<ServiceFeignResponse>>
 
 }

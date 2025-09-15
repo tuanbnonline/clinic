@@ -5,7 +5,6 @@ import vn.vietlife.business.lis.test_result.Gender
 import vn.vietlife.business.system.entity.ReferenceRangeValue
 import vn.vietlife.business.system.entity.ServiceRefRange
 import vn.vietlife.shared.AbnormalFlag
-import vn.vietlife.shared.QualitativeResultType
 import vn.vietlife.shared.TypeData
 
 @Service
@@ -70,9 +69,36 @@ class ServiceRefRangeService(
     fun getReferenceRange(ref: ServiceRefRange, sex: String?, age: Int?): String? {
         return when (ref.typeData!!) {
             TypeData.NUMERIC -> getRefRange(ref, sex, age).toString()
-            TypeData.TEXT -> QualitativeResultType.parse(ref.generateValue)
-                .takeIf { it != QualitativeResultType.UNKNOWN }
-                ?.displayName ?: ref.generateValue
+            TypeData.TEXT -> ref.generateValue
+//                QualitativeResultType.parse(ref.generateValue)
+//                .takeIf { it != QualitativeResultType.UNKNOWN }
+//                ?.displayName ?: ref.generateValue
         }
+    }
+
+    fun findAllByServiceParameter(param: ServiceRefRangeRequest): List<ReferenceRangeResponse> {
+        val age = param.age
+        val sex = param.sex
+        val serviceParameters = param.serviceParameters
+        val serviceIdParameterIdList = serviceParameters?.map {
+            if (it.parameterId != null)
+                "${it.serviceId}${it.parameterId}"
+            else
+                it.serviceId.toString()
+        } ?: emptyList()
+        val serviceRefRanges =
+            serviceRefRangeRepository.findAllByConcatServiceIdAndParameterIdIn(serviceIdParameterIdList)
+        val serviceRefRangeMap = serviceRefRanges.associateBy { "${it.serviceId}${it.parameterId}" }
+        return serviceParameters?.mapNotNull {
+            val ref = serviceRefRangeMap["${it.serviceId}${it.parameterId}"] ?: return@mapNotNull null
+
+            val referenceRange = getReferenceRange(ref, sex, age)
+            ReferenceRangeResponse().apply {
+                serviceId = it.serviceId
+                parameterId = it.parameterId
+                this.referenceRange = referenceRange
+                unit=ref.unit
+            }
+        } ?: emptyList()
     }
 }

@@ -12,7 +12,8 @@ import java.util.*
 
 @RestController
 @RequestMapping("/api/v1/service-dept")
-internal class ServiceDeptController(private val serviceDeptService: ServiceDeptService) {
+class ServiceDeptController(private val serviceDeptService: ServiceDeptService) {
+
 
     @GetMapping("/get-all")
     fun getAll() = BaseResponse(serviceDeptService.findAllDeletedFalse())

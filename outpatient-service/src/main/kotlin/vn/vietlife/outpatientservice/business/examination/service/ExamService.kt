@@ -1,11 +1,13 @@
 package vn.vietlife.outpatientservice.business.examination.service
 
+import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.core.constant.FixedCategoryCode
 import vn.vietlife.outpatientservice.business.examination.constants.ExamIcdType
+import vn.vietlife.outpatientservice.business.examination.dto.request.ExaminationSearch
 import vn.vietlife.outpatientservice.business.examination.dto.request.NursingCareSearch
 import vn.vietlife.outpatientservice.business.examination.dto.response.projection.NursingCareProjection
 import vn.vietlife.outpatientservice.business.examination.entity.ExamEntity
@@ -17,6 +19,7 @@ import vn.vietlife.outpatientservice.business.register.constants.ExaminationDocT
 import vn.vietlife.outpatientservice.business.register.constants.ExaminationStatus
 import vn.vietlife.outpatientservice.business.register.constants.FeeStatus
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
+import vn.vietlife.outpatientservice.business.register.dto.response.IOutpatientVisit
 import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEntity
@@ -36,7 +39,7 @@ class ExamService(
     private val requestUtils: RequestUtils,
     private val registerRepository: RegisterRepository,
 ) {
-    val logger = LoggerFactory.getLogger(this::class.java)
+    val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
     fun findById(id: UUID): ExamEntity {
         return examRepository.findById(id).orElseThrow { ExamException("examNotFound", "Exam not found") }
@@ -49,7 +52,31 @@ class ExamService(
     fun findByRegisterCode(registerCode: String) =
         examRepository.findByRegisterCode(registerCode)
 
-    fun search() = examRepository.search(FixedCategoryCode.EXAMINATION_CODE.code, FeeStatus.PAID.ordinal)
+    fun search(examinationSearch: ExaminationSearch, pageable: Pageable): Page<IOutpatientVisit> {
+        examinationSearch.pid = StringFormat.addWildcards(examinationSearch.pid)
+        examinationSearch.fullName = StringFormat.addWildcards(examinationSearch.fullName)
+        examinationSearch.registerCode = StringFormat.addWildcards(examinationSearch.registerCode)
+
+        examinationSearch.registerDateTimeFrom =
+            examinationSearch.registerDateFrom?.atStartOfDay() ?: LocalDateTime.of(1, Month.JANUARY, 1, 0, 0, 0)
+        examinationSearch.registerDateTimeTo =
+            examinationSearch.registerDateTo?.plusDays(1)?.atStartOfDay() ?: LocalDateTime.of(
+                9999,
+                Month.DECEMBER,
+                31,
+                23,
+                59,
+                59
+            )
+
+        return examRepository.search(
+            examinationSearch,
+            FixedCategoryCode.EXAMINATION_CODE.code,
+            FeeStatus.PAID.ordinal,
+            pageable
+        )
+    }
+
 
     fun saveExam(
         registerRequest: RegisterRequest,

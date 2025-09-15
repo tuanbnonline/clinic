@@ -13,6 +13,7 @@ import vn.vietlife.adminservice.business.category.exception.CategoryDuplicateCod
 import vn.vietlife.adminservice.business.category.exception.PharmaValidationException
 import vn.vietlife.adminservice.business.category.repository.PharmaRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
+import vn.vietlife.utils.string.normalizeAndRemoveDiacritics
 import java.util.*
 
 @Service
@@ -56,9 +57,10 @@ class PharmaService(
             }
             nameIdx++
         }
+        newCode = newCode.normalizeAndRemoveDiacritics()
 
         val existsCodes = repository.getListCodeExistsByCode(newCode)
-        while (existsCodes.contains(newCode + (suffix ?: ""))) {
+        while (existsCodes.contains((newCode + (suffix ?: "")).uppercase())) {
             suffix = (suffix ?: 0) + 1
         }
         return (newCode + (suffix ?: "")).uppercase()

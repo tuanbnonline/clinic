@@ -12,9 +12,9 @@ import org.springframework.data.domain.Pageable
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import vn.vietlife.core.config.I18n
-import vn.vietlife.core.constant.ServiceType
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
-import vn.vietlife.outpatientservice.business.event.*
+import vn.vietlife.outpatientservice.business.event.ClsServicePaymentCompletedEvent
+import vn.vietlife.outpatientservice.business.event.RegisterServiceExecutedEvent
 import vn.vietlife.outpatientservice.business.examination.service.ExamService
 import vn.vietlife.outpatientservice.business.register.constants.FeeStatus
 import vn.vietlife.outpatientservice.business.register.dto.request.PrescribedService
@@ -112,7 +112,7 @@ class RegisterServiceService(
         val isCombo = registerRequest.registerPoliciesInfo?.combos?.isNotEmpty() ?: false
 
         val areaIdFeign = registerRequest.registerServiceInfo?.deptService?.let { deptId ->
-            adminClient.getByCategoryNameAndId<LinkedHashMap<String, Any>>(
+            adminClient.getByTableNameAndId<LinkedHashMap<String, Any>>(
                 "DEPARTMENT",
                 deptId
             ).run {
@@ -328,7 +328,7 @@ class RegisterServiceService(
     }
 
 
-    //LIEN KET CLS & LIS
+    //LIEN KET CLS
     fun editOrSavePrescribedServiceEntities(
         registerId: UUID, examId: UUID?, prescribedServices: List<RegisterServiceEntity>,
     ): List<RegisterServiceEntity> {
@@ -435,6 +435,13 @@ class RegisterServiceService(
                             serviceGroupCodeMap[serviceMap[first.serviceId]?.serviceGroupId] ?: "", register
                         )
                         serviceTypeId = serviceGroupMap[serviceMap[first.serviceId]?.serviceGroupId!!]?.typeId
+
+                        //TODO: Tam thoi de la OUTPATIENT
+                        scope = "OUTPATIENT"
+
+                        //TODO:Khi 2 dịch vụ cùng một nhóm dịch vụ nhưng khác nơi thực hiện thì chuyện gì sẽ xảy ra?
+                        deptService = first.deptService
+
                         deptOrder = first.deptOrder
                         userOrder = first.userOrder
                         status = RegisterOrderStatus.CREATED

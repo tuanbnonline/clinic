@@ -31,15 +31,15 @@ data class OrderDetail(
 
     val quantity: BigDecimal? = null,
 
-    val deptOrder: Int? = null,
+    val deptOrder: UUID? = null,
 
-    val userOrder: Int? = null,
+    val userOrder: UUID? = null,
 
     val areaId: UUID? = null,
 
-    val deptService: Long? = null,
+    val deptService: UUID? = null,
 
-    val userService: Long? = null,
+    val userService: UUID? = null,
 
     val feeId: UUID? = null,
 

@@ -22,8 +22,8 @@ interface ServiceComboDetailRepository : ICategoryRepository<ServiceComboDetail>
         """
         SELECT new vn.vietlife.adminservice.business.protocol.dto.response.ServiceComboDetailDTO(scd, s,sg) FROM ServiceComboDetail scd
             LEFT JOIN ServiceCombo sc ON scd.comboId = sc.id AND sc.isDeleted = false AND sc.isActive = true
-            LEFT JOIN Service s ON scd.serviceId = s.id AND sc.isDeleted = false AND sc.isActive = true
-            LEFT JOIN ServiceGroup sg ON sg.id = s.serviceGroupId AND sg.isDeleted = false AND sg.isActive = true
+            JOIN Service s ON scd.serviceId = s.id AND s.isDeleted = false AND s.isActive = true
+            JOIN ServiceGroup sg ON sg.id = s.serviceGroupId AND sg.isDeleted = false AND sg.isActive = true
         WHERE scd.isDeleted = false AND scd.isActive = true AND sc.id = :comboId
         """
     )

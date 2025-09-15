@@ -4,7 +4,7 @@ import jakarta.transaction.Transactional
 import org.springframework.context.event.EventListener
 import org.springframework.stereotype.Service
 import vn.vietlife.outpatientservice.business.event.RegisterOrderExecutedEvent
-import vn.vietlife.outpatientservice.business.event.RegisterOrderMoveSendOutEvent
+import vn.vietlife.outpatientservice.business.event.MoveRegisterOrderSendOutEvent
 import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterOrderEntity
 import vn.vietlife.outpatientservice.business.register.exception.RegisterOrderNotFoundException
@@ -39,7 +39,8 @@ class RegisterOrderService(
 
     //CẬP NHẬT LẠI PHIẾU CHỈ ĐỊNH (REGISTER ORDER) -> GỬI NGOÀI TRƯỜNG HỢP MÁY HỎNG HOẶC LÝ DO GÌ ĐÓ KO THỰC HIỆN ĐƯỢC
     @EventListener
-    fun onOutsourcedTestEventEvent(event: RegisterOrderMoveSendOutEvent) {
+    @Transactional
+    fun onOutsourcedTestEventEvent(event: MoveRegisterOrderSendOutEvent) {
         val registerOrder = findByRegisterOrderNumber(event.registerOrderNumber)
         registerOrder.isOutService = true
     }

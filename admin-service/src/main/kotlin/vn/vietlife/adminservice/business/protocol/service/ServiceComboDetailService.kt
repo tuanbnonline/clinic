@@ -8,10 +8,12 @@ import vn.vietlife.adminservice.business.category.service.ACategoryService
 import vn.vietlife.adminservice.business.protocol.dto.response.PrescribedServiceDTO
 import vn.vietlife.adminservice.business.protocol.entity.ServiceComboDetail
 import vn.vietlife.adminservice.business.protocol.repository.ServiceComboDetailRepository
+import vn.vietlife.adminservice.business.protocol.repository.ServiceComboRepository
 import java.util.*
 
 @Service
 class ServiceComboDetailService(
+    private val serviceComboRepository: ServiceComboRepository,
     private val serviceComboDetailRepository: ServiceComboDetailRepository,
     objectMapper: ObjectMapper,
 ) : ACategoryService<ServiceComboDetail>(serviceComboDetailRepository, objectMapper) {
@@ -32,6 +34,14 @@ class ServiceComboDetailService(
         serviceComboDetailRepository.saveAll(currentServiceComboDetails)
 
         serviceComboDetails.forEach { serviceComboDetail -> serviceComboDetail.comboId = comboId }
+
+        val serviceCombo = serviceComboRepository.findById(comboId).orElse(null)
+        if (serviceCombo != null) {
+            serviceCombo.price = serviceComboDetails.sumOf { it.priceCombo ?: 0.0 }
+            serviceCombo.priceSell = serviceComboDetails.sumOf { (it.priceBasic ?: 0.0) * (it.quantity ?: 0) }
+            serviceComboRepository.save(serviceCombo)
+        }
+
         serviceComboDetailRepository.saveAll(serviceComboDetails)
     }
 

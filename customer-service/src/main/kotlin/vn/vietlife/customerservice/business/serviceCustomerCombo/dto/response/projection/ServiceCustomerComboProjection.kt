@@ -20,4 +20,5 @@ interface ServiceCustomerComboProjection {
     fun getExpiredTime(): LocalDateTime?
     fun getIsActive(): String?
     fun getStatus(): String?
+    fun getPaymentStatus(): Short?
 }

@@ -18,13 +18,15 @@ import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.OtherTestR
 import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.SpecimenReceptionRequest
 import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.TestResultHistorySearch
 import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.WaitingTestSearch
+import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.payload.BaseResponse
 
 @RestController
 @RequestMapping("/api/v1/lis-test-result")
 class LisTestResultController(
     private val lisTestResultService: LisTestResultService,
-    private val lisSpecimenService: LabSpecimenService
+    private val lisSpecimenService: LabSpecimenService,
+    private val requestUtils: RequestUtils
 ) {
     @InitBinder
     fun initBinder(binder: WebDataBinder) {
@@ -32,11 +34,12 @@ class LisTestResultController(
     }
 
     //Chuyen XN sang gui ngoai
-    @PostMapping("/{registerOrderNumber}/send-out")
-    fun sendOutTest(
+    @PostMapping("/waiting-test/{registerOrderNumber}/move-send-out")
+    fun moveRegisterOrderSendOut(
         @PathVariable registerOrderNumber: String
-    ) {
-        lisTestResultService.sendOutTest(registerOrderNumber)
+    ): Any {
+        lisTestResultService.moveRegisterOrderSendOut(registerOrderNumber)
+        return BaseResponse()
     }
 
     //Lich Su Xet Nghiem
@@ -60,6 +63,7 @@ class LisTestResultController(
     fun searchWaitingTest(
         searchModel: WaitingTestSearch, pageable: Pageable
     ): BaseResponse {
+        requestUtils.getUserId()
         return BaseResponse(lisSpecimenService.waitingTestSearch(searchModel, pageable))
     }
 

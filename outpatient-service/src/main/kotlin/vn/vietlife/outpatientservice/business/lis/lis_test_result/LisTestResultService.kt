@@ -192,7 +192,11 @@ class LisTestResultService(
             searchModel.serviceGroupCode = listOf(
                 ServiceGroupCode.XNTBH.code, ServiceGroupCode.XNGPB.code, ServiceGroupCode.XNVS.code
             )
-        return lisTestResultRepository.searchServiceResult(searchModel, pageable)
+        return lisTestResultRepository.searchServiceResult(
+            ClsServiceResultHeaderStatus.RECEIVED.name,
+            searchModel,
+            pageable
+        )
     }
 
     fun searchTestHistory(
@@ -204,8 +208,8 @@ class LisTestResultService(
 
 
     //Chuyen phieu chi dinh qua gui ngoai
-    fun sendOutTest(registerOrderNumber: String) {
-        eventPublisher.publishEvent(RegisterOrderMoveSendOutEvent(registerOrderNumber))
+    fun moveRegisterOrderSendOut(registerOrderNumber: String) {
+        eventPublisher.publishEvent(MoveRegisterOrderSendOutEvent(registerOrderNumber))
     }
 
     fun searchCompleteService(
