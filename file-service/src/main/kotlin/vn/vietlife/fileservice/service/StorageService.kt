@@ -93,36 +93,41 @@ class StorageService(
     //New version
 
 
-    fun searchAttachment(search: SearchAttachmentRequest, pageable: Pageable): Page<Any> {
-        return Page.empty()
+    fun searchAttachment(search: SearchAttachmentRequest, pageable: Pageable): Page<Attachment> {
+        return attachmentRepository.searchAttachment(search, pageable)
     }
 
     fun previewResource(attachmentId: UUID): ResponseEntity<Resource>? {
         val document = getAttachmentById(attachmentId)
-        return previewByPath(document.storagePath!!)
+        return previewByPath(document.storagePath!!, document.fileExtension)
     }
 
 
     fun previewResourceByPath(path: String): ResponseEntity<Resource>? {
         val document = getAttachmentByPath(path)
-        return previewByPath(document.storagePath!!)
+        return previewByPath(document.storagePath!!, document.fileExtension)
 
     }
 
-    private fun previewByPath(path: String): ResponseEntity<Resource> {
+    private fun previewByPath(path: String, fileExtension: String?): ResponseEntity<Resource> {
         val fileBytes = fileService.getFile(path)
-        val extension: String = path.substringAfterLast(".")
-        if (extension == "pdf") return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION)
-            .contentType(MediaType.parseMediaType("application/pdf"))
-            .body(ByteArrayResource(fileBytes!!))
+        val extension: String? = fileExtension
+        if (extension != null) {
+            if (extension == "pdf") return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION)
+                .contentType(MediaType.parseMediaType("application/pdf"))
+                .body(ByteArrayResource(fileBytes!!))
 //            if (mustConvertList.contains(extension)) {
 //                val result = ByteArrayResource(convertService.exportPdf(fileBytes))
 //                return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION)
 //                    .contentType(MediaType.parseMediaType("application/pdf")).body(result)
 //            }
-        return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION)
-            .contentType(MediaType.parseMediaType("image/jpeg"))
-            .body(ByteArrayResource(fileBytes!!))
+            return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION)
+                .contentType(MediaType.parseMediaType("image/jpeg"))
+                .body(ByteArrayResource(fileBytes!!))
+        } else {
+            return ResponseEntity.notFound().build()
+        }
+
     }
 
 
@@ -191,6 +196,10 @@ class StorageService(
             it.isDeleted = true
             attachmentRepository.save(it)
         }
+    }
+
+    fun getByObjectIdAndObjectType(objectId: UUID, objectType: ObjectType): List<Attachment> {
+        return attachmentRepository.findAllByObjectIdAndObjectType(objectId, objectType)
     }
 
 

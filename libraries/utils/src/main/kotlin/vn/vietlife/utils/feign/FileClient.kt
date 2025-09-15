@@ -32,14 +32,15 @@ interface FileClient {
 
 
     // ========== Upload ==========
-    @PostMapping("/local/upload")
+    @PostMapping("/api/v1/file/local/upload", consumes = [MediaType.MULTIPART_FORM_DATA_VALUE])
     fun uploadLocalSingleFile(
-        @RequestPart("file") file: MultipartFile,
+        @RequestHeader headers: Map<String, Any?>,
+        @RequestPart file: MultipartFile,
         @RequestParam objectId: UUID,
         @RequestParam objectType: ObjectType,
     ): FeignResponse<AttachmentFeignResponse>
 
-    @PostMapping("/local/multi-upload")
+    @PostMapping("/api/v1/file/local/multi-upload")
     fun uploadLocalMultipleFiles(
         @RequestPart("files") files: List<MultipartFile>,
         @RequestParam objectId: UUID,
@@ -47,14 +48,14 @@ interface FileClient {
     ): FeignResponse<List<AttachmentFeignResponse>>
 
     // ========== Edit ==========
-    @PutMapping("/local/upload")
+    @PutMapping("/api/v1/file/local/upload")
     fun editSingleFile(
         @RequestPart("file") file: MultipartFile,
         @RequestParam objectId: UUID,
         @RequestParam objectType: ObjectType,
     ): FeignResponse<AttachmentFeignResponse>
 
-    @PutMapping("/local/multi-upload")
+    @PutMapping("/api/v1/file/local/multi-upload")
     fun editMultipleFiles(
         @RequestPart("files") files: List<MultipartFile>,
         @RequestParam objectId: UUID,
@@ -62,16 +63,16 @@ interface FileClient {
     ): FeignResponse<List<AttachmentFeignResponse>>
 
     // ========== Delete ==========
-    @DeleteMapping("/{id}")
+    @DeleteMapping("/api/v1/file/{id}")
     fun deleteById(@PathVariable id: UUID): FeignResponse<AttachmentFeignResponse>
 
-    @DeleteMapping("/path/{path}")
+    @DeleteMapping("/api/v1/file/path/{path}")
     fun deleteByPath(@PathVariable path: String): FeignResponse<AttachmentFeignResponse>
 
     @DeleteMapping
     fun delete(@RequestBody request: DeleteAttachmentFeignRequest): FeignResponse<List<AttachmentFeignResponse>>
 
-    @DeleteMapping("/by-object-id-and-object-type")
+    @DeleteMapping("/api/v1/file/by-object-id-and-object-type")
     fun deleteByObjectIdAndObjectType(
         @RequestParam objectId: UUID,
         @RequestParam objectType: ObjectType,

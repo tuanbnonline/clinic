@@ -56,7 +56,7 @@ class FileController(
     // ========== Upload ==========
     @PostMapping("/local/upload")
     fun uploadLocalSingleFile(
-        @RequestPart("file") file: MultipartFile,
+        @RequestPart file: MultipartFile,
         @RequestParam objectId: UUID,
         @RequestParam objectType: ObjectType,
     ): BaseResponse = BaseResponse(
@@ -65,7 +65,7 @@ class FileController(
 
     @PostMapping("/local/multi-upload")
     fun uploadLocalMultipleFiles(
-        @RequestPart("files") files: List<MultipartFile>,
+        @RequestPart files: List<MultipartFile>,
         @RequestParam objectId: UUID,
         @RequestParam objectType: ObjectType,
     ): BaseResponse = BaseResponse(
@@ -119,6 +119,14 @@ class FileController(
     ): BaseResponse =
         BaseResponse(storageService.searchAttachment(search, pageable))
 
+    @GetMapping("/by-object-id-and-object-type")
+    fun getByObjectIdAndObjectType(
+        @RequestParam objectId: UUID,
+        @RequestParam objectType: ObjectType,
+    ): BaseResponse {
+        return BaseResponse(storageService.getByObjectIdAndObjectType(objectId, objectType))
+    }
+
     @GetMapping("/preview/{attachmentId}")
     fun previewById(@PathVariable attachmentId: UUID): ResponseEntity<Resource>? =
         storageService.previewResource(attachmentId)
@@ -127,6 +135,7 @@ class FileController(
     fun previewByPath(@PathVariable path: String): ResponseEntity<Resource>? =
         storageService.previewResourceByPath(path)
 
+    //Get file
     @GetMapping("/download/path/{path}")
     fun downloadFileByPath(@PathVariable path: String): ByteArray? {
         return storageService.getFile(path)

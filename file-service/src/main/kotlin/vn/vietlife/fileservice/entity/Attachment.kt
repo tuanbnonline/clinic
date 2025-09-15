@@ -33,6 +33,7 @@ class Attachment(
             return Attachment(
                 fileName = objectFileDTO.fileName,
                 fileSize = objectFileDTO.fileSize,
+                fileTitle = objectFileDTO.fileName?.let { getTitle(it) },
                 storagePath = objectFileDTO.filePath,
                 fileExtension = objectFileDTO.fileName?.let { getExtension(it) }
             )
@@ -40,6 +41,10 @@ class Attachment(
 
         private fun getExtension(fileName: String): String {
             return fileName.substringAfterLast('.')
+        }
+
+        private fun getTitle(fileName: String): String {
+            return fileName.substringBeforeLast('.')
         }
     }
 }
