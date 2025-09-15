@@ -26,4 +26,7 @@ class DepartmentService(
         }
         return true
     }
+
+    fun getByActiveSite() = departmentRepository.findByActiveSite()
+
 }

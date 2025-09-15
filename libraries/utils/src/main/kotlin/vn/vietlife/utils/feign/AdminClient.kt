@@ -3,7 +3,12 @@ package vn.vietlife.utils.feign
 import org.springframework.cloud.openfeign.FeignClient
 import org.springframework.cloud.openfeign.SpringQueryMap
 import org.springframework.data.domain.Pageable
-import org.springframework.web.bind.annotation.*
+import org.springframework.web.bind.annotation.DeleteMapping
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestParam
 import vn.vietlife.utils.feign.dto.request.CategorySearchModel
 import vn.vietlife.utils.feign.dto.request.CommonSearchModel
 import vn.vietlife.utils.feign.dto.response.*
@@ -55,7 +60,12 @@ interface AdminClient {
     fun saveSurveyResponseAnswers(
         @PathVariable surveyResponseId: UUID?,
         @RequestBody data: List<Map<String, Any?>>,
-    ): FeignResponse<Nothing>
+    ): FeignResponse<Map<String, Any?>>
+
+    @PostMapping("/api/v1/survey-responses")
+    fun saveSurveyResponseAnswers(
+        @RequestBody data: Map<String, Any?>,
+    ): FeignResponse<Map<String, Any?>>
 
     @GetMapping("/api/v1/survey-responses/register-exam-patient")
     fun getSurveyByRegisterExamPatient(

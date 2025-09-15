@@ -4,6 +4,7 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
+import vn.vietlife.adminservice.business.category.dto.BaseCategory
 import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.response.DepartmentDTO
 import vn.vietlife.adminservice.business.category.entity.Department
@@ -61,4 +62,14 @@ interface DepartmentRepository : ICategoryHasCodeRepository<Department> {
     """
     )
     fun findByParent(parentId: UUID): List<DepartmentDTO>
+
+    @Query(
+        """
+        SELECT new vn.vietlife.adminservice.business.category.dto.BaseCategory(d)
+        FROM Department d
+            JOIN Site s ON d.siteId = s.id AND s.isActive = TRUE AND s.isDeleted = FALSE 
+        WHERE d.isDeleted = FALSE AND s.isActive = TRUE
+    """
+    )
+    fun findByActiveSite(): List<BaseCategory>
 }
