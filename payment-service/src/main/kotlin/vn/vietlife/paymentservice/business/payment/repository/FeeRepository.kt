@@ -16,6 +16,7 @@ import vn.vietlife.paymentservice.business.payment.dto.response.RegisterComplete
 import vn.vietlife.paymentservice.business.payment.dto.response.RegisterResponse
 import vn.vietlife.paymentservice.business.payment.dto.response.RegisterServiceResponse
 import vn.vietlife.paymentservice.business.payment.entity.Fee
+import vn.vietlife.utils.constant.FeeStatus
 import java.util.*
 
 @Repository
@@ -23,43 +24,49 @@ interface FeeRepository : JpaRepository<Fee, UUID> {
 
     @Query(
         """
-    SELECT hrs.id                             AS serviceId,
-       ss.name                            AS serviceName,
-       sc.name                            AS priceType,
-       hrs.is_combo                       AS combo,
-       hrs.price                          AS price,
-       hrs.quantity                       AS quantity,
-       hrs.price * hrs.quantity           AS intoMoney,
-       (hrs.price * hrs.quantity)         AS costAfter,
-       hrs.status                         AS status,
-       hrs.fee_status                     AS feeStatus,
-       hr.id                              AS registerId,
-       hp.id                              AS patientId,
-       hr.code                            AS registerCode,
-       hr.register_type                   AS registerType,
-       hrs.combo_id                       AS comboId,
-       hrs.service_id                     AS sId,
-       hrs.type_price_id                  AS typePriceId
+    SELECT hrs.id                     AS serviceId,
+       ss.name                    AS serviceName,
+       sc.name                    AS priceType,
+       hrs.is_combo               AS combo,
+       hrs.price                  AS price,
+       hrs.quantity               AS quantity,
+       hrs.price * hrs.quantity   AS intoMoney,
+       (hrs.price * hrs.quantity) AS costAfter,
+       hrs.status                 AS status,
+       hrs.fee_status             AS feeStatus,
+       hr.id                      AS registerId,
+       hp.id                      AS patientId,
+       hr.code                    AS registerCode,
+       hr.register_type           AS registerType,
+       hrs.combo_id               AS comboId,
+       hrs.service_id             AS sId,
+       hrs.type_price_id          AS typePriceId,
+       f.is_cancel                AS feeIsCancel,
+       f.fee_number               AS feeNumber,
+       fc.cancel_no               AS cancelNo
+
 
 FROM hms.register_service hrs
          JOIN hms.register hr ON hrs.register_id = hr.id
          JOIN hms.patient hp ON hrs.patient_id = hp.id
          LEFT JOIN system.sys_service ss ON hrs.service_id = ss.id
          LEFT JOIN system.sys_category sc ON hrs.type_price_id = sc.id
+         LEFT JOIN hms.fee f ON f.register_id = hrs.register_id
+         LEFT JOIN hms.fee_cancel fc ON f.id = fc.fee_cancel_ref
 WHERE hr.id = CAST(:registerId AS uuid)
   AND hp.is_deleted = FALSE
   AND hp.is_active = TRUE
-  AND hrs.is_active = TRUE  
+  AND hrs.is_active = TRUE
   AND hrs.is_deleted = FALSE
   AND hr.is_deleted = FALSE
   AND hr.is_active = TRUE
   AND (
     :statusPayment = TRUE OR (hrs.fee_status IS NULL OR hrs.fee_status = 0)
     )
-   AND (
-        (:statusPayment = TRUE AND (hrs.status IS NULL OR hrs.status IN (0, 1, 2)))
+  AND (
+    (:statusPayment = TRUE AND (hrs.status IS NULL OR hrs.status IN (0, 1, 2)))
         OR (:statusPayment = FALSE AND (hrs.status IS NULL OR hrs.status IN (0, 1)))
-      )
+    )
     """,
         nativeQuery = true
     )
@@ -74,7 +81,7 @@ WHERE hr.id = CAST(:registerId AS uuid)
 SELECT hf.id          AS feeId,
        hf.fee_number AS feeNumber,
        hf.register_id AS registerId,
-       hf.contract_id AS contractId,
+       hf.service_combo_customer_id AS serviceComboCustomerId,
        hf.fee_payment_total AS feePaymentTotal
 FROM hms.fee hf
 WHERE hf.is_deleted = FALSE
@@ -82,7 +89,7 @@ WHERE hf.is_deleted = FALSE
   AND hf.is_cancel is NULL OR hf.is_cancel = FALSE
   AND (
         (:registerId IS NOT NULL AND hf.register_id = :registerId)
-     OR (:serviceComboCustomerId IS NOT NULL AND hf.contract_id = :serviceComboCustomerId)
+     OR (:serviceComboCustomerId IS NOT NULL AND hf.service_combo_customer_id = :serviceComboCustomerId)
   )
     """, nativeQuery = true
     )
@@ -390,8 +397,6 @@ ORDER BY hf.fee_time DESC
         pageable: Pageable
     ): Page<RegisterCompletePaymentSearchDataModel>
 
-    fun findByRegisterIdAndPid(registerId: UUID, pid: UUID): Optional<Fee>
-
     @Query(
         """
     SELECT DISTINCT scc.id             AS serviceId,
@@ -410,21 +415,59 @@ ORDER BY hf.fee_time DESC
                 NULL               AS registerCode,
                 NULL               AS registerType,
                 NULL               AS feeAdvance,
-                scc.combo_id       AS comboId
+                scc.combo_id       AS comboId,
+                f.is_cancel        AS feeIsCancel,
+                f.fee_number       AS feeNumber,
+                fc.cancel_no       AS cancelNo
 FROM hms.service_combo_customer scc
          LEFT JOIN hms.patient hp ON scc.customer_id = hp.id
-LEFT JOIN system.sys_service_combo sc ON scc.combo_id = sc.id
+         LEFT JOIN system.sys_service_combo sc ON scc.combo_id = sc.id
+         LEFT JOIN hms.fee f ON f.service_combo_customer_id = scc.id
+         LEFT JOIN hms.fee_cancel fc ON f.id = fc.fee_cancel_ref
 WHERE scc.id = :serviceComboCustomerId
   AND hp.is_deleted = FALSE
   AND hp.is_active = TRUE
   AND scc.is_active = TRUE
   AND scc.is_deleted = FALSE
-  AND scc.payment_status = 0
+  AND (COALESCE(:paymentStatus, scc.payment_status) = scc.payment_status)
   AND scc.active_time <= CURRENT_TIMESTAMP
   AND CURRENT_TIMESTAMP < scc.expire_time
     """, nativeQuery = true
     )
-    fun getServiceComBoCustomer(serviceComboCustomerId: UUID, pageable: Pageable): Page<RegisterServiceResponse>
+    fun getServiceComBoCustomer(serviceComboCustomerId: UUID, paymentStatus: FeeStatus?, pageable: Pageable): Page<RegisterServiceResponse>
+//    @Query(
+//        """
+//    SELECT DISTINCT scc.id             AS serviceId,
+//                sc.name            AS serviceName,
+//                ''                 AS priceType,
+//                TRUE               AS combo,
+//                scc.price_sell     AS price,
+//                1                  AS quantity,
+//                scc.price_sell * 1 AS intoMoney,
+//                0                  AS discount,
+//                scc.price_sell * 1 AS costAfter,
+//                NULL               AS status,
+//                scc.payment_status AS feeStatus,
+//                NULL               AS registerId,
+//                hp.id              AS patientId,
+//                NULL               AS registerCode,
+//                NULL               AS registerType,
+//                NULL               AS feeAdvance,
+//                scc.combo_id       AS comboId
+//FROM hms.service_combo_customer scc
+//         LEFT JOIN hms.patient hp ON scc.customer_id = hp.id
+//LEFT JOIN system.sys_service_combo sc ON scc.combo_id = sc.id
+//WHERE scc.id = :serviceComboCustomerId
+//  AND hp.is_deleted = FALSE
+//  AND hp.is_active = TRUE
+//  AND scc.is_active = TRUE
+//  AND scc.is_deleted = FALSE
+//  AND scc.payment_status = 0
+//  AND scc.active_time <= CURRENT_TIMESTAMP
+//  AND CURRENT_TIMESTAMP < scc.expire_time
+//    """, nativeQuery = true
+//    )
+//    fun getServiceComBoCustomer(serviceComboCustomerId: UUID, pageable: Pageable): Page<RegisterServiceResponse>
 
 
     @Query(
@@ -542,6 +585,22 @@ WHERE hrs.fee_id = :feeId AND hrs.register_id = :registerId
 
     @Query(
         """
+        SELECT scc.id           AS registerServiceId,
+       null             AS serviceGroupId,
+       'Thanh toán gói' AS serviceGroupName,
+       sc.name          AS serviceName,
+       scc.price_sell   AS price,
+       1                AS quantity,
+       scc.price_sell   AS intoMoney
+FROM hms.service_combo_customer scc
+         LEFT JOIN system.sys_service_combo sc ON scc.combo_id = sc.id
+WHERE scc.id = :serviceComboCustomerId
+    """, nativeQuery = true
+    )
+    fun getInForServiceComboCustomerForExport(serviceComboCustomerId: UUID?): List<FeeDetailExportResInterface>
+
+    @Query(
+        """
        SELECT f.fee_number                                                  AS feeNumber,
        f.id                                                          AS feeId,
        hp.code                                                       AS patientCode,
@@ -571,5 +630,17 @@ WHERE f.id = :feeId
     fun getDataExportTransactionHistory(
         feeId: UUID?
     ): PaymentGeneralExportDataInterface
+
+    @Query(
+        """
+    SELECT f.*
+    FROM hms.fee_cancel fc
+             INNER JOIN hms.fee f ON fc.fee_cancel_ref = f.id
+             INNER JOIN hms.fee_return fr ON fc.id = fr.fee_return_ref
+    WHERE fr.id = :feeReturnId
+    """,
+        nativeQuery = true
+    )
+    fun findFeeByFeeReturnId(feeReturnId: UUID?): Fee?
 
 }

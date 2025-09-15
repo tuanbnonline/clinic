@@ -77,13 +77,14 @@ class FeeCancelService(
                 }
                 feeCancelDetailRepository.saveAll(lstFeeCancelDetail)
             } else {
-                HmsFeeCancelDetail().apply {
+                val feeCancelDetail = HmsFeeCancelDetail().apply {
                     id = null
                     cancelId = feeCancel.id
                     cancelNo = feeCancel.cancelNo
                     cancelItem = dto?.feeNumber
                     cancel = dto?.feeCancel?.toBigDecimal()
                 }
+                feeCancelDetailRepository.save(feeCancelDetail)
             }
 
             return feeCancel
@@ -95,6 +96,10 @@ class FeeCancelService(
 
     fun getLstFeeCancelByRegisterId(registerId: UUID, pageable: Pageable): Page<FeeCancelResponse> {
         return feeCancelDetailRepository.getLstFeeCancelByRegisterId(registerId, pageable)
+    }
+
+    fun getFeeCancelByCombo(serviceComboCustomerId: UUID, pageable: Pageable): Page<FeeCancelResponse> {
+        return feeCancelDetailRepository.getFeeCancelByCombo(serviceComboCustomerId, pageable)
     }
 
     fun getLstFeeCancelForReturn(
@@ -110,8 +115,8 @@ class FeeCancelService(
         patientId: UUID?,
         serviceComboCustomerId: UUID?,
         typeCancel: String?
-    ): List<CancelReturn> {
-        println(typeCancel)
-        return feeCancelRepository.getLstCancelForReturnCombo(patientId, serviceComboCustomerId, typeCancel)
+    ): List<CancelReturn>? {
+        val siteId = requestUtils.getSiteId()
+        return feeCancelRepository.getLstCancelForReturnCombo(patientId, serviceComboCustomerId, typeCancel, siteId)
     }
 }

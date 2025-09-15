@@ -19,14 +19,19 @@ class FeeCancelController(
     private val feeCancelService: FeeCancelService
 ) {
     @PostMapping("")
-    fun createFeeDiscount(
+    fun createFeeCancel(
         @RequestBody feeCancelRequestDTO: FeeCancelRequestDTO?
     ): BaseResponse {
         return BaseResponse(feeCancelService.createFeeCancel(feeCancelRequestDTO))
     }
 
+    @GetMapping("{serviceComboCustomerId}/get-by-combo")
+    fun getLstFeeCancelByCombo(@PathVariable serviceComboCustomerId: UUID, pageable: Pageable): BaseResponse {
+        return BaseResponse(feeCancelService.getFeeCancelByCombo(serviceComboCustomerId, pageable))
+    }
+
     @GetMapping("{registerId}")
-    fun getLstFeeCancelByPatientId(@PathVariable registerId: UUID, pageable: Pageable): BaseResponse {
+    fun getLstFeeCancelByRegisterId(@PathVariable registerId: UUID, pageable: Pageable): BaseResponse {
         return BaseResponse(feeCancelService.getLstFeeCancelByRegisterId(registerId, pageable))
     }
 

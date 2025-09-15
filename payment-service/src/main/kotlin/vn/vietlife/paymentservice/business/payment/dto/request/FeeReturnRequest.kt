@@ -11,6 +11,7 @@ data class FeeReturnRequest(
     val feeReturnNo: String?,
     val patientId: UUID?,
     val registerId: UUID?,
+    val serviceComboCustomerId: UUID?,
     val codeTypeReturn: String?,
 ) {
 }

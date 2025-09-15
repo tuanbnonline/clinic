@@ -40,19 +40,21 @@ SELECT fc.id                   AS id,
        fc.fee_cancel           AS feeCancel,
        fc.type_cancel          AS typeCancel
 FROM hms.fee_cancel fc
-LEFT JOIN system.sys_category sc ON fc.type_cancel = sc.id
-LEFT JOIN hms.fee f ON f.contract_id = fc.id
+  JOIN system.sys_category sc ON fc.type_cancel = sc.id
+  JOIN hms.fee f ON fc.fee_cancel_ref = f.id
 WHERE fc.is_deleted = FALSE
   AND fc.is_active = TRUE
   AND f.is_cancel = TRUE
   AND fc.patient_id = :patientId
-  AND f.contract_id = :serviceComboCustomerId
+  AND f.service_combo_customer_id = :serviceComboCustomerId
   AND sc.code = :typeCancel
+  AND fc.site_id = :siteId
     """, nativeQuery = true
     )
     fun getLstCancelForReturnCombo(
         patientId: UUID?,
         serviceComboCustomerId: UUID?,
-        typeCancel: String?
-    ): List<CancelReturn>
+        typeCancel: String?,
+        siteId: UUID?
+    ): List<CancelReturn>?
 }
