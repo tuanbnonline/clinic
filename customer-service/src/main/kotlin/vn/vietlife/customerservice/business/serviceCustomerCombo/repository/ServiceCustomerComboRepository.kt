@@ -31,6 +31,7 @@ interface ServiceCustomerComboRepository : JpaRepository<ServiceComboCustomer, U
                scc.active_time   as activeTime,
                scc.expire_time   as expiredTime,
                scc.is_active     as isActive,
+               scc.payment_status  as paymentStatus,
                :#{#search.status} as status
         from hms.service_combo_customer scc
              left join hms.patient p on scc.customer_id = p.id and p.is_deleted = false and p.is_active = true
