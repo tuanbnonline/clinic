@@ -139,7 +139,7 @@ interface ServiceRepository : ICategoryHasCodeRepository<Service> {
     @Query(
         """
         select new vn.vietlife.adminservice.business.category.dto.response.ServiceDTO(
-            s,sg,unit.name,typeSurgery.name,serviceType
+            s,sg,unit.name,typeSurgery.name,'',serviceType
         )
         from Service s
             left join ServiceGroup sg on sg.id = s.serviceGroupId and sg.isActive = true and sg.isDeleted = false 
@@ -154,7 +154,7 @@ interface ServiceRepository : ICategoryHasCodeRepository<Service> {
     @Query(
         """
         select new vn.vietlife.adminservice.business.category.dto.response.ServiceDTO(
-            s, sg, '', '', c
+            s, sg, '', '','', c
         ) FROM Service s
             LEFT JOIN ServiceGroup  sg ON sg.id = s.serviceGroupId
             LEFT JOIN Category c ON c.id = sg.typeId
