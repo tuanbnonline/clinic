@@ -5,6 +5,7 @@ import org.modelmapper.ModelMapper
 import org.springframework.context.event.EventListener
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
+import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.multipart.MultipartFile
@@ -13,18 +14,27 @@ import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderS
 import vn.vietlife.outpatientservice.business.event.Lis2ClsTestResultEvent
 import vn.vietlife.outpatientservice.business.lis.entity.HBUServiceTestResult
 import vn.vietlife.outpatientservice.business.lis.entity.ServiceResultTestStatus
+import vn.vietlife.outpatientservice.business.lis.entity.SpecimenTest
+import vn.vietlife.outpatientservice.business.lis.entity.SpecimenTestStatus
 import vn.vietlife.outpatientservice.business.lis.specimen.LabSpecimenRepository
+import vn.vietlife.outpatientservice.business.lis.specimen.LabSpecimenTestJDBCTemplate
 import vn.vietlife.outpatientservice.business.lis.specimen.LabSpecimenTestRepository
 import vn.vietlife.utils.exception.NotFoundException
 import vn.vietlife.utils.exception.OperationException
+import vn.vietlife.utils.feign.LisClient
+import vn.vietlife.utils.feign.dto.ReferenceRangeFeignRequest
+import vn.vietlife.utils.feign.dto.ServiceParameterFeignRequest
 import java.time.LocalDateTime
 
 @Service
 class HBUServiceTestResultService(
     private val specimenRepository: LabSpecimenRepository,
     private val labSpecimenTestRepository: LabSpecimenTestRepository,
+    private val labSpecimenTestJDBCTemplate: LabSpecimenTestJDBCTemplate,
     val clsServiceResultHeaderService: ClsServiceResultHeaderService,
+    val hbuServiceTestResultJDBCTemplate: HBUServiceTestResultJDBCTemplate,
     val hbuServiceTestResultRepository: HBUServiceTestResultRepository,
+    val lisClient: LisClient,
     val modelMapper: ModelMapper,
     val objectMapper: ObjectMapper
 ) {
@@ -103,10 +113,38 @@ class HBUServiceTestResultService(
         val clsSpecimen = specimenRepository.findByRegisterOrderId(serviceResultHeader.registerOrderId!!)
             .orElseThrow { NotFoundException("SpecimenNotFoundException", "SpecimenNotFoundException") }
         dto.collectedAt = clsSpecimen.collectedAt
-        var tsProjections = hbuServiceTestResultRepository.findAllProjByResultHeaderId(serviceResultHeader.id!!)
+        var tsProjections = hbuServiceTestResultJDBCTemplate.findAllProjByResultHeaderId(serviceResultHeader.id!!)
         if (tsProjections.isEmpty()) {
             tsProjections =
-                labSpecimenTestRepository.findAllByRegisterOrderId(serviceResultHeader.registerOrderId!!)
+                labSpecimenTestJDBCTemplate.findAllByRegisterOrderId(serviceResultHeader.registerOrderId!!)
+
+            val serviceParameters = tsProjections.map {
+                ServiceParameterFeignRequest().apply {
+                    serviceId = it.serviceId
+                    parameterId = it.parameterId
+                }
+            }
+            val patient =
+                clsServiceResultHeaderService.findPatientDTOByRegisterOrderId(serviceResultHeader.registerOrderId!!)
+
+            val serviceRefRanges = lisClient.findAllServiceRefRangeByServiceParameter(
+                ReferenceRangeFeignRequest().apply {
+                    age = patient.getAge()
+                    sex = patient.getSex()
+                    this.serviceParameters = serviceParameters
+                }
+            ).run {
+                if (status == HttpStatus.OK.value()) data else emptyList()
+            }
+
+            val tsProjectionMap = tsProjections.associateBy { "${it.serviceId}${it.parameterId}" }
+
+            serviceRefRanges?.forEach { serviceRefRange ->
+                val key = "${serviceRefRange.serviceId}${serviceRefRange.parameterId}"
+                val tsProjection = tsProjectionMap[key]
+                tsProjection?.referenceRange = serviceRefRange.referenceRange
+                tsProjection?.unit = serviceRefRange.unit
+            }
         }
 
         val testResultMap = tsProjections.groupBy { it ->
@@ -137,8 +175,11 @@ class HBUServiceTestResultService(
                     abnormalFlag = null
                 }
             }
-
         }
+
+
+
+
 
         return dto
     }
@@ -182,6 +223,6 @@ class HBUServiceTestResultService(
         serviceTestResults.forEach {
             it.status = param.status
         }
-        return hbuServiceTestResultRepository.findAllByTestId(testIds)
+        return hbuServiceTestResultJDBCTemplate.findAllByTestId(testIds)
     }
 }

@@ -15,6 +15,6 @@ class RegisterOrderSendOutUpdatedEvent(
 )
 
 //Chuyen Phieu CD Qua Gui Ngoai
-class RegisterOrderMoveSendOutEvent(
+class MoveRegisterOrderSendOutEvent(
     val registerOrderNumber: String
 )

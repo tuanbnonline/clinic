@@ -9,6 +9,7 @@ import jakarta.persistence.Id
 import jakarta.persistence.MappedSuperclass
 import org.hibernate.annotations.Type
 import vn.vietlife.core.config.enum.PostgreSQLEnumType
+import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderStatus
 import vn.vietlife.utils.audit.SoftDeletableEntity
 import java.util.*
 
@@ -35,6 +36,12 @@ abstract class ServiceTestResult(
 class ServiceResultTestStatusEnumType :
     PostgreSQLEnumType<ServiceResultTestStatus>(ServiceResultTestStatus::class)
 
-enum class ServiceResultTestStatus {
-    DRAFT, CONFIRM, CANCEL
+enum class ServiceResultTestStatus(val value: String) {
+    DRAFT("Tạm"), CONFIRM("Đã xác nhận"), CANCEL("Hủy");
+
+    companion object {
+        fun toMap(): Map<String, String> {
+            return ClsServiceResultHeaderStatus.entries.associate { it.name to it.value }
+        }
+    }
 }

@@ -81,27 +81,27 @@ class HBUServiceParameterTestResult(
 ) : HBUTestResult()
 
 
-interface ServiceParameterTestResultProjection {
-    var testId: UUID?
-    var sid: String?
-    var serviceId: UUID?
-    var serviceCode: String?
-    var serviceName: String?
-    var testParameter: Boolean?
-    var serviceGroupId: UUID?
-    var serviceGroupCode: String?
-    var serviceGroupName: String?
-    var parameterId: UUID?
-    var parameterCode: String?
-    var parameterName: String?
-    var resultValue: String?
-    var resultAt: LocalDateTime?
-    var referenceRange: String?
-    var unit: String?
-    var status: String?
-    var labAnalyzerId: UUID?
-    var labAnalyzerCode: String?
-    var labAnalyzerName: String?
-    var typeData: String?
-    var abnormalFlag: String
+class ServiceParameterTestResultProjection {
+    var testId: UUID? = null
+    var sid: String? = null
+    var serviceId: UUID? = null
+    var serviceCode: String? = null
+    var serviceName: String? = null
+    var testParameter: Boolean? = null
+    var serviceGroupId: UUID? = null
+    var serviceGroupCode: String? = null
+    var serviceGroupName: String? = null
+    var parameterId: UUID? = null
+    var parameterCode: String? = null
+    var parameterName: String? = null
+    var resultValue: String? = null
+    var resultAt: LocalDateTime? = null
+    var referenceRange: String? = null
+    var unit: String? = null
+    var status: String? = null
+    var labAnalyzerId: UUID? = null
+    var labAnalyzerCode: String? = null
+    var labAnalyzerName: String? = null
+    var typeData: String? = null
+    var abnormalFlag: String? = null
 }

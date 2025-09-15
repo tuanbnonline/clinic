@@ -22,3 +22,15 @@ data class UserDeptDTO(
         deptName = deptName,
     )
 }
+
+class UserDeptSearchRequest {
+    var siteId: UUID? = null
+    var userId: UUID? = null
+}
+
+interface UserDeptSearchResponse {
+    var id: UUID?
+    var deptId: UUID?
+    var deptName: String?
+    var siteId: UUID?
+}

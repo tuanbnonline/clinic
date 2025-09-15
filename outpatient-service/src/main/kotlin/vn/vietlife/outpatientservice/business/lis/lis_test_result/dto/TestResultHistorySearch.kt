@@ -29,6 +29,7 @@ interface TestResultHistorySearchResponse {
     var collectedBy: UUID?
     var collectedName: String?
     var collectedAt: LocalDateTime?
+    var signedAt: LocalDateTime?
     var signedBy: UUID?
     var signedName: String?
 }

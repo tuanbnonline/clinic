@@ -4,10 +4,10 @@ import java.time.LocalDateTime
 import java.util.UUID
 
 class CytologyTestResultRequest(
-    var reportedBy: Long? = null,
-    var signedBy: Long? = null,
-    var deptOrder: Long? = null,
-    var practiceMethod: Long? = null,
+    var reportedBy: UUID? = null,
+    var signedBy: UUID? = null,
+    var deptOrder: UUID? = null,
+    var practiceMethod: UUID? = null,
     var note: String? = null,
     var conclusion: String? = null,
     var description: String? = null,
