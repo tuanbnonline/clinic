@@ -4,6 +4,7 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.authservice.entity.User
 import vn.vietlife.authservice.payload.response.SiteDepartmentProjection
+import vn.vietlife.authservice.payload.response.StorageCategoryProjection
 import vn.vietlife.core.constant.user.UserStatus
 import java.util.*
 
@@ -30,4 +31,14 @@ interface UserRepository : JpaRepository<User, UUID> {
     """, nativeQuery = true
     )
     fun findUserSiteDepartment(userId: UUID, status: String = UserStatus.ACTIVE.name): List<SiteDepartmentProjection>
+
+    @Query("""
+        SELECT s.id, s.code, s.name, s.site_id
+        FROM system.sys_storage s
+                 JOIN system.sys_storage_user su ON s.id = su.storage_id AND su.is_deleted = FALSE AND su.is_active = TRUE
+        WHERE su.user_id = :userId
+          AND s.is_deleted = FALSE
+          AND s.is_active = TRUE
+    """, nativeQuery = true)
+    fun findUserStorages(userId: UUID): List<StorageCategoryProjection>
 }

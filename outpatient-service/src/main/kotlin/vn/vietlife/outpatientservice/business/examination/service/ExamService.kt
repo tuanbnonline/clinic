@@ -125,6 +125,7 @@ class ExamService(
 
         val existExamProtocol = examProtocolRepository.findByRegisterIdAndExamId(exam.registerId!!, examId)
         val examProtocol = existExamProtocol?.apply {
+            this.siteId = exam.siteId
             this.protocolId = protocolId
             this.patientId = exam.patientId
             this.userId = exam.doctorId

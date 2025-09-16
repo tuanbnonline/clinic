@@ -37,4 +37,8 @@ internal class DepartmentController(
     fun getDepartmentStorages(
         siteId: UUID, departmentId: UUID, type: DepartmentStorageType
     ) = BaseResponse(departmentStorageService.getDepartmentStorages(siteId, departmentId, type))
+
+    @GetMapping("/by-site-user")
+    fun getSiteUserDepartment(siteId: UUID, userId: UUID) =
+        BaseResponse(departmentService.getSiteUserDepartment(siteId, userId))
 }

@@ -56,7 +56,7 @@ class UserService(
         return findUserDetail(username) ?: throw UsernameNotFoundException("User not found with username: $username")
     }
 
-    fun findUserSiteDepartment(userId: UUID?): LoginValidateResponse? {
+    fun findUserSiteDepartmentStorage(userId: UUID?): LoginValidateResponse? {
         if (userId == null) {
             return null
         }
@@ -85,10 +85,13 @@ class UserService(
             })
         }
 
+        val storages = userRepository.findUserStorages(userId)
+
         return LoginValidateResponse(
             userId = userId,
             sites = siteMap.values.toList(),
-            departments = departments
+            departments = departments,
+            storages = storages
         )
     }
 }

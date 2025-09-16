@@ -28,5 +28,6 @@ class DepartmentService(
     }
 
     fun getByActiveSite() = departmentRepository.findByActiveSite()
+    fun getSiteUserDepartment(siteId: UUID, userId: UUID) = departmentRepository.findSiteUserDepartment(siteId, userId)
 
 }
