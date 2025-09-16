@@ -145,4 +145,9 @@ interface AdminClient {
     @GetMapping("/api/v1/services/list-all")
     fun getAllService(): FeignResponse<List<ServiceFeignResponse>>
 
+    @PostMapping("/api/v1/common/category/{categoryName}")
+    fun saveCommonCategory(
+        @PathVariable categoryName: String,
+        @RequestBody category: Map<String, Any>
+    ): FeignResponse<Map<String, Any>>
 }

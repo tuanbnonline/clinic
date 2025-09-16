@@ -11,19 +11,15 @@ import vn.vietlife.outpatientservice.business.examination.entity.ExamOverviewRea
 import vn.vietlife.outpatientservice.business.examination.repository.ExamIcdRepository
 import vn.vietlife.outpatientservice.business.examination.repository.ExamOverviewReasonRepository
 import vn.vietlife.outpatientservice.business.examination.repository.ExamOverviewRepository
-import vn.vietlife.outpatientservice.business.examination.repository.ExamRepository
-import vn.vietlife.utils.RequestUtils
-import vn.vietlife.utils.jpa.JpaUtils
+import vn.vietlife.utils.feign.AdminClient
 import java.util.*
 
 @Service
 class ExamOverviewService(
-    private val examRepository: ExamRepository,
     private val examOverviewRepository: ExamOverviewRepository,
     private val examIcdRepository: ExamIcdRepository,
     private val examOverviewReasonRepository: ExamOverviewReasonRepository,
-    private val requestUtils: RequestUtils,
-    private val jpaUtils: JpaUtils,
+    private val adminClient: AdminClient,
     private val objectMapper: ObjectMapper
 ) {
     fun findByExam(examId: UUID): ExamOverviewResponse? {
@@ -32,7 +28,7 @@ class ExamOverviewService(
         val reasons = examOverviewReasonRepository.findByExamId(examId)
 
         val overview =
-            ExamOverviewResponse(examOverview, icds.map { ExamIcdResponse(it) }, reasons.map { it.reasonId!! })
+            ExamOverviewResponse(examOverview, icds.map { ExamIcdResponse(it) }, reasons)
 
         return overview
     }
@@ -50,10 +46,19 @@ class ExamOverviewService(
         examIcdRepository.saveAll(icds)
 
         val reasons: List<ExamOverviewReasonEntity> = examOverviewResponse.reasons?.map { reason ->
-            ExamOverviewReasonEntity(null, examId, reason)
+            ExamOverviewReasonEntity(null, examId, reason.id)
         } ?: ArrayList()
         examOverviewReasonRepository.deleteByExamId(examId)
         examOverviewReasonRepository.saveAll(reasons)
+
+        if (!examOverviewResponse.reasonOther.isNullOrEmpty()) {
+            adminClient.saveCommonCategory(
+                "EXAM_REASON", mapOf(
+                    "name" to examOverviewResponse.reasonOther!!
+                )
+            )
+        }
+
 
         return examOverviewRepository.save(examOverview)
     }
