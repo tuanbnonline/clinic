@@ -7,5 +7,6 @@ import java.util.*
 @Entity
 @Table(name = "sys_survey")
 class Survey(
-    var surveyTypeId: UUID? = null
+    var surveyTypeId: UUID? = null,
+    var empCreatedId: UUID? = null,
 ) : ACategory(), ICategoryCanDelete

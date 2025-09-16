@@ -15,6 +15,7 @@ import vn.vietlife.adminservice.business.category.entity.SurveyResponse
 import vn.vietlife.adminservice.business.category.exception.SurveyResponseBadRequestException
 import vn.vietlife.adminservice.business.category.exception.SurveyResponseNotFoundException
 import vn.vietlife.adminservice.business.category.repository.SurveyResponseRepository
+import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.feign.OutpatientClient
 import java.time.LocalDateTime
 import java.util.*
@@ -24,7 +25,8 @@ import java.util.*
 class SurveyResponseService(
     private val repository: SurveyResponseRepository,
     private val surveyAnswerService: SurveyAnswerService,
-    private val outpatientClient: OutpatientClient
+    private val outpatientClient: OutpatientClient,
+    private val requestUtils: RequestUtils,
 ) {
 
     fun saveResponse(surveyResponse: SurveyResponseRequestDTO): SurveyResponse {
@@ -92,7 +94,10 @@ class SurveyResponseService(
     fun linkToCustomer(request: ResponseLinkToCustomerRequest): SurveyResponse {
         return getById(request.surveyResponseId).apply {
             if (request.customerId == null) {
-                val response = outpatientClient.createCustomer(request.customerRequest!!)
+                val response = outpatientClient.createCustomer(
+                    requestUtils.getHeaders(),
+                    request.customerRequest!!
+                )
                 if (response.status == HttpStatus.OK.value()) {
                     patientId = response.data?.id!!
                 }
@@ -113,7 +118,7 @@ class SurveyResponseService(
     fun saveExamSurveyResponse(
         surveyResponseId: UUID?,
         hasSurvey: Boolean,
-        surveyResponse: SurveyResponse
+        surveyResponse: SurveyResponse,
     ): SurveyResponse? {
         if (surveyResponse.registerId == null || surveyResponse.examId == null || surveyResponse.patientId == null) {
             throw SurveyResponseBadRequestException(
