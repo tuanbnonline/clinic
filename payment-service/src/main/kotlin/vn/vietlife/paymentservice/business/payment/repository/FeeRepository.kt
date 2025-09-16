@@ -107,7 +107,8 @@ WHERE hf.is_deleted = FALSE
                 t.amount,
                 t.profileCode,
                 t.employeeName,
-                t.source_table
+                t.source_table,
+                t.siteId
             FROM (
                 -- fee
                 SELECT 
@@ -127,7 +128,8 @@ WHERE hf.is_deleted = FALSE
                     f.fee_payment_total AS amount,
                     f.fee_number        AS profileCode,
                     se.full_name        AS employeeName,
-                    'fee'           AS source_table
+                    'fee'               AS source_table,
+                     f.site_id          AS siteId
                 FROM hms.fee f
                 LEFT JOIN hms.register hr ON f.register_id = hr.id AND hr.is_active = TRUE AND hr.is_deleted = FALSE
                 LEFT JOIN hms.patient hp ON f.pid = hp.id AND hp.is_deleted = FALSE
@@ -145,7 +147,8 @@ WHERE hf.is_deleted = FALSE
                     fa.fee_advance,
                     fa.advance_no,
                     se.full_name,
-                    'fee_advance'
+                    'fee_advance',
+                    fa.site_id AS siteId
                 FROM hms.fee_advance fa
                 LEFT JOIN hms.register hr ON fa.register_id = hr.id AND hr.is_active = TRUE AND hr.is_deleted = FALSE
                 LEFT JOIN hms.patient hp ON fa.patient_id = hp.id AND hp.is_deleted = FALSE
@@ -162,7 +165,8 @@ WHERE hf.is_deleted = FALSE
                     fr.fee_return,
                     fr.return_no,
                     se.full_name,
-                    'fee_return'
+                    'fee_return',
+                    fr.site_id
                 FROM hms.fee_return fr
                 LEFT JOIN hms.register hr ON fr.register_id = hr.id AND hr.is_active = TRUE AND hr.is_deleted = FALSE
                 LEFT JOIN hms.patient hp ON fr.patient_id = hp.id AND hp.is_deleted = FALSE
@@ -188,7 +192,8 @@ WHERE hf.is_deleted = FALSE
                     fe.total,
                     fe.code,
                     se.full_name,
-                    'fee_expense'
+                    'fee_expense',
+                    fe.site_id
                 FROM hms.fee_expense fe
                 LEFT JOIN hms.patient hp ON fe.type = 0 AND fe.received_id = hp.id AND hp.is_deleted = FALSE
                 LEFT JOIN system.sys_employee se ON fe.employee = se.id
@@ -212,7 +217,8 @@ WHERE hf.is_deleted = FALSE
                     fc.total,
                     fc.code,
                     se.full_name,
-                    'fee_cash_other'
+                    'fee_cash_other',
+                    fc.site_id
                 FROM hms.fee_cash_other fc
                 LEFT JOIN hms.patient hp ON fc.type = 0 AND fc.payer_id = hp.id AND hp.is_deleted = FALSE
                 LEFT JOIN system.sys_employee se ON fc.employee = se.id
@@ -225,6 +231,8 @@ WHERE hf.is_deleted = FALSE
                 (coalesce(:#{#searchModel.registerCode}, null) is null or lower(t.registerCode) like concat('%',lower(:#{#searchModel.registerCode}),'%'))
             AND
                 (coalesce(:#{#searchModel.customerName}, null) is null or lower(t.customerName) like concat('%',lower(:#{#searchModel.customerName}),'%'))
+            AND (coalesce(:#{#siteId}, NULL) IS NULL OR siteId = :#{#siteId})
+        
         """,
         countQuery = """
             SELECT COUNT(1)
@@ -247,7 +255,8 @@ WHERE hf.is_deleted = FALSE
                     f.fee_payment_total AS amount,
                     f.fee_number        AS profileCode,
                     se.full_name        AS employeeName,
-                    'fee'           AS source_table
+                    'fee'               AS source_table,
+                    f.site_id           AS siteId
                 FROM hms.fee f
                 LEFT JOIN hms.register hr ON f.register_id = hr.id AND hr.is_active = TRUE AND hr.is_deleted = FALSE
                 LEFT JOIN hms.patient hp ON f.pid = hp.id AND hp.is_deleted = FALSE
@@ -265,7 +274,8 @@ WHERE hf.is_deleted = FALSE
                     fa.fee_advance,
                     fa.advance_no,
                     se.full_name,
-                    'fee_advance'
+                    'fee_advance',
+                    fa.site_id           AS siteId
                 FROM hms.fee_advance fa
                 LEFT JOIN hms.register hr ON fa.register_id = hr.id AND hr.is_active = TRUE AND hr.is_deleted = FALSE
                 LEFT JOIN hms.patient hp ON fa.patient_id = hp.id AND hp.is_deleted = FALSE
@@ -282,7 +292,8 @@ WHERE hf.is_deleted = FALSE
                     fr.fee_return,
                     fr.return_no,
                     se.full_name,
-                    'fee_return'
+                    'fee_return',
+                    fr.site_id           AS siteId
                 FROM hms.fee_return fr
                 LEFT JOIN hms.register hr ON fr.register_id = hr.id AND hr.is_active = TRUE AND hr.is_deleted = FALSE
                 LEFT JOIN hms.patient hp ON fr.patient_id = hp.id AND hp.is_deleted = FALSE
@@ -308,7 +319,8 @@ WHERE hf.is_deleted = FALSE
                     fe.total,
                     fe.code,
                     se.full_name,
-                    'fee_expense'
+                    'fee_expense',
+                    fe.site_id           AS siteId
                 FROM hms.fee_expense fe
                 LEFT JOIN hms.patient hp ON fe.type = 0 AND fe.received_id = hp.id AND hp.is_deleted = FALSE
                 LEFT JOIN system.sys_employee se ON fe.employee = se.id
@@ -332,7 +344,9 @@ WHERE hf.is_deleted = FALSE
                     fc.total,
                     fc.code,
                     se.full_name,
-                    'fee_cash_other'
+                    'fee_cash_other',
+                    fc.site_id           AS siteId
+                    
                 FROM hms.fee_cash_other fc
                 LEFT JOIN hms.patient hp ON fc.type = 0 AND fc.payer_id = hp.id AND hp.is_deleted = FALSE
                 LEFT JOIN system.sys_employee se ON fc.employee = se.id
@@ -345,11 +359,14 @@ WHERE hf.is_deleted = FALSE
                 (coalesce(:#{#searchModel.registerCode}, null) is null or lower(t.registerCode) like concat('%',lower(:#{#searchModel.registerCode}),'%'))
             AND
                 (coalesce(:#{#searchModel.customerName}, null) is null or lower(t.customerName) like concat('%',lower(:#{#searchModel.customerName}),'%'))
+                
+                AND (coalesce(:#{#siteId}, NULL) IS NULL OR siteId = :#{#siteId})
         """,
         nativeQuery = true
     )
     fun searchTransactionHistory(
         searchModel: TransactionHistorySearchModel?,
+        siteId: UUID?,
         pageable: Pageable
     ): Page<FeeResponseSearchDataModel>
 

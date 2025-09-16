@@ -99,6 +99,7 @@ WHERE hrp.register_id = :registerId
        fd.discount_reason AS discountReason,
        sc.name            AS discountReasonName,
        fd.discount_type   AS discountType,
+       fd.discount_method   AS discountMethod,
        se.full_name       AS employee
 
 FROM hms.fee_discount fd
@@ -114,20 +115,21 @@ WHERE fd.is_active = TRUE
     AND
 (coalesce(:#{#searchModel.discountNo}, null) is null or lower(fd.discount_no) like concat('%',lower(:#{#searchModel.discountNo}),'%'))
     AND
-(coalesce(:#{#searchModel.discountFromDate}, null) IS NULL OR fd.created_at >= TO_TIMESTAMP(:#{#searchModel.discountFromDate}, 'YYYY-MM-DD HH24:MI:SS'))
+(coalesce(:#{#searchModel.discountFromDate}, null) IS NULL OR fd.fee_discount_time >= TO_TIMESTAMP(:#{#searchModel.discountFromDate}, 'YYYY-MM-DD HH24:MI:SS'))
 AND
-(coalesce(:#{#searchModel.discountToDate}, null) IS NULL OR fd.created_at <= TO_TIMESTAMP(:#{#searchModel.discountToDate}, 'YYYY-MM-DD HH24:MI:SS'))
+(coalesce(:#{#searchModel.discountToDate}, null) IS NULL OR fd.fee_discount_time <= TO_TIMESTAMP(:#{#searchModel.discountToDate}, 'YYYY-MM-DD HH24:MI:SS'))
   AND
 (coalesce(:#{#searchModel.customerCode}, null) is null or lower(hp.code) like concat('%',lower(:#{#searchModel.customerCode}),'%'))
 AND
 (coalesce(:#{#searchModel.customerName}, null) is null or lower(hp.full_name) like concat('%',lower(:#{#searchModel.customerName}),'%'))
-AND (coalesce(:#{#searchModel.discountType}, null) IS NULL OR fd.discount_type = :#{#searchModel.discountType}) 
+AND (coalesce(:#{#searchModel.discountMethod}, null) IS NULL OR fd.discount_method = :#{#searchModel.discountMethod}) 
 AND (coalesce(:#{#searchModel.requestType}, null) IS NULL OR hr.request_type = :#{#searchModel.requestType}) 
+AND (coalesce(:#{#siteId}, null) IS NULL OR fd.site_id = :#{#siteId}) 
 ORDER BY fd.fee_discount_time DESC;
     """,
         nativeQuery = true
     )
-    fun search(searchModel: DiscountSearchModel?, pageable: Pageable): Page<FeeDiscountSearchDataModel>
+    fun search(searchModel: DiscountSearchModel?, siteId: UUID?, pageable: Pageable): Page<FeeDiscountSearchDataModel>
 
     @Query(
         value = """

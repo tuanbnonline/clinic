@@ -79,12 +79,15 @@ interface ServiceCustomerComboRepository : JpaRepository<ServiceComboCustomer, U
 FROM hms.service_combo_customer scc
          LEFT JOIN system.sys_service_combo sc ON scc.combo_id = sc.id AND sc.is_deleted = FALSE AND sc.is_active = TRUE
 WHERE scc.is_deleted = FALSE
+  AND scc.payment_status = 1
   AND scc.active_time <= CURRENT_TIMESTAMP
   AND scc.expire_time >= CURRENT_TIMESTAMP
   AND scc.customer_id = :patientId 
+  AND (COALESCE(:siteId, NULL) IS NULL
+    OR scc.site_id = :siteId)
     """, nativeQuery = true
     )
-    fun findByPatientId(patientId: UUID): List<ServiceComboCustomerResponse>
+    fun findByPatientId(patientId: UUID, siteId: UUID?): List<ServiceComboCustomerResponse>
 
     @Query(
         """

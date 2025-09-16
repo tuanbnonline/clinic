@@ -266,7 +266,8 @@ class FeeService(
         search: TransactionHistorySearchModel?,
         pageable: Pageable
     ): Page<FeeResponseSearchDataModel> {
-        return feeRepository.searchTransactionHistory(search, pageable)
+        val siteId = requestUtils.getSiteId()
+        return feeRepository.searchTransactionHistory(search,siteId, pageable)
     }
 
     @Transactional
