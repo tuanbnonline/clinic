@@ -8,6 +8,8 @@ import org.springframework.stereotype.Service
 import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.StorageType
 import vn.vietlife.core.constant.outpatient.PatientResource
+import vn.vietlife.outpatientservice.business.register.dto.request.AdditionalInformation
+import vn.vietlife.outpatientservice.business.register.dto.request.AdministrativeInformation
 import vn.vietlife.outpatientservice.business.register.dto.request.PatientSearchRequestDTO
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.PatientEntityProjection
@@ -58,6 +60,40 @@ class PatientService(
             )
         }
         return patientEntity
+    }
+
+    fun createPatient(adminInfo: AdministrativeInformation?, additionalInfo: AdditionalInformation?): PatientEntity {
+        val patientEntity = PatientEntity(adminInfo, additionalInfo).apply {
+            code = generateCode()
+            assignDivisionByDivisionId(this)
+            resource = null
+        }
+        patientRepository.save(patientEntity)
+        //Upload avatar
+        if (adminInfo?.avatar != null) {
+            fileService.uploadAndSave(
+                objectId = patientEntity.id!!,
+                objectType = "AVATAR",
+                file = adminInfo.avatar!!,
+                channel = patientEntity.code!!,
+                storageType = StorageType.LOCAL
+            )
+        }
+        return patientEntity
+    }
+
+    fun updatePatient(
+        id: UUID,
+        adminInfo: AdministrativeInformation?,
+        additionalInfo: AdditionalInformation?,
+    ): PatientEntity {
+        val oldPatient = findById(id)
+        val patientEntity = PatientEntity(adminInfo, additionalInfo).apply {
+            this.id = id
+            this.code = oldPatient.code
+            assignDivisionByDivisionId(this)
+        }
+        return patientRepository.save(patientEntity)
     }
 
     fun updatePatient(id: UUID, dto: RegisterRequest, patientResource: PatientResource): PatientEntity {
