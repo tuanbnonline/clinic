@@ -54,13 +54,13 @@ interface AdminClient {
         @RequestParam surveyResponseId: UUID?,
         @RequestParam hasSurvey: Boolean,
         @RequestBody data: Map<String, Any?>,
-    ): FeignResponse<Nothing>
+    ): FeignResponse<Map<String, Any?>>
 
     @PostMapping("/api/v1/survey-responses/{surveyResponseId}/answers")
     fun saveSurveyResponseAnswers(
         @PathVariable surveyResponseId: UUID?,
         @RequestBody data: List<Map<String, Any?>>,
-    ): FeignResponse<Map<String, Any?>>
+    ): FeignResponse<List<Map<String, Any?>>>
 
     @PostMapping("/api/v1/survey-responses")
     fun saveSurveyResponseAnswers(

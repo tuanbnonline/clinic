@@ -67,6 +67,7 @@ class ExaminationController(
             exam.hasSurvey = examSurvey.hasSurvey
             examService.saveExam(exam)
         }
+        var examSurveyResponse = mapOf<String, Any?>()
 
         if (examSurvey.hasSurvey) {
             if (examSurvey.surveyResponseId == null) {
@@ -86,7 +87,7 @@ class ExaminationController(
                     ))
 
                 if (savedSurveyResponse.status == 200) {
-                    adminClient.saveExamSurveyResponse(
+                    val savedExamSurveyResponse = adminClient.saveExamSurveyResponse(
                         (savedSurveyResponse.data?.get("id") as String).toUuidOrNull(),
                         examSurvey.hasSurvey,
                         mapOf(
@@ -95,9 +96,12 @@ class ExaminationController(
                             "patientId" to examSurvey.patientId
                         )
                     )
+                    if (savedExamSurveyResponse.status == 200) {
+                        examSurveyResponse = savedExamSurveyResponse.data!!
+                    }
                 }
             } else {
-                val examSurveyResponse = adminClient.saveExamSurveyResponse(
+                val savedExamSurveyResponse = adminClient.saveExamSurveyResponse(
                     examSurvey.surveyResponseId,
                     examSurvey.hasSurvey,
                     mapOf(
@@ -106,7 +110,8 @@ class ExaminationController(
                         "patientId" to examSurvey.patientId
                     )
                 )
-                if (examSurveyResponse.status == 200) {
+                if (savedExamSurveyResponse.status == 200) {
+                    examSurveyResponse = savedExamSurveyResponse.data!!
                     adminClient.saveSurveyResponseAnswers(examSurvey.surveyResponseId, examSurvey.answers.map {
                         mapOf(
                             "customText" to it.customText,
@@ -117,7 +122,7 @@ class ExaminationController(
                 }
             }
         } else {
-            adminClient.saveExamSurveyResponse(
+            val savedExamSurveyResponse = adminClient.saveExamSurveyResponse(
                 null,
                 examSurvey.hasSurvey,
                 mapOf(
@@ -126,11 +131,12 @@ class ExaminationController(
                     "patientId" to examSurvey.patientId
                 )
             )
+            if (savedExamSurveyResponse.status == 200) {
+                examSurveyResponse = savedExamSurveyResponse.data!!
+            }
         }
 
-
-
-        return BaseResponse()
+        return BaseResponse(examSurveyResponse)
     }
 
     @GetMapping("/{examId}/survey")
