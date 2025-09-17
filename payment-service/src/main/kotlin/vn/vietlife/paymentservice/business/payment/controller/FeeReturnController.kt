@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.paymentservice.business.payment.dto.request.FeeReturnRequest
 import vn.vietlife.paymentservice.business.payment.dto.request.FeeReturnSearchModel
@@ -19,16 +20,25 @@ class FeeReturnController(
     val feeReturnService: FeeReturnService
 ) {
 
-    @GetMapping("/{patientId}/{registerId}")
-    fun getLstFeeReturnByPatientIdAndRegisterId(
+    @GetMapping("/{patientId}/by-register-or-combo")
+    fun getLstFRByRegisterIdOrServiceComboCustomerId(
         @PathVariable patientId: UUID,
-        @PathVariable registerId: UUID
+        @RequestParam registerId: UUID?,
+        @RequestParam serviceComboCustomerId: UUID?,
     ): BaseResponse {
-        return BaseResponse(feeReturnService.getLstFeeReturnByPatientIdAndRegisterId(patientId, registerId))
+        return BaseResponse(feeReturnService.getLstFRByRegisterIdOrServiceComboCustomerId(patientId, registerId, serviceComboCustomerId))
+    }
+
+    @GetMapping("/{patientId}/{serviceComboCustomerId}/by-combo")
+    fun getFeeReturnByCombo(
+        @PathVariable patientId: UUID,
+        @PathVariable serviceComboCustomerId: UUID
+    ): BaseResponse {
+        return BaseResponse(feeReturnService.getFeeReturnByCombo(patientId, serviceComboCustomerId))
     }
 
     @PostMapping("")
-    fun saveFee(
+    fun saveFeeReturn(
         @RequestBody feeReturnRequest: FeeReturnRequest?
     ): BaseResponse {
         return BaseResponse(feeReturnService.saveFeeReturn(feeReturnRequest))

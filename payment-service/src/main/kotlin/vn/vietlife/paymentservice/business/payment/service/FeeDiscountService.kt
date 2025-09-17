@@ -153,7 +153,8 @@ class FeeDiscountService(
     }
 
     fun search(search: DiscountSearchModel?, pageable: Pageable): Page<FeeDiscountSearchDataModel> {
-        return feeDiscountRepository.search(search, pageable)
+        val siteId = requestUtils.getSiteId()
+        return feeDiscountRepository.search(search,siteId, pageable)
     }
 
     fun delete(id: UUID): HmsFeeDiscount {

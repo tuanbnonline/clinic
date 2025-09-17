@@ -14,6 +14,35 @@ interface FeeReturnRepository : JpaRepository<HmsFeeReturn, UUID> {
 
     @Query(
         """
+    SELECT fr.id              AS id,
+           fr.return_no       AS returnNo,
+           fr.fee_return      AS feeReturn,
+           fr.fee_return_no   AS feeReturnNo,
+           sc.name            AS feeReturnReason,
+           fr.fee_return_time AS feeReturnTime,
+           se.full_name       AS fullName,
+           sc1.name           AS typeReturn
+    FROM hms.fee_return fr
+             LEFT JOIN system.sys_category sc ON fr.fee_return_reason = sc.id
+             LEFT JOIN system.sys_category sc1 ON fr.type_return = sc1.id
+             LEFT JOIN system.sys_employee se ON fr.employee_id = se.id
+    WHERE fr.patient_id = :patientId
+      AND (
+            (:registerId IS NOT NULL AND fr.register_id = :registerId)
+         OR (:registerId IS NULL AND :serviceComboCustomerId IS NOT NULL AND fr.service_combo_customer_id = :serviceComboCustomerId)
+      )
+    """,
+        nativeQuery = true
+    )
+    fun getAllByRegisterIdOrServiceComboCustomerId(
+        patientId: UUID,
+        registerId: UUID?,
+        serviceComboCustomerId: UUID?
+    ): List<FeeReturnResponse>?
+
+
+    @Query(
+        """
         SELECT fr.id              AS id,
        fr.return_no       AS returnNo,
        fr.fee_return      AS feeReturn,
@@ -33,7 +62,7 @@ WHERE fr.patient_id = :patientId
   AND fr.register_id = :registerId
     """, nativeQuery = true
     )
-    fun getLstFRByPatientIdAndRegisterId(patientId: UUID, registerId: UUID): List<FeeReturnResponse>
+    fun getFeeReturnByCombo(patientId: UUID, serviceComboCustomerId: UUID?, siteId: UUID?): List<FeeReturnResponse>?
 
     @Query(
         value = """

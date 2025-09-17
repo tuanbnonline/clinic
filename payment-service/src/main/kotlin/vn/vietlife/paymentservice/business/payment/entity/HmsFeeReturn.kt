@@ -11,6 +11,7 @@ import java.util.*
 class HmsFeeReturn(
     var patientId: UUID? = null,
     var registerId: UUID? = null,
+    var serviceComboCustomerId: UUID? = null,
     var returnNo: String? = null,
     var typeReturn: UUID? = null,
     var feeReturn: BigDecimal? = null,

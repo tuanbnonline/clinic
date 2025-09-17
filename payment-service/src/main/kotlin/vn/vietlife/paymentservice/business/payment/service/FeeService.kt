@@ -114,7 +114,7 @@ class FeeService(
                     vatEmp = null
                     registerTypeId = register?.registerType
                     feeRefDocument = null
-                    contractId = request.feeModel?.serviceComboCustomerId
+                    serviceComboCustomerId = request.feeModel?.serviceComboCustomerId
                     customerCardId = discount?.takeIf { it.discountReasonCode == MEMBERCARD }?.discountRef
                     voucherId = discount?.takeIf { it.discountReasonCode == VOUCHER }?.discountRef
                     feeDiscountId = request.feeModel?.discountId
@@ -146,9 +146,6 @@ class FeeService(
                 val lstRegisterService = mutableListOf<RegisterServiceFeignResponse>()
                 //save list feeDetail
                 if (!request.lstServiceModel.isNullOrEmpty()) {
-                    val lstRegisterServiceId = request.lstServiceModel
-                        .mapNotNull { it.serviceId }
-                        .toMutableList()
 
                     val lstFeeDetail = request.lstServiceModel.map { dto ->
                         val registerServiceResponse = outpatientClient.findRegisterServiceById(dto.serviceId)
@@ -160,14 +157,14 @@ class FeeService(
                         mapped.feeId = hmsFee.id
                         mapped.price = dto.price
                         mapped.isCombo = dto.isCombo
-                        mapped.comboId =  dto.isCombo
+                        mapped.comboId = dto.isCombo
                             .takeIf { it == true }
                             ?.let { request.feeModel?.comboId ?: dto.comboId }
-                        mapped.comboPrice =  dto.isCombo
+                        mapped.comboPrice = dto.isCombo
                             .takeIf { it == true }
                             ?.let { dto.price }
 
-                        mapped.priceId =  dto.isCombo
+                        mapped.priceId = dto.isCombo
                             .takeIf { it == false }
                             ?.let { dto.priceId }
 
@@ -269,7 +266,8 @@ class FeeService(
         search: TransactionHistorySearchModel?,
         pageable: Pageable
     ): Page<FeeResponseSearchDataModel> {
-        return feeRepository.searchTransactionHistory(search, pageable)
+        val siteId = requestUtils.getSiteId()
+        return feeRepository.searchTransactionHistory(search,siteId, pageable)
     }
 
     @Transactional
@@ -302,24 +300,19 @@ class FeeService(
     @Transactional
     fun updateFeeWhenReturn(feeReturn: HmsFeeReturn?): Fee {
         try {
-            val registerId = feeReturn?.registerId
             val patientId = feeReturn?.patientId
-            if (registerId == null) {
-                throw IllegalArgumentException("Không tồn tại hồ sơ khi hoàn phí với ID: $registerId")
-            }
-
             if (patientId == null) {
-                throw IllegalArgumentException("Không tồn tại bệnh nhan khi hoàn phí với ID: $patientId")
+                throw IllegalArgumentException("Không tồn tại bệnh nhân khi hoàn phí với ID: $patientId")
             }
+            val fee = feeRepository.findFeeByFeeReturnId(feeReturn.id)
+                ?: throw IllegalArgumentException("Không tìm thấy phiếu thu với feeReturnId: ${feeReturn.id}")
 
-            val fee = feeRepository.findByRegisterIdAndPid(registerId, patientId).orElseThrow {
-                IllegalArgumentException("Không tìm thấy phiếu thu có hồ sơ và bệnh nhân với ID: $registerId pid: $patientId")
+            fee.apply {
+                feeRefundDate = LocalDate.now()
+                feeRefundTime = LocalDateTime.now()
+                feeRefundEmp = feeReturn.employeeId
+                feeRefund = feeReturn.feeReturn
             }
-
-            fee.feeRefundDate = LocalDate.now()
-            fee.feeRefundTime = LocalDateTime.now()
-            fee.feeRefundEmp = feeReturn.employeeId
-            fee.feeRefund = feeReturn.feeReturn
 
             return feeRepository.save(fee)
 
@@ -329,8 +322,8 @@ class FeeService(
         }
     }
 
-    fun getServiceComBoCustomerDetail(serviceComboCustomerId: UUID, pageable: Pageable): Page<RegisterServiceResponse> {
-        return feeRepository.getServiceComBoCustomerDetail(serviceComboCustomerId, pageable)
+    fun getServiceComBoCustomer(serviceComboCustomerId: UUID, paymentStatus: FeeStatus?, pageable: Pageable): Page<RegisterServiceResponse> {
+        return feeRepository.getServiceComBoCustomer(serviceComboCustomerId, paymentStatus, pageable)
     }
 
     @Transactional
@@ -341,7 +334,7 @@ class FeeService(
             val code = hmsFeeGenerateSeqService.generateCodeByTableNameAndDate(siteCode, tableName)
             var hmsFee: Fee? = null
             if (request != null) {
-                val serviceComboCustomerId = request.feeModel?.serviceComboCustomerId
+                var serviceComboCustomerId = request.feeModel?.serviceComboCustomerId
                 hmsFee = Fee().apply {
                     id = null
                     siteId = requestUtils.getSiteId()
@@ -377,7 +370,7 @@ class FeeService(
                     vatEmp = null
                     registerTypeId = null
                     feeRefDocument = null
-                    contractId = serviceComboCustomerId
+                    serviceComboCustomerId = request.feeModel?.serviceComboCustomerId
                     customerCardId = null
                     voucherId = null
                     feeDiscountId = null
@@ -574,7 +567,7 @@ class FeeService(
         val lstService: List<FeeDetailExportResInterface>
         if (registerId != null) {
             lstService = feeRepository.getServiceInRegister(feeId, registerId)
-        } else lstService = feeRepository.getServiceInServiceComboCustomer(serviceComboCustomerId)
+        } else lstService = feeRepository.getInForServiceComboCustomerForExport(serviceComboCustomerId)
 
         val groupedList = lstService
             .groupBy { it.serviceGroupId to it.serviceGroupName }

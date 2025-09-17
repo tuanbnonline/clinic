@@ -66,4 +66,10 @@ class ServiceCustomerComboDetailService(
         }
     }
 
+    fun getAllByServiceComboCustomerId(
+        serviceCustomerComboId: UUID
+    ): List<ServiceCustomerComboDetailProjection> {
+        return repository.findAllByServiceComboCustomerId(serviceCustomerComboId)
+    }
+
 }

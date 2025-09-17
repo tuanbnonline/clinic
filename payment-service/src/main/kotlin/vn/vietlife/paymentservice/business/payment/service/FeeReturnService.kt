@@ -7,6 +7,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.paymentservice.business.payment.constant.HPDV
+import vn.vietlife.paymentservice.business.payment.constant.HPMG
 import vn.vietlife.paymentservice.business.payment.constant.HU
 import vn.vietlife.paymentservice.business.payment.dto.request.FeeReturnRequest
 import vn.vietlife.paymentservice.business.payment.dto.request.FeeReturnSearchModel
@@ -48,7 +49,7 @@ class FeeReturnService(
                 feeReturnTime = LocalDateTime.now()
             }
             feeReturnRepository.save(hmsFeeReturn)
-            if (dto?.codeTypeReturn == HPDV) {
+            if (dto?.codeTypeReturn == HPDV || dto?.codeTypeReturn == HPMG) {
                 feeService.updateFeeWhenReturn(hmsFeeReturn)
             }
             if (dto?.codeTypeReturn == HU) {
@@ -62,8 +63,13 @@ class FeeReturnService(
         }
     }
 
-    fun getLstFeeReturnByPatientIdAndRegisterId(patientId: UUID, registerId: UUID): List<FeeReturnResponse> {
-        return feeReturnRepository.getLstFRByPatientIdAndRegisterId(patientId, registerId)
+    fun getLstFRByRegisterIdOrServiceComboCustomerId(patientId: UUID, registerId: UUID?, serviceComboCustomerId: UUID?): List<FeeReturnResponse>? {
+        return feeReturnRepository.getAllByRegisterIdOrServiceComboCustomerId(patientId, registerId, serviceComboCustomerId)
+    }
+
+    fun getFeeReturnByCombo(patientId: UUID, serviceComboCustomerId: UUID): List<FeeReturnResponse>? {
+        val siteId = requestUtils.getSiteId()
+        return feeReturnRepository.getFeeReturnByCombo(patientId, serviceComboCustomerId, siteId)
     }
 
     fun search(search: FeeReturnSearchModel, pageable: Pageable): Page<FeeReturnSearchDataModel> {

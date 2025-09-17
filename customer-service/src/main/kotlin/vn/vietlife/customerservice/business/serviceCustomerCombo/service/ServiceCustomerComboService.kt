@@ -23,6 +23,7 @@ import vn.vietlife.customerservice.business.serviceCustomerCombo.exception.Servi
 import vn.vietlife.customerservice.business.serviceCustomerCombo.exception.ServiceCustomerComboNotFoundException
 import vn.vietlife.customerservice.business.serviceCustomerCombo.repository.ServiceCustomerComboRepository
 import vn.vietlife.customerservice.constant.PaymentStatus
+import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.feign.AdminClient
 import vn.vietlife.utils.feign.OutpatientClient
 import vn.vietlife.utils.feign.dto.request.CreatePatientDTO
@@ -39,6 +40,7 @@ class ServiceCustomerComboService(
     private val modelMapper: ModelMapper,
     private val serviceCustomerComboDetailService: ServiceCustomerComboDetailService,
     private val serviceCustomerComboHistoryService: ServiceCustomerComboHistoryService,
+    private val requestUtils: RequestUtils,
 ) {
     val logger = LoggerFactory.getLogger(this::class.java)
 
@@ -206,14 +208,15 @@ class ServiceCustomerComboService(
     }
 
     fun getByPatientId(patientId: UUID): List<ServiceComboCustomerResponse> {
-        return repository.findByPatientId(patientId)
+        val siteId = requestUtils.getSiteId()
+        return repository.findByPatientId(patientId, siteId)
     }
 
     fun getAllServiceComboByServiceCustomerComboIds(ids: List<UUID>): List<ServiceComboProjection> {
         return repository.getAllServiceComboByServiceCustomerComboIds(ids)
     }
 
-    fun getTotalAmountByServiceComboCustomerId(serviceComboCustomerId: UUID): ServiceComboCustomerAmount {
+    fun getTotalAmountByServiceComboCustomerId(serviceComboCustomerId: UUID): ServiceComboCustomerAmount? {
         return repository.getTotalAmountByServiceComboCustomerId(serviceComboCustomerId)
     }
 }

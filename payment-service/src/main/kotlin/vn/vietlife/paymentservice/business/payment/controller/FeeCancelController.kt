@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.paymentservice.business.payment.dto.request.FeeCancelRequestDTO
 import vn.vietlife.paymentservice.business.payment.service.FeeCancelService
@@ -18,14 +19,37 @@ class FeeCancelController(
     private val feeCancelService: FeeCancelService
 ) {
     @PostMapping("")
-    fun createFeeDiscount(
+    fun createFeeCancel(
         @RequestBody feeCancelRequestDTO: FeeCancelRequestDTO?
     ): BaseResponse {
         return BaseResponse(feeCancelService.createFeeCancel(feeCancelRequestDTO))
     }
 
+    @GetMapping("{serviceComboCustomerId}/get-by-combo")
+    fun getLstFeeCancelByCombo(@PathVariable serviceComboCustomerId: UUID, pageable: Pageable): BaseResponse {
+        return BaseResponse(feeCancelService.getFeeCancelByCombo(serviceComboCustomerId, pageable))
+    }
+
     @GetMapping("{registerId}")
-    fun getLstFeeCancelByPatientId(@PathVariable registerId: UUID, pageable: Pageable): BaseResponse {
+    fun getLstFeeCancelByRegisterId(@PathVariable registerId: UUID, pageable: Pageable): BaseResponse {
         return BaseResponse(feeCancelService.getLstFeeCancelByRegisterId(registerId, pageable))
+    }
+
+    @GetMapping("{patientId}/for-return")
+    fun getLstFeeCancelReturn(
+        @PathVariable patientId: UUID?,
+        @RequestParam registerId: UUID?,
+        @RequestParam typeCancel: String?
+    ): BaseResponse {
+        return BaseResponse(feeCancelService.getLstFeeCancelForReturn(patientId, registerId, typeCancel))
+    }
+
+    @GetMapping("{patientId}/for-return-combo")
+    fun getFeeCancelReturnCombo(
+        @PathVariable patientId: UUID?,
+        @RequestParam serviceComboCustomerId: UUID?,
+        @RequestParam typeCancel: String?
+    ): BaseResponse {
+        return BaseResponse(feeCancelService.getFeeCancelForReturnCombo(patientId,serviceComboCustomerId, typeCancel))
     }
 }
