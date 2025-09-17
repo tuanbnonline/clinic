@@ -9,6 +9,7 @@ import vn.vietlife.paymentservice.business.payment.dto.request.RegisterCompleteP
 import vn.vietlife.paymentservice.business.payment.dto.request.TransactionHistorySearchModel
 import vn.vietlife.paymentservice.business.payment.dto.request.fee.FeeRequest
 import vn.vietlife.paymentservice.business.payment.service.FeeService
+import vn.vietlife.utils.constant.FeeStatus
 import vn.vietlife.utils.payload.BaseResponse
 import java.util.*
 
@@ -42,7 +43,10 @@ class FeeController(
     }
 
     @GetMapping("")
-    fun getLstFeeByRegisterIdOrComboId(@RequestParam registerId: UUID?,@RequestParam serviceComboCustomerId: UUID? ): BaseResponse {
+    fun getLstFeeByRegisterIdOrComboId(
+        @RequestParam registerId: UUID?,
+        @RequestParam serviceComboCustomerId: UUID?
+    ): BaseResponse {
         return BaseResponse(feeService.getLstFeeByRegisterIdOrComboId(registerId, serviceComboCustomerId))
     }
 
@@ -61,8 +65,12 @@ class FeeController(
     }
 
     @GetMapping("{serviceComboCustomerId}/service-combo")
-    fun getServiceComBoCustomerDetail(@PathVariable serviceComboCustomerId: UUID, pageable: Pageable): BaseResponse {
-        return BaseResponse(feeService.getServiceComBoCustomerDetail(serviceComboCustomerId, pageable))
+    fun getServiceComBoCustomer(
+        @PathVariable serviceComboCustomerId: UUID,
+        @RequestParam paymentStatus: FeeStatus?,
+        pageable: Pageable
+    ): BaseResponse {
+        return BaseResponse(feeService.getServiceComBoCustomer(serviceComboCustomerId, paymentStatus, pageable))
     }
 
     @GetMapping("/patient-histories")

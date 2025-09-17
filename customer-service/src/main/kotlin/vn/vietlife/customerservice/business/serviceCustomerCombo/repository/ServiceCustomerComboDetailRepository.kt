@@ -67,4 +67,31 @@ interface ServiceCustomerComboDetailRepository : JpaRepository<ServiceComboCusto
 
     fun deleteAllByServiceComboCustomerId(serviceComboCustomerId: UUID)
 
+    @Query(
+        """
+        SELECT sccd.id                        AS id,
+       sccd.service_combo_customer_id AS serviceComboCustomerId,
+       sccd.service_id                AS serviceId,
+       sccd.quantity                  AS quantity,
+       sccd.quantity_used             AS quantityUsed,
+       sccd.quantity_left             AS quantityLeft,
+       s.name                         AS serviceName,
+       sg.name                        AS serviceGroupName,
+       scd.price_combo                AS priceCombo
+FROM hms.service_combo_customer_detail sccd
+         JOIN hms.service_combo_customer scc
+              ON scc.id = sccd.service_combo_customer_id AND scc.is_deleted = FALSE AND scc.is_active = TRUE
+         LEFT JOIN system.sys_service_combo_detail scd
+                   ON scc.combo_id = scd.combo_id AND sccd.service_id = scd.service_id AND scd.is_deleted = FALSE AND
+                      scd.is_active = TRUE
+         LEFT JOIN system.sys_service s ON sccd.service_id = s.id AND s.is_active = TRUE AND s.is_deleted = FALSE
+         LEFT JOIN system.sys_service_group sg
+                   ON s.service_group_id = sg.id AND sg.is_active = TRUE AND sg.is_deleted = FALSE
+WHERE scc.id = :serviceCustomerComboId
+    """, nativeQuery = true
+    )
+    fun findAllByServiceComboCustomerId(
+        serviceCustomerComboId: UUID
+    ): List<ServiceCustomerComboDetailProjection>
+
 }
