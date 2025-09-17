@@ -7,6 +7,7 @@ import org.springframework.stereotype.Repository
 import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.response.DepartmentDTO
 import vn.vietlife.adminservice.business.category.entity.Department
+import vn.vietlife.core.constant.CategoryGroupCode
 import java.util.*
 
 @Repository
@@ -61,4 +62,21 @@ interface DepartmentRepository : ICategoryHasCodeRepository<Department> {
     """
     )
     fun findByParent(parentId: UUID): List<DepartmentDTO>
+
+    @Query(
+        """
+        select d
+        from Department d
+            left join Category type on d.typeId = type.id and type.isActive = true and type.isDeleted = false
+            left join GroupCategory group on type.groupId = group.id and group.isActive = true and group.isDeleted = false
+        where d.isDeleted = false and d.isActive = true and group.code =:groupCode and (
+            type.code in :typeCodes
+        )
+    """
+    )
+    fun searchDepartmentsByTypeCodesAndSiteId(
+        typeCodes: List<String>,
+        siteId: UUID,
+        groupCode: String = CategoryGroupCode.DEPT_TYPE.code,
+    ): List<Department>
 }
