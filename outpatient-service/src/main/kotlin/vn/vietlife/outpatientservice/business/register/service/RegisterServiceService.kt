@@ -169,7 +169,7 @@ class RegisterServiceService(
                 //TODO: get user logged in
                 deptOrder =
                     registerRequest.deptId
-                userOrder = requestUtils.getUserId()
+                userOrder = requestUtils.getUserId()?.let { userId -> jpaUtils.getEmployeeByUserId(userId) }?.id
 
                 areaId = areaIdFeign
 
@@ -552,6 +552,10 @@ class RegisterServiceService(
         return registerServiceRepository.findById(registerServiceId)
             .orElse(null)
             ?.price
+    }
+
+    fun findInforRegisterServiceById(registerServiceId: UUID?): RegisterServiceCoordination {
+        return registerServiceRepository.findInforRegisterServiceById(registerServiceId)
     }
 
 }
