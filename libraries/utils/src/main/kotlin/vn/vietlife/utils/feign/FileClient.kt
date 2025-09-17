@@ -2,10 +2,18 @@ package vn.vietlife.utils.feign
 
 import org.springframework.cloud.openfeign.FeignClient
 import org.springframework.http.MediaType
-import org.springframework.web.bind.annotation.*
+import org.springframework.web.bind.annotation.DeleteMapping
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.PutMapping
+import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestParam
+import org.springframework.web.bind.annotation.RequestPart
 import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.core.constant.StorageType
 import vn.vietlife.core.constant.file.ObjectType
+import vn.vietlife.utils.feign.config.FeignConfig
 import vn.vietlife.utils.feign.config.MultipartFeignConfig
 import vn.vietlife.utils.feign.dto.request.file.DeleteAttachmentFeignRequest
 import vn.vietlife.utils.feign.dto.response.ObjectFileResponse
@@ -13,7 +21,7 @@ import vn.vietlife.utils.feign.dto.response.file.AttachmentFeignResponse
 import vn.vietlife.utils.payload.FeignResponse
 import java.util.*
 
-@FeignClient(name = "file-service", configuration = [MultipartFeignConfig::class])
+@FeignClient(name = "file-service", configuration = [MultipartFeignConfig::class, FeignConfig::class])
 interface FileClient {
     @GetMapping("/api/v1/file")
     fun getFileByPath(@RequestParam path: String): ByteArray?
@@ -34,7 +42,6 @@ interface FileClient {
     // ========== Upload ==========
     @PostMapping("/api/v1/file/local/upload", consumes = [MediaType.MULTIPART_FORM_DATA_VALUE])
     fun uploadLocalSingleFile(
-        @RequestHeader headers: Map<String, Any?>,
         @RequestPart file: MultipartFile,
         @RequestParam objectId: UUID,
         @RequestParam objectType: ObjectType,

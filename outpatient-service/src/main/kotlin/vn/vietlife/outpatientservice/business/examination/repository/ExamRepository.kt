@@ -55,7 +55,7 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID> {
 
     @Query(
         """
-            SELECT r.id                    AS registerId,
+            SELECT DISTINCT r.id                    AS registerId,
                    r.code                  AS registerCode,
                    e.exam_number           AS examNumber,
                    p.id                    AS patientId,

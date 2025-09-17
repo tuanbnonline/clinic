@@ -61,6 +61,8 @@ class ExamService(
         examinationSearch.fullName = StringFormat.addWildcards(examinationSearch.fullName)
         examinationSearch.registerCode = StringFormat.addWildcards(examinationSearch.registerCode)
 
+        requestUtils.getHeaders()
+
         examinationSearch.registerDateTimeFrom =
             examinationSearch.registerDateFrom?.atStartOfDay() ?: LocalDateTime.of(1, Month.JANUARY, 1, 0, 0, 0)
         examinationSearch.registerDateTimeTo =
