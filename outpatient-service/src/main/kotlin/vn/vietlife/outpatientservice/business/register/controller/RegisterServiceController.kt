@@ -6,6 +6,7 @@ import vn.vietlife.outpatientservice.business.register.dto.request.PrescribedSer
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceCoordinationRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceDeptRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceFunctionalTestRequest
+import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.SearchRegisterServiceRequest
 import vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEntity
 import vn.vietlife.outpatientservice.business.register.service.RegisterServiceService
 import vn.vietlife.utils.RequestUtils
@@ -18,6 +19,11 @@ class RegisterServiceController(
     private val registerServiceService: RegisterServiceService,
     private val requestUtils: RequestUtils
 ) {
+
+    @GetMapping("/search")
+    fun search(search: SearchRegisterServiceRequest, pageable: Pageable): BaseResponse {
+        return BaseResponse(registerServiceService.search(search, pageable))
+    }
 
     @GetMapping("/{id}")
     fun findRegisterServiceById(@PathVariable id: UUID): BaseResponse {

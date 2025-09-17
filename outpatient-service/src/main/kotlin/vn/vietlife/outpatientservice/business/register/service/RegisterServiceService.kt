@@ -12,6 +12,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import vn.vietlife.core.config.I18n
+import vn.vietlife.core.constant.ServiceType
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.outpatientservice.business.event.ClsServicePaymentCompletedEvent
 import vn.vietlife.outpatientservice.business.event.RegisterServiceExecutedEvent
@@ -22,9 +23,11 @@ import vn.vietlife.outpatientservice.business.register.dto.request.RegisterReque
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceCoordinationRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceDeptRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceFunctionalTestRequest
+import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.SearchRegisterServiceRequest
 import vn.vietlife.outpatientservice.business.register.dto.response.PatientWaitingServiceProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.RegisterServiceCoordination
 import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.RegisterServiceFunctionalTestResponse
+import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.RegisterServiceProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.RegisterServiceStatistics
 import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
@@ -552,6 +555,13 @@ class RegisterServiceService(
         return registerServiceRepository.findById(registerServiceId)
             .orElse(null)
             ?.price
+    }
+
+    fun search(search: SearchRegisterServiceRequest, pageable: Pageable): Page<RegisterServiceProjection> {
+        search.apply {
+            serviceTypeCode = ServiceType.PTTT.code
+        }
+        return registerServiceRepository.search(search, pageable)
     }
 
 }

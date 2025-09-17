@@ -11,9 +11,11 @@ import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.Prescribed
 import vn.vietlife.outpatientservice.business.register.constants.FeeStatus
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceCoordinationRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceFunctionalTestRequest
+import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.SearchRegisterServiceRequest
 import vn.vietlife.outpatientservice.business.register.dto.response.PatientWaitingServiceProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.RegisterServiceCoordination
 import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.RegisterServiceFunctionalTestResponse
+import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.RegisterServiceProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.RegisterServiceStatistics
 import vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEntity
 import java.time.LocalDate
@@ -323,5 +325,37 @@ ORDER BY rs.created_at DESC
         request: RegisterServiceFunctionalTestRequest,
         pageable: Pageable,
     ): Page<RegisterServiceFunctionalTestResponse>
+
+    @Query(
+        """
+        select rs.*,gender.name as genderName,p.date_of_birth as dateOfBirth,s.name as serviceName,dept.name as deptName,
+        p.code as patientCode,p.full_name as patientName
+        from hms.register_service rs
+            left join hms.register r on rs.register_id = r.id and r.is_deleted = false and r.is_active = true
+            left join hms.patient p on r.patient_id = p.id and p.is_deleted = false and p.is_active = true
+            left join system.sys_service s on rs.service_id = s.id and s.is_deleted = false and s.is_active = true
+            left join system.sys_category gender on p.gender = gender.id and gender.is_active = true and gender.is_deleted = false
+            left join system.sys_department dept on rs.dept_service = dept.id and dept.is_active = true and dept.is_deleted = false
+            left join system.sys_employee emp on emp.id = rs.user_service and emp.is_active = true and emp.is_deleted = false
+            left join system.sys_category serviceType on rs.service_type_id = serviceType.id and serviceType.is_active = true and serviceType.is_deleted = false
+        where rs.is_active = true and rs.is_deleted = false
+        and (coalesce(:#{#search.specialtyId}, null) is null or s.speciality = :#{#search.specialtyId})
+        and (coalesce(:#{#search.registerCode}, null) is null or unaccent(rs.reg_num) ilike concat('%',unaccent(:#{#search.registerCode}),'%')  )
+        and (coalesce(:#{#search.patientCode}, null) is null or unaccent(p.code) ilike concat('%',unaccent(:#{#search.patientCode}),'%')  )
+        and (coalesce(:#{#search.patientName}, null) is null or unaccent(p.full_name) ilike concat('%',unaccent(:#{#search.patientName}),'%')  )
+        and (coalesce(:#{#search.dateOfBirthFrom}, null) is null or p.date_of_birth >= :#{#search.dateOfBirthFrom})
+        and (coalesce(:#{#search.dateOfBirthTo}, null) is null or p.date_of_birth <= :#{#search.dateOfBirthTo})
+        and (coalesce(:#{#search.genderId}, null) is null or p.gender = :#{#search.genderId})
+        and (coalesce(:#{#search.createdAtFrom}, null) is null or rs.created_at >= :#{#search.createdAtFrom})
+        and (coalesce(:#{#search.createdAtTo}, null) is null or rs.created_at <= :#{#search.createdAtTo})
+        and (coalesce(:#{#search.procSurTypeId}, null) is null or s.type_procedure_surgery =:#{#search.procSurTypeId})
+        and (coalesce(:#{#search.status}, null) is null or rs.status =:#{#search.status})
+        and (coalesce(:#{#search.departmentId}, null) is null or rs.dept_service =:#{#search.departmentId})
+        and (coalesce(:#{#search.doctorExeName}, null) is null or unaccent(emp.name) ilike concat('%',unaccent(:#{#search.doctorExeName}),'%'))
+        and (coalesce(:#{#search.serviceTypeId}, null) is null or rs.service_type_id = :#{#search.serviceTypeId})
+        and (coalesce(:#{#search.serviceTypeCode}, null) is null or serviceType.code = :#{#search.serviceTypeCode})
+    """, nativeQuery = true
+    )
+    fun search(search: SearchRegisterServiceRequest, pageable: Pageable): Page<RegisterServiceProjection>
 
 }

@@ -2,5 +2,6 @@ package vn.vietlife.core.constant
 
 enum class ServiceType(val code: String) {
     XN("XN"),
-    CDHA("CDHA")
+    CDHA("CDHA"),
+    PTTT("PTTT")
 }

@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import vn.vietlife.adminservice.business.category.dto.BaseCategory
 import vn.vietlife.adminservice.business.category.dto.SearchModel
+import vn.vietlife.adminservice.business.category.dto.request.SearchDepartmentRequest
 import vn.vietlife.adminservice.business.category.dto.response.DepartmentDTO
 import vn.vietlife.adminservice.business.category.entity.Department
 import vn.vietlife.core.constant.user.UserStatus
@@ -85,4 +86,17 @@ interface DepartmentRepository : ICategoryHasCodeRepository<Department> {
     """
     )
     fun findSiteUserDepartment(siteId: UUID, userId: UUID, status: UserStatus = UserStatus.ACTIVE): List<BaseCategory>
+
+    @Query(
+        """
+        select d
+        from Department d
+            left join Category type on d.typeId = type.id and type.isDeleted = false and type.isActive = true
+        where d.isDeleted = false and d.isActive = true
+        and (coalesce(:#{#search.typeId},null) is null or d.typeId = :#{#search.typeId})
+        and (coalesce(:#{#search.typeCode},null) is null or type.code = :#{#search.typeCode})
+        order by d.orderNum
+    """
+    )
+    fun search(search: SearchDepartmentRequest, pageable: Pageable): Page<Department>
 }
