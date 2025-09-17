@@ -4,6 +4,8 @@ import jakarta.persistence.*
 import org.hibernate.annotations.Type
 import vn.vietlife.core.config.enum.PatientResourceEnumType
 import vn.vietlife.core.constant.outpatient.PatientResource
+import vn.vietlife.outpatientservice.business.register.dto.request.AdditionalInformation
+import vn.vietlife.outpatientservice.business.register.dto.request.AdministrativeInformation
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
 import vn.vietlife.utils.audit.BaseEntity
 import vn.vietlife.utils.audit.HasSiteIdEntity
@@ -106,5 +108,41 @@ data class PatientEntity(
         careerId = dto.additionalInfo?.careerId,
         religionId = dto.additionalInfo?.religionId,
         idDocType = dto.additionalInfo?.idDocType
+    )
+
+    constructor(adminInfo: AdministrativeInformation?, additionalInfo: AdditionalInformation?) : this(
+        id = adminInfo?.id,
+        fullName = adminInfo?.fullName,
+        dateOfBirth = adminInfo?.dateOfBirth,
+        yearOfBirth = adminInfo?.yearOfBirth ?: adminInfo?.dateOfBirth?.year,
+        monthOld = adminInfo?.monthOld,
+        gender = adminInfo?.gender,
+        phoneNumber = adminInfo?.phoneNumber,
+
+        idNum = additionalInfo?.idNum,
+        idIssueDate = additionalInfo?.idIssueDate,
+        idIssueBy = additionalInfo?.idIssueBy,
+        idExpiredDate = additionalInfo?.idExpiredDate,
+
+        passportNumber = additionalInfo?.passportNumber,
+        passportIssueDate = additionalInfo?.passportIssueDate,
+        passportIssueBy = additionalInfo?.passportIssueBy,
+        passportExpiredDate = additionalInfo?.passportExpiredDate,
+
+        otherDocumentNumber = additionalInfo?.otherDocumentNumber,
+        otherDocumentIssueDate = additionalInfo?.otherDocumentIssueDate,
+        otherDocumentIssueBy = additionalInfo?.otherDocumentIssueBy,
+        otherDocumentExpiredDate = additionalInfo?.otherDocumentExpiredDate,
+
+
+        email = adminInfo?.email,
+        address = adminInfo?.address,
+        addressId = adminInfo?.addressId,
+        workPlaceAddress = additionalInfo?.workPlaceAddress,
+        nationalId = adminInfo?.nationalId,
+        ethnicId = additionalInfo?.ethnicId,
+        careerId = additionalInfo?.careerId,
+        religionId = additionalInfo?.religionId,
+        idDocType = additionalInfo?.idDocType
     )
 }

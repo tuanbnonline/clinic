@@ -6,6 +6,9 @@ import kotlinx.coroutines.runBlocking
 import org.modelmapper.ModelMapper
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
+import org.springframework.web.bind.annotation.RequestParam
+import vn.vietlife.core.config.enum.RegisterTypePolicyEnumType
+import vn.vietlife.core.constant.outpatient.RegisterTypePolicy
 import vn.vietlife.outpatientservice.business.register.constants.TypePolicy
 import vn.vietlife.outpatientservice.business.register.dto.request.SearchRegisterPoliciesRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.registerpolicy.RegisterPolicyModel
@@ -92,6 +95,10 @@ class RegisterPolicyService(
                     if (rs != null) 1L to rs else 0L to null
                 }
 
+                TypePolicy.SERVICE_COMBO -> {
+                    1L to request.refId
+                }
+
                 else -> 1L to null
             }
             if (result == 0L) return 0L
@@ -107,6 +114,15 @@ class RegisterPolicyService(
             logger.error("Error in create register policy: ${e.message}", e)
             0L
         }
+    }
+
+    fun getLstRegisterPolicyByRegisterIdAndTypePolicy(
+        patientId: UUID?,
+        registerId: UUID?,
+        typePolicy: RegisterTypePolicy?
+    ): List<RegisterPolicyEntity> {
+        val siteId = requestUtils.getSiteId()
+        return repository.findAllByRegisterIdAndTypePolicy(patientId, registerId, typePolicy?.name, siteId)
     }
 
 }

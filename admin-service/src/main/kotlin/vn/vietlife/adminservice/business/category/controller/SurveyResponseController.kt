@@ -24,49 +24,47 @@ class SurveyResponseController(
 ) {
 
     @PostMapping
-    fun createResponse(@RequestBody surveyResponse: SurveyResponseRequestDTO): BaseResponse {
-        return BaseResponse(surveyResponseService.saveResponse(surveyResponse))
-    }
+    fun createResponse(@RequestBody surveyResponse: SurveyResponseRequestDTO) =
+        BaseResponse(surveyResponseService.saveResponse(surveyResponse))
 
     @PostMapping("/{surveyResponseId}/answers")
     fun saveResponseAnswers(
         @PathVariable surveyResponseId: UUID,
         @RequestBody answers: List<SurveyAnswerRequestDTO>
-    ): BaseResponse {
-        return BaseResponse(surveyResponseService.saveResponseAnswers(surveyResponseId, answers))
-    }
+    ) = BaseResponse(surveyResponseService.saveResponseAnswers(surveyResponseId, answers))
 
     @GetMapping
-    fun searchSurveyResponses(search: SearchSurveyResponseRequest, pageable: Pageable): BaseResponse {
-        return BaseResponse(surveyResponseService.search(search, pageable))
-    }
+    fun searchSurveyResponses(search: SearchSurveyResponseRequest, pageable: Pageable) =
+        BaseResponse(surveyResponseService.search(search, pageable))
+
 
     @GetMapping("/{id}")
-    fun getSurveyResponseById(@PathVariable id: UUID): BaseResponse {
-        return BaseResponse(surveyResponseService.getByIdDetail(id))
-    }
+    fun getSurveyResponseById(@PathVariable id: UUID) = BaseResponse(surveyResponseService.getByIdDetail(id))
 
     @PutMapping("/{id}/confirm")
-    fun confirm(@PathVariable id: UUID): BaseResponse {
-        return BaseResponse(surveyResponseService.confirm(id))
-    }
+    fun confirm(@PathVariable id: UUID) = BaseResponse(surveyResponseService.confirm(id))
+
 
     @PostMapping("/link-to-customer")
-    fun linkToCustomer(@RequestBody request: ResponseLinkToCustomerRequest): BaseResponse {
-        return BaseResponse(surveyResponseService.linkToCustomer(request))
-    }
+    fun linkToCustomer(@RequestBody request: ResponseLinkToCustomerRequest) =
+        BaseResponse(surveyResponseService.linkToCustomer(request))
 
     @GetMapping("/patient")
     fun getByPatient(patientId: UUID) = BaseResponse(surveyResponseService.getByPatient(patientId))
 
     @GetMapping("/un-confirmed")
-    fun getByUnconfirmed() = BaseResponse(surveyResponseService.getByUnconfirmed())
+    fun getByUnconfirmed(examId: UUID, patientId: UUID) =
+        BaseResponse(surveyResponseService.getByUnconfirmed(examId, patientId))
 
     @GetMapping("/register-exam-patient")
     fun getByRegisterExamPatient(registerId: UUID, examId: UUID, patientId: UUID) =
         BaseResponse(surveyResponseService.getByRegisterExamPatient(registerId, examId, patientId))
 
     @PostMapping("/examination")
-    fun saveExamSurveyResponse(surveyResponseId: UUID?, hasSurvey: Boolean, @RequestBody surveyResponse: SurveyResponse) =
+    fun saveExamSurveyResponse(
+        surveyResponseId: UUID?,
+        hasSurvey: Boolean,
+        @RequestBody surveyResponse: SurveyResponse
+    ) =
         BaseResponse(surveyResponseService.saveExamSurveyResponse(surveyResponseId, hasSurvey, surveyResponse))
 }

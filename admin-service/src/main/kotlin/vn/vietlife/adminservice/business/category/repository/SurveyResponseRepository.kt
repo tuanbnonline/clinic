@@ -43,7 +43,7 @@ interface SurveyResponseRepository : JpaRepository<SurveyResponse, UUID> {
 
     @Query(
         """
-        SELECT 
+        SELECT DISTINCT ON (sr.id) 
             sr.id AS id,
             sr.code AS code,
             sr.name AS name,
@@ -58,9 +58,11 @@ interface SurveyResponseRepository : JpaRepository<SurveyResponse, UUID> {
             sr.is_confirmed AS isConfirmed,
             sr.customer_name AS customerName,
             sr.phone_number AS phoneNumber,
-            sr.submitted_at AS submittedAt
+            sr.submitted_at AS submittedAt,
+            MAX(sa.last_updated_at) OVER (PARTITION BY sr.id) AS lastAnswerAt
         FROM system.sys_survey_response sr
             LEFT JOIN system.sys_survey s on s.id = sr.survey_id
+            LEFT JOIN system.sys_survey_answer sa ON sr.id = sa.survey_response_id
             LEFT JOIN hms.patient p ON p.id = sr.patient_id
         WHERE sr.patient_id = :patientId
     """, nativeQuery = true
@@ -69,51 +71,56 @@ interface SurveyResponseRepository : JpaRepository<SurveyResponse, UUID> {
 
     @Query(
         """
-        SELECT 
-            sr.id AS id,
-            sr.code AS code,
-            sr.name AS name,
-            sr.description AS description,
-            sr.order_num AS orderNum,
-            sr.survey_id AS surveyId,
-            s.name AS surveyName,
-            sr.patient_id AS patientId,
-            p.full_name AS patientName,
-            sr.register_id AS registerId,
-            sr.exam_id AS examId,
-            sr.is_confirmed AS isConfirmed,
-            sr.customer_name AS customerName,
-            sr.phone_number AS phoneNumber,
-            sr.submitted_at AS submittedAt
-        FROM system.sys_survey_response sr
-            LEFT JOIN system.sys_survey s on s.id = sr.survey_id
-            LEFT JOIN hms.patient p ON p.id = sr.patient_id
-        WHERE sr.is_confirmed = false AND sr.patient_id IS NULL
+            SELECT DISTINCT ON (sr.id) 
+                   sr.id            AS id,
+                   sr.code          AS code,
+                   sr.name          AS name,
+                   sr.description   AS description,
+                   sr.order_num     AS orderNum,
+                   sr.survey_id     AS surveyId,
+                   s.name           AS surveyName,
+                   sr.patient_id    AS patientId,
+                   p.full_name      AS patientName,
+                   sr.register_id   AS registerId,
+                   sr.exam_id       AS examId,
+                   sr.is_confirmed  AS isConfirmed,
+                   sr.customer_name AS customerName,
+                   sr.phone_number  AS phoneNumber,
+                   sr.submitted_at  AS submittedAt,
+                   MAX(sa.last_updated_at) OVER (PARTITION BY sr.id) AS lastAnswerAt
+            FROM system.sys_survey_response sr
+                     LEFT JOIN system.sys_survey s on s.id = sr.survey_id
+                     LEFT JOIN system.sys_survey_answer sa ON sr.id = sa.survey_response_id
+                     LEFT JOIN hms.patient p ON p.id = sr.patient_id
+            WHERE sr.is_confirmed = false
+              AND (sr.patient_id IS NULL OR (sr.patient_id = :patientId AND sr.exam_id <> :examId))
     """, nativeQuery = true
     )
-    fun findByUnconfirmed(): List<SurveyResponseProjection>
+    fun findByUnconfirmed(examId: UUID, patientId: UUID): List<SurveyResponseProjection>
 
     @Query(
         """
-        SELECT 
-            sr.id AS id,
-            sr.code AS code,
-            sr.name AS name,
-            sr.description AS description,
-            sr.order_num AS orderNum,
-            sr.survey_id AS surveyId,
-            s.name AS surveyName,
-            sr.patient_id AS patientId,
-            p.full_name AS patientName,
-            sr.register_id AS registerId,
-            sr.exam_id AS examId,
-            sr.is_confirmed AS isConfirmed,
-            sr.customer_name AS customerName,
-            sr.phone_number AS phoneNumber,
-            sr.submitted_at AS submittedAt
+        SELECT DISTINCT ON (sr.id) 
+               sr.id            AS id,
+               sr.code          AS code,
+               sr.name          AS name,
+               sr.description   AS description,
+               sr.order_num     AS orderNum,
+               sr.survey_id     AS surveyId,
+               s.name           AS surveyName,
+               sr.patient_id    AS patientId,
+               p.full_name      AS patientName,
+               sr.register_id   AS registerId,
+               sr.exam_id       AS examId,
+               sr.is_confirmed  AS isConfirmed,
+               sr.customer_name AS customerName,
+               sr.phone_number  AS phoneNumber,
+               sr.submitted_at  AS submittedAt,
+               MAX(sa.last_updated_at) OVER (PARTITION BY sr.id) AS lastAnswerAt
         FROM system.sys_survey_response sr
-            LEFT JOIN system.sys_survey s on s.id = sr.survey_id
-            LEFT JOIN hms.patient p ON p.id = sr.patient_id
+                 LEFT JOIN system.sys_survey s on s.id = sr.survey_id
+                 LEFT JOIN system.sys_survey_answer sa ON sr.id = sa.survey_response_id
+                 LEFT JOIN hms.patient p ON p.id = sr.patient_id
         WHERE sr.register_id = :registerId AND sr.exam_id = :examId AND sr.patient_id = :patientId 
     """, nativeQuery = true
     )

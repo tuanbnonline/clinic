@@ -9,11 +9,13 @@ import vn.vietlife.paymentservice.business.payment.dto.response.PatientInforResp
 import vn.vietlife.paymentservice.business.payment.dto.response.PaymentWaitingResponse
 import vn.vietlife.paymentservice.business.payment.dto.response.RegisterServiceResponse
 import vn.vietlife.paymentservice.business.payment.repository.PaymentWaitingRepository
+import vn.vietlife.utils.RequestUtils
 import java.util.*
 
 @Service
 class PaymentWaitingService(
-    private val paymentWaitingRepo: PaymentWaitingRepository
+    private val paymentWaitingRepo: PaymentWaitingRepository,
+    private val requestUtils: RequestUtils
 ) {
     fun search(search: PaymentWaitingRequestDTO?, pageable: Pageable): Page<PaymentWaitingResponse> {
         if (StringUtils.isBlank(search?.customerCode)) {
@@ -28,8 +30,8 @@ class PaymentWaitingService(
         if (StringUtils.isBlank(search?.revenueType)) {
             search?.revenueType = null;
         }
-
-        return paymentWaitingRepo.search(search, pageable)
+        val siteId = requestUtils.getSiteId()
+        return paymentWaitingRepo.search(search, siteId, pageable)
     }
 
     fun findInforPatient(patientId: UUID, registerId: UUID?, serviceComboCustomerId: UUID?): PatientInforResponse {

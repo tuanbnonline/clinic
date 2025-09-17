@@ -105,7 +105,7 @@ class SurveyResponseService(
 
     fun getByPatient(patientId: UUID) = repository.findByPatientId(patientId)
 
-    fun getByUnconfirmed() = repository.findByUnconfirmed()
+    fun getByUnconfirmed(examId: UUID, patientId: UUID) = repository.findByUnconfirmed(examId, patientId)
 
     fun getByRegisterExamPatient(registerId: UUID, examId: UUID, patientId: UUID) =
         repository.findByRegisterExamPatientId(registerId, examId, patientId)

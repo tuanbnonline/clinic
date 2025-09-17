@@ -8,6 +8,7 @@ import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.entity.ExamReason
 import vn.vietlife.adminservice.business.category.exception.CategoryDuplicateCodeException
+import vn.vietlife.adminservice.business.category.exception.CategoryValidateException
 import vn.vietlife.adminservice.business.category.repository.ExamReasonRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
 import vn.vietlife.utils.string.StringFormat
@@ -36,5 +37,24 @@ class ExamReasonService(
         return true
     }
 
-    fun findActive() = repository.findActive()
+    override fun create(entity: ExamReason): ExamReason {
+        if (repository.existsByNameAndIsDeletedFalseAndIsActiveTrue(entity.name!!)) {
+            throw CategoryDuplicateCodeException("duplicateName", "Duplicate category name")
+        }
+        if (entity.code.isNullOrEmpty()) {
+            entity.code = generateCode()
+        }
+        return repository.save(entity)
+    }
+
+    fun generateCode(): String {
+        val maxNumber = repository.findMaxCodeNumber() ?: 0
+        if (maxNumber >= 999999) {
+            throw CategoryValidateException("examReasonCodeInvalid", "Code range exceeded (ER000001 - ER999999)")
+        }
+        val nextNumber = maxNumber + 1
+        return "ER" + nextNumber.toString().padStart(6, '0')
+    }
+
+    fun findActive(keyword: String) = repository.findActive(StringFormat.addWildcards(keyword))
 }

@@ -17,6 +17,8 @@ import vn.vietlife.adminservice.business.category.exception.ServicePriceNotFound
 import vn.vietlife.adminservice.business.category.repository.CategoryRepository
 import vn.vietlife.adminservice.business.category.repository.ServicePriceRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
+import vn.vietlife.core.constant.file.ObjectType
+import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.feign.FileClient
 import java.time.LocalDate
 import java.util.*
@@ -30,6 +32,7 @@ class ServicePriceService(
     objectMapper: ObjectMapper,
     private val modelMapper: ModelMapper,
     private val fileClient: FileClient,
+    private val requestUtils: RequestUtils,
 ) : ACategoryService<ServicePrice>(repository, objectMapper) {
     override val categoryType: CategoryType
         get() = CategoryType.SERVICE_PRICE
@@ -41,7 +44,17 @@ class ServicePriceService(
             id = null
 //            version = currentVersion + 1
         }
-        return repository.save(servicePrice)
+        repository.save(servicePrice)
+        //Upload file
+        dto.attachment?.let {
+            fileClient.uploadLocalSingleFile(
+                it,
+                objectId = servicePrice.id!!,
+                ObjectType.SERVICE_PRICE
+            )
+        }
+
+        return servicePrice
     }
 
     fun searchServicePrice(dto: SearchModel, pageable: Pageable): Page<out Any>? {

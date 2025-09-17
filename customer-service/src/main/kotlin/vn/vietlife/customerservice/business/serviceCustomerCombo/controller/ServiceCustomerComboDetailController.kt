@@ -27,4 +27,10 @@ class ServiceCustomerComboDetailController(
     ): BaseResponse {
         return BaseResponse(service.updateUsageCount(lstComboDetail, serviceComboCustomerId))
     }
+
+    @GetMapping("/{serviceCustomerComboId}")
+    fun getAllByServiceCustomerComboId(
+        @PathVariable serviceCustomerComboId: UUID): BaseResponse {
+        return BaseResponse(service.getAllByServiceComboCustomerId(serviceCustomerComboId))
+    }
 }

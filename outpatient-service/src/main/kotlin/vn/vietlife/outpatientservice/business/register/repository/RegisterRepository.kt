@@ -139,16 +139,19 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
                    e.doctor_id             AS doctorId,
                    emp.full_name           AS doctorName,
                    r.created_at            AS createdAt,
-                   r.register_type         AS registerType
+                   r.register_type         AS registerType,
+                   registerType.name       AS registerTypeName
             FROM hms.register r
+                     JOIN hms.exam e ON r.id = e.register_id AND e.exam_doc_type = :examDocType
                      LEFT JOIN hms.patient p ON r.patient_id = p.id
-                     LEFT JOIN system.sys_category gender ON p.gender = gender.id
-                     LEFT JOIN system.sys_category priority ON r.priority_type = priority.id
-                     LEFT JOIN hms.exam e ON r.id = e.register_id AND e.exam_doc_type = :examDocType
+                     LEFT JOIN system.sys_category gender ON p.gender = gender.id AND p.is_deleted = false AND p.is_active = true
+                     LEFT JOIN system.sys_category priority ON r.priority_type = priority.id AND p.is_deleted = false AND p.is_active = true
                      LEFT JOIN hms.exam_conclusion ec ON e.id = ec.exam_id
-                     LEFT JOIN system.sys_category treatmentPlan ON ec.treatment_plan = treatmentPlan.id
+                     LEFT JOIN system.sys_category treatmentPlan ON ec.treatment_plan = treatmentPlan.id AND p.is_deleted = false AND p.is_active = true
                      LEFT JOIN system.sys_service s ON e.service_id = s.id AND s.is_deleted = false AND s.is_active = true
                      LEFT JOIN system.sys_employee emp ON e.doctor_id = emp.id AND emp.is_deleted = false AND emp.is_active = true
+                     LEFT JOIN system.sys_category registerType
+                               ON r.register_type = registerType.id AND registerType.is_deleted = false AND registerType.is_active = true
             WHERE r.code = :registerCode
     """, nativeQuery = true
     )

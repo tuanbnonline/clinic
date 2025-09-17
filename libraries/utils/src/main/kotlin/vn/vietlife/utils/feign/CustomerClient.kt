@@ -3,7 +3,13 @@ package vn.vietlife.utils.feign
 import org.springframework.cloud.openfeign.FeignClient
 import org.springframework.data.domain.Pageable
 import org.springframework.http.ResponseEntity
-import org.springframework.web.bind.annotation.*
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.PutMapping
+import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestParam
+import vn.vietlife.utils.feign.config.FeignConfig
 import vn.vietlife.utils.feign.dto.request.ComboServiceCustomerUpdateUsageCountFeign
 import vn.vietlife.utils.feign.dto.response.ServiceComboFeignResponse
 import vn.vietlife.utils.feign.dto.response.customer.MembershipCardSerialFeignResponse
@@ -12,12 +18,11 @@ import vn.vietlife.utils.feign.dto.response.customer.PromotionFeignResponse
 import vn.vietlife.utils.feign.dto.response.customer.ServiceCustomerComboFeignResponse
 import vn.vietlife.utils.feign.dto.response.feign.MembershipHistoryFeign
 import vn.vietlife.utils.feign.dto.response.feign.VoucherSerialFeignResponse
-import vn.vietlife.utils.payload.BaseResponse
 import vn.vietlife.utils.payload.FeignResponse
 import vn.vietlife.utils.payload.FeignResponsePage
 import java.util.*
 
-@FeignClient(name = "customer-service")
+@FeignClient(name = "customer-service", configuration = [FeignConfig::class])
 interface CustomerClient {
 
     @PutMapping("/api/v1/voucher-serials/update")
@@ -30,7 +35,6 @@ interface CustomerClient {
 
     @PostMapping("/api/v1/appointments/{id}/assign-register-and-complete")
     fun assignRegisterToAppointmentAndComplete(
-        @RequestHeader requestHeader: Map<String, Any?>,
         @PathVariable id: UUID, @RequestParam registerId: UUID,
     ): ResponseEntity<Unit>
 
@@ -48,7 +52,11 @@ interface CustomerClient {
 
 
     @PutMapping("/api/v1/voucher-serials/get-and-update")
-    fun getAndUpdateVoucherSerial(@RequestParam serial: String?, @RequestParam patientId: UUID?, @RequestParam registerId: UUID? ): FeignResponse<UUID?>
+    fun getAndUpdateVoucherSerial(
+        @RequestParam serial: String?,
+        @RequestParam patientId: UUID?,
+        @RequestParam registerId: UUID?
+    ): FeignResponse<UUID?>
 
     @GetMapping("/api/v1/membership-card-serials/check-not-exists")
     fun getMembershipSerial(@RequestParam serial: String?): FeignResponse<UUID?>

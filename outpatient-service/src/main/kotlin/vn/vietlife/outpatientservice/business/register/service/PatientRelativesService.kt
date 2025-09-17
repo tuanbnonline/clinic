@@ -35,16 +35,23 @@ class PatientRelativesService(
             return null
         }
         val relativeInfo = dto.relativeInfo
-        if (relativeInfo?.fullName.isNullOrBlank()) {
+        return savePatientRelatives(relativeInfo, patientId)
+    }
+
+    fun savePatientRelatives(info: RelativeInformation?, patientId: UUID): PatientRelativesEntity? {
+        if (info?.fullName == null) {
+            return null
+        }
+        if (info.fullName.isNullOrBlank()) {
             throw PatientRelativesNotValidException("fullNameNullOrBlank", "Tên người thân không được để trống")
         }
-        if (relativeInfo?.relation == null) {
+        if (info.relation == null) {
             throw PatientRelativesNotValidException("relationNull", "Quan hệ không được để trống")
         }
-        val relativeEntity = if (relativeInfo.id != null) {
-            updatePatientRelatives(relativeInfo, patientId)
+        val relativeEntity = if (info.id != null) {
+            updatePatientRelatives(info, patientId)
         } else {
-            createPatientRelatives(relativeInfo, patientId)
+            createPatientRelatives(info, patientId)
 
         }
 

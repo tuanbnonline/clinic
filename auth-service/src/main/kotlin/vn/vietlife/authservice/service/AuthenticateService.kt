@@ -40,7 +40,7 @@ class AuthenticateService(
         val userDetails = authentication.principal as AuthenticatedUserDetails
         val userId = userDetails.userId
 
-        return userService.findUserSiteDepartment(userId)
+        return userService.findUserSiteDepartmentStorage(userId)
     }
 
     fun login(loginRequest: LoginRequest, request: HttpServletRequest): LoginResponse {

@@ -10,7 +10,6 @@ import vn.vietlife.minio.services.MinioService
 import vn.vietlife.minio.utils.Constants
 import vn.vietlife.minio.utils.Utils
 import java.io.File
-import java.util.*
 
 @Service
 class FileServiceImpl(
@@ -20,10 +19,11 @@ class FileServiceImpl(
 
     override fun uploadFiles(channel: String, files: List<MultipartFile>): List<ObjectFileDTO> {
         val result: MutableList<ObjectFileDTO> = ArrayList<ObjectFileDTO>()
-        val rootPath = minioService.getRootFolder(channel)
+//        val rootPath = minioService.getRootFolder(channel)
+        val rootPath = channel
         for (file in files) {
             try {
-                val filePath = rootPath + File.separator + UUID.randomUUID() + "_" + file.originalFilename
+                val filePath = rootPath + File.separator + file.originalFilename
                 minioService.uploadFile(filePath, file.bytes)
                 val objectFileDTO: ObjectFileDTO = ObjectFileDTO().apply {
                     linkUrl = Constants.GET_CONTENT_LINK_URL

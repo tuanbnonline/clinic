@@ -3,7 +3,13 @@ package vn.vietlife.utils.feign
 import org.springframework.cloud.openfeign.FeignClient
 import org.springframework.cloud.openfeign.SpringQueryMap
 import org.springframework.data.domain.Pageable
-import org.springframework.web.bind.annotation.*
+import org.springframework.web.bind.annotation.DeleteMapping
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestParam
+import vn.vietlife.utils.feign.config.FeignConfig
 import vn.vietlife.utils.feign.dto.request.CategorySearchModel
 import vn.vietlife.utils.feign.dto.request.CommonSearchModel
 import vn.vietlife.utils.feign.dto.response.*
@@ -12,7 +18,7 @@ import vn.vietlife.utils.payload.FeignResponsePage
 import java.math.BigDecimal
 import java.util.*
 
-@FeignClient(name = "admin-service")
+@FeignClient(name = "admin-service", configuration = [FeignConfig::class])
 interface AdminClient {
     @GetMapping("/api/v1/common/category/{categoryName}/search")
     fun <T> searchCommon(
@@ -49,13 +55,18 @@ interface AdminClient {
         @RequestParam surveyResponseId: UUID?,
         @RequestParam hasSurvey: Boolean,
         @RequestBody data: Map<String, Any?>,
-    ): FeignResponse<Nothing>
+    ): FeignResponse<Map<String, Any?>>
 
     @PostMapping("/api/v1/survey-responses/{surveyResponseId}/answers")
     fun saveSurveyResponseAnswers(
         @PathVariable surveyResponseId: UUID?,
         @RequestBody data: List<Map<String, Any?>>,
-    ): FeignResponse<Nothing>
+    ): FeignResponse<List<Map<String, Any?>>>
+
+    @PostMapping("/api/v1/survey-responses")
+    fun saveSurveyResponseAnswers(
+        @RequestBody data: Map<String, Any?>,
+    ): FeignResponse<Map<String, Any?>>
 
     @GetMapping("/api/v1/survey-responses/register-exam-patient")
     fun getSurveyByRegisterExamPatient(
@@ -135,4 +146,9 @@ interface AdminClient {
     @GetMapping("/api/v1/services/list-all")
     fun getAllService(): FeignResponse<List<ServiceFeignResponse>>
 
+    @PostMapping("/api/v1/common/category/{categoryName}")
+    fun saveCommonCategory(
+        @PathVariable categoryName: String,
+        @RequestBody category: Map<String, Any>
+    ): FeignResponse<Map<String, Any>>
 }
