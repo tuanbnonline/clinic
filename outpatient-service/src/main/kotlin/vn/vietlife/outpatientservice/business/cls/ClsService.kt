@@ -2,18 +2,13 @@ package vn.vietlife.outpatientservice.business.cls
 
 import org.modelmapper.ModelMapper
 import org.springframework.context.ApplicationEventPublisher
-import org.springframework.context.event.EventListener
 import org.springframework.scheduling.annotation.Async
 import org.springframework.stereotype.Service
 import org.springframework.transaction.event.TransactionPhase
 import org.springframework.transaction.event.TransactionalEventListener
 import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.ServiceType
-import vn.vietlife.outpatientservice.business.event.ClsPrescribedService
-import vn.vietlife.outpatientservice.business.event.ClsServicePaymentCompletedEvent
-import vn.vietlife.outpatientservice.business.event.LisPrescribedService
-import vn.vietlife.outpatientservice.business.event.LisPrescribedServiceEvent
-import vn.vietlife.outpatientservice.business.event.RadiologyPrescribedServiceEvent
+import vn.vietlife.outpatientservice.business.event.*
 import vn.vietlife.outpatientservice.business.register.service.RegisterServiceService
 import vn.vietlife.utils.feign.AdminClient
 import vn.vietlife.utils.feign.dto.response.ServiceFeignResponse

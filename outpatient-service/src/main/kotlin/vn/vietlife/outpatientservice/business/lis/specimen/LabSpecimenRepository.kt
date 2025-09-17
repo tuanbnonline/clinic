@@ -67,8 +67,6 @@ interface LabSpecimenRepository : JpaRepository<Specimen, UUID> {
     )
     fun searchWaitingTest(searchModel: WaitingTestSearch, pageable: Pageable): Page<WaitingTestSearchResponse>
 
-//    AND (:#{#searchModel.deptServices.isEmpty()} = TRUE OR hro.dept_service IN :#{#searchModel.deptServices})
-
     @Query(
         """
         SELECT 

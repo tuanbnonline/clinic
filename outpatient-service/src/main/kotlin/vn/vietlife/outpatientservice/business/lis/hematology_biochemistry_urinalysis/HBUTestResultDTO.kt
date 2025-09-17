@@ -5,8 +5,8 @@ import java.time.LocalDateTime
 import java.util.*
 
 class HBUTestParameterRequest(
-    val testIds: List<UUID>,
-    val status: ServiceResultTestStatus
+    val status: ServiceResultTestStatus,
+    var serviceTestResults: List<HBUServiceHBUTestResult>? = null
 )
 
 class HBUTestResultRequest(
@@ -33,7 +33,6 @@ class BHUTestResultResponse(
     var status: String? = null,
     var collectedAt: LocalDateTime? = null,
     var signedAt: LocalDateTime? = null,
-    var serviceTestResults: List<HBUServiceHBUTestResult>? = null
 )
 
 open class HBUTestResult(

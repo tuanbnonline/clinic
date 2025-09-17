@@ -39,7 +39,7 @@ class SpecimenTest(
 
     @Enumerated(EnumType.STRING)
     var status: SpecimenTestStatus? = null,
-
+    var typeData: String? = null,
     var unit: String? = null,
     var resultValue: String? = null,
     var resultAt: LocalDateTime? = null,

@@ -28,6 +28,9 @@ import vn.vietlife.outpatientservice.business.register.repository.RegisterServic
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.ValidationException
 import vn.vietlife.utils.feign.AdminClient
+import vn.vietlife.utils.feign.LisClient
+import vn.vietlife.utils.feign.dto.RefRangeServiceParameterFeignRequest
+import vn.vietlife.utils.feign.dto.ServiceParameterFeignRequest
 import java.time.LocalDateTime
 
 @Service
@@ -40,6 +43,7 @@ class LisTestResultService(
     private val registerServiceRepository: RegisterServiceRepository,
     private val eventPublisher: ApplicationEventPublisher,
     private val adminClient: AdminClient,
+    private val lisClient: LisClient,
     private val modelMapper: ModelMapper,
     private val requestUtils: RequestUtils,
     private val i18n: I18n
@@ -47,7 +51,6 @@ class LisTestResultService(
     @EventListener
     fun onLisServicePrescribedEvent(event: LisPrescribedServiceEvent) {
         val prescribedServices = event.prescribedServices
-
         val prescribedServiceGroupMap = prescribedServices.groupBy { it.registerOrderId!! }
         val serviceResultHeaders = prescribedServiceGroupMap.map { (registerOrderId, group) ->
             val prescribedService = group.first()
@@ -62,6 +65,7 @@ class LisTestResultService(
 
         clsServiceResultHeaderService.saveAll(serviceResultHeaders)
 
+        serviceResultHeaders.associate { it.registerOrderId!! to it.id }
 
         val serviceIds = prescribedServices.map { it.serviceId!! }
         val serviceParameters = adminClient.getAllServiceParameterByServiceIdIn(serviceIds).run {
@@ -74,6 +78,7 @@ class LisTestResultService(
 
         val specimens = mutableListOf<Specimen>()
         val specimenTests = mutableListOf<SpecimenTest>()
+
         prescribedServiceGroupMap.forEach { (registerOrderId, group) ->
             val first = group.first()
             val sid = lisSpecimenService.getNextSid()
@@ -87,6 +92,7 @@ class LisTestResultService(
                 orderAt = LocalDateTime.now()
                 //TODO:orderBy Miss
             }
+
             specimens.add(specimen)
 
             //1 service co nhieu chi tieu chi tiet
@@ -118,19 +124,61 @@ class LisTestResultService(
         }
 
 
+        val refRangeServiceParameterRequest = specimenTests.map {
+            ServiceParameterFeignRequest().apply {
+                serviceId = it.serviceId
+                parameterId = it.parameterId
+            }
+        }
+
+        val patient =
+            clsServiceResultHeaderService.findPatientDTOByRegisterOrderId(serviceResultHeaders.first().registerOrderId!!)
+        val refRangeServiceParameters = lisClient.findAllRefRangeByServiceParameter(
+            RefRangeServiceParameterFeignRequest().apply {
+                age = patient.getAge()
+                sex = patient.getSex()
+                this.serviceParameters = refRangeServiceParameterRequest
+            }
+        ).run {
+            if (status == HttpStatus.OK.value()) data!! else emptyList()
+        }
+
+        val serviceRefRangeMap = refRangeServiceParameters.associateBy { "${it.serviceId}${it.parameterId}" }
+        specimenTests.forEach {
+            val key = "${it.serviceId}${it.parameterId}"
+            it.apply {
+                unit = serviceRefRangeMap[key]?.unit
+                referenceRange = serviceRefRangeMap[key]?.referenceRange
+            }
+        }
+
+
         lisSpecimenService.saveAll(specimens)
         labSpecimenTestRepository.saveAll(specimenTests)
 
-        //XU LY NHUNG NHOM SAU
-        //,'XNGPB','XNVS','XNTBH'
 
-        val serviceResultHeaderMap = serviceResultHeaders.associate { it.registerOrderNumber!! to it.id }
+        val serviceResultHeaderMap = serviceResultHeaders.associate { it.registerOrderId!! to it.id }
+        val specimenMap = specimens.associate { it.registerOrderId!! to it.sid }
+
+        //XNTT,XNHH, XNSH
+        prescribedServices
+            .filter {
+                it.serviceGroupCode == ServiceGroupCode.XNHH.code
+                        || it.serviceGroupCode == ServiceGroupCode.XNNT.code
+                        || it.serviceGroupCode == ServiceGroupCode.XNSH.code
+            }
+            .map {
+                val resultHeaderId = serviceResultHeaderMap[it.registerOrderId]!!
+                HBUPrescribedService(it.registerOrderId!!, resultHeaderId, specimenMap[it.registerOrderId]!!)
+            }.let {
+                eventPublisher.publishEvent(HBUPrescribedServiceEvent(it))
+            }
 
         //cytology //TBH
         prescribedServices
             .filter { it.serviceGroupCode == ServiceGroupCode.XNTBH.code }
             .map {
-                val resultHeaderId = serviceResultHeaderMap[it.registerOrderNumber]!!
+                val resultHeaderId = serviceResultHeaderMap[it.registerOrderId]!!
                 CytologyPrescribedService(resultHeaderId, it.serviceId!!)
             }.let {
                 eventPublisher.publishEvent(CytologyPrescribedServiceEvent(it))
@@ -141,7 +189,7 @@ class LisTestResultService(
         prescribedServices
             .filter { it.serviceGroupCode == ServiceGroupCode.XNGPB.code }
             .map {
-                val resultHeaderId = serviceResultHeaderMap[it.registerOrderNumber]!!
+                val resultHeaderId = serviceResultHeaderMap[it.registerOrderId]!!
                 PathologyPrescribedService(resultHeaderId, it.serviceId!!)
             }.let {
                 eventPublisher.publishEvent(PathologyPrescribedServiceEvent(it))
@@ -153,7 +201,7 @@ class LisTestResultService(
                 it.serviceGroupCode == ServiceGroupCode.XNVS.code
             }
             .map {
-                val resultHeaderId = serviceResultHeaderMap[it.registerOrderNumber]!!
+                val resultHeaderId = serviceResultHeaderMap[it.registerOrderId]!!
                 MicrobiologyPrescribedService(resultHeaderId, it.serviceId!!, it.serviceGroupCode!!)
             }
             .takeIf { it.isNotEmpty() }
@@ -180,6 +228,7 @@ class LisTestResultService(
         modelMapper.map(param, specimen)
         specimen.status = SpecimenStatus.COLLECTED
         specimen.collectedAt = LocalDateTime.now()
+
         val serviceResultHeader = clsServiceResultHeaderService.findFirstByRegisterOrderId(specimen.registerOrderId!!)
         serviceResultHeader.status = ClsServiceResultHeaderStatus.RECEIVED
         eventPublisher.publishEvent(Cls2LisEvent(sid))

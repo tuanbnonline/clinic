@@ -13,7 +13,7 @@ import java.util.*
 @Repository
 interface HBUServiceTestResultRepository : JpaRepository<HBUServiceTestResult, UUID> {
     fun findAllByResultHeaderId(resultHeaderId: UUID): List<HBUServiceTestResult>
-    fun findAllByIdIn(testIds: List<UUID>): List<HBUServiceTestResult>
+    fun findAllByIdIn(testIds: Collection<UUID>): List<HBUServiceTestResult>
 }
 
 @Component
@@ -64,7 +64,7 @@ class HBUServiceTestResultJDBCTemplate(val namedParameterJdbcTemplate: NamedPara
     }
 
 
-    val SQLfindAllByTestId=
+    val SQLfindAllByTestId =
         """
         SELECT 
  		 hcstr.id AS testId,
@@ -89,7 +89,8 @@ class HBUServiceTestResultJDBCTemplate(val namedParameterJdbcTemplate: NamedPara
 		LEFT JOIN system.cls_service_parameter ssp ON ssp.id=hcstr.parameter_id AND ssp.is_deleted = FALSE AND ssp.is_active = TRUE
 		WHERE hcstr.id IN (:testIds)
     """
-    fun findAllByTestId(testIds: List<UUID>): List<ServiceParameterTestResultProjection>{
+
+    fun findAllByTestId(testIds: List<UUID>): List<ServiceParameterTestResultProjection> {
         return namedParameterJdbcTemplate.query(
             SQLfindAllByTestId,
             MapSqlParameterSource()

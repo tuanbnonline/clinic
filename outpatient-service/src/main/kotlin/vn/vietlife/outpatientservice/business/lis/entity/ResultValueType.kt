@@ -11,9 +11,9 @@ enum class ResultValueType {
 
 //Cờ Bất thường
 enum class AbnormalFlag {
-    H, //HIGH
-    L, //LOW
-    N //NORMAL
+    HIGH, //HIGH
+    LOW, //LOW
+    NORMAL //NORMAL
 }
 
 //Định tính (Positive/Negative)

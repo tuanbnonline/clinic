@@ -1,13 +1,13 @@
 package vn.vietlife.outpatientservice.business.lis.hematology_biochemistry_urinalysis
 
+import com.fasterxml.jackson.databind.ObjectMapper
 import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
-import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RequestParam
+import org.springframework.web.bind.annotation.RequestPart
 import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.utils.payload.BaseResponse
@@ -15,7 +15,10 @@ import vn.vietlife.utils.payload.BaseResponse
 @RestController
 @RequestMapping("/api/v1/lis-test-result/hbu")
 // SINH HOA, HUYET HOC, NUOC TIEU
-class HBUServiceTestResultController(private val hbuServiceTestResultService: HBUServiceTestResultService) {
+class HBUServiceTestResultController(
+    private val hbuServiceTestResultService: HBUServiceTestResultService,
+    private val objectMapper: ObjectMapper
+) {
     @GetMapping("/search")
     fun searchTestResult(
         searchModel: HBUTestResultSearch, pageable: Pageable
@@ -32,29 +35,17 @@ class HBUServiceTestResultController(private val hbuServiceTestResultService: HB
     }
 
 
-    @PostMapping("/{registerOrderNumber}/file")
-    fun attachFile(
-        @PathVariable registerOrderNumber: String, @RequestParam("file") fileAttach: MultipartFile
-    ): BaseResponse {
-        return BaseResponse(hbuServiceTestResultService.attachFile(registerOrderNumber, fileAttach))
-    }
-
-    //Luu tam
+    //Luu tam KQ
     @PutMapping("/{registerOrderNumber}/detail")
     fun saveTestResult(
         @PathVariable registerOrderNumber: String,
-        @RequestBody param: HBUTestResultRequest
+        @RequestPart(required = false) attachFile: List<MultipartFile>?,
+        @RequestPart(required = true) metadata: String? //JSON String HBUTestResultRequest
     ): BaseResponse {
-        return BaseResponse(hbuServiceTestResultService.saveTestResult(registerOrderNumber, param))
+        val param = metadata?.let { objectMapper.readValue(metadata, HBUTestResultRequest::class.java) }
+        return BaseResponse(hbuServiceTestResultService.saveTestResult(registerOrderNumber, param!!, attachFile))
     }
 
-    //Xac nhan ket qua
-    @PutMapping("/{registerOrderNumber}/confirm")
-    fun confirmResult(
-        @PathVariable registerOrderNumber: String
-    ): BaseResponse {
-        return BaseResponse(hbuServiceTestResultService.confirmResult(registerOrderNumber))
-    }
 
     //tra ket qua
     @PutMapping("/{registerOrderNumber}/delivery")
@@ -64,11 +55,24 @@ class HBUServiceTestResultController(private val hbuServiceTestResultService: HB
         return BaseResponse(hbuServiceTestResultService.deliveryResult(registerOrderNumber))
     }
 
+    @GetMapping("/{registerOrderNumber}/detail/test-service-parameter")
+    fun findAllTestServiceParameterByRegisterOrderNumber(
+        @PathVariable registerOrderNumber: String,
+    ): BaseResponse {
+        return BaseResponse(
+            hbuServiceTestResultService.findAllTestServiceParameterByRegisterOrderNumber(
+                registerOrderNumber
+            )
+        )
+    }
+
     //Confirm  & unConfirm & Cancel chi tieu xet ngiem
-    @PutMapping("/test-parameter")
+    @PutMapping("/{registerOrderNumber}/detail/test-service-parameter")
     fun updateTestParameter(
+        @PathVariable registerOrderNumber: String,
         @RequestBody param: HBUTestParameterRequest
     ): BaseResponse {
-        return BaseResponse(hbuServiceTestResultService.updateTestParameter(param))
+        return BaseResponse(hbuServiceTestResultService.confirmTestServiceParameter(registerOrderNumber, param))
     }
+
 }
