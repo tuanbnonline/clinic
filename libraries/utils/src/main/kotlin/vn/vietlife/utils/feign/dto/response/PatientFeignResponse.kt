@@ -1,5 +1,6 @@
 package vn.vietlife.utils.feign.dto.response
 
+import vn.vietlife.core.constant.outpatient.PatientResource
 import vn.vietlife.utils.audit.BaseEntity
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -9,7 +10,7 @@ data class PatientFeignResponse(
     var id: UUID? = null,
     var site: UUID? = null,
     var code: String? = null,
-    var resource: Int? = null,
+    var resource: PatientResource? = null,
     var fullName: String? = null,
     var fullNameEn: String? = null,
     var dateOfBirth: LocalDate? = null,

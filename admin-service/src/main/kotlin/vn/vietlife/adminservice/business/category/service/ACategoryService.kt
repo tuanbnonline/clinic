@@ -52,8 +52,6 @@ abstract class ACategoryService<T : ICategory>(
             }
         }
 
-        println(list.size)
-
         return list
     }
 
