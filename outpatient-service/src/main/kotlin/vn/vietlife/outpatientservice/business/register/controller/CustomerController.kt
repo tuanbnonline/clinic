@@ -1,13 +1,7 @@
 package vn.vietlife.outpatientservice.business.register.controller
 
 import org.springframework.data.domain.Pageable
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.PathVariable
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.PutMapping
-import org.springframework.web.bind.annotation.RequestBody
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.bind.annotation.*
 import vn.vietlife.outpatientservice.business.register.dto.request.CustomerRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.PatientSearchRequestDTO
 import vn.vietlife.outpatientservice.business.register.service.CustomerService
@@ -29,7 +23,7 @@ class CustomerController(
 
     @GetMapping("/{id}/detail")
     fun getByIdDetail(@PathVariable id: UUID): BaseResponse {
-        return BaseResponse(customerService.findByIdDetail(id))
+        return BaseResponse(customerService.getByIdDetail(id))
     }
 
     @GetMapping("/{id}/general")

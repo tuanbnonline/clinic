@@ -6,7 +6,6 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.outpatientservice.business.register.dto.request.PatientSearchRequestDTO
 import vn.vietlife.outpatientservice.business.register.dto.response.CustomerProjection
-import vn.vietlife.outpatientservice.business.register.dto.response.CustomerResponse
 import vn.vietlife.outpatientservice.business.register.dto.response.PatientCategoryResponse
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.PatientEntityProjection
 import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
@@ -46,13 +45,13 @@ interface PatientRepository : JpaRepository<PatientEntity, UUID> {
 
     @Query(
         """
-        select new vn.vietlife.outpatientservice.business.register.dto.response.CustomerResponse(p,null)
+        select p
         from PatientEntity p
         where p.id = :id
         and p.isActive = true and p.isDeleted = false
     """
     )
-    fun findCustomerByIdDetail(id: UUID): CustomerResponse?
+    fun findCustomerByIdDetail(id: UUID): PatientEntity?
 
 
     @Query(
@@ -92,6 +91,8 @@ interface PatientRepository : JpaRepository<PatientEntity, UUID> {
         and (coalesce(:#{#searchModel.site},null) is null or p.site = :#{#searchModel.site})
         and (coalesce(:#{#searchModel.createdFrom},null) is null or p.created_at >= :#{#searchModel.createdFrom})
         and (coalesce(:#{#searchModel.createdTo},null) is null or p.created_at <= :#{#searchModel.createdTo})
+        and (coalesce(:#{#searchModel.dateOfBirthFrom},null) is null or p.date_of_birth >= :#{#searchModel.dateOfBirthFrom})
+        and (coalesce(:#{#searchModel.dateOfBirthTo},null) is null or p.date_of_birth <= :#{#searchModel.dateOfBirthTo})
         and p.is_active = true and p.is_deleted = false
     """, nativeQuery = true
     )

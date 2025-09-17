@@ -19,4 +19,5 @@ interface SurveyResponseProjection {
     fun getCustomerName(): String?
     fun getPhoneNumber(): String?
     fun getSubmittedAt(): LocalDateTime?
+    fun getLastAnswerAt(): LocalDateTime?
 }

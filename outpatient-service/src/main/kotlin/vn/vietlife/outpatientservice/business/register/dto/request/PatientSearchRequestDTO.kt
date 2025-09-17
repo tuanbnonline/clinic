@@ -14,4 +14,6 @@ data class PatientSearchRequestDTO(
     var site: UUID? = null,
     var createdFrom: LocalDate? = null,
     var createdTo: LocalDate? = null,
+    var dateOfBirthFrom: LocalDate? = null,
+    var dateOfBirthTo: LocalDate? = null,
 )

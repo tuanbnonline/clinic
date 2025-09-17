@@ -22,6 +22,9 @@ internal class DepartmentController(
     @GetMapping("/by-site")
     fun getBySite(siteId: UUID) = BaseResponse(departmentService.getBySite(siteId))
 
+    @GetMapping("/by-active-sites")
+    fun getBySites() = BaseResponse(departmentService.getByActiveSite())
+
     @GetMapping("/by-parent")
     fun getByParent(parentId: UUID) = BaseResponse(departmentService.getByParent(parentId))
 
@@ -34,4 +37,8 @@ internal class DepartmentController(
     fun getDepartmentStorages(
         siteId: UUID, departmentId: UUID, type: DepartmentStorageType
     ) = BaseResponse(departmentStorageService.getDepartmentStorages(siteId, departmentId, type))
+
+    @GetMapping("/by-site-user")
+    fun getSiteUserDepartment(siteId: UUID, userId: UUID) =
+        BaseResponse(departmentService.getSiteUserDepartment(siteId, userId))
 }
