@@ -30,7 +30,6 @@ interface OutpatientClient {
 
     @PostMapping("api/v1/customers")
     fun createCustomer(
-        @RequestHeader headers: Map<String, Any?>,
         @RequestBody request: CustomerFeignRequest,
     ): FeignResponse<PatientFeignResponse>
 
