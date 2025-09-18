@@ -21,10 +21,11 @@ interface SurveyRepository : ICategoryHasCodeRepository<Survey> {
     @Query(
         """
         select new vn.vietlife.adminservice.business.category.dto.response.SurveyDTO(
-            c,st.name
+            c,st.name,e.fullName
         )
         from Survey c
             left join SurveyType st on c.surveyTypeId = st.id and st.isDeleted = false and st.isActive = true
+            left join Employee e on e.id = c.empCreatedId and e.isDeleted = false and e.isActive = true
         where c.isDeleted = false
         and (coalesce(:#{#search.keyword},null) is null 
             or (lower(c.code) like concat('%',lower(:#{#search.keyword}),'%'))

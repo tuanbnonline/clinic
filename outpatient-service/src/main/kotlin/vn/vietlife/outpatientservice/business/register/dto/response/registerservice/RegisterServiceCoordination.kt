@@ -14,5 +14,7 @@ interface RegisterServiceCoordination {
     val serviceName: String?
     val registerDate: LocalDateTime?
     val departmentId: UUID?
+    val prioritize: Boolean?
+    val waitingTime: Long?
 
 }
