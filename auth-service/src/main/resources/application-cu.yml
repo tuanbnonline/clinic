@@ -27,8 +27,8 @@ eureka:
 
 jwt:
   secret: "R2nhuqNpIG3DoyByYSBsw6BtIGfDrD8gVMOyIG3DsiDEkeG6v24gduG6rXkgYWs/"
-  expirationMilliseconds: 31557600000
-  refreshExpirationMilliseconds: 31557600000
+  expirationMilliseconds: 900000
+  refreshExpirationMilliseconds: 604800000
 
 springdoc:
   api-docs:

@@ -25,4 +25,7 @@ interface RegisterServiceResponse {
     val comboId: UUID?
     val sId: UUID?  // là serviceId
     val typePriceId: UUID?
+    val feeIsCancel: Boolean?
+    val feeNumber: String?
+    val cancelNo: String?
 }

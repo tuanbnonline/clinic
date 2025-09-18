@@ -19,5 +19,5 @@ class ExamReasonController(
     }
 
     @GetMapping("/active")
-    fun findActive() = BaseResponse(examReasonService.findActive())
+    fun findActive(keyword: String) = BaseResponse(examReasonService.findActive(keyword))
 }

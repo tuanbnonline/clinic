@@ -16,6 +16,7 @@ import vn.vietlife.paymentservice.business.payment.dto.response.RegisterComplete
 import vn.vietlife.paymentservice.business.payment.dto.response.RegisterResponse
 import vn.vietlife.paymentservice.business.payment.dto.response.RegisterServiceResponse
 import vn.vietlife.paymentservice.business.payment.entity.Fee
+import vn.vietlife.utils.constant.FeeStatus
 import java.util.*
 
 @Repository
@@ -23,43 +24,49 @@ interface FeeRepository : JpaRepository<Fee, UUID> {
 
     @Query(
         """
-    SELECT hrs.id                             AS serviceId,
-       ss.name                            AS serviceName,
-       sc.name                            AS priceType,
-       hrs.is_combo                       AS combo,
-       hrs.price                          AS price,
-       hrs.quantity                       AS quantity,
-       hrs.price * hrs.quantity           AS intoMoney,
-       (hrs.price * hrs.quantity)         AS costAfter,
-       hrs.status                         AS status,
-       hrs.fee_status                     AS feeStatus,
-       hr.id                              AS registerId,
-       hp.id                              AS patientId,
-       hr.code                            AS registerCode,
-       hr.register_type                   AS registerType,
-       hrs.combo_id                       AS comboId,
-       hrs.service_id                     AS sId,
-       hrs.type_price_id                  AS typePriceId
+    SELECT hrs.id                     AS serviceId,
+       ss.name                    AS serviceName,
+       sc.name                    AS priceType,
+       hrs.is_combo               AS combo,
+       hrs.price                  AS price,
+       hrs.quantity               AS quantity,
+       hrs.price * hrs.quantity   AS intoMoney,
+       (hrs.price * hrs.quantity) AS costAfter,
+       hrs.status                 AS status,
+       hrs.fee_status             AS feeStatus,
+       hr.id                      AS registerId,
+       hp.id                      AS patientId,
+       hr.code                    AS registerCode,
+       hr.register_type           AS registerType,
+       hrs.combo_id               AS comboId,
+       hrs.service_id             AS sId,
+       hrs.type_price_id          AS typePriceId,
+       f.is_cancel                AS feeIsCancel,
+       f.fee_number               AS feeNumber,
+       fc.cancel_no               AS cancelNo
+
 
 FROM hms.register_service hrs
          JOIN hms.register hr ON hrs.register_id = hr.id
          JOIN hms.patient hp ON hrs.patient_id = hp.id
          LEFT JOIN system.sys_service ss ON hrs.service_id = ss.id
          LEFT JOIN system.sys_category sc ON hrs.type_price_id = sc.id
+         LEFT JOIN hms.fee f ON f.register_id = hrs.register_id
+         LEFT JOIN hms.fee_cancel fc ON f.id = fc.fee_cancel_ref
 WHERE hr.id = CAST(:registerId AS uuid)
   AND hp.is_deleted = FALSE
   AND hp.is_active = TRUE
-  AND hrs.is_active = TRUE  
+  AND hrs.is_active = TRUE
   AND hrs.is_deleted = FALSE
   AND hr.is_deleted = FALSE
   AND hr.is_active = TRUE
   AND (
     :statusPayment = TRUE OR (hrs.fee_status IS NULL OR hrs.fee_status = 0)
     )
-   AND (
-        (:statusPayment = TRUE AND (hrs.status IS NULL OR hrs.status IN (0, 1, 2)))
+  AND (
+    (:statusPayment = TRUE AND (hrs.status IS NULL OR hrs.status IN (0, 1, 2)))
         OR (:statusPayment = FALSE AND (hrs.status IS NULL OR hrs.status IN (0, 1)))
-      )
+    )
     """,
         nativeQuery = true
     )
@@ -74,14 +81,15 @@ WHERE hr.id = CAST(:registerId AS uuid)
 SELECT hf.id          AS feeId,
        hf.fee_number AS feeNumber,
        hf.register_id AS registerId,
-       hf.contract_id AS contractId
+       hf.service_combo_customer_id AS serviceComboCustomerId,
+       hf.fee_payment_total AS feePaymentTotal
 FROM hms.fee hf
 WHERE hf.is_deleted = FALSE
   AND hf.is_active = TRUE
   AND hf.is_cancel is NULL OR hf.is_cancel = FALSE
   AND (
         (:registerId IS NOT NULL AND hf.register_id = :registerId)
-     OR (:serviceComboCustomerId IS NOT NULL AND hf.contract_id = :serviceComboCustomerId)
+     OR (:serviceComboCustomerId IS NOT NULL AND hf.service_combo_customer_id = :serviceComboCustomerId)
   )
     """, nativeQuery = true
     )
@@ -99,7 +107,8 @@ WHERE hf.is_deleted = FALSE
                 t.amount,
                 t.profileCode,
                 t.employeeName,
-                t.source_table
+                t.source_table,
+                t.siteId
             FROM (
                 -- fee
                 SELECT 
@@ -119,7 +128,8 @@ WHERE hf.is_deleted = FALSE
                     f.fee_payment_total AS amount,
                     f.fee_number        AS profileCode,
                     se.full_name        AS employeeName,
-                    'fee'           AS source_table
+                    'fee'               AS source_table,
+                     f.site_id          AS siteId
                 FROM hms.fee f
                 LEFT JOIN hms.register hr ON f.register_id = hr.id AND hr.is_active = TRUE AND hr.is_deleted = FALSE
                 LEFT JOIN hms.patient hp ON f.pid = hp.id AND hp.is_deleted = FALSE
@@ -137,7 +147,8 @@ WHERE hf.is_deleted = FALSE
                     fa.fee_advance,
                     fa.advance_no,
                     se.full_name,
-                    'fee_advance'
+                    'fee_advance',
+                    fa.site_id AS siteId
                 FROM hms.fee_advance fa
                 LEFT JOIN hms.register hr ON fa.register_id = hr.id AND hr.is_active = TRUE AND hr.is_deleted = FALSE
                 LEFT JOIN hms.patient hp ON fa.patient_id = hp.id AND hp.is_deleted = FALSE
@@ -154,7 +165,8 @@ WHERE hf.is_deleted = FALSE
                     fr.fee_return,
                     fr.return_no,
                     se.full_name,
-                    'fee_return'
+                    'fee_return',
+                    fr.site_id
                 FROM hms.fee_return fr
                 LEFT JOIN hms.register hr ON fr.register_id = hr.id AND hr.is_active = TRUE AND hr.is_deleted = FALSE
                 LEFT JOIN hms.patient hp ON fr.patient_id = hp.id AND hp.is_deleted = FALSE
@@ -180,7 +192,8 @@ WHERE hf.is_deleted = FALSE
                     fe.total,
                     fe.code,
                     se.full_name,
-                    'fee_expense'
+                    'fee_expense',
+                    fe.site_id
                 FROM hms.fee_expense fe
                 LEFT JOIN hms.patient hp ON fe.type = 0 AND fe.received_id = hp.id AND hp.is_deleted = FALSE
                 LEFT JOIN system.sys_employee se ON fe.employee = se.id
@@ -204,7 +217,8 @@ WHERE hf.is_deleted = FALSE
                     fc.total,
                     fc.code,
                     se.full_name,
-                    'fee_cash_other'
+                    'fee_cash_other',
+                    fc.site_id
                 FROM hms.fee_cash_other fc
                 LEFT JOIN hms.patient hp ON fc.type = 0 AND fc.payer_id = hp.id AND hp.is_deleted = FALSE
                 LEFT JOIN system.sys_employee se ON fc.employee = se.id
@@ -217,6 +231,8 @@ WHERE hf.is_deleted = FALSE
                 (coalesce(:#{#searchModel.registerCode}, null) is null or lower(t.registerCode) like concat('%',lower(:#{#searchModel.registerCode}),'%'))
             AND
                 (coalesce(:#{#searchModel.customerName}, null) is null or lower(t.customerName) like concat('%',lower(:#{#searchModel.customerName}),'%'))
+            AND (coalesce(:#{#siteId}, NULL) IS NULL OR siteId = :#{#siteId})
+        
         """,
         countQuery = """
             SELECT COUNT(1)
@@ -239,7 +255,8 @@ WHERE hf.is_deleted = FALSE
                     f.fee_payment_total AS amount,
                     f.fee_number        AS profileCode,
                     se.full_name        AS employeeName,
-                    'fee'           AS source_table
+                    'fee'               AS source_table,
+                    f.site_id           AS siteId
                 FROM hms.fee f
                 LEFT JOIN hms.register hr ON f.register_id = hr.id AND hr.is_active = TRUE AND hr.is_deleted = FALSE
                 LEFT JOIN hms.patient hp ON f.pid = hp.id AND hp.is_deleted = FALSE
@@ -257,7 +274,8 @@ WHERE hf.is_deleted = FALSE
                     fa.fee_advance,
                     fa.advance_no,
                     se.full_name,
-                    'fee_advance'
+                    'fee_advance',
+                    fa.site_id           AS siteId
                 FROM hms.fee_advance fa
                 LEFT JOIN hms.register hr ON fa.register_id = hr.id AND hr.is_active = TRUE AND hr.is_deleted = FALSE
                 LEFT JOIN hms.patient hp ON fa.patient_id = hp.id AND hp.is_deleted = FALSE
@@ -274,7 +292,8 @@ WHERE hf.is_deleted = FALSE
                     fr.fee_return,
                     fr.return_no,
                     se.full_name,
-                    'fee_return'
+                    'fee_return',
+                    fr.site_id           AS siteId
                 FROM hms.fee_return fr
                 LEFT JOIN hms.register hr ON fr.register_id = hr.id AND hr.is_active = TRUE AND hr.is_deleted = FALSE
                 LEFT JOIN hms.patient hp ON fr.patient_id = hp.id AND hp.is_deleted = FALSE
@@ -300,7 +319,8 @@ WHERE hf.is_deleted = FALSE
                     fe.total,
                     fe.code,
                     se.full_name,
-                    'fee_expense'
+                    'fee_expense',
+                    fe.site_id           AS siteId
                 FROM hms.fee_expense fe
                 LEFT JOIN hms.patient hp ON fe.type = 0 AND fe.received_id = hp.id AND hp.is_deleted = FALSE
                 LEFT JOIN system.sys_employee se ON fe.employee = se.id
@@ -324,7 +344,9 @@ WHERE hf.is_deleted = FALSE
                     fc.total,
                     fc.code,
                     se.full_name,
-                    'fee_cash_other'
+                    'fee_cash_other',
+                    fc.site_id           AS siteId
+                    
                 FROM hms.fee_cash_other fc
                 LEFT JOIN hms.patient hp ON fc.type = 0 AND fc.payer_id = hp.id AND hp.is_deleted = FALSE
                 LEFT JOIN system.sys_employee se ON fc.employee = se.id
@@ -337,11 +359,14 @@ WHERE hf.is_deleted = FALSE
                 (coalesce(:#{#searchModel.registerCode}, null) is null or lower(t.registerCode) like concat('%',lower(:#{#searchModel.registerCode}),'%'))
             AND
                 (coalesce(:#{#searchModel.customerName}, null) is null or lower(t.customerName) like concat('%',lower(:#{#searchModel.customerName}),'%'))
+                
+                AND (coalesce(:#{#siteId}, NULL) IS NULL OR siteId = :#{#siteId})
         """,
         nativeQuery = true
     )
     fun searchTransactionHistory(
         searchModel: TransactionHistorySearchModel?,
+        siteId: UUID?,
         pageable: Pageable
     ): Page<FeeResponseSearchDataModel>
 
@@ -389,46 +414,77 @@ ORDER BY hf.fee_time DESC
         pageable: Pageable
     ): Page<RegisterCompletePaymentSearchDataModel>
 
-    fun findByRegisterIdAndPid(registerId: UUID, pid: UUID): Optional<Fee>
-
     @Query(
         """
-    SELECT DISTINCT scd.id                         AS serviceId,
-                ss.name                        AS serviceName,
-                'Combo'                        AS priceType,
-                TRUE                           AS combo,
-                spd.price_combo                AS price,
-                scd.quantity                   AS quantity,
-                -- intoMoney = price * quantity
-                spd.price_combo * scd.quantity AS intoMoney,
-                0                              AS discount,
-                -- costAfter = price - discount
-                spd.price_combo * scd.quantity AS costAfter,
-                NULL                           AS status,
-                scc.payment_status             AS feeStatus,
-                NULL                           AS registerId,
-                hp.id                          AS patientId,
-                NULL                           AS registerCode,
-                NULL                           AS registerType,
-                NULL                           AS feeAdvance,
-                scc.combo_id                   AS comboId
-FROM hms.service_combo_customer_detail scd
-         LEFT JOIN hms.service_combo_customer scc ON scd.service_combo_customer_id = scc.id
+    SELECT DISTINCT scc.id             AS serviceId,
+                sc.name            AS serviceName,
+                ''                 AS priceType,
+                TRUE               AS combo,
+                scc.price_sell     AS price,
+                1                  AS quantity,
+                scc.price_sell * 1 AS intoMoney,
+                0                  AS discount,
+                scc.price_sell * 1 AS costAfter,
+                NULL               AS status,
+                scc.payment_status AS feeStatus,
+                NULL               AS registerId,
+                hp.id              AS patientId,
+                NULL               AS registerCode,
+                NULL               AS registerType,
+                NULL               AS feeAdvance,
+                scc.combo_id       AS comboId,
+                f.is_cancel        AS feeIsCancel,
+                f.fee_number       AS feeNumber,
+                fc.cancel_no       AS cancelNo
+FROM hms.service_combo_customer scc
          LEFT JOIN hms.patient hp ON scc.customer_id = hp.id
-         INNER JOIN system.sys_service_combo_detail spd
-                    ON scd.service_id = spd.service_id AND scc.combo_id = spd.combo_id
-         LEFT JOIN system.sys_service ss ON scd.service_id = ss.id
-WHERE scd.service_combo_customer_id = :serviceComboCustomerId
+         LEFT JOIN system.sys_service_combo sc ON scc.combo_id = sc.id
+         LEFT JOIN hms.fee f ON f.service_combo_customer_id = scc.id
+         LEFT JOIN hms.fee_cancel fc ON f.id = fc.fee_cancel_ref
+WHERE scc.id = :serviceComboCustomerId
   AND hp.is_deleted = FALSE
   AND hp.is_active = TRUE
   AND scc.is_active = TRUE
   AND scc.is_deleted = FALSE
-  AND scc.payment_status = 0
+  AND (COALESCE(:paymentStatus, scc.payment_status) = scc.payment_status)
   AND scc.active_time <= CURRENT_TIMESTAMP
   AND CURRENT_TIMESTAMP < scc.expire_time
     """, nativeQuery = true
     )
-    fun getServiceComBoCustomerDetail(serviceComboCustomerId: UUID, pageable: Pageable): Page<RegisterServiceResponse>
+    fun getServiceComBoCustomer(serviceComboCustomerId: UUID, paymentStatus: FeeStatus?, pageable: Pageable): Page<RegisterServiceResponse>
+//    @Query(
+//        """
+//    SELECT DISTINCT scc.id             AS serviceId,
+//                sc.name            AS serviceName,
+//                ''                 AS priceType,
+//                TRUE               AS combo,
+//                scc.price_sell     AS price,
+//                1                  AS quantity,
+//                scc.price_sell * 1 AS intoMoney,
+//                0                  AS discount,
+//                scc.price_sell * 1 AS costAfter,
+//                NULL               AS status,
+//                scc.payment_status AS feeStatus,
+//                NULL               AS registerId,
+//                hp.id              AS patientId,
+//                NULL               AS registerCode,
+//                NULL               AS registerType,
+//                NULL               AS feeAdvance,
+//                scc.combo_id       AS comboId
+//FROM hms.service_combo_customer scc
+//         LEFT JOIN hms.patient hp ON scc.customer_id = hp.id
+//LEFT JOIN system.sys_service_combo sc ON scc.combo_id = sc.id
+//WHERE scc.id = :serviceComboCustomerId
+//  AND hp.is_deleted = FALSE
+//  AND hp.is_active = TRUE
+//  AND scc.is_active = TRUE
+//  AND scc.is_deleted = FALSE
+//  AND scc.payment_status = 0
+//  AND scc.active_time <= CURRENT_TIMESTAMP
+//  AND CURRENT_TIMESTAMP < scc.expire_time
+//    """, nativeQuery = true
+//    )
+//    fun getServiceComBoCustomer(serviceComboCustomerId: UUID, pageable: Pageable): Page<RegisterServiceResponse>
 
 
     @Query(
@@ -546,6 +602,22 @@ WHERE hrs.fee_id = :feeId AND hrs.register_id = :registerId
 
     @Query(
         """
+        SELECT scc.id           AS registerServiceId,
+       null             AS serviceGroupId,
+       'Thanh toán gói' AS serviceGroupName,
+       sc.name          AS serviceName,
+       scc.price_sell   AS price,
+       1                AS quantity,
+       scc.price_sell   AS intoMoney
+FROM hms.service_combo_customer scc
+         LEFT JOIN system.sys_service_combo sc ON scc.combo_id = sc.id
+WHERE scc.id = :serviceComboCustomerId
+    """, nativeQuery = true
+    )
+    fun getInForServiceComboCustomerForExport(serviceComboCustomerId: UUID?): List<FeeDetailExportResInterface>
+
+    @Query(
+        """
        SELECT f.fee_number                                                  AS feeNumber,
        f.id                                                          AS feeId,
        hp.code                                                       AS patientCode,
@@ -575,5 +647,17 @@ WHERE f.id = :feeId
     fun getDataExportTransactionHistory(
         feeId: UUID?
     ): PaymentGeneralExportDataInterface
+
+    @Query(
+        """
+    SELECT f.*
+    FROM hms.fee_cancel fc
+             INNER JOIN hms.fee f ON fc.fee_cancel_ref = f.id
+             INNER JOIN hms.fee_return fr ON fc.id = fr.fee_return_ref
+    WHERE fr.id = :feeReturnId
+    """,
+        nativeQuery = true
+    )
+    fun findFeeByFeeReturnId(feeReturnId: UUID?): Fee?
 
 }

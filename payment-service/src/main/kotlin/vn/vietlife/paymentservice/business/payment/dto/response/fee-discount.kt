@@ -74,6 +74,7 @@ interface FeeDiscountSearchDataModel {
     var discountTotal: BigDecimal?
     var discountReason: UUID?
     var discountReasonName: String?
-    var discountType: UUID?
+    var discountType: Long?
+    var discountMethod: Long?
     var employee: String?
 }

@@ -48,7 +48,6 @@ class ServicePriceService(
         //Upload file
         dto.attachment?.let {
             fileClient.uploadLocalSingleFile(
-                requestUtils.getHeaders(),
                 it,
                 objectId = servicePrice.id!!,
                 ObjectType.SERVICE_PRICE

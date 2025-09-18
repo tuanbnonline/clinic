@@ -30,6 +30,10 @@ class DepartmentService(
         return true
     }
 
+    fun getByActiveSite() = departmentRepository.findByActiveSite()
+    fun getSiteUserDepartment(siteId: UUID, userId: UUID) = departmentRepository.findSiteUserDepartment(siteId, userId)
+
+
     //Tim kham benh va can lam sang
     fun findClinicalAndDiagnosticDept(): List<Department>? {
         return requestUtils.getSiteId()?.let {

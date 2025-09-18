@@ -1,5 +1,6 @@
 package vn.vietlife.outpatientservice.business.examination.dto.response
 
+import vn.vietlife.outpatientservice.business.examination.dto.response.projection.ExamReasonProjection
 import vn.vietlife.outpatientservice.business.examination.entity.ExamOverviewEntity
 import java.util.*
 
@@ -11,9 +12,9 @@ data class ExamOverviewResponse(
     var systemicExamination: String? = null,
     var preliminaryDiagnosis: String? = null,
     var icds: List<ExamIcdResponse>?,
-    var reasons: List<UUID>?
+    var reasons: List<ExamReasonResponse>?
 ) {
-    constructor(examOverview: ExamOverviewEntity, icds: List<ExamIcdResponse>?, reasons: List<UUID>?) : this(
+    constructor(examOverview: ExamOverviewEntity, icds: List<ExamIcdResponse>?, reasons: List<ExamReasonProjection>?) : this(
         id = examOverview.id,
         reasonOther = examOverview.reasonOther,
         pathologicalProcess = examOverview.pathologicalProcess,
@@ -21,7 +22,7 @@ data class ExamOverviewResponse(
         systemicExamination = examOverview.systemicExamination,
         preliminaryDiagnosis = examOverview.preliminaryDiagnosis,
         icds = icds,
-        reasons = reasons
+        reasons = reasons?.map { ExamReasonResponse(it) }
     )
 }
 

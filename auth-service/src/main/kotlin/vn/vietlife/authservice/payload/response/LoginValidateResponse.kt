@@ -5,7 +5,8 @@ import java.util.*
 class LoginValidateResponse(
     val userId: UUID? = null,
     val sites: List<SiteCategoryProjection>,
-    val departments: List<DepartmentCategoryProjection>
+    val departments: List<DepartmentCategoryProjection>,
+    val storages: List<StorageCategoryProjection>
 ) {
 
 }
@@ -32,5 +33,12 @@ interface DepartmentCategoryProjection {
     fun getCode(): String
     fun getName(): String
     fun getParentId(): UUID?
+    fun getSiteId(): UUID
+}
+
+interface StorageCategoryProjection {
+    fun getId(): UUID
+    fun getCode(): String
+    fun getName(): String
     fun getSiteId(): UUID
 }

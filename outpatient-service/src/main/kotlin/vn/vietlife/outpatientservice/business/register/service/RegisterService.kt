@@ -20,7 +20,11 @@ import vn.vietlife.outpatientservice.business.register.dto.response.RegisterVita
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.RegisterEntityProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.RegisterHistoryProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.SummaryPatientProjection
-import vn.vietlife.outpatientservice.business.register.entity.*
+import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
+import vn.vietlife.outpatientservice.business.register.entity.PatientRelativesEntity
+import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
+import vn.vietlife.outpatientservice.business.register.entity.RegisterPolicyEntity
+import vn.vietlife.outpatientservice.business.register.entity.SeqGenerateTableEntity
 import vn.vietlife.outpatientservice.business.register.exception.RegisterNotFoundException
 import vn.vietlife.outpatientservice.business.register.repository.RegisterRepository
 import vn.vietlife.utils.RequestUtils
@@ -85,7 +89,6 @@ class RegisterService(
         //Link appointment
         if (dto.appointmentId != null) {
             customerClient.assignRegisterToAppointmentAndComplete(
-                requestUtils.getHeaders(),
                 registerId = registerEntity.id!!,
                 id = dto.appointmentId!!
             )
@@ -161,7 +164,6 @@ class RegisterService(
         )
         if (dto.appointmentId != null) {
             customerClient.assignRegisterToAppointmentAndComplete(
-                requestUtils.getHeaders(),
                 registerId = registerEntity.id!!,
                 id = dto.appointmentId!!
             )

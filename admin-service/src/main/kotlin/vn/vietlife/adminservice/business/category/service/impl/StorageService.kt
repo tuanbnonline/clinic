@@ -73,4 +73,6 @@ class StorageService(
 
     fun getDefaultDepartmentStorage(siteId: UUID, departmentId: UUID, type: DepartmentStorageType) =
         departmentStorageRepository.findDefaultDepartmentStorage(siteId, departmentId, type)
+
+    fun getBySiteUser(siteId: UUID, uuid: UUID) = repository.findBySiteUser(siteId, uuid)
 }

@@ -4,9 +4,11 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
+import vn.vietlife.adminservice.business.category.dto.BaseCategory
 import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.response.DepartmentDTO
 import vn.vietlife.adminservice.business.category.entity.Department
+import vn.vietlife.core.constant.user.UserStatus
 import vn.vietlife.core.constant.CategoryGroupCode
 import java.util.*
 
@@ -62,6 +64,28 @@ interface DepartmentRepository : ICategoryHasCodeRepository<Department> {
     """
     )
     fun findByParent(parentId: UUID): List<DepartmentDTO>
+
+    @Query(
+        """
+        SELECT new vn.vietlife.adminservice.business.category.dto.BaseCategory(d)
+        FROM Department d
+            JOIN Site s ON d.siteId = s.id AND s.isActive = TRUE AND s.isDeleted = FALSE 
+        WHERE d.isDeleted = FALSE
+    """
+    )
+    fun findByActiveSite(): List<BaseCategory>
+
+    @Query(
+        """
+        SELECT DISTINCT new vn.vietlife.adminservice.business.category.dto.BaseCategory(d)
+        FROM Department d
+            JOIN Site s ON d.siteId = s.id AND s.isActive = TRUE AND s.isDeleted = FALSE 
+            JOIN UserDept ud ON d.id = ud.deptId
+            JOIN User u ON ud.userId = u.id AND u.status = :status
+        WHERE d.isDeleted = FALSE AND d.isActive = TRUE
+    """
+    )
+    fun findSiteUserDepartment(siteId: UUID, userId: UUID, status: UserStatus = UserStatus.ACTIVE): List<BaseCategory>
 
     @Query(
         """
