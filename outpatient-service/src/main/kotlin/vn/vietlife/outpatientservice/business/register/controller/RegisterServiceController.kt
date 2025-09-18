@@ -79,4 +79,9 @@ class RegisterServiceController(
     fun getPrice(@PathVariable registerServiceId: UUID): BaseResponse {
         return BaseResponse(registerServiceService.getPrice( registerServiceId))
     }
+
+    @GetMapping("/{registerServiceId}/information-service")
+    fun findInforRegisterServiceById(@PathVariable registerServiceId: UUID): BaseResponse {
+        return BaseResponse(registerServiceService.findInforRegisterServiceById(registerServiceId))
+    }
 }

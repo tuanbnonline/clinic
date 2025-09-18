@@ -14,5 +14,8 @@ interface RegisterServiceCoordination {
     val serviceName: String?
     val registerDate: LocalDateTime?
     val departmentId: UUID?
+    val dateOfBirth: String?
+    val orderAt: String?
+    val userOrder: String?
 
 }
