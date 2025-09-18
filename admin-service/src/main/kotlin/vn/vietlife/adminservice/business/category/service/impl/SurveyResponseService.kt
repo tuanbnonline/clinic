@@ -95,7 +95,6 @@ class SurveyResponseService(
         return getById(request.surveyResponseId).apply {
             if (request.customerId == null) {
                 val response = outpatientClient.createCustomer(
-                    requestUtils.getHeaders(),
                     request.customerRequest!!
                 )
                 if (response.status == HttpStatus.OK.value()) {
