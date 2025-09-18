@@ -1,101 +1,75 @@
 package vn.vietlife.adminservice.business.category.repository
 
-import org.springframework.data.domain.Example
-import org.springframework.data.domain.ExampleMatcher
+import jakarta.persistence.criteria.CriteriaBuilder
+import jakarta.persistence.criteria.Predicate
+import jakarta.persistence.criteria.Root
 import org.springframework.data.domain.Sort
-import org.springframework.data.jpa.repository.JpaRepository
-import org.springframework.data.repository.query.FluentQuery
+import org.springframework.data.jpa.domain.Specification
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor
 import vn.vietlife.adminservice.business.category.entity.ICategory
 import kotlin.reflect.KClass
 import kotlin.reflect.full.memberProperties
 
-fun <T : ICategory, R> JpaRepository<T, *>.findAllActive(
+fun <T : ICategory, R> JpaSpecificationExecutor<T>.findAllActive(
     clazz: KClass<out ICategory>,
     objectMapper: ((T) -> R)
 ): List<R> {
-    @Suppress("UNCHECKED_CAST")
-    val typedClass = clazz.java as Class<T>
-    val probe = typedClass.getDeclaredConstructor().newInstance()
-
-    typedClass.methods.find { it.name == "setActive" }?.invoke(probe, true)
-    typedClass.methods.find { it.name == "setDeleted" }?.invoke(probe, false)
-
-    val example = Example.of(
-        probe,
-        ExampleMatcher.matchingAll()
-            .withIgnoreNullValues()
-            .withIgnorePaths(
-                *clazz.memberProperties
-                    .map { it.name }
-                    .filterNot { it == "active" || it == "deleted" }
-                    .toTypedArray()
-            )
-    )
-
-    val results = this.findBy(example) { q: FluentQuery.FetchableFluentQuery<T> ->
-        val fieldNames = clazz.memberProperties.map { it.name }
-
-        if ("orderNum" in fieldNames) {
-            q.sortBy(Sort.by(Sort.Direction.ASC, "orderNum").and(Sort.by(Sort.Direction.ASC, "name"))).all()
-        } else {
-            q.sortBy(Sort.by(Sort.Direction.ASC, "name")).all()
-        }
+    val spec = Specification<T> { root, _, cb ->
+        cb.and(*buildCategoryPredicates(clazz, root, cb).toTypedArray())
     }
 
-    return results.map { entity -> objectMapper.invoke(entity) }
+    val fieldNames = clazz.memberProperties.map { it.name }
+    val sort = if ("orderNum" in fieldNames) {
+        Sort.by(Sort.Order.asc("orderNum"), Sort.Order.asc("name"))
+    } else {
+        Sort.by(Sort.Order.asc("name"))
+    }
+
+    return this.findAll(spec, sort).map(objectMapper)
 }
 
-fun <T : ICategory, R> JpaRepository<T, *>.findByCode(
+fun <T : ICategory, R> JpaSpecificationExecutor<T>.findByCode(
     clazz: KClass<out ICategory>,
     code: String,
     objectMapper: (T) -> R
 ): R? {
-    @Suppress("UNCHECKED_CAST")
-    val typedClass = clazz.java as Class<T>
-    val probe = typedClass.getDeclaredConstructor().newInstance()
-
-    // Set required fields for matching
-    typedClass.getMethod("setCode", String::class.java).invoke(probe, code)
-    typedClass.methods.find { it.name == "setActive" }?.invoke(probe, true)
-    typedClass.methods.find { it.name == "setDeleted" }?.invoke(probe, false)
-
-    val matcher = ExampleMatcher.matchingAll()
-        .withIgnoreNullValues()
-        .withIgnorePaths(
-            *clazz.memberProperties
-                .map { it.name }
-                .filterNot { it == "active" || it == "deleted" }
-                .toTypedArray()
-        )
-
-    val example = Example.of(probe, matcher)
-
-    return this.findOne(example).map { entity -> objectMapper(entity) }.orElse(null)
+    val spec = buildCategoryCodeSpec<T>(clazz, code)
+    return this.findOne(spec).map(objectMapper).orElse(null)
 }
 
-fun <T : ICategory> JpaRepository<T, *>.existsByCode(
+fun <T : ICategory> JpaSpecificationExecutor<T>.existsByCode(
     clazz: KClass<out ICategory>,
     code: String
 ): Boolean {
-    @Suppress("UNCHECKED_CAST")
-    val typedClass = clazz.java as Class<T>
-    val probe = typedClass.getDeclaredConstructor().newInstance()
+    val spec = buildCategoryCodeSpec<T>(clazz, code)
+    return this.exists(spec)
+}
 
-    // Set required fields for matching
-    typedClass.getMethod("setCode", String::class.java).invoke(probe, code)
-    typedClass.methods.find { it.name == "setActive" }?.invoke(probe, true)
-    typedClass.methods.find { it.name == "setDeleted" }?.invoke(probe, false)
+fun <T : ICategory> buildCategoryCodeSpec(
+    clazz: KClass<out ICategory>,
+    code: String,
+): Specification<T> {
+    return Specification<T> { root, _, cb ->
+        val predicates = mutableListOf<Predicate>()
+        predicates += cb.equal(root.get<String>("code"), code)
+        predicates += buildCategoryPredicates(clazz, root, cb)
+        cb.and(*predicates.toTypedArray())
+    }
+}
 
-    val matcher = ExampleMatcher.matchingAll()
-        .withIgnoreNullValues()
-        .withIgnorePaths(
-            *clazz.memberProperties
-                .map { it.name }
-                .filterNot { it == "active" || it == "deleted" }
-                .toTypedArray()
-        )
+fun <T : ICategory> buildCategoryPredicates(
+    clazz: KClass<out ICategory>,
+    root: Root<T>,
+    cb: CriteriaBuilder
+): List<Predicate> {
+    val predicates = mutableListOf<Predicate>()
 
-    val example = Example.of(probe, matcher)
+    clazz.memberProperties.find { it.name == "isActive" }?.let {
+        predicates += cb.isTrue(root.get<Boolean>("isActive"))
+    }
+    clazz.memberProperties.find { it.name == "isDeleted" }?.let {
+        predicates += cb.isFalse(root.get<Boolean>("isDeleted"))
+    }
 
-    return this.exists(example)
+    return predicates
 }

@@ -95,11 +95,7 @@ class RegisterPolicyService(
                     if (rs != null) 1L to rs else 0L to null
                 }
 
-                TypePolicy.SERVICE_COMBO -> {
-                    1L to request.refId
-                }
-
-                else -> 1L to null
+                else -> 1L to request.refId
             }
             if (result == 0L) return 0L
             val registerPolicy = RegisterPolicyEntity().apply {

@@ -21,6 +21,7 @@ import vn.vietlife.outpatientservice.business.register.constants.ExaminationDocT
 import vn.vietlife.outpatientservice.business.register.constants.ExaminationStatus
 import vn.vietlife.outpatientservice.business.register.constants.FeeStatus
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
+import vn.vietlife.outpatientservice.business.register.dto.request.RegisterServiceInformation
 import vn.vietlife.outpatientservice.business.register.dto.response.IOutpatientVisit
 import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
@@ -90,7 +91,7 @@ class ExamService(
         registerRequest: RegisterRequest,
         patient: PatientEntity,
         register: RegisterEntity,
-        registerService: RegisterServiceEntity
+        registerServiceInfo: RegisterServiceInformation
     ): ExamEntity {
         val countExam = examRepository.countByRegisterId(register.id!!)
 
@@ -99,8 +100,8 @@ class ExamService(
                 siteId = requestUtils.getSiteId()
                 registerId = register.id
                 patientId = patient.id
-                serviceId = registerService.serviceId
-                deptId = registerService.deptService
+                serviceId = registerServiceInfo.serviceId
+                deptId = registerServiceInfo.deptService
 //                doctorId = requestUtils.getUserId()
                 examNumber = register.code + "-" + (countExam + 1)
                 examDocType = ExaminationDocType.PRIMARY

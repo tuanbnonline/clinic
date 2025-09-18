@@ -16,5 +16,8 @@ interface RegisterServiceCoordination {
     val departmentId: UUID?
     val prioritize: Boolean?
     val waitingTime: Long?
+    val dateOfBirth: String?
+    val orderAt: String?
+    val userOrder: String?
 
 }
