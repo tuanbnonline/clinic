@@ -156,8 +156,8 @@ class PatientService(
                 val division = adminClient.getAdministrativeDivisionsById(patientEntity.addressId!!).data
                 val divisionArr = division!!.path!!.split("/").map { it }
                 provinceId = divisionArr.getOrNull(0)?.toUuidOrNull()
-                districtId = divisionArr.getOrNull(1)?.toUuidOrNull()
-                wardId = divisionArr.getOrNull(2)?.toUuidOrNull()
+//                districtId = divisionArr.getOrNull(1)?.toUuidOrNull()
+                wardId = divisionArr.getOrNull(1)?.toUuidOrNull()
                 fullAddress = listOf(patientEntity.address, division.fullName).joinToString(", ")
             }
         }

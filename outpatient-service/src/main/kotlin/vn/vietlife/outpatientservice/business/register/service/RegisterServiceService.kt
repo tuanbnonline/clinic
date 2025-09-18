@@ -307,12 +307,16 @@ class RegisterServiceService(
     fun getLstRSCoordination(
         request: RegisterServiceCoordinationRequest, pageable: Pageable,
     ): List<RegisterServiceCoordination> {
+        request.apply {
+            siteId = requestUtils.getSiteId()
+        }
         return registerServiceRepository.getLstRSCoordination(request, pageable)
     }
 
     fun statisticsRegisterService(
         request: RegisterServiceCoordinationRequest, pageable: Pageable,
     ): List<RegisterServiceStatistics> {
+        request.siteId = requestUtils.getSiteId()!!
         return registerServiceRepository.statisticsRegisterService(request, pageable)
     }
 
