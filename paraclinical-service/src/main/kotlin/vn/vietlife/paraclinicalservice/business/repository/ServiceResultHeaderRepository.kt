@@ -1,0 +1,13 @@
+package vn.vietlife.paraclinicalservice.business.repository
+
+import org.springframework.data.jpa.repository.JpaRepository
+import vn.vietlife.paraclinicalservice.business.entity.ServiceResultHeader
+import java.util.*
+
+interface ServiceResultHeaderRepository : JpaRepository<ServiceResultHeader, UUID> {
+    fun findByIdAndIsDeletedAndIsActive(
+        id: UUID,
+        isDeleted: Boolean = false,
+        isActive: Boolean = true,
+    ): ServiceResultHeader?
+}

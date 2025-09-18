@@ -17,7 +17,7 @@ import java.util.*
 @RequestMapping("/api/v1/register-service")
 class RegisterServiceController(
     private val registerServiceService: RegisterServiceService,
-    private val requestUtils: RequestUtils
+    private val requestUtils: RequestUtils,
 ) {
 
     @GetMapping("/search")
@@ -32,7 +32,7 @@ class RegisterServiceController(
 
     @PutMapping("update-list-register-service")
     fun updateLstRegisterService(
-        @RequestBody lstRegisterService: List<RegisterServiceEntity>
+        @RequestBody lstRegisterService: List<RegisterServiceEntity>,
     ): BaseResponse {
         return BaseResponse(registerServiceService.updateLstRegisterService(lstRegisterService))
     }
@@ -49,7 +49,7 @@ class RegisterServiceController(
     @PostMapping("/{registerId}/prescribed")
     fun savePrescribedServices(
         @PathVariable registerId: UUID,
-        @RequestBody prescribedServices: List<PrescribedService>
+        @RequestBody prescribedServices: List<PrescribedService>,
     ) = BaseResponse(registerServiceService.savePrescribedServices(registerId, prescribedServices))
 
     @GetMapping("/coordination")
@@ -60,28 +60,35 @@ class RegisterServiceController(
     @GetMapping("/statistics")
     fun statisticsRegisterService(request: RegisterServiceCoordinationRequest, pageable: Pageable): BaseResponse {
         request.siteId = requestUtils.getSiteId()!!
-        return BaseResponse(registerServiceService.statisticsRegisterService( request, pageable))
+        return BaseResponse(registerServiceService.statisticsRegisterService(request, pageable))
     }
 
     @PutMapping("/dept-service")
     fun updateDeptService(
-        @RequestBody registerService: RegisterServiceDeptRequest
+        @RequestBody registerService: RegisterServiceDeptRequest,
     ): BaseResponse {
         return BaseResponse(registerServiceService.updateDeptService(registerService))
     }
 
     @GetMapping("{serviceTypeCode}/functional-test/search")
-    fun getLstRSFunctionalTest(@PathVariable serviceTypeCode: String?, request: RegisterServiceFunctionalTestRequest, pageable: Pageable): BaseResponse {
-        return BaseResponse(registerServiceService.getLstRSFunctionalTest( serviceTypeCode, request, pageable))
+    fun getLstRSFunctionalTest(
+        @PathVariable serviceTypeCode: String?,
+        request: RegisterServiceFunctionalTestRequest,
+        pageable: Pageable,
+    ): BaseResponse {
+        return BaseResponse(registerServiceService.getLstRSFunctionalTest(serviceTypeCode, request, pageable))
     }
 
     @GetMapping("get-price/{registerServiceId}")
     fun getPrice(@PathVariable registerServiceId: UUID): BaseResponse {
-        return BaseResponse(registerServiceService.getPrice( registerServiceId))
+        return BaseResponse(registerServiceService.getPrice(registerServiceId))
     }
 
     @GetMapping("/{registerServiceId}/information-service")
     fun findInforRegisterServiceById(@PathVariable registerServiceId: UUID): BaseResponse {
         return BaseResponse(registerServiceService.findInforRegisterServiceById(registerServiceId))
     }
+
+    @GetMapping("/{id}/details")
+    fun getByIdDetails(@PathVariable id: UUID): BaseResponse = BaseResponse(registerServiceService.findByIdDetail(id))
 }

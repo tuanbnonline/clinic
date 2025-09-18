@@ -393,4 +393,50 @@ WHERE rs.is_active = TRUE
     """, nativeQuery = true
     )
     fun findInforRegisterServiceById(registerServiceId: UUID?): RegisterServiceCoordination
+
+    @Query(
+        """
+       select rs.id                    as id,
+       r.code                   as registercode,
+       rs.register_id                   as registerId,
+       ro.register_order_number as registerordernumber,
+       ro.id as registerorderid,
+       p.id              as patientid,
+       p.full_name              as patientname,
+       p.code              as patientcode,
+       r.address_id              as patientAddressid,
+       ad.full_name              as patientAddressname,
+       rs.service_type_id        as servicetypeid,
+       servicetype.name         as servicetypename,
+       gender.name              as gendername,
+       p.date_of_birth          as dateofbirth,
+       s.name                   as servicename,
+       r.register_date          as registerdate,
+       rs.dept_service          as departmentid,
+       rs.created_at            as createdat,
+       rs.status               as status
+from hms.register_service rs
+         left join hms.register r
+                   on r.id = rs.register_id
+         left join hms.patient p on rs.patient_id = p.id
+         left join hms.register_order ro
+                   on rs.register_order_id = ro.id and rs.register_id = ro.register_id and p.id = ro.patient_id and
+                      ro.is_active = true and ro.is_deleted = false
+         left join system.sys_service s on rs.service_id = s.id
+         left join system.sys_category gender
+                   on p.gender = gender.id and gender.is_deleted = false and gender.is_active = true
+         left join system.sys_category servicetype
+                   on rs.service_type_id = servicetype.id and servicetype.is_deleted = false and servicetype.is_active = true
+         left join system.sys_employee e on rs.user_order = e.id
+         left join system.sys_administrative_division ad on r.address_id = ad.id and ad.is_deleted = false and ad.is_active = true
+where rs.is_active = true
+  and rs.is_deleted = false
+  and r.is_active = true
+  and r.is_deleted = false
+  and p.is_active = true
+  and p.is_deleted = false
+  and rs.id = :#{#id}
+    """, nativeQuery = true
+    )
+    fun findByIdDetail(id: UUID?): RegisterServiceProjection
 }

@@ -1,6 +1,5 @@
 package vn.vietlife.outpatientservice.business.register.dto.request.registerservice
 
-import com.fasterxml.jackson.annotation.JsonIgnore
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import java.time.LocalDate
 import java.util.*
@@ -22,6 +21,5 @@ data class SearchRegisterServiceRequest(
     var departmentId: UUID? = null,
     var doctorExeName: String? = null,
     var serviceTypeId: UUID? = null,
-    @JsonIgnore
     var serviceTypeCode: String? = null,
 )

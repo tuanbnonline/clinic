@@ -7,4 +7,5 @@ import java.util.*
 
 @Repository
 interface ServiceResultProcUserRepository : JpaRepository<ServiceResultProcUser, UUID> {
+    fun deleteAllByServiceResultProcId(serviceResultProcId: UUID)
 }

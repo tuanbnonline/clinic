@@ -12,7 +12,6 @@ import org.springframework.data.domain.Pageable
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import vn.vietlife.core.config.I18n
-import vn.vietlife.core.constant.ServiceType
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.outpatientservice.business.event.ClsServicePaymentCompletedEvent
 import vn.vietlife.outpatientservice.business.event.RegisterServiceExecutedEvent
@@ -562,10 +561,11 @@ class RegisterServiceService(
     }
 
     fun search(search: SearchRegisterServiceRequest, pageable: Pageable): Page<RegisterServiceProjection> {
-        search.apply {
-            serviceTypeCode = ServiceType.PTTT.code
-        }
         return registerServiceRepository.search(search, pageable)
+    }
+
+    fun findByIdDetail(id: UUID): RegisterServiceProjection {
+        return registerServiceRepository.findByIdDetail(id)
     }
 
 }

@@ -11,15 +11,21 @@ interface RegisterServiceProjection {
     fun getId(): UUID?
     fun getSiteId(): UUID?
     fun getRegNum(): String?
+    fun getRegisterCode(): String?
+    fun getRegisterDate(): LocalDate?
+
     fun getPatientId(): UUID?
     fun getPatientCode(): String?
     fun getPatientName(): String?
+    fun getPatientAddressId(): UUID?
+    fun getPatientAddressName(): String?
     fun getRegisterId(): UUID?
     fun getExamId(): UUID?
     fun getRegisterOrderNumber(): String?
     fun getRegisterOrderId(): UUID?
     fun getOrderType(): Short?
     fun getServiceTypeId(): UUID?
+    fun getServiceTypeName(): String?
     fun getServiceGroupId(): UUID?
     fun getServiceId(): UUID?
     fun getTypePriceId(): UUID?
