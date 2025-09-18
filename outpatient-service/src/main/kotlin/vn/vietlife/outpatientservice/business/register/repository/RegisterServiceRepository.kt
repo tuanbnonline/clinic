@@ -343,7 +343,10 @@ ORDER BY rs.created_at DESC
        rs.dept_service          AS departmentId,
        p.date_of_birth          AS dateOfBirth,
        rs.created_at            AS orderAt,
-       e.full_name              AS userOrder
+       e.full_name              AS userOrder,
+       s.service_group_id       AS serviceGroupId,
+       rs.register_order_id     AS registerOrderId,
+       rs.service_id            AS serviceId
 FROM hms.register_service rs
          LEFT JOIN hms.register r
                    ON r.id = rs.register_id
