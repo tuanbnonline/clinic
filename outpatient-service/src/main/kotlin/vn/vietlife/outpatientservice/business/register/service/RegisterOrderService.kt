@@ -3,8 +3,8 @@ package vn.vietlife.outpatientservice.business.register.service
 import jakarta.transaction.Transactional
 import org.springframework.context.event.EventListener
 import org.springframework.stereotype.Service
-import vn.vietlife.outpatientservice.business.event.RegisterOrderExecutedEvent
 import vn.vietlife.outpatientservice.business.event.MoveRegisterOrderSendOutEvent
+import vn.vietlife.outpatientservice.business.event.RegisterOrderExecutedEvent
 import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterOrderEntity
 import vn.vietlife.outpatientservice.business.register.exception.RegisterOrderNotFoundException
@@ -81,4 +81,7 @@ class RegisterOrderService(
     fun softDeleteAllById(id: UUID) {
         registerOrderRepository.softDeleteAllById(id)
     }
+
+    fun getTestRegisterOrders(registerId: UUID, examId: UUID) =
+        registerOrderRepository.findTestRegisterOrders(registerId, examId)
 }

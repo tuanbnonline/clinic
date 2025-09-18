@@ -66,7 +66,8 @@ class RegisterServiceService(
 
     @EventListener
     fun onRegisterServiceExecutedEvent(event: RegisterServiceExecutedEvent) {
-        val registerServices = registerServiceRepository.findAllByRegisterOrderId(event.registerOrderId)
+        val registerServices =
+            registerServiceRepository.findAllByRegisterOrderIdAndIsDeletedFalseAndIsActiveTrue(event.registerOrderId)
         registerServices.forEach {
             it.status = RegisterServiceStatus.EXECUTED
         }
@@ -527,7 +528,7 @@ class RegisterServiceService(
     }
 
     fun findAllByRegisterOrderId(registerOrderId: UUID): List<RegisterServiceEntity> {
-        return registerServiceRepository.findAllByRegisterOrderId(registerOrderId)
+        return registerServiceRepository.findAllByRegisterOrderIdAndIsDeletedFalseAndIsActiveTrue(registerOrderId)
     }
 
     fun findAllById(registerServiceIds: List<UUID>): List<RegisterServiceEntity> {
@@ -556,4 +557,7 @@ class RegisterServiceService(
             ?.price
     }
 
+    fun getByRegisterOrder(registerOrderId: UUID): List<RegisterServiceEntity> {
+        return registerServiceRepository.findAllByRegisterOrderIdAndIsDeletedFalseAndIsActiveTrue(registerOrderId)
+    }
 }

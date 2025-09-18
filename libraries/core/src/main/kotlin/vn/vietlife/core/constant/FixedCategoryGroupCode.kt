@@ -1,7 +1,7 @@
 package vn.vietlife.core.constant
 
 enum class FixedCategoryGroupCode(
-    code: String,
+    val code: String,
 ) {
-
+    SERVICE_TYPE_GROUP_CODE("SERVICE_TYPE"),
 }

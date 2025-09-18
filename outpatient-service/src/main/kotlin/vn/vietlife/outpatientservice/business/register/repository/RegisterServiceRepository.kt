@@ -229,7 +229,7 @@ GROUP BY departmentName, departmentId
         pageable: Pageable,
     ): Page<PrescribedServiceReceptionResponse>
 
-    fun findAllByRegisterOrderId(registerOrderId: UUID): List<RegisterServiceEntity>
+    fun findAllByRegisterOrderIdAndIsDeletedFalseAndIsActiveTrue(registerOrderId: UUID): List<RegisterServiceEntity>
 
     @Query(
         value = """
