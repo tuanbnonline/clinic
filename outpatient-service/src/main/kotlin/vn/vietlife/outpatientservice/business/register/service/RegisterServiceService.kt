@@ -15,6 +15,7 @@ import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.outpatientservice.business.event.ClsServicePaymentCompletedEvent
 import vn.vietlife.outpatientservice.business.event.RegisterServiceExecutedEvent
+import vn.vietlife.outpatientservice.business.examination.entity.ExamEntity
 import vn.vietlife.outpatientservice.business.examination.service.ExamService
 import vn.vietlife.outpatientservice.business.register.constants.FeeStatus
 import vn.vietlife.outpatientservice.business.register.dto.request.PrescribedService
@@ -107,7 +108,7 @@ class RegisterServiceService(
 
     //Tiep nhan
     fun editOrSaveRegisterPrescribedService(
-        registerRequest: RegisterRequest, patient: PatientEntity, register: RegisterEntity,
+        registerRequest: RegisterRequest, patient: PatientEntity, register: RegisterEntity, exam: ExamEntity
     ): RegisterServiceEntity {
         val isCombo = registerRequest.registerPoliciesInfo?.combos?.isNotEmpty() ?: false
 
@@ -156,6 +157,7 @@ class RegisterServiceService(
                     if (isCombo) registerRequest.registerPoliciesInfo?.combos?.first()?.comboId else null
                 comboPrice = if (isCombo) it.price else null
                 quantity = 1
+                examId = exam.id
 //                registerOrderId = registerOrder?.id
 //                registerOrderNumber = registerOrder?.registerOrderNumber
                 if (registerRequest.registerInfo?.noFees == true) {

@@ -140,7 +140,8 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
                    emp.full_name           AS doctorName,
                    r.created_at            AS createdAt,
                    r.register_type         AS registerType,
-                   registerType.name       AS registerTypeName
+                   registerType.name       AS registerTypeName,
+                   rs.type_price_id        AS priceType
             FROM hms.register r
                      JOIN hms.exam e ON r.id = e.register_id AND e.exam_doc_type = :examDocType
                      LEFT JOIN hms.patient p ON r.patient_id = p.id
@@ -152,6 +153,7 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
                      LEFT JOIN system.sys_employee emp ON e.doctor_id = emp.id AND emp.is_deleted = false AND emp.is_active = true
                      LEFT JOIN system.sys_category registerType
                                ON r.register_type = registerType.id AND registerType.is_deleted = false AND registerType.is_active = true
+                     LEFT JOIN hms.register_service rs ON e.service_id = rs.service_id AND rs.register_id = r.id AND e.id = rs.exam_id
             WHERE r.code = :registerCode
     """, nativeQuery = true
     )
