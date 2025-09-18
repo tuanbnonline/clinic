@@ -43,7 +43,6 @@ class HBUTestResultAttachmentResponse {
 
 open class HBUTestResult(
     var testId: UUID? = null,
-    var sid: String? = null,
     var serviceGroupId: UUID? = null,
     var serviceGroupCode: String? = null,
     var serviceGroupName: String? = null,
@@ -52,14 +51,12 @@ open class HBUTestResult(
     var referenceRange: String? = null,
     var unit: String? = null,
     var status: String? = null,
-    var labAnalyzerId: UUID? = null,
-    var labAnalyzerCode: String? = null,
-    var labAnalyzerName: String? = null,
     var typeData: String? = null,
     var abnormalFlag: String? = null,
 )
 
 class HBUServiceHBUTestResult(
+    var labAnalyzerId: UUID? = null,
     var serviceId: UUID? = null,
     var serviceCode: String? = null,
     var serviceName: String? = null,
@@ -88,7 +85,6 @@ class HBUServiceParameterTestResult(
 
 class ServiceParameterTestResultProjection {
     var testId: UUID? = null
-    var sid: String? = null
     var serviceId: UUID? = null
     var serviceCode: String? = null
     var serviceName: String? = null
@@ -105,8 +101,6 @@ class ServiceParameterTestResultProjection {
     var unit: String? = null
     var status: String? = null
     var labAnalyzerId: UUID? = null
-    var labAnalyzerCode: String? = null
-    var labAnalyzerName: String? = null
     var typeData: String? = null
     var abnormalFlag: String? = null
 }

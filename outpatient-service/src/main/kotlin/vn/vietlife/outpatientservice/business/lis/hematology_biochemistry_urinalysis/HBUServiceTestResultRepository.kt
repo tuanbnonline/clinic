@@ -38,8 +38,7 @@ class HBUServiceTestResultJDBCTemplate(val namedParameterJdbcTemplate: NamedPara
          hcstr.reference_range AS referenceRange,
          hcstr.abnormal_flag AS abnormalFlag,
 		 hcstr.status AS status,
-         sla.id AS labAnalyzerId,
-         sla.name AS labAnalyzerName
+         hcp.lab_analyzer_id AS labAnalyzerId
         FROM hms.service_test_result hcstr
 		
         LEFT JOIN system.sys_service ss ON ss.id=hcstr.service_id AND ss.is_deleted = FALSE AND ss.is_active = TRUE 
@@ -48,7 +47,6 @@ class HBUServiceTestResultJDBCTemplate(val namedParameterJdbcTemplate: NamedPara
         
         LEFT JOIN  hms.service_result_header hcsrh ON hcsrh.id=hcstr.result_header_id AND hcsrh.is_deleted = FALSE AND hcsrh.is_active = TRUE
         LEFT JOIN hms.specimen hcp ON hcp.register_order_id=hcsrh.register_order_id AND hcp.is_deleted = FALSE AND hcp.is_active = TRUE
-        LEFT JOIN system.sys_machine sla ON sla.id=hcp.lab_analyzer_id AND sla.is_deleted = FALSE AND sla.is_active = TRUE
 		WHERE hcstr.result_header_id =:resultHeaderId
     """
 

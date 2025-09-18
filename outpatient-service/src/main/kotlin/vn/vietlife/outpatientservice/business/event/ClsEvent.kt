@@ -19,5 +19,6 @@ open class ClsPrescribedService(
     var registerOrderNumber: String? = null,
     var deptOrder: UUID? = null,
     var userOrder: UUID? = null,
+    var deptService: UUID? = null,
     var resultHeaderId: UUID? = null,
 )

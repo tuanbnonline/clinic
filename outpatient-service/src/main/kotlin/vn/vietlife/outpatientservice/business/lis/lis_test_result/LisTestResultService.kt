@@ -58,7 +58,7 @@ class LisTestResultService(
                 this@apply.registerOrderId = registerOrderId
                 serviceGroupId = prescribedService.serviceGroupId
                 registerOrderNumber = prescribedService.registerOrderNumber
-                deptOrder = prescribedService.deptOrder
+                deptService = prescribedService.deptOrder
                 status = ClsServiceResultHeaderStatus.DRAFT
             }
         }

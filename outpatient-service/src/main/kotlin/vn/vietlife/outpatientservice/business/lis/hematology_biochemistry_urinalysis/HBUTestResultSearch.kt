@@ -10,6 +10,7 @@ data class HBUTestResultSearch(
     var patientName: String? = null,
     var fromCollectedDate: LocalDate? = null,
     var toCollectedDate: LocalDate? = null,
+    var resultHeaderStatus: String? = null,
 //    var fromDateOrder: LocalDate? = null,
 //    var toDateOrder: LocalDate? = null,
 //    var serviceGroupId: UUID? = null,
