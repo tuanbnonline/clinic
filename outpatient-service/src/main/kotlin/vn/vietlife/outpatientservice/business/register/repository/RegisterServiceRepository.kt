@@ -330,4 +330,39 @@ ORDER BY rs.created_at DESC
         pageable: Pageable,
     ): Page<RegisterServiceFunctionalTestResponse>
 
+    @Query(
+        """
+       SELECT rs.id                    AS registerServiceId,
+       r.code                   AS registerCode,
+       ro.register_order_number AS registerOrderNumber,
+       p.full_name              AS customerName,
+       gender.name              AS gender,
+       p.year_of_birth          AS yearOfBirth,
+       s.name                   AS serviceName,
+       r.register_date          AS registerDate,
+       rs.dept_service          AS departmentId,
+       p.date_of_birth          AS dateOfBirth,
+       rs.created_at            AS orderAt,
+       e.full_name              AS userOrder
+FROM hms.register_service rs
+         LEFT JOIN hms.register r
+                   ON r.id = rs.register_id
+         LEFT JOIN hms.patient p ON rs.patient_id = p.id
+         LEFT JOIN hms.register_order ro
+                   ON rs.register_order_id = ro.id AND rs.register_id = ro.register_id AND p.id = ro.patient_id AND
+                      ro.is_active = TRUE AND ro.is_deleted = FALSE
+         LEFT JOIN system.sys_service s ON rs.service_id = s.id
+         LEFT JOIN system.sys_category gender
+                   ON p.gender = gender.id AND gender.is_deleted = FALSE AND gender.is_active = TRUE
+         LEFT JOIN system.sys_employee e ON rs.user_order = e.id
+WHERE rs.is_active = TRUE
+  AND rs.is_deleted = FALSE
+  AND r.is_active = TRUE
+  AND r.is_deleted = FALSE
+  AND p.is_active = TRUE
+  AND p.is_deleted = FALSE
+  AND (coalesce(:#{#registerServiceId}, null) IS NULL OR rs.id = :#{#registerServiceId})
+    """, nativeQuery = true
+    )
+    fun findInforRegisterServiceById(registerServiceId: UUID?): RegisterServiceCoordination
 }

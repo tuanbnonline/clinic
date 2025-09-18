@@ -137,7 +137,7 @@ class FeeService(
                     description = null
                     patientPay = request.feeModel?.patientPaymentAmount
                     patientLeftover = request.feeModel?.patientLeftover
-                    paymentContent = "Thu phí gói"
+                    paymentContent = "Thu phí chi phí khám chữa bệnh"
 
                 }
 
@@ -393,7 +393,7 @@ class FeeService(
                     description = null
                     patientPay = request.feeModel?.patientPaymentAmount
                     patientLeftover = request.feeModel?.patientLeftover
-                    paymentContent = "Thu phí chi phí khám chữa bệnh"
+                    paymentContent = "Thu phí gói"
                 }
 
                 feeRepository.save(hmsFee)
