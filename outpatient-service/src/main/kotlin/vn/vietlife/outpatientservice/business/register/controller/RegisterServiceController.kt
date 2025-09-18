@@ -60,7 +60,6 @@ class RegisterServiceController(
 
     @GetMapping("/statistics")
     fun statisticsRegisterService(request: RegisterServiceCoordinationRequest, pageable: Pageable): BaseResponse {
-        request.siteId = requestUtils.getSiteId()!!
         return BaseResponse(registerServiceService.statisticsRegisterService(request, pageable))
     }
 
@@ -83,6 +82,11 @@ class RegisterServiceController(
     @GetMapping("get-price/{registerServiceId}")
     fun getPrice(@PathVariable registerServiceId: UUID): BaseResponse {
         return BaseResponse(registerServiceService.getPrice(registerServiceId))
+    }
+
+    @GetMapping("/{registerServiceId}/information-service")
+    fun findInforRegisterServiceById(@PathVariable registerServiceId: UUID): BaseResponse {
+        return BaseResponse(registerServiceService.findInforRegisterServiceById(registerServiceId))
     }
 
     @GetMapping("by-register-order")

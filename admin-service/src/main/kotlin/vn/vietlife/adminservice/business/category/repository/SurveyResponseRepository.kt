@@ -127,4 +127,5 @@ interface SurveyResponseRepository : JpaRepository<SurveyResponse, UUID> {
     fun findByRegisterExamPatientId(registerId: UUID, examId: UUID, patientId: UUID): SurveyResponseProjection?
 
     fun findByRegisterIdAndExamIdAndPatientId(registerId: UUID, examId: UUID, patientId: UUID): SurveyResponse?
+    fun existsBySurveyIdAndIsDeletedFalse(surveyId: UUID): Boolean
 }

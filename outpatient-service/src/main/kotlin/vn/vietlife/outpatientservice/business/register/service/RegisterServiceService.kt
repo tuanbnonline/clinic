@@ -172,7 +172,7 @@ class RegisterServiceService(
                 //TODO: get user logged in
                 deptOrder =
                     registerRequest.deptId
-                userOrder = requestUtils.getUserId()
+                userOrder = requestUtils.getUserId()?.let { userId -> jpaUtils.getEmployeeByUserId(userId) }?.id
 
                 areaId = areaIdFeign
 
@@ -310,12 +310,16 @@ class RegisterServiceService(
     fun getLstRSCoordination(
         request: RegisterServiceCoordinationRequest, pageable: Pageable,
     ): List<RegisterServiceCoordination> {
+        request.apply {
+            siteId = requestUtils.getSiteId()
+        }
         return registerServiceRepository.getLstRSCoordination(request, pageable)
     }
 
     fun statisticsRegisterService(
         request: RegisterServiceCoordinationRequest, pageable: Pageable,
     ): List<RegisterServiceStatistics> {
+        request.siteId = requestUtils.getSiteId()!!
         return registerServiceRepository.statisticsRegisterService(request, pageable)
     }
 
@@ -555,6 +559,10 @@ class RegisterServiceService(
         return registerServiceRepository.findById(registerServiceId)
             .orElse(null)
             ?.price
+    }
+
+    fun findInforRegisterServiceById(registerServiceId: UUID?): RegisterServiceCoordination {
+        return registerServiceRepository.findInforRegisterServiceById(registerServiceId)
     }
 
     fun getByRegisterOrder(registerOrderId: UUID): List<RegisterServiceEntity> {
