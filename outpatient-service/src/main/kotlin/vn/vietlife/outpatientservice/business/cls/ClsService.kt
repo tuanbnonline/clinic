@@ -32,7 +32,6 @@ class ClsService(
         val serviceGroupIds =
             services.map { it.serviceGroupId!! }.toSet().toList()
         val serviceGroups = registerServiceService.validateByServiceGroupIdIn(serviceGroupIds)
-        val serviceGroupMap = serviceGroups.associateBy { it.id }
         val serviceGroupCodeMap = serviceGroups.associate { it.id to it.code }
 
 

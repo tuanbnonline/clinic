@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestHeader
 import vn.vietlife.utils.feign.config.FeignConfig
 import vn.vietlife.utils.feign.dto.request.CreatePatientDTO
 import vn.vietlife.utils.feign.dto.request.outpatient.CustomerFeignRequest

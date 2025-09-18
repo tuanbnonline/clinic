@@ -9,6 +9,7 @@ import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.multipart.MultipartFile
+import vn.vietlife.core.constant.file.ObjectType
 import vn.vietlife.outpatientservice.business.cls.ClsServiceResultHeaderService
 import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderStatus
 import vn.vietlife.outpatientservice.business.event.HBUPrescribedServiceEvent
@@ -44,8 +45,7 @@ class HBUServiceTestResultService(
         return specimenRepository.searchTestResult(searchModel, pageable)
     }
 
-
-    //Tu Lis-service do ve
+    //Tu Lis-service TRA DU LIEU ve
     @EventListener
     fun onLis2ClsTestResultEvent(event: Lis2ClsTestResultEvent) {
         val param = objectMapper.readValue(event.json, LisHbuResult::class.java)
@@ -78,49 +78,46 @@ class HBUServiceTestResultService(
 
     @Transactional
     fun saveTestResult(
-        registerOrderNumber: String,
-        param: HBUTestResultRequest,
-        attachFile: List<MultipartFile>?
-    ): BHUTestResultResponse {
-        val serviceResultHeader = clsServiceResultHeaderService.findFirstByRegisterOrderNumber(
+        registerOrderNumber: String, param: HBUTestResultRequest, attachFiles: List<MultipartFile>?
+    ) {
+        val clsServiceResultHeader = clsServiceResultHeaderService.findFirstByRegisterOrderNumber(
             registerOrderNumber
         )
-        modelMapper.map(param, serviceResultHeader)
-        serviceResultHeader.status = ClsServiceResultHeaderStatus.DRAFT
-//        val serviceTestResultParams = param.serviceTestResults?.flatMap {
-//            if (it.serviceParameters == null)
-//                listOf(it)
-//            else it.serviceParameters!!
-//        }
-//
-//        val serviceTestResultMap = serviceTestResultParams!!.associateBy { it.testId!! }
-        val clsSpecimen = specimenRepository.findByRegisterOrderId(serviceResultHeader.registerOrderId!!)
-            .orElseThrow { NotFoundException("SpecimenNotFoundException", "SpecimenNotFoundException") }
+        try {
+            modelMapper.map(param, clsServiceResultHeader)
+            try {
+                if (attachFiles != null) fileClient.uploadLocalMultipleFiles(
+                    attachFiles, clsServiceResultHeader.id!!, ObjectType.SERVICE_RESULT_HEADER
+                ).run {
+                    if (status != HttpStatus.OK.value()) throw OperationException(
+                        "upload.file.error", "upload.file.error"
+                    )
+                }
+            } catch (e: Exception) {
+            }
 
 
-        val clsServiceTestResults = hbuServiceTestResultRepository.findAllByResultHeaderId(serviceResultHeader.id!!)
-//        if (clsServiceTestResults.isNotEmpty()) {
-//            clsServiceTestResults.forEach {
-//                val serviceTestResult = serviceTestResultMap[it.id]
-//                it.status = ServiceResultTestStatus.DRAFT
-//                it.resultValue = serviceTestResult?.resultValue
-//            }
-//        } else {
-//            val serviceTestResults = serviceTestResultParams.map {
-//                modelMapper.map(it, HBUServiceTestResult::class.java).apply {
-//                    resultHeaderId = serviceResultHeader.id
-//                    status = ServiceResultTestStatus.DRAFT
-//                }
-//            }
-//            hbuServiceTestResultRepository.saveAll(serviceTestResults)
-//        }
+            val serviceTestResultParams = param.serviceTestResults?.flatMap {
+                if (it.serviceParameters == null) listOf(it)
+                else it.serviceParameters!!
+            }!!
 
-        val clsSpecimenTests = labSpecimenTestRepository.findAllBySid(clsSpecimen.sid!!)
-        clsSpecimenTests.forEach {
-            it.resultAt = LocalDateTime.now()
+            val serviceTestResultMap = serviceTestResultParams.filter {
+                it.status != ServiceResultTestStatus.CONFIRM.name && it.resultValue != null
+            }.associateBy { it.testId!! }
+
+            if (serviceTestResultMap.keys.isNotEmpty()) {
+                val hbuServiceTestResults = hbuServiceTestResultRepository.findAllByIdIn(serviceTestResultMap.keys)
+                hbuServiceTestResults.forEach {
+                    it.resultValue = serviceTestResultMap[it.id]?.resultValue
+                }
+            }
+        } catch (e: Exception) {
+            fileClient.deleteByObjectIdAndObjectType(
+                clsServiceResultHeader.id!!, ObjectType.SERVICE_RESULT_HEADER
+            )
+            throw OperationException("saveTestResult.error", "saveTestResult.error")
         }
-
-        return findTestResultDetailByRegisterOrderNumber(registerOrderNumber)
     }
 
     fun findTestResultDetailByRegisterOrderNumber(
@@ -129,18 +126,22 @@ class HBUServiceTestResultService(
         val serviceResultHeader = clsServiceResultHeaderService.findFirstByRegisterOrderNumber(
             registerOrderNumber
         )
-
         val dto = modelMapper.map(serviceResultHeader, BHUTestResultResponse::class.java)
         val clsSpecimen = specimenRepository.findByRegisterOrderId(serviceResultHeader.registerOrderId!!)
             .orElseThrow { NotFoundException("SpecimenNotFoundException", "SpecimenNotFoundException") }
         dto.collectedAt = clsSpecimen.collectedAt
+
+        dto.attachments =
+            fileClient.getByObjectIdAndObjectType(serviceResultHeader.id!!, ObjectType.SERVICE_RESULT_HEADER).run {
+                data?.map {
+                    HBUTestResultAttachmentResponse().apply {
+                        fileName = it.fileName
+                        fileUrl = "http://localhost:8888/file-service/api/v1/public/file/download/path/${it.storagePath}"
+                    }
+                } ?: emptyList()
+            }
         return dto
     }
-
-    fun attachFile(registerOrderNumber: String, fileAttach: MultipartFile): String {
-        return "http://localhost:8080/${registerOrderNumber}.doc"
-    }
-
 
     @Transactional
     fun deliveryResult(registerOrderNumber: String): BHUTestResultResponse {
@@ -166,10 +167,9 @@ class HBUServiceTestResultService(
         val serviceResultHeader = clsServiceResultHeaderService.findFirstByRegisterOrderNumber(
             registerOrderNumber
         )
-        modelMapper.map(param, serviceResultHeader)
+
         val serviceParameterTestResults = param.serviceTestResults?.flatMap {
-            if (it.serviceParameters == null)
-                listOf(it)
+            if (it.serviceParameters == null) listOf(it)
             else it.serviceParameters!!
         } as List<HBUServiceParameterTestResult>
 
@@ -187,13 +187,12 @@ class HBUServiceTestResultService(
         val patient =
             clsServiceResultHeaderService.findPatientDTOByRegisterOrderId(serviceResultHeader.registerOrderId!!)
 
-        val serviceRefRanges = lisClient.findAllRefRangeByServiceParameter(
+        val serviceRefRanges = lisClient.getRefRangeServiceParameter(
             RefRangeServiceParameterFeignRequest().apply {
                 age = patient.getAge()
                 sex = patient.getSex()
                 this.serviceParameters = serviceParameters
-            }
-        ).run {
+            }).run {
             if (status == HttpStatus.OK.value()) data!! else emptyList()
         }
 
@@ -208,18 +207,18 @@ class HBUServiceTestResultService(
         }
 
         val serviceIdParameterIdList = serviceParameterTestResults.map {
-            if (it.parameterId != null)
-                "${it.serviceId}${it.parameterId}"
-            else
-                it.serviceId.toString()
+            if (it.parameterId != null) "${it.serviceId}${it.parameterId}"
+            else it.serviceId.toString()
         }
 
-        val clsSpecimen = specimenRepository.findByRegisterOrderId(serviceResultHeader.registerOrderId!!)
-            .orElseThrow { NotFoundException("SpecimenNotFoundException", "SpecimenNotFoundException") }
+        val clsSpecimen = specimenRepository.findByRegisterOrderId(serviceResultHeader.registerOrderId!!).orElseThrow {
+                NotFoundException(
+                    "SpecimenNotFoundException", "SpecimenNotFoundException"
+                )
+            }
 
         val clsSpecimenTests = labSpecimenTestRepository.findAllBySidAndConcatServiceIdAndParameterIdIn(
-            clsSpecimen.sid!!,
-            serviceIdParameterIdList
+            clsSpecimen.sid!!, serviceIdParameterIdList
         )
         clsSpecimenTests.forEach {
             it.resultAt = LocalDateTime.now()
@@ -234,53 +233,18 @@ class HBUServiceTestResultService(
         )
 
         var tsProjections = hbuServiceTestResultJDBCTemplate.findAllProjByResultHeaderId(serviceResultHeader.id!!)
-//        if (tsProjections.isEmpty()) {
-//            tsProjections =
-//                labSpecimenTestJDBCTemplate.findAllByRegisterOrderId(serviceResultHeader.registerOrderId!!)
-//
-//            val serviceParameters = tsProjections.map {
-//                ServiceParameterFeignRequest().apply {
-//                    serviceId = it.serviceId
-//                    parameterId = it.parameterId
-//                }
-//            }
-//            val patient =
-//                clsServiceResultHeaderService.findPatientDTOByRegisterOrderId(serviceResultHeader.registerOrderId!!)
-//
-//            val serviceRefRanges = lisClient.findAllRefRangeByServiceParameter(
-//                RefRangeServiceParameterFeignRequest().apply {
-//                    age = patient.getAge()
-//                    sex = patient.getSex()
-//                    this.serviceParameters = serviceParameters
-//                }
-//            ).run {
-//                if (status == HttpStatus.OK.value()) data else emptyList()
-//            }
-//
-//            val tsProjectionMap = tsProjections.associateBy { "${it.serviceId}${it.parameterId}" }
-//
-//            serviceRefRanges?.forEach { serviceRefRange ->
-//                val key = "${serviceRefRange.serviceId}${serviceRefRange.parameterId}"
-//                val tsProjection = tsProjectionMap[key]
-//                tsProjection?.referenceRange = serviceRefRange.referenceRange
-//                tsProjection?.unit = serviceRefRange.unit
-//            }
-//        }
 
         val testResultMap = tsProjections.groupBy { tsProjection ->
-            HBUServiceHBUTestResult()
-                .apply {
+            HBUServiceHBUTestResult().apply {
                     modelMapper.map(tsProjection, this)
                 }
         }
         val testServiceParameters = testResultMap.keys.map { key ->
-            if (key.testParameter == false)
-                key
+            if (key.testParameter == false) key
             else {
                 key.serviceParameters = testResultMap[key]?.map { projection ->
                     modelMapper.map(
-                        projection,
-                        HBUServiceParameterTestResult::class.java
+                        projection, HBUServiceParameterTestResult::class.java
                     )
                 }
                 key.apply {

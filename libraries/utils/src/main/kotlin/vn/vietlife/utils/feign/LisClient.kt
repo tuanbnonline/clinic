@@ -17,8 +17,8 @@ interface LisClient {
         @RequestParam serviceIds: List<Long>
     ): FeignResponse<List<ServiceParameterFeignResponse>>
 
-    @PostMapping("/api/v1/service-ref-range/reference-range")
-    fun findAllRefRangeByServiceParameter(
+    @PostMapping("/api/v1/service-ref-range/service-parameter")
+    fun getRefRangeServiceParameter(
         @RequestBody param: RefRangeServiceParameterFeignRequest
     ): FeignResponse<List<RefRangeServiceParameterFeignResponse>>
 

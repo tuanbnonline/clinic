@@ -21,19 +21,25 @@ class HBUTestResultRequest(
 )
 
 
-class BHUTestResultResponse(
-    var registerOrderNumber: String? = null,
-    var reportedBy: UUID? = null,
-    var signedBy: UUID? = null,
-    var deptOrder: UUID? = null,
-    var practiceMethod: UUID? = null,
-    var note: String? = null,
-    var description: String? = null,
-    var conclusion: String? = null,
-    var status: String? = null,
-    var collectedAt: LocalDateTime? = null,
-    var signedAt: LocalDateTime? = null,
-)
+class BHUTestResultResponse {
+    var registerOrderNumber: String? = null
+    var reportedBy: UUID? = null
+    var signedBy: UUID? = null
+    var deptOrder: UUID? = null
+    var practiceMethod: UUID? = null
+    var note: String? = null
+    var description: String? = null
+    var conclusion: String? = null
+    var status: String? = null
+    var collectedAt: LocalDateTime? = null
+    var signedAt: LocalDateTime? = null
+    var attachments: List<HBUTestResultAttachmentResponse> = listOf()
+}
+
+class HBUTestResultAttachmentResponse {
+    var fileName: String? = null
+    var fileUrl: String? = null
+}
 
 open class HBUTestResult(
     var testId: UUID? = null,

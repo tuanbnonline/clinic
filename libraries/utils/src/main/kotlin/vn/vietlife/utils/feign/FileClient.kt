@@ -2,14 +2,7 @@ package vn.vietlife.utils.feign
 
 import org.springframework.cloud.openfeign.FeignClient
 import org.springframework.http.MediaType
-import org.springframework.web.bind.annotation.DeleteMapping
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.PathVariable
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.PutMapping
-import org.springframework.web.bind.annotation.RequestBody
-import org.springframework.web.bind.annotation.RequestParam
-import org.springframework.web.bind.annotation.RequestPart
+import org.springframework.web.bind.annotation.*
 import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.core.constant.StorageType
 import vn.vietlife.core.constant.file.ObjectType
@@ -25,6 +18,12 @@ import java.util.*
 interface FileClient {
     @GetMapping("/api/v1/file")
     fun getFileByPath(@RequestParam path: String): ByteArray?
+
+    @GetMapping("/api/v1/file/by-object-id-and-object-type")
+    fun getByObjectIdAndObjectType(
+        @RequestParam objectId: UUID,
+        @RequestParam objectType: ObjectType,
+    ): FeignResponse<List<AttachmentFeignResponse>>
 
     @PostMapping("/api/v1/file")
     fun uploadFile(@RequestParam channel: String, @RequestPart file: MultipartFile): ObjectFileResponse
@@ -47,7 +46,7 @@ interface FileClient {
         @RequestParam objectType: ObjectType,
     ): FeignResponse<AttachmentFeignResponse>
 
-    @PostMapping("/api/v1/file/local/multi-upload")
+    @PostMapping("/api/v1/file/local/multi-upload", consumes = [MediaType.MULTIPART_FORM_DATA_VALUE])
     fun uploadLocalMultipleFiles(
         @RequestPart("files") files: List<MultipartFile>,
         @RequestParam objectId: UUID,
@@ -83,7 +82,7 @@ interface FileClient {
     fun deleteByObjectIdAndObjectType(
         @RequestParam objectId: UUID,
         @RequestParam objectType: ObjectType,
-    ): FeignResponse<AttachmentFeignResponse>
+    ): FeignResponse<Unit>
 
 
 }

@@ -133,7 +133,7 @@ class LisTestResultService(
 
         val patient =
             clsServiceResultHeaderService.findPatientDTOByRegisterOrderId(serviceResultHeaders.first().registerOrderId!!)
-        val refRangeServiceParameters = lisClient.findAllRefRangeByServiceParameter(
+        val refRangeServiceParameters = lisClient.getRefRangeServiceParameter(
             RefRangeServiceParameterFeignRequest().apply {
                 age = patient.getAge()
                 sex = patient.getSex()
