@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import vn.vietlife.utils.feign.config.FeignConfig
 import vn.vietlife.utils.feign.dto.request.CreatePatientDTO
-import vn.vietlife.utils.feign.dto.request.CustomerFeignRequest
+import vn.vietlife.utils.feign.dto.request.outpatient.CustomerFeignRequest
 import vn.vietlife.utils.feign.dto.response.ExamResponse
 import vn.vietlife.utils.feign.dto.response.PatientFeignResponse
 import vn.vietlife.utils.feign.dto.response.PatientResponseDTO
@@ -29,7 +29,10 @@ interface OutpatientClient {
     fun getById(@PathVariable id: UUID): FeignResponse<PatientFeignResponse>
 
     @PostMapping("api/v1/customers")
-    fun createCustomer(@RequestBody request: CustomerFeignRequest): FeignResponse<PatientFeignResponse>
+    fun createCustomer(
+        @RequestHeader headers: Map<String, Any?>,
+        @RequestBody request: CustomerFeignRequest,
+    ): FeignResponse<PatientFeignResponse>
 
     @GetMapping("/api/v1/register-service/{id}")
     fun findRegisterServiceById(@PathVariable id: UUID?): FeignResponse<RegisterServiceFeignResponse>

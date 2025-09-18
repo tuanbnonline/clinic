@@ -7,13 +7,16 @@ import vn.vietlife.adminservice.business.category.entity.Department
 import vn.vietlife.adminservice.business.category.exception.CategoryDuplicateCodeException
 import vn.vietlife.adminservice.business.category.repository.DepartmentRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
+import vn.vietlife.core.constant.user.DeptType
+import vn.vietlife.utils.RequestUtils
 import java.util.*
 
 @Service
 class DepartmentService(
     repository: DepartmentRepository,
     objectMapper: ObjectMapper,
-    private val departmentRepository: DepartmentRepository
+    private val departmentRepository: DepartmentRepository,
+    private val requestUtils: RequestUtils,
 ) : ACategoryService<Department>(repository, objectMapper) {
     override val categoryType: CategoryType
         get() = CategoryType.DEPARTMENT
@@ -30,4 +33,14 @@ class DepartmentService(
     fun getByActiveSite() = departmentRepository.findByActiveSite()
     fun getSiteUserDepartment(siteId: UUID, userId: UUID) = departmentRepository.findSiteUserDepartment(siteId, userId)
 
+
+    //Tim kham benh va can lam sang
+    fun findClinicalAndDiagnosticDept(): List<Department>? {
+        return requestUtils.getSiteId()?.let {
+            departmentRepository.searchDepartmentsByTypeCodesAndSiteId(
+                listOf(DeptType.DT01.code, DeptType.DT02.code),
+                it
+            )
+        }
+    }
 }

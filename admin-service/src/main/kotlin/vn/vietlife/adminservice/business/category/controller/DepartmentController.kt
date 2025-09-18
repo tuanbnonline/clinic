@@ -1,10 +1,6 @@
 package vn.vietlife.adminservice.business.category.controller
 
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.RequestBody
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.bind.annotation.*
 import vn.vietlife.adminservice.business.category.dto.request.DepartmentStorageRequest
 import vn.vietlife.adminservice.business.category.service.DepartmentStorageService
 import vn.vietlife.adminservice.business.category.service.impl.DepartmentService
@@ -41,4 +37,7 @@ internal class DepartmentController(
     @GetMapping("/by-site-user")
     fun getSiteUserDepartment(siteId: UUID, userId: UUID) =
         BaseResponse(departmentService.getSiteUserDepartment(siteId, userId))
+
+    @GetMapping("/find-clinical-and-diagnostic-dept")
+    fun findClinicalAndDiagnosticDept() = BaseResponse(departmentService.findClinicalAndDiagnosticDept())
 }
