@@ -5,6 +5,7 @@ import vn.vietlife.core.constant.*
 import vn.vietlife.core.constant.outpatient.PatientResource
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.core.constant.outpatient.RegisterTypePolicy
+import vn.vietlife.core.constant.paraclinical.SurgeryReportStatus
 import vn.vietlife.core.constant.pharma.*
 import vn.vietlife.core.constant.user.Platform
 import vn.vietlife.core.constant.user.UserLocale
@@ -76,3 +77,6 @@ class RegisterServiceStatusEnumType :
 
 class PatientResourceEnumType :
     PostgreSQLEnumType<PatientResource>(PatientResource::class)
+
+class SurgeryReportStatusEnumType :
+    PostgreSQLEnumType<SurgeryReportStatus>(SurgeryReportStatus::class)

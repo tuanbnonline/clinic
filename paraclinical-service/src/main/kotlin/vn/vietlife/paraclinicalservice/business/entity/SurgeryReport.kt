@@ -1,6 +1,10 @@
 package vn.vietlife.paraclinicalservice.business.entity
 
 import jakarta.persistence.*
+import org.hibernate.annotations.Type
+import vn.vietlife.core.config.enum.SurgeryReportStatusEnumType
+import vn.vietlife.core.constant.paraclinical.SurgeryReportStatus
+import vn.vietlife.utils.audit.BaseEntity
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.*
@@ -14,12 +18,11 @@ class SurgeryReport(
     var reportCode: String? = null,
     var patientId: UUID? = null,
     var registerId: UUID? = null,
-    var serviceDetailId: UUID? = null,
-    var serviceResultProcId: UUID? = null,
-    var surgeryDate: LocalDate? = null,
-    var surgeryType: Long? = null,
     var serviceId: UUID? = null,
     var serviceCode: String? = null,
+    var serviceResultProcedureId: UUID? = null,
+    var surgeryDate: LocalDate? = null,
+    var surgeryType: Long? = null,
     var diagnosisBefore: String? = null,
     var diagnosisAfter: String? = null,
     var indicationReason: String? = null,
@@ -28,9 +31,13 @@ class SurgeryReport(
     var endTime: LocalDateTime? = null,
     var anesthesiaMethod: Long? = null,
     var complication: String? = null,
+    var surgeryBrief: String? = null,
     var resultSummary: String? = null,
     var recommendation: String? = null,
+    @Type(SurgeryReportStatusEnumType::class)
+    @Column(columnDefinition = "hms.surgery_report_status")
+    var status: SurgeryReportStatus? = null,
     var signedAt: LocalDateTime? = null,
     var signedBy: UUID? = null,
-) {
+) : BaseEntity() {
 }
