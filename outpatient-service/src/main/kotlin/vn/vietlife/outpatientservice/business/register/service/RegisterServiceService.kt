@@ -506,7 +506,7 @@ class RegisterServiceService(
         return registerServiceRepository.findAllById(registerServiceIds)
     }
 
-    fun getLstRSFunctionalTest(
+    fun getLstRSParaclinicalTest(
         serviceTypeCode: String?,
         request: RegisterServiceFunctionalTestRequest, pageable: Pageable,
     ): Page<RegisterServiceFunctionalTestResponse> {
@@ -519,7 +519,7 @@ class RegisterServiceService(
         if (StringUtils.isBlank(request.patientName)) {
             request.patientName = null
         }
-        return registerServiceRepository.findAllRSFunctionalTest(serviceTypeCode, request, pageable)
+        return registerServiceRepository.findAllRSParaclinicalTest(serviceTypeCode, request, pageable)
     }
 
     fun getPrice(registerServiceId: UUID): BigDecimal? {
