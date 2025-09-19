@@ -55,7 +55,7 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID> {
 
     @Query(
         """
-            SELECT DISTINCT r.id                    AS registerId,
+            SELECT DISTINCT r.id           AS registerId,
                    r.code                  AS registerCode,
                    e.exam_number           AS examNumber,
                    p.id                    AS patientId,
@@ -80,7 +80,8 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID> {
                    e.doctor_id             AS doctorId,
                    emp.full_name           AS doctorName,
                    r.created_at            AS createdAt,
-                   r.register_type         AS registerType
+                   r.register_type         AS registerType,
+                   rs.type_price_id        AS priceType
             FROM hms.exam e
                      LEFT JOIN hms.register r ON e.register_id = r.id
                      LEFT JOIN hms.patient p ON r.patient_id = p.id
@@ -93,6 +94,7 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID> {
                      LEFT JOIN hms.exam_conclusion ec ON e.id = ec.exam_id
                      LEFT JOIN system.sys_category treatmentPlan ON ec.treatment_plan = treatmentPlan.id
                      LEFT JOIN system.sys_employee emp ON e.doctor_id = emp.id AND emp.is_deleted = false AND emp.is_active = true
+                     LEFT JOIN hms.register_service rs ON e.service_id = rs.service_id AND rs.register_id = r.id AND e.id = rs.exam_id
             WHERE unaccent(p.code) ILIKE unaccent(:#{#examinationSearch.pid})
               AND unaccent(p.full_name) ILIKE unaccent(:#{#examinationSearch.fullName})
               AND unaccent(r.code) ILIKE unaccent(:#{#examinationSearch.registerCode})
@@ -102,7 +104,7 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID> {
               AND (CAST(:#{#examinationSearch.registerType} AS UUID) IS NULL OR r.register_type = :#{#examinationSearch.registerType})
               AND groupType.code = :examinationCode
               AND CASE
-                      WHEN r.no_fees = true THEN true
+                      WHEN r.no_fees = FALSE THEN true
                       ELSE f.fee_status = :feeStatus
                 END
             ORDER BY r.created_at DESC

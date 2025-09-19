@@ -3,7 +3,9 @@ package vn.vietlife.outpatientservice.business.register.repository
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
+import vn.vietlife.core.constant.FixedCategoryGroupCode
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.RegisterOrderHistoryProjection
+import vn.vietlife.outpatientservice.business.register.dto.response.projection.RegisterOrderTestProjection
 import vn.vietlife.outpatientservice.business.register.entity.RegisterOrderEntity
 import java.util.*
 
@@ -62,6 +64,7 @@ interface RegisterOrderRepository : JpaRepository<RegisterOrderEntity, UUID> {
     )
     fun softDeleteAllByRegisterId(registerId: UUID)
     fun findByRegisterOrderNumber(registerOrderNumber: String): Optional<RegisterOrderEntity>
+
     @Modifying
     @Query(
         """
@@ -70,4 +73,30 @@ interface RegisterOrderRepository : JpaRepository<RegisterOrderEntity, UUID> {
     """
     )
     fun softDeleteAllById(id: UUID)
+
+    @Query(
+        """
+        SELECT ro.id                    AS registerOrderId,
+               ro.register_order_number AS registerOrderNumber,
+               ro.service_group_id      AS serviceGroupId,
+               sg.name                  AS serviceGroupName,
+               ro.status                AS status
+        FROM hms.register_order ro
+                 JOIN system.sys_category c ON ro.service_type_id = c.id AND c.is_deleted = FALSE AND c.is_active = TRUE
+                 JOIN system.sys_group_category gc ON c.group_id = gc.id AND gc.is_deleted = FALSE AND gc.is_active = TRUE
+                 LEFt JOIN system.sys_service_group sg ON ro.service_group_id = sg.id AND sg.is_deleted = FALSE AND sg.is_active = TRUE
+        WHERE ro.register_id = :registerId
+          AND ro.exam_id = :examId
+          AND ro.is_deleted = FALSE
+          AND ro.is_active = TRUE
+          AND ro.status <> CAST(:status AS hms.register_order_status)
+          AND gc.code = :serviceTypeCode
+    """, nativeQuery = true
+    )
+    fun findTestRegisterOrders(
+        registerId: UUID,
+        examId: UUID,
+        status: String = RegisterOrderEntity.RegisterOrderStatus.CANCELED.name,
+        serviceTypeCode: String = FixedCategoryGroupCode.SERVICE_TYPE_GROUP_CODE.code
+    ): List<RegisterOrderTestProjection>
 }

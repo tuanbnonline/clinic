@@ -45,7 +45,4 @@ class SurveyController(
     fun deleteById(@PathVariable id: UUID): BaseResponse {
         return BaseResponse(surveyService.deleteById(id))
     }
-
-    @GetMapping("/active")
-    fun getAllActive() = BaseResponse(surveyService.findAllActive())
 }

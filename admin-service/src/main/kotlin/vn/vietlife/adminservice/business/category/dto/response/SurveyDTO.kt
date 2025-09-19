@@ -2,6 +2,7 @@ package vn.vietlife.adminservice.business.category.dto.response
 
 import vn.vietlife.adminservice.business.category.entity.Survey
 import java.io.Serializable
+import java.time.LocalDateTime
 import java.util.*
 
 /**
@@ -16,8 +17,12 @@ data class SurveyDTO(
     val orderNum: Int? = 0,
     val surveyTypeId: UUID? = null,
     val surveyTypeName: String? = null,
+
+    val createdAt: LocalDateTime? = null,
+    val empCreatedId: UUID? = null,
+    val empCreatedName: String? = null,
 ) : Serializable {
-    constructor(c: Survey, surveyTypeName: String?) : this(
+    constructor(c: Survey, surveyTypeName: String?, createdByName: String?) : this(
         id = c.id,
         code = c.code,
         name = c.name,
@@ -26,5 +31,8 @@ data class SurveyDTO(
         orderNum = c.orderNum,
         surveyTypeId = c.surveyTypeId,
         surveyTypeName = surveyTypeName,
+        createdAt = c.createdAt,
+        empCreatedId = c.empCreatedId,
+        empCreatedName = createdByName
     )
 }

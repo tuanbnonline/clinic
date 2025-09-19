@@ -207,6 +207,10 @@ class ExaminationController(
     fun getPrescribedServices(registerId: UUID, @PathVariable examId: UUID) =
         BaseResponse(registerServiceService.getPrescribedServices(registerId, examId))
 
+    @GetMapping("/{examId}/register-order-test")
+    fun getTestRegisterOrders(registerId: UUID, @PathVariable examId: UUID) =
+        BaseResponse(registerOrderService.getTestRegisterOrders(registerId, examId))
+
     @GetMapping("/{examId}/nursing")
     fun getNursing(@PathVariable examId: UUID) = BaseResponse(examNursingService.getExamNursing(examId))
 

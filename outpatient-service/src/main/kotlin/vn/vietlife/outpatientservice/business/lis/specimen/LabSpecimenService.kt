@@ -35,12 +35,13 @@ class LabSpecimenService(
 
     fun findSpecimenReceptionBySid(sid: String): SpecimenReceptionResponse =
         specimenRepository.findSpecimenReception(sid)
-            .orElseThrow { SpecimenNotFoundException("sid.notFound", "sid not found") }
+            .orElseThrow { NotFoundException("sid.notFound", "sid not found") }
 
     fun findBySid(sid: String): Specimen =
         specimenRepository.findBySid(sid).orElseThrow { NotFoundException("sid.notFound", "sid.notFound") }
 
     fun findSpecimenReception(sid: String) = specimenRepository.findSpecimenReception(sid)
+
     fun findByRegisterOrderId(registerOrderId: UUID): Specimen? =
         specimenRepository.findByRegisterOrderId(registerOrderId)
             .orElseThrow { NotFoundException("registerOrderId.notFound", "registerOrderId not found") }

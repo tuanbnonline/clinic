@@ -139,8 +139,14 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
        p.year_of_birth          AS yearOfBirth,
        s.name                   AS serviceName,
        r.register_date          AS registerDate,
-       rs.dept_service          AS departmentId
+       rs.dept_service          AS departmentId,
+       r.prioritize             AS prioritize,
+       case when r.no_fees = true then 
+                EXTRACT(EPOCH FROM (current_timestamp - rs.created_at))
+            else EXTRACT(EPOCH FROM (current_timestamp - f.created_at))
+        end as waitingTime
 FROM hms.register_service rs
+         left join hms.fee f on rs.fee_id = f.id and f.is_deleted = false and f.is_active = true
          LEFT JOIN hms.register r ON r.id = rs.register_id
          LEFT JOIN hms.patient p ON rs.patient_id = p.id
          LEFT JOIN hms.register_order ro
@@ -150,8 +156,7 @@ FROM hms.register_service rs
          LEFT JOIN system.sys_category gender ON p.gender = gender.id AND gender.is_deleted = FALSE AND gender.is_active = TRUE
 WHERE rs.is_active = TRUE
   AND rs.is_deleted = FALSE
-  AND (coalesce(:#{#request.status}, null) IS NULL OR rs.status = :#{#request.status})
-  AND (rs.fee_status IS NULL OR rs.fee_status = 0)
+  AND (coalesce(:#{#request.status}, null) IS NULL OR rs.status = :#{#request.status.ordinal()})
   AND r.is_active = TRUE
   AND r.is_deleted = FALSE
   AND p.is_active = TRUE
@@ -169,25 +174,26 @@ WHERE rs.is_active = TRUE
 
     @Query(
         """
-    SELECT sd.name                               AS departmentName,
-           sd.id                                 AS departmentId,
-       COUNT(*) FILTER (WHERE rs.status = 1) AS registerServiceWaiting,
-       COUNT(*)                              AS totalRegisterService
-FROM hms.register_service rs
-         LEFT JOIN system.sys_department sd ON rs.dept_service = sd.id
-         LEFT JOIN hms.register r ON rs.register_id = r.id
-where rs.is_active = TRUE
-  AND rs.is_deleted = FALSE
-  AND r.register_date::date = CURRENT_DATE
-  AND (coalesce(:#{#request.siteId}, null) IS NULL OR rs.site_id = :#{#request.siteId})
-  AND (coalesce(:#{#request.serviceGroupId}, null) IS NULL OR rs.service_group_id = :#{#request.serviceGroupId})
-  AND (coalesce(:#{#request.areaId}, null) IS NULL OR rs.area_id = :#{#request.areaId})
-GROUP BY departmentName, departmentId
+        SELECT sd.name                               AS departmentName,
+               sd.id                                 AS departmentId,
+           COUNT(*) FILTER (WHERE rs.status = :status) AS registerServiceWaiting,
+           COUNT(*)                              AS totalRegisterService
+        FROM hms.register_service rs
+                 LEFT JOIN system.sys_department sd ON rs.dept_service = sd.id
+                 LEFT JOIN hms.register r ON rs.register_id = r.id
+        where rs.is_active = TRUE
+          AND rs.is_deleted = FALSE
+          AND r.register_date::date = CURRENT_DATE
+          AND (coalesce(:#{#request.siteId}, null) IS NULL OR rs.site_id = :#{#request.siteId})
+          AND (coalesce(:#{#request.serviceGroupId}, null) IS NULL OR rs.service_group_id = :#{#request.serviceGroupId})
+          AND (coalesce(:#{#request.areaId}, null) IS NULL OR rs.area_id = :#{#request.areaId})
+        GROUP BY departmentName, departmentId
     """, nativeQuery = true
     )
     fun statisticsRegisterService(
         request: RegisterServiceCoordinationRequest,
         pageable: Pageable,
+        status: Int = RegisterServiceStatus.PENDING_EXECUTION.ordinal,
     ): List<RegisterServiceStatistics>
 
     @Modifying
@@ -232,6 +238,7 @@ GROUP BY departmentName, departmentId
     ): Page<PrescribedServiceReceptionResponse>
 
     fun findAllByRegisterOrderId(registerOrderId: UUID): List<RegisterServiceEntity>
+    fun findAllByRegisterOrderIdAndIsDeletedFalseAndIsActiveTrue(registerOrderId: UUID): List<RegisterServiceEntity>
 
     @Query(
         value = """
@@ -320,7 +327,7 @@ ORDER BY rs.created_at DESC
 
     """, nativeQuery = true
     )
-    fun findAllRSFunctionalTest(
+    fun findAllRSParaclinicalTest(
         serviceTypeCode: String?,
         request: RegisterServiceFunctionalTestRequest,
         pageable: Pageable,
@@ -371,7 +378,10 @@ ORDER BY rs.created_at DESC
        rs.dept_service          AS departmentId,
        p.date_of_birth          AS dateOfBirth,
        rs.created_at            AS orderAt,
-       e.full_name              AS userOrder
+       e.full_name              AS userOrder,
+       s.service_group_id       AS serviceGroupId,
+       rs.register_order_id     AS registerOrderId,
+       rs.service_id            AS serviceId
 FROM hms.register_service rs
          LEFT JOIN hms.register r
                    ON r.id = rs.register_id

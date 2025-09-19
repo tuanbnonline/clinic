@@ -47,7 +47,7 @@ class ServiceResultHeader(
 
     var note: String? = null,
 
-    var deptOrder: UUID? = null,
+    var deptService: UUID? = null,
 
     var reportedBy: UUID? = null,
 

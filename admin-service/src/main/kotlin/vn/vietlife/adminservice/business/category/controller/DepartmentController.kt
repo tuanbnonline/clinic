@@ -43,4 +43,7 @@ internal class DepartmentController(
     @GetMapping("/search")
     fun searchDepartment(search: SearchDepartmentRequest, pageable: Pageable) =
         BaseResponse(departmentService.search(search, pageable))
+
+    @GetMapping("/find-clinical-and-diagnostic-dept")
+    fun findClinicalAndDiagnosticDept() = BaseResponse(departmentService.findClinicalAndDiagnosticDept())
 }

@@ -21,6 +21,8 @@ class ServiceResultHeader(
 
     var serviceGroupId: UUID? = null,
 
+    var registerServiceId: UUID? = null,
+
     var registerOrderId: UUID? = null,
 
     var registerServiceId: UUID? = null,

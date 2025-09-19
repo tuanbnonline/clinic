@@ -19,6 +19,12 @@ interface FileClient {
     @GetMapping("/api/v1/file")
     fun getFileByPath(@RequestParam path: String): ByteArray?
 
+    @GetMapping("/api/v1/file/by-object-id-and-object-type")
+    fun getByObjectIdAndObjectType(
+        @RequestParam objectId: UUID,
+        @RequestParam objectType: ObjectType,
+    ): FeignResponse<List<AttachmentFeignResponse>>
+
     @PostMapping("/api/v1/file")
     fun uploadFile(@RequestParam channel: String, @RequestPart file: MultipartFile): ObjectFileResponse
 
@@ -76,7 +82,7 @@ interface FileClient {
     fun deleteByObjectIdAndObjectType(
         @RequestParam objectId: UUID,
         @RequestParam objectType: ObjectType,
-    ): FeignResponse<AttachmentFeignResponse>
+    ): FeignResponse<Unit>
 
 
 }

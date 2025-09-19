@@ -16,7 +16,7 @@ import vn.vietlife.business.lis.test_result.au400.AU400
 import vn.vietlife.business.lis.test_result.celldyn3200.CellDyn3200
 import vn.vietlife.business.lis.test_result.clinitek_status.ClinitekStatus
 import vn.vietlife.business.system.ref_range.ServiceParameterRequest
-import vn.vietlife.business.system.ref_range.ServiceRefRangeRequest
+import vn.vietlife.business.system.ref_range.RefRangeServiceParameterRequest
 import vn.vietlife.business.system.ref_range.ServiceRefRangeService
 import vn.vietlife.business.system.service_lab_analyzer.ServiceLabAnalyzerRepository
 import vn.vietlife.utils.exception.NotFoundException
@@ -89,7 +89,7 @@ class TestResultService(
             labAnalyzerId, testResultMap.keys
         )
 
-        val serviceRefRangeParam = ServiceRefRangeRequest().apply {
+        val serviceRefRangeParam = RefRangeServiceParameterRequest().apply {
             this.age = age
             this.sex = sex
             this.serviceParameters = serviceLabAnalyzers.map {
@@ -101,7 +101,7 @@ class TestResultService(
             }
         }
 
-        val referenceRanges = serviceRefRangeService.getReferenceRangeAndAbnormalFlag(serviceRefRangeParam)
+        val referenceRanges = serviceRefRangeService.getRefRangeServiceParameter(serviceRefRangeParam)
 
         val specimen = specimenRepository.findBySid(sid).orElseThrow {
             NotFoundException("specimen.notFound", "specimen.notFound")
@@ -119,7 +119,7 @@ class TestResultService(
                 orderId = specimen.orderId
                 serviceId = refRange.serviceId
                 parameterId = refRange.parameterId
-                typeData = refRange.typeDate
+                typeData = refRange.typeData
                 resultValue = refRange.value
                 unit = refRange.unit
                 referenceRange = refRange.referenceRange

@@ -67,8 +67,6 @@ interface LabSpecimenRepository : JpaRepository<Specimen, UUID> {
     )
     fun searchWaitingTest(searchModel: WaitingTestSearch, pageable: Pageable): Page<WaitingTestSearchResponse>
 
-//    AND (:#{#searchModel.deptServices.isEmpty()} = TRUE OR hro.dept_service IN :#{#searchModel.deptServices})
-
     @Query(
         """
         SELECT 
@@ -114,6 +112,7 @@ interface LabSpecimenRepository : JpaRepository<Specimen, UUID> {
             hp.full_name AS patientName,
             hro.register_order_number AS registerOrderNumber
         FROM hms.specimen clsp
+        LEFT JOIN hms.service_result_header hsrh ON hsrh.register_order_id=clsp.register_order_id AND hsrh.is_deleted = FALSE AND hsrh.is_active = TRUE
         LEFT JOIN hms.register_order hro ON hro.id=clsp.register_order_id AND hro.is_deleted = FALSE AND hro.is_active = TRUE
         LEFT JOIN system.sys_service_group ssg ON ssg.id=hro.service_group_id AND ssg.is_deleted = FALSE AND ssg.is_active = TRUE
         LEFT JOIN hms.patient hp ON hp.id=hro.patient_id AND hp.is_deleted = FALSE AND hp.is_active = TRUE
@@ -125,7 +124,7 @@ interface LabSpecimenRepository : JpaRepository<Specimen, UUID> {
             
             AND (coalesce(:#{#searchModel.toCollectedDate},null) is null or DATE(clsp.collected_at) <= :#{#searchModel.toCollectedDate} )
             AND (coalesce(:#{#searchModel.fromCollectedDate},null) is null or DATE(clsp.collected_at) >= :#{#searchModel.fromCollectedDate} )
-            AND clsp.status = 'COLLECTED'
+            AND (coalesce(:#{#searchModel.resultHeaderStatus},null) is null or hsrh.status =CAST(:#{#searchModel.resultHeaderStatus} AS hms.cls_service_result_header_status)  )
             AND clsp.is_deleted = FALSE AND clsp.is_active = TRUE
     """, nativeQuery = true
     )

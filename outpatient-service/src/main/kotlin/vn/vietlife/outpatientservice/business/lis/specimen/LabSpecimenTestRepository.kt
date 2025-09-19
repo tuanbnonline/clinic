@@ -13,15 +13,24 @@ import java.util.*
 
 @Repository
 interface LabSpecimenTestRepository : JpaRepository<SpecimenTest, UUID> {
-
-
     fun findAllBySid(sid: String): List<SpecimenTest>
 
+    @Query(
+        """
+            FROM SpecimenTest st 
+            WHERE st.sid=:sid
+            AND COALESCE(CAST(st.serviceId AS string),'')|| COALESCE(CAST(st.parameterId AS string),'') IN :serviceIdParameterIdList
+        """
+    )
+    fun findAllBySidAndConcatServiceIdAndParameterIdIn(
+        sid: String,
+        serviceIdParameterIdList: List<String>
+    ): List<SpecimenTest>
 }
 
 @Component
 class LabSpecimenTestJDBCTemplate(val namedParameterJdbcTemplate: NamedParameterJdbcTemplate) {
-    val SQLfindAllByRegisterOrderId=
+    val SQLfindAllByRegisterOrderId =
         """
             SELECT 
                  hst.id AS testId,
@@ -50,8 +59,9 @@ class LabSpecimenTestJDBCTemplate(val namedParameterJdbcTemplate: NamedParameter
             LEFT JOIN system.sys_machine sla ON sla.id=hcp.lab_analyzer_id AND sla.is_deleted = FALSE AND sla.is_active = TRUE
             WHERE hcp.register_order_id=:registerOrderId
     """
-    fun findAllByRegisterOrderId(registerOrderId: UUID): List<ServiceParameterTestResultProjection>{
-       return namedParameterJdbcTemplate.query(
+
+    fun findAllByRegisterOrderId(registerOrderId: UUID): List<ServiceParameterTestResultProjection> {
+        return namedParameterJdbcTemplate.query(
             SQLfindAllByRegisterOrderId,
             MapSqlParameterSource()
                 .addValue("registerOrderId", registerOrderId),

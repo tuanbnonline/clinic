@@ -11,6 +11,7 @@ import vn.vietlife.adminservice.business.category.exception.CategoryDuplicateCod
 import vn.vietlife.adminservice.business.category.repository.DepartmentRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
 import vn.vietlife.utils.RequestUtils
+import vn.vietlife.core.constant.user.DeptType
 import java.util.*
 
 @Service
@@ -40,5 +41,15 @@ class DepartmentService(
             siteId = requestUtils.getSiteId()
         }
         return departmentRepository.search(search, pageable)
+    }
+
+    //Tim kham benh va can lam sang
+    fun findClinicalAndDiagnosticDept(): List<Department>? {
+        return requestUtils.getSiteId()?.let {
+            departmentRepository.searchDepartmentsByTypeCodesAndSiteId(
+                listOf(DeptType.DT01.code, DeptType.DT02.code),
+                it
+            )
+        }
     }
 }

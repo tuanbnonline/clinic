@@ -2,7 +2,6 @@ package vn.vietlife.outpatientservice.business.cls
 
 import org.springframework.stereotype.Service
 import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderStatus
-import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderStatus.entries
 import vn.vietlife.outpatientservice.business.cls.entity.ServiceResultHeader
 import vn.vietlife.outpatientservice.business.lis.hematology_biochemistry_urinalysis.ResultHeaderPatientDTO
 import vn.vietlife.outpatientservice.business.register.service.SeqGenerateTableService
@@ -78,7 +77,12 @@ class ClsServiceResultHeaderService(
         }
     }
 
-    fun findServiceResultHeaderStatus(): Map<String, String> {
-        return ClsServiceResultHeaderStatus.entries.associate { it.name to it.value }
+    fun findHBUServiceResultHeaderStatus(): Map<String, String> {
+        return listOf(
+            ClsServiceResultHeaderStatus.RECEIVED,
+            ClsServiceResultHeaderStatus.PROCESSING,
+            ClsServiceResultHeaderStatus.COMPLETE,
+            ClsServiceResultHeaderStatus.CANCEL
+        ).associate { it.name to it.value }
     }
 }

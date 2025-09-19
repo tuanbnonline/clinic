@@ -70,13 +70,13 @@ class RegisterServiceController(
         return BaseResponse(registerServiceService.updateDeptService(registerService))
     }
 
-    @GetMapping("{serviceTypeCode}/functional-test/search")
-    fun getLstRSFunctionalTest(
+    @GetMapping("{serviceTypeCode}/paraclinical-test/search")
+    fun getLstRSParaclinicalTest(
         @PathVariable serviceTypeCode: String?,
         request: RegisterServiceFunctionalTestRequest,
         pageable: Pageable,
     ): BaseResponse {
-        return BaseResponse(registerServiceService.getLstRSFunctionalTest(serviceTypeCode, request, pageable))
+        return BaseResponse(registerServiceService.getLstRSParaclinicalTest(serviceTypeCode, request, pageable))
     }
 
     @GetMapping("get-price/{registerServiceId}")
@@ -91,4 +91,9 @@ class RegisterServiceController(
 
     @GetMapping("/{id}/details")
     fun getByIdDetails(@PathVariable id: UUID): BaseResponse = BaseResponse(registerServiceService.findByIdDetail(id))
+
+    @GetMapping("by-register-order")
+    fun getByRegisterOrder(registerOrderId: UUID): BaseResponse {
+        return BaseResponse(registerServiceService.findAllByRegisterOrderId(registerOrderId))
+    }
 }

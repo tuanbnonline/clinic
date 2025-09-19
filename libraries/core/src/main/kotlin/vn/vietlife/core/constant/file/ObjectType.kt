@@ -6,5 +6,6 @@ enum class ObjectType(
     EMPLOYEE("employee"),
     SERVICE_PRICE("service_price"),
     SERVICE_RESULT_PROCEDURE("service_result_procedure"),
+    SERVICE_RESULT_HEADER("service_result_header"),
     SURGERY_REPORT("surgery_report"),
 }
