@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestParam
-import vn.vietlife.utils.feign.config.FeignConfig
+
 import vn.vietlife.utils.feign.dto.request.ComboServiceCustomerUpdateUsageCountFeign
 import vn.vietlife.utils.feign.dto.response.ServiceComboFeignResponse
 import vn.vietlife.utils.feign.dto.response.customer.MembershipCardSerialFeignResponse
@@ -22,7 +22,7 @@ import vn.vietlife.utils.payload.FeignResponse
 import vn.vietlife.utils.payload.FeignResponsePage
 import java.util.*
 
-@FeignClient(name = "customer-service", configuration = [FeignConfig::class])
+@FeignClient(name = "customer-service")
 interface CustomerClient {
 
     @PutMapping("/api/v1/voucher-serials/update")

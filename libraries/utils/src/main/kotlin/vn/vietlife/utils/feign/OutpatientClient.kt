@@ -2,8 +2,11 @@ package vn.vietlife.utils.feign
 
 import org.springframework.cloud.openfeign.FeignClient
 import org.springframework.http.ResponseEntity
-import org.springframework.web.bind.annotation.*
-import vn.vietlife.utils.feign.config.FeignConfig
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.PutMapping
+import org.springframework.web.bind.annotation.RequestBody
 import vn.vietlife.utils.feign.dto.request.CreatePatientDTO
 import vn.vietlife.utils.feign.dto.request.outpatient.CustomerFeignRequest
 import vn.vietlife.utils.feign.dto.response.ExamResponse
@@ -14,7 +17,7 @@ import vn.vietlife.utils.feign.dto.response.feign.RegisterServiceFeignResponse
 import vn.vietlife.utils.payload.FeignResponse
 import java.util.*
 
-@FeignClient(name = "outpatient-service", configuration = [FeignConfig::class])
+@FeignClient(name = "outpatient-service")
 interface OutpatientClient {
 
     @PostMapping("/api/v1/patients")
