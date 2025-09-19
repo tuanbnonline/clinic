@@ -125,6 +125,7 @@ interface LabSpecimenRepository : JpaRepository<Specimen, UUID> {
             AND (coalesce(:#{#searchModel.toCollectedDate},null) is null or DATE(clsp.collected_at) <= :#{#searchModel.toCollectedDate} )
             AND (coalesce(:#{#searchModel.fromCollectedDate},null) is null or DATE(clsp.collected_at) >= :#{#searchModel.fromCollectedDate} )
             AND (coalesce(:#{#searchModel.resultHeaderStatus},null) is null or hsrh.status =CAST(:#{#searchModel.resultHeaderStatus} AS hms.cls_service_result_header_status)  )
+            AND hro.is_out_service = :#{#searchModel.isOutService}
             AND clsp.is_deleted = FALSE AND clsp.is_active = TRUE
     """, nativeQuery = true
     )

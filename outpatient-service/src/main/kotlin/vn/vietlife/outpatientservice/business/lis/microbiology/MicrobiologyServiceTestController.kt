@@ -2,11 +2,9 @@ package vn.vietlife.outpatientservice.business.lis.microbiology
 
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
-import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.PutMapping
-import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RequestParam
+import org.springframework.web.bind.annotation.RequestPart
 import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.utils.payload.BaseResponse
@@ -32,21 +30,23 @@ class MicrobiologyServiceTestController(//XN Vi Sinh
     }
 
 
-    @PostMapping("/{registerOrderNumber}/file")
-    fun attachFile(
-        @PathVariable registerOrderNumber: String, @RequestParam("file") fileAttach: MultipartFile
-    ): BaseResponse {
-        return BaseResponse(microbiologyServiceTestService.attachFile(registerOrderNumber, fileAttach))
-    }
-
     //Luu tam
     @PutMapping("/{registerOrderNumber}/detail/{serviceId}")
     fun saveTestResult(
         @PathVariable registerOrderNumber: String,
         @PathVariable serviceId: UUID,
-        @RequestBody param: MicrobiologyServiceTestRequest
+        @RequestPart(required = false) resultHeaderAttachFile: List<MultipartFile>?,
+        @RequestPart(required = false) imageAttachFile: List<MultipartFile>?,
+        @RequestPart(required = true) param: MicrobiologyServiceTestRequest
     ): BaseResponse {
-        return BaseResponse(microbiologyServiceTestService.save(registerOrderNumber, serviceId, param))
+        return BaseResponse(
+            microbiologyServiceTestService.save(
+                registerOrderNumber,
+                serviceId, param,
+                resultHeaderAttachFile,
+                imageAttachFile
+            )
+        )
     }
 
     //Xac nhan ket qua

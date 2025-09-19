@@ -5,22 +5,22 @@ import java.util.*
 //EVENT XN
 class LisPrescribedService() : ClsPrescribedService()
 class LisPrescribedServiceEvent(
-    val prescribedServices: List<LisPrescribedService>
+    val prescribedServices: List<ClsPrescribedService>
 )
 
 class HBUPrescribedService(val registerOrderId: UUID, val resultHeaderId: UUID, val sid: String)
 class HBUPrescribedServiceEvent(
-    val prescribedServices: List<HBUPrescribedService>
+    val prescribedServices: List<ClsPrescribedService>
 )
 
 class CytologyPrescribedService(val resultHeaderId: UUID, val serviceId: UUID)
 class CytologyPrescribedServiceEvent(
-    val prescribedServices: List<CytologyPrescribedService>
+    val prescribedServices: List<ClsPrescribedService>
 )
 
 class PathologyPrescribedService(val resultHeaderId: UUID, val serviceId: UUID)
 class PathologyPrescribedServiceEvent(
-    val prescribedServices: List<PathologyPrescribedService>
+    val prescribedServices: List<ClsPrescribedService>
 )
 
 class MicrobiologyPrescribedService(
@@ -30,6 +30,6 @@ class MicrobiologyPrescribedService(
 )
 
 class MicrobiologyPrescribedServiceEvent(
-    val prescribedServices: List<MicrobiologyPrescribedService>
+    val prescribedServices: List<ClsPrescribedService>
 )
 

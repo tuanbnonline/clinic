@@ -10,12 +10,14 @@ import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.core.constant.ServiceGroupCode
 import vn.vietlife.outpatientservice.business.cls.ClsServiceResultHeaderService
 import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderStatus
+import vn.vietlife.outpatientservice.business.cls.entity.ServiceResultHeader
 import vn.vietlife.outpatientservice.business.event.CytologyPrescribedServiceEvent
 import vn.vietlife.outpatientservice.business.event.RegisterOrderExecutedEvent
 import vn.vietlife.outpatientservice.business.event.RegisterServiceExecutedEvent
 import vn.vietlife.outpatientservice.business.lis.entity.CytologyServiceTestResult
 import vn.vietlife.outpatientservice.business.lis.entity.ServiceResultTestStatus
 import vn.vietlife.outpatientservice.business.lis.specimen.LabSpecimenService
+import vn.vietlife.outpatientservice.business.radiology.entity.RadiologyServiceResult
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.NotFoundException
 import vn.vietlife.utils.exception.OperationException
@@ -36,14 +38,33 @@ class CytologyServiceTestResultService(
 ) {
     @EventListener
     fun onCytologyServicePrescribedEvent(event: CytologyPrescribedServiceEvent) {
-        event.prescribedServices.map {
-            modelMapper.map(it, CytologyServiceTestResult::class.java).apply {
-                status = ServiceResultTestStatus.DRAFT
+        val prescribedServices = event.prescribedServices
+        val prescribedServiceGroupMap = prescribedServices.groupBy { it.registerOrderId!! }
+
+        //Luu y bao gom ca xet nghiem gui ngoai
+        val serviceResultHeaders = prescribedServiceGroupMap.map { (registerOrderId, group) ->
+            val prescribedService = group.first()
+            ServiceResultHeader().apply {
+                this@apply.registerOrderId = registerOrderId
+                serviceGroupId = prescribedService.serviceGroupId
+                registerOrderNumber = prescribedService.registerOrderNumber
+                deptService = prescribedService.deptOrder
+                status = ClsServiceResultHeaderStatus.DRAFT
             }
-        }.also {
-            cytologyServiceTestResultRepository.saveAll(it)
+        }.let {
+            clsServiceResultHeaderService.saveAll(it)
         }
 
+        val serviceResultHeaderMap = serviceResultHeaders.associate { it.registerOrderId!! to it.id }
+
+        prescribedServices.map {
+            modelMapper.map(it, CytologyServiceTestResult::class.java).apply {
+                resultHeaderId = serviceResultHeaderMap[it.registerOrderId]
+                status = ServiceResultTestStatus.DRAFT
+            }
+        }.let {
+            cytologyServiceTestResultRepository.saveAll(it)
+        }
     }
 
     fun validationByRegisterOrderNumber(registerOrderNumber: String) {
@@ -85,11 +106,11 @@ class CytologyServiceTestResultService(
             registerOrderNumber
         )
 
-
         val dto = modelMapper.map(serviceResultHeader, CytologyTestResultResponse::class.java)
+
         val specimen = lisSpecimenService.findByRegisterOrderId(serviceResultHeader.registerOrderId!!)
         dto.sid = specimen?.sid
-        modelMapper.map(specimen, dto)
+        dto.collectedAt = specimen?.collectedAt
         val serviceTestResult =
             cytologyServiceTestResultRepository.findByResultHeaderIdAndServiceId(serviceResultHeader.id!!, serviceId)
                 .orElseThrow {

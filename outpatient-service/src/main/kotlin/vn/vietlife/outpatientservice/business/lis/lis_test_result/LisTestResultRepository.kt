@@ -177,7 +177,7 @@ interface LisTestResultRepository : JpaRepository<ServiceResultHeader, UUID> {
     @Query(
         """
         SELECT
-            hrs.register_order_number AS registerOrderNumber,
+            hro.register_order_number AS registerOrderNumber,
             hp.code AS pid,
             hp.full_name AS patientName,
             ss.id AS serviceId,
@@ -185,17 +185,23 @@ interface LisTestResultRepository : JpaRepository<ServiceResultHeader, UUID> {
             ssg.id AS serviceGroupId,
             ssg.code AS serviceGroupCode
         FROM hms.service_result_header hcsrh
-        LEFT JOIN hms.register_service hrs ON hrs.register_order_id=hcsrh.register_order_id AND hrs.is_deleted = FALSE AND hrs.is_active = TRUE
-        LEFT JOIN hms.patient hp ON hp.id=hrs.patient_id AND hp.is_deleted = FALSE AND hp.is_active = TRUE
+        LEFT JOIN hms.register_order hro ON hro.id=hcsrh.register_order_id AND hro.is_deleted = FALSE AND hro.is_active = TRUE
+        LEFT JOIN hms.register_service hrs ON hrs.register_order_id=hro.id AND hrs.is_deleted = FALSE AND hrs.is_active = TRUE
+        LEFT JOIN hms.patient hp ON hp.id=hro.patient_id AND hp.is_deleted = FALSE AND hp.is_active = TRUE
         LEFT JOIN system.sys_service ss ON ss.id=hrs.service_id AND ss.is_deleted = FALSE AND ss.is_active = TRUE
         LEFT JOIN system.sys_service_group ssg ON ssg.id=ss.service_group_id AND ssg.is_deleted = FALSE AND ssg.is_active = TRUE
         WHERE 
             (coalesce(:#{#searchModel.registerCode},null) is null or lower(hrs.reg_num) like concat('%',lower(:#{#searchModel.registerCode}),'%') )
             AND (coalesce(:#{#searchModel.registerOrderNumber},null) is null or lower(hcsrh.register_order_number) like concat('%',lower(:#{#searchModel.registerOrderNumber}),'%') )
             AND (:#{#searchModel.serviceGroupCode.isEmpty()} OR ssg.code IN :#{#searchModel.serviceGroupCode} )
-            AND hcsrh.status=CAST(:resultHeaderStatus AS hms.cls_service_result_header_status)
+            AND (coalesce(:#{#searchModel.resultHeaderStatus},null) is null or hcsrh.status =CAST(:#{#searchModel.resultHeaderStatus} AS hms.cls_service_result_header_status)  )
+            AND hro.is_out_service = :#{#searchModel.isOutService}
             AND hcsrh.is_deleted = FALSE AND hcsrh.is_active = TRUE
     """, nativeQuery = true
     )
-    fun searchServiceResult( resultHeaderStatus: String,searchModel: OtherTestResultSearch, pageable: Pageable): Page<OtherResultSearchResponse>
+    fun searchServiceResult(
+        resultHeaderStatus: String,
+        searchModel: OtherTestResultSearch,
+        pageable: Pageable
+    ): Page<OtherResultSearchResponse>
 }

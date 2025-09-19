@@ -1,5 +1,6 @@
 package vn.vietlife.outpatientservice.business.lis.pathology
 
+import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderStatus
 import java.time.LocalDateTime
 import java.util.UUID
 
@@ -30,7 +31,7 @@ class LisPathologyServiceTestResultResponse(
     var note: String? = null,
     var conclusion: String? = null,
     var description: String? = null,
-    var status: String? = null,
+    var status: ClsServiceResultHeaderStatus? = null,
     var collectedAt: LocalDateTime? = null,
     var signedAt: LocalDateTime? = null,
 

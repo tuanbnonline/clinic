@@ -21,6 +21,6 @@ class CultivationServiceTestResultDetail(
     var cultivationId: UUID? = null,
     var organismId: UUID? = null,
     var quantity: Long? = null,
-    var identificationMethod: Long? = null,
+    var identificationMethod: UUID? = null,
     var note: String? = null,
 ) : SoftDeletableEntity()

@@ -1,5 +1,6 @@
 package vn.vietlife.outpatientservice.business.lis.cytology
 
+import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderStatus
 import java.time.LocalDateTime
 import java.util.UUID
 
@@ -11,7 +12,6 @@ class CytologyTestResultRequest(
     var note: String? = null,
     var conclusion: String? = null,
     var description: String? = null,
-    var status: String? = null,
     var collectedAt: LocalDateTime? = null,
     var signedAt: LocalDateTime? = null,
 
@@ -57,7 +57,7 @@ class CytologyTestResultResponse(
     var note: String? = null,
     var conclusion: String? = null,
     var description: String? = null,
-    var status: String? = null,
+    var status: ClsServiceResultHeaderStatus? = null,
     var collectedAt: LocalDateTime? = null,
     var signedAt: LocalDateTime? = null,
 

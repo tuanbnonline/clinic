@@ -8,8 +8,10 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.core.constant.ServiceGroupCode
+import vn.vietlife.core.constant.file.ObjectType
 import vn.vietlife.outpatientservice.business.cls.ClsServiceResultHeaderService
 import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderStatus
+import vn.vietlife.outpatientservice.business.cls.entity.ServiceResultHeader
 import vn.vietlife.outpatientservice.business.event.MicrobiologyPrescribedServiceEvent
 import vn.vietlife.outpatientservice.business.event.RegisterOrderExecutedEvent
 import vn.vietlife.outpatientservice.business.event.RegisterServiceExecutedEvent
@@ -20,12 +22,14 @@ import vn.vietlife.outpatientservice.business.lis.entity.microbiology.Antibiogra
 import vn.vietlife.outpatientservice.business.lis.entity.microbiology.CultivationServiceTestResult
 import vn.vietlife.outpatientservice.business.lis.entity.microbiology.CultivationServiceTestResultDetail
 import vn.vietlife.outpatientservice.business.lis.entity.microbiology.MicroObservationServiceTestResult
+import vn.vietlife.outpatientservice.business.lis.hematology_biochemistry_urinalysis.HBUTestResultAttachmentResponse
 import vn.vietlife.outpatientservice.business.register.service.RegisterOrderService
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.NotFoundException
 import vn.vietlife.utils.exception.OperationException
 import vn.vietlife.utils.exception.ValidationException
 import vn.vietlife.utils.feign.AdminClient
+import vn.vietlife.utils.feign.FileClient
 import java.time.LocalDateTime
 import java.util.*
 
@@ -43,38 +47,51 @@ class MicrobiologyServiceTestService(
     val modelMapper: ModelMapper,
     val cultivationServiceTestResultDetailRepository: CultivationServiceTestResultDetailRepository,
     val requestUtils: RequestUtils,
+    val fileClient: FileClient,
 ) {
 
 
     @EventListener
     fun onMicrobiologyPrescribedServiceEvent(event: MicrobiologyPrescribedServiceEvent) {
+
         val prescribedServices = event.prescribedServices
-        prescribedServices.filter { it.serviceGroupCode == ServiceGroupCode.XNVS.code }
-            .map {
+        val prescribedServiceGroupMap = prescribedServices.groupBy { it.registerOrderId!! }
+
+        //Luu y bao gom ca xet nghiem gui ngoai
+        val serviceResultHeaders = prescribedServiceGroupMap.map { (registerOrderId, group) ->
+            val prescribedService = group.first()
+            ServiceResultHeader().apply {
+                this@apply.registerOrderId = registerOrderId
+                serviceGroupId = prescribedService.serviceGroupId
+                registerOrderNumber = prescribedService.registerOrderNumber
+                deptService = prescribedService.deptOrder
+                status = ClsServiceResultHeaderStatus.DRAFT
+            }
+        }.let {
+            clsServiceResultHeaderService.saveAll(it)
+        }
+        val serviceResultHeaderMap = serviceResultHeaders.associate { it.registerOrderId!! to it.id }
+        prescribedServices.forEach {
+            val resultHeaderId = serviceResultHeaderMap[it.registerOrderId]
+            val microObservation =
                 modelMapper.map(it, MicroObservationServiceTestResult::class.java).apply {
+                    this.resultHeaderId = resultHeaderId
                     status = ServiceResultTestStatus.DRAFT
                 }
-            }.also {
-                microObservationServiceTestResultRepository.saveAll(it)
-            }
+            microObservationServiceTestResultRepository.save(microObservation)
 
-        prescribedServices.filter { it.serviceGroupCode == ServiceGroupCode.XNVS.code }
-            .map {
-                modelMapper.map(it, CultivationServiceTestResult::class.java).apply {
-                    status = ServiceResultTestStatus.DRAFT
-                }
-            }.also {
-                cultivationServiceTestResultRepository.saveAll(it)
+            val cultivation = modelMapper.map(it, CultivationServiceTestResult::class.java).apply {
+                this.resultHeaderId = resultHeaderId
+                status = ServiceResultTestStatus.DRAFT
             }
+            cultivationServiceTestResultRepository.save(cultivation)
 
-        prescribedServices.filter { it.serviceGroupCode == ServiceGroupCode.XNVS.code }
-            .map {
-                modelMapper.map(it, AntibiogramServiceTestResult::class.java).apply {
-                    status = ServiceResultTestStatus.DRAFT
-                }
-            }.also {
-                antibiogramServiceTestResultRepository.saveAll(it)
+            val antibiogram = modelMapper.map(it, AntibiogramServiceTestResult::class.java).apply {
+                this.resultHeaderId = resultHeaderId
+                status = ServiceResultTestStatus.DRAFT
             }
+            antibiogramServiceTestResultRepository.save(antibiogram)
+        }
     }
 
     fun validationByRegisterOrderNumber(registerOrderNumber: String) {
@@ -115,9 +132,31 @@ class MicrobiologyServiceTestService(
         //ANTIBIOGRAM,CULTIVATION,MICRO_OBSERVATION
         val dto = modelMapper.map(serviceResultHeader, MicrobiologyServiceTestResultResponse::class.java)
 
+        dto.attachments =
+            fileClient.getByObjectIdAndObjectType(serviceResultHeader.id!!, ObjectType.SERVICE_RESULT_HEADER).run {
+                data?.map {
+                    MicrobiologyAttachmentResponse().apply {
+                        fileName = it.fileName
+                        fileUrl =
+                            "http://localhost:8888/file-service/api/v1/public/file/download/path/${it.storagePath}"
+                    }
+                } ?: emptyList()
+            }
+
+        dto.imageAttachments =
+            fileClient.getByObjectIdAndObjectType(serviceResultHeader.id!!, ObjectType.MICROBIOLOGY).run {
+                data?.map {
+                    MicrobiologyAttachmentResponse().apply {
+                        fileName = it.fileName
+                        fileUrl =
+                            "http://localhost:8888/file-service/api/v1/public/file/download/path/${it.storagePath}"
+                    }
+                } ?: emptyList()
+            }
+
         val specimen = lisSpecimenService.findByRegisterOrderId(serviceResultHeader.registerOrderId!!)
-        dto.sid = specimen?.sid
-        modelMapper.map(specimen, dto)
+        dto.sid = specimen.sid
+        dto.collectedAt = specimen.collectedAt
 
         microObservationServiceTestResultRepository.findByResultHeaderIdAndServiceId(
             serviceResultHeader.id!!, serviceId
@@ -145,24 +184,42 @@ class MicrobiologyServiceTestService(
                 antibiogramServiceTestResultDetailRepository.findAllByAntibiogramId(antibiogram.id!!)
                     .map { detail ->
                         modelMapper.map(detail, AntibiogramDetail::class.java).apply {
-                            testDetailId = detail.id
+                            id = detail.id
                         }
                     }
         }
 
-
-        val registerOrder = registerOrderService.findByRegisterOrderNumber(registerOrderNumber).status
-        dto.status = registerOrder?.name
         return dto
     }
 
     @Transactional
     fun save(
-        registerOrderNumber: String, serviceId: UUID, param: MicrobiologyServiceTestRequest
+        registerOrderNumber: String,
+        serviceId: UUID,
+        param: MicrobiologyServiceTestRequest,
+        resultHeaderAttachFile: List<MultipartFile>?,
+        imageAttachFile: List<MultipartFile>?
     ): MicrobiologyServiceTestResultResponse {
         validationByRegisterOrderNumber(registerOrderNumber)
         validationByServiceId(serviceId)
+
         val serviceResultHeader = clsServiceResultHeaderService.findFirstByRegisterOrderNumber(registerOrderNumber)
+        if (resultHeaderAttachFile != null && resultHeaderAttachFile.isNotEmpty()) {
+            fileClient.uploadLocalMultipleFiles(
+                resultHeaderAttachFile,
+                serviceResultHeader.id!!,
+                ObjectType.SERVICE_RESULT_HEADER
+            )
+        }
+
+        if (imageAttachFile != null && imageAttachFile.isNotEmpty()) {
+            fileClient.uploadLocalMultipleFiles(
+                imageAttachFile,
+                serviceResultHeader.id!!,
+                ObjectType.MICROBIOLOGY
+            )
+        }
+
         modelMapper.map(param, serviceResultHeader)
 
         microObservationServiceTestResultRepository.findByResultHeaderIdAndServiceId(
@@ -211,10 +268,6 @@ class MicrobiologyServiceTestService(
         return findDetailByRegisterOrderNumber(registerOrderNumber, serviceId)
     }
 
-    @Transactional
-    fun attachFile(registerOrderNumber: String, fileAttach: MultipartFile): String {
-        return "http://localhost:8080/${registerOrderNumber}.doc"
-    }
 
     @Transactional
     fun confirmResult(registerOrderNumber: String, serviceId: UUID): MicrobiologyServiceTestResultResponse {

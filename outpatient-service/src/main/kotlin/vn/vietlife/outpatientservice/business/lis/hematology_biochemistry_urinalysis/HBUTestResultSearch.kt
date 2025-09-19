@@ -11,6 +11,7 @@ data class HBUTestResultSearch(
     var fromCollectedDate: LocalDate? = null,
     var toCollectedDate: LocalDate? = null,
     var resultHeaderStatus: String? = null,
+    var isOutService: Boolean = false,
 //    var fromDateOrder: LocalDate? = null,
 //    var toDateOrder: LocalDate? = null,
 //    var serviceGroupId: UUID? = null,

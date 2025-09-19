@@ -1,8 +1,11 @@
 package vn.vietlife.outpatientservice.business.lis.specimen
 
+import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.outpatientservice.business.lis.entity.Specimen
+import vn.vietlife.outpatientservice.business.lis.hematology_biochemistry_urinalysis.HBUTestResultSearch
+import vn.vietlife.outpatientservice.business.lis.hematology_biochemistry_urinalysis.TestResultSearchResponse
 import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.SpecimenReceptionResponse
 import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.WaitingTestSearch
 import vn.vietlife.outpatientservice.business.register.exception.SpecimenNotFoundException
@@ -42,9 +45,12 @@ class LabSpecimenService(
 
     fun findSpecimenReception(sid: String) = specimenRepository.findSpecimenReception(sid)
 
-    fun findByRegisterOrderId(registerOrderId: UUID): Specimen? =
+    fun findByRegisterOrderId(registerOrderId: UUID): Specimen =
         specimenRepository.findByRegisterOrderId(registerOrderId)
             .orElseThrow { NotFoundException("registerOrderId.notFound", "registerOrderId not found") }
+
+    fun searchTestResult(searchModel: HBUTestResultSearch, pageable: Pageable) =
+        specimenRepository.searchTestResult(searchModel, pageable)
 
 
 }

@@ -85,4 +85,13 @@ class ClsServiceResultHeaderService(
             ClsServiceResultHeaderStatus.CANCEL
         ).associate { it.name to it.value }
     }
+
+    fun findOtherServiceResultHeaderStatus(): Map<String, String> {
+        return listOf(
+            ClsServiceResultHeaderStatus.RECEIVED,
+            ClsServiceResultHeaderStatus.PROCESSING,
+            ClsServiceResultHeaderStatus.COMPLETE,
+            ClsServiceResultHeaderStatus.CANCEL
+        ).associate { it.name to it.value }
+    }
 }

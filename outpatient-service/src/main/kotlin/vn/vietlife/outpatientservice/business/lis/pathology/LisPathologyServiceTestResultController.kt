@@ -15,7 +15,7 @@ import java.util.*
 @RestController
 @RequestMapping("/api/v1/lis-test-result/pathology")
 class LisPathologyServiceTestResultController(//XN Giai Phau Benh
-    val lisPathologyServiceTestResultService: LisPathologyServiceTestResultService
+    val pathologyServiceTestResultService: PathologyServiceTestResultService
 ) {
 
     @GetMapping("/{registerOrderNumber}/detail/{serviceId}")
@@ -24,7 +24,7 @@ class LisPathologyServiceTestResultController(//XN Giai Phau Benh
         @PathVariable serviceId: UUID,
     ): BaseResponse {
         return BaseResponse(
-            lisPathologyServiceTestResultService.findDetailByRegisterOrderNumberAndServiceId(
+            pathologyServiceTestResultService.findDetailByRegisterOrderNumberAndServiceId(
                 registerOrderNumber, serviceId
             )
         )
@@ -37,7 +37,7 @@ class LisPathologyServiceTestResultController(//XN Giai Phau Benh
         @PathVariable serviceId: UUID,
         @RequestParam("file") fileAttach: MultipartFile
     ): BaseResponse {
-        return BaseResponse(lisPathologyServiceTestResultService.attachFile(registerOrderNumber, fileAttach))
+        return BaseResponse(pathologyServiceTestResultService.attachFile(registerOrderNumber, fileAttach))
     }
 
     //Luu tam
@@ -47,7 +47,7 @@ class LisPathologyServiceTestResultController(//XN Giai Phau Benh
         @PathVariable serviceId: UUID,
         @RequestBody param: LisPathologyServiceTestResultRequest
     ): BaseResponse {
-        return BaseResponse(lisPathologyServiceTestResultService.save(registerOrderNumber, serviceId, param))
+        return BaseResponse(pathologyServiceTestResultService.save(registerOrderNumber, serviceId, param))
     }
 
     //Xac nhan ket qua
@@ -56,7 +56,7 @@ class LisPathologyServiceTestResultController(//XN Giai Phau Benh
         @PathVariable registerOrderNumber: String,
         @PathVariable serviceId: UUID
     ): BaseResponse {
-        return BaseResponse(lisPathologyServiceTestResultService.confirmResult(registerOrderNumber, serviceId))
+        return BaseResponse(pathologyServiceTestResultService.confirmResult(registerOrderNumber, serviceId))
     }
 
     //tra ket qua
@@ -64,6 +64,6 @@ class LisPathologyServiceTestResultController(//XN Giai Phau Benh
     fun deliveryResult(
         @PathVariable registerOrderNumber: String,
     ): BaseResponse {
-        return BaseResponse(lisPathologyServiceTestResultService.deliveryResult(registerOrderNumber))
+        return BaseResponse(pathologyServiceTestResultService.deliveryResult(registerOrderNumber))
     }
 }

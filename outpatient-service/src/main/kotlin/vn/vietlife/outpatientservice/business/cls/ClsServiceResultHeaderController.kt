@@ -9,8 +9,10 @@ import vn.vietlife.utils.payload.BaseResponse
 @RequestMapping("/api/v1/cls-service-result-header")
 class ClsServiceResultHeaderController(val clsServiceResultHeaderService: ClsServiceResultHeaderService) {
     @GetMapping("/hbu/status")
-    fun findClsServiceResultHeaderStatus(): BaseResponse {
-        return BaseResponse(clsServiceResultHeaderService.findHBUServiceResultHeaderStatus())
-    }
+    fun findHBUServiceResultHeaderStatus() =
+        BaseResponse(clsServiceResultHeaderService.findHBUServiceResultHeaderStatus())
 
+    @GetMapping("/other/status")
+    fun findOtherServiceResultHeaderStatus() =
+        BaseResponse(clsServiceResultHeaderService.findOtherServiceResultHeaderStatus())
 }
