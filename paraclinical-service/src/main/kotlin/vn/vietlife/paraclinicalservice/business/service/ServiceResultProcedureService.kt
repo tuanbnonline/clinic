@@ -1,5 +1,6 @@
 package vn.vietlife.paraclinicalservice.business.service
 
+import jakarta.transaction.Transactional
 import org.springframework.stereotype.Service
 import vn.vietlife.core.constant.file.ObjectType
 import vn.vietlife.paraclinicalservice.business.dto.request.SurgeryProcedureResultRequest
@@ -7,6 +8,8 @@ import vn.vietlife.paraclinicalservice.business.dto.response.SurgeryProcedureRes
 import vn.vietlife.paraclinicalservice.business.entity.ServiceResultHeader
 import vn.vietlife.paraclinicalservice.business.entity.ServiceResultProcedure
 import vn.vietlife.paraclinicalservice.business.exception.ServiceResultHeaderException
+import vn.vietlife.paraclinicalservice.business.exception.ServiceResultProcedureException
+import vn.vietlife.paraclinicalservice.business.exception.ServiceResultProcedureNotFoundException
 import vn.vietlife.paraclinicalservice.business.repository.ServiceResultProcedureRepository
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.feign.FileClient
@@ -14,6 +17,7 @@ import java.time.LocalDateTime
 import java.util.*
 
 @Service
+@Transactional
 class ServiceResultProcedureService(
     private val serviceResultHeaderService: ServiceResultHeaderService,
     private val serviceResultProcedureRepository: ServiceResultProcedureRepository,
@@ -21,14 +25,45 @@ class ServiceResultProcedureService(
     private val requestUtils: RequestUtils,
     private val fileClient: FileClient,
 ) {
-    fun getByIdDetail(id: UUID): SurgeryProcedureResultResponse {
-        val rs = SurgeryProcedureResultResponse()
-        return rs
+
+    fun getById(id: UUID): ServiceResultProcedure {
+        return serviceResultProcedureRepository.findById(id)
+            .orElseThrow { ServiceResultProcedureException("notFound", "Can not find service result procedure") }
+    }
+
+    fun getByResultHeader(id: UUID): ServiceResultProcedure {
+        return serviceResultProcedureRepository.findById(id)
+            .orElseThrow { ServiceResultProcedureException("notFound", "Can not find service result procedure") }
+    }
+
+    fun getByRegisterServiceId(registerServiceId: UUID): ServiceResultProcedure? {
+        return serviceResultProcedureRepository.findByRegisterServiceId(registerServiceId)
+    }
+
+    fun getByRegisterServiceIdDetail(registerServiceId: UUID): SurgeryProcedureResultResponse? {
+        val general = serviceResultProcedureRepository.findByRegisterServiceIdDetail(registerServiceId)
+        val users =
+            general?.let { serviceResultProcUserService.findByServiceResultProcUserId(it.getId()) }
+                ?: mutableListOf()
+        return SurgeryProcedureResultResponse(
+            general = general,
+            users = users
+        )
+    }
+
+    fun getByResultHeaderIdDetail(resultHeaderId: UUID): ServiceResultProcedure {
+        return serviceResultProcedureRepository.findFirstByResultHeaderId(resultHeaderId)
+            ?: throw ServiceResultProcedureNotFoundException("notFound", "Không tìm thấy kết quả thủ thuật")
     }
 
     fun createSurgeryProcedureResult(request: SurgeryProcedureResultRequest): ServiceResultHeader {
+
         return if (request.general != null) {
             val general = request.general!!
+            if (getByRegisterServiceId(general.registerServiceId) != null) throw ServiceResultHeaderException(
+                "existed",
+                "Đã có thông tin chung không thể tiếp tục lưu"
+            )
             //Save result header
             val resultHeader = serviceResultHeaderService.createServiceResultHeader(
                 request.toServiceResultHeader().apply {
@@ -60,11 +95,15 @@ class ServiceResultProcedureService(
             //Xu li file
 
             if (general.reportFile != null) {
-                fileClient.uploadLocalSingleFile(
-                    general.reportFile!!,
-                    serviceResultProcedure.id!!,
-                    ObjectType.SERVICE_RESULT_PROCEDURE
-                )
+                try {
+                    val responseFile = fileClient.uploadLocalSingleFile(
+                        general.reportFile!!,
+                        serviceResultProcedure.id!!,
+                        ObjectType.SERVICE_RESULT_PROCEDURE
+                    )
+                } catch (e: Exception) {
+                    println(e)
+                }
             }
 
             resultHeader

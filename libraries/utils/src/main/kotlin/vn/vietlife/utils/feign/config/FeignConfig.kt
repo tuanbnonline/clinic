@@ -13,6 +13,7 @@ class FeignConfig(
     @Bean
     fun requestInterceptor(): RequestInterceptor {
         return RequestInterceptor { template: RequestTemplate ->
+            template.removeHeader("Content-Length")
             template.headers(requestUtils.getHeaders())
         }
     }

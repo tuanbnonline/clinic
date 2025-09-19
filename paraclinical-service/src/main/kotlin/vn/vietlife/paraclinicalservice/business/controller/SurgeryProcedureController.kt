@@ -1,25 +1,37 @@
 package vn.vietlife.paraclinicalservice.business.controller
 
+import org.springframework.http.MediaType
+import org.springframework.validation.annotation.Validated
 import org.springframework.web.bind.annotation.*
-import vn.vietlife.outpatientservice.constant.ENDPOINT_PREFIX
 import vn.vietlife.paraclinicalservice.business.dto.request.SurgeryProcedureResultRequest
 import vn.vietlife.paraclinicalservice.business.service.ServiceResultProcedureService
+import vn.vietlife.paraclinicalservice.constant.ENDPOINT_PREFIX
 import vn.vietlife.utils.payload.BaseResponse
 import java.util.*
 
 @RestController
-@RequestMapping("${ENDPOINT_PREFIX}/surgery-procedure")
+@RequestMapping("$ENDPOINT_PREFIX/surgery-procedure")
 class SurgeryProcedureController(
     private val serviceResultProcedureService: ServiceResultProcedureService,
 ) {
 
-    @GetMapping("/{id}/details")
+    @GetMapping("/{id}")
     fun getByIdDetail(@PathVariable id: UUID) = BaseResponse(
-        serviceResultProcedureService.getByIdDetail(id)
+        serviceResultProcedureService.getById(id)
     )
 
-    @PostMapping
-    fun createSurgeryProcedureResult(@ModelAttribute request: SurgeryProcedureResultRequest) = BaseResponse(
+    @GetMapping("/by-register-id")
+    fun getByRegisterServiceId(@RequestParam registerServiceId: UUID) = BaseResponse(
+        serviceResultProcedureService.getByRegisterServiceId(registerServiceId)
+    )
+
+    @GetMapping("/details")
+    fun getByRegisterServiceIdDetail(@RequestParam registerServiceId: UUID) = BaseResponse(
+        serviceResultProcedureService.getByRegisterServiceIdDetail(registerServiceId)
+    )
+
+    @PostMapping(consumes = [MediaType.MULTIPART_FORM_DATA_VALUE])
+    fun createSurgeryProcedureResult(@Validated @ModelAttribute request: SurgeryProcedureResultRequest) = BaseResponse(
         serviceResultProcedureService.createSurgeryProcedureResult(request)
     )
 

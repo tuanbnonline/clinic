@@ -10,4 +10,10 @@ interface ServiceResultHeaderRepository : JpaRepository<ServiceResultHeader, UUI
         isDeleted: Boolean = false,
         isActive: Boolean = true,
     ): ServiceResultHeader?
+
+    fun findByRegisterServiceIdAndIsDeletedAndIsActive(
+        id: UUID,
+        isDeleted: Boolean = false,
+        isActive: Boolean = true,
+    ): ServiceResultHeader?
 }

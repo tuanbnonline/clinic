@@ -22,6 +22,5 @@ class ServiceResultProcedure(
     var practiceMethod: UUID? = null,
     var summary: String? = null,
     var resultConclusion: String? = null,
-    var reportFile: String? = null,
 ) : BaseEntity() {
 }
