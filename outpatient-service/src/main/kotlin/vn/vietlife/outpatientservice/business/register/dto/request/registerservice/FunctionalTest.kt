@@ -19,7 +19,8 @@ data class RegisterServiceFunctionalTestRequest(
     var requestType: UUID?,
     var deptService: UUID?,
     var serviceGroupId: UUID?,
-    var feeStatus: FeeStatus = FeeStatus.PAID,
-    var status: RegisterServiceStatus = RegisterServiceStatus.PENDING_EXECUTION,
+//    var feeStatus: FeeStatus = FeeStatus.PAID,
+    var feeStatus: FeeStatus? = null,
+    var status: RegisterServiceStatus?
 ) {
 }

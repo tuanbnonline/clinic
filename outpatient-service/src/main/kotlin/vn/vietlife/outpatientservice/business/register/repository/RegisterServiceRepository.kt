@@ -327,7 +327,7 @@ ORDER BY rs.created_at DESC
 
     """, nativeQuery = true
     )
-    fun findAllRSFunctionalTest(
+    fun findAllRSParaclinicalTest(
         serviceTypeCode: String?,
         request: RegisterServiceFunctionalTestRequest,
         pageable: Pageable,
