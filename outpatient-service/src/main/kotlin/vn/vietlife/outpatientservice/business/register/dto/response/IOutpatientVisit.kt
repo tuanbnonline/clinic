@@ -32,4 +32,5 @@ interface IOutpatientVisit {
     val createdAt: LocalDateTime?
     val registerType: UUID?
     val registerTypeName: String?
+    val priceType: UUID?
 }

@@ -39,18 +39,24 @@ class LisServiceParameterResponse : LisServiceParameterRequest() {
 
 }
 
-class ServiceRefRangeRequest {
+class RefRangeServiceParameterRequest {
     var age: Int? = null
     var sex: String? = null
     var serviceParameters: List<ServiceParameterRequest>? = emptyList()
 }
 
-class ServiceParameterRequest {
+open class ServiceParameterRequest {
+    var serviceId: UUID? = null
+    var parameterId: UUID? = null
+    var value: String? = null
+}
+
+class RefRangeServiceParameterResponse {
     var serviceId: UUID? = null
     var parameterId: UUID? = null
     var value: String? = null
     var unit: String? = null
-    var typeDate: TypeData? = null
-    var referenceRange: String? = null //Cho Response
-    var abnormalFlag: AbnormalFlag? = null //Cho Response
+    var typeData: TypeData? = null
+    var referenceRange: String? = null
+    var abnormalFlag: AbnormalFlag? = null
 }

@@ -5,8 +5,8 @@ import java.time.LocalDateTime
 import java.util.*
 
 class HBUTestParameterRequest(
-    val testIds: List<UUID>,
-    val status: ServiceResultTestStatus
+    val status: ServiceResultTestStatus,
+    var serviceTestResults: List<HBUServiceHBUTestResult>? = null
 )
 
 class HBUTestResultRequest(
@@ -21,24 +21,28 @@ class HBUTestResultRequest(
 )
 
 
-class BHUTestResultResponse(
-    var registerOrderNumber: String? = null,
-    var reportedBy: UUID? = null,
-    var signedBy: UUID? = null,
-    var deptOrder: UUID? = null,
-    var practiceMethod: UUID? = null,
-    var note: String? = null,
-    var description: String? = null,
-    var conclusion: String? = null,
-    var status: String? = null,
-    var collectedAt: LocalDateTime? = null,
-    var signedAt: LocalDateTime? = null,
-    var serviceTestResults: List<HBUServiceHBUTestResult>? = null
-)
+class BHUTestResultResponse {
+    var registerOrderNumber: String? = null
+    var reportedBy: UUID? = null
+    var signedBy: UUID? = null
+    var deptOrder: UUID? = null
+    var practiceMethod: UUID? = null
+    var note: String? = null
+    var description: String? = null
+    var conclusion: String? = null
+    var status: String? = null
+    var collectedAt: LocalDateTime? = null
+    var signedAt: LocalDateTime? = null
+    var attachments: List<HBUTestResultAttachmentResponse> = listOf()
+}
+
+class HBUTestResultAttachmentResponse {
+    var fileName: String? = null
+    var fileUrl: String? = null
+}
 
 open class HBUTestResult(
     var testId: UUID? = null,
-    var sid: String? = null,
     var serviceGroupId: UUID? = null,
     var serviceGroupCode: String? = null,
     var serviceGroupName: String? = null,
@@ -47,14 +51,12 @@ open class HBUTestResult(
     var referenceRange: String? = null,
     var unit: String? = null,
     var status: String? = null,
-    var labAnalyzerId: UUID? = null,
-    var labAnalyzerCode: String? = null,
-    var labAnalyzerName: String? = null,
     var typeData: String? = null,
     var abnormalFlag: String? = null,
 )
 
 class HBUServiceHBUTestResult(
+    var labAnalyzerId: UUID? = null,
     var serviceId: UUID? = null,
     var serviceCode: String? = null,
     var serviceName: String? = null,
@@ -83,7 +85,6 @@ class HBUServiceParameterTestResult(
 
 class ServiceParameterTestResultProjection {
     var testId: UUID? = null
-    var sid: String? = null
     var serviceId: UUID? = null
     var serviceCode: String? = null
     var serviceName: String? = null
@@ -100,8 +101,6 @@ class ServiceParameterTestResultProjection {
     var unit: String? = null
     var status: String? = null
     var labAnalyzerId: UUID? = null
-    var labAnalyzerCode: String? = null
-    var labAnalyzerName: String? = null
     var typeData: String? = null
     var abnormalFlag: String? = null
 }

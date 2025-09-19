@@ -2,11 +2,10 @@ package vn.vietlife.outpatientservice.business.lis.cytology
 
 import org.modelmapper.ModelMapper
 import org.springframework.context.ApplicationEventPublisher
+import org.springframework.context.event.EventListener
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
-import org.springframework.transaction.event.TransactionPhase
-import org.springframework.transaction.event.TransactionalEventListener
 import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.core.constant.ServiceGroupCode
 import vn.vietlife.outpatientservice.business.cls.ClsServiceResultHeaderService
@@ -14,9 +13,9 @@ import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderS
 import vn.vietlife.outpatientservice.business.event.CytologyPrescribedServiceEvent
 import vn.vietlife.outpatientservice.business.event.RegisterOrderExecutedEvent
 import vn.vietlife.outpatientservice.business.event.RegisterServiceExecutedEvent
-import vn.vietlife.outpatientservice.business.lis.specimen.LabSpecimenService
 import vn.vietlife.outpatientservice.business.lis.entity.CytologyServiceTestResult
 import vn.vietlife.outpatientservice.business.lis.entity.ServiceResultTestStatus
+import vn.vietlife.outpatientservice.business.lis.specimen.LabSpecimenService
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.NotFoundException
 import vn.vietlife.utils.exception.OperationException
@@ -35,7 +34,7 @@ class CytologyServiceTestResultService(
     private val requestUtils: RequestUtils,
     private val adminClient: AdminClient
 ) {
-    @TransactionalEventListener(phase = TransactionPhase.BEFORE_COMMIT)
+    @EventListener
     fun onCytologyServicePrescribedEvent(event: CytologyPrescribedServiceEvent) {
         event.prescribedServices.map {
             modelMapper.map(it, CytologyServiceTestResult::class.java).apply {

@@ -18,9 +18,9 @@ class ServiceRefRangerController(
         return BaseResponse(serviceRefRangeService.findAllDisplayNameTypeData())
     }
 
-    @PostMapping("/reference-range")
-    fun findAllReferenceRangeByServiceParameter(@RequestBody param: ServiceRefRangeRequest): Any? {
-        return BaseResponse(serviceRefRangeService.findAllByServiceParameter(param))
+    @PostMapping("/service-parameter")
+    fun getRefRangeServiceParameter(@RequestBody param: RefRangeServiceParameterRequest): Any? {
+        return BaseResponse(serviceRefRangeService.getRefRangeServiceParameter(param))
     }
 
     @PostMapping

@@ -74,11 +74,10 @@ class RegisterService(
         //Nếu thanh toán sau: tạo exam trạng thái chờ khám
         //Nếu không thanh toán sau: chưa tạo exam, thu phí xong mới tạo exam
         if (dto.registerServiceInfo?.serviceId != null) {
-            val registerService =
-                registerServiceService.editOrSaveRegisterPrescribedService(dto, patient, registerEntity)
-            if (dto.registerInfo?.noFees == true) {
-                examService.saveExam(dto, patient, registerEntity, registerService)
-            }
+//            if (dto.registerInfo?.noFees == true) {
+               val exam = examService.saveExam(dto, patient, registerEntity, dto.registerServiceInfo!!)
+//            }
+            registerServiceService.editOrSaveRegisterPrescribedService(dto, patient, registerEntity, exam)
         }
         //Save register
         saveRegisterPolicy(
@@ -152,9 +151,9 @@ class RegisterService(
 
         //Sửa exam thì mới được sửa
         if (checkCanUpdateRegisterService(registerEntity) && dto.registerServiceInfo?.serviceId != null) {
+            val exam = examService.saveExam(dto, patient, registerEntity, dto.registerServiceInfo!!)
             val registerService =
-                registerServiceService.editOrSaveRegisterPrescribedService(dto, patient, registerEntity)
-            examService.saveExam(dto, patient, registerEntity, registerService)
+                registerServiceService.editOrSaveRegisterPrescribedService(dto, patient, registerEntity, exam)
         }
 
         //Luu chuong trinh khuyen mai, voucher,the,...
