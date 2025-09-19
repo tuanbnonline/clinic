@@ -9,4 +9,6 @@ data class SearchEmployeeRequestDTO(
     var id: UUID? = null,
     var userId: UUID? = null,
     var hasUserId: Boolean? = null,
+    var siteId: UUID? = null,
+    var departmentId: UUID? = null,
 )

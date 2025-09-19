@@ -51,6 +51,8 @@ interface EmployeeRepository : ICategoryHasCodeRepository<Employee> {
         and (coalesce(:#{#search.id},null) is null or e.id = :#{#search.id})
         and (coalesce(:#{#search.userId},null) is null or u.id = :#{#search.userId})
         and (coalesce(:#{#search.hasUserId},null) is null or u.id is not null = :#{#search.hasUserId})
+        and (coalesce(:#{#search.siteId},null) is null or e.site_id = :#{#search.siteId})
+        and (coalesce(:#{#search.departmentId},null) is null or e.department_id = :#{#search.departmentId})
         and e.is_deleted = false
     """, nativeQuery = true
     )

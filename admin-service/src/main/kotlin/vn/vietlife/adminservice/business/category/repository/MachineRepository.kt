@@ -6,8 +6,10 @@ import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.request.MachineSearchModel
+import vn.vietlife.adminservice.business.category.dto.response.MachineRes
 import vn.vietlife.adminservice.business.category.dto.response.SiteDTO
 import vn.vietlife.adminservice.business.category.entity.Machine
+import java.util.*
 
 
 @Repository
@@ -48,4 +50,19 @@ interface MachineRepository : ICategoryHasCodeRepository<Machine> {
     """
     )
     fun search(searchModel: MachineSearchModel, pageable: Pageable): Page<Machine>
+
+    @Query(
+        """
+        SELECT  sm.id     AS machineId,
+                sm.code   AS code,
+                sm.name   AS name
+FROM system.sys_machine sm
+         INNER JOIN system.cls_service_machine csm ON sm.group_id = csm.machine_group_id
+WHERE sm.is_deleted = FALSE
+  AND sm.is_active = TRUE
+  AND csm.service_id = :serviceId
+  AND csm.service_group_id = :serviceGroupId
+    """, nativeQuery = true
+    )
+    fun findAllByServiceIdAndServiceGroupId(serviceId: UUID, serviceGroupId: UUID): List<MachineRes>
 }

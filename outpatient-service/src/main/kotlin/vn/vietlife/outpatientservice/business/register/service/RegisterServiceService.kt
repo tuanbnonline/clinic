@@ -23,9 +23,11 @@ import vn.vietlife.outpatientservice.business.register.dto.request.RegisterReque
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceCoordinationRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceDeptRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceFunctionalTestRequest
+import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.SearchRegisterServiceRequest
 import vn.vietlife.outpatientservice.business.register.dto.response.PatientWaitingServiceProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.RegisterServiceCoordination
 import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.RegisterServiceFunctionalTestResponse
+import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.RegisterServiceProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.RegisterServiceStatistics
 import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
@@ -66,8 +68,7 @@ class RegisterServiceService(
 
     @EventListener
     fun onRegisterServiceExecutedEvent(event: RegisterServiceExecutedEvent) {
-        val registerServices =
-            registerServiceRepository.findAllByRegisterOrderIdAndIsDeletedFalseAndIsActiveTrue(event.registerOrderId)
+        val registerServices = registerServiceRepository.findAllByRegisterOrderId(event.registerOrderId)
         registerServices.forEach {
             it.status = RegisterServiceStatus.EXECUTED
         }
@@ -529,6 +530,14 @@ class RegisterServiceService(
 
     fun findInforRegisterServiceById(registerServiceId: UUID?): RegisterServiceCoordination {
         return registerServiceRepository.findInforRegisterServiceById(registerServiceId)
+    }
+
+    fun search(search: SearchRegisterServiceRequest, pageable: Pageable): Page<RegisterServiceProjection> {
+        return registerServiceRepository.search(search, pageable)
+    }
+
+    fun findByIdDetail(id: UUID): RegisterServiceProjection {
+        return registerServiceRepository.findByIdDetail(id)
     }
 
     fun getByRegisterOrder(registerOrderId: UUID): List<RegisterServiceEntity> {
