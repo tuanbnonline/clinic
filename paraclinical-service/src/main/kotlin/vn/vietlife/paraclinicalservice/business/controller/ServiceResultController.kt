@@ -16,17 +16,17 @@ class ServiceResultController(
     val serviceResultService: ServiceResultService,
 ) {
 
-    @PostMapping("{serviceTypeCode}/{registerServiceId}", consumes = [MediaType.MULTIPART_FORM_DATA_VALUE])
-    fun saveServiceResult(
+    @PostMapping("{serviceTypeCode}/{registerServiceId}")
+    fun save(
         @PathVariable serviceTypeCode: String,
         @PathVariable registerServiceId: UUID,
+        @RequestPart(value = "attachFile", required = false) attachFile: List<MultipartFile>?,
         @ModelAttribute metadata: ServiceResultRequest?
-
     ): BaseResponse {
+//        val param = metadata?.let { objectMapper.readValue(metadata, ServiceResultRequest::class.java) }
         return BaseResponse(
             serviceResultService.save(
-                serviceTypeCode,
-                registerServiceId, metadata
+                serviceTypeCode, registerServiceId, metadata, attachFile
             )
         )
     }

@@ -12,7 +12,6 @@ import vn.vietlife.adminservice.business.category.repository.DepartmentRepositor
 import vn.vietlife.adminservice.business.category.service.ACategoryService
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.core.constant.user.DeptType
-import vn.vietlife.utils.RequestUtils
 import java.util.*
 
 @Service

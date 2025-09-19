@@ -18,7 +18,8 @@ class ServiceResultService(
     fun save(
         serviceTypeCode: String,
         registerServiceId: UUID,
-        param: ServiceResultRequest?
+        param: ServiceResultRequest?,
+        attachFiles: List<MultipartFile>?
     ): ServiceResultResponse {
         try {
             val serviceResultRes = ServiceResultResponse()
