@@ -54,20 +54,20 @@ interface FileClient {
 
     @PostMapping("/api/v1/file/local/multi-upload", consumes = [MediaType.MULTIPART_FORM_DATA_VALUE])
     fun uploadLocalMultipleFiles(
-        @RequestPart("files") files: List<MultipartFile>,
+        @RequestPart files: List<MultipartFile>,
         @RequestParam objectId: UUID,
         @RequestParam objectType: ObjectType,
     ): FeignResponse<List<AttachmentFeignResponse>>
 
     // ========== Edit ==========
-    @PutMapping("/api/v1/file/local/upload")
+    @PutMapping("/api/v1/file/local/upload", consumes = [MediaType.MULTIPART_FORM_DATA_VALUE])
     fun editSingleFile(
         @RequestPart("file") file: MultipartFile,
         @RequestParam objectId: UUID,
         @RequestParam objectType: ObjectType,
     ): FeignResponse<AttachmentFeignResponse>
 
-    @PutMapping("/api/v1/file/local/multi-upload")
+    @PutMapping("/api/v1/file/local/multi-upload", consumes = [MediaType.MULTIPART_FORM_DATA_VALUE])
     fun editMultipleFiles(
         @RequestPart("files") files: List<MultipartFile>,
         @RequestParam objectId: UUID,

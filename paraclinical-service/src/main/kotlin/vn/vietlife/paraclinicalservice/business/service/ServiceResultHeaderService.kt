@@ -22,6 +22,11 @@ class ServiceResultHeaderService(
             ?: throw ServiceResultHeaderNotFoundException("notFound", "Không tìm thấy kết quả")
     }
 
+    fun getByRegisterServiceId(registerServiceId: UUID): ServiceResultHeader {
+        return serviceResultHeaderRepository.findByRegisterServiceIdAndIsDeletedAndIsActive(registerServiceId)
+            ?: throw ServiceResultHeaderNotFoundException("notFound", "Không tìm thấy kết quả")
+    }
+
     fun save(entity: ServiceResultHeader): ServiceResultHeader {
         return serviceResultHeaderRepository.save(entity)
     }

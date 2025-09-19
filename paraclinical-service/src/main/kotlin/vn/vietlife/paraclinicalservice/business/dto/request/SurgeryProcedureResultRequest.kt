@@ -14,11 +14,14 @@ data class SurgeryProcedureResultRequest(
     fun toServiceResultHeader(): ServiceResultHeader {
         return ServiceResultHeader(
             id = this.general?.serviceResultHeaderId,
+            registerServiceId = this.general?.registerServiceId,
             deptOrder = this.general?.deptOrderId,
             reportedBy = this.general?.reportedById,
             reportedAt = this.general?.reportedTime,
             signedBy = this.general?.signedById,
             signedAt = this.general?.signedTime,
+            practiceMethod = this.general?.practiceMethodId
+
         )
     }
 }

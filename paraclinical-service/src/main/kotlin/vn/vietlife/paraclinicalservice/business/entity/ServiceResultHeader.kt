@@ -1,13 +1,6 @@
 package vn.vietlife.paraclinicalservice.business.entity
 
-import jakarta.persistence.Column
-import jakarta.persistence.Entity
-import jakarta.persistence.EnumType
-import jakarta.persistence.Enumerated
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
+import jakarta.persistence.*
 import org.hibernate.annotations.SQLRestriction
 import org.hibernate.annotations.Type
 import vn.vietlife.core.config.enum.PostgreSQLEnumType
@@ -31,6 +24,8 @@ class ServiceResultHeader(
     var registerServiceId: UUID? = null,
 
     var registerOrderId: UUID? = null,
+
+    var registerServiceId: UUID? = null,
 
     var registerOrderNumber: String? = null,
 
@@ -59,7 +54,7 @@ class ServiceResultHeader(
 
     var signedAt: LocalDateTime? = null,
     var isActive: Boolean? = true,
-    var isDeleted: Boolean? = false
+    var isDeleted: Boolean? = false,
 ) : BaseEntity() {
 
 }

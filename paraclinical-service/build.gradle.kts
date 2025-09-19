@@ -25,28 +25,23 @@ extra["springCloudVersion"] = "2024.0.1"
 
 dependencies {
     implementation(project(":libraries:utils"))
-//    implementation(project(":libraries:word-util"))
     implementation(project(":libraries:core"))
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("org.springframework.boot:spring-boot-starter-web")
     implementation("com.fasterxml.jackson.module:jackson-module-kotlin")
     implementation("org.jetbrains.kotlin:kotlin-reflect")
-    implementation("org.modelmapper:modelmapper:3.2.2")
     implementation("org.springframework.cloud:spring-cloud-starter-openfeign")
+    implementation("io.hypersistence:hypersistence-utils-hibernate-63:3.9.9")
     implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.9")
-
-    runtimeOnly("org.postgresql:postgresql")
-    implementation("org.springframework.cloud:spring-cloud-starter-gateway-mvc")
+    runtimeOnly("org.jetbrains.kotlinx:kotlinx-datetime:0.6.2")
+    implementation("com.fasterxml.jackson.datatype:jackson-datatype-jsr310")
     implementation("org.springframework.cloud:spring-cloud-starter-netflix-eureka-client")
+    implementation("org.springframework.boot:spring-boot-starter-validation")
+    runtimeOnly("org.postgresql:postgresql")
+    implementation("org.modelmapper:modelmapper:3.2.2")
     testImplementation("org.springframework.boot:spring-boot-starter-test")
     testImplementation("org.jetbrains.kotlin:kotlin-test-junit5")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
-    implementation("pro.verron.office-stamper:engine:2.5.0")
-    implementation("org.docx4j:docx4j-core:11.5.3")
-    implementation("org.docx4j:docx4j-JAXB-ReferenceImpl:11.5.3")
-    implementation("org.jetbrains.kotlin:kotlin-reflect:1.9.0")
-    implementation("org.apache.poi:poi:5.2.3")
-    implementation("org.apache.poi:poi-ooxml:5.2.3")
 
 }
 
