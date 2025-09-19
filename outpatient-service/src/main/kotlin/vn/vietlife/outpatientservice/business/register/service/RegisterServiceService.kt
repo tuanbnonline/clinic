@@ -84,6 +84,7 @@ class RegisterServiceService(
 
 
     fun validateByServiceIdIn(serviceIds: List<UUID>): List<ServiceFeignResponse> {
+        if (serviceIds.isEmpty()) return emptyList()
         val services = adminClient.getAllServiceDetailByIdIn(serviceIds).run {
             if (status == HttpStatus.OK.value()) this.data!! else throw RegisterServiceOperationException(
                 code = "notFound",
@@ -96,6 +97,7 @@ class RegisterServiceService(
     }
 
     fun validateByServiceGroupIdIn(serviceGroupIds: List<UUID>): List<ServiceGroupFeignResponse> {
+        if (serviceGroupIds.isEmpty()) return emptyList()
         val serviceGroups = adminClient.searchServiceGroup(serviceGroupIds).run {
             if (status == HttpStatus.OK.value()) this.data.content else throw ValidationException(
                 "serviceGroup.notFound",
@@ -340,9 +342,6 @@ class RegisterServiceService(
         registerId: UUID, examId: UUID?, prescribedServices: List<RegisterServiceEntity>,
     ): List<RegisterServiceEntity> {
 
-
-        if (prescribedServices.isEmpty()) return emptyList()
-
         // VALIDATE registerId, serviceIds, serviceGroupIds EXISTS
         val register = registerRepository.findById(registerId)
             .orElseThrow { NotFoundException("notFound", "RegisterNotFoundException") }
@@ -490,39 +489,6 @@ class RegisterServiceService(
 
         registerServices = registerServiceRepository.saveAll(registerServices)
 
-
-//        Push Event các service XN, CDHA, TDCN, PTTT xử lý tiếp nghiệp vụ
-
-//        val serviceGroupTypeMap = serviceGroups.associate { it.id to it.typeCode }
-//        //CLS -> XN
-//        registerServices.filter {
-//            serviceGroupTypeMap[it.serviceGroupId] == ServiceType.XN.code
-//        }.map { registerService ->
-//            modelMapper.map(registerService, LisPrescribedService::class.java).apply {
-//                serviceGroupCode = serviceGroupCodeMap[registerService.serviceGroupId]
-//                testParameter = serviceMap[registerService.serviceId]?.testParameter!!
-//                serviceCode = serviceMap[registerService.serviceId]?.code
-//            }
-//        }.takeIf {
-//            it.isNotEmpty()
-//        }?.let {
-//            eventPublisher.publishEvent(LisPrescribedServiceEvent(it))
-//        }
-//
-//        //CLS -> Radiology (Chuan Doan Hinh ANH)
-//        registerServices.filter {
-//            serviceGroupTypeMap[it.serviceGroupId] == ServiceType.CDHA.code
-//        }.map { registerService ->
-//            modelMapper.map(registerService, ClsPrescribedService::class.java).apply {
-//                serviceGroupCode = serviceGroupCodeMap[registerService.serviceGroupId]
-//                testParameter = serviceMap[registerService.serviceId]?.testParameter!!
-//                registerServiceId = registerService.id
-//            }
-//        }.takeIf {
-//            it.isNotEmpty()
-//        }?.let {
-//            eventPublisher.publishEvent(RadiologyPrescribedServiceEvent(it))
-//        }
         eventPublisher.publishEvent(ClsServicePaymentCompletedEvent(registerServices.mapNotNull { it.id }))
         return registerServices
     }

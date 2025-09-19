@@ -8,6 +8,10 @@ class LisPrescribedServiceEvent(
     val prescribedServices: List<LisPrescribedService>
 )
 
+class HBUPrescribedService(val registerOrderId: UUID, val resultHeaderId: UUID, val sid: String)
+class HBUPrescribedServiceEvent(
+    val prescribedServices: List<HBUPrescribedService>
+)
 
 class CytologyPrescribedService(val resultHeaderId: UUID, val serviceId: UUID)
 class CytologyPrescribedServiceEvent(

@@ -4,5 +4,6 @@ enum class ObjectType(
     val tableName: String,
 ) {
     EMPLOYEE("employee"),
-    SERVICE_PRICE("service_price")
+    SERVICE_PRICE("service_price"),
+    SERVICE_RESULT_HEADER("service_result_header")
 }
