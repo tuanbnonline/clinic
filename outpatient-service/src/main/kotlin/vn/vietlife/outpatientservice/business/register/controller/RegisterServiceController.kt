@@ -1,7 +1,14 @@
 package vn.vietlife.outpatientservice.business.register.controller
 
 import org.springframework.data.domain.Pageable
-import org.springframework.web.bind.annotation.*
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.PutMapping
+import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RequestParam
+import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.outpatientservice.business.register.dto.request.PrescribedService
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceCoordinationRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceDeptRequest
@@ -94,6 +101,6 @@ class RegisterServiceController(
 
     @GetMapping("by-register-order")
     fun getByRegisterOrder(registerOrderId: UUID): BaseResponse {
-        return BaseResponse(registerServiceService.findAllByRegisterOrderId(registerOrderId))
+        return BaseResponse(registerServiceService.getByRegisterOrder(registerOrderId))
     }
 }

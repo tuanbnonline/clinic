@@ -540,7 +540,5 @@ class RegisterServiceService(
         return registerServiceRepository.findByIdDetail(id)
     }
 
-    fun getByRegisterOrder(registerOrderId: UUID): List<RegisterServiceEntity> {
-        return registerServiceRepository.findAllByRegisterOrderIdAndIsDeletedFalseAndIsActiveTrue(registerOrderId)
-    }
+    fun getByRegisterOrder(registerOrderId: UUID) = registerServiceRepository.findByRegisterOrder(registerOrderId)
 }

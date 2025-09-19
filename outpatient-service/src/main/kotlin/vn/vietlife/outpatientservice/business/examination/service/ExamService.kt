@@ -102,7 +102,6 @@ class ExamService(
                 patientId = patient.id
                 serviceId = registerServiceInfo.serviceId
                 deptId = registerServiceInfo.deptService
-//                doctorId = requestUtils.getUserId()
                 examNumber = register.code + "-" + (countExam + 1)
                 examDocType = ExaminationDocType.PRIMARY
                 examDate = LocalDate.now()

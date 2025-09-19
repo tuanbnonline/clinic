@@ -79,12 +79,16 @@ interface RegisterOrderRepository : JpaRepository<RegisterOrderEntity, UUID> {
         SELECT ro.id                    AS registerOrderId,
                ro.register_order_number AS registerOrderNumber,
                ro.service_group_id      AS serviceGroupId,
+               sg.code                  AS serviceGroupCode,
                sg.name                  AS serviceGroupName,
+               ro.service_type_id       AS serviceTypeId,
+               c.code                   AS serviceTypeCode,
+               c.name                   AS serviceTypeName,               
                ro.status                AS status
         FROM hms.register_order ro
                  JOIN system.sys_category c ON ro.service_type_id = c.id AND c.is_deleted = FALSE AND c.is_active = TRUE
                  JOIN system.sys_group_category gc ON c.group_id = gc.id AND gc.is_deleted = FALSE AND gc.is_active = TRUE
-                 LEFt JOIN system.sys_service_group sg ON ro.service_group_id = sg.id AND sg.is_deleted = FALSE AND sg.is_active = TRUE
+                 LEFT JOIN system.sys_service_group sg ON ro.service_group_id = sg.id AND sg.is_deleted = FALSE AND sg.is_active = TRUE
         WHERE ro.register_id = :registerId
           AND ro.exam_id = :examId
           AND ro.is_deleted = FALSE
