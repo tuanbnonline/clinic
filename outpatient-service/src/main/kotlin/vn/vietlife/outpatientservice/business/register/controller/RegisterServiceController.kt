@@ -1,18 +1,12 @@
 package vn.vietlife.outpatientservice.business.register.controller
 
 import org.springframework.data.domain.Pageable
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.PathVariable
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.PutMapping
-import org.springframework.web.bind.annotation.RequestBody
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RequestParam
-import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.bind.annotation.*
 import vn.vietlife.outpatientservice.business.register.dto.request.PrescribedService
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceCoordinationRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceDeptRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceFunctionalTestRequest
+import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.SearchRegisterServiceRequest
 import vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEntity
 import vn.vietlife.outpatientservice.business.register.service.RegisterServiceService
 import vn.vietlife.utils.RequestUtils
@@ -23,8 +17,13 @@ import java.util.*
 @RequestMapping("/api/v1/register-service")
 class RegisterServiceController(
     private val registerServiceService: RegisterServiceService,
-    private val requestUtils: RequestUtils
+    private val requestUtils: RequestUtils,
 ) {
+
+    @GetMapping("/search")
+    fun search(search: SearchRegisterServiceRequest, pageable: Pageable): BaseResponse {
+        return BaseResponse(registerServiceService.search(search, pageable))
+    }
 
     @GetMapping("/{id}")
     fun findRegisterServiceById(@PathVariable id: UUID): BaseResponse {
@@ -33,7 +32,7 @@ class RegisterServiceController(
 
     @PutMapping("update-list-register-service")
     fun updateLstRegisterService(
-        @RequestBody lstRegisterService: List<RegisterServiceEntity>
+        @RequestBody lstRegisterService: List<RegisterServiceEntity>,
     ): BaseResponse {
         return BaseResponse(registerServiceService.updateLstRegisterService(lstRegisterService))
     }
@@ -50,7 +49,7 @@ class RegisterServiceController(
     @PostMapping("/{registerId}/prescribed")
     fun savePrescribedServices(
         @PathVariable registerId: UUID,
-        @RequestBody prescribedServices: List<PrescribedService>
+        @RequestBody prescribedServices: List<PrescribedService>,
     ) = BaseResponse(registerServiceService.savePrescribedServices(registerId, prescribedServices))
 
     @GetMapping("/coordination")
@@ -60,12 +59,13 @@ class RegisterServiceController(
 
     @GetMapping("/statistics")
     fun statisticsRegisterService(request: RegisterServiceCoordinationRequest, pageable: Pageable): BaseResponse {
+        request.siteId = requestUtils.getSiteId()!!
         return BaseResponse(registerServiceService.statisticsRegisterService(request, pageable))
     }
 
     @PutMapping("/dept-service")
     fun updateDeptService(
-        @RequestBody registerService: RegisterServiceDeptRequest
+        @RequestBody registerService: RegisterServiceDeptRequest,
     ): BaseResponse {
         return BaseResponse(registerServiceService.updateDeptService(registerService))
     }
@@ -74,7 +74,7 @@ class RegisterServiceController(
     fun getLstRSFunctionalTest(
         @PathVariable serviceTypeCode: String?,
         request: RegisterServiceFunctionalTestRequest,
-        pageable: Pageable
+        pageable: Pageable,
     ): BaseResponse {
         return BaseResponse(registerServiceService.getLstRSFunctionalTest(serviceTypeCode, request, pageable))
     }
@@ -88,6 +88,9 @@ class RegisterServiceController(
     fun findInforRegisterServiceById(@PathVariable registerServiceId: UUID): BaseResponse {
         return BaseResponse(registerServiceService.findInforRegisterServiceById(registerServiceId))
     }
+
+    @GetMapping("/{id}/details")
+    fun getByIdDetails(@PathVariable id: UUID): BaseResponse = BaseResponse(registerServiceService.findByIdDetail(id))
 
     @GetMapping("by-register-order")
     fun getByRegisterOrder(registerOrderId: UUID): BaseResponse {

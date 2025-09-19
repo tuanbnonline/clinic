@@ -1,9 +1,99 @@
 package vn.vietlife.paraclinicalservice.business.service
 
 import org.springframework.stereotype.Service
+import vn.vietlife.core.constant.file.ObjectType
+import vn.vietlife.paraclinicalservice.business.dto.request.SurgeryProcedureResultRequest
+import vn.vietlife.paraclinicalservice.business.dto.response.SurgeryProcedureResultResponse
+import vn.vietlife.paraclinicalservice.business.entity.ServiceResultHeader
+import vn.vietlife.paraclinicalservice.business.entity.ServiceResultProcedure
+import vn.vietlife.paraclinicalservice.business.exception.ServiceResultHeaderException
+import vn.vietlife.paraclinicalservice.business.repository.ServiceResultProcedureRepository
+import vn.vietlife.utils.RequestUtils
+import vn.vietlife.utils.feign.FileClient
+import java.time.LocalDateTime
+import java.util.*
 
 @Service
 class ServiceResultProcedureService(
-
+    private val serviceResultHeaderService: ServiceResultHeaderService,
+    private val serviceResultProcedureRepository: ServiceResultProcedureRepository,
+    private val serviceResultProcUserService: ServiceResultProcUserService,
+    private val requestUtils: RequestUtils,
+    private val fileClient: FileClient,
 ) {
+    fun getByIdDetail(id: UUID): SurgeryProcedureResultResponse {
+        val rs = SurgeryProcedureResultResponse()
+        return rs
+    }
+
+    fun createSurgeryProcedureResult(request: SurgeryProcedureResultRequest): ServiceResultHeader {
+        return if (request.general != null) {
+            val general = request.general!!
+            //Save result header
+            val resultHeader = serviceResultHeaderService.createServiceResultHeader(
+                request.toServiceResultHeader().apply {
+                    reportedAt = LocalDateTime.now()
+                }
+            )
+            //save result procedure
+            val serviceResultProcedure = ServiceResultProcedure(
+                resultHeaderId = resultHeader.id,
+                serviceDetailId = general.registerServiceId,
+                startTime = general.startTime,
+                endTime = general.endTime,
+                anesthesiaType = general.anesthesiaTypeId,
+                practiceMethod = general.practiceMethodId,
+                summary = general.summary,
+                resultConclusion = general.resultConclusion,
+            )
+            serviceResultProcedureRepository.save(serviceResultProcedure)
+
+            //save result proc user
+            serviceResultProcUserService.deleteAllByServiceResultProcId(serviceResultProcedure.id!!)
+            serviceResultProcUserService.saveAll(request.users.map {
+                it.toServiceProcUser(
+                    serviceResultProcId = serviceResultProcedure.id!!,
+                    serviceDetailId = general.registerServiceId,
+                    serviceOrderId = general.registerOrderId
+                )
+            })
+            //Xu li file
+
+            if (general.reportFile != null) {
+                fileClient.uploadLocalSingleFile(
+                    general.reportFile!!,
+                    serviceResultProcedure.id!!,
+                    ObjectType.SERVICE_RESULT_PROCEDURE
+                )
+            }
+
+            resultHeader
+        } else {
+            throw ServiceResultHeaderException("generalInfoNull", "Thông tin chung không tồn tại")
+        }
+    }
+
+    fun confirmAndSaveSurgeryProcedureResult(request: SurgeryProcedureResultRequest) {
+        val resultHeader = createSurgeryProcedureResult(request)
+        resultHeader.apply {
+            signedAt = LocalDateTime.now()
+            signedBy = requestUtils.getEmployeeId()
+        }
+        serviceResultHeaderService.save(resultHeader)
+    }
+
+    fun confirmSurgeryProcedureResult(id: UUID, request: SurgeryProcedureResultRequest) {
+        serviceResultHeaderService.getById(id).apply {
+            signedAt = LocalDateTime.now()
+            signedBy = requestUtils.getEmployeeId()
+            serviceResultHeaderService.save(this)
+
+        }
+
+    }
+
+    fun updateSurgeryProcedureResult(id: UUID, request: SurgeryProcedureResultRequest) {
+
+        //Xu li file
+    }
 }

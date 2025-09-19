@@ -1,0 +1,62 @@
+package vn.vietlife.outpatientservice.business.register.dto.response.registerservice
+
+import com.fasterxml.jackson.annotation.JsonInclude
+import java.math.BigDecimal
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.util.*
+
+@JsonInclude(JsonInclude.Include.NON_NULL)
+interface RegisterServiceProjection {
+    fun getId(): UUID?
+    fun getSiteId(): UUID?
+    fun getRegNum(): String?
+    fun getRegisterCode(): String?
+    fun getRegisterDate(): LocalDate?
+
+    fun getPatientId(): UUID?
+    fun getPatientCode(): String?
+    fun getPatientName(): String?
+    fun getPatientAddressId(): UUID?
+    fun getPatientAddressName(): String?
+    fun getRegisterId(): UUID?
+    fun getExamId(): UUID?
+    fun getRegisterOrderNumber(): String?
+    fun getRegisterOrderId(): UUID?
+    fun getOrderType(): Short?
+    fun getServiceTypeId(): UUID?
+    fun getServiceTypeName(): String?
+    fun getServiceGroupId(): UUID?
+    fun getServiceId(): UUID?
+    fun getTypePriceId(): UUID?
+    fun getPriceId(): UUID?
+    fun getPrice(): BigDecimal?
+    fun getQuantity(): Int?
+    fun getCost(): BigDecimal?
+    fun getIsPayBefore(): Boolean?
+    fun getIsCombo(): Boolean?
+    fun getComboId(): UUID?
+    fun getComboPrice(): BigDecimal?
+    fun getIsCancel(): Boolean?
+    fun getIsVnIns(): Boolean?
+    fun getVnInsRate(): Double?
+    fun getVnInsPay(): BigDecimal?
+    fun getPay(): BigDecimal?
+    fun getDeptOrder(): UUID?
+    fun getUserOrder(): UUID?
+    fun getAreaId(): UUID?
+    fun getDeptService(): UUID?
+    fun getUserService(): UUID?
+    fun getFeeId(): UUID?
+
+    fun getStatus(): Short?
+    fun getFeeStatus(): Short?
+    fun getIsActive(): Boolean?
+    fun getIsDeleted(): Boolean?
+
+    fun getGenderName(): String?
+    fun getDateOfBirth(): LocalDate?
+    fun getServiceName(): String?
+    fun getDeptName(): String?
+    fun getCreatedAt(): LocalDateTime?
+}

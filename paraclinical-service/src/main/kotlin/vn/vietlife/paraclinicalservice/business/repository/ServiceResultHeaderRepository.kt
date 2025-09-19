@@ -7,5 +7,9 @@ import java.util.*
 
 @Repository
 interface ServiceResultHeaderRepository : JpaRepository<ServiceResultHeader, UUID> {
-
+    fun findByIdAndIsDeletedAndIsActive(
+        id: UUID,
+        isDeleted: Boolean = false,
+        isActive: Boolean = true,
+    ): ServiceResultHeader?
 }
