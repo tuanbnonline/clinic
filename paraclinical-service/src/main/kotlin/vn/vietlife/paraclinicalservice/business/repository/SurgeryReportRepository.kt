@@ -11,8 +11,8 @@ interface SurgeryReportRepository : JpaRepository<SurgeryReport, UUID> {
         """
         select sr.*
         from hms.surgery_report sr
-        where srp.serviceResultProcedureId = :serviceResultProcedureId
+        where sr.service_result_procedure_id = :serviceResultProcedureId
     """, nativeQuery = true
     )
-    fun findFirstByRegisterServiceId(serviceResultProcedureId: UUID): SurgeryReportResponse
+    fun findFirstByRegisterServiceId(serviceResultProcedureId: UUID): SurgeryReportResponse?
 }

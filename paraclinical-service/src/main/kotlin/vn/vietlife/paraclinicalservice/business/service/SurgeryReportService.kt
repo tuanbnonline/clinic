@@ -36,9 +36,16 @@ class SurgeryReportService(
 
     }
 
+    fun getByRegisterServiceId(registerServiceId: UUID): SurgeryReport {
+        return SurgeryReport()
+    }
+
     fun createSurgeryReport(request: SurgeryReportRequest): SurgeryReport {
-        //Neu co report roi khong duoc tao lai nua
+        //TODO:Neu co report roi khong duoc tao lai nua
+
+
         val resultHeader = surgeryResultHeaderService.getByRegisterServiceId(request.registerServiceId)
+
 
         val surgeryProcedure = surgeryProcedureService.getByResultHeaderIdDetail(resultHeader.id!!)
 
@@ -53,8 +60,10 @@ class SurgeryReportService(
             signedBy = requestUtils.getEmployeeId()
             signedAt = LocalDateTime.now()
             status = request.status
+            anesthesiaMethod = surgeryProcedure.anesthesiaType
+            surgicalMethod = surgeryProcedure.practiceMethod
         }
-        surgeryReportRepository.save(surgeryReport)
+
         //Xu li file
         request.attachments?.let {
             fileClient.uploadLocalMultipleFiles(
@@ -93,7 +102,7 @@ class SurgeryReportService(
         }
     }
 
-    fun getByServiceResultProcedureId(serviceResultProcedureId: UUID): SurgeryReportResponse {
+    fun getByServiceResultProcedureId(serviceResultProcedureId: UUID): SurgeryReportResponse? {
         return surgeryReportRepository.findFirstByRegisterServiceId(serviceResultProcedureId)
     }
 

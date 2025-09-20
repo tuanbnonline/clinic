@@ -8,4 +8,5 @@ data class SearchDepartmentRequest(
     var typeCode: String? = null,
     @JsonIgnore
     var siteId: UUID? = null,
+    var serviceId: UUID? = null,
 )

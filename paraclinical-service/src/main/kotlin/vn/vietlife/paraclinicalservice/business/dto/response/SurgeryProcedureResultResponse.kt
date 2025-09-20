@@ -20,17 +20,21 @@ interface SurgeryProcedureResultGeneral {
     fun getSummary(): String?
 
     fun getPracticeMethodId(): UUID?
+    fun getPracticeMethodName(): String?
     fun getAnesthesiaTypeId(): UUID?
+    fun getAnesthesiaTypeName(): String?
     fun getDeptOrderId(): UUID?
     fun getReportedTime(): LocalDateTime?
 
     //Id nhan vien
     fun getReportedById(): UUID?
+    fun getReportedByName(): String?
     fun getConclusion(): String?
     fun getSignedTime(): LocalDateTime?
 
     //Id nhan vien
     fun getSignedById(): UUID?
+    fun getSignedByName(): String?
 }
 
 interface SurgeryProcedureResultUser {

@@ -59,4 +59,5 @@ interface RegisterServiceProjection {
     fun getServiceName(): String?
     fun getDeptName(): String?
     fun getCreatedAt(): LocalDateTime?
+    fun getTypeProcedureSurgeryName(): String?
 }

@@ -19,10 +19,10 @@ interface SurgeryReportResponse {
     fun getDiagnosisBefore(): String?
     fun getDiagnosisAfter(): String?
     fun getIndicationReason(): String?
-    fun getSurgicalMethod(): Long?
+    fun getSurgicalMethod(): UUID?
     fun getStartTime(): LocalDateTime?
     fun getEndTime(): LocalDateTime?
-    fun getAnesthesiaMethod(): Long?
+    fun getAnesthesiaMethod(): UUID?
     fun getComplication(): String?
     fun getSurgeryBrief(): String?
     fun getResultSummary(): String?
