@@ -236,7 +236,7 @@ interface LisTestResultRepository : JpaRepository<ServiceResultHeader, UUID> {
             AND hcsrh.is_deleted = FALSE AND hcsrh.is_active = TRUE
     """, nativeQuery = true
     )
-    fun searchServiceResult(
+    fun searchOtherServiceResult(
         resultHeaderStatus: String,
         searchModel: OtherTestResultSearch,
         pageable: Pageable

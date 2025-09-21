@@ -1,6 +1,5 @@
 package vn.vietlife.outpatientservice.business.lis.lis_test_result.dto
 
-import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderStatus
 import java.util.*
 
 class OtherTestResultSearch(

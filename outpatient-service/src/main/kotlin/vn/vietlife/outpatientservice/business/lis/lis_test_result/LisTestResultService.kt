@@ -14,7 +14,6 @@ import vn.vietlife.core.constant.ServiceGroupCode
 import vn.vietlife.core.constant.ServiceGroupTypeCode
 import vn.vietlife.outpatientservice.business.cls.ClsServiceResultHeaderService
 import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderStatus
-import vn.vietlife.outpatientservice.business.cls.entity.ServiceResultHeader
 import vn.vietlife.outpatientservice.business.event.*
 import vn.vietlife.outpatientservice.business.lis.specimen.LabSpecimenService
 import vn.vietlife.outpatientservice.business.lis.specimen.LabSpecimenTestRepository
@@ -215,6 +214,26 @@ class LisTestResultService(
             ?.also {
                 eventPublisher.publishEvent(MicrobiologyPrescribedServiceEvent(it))
             }
+
+        //DOUBLE XNDT
+        prescribedServices
+            .filter {
+                it.serviceGroupCode == ServiceGroupCode.XNDT.code
+            }
+            .takeIf { it.isNotEmpty() }
+            ?.also {
+                eventPublisher.publishEvent(DoublePrescribedServiceEvent(it))
+            }
+
+        //TRIPLE XNTT
+        prescribedServices
+            .filter {
+                it.serviceGroupCode == ServiceGroupCode.XNTT.code
+            }
+            .takeIf { it.isNotEmpty() }
+            ?.also {
+                eventPublisher.publishEvent(TriplePrescribedServiceEvent(it))
+            }
     }
 
     fun findAllPrescribedServiceReception(
@@ -246,11 +265,7 @@ class LisTestResultService(
 
 
     fun searchOtherResult(searchModel: OtherTestResultSearch, pageable: Pageable): Page<OtherResultSearchResponse> {
-        if (searchModel.serviceGroupCode?.isEmpty() == true)
-            searchModel.serviceGroupCode = listOf(
-                ServiceGroupCode.XNTBH.code, ServiceGroupCode.XNGPB.code, ServiceGroupCode.XNVS.code
-            )
-        return lisTestResultRepository.searchServiceResult(
+        return lisTestResultRepository.searchOtherServiceResult(
             ClsServiceResultHeaderStatus.RECEIVED.name,
             searchModel,
             pageable
@@ -280,8 +295,6 @@ class LisTestResultService(
             pageable
         )
     }
-
-
 
 
 }
