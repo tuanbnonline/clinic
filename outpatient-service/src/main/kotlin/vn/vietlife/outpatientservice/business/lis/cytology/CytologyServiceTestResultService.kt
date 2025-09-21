@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.core.constant.ServiceGroupCode
+import vn.vietlife.core.constant.file.ObjectType
 import vn.vietlife.outpatientservice.business.cls.ClsServiceResultHeaderService
 import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderStatus
 import vn.vietlife.outpatientservice.business.cls.entity.ServiceResultHeader
@@ -16,13 +17,14 @@ import vn.vietlife.outpatientservice.business.event.RegisterOrderExecutedEvent
 import vn.vietlife.outpatientservice.business.event.RegisterServiceExecutedEvent
 import vn.vietlife.outpatientservice.business.lis.entity.CytologyServiceTestResult
 import vn.vietlife.outpatientservice.business.lis.entity.ServiceResultTestStatus
+import vn.vietlife.outpatientservice.business.lis.microbiology.MicrobiologyAttachmentResponse
 import vn.vietlife.outpatientservice.business.lis.specimen.LabSpecimenService
-import vn.vietlife.outpatientservice.business.radiology.entity.RadiologyServiceResult
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.NotFoundException
 import vn.vietlife.utils.exception.OperationException
 import vn.vietlife.utils.exception.ValidationException
 import vn.vietlife.utils.feign.AdminClient
+import vn.vietlife.utils.feign.FileClient
 import java.time.LocalDateTime
 import java.util.*
 
@@ -34,7 +36,8 @@ class CytologyServiceTestResultService(
     val cytologyServiceTestResultRepository: CytologyServiceTestResultRepository,
     val modelMapper: ModelMapper,
     private val requestUtils: RequestUtils,
-    private val adminClient: AdminClient
+    private val adminClient: AdminClient,
+    private val fileClient: FileClient
 ) {
     @EventListener
     fun onCytologyServicePrescribedEvent(event: CytologyPrescribedServiceEvent) {
@@ -48,7 +51,7 @@ class CytologyServiceTestResultService(
                 this@apply.registerOrderId = registerOrderId
                 serviceGroupId = prescribedService.serviceGroupId
                 registerOrderNumber = prescribedService.registerOrderNumber
-                deptService = prescribedService.deptOrder
+                deptService = prescribedService.deptService
                 status = ClsServiceResultHeaderStatus.DRAFT
             }
         }.let {
@@ -107,10 +110,20 @@ class CytologyServiceTestResultService(
         )
 
         val dto = modelMapper.map(serviceResultHeader, CytologyTestResultResponse::class.java)
+        dto.attachments =
+            fileClient.getByObjectIdAndObjectType(serviceResultHeader.id!!, ObjectType.SERVICE_RESULT_HEADER).run {
+                data?.map {
+                    CytologyAttachmentResponse().apply {
+                        fileName = it.fileName
+                        fileUrl =
+                            "http://localhost:8888/file-service/api/v1/public/file/download/path/${it.storagePath}"
+                    }
+                } ?: emptyList()
+            }
 
         val specimen = lisSpecimenService.findByRegisterOrderId(serviceResultHeader.registerOrderId!!)
-        dto.sid = specimen?.sid
-        dto.collectedAt = specimen?.collectedAt
+        dto.sid = specimen.sid
+        dto.collectedAt = specimen.collectedAt
         val serviceTestResult =
             cytologyServiceTestResultRepository.findByResultHeaderIdAndServiceId(serviceResultHeader.id!!, serviceId)
                 .orElseThrow {
@@ -120,6 +133,8 @@ class CytologyServiceTestResultService(
                     )
                 }
         modelMapper.map(serviceTestResult, dto)
+
+        dto.status = serviceResultHeader.status
         return dto
     }
 
@@ -127,13 +142,22 @@ class CytologyServiceTestResultService(
     fun save(
         registerOrderNumber: String,
         serviceId: UUID,
-        param: CytologyTestResultRequest
+        param: CytologyTestResultRequest,
+        resultHeaderAttachFile: List<MultipartFile>?
     ): CytologyTestResultResponse {
         validationByRegisterOrderNumber(registerOrderNumber)
         validationByServiceId(serviceId)
         val serviceResultHeader = clsServiceResultHeaderService.findFirstByRegisterOrderNumber(
             registerOrderNumber
         )
+
+        if (resultHeaderAttachFile != null && resultHeaderAttachFile.isNotEmpty()) {
+            fileClient.uploadLocalMultipleFiles(
+                resultHeaderAttachFile,
+                serviceResultHeader.id!!,
+                ObjectType.SERVICE_RESULT_HEADER
+            )
+        }
         modelMapper.map(param, serviceResultHeader)
         val cytologyServiceTestResult =
             cytologyServiceTestResultRepository.findByResultHeaderIdAndServiceId(serviceResultHeader.id!!, serviceId)
@@ -148,17 +172,13 @@ class CytologyServiceTestResultService(
     }
 
     @Transactional
-    fun attachFile(registerOrderNumber: String, fileAttach: MultipartFile): String {
-        return "http://localhost:8080/${registerOrderNumber}.doc"
-    }
-
-    @Transactional
-    fun confirmResult(registerOrderNumber: String, serviceId: UUID): CytologyTestResultResponse {
+    fun confirmResult(registerOrderNumber: String, serviceId: UUID) {
         validationByRegisterOrderNumber(registerOrderNumber)
         validationByServiceId(serviceId)
         val serviceResultHeader = clsServiceResultHeaderService.findFirstByRegisterOrderNumber(
             registerOrderNumber
         )
+
         val serviceTestResult = cytologyServiceTestResultRepository.findByResultHeaderIdAndServiceId(
             serviceResultHeader.id!!,
             serviceId
@@ -167,8 +187,6 @@ class CytologyServiceTestResultService(
         }
         serviceTestResult.status = ServiceResultTestStatus.CONFIRM
         serviceResultHeader.status = ClsServiceResultHeaderStatus.CONFIRMED
-
-        return findDetailByRegisterOrderNumber(registerOrderNumber, serviceId)
     }
 
     @Transactional
@@ -183,7 +201,9 @@ class CytologyServiceTestResultService(
             throw OperationException("service.allConfirmed", "All service of register not confirmed")
         }
         serviceResultHeader.status = ClsServiceResultHeaderStatus.COMPLETE
-        serviceResultHeader.signedBy = requestUtils.getUserId()
+        if (serviceResultHeader.deptService == null)
+            serviceResultHeader.deptService = requestUtils.getDepartmentId()
+        serviceResultHeader.signedBy = requestUtils.getEmployeeId()
         serviceResultHeader.signedAt = LocalDateTime.now()
         eventPublisher.publishEvent(RegisterOrderExecutedEvent(serviceResultHeader.registerOrderId!!))
         eventPublisher.publishEvent(RegisterServiceExecutedEvent(serviceResultHeader.registerOrderId!!))

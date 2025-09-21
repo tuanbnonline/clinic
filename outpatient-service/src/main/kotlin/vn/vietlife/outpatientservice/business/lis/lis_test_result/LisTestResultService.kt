@@ -281,47 +281,7 @@ class LisTestResultService(
         )
     }
 
-    fun searchOutService(searchModel: OutServiceSearch, pageable: Pageable): Page<OutServiceSearchResponse> {
-        return lisTestResultRepository.searchOutService(searchModel, pageable)
-    }
 
-    @Transactional
-    fun sendOutService(registerOrderNumber: String, param: SendOutService): SendOutServiceResponse {
-        val serviceResultHeader = clsServiceResultHeaderService.findFirstByRegisterOrderNumber(registerOrderNumber)
-        serviceResultHeader.status = ClsServiceResultHeaderStatus.TAKE_OUT
-        eventPublisher.publishEvent(
-            RegisterOrderSendOutUpdatedEvent(
-                registerOrderNumber,
-                param.deptSentOut!!,
-                param.userSentOut!!
-            )
-        )
-        return modelMapper.map(param, SendOutServiceResponse::class.java).apply {
-            sentOutAt = LocalDateTime.now()
-        }
-    }
 
-    @Transactional
-    fun reportedOutService(registerOrderNumber: String, param: ReportedOutService): ReportedOutServiceResponse {
-        val serviceResultHeader = clsServiceResultHeaderService.findFirstByRegisterOrderNumber(registerOrderNumber)
-        serviceResultHeader.status = ClsServiceResultHeaderStatus.TAKE_IN
-        serviceResultHeader.reportedAt = LocalDateTime.now()
-        return ReportedOutServiceResponse(
-            reportedAt = serviceResultHeader.reportedAt,
-            "http://localhost:8080/sfsf.png",
-            param.note
-        )
-    }
-
-    @Transactional
-    fun deliveryOutService(registerOrderNumber: String): DeliveryOutServiceResponse {
-        val serviceResultHeader = clsServiceResultHeaderService.findFirstByRegisterOrderNumber(registerOrderNumber)
-        serviceResultHeader.status = ClsServiceResultHeaderStatus.TAKE_IN
-        serviceResultHeader.signedBy = requestUtils.getUserId()
-        serviceResultHeader.signedAt = LocalDateTime.now()
-        return DeliveryOutServiceResponse(
-            signedAt = serviceResultHeader.signedAt
-        )
-    }
 
 }

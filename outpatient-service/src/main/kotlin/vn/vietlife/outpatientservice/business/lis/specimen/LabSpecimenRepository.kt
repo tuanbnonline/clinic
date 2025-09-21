@@ -48,8 +48,8 @@ interface LabSpecimenRepository : JpaRepository<Specimen, UUID> {
             AND (coalesce(:#{#searchModel.pid},null) is null or lower(hp.code) like concat('%',lower(:#{#searchModel.pid}),'%') )
             AND (coalesce(:#{#searchModel.patientName},null) is null or lower(hp.full_name) like concat('%',lower(:#{#searchModel.patientName}),'%') )
             
-            AND (coalesce(:#{#searchModel.fromDateOrder},null) is null or clsp.order_at >= :#{#searchModel.fromDateOrder} )
-            AND (coalesce(:#{#searchModel.toDateOrder},null) is null or clsp.order_at <= :#{#searchModel.toDateOrder} )
+            AND (coalesce(:#{#searchModel.fromDateOrder},null) is null or DATE (clsp.order_at) >= :#{#searchModel.fromDateOrder} )
+            AND (coalesce(:#{#searchModel.toDateOrder},null) is null or DATE (clsp.order_at) <= :#{#searchModel.toDateOrder} )
             
             AND (coalesce(:#{#searchModel.serviceGroupId},null) is null or hro.service_group_id = :#{#searchModel.serviceGroupId} )
             AND (:#{#searchModel.deptOrders.isEmpty()} = TRUE OR hro.dept_order IN :#{#searchModel.deptOrders})
@@ -94,7 +94,7 @@ interface LabSpecimenRepository : JpaRepository<Specimen, UUID> {
         LEFT JOIN hms.patient hp ON hp.id=hro.patient_id AND hp.is_deleted = FALSE AND hp.is_active = TRUE
         LEFT JOIN system.sys_department sd_dept_order ON sd_dept_order.id=hro.dept_order AND sd_dept_order.is_deleted = FALSE AND sd_dept_order.is_active = TRUE
         LEFT JOIN system.sys_category scg ON scg.id=hp.gender AND scg.is_deleted = FALSE AND scg.is_active = TRUE
-        LEFT JOIN system.sys_employee se_user_order ON se_user_order.id=clsp.collected_by AND se_user_order.is_deleted = FALSE AND se_user_order.is_active = TRUE
+        LEFT JOIN system.sys_employee se_user_order ON se_user_order.id=hro.user_order AND se_user_order.is_deleted = FALSE AND se_user_order.is_active = TRUE
         LEFT JOIN system.sys_employee se_collected_by ON se_collected_by.id=clsp.collected_by AND se_collected_by.is_deleted = FALSE AND se_collected_by.is_active = TRUE
         WHERE clsp.sid=:sid AND clsp.is_deleted = FALSE AND clsp.is_active = TRUE
     """, nativeQuery = true

@@ -32,11 +32,12 @@ interface LisTestResultRepository : JpaRepository<ServiceResultHeader, UUID> {
                 hcs.order_at AS orderAt,
                 hro.reg_num AS registerCode,
                 hro.register_order_number AS registerOrderNumber,
-                hro.is_out_service AS isOutService,
+                hro.is_out_service AS outService,
                 hcs.sid,
                 hcs.collected_by AS collectedBy,
                 sec.full_name AS collectedName,
                 hcs.collected_at AS collectedAt,
+                csrh.status AS resultHeaderStatus,
                 csrh.signed_at AS signedAt,
                 csrh.signed_by AS signedBy,
                 sesh.full_name AS signedName
@@ -56,9 +57,31 @@ interface LisTestResultRepository : JpaRepository<ServiceResultHeader, UUID> {
                 AND (coalesce(:#{#searchModel.pid},null) is null or lower(hp.code) like concat('%',lower(:#{#searchModel.pid}),'%') )
                 AND (coalesce(:#{#searchModel.patientName},null) is null or lower(hp.full_name) like concat('%',lower(:#{#searchModel.patientName}),'%') )
                 AND (coalesce(:#{#searchModel.orderName},null) is null or lower(se_user_order.full_name) like concat('%',lower(:#{#searchModel.orderName}),'%') )
+                AND (coalesce(:#{#searchModel.resultHeaderStatus},null) is null or csrh.status=CAST(:#{#searchModel.resultHeaderStatus} AS hms.cls_service_result_header_status) )
                 AND csrh.is_deleted = false
                 AND csrh.is_active = true
-            ORDER BY csrh.signed_at DESC
+            GROUP BY 
+                hcs.sid,
+                hro.reg_num,
+                hro.register_order_number,
+                hp.code,
+                hp.full_name,
+                hp.year_of_birth,
+                scgd.name,
+                hro.dept_order,
+                sd_dept_order.name,
+                hro.user_order,
+                se_user_order.full_name,
+                hcs.order_at,
+                hro.is_out_service,
+                hcs.collected_by,
+                sec.full_name,
+                hcs.collected_at,
+                csrh.status,
+                csrh.signed_at,
+                csrh.signed_by,
+                sesh.full_name
+            ORDER BY hro.reg_num ASC
         """, nativeQuery = true
     )
     fun searchTestResultHistory(
@@ -92,7 +115,7 @@ interface LisTestResultRepository : JpaRepository<ServiceResultHeader, UUID> {
              LEFT JOIN system.sys_service_group ssg ON ssg.id=hrs.service_group_id AND ssg.is_deleted=FALSE AND ssg.is_active=TRUE
              LEFT JOIN hms.register_order hro ON hro.id=csrh.register_order_id AND hro.is_deleted=FALSE AND hro.is_active=TRUE
              LEFT JOIN system.sys_department scd_dept_order ON scd_dept_order.id=hro.dept_order AND scd_dept_order.is_deleted=FALSE AND scd_dept_order.is_active=TRUE
-             LEFT JOIN system.sys_department scd_dept_service ON scd_dept_service.id=hrs.dept_service AND scd_dept_service.is_deleted=FALSE AND scd_dept_service.is_active=TRUE
+             LEFT JOIN system.sys_department scd_dept_service ON scd_dept_service.id=csrh.dept_service AND scd_dept_service.is_deleted=FALSE AND scd_dept_service.is_active=TRUE
              LEFT JOIN system.sys_employee seo ON seo.id=hro.user_order AND seo.is_deleted=FALSE AND seo.is_active=TRUE
              LEFT JOIN system.sys_employee sec ON sec.id=hcs.collected_by AND sec.is_deleted=FALSE AND sec.is_active=TRUE
              LEFT JOIN system.sys_employee sesh ON sesh.id=csrh.signed_by AND sesh.is_deleted=FALSE AND sesh.is_active=TRUE
@@ -104,14 +127,14 @@ interface LisTestResultRepository : JpaRepository<ServiceResultHeader, UUID> {
                 AND (coalesce(:#{#searchModel.patientName},null) is null or lower(hp.full_name) like concat('%',lower(:#{#searchModel.patientName}),'%') )
                 AND (coalesce(:#{#searchModel.registerOrderNumber},null) is null or lower(hro.register_order_number) like concat('%',lower(:#{#searchModel.registerOrderNumber}),'%') )
                 
-                AND (coalesce(:#{#searchModel.fromDateOfBirth}, null) IS NULL OR hp.date_of_birth >= TO_DATE(:#{#searchModel.fromDateOfBirth}, 'YYYY-MM-DD'))
-                AND (coalesce(:#{#searchModel.toDateOfBirth}, null) IS NULL OR hp.date_of_birth <= TO_DATE(:#{#searchModel.toDateOfBirth}, 'YYYY-MM-DD'))
+                AND (coalesce(:#{#searchModel.fromDateOfBirth}, null) IS NULL OR hp.date_of_birth >= :#{#searchModel.fromDateOfBirth})
+                AND (coalesce(:#{#searchModel.toDateOfBirth}, null) IS NULL OR hp.date_of_birth <= :#{#searchModel.toDateOfBirth})
                 
-                 AND (coalesce(:#{#searchModel.fromOrderAt}, null) IS NULL OR hro.created_at >= TO_DATE(:#{#searchModel.fromOrderAt}, 'YYYY-MM-DD'))
-                AND (coalesce(:#{#searchModel.fromOrderAt}, null) IS NULL OR hp.created_at <= TO_DATE(:#{#searchModel.toOrderAt}, 'YYYY-MM-DD'))
+                AND (coalesce(:#{#searchModel.fromOrderAt}, null) IS NULL OR hro.created_at >= :#{#searchModel.fromOrderAt})
+                AND (coalesce(:#{#searchModel.toOrderAt}, null) IS NULL OR hro.created_at <= :#{#searchModel.toOrderAt})
                 
                 AND (coalesce(:#{#searchModel.serviceGroupCode},null) is null or lower(ssg.code) like concat('%',lower(:#{#searchModel.serviceGroupCode}),'%') )
-                AND (coalesce(:#{#searchModel.deptOrder},null) is null or hro.dept_order =:#{#searchModel.deptOrder} )
+                AND (:#{#searchModel.deptOrders.isEmpty()} OR hro.dept_order IN :#{#searchModel.deptOrders} )
               
                 AND hrs.is_deleted=FALSE AND hrs.is_active=TRUE AND csrh.status=CAST(:resultHeaderStatus AS hms.cls_service_result_header_status)
             ORDER BY csrh.signed_at DESC
@@ -130,23 +153,34 @@ interface LisTestResultRepository : JpaRepository<ServiceResultHeader, UUID> {
                 hp.full_name AS patientName,
                 hp.date_of_birth AS dateOfBirth,
                 hcs.order_at AS orderAt,
-                scd_hro.id AS deptOrder,
-                scd_hro.name AS deptName,
+                hro.dept_order AS deptOrder,
+                sd_dept_order.name AS deptOrderName,
                 hro.register_order_number AS registerOrderNumber,
                 hcs.sid,
+                csrh.dept_sent_out AS deptSentOut,
+                sd_dept_sent_out.name AS deptSentOutName,
+                csrh.sent_out_by AS sentOutBy,
+                se_sent_out_by.full_name AS userSentOutName,
+                csrh.sent_out_at AS sentOutAt,
+                csrh.reported_at AS reportedAt,
+                csrh.reported_by AS reportedBy,
+                se_report_by.full_name AS reportedName,
                 csrh.signed_at AS signedAt,
                 csrh.signed_by AS signedBy,
-                sesh.name AS signedName,
-                hro.is_out_service AS isOutService
+                se_signed_by.full_name AS signedName
           FROM hms.service_result_header csrh
              LEFT JOIN hms.specimen hcs ON hcs.register_order_id=csrh.register_order_id AND hcs.is_deleted=FALSE AND hcs.is_active=TRUE  
              LEFT JOIN system.sys_service_group ssg ON ssg.id=csrh.service_group_id AND ssg.is_deleted=FALSE AND ssg.is_active=TRUE
              LEFT JOIN hms.register_order hro ON hro.id=csrh.register_order_id AND hro.is_deleted=FALSE AND hro.is_active=TRUE
+             LEFT JOIN hms.register hr ON hr.id=hro.register_id AND hr.is_deleted=FALSE AND hr.is_active=TRUE
              LEFT JOIN system.sys_category scd_csrh ON scd_csrh.id=csrh.dept_order AND scd_csrh.is_deleted=FALSE AND scd_csrh.is_active=TRUE
-             LEFT JOIN system.sys_category scd_hro ON scd_hro.id=hro.dept_order AND scd_hro.is_deleted=FALSE AND scd_hro.is_active=TRUE
-             LEFT JOIN system.sys_employee seo ON seo.id=hro.user_order AND seo.is_deleted=FALSE AND seo.is_active=TRUE
-             LEFT JOIN system.sys_employee sec ON sec.id=hcs.collected_by AND sec.is_deleted=FALSE AND sec.is_active=TRUE
-             LEFT JOIN system.sys_employee sesh ON sesh.id=csrh.signed_by AND sesh.is_deleted=FALSE AND sesh.is_active=TRUE
+             LEFT JOIN system.sys_department  sd_dept_order ON sd_dept_order.id=hro.dept_order AND sd_dept_order.is_deleted = FALSE AND sd_dept_order.is_active = TRUE
+             LEFT JOIN system.sys_department  sd_dept_sent_out ON sd_dept_sent_out.id=csrh.dept_sent_out AND sd_dept_sent_out.is_deleted = FALSE AND sd_dept_sent_out.is_active = TRUE
+             LEFT JOIN system.sys_employee se_user_order ON se_user_order.id=hro.user_order AND se_user_order.is_deleted=FALSE AND se_user_order.is_active=TRUE
+             LEFT JOIN system.sys_employee se_collected_by ON se_collected_by.id=hcs.collected_by AND se_collected_by.is_deleted=FALSE AND se_collected_by.is_active=TRUE
+             LEFT JOIN system.sys_employee se_sent_out_by ON se_sent_out_by.id=csrh.sent_out_by AND se_sent_out_by.is_deleted=FALSE AND se_sent_out_by.is_active=TRUE
+             LEFT JOIN system.sys_employee se_report_by ON se_report_by.id=csrh.signed_by AND se_report_by.is_deleted=FALSE AND se_report_by.is_active=TRUE
+             LEFT JOIN system.sys_employee se_signed_by ON se_signed_by.id=csrh.signed_by AND se_signed_by.is_deleted=FALSE AND se_signed_by.is_active=TRUE
              LEFT JOIN hms.patient hp ON hp.id=hro.patient_id AND hp.is_deleted=FALSE AND hp.is_active=TRUE
              LEFT JOIN system.sys_category scgd ON scgd.id=hp.gender AND scgd.is_deleted=FALSE AND scgd.is_active=TRUE
             WHERE  
@@ -155,14 +189,17 @@ interface LisTestResultRepository : JpaRepository<ServiceResultHeader, UUID> {
                 AND (coalesce(:#{#searchModel.patientName},null) is null or lower(hp.full_name) like concat('%',lower(:#{#searchModel.patientName}),'%') )
                 AND (coalesce(:#{#searchModel.registerOrderNumber},null) is null or lower(hro.register_order_number) like concat('%',lower(:#{#searchModel.registerOrderNumber}),'%') )
                 
-                AND (coalesce(:#{#searchModel.fromDateOfBirth}, null) IS NULL OR hp.date_of_birth >= TO_DATE(:#{#searchModel.fromDateOfBirth}, 'YYYY-MM-DD'))
-                AND (coalesce(:#{#searchModel.toDateOfBirth}, null) IS NULL OR hp.date_of_birth <= TO_DATE(:#{#searchModel.toDateOfBirth}, 'YYYY-MM-DD'))
+                AND (coalesce(:#{#searchModel.fromDateOfBirth}, null) IS NULL OR hp.date_of_birth >= :#{#searchModel.fromDateOfBirth})
+                AND (coalesce(:#{#searchModel.toDateOfBirth}, null) IS NULL OR hp.date_of_birth <= :#{#searchModel.toDateOfBirth})
                 
-                 AND (coalesce(:#{#searchModel.fromOrderAt}, null) IS NULL OR hro.created_at >= TO_DATE(:#{#searchModel.fromOrderAt}, 'YYYY-MM-DD'))
-                AND (coalesce(:#{#searchModel.fromOrderAt}, null) IS NULL OR hp.created_at <= TO_DATE(:#{#searchModel.toOrderAt}, 'YYYY-MM-DD'))
+                AND (coalesce(:#{#searchModel.fromOrderAt}, null) IS NULL OR hro.created_at >= :#{#searchModel.fromOrderAt})
+                AND (coalesce(:#{#searchModel.toOrderAt}, null) IS NULL OR hro.created_at <= :#{#searchModel.toOrderAt})
                 
                 AND (coalesce(:#{#searchModel.serviceGroupCode},null) is null or lower(ssg.code) like concat('%',lower(:#{#searchModel.serviceGroupCode}),'%') )
-                AND (coalesce(:#{#searchModel.deptOrder},null) is null or hro.dept_order =:#{#searchModel.deptOrder} )
+                
+                AND (:#{#searchModel.deptOrders.isEmpty()} OR hro.dept_order IN :#{#searchModel.deptOrders} )
+                
+                AND (coalesce(:#{#searchModel.requestType},null) is null or hr.request_type = :#{#searchModel.requestType} )
               
                 AND hro.is_out_service = TRUE AND csrh.is_deleted=FALSE AND csrh.is_active=TRUE 
             ORDER BY csrh.signed_at DESC

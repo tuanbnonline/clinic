@@ -5,22 +5,22 @@ import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.WebDataBinder
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.InitBinder
-import org.springframework.web.bind.annotation.ModelAttribute
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RequestPart
 import org.springframework.web.bind.annotation.RestController
-import vn.vietlife.outpatientservice.business.lis.specimen.LabSpecimenService
+import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.OutServiceSearch
-import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.ReportedOutService
-import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.SendOutService
+import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.ReportedOutServiceRequest
+import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.SentOutServiceRequest
 import vn.vietlife.utils.payload.BaseResponse
 
 @RestController
 @RequestMapping("/api/v1/lis-test-result")
 class OutServiceController(
-    private val lisTestResultService: LisTestResultService, private val lisSpecimenService: LabSpecimenService
+    private val outServiceService: OutServiceService
 ) {
     @InitBinder
     fun initBinder(binder: WebDataBinder) {
@@ -33,30 +33,43 @@ class OutServiceController(
     fun searchOutService(
         searchModel: OutServiceSearch, pageable: Pageable
     ): BaseResponse {
-        return BaseResponse(lisTestResultService.searchOutService(searchModel, pageable))
+        return BaseResponse(outServiceService.searchOutService(searchModel, pageable))
+    }
+
+    //Xet nghiem GUI NGOAI
+    @GetMapping("/out-service/{registerOrderNumber}/detail")
+    fun getDetailOutService(
+        @PathVariable registerOrderNumber: String
+    ): Any {
+        return BaseResponse(outServiceService.getDetailOutService(registerOrderNumber))
     }
 
     // GUI XN NGOAI
     @PostMapping("/out-service/{registerOrderNumber}/send")
     fun sendOutService(
-        @PathVariable registerOrderNumber: String, @RequestBody param: SendOutService
+        @PathVariable registerOrderNumber: String, @RequestBody param: SentOutServiceRequest
     ): BaseResponse {
-        return BaseResponse(lisTestResultService.sendOutService(registerOrderNumber, param))
+        return BaseResponse(outServiceService.sendOutService(registerOrderNumber, param))
     }
 
     //Nhan KQ XN GUI NGOAI
     @PostMapping("/out-service/{registerOrderNumber}/reported")
     fun reportedOutService(
-        @PathVariable registerOrderNumber: String, @ModelAttribute param: ReportedOutService
+        @PathVariable registerOrderNumber: String,
+        @RequestPart attachFiles: List<MultipartFile>,
+        @RequestPart param: ReportedOutServiceRequest
     ): BaseResponse {
-        return BaseResponse(lisTestResultService.reportedOutService(registerOrderNumber, param))
+        return BaseResponse(outServiceService.reportedOutService(registerOrderNumber, param, attachFiles))
     }
 
     //Tra KQ Xet nghiem GUI NGOAI
     @PostMapping("/out-service/{registerOrderNumber}/delivery")
     fun deliveryOutService(
         @PathVariable registerOrderNumber: String,
+        @RequestPart(required = false) attachFiles: List<MultipartFile>?,
+        @RequestPart(required = false) param: ReportedOutServiceRequest
     ): BaseResponse {
-        return BaseResponse(lisTestResultService.deliveryOutService(registerOrderNumber))
+        outServiceService.reportedOutService(registerOrderNumber, param, attachFiles)
+        return BaseResponse(outServiceService.deliveryOutService(registerOrderNumber))
     }
 }

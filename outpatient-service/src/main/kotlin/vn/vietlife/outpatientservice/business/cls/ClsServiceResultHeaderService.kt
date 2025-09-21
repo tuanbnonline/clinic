@@ -71,6 +71,10 @@ class ClsServiceResultHeaderService(
         }
     }
 
+    fun findServiceResultHeaderStatus(): Map<String, String> {
+        return ClsServiceResultHeaderStatus.entries.associate { it.name to it.value }
+    }
+
     fun findPatientDTOByRegisterOrderId(registerOrderId: UUID): ResultHeaderPatientDTO {
         return clsServiceResultHeaderRepository.findPatientDTOByRegisterOrderId(registerOrderId).orElseThrow {
             throw NotFoundException("registerOrder.notFound", "registerOrder.notFound")
@@ -81,15 +85,18 @@ class ClsServiceResultHeaderService(
         return listOf(
             ClsServiceResultHeaderStatus.RECEIVED,
             ClsServiceResultHeaderStatus.PROCESSING,
+            ClsServiceResultHeaderStatus.CONFIRMED,
             ClsServiceResultHeaderStatus.COMPLETE,
             ClsServiceResultHeaderStatus.CANCEL
         ).associate { it.name to it.value }
     }
 
+
     fun findOtherServiceResultHeaderStatus(): Map<String, String> {
         return listOf(
             ClsServiceResultHeaderStatus.RECEIVED,
             ClsServiceResultHeaderStatus.PROCESSING,
+            ClsServiceResultHeaderStatus.CONFIRMED,
             ClsServiceResultHeaderStatus.COMPLETE,
             ClsServiceResultHeaderStatus.CANCEL
         ).associate { it.name to it.value }

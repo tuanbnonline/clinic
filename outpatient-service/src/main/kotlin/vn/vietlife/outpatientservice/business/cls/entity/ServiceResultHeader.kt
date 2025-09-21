@@ -45,9 +45,16 @@ class ServiceResultHeader(
     @Type(ClsServiceResultHeaderStatusEnumType::class)
     var status: ClsServiceResultHeaderStatus? = null,
 
+    @Column(length = 5000)
     var note: String? = null,
 
     var deptService: UUID? = null,
+    var deptSentOut: UUID? = null,
+    var sentOutBy: UUID? = null,
+    var sentOutAt: LocalDateTime? = null,
+
+    @Column(length = 5000)
+    var noteSentOut: String? = null,
 
     var reportedBy: UUID? = null,
 
@@ -56,6 +63,8 @@ class ServiceResultHeader(
     var signedBy: UUID? = null,
 
     var signedAt: LocalDateTime? = null,
+
+
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false
 ) : BaseEntity() {

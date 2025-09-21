@@ -105,7 +105,6 @@ class HBUServiceTestResultService(
         )
         try {
             modelMapper.map(param, clsServiceResultHeader)
-            clsServiceResultHeader.deptService = requestUtils.getDepartmentId()
 
             if (attachFiles != null) fileClient.uploadLocalMultipleFiles(
                 attachFiles, clsServiceResultHeader.id!!, ObjectType.SERVICE_RESULT_HEADER
@@ -178,8 +177,10 @@ class HBUServiceTestResultService(
             throw OperationException("service.allConfirmed", "All service of register not confirmed")
         }
         serviceResultHeader.status = ClsServiceResultHeaderStatus.COMPLETE
-        serviceResultHeader.signedAt = LocalDateTime.now()
+        if (serviceResultHeader.deptService == null)
+            serviceResultHeader.deptService = requestUtils.getDepartmentId()
         serviceResultHeader.signedBy = requestUtils.getEmployeeId()
+        serviceResultHeader.signedAt = LocalDateTime.now()
         return findTestResultDetailByRegisterOrderNumber(registerOrderNumber)
     }
 

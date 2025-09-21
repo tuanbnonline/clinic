@@ -21,8 +21,8 @@ import vn.vietlife.outpatientservice.business.lis.entity.microbiology.Antibiogra
 import vn.vietlife.outpatientservice.business.lis.entity.microbiology.AntibiogramServiceTestResultDetail
 import vn.vietlife.outpatientservice.business.lis.entity.microbiology.CultivationServiceTestResult
 import vn.vietlife.outpatientservice.business.lis.entity.microbiology.CultivationServiceTestResultDetail
+import vn.vietlife.outpatientservice.business.lis.entity.microbiology.CultivationStatus
 import vn.vietlife.outpatientservice.business.lis.entity.microbiology.MicroObservationServiceTestResult
-import vn.vietlife.outpatientservice.business.lis.hematology_biochemistry_urinalysis.HBUTestResultAttachmentResponse
 import vn.vietlife.outpatientservice.business.register.service.RegisterOrderService
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.NotFoundException
@@ -64,7 +64,7 @@ class MicrobiologyServiceTestService(
                 this@apply.registerOrderId = registerOrderId
                 serviceGroupId = prescribedService.serviceGroupId
                 registerOrderNumber = prescribedService.registerOrderNumber
-                deptService = prescribedService.deptOrder
+                deptService = prescribedService.deptService
                 status = ClsServiceResultHeaderStatus.DRAFT
             }
         }.let {
@@ -169,6 +169,8 @@ class MicrobiologyServiceTestService(
             serviceResultHeader.id!!, serviceId
         ).ifPresent { cultivation ->
             dto.cultivation = modelMapper.map(cultivation, Cultivation::class.java)
+            if (dto.cultivation?.cultivationStatus == CultivationStatus.NO_GROWTH)
+                dto.cultivation?.noGrowthDuration = 48 //Không mọc sau 48h - mac dinh 48h
             dto.cultivation?.details =
                 cultivationServiceTestResultDetailRepository.findAllByCultivationId(cultivation.id!!)
                     .map { detail ->
@@ -270,7 +272,7 @@ class MicrobiologyServiceTestService(
 
 
     @Transactional
-    fun confirmResult(registerOrderNumber: String, serviceId: UUID): MicrobiologyServiceTestResultResponse {
+    fun confirmResult(registerOrderNumber: String, serviceId: UUID) {
         validationByRegisterOrderNumber(registerOrderNumber)
         validationByServiceId(serviceId)
         val serviceResultHeader = clsServiceResultHeaderService.findFirstByRegisterOrderNumber(registerOrderNumber)
@@ -302,18 +304,13 @@ class MicrobiologyServiceTestService(
             )
         }
         antibiogram.status = ServiceResultTestStatus.CONFIRM
-
-
-        return findDetailByRegisterOrderNumber(registerOrderNumber, serviceId)
     }
 
     @Transactional
     fun deliveryResult(registerOrderNumber: String) {
         validationByRegisterOrderNumber(registerOrderNumber)
         val serviceResultHeader = clsServiceResultHeaderService.findFirstByRegisterOrderNumber(registerOrderNumber)
-        serviceResultHeader.status = ClsServiceResultHeaderStatus.COMPLETE
-        serviceResultHeader.signedBy = requestUtils.getUserId()
-        serviceResultHeader.signedAt = LocalDateTime.now()
+
         microObservationServiceTestResultRepository.findAllByResultHeaderId(serviceResultHeader.id!!)
             .all { it.status == ServiceResultTestStatus.CONFIRM }.let { allConfirmed ->
                 if (!allConfirmed) {
@@ -334,6 +331,11 @@ class MicrobiologyServiceTestService(
                     throw OperationException("service.allConfirmed", "All service of register not confirmed")
                 }
             }
+        serviceResultHeader.status = ClsServiceResultHeaderStatus.COMPLETE
+        if (serviceResultHeader.deptService == null)
+            serviceResultHeader.deptService = requestUtils.getDepartmentId()
+        serviceResultHeader.signedBy = requestUtils.getEmployeeId()
+        serviceResultHeader.signedAt = LocalDateTime.now()
 
         eventPublisher.publishEvent(RegisterOrderExecutedEvent(serviceResultHeader.registerOrderId!!))
         eventPublisher.publishEvent(RegisterServiceExecutedEvent(serviceResultHeader.registerOrderId!!))

@@ -62,7 +62,7 @@ class MicrobiologyServiceTestController(//XN Vi Sinh
     @PutMapping("/{registerOrderNumber}/delivery")
     fun deliveryResult(
         @PathVariable registerOrderNumber: String
-    ) {
-        microbiologyServiceTestService.deliveryResult(registerOrderNumber)
+    ): Any {
+        return BaseResponse(microbiologyServiceTestService.deliveryResult(registerOrderNumber))
     }
 }

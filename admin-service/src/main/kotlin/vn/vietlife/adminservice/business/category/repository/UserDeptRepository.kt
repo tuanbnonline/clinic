@@ -6,8 +6,8 @@ import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.response.UserDeptDTO
-import vn.vietlife.adminservice.business.category.dto.response.UserDeptSearchResponse
-import vn.vietlife.adminservice.business.category.dto.response.UserDeptSearchRequest
+import vn.vietlife.adminservice.business.category.dto.response.DeptSearchResponse
+import vn.vietlife.adminservice.business.category.dto.response.DeptSearchRequest
 import vn.vietlife.adminservice.business.category.entity.UserDept
 import java.util.*
 
@@ -40,5 +40,5 @@ interface UserDeptRepository : ICategoryRepository<UserDept> {
           AND (coalesce(:#{#searchModel.siteId}, null) is null OR d.siteId = :#{#searchModel.siteId})
     """
     )
-    fun search(searchModel: UserDeptSearchRequest, pageable: Pageable): Page<UserDeptSearchResponse>
+    fun search(searchModel: DeptSearchRequest, pageable: Pageable): Page<DeptSearchResponse>
 }

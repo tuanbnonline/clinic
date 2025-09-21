@@ -10,6 +10,7 @@ class TestResultHistorySearch(
     var registerOrderNumber: String? = null,
     var patientName: String? = null,
     var orderName: String? = null,
+    var resultHeaderStatus: String?
 )
 
 
@@ -29,7 +30,11 @@ interface TestResultHistorySearchResponse {
     var collectedBy: UUID?
     var collectedName: String?
     var collectedAt: LocalDateTime?
+    var resultHeaderStatus: String?
     var signedAt: LocalDateTime?
     var signedBy: UUID?
     var signedName: String?
+    var outService: Boolean?
+
+
 }

@@ -10,7 +10,7 @@ import java.util.UUID
 @Entity
 @Table(name = "micro_observation_service_test_result")
 @SQLRestriction("is_deleted = FALSE AND is_active = TRUE")
-//XNVS Nuoi Cay/ DInh Danh
+//XNVS Soi Tuoi/ Nhuom
 class MicroObservationServiceTestResult(
     var method: UUID? = null,
 

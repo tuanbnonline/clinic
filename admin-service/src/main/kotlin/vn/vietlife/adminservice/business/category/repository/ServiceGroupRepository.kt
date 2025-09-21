@@ -25,6 +25,7 @@ interface ServiceGroupRepository : ICategoryHasCodeRepository<ServiceGroup> {
         and (coalesce(:#{#searchModel.name},null) is null or unaccent(sg.name) ilike concat('%', unaccent(:#{#searchModel.name}), '%'))
         and (coalesce(:#{#searchModel.code},null) is null or unaccent(sg.code) ilike concat('%', unaccent(:#{#searchModel.code}), '%'))
         and (:#{#searchModel.codes.isEmpty()} = TRUE OR sg.code IN :#{#searchModel.codes})
+        and (coalesce(:#{#searchModel.typeCode},null) is null or unaccent(c1.code) ilike concat('%', unaccent(:#{#searchModel.typeCode}), '%'))
         and (coalesce(:#{#searchModel.isActive},null) is null or sg.isActive = :#{#searchModel.isActive})
         and sg.isDeleted = false
     """

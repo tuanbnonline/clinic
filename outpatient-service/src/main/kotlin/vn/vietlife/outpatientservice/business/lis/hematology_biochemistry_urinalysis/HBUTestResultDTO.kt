@@ -12,7 +12,7 @@ class HBUTestParameterRequest(
 class HBUTestResultRequest(
     var reportedBy: UUID? = null,
     var signedBy: UUID? = null,
-    var deptOrder: UUID? = null,
+//    var deptService: UUID? = null,
     var practiceMethod: UUID? = null,
     var note: String? = null,
     var description: String? = null,
@@ -25,7 +25,7 @@ class BHUTestResultResponse {
     var registerOrderNumber: String? = null
     var reportedBy: UUID? = null
     var signedBy: UUID? = null
-    var deptOrder: UUID? = null
+    var deptService: UUID? = null
     var practiceMethod: UUID? = null
     var note: String? = null
     var description: String? = null
