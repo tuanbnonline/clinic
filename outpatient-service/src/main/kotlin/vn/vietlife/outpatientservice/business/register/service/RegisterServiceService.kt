@@ -425,7 +425,6 @@ class RegisterServiceService(
         //  XNSH             | AXLT         |false          |
         //
         val siteId = requestUtils.getSiteId()
-        val siteCode = jpaUtils.getSiteById(requestUtils.getSiteId()!!)?.code!!
         var registerOrders = newPrescribedServices.groupBy { serviceMap[it.serviceId]!!.isOutService }
             .map { (isOutService, group) ->
                 val prescribedServiceGroupMap = group.groupBy { serviceMap[it.serviceId]!!.serviceGroupId }
@@ -442,7 +441,6 @@ class RegisterServiceService(
                         this@apply.examId = examId
 
                         registerOrderNumber = registerOrderService.generateServiceDocNum(
-                            siteCode,
                             serviceGroupCodeMap[serviceMap[first.serviceId]?.serviceGroupId] ?: "", register
                         )
                         serviceTypeId = serviceGroupMap[serviceMap[first.serviceId]?.serviceGroupId!!]?.typeId
@@ -546,4 +544,21 @@ class RegisterServiceService(
     }
 
     fun getByRegisterOrder(registerOrderId: UUID) = registerServiceRepository.findByRegisterOrder(registerOrderId)
+
+    fun updateStatusRegisterService(
+        registerServiceId: UUID,
+        registerServiceStatus: RegisterServiceStatus
+    ): RegisterServiceEntity? {
+        return try {
+            val entity = registerServiceRepository.findById(registerServiceId).orElse(null)
+            entity?.let {
+                it.status = registerServiceStatus
+                registerServiceRepository.save(it)
+            }
+        } catch (e: Exception) {
+            logger.error("Error updating status register services after paraclinical tests: ${e.message}", e)
+            throw e
+        }
+    }
+
 }

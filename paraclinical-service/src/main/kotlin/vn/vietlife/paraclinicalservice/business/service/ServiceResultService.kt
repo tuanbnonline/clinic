@@ -3,80 +3,80 @@ package vn.vietlife.paraclinicalservice.business.service
 import jakarta.transaction.Transactional
 import org.springframework.stereotype.Service
 import org.springframework.web.multipart.MultipartFile
+import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.paraclinicalservice.business.dto.ServiceResultRequest
 import vn.vietlife.paraclinicalservice.business.dto.ServiceResultResponse
+import vn.vietlife.paraclinicalservice.business.entity.ClsServiceResultHeaderStatus
+import vn.vietlife.paraclinicalservice.business.entity.ServiceResultHeader
+import vn.vietlife.paraclinicalservice.business.repository.ServiceResultHeaderRepository
+import vn.vietlife.paraclinicalservice.constant.ServiceTypeCode
+import vn.vietlife.utils.RequestUtils
+import vn.vietlife.utils.feign.OutpatientClient
+import java.time.LocalDateTime
 import java.util.*
 
 @Service
 class ServiceResultService(
-    private val serviceResultHeaderService: ServiceResultHeaderService,
-    private val serviceResultFunctionTestService: ServiceResultFunctionTestService
+    private val serviceResultFunctionTestService: ServiceResultFunctionTestService,
+    private val requestUtils: RequestUtils,
+    private val serviceResultHeaderRepository: ServiceResultHeaderRepository,
+    private val serviceResultRadiologyService: ServiceResultRadiologyService,
+    private val outpatientClient: OutpatientClient,
 
-) {
+    ) {
 
     @Transactional
     fun save(
         serviceTypeCode: String,
         registerServiceId: UUID,
-        param: ServiceResultRequest?,
+        serviceResultRequest: ServiceResultRequest?,
         attachFiles: List<MultipartFile>?
-    ): ServiceResultResponse {
+    ): ServiceResultHeader {
         try {
-            val serviceResultRes = ServiceResultResponse()
-            println(param)
-//        val serviceResultHeader = ServiceResultHeader().apply {
-//            serviceGroupId =
-//        }
-//
-//
-//        var filePaths = mutableListOf<String>()
-//
-//        try {
-//            val tableName = ServiceResultAttachment::class.java.getAnnotation(Table::class.java)?.name
-//            attachFiles?.forEach { item ->
-//                var serviceResultAttachment = ServiceResultAttachment()
-//                serviceResultAttachment = clsServiceResultAttachmentRepository.save(serviceResultAttachment)
-//                val objectFile = fileClient.uploadAndSave(
-//                    file = item,
-//                    objectId = serviceResultAttachment.id!!,
-//                    objectType = tableName!!,
-//                    storageType = StorageType.LOCAL,
-//                    channel = ServiceType.CDHA.code
-//                )
-//                serviceResultAttachment.apply {
-//                    filePath = objectFile.storagePath
-//                    this.resultHeaderId = resultHeaderId
-//                    fileExtension = FilenameUtils.getExtension(item.originalFilename)
-//                    orderDetailId = serviceResult.registerServiceId
-//                }
-//                filePaths.add(serviceResultAttachment.filePath!!)
-//            }
-//
-//
-//            if (param == null)
-//                return findDTOByRadiologyServiceResultId(serviceResultId)
-//
-//            modelMapper.map(param, serviceResult)
-//
-//            val serviceResultHeader = clsServiceResultHeaderService.findById(resultHeaderId)
-//            modelMapper.map(param, serviceResultHeader)
-//            serviceResultHeader.status = ClsServiceResultHeaderStatus.COMPLETE
-//            serviceResultHeader.signedBy = param.signedBy ?: requestUtils.getUserId()
-//            serviceResultHeader.signedAt = LocalDateTime.now()
-//            eventPublisher.publishEvent(RegisterServiceExecutedEvent(serviceResultHeader.registerOrderId!!))
-//
-//
-//            val allConfirmed =
-//                clsServiceResultHeaderService.findAllByRegisterOrderId(serviceResultHeader.registerOrderId!!)
-//                    .all { it.status == ClsServiceResultHeaderStatus.COMPLETE }
-//            if (allConfirmed)
-//                eventPublisher.publishEvent(RegisterOrderExecutedEvent(serviceResultHeader.registerOrderId!!))
+            val serviceResultHeader = ServiceResultHeader().apply {
+                serviceGroupId = serviceResultRequest?.serviceGroupId
+                code = null
+                this.registerServiceId = registerServiceId
+                registerOrderId = serviceResultRequest?.registerOrderId
+                registerOrderNumber = serviceResultRequest?.registerOrderNumber
+                conclusion = serviceResultRequest?.summaryResult
+                practiceMethod = null
+                description = serviceResultRequest?.description
+                status = ClsServiceResultHeaderStatus.CONFIRMED
+                note = null
+                deptService = requestUtils.getDepartmentId()
+                reportedBy = serviceResultRequest?.reportedBy
+                reportedAt = LocalDateTime.now()
+                signedBy = serviceResultRequest?.signedBy
+                signedAt = serviceResultRequest?.testDatetime
+            }
+            serviceResultHeaderRepository.save(serviceResultHeader)
 
+            when (serviceTypeCode) {
+                ServiceTypeCode.FUNCTIONAL_TEST -> {
+                    serviceResultFunctionTestService.createFunctionTest(
+                        serviceResultHeader.id,
+                        registerServiceId,
+                        serviceResultRequest,
+                        attachFiles
+                    )
+                }
 
-            return serviceResultRes
+                ServiceTypeCode.DIAGNOSTIC_IMAGE -> {
+                    serviceResultRadiologyService.createRadiology(
+                        serviceResultHeader.id,
+                        registerServiceId,
+                        serviceResultRequest,
+                        attachFiles
+                    )
+                }
+            }
+            val registerServiceStatus = RegisterServiceStatus.EXECUTED
+            outpatientClient.updateStatusRegisterService(registerServiceId, registerServiceStatus)
+
+            return serviceResultHeader
 
         } catch (throwable: Throwable) {
-//            fileService.deleteFiles(filePaths)
             throw throwable
         }
     }

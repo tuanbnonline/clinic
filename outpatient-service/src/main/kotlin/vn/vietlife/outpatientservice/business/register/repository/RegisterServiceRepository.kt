@@ -297,7 +297,6 @@ WHERE rs.is_active = TRUE
   AND r.is_deleted = FALSE
   AND p.is_active = TRUE
   AND p.is_deleted = FALSE
-  AND rs.fee_status = :#{#request.feeStatus}
   AND rs.status = :#{#request.status}
   AND sc.code = :#{#serviceTypeCode}
   AND (coalesce(:#{#request.registerCode}, null) IS NULL OR LOWER(r.code) like CONCAT('%',LOWER(:#{#request.registerCode}),'%'))

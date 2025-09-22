@@ -11,4 +11,6 @@ enum class ObjectType(
     PATHOLOGY("pathology_service_test_result"),
 
     SURGERY_REPORT("surgery_report"),
+    SERVICE_RESULT_FUNCTION_TEST("service_result_function_test"),
+    SERVICE_RESULT_RADIOLOGY("service_result_radiology"),
 }

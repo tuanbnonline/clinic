@@ -40,8 +40,7 @@ FROM hms.register_service rs
          LEFT JOIN system.sys_employee se ON srh.signed_by = se.id
 WHERE rs.is_active = TRUE
   AND rs.is_deleted = FALSE
-  AND rs.fee_status = :#{#request.feeStatus}
-  AND rs.status = :#{#request.status}
+  AND rs.status = :#{#request.registerServiceStatus}
   AND sc.code = :#{#serviceTypeCode}
   AND (coalesce(:#{#request.registerCode}, null) IS NULL OR LOWER(r.code) like CONCAT('%',LOWER(:#{#request.registerCode}),'%'))
   AND (coalesce(:#{#request.registerOrderNumber}, null) IS NULL OR LOWER(rs.register_order_number) like CONCAT('%',LOWER(:#{#request.registerOrderNumber}),'%'))
@@ -70,6 +69,7 @@ ORDER BY srh.signed_at DESC
     """, nativeQuery = true
     )
     fun findAllCompleted(
+        serviceTypeCode: String?,
         request: ServiceResultFunctionalTestRequest,
         pageable: Pageable
     ): Page<ServiceResultFunctionalTestResponse>
