@@ -46,4 +46,5 @@ internal class DepartmentController(
 
     @GetMapping("/find-clinical-and-diagnostic-dept")
     fun findClinicalAndDiagnosticDept() = BaseResponse(departmentService.findClinicalAndDiagnosticDept())
+
 }

@@ -9,7 +9,14 @@ import vn.vietlife.scheduleservice.business.schedulecommon.seqGenerate.repositor
 class SeqGenerateTableService(
     private val seqGenerateTableRepository: SeqGenerateTableRepository,
 ) {
-    private final val resetEveryDayAtMidNight = listOf("register", "patient")
+    private final val resetEveryDayAtMidNight =
+        listOf(
+            "register",
+            "patient",
+            "service_result_header_cdha",
+            "service_result_header_pttt",
+            "service_result_header_tdcn"
+        )
 
 
     fun getAllEntityNeedResetMidNight(): List<SeqGenerateTable> {

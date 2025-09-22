@@ -1,6 +1,8 @@
 package vn.vietlife.paraclinicalservice.business.service
 
+import jakarta.transaction.Transactional
 import org.springframework.stereotype.Service
+import vn.vietlife.core.constant.ServiceType
 import vn.vietlife.paraclinicalservice.business.entity.ServiceResultHeader
 import vn.vietlife.paraclinicalservice.business.exception.ServiceResultHeaderNotFoundException
 import vn.vietlife.paraclinicalservice.business.repository.ServiceResultHeaderRepository
@@ -11,6 +13,7 @@ import java.time.format.DateTimeFormatter
 import java.util.*
 
 @Service
+@Transactional
 class ServiceResultHeaderService(
     private val serviceResultHeaderRepository: ServiceResultHeaderRepository,
     private val requestUtils: RequestUtils,
@@ -31,9 +34,12 @@ class ServiceResultHeaderService(
         return serviceResultHeaderRepository.save(entity)
     }
 
-    fun createServiceResultHeader(entity: ServiceResultHeader): ServiceResultHeader {
+    fun createServiceResultHeader(
+        entity: ServiceResultHeader,
+        serviceTypeCode: ServiceType? = null,
+    ): ServiceResultHeader {
         return entity.apply {
-            code = generateCode(serviceCode = "serviceCode")
+            code = generateCode(serviceTypeCode = serviceTypeCode?.code ?: "")
             serviceResultHeaderRepository.save(this)
         }
     }
@@ -46,12 +52,16 @@ class ServiceResultHeaderService(
     }
 
 
-    private fun generateCode(serviceCode: String): String {
+    private fun generateCode(serviceTypeCode: String): String {
         val now = LocalDate.now()
         val dateCode = now.format(DateTimeFormatter.ofPattern("yyMMdd"))
-        val seq: String = "${jpaUtils.getCurrentSeqByTableName("cls_service_result_header")}".padStart(5, '0')
-        return "${serviceCode}.${dateCode}${seq}".also {
-            jpaUtils.increaseSeqByTableName("cls_service_result_header")
+        val seq: String =
+            "${jpaUtils.getCurrentSeqByTableName("service_result_header_${serviceTypeCode.lowercase()}")}".padStart(
+                5,
+                '0'
+            )
+        return "${serviceTypeCode}.${dateCode}${seq}".also {
+            jpaUtils.increaseSeqByTableName("service_result_header_${serviceTypeCode.lowercase()}")
         }
     }
 

@@ -68,6 +68,7 @@ class ServicePriceService(
                 modelMapper.map(dto, this)
                 this.id = id
                 repository.save(this)
+                servicePriceDetailTempService.updateTempByServicePrice(this)
             }
     }
 
@@ -89,10 +90,10 @@ class ServicePriceService(
         //Kiem tra trang thai duyet neu chua thi bao loi
         findById(id).run {
             if (this.state != approveStateId) {
-                throw ServicePriceInvalidException("cannotApply", "Service price not approved, cannot apply ")
+                throw ServicePriceInvalidException("cannotApply", "Chưa phê duyệt, không thể áp dụng")
             }
             if (this.isActive) {
-                throw ServicePriceInvalidException("cannotApply", "Service price already applied")
+                throw ServicePriceInvalidException("cannotApply", "Không thể áp dụng lại bảng giá đang áp dụng")
             }
         }
         //TH1: chua den ngay hieu luc thi không có gì xảy ra

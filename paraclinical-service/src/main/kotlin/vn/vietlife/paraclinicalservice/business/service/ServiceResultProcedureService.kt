@@ -1,7 +1,9 @@
 package vn.vietlife.paraclinicalservice.business.service
 
 import jakarta.transaction.Transactional
+import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
+import vn.vietlife.core.constant.ServiceType
 import vn.vietlife.core.constant.file.ObjectType
 import vn.vietlife.paraclinicalservice.business.dto.request.SurgeryProcedureResultRequest
 import vn.vietlife.paraclinicalservice.business.dto.response.SurgeryProcedureResultResponse
@@ -13,6 +15,7 @@ import vn.vietlife.paraclinicalservice.business.exception.ServiceResultProcedure
 import vn.vietlife.paraclinicalservice.business.repository.ServiceResultProcedureRepository
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.feign.FileClient
+import vn.vietlife.utils.feign.OutpatientClient
 import java.time.LocalDateTime
 import java.util.*
 
@@ -24,6 +27,7 @@ class ServiceResultProcedureService(
     private val serviceResultProcUserService: ServiceResultProcUserService,
     private val requestUtils: RequestUtils,
     private val fileClient: FileClient,
+    private val outpatientClient: OutpatientClient,
 ) {
 
     fun getById(id: UUID): ServiceResultProcedure {
@@ -45,9 +49,16 @@ class ServiceResultProcedureService(
         val users =
             general?.let { serviceResultProcUserService.findByServiceResultProcUserId(it.getId()) }
                 ?: mutableListOf()
+        val attachment =
+            general?.getId()?.let {
+                fileClient.getByObjectIdAndObjectType(it, ObjectType.SERVICE_RESULT_PROCEDURE).run {
+                    if (status == HttpStatus.OK.value()) data else emptyList()
+                }
+            }
         return SurgeryProcedureResultResponse(
             general = general,
-            users = users
+            users = users,
+            attachment = attachment?.firstOrNull()
         )
     }
 
@@ -60,6 +71,11 @@ class ServiceResultProcedureService(
 
         return if (request.general != null) {
             val general = request.general!!
+            val registerService = outpatientClient.findRegisterServiceById(general.registerServiceId).run {
+                if (status == HttpStatus.OK.value()) {
+                    data
+                } else null
+            }
             if (getByRegisterServiceId(general.registerServiceId) != null) throw ServiceResultHeaderException(
                 "existed",
                 "Đã có thông tin chung không thể tiếp tục lưu"
@@ -68,12 +84,16 @@ class ServiceResultProcedureService(
             val resultHeader = serviceResultHeaderService.createServiceResultHeader(
                 request.toServiceResultHeader().apply {
                     reportedAt = LocalDateTime.now()
-                }
+                    serviceGroupId = registerService?.serviceGroupId
+
+                }, ServiceType.PTTT
             )
+
+
             //save result procedure
             val serviceResultProcedure = ServiceResultProcedure(
                 resultHeaderId = resultHeader.id,
-                serviceDetailId = general.registerServiceId,
+                serviceDetailId = registerService?.serviceId,
                 startTime = general.startTime,
                 endTime = general.endTime,
                 anesthesiaType = general.anesthesiaTypeId,
@@ -122,11 +142,13 @@ class ServiceResultProcedureService(
     }
 
     fun confirmSurgeryProcedureResult(id: UUID, request: SurgeryProcedureResultRequest) {
-        serviceResultHeaderService.getById(id).apply {
-            signedAt = LocalDateTime.now()
-            signedBy = requestUtils.getEmployeeId()
-            serviceResultHeaderService.save(this)
+        getById(id).run {
+            serviceResultHeaderService.getById(this.resultHeaderId!!).apply {
+                signedAt = LocalDateTime.now()
+                signedBy = requestUtils.getEmployeeId()
+                serviceResultHeaderService.save(this)
 
+            }
         }
 
     }

@@ -421,11 +421,13 @@ WHERE rs.is_active = TRUE
        servicetype.name         as servicetypename,
        gender.name              as gendername,
        p.date_of_birth          as dateofbirth,
+       s.id                   as serviceId,
        s.name                   as servicename,
        r.register_date          as registerdate,
        rs.dept_service          as departmentid,
        rs.created_at            as createdat,
-       rs.status               as status
+       rs.status               as status,
+        typeProcedure.name as typeProcedureSurgeryName
 from hms.register_service rs
          left join hms.register r
                    on r.id = rs.register_id
@@ -440,6 +442,7 @@ from hms.register_service rs
                    on rs.service_type_id = servicetype.id and servicetype.is_deleted = false and servicetype.is_active = true
          left join system.sys_employee e on rs.user_order = e.id
          left join system.sys_administrative_division ad on r.address_id = ad.id and ad.is_deleted = false and ad.is_active = true
+         left join system.sys_category typeProcedure  on s.type_procedure_surgery = typeProcedure.id and typeProcedure.is_deleted = false and typeProcedure.is_active = true
 where rs.is_active = true
   and rs.is_deleted = false
   and r.is_active = true
