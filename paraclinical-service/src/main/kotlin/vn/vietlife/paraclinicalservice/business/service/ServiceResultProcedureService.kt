@@ -3,6 +3,7 @@ package vn.vietlife.paraclinicalservice.business.service
 import jakarta.transaction.Transactional
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
+import vn.vietlife.core.constant.ServiceType
 import vn.vietlife.core.constant.file.ObjectType
 import vn.vietlife.paraclinicalservice.business.dto.request.SurgeryProcedureResultRequest
 import vn.vietlife.paraclinicalservice.business.dto.response.SurgeryProcedureResultResponse
@@ -85,7 +86,7 @@ class ServiceResultProcedureService(
                     reportedAt = LocalDateTime.now()
                     serviceGroupId = registerService?.serviceGroupId
 
-                }
+                }, ServiceType.PTTT
             )
 
 

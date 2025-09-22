@@ -64,7 +64,7 @@ class SurgeryReportService(
             anesthesiaMethod = surgeryProcedure.anesthesiaType
             surgicalMethod = surgeryProcedure.practiceMethod
         }
-
+        surgeryReportRepository.save(surgeryReport)
         //Xu li file
         request.attachments?.let {
             fileClient.uploadLocalMultipleFiles(
@@ -74,7 +74,7 @@ class SurgeryReportService(
             )
         }
 
-        return surgeryReportRepository.save(surgeryReport)
+        return surgeryReport
     }
 
     fun updateSurgeryReport(id: UUID, request: SurgeryReportRequest) {
