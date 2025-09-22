@@ -453,8 +453,8 @@ class RegisterServiceService(
                         //TODO:Khi 2 dịch vụ cùng một nhóm dịch vụ nhưng khác nơi thực hiện thì chuyện gì sẽ xảy ra?
                         deptService = first.deptService
 
-                        deptOrder = first.deptOrder
-                        userOrder = first.userOrder
+                        deptOrder = requestUtils.getDepartmentId()
+                        userOrder = requestUtils.getEmployeeId()
                         status = RegisterOrderStatus.CREATED
                     }
                 }

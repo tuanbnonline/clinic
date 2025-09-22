@@ -95,14 +95,16 @@ class ExamService(
     ): ExamEntity {
         val countExam = examRepository.countByRegisterId(register.id!!)
 
+        val exam = examRepository.findPrimaryExamByRegister(register.id!!, ExaminationDocType.PRIMARY) ?: ExamEntity()
+
         val examEntity =
-            ExamEntity().apply {
+            exam.apply {
                 siteId = requestUtils.getSiteId()
                 registerId = register.id
                 patientId = patient.id
                 serviceId = registerServiceInfo.serviceId
                 deptId = registerServiceInfo.deptService
-                examNumber = register.code + "-" + (countExam + 1)
+                examNumber = if (exam.examNumber == null) register.code + "-" + (countExam + 1) else exam.examNumber
                 examDocType = ExaminationDocType.PRIMARY
                 examDate = LocalDate.now()
                 examTime = LocalDateTime.now()

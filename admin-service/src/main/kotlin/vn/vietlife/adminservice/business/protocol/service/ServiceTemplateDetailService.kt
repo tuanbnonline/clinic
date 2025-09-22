@@ -6,6 +6,7 @@ import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.service.ACategoryService
 import vn.vietlife.adminservice.business.protocol.dto.response.PrescribedServiceDTO
+import vn.vietlife.adminservice.business.protocol.dto.response.PrescribedServicePriceResponse
 import vn.vietlife.adminservice.business.protocol.entity.ServiceTemplate
 import vn.vietlife.adminservice.business.protocol.entity.ServiceTemplateDetail
 import vn.vietlife.adminservice.business.protocol.repository.ServiceTemplateDetailRepository
@@ -40,9 +41,10 @@ class ServiceTemplateDetailService(
         serviceTemplateDetailRepository.saveAll(serviceTemplateDetails)
     }
 
-    fun getPrescribedService(templateId: UUID, priceTypeId: UUID): List<PrescribedServiceDTO> {
-        val protocolServices = serviceTemplateDetailRepository.findPrescribedServiceByTemplate(templateId, priceTypeId)
-        return protocolServices
+    fun getPrescribedService(templateId: UUID, registerTypeId: UUID): List<PrescribedServiceDTO> {
+        val prescribedServices =
+            serviceTemplateDetailRepository.findPrescribedServiceByTemplate(templateId, registerTypeId)
+        return prescribedServices
             .groupBy { it.serviceId }
             .map { (_, duplicates) ->
                 val first = duplicates.first()
@@ -50,7 +52,15 @@ class ServiceTemplateDetailService(
                     departmentIds = duplicates
                         .flatMap { it.departmentIds }
                         .filterNotNull()
-                        .distinct()
+                        .distinct(),
+
+                    prices = duplicates.map {
+                        PrescribedServicePriceResponse(
+                            priceTypeId = it.priceTypeId,
+                            price = it.price,
+                            isDefault = it.isDefault,
+                        )
+                    }.distinctBy { it.priceTypeId }
                 )
             }
     }

@@ -16,6 +16,7 @@ import vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEnt
 import vn.vietlife.outpatientservice.business.register.repository.RegisterRepository
 import vn.vietlife.outpatientservice.business.register.service.RegisterOrderService
 import vn.vietlife.outpatientservice.business.register.service.RegisterServiceService
+import vn.vietlife.utils.RequestUtils
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.*
@@ -26,7 +27,8 @@ class ExaminationService(
     private val examPrescriptionRepository: ExamPrescriptionRepository,
     private val registerRepository: RegisterRepository,
     private val registerOrderService: RegisterOrderService,
-    private val registerServiceService: RegisterServiceService
+    private val registerServiceService: RegisterServiceService,
+    private val requestUtils: RequestUtils
 ) {
     fun getPrescriptionHistories(patientId: UUID) = examPrescriptionRepository.getMedicinePrescriptionHistory(patientId)
 
@@ -68,9 +70,9 @@ class ExaminationService(
 //                    ),
                     serviceTypeId = it.serviceTypeId,
                     serviceGroupId = it.serviceGroupId,
-                    //TODO: add data
-//                    deptOrder = it.,
-//                    userOrder = it.,
+
+                    deptOrder = requestUtils.getDepartmentId(),
+                    userOrder = requestUtils.getEmployeeId(),
                     status = RegisterOrderEntity.RegisterOrderStatus.CREATED
                 )
             }
@@ -119,7 +121,7 @@ class ExaminationService(
 
         val hasPrimary = additionalSpecialties.any { it.isPrimary == true }
         if (hasPrimary) {
-            val primaryExam = examRepository.getPrimaryExamByRegister(register.id!!, ExaminationDocType.PRIMARY)
+            val primaryExam = examRepository.findPrimaryExamByRegister(register.id!!, ExaminationDocType.PRIMARY)
             if (primaryExam != null) {
                 primaryExam.examDocType = ExaminationDocType.SECONDARY
                 examRepository.save(primaryExam)
