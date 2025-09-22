@@ -1,19 +1,20 @@
 package vn.vietlife.outpatientservice.business.lis.cytology
 
+import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderStatus
 import java.time.LocalDateTime
-import java.util.UUID
+import java.util.*
 
 class CytologyTestResultRequest(
     var reportedBy: UUID? = null,
     var signedBy: UUID? = null,
-    var deptOrder: UUID? = null,
+    var deptService: UUID? = null,
     var practiceMethod: UUID? = null,
     var note: String? = null,
     var conclusion: String? = null,
     var description: String? = null,
-    var status: String? = null,
     var collectedAt: LocalDateTime? = null,
     var signedAt: LocalDateTime? = null,
+
 
     //CLS
     var isClsVaginalDischarge: Boolean? = false, //Khí hư
@@ -57,9 +58,10 @@ class CytologyTestResultResponse(
     var note: String? = null,
     var conclusion: String? = null,
     var description: String? = null,
-    var status: String? = null,
+    var status: ClsServiceResultHeaderStatus? = null,
     var collectedAt: LocalDateTime? = null,
     var signedAt: LocalDateTime? = null,
+    var attachments: List<CytologyAttachmentResponse> = listOf(),
 
     //CLS
     var isClsVaginalDischarge: Boolean? = false, //Khí hư
@@ -93,3 +95,8 @@ class CytologyTestResultResponse(
     var AUGS: Boolean? = false
 
 )
+
+class CytologyAttachmentResponse {
+    var fileName: String? = null
+    var fileUrl: String? = null
+}

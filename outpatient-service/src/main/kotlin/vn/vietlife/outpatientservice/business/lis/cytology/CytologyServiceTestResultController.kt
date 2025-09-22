@@ -2,11 +2,9 @@ package vn.vietlife.outpatientservice.business.lis.cytology
 
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
-import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.PutMapping
-import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RequestParam
+import org.springframework.web.bind.annotation.RequestPart
 import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.outpatientservice.constant.ENDPOINT_PREFIX
@@ -32,21 +30,22 @@ class CytologyServiceTestResultController(//XN TBH
         )
     }
 
-    @PostMapping("/{registerOrderNumber}/file")
-    fun attachFile(
-        @PathVariable registerOrderNumber: String, @RequestParam("file") fileAttach: MultipartFile
-    ): BaseResponse {
-        return BaseResponse(cytologyServiceTestResultService.attachFile(registerOrderNumber, fileAttach))
-    }
-
     //Luu tam
     @PutMapping("/{registerOrderNumber}/detail/{serviceId}")
     fun saveTestResult(
         @PathVariable registerOrderNumber: String,
         @PathVariable serviceId: UUID,
-        @RequestBody param: CytologyTestResultRequest
+        @RequestPart(required = false) resultHeaderAttachFile: List<MultipartFile>?,
+        @RequestPart(required = true) param: CytologyTestResultRequest
     ): BaseResponse {
-        return BaseResponse(cytologyServiceTestResultService.save(registerOrderNumber, serviceId, param))
+        return BaseResponse(
+            cytologyServiceTestResultService.save(
+                registerOrderNumber,
+                serviceId,
+                param,
+                resultHeaderAttachFile
+            )
+        )
     }
 
     //Xac nhan ket qua
@@ -54,7 +53,7 @@ class CytologyServiceTestResultController(//XN TBH
     fun confirmResult(
         @PathVariable registerOrderNumber: String,
         @PathVariable serviceId: UUID
-    ): BaseResponse {
+    ): Any {
         return BaseResponse(cytologyServiceTestResultService.confirmResult(registerOrderNumber, serviceId))
     }
 
@@ -62,7 +61,7 @@ class CytologyServiceTestResultController(//XN TBH
     @PutMapping("/{registerOrderNumber}/delivery")
     fun deliveryResult(
         @PathVariable registerOrderNumber: String
-    ) {
-        cytologyServiceTestResultService.deliveryResult(registerOrderNumber)
+    ): Any {
+        return BaseResponse(cytologyServiceTestResultService.deliveryResult(registerOrderNumber))
     }
 }

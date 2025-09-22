@@ -6,7 +6,7 @@ import vn.vietlife.outpatientservice.business.lis.entity.PathologyServiceTestRes
 import java.util.*
 
 @Repository
-interface LisPathologyServiceTestResultRepository : JpaRepository<PathologyServiceTestResult, UUID> {
+interface PathologyServiceTestResultRepository : JpaRepository<PathologyServiceTestResult, UUID> {
     fun findByResultHeaderIdAndServiceId(
         resultHeaderId: UUID,
         serviceId: UUID

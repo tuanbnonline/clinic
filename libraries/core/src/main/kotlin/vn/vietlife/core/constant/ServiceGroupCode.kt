@@ -9,6 +9,8 @@ enum class ServiceGroupCode(
     XNTBH("XNTBH"),
     XNGPB("XNGPB"),
     XNVS("XNVS"),
+    XNTT("XNTT"),
+    XNDT("XNDT"),
 }
 
 enum class ServiceGroupTypeCode(

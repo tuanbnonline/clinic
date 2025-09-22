@@ -62,10 +62,10 @@ class ExaminationService(
                     regNum = register.code,
                     patientId = register.patientId,
                     registerId = register.id,
-                    registerOrderNumber = registerOrderService.generateServiceDocNum(
-                        it.serviceGroupCode ?: "",
-                        register
-                    ),
+//                    registerOrderNumber = registerOrderService.generateServiceDocNum(
+//                        it.serviceGroupCode ?: "",
+//                        register
+//                    ),
                     serviceTypeId = it.serviceTypeId,
                     serviceGroupId = it.serviceGroupId,
                     //TODO: add data

@@ -1,6 +1,5 @@
 package vn.vietlife.outpatientservice.business.lis.lis_test_result.dto
 
-import org.springframework.web.multipart.MultipartFile
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.*
@@ -17,10 +16,10 @@ class OutServiceSearch(
 
     var serviceGroupCode: String? = null,
 
-    var visitType: UUID? = null,//Loai Tham Kham
+    var requestType: UUID? = null,//Loai Tham Kham
     var fromOrderAt: LocalDate? = null,
     var toOrderAt: LocalDate? = null,
-    var deptOrder: String? = null, //noi chi dinh
+    var deptOrders: List<UUID>? = listOf(), //noi chi dinh
 )
 
 
@@ -32,54 +31,57 @@ interface OutServiceSearchResponse {
     var patientName: String?
     var gender: String?
     var dateOfBirth: LocalDate?
+
     var deptOrder: UUID?
-    var deptName: String?
-    var referralLabName: String?//Noi gui
+    var deptOrderName: String?
+
+    var deptSentOut: UUID?//Noi gui
+    var deptSentOutName: String//Noi gui
+
     var sentOutAt: LocalDateTime? //thoi gian gui
-    var sentOutBy: UUID?
-    var sentOutName: String? //nguoi gui
-    var receivedOutAt: LocalDateTime?//thoi gian nhan KQ
+    var userSentOut: UUID?
+    var userSentOutName: String? //nguoi gui
+
+    var reportedBy: UUID?
+    var reportedName: String?
+    var reportedAt: LocalDateTime?//thoi gian nhan KQ
+
     var signedAt: LocalDateTime?
     var signedBy: UUID?
     var signedName: String?
-    var outService: Boolean?
 }
 
+
 //Gui KQ
-open class SendOutService(
+class SendOutServiceDetailResponse(
     var deptSentOut: UUID? = null,//Noi gui
-    var userSentOut: UUID? = null, //nguoi gui
-    var note: String? = null
+    var sentOutBy: UUID? = null, //nguoi gui
+    var sentOutAt: LocalDateTime? = null, //thoi gian gui
+    var noteSentOut: String? = null,
+    var reportedBy: UUID? = null,
+    var reportedAt: LocalDateTime? = null,
+    var note: String? = null,
+    var signedAt: LocalDateTime? = null,
+    var attachments: List<SendOutAttachmentResponse> = listOf()
 )
 
-class SendOutServiceResponse(
+class SendOutAttachmentResponse {
+    var fileName: String? = null
+    var fileUrl: String? = null
+}
+
+
+
+//Gui KQ
+open class SentOutServiceRequest(
     var deptSentOut: UUID? = null,//Noi gui
-    var userSentOut: UUID? = null, //nguoi gui
-    var note: String? = null,
-    var sentOutAt: LocalDateTime? = null, //thoi gian gui
+    var sentOutBy: UUID? = null, //nguoi gui
+    var noteSentOut: String? = null
 )
 
 //Nhan KQ
-open class ReportedOutService(
+open class ReportedOutServiceRequest(
     var reportedBy: UUID? = null,
-    var attachFile: MultipartFile? = null,
     var note: String? = null
 )
-
-class ReportedOutServiceResponse(
-    var reportedAt: LocalDateTime? = null,
-    var attachFileUrl: String? = null,
-    var note: String? = null
-)
-
-
-//Tra KQ
-class DeliveryOutService(
-    var signedBy: UUID? = null,
-)
-
-class DeliveryOutServiceResponse(
-    var signedAt: LocalDateTime? = null,
-)
-
 

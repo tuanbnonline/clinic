@@ -6,7 +6,9 @@ class OtherTestResultSearch(
     var registerCode: String? = null,
     var registerOrderNumber: String? = null,
 //    val serviceGroupId: UUID? = null,
-    var serviceGroupCode: List<String>? = listOf()
+    var serviceGroupCode: List<String>? = listOf(),
+    var resultHeaderStatus: String? = null,
+    var isOutService: Boolean = false
 )
 
 interface OtherResultSearchResponse {

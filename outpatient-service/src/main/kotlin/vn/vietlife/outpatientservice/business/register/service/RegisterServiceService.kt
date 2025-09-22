@@ -424,6 +424,8 @@ class RegisterServiceService(
         //  XNSH            | ALT           |true          |
         //  XNSH             | AXLT         |false          |
         //
+        val siteId = requestUtils.getSiteId()
+        val siteCode = jpaUtils.getSiteById(requestUtils.getSiteId()!!)?.code!!
         var registerOrders = newPrescribedServices.groupBy { serviceMap[it.serviceId]!!.isOutService }
             .map { (isOutService, group) ->
                 val prescribedServiceGroupMap = group.groupBy { serviceMap[it.serviceId]!!.serviceGroupId }
@@ -433,12 +435,14 @@ class RegisterServiceService(
                         this@apply.isOutService = isOutService
                         modelMapper.map(first, this)
                         this@apply.serviceGroupId = serviceGroupId
-                        siteId = requestUtils.getSiteId()
+                        this@apply.siteId = siteId
                         regNum = register.code
                         patientId = register.patientId
                         this@apply.registerId = register.id
                         this@apply.examId = examId
+
                         registerOrderNumber = registerOrderService.generateServiceDocNum(
+                            siteCode,
                             serviceGroupCodeMap[serviceMap[first.serviceId]?.serviceGroupId] ?: "", register
                         )
                         serviceTypeId = serviceGroupMap[serviceMap[first.serviceId]?.serviceGroupId!!]?.typeId
@@ -461,7 +465,7 @@ class RegisterServiceService(
 
         // MAP registerOrderId cho RegisterServices & SAVE RegisterServices
         val registerOrderByServiceGroupMap =
-            registerOrders.associateBy { it -> "${it.isOutService}${it.serviceGroupId}" }
+            registerOrders.associateBy { "${it.isOutService}${it.serviceGroupId}" }
 
         var registerServices = newPrescribedServices.map {
             modelMapper.map(it, this)
@@ -485,6 +489,7 @@ class RegisterServiceService(
                 registerOrderNumber = registerOrder.registerOrderNumber
                 serviceTypeId = registerOrder.serviceTypeId
                 orderType = RegisterServiceEntity.OrderType.BY_REGISTER
+                this@apply.siteId = siteId
             }
         }
 

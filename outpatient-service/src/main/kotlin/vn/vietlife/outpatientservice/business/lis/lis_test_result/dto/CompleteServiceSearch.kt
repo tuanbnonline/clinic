@@ -12,10 +12,10 @@ class CompleteServiceSearch(
     var fromDateOfBirth: LocalDate? = null,
     var toDateOfBirth: LocalDate? = null,
     var serviceGroupCode: String? = null,
-    var visitType: UUID? = null,//Loai Tham Kham
+    var requestType: UUID? = null,//Loai Tham Kham
     var fromOrderAt: LocalDate? = null,
     var toOrderAt: LocalDate? = null,
-    var deptOrder: String? = null,
+    var deptOrders: List<UUID>? = listOf(), //noi chi dinh
 )
 
 
@@ -40,6 +40,7 @@ interface CompleteServiceSearchResponse {
     var collectedBy: UUID?
     var collectedName: String?
     var collectedAt: LocalDateTime?
+    var signedAt: LocalDateTime?
     var signedBy: UUID?
     var signedName: String?
 }
