@@ -104,7 +104,7 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID> {
               AND (CAST(:#{#examinationSearch.registerType} AS UUID) IS NULL OR r.register_type = :#{#examinationSearch.registerType})
               AND groupType.code = :examinationCode
               AND CASE
-                      WHEN r.no_fees = FALSE THEN true
+                      WHEN r.no_fees = TRUE THEN true
                       ELSE f.fee_status = :feeStatus
                 END
             ORDER BY r.created_at DESC

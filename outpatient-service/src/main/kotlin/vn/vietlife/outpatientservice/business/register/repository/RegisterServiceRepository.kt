@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
+import vn.vietlife.core.payload.response.BaseProjection
 import vn.vietlife.outpatientservice.business.examination.dto.response.projection.PrescribedServiceProjection
 import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.PrescribedServiceReceptionResponse
 import vn.vietlife.outpatientservice.business.register.constants.FeeStatus
@@ -451,4 +452,13 @@ where rs.is_active = true
     """, nativeQuery = true
     )
     fun findByIdDetail(id: UUID?): RegisterServiceProjection
+
+    @Query("""
+        SELECT s.id, s.code, s.name
+        FROM system.sys_service s
+                 JOIN hms.register_service rs ON s.id = rs.service_id AND rs.is_deleted = FALSE AND rs.is_active = TRUE
+                 JOIN hms.register_order ro ON rs.register_order_id = ro.id AND ro.is_deleted = FALSE AND ro.is_active = TRUE
+        WHERE ro.id = :registerOrderId
+    """, nativeQuery = true)
+    fun findByRegisterOrder(registerOrderId: UUID): List<BaseProjection>
 }

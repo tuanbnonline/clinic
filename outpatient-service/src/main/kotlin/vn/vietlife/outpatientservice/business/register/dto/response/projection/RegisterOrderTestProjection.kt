@@ -6,6 +6,10 @@ interface RegisterOrderTestProjection {
     val registerOrderId: UUID?
     val registerOrderNumber: String?
     val serviceGroupId: UUID?
+    val serviceGroupCode: String?
     val serviceGroupName: String?
+    val serviceTypeId: UUID?
+    val serviceTypeCode: String?
+    val serviceTypeName: String?
     val status: String?
 }
