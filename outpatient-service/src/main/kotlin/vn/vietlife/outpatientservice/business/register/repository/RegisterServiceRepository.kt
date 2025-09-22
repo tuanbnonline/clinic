@@ -421,6 +421,7 @@ WHERE rs.is_active = TRUE
        servicetype.name         as servicetypename,
        gender.name              as gendername,
        p.date_of_birth          as dateofbirth,
+       s.id                   as serviceId,
        s.name                   as servicename,
        r.register_date          as registerdate,
        rs.dept_service          as departmentid,

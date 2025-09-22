@@ -48,9 +48,16 @@ class ServiceResultProcedureService(
         val users =
             general?.let { serviceResultProcUserService.findByServiceResultProcUserId(it.getId()) }
                 ?: mutableListOf()
+        val attachment =
+            general?.getId()?.let {
+                fileClient.getByObjectIdAndObjectType(it, ObjectType.SERVICE_RESULT_PROCEDURE).run {
+                    if (status == HttpStatus.OK.value()) data else emptyList()
+                }
+            }
         return SurgeryProcedureResultResponse(
             general = general,
-            users = users
+            users = users,
+            attachment = attachment?.firstOrNull()
         )
     }
 

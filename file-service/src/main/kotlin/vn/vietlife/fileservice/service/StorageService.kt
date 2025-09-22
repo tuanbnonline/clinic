@@ -192,14 +192,14 @@ class StorageService(
     }
 
     fun deleteByObjectIdAndObjectType(objectId: UUID, objectType: ObjectType): List<Attachment> {
-        return attachmentRepository.findAllByObjectIdAndObjectType(objectId, objectType).map {
+        return attachmentRepository.findAllByObjectIdAndObjectTypeAndIsDeleted(objectId, objectType).map {
             it.isDeleted = true
             attachmentRepository.save(it)
         }
     }
 
     fun getByObjectIdAndObjectType(objectId: UUID, objectType: ObjectType): List<Attachment> {
-        return attachmentRepository.findAllByObjectIdAndObjectType(objectId, objectType)
+        return attachmentRepository.findAllByObjectIdAndObjectTypeAndIsDeleted(objectId, objectType)
     }
 
 

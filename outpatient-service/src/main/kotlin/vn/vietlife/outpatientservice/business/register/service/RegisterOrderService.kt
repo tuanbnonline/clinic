@@ -9,6 +9,7 @@ import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterOrderEntity
 import vn.vietlife.outpatientservice.business.register.exception.RegisterOrderNotFoundException
 import vn.vietlife.outpatientservice.business.register.repository.RegisterOrderRepository
+import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.datetime.DateTimeUtils
 import vn.vietlife.utils.exception.NotFoundException
 import java.util.*
@@ -18,6 +19,7 @@ import java.util.*
 class RegisterOrderService(
     private val registerOrderRepository: RegisterOrderRepository,
     private val seqGenerateTableService: SeqGenerateTableService,
+    private val requestUtils: RequestUtils,
 ) {
     fun findById(registerOrderId: UUID): RegisterOrderEntity {
         return registerOrderRepository.findById(registerOrderId).orElseThrow {
@@ -63,8 +65,9 @@ class RegisterOrderService(
         val dateCode = DateTimeUtils.formatDateTime(register.registerDate!!, DateTimeUtils.FormatType.GEN_CODE)
         val seq = seqGenerateTableService.getByTableRegisterOrder()
         val current = seq.currentSeq.toString().padStart(4, '0')
+        val siteCode = requestUtils.getSiteCode() ?: ""
         seqGenerateTableService.saveSeqGenerateTable(seq.apply { currentSeq++ })
-        return "AA.${serviceGroupCode}.${dateCode}.${current}"
+        return "$siteCode.$serviceGroupCode.$dateCode.$current"
     }
 
     fun getRegisterOrderHistories(registerId: UUID) = registerOrderRepository.getRegisterOrderHistories(registerId)

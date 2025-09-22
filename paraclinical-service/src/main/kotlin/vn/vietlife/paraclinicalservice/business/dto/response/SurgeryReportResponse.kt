@@ -1,9 +1,16 @@
 package vn.vietlife.paraclinicalservice.business.dto.response
 
 import vn.vietlife.core.constant.paraclinical.SurgeryReportStatus
+import vn.vietlife.utils.feign.dto.response.file.AttachmentFeignResponse
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.*
+
+data class SurgeryReportResponseWithFiles(
+    val information: SurgeryReportResponse? = null,
+    val attachments: List<AttachmentFeignResponse>? = null,
+)
+
 
 interface SurgeryReportResponse {
     fun getId(): UUID?

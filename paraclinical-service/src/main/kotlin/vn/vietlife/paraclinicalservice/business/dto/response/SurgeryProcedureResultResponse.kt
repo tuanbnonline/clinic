@@ -1,5 +1,6 @@
 package vn.vietlife.paraclinicalservice.business.dto.response
 
+import vn.vietlife.utils.feign.dto.response.file.AttachmentFeignResponse
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.*
@@ -7,6 +8,7 @@ import java.util.*
 data class SurgeryProcedureResultResponse(
     val general: SurgeryProcedureResultGeneral? = null,
     val users: MutableList<SurgeryProcedureResultUser>? = mutableListOf(),
+    val attachment: AttachmentFeignResponse? = null,
 )
 
 interface SurgeryProcedureResultGeneral {

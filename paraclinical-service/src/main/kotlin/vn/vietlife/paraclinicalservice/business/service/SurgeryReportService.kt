@@ -1,10 +1,11 @@
 package vn.vietlife.paraclinicalservice.business.service
 
 import jakarta.transaction.Transactional
+import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import vn.vietlife.core.constant.file.ObjectType
 import vn.vietlife.paraclinicalservice.business.dto.request.SurgeryReportRequest
-import vn.vietlife.paraclinicalservice.business.dto.response.SurgeryReportResponse
+import vn.vietlife.paraclinicalservice.business.dto.response.SurgeryReportResponseWithFiles
 import vn.vietlife.paraclinicalservice.business.entity.SurgeryReport
 import vn.vietlife.paraclinicalservice.business.exception.SurgeryReportNotFoundException
 import vn.vietlife.paraclinicalservice.business.repository.SurgeryReportRepository
@@ -102,8 +103,18 @@ class SurgeryReportService(
         }
     }
 
-    fun getByServiceResultProcedureId(serviceResultProcedureId: UUID): SurgeryReportResponse? {
-        return surgeryReportRepository.findFirstByRegisterServiceId(serviceResultProcedureId)
+    fun getByServiceResultProcedureId(serviceResultProcedureId: UUID): SurgeryReportResponseWithFiles? {
+        val information = surgeryReportRepository.findFirstByRegisterServiceId(serviceResultProcedureId)
+        val attachments =
+            information?.getId()?.let {
+                fileClient.getByObjectIdAndObjectType(it, ObjectType.SURGERY_REPORT).run {
+                    if (status == HttpStatus.OK.value()) data else emptyList()
+                }
+            }
+        return SurgeryReportResponseWithFiles(
+            information = information,
+            attachments = attachments,
+        )
     }
 
 }
