@@ -175,11 +175,20 @@ class StorageService(
     }
 
     fun editSingleFile(file: MultipartFile, objectId: UUID, objectType: ObjectType): Attachment? {
-        return editMultipleFile(listOf(file), objectId, objectType).firstOrNull()
+        return editMultipleFile(listOf(file), objectId, objectType, null).firstOrNull()
     }
 
-    fun editMultipleFile(files: List<MultipartFile>, objectId: UUID, objectType: ObjectType): List<Attachment> {
-        deleteByObjectIdAndObjectType(objectId, objectType)
+    fun editMultipleFile(
+        files: List<MultipartFile>,
+        objectId: UUID,
+        objectType: ObjectType,
+        deletedIds: List<UUID>?,
+    ): List<Attachment> {
+        if (deletedIds == null) {
+            deleteByObjectIdAndObjectType(objectId, objectType)
+        } else {
+            delete(DeleteAttachmentRequest(ids = deletedIds))
+        }
         return localMultiUpload(files, objectId, objectType)
     }
 
