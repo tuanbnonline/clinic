@@ -23,6 +23,7 @@ class ServiceResultRadiologyService(
     val logger = LoggerFactory.getLogger(this::class.java)
 
     fun getAllCompleted(
+        serviceTypeCode: String?,
         request: ServiceResultRadiologyRequest, pageable: Pageable
     ): Page<ServiceResultRadiologyResponse> {
         if (StringUtils.isBlank(request.registerCode)) {
@@ -34,7 +35,7 @@ class ServiceResultRadiologyService(
         if (StringUtils.isBlank(request.patientName)) {
             request.patientName = null
         }
-        return serviceResultRadiologyRepo.findAllCompleted(request, pageable)
+        return serviceResultRadiologyRepo.findAllCompleted(serviceTypeCode,request, pageable)
     }
 
     fun createRadiology(

@@ -22,6 +22,7 @@ class ServiceResultService(
     private val serviceResultHeaderRepository: ServiceResultHeaderRepository,
     private val serviceResultRadiologyService: ServiceResultRadiologyService,
     private val outpatientClient: OutpatientClient,
+    private val serviceResultHeaderService: ServiceResultHeaderService,
 
     ) {
 
@@ -35,7 +36,7 @@ class ServiceResultService(
         try {
             val serviceResultHeader = ServiceResultHeader().apply {
                 serviceGroupId = serviceResultRequest?.serviceGroupId
-                code = null
+                code = serviceResultHeaderService.generateCode(serviceTypeCode)
                 this.registerServiceId = registerServiceId
                 registerOrderId = serviceResultRequest?.registerOrderId
                 registerOrderNumber = serviceResultRequest?.registerOrderNumber

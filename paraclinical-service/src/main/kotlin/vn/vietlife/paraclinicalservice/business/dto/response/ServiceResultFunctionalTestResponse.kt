@@ -7,6 +7,7 @@ import java.util.*
 interface ServiceResultFunctionalTestResponse {
     val registerServiceId: UUID?
     val serviceResultHeaderId: UUID?
+    val serviceResultFunctionTestId: UUID?
     val registerOrderNumber: String?
     val registerCode: String?
     val patientName: String?

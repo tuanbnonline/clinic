@@ -17,6 +17,7 @@ interface ServiceResultFunctionTestRepository : JpaRepository<ServiceResultFunct
         """
        SELECT rs.id                    AS registerServiceId,
        srh.id                   AS serviceResultHeaderId,
+       srft.id                  AS serviceResultFunctionTestId,
        rs.register_order_number AS registerOrderNumber,
        r.code                   AS registerCode,
        p.full_name              AS patientName,
@@ -37,6 +38,7 @@ FROM hms.register_service rs
          LEFT JOIN system.sys_category gender
                    ON p.gender = gender.id AND gender.is_deleted = FALSE AND gender.is_active = TRUE
          INNER JOIN hms.service_result_header srh ON rs.id = srh.register_service_id
+         INNER JOIN hms.service_result_function_test srft ON rs.id = srft.service_detail_id AND srh.id = srft.result_header_id
          LEFT JOIN system.sys_employee se ON srh.signed_by = se.id
 WHERE rs.is_active = TRUE
   AND rs.is_deleted = FALSE

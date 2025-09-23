@@ -21,6 +21,6 @@ class ServiceResultRadiologyController(
         request: ServiceResultRadiologyRequest,
         pageable: Pageable,
     ) = BaseResponse(
-        serviceResultRadiologyService.getAllCompleted(request, pageable)
+        serviceResultRadiologyService.getAllCompleted(serviceTypeCode, request, pageable)
     )
 }

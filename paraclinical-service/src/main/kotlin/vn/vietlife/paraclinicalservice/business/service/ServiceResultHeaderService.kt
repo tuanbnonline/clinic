@@ -52,7 +52,7 @@ class ServiceResultHeaderService(
     }
 
 
-    private fun generateCode(serviceTypeCode: String): String {
+     fun generateCode(serviceTypeCode: String): String {
         val now = LocalDate.now()
         val dateCode = now.format(DateTimeFormatter.ofPattern("yyMMdd"))
         val seq: String =
