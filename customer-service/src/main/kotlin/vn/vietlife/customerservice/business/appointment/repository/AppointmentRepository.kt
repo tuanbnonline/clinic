@@ -43,9 +43,9 @@ interface AppointmentRepository : JpaRepository<Appointment, UUID> {
                (
                 select string_agg(
                     case
-                        when ss.name is not null and doctor.name is not null then ss.name || ' - ' || doctor.name
+                        when ss.name is not null and doctor.full_name is not null then ss.name || ' - ' || doctor.full_name
                         when ss.name is not null then ss.name
-                        when doctor.name is not null then doctor.name
+                        when doctor.full_name is not null then doctor.full_name
                         else ''
                       end,'; '
                 )
