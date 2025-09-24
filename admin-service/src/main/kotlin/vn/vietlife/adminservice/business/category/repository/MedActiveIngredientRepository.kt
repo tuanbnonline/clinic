@@ -7,6 +7,7 @@ import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.request.SearchMedActiveIngredientRequestDTO
 import vn.vietlife.adminservice.business.category.dto.response.MedActiveIngredientDTO
 import vn.vietlife.adminservice.business.category.entity.MedActiveIngredient
+import java.util.*
 
 interface MedActiveIngredientRepository : ICategoryRepository<MedActiveIngredient> {
 
@@ -28,8 +29,10 @@ interface MedActiveIngredientRepository : ICategoryRepository<MedActiveIngredien
         from MedActiveIngredient mai
             join Pharma m on mai.medicineId = m.id and m.isDeleted = false and m.isActive = true and mai.medicineId = :#{#search.medicineId}
             left join ActiveIngredient ai on mai.activeIngredient = ai.id and ai.isDeleted = false and ai.isActive = true
+        order by mai.major desc 
     """
     )
     fun search(search: SearchMedActiveIngredientRequestDTO, pageable: Pageable): Page<MedActiveIngredientDTO>
+    fun existsByMedicineIdAndActiveIngredient(medicineId: UUID, activeIngredient: UUID): Boolean
 
 }

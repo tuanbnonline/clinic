@@ -79,12 +79,6 @@ class StorageStockQuantityService(
     fun checkPharmaWithRemain(pharmaIds: List<UUID>, storageId: UUID) =
         storageStockQuantityRepository.checkPharmaRemain(pharmaIds.toTypedArray(), storageId)
 
-    fun getStockQuantityByPharmaIdAndStorageIdAndBatchNumber(
-        pharmaId: UUID,
-        storageId: UUID, batchNumber: String,
-    ) {
-        return
-    }
 
     fun plusQuantityByStorageStock(
         quantity: Long,
