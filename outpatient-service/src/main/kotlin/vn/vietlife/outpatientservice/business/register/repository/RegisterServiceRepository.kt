@@ -8,7 +8,6 @@ import org.springframework.data.jpa.repository.Query
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.core.payload.response.BaseProjection
 import vn.vietlife.outpatientservice.business.examination.dto.response.projection.PrescribedServicesProjection
-import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.PrescribedServiceReceptionResponse
 import vn.vietlife.outpatientservice.business.register.constants.FeeStatus
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceCoordinationRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceFunctionalTestRequest
@@ -226,28 +225,7 @@ WHERE rs.is_active = TRUE
     )
     fun softDeleteAllByRegisterId(registerId: UUID)
 
-    @Query(
-        """
-        SELECT 
-            ss.code AS serviceCode,
-            ss.name AS serviceName,
-            hro.register_order_number AS registerOrderNumber,
-            hcp.sid AS sid
-        FROM hms.register_service hrs
-        LEFT JOIN hms.register_order hro ON hro.id=hrs.register_order_id AND hro.is_deleted = FALSE AND hro.is_active = TRUE
-        JOIN system.sys_service ss ON ss.id=hrs.service_id AND ss.is_deleted = FALSE AND ss.is_active = TRUE 
-		JOIN system.sys_service_group ssg ON ssg.id=ss.service_group_id AND ssg.is_deleted = FALSE AND ssg.is_active = TRUE
-        JOIN system.sys_category sc_service_group_type ON sc_service_group_type.id=ssg.type_id AND sc_service_group_type.is_deleted = FALSE 
-		AND sc_service_group_type.is_active = TRUE AND sc_service_group_type.code=:serviceGroupTypeCode
-		LEFT JOIN hms.specimen hcp ON hcp.register_order_id=hro.id AND hcp.is_deleted = FALSE AND hcp.is_active = TRUE
-		WHERE hcp.sid=:sid AND hrs.is_deleted = FALSE AND hrs.is_active = TRUE
-    """, nativeQuery = true
-    )
-    fun findAllPrescribedServiceReception(
-        sid: String,
-        serviceGroupTypeCode: String,
-        pageable: Pageable,
-    ): Page<PrescribedServiceReceptionResponse>
+
 
     fun findAllByRegisterOrderId(registerOrderId: UUID): List<RegisterServiceEntity>
     fun findAllByRegisterOrderIdAndIsDeletedFalseAndIsActiveTrue(registerOrderId: UUID): List<RegisterServiceEntity>

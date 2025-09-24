@@ -167,12 +167,12 @@ class HBUServiceTestResultService(
         serviceResultHeader.signedBy = requestUtils.getEmployeeId()
         serviceResultHeader.signedAt = LocalDateTime.now()
 
-        if (serviceResultHeader.registerServiceId == null) eventPublisher.publishEvent(
-            RegisterOrderExecutedEvent(
-                serviceResultHeader.registerOrderId!!
-            )
-        )
-        else eventPublisher.publishEvent(RegisterServiceExecutedEvent(serviceResultHeader.registerServiceId!!))
+//        if (serviceResultHeader.registerServiceId == null) eventPublisher.publishEvent(
+//            RegisterOrderExecutedEvent(
+//                serviceResultHeader.registerOrderId!!
+//            )
+//        )
+//        else eventPublisher.publishEvent(RegisterServiceExecutedEvent(serviceResultHeader.registerServiceId!!))
     }
 
     @Transactional

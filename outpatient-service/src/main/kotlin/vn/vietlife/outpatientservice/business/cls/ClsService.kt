@@ -25,18 +25,18 @@ class ClsService(
     @Async
     fun onClsServicePaymentCompleted(event: ClsServicePaymentCompletedEvent) {
         val registerServices = registerServiceService.findAllById(event.registerServiceIds)
-        val serviceIds = registerServices.mapNotNull { it.serviceId }
+        val serviceIds = registerServices.mapNotNull { it.serviceId }.toSet()
         val services = registerServiceService.validateByServiceIdIn(serviceIds)
         val serviceMap = services.associateBy(ServiceFeignResponse::id)
 
         val serviceGroupIds =
-            services.map { it.serviceGroupId!! }.toSet().toList()
+            services.map { it.serviceGroupId!! }.toSet()
         val serviceGroups = registerServiceService.validateByServiceGroupIdIn(serviceGroupIds)
         val serviceGroupCodeMap = serviceGroups.associate { it.id to it.code }
         val serviceGroupTypeMap = serviceGroups.associate { it.id to it.typeCode }
         val clsPrescribedServices = registerServices.map {
             modelMapper.map(it, ClsPrescribedService::class.java).apply {
-                registerServiceId=it.id
+                registerServiceId = it.id
                 serviceGroupCode = serviceGroupCodeMap[it.serviceGroupId]
                 val service = serviceMap[it.serviceId]!!
                 testParameter = service.testParameter!!

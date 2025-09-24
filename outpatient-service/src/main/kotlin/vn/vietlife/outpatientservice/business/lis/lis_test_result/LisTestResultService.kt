@@ -40,7 +40,6 @@ class LisTestResultService(
     private val clsServiceResultHeaderService: ClsServiceResultHeaderService,
     private val lisSpecimenService: LabSpecimenService,
     private val labSpecimenTestRepository: LabSpecimenTestRepository,
-    private val registerServiceRepository: RegisterServiceRepository,
     private val eventPublisher: ApplicationEventPublisher,
     private val adminClient: AdminClient,
     private val lisClient: LisClient,
@@ -181,7 +180,7 @@ class LisTestResultService(
         labSpecimenTestRepository.saveAll(specimenTests)
 
         // registerServiceId & registerOrderId la UUID nen se ko bi trung key
-        //Neu registerServiceId=null moi registerOrderId chi co 1 serviceResultHeader
+        //Neu registerServiceId=null mỗi registerOrderId chi co 1 serviceResultHeader
         val serviceResultHeaderMap =
             serviceResultHeaders.associate { (it.registerServiceId ?: it.registerOrderId!!) to it.id!! }
 
@@ -208,7 +207,8 @@ class LisTestResultService(
         prescribedServices
             .filter { it.serviceGroupCode == ServiceGroupCode.XNTBH.code }
             .map {
-                val resultHeaderId = serviceResultHeaderMap[it.registerOrderId]!!
+                val resultHeaderId =
+                    serviceResultHeaderMap[it.registerServiceId] ?: serviceResultHeaderMap[it.registerOrderId]!!
                 CytologyPrescribedService(resultHeaderId, it.serviceId!!)
             }
             .takeIf { it.isNotEmpty() }
@@ -221,7 +221,8 @@ class LisTestResultService(
         prescribedServices
             .filter { it.serviceGroupCode == ServiceGroupCode.XNGPB.code }
             .map {
-                val resultHeaderId = serviceResultHeaderMap[it.registerOrderId]!!
+                val resultHeaderId =
+                    serviceResultHeaderMap[it.registerServiceId] ?: serviceResultHeaderMap[it.registerOrderId]!!
                 PathologyPrescribedService(resultHeaderId, it.serviceId!!)
             }
             .takeIf { it.isNotEmpty() }
@@ -235,7 +236,8 @@ class LisTestResultService(
                 it.serviceGroupCode == ServiceGroupCode.XNVS.code
             }
             .map {
-                val resultHeaderId = serviceResultHeaderMap[it.registerOrderId]!!
+                val resultHeaderId =
+                    serviceResultHeaderMap[it.registerServiceId] ?: serviceResultHeaderMap[it.registerOrderId]!!
                 MicrobiologyPrescribedService(resultHeaderId, it.serviceId!!)
             }
             .takeIf { it.isNotEmpty() }
@@ -248,7 +250,8 @@ class LisTestResultService(
             .filter {
                 it.serviceGroupCode == ServiceGroupCode.XNDT.code
             }.map {
-                val resultHeaderId = serviceResultHeaderMap[it.registerOrderId]!!
+                val resultHeaderId =
+                    serviceResultHeaderMap[it.registerServiceId] ?: serviceResultHeaderMap[it.registerOrderId]!!
                 DoublePrescribedService(resultHeaderId, it.serviceId!!)
             }
             .takeIf { it.isNotEmpty() }
@@ -261,7 +264,8 @@ class LisTestResultService(
             .filter {
                 it.serviceGroupCode == ServiceGroupCode.XNTT.code
             }.map {
-                val resultHeaderId = serviceResultHeaderMap[it.registerOrderId]!!
+                val resultHeaderId =
+                    serviceResultHeaderMap[it.registerServiceId] ?: serviceResultHeaderMap[it.registerOrderId]!!
                 TriplePrescribedService(resultHeaderId, it.serviceId!!)
             }
             .takeIf { it.isNotEmpty() }
@@ -273,7 +277,7 @@ class LisTestResultService(
     fun findAllPrescribedServiceReception(
         sid: String, pageable: Pageable
     ): Page<PrescribedServiceReceptionResponse> {
-        return registerServiceRepository.findAllPrescribedServiceReception(sid, ServiceGroupTypeCode.XN.value, pageable)
+        return lisTestResultRepository.findAllPrescribedServiceReception(sid, ServiceGroupTypeCode.XN.value, pageable)
     }
 
     @Transactional
