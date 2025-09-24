@@ -1,8 +1,14 @@
 package vn.vietlife.outpatientservice.business.examination.dto.response.projection
 
+import java.math.BigDecimal
 import java.util.*
 
-interface PrescribedServiceProjection {
+data class PrescribedServiceResponse(
+    var registerTotalPrice: BigDecimal?,
+    var prescribedServices: List<PrescribedServicesProjection>
+)
+
+interface PrescribedServicesProjection {
     var registerOrderId: UUID
     var registerServiceId: UUID?
     var serviceId: UUID?
@@ -15,4 +21,5 @@ interface PrescribedServiceProjection {
     var departmentId: UUID?
     var departmentName: String?
     var departmentIds: List<UUID>?
+    var execute: Boolean?
 }

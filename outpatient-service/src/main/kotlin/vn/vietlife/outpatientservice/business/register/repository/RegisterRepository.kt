@@ -115,7 +115,7 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
 
     @Query(
         """
-            SELECT r.id                    AS registerId,
+            SELECT DISTINCT r.id                    AS registerId,
                    r.code                  AS registerCode,
                    p.id                    AS patientId,
                    p.code                  AS pid,

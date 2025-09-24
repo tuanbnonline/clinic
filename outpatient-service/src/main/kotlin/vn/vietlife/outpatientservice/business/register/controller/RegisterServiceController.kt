@@ -54,7 +54,7 @@ class RegisterServiceController(
         BaseResponse(registerServiceService.getPrescribedServices(registerId))
 
     @PostMapping("/{registerId}/prescribed")
-    fun savePrescribedServices(
+    fun saveStandalonePrescribedServices(
         @PathVariable registerId: UUID,
         @RequestBody prescribedServices: List<PrescribedService>,
     ) = BaseResponse(registerServiceService.savePrescribedServices(registerId, prescribedServices))

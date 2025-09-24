@@ -15,6 +15,7 @@ import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.outpatientservice.business.event.ClsServicePaymentCompletedEvent
 import vn.vietlife.outpatientservice.business.event.RegisterServiceExecutedEvent
+import vn.vietlife.outpatientservice.business.examination.dto.response.projection.PrescribedServiceResponse
 import vn.vietlife.outpatientservice.business.examination.entity.ExamEntity
 import vn.vietlife.outpatientservice.business.examination.service.ExamService
 import vn.vietlife.outpatientservice.business.register.constants.FeeStatus
@@ -175,7 +176,7 @@ class RegisterServiceService(
                 //TODO: get user logged in
                 deptOrder =
                     registerRequest.deptId
-                userOrder = requestUtils.getUserId()?.let { userId -> jpaUtils.getEmployeeByUserId(userId) }?.id
+                userOrder = requestUtils.getEmployeeId()
 
                 areaId = areaIdFeign
 
@@ -247,8 +248,16 @@ class RegisterServiceService(
         return editOrSavePrescribedServiceEntities(registerId, null, prescribedServiceEntities)
     }
 
-    fun getPrescribedServices(registerId: UUID, examId: UUID) =
-        registerServiceRepository.findByRegisterIdAndExamId(registerId, examId)
+    fun getPrescribedServices(registerId: UUID, examId: UUID): PrescribedServiceResponse {
+        val registerTotalPrice = registerServiceRepository.calculateRegisterPrice(registerId)
+        val prescribedServices = registerServiceRepository.findByRegisterIdAndExamId(
+            registerId,
+            examId,
+            listOf(RegisterServiceStatus.PENDING_EXECUTION, RegisterServiceStatus.EXECUTING)
+        )
+
+        return PrescribedServiceResponse(registerTotalPrice, prescribedServices)
+    }
 
     fun getPrescribedServices(registerId: UUID) =
         registerServiceRepository.findAllPrescribedServiceByRegisterId(registerId)
@@ -489,6 +498,10 @@ class RegisterServiceService(
                 registerOrderNumber = registerOrder.registerOrderNumber
                 serviceTypeId = registerOrder.serviceTypeId
                 orderType = RegisterServiceEntity.OrderType.BY_REGISTER
+
+                userOrder = requestUtils.getEmployeeId()
+                deptOrder = requestUtils.getDepartmentId()
+
                 this@apply.siteId = siteId
             }
         }

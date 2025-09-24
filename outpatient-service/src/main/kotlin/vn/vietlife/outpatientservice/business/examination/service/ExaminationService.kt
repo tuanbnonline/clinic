@@ -53,7 +53,8 @@ class ExaminationService(
                 ServiceGroupTypePayload(
                     serviceTypeId = it.serviceTypeId!!,
                     serviceGroupId = it.serviceGroupId!!,
-                    serviceGroupCode = it.serviceGroupCode!!
+                    serviceGroupCode = it.serviceGroupCode!!,
+                    departmentId = it.departmentId!!,
                 )
             }
             .distinct()
@@ -73,6 +74,7 @@ class ExaminationService(
 
                     deptOrder = requestUtils.getDepartmentId(),
                     userOrder = requestUtils.getEmployeeId(),
+                    deptService = it.departmentId,
                     status = RegisterOrderEntity.RegisterOrderStatus.CREATED
                 )
             }
@@ -85,7 +87,7 @@ class ExaminationService(
         additionalSpecialties.sortedBy { it.isPrimary }
         val exams = additionalSpecialties.map {
             val exam = ExamEntity().apply {
-//                siteId =
+                siteId = requestUtils.getSiteId()
                 registerId = register.id!!
                 patientId = register.patientId
                 serviceId = it.serviceId
@@ -111,8 +113,8 @@ class ExaminationService(
                     status = RegisterServiceStatus.PENDING_PAYMENT
                     registerOrderId = registerOrders.find { order -> it.serviceGroupId == order.serviceGroupId }?.id
 
-                    //TODO: get user logged in
-                    //        registerServiceEntity.deptOrder = id user logged in
+                    userOrder = requestUtils.getUserId()
+                    deptOrder = requestUtils.getDepartmentId()
                 }
             })
 
