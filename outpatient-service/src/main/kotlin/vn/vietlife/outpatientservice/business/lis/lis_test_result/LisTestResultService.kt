@@ -119,6 +119,7 @@ class LisTestResultService(
             group.forEach { prescribedService ->
                 val sParameterByServiceId = serviceParameterMap[prescribedService.serviceId]
                 if (prescribedService.testParameter) {
+                    //CO CHI TIEU chi tiet THEM NHIEU specimenTest
                     sParameterByServiceId?.forEach { sParameter ->
                         val specimenTest = SpecimenTest().apply {
                             this.sid = sid
@@ -131,11 +132,13 @@ class LisTestResultService(
                         specimenTests.add(specimenTest)
                     }
                 } else {
+                    //KO CHI TIEU chi tiet THEM 1 specimenTest
                     val sParameter = sParameterByServiceId?.first()
                     val specimenTest = SpecimenTest().apply {
                         this.sid = sid
                         serviceId = sParameter?.serviceId
                         servicesCode = sParameter?.servicesCode
+                        parameterId = sParameter?.id
                         status = SpecimenTestStatus.DRAFT
                     }
                     specimenTests.add(specimenTest)
@@ -167,6 +170,7 @@ class LisTestResultService(
         specimenTests.forEach {
             val key = "${it.serviceId}${it.parameterId}"
             it.apply {
+                typeData = serviceRefRangeMap[key]?.typeData
                 unit = serviceRefRangeMap[key]?.unit
                 referenceRange = serviceRefRangeMap[key]?.referenceRange
             }

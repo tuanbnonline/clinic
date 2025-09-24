@@ -135,6 +135,7 @@ class HBUServiceTestResultService(
             resultHeaderId
         )
         val dto = modelMapper.map(serviceResultHeader, BHUTestResultResponse::class.java)
+        dto.resultHeaderId = serviceResultHeader.id
         val clsSpecimen = labSpecimenService.findByRegisterOrderId(serviceResultHeader.registerOrderId!!)
         dto.collectedAt = clsSpecimen.collectedAt
 
@@ -184,10 +185,10 @@ class HBUServiceTestResultService(
         )
         serviceResultHeader.deptService = requestUtils.getDepartmentId()
 
-        val serviceParameterTestResults = param.serviceTestResults?.flatMap {
+        val serviceParameterTestResults = param.serviceTestResults.flatMap {
             if (it.serviceParameters == null) listOf(it)
             else it.serviceParameters!!
-        } as List<HBUServiceParameterTestResult>
+        }
 
         val serviceTestResultMap = serviceParameterTestResults.associateBy { it.testId!! }
 
@@ -229,7 +230,7 @@ class HBUServiceTestResultService(
 
         val clsSpecimen = labSpecimenService.findByRegisterOrderId(serviceResultHeader.registerOrderId!!)
 
-        clsSpecimen.labAnalyzerId = param.serviceTestResults?.firstOrNull()?.labAnalyzerId
+        clsSpecimen.labAnalyzerId = param.serviceTestResults.firstOrNull()?.labAnalyzerId
 
         val clsSpecimenTests = labSpecimenTestRepository.findAllBySidAndConcatServiceIdAndParameterIdIn(
             clsSpecimen.sid!!, serviceIdParameterIdList
@@ -241,39 +242,32 @@ class HBUServiceTestResultService(
         }
     }
 
-    fun findAllTestServiceParameterByRegisterOrderNumber(resultHeaderId: UUID): List<HBUServiceHBUTestResult> {
+    fun findAllTestServiceParameterByResultHeaderId(resultHeaderId: UUID): List<HBUTestResult> {
         val serviceResultHeader = clsServiceResultHeaderService.findById(
             resultHeaderId
         )
+        val serviceParameterTestResults =
+            hbuServiceTestResultJDBCTemplate.findAllByResultHeaderId(serviceResultHeader.id!!)
 
-        val tsProjections = hbuServiceTestResultJDBCTemplate.findAllProjByResultHeaderId(serviceResultHeader.id!!)
+        val serviceParameterTestResultMap = serviceParameterTestResults.groupBy { it.serviceId }
 
-        val testResultMap = tsProjections.groupBy { tsProjection ->
-            HBUServiceHBUTestResult().apply {
-                modelMapper.map(tsProjection, this)
+        val dto = serviceParameterTestResultMap.map { (serviceId, items) ->
+            val head = items.first()
+            if (head.testParameter == false) {
+                head
+            } else {
+                HBUTestResult(
+                    serviceId = head.serviceId,
+                    serviceCode = head.serviceCode,
+                    serviceName = head.serviceName,
+                    labAnalyzerId = head.labAnalyzerId,
+                    testParameter = head.testParameter,
+                    serviceParameters = items
+                )
             }
         }
-        val testServiceParameters = testResultMap.keys.map { key ->
-            if (key.testParameter == false) key
-            else {
-                key.serviceParameters = testResultMap[key]?.map { projection ->
-                    modelMapper.map(
-                        projection, HBUServiceParameterTestResult::class.java
-                    )
-                }
-                key.apply {
-                    testId = null
-                    resultValue = null
-                    resultAt = null
-                    referenceRange = null
-                    unit = null
-                    status = null
-                    typeData = null
-                    abnormalFlag = null
-                }
-            }
-        }
-        return testServiceParameters
+
+        return dto
     }
 
     @Transactional

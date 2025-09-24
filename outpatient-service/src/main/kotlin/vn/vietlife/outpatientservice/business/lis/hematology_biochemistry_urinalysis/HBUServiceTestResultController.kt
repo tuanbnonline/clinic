@@ -90,7 +90,7 @@ class HBUServiceTestResultController(
         @PathVariable resultHeaderId: UUID,
     ): BaseResponse {
         return BaseResponse(
-            hbuServiceTestResultService.findAllTestServiceParameterByRegisterOrderNumber(
+            hbuServiceTestResultService.findAllTestServiceParameterByResultHeaderId(
                 resultHeaderId
             )
         )

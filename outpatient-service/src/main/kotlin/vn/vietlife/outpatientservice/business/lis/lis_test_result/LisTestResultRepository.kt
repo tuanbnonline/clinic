@@ -227,7 +227,7 @@ interface LisTestResultRepository : JpaRepository<ServiceResultHeader, UUID> {
             ssg.code AS serviceGroupCode
         FROM hms.service_result_header hcsrh
         LEFT JOIN hms.register_order hro ON hro.id=hcsrh.register_order_id AND hro.is_deleted = FALSE AND hro.is_active = TRUE
-        LEFT JOIN hms.register_service hrs ON hrs.register_order_id=hro.id AND hrs.is_deleted = FALSE AND hrs.is_active = TRUE
+        LEFT JOIN hms.register_service hrs ON hrs.id=hcsrh.register_service_id AND hrs.is_deleted = FALSE AND hrs.is_active = TRUE
         LEFT JOIN hms.patient hp ON hp.id=hro.patient_id AND hp.is_deleted = FALSE AND hp.is_active = TRUE
         LEFT JOIN system.sys_service ss ON ss.id=hrs.service_id AND ss.is_deleted = FALSE AND ss.is_active = TRUE
         LEFT JOIN system.sys_service_group ssg ON ssg.id=ss.service_group_id AND ssg.is_deleted = FALSE AND ssg.is_active = TRUE

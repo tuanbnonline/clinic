@@ -39,7 +39,7 @@ class ServiceRefRange(
     @Enumerated(EnumType.STRING)
     var typeData: TypeData? = null,
 
-    var splitData: Boolean = false,
+    var splitData: Boolean? = null,
 
     var generateValue: String? = null,
 

@@ -36,6 +36,7 @@ class ClsService(
         val serviceGroupTypeMap = serviceGroups.associate { it.id to it.typeCode }
         val clsPrescribedServices = registerServices.map {
             modelMapper.map(it, ClsPrescribedService::class.java).apply {
+                registerServiceId=it.id
                 serviceGroupCode = serviceGroupCodeMap[it.serviceGroupId]
                 val service = serviceMap[it.serviceId]!!
                 testParameter = service.testParameter!!

@@ -487,6 +487,7 @@ class RegisterServiceService(
                 registerOrderId = registerOrder.id
                 registerOrderNumber = registerOrder.registerOrderNumber
                 serviceTypeId = registerOrder.serviceTypeId
+                deptService= registerOrder.deptService
                 orderType = RegisterServiceEntity.OrderType.BY_REGISTER
                 this@apply.siteId = siteId
             }
