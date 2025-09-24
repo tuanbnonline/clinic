@@ -33,18 +33,20 @@ class ClsService(
             services.map { it.serviceGroupId!! }.toSet().toList()
         val serviceGroups = registerServiceService.validateByServiceGroupIdIn(serviceGroupIds)
         val serviceGroupCodeMap = serviceGroups.associate { it.id to it.code }
-
-
         val serviceGroupTypeMap = serviceGroups.associate { it.id to it.typeCode }
-        //CLS -> XN
-        registerServices.filter {
-            serviceGroupTypeMap[it.serviceGroupId] == ServiceType.XN.code
-        }.map { registerService ->
-            modelMapper.map(registerService, LisPrescribedService::class.java).apply {
-                serviceGroupCode = serviceGroupCodeMap[registerService.serviceGroupId]
-                testParameter = serviceMap[registerService.serviceId]?.testParameter!!
-                serviceCode = serviceMap[registerService.serviceId]?.code
+        val clsPrescribedServices = registerServices.map {
+            modelMapper.map(it, ClsPrescribedService::class.java).apply {
+                serviceGroupCode = serviceGroupCodeMap[it.serviceGroupId]
+                val service = serviceMap[it.serviceId]!!
+                testParameter = service.testParameter!!
+                separatePrint = service.separatePrint!!
+                serviceCode = serviceMap[it.serviceId]?.code
             }
+        }
+
+        //CLS -> XN
+        clsPrescribedServices.filter {
+            serviceGroupTypeMap[it.serviceGroupId] == ServiceType.XN.code
         }.takeIf {
             it.isNotEmpty()
         }?.let {
@@ -52,14 +54,8 @@ class ClsService(
         }
 
 //CLS -> Radiology (Chuan Doan Hinh ANH)
-        registerServices.filter {
+        clsPrescribedServices.filter {
             serviceGroupTypeMap[it.serviceGroupId] == ServiceType.CDHA.code
-        }.map { registerService ->
-            modelMapper.map(registerService, ClsPrescribedService::class.java).apply {
-                serviceGroupCode = serviceGroupCodeMap[registerService.serviceGroupId]
-                testParameter = serviceMap[registerService.serviceId]?.testParameter!!
-                registerServiceId = registerService.id
-            }
         }.takeIf {
             it.isNotEmpty()
         }?.let {

@@ -20,6 +20,7 @@ class CompleteServiceSearch(
 
 
 interface CompleteServiceSearchResponse {
+    var resultHeaderId: UUID?
     var pid: String?
     var sid: String?
     var registerCode: String?

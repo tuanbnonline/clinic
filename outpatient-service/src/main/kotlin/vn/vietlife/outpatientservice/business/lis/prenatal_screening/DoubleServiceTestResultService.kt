@@ -11,7 +11,6 @@ import vn.vietlife.core.constant.ServiceGroupCode
 import vn.vietlife.core.constant.file.ObjectType
 import vn.vietlife.outpatientservice.business.cls.ClsServiceResultHeaderService
 import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderStatus
-import vn.vietlife.outpatientservice.business.cls.entity.ServiceResultHeader
 import vn.vietlife.outpatientservice.business.event.RegisterOrderExecutedEvent
 import vn.vietlife.outpatientservice.business.event.RegisterServiceExecutedEvent
 import vn.vietlife.outpatientservice.business.event.DoublePrescribedServiceEvent
@@ -43,27 +42,10 @@ class DoubleServiceTestResultService(
     @EventListener
     fun onDoubleServicePrescribedEvent(event: DoublePrescribedServiceEvent) {
         val prescribedServices = event.prescribedServices
-        val prescribedServiceGroupMap = prescribedServices.groupBy { it.registerOrderId!! }
-
-        //Luu y bao gom ca xet nghiem gui ngoai
-        val serviceResultHeaders = prescribedServiceGroupMap.map { (registerOrderId, group) ->
-            val prescribedService = group.first()
-            ServiceResultHeader().apply {
-                this@apply.registerOrderId = registerOrderId
-                serviceGroupId = prescribedService.serviceGroupId
-                registerOrderNumber = prescribedService.registerOrderNumber
-                deptService = prescribedService.deptService
-                status = ClsServiceResultHeaderStatus.DRAFT
-            }
-        }.let {
-            clsServiceResultHeaderService.saveAll(it)
-        }
-
-        val serviceResultHeaderMap = serviceResultHeaders.associate { it.registerOrderId!! to it.id }
 
         prescribedServices.map {
             modelMapper.map(it, DoubleServiceTestResult::class.java).apply {
-                resultHeaderId = serviceResultHeaderMap[it.registerOrderId]
+                resultHeaderId = it.resultHeaderId
                 status = ServiceResultTestStatus.DRAFT
             }
         }.let {
@@ -71,21 +53,21 @@ class DoubleServiceTestResultService(
         }
     }
 
-    fun validationByRegisterOrderNumber(registerOrderNumber: String) {
-        val serviceResultHeader = clsServiceResultHeaderService.findFirstByRegisterOrderNumber(
-            registerOrderNumber
+    fun validationByRegisterOrderNumber(resultHeaderId: UUID) {
+        val serviceResultHeader = clsServiceResultHeaderService.findById(
+            resultHeaderId
         )
         val serviceGroupCode = adminClient.getServiceGroupById(serviceResultHeader.serviceGroupId!!).run {
             if (status == HttpStatus.OK.value()) data!!.code else throw ValidationException(
-                "ServiceGroup.registerOrderNumber.invalid",
-                "ServiceGroup.registerOrderNumber.invalid"
+                "ServiceGroup.resultHeaderId.invalid",
+                "ServiceGroup.resultHeaderId.invalid"
             )
         }
 
         if (serviceGroupCode != ServiceGroupCode.XNDT.code)
             throw ValidationException(
-                "registerOrderNumber.invalid",
-                "registerOrderNumber not is ${ServiceGroupCode.XNDT.code}"
+                "resultHeaderId.invalid",
+                "resultHeaderId not is ${ServiceGroupCode.XNDT.code}"
             )
     }
 
@@ -103,11 +85,10 @@ class DoubleServiceTestResultService(
             )
     }
 
-    fun findDetailByRegisterOrderNumber(registerOrderNumber: String, serviceId: UUID): DoubleTestResultResponse {
-        validationByRegisterOrderNumber(registerOrderNumber)
-        validationByServiceId(serviceId)
-        val serviceResultHeader = clsServiceResultHeaderService.findFirstByRegisterOrderNumber(
-            registerOrderNumber
+    fun findDetailByResultHeaderId(resultHeaderId: UUID, serviceId: UUID): DoubleTestResultResponse {
+
+        val serviceResultHeader = clsServiceResultHeaderService.findById(
+            resultHeaderId
         )
 
         val dto = modelMapper.map(serviceResultHeader, DoubleTestResultResponse::class.java)
@@ -116,8 +97,7 @@ class DoubleServiceTestResultService(
                 data?.map {
                     DoubleAttachmentResponse().apply {
                         fileName = it.fileName
-                        fileUrl =
-                            "http://localhost:8888/file-service/api/v1/public/file/download/path/${it.storagePath}"
+                        fileUrl = it.publicUrl
                     }
                 } ?: emptyList()
             }
@@ -134,6 +114,7 @@ class DoubleServiceTestResultService(
                     )
                 }
         modelMapper.map(serviceTestResult, dto)
+
         dto.risks = riskTestResultRepository.findAllByTripleDoubleTestId(serviceTestResult.id!!).map {
             modelMapper.map(it, RiskTestResultItem::class.java)
         }
@@ -144,15 +125,14 @@ class DoubleServiceTestResultService(
 
     @Transactional
     fun save(
-        registerOrderNumber: String,
+        resultHeaderId: UUID,
         serviceId: UUID,
         param: DoubleTestResultRequest,
         resultHeaderAttachFile: List<MultipartFile>?
     ) {
-        validationByRegisterOrderNumber(registerOrderNumber)
-        validationByServiceId(serviceId)
-        val serviceResultHeader = clsServiceResultHeaderService.findFirstByRegisterOrderNumber(
-            registerOrderNumber
+
+        val serviceResultHeader = clsServiceResultHeaderService.findById(
+            resultHeaderId
         )
 
         if (resultHeaderAttachFile != null && resultHeaderAttachFile.isNotEmpty()) {
@@ -172,9 +152,9 @@ class DoubleServiceTestResultService(
                     )
                 }
         modelMapper.map(param, serviceTestResult)
+        riskTestResultRepository.softDeleteAllByTripleDoubleTestId(serviceTestResult.id!!)
         param.risks?.forEach {
-            if (it.tripleDoubleTestId == null)
-                it.tripleDoubleTestId = serviceTestResult.id
+            it.tripleDoubleTestId = serviceTestResult.id
         }
         param.risks?.map { modelMapper.map(it, RiskTestResult::class.java) }
             ?.takeIf { it.isNotEmpty() }
@@ -184,11 +164,11 @@ class DoubleServiceTestResultService(
     }
 
     @Transactional
-    fun confirmResult(registerOrderNumber: String, serviceId: UUID) {
-        validationByRegisterOrderNumber(registerOrderNumber)
+    fun confirmResult(resultHeaderId: UUID, serviceId: UUID) {
+        validationByRegisterOrderNumber(resultHeaderId)
         validationByServiceId(serviceId)
-        val serviceResultHeader = clsServiceResultHeaderService.findFirstByRegisterOrderNumber(
-            registerOrderNumber
+        val serviceResultHeader = clsServiceResultHeaderService.findById(
+            resultHeaderId
         )
 
         val serviceTestResult = doubleServiceTestResultRepository.findByResultHeaderIdAndServiceId(
@@ -202,10 +182,10 @@ class DoubleServiceTestResultService(
     }
 
     @Transactional
-    fun deliveryResult(registerOrderNumber: String) {
-        validationByRegisterOrderNumber(registerOrderNumber)
-        val serviceResultHeader = clsServiceResultHeaderService.findFirstByRegisterOrderNumber(
-            registerOrderNumber
+    fun deliveryResult(resultHeaderId: UUID) {
+        validationByRegisterOrderNumber(resultHeaderId)
+        val serviceResultHeader = clsServiceResultHeaderService.findById(
+            resultHeaderId
         )
         val allConfirmed = doubleServiceTestResultRepository.findAllByResultHeaderId(serviceResultHeader.id!!)
             .all { it.status == ServiceResultTestStatus.CONFIRM }
@@ -217,8 +197,12 @@ class DoubleServiceTestResultService(
             serviceResultHeader.deptService = requestUtils.getDepartmentId()
         serviceResultHeader.signedBy = requestUtils.getEmployeeId()
         serviceResultHeader.signedAt = LocalDateTime.now()
-        eventPublisher.publishEvent(RegisterOrderExecutedEvent(serviceResultHeader.registerOrderId!!))
-        eventPublisher.publishEvent(RegisterServiceExecutedEvent(serviceResultHeader.registerOrderId!!))
+
+        //Cap nhat hai bang RegisterOrder va RegisterService la da thuc hien ket dich hoan thanh
+        if (serviceResultHeader.registerServiceId == null)
+            eventPublisher.publishEvent(RegisterOrderExecutedEvent(serviceResultHeader.registerOrderId!!))
+        else
+            eventPublisher.publishEvent(RegisterServiceExecutedEvent(serviceResultHeader.registerServiceId!!))
     }
 
 

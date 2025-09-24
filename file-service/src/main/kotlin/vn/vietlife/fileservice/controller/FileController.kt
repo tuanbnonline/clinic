@@ -145,5 +145,4 @@ class FileController(
     fun downloadFileById(@PathVariable id: UUID): ByteArray? {
         return storageService.getFileById(id)
     }
-
 }

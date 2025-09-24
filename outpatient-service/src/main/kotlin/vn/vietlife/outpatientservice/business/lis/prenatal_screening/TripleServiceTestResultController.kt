@@ -17,30 +17,30 @@ class TripleServiceTestResultController(//Triple Test Result
     val tripleServiceTestResultService: TripleServiceTestResultService
 ) {
 
-    @GetMapping("/{registerOrderNumber}/detail/{serviceId}")
+    @GetMapping("/{resultHeaderId}/detail/{serviceId}")
     fun findDetailTestResultByRegisterOrderNumber(
-        @PathVariable registerOrderNumber: String,
+        @PathVariable resultHeaderId: UUID,
         @PathVariable serviceId: UUID
     ): BaseResponse {
         return BaseResponse(
             tripleServiceTestResultService.findDetailByRegisterOrderNumber(
-                registerOrderNumber,
+                resultHeaderId,
                 serviceId
             )
         )
     }
 
     //Luu tam
-    @PutMapping("/{registerOrderNumber}/detail/{serviceId}")
+    @PutMapping("/{resultHeaderId}/detail/{serviceId}")
     fun saveTestResult(
-        @PathVariable registerOrderNumber: String,
+        @PathVariable resultHeaderId: UUID,
         @PathVariable serviceId: UUID,
         @RequestPart(required = false) resultHeaderAttachFile: List<MultipartFile>?,
         @RequestPart(required = true) param: TripleTestResultRequest
     ): BaseResponse {
         return BaseResponse(
             tripleServiceTestResultService.save(
-                registerOrderNumber,
+                resultHeaderId,
                 serviceId,
                 param,
                 resultHeaderAttachFile
@@ -49,19 +49,19 @@ class TripleServiceTestResultController(//Triple Test Result
     }
 
     //Xac nhan ket qua
-    @PutMapping("/{registerOrderNumber}/confirm/{serviceId}")
+    @PutMapping("/{resultHeaderId}/confirm/{serviceId}")
     fun confirmResult(
-        @PathVariable registerOrderNumber: String,
+        @PathVariable resultHeaderId: UUID,
         @PathVariable serviceId: UUID
     ): Any {
-        return BaseResponse(tripleServiceTestResultService.confirmResult(registerOrderNumber, serviceId))
+        return BaseResponse(tripleServiceTestResultService.confirmResult(resultHeaderId, serviceId))
     }
 
     //tra ket qua
-    @PutMapping("/{registerOrderNumber}/delivery")
+    @PutMapping("/{resultHeaderId}/delivery")
     fun deliveryResult(
-        @PathVariable registerOrderNumber: String
+        @PathVariable resultHeaderId: UUID
     ): Any {
-        return BaseResponse(tripleServiceTestResultService.deliveryResult(registerOrderNumber))
+        return BaseResponse(tripleServiceTestResultService.deliveryResult(resultHeaderId))
     }
 }

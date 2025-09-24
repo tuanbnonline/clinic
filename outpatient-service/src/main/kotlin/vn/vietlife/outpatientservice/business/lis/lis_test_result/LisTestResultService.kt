@@ -14,6 +14,7 @@ import vn.vietlife.core.constant.ServiceGroupCode
 import vn.vietlife.core.constant.ServiceGroupTypeCode
 import vn.vietlife.outpatientservice.business.cls.ClsServiceResultHeaderService
 import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderStatus
+import vn.vietlife.outpatientservice.business.cls.entity.ServiceResultHeader
 import vn.vietlife.outpatientservice.business.event.*
 import vn.vietlife.outpatientservice.business.lis.specimen.LabSpecimenService
 import vn.vietlife.outpatientservice.business.lis.specimen.LabSpecimenTestRepository
@@ -22,9 +23,9 @@ import vn.vietlife.outpatientservice.business.lis.entity.SpecimenStatus
 import vn.vietlife.outpatientservice.business.lis.entity.SpecimenTest
 import vn.vietlife.outpatientservice.business.lis.entity.SpecimenTestStatus
 import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.*
-import vn.vietlife.outpatientservice.business.register.exception.RegisterServiceOperationException
 import vn.vietlife.outpatientservice.business.register.repository.RegisterServiceRepository
 import vn.vietlife.utils.RequestUtils
+import vn.vietlife.utils.exception.OperationException
 import vn.vietlife.utils.exception.ValidationException
 import vn.vietlife.utils.feign.AdminClient
 import vn.vietlife.utils.feign.LisClient
@@ -50,45 +51,64 @@ class LisTestResultService(
     @EventListener
     fun onLisServicePrescribedEvent(event: LisPrescribedServiceEvent) {
         val prescribedServices = event.prescribedServices
-        val prescribedServiceGroupMap = prescribedServices.groupBy { it.registerOrderId!! }
-//        val serviceResultHeaders = prescribedServiceGroupMap.map { (registerOrderId, group) ->
-////            val prescribedService = group.first()
-////            ServiceResultHeader().apply {
-////                this@apply.registerOrderId = registerOrderId
-////                serviceGroupId = prescribedService.serviceGroupId
-////                registerOrderNumber = prescribedService.registerOrderNumber
-////                deptService = prescribedService.deptOrder
-////                status = ClsServiceResultHeaderStatus.DRAFT
-////            }
-////        }
 
-//        clsServiceResultHeaderService.saveAll(serviceResultHeaders)
-//
+        //In KQ riêng:
+        // IF separatePrint = true -> 1 PrescribedService -> 1 phiếu 1 phiếu kết quả
+        // IF separatePrint = false {
+        //      IF Cùng nhóm && Cùng Phiếu chỉ định {
+        //          In CHUNG 1 phiếu kết quả
+        //      }ELSE
+        //          In RIÊNG  1 phiếu kết quả
+        // }
 
-//        serviceResultHeaders.associate { it.registerOrderId!! to it.id }
+        val prescribedServiceGroupBy = prescribedServices.groupBy { it.separatePrint!! }
+        val serviceResultHeaders = prescribedServiceGroupBy.map { (separatePrint, group) ->
+            //In CHUNG 1 phiếu kết quả -> khi chỉ định đã tạo phiếu phiếu chỉ định theo service_group_id & is_out_service
+            if (separatePrint)
+                group.map {
+                    modelMapper.map(it, ServiceResultHeader::class.java)
+                        .apply { status = ClsServiceResultHeaderStatus.DRAFT }
+                }
+            else {
+
+                group.groupBy { it.registerOrderId!! }.map { (registerOrderId, group) ->
+                    val prescribedService = group.first()
+                    ServiceResultHeader().apply {
+                        this@apply.registerOrderId = registerOrderId
+                        serviceGroupId = prescribedService.serviceGroupId
+                        registerOrderNumber = prescribedService.registerOrderNumber
+                        deptService = prescribedService.deptService
+                        status = ClsServiceResultHeaderStatus.DRAFT
+                    }
+                }
+            }
+
+        }.flatMap { it }
+
+        clsServiceResultHeaderService.saveAll(serviceResultHeaders)
 
         val serviceIds = prescribedServices.map { it.serviceId!! }
         val serviceParameters = adminClient.getAllServiceParameterByServiceIdIn(serviceIds).run {
-            if (status == HttpStatus.OK.value()) this.data.content else throw RegisterServiceOperationException(
+            if (status == HttpStatus.OK.value()) this.data.content else throw OperationException(
                 code = "notFound",
                 message = i18n.getMessage("registerService.notFound")
             )
         }
+
         val serviceParameterMap = serviceParameters.groupBy { it.serviceId }
 
         val specimens = mutableListOf<Specimen>()
         val specimenTests = mutableListOf<SpecimenTest>()
 
-        prescribedServiceGroupMap.forEach { (registerOrderId, group) ->
+        prescribedServices.groupBy { it.registerOrderId }.forEach { (registerOrderId, group) ->
             val first = group.first()
             val sid = lisSpecimenService.getNextSid()
             val specimen = Specimen().apply {
                 this.sid = sid
+                barcode?.add(sid)
                 this@apply.registerOrderId = registerOrderId
                 patientId = first.patientId
                 this.registerId = first.registerId
-                //TODO: id loại mẫu bệnh phẩm trong danh mục dùng chung
-                sampleType = first.serviceGroupId
                 status = SpecimenStatus.NEW
                 orderAt = LocalDateTime.now()
             }
@@ -156,9 +176,12 @@ class LisTestResultService(
         lisSpecimenService.saveAll(specimens)
         labSpecimenTestRepository.saveAll(specimenTests)
 
+        // registerServiceId & registerOrderId la UUID nen se ko bi trung key
+        //Neu registerServiceId=null moi registerOrderId chi co 1 serviceResultHeader
+        val serviceResultHeaderMap =
+            serviceResultHeaders.associate { (it.registerServiceId ?: it.registerOrderId!!) to it.id!! }
 
-//        val serviceResultHeaderMap = serviceResultHeaders.associate { it.registerOrderId!! to it.id }
-        //val specimenMap = specimens.associate { it.registerOrderId!! to it.sid }
+        val specimenMap = specimens.associate { it.registerOrderId!! to it.sid }
 
         //XNTT,XNHH, XNSH
         prescribedServices
@@ -167,10 +190,11 @@ class LisTestResultService(
                         || it.serviceGroupCode == ServiceGroupCode.XNNT.code
                         || it.serviceGroupCode == ServiceGroupCode.XNSH.code
             }
-//            .map {
-//                val resultHeaderId = serviceResultHeaderMap[it.registerOrderId]!!
-//                HBUPrescribedService(it.registerOrderId!!, resultHeaderId, specimenMap[it.registerOrderId]!!)
-//            }
+            .map {
+                val resultHeaderId =
+                    serviceResultHeaderMap[it.registerServiceId] ?: serviceResultHeaderMap[it.registerOrderId]!!
+                HBUPrescribedService(resultHeaderId, specimenMap[it.registerOrderId]!!)
+            }
             .takeIf { it.isNotEmpty() }
             ?.let {
                 eventPublisher.publishEvent(HBUPrescribedServiceEvent(it))
@@ -179,10 +203,10 @@ class LisTestResultService(
         //cytology //TBH
         prescribedServices
             .filter { it.serviceGroupCode == ServiceGroupCode.XNTBH.code }
-//            .map {
-//                val resultHeaderId = serviceResultHeaderMap[it.registerOrderId]!!
-//                CytologyPrescribedService(resultHeaderId, it.serviceId!!)
-//            }
+            .map {
+                val resultHeaderId = serviceResultHeaderMap[it.registerOrderId]!!
+                CytologyPrescribedService(resultHeaderId, it.serviceId!!)
+            }
             .takeIf { it.isNotEmpty() }
             ?.let {
                 eventPublisher.publishEvent(CytologyPrescribedServiceEvent(it))
@@ -192,10 +216,10 @@ class LisTestResultService(
         //Pathology GPB
         prescribedServices
             .filter { it.serviceGroupCode == ServiceGroupCode.XNGPB.code }
-//            .map {
-//                val resultHeaderId = serviceResultHeaderMap[it.registerOrderId]!!
-//                PathologyPrescribedService(resultHeaderId, it.serviceId!!)
-//            }
+            .map {
+                val resultHeaderId = serviceResultHeaderMap[it.registerOrderId]!!
+                PathologyPrescribedService(resultHeaderId, it.serviceId!!)
+            }
             .takeIf { it.isNotEmpty() }
             ?.let {
                 eventPublisher.publishEvent(PathologyPrescribedServiceEvent(it))
@@ -206,10 +230,10 @@ class LisTestResultService(
             .filter {
                 it.serviceGroupCode == ServiceGroupCode.XNVS.code
             }
-//            .map {
-//                val resultHeaderId = serviceResultHeaderMap[it.registerOrderId]!!
-//                MicrobiologyPrescribedService(resultHeaderId, it.serviceId!!, it.serviceGroupCode!!)
-//            }
+            .map {
+                val resultHeaderId = serviceResultHeaderMap[it.registerOrderId]!!
+                MicrobiologyPrescribedService(resultHeaderId, it.serviceId!!)
+            }
             .takeIf { it.isNotEmpty() }
             ?.also {
                 eventPublisher.publishEvent(MicrobiologyPrescribedServiceEvent(it))
@@ -219,6 +243,9 @@ class LisTestResultService(
         prescribedServices
             .filter {
                 it.serviceGroupCode == ServiceGroupCode.XNDT.code
+            }.map {
+                val resultHeaderId = serviceResultHeaderMap[it.registerOrderId]!!
+                DoublePrescribedService(resultHeaderId, it.serviceId!!)
             }
             .takeIf { it.isNotEmpty() }
             ?.also {
@@ -229,6 +256,9 @@ class LisTestResultService(
         prescribedServices
             .filter {
                 it.serviceGroupCode == ServiceGroupCode.XNTT.code
+            }.map {
+                val resultHeaderId = serviceResultHeaderMap[it.registerOrderId]!!
+                TriplePrescribedService(resultHeaderId, it.serviceId!!)
             }
             .takeIf { it.isNotEmpty() }
             ?.also {

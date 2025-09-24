@@ -68,12 +68,9 @@ class RegisterServiceService(
 
     @EventListener
     fun onRegisterServiceExecutedEvent(event: RegisterServiceExecutedEvent) {
-        val registerServices = registerServiceRepository.findAllByRegisterOrderId(event.registerOrderId)
-        registerServices.forEach {
-            it.status = RegisterServiceStatus.EXECUTED
-        }
+        val registerServices = findById(event.registerServiceId)
+        registerServices.status = RegisterServiceStatus.EXECUTED
     }
-
 
     fun save(registerServiceEntity: RegisterServiceEntity): RegisterServiceEntity {
         return registerServiceRepository.save(registerServiceEntity)
@@ -86,7 +83,8 @@ class RegisterServiceService(
 
     fun validateByServiceIdIn(serviceIds: List<UUID>): List<ServiceFeignResponse> {
         if (serviceIds.isEmpty()) return emptyList()
-        val services = adminClient.getAllServiceDetailByIdIn(serviceIds).run {
+        //Trong adminClient.findAllServiceGroupByIdIn mac dinh Pageable.unpaged()
+        val services = adminClient.findAllServiceDetailByIdIn(serviceIds).run {
             if (status == HttpStatus.OK.value()) this.data!! else throw RegisterServiceOperationException(
                 code = "notFound",
                 message = i18n.getMessage("registerService.notFound")
@@ -99,7 +97,8 @@ class RegisterServiceService(
 
     fun validateByServiceGroupIdIn(serviceGroupIds: List<UUID>): List<ServiceGroupFeignResponse> {
         if (serviceGroupIds.isEmpty()) return emptyList()
-        val serviceGroups = adminClient.searchServiceGroup(serviceGroupIds).run {
+        //Trong adminClient.findAllServiceGroupByIdIn mac dinh Pageable.unpaged()
+        val serviceGroups = adminClient.findAllServiceGroupByIdIn(serviceGroupIds).run {
             if (status == HttpStatus.OK.value()) this.data.content else throw ValidationException(
                 "serviceGroup.notFound",
                 "serviceGroupIds not found"

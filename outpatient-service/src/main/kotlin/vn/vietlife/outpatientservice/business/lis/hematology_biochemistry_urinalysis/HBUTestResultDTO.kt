@@ -22,6 +22,7 @@ class HBUTestResultRequest(
 
 
 class BHUTestResultResponse {
+    var resultHeaderId: UUID? = null
     var registerOrderNumber: String? = null
     var reportedBy: UUID? = null
     var signedBy: UUID? = null

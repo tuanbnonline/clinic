@@ -1,5 +1,6 @@
 package vn.vietlife.fileservice.service
 
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.core.io.ByteArrayResource
 import org.springframework.core.io.Resource
 import org.springframework.data.domain.Page
@@ -10,6 +11,7 @@ import org.springframework.http.ResponseEntity
 import org.springframework.stereotype.Service
 import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.core.constant.file.ObjectType
+import vn.vietlife.fileservice.contanst.ENDPOINT_PREFIX
 import vn.vietlife.fileservice.dto.FileUploadRequest
 import vn.vietlife.fileservice.dto.request.DeleteAttachmentRequest
 import vn.vietlife.fileservice.dto.request.SearchAttachmentRequest
@@ -17,12 +19,15 @@ import vn.vietlife.fileservice.entity.Attachment
 import vn.vietlife.fileservice.repository.AttachmentRepository
 import vn.vietlife.minio.dto.ObjectFileDTO
 import vn.vietlife.minio.services.FileService
+import vn.vietlife.utils.RequestUtils
 import java.util.*
 
 @Service
 class StorageService(
     private val attachmentRepository: AttachmentRepository,
     private val fileService: FileService,
+    private val requestUtils: RequestUtils,
+    @Value("\${spring.application.name}") private val applicationName: String,
 ) {
 
     private fun createPathByObjectTypeAndObjectId(objectType: ObjectType, objectId: UUID): String {
@@ -140,11 +145,13 @@ class StorageService(
             channel = createPathByObjectTypeAndObjectId(objectType, objectId),
             files = files,
         )
+        val publicUrlPrefix = "/${applicationName}$ENDPOINT_PREFIX/public/files/download/path/"
         val attachments = uploadFiles.mapIndexed { index, objectFile ->
             Attachment.fromObjectFile(objectFile).apply {
                 this.objectId = objectId
                 this.objectType = objectType
                 this.objectIndex = index
+                this.publicUrl = "${publicUrlPrefix}${this.storagePath}"
             }
         }
         return attachmentRepository.saveAll(

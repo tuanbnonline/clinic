@@ -1,5 +1,7 @@
 package vn.vietlife.outpatientservice.business.lis.entity
 
+import io.hypersistence.utils.hibernate.type.json.JsonType
+import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.EnumType
 import jakarta.persistence.Enumerated
@@ -8,6 +10,7 @@ import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.Table
 import org.hibernate.annotations.SQLRestriction
+import org.hibernate.annotations.Type
 import vn.vietlife.utils.audit.BaseEntity
 import java.time.LocalDateTime
 import java.util.*
@@ -33,6 +36,8 @@ class Specimen(
 
     var registerId: UUID? = null,
 
+    // id loại mẫu bệnh phẩm trong danh mục dùng chung SAMPLE_TYPE
+    // tiep nhan mau nguoi dung se chon tren UI
     var sampleType: UUID? = null,
 
     var orderBy: UUID? = null,
@@ -41,7 +46,10 @@ class Specimen(
     var collectedAt: LocalDateTime? = null,
     var collectedBy: UUID? = null,
 
-    var barcode: String? = null,
+    @Column(columnDefinition = "jsonb")
+
+    @Type(JsonType::class)
+    var barcode: MutableList<String>? = mutableListOf(),
 
     @Enumerated(EnumType.STRING)
     var status: SpecimenStatus? = null,
