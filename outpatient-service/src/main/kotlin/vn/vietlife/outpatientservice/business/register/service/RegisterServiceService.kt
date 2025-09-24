@@ -263,9 +263,9 @@ class RegisterServiceService(
         lstRegisterService: List<RegisterServiceEntity>,
     ): List<RegisterServiceEntity> {
         try {
-            val lstRegisterServiceId = lstRegisterService.mapNotNull { it.id }
-            val lstRSServiceTypeKB = registerServiceRepository.findByIdsAndServiceTypeId(lstRegisterServiceId)
-            examService.saveExamAfterPayment(lstRSServiceTypeKB)
+//            val lstRegisterServiceId = lstRegisterService.mapNotNull { it.id }
+//            val lstRSServiceTypeKB = registerServiceRepository.findByIdsAndServiceTypeId(lstRegisterServiceId)
+//            examService.saveExamAfterPayment(lstRSServiceTypeKB)
             val inputIds = lstRegisterService.mapNotNull { it.id }
             val existingById = registerServiceRepository.findAllById(inputIds)
                 .associateBy { it.id }

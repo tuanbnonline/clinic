@@ -209,6 +209,7 @@ interface PaymentGeneralExportDataInterface {
     var feePayment: String?
     var patientPay: String?
     var patientLeftover: String?
+    var feeDate: LocalDate?
 }
 
 interface FeeDetailExportResInterface {
@@ -257,7 +258,7 @@ data class PaymentGeneralExportData(
     var feePayment: String? = null,
     var patientPay: String? = null,
     var patientLeftover: String? = null,
-    var feeDate: LocalDate
+    var feeDate: LocalDate?  = null,
 )
 
 data class FeeDetailExportGroupRes(
