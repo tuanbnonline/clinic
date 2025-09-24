@@ -35,9 +35,12 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
                    rs.type_price_id                                   AS priceTypeId,
                    rs.price                                           AS price,
                    rs.quantity                                        AS quantity,
+                   rs.is_combo                                        AS isCombo,
                    rs.dept_service                                    AS departmentId,
                    d.name                                             AS departmentName,
                    array_remove(array_agg(DISTINCT sd.dept_id), NULL) AS departmentIds,
+                   jsonb_agg(DISTINCT jsonb_build_object('priceTypeId', spd.type_price_id, 'price', spd.price)) 
+                        FILTER (WHERE spd.type_price_id IS NOT NULL)  AS prices,
                    EXISTS (SELECT 1
                            FROM hms.register_service hrs
                            WHERE hrs.register_id = :registerId
@@ -49,6 +52,7 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
                      LEFT JOIN system.sys_service s ON rs.service_id = s.id AND s.is_active = true AND s.is_deleted = false
                      LEFT JOIN system.sys_department d ON d.id = rs.dept_service AND d.is_active = true AND d.is_deleted = false
                      LEFT JOIN system.sys_service_dept sd ON sd.service_id = s.id AND sd.is_active = true AND sd.is_deleted = false
+                     LEFT JOIN system.sys_service_price_detail spd ON s.id = spd.service_id AND spd.site_id = :siteId
             WHERE rs.register_id = :registerId
               AND rs.exam_id = :examId
               AND rs.is_deleted = false
@@ -57,6 +61,7 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
     """, nativeQuery = true
     )
     fun findByRegisterIdAndExamId(
+        siteId: UUID,
         registerId: UUID,
         examId: UUID,
         executeStatuses: List<RegisterServiceStatus>

@@ -335,4 +335,15 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
     """, nativeQuery = true
     )
     fun findByIdWithDocTypeCode(id: UUID): RegisterEntityProjection
+
+    @Query(
+        """
+        SELECT cps.price_type
+        FROM system.sys_customer_price_service cps
+                 JOIN hms.register r ON cps.customer_type = r.register_type
+        WHERE cps.is_default = TRUE
+          AND r.id = :registerId
+    """, nativeQuery = true
+    )
+    fun findDefaultRegisterType(registerId: UUID): UUID?
 }

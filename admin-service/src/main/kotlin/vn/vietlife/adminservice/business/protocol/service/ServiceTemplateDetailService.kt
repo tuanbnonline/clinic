@@ -48,19 +48,26 @@ class ServiceTemplateDetailService(
             .groupBy { it.serviceId }
             .map { (_, duplicates) ->
                 val first = duplicates.first()
+
+                val prices = duplicates.map {
+                    PrescribedServicePriceResponse(
+                        priceTypeId = it.priceTypeId,
+                        price = it.price,
+                        isDefault = it.isDefault,
+                    )
+                }.distinctBy { it.priceTypeId }
+
+                val default = prices.find { it.isDefault == true }
+                    ?: prices.firstOrNull()
+
                 first.copy(
                     departmentIds = duplicates
                         .flatMap { it.departmentIds }
                         .filterNotNull()
                         .distinct(),
-
-                    prices = duplicates.map {
-                        PrescribedServicePriceResponse(
-                            priceTypeId = it.priceTypeId,
-                            price = it.price,
-                            isDefault = it.isDefault,
-                        )
-                    }.distinctBy { it.priceTypeId }
+                    prices = prices,
+                    price = default?.price,
+                    priceTypeId = default?.priceTypeId,
                 )
             }
     }

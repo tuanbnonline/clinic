@@ -71,4 +71,9 @@ class RegisterController(
     fun getSummaryByPatientId(@RequestParam patientId: UUID): BaseResponse {
         return BaseResponse(registerService.getSummaryByPatientId(patientId))
     }
+
+    @GetMapping("/{registerId}/default-price-type")
+    fun getDefaultPriceType(@PathVariable registerId: UUID): BaseResponse {
+        return BaseResponse(registerService.getDefaultPriceType(registerId))
+    }
 }

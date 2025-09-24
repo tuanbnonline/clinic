@@ -4,6 +4,7 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
+import vn.vietlife.adminservice.business.category.dto.BaseCategory
 import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.ServiceGroupDeptSearchRequest
 import vn.vietlife.adminservice.business.category.dto.ServiceGroupDeptSearchResponse
@@ -65,4 +66,13 @@ interface ServiceDeptRepository : ICategoryRepository<ServiceDept> {
     """
     )
     fun searchServiceGroupDept(searchModel: ServiceGroupDeptSearchRequest): List<ServiceGroupDeptSearchResponse>
+
+    @Query("""
+        SELECT new vn.vietlife.adminservice.business.category.dto.BaseCategory(d)
+        FROM Department d
+            JOIN ServiceDept sd ON d.id = sd.deptId AND sd.siteId = :siteId
+            JOIN Service s ON sd.serviceId = s.id AND s.isDeleted = FALSE AND s.isActive = TRUE AND s.id = :serviceId 
+        WHERE d.isDeleted = FALSE AND d.isActive = TRUE
+    """)
+    fun findDepartmentByService(siteId: UUID, serviceId: UUID): List<BaseCategory>
 }
