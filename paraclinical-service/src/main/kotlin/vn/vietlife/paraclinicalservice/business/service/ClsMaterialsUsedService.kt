@@ -21,7 +21,6 @@ class ClsMaterialsUsedService(
             request.toClsMaterialsUsed()
         )
         //Tao stockDocument
-        pharmaClient.
         //Save detail
         val items = clsMaterialsUsedDetailService.saveAllClsMaterialUsedDetail(
             request.items.map { it.toMaterialsUsedDetail(materialsUsed.id!!) }
