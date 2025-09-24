@@ -2,7 +2,7 @@ package vn.vietlife.outpatientservice.business.lis.hematology_biochemistry_urina
 
 import com.fasterxml.jackson.databind.ObjectMapper
 import org.modelmapper.ModelMapper
-import org.springframework.cloud.client.discovery.DiscoveryClient
+import org.springframework.context.ApplicationEventPublisher
 import org.springframework.context.event.EventListener
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
@@ -13,30 +13,31 @@ import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.core.constant.file.ObjectType
 import vn.vietlife.outpatientservice.business.cls.ClsServiceResultHeaderService
 import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderStatus
-import vn.vietlife.outpatientservice.business.cls.entity.ServiceResultHeader
 import vn.vietlife.outpatientservice.business.event.HBUPrescribedServiceEvent
 import vn.vietlife.outpatientservice.business.event.Lis2ClsTestResultEvent
+import vn.vietlife.outpatientservice.business.event.RegisterOrderExecutedEvent
+import vn.vietlife.outpatientservice.business.event.RegisterServiceExecutedEvent
 import vn.vietlife.outpatientservice.business.lis.entity.HBUServiceTestResult
 import vn.vietlife.outpatientservice.business.lis.entity.ServiceResultTestStatus
 import vn.vietlife.outpatientservice.business.lis.entity.SpecimenTestStatus
-import vn.vietlife.outpatientservice.business.lis.specimen.LabSpecimenRepository
 import vn.vietlife.outpatientservice.business.lis.specimen.LabSpecimenService
 import vn.vietlife.outpatientservice.business.lis.specimen.LabSpecimenTestJDBCTemplate
 import vn.vietlife.outpatientservice.business.lis.specimen.LabSpecimenTestRepository
 import vn.vietlife.utils.RequestUtils
-import vn.vietlife.utils.exception.NotFoundException
 import vn.vietlife.utils.exception.OperationException
 import vn.vietlife.utils.feign.FileClient
 import vn.vietlife.utils.feign.LisClient
 import vn.vietlife.utils.feign.dto.RefRangeServiceParameterFeignRequest
 import vn.vietlife.utils.feign.dto.ServiceParameterFeignRequest
 import java.time.LocalDateTime
+import java.util.UUID
 
 @Service
 class HBUServiceTestResultService(
     private val labSpecimenService: LabSpecimenService,
     private val labSpecimenTestRepository: LabSpecimenTestRepository,
     private val labSpecimenTestJDBCTemplate: LabSpecimenTestJDBCTemplate,
+    private val eventPublisher: ApplicationEventPublisher,
     val clsServiceResultHeaderService: ClsServiceResultHeaderService,
     val hbuServiceTestResultJDBCTemplate: HBUServiceTestResultJDBCTemplate,
     val hbuServiceTestResultRepository: HBUServiceTestResultRepository,
@@ -45,7 +46,6 @@ class HBUServiceTestResultService(
     val requestUtils: RequestUtils,
     val modelMapper: ModelMapper,
     val objectMapper: ObjectMapper,
-    private val simpleDiscoveryClient: DiscoveryClient
 ) {
     fun searchTestResult(searchModel: HBUTestResultSearch, pageable: Pageable): Page<TestResultSearchResponse> {
         return labSpecimenService.searchTestResult(searchModel, pageable)
@@ -69,25 +69,12 @@ class HBUServiceTestResultService(
     @EventListener
     fun onHBUPrescribedServiceEvent(event: HBUPrescribedServiceEvent) {
         val prescribedServices = event.prescribedServices
-        val prescribedServiceGroupMap = prescribedServices.groupBy { it.registerOrderId!! }
-        val serviceResultHeaders = prescribedServiceGroupMap.map { (registerOrderId, group) ->
-            val prescribedService = group.first()
-            ServiceResultHeader().apply {
-                this@apply.registerOrderId = registerOrderId
-                serviceGroupId = prescribedService.serviceGroupId
-                registerOrderNumber = prescribedService.registerOrderNumber
-                status = ClsServiceResultHeaderStatus.DRAFT
-            }
-        }
-        clsServiceResultHeaderService.saveAll(serviceResultHeaders)
-
-        serviceResultHeaders.map {
-            val sid = labSpecimenService.findByRegisterOrderId(it.registerOrderId!!).sid!!
-            val specimenTests = labSpecimenTestRepository.findAllBySid(sid)
+        prescribedServices.map {
+            val specimenTests = labSpecimenTestRepository.findAllBySid(it.sid)
             specimenTests.map { specimenTest ->
                 modelMapper.map(specimenTest, HBUServiceTestResult::class.java).apply {
                     id = null
-                    resultHeaderId = it.id
+                    resultHeaderId = it.resultHeaderId
                     status = ServiceResultTestStatus.DRAFT
                 }
             }
@@ -98,10 +85,10 @@ class HBUServiceTestResultService(
 
     @Transactional
     fun saveTestResult(
-        registerOrderNumber: String, param: HBUTestResultRequest, attachFiles: List<MultipartFile>?
+        resultHeaderId: UUID, param: HBUTestResultRequest, attachFiles: List<MultipartFile>?
     ) {
-        val clsServiceResultHeader = clsServiceResultHeaderService.findFirstByRegisterOrderNumber(
-            registerOrderNumber
+        val clsServiceResultHeader = clsServiceResultHeaderService.findById(
+            resultHeaderId
         )
         try {
             modelMapper.map(param, clsServiceResultHeader)
@@ -130,8 +117,7 @@ class HBUServiceTestResultService(
                 }
             }
 
-            val clsSpecimen =
-                labSpecimenService.findByRegisterOrderId(clsServiceResultHeader.registerOrderId!!)
+            val clsSpecimen = labSpecimenService.findByRegisterOrderId(clsServiceResultHeader.registerOrderId!!)
 
             clsSpecimen.labAnalyzerId = param.serviceTestResults?.firstOrNull()?.labAnalyzerId
         } catch (e: Exception) {
@@ -142,23 +128,22 @@ class HBUServiceTestResultService(
         }
     }
 
-    fun findTestResultDetailByRegisterOrderNumber(
-        registerOrderNumber: String
+    fun findTestResultDetailByResultHeaderId(
+        resultHeaderId: UUID
     ): BHUTestResultResponse {
-        val serviceResultHeader = clsServiceResultHeaderService.findFirstByRegisterOrderNumber(
-            registerOrderNumber
+        val serviceResultHeader = clsServiceResultHeaderService.findById(
+            resultHeaderId
         )
         val dto = modelMapper.map(serviceResultHeader, BHUTestResultResponse::class.java)
         val clsSpecimen = labSpecimenService.findByRegisterOrderId(serviceResultHeader.registerOrderId!!)
-        dto.collectedAt = clsSpecimen?.collectedAt
+        dto.collectedAt = clsSpecimen.collectedAt
 
         dto.attachments =
             fileClient.getByObjectIdAndObjectType(serviceResultHeader.id!!, ObjectType.SERVICE_RESULT_HEADER).run {
                 data?.map {
                     HBUTestResultAttachmentResponse().apply {
                         fileName = it.fileName
-                        fileUrl =
-                            "http://localhost:8888/file-service/api/v1/public/file/download/path/${it.storagePath}"
+                        fileUrl = it.publicUrl
                     }
                 } ?: emptyList()
             }
@@ -166,9 +151,9 @@ class HBUServiceTestResultService(
     }
 
     @Transactional
-    fun deliveryResult(registerOrderNumber: String): BHUTestResultResponse {
-        val serviceResultHeader = clsServiceResultHeaderService.findFirstByRegisterOrderNumber(
-            registerOrderNumber
+    fun deliveryResult(resultHeaderId: UUID) {
+        val serviceResultHeader = clsServiceResultHeaderService.findById(
+            resultHeaderId
         )
 
         val allConfirmed = hbuServiceTestResultRepository.findAllByResultHeaderId(serviceResultHeader.id!!)
@@ -177,20 +162,25 @@ class HBUServiceTestResultService(
             throw OperationException("service.allConfirmed", "All service of register not confirmed")
         }
         serviceResultHeader.status = ClsServiceResultHeaderStatus.COMPLETE
-        if (serviceResultHeader.deptService == null)
-            serviceResultHeader.deptService = requestUtils.getDepartmentId()
+        if (serviceResultHeader.deptService == null) serviceResultHeader.deptService = requestUtils.getDepartmentId()
         serviceResultHeader.signedBy = requestUtils.getEmployeeId()
         serviceResultHeader.signedAt = LocalDateTime.now()
-        return findTestResultDetailByRegisterOrderNumber(registerOrderNumber)
+
+        if (serviceResultHeader.registerServiceId == null) eventPublisher.publishEvent(
+            RegisterOrderExecutedEvent(
+                serviceResultHeader.registerOrderId!!
+            )
+        )
+        else eventPublisher.publishEvent(RegisterServiceExecutedEvent(serviceResultHeader.registerServiceId!!))
     }
 
     @Transactional
     fun updateTestStatusServiceParameter(
-        registerOrderNumber: String,
+        resultHeaderId: UUID,
         param: HBUTestParameterRequest,
     ) {
-        val serviceResultHeader = clsServiceResultHeaderService.findFirstByRegisterOrderNumber(
-            registerOrderNumber
+        val serviceResultHeader = clsServiceResultHeaderService.findById(
+            resultHeaderId
         )
         serviceResultHeader.deptService = requestUtils.getDepartmentId()
 
@@ -251,9 +241,9 @@ class HBUServiceTestResultService(
         }
     }
 
-    fun findAllTestServiceParameterByRegisterOrderNumber(registerOrderNumber: String): List<HBUServiceHBUTestResult> {
-        val serviceResultHeader = clsServiceResultHeaderService.findFirstByRegisterOrderNumber(
-            registerOrderNumber
+    fun findAllTestServiceParameterByRegisterOrderNumber(resultHeaderId: UUID): List<HBUServiceHBUTestResult> {
+        val serviceResultHeader = clsServiceResultHeaderService.findById(
+            resultHeaderId
         )
 
         val tsProjections = hbuServiceTestResultJDBCTemplate.findAllProjByResultHeaderId(serviceResultHeader.id!!)
@@ -287,9 +277,7 @@ class HBUServiceTestResultService(
     }
 
     @Transactional
-    fun cancelResult(registerOrderNumber: String) {
-        clsServiceResultHeaderService.findFirstByRegisterOrderNumber(registerOrderNumber).let {
-            it.status = ClsServiceResultHeaderStatus.CANCEL
-        }
+    fun cancelResult(resultHeaderId: UUID) {
+        clsServiceResultHeaderService.findById(resultHeaderId).status = ClsServiceResultHeaderStatus.CANCEL
     }
 }

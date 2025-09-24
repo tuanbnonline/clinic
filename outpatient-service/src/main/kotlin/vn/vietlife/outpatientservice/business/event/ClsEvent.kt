@@ -14,6 +14,7 @@ open class ClsPrescribedService(
     var serviceId: UUID? = null,
     var serviceCode: String? = null,
     var testParameter: Boolean = false,
+    var separatePrint: Boolean? = true,
     var registerServiceId: UUID? = null,
     var registerOrderId: UUID? = null,
     var registerOrderNumber: String? = null,

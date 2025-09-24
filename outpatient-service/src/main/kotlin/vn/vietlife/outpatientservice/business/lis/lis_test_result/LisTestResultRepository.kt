@@ -37,6 +37,7 @@ interface LisTestResultRepository : JpaRepository<ServiceResultHeader, UUID> {
                 hcs.collected_by AS collectedBy,
                 sec.full_name AS collectedName,
                 hcs.collected_at AS collectedAt,
+                csrh.id AS resultHeaderId,
                 csrh.status AS resultHeaderStatus,
                 csrh.signed_at AS signedAt,
                 csrh.signed_by AS signedBy,
@@ -77,6 +78,7 @@ interface LisTestResultRepository : JpaRepository<ServiceResultHeader, UUID> {
                 hcs.collected_by,
                 sec.full_name,
                 hcs.collected_at,
+                csrh.id,
                 csrh.status,
                 csrh.signed_at,
                 csrh.signed_by,
@@ -157,6 +159,7 @@ interface LisTestResultRepository : JpaRepository<ServiceResultHeader, UUID> {
                 sd_dept_order.name AS deptOrderName,
                 hro.register_order_number AS registerOrderNumber,
                 hcs.sid,
+                csrh.id AS resultHeaderId,
                 csrh.dept_sent_out AS deptSentOut,
                 sd_dept_sent_out.name AS deptSentOutName,
                 csrh.sent_out_by AS sentOutBy,
@@ -214,6 +217,7 @@ interface LisTestResultRepository : JpaRepository<ServiceResultHeader, UUID> {
     @Query(
         """
         SELECT
+            hcsrh.id AS resultHeaderId,
             hro.register_order_number AS registerOrderNumber,
             hp.code AS pid,
             hp.full_name AS patientName,

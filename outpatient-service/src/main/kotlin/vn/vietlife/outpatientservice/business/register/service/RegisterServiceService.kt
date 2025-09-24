@@ -69,12 +69,9 @@ class RegisterServiceService(
 
     @EventListener
     fun onRegisterServiceExecutedEvent(event: RegisterServiceExecutedEvent) {
-        val registerServices = registerServiceRepository.findAllByRegisterOrderId(event.registerOrderId)
-        registerServices.forEach {
-            it.status = RegisterServiceStatus.EXECUTED
-        }
+        val registerServices = findById(event.registerServiceId)
+        registerServices.status = RegisterServiceStatus.EXECUTED
     }
-
 
     fun save(registerServiceEntity: RegisterServiceEntity): RegisterServiceEntity {
         return registerServiceRepository.save(registerServiceEntity)
@@ -87,7 +84,8 @@ class RegisterServiceService(
 
     fun validateByServiceIdIn(serviceIds: List<UUID>): List<ServiceFeignResponse> {
         if (serviceIds.isEmpty()) return emptyList()
-        val services = adminClient.getAllServiceDetailByIdIn(serviceIds).run {
+        //Trong adminClient.findAllServiceGroupByIdIn mac dinh Pageable.unpaged()
+        val services = adminClient.findAllServiceDetailByIdIn(serviceIds).run {
             if (status == HttpStatus.OK.value()) this.data!! else throw RegisterServiceOperationException(
                 code = "notFound",
                 message = i18n.getMessage("registerService.notFound")
@@ -100,7 +98,8 @@ class RegisterServiceService(
 
     fun validateByServiceGroupIdIn(serviceGroupIds: List<UUID>): List<ServiceGroupFeignResponse> {
         if (serviceGroupIds.isEmpty()) return emptyList()
-        val serviceGroups = adminClient.searchServiceGroup(serviceGroupIds).run {
+        //Trong adminClient.findAllServiceGroupByIdIn mac dinh Pageable.unpaged()
+        val serviceGroups = adminClient.findAllServiceGroupByIdIn(serviceGroupIds).run {
             if (status == HttpStatus.OK.value()) this.data.content else throw ValidationException(
                 "serviceGroup.notFound",
                 "serviceGroupIds not found"
@@ -434,7 +433,6 @@ class RegisterServiceService(
         //  XNSH             | AXLT         |false          |
         //
         val siteId = requestUtils.getSiteId()
-        val siteCode = jpaUtils.getSiteById(requestUtils.getSiteId()!!)?.code!!
         var registerOrders = newPrescribedServices.groupBy { serviceMap[it.serviceId]!!.isOutService }
             .map { (isOutService, group) ->
                 val prescribedServiceGroupMap = group.groupBy { serviceMap[it.serviceId]!!.serviceGroupId }
@@ -451,7 +449,6 @@ class RegisterServiceService(
                         this@apply.examId = examId
 
                         registerOrderNumber = registerOrderService.generateServiceDocNum(
-                            siteCode,
                             serviceGroupCodeMap[serviceMap[first.serviceId]?.serviceGroupId] ?: "", register
                         )
                         serviceTypeId = serviceGroupMap[serviceMap[first.serviceId]?.serviceGroupId!!]?.typeId
@@ -559,4 +556,21 @@ class RegisterServiceService(
     }
 
     fun getByRegisterOrder(registerOrderId: UUID) = registerServiceRepository.findByRegisterOrder(registerOrderId)
+
+    fun updateStatusRegisterService(
+        registerServiceId: UUID,
+        registerServiceStatus: RegisterServiceStatus
+    ): RegisterServiceEntity? {
+        return try {
+            val entity = registerServiceRepository.findById(registerServiceId).orElse(null)
+            entity?.let {
+                it.status = registerServiceStatus
+                registerServiceRepository.save(it)
+            }
+        } catch (e: Exception) {
+            logger.error("Error updating status register services after paraclinical tests: ${e.message}", e)
+            throw e
+        }
+    }
+
 }

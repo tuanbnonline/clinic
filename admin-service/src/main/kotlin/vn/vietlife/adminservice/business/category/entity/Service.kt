@@ -17,6 +17,7 @@ class Service(
     var serviceGroupCode: String? = null,
     var isLis: Boolean? = false,
     var isOutService: Boolean? = false,
+    var separatePrint: Boolean? = true,
     var speciality: UUID? = null,
     var unit: UUID? = null,
     var onTheSpot: Boolean? = null,

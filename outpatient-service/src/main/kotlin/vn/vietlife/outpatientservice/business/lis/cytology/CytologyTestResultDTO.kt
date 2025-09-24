@@ -1,5 +1,6 @@
 package vn.vietlife.outpatientservice.business.lis.cytology
 
+import com.fasterxml.jackson.annotation.JsonProperty
 import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderStatus
 import java.time.LocalDateTime
 import java.util.*
@@ -36,15 +37,22 @@ class CytologyTestResultRequest(
     var fungus: Boolean? = false,//Viêm do đặc hiệu , Nấm,
     var chlamydia: Boolean? = false,//Viêm do đặc hiệu , ,Chlamydia
 
+    @get:JsonProperty("HPV")
     var HPV: Boolean? = false,//Viêm do virus HPV,Herpes virus
+    @get:JsonProperty("HERPES")
     var HERPES: Boolean? = false,
 
     var dysplasia: Boolean? = false, //Dị sản
+    @get:JsonProperty("ASCUS")
     var ASCUS: Boolean? = false,
+    @get:JsonProperty("CIN_I")
     var CIN_I: Boolean? = false,
+    @get:JsonProperty("CIN_II_III")
     var CIN_II_III: Boolean? = false,
     var invasiveEpithelialCarcinoma: Boolean? = false,//Hình ảnh một cung thư biểu mô dạng biểu bì xâm nhập
+    @get:JsonProperty("SCC")
     var SCC: Boolean? = false,//Hình ảnh một cung thư biểu mô tuyến
+    @get:JsonProperty("AUGS")
     var AUGS: Boolean? = false,
 
     )
@@ -83,15 +91,21 @@ class CytologyTestResultResponse(
     var fungus: Boolean? = false,//Viêm do đặc hiệu , Nấm,
     var chlamydia: Boolean? = false,//Viêm do đặc hiệu , ,Chlamydia
 
+    @get:JsonProperty("HPV")
     var HPV: Boolean? = false,//Viêm do virus HPV,Herpes virus
+    @get:JsonProperty("HERPES")
     var HERPES: Boolean? = false,
 
     var dysplasia: Boolean? = false, //Dị sản
     var ASCUS: Boolean? = false,
+    @get:JsonProperty("CIN_I")
     var CIN_I: Boolean? = false,
+    @get:JsonProperty("CIN_II_III")
     var CIN_II_III: Boolean? = false,
     var invasiveEpithelialCarcinoma: Boolean? = false,//Hình ảnh một cung thư biểu mô dạng biểu bì xâm nhập
+    @get:JsonProperty("SCC")
     var SCC: Boolean? = false,
+    @get:JsonProperty("AUGS")
     var AUGS: Boolean? = false
 
 )

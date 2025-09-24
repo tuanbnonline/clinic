@@ -24,6 +24,7 @@ class OutServiceSearch(
 
 
 interface OutServiceSearchResponse {
+    var resultHeaderId: UUID?
     var pid: String?
     var sid: String?
     var registerCode: String?
@@ -69,7 +70,6 @@ class SendOutAttachmentResponse {
     var fileName: String? = null
     var fileUrl: String? = null
 }
-
 
 
 //Gui KQ

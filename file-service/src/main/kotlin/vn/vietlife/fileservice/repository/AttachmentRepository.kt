@@ -24,7 +24,11 @@ interface AttachmentRepository : JpaRepository<Attachment, UUID> {
         isDeleted: Boolean = false,
     ): MutableList<Attachment>
 
-    fun findAllByObjectIdAndObjectType(objectId: UUID, objectType: ObjectType): MutableList<Attachment>
+    fun findAllByObjectIdAndObjectTypeAndIsDeleted(
+        objectId: UUID,
+        objectType: ObjectType,
+        isDeleted: Boolean = false,
+    ): MutableList<Attachment>
 
     @Query(
         """

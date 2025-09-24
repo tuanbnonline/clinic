@@ -1,5 +1,6 @@
 package vn.vietlife.fileservice.service
 
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.core.io.ByteArrayResource
 import org.springframework.core.io.Resource
 import org.springframework.data.domain.Page
@@ -10,6 +11,7 @@ import org.springframework.http.ResponseEntity
 import org.springframework.stereotype.Service
 import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.core.constant.file.ObjectType
+import vn.vietlife.fileservice.contanst.ENDPOINT_PREFIX
 import vn.vietlife.fileservice.dto.FileUploadRequest
 import vn.vietlife.fileservice.dto.request.DeleteAttachmentRequest
 import vn.vietlife.fileservice.dto.request.SearchAttachmentRequest
@@ -17,12 +19,15 @@ import vn.vietlife.fileservice.entity.Attachment
 import vn.vietlife.fileservice.repository.AttachmentRepository
 import vn.vietlife.minio.dto.ObjectFileDTO
 import vn.vietlife.minio.services.FileService
+import vn.vietlife.utils.RequestUtils
 import java.util.*
 
 @Service
 class StorageService(
     private val attachmentRepository: AttachmentRepository,
     private val fileService: FileService,
+    private val requestUtils: RequestUtils,
+    @Value("\${spring.application.name}") private val applicationName: String,
 ) {
 
     private fun createPathByObjectTypeAndObjectId(objectType: ObjectType, objectId: UUID): String {
@@ -140,11 +145,13 @@ class StorageService(
             channel = createPathByObjectTypeAndObjectId(objectType, objectId),
             files = files,
         )
+        val publicUrlPrefix = "/${applicationName}$ENDPOINT_PREFIX/public/files/download/path/"
         val attachments = uploadFiles.mapIndexed { index, objectFile ->
             Attachment.fromObjectFile(objectFile).apply {
                 this.objectId = objectId
                 this.objectType = objectType
                 this.objectIndex = index
+                this.publicUrl = "${publicUrlPrefix}${this.storagePath}"
             }
         }
         return attachmentRepository.saveAll(
@@ -175,11 +182,20 @@ class StorageService(
     }
 
     fun editSingleFile(file: MultipartFile, objectId: UUID, objectType: ObjectType): Attachment? {
-        return editMultipleFile(listOf(file), objectId, objectType).firstOrNull()
+        return editMultipleFile(listOf(file), objectId, objectType, null).firstOrNull()
     }
 
-    fun editMultipleFile(files: List<MultipartFile>, objectId: UUID, objectType: ObjectType): List<Attachment> {
-        deleteByObjectIdAndObjectType(objectId, objectType)
+    fun editMultipleFile(
+        files: List<MultipartFile>,
+        objectId: UUID,
+        objectType: ObjectType,
+        deletedIds: List<UUID>?,
+    ): List<Attachment> {
+        if (deletedIds == null) {
+            deleteByObjectIdAndObjectType(objectId, objectType)
+        } else {
+            delete(DeleteAttachmentRequest(ids = deletedIds))
+        }
         return localMultiUpload(files, objectId, objectType)
     }
 
@@ -192,14 +208,14 @@ class StorageService(
     }
 
     fun deleteByObjectIdAndObjectType(objectId: UUID, objectType: ObjectType): List<Attachment> {
-        return attachmentRepository.findAllByObjectIdAndObjectType(objectId, objectType).map {
+        return attachmentRepository.findAllByObjectIdAndObjectTypeAndIsDeleted(objectId, objectType).map {
             it.isDeleted = true
             attachmentRepository.save(it)
         }
     }
 
     fun getByObjectIdAndObjectType(objectId: UUID, objectType: ObjectType): List<Attachment> {
-        return attachmentRepository.findAllByObjectIdAndObjectType(objectId, objectType)
+        return attachmentRepository.findAllByObjectIdAndObjectTypeAndIsDeleted(objectId, objectType)
     }
 
 

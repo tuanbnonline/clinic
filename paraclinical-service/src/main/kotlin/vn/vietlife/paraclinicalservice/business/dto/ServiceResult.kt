@@ -1,5 +1,6 @@
 package vn.vietlife.paraclinicalservice.business.dto
 
+import org.springframework.format.annotation.DateTimeFormat
 import org.springframework.web.multipart.MultipartFile
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -11,6 +12,7 @@ class ServiceResultRequest {
     var registerOrderId: UUID? = null
     var registerOrderNumber: String? = null
     var machineId: UUID? = null
+    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     var testDatetime: LocalDateTime? = null
     var description: String? = null
     var summaryResult: String? = null
@@ -25,7 +27,7 @@ class ServiceResultRequest {
     var accessionNo: Long? = null //Mã phiếu PACS/HIS (HL7 accession)
     var pacsStudyUid: String? = null
     var pacsSeriesInfo: Any? = null
-    var rawDataFile: List<MultipartFile>? = null
+    var attachFile: List<MultipartFile>? = null
 }
 
 class ServiceResultResponse {

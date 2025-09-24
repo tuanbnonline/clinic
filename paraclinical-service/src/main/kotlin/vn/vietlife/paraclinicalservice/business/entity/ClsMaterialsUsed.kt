@@ -1,0 +1,21 @@
+package vn.vietlife.paraclinicalservice.business.entity
+
+import jakarta.persistence.*
+import vn.vietlife.utils.audit.BaseEntity
+import java.util.*
+
+@Entity
+@Table(name = "cls_materials_used")
+class ClsMaterialsUsed(
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    var id: UUID? = null,
+    var patientId: UUID? = null,
+    var registerId: UUID? = null,
+    var resultHeaderId: UUID? = null,
+    var servicesId: UUID? = null,
+    var stockDocument: UUID? = null,
+    var storageOrderId: UUID? = null,
+    var storageOutId: UUID? = null,
+) : BaseEntity() {
+}

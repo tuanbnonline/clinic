@@ -6,10 +6,11 @@ import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.outpatientservice.business.event.Lis2ClsTestResultEvent
+import vn.vietlife.outpatientservice.constant.ENDPOINT_PREFIX
 import vn.vietlife.utils.payload.BaseResponse
 
 @RestController
-@RequestMapping("/api/v1/cls-lis")
+@RequestMapping("${ENDPOINT_PREFIX}/cls-lis")
 class ClsLisController(
     private val clsLisService: ClsLisService,
     private val eventPublisher: ApplicationEventPublisher

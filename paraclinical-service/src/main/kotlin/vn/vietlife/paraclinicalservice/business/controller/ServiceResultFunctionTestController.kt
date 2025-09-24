@@ -21,6 +21,6 @@ class ServiceResultFunctionTestController(
         request: ServiceResultFunctionalTestRequest,
         pageable: Pageable,
     ) = BaseResponse(
-        serviceResultFunctionTestService.getAllCompleted( request, pageable)
+        serviceResultFunctionTestService.getAllCompleted(serviceTypeCode, request, pageable)
     )
 }

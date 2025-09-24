@@ -15,6 +15,7 @@ class TestResultHistorySearch(
 
 
 interface TestResultHistorySearchResponse {
+    var resultHeaderId: UUID?
     var pid: String?
     var sid: String?
     var registerCode: String?

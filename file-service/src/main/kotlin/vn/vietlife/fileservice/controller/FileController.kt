@@ -85,7 +85,8 @@ class FileController(
         @RequestPart("files") files: List<MultipartFile>,
         @RequestParam objectId: UUID,
         @RequestParam objectType: ObjectType,
-    ): BaseResponse = BaseResponse(storageService.editMultipleFile(files, objectId, objectType))
+        @RequestParam(required = false) deletedIds: List<UUID>?,
+    ): BaseResponse = BaseResponse(storageService.editMultipleFile(files, objectId, objectType, deletedIds))
 
     // ========== Delete ==========
     @DeleteMapping("/{id}")
@@ -145,5 +146,4 @@ class FileController(
     fun downloadFileById(@PathVariable id: UUID): ByteArray? {
         return storageService.getFileById(id)
     }
-
 }

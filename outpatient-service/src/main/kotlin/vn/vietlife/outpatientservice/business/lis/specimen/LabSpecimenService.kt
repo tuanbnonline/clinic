@@ -52,5 +52,9 @@ class LabSpecimenService(
     fun searchTestResult(searchModel: HBUTestResultSearch, pageable: Pageable) =
         specimenRepository.searchTestResult(searchModel, pageable)
 
+    fun findAllBarcodeBySid(sid: String): List<String> {
+        return findBySid(sid).barcode!!
+    }
+
 
 }

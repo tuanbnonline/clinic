@@ -15,6 +15,7 @@ data class AttachmentFeignResponse(
     var storageType: StorageType = StorageType.LOCAL,
     var storagePath: String? = null,
     var storageUrl: String? = null,
+    var publicUrl: String? = null,
     var objectIndex: Int? = null,
     var description: String? = null,
     var isDeleted: Boolean? = false,

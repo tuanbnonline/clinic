@@ -106,6 +106,7 @@ interface LabSpecimenRepository : JpaRepository<Specimen, UUID> {
     @Query(
         """
         SELECT 
+            hsrh.id AS resultHeaderId,
             clsp.sid AS sid,
             hp.code AS pid,
             ssg.code AS serviceGroupCode,

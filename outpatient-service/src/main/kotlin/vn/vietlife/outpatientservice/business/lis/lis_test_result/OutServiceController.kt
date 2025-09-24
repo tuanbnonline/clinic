@@ -16,6 +16,7 @@ import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.OutService
 import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.ReportedOutServiceRequest
 import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.SentOutServiceRequest
 import vn.vietlife.utils.payload.BaseResponse
+import java.util.UUID
 
 @RestController
 @RequestMapping("/api/v1/lis-test-result")
@@ -37,39 +38,39 @@ class OutServiceController(
     }
 
     //Xet nghiem GUI NGOAI
-    @GetMapping("/out-service/{registerOrderNumber}/detail")
+    @GetMapping("/out-service/{resultHeaderId}/detail")
     fun getDetailOutService(
-        @PathVariable registerOrderNumber: String
+        @PathVariable resultHeaderId: UUID
     ): Any {
-        return BaseResponse(outServiceService.getDetailOutService(registerOrderNumber))
+        return BaseResponse(outServiceService.getDetailOutService(resultHeaderId))
     }
 
     // GUI XN NGOAI
-    @PostMapping("/out-service/{registerOrderNumber}/send")
+    @PostMapping("/out-service/{resultHeaderId}/send")
     fun sendOutService(
-        @PathVariable registerOrderNumber: String, @RequestBody param: SentOutServiceRequest
+        @PathVariable resultHeaderId: UUID, @RequestBody param: SentOutServiceRequest
     ): BaseResponse {
-        return BaseResponse(outServiceService.sendOutService(registerOrderNumber, param))
+        return BaseResponse(outServiceService.sendOutService(resultHeaderId, param))
     }
 
     //Nhan KQ XN GUI NGOAI
-    @PostMapping("/out-service/{registerOrderNumber}/reported")
+    @PostMapping("/out-service/{resultHeaderId}/reported")
     fun reportedOutService(
-        @PathVariable registerOrderNumber: String,
+        @PathVariable resultHeaderId: UUID,
         @RequestPart attachFiles: List<MultipartFile>,
         @RequestPart param: ReportedOutServiceRequest
     ): BaseResponse {
-        return BaseResponse(outServiceService.reportedOutService(registerOrderNumber, param, attachFiles))
+        return BaseResponse(outServiceService.reportedOutService(resultHeaderId, param, attachFiles))
     }
 
     //Tra KQ Xet nghiem GUI NGOAI
-    @PostMapping("/out-service/{registerOrderNumber}/delivery")
+    @PostMapping("/out-service/{resultHeaderId}/delivery")
     fun deliveryOutService(
-        @PathVariable registerOrderNumber: String,
+        @PathVariable resultHeaderId: UUID,
         @RequestPart(required = false) attachFiles: List<MultipartFile>?,
         @RequestPart(required = false) param: ReportedOutServiceRequest
     ): BaseResponse {
-        outServiceService.reportedOutService(registerOrderNumber, param, attachFiles)
-        return BaseResponse(outServiceService.deliveryOutService(registerOrderNumber))
+        outServiceService.reportedOutService(resultHeaderId, param, attachFiles)
+        return BaseResponse(outServiceService.deliveryOutService(resultHeaderId))
     }
 }
