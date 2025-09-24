@@ -156,7 +156,7 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID> {
         SELECT e FROM ExamEntity e WHERE e.registerId = :registerId AND e.examDocType = :primary
     """
     )
-    fun getPrimaryExamByRegister(registerId: UUID, primary: ExaminationDocType): ExamEntity?
+    fun findPrimaryExamByRegister(registerId: UUID, primary: ExaminationDocType): ExamEntity?
     fun findAllByRegisterIdAndExamStatus(registerId: UUID, examStatus: ExaminationStatus): List<ExamEntity>
 
     @Query(

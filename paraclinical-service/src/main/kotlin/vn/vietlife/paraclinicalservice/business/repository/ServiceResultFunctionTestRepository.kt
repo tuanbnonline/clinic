@@ -17,6 +17,7 @@ interface ServiceResultFunctionTestRepository : JpaRepository<ServiceResultFunct
         """
        SELECT rs.id                    AS registerServiceId,
        srh.id                   AS serviceResultHeaderId,
+       srft.id                  AS serviceResultFunctionTestId,
        rs.register_order_number AS registerOrderNumber,
        r.code                   AS registerCode,
        p.full_name              AS patientName,
@@ -37,11 +38,11 @@ FROM hms.register_service rs
          LEFT JOIN system.sys_category gender
                    ON p.gender = gender.id AND gender.is_deleted = FALSE AND gender.is_active = TRUE
          INNER JOIN hms.service_result_header srh ON rs.id = srh.register_service_id
+         INNER JOIN hms.service_result_function_test srft ON rs.id = srft.service_detail_id AND srh.id = srft.result_header_id
          LEFT JOIN system.sys_employee se ON srh.signed_by = se.id
 WHERE rs.is_active = TRUE
   AND rs.is_deleted = FALSE
-  AND rs.fee_status = :#{#request.feeStatus}
-  AND rs.status = :#{#request.status}
+  AND rs.status = :#{#request.registerServiceStatus}
   AND sc.code = :#{#serviceTypeCode}
   AND (coalesce(:#{#request.registerCode}, null) IS NULL OR LOWER(r.code) like CONCAT('%',LOWER(:#{#request.registerCode}),'%'))
   AND (coalesce(:#{#request.registerOrderNumber}, null) IS NULL OR LOWER(rs.register_order_number) like CONCAT('%',LOWER(:#{#request.registerOrderNumber}),'%'))
@@ -70,6 +71,7 @@ ORDER BY srh.signed_at DESC
     """, nativeQuery = true
     )
     fun findAllCompleted(
+        serviceTypeCode: String?,
         request: ServiceResultFunctionalTestRequest,
         pageable: Pageable
     ): Page<ServiceResultFunctionalTestResponse>

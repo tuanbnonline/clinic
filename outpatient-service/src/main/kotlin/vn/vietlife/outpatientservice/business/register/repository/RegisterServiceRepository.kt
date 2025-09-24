@@ -7,7 +7,7 @@ import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.core.payload.response.BaseProjection
-import vn.vietlife.outpatientservice.business.examination.dto.response.projection.PrescribedServiceProjection
+import vn.vietlife.outpatientservice.business.examination.dto.response.projection.PrescribedServicesProjection
 import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.PrescribedServiceReceptionResponse
 import vn.vietlife.outpatientservice.business.register.constants.FeeStatus
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceCoordinationRequest
@@ -19,37 +19,48 @@ import vn.vietlife.outpatientservice.business.register.dto.response.registerserv
 import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.RegisterServiceProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.RegisterServiceStatistics
 import vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEntity
+import java.math.BigDecimal
 import java.time.LocalDate
 import java.util.*
 
 interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID> {
     @Query(
         """
-            SELECT rs.id                       AS registerServiceId,
-                   rs.register_order_id        AS registerOrderId,
-                   s.id                        AS serviceId,
-                   s.code                      AS serviceCode,
-                   s.name                      AS serviceName,
-                   s.service_group_id          AS serviceGroupId,
-                   rs.type_price_id            AS priceTypeId,
-                   rs.price                    AS price,
-                   rs.quantity                 AS quantity,
-                   rs.dept_service             AS departmentId,
-                   d.name                      AS departmentName,
-                   (SELECT array_agg(sd.dept_id)
-                    FROM system.sys_service_dept sd
-                    WHERE sd.service_id = s.id
-                      AND sd.is_deleted = false
-                      AND sd.is_active = true) AS departmentIds
+            SELECT rs.id                                              AS registerServiceId,
+                   rs.register_order_id                               AS registerOrderId,
+                   s.id                                               AS serviceId,
+                   s.code                                             AS serviceCode,
+                   s.name                                             AS serviceName,
+                   s.service_group_id                                 AS serviceGroupId,
+                   rs.type_price_id                                   AS priceTypeId,
+                   rs.price                                           AS price,
+                   rs.quantity                                        AS quantity,
+                   rs.dept_service                                    AS departmentId,
+                   d.name                                             AS departmentName,
+                   array_remove(array_agg(DISTINCT sd.dept_id), NULL) AS departmentIds,
+                   EXISTS (SELECT 1
+                           FROM hms.register_service hrs
+                           WHERE hrs.register_id = :registerId
+                             AND hrs.exam_id = :examId
+                             AND hrs.service_id = rs.service_id
+                             AND hrs.status IN (:executeStatuses)
+                             AND hrs.is_deleted = false)              AS execute
             FROM hms.register_service rs
                      LEFT JOIN system.sys_service s ON rs.service_id = s.id AND s.is_active = true AND s.is_deleted = false
                      LEFT JOIN system.sys_department d ON d.id = rs.dept_service AND d.is_active = true AND d.is_deleted = false
+                     LEFT JOIN system.sys_service_dept sd ON sd.service_id = s.id AND sd.is_active = true AND sd.is_deleted = false
             WHERE rs.register_id = :registerId
               AND rs.exam_id = :examId
               AND rs.is_deleted = false
+            GROUP BY rs.id, rs.register_order_id, s.id, s.code, s.name, s.service_group_id,
+                     rs.type_price_id, rs.price, rs.quantity, rs.dept_service, d.name
     """, nativeQuery = true
     )
-    fun findByRegisterIdAndExamId(registerId: UUID, examId: UUID): List<PrescribedServiceProjection>
+    fun findByRegisterIdAndExamId(
+        registerId: UUID,
+        examId: UUID,
+        executeStatuses: List<RegisterServiceStatus>
+    ): List<PrescribedServicesProjection>
 
     @Query(
         """
@@ -75,7 +86,7 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
               AND rs.is_deleted = false
     """, nativeQuery = true
     )
-    fun findAllPrescribedServiceByRegisterId(registerId: UUID): List<PrescribedServiceProjection>
+    fun findAllPrescribedServiceByRegisterId(registerId: UUID): List<PrescribedServicesProjection>
 
 
     fun findAllByRegisterIdAndIsDeletedFalseAndIsActiveTrue(registerId: UUID): List<RegisterServiceEntity>
@@ -264,6 +275,7 @@ WHERE rs.is_active = TRUE
     )
     fun softDeleteAllById(id: UUID?)
     fun countAllByRegisterOrderId(registerOrderId: UUID): Long
+
     @Query(
         """
        SELECT rs.id                    AS registerServiceId,
@@ -297,7 +309,6 @@ WHERE rs.is_active = TRUE
   AND r.is_deleted = FALSE
   AND p.is_active = TRUE
   AND p.is_deleted = FALSE
-  AND rs.fee_status = :#{#request.feeStatus}
   AND rs.status = :#{#request.status}
   AND sc.code = :#{#serviceTypeCode}
   AND (coalesce(:#{#request.registerCode}, null) IS NULL OR LOWER(r.code) like CONCAT('%',LOWER(:#{#request.registerCode}),'%'))
@@ -421,11 +432,13 @@ WHERE rs.is_active = TRUE
        servicetype.name         as servicetypename,
        gender.name              as gendername,
        p.date_of_birth          as dateofbirth,
+       s.id                   as serviceId,
        s.name                   as servicename,
        r.register_date          as registerdate,
        rs.dept_service          as departmentid,
        rs.created_at            as createdat,
-       rs.status               as status
+       rs.status               as status,
+        typeProcedure.name as typeProcedureSurgeryName
 from hms.register_service rs
          left join hms.register r
                    on r.id = rs.register_id
@@ -440,6 +453,7 @@ from hms.register_service rs
                    on rs.service_type_id = servicetype.id and servicetype.is_deleted = false and servicetype.is_active = true
          left join system.sys_employee e on rs.user_order = e.id
          left join system.sys_administrative_division ad on r.address_id = ad.id and ad.is_deleted = false and ad.is_active = true
+         left join system.sys_category typeProcedure  on s.type_procedure_surgery = typeProcedure.id and typeProcedure.is_deleted = false and typeProcedure.is_active = true
 where rs.is_active = true
   and rs.is_deleted = false
   and r.is_active = true
@@ -451,12 +465,23 @@ where rs.is_active = true
     )
     fun findByIdDetail(id: UUID?): RegisterServiceProjection
 
-    @Query("""
+    @Query(
+        """
         SELECT s.id, s.code, s.name
         FROM system.sys_service s
                  JOIN hms.register_service rs ON s.id = rs.service_id AND rs.is_deleted = FALSE AND rs.is_active = TRUE
                  JOIN hms.register_order ro ON rs.register_order_id = ro.id AND ro.is_deleted = FALSE AND ro.is_active = TRUE
         WHERE ro.id = :registerOrderId
-    """, nativeQuery = true)
+    """, nativeQuery = true
+    )
     fun findByRegisterOrder(registerOrderId: UUID): List<BaseProjection>
+
+    @Query(
+        """
+        SELECT SUM(rs.price * rs.quantity)
+        FROM RegisterServiceEntity rs 
+        WHERE rs.registerId = :registerId
+    """
+    )
+    fun calculateRegisterPrice(registerId: UUID): BigDecimal
 }

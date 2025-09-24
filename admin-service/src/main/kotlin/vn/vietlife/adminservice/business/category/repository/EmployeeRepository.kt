@@ -81,45 +81,71 @@ interface EmployeeRepository : ICategoryHasCodeRepository<Employee> {
     fun findByEmployeeId(employeeId: UUID): EmployeeDTO?
 
     @Query(
-        """
-        SELECT e.id               AS employeeId,
-               e.code             AS employeeCode,
-               e.full_name        AS employeeName,
-               e.date_of_birth    AS dateOfBirth,
-               e.gender_id        AS genderId,
-               c.name             AS genderName,
-               e.department_id    AS departmentId,
-               d.name             AS departmentName,
-               e.site_id          AS siteId,
-               s.name             AS siteName,
-               e.phone            AS phone,
-               e.email_work       AS email,
-               e.date_of_work     AS dateOfWork,
-               e.end_date_of_work AS endDateOfWork,
-               sale.id            AS saleId,
-               sale.full_name     AS saleName
+        value = """
+            WITH latest_sale AS (
+                SELECT DISTINCT ON (eps.partner_id)
+                       eps.partner_id,
+                       emp.id,
+                       emp.full_name
+                FROM system.sys_employee emp
+                         JOIN system.sys_employee_partner_sale eps ON emp.id = eps.employee_id
+                WHERE eps.is_deleted = false
+                  AND eps.is_active = true
+                ORDER BY eps.partner_id, eps.start_date DESC
+            )
+            SELECT e.id               AS employeeId,
+                   e.code             AS employeeCode,
+                   e.full_name        AS employeeName,
+                   e.date_of_birth    AS dateOfBirth,
+                   e.gender_id        AS genderId,
+                   c.name             AS genderName,
+                   e.department_id    AS departmentId,
+                   d.name             AS departmentName,
+                   e.site_id          AS siteId,
+                   s.name             AS siteName,
+                   e.phone            AS phone,
+                   e.email_work       AS email,
+                   e.date_of_work     AS dateOfWork,
+                   e.end_date_of_work AS endDateOfWork,
+                   sale.id            AS saleId,
+                   sale.full_name     AS saleName
+            FROM system.sys_employee e
+                     JOIN system.sys_category hrGroup
+                          ON e.hr_group_id = hrGroup.id AND hrGroup.is_deleted = false AND hrGroup.is_active = true
+                     LEFT JOIN system.sys_category c ON e.gender_id = c.id AND c.is_deleted = false AND c.is_active = true
+                     LEFT JOIN system.sys_department d ON e.department_id = d.id AND d.is_deleted = false AND d.is_active = true
+                     LEFT JOIN system.sys_site s ON e.site_id = s.id AND s.is_deleted = false AND s.is_active = true
+                     LEFT JOIN latest_sale sale ON sale.partner_id = e.id
+            WHERE hrGroup.code = :hrGroupCode
+              AND e.code ILIKE :code
+              AND e.full_name ILIKE :name
+              AND e.is_deleted = false
+              AND e.is_active = true
+    """, countQuery = """
+        WITH latest_sale AS (
+            SELECT DISTINCT ON (eps.partner_id)
+                   eps.partner_id,
+                   emp.id
+            FROM system.sys_employee emp
+                     JOIN system.sys_employee_partner_sale eps ON emp.id = eps.employee_id
+            WHERE eps.is_deleted = false
+              AND eps.is_active = true
+            ORDER BY eps.partner_id, eps.start_date DESC
+        )
+        SELECT COUNT(e.id)
         FROM system.sys_employee e
                  JOIN system.sys_category hrGroup
                       ON e.hr_group_id = hrGroup.id AND hrGroup.is_deleted = false AND hrGroup.is_active = true
                  LEFT JOIN system.sys_category c ON e.gender_id = c.id AND c.is_deleted = false AND c.is_active = true
                  LEFT JOIN system.sys_department d ON e.department_id = d.id AND d.is_deleted = false AND d.is_active = true
                  LEFT JOIN system.sys_site s ON e.site_id = s.id AND s.is_deleted = false AND s.is_active = true
-                 LEFT JOIN LATERAL (
-            SELECT emp.*
-            FROM system.sys_employee emp
-                     JOIN system.sys_employee_partner_sale eps ON emp.id = eps.employee_id
-            WHERE eps.partner_id = e.id
-              AND eps.is_deleted = false
-              AND eps.is_active = true
-            ORDER BY eps.start_date DESC
-            LIMIT 1
-            ) sale ON true
+                 LEFT JOIN latest_sale sale ON sale.partner_id = e.id
         WHERE hrGroup.code = :hrGroupCode
           AND e.code ILIKE :code
           AND e.full_name ILIKE :name
           AND e.is_deleted = false
           AND e.is_active = true
-    """, nativeQuery = true
+    """,  nativeQuery = true
     )
     fun findCollaboratingDoctors(
         code: String,

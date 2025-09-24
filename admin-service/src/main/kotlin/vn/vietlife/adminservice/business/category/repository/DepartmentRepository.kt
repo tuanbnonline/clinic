@@ -9,8 +9,8 @@ import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.request.SearchDepartmentRequest
 import vn.vietlife.adminservice.business.category.dto.response.DepartmentDTO
 import vn.vietlife.adminservice.business.category.entity.Department
-import vn.vietlife.core.constant.user.UserStatus
 import vn.vietlife.core.constant.CategoryGroupCode
+import vn.vietlife.core.constant.user.UserStatus
 import java.util.*
 
 @Repository
@@ -93,9 +93,12 @@ interface DepartmentRepository : ICategoryHasCodeRepository<Department> {
         select d
         from Department d
             left join Category type on d.typeId = type.id and type.isDeleted = false and type.isActive = true
+            left join ServiceDept sd on sd.deptId = d.id and sd.isActive = true and sd.isDeleted = false
         where d.isDeleted = false and d.isActive = true
         and (coalesce(:#{#search.typeId},null) is null or d.typeId = :#{#search.typeId})
         and (coalesce(:#{#search.typeCode},null) is null or type.code = :#{#search.typeCode})
+        and (coalesce(:#{#search.siteId},null) is null or d.siteId = :#{#search.siteId})
+        and (coalesce(:#{#search.serviceId},null) is null or sd.serviceId = :#{#search.serviceId})
         order by d.orderNum
     """
     )

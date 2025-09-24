@@ -15,6 +15,7 @@ import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.outpatientservice.business.event.ClsServicePaymentCompletedEvent
 import vn.vietlife.outpatientservice.business.event.RegisterServiceExecutedEvent
+import vn.vietlife.outpatientservice.business.examination.dto.response.projection.PrescribedServiceResponse
 import vn.vietlife.outpatientservice.business.examination.entity.ExamEntity
 import vn.vietlife.outpatientservice.business.examination.service.ExamService
 import vn.vietlife.outpatientservice.business.register.constants.FeeStatus
@@ -174,7 +175,7 @@ class RegisterServiceService(
                 //TODO: get user logged in
                 deptOrder =
                     registerRequest.deptId
-                userOrder = requestUtils.getUserId()?.let { userId -> jpaUtils.getEmployeeByUserId(userId) }?.id
+                userOrder = requestUtils.getEmployeeId()
 
                 areaId = areaIdFeign
 
@@ -246,8 +247,16 @@ class RegisterServiceService(
         return editOrSavePrescribedServiceEntities(registerId, null, prescribedServiceEntities)
     }
 
-    fun getPrescribedServices(registerId: UUID, examId: UUID) =
-        registerServiceRepository.findByRegisterIdAndExamId(registerId, examId)
+    fun getPrescribedServices(registerId: UUID, examId: UUID): PrescribedServiceResponse {
+        val registerTotalPrice = registerServiceRepository.calculateRegisterPrice(registerId)
+        val prescribedServices = registerServiceRepository.findByRegisterIdAndExamId(
+            registerId,
+            examId,
+            listOf(RegisterServiceStatus.PENDING_EXECUTION, RegisterServiceStatus.EXECUTING)
+        )
+
+        return PrescribedServiceResponse(registerTotalPrice, prescribedServices)
+    }
 
     fun getPrescribedServices(registerId: UUID) =
         registerServiceRepository.findAllPrescribedServiceByRegisterId(registerId)
@@ -424,7 +433,6 @@ class RegisterServiceService(
         //  XNSH             | AXLT         |false          |
         //
         val siteId = requestUtils.getSiteId()
-        val siteCode = jpaUtils.getSiteById(requestUtils.getSiteId()!!)?.code!!
         var registerOrders = newPrescribedServices.groupBy { serviceMap[it.serviceId]!!.isOutService }
             .map { (isOutService, group) ->
                 val prescribedServiceGroupMap = group.groupBy { serviceMap[it.serviceId]!!.serviceGroupId }
@@ -441,7 +449,6 @@ class RegisterServiceService(
                         this@apply.examId = examId
 
                         registerOrderNumber = registerOrderService.generateServiceDocNum(
-                            siteCode,
                             serviceGroupCodeMap[serviceMap[first.serviceId]?.serviceGroupId] ?: "", register
                         )
                         serviceTypeId = serviceGroupMap[serviceMap[first.serviceId]?.serviceGroupId!!]?.typeId
@@ -452,8 +459,8 @@ class RegisterServiceService(
                         //TODO:Khi 2 dịch vụ cùng một nhóm dịch vụ nhưng khác nơi thực hiện thì chuyện gì sẽ xảy ra?
                         deptService = first.deptService
 
-                        deptOrder = first.deptOrder
-                        userOrder = first.userOrder
+                        deptOrder = requestUtils.getDepartmentId()
+                        userOrder = requestUtils.getEmployeeId()
                         status = RegisterOrderStatus.CREATED
                     }
                 }
@@ -489,6 +496,10 @@ class RegisterServiceService(
                 serviceTypeId = registerOrder.serviceTypeId
                 deptService= registerOrder.deptService
                 orderType = RegisterServiceEntity.OrderType.BY_REGISTER
+
+                userOrder = requestUtils.getEmployeeId()
+                deptOrder = requestUtils.getDepartmentId()
+
                 this@apply.siteId = siteId
             }
         }
@@ -546,4 +557,21 @@ class RegisterServiceService(
     }
 
     fun getByRegisterOrder(registerOrderId: UUID) = registerServiceRepository.findByRegisterOrder(registerOrderId)
+
+    fun updateStatusRegisterService(
+        registerServiceId: UUID,
+        registerServiceStatus: RegisterServiceStatus
+    ): RegisterServiceEntity? {
+        return try {
+            val entity = registerServiceRepository.findById(registerServiceId).orElse(null)
+            entity?.let {
+                it.status = registerServiceStatus
+                registerServiceRepository.save(it)
+            }
+        } catch (e: Exception) {
+            logger.error("Error updating status register services after paraclinical tests: ${e.message}", e)
+            throw e
+        }
+    }
+
 }

@@ -113,10 +113,16 @@ interface ServiceRepository : ICategoryHasCodeRepository<Service> {
             LEFT JOIN ServiceGroup sg ON sg.id = s.serviceGroupId AND sg.isActive = true AND sg.isDeleted = false
             LEFT JOIN ServicePriceDetail spd ON s.id = spd.serviceId AND spd.typePriceId = :priceTypeId
         WHERE s.isActive = true AND s.isDeleted = false AND s.serviceGroupId = :serviceGroupId
+            AND (unaccent(s.code) ILIKE unaccent(:keyword) OR unaccent(s.name) ILIKE unaccent(:keyword))
         ORDER BY s.orderNum
     """
     )
-    fun findServicePriceByGroup(serviceGroupId: UUID, priceTypeId: UUID, pageable: Pageable): Page<ServicePriceDTO>
+    fun findServicePriceByGroup(
+        serviceGroupId: UUID,
+        keyword: String,
+        priceTypeId: UUID,
+        pageable: Pageable
+    ): Page<ServicePriceDTO>
 
     @Query(
         """

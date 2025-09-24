@@ -5,7 +5,8 @@ import java.util.*
 class ServiceGroupTypePayload(
     val serviceTypeId: UUID?,
     val serviceGroupId: UUID?,
-    val serviceGroupCode: String?
+    val serviceGroupCode: String?,
+    val departmentId: UUID?,
 ) {
 
 }

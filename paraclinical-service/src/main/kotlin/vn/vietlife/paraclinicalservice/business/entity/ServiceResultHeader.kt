@@ -49,7 +49,7 @@ class ServiceResultHeader(
 
     var note: String? = null,
 
-    var deptOrder: UUID? = null,
+    var deptService: UUID? = null,
 
     var reportedBy: UUID? = null,
 
@@ -58,6 +58,13 @@ class ServiceResultHeader(
     var signedBy: UUID? = null,
 
     var signedAt: LocalDateTime? = null,
+
+    var deptSentOut : UUID? = null,
+
+    var userSentOut : UUID? = null,
+
+    var noteSentOut : String? = null,
+
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,
 ) : BaseEntity() {

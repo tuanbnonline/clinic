@@ -17,7 +17,6 @@ class Service(
     var serviceGroupCode: String? = null,
     var isLis: Boolean? = false,
     var isOutService: Boolean? = false,
-    var separatePrint: Boolean? = true,
     var speciality: UUID? = null,
     var unit: UUID? = null,
     var onTheSpot: Boolean? = null,
@@ -25,5 +24,6 @@ class Service(
     var typeProcedureSurgery: UUID? = null,
     var timeProcess: Int? = null,
     var scope: Scope? = null,
+    var separatePrint: Boolean? = true
 ) : ACategory(), ICategoryCanDelete {
 }

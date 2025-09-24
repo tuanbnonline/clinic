@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
+import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.outpatientservice.business.register.dto.request.PrescribedService
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceCoordinationRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceDeptRequest
@@ -54,7 +55,7 @@ class RegisterServiceController(
         BaseResponse(registerServiceService.getPrescribedServices(registerId))
 
     @PostMapping("/{registerId}/prescribed")
-    fun savePrescribedServices(
+    fun saveStandalonePrescribedServices(
         @PathVariable registerId: UUID,
         @RequestBody prescribedServices: List<PrescribedService>,
     ) = BaseResponse(registerServiceService.savePrescribedServices(registerId, prescribedServices))
@@ -102,5 +103,12 @@ class RegisterServiceController(
     @GetMapping("by-register-order")
     fun getByRegisterOrder(registerOrderId: UUID): BaseResponse {
         return BaseResponse(registerServiceService.getByRegisterOrder(registerOrderId))
+    }
+
+    @PutMapping("update-status-register-service")
+    fun updateStatusRegisterService(
+        registerServiceId: UUID, registerServiceStatus: RegisterServiceStatus
+    ): BaseResponse {
+        return BaseResponse(registerServiceService.updateStatusRegisterService(registerServiceId, registerServiceStatus))
     }
 }

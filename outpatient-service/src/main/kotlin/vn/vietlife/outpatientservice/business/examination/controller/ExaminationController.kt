@@ -67,7 +67,7 @@ class ExaminationController(
             exam.hasSurvey = examSurvey.hasSurvey
             examService.saveExam(exam)
         }
-        var examSurveyResponse = mapOf<String, Any?>()
+        var examSurveyResponse : Map<String, Any?>? = mapOf()
 
         if (examSurvey.hasSurvey) {
             if (examSurvey.surveyResponseId == null) {
@@ -132,7 +132,7 @@ class ExaminationController(
                 )
             )
             if (savedExamSurveyResponse.status == 200) {
-                examSurveyResponse = savedExamSurveyResponse.data!!
+                examSurveyResponse = savedExamSurveyResponse.data
             }
         }
 
