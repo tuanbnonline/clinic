@@ -442,7 +442,7 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
                psd.approver_name as approverName
         from  hms.pharma_stock_document psd
              left join hms.his_patient p on psd.customer_id = p.id
-        where psd.status = cast(:stockDocumentStatus as hms.stock_document_status)  and psd.is_deleted = false and psd.is_active=true
+        where psd.is_deleted = false and psd.is_active=true
         and (coalesce(:#{#search.presCode},null) is null or lower(psd.code) like concat('%',lower(:#{#search.presCode}),'%'))
         and (coalesce(:#{#search.registerCode},null) is null)
         and (coalesce(:#{#search.patientName},null) is null or lower(p.full_name) like concat('%',lower(:#{#search.patientName}),'%'))

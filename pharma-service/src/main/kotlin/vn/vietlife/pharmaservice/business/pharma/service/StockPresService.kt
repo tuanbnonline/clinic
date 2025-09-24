@@ -41,6 +41,7 @@ import vn.vietlife.utils.feign.dto.response.ExamResponse
 import vn.vietlife.utils.feign.dto.response.PatientFeignResponse
 import vn.vietlife.utils.jpa.JpaUtils
 import vn.vietlife.utils.number.mulMC
+import vn.vietlife.utils.number.plusMC
 import vn.vietlife.utils.string.generateRandomString
 import java.math.BigDecimal
 import java.time.LocalDate
@@ -293,6 +294,7 @@ class StockPresService(
         } ?: throw StockDocumentPresException("patientNotFound", "Patient not found")
 
         val stockDocument = mapToStockDocument(exam, conclusion)
+        var paymentValue = BigDecimal.ZERO
         //Luu chung tu
         stockDocumentRepository.save(stockDocument.apply {
             code = generateCode()
@@ -317,25 +319,43 @@ class StockPresService(
             stockDocumentDetailRepository.saveAll(stockDetails)
             //Luu chi tiet stock document patient
             stockDetails.forEach { item ->
+                paymentValue = paymentValue.plusMC(item.totalPayment ?: BigDecimal.ZERO)
                 storageStockBookingService.bookingPharma(
                     pharmaId = item.pharmaId!!, quantity = item.quantity!!, storageId = conclusion.storageId!!
                 )
 
                 stockDocumentPatientService.create(
-                    StockDocumentPatient(
-                        psdDetailId = item.id,
-                        pharmaId = item.pharmaId,
-                        batchNumber = item.batchNumber,
-                        requestQuantity = item.requestQuantity,
-                        quantity = item.quantity,
-                        unitId = it.unitSell,
-                        unitUse = it.unitUse,
-                        guideUserText = it.guideUseText,
-                        note = it.note,
-                    )
+                    item.toStockDocumentPatient().apply {
+                        psdDetailId = item.id
+                        quantity = item.quantity
+                        unitId = it.unitSell
+                        unitUse = it.unitUse
+                        guideUserText = it.guideUseText
+                        note = it.note
+                        qtyPerDosage = it.qtyPerDosage?.toDouble()
+                        routeId = it.routeId
+                        dosageFrequencyId = it.dosageFrequencyId
+                        totalPayment = priceSell?.mulMC(BigDecimal.valueOf(quantity ?: 0.0))
+
+                    }
+//                            StockDocumentPatient (
+//                            psdDetailId = item.id,
+//                    pharmaId = item.pharmaId,
+//                    batchNumber = item.batchNumber,
+//                    requestQuantity = item.requestQuantity,
+//
+//                    priceSell = item.priceSell,
+//                    pricePurchase = item.pricePurchase,
+//                    priceBase = item.priceCost,
+//                    priceTypeId = item.priceTypeId
+
+
                 )
             }
         }
+        stockDocumentRepository.save(stockDocument.apply {
+            this.paymentValue = paymentValue
+        })
         //Luu stockDocumentPres
         stockDocumentPresRepository.save(
             StockDocumentPres(
