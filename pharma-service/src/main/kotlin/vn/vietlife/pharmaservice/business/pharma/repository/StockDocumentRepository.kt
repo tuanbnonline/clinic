@@ -358,6 +358,7 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
                psd.id         as stockDocumentId,
                r.code              as registerCode,
                psd.code          as presCode,
+               exp.code          as examPresCode,
                p.code            as patientCode,
                p.full_name       as patientName,
                gender.name          as gender,
@@ -373,6 +374,7 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
              left join system.sys_category gender on p.gender = gender.id and gender.is_active = true and gender.is_deleted = false
              left join  hms.fee_pharma_stock_doc fpsd on fpsd.stock_doc_id = psd.id
              left join hms.pharma_document_pres pdp on psd.id = pdp.psd_id
+             left join  hms.exam_prescription exp on exp.id = pdp.prescription_id
              left join hms.register r on pdp.register_id = r.id and r.is_active = true and r.is_deleted = false
         where psd.is_deleted = false and psd.is_active=true
         and(coalesce(:#{#search.purposeId},null) is null or psd.purpose_id = :#{#search.purposeId} )
