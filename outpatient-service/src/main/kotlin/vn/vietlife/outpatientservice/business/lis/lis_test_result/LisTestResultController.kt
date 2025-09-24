@@ -18,14 +18,15 @@ import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.OtherTestR
 import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.SpecimenReceptionRequest
 import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.TestResultHistorySearch
 import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.WaitingTestSearch
+import vn.vietlife.outpatientservice.constant.ENDPOINT_PREFIX
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.payload.BaseResponse
 
 @RestController
-@RequestMapping("/api/v1/lis-test-result")
+@RequestMapping("${ENDPOINT_PREFIX}/lis-test-result")
 class LisTestResultController(
     private val lisTestResultService: LisTestResultService,
-    private val lisSpecimenService: LabSpecimenService,
+    private val specimenService: LabSpecimenService,
     private val requestUtils: RequestUtils
 ) {
     @InitBinder
@@ -64,7 +65,7 @@ class LisTestResultController(
         searchModel: WaitingTestSearch, pageable: Pageable
     ): BaseResponse {
         requestUtils.getUserId()
-        return BaseResponse(lisSpecimenService.waitingTestSearch(searchModel, pageable))
+        return BaseResponse(specimenService.waitingTestSearch(searchModel, pageable))
     }
 
     //XN KHAC XNTBH,XNGPB, XNVS.KSD,XNVS.STN,XNVS.NCDD
@@ -80,7 +81,15 @@ class LisTestResultController(
     fun findSpecimenReceptionBySid(
         @PathVariable sid: String
     ): BaseResponse {
-        return BaseResponse(lisSpecimenService.findSpecimenReceptionBySid(sid))
+        return BaseResponse(specimenService.findSpecimenReceptionBySid(sid))
+    }
+
+    //Chi tiet tiep nhan mau
+    @GetMapping("/specimen-reception/{sid}/barcode")
+    fun findAllBarcodeBySid(
+        @PathVariable sid: String
+    ): BaseResponse {
+        return BaseResponse(specimenService.findAllBarcodeBySid(sid))
     }
 
     @GetMapping("/specimen-reception")

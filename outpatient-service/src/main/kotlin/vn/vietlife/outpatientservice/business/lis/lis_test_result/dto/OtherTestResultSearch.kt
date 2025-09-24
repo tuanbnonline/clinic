@@ -12,6 +12,7 @@ class OtherTestResultSearch(
 )
 
 interface OtherResultSearchResponse {
+    val resultHeaderId: UUID?
     val serviceId: UUID?
     var serviceName: String?
     val pid: String?

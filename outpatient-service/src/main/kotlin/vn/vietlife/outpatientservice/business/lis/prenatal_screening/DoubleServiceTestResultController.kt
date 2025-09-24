@@ -17,30 +17,30 @@ class DoubleServiceTestResultController(//Double Test Result
     val doubleServiceTestResultService: DoubleServiceTestResultService
 ) {
 
-    @GetMapping("/{registerOrderNumber}/detail/{serviceId}")
-    fun findDetailTestResultByRegisterOrderNumber(
-        @PathVariable registerOrderNumber: String,
+    @GetMapping("/{resultHeaderId}/detail/{serviceId}")
+    fun findDetailTestResultByresultHeaderId(
+        @PathVariable resultHeaderId: UUID,
         @PathVariable serviceId: UUID
     ): BaseResponse {
         return BaseResponse(
-            doubleServiceTestResultService.findDetailByRegisterOrderNumber(
-                registerOrderNumber,
+            doubleServiceTestResultService.findDetailByResultHeaderId(
+                resultHeaderId,
                 serviceId
             )
         )
     }
 
     //Luu tam
-    @PutMapping("/{registerOrderNumber}/detail/{serviceId}")
+    @PutMapping("/{resultHeaderId}/detail/{serviceId}")
     fun saveTestResult(
-        @PathVariable registerOrderNumber: String,
+        @PathVariable resultHeaderId: UUID,
         @PathVariable serviceId: UUID,
         @RequestPart(required = false) resultHeaderAttachFile: List<MultipartFile>?,
         @RequestPart(required = true) param: DoubleTestResultRequest
     ): BaseResponse {
         return BaseResponse(
             doubleServiceTestResultService.save(
-                registerOrderNumber,
+                resultHeaderId,
                 serviceId,
                 param,
                 resultHeaderAttachFile
@@ -49,19 +49,19 @@ class DoubleServiceTestResultController(//Double Test Result
     }
 
     //Xac nhan ket qua
-    @PutMapping("/{registerOrderNumber}/confirm/{serviceId}")
+    @PutMapping("/{resultHeaderId}/confirm/{serviceId}")
     fun confirmResult(
-        @PathVariable registerOrderNumber: String,
+        @PathVariable resultHeaderId: UUID,
         @PathVariable serviceId: UUID
     ): Any {
-        return BaseResponse(doubleServiceTestResultService.confirmResult(registerOrderNumber, serviceId))
+        return BaseResponse(doubleServiceTestResultService.confirmResult(resultHeaderId, serviceId))
     }
 
     //tra ket qua
-    @PutMapping("/{registerOrderNumber}/delivery")
+    @PutMapping("/{resultHeaderId}/delivery")
     fun deliveryResult(
-        @PathVariable registerOrderNumber: String
+        @PathVariable resultHeaderId: UUID
     ): Any {
-        return BaseResponse(doubleServiceTestResultService.deliveryResult(registerOrderNumber))
+        return BaseResponse(doubleServiceTestResultService.deliveryResult(resultHeaderId))
     }
 }
