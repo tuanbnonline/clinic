@@ -15,7 +15,7 @@ data class SurgeryProcedureResultRequest(
         return ServiceResultHeader(
             id = this.general?.serviceResultHeaderId,
             registerServiceId = this.general?.registerServiceId,
-            deptOrder = this.general?.deptOrderId,
+//            deptOrder = this.general?.deptOrderId,
             reportedBy = this.general?.reportedById,
             reportedAt = this.general?.reportedTime,
             signedBy = this.general?.signedById,

@@ -7,6 +7,7 @@ import java.util.*
 interface ServiceResultRadiologyResponse {
     val registerServiceId: UUID?
     val serviceResultHeaderId: UUID?
+    val serviceResultRadiologyId: UUID?
     val registerOrderNumber: String?
     val registerCode: String?
     val patientName: String?

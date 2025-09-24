@@ -12,6 +12,7 @@ import vn.vietlife.adminservice.business.category.dto.response.ServicePriceDetai
 import vn.vietlife.adminservice.business.category.dto.response.ServicePriceDetailTempFullProjection
 import vn.vietlife.adminservice.business.category.entity.ServicePrice
 import vn.vietlife.adminservice.business.category.entity.ServicePriceDetailTemp
+import vn.vietlife.adminservice.business.category.exception.ServicePriceException
 import vn.vietlife.adminservice.business.category.exception.ServicePriceNotFoundException
 import vn.vietlife.adminservice.business.category.repository.ServicePriceDetailRepository
 import vn.vietlife.adminservice.business.category.repository.ServicePriceDetailTempRepository
@@ -92,7 +93,7 @@ class ServicePriceDetailTempService(
         //Chi luu data vao bang tam
         return dto.mapServiceIdPrice?.map {
 
-        val detail = tempRepository.findByCspIdAndServiceId(
+            val detail = tempRepository.findByCspIdAndServiceId(
                 dto.cspId, it.key
             )?.apply {
                 price = it.value
@@ -141,5 +142,16 @@ class ServicePriceDetailTempService(
         pageable: Pageable,
     ): Page<ServicePriceDetailTempFullProjection> {
         return tempRepository.searchFullV2(request, pageable)
+    }
+
+    fun updateTempByServicePrice(servicePrice: ServicePrice): MutableList<ServicePriceDetailTemp> {
+        return servicePrice.id?.let {
+            tempRepository.saveAll(tempRepository.findByCspId(it).map { servicePriceDetailTemp ->
+                servicePriceDetailTemp.typePriceId = servicePrice.priceType
+                servicePriceDetailTemp.siteId = servicePrice.siteId
+                servicePriceDetailTemp
+            })
+        }
+            ?: throw ServicePriceException("nullPointer", "Service price id is null")
     }
 }

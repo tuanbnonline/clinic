@@ -20,13 +20,11 @@ class ServiceResultController(
     fun save(
         @PathVariable serviceTypeCode: String,
         @PathVariable registerServiceId: UUID,
-        @RequestPart(value = "attachFile", required = false) attachFile: List<MultipartFile>?,
         @ModelAttribute metadata: ServiceResultRequest?
     ): BaseResponse {
-//        val param = metadata?.let { objectMapper.readValue(metadata, ServiceResultRequest::class.java) }
         return BaseResponse(
             serviceResultService.save(
-                serviceTypeCode, registerServiceId, metadata, attachFile
+                serviceTypeCode, registerServiceId, metadata, metadata?.attachFile
             )
         )
     }
