@@ -366,6 +366,7 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
                p.full_address         as patientAdd,
                psd.created_at    as createdAt,
                psd.approver_name as approverName,
+               psd.is_received as isReceived,
                case when pdp.prescription_id is null then 'RETAIL'
                     else 'PRESCRIPTION'
                     end as presType
@@ -382,6 +383,7 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
         and (coalesce(:#{#search.registerCode},null) is null)
         and (coalesce(:#{#search.patientName},null) is null or lower(p.full_name) like concat('%',lower(:#{#search.patientName}),'%'))
         and fpsd.id is null
+        and psd.is_received = true
     """, nativeQuery = true
     )
     fun searchPending(
@@ -405,6 +407,7 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
                psd.approver_name as approverName,
                fpsd.storage_status as storageExportStatus,
                fpsd.payment_status as paymentStatus,
+              psd.is_received as isReceived,
                case when pdp.prescription_id is null then 'RETAIL'
                     else 'PRESCRIPTION'
                     end as presType
@@ -431,21 +434,32 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
         """
         select 
                psd.id         as stockDocumentId,
-               null              as registerCode,
+               r.code              as registerCode,
                psd.code          as presCode,
                p.code            as patientCode,
                p.full_name       as patientName,
-               p.gender          as gender,
+               gender.name          as gender,
                p.date_of_birth   as patientDob,
                p.full_address         as patientAdd,
                psd.created_at    as createdAt,
-               psd.approver_name as approverName
+               psd.approver_name as approverName,
+               fpsd.storage_status as storageExportStatus,
+               fpsd.payment_status as paymentStatus,
+               psd.is_received as isReceived,
+               case when pdp.prescription_id is null then 'RETAIL'
+                    else 'PRESCRIPTION'
+                    end as presType
         from  hms.pharma_stock_document psd
-             left join hms.his_patient p on psd.customer_id = p.id
+             left join hms.patient p on psd.patient_id = p.id
+             left join system.sys_category gender on p.gender = gender.id and gender.is_active = true and gender.is_deleted = false
+             left join hms.fee_pharma_stock_doc fpsd on fpsd.stock_doc_id = psd.id
+             left join hms.pharma_document_pres pdp on psd.id = pdp.psd_id
+             left join hms.register r on pdp.register_id = r.id and r.is_active = true and r.is_deleted = false
         where psd.is_deleted = false and psd.is_active=true
         and (coalesce(:#{#search.presCode},null) is null or lower(psd.code) like concat('%',lower(:#{#search.presCode}),'%'))
         and (coalesce(:#{#search.registerCode},null) is null)
         and (coalesce(:#{#search.patientName},null) is null or lower(p.full_name) like concat('%',lower(:#{#search.patientName}),'%'))
+        and psd.is_received = false
     """, nativeQuery = true
     )
     fun searchDeclined(

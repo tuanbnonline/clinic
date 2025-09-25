@@ -21,4 +21,5 @@ interface StockDocumentPresProjection {
     fun getApproverName(): String?
     fun getPaymentStatus(): String?
     fun getStorageExportStatus(): StorageExportStatus?
+    fun getIsReceived(): Boolean?
 }

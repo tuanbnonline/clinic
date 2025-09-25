@@ -41,6 +41,7 @@ interface StockDocumentDetailRepository : JpaRepository<StockDocumentDetail, UUI
             psdd.pharma_resource_id as pharmaResourceId,
             pr.name as pharmaResourceName,
             psdd.doc_ref as docReceiptId,
+            psdd.doc_ref as docRef,
             psdd.description as description,
             psdd.is_active as isActive,
             psdd.is_deleted as isDeleted
