@@ -367,6 +367,7 @@ class StorageStockBookingService(
             }
             if (this.bookingValue!! == 0.0) {
                 storageStockBookingRepository.deleteByStorageIdAndPharmaId(storageId, pharmaId)
+                StorageStockBooking()
             } else {
                 storageStockBookingRepository.save(this)
             }
