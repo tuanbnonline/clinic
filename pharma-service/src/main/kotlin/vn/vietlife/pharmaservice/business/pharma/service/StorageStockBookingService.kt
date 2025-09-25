@@ -263,6 +263,8 @@ class StorageStockBookingService(
                                 priceSell = currentBatch.priceSell,
                                 quantity = quantityRemain,
                                 expireDate = currentBatch.expireDate,
+                                docRef = currentBatch.docRef,
+                                docDate = currentBatch.docDate
                             )
                         )
                         quantityRemain = 0.0
@@ -277,6 +279,8 @@ class StorageStockBookingService(
                                 priceSell = currentBatch.priceSell,
                                 quantity = remainInBatch,
                                 expireDate = currentBatch.expireDate,
+                                docRef = currentBatch.docRef,
+                                docDate = currentBatch.docDate
                             )
                         )
                         quantityRemain -= remainInBatch
