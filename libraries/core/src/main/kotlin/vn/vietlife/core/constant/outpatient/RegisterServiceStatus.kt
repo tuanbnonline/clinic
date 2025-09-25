@@ -4,7 +4,7 @@ enum class RegisterServiceStatus {
     CREATED,
     PENDING_PAYMENT,
     PENDING_EXECUTION,
-    EXECUTING,
     CANCELLED,
-    EXECUTED
+    EXECUTED,
+    EXECUTING,
 }

@@ -11,6 +11,7 @@ interface StockDocumentPresProjection {
     fun getPresType(): PresType?
     fun getRegisterCode(): String?
     fun getPresCode(): String?
+    fun getExamPresCode(): String?
     fun getPatientCode(): String?
     fun getPatientName(): String?
     fun getGender(): String?

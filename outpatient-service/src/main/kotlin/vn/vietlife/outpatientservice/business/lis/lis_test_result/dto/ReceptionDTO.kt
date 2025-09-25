@@ -6,6 +6,7 @@ import java.util.*
 
 interface PrescribedServiceReceptionResponse {
     val sid: String?
+    val serviceId: UUID?
     val serviceCode: String?
     val serviceName: String?
     val registerOrderNumber: String?

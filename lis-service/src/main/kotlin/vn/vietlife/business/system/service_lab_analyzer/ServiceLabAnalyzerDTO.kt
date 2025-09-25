@@ -20,4 +20,6 @@ open class ServiceLabAnalyzerRequest {
     var labTestCode: String? = null
 }
 
-class ServiceLabAnalyzerResponse : ServiceLabAnalyzerRequest() {}
+class ServiceLabAnalyzerResponse : ServiceLabAnalyzerRequest() {
+    var parameterName: String? = null
+}

@@ -80,7 +80,7 @@ class RegisterServiceService(
     }
 
 
-    fun validateByServiceIdIn(serviceIds: List<UUID>): List<ServiceFeignResponse> {
+    fun validateByServiceIdIn(serviceIds: Set<UUID>): List<ServiceFeignResponse> {
         if (serviceIds.isEmpty()) return emptyList()
         //Trong adminClient.findAllServiceGroupByIdIn mac dinh Pageable.unpaged()
         val services = adminClient.findAllServiceDetailByIdIn(serviceIds).run {
@@ -94,7 +94,7 @@ class RegisterServiceService(
         return services
     }
 
-    fun validateByServiceGroupIdIn(serviceGroupIds: List<UUID>): List<ServiceGroupFeignResponse> {
+    fun validateByServiceGroupIdIn(serviceGroupIds: Set<UUID>): List<ServiceGroupFeignResponse> {
         if (serviceGroupIds.isEmpty()) return emptyList()
         //Trong adminClient.findAllServiceGroupByIdIn mac dinh Pageable.unpaged()
         val serviceGroups = adminClient.findAllServiceGroupByIdIn(serviceGroupIds).run {
@@ -355,14 +355,14 @@ class RegisterServiceService(
         val register = registerRepository.findById(registerId)
             .orElseThrow { NotFoundException("notFound", "RegisterNotFoundException") }
 
-        val serviceIds = prescribedServices.map { prescribedService -> prescribedService.serviceId!! }
+        val serviceIds = prescribedServices.map { prescribedService -> prescribedService.serviceId!! }.toSet()
 
         val services = validateByServiceIdIn(serviceIds)
 
         val serviceMap = services.associateBy(ServiceFeignResponse::id)
 
         val serviceGroupIds =
-            services.map { it.serviceGroupId!! }.toSet().toList()
+            services.map { it.serviceGroupId!! }.toSet()
         val serviceGroups = validateByServiceGroupIdIn(serviceGroupIds)
         val serviceGroupMap = serviceGroups.associateBy { it.id }
         val serviceGroupCodeMap = serviceGroups.associate { it.id to it.code }
@@ -499,6 +499,7 @@ class RegisterServiceService(
                 registerOrderId = registerOrder.id
                 registerOrderNumber = registerOrder.registerOrderNumber
                 serviceTypeId = registerOrder.serviceTypeId
+                deptService = registerOrder.deptService
                 orderType = RegisterServiceEntity.OrderType.BY_REGISTER
 
                 userOrder = requestUtils.getEmployeeId()

@@ -84,7 +84,7 @@ interface LabSpecimenRepository : JpaRepository<Specimen, UUID> {
             hro.user_order AS orderBy,
             se_user_order.full_name AS orderName,
             clsp.order_at AS orderAt,
-            clsp.id AS collectedBy,
+            clsp.collected_by AS collectedBy,
             se_collected_by.full_name AS collectedName,
             clsp.collected_at AS collectedAt
         FROM hms.specimen clsp

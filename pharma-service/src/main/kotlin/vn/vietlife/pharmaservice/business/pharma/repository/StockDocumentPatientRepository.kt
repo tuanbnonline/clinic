@@ -36,7 +36,7 @@ interface StockDocumentPatientRepository : JpaRepository<StockDocumentPatient, U
            sdp.request_quantity as requestQuantity,
            sdp.quantity as quantity,
            sdp.batch_number as batchNumber,
-          sdp.price_sell as priceSell,
+           sdp.price_sell as priceSell,
            sdp.quantity * sdp.price_sell as price,
            sdp.vat_rate as vatRate,
            sdp.vat_value as vatValue,

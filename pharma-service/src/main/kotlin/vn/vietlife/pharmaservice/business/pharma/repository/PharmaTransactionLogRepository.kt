@@ -70,16 +70,19 @@ interface PharmaTransactionLogRepository : JpaRepository<PharmaTransactionLog, S
         """,
         countQuery = """
         select count(1)
-        from hms.pharma_transaction_log l
-            left join system.sys_pharma p on l.pharma_id = p.id and p.is_active = true and p.is_deleted = false
-            left join system.sys_category unit on unit.id = p.unit_storage_id and unit.is_active = true and unit.is_deleted = false
-        where (coalesce(:#{#search.storageId},null) is null or l.storage_id in (:#{#search.storageId}))
-        and (coalesce(:#{#search.pharmaCode},null) is null or lower(p.code) like concat('%',lower(:#{#search.pharmaCode}),'%') )
-        and (coalesce(:#{#search.pharmaType},null) is null or p.pharma_type = :#{#search.pharmaType})
-        and (coalesce(:#{#search.pharmaName},null) is null or lower(p.name) like concat('%',lower(:#{#search.pharmaName}),'%') )
-        and (coalesce(:#{#search.fromDate},null) is null or l.last_updated_at >= :#{#search.fromDate} )
-        and (coalesce(:#{#search.toDate},null) is null or l.last_updated_at <= :#{#search.toDate} )
-        group by l.pharma_id,p.code, l.pharma_id, p.name, unit.id, unit.name
+        from (
+            select 1 
+            from hms.pharma_transaction_log l
+                left join system.sys_pharma p on l.pharma_id = p.id and p.is_active = true and p.is_deleted = false
+                left join system.sys_category unit on unit.id = p.unit_storage_id and unit.is_active = true and unit.is_deleted = false
+            where (coalesce(:#{#search.storageId},null) is null or l.storage_id in (:#{#search.storageId}))
+            and (coalesce(:#{#search.pharmaCode},null) is null or lower(p.code) like concat('%',lower(:#{#search.pharmaCode}),'%') )
+            and (coalesce(:#{#search.pharmaType},null) is null or p.pharma_type = :#{#search.pharmaType})
+            and (coalesce(:#{#search.pharmaName},null) is null or lower(p.name) like concat('%',lower(:#{#search.pharmaName}),'%') )
+            and (coalesce(:#{#search.fromDate},null) is null or l.last_updated_at >= :#{#search.fromDate} )
+            and (coalesce(:#{#search.toDate},null) is null or l.last_updated_at <= :#{#search.toDate} )
+            group by l.pharma_id,p.code, l.pharma_id, p.name, unit.id, unit.name
+        ) ctb
         """,
         nativeQuery = true
     )
@@ -113,27 +116,31 @@ interface PharmaTransactionLogRepository : JpaRepository<PharmaTransactionLog, S
             )
 
         select
-            l.pharma_id||l.batch_number || l.storage_id as id,
+            l.pharma_id||l.batch_number || l.storage_id as combineId,
             l.pharma_id,
+            p.code as pharmaCode,
+            p.name as pharmaName,
+            unit.id as unitId,
+            unit.name as unitName,
             l.batch_number,
             l.receipt_id,
             l.price_cost,
             cte.quantityBefore                as quantityBefore,
                cte.quantityBefore * l.price_cost as totalBefore,
                case
-                   when l.type = cast(:logTypeReceipt as pharma_transaction_log_type) then l.quantity_transaction
+                   when l.type = cast(:logTypeReceipt as hms.pharma_transaction_log_type) then l.quantity_transaction
                    else 0
                    end                           as quantityIn,
                case
-                   when l.type = cast(:logTypeReceipt as pharma_transaction_log_type) then l.quantity_transaction * price_cost
+                   when l.type = cast(:logTypeReceipt as hms.pharma_transaction_log_type) then l.quantity_transaction * price_cost
                    else 0
                    end                           as totalAmountIn,
                case
-                   when l.type = cast(:logTypeIssue as pharma_transaction_log_type) then l.quantity_transaction
+                   when l.type = cast(:logTypeIssue as hms.pharma_transaction_log_type) then l.quantity_transaction
                    else 0
                    end                           as totalAmountOut,
                case
-                   when l.type = cast(:logTypeIssue as pharma_transaction_log_type) then l.quantity_transaction * price_cost
+                   when l.type = cast(:logTypeIssue as hms.pharma_transaction_log_type) then l.quantity_transaction * price_cost
                    else 0
                    end                           as totalAmountOut,
                cte.quantityAfter                 as quantityAfter,
@@ -163,7 +170,6 @@ interface PharmaTransactionLogRepository : JpaRepository<PharmaTransactionLog, S
             and (coalesce(:#{#search.fromDate},null) is null or l.last_updated_at >= :#{#search.fromDate} )
             and (coalesce(:#{#search.toDate},null) is null or l.last_updated_at <= :#{#search.toDate} )
             and (coalesce(:#{#search.batchNumber},null) is null or l.batch_number = :#{#search.batchNumber} )
-            
         """,
         nativeQuery = true
     )
@@ -193,8 +199,11 @@ interface PharmaTransactionLogRepository : JpaRepository<PharmaTransactionLog, S
             and (coalesce(:#{#search.toDate},null) is null or l.last_updated_at <= :#{#search.toDate} )
         )
         select
-            l.pharma_id||l.batch_number || l.storage_id as id,
-            l.pharma_id,
+            l.pharma_id||l.batch_number || l.storage_id as combineId,
+            l.pharma_id as pharmaId,
+            p.name as pharmaName,
+            p.code as pharmaCode,
+            unit.name as unitName,
             l.batch_number,
             sum(cte.quantityBefore)                as quantityBefore,
            sum(cte.quantityBefore * l.price_cost) as totalBefore,
@@ -227,7 +236,7 @@ interface PharmaTransactionLogRepository : JpaRepository<PharmaTransactionLog, S
             and (coalesce(:#{#search.pharmaName},null) is null or lower(p.name) like concat('%',lower(:#{#search.pharmaName}),'%') )
             and (coalesce(:#{#search.fromDate},null) is null or l.last_updated_at >= :#{#search.fromDate} )
             and (coalesce(:#{#search.toDate},null) is null or l.last_updated_at <= :#{#search.toDate} )
-        group by l.pharma_id, l.batch_number,l.storage_id
+        group by l.pharma_id, l.batch_number, l.storage_id, p.id,unit.name
     """, nativeQuery = true
     )
     fun searchStockIODetailGroup(
