@@ -229,40 +229,36 @@ class StockPresService(
 
 
     fun declined(body: DispensePresRequestDTO): StockDocument {
-        return when (body.type) {
-            PresType.RETAIL -> getById(body.psdId).run {
-                isReceived = false
+        return getById(body.psdId).run {
+            isReceived = false
+            try {
                 bookingDetailService.restoreBookingByPatientDeclined(body.psdId)
-                stockDocumentRepository.save(this)
+            } catch (_: Exception) {
             }
-
-            PresType.PRESCRIPTION -> TODO()
+            stockDocumentRepository.save(this)
         }
     }
 
     fun unDeclined(body: DispensePresRequestDTO): StockDocument {
-        return when (body.type) {
-            PresType.RETAIL -> getById(body.psdId).run {
-                isReceived = true
-                stockDocumentRepository.save(this)
-            }
-
-            PresType.PRESCRIPTION -> TODO()
+        return getById(body.psdId).run {
+            isReceived = true
+            bookingDetailService.addBookingByPatientUnDeclined(body.psdId)
+            stockDocumentRepository.save(this)
         }
     }
 
-    fun dispense(body: DispensePresRequestDTO): StockDocument {
-        // Đổi trạng thái stock document
-        //Tru di trong bang stock quantity
-        return when (body.type) {
-            PresType.RETAIL -> getById(body.psdId).run {
-                status = StockDocumentStatus.EXPORTED
-                stockDocumentRepository.save(this)
-            }
-
-            PresType.PRESCRIPTION -> TODO()
-        }
-    }
+//    fun dispense(body: DispensePresRequestDTO): StockDocument {
+//        // Đổi trạng thái stock document
+//        //Tru di trong bang stock quantity
+//        return when (body.type) {
+//            PresType.RETAIL -> getById(body.psdId).run {
+//                status = StockDocumentStatus.EXPORTED
+//                stockDocumentRepository.save(this)
+//            }
+//
+//            PresType.PRESCRIPTION -> TODO()
+//        }
+//    }
 
     private fun getPatientInfo(patientId: UUID): PatientFeignResponse? {
         return outpatientClient.getById(patientId).data
@@ -303,6 +299,7 @@ class StockPresService(
             customerAddText = patient.address
             customerGender = patient.gender
             customerPhone = patient.phoneNumber
+            isReceived = true
         })
 
         conclusion.detail?.forEach {
@@ -336,7 +333,6 @@ class StockPresService(
                         routeId = it.routeId
                         dosageFrequencyId = it.dosageFrequencyId
                         totalPayment = priceSell?.mulMC(BigDecimal.valueOf(quantity ?: 0.0))
-
                     }
 //                            StockDocumentPatient (
 //                            psdDetailId = item.id,
@@ -462,6 +458,7 @@ class StockPresService(
             purposeId = getPurposeIdByCode(stockDocPurposeCode)
             this.patientId = patientId
             code = generateCode()
+            isReceived = true
         }
         //Luu stock document
         return stockDocumentService.save(stockDocument)
@@ -482,7 +479,8 @@ class StockPresService(
 
     private fun generateCode(fixCode: String = "XBL"): String {
         val now = LocalDate.now()
-        val siteCode = requestUtils.getSiteCode()
+        //TODO:DELETE default value
+        val siteCode = requestUtils.getSiteCode() ?: "S3"
         val dateCode = now.format(DateTimeFormatter.ofPattern("yyMMdd"))
         val seq: String = "${jpaUtils.getCurrentSeqByTableName("stock_pres_document")}".padStart(4, '0')
         return "${fixCode}.${siteCode}.${dateCode}${seq}".also {

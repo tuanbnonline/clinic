@@ -24,13 +24,25 @@ class StorageStockBookingDetailService(
     fun findByPharmaIdAndBatchNumberAndStorageId(
         pharmaId: UUID,
         batchNumber: String,
-        storageId: UUID
+        storageId: UUID,
     ): StorageStockBookingDetail {
         return storageStockBookingDetailRepository.findFirstByPharmaIdAndBatchNumberAndStorageId(
             pharmaId,
             batchNumber,
             storageId
         ) ?: throw StorageStockBookingDetailNotFoundException("notFound", "Storage Stock Booking Detail not found")
+    }
+
+    fun findByPharmaIdAndBatchNumberAndStorageIdNotThrow(
+        pharmaId: UUID,
+        batchNumber: String,
+        storageId: UUID,
+    ): StorageStockBookingDetail? {
+        return storageStockBookingDetailRepository.findFirstByPharmaIdAndBatchNumberAndStorageId(
+            pharmaId,
+            batchNumber,
+            storageId
+        )
     }
 
     fun createBookingWithBatch(psdId: UUID, storageId: UUID, dtos: List<StockDocumentPatientDTO>) {
@@ -61,12 +73,24 @@ class StorageStockBookingDetailService(
 
     fun restoreBookingByPatientDeclined(psdId: UUID) {
         stockDocumentPatientService.getStockDocumentPatientsByPsdId(psdId).forEach {
+            findByPharmaIdAndBatchNumberAndStorageIdNotThrow(
+                storageId = it.getStorageOutId()!!,
+                pharmaId = it.getPharmaId()!!,
+                batchNumber = it.getBatchNumber()!!,
+            )?.apply {
+                this.bookingValue = this.bookingValue?.minus(it.getQuantity()!!)
+            }
+        }
+    }
+
+    fun addBookingByPatientUnDeclined(psdId: UUID) {
+        stockDocumentPatientService.getStockDocumentPatientsByPsdId(psdId).forEach {
             findByPharmaIdAndBatchNumberAndStorageId(
                 storageId = it.getStorageOutId()!!,
                 pharmaId = it.getPharmaId()!!,
                 batchNumber = it.getBatchNumber()!!,
             ).apply {
-                this.bookingValue = this.bookingValue?.minus(it.getQuantity()!!)
+                this.bookingValue = this.bookingValue?.plus(it.getQuantity()!!)
             }
         }
     }
