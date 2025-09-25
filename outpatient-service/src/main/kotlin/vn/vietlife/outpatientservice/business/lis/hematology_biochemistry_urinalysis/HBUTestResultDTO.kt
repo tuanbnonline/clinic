@@ -6,18 +6,17 @@ import java.util.*
 
 class HBUTestParameterRequest(
     val status: ServiceResultTestStatus,
-    var serviceTestResults: List<HBUServiceHBUTestResult>? = null
+    var serviceTestResults: List<HBUServiceParameterTestResult>
 )
 
 class HBUTestResultRequest(
     var reportedBy: UUID? = null,
     var signedBy: UUID? = null,
-//    var deptService: UUID? = null,
     var practiceMethod: UUID? = null,
     var note: String? = null,
     var description: String? = null,
     var conclusion: String? = null,
-    var serviceTestResults: List<HBUServiceHBUTestResult>? = null
+    var serviceTestResults: List<HBUServiceParameterTestResult>? = null
 )
 
 
@@ -43,10 +42,19 @@ class HBUTestResultAttachmentResponse {
 }
 
 open class HBUTestResult(
+    var serviceId: UUID? = null,
+    var serviceCode: String? = null,
+    var serviceName: String? = null,
+    var labAnalyzerId: UUID? = null,
+    var testParameter: Boolean? = null,
+    var serviceParameters: List<HBUServiceParameterTestResult>? = null
+)
+
+class HBUServiceParameterTestResult(
+    var parameterId: UUID? = null,
+    var parameterCode: String? = null,
+    var parameterName: String? = null,
     var testId: UUID? = null,
-    var serviceGroupId: UUID? = null,
-    var serviceGroupCode: String? = null,
-    var serviceGroupName: String? = null,
     var resultValue: String? = null,
     var resultAt: LocalDateTime? = null,
     var referenceRange: String? = null,
@@ -54,45 +62,23 @@ open class HBUTestResult(
     var status: String? = null,
     var typeData: String? = null,
     var abnormalFlag: String? = null,
-)
-
-class HBUServiceHBUTestResult(
-    var labAnalyzerId: UUID? = null,
-    var serviceId: UUID? = null,
-    var serviceCode: String? = null,
-    var serviceName: String? = null,
-    var testParameter: Boolean? = null,
-    var serviceParameters: List<HBUServiceParameterTestResult>? = null
 ) : HBUTestResult() {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (other == null || javaClass != other.javaClass) return false
-        other as HBUServiceHBUTestResult
+        other as HBUServiceParameterTestResult
         return serviceId == other.serviceId
     }
 
     override fun hashCode(): Int = serviceId.hashCode()
 }
 
-class HBUServiceParameterTestResult(
-    var serviceId: UUID? = null,
-    var serviceCode: String? = null,
-    var serviceName: String? = null,
-    var parameterId: UUID? = null,
-    var parameterCode: String? = null,
-    var parameterName: String? = null,
-) : HBUTestResult()
-
-
-class ServiceParameterTestResultProjection {
+class ServiceParameterTestResult {
     var testId: UUID? = null
     var serviceId: UUID? = null
     var serviceCode: String? = null
     var serviceName: String? = null
     var testParameter: Boolean? = null
-    var serviceGroupId: UUID? = null
-    var serviceGroupCode: String? = null
-    var serviceGroupName: String? = null
     var parameterId: UUID? = null
     var parameterCode: String? = null
     var parameterName: String? = null

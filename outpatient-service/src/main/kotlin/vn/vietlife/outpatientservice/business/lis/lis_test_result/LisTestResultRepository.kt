@@ -12,6 +12,7 @@ import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.OtherResul
 import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.OtherTestResultSearch
 import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.OutServiceSearch
 import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.OutServiceSearchResponse
+import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.PrescribedServiceReceptionResponse
 import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.TestResultHistorySearch
 import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.TestResultHistorySearchResponse
 import java.util.*
@@ -227,7 +228,7 @@ interface LisTestResultRepository : JpaRepository<ServiceResultHeader, UUID> {
             ssg.code AS serviceGroupCode
         FROM hms.service_result_header hcsrh
         LEFT JOIN hms.register_order hro ON hro.id=hcsrh.register_order_id AND hro.is_deleted = FALSE AND hro.is_active = TRUE
-        LEFT JOIN hms.register_service hrs ON hrs.register_order_id=hro.id AND hrs.is_deleted = FALSE AND hrs.is_active = TRUE
+        LEFT JOIN hms.register_service hrs ON hrs.id=hcsrh.register_service_id AND hrs.is_deleted = FALSE AND hrs.is_active = TRUE
         LEFT JOIN hms.patient hp ON hp.id=hro.patient_id AND hp.is_deleted = FALSE AND hp.is_active = TRUE
         LEFT JOIN system.sys_service ss ON ss.id=hrs.service_id AND ss.is_deleted = FALSE AND ss.is_active = TRUE
         LEFT JOIN system.sys_service_group ssg ON ssg.id=ss.service_group_id AND ssg.is_deleted = FALSE AND ssg.is_active = TRUE
@@ -245,4 +246,29 @@ interface LisTestResultRepository : JpaRepository<ServiceResultHeader, UUID> {
         searchModel: OtherTestResultSearch,
         pageable: Pageable
     ): Page<OtherResultSearchResponse>
+
+
+    @Query(
+        """
+        SELECT 
+            hrs.service_id AS serviceId,
+            ss.code AS serviceCode,
+            ss.name AS serviceName,
+            hro.register_order_number AS registerOrderNumber,
+            hcp.sid AS sid
+        FROM hms.register_service hrs
+        LEFT JOIN hms.register_order hro ON hro.id=hrs.register_order_id AND hro.is_deleted = FALSE AND hro.is_active = TRUE
+        JOIN system.sys_service ss ON ss.id=hrs.service_id AND ss.is_deleted = FALSE AND ss.is_active = TRUE 
+		JOIN system.sys_service_group ssg ON ssg.id=ss.service_group_id AND ssg.is_deleted = FALSE AND ssg.is_active = TRUE
+        JOIN system.sys_category sc_service_group_type ON sc_service_group_type.id=ssg.type_id AND sc_service_group_type.is_deleted = FALSE 
+		AND sc_service_group_type.is_active = TRUE AND sc_service_group_type.code=:serviceGroupTypeCode
+		LEFT JOIN hms.specimen hcp ON hcp.register_order_id=hro.id AND hcp.is_deleted = FALSE AND hcp.is_active = TRUE
+		WHERE hcp.sid=:sid AND hrs.is_deleted = FALSE AND hrs.is_active = TRUE
+    """, nativeQuery = true
+    )
+    fun findAllPrescribedServiceReception(
+        sid: String,
+        serviceGroupTypeCode: String,
+        pageable: Pageable,
+    ): Page<PrescribedServiceReceptionResponse>
 }

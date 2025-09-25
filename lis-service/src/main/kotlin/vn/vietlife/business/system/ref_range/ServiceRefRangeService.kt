@@ -6,6 +6,7 @@ import vn.vietlife.business.system.entity.ReferenceRangeValue
 import vn.vietlife.business.system.entity.ServiceRefRange
 import vn.vietlife.shared.AbnormalFlag
 import vn.vietlife.shared.TypeData
+import vn.vietlife.utils.exception.ValidationException
 
 @Service
 class ServiceRefRangeService(
@@ -58,8 +59,10 @@ class ServiceRefRangeService(
     }
 
     fun getRefRange(ref: ServiceRefRange, sex: String?, age: Int?): ReferenceRangeValue {
+        if (ref.splitData == null)
+            throw ValidationException("refRange.splitData.null", "refRange.splitData.null")
         return when {
-            !ref.splitData -> ref.generateRange
+            ref.splitData == true -> ref.generateRange
             age != null && age < 15 -> ref.childRange
             else -> when (Gender.parse(sex)) {
                 Gender.MALE -> ref.maleRange
