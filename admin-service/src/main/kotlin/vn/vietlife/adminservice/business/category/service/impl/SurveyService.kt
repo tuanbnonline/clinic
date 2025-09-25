@@ -70,6 +70,9 @@ class SurveyService(
     }
 
     override fun deleteById(id: UUID): UUID {
+        if (surveyResponseRepository.existsBySurveyIdAndIsDeletedFalse(id)) {
+            throw SurveyInUseException("surveyInUse", "Không thể xóa vì đã có người trả lời")
+        }
         return super.deleteById(id)
     }
 }

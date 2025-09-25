@@ -41,6 +41,7 @@ import vn.vietlife.utils.feign.dto.response.ExamResponse
 import vn.vietlife.utils.feign.dto.response.PatientFeignResponse
 import vn.vietlife.utils.jpa.JpaUtils
 import vn.vietlife.utils.number.mulMC
+import vn.vietlife.utils.number.plusMC
 import vn.vietlife.utils.string.generateRandomString
 import java.math.BigDecimal
 import java.time.LocalDate
@@ -279,10 +280,30 @@ class StockPresService(
             } else {
                 throw FeignException("examNotFound", "Exam not found")
             }
-        }
-        val stockDocument = mapToStockDocument(exam!!, conclusion)
+        } ?: throw StockDocumentPresException("examNotFound", "Exam not found")
+
+        val patient = outPatientClient.getById(
+            exam.patientId!!
+        ).run {
+            if (this.status == HttpStatus.OK.value()) {
+                this.data
+            } else {
+                throw FeignException("patientNotFound", "Patient not found")
+
+            }
+        } ?: throw StockDocumentPresException("patientNotFound", "Patient not found")
+
+        val stockDocument = mapToStockDocument(exam, conclusion)
+        var paymentValue = BigDecimal.ZERO
         //Luu chung tu
-        stockDocumentRepository.save(stockDocument)
+        stockDocumentRepository.save(stockDocument.apply {
+            code = generateCode()
+            customerName = patient.fullName
+            customerAddId = patient.addressId
+            customerAddText = patient.address
+            customerGender = patient.gender
+            customerPhone = patient.phoneNumber
+        })
 
         conclusion.detail?.forEach {
             if (it.itemId == null) return@forEach
@@ -298,20 +319,43 @@ class StockPresService(
             stockDocumentDetailRepository.saveAll(stockDetails)
             //Luu chi tiet stock document patient
             stockDetails.forEach { item ->
+                paymentValue = paymentValue.plusMC(item.totalPayment ?: BigDecimal.ZERO)
                 storageStockBookingService.bookingPharma(
                     pharmaId = item.pharmaId!!, quantity = item.quantity!!, storageId = conclusion.storageId!!
                 )
 
                 stockDocumentPatientService.create(
-                    StockDocumentPatient(
-                        psdDetailId = item.id,
-                        pharmaId = item.pharmaId,
-                        batchNumber = item.batchNumber,
-                        requestQuantity = item.requestQuantity
-                    )
+                    item.toStockDocumentPatient().apply {
+                        psdDetailId = item.id
+                        quantity = item.quantity
+                        unitId = it.unitSell
+                        unitUse = it.unitUse
+                        guideUserText = it.guideUseText
+                        note = it.note
+                        qtyPerDosage = it.qtyPerDosage?.toDouble()
+                        routeId = it.routeId
+                        dosageFrequencyId = it.dosageFrequencyId
+                        totalPayment = priceSell?.mulMC(BigDecimal.valueOf(quantity ?: 0.0))
+
+                    }
+//                            StockDocumentPatient (
+//                            psdDetailId = item.id,
+//                    pharmaId = item.pharmaId,
+//                    batchNumber = item.batchNumber,
+//                    requestQuantity = item.requestQuantity,
+//
+//                    priceSell = item.priceSell,
+//                    pricePurchase = item.pricePurchase,
+//                    priceBase = item.priceCost,
+//                    priceTypeId = item.priceTypeId
+
+
                 )
             }
         }
+        stockDocumentRepository.save(stockDocument.apply {
+            this.paymentValue = paymentValue
+        })
         //Luu stockDocumentPres
         stockDocumentPresRepository.save(
             StockDocumentPres(
@@ -436,11 +480,10 @@ class StockPresService(
         return stockDocumentPatientRepository.getStockDocumentPatientsByPsdId(id)
     }
 
-    private fun generateCode(): String {
+    private fun generateCode(fixCode: String = "XBL"): String {
         val now = LocalDate.now()
-        val siteCode = requestUtils.getSiteId()?.let { jpaUtils.getSiteById(it) }?.code
+        val siteCode = requestUtils.getSiteCode()
         val dateCode = now.format(DateTimeFormatter.ofPattern("yyMMdd"))
-        val fixCode = "XBL"
         val seq: String = "${jpaUtils.getCurrentSeqByTableName("stock_pres_document")}".padStart(4, '0')
         return "${fixCode}.${siteCode}.${dateCode}${seq}".also {
             jpaUtils.increaseSeqByTableName("stock_pres_document")
