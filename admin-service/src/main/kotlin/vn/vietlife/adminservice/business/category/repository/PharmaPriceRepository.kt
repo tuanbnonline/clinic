@@ -7,6 +7,7 @@ import org.springframework.stereotype.Repository
 import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.response.PharmaPriceDTO
 import vn.vietlife.adminservice.business.category.entity.PharmaPrice
+import java.util.*
 
 @Repository
 interface PharmaPriceRepository : ICategoryHasCodeRepository<PharmaPrice> {
@@ -39,5 +40,33 @@ interface PharmaPriceRepository : ICategoryHasCodeRepository<PharmaPrice> {
     )
     fun findCurrentVersion(): Long
 
+    @Query(
+        """
+        select coalesce(max(sp.version),0)
+        from PharmaPrice sp
+        where sp.siteId = :siteId and sp.priceType = :priceType 
+        and sp.isActive = :isActive and sp.isDeleted = :isDeleted
+    """
+    )
+    fun findCurrentVersionBySiteIdAndPriceTypeAndIsActiveAndIsDeleted(
+        siteId: UUID,
+        priceType: UUID,
+        isActive: Boolean = true,
+        isDeleted: Boolean = false,
+    ): Long
 
+    @Query(
+        """
+        select sp
+        from PharmaPrice sp
+        where sp.siteId = :siteId and sp.priceType = :priceType
+        and sp.isActive = :isActive and sp.isDeleted = :isDeleted
+    """
+    )
+    fun findBySiteIdAndPriceTypeAndIsActiveAndIsDeleted(
+        siteId: UUID,
+        priceType: UUID,
+        isActive: Boolean = true,
+        isDeleted: Boolean = false,
+    ): List<PharmaPrice>
 }

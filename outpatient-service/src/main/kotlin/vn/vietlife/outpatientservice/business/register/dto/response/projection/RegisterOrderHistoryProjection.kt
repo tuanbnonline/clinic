@@ -5,19 +5,19 @@ import java.time.LocalDateTime
 import java.util.*
 
 interface RegisterOrderHistoryProjection {
-    val registerOrderId: UUID?
-    val registerOrderNumber: String?
-    val serviceGroupId: UUID?
-    val serviceGroupName: String?
-    val registerOrderCreatedBy: String?
-    val registerOrderCreatedAt: LocalDateTime?
-    val serviceName: String?
-    val typePriceId: UUID?
-    val typePriceName: String?
-    val isCombo: Boolean?
-    val price: BigDecimal?
-    val quantity: Int?
-    val totalAmount: BigDecimal?
-    val payment: BigDecimal?
-    val feeStatus: String?
+    fun getRegisterOrderId(): UUID?
+    fun getRegisterOrderNumber(): String?
+    fun getServiceGroupId(): UUID?
+    fun getServiceGroupName(): String?
+    fun getRegisterOrderCreatedBy(): String?
+    fun getRegisterOrderCreatedAt(): LocalDateTime?
+    fun getServiceName(): String?
+    fun getTypePriceId(): UUID?
+    fun getTypePriceName(): String?
+    fun getIsCombo(): Boolean?
+    fun getPrice(): BigDecimal?
+    fun getQuantity(): Int?
+    fun getTotalAmount(): BigDecimal?
+    fun getPayment(): BigDecimal?
+    fun getFeeStatus(): String?
 }

@@ -17,6 +17,7 @@ import vn.vietlife.adminservice.business.category.exception.ServicePriceNotFound
 import vn.vietlife.adminservice.business.category.repository.CategoryRepository
 import vn.vietlife.adminservice.business.category.repository.ServicePriceRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
+import vn.vietlife.core.constant.CategoryGroupCode
 import vn.vietlife.core.constant.file.ObjectType
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.feign.FileClient
@@ -38,7 +39,6 @@ class ServicePriceService(
         get() = CategoryType.SERVICE_PRICE
 
     fun create(dto: ServicePriceRequestDTO): ServicePrice {
-        //TODO: xu ly file
         val servicePrice = ServicePrice().apply {
             modelMapper.map(dto, this)
             id = null
@@ -136,10 +136,11 @@ class ServicePriceService(
 
     fun approve(id: UUID): Boolean {
         val approveStateId =
-            categoryRepository.findApproveId(groupCode = "PRICE_STATE") ?: throw CategoryNotFoundException(
-                "notFound",
-                "Can not find approve state id"
-            )
+            categoryRepository.findApproveId(groupCode = CategoryGroupCode.PRICE_STATE.code)
+                ?: throw CategoryNotFoundException(
+                    "notFound",
+                    "Can not find approve state id"
+                )
         //Chuyen trang thai hien tai
         findById(id).run {
             if (this.state == approveStateId) {

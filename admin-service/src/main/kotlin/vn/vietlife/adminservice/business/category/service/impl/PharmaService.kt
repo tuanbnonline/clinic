@@ -74,5 +74,9 @@ class PharmaService(
         return repository.searchSimple(searchModel, pageable)
     }
 
+    fun getAllPharma(): List<Pharma> {
+        return repository.findByIsActiveTrueAndIsDeletedFalse()
+    }
+
 
 }

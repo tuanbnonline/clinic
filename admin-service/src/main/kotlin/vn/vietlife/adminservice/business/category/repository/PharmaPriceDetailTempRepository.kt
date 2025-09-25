@@ -8,6 +8,7 @@ import org.springframework.stereotype.Repository
 import vn.vietlife.adminservice.business.category.dto.request.SearchPharmaPriceDetailRequestDTO
 import vn.vietlife.adminservice.business.category.dto.response.PharmaPriceDetailDTO
 import vn.vietlife.adminservice.business.category.dto.response.PharmaPriceDetailTempFullDTO
+import vn.vietlife.adminservice.business.category.dto.response.PharmaPriceDetailTempFullProjection
 import vn.vietlife.adminservice.business.category.entity.PharmaPriceDetailTemp
 import java.util.*
 
@@ -48,7 +49,7 @@ interface PharmaPriceDetailTempRepository : JpaRepository<PharmaPriceDetailTemp,
             and (coalesce(:#{#searchModel.pharmaGroupId},null) is null or sg.id = :#{#searchModel.pharmaGroupId})
         join system.sys_category priceType on true
         join system.sys_group_category gc on priceType.group_id = gc.id and gc.code = 'PHARMA_PRICE_TYPE'
-        left join sys_pharma_price_detail spd 
+        left join system.sys_pharma_price_detail spd 
             on spd.pharma_id = sv.id 
             and spd.type_price_id = priceType.id 
         left join system.sys_pharma_price_detail_temp spdt
@@ -68,4 +69,53 @@ interface PharmaPriceDetailTempRepository : JpaRepository<PharmaPriceDetailTemp,
     fun findByCspId(cspId: UUID): List<PharmaPriceDetailTemp>
 
     fun deleteAllByCspId(cspId: UUID)
+
+    fun existsByCspId(cspId: UUID): Boolean
+
+    @Query(
+        """
+        select t.pharma_id
+        from system.sys_pharma_price_detail_temp t
+        where t.csp_id = :cspId
+    """, nativeQuery = true
+    )
+    fun findAllPharmaIdsByCspId(cspId: UUID): List<UUID>
+
+    fun findByCspIdAndPharmaId(cspId: UUID, pharmaId: UUID): PharmaPriceDetailTemp?
+
+    @Query(
+        """
+        select sspd.id as id,
+           ssp.id as cspId,
+           ssp.name as cspName,
+           sv.id as pharmaId,
+           sv.code as pharmaCode,
+           sv.name as pharmaName,
+           unit.name as unitName,
+           priceType.id as typePriceId,
+           priceType.name as typePriceName,
+           sspd.price as price,
+           sspdt.price as newPrice
+        from system.sys_pharma sv
+                 left join system.sys_pharma_group sg
+                           on sv.pharma_group = sg.id
+                               and sg.is_deleted = false
+                               and sg.is_active = true
+                 join system.sys_category priceType on true
+                 join system.sys_pharma_price ssp on ssp.price_type = priceType.id and ssp.id = :#{#searchModel.cspId}
+                 left join system.sys_pharma_price_detail_temp sspdt
+                           on sspdt.csp_id = ssp.id and sspdt.pharma_id = sv.id and
+                              sspdt.type_price_id = priceType.id
+                 left join system.sys_pharma_price_detail sspd
+                           on sspd.pharma_id = sv.id and sspd.type_price_id = priceType.id and sspd.site_id = ssp.site_id
+               left join system.sys_category unit on sv.unit_storage_id = unit.id and unit.is_active = true and unit.is_deleted = false
+        where (coalesce(:#{#searchModel.pharmaGroupId},null) is null or sv.pharma_group = :#{#searchModel.pharmaGroupId})
+        and (coalesce(:#{#searchModel.pharmaTypeId},null) is null or sg.pharma_type_id = :#{#searchModel.pharmaTypeId})
+    """, nativeQuery = true
+    )
+    fun searchFullV2(
+        searchModel: SearchPharmaPriceDetailRequestDTO,
+        pageable: Pageable,
+    ): Page<PharmaPriceDetailTempFullProjection>
+
 }
