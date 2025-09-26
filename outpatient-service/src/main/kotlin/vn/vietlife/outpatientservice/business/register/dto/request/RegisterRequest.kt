@@ -5,6 +5,7 @@ import jakarta.validation.constraints.Email
 import jakarta.validation.constraints.NotNull
 import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.RegisterEntityProjection
+import vn.vietlife.outpatientservice.business.register.entity.PatientInsuranceEntity
 import vn.vietlife.utils.validator.commons.telecomCode.TelecomCodeConstraint
 import java.io.Serializable
 import java.math.BigDecimal
@@ -38,6 +39,7 @@ data class RegisterRequest(
 
 data class AdministrativeInformation(
     var id: UUID? = null,
+    var code: String? = null,
     var avatar: MultipartFile? = null,
     var avatarPath: String? = null,
     var fullName: String? = null,
@@ -127,6 +129,8 @@ data class RegisterInformation(
     var personalDocIssuedBy: String? = null,
     var relativeId: UUID? = null,
     var docTypeCode: String? = null,
+
+    var insuranceInfo: PatientInsuranceInformation? = PatientInsuranceInformation(),
 )
 
 
@@ -147,3 +151,21 @@ data class RegisterPoliciesInformation(
     var combos: MutableList<RegisterPolicyRequest> = mutableListOf(),
     var pricePolicies: MutableList<RegisterPolicyRequest> = mutableListOf(),
 )
+
+data class PatientInsuranceInformation(
+    var id: UUID? = null,
+    var brand: UUID? = null,
+    var number: String? = null,
+    var expiredDate: LocalDate? = null,
+    var coverageLimit: Double? = null,
+) {
+    fun toPatientInsurance(): PatientInsuranceEntity {
+        return PatientInsuranceEntity(
+            id = this.id,
+            brand = this.brand,
+            number = this.number,
+            expiredDate = this.expiredDate,
+            coverageLimit = this.coverageLimit,
+        )
+    }
+}

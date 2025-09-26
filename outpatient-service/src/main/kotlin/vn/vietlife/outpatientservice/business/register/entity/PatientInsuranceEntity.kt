@@ -1,0 +1,25 @@
+package vn.vietlife.outpatientservice.business.register.entity
+
+import jakarta.persistence.*
+import vn.vietlife.utils.audit.BaseEntity
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.util.*
+
+@Entity
+@Table(name = "patient_insurance")
+class PatientInsuranceEntity(
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    var id: UUID? = null,
+    var patientId: UUID? = null,
+    var registerId: UUID? = null,
+    var registerDate: LocalDateTime? = null,
+    var brand: UUID? = null,
+    var number: String? = null,
+    var expiredDate: LocalDate? = null,
+    var coverageLimit: Double? = null,
+    var accepted: Boolean? = false,
+    var locked: Boolean? = false,
+) : BaseEntity() {
+}

@@ -165,7 +165,7 @@ class RegisterServiceService(
 //                registerOrderId = registerOrder?.id
 //                registerOrderNumber = registerOrder?.registerOrderNumber
                 if (registerRequest.registerInfo?.noFees == true) {
-                    status = RegisterServiceStatus.PENDING_PAYMENT
+                    status = RegisterServiceStatus.PENDING_EXECUTION
                     feeStatus = FeeStatus.UNPAID
                 } else {
                     status = RegisterServiceStatus.CREATED

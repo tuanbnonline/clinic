@@ -35,6 +35,7 @@ class RegisterEntity(
     var requestType: UUID? = null,
     var resourceVisit: UUID? = null,
     var resourceUser: UUID? = null,
+    var resourceSocialNetwork: UUID? = null,
     var isInsurance: Boolean? = null,
     var insId: UUID? = null,
     var insNum: String? = null,

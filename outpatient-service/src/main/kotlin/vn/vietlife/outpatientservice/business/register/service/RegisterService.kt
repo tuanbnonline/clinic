@@ -20,11 +20,7 @@ import vn.vietlife.outpatientservice.business.register.dto.response.RegisterVita
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.RegisterEntityProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.RegisterHistoryProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.SummaryPatientProjection
-import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
-import vn.vietlife.outpatientservice.business.register.entity.PatientRelativesEntity
-import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
-import vn.vietlife.outpatientservice.business.register.entity.RegisterPolicyEntity
-import vn.vietlife.outpatientservice.business.register.entity.SeqGenerateTableEntity
+import vn.vietlife.outpatientservice.business.register.entity.*
 import vn.vietlife.outpatientservice.business.register.exception.RegisterNotFoundException
 import vn.vietlife.outpatientservice.business.register.repository.RegisterRepository
 import vn.vietlife.utils.RequestUtils
@@ -54,6 +50,7 @@ class RegisterService(
     private val requestUtils: RequestUtils,
     private val jpaUtils: JpaUtils,
     private val adminClient: AdminClient,
+    private val patientInsuranceService: PatientInsuranceService,
 ) {
 
     fun register(dto: RegisterRequest, resource: PatientResource = PatientResource.CLINIC_SYSTEM): RegisterEntity {
@@ -69,13 +66,14 @@ class RegisterService(
 
         //Thong tin tiep nhan
         val registerEntity = createRegisterInfo(dto, patient, patientRelative)
-
+        //Luu thong tin bao hiem tu nhan o duoi de lay id
+        patientInsuranceService.saveFromRegister(dto, registerEntity)
         //Thong tin dang ki dich vu
         //Nếu thanh toán sau: tạo exam trạng thái chờ khám
         //Nếu không thanh toán sau: chưa tạo exam, thu phí xong mới tạo exam
         if (dto.registerServiceInfo?.serviceId != null) {
 //            if (dto.registerInfo?.noFees == true) {
-               val exam = examService.saveExam(dto, patient, registerEntity, dto.registerServiceInfo!!)
+            val exam = examService.saveExam(dto, patient, registerEntity, dto.registerServiceInfo!!)
 //            }
             registerServiceService.editOrSaveRegisterPrescribedService(dto, patient, registerEntity, exam)
         }
@@ -128,6 +126,7 @@ class RegisterService(
             relativeId = dto.relativeInfo?.relation
 
             registerRepository.save(this)
+
         }
     }
 
@@ -148,6 +147,7 @@ class RegisterService(
         val patientRelative = patientRelativesService.savePatientRelatives(dto, patient.id!!)
         //Thong tin tiep nhan
         val registerEntity = updateRegisterInfo(id, dto, patient, patientRelative)
+        patientInsuranceService.saveFromRegister(dto, registerEntity)
 
         //Sửa exam thì mới được sửa
         if (checkCanUpdateRegisterService(registerEntity) && dto.registerServiceInfo?.serviceId != null) {
@@ -213,6 +213,9 @@ class RegisterService(
             isExam = dto.registerInfo?.isExam
             registerEmpId = requestUtils.getUserId()?.let { jpaUtils.getEmployeeByUserId(it)?.id }
 
+            //TODO:Luu thong tin bao hiem tu nhan
+
+
             registerRepository.save(this)
         }
     }
@@ -258,8 +261,12 @@ class RegisterService(
         val register = findByIdWithDocTypeCode(id)
         val patient = patientService.findById(register.getPatientId()!!)
         //Khong co nguoi than vi load theo loai
-        val registerService = registerServiceService.findFirstByRegisterIdOrderByCreatedTime(id)
         modelMapper.map(register, rs.registerInfo)
+        val registerService = registerServiceService.findFirstByRegisterIdOrderByCreatedTime(id)
+
+        val insuranceInfo = patientInsuranceService.getByRegisterId(id)
+        rs.registerInfo.isInsurance = register.getIsInsurance()
+        insuranceInfo?.let { modelMapper.map(it, rs.registerInfo.insuranceInfo) }
         modelMapper.map(patient, rs.administrativeInfo)
         rs.administrativeInfo.run {
             this.fromRegister(register)
