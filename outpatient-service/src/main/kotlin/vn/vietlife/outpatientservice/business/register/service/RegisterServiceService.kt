@@ -45,7 +45,6 @@ import vn.vietlife.utils.exception.ValidationException
 import vn.vietlife.utils.feign.AdminClient
 import vn.vietlife.utils.feign.dto.response.ServiceFeignResponse
 import vn.vietlife.utils.feign.dto.response.ServiceGroupFeignResponse
-import vn.vietlife.utils.jpa.JpaUtils
 import java.math.BigDecimal
 import java.util.*
 
@@ -62,8 +61,7 @@ class RegisterServiceService(
 //    private val lisClient: LisClient,
     private val requestUtils: RequestUtils,
     private val examService: ExamService,
-    private val registerRepository: RegisterRepository,
-    private val jpaUtils: JpaUtils,
+    private val registerRepository: RegisterRepository
 ) {
     val logger = LoggerFactory.getLogger(this::class.java)
 
@@ -249,13 +247,15 @@ class RegisterServiceService(
 
     fun getPrescribedServices(registerId: UUID, examId: UUID): PrescribedServiceResponse {
         val registerTotalPrice = registerServiceRepository.calculateRegisterPrice(registerId)
+        val defaultPriceType = registerRepository.findDefaultRegisterType(registerId)
         val prescribedServices = registerServiceRepository.findByRegisterIdAndExamId(
+            requestUtils.getSiteId()!!,
             registerId,
             examId,
             listOf(RegisterServiceStatus.PENDING_EXECUTION, RegisterServiceStatus.EXECUTING)
         )
 
-        return PrescribedServiceResponse(registerTotalPrice, prescribedServices)
+        return PrescribedServiceResponse(registerTotalPrice, defaultPriceType, prescribedServices)
     }
 
     fun getPrescribedServices(registerId: UUID) =
@@ -370,6 +370,7 @@ class RegisterServiceService(
 //        **Lưu ý: bổ sung tương tự cho chức năng Chỉ định dịch vụ lẻ
 
         val newPrescribedServices = mutableListOf<RegisterServiceEntity>()
+        val editPrescribedServices = mutableListOf<RegisterServiceEntity>()
         val oldRegisterServices =
             registerServiceRepository.findByRegisterIdAndExamIdAndIsDeletedFalseAndIsActiveTrue(registerId, examId)
         if (oldRegisterServices.isNotEmpty()) {
@@ -411,18 +412,22 @@ class RegisterServiceService(
             //TODO: check trạng thái tạo mới/chờ thực hiện
             val addedServiceIds = newServiceIds.toSet() - oldServiceIds.toSet()
 
+
             newPrescribedServices.addAll(
                 prescribedServices.filter { it.serviceId in addedServiceIds }
             )
 
-        } else
+        } else {
             newPrescribedServices.addAll(prescribedServices)
+        }
 
-        if (newPrescribedServices.isEmpty())
+        if (newPrescribedServices.isEmpty()) {
             return registerServiceRepository.findByRegisterIdAndExamIdAndIsDeletedFalseAndIsActiveTrue(
                 registerId,
                 examId
             )
+        }
+
 
         // TAO PHIEU CHI DINH & TACH PHIEU KHI CO DICH VU GUI NGOAI
 

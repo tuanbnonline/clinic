@@ -136,7 +136,7 @@ class PatientService(
 
     fun generateCode(): String {
         val year = LocalDate.now().format(DateTimeFormatter.ofPattern("yy"))
-        val siteCode = jpaUtils.getSiteById(requestUtils.getSiteId()!!)?.code
+        val siteCode = requestUtils.getSiteId()?.let { jpaUtils.getSiteById(it)?.code }
         val seq = seqGenerateTableService.getByTablePatient()
         val current = seq.currentSeq.toString().padStart(7, '0')
         seqGenerateTableService.saveSeqGenerateTable(seq.apply { currentSeq++ })

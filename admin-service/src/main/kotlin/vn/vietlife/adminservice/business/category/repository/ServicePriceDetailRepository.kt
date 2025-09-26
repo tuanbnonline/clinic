@@ -93,5 +93,11 @@ interface ServicePriceDetailRepository : JpaRepository<ServicePriceDetail, UUID>
         typePriceId: UUID,
     ): MutableList<ServicePriceDetail>
 
-
+    @Query(
+        """
+            SELECT spd FROM ServicePriceDetail spd
+            WHERE spd.siteId = :siteId AND spd.serviceId = :serviceId
+        """
+    )
+    fun findByServiceId(siteId: UUID, serviceId: UUID): List<ServicePriceDetail>
 }

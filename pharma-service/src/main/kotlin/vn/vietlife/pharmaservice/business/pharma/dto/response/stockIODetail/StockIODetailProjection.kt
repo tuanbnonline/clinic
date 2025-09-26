@@ -5,6 +5,7 @@ import java.util.*
 
 interface StockIODetailProjection {
     fun getId(): UUID?
+    fun getCombineId(): String?
 
     fun getPharmaId(): UUID?
     fun getPharmaCode(): String?

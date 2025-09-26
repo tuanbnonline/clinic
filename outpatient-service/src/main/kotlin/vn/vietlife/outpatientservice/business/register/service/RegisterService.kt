@@ -75,7 +75,7 @@ class RegisterService(
         //Nếu không thanh toán sau: chưa tạo exam, thu phí xong mới tạo exam
         if (dto.registerServiceInfo?.serviceId != null) {
 //            if (dto.registerInfo?.noFees == true) {
-               val exam = examService.saveExam(dto, patient, registerEntity, dto.registerServiceInfo!!)
+            val exam = examService.saveExam(dto, patient, registerEntity, dto.registerServiceInfo!!)
 //            }
             registerServiceService.editOrSaveRegisterPrescribedService(dto, patient, registerEntity, exam)
         }
@@ -462,4 +462,6 @@ class RegisterService(
             null -> return
         }
     }
+
+    fun getDefaultPriceType(registerId: UUID) = registerRepository.findDefaultRegisterType(registerId)
 }

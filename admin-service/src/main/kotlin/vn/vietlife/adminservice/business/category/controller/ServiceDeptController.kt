@@ -14,8 +14,6 @@ import java.util.*
 @RestController
 @RequestMapping("/api/v1/service-dept")
 class ServiceDeptController(private val serviceDeptService: ServiceDeptService) {
-
-
     @GetMapping("/get-all")
     fun getAll() = BaseResponse(serviceDeptService.findAllDeletedFalse())
 
@@ -26,4 +24,7 @@ class ServiceDeptController(private val serviceDeptService: ServiceDeptService) 
     @PostMapping("/save")
     fun getBySite(deptId: UUID, @RequestBody serviceDepts: List<ServiceDept>) =
         BaseResponse(serviceDeptService.save(deptId, serviceDepts))
+
+    @GetMapping("/department/by-service")
+    fun getDepartmentByService(serviceId: UUID) = BaseResponse(serviceDeptService.getDepartmentByService(serviceId))
 }

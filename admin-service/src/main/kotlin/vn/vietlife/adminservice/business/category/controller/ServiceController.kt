@@ -52,9 +52,9 @@ class ServiceController(
     @GetMapping("/unit")
     fun getServicesUnit() = BaseResponse(serviceService.getServicesUnit())
 
-    @GetMapping("/price/by-group")
-    fun getServicesByGroup(groupId: UUID, keyword: String?, priceTypeId: UUID, pageable: Pageable) =
-        BaseResponse(serviceService.findServicePriceByGroup(groupId, keyword, priceTypeId, pageable))
+    @GetMapping("price/by-group")
+    fun getServicesByGroup(groupId: UUID, keyword: String?, registerTypeId: UUID, pageable: Pageable) =
+        BaseResponse(serviceService.findServicePriceByGroup(groupId, keyword, registerTypeId, pageable))
 
     @GetMapping("/by-speciality")
     fun getBySpeciality(speciality: UUID) = BaseResponse(serviceService.getBySpeciality(speciality))
