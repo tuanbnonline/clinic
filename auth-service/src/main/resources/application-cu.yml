@@ -1,6 +1,6 @@
 server:
   forward-headers-strategy: framework
-  port: 7900
+  port: 8900
 spring:
   datasource:
     url: ${DATABASE_URL:jdbc:postgresql://172.16.0.253:6543/vld_smart_his}?currentSchema=system
@@ -23,12 +23,12 @@ spring:
 eureka:
   client:
     serviceUrl:
-      defaultZone: http://localhost:7761/eureka
+      defaultZone: http://localhost:8761/eureka
 
 jwt:
   secret: "R2nhuqNpIG3DoyByYSBsw6BtIGfDrD8gVMOyIG3DsiDEkeG6v24gduG6rXkgYWs/"
-  expirationMilliseconds: 31557600000
-  refreshExpirationMilliseconds: 31557600000
+  expirationMilliseconds: 900000
+  refreshExpirationMilliseconds: 604800000
 
 springdoc:
   api-docs:

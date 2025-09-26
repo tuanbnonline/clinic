@@ -8,12 +8,13 @@ import org.springframework.stereotype.Service
 import vn.vietlife.adminservice.business.category.dto.LisServiceSearchRequest
 import vn.vietlife.adminservice.business.category.dto.response.ServiceDTO
 import vn.vietlife.adminservice.business.category.entity.CategoryType
-import vn.vietlife.adminservice.business.category.exception.CategoryDuplicateCodeException
-import vn.vietlife.adminservice.business.category.exception.ServiceValidationException
+import vn.vietlife.adminservice.business.category.exception.CategoryValidateException
 import vn.vietlife.adminservice.business.category.repository.ServiceGroupRepository
 import vn.vietlife.adminservice.business.category.repository.ServiceRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
 import vn.vietlife.core.constant.FixedCategoryCode
+import vn.vietlife.utils.RequestUtils
+import vn.vietlife.utils.string.StringFormat
 import java.util.*
 import vn.vietlife.adminservice.business.category.entity.Service as ServiceEntity
 
@@ -22,39 +23,40 @@ class ServiceService(
     override val repository: ServiceRepository,
     private val serviceGroupRepository: ServiceGroupRepository,
     objectMapper: ObjectMapper,
+    private val requestUtils: RequestUtils,
     private val modelMapper: ModelMapper
 ) : ACategoryService<ServiceEntity>(repository, objectMapper) {
     override val categoryType: CategoryType
         get() = CategoryType.SERVICE
 
-    override fun validateCreate(entity: ServiceEntity): Boolean {
-        if (repository.findAllByCodeAndIsDeleted(entity.code!!).isNotEmpty()) {
-            throw CategoryDuplicateCodeException("duplicateCode", "Duplicate category code")
-        }
-        return true
+    override fun create(entity: ServiceEntity): ServiceEntity {
+        entity.code = generateCode()
+        return repository.save(entity)
     }
 
     fun getServicesPriceByCombo(serviceComboId: UUID) = repository.findServicePrice(serviceComboId)
 
     fun getServicesUnit() = repository.findServicesUnit()
 
-    fun findServicePriceByGroup(groupId: UUID, priceTypeId: UUID, pageable: Pageable) =
-        repository.findServicePriceByGroup(groupId, priceTypeId, pageable)
+    fun findServicePriceByGroup(groupId: UUID, keyword: String?, registerTypeId: UUID, pageable: Pageable) =
+        repository.findServicePriceByGroup(
+            groupId,
+            StringFormat.addWildcards(keyword),
+            registerTypeId,
+            requestUtils.getSiteId()!!,
+            pageable
+        )
 
     fun getBySpeciality(speciality: UUID) =
         repository.findBySpeciality(speciality)
 
-    fun generateCode(groupId: UUID): String {
-        val groupTypeCode = serviceGroupRepository.getGroupTypeName(groupId)
-            ?: throw ServiceValidationException("groupTypeCodeNotFound", "Group type $groupId does not exist")
-        val existCodes = repository.findExistCodeLike(groupTypeCode)
-        var index = 1
-
-        while (existCodes.contains(groupTypeCode + index)) {
-            index++
+    fun generateCode(): String {
+        val maxNumber = repository.findMaxCodeNumber() ?: 0
+        if (maxNumber >= 99999) {
+            throw CategoryValidateException("serviceCodeInvalid", "Code range exceeded (SE00001 - SE99999)")
         }
-
-        return groupTypeCode + index
+        val nextNumber = maxNumber + 1
+        return "SE" + nextNumber.toString().padStart(5, '0')
     }
 
     fun findByIdDetail(id: UUID): ServiceDTO? {
@@ -73,5 +75,9 @@ class ServiceService(
 
     fun search(searchModel: LisServiceSearchRequest, pageable: Pageable): Page<ServiceDTO> {
         return repository.search(searchModel, pageable)
+    }
+
+    fun getAllService(): List<ServiceEntity> {
+        return repository.findByIsActiveTrueAndIsDeletedFalse()
     }
 }

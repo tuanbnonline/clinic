@@ -1,14 +1,10 @@
 package vn.vietlife.fileservice.entity
 
-import jakarta.persistence.Entity
-import jakarta.persistence.EnumType
-import jakarta.persistence.Enumerated
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
+import jakarta.persistence.*
 import vn.vietlife.core.constant.StorageType
-import java.time.LocalDateTime
+import vn.vietlife.core.constant.file.ObjectType
+import vn.vietlife.minio.dto.ObjectFileDTO
+import vn.vietlife.utils.audit.BaseEntity
 import java.util.*
 
 @Entity
@@ -17,20 +13,39 @@ class Attachment(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     var id: UUID? = null,
-    var objectType: String? = null,
-    var objectId: UUID?,
-    var fileName: String?,
-    var fileTitle: String?,
-    var fileExtension: String?,
-    var fileSize: Long?,
+    @Enumerated(EnumType.STRING)
+    var objectType: ObjectType? = null,
+    var objectId: UUID? = null,
+    var fileName: String? = null,
+    var fileTitle: String? = null,
+    var fileExtension: String? = null,
+    var fileSize: Long? = null,
     @Enumerated(EnumType.STRING)
     var storageType: StorageType = StorageType.LOCAL,
-    var storagePath: String?,
+    var storagePath: String? = null,
     var storageUrl: String? = null,
-    var objectIndex: Long? = null,
+    var publicUrl: String? = null,
+    var objectIndex: Int? = null,
     var description: String? = null,
-    var lastUpdatedAt: LocalDateTime? = null,
-    var lastUpdatedBy: Long? = null,
     var isDeleted: Boolean? = false,
-) {
+) : BaseEntity() {
+    companion object {
+        fun fromObjectFile(objectFileDTO: ObjectFileDTO): Attachment {
+            return Attachment(
+                fileName = objectFileDTO.fileName,
+                fileSize = objectFileDTO.fileSize,
+                fileTitle = objectFileDTO.fileName?.let { getTitle(it) },
+                storagePath = objectFileDTO.filePath,
+                fileExtension = objectFileDTO.fileName?.let { getExtension(it) }
+            )
+        }
+
+        private fun getExtension(fileName: String): String {
+            return fileName.substringAfterLast('.')
+        }
+
+        private fun getTitle(fileName: String): String {
+            return fileName.substringBeforeLast('.')
+        }
+    }
 }

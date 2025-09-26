@@ -20,4 +20,7 @@ class ServiceCustomerComboHistoryService(
         return repository.findAllByServiceComboCustomerId(serviceComboCustomerId, serviceId, pageable)
 
     }
+    fun isComboUsed(serviceCustomerComboId: UUID): Boolean {
+        return repository.existsByServiceComboCustomerId(serviceCustomerComboId)
+    }
 }

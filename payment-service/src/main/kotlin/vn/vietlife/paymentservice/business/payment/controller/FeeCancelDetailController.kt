@@ -16,7 +16,7 @@ class FeeCancelDetailController(
 ) {
 
     @GetMapping("{patientId}")
-    fun getLstFeeCancelDetail(@PathVariable patientId: UUID, @RequestParam registerId: UUID?): BaseResponse {
-        return BaseResponse(feeCancelDetailService.getLstFeeCancelDetail(patientId, registerId))
+    fun getLstFeeCancelDetail(@PathVariable patientId: UUID, @RequestParam registerId: UUID?, @RequestParam serviceComboCustomerId: UUID?): BaseResponse {
+        return BaseResponse(feeCancelDetailService.getLstFeeCancelDetail(patientId, registerId, serviceComboCustomerId))
     }
 }

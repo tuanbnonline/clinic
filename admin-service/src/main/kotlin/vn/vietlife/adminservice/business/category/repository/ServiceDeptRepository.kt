@@ -4,7 +4,10 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
+import vn.vietlife.adminservice.business.category.dto.BaseCategory
 import vn.vietlife.adminservice.business.category.dto.SearchModel
+import vn.vietlife.adminservice.business.category.dto.ServiceGroupDeptSearchRequest
+import vn.vietlife.adminservice.business.category.dto.ServiceGroupDeptSearchResponse
 import vn.vietlife.adminservice.business.category.dto.response.ServiceDeptDTO
 import vn.vietlife.adminservice.business.category.entity.ServiceDept
 import java.util.*
@@ -47,4 +50,29 @@ interface ServiceDeptRepository : ICategoryRepository<ServiceDept> {
     fun findAllByDeletedFalse(): List<ServiceDeptDTO>
 
     fun deleteAllByDeptId(deptId: UUID)
+
+    @Query(
+        """
+        SELECT DISTINCT
+            sd.groupServiceId AS serviceGroupId,
+            sg.name AS serviceGroupName,
+            sg.code AS serviceGroupCode,
+            sd.deptId AS deptId
+        FROM ServiceDept sd
+        LEFT JOIN ServiceGroup sg ON sg.id = sd.groupServiceId AND sg.isDeleted = false AND sg.isActive = true
+        WHERE 
+             (:#{#searchModel.excludeServiceGroupCodes.isEmpty()} = TRUE OR sg.code NOT IN :#{#searchModel.excludeServiceGroupCodes})   
+            AND sd.deptId = :#{#searchModel.deptId} AND sd.isDeleted = false AND sd.isActive = true
+    """
+    )
+    fun searchServiceGroupDept(searchModel: ServiceGroupDeptSearchRequest): List<ServiceGroupDeptSearchResponse>
+
+    @Query("""
+        SELECT new vn.vietlife.adminservice.business.category.dto.BaseCategory(d)
+        FROM Department d
+            JOIN ServiceDept sd ON d.id = sd.deptId AND sd.siteId = :siteId
+            JOIN Service s ON sd.serviceId = s.id AND s.isDeleted = FALSE AND s.isActive = TRUE AND s.id = :serviceId 
+        WHERE d.isDeleted = FALSE AND d.isActive = TRUE
+    """)
+    fun findDepartmentByService(siteId: UUID, serviceId: UUID): List<BaseCategory>
 }

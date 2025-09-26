@@ -21,14 +21,13 @@ enum class SpecimenTestStatus {
 @Table(name = "specimen_test")
 class SpecimenTest(
     @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
     var id: UUID? = null,
 
     var sid: String? = null,
 
     var serviceId: UUID? = null,
 
-    var serviceCode: String? = null,
+    var servicesCode: String? = null,
 
     var parameterId: UUID? = null,
 

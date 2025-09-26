@@ -4,9 +4,13 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
+import vn.vietlife.adminservice.business.category.dto.BaseCategory
 import vn.vietlife.adminservice.business.category.dto.SearchModel
+import vn.vietlife.adminservice.business.category.dto.request.SearchDepartmentRequest
 import vn.vietlife.adminservice.business.category.dto.response.DepartmentDTO
 import vn.vietlife.adminservice.business.category.entity.Department
+import vn.vietlife.core.constant.CategoryGroupCode
+import vn.vietlife.core.constant.user.UserStatus
 import java.util.*
 
 @Repository
@@ -61,4 +65,59 @@ interface DepartmentRepository : ICategoryHasCodeRepository<Department> {
     """
     )
     fun findByParent(parentId: UUID): List<DepartmentDTO>
+
+    @Query(
+        """
+        SELECT new vn.vietlife.adminservice.business.category.dto.BaseCategory(d)
+        FROM Department d
+            JOIN Site s ON d.siteId = s.id AND s.isActive = TRUE AND s.isDeleted = FALSE 
+        WHERE d.isDeleted = FALSE
+    """
+    )
+    fun findByActiveSite(): List<BaseCategory>
+
+    @Query(
+        """
+        SELECT DISTINCT new vn.vietlife.adminservice.business.category.dto.BaseCategory(d)
+        FROM Department d
+            JOIN Site s ON d.siteId = s.id AND s.isActive = TRUE AND s.isDeleted = FALSE 
+            JOIN UserDept ud ON d.id = ud.deptId
+            JOIN User u ON ud.userId = u.id AND u.status = :status
+        WHERE d.isDeleted = FALSE AND d.isActive = TRUE
+    """
+    )
+    fun findSiteUserDepartment(siteId: UUID, userId: UUID, status: UserStatus = UserStatus.ACTIVE): List<BaseCategory>
+
+    @Query(
+        """
+        select d
+        from Department d
+            left join Category type on d.typeId = type.id and type.isDeleted = false and type.isActive = true
+            left join ServiceDept sd on sd.deptId = d.id and sd.isActive = true and sd.isDeleted = false
+        where d.isDeleted = false and d.isActive = true
+        and (coalesce(:#{#search.typeId},null) is null or d.typeId = :#{#search.typeId})
+        and (coalesce(:#{#search.typeCode},null) is null or type.code = :#{#search.typeCode})
+        and (coalesce(:#{#search.siteId},null) is null or d.siteId = :#{#search.siteId})
+        and (coalesce(:#{#search.serviceId},null) is null or sd.serviceId = :#{#search.serviceId})
+        order by d.orderNum
+    """
+    )
+    fun search(search: SearchDepartmentRequest, pageable: Pageable): Page<Department>
+
+    @Query(
+        """
+        select d
+        from Department d
+            left join Category type on d.typeId = type.id and type.isActive = true and type.isDeleted = false
+            left join GroupCategory group on type.groupId = group.id and group.isActive = true and group.isDeleted = false
+        where d.isDeleted = false and d.isActive = true and group.code =:groupCode and (
+            type.code in :typeCodes
+        )
+    """
+    )
+    fun searchDepartmentsByTypeCodesAndSiteId(
+        typeCodes: List<String>,
+        siteId: UUID,
+        groupCode: String = CategoryGroupCode.DEPT_TYPE.code,
+    ): List<Department>
 }

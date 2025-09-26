@@ -8,7 +8,6 @@ import java.util.*
 @Table(name = "lis_order")
 data class Order(
     @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
     var id: UUID? = null,
 
     var siteId: UUID? = null,
@@ -27,9 +26,9 @@ data class Order(
 
     var serviceGroupId: UUID? = null,
 
-    var deptOrder: Long? = null,
+    var deptOrder: UUID? = null,
 
-    var userOrder: Long? = null,
+    var userOrder: UUID? = null,
 
     var statusPayment: Int? = null,
 

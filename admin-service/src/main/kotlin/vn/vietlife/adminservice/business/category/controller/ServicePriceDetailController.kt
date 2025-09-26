@@ -1,7 +1,12 @@
 package vn.vietlife.adminservice.business.category.controller
 
 import org.springframework.data.domain.Pageable
-import org.springframework.web.bind.annotation.*
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RequestParam
+import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.adminservice.business.category.dto.request.SearchServicePriceDetailRequestDTO
 import vn.vietlife.adminservice.business.category.dto.request.ServicePriceDetailRequestDTO
 import vn.vietlife.adminservice.business.category.dto.request.ServicePriceDetailRequestV2
@@ -55,5 +60,15 @@ class ServicePriceDetailController(
     @GetMapping("/get-price")
     fun getPrice(@RequestParam serviceId: UUID, @RequestParam priceTypeId: UUID): BaseResponse {
         return BaseResponse(servicePriceDetailService.getPriceByServiceIdAndPriceTypeId(serviceId, priceTypeId))
+    }
+
+    @GetMapping("/get-price-when-payment")
+    fun getPriceWhenPayment(@RequestParam serviceId: UUID, @RequestParam priceTypeId: UUID): BaseResponse {
+        return BaseResponse(servicePriceDetailService.getServicePriceDetail(serviceId, priceTypeId))
+    }
+
+    @GetMapping("/by-service")
+    fun getByService(@RequestParam serviceId: UUID): BaseResponse {
+        return BaseResponse(servicePriceDetailService.getByService(serviceId))
     }
 }

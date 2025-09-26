@@ -15,25 +15,33 @@ interface FeeAdvanceRepository : JpaRepository<HmsFeeAdvance, UUID> {
 
     @Query(
         """
-        SELECT 
-        fa.id              AS id,
-       sc.name             AS feeAdvanceReason,
-       fa.advance_no       AS advanceNo,
-       fa.fee_advance      AS feeAdvance,
-       fa.fee_advance_time AS feeAdvanceTime,
-       se.full_name        AS fullName,
-       fa.fee_advance_status AS feeAdvanceStatus
-FROM hms.fee_advance fa
-         LEFT JOIN
-     system.sys_category sc ON fa.fee_advance_reason = sc.id
-         LEFT JOIN
-     system.sys_employee se ON fa.employee_id = se.id
-WHERE fa.patient_id = :patientId
-  AND fa.register_id = :registerId
-    """, nativeQuery = true
+    SELECT 
+        fa.id                AS id,
+        sc.name              AS feeAdvanceReason,
+        fa.advance_no        AS advanceNo,
+        fa.fee_advance       AS feeAdvance,
+        fa.fee_advance_time  AS feeAdvanceTime,
+        se.full_name         AS fullName,
+        fa.fee_advance_status AS feeAdvanceStatus,
+        fa.fee_advance_no    AS feeAdvanceNo
+    FROM hms.fee_advance fa
+             LEFT JOIN system.sys_category sc ON fa.fee_advance_reason = sc.id
+             LEFT JOIN system.sys_employee se ON fa.employee_id = se.id
+    WHERE fa.patient_id = :patientId
+      AND (
+            (:registerId IS NOT NULL AND fa.register_id = :registerId)
+         OR (:serviceComboCustomerId IS NOT NULL AND fa.service_combo_customer_id = :serviceComboCustomerId)
+      )
+    """,
+        nativeQuery = true
     )
+    fun getLstFeeAdvance(
+        patientId: UUID,
+        registerId: UUID?,
+        serviceComboCustomerId: UUID?,
+        pageable: Pageable
+    ): Page<FeeAdvanceResponse>
 
-    fun getLstFeeAdvance(patientId: UUID, registerId: UUID, pageable: Pageable): Page<FeeAdvanceResponse>
 
     @Query(
         """

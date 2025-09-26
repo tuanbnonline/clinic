@@ -1,10 +1,7 @@
 package vn.vietlife.adminservice.business.category.controller
 
 import org.springframework.data.domain.Pageable
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.PathVariable
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.bind.annotation.*
 import vn.vietlife.adminservice.business.category.dto.request.MachineSearchModel
 import vn.vietlife.adminservice.business.category.service.impl.MachineService
 import vn.vietlife.utils.payload.BaseResponse
@@ -22,4 +19,9 @@ class MachineController(
 
     @GetMapping("/{id}")
     fun getById(@PathVariable id: UUID) = BaseResponse(machineService.findById(id))
+
+    @GetMapping("get-by-service")
+    fun getByService(@RequestParam serviceId: UUID, @RequestParam serviceGroupId: UUID): Any {
+        return BaseResponse(machineService.getAllByServiceId(serviceId, serviceGroupId))
+    }
 }

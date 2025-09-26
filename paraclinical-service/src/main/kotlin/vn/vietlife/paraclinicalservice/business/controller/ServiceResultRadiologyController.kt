@@ -1,0 +1,26 @@
+package vn.vietlife.paraclinicalservice.business.controller
+
+import org.springframework.data.domain.Pageable
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RestController
+import vn.vietlife.paraclinicalservice.business.dto.request.ServiceResultRadiologyRequest
+import vn.vietlife.paraclinicalservice.business.service.ServiceResultRadiologyService
+import vn.vietlife.utils.payload.BaseResponse
+
+@RestController
+@RequestMapping("/api/v1/service-result-radiology")
+class ServiceResultRadiologyController(
+    private val serviceResultRadiologyService: ServiceResultRadiologyService
+) {
+
+    @GetMapping("/{serviceTypeCode}/completed")
+    fun getAllCompleted(
+        @PathVariable serviceTypeCode: String?,
+        request: ServiceResultRadiologyRequest,
+        pageable: Pageable,
+    ) = BaseResponse(
+        serviceResultRadiologyService.getAllCompleted(serviceTypeCode, request, pageable)
+    )
+}

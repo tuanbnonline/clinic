@@ -1,5 +1,6 @@
 package vn.vietlife.customerservice.business.serviceCustomerCombo.service
 
+import jakarta.transaction.Transactional
 import org.slf4j.LoggerFactory
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
@@ -11,8 +12,9 @@ import vn.vietlife.customerservice.business.serviceCustomerCombo.repository.Serv
 import java.util.*
 
 @Service
+@Transactional
 class ServiceCustomerComboDetailService(
-    private val repository: ServiceCustomerComboDetailRepository
+    private val repository: ServiceCustomerComboDetailRepository,
 ) {
     val logger = LoggerFactory.getLogger(this::class.java)
 
@@ -20,9 +22,13 @@ class ServiceCustomerComboDetailService(
         return repository.saveAll(list)
     }
 
+    fun deleteAllByServiceCustomerComboId(serviceCustomerComboId: UUID) {
+        return repository.deleteAllByServiceComboCustomerId(serviceCustomerComboId)
+    }
+
     fun getByServiceCustomerComboId(
         serviceCustomerComboId: UUID,
-        pageable: Pageable
+        pageable: Pageable,
     ): Page<ServiceCustomerComboDetailProjection> {
         return repository.findAllByServiceComboCustomerId(serviceCustomerComboId, pageable)
     }
@@ -58,6 +64,12 @@ class ServiceCustomerComboDetailService(
         } catch (e: Exception) {
             logger.error("Error in updateUsageCount for serviceComboCustomerId: $serviceComboCustomerId", e)
         }
+    }
+
+    fun getAllByServiceComboCustomerId(
+        serviceCustomerComboId: UUID
+    ): List<ServiceCustomerComboDetailProjection> {
+        return repository.findAllByServiceComboCustomerId(serviceCustomerComboId)
     }
 
 }

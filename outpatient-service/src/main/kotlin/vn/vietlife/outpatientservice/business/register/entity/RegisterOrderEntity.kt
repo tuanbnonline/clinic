@@ -31,7 +31,10 @@ class RegisterOrderEntity(
     var serviceTypeId: UUID? = null,
     var serviceGroupId: UUID? = null,
     var deptOrder: UUID? = null,
+    var deptService: UUID? = null,
     var userOrder: UUID? = null,
+
+    var scope: String? = null,
 
     @Enumerated(EnumType.STRING)
     @Column(columnDefinition = "hms.register_order_status")

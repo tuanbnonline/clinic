@@ -10,6 +10,9 @@ import java.util.Collections.emptyList
 interface FeeResponse {
     val feeId: UUID?
     val feeNumber: String?
+    val registerId: UUID?
+    val serviceComboCustomerId: UUID?
+    val feePaymentTotal: BigDecimal?
 }
 
 interface FeeDetailResponse {
@@ -18,6 +21,7 @@ interface FeeDetailResponse {
     val serviceName: String?
     val serviceId: UUID?
     val intoMoney: BigDecimal?
+    val feeItemId: UUID?
 }
 
 interface FeeResponseSearchDataModel {

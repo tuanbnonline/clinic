@@ -8,14 +8,18 @@ import org.springframework.stereotype.Service
 import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.StorageType
 import vn.vietlife.core.constant.outpatient.PatientResource
+import vn.vietlife.outpatientservice.business.register.dto.request.AdditionalInformation
+import vn.vietlife.outpatientservice.business.register.dto.request.AdministrativeInformation
 import vn.vietlife.outpatientservice.business.register.dto.request.PatientSearchRequestDTO
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.PatientEntityProjection
 import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
 import vn.vietlife.outpatientservice.business.register.exception.PatientNotFoundException
 import vn.vietlife.outpatientservice.business.register.repository.PatientRepository
+import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.feign.AdminClient
 import vn.vietlife.utils.feign.FileClient
+import vn.vietlife.utils.jpa.JpaUtils
 import vn.vietlife.utils.string.StringFormat
 import vn.vietlife.utils.string.toUuidOrNull
 import java.time.LocalDate
@@ -32,6 +36,8 @@ class PatientService(
     private val seqGenerateTableService: SeqGenerateTableService,
     private val adminClient: AdminClient,
     private val fileService: FileClient,
+    private val jpaUtils: JpaUtils,
+    private val requestUtils: RequestUtils,
 ) {
     fun createPatient(dto: RegisterRequest, patientResource: PatientResource): PatientEntity {
         val patientEntity = PatientEntity(dto).apply {
@@ -54,6 +60,40 @@ class PatientService(
             )
         }
         return patientEntity
+    }
+
+    fun createPatient(adminInfo: AdministrativeInformation?, additionalInfo: AdditionalInformation?): PatientEntity {
+        val patientEntity = PatientEntity(adminInfo, additionalInfo).apply {
+            code = generateCode()
+            assignDivisionByDivisionId(this)
+            resource = null
+        }
+        patientRepository.save(patientEntity)
+        //Upload avatar
+        if (adminInfo?.avatar != null) {
+            fileService.uploadAndSave(
+                objectId = patientEntity.id!!,
+                objectType = "AVATAR",
+                file = adminInfo.avatar!!,
+                channel = patientEntity.code!!,
+                storageType = StorageType.LOCAL
+            )
+        }
+        return patientEntity
+    }
+
+    fun updatePatient(
+        id: UUID,
+        adminInfo: AdministrativeInformation?,
+        additionalInfo: AdditionalInformation?,
+    ): PatientEntity {
+        val oldPatient = findById(id)
+        val patientEntity = PatientEntity(adminInfo, additionalInfo).apply {
+            this.id = id
+            this.code = oldPatient.code
+            assignDivisionByDivisionId(this)
+        }
+        return patientRepository.save(patientEntity)
     }
 
     fun updatePatient(id: UUID, dto: RegisterRequest, patientResource: PatientResource): PatientEntity {
@@ -96,7 +136,7 @@ class PatientService(
 
     fun generateCode(): String {
         val year = LocalDate.now().format(DateTimeFormatter.ofPattern("yy"))
-        val siteCode = "AA"
+        val siteCode = requestUtils.getSiteId()?.let { jpaUtils.getSiteById(it)?.code }
         val seq = seqGenerateTableService.getByTablePatient()
         val current = seq.currentSeq.toString().padStart(7, '0')
         seqGenerateTableService.saveSeqGenerateTable(seq.apply { currentSeq++ })
@@ -116,8 +156,8 @@ class PatientService(
                 val division = adminClient.getAdministrativeDivisionsById(patientEntity.addressId!!).data
                 val divisionArr = division!!.path!!.split("/").map { it }
                 provinceId = divisionArr.getOrNull(0)?.toUuidOrNull()
-                districtId = divisionArr.getOrNull(1)?.toUuidOrNull()
-                wardId = divisionArr.getOrNull(2)?.toUuidOrNull()
+//                districtId = divisionArr.getOrNull(1)?.toUuidOrNull()
+                wardId = divisionArr.getOrNull(1)?.toUuidOrNull()
                 fullAddress = listOf(patientEntity.address, division.fullName).joinToString(", ")
             }
         }

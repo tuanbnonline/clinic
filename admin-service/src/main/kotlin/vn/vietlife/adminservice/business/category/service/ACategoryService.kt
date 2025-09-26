@@ -41,14 +41,18 @@ abstract class ACategoryService<T : ICategory>(
 
     fun findAll(): List<T> = repository.findAll()
 
-    fun findAllActive(): List<BaseCategory> = repository.findAllActive(
-        categoryType.categoryClass,
-    ) { entity ->
-        if (Employee::class.java.isAssignableFrom(categoryType.categoryClass.java)) {
-            BaseCategory(entity as Employee)
-        } else {
-            objectMapper.convertValue(entity, BaseCategory::class.java)
+    fun findAllActive(): List<BaseCategory> {
+        val list = repository.findAllActive(
+            categoryType.categoryClass,
+        ) { entity ->
+            if (Employee::class.java.isAssignableFrom(categoryType.categoryClass.java)) {
+                BaseCategory(entity as Employee)
+            } else {
+                objectMapper.convertValue(entity, BaseCategory::class.java)
+            }
         }
+
+        return list
     }
 
     fun findById(id: UUID): T {

@@ -22,7 +22,7 @@ interface RegisterPolicyRepository : JpaRepository<RegisterPolicyEntity, UUID> {
                 end as voucherId,
                 case when rp.type_policy = cast(:typePolicyCard as register_type_policy) then rp.ref_id
                     else null
-                end as cardId,
+                end as memberCardId,
                 case when rp.type_policy = cast(:typePolicyProgram as register_type_policy) then rp.ref_id
                     else null
                 end as promotionId,
@@ -113,5 +113,26 @@ interface RegisterPolicyRepository : JpaRepository<RegisterPolicyEntity, UUID> {
     )
     fun searchPricePoliciesDetail(searchModel: SearchRegisterPoliciesRequest): MutableList<PricePolicyRegisterPolicyProjection>
 
-
+    @Query(
+        """
+        SELECT rp.*
+FROM hms.register_policy rp
+         INNER JOIN hms.service_combo_customer scc ON rp.ref_id = scc.id
+WHERE rp.register_id = :registerId
+  AND scc.customer_id = :patientId
+  AND (COALESCE(:typePolicy, NULL) IS NULL
+    OR rp.type_policy = cast(:typePolicy as register_type_policy))
+  AND scc.active_time <= CURRENT_TIMESTAMP
+  AND scc.expire_time >= CURRENT_TIMESTAMP
+  AND scc.payment_status = 1
+  AND (COALESCE(:siteId, NULL) IS NULL
+    OR scc.site_id = :siteId)
+    """, nativeQuery = true
+    )
+    fun findAllByRegisterIdAndTypePolicy(
+        patientId: UUID?,
+        registerId: UUID?,
+        typePolicy: String?,
+        siteId: UUID?
+    ): List<RegisterPolicyEntity>
 }

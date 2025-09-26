@@ -22,6 +22,35 @@ interface FeeCancelDetailRepository : JpaRepository<HmsFeeCancelDetail, UUID> {
        se1.full_name        AS employeeCancel,
        fc.fee_cancel        AS feeCancel,
        fc.fee_cancel_reason AS feeCancelReason,
+       ss.name              AS serviceName,
+       fc.note              AS note
+FROM hms.fee_cancel_detail fcd
+         LEFT JOIN
+     hms.fee_cancel fc ON fcd.cancel_id = fc.id
+         LEFT JOIN
+     hms.fee f ON fc.fee_cancel_ref = f.id
+         LEFT JOIN
+     system.sys_employee se1 ON fc.employee_id = se1.id
+         LEFT JOIN
+     system.sys_employee se2 ON f.fee_payment_emp = se2.id
+         LEFT JOIN hms.register_service rs
+                   ON fcd.cancel_item = rs.id
+         LEFT JOIN system.sys_service ss ON rs.service_id = ss.id
+WHERE fc.register_id = :registerId
+    """, nativeQuery = true
+    )
+    fun getLstFeeCancelByRegisterId(registerId: UUID, pageable: Pageable): Page<FeeCancelResponse>
+
+    @Query(
+        """
+       SELECT fcd.id               AS cancelDetailId,
+       se2.full_name        AS employeeFee,
+       f.fee_number         AS feeNumber,
+       fc.fee_cancel_time   AS feeCancelTime,
+       fc.cancel_no         AS cancelNo,
+       se1.full_name        AS employeeCancel,
+       fc.fee_cancel        AS feeCancel,
+       fc.fee_cancel_reason AS feeCancelReason,
        sc.name              AS serviceName,
        fc.note              AS note
 FROM hms.fee_cancel_detail fcd
@@ -35,10 +64,10 @@ FROM hms.fee_cancel_detail fcd
      system.sys_employee se2 ON f.fee_payment_emp = se2.id
          LEFT JOIN system.sys_category sc
                    ON fcd.cancel_item = sc.id
-WHERE fc.register_id = :registerId
+WHERE f.service_combo_customer_id = :serviceComboCustomerId
     """, nativeQuery = true
     )
-    fun getLstFeeCancelByRegisterId(registerId: UUID, pageable: Pageable): Page<FeeCancelResponse>
+    fun getFeeCancelByCombo(serviceComboCustomerId: UUID, pageable: Pageable): Page<FeeCancelResponse>
 
     @Query(
         """
@@ -49,8 +78,9 @@ WHERE fc.register_id = :registerId
       AND fc.is_active = TRUE
       AND fc.patient_id = :patientId
       AND (:registerId IS NULL OR fc.register_id = :registerId)
+      AND (:serviceComboCustomerId IS NULL OR fcd.cancel_item = :serviceComboCustomerId)
     """, nativeQuery = true
     )
 
-    fun getLstFeeCancelDetail(patientId: UUID, registerId: UUID?): List<HmsFeeCancelDetail>
+    fun getLstFeeCancelDetail(patientId: UUID, registerId: UUID?, serviceComboCustomerId: UUID?): List<HmsFeeCancelDetail>
 }

@@ -39,4 +39,14 @@ interface StorageRepository : ICategoryHasCodeRepository<Storage> {
     """
     )
     fun findBySite(siteId: UUID): List<Storage>
+
+    @Query(
+        """
+        SELECT s FROM Storage s
+            JOIN Site site ON s.siteId = site.id AND site.isDeleted = FALSE AND site.isActive = TRUE
+            JOIN StorageUser su ON s.id = su.storageId AND su.isDeleted = FALSE AND su.isActive = TRUE 
+        WHERE s.siteId = :siteId AND su.userId = :userId
+    """
+    )
+    fun findBySiteUser(siteId: UUID, userId: UUID): List<Storage>
 }

@@ -1,10 +1,14 @@
 package vn.vietlife.outpatientservice.business.register.service
 
 import jakarta.transaction.Transactional
-import org.modelmapper.ModelMapper
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
+import org.modelmapper.ModelMapper
+import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
+import org.springframework.web.bind.annotation.RequestParam
+import vn.vietlife.core.config.enum.RegisterTypePolicyEnumType
+import vn.vietlife.core.constant.outpatient.RegisterTypePolicy
 import vn.vietlife.outpatientservice.business.register.constants.TypePolicy
 import vn.vietlife.outpatientservice.business.register.dto.request.SearchRegisterPoliciesRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.registerpolicy.RegisterPolicyModel
@@ -13,9 +17,10 @@ import vn.vietlife.outpatientservice.business.register.dto.response.RegisterPoli
 import vn.vietlife.outpatientservice.business.register.entity.RegisterPolicyEntity
 import vn.vietlife.outpatientservice.business.register.repository.RegisterPolicyRepository
 import vn.vietlife.outpatientservice.business.register.repository.RegisterRepository
-import java.util.*
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.feign.CustomerClient
+import java.util.*
+
 
 @Service
 @Transactional
@@ -26,6 +31,7 @@ class RegisterPolicyService(
     private val registerRepository: RegisterRepository,
     private val customerClient: CustomerClient,
 ) {
+    val logger = LoggerFactory.getLogger(this::class.java)
 
     fun save(entity: RegisterPolicyEntity): RegisterPolicyEntity {
         return repository.save(entity)
@@ -69,27 +75,50 @@ class RegisterPolicyService(
 
     }
 
+    @Transactional
     fun create(request: RegisterPolicyModel): Long {
-        val result: Any = when (request.typePolicy) {
-            TypePolicy.VOUCHER -> customerClient.getAndUpdateVoucherSerial(
-                request.refValue,
-                request.patientId,
-                request.registerId
-            )
+        return try {
+            val register = registerRepository.findById(request.registerId).get()
 
-            TypePolicy.MEMBERSHIP_CARD -> customerClient.getMembershipSerial(
-                request.refValue
-            )
+            val (result, refId) = when (request.typePolicy) {
+                TypePolicy.VOUCHER -> {
+                    val rs = customerClient.getAndUpdateVoucherSerial(
+                        request.refValue,
+                        request.patientId,
+                        request.registerId
+                    ).data
+                    if (rs != null) 1L to rs else 0L to null
+                }
 
-            else -> 0L
+                TypePolicy.MEMBERSHIP_CARD -> {
+                    val rs = customerClient.getMembershipSerial(request.refValue).data
+                    if (rs != null) 1L to rs else 0L to null
+                }
+
+                else -> 1L to request.refId
+            }
+            if (result == 0L) return 0L
+            val registerPolicy = RegisterPolicyEntity().apply {
+                modelMapper.map(request, this)
+                siteId = requestUtils.getSiteId()
+                this.refId = refId
+                register.registerDate?.toLocalDate()?.also { registerDate = it }
+            }
+            repository.save(registerPolicy)
+            1L
+        } catch (e: Exception) {
+            logger.error("Error in create register policy: ${e.message}", e)
+            0L
         }
-        if (result == 0L) return 0L
-        val registerPolicy = RegisterPolicyEntity().apply {
-            modelMapper.map(request, this)
-            siteId = requestUtils.getSiteId()
-        }
-        repository.save(registerPolicy)
-        return 1L
+    }
+
+    fun getLstRegisterPolicyByRegisterIdAndTypePolicy(
+        patientId: UUID?,
+        registerId: UUID?,
+        typePolicy: RegisterTypePolicy?
+    ): List<RegisterPolicyEntity> {
+        val siteId = requestUtils.getSiteId()
+        return repository.findAllByRegisterIdAndTypePolicy(patientId, registerId, typePolicy?.name, siteId)
     }
 
 }

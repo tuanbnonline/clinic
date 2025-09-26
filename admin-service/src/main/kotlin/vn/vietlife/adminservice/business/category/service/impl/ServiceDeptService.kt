@@ -3,10 +3,13 @@ package vn.vietlife.adminservice.business.category.service.impl
 import com.fasterxml.jackson.databind.ObjectMapper
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import vn.vietlife.adminservice.business.category.dto.ServiceGroupDeptSearchRequest
+import vn.vietlife.adminservice.business.category.dto.ServiceGroupDeptSearchResponse
 import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.entity.ServiceDept
 import vn.vietlife.adminservice.business.category.repository.ServiceDeptRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
+import vn.vietlife.utils.RequestUtils
 import java.util.*
 
 @Service
@@ -14,6 +17,7 @@ class ServiceDeptService(
     repository: ServiceDeptRepository,
     objectMapper: ObjectMapper,
     private val serviceDeptRepository: ServiceDeptRepository,
+    private val requestUtils: RequestUtils
 ) : ACategoryService<ServiceDept>(repository, objectMapper) {
     override val categoryType: CategoryType
         get() = CategoryType.SERVICE_DEPT
@@ -29,4 +33,10 @@ class ServiceDeptService(
         deleteByDept(deptId)
         return saveServiceDepts(serviceDepts)
     }
+
+    fun searchServiceGroupDept(searchModel: ServiceGroupDeptSearchRequest): List<ServiceGroupDeptSearchResponse> {
+        return serviceDeptRepository.searchServiceGroupDept(searchModel)
+    }
+
+    fun getDepartmentByService(serviceId: UUID) = serviceDeptRepository.findDepartmentByService(requestUtils.getSiteId()!!, serviceId)
 }

@@ -1,6 +1,7 @@
 package vn.vietlife.outpatientservice.business.lis.hematology_biochemistry_urinalysis
 
 import java.time.LocalDate
+import java.util.UUID
 
 data class HBUTestResultSearch(
     var sid: String? = null,
@@ -10,6 +11,8 @@ data class HBUTestResultSearch(
     var patientName: String? = null,
     var fromCollectedDate: LocalDate? = null,
     var toCollectedDate: LocalDate? = null,
+    var resultHeaderStatus: String? = null,
+    var isOutService: Boolean = false,
 //    var fromDateOrder: LocalDate? = null,
 //    var toDateOrder: LocalDate? = null,
 //    var serviceGroupId: UUID? = null,
@@ -19,6 +22,7 @@ data class HBUTestResultSearch(
 )
 
 interface TestResultSearchResponse {
+    var resultHeaderId: UUID?
     var sid: String?
     var pid: String?
     var patientName: String?

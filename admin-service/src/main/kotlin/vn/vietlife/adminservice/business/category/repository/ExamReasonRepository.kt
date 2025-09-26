@@ -23,8 +23,19 @@ interface ExamReasonRepository : ICategoryHasCodeRepository<ExamReason> {
         SELECT new vn.vietlife.adminservice.business.category.dto.response.ExamReasonCategoryDTO(er) 
         FROM ExamReason er
         WHERE er.isDeleted = false AND er.isActive = true 
+            AND (unaccent(er.code) LIKE unaccent(:keyword) OR unaccent(er.name) LIKE unaccent(:keyword)) 
         ORDER BY er.orderNum
     """
     )
-    fun findActive(): List<ExamReasonCategoryDTO>
+    fun findActive(keyword: String): List<ExamReasonCategoryDTO>
+
+    @Query(
+        value = """
+            SELECT MAX(CAST(SUBSTRING(code, 3) AS INTEGER))
+            FROM system.sys_exam_reason
+            WHERE code ~ '^ER[0-9]{6}$'
+        """,
+        nativeQuery = true
+    )
+    fun findMaxCodeNumber(): Int?
 }

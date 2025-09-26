@@ -20,7 +20,6 @@ enum class SpecimenStatus {
 @Table(name = "specimen")
 class Specimen(
     @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
     var id: UUID? = null,
 
     var sid: String? = null,
@@ -40,8 +39,7 @@ class Specimen(
 
     var barcode: String? = null,
 
-    @Enumerated(EnumType.STRING)
-    var status: SpecimenStatus,
+    var status: String? = null,
 
     var labAnalyzerId: UUID? = null,
 

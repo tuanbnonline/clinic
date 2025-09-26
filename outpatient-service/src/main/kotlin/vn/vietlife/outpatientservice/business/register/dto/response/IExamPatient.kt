@@ -9,8 +9,11 @@ interface IExamPatient {
     val examNumber: String?
     val patientId: UUID?
     val serviceId: UUID?
+    val serviceName: String?
     val deptId: UUID?
+    val deptName: String?
     val doctorId: UUID?
+    val doctorName: String?
     val protocolId: UUID?
     val examDocType: Int?
     val examDate: LocalDate?
@@ -18,11 +21,4 @@ interface IExamPatient {
     val examStatus: Int?
     val finishedAt: LocalDateTime?
     val hasSurvey: Boolean?
-
-    val patientName: String?
-    val patientAddress: String?
-    val patientGender: UUID?
-    val patientGenderName: String?
-    val patientAge: Long?
-    val patientBirth: LocalDate?
 }

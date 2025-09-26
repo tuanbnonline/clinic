@@ -1,21 +1,20 @@
 package vn.vietlife.fileservice.controller
 
 import org.springframework.core.io.Resource
+import org.springframework.data.domain.Pageable
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.PathVariable
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RequestParam
-import org.springframework.web.bind.annotation.RequestPart
-import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.bind.annotation.*
 import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.core.constant.StorageType
+import vn.vietlife.core.constant.file.ObjectType
 import vn.vietlife.fileservice.dto.FileUploadRequest
+import vn.vietlife.fileservice.dto.request.DeleteAttachmentRequest
+import vn.vietlife.fileservice.dto.request.SearchAttachmentRequest
 import vn.vietlife.fileservice.entity.Attachment
 import vn.vietlife.fileservice.service.StorageService
 import vn.vietlife.minio.dto.ObjectFileDTO
+import vn.vietlife.utils.payload.BaseResponse
 import java.util.*
 
 @RestController
@@ -37,7 +36,7 @@ class FileController(
     fun uploadAndSaveAttachment(
         @RequestPart(name = "file") file: MultipartFile,
         @RequestParam(name = "objectId") objectId: UUID,
-        @RequestParam(name = "objectType") objectType: String,
+        @RequestParam(name = "objectType") objectType: ObjectType,
         @RequestParam(name = "storageType") storageType: StorageType,
         @RequestParam(name = "channel") channel: String,
     ): Attachment {
@@ -51,10 +50,100 @@ class FileController(
         return storageService.uploadAndSave(request)
     }
 
-    @GetMapping("/preview/{attachmentId}")
-    fun getFilePreview(@PathVariable attachmentId: UUID): ResponseEntity<Resource>? {
-        return storageService.previewResource(attachmentId)
+
+    //New version
+
+    // ========== Upload ==========
+    @PostMapping("/local/upload")
+    fun uploadLocalSingleFile(
+        @RequestPart file: MultipartFile,
+        @RequestParam objectId: UUID,
+        @RequestParam objectType: ObjectType,
+    ): BaseResponse = BaseResponse(
+        storageService.localSingleUpload(file, objectId, objectType)
+    )
+
+    @PostMapping("/local/multi-upload")
+    fun uploadLocalMultipleFiles(
+        @RequestPart files: List<MultipartFile>,
+        @RequestParam objectId: UUID,
+        @RequestParam objectType: ObjectType,
+    ): BaseResponse = BaseResponse(
+        storageService.localMultiUpload(files, objectId, objectType)
+    )
+
+    // ========== Edit ==========
+    @PutMapping("/local/upload")
+    fun editSingleFile(
+        @RequestPart("file") file: MultipartFile,
+        @RequestParam objectId: UUID,
+        @RequestParam objectType: ObjectType,
+    ): BaseResponse = BaseResponse(storageService.editSingleFile(file, objectId, objectType))
+
+    @PutMapping("/local/multi-upload")
+    fun editMultipleFiles(
+        @RequestPart("files") files: List<MultipartFile>,
+        @RequestParam objectId: UUID,
+        @RequestParam objectType: ObjectType,
+        @RequestParam(required = false) deletedIds: List<UUID>?,
+    ): BaseResponse = BaseResponse(storageService.editMultipleFile(files, objectId, objectType, deletedIds))
+
+    // ========== Delete ==========
+    @DeleteMapping("/{id}")
+    fun deleteById(@PathVariable id: UUID): BaseResponse {
+        return BaseResponse(storageService.deleteById(id))
     }
 
+    @DeleteMapping("/path/{path}")
+    fun deleteByPath(@PathVariable path: String): BaseResponse {
+        return BaseResponse(storageService.deleteByPath(path))
+    }
 
+    @DeleteMapping
+    fun delete(@RequestBody request: DeleteAttachmentRequest): BaseResponse {
+        return BaseResponse(storageService.delete(request))
+    }
+
+    @DeleteMapping("/by-object-id-and-object-type")
+    fun deleteByObjectIdAndObjectType(
+        @RequestParam objectId: UUID,
+        @RequestParam objectType: ObjectType,
+    ): BaseResponse {
+        return BaseResponse(storageService.deleteByObjectIdAndObjectType(objectId, objectType))
+    }
+
+    // ========== Search & Preview ==========
+    @GetMapping("/search")
+    fun searchAttachment(
+        search: SearchAttachmentRequest,
+        pageable: Pageable,
+    ): BaseResponse =
+        BaseResponse(storageService.searchAttachment(search, pageable))
+
+    @GetMapping("/by-object-id-and-object-type")
+    fun getByObjectIdAndObjectType(
+        @RequestParam objectId: UUID,
+        @RequestParam objectType: ObjectType,
+    ): BaseResponse {
+        return BaseResponse(storageService.getByObjectIdAndObjectType(objectId, objectType))
+    }
+
+    @GetMapping("/preview/{attachmentId}")
+    fun previewById(@PathVariable attachmentId: UUID): ResponseEntity<Resource>? =
+        storageService.previewResource(attachmentId)
+
+    @GetMapping("/preview/path/{path}")
+    fun previewByPath(@PathVariable path: String): ResponseEntity<Resource>? =
+        storageService.previewResourceByPath(path)
+
+    //Get file
+    @GetMapping("/download/path/{path}")
+    fun downloadFileByPath(@PathVariable path: String): ByteArray? {
+        return storageService.getFile(path)
+    }
+
+    @GetMapping("/download/{id}")
+    fun downloadFileById(@PathVariable id: UUID): ByteArray? {
+        return storageService.getFileById(id)
+    }
 }

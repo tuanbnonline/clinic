@@ -41,7 +41,7 @@ interface IcdRepository : ICategoryHasCodeRepository<Icd> {
         """
         SELECT new vn.vietlife.adminservice.business.category.dto.response.IcdCategoryDTO(c) 
         FROM Icd c
-        WHERE (lower(c.code) LIKE :keyword OR lower(c.name) LIKE :keyword OR lower(c.nameEn) LIKE :keyword) 
+        WHERE (unaccent(c.code) LIKE unaccent(:keyword) OR unaccent(c.name) LIKE unaccent(:keyword) OR unaccent(c.nameEn) LIKE unaccent(:keyword)) 
             AND c.isDeleted = false AND c.isActive = true 
         ORDER BY c.orderNum
     """

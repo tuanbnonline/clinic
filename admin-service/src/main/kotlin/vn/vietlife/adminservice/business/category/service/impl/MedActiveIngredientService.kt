@@ -8,6 +8,7 @@ import vn.vietlife.adminservice.business.category.dto.request.SearchMedActiveIng
 import vn.vietlife.adminservice.business.category.dto.response.MedActiveIngredientDTO
 import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.entity.MedActiveIngredient
+import vn.vietlife.adminservice.business.category.exception.CategoryValidateException
 import vn.vietlife.adminservice.business.category.repository.MedActiveIngredientRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
 import java.util.*
@@ -26,9 +27,18 @@ class MedActiveIngredientService(
 
     fun search(
         searchModel: SearchMedActiveIngredientRequestDTO,
-        pageable: Pageable = Pageable.unpaged()
+        pageable: Pageable = Pageable.unpaged(),
     ): Page<MedActiveIngredientDTO> {
         return repository.search(searchModel, pageable)
+    }
+
+    override fun validateCreate(entity: MedActiveIngredient): Boolean {
+        repository.existsByMedicineIdAndActiveIngredient(entity.medicineId!!, entity.activeIngredient!!).run {
+            if (this) {
+                throw CategoryValidateException("duplicateMedActiveIngredient", "Đã có thông tin hoạt chất này")
+            }
+        }
+        return true
     }
 
     override fun create(entity: MedActiveIngredient): MedActiveIngredient {

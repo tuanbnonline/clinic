@@ -1,6 +1,7 @@
 package vn.vietlife.adminservice.business.category.dto.response
 
-import vn.vietlife.adminservice.business.category.entity.Pharma
+import vn.vietlife.adminservice.business.category.entity.PharmaGroup
+import vn.vietlife.adminservice.business.category.entity.PharmaType
 import java.io.Serializable
 import java.util.*
 
@@ -13,14 +14,18 @@ data class PharmaGroupDTO(
     var name: String? = null,
     var description: String? = null,
     var isActive: Boolean? = true,
-    var orderNum: Int? = 0
+    var orderNum: Int? = 0,
+    var pharmaTypeId: UUID? = null,
+    var pharmaTypeName: String? = null,
 ) : Serializable {
-    constructor(c: Pharma) : this(
+    constructor(c: PharmaGroup, p: PharmaType?) : this(
         id = c.id,
         code = c.code,
         name = c.name,
         description = c.description,
         isActive = c.isActive,
         orderNum = c.orderNum,
+        pharmaTypeId = c.pharmaTypeId,
+        pharmaTypeName = p?.name
     )
 }

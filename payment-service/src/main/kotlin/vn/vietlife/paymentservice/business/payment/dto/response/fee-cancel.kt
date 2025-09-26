@@ -16,3 +16,10 @@ interface FeeCancelResponse {
     var serviceName: String?
     var note: String?
 }
+
+interface CancelReturn {
+    var id: UUID?
+    var cancelNo: String?
+    var typeCancel: UUID?
+    var feeCancel: BigDecimal?
+}

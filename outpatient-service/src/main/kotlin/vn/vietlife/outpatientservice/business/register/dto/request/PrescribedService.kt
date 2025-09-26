@@ -8,6 +8,7 @@ class PrescribedService(
     var patientId: UUID? = null,
     var registerId: UUID? = null,
     var examId: UUID? = null,
+    var registerOrderId: UUID? = null,
     var serviceTypeId: UUID? = null,
     var serviceGroupId: UUID? = null,
     var serviceId: UUID? = null,

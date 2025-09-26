@@ -11,12 +11,14 @@ import vn.vietlife.adminservice.business.category.entity.Employee
 import vn.vietlife.adminservice.business.category.exception.EmployeeNotFoundException
 import vn.vietlife.adminservice.business.category.repository.EmployeeRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
+import vn.vietlife.core.constant.FixedCategoryCode
+import vn.vietlife.utils.RequestUtils
 import java.util.*
 
 @Service
 class EmployeeService(
     override val repository: EmployeeRepository,
-
+    private val requestUtils: RequestUtils,
     objectMapper: ObjectMapper
 ) : ACategoryService<Employee>(repository, objectMapper) {
     override val categoryType: CategoryType
@@ -33,4 +35,7 @@ class EmployeeService(
 
     fun getCollaboratingDoctors(code: String, name: String, pageable: Pageable) =
         repository.findCollaboratingDoctors(code, name, pageable)
+
+    fun getDoctors() =
+        repository.findDoctors(FixedCategoryCode.EMPLOYEE_DOCTOR_TITLE_CODE.code)
 }

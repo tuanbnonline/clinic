@@ -1,7 +1,6 @@
 package vn.vietlife.outpatientservice.business.examination.controller
 
 import org.springframework.data.domain.Pageable
-import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
@@ -12,6 +11,7 @@ import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.outpatientservice.business.examination.dto.request.AdditionalSpecialtyRequest
 import vn.vietlife.outpatientservice.business.examination.dto.request.ExamConclusionRequest
 import vn.vietlife.outpatientservice.business.examination.dto.request.ExamPrescriptionConsumableRequest
+import vn.vietlife.outpatientservice.business.examination.dto.request.ExaminationSearch
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamNursingResponse
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamOverviewResponse
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamSurveyDTO
@@ -26,12 +26,12 @@ import vn.vietlife.outpatientservice.business.examination.service.ExamProtocolSe
 import vn.vietlife.outpatientservice.business.examination.service.ExamService
 import vn.vietlife.outpatientservice.business.examination.service.ExaminationService
 import vn.vietlife.outpatientservice.business.register.dto.request.PrescribedService
+import vn.vietlife.outpatientservice.business.register.service.PatientService
 import vn.vietlife.outpatientservice.business.register.service.RegisterOrderService
 import vn.vietlife.outpatientservice.business.register.service.RegisterService
 import vn.vietlife.outpatientservice.business.register.service.RegisterServiceService
 import vn.vietlife.utils.feign.AdminClient
 import vn.vietlife.utils.payload.BaseResponse
-import vn.vietlife.utils.payload.FeignResponse
 import vn.vietlife.utils.string.toUuidOrNull
 import java.util.*
 
@@ -50,41 +50,93 @@ class ExaminationController(
     private val examProtocolGuidelineService: ExamProtocolGuidelineService,
     private val examinationService: ExaminationService,
     private val registerOrderService: RegisterOrderService,
+    private val patientService: PatientService,
 ) {
 
     @GetMapping("/search")
-    fun search() = BaseResponse(examService.search())
+    fun search(examinationSearch: ExaminationSearch, pageable: Pageable) =
+        BaseResponse(examService.search(examinationSearch, pageable))
 
     @GetMapping("/register/code")
     fun getByCode(registerCode: String) = BaseResponse(registerService.findOutpatientVisitByCode(registerCode))
 
     @PostMapping("/{examId}/survey")
-    fun saveSurvey(@PathVariable examId: UUID, @RequestBody examSurvey: ExamSurveyDTO): FeignResponse<Nothing> {
+    fun saveSurvey(@PathVariable examId: UUID, @RequestBody examSurvey: ExamSurveyDTO): BaseResponse {
         val exam = examService.findById(examId)
         if (exam.hasSurvey != examSurvey.hasSurvey) {
             exam.hasSurvey = examSurvey.hasSurvey
             examService.saveExam(exam)
         }
+        var examSurveyResponse : Map<String, Any?>? = mapOf()
 
-        val examSurveyResponse = adminClient.saveExamSurveyResponse(
-            examSurvey.surveyResponseId,
-            examSurvey.hasSurvey,
-            mapOf(
-                "examId" to examId,
-                "registerId" to examSurvey.registerId,
-                "patientId" to examSurvey.patientId
-            )
-        )
-        if (examSurveyResponse.status == HttpStatus.OK.value() && examSurvey.hasSurvey) {
-            adminClient.saveSurveyResponseAnswers(examSurvey.surveyResponseId, examSurvey.answers.map {
-                mapOf(
-                    "customText" to it.customText,
-                    "optionId" to it.optionId,
-                    "questionId" to it.questionId,
+        if (examSurvey.hasSurvey) {
+            if (examSurvey.surveyResponseId == null) {
+                val patient = patientService.findById(examSurvey.patientId)
+                val savedSurveyResponse = adminClient.saveSurveyResponseAnswers(
+                    mapOf(
+                        "surveyId" to examSurvey.surveyId,
+                        "customerName" to patient.fullName,
+                        "phoneNumber" to patient.phoneNumber,
+                        "answers" to examSurvey.answers.map {
+                            mapOf(
+                                "customText" to it.customText,
+                                "optionId" to it.optionId,
+                                "questionId" to it.questionId,
+                            )
+                        }
+                    ))
+
+                if (savedSurveyResponse.status == 200) {
+                    val savedExamSurveyResponse = adminClient.saveExamSurveyResponse(
+                        (savedSurveyResponse.data?.get("id") as String).toUuidOrNull(),
+                        examSurvey.hasSurvey,
+                        mapOf(
+                            "examId" to examId,
+                            "registerId" to examSurvey.registerId,
+                            "patientId" to examSurvey.patientId
+                        )
+                    )
+                    if (savedExamSurveyResponse.status == 200) {
+                        examSurveyResponse = savedExamSurveyResponse.data!!
+                    }
+                }
+            } else {
+                val savedExamSurveyResponse = adminClient.saveExamSurveyResponse(
+                    examSurvey.surveyResponseId,
+                    examSurvey.hasSurvey,
+                    mapOf(
+                        "examId" to examId,
+                        "registerId" to examSurvey.registerId,
+                        "patientId" to examSurvey.patientId
+                    )
                 )
-            })
+                if (savedExamSurveyResponse.status == 200) {
+                    examSurveyResponse = savedExamSurveyResponse.data!!
+                    adminClient.saveSurveyResponseAnswers(examSurvey.surveyResponseId, examSurvey.answers.map {
+                        mapOf(
+                            "customText" to it.customText,
+                            "optionId" to it.optionId,
+                            "questionId" to it.questionId,
+                        )
+                    })
+                }
+            }
+        } else {
+            val savedExamSurveyResponse = adminClient.saveExamSurveyResponse(
+                null,
+                examSurvey.hasSurvey,
+                mapOf(
+                    "examId" to examId,
+                    "registerId" to examSurvey.registerId,
+                    "patientId" to examSurvey.patientId
+                )
+            )
+            if (savedExamSurveyResponse.status == 200) {
+                examSurveyResponse = savedExamSurveyResponse.data
+            }
         }
-        return examSurveyResponse
+
+        return BaseResponse(examSurveyResponse)
     }
 
     @GetMapping("/{examId}/survey")
@@ -154,6 +206,10 @@ class ExaminationController(
     @GetMapping("/{examId}/prescribed")
     fun getPrescribedServices(registerId: UUID, @PathVariable examId: UUID) =
         BaseResponse(registerServiceService.getPrescribedServices(registerId, examId))
+
+    @GetMapping("/{examId}/register-order-test")
+    fun getTestRegisterOrders(registerId: UUID, @PathVariable examId: UUID) =
+        BaseResponse(registerOrderService.getTestRegisterOrders(registerId, examId))
 
     @GetMapping("/{examId}/nursing")
     fun getNursing(@PathVariable examId: UUID) = BaseResponse(examNursingService.getExamNursing(examId))

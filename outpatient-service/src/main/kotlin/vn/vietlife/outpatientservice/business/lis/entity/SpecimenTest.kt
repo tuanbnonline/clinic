@@ -13,8 +13,8 @@ import java.time.LocalDateTime
 import java.util.*
 
 
-enum class SpecimenTestStatus {
-    DRAFT, CONFIRM, CANCEL
+enum class SpecimenTestStatus(val value: String) {
+    DRAFT("Tạm"), CONFIRM("Đã xác nhận"), CANCEL("Hủy")
 }
 
 @Entity
@@ -28,9 +28,12 @@ class SpecimenTest(
 
     var sid: String? = null,
 
+//    mỗi barcode liên kết với 1 item trong barcode list  specimen
+    var barcode: String? = null,
+
     var serviceId: UUID? = null,
 
-    var serviceCode: String? = null,
+    var servicesCode: String? = null,
 
     var parameterId: UUID? = null,
 
@@ -38,7 +41,7 @@ class SpecimenTest(
 
     @Enumerated(EnumType.STRING)
     var status: SpecimenTestStatus? = null,
-
+    var typeData: String? = null,
     var unit: String? = null,
     var resultValue: String? = null,
     var resultAt: LocalDateTime? = null,

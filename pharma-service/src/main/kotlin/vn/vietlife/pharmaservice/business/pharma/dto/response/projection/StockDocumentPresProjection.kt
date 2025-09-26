@@ -11,6 +11,7 @@ interface StockDocumentPresProjection {
     fun getPresType(): PresType?
     fun getRegisterCode(): String?
     fun getPresCode(): String?
+    fun getExamPresCode(): String?
     fun getPatientCode(): String?
     fun getPatientName(): String?
     fun getGender(): String?
@@ -20,4 +21,5 @@ interface StockDocumentPresProjection {
     fun getApproverName(): String?
     fun getPaymentStatus(): String?
     fun getStorageExportStatus(): StorageExportStatus?
+    fun getIsReceived(): Boolean?
 }

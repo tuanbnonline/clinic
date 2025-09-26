@@ -64,7 +64,7 @@ interface RegisterPolicyResponse {
     var registerDate: LocalDate?
     var typePolicy: RegisterTypePolicy?
     var refId: UUID?
-    var refValue: UUID?
+    var refValue: String?
 }
 
 interface FeeDiscountSearchDataModel {
@@ -74,6 +74,7 @@ interface FeeDiscountSearchDataModel {
     var discountTotal: BigDecimal?
     var discountReason: UUID?
     var discountReasonName: String?
-    var discountType: UUID?
+    var discountType: Long?
+    var discountMethod: Long?
     var employee: String?
 }

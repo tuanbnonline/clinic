@@ -148,11 +148,13 @@ class FeeDiscountService(
     }
 
     fun getLstRegisterPolicyByRegisterId(registerId: UUID): List<RegisterPolicyResponse> {
-        return feeDiscountRepository.getLstRegisterPolicyByRegisterId(registerId)
+        val siteId = requestUtils.getSiteId()
+        return feeDiscountRepository.getLstRegisterPolicyByRegisterId(registerId, siteId)
     }
 
     fun search(search: DiscountSearchModel?, pageable: Pageable): Page<FeeDiscountSearchDataModel> {
-        return feeDiscountRepository.search(search, pageable)
+        val siteId = requestUtils.getSiteId()
+        return feeDiscountRepository.search(search,siteId, pageable)
     }
 
     fun delete(id: UUID): HmsFeeDiscount {

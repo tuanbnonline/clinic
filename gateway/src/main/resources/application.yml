@@ -1,7 +1,7 @@
 jwt:
   secret: "R2nhuqNpIG3DoyByYSBsw6BtIGfDrD8gVMOyIG3DsiDEkeG6v24gduG6rXkgYWs/"
-  expirationMilliseconds: 28800000
-  refreshExpirationMilliseconds: 86400000
+  expirationMilliseconds: 900000
+  refreshExpirationMilliseconds: 604800000
 
 springdoc:
   api-docs:
@@ -25,4 +25,6 @@ springdoc:
         url: /pharma-service/v1/api-docs
       - name: schedule-service
         url: /schedule-service/v1/api-docs
+      - name: paraclinical-service
+        url: /paraclinical-service/v1/api-docs
     persistAuthorization: true

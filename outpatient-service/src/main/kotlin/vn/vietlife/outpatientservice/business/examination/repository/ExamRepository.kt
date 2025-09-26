@@ -5,6 +5,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.outpatientservice.business.examination.constants.ExamIcdType
+import vn.vietlife.outpatientservice.business.examination.dto.request.ExaminationSearch
 import vn.vietlife.outpatientservice.business.examination.dto.request.NursingCareSearch
 import vn.vietlife.outpatientservice.business.examination.dto.response.projection.ExamHistoryProjection
 import vn.vietlife.outpatientservice.business.examination.dto.response.projection.NursingCareProjection
@@ -18,30 +19,35 @@ import java.util.*
 interface ExamRepository : JpaRepository<ExamEntity, UUID> {
     @Query(
         """
-            SELECT 
-                    e.id AS examId,
-                    e.exam_number AS examNumber,
-                    e.patient_id AS patientId,
-                    e.service_id serviceId,
-                    e.dept_id AS deptId,
-                    e.doctor_id AS doctorId,
-                    e.protocol_id AS protocolId,
-                    e.exam_doc_type AS examDocType,
-                    e.exam_date AS examDate,
-                    e.exam_time AS examTime,
-                    e.exam_status AS examStatus,
-                    e.finished_at AS finishedAt,
-                    e.has_survey AS hasSurvey,
-                    p.full_name AS patientName,
-                    p.full_address AS patientAddress,
-                    p.gender AS patientGender,
-                    gender.name AS patientGenderName,
-                    p.year_of_birth AS patientAge,
-                    p.date_of_birth AS patientBirth
+            SELECT e.id        AS examId,
+               e.exam_number   AS examNumber,
+               e.patient_id    AS patientId,
+               e.service_id    AS serviceId,
+               s.name          AS serviceName,
+               e.dept_id       AS deptId,
+               d.name          AS deptName,
+               e.doctor_id     AS doctorId,
+               emp.full_name   AS doctorName,
+               e.protocol_id   AS protocolId,
+               e.exam_doc_type AS examDocType,
+               e.exam_date     AS examDate,
+               e.exam_time     AS examTime,
+               e.exam_status   AS examStatus,
+               e.finished_at   AS finishedAt,
+               e.has_survey    AS hasSurvey,
+               p.full_name     AS patientName,
+               p.full_address  AS patientAddress,
+               p.gender        AS patientGender,
+               g.name          AS patientGenderName,
+               p.year_of_birth AS patientAge,
+               p.date_of_birth AS patientBirth
             FROM hms.exam e
-                     LEFT JOIN hms.register r ON r.id = e.register_id
-                     LEFT JOIN hms.patient p ON p.id = r.patient_id
-                     LEFT JOIN system.sys_category gender ON p.gender = gender.id
+                 LEFT JOIN hms.register r ON r.id = e.register_id
+                 LEFT JOIN hms.patient p ON p.id = r.patient_id AND p.is_deleted = FALSE AND p.is_active = TRUE
+                 LEFT JOIN system.sys_category g ON p.gender = g.id AND g.is_deleted = FALSE AND g.is_active = TRUE
+                 LEFT JOIN system.sys_department d ON d.id = e.dept_id AND d.is_deleted = FALSE AND d.is_active = TRUE
+                 LEFT JOIN system.sys_employee emp ON emp.id = e.doctor_id AND emp.is_deleted = FALSE AND emp.is_active = TRUE
+                 LEFT JOIN system.sys_service s ON s.id = e.service_id AND s.is_deleted = FALSE AND s.is_active = TRUE
             WHERE r.code = :registerCode
         """, nativeQuery = true
     )
@@ -49,8 +55,9 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID> {
 
     @Query(
         """
-            SELECT r.id                    AS registerId,
+            SELECT DISTINCT r.id           AS registerId,
                    r.code                  AS registerCode,
+                   e.exam_number           AS examNumber,
                    p.id                    AS patientId,
                    p.code                  AS pid,
                    p.full_name             AS fullName,
@@ -67,13 +74,14 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID> {
                    ec.definitive_diagnosis AS diagnosis,
                    ec.treatment_plan       AS treatmentPlanId,
                    treatmentPlan.name      AS treatmentPlanName,
-                   r.status                AS examinationStatus,
+                   e.exam_status           AS examinationStatus,
                    e.service_id            AS serviceId,
                    s.name                  AS serviceName,
                    e.doctor_id             AS doctorId,
                    emp.full_name           AS doctorName,
                    r.created_at            AS createdAt,
-                   r.register_type         AS registerType
+                   r.register_type         AS registerType,
+                   rs.type_price_id        AS priceType
             FROM hms.exam e
                      LEFT JOIN hms.register r ON e.register_id = r.id
                      LEFT JOIN hms.patient p ON r.patient_id = p.id
@@ -82,19 +90,31 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID> {
                      LEFT JOIN system.sys_service s ON e.service_id = s.id
                      LEFT JOIN system.sys_service_group sg ON s.service_group_id = sg.id
                      LEFT JOIN system.sys_category groupType ON sg.type_id = groupType.id
-                     LEFT JOIN hms.fee f ON r.id = f.register_id
                      LEFT JOIN hms.exam_conclusion ec ON e.id = ec.exam_id
                      LEFT JOIN system.sys_category treatmentPlan ON ec.treatment_plan = treatmentPlan.id
                      LEFT JOIN system.sys_employee emp ON e.doctor_id = emp.id AND emp.is_deleted = false AND emp.is_active = true
-            WHERE groupType.code = :examinationCode
+                     LEFT JOIN hms.register_service rs ON e.service_id = rs.service_id AND rs.register_id = r.id AND e.id = rs.exam_id
+            WHERE unaccent(p.code) ILIKE unaccent(:#{#examinationSearch.pid})
+              AND unaccent(p.full_name) ILIKE unaccent(:#{#examinationSearch.fullName})
+              AND unaccent(r.code) ILIKE unaccent(:#{#examinationSearch.registerCode})
+              AND (CAST(:#{#examinationSearch.examStatus?.ordinal()} AS int) IS NULL OR e.exam_status = :#{#examinationSearch.examStatus?.ordinal()})
+              AND r.register_date BETWEEN :#{#examinationSearch.registerDateTimeFrom} AND :#{#examinationSearch.registerDateTimeTo}
+              AND (CAST(:#{#examinationSearch.departmentId} AS UUID) IS NULL OR e.dept_id = :#{#examinationSearch.departmentId})
+              AND (CAST(:#{#examinationSearch.registerType} AS UUID) IS NULL OR r.register_type = :#{#examinationSearch.registerType})
+              AND groupType.code = :examinationCode
               AND CASE
-                      WHEN r.no_fees = true THEN true
-                      ELSE f.fee_status = :feeStatus
+                      WHEN r.no_fees = TRUE THEN true
+                      ELSE rs.fee_status = :feeStatus
                 END
             ORDER BY r.created_at DESC
     """, nativeQuery = true
     )
-    fun search(examinationCode: String, feeStatus: Int): List<IOutpatientVisit>
+    fun search(
+        examinationSearch: ExaminationSearch,
+        examinationCode: String,
+        feeStatus: Int,
+        pageable: Pageable
+    ): Page<IOutpatientVisit>
 
     @Query(
         """
@@ -135,7 +155,7 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID> {
         SELECT e FROM ExamEntity e WHERE e.registerId = :registerId AND e.examDocType = :primary
     """
     )
-    fun getPrimaryExamByRegister(registerId: UUID, primary: ExaminationDocType): ExamEntity?
+    fun findPrimaryExamByRegister(registerId: UUID, primary: ExaminationDocType): ExamEntity?
     fun findAllByRegisterIdAndExamStatus(registerId: UUID, examStatus: ExaminationStatus): List<ExamEntity>
 
     @Query(

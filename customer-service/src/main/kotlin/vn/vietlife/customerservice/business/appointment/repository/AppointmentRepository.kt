@@ -43,9 +43,9 @@ interface AppointmentRepository : JpaRepository<Appointment, UUID> {
                (
                 select string_agg(
                     case
-                        when ss.name is not null and doctor.name is not null then ss.name || ' - ' || doctor.name
+                        when ss.name is not null and doctor.full_name is not null then ss.name || ' - ' || doctor.full_name
                         when ss.name is not null then ss.name
-                        when doctor.name is not null then doctor.name
+                        when doctor.full_name is not null then doctor.full_name
                         else ''
                       end,'; '
                 )
@@ -68,6 +68,7 @@ interface AppointmentRepository : JpaRepository<Appointment, UUID> {
         and (coalesce(:#{#search.customerPhone},null) is null or lower(apm.customer_phone) like concat('%',lower(:#{#search.customerPhone}),'%') )
         and (coalesce(:#{#search.timeAppointmentFrom},null) is null or date(apm.time_appointment) >= :#{#search.timeAppointmentFrom} )
         and (coalesce(:#{#search.timeAppointmentTo},null) is null or date(apm.time_appointment) <= :#{#search.timeAppointmentTo} )
+        and (coalesce(:#{#search.siteId},null) is null or apm.site_id = :#{#search.siteId} )
     """, countQuery = """
         select count(1)
         from hms.appointments apm
@@ -79,6 +80,7 @@ interface AppointmentRepository : JpaRepository<Appointment, UUID> {
         and (coalesce(:#{#search.customerPhone},null) is null or lower(apm.customer_phone) like concat('%',lower(:#{#search.customerPhone}),'%') )
         and (coalesce(:#{#search.timeAppointmentFrom},null) is null or date(apm.time_appointment) >= :#{#search.timeAppointmentFrom} )
         and (coalesce(:#{#search.timeAppointmentTo},null) is null or date(apm.time_appointment) <= :#{#search.timeAppointmentTo} )
+        and (coalesce(:#{#search.siteId},null) is null or apm.site_id = :#{#search.siteId} )       
     """,
         nativeQuery = true
     )

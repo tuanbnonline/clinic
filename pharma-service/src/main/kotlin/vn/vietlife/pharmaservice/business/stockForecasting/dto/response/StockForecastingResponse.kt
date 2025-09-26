@@ -1,6 +1,5 @@
 package vn.vietlife.pharmaservice.business.stockForecasting.dto.response
 
-import vn.vietlife.pharmaservice.business.constant.StockForecastStatus
 import vn.vietlife.pharmaservice.business.stockForecasting.entity.StockForecasting
 import java.time.LocalDate
 import java.time.LocalTime
@@ -20,7 +19,7 @@ data class StockForecastingResponse(
     var employeeOrderName: String? = null,
     var pharmaType: UUID? = null,
     var pharmaTypeName: String? = null,
-    var status: StockForecastStatus? = null,
+    var status: Int? = null,
     var suggestionDate: LocalDate? = null,
     var approveId: UUID? = null,
     var approveName: String? = null,
@@ -42,7 +41,6 @@ data class StockForecastingResponse(
         storageOrder = sf.storageOrder,
         employeeOrder = sf.employeeOrder,
         pharmaType = sf.pharmaType,
-        status = sf.status,
         approveId = sf.approveId,
         approveName = sf.approveName,
         approveDate = sf.approveDate,
@@ -50,5 +48,6 @@ data class StockForecastingResponse(
         note = sf.note,
         isActive = sf.isActive,
         isDeleted = sf.isDeleted,
-    )
+    ) {
+    }
 }

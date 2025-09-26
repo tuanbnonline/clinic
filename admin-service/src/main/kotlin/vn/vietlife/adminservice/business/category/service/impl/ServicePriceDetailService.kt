@@ -9,6 +9,7 @@ import vn.vietlife.adminservice.business.category.dto.request.SearchServicePrice
 import vn.vietlife.adminservice.business.category.dto.request.ServicePriceDetailRequestDTO
 import vn.vietlife.adminservice.business.category.dto.request.ServicePriceDetailRequestV2
 import vn.vietlife.adminservice.business.category.dto.response.ServicePriceDetailTempFullProjection
+import vn.vietlife.adminservice.business.category.entity.ServicePriceDetail
 import vn.vietlife.adminservice.business.category.entity.ServicePriceDetailTemp
 import vn.vietlife.adminservice.business.category.exception.ServicePriceNotFoundException
 import vn.vietlife.adminservice.business.category.repository.ServicePriceDetailRepository
@@ -100,5 +101,13 @@ class ServicePriceDetailService(
         )?.price
     }
 
+    fun getServicePriceDetail(serviceId: UUID, priceTypeId: UUID): ServicePriceDetail? {
+        return repository.findFirstByServiceIdAndTypePriceIdAndSiteId(
+            serviceId,
+            priceTypeId,
+            requestUtils.getSiteId()!!
+        )
+    }
 
+    fun getByService(serviceId: UUID) = repository.findByServiceId(requestUtils.getSiteId()!!, serviceId)
 }

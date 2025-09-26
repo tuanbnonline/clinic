@@ -7,11 +7,19 @@ interface RegisterServiceCoordination {
     val registerServiceId: UUID?
     val registerCode: String?
     val registerOrderNumber: String?
+    val registerOrderId: UUID?
     val customerName: String?
     val gender: String?
     val age: Long?
+    val yearOfBirth: Long?
     val serviceName: String?
     val registerDate: LocalDateTime?
     val departmentId: UUID?
-
+    val prioritize: Boolean?
+    val waitingTime: Long?
+    val dateOfBirth: String?
+    val orderAt: String?
+    val userOrder: String?
+    val serviceGroupId: UUID?
+    val serviceId: UUID?
 }

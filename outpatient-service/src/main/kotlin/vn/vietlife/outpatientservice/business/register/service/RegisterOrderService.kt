@@ -3,12 +3,14 @@ package vn.vietlife.outpatientservice.business.register.service
 import jakarta.transaction.Transactional
 import org.springframework.context.event.EventListener
 import org.springframework.stereotype.Service
+import vn.vietlife.core.constant.user.UserStatus
+import vn.vietlife.outpatientservice.business.event.MoveRegisterOrderSendOutEvent
 import vn.vietlife.outpatientservice.business.event.RegisterOrderExecutedEvent
-import vn.vietlife.outpatientservice.business.event.RegisterOrderMoveSendOutEvent
 import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterOrderEntity
 import vn.vietlife.outpatientservice.business.register.exception.RegisterOrderNotFoundException
 import vn.vietlife.outpatientservice.business.register.repository.RegisterOrderRepository
+import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.datetime.DateTimeUtils
 import vn.vietlife.utils.exception.NotFoundException
 import java.util.*
@@ -18,6 +20,7 @@ import java.util.*
 class RegisterOrderService(
     private val registerOrderRepository: RegisterOrderRepository,
     private val seqGenerateTableService: SeqGenerateTableService,
+    private val requestUtils: RequestUtils,
 ) {
     fun findById(registerOrderId: UUID): RegisterOrderEntity {
         return registerOrderRepository.findById(registerOrderId).orElseThrow {
@@ -39,7 +42,8 @@ class RegisterOrderService(
 
     //CẬP NHẬT LẠI PHIẾU CHỈ ĐỊNH (REGISTER ORDER) -> GỬI NGOÀI TRƯỜNG HỢP MÁY HỎNG HOẶC LÝ DO GÌ ĐÓ KO THỰC HIỆN ĐƯỢC
     @EventListener
-    fun onOutsourcedTestEventEvent(event: RegisterOrderMoveSendOutEvent) {
+    @Transactional
+    fun onOutsourcedTestEventEvent(event: MoveRegisterOrderSendOutEvent) {
         val registerOrder = findByRegisterOrderNumber(event.registerOrderNumber)
         registerOrder.isOutService = true
     }
@@ -62,11 +66,12 @@ class RegisterOrderService(
         val dateCode = DateTimeUtils.formatDateTime(register.registerDate!!, DateTimeUtils.FormatType.GEN_CODE)
         val seq = seqGenerateTableService.getByTableRegisterOrder()
         val current = seq.currentSeq.toString().padStart(4, '0')
+        val siteCode = requestUtils.getSiteCode() ?: ""
         seqGenerateTableService.saveSeqGenerateTable(seq.apply { currentSeq++ })
-        return "AA.${serviceGroupCode}.${dateCode}.${current}"
+        return "$siteCode.$serviceGroupCode.$dateCode.$current"
     }
 
-    fun getRegisterOrderHistories(registerId: UUID) = registerOrderRepository.getRegisterOrderHistories(registerId)
+    fun getRegisterOrderHistories(registerId: UUID) = registerOrderRepository.getRegisterOrderHistories(registerId, UserStatus.ACTIVE.name)
 
 
     fun softDeleteAllByRegisterIdAndExamId(registerId: UUID, examId: UUID) {
@@ -76,4 +81,11 @@ class RegisterOrderService(
     fun softDeleteAllByRegisterId(registerId: UUID) {
         registerOrderRepository.softDeleteAllByRegisterId(registerId)
     }
+
+    fun softDeleteAllById(id: UUID) {
+        registerOrderRepository.softDeleteAllById(id)
+    }
+
+    fun getTestRegisterOrders(registerId: UUID, examId: UUID) =
+        registerOrderRepository.findTestRegisterOrders(registerId, examId)
 }

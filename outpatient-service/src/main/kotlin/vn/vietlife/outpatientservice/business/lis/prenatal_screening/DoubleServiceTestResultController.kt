@@ -1,0 +1,67 @@
+package vn.vietlife.outpatientservice.business.lis.prenatal_screening
+
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PutMapping
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RequestPart
+import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.multipart.MultipartFile
+import vn.vietlife.outpatientservice.constant.ENDPOINT_PREFIX
+import vn.vietlife.utils.payload.BaseResponse
+import java.util.*
+
+@RestController
+@RequestMapping("$ENDPOINT_PREFIX/lis-test-result/double")
+class DoubleServiceTestResultController(//Double Test Result
+    val doubleServiceTestResultService: DoubleServiceTestResultService
+) {
+
+    @GetMapping("/{resultHeaderId}/detail/{serviceId}")
+    fun findDetailTestResultByresultHeaderId(
+        @PathVariable resultHeaderId: UUID,
+        @PathVariable serviceId: UUID
+    ): BaseResponse {
+        return BaseResponse(
+            doubleServiceTestResultService.findDetailByResultHeaderId(
+                resultHeaderId,
+                serviceId
+            )
+        )
+    }
+
+    //Luu tam
+    @PutMapping("/{resultHeaderId}/detail/{serviceId}")
+    fun saveTestResult(
+        @PathVariable resultHeaderId: UUID,
+        @PathVariable serviceId: UUID,
+        @RequestPart(required = false) resultHeaderAttachFile: List<MultipartFile>?,
+        @RequestPart(required = true) param: DoubleTestResultRequest
+    ): BaseResponse {
+        return BaseResponse(
+            doubleServiceTestResultService.save(
+                resultHeaderId,
+                serviceId,
+                param,
+                resultHeaderAttachFile
+            )
+        )
+    }
+
+    //Xac nhan ket qua
+    @PutMapping("/{resultHeaderId}/confirm/{serviceId}")
+    fun confirmResult(
+        @PathVariable resultHeaderId: UUID,
+        @PathVariable serviceId: UUID
+    ): Any {
+        return BaseResponse(doubleServiceTestResultService.confirmResult(resultHeaderId, serviceId))
+    }
+
+    //tra ket qua
+    @PutMapping("/{resultHeaderId}/delivery")
+    fun deliveryResult(
+        @PathVariable resultHeaderId: UUID
+    ): Any {
+        return BaseResponse(doubleServiceTestResultService.deliveryResult(resultHeaderId))
+    }
+}

@@ -1,8 +1,12 @@
 package vn.vietlife.business.lis.test_result
 
+import org.modelmapper.ModelMapper
+import org.springframework.context.ApplicationEventPublisher
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import vn.vietlife.business.event.LisTestResult2HisEvent
+import vn.vietlife.business.event.TestResult2HisDTO
 import vn.vietlife.business.lis.HisRepository
 import vn.vietlife.business.lis.SpecimenRepository
 import vn.vietlife.business.lis.SpecimenTestRepository
@@ -10,8 +14,9 @@ import vn.vietlife.business.lis.TestResultRepository
 import vn.vietlife.business.lis.entity.TestResult
 import vn.vietlife.business.lis.test_result.au400.AU400
 import vn.vietlife.business.lis.test_result.celldyn3200.CellDyn3200
+import vn.vietlife.business.lis.test_result.clinitek_status.ClinitekStatus
 import vn.vietlife.business.system.ref_range.ServiceParameterRequest
-import vn.vietlife.business.system.ref_range.ServiceRefRangeRequest
+import vn.vietlife.business.system.ref_range.RefRangeServiceParameterRequest
 import vn.vietlife.business.system.ref_range.ServiceRefRangeService
 import vn.vietlife.business.system.service_lab_analyzer.ServiceLabAnalyzerRepository
 import vn.vietlife.utils.exception.NotFoundException
@@ -23,29 +28,37 @@ import java.util.*
 
 @Service
 class TestResultService(
+    val eventPublisher: ApplicationEventPublisher,
     private val serviceLabAnalyzerRepository: ServiceLabAnalyzerRepository,
     private val specimenRepository: SpecimenRepository,
     private val specimenTestRepository: SpecimenTestRepository,
     val serviceRefRangeService: ServiceRefRangeService,
     private val testResultRepository: TestResultRepository,
     private val hisRepository: HisRepository,
-    private val adminClient: AdminClient
+    private val adminClient: AdminClient,
+    private val modelMapper: ModelMapper
 ) {
     val au400 = AU400(
         this::processTestResult,
         this::processInquiry
     )
 
-    val cellDyn3200 = CellDyn3200()
+    val cellDyn3200 = CellDyn3200(this::processTestResult)
+    val clinitekStatus = ClinitekStatus(this::processTestResult)
 
 
     fun process(labAnalyzerId: UUID, rawText: String): String? {
         val labAnalyzer = hisRepository.findMachineDTOByMachineId(labAnalyzerId)
-            .orElseThrow { NotFoundException("", "No lab analyzer found for labAnalyzerId $labAnalyzerId") }
-        return when (labAnalyzer.codeLis?.uppercase()) {
-            "AU400" -> au400.appendText(labAnalyzerId, rawText)
-            "CELLDYN3200" -> au400.appendText(labAnalyzerId, rawText)
-            "CLINITEKSTATUS" -> au400.appendText(labAnalyzerId, rawText)
+            .orElseThrow {
+                NotFoundException(
+                    "labAnalyzer.notFound",
+                    "No lab analyzer found for labAnalyzerId $labAnalyzerId"
+                )
+            }
+        when (labAnalyzer.codeLis?.uppercase()) {
+            "AU400" -> return au400.appendText(labAnalyzerId, rawText)
+            "CELLDYN3200" -> cellDyn3200.appendText(labAnalyzerId, rawText)
+            "CLINITEK_STATUS" -> clinitekStatus.appendText(labAnalyzerId, rawText)
             else -> throw OperationException("labAnalyzer.notSupport", "labAnalyzer $labAnalyzerId not found")
         }
         return ""
@@ -57,9 +70,11 @@ class TestResultService(
         val prefix = now.format(DateTimeFormatter.ofPattern("yyMMdd"))
         val sid = "${prefix}_${labTestResult.sid}"
 
-        val patientDTO = hisRepository.findPatientDTOBySid(sid).orElseThrow({
-            NotFoundException("patient.notFound", "HMS not found")
-        })
+        val optional = hisRepository.findPatientDTOBySid(sid)
+
+        if (optional.isEmpty)
+            return
+        val patientDTO = optional.get();
 
         val age = now.year - patientDTO.yearOfBirth!!
         val sex = patientDTO.gender
@@ -74,7 +89,7 @@ class TestResultService(
             labAnalyzerId, testResultMap.keys
         )
 
-        val serviceRefRangeParam = ServiceRefRangeRequest().apply {
+        val serviceRefRangeParam = RefRangeServiceParameterRequest().apply {
             this.age = age
             this.sex = sex
             this.serviceParameters = serviceLabAnalyzers.map {
@@ -86,7 +101,7 @@ class TestResultService(
             }
         }
 
-        val referenceRanges = serviceRefRangeService.getReferenceRangeAndAbnormalFlag(serviceRefRangeParam)
+        val referenceRanges = serviceRefRangeService.getRefRangeServiceParameter(serviceRefRangeParam)
 
         val specimen = specimenRepository.findBySid(sid).orElseThrow {
             NotFoundException("specimen.notFound", "specimen.notFound")
@@ -104,7 +119,7 @@ class TestResultService(
                 orderId = specimen.orderId
                 serviceId = refRange.serviceId
                 parameterId = refRange.parameterId
-                typeData = refRange.typeDate
+                typeData = refRange.typeData
                 resultValue = refRange.value
                 unit = refRange.unit
                 referenceRange = refRange.referenceRange
@@ -112,7 +127,10 @@ class TestResultService(
             }
         }
         testResultRepository.saveAll(testResults)
-
+        val lisTestResults = testResults.map { testResult ->
+            modelMapper.map(testResult, TestResult2HisDTO::class.java)
+        }
+        eventPublisher.publishEvent(LisTestResult2HisEvent(sid, lisTestResults))
     }
 
     // sid=20250805_12345;  sidSuffix = 12345

@@ -1,7 +1,6 @@
 package vn.vietlife.pharmaservice.business.pharma.dto.request
 
 
-import jakarta.validation.constraints.NotNull
 import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import vn.vietlife.pharmaservice.business.constant.StockDocumentType
 import java.math.BigDecimal
@@ -17,7 +16,6 @@ data class StockDocumentRequestDTO(
     var storageOutId: UUID? = null,
     var deliveryPersonId: UUID? = null,
     var deliveryPerson: String? = null,
-    @field:NotNull
     var storageInId: UUID? = null,
     var goodsReceiverId: UUID? = null,
     var goodsReceiver: String? = null,

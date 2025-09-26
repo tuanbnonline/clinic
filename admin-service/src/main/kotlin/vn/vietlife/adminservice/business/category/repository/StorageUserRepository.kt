@@ -67,5 +67,4 @@ interface StorageUserRepository : JpaRepository<StorageUser, UUID> {
         isActive: Boolean = true,
         isDeleted: Boolean = false,
     ): Boolean
-
 }

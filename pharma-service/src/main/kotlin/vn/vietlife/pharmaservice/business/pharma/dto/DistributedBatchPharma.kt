@@ -1,6 +1,7 @@
 package vn.vietlife.pharmaservice.business.pharma.dto
 
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentDetail
+import vn.vietlife.utils.number.mulMC
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.util.*
@@ -28,6 +29,7 @@ data class DistributedBatchPharma(
             docRef = this.docRef,
             quantity = this.quantity,
             expireDate = this.expireDate,
+            totalPayment = priceSell?.mulMC(BigDecimal.valueOf(quantity ?: 0.0))
         )
     }
 }

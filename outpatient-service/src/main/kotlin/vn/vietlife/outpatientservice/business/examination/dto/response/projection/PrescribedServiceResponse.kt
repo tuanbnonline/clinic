@@ -1,0 +1,33 @@
+package vn.vietlife.outpatientservice.business.examination.dto.response.projection
+
+import java.math.BigDecimal
+import java.util.*
+
+data class PrescribedServiceResponse(
+    var registerTotalPrice: BigDecimal?,
+    var defaultPriceType: UUID?,
+    var prescribedServices: List<PrescribedServicesProjection>
+)
+
+interface PrescribedServicesProjection {
+    var registerOrderId: UUID
+    var registerServiceId: UUID?
+    var serviceId: UUID?
+    var serviceCode: String?
+    var serviceName: String?
+    var serviceGroupId: UUID?
+    var priceTypeId: UUID?
+    var price: Double?
+    var quantity: Int?
+    fun getIsCombo(): Boolean?
+    var departmentId: UUID?
+    var departmentName: String?
+    var departmentIds: List<UUID>?
+    var prices: String
+    var execute: Boolean?
+}
+
+interface PrescribedServicesPriceProjection {
+    var price: BigDecimal?
+    val priceTypeId: UUID?
+}

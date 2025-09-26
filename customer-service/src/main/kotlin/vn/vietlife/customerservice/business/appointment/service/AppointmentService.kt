@@ -15,6 +15,7 @@ import vn.vietlife.customerservice.business.appointment.entity.Appointment
 import vn.vietlife.customerservice.business.appointment.entity.AppointmentDetail
 import vn.vietlife.customerservice.business.appointment.entity.AppointmentStatus
 import vn.vietlife.customerservice.business.appointment.repository.AppointmentRepository
+import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.number.NumberService
 import java.time.LocalDateTime
 import java.util.*
@@ -26,10 +27,13 @@ class AppointmentService(
     private val appointmentDetailService: AppointmentDetailService,
     private val modelMapper: ModelMapper,
     private val numberService: NumberService,
+    private val requestUtils: RequestUtils,
 ) {
 
     fun search(search: SearchAppointmentRequestDTO, pageable: Pageable): Page<AppointmentProjection> {
-        return appointmentRepository.search(search, pageable)
+        return appointmentRepository.search(search.apply {
+            siteId = requestUtils.getSiteId()
+        }, pageable)
     }
 
     fun getById(id: UUID): Appointment {
@@ -67,7 +71,7 @@ class AppointmentService(
 
     fun createDetailAppointments(
         appointmentId: UUID,
-        services: List<AppointmentRequestDetailDTO>
+        services: List<AppointmentRequestDetailDTO>,
     ): List<AppointmentDetail> {
         return appointmentDetailService.createAll(appointmentId, services)
     }

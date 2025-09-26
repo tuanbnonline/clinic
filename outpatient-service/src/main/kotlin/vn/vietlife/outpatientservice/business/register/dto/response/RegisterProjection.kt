@@ -15,7 +15,7 @@ interface RegisterProjection {
     fun getFullName(): String? = null
     fun getGender(): String? = null
     fun getDateOfBirth(): LocalDate? = null
-    fun getRegisterDate(): LocalDate? = null
+    fun getRegisterDate(): LocalDateTime? = null
     fun getAddress(): String? = null
     fun getFullAddress(): String? = null
     fun getCreatedBy(): UUID? = null

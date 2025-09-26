@@ -1,5 +1,6 @@
 package vn.vietlife.customerservice.business.serviceCustomerCombo.service
 
+import jakarta.transaction.Transactional
 import org.modelmapper.ModelMapper
 import org.slf4j.LoggerFactory
 import org.springframework.data.domain.Page
@@ -18,24 +19,28 @@ import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.pr
 import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.projection.ServiceCustomerComboProjection
 import vn.vietlife.customerservice.business.serviceCustomerCombo.entity.ServiceComboCustomer
 import vn.vietlife.customerservice.business.serviceCustomerCombo.entity.ServiceComboCustomerDetail
+import vn.vietlife.customerservice.business.serviceCustomerCombo.exception.ServiceCustomerComboInUsedException
 import vn.vietlife.customerservice.business.serviceCustomerCombo.exception.ServiceCustomerComboNotFoundException
 import vn.vietlife.customerservice.business.serviceCustomerCombo.repository.ServiceCustomerComboRepository
 import vn.vietlife.customerservice.constant.PaymentStatus
+import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.feign.AdminClient
 import vn.vietlife.utils.feign.OutpatientClient
 import vn.vietlife.utils.feign.dto.request.CreatePatientDTO
 import vn.vietlife.utils.feign.dto.response.PatientResponseDTO
-import java.math.BigDecimal
 import java.time.LocalDateTime
 import java.util.*
 
 @Service
+@Transactional
 class ServiceCustomerComboService(
     private val repository: ServiceCustomerComboRepository,
     private val outpatientClient: OutpatientClient,
     private val adminClient: AdminClient,
     private val modelMapper: ModelMapper,
     private val serviceCustomerComboDetailService: ServiceCustomerComboDetailService,
+    private val serviceCustomerComboHistoryService: ServiceCustomerComboHistoryService,
+    private val requestUtils: RequestUtils,
 ) {
     val logger = LoggerFactory.getLogger(this::class.java)
 
@@ -131,6 +136,9 @@ class ServiceCustomerComboService(
     }
 
     fun updateServiceCustomerCombo(id: UUID, request: ServiceCustomerComboRequestDTO): ServiceComboCustomer {
+        if (serviceCustomerComboHistoryService.isComboUsed(id)) {
+            throw ServiceCustomerComboInUsedException("comboInUsed", "Gói đang được sử dụng không được sửa")
+        }
         val now = LocalDateTime.now()
         return getById(id).let {
             val isActive =
@@ -183,6 +191,7 @@ class ServiceCustomerComboService(
                     quantityUsed = 0,
                 )
             } ?: emptyList()
+            serviceCustomerComboDetailService.deleteAllByServiceCustomerComboId(customerServiceComboId)
             serviceCustomerComboDetailService.saveCustomerServiceCombo(details)
         }
     }
@@ -199,14 +208,15 @@ class ServiceCustomerComboService(
     }
 
     fun getByPatientId(patientId: UUID): List<ServiceComboCustomerResponse> {
-        return repository.findByPatientId(patientId)
+        val siteId = requestUtils.getSiteId()
+        return repository.findByPatientId(patientId, siteId)
     }
 
     fun getAllServiceComboByServiceCustomerComboIds(ids: List<UUID>): List<ServiceComboProjection> {
         return repository.getAllServiceComboByServiceCustomerComboIds(ids)
     }
 
-    fun getTotalAmountByServiceComboCustomerId(serviceComboCustomerId: UUID): ServiceComboCustomerAmount {
+    fun getTotalAmountByServiceComboCustomerId(serviceComboCustomerId: UUID): ServiceComboCustomerAmount? {
         return repository.getTotalAmountByServiceComboCustomerId(serviceComboCustomerId)
     }
 }

@@ -12,11 +12,13 @@ import vn.vietlife.outpatientservice.business.register.dto.response.IOutpatientV
 import vn.vietlife.outpatientservice.business.register.dto.response.RegisterCategoryResponse
 import vn.vietlife.outpatientservice.business.register.dto.response.RegisterProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.RegisterVitalSignResponse
+import vn.vietlife.outpatientservice.business.register.dto.response.projection.RegisterEntityProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.RegisterHistoryProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.RegisterStandaloneServiceProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.SummaryPatientProjection
 import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
 import vn.vietlife.utils.constant.FeeStatus
+import java.time.LocalDateTime
 import java.util.*
 
 
@@ -68,6 +70,7 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
         and (coalesce(:#{#searchModel.registerDateToDate},null) is null or date(r.register_date) <= :#{#searchModel.registerDateToDate} )
         and (coalesce(:#{#searchModel.statusId},null) is null or r.status = :#{#searchModel.statusId} )
         and (coalesce(:#{#searchModel.registerEmpId},null) is null or r.register_emp_id = :#{#searchModel.registerEmpId} )
+        and (coalesce(:siteId,null) is null or r.site_id = :siteId )
         and r.is_deleted = false
         and r.is_active = true
         and p.is_deleted = false
@@ -91,6 +94,7 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
         and (coalesce(:#{#searchModel.registerDateToDate},null) is null or r.register_date <= :#{#searchModel.registerDateToDate} )
         and (coalesce(:#{#searchModel.statusId},null) is null or r.status = :#{#searchModel.statusId} )
         and (coalesce(:#{#searchModel.registerEmpId},null) is null or r.register_emp_id = :#{#searchModel.registerEmpId} )
+        and (coalesce(:siteId,null) is null or r.site_id = :siteId )
         and r.is_deleted = false
         and r.is_active = true
         and p.is_deleted = false
@@ -102,6 +106,7 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
         pageable: Pageable,
         examDocType: ExaminationDocType = ExaminationDocType.PRIMARY,
         feeStatus: FeeStatus = FeeStatus.PAID,
+        siteId: UUID? = null,
     ): Page<RegisterProjection>
 
     fun findByCodeLikeIgnoreCaseAndIsDeletedFalseAndIsActiveTrue(code: String): List<RegisterCategoryResponse>
@@ -110,7 +115,7 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
 
     @Query(
         """
-            SELECT r.id                    AS registerId,
+            SELECT DISTINCT r.id                    AS registerId,
                    r.code                  AS registerCode,
                    p.id                    AS patientId,
                    p.code                  AS pid,
@@ -134,27 +139,37 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
                    e.doctor_id             AS doctorId,
                    emp.full_name           AS doctorName,
                    r.created_at            AS createdAt,
-                   r.register_type         AS registerType
+                   r.register_type         AS registerType,
+                   registerType.name       AS registerTypeName,
+                   rs.type_price_id        AS priceType
             FROM hms.register r
+                     JOIN hms.exam e ON r.id = e.register_id AND e.exam_doc_type = :examDocType
                      LEFT JOIN hms.patient p ON r.patient_id = p.id
-                     LEFT JOIN system.sys_category gender ON p.gender = gender.id
-                     LEFT JOIN system.sys_category priority ON r.priority_type = priority.id
-                     LEFT JOIN hms.exam e ON r.id = e.register_id AND e.exam_doc_type = :examDocType
+                     LEFT JOIN system.sys_category gender ON p.gender = gender.id AND p.is_deleted = false AND p.is_active = true
+                     LEFT JOIN system.sys_category priority ON r.priority_type = priority.id AND p.is_deleted = false AND p.is_active = true
                      LEFT JOIN hms.exam_conclusion ec ON e.id = ec.exam_id
-                     LEFT JOIN system.sys_category treatmentPlan ON ec.treatment_plan = treatmentPlan.id
+                     LEFT JOIN system.sys_category treatmentPlan ON ec.treatment_plan = treatmentPlan.id AND p.is_deleted = false AND p.is_active = true
                      LEFT JOIN system.sys_service s ON e.service_id = s.id AND s.is_deleted = false AND s.is_active = true
                      LEFT JOIN system.sys_employee emp ON e.doctor_id = emp.id AND emp.is_deleted = false AND emp.is_active = true
+                     LEFT JOIN system.sys_category registerType
+                               ON r.register_type = registerType.id AND registerType.is_deleted = false AND registerType.is_active = true
+                     LEFT JOIN hms.register_service rs ON e.service_id = rs.service_id AND rs.register_id = r.id AND e.id = rs.exam_id
             WHERE r.code = :registerCode
     """, nativeQuery = true
     )
-    fun findOutpatientVisitByCode(registerCode: String, examDocType: ExaminationDocType = ExaminationDocType.PRIMARY): IOutpatientVisit
+    fun findOutpatientVisitByCode(
+        registerCode: String,
+        examDocType: ExaminationDocType = ExaminationDocType.PRIMARY
+    ): IOutpatientVisit
 
     @Query(
         """
             SELECT f.fee_type          AS feeType,
                    CASE
                        WHEN fd.register_order_number IS NOT NULL AND fd.register_order_number <> '' THEN
-                               (SELECT s.name FROM system.sys_service s WHERE s.id = fd.fee_item_id)
+                               (SELECT s.name FROM system.sys_service s
+                                    JOIN hms.register_service rs ON s.id = rs.service_id AND s.is_deleted = false AND s.is_active = true
+                                WHERE rs.id = fd.fee_item_id)
                        WHEN fd.is_combo = TRUE THEN (SELECT sc.name FROM system.sys_service_combo sc WHERE sc.id = fd.fee_item_id)
                        END             AS name,
                    CASE
@@ -184,17 +199,24 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
                    fd.fee_total_amount AS totalAmount,
                    fd.fee_discount     AS discountAmount,
                    fd.fee_paid         AS paymentAmount,
-                   fd.fee_status       AS paymentStatus,
+                   CASE
+                       WHEN fd.register_order_number IS NOT NULL AND fd.register_order_number <> '' THEN
+                           (SELECT rs.fee_status
+                            FROM hms.register_service rs
+                            WHERE rs.register_id = r.id
+                            limit 1)
+                       WHEN fd.is_combo = TRUE THEN (SELECT scc.payment_status
+                                                     FROM hms.service_combo_customer scc
+                                                     WHERE scc.id = fd.fee_item_id)
+                       END             AS paymentStatus,
                    f.fee_number        AS feeNumber,
-                   concat(f.fee_date, ' ', f.fee_time) AS paymentTime,
-                   fd.usage_status     AS usageStatus
+                   fd.created_at       AS paymentTime,
+                   '' AS status
             FROM hms.fee_detail fd
                      LEFT JOIN hms.fee f ON f.id = fd.fee_id
-                     LEFT JOIN hms.register r ON r.id = f.register_id
+                     LEFT JOIN hms.register r ON r.id = f.register_id AND r.is_deleted = false AND r.is_active = true
             WHERE r.id = :registerId
-            ORDER BY
-                f.fee_date DESC,
-                f.fee_time DESC 
+            ORDER BY f.fee_time DESC 
     """, nativeQuery = true
     )
     fun getFeeHistories(registerId: UUID): List<FeeHistoryProjection>
@@ -207,15 +229,20 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
         WHERE p.fullName ILIKE :#{#searchParam.patientName}  
             AND r.code ILIKE :#{#searchParam.registerNumber}  
             AND p.code ILIKE :#{#searchParam.pid}  
-            AND (:#{#searchParam.birthDate} IS NULL OR p.dateOfBirth = :#{#searchParam.birthDate})
+            AND (COALESCE(:#{#searchParam.birthDate}, NULL) IS NULL OR p.dateOfBirth = :#{#searchParam.birthDate})
             AND (:#{#searchParam.gender} IS NULL OR p.gender = :#{#searchParam.gender})
-            AND p.phoneNumber ILIKE :#{#searchParam.phoneNumber}
+            AND COALESCE(p.phoneNumber, '') ILIKE :#{#searchParam.phoneNumber}
+            AND (:#{#searchParam.receptionist} IS NULL OR r.registerEmpId = :#{#searchParam.receptionist})
             AND (:#{#searchParam.requestType} IS NULL OR r.requestType = :#{#searchParam.requestType})
             AND r.isDeleted = false AND r.isActive = true
+            AND (r.registerDate >= :fromDate AND r.registerDate < :toDate)
+        ORDER BY r.code DESC 
     """
     )
     fun searchRegisterVitalSign(
         searchParam: RegisterVitalSignSearch,
+        fromDate: LocalDateTime,
+        toDate: LocalDateTime,
         pageable: Pageable
     ): Page<RegisterVitalSignResponse>
 
@@ -306,4 +333,26 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
     """, nativeQuery = true
     )
     fun getSummaryByPatientId(patientId: UUID): SummaryPatientProjection
+
+
+    @Query(
+        """
+        select r.*,docType.code as docTypeCode
+        from hms.register r
+            left join system.sys_category docType on r.personal_doc_type = docType.id and docType.is_deleted = false and docType.is_active = true
+      where r.id = :id
+    """, nativeQuery = true
+    )
+    fun findByIdWithDocTypeCode(id: UUID): RegisterEntityProjection
+
+    @Query(
+        """
+        SELECT cps.price_type
+        FROM system.sys_customer_price_service cps
+                 JOIN hms.register r ON cps.customer_type = r.register_type
+        WHERE cps.is_default = TRUE
+          AND r.id = :registerId
+    """, nativeQuery = true
+    )
+    fun findDefaultRegisterType(registerId: UUID): UUID?
 }

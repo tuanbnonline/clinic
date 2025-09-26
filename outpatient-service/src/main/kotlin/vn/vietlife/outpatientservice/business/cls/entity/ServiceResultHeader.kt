@@ -28,6 +28,8 @@ class ServiceResultHeader(
 
     var serviceGroupId: UUID? = null,
 
+    var registerServiceId: UUID? = null,
+
     var registerOrderId: UUID? = null,
 
     var registerOrderNumber: String? = null,
@@ -45,9 +47,16 @@ class ServiceResultHeader(
     @Type(ClsServiceResultHeaderStatusEnumType::class)
     var status: ClsServiceResultHeaderStatus? = null,
 
+    @Column(length = 5000)
     var note: String? = null,
 
-    var deptOrder: UUID? = null,
+    var deptService: UUID? = null,
+    var deptSentOut: UUID? = null,
+    var sentOutBy: UUID? = null,
+    var sentOutAt: LocalDateTime? = null,
+
+    @Column(length = 5000)
+    var noteSentOut: String? = null,
 
     var reportedBy: UUID? = null,
 
@@ -56,6 +65,8 @@ class ServiceResultHeader(
     var signedBy: UUID? = null,
 
     var signedAt: LocalDateTime? = null,
+
+
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false
 ) : BaseEntity() {
@@ -65,28 +76,28 @@ class ServiceResultHeader(
 class ClsServiceResultHeaderStatusEnumType :
     PostgreSQLEnumType<ClsServiceResultHeaderStatus>(ClsServiceResultHeaderStatus::class)
 
-enum class ClsServiceResultHeaderStatus {
+enum class ClsServiceResultHeaderStatus(val value: String) {
     /** Khi người dùng Click vào nhận mẫu (dùng cho các xét nghiệm) */
-    RECEIVED,
+    RECEIVED("Đã nhận mẫu"),
 
     /** Khi người dùng click vào Thực hiện */
-    PROCESSING,
+    PROCESSING("Đang thực hiện"),
 
     /** Khi người dùng Click vào gửi mẫu (Với xét nghiệm đơn vị ngoài) */
-    TAKE_OUT,
+    TAKE_OUT("Đã gửi mẫu đi"),
 
     /** Khi người dùng xác nhận: nhận mẫu đơn vị ngoài về */
-    TAKE_IN,
+    TAKE_IN("Đã nhận mẫu về"),
 
     /** Khi người dùng lưu tạm */
-    DRAFT,
+    DRAFT("Kết quả tạm"),
 
     /** Khi người dùng Lưu kết quả hoặc xác nhận */
-    CONFIRMED,
+    CONFIRMED("Kết quả đã xác nhận"),
 
     /** Khi người dùng trả kết quả */
-    COMPLETE,
+    COMPLETE("Đã trả kết quả"),
 
     /** Khi người dùng Click hủy thực hiện */
-    CANCEL
+    CANCEL("Hủy thực hiện");
 }

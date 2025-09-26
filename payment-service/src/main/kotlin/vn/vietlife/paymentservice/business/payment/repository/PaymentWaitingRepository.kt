@@ -30,7 +30,8 @@ interface PaymentWaitingRepository : JpaRepository<Fee, UUID> {
        NULL::uuid                    AS serviceComboCustomerId,
        SUM(hrs.price * hrs.quantity) AS amountWaiting,
        hr.register_date              AS receptionDate,
-       'Thu phí dịch vụ'             AS revenueType
+       'Thu phí dịch vụ'             AS revenueType,
+       hr.site_id                    AS siteId
 FROM hms.register_service hrs
          JOIN hms.register hr ON hrs.register_id = hr.id
          JOIN hms.patient hp ON hr.patient_id = hp.id
@@ -47,7 +48,8 @@ GROUP BY hr.code,
          hp.year_of_birth,
          hr.request_type,
          hr.id,
-         hr.register_date
+         hr.register_date,
+         hr.site_id
 
     UNION ALL
 
@@ -78,7 +80,8 @@ GROUP BY hr.code,
         ELSE 0
     END                                                               AS amountWaiting,
     cc.contract_time                                                  AS receptionDate,
-    'Thu gói'                                                         AS revenueType
+    'Thu gói'                                                         AS revenueType,
+    cc.site_id                                                        AS siteId
 
 FROM hms.patient hp
 JOIN hms.service_combo_customer cc ON cc.customer_id = hp.id
@@ -110,6 +113,7 @@ FROM all_data
             )
          AND (coalesce(:#{#searchModel.revenueType}, null) IS NULL OR lower(revenueType) = lower(:#{#searchModel.revenueType}))
          AND (coalesce(:#{#searchModel.requestType}, null) IS NULL OR requestType = :#{#searchModel.requestType})
+         AND (coalesce(:#{#siteId}, null) IS NULL OR siteId = :#{#siteId})
        ORDER BY receptionDate DESC 
     """,
         countQuery = """
@@ -125,7 +129,8 @@ FROM all_data
        NULL::uuid                    AS serviceComboCustomerId,
        SUM(hrs.price * hrs.quantity) AS amountWaiting,
        hr.register_date              AS receptionDate,
-       'Thu phí dịch vụ'             AS revenueType
+       'Thu phí dịch vụ'             AS revenueType,
+       hr.site_id                    AS siteId
 FROM hms.register_service hrs
          JOIN hms.register hr ON hrs.register_id = hr.id
          JOIN hms.patient hp ON hr.patient_id = hp.id
@@ -142,7 +147,8 @@ GROUP BY hr.code,
          hp.year_of_birth,
          hr.request_type,
          hr.id,
-         hr.register_date
+         hr.register_date,
+         hr.site_id
 
            UNION ALL
 
@@ -173,7 +179,8 @@ GROUP BY hr.code,
         ELSE 0
     END                                                               AS amountWaiting,
     cc.contract_time                                                  AS receptionDate,
-    'Thu gói'                                                         AS revenueType
+    'Thu gói'                                                         AS revenueType,
+    cc.site_id                                                        AS siteId
 
 FROM hms.patient hp
 JOIN hms.service_combo_customer cc ON cc.customer_id = hp.id
@@ -206,11 +213,12 @@ WHERE hp.is_deleted = FALSE
             )
          AND (coalesce(:#{#searchModel.revenueType}, null) IS NULL OR lower(revenueType) = lower(:#{#searchModel.revenueType}))
          AND (coalesce(:#{#searchModel.requestType}, null) IS NULL OR requestType = :#{#searchModel.requestType})
+         AND (coalesce(:#{#siteId}, null) IS NULL OR siteId = :#{#siteId})
 
     """,
         nativeQuery = true
     )
-    fun search(searchModel: PaymentWaitingRequestDTO?, pageable: Pageable): Page<PaymentWaitingResponse>
+    fun search(searchModel: PaymentWaitingRequestDTO?, siteId: UUID?, pageable: Pageable): Page<PaymentWaitingResponse>
 
     @Query(
         """
@@ -219,7 +227,7 @@ WHERE hp.is_deleted = FALSE
        hp.date_of_birth                              AS dateOfBirth,
        hp.full_address                               AS fullAddress,
        hp.id                                         AS patientId,
-       COALESCE(hr.code, scc.contract_number)        AS registerCode,
+       COALESCE(hr.code, null)                       AS registerCode,
        COALESCE(hr.register_date, scc.contract_time) AS registerDate,
        COALESCE(se1.full_name, se2.full_name)        AS receptionStaff,
        COALESCE(sd1.name, sd2.name)                  AS roomDoctor

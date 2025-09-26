@@ -6,6 +6,8 @@ import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.response.UserDeptDTO
+import vn.vietlife.adminservice.business.category.dto.response.DeptSearchResponse
+import vn.vietlife.adminservice.business.category.dto.response.DeptSearchRequest
 import vn.vietlife.adminservice.business.category.entity.UserDept
 import java.util.*
 
@@ -24,4 +26,19 @@ interface UserDeptRepository : ICategoryRepository<UserDept> {
     fun findByUserId(userId: UUID): List<UserDept>
 
     fun deleteByUserIdAndSiteId(userId: UUID, siteId: UUID)
+
+    @Query(
+        """
+          SELECT 
+            ud.id AS id,
+            ud.deptId as deptId,
+            d.name AS deptName,
+            ud.siteId AS siteId
+          FROM UserDept ud
+          LEFT JOIN Department d ON d.id = ud.deptId AND d.isActive = true AND d.isDeleted = false
+          WHERE (coalesce(:#{#searchModel.userId}, null) is null OR ud.userId = :#{#searchModel.userId})
+          AND (coalesce(:#{#searchModel.siteId}, null) is null OR d.siteId = :#{#searchModel.siteId})
+    """
+    )
+    fun search(searchModel: DeptSearchRequest, pageable: Pageable): Page<DeptSearchResponse>
 }

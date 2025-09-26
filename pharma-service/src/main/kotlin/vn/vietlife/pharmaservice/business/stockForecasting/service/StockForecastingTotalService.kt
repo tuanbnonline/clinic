@@ -12,16 +12,17 @@ import vn.vietlife.pharmaservice.business.stockForecasting.entity.StockForecasti
 import vn.vietlife.pharmaservice.business.stockForecasting.exception.StockForecastingTotalNotFoundException
 import vn.vietlife.pharmaservice.business.stockForecasting.repository.StockForecastingTotalRepository
 import vn.vietlife.utils.RequestUtils
+import vn.vietlife.utils.jpa.JpaUtils
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.format.DateTimeFormatter
 import java.util.*
-import kotlin.random.Random
-import kotlin.random.nextUInt
 
 @Service
 class StockForecastingTotalService(
     private val stockForecastingTotalRepository: StockForecastingTotalRepository,
     private val requestUtils: RequestUtils,
+    private val jpaUtils: JpaUtils,
 ) {
     fun saveForecastingTotal(type: StockForecastingTotalType, request: SatelliteSummaryRequest): StockForecastingTotal {
         return stockForecastingTotalRepository.save(
@@ -42,7 +43,14 @@ class StockForecastingTotalService(
     }
 
     private fun generateCode(): String {
-        return "STOCK_FORECASTING_TOTAL_" + Random.nextUInt()
+        val now = LocalDate.now()
+        val siteCode = (requestUtils.getSiteCode()!!)
+        val fixCode = "THDT"
+        val dateCode = now.format(DateTimeFormatter.ofPattern("yyMMdd"))
+        val current = jpaUtils.getCurrentSeqByTableName("stock_forecasting_total").toString().padStart(3, '0')
+        return "$fixCode.$siteCode.$dateCode.$current".also {
+            jpaUtils.increaseSeqByTableName("stock_forecasting_total")
+        }
     }
 
     fun search(search: SearchSatelliteSummaryList, pageable: Pageable): Page<StockForecastingTotalProjection> {

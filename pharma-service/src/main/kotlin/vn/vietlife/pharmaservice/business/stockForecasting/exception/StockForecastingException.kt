@@ -16,3 +16,8 @@ class StockForecastingNotFoundException(code: String, message: String, data: Any
     StockForecastingException(code, message, data) {
     override fun getResponseCode(): ResponseCode = ResponseCode.PHARMA_NOT_FOUND
 }
+
+class StockForecastingNotValidException(code: String, message: String, data: Any? = null) :
+    StockForecastingException(code, message, data) {
+    override fun getResponseCode(): ResponseCode = ResponseCode.PHARMA_PRECONDITION_FAILED
+}

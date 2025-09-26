@@ -1,27 +1,34 @@
 package vn.vietlife.outpatientservice.business.examination.service
 
+import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
+import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
 import vn.vietlife.core.constant.FixedCategoryCode
 import vn.vietlife.outpatientservice.business.examination.constants.ExamIcdType
+import vn.vietlife.outpatientservice.business.examination.dto.request.ExaminationSearch
 import vn.vietlife.outpatientservice.business.examination.dto.request.NursingCareSearch
 import vn.vietlife.outpatientservice.business.examination.dto.response.projection.NursingCareProjection
 import vn.vietlife.outpatientservice.business.examination.entity.ExamEntity
 import vn.vietlife.outpatientservice.business.examination.entity.ExamProtocol
 import vn.vietlife.outpatientservice.business.examination.exception.ExamException
+import vn.vietlife.outpatientservice.business.examination.exception.ExamNotFoundException
 import vn.vietlife.outpatientservice.business.examination.repository.ExamProtocolRepository
 import vn.vietlife.outpatientservice.business.examination.repository.ExamRepository
 import vn.vietlife.outpatientservice.business.register.constants.ExaminationDocType
 import vn.vietlife.outpatientservice.business.register.constants.ExaminationStatus
 import vn.vietlife.outpatientservice.business.register.constants.FeeStatus
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
+import vn.vietlife.outpatientservice.business.register.dto.request.RegisterServiceInformation
+import vn.vietlife.outpatientservice.business.register.dto.response.IOutpatientVisit
 import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEntity
 import vn.vietlife.outpatientservice.business.register.repository.RegisterRepository
 import vn.vietlife.utils.RequestUtils
+import vn.vietlife.utils.jpa.JpaUtils
 import vn.vietlife.utils.string.StringFormat
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -35,8 +42,9 @@ class ExamService(
     private val examProtocolRepository: ExamProtocolRepository,
     private val requestUtils: RequestUtils,
     private val registerRepository: RegisterRepository,
+    private val jpaUtils: JpaUtils
 ) {
-    val logger = LoggerFactory.getLogger(this::class.java)
+    val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
     fun findById(id: UUID): ExamEntity {
         return examRepository.findById(id).orElseThrow { ExamException("examNotFound", "Exam not found") }
@@ -49,23 +57,52 @@ class ExamService(
     fun findByRegisterCode(registerCode: String) =
         examRepository.findByRegisterCode(registerCode)
 
-    fun search() = examRepository.search(FixedCategoryCode.EXAMINATION_CODE.code, FeeStatus.PAID.ordinal)
+    fun search(examinationSearch: ExaminationSearch, pageable: Pageable): Page<IOutpatientVisit> {
+        examinationSearch.pid = StringFormat.addWildcards(examinationSearch.pid)
+        examinationSearch.fullName = StringFormat.addWildcards(examinationSearch.fullName)
+        examinationSearch.registerCode = StringFormat.addWildcards(examinationSearch.registerCode)
+
+        examinationSearch.registerDateTimeFrom =
+            examinationSearch.registerDateFrom?.atStartOfDay() ?: LocalDateTime.of(1, Month.JANUARY, 1, 0, 0, 0)
+        examinationSearch.registerDateTimeTo =
+            examinationSearch.registerDateTo?.plusDays(1)?.atStartOfDay() ?: LocalDateTime.of(
+                9999,
+                Month.DECEMBER,
+                31,
+                23,
+                59,
+                59
+            )
+
+
+
+        return examRepository.search(
+            examinationSearch,
+            FixedCategoryCode.EXAMINATION_CODE.code,
+            FeeStatus.PAID.ordinal,
+            pageable
+        )
+    }
+
 
     fun saveExam(
         registerRequest: RegisterRequest,
         patient: PatientEntity,
         register: RegisterEntity,
-        registerService: RegisterServiceEntity
+        registerServiceInfo: RegisterServiceInformation
     ): ExamEntity {
+        val countExam = examRepository.countByRegisterId(register.id!!)
+
+        val exam = examRepository.findPrimaryExamByRegister(register.id!!, ExaminationDocType.PRIMARY) ?: ExamEntity()
+
         val examEntity =
-            ExamEntity().apply {
-//                siteId =
+            exam.apply {
+                siteId = requestUtils.getSiteId()
                 registerId = register.id
                 patientId = patient.id
-                serviceId = registerService.serviceId
-                deptId = registerService.deptService
-//                doctorId =
-                examNumber = register.code + "-1"
+                serviceId = registerServiceInfo.serviceId
+                deptId = registerServiceInfo.deptService
+                examNumber = if (exam.examNumber == null) register.code + "-" + (countExam + 1) else exam.examNumber
                 examDocType = ExaminationDocType.PRIMARY
                 examDate = LocalDate.now()
                 examTime = LocalDateTime.now()
@@ -77,13 +114,20 @@ class ExamService(
     fun saveExam(exam: ExamEntity) = examRepository.save(exam)
 
     fun saveExamProtocol(examId: UUID, protocolId: UUID): ExamEntity {
-        var exam = examRepository.findById(examId).getOrElse { throw ExamException("examNotFound", "Exam not found") }
+        val exam =
+            examRepository.findByIdOrNull(examId) ?: throw ExamNotFoundException("examNotFound", "Exam not found")
         exam.protocolId = protocolId
-        exam = examRepository.save(exam)
+        val employee = jpaUtils.getEmployeeByUserId(requestUtils.getUserId()!!)
+        if (employee != null) {
+            exam.doctorId = employee.id
+        }
+        exam.examStatus = ExaminationStatus.IN_PROGRESS
+        exam.examDate = LocalDate.now()
+        exam.examTime = LocalDateTime.now()
 
         val existExamProtocol = examProtocolRepository.findByRegisterIdAndExamId(exam.registerId!!, examId)
-
         val examProtocol = existExamProtocol?.apply {
+            this.siteId = exam.siteId
             this.protocolId = protocolId
             this.patientId = exam.patientId
             this.userId = exam.doctorId

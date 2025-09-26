@@ -2,7 +2,9 @@ package vn.vietlife.outpatientservice.business.examination.service
 
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import vn.vietlife.core.constant.ExamPrescriptionType
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
+import vn.vietlife.core.constant.user.UserStatus
 import vn.vietlife.outpatientservice.business.examination.dto.ServiceGroupTypePayload
 import vn.vietlife.outpatientservice.business.examination.dto.request.AdditionalSpecialtyRequest
 import vn.vietlife.outpatientservice.business.examination.entity.ExamEntity
@@ -16,6 +18,7 @@ import vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEnt
 import vn.vietlife.outpatientservice.business.register.repository.RegisterRepository
 import vn.vietlife.outpatientservice.business.register.service.RegisterOrderService
 import vn.vietlife.outpatientservice.business.register.service.RegisterServiceService
+import vn.vietlife.utils.RequestUtils
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.*
@@ -26,9 +29,14 @@ class ExaminationService(
     private val examPrescriptionRepository: ExamPrescriptionRepository,
     private val registerRepository: RegisterRepository,
     private val registerOrderService: RegisterOrderService,
-    private val registerServiceService: RegisterServiceService
+    private val registerServiceService: RegisterServiceService,
+    private val requestUtils: RequestUtils
 ) {
-    fun getPrescriptionHistories(patientId: UUID) = examPrescriptionRepository.getMedicinePrescriptionHistory(patientId)
+    fun getPrescriptionHistories(patientId: UUID) = examPrescriptionRepository.getMedicinePrescriptionHistory(
+        patientId,
+        ExamPrescriptionType.MEDICINE.name,
+        UserStatus.ACTIVE.name
+    )
 
     @Transactional
     fun saveAdditionalSpecialties(
@@ -51,7 +59,8 @@ class ExaminationService(
                 ServiceGroupTypePayload(
                     serviceTypeId = it.serviceTypeId!!,
                     serviceGroupId = it.serviceGroupId!!,
-                    serviceGroupCode = it.serviceGroupCode!!
+                    serviceGroupCode = it.serviceGroupCode!!,
+                    departmentId = it.departmentId!!,
                 )
             }
             .distinct()
@@ -62,15 +71,16 @@ class ExaminationService(
                     regNum = register.code,
                     patientId = register.patientId,
                     registerId = register.id,
-                    registerOrderNumber = registerOrderService.generateServiceDocNum(
-                        it.serviceGroupCode ?: "",
-                        register
-                    ),
+//                    registerOrderNumber = registerOrderService.generateServiceDocNum(
+//                        it.serviceGroupCode ?: "",
+//                        register
+//                    ),
                     serviceTypeId = it.serviceTypeId,
                     serviceGroupId = it.serviceGroupId,
-                    //TODO: add data
-//                    deptOrder = it.,
-//                    userOrder = it.,
+
+                    deptOrder = requestUtils.getDepartmentId(),
+                    userOrder = requestUtils.getEmployeeId(),
+                    deptService = it.departmentId,
                     status = RegisterOrderEntity.RegisterOrderStatus.CREATED
                 )
             }
@@ -83,7 +93,7 @@ class ExaminationService(
         additionalSpecialties.sortedBy { it.isPrimary }
         val exams = additionalSpecialties.map {
             val exam = ExamEntity().apply {
-//                siteId =
+                siteId = requestUtils.getSiteId()
                 registerId = register.id!!
                 patientId = register.patientId
                 serviceId = it.serviceId
@@ -109,8 +119,10 @@ class ExaminationService(
                     status = RegisterServiceStatus.PENDING_PAYMENT
                     registerOrderId = registerOrders.find { order -> it.serviceGroupId == order.serviceGroupId }?.id
 
-                    //TODO: get user logged in
-                    //        registerServiceEntity.deptOrder = id user logged in
+                    //TODO: price, cost, combo,...
+
+                    userOrder = requestUtils.getUserId()
+                    deptOrder = requestUtils.getDepartmentId()
                 }
             })
 
@@ -119,7 +131,7 @@ class ExaminationService(
 
         val hasPrimary = additionalSpecialties.any { it.isPrimary == true }
         if (hasPrimary) {
-            val primaryExam = examRepository.getPrimaryExamByRegister(register.id!!, ExaminationDocType.PRIMARY)
+            val primaryExam = examRepository.findPrimaryExamByRegister(register.id!!, ExaminationDocType.PRIMARY)
             if (primaryExam != null) {
                 primaryExam.examDocType = ExaminationDocType.SECONDARY
                 examRepository.save(primaryExam)

@@ -5,9 +5,9 @@ import java.util.*
 class LabTestResult(
     val labAnalyzerId: UUID,
     val sid: String,
-    val sex: String?,
-    val age: Int?,
-    val testResultList: List<LabTestParameterResult>
+    val testResultList: List<LabTestParameterResult>,
+    val sex: String? = null,
+    val age: Int? = null,
 )
 
 enum class Gender {
