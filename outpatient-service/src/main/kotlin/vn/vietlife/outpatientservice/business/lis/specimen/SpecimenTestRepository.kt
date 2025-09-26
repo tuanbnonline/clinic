@@ -12,7 +12,7 @@ import vn.vietlife.outpatientservice.business.lis.hematology_biochemistry_urinal
 import java.util.*
 
 @Repository
-interface LabSpecimenTestRepository : JpaRepository<SpecimenTest, UUID> {
+interface SpecimenTestRepository : JpaRepository<SpecimenTest, UUID> {
     fun findAllBySid(sid: String): List<SpecimenTest>
 
     @Query(
@@ -26,6 +26,16 @@ interface LabSpecimenTestRepository : JpaRepository<SpecimenTest, UUID> {
         sid: String,
         serviceIdParameterIdList: List<String>
     ): List<SpecimenTest>
+
+    fun findAllBySidAndServiceId(sid: String, serviceId: UUID): List<SpecimenTest>
+
+    @Query(
+        """
+            FROM SpecimenTest st 
+            WHERE COALESCE(CAST(st.sid AS string),'')|| COALESCE(CAST(st.serviceId AS string),'') IN :sidServiceIdList
+        """
+    )
+    fun findAllByConcatSidAndServiceIdIn(sidServiceIdList: List<String>): List<SpecimenTest>
 }
 
 @Component

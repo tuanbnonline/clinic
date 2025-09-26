@@ -13,8 +13,8 @@ import org.springframework.stereotype.Service
 import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.core.constant.ServiceType
 import vn.vietlife.core.constant.StorageType
-import vn.vietlife.outpatientservice.business.cls.ClsServiceResultAttachmentRepository
-import vn.vietlife.outpatientservice.business.cls.ClsServiceResultHeaderService
+import vn.vietlife.outpatientservice.business.cls.ServiceResultAttachmentRepository
+import vn.vietlife.outpatientservice.business.cls.ServiceResultHeaderService
 import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderStatus
 import vn.vietlife.outpatientservice.business.cls.entity.ServiceResultAttachment
 import vn.vietlife.outpatientservice.business.cls.entity.ServiceResultHeader
@@ -37,8 +37,8 @@ import java.util.*
 class RadiologyServiceResultService(
     val eventPublisher: ApplicationEventPublisher,
     private val requestUtils: RequestUtils,
-    val clsServiceResultHeaderService: ClsServiceResultHeaderService,
-    val clsServiceResultAttachmentRepository: ClsServiceResultAttachmentRepository,
+    val serviceResultHeaderService: ServiceResultHeaderService,
+    val serviceResultAttachmentRepository: ServiceResultAttachmentRepository,
     val radiologyServiceResultRepository: RadiologyServiceResultRepository,
     val radiologyServiceResultJDBCTemplate: RadiologyServiceResultJDBCTemplate,
     val adminClient: AdminClient,
@@ -53,7 +53,7 @@ class RadiologyServiceResultService(
                 status = ClsServiceResultHeaderStatus.DRAFT
             }
 
-            serviceResultHeader = clsServiceResultHeaderService.save(serviceResultHeader)
+            serviceResultHeader = serviceResultHeaderService.save(serviceResultHeader)
 
             val serviceResult = RadiologyServiceResult().apply {
                 resultHeaderId = serviceResultHeader.id
@@ -68,7 +68,7 @@ class RadiologyServiceResultService(
             NotFoundException("serviceResultId.notFound", "serviceResultId.notFound")
         }
 
-        dto.fileUrls = clsServiceResultAttachmentRepository.findAllByResultHeaderId(dto.resultHeaderId!!)
+        dto.fileUrls = serviceResultAttachmentRepository.findAllByResultHeaderId(dto.resultHeaderId!!)
             .map {
                 "/file-service/api/v1/file?path=${it.filePath}"
             }
@@ -93,7 +93,7 @@ class RadiologyServiceResultService(
             val tableName = ServiceResultAttachment::class.java.getAnnotation(Table::class.java)?.name
             attachFiles?.forEach { item ->
                 var serviceResultAttachment = ServiceResultAttachment()
-                serviceResultAttachment = clsServiceResultAttachmentRepository.save(serviceResultAttachment)
+                serviceResultAttachment = serviceResultAttachmentRepository.save(serviceResultAttachment)
                 val objectFile = fileClient.uploadAndSave(
                     file = item,
                     objectId = serviceResultAttachment.id!!,
@@ -116,7 +116,7 @@ class RadiologyServiceResultService(
 
             modelMapper.map(param, serviceResult)
 
-            val serviceResultHeader = clsServiceResultHeaderService.findById(resultHeaderId)
+            val serviceResultHeader = serviceResultHeaderService.findById(resultHeaderId)
             modelMapper.map(param, serviceResultHeader)
             serviceResultHeader.status = ClsServiceResultHeaderStatus.COMPLETE
             serviceResultHeader.signedBy = param.signedBy ?: requestUtils.getUserId()
@@ -125,7 +125,7 @@ class RadiologyServiceResultService(
 
 
             val allConfirmed =
-                clsServiceResultHeaderService.findAllByRegisterOrderId(serviceResultHeader.registerOrderId!!)
+                serviceResultHeaderService.findAllByRegisterOrderId(serviceResultHeader.registerOrderId!!)
                     .all { it.status == ClsServiceResultHeaderStatus.COMPLETE }
             if (allConfirmed)
                 eventPublisher.publishEvent(RegisterOrderExecutedEvent(serviceResultHeader.registerOrderId!!))
@@ -152,7 +152,7 @@ class RadiologyServiceResultService(
         )
         val content = page.content.map { item ->
             modelMapper.map(item, RadiologyCompleteSearchResponse::class.java).apply {
-                fileUrls = clsServiceResultAttachmentRepository.findAllByResultHeaderId(resultHeaderId!!)
+                fileUrls = serviceResultAttachmentRepository.findAllByResultHeaderId(resultHeaderId!!)
                     .map { it ->
                         "http://172.16.0.89:8888/file-service/api/v1/file?path=${it.filePath}"
                     }
@@ -165,7 +165,7 @@ class RadiologyServiceResultService(
     fun confirm(serviceResultId: UUID) {
         val serviceResult = radiologyServiceResultRepository.findById(serviceResultId)
             .orElseThrow { NotFoundException("RadiologyServiceResult.notFound", "RadiologyServiceResult.notFound") }
-        val serviceResultHeader = clsServiceResultHeaderService.findById(serviceResult.resultHeaderId!!)
+        val serviceResultHeader = serviceResultHeaderService.findById(serviceResult.resultHeaderId!!)
         serviceResultHeader.status = ClsServiceResultHeaderStatus.PROCESSING
     }
 

@@ -6,7 +6,6 @@ import vn.vietlife.outpatientservice.business.cls.entity.ServiceResultAttachment
 import java.util.*
 
 @Repository
-interface ClsServiceResultAttachmentRepository : JpaRepository<ServiceResultAttachment, UUID> {
+interface ServiceResultAttachmentRepository : JpaRepository<ServiceResultAttachment, UUID> {
     fun findAllByResultHeaderId(resultHeaderId: UUID): List<ServiceResultAttachment>
-
 }

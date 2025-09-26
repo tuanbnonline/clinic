@@ -1,10 +1,10 @@
-package vn.vietlife.outpatientservice.business.lis.lis_test_result.dto
+package vn.vietlife.outpatientservice.business.lis.screen.pending_specimen_collection
 
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.*
 
-data class WaitingTestSearch(
+data class PendingSpecimenCollectionSearch(
     var sid: String? = null,
     var registerCode: String? = null,
     var pid: String? = null,
@@ -19,7 +19,7 @@ data class WaitingTestSearch(
     var siteId: UUID? = null,// default current site
 )
 
-interface WaitingTestSearchResponse {
+interface PendingSpecimenCollectionSearchResponse {
     val sid: String?
     val registerCode: String?
     val patientName: String?

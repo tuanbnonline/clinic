@@ -8,7 +8,7 @@ import vn.vietlife.outpatientservice.business.lis.hematology_biochemistry_urinal
 import java.util.*
 
 @Repository
-interface ClsServiceResultHeaderRepository : JpaRepository<ServiceResultHeader, UUID> {
+interface ServiceResultHeaderRepository : JpaRepository<ServiceResultHeader, UUID> {
     fun findFirstByRegisterOrderNumber(registerOrderNumber: String): Optional<ServiceResultHeader>
     fun findFirstByRegisterOrderId(registerOrderId: UUID): Optional<ServiceResultHeader>
     fun findAllByRegisterOrderId(registerOrderId: UUID): List<ServiceResultHeader>
