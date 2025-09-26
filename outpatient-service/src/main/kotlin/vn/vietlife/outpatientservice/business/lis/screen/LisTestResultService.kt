@@ -1,4 +1,4 @@
-package vn.vietlife.outpatientservice.business.lis.lis_test_result
+package vn.vietlife.outpatientservice.business.lis.screen
 
 import com.fasterxml.jackson.databind.ObjectMapper
 import org.modelmapper.ModelMapper
@@ -8,25 +8,21 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
-import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.ServiceGroupCode
-import vn.vietlife.core.constant.ServiceGroupTypeCode
-import vn.vietlife.outpatientservice.business.cls.ClsServiceResultHeaderService
+import vn.vietlife.outpatientservice.business.cls.ServiceResultHeaderService
 import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderStatus
 import vn.vietlife.outpatientservice.business.cls.entity.ServiceResultHeader
 import vn.vietlife.outpatientservice.business.event.*
-import vn.vietlife.outpatientservice.business.lis.specimen.LabSpecimenService
-import vn.vietlife.outpatientservice.business.lis.specimen.LabSpecimenTestRepository
 import vn.vietlife.outpatientservice.business.lis.entity.Specimen
 import vn.vietlife.outpatientservice.business.lis.entity.SpecimenStatus
 import vn.vietlife.outpatientservice.business.lis.entity.SpecimenTest
 import vn.vietlife.outpatientservice.business.lis.entity.SpecimenTestStatus
-import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.*
-import vn.vietlife.outpatientservice.business.register.repository.RegisterServiceRepository
+import vn.vietlife.outpatientservice.business.lis.screen.dto.*
+import vn.vietlife.outpatientservice.business.lis.specimen.SpecimenTestRepository
+import vn.vietlife.outpatientservice.business.lis.specimen.SpecimenService
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.OperationException
-import vn.vietlife.utils.exception.ValidationException
 import vn.vietlife.utils.feign.AdminClient
 import vn.vietlife.utils.feign.LisClient
 import vn.vietlife.utils.feign.dto.RefRangeServiceParameterFeignRequest
@@ -37,9 +33,9 @@ import java.time.LocalDateTime
 class LisTestResultService(
     private val objectMapper: ObjectMapper,
     private val lisTestResultRepository: LisTestResultRepository,
-    private val clsServiceResultHeaderService: ClsServiceResultHeaderService,
-    private val lisSpecimenService: LabSpecimenService,
-    private val labSpecimenTestRepository: LabSpecimenTestRepository,
+    private val serviceResultHeaderService: ServiceResultHeaderService,
+    private val specimenService: SpecimenService,
+    private val specimenTestRepository: SpecimenTestRepository,
     private val eventPublisher: ApplicationEventPublisher,
     private val adminClient: AdminClient,
     private val lisClient: LisClient,
@@ -66,13 +62,20 @@ class LisTestResultService(
             if (separatePrint)
                 group.map {
                     modelMapper.map(it, ServiceResultHeader::class.java)
-                        .apply { status = ClsServiceResultHeaderStatus.DRAFT }
+                        .apply {
+                            code = serviceResultHeaderService.getNextCode(
+                                it.serviceTypeCode!!
+                            )
+                            status = ClsServiceResultHeaderStatus.DRAFT
+                        }
                 }
             else {
-
                 group.groupBy { it.registerOrderId!! }.map { (registerOrderId, group) ->
                     val prescribedService = group.first()
                     ServiceResultHeader().apply {
+                        code = serviceResultHeaderService.getNextCode(
+                            prescribedService.serviceTypeCode!!
+                        )
                         this@apply.registerOrderId = registerOrderId
                         serviceGroupId = prescribedService.serviceGroupId
                         registerOrderNumber = prescribedService.registerOrderNumber
@@ -81,10 +84,11 @@ class LisTestResultService(
                     }
                 }
             }
-
-        }.flatMap { it }
-
-        clsServiceResultHeaderService.saveAll(serviceResultHeaders)
+        }.flatMap {
+            it
+        }.let {
+            serviceResultHeaderService.saveAll(it)
+        }
 
         val serviceIds = prescribedServices.map { it.serviceId!! }
         val serviceParameters = adminClient.getAllServiceParameterByServiceIdIn(serviceIds).run {
@@ -101,7 +105,7 @@ class LisTestResultService(
 
         prescribedServices.groupBy { it.registerOrderId }.forEach { (registerOrderId, group) ->
             val first = group.first()
-            val sid = lisSpecimenService.getNextSid()
+            val sid = specimenService.getNextSid()
             val specimen = Specimen().apply {
                 this.sid = sid
                 barcode?.add(sid)
@@ -114,14 +118,15 @@ class LisTestResultService(
 
             specimens.add(specimen)
 
-            //1 service co the co nhieu chi tieu chi tiet
+            //1 service co the co nhieu chi tieu hoac 1 chi tiet
             group.forEach { prescribedService ->
                 val sParameterByServiceId = serviceParameterMap[prescribedService.serviceId]
-                if (prescribedService.testParameter) {
+                if (prescribedService.testParameter!!) {
                     //CO CHI TIEU chi tiet THEM NHIEU specimenTest
                     sParameterByServiceId?.forEach { sParameter ->
                         val specimenTest = SpecimenTest().apply {
                             this.sid = sid
+                            barcode = sid
                             serviceId = sParameter.serviceId
                             servicesCode = sParameter.servicesCode
                             parameterId = sParameter.id
@@ -135,6 +140,7 @@ class LisTestResultService(
                     val sParameter = sParameterByServiceId?.first()
                     val specimenTest = SpecimenTest().apply {
                         this.sid = sid
+                        barcode = sid
                         serviceId = sParameter?.serviceId
                         servicesCode = sParameter?.servicesCode
                         parameterId = sParameter?.id
@@ -154,7 +160,7 @@ class LisTestResultService(
         }
 
         val patient =
-            clsServiceResultHeaderService.findPatientDTOByRegisterOrderId(prescribedServices.first().registerOrderId!!)
+            serviceResultHeaderService.findPatientDTOByRegisterOrderId(prescribedServices.first().registerOrderId!!)
         val refRangeServiceParameters = lisClient.getRefRangeServiceParameter(
             RefRangeServiceParameterFeignRequest().apply {
                 age = patient.getAge()
@@ -176,8 +182,8 @@ class LisTestResultService(
         }
 
 
-        lisSpecimenService.saveAll(specimens)
-        labSpecimenTestRepository.saveAll(specimenTests)
+        specimenService.saveAll(specimens)
+        specimenTestRepository.saveAll(specimenTests)
 
         // registerServiceId & registerOrderId la UUID nen se ko bi trung key
         //Neu registerServiceId=null mỗi registerOrderId chi co 1 serviceResultHeader
@@ -196,7 +202,12 @@ class LisTestResultService(
             .map {
                 val resultHeaderId =
                     serviceResultHeaderMap[it.registerServiceId] ?: serviceResultHeaderMap[it.registerOrderId]!!
-                HBUPrescribedService(resultHeaderId, specimenMap[it.registerOrderId]!!)
+                HBUPrescribedService(
+                    resultHeaderId,
+                    specimenMap[it.registerOrderId]!!,
+                    it.serviceId!!,
+                    it.separatePrint!!
+                )
             }
             .takeIf { it.isNotEmpty() }
             ?.let {
@@ -274,34 +285,6 @@ class LisTestResultService(
             }
     }
 
-    fun findAllPrescribedServiceReception(
-        sid: String, pageable: Pageable
-    ): Page<PrescribedServiceReceptionResponse> {
-        return lisTestResultRepository.findAllPrescribedServiceReception(sid, ServiceGroupTypeCode.XN.value, pageable)
-    }
-
-    @Transactional
-    fun collectSpecimen(sid: String, param: SpecimenReceptionRequest): SpecimenReceptionResponse {
-        adminClient.getEmployeeById(param.collectedBy).run {
-            if (this.status == HttpStatus.OK.value()) this.data else throw ValidationException(
-                "collectedBy.invalid",
-                "collectedBy.invalid"
-            )
-        }
-        val specimen = lisSpecimenService.findBySid(sid)
-        modelMapper.map(param, specimen)
-        specimen.status = SpecimenStatus.COLLECTED
-        specimen.collectedAt = LocalDateTime.now()
-
-        val serviceResultHeaders = clsServiceResultHeaderService.findAllByRegisterOrderId(specimen.registerOrderId!!)
-        serviceResultHeaders.forEach {
-            it.status = ClsServiceResultHeaderStatus.RECEIVED
-        }
-        eventPublisher.publishEvent(Cls2LisEvent(sid))
-        return lisSpecimenService.findSpecimenReception(sid).get()
-    }
-
-
     fun searchOtherResult(searchModel: OtherTestResultSearch, pageable: Pageable): Page<OtherResultSearchResponse> {
         return lisTestResultRepository.searchOtherServiceResult(
             ClsServiceResultHeaderStatus.RECEIVED.name,
@@ -317,11 +300,6 @@ class LisTestResultService(
         return lisTestResultRepository.searchTestResultHistory(searchModel, pageable)
     }
 
-
-    //Chuyen phieu chi dinh qua gui ngoai
-    fun moveRegisterOrderSendOut(registerOrderNumber: String) {
-        eventPublisher.publishEvent(MoveRegisterOrderSendOutEvent(registerOrderNumber))
-    }
 
     fun searchCompleteService(
         searchModel: CompleteServiceSearch,

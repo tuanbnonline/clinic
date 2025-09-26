@@ -1,0 +1,40 @@
+package vn.vietlife.outpatientservice.business.lis.screen.specimen_receiption
+
+import java.time.LocalDateTime
+import java.util.*
+
+
+interface PrescribedServiceReceptionResponse {
+    val sid: String?
+    val serviceId: UUID?
+    val serviceCode: String?
+    val serviceName: String?
+    val registerOrderNumber: String?
+}
+
+class SpecimenReceptionRequest(
+    val collectedBy: UUID
+)
+
+class SpecimenReceptionResponse {
+    var sid: String? = null
+    var pid: String? = null
+    var registerCode: String? = null
+    var patientName: String? = null
+    var gender: String? = null
+    var yearOfBirth: Int? = null
+    var phoneNumber: String? = null
+    var fullAddress: String? = null
+    var diagnosis: String? = null
+
+    var deptBy: String? = null
+    var deptName: String? = null
+
+    var orderBy: UUID? = null
+    var orderName: String? = null
+    var orderAt: LocalDateTime? = null
+
+    var collectedBy: UUID? = null
+    var collectedName: String? = null
+    var collectedAt: LocalDateTime? = null
+}

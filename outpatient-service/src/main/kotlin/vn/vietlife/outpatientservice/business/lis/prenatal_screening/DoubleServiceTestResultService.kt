@@ -9,7 +9,7 @@ import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.core.constant.ServiceGroupCode
 import vn.vietlife.core.constant.file.ObjectType
-import vn.vietlife.outpatientservice.business.cls.ClsServiceResultHeaderService
+import vn.vietlife.outpatientservice.business.cls.ServiceResultHeaderService
 import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderStatus
 import vn.vietlife.outpatientservice.business.event.RegisterOrderExecutedEvent
 import vn.vietlife.outpatientservice.business.event.RegisterServiceExecutedEvent
@@ -17,7 +17,7 @@ import vn.vietlife.outpatientservice.business.event.DoublePrescribedServiceEvent
 import vn.vietlife.outpatientservice.business.lis.entity.ServiceResultTestStatus
 import vn.vietlife.outpatientservice.business.lis.entity.prenatal_screening.RiskTestResult
 import vn.vietlife.outpatientservice.business.lis.entity.prenatal_screening.DoubleServiceTestResult
-import vn.vietlife.outpatientservice.business.lis.specimen.LabSpecimenService
+import vn.vietlife.outpatientservice.business.lis.specimen.SpecimenService
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.NotFoundException
 import vn.vietlife.utils.exception.OperationException
@@ -30,8 +30,8 @@ import java.util.*
 @Service
 class DoubleServiceTestResultService(
     val eventPublisher: ApplicationEventPublisher,
-    val clsServiceResultHeaderService: ClsServiceResultHeaderService,
-    val lisSpecimenService: LabSpecimenService,
+    val serviceResultHeaderService: ServiceResultHeaderService,
+    val lisSpecimenService: SpecimenService,
     val doubleServiceTestResultRepository: DoubleServiceTestResultRepository,
     val riskTestResultRepository: RiskTestResultRepository,
     val modelMapper: ModelMapper,
@@ -54,7 +54,7 @@ class DoubleServiceTestResultService(
     }
 
     fun validationByRegisterOrderNumber(resultHeaderId: UUID) {
-        val serviceResultHeader = clsServiceResultHeaderService.findById(
+        val serviceResultHeader = serviceResultHeaderService.findById(
             resultHeaderId
         )
         val serviceGroupCode = adminClient.getServiceGroupById(serviceResultHeader.serviceGroupId!!).run {
@@ -87,7 +87,7 @@ class DoubleServiceTestResultService(
 
     fun findDetailByResultHeaderId(resultHeaderId: UUID, serviceId: UUID): DoubleTestResultResponse {
 
-        val serviceResultHeader = clsServiceResultHeaderService.findById(
+        val serviceResultHeader = serviceResultHeaderService.findById(
             resultHeaderId
         )
 
@@ -131,7 +131,7 @@ class DoubleServiceTestResultService(
         resultHeaderAttachFile: List<MultipartFile>?
     ) {
 
-        val serviceResultHeader = clsServiceResultHeaderService.findById(
+        val serviceResultHeader = serviceResultHeaderService.findById(
             resultHeaderId
         )
 
@@ -167,7 +167,7 @@ class DoubleServiceTestResultService(
     fun confirmResult(resultHeaderId: UUID, serviceId: UUID) {
         validationByRegisterOrderNumber(resultHeaderId)
         validationByServiceId(serviceId)
-        val serviceResultHeader = clsServiceResultHeaderService.findById(
+        val serviceResultHeader = serviceResultHeaderService.findById(
             resultHeaderId
         )
 
@@ -184,7 +184,7 @@ class DoubleServiceTestResultService(
     @Transactional
     fun deliveryResult(resultHeaderId: UUID) {
         validationByRegisterOrderNumber(resultHeaderId)
-        val serviceResultHeader = clsServiceResultHeaderService.findById(
+        val serviceResultHeader = serviceResultHeaderService.findById(
             resultHeaderId
         )
         val allConfirmed = doubleServiceTestResultRepository.findAllByResultHeaderId(serviceResultHeader.id!!)

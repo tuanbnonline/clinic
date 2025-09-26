@@ -1,4 +1,4 @@
-package vn.vietlife.outpatientservice.business.lis.lis_test_result
+package vn.vietlife.outpatientservice.business.lis.screen.out_service
 
 import org.modelmapper.ModelMapper
 import org.springframework.context.ApplicationEventPublisher
@@ -9,12 +9,12 @@ import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.file.ObjectType
-import vn.vietlife.outpatientservice.business.cls.ClsServiceResultHeaderService
+import vn.vietlife.outpatientservice.business.cls.ServiceResultHeaderService
 import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderStatus
 import vn.vietlife.outpatientservice.business.event.RegisterOrderExecutedEvent
 import vn.vietlife.outpatientservice.business.event.RegisterOrderSendOutUpdatedEvent
 import vn.vietlife.outpatientservice.business.event.RegisterServiceExecutedEvent
-import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.*
+import vn.vietlife.outpatientservice.business.lis.screen.LisTestResultRepository
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.feign.FileClient
 import java.time.LocalDateTime
@@ -23,7 +23,7 @@ import java.util.UUID
 @Service
 class OutServiceService(
     private val lisTestResultRepository: LisTestResultRepository,
-    private val clsServiceResultHeaderService: ClsServiceResultHeaderService,
+    private val serviceResultHeaderService: ServiceResultHeaderService,
     private val eventPublisher: ApplicationEventPublisher,
     private val modelMapper: ModelMapper,
     private val requestUtils: RequestUtils,
@@ -36,7 +36,7 @@ class OutServiceService(
 
     @Transactional
     fun sendOutService(resultHeaderId: UUID, param: SentOutServiceRequest) {
-        val serviceResultHeader = clsServiceResultHeaderService.findById(resultHeaderId)
+        val serviceResultHeader = serviceResultHeaderService.findById(resultHeaderId)
         serviceResultHeader.status = ClsServiceResultHeaderStatus.TAKE_OUT
         serviceResultHeader.sentOutAt = LocalDateTime.now()
         modelMapper.map(param, serviceResultHeader)
@@ -55,7 +55,7 @@ class OutServiceService(
         param: ReportedOutServiceRequest,
         attachFiles: List<MultipartFile>?
     ) {
-        val serviceResultHeader = clsServiceResultHeaderService.findById(resultHeaderId)
+        val serviceResultHeader = serviceResultHeaderService.findById(resultHeaderId)
         modelMapper.map(param, serviceResultHeader)
         serviceResultHeader.status = ClsServiceResultHeaderStatus.TAKE_IN
         serviceResultHeader.reportedAt = LocalDateTime.now()
@@ -65,7 +65,7 @@ class OutServiceService(
 
     @Transactional
     fun deliveryOutService(resultHeaderId: UUID) {
-        val serviceResultHeader = clsServiceResultHeaderService.findById(resultHeaderId)
+        val serviceResultHeader = serviceResultHeaderService.findById(resultHeaderId)
         serviceResultHeader.status = ClsServiceResultHeaderStatus.COMPLETE
         serviceResultHeader.signedBy = requestUtils.getEmployeeId()
         serviceResultHeader.signedAt = LocalDateTime.now()
@@ -77,7 +77,7 @@ class OutServiceService(
     }
 
     fun getDetailOutService(resultHeaderId: UUID): SendOutServiceDetailResponse {
-        val serviceResultHeader = clsServiceResultHeaderService.findById(resultHeaderId)
+        val serviceResultHeader = serviceResultHeaderService.findById(resultHeaderId)
         val dto = modelMapper.map(serviceResultHeader, SendOutServiceDetailResponse::class.java)
         dto.attachments =
             fileClient.getByObjectIdAndObjectType(serviceResultHeader.id!!, ObjectType.SERVICE_RESULT_HEADER).run {
