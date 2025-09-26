@@ -160,6 +160,7 @@ class RegisterServiceService(
                 comboPrice = if (isCombo) it.price else null
                 quantity = 1
                 examId = exam.id
+                cost = (it.price ?: BigDecimal.ZERO).multiply(BigDecimal(1))
 //                registerOrderId = registerOrder?.id
 //                registerOrderNumber = registerOrder?.registerOrderNumber
                 if (registerRequest.registerInfo?.noFees == true) {
@@ -309,7 +310,7 @@ class RegisterServiceService(
 
     fun getWaitingPatientService(serviceId: UUID): List<PatientWaitingServiceProjection> {
         return registerServiceRepository.findAllWaitingPatientService(
-            serviceId = serviceId,
+            serviceIds = listOf(serviceId),
             siteId = requestUtils.getSiteId()
         )
     }
@@ -504,6 +505,16 @@ class RegisterServiceService(
 
                 userOrder = requestUtils.getEmployeeId()
                 deptOrder = requestUtils.getDepartmentId()
+
+                cost = if (it.isCombo == true) {
+                    (it.price ?: BigDecimal.ZERO)
+                        .multiply(BigDecimal.valueOf((it.quantity ?: 0).toLong()))
+                        .plus(it.additionalFee ?: BigDecimal.ZERO)
+                } else {
+                    (it.comboPrice ?: BigDecimal.ZERO)
+                        .multiply(BigDecimal.valueOf((it.quantity ?: 0).toLong()))
+                        .plus(it.additionalFee ?: BigDecimal.ZERO)
+                }
 
                 this@apply.siteId = siteId
             }

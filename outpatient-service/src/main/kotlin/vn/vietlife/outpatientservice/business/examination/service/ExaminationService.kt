@@ -2,7 +2,9 @@ package vn.vietlife.outpatientservice.business.examination.service
 
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import vn.vietlife.core.constant.ExamPrescriptionType
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
+import vn.vietlife.core.constant.user.UserStatus
 import vn.vietlife.outpatientservice.business.examination.dto.ServiceGroupTypePayload
 import vn.vietlife.outpatientservice.business.examination.dto.request.AdditionalSpecialtyRequest
 import vn.vietlife.outpatientservice.business.examination.entity.ExamEntity
@@ -30,7 +32,11 @@ class ExaminationService(
     private val registerServiceService: RegisterServiceService,
     private val requestUtils: RequestUtils
 ) {
-    fun getPrescriptionHistories(patientId: UUID) = examPrescriptionRepository.getMedicinePrescriptionHistory(patientId)
+    fun getPrescriptionHistories(patientId: UUID) = examPrescriptionRepository.getMedicinePrescriptionHistory(
+        patientId,
+        ExamPrescriptionType.MEDICINE.name,
+        UserStatus.ACTIVE.name
+    )
 
     @Transactional
     fun saveAdditionalSpecialties(
@@ -112,6 +118,8 @@ class ExaminationService(
                     quantity = 1
                     status = RegisterServiceStatus.PENDING_PAYMENT
                     registerOrderId = registerOrders.find { order -> it.serviceGroupId == order.serviceGroupId }?.id
+
+                    //TODO: price, cost, combo,...
 
                     userOrder = requestUtils.getUserId()
                     deptOrder = requestUtils.getDepartmentId()

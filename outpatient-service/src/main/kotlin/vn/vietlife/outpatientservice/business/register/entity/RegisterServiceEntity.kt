@@ -1,6 +1,11 @@
 package vn.vietlife.outpatientservice.business.register.entity
 
-import jakarta.persistence.*
+import jakarta.persistence.Entity
+import jakarta.persistence.EntityListeners
+import jakarta.persistence.GeneratedValue
+import jakarta.persistence.GenerationType
+import jakarta.persistence.Id
+import jakarta.persistence.Table
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.outpatientservice.business.register.constants.FeeStatus
 import vn.vietlife.utils.audit.BaseEntity
@@ -33,6 +38,7 @@ class RegisterServiceEntity(
     var priceId: UUID? = null,
     var price: BigDecimal? = null,
     var quantity: Int? = null,
+    var additionalFee: BigDecimal? = null,
     var cost: BigDecimal? = null,
     var isPayBefore: Boolean? = null,
     var isCombo: Boolean? = null,
