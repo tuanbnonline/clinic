@@ -12,49 +12,49 @@ import java.util.*
 
 
 @Service
-class ClsServiceResultHeaderService(
+class ServiceResultHeaderService(
     private val seqGenerateTableService: SeqGenerateTableService,
-    private val clsServiceResultHeaderRepository: ClsServiceResultHeaderRepository
+    private val serviceResultHeaderRepository: ServiceResultHeaderRepository
 ) {
     fun findFirstByRegisterOrderNumber(registerOrderNumber: String): ServiceResultHeader {
-        return clsServiceResultHeaderRepository.findFirstByRegisterOrderNumber(registerOrderNumber).orElseThrow {
+        return serviceResultHeaderRepository.findFirstByRegisterOrderNumber(registerOrderNumber).orElseThrow {
             NotFoundException("ClsServiceResultHeader.notFound", "ClsServiceResultHeader.notFound")
         }
     }
 
     fun findAllByRegisterOrderId(registerOrderId: UUID): List<ServiceResultHeader> {
-        return clsServiceResultHeaderRepository.findAllByRegisterOrderId(registerOrderId)
+        return serviceResultHeaderRepository.findAllByRegisterOrderId(registerOrderId)
     }
 
     fun findFirstByRegisterOrderId(registerOrderId: UUID): ServiceResultHeader {
-        return clsServiceResultHeaderRepository.findFirstByRegisterOrderId(registerOrderId).orElseThrow {
+        return serviceResultHeaderRepository.findFirstByRegisterOrderId(registerOrderId).orElseThrow {
             NotFoundException("ClsServiceResultHeader.notFound", "ClsServiceResultHeader.notFound")
         }
     }
 
-    fun getNextCode(): String {
+    fun getNextCode(serviceTypeCode: String): String {
         val seq = seqGenerateTableService.getByTableClass(ServiceResultHeader::class.java)
         val current = seq.currentSeq
         seqGenerateTableService.saveSeqGenerateTable(seq.apply { currentSeq++ })
         val date = LocalDate.now().format(DateTimeFormatter.ofPattern("yyMMdd"))
-        return "$date-${current.toString().padStart(5, '0')}"
+        return "${serviceTypeCode}.$date${current.toString().padStart(5, '0')}"
     }
 
     fun save(serviceResultHeader: ServiceResultHeader): ServiceResultHeader {
-        serviceResultHeader.code = getNextCode()
-        return clsServiceResultHeaderRepository.save(serviceResultHeader)
+//        serviceResultHeader.code = getNextCode()
+        return serviceResultHeaderRepository.save(serviceResultHeader)
     }
 
     fun saveAll(entities: List<ServiceResultHeader>): List<ServiceResultHeader> {
-        entities.forEach {
-            it.code = getNextCode()
-        }
-        return clsServiceResultHeaderRepository.saveAll(entities)
+//        entities.forEach {
+//            it.code = getNextCode()
+//        }
+        return serviceResultHeaderRepository.saveAll(entities)
     }
 
 
     fun findById(resultHeaderId: UUID): ServiceResultHeader {
-        return clsServiceResultHeaderRepository.findById(resultHeaderId).orElseThrow {
+        return serviceResultHeaderRepository.findById(resultHeaderId).orElseThrow {
             NotFoundException(
                 "serviceResultHeader.notFound",
                 "serviceResultHeader.notFound",
@@ -63,7 +63,7 @@ class ClsServiceResultHeaderService(
     }
 
     fun findBySid(sid: String): ServiceResultHeader {
-        return clsServiceResultHeaderRepository.findBySid(sid).orElseThrow {
+        return serviceResultHeaderRepository.findBySid(sid).orElseThrow {
             NotFoundException(
                 "serviceResultHeader.notFound",
                 "serviceResultHeader by SID notFound",
@@ -76,7 +76,7 @@ class ClsServiceResultHeaderService(
     }
 
     fun findPatientDTOByRegisterOrderId(registerOrderId: UUID): ResultHeaderPatientDTO {
-        return clsServiceResultHeaderRepository.findPatientDTOByRegisterOrderId(registerOrderId).orElseThrow {
+        return serviceResultHeaderRepository.findPatientDTOByRegisterOrderId(registerOrderId).orElseThrow {
             throw NotFoundException("registerOrder.notFound", "registerOrder.notFound")
         }
     }

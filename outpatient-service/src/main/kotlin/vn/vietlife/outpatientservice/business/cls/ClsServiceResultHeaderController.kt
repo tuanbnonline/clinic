@@ -7,16 +7,16 @@ import vn.vietlife.utils.payload.BaseResponse
 
 @RestController
 @RequestMapping("/api/v1/cls-service-result-header")
-class ClsServiceResultHeaderController(val clsServiceResultHeaderService: ClsServiceResultHeaderService) {
+class ClsServiceResultHeaderController(val serviceResultHeaderService: ServiceResultHeaderService) {
 
     @GetMapping("/status")
     fun findServiceResultHeaderStatus() =
-        BaseResponse(clsServiceResultHeaderService.findServiceResultHeaderStatus())
+        BaseResponse(serviceResultHeaderService.findServiceResultHeaderStatus())
     @GetMapping("/hbu/status")
     fun findHBUServiceResultHeaderStatus() =
-        BaseResponse(clsServiceResultHeaderService.findHBUServiceResultHeaderStatus())
+        BaseResponse(serviceResultHeaderService.findHBUServiceResultHeaderStatus())
 
     @GetMapping("/other/status")
     fun findOtherServiceResultHeaderStatus() =
-        BaseResponse(clsServiceResultHeaderService.findOtherServiceResultHeaderStatus())
+        BaseResponse(serviceResultHeaderService.findOtherServiceResultHeaderStatus())
 }

@@ -1,4 +1,4 @@
-package vn.vietlife.outpatientservice.business.lis.lis_test_result
+package vn.vietlife.outpatientservice.business.lis.screen
 
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
@@ -6,15 +6,15 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import vn.vietlife.outpatientservice.business.cls.entity.ServiceResultHeader
-import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.CompleteServiceSearch
-import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.CompleteServiceSearchResponse
-import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.OtherResultSearchResponse
-import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.OtherTestResultSearch
-import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.OutServiceSearch
-import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.OutServiceSearchResponse
-import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.PrescribedServiceReceptionResponse
-import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.TestResultHistorySearch
-import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.TestResultHistorySearchResponse
+import vn.vietlife.outpatientservice.business.lis.screen.dto.CompleteServiceSearch
+import vn.vietlife.outpatientservice.business.lis.screen.dto.CompleteServiceSearchResponse
+import vn.vietlife.outpatientservice.business.lis.screen.dto.OtherResultSearchResponse
+import vn.vietlife.outpatientservice.business.lis.screen.dto.OtherTestResultSearch
+import vn.vietlife.outpatientservice.business.lis.screen.out_service.OutServiceSearch
+import vn.vietlife.outpatientservice.business.lis.screen.out_service.OutServiceSearchResponse
+import vn.vietlife.outpatientservice.business.lis.screen.specimen_receiption.PrescribedServiceReceptionResponse
+import vn.vietlife.outpatientservice.business.lis.screen.dto.TestResultHistorySearch
+import vn.vietlife.outpatientservice.business.lis.screen.dto.TestResultHistorySearchResponse
 import java.util.*
 
 @Repository
