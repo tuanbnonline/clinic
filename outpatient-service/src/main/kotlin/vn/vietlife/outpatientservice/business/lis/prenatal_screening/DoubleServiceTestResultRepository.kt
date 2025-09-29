@@ -10,3 +10,4 @@ interface DoubleServiceTestResultRepository : JpaRepository<DoubleServiceTestRes
     fun findByResultHeaderIdAndServiceId(resultHeaderId: UUID, serviceId: UUID): Optional<DoubleServiceTestResult>
     fun findAllByResultHeaderId(id: UUID): List<DoubleServiceTestResult>
 }
+

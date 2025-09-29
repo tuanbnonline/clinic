@@ -15,6 +15,7 @@ import vn.vietlife.business.lis.entity.TestResult
 import vn.vietlife.business.lis.test_result.au400.AU400
 import vn.vietlife.business.lis.test_result.celldyn3200.CellDyn3200
 import vn.vietlife.business.lis.test_result.clinitek_status.ClinitekStatus
+import vn.vietlife.business.lis.test_result.adviacentaur.AdviaCentaurCP
 import vn.vietlife.business.system.ref_range.ServiceParameterRequest
 import vn.vietlife.business.system.ref_range.RefRangeServiceParameterRequest
 import vn.vietlife.business.system.ref_range.ServiceRefRangeService
@@ -25,6 +26,8 @@ import vn.vietlife.utils.feign.AdminClient
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.*
+import vn.vietlife.business.lis.test_result.sensacore.SensacoreParser
+import vn.vietlife.business.lis.test_result.cobas.CobasC311
 
 @Service
 class TestResultService(
@@ -45,6 +48,9 @@ class TestResultService(
 
     val cellDyn3200 = CellDyn3200(this::processTestResult)
     val clinitekStatus = ClinitekStatus(this::processTestResult)
+    val adviaCentaurCP = AdviaCentaurCP(this::processTestResult, this::processInquiry)
+    val sensacoreParser = SensacoreParser(this::processTestResult)
+    val cobasC311 = CobasC311(this::processTestResult, this::processInquiry)
 
 
     fun process(labAnalyzerId: UUID, rawText: String): String? {
@@ -59,6 +65,9 @@ class TestResultService(
             "AU400" -> return au400.appendText(labAnalyzerId, rawText)
             "CELLDYN3200" -> cellDyn3200.appendText(labAnalyzerId, rawText)
             "CLINITEK_STATUS" -> clinitekStatus.appendText(labAnalyzerId, rawText)
+            "ADVIA_CENTAUR_CP", "ADVIA_CENTAUR" -> adviaCentaurCP.appendText(labAnalyzerId, rawText)
+            "SENSACORE", "SENSACORE_HYPERTERMINAL" -> sensacoreParser.appendText(labAnalyzerId, rawText)
+            "COBAS_C311", "COBAS C311", "COBAS" -> cobasC311.appendText(labAnalyzerId, rawText)
             else -> throw OperationException("labAnalyzer.notSupport", "labAnalyzer $labAnalyzerId not found")
         }
         return ""
@@ -68,7 +77,7 @@ class TestResultService(
     fun processTestResult(labTestResult: LabTestResult) {
         val now = LocalDate.now()
         val prefix = now.format(DateTimeFormatter.ofPattern("yyMMdd"))
-        val sid = "${prefix}_${labTestResult.sid}"
+        val sid = "${prefix}-${labTestResult.sid}"
 
         val optional = hisRepository.findPatientDTOBySid(sid)
 
