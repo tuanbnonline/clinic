@@ -25,7 +25,7 @@ interface PharmaPriceRepository : ICategoryHasCodeRepository<PharmaPrice> {
                 or lower(sp.docNum) like concat('%',lower(:#{#searchModel.keyword}),'%')
                 or lower(sp.description) like concat('%',lower(:#{#searchModel.keyword}),'%')
             )
-        and (coalesce(:#{#searchModel.isActive},null) is null or sp.code = :#{#searchModel.isActive})
+        and (coalesce(:#{#searchModel.isActive},null) is null or sp.isActive = :#{#searchModel.isActive})
         and sp.isDeleted = false
     """
     )
@@ -69,4 +69,17 @@ interface PharmaPriceRepository : ICategoryHasCodeRepository<PharmaPrice> {
         isActive: Boolean = true,
         isDeleted: Boolean = false,
     ): List<PharmaPrice>
+
+    @Query(
+        """
+        select new vn.vietlife.adminservice.business.category.dto.response.PharmaPriceDTO(sp, s.name,state.name,priceType.name)
+        from PharmaPrice sp
+            left join Site s on sp.siteId = s.id and s.isActive = true and s.isDeleted = false
+            left join Category state on sp.state = sp.id and state.isDeleted = false and state.isActive = true
+            left join Category priceType on sp.priceType = priceType.id and priceType.isDeleted = false and priceType.isActive = true
+        where sp.id = :id
+        
+    """
+    )
+    fun findByIdDetail(id: UUID): PharmaPriceDTO?
 }

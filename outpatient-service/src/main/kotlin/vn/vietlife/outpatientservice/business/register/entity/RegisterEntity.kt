@@ -48,7 +48,7 @@ class RegisterEntity(
     var vnInsTo: LocalDate? = null,
     var vnInsYear5: LocalDate? = null,
     var vnInsAddress: String? = null,
-    var reason: String? = null,
+    var reason: UUID? = null,
     var noFees: Boolean? = null,
     var isExam: Boolean? = null,
     var prioritize: Boolean? = null,

@@ -14,16 +14,16 @@ class PharmaPriceController(
     val pharmaPriceService: PharmaPriceService,
 ) {
     @PostMapping
-    fun createPharmaPrice(@ModelAttribute servicePrice: PharmaPriceRequestDTO): BaseResponse {
-        return BaseResponse(pharmaPriceService.create(servicePrice))
+    fun createPharmaPrice(@ModelAttribute pharmaPrice: PharmaPriceRequestDTO): BaseResponse {
+        return BaseResponse(pharmaPriceService.create(pharmaPrice))
     }
 
     @PutMapping("/{id}")
     fun updatePharmaPrice(
         @PathVariable id: UUID,
-        @ModelAttribute servicePrice: PharmaPriceRequestDTO,
+        @ModelAttribute pharmaPrice: PharmaPriceRequestDTO,
     ): BaseResponse {
-        return BaseResponse(pharmaPriceService.update(id, servicePrice))
+        return BaseResponse(pharmaPriceService.update(id, pharmaPrice))
     }
 
     @DeleteMapping("/{id}")
@@ -35,7 +35,7 @@ class PharmaPriceController(
 
     @GetMapping("/{id}")
     fun getPharmaPrice(@PathVariable id: UUID): BaseResponse {
-        return BaseResponse(pharmaPriceService.findById(id))
+        return BaseResponse(pharmaPriceService.findByIdDetail(id))
     }
 
     @GetMapping("/search")

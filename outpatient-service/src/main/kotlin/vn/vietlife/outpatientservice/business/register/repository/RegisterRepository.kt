@@ -328,9 +328,10 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
 
     @Query(
         """
-        select r.*,docType.code as docTypeCode
+        select r.*,docType.code as docTypeCode,reason.name as reasonName
         from hms.register r
             left join system.sys_category docType on r.personal_doc_type = docType.id and docType.is_deleted = false and docType.is_active = true
+            left join system.sys_category reason on r.reason = reason.id and reason.is_deleted = false and reason.is_active = true
       where r.id = :id
     """, nativeQuery = true
     )

@@ -7,10 +7,12 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.request.PharmaPriceRequestDTO
+import vn.vietlife.adminservice.business.category.dto.response.PharmaPriceDTO
 import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.entity.PharmaPrice
 import vn.vietlife.adminservice.business.category.exception.CategoryNotFoundException
 import vn.vietlife.adminservice.business.category.exception.PharmaPriceInvalidException
+import vn.vietlife.adminservice.business.category.exception.PharmaPriceNotFoundException
 import vn.vietlife.adminservice.business.category.exception.ServicePriceNotFoundException
 import vn.vietlife.adminservice.business.category.repository.CategoryRepository
 import vn.vietlife.adminservice.business.category.repository.PharmaPriceRepository
@@ -37,7 +39,6 @@ class PharmaPriceService(
         val pharmaPrice = PharmaPrice().apply {
             modelMapper.map(dto, this)
             id = null
-//            version = currentVersion + 1
         }
         repository.save(pharmaPrice)
         //Upload file
@@ -53,7 +54,11 @@ class PharmaPriceService(
     }
 
     fun searchPharmaPrice(dto: SearchModel, pageable: Pageable): Page<out Any>? {
-        return searchCommon(dto, pageable)
+        return searchCommon(dto.apply {
+            if (dto.keyword?.isBlank() == true) {
+                dto.keyword = null
+            }
+        }, pageable)
     }
 
     fun update(id: UUID, dto: PharmaPriceRequestDTO): PharmaPrice {
@@ -77,7 +82,7 @@ class PharmaPriceService(
     fun apply(id: UUID): Boolean {
         //Tim trang thai chua duyet
         val approveStateId =
-            categoryRepository.findApproveId(groupCode = "PRICE_STATE") ?: throw CategoryNotFoundException(
+            categoryRepository.findApproveId(groupCode = "PHARMA_PRICE_STATE") ?: throw CategoryNotFoundException(
                 "notFound",
                 "Can not find approve state id"
             )
@@ -137,5 +142,12 @@ class PharmaPriceService(
         }
         return true
 
+    }
+
+    fun findByIdDetail(id: UUID): PharmaPriceDTO {
+        return repository.findByIdDetail(id) ?: throw PharmaPriceNotFoundException(
+            "notFound",
+            "PharmaPriceNotFound"
+        )
     }
 }

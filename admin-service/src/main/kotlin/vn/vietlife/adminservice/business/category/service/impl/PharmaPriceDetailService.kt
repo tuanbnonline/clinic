@@ -77,7 +77,7 @@ class PharmaPriceDetailService(
 
     fun searchHistoryV2(request: SearchPharmaPriceDetailRequestDTO, pageable: Pageable): Page<*> {
         val csp = pharmaPriceRepository.findById(request.cspId)
-            .orElseThrow { ServicePriceNotFoundException("notFound", "Service price not found") }
+            .orElseThrow { ServicePriceNotFoundException("notFound", "Pharma price not found") }
         return if (csp.isActive || csp.version != null) {
             //TH đã áp dụng và đang áp dụng
             pharmaPriceHistoryService.searchFullV2(request, pageable)
