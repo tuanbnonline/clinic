@@ -6,4 +6,6 @@ import java.util.*
 
 interface UserSessionRepository : JpaRepository<UserSession, UUID> {
     fun findByRefreshTokenAndRevoked(refreshToken: String, revoked: Boolean = false): UserSession?
+
+    fun findByUserId(userId: UUID): List<UserSession>
 }

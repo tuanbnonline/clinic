@@ -1,11 +1,10 @@
 package vn.vietlife.paraclinicalservice.business.service
 
-import jakarta.transaction.Transactional
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.paraclinicalservice.business.dto.ServiceResultRequest
-import vn.vietlife.paraclinicalservice.business.dto.ServiceResultResponse
 import vn.vietlife.paraclinicalservice.business.entity.ClsServiceResultHeaderStatus
 import vn.vietlife.paraclinicalservice.business.entity.ServiceResultHeader
 import vn.vietlife.paraclinicalservice.business.repository.ServiceResultHeaderRepository

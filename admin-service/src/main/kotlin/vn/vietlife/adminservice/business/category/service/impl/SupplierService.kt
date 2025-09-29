@@ -1,10 +1,10 @@
 package vn.vietlife.adminservice.business.category.service.impl
 
-import jakarta.transaction.Transactional
 import org.modelmapper.ModelMapper
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.adminservice.business.category.dto.request.SearchSupplierRequestDTO
 import vn.vietlife.adminservice.business.category.dto.request.SupplierGeneralRequestDTO
 import vn.vietlife.adminservice.business.category.dto.request.SupplierRequestDTO
