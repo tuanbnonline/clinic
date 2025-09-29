@@ -39,8 +39,7 @@ class Specimen(
 
     var barcode: String? = null,
 
-    @Enumerated(EnumType.STRING)
-    var status: SpecimenStatus,
+    var status: String? = null,
 
     var labAnalyzerId: UUID? = null,
 

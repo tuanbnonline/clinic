@@ -109,5 +109,5 @@ class ServicePriceDetailService(
         )
     }
 
-
+    fun getByService(serviceId: UUID) = repository.findByServiceId(requestUtils.getSiteId()!!, serviceId)
 }

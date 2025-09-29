@@ -1,7 +1,11 @@
 package vn.vietlife.adminservice.business.category.controller
 
 import org.springframework.data.domain.Pageable
-import org.springframework.web.bind.annotation.*
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RequestParam
+import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.adminservice.business.category.dto.LisServiceSearchRequest
 import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.service.impl.ServiceService
@@ -48,9 +52,9 @@ class ServiceController(
     @GetMapping("/unit")
     fun getServicesUnit() = BaseResponse(serviceService.getServicesUnit())
 
-    @GetMapping("/price/by-group")
-    fun getServicesByGroup(groupId: UUID, priceTypeId: UUID, pageable: Pageable) =
-        BaseResponse(serviceService.findServicePriceByGroup(groupId, priceTypeId, pageable))
+    @GetMapping("price/by-group")
+    fun getServicesByGroup(groupId: UUID, keyword: String?, registerTypeId: UUID, pageable: Pageable) =
+        BaseResponse(serviceService.findServicePriceByGroup(groupId, keyword, registerTypeId, pageable))
 
     @GetMapping("/by-speciality")
     fun getBySpeciality(speciality: UUID) = BaseResponse(serviceService.getBySpeciality(speciality))

@@ -10,7 +10,8 @@ import java.util.*
 
 @Entity
 @Table(name = "sys_service_dept")
-class ServiceDept(
+class
+ServiceDept(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     override var id: UUID? = null,

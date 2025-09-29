@@ -8,6 +8,7 @@ services:
       - "8761:8761"
     networks:
       - microservice-net
+    restart: always
 
   gateway:
     build:
@@ -22,6 +23,7 @@ services:
       - eureka.client.serviceUrl.defaultZone=http://eureka-server:8761/eureka/
     networks:
       - microservice-net
+    restart: always
 
   auth-service:
     build:
@@ -39,6 +41,7 @@ services:
       - DATABASE_PASSWORD=${DATABASE_PASSWORD}
     networks:
       - microservice-net
+    restart: always
 
   admin-service:
     build:
@@ -57,6 +60,7 @@ services:
       - DATABASE_PASSWORD=${DATABASE_PASSWORD}
     networks:
       - microservice-net
+    restart: always
 
   outpatient-service:
     build:
@@ -76,6 +80,7 @@ services:
       - minio.endpoint= http://minio:9000
     networks:
       - microservice-net
+    restart: always
 
   lis-service:
     build:
@@ -94,6 +99,7 @@ services:
       - DATABASE_PASSWORD=${DATABASE_PASSWORD}
     networks:
       - microservice-net
+    restart: always
 
   pharma-service:
     build:
@@ -112,6 +118,7 @@ services:
       - DATABASE_PASSWORD=${DATABASE_PASSWORD}
     networks:
       - microservice-net
+    restart: always
 
   customer-service:
     build:
@@ -130,6 +137,7 @@ services:
       - DATABASE_PASSWORD=${DATABASE_PASSWORD}
     networks:
       - microservice-net
+    restart: always
 
   payment-service:
     build:
@@ -148,6 +156,7 @@ services:
       - DATABASE_PASSWORD=${DATABASE_PASSWORD}
     networks:
       - microservice-net
+    restart: always
 
   minio:
     image: minio/minio:latest
@@ -163,6 +172,28 @@ services:
     command: server --console-address ":9001" /data
     networks:
       - microservice-net
+    restart: always
+
+  file-service:
+    build:
+      context: .
+      dockerfile: file-service/Dockerfile
+    container_name: file-service
+    ports:
+      - "8085:8085"
+    depends_on:
+      - eureka-server
+      - gateway
+      - minio
+    environment:
+      - eureka.client.serviceUrl.defaultZone=http://eureka-server:8761/eureka/
+      - DATABASE_URL=${DATABASE_URL}
+      - DATABASE_USERNAME=${DATABASE_USERNAME}
+      - DATABASE_PASSWORD=${DATABASE_PASSWORD}
+      - MINIO_ENDPOINT=${MINIO_ENDPOINT}
+    networks:
+      - microservice-net
+    restart: always
 
   paraclinical-service:
     build:
@@ -181,6 +212,7 @@ services:
       - DATABASE_PASSWORD=${DATABASE_PASSWORD}
     networks:
       - microservice-net
+    restart: always
 
   schedule-service:
     build:
@@ -195,6 +227,7 @@ services:
       - DATABASE_PASSWORD=${DATABASE_PASSWORD}
     networks:
       - microservice-net
+    restart: always
 
 networks:
   microservice-net:

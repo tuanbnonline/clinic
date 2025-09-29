@@ -3,26 +3,23 @@ package vn.vietlife.outpatientservice.business.lis.pathology
 import org.modelmapper.ModelMapper
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.context.event.EventListener
-import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.multipart.MultipartFile
-import vn.vietlife.core.constant.ServiceGroupCode
 import vn.vietlife.core.constant.file.ObjectType
-import vn.vietlife.outpatientservice.business.cls.ClsServiceResultHeaderService
+import vn.vietlife.outpatientservice.business.cls.ServiceResultHeaderService
 import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderStatus
-import vn.vietlife.outpatientservice.business.cls.entity.ServiceResultHeader
 import vn.vietlife.outpatientservice.business.event.PathologyPrescribedServiceEvent
 import vn.vietlife.outpatientservice.business.event.RegisterOrderExecutedEvent
 import vn.vietlife.outpatientservice.business.event.RegisterServiceExecutedEvent
+import vn.vietlife.outpatientservice.business.lis.AbstractServiceTestResultService
 import vn.vietlife.outpatientservice.business.lis.entity.PathologyServiceTestResult
 import vn.vietlife.outpatientservice.business.lis.entity.ServiceResultTestStatus
-import vn.vietlife.outpatientservice.business.lis.specimen.LabSpecimenService
+import vn.vietlife.outpatientservice.business.lis.specimen.SpecimenService
 import vn.vietlife.outpatientservice.business.register.exception.ServiceResultHeaderNotFoundException
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.NotFoundException
 import vn.vietlife.utils.exception.OperationException
-import vn.vietlife.utils.exception.ValidationException
 import vn.vietlife.utils.feign.AdminClient
 import vn.vietlife.utils.feign.FileClient
 import java.time.LocalDateTime
@@ -30,39 +27,26 @@ import java.util.*
 
 @Service
 class PathologyServiceTestResultService(
-    val labSpecimenService: LabSpecimenService,
-    val clsServiceResultHeaderService: ClsServiceResultHeaderService,
     val pathologyServiceTestResultRepository: PathologyServiceTestResultRepository,
-    val modelMapper: ModelMapper,
-    private val adminClient: AdminClient,
     val eventPublisher: ApplicationEventPublisher,
-    val requestUtils: RequestUtils,
-    private val fileClient: FileClient
+    serviceResultHeaderService: ServiceResultHeaderService,
+    specimenService: SpecimenService,
+    modelMapper: ModelMapper,
+    adminClient: AdminClient,
+    fileClient: FileClient,
+    requestUtils: RequestUtils,
+) : AbstractServiceTestResultService(
+    serviceResultHeaderService,
+    specimenService,
+    modelMapper,
+    adminClient, fileClient, requestUtils
 ) {
     @EventListener
     fun onPathologyServicePrescribedEvent(event: PathologyPrescribedServiceEvent) {
         val prescribedServices = event.prescribedServices
-        val prescribedServiceGroupMap = prescribedServices.groupBy { it.registerOrderId!! }
-
-        //Luu y bao gom ca xet nghiem gui ngoai
-        val serviceResultHeaders = prescribedServiceGroupMap.map { (registerOrderId, group) ->
-            val prescribedService = group.first()
-            ServiceResultHeader().apply {
-                this@apply.registerOrderId = registerOrderId
-                serviceGroupId = prescribedService.serviceGroupId
-                registerOrderNumber = prescribedService.registerOrderNumber
-                deptService = prescribedService.deptService
-                status = ClsServiceResultHeaderStatus.DRAFT
-            }
-        }.let {
-            clsServiceResultHeaderService.saveAll(it)
-        }
-
-        val serviceResultHeaderMap = serviceResultHeaders.associate { it.registerOrderId!! to it.id }
-
         prescribedServices.map {
             modelMapper.map(it, PathologyServiceTestResult::class.java).apply {
-                resultHeaderId = serviceResultHeaderMap[it.registerOrderId]
+                resultHeaderId = it.resultHeaderId
                 status = ServiceResultTestStatus.DRAFT
             }
         }.let {
@@ -70,61 +54,26 @@ class PathologyServiceTestResultService(
         }
     }
 
-    fun validationByRegisterOrderNumber(registerOrderNumber: String) {
-        val serviceResultHeader = clsServiceResultHeaderService.findFirstByRegisterOrderNumber(
-            registerOrderNumber
-        )
-        val serviceGroupCode = adminClient.getServiceGroupById(serviceResultHeader.serviceGroupId!!).run {
-            if (status == HttpStatus.OK.value()) data!!.code else throw ValidationException(
-                "ServiceGroup.registerOrderNumber.invalid",
-                "ServiceGroup.registerOrderNumber.invalid"
-            )
-        }
-
-        if (serviceGroupCode != ServiceGroupCode.XNGPB.code)
-            throw ValidationException(
-                "registerOrderNumber.invalid",
-                "registerOrderNumber not is ${ServiceGroupCode.XNGPB.code}"
-            )
-    }
-
-    fun validationByServiceId(serviceId: UUID) {
-        val serviceGroupCode = adminClient.getServiceByIdDetail(serviceId).run {
-            if (status == HttpStatus.OK.value()) data!!.serviceGroupCode else throw ValidationException(
-                "Service.invalid",
-                "Service.invalid"
-            )
-        }
-        if (serviceGroupCode != ServiceGroupCode.XNGPB.code)
-            throw ValidationException(
-                "Service is ${ServiceGroupCode.XNGPB.code}",
-                "Service is ${ServiceGroupCode.XNGPB.code}"
-            )
-    }
-
-    fun findDetailByRegisterOrderNumberAndServiceId(
-        registerOrderNumber: String,
+    fun findDetailByResultHeaderIdNumberAndServiceId(
+        resultHeaderId: UUID,
         serviceId: UUID
     ): PathologyServiceTestResultResponse {
-        validationByRegisterOrderNumber(registerOrderNumber)
-        validationByServiceId(serviceId)
 
         val serviceResultHeader =
-            clsServiceResultHeaderService.findFirstByRegisterOrderNumber(registerOrderNumber)
+            serviceResultHeaderService.findById(resultHeaderId)
         val dto = modelMapper.map(serviceResultHeader, PathologyServiceTestResultResponse::class.java)
         dto.attachments =
             fileClient.getByObjectIdAndObjectType(serviceResultHeader.id!!, ObjectType.SERVICE_RESULT_HEADER).run {
                 data?.map {
                     PathologyAttachmentResponse().apply {
                         fileName = it.fileName
-                        fileUrl =
-                            "http://localhost:8888/file-service/api/v1/public/file/download/path/${it.storagePath}"
+                        fileUrl = it.publicUrl
                     }
                 } ?: emptyList()
             }
 
 
-        val specimen = labSpecimenService.findByRegisterOrderId(serviceResultHeader.registerOrderId!!)
+        val specimen = specimenService.findByRegisterOrderId(serviceResultHeader.registerOrderId!!)
         dto.sid = specimen.sid
         dto.collectedAt = specimen.collectedAt
 
@@ -146,15 +95,13 @@ class PathologyServiceTestResultService(
 
     @Transactional
     fun save(
-        registerOrderNumber: String,
+        resultHeaderId: UUID,
         serviceId: UUID,
         param: PathologyServiceTestResultRequest,
         resultHeaderAttachFile: List<MultipartFile>?
-    ): PathologyServiceTestResultResponse {
-        validationByRegisterOrderNumber(registerOrderNumber)
-        validationByServiceId(serviceId)
-        val serviceResultHeader = clsServiceResultHeaderService.findFirstByRegisterOrderNumber(
-            registerOrderNumber
+    ) {
+        val serviceResultHeader = serviceResultHeaderService.findById(
+            resultHeaderId
         )
         if (resultHeaderAttachFile != null && resultHeaderAttachFile.isNotEmpty()) {
             fileClient.uploadLocalMultipleFiles(
@@ -173,17 +120,13 @@ class PathologyServiceTestResultService(
                     NotFoundException("serviceTestResult.notFound", "service result not found")
                 }
         modelMapper.map(param, pathologyServiceTestResult)
-        return findDetailByRegisterOrderNumberAndServiceId(registerOrderNumber, serviceId)
     }
 
 
-
     @Transactional
-    fun confirmResult(registerOrderNumber: String, serviceId: UUID) {
-        validationByRegisterOrderNumber(registerOrderNumber)
-        validationByServiceId(serviceId)
-        val serviceResultHeader = clsServiceResultHeaderService.findFirstByRegisterOrderNumber(
-            registerOrderNumber
+    fun confirmResult(resultHeaderId: UUID, serviceId: UUID) {
+        val serviceResultHeader = serviceResultHeaderService.findById(
+            resultHeaderId
         )
         serviceResultHeader.status = ClsServiceResultHeaderStatus.CONFIRMED
         val serviceTestResult = pathologyServiceTestResultRepository.findAllByResultHeaderIdAndServiceId(
@@ -196,11 +139,10 @@ class PathologyServiceTestResultService(
     }
 
     @Transactional
-    fun deliveryResult(registerOrderNumber: String) {
-        validationByRegisterOrderNumber(registerOrderNumber)
+    fun deliveryResult(resultHeaderId: UUID) {
 
-        val serviceResultHeader = clsServiceResultHeaderService.findFirstByRegisterOrderNumber(
-            registerOrderNumber
+        val serviceResultHeader = serviceResultHeaderService.findById(
+            resultHeaderId
         )
         val allConfirmed = pathologyServiceTestResultRepository.findAllByResultHeaderId(serviceResultHeader.id!!)
             .all { it.status == ServiceResultTestStatus.CONFIRM }
@@ -212,8 +154,11 @@ class PathologyServiceTestResultService(
             serviceResultHeader.deptService = requestUtils.getDepartmentId()
         serviceResultHeader.signedBy = requestUtils.getEmployeeId()
         serviceResultHeader.signedAt = LocalDateTime.now()
-        eventPublisher.publishEvent(RegisterOrderExecutedEvent(serviceResultHeader.registerOrderId!!))
-        eventPublisher.publishEvent(RegisterServiceExecutedEvent(serviceResultHeader.registerOrderId!!))
+
+        if (serviceResultHeader.registerServiceId == null)
+            eventPublisher.publishEvent(RegisterOrderExecutedEvent(serviceResultHeader.registerOrderId!!))
+        else
+            eventPublisher.publishEvent(RegisterServiceExecutedEvent(serviceResultHeader.registerServiceId!!))
     }
 
 

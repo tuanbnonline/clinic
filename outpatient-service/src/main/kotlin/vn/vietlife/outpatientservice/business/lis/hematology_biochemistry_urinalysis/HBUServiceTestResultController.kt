@@ -13,10 +13,12 @@ import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestPart
 import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.multipart.MultipartFile
+import vn.vietlife.outpatientservice.constant.ENDPOINT_PREFIX
 import vn.vietlife.utils.payload.BaseResponse
+import java.util.UUID
 
 @RestController
-@RequestMapping("/api/v1/lis-test-result/hbu")
+@RequestMapping("${ENDPOINT_PREFIX}/lab/hbu")
 // SINH HOA, HUYET HOC, NUOC TIEU
 class HBUServiceTestResultController(
     private val hbuServiceTestResultService: HBUServiceTestResultService,
@@ -35,11 +37,11 @@ class HBUServiceTestResultController(
     }
 
 
-    @GetMapping("/{registerOrderNumber}/detail")
+    @GetMapping("/{resultHeaderId}/detail")
     fun findDetailTestResultByRegisterOrderNumber(
-        @PathVariable registerOrderNumber: String,
+        @PathVariable resultHeaderId: UUID,
     ): BaseResponse {
-        return BaseResponse(hbuServiceTestResultService.findTestResultDetailByRegisterOrderNumber(registerOrderNumber))
+        return BaseResponse(hbuServiceTestResultService.findTestResultDetailByResultHeaderId(resultHeaderId))
     }
 
 
@@ -54,53 +56,53 @@ class HBUServiceTestResultController(
 //    { type: 'application/json' }
 //    ));
     //Luu tam KQ
-    @PutMapping("/{registerOrderNumber}/detail")
+    @PutMapping("/{resultHeaderId}/detail")
     fun saveTestResult(
-        @PathVariable registerOrderNumber: String,
+        @PathVariable resultHeaderId: UUID,
         @RequestPart(required = false) attachFile: List<MultipartFile>?,
         @RequestPart(required = true) metadata: HBUTestResultRequest
     ): BaseResponse {
-        return BaseResponse(hbuServiceTestResultService.saveTestResult(registerOrderNumber, metadata, attachFile))
+        return BaseResponse(hbuServiceTestResultService.saveTestResult(resultHeaderId, metadata, attachFile))
     }
 
 
     //tra ket qua
-    @PutMapping("/{registerOrderNumber}/delivery")
+    @PutMapping("/{resultHeaderId}/delivery")
     fun deliveryResult(
-        @PathVariable registerOrderNumber: String,
+        @PathVariable resultHeaderId: UUID,
         @RequestPart(required = false) attachFile: List<MultipartFile>?,
         @RequestPart(required = true) metadata: HBUTestResultRequest
     ): BaseResponse {
-        hbuServiceTestResultService.saveTestResult(registerOrderNumber, metadata, attachFile)
-        return BaseResponse(hbuServiceTestResultService.deliveryResult(registerOrderNumber))
+        hbuServiceTestResultService.saveTestResult(resultHeaderId, metadata, attachFile)
+        return BaseResponse(hbuServiceTestResultService.deliveryResult(resultHeaderId))
     }
 
     //Huy ket qua
-    @PutMapping("/{registerOrderNumber}/cancel")
+    @PutMapping("/{resultHeaderId}/cancel")
     fun cancelResult(
-        @PathVariable registerOrderNumber: String
+        @PathVariable resultHeaderId: UUID
     ): BaseResponse {
-        return BaseResponse(hbuServiceTestResultService.cancelResult(registerOrderNumber))
+        return BaseResponse(hbuServiceTestResultService.cancelResult(resultHeaderId))
     }
 
-    @GetMapping("/{registerOrderNumber}/detail/test-service-parameter")
+    @GetMapping("/{resultHeaderId}/detail/test-service-parameter")
     fun findAllTestServiceParameterByRegisterOrderNumber(
-        @PathVariable registerOrderNumber: String,
+        @PathVariable resultHeaderId: UUID,
     ): BaseResponse {
         return BaseResponse(
-            hbuServiceTestResultService.findAllTestServiceParameterByRegisterOrderNumber(
-                registerOrderNumber
+            hbuServiceTestResultService.findAllTestServiceParameterByResultHeaderId(
+                resultHeaderId
             )
         )
     }
 
     //Confirm  & unConfirm & Cancel chi tieu xet ngiem
-    @PutMapping("/{registerOrderNumber}/detail/test-service-parameter")
+    @PutMapping("/{resultHeaderId}/detail/test-service-parameter")
     fun updateTestParameter(
-        @PathVariable registerOrderNumber: String,
+        @PathVariable resultHeaderId: UUID,
         @RequestBody param: HBUTestParameterRequest
     ): BaseResponse {
-        return BaseResponse(hbuServiceTestResultService.updateTestStatusServiceParameter(registerOrderNumber, param))
+        return BaseResponse(hbuServiceTestResultService.updateTestStatusServiceParameter(resultHeaderId, param))
     }
 
 }

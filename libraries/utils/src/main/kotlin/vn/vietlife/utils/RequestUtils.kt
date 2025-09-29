@@ -15,6 +15,23 @@ class RequestUtils(
     val request: HttpServletRequest?
         get() = (RequestContextHolder.getRequestAttributes() as? ServletRequestAttributes)?.request
 
+    val host: String
+        get() {
+            val forwardedHost = request?.getHeader("X-Forwarded-Host")
+            val proto = request?.getHeader("X-Forwarded-Proto") ?: "http"
+            val port = request?.getHeader("X-Forwarded-Port")
+            val hostHeader = forwardedHost ?: request?.getHeader("Host")
+
+            return buildString {
+                append(proto)
+                append("://")
+                append(hostHeader ?: "localhost")
+                if (!port.isNullOrBlank()) {
+                    append(":$port")
+                }
+            }
+        }
+
     fun getHeader(name: String): String? = request?.getHeader(name)?.trim()?.takeIf { it.isNotEmpty() }
 
     fun getMetadata(): RequestMetadata? {

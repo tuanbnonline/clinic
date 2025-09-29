@@ -15,6 +15,7 @@ import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.outpatientservice.business.event.ClsServicePaymentCompletedEvent
 import vn.vietlife.outpatientservice.business.event.RegisterServiceExecutedEvent
+import vn.vietlife.outpatientservice.business.examination.dto.response.projection.PrescribedServiceResponse
 import vn.vietlife.outpatientservice.business.examination.entity.ExamEntity
 import vn.vietlife.outpatientservice.business.examination.service.ExamService
 import vn.vietlife.outpatientservice.business.register.constants.FeeStatus
@@ -44,7 +45,6 @@ import vn.vietlife.utils.exception.ValidationException
 import vn.vietlife.utils.feign.AdminClient
 import vn.vietlife.utils.feign.dto.response.ServiceFeignResponse
 import vn.vietlife.utils.feign.dto.response.ServiceGroupFeignResponse
-import vn.vietlife.utils.jpa.JpaUtils
 import java.math.BigDecimal
 import java.util.*
 
@@ -61,19 +61,15 @@ class RegisterServiceService(
 //    private val lisClient: LisClient,
     private val requestUtils: RequestUtils,
     private val examService: ExamService,
-    private val registerRepository: RegisterRepository,
-    private val jpaUtils: JpaUtils,
+    private val registerRepository: RegisterRepository
 ) {
     val logger = LoggerFactory.getLogger(this::class.java)
 
     @EventListener
     fun onRegisterServiceExecutedEvent(event: RegisterServiceExecutedEvent) {
-        val registerServices = registerServiceRepository.findAllByRegisterOrderId(event.registerOrderId)
-        registerServices.forEach {
-            it.status = RegisterServiceStatus.EXECUTED
-        }
+        val registerServices = findById(event.registerServiceId)
+        registerServices.status = RegisterServiceStatus.EXECUTED
     }
-
 
     fun save(registerServiceEntity: RegisterServiceEntity): RegisterServiceEntity {
         return registerServiceRepository.save(registerServiceEntity)
@@ -84,9 +80,10 @@ class RegisterServiceService(
     }
 
 
-    fun validateByServiceIdIn(serviceIds: List<UUID>): List<ServiceFeignResponse> {
+    fun validateByServiceIdIn(serviceIds: Set<UUID>): List<ServiceFeignResponse> {
         if (serviceIds.isEmpty()) return emptyList()
-        val services = adminClient.getAllServiceDetailByIdIn(serviceIds).run {
+        //Trong adminClient.findAllServiceGroupByIdIn mac dinh Pageable.unpaged()
+        val services = adminClient.findAllServiceDetailByIdIn(serviceIds).run {
             if (status == HttpStatus.OK.value()) this.data!! else throw RegisterServiceOperationException(
                 code = "notFound",
                 message = i18n.getMessage("registerService.notFound")
@@ -97,9 +94,10 @@ class RegisterServiceService(
         return services
     }
 
-    fun validateByServiceGroupIdIn(serviceGroupIds: List<UUID>): List<ServiceGroupFeignResponse> {
+    fun validateByServiceGroupIdIn(serviceGroupIds: Set<UUID>): List<ServiceGroupFeignResponse> {
         if (serviceGroupIds.isEmpty()) return emptyList()
-        val serviceGroups = adminClient.searchServiceGroup(serviceGroupIds).run {
+        //Trong adminClient.findAllServiceGroupByIdIn mac dinh Pageable.unpaged()
+        val serviceGroups = adminClient.findAllServiceGroupByIdIn(serviceGroupIds).run {
             if (status == HttpStatus.OK.value()) this.data.content else throw ValidationException(
                 "serviceGroup.notFound",
                 "serviceGroupIds not found"
@@ -162,6 +160,7 @@ class RegisterServiceService(
                 comboPrice = if (isCombo) it.price else null
                 quantity = 1
                 examId = exam.id
+                cost = (it.price ?: BigDecimal.ZERO).multiply(BigDecimal(1))
 //                registerOrderId = registerOrder?.id
 //                registerOrderNumber = registerOrder?.registerOrderNumber
                 if (registerRequest.registerInfo?.noFees == true) {
@@ -175,7 +174,7 @@ class RegisterServiceService(
                 //TODO: get user logged in
                 deptOrder =
                     registerRequest.deptId
-                userOrder = requestUtils.getUserId()?.let { userId -> jpaUtils.getEmployeeByUserId(userId) }?.id
+                userOrder = requestUtils.getEmployeeId()
 
                 areaId = areaIdFeign
 
@@ -247,8 +246,18 @@ class RegisterServiceService(
         return editOrSavePrescribedServiceEntities(registerId, null, prescribedServiceEntities)
     }
 
-    fun getPrescribedServices(registerId: UUID, examId: UUID) =
-        registerServiceRepository.findByRegisterIdAndExamId(registerId, examId)
+    fun getPrescribedServices(registerId: UUID, examId: UUID): PrescribedServiceResponse {
+        val registerTotalPrice = registerServiceRepository.calculateRegisterPrice(registerId)
+        val defaultPriceType = registerRepository.findDefaultRegisterType(registerId)
+        val prescribedServices = registerServiceRepository.findByRegisterIdAndExamId(
+            requestUtils.getSiteId()!!,
+            registerId,
+            examId,
+            listOf(RegisterServiceStatus.PENDING_EXECUTION, RegisterServiceStatus.EXECUTING)
+        )
+
+        return PrescribedServiceResponse(registerTotalPrice, defaultPriceType, prescribedServices)
+    }
 
     fun getPrescribedServices(registerId: UUID) =
         registerServiceRepository.findAllPrescribedServiceByRegisterId(registerId)
@@ -301,7 +310,7 @@ class RegisterServiceService(
 
     fun getWaitingPatientService(serviceId: UUID): List<PatientWaitingServiceProjection> {
         return registerServiceRepository.findAllWaitingPatientService(
-            serviceId = serviceId,
+            serviceIds = listOf(serviceId),
             siteId = requestUtils.getSiteId()
         )
     }
@@ -347,14 +356,14 @@ class RegisterServiceService(
         val register = registerRepository.findById(registerId)
             .orElseThrow { NotFoundException("notFound", "RegisterNotFoundException") }
 
-        val serviceIds = prescribedServices.map { prescribedService -> prescribedService.serviceId!! }
+        val serviceIds = prescribedServices.map { prescribedService -> prescribedService.serviceId!! }.toSet()
 
         val services = validateByServiceIdIn(serviceIds)
 
         val serviceMap = services.associateBy(ServiceFeignResponse::id)
 
         val serviceGroupIds =
-            services.map { it.serviceGroupId!! }.toSet().toList()
+            services.map { it.serviceGroupId!! }.toSet()
         val serviceGroups = validateByServiceGroupIdIn(serviceGroupIds)
         val serviceGroupMap = serviceGroups.associateBy { it.id }
         val serviceGroupCodeMap = serviceGroups.associate { it.id to it.code }
@@ -362,6 +371,7 @@ class RegisterServiceService(
 //        **Lưu ý: bổ sung tương tự cho chức năng Chỉ định dịch vụ lẻ
 
         val newPrescribedServices = mutableListOf<RegisterServiceEntity>()
+        val editPrescribedServices = mutableListOf<RegisterServiceEntity>()
         val oldRegisterServices =
             registerServiceRepository.findByRegisterIdAndExamIdAndIsDeletedFalseAndIsActiveTrue(registerId, examId)
         if (oldRegisterServices.isNotEmpty()) {
@@ -403,18 +413,22 @@ class RegisterServiceService(
             //TODO: check trạng thái tạo mới/chờ thực hiện
             val addedServiceIds = newServiceIds.toSet() - oldServiceIds.toSet()
 
+
             newPrescribedServices.addAll(
                 prescribedServices.filter { it.serviceId in addedServiceIds }
             )
 
-        } else
+        } else {
             newPrescribedServices.addAll(prescribedServices)
+        }
 
-        if (newPrescribedServices.isEmpty())
+        if (newPrescribedServices.isEmpty()) {
             return registerServiceRepository.findByRegisterIdAndExamIdAndIsDeletedFalseAndIsActiveTrue(
                 registerId,
                 examId
             )
+        }
+
 
         // TAO PHIEU CHI DINH & TACH PHIEU KHI CO DICH VU GUI NGOAI
 
@@ -451,8 +465,8 @@ class RegisterServiceService(
                         //TODO:Khi 2 dịch vụ cùng một nhóm dịch vụ nhưng khác nơi thực hiện thì chuyện gì sẽ xảy ra?
                         deptService = first.deptService
 
-                        deptOrder = first.deptOrder
-                        userOrder = first.userOrder
+                        deptOrder = requestUtils.getDepartmentId()
+                        userOrder = requestUtils.getEmployeeId()
                         status = RegisterOrderStatus.CREATED
                     }
                 }
@@ -486,7 +500,22 @@ class RegisterServiceService(
                 registerOrderId = registerOrder.id
                 registerOrderNumber = registerOrder.registerOrderNumber
                 serviceTypeId = registerOrder.serviceTypeId
+                deptService = registerOrder.deptService
                 orderType = RegisterServiceEntity.OrderType.BY_REGISTER
+
+                userOrder = requestUtils.getEmployeeId()
+                deptOrder = requestUtils.getDepartmentId()
+
+                cost = if (it.isCombo == true) {
+                    (it.price ?: BigDecimal.ZERO)
+                        .multiply(BigDecimal.valueOf((it.quantity ?: 0).toLong()))
+                        .plus(it.additionalFee ?: BigDecimal.ZERO)
+                } else {
+                    (it.comboPrice ?: BigDecimal.ZERO)
+                        .multiply(BigDecimal.valueOf((it.quantity ?: 0).toLong()))
+                        .plus(it.additionalFee ?: BigDecimal.ZERO)
+                }
+
                 this@apply.siteId = siteId
             }
         }

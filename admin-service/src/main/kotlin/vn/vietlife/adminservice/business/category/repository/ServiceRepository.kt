@@ -110,13 +110,21 @@ interface ServiceRepository : ICategoryHasCodeRepository<Service> {
         """
         SELECT new vn.vietlife.adminservice.business.category.dto.response.service.ServicePriceDTO(s.id, s.code, s.name, sg.id, spd.price, spd.typePriceId)
         FROM Service s
+            LEFT JOIN CustomerPriceService cps ON cps.customerType = :registerTypeId AND cps.isDefault = TRUE 
             LEFT JOIN ServiceGroup sg ON sg.id = s.serviceGroupId AND sg.isActive = true AND sg.isDeleted = false
-            LEFT JOIN ServicePriceDetail spd ON s.id = spd.serviceId AND spd.typePriceId = :priceTypeId
+            LEFT JOIN ServicePriceDetail spd ON s.id = spd.serviceId AND spd.siteId = :siteId AND spd.typePriceId = cps.priceType
         WHERE s.isActive = true AND s.isDeleted = false AND s.serviceGroupId = :serviceGroupId
+            AND (unaccent(s.code) ILIKE unaccent(:keyword) OR unaccent(s.name) ILIKE unaccent(:keyword))
         ORDER BY s.orderNum
     """
     )
-    fun findServicePriceByGroup(serviceGroupId: UUID, priceTypeId: UUID, pageable: Pageable): Page<ServicePriceDTO>
+    fun findServicePriceByGroup(
+        serviceGroupId: UUID,
+        keyword: String,
+        registerTypeId: UUID,
+        siteId: UUID,
+        pageable: Pageable
+    ): Page<ServicePriceDTO>
 
     @Query(
         """

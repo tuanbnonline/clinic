@@ -24,5 +24,6 @@ class Service(
     var typeProcedureSurgery: UUID? = null,
     var timeProcess: Int? = null,
     var scope: Scope? = null,
+    var separatePrint: Boolean? = true
 ) : ACategory(), ICategoryCanDelete {
 }

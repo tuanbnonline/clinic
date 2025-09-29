@@ -7,23 +7,24 @@ import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestPart
 import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.multipart.MultipartFile
+import vn.vietlife.outpatientservice.constant.ENDPOINT_PREFIX
 import vn.vietlife.utils.payload.BaseResponse
 import java.util.*
 
 @RestController
-@RequestMapping("/api/v1/lis-test-result/microbiology")
+@RequestMapping("${ENDPOINT_PREFIX}/lis-test-result/microbiology")
 class MicrobiologyServiceTestController(//XN Vi Sinh
     val microbiologyServiceTestService: MicrobiologyServiceTestService
 ) {
 
-    @GetMapping("/{registerOrderNumber}/detail/{serviceId}")
-    fun findDetailTestResultByRegisterOrderNumber(
-        @PathVariable registerOrderNumber: String,
+    @GetMapping("/{resultHeaderId}/detail/{serviceId}")
+    fun findDetailTestResultByResultHeaderId(
+        @PathVariable resultHeaderId: UUID,
         @PathVariable serviceId: UUID,
     ): BaseResponse {
         return BaseResponse(
-            microbiologyServiceTestService.findDetailByRegisterOrderNumber(
-                registerOrderNumber,
+            microbiologyServiceTestService.findDetailByResultHeaderId(
+                resultHeaderId,
                 serviceId
             )
         )
@@ -31,9 +32,9 @@ class MicrobiologyServiceTestController(//XN Vi Sinh
 
 
     //Luu tam
-    @PutMapping("/{registerOrderNumber}/detail/{serviceId}")
+    @PutMapping("/{resultHeaderId}/detail/{serviceId}")
     fun saveTestResult(
-        @PathVariable registerOrderNumber: String,
+        @PathVariable resultHeaderId: UUID,
         @PathVariable serviceId: UUID,
         @RequestPart(required = false) resultHeaderAttachFile: List<MultipartFile>?,
         @RequestPart(required = false) imageAttachFile: List<MultipartFile>?,
@@ -41,7 +42,7 @@ class MicrobiologyServiceTestController(//XN Vi Sinh
     ): BaseResponse {
         return BaseResponse(
             microbiologyServiceTestService.save(
-                registerOrderNumber,
+                resultHeaderId,
                 serviceId, param,
                 resultHeaderAttachFile,
                 imageAttachFile
@@ -50,19 +51,19 @@ class MicrobiologyServiceTestController(//XN Vi Sinh
     }
 
     //Xac nhan ket qua
-    @PutMapping("/{registerOrderNumber}/confirm/{serviceId}")
+    @PutMapping("/{resultHeaderId}/confirm/{serviceId}")
     fun confirmResult(
-        @PathVariable registerOrderNumber: String,
+        @PathVariable resultHeaderId: UUID,
         @PathVariable serviceId: UUID,
     ): BaseResponse {
-        return BaseResponse(microbiologyServiceTestService.confirmResult(registerOrderNumber, serviceId))
+        return BaseResponse(microbiologyServiceTestService.confirmResult(resultHeaderId, serviceId))
     }
 
     //tra ket qua
-    @PutMapping("/{registerOrderNumber}/delivery")
+    @PutMapping("/{resultHeaderId}/delivery")
     fun deliveryResult(
-        @PathVariable registerOrderNumber: String
+        @PathVariable resultHeaderId: UUID,
     ): Any {
-        return BaseResponse(microbiologyServiceTestService.deliveryResult(registerOrderNumber))
+        return BaseResponse(microbiologyServiceTestService.deliveryResult(resultHeaderId))
     }
 }

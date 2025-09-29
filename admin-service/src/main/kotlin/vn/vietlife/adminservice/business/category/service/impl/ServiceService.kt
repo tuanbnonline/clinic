@@ -13,6 +13,8 @@ import vn.vietlife.adminservice.business.category.repository.ServiceGroupReposit
 import vn.vietlife.adminservice.business.category.repository.ServiceRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
 import vn.vietlife.core.constant.FixedCategoryCode
+import vn.vietlife.utils.RequestUtils
+import vn.vietlife.utils.string.StringFormat
 import java.util.*
 import vn.vietlife.adminservice.business.category.entity.Service as ServiceEntity
 
@@ -21,6 +23,7 @@ class ServiceService(
     override val repository: ServiceRepository,
     private val serviceGroupRepository: ServiceGroupRepository,
     objectMapper: ObjectMapper,
+    private val requestUtils: RequestUtils,
     private val modelMapper: ModelMapper
 ) : ACategoryService<ServiceEntity>(repository, objectMapper) {
     override val categoryType: CategoryType
@@ -35,8 +38,14 @@ class ServiceService(
 
     fun getServicesUnit() = repository.findServicesUnit()
 
-    fun findServicePriceByGroup(groupId: UUID, priceTypeId: UUID, pageable: Pageable) =
-        repository.findServicePriceByGroup(groupId, priceTypeId, pageable)
+    fun findServicePriceByGroup(groupId: UUID, keyword: String?, registerTypeId: UUID, pageable: Pageable) =
+        repository.findServicePriceByGroup(
+            groupId,
+            StringFormat.addWildcards(keyword),
+            registerTypeId,
+            requestUtils.getSiteId()!!,
+            pageable
+        )
 
     fun getBySpeciality(speciality: UUID) =
         repository.findBySpeciality(speciality)
