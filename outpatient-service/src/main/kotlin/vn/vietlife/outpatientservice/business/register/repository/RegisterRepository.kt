@@ -167,7 +167,9 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
             SELECT f.fee_type          AS feeType,
                    CASE
                        WHEN fd.register_order_number IS NOT NULL AND fd.register_order_number <> '' THEN
-                               (SELECT s.name FROM system.sys_service s WHERE s.id = fd.fee_item_id)
+                               (SELECT s.name FROM system.sys_service s
+                                    JOIN hms.register_service rs ON s.id = rs.service_id AND s.is_deleted = false AND s.is_active = true
+                                WHERE rs.id = fd.fee_item_id)
                        WHEN fd.is_combo = TRUE THEN (SELECT sc.name FROM system.sys_service_combo sc WHERE sc.id = fd.fee_item_id)
                        END             AS name,
                    CASE
@@ -197,17 +199,24 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
                    fd.fee_total_amount AS totalAmount,
                    fd.fee_discount     AS discountAmount,
                    fd.fee_paid         AS paymentAmount,
-                   fd.fee_status       AS paymentStatus,
+                   CASE
+                       WHEN fd.register_order_number IS NOT NULL AND fd.register_order_number <> '' THEN
+                           (SELECT rs.fee_status
+                            FROM hms.register_service rs
+                            WHERE rs.register_id = r.id
+                            limit 1)
+                       WHEN fd.is_combo = TRUE THEN (SELECT scc.payment_status
+                                                     FROM hms.service_combo_customer scc
+                                                     WHERE scc.id = fd.fee_item_id)
+                       END             AS paymentStatus,
                    f.fee_number        AS feeNumber,
-                   concat(f.fee_date, ' ', f.fee_time) AS paymentTime,
-                   fd.usage_status     AS usageStatus
+                   fd.created_at       AS paymentTime,
+                   '' AS status
             FROM hms.fee_detail fd
                      LEFT JOIN hms.fee f ON f.id = fd.fee_id
-                     LEFT JOIN hms.register r ON r.id = f.register_id
+                     LEFT JOIN hms.register r ON r.id = f.register_id AND r.is_deleted = false AND r.is_active = true
             WHERE r.id = :registerId
-            ORDER BY
-                f.fee_date DESC,
-                f.fee_time DESC 
+            ORDER BY f.fee_time DESC 
     """, nativeQuery = true
     )
     fun getFeeHistories(registerId: UUID): List<FeeHistoryProjection>

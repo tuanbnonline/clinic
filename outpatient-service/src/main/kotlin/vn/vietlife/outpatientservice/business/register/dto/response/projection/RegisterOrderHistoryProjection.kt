@@ -9,12 +9,14 @@ interface RegisterOrderHistoryProjection {
     val registerOrderNumber: String?
     val serviceGroupId: UUID?
     val serviceGroupName: String?
-    val registerOrderCreatedBy: String?
+    val serviceAt: LocalDateTime?
+    val registerOrderCreatedBy: UUID?
+    val registerOrderCreatedByName: String?
     val registerOrderCreatedAt: LocalDateTime?
     val serviceName: String?
     val typePriceId: UUID?
     val typePriceName: String?
-    val isCombo: Boolean?
+    fun getIsCombo(): Boolean?
     val price: BigDecimal?
     val quantity: Int?
     val totalAmount: BigDecimal?

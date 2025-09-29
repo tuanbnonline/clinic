@@ -120,13 +120,13 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
                  left join hms.register_service hrs
                       on hrs.service_id = ssd.service_id and hrs.dept_service = ssd.dept_id and ssd.is_active = true and ssd.is_deleted = false
                  left join system.sys_department sd on ssd.dept_id = sd.id and sd.is_active = true and sd.is_deleted = false
-        where ssd.service_id = :serviceId
+        where ssd.service_id IN (:serviceIds)
         and ssd.site_id = :siteId
         group by ssd.dept_id, sd.id
     """, nativeQuery = true
     )
     fun findAllWaitingPatientService(
-        serviceId: UUID,
+        serviceIds: List<UUID>,
         pendingExecutionStatus: RegisterServiceStatus = RegisterServiceStatus.PENDING_EXECUTION,
         pendingPaymentStatus: RegisterServiceStatus = RegisterServiceStatus.PENDING_PAYMENT,
         cancelledStatus: RegisterServiceStatus = RegisterServiceStatus.CANCELLED,
