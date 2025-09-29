@@ -54,7 +54,9 @@ class StockSupplierService(
     i18n = i18n,
     modelMapper = modelMapper,
     outpatientClient = outpatientClient,
-    stockDocumentRepository = stockDocumentRepository
+    stockDocumentRepository = stockDocumentRepository,
+    requestUtils = requestUtils,
+    jpaUtils = jpaUtils,
 ) {
     private final val stockDocPurposeCode = StockDocPurpose.NMNCC
 
@@ -100,7 +102,7 @@ class StockSupplierService(
 
 
         }
-        super.save(stockDocument)
+        super.create(stockDocument)
         saveAllStockSupplierItems(stockDocument, request)
         return stockDocument
     }
@@ -135,7 +137,7 @@ class StockSupplierService(
             status = request.status
 
         }
-        super.save(stockDocument)
+        super.create(stockDocument)
         saveAllStockSupplierItems(stockDocument, request)
         return stockDocument
     }

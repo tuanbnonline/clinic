@@ -1,7 +1,14 @@
 package vn.vietlife.paraclinicalservice.business.dto.request
 
+import jakarta.validation.constraints.NotNull
+import vn.vietlife.core.constant.StockDocPurpose
+import vn.vietlife.core.constant.pharma.StockDocumentStatus
+import vn.vietlife.core.constant.pharma.StockDocumentType
 import vn.vietlife.paraclinicalservice.business.entity.ClsMaterialsUsed
 import vn.vietlife.paraclinicalservice.business.entity.ClsMaterialsUsedDetail
+import vn.vietlife.utils.feign.dto.request.pharma.StockDocumentFeignRequest
+import vn.vietlife.utils.feign.dto.request.pharma.StockWastageFeignRequest
+import vn.vietlife.utils.feign.dto.request.pharma.StockWastageItemFeignRequest
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.util.*
@@ -21,6 +28,26 @@ data class ClsMaterialUsedRequest(
             storageOutId = this.storageOutId,
         )
     }
+
+    fun toStockDocumentFeignRequest(): StockDocumentFeignRequest {
+        return StockDocumentFeignRequest(
+            date = LocalDate.now(),
+            type = StockDocumentType.X,
+            purposeCode = StockDocPurpose.XTH,
+            storageOutId = this.storageOutId,
+        )
+    }
+
+    fun toStockWastageFeignRequest(): StockWastageFeignRequest {
+        return StockWastageFeignRequest(
+            storageOutId = this.storageOutId,
+            date = LocalDate.now(),
+            pharmaTypeId = null,
+            status = StockDocumentStatus.EXPORTED,
+            note = null,
+            items = items.map { it.toStockWastageItemFeignRequest() },
+        )
+    }
 }
 
 data class ClsMaterialsUsedItems(
@@ -37,6 +64,8 @@ data class ClsMaterialsUsedItems(
     var note: String? = null,
     var docRef: UUID? = null,
     var noFee: Boolean? = null,
+    @field:NotNull
+    var storageStockQuantityId: UUID,
 ) {
     fun toMaterialsUsedDetail(clsMaterialId: UUID? = null): ClsMaterialsUsedDetail {
         return ClsMaterialsUsedDetail(
@@ -54,6 +83,14 @@ data class ClsMaterialsUsedItems(
             note = this.note,
             docRef = this.docRef,
             noFee = this.noFee,
+        )
+    }
+
+    fun toStockWastageItemFeignRequest(): StockWastageItemFeignRequest {
+        return StockWastageItemFeignRequest(
+            docReceiptId = this.docRef!!,
+            batchNumber = this.batchNumber!!,
+            priceCost = this.priceCost?.toDouble() ?: 0.0
         )
     }
 }

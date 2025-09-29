@@ -15,7 +15,11 @@ import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDo
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 import vn.vietlife.pharmaservice.business.pharma.exception.StockDocumentNotFoundException
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentRepository
+import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.feign.OutpatientClient
+import vn.vietlife.utils.jpa.JpaUtils
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 import java.util.*
 
 @Service
@@ -24,7 +28,9 @@ class StockDocumentService(
     protected val stockDocumentRepository: StockDocumentRepository,
     protected val modelMapper: ModelMapper,
     protected val i18n: I18n,
-    protected val outpatientClient: OutpatientClient
+    protected val outpatientClient: OutpatientClient,
+    private val requestUtils: RequestUtils,
+    private val jpaUtils: JpaUtils,
 ) {
 
 
@@ -49,14 +55,20 @@ class StockDocumentService(
     }
 
 
-    fun save(stockDocument: StockDocumentRequestDTO): StockDocument {
+    fun create(stockDocument: StockDocumentRequestDTO): StockDocument {
         val entity = StockDocument().apply {
             modelMapper.map(stockDocument, this)
+            if (stockDocument.purposeId == null && stockDocument.purposeCode != null) {
+                purposeId = getPurposeIdByCode(stockDocument.purposeCode!!)
+            }
+            if (stockDocument.code == null && stockDocument.purposeCode != null) {
+                code = generateCodeByPurpose(stockDocument.purposeCode!!)
+            }
         }
         return stockDocumentRepository.save(entity)
     }
 
-    fun save(stockDocumentEntity: StockDocument): StockDocument {
+    fun create(stockDocumentEntity: StockDocument): StockDocument {
         return stockDocumentRepository.save(stockDocumentEntity)
     }
 
@@ -105,5 +117,17 @@ class StockDocumentService(
         val codes = purposes.map { it.code }
         val purposeGroupCode = CategoryGroupCode.STOCK_DOC_PURPOSE.code
         return stockDocumentRepository.getPurposeOptionsByCodes(codes, purposeGroupCode)
+    }
+
+    fun generateCodeByPurpose(purposeCode: StockDocPurpose): String {
+        val now = LocalDate.now()
+        val siteCode = (requestUtils.getSiteCode()!!)
+        val fixCode = purposeCode.generateFixCode ?: throw RuntimeException("fix code not found")
+        val dateCode = now.format(DateTimeFormatter.ofPattern("yyMMdd"))
+        val current = jpaUtils.getCurrentSeqByTableName("stock_document_${purposeCode.name.lowercase()}").toString()
+            .padStart(3, '0')
+        return "$fixCode.$siteCode.$dateCode.$current".also {
+            jpaUtils.increaseSeqByTableName("stock_document_${purposeCode.name.lowercase()}")
+        }
     }
 }

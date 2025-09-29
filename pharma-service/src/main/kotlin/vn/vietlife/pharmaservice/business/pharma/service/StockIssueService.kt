@@ -20,7 +20,9 @@ import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentDetail
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentDetailRepository
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentRepository
+import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.feign.OutpatientClient
+import vn.vietlife.utils.jpa.JpaUtils
 import java.time.LocalDate
 import java.util.*
 import kotlin.random.Random
@@ -37,12 +39,16 @@ class StockIssueService(
     private val storageStockBookingService: StorageStockBookingService,
     modelMapper: ModelMapper,
     outpatientClient: OutpatientClient,
-    private val stockQuantityService: StorageStockQuantityService
+    private val stockQuantityService: StorageStockQuantityService,
+    requestUtils: RequestUtils,
+    jpaUtils: JpaUtils,
 ) : StockDocumentService(
     i18n = i18n,
     modelMapper = modelMapper,
     outpatientClient = outpatientClient,
-    stockDocumentRepository = stockDocumentRepository
+    stockDocumentRepository = stockDocumentRepository,
+    requestUtils = requestUtils,
+    jpaUtils = jpaUtils,
 ) {
     fun searchStockIssue(search: SearchStockIssueRequest, pageable: Pageable): Page<StockDocumentProjection> {
         val purposeIds =
@@ -62,7 +68,7 @@ class StockIssueService(
             date = request.date ?: LocalDate.now()
             type = StockDocumentType.PL
         }
-        super.save(stockDocument)
+        super.create(stockDocument)
         saveAllStockIssueItems(stockDocument.id!!, request)
         return stockDocument
     }
@@ -76,7 +82,7 @@ class StockIssueService(
             pharmaTypeId = request.pharmaTypeId
             note = request.note
         }
-        super.save(stockDocument)
+        super.create(stockDocument)
         saveAllStockIssueItems(id, request)
         return stockDocument
     }

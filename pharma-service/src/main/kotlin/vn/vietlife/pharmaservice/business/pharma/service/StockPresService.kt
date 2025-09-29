@@ -76,7 +76,9 @@ class StockPresService(
     i18n = i18n,
     modelMapper = modelMapper,
     stockDocumentRepository = stockDocumentRepository,
-    outpatientClient = outPatientClient
+    outpatientClient = outPatientClient,
+    jpaUtils = jpaUtils,
+    requestUtils = requestUtils,
 ) {
     private final val stockDocPurposeCode = StockDocPurpose.XBLNT
 
@@ -141,7 +143,7 @@ class StockPresService(
         )
         val patientRs = outPatientClient.createPatient(patient).data!!
         //Luu stock document
-        return stockDocumentService.save(
+        return stockDocumentService.create(
             modelMapper.map(model, StockDocument::class.java).apply {
                 this.customerId = patientRs.id
                 code = "TEMP_" + generateRandomString(5)
@@ -461,7 +463,7 @@ class StockPresService(
             isReceived = true
         }
         //Luu stock document
-        return stockDocumentService.save(stockDocument)
+        return stockDocumentService.create(stockDocument)
     }
 
     fun getDetailById(id: UUID): StockPresDetailResponse {
