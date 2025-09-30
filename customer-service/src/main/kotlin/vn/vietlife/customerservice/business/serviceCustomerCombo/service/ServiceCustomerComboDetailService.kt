@@ -1,10 +1,10 @@
 package vn.vietlife.customerservice.business.serviceCustomerCombo.service
 
-import jakarta.transaction.Transactional
 import org.slf4j.LoggerFactory
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.request.ComboServiceCustomerUpdateUsageCount
 import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.projection.ServiceCustomerComboDetailProjection
 import vn.vietlife.customerservice.business.serviceCustomerCombo.entity.ServiceComboCustomerDetail

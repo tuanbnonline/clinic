@@ -1,10 +1,10 @@
 package vn.vietlife.customerservice.business.promotion.service
 
-import jakarta.transaction.Transactional
 import org.modelmapper.ModelMapper
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.customerservice.business.promotion.dto.projection.MembershipSerialProjection
 import vn.vietlife.customerservice.business.promotion.dto.request.AssignCustomerSerialRequest
 import vn.vietlife.customerservice.business.promotion.dto.request.MembershipCardSerialRequest

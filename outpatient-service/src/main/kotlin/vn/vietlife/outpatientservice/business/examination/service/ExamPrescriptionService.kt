@@ -1,7 +1,7 @@
 package vn.vietlife.outpatientservice.business.examination.service
 
-import jakarta.transaction.Transactional
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamPrescriptionResponse
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamPrescriptionsDetailResponse
 import vn.vietlife.outpatientservice.business.examination.repository.ExamPrescriptionDetailRepository

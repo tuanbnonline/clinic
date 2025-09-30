@@ -1,8 +1,8 @@
 package vn.vietlife.paraclinicalservice.business.service
 
-import jakarta.transaction.Transactional
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.constant.file.ObjectType
 import vn.vietlife.paraclinicalservice.business.dto.request.SurgeryReportRequest
 import vn.vietlife.paraclinicalservice.business.dto.response.SurgeryReportResponseWithFiles

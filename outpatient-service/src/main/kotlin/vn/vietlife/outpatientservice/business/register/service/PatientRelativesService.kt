@@ -1,8 +1,8 @@
 package vn.vietlife.outpatientservice.business.register.service
 
-import jakarta.transaction.Transactional
 import org.modelmapper.ModelMapper
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.RelativeInformation
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.PatientRelativeProjection

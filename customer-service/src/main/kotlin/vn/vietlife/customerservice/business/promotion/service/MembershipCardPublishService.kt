@@ -1,7 +1,7 @@
 package vn.vietlife.customerservice.business.promotion.service
 
-import jakarta.transaction.Transactional
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.customerservice.business.promotion.dto.request.MembershipCardPublishRequest
 import vn.vietlife.customerservice.business.promotion.dto.response.MembershipCardPublishProjection
 import vn.vietlife.customerservice.business.promotion.entity.MembershipCard
