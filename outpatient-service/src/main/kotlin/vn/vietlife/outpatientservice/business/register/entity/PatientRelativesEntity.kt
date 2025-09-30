@@ -1,10 +1,6 @@
 package vn.vietlife.outpatientservice.business.register.entity
 
-import jakarta.persistence.Entity
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
+import jakarta.persistence.*
 import vn.vietlife.utils.audit.BaseEntity
 import vn.vietlife.utils.exception.ErrorCode
 import java.time.LocalDate
@@ -31,6 +27,4 @@ class PatientRelativesEntity(
     var workPlaceAddress: String? = null,
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,
-) : BaseEntity() {
-
-}
+) : BaseEntity()

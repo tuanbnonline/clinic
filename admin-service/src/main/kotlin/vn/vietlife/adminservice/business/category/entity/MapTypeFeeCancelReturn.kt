@@ -14,8 +14,7 @@ class MapTypePaymentCancelReturn(
     var feeType: FeeType? = null,
     var typeCancel: String? = null,
     var typeReturn: String? = null,
-) {
-}
+)
 
 enum class FeeType {
     T,     // Thu phí chỉ định

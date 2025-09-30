@@ -14,5 +14,4 @@ data class Protocol(
     var shortName: String? = null,
     var specialtyId: UUID? = null,
     var scope: Scope? = null,
-) : ACategory(), ICategoryCanDelete {
-}
+) : ACategory(), ICategoryCanDelete

@@ -14,5 +14,4 @@ data class FeeReturnSearchModel(
     val typeReturn: UUID? = null,
     val requestType: UUID? = null,
     val siteId: UUID? = null,
-) {
-}
+)

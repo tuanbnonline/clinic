@@ -10,5 +10,4 @@ data class UserRolePermissionId(
     val userId: UUID? = null,
     val roleId: UUID? = null,
     val permissionId: UUID? = null,
-) : Serializable {
-}
+) : Serializable

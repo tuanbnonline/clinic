@@ -3,7 +3,7 @@ package vn.vietlife.outpatientservice.business.event
 import java.util.*
 
 //EVENT XN
-class LisPrescribedService() : ClsPrescribedService()
+class LisPrescribedService : ClsPrescribedService()
 class LisPrescribedServiceEvent(
     val prescribedServices: List<ClsPrescribedService>
 )

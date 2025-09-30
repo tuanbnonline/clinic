@@ -14,12 +14,4 @@ class CellDyn3200InstrumentText(
 )
 
 
-class CellDyn3200HostText(
-//    var specimenId: String? = null,
-//    specimenNam
-//    var specimenType: String? = null,
-//    var patientId: String? = null,
-//
-//    var specimenSex: String? = null,
-//    var specimenDOB: String? = null
-)
+class CellDyn3200HostText

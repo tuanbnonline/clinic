@@ -13,5 +13,4 @@ data class ServiceTemplate(
     var protocolId: UUID? = null,
     var private: Boolean? = null,
     var owner: UUID? = null,
-) : ACategory(), ICategoryCanDelete {
-}
+) : ACategory(), ICategoryCanDelete

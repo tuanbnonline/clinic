@@ -10,5 +10,4 @@ import java.util.*
 )
 class GroupCategory(
     var parentId: UUID? = null,
-) : ACategory(), ICategoryCanDelete {
-}
+) : ACategory(), ICategoryCanDelete

@@ -13,5 +13,4 @@ data class ProtocolSurvey(
     var surveyId: UUID? = null,
     var protocolConfigId: UUID? = null,
     var surveyQuestionId: UUID? = null,
-) : ACategoryWithoutCodeName(), ICategoryCanDelete {
-}
+) : ACategoryWithoutCodeName(), ICategoryCanDelete

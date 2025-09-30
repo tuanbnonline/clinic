@@ -18,5 +18,4 @@ data class TransactionHistorySearchModel(
     val employee: String? = null,
     val transactionFromDate: LocalDate? = null,
     val transactionToDate: LocalDate? = null,
-) {
-}
+)

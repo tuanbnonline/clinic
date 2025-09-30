@@ -1,10 +1,6 @@
 package vn.vietlife.outpatientservice.business.examination.entity
 
-import jakarta.persistence.Entity
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
+import jakarta.persistence.*
 import vn.vietlife.outpatientservice.business.register.constants.ExaminationDocType
 import vn.vietlife.outpatientservice.business.register.constants.ExaminationStatus
 import vn.vietlife.utils.audit.BaseEntity
@@ -34,5 +30,4 @@ data class ExamEntity(
     var hasSurvey: Boolean? = false,
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,
-) : BaseEntity() {
-}
+) : BaseEntity()

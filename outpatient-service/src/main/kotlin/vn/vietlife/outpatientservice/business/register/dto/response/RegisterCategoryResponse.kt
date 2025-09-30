@@ -9,6 +9,5 @@ data class RegisterCategoryResponse(
     var id: UUID? = null,
     var code: String? = null,
     var patientId: UUID? = null,
-) {
-}
+)
 

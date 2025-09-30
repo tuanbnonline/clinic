@@ -38,5 +38,4 @@ data class RegisterServiceRequestDTO(
     var description: String? = null,
     var discountRef: UUID? = null,
     var discountRefNo: String? = null,
-) {
-}
+)

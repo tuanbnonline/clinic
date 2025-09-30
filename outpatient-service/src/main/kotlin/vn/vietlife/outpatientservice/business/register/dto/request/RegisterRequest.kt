@@ -35,8 +35,7 @@ data class RegisterRequest(
 
     var appointmentId: UUID? = null,
     var deptId: UUID? = null,
-) : Serializable {
-}
+) : Serializable
 
 data class AdministrativeInformation(
     var id: UUID? = null,

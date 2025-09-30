@@ -1,6 +1,6 @@
 package vn.vietlife.business.system.service_lab_analyzer
 
-import java.util.UUID
+import java.util.*
 
 open class ServiceLabAnalyzerRequest {
     var id: UUID? = null
@@ -20,4 +20,4 @@ open class ServiceLabAnalyzerRequest {
     var labTestCode: String? = null
 }
 
-class ServiceLabAnalyzerResponse : ServiceLabAnalyzerRequest() {}
+class ServiceLabAnalyzerResponse : ServiceLabAnalyzerRequest()

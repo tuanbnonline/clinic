@@ -251,7 +251,7 @@ class FeeService(
                 saveFeeMethod(hmsFee, paymentMethodId)
             }
 
-            return hmsFee;
+            return hmsFee
         } catch (e: Exception) {
             logger.error("Lỗi khi tạo phiếu thanh toán theo hình thức dịch vụ: ", e)
             throw e
@@ -446,7 +446,7 @@ class FeeService(
                 customerClient.updateServiceComboCustomer(serviceComboCustomerId)
             }
 
-            return hmsFee;
+            return hmsFee
         } catch (e: Exception) {
             logger.error("Lỗi khi tạo phiếu thanh toán theo gói: ", e)
             throw e
@@ -606,7 +606,7 @@ class FeeService(
             "general.sitePhone" to (paymentGeneralData.sitePhone ?: ""),
             "general.siteEmail" to (paymentGeneralData.siteEmail ?: ""),
             "general.feePaymentTotal" to (paymentGeneralData.feePaymentTotal?.toString() ?: ""),
-            "general.feePaymentTotalDoc" to (numberToVietnameseCurrency(paymentGeneralData.feePaymentTotal) ?: ""),
+            "general.feePaymentTotalDoc" to numberToVietnameseCurrency(paymentGeneralData.feePaymentTotal),
             "general.feeDate" to (paymentGeneralData.feeDate.format(dateFormatter) ?: ""),
             "general.patientPay" to (paymentGeneralData.patientPay?.toString() ?: ""),
             "general.patientLeftover" to (paymentGeneralData.patientLeftover?.toString() ?: "")

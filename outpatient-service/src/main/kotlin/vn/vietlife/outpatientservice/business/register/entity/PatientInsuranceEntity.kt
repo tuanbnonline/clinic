@@ -21,5 +21,4 @@ class PatientInsuranceEntity(
     var coverageLimit: Double? = null,
     var accepted: Boolean? = false,
     var locked: Boolean? = false,
-) : BaseEntity() {
-}
+) : BaseEntity()

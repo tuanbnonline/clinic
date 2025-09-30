@@ -1,19 +1,15 @@
 package vn.vietlife.outpatientservice.business.lis.entity.prenatal_screening
 
-import jakarta.persistence.Entity
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
+import jakarta.persistence.*
 import org.hibernate.annotations.SQLRestriction
 import vn.vietlife.utils.audit.SoftDeletableEntity
-import java.util.UUID
+import java.util.*
 
 @Entity
 //@Immutable
 @Table(name = "risk_test_result")
 @SQLRestriction("is_deleted = FALSE AND is_active = TRUE")
-class RiskTestResult() : SoftDeletableEntity() {
+class RiskTestResult : SoftDeletableEntity() {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     var id: UUID? = null

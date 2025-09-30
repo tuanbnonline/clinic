@@ -1,10 +1,6 @@
 package vn.vietlife.adminservice.business.auth.entity
 
-import jakarta.persistence.Entity
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
+import jakarta.persistence.*
 import java.util.*
 
 @Entity
@@ -16,5 +12,4 @@ data class RoleMenuAction(
     val roleId: UUID,
     val menuId: UUID,
     val action: String,
-) {
-}
+)

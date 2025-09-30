@@ -15,8 +15,8 @@ import vn.vietlife.business.lis.entity.TestResult
 import vn.vietlife.business.lis.test_result.au400.AU400
 import vn.vietlife.business.lis.test_result.celldyn3200.CellDyn3200
 import vn.vietlife.business.lis.test_result.clinitek_status.ClinitekStatus
-import vn.vietlife.business.system.ref_range.ServiceParameterRequest
 import vn.vietlife.business.system.ref_range.RefRangeServiceParameterRequest
+import vn.vietlife.business.system.ref_range.ServiceParameterRequest
 import vn.vietlife.business.system.ref_range.ServiceRefRangeService
 import vn.vietlife.business.system.service_lab_analyzer.ServiceLabAnalyzerRepository
 import vn.vietlife.utils.exception.NotFoundException
@@ -74,7 +74,7 @@ class TestResultService(
 
         if (optional.isEmpty)
             return
-        val patientDTO = optional.get();
+        val patientDTO = optional.get()
 
         val age = now.year - patientDTO.yearOfBirth!!
         val sex = patientDTO.gender

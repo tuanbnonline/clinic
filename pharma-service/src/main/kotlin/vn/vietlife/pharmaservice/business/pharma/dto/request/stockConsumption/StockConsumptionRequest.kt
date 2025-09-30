@@ -52,6 +52,4 @@ data class StockConsumptionItemRequest(
     val docReceiptId: UUID,
     val priceSell: BigDecimal? = null,
 
-    ) {
-
-}
+    )

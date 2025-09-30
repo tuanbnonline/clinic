@@ -12,5 +12,4 @@ data class RegisterServiceCoordinationRequest(
     var serviceTypeId: UUID? = null,
     @JsonIgnore
     var status: RegisterServiceStatus = RegisterServiceStatus.PENDING_EXECUTION,
-) {
-}
+)

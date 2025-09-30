@@ -41,8 +41,7 @@ data class RegisterServiceFeignResponse(
     var feeStatus: FeeStatus? = null,
     var status: RegisterServiceStatus? = null,
     var isActive: Boolean = true,
-) {
-}
+)
 
 enum class OrderType {
     BY_REGISTER,

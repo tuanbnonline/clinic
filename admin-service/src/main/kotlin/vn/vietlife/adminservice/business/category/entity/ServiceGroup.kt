@@ -9,5 +9,4 @@ import java.util.*
 class ServiceGroup(
     var typeId: UUID? = null,
     var parentId: UUID? = null,
-) : ACategory(), ICategoryCanDelete {
-}
+) : ACategory(), ICategoryCanDelete

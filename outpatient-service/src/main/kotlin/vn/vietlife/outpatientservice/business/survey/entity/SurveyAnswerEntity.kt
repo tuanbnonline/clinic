@@ -10,5 +10,4 @@ class SurveyAnswerEntity(
     var questionId: UUID? = null,
     var optionId: UUID? = null,
     var customText: String? = null,
-) : BaseEntity() {
-}
+) : BaseEntity()

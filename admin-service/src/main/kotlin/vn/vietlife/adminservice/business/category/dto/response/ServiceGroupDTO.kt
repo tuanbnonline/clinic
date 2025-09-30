@@ -29,7 +29,5 @@ data class ServiceGroupDTO(
         typeId = sg.typeId,
         typeCode = c?.code,
         typeName = c?.name,
-    ) {
-
-    }
+    )
 }

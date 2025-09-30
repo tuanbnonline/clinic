@@ -13,19 +13,16 @@ data class ExamNursingResponse(
     var level: UUID? = null,
     var note: String? = null,
     var status: ExamNursingStatus? = null,
-    var detail: List<ExamNursingDetailResponse> = ArrayList()
-) {
-}
+    var detail: List<ExamNursingDetailResponse> = ArrayList(),
+)
 
 data class ExamNursingDetailResponse(
     var date: LocalDateTime? = null,
     var nursingId: UUID? = null,
     var note: String? = null,
     var result: String? = null,
-    var prescription: List<ExamNursingPrescriptionResponse> = ArrayList()
-) {
-
-}
+    var prescription: List<ExamNursingPrescriptionResponse> = ArrayList(),
+)
 
 data class ExamNursingPrescriptionResponse(
     var pharmaType: UUID? = null,
@@ -41,10 +38,8 @@ data class ExamNursingPrescriptionResponse(
     var expireDate: LocalDate? = null,
     var priceType: UUID? = null,
     var price: Double? = null,
-    var total: Double? = null
-) {
-
-}
+    var total: Double? = null,
+)
 
 interface ExamNursingPrescriptionProjection {
     fun getPharmaType(): UUID?

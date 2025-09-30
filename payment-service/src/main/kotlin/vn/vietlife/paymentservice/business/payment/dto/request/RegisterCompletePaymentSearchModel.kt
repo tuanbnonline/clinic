@@ -17,5 +17,4 @@ data class RegisterCompletePaymentSearchModel(
     val feeEmp: UUID?,
     val medicalStatus: String?,
     val treatmentDirection: String?,
-) {
-}
+)

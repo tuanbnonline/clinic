@@ -140,7 +140,7 @@ class FeeDiscountService(
 
             }
 
-            return 1;
+            return 1
         } catch (e: Exception) {
             logger.error("Lỗi khi tạo phiếu miễn giảm theo hình thức tỷ lệ: ", e)
             throw e

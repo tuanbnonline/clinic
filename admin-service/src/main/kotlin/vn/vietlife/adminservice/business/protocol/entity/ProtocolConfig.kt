@@ -13,6 +13,5 @@ data class ProtocolConfig(
     var groupInfo: UUID? = null,
     var parentId: UUID? = null,
     var type: Int? = null,
-    var required: Boolean? = null
-) : ACategory(), ICategoryCanDelete {
-}
+    var required: Boolean? = null,
+) : ACategory(), ICategoryCanDelete

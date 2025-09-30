@@ -5,6 +5,5 @@ import vn.vietlife.paymentservice.business.payment.dto.request.RegisterServiceRe
 
 data class DiscountRequest(
     val discountDTO: FeeDiscountRequestDTO?,
-    val lstServiceDTO: List<RegisterServiceRequestDTO>?
-) {
-}
+    val lstServiceDTO: List<RegisterServiceRequestDTO>?,
+)

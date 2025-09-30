@@ -39,5 +39,4 @@ class SurgeryReport(
     var status: SurgeryReportStatus? = null,
     var signedAt: LocalDateTime? = null,
     var signedBy: UUID? = null,
-) : BaseEntity() {
-}
+) : BaseEntity()

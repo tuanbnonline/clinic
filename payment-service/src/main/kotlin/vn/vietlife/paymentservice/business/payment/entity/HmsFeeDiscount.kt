@@ -22,6 +22,5 @@ class HmsFeeDiscount(
     var discountTotal: BigDecimal? = null,
     var description: String? = null,
     var employeeId: UUID? = null,
-    var feeDiscountTime: LocalDateTime? = null
-) : HmsFee() {
-}
+    var feeDiscountTime: LocalDateTime? = null,
+) : HmsFee()

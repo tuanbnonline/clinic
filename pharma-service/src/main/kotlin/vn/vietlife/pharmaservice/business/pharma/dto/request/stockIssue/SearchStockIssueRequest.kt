@@ -14,5 +14,4 @@ data class SearchStockIssueRequest(
     var purposeId: UUID? = null,
     var status: StockDocumentStatus? = null,
 
-    ) {
-}
+    )

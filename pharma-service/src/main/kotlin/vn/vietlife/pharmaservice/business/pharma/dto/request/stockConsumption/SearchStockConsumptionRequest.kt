@@ -13,5 +13,4 @@ data class SearchStockConsumptionRequest(
     var status: StockDocumentStatus? = null,
     @JsonIgnore
     var purposeId: UUID? = null,
-) {
-}
+)

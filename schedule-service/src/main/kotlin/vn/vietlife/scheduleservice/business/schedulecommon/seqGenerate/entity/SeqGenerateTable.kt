@@ -11,5 +11,4 @@ class SeqGenerateTable(
     var id: UUID? = null,
     var tableName: String? = null,
     var currentSeq: Int = 0,
-) {
-}
+)

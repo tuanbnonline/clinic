@@ -18,5 +18,4 @@ class PharmaPriceHistory(
     var price: BigDecimal? = null,
     var siteId: UUID? = null,
     var version: Long? = null,
-) : BaseEntity() {
-}
+) : BaseEntity()

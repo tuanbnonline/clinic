@@ -18,9 +18,8 @@ class HmsFeeCashOther(
     var employee: UUID? = null,
     var date: LocalDate? = null,
     var feeMethod: UUID? = null,
-    var note: String? = null
-) : HmsFee() {
-}
+    var note: String? = null,
+) : HmsFee()
 
 enum class Type {
     PATIENT,         // Thu từ bệnh nhân

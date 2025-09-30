@@ -19,9 +19,7 @@ class MicrobiologyServiceTestRequest(
     var microObservation: MicroObservation? = null,
     var cultivation: Cultivation? = null,
     var antibiogram: Antibiogram? = null,
-) {
-
-}
+)
 
 //Soi tuoi|Nhuom
 class MicroObservation(

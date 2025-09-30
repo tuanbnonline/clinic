@@ -1,10 +1,6 @@
 package vn.vietlife.adminservice.business.category.entity
 
-import jakarta.persistence.Entity
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
+import jakarta.persistence.*
 import vn.vietlife.utils.audit.BaseEntity
 import java.util.*
 
@@ -22,5 +18,4 @@ class ServiceDept(
     var deptId: UUID? = null,
     override var isDeleted: Boolean? = false,
     var isActive: Boolean? = true,
-) : BaseEntity(), ICategoryCanDelete {
-}
+) : BaseEntity(), ICategoryCanDelete

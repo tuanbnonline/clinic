@@ -11,5 +11,4 @@ data class SearchStockClearanceRequest(
     var toDate: LocalDate? = null,
     var status: StockDocumentStatus? = null,
     var purposeId: UUID? = null,
-) {
-}
+)

@@ -19,16 +19,16 @@ class PaymentWaitingService(
 ) {
     fun search(search: PaymentWaitingRequestDTO?, pageable: Pageable): Page<PaymentWaitingResponse> {
         if (StringUtils.isBlank(search?.customerCode)) {
-            search?.customerCode = null;
+            search?.customerCode = null
         }
         if (StringUtils.isBlank(search?.registerCode)) {
-            search?.registerCode = null;
+            search?.registerCode = null
         }
         if (StringUtils.isBlank(search?.customerName)) {
-            search?.customerName = null;
+            search?.customerName = null
         }
         if (StringUtils.isBlank(search?.revenueType)) {
-            search?.revenueType = null;
+            search?.revenueType = null
         }
         val siteId = requestUtils.getSiteId()
         return paymentWaitingRepo.search(search, siteId, pageable)

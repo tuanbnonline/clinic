@@ -2,11 +2,6 @@ package vn.vietlife.pharmaservice.business.pharma.entity
 
 import jakarta.persistence.*
 import vn.vietlife.core.constant.Scope
-import jakarta.persistence.Entity
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
 import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import vn.vietlife.utils.audit.BaseEntity
 import java.math.BigDecimal
@@ -62,4 +57,4 @@ class StockDocumentPatient(
     var description: String? = null,
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,
-) : BaseEntity() {}
+) : BaseEntity()

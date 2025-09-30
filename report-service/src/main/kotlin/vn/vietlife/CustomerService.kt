@@ -16,7 +16,7 @@ class CustomerService(
     val jooqService: JooqService
 ) {
     fun getCfg(): String {
-        return ClassPathResource("customer.cfg.json").file.readText();
+        return ClassPathResource("customer.cfg.json").file.readText()
     }
 
     fun validateByCondition(conditions: MutableMap<String, ConditionQuery>) {
