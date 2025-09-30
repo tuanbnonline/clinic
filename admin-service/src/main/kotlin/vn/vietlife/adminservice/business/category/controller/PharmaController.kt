@@ -25,8 +25,8 @@ class PharmaController(
     }
 
     @GetMapping("/pharma-code")
-    fun getCodePharma(@RequestParam name: String): BaseResponse {
-        return BaseResponse(pharmaService.getPharmaCode(name))
+    fun getCodePharma(): BaseResponse {
+        return BaseResponse(pharmaService.generateCode())
     }
 
     @GetMapping("/{id}")

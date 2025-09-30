@@ -74,8 +74,24 @@ class JpaUtils(
                 .trimIndent()
         val query = entityManager.createNativeQuery(sql)
         query.setParameter("tableName", tableName)
-        val result = query.resultList.firstOrNull() ?: return null
-        return (result as Int).toLong()
+        val result = query.resultList.firstOrNull()
+        return if (result == null) {
+            // Nếu chưa có bản ghi thì insert mới với seq = 1
+            val uuid = UUID.randomUUID()
+            entityManager.createNativeQuery(
+                """
+            insert into hms.seq_generate_table (id, table_name, current_seq)
+            values (:uuid,:tableName, 1)
+            """
+            ).apply {
+                setParameter("tableName", tableName)
+                setParameter("uuid", uuid)
+            }.executeUpdate()
+
+            1L
+        } else {
+            (result as Number).toLong()
+        }
     }
 
     fun increaseSeqByTableName(tableName: String, increment: Long = 1L): Int {
