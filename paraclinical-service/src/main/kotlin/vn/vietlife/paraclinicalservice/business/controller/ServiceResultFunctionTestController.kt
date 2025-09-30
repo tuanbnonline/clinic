@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.paraclinicalservice.business.dto.request.ServiceResultFunctionalTestRequest
 import vn.vietlife.paraclinicalservice.business.service.ServiceResultFunctionTestService
 import vn.vietlife.utils.payload.BaseResponse
+import java.util.*
 
 @RestController
 @RequestMapping("/api/v1/service-result-function-test")
@@ -22,5 +23,12 @@ class ServiceResultFunctionTestController(
         pageable: Pageable,
     ) = BaseResponse(
         serviceResultFunctionTestService.getAllCompleted(serviceTypeCode, request, pageable)
+    )
+
+    @GetMapping("/{serviceResultFunctionTestId}/details")
+    fun getDetail(
+        @PathVariable serviceResultFunctionTestId: UUID?
+    ) = BaseResponse(
+        serviceResultFunctionTestService.getDetail(serviceResultFunctionTestId)
     )
 }

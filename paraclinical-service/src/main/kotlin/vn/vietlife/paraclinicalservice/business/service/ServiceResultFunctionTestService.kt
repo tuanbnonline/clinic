@@ -10,6 +10,7 @@ import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.core.constant.file.ObjectType
 import vn.vietlife.paraclinicalservice.business.dto.ServiceResultRequest
 import vn.vietlife.paraclinicalservice.business.dto.request.ServiceResultFunctionalTestRequest
+import vn.vietlife.paraclinicalservice.business.dto.response.ServiceResultFunctionalTestDetail
 import vn.vietlife.paraclinicalservice.business.dto.response.ServiceResultFunctionalTestResponse
 import vn.vietlife.paraclinicalservice.business.entity.ServiceResultFunctionTest
 import vn.vietlife.paraclinicalservice.business.repository.ServiceResultFunctionTestRepository
@@ -74,5 +75,9 @@ class ServiceResultFunctionTestService(
             logger.error("Error create: function-test", e)
             throw e
         }
+    }
+
+    fun getDetail(serviceResultFunctionTestId: UUID?): ServiceResultFunctionalTestDetail {
+        return serviceResultFunctionTestRepository.getDetail(serviceResultFunctionTestId)
     }
 }
