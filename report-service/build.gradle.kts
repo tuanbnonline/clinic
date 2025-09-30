@@ -27,6 +27,8 @@ java {
 repositories {
     mavenCentral()
     gradlePluginPortal()
+    maven { url = uri("https://jaspersoft.jfrog.io/artifactory/third-party-ce-artifacts/") }
+    maven { url = uri("https://jaspersoft.jfrog.io/artifactory/third-party-ce-releases/") }
 }
 
 dependencies {
@@ -39,13 +41,18 @@ dependencies {
     implementation("com.fasterxml.jackson.datatype:jackson-datatype-jsr310")
     implementation("com.fasterxml.jackson.module:jackson-module-kotlin")
     implementation("org.jetbrains.kotlin:kotlin-reflect")
+    implementation("org.springframework.cloud:spring-cloud-starter-netflix-eureka-client")
 
     implementation("org.apache.poi:poi-ooxml:5.4.1")
 //    implementation("org.springframework.cloud:spring-cloud-starter-netflix-eureka-client")
 //    implementation("org.springframework.cloud:spring-cloud-starter-openfeign")
 
-//    implementation(project(":libraries:utils"))
-//    implementation(project(":libraries:core"))
+    implementation("net.sf.jasperreports:jasperreports:6.21.0")
+    implementation("com.github.librepdf:openpdf:1.3.32")
+    implementation("net.sf.jasperreports:jasperreports-fonts:6.21.0")
+
+    implementation(project(":libraries:utils"))
+    implementation(project(":libraries:core"))
 
     implementation("com.fasterxml.jackson.datatype:jackson-datatype-hibernate6:2.19.2")
     implementation("org.springframework.boot:spring-boot-starter-jooq:3.5.4")
@@ -57,6 +64,11 @@ dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 
     jooqCodegen("org.postgresql:postgresql:42.7.7")
+
+    configurations.all {
+        exclude(group = "com.lowagie", module = "itext")
+    }
+
 }
 
 jooq {

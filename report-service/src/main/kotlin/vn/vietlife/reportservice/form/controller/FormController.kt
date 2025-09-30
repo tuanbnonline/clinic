@@ -1,0 +1,19 @@
+package vn.vietlife.reportservice.form.controller
+
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RestController
+import vn.vietlife.reportservice.form.payload.toPdfResponse
+import vn.vietlife.reportservice.form.service.PharmaReportService
+
+@RestController
+@RequestMapping("/api/v1/print")
+class FormController(
+    private val pharmaReportService: PharmaReportService
+) {
+    @PostMapping("prescription/{prescriptionCode}")
+    fun exportPdf(@PathVariable prescriptionCode: String) =
+        pharmaReportService.exportJasperPdf().toPdfResponse("Đơn thuốc $prescriptionCode")
+
+}

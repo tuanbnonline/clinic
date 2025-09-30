@@ -1,0 +1,359 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- JasperReports template: Phiếu chỉ định xét nghiệm | A4 Portrait | Group by Category | BYT style -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
+              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
+              name="phieu_chi_dinh_xet_nghiem"
+              pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20"
+              bottomMargin="20"
+              whenNoDataType="AllSectionsNoDetail" uuid="93550541-e25a-4ea9-931e-e1a733e7f97d">
+
+    <!-- ===== Styles (BYT-like) ===== -->
+    <style name="base" fontName="DejaVu Sans" pdfFontName="fonts/DejaVuSans.ttf" pdfEncoding="Identity-H"
+           isPdfEmbedded="true" fontSize="10"/>
+    <style name="title" style="base" fontSize="14" isBold="true"/>
+    <style name="bold" style="base" isBold="true"/>
+    <style name="small" style="base" fontSize="9"/>
+    <style name="th" style="base" isBold="true"/>
+    <style name="cell" mode="Opaque" backcolor="#FFFFFF" style="base">
+        <box>
+            <pen lineWidth="0.5"/>
+        </box>
+        <paragraph lineSpacing="Single"/>
+    </style>
+
+    <!-- ===== Parameters ===== -->
+    <parameter name="P_HOSPITAL_NAME"/>
+    <parameter name="P_DEPARTMENT"/>
+    <parameter name="P_ADDRESS"/>
+    <parameter name="P_LOGO" class="java.awt.Image" isForPrompting="false"/>
+
+    <parameter name="P_PATIENT_NAME"/>
+    <parameter name="P_GENDER"/>
+    <parameter name="P_BIRTH_YEAR"/>
+    <parameter name="P_AGE"/>
+    <parameter name="P_PATIENT_ADDRESS"/>
+    <parameter name="P_PATIENT_CODE"/>
+    <parameter name="P_VISIT_CODE"/>
+    <parameter name="P_INSURANCE_NO"/>
+    <parameter name="P_ORDER_CODE"/>
+    <parameter name="P_ORDER_DATETIME" class="java.util.Date"/>
+    <parameter name="P_DOCTOR_NAME"/>
+    <parameter name="P_NOTES"/>
+
+    <!-- ===== Fields for DataSource (JRBeanCollectionDataSource) ===== -->
+    <!-- Expect a list of items with these fields -->
+    <field name="categoryName"/>
+    <field name="serviceCode"/>
+    <field name="testName"/>
+    <field name="note"/>
+
+
+    <!-- ===== Group by Category ===== -->
+    <group name="grpCategory">
+        <groupExpression><![CDATA[$F{categoryName}]]></groupExpression>
+        <groupHeader>
+            <band height="20">
+                <frame>
+                    <reportElement x="0" y="0" width="555" height="20" backcolor="#E6E6E6" mode="Opaque"/>
+                    <box>
+                        <pen lineWidth="0.6"/>
+                    </box>
+                    <staticText>
+                        <reportElement x="0" y="0" width="555" height="20"/>
+                        <textElement verticalAlignment="Middle">
+                            <font isBold="true"/>
+                        </textElement>
+                        <text><![CDATA[Nhóm: ]]></text>
+                    </staticText>
+                    <textField>
+                        <reportElement x="45" y="0" width="510" height="20"/>
+                        <textElement verticalAlignment="Middle">
+                            <font isBold="true"/>
+                        </textElement>
+                        <textFieldExpression><![CDATA[$F{categoryName}]]></textFieldExpression>
+                    </textField>
+                </frame>
+            </band>
+        </groupHeader>
+    </group>
+
+    <!-- ===== Title / Header ===== -->
+    <title>
+        <band height="120">
+            <!-- Left: Logo -->
+            <image>
+                <reportElement x="0" y="0" width="70" height="70"/>
+                <imageExpression><![CDATA[$P{P_LOGO}]]></imageExpression>
+            </image>
+
+            <!-- Hospital Info -->
+            <textField>
+                <reportElement x="80" y="0" width="300" height="18"/>
+                <textElement textAlignment="Left">
+                    <font isBold="true" size="12"/>
+                </textElement>
+                <textFieldExpression><![CDATA[$P{P_HOSPITAL_NAME}]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement x="80" y="18" width="300" height="16"/>
+                <textElement textAlignment="Left">
+                    <font size="10"/>
+                </textElement>
+                <textFieldExpression><![CDATA[$P{P_DEPARTMENT}]]></textFieldExpression>
+            </textField>
+            <textField pattern="">
+                <reportElement x="80" y="34" width="300" height="16" style="base"/>
+                <textElement textAlignment="Left">
+                    <font size="9"/>
+                </textElement>
+                <textFieldExpression><![CDATA[$P{P_ADDRESS}]]></textFieldExpression>
+            </textField>
+
+            <!-- Title -->
+            <staticText>
+                <reportElement x="0" y="80" width="555" height="24" style="base"/>
+                <textElement textAlignment="Center">
+                    <font isBold="true" size="14"/>
+                </textElement>
+                <text><![CDATA[PHIẾU CHỈ ĐỊNH XÉT NGHIỆM]]></text>
+            </staticText>
+        </band>
+    </title>
+
+    <!-- ===== Page Header: Patient Info Block ===== -->
+    <pageHeader>
+        <band height="98">
+            <frame>
+                <reportElement x="0" y="0" width="555" height="96"/>
+                <box>
+                    <pen lineWidth="0.7"/>
+                </box>
+
+                <!-- Row 1 -->
+                <staticText>
+                    <reportElement x="8" y="6" width="90" height="16"/>
+                    <textElement>
+                        <font isBold="true"/>
+                    </textElement>
+                    <text><![CDATA[Họ tên BN:]]></text>
+                </staticText>
+                <textField>
+                    <reportElement x="98" y="6" width="220" height="16"/>
+                    <textFieldExpression><![CDATA[$P{P_PATIENT_NAME}]]></textFieldExpression>
+                </textField>
+
+                <staticText>
+                    <reportElement x="330" y="6" width="50" height="16"/>
+                    <textElement>
+                        <font isBold="true"/>
+                    </textElement>
+                    <text><![CDATA[Giới:]]></text>
+                </staticText>
+                <textField>
+                    <reportElement x="380" y="6" width="60" height="16"/>
+                    <textFieldExpression><![CDATA[$P{P_GENDER}]]></textFieldExpression>
+                </textField>
+                <staticText>
+                    <reportElement x="450" y="6" width="40" height="16"/>
+                    <textElement>
+                        <font isBold="true"/>
+                    </textElement>
+                    <text><![CDATA[Tuổi:]]></text>
+                </staticText>
+                <textField>
+                    <reportElement x="490" y="6" width="55" height="16"/>
+                    <textFieldExpression><![CDATA[$P{P_AGE}]]></textFieldExpression>
+                </textField>
+
+                <!-- Row 2 -->
+                <staticText>
+                    <reportElement x="8" y="26" width="90" height="16"/>
+                    <textElement>
+                        <font isBold="true"/>
+                    </textElement>
+                    <text><![CDATA[Địa chỉ:]]></text>
+                </staticText>
+                <textField>
+                    <reportElement x="98" y="26" width="447" height="16"/>
+                    <textFieldExpression><![CDATA[$P{P_PATIENT_ADDRESS}]]></textFieldExpression>
+                </textField>
+
+                <!-- Row 3 -->
+                <staticText>
+                    <reportElement x="8" y="46" width="90" height="16"/>
+                    <textElement>
+                        <font isBold="true"/>
+                    </textElement>
+                    <text><![CDATA[Mã BN:]]></text>
+                </staticText>
+                <textField>
+                    <reportElement x="98" y="46" width="120" height="16"/>
+                    <textFieldExpression><![CDATA[$P{P_PATIENT_CODE}]]></textFieldExpression>
+                </textField>
+
+                <staticText>
+                    <reportElement x="230" y="46" width="90" height="16"/>
+                    <textElement>
+                        <font isBold="true"/>
+                    </textElement>
+                    <text><![CDATA[Mã lượt khám:]]></text>
+                </staticText>
+                <textField>
+                    <reportElement x="320" y="46" width="120" height="16"/>
+                    <textFieldExpression><![CDATA[$P{P_VISIT_CODE}]]></textFieldExpression>
+                </textField>
+
+                <staticText>
+                    <reportElement x="450" y="46" width="40" height="16"/>
+                    <textElement>
+                        <font isBold="true"/>
+                    </textElement>
+                    <text><![CDATA[BHYT:]]></text>
+                </staticText>
+                <textField>
+                    <reportElement x="490" y="46" width="55" height="16"/>
+                    <textFieldExpression><![CDATA[$P{P_INSURANCE_NO}]]></textFieldExpression>
+                </textField>
+
+                <!-- Row 4 -->
+                <staticText>
+                    <reportElement x="8" y="66" width="90" height="16"/>
+                    <textElement>
+                        <font isBold="true"/>
+                    </textElement>
+                    <text><![CDATA[Mã phiếu:]]></text>
+                </staticText>
+                <textField>
+                    <reportElement x="98" y="66" width="120" height="16"/>
+                    <textFieldExpression><![CDATA[$P{P_ORDER_CODE}]]></textFieldExpression>
+                </textField>
+
+                <staticText>
+                    <reportElement x="230" y="66" width="90" height="16"/>
+                    <textElement>
+                        <font isBold="true"/>
+                    </textElement>
+                    <text><![CDATA[Chỉ định lúc:]]></text>
+                </staticText>
+                <textField pattern="dd/MM/yyyy HH:mm">
+                    <reportElement x="320" y="66" width="225" height="16"/>
+                    <textFieldExpression><![CDATA[$P{P_ORDER_DATETIME}]]></textFieldExpression>
+                </textField>
+            </frame>
+        </band>
+    </pageHeader>
+
+    <!-- ===== Column Header: Table Head ===== -->
+    <columnHeader>
+        <band height="22">
+            <frame>
+                <reportElement x="0" y="0" width="555" height="22"/>
+                <box>
+                    <pen lineWidth="0.8"/>
+                </box>
+                <staticText>
+                    <reportElement x="0" y="0" width="35" height="22"/>
+                    <textElement textAlignment="Center" verticalAlignment="Middle">
+                        <font isBold="true"/>
+                    </textElement>
+                    <text><![CDATA[STT]]></text>
+                </staticText>
+                <staticText>
+                    <reportElement x="35" y="0" width="360" height="22"/>
+                    <textElement textAlignment="Center" verticalAlignment="Middle">
+                        <font isBold="true"/>
+                    </textElement>
+                    <text><![CDATA[TÊN XÉT NGHIỆM]]></text>
+                </staticText>
+                <staticText>
+                    <reportElement x="395" y="0" width="90" height="22"/>
+                    <textElement textAlignment="Center" verticalAlignment="Middle">
+                        <font isBold="true"/>
+                    </textElement>
+                    <text><![CDATA[MÃ DV]]></text>
+                </staticText>
+                <staticText>
+                    <reportElement x="485" y="0" width="70" height="22"/>
+                    <textElement textAlignment="Center" verticalAlignment="Middle">
+                        <font isBold="true"/>
+                    </textElement>
+                    <text><![CDATA[GHI CHÚ]]></text>
+                </staticText>
+            </frame>
+        </band>
+    </columnHeader>
+
+    <!-- ===== Detail Rows ===== -->
+    <detail>
+        <band height="20">
+            <frame>
+                <reportElement x="0" y="0" width="555" height="20"/>
+                <box>
+                    <pen lineWidth="0.5"/>
+                </box>
+                <textField>
+                    <reportElement x="0" y="0" width="35" height="20"/>
+                    <textElement textAlignment="Center" verticalAlignment="Middle"/>
+                    <textFieldExpression><![CDATA[$V{REPORT_COUNT}]]></textFieldExpression>
+                </textField>
+                <textField>
+                    <reportElement x="35" y="0" width="360" height="20"/>
+                    <textElement verticalAlignment="Middle"/>
+                    <textFieldExpression><![CDATA[$F{testName}]]></textFieldExpression>
+                </textField>
+                <textField>
+                    <reportElement x="395" y="0" width="90" height="20"/>
+                    <textElement textAlignment="Center" verticalAlignment="Middle"/>
+                    <textFieldExpression><![CDATA[$F{serviceCode}]]></textFieldExpression>
+                </textField>
+                <textField>
+                    <reportElement x="485" y="0" width="70" height="20"/>
+                    <textElement verticalAlignment="Middle"/>
+                    <textFieldExpression><![CDATA[$F{note}]]></textFieldExpression>
+                </textField>
+            </frame>
+        </band>
+    </detail>
+
+    <!-- ===== Summary: Notes + Signatures ===== -->
+    <summary>
+        <band height="140">
+            <textField isStretchWithOverflow="true">
+                <reportElement x="0" y="0" width="380" height="40"/>
+                <textElement>
+                    <font isBold="true"/>
+                </textElement>
+                <textFieldExpression>
+                    <![CDATA["Ghi chú: " + ($P{P_NOTES} == null ? "" : $P{P_NOTES})]]></textFieldExpression>
+            </textField>
+
+            <!-- Signature blocks -->
+            <frame>
+                <reportElement x="390" y="0" width="165" height="120"/>
+                <box>
+                    <pen lineWidth="0.5"/>
+                </box>
+                <staticText>
+                    <reportElement x="0" y="0" width="165" height="16"/>
+                    <textElement textAlignment="Center">
+                        <font isBold="true"/>
+                    </textElement>
+                    <text><![CDATA[NGƯỜI CHỈ ĐỊNH]]></text>
+                </staticText>
+                <staticText>
+                    <reportElement x="0" y="16" width="165" height="16"/>
+                    <textElement textAlignment="Center">
+                        <font size="9"/>
+                    </textElement>
+                    <text><![CDATA[(Ký, ghi rõ họ tên)]]></text>
+                </staticText>
+                <textField>
+                    <reportElement x="0" y="95" width="165" height="20"/>
+                    <textElement textAlignment="Center"/>
+                    <textFieldExpression><![CDATA[$P{P_DOCTOR_NAME}]]></textFieldExpression>
+                </textField>
+            </frame>
+        </band>
+    </summary>
+</jasperReport>
