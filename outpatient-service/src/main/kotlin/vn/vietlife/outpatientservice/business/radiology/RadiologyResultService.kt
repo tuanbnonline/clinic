@@ -1,7 +1,6 @@
 package vn.vietlife.outpatientservice.business.radiology
 
 import jakarta.persistence.Table
-import jakarta.transaction.Transactional
 import org.apache.commons.io.FilenameUtils
 import org.modelmapper.ModelMapper
 import org.springframework.context.ApplicationEventPublisher
@@ -10,6 +9,7 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.PageImpl
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.core.constant.ServiceType
 import vn.vietlife.core.constant.StorageType

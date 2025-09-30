@@ -1,7 +1,7 @@
 package vn.vietlife.paraclinicalservice.business.service
 
-import jakarta.transaction.Transactional
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.paraclinicalservice.business.dto.response.SurgeryProcedureResultUser
 import vn.vietlife.paraclinicalservice.business.entity.ServiceResultProcUser
 import vn.vietlife.paraclinicalservice.business.repository.ServiceResultProcUserRepository

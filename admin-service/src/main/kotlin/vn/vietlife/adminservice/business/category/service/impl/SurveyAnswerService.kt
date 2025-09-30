@@ -1,7 +1,7 @@
 package vn.vietlife.adminservice.business.category.service.impl
 
-import jakarta.transaction.Transactional
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.adminservice.business.category.dto.request.SurveyAnswerRequestDTO
 import vn.vietlife.adminservice.business.category.dto.response.SurveyAnswerResponse
 import vn.vietlife.adminservice.business.category.entity.SurveyAnswer

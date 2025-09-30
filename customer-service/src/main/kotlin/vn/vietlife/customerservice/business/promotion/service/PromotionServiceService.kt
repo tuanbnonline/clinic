@@ -1,9 +1,9 @@
 package vn.vietlife.customerservice.business.promotion.service
 
-import jakarta.transaction.Transactional
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.customerservice.business.promotion.dto.response.PromotionServiceProjection
 import vn.vietlife.customerservice.business.promotion.entity.PromotionService
 import vn.vietlife.customerservice.business.promotion.repository.PromotionServiceRepository
