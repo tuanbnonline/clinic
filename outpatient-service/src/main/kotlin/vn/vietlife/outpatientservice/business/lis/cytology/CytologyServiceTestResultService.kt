@@ -3,25 +3,21 @@ package vn.vietlife.outpatientservice.business.lis.cytology
 import org.modelmapper.ModelMapper
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.context.event.EventListener
-import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.multipart.MultipartFile
-import vn.vietlife.core.constant.ServiceGroupCode
 import vn.vietlife.core.constant.file.ObjectType
-import vn.vietlife.outpatientservice.business.cls.ClsServiceResultHeaderService
+import vn.vietlife.outpatientservice.business.cls.ServiceResultHeaderService
 import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderStatus
-import vn.vietlife.outpatientservice.business.cls.entity.ServiceResultHeader
 import vn.vietlife.outpatientservice.business.event.CytologyPrescribedServiceEvent
 import vn.vietlife.outpatientservice.business.event.RegisterOrderExecutedEvent
 import vn.vietlife.outpatientservice.business.event.RegisterServiceExecutedEvent
 import vn.vietlife.outpatientservice.business.lis.entity.CytologyServiceTestResult
 import vn.vietlife.outpatientservice.business.lis.entity.ServiceResultTestStatus
-import vn.vietlife.outpatientservice.business.lis.specimen.LabSpecimenService
+import vn.vietlife.outpatientservice.business.lis.specimen.SpecimenService
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.NotFoundException
 import vn.vietlife.utils.exception.OperationException
-import vn.vietlife.utils.exception.ValidationException
 import vn.vietlife.utils.feign.AdminClient
 import vn.vietlife.utils.feign.FileClient
 import java.time.LocalDateTime
@@ -30,8 +26,8 @@ import java.util.*
 @Service
 class CytologyServiceTestResultService(
     val eventPublisher: ApplicationEventPublisher,
-    val clsServiceResultHeaderService: ClsServiceResultHeaderService,
-    val lisSpecimenService: LabSpecimenService,
+    val serviceResultHeaderService: ServiceResultHeaderService,
+    val lisSpecimenService: SpecimenService,
     val cytologyServiceTestResultRepository: CytologyServiceTestResultRepository,
     val modelMapper: ModelMapper,
     private val requestUtils: RequestUtils,
@@ -52,7 +48,7 @@ class CytologyServiceTestResultService(
 
     fun findDetailByResultHeaderIdAndServiceId(resultHeaderId: UUID, serviceId: UUID): CytologyTestResultResponse {
 
-        val serviceResultHeader = clsServiceResultHeaderService.findById(resultHeaderId)
+        val serviceResultHeader = serviceResultHeaderService.findById(resultHeaderId)
 
         val dto = modelMapper.map(serviceResultHeader, CytologyTestResultResponse::class.java)
         dto.attachments =
@@ -90,7 +86,7 @@ class CytologyServiceTestResultService(
         param: CytologyTestResultRequest,
         resultHeaderAttachFile: List<MultipartFile>?
     ): CytologyTestResultResponse {
-        val serviceResultHeader = clsServiceResultHeaderService.findById(
+        val serviceResultHeader = serviceResultHeaderService.findById(
             resultHeaderId
         )
 
@@ -116,7 +112,7 @@ class CytologyServiceTestResultService(
 
     @Transactional
     fun confirmResult(resultHeaderId: UUID, serviceId: UUID) {
-        val serviceResultHeader = clsServiceResultHeaderService.findById(resultHeaderId)
+        val serviceResultHeader = serviceResultHeaderService.findById(resultHeaderId)
 
         val serviceTestResult = cytologyServiceTestResultRepository.findByResultHeaderIdAndServiceId(
             resultHeaderId,
@@ -130,7 +126,7 @@ class CytologyServiceTestResultService(
 
     @Transactional
     fun deliveryResult(resultHeaderId: UUID) {
-        val serviceResultHeader = clsServiceResultHeaderService.findById(
+        val serviceResultHeader = serviceResultHeaderService.findById(
             resultHeaderId
         )
         val allConfirmed = cytologyServiceTestResultRepository.findAllByResultHeaderId(resultHeaderId)

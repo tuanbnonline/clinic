@@ -16,7 +16,9 @@ interface RegisterOrderRepository : JpaRepository<RegisterOrderEntity, UUID> {
                ro.register_order_number AS registerOrderNumber,
                ro.service_group_id      AS serviceGroupId,
                sg.name                  AS serviceGroupName,
+               rs.created_at            AS serviceAt,
                ro.created_by            AS registerOrderCreatedBy,
+               e.full_name              AS registerOrderCreatedByName,
                ro.created_at            AS registerOrderCreatedAt,
                s.name                   AS serviceName,
                rs.type_price_id         AS priceTypeId,
@@ -29,21 +31,24 @@ interface RegisterOrderRepository : JpaRepository<RegisterOrderEntity, UUID> {
                rs.quantity              AS quantity,
                rs.cost                  AS totalAmount,
                rs.pay                   AS payment,
-               rs.fee_status            AS feeStatus
+               fd.fee_status            AS feeStatus
         FROM hms.register_order ro
-                 LEFT JOIN system.sys_service_group sg
-                           ON sg.id = ro.service_group_id AND sg.is_active = true AND sg.is_deleted = false
                  LEFT JOIN hms.register_service rs
                            ON rs.register_order_id = ro.id AND rs.is_active = true AND rs.is_deleted = false
-                 LEFT JOIN system.sys_service s ON s.service_group_id = sg.id
+                 LEFT JOIN system.sys_service s ON rs.service_id = s.id AND s.is_deleted = false AND s.is_active = true
+                 LEFT JOIN system.sys_service_group sg
+                           ON s.service_group_id = sg.id AND sg.is_active = true AND sg.is_deleted = false                 
                  LEFT JOIN system.sys_category c ON c.id = rs.type_price_id AND c.is_deleted = false AND c.is_active = true
-        WHERE ro.register_id = :registerId
+                 LEFT JOIN system.sys_user u ON ro.created_by = u.id AND u.status = CAST(:userStatus AS system.user_status)
+                 LEFT JOIN system.sys_employee e ON u.employee_id = e.id AND e.is_deleted = false AND e.is_active = true
+                 LEFT JOIN hms.fee_detail fd ON rs.service_id = fd.fee_item_id AND ro.register_order_number = fd.register_order_number
+        WHERE ro.register_id = :registerId AND ro.is_deleted = false AND ro.is_active = true
         ORDER BY 
-            split_part(ro.register_order_number, '.', 3)::int DESC,
-            split_part(ro.register_order_number, '.', 4)::int DESC 
+            COALESCE(NULLIF(split_part(ro.register_order_number, '.', 3), '')::int, 0) DESC,
+            COALESCE(NULLIF(split_part(ro.register_order_number, '.', 4), '')::int, 0) DESC
     """, nativeQuery = true
     )
-    fun getRegisterOrderHistories(registerId: UUID): List<RegisterOrderHistoryProjection>
+    fun getRegisterOrderHistories(registerId: UUID, userStatus: String): List<RegisterOrderHistoryProjection>
     fun findByRegisterIdAndExamIdAndIsDeletedFalse(registerId: UUID, examId: UUID): List<RegisterOrderEntity>
 
     @Modifying

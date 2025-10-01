@@ -1,7 +1,6 @@
 package vn.vietlife.outpatientservice.business.register.service
 
 import com.fasterxml.jackson.databind.ObjectMapper
-import jakarta.transaction.Transactional
 import org.apache.commons.lang3.StringUtils
 import org.modelmapper.ModelMapper
 import org.slf4j.LoggerFactory
@@ -11,6 +10,7 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.outpatientservice.business.event.ClsServicePaymentCompletedEvent
@@ -45,7 +45,6 @@ import vn.vietlife.utils.exception.ValidationException
 import vn.vietlife.utils.feign.AdminClient
 import vn.vietlife.utils.feign.dto.response.ServiceFeignResponse
 import vn.vietlife.utils.feign.dto.response.ServiceGroupFeignResponse
-import vn.vietlife.utils.jpa.JpaUtils
 import java.math.BigDecimal
 import java.util.*
 
@@ -62,8 +61,7 @@ class RegisterServiceService(
 //    private val lisClient: LisClient,
     private val requestUtils: RequestUtils,
     private val examService: ExamService,
-    private val registerRepository: RegisterRepository,
-    private val jpaUtils: JpaUtils,
+    private val registerRepository: RegisterRepository
 ) {
     val logger = LoggerFactory.getLogger(this::class.java)
 
@@ -82,7 +80,7 @@ class RegisterServiceService(
     }
 
 
-    fun validateByServiceIdIn(serviceIds: List<UUID>): List<ServiceFeignResponse> {
+    fun validateByServiceIdIn(serviceIds: Set<UUID>): List<ServiceFeignResponse> {
         if (serviceIds.isEmpty()) return emptyList()
         //Trong adminClient.findAllServiceGroupByIdIn mac dinh Pageable.unpaged()
         val services = adminClient.findAllServiceDetailByIdIn(serviceIds).run {
@@ -96,7 +94,7 @@ class RegisterServiceService(
         return services
     }
 
-    fun validateByServiceGroupIdIn(serviceGroupIds: List<UUID>): List<ServiceGroupFeignResponse> {
+    fun validateByServiceGroupIdIn(serviceGroupIds: Set<UUID>): List<ServiceGroupFeignResponse> {
         if (serviceGroupIds.isEmpty()) return emptyList()
         //Trong adminClient.findAllServiceGroupByIdIn mac dinh Pageable.unpaged()
         val serviceGroups = adminClient.findAllServiceGroupByIdIn(serviceGroupIds).run {
@@ -162,6 +160,7 @@ class RegisterServiceService(
                 comboPrice = if (isCombo) it.price else null
                 quantity = 1
                 examId = exam.id
+                cost = (it.price ?: BigDecimal.ZERO).multiply(BigDecimal(1))
 //                registerOrderId = registerOrder?.id
 //                registerOrderNumber = registerOrder?.registerOrderNumber
                 if (registerRequest.registerInfo?.noFees == true) {
@@ -249,13 +248,15 @@ class RegisterServiceService(
 
     fun getPrescribedServices(registerId: UUID, examId: UUID): PrescribedServiceResponse {
         val registerTotalPrice = registerServiceRepository.calculateRegisterPrice(registerId)
+        val defaultPriceType = registerRepository.findDefaultRegisterType(registerId)
         val prescribedServices = registerServiceRepository.findByRegisterIdAndExamId(
+            requestUtils.getSiteId()!!,
             registerId,
             examId,
             listOf(RegisterServiceStatus.PENDING_EXECUTION, RegisterServiceStatus.EXECUTING)
         )
 
-        return PrescribedServiceResponse(registerTotalPrice, prescribedServices)
+        return PrescribedServiceResponse(registerTotalPrice, defaultPriceType, prescribedServices)
     }
 
     fun getPrescribedServices(registerId: UUID) =
@@ -309,7 +310,7 @@ class RegisterServiceService(
 
     fun getWaitingPatientService(serviceId: UUID): List<PatientWaitingServiceProjection> {
         return registerServiceRepository.findAllWaitingPatientService(
-            serviceId = serviceId,
+            serviceIds = listOf(serviceId),
             siteId = requestUtils.getSiteId()
         )
     }
@@ -355,14 +356,14 @@ class RegisterServiceService(
         val register = registerRepository.findById(registerId)
             .orElseThrow { NotFoundException("notFound", "RegisterNotFoundException") }
 
-        val serviceIds = prescribedServices.map { prescribedService -> prescribedService.serviceId!! }
+        val serviceIds = prescribedServices.map { prescribedService -> prescribedService.serviceId!! }.toSet()
 
         val services = validateByServiceIdIn(serviceIds)
 
         val serviceMap = services.associateBy(ServiceFeignResponse::id)
 
         val serviceGroupIds =
-            services.map { it.serviceGroupId!! }.toSet().toList()
+            services.map { it.serviceGroupId!! }.toSet()
         val serviceGroups = validateByServiceGroupIdIn(serviceGroupIds)
         val serviceGroupMap = serviceGroups.associateBy { it.id }
         val serviceGroupCodeMap = serviceGroups.associate { it.id to it.code }
@@ -370,6 +371,7 @@ class RegisterServiceService(
 //        **Lưu ý: bổ sung tương tự cho chức năng Chỉ định dịch vụ lẻ
 
         val newPrescribedServices = mutableListOf<RegisterServiceEntity>()
+        val editPrescribedServices = mutableListOf<RegisterServiceEntity>()
         val oldRegisterServices =
             registerServiceRepository.findByRegisterIdAndExamIdAndIsDeletedFalseAndIsActiveTrue(registerId, examId)
         if (oldRegisterServices.isNotEmpty()) {
@@ -411,18 +413,22 @@ class RegisterServiceService(
             //TODO: check trạng thái tạo mới/chờ thực hiện
             val addedServiceIds = newServiceIds.toSet() - oldServiceIds.toSet()
 
+
             newPrescribedServices.addAll(
                 prescribedServices.filter { it.serviceId in addedServiceIds }
             )
 
-        } else
+        } else {
             newPrescribedServices.addAll(prescribedServices)
+        }
 
-        if (newPrescribedServices.isEmpty())
+        if (newPrescribedServices.isEmpty()) {
             return registerServiceRepository.findByRegisterIdAndExamIdAndIsDeletedFalseAndIsActiveTrue(
                 registerId,
                 examId
             )
+        }
+
 
         // TAO PHIEU CHI DINH & TACH PHIEU KHI CO DICH VU GUI NGOAI
 
@@ -494,10 +500,21 @@ class RegisterServiceService(
                 registerOrderId = registerOrder.id
                 registerOrderNumber = registerOrder.registerOrderNumber
                 serviceTypeId = registerOrder.serviceTypeId
+                deptService = registerOrder.deptService
                 orderType = RegisterServiceEntity.OrderType.BY_REGISTER
 
                 userOrder = requestUtils.getEmployeeId()
                 deptOrder = requestUtils.getDepartmentId()
+
+                cost = if (it.isCombo == true) {
+                    (it.price ?: BigDecimal.ZERO)
+                        .multiply(BigDecimal.valueOf((it.quantity ?: 0).toLong()))
+                        .plus(it.additionalFee ?: BigDecimal.ZERO)
+                } else {
+                    (it.comboPrice ?: BigDecimal.ZERO)
+                        .multiply(BigDecimal.valueOf((it.quantity ?: 0).toLong()))
+                        .plus(it.additionalFee ?: BigDecimal.ZERO)
+                }
 
                 this@apply.siteId = siteId
             }

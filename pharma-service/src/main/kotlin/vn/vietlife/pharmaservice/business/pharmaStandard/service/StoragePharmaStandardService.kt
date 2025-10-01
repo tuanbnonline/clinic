@@ -1,10 +1,10 @@
 package vn.vietlife.pharmaservice.business.pharmaStandard.service
 
-import jakarta.transaction.Transactional
 import org.modelmapper.ModelMapper
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.pharmaservice.business.pharmaStandard.dto.request.SearchStoragePharmaStandardRequest
 import vn.vietlife.pharmaservice.business.pharmaStandard.dto.request.StoragePharmaStandardRequest
 import vn.vietlife.pharmaservice.business.pharmaStandard.dto.response.StoragePharmaStandardProjection

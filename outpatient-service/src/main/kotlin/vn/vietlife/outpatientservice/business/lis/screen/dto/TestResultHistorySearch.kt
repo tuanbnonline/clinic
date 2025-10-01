@@ -1,4 +1,4 @@
-package vn.vietlife.outpatientservice.business.lis.lis_test_result.dto
+package vn.vietlife.outpatientservice.business.lis.screen.dto
 
 import java.time.LocalDateTime
 import java.util.UUID

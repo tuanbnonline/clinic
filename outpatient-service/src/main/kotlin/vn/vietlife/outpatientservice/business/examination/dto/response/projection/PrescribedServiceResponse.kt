@@ -5,6 +5,7 @@ import java.util.*
 
 data class PrescribedServiceResponse(
     var registerTotalPrice: BigDecimal?,
+    var defaultPriceType: UUID?,
     var prescribedServices: List<PrescribedServicesProjection>
 )
 
@@ -18,8 +19,15 @@ interface PrescribedServicesProjection {
     var priceTypeId: UUID?
     var price: Double?
     var quantity: Int?
+    fun getIsCombo(): Boolean?
     var departmentId: UUID?
     var departmentName: String?
     var departmentIds: List<UUID>?
+    var prices: String
     var execute: Boolean?
+}
+
+interface PrescribedServicesPriceProjection {
+    var price: BigDecimal?
+    val priceTypeId: UUID?
 }

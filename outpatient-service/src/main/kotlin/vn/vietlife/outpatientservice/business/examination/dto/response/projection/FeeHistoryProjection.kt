@@ -4,17 +4,17 @@ import java.math.BigDecimal
 import java.time.LocalDateTime
 
 interface FeeHistoryProjection {
-    fun getFeeType(): String?
-    fun getName(): String?
-    fun getPrescribeTime(): LocalDateTime?
-    fun getPrescriber(): String?
-    fun getQuantity(): Long?
-    fun getPrice(): BigDecimal?
-    fun getTotalAmount(): BigDecimal?
-    fun getDiscountAmount(): BigDecimal?
-    fun getPaymentAmount(): BigDecimal?
-    fun getPaymentStatus(): String?
-    fun getFeeNumber(): LocalDateTime?
-    fun getPaymentTime(): String?
-    fun getUsageStatus(): Int?
+    val feeType: String?
+    val name: String?
+    val prescribeTime: LocalDateTime?
+    val prescriber: String?
+    val quantity: Long?
+    val price: BigDecimal?
+    val totalAmount: BigDecimal?
+    val discountAmount: BigDecimal?
+    val paymentAmount: BigDecimal?
+    val paymentStatus: String?
+    val feeNumber: String?
+    val paymentTime: String?
+    val status: String?
 }

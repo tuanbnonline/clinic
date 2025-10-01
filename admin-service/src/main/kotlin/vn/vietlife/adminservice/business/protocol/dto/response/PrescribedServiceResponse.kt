@@ -30,7 +30,7 @@ data class PrescribedServiceDTO(
         serviceCode = service?.code,
         serviceName = service?.name,
         serviceGroupId = service?.serviceGroupId,
-        price = serviceComboDetail?.priceBasic?.toBigDecimal(),
+        price = serviceComboDetail?.priceCombo?.toBigDecimal(),
         quantity = serviceComboDetail?.quantity,
         departmentIds = listOf(serviceDept?.deptId)
     )

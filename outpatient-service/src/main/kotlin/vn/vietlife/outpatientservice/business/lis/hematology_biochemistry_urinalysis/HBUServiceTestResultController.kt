@@ -18,7 +18,7 @@ import vn.vietlife.utils.payload.BaseResponse
 import java.util.UUID
 
 @RestController
-@RequestMapping("${ENDPOINT_PREFIX}/lis-test-result/hbu")
+@RequestMapping("${ENDPOINT_PREFIX}/lab/hbu")
 // SINH HOA, HUYET HOC, NUOC TIEU
 class HBUServiceTestResultController(
     private val hbuServiceTestResultService: HBUServiceTestResultService,
@@ -90,7 +90,7 @@ class HBUServiceTestResultController(
         @PathVariable resultHeaderId: UUID,
     ): BaseResponse {
         return BaseResponse(
-            hbuServiceTestResultService.findAllTestServiceParameterByRegisterOrderNumber(
+            hbuServiceTestResultService.findAllTestServiceParameterByResultHeaderId(
                 resultHeaderId
             )
         )

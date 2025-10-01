@@ -1,11 +1,11 @@
 package vn.vietlife.outpatientservice.business.register.service
 
-import jakarta.transaction.Transactional
 import org.modelmapper.ModelMapper
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.constant.file.ObjectType
 import vn.vietlife.core.constant.outpatient.PatientResource
 import vn.vietlife.core.constant.outpatient.RegisterIdDocTypeCode
@@ -216,7 +216,6 @@ class RegisterService(
             isExam = dto.registerInfo?.isExam
             registerEmpId = requestUtils.getUserId()?.let { jpaUtils.getEmployeeByUserId(it)?.id }
 
-            //TODO:Luu thong tin bao hiem tu nhan
 
 
             registerRepository.save(this)
@@ -482,4 +481,6 @@ class RegisterService(
             null -> return
         }
     }
+
+    fun getDefaultPriceType(registerId: UUID) = registerRepository.findDefaultRegisterType(registerId)
 }

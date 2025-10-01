@@ -8,7 +8,6 @@ import org.springframework.data.jpa.repository.Query
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.core.payload.response.BaseProjection
 import vn.vietlife.outpatientservice.business.examination.dto.response.projection.PrescribedServicesProjection
-import vn.vietlife.outpatientservice.business.lis.lis_test_result.dto.PrescribedServiceReceptionResponse
 import vn.vietlife.outpatientservice.business.register.constants.FeeStatus
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceCoordinationRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceFunctionalTestRequest
@@ -35,9 +34,12 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
                    rs.type_price_id                                   AS priceTypeId,
                    rs.price                                           AS price,
                    rs.quantity                                        AS quantity,
+                   rs.is_combo                                        AS isCombo,
                    rs.dept_service                                    AS departmentId,
                    d.name                                             AS departmentName,
                    array_remove(array_agg(DISTINCT sd.dept_id), NULL) AS departmentIds,
+                   jsonb_agg(DISTINCT jsonb_build_object('priceTypeId', spd.type_price_id, 'price', spd.price)) 
+                        FILTER (WHERE spd.type_price_id IS NOT NULL)  AS prices,
                    EXISTS (SELECT 1
                            FROM hms.register_service hrs
                            WHERE hrs.register_id = :registerId
@@ -49,6 +51,7 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
                      LEFT JOIN system.sys_service s ON rs.service_id = s.id AND s.is_active = true AND s.is_deleted = false
                      LEFT JOIN system.sys_department d ON d.id = rs.dept_service AND d.is_active = true AND d.is_deleted = false
                      LEFT JOIN system.sys_service_dept sd ON sd.service_id = s.id AND sd.is_active = true AND sd.is_deleted = false
+                     LEFT JOIN system.sys_service_price_detail spd ON s.id = spd.service_id AND spd.site_id = :siteId
             WHERE rs.register_id = :registerId
               AND rs.exam_id = :examId
               AND rs.is_deleted = false
@@ -57,6 +60,7 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
     """, nativeQuery = true
     )
     fun findByRegisterIdAndExamId(
+        siteId: UUID,
         registerId: UUID,
         examId: UUID,
         executeStatuses: List<RegisterServiceStatus>
@@ -116,13 +120,13 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
                  left join hms.register_service hrs
                       on hrs.service_id = ssd.service_id and hrs.dept_service = ssd.dept_id and ssd.is_active = true and ssd.is_deleted = false
                  left join system.sys_department sd on ssd.dept_id = sd.id and sd.is_active = true and sd.is_deleted = false
-        where ssd.service_id = :serviceId
+        where ssd.service_id IN (:serviceIds)
         and ssd.site_id = :siteId
         group by ssd.dept_id, sd.id
     """, nativeQuery = true
     )
     fun findAllWaitingPatientService(
-        serviceId: UUID,
+        serviceIds: List<UUID>,
         pendingExecutionStatus: RegisterServiceStatus = RegisterServiceStatus.PENDING_EXECUTION,
         pendingPaymentStatus: RegisterServiceStatus = RegisterServiceStatus.PENDING_PAYMENT,
         cancelledStatus: RegisterServiceStatus = RegisterServiceStatus.CANCELLED,
@@ -226,28 +230,7 @@ WHERE rs.is_active = TRUE
     )
     fun softDeleteAllByRegisterId(registerId: UUID)
 
-    @Query(
-        """
-        SELECT 
-            ss.code AS serviceCode,
-            ss.name AS serviceName,
-            hro.register_order_number AS registerOrderNumber,
-            hcp.sid AS sid
-        FROM hms.register_service hrs
-        LEFT JOIN hms.register_order hro ON hro.id=hrs.register_order_id AND hro.is_deleted = FALSE AND hro.is_active = TRUE
-        JOIN system.sys_service ss ON ss.id=hrs.service_id AND ss.is_deleted = FALSE AND ss.is_active = TRUE 
-		JOIN system.sys_service_group ssg ON ssg.id=ss.service_group_id AND ssg.is_deleted = FALSE AND ssg.is_active = TRUE
-        JOIN system.sys_category sc_service_group_type ON sc_service_group_type.id=ssg.type_id AND sc_service_group_type.is_deleted = FALSE 
-		AND sc_service_group_type.is_active = TRUE AND sc_service_group_type.code=:serviceGroupTypeCode
-		LEFT JOIN hms.specimen hcp ON hcp.register_order_id=hro.id AND hcp.is_deleted = FALSE AND hcp.is_active = TRUE
-		WHERE hcp.sid=:sid AND hrs.is_deleted = FALSE AND hrs.is_active = TRUE
-    """, nativeQuery = true
-    )
-    fun findAllPrescribedServiceReception(
-        sid: String,
-        serviceGroupTypeCode: String,
-        pageable: Pageable,
-    ): Page<PrescribedServiceReceptionResponse>
+
 
     fun findAllByRegisterOrderId(registerOrderId: UUID): List<RegisterServiceEntity>
     fun findAllByRegisterOrderIdAndIsDeletedFalseAndIsActiveTrue(registerOrderId: UUID): List<RegisterServiceEntity>

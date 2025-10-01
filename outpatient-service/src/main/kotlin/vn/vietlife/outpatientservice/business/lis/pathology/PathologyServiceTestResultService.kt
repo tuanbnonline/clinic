@@ -7,7 +7,7 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.core.constant.file.ObjectType
-import vn.vietlife.outpatientservice.business.cls.ClsServiceResultHeaderService
+import vn.vietlife.outpatientservice.business.cls.ServiceResultHeaderService
 import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderStatus
 import vn.vietlife.outpatientservice.business.event.PathologyPrescribedServiceEvent
 import vn.vietlife.outpatientservice.business.event.RegisterOrderExecutedEvent
@@ -15,7 +15,7 @@ import vn.vietlife.outpatientservice.business.event.RegisterServiceExecutedEvent
 import vn.vietlife.outpatientservice.business.lis.AbstractServiceTestResultService
 import vn.vietlife.outpatientservice.business.lis.entity.PathologyServiceTestResult
 import vn.vietlife.outpatientservice.business.lis.entity.ServiceResultTestStatus
-import vn.vietlife.outpatientservice.business.lis.specimen.LabSpecimenService
+import vn.vietlife.outpatientservice.business.lis.specimen.SpecimenService
 import vn.vietlife.outpatientservice.business.register.exception.ServiceResultHeaderNotFoundException
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.NotFoundException
@@ -29,15 +29,15 @@ import java.util.*
 class PathologyServiceTestResultService(
     val pathologyServiceTestResultRepository: PathologyServiceTestResultRepository,
     val eventPublisher: ApplicationEventPublisher,
-    clsServiceResultHeaderService: ClsServiceResultHeaderService,
-    labSpecimenService: LabSpecimenService,
+    serviceResultHeaderService: ServiceResultHeaderService,
+    specimenService: SpecimenService,
     modelMapper: ModelMapper,
     adminClient: AdminClient,
     fileClient: FileClient,
     requestUtils: RequestUtils,
 ) : AbstractServiceTestResultService(
-    clsServiceResultHeaderService,
-    labSpecimenService,
+    serviceResultHeaderService,
+    specimenService,
     modelMapper,
     adminClient, fileClient, requestUtils
 ) {
@@ -60,7 +60,7 @@ class PathologyServiceTestResultService(
     ): PathologyServiceTestResultResponse {
 
         val serviceResultHeader =
-            clsServiceResultHeaderService.findById(resultHeaderId)
+            serviceResultHeaderService.findById(resultHeaderId)
         val dto = modelMapper.map(serviceResultHeader, PathologyServiceTestResultResponse::class.java)
         dto.attachments =
             fileClient.getByObjectIdAndObjectType(serviceResultHeader.id!!, ObjectType.SERVICE_RESULT_HEADER).run {
@@ -73,7 +73,7 @@ class PathologyServiceTestResultService(
             }
 
 
-        val specimen = labSpecimenService.findByRegisterOrderId(serviceResultHeader.registerOrderId!!)
+        val specimen = specimenService.findByRegisterOrderId(serviceResultHeader.registerOrderId!!)
         dto.sid = specimen.sid
         dto.collectedAt = specimen.collectedAt
 
@@ -100,7 +100,7 @@ class PathologyServiceTestResultService(
         param: PathologyServiceTestResultRequest,
         resultHeaderAttachFile: List<MultipartFile>?
     ) {
-        val serviceResultHeader = clsServiceResultHeaderService.findById(
+        val serviceResultHeader = serviceResultHeaderService.findById(
             resultHeaderId
         )
         if (resultHeaderAttachFile != null && resultHeaderAttachFile.isNotEmpty()) {
@@ -125,7 +125,7 @@ class PathologyServiceTestResultService(
 
     @Transactional
     fun confirmResult(resultHeaderId: UUID, serviceId: UUID) {
-        val serviceResultHeader = clsServiceResultHeaderService.findById(
+        val serviceResultHeader = serviceResultHeaderService.findById(
             resultHeaderId
         )
         serviceResultHeader.status = ClsServiceResultHeaderStatus.CONFIRMED
@@ -141,7 +141,7 @@ class PathologyServiceTestResultService(
     @Transactional
     fun deliveryResult(resultHeaderId: UUID) {
 
-        val serviceResultHeader = clsServiceResultHeaderService.findById(
+        val serviceResultHeader = serviceResultHeaderService.findById(
             resultHeaderId
         )
         val allConfirmed = pathologyServiceTestResultRepository.findAllByResultHeaderId(serviceResultHeader.id!!)

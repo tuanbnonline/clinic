@@ -8,7 +8,7 @@ class LisPrescribedServiceEvent(
     val prescribedServices: List<ClsPrescribedService>
 )
 
-class HBUPrescribedService(val resultHeaderId: UUID, val sid: String)
+class HBUPrescribedService(val resultHeaderId: UUID, val sid: String, val serviceId: UUID, val separatePrint: Boolean)
 class HBUPrescribedServiceEvent(
     val prescribedServices: List<HBUPrescribedService>
 

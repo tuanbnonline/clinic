@@ -8,11 +8,11 @@ import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate
 import org.springframework.stereotype.Component
 import org.springframework.stereotype.Repository
 import vn.vietlife.outpatientservice.business.lis.entity.SpecimenTest
-import vn.vietlife.outpatientservice.business.lis.hematology_biochemistry_urinalysis.ServiceParameterTestResultProjection
+import vn.vietlife.outpatientservice.business.lis.hematology_biochemistry_urinalysis.ServiceParameterTestResult
 import java.util.*
 
 @Repository
-interface LabSpecimenTestRepository : JpaRepository<SpecimenTest, UUID> {
+interface SpecimenTestRepository : JpaRepository<SpecimenTest, UUID> {
     fun findAllBySid(sid: String): List<SpecimenTest>
 
     @Query(
@@ -26,6 +26,16 @@ interface LabSpecimenTestRepository : JpaRepository<SpecimenTest, UUID> {
         sid: String,
         serviceIdParameterIdList: List<String>
     ): List<SpecimenTest>
+
+    fun findAllBySidAndServiceId(sid: String, serviceId: UUID): List<SpecimenTest>
+
+    @Query(
+        """
+            FROM SpecimenTest st 
+            WHERE COALESCE(CAST(st.sid AS string),'')|| COALESCE(CAST(st.serviceId AS string),'') IN :sidServiceIdList
+        """
+    )
+    fun findAllByConcatSidAndServiceIdIn(sidServiceIdList: List<String>): List<SpecimenTest>
 }
 
 @Component
@@ -60,13 +70,13 @@ class LabSpecimenTestJDBCTemplate(val namedParameterJdbcTemplate: NamedParameter
             WHERE hcp.register_order_id=:registerOrderId
     """
 
-    fun findAllByRegisterOrderId(registerOrderId: UUID): List<ServiceParameterTestResultProjection> {
+    fun findAllByRegisterOrderId(registerOrderId: UUID): List<ServiceParameterTestResult> {
         return namedParameterJdbcTemplate.query(
             SQLfindAllByRegisterOrderId,
             MapSqlParameterSource()
                 .addValue("registerOrderId", registerOrderId),
             BeanPropertyRowMapper(
-                ServiceParameterTestResultProjection::class.java
+                ServiceParameterTestResult::class.java
             )
         )
     }

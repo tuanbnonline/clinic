@@ -19,7 +19,7 @@ interface NursingCareProjection {
     fun getIcd(): String?
     fun getDoctorId(): UUID?
     fun getDoctorName(): String?
-    fun getNursingLevel(): Int?
+    fun getNursingLevel(): String?
     fun getExamDate(): LocalDate?
     fun getNote(): String?
     fun getNursingStatus(): String?

@@ -81,7 +81,7 @@ interface AdminClient {
 
     @GetMapping("/api/v1/services/details")
     fun findAllServiceDetailByIdIn(
-        @RequestParam ids: List<UUID>,
+        @RequestParam ids: Set<UUID>,
         pageable: Pageable = Pageable.unpaged()
     ): FeignResponse<List<ServiceFeignResponse>>
 
@@ -91,7 +91,7 @@ interface AdminClient {
 
     @GetMapping("/api/v1/service-groups/search")
     fun findAllServiceGroupByIdIn(
-        @RequestParam ids: List<UUID>,
+        @RequestParam ids: Set<UUID>,
         pageable: Pageable = Pageable.unpaged()
     ): FeignResponsePage<ServiceGroupFeignResponse>
 

@@ -3,18 +3,16 @@ package vn.vietlife.outpatientservice.business.lis.microbiology
 import org.modelmapper.ModelMapper
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.context.event.EventListener
-import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.multipart.MultipartFile
-import vn.vietlife.core.constant.ServiceGroupCode
 import vn.vietlife.core.constant.file.ObjectType
-import vn.vietlife.outpatientservice.business.cls.ClsServiceResultHeaderService
+import vn.vietlife.outpatientservice.business.cls.ServiceResultHeaderService
 import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderStatus
 import vn.vietlife.outpatientservice.business.event.MicrobiologyPrescribedServiceEvent
 import vn.vietlife.outpatientservice.business.event.RegisterOrderExecutedEvent
 import vn.vietlife.outpatientservice.business.event.RegisterServiceExecutedEvent
-import vn.vietlife.outpatientservice.business.lis.specimen.LabSpecimenService
+import vn.vietlife.outpatientservice.business.lis.specimen.SpecimenService
 import vn.vietlife.outpatientservice.business.lis.entity.ServiceResultTestStatus
 import vn.vietlife.outpatientservice.business.lis.entity.microbiology.AntibiogramServiceTestResult
 import vn.vietlife.outpatientservice.business.lis.entity.microbiology.AntibiogramServiceTestResultDetail
@@ -25,7 +23,6 @@ import vn.vietlife.outpatientservice.business.lis.entity.microbiology.MicroObser
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.NotFoundException
 import vn.vietlife.utils.exception.OperationException
-import vn.vietlife.utils.exception.ValidationException
 import vn.vietlife.utils.feign.AdminClient
 import vn.vietlife.utils.feign.FileClient
 import java.time.LocalDateTime
@@ -34,8 +31,8 @@ import java.util.*
 @Service
 class MicrobiologyServiceTestService(
     val eventPublisher: ApplicationEventPublisher,
-    val lisSpecimenService: LabSpecimenService,
-    val clsServiceResultHeaderService: ClsServiceResultHeaderService,
+    val lisSpecimenService: SpecimenService,
+    val serviceResultHeaderService: ServiceResultHeaderService,
     val microObservationServiceTestResultRepository: MicroObservationServiceTestResultRepository,
     val cultivationServiceTestResultRepository: CultivationServiceTestResultRepository,
     val antibiogramServiceTestResultRepository: AntibiogramServiceTestResultRepository,
@@ -79,7 +76,7 @@ class MicrobiologyServiceTestService(
     ): MicrobiologyServiceTestResultResponse {
 
 
-        val serviceResultHeader = clsServiceResultHeaderService.findById(resultHeaderId)
+        val serviceResultHeader = serviceResultHeaderService.findById(resultHeaderId)
         //ANTIBIOGRAM,CULTIVATION,MICRO_OBSERVATION
         val dto = modelMapper.map(serviceResultHeader, MicrobiologyServiceTestResultResponse::class.java)
 
@@ -152,7 +149,7 @@ class MicrobiologyServiceTestService(
         imageAttachFile: List<MultipartFile>?
     ): MicrobiologyServiceTestResultResponse {
 
-        val serviceResultHeader = clsServiceResultHeaderService.findById(resultHeaderId)
+        val serviceResultHeader = serviceResultHeaderService.findById(resultHeaderId)
         if (resultHeaderAttachFile != null && resultHeaderAttachFile.isNotEmpty()) {
             fileClient.uploadLocalMultipleFiles(
                 resultHeaderAttachFile,
@@ -220,7 +217,7 @@ class MicrobiologyServiceTestService(
 
     @Transactional
     fun confirmResult(resultHeaderId: UUID, serviceId: UUID) {
-        val serviceResultHeader = clsServiceResultHeaderService.findById(resultHeaderId)
+        val serviceResultHeader = serviceResultHeaderService.findById(resultHeaderId)
         serviceResultHeader.status = ClsServiceResultHeaderStatus.CONFIRMED
 
         val microObservation = microObservationServiceTestResultRepository.findByResultHeaderIdAndServiceId(
@@ -253,7 +250,7 @@ class MicrobiologyServiceTestService(
 
     @Transactional
     fun deliveryResult(resultHeaderId: UUID) {
-        val serviceResultHeader = clsServiceResultHeaderService.findById(resultHeaderId)
+        val serviceResultHeader = serviceResultHeaderService.findById(resultHeaderId)
 
         microObservationServiceTestResultRepository.findAllByResultHeaderId(serviceResultHeader.id!!)
             .all { it.status == ServiceResultTestStatus.CONFIRM }.let { allConfirmed ->
