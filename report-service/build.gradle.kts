@@ -27,6 +27,8 @@ java {
 repositories {
     mavenCentral()
     gradlePluginPortal()
+    maven { url = uri("https://jaspersoft.jfrog.io/artifactory/third-party-ce-artifacts/") }
+    maven { url = uri("https://jaspersoft.jfrog.io/artifactory/third-party-ce-releases/") }
 }
 
 dependencies {
@@ -39,10 +41,15 @@ dependencies {
     implementation("com.fasterxml.jackson.datatype:jackson-datatype-jsr310")
     implementation("com.fasterxml.jackson.module:jackson-module-kotlin")
     implementation("org.jetbrains.kotlin:kotlin-reflect")
+    implementation("org.springframework.cloud:spring-cloud-starter-netflix-eureka-client")
 
     implementation("org.apache.poi:poi-ooxml:5.4.1")
 //    implementation("org.springframework.cloud:spring-cloud-starter-netflix-eureka-client")
 //    implementation("org.springframework.cloud:spring-cloud-starter-openfeign")
+
+    implementation("net.sf.jasperreports:jasperreports:6.21.0")
+    implementation("com.github.librepdf:openpdf:1.3.32")
+    implementation("net.sf.jasperreports:jasperreports-fonts:6.21.0")
 
     implementation(project(":libraries:utils"))
     implementation(project(":libraries:core"))
@@ -50,21 +57,32 @@ dependencies {
     implementation("com.fasterxml.jackson.datatype:jackson-datatype-hibernate6:2.19.2")
     implementation("org.springframework.boot:spring-boot-starter-jooq:3.5.4")
 
+    jooqCodegen("org.jooq:jooq-codegen")
+
     testImplementation("org.springframework.boot:spring-boot-starter-test")
     testImplementation("org.jetbrains.kotlin:kotlin-test-junit5")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 
     jooqCodegen("org.postgresql:postgresql:42.7.7")
+
+    configurations.all {
+        exclude(group = "com.lowagie", module = "itext")
+    }
+
 }
 
 jooq {
-    version = "3.19.25"
     configuration {
-//        basedir = "main/kotlin"
+        logging = org.jooq.meta.jaxb.Logging.WARN
+
+        jdbc {
+            driver = "org.postgresql.Driver"
+            url = "jdbc:postgresql://172.16.0.253:6543/vld_smart_his"
+            user = "postgres"
+            password = "123456a@"
+        }
+
         generator {
-            generate {
-                records = false
-            }
             name = "org.jooq.codegen.KotlinGenerator"
             database {
                 schemata = listOf(
@@ -72,19 +90,61 @@ jooq {
                     org.jooq.meta.jaxb.SchemaMappingType().withInputSchema("hms")
                 )
             }
+            generate {
+                isRecords = false
+                isPojos = true
+                isDaos = true
+            }
             target {
-                packageName = "vn.vld.jooq"
-                directory = "$projectDir/src/main/kotlin"
+                packageName = "vn.vietlife.reportservice.jooq"
+                directory = layout.buildDirectory.dir("generated-sources/jooq").get().asFile.absolutePath
             }
         }
-        jdbc {
-            driver = "org.postgresql.Driver"
-            url = "jdbc:postgresql://172.16.0.253:6543/smart_his"
-            user = "postgres"
-            password = "123456a@"
+    }
+}
+
+// build.gradle.kts
+jooq {
+    version = "3.19.0" // Match your plugin version
+
+    // Define a code generation execution
+    executions {
+        create("main") {
+            configuration {
+                logging = org.jooq.meta.jaxb.Logging.WARN
+
+                jdbc {
+                    driver = "org.postgresql.Driver"
+                    url = "jdbc:postgresql://172.16.0.253:6543/vld_smart_his"
+                    user = "postgres"
+                    password = "123456a@"
+                }
+
+                generator {
+                    name = "org.jooq.codegen.KotlinGenerator"
+                    database {
+                        schemata = listOf(
+                            org.jooq.meta.jaxb.SchemaMappingType().withInputSchema("system"),
+                            org.jooq.meta.jaxb.SchemaMappingType().withInputSchema("hms")
+                        )
+                    }
+                    generate {
+                        isRecords = false
+                        isPojos = true
+                        isDaos = true
+                    }
+                    target {
+                        packageName = "vn.vietlife.reportservice.jooq"
+                        directory = layout.buildDirectory.dir("generated-sources/jooq").get().asFile.absolutePath
+                    }
+                }
+            }
         }
     }
+}
 
+sourceSets["main"].java {
+    srcDir(layout.buildDirectory.dir("generated-sources/jooq"))
 }
 
 kotlin {
