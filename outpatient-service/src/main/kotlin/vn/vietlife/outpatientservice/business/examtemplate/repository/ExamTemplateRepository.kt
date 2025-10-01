@@ -15,10 +15,11 @@ interface ExamTemplateRepository : JpaRepository<ExamTemplate, UUID> {
     @Query(
         """
         select et.*,s.name as serviceName,e.full_name as ownerName,createdBy.full_name as createdByName
-        from exam_template et
+        from hms.exam_template et
             left join system.sys_service s on et.service_id = s.id and s.is_deleted = false
             left join system.sys_employee e on et.owner = e.id and e.is_deleted = false
-            left join system.sys_employee createdBy on et.created_by = createdBy.id and createdBy.is_deleted = false
+            left join system.sys_user u on et.created_by = u.id
+            left join system.sys_employee createdBy on u.employee_id = createdBy.id and createdBy.is_deleted = false
         where et.is_deleted = false
         and (coalesce(:#{#search.keyword}, null) is null 
             or unaccent(et.code) ilike concat('%',unaccent(:#{#search.keyword}),'%')

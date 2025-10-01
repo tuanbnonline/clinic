@@ -6,5 +6,5 @@ import java.util.*
 
 interface ExamIcdTemplateRepository : JpaRepository<ExamIcdTemplate, UUID> {
     fun deleteAllByExamOverviewTemplateId(examOverviewTemplateId: UUID)
-    fun findAllByExamOverviewTemplateId(examOverviewTemplateId: UUID): MutableList<ExamIcdTemplate>
+    fun findAllByExamOverviewTemplateIdOrderByIsPrimaryDesc(examOverviewTemplateId: UUID): MutableList<ExamIcdTemplate>
 }

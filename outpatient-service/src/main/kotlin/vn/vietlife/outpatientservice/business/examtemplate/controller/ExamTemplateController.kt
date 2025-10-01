@@ -23,6 +23,11 @@ class ExamTemplateController(
         return BaseResponse(examTemplateService.getById(id))
     }
 
+    @GetMapping("/{id}/detail")
+    fun getByIdDetail(@PathVariable id: UUID): BaseResponse {
+        return BaseResponse(examTemplateService.getByIdDetail(id))
+    }
+
     @PostMapping
     fun createTemplate(@RequestBody request: ExamTemplateRequest): BaseResponse {
         return BaseResponse(examTemplateService.createTemplate(request))

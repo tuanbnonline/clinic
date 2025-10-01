@@ -55,7 +55,8 @@ data class ExamIcdTemplateRequest(
     var icdContent: String? = null,
     var isPrimary: Boolean? = false,
 ) {
-    fun toExamIcdTemplate(): ExamIcdTemplate {
+    fun toExamIcdTemplate(): ExamIcdTemplate? {
+        if (icdCode == null) return null
         return ExamIcdTemplate(
             id = id,
             icdId = icdId,

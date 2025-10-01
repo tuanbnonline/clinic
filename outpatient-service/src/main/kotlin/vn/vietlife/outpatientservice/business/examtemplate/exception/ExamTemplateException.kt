@@ -17,3 +17,9 @@ class ExamTemplateNotFoundException(code: String, message: String, data: Any? = 
     override fun getResponseCode(): ResponseCode = ResponseCode.OUTPATIENT_NOT_FOUND
 
 }
+
+class ExamIcdTemplateNotValidException(code: String, message: String, data: Any? = null) :
+    ExamTemplateException(code, message, data) {
+    override fun getResponseCode(): ResponseCode = ResponseCode.OUTPATIENT_PRECONDITION_FAILED
+
+}

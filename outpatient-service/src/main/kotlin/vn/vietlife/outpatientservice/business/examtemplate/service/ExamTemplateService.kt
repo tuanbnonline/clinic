@@ -7,10 +7,13 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.outpatientservice.business.examtemplate.dto.request.ExamTemplateRequest
 import vn.vietlife.outpatientservice.business.examtemplate.dto.request.SearchExamTemplate
+import vn.vietlife.outpatientservice.business.examtemplate.dto.response.ExamIcdTemplateResponse
 import vn.vietlife.outpatientservice.business.examtemplate.dto.response.ExamTemplateProjection
+import vn.vietlife.outpatientservice.business.examtemplate.dto.response.ExamTemplateResponse
 import vn.vietlife.outpatientservice.business.examtemplate.entity.ExamTemplate
 import vn.vietlife.outpatientservice.business.examtemplate.exception.ExamTemplateNotFoundException
 import vn.vietlife.outpatientservice.business.examtemplate.repository.ExamTemplateRepository
+import vn.vietlife.utils.feign.AdminClient
 import vn.vietlife.utils.jpa.JpaUtils
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -25,6 +28,7 @@ class ExamTemplateService(
     private val examIcdTemplateService: ExamIcdTemplateService,
     private val examOverviewReasonTplService: ExamOverviewReasonTplService,
     private val examOverviewTemplateService: ExamOverviewTemplateService,
+    private val adminClient: AdminClient,
 ) {
     fun search(searchExamTemplate: SearchExamTemplate, pageable: Pageable): Page<ExamTemplateProjection> {
         return examTemplateRepository.search(searchExamTemplate, pageable)
@@ -37,6 +41,28 @@ class ExamTemplateService(
         )
     }
 
+    fun getByIdDetail(id: UUID): ExamTemplateResponse {
+        val rs = ExamTemplateResponse()
+        getById(id).also {
+            modelMapper.map(it, rs)
+        }
+        val general = examOverviewTemplateService.getByExamTemplateId(id).also {
+            modelMapper.map(it, rs.general)
+        }
+        general?.id?.let { overviewId ->
+            examIcdTemplateService.getByExamOverviewTemplateId(overviewId).also {
+                rs.general.icds = it.map { icd -> modelMapper.map(icd, ExamIcdTemplateResponse::class.java) }
+            }
+
+            examOverviewReasonTplService.getByExamOverviewTemplateId(overviewId).also {
+                modelMapper.map(it, rs.general)
+            }
+
+        }
+
+        return rs
+    }
+
     fun createTemplate(request: ExamTemplateRequest): ExamTemplate {
         val entity = modelMapper.map(request, ExamTemplate::class.java).apply {
             code = generateCode()
@@ -46,7 +72,13 @@ class ExamTemplateService(
 
         examIcdTemplateService.createWithExamOverviewTemplate(overview, request.general.icds)
         examOverviewReasonTplService.createWithExamOverviewTemplate(overview, request.general)
-
+        if (!overview.reasonOther.isNullOrEmpty()) {
+            adminClient.saveCommonCategory(
+                "EXAM_REASON", mapOf(
+                    "name" to overview.reasonOther!!
+                )
+            )
+        }
         return entity
     }
 
@@ -59,6 +91,13 @@ class ExamTemplateService(
 
         examIcdTemplateService.updateWithExamOverviewTemplate(overview, request.general.icds)
         examOverviewReasonTplService.updateWithExamOverviewTemplate(overview, request.general)
+        if (!overview.reasonOther.isNullOrEmpty()) {
+            adminClient.saveCommonCategory(
+                "EXAM_REASON", mapOf(
+                    "name" to overview.reasonOther!!
+                )
+            )
+        }
         return oldEntity
     }
 
