@@ -47,9 +47,9 @@ dependencies {
 //    implementation("org.springframework.cloud:spring-cloud-starter-netflix-eureka-client")
 //    implementation("org.springframework.cloud:spring-cloud-starter-openfeign")
 
-    implementation("net.sf.jasperreports:jasperreports:6.21.0")
-    implementation("com.github.librepdf:openpdf:1.3.32")
-    implementation("net.sf.jasperreports:jasperreports-fonts:6.21.0")
+    implementation("net.sf.jasperreports:jasperreports:7.0.3")
+    implementation("net.sf.jasperreports:jasperreports-fonts:7.0.3")
+    implementation("net.sf.jasperreports:jasperreports-pdf:7.0.3")
 
     implementation(project(":libraries:utils"))
     implementation(project(":libraries:core"))
