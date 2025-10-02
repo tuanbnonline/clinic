@@ -19,7 +19,7 @@ class PharmaReportService(
     }
 
     fun exportJasperPdf(): ByteArray {
-        val jrxml = this::class.java.getResourceAsStream("/jasper-templates/prescription.jrxml")
+        val jrxml = this::class.java.getResourceAsStream("/jasper-templates/register-order.jrxml")
         val jasperReport = JasperCompileManager.compileReport(jrxml)
 
         val items: List<Map<String, Any?>> = listOf(
