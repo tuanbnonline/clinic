@@ -1,10 +1,10 @@
 package vn.vietlife.customerservice.business.pricePolicy.service
 
-import jakarta.transaction.Transactional
 import org.modelmapper.ModelMapper
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.customerservice.business.pricePolicy.dto.request.PricePolicyDetailRequest
 import vn.vietlife.customerservice.business.pricePolicy.dto.request.SearchPricePolicyDetailRequest
 import vn.vietlife.customerservice.business.pricePolicy.dto.response.PricePolicyDetailProjection

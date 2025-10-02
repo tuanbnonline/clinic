@@ -1,8 +1,8 @@
 package vn.vietlife.adminservice.business.category.service.impl
 
 import com.fasterxml.jackson.databind.ObjectMapper
-import jakarta.transaction.Transactional
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.adminservice.business.category.dto.request.SurveyQuestionRequestDTO
 import vn.vietlife.adminservice.business.category.dto.response.SurveyQuestionResponseDTO
 import vn.vietlife.adminservice.business.category.entity.CategoryType

@@ -1,7 +1,7 @@
 package vn.vietlife.scheduleservice.business.schedulecommon.seqGenerate.service
 
-import jakarta.transaction.Transactional
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.scheduleservice.business.schedulecommon.seqGenerate.entity.SeqGenerateTable
 import vn.vietlife.scheduleservice.business.schedulecommon.seqGenerate.repository.SeqGenerateTableRepository
 

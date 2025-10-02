@@ -1,10 +1,10 @@
 package vn.vietlife.customerservice.business.appointment.service
 
-import jakarta.transaction.Transactional
 import org.modelmapper.ModelMapper
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.customerservice.business.appointment.dto.request.AppointmentRequestDTO
 import vn.vietlife.customerservice.business.appointment.dto.request.AppointmentRequestDetailDTO
 import vn.vietlife.customerservice.business.appointment.dto.request.SearchAppointmentRequestDTO

@@ -1,13 +1,11 @@
 package vn.vietlife.outpatientservice.business.register.service
 
-import jakarta.transaction.Transactional
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
 import org.modelmapper.ModelMapper
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
-import org.springframework.web.bind.annotation.RequestParam
-import vn.vietlife.core.config.enum.RegisterTypePolicyEnumType
+import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.constant.outpatient.RegisterTypePolicy
 import vn.vietlife.outpatientservice.business.register.constants.TypePolicy
 import vn.vietlife.outpatientservice.business.register.dto.request.SearchRegisterPoliciesRequest

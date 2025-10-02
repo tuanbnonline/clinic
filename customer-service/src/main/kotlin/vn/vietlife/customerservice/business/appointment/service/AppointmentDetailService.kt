@@ -1,8 +1,8 @@
 package vn.vietlife.customerservice.business.appointment.service
 
-import jakarta.transaction.Transactional
 import org.modelmapper.ModelMapper
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.customerservice.business.appointment.dto.request.AppointmentRequestDetailDTO
 import vn.vietlife.customerservice.business.appointment.entity.AppointmentDetail
 import vn.vietlife.customerservice.business.appointment.exception.AppointmentDetailNotFoundException
