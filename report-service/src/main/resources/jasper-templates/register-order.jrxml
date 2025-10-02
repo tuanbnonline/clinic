@@ -69,11 +69,22 @@
         <element kind="textField" uuid="9e89cd51-d063-431d-aa19-1fe50dd5f407" x="120" y="30" width="120" height="15"
                  fontName="DejaVu Sans" blankWhenNull="true" bold="false" hTextAlign="Right" vTextAlign="Middle"
                  textAdjust="StretchHeight" positionType="Float" style="base">
+            <printWhenExpression>
+                <![CDATA[$P{SITE_PHONE} != null && !$P{SITE_PHONE}.isEmpty() && $P{SITE_WEBSITE} != null && !$P{SITE_WEBSITE}.isEmpty()]]></printWhenExpression>
+            <expression><![CDATA["SĐT: " + $P{SITE_PHONE}]]></expression>
+        </element>
+        <element kind="textField" uuid="9e89cd51-d063-431d-aa19-1fe50dd5f407" x="260" y="30" width="120" height="15"
+                 fontName="DejaVu Sans" blankWhenNull="true" bold="false" hTextAlign="Right" vTextAlign="Middle"
+                 textAdjust="StretchHeight" positionType="Float" style="base">
+            <printWhenExpression>
+                <![CDATA[$P{SITE_WEBSITE} == null || $P{SITE_WEBSITE}.isEmpty()]]></printWhenExpression>
             <expression><![CDATA["SĐT: " + $P{SITE_PHONE}]]></expression>
         </element>
         <element kind="textField" uuid="6a47b053-a18c-4786-b95f-c5e8729632b5" x="240" y="30" width="140" height="15"
                  fontName="DejaVu Sans" textAdjust="StretchHeight" blankWhenNull="true" bold="false" hTextAlign="Right"
                  vTextAlign="Middle" positionType="Float" style="base">
+            <printWhenExpression>
+                <![CDATA[$P{SITE_WEBSITE} != null && !$P{SITE_WEBSITE}.isEmpty()]]></printWhenExpression>
             <expression><![CDATA["Web: " + $P{SITE_WEBSITE}]]></expression>
         </element>
         <element kind="textField" uuid="5588bee7-2c95-46e8-a10d-d9e7145e9af7" x="120" y="45" width="260" height="15"
@@ -193,26 +204,28 @@
     <detail>
         <band height="15">
             <element kind="textField" x="0" y="0" width="30" height="15" style="cell" vTextAlign="Middle"
-                     hTextAlign="Center">
+                     hTextAlign="Center" stretchType="ElementGroupHeight">
                 <box>
                     <pen lineWidth="0.5" lineColor="#000000"/>
                 </box>
                 <expression><![CDATA[$V{REPORT_COUNT}]]></expression>
             </element>
-            <element kind="textField" x="30" y="0" width="150" height="15" style="cell" vTextAlign="Middle">
+            <element kind="textField" x="30" y="0" width="150" height="15" style="cell" vTextAlign="Middle"
+                     stretchType="ElementGroupHeight">
                 <box>
                     <pen lineWidth="0.5" lineColor="#000000"/>
                 </box>
                 <expression><![CDATA[$F{serviceName}]]></expression>
             </element>
             <element kind="textField" x="180" y="0" width="60" height="15" style="cell" vTextAlign="Middle"
-                     hTextAlign="Center">
+                     hTextAlign="Center" stretchType="ElementGroupHeight">
                 <box>
                     <pen lineWidth="0.5" lineColor="#000000"/>
                 </box>
                 <expression><![CDATA[$F{quantity}]]></expression>
             </element>
-            <element kind="textField" x="240" y="0" width="140" height="15" style="cell" vTextAlign="Middle">
+            <element kind="textField" x="240" y="0" width="140" height="15" style="cell" vTextAlign="Middle"
+                     stretchType="ElementGroupHeight">
                 <box>
                     <pen lineWidth="0.5" lineColor="#000000"/>
                 </box>

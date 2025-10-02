@@ -21,6 +21,7 @@ import vn.vietlife.outpatientservice.business.examination.repository.ExamIcdRepo
 import vn.vietlife.outpatientservice.business.examination.repository.ExamPrescriptionDetailRepository
 import vn.vietlife.outpatientservice.business.examination.repository.ExamPrescriptionRepository
 import vn.vietlife.outpatientservice.business.register.service.SeqGenerateTableService
+import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.feign.PharmaClient
 import vn.vietlife.utils.feign.dto.request.ExamPrescriptionFeignRequest
 import java.time.LocalDate
@@ -36,6 +37,7 @@ class ExamConclusionService(
     private val seqGenerateTableService: SeqGenerateTableService,
     private val objectMapper: ObjectMapper,
     private val pharmaClient: PharmaClient,
+    private val requestUtils: RequestUtils
 ) {
     fun findByExam(examId: UUID): ExamConclusionResponse? {
         val examConclusion = examConclusionRepository.findByExamId(examId) ?: return null
@@ -113,6 +115,7 @@ class ExamConclusionService(
                     prescription?.code ?: generatePrescriptionCode()
                 )
             prescription.type = ExamPrescriptionType.MEDICINE
+            prescription.doctorId = requestUtils.getEmployeeId()
             prescription = examPrescriptionRepository.save(prescription)
 
             val prescriptionDetails = getPrescriptionDetails(prescription.id!!)
