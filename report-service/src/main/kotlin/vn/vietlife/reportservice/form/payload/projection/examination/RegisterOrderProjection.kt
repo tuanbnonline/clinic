@@ -3,11 +3,6 @@ package vn.vietlife.reportservice.form.payload.projection.examination
 import java.time.LocalDateTime
 
 interface RegisterOrderProjection {
-    val siteName: String
-    val siteAddress: String
-    val sitePhone: String
-    val siteWebsite: String
-    val siteEmail: String
     val registerOrderNumber: String
     val pid: String
     val registerCode: String
