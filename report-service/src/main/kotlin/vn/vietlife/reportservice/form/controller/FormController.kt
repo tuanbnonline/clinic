@@ -14,8 +14,19 @@ class FormController(
     private val pharmaReportService: PharmaReportService,
     private val examinationReportService: ExaminationReportService
 ) {
-    @PostMapping("prescription/{prescriptionCode}")
-    fun exportPdf(@PathVariable prescriptionCode: String) =
-        examinationReportService.registerOrder(prescriptionCode).toPdfResponse("Đơn thuốc $prescriptionCode")
+    @PostMapping("exam-prescription/{prescriptionCode}")
+    fun exportExamPrescription(@PathVariable prescriptionCode: String) =
+        examinationReportService.examPrescription(prescriptionCode)
+            .toPdfResponse("Đơn thuốc $prescriptionCode")
+
+    @PostMapping("register-prescription/{registerCode}")
+    fun exportRegisterPrescription(@PathVariable registerCode: String) =
+        examinationReportService.registerPrescription(registerCode)
+            .toPdfResponse("Đơn thuốc tổng hợp hồ sơ $registerCode")
+
+    @PostMapping("register-order/{registerOrderNumber}")
+    fun exportPdf(@PathVariable registerOrderNumber: String) =
+        examinationReportService.registerOrder(registerOrderNumber)
+            .toPdfResponse("Phiếu chỉ định dịch vụ $registerOrderNumber")
 
 }

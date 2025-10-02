@@ -25,6 +25,7 @@ data class ExamPrescriptionEntity(
     var id: UUID? = null,
     var examId: UUID? = null,
     var code: String? = null,
+    var doctorId: UUID? = null,
     @Type(ExamPrescriptionTypeEnumType::class)
     @Column(columnDefinition = "hms.exam_prescription_type")
     var type: ExamPrescriptionType? = null,

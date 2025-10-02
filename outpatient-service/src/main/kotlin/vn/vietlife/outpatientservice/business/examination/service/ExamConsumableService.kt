@@ -13,6 +13,7 @@ import vn.vietlife.outpatientservice.business.examination.exception.ExamPrescrip
 import vn.vietlife.outpatientservice.business.examination.repository.ExamPrescriptionDetailRepository
 import vn.vietlife.outpatientservice.business.examination.repository.ExamPrescriptionRepository
 import vn.vietlife.outpatientservice.business.register.service.SeqGenerateTableService
+import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.feign.PharmaClient
 import vn.vietlife.utils.feign.dto.request.StorageBatchUsed
 import java.time.LocalDate
@@ -25,7 +26,8 @@ class ExamConsumableService(
     private val examPrescriptionDetailRepository: ExamPrescriptionDetailRepository,
     private val seqGenerateTableService: SeqGenerateTableService,
     private val objectMapper: ObjectMapper,
-    private val pharmaClient: PharmaClient
+    private val pharmaClient: PharmaClient,
+    private val requestUtils: RequestUtils,
 ) {
     fun findByExam(examId: UUID, pageable: Pageable): ExamConsumableResponse? {
         println("findByExam")
@@ -59,6 +61,7 @@ class ExamConsumableService(
                 generatePrescriptionCode()
             )
             examPrescription.type = ExamPrescriptionType.CONSUMABLE
+            examPrescription.doctorId = requestUtils.getEmployeeId()
             prescription = examPrescriptionRepository.save(examPrescription)
         }
 
