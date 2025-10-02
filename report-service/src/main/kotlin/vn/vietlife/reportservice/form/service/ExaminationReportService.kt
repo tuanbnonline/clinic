@@ -6,13 +6,11 @@ import net.sf.jasperreports.engine.JasperFillManager
 import net.sf.jasperreports.engine.data.JRBeanCollectionDataSource
 import org.springframework.stereotype.Service
 import vn.vietlife.reportservice.form.repository.ExaminationReportRepository
-import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.mapper.toMapParams
 
 
 @Service
 class ExaminationReportService(
-    private val requestUtils: RequestUtils,
     private val categoryReportService: CategoryReportService,
     private val examinationReportRepository: ExaminationReportRepository
 ) {
@@ -36,6 +34,28 @@ class ExaminationReportService(
         val jasperPrint = JasperFillManager.fillReport(jasperReport, (siteParams + prescriptionParams), dataSource)
         return JasperExportManager.exportReportToPdf(jasperPrint)
     }
+
+    //Gộp Đơn thuốc
+    fun registerPrescription(registerCode: String): ByteArray {
+        val jasperTemplate = this::class.java.getResourceAsStream("/jasper-templates/register-prescription.jrxml")
+        val jasperReport = JasperCompileManager.compileReport(jasperTemplate)
+
+        val siteParams = categoryReportService.site()
+
+        val prescriptionParams = examinationReportRepository
+            .findRegisterInfo(registerCode)
+            .toMapParams()
+            .toMutableMap()
+
+        val detail = examinationReportRepository
+            .findRegisterPrescriptionDetail(registerCode)
+            .map { it.toMapParams(false) }
+        val dataSource = JRBeanCollectionDataSource(detail)
+
+        val jasperPrint = JasperFillManager.fillReport(jasperReport, (siteParams + prescriptionParams), dataSource)
+        return JasperExportManager.exportReportToPdf(jasperPrint)
+    }
+
 
     //Phiếu chỉ định dịch vụ
     fun registerOrder(registerOrderNumber: String): ByteArray {
