@@ -13,12 +13,12 @@ class StockWastageController(
     private val stockWastageService: StockWastageService,
 ) {
     @PostMapping
-    fun createStockConsumption(@RequestBody request: StockWastageRequest): BaseResponse {
+    fun createStockWastage(@RequestBody request: StockWastageRequest): BaseResponse {
         return BaseResponse(stockWastageService.createStockWastage(request))
     }
 
     @PutMapping("/{id}")
-    fun updateStockConsumption(@PathVariable id: UUID, @RequestBody request: StockWastageRequest): BaseResponse {
-        return BaseResponse(stockWastageService.updateStockConsumption(id, request))
+    fun updateStockWastage(@PathVariable id: UUID, @RequestBody request: StockWastageRequest): BaseResponse {
+        return BaseResponse(stockWastageService.updateStockWastage(id, request))
     }
 }

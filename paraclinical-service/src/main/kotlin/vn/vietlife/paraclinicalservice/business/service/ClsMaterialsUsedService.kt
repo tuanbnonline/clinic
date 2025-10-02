@@ -55,6 +55,7 @@ class ClsMaterialsUsedService(
             }
         )
         //Save detail
+        clsMaterialsUsedDetailService.deleteAllClsMaterialUsedDetail(materialsUsed.id!!)
         val items = clsMaterialsUsedDetailService.saveAllClsMaterialUsedDetail(
             request.items.map { it.toMaterialsUsedDetail(materialsUsed.id!!) }
         )

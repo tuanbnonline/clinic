@@ -56,7 +56,7 @@ class StockWastageService(
         return stockDocument
     }
 
-    fun updateStockConsumption(id: UUID, request: StockWastageRequest): StockDocument {
+    fun updateStockWastage(id: UUID, request: StockWastageRequest): StockDocument {
         val stockDocument = request.toStockDocument()
         super.create(stockDocument)
         saveAllStockWastageItems(stockDocument, request)
@@ -90,7 +90,6 @@ class StockWastageService(
 
             stockDocumentDetailRepository.save(detail)
 
-            //Khong co vi da su dung
             storageStockQuantityService.minusStockQuantity(
                 pharmaId = it.pharmaId!!,
                 docRef = it.docReceiptId,

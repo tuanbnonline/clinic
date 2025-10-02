@@ -9,6 +9,7 @@ import vn.vietlife.paraclinicalservice.business.entity.ClsMaterialsUsedDetail
 import vn.vietlife.utils.feign.dto.request.pharma.StockDocumentFeignRequest
 import vn.vietlife.utils.feign.dto.request.pharma.StockWastageFeignRequest
 import vn.vietlife.utils.feign.dto.request.pharma.StockWastageItemFeignRequest
+import vn.vietlife.utils.number.plusMC
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.util.*
@@ -45,7 +46,7 @@ data class ClsMaterialUsedRequest(
             pharmaTypeId = null,
             status = StockDocumentStatus.EXPORTED,
             note = null,
-            items = items.map { it.toStockWastageItemFeignRequest() },
+            items = items.map { it.toStockWastageItemFeignRequest(this) },
         )
     }
 }
@@ -63,13 +64,13 @@ data class ClsMaterialsUsedItems(
     var guide: String? = null,
     var note: String? = null,
     var docRef: UUID? = null,
+    var docReceiptId: UUID? = null,
     var noFee: Boolean? = null,
     @field:NotNull
     var storageStockQuantityId: UUID,
 ) {
     fun toMaterialsUsedDetail(clsMaterialId: UUID? = null): ClsMaterialsUsedDetail {
         return ClsMaterialsUsedDetail(
-            id = this.id,
             clsMaterialId = clsMaterialId,
             pharmaId = this.pharmaId,
             unit = this.unit,
@@ -86,11 +87,19 @@ data class ClsMaterialsUsedItems(
         )
     }
 
-    fun toStockWastageItemFeignRequest(): StockWastageItemFeignRequest {
+    fun toStockWastageItemFeignRequest(clsMaterialUsedRequest: ClsMaterialUsedRequest): StockWastageItemFeignRequest {
         return StockWastageItemFeignRequest(
-            docReceiptId = this.docRef!!,
+            pharmaId = this.pharmaId,
+            unitId = this.unit,
+            quantity = this.quantity,
+            expireDate = this.expireDate,
+            priceSell = this.pricePurchase,
+            totalCostValue = (this.pricePurchase ?: BigDecimal.ZERO).plusMC(BigDecimal(this.quantity ?: 0.0)),
+            docReceiptId = this.docReceiptId!!,
+            docRef = this.docRef!!,
             batchNumber = this.batchNumber!!,
-            priceCost = this.priceCost?.toDouble() ?: 0.0
+            priceCost = this.priceCost?.toDouble() ?: 0.0,
+
         )
     }
 }

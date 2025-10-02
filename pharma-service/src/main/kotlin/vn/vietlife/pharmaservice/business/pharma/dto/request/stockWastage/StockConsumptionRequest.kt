@@ -47,9 +47,11 @@ data class StockWastageItemRequest(
     var expireDate: LocalDate? = null,
 
     var priceCost: Double,
+    var pricePurchase: Double,
     var totalCostValue: BigDecimal? = null,
 
     val docReceiptId: UUID,
+    val docRef: UUID,
     val priceSell: BigDecimal? = null,
 
     )
