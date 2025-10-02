@@ -1,5 +1,7 @@
 package vn.vietlife.reportservice.form.payload.projection.examination
 
+import java.time.LocalDateTime
+
 interface RegisterOrderProjection {
     val siteName: String
     val siteAddress: String
@@ -16,11 +18,12 @@ interface RegisterOrderProjection {
     val orderDepartment: String
     val diagnosis: String
     val note: String
-    val orderAt: String
+    val orderAt: LocalDateTime
     val orderDoctor: String
 }
 
 interface RegisterOrderServicesProjection {
+    val serviceGroupId: String
     val serviceGroupName: String
     val serviceName: String
     val quantity: String

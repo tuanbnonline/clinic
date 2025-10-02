@@ -44,7 +44,9 @@ interface ExaminationReportRepository : JpaRepository<PrintReportEntity, UUID> {
 
     @Query(
         """
-        SELECT sg.name     AS serviceGroupName,
+        SELECT 
+               sg.id       AS serviceGroupId,
+               sg.name     AS serviceGroupName,
                s.name      AS serviceName,
                rs.quantity AS quantity,
                d.name      AS serviceDepartment
