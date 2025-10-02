@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service
 import vn.vietlife.reportservice.form.repository.ExaminationReportRepository
 import vn.vietlife.utils.mapper.toMapParams
 
+
 @Service
 class ExaminationReportService(
     private val examinationReportRepository: ExaminationReportRepository
@@ -25,6 +26,8 @@ class ExaminationReportService(
             .findRegisterOrderServices(registerOrderNumber)
             .map { it.toMapParams(false) }
         val dataSource = JRBeanCollectionDataSource(services)
+
+        params["LOGO"] = javaClass.getResourceAsStream("/assets/logo-vietlife-clinic.png")
 
         val jasperPrint = JasperFillManager.fillReport(jasperReport, params, dataSource)
         return JasperExportManager.exportReportToPdf(jasperPrint)
