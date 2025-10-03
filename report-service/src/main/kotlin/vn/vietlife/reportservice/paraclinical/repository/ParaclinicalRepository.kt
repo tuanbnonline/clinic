@@ -1,14 +1,15 @@
 package vn.vietlife.reportservice.paraclinical.repository
 
+import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
+import vn.vietlife.reportservice.form.entity.PrintReportEntity
 import vn.vietlife.reportservice.paraclinical.dto.FunctionTestPrintRes
 import vn.vietlife.reportservice.paraclinical.dto.RadiologyPrintRes
-import vn.vietlife.reportservice.payment.dto.FeeAdvancePrintRes
 import java.util.*
 
 @Repository
-interface ParaclinicalRepository {
+interface ParaclinicalRepository : JpaRepository<PrintReportEntity, UUID> {
 
     @Query(
         """

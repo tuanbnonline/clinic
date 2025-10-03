@@ -384,7 +384,9 @@ WHERE hf.is_deleted = FALSE
        hf.fee_date          AS feeDate,
        hf.fee_type          AS feeType,
        hf.fee_status        AS feeStatus,
-       se.full_name        AS feeEmp
+       se.full_name        AS feeEmp,
+       hf.register_id       AS registerId,
+       hf.service_combo_customer_id AS serviceComboCustomerId
 
 FROM hms.fee hf
          LEFT JOIN hms.register hr

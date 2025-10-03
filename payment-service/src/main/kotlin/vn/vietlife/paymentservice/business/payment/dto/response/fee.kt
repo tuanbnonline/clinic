@@ -48,6 +48,9 @@ interface RegisterCompletePaymentSearchDataModel {
     val feeType: Long?
     val feeStatus: Long?
     val feeEmp: String?
+    val feeId: UUID?
+    val registerId: UUID?
+    val serviceComboCustomerId: UUID?
 }
 
 interface PaymentHistoriesProjection {
