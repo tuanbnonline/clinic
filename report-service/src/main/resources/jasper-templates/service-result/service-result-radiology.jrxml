@@ -12,17 +12,7 @@
     <property name="com.jaspersoft.studio.unit.columnWidth" value="pixel"/>
     <property name="com.jaspersoft.studio.unit.columnSpacing" value="pixel"/>
     <property name="net.sf.jasperreports.text.field.blank.when.null" value="true"/>
-    <style name="base" fontName="Times New Roman" fontSize="9.0" pdfEncoding="Identity-H" pdfEmbedded="true"/>
-    <style name="title" style="base" fontSize="12.0" bold="true"/>
-    <style name="bold" style="base" bold="true"/>
-    <style name="small" style="base" fontSize="8.0"/>
-    <style name="th" style="base" bold="true"/>
-    <style name="cell" style="base" mode="Opaque" backcolor="#FFFFFF">
-        <box style="base">
-            <pen lineWidth="0.5"/>
-        </box>
-        <paragraph lineSpacing="Single" leftIndent="3"/>
-    </style>
+    <template><![CDATA["jasper-templates/default.jrtx"]]></template>
     <parameter name="LOGO" class="java.io.InputStream"/>
     <parameter name="SITE_NAME" class="java.lang.String"/>
     <parameter name="SITE_ADDRESS" class="java.lang.String"/>
