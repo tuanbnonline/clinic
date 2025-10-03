@@ -1,4 +1,4 @@
-package vn.vietlife.reportservice.form.service
+package vn.vietlife.reportservice.paraclinical.service
 
 import net.sf.jasperreports.engine.JREmptyDataSource
 import net.sf.jasperreports.engine.JasperCompileManager
@@ -7,9 +7,12 @@ import net.sf.jasperreports.engine.JasperFillManager
 import net.sf.jasperreports.engine.data.JRBeanCollectionDataSource
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
+import vn.vietlife.core.constant.FILE_PUBLIC_PREFIX
 import vn.vietlife.core.constant.file.ObjectType
 import vn.vietlife.reportservice.form.payload.dataobject.serviceresult.ServiceResultRadiologyData
-import vn.vietlife.reportservice.form.repository.ServiceResultRepository
+import vn.vietlife.reportservice.form.service.CategoryReportService
+import vn.vietlife.reportservice.paraclinical.repository.ServiceResultRepository
+import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.FeignException
 import vn.vietlife.utils.feign.FileClient
 import vn.vietlife.utils.mapper.toMapParams
@@ -20,6 +23,7 @@ class ServiceResultReportService(
     private val serviceResultRepository: ServiceResultRepository,
     private val categoryReportService: CategoryReportService,
     private val fileClient: FileClient,
+    private val requestUtils: RequestUtils,
 ) {
 
 
@@ -62,7 +66,7 @@ class ServiceResultReportService(
         val params = mutableMapOf<String, Any?>().also {
             it.putAll(categoryReportService.site())
             rs?.data?.toMapParams()?.let { it1 -> it.putAll(it1) }
-            it["PATH_PREFIX"] = "http://localhost:8888/file-service/api/v1/public/file/preview/path/"
+            it["PATH_PREFIX"] = "${requestUtils.host}${FILE_PUBLIC_PREFIX}"
         }
 
         val jasperPrint = JasperFillManager.fillReport(jasperReport, params, dataSource)

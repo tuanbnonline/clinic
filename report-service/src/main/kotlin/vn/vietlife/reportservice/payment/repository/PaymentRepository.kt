@@ -1,13 +1,15 @@
 package vn.vietlife.reportservice.payment.repository
 
+import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
+import vn.vietlife.reportservice.form.entity.PrintReportEntity
 import vn.vietlife.reportservice.payment.dto.DiscountPrintRes
 import vn.vietlife.reportservice.payment.dto.FeeAdvancePrintRes
 import java.util.*
 
 @Repository
-interface PaymentRepository {
+interface PaymentRepository : JpaRepository<PrintReportEntity, UUID> {
 
     @Query(
         """

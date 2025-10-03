@@ -1,6 +1,12 @@
-package vn.vietlife.reportservice.form.payload.projection.serviceresult
+package vn.vietlife.reportservice.paraclinical.dto.serviceresult
 
-interface ServiceResultRadiologyProjection {
+interface ServiceResultFunctionTestProjection {
+    val logo: String?
+    val siteName: String?
+    val siteAddress: String?
+    val sitePhone: String?
+    val siteWebsite: String?
+    val siteEmail: String?
     val registerOrderNumber: String?
     val pid: String?
     val registerCode: String?
