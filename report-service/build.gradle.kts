@@ -45,7 +45,7 @@ dependencies {
 
     implementation("org.apache.poi:poi-ooxml:5.4.1")
 //    implementation("org.springframework.cloud:spring-cloud-starter-netflix-eureka-client")
-//    implementation("org.springframework.cloud:spring-cloud-starter-openfeign")
+    implementation("org.springframework.cloud:spring-cloud-starter-openfeign")
 
     implementation("net.sf.jasperreports:jasperreports:7.0.3")
     implementation("net.sf.jasperreports:jasperreports-fonts:7.0.3")

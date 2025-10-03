@@ -4,14 +4,25 @@ import net.sf.jasperreports.engine.JREmptyDataSource
 import net.sf.jasperreports.engine.JasperCompileManager
 import net.sf.jasperreports.engine.JasperExportManager
 import net.sf.jasperreports.engine.JasperFillManager
+import net.sf.jasperreports.engine.data.JRBeanCollectionDataSource
+import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
+import vn.vietlife.core.constant.file.ObjectType
+import vn.vietlife.reportservice.form.payload.dataobject.serviceresult.ServiceResultRadiologyData
 import vn.vietlife.reportservice.form.repository.ServiceResultRepository
+import vn.vietlife.utils.exception.FeignException
+import vn.vietlife.utils.feign.FileClient
+import vn.vietlife.utils.mapper.toMapParams
+import java.util.*
 
 @Service
 class ServiceResultReportService(
     private val serviceResultRepository: ServiceResultRepository,
     private val categoryReportService: CategoryReportService,
+    private val fileClient: FileClient,
 ) {
+
+
     fun exportPdfResultFunctionTest(): ByteArray {
         val jrxml = javaClass.getResourceAsStream("/jasper-templates/service-result/service-result-function-test.jrxml")
         val jasperReport = JasperCompileManager.compileReport(jrxml)
@@ -23,13 +34,38 @@ class ServiceResultReportService(
         return JasperExportManager.exportReportToPdf(jasperPrint)
     }
 
-    fun exportPdfResultRadiology(): ByteArray {
+    fun getResultRadiology(resultRadiologyId: UUID): ServiceResultRadiologyData? {
+        val rs = serviceResultRepository.getServiceResultRadiology(resultRadiologyId)
+        val attachments = fileClient.getByObjectIdAndObjectType(
+            resultRadiologyId,
+            ObjectType.SERVICE_RESULT_RADIOLOGY
+        ).run {
+            if (status == HttpStatus.OK.value()) {
+                data
+            } else {
+                throw FeignException("GetAttachmentError", "Không thể tải tệp đính kèm")
+            }
+        }
+        return ServiceResultRadiologyData(
+            data = rs,
+            attachments = attachments
+        )
+    }
+
+    fun exportPdfResultRadiology(resultRadiologyId: UUID): ByteArray {
         val jrxml = javaClass.getResourceAsStream("/jasper-templates/service-result/service-result-radiology.jrxml")
         val jasperReport = JasperCompileManager.compileReport(jrxml)
+        val rs = getResultRadiology(resultRadiologyId)
+
+        val dataSource = JRBeanCollectionDataSource(rs?.attachments)
+
         val params = mutableMapOf<String, Any?>().also {
             it.putAll(categoryReportService.site())
+            rs?.data?.toMapParams()?.let { it1 -> it.putAll(it1) }
+            it["PATH_PREFIX"] = "http://localhost:8888/file-service/api/v1/public/file/preview/path/"
         }
-        val jasperPrint = JasperFillManager.fillReport(jasperReport, params, JREmptyDataSource())
+
+        val jasperPrint = JasperFillManager.fillReport(jasperReport, params, dataSource)
         return JasperExportManager.exportReportToPdf(jasperPrint)
 
     }
