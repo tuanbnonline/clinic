@@ -1,5 +1,6 @@
 package vn.vietlife.reportservice.form.service
 
+import net.sf.jasperreports.engine.JREmptyDataSource
 import net.sf.jasperreports.engine.JasperCompileManager
 import net.sf.jasperreports.engine.JasperExportManager
 import net.sf.jasperreports.engine.JasperFillManager
@@ -56,6 +57,22 @@ class ExaminationReportService(
         return JasperExportManager.exportReportToPdf(jasperPrint)
     }
 
+    //Kết quả khám
+    fun examinationResult(examNumber: String): ByteArray {
+        val jasperTemplate = this::class.java.getResourceAsStream("/jasper-templates/examination-result.jrxml")
+        val jasperReport = JasperCompileManager.compileReport(jasperTemplate)
+
+        val siteParams = categoryReportService.site()
+
+        val prescriptionParams = examinationReportRepository
+            .findExaminationResult(examNumber)
+            .toMapParams()
+            .toMutableMap()
+
+        val jasperPrint =
+            JasperFillManager.fillReport(jasperReport, (siteParams + prescriptionParams), JREmptyDataSource())
+        return JasperExportManager.exportReportToPdf(jasperPrint)
+    }
 
     //Phiếu chỉ định dịch vụ
     fun registerOrder(registerOrderNumber: String): ByteArray {
