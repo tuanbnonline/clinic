@@ -9,6 +9,7 @@ import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.core.constant.file.ObjectType
 import vn.vietlife.paraclinicalservice.business.dto.ServiceResultRequest
 import vn.vietlife.paraclinicalservice.business.dto.request.ServiceResultRadiologyRequest
+import vn.vietlife.paraclinicalservice.business.dto.response.ServiceResultRadiologyDetail
 import vn.vietlife.paraclinicalservice.business.dto.response.ServiceResultRadiologyResponse
 import vn.vietlife.paraclinicalservice.business.entity.ServiceResultRadiology
 import vn.vietlife.paraclinicalservice.business.repository.ServiceResultRadiologyRepository
@@ -35,7 +36,11 @@ class ServiceResultRadiologyService(
         if (StringUtils.isBlank(request.patientName)) {
             request.patientName = null
         }
-        return serviceResultRadiologyRepo.findAllCompleted(serviceTypeCode,request, pageable)
+        return serviceResultRadiologyRepo.findAllCompleted(serviceTypeCode, request, pageable)
+    }
+
+    fun getDetail(serviceResultRadiologyId: UUID?): ServiceResultRadiologyDetail {
+        return serviceResultRadiologyRepo.getDetail(serviceResultRadiologyId)
     }
 
     fun createRadiology(
