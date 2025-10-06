@@ -58,7 +58,7 @@ interface ExaminationReportRepository : JpaRepository<PrintReportEntity, UUID> {
 
     @Query(
         """
-            SELECT p.code                  AS pid,
+            SELECT DISTINCT p.code                  AS pid,
                    r.code                  AS registerCode,
                    p.full_name             AS patientFullName,
                    c.name                  AS patientGender,
@@ -114,6 +114,7 @@ interface ExaminationReportRepository : JpaRepository<PrintReportEntity, UUID> {
                     FROM system.sys_exam_reason er
                              LEFT JOIN hms.exam_overview_reason eor ON e.id = eor.exam_id
                     WHERE eor.reason_id = er.id)     AS examReasons,
+                   eo.reason_other                   AS examOtherReason,
                    eo.pathological_process           AS pathologicalProcess,
                    'Past Medical History'            AS pastMedicalHistory,
                    'Summary of Paraclinical Results' AS paraclinicalResults,
@@ -123,8 +124,9 @@ interface ExaminationReportRepository : JpaRepository<PrintReportEntity, UUID> {
                    ei.icd_content                    AS icdContent,
                    ec.treatment_conclusion           AS treatmentConclusion,
                    ec.treatment_consultation         AS treatmentConsultation,
-                   ec.treatment_plan                 AS treatmentPlan,
-                   ec.appointment_date               AS appointmentDate
+                   tp.name                           AS treatmentPlan,
+                   ec.appointment_date               AS appointmentDate,
+                   e.finished_at                     AS examFinishedAt
             FROM hms.exam e
                      LEFT JOIN hms.register r ON e.register_id = r.id
                      LEFT JOIN hms.patient_relatives pr ON r.relative_id = pr.id
@@ -135,6 +137,7 @@ interface ExaminationReportRepository : JpaRepository<PrintReportEntity, UUID> {
                      LEFT JOIN system.sys_employee emp ON e.doctor_id = emp.id
                      LEFT JOIN system.sys_service s ON e.service_id = s.id
                      LEFT JOIN hms.exam_icd ei ON e.id = ei.exam_id AND ei.type = :examIcdType AND ei.is_primary = TRUE
+                     LEFT JOIN system.sys_category tp ON ec.treatment_plan = tp.id
             WHERE e.exam_number = :examNumber        
     """, nativeQuery = true
     )

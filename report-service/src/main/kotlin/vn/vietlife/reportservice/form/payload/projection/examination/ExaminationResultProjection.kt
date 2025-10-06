@@ -1,5 +1,8 @@
 package vn.vietlife.reportservice.form.payload.projection.examination
 
+import java.time.LocalDate
+import java.time.LocalDateTime
+
 interface ExaminationResultProjection {
     val pid: String
     val registerCode: String
@@ -13,6 +16,7 @@ interface ExaminationResultProjection {
     val relativeFullName: String
     val relativePhoneNumber: String
     val examReasons: List<String>
+    val examOtherReason: String
     val pathologicalProcess: String
     val pastMedicalHistory: String
     val paraclinicalResults: String
@@ -23,5 +27,6 @@ interface ExaminationResultProjection {
     val treatmentConclusion: String
     val treatmentConsultation: String
     val treatmentPlan: String
-    val appointmentDate: String
+    val appointmentDate: LocalDate
+    val examFinishedAt: LocalDateTime
 }

@@ -64,6 +64,7 @@ class ExaminationReportService(
 
         val siteParams = categoryReportService.site()
 
+        //TODO: hướng xử trí lấy từ enum
         val prescriptionParams = examinationReportRepository
             .findExaminationResult(examNumber)
             .toMapParams()
