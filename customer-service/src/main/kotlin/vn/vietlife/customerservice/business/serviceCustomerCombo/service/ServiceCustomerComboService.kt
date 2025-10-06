@@ -116,6 +116,8 @@ class ServiceCustomerComboService(
                 repository.save(modelMapper.map(request, ServiceComboCustomer::class.java).apply {
                     this.customerId = patient?.id!!
                     this.isActive = isActive
+                    this.paymentStatus = PaymentStatus.UNPAID
+                    siteId = requestUtils.getSiteId()
                 })
             if (request.comboId != null) {
                 saveComboServiceDetails(customerServiceCombo.id!!, request.comboId!!)
@@ -126,6 +128,7 @@ class ServiceCustomerComboService(
                 repository.save(modelMapper.map(request, ServiceComboCustomer::class.java).apply {
                     this.isActive = isActive
                     this.paymentStatus = PaymentStatus.UNPAID
+                    siteId = requestUtils.getSiteId()
                 })
             if (request.comboId != null) {
                 saveComboServiceDetails(customerServiceCombo.id!!, request.comboId!!)
