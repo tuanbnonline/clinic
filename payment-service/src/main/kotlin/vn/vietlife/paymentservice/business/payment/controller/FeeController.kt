@@ -1,5 +1,6 @@
 package vn.vietlife.paymentservice.business.payment.controller
 
+import net.sf.jasperreports.engine.JasperExportManager
 import org.springframework.data.domain.Pageable
 import org.springframework.http.HttpHeaders
 import org.springframework.http.MediaType
@@ -78,9 +79,9 @@ class FeeController(
         return BaseResponse(feeService.getAllPaymentByPatientId(patientId, pageable))
     }
 
-    //    @GetMapping("/export-invoice/{patientId}/{registerId}")
+//    @GetMapping("/export-invoice/{feeId}")
 //    fun exportInvoice(
-//        @PathVariable patientId: UUID, @PathVariable registerId: UUID?
+//        @PathVariable feeId: UUID, @RequestParam registerId: UUID?, @RequestParam serviceComboCustomerId: UUID?
 //    ): ResponseEntity<ByteArray> {
 //        return ResponseEntity.ok()
 //            .header(
@@ -88,29 +89,23 @@ class FeeController(
 //                "attachment; filename=invoice.xlsx"
 //            )
 //            .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
-//            .body(feeService.exportInvoice(patientId, registerId)) // Gọi hàm xuất Excel
+//            .body(feeService.exportTransactionHistory(feeId, registerId, serviceComboCustomerId))
 //    }
+
     @GetMapping("/export-invoice/{feeId}")
     fun exportInvoice(
-        @PathVariable feeId: UUID, @RequestParam registerId: UUID?, @RequestParam serviceComboCustomerId: UUID?
+        @PathVariable feeId: UUID,
+        @RequestParam registerId: UUID?,
+        @RequestParam serviceComboCustomerId: UUID?
     ): ResponseEntity<ByteArray> {
+        // 1. Lấy PDF bytes trực tiếp từ service
+        val pdfBytes = feeService.exportTransactionHistory(feeId, registerId, serviceComboCustomerId)
+
+        // 2. Trả về ResponseEntity
         return ResponseEntity.ok()
-            .header(
-                HttpHeaders.CONTENT_DISPOSITION,
-                "attachment; filename=invoice.xlsx"
-            )
-            .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
-            .body(feeService.exportTransactionHistory(feeId, registerId, serviceComboCustomerId))
+            .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=invoice.pdf")
+            .contentType(MediaType.APPLICATION_PDF)
+            .body(pdfBytes)
     }
-
-//    @GetMapping("/export-invoice/{feeId}")
-//    fun exportInvoice(@PathVariable feeId: UUID): ResponseEntity<ByteArray> {
-//        val pdf = exportTransactionHistoryPdf(feeId)
-//        return ResponseEntity.ok()
-//            .header("Content-Disposition", "attachment; filename=invoice.pdf")
-//            .contentType(MediaType.APPLICATION_PDF)
-//            .body(pdf)
-//    }
-
 
 }
