@@ -1,12 +1,13 @@
 package vn.vietlife.paymentservice.business.payment.service
 
-import org.apache.poi.ss.usermodel.CellType
-import org.apache.poi.ss.util.CellRangeAddress
-import org.apache.poi.xssf.usermodel.XSSFCellStyle
-import org.apache.poi.xssf.usermodel.XSSFWorkbook
+import net.sf.jasperreports.engine.JasperCompileManager
+import net.sf.jasperreports.engine.JasperFillManager
+import net.sf.jasperreports.engine.data.JRBeanCollectionDataSource
+import net.sf.jasperreports.export.SimpleExporterInput
+import net.sf.jasperreports.export.SimpleOutputStreamExporterOutput
+import net.sf.jasperreports.pdf.JRPdfExporter
 import org.modelmapper.ModelMapper
 import org.slf4j.LoggerFactory
-import org.springframework.core.io.ClassPathResource
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
@@ -33,6 +34,7 @@ import vn.vietlife.utils.feign.dto.response.feign.VoucherSerialFeignResponse
 import vn.vietlife.utils.jpa.JpaUtils
 import java.io.ByteArrayOutputStream
 import java.math.BigDecimal
+import java.text.NumberFormat
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -267,7 +269,7 @@ class FeeService(
         pageable: Pageable
     ): Page<FeeResponseSearchDataModel> {
         val siteId = requestUtils.getSiteId()
-        return feeRepository.searchTransactionHistory(search,siteId, pageable)
+        return feeRepository.searchTransactionHistory(search, siteId, pageable)
     }
 
     @Transactional
@@ -322,7 +324,11 @@ class FeeService(
         }
     }
 
-    fun getServiceComBoCustomer(serviceComboCustomerId: UUID, paymentStatus: FeeStatus?, pageable: Pageable): Page<RegisterServiceResponse> {
+    fun getServiceComBoCustomer(
+        serviceComboCustomerId: UUID,
+        paymentStatus: FeeStatus?,
+        pageable: Pageable
+    ): Page<RegisterServiceResponse> {
         return feeRepository.getServiceComBoCustomer(serviceComboCustomerId, paymentStatus, pageable)
     }
 
@@ -457,14 +463,16 @@ class FeeService(
         return feeRepository.getAllPaymentByPatientId(patientId, pageable)
     }
 
-    fun numberToVietnameseCurrency(amountStr: String?): String {
-        val amount = try {
-            amountStr?.toDouble()?.toLong() ?: return ""
-        } catch (e: NumberFormatException) {
-            return ""
-        }
+    fun numberToVietnameseCurrency(amount: BigDecimal?): String {
+        // Kiểm tra null hoặc giá trị không hợp lệ
+        if (amount == null || amount <= BigDecimal.ZERO) return "không đồng"
 
-        if (amount == 0L) return "không đồng"
+        // Chuyển BigDecimal thành Long, bỏ phần thập phân vì đây là tiền tệ VNĐ
+        val numLong = try {
+            amount.setScale(0, BigDecimal.ROUND_DOWN).toLong()
+        } catch (e: ArithmeticException) {
+            return "Invalid number format"
+        }
 
         val units = arrayOf("", "nghìn", "triệu", "tỷ")
         val numText = arrayOf(
@@ -500,7 +508,7 @@ class FeeService(
             return sb.toString().trim()
         }
 
-        var num = amount
+        var num = numLong
         var unitIndex = 0
         val parts = mutableListOf<String>()
 
@@ -516,7 +524,9 @@ class FeeService(
             if (unitIndex >= units.size) unitIndex = 1
         }
 
-        return parts.reversed().joinToString(" ").replace("\\s+".toRegex(), " ") + " đồng"
+        // Ghép các phần và viết hoa chữ cái đầu tiên
+        return parts.reversed().joinToString(" ").replace("\\s+".toRegex(), " ")
+            .replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() } + " đồng"
     }
 
     fun saveFeeMethod(hmsFee: Fee, paymentMethodId: UUID?) {
@@ -540,193 +550,193 @@ class FeeService(
         }
     }
 
-    fun exportTransactionHistory(feeId: UUID, registerId: UUID?, serviceComboCustomerId: UUID?): ByteArray {
-        val siteId = requestUtils.getSiteId()
-
-        val interfaceDataPaymentGeneral = feeRepository.getDataExportTransactionHistory(feeId)
-        val paymentGeneralData = PaymentGeneralExportData(
-            feeNumber = interfaceDataPaymentGeneral.feeNumber,
-            feeId = interfaceDataPaymentGeneral.feeId,
-            patientCode = interfaceDataPaymentGeneral.patientCode,
-            registerCode = interfaceDataPaymentGeneral.registerCode,
-            customerName = interfaceDataPaymentGeneral.customerName,
-            gender = interfaceDataPaymentGeneral.gender,
-            age = interfaceDataPaymentGeneral.age,
-            fullAddress = interfaceDataPaymentGeneral.fullAddress,
-            siteName = interfaceDataPaymentGeneral.siteName,
-            siteAddress = interfaceDataPaymentGeneral.siteAddress,
-            sitePhone = interfaceDataPaymentGeneral.sitePhone,
-            siteEmail = interfaceDataPaymentGeneral.siteEmail,
-            siteFax = interfaceDataPaymentGeneral.siteFax,
-            feePaymentTotal = interfaceDataPaymentGeneral.feePaymentTotal,
-            feePayment = interfaceDataPaymentGeneral.feePayment,
-            patientPay = interfaceDataPaymentGeneral.patientPay,
-            patientLeftover = interfaceDataPaymentGeneral.patientLeftover,
-            feeDate = LocalDate.now()
-        )
-        val lstService: List<FeeDetailExportResInterface>
-        if (registerId != null) {
-            lstService = feeRepository.getServiceInRegister(feeId, registerId)
-        } else lstService = feeRepository.getInForServiceComboCustomerForExport(serviceComboCustomerId)
-
-        val groupedList = lstService
-            .groupBy { it.serviceGroupId to it.serviceGroupName }
-            .map { (group, items) ->
-                FeeDetailExportGroupRes(
-                    serviceGroupName = group.second ?: "Khác",
-                    details = items.map { service ->
-                        FeeDetailExportResponse(
-                            stt = null,
-                            sName = service.serviceName,
-                            pri = service.price ?: BigDecimal.ZERO,
-                            tity = service.quantity ?: 0,
-                            money = service.intoMoney ?: BigDecimal.ZERO,
-                            note = service.note ?: ""
-                        )
-                    }
-                )
-            }
-
-        val resource = ClassPathResource("template/Hoadonthutien.xlsx")
-        val workbook = XSSFWorkbook(resource.inputStream)
-        val sheet = workbook.getSheetAt(0)
-        val dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
-
-        // Map dữ liệu chung
-        val dataMap = mapOf(
-            "general.feeNumber" to (paymentGeneralData.feeNumber ?: ""),
-            "general.patientCode" to (paymentGeneralData.patientCode ?: ""),
-            "general.registerCode" to (paymentGeneralData.registerCode ?: ""),
-            "general.customerName" to (paymentGeneralData.customerName ?: ""),
-            "general.gender" to (paymentGeneralData.gender ?: ""),
-            "general.age" to (paymentGeneralData.age?.toString() ?: ""),
-            "general.fullAddress" to (paymentGeneralData.fullAddress ?: ""),
-            "general.siteName" to (paymentGeneralData.siteName ?: ""),
-            "general.siteAddress" to (paymentGeneralData.siteAddress ?: ""),
-            "general.sitePhone" to (paymentGeneralData.sitePhone ?: ""),
-            "general.siteEmail" to (paymentGeneralData.siteEmail ?: ""),
-            "general.feePaymentTotal" to (paymentGeneralData.feePaymentTotal?.toString() ?: ""),
-            "general.feePaymentTotalDoc" to (numberToVietnameseCurrency(paymentGeneralData.feePaymentTotal) ?: ""),
-            "general.feeDate" to (paymentGeneralData.feeDate.format(dateFormatter) ?: ""),
-            "general.patientPay" to (paymentGeneralData.patientPay?.toString() ?: ""),
-            "general.patientLeftover" to (paymentGeneralData.patientLeftover?.toString() ?: "")
-        )
-
-        // Replace các placeholder chung {{general.xxx}}
-        for (row in sheet) {
-            for (cell in row) {
-                if (cell.cellType == CellType.STRING) {
-                    val value = cell.stringCellValue
-                    var newVal = value
-                    dataMap.forEach { (k, v) ->
-                        if (newVal.contains("{{$k}}")) {
-                            newVal = newVal.replace("{{$k}}", v)
-                        }
-                    }
-                    if (newVal != value) {
-                        cell.setCellValue(newVal)
-
-                        if (value.contains("{{general.siteName}}")) {
-                            val existingStyle = cell.cellStyle as? XSSFCellStyle
-                            if (existingStyle != null) {
-                                val boldStyle = workbook.createCellStyle() as XSSFCellStyle
-                                boldStyle.cloneStyleFrom(existingStyle)
-                                val boldFont = workbook.createFont()
-                                boldFont.bold = true
-                                boldStyle.setFont(boldFont)
-                                cell.cellStyle = boldStyle
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        // --- Sửa phần render bảng dữ liệu ---
-        var groupTemplateRowIndex = -1
-        var detailTemplateRowIndex = -1
-
-        for ((i, row) in sheet.withIndex()) {
-            for (cell in row) {
-                if (cell.cellType == CellType.STRING) {
-                    val cellValue = cell.stringCellValue
-                    if (cellValue.contains("{{groupServiceName}}")) {
-                        groupTemplateRowIndex = i
-                    }
-                    if (cellValue.contains("{{sName}}")) {
-                        detailTemplateRowIndex = i
-                    }
-                }
-            }
-        }
-
-        if (groupTemplateRowIndex == -1 || detailTemplateRowIndex == -1) {
-            val outputStream = ByteArrayOutputStream()
-            workbook.write(outputStream)
-            workbook.close()
-            return outputStream.toByteArray()
-        }
-
-        val groupTemplateRow = sheet.getRow(groupTemplateRowIndex)
-        val detailTemplateRow = sheet.getRow(detailTemplateRowIndex)
-
-        val groupRowStyles = groupTemplateRow.map { it.cellStyle as? XSSFCellStyle }
-        val detailRowStyles = detailTemplateRow.map { it.cellStyle as? XSSFCellStyle }
-
-        var currentRowIndex = groupTemplateRowIndex
-        var sttCounter = 1
-
-        val numGroupRows = groupedList.size
-        val numDetailRows = groupedList.sumOf { it.details.size }
-        val totalNewRows = numGroupRows + numDetailRows
-
-        // Dịch chuyển các dòng bên dưới để tạo chỗ trống
-        // +2 là để tính cả 2 dòng template group và detail
-        if (totalNewRows > 2) {
-            sheet.shiftRows(groupTemplateRowIndex + 2, sheet.lastRowNum, totalNewRows - 2)
-        }
-
-        groupedList.forEachIndexed { groupIndex, group ->
-            val groupRow = sheet.createRow(currentRowIndex)
-            groupRowStyles.forEachIndexed { colIndex, style ->
-                val cell = groupRow.createCell(colIndex)
-                style?.let { cell.cellStyle = it }
-            }
-            val groupCell = groupRow.getCell(0) ?: groupRow.createCell(0)
-            groupCell.setCellValue("Nhóm dịch vụ: ${group.serviceGroupName}")
-
-            val lastCellNum = groupRow.lastCellNum.toInt()
-            if (lastCellNum > 1 && currentRowIndex > groupTemplateRowIndex) {
-                val cellRangeAddress = CellRangeAddress(currentRowIndex, currentRowIndex, 0, lastCellNum - 1)
-                sheet.addMergedRegion(cellRangeAddress)
-            }
-
-            currentRowIndex++
-
-            group.details.forEach { item ->
-                val detailRow = sheet.createRow(currentRowIndex)
-                detailRowStyles.forEachIndexed { colIndex, style ->
-                    val cell = detailRow.createCell(colIndex)
-                    style?.let { cell.cellStyle = it }
-                }
-
-                (detailRow.getCell(0) ?: detailRow.createCell(0)).setCellValue(sttCounter.toString())
-                (detailRow.getCell(1) ?: detailRow.createCell(1)).setCellValue(item.sName)
-                (detailRow.getCell(2) ?: detailRow.createCell(2)).setCellValue(item.pri.toString())
-                (detailRow.getCell(3) ?: detailRow.createCell(3)).setCellValue(item.tity.toString())
-                (detailRow.getCell(4) ?: detailRow.createCell(4)).setCellValue(item.money.toString())
-                (detailRow.getCell(5) ?: detailRow.createCell(5)).setCellValue(item.note)
-
-                sttCounter++
-                currentRowIndex++
-            }
-        }
-
-        val outputStream = ByteArrayOutputStream()
-        workbook.write(outputStream)
-        workbook.close()
-        return outputStream.toByteArray()
-    }
+//    fun exportTransactionHistory(feeId: UUID, registerId: UUID?, serviceComboCustomerId: UUID?): ByteArray {
+//        val siteId = requestUtils.getSiteId()
+//
+//        val interfaceDataPaymentGeneral = feeRepository.getDataExportTransactionHistory(feeId)
+//        val paymentGeneralData = PaymentGeneralExportData(
+//            feeNumber = interfaceDataPaymentGeneral.feeNumber,
+//            feeId = interfaceDataPaymentGeneral.feeId,
+//            patientCode = interfaceDataPaymentGeneral.patientCode,
+//            registerCode = interfaceDataPaymentGeneral.registerCode,
+//            customerName = interfaceDataPaymentGeneral.customerName,
+//            gender = interfaceDataPaymentGeneral.gender,
+//            age = interfaceDataPaymentGeneral.age,
+//            fullAddress = interfaceDataPaymentGeneral.fullAddress,
+//            siteName = interfaceDataPaymentGeneral.siteName,
+//            siteAddress = interfaceDataPaymentGeneral.siteAddress,
+//            sitePhone = interfaceDataPaymentGeneral.sitePhone,
+//            siteEmail = interfaceDataPaymentGeneral.siteEmail,
+//            siteFax = interfaceDataPaymentGeneral.siteFax,
+//            feePaymentTotal = interfaceDataPaymentGeneral.feePaymentTotal,
+//            feePayment = interfaceDataPaymentGeneral.feePayment,
+//            patientPay = interfaceDataPaymentGeneral.patientPay,
+//            patientLeftover = interfaceDataPaymentGeneral.patientLeftover,
+//            feeDate = LocalDate.now()
+//        )
+//        val lstService: List<FeeDetailExportResInterface>
+//        if (registerId != null) {
+//            lstService = feeRepository.getServiceInRegister(feeId, registerId)
+//        } else lstService = feeRepository.getInForServiceComboCustomerForExport(serviceComboCustomerId)
+//
+//        val groupedList = lstService
+//            .groupBy { it.serviceGroupId to it.serviceGroupName }
+//            .map { (group, items) ->
+//                FeeDetailExportGroupRes(
+//                    serviceGroupName = group.second ?: "Khác",
+//                    details = items.map { service ->
+//                        FeeDetailExportResponse(
+//                            stt = null,
+//                            sName = service.serviceName,
+//                            pri = service.price ?: BigDecimal.ZERO,
+//                            tity = service.quantity ?: 0,
+//                            money = service.intoMoney ?: BigDecimal.ZERO,
+//                            note = service.note ?: ""
+//                        )
+//                    }
+//                )
+//            }
+//
+//        val resource = ClassPathResource("template/Hoadonthutien.xlsx")
+//        val workbook = XSSFWorkbook(resource.inputStream)
+//        val sheet = workbook.getSheetAt(0)
+//        val dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
+//
+//        // Map dữ liệu chung
+//        val dataMap = mapOf(
+//            "general.feeNumber" to (paymentGeneralData.feeNumber ?: ""),
+//            "general.patientCode" to (paymentGeneralData.patientCode ?: ""),
+//            "general.registerCode" to (paymentGeneralData.registerCode ?: ""),
+//            "general.customerName" to (paymentGeneralData.customerName ?: ""),
+//            "general.gender" to (paymentGeneralData.gender ?: ""),
+//            "general.age" to (paymentGeneralData.age?.toString() ?: ""),
+//            "general.fullAddress" to (paymentGeneralData.fullAddress ?: ""),
+//            "general.siteName" to (paymentGeneralData.siteName ?: ""),
+//            "general.siteAddress" to (paymentGeneralData.siteAddress ?: ""),
+//            "general.sitePhone" to (paymentGeneralData.sitePhone ?: ""),
+//            "general.siteEmail" to (paymentGeneralData.siteEmail ?: ""),
+//            "general.feePaymentTotal" to (paymentGeneralData.feePaymentTotal?.toString() ?: ""),
+//            "general.feePaymentTotalDoc" to (numberToVietnameseCurrency(paymentGeneralData.feePaymentTotal) ?: ""),
+//            "general.feeDate" to (paymentGeneralData.feeDate?.format(dateFormatter) ?: ""),
+//            "general.patientPay" to (paymentGeneralData.patientPay?.toString() ?: ""),
+//            "general.patientLeftover" to (paymentGeneralData.patientLeftover?.toString() ?: "")
+//        )
+//
+//        // Replace các placeholder chung {{general.xxx}}
+//        for (row in sheet) {
+//            for (cell in row) {
+//                if (cell.cellType == CellType.STRING) {
+//                    val value = cell.stringCellValue
+//                    var newVal = value
+//                    dataMap.forEach { (k, v) ->
+//                        if (newVal.contains("{{$k}}")) {
+//                            newVal = newVal.replace("{{$k}}", v)
+//                        }
+//                    }
+//                    if (newVal != value) {
+//                        cell.setCellValue(newVal)
+//
+//                        if (value.contains("{{general.siteName}}")) {
+//                            val existingStyle = cell.cellStyle as? XSSFCellStyle
+//                            if (existingStyle != null) {
+//                                val boldStyle = workbook.createCellStyle() as XSSFCellStyle
+//                                boldStyle.cloneStyleFrom(existingStyle)
+//                                val boldFont = workbook.createFont()
+//                                boldFont.bold = true
+//                                boldStyle.setFont(boldFont)
+//                                cell.cellStyle = boldStyle
+//                            }
+//                        }
+//                    }
+//                }
+//            }
+//        }
+//
+//        // --- Sửa phần render bảng dữ liệu ---
+//        var groupTemplateRowIndex = -1
+//        var detailTemplateRowIndex = -1
+//
+//        for ((i, row) in sheet.withIndex()) {
+//            for (cell in row) {
+//                if (cell.cellType == CellType.STRING) {
+//                    val cellValue = cell.stringCellValue
+//                    if (cellValue.contains("{{groupServiceName}}")) {
+//                        groupTemplateRowIndex = i
+//                    }
+//                    if (cellValue.contains("{{sName}}")) {
+//                        detailTemplateRowIndex = i
+//                    }
+//                }
+//            }
+//        }
+//
+//        if (groupTemplateRowIndex == -1 || detailTemplateRowIndex == -1) {
+//            val outputStream = ByteArrayOutputStream()
+//            workbook.write(outputStream)
+//            workbook.close()
+//            return outputStream.toByteArray()
+//        }
+//
+//        val groupTemplateRow = sheet.getRow(groupTemplateRowIndex)
+//        val detailTemplateRow = sheet.getRow(detailTemplateRowIndex)
+//
+//        val groupRowStyles = groupTemplateRow.map { it.cellStyle as? XSSFCellStyle }
+//        val detailRowStyles = detailTemplateRow.map { it.cellStyle as? XSSFCellStyle }
+//
+//        var currentRowIndex = groupTemplateRowIndex
+//        var sttCounter = 1
+//
+//        val numGroupRows = groupedList.size
+//        val numDetailRows = groupedList.sumOf { it.details.size }
+//        val totalNewRows = numGroupRows + numDetailRows
+//
+//        // Dịch chuyển các dòng bên dưới để tạo chỗ trống
+//        // +2 là để tính cả 2 dòng template group và detail
+//        if (totalNewRows > 2) {
+//            sheet.shiftRows(groupTemplateRowIndex + 2, sheet.lastRowNum, totalNewRows - 2)
+//        }
+//
+//        groupedList.forEachIndexed { groupIndex, group ->
+//            val groupRow = sheet.createRow(currentRowIndex)
+//            groupRowStyles.forEachIndexed { colIndex, style ->
+//                val cell = groupRow.createCell(colIndex)
+//                style?.let { cell.cellStyle = it }
+//            }
+//            val groupCell = groupRow.getCell(0) ?: groupRow.createCell(0)
+//            groupCell.setCellValue("Nhóm dịch vụ: ${group.serviceGroupName}")
+//
+//            val lastCellNum = groupRow.lastCellNum.toInt()
+//            if (lastCellNum > 1 && currentRowIndex > groupTemplateRowIndex) {
+//                val cellRangeAddress = CellRangeAddress(currentRowIndex, currentRowIndex, 0, lastCellNum - 1)
+//                sheet.addMergedRegion(cellRangeAddress)
+//            }
+//
+//            currentRowIndex++
+//
+//            group.details.forEach { item ->
+//                val detailRow = sheet.createRow(currentRowIndex)
+//                detailRowStyles.forEachIndexed { colIndex, style ->
+//                    val cell = detailRow.createCell(colIndex)
+//                    style?.let { cell.cellStyle = it }
+//                }
+//
+//                (detailRow.getCell(0) ?: detailRow.createCell(0)).setCellValue(sttCounter.toString())
+//                (detailRow.getCell(1) ?: detailRow.createCell(1)).setCellValue(item.sName)
+//                (detailRow.getCell(2) ?: detailRow.createCell(2)).setCellValue(item.pri.toString())
+//                (detailRow.getCell(3) ?: detailRow.createCell(3)).setCellValue(item.tity.toString())
+//                (detailRow.getCell(4) ?: detailRow.createCell(4)).setCellValue(item.money.toString())
+//                (detailRow.getCell(5) ?: detailRow.createCell(5)).setCellValue(item.note)
+//
+//                sttCounter++
+//                currentRowIndex++
+//            }
+//        }
+//
+//        val outputStream = ByteArrayOutputStream()
+//        workbook.write(outputStream)
+//        workbook.close()
+//        return outputStream.toByteArray()
+//    }
 
     fun updateVoucherSerial(fee: Fee, discount: HmsFeeDiscount) {
 
@@ -739,6 +749,71 @@ class FeeService(
         )
 
         customerClient.updateVoucherSerial(mapped)
+    }
+
+    fun exportTransactionHistory(feeId: UUID, registerId: UUID?, serviceComboCustomerId: UUID?): ByteArray {
+        val interfaceDataPaymentGeneral = feeRepository.getDataExportTransactionHistory(feeId)
+        val lstService = if (registerId != null) {
+            feeRepository.getServiceInRegister(feeId, registerId)
+        } else {
+            feeRepository.getInForServiceComboCustomerForExport(serviceComboCustomerId)
+        }
+        val sortedServices = lstService.sortedBy { it.serviceGroupId }
+        val reportStream = this::class.java.getResourceAsStream("/template/reports/invoice_template.jrxml")
+            ?: throw RuntimeException("Không tìm thấy file invoice_template.jrxml")
+        val jasperReport = JasperCompileManager.compileReport(reportStream)
+
+        val dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
+        val feeDate = interfaceDataPaymentGeneral.feeDate?.format(dateFormatter) ?: ""
+
+        val params = hashMapOf<String, Any>(
+            "siteName" to interfaceDataPaymentGeneral.siteName.toString(),
+            "siteAddress" to interfaceDataPaymentGeneral.siteAddress.toString(),
+            "sitePhone" to interfaceDataPaymentGeneral.sitePhone.toString(),
+            "siteEmail" to interfaceDataPaymentGeneral.siteEmail.toString(),
+            "feeNumber" to interfaceDataPaymentGeneral.feeNumber.toString(),
+            "patientCode" to interfaceDataPaymentGeneral.patientCode.toString(),
+            "registerCode" to interfaceDataPaymentGeneral.registerCode.toString(),
+            "customerName" to interfaceDataPaymentGeneral.customerName.toString(),
+            "gender" to interfaceDataPaymentGeneral.gender.toString(),
+            "age" to interfaceDataPaymentGeneral.age.toString(),
+            "fullAddress" to interfaceDataPaymentGeneral.fullAddress.toString(),
+            "feePaymentTotal" to formatCurrency(interfaceDataPaymentGeneral.feePaymentTotal),
+            "feePayment" to formatCurrency(interfaceDataPaymentGeneral.feePayment),
+            "patientPay" to formatCurrency(interfaceDataPaymentGeneral.patientPay),
+            "patientLeftover" to formatCurrency(interfaceDataPaymentGeneral.patientLeftover),
+            "feeDate" to feeDate,
+            "feePaymentDoc" to numberToVietnameseCurrency(interfaceDataPaymentGeneral.feePayment)
+            // BỎ "lstService" khỏi params
+        )
+
+        System.setProperty("net.sf.jasperreports.awt.ignore.missing.font", "true")
+        System.setProperty("net.sf.jasperreports.default.font.name", "DejaVu Sans")
+        System.setProperty("net.sf.jasperreports.default.pdf.embedded", "true")
+        params["net.sf.jasperreports.export.character.encoding"] = "UTF-8"
+
+        // SỬ DỤNG sortedServices LÀM DATASOURCE
+        val dataSource = JRBeanCollectionDataSource(sortedServices)
+
+        val jasperPrint = JasperFillManager.fillReport(
+            jasperReport,
+            params,
+            dataSource  // THAY VÌ JREmptyDataSource()
+        )
+
+        val outputStream = ByteArrayOutputStream()
+        val pdfExporter = JRPdfExporter()
+        pdfExporter.setExporterInput(SimpleExporterInput(jasperPrint))
+        pdfExporter.setExporterOutput(SimpleOutputStreamExporterOutput(outputStream))
+        pdfExporter.exportReport()
+
+        return outputStream.toByteArray()
+    }
+
+    fun formatCurrency(amount: BigDecimal?): String {
+        if (amount == null) return "0.00"
+        val formatter = NumberFormat.getCurrencyInstance(Locale("vi", "VN"))
+        return formatter.format(amount)
     }
 
 

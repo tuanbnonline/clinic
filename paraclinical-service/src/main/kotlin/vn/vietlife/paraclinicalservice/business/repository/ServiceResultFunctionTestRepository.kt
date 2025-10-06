@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import vn.vietlife.paraclinicalservice.business.dto.request.ServiceResultFunctionalTestRequest
+import vn.vietlife.paraclinicalservice.business.dto.response.ServiceResultFunctionalTestDetail
 import vn.vietlife.paraclinicalservice.business.dto.response.ServiceResultFunctionalTestResponse
 import vn.vietlife.paraclinicalservice.business.entity.ServiceResultFunctionTest
 import java.util.*
@@ -75,4 +76,44 @@ ORDER BY srh.signed_at DESC
         request: ServiceResultFunctionalTestRequest,
         pageable: Pageable
     ): Page<ServiceResultFunctionalTestResponse>
+
+    @Query(
+        """
+       SELECT rs.id                    AS registerServiceId,
+       srh.id                   AS serviceResultHeaderId,
+       sft.id                   AS serviceResultFunctionTestId,
+       rs.register_order_number AS registerOrderNumber,
+       r.code                   AS registerCode,
+       p.full_name              AS patientName,
+       gender.name              AS gender,
+       p.date_of_birth          AS dateOfBirth,
+       g.name                   AS groupService,
+       s.name                   AS serviceName,
+       sft.machine_id           AS machineId,
+       srh.signed_at            AS signedAt,
+       srh.signed_by            AS signedBy,
+       sft.summary_result       AS reportText,
+       sft.template_id          AS reportTemplateId,
+       srh.reported_by          AS reportedBy,
+       sft.test_datetime        AS reportedAt,
+       sft.description          AS description
+FROM hms.service_result_function_test sft
+         LEFT JOIN hms.register_service rs ON sft.service_detail_id = rs.id
+         LEFT JOIN hms.service_result_header srh ON sft.result_header_id = srh.id
+         LEFT JOIN hms.register r ON r.id = rs.register_id AND r.is_active = TRUE
+    AND r.is_deleted = FALSE
+         LEFT JOIN hms.patient p ON rs.patient_id = p.id AND p.is_active = TRUE
+    AND p.is_deleted = FALSE
+         LEFT JOIN system.sys_service s ON rs.service_id = s.id
+         LEFT JOIN system.sys_service_group g ON rs.service_group_id = g.id
+         LEFT JOIN system.sys_category sc ON rs.service_type_id = sc.id
+         LEFT JOIN system.sys_category gender
+                   ON p.gender = gender.id AND gender.is_deleted = FALSE AND gender.is_active = TRUE
+         LEFT JOIN system.sys_employee se ON srh.signed_by = se.id
+WHERE rs.is_active = TRUE
+  AND rs.is_deleted = FALSE
+  AND sft.id = :#{#serviceResultFunctionTestId}
+    """, nativeQuery = true
+    )
+    fun getDetail(serviceResultFunctionTestId: UUID?): ServiceResultFunctionalTestDetail
 }

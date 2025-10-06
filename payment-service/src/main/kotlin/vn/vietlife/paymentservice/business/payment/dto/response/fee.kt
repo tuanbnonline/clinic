@@ -48,6 +48,9 @@ interface RegisterCompletePaymentSearchDataModel {
     val feeType: Long?
     val feeStatus: Long?
     val feeEmp: String?
+    val feeId: UUID?
+    val registerId: UUID?
+    val serviceComboCustomerId: UUID?
 }
 
 interface PaymentHistoriesProjection {
@@ -205,10 +208,11 @@ interface PaymentGeneralExportDataInterface {
     var sitePhone: String?
     var siteEmail: String?
     var siteFax: String?
-    var feePaymentTotal: String?
-    var feePayment: String?
-    var patientPay: String?
-    var patientLeftover: String?
+    var feePaymentTotal: BigDecimal?
+    var feePayment: BigDecimal?
+    var patientPay: BigDecimal?
+    var patientLeftover: BigDecimal?
+    var feeDate: LocalDate?
 }
 
 interface FeeDetailExportResInterface {
@@ -253,11 +257,11 @@ data class PaymentGeneralExportData(
     var sitePhone: String? = null,
     var siteEmail: String? = null,
     var siteFax: String? = null,
-    var feePaymentTotal: String? = null,
-    var feePayment: String? = null,
-    var patientPay: String? = null,
-    var patientLeftover: String? = null,
-    var feeDate: LocalDate
+    var feePaymentTotal: BigDecimal? = null,
+    var feePayment: BigDecimal? = null,
+    var patientPay: BigDecimal? = null,
+    var patientLeftover: BigDecimal? = null,
+    var feeDate: LocalDate?  = null,
 )
 
 data class FeeDetailExportGroupRes(

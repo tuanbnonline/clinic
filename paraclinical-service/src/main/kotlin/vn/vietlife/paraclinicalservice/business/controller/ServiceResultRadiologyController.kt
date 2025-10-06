@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.paraclinicalservice.business.dto.request.ServiceResultRadiologyRequest
 import vn.vietlife.paraclinicalservice.business.service.ServiceResultRadiologyService
 import vn.vietlife.utils.payload.BaseResponse
+import java.util.*
 
 @RestController
 @RequestMapping("/api/v1/service-result-radiology")
@@ -22,5 +23,12 @@ class ServiceResultRadiologyController(
         pageable: Pageable,
     ) = BaseResponse(
         serviceResultRadiologyService.getAllCompleted(serviceTypeCode, request, pageable)
+    )
+
+    @GetMapping("/{serviceResultRadiologyId}/details")
+    fun getDetail(
+        @PathVariable serviceResultRadiologyId: UUID?
+    ) = BaseResponse(
+        serviceResultRadiologyService.getDetail(serviceResultRadiologyId)
     )
 }
