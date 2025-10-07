@@ -182,6 +182,33 @@ interface ExaminationReportRepository : JpaRepository<PrintReportEntity, UUID> {
 
     @Query(
         """
+        SELECT s.name
+        FROM hms.register_service rs
+                 JOIN hms.exam e on e.id = rs.exam_id
+                 LEFT JOIN system.sys_service s ON rs.service_id = s.id
+        WHERE e.exam_number = :examNumber
+    """, nativeQuery = true
+    )
+    fun findExamServices(examNumber: String): List<String>
+
+    @Query(
+        """
+SELECT p.name             AS pharmaName,
+       c.name             AS unitName,
+       epd.total_qty      AS quantity,
+       epd.guide_use_text AS guide
+FROM hms.exam_prescription_detail epd
+         JOIN hms.exam_prescription ep ON epd.prescription_id = ep.id
+         JOIN hms.exam e ON ep.exam_id = e.id
+         LEFT JOIN system.sys_pharma p ON epd.item_id = p.id
+         LEFT JOIN system.sys_category c ON epd.unit_use = c.id
+WHERE e.exam_number = :examNumber        
+    """, nativeQuery = true
+    )
+    fun findExamPrescriptionDetailByExam(examNumber: String): List<ExamPrescriptionDetailProjection>
+
+    @Query(
+        """
             SELECT ro.register_order_number AS registerOrderNumber,
                    p.code                   AS pid,
                    r.code                   AS registerCode,
