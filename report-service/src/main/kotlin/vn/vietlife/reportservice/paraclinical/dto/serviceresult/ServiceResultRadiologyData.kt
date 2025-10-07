@@ -1,7 +1,5 @@
-package vn.vietlife.reportservice.form.payload.dataobject.serviceresult
+package vn.vietlife.reportservice.paraclinical.dto.serviceresult
 
-import vn.vietlife.reportservice.paraclinical.dto.serviceresult.ServiceResultFunctionTestProjection
-import vn.vietlife.reportservice.paraclinical.dto.serviceresult.ServiceResultRadiologyProjection
 import vn.vietlife.utils.payload.IAttachmentResponse
 
 data class ServiceResultRadiologyData(

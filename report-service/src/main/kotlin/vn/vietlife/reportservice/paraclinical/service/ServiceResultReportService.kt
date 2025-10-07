@@ -9,9 +9,9 @@ import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import vn.vietlife.core.constant.FILE_PUBLIC_PREFIX
 import vn.vietlife.core.constant.file.ObjectType
-import vn.vietlife.reportservice.form.payload.dataobject.serviceresult.ServiceResultFunctionTestData
-import vn.vietlife.reportservice.form.payload.dataobject.serviceresult.ServiceResultRadiologyData
 import vn.vietlife.reportservice.form.service.CategoryReportService
+import vn.vietlife.reportservice.paraclinical.dto.serviceresult.ServiceResultFunctionTestData
+import vn.vietlife.reportservice.paraclinical.dto.serviceresult.ServiceResultRadiologyData
 import vn.vietlife.reportservice.paraclinical.repository.ServiceResultRepository
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.FeignException
