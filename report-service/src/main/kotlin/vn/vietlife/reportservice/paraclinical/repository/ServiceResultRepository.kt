@@ -11,25 +11,53 @@ interface ServiceResultRepository : JpaRepository<PrintReportEntity, UUID> {
 
     @Query(
         """
-        select * from hms.patient
+       SELECT sft.id                                               AS serviceResultFunctionTestId,
+           hp.code                                              AS pid,
+           hr.code                                              AS registerCode,
+           hp.full_name                                         AS patientName,
+           gender.name                                          AS patientGender,
+           hp.date_of_birth AS dateOfBirth,
+           hp.full_address                                      AS patientAddress,
+           se.full_name                                         AS orderDoctor,
+           rs.created_at                                        AS orderTime,
+           service.name                                         AS serviceName,
+           srh.description                                      AS description,
+           srh.conclusion                                       AS conclusion,
+           signedBy.name as signedBy,
+           srh.signed_at as signedAt
+        FROM hms.service_result_function_test sft
+                 LEFT JOIN hms.register_service rs ON sft.service_detail_id = rs.id
+                 LEFT JOIN hms.register hr ON rs.register_id = hr.id
+                 LEFT JOIN hms.patient hp ON hr.patient_id = hp.id
+                 LEFT JOIN hms.service_result_header srh ON sft.result_header_id = srh.id
+                 LEFT JOIN system.sys_service service ON rs.service_id = service.id
+                 LEFT JOIN system.sys_employee se ON rs.user_order = se.id
+                 LEFT JOIN system.sys_employee signedBy on signedBy.id = srh.signed_by
+                 LEFT JOIN system.sys_category gender
+                           ON hp.gender = gender.id
+                               AND gender.is_active = TRUE
+                               AND gender.is_deleted = FALSE
+        WHERE sft.id = :#{#serviceResultFunctionTestId}
     """, nativeQuery = true
     )
-    fun getServiceResultFunctionTest(): ServiceResultFunctionTestProjection
+    fun getServiceResultFunctionTest(serviceResultFunctionTestId: UUID?): ServiceResultFunctionTestProjection
 
     @Query(
         """
            SELECT srr.id                                        AS serviceResultRadiologyId,
-           hp.code                                              AS customerCode,
+           hp.code                                              AS pid,
            hr.code                                              AS registerCode,
-           hp.full_name                                         AS customerName,
-           gender.name                                          AS gender,
+           hp.full_name                                         AS patientName,
+           gender.name                                          AS patientGender,
            hp.date_of_birth                                     AS dateOfBirth,
-           hp.full_address                                      AS fullAddress,
-           se.full_name                                         AS userOrder,
-           rs.created_at                                        AS orderAt,
+           hp.full_address                                      AS patientAddress,
+           se.full_name                                         AS orderDoctor,
+           rs.created_at                                        AS orderTime,
            service.name                                         AS serviceName,
            srh.description                                      AS description,
-           srh.conclusion                                       AS conclusion
+           srh.conclusion                                       AS conclusion,
+           signedBy.name as signedBy,
+           srh.signed_at as signedAt
         FROM hms.service_result_radiology srr
          LEFT JOIN hms.register_service rs ON srr.register_service_id = rs.id
          LEFT JOIN hms.register hr ON rs.register_id = hr.id
@@ -37,6 +65,7 @@ interface ServiceResultRepository : JpaRepository<PrintReportEntity, UUID> {
          LEFT JOIN hms.service_result_header srh ON srr.result_header_id = srh.id
          LEFT JOIN system.sys_service service ON rs.service_id = service.id
          LEFT JOIN system.sys_employee se ON rs.user_order = se.id
+         LEFT JOIN system.sys_employee signedBy on signedBy.id = srh.signed_by
          LEFT JOIN system.sys_category gender
                    ON hp.gender = gender.id
                        AND gender.is_active = TRUE

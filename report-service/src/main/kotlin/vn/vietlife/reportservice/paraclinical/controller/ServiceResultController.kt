@@ -14,13 +14,14 @@ import java.util.*
 class ServiceResultController(
     private val serviceResultReportService: ServiceResultReportService,
 ) {
-    @PostMapping("/function-test/{resultHeaderId}")
-    fun getResultFunctionTest(@PathVariable resultHeaderId: UUID): ResponseEntity<ByteArray> {
-        return serviceResultReportService.exportPdfResultFunctionTest().toPdfResponse("function-test")
+    @PostMapping("/function-test/{resultFunctionTestId}")
+    fun getResultFunctionTest(@PathVariable resultFunctionTestId: UUID): ResponseEntity<ByteArray> {
+        return serviceResultReportService.exportPdfResultFunctionTest(resultFunctionTestId)
+            .toPdfResponse("ThamDoChucNang")
     }
 
     @PostMapping("/radiology/{resultRadiologyId}")
     fun getResultRadiology(@PathVariable resultRadiologyId: UUID): ResponseEntity<ByteArray> {
-        return serviceResultReportService.exportPdfResultRadiology(resultRadiologyId).toPdfResponse("function-test")
+        return serviceResultReportService.exportPdfResultRadiology(resultRadiologyId).toPdfResponse("ChanDoanHinhAnh")
     }
 }

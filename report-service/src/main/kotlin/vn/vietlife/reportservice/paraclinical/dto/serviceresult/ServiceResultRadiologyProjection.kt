@@ -6,16 +6,18 @@ import java.util.*
 
 interface ServiceResultRadiologyProjection {
     var serviceResultRadiologyId: UUID?
-    var customerCode: String?
+    var pid: String?
     var registerCode: String?
-    var customerName: String?
+    var patientName: String?
     var age: String?
     var dateOfBirth: LocalDate?
-    var gender: String?
-    var fullAddress: String?
-    var userOrder: String?
-    var orderAt: LocalDateTime?
+    var patientGender: String?
+    var patientAddress: String?
+    var orderDoctor: String?
+    var orderTime: LocalDateTime?
     var serviceName: String?
     var description: String?
     var conclusion: String?
+    var signedAt: LocalDateTime?
+    var signedBy: String?
 }

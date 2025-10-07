@@ -9,6 +9,7 @@ import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import vn.vietlife.core.constant.FILE_PUBLIC_PREFIX
 import vn.vietlife.core.constant.file.ObjectType
+import vn.vietlife.reportservice.form.payload.dataobject.serviceresult.ServiceResultFunctionTestData
 import vn.vietlife.reportservice.form.payload.dataobject.serviceresult.ServiceResultRadiologyData
 import vn.vietlife.reportservice.form.service.CategoryReportService
 import vn.vietlife.reportservice.paraclinical.repository.ServiceResultRepository
@@ -26,19 +27,41 @@ class ServiceResultReportService(
     private val requestUtils: RequestUtils,
 ) {
 
+    private fun getResultFunctionTest(serviceResultFunctionTestId: UUID): ServiceResultFunctionTestData {
+        val rs = serviceResultRepository.getServiceResultFunctionTest(serviceResultFunctionTestId)
+        val attachments = fileClient.getByObjectIdAndObjectType(
+            serviceResultFunctionTestId,
+            ObjectType.SERVICE_RESULT_FUNCTION_TEST
+        ).run {
+            if (status == HttpStatus.OK.value()) {
+                data
+            } else {
+                throw FeignException("GetAttachmentError", "Không thể tải tệp đính kèm")
+            }
+        }
+        return ServiceResultFunctionTestData(
+            data = rs,
+            attachments = attachments
+        )
+    }
 
-    fun exportPdfResultFunctionTest(): ByteArray {
+    fun exportPdfResultFunctionTest(serviceResultFunctionTestId: UUID): ByteArray {
         val jrxml = javaClass.getResourceAsStream("/jasper-templates/service-result/service-result-function-test.jrxml")
         val jasperReport = JasperCompileManager.compileReport(jrxml)
+        val rs = getResultFunctionTest(serviceResultFunctionTestId)
+
         val params = mutableMapOf<String, Any?>().also {
             it.putAll(categoryReportService.site())
+            rs.data?.toMapParams()?.let { it1 -> it.putAll(it1) }
+            it["PATH_PREFIX"] = "${requestUtils.host}${FILE_PUBLIC_PREFIX}"
 
         }
         val jasperPrint = JasperFillManager.fillReport(jasperReport, params, JREmptyDataSource())
         return JasperExportManager.exportReportToPdf(jasperPrint)
     }
 
-    fun getResultRadiology(resultRadiologyId: UUID): ServiceResultRadiologyData? {
+
+    private fun getResultRadiology(resultRadiologyId: UUID): ServiceResultRadiologyData {
         val rs = serviceResultRepository.getServiceResultRadiology(resultRadiologyId)
         val attachments = fileClient.getByObjectIdAndObjectType(
             resultRadiologyId,
@@ -61,11 +84,11 @@ class ServiceResultReportService(
         val jasperReport = JasperCompileManager.compileReport(jrxml)
         val rs = getResultRadiology(resultRadiologyId)
 
-        val dataSource = JRBeanCollectionDataSource(rs?.attachments)
+        val dataSource = JRBeanCollectionDataSource(rs.attachments)
 
         val params = mutableMapOf<String, Any?>().also {
             it.putAll(categoryReportService.site())
-            rs?.data?.toMapParams()?.let { it1 -> it.putAll(it1) }
+            rs.data?.toMapParams()?.let { it1 -> it.putAll(it1) }
             it["PATH_PREFIX"] = "${requestUtils.host}${FILE_PUBLIC_PREFIX}"
         }
 
