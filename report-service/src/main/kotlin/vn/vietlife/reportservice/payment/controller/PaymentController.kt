@@ -3,10 +3,8 @@ package vn.vietlife.reportservice.payment.controller
 import org.springframework.http.HttpHeaders
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.PathVariable
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.bind.annotation.*
+import vn.vietlife.reportservice.payment.dto.PrintFee
 import vn.vietlife.reportservice.payment.service.PaymentService
 import java.util.*
 
@@ -16,24 +14,47 @@ class PaymentController(
     private val paymentService: PaymentService
 ) {
 
-    @GetMapping("discount/{discountId}")
+    @PostMapping("discount/{discountId}")
     fun printDiscount(@PathVariable discountId: UUID): ResponseEntity<ByteArray> {
         // 1. Lấy PDF bytes trực tiếp từ service
         val pdfBytes = paymentService.printDiscount(discountId)
 
         // 2. Trả về ResponseEntity
         return ResponseEntity.ok()
-            .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=discount.pdf")
+            .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=discount.pdf")
             .contentType(MediaType.APPLICATION_PDF)
             .body(pdfBytes)
     }
 
-    @GetMapping("advance/{feeAdvanceId}")
+    @PostMapping("advance/{feeAdvanceId}")
     fun printFeeAdvance(@PathVariable feeAdvanceId: UUID): ResponseEntity<ByteArray> {
         val pdfBytes = paymentService.printFeeAdvance(feeAdvanceId)
 
         return ResponseEntity.ok()
-            .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=advance.pdf")
+            .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=advance.pdf")
+            .contentType(MediaType.APPLICATION_PDF)
+            .body(pdfBytes)
+    }
+
+    @PostMapping("fee/{feeId}")
+    fun printFee(
+        @PathVariable feeId: UUID,
+        @RequestBody request: PrintFee?,
+    ): ResponseEntity<ByteArray> {
+        val pdfBytes = paymentService.printFee(feeId, request?.registerId, request?.serviceComboCustomerId)
+
+        return ResponseEntity.ok()
+            .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=fee.pdf")
+            .contentType(MediaType.APPLICATION_PDF)
+            .body(pdfBytes)
+    }
+
+    @PostMapping("fee-return/{feeReturnId}")
+    fun printFeeReturn(@PathVariable feeReturnId: UUID): ResponseEntity<ByteArray> {
+        val pdfBytes = paymentService.printFeeReturn(feeReturnId)
+
+        return ResponseEntity.ok()
+            .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=return.pdf")
             .contentType(MediaType.APPLICATION_PDF)
             .body(pdfBytes)
     }

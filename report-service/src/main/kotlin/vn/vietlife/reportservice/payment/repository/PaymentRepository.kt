@@ -4,8 +4,7 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import vn.vietlife.reportservice.form.entity.PrintReportEntity
-import vn.vietlife.reportservice.payment.dto.DiscountPrintRes
-import vn.vietlife.reportservice.payment.dto.FeeAdvancePrintRes
+import vn.vietlife.reportservice.payment.dto.*
 import java.util.*
 
 @Repository
@@ -80,4 +79,110 @@ WHERE fa.id = :#{#feeAdvanceId}
     """, nativeQuery = true
     )
     fun getDataPrintFeeAdvance(feeAdvanceId: UUID?): FeeAdvancePrintRes
+
+    @Query(
+        """
+       SELECT f.fee_number                                                  AS feeNumber,
+       f.id                                                          AS feeId,
+       hp.code                                                       AS customerCode,
+       hr.code                                                       AS registerCode,
+       hp.full_name                                                  AS customerName,
+       gender.name                                                   as gender,
+       ((SELECT EXTRACT(YEAR FROM CURRENT_DATE)) - hp.year_of_birth) AS age,
+       hp.full_address                                               AS fullAddress,
+       ss.name                                                       AS siteName,
+       ss.full_add                                                   AS siteAddress,
+       ss.phone_number                                               AS sitePhone,
+       ss.email                                                      AS siteEmail,
+       ss.fax_number                                                 AS siteFax,
+       f.fee_payment_total                                           AS feePaymentTotal,
+       f.fee_payment                                                 AS feePayment,
+       f.patient_pay                                                 AS patientPay,
+       f.patient_leftover                                            AS patientLeftover,
+       f.fee_date                                                    AS feeDate
+FROM hms.fee f
+         LEFT JOIN hms.patient hp ON f.pid = hp.id
+         LEFT JOIN hms.register hr ON f.register_id = hr.id
+         LEFT JOIN system.sys_site ss ON f.site_id = ss.id
+         LEFT JOIN system.sys_category gender
+                   ON hp.gender = gender.id and gender.is_active = TRUE AND gender.is_deleted = FALSE
+WHERE f.id = :feeId
+    """, nativeQuery = true
+    )
+    fun getDataPrintFee(
+        feeId: UUID?
+    ): FeePrintRes
+
+    @Query(
+        """
+        SELECT hrs.id               AS registerServiceId,
+       hrs.service_group_id AS serviceGroupId,
+       sg.name              AS serviceGroupName,
+       ss.name              AS serviceName,
+       hrs.price            AS price,
+       hrs.quantity         AS quantity,
+       hrs.price * hrs.quantity AS intoMoney
+FROM hms.register_service hrs
+         LEFT JOIN system.sys_service_group sg ON hrs.service_group_id = sg.id
+         LEFT JOIN system.sys_service ss ON hrs.service_id = ss.id
+WHERE hrs.fee_id = :feeId AND hrs.register_id = :registerId
+    """, nativeQuery = true
+    )
+    fun getLstFeeDetailByRegisterId(feeId: UUID?, registerId: UUID?): List<FeeDetailPrintRes>
+
+    @Query(
+        """
+       SELECT scc.id           AS registerServiceId,
+       null             AS serviceGroupId,
+       'Thanh toán gói' AS serviceGroupName,
+       sc.name          AS serviceName,
+       scc.price_sell   AS price,
+       1                AS quantity,
+       scc.price_sell   AS intoMoney
+FROM hms.service_combo_customer scc
+         LEFT JOIN system.sys_service_combo sc ON scc.combo_id = sc.id
+         LEFT JOIN hms.fee f ON scc.id = f.service_combo_customer_id
+WHERE scc.id = :serviceComboCustomerId
+    """, nativeQuery = true
+    )
+    fun getFeeDetailByServiceComboCustomerId(serviceComboCustomerId: UUID?): List<FeeDetailPrintRes>
+
+    @Query(
+        """
+       SELECT fr.id                                                AS feeReturnId,
+       fr.return_no                                         AS returnNo,
+       hp.code                                              AS customerCode,
+       CASE
+           WHEN fr.register_id IS NOT NULL THEN hr.code
+           WHEN fr.service_combo_customer_id IS NOT NULL THEN scc.contract_number
+           END                                              AS registerCode,
+       hp.full_name                                         AS customerName,
+       gender.name                                          AS gender,
+       (EXTRACT(YEAR FROM CURRENT_DATE) - hp.year_of_birth) AS age,
+       hp.full_address                                      AS fullAddress,
+       fr.fee_return                                        AS feeReturn,
+       sc.name                                              AS feeReturnReason,
+       fr.fee_return_time                                   AS feeReturnTime,
+       ss.name                                              AS siteName,
+       ss.full_add                                          AS siteAddress,
+       ss.phone_number                                      AS sitePhone,
+       ss.email                                             AS siteEmail,
+       ss.fax_number                                        AS siteFax,
+       se.full_name                                         AS createdBy
+FROM hms.fee_return fr
+         LEFT JOIN hms.patient hp ON fr.patient_id = hp.id
+         LEFT JOIN hms.register hr ON fr.register_id = hr.id
+         LEFT JOIN hms.service_combo_customer scc ON fr.service_combo_customer_id = scc.id
+         LEFT JOIN system.sys_site ss ON fr.site_id = ss.id
+         LEFT JOIN system.sys_category sc ON fr.fee_return_reason = sc.id
+         LEFT JOIN system.sys_employee se ON fr.employee_id = se.id
+         LEFT JOIN system.sys_category gender
+                   ON hp.gender = gender.id
+                       AND gender.is_active = TRUE
+                       AND gender.is_deleted = FALSE
+WHERE fr.id = :#{#feeReturnId}
+    """, nativeQuery = true
+    )
+    fun getDataPrintFeeReturn(feeReturnId: UUID?): FeeReturnPrintRes
+
 }

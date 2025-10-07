@@ -1,5 +1,6 @@
 package vn.vietlife.reportservice.form.service
 
+import net.sf.jasperreports.engine.JREmptyDataSource
 import net.sf.jasperreports.engine.JasperCompileManager
 import net.sf.jasperreports.engine.JasperExportManager
 import net.sf.jasperreports.engine.JasperFillManager
@@ -56,6 +57,42 @@ class ExaminationReportService(
         return JasperExportManager.exportReportToPdf(jasperPrint)
     }
 
+    //Kết quả khám
+    fun specialistExaminationResult(examNumber: String): ByteArray {
+        val jasperTemplate =
+            this::class.java.getResourceAsStream("/jasper-templates/specialist-examination-result.jrxml")
+        val jasperReport = JasperCompileManager.compileReport(jasperTemplate)
+
+        val siteParams = categoryReportService.site()
+
+        //TODO: hướng xử trí lấy từ enum
+        val prescriptionParams = examinationReportRepository
+            .findSpecialistExaminationResult(examNumber)
+            .toMapParams()
+            .toMutableMap()
+
+        val jasperPrint =
+            JasperFillManager.fillReport(jasperReport, (siteParams + prescriptionParams), JREmptyDataSource())
+        return JasperExportManager.exportReportToPdf(jasperPrint)
+    }
+
+    //Kết quả khám tổng hợp
+    fun examinationResult(examNumber: String): ByteArray {
+        val jasperTemplate = this::class.java.getResourceAsStream("/jasper-templates/examination-result.jrxml")
+        val jasperReport = JasperCompileManager.compileReport(jasperTemplate)
+
+        val siteParams = categoryReportService.site()
+
+        //TODO: hướng xử trí lấy từ enum
+        val prescriptionParams = examinationReportRepository
+            .findExaminationResult(examNumber)
+            .toMapParams()
+            .toMutableMap()
+
+        val jasperPrint =
+            JasperFillManager.fillReport(jasperReport, (siteParams + prescriptionParams), JREmptyDataSource())
+        return JasperExportManager.exportReportToPdf(jasperPrint)
+    }
 
     //Phiếu chỉ định dịch vụ
     fun registerOrder(registerOrderNumber: String): ByteArray {
