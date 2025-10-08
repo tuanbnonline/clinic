@@ -2,11 +2,13 @@ package vn.vietlife.outpatientservice.business.lis.pathology
 
 import org.springframework.web.bind.annotation.*
 import org.springframework.web.multipart.MultipartFile
+import vn.vietlife.outpatientservice.business.lis.LAB_RESOURCE
+import vn.vietlife.outpatientservice.constant.ENDPOINT_PREFIX
 import vn.vietlife.utils.payload.BaseResponse
 import java.util.*
 
 @RestController
-@RequestMapping("/api/v1/lis-test-result/pathology")
+@RequestMapping("${ENDPOINT_PREFIX}${LAB_RESOURCE}/pathology")
 class PathologyServiceTestResultController(//XN Giai Phau Benh
     val pathologyServiceTestResultService: PathologyServiceTestResultService
 ) {

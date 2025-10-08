@@ -1,10 +1,6 @@
 package vn.vietlife.outpatientservice.business.examination.entity
 
-import jakarta.persistence.Entity
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
+import jakarta.persistence.*
 import vn.vietlife.outpatientservice.business.examination.constants.ProtocolConfigType
 import vn.vietlife.utils.audit.BaseEntity
 import java.util.*
@@ -21,6 +17,4 @@ data class ExamProtocolDetail(
     var type: ProtocolConfigType? = null,
     var data: Boolean? = null,
     var textNote: String? = null,
-) : BaseEntity() {
-
-}
+) : BaseEntity()

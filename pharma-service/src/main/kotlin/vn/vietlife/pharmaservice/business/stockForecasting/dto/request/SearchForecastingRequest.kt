@@ -15,5 +15,4 @@ data class SearchForecastingRequest(
     var isActive: Boolean? = null,
     var status: StockForecastStatus? = null,
     var code: String? = null,
-) {
-}
+)

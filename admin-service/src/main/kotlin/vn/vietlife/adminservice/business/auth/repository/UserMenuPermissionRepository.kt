@@ -10,7 +10,7 @@ import java.util.*
 interface UserMenuPermissionRepository : JpaRepository<UserMenuPermission, UserMenuPermissionId> {
     @Query(
         """
-        SELECT new vn.vietlife.adminservice.business.category.dto.response.MenuDTO(m, mg, pm, p) FROM UserMenuPermission ump
+        SELECT DISTINCT new vn.vietlife.adminservice.business.category.dto.response.MenuDTO(m, mg, pm, p) FROM UserMenuPermission ump
             LEFT JOIN Menu m ON ump.id.menuId = m.id AND m.isDeleted = false AND m.isActive = true
             LEFT JOIN MenuGroup mg ON m.menuGroupId = mg.id AND mg.isDeleted = false AND mg.isActive = true 
             LEFT JOIN Menu pm ON m.parentId = pm.id AND pm.isDeleted = false AND pm.isActive = true 
@@ -22,7 +22,7 @@ interface UserMenuPermissionRepository : JpaRepository<UserMenuPermission, UserM
 
     @Query(
         """
-        SELECT new vn.vietlife.adminservice.business.category.dto.response.MenuDTO(m, mg, pm, null) 
+        SELECT DISTINCT new vn.vietlife.adminservice.business.category.dto.response.MenuDTO(m, mg, pm, null) 
         FROM Menu m
             LEFT JOIN MenuGroup mg ON m.menuGroupId = mg.id AND mg.isDeleted = false AND mg.isActive = true 
             LEFT JOIN Menu pm ON m.parentId = pm.id AND pm.isDeleted = false AND pm.isActive = true

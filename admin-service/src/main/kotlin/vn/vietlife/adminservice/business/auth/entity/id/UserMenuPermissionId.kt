@@ -11,5 +11,4 @@ data class UserMenuPermissionId(
     val roleId: UUID? = null,
     val permissionId: UUID? = null,
     val menuId: UUID? = null,
-) : Serializable {
-}
+) : Serializable

@@ -6,5 +6,4 @@ import vn.vietlife.business.lis.entity.TestResult
 import java.util.*
 
 @Repository
-interface TestResultRepository : JpaRepository<TestResult, UUID> {
-}
+interface TestResultRepository : JpaRepository<TestResult, UUID>

@@ -14,5 +14,4 @@ data class SearchStockReturnRequest(
     var status: StockDocumentStatus? = null,
 
     var purposeId: UUID? = null,
-) {
-}
+)

@@ -34,7 +34,8 @@ interface RegisterEntityProjection {
     fun getVnInsTo(): LocalDate?
     fun getVnInsYear5(): LocalDate?
     fun getVnInsAddress(): String?
-    fun getReason(): String?
+    fun getReason(): UUID?
+    fun getReasonName(): String?
     fun getNoFees(): Boolean?
     fun getIsExam(): Boolean?
     fun getPrioritize(): Boolean?

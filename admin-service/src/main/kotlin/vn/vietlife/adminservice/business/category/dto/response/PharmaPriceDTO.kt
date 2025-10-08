@@ -44,6 +44,5 @@ data class PharmaPriceDTO(
         state = sp.state,
         stateName = stateName,
         version = sp.version,
-    ) {
-    }
+    )
 }

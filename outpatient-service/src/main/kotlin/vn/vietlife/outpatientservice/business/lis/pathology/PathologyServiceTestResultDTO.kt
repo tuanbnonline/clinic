@@ -2,7 +2,7 @@ package vn.vietlife.outpatientservice.business.lis.pathology
 
 import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderStatus
 import java.time.LocalDateTime
-import java.util.UUID
+import java.util.*
 
 class PathologyServiceTestResultRequest(
     var reportedBy: UUID? = null,
@@ -19,8 +19,7 @@ class PathologyServiceTestResultRequest(
     var grossDescription: String? = null,
     var microscopicDescription: String? = null,
     var histopathologicalDiagnosis: String? = null,
-) {
-}
+)
 
 class PathologyServiceTestResultResponse(
     var sid: String? = null,

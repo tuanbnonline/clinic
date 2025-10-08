@@ -20,7 +20,5 @@ data class ServicePriceDetailFullDTO(
 //    var siteId: UUID? = null,
 //    var siteName: String? = null,
 //    var version: Long? = null
-) : Serializable {
-
-}
+) : Serializable
 

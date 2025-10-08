@@ -1,6 +1,7 @@
 package vn.vietlife.pharmaservice.business.pharma.dto.request
 
 import com.fasterxml.jackson.annotation.JsonIgnore
+import java.time.LocalDate
 import java.util.*
 
 data class SearchStockDocumentPresDTO(
@@ -9,6 +10,9 @@ data class SearchStockDocumentPresDTO(
     var registerCode: String? = null,
     var patientName: String? = null,
     var isActive: Boolean? = null,
+    var fromDate: LocalDate? = null,
+    var toDate: LocalDate? = null,
     @JsonIgnore
     var purposeId: UUID? = null,
+    var storageId: UUID? = null,
 )

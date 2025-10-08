@@ -7,5 +7,4 @@ data class SearchServicePriceDetailRequestDTO(
     var serviceGroupId: UUID? = null,
     var cspId: UUID,
     var serviceTypeId: UUID? = null,
-) {
-}
+)

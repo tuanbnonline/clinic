@@ -23,5 +23,4 @@ class StorageStockBookingRequestDTO(
     var note: String? = null,
     var guideUserText: String? = null,
     var psdId: String? = null,
-) {
-}
+)

@@ -2,13 +2,14 @@ package vn.vietlife.outpatientservice.business.lis.screen.specimen_receiption
 
 import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.*
+import vn.vietlife.outpatientservice.business.lis.LAB_RESOURCE
 import vn.vietlife.outpatientservice.business.lis.screen.LisTestResultService
 import vn.vietlife.outpatientservice.constant.ENDPOINT_PREFIX
 import vn.vietlife.utils.payload.BaseResponse
 import java.util.UUID
 
 @RestController
-@RequestMapping("${ENDPOINT_PREFIX}/lab/specimen-reception")
+@RequestMapping("${ENDPOINT_PREFIX}${LAB_RESOURCE}/specimen-reception")
 class SpecimenReceptionController(
     private val lisTestResultService: LisTestResultService,
     private val specimenReceptionService: SpecimenReceptionService
@@ -24,9 +25,9 @@ class SpecimenReceptionController(
     //Chi tiet tiep nhan mau
     @GetMapping("/{sid}/barcode")
     fun findAllBarcodeBySid(
-        @PathVariable sid: String
+        @PathVariable sid: String, pageable: Pageable = Pageable.ofSize(10)
     ): BaseResponse {
-        return BaseResponse(specimenReceptionService.findAllBarcodeBySid(sid))
+        return BaseResponse(specimenReceptionService.findAllBarcodeBySid(sid, pageable))
     }
 
     //THem Barcode

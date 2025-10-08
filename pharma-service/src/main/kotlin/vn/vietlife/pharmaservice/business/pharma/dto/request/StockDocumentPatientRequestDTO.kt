@@ -64,5 +64,4 @@ data class StockDocumentPatientRequestDTO(
 
     val storageId: UUID? = null,
 
-    ) {
-}
+    )

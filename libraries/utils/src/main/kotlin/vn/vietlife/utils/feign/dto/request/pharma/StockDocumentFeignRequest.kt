@@ -1,5 +1,6 @@
 package vn.vietlife.utils.feign.dto.request.pharma
 
+import vn.vietlife.core.constant.StockDocPurpose
 import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import vn.vietlife.core.constant.pharma.StockDocumentType
 import java.math.BigDecimal
@@ -11,7 +12,9 @@ data class StockDocumentFeignRequest(
     var num: String? = null,
     var date: LocalDate? = null,
     var type: StockDocumentType? = null,
+    var pharmaTypeId: UUID? = null,
     var purposeId: UUID? = null,
+    var purposeCode: StockDocPurpose? = null,
     var storageOutId: UUID? = null,
     var deliveryPersonId: UUID? = null,
     var deliveryPerson: String? = null,

@@ -12,6 +12,4 @@ class AdditionalSpecialtyRequest(
     val isPrimary: Boolean?,
     val finishCurrentExamination: Boolean?,
     val note: String?,
-) {
-
-}
+)

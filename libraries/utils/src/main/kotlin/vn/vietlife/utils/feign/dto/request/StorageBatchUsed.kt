@@ -5,5 +5,4 @@ import java.util.*
 data class StorageBatchUsed(
     val storageStockQuantityId: UUID,
     val quantity: Double,
-) {
-}
+)

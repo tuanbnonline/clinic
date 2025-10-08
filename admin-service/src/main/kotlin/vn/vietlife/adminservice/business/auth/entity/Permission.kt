@@ -10,5 +10,4 @@ import java.util.*
 data class Permission(
     var actionId: UUID? = null,
     var resourceId: UUID? = null,
-) : ACategory() {
-}
+) : ACategory()

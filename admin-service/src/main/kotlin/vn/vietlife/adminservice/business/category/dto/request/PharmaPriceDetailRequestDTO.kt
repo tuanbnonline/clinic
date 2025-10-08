@@ -2,11 +2,12 @@ package vn.vietlife.adminservice.business.category.dto.request
 
 import vn.vietlife.adminservice.business.category.entity.PharmaPriceDetail
 import vn.vietlife.adminservice.business.category.entity.PharmaPriceDetailTemp
+import java.math.BigDecimal
 import java.util.*
 
 data class PharmaPriceDetailRequestDTO(
     //priceMatrix[serviceId][priceTypeId] = price
-    var priceMatrix: Map<UUID, Map<UUID, Double>> = mutableMapOf(),
+    var priceMatrix: Map<UUID, Map<UUID, BigDecimal>> = mutableMapOf(),
     var cspId: UUID? = null,
     var version: Long? = null,
     var siteId: UUID? = null,

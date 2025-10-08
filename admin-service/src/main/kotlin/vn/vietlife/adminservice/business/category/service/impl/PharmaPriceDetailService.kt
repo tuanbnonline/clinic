@@ -1,15 +1,16 @@
 package vn.vietlife.adminservice.business.category.service.impl
 
 import com.fasterxml.jackson.databind.ObjectMapper
+import jakarta.transaction.Transactional
+import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
-import org.springframework.transaction.annotation.Transactional
-import vn.vietlife.adminservice.business.category.dto.request.PharmaPriceDetailRequestDTO
-import vn.vietlife.adminservice.business.category.dto.request.SearchPharmaPriceDetailRequestDTO
-import vn.vietlife.adminservice.business.category.dto.request.SearchPricePresRequestDTO
-import vn.vietlife.adminservice.business.category.dto.request.SearchPricePresType
+import vn.vietlife.adminservice.business.category.dto.request.*
+import vn.vietlife.adminservice.business.category.dto.response.PharmaPriceDetailTempFullProjection
 import vn.vietlife.adminservice.business.category.entity.PharmaPriceDetail
 import vn.vietlife.adminservice.business.category.entity.PharmaPriceDetailTemp
+import vn.vietlife.adminservice.business.category.exception.ServicePriceNotFoundException
+import vn.vietlife.adminservice.business.category.repository.PharmaPriceRepository
 import vn.vietlife.adminservice.business.category.repository.ServicePriceDetailRepository
 import java.util.*
 
@@ -18,8 +19,9 @@ import java.util.*
 class PharmaPriceDetailService(
     private val repository: ServicePriceDetailRepository,
     private val objectMapper: ObjectMapper,
-    private val servicePriceHistoryService: PharmaPriceHistoryService,
-    private val pharmaPriceDetailTempService: PharmaPriceDetailTempService
+    private val pharmaPriceHistoryService: PharmaPriceHistoryService,
+    private val pharmaPriceDetailTempService: PharmaPriceDetailTempService,
+    private val pharmaPriceRepository: PharmaPriceRepository,
 ) {
 
     //Search o bang tam
@@ -42,7 +44,7 @@ class PharmaPriceDetailService(
         request: SearchPharmaPriceDetailRequestDTO,
         pageable: Pageable
     ): Map<UUID?, Map<UUID?, List<Double>?>> {
-        val rs = servicePriceHistoryService.searchFull(request, pageable).content
+        val rs = pharmaPriceHistoryService.searchFull(request, pageable).content
         return rs.groupBy { it.pharmaId }
             .mapValues { (_, list) ->
                 list.associate { it.typePriceId to listOf(it.price ?: 0.0) }
@@ -61,4 +63,27 @@ class PharmaPriceDetailService(
         return emptyList()
     }
 
+
+    fun saveV2(dto: PharmaPriceDetailRequestV2): List<PharmaPriceDetailTemp>? {
+        return pharmaPriceDetailTempService.saveV2(dto)
+    }
+
+    fun searchV2(
+        request: SearchPharmaPriceDetailRequestDTO,
+        pageable: Pageable,
+    ): Page<PharmaPriceDetailTempFullProjection> {
+        return pharmaPriceDetailTempService.searchFullV2(request, pageable)
+    }
+
+    fun searchHistoryV2(request: SearchPharmaPriceDetailRequestDTO, pageable: Pageable): Page<*> {
+        val csp = pharmaPriceRepository.findById(request.cspId)
+            .orElseThrow { ServicePriceNotFoundException("notFound", "Pharma price not found") }
+        return if (csp.isActive || csp.version != null) {
+            //TH đã áp dụng và đang áp dụng
+            pharmaPriceHistoryService.searchFullV2(request, pageable)
+        } else {
+            //TH chưa áp dụng
+            searchV2(request, pageable)
+        }
+    }
 }

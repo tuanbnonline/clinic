@@ -1,10 +1,6 @@
 package vn.vietlife.customerservice.business.promotion.entity
 
-import jakarta.persistence.Entity
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
+import jakarta.persistence.*
 import java.util.*
 
 @Entity
@@ -16,5 +12,4 @@ class PromotionRegisterType(
     var programId: UUID? = null,
     var priceType: UUID? = null,
     var registerType: UUID? = null,
-) {
-}
+)

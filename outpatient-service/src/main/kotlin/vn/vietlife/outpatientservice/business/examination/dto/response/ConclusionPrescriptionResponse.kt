@@ -12,6 +12,5 @@ data class ConclusionPrescriptionResponse(
     var note: String? = null,
     var status: ExamPrescriptionStatus? = null,
     var detail: List<ConclusionPrescriptionDetailProjection>? = ArrayList(),
-) {
-}
+)
 

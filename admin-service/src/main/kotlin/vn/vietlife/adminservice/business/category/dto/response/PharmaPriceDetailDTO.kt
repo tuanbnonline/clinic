@@ -2,6 +2,7 @@ package vn.vietlife.adminservice.business.category.dto.response
 
 import vn.vietlife.adminservice.business.category.entity.PharmaPriceDetail
 import java.io.Serializable
+import java.math.BigDecimal
 import java.util.*
 
 /**
@@ -15,10 +16,10 @@ data class PharmaPriceDetailDTO(
     var pharmaName: String? = null,
     var typePriceId: UUID? = null,
     var typePriceName: String? = null,
-    var price: Double? = null,
+    var price: BigDecimal? = null,
     var siteId: UUID? = null,
     var siteName: String? = null,
-    var version: Long? = null
+    var version: Long? = null,
 ) : Serializable {
     constructor(
         c: PharmaPriceDetail,

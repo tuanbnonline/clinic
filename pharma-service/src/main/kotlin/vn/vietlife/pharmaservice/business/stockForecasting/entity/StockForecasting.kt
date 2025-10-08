@@ -1,11 +1,6 @@
 package vn.vietlife.pharmaservice.business.stockForecasting.entity
 
-import jakarta.persistence.Column
-import jakarta.persistence.Entity
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
+import jakarta.persistence.*
 import org.hibernate.annotations.Type
 import vn.vietlife.core.config.enum.ForecastTypeEnumType
 import vn.vietlife.core.constant.ForecastType
@@ -44,5 +39,4 @@ class StockForecasting(
     @Column(columnDefinition = "hms.forecast_type")
     var type: ForecastType? = null,
     var docRef: UUID? = null,
-) : BaseEntity() {
-}
+) : BaseEntity()

@@ -13,4 +13,6 @@ enum class ObjectType(
     SURGERY_REPORT("surgery_report"),
     SERVICE_RESULT_FUNCTION_TEST("service_result_function_test"),
     SERVICE_RESULT_RADIOLOGY("service_result_radiology"),
+    PARACLI_RESULT_TEMPLATE("paracli_result_template"),
+    PATIENT("patient"),
 }

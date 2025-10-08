@@ -10,8 +10,7 @@ data class SupplierResponseDTO(
     val general: SupplierGeneralResponseDTO,
     val contacts: List<SupplierContactResponseDTO>,
     val goods: SupplierGoodResponseDTO,
-) : Serializable {
-}
+) : Serializable
 
 data class SupplierGeneralResponseDTO(
     var id: String? = null,
@@ -41,10 +40,8 @@ data class SupplierGeneralResponseDTO(
     var notes: String? = null,
     var accSwSupplierId: UUID? = null,
     var accSwSupplierCode: String? = null,
-    var accSwSupplierName: String? = null
-) {
-
-}
+    var accSwSupplierName: String? = null,
+)
 
 data class SupplierContactResponseDTO(
     var id: UUID? = null,

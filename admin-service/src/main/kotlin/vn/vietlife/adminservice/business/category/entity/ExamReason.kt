@@ -5,6 +5,4 @@ import jakarta.persistence.Table
 
 @Entity
 @Table(name = "sys_exam_reason")
-class ExamReason(
-) : ACategory(), ICategoryCanDelete {
-}
+class ExamReason : ACategory(), ICategoryCanDelete

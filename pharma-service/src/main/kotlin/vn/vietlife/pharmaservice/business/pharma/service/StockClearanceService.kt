@@ -19,7 +19,9 @@ import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentDetail
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentDetailRepository
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentRepository
+import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.feign.OutpatientClient
+import vn.vietlife.utils.jpa.JpaUtils
 import java.time.LocalDate
 import java.util.*
 import kotlin.random.Random
@@ -37,17 +39,21 @@ class StockClearanceService(
     stockDocumentRepository: StockDocumentRepository,
     private val stockDocumentDetailRepository: StockDocumentDetailRepository,
     private val stockCouncilService: StockCouncilService,
+    private val requestUtils: RequestUtils,
+    private val jpaUtils: JpaUtils,
 ) : StockDocumentService(
     i18n = i18n,
     modelMapper = modelMapper,
     outpatientClient = outpatientClient,
-    stockDocumentRepository = stockDocumentRepository
+    stockDocumentRepository = stockDocumentRepository,
+    requestUtils = requestUtils,
+    jpaUtils = jpaUtils,
 ) {
     private final val stockDocPurposeCode = StockDocPurpose.XTL
 
     fun searchStockClearance(
         search: SearchStockClearanceRequest,
-        pageable: Pageable
+        pageable: Pageable,
     ): Page<StockDocumentProjection> {
         val purposeId = getPurposeIdByCode(stockDocPurposeCode)
         return stockDocumentRepository.searchStockClearance(search.apply {
@@ -64,7 +70,7 @@ class StockClearanceService(
             type = StockDocumentType.X
             purposeId = getPurposeIdByCode(stockDocPurposeCode)
         }
-        super.save(stockDocument)
+        super.create(stockDocument)
         //SAVE councils
         stockCouncilService.saveAllCouncilsWithPsdId(
             stockDocument.id!!,
@@ -89,7 +95,7 @@ class StockClearanceService(
             note = request.note
         }
         //Save councils
-        super.save(stockDocument)
+        super.create(stockDocument)
 
         stockCouncilService.saveAllCouncilsWithPsdId(
             stockDocument.id!!,
@@ -129,7 +135,7 @@ class StockClearanceService(
 
     private fun saveAllStockClearanceItems(
         psdId: UUID,
-        request: StockClearanceRequest
+        request: StockClearanceRequest,
     ): List<StockDocumentDetail> {
         return request.items.map {
             val detail = modelMapper.map(it, StockDocumentDetail::class.java).apply {

@@ -20,7 +20,9 @@ import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentDetail
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentDetailRepository
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentRepository
+import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.feign.OutpatientClient
+import vn.vietlife.utils.jpa.JpaUtils
 import vn.vietlife.utils.number.mulMC
 import java.math.BigDecimal
 import java.time.LocalDate
@@ -41,11 +43,15 @@ class StockDrugDisposalService(
     private val stockDocumentDetailRepository: StockDocumentDetailRepository,
     private val stockCouncilService: StockCouncilService,
     private val storageStockQuantityService: StorageStockQuantityService,
+    requestUtils: RequestUtils,
+    jpaUtils: JpaUtils,
 ) : StockDocumentService(
     i18n = i18n,
     modelMapper = modelMapper,
     outpatientClient = outpatientClient,
-    stockDocumentRepository = stockDocumentRepository
+    stockDocumentRepository = stockDocumentRepository,
+    requestUtils = requestUtils,
+    jpaUtils = jpaUtils,
 ) {
     private final val stockDocPurposeCode = StockDocPurpose.XH
 
@@ -68,7 +74,7 @@ class StockDrugDisposalService(
             type = StockDocumentType.X
             purposeId = getPurposeIdByCode(stockDocPurposeCode)
         }
-        super.save(stockDocument)
+        super.create(stockDocument)
         //SAVE councils
         stockCouncilService.saveAllCouncilsWithPsdId(
             stockDocument.id!!,
@@ -93,7 +99,7 @@ class StockDrugDisposalService(
             note = request.note
         }
         //Save councils
-        super.save(stockDocument)
+        super.create(stockDocument)
 
         stockCouncilService.saveAllCouncilsWithPsdId(
             stockDocument.id!!,

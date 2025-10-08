@@ -47,9 +47,7 @@ class Pharma(
     var notice: String? = null,
     @field:NotNull
     override var name: String? = null,
-) : ACategory(), ICategory {
-
-}
+) : ACategory(), ICategory
 
 enum class Scope {
     OUTPATIENT,         // Ngoại trú

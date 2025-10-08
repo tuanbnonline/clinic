@@ -91,7 +91,9 @@ class StockPresService(
     i18n = i18n,
     modelMapper = modelMapper,
     stockDocumentRepository = stockDocumentRepository,
-    outpatientClient = outPatientClient
+    outpatientClient = outPatientClient,
+    jpaUtils = jpaUtils,
+    requestUtils = requestUtils,
 ) {
     private final val stockDocPurposeCode = StockDocPurpose.XBLNT
 
@@ -156,7 +158,7 @@ class StockPresService(
         )
         val patientRs = outPatientClient.createPatient(patient).data!!
         //Luu stock document
-        return stockDocumentService.save(
+        return stockDocumentService.create(
             modelMapper.map(model, StockDocument::class.java).apply {
                 this.customerId = patientRs.id
                 code = "TEMP_" + generateRandomString(5)
@@ -312,6 +314,7 @@ class StockPresService(
             customerName = patient.fullName
             customerAddId = patient.addressId
             customerAddText = patient.address
+            customerFulladd = patient.fullAddress
             customerGender = patient.gender
             customerPhone = patient.phoneNumber
             isReceived = true
@@ -476,7 +479,7 @@ class StockPresService(
             isReceived = true
         }
         //Luu stock document
-        return stockDocumentService.save(stockDocument)
+        return stockDocumentService.create(stockDocument)
     }
 
     fun getDetailById(id: UUID): StockPresDetailResponse {
@@ -495,7 +498,7 @@ class StockPresService(
     private fun generateCode(fixCode: String = "XBL"): String {
         val now = LocalDate.now()
         //TODO:DELETE default value
-        val siteCode = requestUtils.getSiteCode() ?: "S3"
+        val siteCode = requestUtils.getSiteCode()
         val dateCode = now.format(DateTimeFormatter.ofPattern("yyMMdd"))
         val seq: String = "${jpaUtils.getCurrentSeqByTableName("stock_pres_document")}".padStart(4, '0')
         return "${fixCode}.${siteCode}.${dateCode}${seq}".also {

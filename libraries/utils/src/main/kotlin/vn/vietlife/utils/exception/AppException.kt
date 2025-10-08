@@ -10,5 +10,5 @@ abstract class AppException(val code: String, message: String, val data: Any? = 
     RuntimeException(message), ServiceException
 
 class FeignException(code: String, message: String, data: Any? = null, clazz: Class<*>? = null) :
-    AppException(code, message, data, clazz)
+    AppException(code, message, data, clazz), ServiceException
 

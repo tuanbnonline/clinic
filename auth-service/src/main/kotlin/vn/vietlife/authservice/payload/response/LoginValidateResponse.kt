@@ -6,10 +6,8 @@ class LoginValidateResponse(
     val userId: UUID? = null,
     val sites: List<SiteCategoryProjection>,
     val departments: List<DepartmentCategoryProjection>,
-    val storages: List<StorageCategoryProjection>
-) {
-
-}
+    val storages: List<StorageCategoryProjection>,
+)
 
 interface SiteDepartmentProjection {
     fun getSiteId(): UUID

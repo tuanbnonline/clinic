@@ -1,33 +1,33 @@
 package vn.vietlife.business.lis.test_result.au400.text
 
+import vn.vietlife.business.lis.test_result.ETX
+import vn.vietlife.business.lis.test_result.STX
 import vn.vietlife.business.lis.test_result.au400.AU400Parser
-import vn.vietlife.business.lis.test_result.au400.ETX
-import vn.vietlife.business.lis.test_result.au400.STX
 import vn.vietlife.business.lis.test_result.au400._20_SPACE
 
 class TestResultParser : AU400Parser {
     override fun parse(rawText: String): AU400Text {
-        val lastSTXIndex = rawText.lastIndexOf(STX)
+    val lastSTXIndex = rawText.lastIndexOf(STX) // Lấy vị trí STX cuối (khung gần nhất)
         val firstETXIndex = rawText.indexOf(ETX)
-        val resultText = rawText.substring(lastSTXIndex + 1, firstETXIndex)
+    val resultText = rawText.substring(lastSTXIndex + 1, firstETXIndex) // Payload giữa STX..ETX
 
-        val classification = resultText.substring(0..1)
+    val classification = resultText.substring(0..1) // 2 ký tự phân loại frame
 
-        val rackNo = resultText.substring(2..5)
+    val rackNo = resultText.substring(2..5) // Số rack (4 ký tự)
 
-        val cupPosition = resultText.substring(6..7)
+    val cupPosition = resultText.substring(6..7) // Vị trí cốc
 
-        val sampleType = resultText.substring(8, 9)
+    val sampleType = resultText.substring(8, 9) // Loại mẫu
 
-        val sampleNo = resultText.substring(9..12)
+    val sampleNo = resultText.substring(9..12) // Số mẫu nội bộ
 
-        val sampleId = resultText.substring(13..32).trim()
+    val sampleId = resultText.substring(13..32).trim() // Sample ID (20 ký tự)
 
-        val sex = resultText.substring(38..38)
+    val sex = resultText.substring(38..38) // Giới tính
 
-        val age = resultText.substring(39..41)
+    val age = resultText.substring(39..41) // Tuổi (3 ký tự, padding)
 
-        val month = resultText.substring(42..43)
+    val month = resultText.substring(42..43) // Tháng (2 ký tự)
 
         return AU400Text(
             classification = classification,
@@ -45,10 +45,10 @@ class TestResultParser : AU400Parser {
 
     fun parserTestResult(resultText: String): List<AU400TestParameterResult> {
         val testResultList = mutableListOf<AU400TestParameterResult>()
-        val lastSpaceIndex = resultText.lastIndexOf(_20_SPACE)
+    val lastSpaceIndex = resultText.lastIndexOf(_20_SPACE) // Tìm chuỗi 20 space cuối để xác định phần test
         val rawTestResult = resultText.substring(lastSpaceIndex + _20_SPACE.length)
         for (i in 0..rawTestResult.length - 1 step 10) {
-            val rawTestParameter = rawTestResult.substring(i, i + 10)
+            val rawTestParameter = rawTestResult.substring(i, i + 10) // Mỗi test 10 ký tự
 
             val parameterResult = AU400TestParameterResult(
                 rawTestParameter.substring(0, 2).trim(),
@@ -56,7 +56,6 @@ class TestResultParser : AU400Parser {
                 rawTestParameter.substring(8, 10).trim()
             )
             testResultList.add(parameterResult)
-//            println(rawTestParameter) // 1 3 5 7 9
         }
         return testResultList
     }

@@ -73,9 +73,7 @@ data class ServiceDTO(
         timeProcess = s.timeProcess,
         scope = s.scope,
         specialityName = specialityName
-    ) {
-
-    }
+    )
 
     constructor(
         s: Service,

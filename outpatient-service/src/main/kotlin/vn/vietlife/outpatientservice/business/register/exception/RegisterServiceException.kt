@@ -8,9 +8,8 @@ open class RegisterServiceException(
     code: String,
     message: String,
     data: Any?,
-    clazz: Class<*> = RegisterServiceEntity::class.java
-) : AppException(code, message, data, clazz) {
-}
+    clazz: Class<*> = RegisterServiceEntity::class.java,
+) : AppException(code, message, data, clazz)
 
 class RegisterServiceNotFoundException(code: String, message: String, data: Any? = null) :
     RegisterServiceException(code, message, data)

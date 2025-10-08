@@ -32,7 +32,5 @@ data class ServiceUnitDTO(
         serviceGroupCode = s.serviceGroupCode,
         unit = s.unit,
         unitName = unit?.name,
-    ) {
-
-    }
+    )
 }

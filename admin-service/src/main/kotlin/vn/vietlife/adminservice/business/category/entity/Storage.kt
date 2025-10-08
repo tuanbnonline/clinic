@@ -21,6 +21,4 @@ class Storage(
     var departmentId: UUID? = null,
     var scope: Scope? = null,
     var parentId: UUID? = null,
-) : ACategory(), ICategoryCanDelete {
-
-}
+) : ACategory(), ICategoryCanDelete

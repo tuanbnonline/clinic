@@ -1,5 +1,7 @@
 package vn.vietlife.business.lis.test_result.au400
 
+import vn.vietlife.business.lis.test_result.ACK
+import vn.vietlife.business.lis.test_result.ETX
 import vn.vietlife.business.lis.test_result.LabTestInquiry
 import vn.vietlife.business.lis.test_result.LabTestParameterResult
 import vn.vietlife.business.lis.test_result.LabTestResult
@@ -51,7 +53,7 @@ class AU400(
         rawText: String,
     ): String {
         val classification = Classification.Companion.parse(rawText)
-//        val isEnd = classification in setOf(RE, DE)
+//        Có thể dùng để xác định frame kết thúc: val isEnd = classification in setOf(RE, DE)
 
         val isInquiry = classification in setOf(Classification.R_, Classification.RH)
         val isTestResult = classification in setOf(
@@ -75,8 +77,9 @@ class AU400(
         val result = parser.parse(rawText)
 
         if (isTestResult) {
-            val testCodeList = result.testCodeList?.map { it ->
-                LabTestParameterResult(it.code, it.value, flag = it.flag)
+            val testCodeList = result.testCodeList?.map { p ->
+                // Chuyển đổi từng tham số test của AU400 sang LabTestParameterResult chuẩn
+                LabTestParameterResult(p.code, p.value, flag = p.flag)
             }
             val labTestResult = LabTestResult(
                 labAnalyzerId,
@@ -89,9 +92,9 @@ class AU400(
             return ACK
         }
         if (result.sampleId == null)
-            throw IllegalArgumentException("barcode invalid")
+            throw IllegalArgumentException("barcode không hợp lệ (sampleId null)")
         val labTestInquiry = processInquiry(result.sampleId)
-        if (classification == Classification.RH) {
+        if (classification == Classification.RH) { // Yêu cầu chạy lại (Rerun)
             RerunSampleTestText().apply {
                 rackNo = result.rackNo!!
                 cupPosition = result.cupPosition!!
@@ -115,6 +118,6 @@ class AU400(
             month = labTestInquiry.month.toString()
             testCodeList = labTestInquiry.labTestCodeList
         }.toString()
-//        + EndTRITransmissionText().toString()
+//        Có thể nối thêm EndTRITransmissionText() nếu thiết bị yêu cầu frame kết thúc riêng
     }
 }

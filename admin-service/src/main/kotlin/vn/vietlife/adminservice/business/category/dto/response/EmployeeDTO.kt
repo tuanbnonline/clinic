@@ -80,8 +80,7 @@ data class EmployeeDTO(
         hrStatusName = hrStatusName,
         proTitleId = c.proTitleId,
         proTitleName = proTitleName,
-    ) {
-    }
+    )
 
     constructor(
         employee: Employee,
@@ -118,6 +117,5 @@ data class EmployeeDTO(
         hrGroupName = hrGroup?.name,
         hrStatusId = employee.hrStatusId,
         hrStatusName = hrStatus?.name,
-    ) {
-    }
+    )
 }

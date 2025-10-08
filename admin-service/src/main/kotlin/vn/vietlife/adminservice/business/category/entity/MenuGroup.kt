@@ -7,5 +7,4 @@ import jakarta.persistence.Table
 @Table(name = "sys_menu_group")
 data class MenuGroup(
     var icon: String? = null,
-) : ACategory() {
-}
+) : ACategory()

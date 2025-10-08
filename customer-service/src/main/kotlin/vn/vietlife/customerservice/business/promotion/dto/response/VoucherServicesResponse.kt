@@ -14,6 +14,4 @@ data class VoucherServicesResponse(
     var serviceName: String? = null,
     var serviceGroupName: String? = null,
 ) :
-    Serializable {
-
-}
+    Serializable

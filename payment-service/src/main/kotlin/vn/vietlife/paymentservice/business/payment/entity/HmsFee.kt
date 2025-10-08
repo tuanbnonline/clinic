@@ -15,5 +15,4 @@ abstract class HmsFee(
     open var siteId: UUID? = null,
     open var isActive: Boolean = true,
     open var isDeleted: Boolean = false,
-) : BaseEntity() {
-}
+) : BaseEntity()

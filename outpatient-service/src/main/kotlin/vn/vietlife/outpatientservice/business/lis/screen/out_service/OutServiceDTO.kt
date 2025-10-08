@@ -36,12 +36,12 @@ interface OutServiceSearchResponse {
     var deptOrder: UUID?
     var deptOrderName: String?
 
-    var deptSentOut: UUID?//Noi gui
-    var deptSentOutName: String//Noi gui
+    var sentOutTo: UUID?//Noi gui
+    var sentOutToName: String//Noi gui
 
     var sentOutAt: LocalDateTime? //thoi gian gui
-    var userSentOut: UUID?
-    var userSentOutName: String? //nguoi gui
+//    var userSentOut: UUID?
+//    var userSentOutName: String? //nguoi gui
 
     var reportedBy: UUID?
     var reportedName: String?
@@ -55,11 +55,10 @@ interface OutServiceSearchResponse {
 
 //Gui KQ
 class SendOutServiceDetailResponse(
-    var deptSentOut: UUID? = null,//Noi gui
-    var sentOutBy: UUID? = null, //nguoi gui
+    var sendOutTo: UUID? = null,//Noi gui
     var sentOutAt: LocalDateTime? = null, //thoi gian gui
     var noteSentOut: String? = null,
-    var reportedBy: UUID? = null,
+    var reportedBy: UUID? = null,//nguoi gui
     var reportedAt: LocalDateTime? = null,
     var note: String? = null,
     var signedAt: LocalDateTime? = null,
@@ -74,8 +73,8 @@ class SendOutAttachmentResponse {
 
 //Gui KQ
 open class SentOutServiceRequest(
-    var deptSentOut: UUID? = null,//Noi gui
-    var sentOutBy: UUID? = null, //nguoi gui
+    var sentOutTo: UUID? = null,//Noi gui den  XN Ngoai
+    var reportedBy: UUID? = null, //nguoi gui
     var noteSentOut: String? = null
 )
 

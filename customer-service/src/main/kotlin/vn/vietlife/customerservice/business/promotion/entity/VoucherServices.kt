@@ -1,10 +1,6 @@
 package vn.vietlife.customerservice.business.promotion.entity
 
-import jakarta.persistence.Entity
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
+import jakarta.persistence.*
 import java.util.*
 
 @Entity
@@ -15,5 +11,4 @@ class VoucherServices(
     var id: UUID? = null,
     var voucherId: UUID? = null,
     var serviceId: UUID? = null,
-) {
-}
+)

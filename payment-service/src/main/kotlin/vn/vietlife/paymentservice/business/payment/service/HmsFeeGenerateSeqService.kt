@@ -45,7 +45,7 @@ class HmsFeeGenerateSeqService(
 
         val current = seq.currentSeq.toString().padStart(5, '0')
         saveHmsFeeGenerateSeq(seq.apply { currentSeq++ })
-        return "$siteCode.$date.$current";
+        return "$siteCode.$date.$current"
     }
 
     fun generateCodeByTableNameAndDate(siteCode: String, tableName: String): String {
@@ -55,6 +55,6 @@ class HmsFeeGenerateSeqService(
 
         val current = seq.currentSeq.toString().padStart(5, '0')
         saveHmsFeeGenerateSeq(seq.apply { currentSeq++ })
-        return "$siteCode.$date.$current";
+        return "$siteCode.$date.$current"
     }
 }

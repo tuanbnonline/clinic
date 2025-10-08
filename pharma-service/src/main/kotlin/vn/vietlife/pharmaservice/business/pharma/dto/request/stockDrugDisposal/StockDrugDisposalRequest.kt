@@ -50,6 +50,4 @@ data class StockDrugDetailItemRequest(
 
     var priceCost: Double? = null,
     var reason: Long? = null,
-) {
-
-}
+)

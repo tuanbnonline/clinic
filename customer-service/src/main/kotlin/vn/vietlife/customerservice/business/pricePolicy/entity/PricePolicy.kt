@@ -1,10 +1,6 @@
 package vn.vietlife.customerservice.business.pricePolicy.entity
 
-import jakarta.persistence.Entity
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
+import jakarta.persistence.*
 import vn.vietlife.core.constant.Scope
 import vn.vietlife.utils.audit.BaseEntity
 import java.math.BigDecimal
@@ -31,5 +27,4 @@ class PricePolicy(
     var description: String? = null,
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,
-) : BaseEntity() {
-}
+) : BaseEntity()

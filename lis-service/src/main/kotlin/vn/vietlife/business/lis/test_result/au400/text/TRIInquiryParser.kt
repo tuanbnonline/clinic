@@ -1,14 +1,14 @@
 package vn.vietlife.business.lis.test_result.au400.text
 
+import vn.vietlife.business.lis.test_result.ETX
+import vn.vietlife.business.lis.test_result.STX
 import vn.vietlife.business.lis.test_result.au400.AU400Parser
-import vn.vietlife.business.lis.test_result.au400.ETX
-import vn.vietlife.business.lis.test_result.au400.STX
 
 class TRIInquiryParser : AU400Parser {
     override fun parse(rawText: String): AU400Text {
-        val lastSTXIndex = rawText.lastIndexOf(STX)
+    val lastSTXIndex = rawText.lastIndexOf(STX) // Vị trí STX cuối
         val firstETXIndex = rawText.indexOf(ETX)
-        val resultText = rawText.substring(lastSTXIndex + 1, firstETXIndex)
+    val resultText = rawText.substring(lastSTXIndex + 1, firstETXIndex) // Payload giữa STX..ETX
 
         val classification = resultText.substring(0..1)
 

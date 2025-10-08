@@ -159,7 +159,7 @@ class StorageStockQuantityService(
             batchNumber = batchNumber,
             docRef = docRef
         )?.run {
-            if (quantity!! <= subtrahend) {
+            if (quantity!! < subtrahend) {
                 throw StorageStockQuantityNotEnoughException("notEnough", "Not enough quantity pharma")
             }
             quantity = quantity!! - subtrahend

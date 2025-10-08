@@ -19,7 +19,9 @@ import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentDetail
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentDetailRepository
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentRepository
+import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.feign.OutpatientClient
+import vn.vietlife.utils.jpa.JpaUtils
 import java.time.LocalDate
 import java.util.*
 import kotlin.random.Random
@@ -34,11 +36,15 @@ class StockTransferService(
     i18n: I18n,
     modelMapper: ModelMapper,
     outpatientClient: OutpatientClient,
+    requestUtils: RequestUtils,
+    jpaUtils: JpaUtils,
 ) : StockDocumentService(
     i18n = i18n,
     modelMapper = modelMapper,
     outpatientClient = outpatientClient,
-    stockDocumentRepository = stockDocumentRepository
+    stockDocumentRepository = stockDocumentRepository,
+    requestUtils = requestUtils,
+    jpaUtils = jpaUtils,
 ) {
     private final val stockDocPurposeCode = StockDocPurpose.XNB
 
@@ -57,7 +63,7 @@ class StockTransferService(
             type = StockDocumentType.X
             purposeId = getPurposeIdByCode(stockDocPurposeCode)
         }
-        super.save(stockDocument)
+        super.create(stockDocument)
         saveAllStockTransferItems(stockDocument.id!!, request)
         return stockDocument
     }
@@ -75,7 +81,7 @@ class StockTransferService(
             stockDocumentRef = request.stockDocumentRef
             status = request.status
         }
-        super.save(stockDocument)
+        super.create(stockDocument)
         saveAllStockTransferItems(id, request)
         return stockDocument
     }

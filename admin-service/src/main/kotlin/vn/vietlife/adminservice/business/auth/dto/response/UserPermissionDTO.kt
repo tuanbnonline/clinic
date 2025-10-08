@@ -6,5 +6,4 @@ data class UserPermissionDTO(
     val siteId: UUID,
     val userId: UUID,
 //    val permissions:
-) {
-}
+)

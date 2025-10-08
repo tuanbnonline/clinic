@@ -1,7 +1,7 @@
 package vn.vietlife.business.lis.test_result.au400.text
 
-import vn.vietlife.business.lis.test_result.au400.ETX
-import vn.vietlife.business.lis.test_result.au400.STX
+import vn.vietlife.business.lis.test_result.ETX
+import vn.vietlife.business.lis.test_result.STX
 import vn.vietlife.business.lis.test_result.au400.calculateBCC
 
 open class SampleTestText {
@@ -17,9 +17,9 @@ open class SampleTestText {
 
     val dummy = " ".repeat(4)
 
-    var sex: String? = "0"
+    var sex: String? = "0" // 0: chưa thiết lập, M: Nam, F: Nữ, SP: Không xác định
         set(value) {
-            val sexList = listOf("0", "M", "F", "SP")
+            val sexList = listOf("0", "M", "F", "SP") // Danh sách giá trị hợp lệ
             val safeValue = value ?: "0"   // nếu null thì gán "0"
             if (safeValue !in sexList) {
                 throw IllegalArgumentException("sex value not support")
@@ -27,7 +27,7 @@ open class SampleTestText {
             field = safeValue
         }
 
-    var age: String = " ".repeat(3)
+    var age: String = " ".repeat(3) // Tuổi (3 ký tự padding)
         set(value) {
             val iValue = value.toInt()
             if (iValue > 150 || iValue < 0)
@@ -35,7 +35,7 @@ open class SampleTestText {
             field = iValue.toString().padStart(3, '0')
         }
 
-    var month: String = " ".repeat(2)
+    var month: String = " ".repeat(2) // Tháng (2 ký tự)
         set(value) {
             var iValue = value.toInt()
             if (iValue > 12 || iValue <= 0)
@@ -43,7 +43,7 @@ open class SampleTestText {
             iValue = iValue - 1
             field = iValue.toString().padStart(2, '0')
         }
-    var originalSampleId: String? = " ".repeat(20)
+    var originalSampleId: String? = " ".repeat(20) // ID mẫu gốc (khi rerun)
         set(value) {
             field = value?.padStart(20, '0')
         }
@@ -53,7 +53,7 @@ open class SampleTestText {
     var patientInfo4: String? = null
     var patientInfo5: String? = null
     var patientInfo6: String? = null
-    val lastBlockIdNo = "E"
+    val lastBlockIdNo = "E" // Ký tự đánh dấu cuối block
     lateinit var testCodeList: List<String>
 
 
@@ -78,12 +78,12 @@ class NormalSampleTestText : SampleTestText() {
             .append(month)
             .append(patientInfo1)
             .append(patientInfo2)
-            .append(testCodeList.joinToString(""))
+            .append(testCodeList.joinToString("")) // Ghép mã test liền nhau
             .append(ETX)
             .append(ETX)
             .toString()
-//        return data;
-        val bcc = calculateBCC(data.toByteArray(Charsets.US_ASCII))
+//        Có thể trả trực tiếp nếu thiết bị không yêu cầu BCC
+    val bcc = calculateBCC(data.toByteArray(Charsets.US_ASCII)) // Tính BCC XOR
         return StringBuilder(data).append(bcc).toString()
     }
 }
@@ -102,12 +102,12 @@ class RerunSampleTestText : SampleTestText() {
             .append(sampleId)
             .append(originalSampleId)
             .append(lastBlockIdNo)
-            .append(testCodeList.joinToString(""))
+            .append(testCodeList.joinToString("")) // Liệt kê danh sách test
             .append(ETX)
             .append(ETX)
             .toString()
-//        return data;
-        val bcc = calculateBCC(data.toByteArray(Charsets.US_ASCII))
+//        Có thể trả trực tiếp nếu thiết bị không yêu cầu BCC
+    val bcc = calculateBCC(data.toByteArray(Charsets.US_ASCII)) // Tính BCC
         return StringBuilder(data).append(bcc).toString()
     }
 }
@@ -122,8 +122,8 @@ class EndTRITransmissionText {
             .append(ETX)
             .append(ETX)
             .toString()
-//        return data;
-        val bcc = calculateBCC(data.toByteArray(Charsets.US_ASCII))
+//        Có thể trả trực tiếp nếu không cần BCC
+    val bcc = calculateBCC(data.toByteArray(Charsets.US_ASCII)) // BCC cho frame kết thúc
         return StringBuilder(data)
             .append(bcc)
             .toString()

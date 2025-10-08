@@ -4,6 +4,4 @@ import vn.vietlife.outpatientservice.business.examination.dto.ExamConclusionPayl
 
 data class ExamConclusionRequest(
     var prescription: ExamPrescriptionRequest? = null,
-) : ExamConclusionPayload() {
-
-}
+) : ExamConclusionPayload()
