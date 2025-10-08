@@ -143,6 +143,7 @@ data class RegisterServiceInformation(
     var price: BigDecimal? = null,
     var unit: UUID? = null,
     var isCombo: Boolean? = null,
+    var comboId: UUID? = null,
 )
 
 data class RegisterPoliciesInformation(
