@@ -19,6 +19,7 @@ java {
 
 repositories {
     mavenCentral()
+    maven("https://jaspersoft.jfrog.io/artifactory/third-party-ce-artifacts/")
 }
 
 extra["springCloudVersion"] = "2024.0.1"
@@ -47,6 +48,21 @@ dependencies {
     implementation("org.jetbrains.kotlin:kotlin-reflect:1.9.0")
     implementation("org.apache.poi:poi:5.2.3")
     implementation("org.apache.poi:poi-ooxml:5.2.3")
+    // Core JasperReports (bao gồm PDF exporter)
+    implementation("net.sf.jasperreports:jasperreports:7.0.3")
+    implementation("net.sf.jasperreports:jasperreports-pdf:7.0.3")
+
+    // Fonts extension
+    implementation("net.sf.jasperreports:jasperreports-fonts:7.0.3")
+
+    // Functions
+    implementation("net.sf.jasperreports:jasperreports-functions:7.0.3")
+
+    // OpenPDF (nếu muốn xuất PDF với backend OpenPDF)
+    implementation("com.github.librepdf:openpdf:1.3.30")
+
+    // Logging
+    implementation("commons-logging:commons-logging:1.2")
 
 }
 

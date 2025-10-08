@@ -384,7 +384,9 @@ WHERE hf.is_deleted = FALSE
        hf.fee_date          AS feeDate,
        hf.fee_type          AS feeType,
        hf.fee_status        AS feeStatus,
-       se.full_name        AS feeEmp
+       se.full_name        AS feeEmp,
+       hf.register_id       AS registerId,
+       hf.service_combo_customer_id AS serviceComboCustomerId
 
 FROM hms.fee hf
          LEFT JOIN hms.register hr
@@ -634,7 +636,8 @@ WHERE scc.id = :serviceComboCustomerId
        f.fee_payment_total                                           AS feePaymentTotal,
        f.fee_payment                                                 AS feePayment,
        f.patient_pay                                                 AS patientPay,
-       f.patient_leftover                                            AS patientLeftover
+       f.patient_leftover                                            AS patientLeftover,
+       f.fee_date                                                    AS feeDate
 FROM hms.fee f
          LEFT JOIN hms.patient hp ON f.pid = hp.id
          LEFT JOIN hms.register hr ON f.register_id = hr.id

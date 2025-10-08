@@ -11,7 +11,12 @@ import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchPharmaWithRem
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockExpirationWarning.SearchStockExpirationWarning
 import vn.vietlife.pharmaservice.business.pharma.dto.request.storageStockQuantity.SearchStorageStockQuantity
 import vn.vietlife.pharmaservice.business.pharma.dto.response.StorageStockQuantityDTO
-import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.*
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.BatchStorageProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.PharmaStorageStockRemainProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.PharmaTypeStorageProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockExpirationWarningProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StorageStockQuantityProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StorageStockQuantitySummary
 import vn.vietlife.pharmaservice.business.pharma.entity.StorageStockQuantity
 import java.util.*
 
@@ -130,7 +135,8 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, U
             SELECT p.id   AS pharmaId,
                    p.name AS pharmaName,
                    p.code AS pharmaCode,
-                   SUM(ssq.quantity) AS remainQuantity
+                   SUM(ssq.quantity) AS remainQuantity,
+                   p.unit_use_id AS unitId
             FROM hms.storage_stock_quantity ssq
                      JOIN system.sys_pharma p ON ssq.pharma_id = p.id AND p.is_deleted = false AND p.is_active = true
                      JOIN system.sys_pharma_type ps ON p.pharma_type = ps.id AND ps.is_deleted = false AND p.is_active = true
@@ -158,7 +164,7 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, U
                  ranked_batch AS (SELECT *,
                                          ROW_NUMBER() OVER (
                                              PARTITION BY batch_number
-                                             ORDER BY expire_date , doc_date
+                                             ORDER BY expire_date, doc_date
                                              ) AS rn
                                   FROM batch)
             SELECT id           AS storageStockQuantityId,
@@ -168,6 +174,7 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, U
                    quantity     AS quantity
             FROM ranked_batch
             WHERE rn = 1
+            ORDER BY expireDate, doc_date
     """, nativeQuery = true
     )
     fun findBatchStorage(pharmaId: UUID, storageId: UUID): List<BatchStorageProjection>

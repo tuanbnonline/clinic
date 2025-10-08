@@ -1,0 +1,32 @@
+package vn.vietlife.reportservice.form.payload.projection.examination
+
+import java.time.LocalDate
+import java.time.LocalDateTime
+
+interface SpecialistExaminationResultProjection {
+    val pid: String
+    val registerCode: String
+    val patientFullName: String
+    val patientBirthDate: String
+    val patientGender: String
+    val patientAddress: String
+    val serviceName: String
+    val doctorName: String
+    val examDate: String
+    val relativeFullName: String
+    val relativePhoneNumber: String
+    val examReasons: List<String>
+    val examOtherReason: String
+    val pathologicalProcess: String
+    val pastMedicalHistory: String
+    val paraclinicalResults: String
+    val compPhysicalExam: String
+    val systemicExamination: String
+    val icdCode: String
+    val icdContent: String
+    val treatmentConclusion: String
+    val treatmentConsultation: String
+    val treatmentPlan: String
+    val appointmentDate: LocalDate
+    val examFinishedAt: LocalDateTime
+}

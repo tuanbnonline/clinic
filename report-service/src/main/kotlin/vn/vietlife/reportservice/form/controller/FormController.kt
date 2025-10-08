@@ -24,6 +24,16 @@ class FormController(
         examinationReportService.registerPrescription(registerCode)
             .toPdfResponse("Đơn thuốc tổng hợp hồ sơ $registerCode")
 
+    @PostMapping("specialist-examination-result/{examNumber}")
+    fun exportSpecialistExaminationResult(@PathVariable examNumber: String) =
+        examinationReportService.specialistExaminationResult(examNumber)
+            .toPdfResponse("Kết quả khám chuyên khoa $examNumber")
+
+    @PostMapping("examination-result/{examNumber}")
+    fun exportExaminationResult(@PathVariable examNumber: String) =
+        examinationReportService.examinationResult(examNumber)
+            .toPdfResponse("Kết quả khám $examNumber")
+
     @PostMapping("register-order/{registerOrderNumber}")
     fun exportPdf(@PathVariable registerOrderNumber: String) =
         examinationReportService.registerOrder(registerOrderNumber)
