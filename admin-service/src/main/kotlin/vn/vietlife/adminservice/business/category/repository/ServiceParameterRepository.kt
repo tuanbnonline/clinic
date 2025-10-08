@@ -24,4 +24,13 @@ interface ServiceParameterRepository : JpaRepository<ClsServiceParameter, UUID> 
     """
     )
     fun softDeleteAllByIds(ids: List<UUID>)
+
+    @Query(
+        """
+                SELECT sp
+                FROM ClsServiceParameter sp 
+                WHERE CONCAT(sp.serviceId,sp.parameterCode)  IN (:concatServiceIdParameterCodelist)
+    """
+    )
+    fun findAllByConcatServiceIdParameterCodeIn(concatServiceIdParameterCodelist: Collection<String>): List<ClsServiceParameter>
 }

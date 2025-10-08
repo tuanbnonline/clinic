@@ -25,9 +25,10 @@ class SpecimenTest(
 
     var sid: String? = null,
 
-    var serviceId: UUID? = null,
+//    mỗi barcode liên kết với 1 item trong barcode list  specimen
+    var barcode: String? = null,
 
-    var servicesCode: String? = null,
+    var serviceId: UUID? = null,
 
     var parameterId: UUID? = null,
 

@@ -9,7 +9,7 @@ import vn.vietlife.utils.audit.SoftDeletableEntity
 import java.util.UUID
 
 @Entity
-@Table(name = "cls_service_machine")
+@Table(name = "service_machine")
 class ServiceMachine : SoftDeletableEntity() {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

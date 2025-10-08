@@ -2,33 +2,28 @@ package vn.vietlife.business.lis.test_result.clinitek_status
 
 import vn.vietlife.business.lis.test_result.LabTestParameterResult
 import vn.vietlife.business.lis.test_result.LabTestResult
-import vn.vietlife.business.lis.test_result.celldyn3200.ETX
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
 
 class ClinitekStatus(val processTestResult: (LabTestResult) -> Unit) {
     private val labTextMap = ConcurrentHashMap<UUID, StringBuilder>()
-    private val endSeparate = ",,,,,"
-    private val regex =
-        Regex("((\\d{4},\\d{2}-\\d{2}-\\d{4})(.*?),(?=\\d{4},\\d{2}-\\d{2}-\\d{4}))|((\\d{4}),(\\d{2}-\\d{2}-\\d{4}),(.*?),{5,13}$)")
+    private val endSeparate = "\r"
+    private val testResultRegex = Regex("(\\d{4},\\d{2}-\\d{2}-\\d{4})(.*?)(\\r)")
+    private val rawValueRegex = Regex("""([^,]+),([^,]+)(?:,([^,]*))?""")
     private val lock = Any()
 
     fun appendText(
-        labAnalyzerId: UUID,
-        rawText: String
+        labAnalyzerId: UUID, rawText: String
     ) {
         val instrumentBuilder = labTextMap.computeIfAbsent(labAnalyzerId) { StringBuilder() }
         synchronized(lock) {
             instrumentBuilder.append(rawText)
-            if (!rawText.contains(endSeparate))
-                return
+            if (!rawText.contains(endSeparate)) return
 
-            val matches = regex.findAll(instrumentBuilder).toList()
+            val matches = testResultRegex.findAll(instrumentBuilder).toList()
             for (match in matches) {
-                if (match.value.split(",").size < 30)
-                    continue
-                    process(labAnalyzerId, match.value)
+                process(labAnalyzerId, match.value)
             }
 
             if (matches.isNotEmpty()) {
@@ -44,30 +39,32 @@ class ClinitekStatus(val processTestResult: (LabTestResult) -> Unit) {
     ) {
         val instrumentText = parse(rawText)
         val labTestResult = LabTestResult(
-            labAnalyzerId,
-            instrumentText.patientId!!,
-            instrumentText.testCodeList!!
+            labAnalyzerId, instrumentText.patientId!!, instrumentText.testCodeList!!
         )
         processTestResult(labTestResult)
     }
 
     fun parse(rawText: String): ClinitekStatusText {
-        val list = rawText.split(",")
-        val testCodeList = listOf(
-            LabTestParameterResult(code = "GLU", list[13].trim()),
-            LabTestParameterResult(code = "BIL", list[16].trim()),
-            LabTestParameterResult(code = "KET", list[19].trim()),
-            LabTestParameterResult(code = "SG", list[22].trim()),
-            LabTestParameterResult(code = "BLO", list[25].trim()),
-            LabTestParameterResult(code = "pH", list[28].trim()),
-            LabTestParameterResult(code = "PRO", list[31].trim()),
-            LabTestParameterResult(code = "URO", list[34].split(" ")[0].trim()),
-            LabTestParameterResult(code = "NIT", list[37].trim()),
-            LabTestParameterResult(code = "LEU", list[40].trim()),
-        )
-        testCodeList.forEach { labTestParameter ->
-            labTestParameter.value?.trim()
+        val rawValueText = rawText.substring(rawText.indexOf("GLU")).substringBefore("\r")
+        val testCodeList = rawValueRegex.findAll(rawValueText).toList().map { match ->
+            val result = match.value.split(",")
+            //GLU
+            val testAbbreviation = result[0].trim()
+            //">=1.030" | Negative | Positive
+            var clinicalLevel: String? = result[1].trim()
+            val hasNumber = clinicalLevel?.contains(Regex("""[+-]?\d+(\.\d+)?"""))
+            if (hasNumber == true) {
+                val regex = Regex("""[+-]?\d+(\.\d+)?""")
+                val match = regex.find(clinicalLevel!!)?.value
+                clinicalLevel = match?.trim()
+            }
+            LabTestParameterResult(
+                code = testAbbreviation, value = clinicalLevel
+            )
         }
+
+        val list = rawText.split(",")
+
         return ClinitekStatusText(list[4], testCodeList)
     }
 }

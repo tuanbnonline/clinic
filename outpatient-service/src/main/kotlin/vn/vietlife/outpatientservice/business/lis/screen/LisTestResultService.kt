@@ -128,7 +128,6 @@ class LisTestResultService(
                             this.sid = sid
                             barcode = sid
                             serviceId = sParameter.serviceId
-                            servicesCode = sParameter.servicesCode
                             parameterId = sParameter.id
                             parameterCode = sParameter.parameterCode
                             status = SpecimenTestStatus.DRAFT
@@ -142,8 +141,8 @@ class LisTestResultService(
                         this.sid = sid
                         barcode = sid
                         serviceId = sParameter?.serviceId
-                        servicesCode = sParameter?.servicesCode
                         parameterId = sParameter?.id
+                        parameterCode = sParameter?.parameterCode
                         status = SpecimenTestStatus.DRAFT
                     }
                     specimenTests.add(specimenTest)

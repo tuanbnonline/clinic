@@ -25,9 +25,23 @@ class ServiceParameterService(
         serviceParameterRepository.softDeleteAllByIds(ids)
     }
 
+    @Transactional
     fun createOrUpdate(param: List<ClsServiceParameter>): List<ClsServiceParameter> {
-        val entities = param.map { modelMapper.map(it, ClsServiceParameter::class.java) }
-        return serviceParameterRepository.saveAll(entities)
+        val paramMap = param.associateBy { "${it.serviceId}${it.parameterCode}" }
+        var entities =
+            serviceParameterRepository.findAllByConcatServiceIdParameterCodeIn(paramMap.keys)
+        entities.forEach {
+            modelMapper.map(paramMap["${it.serviceId}${it.parameterCode}"]!!, it)
+        }
+        //# XU LY TRUONG HOP THIEU
+        val existingKeys = entities.map { "${it.serviceId}${it.parameterCode}" }.toSet()
+        val missingKeys = paramMap.keys - existingKeys
+        val missingParams = missingKeys.map { paramMap[it]!! }
+        entities = param.map { modelMapper.map(it, ClsServiceParameter::class.java) }
+        if (missingParams.isNotEmpty()) {
+            return serviceParameterRepository.saveAll(entities)
+        }
+        return entities
     }
 
     fun findById(id: UUID): ClsServiceParameter {

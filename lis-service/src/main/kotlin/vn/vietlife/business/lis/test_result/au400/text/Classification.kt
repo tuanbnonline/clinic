@@ -1,6 +1,6 @@
 package vn.vietlife.business.lis.test_result.au400.text
 
-import vn.vietlife.business.lis.test_result.au400.STX
+import vn.vietlife.business.lis.test_result.STX
 
 enum class Classification(val value: String) {
     RB("RB"),

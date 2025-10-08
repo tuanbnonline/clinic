@@ -47,7 +47,7 @@ interface PendingSpecimenCollectionRepository : SpecimenRepository {
             AND (:#{#searchModel.deptOrders.isEmpty()} = TRUE OR hro.dept_order IN :#{#searchModel.deptOrders})
             AND (coalesce(:#{#searchModel.requestType},null) is null or hr.request_type = :#{#searchModel.requestType} )
             AND (coalesce(:#{#searchModel.scope},null) is null or hro.scope = :#{#searchModel.scope} )
-            AND clsp.status = 'NEW'
+            AND clsp.status = :specimenStatus
             AND clsp.is_deleted = false
             AND clsp.is_active = true
             AND hro.service_group_id IN (
@@ -58,6 +58,7 @@ interface PendingSpecimenCollectionRepository : SpecimenRepository {
     """, nativeQuery = true
     )
     fun search(
+        specimenStatus: String,
         searchModel: PendingSpecimenCollectionSearch,
         pageable: Pageable
     ): Page<PendingSpecimenCollectionSearchResponse>

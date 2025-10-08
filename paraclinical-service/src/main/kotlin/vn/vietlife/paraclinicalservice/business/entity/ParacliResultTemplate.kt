@@ -1,7 +1,13 @@
 package vn.vietlife.paraclinicalservice.business.entity
 
-import jakarta.persistence.*
+import jakarta.persistence.Column
+import jakarta.persistence.Entity
+import jakarta.persistence.GeneratedValue
+import jakarta.persistence.GenerationType
+import jakarta.persistence.Id
+import jakarta.persistence.Table
 import vn.vietlife.utils.audit.BaseEntity
+import vn.vietlife.utils.audit.SoftDeletableEntity
 import java.util.*
 
 
@@ -13,14 +19,12 @@ class ParacliResultTemplate(
     var id: UUID? = null,
     var code: String? = null,
     var name: String? = null,
-    var serviceId: UUID? = null,
+    var detailId: UUID? = null, // reference to ParacliResultTemplateDetail
     var owner: UUID? = null,
-    var isPublic: Boolean? = false,
-    @Column(length = 10000)
+    var isPublic: Boolean? = true, // default shared as requirement specifies default = 1 (true)
+    @Column(columnDefinition = "TEXT")
     var description: String? = null,
-    @Column(length = 2000)
+    @Column(columnDefinition = "TEXT")
     var conclusion: String? = null,
     var note: String? = null,
-    var isActive: Boolean? = true,
-    var isDeleted: Boolean? = false,
-) : BaseEntity()
+) : SoftDeletableEntity()

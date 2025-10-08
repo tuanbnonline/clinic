@@ -9,6 +9,9 @@ import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
+import vn.vietlife.core.sercurity.Permission
+import vn.vietlife.core.sercurity.Source
+import vn.vietlife.outpatientservice.business.lis.LAB_RESOURCE
 import vn.vietlife.outpatientservice.business.lis.specimen.SpecimenService
 import vn.vietlife.outpatientservice.business.lis.screen.dto.CompleteServiceSearch
 import vn.vietlife.outpatientservice.business.lis.screen.dto.OtherTestResultSearch
@@ -19,17 +22,15 @@ import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.payload.BaseResponse
 
 @RestController
-@RequestMapping("${ENDPOINT_PREFIX}/lab")
+@RequestMapping("${ENDPOINT_PREFIX}${LAB_RESOURCE}")
+@Permission(source = Source.CACHE)
 class LisTestResultController(
     private val lisTestResultService: LisTestResultService,
-    private val specimenService: SpecimenService,
-    private val requestUtils: RequestUtils
 ) {
     @InitBinder
     fun initBinder(binder: WebDataBinder) {
         binder.registerCustomEditor(String::class.java, StringTrimmerEditor(true))
     }
-
 
 
     //Lich Su Xet Nghiem

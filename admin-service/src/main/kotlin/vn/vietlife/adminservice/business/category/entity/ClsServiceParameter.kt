@@ -10,7 +10,7 @@ import vn.vietlife.utils.audit.SoftDeletableEntity
 import java.util.*
 
 @Entity
-@Table(name = "cls_service_parameter")
+@Table(name = "service_parameter")
 @SQLRestriction("is_deleted = FALSE AND is_active = TRUE")
 class ClsServiceParameter(
     @Id
@@ -18,8 +18,6 @@ class ClsServiceParameter(
     var id: UUID? = null,
 
     var serviceId: UUID? = null,
-
-    var servicesCode: String? = null,
 
     var parameterCode: String? = null,
 

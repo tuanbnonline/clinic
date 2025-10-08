@@ -5,6 +5,7 @@ import java.util.*
 
 interface EmployeeProjection {
     fun getId(): UUID?
+    fun getCode(): String?
     fun getFullName(): String?
     fun getGenderId(): UUID?
     fun getDateOfBirth(): LocalDate?
