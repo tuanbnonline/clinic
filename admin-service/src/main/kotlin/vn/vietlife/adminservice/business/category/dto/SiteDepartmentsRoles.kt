@@ -6,5 +6,4 @@ class SiteDepartmentsRoles(
     val siteId: UUID,
     val departmentIds: List<UUID>,
     val roleIds: List<UUID>,
-) {
-}
+)

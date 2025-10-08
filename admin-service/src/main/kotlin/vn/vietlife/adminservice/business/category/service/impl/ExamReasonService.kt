@@ -27,6 +27,7 @@ class ExamReasonService(
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<ExamReason> {
         searchModel.code = StringFormat.addWildcards(searchModel.code)
         searchModel.name = StringFormat.addWildcards(searchModel.name)
+        searchModel.keyword = StringFormat.addWildcards(searchModel.keyword)
         return repository.searchCommon(searchModel, pageable)
     }
 

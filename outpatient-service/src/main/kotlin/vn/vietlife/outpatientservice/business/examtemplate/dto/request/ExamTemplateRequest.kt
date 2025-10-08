@@ -1,0 +1,68 @@
+package vn.vietlife.outpatientservice.business.examtemplate.dto.request
+
+import vn.vietlife.outpatientservice.business.examtemplate.entity.ExamIcdTemplate
+import vn.vietlife.outpatientservice.business.examtemplate.entity.ExamOverviewReasonTpl
+import vn.vietlife.outpatientservice.business.examtemplate.entity.ExamOverviewTemplate
+import java.util.*
+
+data class ExamTemplateRequest(
+    var id: UUID? = null,
+    var name: String? = null,
+    var code: String? = null,
+    var serviceId: UUID? = null,
+    var owner: UUID? = null,
+    var isPublic: Boolean? = true,
+    var note: String? = null,
+
+    var general: ExamTemplateGeneralRequest = ExamTemplateGeneralRequest(),
+    var specialized: ExamTemplateSpecializedRequest = ExamTemplateSpecializedRequest(),
+)
+
+data class ExamTemplateGeneralRequest(
+    var reasonId: UUID? = null,
+    var reasonOther: String? = null,
+    var pathologicalProcess: String? = null,
+    var compPhysicalExam: String? = null,
+    var systemicExamination: String? = null,
+    var preliminaryDiagnosis: String? = null,
+    var icds: MutableList<ExamIcdTemplateRequest> = mutableListOf(),
+) {
+    fun toExamOverviewTemplate(): ExamOverviewTemplate {
+        return ExamOverviewTemplate(
+            reasonOther = this.reasonOther,
+            pathologicalProcess = this.pathologicalProcess,
+            compPhysicalExam = this.compPhysicalExam,
+            systemicExamination = this.systemicExamination,
+            preliminaryDiagnosis = this.preliminaryDiagnosis,
+        )
+    }
+
+    fun toExamOverviewReasonTpl(): ExamOverviewReasonTpl {
+        return ExamOverviewReasonTpl(
+            reasonId = this.reasonId,
+        )
+    }
+}
+
+data class ExamTemplateSpecializedRequest(
+    var id: UUID? = null,
+)
+
+data class ExamIcdTemplateRequest(
+    var id: UUID? = null,
+    var icdId: UUID? = null,
+    var icdCode: String? = null,
+    var icdContent: String? = null,
+    var isPrimary: Boolean? = false,
+) {
+    fun toExamIcdTemplate(): ExamIcdTemplate? {
+        if (icdCode == null) return null
+        return ExamIcdTemplate(
+            id = id,
+            icdId = icdId,
+            icdCode = icdCode,
+            icdContent = icdContent,
+            isPrimary = isPrimary,
+        )
+    }
+}

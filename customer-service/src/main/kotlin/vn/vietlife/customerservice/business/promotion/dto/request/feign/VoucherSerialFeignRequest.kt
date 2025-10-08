@@ -10,5 +10,4 @@ data class VoucherSerialFeignRequest(
     var refDoc: String? = null,
     var date: LocalDateTime? = null,
     var serial: String? = null,
-) {
-}
+)

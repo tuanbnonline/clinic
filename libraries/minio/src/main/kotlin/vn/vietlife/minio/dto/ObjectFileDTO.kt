@@ -6,5 +6,4 @@ data class ObjectFileDTO(
     var filePath: String? = null,
     var fileName: String? = null,
     var fileSize: Long? = null,
-) {
-}
+)

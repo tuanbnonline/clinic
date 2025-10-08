@@ -18,5 +18,4 @@ class SurveyResponse(
     var customerName: String? = null,
     var phoneNumber: String? = null,
     var submittedAt: LocalDateTime? = null,
-) : ACategory(), ICategoryCanDelete {
-}
+) : ACategory(), ICategoryCanDelete

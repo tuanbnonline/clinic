@@ -12,5 +12,4 @@ data class Guideline(
 
     @Column(columnDefinition = "TEXT")
     var content: String? = null,
-) : ACategory(), ICategoryCanDelete {
-}
+) : ACategory(), ICategoryCanDelete

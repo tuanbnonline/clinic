@@ -11,25 +11,35 @@ import vn.vietlife.customerservice.business.pricePolicy.dto.response.PricePolicy
 import vn.vietlife.customerservice.business.pricePolicy.entity.PricePolicy
 import vn.vietlife.customerservice.business.pricePolicy.exception.PricePolicyNotFoundException
 import vn.vietlife.customerservice.business.pricePolicy.repository.PricePolicyRepository
+import java.time.LocalDate
 import java.util.*
 
 @Service
 @Transactional
 class PricePolicyService(
     private val pricePolicyRepository: PricePolicyRepository,
-    private val modelMapper: ModelMapper
+    private val modelMapper: ModelMapper,
 ) {
     fun getPricePolicyByIdDetail(id: UUID) {
 
     }
 
     fun getById(id: UUID): PricePolicy {
-        return pricePolicyRepository.findByIdAndIsActiveAndIsDeleted(id)
+        return pricePolicyRepository.findByIdAndIsDeleted(id)
             ?: throw PricePolicyNotFoundException("notFound", "Price policy not found")
     }
 
     fun createPricePolicy(request: PricePolicyGeneralRequest): PricePolicy {
         return pricePolicyRepository.save(modelMapper.map(request, PricePolicy::class.java))
+    }
+
+    fun updatePricePolicy(id: UUID, request: PricePolicyGeneralRequest): PricePolicy {
+        val oldEntity = getById(id)
+        val newEntity = modelMapper.map(request, PricePolicy::class.java)
+        if (oldEntity.isActive == true && newEntity.isActive == false) {
+            newEntity.expireDate = LocalDate.now()
+        }
+        return pricePolicyRepository.save(newEntity)
     }
 
     fun deletePricePolicy(id: UUID): PricePolicy {

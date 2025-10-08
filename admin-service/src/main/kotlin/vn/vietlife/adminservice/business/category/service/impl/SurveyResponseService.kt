@@ -39,7 +39,7 @@ class SurveyResponseService(
             )
         )
         saveResponseAnswers(response.id!!, surveyResponse.answers)
-        return response;
+        return response
     }
 
     fun saveResponseAnswers(surveyResponseId: UUID, answers: List<SurveyAnswerRequestDTO>) =

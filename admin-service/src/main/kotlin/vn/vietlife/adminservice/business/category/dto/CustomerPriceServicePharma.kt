@@ -6,8 +6,7 @@ data class CustomerPriceServicePharma(
     val customerType: UUID? = null,
     val servicePrices: ServicePharmaPrice? = null,
     val pharmaPrices: ServicePharmaPrice? = null,
-) {
-}
+)
 
 data class ServicePharmaPrice(
     val priceTypeDefault: UUID? = null,

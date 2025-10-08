@@ -17,5 +17,4 @@ data class ServicePriceRequestDTO(
     var attachment: MultipartFile? = null,
     @field:NotNull
     var state: UUID,
-) {
-}
+)

@@ -1,10 +1,6 @@
 package vn.vietlife.adminservice.business.category.entity
 
-import jakarta.persistence.Entity
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
+import jakarta.persistence.*
 import vn.vietlife.utils.audit.BaseEntity
 import java.util.*
 
@@ -43,5 +39,4 @@ class Supplier(
     var accSwSupplierName: String? = null,
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,
-) : BaseEntity() {
-}
+) : BaseEntity()

@@ -4,5 +4,4 @@ import org.springframework.data.jpa.repository.JpaRepository
 import vn.vietlife.pharmaservice.business.pharma.entity.FeePharma
 import java.util.*
 
-interface FeePharmaRepository : JpaRepository<FeePharma, UUID> {
-}
+interface FeePharmaRepository : JpaRepository<FeePharma, UUID>

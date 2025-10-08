@@ -1,10 +1,6 @@
 package vn.vietlife.customerservice.business.appointment.entity
 
-import jakarta.persistence.Entity
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
+import jakarta.persistence.*
 import java.util.*
 
 @Entity
@@ -19,5 +15,4 @@ class AppointmentDetail(
     var empService: UUID? = null,
     var isDeleted: Boolean? = false,
     var isActive: Boolean? = true,
-) {
-}
+)

@@ -67,6 +67,4 @@ data class StockReturnDetailItemRequest(
     var returnQuantity: Int? = null,
 
 
-    ) {
-
-}
+    )

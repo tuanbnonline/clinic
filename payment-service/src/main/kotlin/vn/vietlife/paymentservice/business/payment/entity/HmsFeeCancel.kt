@@ -20,5 +20,4 @@ class HmsFeeCancel(
     var employeeId: UUID? = null,
     var feeCancelTime: LocalDateTime? = null,
     var note: String? = null,
-) : HmsFee() {
-}
+) : HmsFee()

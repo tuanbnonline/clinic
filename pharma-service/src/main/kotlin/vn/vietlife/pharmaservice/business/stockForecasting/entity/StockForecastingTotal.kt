@@ -1,11 +1,6 @@
 package vn.vietlife.pharmaservice.business.stockForecasting.entity
 
-import jakarta.persistence.Column
-import jakarta.persistence.Entity
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
+import jakarta.persistence.*
 import org.hibernate.annotations.Type
 import vn.vietlife.core.config.enum.StockForecastingTotalStatusEnumType
 import vn.vietlife.core.config.enum.StockForecastingTotalTypeEnumType
@@ -43,4 +38,4 @@ class StockForecastingTotal(
     var note: String? = null,
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,
-) : BaseEntity() {}
+) : BaseEntity()

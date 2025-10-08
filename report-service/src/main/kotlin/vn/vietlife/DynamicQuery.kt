@@ -6,8 +6,6 @@ import com.fasterxml.jackson.databind.JsonDeserializer
 import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
-import vn.vietlife.business.SelectFieldSpec.Case
-import kotlin.text.get
 
 
 enum class JoinType {
@@ -114,7 +112,7 @@ open class SelectFieldSpec {
                 var operator: String? = null // "AND" | "OR"
 
                 @JsonDeserialize(contentUsing = WhenConditionDeserializer::class)
-                val conditions: List<WhenCondition>? = listOf()
+                val conditions: List<WhenCondition> = listOf()
             }
 
         }
@@ -131,11 +129,11 @@ open class SelectFieldSpec {
             return when {
                 // Nếu có "conditions" -> chắc chắn là LogicalCondition
                 node.has("conditions") ->
-                    mapper.treeToValue(node, SelectFieldSpec.Case.WhenCondition.LogicalCondition::class.java)
+                    mapper.treeToValue(node, Case.WhenCondition.LogicalCondition::class.java)
 
                 // Nếu có "left" và "right" -> Condition
                 node.has("left") && node.has("right") ->
-                    mapper.treeToValue(node, SelectFieldSpec.Case.WhenCondition.Condition::class.java)
+                    mapper.treeToValue(node, Case.WhenCondition.Condition::class.java)
 
                 else ->
                     throw IllegalArgumentException("Unknown WhenCondition structure: $node")
@@ -146,8 +144,7 @@ open class SelectFieldSpec {
 
 }
 
-class DimSelectField : SelectFieldSpec() {
-}
+class DimSelectField : SelectFieldSpec()
 
 class FactSelectField : SelectFieldSpec() {
     var func: String? = null

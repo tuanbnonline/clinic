@@ -1,10 +1,6 @@
 package vn.vietlife.adminservice.business.category.entity
 
-import jakarta.persistence.Entity
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
+import jakarta.persistence.*
 import vn.vietlife.utils.audit.BaseEntity
 import java.util.*
 
@@ -16,5 +12,4 @@ class EmployeeSpecialty(
     override var id: UUID?,
     var employeeId: UUID?,
     var specialtyId: UUID?,
-) : BaseEntity(), ICategory {
-}
+) : BaseEntity(), ICategory

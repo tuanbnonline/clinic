@@ -5,6 +5,4 @@ import vn.vietlife.adminservice.business.auth.entity.SiteUserRole
 import java.util.*
 
 
-interface SiteUserRoleRepository : JpaRepository<SiteUserRole, UUID> {
-
-}
+interface SiteUserRoleRepository : JpaRepository<SiteUserRole, UUID>

@@ -2,7 +2,7 @@ package vn.vietlife.paymentservice.business.payment.dto.request.voucher_membersh
 
 import java.math.BigDecimal
 import java.time.LocalDate
-import java.util.UUID
+import java.util.*
 
 data class VoucherHistoryRequest(
     var voucherId: UUID? = null,
@@ -15,5 +15,4 @@ data class VoucherHistoryRequest(
     var payment: BigDecimal? = null,
     var discount: BigDecimal? = null,
     var discountRefNo: String? = null,
-) {
-}
+)

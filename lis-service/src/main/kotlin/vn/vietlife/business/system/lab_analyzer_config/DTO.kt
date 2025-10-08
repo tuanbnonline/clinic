@@ -18,9 +18,7 @@ data class LabAnalyzerConfigResult(
 )
 
 
-class CreationLabAnalyzerConfigParam(
-
-)
+class CreationLabAnalyzerConfigParam
 
 
 class UpdateLabAnalyzerConfigParam(

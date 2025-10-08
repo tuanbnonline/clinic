@@ -6,6 +6,5 @@ class LoginRequest(
     val username: String,
     val password: String,
     val siteId: UUID?,
-    val departmentId: UUID?
-) {
-}
+    val departmentId: UUID?,
+)

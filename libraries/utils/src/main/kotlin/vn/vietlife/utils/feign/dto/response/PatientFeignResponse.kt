@@ -43,5 +43,4 @@ data class PatientFeignResponse(
     var dateOfFirst: LocalDateTime? = null,
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,
-) : BaseEntity() {
-}
+) : BaseEntity()

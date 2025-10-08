@@ -12,5 +12,4 @@ data class ServiceTemplateDetail(
     var serviceTemplateId: UUID? = null,
     var serviceId: UUID? = null,
     var quantity: Int? = null,
-) : ACategoryWithoutCodeName(), ICategoryCanDelete {
-}
+) : ACategoryWithoutCodeName(), ICategoryCanDelete

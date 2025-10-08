@@ -1,6 +1,7 @@
 package vn.vietlife.adminservice.business.category.service.impl
 
 import com.fasterxml.jackson.databind.ObjectMapper
+import jakarta.transaction.Transactional
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
@@ -13,13 +14,18 @@ import vn.vietlife.adminservice.business.category.exception.CategoryDuplicateCod
 import vn.vietlife.adminservice.business.category.exception.PharmaValidationException
 import vn.vietlife.adminservice.business.category.repository.PharmaRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
+import vn.vietlife.utils.RequestUtils
+import vn.vietlife.utils.jpa.JpaUtils
 import vn.vietlife.utils.string.normalizeAndRemoveDiacritics
 import java.util.*
 
 @Service
+@Transactional
 class PharmaService(
     override val repository: PharmaRepository,
     objectMapper: ObjectMapper,
+    private val requestUtils: RequestUtils,
+    private val jpaUtils: JpaUtils,
 ) : ACategoryService<Pharma>(repository, objectMapper) {
 
     @Value(value = "\${pharma.name.min-length}")
@@ -34,7 +40,7 @@ class PharmaService(
     @Override
     override fun create(entity: Pharma): Pharma {
         entity.apply {
-            code = getPharmaCode(entity.name!!)
+            code = generateCodeThenIncrease()
         }
 
         return super.create(entity)
@@ -66,12 +72,28 @@ class PharmaService(
         return (newCode + (suffix ?: "")).uppercase()
     }
 
+    fun generateCodeThenIncrease(): String {
+        return generateCode().also {
+            jpaUtils.increaseSeqByTableName("pharma")
+        }
+    }
+
+    fun generateCode(): String {
+        val fixCode = "PHM"
+        val seq: Long? = jpaUtils.getCurrentSeqByTableName("pharma")
+        return "${fixCode}${seq}"
+    }
+
     override val categoryType: CategoryType
         get() = CategoryType.PHARMA
 
     fun getPharmaPrice(pharmaId: UUID, priceType: UUID): UUID = repository.getPharmaPrice(pharmaId, priceType)
     fun searchSimple(searchModel: SearchPharmaRequestDTO, pageable: Pageable): Page<Pharma> {
         return repository.searchSimple(searchModel, pageable)
+    }
+
+    fun getAllPharma(): List<Pharma> {
+        return repository.findByIsActiveTrueAndIsDeletedFalse()
     }
 
 

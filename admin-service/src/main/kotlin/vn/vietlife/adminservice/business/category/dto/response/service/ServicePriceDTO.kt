@@ -10,5 +10,4 @@ data class ServicePriceDTO(
     var serviceGroupId: UUID? = null,
     var price: BigDecimal? = null,
     var priceTypeId: UUID? = null,
-) {
-}
+)

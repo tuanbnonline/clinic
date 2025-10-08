@@ -21,5 +21,4 @@ class FeePharmaStockDoc(
     @Type(StorageExportStatusEnumType::class)
     @Column(columnDefinition = "hms.storage_export_status")
     var storageStatus: StorageExportStatus? = null,
-) : BaseEntity() {
-}
+) : BaseEntity()

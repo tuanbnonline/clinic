@@ -57,7 +57,5 @@ data class PrescribedServiceDTO(
 data class PrescribedServicePriceResponse(
     val priceTypeId: UUID? = null,
     val price: BigDecimal? = null,
-    val isDefault: Boolean? = null
-) {
-
-}
+    val isDefault: Boolean? = null,
+)

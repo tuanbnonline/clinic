@@ -1,11 +1,6 @@
 package vn.vietlife.outpatientservice.business.examination.entity
 
-import jakarta.persistence.Column
-import jakarta.persistence.Entity
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
+import jakarta.persistence.*
 import vn.vietlife.utils.audit.BaseEntity
 import java.util.*
 
@@ -23,6 +18,4 @@ data class ExamProtocolGuideline(
 
     @Column(columnDefinition = "TEXT")
     var content: String? = null,
-) : BaseEntity() {
-
-}
+) : BaseEntity()

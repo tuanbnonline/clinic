@@ -1,5 +1,6 @@
 package vn.vietlife.pharmaservice.business.pharma.service
 
+import jakarta.transaction.Transactional
 import org.modelmapper.ModelMapper
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
@@ -29,6 +30,7 @@ import java.util.*
 
 //Phiếu xuất sử dụng
 @Service
+@Transactional
 class StockConsumptionService(
     override val stockDocumentRepository: StockDocumentRepository,
     private val stockDocumentDetailRepository: StockDocumentDetailRepository,
@@ -39,11 +41,14 @@ class StockConsumptionService(
     private val requestUtils: RequestUtils,
     private val storageStockQuantityService: StorageStockQuantityService,
     private val stockTransactionLogService: PharmaTransactionLogService,
+
 ) : StockDocumentService(
     i18n = i18n,
     modelMapper = modelMapper,
     stockDocumentRepository = stockDocumentRepository,
-    outpatientClient = outPatientClient
+    outpatientClient = outPatientClient,
+    requestUtils = requestUtils,
+    jpaUtils = jpaUtils,
 ) {
 
     private final val stockDocPurposeCode = StockDocPurpose.XSD
@@ -63,19 +68,15 @@ class StockConsumptionService(
             type = StockDocumentType.X
             purposeId = getPurposeIdByCode(stockDocPurposeCode)
         }
-        super.save(stockDocument)
+        super.create(stockDocument)
         saveAllStockConsumptionItems(stockDocument, request)
             .run { stockDocument.items = this }
         return stockDocument
     }
 
     fun updateStockConsumption(id: UUID, request: StockConsumptionRequest): StockDocument {
-        val stockDocument = request.toStockDocument().apply {
-            code = generateCode()
-            type = StockDocumentType.X
-            purposeId = getPurposeIdByCode(stockDocPurposeCode)
-        }
-        super.save(stockDocument)
+        val stockDocument = request.toStockDocument()
+        super.create(stockDocument)
         saveAllStockConsumptionItems(stockDocument, request)
             .run { stockDocument.items = this }
         return stockDocument

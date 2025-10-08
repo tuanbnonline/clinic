@@ -12,5 +12,4 @@ data class PharmaPriceRequestDTO(
     var description: String? = null,
     var attachment: MultipartFile? = null,
     var state: UUID? = null,
-) {
-}
+)

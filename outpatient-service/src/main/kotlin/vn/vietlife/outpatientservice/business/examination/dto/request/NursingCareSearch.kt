@@ -12,6 +12,5 @@ data class NursingCareSearch(
     var examDateTo: LocalDate? = null,
     val departmentId: UUID? = null,
     val registerTypeId: UUID? = null,
-    val nursingLevel: Int? = null
-) {
-}
+    val nursingLevel: Int? = null,
+)

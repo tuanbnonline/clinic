@@ -15,5 +15,4 @@ class StockDocumentPres(
     var registerId: UUID? = null,
     var patientId: UUID? = null,
     var examId: UUID? = null,
-) {
-}
+)

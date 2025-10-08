@@ -1,11 +1,8 @@
 package vn.vietlife.adminservice.business.category.entity
 
-import jakarta.persistence.Entity
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
+import jakarta.persistence.*
 import vn.vietlife.utils.audit.BaseEntity
+import java.math.BigDecimal
 import java.util.*
 
 @Entity
@@ -17,7 +14,7 @@ class PharmaPriceDetailTemp(
     var cspId: UUID? = null,
     var pharmaId: UUID? = null,
     var typePriceId: UUID? = null,
-    var price: Double? = null,
+    var price: BigDecimal? = null,
     var siteId: UUID? = null,
     var version: Long? = null,
 ) : BaseEntity() {

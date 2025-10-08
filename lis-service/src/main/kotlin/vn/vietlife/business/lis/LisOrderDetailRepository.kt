@@ -6,5 +6,4 @@ import vn.vietlife.business.lis.entity.OrderDetail
 import java.util.*
 
 @Repository
-interface LisOrderDetailRepository : JpaRepository<OrderDetail, UUID> {
-}
+interface LisOrderDetailRepository : JpaRepository<OrderDetail, UUID>

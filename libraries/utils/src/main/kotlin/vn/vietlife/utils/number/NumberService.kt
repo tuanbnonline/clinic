@@ -6,8 +6,7 @@ import java.math.MathContext
 import java.math.RoundingMode
 
 @Service
-class NumberService(
-) {
+class NumberService {
     //    @Value(value = "\${math-context.precision}")
     val precision: Int = 5
 

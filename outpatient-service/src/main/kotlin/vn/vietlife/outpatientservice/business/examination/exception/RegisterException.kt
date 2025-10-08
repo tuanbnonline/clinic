@@ -5,8 +5,7 @@ import vn.vietlife.utils.exception.AppException
 import vn.vietlife.utils.exception.ResponseCode
 
 open class RegisterException(code: String, message: String, data: Any? = null) :
-    AppException(code, message, data, clazz = ExamEntity::class.java) {
-}
+    AppException(code, message, data, clazz = ExamEntity::class.java)
 
 class RegisterValidationException(code: String, message: String, data: Any? = null) :
     ExamException(code, message, data) {
