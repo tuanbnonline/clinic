@@ -308,6 +308,10 @@ class RegisterServiceService(
         return registerServiceRepository.findFirstByRegisterIdOrderByCreatedAtDesc(registerId)
     }
 
+    fun findByRegisterIdOrderByCreatedTime(registerId: UUID): List<RegisterServiceEntity>? {
+        return registerServiceRepository.findByRegisterIdOrderByCreatedAtDesc(registerId)
+    }
+
     fun getWaitingPatientService(serviceId: UUID): List<PatientWaitingServiceProjection> {
         return registerServiceRepository.findAllWaitingPatientService(
             serviceIds = listOf(serviceId),

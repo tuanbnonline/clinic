@@ -14,6 +14,7 @@ import vn.vietlife.outpatientservice.business.examination.service.ExamService
 import vn.vietlife.outpatientservice.business.register.constants.ExaminationStatus
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterSearchModel
+import vn.vietlife.outpatientservice.business.register.dto.request.RegisterServiceInformation
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterVitalSignSearch
 import vn.vietlife.outpatientservice.business.register.dto.response.RegisterDetailResponse
 import vn.vietlife.outpatientservice.business.register.dto.response.RegisterProjection
@@ -275,7 +276,8 @@ class RegisterService(
         }
         //Khong co nguoi than vi load theo loai
         modelMapper.map(register, rs.registerInfo)
-        val registerService = registerServiceService.findFirstByRegisterIdOrderByCreatedTime(id)
+//        val registerService = registerServiceService.findFirstByRegisterIdOrderByCreatedTime(id)
+        val registerServices = registerServiceService.findByRegisterIdOrderByCreatedTime(id)
 
         val insuranceInfo = patientInsuranceService.getByRegisterId(id)
         rs.registerInfo.isInsurance = register.getIsInsurance()
@@ -288,12 +290,17 @@ class RegisterService(
             this.fromRegister(register)
         }
         modelMapper.map(patient, rs.additionalInfo)
-        if (registerService != null) {
-            modelMapper.map(registerService, rs.registerServiceInfo)
-            rs.registerServiceInfo.apply {
-                priceTypeId = registerService.typePriceId
-            }
-        }
+        rs.registerServiceInfo = registerServices?.map {
+            val e = modelMapper.map(it, RegisterServiceInformation::class.java)
+            e.priceTypeId = it.typePriceId
+            e
+        } ?: emptyList()
+//        if (registerService != null) {
+//            modelMapper.map(registerService, rs.registerServiceInfo)
+////            rs.registerServiceInfo.apply {
+////                priceTypeId = registerService.typePriceId
+////            }
+//        }
 
         registerPolicyService.getAllByRegisterId(id).forEach {
             when {

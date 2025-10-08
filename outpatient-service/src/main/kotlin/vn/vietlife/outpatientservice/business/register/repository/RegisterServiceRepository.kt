@@ -101,6 +101,7 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
     ): List<RegisterServiceEntity>
 
     fun findFirstByRegisterIdOrderByCreatedAtDesc(registerId: UUID): RegisterServiceEntity?
+    fun findByRegisterIdOrderByCreatedAtDesc(registerId: UUID): List<RegisterServiceEntity>?
 
     @Query(
         """
