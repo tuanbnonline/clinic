@@ -22,5 +22,4 @@ class ServiceResultFunctionTest(
     @Column(length = 5000)
     var summaryResult: String? = null,
     var templateId: UUID? = null,
-) {
-}
+)

@@ -5,5 +5,4 @@ import java.util.*
 data class RegisterServiceDeptRequest(
     val lstRegisterServiceId: List<UUID>,
     val deptNew: UUID?,
-) {
-}
+)

@@ -5,5 +5,4 @@ data class FeeExpenseSearchModel(
     val employee: String? = null,
     val expenseFromDate: String? = null,
     val expenseToDate: String? = null,
-) {
-}
+)

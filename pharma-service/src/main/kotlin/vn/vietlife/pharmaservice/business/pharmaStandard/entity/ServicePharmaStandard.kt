@@ -20,5 +20,4 @@ class ServicePharmaStandard(
     var note: String? = null,
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,
-) : BaseEntity() {
-}
+) : BaseEntity()

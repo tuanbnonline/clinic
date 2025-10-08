@@ -5,6 +5,4 @@ import jakarta.persistence.Table
 
 @Entity
 @Table(name = "sys_pharma_type")
-class PharmaType(
-) : ACategory(), ICategoryCanDelete {
-}
+class PharmaType : ACategory(), ICategoryCanDelete

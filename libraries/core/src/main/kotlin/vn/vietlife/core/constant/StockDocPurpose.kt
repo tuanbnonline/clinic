@@ -2,6 +2,7 @@ package vn.vietlife.core.constant
 
 enum class StockDocPurpose(
     val code: String,
+    val generateFixCode: String? = null,
 ) {
     //Xuất bán lẻ nhà thuốc
     XBLNT("X02"),
@@ -26,6 +27,9 @@ enum class StockDocPurpose(
 
 
     N07("N07"),
+
+    //Xuất tiêu hao
+    XTH("X10", "XSD"),
     X01("X01"),
     X03("X03"),
 

@@ -22,5 +22,4 @@ abstract class ACategory(
     override var isDeleted: Boolean? = false,
     @ColumnDefault(value = "0")
     open var orderNum: Int? = 0,
-) : BaseEntity(), ICategoryCanDelete, ICategoryHasCode {
-}
+) : BaseEntity(), ICategoryCanDelete, ICategoryHasCode

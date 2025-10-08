@@ -13,5 +13,4 @@ data class FeeExpenseRequest(
     val employee: String?,
     val date: LocalDate?,
     val note: String?,
-) {
-}
+)

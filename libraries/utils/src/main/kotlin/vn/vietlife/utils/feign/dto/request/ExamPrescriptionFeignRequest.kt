@@ -36,6 +36,4 @@ data class ExamPrescriptionDetailRequest(
     var price: Double? = null,
     var totalAmount: Double? = null,
     var isFree: Boolean? = null,
-) {
-
-}
+)

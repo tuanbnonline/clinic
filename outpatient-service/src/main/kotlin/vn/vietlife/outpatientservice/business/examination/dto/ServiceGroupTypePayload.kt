@@ -7,6 +7,4 @@ class ServiceGroupTypePayload(
     val serviceGroupId: UUID?,
     val serviceGroupCode: String?,
     val departmentId: UUID?,
-) {
-
-}
+)

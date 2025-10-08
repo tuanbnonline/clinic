@@ -19,5 +19,4 @@ data class ServiceCombo(
     var price: Double? = null,
     var priceSell: Double? = null,
     var servicePriceType: UUID? = null,
-) : ACategory(), ICategoryCanDelete {
-}
+) : ACategory(), ICategoryCanDelete

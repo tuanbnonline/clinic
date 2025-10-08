@@ -48,6 +48,5 @@ data class StockForecastingResponse(
         note = sf.note,
         isActive = sf.isActive,
         isDeleted = sf.isDeleted,
-    ) {
-    }
+    )
 }

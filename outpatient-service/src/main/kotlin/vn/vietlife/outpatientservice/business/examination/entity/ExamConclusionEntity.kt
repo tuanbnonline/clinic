@@ -1,10 +1,6 @@
 package vn.vietlife.outpatientservice.business.examination.entity
 
-import jakarta.persistence.Entity
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
+import jakarta.persistence.*
 import vn.vietlife.utils.audit.BaseEntity
 import java.time.LocalDate
 import java.util.*
@@ -24,5 +20,4 @@ data class ExamConclusionEntity(
     var treatmentPlan: UUID? = null,
     var inpDept: UUID? = null,
     var hospitalId: UUID? = null,
-) : BaseEntity() {
-}
+) : BaseEntity()

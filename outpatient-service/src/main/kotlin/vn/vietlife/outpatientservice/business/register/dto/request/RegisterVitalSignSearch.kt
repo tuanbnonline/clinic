@@ -13,6 +13,4 @@ class RegisterVitalSignSearch(
     val receptionist: UUID?,
     val requestType: UUID?,
     val registerDate: LocalDate?,
-) {
-
-}
+)

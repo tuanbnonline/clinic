@@ -6,6 +6,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import vn.vietlife.core.constant.file.ObjectType
 import vn.vietlife.core.constant.outpatient.PatientResource
 import vn.vietlife.core.constant.outpatient.RegisterIdDocTypeCode
 import vn.vietlife.core.constant.outpatient.RegisterTypePolicy
@@ -20,16 +21,13 @@ import vn.vietlife.outpatientservice.business.register.dto.response.RegisterVita
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.RegisterEntityProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.RegisterHistoryProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.SummaryPatientProjection
-import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
-import vn.vietlife.outpatientservice.business.register.entity.PatientRelativesEntity
-import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
-import vn.vietlife.outpatientservice.business.register.entity.RegisterPolicyEntity
-import vn.vietlife.outpatientservice.business.register.entity.SeqGenerateTableEntity
+import vn.vietlife.outpatientservice.business.register.entity.*
 import vn.vietlife.outpatientservice.business.register.exception.RegisterNotFoundException
 import vn.vietlife.outpatientservice.business.register.repository.RegisterRepository
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.feign.AdminClient
 import vn.vietlife.utils.feign.CustomerClient
+import vn.vietlife.utils.feign.FileClient
 import vn.vietlife.utils.jpa.JpaUtils
 import vn.vietlife.utils.string.StringFormat
 import java.time.LocalDate
@@ -54,6 +52,8 @@ class RegisterService(
     private val requestUtils: RequestUtils,
     private val jpaUtils: JpaUtils,
     private val adminClient: AdminClient,
+    private val patientInsuranceService: PatientInsuranceService,
+    private val fileClient: FileClient,
 ) {
 
     fun register(dto: RegisterRequest, resource: PatientResource = PatientResource.CLINIC_SYSTEM): RegisterEntity {
@@ -69,7 +69,8 @@ class RegisterService(
 
         //Thong tin tiep nhan
         val registerEntity = createRegisterInfo(dto, patient, patientRelative)
-
+        //Luu thong tin bao hiem tu nhan o duoi de lay id
+        patientInsuranceService.saveFromRegister(dto, registerEntity)
         //Thong tin dang ki dich vu
         //Nếu thanh toán sau: tạo exam trạng thái chờ khám
         //Nếu không thanh toán sau: chưa tạo exam, thu phí xong mới tạo exam
@@ -128,6 +129,7 @@ class RegisterService(
             relativeId = dto.relativeInfo?.relation
 
             registerRepository.save(this)
+
         }
     }
 
@@ -148,6 +150,7 @@ class RegisterService(
         val patientRelative = patientRelativesService.savePatientRelatives(dto, patient.id!!)
         //Thong tin tiep nhan
         val registerEntity = updateRegisterInfo(id, dto, patient, patientRelative)
+        patientInsuranceService.saveFromRegister(dto, registerEntity)
 
         //Sửa exam thì mới được sửa
         if (checkCanUpdateRegisterService(registerEntity) && dto.registerServiceInfo?.serviceId != null) {
@@ -213,6 +216,8 @@ class RegisterService(
             isExam = dto.registerInfo?.isExam
             registerEmpId = requestUtils.getUserId()?.let { jpaUtils.getEmployeeByUserId(it)?.id }
 
+
+
             registerRepository.save(this)
         }
     }
@@ -257,10 +262,24 @@ class RegisterService(
 //        val register = findById(id)
         val register = findByIdWithDocTypeCode(id)
         val patient = patientService.findById(register.getPatientId()!!)
+        val avatar = fileClient.getByObjectIdAndObjectType(patient.id!!, ObjectType.PATIENT).run {
+            if (this.status == HttpStatus.OK.value()) {
+                this.data?.firstOrNull()
+            } else {
+                null
+            }
+        }
         //Khong co nguoi than vi load theo loai
-        val registerService = registerServiceService.findFirstByRegisterIdOrderByCreatedTime(id)
         modelMapper.map(register, rs.registerInfo)
+        val registerService = registerServiceService.findFirstByRegisterIdOrderByCreatedTime(id)
+
+        val insuranceInfo = patientInsuranceService.getByRegisterId(id)
+        rs.registerInfo.isInsurance = register.getIsInsurance()
+        insuranceInfo?.let { modelMapper.map(it, rs.registerInfo.insuranceInfo) }
+
         modelMapper.map(patient, rs.administrativeInfo)
+        rs.administrativeInfo.avatarAttachment = avatar
+
         rs.administrativeInfo.run {
             this.fromRegister(register)
         }

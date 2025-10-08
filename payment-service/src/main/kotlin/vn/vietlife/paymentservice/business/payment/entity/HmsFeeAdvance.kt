@@ -20,7 +20,6 @@ class HmsFeeAdvance(
     var feeAdvanceTime: LocalDateTime? = null,
     var patientId: UUID? = null,
     var registerId: UUID? = null,
-    var serviceComboCustomerId: UUID? = null
+    var serviceComboCustomerId: UUID? = null,
 
-) : HmsFee() {
-}
+    ) : HmsFee()

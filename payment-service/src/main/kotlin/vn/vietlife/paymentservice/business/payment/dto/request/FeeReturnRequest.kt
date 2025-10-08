@@ -13,5 +13,4 @@ data class FeeReturnRequest(
     val registerId: UUID?,
     val serviceComboCustomerId: UUID?,
     val codeTypeReturn: String?,
-) {
-}
+)

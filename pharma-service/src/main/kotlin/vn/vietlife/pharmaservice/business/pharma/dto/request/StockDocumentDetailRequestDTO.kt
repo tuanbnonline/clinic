@@ -37,6 +37,7 @@ data class StockDocumentDetailRequestDTO(
     @field:NotNull
     var expireDate: LocalDateTime? = null,
     var docRef: UUID? = null,
+    var docReceiptId: UUID? = null,
     var description: String? = null,
     var isActive: Boolean? = true,
 )

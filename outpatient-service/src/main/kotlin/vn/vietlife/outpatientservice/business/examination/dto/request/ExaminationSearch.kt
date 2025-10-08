@@ -15,7 +15,5 @@ class ExaminationSearch(
     var registerDateTimeFrom: LocalDateTime?,
     var registerDateTimeTo: LocalDateTime?,
     val departmentId: UUID?,
-    val registerType: UUID?
-) {
-
-}
+    val registerType: UUID?,
+)

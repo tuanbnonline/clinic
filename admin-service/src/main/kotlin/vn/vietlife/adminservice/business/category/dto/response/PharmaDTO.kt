@@ -115,7 +115,5 @@ data class PharmaDTO(
         expireNotify = c.expireNotify,
         notice = c.notice,
         pharmaGroupCode = pharmaGroupCode,
-    ) {
-
-    }
+    )
 }

@@ -7,5 +7,4 @@ data class SearchPricePolicyRequest(
     val isOverdue: Boolean = false,
     val registerTypeId: UUID? = null,
     val pricePolicyId: UUID? = null,
-) {
-}
+)

@@ -14,6 +14,5 @@ class HmsFeeDiscountDetail(
     var discountItem: UUID? = null,
     var discount: BigDecimal? = null,
     var costBefore: BigDecimal? = null,
-    var costAfter: BigDecimal? = null
-) : HmsFee() {
-}
+    var costAfter: BigDecimal? = null,
+) : HmsFee()

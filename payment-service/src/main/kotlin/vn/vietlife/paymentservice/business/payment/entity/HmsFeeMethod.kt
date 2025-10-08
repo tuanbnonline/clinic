@@ -1,10 +1,6 @@
 package vn.vietlife.paymentservice.business.payment.entity
 
-import jakarta.persistence.Entity
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
+import jakarta.persistence.*
 import vn.vietlife.utils.audit.BaseEntity
 import java.math.BigDecimal
 import java.time.LocalDate
@@ -26,5 +22,4 @@ class HmsFeeMethod(
     var transactionRef: String? = null,
     var accountNumber: String? = null,
     var bankId: UUID? = null,
-) : BaseEntity() {
-}
+) : BaseEntity()

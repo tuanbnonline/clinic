@@ -14,5 +14,4 @@ class StoragePharmaStandardDetail(
     var unitId: UUID? = null,
     var quantity: Double? = null,
     var note: String? = null,
-) {
-}
+)

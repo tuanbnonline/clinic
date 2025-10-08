@@ -12,5 +12,4 @@ import vn.vietlife.adminservice.business.auth.entity.id.UserMenuPermissionId
 data class UserRolePermission(
     @EmbeddedId
     val id: UserMenuPermissionId,
-) {
-}
+)

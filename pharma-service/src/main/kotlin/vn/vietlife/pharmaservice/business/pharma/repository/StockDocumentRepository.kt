@@ -382,6 +382,8 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
         and (coalesce(:#{#search.presCode},null) is null or lower(psd.code) like concat('%',lower(:#{#search.presCode}),'%'))
         and (coalesce(:#{#search.registerCode},null) is null)
         and (coalesce(:#{#search.patientName},null) is null or lower(p.full_name) like concat('%',lower(:#{#search.patientName}),'%'))
+        and (coalesce(:#{#search.fromDate},null) is null or psd.created_at >= :#{#search.fromDate})
+        and (coalesce(:#{#search.toDate},null) is null or psd.created_at <= :#{#search.toDate})
         and fpsd.id is null
         and psd.is_received = true
     """, nativeQuery = true
@@ -422,6 +424,8 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
         and (coalesce(:#{#search.presCode},null) is null or lower(psd.code) like concat('%',lower(:#{#search.presCode}),'%'))
         and (coalesce(:#{#search.registerCode},null) is null)
         and (coalesce(:#{#search.patientName},null) is null or lower(p.full_name) like concat('%',lower(:#{#search.patientName}),'%'))
+        and (coalesce(:#{#search.fromDate},null) is null or psd.created_at >= :#{#search.fromDate})
+        and (coalesce(:#{#search.toDate},null) is null or psd.created_at <= :#{#search.toDate})
         and fpsd.id is not null
     """, nativeQuery = true
     )
@@ -459,6 +463,8 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
         and (coalesce(:#{#search.presCode},null) is null or lower(psd.code) like concat('%',lower(:#{#search.presCode}),'%'))
         and (coalesce(:#{#search.registerCode},null) is null)
         and (coalesce(:#{#search.patientName},null) is null or lower(p.full_name) like concat('%',lower(:#{#search.patientName}),'%'))
+        and (coalesce(:#{#search.fromDate},null) is null or psd.created_at >= :#{#search.fromDate})
+        and (coalesce(:#{#search.toDate},null) is null or psd.created_at <= :#{#search.toDate})
         and psd.is_received = false
     """, nativeQuery = true
     )

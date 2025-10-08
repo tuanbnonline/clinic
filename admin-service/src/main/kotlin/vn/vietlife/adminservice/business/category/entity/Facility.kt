@@ -15,5 +15,4 @@ class Facility(
     var areaId: UUID? = null,
     var provinceId: UUID? = null,
     var fullAddress: String? = null,
-) : ACategory(), ICategoryCanDelete {
-}
+) : ACategory(), ICategoryCanDelete

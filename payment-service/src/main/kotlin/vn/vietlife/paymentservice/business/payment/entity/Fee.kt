@@ -67,7 +67,7 @@ class Fee(
     var patientPay: BigDecimal? = null,
     var patientLeftover: BigDecimal? = null,
     var paymentContent: String? = null,
-) : HmsFee() {}
+) : HmsFee()
 
 enum class FeeType {
     T,     // Thu phí chỉ định

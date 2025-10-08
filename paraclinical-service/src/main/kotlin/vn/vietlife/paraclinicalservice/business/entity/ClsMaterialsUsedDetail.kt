@@ -2,6 +2,7 @@ package vn.vietlife.paraclinicalservice.business.entity
 
 import jakarta.persistence.*
 import vn.vietlife.utils.audit.BaseEntity
+import vn.vietlife.utils.feign.dto.request.pharma.StockDocumentDetailFeignRequest
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.util.*
@@ -26,4 +27,15 @@ class ClsMaterialsUsedDetail(
     var docRef: UUID? = null,
     var noFee: Boolean? = null,
 ) : BaseEntity() {
+    fun toStockDocumentDetailFeignRequest(): StockDocumentDetailFeignRequest {
+        return StockDocumentDetailFeignRequest(
+            pharmaId = this.pharmaId,
+            batchNumber = this.batchNumber,
+            unitId = this.unit,
+            requestQuantity = this.quantityBase?.toInt(),
+            quantity = this.quantity,
+            docReceiptId = this.docRef,
+            expireDate = this.expireDate?.atStartOfDay(),
+        )
+    }
 }

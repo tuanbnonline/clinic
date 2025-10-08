@@ -27,5 +27,4 @@ class Employee(
 
     var hrGroupId: UUID? = null,
     var hrStatusId: UUID? = null,
-) : ACategory() {
-}
+) : ACategory()

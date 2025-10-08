@@ -17,5 +17,4 @@ class ClsMaterialsUsed(
     var stockDocument: UUID? = null,
     var storageOrderId: UUID? = null,
     var storageOutId: UUID? = null,
-) : BaseEntity() {
-}
+) : BaseEntity()

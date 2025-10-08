@@ -10,5 +10,4 @@ import java.util.*
 @Table(name = "sys_role")
 class Role(
     var siteId: UUID? = null,
-) : ACategory(), ICategoryCanDelete {
-}
+) : ACategory(), ICategoryCanDelete

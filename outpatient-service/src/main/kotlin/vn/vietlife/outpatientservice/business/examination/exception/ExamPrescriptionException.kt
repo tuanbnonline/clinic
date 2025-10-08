@@ -5,8 +5,7 @@ import vn.vietlife.utils.exception.AppException
 import vn.vietlife.utils.exception.ResponseCode
 
 open class ExamPrescriptionException(code: String, message: String, data: Any? = null) :
-    AppException(code, message, data, clazz = ExamPrescriptionEntity::class.java) {
-}
+    AppException(code, message, data, clazz = ExamPrescriptionEntity::class.java)
 
 class ExamPrescriptionNotFoundException(code: String, message: String, data: Any? = null) :
     ExamException(code, message, data) {

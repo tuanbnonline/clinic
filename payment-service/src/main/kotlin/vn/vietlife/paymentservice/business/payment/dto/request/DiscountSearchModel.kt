@@ -14,5 +14,4 @@ data class DiscountSearchModel(
     val discountMethod: Long? = null,
     val requestType: UUID? = null,
     val siteId: UUID? = null,
-) {
-}
+)

@@ -51,8 +51,12 @@ class ServiceResultProcedureService(
                 ?: mutableListOf()
         val attachment =
             general?.getId()?.let {
-                fileClient.getByObjectIdAndObjectType(it, ObjectType.SERVICE_RESULT_PROCEDURE).run {
-                    if (status == HttpStatus.OK.value()) data else emptyList()
+                try {
+                    fileClient.getByObjectIdAndObjectType(it, ObjectType.SERVICE_RESULT_PROCEDURE).run {
+                        if (status == HttpStatus.OK.value()) data else emptyList()
+                    }
+                } catch (e: Exception) {
+                    null
                 }
             }
         return SurgeryProcedureResultResponse(

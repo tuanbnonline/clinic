@@ -64,7 +64,7 @@ class ExamNursingService(
     fun getNursingPrescription(detailId: UUID) = examNursingPrescriptionRepository.findByExamNursingDetailId(detailId)
 
     fun saveNursing(registerId: UUID, examId: UUID, examNursing: ExamNursingResponse) {
-        val savedNursing = examNursingRepository.findByExamId(examId);
+        val savedNursing = examNursingRepository.findByExamId(examId)
         var nursing = ExamNursingEntity(registerId, examId, examNursing)
         if (savedNursing != null) {
             nursing.id = savedNursing.id

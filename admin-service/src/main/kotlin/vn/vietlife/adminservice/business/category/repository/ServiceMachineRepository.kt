@@ -7,6 +7,4 @@ import java.util.*
 
 
 @Repository
-interface ServiceMachineRepository : JpaRepository<Machine, UUID> {
-
-}
+interface ServiceMachineRepository : JpaRepository<Machine, UUID>

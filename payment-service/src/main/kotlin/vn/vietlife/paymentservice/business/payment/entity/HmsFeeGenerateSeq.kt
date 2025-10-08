@@ -1,10 +1,6 @@
 package vn.vietlife.paymentservice.business.payment.entity
 
-import jakarta.persistence.Entity
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
+import jakarta.persistence.*
 import java.time.LocalDate
 import java.util.*
 
@@ -16,6 +12,5 @@ class HmsFeeGenerateSeq(
     var id: UUID? = null,
     var tableName: String? = null,
     var currentSeq: Int = 1,
-    var date: LocalDate = LocalDate.now()
-) {
-}
+    var date: LocalDate = LocalDate.now(),
+)

@@ -17,19 +17,22 @@ class RequestUtils(
 
     val host: String
         get() {
-            val forwardedHost = request?.getHeader("X-Forwarded-Host")
             val proto = request?.getHeader("X-Forwarded-Proto") ?: "http"
-            val port = request?.getHeader("X-Forwarded-Port")
-            val hostHeader = forwardedHost ?: request?.getHeader("Host")
+            val forwardedHost = request?.getHeader("X-Forwarded-Host")
+            val forwardedPort = request?.getHeader("X-Forwarded-Port")
+            val hostHeader = request?.getHeader("Host")
 
-            return buildString {
-                append(proto)
-                append("://")
-                append(hostHeader ?: "localhost")
-                if (!port.isNullOrBlank()) {
-                    append(":$port")
-                }
+            val host = forwardedHost ?: hostHeader ?: "localhost"
+
+            val portSuffix = when {
+                // Nếu forwardedHost đã có sẵn port (vd: example.com:8080) thì bỏ qua
+                host.contains(":") -> ""
+                // Nếu có X-Forwarded-Port và forwardedHost != null thì thêm
+                !forwardedPort.isNullOrBlank() && forwardedHost != null -> ":$forwardedPort"
+                else -> ""
             }
+
+            return "$proto://$host$portSuffix"
         }
 
     fun getHeader(name: String): String? = request?.getHeader(name)?.trim()?.takeIf { it.isNotEmpty() }

@@ -8,5 +8,4 @@ data class RegisterPolicyModel(
     var typePolicy: String? = null,
     var refId: UUID? = null,
     var refValue: String? = null,
-) {
-}
+)

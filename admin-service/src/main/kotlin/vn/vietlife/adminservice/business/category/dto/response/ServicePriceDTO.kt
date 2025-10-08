@@ -43,6 +43,5 @@ data class ServicePriceDTO(
         state = sp.state,
         stateName = stateName,
         version = sp.version,
-    ) {
-    }
+    )
 }

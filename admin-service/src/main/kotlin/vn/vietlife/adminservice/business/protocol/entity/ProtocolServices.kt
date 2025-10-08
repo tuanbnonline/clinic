@@ -11,6 +11,5 @@ import java.util.*
 data class ProtocolServices(
     var protocolId: UUID? = null,
     var speciality: UUID? = null,
-    var serviceId: UUID? = null
-) : ACategoryWithoutCodeName(), ICategoryCanDelete {
-}
+    var serviceId: UUID? = null,
+) : ACategoryWithoutCodeName(), ICategoryCanDelete

@@ -5,8 +5,7 @@ import vn.vietlife.utils.exception.AppException
 import vn.vietlife.utils.exception.ResponseCode
 
 open class ServiceException(code: String, message: String, data: Any? = null) :
-    AppException(code, message, data, clazz = Service::class.java) {
-}
+    AppException(code, message, data, clazz = Service::class.java)
 
 class ServiceValidationException(code: String, message: String, data: Any? = null) :
     ServiceException(code, message, data) {

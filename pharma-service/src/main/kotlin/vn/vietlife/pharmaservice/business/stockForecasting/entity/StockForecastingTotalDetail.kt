@@ -1,10 +1,6 @@
 package vn.vietlife.pharmaservice.business.stockForecasting.entity
 
-import jakarta.persistence.Entity
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
+import jakarta.persistence.*
 import vn.vietlife.utils.exception.ErrorCode
 import java.util.*
 
@@ -20,5 +16,4 @@ class StockForecastingTotalDetail(
     var quantity: Long? = null,
     var quantityApproved: Long? = null,
     var unitId: UUID? = null,
-) {
-}
+)

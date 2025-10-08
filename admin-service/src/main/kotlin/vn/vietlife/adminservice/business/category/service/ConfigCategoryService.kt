@@ -51,7 +51,7 @@ class ConfigCategoryService(
     }
 
     fun delete(id: UUID) {
-        return configCategoryRepository.deleteById(id);
+        return configCategoryRepository.deleteById(id)
     }
 
     fun toggleStatus(id: UUID): ConfigCategory {

@@ -12,5 +12,4 @@ data class FeeCashOtherRequest(
     val date: LocalDate?,
     val feeMethod: UUID?,
     val note: String?,
-) {
-}
+)

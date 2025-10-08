@@ -1,9 +1,7 @@
 package vn.vietlife.outpatientservice.business.register.dto.request.registerservice
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.outpatientservice.business.register.constants.FeeStatus
-import vn.vietlife.outpatientservice.business.register.constants.TypeCategory
 import java.time.LocalDateTime
 import java.util.*
 
@@ -21,6 +19,5 @@ data class RegisterServiceFunctionalTestRequest(
     var serviceGroupId: UUID?,
 //    var feeStatus: FeeStatus = FeeStatus.PAID,
     var feeStatus: FeeStatus? = null,
-    var status: RegisterServiceStatus?
-) {
-}
+    var status: RegisterServiceStatus?,
+)

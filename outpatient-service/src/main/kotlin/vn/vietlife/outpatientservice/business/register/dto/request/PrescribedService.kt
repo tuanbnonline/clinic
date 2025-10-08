@@ -24,5 +24,4 @@ class PrescribedService(
     var deptService: UUID? = null,
     var userService: UUID? = null,
     var feeId: UUID? = null,
-) {
-}
+)

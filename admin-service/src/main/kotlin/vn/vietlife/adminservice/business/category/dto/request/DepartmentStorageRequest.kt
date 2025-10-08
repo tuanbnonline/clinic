@@ -8,6 +8,5 @@ data class DepartmentStorageRequest(
     val siteId: UUID,
     val departmentId: UUID,
     val type: DepartmentStorageType,
-    val storages: List<DepartmentStorage>
-) {
-}
+    val storages: List<DepartmentStorage>,
+)

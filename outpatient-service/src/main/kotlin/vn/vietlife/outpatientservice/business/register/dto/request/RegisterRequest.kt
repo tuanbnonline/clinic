@@ -5,6 +5,8 @@ import jakarta.validation.constraints.Email
 import jakarta.validation.constraints.NotNull
 import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.RegisterEntityProjection
+import vn.vietlife.outpatientservice.business.register.entity.PatientInsuranceEntity
+import vn.vietlife.utils.payload.IAttachmentResponse
 import vn.vietlife.utils.validator.commons.telecomCode.TelecomCodeConstraint
 import java.io.Serializable
 import java.math.BigDecimal
@@ -33,13 +35,13 @@ data class RegisterRequest(
 
     var appointmentId: UUID? = null,
     var deptId: UUID? = null,
-) : Serializable {
-}
+) : Serializable
 
 data class AdministrativeInformation(
     var id: UUID? = null,
+    var code: String? = null,
     var avatar: MultipartFile? = null,
-    var avatarPath: String? = null,
+    var avatarAttachment: IAttachmentResponse? = null,
     var fullName: String? = null,
     var dateOfBirth: LocalDate? = null,
     var monthOld: Int? = null,
@@ -114,7 +116,8 @@ data class RegisterInformation(
     var insId: UUID? = null,
     var customerType: UUID? = null,
     var noFees: Boolean? = null,
-    var reason: String? = null,
+    var reason: UUID? = null,
+    var reasonName: String? = null,
     var registerNote: String? = null,
     var prioritize: Boolean? = null,
     var priorityType: UUID? = null,
@@ -127,6 +130,8 @@ data class RegisterInformation(
     var personalDocIssuedBy: String? = null,
     var relativeId: UUID? = null,
     var docTypeCode: String? = null,
+
+    var insuranceInfo: PatientInsuranceInformation? = PatientInsuranceInformation(),
 )
 
 
@@ -147,3 +152,21 @@ data class RegisterPoliciesInformation(
     var combos: MutableList<RegisterPolicyRequest> = mutableListOf(),
     var pricePolicies: MutableList<RegisterPolicyRequest> = mutableListOf(),
 )
+
+data class PatientInsuranceInformation(
+    var id: UUID? = null,
+    var brand: UUID? = null,
+    var number: String? = null,
+    var expiredDate: LocalDate? = null,
+    var coverageLimit: Double? = null,
+) {
+    fun toPatientInsurance(): PatientInsuranceEntity {
+        return PatientInsuranceEntity(
+            id = this.id,
+            brand = this.brand,
+            number = this.number,
+            expiredDate = this.expiredDate,
+            coverageLimit = this.coverageLimit,
+        )
+    }
+}
