@@ -25,9 +25,9 @@ class SpecimenReceptionController(
     //Chi tiet tiep nhan mau
     @GetMapping("/{sid}/barcode")
     fun findAllBarcodeBySid(
-        @PathVariable sid: String
+        @PathVariable sid: String, pageable: Pageable = Pageable.ofSize(10)
     ): BaseResponse {
-        return BaseResponse(specimenReceptionService.findAllBarcodeBySid(sid))
+        return BaseResponse(specimenReceptionService.findAllBarcodeBySid(sid, pageable))
     }
 
     //THem Barcode
