@@ -13,12 +13,13 @@ import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestPart
 import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.multipart.MultipartFile
+import vn.vietlife.outpatientservice.business.lis.LAB_RESOURCE
 import vn.vietlife.outpatientservice.constant.ENDPOINT_PREFIX
 import vn.vietlife.utils.payload.BaseResponse
 import java.util.UUID
 
 @RestController
-@RequestMapping("${ENDPOINT_PREFIX}/lab/hbu")
+@RequestMapping("${ENDPOINT_PREFIX}${LAB_RESOURCE}/hbu")
 // SINH HOA, HUYET HOC, NUOC TIEU
 class HBUServiceTestResultController(
     private val hbuServiceTestResultService: HBUServiceTestResultService,
@@ -86,7 +87,7 @@ class HBUServiceTestResultController(
     }
 
     @GetMapping("/{resultHeaderId}/detail/test-service-parameter")
-    fun findAllTestServiceParameterByRegisterOrderNumber(
+    fun findAllTestServiceParameterByResultHeaderId(
         @PathVariable resultHeaderId: UUID,
     ): BaseResponse {
         return BaseResponse(

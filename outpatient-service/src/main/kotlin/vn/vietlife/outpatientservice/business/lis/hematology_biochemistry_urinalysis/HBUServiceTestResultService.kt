@@ -54,14 +54,20 @@ class HBUServiceTestResultService(
     fun onLis2ClsTestResultEvent(event: Lis2ClsTestResultEvent) {
         val param = objectMapper.readValue(event.json, LisHbuResult::class.java)
         val serviceResultHeader = serviceResultHeaderService.findBySid(param.sid)
-        param.testResults?.map {
-            modelMapper.map(it, HBUServiceTestResult::class.java).apply {
-                resultHeaderId = serviceResultHeader.id
-                status = ServiceResultTestStatus.DRAFT
-            }
-        }?.let {
-            hbuServiceTestResultRepository.saveAll(it)
+        val hbuServiceTestResults = hbuServiceTestResultRepository.findAllByResultHeaderId(serviceResultHeader.id!!)
+        val paramMap = param.testResults?.associateBy { it.parameterId }
+        hbuServiceTestResults.forEach {
+            modelMapper.map(paramMap?.get(it.parameterId), it)
         }
+        hbuServiceTestResultRepository.saveAll(hbuServiceTestResults)
+//        param.testResults?.map {
+//            modelMapper.map(it, HBUServiceTestResult::class.java).apply {
+//                resultHeaderId = serviceResultHeader.id
+//                status = ServiceResultTestStatus.DRAFT
+//            }
+//        }?.let {
+//            hbuServiceTestResultRepository.saveAll(it)
+//        }
     }
 
     @EventListener
@@ -72,7 +78,7 @@ class HBUServiceTestResultService(
 
         }
         prescribedServices.groupBy { it.separatePrint }.map { entry ->
-           // Khi đã gom nhóm thì tạo ra 2 List<SpecimenTest> - 1 list separatePrint=true & 1 list separatePrint=false
+            // Khi đã gom nhóm thì tạo ra 2 List<SpecimenTest> - 1 list separatePrint=true & 1 list separatePrint=false
 //            val separatePrint = entry.key
             val group = entry.value
             val concatSidAndServiceIdList = group.map { "${it.sid}${it.serviceId}" }
@@ -88,26 +94,6 @@ class HBUServiceTestResultService(
             .let {
                 hbuServiceTestResultRepository.saveAll(it)
             }
-
-//            .flatMap { it }.let {
-//            hbuServiceTestResultRepository.saveAll(it)
-//        }
-
-//        prescribedServices.map {
-//            if (it.separatePrint)
-//                labSpecimenTestRepository.findAllBySidAndServiceId(it.sid, it.serviceId)
-//            val specimenTests = labSpecimenTestRepository.findAllBySid(it.sid)
-//            specimenTests.map { specimenTest ->
-//                modelMapper.map(specimenTest, HBUServiceTestResult::class.java).apply {
-//                    id = null
-//                    resultHeaderId = it.resultHeaderId
-//                    status = ServiceResultTestStatus.DRAFT
-//                }
-//            }
-//        }
-//            .flatMap { it }.let {
-//            hbuServiceTestResultRepository.saveAll(it)
-//        }
     }
 
     @Transactional
@@ -284,7 +270,7 @@ class HBUServiceTestResultService(
             if (head.testParameter == false) {
                 head
             } else {
-                HBUTestResult(
+                val testResult = HBUTestResult(
                     serviceId = head.serviceId,
                     serviceCode = head.serviceCode,
                     serviceName = head.serviceName,
@@ -292,6 +278,10 @@ class HBUServiceTestResultService(
                     testParameter = head.testParameter,
                     serviceParameters = items
                 )
+                testResult.serviceParameters?.forEach {
+                    it.testParameter = false
+                }
+                testResult
             }
         }
 
