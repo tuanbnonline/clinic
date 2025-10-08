@@ -112,91 +112,95 @@ class RegisterServiceService(
     fun editOrSaveRegisterPrescribedService(
         registerRequest: RegisterRequest, patient: PatientEntity, register: RegisterEntity, exam: ExamEntity
     ): RegisterServiceEntity {
-        val isCombo = registerRequest.registerPoliciesInfo?.combos?.isNotEmpty() ?: false
-
-        val areaIdFeign = registerRequest.registerServiceInfo?.deptService?.let { deptId ->
-            adminClient.getByTableNameAndId<LinkedHashMap<String, Any>>(
-                "DEPARTMENT",
-                deptId
-            ).run {
-                if (this.status == HttpStatus.OK.value()) {
-                    (this.data?.getOrDefault("areaId", null) as String?)?.let { areaId ->
-                        UUID.fromString(areaId)
-                    }
-                } else {
-                    null
-                }
-            }
-        }
-        val service =
-            registerRequest.registerServiceInfo?.serviceId?.let { serviceId ->
-                adminClient.getServiceByIdDetail(
-                    serviceId
-                )
-            }
-                ?.run {
-                    if (this.status == HttpStatus.OK.value()) {
-                        this.data
-                    } else {
-                        null
-                    }
-                }
-        val newRegisterServiceEntity = RegisterServiceEntity().apply {
-            registerRequest.registerServiceInfo?.let {
-                id = it.id
-                serviceId = it.serviceId!!
-                serviceGroupId = service?.serviceGroupId
-                serviceTypeId = service?.serviceTypeId
-                deptService = it.deptService
-                patientId = patient.id!!
-                registerId = register.id!!
-                regNum = register.code!!
-                typePriceId = it.priceTypeId
-                deptService = it.deptService
-                price = it.price
-                this.isCombo = isCombo
-                comboId =
-                    if (isCombo) registerRequest.registerPoliciesInfo?.combos?.first()?.comboId else null
-                comboPrice = if (isCombo) it.price else null
-                quantity = 1
-                examId = exam.id
-                cost = (it.price ?: BigDecimal.ZERO).multiply(BigDecimal(1))
-//                registerOrderId = registerOrder?.id
-//                registerOrderNumber = registerOrder?.registerOrderNumber
-                if (registerRequest.registerInfo?.noFees == true) {
-                    status = RegisterServiceStatus.PENDING_EXECUTION
-                    feeStatus = FeeStatus.UNPAID
-                } else {
-                    status = RegisterServiceStatus.CREATED
-                    feeStatus = FeeStatus.UNPAID
-                }
-
-                //TODO: get user logged in
-                deptOrder =
-                    registerRequest.deptId
-                userOrder = requestUtils.getEmployeeId()
-
-                areaId = areaIdFeign
-
-            }
-        }
-
-        //Màn tiếp nhận chưa có phiếu khám thì phiếu tiếp nhận chỉ tồn tại 1 dịch vụ
-
-
-        val oldRegisterService =
-            registerServiceRepository.findAllByRegisterIdAndIsDeletedFalseAndIsActiveTrue(register.id!!).firstOrNull()
-        if (oldRegisterService != null && oldRegisterService.serviceId == newRegisterServiceEntity.serviceId) {
-            return oldRegisterService
-        }
-
-        //Phiếu tiếp nhận chưa tồn tại dịch vụ. -> tạo phiếu chỉ định.
-        if (oldRegisterService == null)
-            return editOrSavePrescribedServiceEntities(
-                register.id!!,
-                null,
-                mutableListOf(newRegisterServiceEntity)
-            ).first()
+//        registerRequest.registerServiceInfo?.forEach { registerServiceInfo->
+//
+//        }
+//
+//        val isCombo = registerRequest.registerPoliciesInfo?.combos?.isNotEmpty() ?: false
+//
+//        val areaIdFeign = registerRequest.registerServiceInfo?.deptService?.let { deptId ->
+//            adminClient.getByTableNameAndId<LinkedHashMap<String, Any>>(
+//                "DEPARTMENT",
+//                deptId
+//            ).run {
+//                if (this.status == HttpStatus.OK.value()) {
+//                    (this.data?.getOrDefault("areaId", null) as String?)?.let { areaId ->
+//                        UUID.fromString(areaId)
+//                    }
+//                } else {
+//                    null
+//                }
+//            }
+//        }
+//        val service =
+//            registerRequest.registerServiceInfo?.serviceId?.let { serviceId ->
+//                adminClient.getServiceByIdDetail(
+//                    serviceId
+//                )
+//            }
+//                ?.run {
+//                    if (this.status == HttpStatus.OK.value()) {
+//                        this.data
+//                    } else {
+//                        null
+//                    }
+//                }
+//        val newRegisterServiceEntity = RegisterServiceEntity().apply {
+//            registerRequest.registerServiceInfo?.let {
+//                id = it.id
+//                serviceId = it.serviceId!!
+//                serviceGroupId = service?.serviceGroupId
+//                serviceTypeId = service?.serviceTypeId
+//                deptService = it.deptService
+//                patientId = patient.id!!
+//                registerId = register.id!!
+//                regNum = register.code!!
+//                typePriceId = it.priceTypeId
+//                deptService = it.deptService
+//                price = it.price
+//                this.isCombo = isCombo
+//                comboId =
+//                    if (isCombo) registerRequest.registerPoliciesInfo?.combos?.first()?.comboId else null
+//                comboPrice = if (isCombo) it.price else null
+//                quantity = 1
+//                examId = exam.id
+//                cost = (it.price ?: BigDecimal.ZERO).multiply(BigDecimal(1))
+////                registerOrderId = registerOrder?.id
+////                registerOrderNumber = registerOrder?.registerOrderNumber
+//                if (registerRequest.registerInfo?.noFees == true) {
+//                    status = RegisterServiceStatus.PENDING_EXECUTION
+//                    feeStatus = FeeStatus.UNPAID
+//                } else {
+//                    status = RegisterServiceStatus.CREATED
+//                    feeStatus = FeeStatus.UNPAID
+//                }
+//
+//                //TODO: get user logged in
+//                deptOrder =
+//                    registerRequest.deptId
+//                userOrder = requestUtils.getEmployeeId()
+//
+//                areaId = areaIdFeign
+//
+//            }
+//        }
+//
+//        //Màn tiếp nhận chưa có phiếu khám thì phiếu tiếp nhận chỉ tồn tại 1 dịch vụ
+//
+//
+//        val oldRegisterService =
+//            registerServiceRepository.findAllByRegisterIdAndIsDeletedFalseAndIsActiveTrue(register.id!!).firstOrNull()
+//        if (oldRegisterService != null && oldRegisterService.serviceId == newRegisterServiceEntity.serviceId) {
+//            return oldRegisterService
+//        }
+//
+//        //Phiếu tiếp nhận chưa tồn tại dịch vụ. -> tạo phiếu chỉ định.
+//        if (oldRegisterService == null)
+//            return editOrSavePrescribedServiceEntities(
+//                register.id!!,
+//                null,
+//                mutableListOf(newRegisterServiceEntity)
+//            ).first()
 
         // Nếu dịch vụ tiếp nhận khác với dịch vụ đã tồn tại trong phiếu tiếp nhận
 
@@ -210,11 +214,11 @@ class RegisterServiceService(
         //        Nếu dịch vụ sau thay đổi là dịch vụ khám: tạo phiếu khám để gán
         //        Nếu dịch vụ sau thay đổi không phải dịch vụ khám: chỉ update service_id trong bảng register_service
 
-        if (oldRegisterService.feeStatus == FeeStatus.PAID)
-            throw OperationException(
-                "edit.PrescribedService",
-                "Cannot edit PrescribedService because feeStatus is PAID"
-            )
+//        if (oldRegisterService.feeStatus == FeeStatus.PAID)
+//            throw OperationException(
+//                "edit.PrescribedService",
+//                "Cannot edit PrescribedService because feeStatus is PAID"
+//            )
 
         return RegisterServiceEntity()
     }

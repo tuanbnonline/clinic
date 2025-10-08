@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service
 import vn.vietlife.reportservice.form.service.CategoryReportService
 import vn.vietlife.reportservice.pharma.dto.dataobject.StockSupplierJasperObject
 import vn.vietlife.reportservice.pharma.repository.StockReportRepository
+import vn.vietlife.reportservice.utils.NumberToVietnamese
 import vn.vietlife.utils.mapper.toMapParams
 import java.util.*
 
@@ -42,6 +43,7 @@ class StockReportService(
             it.putAll(categoryReportService.site())
             rs.general?.toMapParams()?.let { it1 -> it.putAll(it1) }
             it["DETAILS"] = JRBeanCollectionDataSource(rs.details)
+            it["TOTAL_PAYMENT_STRING"] = NumberToVietnamese.readNumber(rs.general?.totalPayment?.toLong() ?: 0)
         }
         val jasperPrint = JasperFillManager.fillReport(jasperReport, params, JREmptyDataSource())
         return JasperExportManager.exportReportToPdf(jasperPrint)

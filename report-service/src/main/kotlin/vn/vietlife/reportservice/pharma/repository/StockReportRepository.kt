@@ -13,14 +13,17 @@ interface StockReportRepository : JpaRepository<PrintReportEntity, UUID> {
         select  
                 psd.code as stockDocumentCode,
                 storageIn.name as storageInName,
-                'storageIn.phone_number' as phoneNumber,
-                'storageIn.address' as storageInAddress,
+                '0913095115 ' as phoneNumber,
+                'PKĐK Vietlife 266 Lê Thanh Nghị, Phường Bạch Mai, Hà Nội' as storageInAddress,
                 supGeneral.name as supplierName,
                 supGeneral.org_full_address as supplierAddress,
                 supContact.contact_phone as supplierPhoneNumber,
                 storageInReceive.name as storageIn,
                 currency.name as currency,
-                psd.goods_receiver as receiverName
+                psd.goods_receiver as receiverName,
+                coalesce(psd.vat_value,0) as totalVatValue,
+                psd.payment_value as totalPayment,
+                psd.value as totalCostValue
         from hms.pharma_stock_document psd
         left join system.sys_supplier_general supGeneral on psd.supplier_id = supGeneral.id
         left join system.sys_supplier_contact supContact on supGeneral.id = supContact.supplier_id

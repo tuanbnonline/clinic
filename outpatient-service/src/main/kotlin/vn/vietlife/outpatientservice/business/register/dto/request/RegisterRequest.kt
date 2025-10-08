@@ -29,7 +29,7 @@ data class RegisterRequest(
     @field:Valid
     var registerInfo: RegisterInformation? = null,
     @field:Valid
-    var registerServiceInfo: RegisterServiceInformation? = null,
+    var registerServiceInfo: List<RegisterServiceInformation>? = null,
     @field:Valid
     var registerPoliciesInfo: RegisterPoliciesInformation? = null,
 

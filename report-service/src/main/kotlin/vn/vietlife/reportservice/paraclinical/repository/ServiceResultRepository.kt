@@ -23,7 +23,7 @@ interface ServiceResultRepository : JpaRepository<PrintReportEntity, UUID> {
            service.name                                         AS serviceName,
            srh.description                                      AS description,
            srh.conclusion                                       AS conclusion,
-           signedBy.name as signedBy,
+           signedBy.full_name as signedBy,
            srh.signed_at as signedAt,
            eo.preliminary_diagnosis as diagnosis
            
@@ -59,7 +59,7 @@ interface ServiceResultRepository : JpaRepository<PrintReportEntity, UUID> {
            service.name                                         AS serviceName,
            srh.description                                      AS description,
            srh.conclusion                                       AS conclusion,
-           signedBy.name                                        as signedBy,
+           signedBy.full_name                                        as signedBy,
            srh.signed_at                                         as signedAt,
            eo.preliminary_diagnosis as diagnosis
         FROM hms.service_result_radiology srr
