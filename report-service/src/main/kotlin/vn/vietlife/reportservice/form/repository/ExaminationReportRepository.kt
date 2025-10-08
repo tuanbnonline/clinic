@@ -67,7 +67,7 @@ interface ExaminationReportRepository : JpaRepository<PrintReportEntity, UUID> {
                    r.full_address          AS patientAddress,
                    ec.definitive_diagnosis AS diagnosis
             FROM hms.register r
-                     LEFT JOIN hms.exam e ON r.id = e.register_id
+                     LEFT JOIN hms.exam e ON r.id = e.register_id AND e.exam_doc_type = :examDocType
                      LEFT JOIN hms.exam_conclusion ec ON e.id = ec.exam_id
                      LEFT JOIN hms.patient p ON r.patient_id = p.id
                      LEFT JOIN system.sys_site s ON r.site_id = s.id
@@ -75,7 +75,7 @@ interface ExaminationReportRepository : JpaRepository<PrintReportEntity, UUID> {
             WHERE r.code = :registerCode
     """, nativeQuery = true
     )
-    fun findRegisterInfo(registerCode: String): RegisterProjection
+    fun findRegisterInfo(registerCode: String, examDocType: Int = 1): RegisterProjection
 
     @Query(
         """
