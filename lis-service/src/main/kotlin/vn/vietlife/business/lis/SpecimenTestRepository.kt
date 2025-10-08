@@ -7,5 +7,5 @@ import java.util.UUID
 
 @Repository
 interface SpecimenTestRepository : JpaRepository<SpecimenTest, UUID> {
-    fun findAllBySid(sid: String): List<SpecimenTest>
+    fun findAllByBarcode(sid: String): List<SpecimenTest>
 }

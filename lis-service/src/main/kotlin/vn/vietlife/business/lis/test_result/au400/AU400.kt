@@ -1,5 +1,7 @@
 package vn.vietlife.business.lis.test_result.au400
 
+import vn.vietlife.business.lis.test_result.ACK
+import vn.vietlife.business.lis.test_result.ETX
 import vn.vietlife.business.lis.test_result.LabTestInquiry
 import vn.vietlife.business.lis.test_result.LabTestParameterResult
 import vn.vietlife.business.lis.test_result.LabTestResult

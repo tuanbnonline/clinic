@@ -77,7 +77,9 @@ class TestResultService(
     fun processTestResult(labTestResult: LabTestResult) {
         val now = LocalDate.now()
         val prefix = now.format(DateTimeFormatter.ofPattern("yyMMdd"))
-        val sid = "${prefix}-${labTestResult.sid}"
+        val sequence = labTestResult.sampleId.split("-")[0]
+        val sid = "${prefix}-${sequence}"
+        val barcode = "${prefix}-${labTestResult.sampleId}"
 
         val optional = hisRepository.findPatientDTOBySid(sid)
 
@@ -139,16 +141,19 @@ class TestResultService(
         val lisTestResults = testResults.map { testResult ->
             modelMapper.map(testResult, TestResult2HisDTO::class.java)
         }
-        eventPublisher.publishEvent(LisTestResult2HisEvent(sid, lisTestResults))
+        eventPublisher.publishEvent(LisTestResult2HisEvent(barcode, lisTestResults))
     }
 
-    // sid=20250805_12345;  sidSuffix = 12345
-    fun processInquiry(sidSuffix: String): LabTestInquiry {
+    // sid=20250805_12345;  sampleId = 12345-1
+    fun processInquiry(sampleId: String): LabTestInquiry {
         val prefix = LocalDate.now().format(DateTimeFormatter.ofPattern("yyMMdd"))
-        val sid = "${prefix}_${sidSuffix}"
+        //sequence = 12345-1 -> 12345
+        val sequence = sampleId.split("-")[0]
+        val sid = "${prefix}-${sequence}"
+        val barcode = "${prefix}-${sampleId}"
         val specimen = specimenRepository.findBySid(sid)
             .orElseThrow { NotFoundException("specimen.notFound", "specimen $sid not found") }
-        val specimenTests = specimenTestRepository.findAllBySid(specimen.sid!!)
+        val specimenTests = specimenTestRepository.findAllByBarcode(barcode)
         val serviceId_parameterIdList = specimenTests.map { "${it.serviceId}${it.parameterId}" }
         val projectionMap = serviceLabAnalyzerRepository
             .findAllByParameterIdInAndLabAnalyzerId(

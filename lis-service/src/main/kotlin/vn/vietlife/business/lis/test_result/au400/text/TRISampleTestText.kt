@@ -1,7 +1,7 @@
 package vn.vietlife.business.lis.test_result.au400.text
 
-import vn.vietlife.business.lis.test_result.au400.ETX
-import vn.vietlife.business.lis.test_result.au400.STX
+import vn.vietlife.business.lis.test_result.ETX
+import vn.vietlife.business.lis.test_result.STX
 import vn.vietlife.business.lis.test_result.au400.calculateBCC
 
 open class SampleTestText {

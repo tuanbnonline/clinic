@@ -44,7 +44,6 @@ class OutServiceService(
             RegisterOrderSendOutUpdatedEvent(
                 serviceResultHeader.registerOrderNumber!!,
                 param.deptSentOut!!,
-                param.sentOutBy!!
             )
         )
     }

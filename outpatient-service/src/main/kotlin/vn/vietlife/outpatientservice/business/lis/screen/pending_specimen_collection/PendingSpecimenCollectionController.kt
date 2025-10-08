@@ -2,11 +2,12 @@ package vn.vietlife.outpatientservice.business.lis.screen.pending_specimen_colle
 
 import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.*
+import vn.vietlife.outpatientservice.business.lis.LAB_RESOURCE
 import vn.vietlife.outpatientservice.constant.ENDPOINT_PREFIX
 import vn.vietlife.utils.payload.BaseResponse
 
 @RestController
-@RequestMapping("${ENDPOINT_PREFIX}/lab/pending-specimen-collection")
+@RequestMapping("${ENDPOINT_PREFIX}${LAB_RESOURCE}/pending-specimen-collection")
 class PendingSpecimenCollectionController(val pendingSpecimenCollectionService: PendingSpecimenCollectionService) {
     //Cho tiep nhan mau
     @GetMapping("/search")

@@ -12,12 +12,13 @@ import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestPart
 import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.multipart.MultipartFile
+import vn.vietlife.outpatientservice.business.lis.LAB_RESOURCE
 import vn.vietlife.outpatientservice.constant.ENDPOINT_PREFIX
 import vn.vietlife.utils.payload.BaseResponse
 import java.util.UUID
 
 @RestController
-@RequestMapping("${ENDPOINT_PREFIX}/lab/out-service")
+@RequestMapping("${ENDPOINT_PREFIX}${LAB_RESOURCE}/out-service")
 class OutServiceController(
     private val outServiceService: OutServiceService
 ) {

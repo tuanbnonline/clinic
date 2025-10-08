@@ -1,5 +1,7 @@
 package vn.vietlife.business.lis.test_result.adviacentaur
 
+import vn.vietlife.business.lis.test_result.ACK
+import vn.vietlife.business.lis.test_result.EOT
 import vn.vietlife.business.lis.test_result.LabTestResult
 import vn.vietlife.business.lis.test_result.LabTestInquiry
 import vn.vietlife.business.lis.test_result.LabTestParameterResult
@@ -16,7 +18,7 @@ class AdviaCentaurCP(
 ) {
     private val astmMessageParser = AdviaAstmMessageParser()
     private val labTextMap = ConcurrentHashMap<UUID, StringBuilder>()
-    private val regex = Regex("\u0002(.*?)\u0003")
+    private val pattern = Regex("\u0005([\\s\\S]*?)\u0004")
     private val lock = Any()
 
     fun appendText(
@@ -27,10 +29,10 @@ class AdviaCentaurCP(
         val hostBuilder = StringBuilder()
         synchronized(lock) {
             instrumentBuilder.append(rawText)
-            if (!rawText.contains("\u0003"))
+            if (!rawText.contains(EOT))
                 return null
 
-            val matches = regex.findAll(instrumentBuilder).toList()
+            val matches = pattern.findAll(instrumentBuilder).toList()
             for (match in matches) {
                 val result = process(labAnalyzerId, match.value)
                 hostBuilder.append(result)
@@ -88,6 +90,4 @@ class AdviaCentaurCP(
     }
 }
 
-const val STX = "\u0002"   // Bắt đầu khung
-const val ETX = "\u0003"   // Kết thúc khung  
-const val ACK = "\u0006"   // Phản hồi chấp nhận
+

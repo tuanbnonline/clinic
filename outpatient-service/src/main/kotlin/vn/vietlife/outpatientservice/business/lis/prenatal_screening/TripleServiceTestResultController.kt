@@ -7,12 +7,13 @@ import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestPart
 import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.multipart.MultipartFile
+import vn.vietlife.outpatientservice.business.lis.LAB_RESOURCE
 import vn.vietlife.outpatientservice.constant.ENDPOINT_PREFIX
 import vn.vietlife.utils.payload.BaseResponse
 import java.util.*
 
 @RestController
-@RequestMapping("$ENDPOINT_PREFIX/lis-test-result/triple")
+@RequestMapping("${ENDPOINT_PREFIX}${LAB_RESOURCE}/triple")
 class TripleServiceTestResultController(//Triple Test Result
     val tripleServiceTestResultService: TripleServiceTestResultService
 ) {

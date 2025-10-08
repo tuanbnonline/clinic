@@ -30,21 +30,16 @@ class LisServiceParameterService(
                 throw NotFoundException("service.notFound", "service.notFound")
         }
 
-        //Nếu dịch vụ ko có chỉ tiêu chi tiết thì code dùng cho lis là servicesCode
         val serviceParameterRequest = mutableMapOf(
             param::serviceId.name to param.serviceId,
+            param::parameterCode.name to param.parameterCode,
             param::parameterName.name to param.parameterName,
             param::typeData.name to param.typeData,
             param::unit.name to param.unit,
         )
-        if (service.testParameter!!)
-            serviceParameterRequest["param::parameterCode.name"] = param.parameterCode
-        else
-            serviceParameterRequest["servicesCode"] = param.parameterCode
-
 
         var serviceParameter = if (param.parameterId == null) {
-            adminClient.createServiceParameter(listOf(serviceParameterRequest)).run {
+            adminClient.createOrUpdateServiceParameter(listOf(serviceParameterRequest)).run {
                 if (status == HttpStatus.OK.value()) data!!.first()
                 else throw OperationException("serviceParameter.createFailed", "serviceParameter.createFailed")
             }
@@ -86,8 +81,6 @@ class LisServiceParameterService(
         val page = serviceRefRangeRepository.findAllByServiceId(serviceId, pageable)
         return page.map {
             modelMapper.map(it, LisServiceParameterResponse::class.java).apply {
-                if (it.parameterCode == null)
-                    parameterCode = it.servicesCode
                 parameterName = serviceParameterMap[parameterId]
             }
         }

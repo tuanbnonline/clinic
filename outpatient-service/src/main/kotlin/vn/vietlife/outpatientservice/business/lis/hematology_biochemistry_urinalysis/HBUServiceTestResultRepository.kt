@@ -26,7 +26,7 @@ class HBUServiceTestResultJDBCTemplate(val namedParameterJdbcTemplate: NamedPara
 		 ss.name AS serviceName,
          ss.test_parameter AS testParameter,
 		 hcstr.parameter_id AS parameterId,
-		 COALESCE(ssp.parameter_code,ssp.services_code) AS parameterCode,
+		 ssp.parameter_code AS parameterCode,
 		 ssp.parameter_name AS parameterName,
          hcstr.result_value AS resultValue,
 		 hcstr.unit AS unit,
@@ -39,7 +39,7 @@ class HBUServiceTestResultJDBCTemplate(val namedParameterJdbcTemplate: NamedPara
 		
         LEFT JOIN system.sys_service ss ON ss.id=hcstr.service_id AND ss.is_deleted = FALSE AND ss.is_active = TRUE 
 		LEFT JOIN system.sys_service_group ssg ON ssg.id=ss.service_group_id AND ssg.is_deleted = FALSE AND ssg.is_active = TRUE
-		LEFT JOIN system.cls_service_parameter ssp ON ssp.id=hcstr.parameter_id AND ssp.is_deleted = FALSE AND ssp.is_active = TRUE
+		LEFT JOIN system.service_parameter ssp ON ssp.id=hcstr.parameter_id AND ssp.is_deleted = FALSE AND ssp.is_active = TRUE
         
         LEFT JOIN  hms.service_result_header hcsrh ON hcsrh.id=hcstr.result_header_id AND hcsrh.is_deleted = FALSE AND hcsrh.is_active = TRUE
         LEFT JOIN hms.specimen hcp ON hcp.register_order_id=hcsrh.register_order_id AND hcp.is_deleted = FALSE AND hcp.is_active = TRUE
