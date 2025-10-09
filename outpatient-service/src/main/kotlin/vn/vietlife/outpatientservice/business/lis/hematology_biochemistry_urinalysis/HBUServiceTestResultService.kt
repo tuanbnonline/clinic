@@ -53,8 +53,9 @@ class HBUServiceTestResultService(
     @EventListener
     fun onLis2ClsTestResultEvent(event: Lis2ClsTestResultEvent) {
         val param = objectMapper.readValue(event.json, LisHbuResult::class.java)
-        val serviceResultHeader = serviceResultHeaderService.findBySid(param.sid)
-        val hbuServiceTestResults = hbuServiceTestResultRepository.findAllByResultHeaderId(serviceResultHeader.id!!)
+        //1 barcode co nhieu test, 1 test service lai in rieng nhieu phieu ket qua
+        val serviceResultHeaderIds = serviceResultHeaderService.findAllResultHeaderIdByBarcode(param.barcode)
+        val hbuServiceTestResults = hbuServiceTestResultRepository.findAllByResultHeaderIdIn(serviceResultHeaderIds)
         val paramMap = param.testResults?.associateBy { it.parameterId }
         hbuServiceTestResults.forEach {
             modelMapper.map(paramMap?.get(it.parameterId), it)

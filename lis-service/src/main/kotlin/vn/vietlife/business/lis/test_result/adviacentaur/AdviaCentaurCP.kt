@@ -14,7 +14,7 @@ import java.util.concurrent.ConcurrentHashMap
  */
 class AdviaCentaurCP(
     val processTestResult: (LabTestResult) -> Unit,
-    val processInquiry: (String) -> LabTestInquiry
+    val processInquiry: (UUID, String) -> LabTestInquiry
 ) {
     private val astmMessageParser = AdviaAstmMessageParser()
     private val labTextMap = ConcurrentHashMap<UUID, StringBuilder>()
@@ -51,7 +51,7 @@ class AdviaCentaurCP(
         rawText: String,
     ): String {
         val astmMessage = astmMessageParser.parse(rawText)
-        
+
         val isInquiry = astmMessage.isInquiry()
         val isTestResult = astmMessage.isTestResult()
 
@@ -72,15 +72,15 @@ class AdviaCentaurCP(
             processTestResult(labTestResult)
             return ACK
         }
-        
+
         if (isInquiry) {
             val sampleId = astmMessage.getSampleId()
             if (sampleId == null)
                 throw IllegalArgumentException("barcode không hợp lệ (sampleId null)")
-            val labTestInquiry = processInquiry(sampleId)
+            val labTestInquiry = processInquiry(labAnalyzerId, sampleId)
             return createInquiryResponse(astmMessage, labTestInquiry)
         }
-        
+
         return ACK
     }
 
