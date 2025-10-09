@@ -24,5 +24,8 @@ data class ExamConclusionEntity(
     var treatmentPlan: UUID? = null,
     var inpDept: UUID? = null,
     var hospitalId: UUID? = null,
+    var transferSiteId: UUID? = null,
+    var facilityId: UUID? = null,
+    var collaboratingDoctorId: UUID? = null,
 ) : BaseEntity() {
 }

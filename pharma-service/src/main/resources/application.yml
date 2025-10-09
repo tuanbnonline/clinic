@@ -19,3 +19,9 @@ springdoc:
   swagger-ui:
     enabled: true
     path: /swagger-ui.html
+
+#TODO: Thịnh check lấy giá theo loại nào PharmaPriceType (PURCHASE_PRICE/PRICE_LIST)
+his:
+  pharma:
+    price:
+      type: PURCHASE_PRICE
