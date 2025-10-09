@@ -63,6 +63,7 @@ class RegisterServiceService(
     private val requestUtils: RequestUtils,
     private val examService: ExamService,
     private val registerRepository: RegisterRepository,
+    private val registerService: RegisterService,
 ) {
     val logger = LoggerFactory.getLogger(this::class.java)
 
@@ -594,6 +595,77 @@ class RegisterServiceService(
             logger.error("Error updating status register services after paraclinical tests: ${e.message}", e)
             throw e
         }
+    }
+
+    fun createRegisterOrder(
+        registerServiceInfo: RegisterServiceInformation,
+        registerEntity: RegisterEntity,
+        exam: ExamEntity,
+    ): RegisterOrderEntity {
+        //Ktra serviceId
+
+        return registerOrderService.createRegisterOrder(registerServiceInfo, registerEntity, exam)
+
+    }
+
+    fun createRegisterService(
+        registerServiceInfo: RegisterServiceInformation,
+        registerEntity: RegisterEntity,
+        registerOrder: RegisterOrderEntity,
+        exam: ExamEntity,
+        noFee: Boolean,
+    ): RegisterServiceEntity {
+        val areaIdFeign = registerServiceInfo.deptService?.let { deptId ->
+            adminClient.getByTableNameAndId<LinkedHashMap<String, Any>>(
+                "DEPARTMENT",
+                deptId
+            ).run {
+                if (this.status == HttpStatus.OK.value()) {
+                    (this.data?.getOrDefault("areaId", null) as String?)?.let { areaId ->
+                        UUID.fromString(areaId)
+                    }
+                } else {
+                    null
+                }
+            }
+        }
+
+        val registerServiceEntity = RegisterServiceEntity(
+            regNum = registerEntity.code,
+            patientId = registerEntity.patientId,
+            registerId = registerEntity.id,
+            examId = exam.id,
+            registerOrderNumber = registerOrder.registerOrderNumber,
+            registerOrderId = registerOrder.id,
+            orderType = RegisterServiceEntity.OrderType.BY_REGISTER,
+            serviceTypeId = registerServiceInfo.serviceTypeId,
+            serviceGroupId = registerServiceInfo.serviceGroupId,
+            serviceId = registerServiceInfo.serviceId,
+            typePriceId = registerServiceInfo.priceTypeId,
+            priceId = registerServiceInfo.priceId,
+            price = if (registerServiceInfo.isCombo != true) registerServiceInfo.price else null,
+            quantity = registerServiceInfo.quantity?.toInt(),
+            isCombo = registerServiceInfo.isCombo,
+            comboId = registerServiceInfo.comboId,
+            comboPrice = if (registerServiceInfo.isCombo == true) registerServiceInfo.price else null,
+            deptOrder = requestUtils.getDepartmentId(),
+            userOrder = requestUtils.getEmployeeId(),
+            areaId = areaIdFeign,
+            deptService = registerServiceInfo.deptService,
+
+            )
+
+        registerServiceEntity.apply {
+            if (noFee) {
+                status = RegisterServiceStatus.PENDING_EXECUTION
+                feeStatus = FeeStatus.UNPAID
+            } else {
+                status = RegisterServiceStatus.CREATED
+                feeStatus = FeeStatus.UNPAID
+            }
+        }
+
+        return registerServiceRepository.save(registerServiceEntity)
     }
 
 }

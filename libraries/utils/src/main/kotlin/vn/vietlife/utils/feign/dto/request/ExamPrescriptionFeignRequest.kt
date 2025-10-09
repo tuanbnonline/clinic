@@ -7,7 +7,7 @@ import java.util.*
 data class ExamPrescriptionFeignRequest(
     var examId: UUID? = null,
     var prescriptionId: UUID? = null,
-    var conclusion: ConclusionFeignRequest? = null,
+    var conclusion: Any? = null,
 )
 
 data class ConclusionFeignRequest(

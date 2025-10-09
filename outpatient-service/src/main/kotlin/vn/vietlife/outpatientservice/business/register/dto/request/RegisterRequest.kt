@@ -137,10 +137,15 @@ data class RegisterInformation(
 
 data class RegisterServiceInformation(
     var id: UUID? = null,
-    var serviceId: UUID? = null,
+    var serviceId: UUID,
+    var serviceGroupId: UUID,
+    var serviceTypeId: UUID? = null,
     var deptService: UUID? = null,
     var priceTypeId: UUID? = null,
     var price: BigDecimal? = null,
+    var quantity: Double? = null,
+    //Id gia trong bang gia
+    var priceId: UUID? = null,
     var unit: UUID? = null,
     var isCombo: Boolean? = null,
     var comboId: UUID? = null,
