@@ -41,15 +41,19 @@ class StockConsumptionService(
     private val requestUtils: RequestUtils,
     private val storageStockQuantityService: StorageStockQuantityService,
     private val stockTransactionLogService: PharmaTransactionLogService,
+    private val stockDocumentDetailService: StockDocumentDetailService,
 
-) : StockDocumentService(
+
+    ) : StockDocumentService(
     i18n = i18n,
     modelMapper = modelMapper,
     stockDocumentRepository = stockDocumentRepository,
     outpatientClient = outPatientClient,
     requestUtils = requestUtils,
     jpaUtils = jpaUtils,
-) {
+    stockDocumentDetailService = stockDocumentDetailService,
+
+    ) {
 
     private final val stockDocPurposeCode = StockDocPurpose.XSD
 

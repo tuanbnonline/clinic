@@ -36,6 +36,8 @@ class StockReturnService(
     outpatientClient: OutpatientClient,
     stockDocumentRepository: StockDocumentRepository,
     private val stockDocumentDetailRepository: StockDocumentDetailRepository,
+    private val stockDocumentDetailService: StockDocumentDetailService,
+
     requestUtils: RequestUtils,
     jpaUtils: JpaUtils,
 ) : StockDocumentService(
@@ -45,6 +47,8 @@ class StockReturnService(
     stockDocumentRepository = stockDocumentRepository,
     requestUtils = requestUtils,
     jpaUtils = jpaUtils,
+    stockDocumentDetailService = stockDocumentDetailService,
+
 ) {
     private final val stockDocPurposeCode = StockDocPurpose.LNTTT
 

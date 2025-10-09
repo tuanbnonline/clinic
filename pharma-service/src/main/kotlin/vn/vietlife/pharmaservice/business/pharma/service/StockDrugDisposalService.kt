@@ -43,6 +43,7 @@ class StockDrugDisposalService(
     private val stockDocumentDetailRepository: StockDocumentDetailRepository,
     private val stockCouncilService: StockCouncilService,
     private val storageStockQuantityService: StorageStockQuantityService,
+    private val stockDocumentDetailService: StockDocumentDetailService,
     requestUtils: RequestUtils,
     jpaUtils: JpaUtils,
 ) : StockDocumentService(
@@ -52,12 +53,13 @@ class StockDrugDisposalService(
     stockDocumentRepository = stockDocumentRepository,
     requestUtils = requestUtils,
     jpaUtils = jpaUtils,
+    stockDocumentDetailService = stockDocumentDetailService
 ) {
     private final val stockDocPurposeCode = StockDocPurpose.XH
 
     fun searchStockDrugDisposal(
         search: SearchStockDrugDisposalRequest,
-        pageable: Pageable
+        pageable: Pageable,
     ): Page<StockDocumentProjection> {
         val purposeId = getPurposeIdByCode(stockDocPurposeCode)
         return stockDocumentRepository.searchStockDrugDisposal(search.apply {
@@ -139,7 +141,7 @@ class StockDrugDisposalService(
 
     private fun saveAllStockDrugDisposalItems(
         psdId: UUID,
-        request: StockDrugDisposalRequest
+        request: StockDrugDisposalRequest,
     ): List<StockDocumentDetail> {
         return request.items.map {
             val detail = modelMapper.map(it, StockDocumentDetail::class.java).apply {
@@ -152,9 +154,9 @@ class StockDrugDisposalService(
             if (request.status != StockDocumentStatus.DRAFT) {
                 storageStockBookingService.minusStockQuantity(
                     DistributedBatchPharma(
-                        storageId = request.storageOutId,
-                        pharmaId = it.pharmaId,
-                        batchNumber = it.batchNumber,
+                        storageId = request.storageOutId!!,
+                        pharmaId = it.pharmaId!!,
+                        batchNumber = it.batchNumber!!,
                         quantity = it.quantity,
                     )
                 )

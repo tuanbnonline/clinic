@@ -57,6 +57,7 @@ class StockSupplierService(
     stockDocumentRepository = stockDocumentRepository,
     requestUtils = requestUtils,
     jpaUtils = jpaUtils,
+    stockDocumentDetailService = stockDocumentDetailService,
 ) {
     private final val stockDocPurposeCode = StockDocPurpose.NMNCC
 

@@ -29,6 +29,7 @@ interface RegisterServiceProjection {
     fun getServiceGroupId(): UUID?
     fun getServiceId(): UUID?
     fun getTypePriceId(): UUID?
+    fun getPriceTypeName(): String?
     fun getPriceId(): UUID?
     fun getPrice(): BigDecimal?
     fun getQuantity(): Int?
@@ -58,6 +59,8 @@ interface RegisterServiceProjection {
     fun getDateOfBirth(): LocalDate?
     fun getServiceName(): String?
     fun getDeptName(): String?
+    fun getDeptServiceName(): String?
     fun getCreatedAt(): LocalDateTime?
     fun getTypeProcedureSurgeryName(): String?
+    fun getUnitName(): String?
 }

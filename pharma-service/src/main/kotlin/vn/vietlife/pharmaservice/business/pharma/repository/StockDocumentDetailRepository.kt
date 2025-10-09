@@ -204,7 +204,7 @@ interface StockDocumentDetailRepository : JpaRepository<StockDocumentDetail, UUI
     """, nativeQuery = true
     )
     fun getStockSupplierDetailItemByPsdId(psdId: UUID): List<StockSupplierDetailItemProjection>
-    fun deleteAllByPsdIdAndIsDeleted(psdId: UUID, isDeleted: Boolean = false)
+    fun findAllByPsdIdAndIsDeleted(psdId: UUID, isDeleted: Boolean = false): List<StockDocumentDetail>
 
     @Query(
         """
@@ -228,4 +228,9 @@ interface StockDocumentDetailRepository : JpaRepository<StockDocumentDetail, UUI
         isDeleted: Boolean = false,
         isActive: Boolean = true,
     ): List<StockDocumentDetail>
+
+    fun findAllByPresDetailIdAndIsDeleted(
+        presDetailId: UUID,
+        isDeleted: Boolean = false,
+    ): MutableList<StockDocumentDetail>
 }

@@ -41,14 +41,18 @@ class StockClearanceService(
     private val stockCouncilService: StockCouncilService,
     private val requestUtils: RequestUtils,
     private val jpaUtils: JpaUtils,
-) : StockDocumentService(
+    private val stockDocumentDetailService: StockDocumentDetailService,
+
+    ) : StockDocumentService(
     i18n = i18n,
     modelMapper = modelMapper,
     outpatientClient = outpatientClient,
     stockDocumentRepository = stockDocumentRepository,
     requestUtils = requestUtils,
     jpaUtils = jpaUtils,
-) {
+    stockDocumentDetailService = stockDocumentDetailService,
+
+    ) {
     private final val stockDocPurposeCode = StockDocPurpose.XTL
 
     fun searchStockClearance(
@@ -144,9 +148,9 @@ class StockClearanceService(
             if (request.status == StockDocumentStatus.WAITING_EXPORT) {
                 storageStockBookingService.minusStockQuantity(
                     DistributedBatchPharma(
-                        storageId = request.storageOutId,
-                        pharmaId = it.pharmaId,
-                        batchNumber = it.batchNumber,
+                        storageId = request.storageOutId!!,
+                        pharmaId = it.pharmaId!!,
+                        batchNumber = it.batchNumber!!,
                         quantity = it.quantity,
                     )
                 )

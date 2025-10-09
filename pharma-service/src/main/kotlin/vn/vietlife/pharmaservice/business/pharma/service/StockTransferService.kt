@@ -33,6 +33,8 @@ class StockTransferService(
     stockDocumentRepository: StockDocumentRepository,
     private val stockDocumentDetailRepository: StockDocumentDetailRepository,
     private val storageStockBookingService: StorageStockBookingService,
+    private val stockDocumentDetailService: StockDocumentDetailService,
+
     i18n: I18n,
     modelMapper: ModelMapper,
     outpatientClient: OutpatientClient,
@@ -45,6 +47,8 @@ class StockTransferService(
     stockDocumentRepository = stockDocumentRepository,
     requestUtils = requestUtils,
     jpaUtils = jpaUtils,
+    stockDocumentDetailService = stockDocumentDetailService,
+
 ) {
     private final val stockDocPurposeCode = StockDocPurpose.XNB
 

@@ -80,7 +80,7 @@ class RegisterService(
 //            if (dto.registerInfo?.noFees == true) {
                 val exam = examService.saveExam(dto, patient, registerEntity, it)
 //            }
-                registerServiceService.editOrSaveRegisterPrescribedService(dto, patient, registerEntity, exam)
+                registerServiceService.editOrSaveRegisterPrescribedService(dto, patient, registerEntity, exam, it)
             }
         }
         //Save register
@@ -160,7 +160,7 @@ class RegisterService(
             dto.registerServiceInfo?.forEach {
                 val exam = examService.saveExam(dto, patient, registerEntity, it)
                 val registerService =
-                    registerServiceService.editOrSaveRegisterPrescribedService(dto, patient, registerEntity, exam)
+                    registerServiceService.editOrSaveRegisterPrescribedService(dto, patient, registerEntity, exam, it)
             }
         }
 
@@ -292,7 +292,7 @@ class RegisterService(
         modelMapper.map(patient, rs.additionalInfo)
         rs.registerServiceInfo = registerServices?.map {
             val e = modelMapper.map(it, RegisterServiceInformation::class.java)
-            e.priceTypeId = it.typePriceId
+            e.priceTypeId = it.getTypePriceId()
             e
         } ?: emptyList()
 //        if (registerService != null) {

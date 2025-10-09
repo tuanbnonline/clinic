@@ -101,7 +101,19 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
     ): List<RegisterServiceEntity>
 
     fun findFirstByRegisterIdOrderByCreatedAtDesc(registerId: UUID): RegisterServiceEntity?
-    fun findByRegisterIdOrderByCreatedAtDesc(registerId: UUID): List<RegisterServiceEntity>?
+
+    @Query(
+        """
+        select *, priceType.name as priceTypeName,service.name as serviceName,dept.name as deptServiceName,serviceType.name as serviceTypeName,service.unit_name as unitName
+        from hms.register_service rs
+        left join system.sys_category priceType on rs.type_price_id = priceType.id and priceType.is_deleted = false
+        left join system.sys_category serviceType on serviceType.id = rs.service_type_id and serviceType.is_deleted = false
+        left join system.sys_service service on service.id = rs.service_id and service.is_deleted = false
+        left join system.sys_department dept on rs.dept_service = dept.id and dept.is_deleted = false
+        where rs.register_id = :registerId
+    """, nativeQuery = true
+    )
+    fun findByRegisterIdOrderByCreatedAtDesc(registerId: UUID): List<RegisterServiceProjection>?
 
     @Query(
         """

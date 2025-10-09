@@ -34,6 +34,7 @@ class StockWastageService(
     private val requestUtils: RequestUtils,
     private val storageStockQuantityService: StorageStockQuantityService,
     private val stockTransactionLogService: PharmaTransactionLogService,
+    private val stockDocumentDetailService: StockDocumentDetailService,
 ) : StockDocumentService(
     i18n = i18n,
     modelMapper = modelMapper,
@@ -41,7 +42,9 @@ class StockWastageService(
     outpatientClient = outPatientClient,
     requestUtils = requestUtils,
     jpaUtils = jpaUtils,
-) {
+    stockDocumentDetailService = stockDocumentDetailService,
+
+    ) {
     private final val stockDocPurposeCode = StockDocPurpose.XTH
 
     fun createStockWastage(request: StockWastageRequest): StockDocument {
