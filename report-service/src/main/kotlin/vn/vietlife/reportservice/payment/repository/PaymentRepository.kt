@@ -99,7 +99,8 @@ WHERE fa.id = :#{#feeAdvanceId}
        f.fee_payment                                                 AS feePayment,
        f.patient_pay                                                 AS patientPay,
        f.patient_leftover                                            AS patientLeftover,
-       f.fee_date                                                    AS feeDate
+       f.fee_date                                                    AS feeDate,
+       f.fee_discount                                                AS feeDiscount
 FROM hms.fee f
          LEFT JOIN hms.patient hp ON f.pid = hp.id
          LEFT JOIN hms.register hr ON f.register_id = hr.id

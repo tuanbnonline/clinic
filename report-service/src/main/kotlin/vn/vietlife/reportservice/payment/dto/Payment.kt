@@ -64,6 +64,7 @@ interface FeePrintRes {
     var patientPay: BigDecimal?
     var patientLeftover: BigDecimal?
     var feeDate: LocalDate?
+    var feeDiscount: BigDecimal?
 }
 
 interface FeeDetailPrintRes {

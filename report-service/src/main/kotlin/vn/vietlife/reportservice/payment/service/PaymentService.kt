@@ -104,39 +104,6 @@ class PaymentService(
         feeId: UUID, registerId: UUID?,
         serviceComboCustomerId: UUID?
     ): ByteArray {
-//        val feeAdvanceItem = paymentRepository.getDataPrintFeeAdvance(feeAdvanceId)
-//        val reportStream = this::class.java.getResourceAsStream("/jasper-templates/payment/fee.jrxml")
-//            ?: throw RuntimeException("Không tìm thấy file fee.jrxml")
-//        val jasperReport = JasperCompileManager.compileReport(reportStream)
-//
-//        val dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
-//        val feeAdvanceTime = feeAdvanceItem.feeAdvanceTime?.format(dateFormatter) ?: ""
-//
-//        val params = hashMapOf<String, Any>(
-//            "siteName" to feeAdvanceItem.siteName.toString(),
-//            "siteAddress" to feeAdvanceItem.siteAddress.toString(),
-//            "sitePhone" to feeAdvanceItem.sitePhone.toString(),
-//            "siteEmail" to feeAdvanceItem.siteEmail.toString(),
-//            "advanceNo" to feeAdvanceItem.advanceNo.toString(),
-//            "customerCode" to feeAdvanceItem.customerCode.toString(),
-//            "registerCode" to feeAdvanceItem.registerCode.toString(),
-//            "customerName" to feeAdvanceItem.customerName.toString(),
-//            "gender" to feeAdvanceItem.gender.toString(),
-//            "age" to feeAdvanceItem.age.toString(),
-//            "feeAdvanceTime" to feeAdvanceTime,
-//            "feeAdvance" to formatCurrency(feeAdvanceItem.feeAdvance),
-//            "feeAdvanceDoc" to numberToVietnameseCurrency(feeAdvanceItem.feeAdvance)
-//        )
-//
-//        val dataSource = JRBeanCollectionDataSource(null)
-//
-//        val jasperPrint = JasperFillManager.fillReport(
-//            jasperReport,
-//            params,
-//            dataSource
-//        )
-//
-//        return JasperExportManager.exportReportToPdf(jasperPrint)
         val feeItem = paymentRepository.getDataPrintFee(feeId)
         val lstService = if (registerId != null) {
             paymentRepository.getLstFeeDetailByRegisterId(feeId, registerId)
@@ -168,7 +135,8 @@ class PaymentService(
             "patientPay" to formatCurrency(feeItem.patientPay),
             "patientLeftover" to formatCurrency(feeItem.patientLeftover),
             "feeDate" to feeDate,
-            "feePaymentDoc" to numberToVietnameseCurrency(feeItem.feePayment)
+            "feePaymentDoc" to numberToVietnameseCurrency(feeItem.feePayment),
+            "feeDiscount" to formatCurrency(feeItem.feeDiscount),
             // BỎ "lstService" khỏi params
         )
 

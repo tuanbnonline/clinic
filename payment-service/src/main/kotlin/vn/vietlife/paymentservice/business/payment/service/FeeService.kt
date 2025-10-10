@@ -121,8 +121,8 @@ class FeeService(
                     voucherId = discount?.takeIf { it.discountReasonCode == VOUCHER }?.discountRef
                     feeDiscountId = request.feeModel?.discountId
                     feeDiscount = (request.feeModel?.discount ?: BigDecimal.ZERO)
-                    isInsurance = false
-                    feeInsPayment = null
+                    isInsurance = request.feeModel?.isInsurance ?: false
+                    feeInsPayment = request.feeModel?.feeInsPayment
                     feeVnInsPay = null
                     feeCash = if (
                         request.feeModel?.patientPaymentAmount != null &&
@@ -198,13 +198,12 @@ class FeeService(
                             feeTotalRevenue = BigDecimal(dto.quantity ?: 0)
                                 .multiply(dto.price ?: BigDecimal.ZERO)
                             feeDiscount = dto.discount
-                            feeTotalAmount = dto.costAfter
-                            feeInsuranceAmount = null //Tiền được bảo lãnh viện phí (Bảo hiểm tư nhân)
-                            feeTotalPaid = dto.costAfter //chưa có logic bảo lãnh -Tiền được bảo lãnh viện phí
+                            feeTotalAmount = dto.intoMoney?.minus(dto.discount!!)
+                            feeInsuranceAmount = dto.insuranceAmount //Tiền được bảo lãnh viện phí (Bảo hiểm tư nhân)
+                            feeTotalPaid =
+                                this.feeTotalAmount?.minus(dto.insuranceAmount!!) //chưa có logic bảo lãnh -Tiền được bảo lãnh viện phí
                             feePaid = request.feeModel.patientPay
-                            feeOutstandingAmount = (dto.costAfter ?: BigDecimal.ZERO)
-                                .subtract(request.feeModel.patientPay ?: BigDecimal.ZERO)
-                                .coerceAtLeast(BigDecimal.ZERO) //Số tiền còn phải thanh toán
+                            feeOutstandingAmount = this.feeTotalPaid //Số tiền còn phải thanh toán
                             feeStatus = 0 //trạng thái xuất hóa đơn, 0: chưa - 1: đã
                             feeRefDoc =
                                 request.feeModel.discountId //tham chiếu: trường hợp dịch vụ bị hủy thì tham chiếu là id phiếu hủy, trường hợp là miễn giảm thì là id miễn giảm, trường hợp giảm xong hủy thì id cuối cùng là id hủy.
@@ -381,8 +380,8 @@ class FeeService(
                     voucherId = null
                     feeDiscountId = null
                     feeDiscount = request.lstServiceModel?.sumOf { it.discount ?: BigDecimal.ZERO }
-                    isInsurance = false
-                    feeInsPayment = null
+                    isInsurance = request.feeModel?.isInsurance ?: false
+                    feeInsPayment = request.feeModel?.feeInsPayment
                     feeVnInsPay = null
                     feeCash = if (
                         request.feeModel?.patientPaymentAmount != null &&
