@@ -1,0 +1,10 @@
+package vn.vietlife.core.constant
+
+enum class ExamConclusionTreatmentPlan {
+    DISCHARGE_WITH_PRESCRIPTION,
+    DISCHARGE_WITHOUT_PRESCRIPTION,
+    HOSPITALIZATION,
+    TRANSFER_HOSPITAL,
+    TRANSFER_SITE,
+    REFERRAL_FOR_HOSPITALIZATION,
+}

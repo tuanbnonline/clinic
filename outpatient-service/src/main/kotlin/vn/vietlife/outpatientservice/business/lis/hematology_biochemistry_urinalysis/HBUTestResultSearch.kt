@@ -23,6 +23,7 @@ data class HBUTestResultSearch(
 
 interface TestResultSearchResponse {
     var resultHeaderId: UUID?
+    val resultHeaderCode: String?
     var sid: String?
     var pid: String?
     var patientName: String?

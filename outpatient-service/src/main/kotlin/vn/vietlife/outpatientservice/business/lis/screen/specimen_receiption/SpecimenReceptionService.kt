@@ -3,6 +3,8 @@ package vn.vietlife.outpatientservice.business.lis.screen.specimen_receiption
 import org.modelmapper.ModelMapper
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.data.domain.Page
+import org.springframework.data.domain.PageImpl
+import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
@@ -18,7 +20,8 @@ import vn.vietlife.utils.exception.NotFoundException
 import vn.vietlife.utils.exception.ValidationException
 import vn.vietlife.utils.feign.AdminClient
 import java.time.LocalDateTime
-import java.util.UUID
+import java.util.*
+
 
 @Service
 class SpecimenReceptionService(
@@ -64,8 +67,14 @@ class SpecimenReceptionService(
         eventPublisher.publishEvent(Cls2LisEvent(sid))
     }
 
-    fun findAllBarcodeBySid(sid: String): List<String> {
-        return specimenService.findAllBarcodeBySid(sid)
+    fun findAllBarcodeBySid(sid: String, pageable: Pageable): Page<String> {
+        val barcodes = specimenService.findAllBarcodeBySid(sid)
+        val pageable: Pageable = PageRequest.of(pageable.pageNumber, pageable.pageSize)
+        val paged: MutableList<String> = barcodes.stream()
+            .skip(pageable.pageNumber.toLong() * pageable.pageSize)
+            .limit(pageable.pageSize.toLong())
+            .toList()
+        return PageImpl(paged, pageable, barcodes.size.toLong())
     }
 
     @Transactional

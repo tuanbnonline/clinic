@@ -19,6 +19,9 @@ open class ExamConclusionPayload(
     var treatmentPlan: UUID? = null,
     var inpDept: UUID? = null,
     var hospitalId: UUID? = null,
+    var transferSiteId: UUID? = null,
+    var facilityId: UUID? = null,
+    var collaboratingDoctorId: UUID? = null,
     var icds: List<ExamIcdResponse>? = ArrayList(),
 ) {
     constructor(examConclusion: ExamConclusionEntity, icds: List<ExamIcdResponse>?) : this(
@@ -31,6 +34,9 @@ open class ExamConclusionPayload(
         treatmentPlan = examConclusion.treatmentPlan,
         inpDept = examConclusion.inpDept,
         hospitalId = examConclusion.hospitalId,
+        transferSiteId = examConclusion.transferSiteId,
+        facilityId = examConclusion.facilityId,
+        collaboratingDoctorId = examConclusion.collaboratingDoctorId,
         icds
     )
 }
@@ -48,6 +54,9 @@ fun ExamConclusionPayload.toResponse(
     response.treatmentPlan = this.treatmentPlan
     response.inpDept = this.inpDept
     response.hospitalId = this.hospitalId
+    response.transferSiteId = this.transferSiteId
+    response.facilityId = this.facilityId
+    response.collaboratingDoctorId = this.collaboratingDoctorId
     response.icds = this.icds
     return response
 }
@@ -65,6 +74,9 @@ fun ExamConclusionPayload.toRequest(
     request.treatmentPlan = this.treatmentPlan
     request.inpDept = this.inpDept
     request.hospitalId = this.hospitalId
+    request.transferSiteId = this.transferSiteId
+    request.facilityId = this.facilityId
+    request.collaboratingDoctorId = this.collaboratingDoctorId
     request.icds = this.icds
     return request
 }
