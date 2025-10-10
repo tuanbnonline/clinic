@@ -599,7 +599,7 @@ class RegisterServiceService(
     fun createRegisterOrder(
         registerServiceInfo: RegisterServiceInformation,
         registerEntity: RegisterEntity,
-        exam: ExamEntity,
+        exam: ExamEntity?,
     ): RegisterOrderEntity {
         //Ktra serviceId
 
@@ -611,7 +611,7 @@ class RegisterServiceService(
         registerServiceInfo: RegisterServiceInformation,
         registerEntity: RegisterEntity,
         registerOrder: RegisterOrderEntity,
-        exam: ExamEntity,
+        exam: ExamEntity?,
         noFee: Boolean,
     ): RegisterServiceEntity {
         val areaIdFeign = registerServiceInfo.deptService?.let { deptId ->
@@ -633,12 +633,12 @@ class RegisterServiceService(
             regNum = registerEntity.code,
             patientId = registerEntity.patientId,
             registerId = registerEntity.id,
-            examId = exam.id,
+            examId = exam?.id,
             registerOrderNumber = registerOrder.registerOrderNumber,
             registerOrderId = registerOrder.id,
             orderType = RegisterServiceEntity.OrderType.BY_REGISTER,
-            serviceTypeId = registerServiceInfo.serviceTypeId,
-            serviceGroupId = registerServiceInfo.serviceGroupId,
+            serviceTypeId = registerOrder.serviceTypeId,
+            serviceGroupId = registerOrder.serviceGroupId,
             serviceId = registerServiceInfo.serviceId,
             typePriceId = registerServiceInfo.priceTypeId,
             priceId = registerServiceInfo.priceId,
@@ -665,6 +665,38 @@ class RegisterServiceService(
         }
 
         return registerServiceRepository.save(registerServiceEntity)
+    }
+
+    fun updateRegisterOrder(
+        registerServiceInfo: RegisterServiceInformation,
+        registerEntity: RegisterEntity,
+        exam: ExamEntity?,
+    ): RegisterOrderEntity {
+        return registerOrderService.updateRegisterOrder(registerServiceInfo, registerEntity, exam)
+    }
+
+    fun updateRegisterService(
+        registerServiceInfo: RegisterServiceInformation,
+        registerEntity: RegisterEntity,
+        registerOrder: RegisterOrderEntity,
+        exam: ExamEntity?,
+        noFee: Boolean,
+    ): RegisterServiceEntity {
+        //Xoa het register service di tao lai
+
+        registerServiceRepository.findAllByRegisterIdAndIsDeletedFalseAndIsActiveTrue(registerId = registerEntity.id!!)
+            .forEach {
+                it.isDeleted = true
+                registerServiceRepository.save(it)
+            }
+
+        return createRegisterService(
+            registerServiceInfo,
+            registerEntity,
+            registerOrder,
+            exam,
+            noFee
+        )
     }
 
 }

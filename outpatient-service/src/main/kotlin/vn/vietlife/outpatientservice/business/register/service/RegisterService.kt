@@ -79,7 +79,7 @@ class RegisterService(
 
         dto.registerServiceInfo?.forEach {
             //            if (dto.registerInfo?.noFees == true) {
-            val exam = examService.saveExam(dto, patient, registerEntity, it)
+            val exam = examService.checkServiceAndSaveExam(dto, patient, registerEntity, it)
 //            }
             val registerOrder = registerServiceService.createRegisterOrder(it, registerEntity, exam)
             val registerServices = registerServiceService.createRegisterService(
@@ -167,9 +167,15 @@ class RegisterService(
         //Sửa exam thì mới được sửa
         if (checkCanUpdateRegisterService(registerEntity)) {
             dto.registerServiceInfo?.forEach {
-                val exam = examService.saveExam(dto, patient, registerEntity, it)
-                val registerService =
-                    registerServiceService.editOrSaveRegisterPrescribedService(dto, patient, registerEntity, exam, it)
+                val exam = examService.checkServiceAndSaveExam(dto, patient, registerEntity, it)
+                val registerOrder = registerServiceService.updateRegisterOrder(it, registerEntity, exam)
+                registerServiceService.updateRegisterService(
+                    it,
+                    registerEntity,
+                    registerOrder,
+                    exam,
+                    dto.registerInfo?.noFees ?: false
+                )
             }
         }
 

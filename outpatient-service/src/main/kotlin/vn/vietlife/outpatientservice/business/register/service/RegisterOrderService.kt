@@ -100,7 +100,7 @@ class RegisterOrderService(
     fun createRegisterOrder(
         registerServiceInfo: RegisterServiceInformation,
         registerEntity: RegisterEntity,
-        exam: ExamEntity,
+        exam: ExamEntity?,
     ): RegisterOrderEntity {
         val service = registerServiceInfo.serviceId
             ?.let(adminClient::getServiceByIdDetail)
@@ -113,7 +113,7 @@ class RegisterOrderService(
                 regNum = registerEntity.code,
                 patientId = registerEntity.patientId,
                 registerId = registerEntity.id,
-                examId = exam.id,
+                examId = exam?.id,
                 registerOrderNumber = generateServiceDocNum(service.code!!, registerEntity),
                 isOutService = service.isOutService,
                 serviceTypeId = service.serviceTypeId,
@@ -154,7 +154,7 @@ class RegisterOrderService(
         serviceId: UUID,
         isOutService: Boolean = false,
     ): RegisterOrderEntity? {
-        return registerOrderRepository.findFirstByRegisterIdAndServiceGroupIdAndIsOutService(
+        return registerOrderRepository.findFirstByRegisterIdAndServiceGroupIdAndIsOutServiceAndIsDeleted(
             registerId,
             serviceGroupId,
             isOutService
@@ -168,6 +168,24 @@ class RegisterOrderService(
 //                it.registerOrderId!!
 //            ).orElse(null)
 //        }
+    }
+
+    fun updateRegisterOrder(
+        registerServiceInfo: RegisterServiceInformation,
+        registerEntity: RegisterEntity,
+        exam: ExamEntity?,
+    ): RegisterOrderEntity {
+        //Xoa registerOrder di tao lai
+        registerOrderRepository.getAllByRegisterIdAndIsDeleted(registerId = registerEntity.id!!).forEach {
+            it.isDeleted = true
+            registerOrderRepository.save(it)
+        }
+
+        return createRegisterOrder(
+            registerServiceInfo = registerServiceInfo,
+            registerEntity = registerEntity,
+            exam = exam,
+        )
     }
 
 
