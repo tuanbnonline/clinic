@@ -57,13 +57,12 @@ class StockReportService(
 
     fun exportStockSupplierExcel(stockDocumentId: UUID): ByteArray {
         val rs = getStockSupplier(stockDocumentId)
-        val jrxml = javaClass.getResourceAsStream("/jasper-templates/stock-document/stock-supplier.jrxml")
+        val jrxml = javaClass.getResourceAsStream("/jasper-templates/stock-document/stock-supplier-excel.jrxml")
         val jasperReport = JasperCompileManager.compileReport(jrxml)
         val params = mutableMapOf<String, Any?>().also {
             it.putAll(categoryReportService.site())
             rs.general?.toMapParams()?.let { it1 -> it.putAll(it1) }
             it["DETAILS"] = JRBeanCollectionDataSource(rs.details)
-            it["TOTAL_PAYMENT_STRING"] = NumberToVietnamese.readNumber(rs.general?.totalPayment?.toLong() ?: 0)
         }
 
         //FILL data
@@ -81,6 +80,9 @@ class StockReportService(
             isWhitePageBackground = false
             isRemoveEmptySpaceBetweenRows = true
             isIgnoreGraphics = false
+            isOnePagePerSheet = false
+            isRemoveEmptySpaceBetweenColumns = true
+            isCollapseRowSpan = true
         }
         exporter.setConfiguration(config)
         exporter.exportReport()
