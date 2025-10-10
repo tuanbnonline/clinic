@@ -18,7 +18,6 @@ repositories {
 
 dependencies {
     implementation(project(":libraries:utils"))
-    implementation(project(":libraries:minio"))
     implementation(project(":libraries:core"))
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("org.springframework.boot:spring-boot-starter-web")

@@ -63,7 +63,6 @@ class RegisterServiceService(
     private val requestUtils: RequestUtils,
     private val examService: ExamService,
     private val registerRepository: RegisterRepository,
-    private val registerService: RegisterService,
 ) {
     val logger = LoggerFactory.getLogger(this::class.java)
 

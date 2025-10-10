@@ -13,6 +13,7 @@ import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterOrderEntity
 import vn.vietlife.outpatientservice.business.register.exception.RegisterOrderNotFoundException
 import vn.vietlife.outpatientservice.business.register.repository.RegisterOrderRepository
+import vn.vietlife.outpatientservice.business.register.repository.RegisterServiceRepository
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.datetime.DateTimeUtils
 import vn.vietlife.utils.exception.NotFoundException
@@ -24,6 +25,7 @@ import java.util.*
 class RegisterOrderService(
     private val registerOrderRepository: RegisterOrderRepository,
     private val seqGenerateTableService: SeqGenerateTableService,
+    private val registerServiceRepository: RegisterServiceRepository,
     private val requestUtils: RequestUtils,
     private val adminClient: AdminClient,
 ) {
@@ -100,62 +102,56 @@ class RegisterOrderService(
         registerEntity: RegisterEntity,
         exam: ExamEntity,
     ): RegisterOrderEntity {
-        //Neu dich vu isOutService = true -> tao moi
-        //Neu dich vu isOutService = false -> nếu đã có thì thôi, nếu chưa có
         val service = registerServiceInfo.serviceId
-            .let(adminClient::getServiceByIdDetail)
-            .takeIf { it.status == HttpStatus.OK.value() }
+            ?.let(adminClient::getServiceByIdDetail)
+            ?.takeIf { it.status == HttpStatus.OK.value() }
             ?.data
+            ?: throw IllegalStateException("Không tìm thấy service hợp lệ cho id: ${registerServiceInfo.serviceId}")
 
-        if (service?.isOutService == true) {
-            return registerOrderRepository.save(
-                RegisterOrderEntity(
-                    regNum = registerEntity.code,
-                    patientId = registerEntity.patientId,
-                    registerId = registerEntity.id,
-                    examId = exam.id,
-                    registerOrderNumber = generateServiceDocNum(service.code!!, registerEntity),
-                    isOutService = true,
-                    serviceTypeId = service.serviceTypeId,
-                    serviceGroupId = service.serviceGroupId,
-                    deptOrder = requestUtils.getDepartmentId(),
-                    deptService = registerServiceInfo.deptService,
-                    userOrder = requestUtils.getEmployeeId(),
-                    status = RegisterOrderEntity.RegisterOrderStatus.CREATED
-                )
+        val baseOrder = {
+            RegisterOrderEntity(
+                regNum = registerEntity.code,
+                patientId = registerEntity.patientId,
+                registerId = registerEntity.id,
+                examId = exam.id,
+                registerOrderNumber = generateServiceDocNum(service.code!!, registerEntity),
+                isOutService = service.isOutService,
+                serviceTypeId = service.serviceTypeId,
+                serviceGroupId = service.serviceGroupId,
+                deptOrder = requestUtils.getDepartmentId(),
+                deptService = registerServiceInfo.deptService,
+                userOrder = requestUtils.getEmployeeId(),
+                status = RegisterOrderEntity.RegisterOrderStatus.CREATED
             )
         }
 
-        val registerOrder = getRegisterOrderByRegisterIdAndServiceGroupId(
+        // ✅ Trường hợp dịch vụ ngoài (out service) → luôn tạo mới
+        if (service.isOutService == true) {
+            return registerOrderRepository.save(baseOrder())
+        }
+
+        // ✅ Kiểm tra dịch vụ đã tồn tại trong nhóm
+        val existingOrder = getRegisterOrderByRegisterIdAndServiceGroupIdAndServiceId(
             registerId = registerEntity.id!!,
-            serviceGroupId = registerServiceInfo.serviceGroupId,
+            serviceGroupId = registerServiceInfo.serviceGroupId!!,
+            serviceId = registerServiceInfo.serviceId!!,
             isOutService = false
         )
-        if (registerOrder == null) {
-            return registerOrderRepository.save(
-                RegisterOrderEntity(
-                    regNum = registerEntity.code,
-                    patientId = registerEntity.patientId,
-                    registerId = registerEntity.id,
-                    examId = exam.id,
-                    registerOrderNumber = generateServiceDocNum(service?.code!!, registerEntity),
-                    isOutService = false,
-                    serviceTypeId = service.serviceTypeId,
-                    serviceGroupId = service.serviceGroupId,
-                    deptOrder = requestUtils.getDepartmentId(),
-                    deptService = registerServiceInfo.deptService,
-                    userOrder = requestUtils.getEmployeeId(),
-                    status = RegisterOrderEntity.RegisterOrderStatus.CREATED
-                )
-            )
-        }
-        return registerOrder
 
+        // ✅ Nếu chưa có hoặc khác nhóm → tạo mới
+        if (existingOrder == null || existingOrder.serviceGroupId != service.serviceGroupId) {
+            return registerOrderRepository.save(baseOrder())
+        }
+
+        // ✅ Nếu đã có và cùng nhóm → giữ nguyên
+        return existingOrder
     }
 
-    fun getRegisterOrderByRegisterIdAndServiceGroupId(
+    //Chi dung cho tiep nhan, tim register order da ton tai
+    fun getRegisterOrderByRegisterIdAndServiceGroupIdAndServiceId(
         registerId: UUID,
         serviceGroupId: UUID,
+        serviceId: UUID,
         isOutService: Boolean = false,
     ): RegisterOrderEntity? {
         return registerOrderRepository.findFirstByRegisterIdAndServiceGroupIdAndIsOutService(
@@ -163,6 +159,15 @@ class RegisterOrderService(
             serviceGroupId,
             isOutService
         )
+//        val registerService = registerServiceRepository.findByServiceIdAndRegisterId(
+//            serviceId = serviceId,
+//            registerId = registerId
+//        )
+//        return registerService?.let {
+//            registerOrderRepository.findById(
+//                it.registerOrderId!!
+//            ).orElse(null)
+//        }
     }
 
 
