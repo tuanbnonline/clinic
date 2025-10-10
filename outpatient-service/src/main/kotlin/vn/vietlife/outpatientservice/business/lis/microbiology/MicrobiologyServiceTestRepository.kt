@@ -6,11 +6,7 @@ import org.springframework.data.jpa.repository.Query
 import org.springframework.data.repository.NoRepositoryBean
 import org.springframework.stereotype.Repository
 import vn.vietlife.outpatientservice.business.lis.entity.ServiceTestResult
-import vn.vietlife.outpatientservice.business.lis.entity.microbiology.AntibiogramServiceTestResult
-import vn.vietlife.outpatientservice.business.lis.entity.microbiology.AntibiogramServiceTestResultDetail
-import vn.vietlife.outpatientservice.business.lis.entity.microbiology.CultivationServiceTestResult
-import vn.vietlife.outpatientservice.business.lis.entity.microbiology.CultivationServiceTestResultDetail
-import vn.vietlife.outpatientservice.business.lis.entity.microbiology.MicroObservationServiceTestResult
+import vn.vietlife.outpatientservice.business.lis.entity.microbiology.*
 import java.util.*
 
 @NoRepositoryBean
@@ -24,8 +20,7 @@ interface MicrobiologyServiceTestResultRepository<T : ServiceTestResult> : JpaRe
 
 @Repository
 interface AntibiogramServiceTestResultRepository :
-    MicrobiologyServiceTestResultRepository<AntibiogramServiceTestResult> {
-}
+    MicrobiologyServiceTestResultRepository<AntibiogramServiceTestResult>
 
 @Repository
 interface AntibiogramServiceTestResultDetailRepository : JpaRepository<AntibiogramServiceTestResultDetail, UUID> {
@@ -40,8 +35,7 @@ interface AntibiogramServiceTestResultDetailRepository : JpaRepository<Antibiogr
 
 @Repository
 interface CultivationServiceTestResultRepository :
-    MicrobiologyServiceTestResultRepository<CultivationServiceTestResult> {
-}
+    MicrobiologyServiceTestResultRepository<CultivationServiceTestResult>
 
 @Repository
 interface CultivationServiceTestResultDetailRepository : JpaRepository<CultivationServiceTestResultDetail, UUID> {
@@ -57,5 +51,4 @@ interface CultivationServiceTestResultDetailRepository : JpaRepository<Cultivati
 
 @Repository
 interface MicroObservationServiceTestResultRepository :
-    MicrobiologyServiceTestResultRepository<MicroObservationServiceTestResult> {
-}
+    MicrobiologyServiceTestResultRepository<MicroObservationServiceTestResult>

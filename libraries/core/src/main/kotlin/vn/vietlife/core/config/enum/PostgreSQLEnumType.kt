@@ -47,7 +47,7 @@ abstract class PostgreSQLEnumType<T : Enum<T>>(
 
     override fun isMutable(): Boolean = false
 
-    override fun disassemble(value: T?): Serializable? = value as? Serializable
+    override fun disassemble(value: T?): Serializable? = value
 
     override fun assemble(cached: Serializable?, owner: Any?): T? = cached as? T
 

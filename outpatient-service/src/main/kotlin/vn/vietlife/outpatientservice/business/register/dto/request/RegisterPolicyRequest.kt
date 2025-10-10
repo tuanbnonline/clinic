@@ -10,5 +10,4 @@ data class RegisterPolicyRequest(
     var promotionId: UUID? = null,
     var memberCardId: UUID? = null,
     var pricePolicyId: UUID? = null,
-) {
-}
+)

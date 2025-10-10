@@ -20,5 +20,4 @@ class HmsFeeReturn(
     var feeReturnNo: String? = null,
     var employeeId: UUID? = null,
     var feeReturnTime: LocalDateTime? = null,
-) : HmsFee() {
-}
+) : HmsFee()

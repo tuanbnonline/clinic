@@ -13,5 +13,4 @@ class HmsFeeCancelDetail(
     var cancelNo: String? = null,
     var cancelItem: UUID? = null,
     var cancel: BigDecimal? = null,
-) : HmsFee() {
-}
+) : HmsFee()

@@ -33,6 +33,5 @@ data class RegisterServiceRequestDTO(
     var userService: UUID? = null,
     var feeId: UUID? = null,
     var status: Long? = null,
-    var isActive: Boolean = true
-) {
-}
+    var isActive: Boolean = true,
+)

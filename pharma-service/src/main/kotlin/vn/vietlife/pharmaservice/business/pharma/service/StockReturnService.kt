@@ -1,10 +1,10 @@
 package vn.vietlife.pharmaservice.business.pharma.service
 
-import jakarta.transaction.Transactional
 import org.modelmapper.ModelMapper
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.StockDocPurpose
 import vn.vietlife.core.constant.pharma.StockDocumentStatus
@@ -19,7 +19,9 @@ import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentDetail
 import vn.vietlife.pharmaservice.business.pharma.entity.StorageStockQuantity
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentDetailRepository
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentRepository
+import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.feign.OutpatientClient
+import vn.vietlife.utils.jpa.JpaUtils
 import java.time.LocalDate
 import java.util.*
 import kotlin.random.Random
@@ -34,11 +36,15 @@ class StockReturnService(
     outpatientClient: OutpatientClient,
     stockDocumentRepository: StockDocumentRepository,
     private val stockDocumentDetailRepository: StockDocumentDetailRepository,
+    requestUtils: RequestUtils,
+    jpaUtils: JpaUtils,
 ) : StockDocumentService(
     i18n = i18n,
     modelMapper = modelMapper,
     outpatientClient = outpatientClient,
-    stockDocumentRepository = stockDocumentRepository
+    stockDocumentRepository = stockDocumentRepository,
+    requestUtils = requestUtils,
+    jpaUtils = jpaUtils,
 ) {
     private final val stockDocPurposeCode = StockDocPurpose.LNTTT
 
@@ -73,7 +79,7 @@ class StockReturnService(
             purposeId = getPurposeIdByCode(stockDocPurposeCode)
             storageOutId = docRef.storageOutId
         }
-        super.save(stockDocument)
+        super.create(stockDocument)
         createAllStockReturnItems(stockDocument.id!!, request)
             .run { stockDocument.items = this }
         return stockDocument

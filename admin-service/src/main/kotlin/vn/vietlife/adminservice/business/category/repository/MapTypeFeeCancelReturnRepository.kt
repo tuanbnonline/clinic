@@ -6,5 +6,4 @@ import vn.vietlife.adminservice.business.category.entity.MapTypePaymentCancelRet
 import java.util.*
 
 @Repository
-interface MapTypeFeeCancelReturnRepository : JpaRepository<MapTypePaymentCancelReturn, UUID> {
-}
+interface MapTypeFeeCancelReturnRepository : JpaRepository<MapTypePaymentCancelReturn, UUID>

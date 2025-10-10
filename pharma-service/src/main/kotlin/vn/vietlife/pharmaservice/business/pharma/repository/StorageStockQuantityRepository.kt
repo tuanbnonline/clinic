@@ -11,7 +11,12 @@ import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchPharmaWithRem
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockExpirationWarning.SearchStockExpirationWarning
 import vn.vietlife.pharmaservice.business.pharma.dto.request.storageStockQuantity.SearchStorageStockQuantity
 import vn.vietlife.pharmaservice.business.pharma.dto.response.StorageStockQuantityDTO
-import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.*
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.BatchStorageProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.PharmaStorageStockRemainProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.PharmaTypeStorageProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockExpirationWarningProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StorageStockQuantityProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StorageStockQuantitySummary
 import vn.vietlife.pharmaservice.business.pharma.entity.StorageStockQuantity
 import java.util.*
 
@@ -19,26 +24,44 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, U
 
     @Query(
         """
-        with sumQuantity as (select ssq.pharma_id, sum(ssq.quantity) as quantity
+        with sumQuantity as (select ssq.pharma_id as pharmaId, sum(ssq.quantity) as quantity
                      from hms.storage_stock_quantity ssq
                      where (coalesce(:#{#search.storageId}, null) is null or :#{#search.storageId} = ssq.storage_id)
                      and (coalesce(:#{#search.pharmaId}, null) is null or :#{#search.pharmaId} = ssq.pharma_id)
                      group by ssq.pharma_id),
-             sumBooking as (select ssb.pharma_id, sum(ssb.booking_value) as bookingQuantity
+             sumBooking as (select ssb.pharma_id as pharmaId, sum(ssb.booking_value) as bookingQuantity
                             from hms.storage_stock_booking ssb
                             where (coalesce(:#{#search.storageId}, null) is null or :#{#search.storageId} = ssb.storage_id)
                             and (coalesce(:#{#search.pharmaId}, null) is null or :#{#search.pharmaId} = ssb.pharma_id)
                             group by ssb.pharma_id)
-        select sq.pharma_id as pharmaId,
+        select sq.pharmaId as pharmaId,
                coalesce(sq.quantity, 0) - coalesce(sb.bookingQuantity, 0) as remainQuantity,
                p.name as pharmaName,
                p.code as pharmaCode,
                p.active_pharma_ingredient as pharmaActiveIngredient,
                p.unit_use_id as pharmaUnitUseId,
-               c.name   as pharmaUnitUseName
+               unit.name   as pharmaUnitUseName
         from sumQuantity sq
-                 left join sumBooking sb on sq.pharma_id = sb.pharma_id
-                 left join system.sys_pharma p on sq.pharma_id = p.id and p.is_deleted = false and p.is_active = true
+                 left join sumBooking sb on sq.pharmaId = sb.pharmaId
+                 left join system.sys_pharma p on sq.pharmaId = p.id and p.is_deleted = false and p.is_active = true
+                 left join system.sys_category unit on p.unit_use_id = unit.id and unit.is_deleted = false and unit.is_active = true
+        where (coalesce(:#{#search.name}, null) is null or lower(p.name) ilike concat('%', lower(:#{#search.name}), '%'))
+    """,
+        countQuery = """
+        with sumQuantity as (select ssq.pharma_id as pharmaId
+                     from hms.storage_stock_quantity ssq
+                     where (coalesce(:#{#search.storageId}, null) is null or :#{#search.storageId} = ssq.storage_id)
+                     and (coalesce(:#{#search.pharmaId}, null) is null or :#{#search.pharmaId} = ssq.pharma_id)
+                     group by ssq.pharma_id),
+             sumBooking as (select ssb.pharma_id as pharmaId
+                            from hms.storage_stock_booking ssb
+                            where (coalesce(:#{#search.storageId}, null) is null or :#{#search.storageId} = ssb.storage_id)
+                            and (coalesce(:#{#search.pharmaId}, null) is null or :#{#search.pharmaId} = ssb.pharma_id)
+                            group by ssb.pharma_id)
+        select count(1)
+        from sumQuantity sq
+                 left join sumBooking sb on sq.pharmaId = sb.pharmaId
+                 left join system.sys_pharma p on sq.pharmaId = p.id and p.is_deleted = false and p.is_active = true
                  left join system.sys_category c on p.unit_use_id = c.id and c.is_deleted = false and c.is_active = true
         where (coalesce(:#{#search.name}, null) is null or lower(p.name) ilike concat('%', lower(:#{#search.name}), '%'))
     """, nativeQuery = true
@@ -130,7 +153,8 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, U
             SELECT p.id   AS pharmaId,
                    p.name AS pharmaName,
                    p.code AS pharmaCode,
-                   SUM(ssq.quantity) AS remainQuantity
+                   SUM(ssq.quantity) AS remainQuantity,
+                   p.unit_use_id AS unitId
             FROM hms.storage_stock_quantity ssq
                      JOIN system.sys_pharma p ON ssq.pharma_id = p.id AND p.is_deleted = false AND p.is_active = true
                      JOIN system.sys_pharma_type ps ON p.pharma_type = ps.id AND ps.is_deleted = false AND p.is_active = true
@@ -158,7 +182,7 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, U
                  ranked_batch AS (SELECT *,
                                          ROW_NUMBER() OVER (
                                              PARTITION BY batch_number
-                                             ORDER BY expire_date , doc_date
+                                             ORDER BY expire_date, doc_date
                                              ) AS rn
                                   FROM batch)
             SELECT id           AS storageStockQuantityId,
@@ -168,6 +192,7 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, U
                    quantity     AS quantity
             FROM ranked_batch
             WHERE rn = 1
+            ORDER BY expireDate, doc_date
     """, nativeQuery = true
     )
     fun findBatchStorage(pharmaId: UUID, storageId: UUID): List<BatchStorageProjection>

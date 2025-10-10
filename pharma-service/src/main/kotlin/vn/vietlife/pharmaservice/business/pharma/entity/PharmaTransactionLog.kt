@@ -37,6 +37,4 @@ class PharmaTransactionLog(
     var quantityTransaction: Double? = null,
     var quantityAfter: Double? = null,
     var note: String? = null,
-) : BaseEntity() {
-
-}
+) : BaseEntity()

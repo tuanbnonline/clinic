@@ -18,3 +18,27 @@ interface ServiceResultRadiologyResponse {
     val signedAt: LocalDateTime?
     val signedBy: String?
 }
+
+interface ServiceResultRadiologyDetail {
+    val registerServiceId: UUID?
+    val serviceResultHeaderId: UUID?
+    val serviceResultRadiologyId: UUID?
+    val registerOrderNumber: String?
+    val registerCode: String?
+    val patientName: String?
+    val gender: String?
+    val dateOfBirth: LocalDate?
+    val groupService: String?
+    val serviceName: String?
+    val machineId: UUID?
+    val studyDateTime: LocalDateTime?
+    val reportTemplateId: UUID?
+    val reportText: String?
+    val reportedBy: UUID?
+    val reportedAt: LocalDateTime?
+    val signedAt: LocalDateTime?
+    val signedBy: String?
+    val description: String?
+    val userOrder: String?
+    val orderAt: String?
+}

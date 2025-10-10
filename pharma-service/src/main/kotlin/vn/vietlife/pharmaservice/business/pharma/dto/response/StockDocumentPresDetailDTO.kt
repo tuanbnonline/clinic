@@ -30,5 +30,4 @@ data class StockDocumentPresDetailDTO(
 
     //Patients
     var stockDocumentPatients: List<StockDocumentPatientProjection> = emptyList(),
-) {
-}
+)

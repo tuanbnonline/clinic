@@ -1,7 +1,6 @@
 package vn.vietlife.outpatientservice.business.register.service
 
 import com.fasterxml.jackson.databind.ObjectMapper
-import jakarta.transaction.Transactional
 import org.apache.commons.lang3.StringUtils
 import org.modelmapper.ModelMapper
 import org.slf4j.LoggerFactory
@@ -11,6 +10,7 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.outpatientservice.business.event.ClsServicePaymentCompletedEvent
@@ -164,7 +164,7 @@ class RegisterServiceService(
 //                registerOrderId = registerOrder?.id
 //                registerOrderNumber = registerOrder?.registerOrderNumber
                 if (registerRequest.registerInfo?.noFees == true) {
-                    status = RegisterServiceStatus.PENDING_PAYMENT
+                    status = RegisterServiceStatus.PENDING_EXECUTION
                     feeStatus = FeeStatus.UNPAID
                 } else {
                     status = RegisterServiceStatus.CREATED
@@ -272,9 +272,9 @@ class RegisterServiceService(
         lstRegisterService: List<RegisterServiceEntity>,
     ): List<RegisterServiceEntity> {
         try {
-            val lstRegisterServiceId = lstRegisterService.mapNotNull { it.id }
-            val lstRSServiceTypeKB = registerServiceRepository.findByIdsAndServiceTypeId(lstRegisterServiceId)
-            examService.saveExamAfterPayment(lstRSServiceTypeKB)
+//            val lstRegisterServiceId = lstRegisterService.mapNotNull { it.id }
+//            val lstRSServiceTypeKB = registerServiceRepository.findByIdsAndServiceTypeId(lstRegisterServiceId)
+//            examService.saveExamAfterPayment(lstRSServiceTypeKB)
             val inputIds = lstRegisterService.mapNotNull { it.id }
             val existingById = registerServiceRepository.findAllById(inputIds)
                 .associateBy { it.id }

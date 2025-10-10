@@ -1,10 +1,6 @@
 package vn.vietlife.adminservice.business.category.entity
 
-import jakarta.persistence.Entity
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
+import jakarta.persistence.*
 import java.util.*
 
 @Entity
@@ -15,5 +11,4 @@ class UserSite(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     override var id: UUID?,
-) : ICategory {
-}
+) : ICategory

@@ -10,5 +10,4 @@ class ActiveIngredient(
     var mechanismAction: String? = null,
     var sideEffects: String? = null,
     var atcCode: String? = null,
-) : ACategory(), ICategoryCanDelete {
-}
+) : ACategory(), ICategoryCanDelete

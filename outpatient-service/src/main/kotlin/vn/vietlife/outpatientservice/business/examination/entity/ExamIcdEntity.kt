@@ -1,10 +1,6 @@
 package vn.vietlife.outpatientservice.business.examination.entity
 
-import jakarta.persistence.Entity
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
+import jakarta.persistence.*
 import vn.vietlife.outpatientservice.business.examination.constants.ExamIcdType
 import vn.vietlife.utils.audit.BaseEntity
 import java.util.*
@@ -21,5 +17,4 @@ data class ExamIcdEntity(
     var icdId: UUID? = null,
     var icdCode: String? = null,
     var icdContent: String? = null,
-) : BaseEntity() {
-}
+) : BaseEntity()

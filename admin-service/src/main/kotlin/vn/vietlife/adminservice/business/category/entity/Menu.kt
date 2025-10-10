@@ -15,5 +15,4 @@ data class Menu(
     val permissionId: UUID? = null,
     val component: String? = null,
     val showSidebar: Boolean? = false,
-) : ACategory() {
-}
+) : ACategory()

@@ -6,5 +6,4 @@ data class SearchSupplierRequestDTO(
     val keyword: String? = null,
     val supplierId: UUID? = null,
     var orgName: String? = null,
-) {
-}
+)

@@ -14,5 +14,4 @@ data class MembershipCardServicesResponse(
     var serviceName: String? = null,
     var serviceGroupName: String? = null,
 ) :
-    Serializable {
-}
+    Serializable

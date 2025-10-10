@@ -16,5 +16,4 @@ class Department(
     var parentId: UUID? = null,
     var path: String? = null,
     var managerId: UUID? = null,
-) : ACategory(), ICategoryCanDelete {
-}
+) : ACategory(), ICategoryCanDelete

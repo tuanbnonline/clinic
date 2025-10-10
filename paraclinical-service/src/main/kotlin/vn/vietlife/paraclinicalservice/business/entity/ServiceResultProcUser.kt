@@ -14,5 +14,4 @@ class ServiceResultProcUser(
     var serviceResultProcId: UUID? = null,
     var roleId: UUID? = null,
     var employeeId: UUID? = null,
-) {
-}
+)

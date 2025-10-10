@@ -4,6 +4,5 @@ import vn.vietlife.paymentservice.business.payment.dto.response.RegisterServiceR
 
 data class FeeRequest(
     val feeModel: FeeModel?,
-    val lstServiceModel: List<RegisterServiceResponseDTO>?
-) {
-}
+    val lstServiceModel: List<RegisterServiceResponseDTO>?,
+)

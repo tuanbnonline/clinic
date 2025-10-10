@@ -59,5 +59,4 @@ data class StockForecastingDetailRequest(
     var usedQuantity: Int? = null,
     @field:Min(0)
     var quantityApproved: Int? = null,
-) {
-}
+)

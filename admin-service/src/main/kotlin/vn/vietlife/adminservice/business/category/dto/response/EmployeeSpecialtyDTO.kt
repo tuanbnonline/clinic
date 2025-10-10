@@ -20,6 +20,5 @@ data class EmployeeSpecialtyDTO(
         employeeName = employeeName,
         specialtyId = c.specialtyId,
         specialtyName = specialtyName,
-    ) {
-    }
+    )
 }

@@ -1,10 +1,10 @@
 package vn.vietlife.pharmaservice.business.pharma.service
 
-import jakarta.transaction.Transactional
 import org.modelmapper.ModelMapper
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.StockDocPurpose
 import vn.vietlife.core.constant.pharma.PharmaTransactionLogType
@@ -54,7 +54,9 @@ class StockSupplierService(
     i18n = i18n,
     modelMapper = modelMapper,
     outpatientClient = outpatientClient,
-    stockDocumentRepository = stockDocumentRepository
+    stockDocumentRepository = stockDocumentRepository,
+    requestUtils = requestUtils,
+    jpaUtils = jpaUtils,
 ) {
     private final val stockDocPurposeCode = StockDocPurpose.NMNCC
 
@@ -100,7 +102,7 @@ class StockSupplierService(
 
 
         }
-        super.save(stockDocument)
+        super.create(stockDocument)
         saveAllStockSupplierItems(stockDocument, request)
         return stockDocument
     }
@@ -135,7 +137,7 @@ class StockSupplierService(
             status = request.status
 
         }
-        super.save(stockDocument)
+        super.create(stockDocument)
         saveAllStockSupplierItems(stockDocument, request)
         return stockDocument
     }

@@ -7,8 +7,6 @@ open class ServiceLabAnalyzerRequest {
 
     var serviceId: UUID? = null
 
-    var servicesCode: String? = null
-
     var parameterId: UUID? = null
 
     var parameterCode: String? = null

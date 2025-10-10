@@ -1,16 +1,20 @@
 package vn.vietlife.pharmaservice.business.pharma.service
 
-import jakarta.transaction.Transactional
 import org.springframework.data.domain.Pageable
 import org.springframework.data.domain.Sort
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.pharmaservice.business.pharma.dto.DistributedBatchPharma
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchBatchesWithRemainDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.StorageStockBookingRequestDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.response.StockDocumentPatientDTO
 import vn.vietlife.pharmaservice.business.pharma.entity.StorageStockBooking
 import vn.vietlife.pharmaservice.business.pharma.entity.StorageStockQuantity
-import vn.vietlife.pharmaservice.business.pharma.exception.*
+import vn.vietlife.pharmaservice.business.pharma.exception.StorageStockBookingDetailNotEnoughException
+import vn.vietlife.pharmaservice.business.pharma.exception.StorageStockBookingException
+import vn.vietlife.pharmaservice.business.pharma.exception.StorageStockBookingNotFoundException
+import vn.vietlife.pharmaservice.business.pharma.exception.StorageStockQuantityNotEnoughException
+import vn.vietlife.pharmaservice.business.pharma.exception.StorageStockQuantityNotFoundException
 import vn.vietlife.pharmaservice.business.pharma.repository.StorageStockBookingRepository
 import vn.vietlife.pharmaservice.business.pharma.repository.StorageStockQuantityRepository
 import java.util.*
@@ -263,6 +267,8 @@ class StorageStockBookingService(
                                 priceSell = currentBatch.priceSell,
                                 quantity = quantityRemain,
                                 expireDate = currentBatch.expireDate,
+                                docRef = currentBatch.docRef,
+                                docDate = currentBatch.docDate
                             )
                         )
                         quantityRemain = 0.0
@@ -277,6 +283,8 @@ class StorageStockBookingService(
                                 priceSell = currentBatch.priceSell,
                                 quantity = remainInBatch,
                                 expireDate = currentBatch.expireDate,
+                                docRef = currentBatch.docRef,
+                                docDate = currentBatch.docDate
                             )
                         )
                         quantityRemain -= remainInBatch

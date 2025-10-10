@@ -1,8 +1,8 @@
 package vn.vietlife.outpatientservice.business.register.service
 
-import jakarta.transaction.Transactional
 import org.springframework.context.event.EventListener
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.constant.user.UserStatus
 import vn.vietlife.outpatientservice.business.event.MoveRegisterOrderSendOutEvent
 import vn.vietlife.outpatientservice.business.event.RegisterOrderExecutedEvent

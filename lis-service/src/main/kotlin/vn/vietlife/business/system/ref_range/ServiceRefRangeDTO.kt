@@ -35,9 +35,7 @@ open class LisServiceParameterRequest {
     var isActive: Boolean = false
 }
 
-class LisServiceParameterResponse : LisServiceParameterRequest() {
-
-}
+class LisServiceParameterResponse : LisServiceParameterRequest()
 
 class RefRangeServiceParameterRequest {
     var age: Int? = null

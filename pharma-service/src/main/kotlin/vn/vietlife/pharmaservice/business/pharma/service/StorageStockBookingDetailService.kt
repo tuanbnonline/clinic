@@ -1,8 +1,8 @@
 package vn.vietlife.pharmaservice.business.pharma.service
 
-import jakarta.transaction.Transactional
 import org.modelmapper.ModelMapper
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.pharmaservice.business.pharma.dto.response.StockDocumentPatientDTO
 import vn.vietlife.pharmaservice.business.pharma.entity.StorageStockBookingDetail
 import vn.vietlife.pharmaservice.business.pharma.exception.StorageStockBookingDetailNotFoundException

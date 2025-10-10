@@ -5,7 +5,11 @@ import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import vn.vietlife.utils.feign.dto.request.ExamPrescriptionFeignRequest
 import vn.vietlife.utils.feign.dto.request.StorageBatchUsed
+import vn.vietlife.utils.feign.dto.request.pharma.StockDocumentDetailFeignRequest
 import vn.vietlife.utils.feign.dto.request.pharma.StockDocumentFeignRequest
+import vn.vietlife.utils.feign.dto.request.pharma.StockWastageFeignRequest
+import vn.vietlife.utils.feign.dto.response.pharma.StockDocumentDetailFeignResponse
+import vn.vietlife.utils.feign.dto.response.pharma.StockDocumentFeignResponse
 import vn.vietlife.utils.payload.FeignResponse
 
 @FeignClient(name = "pharma-service")
@@ -17,5 +21,11 @@ interface PharmaClient {
     fun createStockByPres(@RequestBody request: ExamPrescriptionFeignRequest): FeignResponse<Any>
 
     @PostMapping("/api/v1/stock-documents")
-    fun create(@RequestBody body: StockDocumentFeignRequest): FeignResponse<Any>
+    fun createStockDocument(@RequestBody body: StockDocumentFeignRequest): FeignResponse<StockDocumentFeignResponse>
+
+    @PostMapping("/api/v1/stock-document-details/create-multiple")
+    fun createStockDocumentDetails(@RequestBody body: List<StockDocumentDetailFeignRequest>): FeignResponse<List<StockDocumentDetailFeignResponse>>
+
+    @PostMapping("/api/v1/stock-wastage")
+    fun createStockWastage(@RequestBody request: StockWastageFeignRequest): FeignResponse<StockDocumentFeignResponse>
 }

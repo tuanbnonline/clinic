@@ -13,7 +13,5 @@ open class AbstractServiceTestResultService(
     protected val modelMapper: ModelMapper,
     protected val adminClient: AdminClient,
     protected val fileClient: FileClient,
-    protected val requestUtils: RequestUtils
-) {
-
-}
+    protected val requestUtils: RequestUtils,
+)

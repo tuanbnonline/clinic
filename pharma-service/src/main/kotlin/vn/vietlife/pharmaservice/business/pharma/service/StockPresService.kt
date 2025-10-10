@@ -1,19 +1,24 @@
 package vn.vietlife.pharmaservice.business.pharma.service
 
-import jakarta.transaction.Transactional
 import org.modelmapper.ModelMapper
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.CategoryGroupCode
 import vn.vietlife.core.constant.StockDocPurpose
 import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import vn.vietlife.core.constant.pharma.StorageExportStatus
 import vn.vietlife.pharmaservice.business.constant.PresType
-import vn.vietlife.pharmaservice.business.pharma.dto.request.*
+import vn.vietlife.pharmaservice.business.pharma.dto.request.DispensePresRequestDTO
+import vn.vietlife.pharmaservice.business.pharma.dto.request.PresPatientSearchRequestDTO
+import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentPresDTO
+import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentRequest
+import vn.vietlife.pharmaservice.business.pharma.dto.request.StockDocumentPatientRequestDTO
+import vn.vietlife.pharmaservice.business.pharma.dto.request.StorageStockBookingRequestDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockPres.DispensePresRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockPres.PayPresRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockPres.StockDocumentRetailRequestDTO
@@ -25,10 +30,20 @@ import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDo
 import vn.vietlife.pharmaservice.business.pharma.dto.response.stockPres.StockPresDetailItemProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.stockPres.StockPresDetailResponse
 import vn.vietlife.pharmaservice.business.pharma.dto.response.stockPres.StockPresPayResponse
-import vn.vietlife.pharmaservice.business.pharma.entity.*
+import vn.vietlife.pharmaservice.business.pharma.entity.FeePharma
+import vn.vietlife.pharmaservice.business.pharma.entity.FeePharmaDetail
+import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
+import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentDetail
+import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentPatient
+import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentPres
 import vn.vietlife.pharmaservice.business.pharma.exception.StockDocumentPresException
 import vn.vietlife.pharmaservice.business.pharma.exception.StockDocumentPresNotFoundException
-import vn.vietlife.pharmaservice.business.pharma.repository.*
+import vn.vietlife.pharmaservice.business.pharma.repository.FeePharmaDetailRepository
+import vn.vietlife.pharmaservice.business.pharma.repository.FeePharmaStockDocRepository
+import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentDetailRepository
+import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentPatientRepository
+import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentPresRepository
+import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentRepository
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.FeignException
 import vn.vietlife.utils.feign.AdminClient
@@ -76,7 +91,9 @@ class StockPresService(
     i18n = i18n,
     modelMapper = modelMapper,
     stockDocumentRepository = stockDocumentRepository,
-    outpatientClient = outPatientClient
+    outpatientClient = outPatientClient,
+    jpaUtils = jpaUtils,
+    requestUtils = requestUtils,
 ) {
     private final val stockDocPurposeCode = StockDocPurpose.XBLNT
 
@@ -141,7 +158,7 @@ class StockPresService(
         )
         val patientRs = outPatientClient.createPatient(patient).data!!
         //Luu stock document
-        return stockDocumentService.save(
+        return stockDocumentService.create(
             modelMapper.map(model, StockDocument::class.java).apply {
                 this.customerId = patientRs.id
                 code = "TEMP_" + generateRandomString(5)
@@ -297,6 +314,7 @@ class StockPresService(
             customerName = patient.fullName
             customerAddId = patient.addressId
             customerAddText = patient.address
+            customerFulladd = patient.fullAddress
             customerGender = patient.gender
             customerPhone = patient.phoneNumber
             isReceived = true
@@ -461,7 +479,7 @@ class StockPresService(
             isReceived = true
         }
         //Luu stock document
-        return stockDocumentService.save(stockDocument)
+        return stockDocumentService.create(stockDocument)
     }
 
     fun getDetailById(id: UUID): StockPresDetailResponse {
@@ -480,7 +498,7 @@ class StockPresService(
     private fun generateCode(fixCode: String = "XBL"): String {
         val now = LocalDate.now()
         //TODO:DELETE default value
-        val siteCode = requestUtils.getSiteCode() ?: "S3"
+        val siteCode = requestUtils.getSiteCode()
         val dateCode = now.format(DateTimeFormatter.ofPattern("yyMMdd"))
         val seq: String = "${jpaUtils.getCurrentSeqByTableName("stock_pres_document")}".padStart(4, '0')
         return "${fixCode}.${siteCode}.${dateCode}${seq}".also {

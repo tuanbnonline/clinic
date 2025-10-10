@@ -15,6 +15,7 @@ class PharmaPrice(
     var state: UUID? = null,
     var attachmentId: UUID? = null,
     var version: Long? = null,
+    override var isActive: Boolean = false,
 ) : ACategory(), ICategoryCanDelete {
     enum class State {
         PENDING,

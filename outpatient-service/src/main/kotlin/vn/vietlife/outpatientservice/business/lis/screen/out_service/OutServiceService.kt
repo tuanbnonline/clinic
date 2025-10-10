@@ -40,13 +40,12 @@ class OutServiceService(
         serviceResultHeader.status = ClsServiceResultHeaderStatus.TAKE_OUT
         serviceResultHeader.sentOutAt = LocalDateTime.now()
         modelMapper.map(param, serviceResultHeader)
-        eventPublisher.publishEvent(
-            RegisterOrderSendOutUpdatedEvent(
-                serviceResultHeader.registerOrderNumber!!,
-                param.deptSentOut!!,
-                param.sentOutBy!!
-            )
-        )
+//        eventPublisher.publishEvent(
+//            RegisterOrderSendOutUpdatedEvent(
+//                serviceResultHeader.registerOrderNumber!!,
+//                param.deptSentOut!!,
+//            )
+//        )
     }
 
     @Transactional

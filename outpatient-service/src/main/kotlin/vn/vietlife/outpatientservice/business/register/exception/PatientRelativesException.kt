@@ -9,8 +9,7 @@ open class PatientRelativesException(
     message: String,
     data: Any?,
     clazz: Class<*> = PatientRelativesEntity::class.java,
-) : AppException(code, message, data, clazz) {
-}
+) : AppException(code, message, data, clazz)
 
 class PatientRelativesNotFoundException(code: String, message: String, data: Any? = null) :
     PatientRelativesException(code, message, data)

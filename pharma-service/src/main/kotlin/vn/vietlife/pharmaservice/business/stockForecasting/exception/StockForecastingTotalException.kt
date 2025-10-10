@@ -9,8 +9,7 @@ open class StockForecastingTotalException(
     message: String,
     data: Any? = null,
     clazz: Class<*>? = StockForecastingTotal::class.java,
-) : AppException(code, message, data, clazz) {
-}
+) : AppException(code, message, data, clazz)
 
 class StockForecastingTotalNotFoundException(code: String, message: String, data: Any? = null) :
     StockForecastingTotalException(code, message, data) {

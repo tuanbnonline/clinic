@@ -10,10 +10,9 @@ import vn.vietlife.customerservice.business.pricePolicy.entity.PricePolicy
 import java.util.*
 
 interface PricePolicyRepository : JpaRepository<PricePolicy, UUID> {
-    fun findByIdAndIsActiveAndIsDeleted(
+    fun findByIdAndIsDeleted(
         id: UUID,
-        isActive: Boolean = true,
-        isDeleted: Boolean = false
+        isDeleted: Boolean = false,
     ): PricePolicy?
 
     @Query(
@@ -27,6 +26,7 @@ interface PricePolicyRepository : JpaRepository<PricePolicy, UUID> {
         where pp.is_deleted = false
          and (coalesce(:#{#search.registerTypeId},null) is null or pp.register_type_id = :#{#search.registerTypeId}) 
          and (coalesce(:#{#search.pricePolicyId},null) is null or pp.id = :#{#search.pricePolicyId}) 
+         and (coalesce(:#{#search.isOverdue},null) is null or pp.is_active = :#{!#search.isOverdue}) 
          and (coalesce(:#{#search.keyword},null) is null 
             or pp.code ilike concat('%',trim(:#{#search.keyword}),'%')  
             or pp.name ilike concat('%',trim(:#{#search.keyword}),'%')

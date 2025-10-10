@@ -8,7 +8,6 @@ data class ExamPrescriptionRequest(
     var note: String? = null,
     var status: ExamPrescriptionStatus? = ExamPrescriptionStatus.PENDING,
     var detail: List<ExamPrescriptionDetailRequest>? = ArrayList(),
-) {
-}
+)
 
 

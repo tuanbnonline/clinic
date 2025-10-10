@@ -1,0 +1,227 @@
+package vn.vietlife.reportservice.form.repository
+
+import org.springframework.data.jpa.repository.JpaRepository
+import org.springframework.data.jpa.repository.Query
+import org.springframework.stereotype.Repository
+import vn.vietlife.reportservice.form.entity.PrintReportEntity
+import vn.vietlife.reportservice.form.payload.projection.examination.ExamPrescriptionDetailProjection
+import vn.vietlife.reportservice.form.payload.projection.examination.ExamPrescriptionProjection
+import vn.vietlife.reportservice.form.payload.projection.examination.ExaminationResultProjection
+import vn.vietlife.reportservice.form.payload.projection.examination.RegisterOrderProjection
+import vn.vietlife.reportservice.form.payload.projection.examination.RegisterOrderServicesProjection
+import vn.vietlife.reportservice.form.payload.projection.examination.RegisterPrescriptionDetailProjection
+import vn.vietlife.reportservice.form.payload.projection.examination.RegisterProjection
+import vn.vietlife.reportservice.form.payload.projection.examination.SpecialistExaminationResultProjection
+import java.util.*
+
+@Repository
+interface ExaminationReportRepository : JpaRepository<PrintReportEntity, UUID> {
+    @Query(
+        """
+            SELECT ep.code                 AS prescriptionCode,
+                   p.code                  AS pid,
+                   r.code                  AS registerCode,
+                   p.full_name             AS patientFullName,
+                   c.name                  AS patientGender,
+                   r.age                   AS patientAge,
+                   r.full_address          AS patientAddress,
+                   ec.definitive_diagnosis AS diagnosis,
+                   ep.note                 AS note,
+                   ep.created_at           AS orderAt,
+                   emp.full_name           AS orderDoctor
+            FROM hms.exam_prescription ep
+                     LEFT JOIN hms.exam e ON ep.exam_id = e.id
+                     LEFT JOIN hms.register r ON e.register_id = r.id
+                     LEFT JOIN hms.exam_conclusion ec ON e.id = ec.exam_id
+                     LEFT JOIN hms.patient p ON r.patient_id = p.id
+                     LEFT JOIN system.sys_site s ON r.site_id = s.id
+                     LEFT JOIN system.sys_category c ON p.gender = c.id
+                     LEFT JOIN system.sys_employee emp ON ep.doctor_id = emp.id
+            WHERE ep.code = :prescriptionCode
+    """, nativeQuery = true
+    )
+    fun findExamPrescriptionInfo(prescriptionCode: String): ExamPrescriptionProjection
+
+    @Query(
+        """
+            SELECT p.name             AS pharmaName,
+                   c.name             AS unitName,
+                   epd.total_qty      AS quantity,
+                   epd.guide_use_text AS guide
+            FROM hms.exam_prescription_detail epd
+                     JOIN hms.exam_prescription ep ON epd.prescription_id = ep.id
+                     LEFT JOIN system.sys_pharma p ON epd.item_id = p.id
+                     LEFT JOIN system.sys_category c ON epd.unit_use = c.id
+            WHERE ep.code = :prescriptionCode
+    """, nativeQuery = true
+    )
+    fun findExamPrescriptionDetail(prescriptionCode: String): List<ExamPrescriptionDetailProjection>
+
+    @Query(
+        """
+            SELECT DISTINCT p.code                  AS pid,
+                   r.code                  AS registerCode,
+                   p.full_name             AS patientFullName,
+                   c.name                  AS patientGender,
+                   r.age                   AS patientAge,
+                   r.full_address          AS patientAddress,
+                   ec.definitive_diagnosis AS diagnosis
+            FROM hms.register r
+                     LEFT JOIN hms.exam e ON r.id = e.register_id
+                     LEFT JOIN hms.exam_conclusion ec ON e.id = ec.exam_id
+                     LEFT JOIN hms.patient p ON r.patient_id = p.id
+                     LEFT JOIN system.sys_site s ON r.site_id = s.id
+                     LEFT JOIN system.sys_category c ON p.gender = c.id
+            WHERE r.code = :registerCode
+    """, nativeQuery = true
+    )
+    fun findRegisterInfo(registerCode: String): RegisterProjection
+
+    @Query(
+        """
+            SELECT ep.code            AS prescriptionCode,
+                   emp.full_name      AS doctorName,
+                   ep.note            AS note,
+                   p.name             AS pharmaName,
+                   c.name             AS unitName,
+                   epd.total_qty      AS quantity,
+                   epd.guide_use_text AS guide
+            FROM hms.exam_prescription_detail epd
+                     JOIN hms.exam_prescription ep ON epd.prescription_id = ep.id
+                     JOIN hms.exam e on ep.exam_id = e.id
+                     JOIN hms.register r ON e.register_id = r.id
+                     LEFT JOIN system.sys_pharma p ON epd.item_id = p.id
+                     LEFT JOIN system.sys_category c ON epd.unit_use = c.id
+                     LEFT JOIN system.sys_employee emp ON ep.doctor_id = emp.id
+            WHERE r.code = :registerCode
+    """, nativeQuery = true
+    )
+    fun findRegisterPrescriptionDetail(registerCode: String): List<RegisterPrescriptionDetailProjection>
+
+    @Query(
+        """
+            SELECT p.code                            AS pid,
+                   r.code                            AS registerCode,
+                   p.full_name                       AS patientFullName,
+                   p.date_of_birth                   AS patientBirthDate,
+                   c.name                            AS patientGender,
+                   r.full_address                    AS patientAddress,
+                   s.name                            AS serviceName,
+                   emp.full_name                     AS doctorName,
+                   e.exam_date                       AS examDate,
+                   pr.full_name                      AS relativeFullName,
+                   pr.phone_number                   AS relativePhoneNumber,
+                   (SELECT array_remove(array_agg(er.name), NULL)
+                    FROM system.sys_exam_reason er
+                             LEFT JOIN hms.exam_overview_reason eor ON e.id = eor.exam_id
+                    WHERE eor.reason_id = er.id)     AS examReasons,
+                   eo.reason_other                   AS examOtherReason,
+                   eo.pathological_process           AS pathologicalProcess,
+                   'Past Medical History'            AS pastMedicalHistory,
+                   'Summary of Paraclinical Results' AS paraclinicalResults,
+                   eo.comp_physical_exam             AS compPhysicalExam,
+                   eo.systemic_examination           AS systemicExamination,
+                   ei.icd_code                       AS icdCode,
+                   ei.icd_content                    AS icdContent,
+                   ec.treatment_conclusion           AS treatmentConclusion,
+                   ec.treatment_consultation         AS treatmentConsultation,
+                   tp.name                           AS treatmentPlan,
+                   ec.appointment_date               AS appointmentDate,
+                   e.finished_at                     AS examFinishedAt
+            FROM hms.exam e
+                     LEFT JOIN hms.register r ON e.register_id = r.id
+                     LEFT JOIN hms.patient_relatives pr ON r.relative_id = pr.id
+                     LEFT JOIN hms.exam_conclusion ec ON e.id = ec.exam_id
+                     LEFT JOIN hms.exam_overview eo ON e.id = eo.exam_id
+                     LEFT JOIN hms.patient p ON r.patient_id = p.id
+                     LEFT JOIN system.sys_category c ON p.gender = c.id
+                     LEFT JOIN system.sys_employee emp ON e.doctor_id = emp.id
+                     LEFT JOIN system.sys_service s ON e.service_id = s.id
+                     LEFT JOIN hms.exam_icd ei ON e.id = ei.exam_id AND ei.type = :examIcdType AND ei.is_primary = TRUE
+                     LEFT JOIN system.sys_category tp ON ec.treatment_plan = tp.id
+            WHERE e.exam_number = :examNumber        
+    """, nativeQuery = true
+    )
+    fun findSpecialistExaminationResult(examNumber: String, examIcdType: Int = 1): SpecialistExaminationResultProjection
+
+    @Query(
+        """
+            SELECT p.code                        AS pid,
+                   r.code                        AS registerCode,
+                   p.full_name                   AS patientFullName,
+                   p.date_of_birth               AS patientBirthDate,
+                   c.name                        AS patientGender,
+                   r.full_address                AS patientAddress,
+                   s.name                        AS serviceName,
+                   emp.full_name                 AS doctorName,
+                   (SELECT concat_ws(', ', string_agg(er.name, ', '), eo.reason_other)
+                    FROM system.sys_exam_reason er
+                             LEFT JOIN hms.exam_overview_reason eor ON e.id = eor.exam_id
+                    WHERE eor.reason_id = er.id) AS examReasons,
+                   ei.icd_code                   AS icdCode,
+                   ei.icd_content                AS icdContent,
+                   ec.treatment_conclusion       AS treatmentConclusion,
+                   ec.treatment_consultation     AS treatmentConsultation,
+                   tp.name                       AS treatmentPlan,
+                   ec.appointment_date           AS appointmentDate,
+                   e.finished_at                 AS examFinishedAt
+            FROM hms.exam e
+                     LEFT JOIN hms.register r ON e.register_id = r.id
+                     LEFT JOIN hms.exam_conclusion ec ON e.id = ec.exam_id
+                     LEFT JOIN hms.exam_overview eo ON e.id = eo.exam_id
+                     LEFT JOIN hms.patient p ON r.patient_id = p.id
+                     LEFT JOIN system.sys_category c ON p.gender = c.id
+                     LEFT JOIN system.sys_employee emp ON e.doctor_id = emp.id
+                     LEFT JOIN system.sys_service s ON e.service_id = s.id
+                     LEFT JOIN hms.exam_icd ei ON e.id = ei.exam_id AND ei.type = :examIcdType AND ei.is_primary = TRUE
+                     LEFT JOIN system.sys_category tp ON ec.treatment_plan = tp.id
+            WHERE e.exam_number = :examNumber     
+    """, nativeQuery = true
+    )
+    fun findExaminationResult(examNumber: String, examIcdType: Int = 1): ExaminationResultProjection
+
+    @Query(
+        """
+            SELECT ro.register_order_number AS registerOrderNumber,
+                   p.code                   AS pid,
+                   r.code                   AS registerCode,
+                   p.full_name              AS patientFullName,
+                   c.name                   AS patientGender,
+                   r.age                    AS patientAge,
+                   r.full_address           AS patientAddress,
+                   d.name                   AS orderDepartment,
+                   ec.definitive_diagnosis  AS diagnosis,
+                   r.register_note          AS note,
+                   ro.created_at            AS orderAt,
+                   emp.full_name            AS orderDoctor
+            FROM hms.register_order ro
+                     LEFT JOIN hms.register r ON ro.register_id = r.id
+                     LEFT JOIN hms.exam_conclusion ec ON ro.exam_id = ec.exam_id
+                     LEFT JOIN hms.patient p ON r.patient_id = p.id
+                     LEFT JOIN system.sys_site s ON r.site_id = s.id
+                     LEFT JOIN system.sys_category c ON p.gender = c.id
+                     LEFT JOIN system.sys_department d ON ro.dept_order = d.id
+                     LEFT JOIN system.sys_employee emp ON ro.user_order = emp.id
+            WHERE ro.register_order_number = :registerOrderNumber
+    """, nativeQuery = true
+    )
+    fun findRegisterOrderInfo(registerOrderNumber: String): RegisterOrderProjection
+
+    @Query(
+        """
+            SELECT 
+                   sg.id       AS serviceGroupId,
+                   sg.name     AS serviceGroupName,
+                   s.name      AS serviceName,
+                   rs.quantity AS quantity,
+                   d.name      AS serviceDepartment
+            FROM hms.register_service rs
+                     LEFT JOIN hms.register_order ro ON rs.register_order_id = ro.id
+                     LEFT JOIN system.sys_service_group sg ON ro.service_group_id = sg.id
+                     LEFT JOIN system.sys_service s ON rs.service_id = s.id
+                     LEFT JOIN system.sys_department d ON rs.dept_service = d.id
+            WHERE ro.register_order_number = :registerOrderNumber
+    """, nativeQuery = true
+    )
+    fun findRegisterOrderServices(registerOrderNumber: String): List<RegisterOrderServicesProjection>
+}

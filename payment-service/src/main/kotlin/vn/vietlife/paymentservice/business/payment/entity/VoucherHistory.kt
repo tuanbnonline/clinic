@@ -21,5 +21,4 @@ class VoucherHistory(
     var total: BigDecimal? = null,
     var payment: BigDecimal? = null,
     var discount: BigDecimal? = null,
-) : BaseEntity() {
-}
+) : BaseEntity()

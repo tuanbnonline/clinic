@@ -55,6 +55,7 @@ interface SpecimenRepository : JpaRepository<Specimen, UUID> {
         """
         SELECT 
             hsrh.id AS resultHeaderId,
+            hsrh.code AS resultHeaderCode,
             clsp.sid AS sid,
             hp.code AS pid,
             ssg.code AS serviceGroupCode,

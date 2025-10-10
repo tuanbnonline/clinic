@@ -1,8 +1,8 @@
 package vn.vietlife.customerservice.business.promotion.service
 
-import jakarta.transaction.Transactional
 import org.modelmapper.ModelMapper
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.customerservice.business.promotion.dto.response.PromotionVoucherResponse
 import vn.vietlife.customerservice.business.promotion.entity.PromotionVoucher
 import vn.vietlife.customerservice.business.promotion.repository.PromotionVoucherRepository

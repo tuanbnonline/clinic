@@ -1,0 +1,148 @@
+<!-- Created with Jaspersoft Studio version 7.0.3.final using JasperReports Library version 7.0.3-41034ca841d452f3305ba55b9042260aaa1ab5dd  -->
+<jasperReport name="ket_qua_kham" language="java" columnCount="1" pageWidth="595" pageHeight="842" orientation="Landscape" whenNoDataType="AllSectionsNoDetail" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="93550541-e25a-4ea9-931e-e1a733e7f97d">
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="One Empty Record"/>
+	<style name="base" fontName="DejaVu Sans" fontSize="9.0" pdfFontName="fonts/DejaVuSans.ttf" pdfEncoding="Identity-H" pdfEmbedded="true"/>
+	<style name="title" style="base" fontSize="12.0" bold="true"/>
+	<style name="bold" style="base" bold="true"/>
+	<style name="small" style="base" fontSize="8.0"/>
+	<style name="th" style="base" bold="true"/>
+	<style name="cell" style="base" mode="Opaque" backcolor="#FFFFFF">
+		<box style="base">
+			<pen lineWidth="0.5"/>
+		</box>
+		<paragraph lineSpacing="Single" leftIndent="3"/>
+	</style>
+	<parameter name="LOGO" class="java.io.InputStream"/>
+	<parameter name="SITE_NAME" class="java.lang.String"/>
+	<parameter name="SITE_ADDRESS" class="java.lang.String"/>
+	<parameter name="SITE_PHONE" class="java.lang.String"/>
+	<parameter name="SITE_WEBSITE" class="java.lang.String"/>
+	<parameter name="SITE_EMAIL" class="java.lang.String"/>
+	<parameter name="PID" class="java.lang.String"/>
+	<parameter name="REGISTER_CODE" class="java.lang.String"/>
+	<parameter name="PATIENT_FULL_NAME" class="java.lang.String"/>
+	<parameter name="PATIENT_GENDER" class="java.lang.String"/>
+	<parameter name="PATIENT_AGE" class="java.lang.String"/>
+	<parameter name="PATIENT_ADDRESS" class="java.lang.String"/>
+	<parameter name="SERVICE_NAME" class="java.lang.String"/>
+	<parameter name="DOCTOR_NAME" class="java.lang.String"/>
+	<parameter name="EXAM_REASONS" class="java.lang.String"/>
+	<parameter name="ICD_CODE" class="java.lang.String"/>
+	<parameter name="ICD_CONTENT" class="java.lang.String"/>
+	<parameter name="TREATMENT_CONCLUSION" class="java.lang.String"/>
+	<parameter name="TREATMENT_CONSULTATION" class="java.lang.String"/>
+	<parameter name="TREATMENT_PLAN" class="java.lang.String"/>
+	<parameter name="APPOINTMENT_DATE" class="java.lang.String"/>
+	<parameter name="EXAM_FINISHED_AT" class="java.lang.String"/>
+	<pageHeader height="210">
+		<element kind="image" uuid="bac278cf-bb86-4afa-9697-54aab0c34527" x="0" y="0" width="133" height="56">
+			<expression><![CDATA[$P{LOGO}]]></expression>
+			<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+		</element>
+		<element kind="textField" uuid="7024e5d7-eba0-46a8-b286-7dd5c6c8ce1e" stretchType="ElementGroupHeight" x="180" y="0" width="375" height="15" fontName="DejaVu Sans" textAdjust="StretchHeight" blankWhenNull="true" bold="true" hTextAlign="Right" vTextAlign="Middle" style="base">
+			<expression><![CDATA[$P{SITE_NAME}]]></expression>
+		</element>
+		<element kind="textField" uuid="c1845f08-0a56-4aca-b491-03cb8612f824" stretchType="ContainerHeight" x="180" y="15" width="375" height="15" fontName="DejaVu Sans" textAdjust="StretchHeight" blankWhenNull="true" bold="false" hTextAlign="Right" vTextAlign="Middle" style="base">
+			<expression><![CDATA[$P{SITE_ADDRESS}]]></expression>
+		</element>
+		<element kind="textField" uuid="9e89cd51-d063-431d-aa19-1fe50dd5f407" positionType="Float" x="180" y="30" width="175" height="15" fontName="DejaVu Sans" textAdjust="StretchHeight" blankWhenNull="true" bold="false" hTextAlign="Right" vTextAlign="Middle" style="base">
+			<printWhenExpression><![CDATA[
+                $P{SITE_PHONE} != null && !$P{SITE_PHONE}.isEmpty() && $P{SITE_WEBSITE} != null && !$P{SITE_WEBSITE}.isEmpty()]]></printWhenExpression>
+			<expression><![CDATA["SĐT: " + $P{SITE_PHONE}]]></expression>
+		</element>
+		<element kind="textField" uuid="9e89cd51-d063-431d-aa19-1fe50dd5f407" positionType="Float" x="380" y="30" width="175" height="15" fontName="DejaVu Sans" textAdjust="StretchHeight" blankWhenNull="true" bold="false" hTextAlign="Right" vTextAlign="Middle" style="base">
+			<printWhenExpression><![CDATA[
+                $P{SITE_WEBSITE} == null || $P{SITE_WEBSITE}.isEmpty()]]></printWhenExpression>
+			<expression><![CDATA["SĐT: " + $P{SITE_PHONE}]]></expression>
+		</element>
+		<element kind="textField" uuid="6a47b053-a18c-4786-b95f-c5e8729632b5" positionType="Float" x="355" y="30" width="200" height="15" fontName="DejaVu Sans" textAdjust="StretchHeight" blankWhenNull="true" bold="false" hTextAlign="Right" vTextAlign="Middle" style="base">
+			<printWhenExpression><![CDATA[
+                $P{SITE_WEBSITE} != null && !$P{SITE_WEBSITE}.isEmpty()]]></printWhenExpression>
+			<expression><![CDATA["Web: " + $P{SITE_WEBSITE}]]></expression>
+		</element>
+		<element kind="textField" uuid="5588bee7-2c95-46e8-a10d-d9e7145e9af7" positionType="Float" x="180" y="45" width="375" height="15" fontName="DejaVu Sans" textAdjust="StretchHeight" blankWhenNull="true" bold="false" hTextAlign="Right" vTextAlign="Middle" style="base">
+			<expression><![CDATA["Email: " + $P{SITE_EMAIL}]]></expression>
+		</element>
+		<element kind="textField" uuid="31d3583a-4951-427c-89df-4ea5e2aa1f59" x="0" y="80" width="555" height="15" fontName="DejaVu Sans" fontSize="12.0" bold="true" hTextAlign="Center" vTextAlign="Middle" style="base">
+			<expression><![CDATA["KẾT QUẢ KHÁM"]]></expression>
+		</element>
+		<element kind="textField" uuid="cecbf0ca-86f0-460b-9baf-8ac9bf4d7e11" x="380" y="110" width="175" height="15" fontName="DejaVu Sans" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="base">
+			<expression><![CDATA["Mã hồ sơ: " + $P{REGISTER_CODE}]]></expression>
+		</element>
+		<element kind="textField" uuid="007e931b-2e60-4a88-8eb6-e91762b44c5a" positionType="Float" x="0" y="125" width="180" height="15" fontName="DejaVu Sans" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="base">
+			<expression><![CDATA["Họ tên: " + $P{PATIENT_FULL_NAME}]]></expression>
+		</element>
+		<element kind="textField" uuid="0288a6e6-2570-4a34-9085-5e130e22464a" positionType="Float" x="230" y="125" width="100" height="15" fontName="DejaVu Sans" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle" style="base">
+			<expression><![CDATA["Giới tính: " + $P{PATIENT_GENDER}]]></expression>
+		</element>
+		<element kind="textField" uuid="5c60e7b1-501f-4777-a69d-e0865fa9d446" positionType="Float" x="380" y="125" width="175" height="15" fontName="DejaVu Sans" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="base">
+			<expression><![CDATA["Tuổi: " + ($P{PATIENT_AGE} != null ? $P{PATIENT_AGE} : "")]]></expression>
+		</element>
+		<element kind="textField" uuid="d49badb7-2491-4ff5-a749-2efb6bee186b" positionType="Float" x="0" y="140" width="380" height="15" fontName="DejaVu Sans" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="base">
+			<expression><![CDATA["Địa chỉ: " + $P{PATIENT_ADDRESS}]]></expression>
+		</element>
+		<element kind="textField" uuid="e4014f1a-be78-45f5-aa45-5c30cc7d8a8d" positionType="Float" x="0" y="170" width="555" height="15" fontName="DejaVu Sans" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle" style="base">
+			<expression><![CDATA["Dịch vụ khám: " + $P{SERVICE_NAME}]]></expression>
+		</element>
+		<element kind="textField" uuid="96395841-c4c4-42ae-b8e8-e7342c2049cb" positionType="Float" x="0" y="185" width="555" height="15" fontName="DejaVu Sans" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle" style="base">
+			<expression><![CDATA["Bác sỹ khám: " + $P{DOCTOR_NAME}]]></expression>
+		</element>
+		<element kind="textField" uuid="17905089-cbe8-444b-9679-4158edc6c5e0" x="0" y="110" width="180" height="15" fontName="DejaVu Sans" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle" style="base">
+			<expression><![CDATA["Mã BN: " + $P{PID}]]></expression>
+		</element>
+		<element kind="textField" uuid="1ff176cf-0087-4d03-bf0d-dc2602638a72" x="0" y="155" width="555" height="15" fontName="DejaVu Sans" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle" style="base">
+			<expression><![CDATA["Lý do khám: " + $P{EXAM_REASONS}]]></expression>
+		</element>
+		<property name="com.jaspersoft.studio.unit.height" value="px"/>
+	</pageHeader>
+	<detail>
+		<band height="200">
+			<element kind="textField" uuid="34e11c22-1616-494f-b0b2-e63fec33b272" positionType="Float" x="0" y="80" width="555" height="15" fontName="DejaVu Sans" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle" style="base">
+				<paragraph firstLineIndent="0"/>
+				<expression><![CDATA["Nội dung kết luận: " + $P{TREATMENT_CONCLUSION}]]></expression>
+			</element>
+			<element kind="textField" uuid="ae58bc71-bb62-4f71-8f40-4b106f049d5e" positionType="Float" x="0" y="95" width="555" height="15" fontName="DejaVu Sans" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle" style="base">
+				<paragraph firstLineIndent="0"/>
+				<expression><![CDATA["Lời khuyên: " + $P{TREATMENT_CONSULTATION}]]></expression>
+				<property name="com.jaspersoft.studio.unit.firstLineIndent" value="px"/>
+			</element>
+			<element kind="textField" uuid="e4bf0bd1-89ca-4662-81bb-5d20e15bf78d" positionType="Float" x="0" y="110" width="555" height="15" fontName="DejaVu Sans" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle" style="base">
+				<paragraph firstLineIndent="0"/>
+				<expression><![CDATA["Hướng xử trí: " + $P{TREATMENT_PLAN}]]></expression>
+			</element>
+			<element kind="textField" uuid="838c122d-bb9b-4f6f-aea2-adb15497d9d3" positionType="Float" x="0" y="125" width="555" height="15" fontName="DejaVu Sans" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle" style="base">
+				<paragraph firstLineIndent="0"/>
+				<expression><![CDATA["Ngày hẹn khám: " + $P{APPOINTMENT_DATE}]]></expression>
+			</element>
+			<element kind="textField" uuid="a73032ee-c5ab-416d-8d10-01d8f399eef7" positionType="Float" x="0" y="45" width="555" height="15" fontName="DejaVu Sans" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle" style="base">
+				<expression><![CDATA["Các dịch vụ cận lâm sàng chỉ định:"]]></expression>
+			</element>
+			<element kind="textField" uuid="b8d16cb6-c7d2-4e01-a6d8-b5f31a759af2" positionType="Float" x="0" y="145" width="555" height="15" fontName="DejaVu Sans" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle" style="base">
+				<expression><![CDATA["Đơn thuốc đã kê:"]]></expression>
+			</element>
+			<element kind="textField" uuid="daaa4042-6bb0-409e-a6c3-b4e7705e23f5" x="0" y="5" width="555" height="15" fontName="DejaVu Sans" fontSize="10.0" bold="true" hTextAlign="Center" vTextAlign="Middle" style="base">
+				<expression><![CDATA["KẾT QUẢ"]]></expression>
+			</element>
+			<element kind="textField" uuid="cf521305-a583-4a73-9a08-69637ccaac3a" positionType="Float" x="0" y="25" width="555" height="15" fontName="DejaVu Sans" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle" style="base">
+				<printWhenExpression><![CDATA[$P{ICD_CODE} != null || $P{ICD_CONTENT} != null]]></printWhenExpression>
+				<paragraph firstLineIndent="0"/>
+				<expression><![CDATA[("Chẩn đoán: " + $P{ICD_CODE} == null ? "" : $P{ICD_CODE}) + ($P{ICD_CONTENT} == null ? "" : " - " + $P{ICD_CONTENT})]]></expression>
+				<property name="com.jaspersoft.studio.unit.firstLineIndent" value="px"/>
+			</element>
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+		</band>
+	</detail>
+	<pageFooter height="90">
+		<element kind="textField" uuid="dc0a5c09-d439-435a-92de-334e4cccdff9" x="380" y="5" width="175" height="15" fontName="DejaVu Sans" textAdjust="ScaleFont" pattern="dd/MM/yyyy" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle" style="base">
+			<expression><![CDATA[$P{EXAM_FINISHED_AT}]]></expression>
+		</element>
+		<element kind="textField" uuid="b7bdf71f-0167-4d17-b81e-445610454b5d" x="380" y="20" width="175" height="15" fontName="DejaVu Sans" hTextAlign="Center" vTextAlign="Middle" style="base">
+			<expression><![CDATA["Bác sỹ khám"]]></expression>
+		</element>
+		<element kind="textField" uuid="a562849d-6db8-4b46-80d6-8cf3702de4a9" x="380" y="35" width="175" height="15" fontName="DejaVu Sans" textAdjust="ScaleFont" hTextAlign="Center" vTextAlign="Middle" style="base">
+			<expression><![CDATA[$P{DOCTOR_NAME}]]></expression>
+		</element>
+	</pageFooter>
+	<summary height="13"/>
+</jasperReport>

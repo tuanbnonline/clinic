@@ -12,9 +12,8 @@ class Site(
     var fullName: String? = null,
     var documentName: String? = null,
     var fullAdd: String? = null,
+    var website: String? = null,
     var email: String? = null,
     var faxNumber: String? = null,
     var phoneNumber: String? = null,
-) : ACategory(), ICategoryCanDelete {
-
-}
+) : ACategory(), ICategoryCanDelete

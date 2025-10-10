@@ -23,8 +23,7 @@ class ServiceRefRange(
     var femaleMaxValue: Double? = null,
     var childMinValue: Double? = null,
     var childMaxValue: Double? = null,
-) : ACategory(), ICategoryCanDelete {
-}
+) : ACategory(), ICategoryCanDelete
 
 enum class TypeData {
     //Số

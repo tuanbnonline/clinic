@@ -1,10 +1,6 @@
 package vn.vietlife.adminservice.business.category.entity
 
-import jakarta.persistence.Entity
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
+import jakarta.persistence.*
 import java.util.*
 
 @Entity
@@ -18,6 +14,5 @@ class Action(
     var description: String? = null,
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,
-) : ICategory, ICategoryHasCode {
-}
+) : ICategory, ICategoryHasCode
 

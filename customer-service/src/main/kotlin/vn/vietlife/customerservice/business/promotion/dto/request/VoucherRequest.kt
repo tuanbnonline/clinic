@@ -11,8 +11,7 @@ data class VoucherRequest(
     var valid: Long? = null,
     var discountPercent: Double? = null,
     var services: List<VoucherServiceRequest> = emptyList(),
-) {
-}
+)
 
 data class VoucherServiceRequest(
     var serviceId: UUID? = null,

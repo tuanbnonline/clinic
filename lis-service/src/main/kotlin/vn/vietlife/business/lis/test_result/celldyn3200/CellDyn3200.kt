@@ -1,5 +1,6 @@
 package vn.vietlife.business.lis.test_result.celldyn3200
 
+import org.slf4j.LoggerFactory
 import vn.vietlife.business.lis.test_result.LabTestParameterResult
 import vn.vietlife.business.lis.test_result.LabTestResult
 import java.util.UUID
@@ -12,7 +13,7 @@ class CellDyn3200(val processTestResult: (LabTestResult) -> Unit) {
     private val labTextMap = ConcurrentHashMap<UUID, StringBuilder>()
     private val regex = Regex("$STX(.*?)$ETX")
     private val lock = Any()
-
+    val logger = LoggerFactory.getLogger(this::class.java)
     fun appendText(
         labAnalyzerId: UUID,
         rawText: String
@@ -25,12 +26,12 @@ class CellDyn3200(val processTestResult: (LabTestResult) -> Unit) {
 
             val matches = regex.findAll(instrumentBuilder).toList()
             for (match in matches) {
-                process(labAnalyzerId, match.value)
-            }
-
-            if (matches.isNotEmpty()) {
-                val last = matches.last()
-                instrumentBuilder.delete(0, last.range.last + 1)
+                try {
+                    process(labAnalyzerId, match.value)
+                    instrumentBuilder.delete(0, match.range.last + 1)
+                }catch (e:Exception){
+                    logger.error("Error while processing lab analyzer", e)
+                }
             }
         }
 
@@ -69,31 +70,33 @@ class CellDyn3200(val processTestResult: (LabTestResult) -> Unit) {
             LabTestParameterResult(code = "BCA", list[22]),
             LabTestParameterResult(code = "BCB", list[23]),
             LabTestParameterResult(code = "RBC", list[24]),
-            LabTestParameterResult(
-//                code = "HGB", (list[25].toFloat() * 10f).toString()
-                code = "HGB", list[25]
-            ),
-            LabTestParameterResult(
-//                code = "HCT", String.format("%.3f", list[26].toFloat() / 100.0f)
-                code = "HCT", list[26]
-            ),
 
+            LabTestParameterResult(
+                code = "HGB", value =
+                    (list[25].toFloat() * 10f).toString()
+            ),
+            LabTestParameterResult(
+                code = "HCT",
+                value = String.format("%.3f", list[26].toFloat() / 100.0f)
+            ),
             LabTestParameterResult(code = "MCV", list[27]),
             LabTestParameterResult(code = "MCH", list[28]),
             LabTestParameterResult(
-//                code = "MCHC", (list[29].toFloat() * 10f).toString()
-                code = "MCHC", list[29]
+                code = "MCHC", value = (list[29].toFloat() * 10f).toString()
             ),
             LabTestParameterResult(code = "RDW", list[30]),
             LabTestParameterResult(code = "PLT", list[31]),
             LabTestParameterResult(code = "MPV", list[32]),
-//            LabTestParameterResult(code = "PCT", (list[33].toFloat() * 10f).toString()),
-            LabTestParameterResult(code = "PCT", list[33]),
+            LabTestParameterResult(
+                code = "PCT", value = (list[33].toFloat() * 10f).toString()
+            ),
             LabTestParameterResult(code = "PDW", list[34]),
             LabTestParameterResult(code = "NEUTpercent", list[35]),
             LabTestParameterResult(code = "LYMpercent", list[36]),
             LabTestParameterResult(code = "MXDpercent", list[37]),
-            LabTestParameterResult(code = "BASO", list[39]),
+            LabTestParameterResult(code = "MXDpercent", list[37]),
+            LabTestParameterResult(code = "EOS", list[38]),
+            LabTestParameterResult(code = "BASO", list[39])
         )
         testCodeList.forEach { labTestParameter ->
             labTestParameter.value?.let {

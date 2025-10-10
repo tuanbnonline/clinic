@@ -64,7 +64,7 @@ class LabSpecimenTestJDBCTemplate(val namedParameterJdbcTemplate: NamedParameter
             
             LEFT JOIN system.sys_service ss ON ss.id=hst.service_id AND ss.is_deleted = FALSE AND ss.is_active = TRUE 
             LEFT JOIN system.sys_service_group ssg ON ssg.id=ss.service_group_id AND ssg.is_deleted = FALSE AND ssg.is_active = TRUE AND ssg.code IN ('XNHH','XNNT','XNSH','XNGPB','XNVS','XNTBH')
-            LEFT JOIN system.cls_service_parameter ssp ON ssp.id=hst.parameter_id AND ssp.is_deleted = FALSE AND ssp.is_active = TRUE
+            LEFT JOIN system.service_parameter ssp ON ssp.id=hst.parameter_id AND ssp.is_deleted = FALSE AND ssp.is_active = TRUE
             LEFT JOIN hms.specimen hcp ON hcp.sid=hst.sid AND hcp.is_deleted = FALSE AND hcp.is_active = TRUE
             LEFT JOIN system.sys_machine sla ON sla.id=hcp.lab_analyzer_id AND sla.is_deleted = FALSE AND sla.is_active = TRUE
             WHERE hcp.register_order_id=:registerOrderId

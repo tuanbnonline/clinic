@@ -14,8 +14,7 @@ data class VoucherHistoryFeign(
     var total: BigDecimal? = null,
     var payment: BigDecimal? = null,
     var discount: BigDecimal? = null,
-) {
-}
+)
 
 data class MembershipHistoryFeign(
     var membershipCardId: UUID? = null,
@@ -28,5 +27,4 @@ data class MembershipHistoryFeign(
     var discount: BigDecimal? = null,
     var point:  Int? = null,
     var level:  Int? = null,
-) {
-}
+)

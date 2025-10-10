@@ -55,6 +55,4 @@ data class StockClearanceItemRequest(
     var totalPayment: BigDecimal? = null,
 
     var reason: Long? = null,
-) {
-
-}
+)

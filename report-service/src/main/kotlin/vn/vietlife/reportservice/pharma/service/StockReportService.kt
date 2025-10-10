@@ -1,0 +1,60 @@
+package vn.vietlife.reportservice.pharma.service
+
+import jakarta.transaction.Transactional
+import net.sf.jasperreports.engine.JREmptyDataSource
+import net.sf.jasperreports.engine.JasperCompileManager
+import net.sf.jasperreports.engine.JasperExportManager
+import net.sf.jasperreports.engine.JasperFillManager
+import net.sf.jasperreports.engine.data.JRBeanCollectionDataSource
+import org.springframework.stereotype.Service
+import vn.vietlife.reportservice.form.service.CategoryReportService
+import vn.vietlife.reportservice.pharma.dto.dataobject.StockSupplierJasperObject
+import vn.vietlife.reportservice.pharma.repository.StockReportRepository
+import vn.vietlife.utils.mapper.toMapParams
+import java.util.*
+
+@Service
+@Transactional
+class StockReportService(
+    private val stockReportRepository: StockReportRepository,
+    private val categoryReportService: CategoryReportService,
+) {
+    private fun getStockSupplier(stockDocumentId: UUID): StockSupplierJasperObject {
+
+
+        return StockSupplierJasperObject(
+            general = stockReportRepository.getStockSupplierGeneral(stockDocumentId),
+            details = stockReportRepository.getStockSupplierDetails(stockDocumentId)
+        )
+    }
+
+    private fun getStockDisposal() {
+
+    }
+
+
+    fun exportStockSupplierPdf(stockDocumentId: UUID): ByteArray {
+        val rs = getStockSupplier(stockDocumentId)
+
+        val jrxml = javaClass.getResourceAsStream("/jasper-templates/stock-document/stock-supplier.jrxml")
+        val jasperReport = JasperCompileManager.compileReport(jrxml)
+        val params = mutableMapOf<String, Any?>().also {
+            it.putAll(categoryReportService.site())
+            rs.general?.toMapParams()?.let { it1 -> it.putAll(it1) }
+            it["DETAILS"] = JRBeanCollectionDataSource(rs.details)
+        }
+        val jasperPrint = JasperFillManager.fillReport(jasperReport, params, JREmptyDataSource())
+        return JasperExportManager.exportReportToPdf(jasperPrint)
+    }
+
+    fun exportStockDisposalPdf(): ByteArray {
+        val jrxml = javaClass.getResourceAsStream("/jasper-templates/stock-document/stock-disposal.jrxml")
+        val jasperReport = JasperCompileManager.compileReport(jrxml)
+        val params = mutableMapOf<String, Any?>().also {
+            it.putAll(categoryReportService.site())
+
+        }
+        val jasperPrint = JasperFillManager.fillReport(jasperReport, params, JREmptyDataSource())
+        return JasperExportManager.exportReportToPdf(jasperPrint)
+    }
+}

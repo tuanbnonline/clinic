@@ -47,7 +47,6 @@ class Specimen(
     var collectedBy: UUID? = null,
 
     @Column(columnDefinition = "jsonb")
-
     @Type(JsonType::class)
     var barcode: MutableList<String>? = mutableListOf(),
 

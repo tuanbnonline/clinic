@@ -5,7 +5,7 @@ import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 
 @Configuration
-class MinioConfig() {
+class MinioConfig {
     //    @Value("\${minio.endpoint}")
     private val endpoint: String = "http://localhost:9000"
 

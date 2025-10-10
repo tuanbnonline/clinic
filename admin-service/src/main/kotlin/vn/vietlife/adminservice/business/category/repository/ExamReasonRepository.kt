@@ -13,7 +13,11 @@ interface ExamReasonRepository : ICategoryHasCodeRepository<ExamReason> {
     @Query(
         """
             SELECT er FROM ExamReason er
-            WHERE lower(er.code) LIKE :#{#searchModel.code} AND lower(er.name) LIKE :#{#searchModel.name}
+            WHERE er.isDeleted = false
+                AND lower(er.name) LIKE :#{#searchModel.name}
+                AND lower(er.code) LIKE :#{#searchModel.code} 
+                AND (lower(er.name) LIKE :#{#searchModel.keyword} or lower(er.name) LIKE :#{#searchModel.keyword})
+                AND (coalesce(:#{#searchModel.id},null) is null or er.id = :#{#searchModel.id})
         """
     )
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<ExamReason>

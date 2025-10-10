@@ -1,0 +1,117 @@
+package vn.vietlife.reportservice.form.service
+
+import net.sf.jasperreports.engine.JREmptyDataSource
+import net.sf.jasperreports.engine.JasperCompileManager
+import net.sf.jasperreports.engine.JasperExportManager
+import net.sf.jasperreports.engine.JasperFillManager
+import net.sf.jasperreports.engine.data.JRBeanCollectionDataSource
+import org.springframework.stereotype.Service
+import vn.vietlife.reportservice.form.repository.ExaminationReportRepository
+import vn.vietlife.utils.mapper.toMapParams
+
+
+@Service
+class ExaminationReportService(
+    private val categoryReportService: CategoryReportService,
+    private val examinationReportRepository: ExaminationReportRepository
+) {
+    //Đơn thuốc
+    fun examPrescription(prescriptionCode: String): ByteArray {
+        val jasperTemplate = this::class.java.getResourceAsStream("/jasper-templates/exam-prescription.jrxml")
+        val jasperReport = JasperCompileManager.compileReport(jasperTemplate)
+
+        val siteParams = categoryReportService.site()
+
+        val prescriptionParams = examinationReportRepository
+            .findExamPrescriptionInfo(prescriptionCode)
+            .toMapParams()
+            .toMutableMap()
+
+        val detail = examinationReportRepository
+            .findExamPrescriptionDetail(prescriptionCode)
+            .map { it.toMapParams(false) }
+        val dataSource = JRBeanCollectionDataSource(detail)
+
+        val jasperPrint = JasperFillManager.fillReport(jasperReport, (siteParams + prescriptionParams), dataSource)
+        return JasperExportManager.exportReportToPdf(jasperPrint)
+    }
+
+    //Gộp Đơn thuốc
+    fun registerPrescription(registerCode: String): ByteArray {
+        val jasperTemplate = this::class.java.getResourceAsStream("/jasper-templates/register-prescription.jrxml")
+        val jasperReport = JasperCompileManager.compileReport(jasperTemplate)
+
+        val siteParams = categoryReportService.site()
+
+        val prescriptionParams = examinationReportRepository
+            .findRegisterInfo(registerCode)
+            .toMapParams()
+            .toMutableMap()
+
+        val detail = examinationReportRepository
+            .findRegisterPrescriptionDetail(registerCode)
+            .map { it.toMapParams(false) }
+        val dataSource = JRBeanCollectionDataSource(detail)
+
+        val jasperPrint = JasperFillManager.fillReport(jasperReport, (siteParams + prescriptionParams), dataSource)
+        return JasperExportManager.exportReportToPdf(jasperPrint)
+    }
+
+    //Kết quả khám
+    fun specialistExaminationResult(examNumber: String): ByteArray {
+        val jasperTemplate =
+            this::class.java.getResourceAsStream("/jasper-templates/specialist-examination-result.jrxml")
+        val jasperReport = JasperCompileManager.compileReport(jasperTemplate)
+
+        val siteParams = categoryReportService.site()
+
+        //TODO: hướng xử trí lấy từ enum
+        val prescriptionParams = examinationReportRepository
+            .findSpecialistExaminationResult(examNumber)
+            .toMapParams()
+            .toMutableMap()
+
+        val jasperPrint =
+            JasperFillManager.fillReport(jasperReport, (siteParams + prescriptionParams), JREmptyDataSource())
+        return JasperExportManager.exportReportToPdf(jasperPrint)
+    }
+
+    //Kết quả khám tổng hợp
+    fun examinationResult(examNumber: String): ByteArray {
+        val jasperTemplate = this::class.java.getResourceAsStream("/jasper-templates/examination-result.jrxml")
+        val jasperReport = JasperCompileManager.compileReport(jasperTemplate)
+
+        val siteParams = categoryReportService.site()
+
+        //TODO: hướng xử trí lấy từ enum
+        val prescriptionParams = examinationReportRepository
+            .findExaminationResult(examNumber)
+            .toMapParams()
+            .toMutableMap()
+
+        val jasperPrint =
+            JasperFillManager.fillReport(jasperReport, (siteParams + prescriptionParams), JREmptyDataSource())
+        return JasperExportManager.exportReportToPdf(jasperPrint)
+    }
+
+    //Phiếu chỉ định dịch vụ
+    fun registerOrder(registerOrderNumber: String): ByteArray {
+        val jasperTemplate = this::class.java.getResourceAsStream("/jasper-templates/register-order.jrxml")
+        val jasperReport = JasperCompileManager.compileReport(jasperTemplate)
+
+        val siteParams = categoryReportService.site()
+
+        val registerOrderParams = examinationReportRepository
+            .findRegisterOrderInfo(registerOrderNumber)
+            .toMapParams()
+            .toMutableMap()
+
+        val services = examinationReportRepository
+            .findRegisterOrderServices(registerOrderNumber)
+            .map { it.toMapParams(false) }
+        val dataSource = JRBeanCollectionDataSource(services)
+
+        val jasperPrint = JasperFillManager.fillReport(jasperReport, (siteParams + registerOrderParams), dataSource)
+        return JasperExportManager.exportReportToPdf(jasperPrint)
+    }
+}

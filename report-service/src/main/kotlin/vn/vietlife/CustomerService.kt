@@ -9,6 +9,7 @@ import org.springframework.data.domain.PageImpl
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
+import vn.vietlife.JooqService
 
 @Service
 class CustomerService(
@@ -16,7 +17,7 @@ class CustomerService(
     val jooqService: JooqService
 ) {
     fun getCfg(): String {
-        return ClassPathResource("customer.cfg.json").file.readText();
+        return ClassPathResource("customer.cfg.json").file.readText()
     }
 
     fun validateByCondition(conditions: MutableMap<String, ConditionQuery>) {

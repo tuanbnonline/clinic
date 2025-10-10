@@ -1,8 +1,8 @@
 package vn.vietlife.pharmaservice.business.stockForecasting.service
 
-import jakarta.transaction.Transactional
 import org.modelmapper.ModelMapper
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.pharmaservice.business.stockForecasting.dto.request.StockForecastingDetailRequest
 import vn.vietlife.pharmaservice.business.stockForecasting.dto.response.StockForecastingDetailProjection
 import vn.vietlife.pharmaservice.business.stockForecasting.entity.StockForecastingDetail

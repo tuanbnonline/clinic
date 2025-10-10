@@ -56,3 +56,4 @@ class DoubleAttachmentResponse {
     var fileName: String? = null
     var fileUrl: String? = null
 }
+

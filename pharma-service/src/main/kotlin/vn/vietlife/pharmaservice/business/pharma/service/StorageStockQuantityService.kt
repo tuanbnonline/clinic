@@ -1,9 +1,9 @@
 package vn.vietlife.pharmaservice.business.pharma.service
 
-import jakarta.transaction.Transactional
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.ExcelUtils
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchBatchOrdered
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchBatchesWithRemainDTO
@@ -159,7 +159,7 @@ class StorageStockQuantityService(
             batchNumber = batchNumber,
             docRef = docRef
         )?.run {
-            if (quantity!! <= subtrahend) {
+            if (quantity!! < subtrahend) {
                 throw StorageStockQuantityNotEnoughException("notEnough", "Not enough quantity pharma")
             }
             quantity = quantity!! - subtrahend
