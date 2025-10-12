@@ -1,11 +1,7 @@
 package vn.vietlife.business.lis.test_result.adviacentaur
 
-import vn.vietlife.business.lis.test_result.ACK
-import vn.vietlife.business.lis.test_result.EOT
-import vn.vietlife.business.lis.test_result.LabTestResult
-import vn.vietlife.business.lis.test_result.LabTestInquiry
-import vn.vietlife.business.lis.test_result.LabTestParameterResult
-import java.util.UUID
+import vn.vietlife.business.lis.test_result.*
+import java.util.*
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -16,9 +12,9 @@ class AdviaCentaurCP(
     val processTestResult: (LabTestResult) -> Unit,
     val processInquiry: (UUID, String) -> LabTestInquiry
 ) {
-    private val astmMessageParser = AdviaAstmMessageParser()
+    private val astmMessageParser = AdviaTestResultParser()
     private val labTextMap = ConcurrentHashMap<UUID, StringBuilder>()
-    private val pattern = Regex("\u0005([\\s\\S]*?)\u0004")
+    private val pattern = Regex("$ENQ([\\s\\S]*?)$EOT")
     private val lock = Any()
 
     fun appendText(
@@ -29,8 +25,10 @@ class AdviaCentaurCP(
         val hostBuilder = StringBuilder()
         synchronized(lock) {
             instrumentBuilder.append(rawText)
-            if (!rawText.contains(EOT))
+            if (!rawText.contains(ENQ) && !rawText.contains(LF) && !rawText.contains(EOT))
                 return null
+            if (!rawText.contains(EOT))
+                return ACK
 
             val matches = pattern.findAll(instrumentBuilder).toList()
             for (match in matches) {
@@ -39,9 +37,11 @@ class AdviaCentaurCP(
             }
 
             if (matches.isNotEmpty()) {
+                val first = matches.first()
                 val last = matches.last()
-                instrumentBuilder.delete(0, last.range.last + 1)
+                instrumentBuilder.delete(first.range.first, last.range.last + 1)
             }
+
         }
         return hostBuilder.toString()
     }
@@ -56,38 +56,39 @@ class AdviaCentaurCP(
         val isTestResult = astmMessage.isTestResult()
 
         if (isTestResult) {
-            val testCodeList = astmMessage.getTestResults().map { result ->
-                LabTestParameterResult(
-                    code = result.testCode,
-                    value = result.value,
-                    unit = result.unit,
-                    flag = result.flag
+            astmMessage.resultGroup.forEach { it ->
+                val testCodeList = it.getTestResults().map { it ->
+                    LabTestParameterResult(
+                        code = it.productCode,
+                        value = it.value,
+                        unit = it.unit,
+                        flag = it.flag
+                    )
+                }
+                val labTestResult = LabTestResult(
+                    labAnalyzerId,
+                    it.sid,
+                    testCodeList
                 )
+                processTestResult(labTestResult)
             }
-            val labTestResult = LabTestResult(
-                labAnalyzerId,
-                astmMessage.getSampleId()!!,
-                testCodeList
-            )
-            processTestResult(labTestResult)
-            return ACK
+            return ""
         }
 
         if (isInquiry) {
-            val sampleId = astmMessage.getSampleId()
-            if (sampleId == null)
-                throw IllegalArgumentException("barcode không hợp lệ (sampleId null)")
-            val labTestInquiry = processInquiry(labAnalyzerId, sampleId)
-            return createInquiryResponse(astmMessage, labTestInquiry)
+//            val sampleId = astmMessage.getSampleId()
+//            if (sampleId == null)
+//                throw IllegalArgumentException("barcode không hợp lệ (sampleId null)")
+//            val labTestInquiry = processInquiry(labAnalyzerId, sampleId)
+//            return createInquiryResponse(astmMessage, labTestInquiry)
         }
 
-        return ACK
-    }
 
-    private fun createInquiryResponse(astmMessage: AdviaAstmMessage, labTestInquiry: LabTestInquiry): String {
-        // Tạo response message theo ASTM format
-        return astmMessage.createResponse(labTestInquiry)
+        return ""
     }
 }
+
+
+
 
 

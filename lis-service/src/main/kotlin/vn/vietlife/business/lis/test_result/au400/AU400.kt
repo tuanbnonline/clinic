@@ -42,11 +42,9 @@ class AU400(
                 try {
                     val result = process(labAnalyzerId, match.value)
                     hostBuilder.append(result)
-
-                } finally {
-
+                } catch (ex: Exception) {
+                    logger.error(match.value, ex)
                 }
-
             }
             if (matches.isNotEmpty()) {
                 val first = matches.first()
