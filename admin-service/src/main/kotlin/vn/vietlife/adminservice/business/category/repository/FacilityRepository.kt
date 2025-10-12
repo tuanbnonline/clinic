@@ -4,9 +4,11 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
+import vn.vietlife.adminservice.business.category.dto.BaseCategory
 import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.response.FacilityDTO
 import vn.vietlife.adminservice.business.category.entity.Facility
+import java.util.*
 
 @Repository
 interface FacilityRepository : ICategoryHasCodeRepository<Facility> {
@@ -28,4 +30,13 @@ interface FacilityRepository : ICategoryHasCodeRepository<Facility> {
     """
     )
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<FacilityDTO>
+
+    @Query(
+        """
+        SELECT new vn.vietlife.adminservice.business.category.dto.BaseCategory(f) FROM Facility f
+            JOIN EmployeePartnerOrg  epo ON f.id = epo.orgId AND epo.isDeleted = FALSE AND epo.isActive = TRUE 
+        WHERE epo.partnerId = :doctorId
+    """
+    )
+    fun findByDoctorId(doctorId: UUID): List<BaseCategory>
 }

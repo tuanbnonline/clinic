@@ -7,6 +7,7 @@ import vn.vietlife.adminservice.business.category.entity.Facility
 import vn.vietlife.adminservice.business.category.exception.CategoryDuplicateCodeException
 import vn.vietlife.adminservice.business.category.repository.FacilityRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
+import java.util.*
 
 @Service
 class FacilityService(
@@ -22,4 +23,6 @@ class FacilityService(
         }
         return true
     }
+
+    fun getByDoctor(doctorId: UUID) = repository.findByDoctorId(doctorId)
 }

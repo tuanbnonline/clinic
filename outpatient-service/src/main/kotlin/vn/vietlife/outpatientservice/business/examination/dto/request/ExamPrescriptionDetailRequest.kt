@@ -6,6 +6,7 @@ import java.util.*
 data class ExamPrescriptionDetailRequest(
     var priceType: UUID? = null,
     var itemId: UUID? = null,
+    var frequencyQuantity: Int? = null,
     var dosageFrequencyId: UUID? = null,
     var qtyPerDosage: Int? = null,
     var unitUse: UUID? = null,
