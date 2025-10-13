@@ -12,25 +12,25 @@ class ProtocolServicesService(
 ) {
     fun saveProtocolServices(
         protocolId: UUID,
-        speciality: UUID,
+        serviceGroupId: UUID,
         serviceIds: List<UUID>
     ): List<ProtocolServices> {
-        val mapSpecialityServices = serviceIds.map { ProtocolServices(protocolId, speciality, it) }
+        val mapGroupServices = serviceIds.map { ProtocolServices(protocolId, serviceGroupId, it) }
 
-        val protocolServiceConfigs = getByProtocolSpecialityServices(protocolId, speciality)
+        val protocolServiceConfigs = getByProtocolServiceGroup(protocolId, serviceGroupId)
         protocolServiceConfigs.forEach {
             it.isDeleted = true
             it.lastUpdatedAt = LocalDateTime.now()
         }
         protocolServicesRepository.saveAll(protocolServiceConfigs)
 
-        return protocolServicesRepository.saveAll(mapSpecialityServices)
+        return protocolServicesRepository.saveAll(mapGroupServices)
     }
 
-    fun getByProtocolServices(protocolId: UUID) =
+    fun getByProtocol(protocolId: UUID) =
         protocolServicesRepository.findByProtocolIdAndIsDeletedFalse(protocolId)
 
 
-    fun getByProtocolSpecialityServices(protocolId: UUID, speciality: UUID) =
-        protocolServicesRepository.findByProtocolIdAndSpecialityAndIsDeletedFalse(protocolId, speciality)
+    fun getByProtocolServiceGroup(protocolId: UUID, serviceGroupId: UUID) =
+        protocolServicesRepository.findByProtocolIdAndServiceGroupIdAndIsDeletedFalse(protocolId, serviceGroupId)
 }
