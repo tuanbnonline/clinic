@@ -10,11 +10,10 @@ import java.util.*
 interface UserMenuPermissionRepository : JpaRepository<UserMenuPermission, UserMenuPermissionId> {
     @Query(
         """
-        SELECT DISTINCT new vn.vietlife.adminservice.business.category.dto.response.MenuDTO(m, mg, pm, p) FROM UserMenuPermission ump
+        SELECT DISTINCT new vn.vietlife.adminservice.business.category.dto.response.MenuDTO(m, mg, pm) FROM UserMenuPermission ump
             LEFT JOIN Menu m ON ump.id.menuId = m.id AND m.isDeleted = false AND m.isActive = true
             LEFT JOIN MenuGroup mg ON m.menuGroupId = mg.id AND mg.isDeleted = false AND mg.isActive = true 
             LEFT JOIN Menu pm ON m.parentId = pm.id AND pm.isDeleted = false AND pm.isActive = true 
-            LEFT JOIN Permission p ON m.permissionId = p.id AND p.isDeleted = false AND p.isActive = true 
         WHERE ump.id.siteId = :siteId AND ump.id.userId = :userId
     """
     )
@@ -22,7 +21,7 @@ interface UserMenuPermissionRepository : JpaRepository<UserMenuPermission, UserM
 
     @Query(
         """
-        SELECT DISTINCT new vn.vietlife.adminservice.business.category.dto.response.MenuDTO(m, mg, pm, null) 
+        SELECT DISTINCT new vn.vietlife.adminservice.business.category.dto.response.MenuDTO(m, mg, pm) 
         FROM Menu m
             LEFT JOIN MenuGroup mg ON m.menuGroupId = mg.id AND mg.isDeleted = false AND mg.isActive = true 
             LEFT JOIN Menu pm ON m.parentId = pm.id AND pm.isDeleted = false AND pm.isActive = true

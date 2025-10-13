@@ -1,7 +1,6 @@
 package vn.vietlife.adminservice.business.auth.controller
 
 import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
@@ -20,8 +19,8 @@ class PermissionController(
     @GetMapping("active")
     fun getAllActive() = BaseResponse(permissionService.getAllActive())
 
-    @GetMapping("user/{userId}")
-    fun getUserPermission(@PathVariable userId: UUID) = BaseResponse(userRolePermissionService.getByUser(userId))
+//    @GetMapping("user/{userId}")
+//    fun getUserPermission(@PathVariable userId: UUID) = BaseResponse(userRolePermissionService.getByUser(userId))
 
     @PostMapping("role-menu-actions")
     fun saveRoleMenuAction(roleId: UUID, @RequestBody menuActions: Map<UUID, List<String>>) =
