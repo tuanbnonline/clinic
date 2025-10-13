@@ -57,8 +57,11 @@ class HBUServiceTestResultService(
         val serviceResultHeaderIds = serviceResultHeaderService.findAllResultHeaderIdByBarcode(param.barcode)
         val hbuServiceTestResults = hbuServiceTestResultRepository.findAllByResultHeaderIdIn(serviceResultHeaderIds)
         val paramMap = param.testResults?.associateBy { it.parameterId }
-        hbuServiceTestResults.forEach {
-            modelMapper.map(paramMap?.get(it.parameterId), it)
+        hbuServiceTestResults.forEach { entity ->
+            paramMap?.get(entity.parameterId)?.let {
+                modelMapper.map(it, entity)
+            }
+
         }
         hbuServiceTestResultRepository.saveAll(hbuServiceTestResults)
 //        param.testResults?.map {

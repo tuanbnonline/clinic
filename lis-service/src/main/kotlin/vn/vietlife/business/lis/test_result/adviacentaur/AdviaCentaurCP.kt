@@ -57,6 +57,11 @@ class AdviaCentaurCP(
 
         if (isTestResult) {
             astmMessage.resultGroup.forEach { it ->
+                try {
+
+                }catch (e:Exception){
+
+                }
                 val testCodeList = it.getTestResults().map { it ->
                     LabTestParameterResult(
                         code = it.productCode,
