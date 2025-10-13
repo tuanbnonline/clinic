@@ -20,6 +20,7 @@ dependencies {
     implementation(project(":libraries:utils"))
     implementation(project(":libraries:minio"))
     implementation(project(":libraries:core"))
+    implementation(project(":libraries:security"))
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("org.springframework.boot:spring-boot-starter-web")
     implementation("org.mybatis.spring.boot:mybatis-spring-boot-starter:3.0.5")
