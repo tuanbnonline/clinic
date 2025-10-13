@@ -89,8 +89,19 @@ class ExaminationReportService(
             .toMapParams()
             .toMutableMap()
 
+        val services = mapOf(
+            "SERVICES" to examinationReportRepository.findExamServices(examNumber)
+        )
+        val prescriptionDetail = mapOf(
+            "PRESCRIPTION_DETAIL" to examinationReportRepository.findExamPrescriptionDetailByExam(examNumber),
+        )
+
         val jasperPrint =
-            JasperFillManager.fillReport(jasperReport, (siteParams + prescriptionParams), JREmptyDataSource())
+            JasperFillManager.fillReport(
+                jasperReport,
+                (siteParams + prescriptionParams + services + prescriptionDetail),
+                JREmptyDataSource()
+            )
         return JasperExportManager.exportReportToPdf(jasperPrint)
     }
 

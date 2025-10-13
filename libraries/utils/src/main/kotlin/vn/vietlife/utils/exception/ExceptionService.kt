@@ -5,7 +5,7 @@ import vn.vietlife.core.config.I18n
 
 @Component
 class ExceptionService(
-    private val i18n: I18n,
+    private val i18n: I18n
 ) {
 
 
@@ -17,9 +17,9 @@ class ExceptionService(
         return if (ex.clazz != null) {
             val annotation = ex.clazz.getAnnotation(ErrorCode::class.java)
             val code = annotation?.errorCode ?: ""
-            ex.getResponseCode().code + "-" + code
+            ex.getResponseCode().code + ex.getResponseCode().httpStatus.value() + "-" + code
         } else {
-            ex.getResponseCode().code + "-" + ex.code
+            ex.getResponseCode().code + ex.getResponseCode().httpStatus.value()
         }
     }
 }
