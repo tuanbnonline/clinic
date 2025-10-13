@@ -67,7 +67,7 @@ interface ExaminationReportRepository : JpaRepository<PrintReportEntity, UUID> {
                    r.full_address          AS patientAddress,
                    ec.definitive_diagnosis AS diagnosis
             FROM hms.register r
-                     LEFT JOIN hms.exam e ON r.id = e.register_id
+                     LEFT JOIN hms.exam e ON r.id = e.register_id AND e.exam_doc_type = :examDocType
                      LEFT JOIN hms.exam_conclusion ec ON e.id = ec.exam_id
                      LEFT JOIN hms.patient p ON r.patient_id = p.id
                      LEFT JOIN system.sys_site s ON r.site_id = s.id
@@ -75,7 +75,7 @@ interface ExaminationReportRepository : JpaRepository<PrintReportEntity, UUID> {
             WHERE r.code = :registerCode
     """, nativeQuery = true
     )
-    fun findRegisterInfo(registerCode: String): RegisterProjection
+    fun findRegisterInfo(registerCode: String, examDocType: Int = 1): RegisterProjection
 
     @Query(
         """
@@ -179,6 +179,33 @@ interface ExaminationReportRepository : JpaRepository<PrintReportEntity, UUID> {
     """, nativeQuery = true
     )
     fun findExaminationResult(examNumber: String, examIcdType: Int = 1): ExaminationResultProjection
+
+    @Query(
+        """
+        SELECT s.name
+        FROM hms.register_service rs
+                 JOIN hms.exam e on e.id = rs.exam_id
+                 LEFT JOIN system.sys_service s ON rs.service_id = s.id
+        WHERE e.exam_number = :examNumber
+    """, nativeQuery = true
+    )
+    fun findExamServices(examNumber: String): List<String>
+
+    @Query(
+        """
+SELECT p.name             AS pharmaName,
+       c.name             AS unitName,
+       epd.total_qty      AS quantity,
+       epd.guide_use_text AS guide
+FROM hms.exam_prescription_detail epd
+         JOIN hms.exam_prescription ep ON epd.prescription_id = ep.id
+         JOIN hms.exam e ON ep.exam_id = e.id
+         LEFT JOIN system.sys_pharma p ON epd.item_id = p.id
+         LEFT JOIN system.sys_category c ON epd.unit_use = c.id
+WHERE e.exam_number = :examNumber        
+    """, nativeQuery = true
+    )
+    fun findExamPrescriptionDetailByExam(examNumber: String): List<ExamPrescriptionDetailProjection>
 
     @Query(
         """
