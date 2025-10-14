@@ -114,7 +114,7 @@ interface StockDocumentDetailRepository : JpaRepository<StockDocumentDetail, UUI
         select psdd.*,
                c.name as unitName,
                p.name as pharmaName,
-               psdd.quantity * psdd.cost_price as totalCostPrice
+               psdd.quantity * psdd.price_cost as totalCostPrice
         from hms.pharma_stock_document_detail psdd 
             join hms.pharma_stock_document psd on psdd.psd_id = psd.id and psd.is_active = true and psd.is_deleted = false
             left join system.sys_category c on psdd.unit_id = c.id and c.is_active = true and c.is_deleted = false

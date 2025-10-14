@@ -26,7 +26,33 @@ class StockReportController(
     }
 
     @PostMapping("/stock-disposal/{stockDocumentId}")
-    fun getStockDisposal(@PathVariable stockDocumentId: String): ResponseEntity<ByteArray> {
+    fun getStockDisposal(@PathVariable stockDocumentId: UUID): ResponseEntity<ByteArray> {
         return stockReportService.exportStockDisposalPdf().toPdfResponse("PhieuXuatHuy")
     }
+
+    @PostMapping("/stock-consumption/{stockDocumentId}/excel")
+    fun getStockConsumptionExcel(@PathVariable stockDocumentId: UUID): ResponseEntity<ByteArray> {
+        return stockReportService.exportStockConsumptionExcel(stockDocumentId).toXlsResponse("PhieuXuatSuDung")
+    }
+
+    @PostMapping("/stock-clearance/{stockDocumentId}/excel")
+    fun getStockClearanceExcel(@PathVariable stockDocumentId: UUID): ResponseEntity<ByteArray> {
+        return stockReportService.exportStockClearanceExcel(stockDocumentId).toXlsResponse("PhieuXuatSuDung")
+    }
+
+    @PostMapping("/stock-disposal/{stockDocumentId}/excel")
+    fun getStockDisposalExcel(@PathVariable stockDocumentId: UUID): ResponseEntity<ByteArray> {
+        return stockReportService.exportStockDisposalExcel(stockDocumentId).toXlsResponse("PhieuXuatHuy")
+    }
+
+    @PostMapping("/stock-forecast/{stockDocumentId}/excel")
+    fun getStockForecastExcel(@PathVariable stockDocumentId: UUID): ResponseEntity<ByteArray> {
+        return stockReportService.exportStockForecastExcel(stockDocumentId).toXlsResponse("PhieuDuTru")
+    }
+
+    @PostMapping("/stock-transfer/{stockDocumentId}/excel")
+    fun getStockTransferExcel(@PathVariable stockDocumentId: UUID): ResponseEntity<ByteArray> {
+        return stockReportService.exportStockTransferExcel(stockDocumentId).toXlsResponse("PhieuDieuChuyen")
+    }
+
 }

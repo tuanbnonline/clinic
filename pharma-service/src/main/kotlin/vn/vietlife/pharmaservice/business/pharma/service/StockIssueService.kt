@@ -40,7 +40,7 @@ class StockIssueService(
     modelMapper: ModelMapper,
     outpatientClient: OutpatientClient,
     private val stockQuantityService: StorageStockQuantityService,
-    private val stockDocumentDetailService: StockDocumentDetailService,
+    stockDocumentDetailService: StockDocumentDetailService,
     requestUtils: RequestUtils,
     jpaUtils: JpaUtils,
 ) : StockDocumentService(

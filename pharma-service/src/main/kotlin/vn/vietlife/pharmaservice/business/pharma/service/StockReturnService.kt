@@ -36,7 +36,7 @@ class StockReturnService(
     outpatientClient: OutpatientClient,
     stockDocumentRepository: StockDocumentRepository,
     private val stockDocumentDetailRepository: StockDocumentDetailRepository,
-    private val stockDocumentDetailService: StockDocumentDetailService,
+    stockDocumentDetailService: StockDocumentDetailService,
 
     requestUtils: RequestUtils,
     jpaUtils: JpaUtils,

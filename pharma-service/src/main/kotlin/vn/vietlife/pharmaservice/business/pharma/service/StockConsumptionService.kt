@@ -37,11 +37,11 @@ class StockConsumptionService(
     outPatientClient: OutpatientClient,
     override val modelMapper: ModelMapper,
     override val i18n: I18n,
-    private val jpaUtils: JpaUtils,
-    private val requestUtils: RequestUtils,
+    jpaUtils: JpaUtils,
+    requestUtils: RequestUtils,
     private val storageStockQuantityService: StorageStockQuantityService,
     private val stockTransactionLogService: PharmaTransactionLogService,
-    private val stockDocumentDetailService: StockDocumentDetailService,
+    stockDocumentDetailService: StockDocumentDetailService,
 
 
     ) : StockDocumentService(
@@ -104,7 +104,7 @@ class StockConsumptionService(
     ): List<StockDocumentDetail> {
         return request.items.map {
             val detail = modelMapper.map(it, StockDocumentDetail::class.java).apply {
-                this.psdId = psdId
+                this.psdId = stockDocument.id
                 this.totalCostValue = if (priceCost == null || quantity == null) null else this.priceCost!!.mulMC(
                     BigDecimal.valueOf(quantity!!)
                 )

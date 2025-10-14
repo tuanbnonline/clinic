@@ -47,9 +47,9 @@ class StockSupplierService(
     private val stockDocumentDetailRepository: StockDocumentDetailRepository,
     private val adminClient: AdminClient,
     private val pharmaTransactionLogService: PharmaTransactionLogService,
-    private val jpaUtils: JpaUtils,
-    private val requestUtils: RequestUtils,
-    private val stockDocumentDetailService: StockDocumentDetailService,
+    jpaUtils: JpaUtils,
+    requestUtils: RequestUtils,
+    stockDocumentDetailService: StockDocumentDetailService,
 ) : StockDocumentService(
     i18n = i18n,
     modelMapper = modelMapper,

@@ -26,6 +26,7 @@ import vn.vietlife.utils.jpa.JpaUtils
 import vn.vietlife.utils.number.mulMC
 import java.math.BigDecimal
 import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 import java.util.*
 import kotlin.random.Random
 import kotlin.random.nextUInt
@@ -43,7 +44,7 @@ class StockDrugDisposalService(
     private val stockDocumentDetailRepository: StockDocumentDetailRepository,
     private val stockCouncilService: StockCouncilService,
     private val storageStockQuantityService: StorageStockQuantityService,
-    private val stockDocumentDetailService: StockDocumentDetailService,
+    stockDocumentDetailService: StockDocumentDetailService,
     requestUtils: RequestUtils,
     jpaUtils: JpaUtils,
 ) : StockDocumentService(
@@ -132,7 +133,14 @@ class StockDrugDisposalService(
     }
 
     private fun generateCode(): String {
-        return "DISPOSAL_CODE_" + Random.nextUInt()
+        val now = LocalDate.now()
+        val dateCode = now.format(DateTimeFormatter.ofPattern("yyMMdd"))
+        val fixCode = "XH"
+        val siteCode = requestUtils.getSiteCode()
+        val seq: String = "${jpaUtils.getCurrentSeqByTableName("stock_disposal_document")}".padStart(3, '0')
+        return "${fixCode}.${siteCode}.${dateCode}.${seq}".also {
+            jpaUtils.increaseSeqByTableName("stock_disposal_document")
+        }
     }
 
     private fun generateNum(): String {

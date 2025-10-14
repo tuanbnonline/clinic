@@ -29,9 +29,9 @@ class StockDocumentService(
     protected val modelMapper: ModelMapper,
     protected val i18n: I18n,
     protected val outpatientClient: OutpatientClient,
-    private val requestUtils: RequestUtils,
-    private val jpaUtils: JpaUtils,
-    private val stockDocumentDetailService: StockDocumentDetailService,
+    protected val requestUtils: RequestUtils,
+    protected val jpaUtils: JpaUtils,
+    protected val stockDocumentDetailService: StockDocumentDetailService,
 ) {
 
 
