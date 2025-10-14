@@ -67,7 +67,7 @@ class TestResultService(
             "CLINITEK_STATUS" -> clinitekStatus.appendText(labAnalyzerId, rawText)
             "ADVIA_CENTAUR_CP", "ADVIA_CENTAUR" -> adviaCentaurCP.appendText(labAnalyzerId, rawText)
             "SENSACORE", "SENSACORE_HYPERTERMINAL" -> sensacoreParser.appendText(labAnalyzerId, rawText)
-            "COBAS_C311", "COBAS C311", "COBAS" -> cobasC311.appendText(labAnalyzerId, rawText)
+            "COBAS_C311" -> cobasC311.appendText(labAnalyzerId, rawText)
             else -> throw OperationException("labAnalyzer.notSupport", "labAnalyzer $labAnalyzerId not found")
         }
         return ""

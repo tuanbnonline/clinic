@@ -44,8 +44,8 @@ class ServiceResultHeader(
     var note: String? = null,
 
     var deptService: UUID? = null,
-    var deptSentOut: UUID? = null,
-    var sentOutBy: UUID? = null,
+
+    var sendOutTo: UUID? = null,
     var sentOutAt: LocalDateTime? = null,
 
     @Column(length = 5000)
