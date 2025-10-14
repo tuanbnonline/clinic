@@ -4,14 +4,17 @@ import net.sf.jasperreports.engine.JasperCompileManager
 import net.sf.jasperreports.engine.JasperExportManager
 import net.sf.jasperreports.engine.JasperFillManager
 import net.sf.jasperreports.engine.data.JRBeanCollectionDataSource
+import net.sf.jasperreports.engine.export.ooxml.JRXlsxExporter
 import net.sf.jasperreports.export.SimpleExporterInput
 import net.sf.jasperreports.export.SimpleOutputStreamExporterOutput
+import net.sf.jasperreports.export.SimpleXlsxReportConfiguration
 import net.sf.jasperreports.pdf.JRPdfExporter
 import org.springframework.stereotype.Service
 import vn.vietlife.reportservice.payment.repository.PaymentRepository
 import java.io.ByteArrayOutputStream
 import java.math.BigDecimal
 import java.text.NumberFormat
+import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.*
 
@@ -197,6 +200,218 @@ class PaymentService(
         )
 
         return JasperExportManager.exportReportToPdf(jasperPrint)
+    }
+
+    fun exportReportBC01TongHopThuChi(siteId: UUID?, fromDate: LocalDate?, toDate: LocalDate?): ByteArray {
+        val fromDateTime = fromDate?.atStartOfDay()
+        val toDateTime = toDate?.plusDays(1)?.atStartOfDay()?.minusSeconds(1)
+
+        val lstDataReport = paymentRepository.getDataBC01TongHopThuChi(siteId, fromDateTime, toDateTime)
+        val siteName = paymentRepository.getSiteName(siteId)
+
+        val reportStream = this::class.java.getResourceAsStream("/jasper-templates/payment/BC01_TONG_HOP_THU_CHI.jrxml")
+            ?: throw RuntimeException("Không tìm thấy file BC01_TONG_HOP_THU_CHI.jrxml")
+        val jasperReport = JasperCompileManager.compileReport(reportStream)
+
+        val dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
+        val fromDateStr = fromDate?.format(dateFormatter) ?: ""
+        val toDateStr = toDate?.format(dateFormatter) ?: ""
+
+        val params = hashMapOf<String, Any>(
+            "siteName" to siteName,
+            "fromDate" to fromDateStr,
+            "toDate" to toDateStr,
+        )
+
+        val dataSource = JRBeanCollectionDataSource(lstDataReport)
+
+        val jasperPrint = JasperFillManager.fillReport(
+            jasperReport,
+            params,
+            dataSource
+        )
+
+        val outputStream = ByteArrayOutputStream()
+
+        // Thay đổi từ JRPdfExporter sang JRXlsxExporter
+        val excelExporter = JRXlsxExporter()
+        excelExporter.setExporterInput(SimpleExporterInput(jasperPrint))
+        excelExporter.setExporterOutput(SimpleOutputStreamExporterOutput(outputStream))
+
+        // Cấu hình Excel
+        val configuration = SimpleXlsxReportConfiguration()
+        configuration.isOnePagePerSheet = false // Tất cả dữ liệu trong 1 sheet
+        configuration.isDetectCellType = true // Tự động detect kiểu dữ liệu (số, text)
+        configuration.isCollapseRowSpan = false
+        configuration.isIgnoreGraphics = false
+        configuration.isIgnorePageMargins = true
+        configuration.isWhitePageBackground = false
+        configuration.isRemoveEmptySpaceBetweenRows = true
+        configuration.isRemoveEmptySpaceBetweenColumns = true
+
+        excelExporter.setConfiguration(configuration)
+        excelExporter.exportReport()
+
+        return outputStream.toByteArray()
+    }
+
+    fun exportReportBC011TongThu(siteId: UUID?, fromDate: LocalDate?, toDate: LocalDate?): ByteArray {
+        val fromDateTime = fromDate?.atStartOfDay()
+        val toDateTime = toDate?.plusDays(1)?.atStartOfDay()?.minusSeconds(1)
+
+        val lstDataReport = paymentRepository.getDataBC011TongThu(siteId, fromDate, toDate)
+        val siteName = paymentRepository.getSiteName(siteId)
+
+        val reportStream = this::class.java.getResourceAsStream("/jasper-templates/payment/BC01.1.TONG_THU.jrxml")
+            ?: throw RuntimeException("Không tìm thấy file BC01.1.TONG_THU.jrxml")
+        val jasperReport = JasperCompileManager.compileReport(reportStream)
+
+        val dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
+        val fromDateStr = fromDate?.format(dateFormatter) ?: ""
+        val toDateStr = toDate?.format(dateFormatter) ?: ""
+
+        val params = hashMapOf<String, Any>(
+            "siteName" to siteName,
+            "fromDate" to fromDateStr,
+            "toDate" to toDateStr,
+        )
+
+        val dataSource = JRBeanCollectionDataSource(lstDataReport)
+
+        val jasperPrint = JasperFillManager.fillReport(
+            jasperReport,
+            params,
+            dataSource
+        )
+
+        val outputStream = ByteArrayOutputStream()
+
+        // Thay đổi từ JRPdfExporter sang JRXlsxExporter
+        val excelExporter = JRXlsxExporter()
+        excelExporter.setExporterInput(SimpleExporterInput(jasperPrint))
+        excelExporter.setExporterOutput(SimpleOutputStreamExporterOutput(outputStream))
+
+        // Cấu hình Excel
+        val configuration = SimpleXlsxReportConfiguration()
+        configuration.isOnePagePerSheet = false // Tất cả dữ liệu trong 1 sheet
+        configuration.isDetectCellType = true // Tự động detect kiểu dữ liệu (số, text)
+        configuration.isCollapseRowSpan = false
+        configuration.isIgnoreGraphics = false
+        configuration.isIgnorePageMargins = true
+        configuration.isWhitePageBackground = false
+        configuration.isRemoveEmptySpaceBetweenRows = true
+        configuration.isRemoveEmptySpaceBetweenColumns = true
+
+        excelExporter.setConfiguration(configuration)
+        excelExporter.exportReport()
+
+        return outputStream.toByteArray()
+    }
+
+    fun exportBC012ChiTietPhieuThu(siteId: UUID?, fromDate: LocalDate?, toDate: LocalDate?): ByteArray {
+        val fromDateTime = fromDate?.atStartOfDay()
+        val toDateTime = toDate?.plusDays(1)?.atStartOfDay()?.minusSeconds(1)
+
+        val lstDataReport = paymentRepository.getDataBC012ChiTietPhieuThu(siteId, fromDate, toDate)
+        val siteName = paymentRepository.getSiteName(siteId)
+
+        val reportStream = this::class.java.getResourceAsStream("/jasper-templates/payment/BC01.1.TONG_THU.jrxml")
+            ?: throw RuntimeException("Không tìm thấy file BC01.1.TONG_THU.jrxml")
+        val jasperReport = JasperCompileManager.compileReport(reportStream)
+
+        val dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
+        val fromDateStr = fromDate?.format(dateFormatter) ?: ""
+        val toDateStr = toDate?.format(dateFormatter) ?: ""
+
+        val params = hashMapOf<String, Any>(
+            "siteName" to siteName,
+            "fromDate" to fromDateStr,
+            "toDate" to toDateStr,
+        )
+
+        val dataSource = JRBeanCollectionDataSource(lstDataReport)
+
+        val jasperPrint = JasperFillManager.fillReport(
+            jasperReport,
+            params,
+            dataSource
+        )
+
+        val outputStream = ByteArrayOutputStream()
+
+        // Thay đổi từ JRPdfExporter sang JRXlsxExporter
+        val excelExporter = JRXlsxExporter()
+        excelExporter.setExporterInput(SimpleExporterInput(jasperPrint))
+        excelExporter.setExporterOutput(SimpleOutputStreamExporterOutput(outputStream))
+
+        // Cấu hình Excel
+        val configuration = SimpleXlsxReportConfiguration()
+        configuration.isOnePagePerSheet = false // Tất cả dữ liệu trong 1 sheet
+        configuration.isDetectCellType = true // Tự động detect kiểu dữ liệu (số, text)
+        configuration.isCollapseRowSpan = false
+        configuration.isIgnoreGraphics = false
+        configuration.isIgnorePageMargins = true
+        configuration.isWhitePageBackground = false
+        configuration.isRemoveEmptySpaceBetweenRows = true
+        configuration.isRemoveEmptySpaceBetweenColumns = true
+
+        excelExporter.setConfiguration(configuration)
+        excelExporter.exportReport()
+
+        return outputStream.toByteArray()
+    }
+
+    fun exportReportBC013TongChi(siteId: UUID?, fromDate: LocalDate?, toDate: LocalDate?): ByteArray {
+        val fromDateTime = fromDate?.atStartOfDay()
+        val toDateTime = toDate?.plusDays(1)?.atStartOfDay()?.minusSeconds(1)
+
+        val lstDataReport = paymentRepository.getDataBC013TongChi(siteId, fromDateTime, toDateTime)
+        val siteName = paymentRepository.getSiteName(siteId)
+
+        val reportStream = this::class.java.getResourceAsStream("/jasper-templates/payment/BC01.3.TONG_CHI.jrxml")
+            ?: throw RuntimeException("Không tìm thấy file BC01.3.TONG_CHI.jrxml")
+        val jasperReport = JasperCompileManager.compileReport(reportStream)
+
+        val dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
+        val fromDateStr = fromDate?.format(dateFormatter) ?: ""
+        val toDateStr = toDate?.format(dateFormatter) ?: ""
+
+        val params = hashMapOf<String, Any>(
+            "siteName" to siteName,
+            "fromDate" to fromDateStr,
+            "toDate" to toDateStr,
+        )
+
+        val dataSource = JRBeanCollectionDataSource(lstDataReport)
+
+        val jasperPrint = JasperFillManager.fillReport(
+            jasperReport,
+            params,
+            dataSource
+        )
+
+        val outputStream = ByteArrayOutputStream()
+
+        // Ghi file Excel với JRXlsxExporter
+        val excelExporter = JRXlsxExporter()
+        excelExporter.setExporterInput(SimpleExporterInput(jasperPrint))
+        excelExporter.setExporterOutput(SimpleOutputStreamExporterOutput(outputStream))
+
+        // Cấu hình Excel
+        val configuration = SimpleXlsxReportConfiguration()
+        configuration.isOnePagePerSheet = false // Tất cả dữ liệu trong 1 sheet
+        configuration.isDetectCellType = true // Tự động detect kiểu dữ liệu (số, text)
+        configuration.isCollapseRowSpan = false
+        configuration.isIgnoreGraphics = false
+        configuration.isIgnorePageMargins = true
+        configuration.isWhitePageBackground = false
+        configuration.isRemoveEmptySpaceBetweenRows = true
+        configuration.isRemoveEmptySpaceBetweenColumns = true
+
+        excelExporter.setConfiguration(configuration)
+        excelExporter.exportReport()
+
+        return outputStream.toByteArray()
     }
 
     fun formatCurrency(amount: BigDecimal?): String {

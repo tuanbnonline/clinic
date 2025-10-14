@@ -11,6 +11,7 @@ class ServiceInsuranceEntity(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     var id: UUID? = null,
+    var siteId: UUID? = null,
     var patientId: UUID? = null,
     var registerId: UUID? = null,
     var registerCode: String? = null,

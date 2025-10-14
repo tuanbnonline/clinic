@@ -102,3 +102,67 @@ interface FeeReturnPrintRes {
     var siteFax: String?
     var createdBy: String?
 }
+
+interface BC01TongHopThuChiRes {
+    var siteId: UUID?
+    var date: String?
+    var totalRevenue: BigDecimal?
+    var totalExpense: BigDecimal?
+}
+
+interface BC011TongThuRes {
+    var siteId: UUID?
+    var feeDate: String?
+
+    var feePaymentTotal: BigDecimal?
+    var feeDiscount: BigDecimal?
+    var feePayment: BigDecimal?
+    var cashAmount: BigDecimal?
+    var transferAmount: BigDecimal?
+    var posAmount: BigDecimal?
+    var insuranceAmount: BigDecimal?
+}
+
+interface BC012ChiTietPhieuThuRes {
+    var siteId: UUID?
+    var date: String?
+    var registerNum: String?
+    var feeNumber: String?
+    var billNumber: String?
+    var customerName: String?
+    var paymentType: String?
+    var totalPayment: BigDecimal?
+    var discountAmount: BigDecimal?
+    var returnAmount: BigDecimal?
+    var feePayment: BigDecimal?
+    var insuranceAmount: BigDecimal?
+    var discountReason: String?
+    var otherDeptAmount: BigDecimal?
+    var insuranceCompany: String?
+    var bank: String?
+    var tax: BigDecimal?
+    var note: String?
+    var employeeCreate: String?
+    var cashier: String?
+}
+
+interface BC013TongChiRes {
+    var siteId: UUID?
+    var createDate: String?
+    var amount: BigDecimal?
+    var expenseAmount: BigDecimal?
+    var returnAmount: BigDecimal?
+}
+
+interface BC014ChiTietPhieuChiRes {
+    var siteId: UUID?
+    var date: String?
+    var createDate: String?
+    var code: String?
+    var employeeCode: String?
+    var customerName: String?
+    var deptCode: String?
+    var recipientAddress: String?
+    var description: String?
+    var amount: BigDecimal?
+}

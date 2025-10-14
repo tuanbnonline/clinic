@@ -95,7 +95,7 @@ class FeeService(
 //                    feePaymentTime = LocalDateTime.now()
                     feePaymentDept = request.feeModel?.feePaymentDept
                     feePaymentEmp = requestUtils.getUserId()?.let { jpaUtils.getEmployeeByUserId(it)?.id }
-                    feePaymentTotal = request.feeModel?.moneyPay
+                    feePaymentTotal = request.feeModel?.totalPayment
                     feePaymentVAT = null
                     feePayment = request.feeModel?.moneyPay //đợi có logic VAT, bảo hiểm, bảo lãnh thì tính thêm
                     feePaymentMethodId = request.feeModel?.paymentMethodId
@@ -122,7 +122,7 @@ class FeeService(
                     feeDiscountId = request.feeModel?.discountId
                     feeDiscount = (request.feeModel?.discount ?: BigDecimal.ZERO)
                     isInsurance = request.feeModel?.isInsurance ?: false
-                    feeInsPayment = request.feeModel?.feeInsPayment
+                    feeInsPayment = request.feeModel?.feeInsPayment ?: BigDecimal.ZERO
                     feeVnInsPay = null
                     feeCash = if (
                         request.feeModel?.patientPaymentAmount != null &&
@@ -814,6 +814,5 @@ class FeeService(
         val formatter = NumberFormat.getCurrencyInstance(Locale("vi", "VN"))
         return formatter.format(amount)
     }
-
 
 }

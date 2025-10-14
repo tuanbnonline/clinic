@@ -5,6 +5,8 @@ import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import vn.vietlife.reportservice.form.entity.PrintReportEntity
 import vn.vietlife.reportservice.payment.dto.*
+import java.time.LocalDate
+import java.time.LocalDateTime
 import java.util.*
 
 @Repository
@@ -185,5 +187,191 @@ WHERE fr.id = :#{#feeReturnId}
     """, nativeQuery = true
     )
     fun getDataPrintFeeReturn(feeReturnId: UUID?): FeeReturnPrintRes
+
+    @Query(
+        """
+    SELECT siteId,
+       date,
+       SUM(totalRevenue) AS totalRevenue,
+       SUM(totalExpense) AS totalExpense
+FROM (
+         -- Tổng thu từ bảng fee
+         SELECT site_id                            AS siteId,
+                TO_CHAR(DATE(fee_time), 'DD/MM/YYYY')                     AS date,
+                SUM(fee_ins_payment + fee_payment) AS totalRevenue,
+                0                                  AS totalExpense
+         FROM hms.fee
+         WHERE fee_time BETWEEN :#{#fromDate} AND :#{#toDate}
+         GROUP BY site_id, DATE(fee_time)
+
+         UNION ALL
+
+         -- Tổng thu từ bảng fee_cash_other
+         SELECT site_id    AS siteId,
+                TO_CHAR(DATE(date), 'DD/MM/YYYY') AS date,
+                SUM(total) AS totalRevenue,
+                0          AS totalExpense
+         FROM hms.fee_cash_other
+         WHERE date BETWEEN :#{#fromDate} AND :#{#toDate}
+         GROUP BY site_id, DATE(date)
+
+         UNION ALL
+
+         -- Tổng chi từ bảng fee_return
+         SELECT fr.site_id            AS siteId,
+                TO_CHAR(DATE(fee_return_time), 'DD/MM/YYYY') AS date,
+                0                     AS totalRevenue,
+                SUM(fr.fee_return)    AS totalExpense
+         FROM hms.fee_return fr
+                  LEFT JOIN system.sys_category sc ON fr.type_return = sc.id
+         WHERE fee_return_time BETWEEN :#{#fromDate} AND :#{#toDate}
+         GROUP BY fr.site_id, DATE(fee_return_time)
+
+         UNION ALL
+
+         -- Tổng chi từ bảng fee_expense
+         SELECT site_id    AS siteId,
+                TO_CHAR(DATE(date), 'DD/MM/YYYY') AS date,
+                0          AS totalRevenue,
+                SUM(total) AS totalExpense
+         FROM hms.fee_expense
+         WHERE date BETWEEN :#{#fromDate} AND :#{#toDate}
+         GROUP BY site_id, DATE(date)
+     ) t
+WHERE siteId = :#{#siteId}
+GROUP BY siteId, date
+ORDER BY TO_DATE(date, 'DD/MM/YYYY')
+    """,
+        nativeQuery = true
+    )
+    fun getDataBC01TongHopThuChi(
+        siteId: UUID?,
+        fromDate: LocalDateTime?,
+        toDate: LocalDateTime?
+    ): List<BC01TongHopThuChiRes>
+
+    @Query(
+        """
+    SELECT
+    f.site_id AS siteId,
+    TO_CHAR(f.fee_date, 'DD/MM/YYYY') AS feeDate,
+    SUM(f.fee_payment_total) AS feePaymentTotal,
+    SUM(f.fee_discount) AS feeDiscount,
+    SUM(f.fee_payment) AS feePayment,
+    (SELECT SUM(f1.fee_payment)
+     FROM hms.fee f1
+     LEFT JOIN system.sys_category sc1 ON f1.fee_payment_method_id = sc1.id
+     WHERE sc1.code = '01'
+       AND f1.site_id = f.site_id
+       AND f1.fee_date = f.fee_date) AS cashAmount,
+    (SELECT SUM(f2.fee_payment)
+     FROM hms.fee f2
+     LEFT JOIN system.sys_category sc2 ON f2.fee_payment_method_id = sc2.id
+     WHERE sc2.code = '02'
+       AND f2.site_id = f.site_id
+       AND f2.fee_date = f.fee_date) AS transferAmount,
+    0 AS posAmount,
+    SUM(f.fee_ins_payment) AS insuranceAmount
+FROM hms.fee f
+WHERE f.site_id = :#{#siteId}
+  AND f.fee_date BETWEEN :#{#fromDate} AND :#{#toDate}
+GROUP BY f.site_id, f.fee_date
+ORDER BY f.fee_date;
+    """,
+        nativeQuery = true
+    )
+    fun getDataBC011TongThu(
+        siteId: UUID?,
+        fromDate: LocalDate?,
+        toDate: LocalDate?
+    ): List<BC011TongThuRes>
+
+    @Query(
+        """
+    SELECT
+    f.site_id AS siteId,
+    TO_CHAR(f.fee_date, 'DD/MM/YYYY') AS feeDate,
+    SUM(f.fee_payment_total) AS feePaymentTotal,
+    SUM(f.fee_discount) AS feeDiscount,
+    SUM(f.fee_payment) AS feePayment,
+    (SELECT SUM(f1.fee_payment)
+     FROM hms.fee f1
+     LEFT JOIN system.sys_category sc1 ON f1.fee_payment_method_id = sc1.id
+     WHERE sc1.code = '01'
+       AND f1.site_id = f.site_id
+       AND f1.fee_date = f.fee_date) AS cashAmount,
+    (SELECT SUM(f2.fee_payment)
+     FROM hms.fee f2
+     LEFT JOIN system.sys_category sc2 ON f2.fee_payment_method_id = sc2.id
+     WHERE sc2.code = '02'
+       AND f2.site_id = f.site_id
+       AND f2.fee_date = f.fee_date) AS transferAmount,
+    0 AS posAmount,
+    SUM(f.fee_ins_payment) AS insuranceAmount
+FROM hms.fee f
+WHERE f.site_id = :#{#siteId}
+  AND f.fee_date BETWEEN :#{#fromDate} AND :#{#toDate}
+GROUP BY f.site_id, f.fee_date
+ORDER BY f.fee_date;
+    """,
+        nativeQuery = true
+    )
+    fun getDataBC012ChiTietPhieuThu(
+        siteId: UUID?,
+        fromDate: LocalDate?,
+        toDate: LocalDate?
+    ): List<BC012ChiTietPhieuThuRes>
+
+    @Query(
+        """
+    SELECT siteId,
+       createDate,
+       SUM(returnAmount)                 AS returnAmount,
+       SUM(expenseAmount)                AS expenseAmount,
+       SUM(returnAmount + expenseAmount) AS amount
+FROM (
+         -- Tổng chi từ bảng fee_return
+         SELECT fr.site_id                                   AS siteId,
+                TO_CHAR(DATE(fee_return_time), 'DD/MM/YYYY') AS createDate,
+                SUM(fr.fee_return)                           AS returnAmount,
+                0                                            AS expenseAmount
+         FROM hms.fee_return fr
+                  LEFT JOIN system.sys_category sc ON fr.type_return = sc.id
+         WHERE fee_return_time BETWEEN :#{#fromDate} AND :#{#toDate}
+         GROUP BY fr.site_id, DATE (fee_return_time)
+
+         UNION ALL
+
+         -- Tổng chi từ bảng fee_expense
+         SELECT site_id AS siteId,
+             TO_CHAR(DATE(date), 'DD/MM/YYYY') AS createDate,
+             0 AS returnAmount,
+             SUM(total) AS expenseAmount
+         FROM hms.fee_expense
+         WHERE date BETWEEN :#{#fromDate} AND :#{#toDate}
+         GROUP BY site_id, DATE (date)) t
+WHERE siteId = :#{#siteId}
+GROUP BY siteId, createDate
+ORDER BY TO_DATE(createDate, 'DD/MM/YYYY')
+    """,
+        nativeQuery = true
+    )
+    fun getDataBC013TongChi(
+        siteId: UUID?,
+        fromDate: LocalDateTime?,
+        toDate: LocalDateTime?
+    ): List<BC013TongChiRes>
+
+    @Query(
+        """
+    SELECT name
+from system.sys_site
+where id = :siteId
+    """,
+        nativeQuery = true
+    )
+    fun getSiteName(
+        siteId: UUID?
+    ): String
 
 }

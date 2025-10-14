@@ -7,14 +7,7 @@ import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import vn.vietlife.paymentservice.business.payment.dto.request.RegisterCompletePaymentSearchModel
 import vn.vietlife.paymentservice.business.payment.dto.request.TransactionHistorySearchModel
-import vn.vietlife.paymentservice.business.payment.dto.response.FeeDetailExportResInterface
-import vn.vietlife.paymentservice.business.payment.dto.response.FeeResponse
-import vn.vietlife.paymentservice.business.payment.dto.response.FeeResponseSearchDataModel
-import vn.vietlife.paymentservice.business.payment.dto.response.PaymentDetailHistoriesProject
-import vn.vietlife.paymentservice.business.payment.dto.response.PaymentGeneralExportDataInterface
-import vn.vietlife.paymentservice.business.payment.dto.response.RegisterCompletePaymentSearchDataModel
-import vn.vietlife.paymentservice.business.payment.dto.response.RegisterResponse
-import vn.vietlife.paymentservice.business.payment.dto.response.RegisterServiceResponse
+import vn.vietlife.paymentservice.business.payment.dto.response.*
 import vn.vietlife.paymentservice.business.payment.entity.Fee
 import vn.vietlife.utils.constant.FeeStatus
 import java.util.*
@@ -471,7 +464,11 @@ WHERE scc.id = :serviceComboCustomerId
   AND CURRENT_TIMESTAMP < scc.expire_time
     """, nativeQuery = true
     )
-    fun getServiceComBoCustomer(serviceComboCustomerId: UUID, paymentStatus: FeeStatus?, pageable: Pageable): Page<RegisterServiceResponse>
+    fun getServiceComBoCustomer(
+        serviceComboCustomerId: UUID,
+        paymentStatus: FeeStatus?,
+        pageable: Pageable
+    ): Page<RegisterServiceResponse>
 //    @Query(
 //        """
 //    SELECT DISTINCT scc.id             AS serviceId,
