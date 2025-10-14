@@ -282,12 +282,16 @@ class RegisterService(
 //        val register = findById(id)
         val register = findByIdWithDocTypeCode(id)
         val patient = patientService.findById(register.getPatientId()!!)
-        val avatar = fileClient.getByObjectIdAndObjectType(patient.id!!, ObjectType.PATIENT).run {
-            if (this.status == HttpStatus.OK.value()) {
-                this.data?.firstOrNull()
-            } else {
-                null
+        val avatar = try {
+            fileClient.getByObjectIdAndObjectType(patient.id!!, ObjectType.PATIENT).run {
+                if (this.status == HttpStatus.OK.value()) {
+                    this.data?.firstOrNull()
+                } else {
+                    null
+                }
             }
+        } catch (e: Exception) {
+            null
         }
         //Khong co nguoi than vi load theo loai
         modelMapper.map(register, rs.registerInfo)
