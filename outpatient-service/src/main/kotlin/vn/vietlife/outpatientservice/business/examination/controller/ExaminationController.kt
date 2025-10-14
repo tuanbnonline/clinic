@@ -15,12 +15,14 @@ import vn.vietlife.outpatientservice.business.examination.dto.request.Examinatio
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamNursingResponse
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamOverviewResponse
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamSurveyDTO
+import vn.vietlife.outpatientservice.business.examination.entity.ExamPrescriptionManualDetailEntity
 import vn.vietlife.outpatientservice.business.examination.entity.ExamProtocolDetail
 import vn.vietlife.outpatientservice.business.examination.entity.ExamProtocolGuideline
 import vn.vietlife.outpatientservice.business.examination.service.ExamConclusionService
 import vn.vietlife.outpatientservice.business.examination.service.ExamConsumableService
 import vn.vietlife.outpatientservice.business.examination.service.ExamNursingService
 import vn.vietlife.outpatientservice.business.examination.service.ExamOverviewService
+import vn.vietlife.outpatientservice.business.examination.service.ExamPrescriptionManualService
 import vn.vietlife.outpatientservice.business.examination.service.ExamProtocolGuidelineService
 import vn.vietlife.outpatientservice.business.examination.service.ExamProtocolService
 import vn.vietlife.outpatientservice.business.examination.service.ExamService
@@ -43,6 +45,7 @@ class ExaminationController(
     private val examService: ExamService,
     private val examOverviewService: ExamOverviewService,
     private val examConclusionService: ExamConclusionService,
+    private val examPrescriptionManualService: ExamPrescriptionManualService,
     private val examConsumableService: ExamConsumableService,
     private val examProtocolService: ExamProtocolService,
     private val examNursingService: ExamNursingService,
@@ -67,7 +70,7 @@ class ExaminationController(
             exam.hasSurvey = examSurvey.hasSurvey
             examService.saveExam(exam)
         }
-        var examSurveyResponse : Map<String, Any?>? = mapOf()
+        var examSurveyResponse: Map<String, Any?>? = mapOf()
 
         if (examSurvey.hasSurvey) {
             if (examSurvey.surveyResponseId == null) {
@@ -158,6 +161,27 @@ class ExaminationController(
         @PathVariable examId: UUID,
         @RequestBody examConclusionRequest: ExamConclusionRequest
     ) = BaseResponse(examConclusionService.saveConclusion(examId, examConclusionRequest))
+
+    @GetMapping("/{examId}/prescription-manual/details")
+    fun getPrescriptionManualDetails(@PathVariable examId: UUID) =
+        BaseResponse(examPrescriptionManualService.findPrescriptionManualDetailByExamId(examId))
+
+    @PostMapping("/{examId}/prescription-manual/details")
+    fun savePrescriptionManualDetail(
+        @PathVariable examId: UUID,
+        @RequestBody examPrescriptionManualDetailEntity: ExamPrescriptionManualDetailEntity
+    ) = BaseResponse(
+        examPrescriptionManualService.savePrescriptionManualDetail(
+            examId,
+            examPrescriptionManualDetailEntity
+        )
+    )
+
+    @DeleteMapping("/{examId}/prescription-manual/details/{examPrescriptionDetailId}")
+    fun deletePrescriptionManualDetail(
+        @PathVariable examId: UUID,
+        @PathVariable examPrescriptionDetailId: UUID
+    ) = BaseResponse(examPrescriptionManualService.deletePrescriptionManualDetail(examPrescriptionDetailId))
 
     @GetMapping("/{examId}/consumables")
     fun getConsumables(@PathVariable examId: UUID, pageable: Pageable) =
