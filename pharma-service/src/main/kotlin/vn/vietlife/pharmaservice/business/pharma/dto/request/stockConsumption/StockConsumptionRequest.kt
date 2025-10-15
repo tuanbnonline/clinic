@@ -34,7 +34,7 @@ data class StockConsumptionRequest(
 }
 
 data class StockConsumptionItemRequest(
-    var id: Long? = null,
+    var id: UUID? = null,
     @field:NotNull
     var pharmaId: UUID? = null,
     var unitId: UUID? = null,

@@ -14,6 +14,7 @@ import vn.vietlife.outpatientservice.business.examination.service.ExamService
 import vn.vietlife.outpatientservice.business.register.constants.ExaminationStatus
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterSearchModel
+import vn.vietlife.outpatientservice.business.register.dto.request.RegisterServiceInformation
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterVitalSignSearch
 import vn.vietlife.outpatientservice.business.register.dto.response.RegisterDetailResponse
 import vn.vietlife.outpatientservice.business.register.dto.response.RegisterProjection
@@ -74,11 +75,22 @@ class RegisterService(
         //Thong tin dang ki dich vu
         //Nếu thanh toán sau: tạo exam trạng thái chờ khám
         //Nếu không thanh toán sau: chưa tạo exam, thu phí xong mới tạo exam
-        if (dto.registerServiceInfo?.serviceId != null) {
-//            if (dto.registerInfo?.noFees == true) {
-            val exam = examService.saveExam(dto, patient, registerEntity, dto.registerServiceInfo!!)
+
+
+        dto.registerServiceInfo?.forEach {
+            //            if (dto.registerInfo?.noFees == true) {
+            val exam = examService.checkServiceAndSaveExam(dto, patient, registerEntity, it)
 //            }
-            registerServiceService.editOrSaveRegisterPrescribedService(dto, patient, registerEntity, exam)
+            val registerOrder = registerServiceService.createRegisterOrder(it, registerEntity, exam)
+            val registerServices = registerServiceService.createRegisterService(
+                it,
+                registerEntity,
+                registerOrder,
+                exam,
+                dto.registerInfo?.noFees ?: false
+            )
+//                registerServiceService.editOrSaveRegisterPrescribedService(dto, patient, registerEntity, exam, it)
+
         }
         //Save register
         saveRegisterPolicy(
@@ -153,10 +165,18 @@ class RegisterService(
         patientInsuranceService.saveFromRegister(dto, registerEntity)
 
         //Sửa exam thì mới được sửa
-        if (checkCanUpdateRegisterService(registerEntity) && dto.registerServiceInfo?.serviceId != null) {
-            val exam = examService.saveExam(dto, patient, registerEntity, dto.registerServiceInfo!!)
-            val registerService =
-                registerServiceService.editOrSaveRegisterPrescribedService(dto, patient, registerEntity, exam)
+        if (checkCanUpdateRegisterService(registerEntity)) {
+            dto.registerServiceInfo?.forEach {
+                val exam = examService.checkServiceAndSaveExam(dto, patient, registerEntity, it)
+                val registerOrder = registerServiceService.updateRegisterOrder(it, registerEntity, exam)
+                registerServiceService.updateRegisterService(
+                    it,
+                    registerEntity,
+                    registerOrder,
+                    exam,
+                    dto.registerInfo?.noFees ?: false
+                )
+            }
         }
 
         //Luu chuong trinh khuyen mai, voucher,the,...
@@ -262,16 +282,21 @@ class RegisterService(
 //        val register = findById(id)
         val register = findByIdWithDocTypeCode(id)
         val patient = patientService.findById(register.getPatientId()!!)
-        val avatar = fileClient.getByObjectIdAndObjectType(patient.id!!, ObjectType.PATIENT).run {
-            if (this.status == HttpStatus.OK.value()) {
-                this.data?.firstOrNull()
-            } else {
-                null
+        val avatar = try {
+            fileClient.getByObjectIdAndObjectType(patient.id!!, ObjectType.PATIENT).run {
+                if (this.status == HttpStatus.OK.value()) {
+                    this.data?.firstOrNull()
+                } else {
+                    null
+                }
             }
+        } catch (e: Exception) {
+            null
         }
         //Khong co nguoi than vi load theo loai
         modelMapper.map(register, rs.registerInfo)
-        val registerService = registerServiceService.findFirstByRegisterIdOrderByCreatedTime(id)
+//        val registerService = registerServiceService.findFirstByRegisterIdOrderByCreatedTime(id)
+        val registerServices = registerServiceService.findByRegisterIdOrderByCreatedTime(id)
 
         val insuranceInfo = patientInsuranceService.getByRegisterId(id)
         rs.registerInfo.isInsurance = register.getIsInsurance()
@@ -284,12 +309,17 @@ class RegisterService(
             this.fromRegister(register)
         }
         modelMapper.map(patient, rs.additionalInfo)
-        if (registerService != null) {
-            modelMapper.map(registerService, rs.registerServiceInfo)
-            rs.registerServiceInfo.apply {
-                priceTypeId = registerService.typePriceId
-            }
-        }
+        rs.registerServiceInfo = registerServices?.map {
+            val e = modelMapper.map(it, RegisterServiceInformation::class.java)
+            e.priceTypeId = it.getTypePriceId()
+            e
+        } ?: emptyList()
+//        if (registerService != null) {
+//            modelMapper.map(registerService, rs.registerServiceInfo)
+////            rs.registerServiceInfo.apply {
+////                priceTypeId = registerService.typePriceId
+////            }
+//        }
 
         registerPolicyService.getAllByRegisterId(id).forEach {
             when {

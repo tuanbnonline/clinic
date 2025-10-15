@@ -30,10 +30,11 @@ class StockWastageService(
     outPatientClient: OutpatientClient,
     override val modelMapper: ModelMapper,
     override val i18n: I18n,
-    private val jpaUtils: JpaUtils,
-    private val requestUtils: RequestUtils,
+    jpaUtils: JpaUtils,
+    requestUtils: RequestUtils,
     private val storageStockQuantityService: StorageStockQuantityService,
     private val stockTransactionLogService: PharmaTransactionLogService,
+    stockDocumentDetailService: StockDocumentDetailService,
 ) : StockDocumentService(
     i18n = i18n,
     modelMapper = modelMapper,
@@ -41,7 +42,9 @@ class StockWastageService(
     outpatientClient = outPatientClient,
     requestUtils = requestUtils,
     jpaUtils = jpaUtils,
-) {
+    stockDocumentDetailService = stockDocumentDetailService,
+
+    ) {
     private final val stockDocPurposeCode = StockDocPurpose.XTH
 
     fun createStockWastage(request: StockWastageRequest): StockDocument {

@@ -1,10 +1,6 @@
 package vn.vietlife.pharmaservice.business.pharma.entity
 
-import jakarta.persistence.Entity
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
+import jakarta.persistence.*
 import vn.vietlife.utils.audit.BaseEntity
 import java.util.*
 
@@ -17,4 +13,5 @@ class StorageStockBooking(
     var storageId: UUID? = null,
     var pharmaId: UUID? = null,
     var bookingValue: Double? = null,
+    var batchNumber: String? = null,
 ) : BaseEntity()

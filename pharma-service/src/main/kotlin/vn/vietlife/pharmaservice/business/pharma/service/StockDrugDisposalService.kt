@@ -26,6 +26,7 @@ import vn.vietlife.utils.jpa.JpaUtils
 import vn.vietlife.utils.number.mulMC
 import java.math.BigDecimal
 import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 import java.util.*
 import kotlin.random.Random
 import kotlin.random.nextUInt
@@ -43,6 +44,7 @@ class StockDrugDisposalService(
     private val stockDocumentDetailRepository: StockDocumentDetailRepository,
     private val stockCouncilService: StockCouncilService,
     private val storageStockQuantityService: StorageStockQuantityService,
+    stockDocumentDetailService: StockDocumentDetailService,
     requestUtils: RequestUtils,
     jpaUtils: JpaUtils,
 ) : StockDocumentService(
@@ -52,12 +54,13 @@ class StockDrugDisposalService(
     stockDocumentRepository = stockDocumentRepository,
     requestUtils = requestUtils,
     jpaUtils = jpaUtils,
+    stockDocumentDetailService = stockDocumentDetailService
 ) {
     private final val stockDocPurposeCode = StockDocPurpose.XH
 
     fun searchStockDrugDisposal(
         search: SearchStockDrugDisposalRequest,
-        pageable: Pageable
+        pageable: Pageable,
     ): Page<StockDocumentProjection> {
         val purposeId = getPurposeIdByCode(stockDocPurposeCode)
         return stockDocumentRepository.searchStockDrugDisposal(search.apply {
@@ -130,7 +133,14 @@ class StockDrugDisposalService(
     }
 
     private fun generateCode(): String {
-        return "DISPOSAL_CODE_" + Random.nextUInt()
+        val now = LocalDate.now()
+        val dateCode = now.format(DateTimeFormatter.ofPattern("yyMMdd"))
+        val fixCode = "XH"
+        val siteCode = requestUtils.getSiteCode()
+        val seq: String = "${jpaUtils.getCurrentSeqByTableName("stock_disposal_document")}".padStart(3, '0')
+        return "${fixCode}.${siteCode}.${dateCode}.${seq}".also {
+            jpaUtils.increaseSeqByTableName("stock_disposal_document")
+        }
     }
 
     private fun generateNum(): String {
@@ -139,7 +149,7 @@ class StockDrugDisposalService(
 
     private fun saveAllStockDrugDisposalItems(
         psdId: UUID,
-        request: StockDrugDisposalRequest
+        request: StockDrugDisposalRequest,
     ): List<StockDocumentDetail> {
         return request.items.map {
             val detail = modelMapper.map(it, StockDocumentDetail::class.java).apply {
@@ -152,9 +162,9 @@ class StockDrugDisposalService(
             if (request.status != StockDocumentStatus.DRAFT) {
                 storageStockBookingService.minusStockQuantity(
                     DistributedBatchPharma(
-                        storageId = request.storageOutId,
-                        pharmaId = it.pharmaId,
-                        batchNumber = it.batchNumber,
+                        storageId = request.storageOutId!!,
+                        pharmaId = it.pharmaId!!,
+                        batchNumber = it.batchNumber!!,
                         quantity = it.quantity,
                     )
                 )

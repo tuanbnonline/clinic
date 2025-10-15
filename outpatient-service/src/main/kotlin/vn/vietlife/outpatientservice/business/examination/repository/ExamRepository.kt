@@ -4,6 +4,7 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
+import vn.vietlife.core.constant.ServiceType
 import vn.vietlife.outpatientservice.business.examination.constants.ExamIcdType
 import vn.vietlife.outpatientservice.business.examination.dto.request.ExaminationSearch
 import vn.vietlife.outpatientservice.business.examination.dto.request.NursingCareSearch
@@ -113,7 +114,7 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID> {
         examinationSearch: ExaminationSearch,
         examinationCode: String,
         feeStatus: Int,
-        pageable: Pageable
+        pageable: Pageable,
     ): Page<IOutpatientVisit>
 
     @Query(
@@ -207,7 +208,7 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID> {
     fun findNursingExams(
         searchModel: NursingCareSearch,
         examIdcType: ExamIcdType,
-        pageable: Pageable
+        pageable: Pageable,
     ): Page<NursingCareProjection>
 
     @Query(
@@ -221,5 +222,18 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID> {
     """, nativeQuery = true
     )
     fun findAllByPatientIdAndRegisterId(patientId: UUID, registerId: UUID): List<ExamEntity>
+
+    @Query(
+        """
+        select exists(
+            select s.name,serviceType.name,serviceType.code
+            from system.sys_service s
+                     left join system.sys_service_group sg on s.service_group_id = sg.id and sg.is_deleted = false
+                     left join system.sys_category serviceType on serviceType.id = sg.type_id and serviceType.is_deleted = false
+            where s.id = :serviceId and serviceType.code = :serviceTypeCode
+        )
+    """, nativeQuery = true
+    )
+    fun isMedicalExamService(serviceId: UUID?, serviceTypeCode: String = ServiceType.KB.code): Boolean
 
 }

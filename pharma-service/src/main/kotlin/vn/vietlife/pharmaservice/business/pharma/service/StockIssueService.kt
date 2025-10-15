@@ -40,6 +40,7 @@ class StockIssueService(
     modelMapper: ModelMapper,
     outpatientClient: OutpatientClient,
     private val stockQuantityService: StorageStockQuantityService,
+    stockDocumentDetailService: StockDocumentDetailService,
     requestUtils: RequestUtils,
     jpaUtils: JpaUtils,
 ) : StockDocumentService(
@@ -49,7 +50,9 @@ class StockIssueService(
     stockDocumentRepository = stockDocumentRepository,
     requestUtils = requestUtils,
     jpaUtils = jpaUtils,
-) {
+    stockDocumentDetailService = stockDocumentDetailService,
+
+    ) {
     fun searchStockIssue(search: SearchStockIssueRequest, pageable: Pageable): Page<StockDocumentProjection> {
         val purposeIds =
             if (search.purposeId == null) {

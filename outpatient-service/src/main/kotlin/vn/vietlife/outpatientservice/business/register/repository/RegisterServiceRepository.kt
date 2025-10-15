@@ -104,6 +104,25 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
 
     @Query(
         """
+        select *, priceType.name as priceTypeName,
+            service.name as serviceName,
+            dept.name as deptServiceName,
+            serviceType.name as serviceTypeName,
+            service.unit_name as unitName,
+            serviceGroup.name as serviceGroupName
+        from hms.register_service rs
+        left join system.sys_category priceType on rs.type_price_id = priceType.id and priceType.is_deleted = false
+        left join system.sys_category serviceType on serviceType.id = rs.service_type_id and serviceType.is_deleted = false
+        left join system.sys_service_group serviceGroup on serviceGroup.id = rs.service_group_id and serviceGroup.is_deleted = false
+        left join system.sys_service service on service.id = rs.service_id and service.is_deleted = false
+        left join system.sys_department dept on rs.dept_service = dept.id and dept.is_deleted = false
+        where rs.register_id = :registerId
+    """, nativeQuery = true
+    )
+    fun findByRegisterIdOrderByCreatedAtDesc(registerId: UUID): List<RegisterServiceProjection>?
+
+    @Query(
+        """
         select sd.name                                         as deptName,
                ssd.dept_id                                     as deptId,
                sum(case when hrs.status = :pendingExecutionStatus 
@@ -467,4 +486,7 @@ where rs.is_active = true
     """
     )
     fun calculateRegisterPrice(registerId: UUID): BigDecimal
+
+
+    fun findByServiceIdAndRegisterId(serviceId: UUID, registerId: UUID): RegisterServiceEntity?
 }

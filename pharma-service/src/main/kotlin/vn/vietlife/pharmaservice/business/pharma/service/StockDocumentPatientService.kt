@@ -58,6 +58,12 @@ class StockDocumentPatientService(
         }
     }
 
+    fun deleteAllByIds(ids: Collection<UUID>) {
+        ids.forEach {
+            delete(it)
+        }
+    }
+
     fun getStockDocumentPatientsByPsdId(psdId: UUID): List<StockPresDetailItemProjection> {
         return stockDocumentPatientRepository.getStockDocumentPatientsByPsdId(psdId)
     }

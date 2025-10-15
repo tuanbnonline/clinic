@@ -20,4 +20,10 @@ interface StorageStockBookingRepository : JpaRepository<StorageStockBooking, UUI
     fun getBookingByPharmaIdAndStorageId(pharmaId: UUID, storageId: UUID): StorageStockBooking?
     fun deleteByStorageIdAndPharmaId(storageId: UUID, pharmaId: UUID): Int?
 
+
+    fun findFirstByPharmaIdAndStorageIdAndBatchNumber(
+        pharmaId: UUID,
+        storageId: UUID,
+        batchNumber: String,
+    ): StorageStockBooking?
 }

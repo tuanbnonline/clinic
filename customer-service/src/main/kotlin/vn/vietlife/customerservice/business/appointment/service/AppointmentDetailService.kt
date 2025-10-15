@@ -4,6 +4,7 @@ import org.modelmapper.ModelMapper
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.customerservice.business.appointment.dto.request.AppointmentRequestDetailDTO
+import vn.vietlife.customerservice.business.appointment.dto.response.projection.AppointmentDetailProjection
 import vn.vietlife.customerservice.business.appointment.entity.AppointmentDetail
 import vn.vietlife.customerservice.business.appointment.exception.AppointmentDetailNotFoundException
 import vn.vietlife.customerservice.business.appointment.repository.AppointmentDetailRepository
@@ -27,8 +28,8 @@ class AppointmentDetailService(
 
     }
 
-    fun getAllByAppointmentId(appointmentId: UUID): List<AppointmentDetail> {
-        return appointmentDetailRepository.findByAppointmentIdAndIsActiveAndIsDeleted(appointmentId)
+    fun getAllByAppointmentId(appointmentId: UUID): List<AppointmentDetailProjection> {
+        return appointmentDetailRepository.getAllByAppointmentId(appointmentId)
     }
 
     fun getById(id: UUID): AppointmentDetail {

@@ -2,12 +2,13 @@ package vn.vietlife.pharmaservice.business.pharma.dto.response.projection
 
 import java.math.BigDecimal
 import java.time.LocalDate
+import java.util.*
 
 interface StockConsumptionItemProjection {
-    fun getId(): Long?
-    fun getPharmaId(): Long?
+    fun getId(): UUID?
+    fun getPharmaId(): UUID?
     fun getPharmaCode(): String?
-    fun getUnitId(): Long?
+    fun getUnitId(): UUID?
     fun getUnitName(): String?
     fun getQuantity(): Double?
     fun getBatchNumber(): String?
@@ -17,6 +18,7 @@ interface StockConsumptionItemProjection {
     fun getPriceCost(): Double?
     fun getTotalCostValue(): BigDecimal?
 
-    fun getDocReceiptId(): Long?
+    fun getDocReceiptId(): UUID?
+    fun getDocRefId(): UUID?
 
 }

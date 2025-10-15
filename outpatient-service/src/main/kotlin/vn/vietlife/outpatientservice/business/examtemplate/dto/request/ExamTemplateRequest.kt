@@ -13,7 +13,7 @@ data class ExamTemplateRequest(
     var owner: UUID? = null,
     var isPublic: Boolean? = true,
     var note: String? = null,
-
+    var protocolId: UUID? = null,
     var general: ExamTemplateGeneralRequest = ExamTemplateGeneralRequest(),
     var specialized: ExamTemplateSpecializedRequest = ExamTemplateSpecializedRequest(),
 )
@@ -44,10 +44,6 @@ data class ExamTemplateGeneralRequest(
     }
 }
 
-data class ExamTemplateSpecializedRequest(
-    var id: UUID? = null,
-)
-
 data class ExamIcdTemplateRequest(
     var id: UUID? = null,
     var icdId: UUID? = null,
@@ -66,3 +62,16 @@ data class ExamIcdTemplateRequest(
         )
     }
 }
+
+
+data class ExamTemplateSpecializedRequest(
+    var items: MutableList<ExamTemplateSpecializedItemRequest> = mutableListOf(),
+
+    )
+
+data class ExamTemplateSpecializedItemRequest(
+    var id: UUID? = null,
+    var protocolConfigId: UUID? = null,
+    var data: Boolean? = null,
+    var textNote: String? = null,
+)

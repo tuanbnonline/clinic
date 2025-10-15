@@ -13,6 +13,7 @@ class ExamTemplate(
     var code: String? = null,
     var name: String? = null,
     var serviceId: UUID? = null,
+    var protocolId: UUID? = null,
     var owner: UUID? = null,
     var isPublic: Boolean? = true,
     var note: String? = null,
