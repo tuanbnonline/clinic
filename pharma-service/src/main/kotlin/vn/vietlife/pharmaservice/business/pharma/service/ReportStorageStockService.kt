@@ -3,7 +3,7 @@ package vn.vietlife.pharmaservice.business.pharma.service
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
-import vn.vietlife.ExcelUtils
+import vn.vietlife.exporter.ExcelExporter
 import vn.vietlife.pharmaservice.business.pharma.dto.request.reportStorageStock.SearchReportStorageStock
 import vn.vietlife.pharmaservice.business.pharma.dto.response.reportStorageStock.ReportStorageStockDetailProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.reportStorageStock.ReportStorageStockSummaryProjection
@@ -27,7 +27,7 @@ class ReportStorageStockService(
         val map = mutableMapOf<String, Any?>(
             "data" to result
         )
-        return ExcelUtils.exportExcel(
+        return ExcelExporter.exportExcel(
             "reportStorageStockSummary.xlsx",
             map,
         )
@@ -46,7 +46,7 @@ class ReportStorageStockService(
         val map = mutableMapOf<String, Any?>(
             "data" to result
         )
-        return ExcelUtils.exportExcel(
+        return ExcelExporter.exportExcel(
             "reportStorageStockDetail.xlsx",
             map,
         )

@@ -25,6 +25,7 @@ data class StockPresDetailResponse(
 )
 
 interface StockPresDetailItemProjection {
+    fun getId(): UUID?
     fun getPharmaId(): UUID?
     fun getPharmaName(): String?
     fun getStorageOutId(): UUID?

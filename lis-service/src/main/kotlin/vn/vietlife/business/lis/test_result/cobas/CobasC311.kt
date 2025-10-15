@@ -12,7 +12,7 @@ import java.util.concurrent.ConcurrentHashMap
 
 class CobasC311(
     val processTestResult: (LabTestResult) -> Unit,
-    val processInquiry: (String) -> LabTestInquiry
+    val processInquiry: (UUID, String) -> LabTestInquiry
 ) {
     private val testResultParser = CobasC311TestResultParser()
     private val inquiryParser = CobasC311InquiryParser()
@@ -89,11 +89,11 @@ class CobasC311(
             processTestResult(labTestResult)
             return ACK
         }
-        
+
         if (result.sampleId == null)
             throw IllegalArgumentException("barcode không hợp lệ (sampleId null)")
-        val labTestInquiry = processInquiry(result.sampleId)
-        
+        val labTestInquiry = processInquiry(labAnalyzerId, result.sampleId)
+
         // Tạo response message cho inquiry
         return createInquiryResponse(result, labTestInquiry)
     }

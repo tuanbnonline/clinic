@@ -2,6 +2,7 @@ package vn.vietlife.outpatientservice.business.register.dto.request
 
 import jakarta.validation.Valid
 import jakarta.validation.constraints.Email
+import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.NotNull
 import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.RegisterEntityProjection
@@ -29,7 +30,7 @@ data class RegisterRequest(
     @field:Valid
     var registerInfo: RegisterInformation? = null,
     @field:Valid
-    var registerServiceInfo: RegisterServiceInformation? = null,
+    var registerServiceInfo: List<RegisterServiceInformation>? = null,
     @field:Valid
     var registerPoliciesInfo: RegisterPoliciesInformation? = null,
 
@@ -42,16 +43,23 @@ data class AdministrativeInformation(
     var code: String? = null,
     var avatar: MultipartFile? = null,
     var avatarAttachment: IAttachmentResponse? = null,
+    @field:NotBlank
     var fullName: String? = null,
+    @field:NotNull
     var dateOfBirth: LocalDate? = null,
     var monthOld: Int? = null,
     var yearOfBirth: Int? = null,
+    @field:NotNull
     var gender: UUID? = null,
     @field:TelecomCodeConstraint
+    @field:NotNull
     var phoneNumber: String? = null,
     //Địa chỉ số nhà
+    @field:NotNull
     var address: String? = null,
+    @field:NotNull
     var addressId: UUID? = null,
+    @field:NotNull
     var fullAddress: String? = null,
     @field:Email
     var email: String? = null,
@@ -137,12 +145,25 @@ data class RegisterInformation(
 
 data class RegisterServiceInformation(
     var id: UUID? = null,
+    @field:NotNull
     var serviceId: UUID? = null,
+    var serviceName: String? = null,
+    @field:NotNull
+    var serviceGroupId: UUID? = null,
+    var serviceGroupName: String? = null,
+    var serviceTypeId: UUID? = null,
+    var serviceTypeName: String? = null,
     var deptService: UUID? = null,
+    var deptServiceName: String? = null,
     var priceTypeId: UUID? = null,
+    var priceTypeName: String? = null,
     var price: BigDecimal? = null,
+    var quantity: Double? = null,
+    //Id gia trong bang gia
+    var priceId: UUID? = null,
     var unit: UUID? = null,
     var isCombo: Boolean? = null,
+    var comboId: UUID? = null,
 )
 
 data class RegisterPoliciesInformation(

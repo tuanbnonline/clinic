@@ -23,6 +23,7 @@ import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.feign.OutpatientClient
 import vn.vietlife.utils.jpa.JpaUtils
 import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 import java.util.*
 import kotlin.random.Random
 import kotlin.random.nextUInt
@@ -33,6 +34,8 @@ class StockTransferService(
     stockDocumentRepository: StockDocumentRepository,
     private val stockDocumentDetailRepository: StockDocumentDetailRepository,
     private val storageStockBookingService: StorageStockBookingService,
+    stockDocumentDetailService: StockDocumentDetailService,
+
     i18n: I18n,
     modelMapper: ModelMapper,
     outpatientClient: OutpatientClient,
@@ -45,6 +48,8 @@ class StockTransferService(
     stockDocumentRepository = stockDocumentRepository,
     requestUtils = requestUtils,
     jpaUtils = jpaUtils,
+    stockDocumentDetailService = stockDocumentDetailService,
+
 ) {
     private final val stockDocPurposeCode = StockDocPurpose.XNB
 
@@ -100,7 +105,14 @@ class StockTransferService(
     }
 
     private fun generateCode(): String {
-        return "STOCK_TRANSFER_CODE_" + Random.nextUInt()
+        val now = LocalDate.now()
+        val dateCode = now.format(DateTimeFormatter.ofPattern("yyMMdd"))
+        val fixCode = "DC"
+        val siteCode = requestUtils.getSiteCode()
+        val seq: String = "${jpaUtils.getCurrentSeqByTableName("stock_transfer_document")}".padStart(3, '0')
+        return "${fixCode}.${siteCode}.${dateCode}.${seq}".also {
+            jpaUtils.increaseSeqByTableName("stock_transfer_document")
+        }
     }
 
     private fun generateNum(): String {

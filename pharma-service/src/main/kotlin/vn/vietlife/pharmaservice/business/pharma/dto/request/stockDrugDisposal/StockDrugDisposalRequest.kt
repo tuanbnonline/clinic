@@ -49,5 +49,5 @@ data class StockDrugDetailItemRequest(
     var expireDate: LocalDateTime? = null,
 
     var priceCost: Double? = null,
-    var reason: Long? = null,
+    var reason: UUID? = null,
 )

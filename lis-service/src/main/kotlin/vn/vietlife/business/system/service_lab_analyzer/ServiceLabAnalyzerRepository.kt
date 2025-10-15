@@ -1,7 +1,5 @@
 package vn.vietlife.business.system.service_lab_analyzer
 
-import org.springframework.data.domain.Page
-import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
@@ -32,12 +30,13 @@ interface ServiceLabAnalyzerRepository : JpaRepository<LisServiceLabAnalyzer, UU
         """
                 SELECT sla.parameterId AS parameterId  ,sla.labTestCode AS labTestCode
                 FROM LisServiceLabAnalyzer sla 
-                WHERE sla.labAnalyzerId = :labAnalyzerId AND CONCAT(sla.serviceId,sla.parameterId)  IN (:parameterIds)
+                WHERE sla.labAnalyzerId = :labAnalyzerId 
+                AND FUNCTION('concat', sla.serviceId, '', sla.parameterId) IN (:serviceId_parameterIdList)
     """
     )
-    fun findAllByParameterIdInAndLabAnalyzerId(
-        serviceId_parameterIdList: List<String>,
-        labAnalyzerId: UUID
+    fun findAllByLabAnalyzerIdAndConcatServiceIdAndParameterIdIn(
+        labAnalyzerId: UUID,
+        serviceId_parameterIdList: List<String>
     ): List<ServiceId_ParameterId_LabTestCode>
 
     fun findAllByLabAnalyzerIdAndServiceId(

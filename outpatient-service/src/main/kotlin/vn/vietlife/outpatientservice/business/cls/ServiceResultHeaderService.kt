@@ -14,6 +14,7 @@ import java.util.*
 @Service
 class ServiceResultHeaderService(
     private val seqGenerateTableService: SeqGenerateTableService,
+    private val serviceResultHeaderJdbcTemplate: ServiceResultHeaderJdbcTemplate,
     private val serviceResultHeaderRepository: ServiceResultHeaderRepository
 ) {
     fun findFirstByRegisterOrderNumber(registerOrderNumber: String): ServiceResultHeader {
@@ -62,15 +63,6 @@ class ServiceResultHeaderService(
         }
     }
 
-    fun findBySid(sid: String): ServiceResultHeader {
-        return serviceResultHeaderRepository.findBySid(sid).orElseThrow {
-            NotFoundException(
-                "serviceResultHeader.notFound",
-                "serviceResultHeader by SID notFound",
-            )
-        }
-    }
-
     fun findServiceResultHeaderStatus(): Map<String, String> {
         return ClsServiceResultHeaderStatus.entries.associate { it.name to it.value }
     }
@@ -100,5 +92,9 @@ class ServiceResultHeaderService(
             ClsServiceResultHeaderStatus.COMPLETE,
             ClsServiceResultHeaderStatus.CANCEL
         ).associate { it.name to it.value }
+    }
+
+    fun findAllResultHeaderIdByBarcode(barcode: String): List<UUID> {
+        return serviceResultHeaderJdbcTemplate.findAllResultHeaderIdByBarcode(barcode);
     }
 }

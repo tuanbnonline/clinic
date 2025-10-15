@@ -1,25 +1,21 @@
 package vn.vietlife.outpatientservice.business.register.entity
 
-import jakarta.persistence.Column
-import jakarta.persistence.Entity
-import jakarta.persistence.EnumType
-import jakarta.persistence.Enumerated
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
+import jakarta.persistence.*
 import org.hibernate.annotations.Type
 import vn.vietlife.core.config.enum.PostgreSQLEnumType
 import vn.vietlife.utils.audit.BaseEntity
+import vn.vietlife.utils.audit.HasSiteIdEntity
+import vn.vietlife.utils.audit.HasSiteIdEntityListener
 import java.util.*
 
 @Entity
 @Table(name = "register_order")
+@EntityListeners(HasSiteIdEntityListener::class)
 class RegisterOrderEntity(
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     var id: UUID? = null,
-    var siteId: UUID? = null,
+    override var siteId: UUID? = null,
     var regNum: String? = null,
     var patientId: UUID? = null,
     var registerId: UUID? = null,
@@ -43,7 +39,7 @@ class RegisterOrderEntity(
 
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,
-) : BaseEntity() {
+) : BaseEntity(), HasSiteIdEntity {
     enum class RegisterOrderStatus {
         CREATED,
         PENDING,

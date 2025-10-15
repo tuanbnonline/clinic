@@ -35,6 +35,7 @@ class FeeExpenseService(
             val codeRender = hmsFeeGenerateSeqService.generateCodeByTableName(siteCode, tableName)
             val hmsFeeExpense = HmsFeeExpense().apply {
                 id = null
+                siteId = requestUtils.getSiteId()
                 code = codeRender
                 modelMapper.map(dto, this)
             }

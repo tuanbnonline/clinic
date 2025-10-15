@@ -1,16 +1,10 @@
 package vn.vietlife.shared
 
-import vn.vietlife.business.lis.test_result.Gender
-import vn.vietlife.business.lis.test_result.Gender.FEMALE
-import vn.vietlife.business.lis.test_result.Gender.INTERSEX
-import vn.vietlife.business.lis.test_result.Gender.MALE
-import vn.vietlife.business.lis.test_result.Gender.OTHER
-import vn.vietlife.business.lis.test_result.Gender.UNKNOWN
-
 //Các kiểu dữ liệu kết quả xét nghiệm
 enum class TypeData(val displayName: String) {
     NUMERIC("Số"), //Định lượng
     TEXT("Ký tự"),//Định tính
+//    ALPHANUMERIC("Ký tự và số"),//Định tính
 
 //    YES_NO("Có/Không"),
 //    N("Âm tính/Dương tính"),

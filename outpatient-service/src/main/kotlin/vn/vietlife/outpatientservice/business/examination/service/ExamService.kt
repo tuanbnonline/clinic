@@ -42,7 +42,7 @@ class ExamService(
     private val examProtocolRepository: ExamProtocolRepository,
     private val requestUtils: RequestUtils,
     private val registerRepository: RegisterRepository,
-    private val jpaUtils: JpaUtils
+    private val jpaUtils: JpaUtils,
 ) {
     val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
@@ -89,7 +89,7 @@ class ExamService(
         registerRequest: RegisterRequest,
         patient: PatientEntity,
         register: RegisterEntity,
-        registerServiceInfo: RegisterServiceInformation
+        registerServiceInfo: RegisterServiceInformation,
     ): ExamEntity {
         val countExam = examRepository.countByRegisterId(register.id!!)
 
@@ -109,6 +109,29 @@ class ExamService(
                 examStatus = ExaminationStatus.NEW
             }
         return examRepository.save(examEntity)
+    }
+
+    fun checkServiceAndSaveExam(
+        registerRequest: RegisterRequest,
+        patient: PatientEntity,
+        register: RegisterEntity,
+        registerServiceInfo: RegisterServiceInformation,
+    ): ExamEntity? {
+        //Neu dich vu co loai la kham benh thi tao exam
+        if (!isMedicalExamService(registerServiceInfo.serviceId)) {
+            return null
+        }
+
+        return saveExam(
+            registerRequest,
+            patient,
+            register,
+            registerServiceInfo
+        )
+    }
+
+    private fun isMedicalExamService(serviceId: UUID?): Boolean {
+        return examRepository.isMedicalExamService(serviceId)
     }
 
     fun saveExam(exam: ExamEntity) = examRepository.save(exam)

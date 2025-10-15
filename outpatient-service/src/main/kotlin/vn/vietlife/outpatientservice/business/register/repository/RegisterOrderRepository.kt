@@ -106,6 +106,16 @@ interface RegisterOrderRepository : JpaRepository<RegisterOrderEntity, UUID> {
         registerId: UUID,
         examId: UUID,
         status: String = RegisterOrderEntity.RegisterOrderStatus.CANCELED.name,
-        serviceTypeCode: String = FixedCategoryGroupCode.SERVICE_TYPE_GROUP_CODE.code
+        serviceTypeCode: String = FixedCategoryGroupCode.SERVICE_TYPE_GROUP_CODE.code,
     ): List<RegisterOrderTestProjection>
+
+    fun findByRegisterIdAndServiceGroupId(registerId: UUID, serviceGroupId: UUID): MutableList<RegisterOrderEntity>
+    fun findFirstByRegisterIdAndServiceGroupIdAndIsOutServiceAndIsDeleted(
+        registerId: UUID,
+        serviceGroupId: UUID,
+        isOutService: Boolean,
+        isDeleted: Boolean = false,
+    ): RegisterOrderEntity?
+
+    fun getAllByRegisterIdAndIsDeleted(registerId: UUID, isDeleted: Boolean = false): MutableList<RegisterOrderEntity>
 }

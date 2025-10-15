@@ -5,6 +5,7 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import org.springframework.web.bind.annotation.RequestParam
 import vn.vietlife.adminservice.business.category.dto.request.SearchServicePriceDetailRequestDTO
 import vn.vietlife.adminservice.business.category.dto.request.ServicePriceDetailRequestDTO
 import vn.vietlife.adminservice.business.category.dto.request.ServicePriceDetailRequestV2
@@ -101,10 +102,10 @@ class ServicePriceDetailService(
         )?.price
     }
 
-    fun getServicePriceDetail(serviceId: UUID, priceTypeId: UUID): ServicePriceDetail? {
-        return repository.findFirstByServiceIdAndTypePriceIdAndSiteId(
+    fun getServicePriceDetail(registerServiceId: UUID, serviceId: UUID): ServicePriceDetail? {
+        return repository.findByRegisterServiceIdAndServiceId(
+            registerServiceId,
             serviceId,
-            priceTypeId,
             requestUtils.getSiteId()!!
         )
     }

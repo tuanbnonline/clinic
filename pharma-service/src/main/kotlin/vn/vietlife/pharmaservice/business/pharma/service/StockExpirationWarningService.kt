@@ -3,7 +3,7 @@ package vn.vietlife.pharmaservice.business.pharma.service
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
-import vn.vietlife.ExcelUtils
+import vn.vietlife.exporter.ExcelExporter
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockExpirationWarning.SearchStockExpirationWarning
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockExpirationWarningProjection
 import vn.vietlife.pharmaservice.business.pharma.repository.StorageStockQuantityRepository
@@ -24,7 +24,7 @@ class StockExpirationWarningService(
         val map = mutableMapOf<String, Any?>(
             "data" to result
         )
-        return ExcelUtils.exportExcel(
+        return ExcelExporter.exportExcel(
             "stockExpirationWarning.xlsx",
             map,
         )

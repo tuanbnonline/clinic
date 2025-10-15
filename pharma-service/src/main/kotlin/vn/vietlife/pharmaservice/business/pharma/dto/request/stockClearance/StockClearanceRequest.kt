@@ -54,5 +54,5 @@ data class StockClearanceItemRequest(
     var priceSell: Double? = null,
     var totalPayment: BigDecimal? = null,
 
-    var reason: Long? = null,
+    var reason: UUID? = null,
 )
