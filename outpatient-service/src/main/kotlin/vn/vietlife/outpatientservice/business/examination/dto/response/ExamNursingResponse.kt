@@ -17,6 +17,7 @@ data class ExamNursingResponse(
 )
 
 data class ExamNursingDetailResponse(
+    var createdNursingAt: LocalDateTime? = null,
     var date: LocalDateTime? = null,
     var nursingId: UUID? = null,
     var note: String? = null,
@@ -33,8 +34,7 @@ data class ExamNursingPrescriptionResponse(
     var unitId: UUID? = null,
     var hasFee: Boolean? = false,
     var quantity: Int? = 0,
-    var batchNumber: Long? = null,
-    var batchName: String? = null,
+    var batchNumber: String? = null,
     var expireDate: LocalDate? = null,
     var priceType: UUID? = null,
     var price: Double? = null,
@@ -42,17 +42,17 @@ data class ExamNursingPrescriptionResponse(
 )
 
 interface ExamNursingPrescriptionProjection {
-    fun getPharmaType(): UUID?
-    fun getPharmaId(): UUID?
-    fun getPharmaName(): String?
-    fun getPharmaCode(): String?
-    fun getStorageId(): String?
-    fun getUnitId(): UUID?
-    fun getHasFee(): Boolean?
-    fun getQuantity(): Int?
-    fun getBatchNumber(): Long?
-    fun getExpireDate(): LocalDate?
-    fun getPriceType(): UUID?
-    fun getPrice(): Double?
-    fun getTotal(): Double?
+    val pharmaType: UUID?
+    val pharmaId: UUID?
+    val pharmaName: String?
+    val pharmaCode: String?
+    val storageId: String?
+    val unitId: UUID?
+    val hasFee: Boolean?
+    val quantity: Int?
+    val batchNumber: String?
+    val expireDate: LocalDate?
+    val priceType: UUID?
+    val price: Double?
+    val total: Double?
 }
