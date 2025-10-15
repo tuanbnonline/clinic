@@ -54,5 +54,4 @@ class StockReportController(
     fun getStockTransferExcel(@PathVariable stockDocumentId: UUID): ResponseEntity<ByteArray> {
         return stockReportService.exportStockTransferExcel(stockDocumentId).toXlsResponse("PhieuDieuChuyen")
     }
-
 }

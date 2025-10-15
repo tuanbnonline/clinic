@@ -4,20 +4,17 @@ import jakarta.validation.ConstraintViolation
 import jakarta.validation.Valid
 import jakarta.validation.Validation
 import jakarta.validation.Validator
-import org.apache.commons.beanutils.converters.BigDecimalConverter
-import org.apache.commons.beanutils.converters.BooleanConverter
 import org.apache.poi.hssf.usermodel.HSSFWorkbook
 import org.apache.poi.openxml4j.exceptions.InvalidFormatException
 import org.apache.poi.xssf.usermodel.XSSFWorkbook
-import org.jxls.reader.*
+import org.jxls.reader.ReaderBuilder
+import org.jxls.reader.ReaderConfig
+import org.jxls.reader.XLSReadMessage
+import org.jxls.reader.XLSReadStatus
 import org.springframework.core.io.ClassPathResource
 import org.springframework.core.io.Resource
 import org.springframework.web.multipart.MultipartFile
 import org.xml.sax.SAXException
-import vn.vietlife.importer.converters.InstantConverter
-import vn.vietlife.importer.converters.LocalDateConverter
-import vn.vietlife.importer.converters.LocalDateTimeConverter
-import vn.vietlife.importer.converters.YearConverter
 import vn.vietlife.importer.function_interface.ImportExcelFuncForEntity
 import vn.vietlife.importer.function_interface.ImportExcelFuncForListEntity
 import vn.vietlife.importer.function_interface.SetScalarValueForEntity
@@ -25,17 +22,12 @@ import vn.vietlife.importer.function_interface.SetScalarValueForListEntity
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.io.InputStream
-import java.math.BigDecimal
-import java.time.Instant
-import java.time.LocalDate
-import java.time.LocalDateTime
-import java.time.Year
 import java.util.*
 
 class ExcelImporter(
-    private val validator: Validator = Validation.buildDefaultValidatorFactory().validator,
 ) {
     companion object {
+        private val validator: Validator = Validation.buildDefaultValidatorFactory().validator
 
 
         //Doc file excel tra ve ReadImportResponse
@@ -72,7 +64,6 @@ class ExcelImporter(
 //            }
 //        }
             val result: ReadImportResponse<List<T>> = func.importExcelFunc(file)
-            result.model
             setFunc.setScalarValueForListEntity(result, enumType)
             val dataErrors: List<Set<ConstraintViolation<T>>> = validateDataForListEntity(result.model)
             var errors: List<ErrorImportResponse> =
@@ -84,7 +75,7 @@ class ExcelImporter(
             file.inputStream.use { inputStream ->
                 ByteArrayOutputStream().use { output ->
                     if (readOk) {
-                        setFunc.applyValueForListEntity(result.model, enumType)
+                        setFunc.applyValueForListEntity(result.model!!, enumType)
                         return ExcelImportResponse(
                             true,
                             result,
@@ -184,16 +175,16 @@ class ExcelImporter(
             ReaderConfig.getInstance().isSkipErrors = true
             val mainReader = ReaderBuilder.buildFromXML(inputXml)
 
-            mainReader.convertUtilsBeanProvider.convertUtilsBean.register(DateConverter(), Date::class.java)
-            mainReader.convertUtilsBeanProvider.convertUtilsBean.register(InstantConverter(), Instant::class.java)
-            mainReader.convertUtilsBeanProvider.convertUtilsBean.register(LocalDateConverter(), LocalDate::class.java)
-            mainReader.convertUtilsBeanProvider.convertUtilsBean.register(
-                LocalDateTimeConverter(),
-                LocalDateTime::class.java
-            )
-            mainReader.convertUtilsBeanProvider.convertUtilsBean.register(BooleanConverter(), Boolean::class.java)
-            mainReader.convertUtilsBeanProvider.convertUtilsBean.register(BigDecimalConverter(), BigDecimal::class.java)
-            mainReader.convertUtilsBeanProvider.convertUtilsBean.register(YearConverter(), Year::class.java)
+//            mainReader.convertUtilsBeanProvider.convertUtilsBean.register(DateConverter(), Date::class.java)
+//            mainReader.convertUtilsBeanProvider.convertUtilsBean.register(InstantConverter(), Instant::class.java)
+//            mainReader.convertUtilsBeanProvider.convertUtilsBean.register(LocalDateConverter(), LocalDate::class.java)
+//            mainReader.convertUtilsBeanProvider.convertUtilsBean.register(
+//                LocalDateTimeConverter(),
+//                LocalDateTime::class.java
+//            )
+//            mainReader.convertUtilsBeanProvider.convertUtilsBean.register(BooleanConverter(), Boolean::class.java)
+//            mainReader.convertUtilsBeanProvider.convertUtilsBean.register(BigDecimalConverter(), BigDecimal::class.java)
+//            mainReader.convertUtilsBeanProvider.convertUtilsBean.register(YearConverter(), Year::class.java)
 
             return mainReader.read(inputXls, model)
         }

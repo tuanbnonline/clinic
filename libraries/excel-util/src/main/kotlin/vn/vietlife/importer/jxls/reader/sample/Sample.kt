@@ -83,7 +83,12 @@ class Sample : SetScalarValueForEntity<Any>, SetScalarValueForListEntity<Any> {
         )
     }
 
-    override fun setScalarValueForEntity(result: ReadImportResponse<Any>?, enumType: Enum<*>?) {
+
+    override fun setScalarValueForEntity(result: ReadImportResponse<Any>, enumType: Enum<*>?) {
+        TODO("Not yet implemented")
+    }
+
+    override fun setScalarValueForListEntity(result: ReadImportResponse<List<Any>>, enumType: Enum<*>?) {
         TODO("Not yet implemented")
     }
 

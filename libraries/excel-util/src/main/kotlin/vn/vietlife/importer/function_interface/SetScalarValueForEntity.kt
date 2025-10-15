@@ -1,9 +1,9 @@
-package vn.vietlife.importer.function_interface;
+package vn.vietlife.importer.function_interface
 
-import org.springframework.lang.Nullable;
-import vn.vietlife.importer.jxls.reader.ReadImportResponse;
+import org.apache.poi.ss.formula.functions.T
+import vn.vietlife.importer.jxls.reader.ReadImportResponse
 
-public interface SetScalarValueForEntity<T> {
+fun interface SetScalarValueForEntity<T> {
+    fun setScalarValueForEntity(result: ReadImportResponse<T>, enumType: Enum<*>?)
 
-    void setScalarValueForEntity(ReadImportResponse<T> result, @Nullable Enum enumType);
 }
