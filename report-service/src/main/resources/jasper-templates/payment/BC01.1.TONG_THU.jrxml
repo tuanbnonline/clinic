@@ -1,5 +1,5 @@
 <!-- Created with Jaspersoft Studio version 7.0.3.final using JasperReports Library version 7.0.3-41034ca841d452f3305ba55b9042260aaa1ab5dd  -->
-<jasperReport name="bc011-tong_thu" language="java" columnCount="1" pageWidth="842" pageHeight="2147483647"
+<jasperReport name="bc01.1-tong_thu" language="java" columnCount="1" pageWidth="842" pageHeight="2147483647"
               orientation="Landscape" whenNoDataType="AllSectionsNoDetail" columnWidth="802" leftMargin="20"
               rightMargin="20" topMargin="20" bottomMargin="20" uuid="93550541-e25a-4ea9-931e-e1a733e7f97d">
     <property name="com.jaspersoft.studio.unit." value="pixel"/>

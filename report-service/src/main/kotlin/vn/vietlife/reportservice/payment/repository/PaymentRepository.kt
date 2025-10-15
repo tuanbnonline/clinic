@@ -288,38 +288,43 @@ ORDER BY f.fee_date;
 
     @Query(
         """
-    SELECT
-    f.site_id AS siteId,
-    TO_CHAR(f.fee_date, 'DD/MM/YYYY') AS feeDate,
-    SUM(f.fee_payment_total) AS feePaymentTotal,
-    SUM(f.fee_discount) AS feeDiscount,
-    SUM(f.fee_payment) AS feePayment,
-    (SELECT SUM(f1.fee_payment)
-     FROM hms.fee f1
-     LEFT JOIN system.sys_category sc1 ON f1.fee_payment_method_id = sc1.id
-     WHERE sc1.code = '01'
-       AND f1.site_id = f.site_id
-       AND f1.fee_date = f.fee_date) AS cashAmount,
-    (SELECT SUM(f2.fee_payment)
-     FROM hms.fee f2
-     LEFT JOIN system.sys_category sc2 ON f2.fee_payment_method_id = sc2.id
-     WHERE sc2.code = '02'
-       AND f2.site_id = f.site_id
-       AND f2.fee_date = f.fee_date) AS transferAmount,
-    0 AS posAmount,
-    SUM(f.fee_ins_payment) AS insuranceAmount
+    SELECT TO_CHAR(f.fee_date, 'DD/MM/YYYY') AS feeDate,
+       r.code              AS registerCode,
+       f.fee_number        AS feeNumber,
+       p.full_name         AS patientName,
+       sc.name             AS feePaymentMethod,
+       f.fee_payment_total AS feePaymentTotal,
+       f.fee_discount      AS feeDisCount,
+       f.fee_refund        AS feeRefund,
+       f.fee_payment       AS feePayment,
+       f.fee_ins_payment   AS feeInsPayment,
+       discount.name       AS discountReason,
+       sc1.name            AS insuranceCompany,
+       f.fee_paymentvat    AS feePaymentVAT,
+       f.description       AS description,
+       se1.full_name       AS feeEmp,
+       se2.full_name       AS feePaymentEmp
+
 FROM hms.fee f
-WHERE f.site_id = :#{#siteId}
-  AND f.fee_date BETWEEN :#{#fromDate} AND :#{#toDate}
-GROUP BY f.site_id, f.fee_date
-ORDER BY f.fee_date;
+         LEFT JOIN hms.register r ON f.register_id = r.id
+         LEFT JOIN hms.patient p ON f.pid = p.id
+         LEFT JOIN system.sys_category sc ON f.fee_payment_method_id = sc.id
+         LEFT JOIN hms.fee_discount fd ON f.fee_discount_id = fd.id
+         LEFT JOIN system.sys_category discount ON fd.discount_reason = discount.id
+         LEFT JOIN system.sys_employee se1 ON f.fee_emp = se1.id
+         LEFT JOIN system.sys_employee se2 ON f.fee_payment_emp = se2.id
+         LEFT JOIN system.sys_category sc1 ON r.ins_id = sc1.id
+
+WHERE f.site_id = :siteId
+  AND f.fee_time BETWEEN :#{#fromDate} AND :#{#toDate}
+ORDER BY f.fee_time
     """,
         nativeQuery = true
     )
     fun getDataBC012ChiTietPhieuThu(
         siteId: UUID?,
-        fromDate: LocalDate?,
-        toDate: LocalDate?
+        fromDate: LocalDateTime?,
+        toDate: LocalDateTime?
     ): List<BC012ChiTietPhieuThuRes>
 
     @Query(
@@ -361,6 +366,67 @@ ORDER BY TO_DATE(createDate, 'DD/MM/YYYY')
         fromDate: LocalDateTime?,
         toDate: LocalDateTime?
     ): List<BC013TongChiRes>
+
+    @Query(
+        """
+    SELECT siteId,
+       date,
+       createdAt,
+       code,
+       guestOrEmployeeCode,
+       customerName,
+       fullAddress,
+       description,
+       amount
+FROM ( SELECT fr.site_id                                AS siteId,
+       TO_CHAR(fr.fee_return_time, 'DD/MM/YYYY') AS date,
+       TO_CHAR(fr.created_at, 'DD/MM/YYYY')      AS createdAt,
+       fr.return_no                              AS code,
+       p.code                                    AS guestOrEmployeeCode,
+       p.full_name                               AS customerName,
+       sd.code                                   AS departmentCode,
+       p.full_address                            AS fullAddress,
+       sc.name                                   AS description,
+       fr.fee_return                             AS amount
+FROM hms.fee_return fr
+         LEFT JOIN hms.patient p ON fr.patient_id = p.id
+         LEFT JOIN system.sys_employee se ON fr.employee_id = se.id
+         LEFT JOIN system.sys_department sd ON se.department_id = sd.id
+         LEFT JOIN system.sys_category sc ON fr.fee_return_reason = sc.id
+WHERE fr.fee_return_time BETWEEN :#{#fromDate} AND :#{#toDate}
+
+UNION ALL
+
+SELECT fe.site_id                       AS siteId,
+       TO_CHAR(fe.date, 'DD/MM/YYYY')   AS date,
+       TO_CHAR(fe.created_at, 'DD/MM/YYYY')        AS createdAt,
+       fe.code                          AS code,
+       COALESCE(p.code, e.code)         AS guestOrEmployeeCode,
+       fe.received_name                 AS customerName,
+       d.code                           AS departmentCode,
+       COALESCE(p.full_address, d.name) AS fullAddress,
+       fe.note                          AS description,
+       fe.total                         AS amount
+FROM hms.fee_expense fe
+         LEFT JOIN hms.patient p
+                   ON fe.type = 0 AND p.id = fe.received_id
+         LEFT JOIN system.sys_employee e
+                   ON fe.type = 1 AND e.id = fe.received_id
+         LEFT JOIN system.sys_department d
+                   ON fe.type = 1 AND e.department_id = d.id
+WHERE fe.date BETWEEN :#{#fromDate} AND :#{#toDate}
+ ) t
+WHERE siteId = CAST(:#{#siteId} AS uuid)
+
+ORDER BY TO_DATE(createdAt, 'DD/MM/YYYY')
+    """,
+        nativeQuery = true
+    )
+    fun getDataBC014ChiTietPhieuChi(
+        siteId: UUID?,
+        fromDate: LocalDateTime?,
+        toDate: LocalDateTime?
+    ): List<BC014ChiTietPhieuChiRes>
 
     @Query(
         """

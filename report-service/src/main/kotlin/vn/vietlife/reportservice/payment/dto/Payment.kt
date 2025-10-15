@@ -125,25 +125,25 @@ interface BC011TongThuRes {
 
 interface BC012ChiTietPhieuThuRes {
     var siteId: UUID?
-    var date: String?
-    var registerNum: String?
+    var feeDate: String?
+    var registerCode: String?
     var feeNumber: String?
     var billNumber: String?
-    var customerName: String?
-    var paymentType: String?
-    var totalPayment: BigDecimal?
-    var discountAmount: BigDecimal?
-    var returnAmount: BigDecimal?
+    var patientName: String?
+    var feePaymentMethod: String?
+    var feePaymentTotal: BigDecimal?
+    var feeDisCount: BigDecimal?
+    var feeRefund: BigDecimal?
     var feePayment: BigDecimal?
-    var insuranceAmount: BigDecimal?
+    var feeInsPayment: BigDecimal?
     var discountReason: String?
     var otherDeptAmount: BigDecimal?
     var insuranceCompany: String?
     var bank: String?
-    var tax: BigDecimal?
-    var note: String?
-    var employeeCreate: String?
-    var cashier: String?
+    var feePaymentVAT: BigDecimal?
+    var description: String?
+    var feeEmp: String?
+    var feePaymentEmp: String?
 }
 
 interface BC013TongChiRes {
@@ -157,12 +157,12 @@ interface BC013TongChiRes {
 interface BC014ChiTietPhieuChiRes {
     var siteId: UUID?
     var date: String?
-    var createDate: String?
+    var createdAt: String?
     var code: String?
-    var employeeCode: String?
+    var guestOrEmployeeCode: String?
     var customerName: String?
-    var deptCode: String?
-    var recipientAddress: String?
+    var departmentCode: String?
+    var fullAddress: String?
     var description: String?
     var amount: BigDecimal?
 }

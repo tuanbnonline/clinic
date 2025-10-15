@@ -97,7 +97,7 @@ class PaymentController(
         val excelBytes = paymentService.exportBC012ChiTietPhieuThu(siteId, fromDate, toDate)
 
         return ResponseEntity.ok()
-            .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=tongthu.xlsx")
+            .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=chitietphieuthu.xlsx")
             .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
             .body(excelBytes)
     }
@@ -112,6 +112,19 @@ class PaymentController(
 
         return ResponseEntity.ok()
             .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=tongchi.xlsx")
+            .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+            .body(excelBytes)
+    }
+    @GetMapping("bc014-chi-tiet-phieu-chi/{siteId}")
+    fun exportBC014ChiTietPhieuChi(
+        @PathVariable siteId: UUID?,
+        @RequestParam fromDate: LocalDate?,
+        @RequestParam toDate: LocalDate?
+    ): ResponseEntity<ByteArray> {
+        val excelBytes = paymentService.exportReportBC014CHiTietPhieuChi(siteId, fromDate, toDate)
+
+        return ResponseEntity.ok()
+            .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=chitietphieuchi.xlsx")
             .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
             .body(excelBytes)
     }
