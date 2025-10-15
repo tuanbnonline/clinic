@@ -35,28 +35,30 @@ import java.util.*
 class ExcelImporter(
     private val validator: Validator = Validation.buildDefaultValidatorFactory().validator,
 ) {
+    companion object {
 
 
-    @Throws(IOException::class, InvalidFormatException::class, SAXException::class)
-    fun <T> importExcel(
-        excel: InputStream?,
-        template: String,
-        model: Map<String, Any?>?,
-        returnObject: T,
-    ): ReadImportResponse<T> {
-        val resource: Resource = ClassPathResource("xml-import-config/$template")
-        val inXml = resource.inputStream
-        val readStatus: XLSReadStatus = importExcel(inXml, excel, model)
-        return ReadImportResponse(returnObject, readStatus, model)
-    }
+        //Doc file excel tra ve ReadImportResponse
+        @Throws(IOException::class, InvalidFormatException::class, SAXException::class)
+        fun <T> importExcel(
+            excel: InputStream?,
+            template: String,
+            model: Map<String, Any?>?,
+            returnObject: T,
+        ): ReadImportResponse<T> {
+            val resource: Resource = ClassPathResource("xml-import-config/$template")
+            val inXml = resource.inputStream
+            val readStatus: XLSReadStatus = importExcel(inXml, excel, model)
+            return ReadImportResponse(returnObject, readStatus, model)
+        }
 
-    @Throws(IOException::class, InvalidFormatException::class, SAXException::class)
-    fun <T> validateImportFileForListEntity(
-        file: MultipartFile, func: ImportExcelFuncForListEntity<T>,
-        mapHeader: Map<String, HeaderNameCoordinates?>, headerRow: Int, offset: Int, fileName: String?,
-        setFunc: SetScalarValueForListEntity<T>, enumType: Enum<*>?,
-        sheetIdx: Int,
-    ): ExcelImportResponse<List<T>> {
+        @Throws(IOException::class, InvalidFormatException::class, SAXException::class)
+        fun <T> validateImportFileForListEntity(
+            file: MultipartFile, func: ImportExcelFuncForListEntity<T>,
+            mapHeader: Map<String, HeaderNameCoordinates?>, headerRow: Int, offset: Int, fileName: String?,
+            setFunc: SetScalarValueForListEntity<T>, enumType: Enum<*>?,
+            sheetIdx: Int,
+        ): ExcelImportResponse<List<T>> {
 //        val isValidForm = validateFileFormat(file, headerRow, fileName, sheetIdx)
 //        if (!isValidForm) {
 //            val byteArr = file.bytes
@@ -69,87 +71,87 @@ class ExcelImporter(
 //                )
 //            }
 //        }
-        val result: ReadImportResponse<List<T>> = func.importExcelFunc(file)
-        result.model
-        setFunc.setScalarValueForListEntity(result, enumType)
-        val dataErrors: List<Set<ConstraintViolation<T>>> = validateDataForListEntity(result.model)
-        var errors: List<ErrorImportResponse> =
-            (result.readStatus.readMessages as List<XLSReadMessage>)
-                .map { e: XLSReadMessage -> ErrorImportResponse(e.message, e.exception) }
-        errors = errors.filter { e: ErrorImportResponse -> e.message != null }
-        val readOk =
-            errors.isEmpty() && dataErrors.all { obj: Set<ConstraintViolation<T>> -> obj.isEmpty() }
-        file.inputStream.use { inputStream ->
-            ByteArrayOutputStream().use { output ->
-                if (readOk) {
-                    setFunc.applyValueForListEntity(result.model, enumType)
+            val result: ReadImportResponse<List<T>> = func.importExcelFunc(file)
+            result.model
+            setFunc.setScalarValueForListEntity(result, enumType)
+            val dataErrors: List<Set<ConstraintViolation<T>>> = validateDataForListEntity(result.model)
+            var errors: List<ErrorImportResponse> =
+                (result.readStatus.readMessages as List<XLSReadMessage>)
+                    .map { e: XLSReadMessage -> ErrorImportResponse(e.message, e.exception) }
+            errors = errors.filter { e: ErrorImportResponse -> e.message != null }
+            val readOk =
+                errors.isEmpty() && dataErrors.all { obj: Set<ConstraintViolation<T>> -> obj.isEmpty() }
+            file.inputStream.use { inputStream ->
+                ByteArrayOutputStream().use { output ->
+                    if (readOk) {
+                        setFunc.applyValueForListEntity(result.model, enumType)
+                        return ExcelImportResponse(
+                            true,
+                            result,
+                            inputStream.readAllBytes()
+                        )
+                    }
+                    val fileType = Objects.requireNonNull(file.originalFilename)
+                        ?.substring(file.originalFilename!!.lastIndexOf(".") + 1)
+                    val workbook = if (fileType == "xls") HSSFWorkbook(inputStream) else XSSFWorkbook(inputStream)
+                    val sheet = workbook.getSheetAt(sheetIdx)
+                    ErrorImportResponse.setAllCellImportErrorMessage(errors, sheet, mapHeader)
+                    ErrorImportResponse.setAllCellDataErrorMessage(dataErrors, sheet, headerRow, mapHeader, offset)
+                    workbook.write(output)
                     return ExcelImportResponse(
-                        true,
+                        false,
                         result,
-                        inputStream.readAllBytes()
+                        output.toByteArray()
                     )
                 }
-                val fileType = Objects.requireNonNull(file.originalFilename)
-                    ?.substring(file.originalFilename!!.lastIndexOf(".") + 1)
-                val workbook = if (fileType == "xls") HSSFWorkbook(inputStream) else XSSFWorkbook(inputStream)
-                val sheet = workbook.getSheetAt(sheetIdx)
-                ErrorImportResponse.setAllCellImportErrorMessage(errors, sheet, mapHeader)
-                ErrorImportResponse.setAllCellDataErrorMessage(dataErrors, sheet, headerRow, mapHeader, offset)
-                workbook.write(output)
-                return ExcelImportResponse(
-                    false,
-                    result,
-                    output.toByteArray()
-                )
             }
         }
-    }
 
 
-    @Throws(IOException::class, InvalidFormatException::class, SAXException::class)
-    fun <T> validateImportFileForEntity(
-        file: MultipartFile, func: ImportExcelFuncForEntity<T>,
-        mapHeader: Map<String, HeaderNameCoordinates?>, headerRow: Int, offset: Int,
-        setFunc: SetScalarValueForEntity<T>?, enumType: Enum<*>?,
-        sheetIdx: Int,
-    ): ExcelImportResponse<T> {
-        val result: ReadImportResponse<T> = func.importExcelFunc(file)
-        val dataErrors: List<Set<ConstraintViolation<T?>>> =
-            mutableListOf(validateDataForEntity(result.model))
-        var errors: List<ErrorImportResponse> =
-            (result.readStatus.readMessages as List<XLSReadMessage>).map { e: XLSReadMessage ->
-                ErrorImportResponse(
-                    e.message,
-                    e.exception
-                )
-            }
-        errors = errors.filter { e: ErrorImportResponse -> e.message != null }
-        val readOk =
-            errors.isEmpty() == true && dataErrors.all { obj: Set<ConstraintViolation<T?>> -> obj.isEmpty() }
-        file.inputStream.use { inputStream ->
-            ByteArrayOutputStream().use { output ->
-                if (readOk) {
-                    return ExcelImportResponse(
-                        true,
-                        result,
-                        inputStream.readAllBytes()
+        @Throws(IOException::class, InvalidFormatException::class, SAXException::class)
+        fun <T> validateImportFileForEntity(
+            file: MultipartFile, func: ImportExcelFuncForEntity<T>,
+            mapHeader: Map<String, HeaderNameCoordinates?>, headerRow: Int, offset: Int,
+            setFunc: SetScalarValueForEntity<T>?, enumType: Enum<*>?,
+            sheetIdx: Int,
+        ): ExcelImportResponse<T> {
+            val result: ReadImportResponse<T> = func.importExcelFunc(file)
+            val dataErrors: List<Set<ConstraintViolation<T?>>> =
+                mutableListOf(validateDataForEntity(result.model))
+            var errors: List<ErrorImportResponse> =
+                (result.readStatus.readMessages as List<XLSReadMessage>).map { e: XLSReadMessage ->
+                    ErrorImportResponse(
+                        e.message,
+                        e.exception
                     )
                 }
-                val fileType = Objects.requireNonNull(file.originalFilename)
-                    ?.substring(file.originalFilename!!.lastIndexOf(".") + 1)
-                val workbook = if (fileType == "xls") HSSFWorkbook(inputStream) else XSSFWorkbook(inputStream)
-                val sheet = workbook.getSheetAt(sheetIdx)
-                ErrorImportResponse.setAllCellImportErrorMessage(errors, sheet, mapHeader)
-                ErrorImportResponse.setAllCellDataErrorMessage(dataErrors, sheet, headerRow, mapHeader, offset)
-                workbook.write(output)
-                return ExcelImportResponse(
-                    false,
-                    result,
-                    output.toByteArray()
-                )
+            errors = errors.filter { e: ErrorImportResponse -> e.message != null }
+            val readOk =
+                errors.isEmpty() == true && dataErrors.all { obj: Set<ConstraintViolation<T?>> -> obj.isEmpty() }
+            file.inputStream.use { inputStream ->
+                ByteArrayOutputStream().use { output ->
+                    if (readOk) {
+                        return ExcelImportResponse(
+                            true,
+                            result,
+                            inputStream.readAllBytes()
+                        )
+                    }
+                    val fileType = Objects.requireNonNull(file.originalFilename)
+                        ?.substring(file.originalFilename!!.lastIndexOf(".") + 1)
+                    val workbook = if (fileType == "xls") HSSFWorkbook(inputStream) else XSSFWorkbook(inputStream)
+                    val sheet = workbook.getSheetAt(sheetIdx)
+                    ErrorImportResponse.setAllCellImportErrorMessage(errors, sheet, mapHeader)
+                    ErrorImportResponse.setAllCellDataErrorMessage(dataErrors, sheet, headerRow, mapHeader, offset)
+                    workbook.write(output)
+                    return ExcelImportResponse(
+                        false,
+                        result,
+                        output.toByteArray()
+                    )
+                }
             }
         }
-    }
 
 //    @Throws(IOException::class)
 //    private fun validateFileFormat(file: MultipartFile, headerRow: Int, fileName: String?, sheetIdx: Int): Boolean {
@@ -169,30 +171,32 @@ class ExcelImporter(
 //        }
 //    }
 
-    fun <T> validateDataForListEntity(model: List<T>?): List<Set<ConstraintViolation<T>>> {
-        return model?.map { e: T -> validator.validate(e) } ?: emptyList()
+        fun <T> validateDataForListEntity(model: List<T>?): List<Set<ConstraintViolation<T>>> {
+            return model?.map { e: T -> validator.validate(e) } ?: emptyList()
+        }
+
+        fun <T> validateDataForEntity(@Valid model: T): Set<ConstraintViolation<T>> {
+            return validator.validate(model)
+        }
+
+        @Throws(IOException::class, SAXException::class, InvalidFormatException::class)
+        fun importExcel(inputXml: InputStream?, inputXls: InputStream?, model: Map<String, Any?>?): XLSReadStatus {
+            ReaderConfig.getInstance().isSkipErrors = true
+            val mainReader = ReaderBuilder.buildFromXML(inputXml)
+
+            mainReader.convertUtilsBeanProvider.convertUtilsBean.register(DateConverter(), Date::class.java)
+            mainReader.convertUtilsBeanProvider.convertUtilsBean.register(InstantConverter(), Instant::class.java)
+            mainReader.convertUtilsBeanProvider.convertUtilsBean.register(LocalDateConverter(), LocalDate::class.java)
+            mainReader.convertUtilsBeanProvider.convertUtilsBean.register(
+                LocalDateTimeConverter(),
+                LocalDateTime::class.java
+            )
+            mainReader.convertUtilsBeanProvider.convertUtilsBean.register(BooleanConverter(), Boolean::class.java)
+            mainReader.convertUtilsBeanProvider.convertUtilsBean.register(BigDecimalConverter(), BigDecimal::class.java)
+            mainReader.convertUtilsBeanProvider.convertUtilsBean.register(YearConverter(), Year::class.java)
+
+            return mainReader.read(inputXls, model)
+        }
     }
 
-    fun <T> validateDataForEntity(@Valid model: T): Set<ConstraintViolation<T>> {
-        return validator.validate(model)
-    }
-
-    @Throws(IOException::class, SAXException::class, InvalidFormatException::class)
-    fun importExcel(inputXml: InputStream?, inputXls: InputStream?, model: Map<String, Any?>?): XLSReadStatus {
-        ReaderConfig.getInstance().isSkipErrors = true
-        val mainReader = ReaderBuilder.buildFromXML(inputXml)
-
-        mainReader.convertUtilsBeanProvider.convertUtilsBean.register(DateConverter(), Date::class.java)
-        mainReader.convertUtilsBeanProvider.convertUtilsBean.register(InstantConverter(), Instant::class.java)
-        mainReader.convertUtilsBeanProvider.convertUtilsBean.register(LocalDateConverter(), LocalDate::class.java)
-        mainReader.convertUtilsBeanProvider.convertUtilsBean.register(
-            LocalDateTimeConverter(),
-            LocalDateTime::class.java
-        )
-        mainReader.convertUtilsBeanProvider.convertUtilsBean.register(BooleanConverter(), Boolean::class.java)
-        mainReader.convertUtilsBeanProvider.convertUtilsBean.register(BigDecimalConverter(), BigDecimal::class.java)
-        mainReader.convertUtilsBeanProvider.convertUtilsBean.register(YearConverter(), Year::class.java)
-
-        return mainReader.read(inputXls, model)
-    }
 }
