@@ -8,6 +8,7 @@ interface StockConsumptionItemProjection {
     fun getId(): UUID?
     fun getPharmaId(): UUID?
     fun getPharmaCode(): String?
+    fun getPharmaName(): String?
     fun getUnitId(): UUID?
     fun getUnitName(): String?
     fun getQuantity(): Double?

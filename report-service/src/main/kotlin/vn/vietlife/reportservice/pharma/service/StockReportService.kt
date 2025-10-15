@@ -111,9 +111,8 @@ class StockReportService(
         val jrxmlPath = "/jasper-templates/stock-document/stock-consumption-excel.jrxml"
         val params = mutableMapOf<String, Any?>().also {
             rs.general?.toMapParams()?.let(it::putAll)
-            it["NGUOI_LAP"] = "NGUOI LAP"
-            it["MUC_DICH"] = "MUC DIC"
-            it["KHOA_PHONG"] = "KHOA PHONG"
+            it["PURPOSE"] = ""
+            it["DEPARTMENT"] = ""
         }
         val dataSource = JRBeanCollectionDataSource(rs.details)
 
@@ -125,9 +124,6 @@ class StockReportService(
         val jrxmlPath = "/jasper-templates/stock-document/stock-clearance-excel.jrxml"
         val params = mutableMapOf<String, Any?>().also {
             rs.general?.toMapParams()?.let(it::putAll)
-            it["NGUOI_LAP"] = "NGUOI LAP"
-            it["MUC_DICH"] = "MUC DIC"
-            it["KHOA_PHONG"] = "KHOA PHONG"
         }
         val dataSource = JRBeanCollectionDataSource(rs.details)
 
@@ -167,9 +163,8 @@ class StockReportService(
         val jrxmlPath = "/jasper-templates/stock-document/stock-transfer-excel.jrxml"
         val params = mutableMapOf<String, Any?>().also {
             rs.general?.toMapParams()?.let(it::putAll)
-            it["NGUOI_LAP"] = "NGUOI LAP"
-            it["MUC_DICH"] = "MUC DIC"
-            it["KHOA_PHONG"] = "KHOA PHONG"
+            it["PURPOSE"] = ""
+            it["DEPARTMENT"] = ""
         }
         val dataSource = JRBeanCollectionDataSource(rs.details)
 
