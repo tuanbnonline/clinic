@@ -64,4 +64,7 @@ class ServiceController(
 
     @GetMapping("/list-all")
     fun getAllService() = BaseResponse(serviceService.getAllService())
+
+    @GetMapping("/by-group")
+    fun getByGroup(serviceGroupId: UUID) = BaseResponse(serviceService.getByGroup(serviceGroupId))
 }
