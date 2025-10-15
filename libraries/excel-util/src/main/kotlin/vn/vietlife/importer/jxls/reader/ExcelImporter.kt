@@ -33,9 +33,9 @@ import java.time.Year
 import java.util.*
 
 class ExcelImporter(
-    private val validator: Validator = Validation.buildDefaultValidatorFactory().validator,
 ) {
     companion object {
+        private val validator: Validator = Validation.buildDefaultValidatorFactory().validator
 
 
         //Doc file excel tra ve ReadImportResponse
