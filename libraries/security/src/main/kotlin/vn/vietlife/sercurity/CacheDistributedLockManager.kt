@@ -16,7 +16,7 @@ class CacheDistributedLockManager(private val redisson: RedissonClient) {
 
         localLock.lock()
         try {
-            if (distLock.tryLock(2, 6, TimeUnit.SECONDS)) {
+            if (distLock.tryLock(3, 9, TimeUnit.SECONDS)) {
                 try {
                     return block()
                 } finally {

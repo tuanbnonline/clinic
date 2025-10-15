@@ -1,11 +1,17 @@
 package vn.vietlife.sercurity
 
+import com.fasterxml.jackson.core.type.TypeReference
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.github.benmanes.caffeine.cache.Cache
+import org.redisson.api.RTopic
 import org.redisson.api.RedissonClient
 import org.slf4j.LoggerFactory
+import org.springframework.beans.factory.InitializingBean
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Component
+import vn.vietlife.sercurity.dto.UserMenu
 import vn.vietlife.sercurity.dto.VerifyActionParam
+import java.time.Duration
 import java.util.*
 
 
@@ -13,13 +19,32 @@ import java.util.*
 class CacheAsideSecurityService(
     val caffeineCache: Cache<String, Set<String>>,//L1
     val redissonClient: RedissonClient,//L2 Redis
-    val cacheDistributedLockManager: CacheDistributedLockManager,
-    val securityJDBCTemplate: SecurityJDBCTemplate,//DB
-    val objectMapper: ObjectMapper
-) : DataSourceSecurityService {
+    val cacheDistributedLockManager: CacheDistributedLockManager, val securityJDBCTemplate: SecurityJDBCTemplate,//DB
+    val objectMapper: ObjectMapper, @Value("\${security.cacheL2.ttl}") val l2Ttl: Long
+) : DataSourceSecurityService, InitializingBean {
     val logger = LoggerFactory.getLogger(this::class.java)
-    val cacheL1Key = "user:%s%s" //caffeine
-    val cacheL2Key = "user:%s" //Redis
+    val SECURITY_CACHE_TOPIC = "security-cache-invalidate"
+
+    val cacheL1Key = "user:%s%s" //caffeine  user:{userId}{menuId}
+    val cacheL2Key = "user:%s" //Redis user:{userId}
+    override fun afterPropertiesSet() {
+        val topic: RTopic = redissonClient.getTopic(SECURITY_CACHE_TOPIC)
+        topic.addListener(String::class.java) { channel, json ->
+            val userMenus = objectMapper.readValue(
+                json,
+                object : TypeReference<List<UserMenu>>() {})
+            val cacheL1Keys = userMenus.map { cacheL1Key.format(it.userId, it.menuId) }
+            caffeineCache.invalidateAll(cacheL1Keys)
+
+            val cacheL2Keys = userMenus.map { cacheL2Key.format(it.userId) }
+            cacheL2Keys.forEach { cacheL2Key ->
+                val rMap = redissonClient.getMap<UUID, Set<String>>(cacheL2Key)
+                rMap.delete()
+            }
+            logger.info("Invalidated local cache for userIds: $userMenus")
+        }
+    }
+
     override fun verifyByMergeUserMenuAction(param: VerifyActionParam) {
         val dynamicActions = getDynamicAction(param)
         verify(param.staticActions.toSet(), dynamicActions)
@@ -66,34 +91,43 @@ class CacheAsideSecurityService(
             getCacheL2(param)?.let { return@withLock it }
 
             val dynamicActions = securityJDBCTemplate.mergeAllActionByMenuIdAndUserId(
-                param.menuId,
-                param.userId
+                param.menuId, param.userId
             ).map {
                 it.action!!
             }.toSet()
-            if (dynamicActions.isEmpty())
-                return@withLock dynamicActions
+            if (dynamicActions.isEmpty()) return@withLock dynamicActions
 
             caffeineCache.put(cacheL1Key.format(param.userId, param.menuId), dynamicActions)
-            val rMap = redissonClient.getMap<UUID, Set<String>>(cacheL2Key.format(param.userId))
+
+            //Khi bạn gọi rMap.put(field, value) (hoặc fastPut) trên Redisson RMap / RMapCache:
+            //Nếu Redis key (tên map) chưa tồn tại → Redis sẽ tạo key này.
+            //Field và value bạn truyền sẽ được lưu dưới dạng field/value của hash.
+            //Nghĩa là chỉ cần set 1 field, Redis tự động tạo key map nếu chưa có.
+            val l2Key = cacheL2Key.format(param.userId)
+            val rMap = redissonClient.getMap<UUID, Set<String>>(l2Key)
             val success = rMap.fastPut(param.menuId, dynamicActions)
             if (!success) {
-                logger.error("Can't fastPut Redis action menu: ${param.menuId}")
+                logger.error("Can't fastPut Redis action menu: $l2Key")
+            }
+            //Set ttl l2
+            rMap.expireAsync(
+                Duration.ofMinutes(l2Ttl)
+            ).whenComplete { result, ex ->
+                if (ex == null) logger.info("TTL set key $l2Key successfully: $result")
+                else logger.error("Error setting TTL key $l2Key: ${ex.message}")
             }
             return@withLock dynamicActions
         }
     }
 
     fun verify(staticActions: Set<String>, dynamicActions: Set<String>) {
-        if (dynamicActions.isEmpty())
-            throw forbidden
+        if (dynamicActions.isEmpty()) throw forbidden
 
         //Merge action cua cac ROLE
         val actions = staticActions - dynamicActions
 
         val isPermitted = actions.isEmpty()
-        if (!isPermitted)
-            throw forbidden
+        if (!isPermitted) throw forbidden
     }
 
 

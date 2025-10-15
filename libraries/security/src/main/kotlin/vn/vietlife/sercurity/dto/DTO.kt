@@ -1,7 +1,6 @@
 package vn.vietlife.sercurity.dto
 
-import vn.vietlife.sercurity.Action
-import java.util.UUID
+import java.util.*
 
 class VerifyActionParam(
     val userId: UUID,
@@ -25,6 +24,10 @@ class RoleMenuActionProjection(
     var action: String? = null
 )
 
+class UserMenu(
+    val userId: UUID,
+    val menuId: UUID
+)
 
 class UserMenuActionProjection(
     var id: UUID? = null,
