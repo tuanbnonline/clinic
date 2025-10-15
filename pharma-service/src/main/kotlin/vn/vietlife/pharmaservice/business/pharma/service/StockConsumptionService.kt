@@ -79,7 +79,9 @@ class StockConsumptionService(
     }
 
     fun updateStockConsumption(id: UUID, request: StockConsumptionRequest): StockDocument {
-        val stockDocument = request.toStockDocument()
+        val stockDocument = request.toStockDocument().apply {
+            this.id = id
+        }
         super.create(stockDocument)
         saveAllStockConsumptionItems(stockDocument, request)
             .run { stockDocument.items = this }

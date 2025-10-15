@@ -8,7 +8,7 @@ interface StockConsumptionProjection : StockDocumentBaseProjection {
     val storageOutName: String?
     val date: LocalDate?
     val note: String?
-
+    val deliveryPersonName: String?
     val totalVatValue: BigDecimal?
     val totalCostValue: BigDecimal?
 

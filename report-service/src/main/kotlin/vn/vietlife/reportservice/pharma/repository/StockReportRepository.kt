@@ -209,11 +209,21 @@ interface StockReportRepository : JpaRepository<PrintReportEntity, UUID> {
 
     @Query(
         """
+        with total as (
+            select sdd.id as stockDocumentId,
+                sum(coalesce(total_cost_value, 0)) as totalCostValue,
+                count(distinct sdd.pharma_id) as totalDistinctItem
+            from  hms.pharma_stock_document_detail sdd
+            where sdd.id = :stockDocumentId
+            group by sdd.id
+        )
         select sd.*,
         sd.code as stockDocumentCode,
            storageOut.name as storageOutName,
             pharmaType.name as pharmaTypeName,
-            purpose.name as purposeName
+            purpose.name as purposeName,
+            sd.delivery_person as deliveryPersonName,
+            value as totalCostValue
         from  hms.pharma_stock_document sd
             left join system.sys_storage storageOut
                 on storageOut.id = sd.storage_out_id and storageOut.is_active = true and storageOut.is_deleted = false
@@ -221,7 +231,8 @@ interface StockReportRepository : JpaRepository<PrintReportEntity, UUID> {
                 on sd.pharma_type_id = pharmaType.id and pharmaType.is_active = true and pharmaType.is_deleted = false
             left join system.sys_category purpose
                 on sd.purpose_id = purpose.id and purpose.is_deleted = false and purpose.is_active = true
-            where sd.id = :stockDocumentId
+            
+        where sd.id = :stockDocumentId
     """, nativeQuery = true
     )
     fun getStockConsumptionGeneral(stockDocumentId: UUID): StockConsumptionProjection

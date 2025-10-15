@@ -3,7 +3,7 @@ package vn.vietlife.pharmaservice.business.pharma.service
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
-import vn.vietlife.ExcelUtils
+import vn.vietlife.exporter.ExcelExporter
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockIOSummary.SearchStockIOSummary
 import vn.vietlife.pharmaservice.business.pharma.dto.response.stockIOSummary.StockIOSummaryProjection
 import vn.vietlife.pharmaservice.business.pharma.repository.PharmaTransactionLogRepository
@@ -24,7 +24,7 @@ class StockIOSummaryService(
         val map = mutableMapOf<String, Any?>(
             "data" to result
         )
-        return ExcelUtils.exportExcel(
+        return ExcelExporter.exportExcel(
             "stockIOSummary.xlsx",
             map,
         )
