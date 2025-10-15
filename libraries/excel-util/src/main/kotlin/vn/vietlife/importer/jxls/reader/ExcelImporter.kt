@@ -31,7 +31,6 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.Year
 import java.util.*
-import java.util.stream.Collectors
 
 class ExcelImporter(
     private val validator: Validator = Validation.buildDefaultValidatorFactory().validator,
@@ -77,10 +76,9 @@ class ExcelImporter(
         var errors: List<ErrorImportResponse> =
             (result.readStatus.readMessages as List<XLSReadMessage>)
                 .map { e: XLSReadMessage -> ErrorImportResponse(e.message, e.exception) }
-        errors = errors.stream().filter { e: ErrorImportResponse -> e.message != null }
-            .collect(Collectors.toList<ErrorImportResponse>())
+        errors = errors.filter { e: ErrorImportResponse -> e.message != null }
         val readOk =
-            errors.isEmpty() && dataErrors.stream().allMatch { obj: Set<ConstraintViolation<T>> -> obj.isEmpty() }
+            errors.isEmpty() && dataErrors.all { obj: Set<ConstraintViolation<T>> -> obj.isEmpty() }
         file.inputStream.use { inputStream ->
             ByteArrayOutputStream().use { output ->
                 if (readOk) {
