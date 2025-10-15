@@ -40,7 +40,8 @@ class RegisterOrderService(
         }
     }
 
-    //CẬP NHẬT LẠI PHIẾU CHỈ ĐỊNH (REGISTER ORDER) -> GỬI NGOÀI TRƯỜNG HỢP MÁY HỎNG HOẶC LÝ DO GÌ ĐÓ KO THỰC HIỆN ĐƯỢC
+    //CẬP NHẬT LẠI PHIẾU CHỈ ĐỊNH (REGISTER ORDER) -> GỬI NGOÀI TRƯỜNG HỢP MÁY HỎNG
+    // HOẶC LÝ DO GÌ ĐÓ KO THỰC HIỆN ĐƯỢC TRONG NOI BO
     @EventListener
     @Transactional
     fun onOutsourcedTestEventEvent(event: MoveRegisterOrderSendOutEvent) {

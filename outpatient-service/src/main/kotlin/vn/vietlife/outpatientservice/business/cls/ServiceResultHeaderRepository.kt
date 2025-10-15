@@ -2,26 +2,42 @@ package vn.vietlife.outpatientservice.business.cls
 
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
+import org.springframework.jdbc.core.BeanPropertyRowMapper
+import org.springframework.jdbc.core.SingleColumnRowMapper
+import org.springframework.jdbc.core.namedparam.MapSqlParameterSource
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate
+import org.springframework.stereotype.Component
 import org.springframework.stereotype.Repository
 import vn.vietlife.outpatientservice.business.cls.entity.ServiceResultHeader
 import vn.vietlife.outpatientservice.business.lis.hematology_biochemistry_urinalysis.ResultHeaderPatientDTO
 import java.util.*
+
+
+@Component
+class ServiceResultHeaderJdbcTemplate(val namedParameterJdbcTemplate: NamedParameterJdbcTemplate) {
+
+    val SQLfindAllResultHeaderIdByBarcode: String = """
+            SELECT hsrh.id
+        FROM hms.service_result_header hsrh
+        LEFT JOIN hms.specimen hs ON hs.register_order_id=hsrh.register_order_id AND hs.is_deleted = FALSE AND hs.is_active = TRUE
+        WHERE hs.barcode @> to_jsonb(ARRAY[:barcode])
+    """
+
+    fun findAllResultHeaderIdByBarcode(barcode: String): List<UUID> {
+        return namedParameterJdbcTemplate.query(
+            SQLfindAllResultHeaderIdByBarcode,
+            MapSqlParameterSource()
+                .addValue("barcode", barcode),
+            SingleColumnRowMapper(UUID::class.java)
+        )
+    }
+}
 
 @Repository
 interface ServiceResultHeaderRepository : JpaRepository<ServiceResultHeader, UUID> {
     fun findFirstByRegisterOrderNumber(registerOrderNumber: String): Optional<ServiceResultHeader>
     fun findFirstByRegisterOrderId(registerOrderId: UUID): Optional<ServiceResultHeader>
     fun findAllByRegisterOrderId(registerOrderId: UUID): List<ServiceResultHeader>
-
-    @Query(
-        """
-            SELECT hsrh
-            FROM ServiceResultHeader hsrh
-            LEFT JOIN Specimen hs ON hs.registerOrderId = hsrh.registerOrderId AND hs.isActive = TRUE AND hs.isDeleted = FALSE
-            WHERE hs.sid = :sid AND hsrh.isActive = TRUE AND hsrh.isDeleted = FALSE
-        """
-    )
-    fun findBySid(sid: String): Optional<ServiceResultHeader>
 
     @Query(
         """
