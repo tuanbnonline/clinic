@@ -1,4 +1,4 @@
-package vn.vietlife.import
+package vn.vietlife.importer
 
 @Target(AnnotationTarget.FIELD)
 @Retention(AnnotationRetention.RUNTIME)
