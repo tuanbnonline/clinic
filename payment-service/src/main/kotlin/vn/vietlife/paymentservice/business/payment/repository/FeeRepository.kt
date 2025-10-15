@@ -7,14 +7,7 @@ import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import vn.vietlife.paymentservice.business.payment.dto.request.RegisterCompletePaymentSearchModel
 import vn.vietlife.paymentservice.business.payment.dto.request.TransactionHistorySearchModel
-import vn.vietlife.paymentservice.business.payment.dto.response.FeeDetailExportResInterface
-import vn.vietlife.paymentservice.business.payment.dto.response.FeeResponse
-import vn.vietlife.paymentservice.business.payment.dto.response.FeeResponseSearchDataModel
-import vn.vietlife.paymentservice.business.payment.dto.response.PaymentDetailHistoriesProject
-import vn.vietlife.paymentservice.business.payment.dto.response.PaymentGeneralExportDataInterface
-import vn.vietlife.paymentservice.business.payment.dto.response.RegisterCompletePaymentSearchDataModel
-import vn.vietlife.paymentservice.business.payment.dto.response.RegisterResponse
-import vn.vietlife.paymentservice.business.payment.dto.response.RegisterServiceResponse
+import vn.vietlife.paymentservice.business.payment.dto.response.*
 import vn.vietlife.paymentservice.business.payment.entity.Fee
 import vn.vietlife.utils.constant.FeeStatus
 import java.util.*
@@ -43,7 +36,8 @@ interface FeeRepository : JpaRepository<Fee, UUID> {
        hrs.type_price_id          AS typePriceId,
        f.is_cancel                AS feeIsCancel,
        f.fee_number               AS feeNumber,
-       fc.cancel_no               AS cancelNo
+       fc.cancel_no               AS cancelNo,
+       si.insurance_amount        AS insuranceAmount
 
 
 FROM hms.register_service hrs
@@ -53,6 +47,7 @@ FROM hms.register_service hrs
          LEFT JOIN system.sys_category sc ON hrs.type_price_id = sc.id
          LEFT JOIN hms.fee f ON f.register_id = hrs.register_id
          LEFT JOIN hms.fee_cancel fc ON f.id = fc.fee_cancel_ref
+         LEFT JOIN hms.service_insurance si ON hrs.id = si.register_service_id AND hrs.register_id = si.register_id
 WHERE hr.id = CAST(:registerId AS uuid)
   AND hp.is_deleted = FALSE
   AND hp.is_active = TRUE
@@ -232,6 +227,14 @@ WHERE hf.is_deleted = FALSE
             AND
                 (coalesce(:#{#searchModel.customerName}, null) is null or lower(t.customerName) like concat('%',lower(:#{#searchModel.customerName}),'%'))
             AND (coalesce(:#{#siteId}, NULL) IS NULL OR siteId = :#{#siteId})
+            AND (
+            coalesce(:#{#searchModel.transactionFromDate}, null) IS NULL
+            OR transactionDate >= TO_TIMESTAMP(:#{#searchModel.transactionFromDate}, 'YYYY-MM-DD')  
+            )
+            AND (
+            coalesce(:#{#searchModel.transactionToDate}, null) IS NULL
+            OR transactionDate < TO_TIMESTAMP(:#{#searchModel.transactionToDate}, 'YYYY-MM-DD') + interval '1 day'
+            )
         
         """,
         countQuery = """
@@ -360,7 +363,15 @@ WHERE hf.is_deleted = FALSE
             AND
                 (coalesce(:#{#searchModel.customerName}, null) is null or lower(t.customerName) like concat('%',lower(:#{#searchModel.customerName}),'%'))
                 
-                AND (coalesce(:#{#siteId}, NULL) IS NULL OR siteId = :#{#siteId})
+            AND (coalesce(:#{#siteId}, NULL) IS NULL OR siteId = :#{#siteId})
+            AND (
+            coalesce(:#{#searchModel.transactionFromDate}, null) IS NULL
+            OR transactionDate >= TO_TIMESTAMP(:#{#searchModel.transactionFromDate}, 'YYYY-MM-DD')  
+            )
+            AND (
+            coalesce(:#{#searchModel.transactionToDate}, null) IS NULL
+            OR transactionDate < TO_TIMESTAMP(:#{#searchModel.transactionToDate}, 'YYYY-MM-DD') + interval '1 day'
+            )
         """,
         nativeQuery = true
     )
@@ -453,7 +464,11 @@ WHERE scc.id = :serviceComboCustomerId
   AND CURRENT_TIMESTAMP < scc.expire_time
     """, nativeQuery = true
     )
-    fun getServiceComBoCustomer(serviceComboCustomerId: UUID, paymentStatus: FeeStatus?, pageable: Pageable): Page<RegisterServiceResponse>
+    fun getServiceComBoCustomer(
+        serviceComboCustomerId: UUID,
+        paymentStatus: FeeStatus?,
+        pageable: Pageable
+    ): Page<RegisterServiceResponse>
 //    @Query(
 //        """
 //    SELECT DISTINCT scc.id             AS serviceId,

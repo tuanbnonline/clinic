@@ -28,4 +28,5 @@ interface RegisterServiceResponse {
     val feeIsCancel: Boolean?
     val feeNumber: String?
     val cancelNo: String?
+    val insuranceAmount: BigDecimal?
 }

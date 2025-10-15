@@ -1,0 +1,376 @@
+<!-- Created with Jaspersoft Studio version 7.0.3.final using JasperReports Library version 7.0.3-41034ca841d452f3305ba55b9042260aaa1ab5dd  -->
+<jasperReport name="bc01.2-chi_tiet_phieu_thu" language="java" columnCount="1" pageWidth="842" pageHeight="2147483647"
+              orientation="Landscape" whenNoDataType="AllSectionsNoDetail" columnWidth="802" leftMargin="20"
+              rightMargin="20" topMargin="20" bottomMargin="20" uuid="93550541-e25a-4ea9-931e-e1a733e7f97d">
+    <property name="com.jaspersoft.studio.unit." value="pixel"/>
+    <property name="com.jaspersoft.studio.unit.pageHeight" value="pixel"/>
+    <property name="com.jaspersoft.studio.unit.pageWidth" value="pixel"/>
+    <property name="com.jaspersoft.studio.unit.topMargin" value="pixel"/>
+    <property name="com.jaspersoft.studio.unit.bottomMargin" value="pixel"/>
+    <property name="com.jaspersoft.studio.unit.leftMargin" value="pixel"/>
+    <property name="com.jaspersoft.studio.unit.rightMargin" value="pixel"/>
+    <property name="com.jaspersoft.studio.unit.columnWidth" value="pixel"/>
+    <property name="com.jaspersoft.studio.unit.columnSpacing" value="pixel"/>
+    <property name="com.jaspersoft.studio.data.defaultdataadapter" value="One Empty Record"/>
+    <property name="net.sf.jasperreports.export.xls.detect.cell.type" value="true"/>
+    <property name="net.sf.jasperreports.export.xls.ignore.graphics" value="false"/>
+    <property name="net.sf.jasperreports.export.xls.white.page.background" value="false"/>
+    <property name="net.sf.jasperreports.export.xls.one.page.per.sheet" value="false"/>
+    <property name="net.sf.jasperreports.export.xls.remove.empty.space.between.rows" value="true"/>
+    <property name="net.sf.jasperreports.export.xls.remove.empty.space.between.columns" value="true"/>
+    <property name="net.sf.jasperreports.print.keep.full.text" value="true"/>
+    <template><![CDATA["jasper-templates/default.jrtx"]]></template>
+
+    <style name="title" style="base" fontSize="12.0" bold="true"/>
+    <style name="bold" style="base" bold="true"/>
+    <style name="small" style="base" fontSize="8.0"/>
+    <style name="th" style="base" bold="true"/>
+    <style name="cell" style="base" mode="Opaque" backcolor="#FFFFFF">
+        <box style="base">
+            <pen lineWidth="0.5"/>
+        </box>
+        <paragraph lineSpacing="Single" leftIndent="3"/>
+    </style>
+    <style name="number" style="cell" pattern="#,##0.00">
+        <paragraph rightIndent="3"/>
+    </style>
+
+    <parameter name="siteName" class="java.lang.String"/>
+    <parameter name="fromDate" class="java.lang.String"/>
+    <parameter name="toDate" class="java.lang.String"/>
+    <field name="feeDate" class="java.lang.String"/>
+    <field name="registerCode" class="java.lang.String"/>
+    <field name="feeNumber" class="java.lang.String"/>
+    <field name="billNumber" class="java.lang.String"/>
+    <field name="patientName" class="java.lang.String"/>
+    <field name="feePaymentMethod" class="java.lang.String"/>
+    <field name="feePaymentTotal" class="java.math.BigDecimal"/>
+    <field name="feeDisCount" class="java.math.BigDecimal"/>
+    <field name="feeRefund" class="java.math.BigDecimal"/>
+    <field name="feePayment" class="java.math.BigDecimal"/>
+    <field name="feeInsPayment" class="java.math.BigDecimal"/>
+    <field name="discountReason" class="java.lang.String"/>
+    <field name="otherDeptAmount" class="java.math.BigDecimal"/>
+    <field name="insuranceCompany" class="java.lang.String"/>
+    <field name="bank" class="java.lang.String"/>
+    <field name="feePaymentVAT" class="java.math.BigDecimal"/>
+    <field name="description" class="java.lang.String"/>
+    <field name="feeEmp" class="java.lang.String"/>
+    <field name="feePaymentEmp" class="java.lang.String"/>
+
+    <!-- Biến tính tổng -->
+    <variable name="sumFeePaymentTotal" class="java.math.BigDecimal" calculation="Sum">
+        <expression><![CDATA[$F{feePaymentTotal}]]></expression>
+    </variable>
+    <variable name="sumFeeDisCount" class="java.math.BigDecimal" calculation="Sum">
+        <expression><![CDATA[$F{feeDisCount}]]></expression>
+    </variable>
+    <variable name="sumFeeRefund" class="java.math.BigDecimal" calculation="Sum">
+        <expression><![CDATA[$F{feeRefund}]]></expression>
+    </variable>
+    <variable name="sumFeePayment" class="java.math.BigDecimal" calculation="Sum">
+        <expression><![CDATA[$F{feePayment}]]></expression>
+    </variable>
+    <variable name="sumFeeInsPayment" class="java.math.BigDecimal" calculation="Sum">
+        <expression><![CDATA[$F{feeInsPayment}]]></expression>
+    </variable>
+
+    <!-- Đổi từ pageHeader sang title để chỉ hiển thị 1 lần -->
+    <title height="70">
+        <element kind="textField" uuid="7024e5d7-eba0-46a8-b286-7dd5c6c8ce1e" stretchType="ElementGroupHeight" x="0"
+                 y="0" width="500" height="20" fontSize="14.0" textAdjust="StretchHeight"
+                 blankWhenNull="true" bold="true" hTextAlign="Center" vTextAlign="Middle" style="base">
+            <expression><![CDATA["BÁO CÁO CHI TIẾT PHIẾU THU"]]></expression>
+        </element>
+        <element kind="textField" uuid="233c0a7c-6229-42a6-bcd4-503a7d816b6e" stretchType="ElementGroupHeight" x="0"
+                 y="20" width="500" height="15" fontSize="12.0" textAdjust="StretchHeight" blankWhenNull="true"
+                 bold="true" hTextAlign="Left" vTextAlign="Middle" style="base">
+            <expression><![CDATA["Đơn vị kinh doanh: " + $P{siteName}]]></expression>
+        </element>
+        <element kind="textField" uuid="28a972cb-c49a-4290-aede-6b38ef7e9730" stretchType="ElementGroupHeight" x="0"
+                 y="35" width="500" height="15" fontSize="12.0" textAdjust="StretchHeight" blankWhenNull="true"
+                 bold="true" hTextAlign="Left" vTextAlign="Middle" style="base">
+            <expression><![CDATA["Từ ngày: " + $P{fromDate} + " - Đến ngày: " + $P{toDate}]]></expression>
+        </element>
+        <property name="com.jaspersoft.studio.unit.height" value="px"/>
+    </title>
+
+    <pageHeader height="20" splitType="Stretch">
+    </pageHeader>
+
+    <columnHeader height="20" splitType="Stretch">
+        <printWhenExpression><![CDATA[true]]></printWhenExpression>
+        <element kind="staticText" uuid="d8b0629f-62ad-4705-b4aa-21946f288aae" x="0" y="0" width="25" height="20"
+                 hTextAlign="Center" vTextAlign="Middle" style="cell" bold="true">
+            <text><![CDATA[STT]]></text>
+            <box style="cell">
+                <pen lineWidth="0.5" lineColor="#000000"/>
+            </box>
+        </element>
+        <element kind="staticText" uuid="bca50b54-ad52-4595-995e-ab3fba964f95" x="25" y="0" width="75" height="20"
+                 hTextAlign="Center" vTextAlign="Middle" style="cell" bold="true">
+            <text><![CDATA[Ngày]]></text>
+            <box style="cell">
+                <pen lineWidth="0.5" lineColor="#000000"/>
+            </box>
+        </element>
+        <element kind="staticText" uuid="9384eab4-5875-4914-b5fc-a852a890c6a8" x="100" y="0" width="100" height="20"
+                 hTextAlign="Center" vTextAlign="Middle" style="cell" bold="true">
+            <text><![CDATA[Mã hồ sơ]]></text>
+            <box style="cell">
+                <pen lineWidth="0.5" lineColor="#000000"/>
+            </box>
+        </element>
+        <element kind="staticText" uuid="b1932244-5a8a-499c-8d16-cf48156705ca" x="200" y="0" width="100" height="20"
+                 hTextAlign="Center" vTextAlign="Middle" style="cell" bold="true">
+            <text><![CDATA[Số hóa đơn]]></text>
+            <box style="cell">
+                <pen lineWidth="0.5" lineColor="#000000"/>
+            </box>
+        </element>
+        <element kind="staticText" uuid="46ddc6ea-6e1a-4de9-9690-a23cdeceec63" x="300" y="0" width="125" height="20"
+                 hTextAlign="Center" vTextAlign="Middle" style="cell" bold="true">
+            <text><![CDATA[Tên bệnh nhân]]></text>
+            <box style="cell">
+                <pen lineWidth="0.5" lineColor="#000000"/>
+            </box>
+        </element>
+        <element kind="staticText" uuid="b1932244-5a8a-499c-8d16-cf48156705ca" x="425" y="0" width="100" height="20"
+                 hTextAlign="Center" vTextAlign="Middle" style="cell" bold="true">
+            <text><![CDATA[Hình thức thu]]></text>
+            <box style="cell">
+                <pen lineWidth="0.5" lineColor="#000000"/>
+            </box>
+        </element>
+        <element kind="staticText" uuid="b1932244-5a8a-499c-8d16-cf48156705ca" x="525" y="0" width="100" height="20"
+                 hTextAlign="Center" vTextAlign="Middle" style="cell" bold="true">
+            <text><![CDATA[Tổng tiền]]></text>
+            <box style="cell">
+                <pen lineWidth="0.5" lineColor="#000000"/>
+            </box>
+        </element>
+        <element kind="staticText" uuid="b1932244-5a8a-499c-8d16-cf48156705ca" x="625" y="0" width="100" height="20"
+                 hTextAlign="Center" vTextAlign="Middle" style="cell" bold="true">
+            <text><![CDATA[Giảm giá]]></text>
+            <box style="cell">
+                <pen lineWidth="0.5" lineColor="#000000"/>
+            </box>
+        </element>
+        <element kind="staticText" uuid="b1932244-5a8a-499c-8d16-cf48156705ca" x="725" y="0" width="100" height="20"
+                 hTextAlign="Center" vTextAlign="Middle" style="cell" bold="true">
+            <text><![CDATA[Tổng hoàn]]></text>
+            <box style="cell">
+                <pen lineWidth="0.5" lineColor="#000000"/>
+            </box>
+        </element>
+        <element kind="staticText" uuid="b1932244-5a8a-499c-8d16-cf48156705ca" x="825" y="0" width="100" height="20"
+                 hTextAlign="Center" vTextAlign="Middle" style="cell" bold="true">
+            <text><![CDATA[Thực thu]]></text>
+            <box style="cell">
+                <pen lineWidth="0.5" lineColor="#000000"/>
+            </box>
+        </element>
+        <element kind="staticText" uuid="b1932244-5a8a-499c-8d16-cf48156705ca" x="925" y="0" width="100" height="20"
+                 hTextAlign="Center" vTextAlign="Middle" style="cell" bold="true">
+            <text><![CDATA[BH tư nhân]]></text>
+            <box style="cell">
+                <pen lineWidth="0.5" lineColor="#000000"/>
+            </box>
+        </element>
+        <element kind="staticText" uuid="b1932244-5a8a-499c-8d16-cf48156705ca" x="1025" y="0" width="150" height="20"
+                 hTextAlign="Center" vTextAlign="Middle" style="cell" bold="true">
+            <text><![CDATA[Tên nội dung giảm giá]]></text>
+            <box style="cell">
+                <pen lineWidth="0.5" lineColor="#000000"/>
+            </box>
+        </element>
+        <element kind="staticText" uuid="b1932244-5a8a-499c-8d16-cf48156705ca" x="1175" y="0" width="100" height="20"
+                 hTextAlign="Center" vTextAlign="Middle" style="cell" bold="true">
+            <text><![CDATA[Công nợ khác]]></text>
+            <box style="cell">
+                <pen lineWidth="0.5" lineColor="#000000"/>
+            </box>
+        </element>
+        <element kind="staticText" uuid="b1932244-5a8a-499c-8d16-cf48156705ca" x="1275" y="0" width="150" height="20"
+                 hTextAlign="Center" vTextAlign="Middle" style="cell" bold="true">
+            <text><![CDATA[Hãng BH]]></text>
+            <box style="cell">
+                <pen lineWidth="0.5" lineColor="#000000"/>
+            </box>
+        </element>
+        <element kind="staticText" uuid="b1932244-5a8a-499c-8d16-cf48156705ca" x="1425" y="0" width="100" height="20"
+                 hTextAlign="Center" vTextAlign="Middle" style="cell" bold="true">
+            <text><![CDATA[Ngân hàng]]></text>
+            <box style="cell">
+                <pen lineWidth="0.5" lineColor="#000000"/>
+            </box>
+        </element>
+        <element kind="staticText" uuid="b1932244-5a8a-499c-8d16-cf48156705ca" x="1525" y="0" width="75" height="20"
+                 hTextAlign="Center" vTextAlign="Middle" style="cell" bold="true">
+            <text><![CDATA[Thuế]]></text>
+            <box style="cell">
+                <pen lineWidth="0.5" lineColor="#000000"/>
+            </box>
+        </element>
+        <element kind="staticText" uuid="b1932244-5a8a-499c-8d16-cf48156705ca" x="1600" y="0" width="75" height="20"
+                 hTextAlign="Center" vTextAlign="Middle" style="cell" bold="true">
+            <text><![CDATA[Ghi chú]]></text>
+            <box style="cell">
+                <pen lineWidth="0.5" lineColor="#000000"/>
+            </box>
+        </element>
+        <element kind="staticText" uuid="b1932244-5a8a-499c-8d16-cf48156705ca" x="1675" y="0" width="125" height="20"
+                 hTextAlign="Center" vTextAlign="Middle" style="cell" bold="true">
+            <text><![CDATA[Nhân viên lập]]></text>
+            <box style="cell">
+                <pen lineWidth="0.5" lineColor="#000000"/>
+            </box>
+        </element>
+        <element kind="staticText" uuid="b1932244-5a8a-499c-8d16-cf48156705ca" x="1800" y="0" width="125" height="20"
+                 hTextAlign="Center" vTextAlign="Middle" style="cell" bold="true">
+            <text><![CDATA[Nhân viên thu]]></text>
+            <box style="cell">
+                <pen lineWidth="0.5" lineColor="#000000"/>
+            </box>
+        </element>
+    </columnHeader>
+
+    <detail>
+        <band height="15" splitType="Stretch">
+            <element kind="textField" x="0" y="0" width="25" height="15" hTextAlign="Center" vTextAlign="Middle"
+                     style="cell">
+                <expression><![CDATA[$V{REPORT_COUNT}]]></expression>
+            </element>
+            <element kind="textField" x="25" y="0" width="75" height="15" hTextAlign="Center" vTextAlign="Middle"
+                     style="cell">
+                <expression><![CDATA[$F{feeDate} != null ? $F{feeDate} : ""]]></expression>
+            </element>
+            <element kind="textField" x="100" y="0" width="100" height="15" hTextAlign="Center" vTextAlign="Middle"
+                     style="cell">
+                <expression><![CDATA[$F{registerCode} != null ? $F{registerCode} : ""]]></expression>
+            </element>
+            <element kind="textField" x="200" y="0" width="100" height="15" hTextAlign="Center" vTextAlign="Middle"
+                     style="cell">
+                <expression><![CDATA[$F{billNumber} != null ? $F{billNumber} : ""]]></expression>
+            </element>
+            <element kind="textField" x="300" y="0" width="125" height="15" hTextAlign="Left" vTextAlign="Middle"
+                     style="cell">
+                <expression><![CDATA[$F{patientName} != null ? $F{patientName} : ""]]></expression>
+            </element>
+            <element kind="textField" x="425" y="0" width="100" height="15" hTextAlign="Center" vTextAlign="Middle"
+                     style="cell">
+                <expression><![CDATA[$F{feePaymentMethod} != null ? $F{feePaymentMethod} : ""]]></expression>
+            </element>
+            <element kind="textField" x="525" y="0" width="100" height="15" hTextAlign="Right" vTextAlign="Middle"
+                     style="number">
+                <expression>
+                    <![CDATA[$F{feePaymentTotal} != null ? $F{feePaymentTotal} : new java.math.BigDecimal(0)]]></expression>
+            </element>
+            <element kind="textField" x="625" y="0" width="100" height="15" hTextAlign="Right" vTextAlign="Middle"
+                     style="number">
+                <expression>
+                    <![CDATA[$F{feeDisCount} != null ? $F{feeDisCount} : new java.math.BigDecimal(0)]]></expression>
+            </element>
+            <element kind="textField" x="725" y="0" width="100" height="15" hTextAlign="Right" vTextAlign="Middle"
+                     style="number">
+                <expression>
+                    <![CDATA[$F{feeRefund} != null ? $F{feeRefund} : new java.math.BigDecimal(0)]]></expression>
+            </element>
+            <element kind="textField" x="825" y="0" width="100" height="15" hTextAlign="Right" vTextAlign="Middle"
+                     style="number">
+                <expression>
+                    <![CDATA[$F{feePayment} != null ? $F{feePayment} : new java.math.BigDecimal(0)]]></expression>
+            </element>
+            <element kind="textField" x="925" y="0" width="100" height="15" hTextAlign="Right" vTextAlign="Middle"
+                     style="number">
+                <expression>
+                    <![CDATA[$F{feeInsPayment} != null ? $F{feeInsPayment} : new java.math.BigDecimal(0)]]></expression>
+            </element>
+            <element kind="textField" x="1025" y="0" width="150" height="15" hTextAlign="Left" vTextAlign="Middle"
+                     style="cell">
+                <expression><![CDATA[$F{discountReason} != null ? $F{discountReason} : ""]]></expression>
+            </element>
+            <element kind="textField" x="1175" y="0" width="100" height="15" hTextAlign="Right" vTextAlign="Middle"
+                     style="number">
+                <expression>
+                    <![CDATA[$F{otherDeptAmount} != null ? $F{otherDeptAmount} : new java.math.BigDecimal(0)]]></expression>
+            </element>
+            <element kind="textField" x="1275" y="0" width="150" height="15" hTextAlign="Left" vTextAlign="Middle"
+                     style="cell">
+                <expression><![CDATA[$F{insuranceCompany} != null ? $F{insuranceCompany} : ""]]></expression>
+            </element>
+            <element kind="textField" x="1425" y="0" width="100" height="15" hTextAlign="Left" vTextAlign="Middle"
+                     style="cell">
+                <expression><![CDATA[$F{bank} != null ? $F{bank} : ""]]></expression>
+            </element>
+            <element kind="textField" x="1525" y="0" width="75" height="15" hTextAlign="Right" vTextAlign="Middle"
+                     style="number">
+                <expression><![CDATA[$F{feePaymentVAT} != null ? $F{feePaymentVAT} : new java.math.BigDecimal(0)]]></expression>
+            </element>
+            <element kind="textField" x="1600" y="0" width="75" height="15" hTextAlign="Left" vTextAlign="Middle"
+                     style="cell">
+                <expression><![CDATA[$F{description} != null ? $F{description} : ""]]></expression>
+            </element>
+            <element kind="textField" x="1675" y="0" width="125" height="15" hTextAlign="Left" vTextAlign="Middle"
+                     style="cell">
+                <expression><![CDATA[$F{feeEmp} != null ? $F{feeEmp} : ""]]></expression>
+            </element>
+            <element kind="textField" x="1800" y="0" width="125" height="15" hTextAlign="Left" vTextAlign="Middle"
+                     style="cell">
+                <expression><![CDATA[$F{feePaymentEmp} != null ? $F{feePaymentEmp} : ""]]></expression>
+            </element>
+        </band>
+    </detail>
+
+
+    <!-- Tổng cộng cuối báo cáo -->
+    <summary height="20">
+        <element kind="staticText" uuid="f3b24f67-3e42-4208-847c-32acffb3dc4b" x="0" y="0" width="525" height="20"
+                 hTextAlign="Center" vTextAlign="Middle" style="cell" bold="true">
+            <text><![CDATA[Tổng cộng]]></text>
+            <box style="cell">
+                <pen lineWidth="0.5" lineColor="#000000"/>
+            </box>
+        </element>
+        <element kind="textField" uuid="d08c99cb-b601-4556-9ff9-9195ae1798af" x="525" y="0" width="100" height="20"
+                 pattern="#,##0.00" hTextAlign="Right" vTextAlign="Middle" style="number" bold="true">
+            <expression>
+                <![CDATA[$V{sumFeePaymentTotal} != null ? $V{sumFeePaymentTotal} : new java.math.BigDecimal(0)]]></expression>
+            <box style="cell">
+                <pen lineWidth="0.5" lineColor="#000000"/>
+            </box>
+        </element>
+        <element kind="textField" uuid="62bb6071-944a-46c0-ae16-113753d7ddad" x="625" y="0" width="100" height="20"
+                 pattern="#,##0.00" hTextAlign="Right" vTextAlign="Middle" style="number" bold="true">
+            <expression>
+                <![CDATA[$V{sumFeeDisCount} != null ? $V{sumFeeDisCount} : new java.math.BigDecimal(0)]]></expression>
+            <box style="cell">
+                <pen lineWidth="0.5" lineColor="#000000"/>
+            </box>
+        </element>
+        <element kind="textField" uuid="62bb6071-944a-46c0-ae16-113753d7ddad" x="725" y="0" width="100" height="20"
+                 pattern="#,##0.00" hTextAlign="Right" vTextAlign="Middle" style="number" bold="true">
+            <expression>
+                <![CDATA[$V{sumFeeRefund} != null ? $V{sumFeeRefund} : new java.math.BigDecimal(0)]]></expression>
+            <box style="cell">
+                <pen lineWidth="0.5" lineColor="#000000"/>
+            </box>
+        </element>
+        <element kind="textField" uuid="62bb6071-944a-46c0-ae16-113753d7ddad" x="825" y="0" width="100" height="20"
+                 pattern="#,##0.00" hTextAlign="Right" vTextAlign="Middle" style="number" bold="true">
+            <expression>
+                <![CDATA[$V{sumFeePayment} != null ? $V{sumFeePayment} : new java.math.BigDecimal(0)]]></expression>
+            <box style="cell">
+                <pen lineWidth="0.5" lineColor="#000000"/>
+            </box>
+        </element>
+        <element kind="textField" uuid="62bb6071-944a-46c0-ae16-113753d7ddad" x="925" y="0" width="100" height="20"
+                 pattern="#,##0.00" hTextAlign="Right" vTextAlign="Middle" style="number" bold="true">
+            <expression>
+                <![CDATA[$V{sumFeeInsPayment} != null ? $V{sumFeeInsPayment} : new java.math.BigDecimal(0)]]></expression>
+            <box style="cell">
+                <pen lineWidth="0.5" lineColor="#000000"/>
+            </box>
+        </element>
+    </summary>
+</jasperReport>
