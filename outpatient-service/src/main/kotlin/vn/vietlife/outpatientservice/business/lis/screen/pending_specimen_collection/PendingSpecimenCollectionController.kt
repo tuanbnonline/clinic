@@ -15,7 +15,7 @@ import vn.vietlife.utils.payload.BaseResponse
 class PendingSpecimenCollectionController(val pendingSpecimenCollectionService: PendingSpecimenCollectionService) {
     //Cho tiep nhan mau
     @GetMapping("/search")
-    @Permission(dataSource = DataSource.DB, Action.VIEW, Action.ADD, Action.EDIT, Action.DELETE)
+    @Permission(dataSource = DataSource.CACHE, Action.VIEW, Action.EDIT, Action.DELETE)
     fun search(
         searchModel: PendingSpecimenCollectionSearch, pageable: Pageable
     ): BaseResponse {

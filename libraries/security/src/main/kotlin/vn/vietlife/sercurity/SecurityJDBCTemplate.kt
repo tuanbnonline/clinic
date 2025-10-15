@@ -5,8 +5,9 @@ import org.springframework.jdbc.core.namedparam.MapSqlParameterSource
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate
 import org.springframework.stereotype.Component
 import vn.vietlife.sercurity.dto.RoleMenuActionProjection
+import vn.vietlife.sercurity.dto.UserMenuActionProjection
 import vn.vietlife.sercurity.dto.UserSiteRoleProjection
-import java.util.UUID
+import java.util.*
 
 @Component
 class SecurityJDBCTemplate(val namedParameterJdbcTemplate: NamedParameterJdbcTemplate) {
@@ -27,6 +28,26 @@ class SecurityJDBCTemplate(val namedParameterJdbcTemplate: NamedParameterJdbcTem
             SQLfindAllActionByMenuIdAndRoleIdIn,
             params,
             BeanPropertyRowMapper(RoleMenuActionProjection::class.java)
+        )
+    }
+
+    private val SQLmergeAllActionByMenuIdAndUserId = """
+           SELECT DISTINCT
+                   surma.user_id,
+                   surma.menu_id,
+                   surma.action
+           FROM system.sys_user_role_menu_action surma
+           WHERE surma.menu_id = :menuId AND surma.user_id = :userId
+       """.trimIndent()
+
+    fun mergeAllActionByMenuIdAndUserId(menuId: UUID, userId: UUID): List<UserMenuActionProjection> {
+        val params = MapSqlParameterSource()
+        params.addValue("menuId", menuId)
+        params.addValue("userId", userId)
+        return namedParameterJdbcTemplate.query(
+            SQLmergeAllActionByMenuIdAndUserId,
+            params,
+            BeanPropertyRowMapper(UserMenuActionProjection::class.java)
         )
     }
 

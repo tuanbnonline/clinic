@@ -13,7 +13,7 @@ import vn.vietlife.utils.RequestUtils
 @Component
 class DynamicAccessControlAspect(
     val requestUtils: RequestUtils,
-    val cacheSecurityService: CacheSecurityService,
+    val cacheAsideSecurityService: CacheAsideSecurityService,
     val dbSecurityService: DBSecurityService
 ) {
     private val logger = LoggerFactory.getLogger(this::class.java)
@@ -46,13 +46,16 @@ class DynamicAccessControlAspect(
             throw forbidden
 
         val param = VerifyActionParam(
-            userId, menuId, siteId, effectiveAnnotation.actions
+            userId, menuId, siteId,
+            effectiveAnnotation.actions.map {
+                it.name
+            }.toSet(),
         )
         val securityService =
-            if (effectiveAnnotation.dataSource == DataSource.DB) dbSecurityService else cacheSecurityService
-        if (effectiveAnnotation.dataSource == DataSource.DB) {
-            securityService.verify(param)
-        }
+            if (effectiveAnnotation.dataSource == DataSource.DB) dbSecurityService else cacheAsideSecurityService
+
+        securityService.verifyByMergeUserMenuAction(param)
+
         // gọi method gốc
         val result = joinPoint.proceed()
         // có thể sửa kết quả trả về

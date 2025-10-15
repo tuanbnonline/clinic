@@ -7,7 +7,7 @@ class VerifyActionParam(
     val userId: UUID,
     val menuId: UUID,
     val siteId: UUID,
-    val staticActions: Array<out Action>,
+    val staticActions: Set<String>,
 )
 
 
@@ -20,6 +20,15 @@ class UserSiteRoleProjection(
 
 class RoleMenuActionProjection(
     var id: UUID? = null,
+    var roleId: UUID? = null,
+    var menuId: UUID? = null,
+    var action: String? = null
+)
+
+
+class UserMenuActionProjection(
+    var id: UUID? = null,
+    var userId: UUID? = null,
     var roleId: UUID? = null,
     var menuId: UUID? = null,
     var action: String? = null
