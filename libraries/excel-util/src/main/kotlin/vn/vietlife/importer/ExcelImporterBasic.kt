@@ -1,18 +1,14 @@
-package vn.vietlife.import
+package vn.vietlife.importer
 
 import com.fasterxml.jackson.core.type.TypeReference
 import com.fasterxml.jackson.databind.ObjectMapper
-import org.apache.poi.ss.usermodel.Cell
-import org.apache.poi.ss.usermodel.CellType
-import org.apache.poi.ss.usermodel.Row
-import org.apache.poi.ss.usermodel.Sheet
-import org.apache.poi.ss.usermodel.Workbook
+import org.apache.poi.ss.usermodel.*
 import org.springframework.core.io.ClassPathResource
 import org.springframework.core.io.Resource
 import java.lang.reflect.Field
 
 
-class ExcelImporter {
+class ExcelImporterBasic {
     companion object {
         fun <T> importExcel(workbook: Workbook, clazz: Class<T>, sheetIdx: Int = 0): List<T> {
             if (!clazz.isAnnotationPresent(ExcelClass::class.java)) {

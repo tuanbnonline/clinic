@@ -93,16 +93,13 @@ class SurveyResponseService(
 
     fun linkToCustomer(request: ResponseLinkToCustomerRequest): SurveyResponse {
         return getById(request.surveyResponseId).apply {
-            if (request.customerId == null) {
-                val response = outpatientClient.createCustomer(
-                    request.customerRequest!!
-                )
-                if (response.status == HttpStatus.OK.value()) {
-                    patientId = response.data?.id!!
-                }
-            } else {
-                patientId = request.customerId
+            val response = outpatientClient.createCustomer(
+                request.customerRequest!!
+            )
+            if (response.status == HttpStatus.OK.value()) {
+                patientId = response.data?.id!!
             }
+            patientId = patientId ?: request.customerId
             repository.save(this)
         }
     }

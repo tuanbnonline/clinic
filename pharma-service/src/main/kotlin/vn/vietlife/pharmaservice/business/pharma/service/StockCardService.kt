@@ -3,7 +3,7 @@ package vn.vietlife.pharmaservice.business.pharma.service
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
-import vn.vietlife.ExcelUtils
+import vn.vietlife.exporter.ExcelExporter
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockCard.SearchStockCard
 import vn.vietlife.pharmaservice.business.pharma.dto.response.stockCard.StockCardProjection
 import vn.vietlife.pharmaservice.business.pharma.repository.PharmaTransactionLogRepository
@@ -22,7 +22,7 @@ class StockCardService(
         val map = mutableMapOf<String, Any?>(
             "data" to result
         )
-        return ExcelUtils.exportExcel(
+        return ExcelExporter.exportExcel(
             "stockCard.xlsx",
             map,
         )

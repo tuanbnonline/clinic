@@ -29,8 +29,9 @@ class StockDocumentService(
     protected val modelMapper: ModelMapper,
     protected val i18n: I18n,
     protected val outpatientClient: OutpatientClient,
-    private val requestUtils: RequestUtils,
-    private val jpaUtils: JpaUtils,
+    protected val requestUtils: RequestUtils,
+    protected val jpaUtils: JpaUtils,
+    protected val stockDocumentDetailService: StockDocumentDetailService,
 ) {
 
 
@@ -103,6 +104,7 @@ class StockDocumentService(
     fun delete(id: UUID): UUID {
         getById(id).run {
             this.isDeleted = true
+            stockDocumentDetailService.deleteAllByPsdId(id)
             stockDocumentRepository.save(this)
         }
         return id
@@ -130,4 +132,6 @@ class StockDocumentService(
             jpaUtils.increaseSeqByTableName("stock_document_${purposeCode.name.lowercase()}")
         }
     }
+
+    fun existById(id: UUID) = stockDocumentRepository.existsByIdAndIsDeletedFalse(id)
 }

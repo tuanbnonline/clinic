@@ -44,7 +44,7 @@ class AppointmentService(
         val appointment = getById(id)
         val services = appointmentDetailService.getAllByAppointmentId(id)
         return AppointmentDTO(appointment).apply {
-            this.services = services.map { AppointmentDetailDTO(it) }
+            this.services = services.map { modelMapper.map(it, AppointmentDetailDTO::class.java) }
         }
     }
 

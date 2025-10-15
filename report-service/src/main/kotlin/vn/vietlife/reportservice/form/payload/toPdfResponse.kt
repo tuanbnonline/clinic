@@ -25,3 +25,15 @@ fun ByteArray.toPdfResponse(filename: String): ResponseEntity<ByteArray> {
         .contentType(MediaType.APPLICATION_PDF)
         .body(this)
 }
+
+fun ByteArray.toXlsResponse(filename: String): ResponseEntity<ByteArray> {
+    val ascii = filename.asAsciiFallback()
+    val utf8 = filename.encodeUtf8()
+
+    val contentDisposition = """attachment; filename="$ascii"; filename*=UTF-8''$utf8"""
+
+    return ResponseEntity.ok()
+        .header(HttpHeaders.CONTENT_DISPOSITION, contentDisposition)
+        .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+        .body(this)
+}

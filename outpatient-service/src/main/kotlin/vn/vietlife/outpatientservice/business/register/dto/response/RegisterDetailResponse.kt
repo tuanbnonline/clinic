@@ -17,7 +17,7 @@ data class RegisterDetailResponse(
 
     var registerInfo: RegisterInformation = RegisterInformation(),
 
-    var registerServiceInfo: RegisterServiceInformation = RegisterServiceInformation(),
+    var registerServiceInfo: List<RegisterServiceInformation> = mutableListOf(),
 
     var registerPoliciesInfo: RegisterPoliciesResponseInformation = RegisterPoliciesResponseInformation(),
 

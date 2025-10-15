@@ -5,7 +5,6 @@ import org.springframework.stereotype.Service
 import vn.vietlife.outpatientservice.business.examtemplate.dto.request.ExamIcdTemplateRequest
 import vn.vietlife.outpatientservice.business.examtemplate.entity.ExamIcdTemplate
 import vn.vietlife.outpatientservice.business.examtemplate.entity.ExamOverviewTemplate
-import vn.vietlife.outpatientservice.business.examtemplate.exception.ExamIcdTemplateNotValidException
 import vn.vietlife.outpatientservice.business.examtemplate.repository.ExamIcdTemplateRepository
 import java.util.*
 
@@ -18,9 +17,9 @@ class ExamIcdTemplateService(
         examOverviewTemplate: ExamOverviewTemplate,
         listExamIcdTemplateRequest: List<ExamIcdTemplateRequest>,
     ): MutableList<ExamIcdTemplate> {
-        if (!listExamIcdTemplateRequest.any { it.isPrimary == true }) {
-            throw ExamIcdTemplateNotValidException("mustHaveAtLeastOnePrimaryIcd", "Phải có ít nhất một icd chính")
-        }
+//        if (!listExamIcdTemplateRequest.any { it.isPrimary == true }) {
+//            throw ExamIcdTemplateNotValidException("mustHaveAtLeastOnePrimaryIcd", "Phải có ít nhất một icd chính")
+//        }
         return listExamIcdTemplateRequest.mapNotNull {
             it.toExamIcdTemplate()?.apply {
                 examOverviewTemplateId = examOverviewTemplate.id

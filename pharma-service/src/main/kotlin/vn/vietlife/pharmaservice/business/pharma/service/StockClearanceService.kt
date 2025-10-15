@@ -23,6 +23,7 @@ import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.feign.OutpatientClient
 import vn.vietlife.utils.jpa.JpaUtils
 import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 import java.util.*
 import kotlin.random.Random
 import kotlin.random.nextUInt
@@ -39,16 +40,19 @@ class StockClearanceService(
     stockDocumentRepository: StockDocumentRepository,
     private val stockDocumentDetailRepository: StockDocumentDetailRepository,
     private val stockCouncilService: StockCouncilService,
-    private val requestUtils: RequestUtils,
-    private val jpaUtils: JpaUtils,
-) : StockDocumentService(
+    requestUtils: RequestUtils,
+    jpaUtils: JpaUtils,
+    stockDocumentDetailService: StockDocumentDetailService,
+    ) : StockDocumentService(
     i18n = i18n,
     modelMapper = modelMapper,
     outpatientClient = outpatientClient,
     stockDocumentRepository = stockDocumentRepository,
     requestUtils = requestUtils,
     jpaUtils = jpaUtils,
-) {
+    stockDocumentDetailService = stockDocumentDetailService,
+
+    ) {
     private final val stockDocPurposeCode = StockDocPurpose.XTL
 
     fun searchStockClearance(
@@ -126,7 +130,14 @@ class StockClearanceService(
     }
 
     private fun generateCode(): String {
-        return "CLEARANCE_CODE_" + Random.nextUInt()
+        val now = LocalDate.now()
+        val dateCode = now.format(DateTimeFormatter.ofPattern("yyMMdd"))
+        val fixCode = "XTL"
+        val siteCode = requestUtils.getSiteCode()
+        val seq: String = "${jpaUtils.getCurrentSeqByTableName("stock_clearance_document")}".padStart(3, '0')
+        return "${fixCode}.${siteCode}.${dateCode}.${seq}".also {
+            jpaUtils.increaseSeqByTableName("stock_clearance_document")
+        }
     }
 
     private fun generateNum(): String {
@@ -144,9 +155,9 @@ class StockClearanceService(
             if (request.status == StockDocumentStatus.WAITING_EXPORT) {
                 storageStockBookingService.minusStockQuantity(
                     DistributedBatchPharma(
-                        storageId = request.storageOutId,
-                        pharmaId = it.pharmaId,
-                        batchNumber = it.batchNumber,
+                        storageId = request.storageOutId!!,
+                        pharmaId = it.pharmaId!!,
+                        batchNumber = it.batchNumber!!,
                         quantity = it.quantity,
                     )
                 )

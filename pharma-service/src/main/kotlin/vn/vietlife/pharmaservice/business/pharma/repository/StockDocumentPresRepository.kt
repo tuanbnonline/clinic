@@ -138,4 +138,7 @@ interface StockDocumentPresRepository : JpaRepository<StockDocumentPres, UUID> {
         retailCode: StockDocPurpose = StockDocPurpose.XBLNT,
     ): Page<StockDocumentPresProjection>
 
+
+    fun findFirstByPrescriptionId(prescriptionId: UUID): StockDocumentPres
+    fun deleteByPrescriptionId(prescriptionId: UUID)
 }
