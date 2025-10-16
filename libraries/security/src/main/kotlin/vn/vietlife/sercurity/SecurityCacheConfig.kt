@@ -12,7 +12,6 @@ import org.springframework.context.annotation.PropertySource
 import org.springframework.core.io.Resource
 import java.io.IOException
 import java.util.concurrent.TimeUnit
-import kotlin.time.Duration
 
 
 @Configuration
@@ -22,6 +21,10 @@ class SecurityCacheConfig(
     private val l1MaximumSize: Long,
     @Value("\${security.cacheL1.ttl}")
     private val l1Ttl: Long,
+    @Value("\${spring.data.redis.url}")
+    private val url: String,
+    @Value("\${spring.data.redis.password}")
+    private val password: String,
 ) {
 
 
@@ -29,6 +32,8 @@ class SecurityCacheConfig(
     @Throws(IOException::class)
     fun redisson(@Value("classpath:/redisson.yaml") configFile: Resource): RedissonClient {
         val config: Config = Config.fromYAML(configFile.inputStream)
+        config.useSingleServer().address = url
+        config.useSingleServer().password = password
         return Redisson.create(config)
     }
 

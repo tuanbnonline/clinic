@@ -5,10 +5,10 @@ singleServerConfig:
   retryAttempts: 4
   retryDelay: !<org.redisson.config.EqualJitterDelay> {baseDelay: PT1S, maxDelay: PT2S}
   reconnectionDelay: !<org.redisson.config.EqualJitterDelay> {baseDelay: PT0.1S, maxDelay: PT10S}
-  password: Vld@654321
+#  password: Vld@654321
   subscriptionsPerConnection: 5
   clientName: security-cache
-  address: "redis://172.16.0.89:6379"
+#  address: "redis://${REDIS_HOST:172.16.0.89}:6379"
   subscriptionConnectionMinimumIdleSize: 1
   subscriptionConnectionPoolSize: 50
   connectionMinimumIdleSize: 24
