@@ -17,6 +17,7 @@ import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDo
 import vn.vietlife.pharmaservice.business.pharma.dto.response.stockConsumption.StockConsumptionDetailResponse
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentDetail
+import vn.vietlife.pharmaservice.business.pharma.exception.StockDocumentNotFoundException
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentDetailRepository
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentRepository
 import vn.vietlife.utils.RequestUtils
@@ -57,6 +58,11 @@ class StockConsumptionService(
 
     private final val stockDocPurposeCode = StockDocPurpose.XSD
 
+    fun findById(id: UUID): StockDocument {
+        return stockDocumentRepository.findFirstByIdAndIsDeletedFalse(id)
+            ?: throw StockDocumentNotFoundException("notFound", "Không tìm thấy chứng từ dược")
+    }
+
     fun searchStockConsumption(
         searchModel: SearchStockConsumptionRequest,
         pageable: Pageable,
@@ -79,7 +85,8 @@ class StockConsumptionService(
     }
 
     fun updateStockConsumption(id: UUID, request: StockConsumptionRequest): StockDocument {
-        val stockDocument = request.toStockDocument().apply {
+        val oldEntity = findById(id)
+        val stockDocument = request.applyToStockDocument(oldEntity).apply {
             this.id = id
         }
         super.create(stockDocument)

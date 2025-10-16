@@ -168,21 +168,34 @@ interface StockReportRepository : JpaRepository<PrintReportEntity, UUID> {
 
     @Query(
         """
-        select  
+        with total as (
+            select sdd.psd_id as stockDocumentId,
+                sum(coalesce(total_cost_value, 0)) as totalCostValue,
+                sum(coalesce(total_payment, 0)) as totalPaymentValue,
+                count(distinct sdd.pharma_id) as totalDistinctItem,
+                count(1) as totalItem
+            from  hms.pharma_stock_document_detail sdd
+            where sdd.psd_id = :stockDocumentId
+            and sdd.is_deleted = false
+            group by sdd.psd_id
+        )
+        select  psd.*,
                 psd.code as stockDocumentCode,
-                storageOut.name as storageInName,
-                '0913095115 ' as phoneNumber,
-                'PKĐK Vietlife 266 Lê Thanh Nghị, Phường Bạch Mai, Hà Nội' as storageInAddress,
-                currency.name as currency,
-                psd.goods_receiver as receiverName,
-                coalesce(psd.vat_value,0) as totalVatValue,
-                psd.payment_value as totalPayment,
-                psd.value as totalCostValue
+                storageOut.name as storageOutName,
+                '' as unitPurchaseName,
+                '' as contractNumber,
+                '' as unitPhoneNumber,
+                '' as unitAddress,
+                '' as approverName,
+                '' as createdByName,
+                '' as reason,
+                total.totalDistinctItem as totalDistinctItem,
+                total.totalCostValue as totalCostValue,
+                total.totalItem as totalItem,
+                total.totalPaymentValue as totalPaymentValue
         from hms.pharma_stock_document psd
-        left join system.sys_supplier_general supGeneral on psd.supplier_id = supGeneral.id
-        left join system.sys_supplier_contact supContact on supGeneral.id = supContact.supplier_id
-        left join system.sys_category currency on currency.id = psd.currency_id
         left join system.sys_storage storageOut on storageOut.id = psd.storage_out_id
+        left join total on total.stockDocumentId = psd.id
         where psd.id = :stockDocumentId
     """, nativeQuery = true
     )
@@ -190,18 +203,24 @@ interface StockReportRepository : JpaRepository<PrintReportEntity, UUID> {
 
     @Query(
         """
-        select p.name as pharmaName,
-            unit.name as unitName,
-            psdd.quantity as quantity,
-            psdd.price_cost as price,
-            psdd.vat_value as vatValue,
-            psdd.total_cost_value as totalCostValue,
-            psdd.description as description
-        from hms.pharma_stock_document_detail psdd
-        left join system.sys_pharma p on psdd.pharma_id = p.id 
-        left join system.sys_category unit on unit.id = psdd.unit_id
+       select psdd.*,
+               c.name as unitName,
+               p.name as pharmaName,
+               p.code as pharmaCode,
+               manufacturer.name as manufacturerName,
+               country.name as countryName,
+               p.packaging as packagingName,
+               dosageForm.name as dosageFormName,
+               p.register_number as registerNumber
+        from hms.pharma_stock_document_detail psdd 
+            join hms.pharma_stock_document psd on psdd.psd_id = psd.id and psd.is_active = true and psd.is_deleted = false
+            left join system.sys_pharma p on psdd.pharma_id = p.id and p.is_active = true and p.is_deleted = false
+            left join system.sys_category c on psdd.unit_id = c.id and c.is_active = true and c.is_deleted = false
+            left join system.sys_category manufacturer on p.manufacturer = manufacturer.id and manufacturer.is_deleted = false
+            left join system.sys_category country on p.country = country.id and country.is_deleted = false
+            left join system.sys_category dosageForm on p.dosage_forms_id = dosageForm.id and dosageForm.is_deleted = false
         where psdd.psd_id = :stockDocumentId
-        and psdd.is_deleted = false
+            
     """, nativeQuery = true
     )
     fun getStockClearanceDetails(stockDocumentId: UUID): List<StockClearanceItemProjection>
@@ -210,20 +229,24 @@ interface StockReportRepository : JpaRepository<PrintReportEntity, UUID> {
     @Query(
         """
         with total as (
-            select sdd.id as stockDocumentId,
+            select sdd.psd_id as stockDocumentId,
                 sum(coalesce(total_cost_value, 0)) as totalCostValue,
-                count(distinct sdd.pharma_id) as totalDistinctItem
+                count(distinct sdd.pharma_id) as totalDistinctItem,
+                count(1) as totalItem
             from  hms.pharma_stock_document_detail sdd
-            where sdd.id = :stockDocumentId
-            group by sdd.id
+            where sdd.psd_id = :stockDocumentId
+            and sdd.is_deleted = false
+            group by sdd.psd_id
         )
         select sd.*,
-        sd.code as stockDocumentCode,
-           storageOut.name as storageOutName,
+            sd.code as stockDocumentCode,
+            storageOut.name as storageOutName,
             pharmaType.name as pharmaTypeName,
             purpose.name as purposeName,
             sd.delivery_person as deliveryPersonName,
-            value as totalCostValue
+            total.totalDistinctItem as totalDistinctItem,
+            total.totalCostValue as totalCostValue,
+            total.totalItem as totalItem
         from  hms.pharma_stock_document sd
             left join system.sys_storage storageOut
                 on storageOut.id = sd.storage_out_id and storageOut.is_active = true and storageOut.is_deleted = false
@@ -231,7 +254,7 @@ interface StockReportRepository : JpaRepository<PrintReportEntity, UUID> {
                 on sd.pharma_type_id = pharmaType.id and pharmaType.is_active = true and pharmaType.is_deleted = false
             left join system.sys_category purpose
                 on sd.purpose_id = purpose.id and purpose.is_deleted = false and purpose.is_active = true
-            
+            left join total on total.stockDocumentId = sd.id
         where sd.id = :stockDocumentId
     """, nativeQuery = true
     )
