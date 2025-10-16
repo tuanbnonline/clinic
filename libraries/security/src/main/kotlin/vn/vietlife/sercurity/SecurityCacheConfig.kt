@@ -1,0 +1,43 @@
+package vn.vietlife.sercurity
+
+import com.github.benmanes.caffeine.cache.Cache
+import com.github.benmanes.caffeine.cache.Caffeine
+import org.redisson.Redisson
+import org.redisson.api.RedissonClient
+import org.redisson.config.Config
+import org.springframework.beans.factory.annotation.Value
+import org.springframework.context.annotation.Bean
+import org.springframework.context.annotation.Configuration
+import org.springframework.context.annotation.PropertySource
+import org.springframework.core.io.Resource
+import java.io.IOException
+import java.util.concurrent.TimeUnit
+import kotlin.time.Duration
+
+
+@Configuration
+@PropertySource("classpath:security.properties")
+class SecurityCacheConfig(
+    @Value("\${security.cacheL1.maximumSize}")
+    private val l1MaximumSize: Long,
+    @Value("\${security.cacheL1.ttl}")
+    private val l1Ttl: Long,
+) {
+
+
+    @Bean(destroyMethod = "shutdown")
+    @Throws(IOException::class)
+    fun redisson(@Value("classpath:/redisson.yaml") configFile: Resource): RedissonClient {
+        val config: Config = Config.fromYAML(configFile.inputStream)
+        return Redisson.create(config)
+    }
+
+    @Bean
+    fun securityCacheL1(): Cache<String, Set<String>> {
+        return Caffeine.newBuilder()
+            .maximumSize(l1MaximumSize) // khi đủ l1MaximumSize key -> tự động loại bỏ key ít truy cập
+            .expireAfterAccess(l1Ttl, TimeUnit.MINUTES) // xóa nếu l1Ttl phút không được truy cập
+//            .recordStats() // bật thống kê cache hit/miss
+            .build();
+    }
+}
