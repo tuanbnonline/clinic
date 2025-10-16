@@ -3,7 +3,7 @@ package vn.vietlife.outpatientservice.business.lis.hematology_biochemistry_urina
 import java.util.*
 
 class LisHbuResult(
-    val sid: String,
+    val barcode: String,
     val testResults: List<LisHbuTestResult>? = listOf()
 )
 

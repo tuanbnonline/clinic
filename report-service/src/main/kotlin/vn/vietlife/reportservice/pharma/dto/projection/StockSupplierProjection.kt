@@ -1,5 +1,7 @@
 package vn.vietlife.reportservice.pharma.dto.projection
 
+import java.math.BigDecimal
+
 interface StockSupplierProjection : StockDocumentBaseProjection {
     val storageInName: String?
     val storageInAddress: String?
@@ -12,5 +14,9 @@ interface StockSupplierProjection : StockDocumentBaseProjection {
     val currency: String?
     val receiverName: String?
 
+    val totalPayment: BigDecimal?
+    val totalPaymentString: String?
+    val totalVatValue: BigDecimal?
+    val totalCostValue: BigDecimal?
 
 }

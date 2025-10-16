@@ -13,7 +13,7 @@ class TestResultParser : AU400Parser {
 
     val classification = resultText.substring(0..1) // 2 ký tự phân loại frame
 
-    val rackNo = resultText.substring(2..5) // Số rack (4 ký tự)
+    val rackNo = resultText.substring(2..5) // Số rack (4 ký tự) - barcode dan tren rack
 
     val cupPosition = resultText.substring(6..7) // Vị trí cốc
 

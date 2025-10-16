@@ -47,11 +47,12 @@ class JwtAuthenticationFilter(
             val userId = claims.subject
             val siteId = claims["siteId"].toString()
             val username = claims["username"].toString()
-
+            val menuId = request.headers.getFirst("X-Menu-Id")
             val mutatedRequest = exchange.request.mutate()
                 .header("X-User-Id", userId)
                 .header("X-Site-Id", siteId)
                 .header("X-Username", username)
+                .header("X-Menu-Id", menuId)
                 .build()
 
             val mutatedExchange = exchange.mutate()

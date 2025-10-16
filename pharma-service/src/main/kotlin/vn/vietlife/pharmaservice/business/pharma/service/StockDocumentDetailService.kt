@@ -5,6 +5,7 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.core.config.I18n
+import vn.vietlife.pharmaservice.business.pharma.dto.DistributedBatchPharma
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentDetailDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.StockDocumentDetailRequestDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentDetailProjection
@@ -81,7 +82,12 @@ class StockDocumentDetailService(
     }
 
     fun deleteAllByPsdId(psdId: UUID) {
-        stockDocumentDetailRepository.deleteAllByPsdIdAndIsDeleted(psdId)
+        stockDocumentDetailRepository.findAllByPsdIdAndIsDeleted(psdId).map {
+            it.isDeleted = true
+            it
+        }.also {
+            stockDocumentDetailRepository.saveAll(it)
+        }
     }
 
     fun getAllByPsdIdAndPharmaId(psdId: UUID, pharmaId: UUID): List<StockDocumentDetail> {
@@ -91,6 +97,18 @@ class StockDocumentDetailService(
     fun createMultiple(body: List<StockDocumentDetailRequestDTO>): List<StockDocumentDetail> {
         return body.map {
             create(it)
+        }
+    }
+
+    fun createAllByDistributed(
+        distributedPharma: List<DistributedBatchPharma>,
+        psdId: UUID,
+        presDetailId: UUID? = null,
+    ): List<StockDocumentDetail> {
+        return distributedPharma.map {
+            it.toStockDocumentDetail(psdId, presDetailId = presDetailId)
+        }.run {
+            stockDocumentDetailRepository.saveAll(this)
         }
     }
 }

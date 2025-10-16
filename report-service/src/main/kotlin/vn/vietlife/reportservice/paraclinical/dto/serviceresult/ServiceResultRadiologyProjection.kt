@@ -17,6 +17,7 @@ interface ServiceResultRadiologyProjection {
     var orderTime: LocalDateTime?
     var serviceName: String?
     var description: String?
+    var diagnosis: String?
     var conclusion: String?
     var signedAt: LocalDateTime?
     var signedBy: String?

@@ -53,6 +53,7 @@ dependencies {
 
     implementation(project(":libraries:utils"))
     implementation(project(":libraries:core"))
+    implementation(project(":libraries:excel-util"))
 
     implementation("com.fasterxml.jackson.datatype:jackson-datatype-hibernate6:2.19.2")
     implementation("org.springframework.boot:spring-boot-starter-jooq:3.5.4")

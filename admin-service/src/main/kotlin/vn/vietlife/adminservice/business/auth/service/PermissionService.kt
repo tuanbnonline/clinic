@@ -1,6 +1,8 @@
 package vn.vietlife.adminservice.business.auth.service
 
 import com.fasterxml.jackson.databind.ObjectMapper
+import io.lettuce.core.KillArgs.Builder.user
+import org.springframework.data.redis.core.RedisTemplate
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.adminservice.business.auth.entity.Permission
@@ -21,10 +23,12 @@ class PermissionService(
     private val userRoleMenuActionRepository: UserRoleMenuActionRepository,
     private val roleMenuActionRepository: RoleMenuActionRepository,
     private val userService: UserService,
+    private val redisTemplate: RedisTemplate<String, Any>
 ) : ACategoryService<Permission>(
     repository,
     objectMapper
 ) {
+    val SECURITY_CACHE_TOPIC = "security-cache-invalidate"
     override val categoryType: CategoryType
         get() = CategoryType.PERMISSION
 
@@ -60,6 +64,16 @@ class PermissionService(
 
         userRoleMenuActionRepository.saveAll(userRoleMenuActions)
         roleMenuActionRepository.saveAll(roleMenuActions)
+        val userMenus = userRoleMenuActions.map {
+            mutableMapOf(
+                UserRoleMenuAction::userId.name to it.userId,
+                UserRoleMenuAction::menuId.name to it.menuId,
+            )
+        }
+        redisTemplate.convertAndSend(
+            SECURITY_CACHE_TOPIC,
+            objectMapper.writeValueAsString(userMenus)
+        )
     }
 
     fun getRoleMenuAction(roleId: UUID) = roleMenuActionRepository.findByRoleId(roleId)

@@ -17,7 +17,7 @@ interface MenuRepository : ICategoryHasCodeRepository<Menu> {
         WHERE m.code ILIKE concat('%',lower(:#{#searchModel.code}),'%')
             AND m.name ILIKE concat('%',lower(:#{#searchModel.name}),'%')
             AND m.isDeleted = false
-        ORDER BY m.menuGroupId ASC, m.orderNum ASC 
+        ORDER BY mg.orderNum ASC, m.orderNum ASC 
     """
     )
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<MenuDTO>
@@ -28,7 +28,7 @@ interface MenuRepository : ICategoryHasCodeRepository<Menu> {
             LEFT JOIN MenuGroup mg ON m.menuGroupId = mg.id AND mg.isDeleted = false AND mg.isActive = true 
             LEFT JOIN Menu pm ON m.parentId = pm.id AND pm.isDeleted = false AND pm.isActive = true
         WHERE m.isDeleted = false AND m.isActive = true
-        ORDER BY m.menuGroupId ASC, m.parentId ASC, m.orderNum ASC
+        ORDER BY mg.orderNum ASC, m.orderNum ASC 
     """
     )
     fun findAllActive(): List<MenuDTO>

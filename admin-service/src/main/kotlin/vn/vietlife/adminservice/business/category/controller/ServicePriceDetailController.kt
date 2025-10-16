@@ -63,8 +63,8 @@ class ServicePriceDetailController(
     }
 
     @GetMapping("/get-price-when-payment")
-    fun getPriceWhenPayment(@RequestParam serviceId: UUID, @RequestParam priceTypeId: UUID): BaseResponse {
-        return BaseResponse(servicePriceDetailService.getServicePriceDetail(serviceId, priceTypeId))
+    fun getPriceWhenPayment(@RequestParam registerServiceId: UUID, @RequestParam serviceId: UUID): BaseResponse {
+        return BaseResponse(servicePriceDetailService.getServicePriceDetail(registerServiceId, serviceId))
     }
 
     @GetMapping("/by-service")

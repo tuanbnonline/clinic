@@ -7,6 +7,7 @@ data class ExamTemplateResponse(
     var name: String? = null,
     var code: String? = null,
     var serviceId: UUID? = null,
+    var protocolId: UUID? = null,
     var owner: UUID? = null,
     var isPublic: Boolean? = true,
     var note: String? = null,
@@ -28,7 +29,7 @@ data class ExamTemplateGeneralResponse(
 }
 
 data class ExamTemplateSpecializedResponse(
-    var id: UUID? = null,
+    var items: List<ExamTemplateSpecializedItemResponse> = emptyList(),
 )
 
 data class ExamIcdTemplateResponse(
@@ -40,3 +41,10 @@ data class ExamIcdTemplateResponse(
 ) {
 
 }
+
+data class ExamTemplateSpecializedItemResponse(
+    var id: UUID? = null,
+    var protocolConfigId: UUID? = null,
+    var data: Boolean? = null,
+    var textNote: String? = null,
+)

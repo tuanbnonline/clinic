@@ -230,7 +230,8 @@ WHERE hp.is_deleted = FALSE
        COALESCE(hr.code, null)                       AS registerCode,
        COALESCE(hr.register_date, scc.contract_time) AS registerDate,
        COALESCE(se1.full_name, se2.full_name)        AS receptionStaff,
-       COALESCE(sd1.name, sd2.name)                  AS roomDoctor
+       COALESCE(sd1.name, sd2.name)                  AS roomDoctor,
+       COALESCE(hr.is_insurance, null)              AS insurance
 FROM hms.patient hp
          LEFT JOIN hms.register hr
                    ON hr.patient_id = hp.id

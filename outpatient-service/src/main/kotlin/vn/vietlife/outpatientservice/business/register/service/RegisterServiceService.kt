@@ -21,6 +21,7 @@ import vn.vietlife.outpatientservice.business.examination.service.ExamService
 import vn.vietlife.outpatientservice.business.register.constants.FeeStatus
 import vn.vietlife.outpatientservice.business.register.dto.request.PrescribedService
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
+import vn.vietlife.outpatientservice.business.register.dto.request.RegisterServiceInformation
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceCoordinationRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceDeptRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceFunctionalTestRequest
@@ -61,7 +62,7 @@ class RegisterServiceService(
 //    private val lisClient: LisClient,
     private val requestUtils: RequestUtils,
     private val examService: ExamService,
-    private val registerRepository: RegisterRepository
+    private val registerRepository: RegisterRepository,
 ) {
     val logger = LoggerFactory.getLogger(this::class.java)
 
@@ -110,11 +111,11 @@ class RegisterServiceService(
 
     //Tiep nhan
     fun editOrSaveRegisterPrescribedService(
-        registerRequest: RegisterRequest, patient: PatientEntity, register: RegisterEntity, exam: ExamEntity
+        registerRequest: RegisterRequest, patient: PatientEntity, register: RegisterEntity, exam: ExamEntity,
+        registerServiceInfo: RegisterServiceInformation,
     ): RegisterServiceEntity {
-        val isCombo = registerRequest.registerPoliciesInfo?.combos?.isNotEmpty() ?: false
 
-        val areaIdFeign = registerRequest.registerServiceInfo?.deptService?.let { deptId ->
+        val areaIdFeign = registerServiceInfo.deptService?.let { deptId ->
             adminClient.getByTableNameAndId<LinkedHashMap<String, Any>>(
                 "DEPARTMENT",
                 deptId
@@ -129,7 +130,7 @@ class RegisterServiceService(
             }
         }
         val service =
-            registerRequest.registerServiceInfo?.serviceId?.let { serviceId ->
+            registerServiceInfo.serviceId?.let { serviceId ->
                 adminClient.getServiceByIdDetail(
                     serviceId
                 )
@@ -142,7 +143,7 @@ class RegisterServiceService(
                     }
                 }
         val newRegisterServiceEntity = RegisterServiceEntity().apply {
-            registerRequest.registerServiceInfo?.let {
+            registerServiceInfo.let {
                 id = it.id
                 serviceId = it.serviceId!!
                 serviceGroupId = service?.serviceGroupId
@@ -154,15 +155,15 @@ class RegisterServiceService(
                 typePriceId = it.priceTypeId
                 deptService = it.deptService
                 price = it.price
-                this.isCombo = isCombo
+                this.isCombo = it.isCombo
                 comboId =
-                    if (isCombo) registerRequest.registerPoliciesInfo?.combos?.first()?.comboId else null
-                comboPrice = if (isCombo) it.price else null
+                    if (isCombo == true) registerServiceInfo.comboId else null
+                comboPrice = if (isCombo == true) it.price else null
                 quantity = 1
                 examId = exam.id
                 cost = (it.price ?: BigDecimal.ZERO).multiply(BigDecimal(1))
-//                registerOrderId = registerOrder?.id
-//                registerOrderNumber = registerOrder?.registerOrderNumber
+                //                registerOrderId = registerOrder?.id
+                //                registerOrderNumber = registerOrder?.registerOrderNumber
                 if (registerRequest.registerInfo?.noFees == true) {
                     status = RegisterServiceStatus.PENDING_EXECUTION
                     feeStatus = FeeStatus.UNPAID
@@ -198,17 +199,17 @@ class RegisterServiceService(
                 mutableListOf(newRegisterServiceEntity)
             ).first()
 
-        // Nếu dịch vụ tiếp nhận khác với dịch vụ đã tồn tại trong phiếu tiếp nhận
-
+//         Nếu dịch vụ tiếp nhận khác với dịch vụ đã tồn tại trong phiếu tiếp nhận
+//
 //        Cho phép chỉnh sửa thông tin dịch vụ đăng ký nếu có trạng thái thu tiền = chưa thanh toán, update dữ liệu register_service, không tạo bản ghi mới
-
+//
 //        Trường hợp dịch vụ trước khi sửa có phiếu khám:
-        //        Nếu dịch vụ sau thay đổi là dịch vụ khám: update exam. service_id
-        //        Nếu dịch vụ sau thay đổi không phải dịch vụ khám: xóa phiếu khám gán dịch vụ trước đó
+//                Nếu dịch vụ sau thay đổi là dịch vụ khám: update exam. service_id
+//                Nếu dịch vụ sau thay đổi không phải dịch vụ khám: xóa phiếu khám gán dịch vụ trước đó
 //
 //        Trường hợp dịch vụ trước thay đổi không phải phiếu khám
-        //        Nếu dịch vụ sau thay đổi là dịch vụ khám: tạo phiếu khám để gán
-        //        Nếu dịch vụ sau thay đổi không phải dịch vụ khám: chỉ update service_id trong bảng register_service
+//                Nếu dịch vụ sau thay đổi là dịch vụ khám: tạo phiếu khám để gán
+//                Nếu dịch vụ sau thay đổi không phải dịch vụ khám: chỉ update service_id trong bảng register_service
 
         if (oldRegisterService.feeStatus == FeeStatus.PAID)
             throw OperationException(
@@ -217,6 +218,7 @@ class RegisterServiceService(
             )
 
         return RegisterServiceEntity()
+
     }
 
     //Chi Dinh Kham Benh
@@ -306,6 +308,10 @@ class RegisterServiceService(
 
     fun findFirstByRegisterIdOrderByCreatedTime(registerId: UUID): RegisterServiceEntity? {
         return registerServiceRepository.findFirstByRegisterIdOrderByCreatedAtDesc(registerId)
+    }
+
+    fun findByRegisterIdOrderByCreatedTime(registerId: UUID): List<RegisterServiceProjection>? {
+        return registerServiceRepository.findByRegisterIdOrderByCreatedAtDesc(registerId)
     }
 
     fun getWaitingPatientService(serviceId: UUID): List<PatientWaitingServiceProjection> {
@@ -576,7 +582,7 @@ class RegisterServiceService(
 
     fun updateStatusRegisterService(
         registerServiceId: UUID,
-        registerServiceStatus: RegisterServiceStatus
+        registerServiceStatus: RegisterServiceStatus,
     ): RegisterServiceEntity? {
         return try {
             val entity = registerServiceRepository.findById(registerServiceId).orElse(null)
@@ -588,6 +594,109 @@ class RegisterServiceService(
             logger.error("Error updating status register services after paraclinical tests: ${e.message}", e)
             throw e
         }
+    }
+
+    fun createRegisterOrder(
+        registerServiceInfo: RegisterServiceInformation,
+        registerEntity: RegisterEntity,
+        exam: ExamEntity?,
+    ): RegisterOrderEntity {
+        //Ktra serviceId
+
+        return registerOrderService.createRegisterOrder(registerServiceInfo, registerEntity, exam)
+
+    }
+
+    fun createRegisterService(
+        registerServiceInfo: RegisterServiceInformation,
+        registerEntity: RegisterEntity,
+        registerOrder: RegisterOrderEntity,
+        exam: ExamEntity?,
+        noFee: Boolean,
+    ): RegisterServiceEntity {
+        val areaIdFeign = registerServiceInfo.deptService?.let { deptId ->
+            adminClient.getByTableNameAndId<LinkedHashMap<String, Any>>(
+                "DEPARTMENT",
+                deptId
+            ).run {
+                if (this.status == HttpStatus.OK.value()) {
+                    (this.data?.getOrDefault("areaId", null) as String?)?.let { areaId ->
+                        UUID.fromString(areaId)
+                    }
+                } else {
+                    null
+                }
+            }
+        }
+
+        val registerServiceEntity = RegisterServiceEntity(
+            regNum = registerEntity.code,
+            patientId = registerEntity.patientId,
+            registerId = registerEntity.id,
+            examId = exam?.id,
+            registerOrderNumber = registerOrder.registerOrderNumber,
+            registerOrderId = registerOrder.id,
+            orderType = RegisterServiceEntity.OrderType.BY_REGISTER,
+            serviceTypeId = registerOrder.serviceTypeId,
+            serviceGroupId = registerOrder.serviceGroupId,
+            serviceId = registerServiceInfo.serviceId,
+            typePriceId = registerServiceInfo.priceTypeId,
+            priceId = registerServiceInfo.priceId,
+            price = if (registerServiceInfo.isCombo != true) registerServiceInfo.price else null,
+            quantity = registerServiceInfo.quantity?.toInt(),
+            isCombo = registerServiceInfo.isCombo,
+            comboId = registerServiceInfo.comboId,
+            comboPrice = if (registerServiceInfo.isCombo == true) registerServiceInfo.price else null,
+            deptOrder = requestUtils.getDepartmentId(),
+            userOrder = requestUtils.getEmployeeId(),
+            areaId = areaIdFeign,
+            deptService = registerServiceInfo.deptService,
+
+            )
+
+        registerServiceEntity.apply {
+            if (noFee) {
+                status = RegisterServiceStatus.PENDING_EXECUTION
+                feeStatus = FeeStatus.UNPAID
+            } else {
+                status = RegisterServiceStatus.CREATED
+                feeStatus = FeeStatus.UNPAID
+            }
+        }
+
+        return registerServiceRepository.save(registerServiceEntity)
+    }
+
+    fun updateRegisterOrder(
+        registerServiceInfo: RegisterServiceInformation,
+        registerEntity: RegisterEntity,
+        exam: ExamEntity?,
+    ): RegisterOrderEntity {
+        return registerOrderService.updateRegisterOrder(registerServiceInfo, registerEntity, exam)
+    }
+
+    fun updateRegisterService(
+        registerServiceInfo: RegisterServiceInformation,
+        registerEntity: RegisterEntity,
+        registerOrder: RegisterOrderEntity,
+        exam: ExamEntity?,
+        noFee: Boolean,
+    ): RegisterServiceEntity {
+        //Xoa het register service di tao lai
+
+        registerServiceRepository.findAllByRegisterIdAndIsDeletedFalseAndIsActiveTrue(registerId = registerEntity.id!!)
+            .forEach {
+                it.isDeleted = true
+                registerServiceRepository.save(it)
+            }
+
+        return createRegisterService(
+            registerServiceInfo,
+            registerEntity,
+            registerOrder,
+            exam,
+            noFee
+        )
     }
 
 }

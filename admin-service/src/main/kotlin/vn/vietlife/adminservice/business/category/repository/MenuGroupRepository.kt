@@ -14,6 +14,7 @@ interface MenuGroupRepository : ICategoryHasCodeRepository<MenuGroup> {
         WHERE mg.code ILIKE concat('%',lower(:#{#searchModel.code}),'%')
             AND mg.name ILIKE concat('%',lower(:#{#searchModel.name}),'%')
             AND mg.isDeleted = false
+        ORDER BY mg.orderNum
     """
     )
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<MenuGroup>

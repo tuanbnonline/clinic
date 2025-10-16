@@ -80,4 +80,6 @@ class ServiceService(
     fun getAllService(): List<ServiceEntity> {
         return repository.findByIsActiveTrueAndIsDeletedFalse()
     }
+
+    fun getByGroup(serviceGroupId: UUID) = repository.findByServiceGroupId(serviceGroupId)
 }
