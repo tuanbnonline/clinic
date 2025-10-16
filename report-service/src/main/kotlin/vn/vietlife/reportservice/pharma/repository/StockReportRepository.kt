@@ -300,9 +300,19 @@ interface StockReportRepository : JpaRepository<PrintReportEntity, UUID> {
 
     @Query(
         """
+            with total as (
+            select sdd.stock_forecasting_id as stockDocumentId,
+                sum(coalesce(null, 0)) as totalForecastValue,
+                count(distinct sdd.pharma_id) as totalDistinctItem,
+                sum(coalesce(null, 0)) as totalCostValue,
+                count(1) as totalItem
+            from  hms.stock_forecasting_detail sdd
+            where sdd.stock_forecasting_id = :stockForecastId
+            group by sdd.stock_forecasting_id
+        )
         select 
             sf.id as id,
-            sf.code as code,
+            sf.code as stockDocumentCode,
             sf.stock_period_id as stockPeriodId,
             ssp.value as stockPeriodValue,
             sf.date as date,
@@ -324,17 +334,22 @@ interface StockReportRepository : JpaRepository<PrintReportEntity, UUID> {
             sf.is_active as isActive,
             sf.is_deleted as isDeleted,
             sf.created_at as createdAt,
-            sf.created_by as createdBy
+            sf.created_by as createdBy,
+            total.totalDistinctItem as totalDistinctItem,
+            total.totalCostValue as totalCostValue,
+            total.totalForecastValue as totalForecastValue,
+            total.totalItem as totalItem
         from hms.stock_forecasting sf
             left join system.sys_stock_period ssp on ssp.id = sf.stock_period_id
             left join system.sys_storage ss on ss.id = sf.storage_order and ss.is_deleted = false and ss.is_active = true
             left join system.sys_employee se on se.id = sf.employee_order and ss.is_deleted = false and ss.is_active = true
             left join system.sys_pharma_type spt on spt.id = sf.pharma_type and spt.is_deleted = false and ss.is_active = true
+            left join total on total.stockDocumentId = sf.id
         where sf.is_deleted = false
-        and sf.id = :stockDocumentId
+        and sf.id = :stockForecastId
     """, nativeQuery = true
     )
-    fun getStockForecastGeneral(stockDocumentId: UUID): StockForecastProjection
+    fun getStockForecastGeneral(stockForecastId: UUID): StockForecastProjection
 
     @Query(
         """
