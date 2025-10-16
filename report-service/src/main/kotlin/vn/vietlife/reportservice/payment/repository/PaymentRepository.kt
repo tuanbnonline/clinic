@@ -369,6 +369,62 @@ ORDER BY TO_DATE(createDate, 'DD/MM/YYYY')
 
     @Query(
         """
+    SELECT TO_CHAR(f.fee_time, 'DD/MM/YYYY')            AS feeDate,
+       r.code                                       AS registerCode,
+       p.code                                       AS patientCode,
+       p.full_name                                  AS patientName,
+       f.fee_number                                 AS feeNumber,
+       sg.name                                      AS serviceGroupName,
+       ss.name                                      as serviceName,
+       fd.quantity                                  AS quantity,
+       fd.fee_price_base                            AS feePriceBase,
+       0                                            AS surcharge,    -- phu thu
+       fd.fee_insurance_amount                      AS insuranceAmount,
+       fd.fee_total_revenue                         AS feeTotalRevenue,
+       fd.fee_total_amount                          AS feeTotalAmount,
+       fd.fee_discount                              AS feeDiscount,
+       0                                            AS deduction,    -- chiết khấu
+       CASE
+           WHEN fd.fee_total_revenue = 0 THEN 0
+           ELSE fd.fee_discount * 100 / fd.fee_total_revenue
+           END                                      AS reductionRate,
+       discount.name                                AS discountReason,
+       hfd.discount_ref_no                          AS discountRefNo,
+       (fd.fee_total_revenue - fd.fee_discount - 0) AS intoMoneyFee, -- thành tiền - giảm gia - ck
+
+       payment_method.name                          AS feePaymentMethod,
+       resource_visit.name                          AS resourceVisit,
+       user_order.full_name                         AS userOrder,
+       user_service.full_name                       AS userService
+
+FROM hms.fee_detail fd
+         LEFT JOIN hms.register_service rs ON fd.fee_item_id = rs.id
+         LEFT JOIN hms.fee f ON fd.fee_id = f.id
+         LEFT JOIN hms.register r ON f.register_id = r.id
+         LEFT JOIN hms.patient p ON f.pid = p.id
+         LEFT JOIN system.sys_service ss ON rs.service_id = ss.id
+         LEFT JOIN system.sys_service_group sg ON rs.service_group_id = sg.id
+         LEFT JOIN system.sys_category payment_method ON f.fee_payment_method_id = payment_method.id
+         LEFT JOIN hms.fee_discount hfd ON f.fee_discount_id = hfd.id
+         LEFT JOIN system.sys_category discount ON hfd.discount_reason = discount.id
+         LEFT JOIN system.sys_category resource_visit ON r.resource_visit = resource_visit.id
+         LEFT JOIN system.sys_employee user_order ON rs.user_order = user_order.id
+         LEFT JOIN system.sys_employee user_service ON rs.user_service = user_service.id
+WHERE rs.fee_status = 1
+    AND f.site_id = :#{#siteId}
+  AND f.fee_time BETWEEN :#{#fromDate} AND :#{#toDate}
+ORDER BY r.register_date
+    """,
+        nativeQuery = true
+    )
+    fun getDataBCDoanhThuDVChiTiet(
+        siteId: UUID?,
+        fromDate: LocalDateTime?,
+        toDate: LocalDateTime?
+    ): List<BCDoanhThuDVChiTietRes>
+
+    @Query(
+        """
     SELECT siteId,
        date,
        createdAt,
@@ -427,6 +483,46 @@ ORDER BY TO_DATE(createdAt, 'DD/MM/YYYY')
         fromDate: LocalDateTime?,
         toDate: LocalDateTime?
     ): List<BC014ChiTietPhieuChiRes>
+
+    @Query(
+        """
+    SELECT TO_CHAR(f.fee_time, 'DD/MM/YYYY') AS feeDate,
+       r.code                            AS registerCode,
+       p.code                            AS patientCode,
+       p.full_name                       AS patientName,
+       p.phone_number                    AS phoneNumber,
+       gender.name                       AS gender,
+       TO_CHAR(p.date_of_birth, 'DD/MM/YYYY')  AS dateOfBirth,
+       r.age                             AS age,
+       p.full_address                    AS fullAddress,
+       sg.name                           AS serviceGroupName,
+       ss.name                           as serviceName,
+       fd.quantity                       AS quantity,
+       fd.fee_price_base                 AS feePriceBase,
+       fd.fee_total_revenue              AS feeTotalRevenue,
+       fd.fee_total_revenue              AS unrealizedRevenue
+
+FROM hms.fee_detail fd
+         LEFT JOIN hms.fee f ON fd.fee_id = f.id
+         LEFT JOIN hms.register_service rs ON fd.fee_item_id = rs.id
+         LEFT JOIN hms.register r ON rs.register_id = r.id
+         LEFT JOIN hms.patient p ON r.patient_id = p.id AND f.pid = p.id
+         LEFT JOIN system.sys_category gender ON p.gender = gender.id
+         LEFT JOIN system.sys_service_group sg ON rs.service_group_id = sg.id
+         LEFT JOIN system.sys_service ss ON rs.service_id = ss.id
+WHERE rs.status = 2
+  and rs.fee_status = 1
+AND fd.site_id = :#{#siteId}
+AND f.fee_time BETWEEN :#{#fromDate} AND :#{#toDate}
+ORDER BY f.fee_time
+    """,
+        nativeQuery = true
+    )
+    fun getDataBC023DTChuaThucHien(
+        siteId: UUID?,
+        fromDate: LocalDateTime?,
+        toDate: LocalDateTime?
+    ): List<BC023DTChuaThucHienRes>
 
     @Query(
         """

@@ -166,3 +166,47 @@ interface BC014ChiTietPhieuChiRes {
     var description: String?
     var amount: BigDecimal?
 }
+
+interface BC023DTChuaThucHienRes {
+    var feeDate: String?
+    var registerCode: String?
+    var patientCode: String?
+    var patientName: String?
+    var phoneNumber: String?
+    var gender: String?
+    var dateOfBirth: String?
+    var age: String?
+    var fullAddress: String?
+    var serviceGroupName: String?
+    var serviceName: String?
+    var quantity: Int?
+    var feePriceBase: BigDecimal?
+    var feeTotalRevenue: BigDecimal?
+    var unrealizedRevenue: BigDecimal?
+}
+
+interface BCDoanhThuDVChiTietRes {
+    var feeDate: String?
+    var registerCode: String?
+    var patientCode: String?
+    var patientName: String?
+    var feeNumber: String?
+    var serviceGroupName: String?
+    var serviceName: String?
+    var quantity: Int?
+    var feePriceBase: BigDecimal?
+    var surcharge: BigDecimal?
+    var insuranceAmount: BigDecimal?
+    var feeTotalRevenue: BigDecimal?
+    var feeTotalAmount: BigDecimal?
+    var feeDiscount: BigDecimal?
+    var deduction: BigDecimal?
+    var reductionRate: BigDecimal?
+    var discountReason: String?
+    var discountRefNo: String?
+    var feeTotalPaid: BigDecimal?
+    var feePaymentMethod: String?
+    var resourceVisit: String?
+    var userOrder: String?
+    var userService: String?
+}
