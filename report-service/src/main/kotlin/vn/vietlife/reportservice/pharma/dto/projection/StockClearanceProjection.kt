@@ -9,9 +9,18 @@ interface StockClearanceProjection : StockDocumentBaseProjection {
     val date: LocalDate?
     val note: String?
 
-    val totalVatValue: BigDecimal?
-    val totalCostValue: BigDecimal?
+    val unitPurchaseName: String?
+    val contractNumber: String?
+    val unitPhoneNumber: String?
+    val unitAddress: String?
+    val approverName: String?
+    val createdByName: String?
+    val reason: String?
 
+    val totalItem: Int?
+    val totalDistinctItem: Int?
+    val totalCostValue: BigDecimal?
+    val totalPaymentValue: BigDecimal?
 }
 
 interface StockClearanceItemProjection : StockDocumentDetailBaseProjection {
@@ -22,5 +31,7 @@ interface StockClearanceItemProjection : StockDocumentDetailBaseProjection {
     val manufacturerName: String?
     val countryName: String?
     val priceCost: BigDecimal?
+    val priceSell: BigDecimal?
     override val totalCostValue: BigDecimal?
+    override val totalPayment: BigDecimal?
 }

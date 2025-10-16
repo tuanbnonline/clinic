@@ -10,9 +10,7 @@ class ImportDomesticAgreementConstants {
             "renewalTimes" to HeaderNameCoordinates.of("Renewal times", 3),
             "startDate" to HeaderNameCoordinates.of("Start date", 4),
             "endDate" to HeaderNameCoordinates.of("End date", 5),
-            "description" to HeaderNameCoordinates.of(
-                "Description", 6,
-            )
+            "description" to HeaderNameCoordinates.of("Description", 6)
         )
         val AGREEMENT_EXTENT_IMPORT = mutableMapOf(
             "headerRow" to 5,

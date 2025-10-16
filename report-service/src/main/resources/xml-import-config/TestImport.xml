@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<workbook>
+    <worksheet idx="0">
+        <section startRow="0" endRow="1"/>
+        <loop startRow="1" endRow="1" items="testDTOs" var="testDTO"
+              varType="vn.vietlife.reportservice.pharma.controller.TestDTO">
+            <section startRow="1" endRow="1">
+                <mapping row="1" col="1">testDTO.field1</mapping>
+                <mapping row="1" col="2">testDTO.field2</mapping>
+                <mapping row="1" col="3">testDTO.field3</mapping>
+                <mapping row="1" col="4">testDTO.field4</mapping>
+            </section>
+            <loopbreakcondition>
+                <rowcheck offset="0"/>
+            </loopbreakcondition>
+        </loop>
+    </worksheet>
+</workbook>
