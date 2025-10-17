@@ -187,6 +187,13 @@ interface ServiceRepository : ICategoryHasCodeRepository<Service> {
     )
     fun findMaxCodeNumber(): Int?
 
+    @Query("""
+        SELECT s FROM Service s
+            JOIN ServiceGroup sg ON sg.id = s.serviceGroupId AND sg.isDeleted = FALSE AND sg.isActive = TRUE
+        WHERE sg.id = :serviceGroupId
+    """)
+    fun findByServiceGroupId(serviceGroupId: UUID): List<Service>
+
     @Query(
         """
         select new vn.vietlife.adminservice.business.category.dto.response.ServiceDTO(

@@ -1,5 +1,6 @@
 package vn.vietlife.paymentservice.business.payment.dto.response
 
+import com.fasterxml.jackson.annotation.JsonProperty
 import java.time.LocalDateTime
 import java.util.*
 
@@ -30,6 +31,7 @@ interface PatientInforResponse {
     val receptionStaff: String?
     val fullAddress: String?
     val billingStaff: String?
+    val insurance: Boolean?
 //    val registerStatus: Long?
 //    val registerId: UUID?
 }

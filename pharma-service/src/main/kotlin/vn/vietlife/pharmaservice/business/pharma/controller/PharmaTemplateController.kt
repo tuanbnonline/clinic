@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
+import vn.vietlife.pharmaservice.business.pharma.dto.request.PharmaTemplateWithDetails
 import vn.vietlife.pharmaservice.business.pharma.entity.PharmaTemplate
 import vn.vietlife.pharmaservice.business.pharma.entity.PharmaTemplateDetail
 import vn.vietlife.pharmaservice.business.pharma.service.PharmaTemplateService
@@ -57,4 +58,8 @@ class PharmaTemplateController(
         @PathVariable pharmaTemplateId: UUID,
         @PathVariable pharmaTemplateDetailId: UUID
     ) = BaseResponse(pharmaTemplateService.removePharmaTemplateDetail(pharmaTemplateId, pharmaTemplateDetailId))
+
+    @PostMapping("with-details")
+    fun savePharmaTemplateWithDetails(@RequestBody pharmaTemplateWithDetails: PharmaTemplateWithDetails) =
+        BaseResponse(pharmaTemplateService.savePharmaTemplateWithDetails(pharmaTemplateWithDetails))
 }

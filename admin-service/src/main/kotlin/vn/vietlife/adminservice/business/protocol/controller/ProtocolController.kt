@@ -99,14 +99,14 @@ internal class ProtocolController(
 
     @GetMapping("/{protocolId}/mapping-service")
     fun getProtocolServices(@PathVariable protocolId: UUID) =
-        BaseResponse(protocolServicesService.getByProtocolServices(protocolId))
+        BaseResponse(protocolServicesService.getByProtocol(protocolId))
 
     @PostMapping("/{protocolId}/mapping-service")
     fun saveProtocolServices(
         @PathVariable protocolId: UUID,
-        speciality: UUID,
+        serviceGroupId: UUID,
         @RequestBody serviceIds: List<UUID>
-    ) = BaseResponse(protocolServicesService.saveProtocolServices(protocolId, speciality, serviceIds))
+    ) = BaseResponse(protocolServicesService.saveProtocolServices(protocolId, serviceGroupId, serviceIds))
 
     @GetMapping("/service-protocols")
     fun getServiceProtocols(serviceId: UUID) =

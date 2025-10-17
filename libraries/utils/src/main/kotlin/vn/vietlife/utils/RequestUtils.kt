@@ -60,6 +60,7 @@ class RequestUtils(
     fun getDepartmentId(): UUID? = getMetadata()?.departmentId
     fun getStorageId(): UUID? = getMetadata()?.storageId
     fun getEmployeeId(): UUID? = getMetadata()?.employeeId
+    fun getMenuId(): UUID? = getHeader("X-Menu-Id")?.toUuidOrNull()
 }
 
 data class RequestMetadata(

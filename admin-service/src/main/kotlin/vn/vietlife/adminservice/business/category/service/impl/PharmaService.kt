@@ -87,7 +87,7 @@ class PharmaService(
     override val categoryType: CategoryType
         get() = CategoryType.PHARMA
 
-    fun getPharmaPrice(pharmaId: UUID, priceType: UUID): UUID = repository.getPharmaPrice(pharmaId, priceType)
+    fun getPharmaPrice(pharmaId: UUID, priceType: UUID) = repository.getPharmaPrice(pharmaId, priceType)
     fun searchSimple(searchModel: SearchPharmaRequestDTO, pageable: Pageable): Page<Pharma> {
         return repository.searchSimple(searchModel, pageable)
     }

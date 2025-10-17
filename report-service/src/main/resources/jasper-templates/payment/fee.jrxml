@@ -44,6 +44,7 @@
     <parameter name="patientLeftover" class="java.lang.String"/>
     <parameter name="feeDate" class="java.lang.String"/>
     <parameter name="feePaymentDoc" class="java.lang.String"/>
+    <parameter name="feeDiscount" class="java.lang.String"/>
     <field name="serviceName" class="java.lang.String"/>
     <field name="price" class="java.math.BigDecimal"/>
     <field name="quantity" class="java.lang.Integer"/>
@@ -58,22 +59,22 @@
             <expression><![CDATA["assets/logo-vietlife-clinic.png"]]></expression>
         </element>
 
-        <element kind="textField" uuid="7024e5d7-eba0-46a8-b286-7dd5c6c8ce1e" stretchType="ElementGroupHeight" x="120"
-                 y="0" width="260" height="15" fontName="DejaVu Sans" textAdjust="StretchHeight" blankWhenNull="true"
+        <element kind="textField" uuid="7024e5d7-eba0-46a8-b286-7dd5c6c8ce1e" stretchType="ElementGroupHeight" x="100"
+                 y="0" width="280" height="15" fontName="DejaVu Sans" textAdjust="StretchHeight" blankWhenNull="true"
                  bold="true" hTextAlign="Right" vTextAlign="Middle" style="base">
             <expression><![CDATA[$P{siteName}]]></expression>
         </element>
-        <element kind="textField" uuid="c1845f08-0a56-4aca-b491-03cb8612f824" stretchType="ContainerHeight" x="120"
-                 y="15" width="260" height="15" fontName="DejaVu Sans" textAdjust="StretchHeight" blankWhenNull="true"
+        <element kind="textField" uuid="c1845f08-0a56-4aca-b491-03cb8612f824" stretchType="ContainerHeight" x="100"
+                 y="15" width="280" height="15" fontName="DejaVu Sans" textAdjust="StretchHeight" blankWhenNull="true"
                  bold="false" hTextAlign="Right" vTextAlign="Middle" style="base">
             <expression><![CDATA["Địa chỉ: " + $P{siteAddress}]]></expression>
         </element>
-        <element kind="textField" uuid="9e89cd51-d063-431d-aa19-1fe50dd5f407" x="120" y="30" width="260" height="15"
+        <element kind="textField" uuid="9e89cd51-d063-431d-aa19-1fe50dd5f407" x="100" y="30" width="280" height="15"
                  fontName="DejaVu Sans" blankWhenNull="true" bold="false" hTextAlign="Right" vTextAlign="Middle"
                  textAdjust="StretchHeight" positionType="Float" style="base">
             <expression><![CDATA["SĐT: " + $P{sitePhone}]]></expression>
         </element>
-        <element kind="textField" uuid="5588bee7-2c95-46e8-a10d-d9e7145e9af7" x="120" y="45" width="260" height="15"
+        <element kind="textField" uuid="5588bee7-2c95-46e8-a10d-d9e7145e9af7" x="100" y="45" width="280" height="15"
                  textAdjust="StretchHeight" style="base"
                  fontName="DejaVu Sans" blankWhenNull="true" bold="false" hTextAlign="Right" vTextAlign="Middle"
                  positionType="Float">
@@ -265,7 +266,7 @@
                  x="55" y="40" width="300" height="15"
                  fontName="DejaVu Sans" style="base" bold="true" hTextAlign="Left"
                  positionType="Float">
-            <expression><![CDATA[$P{feePaymentTotal}]]></expression>
+            <expression><![CDATA[$P{feeDiscount}]]></expression>
         </element>
 
         <element kind="staticText" uuid="bae97924-21e2-40e1-becb-0bafcf899b4b" x="0" y="55" width="70" height="15"

@@ -83,6 +83,8 @@ class ServiceService(
         return repository.findByIsActiveTrueAndIsDeletedFalse()
     }
 
+    fun getByGroup(serviceGroupId: UUID) = repository.findByServiceGroupId(serviceGroupId)
+
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<out Any>? {
 
         return when (searchModel.hasPrice) {

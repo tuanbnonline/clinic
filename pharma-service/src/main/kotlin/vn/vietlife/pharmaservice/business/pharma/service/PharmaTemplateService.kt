@@ -4,6 +4,7 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.pharmaservice.business.pharma.constant.PharmaTemplateType
+import vn.vietlife.pharmaservice.business.pharma.dto.request.PharmaTemplateWithDetails
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.PharmaTemplateProjection
 import vn.vietlife.pharmaservice.business.pharma.entity.PharmaTemplate
 import vn.vietlife.pharmaservice.business.pharma.entity.PharmaTemplateDetail
@@ -57,7 +58,6 @@ class PharmaTemplateService(
         pharmaTemplateDetails.forEach { it.pharmaTemplateId = pharmaTemplateId }
 
         return pharmaTemplateDetailRepository.saveAll(pharmaTemplateDetails)
-
     }
 
     fun savePharmaTemplateDetail(
@@ -77,5 +77,13 @@ class PharmaTemplateService(
 
         pharmaTemplateDetail.isDeleted = true
         return pharmaTemplateDetailRepository.save(pharmaTemplateDetail)
+    }
+
+    fun savePharmaTemplateWithDetails(pharmaTemplateWithDetails: PharmaTemplateWithDetails): PharmaTemplateWithDetails {
+        val pharmaTemplate = savePharmaTemplate(pharmaTemplateWithDetails.pharmaTemplate)
+        pharmaTemplateWithDetails.details.forEach { it.pharmaTemplateId = pharmaTemplate.id }
+        val pharmaTemplateDetails = pharmaTemplateDetailRepository.saveAll(pharmaTemplateWithDetails.details)
+
+        return PharmaTemplateWithDetails(pharmaTemplate, pharmaTemplateDetails)
     }
 }
