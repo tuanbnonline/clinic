@@ -205,8 +205,19 @@ interface BCDoanhThuDVChiTietRes {
     var discountReason: String?
     var discountRefNo: String?
     var feeTotalPaid: BigDecimal?
+    var cashAmount: BigDecimal?
+    var transferAmount: BigDecimal?
+    var walletAmount: BigDecimal?
+    var otherAmount: BigDecimal?
     var feePaymentMethod: String?
+    var registerCodeFirst: String?
     var resourceVisit: String?
+    var resourceUser: String?
+    var specName: String?
+    var saleName: String?
     var userOrder: String?
     var userService: String?
+    var contractNumber: String?
+    var comboName: String?
+    var description: String?
 }
