@@ -9,6 +9,8 @@ import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.outpatientservice.business.lis.LAB_RESOURCE
 import vn.vietlife.outpatientservice.constant.ENDPOINT_PREFIX
+import vn.vietlife.sercurity.Action
+import vn.vietlife.sercurity.Permission
 import vn.vietlife.utils.payload.BaseResponse
 import java.util.*
 
@@ -17,7 +19,7 @@ import java.util.*
 class CytologyServiceTestResultController(//XN TBH
     val cytologyServiceTestResultService: CytologyServiceTestResultService
 ) {
-
+    @Permission(Action.VIEW)
     @GetMapping("/{resultHeaderId}/detail/{serviceId}")
     fun findDetailTestResultByRegisterOrderNumber(
         @PathVariable resultHeaderId: UUID,
@@ -32,6 +34,7 @@ class CytologyServiceTestResultController(//XN TBH
     }
 
     //Luu tam
+    @Permission( Action.EDIT)
     @PutMapping("/{resultHeaderId}/detail/{serviceId}")
     fun saveTestResult(
         @PathVariable resultHeaderId: UUID,
@@ -50,6 +53,7 @@ class CytologyServiceTestResultController(//XN TBH
     }
 
     //Xac nhan ket qua
+    @Permission( Action.EDIT)
     @PutMapping("/{resultHeaderId}/confirm/{serviceId}")
     fun confirmResult(
         @PathVariable resultHeaderId: UUID,
@@ -59,6 +63,7 @@ class CytologyServiceTestResultController(//XN TBH
     }
 
     //tra ket qua
+    @Permission( Action.EDIT)
     @PutMapping("/{resultHeaderId}/delivery")
     fun deliveryResult(
         @PathVariable resultHeaderId: UUID,

@@ -19,7 +19,7 @@ import vn.vietlife.utils.payload.BaseResponse
 
 @RestController
 @RequestMapping("${ENDPOINT_PREFIX}${LAB_RESOURCE}")
-@Permission(dataSource = DataSource.DB, Action.VIEW, Action.EDIT, Action.DELETE)
+@Permission(Action.VIEW)
 class LisTestResultController(
     private val lisTestResultService: LisTestResultService,
 ) {
@@ -52,6 +52,4 @@ class LisTestResultController(
     ): BaseResponse {
         return BaseResponse(lisTestResultService.searchOtherResult(searchModel, pageable))
     }
-
-
 }
