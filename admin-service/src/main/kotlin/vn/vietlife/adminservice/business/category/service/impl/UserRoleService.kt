@@ -14,4 +14,6 @@ class UserRoleService(
 ) : ACategoryService<UserRole>(repository, objectMapper) {
     override val categoryType: CategoryType
         get() = CategoryType.USER_ROLE
+
+
 }
