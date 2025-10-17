@@ -2,6 +2,7 @@ package vn.vietlife.outpatientservice.business.register.controller
 
 import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.*
+import vn.vietlife.outpatientservice.business.register.dto.request.IsSamePatientRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.PatientSearchRequestDTO
 import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
 import vn.vietlife.outpatientservice.business.register.service.PatientService
@@ -32,4 +33,9 @@ class PatientController(
     @GetMapping("name-pid")
     fun searchNamePid(keyword: String, pageable: Pageable) =
         BaseResponse(patientService.searchNameOrPid(keyword, pageable))
+
+    @GetMapping("is-same-patient")
+    fun isSamePatient(request: IsSamePatientRequest): BaseResponse {
+        return BaseResponse(patientService.isSamePatient(request))
+    }
 }
