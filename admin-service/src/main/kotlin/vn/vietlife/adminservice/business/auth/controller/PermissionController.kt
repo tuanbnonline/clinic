@@ -6,7 +6,7 @@ import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.adminservice.business.auth.service.PermissionService
-import vn.vietlife.adminservice.business.auth.service.UserRolePermissionService
+//import vn.vietlife.adminservice.business.auth.service.UserRolePermissionService
 import vn.vietlife.utils.payload.BaseResponse
 import java.util.*
 
@@ -14,7 +14,7 @@ import java.util.*
 @RequestMapping("/api/v1/permissions")
 class PermissionController(
     private val permissionService: PermissionService,
-    private val userRolePermissionService: UserRolePermissionService
+//    private val userRolePermissionService: UserRolePermissionService
 ) {
     @GetMapping("active")
     fun getAllActive() = BaseResponse(permissionService.getAllActive())

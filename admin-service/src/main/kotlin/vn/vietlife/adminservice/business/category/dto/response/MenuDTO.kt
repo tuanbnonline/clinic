@@ -1,5 +1,6 @@
 package vn.vietlife.adminservice.business.category.dto.response
 
+import vn.vietlife.adminservice.business.auth.entity.Resource
 import vn.vietlife.adminservice.business.category.entity.Menu
 import vn.vietlife.adminservice.business.category.entity.MenuGroup
 import vn.vietlife.utils.feign.dto.response.MenuFeignResponse
@@ -24,8 +25,9 @@ data class MenuDTO(
     var menuGroupName: String? = null,
     var menuGroupIcon: String? = null,
     var parentName: String? = null,
+    var resourceName: String? = null,
 ) {
-    constructor(menu: Menu, menuGroup: MenuGroup?, parentMenu: Menu?) : this(
+    constructor(menu: Menu, menuGroup: MenuGroup?, parentMenu: Menu?, resource: Resource?) : this(
         id = menu.id,
         code = menu.code,
         name = menu.name,
@@ -43,6 +45,7 @@ data class MenuDTO(
         menuGroupName = menuGroup?.name,
         menuGroupIcon = menuGroup?.icon,
         parentName = parentMenu?.name,
+        resourceName = resource?.name,
     )
 
     fun toMenuFeignResponse(): MenuFeignResponse {

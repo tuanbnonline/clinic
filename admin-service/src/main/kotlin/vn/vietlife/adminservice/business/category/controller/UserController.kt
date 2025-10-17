@@ -9,7 +9,6 @@ import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
-import vn.vietlife.adminservice.business.auth.service.UserRolePermissionService
 import vn.vietlife.adminservice.business.category.dto.SiteDepartmentsRoles
 import vn.vietlife.adminservice.business.category.dto.request.UserAccountRequest
 import vn.vietlife.adminservice.business.category.service.impl.MenuService
@@ -26,7 +25,7 @@ class UserController(
     private val userService: UserService,
     private val siteService: SiteService,
     private val menuService: MenuService,
-    private val userRolePermissionService: UserRolePermissionService
+//    private val userRolePermissionService: UserRolePermissionService
 ) {
     @GetMapping("/search")
     fun search(
@@ -62,11 +61,11 @@ class UserController(
         @RequestBody siteDepartmentsRoles: SiteDepartmentsRoles
     ) = BaseResponse(userService.saveUserSiteDepartmentsRoles(userId, siteDepartmentsRoles))
 
-    @GetMapping("/{userId}/permissions")
-    fun getUserPermissions(@PathVariable userId: UUID) = BaseResponse(userRolePermissionService.getByUser(userId))
-
-    @GetMapping("/permissions")
-    fun getUserPermissions() = BaseResponse(userRolePermissionService.getByUser(null))
+//    @GetMapping("/{userId}/permissions")
+//    fun getUserPermissions(@PathVariable userId: UUID) = BaseResponse(userRolePermissionService.getByUser(userId))
+//
+//    @GetMapping("/permissions")
+//    fun getUserPermissions() = BaseResponse(userRolePermissionService.getByUser(null))
 
     @GetMapping("/{userId}/site-menus/{siteId}")
     fun getUserSiteMenus(@PathVariable userId: UUID, @PathVariable siteId: UUID): BaseResponse {
