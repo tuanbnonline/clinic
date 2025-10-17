@@ -6,9 +6,11 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.adminservice.business.category.dto.LisServiceSearchRequest
+import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.response.ServiceDTO
 import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.exception.CategoryValidateException
+import vn.vietlife.adminservice.business.category.exception.ServiceException
 import vn.vietlife.adminservice.business.category.repository.ServiceGroupRepository
 import vn.vietlife.adminservice.business.category.repository.ServiceRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
@@ -24,7 +26,7 @@ class ServiceService(
     private val serviceGroupRepository: ServiceGroupRepository,
     objectMapper: ObjectMapper,
     private val requestUtils: RequestUtils,
-    private val modelMapper: ModelMapper
+    private val modelMapper: ModelMapper,
 ) : ACategoryService<ServiceEntity>(repository, objectMapper) {
     override val categoryType: CategoryType
         get() = CategoryType.SERVICE
@@ -79,5 +81,21 @@ class ServiceService(
 
     fun getAllService(): List<ServiceEntity> {
         return repository.findByIsActiveTrueAndIsDeletedFalse()
+    }
+
+    override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<out Any>? {
+
+        return when (searchModel.hasPrice) {
+            null, false -> {
+                super.searchCommon(searchModel, pageable)
+            }
+
+            true -> {
+                if (requestUtils.getSiteId() == null) {
+                    throw ServiceException("siteIdNull", "Site id is null")
+                }
+                repository.searchHasPrice(searchModel, pageable, siteId = requestUtils.getSiteId()!!)
+            }
+        }
     }
 }

@@ -29,4 +29,7 @@ data class SearchModel(
     var isActive: Boolean? = null,
 
     var protocolId: UUID? = null,
+
+    var hasPrice: Boolean? = null,
+    var priceType: UUID? = null,
 )
