@@ -47,9 +47,8 @@ class AU400(
                 }
             }
             if (matches.isNotEmpty()) {
-                val first = matches.first()
                 val last = matches.last()
-                instrumentBuilder.delete(first.range.first, last.range.last + 1)
+                instrumentBuilder.delete(0, last.range.last + 1)
             }
         }
         return hostBuilder.toString()

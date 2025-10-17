@@ -31,7 +31,9 @@ class ServiceRefRangeService(
             val abnormalFlag = it.value?.let { value ->
                 when {
                     ref.typeData != TypeData.NUMERIC -> if (value == ref.generateValue) AbnormalFlag.NORMAL else AbnormalFlag.HIGH
-                    ref.typeData == TypeData.NUMERIC -> getRefRange(ref, sex, age).getFlag(value.toFloat())
+                    ref.typeData == TypeData.NUMERIC && value.toFloatOrNull() != null -> getRefRange(
+                        ref, sex, age
+                    ).getFlag(value.toFloat())
                     else -> null
                 }
             }
