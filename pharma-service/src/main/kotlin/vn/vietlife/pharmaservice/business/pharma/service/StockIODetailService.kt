@@ -4,7 +4,7 @@ import org.modelmapper.ModelMapper
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
-import vn.vietlife.ExcelUtils
+import vn.vietlife.exporter.ExcelExporter
 import vn.vietlife.pharmaservice.business.pharma.dto.excelObject.StockIODetailGroupExcelObj
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockIODetail.SearchStockIODetail
 import vn.vietlife.pharmaservice.business.pharma.dto.response.stockIODetail.StockIODetailProjection
@@ -38,7 +38,7 @@ class StockIODetailService(
         val map = mutableMapOf<String, Any?>(
             "dataGroup" to result
         )
-        return ExcelUtils.exportExcel(
+        return ExcelExporter.exportExcel(
             "stockIODetail.xlsx",
             map,
         )

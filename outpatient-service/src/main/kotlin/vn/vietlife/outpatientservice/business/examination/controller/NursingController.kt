@@ -14,14 +14,14 @@ import java.util.*
 class NursingController(
     private val examNursingService: ExamNursingService,
 ) {
-    @GetMapping("/{nursingId}")
+    @GetMapping("{nursingId}")
     fun getNursing(@PathVariable nursingId: UUID) = BaseResponse(examNursingService.getNursing(nursingId))
 
-    @GetMapping("/{nursingId}/register-exam-patient")
+    @GetMapping("{nursingId}/register-exam-patient")
     fun getRegisterExamPatient(@PathVariable nursingId: UUID) =
         BaseResponse(examNursingService.getRegisterExamPatientByNursing(nursingId))
 
-    @PatchMapping("/{examNursingId}/complete")
+    @PatchMapping("{examNursingId}/complete")
     fun completeNursing(registerId: UUID, examId: UUID, @PathVariable examNursingId: UUID) =
         BaseResponse(examNursingService.completeNursing(registerId, examId, examNursingId))
 }

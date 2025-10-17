@@ -3,7 +3,7 @@ package vn.vietlife.business.event
 import java.util.UUID
 
 class LisTestResult2HisEvent(
-    val sid: String,
+    val barcode: String,
     val testResults: List<TestResult2HisDTO>
 )
 

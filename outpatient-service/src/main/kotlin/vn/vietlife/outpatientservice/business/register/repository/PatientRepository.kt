@@ -20,8 +20,8 @@ interface PatientRepository : JpaRepository<PatientEntity, UUID> {
                 gender.name as genderName
         from hms.patient p
             left join system.sys_category gender on p.gender = gender.id and gender.is_deleted = false and gender.is_active = true
-        where (coalesce(:#{#search.pid},null) is null or p.code ilike concat('%',lower(:#{#search.pid}),'%'))
-        and (coalesce(:#{#search.fullName},null) is null or p.full_name ilike concat('%',lower(:#{#search.fullName}),'%'))
+        where (coalesce(:#{#search.pid},null) is null or unaccent(p.code) ilike concat('%',lower(unaccent(:#{#search.pid})),'%'))
+        and (coalesce(:#{#search.fullName},null) is null or unaccent(p.full_name) ilike concat('%',lower(unaccent(:#{#search.fullName})),'%'))
         and (coalesce(:#{#search.dateOfBirth},null) is null or p.date_of_birth = :#{#search.dateOfBirth} )
         and (coalesce(:#{#search.phoneNumber},null) is null or p.phone_number ilike concat('%',lower(:#{#search.phoneNumber}),'%'))
         and (coalesce(:#{#search.gender},null) is null or p.gender = :#{#search.gender})

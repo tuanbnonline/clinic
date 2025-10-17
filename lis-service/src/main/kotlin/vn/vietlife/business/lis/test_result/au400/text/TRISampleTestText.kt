@@ -29,10 +29,13 @@ open class SampleTestText {
 
     var age: String = " ".repeat(3) // Tuổi (3 ký tự padding)
         set(value) {
-            val iValue = value.toInt()
-            if (iValue > 150 || iValue < 0)
-                throw IllegalArgumentException("age invalid")
-            field = iValue.toString().padStart(3, '0')
+            if (value.isNotEmpty()) {
+                val iValue = value.toInt()
+                if (iValue > 150 || iValue < 0)
+                    throw IllegalArgumentException("age invalid")
+
+                field = iValue.toString().padStart(3, '0')
+            }
         }
 
     var month: String = " ".repeat(2) // Tháng (2 ký tự)
@@ -83,8 +86,8 @@ class NormalSampleTestText : SampleTestText() {
             .append(ETX)
             .toString()
 //        Có thể trả trực tiếp nếu thiết bị không yêu cầu BCC
-    val bcc = calculateBCC(data.toByteArray(Charsets.US_ASCII)) // Tính BCC XOR
-        return StringBuilder(data).append(bcc).toString()
+        val bcc = calculateBCC(data.toByteArray(Charsets.US_ASCII)) // Tính BCC XOR
+        return StringBuilder(data).toString()
     }
 }
 
@@ -107,8 +110,8 @@ class RerunSampleTestText : SampleTestText() {
             .append(ETX)
             .toString()
 //        Có thể trả trực tiếp nếu thiết bị không yêu cầu BCC
-    val bcc = calculateBCC(data.toByteArray(Charsets.US_ASCII)) // Tính BCC
-        return StringBuilder(data).append(bcc).toString()
+        val bcc = calculateBCC(data.toByteArray(Charsets.US_ASCII)) // Tính BCC
+        return StringBuilder(data).toString()
     }
 }
 
@@ -123,9 +126,9 @@ class EndTRITransmissionText {
             .append(ETX)
             .toString()
 //        Có thể trả trực tiếp nếu không cần BCC
-    val bcc = calculateBCC(data.toByteArray(Charsets.US_ASCII)) // BCC cho frame kết thúc
+//        val bcc = calculateBCC(data.toByteArray(Charsets.US_ASCII)) // BCC cho frame kết thúc
         return StringBuilder(data)
-            .append(bcc)
+//            .append(bcc)
             .toString()
     }
 

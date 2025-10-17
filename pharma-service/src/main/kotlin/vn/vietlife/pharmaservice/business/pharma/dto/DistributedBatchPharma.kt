@@ -7,9 +7,9 @@ import java.time.LocalDate
 import java.util.*
 
 data class DistributedBatchPharma(
-    var storageId: UUID? = null,
-    var pharmaId: UUID? = null,
-    var batchNumber: String? = null,
+    var storageId: UUID,
+    var pharmaId: UUID,
+    var batchNumber: String,
     var pricePurchase: BigDecimal? = null,
     var priceCost: BigDecimal? = null,
     var priceSell: BigDecimal? = null,
@@ -18,7 +18,7 @@ data class DistributedBatchPharma(
     var quantity: Double? = null,
     var expireDate: LocalDate? = null,
 ) {
-    fun toStockDocumentDetail(psdId: UUID): StockDocumentDetail {
+    fun toStockDocumentDetail(psdId: UUID, presDetailId: UUID? = null): StockDocumentDetail {
         return StockDocumentDetail(
             psdId = psdId,
             pharmaId = this.pharmaId,
@@ -29,7 +29,8 @@ data class DistributedBatchPharma(
             docRef = this.docRef,
             quantity = this.quantity,
             expireDate = this.expireDate,
-            totalPayment = priceSell?.mulMC(BigDecimal.valueOf(quantity ?: 0.0))
+            totalPayment = priceSell?.mulMC(BigDecimal.valueOf(quantity ?: 0.0)),
+            presDetailId = presDetailId
         )
     }
 }

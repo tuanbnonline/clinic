@@ -3,24 +3,48 @@ package vn.vietlife.reportservice.pharma.repository
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.reportservice.form.entity.PrintReportEntity
-import vn.vietlife.reportservice.pharma.dto.projection.StockDocumentDetailBaseProjection
-import vn.vietlife.reportservice.pharma.dto.projection.StockSupplierProjection
+import vn.vietlife.reportservice.pharma.dto.projection.*
 import java.util.*
 
 interface StockReportRepository : JpaRepository<PrintReportEntity, UUID> {
+
+    @Query(
+        """
+        select sd.*,
+           storageIn.name as storageInName,
+           storageOut.name as storageOutName,
+            pharmaType.name as pharmaTypeName,
+            purpose.name as purposeName
+        from  hms.pharma_stock_document sd
+            left join system.sys_storage storageIn
+                on storageIn.id = sd.storage_in_id and storageIn.is_active = true and storageIn.is_deleted = false
+            left join system.sys_storage storageOut
+                on storageOut.id = sd.storage_out_id and storageOut.is_active = true and storageOut.is_deleted = false
+            left join system.sys_pharma_type pharmaType
+                on sd.pharma_type_id = pharmaType.id and pharmaType.is_active = true and pharmaType.is_deleted = false
+            left join system.sys_category purpose
+                on sd.purpose_id = purpose.id and purpose.is_deleted = false and purpose.is_active = true
+            where sd.id = :id
+    """, nativeQuery = true
+    )
+    fun findByIdGeneral(id: UUID): StockDocumentBaseProjection
+
     @Query(
         """
         select  
                 psd.code as stockDocumentCode,
                 storageIn.name as storageInName,
-                'storageIn.phone_number' as phoneNumber,
-                'storageIn.address' as storageInAddress,
+                '0913095115 ' as phoneNumber,
+                'PKĐK Vietlife 266 Lê Thanh Nghị, Phường Bạch Mai, Hà Nội' as storageInAddress,
                 supGeneral.name as supplierName,
                 supGeneral.org_full_address as supplierAddress,
                 supContact.contact_phone as supplierPhoneNumber,
                 storageInReceive.name as storageIn,
                 currency.name as currency,
-                psd.goods_receiver as receiverName
+                psd.goods_receiver as receiverName,
+                coalesce(psd.vat_value,0) as totalVatValue,
+                psd.payment_value as totalPayment,
+                psd.value as totalCostValue
         from hms.pharma_stock_document psd
         left join system.sys_supplier_general supGeneral on psd.supplier_id = supGeneral.id
         left join system.sys_supplier_contact supContact on supGeneral.id = supContact.supplier_id
@@ -49,4 +73,280 @@ interface StockReportRepository : JpaRepository<PrintReportEntity, UUID> {
     """, nativeQuery = true
     )
     fun getStockSupplierDetails(stockDocumentId: UUID): List<StockDocumentDetailBaseProjection>
+
+    @Query(
+        """
+        select  
+                psd.code as stockDocumentCode,
+                storageIn.name as storageInName,
+                '0913095115 ' as phoneNumber,
+                'PKĐK Vietlife 266 Lê Thanh Nghị, Phường Bạch Mai, Hà Nội' as storageInAddress,
+                supGeneral.name as supplierName,
+                supGeneral.org_full_address as supplierAddress,
+                supContact.contact_phone as supplierPhoneNumber,
+                storageInReceive.name as storageIn,
+                currency.name as currency,
+                psd.goods_receiver as receiverName,
+                coalesce(psd.vat_value,0) as totalVatValue,
+                psd.payment_value as totalPayment,
+                psd.value as totalCostValue
+        from hms.pharma_stock_document psd
+        left join system.sys_supplier_general supGeneral on psd.supplier_id = supGeneral.id
+        left join system.sys_supplier_contact supContact on supGeneral.id = supContact.supplier_id
+        left join system.sys_category currency on currency.id = psd.currency_id
+        left join system.sys_storage storageIn on storageIn.id = psd.storage_in_id
+        left join system.sys_storage storageInReceive on storageInReceive.id = psd.storage_in_id
+        where psd.id = :stockDocumentId
+    """, nativeQuery = true
+    )
+    fun getStockDisposalGeneral(stockDocumentId: UUID): StockDisposalProjection
+
+    @Query(
+        """
+        select p.name as pharmaName,
+            unit.name as unitName,
+            psdd.quantity as quantity,
+            psdd.price_cost as price,
+            psdd.vat_value as vatValue,
+            psdd.total_cost_value as totalCostValue,
+            psdd.description as description
+        from hms.pharma_stock_document_detail psdd
+        left join system.sys_pharma p on psdd.pharma_id = p.id 
+        left join system.sys_category unit on unit.id = psdd.unit_id
+        where psdd.psd_id = :stockDocumentId
+        and psdd.is_deleted = false
+    """, nativeQuery = true
+    )
+    fun getStockDisposalDetails(stockDocumentId: UUID): List<StockDisposalItemProjection>
+
+
+    @Query(
+        """
+        select  
+                psd.code as stockDocumentCode,
+                storageIn.name as storageInName,
+                '0913095115 ' as phoneNumber,
+                'PKĐK Vietlife 266 Lê Thanh Nghị, Phường Bạch Mai, Hà Nội' as storageInAddress,
+                supGeneral.name as supplierName,
+                supGeneral.org_full_address as supplierAddress,
+                supContact.contact_phone as supplierPhoneNumber,
+                storageInReceive.name as storageIn,
+                currency.name as currency,
+                psd.goods_receiver as receiverName,
+                coalesce(psd.vat_value,0) as totalVatValue,
+                psd.payment_value as totalPayment,
+                psd.value as totalCostValue
+        from hms.pharma_stock_document psd
+        left join system.sys_supplier_general supGeneral on psd.supplier_id = supGeneral.id
+        left join system.sys_supplier_contact supContact on supGeneral.id = supContact.supplier_id
+        left join system.sys_category currency on currency.id = psd.currency_id
+        left join system.sys_storage storageIn on storageIn.id = psd.storage_in_id
+        left join system.sys_storage storageInReceive on storageInReceive.id = psd.storage_in_id
+        where psd.id = :stockDocumentId
+    """, nativeQuery = true
+    )
+    fun getStockTransferGeneral(stockDocumentId: UUID): StockTransferProjection
+
+    @Query(
+        """
+        select p.name as pharmaName,
+            unit.name as unitName,
+            psdd.quantity as quantity,
+            psdd.price_cost as price,
+            psdd.vat_value as vatValue,
+            psdd.total_cost_value as totalCostValue,
+            psdd.description as description
+        from hms.pharma_stock_document_detail psdd
+        left join system.sys_pharma p on psdd.pharma_id = p.id 
+        left join system.sys_category unit on unit.id = psdd.unit_id
+        where psdd.psd_id = :stockDocumentId
+        and psdd.is_deleted = false
+    """, nativeQuery = true
+    )
+    fun getStockTransferDetails(stockDocumentId: UUID): List<StockTransferItemProjection>
+
+
+    @Query(
+        """
+        with total as (
+            select sdd.psd_id as stockDocumentId,
+                sum(coalesce(total_cost_value, 0)) as totalCostValue,
+                sum(coalesce(total_payment, 0)) as totalPaymentValue,
+                count(distinct sdd.pharma_id) as totalDistinctItem,
+                count(1) as totalItem
+            from  hms.pharma_stock_document_detail sdd
+            where sdd.psd_id = :stockDocumentId
+            and sdd.is_deleted = false
+            group by sdd.psd_id
+        )
+        select  psd.*,
+                psd.code as stockDocumentCode,
+                storageOut.name as storageOutName,
+                '' as unitPurchaseName,
+                '' as contractNumber,
+                '' as unitPhoneNumber,
+                '' as unitAddress,
+                '' as approverName,
+                '' as createdByName,
+                '' as reason,
+                total.totalDistinctItem as totalDistinctItem,
+                total.totalCostValue as totalCostValue,
+                total.totalItem as totalItem,
+                total.totalPaymentValue as totalPaymentValue
+        from hms.pharma_stock_document psd
+        left join system.sys_storage storageOut on storageOut.id = psd.storage_out_id
+        left join total on total.stockDocumentId = psd.id
+        where psd.id = :stockDocumentId
+    """, nativeQuery = true
+    )
+    fun getStockClearanceGeneral(stockDocumentId: UUID): StockClearanceProjection
+
+    @Query(
+        """
+       select psdd.*,
+               c.name as unitName,
+               p.name as pharmaName,
+               p.code as pharmaCode,
+               manufacturer.name as manufacturerName,
+               country.name as countryName,
+               p.packaging as packagingName,
+               dosageForm.name as dosageFormName,
+               p.register_number as registerNumber
+        from hms.pharma_stock_document_detail psdd 
+            join hms.pharma_stock_document psd on psdd.psd_id = psd.id and psd.is_active = true and psd.is_deleted = false
+            left join system.sys_pharma p on psdd.pharma_id = p.id and p.is_active = true and p.is_deleted = false
+            left join system.sys_category c on psdd.unit_id = c.id and c.is_active = true and c.is_deleted = false
+            left join system.sys_category manufacturer on p.manufacturer = manufacturer.id and manufacturer.is_deleted = false
+            left join system.sys_category country on p.country = country.id and country.is_deleted = false
+            left join system.sys_category dosageForm on p.dosage_forms_id = dosageForm.id and dosageForm.is_deleted = false
+        where psdd.psd_id = :stockDocumentId
+            
+    """, nativeQuery = true
+    )
+    fun getStockClearanceDetails(stockDocumentId: UUID): List<StockClearanceItemProjection>
+
+
+    @Query(
+        """
+        with total as (
+            select sdd.psd_id as stockDocumentId,
+                sum(coalesce(total_cost_value, 0)) as totalCostValue,
+                count(distinct sdd.pharma_id) as totalDistinctItem,
+                count(1) as totalItem
+            from  hms.pharma_stock_document_detail sdd
+            where sdd.psd_id = :stockDocumentId
+            and sdd.is_deleted = false
+            group by sdd.psd_id
+        )
+        select sd.*,
+            sd.code as stockDocumentCode,
+            storageOut.name as storageOutName,
+            pharmaType.name as pharmaTypeName,
+            purpose.name as purposeName,
+            sd.delivery_person as deliveryPersonName,
+            total.totalDistinctItem as totalDistinctItem,
+            total.totalCostValue as totalCostValue,
+            total.totalItem as totalItem
+        from  hms.pharma_stock_document sd
+            left join system.sys_storage storageOut
+                on storageOut.id = sd.storage_out_id and storageOut.is_active = true and storageOut.is_deleted = false
+            left join system.sys_pharma_type pharmaType
+                on sd.pharma_type_id = pharmaType.id and pharmaType.is_active = true and pharmaType.is_deleted = false
+            left join system.sys_category purpose
+                on sd.purpose_id = purpose.id and purpose.is_deleted = false and purpose.is_active = true
+            left join total on total.stockDocumentId = sd.id
+        where sd.id = :stockDocumentId
+    """, nativeQuery = true
+    )
+    fun getStockConsumptionGeneral(stockDocumentId: UUID): StockConsumptionProjection
+
+    @Query(
+        """
+        select psdd.*,
+               c.name as unitName,
+               p.name as pharmaName,
+               p.code as pharmaCode,
+               manufacturer.name as manufacturerName,
+               country.name as countryName,
+               p.packaging as packagingName,
+               dosageForm.name as dosageFormName,
+               p.register_number as registerNumber
+        from hms.pharma_stock_document_detail psdd 
+            join hms.pharma_stock_document psd on psdd.psd_id = psd.id and psd.is_active = true and psd.is_deleted = false
+            left join system.sys_pharma p on psdd.pharma_id = p.id and p.is_active = true and p.is_deleted = false
+            left join system.sys_category c on psdd.unit_id = c.id and c.is_active = true and c.is_deleted = false
+            left join system.sys_category manufacturer on p.manufacturer = manufacturer.id and manufacturer.is_deleted = false
+            left join system.sys_category country on p.country = country.id and country.is_deleted = false
+            left join system.sys_category dosageForm on p.dosage_forms_id = dosageForm.id and dosageForm.is_deleted = false
+        where psdd.psd_id = :psdId
+    """, nativeQuery = true
+    )
+    fun getStockConsumptionDetails(psdId: UUID): List<StockConsumptionItemProjection>
+
+
+    @Query(
+        """
+        select 
+            sf.id as id,
+            sf.code as code,
+            sf.stock_period_id as stockPeriodId,
+            ssp.value as stockPeriodValue,
+            sf.date as date,
+            sf.time as time,
+            sf.purpose_id as purposeId,
+            sf.storage_order as storageOrder,
+            ss.name as storageOrderName,
+            sf.employee_order as employeeOrder,
+            se.full_name as employeeOrderName,
+            sf.pharma_type as pharmaType,
+            spt.name as pharmaTypeName,
+            sf.status as status,
+            sf.suggestion_date as suggestionDate,
+            sf.approve_id as approveId,
+            sf.approve_name as approveName,
+            sf.approve_date as approveDate,
+            sf.approve_time as approveTime,
+            sf.note as note,
+            sf.is_active as isActive,
+            sf.is_deleted as isDeleted,
+            sf.created_at as createdAt,
+            sf.created_by as createdBy
+        from hms.stock_forecasting sf
+            left join system.sys_stock_period ssp on ssp.id = sf.stock_period_id
+            left join system.sys_storage ss on ss.id = sf.storage_order and ss.is_deleted = false and ss.is_active = true
+            left join system.sys_employee se on se.id = sf.employee_order and ss.is_deleted = false and ss.is_active = true
+            left join system.sys_pharma_type spt on spt.id = sf.pharma_type and spt.is_deleted = false and ss.is_active = true
+        where sf.is_deleted = false
+        and sf.id = :stockDocumentId
+    """, nativeQuery = true
+    )
+    fun getStockForecastGeneral(stockDocumentId: UUID): StockForecastProjection
+
+    @Query(
+        """
+        select 
+        sfd.id as id,
+        sfd.stock_forecasting_id as stockForecastingId,
+        sfd.pharma_id as pharmaId,
+        sp.name as pharmaName,
+        sfd.unit_id as unitId,
+        unit.name as unitName,
+        sfd.planning as planning,
+        sfd.quantity as quantity,
+        sfd.stock_amount as stockAmount,
+        sfd.stock_base as stockBase,
+        sfd.used_quantity as usedQuantity,
+        sfd.quantity_approved as quantityApproved,
+        sfd.created_at as createdAt,
+        sfd.created_by as createdBy,
+        sfd.last_updated_at as lastUpdatedAt,
+        sfd.last_updated_by as lastUpdatedBy
+        from hms.stock_forecasting_detail sfd
+            left join system.sys_pharma sp on sfd.pharma_id = sp.id and sp.is_deleted = false
+            left join system.sys_category unit on sfd.unit_id = unit.id and unit.is_deleted = false
+        where sfd.stock_forecasting_id = :psdId
+    """, nativeQuery = true
+    )
+    fun getStockForecastDetails(psdId: UUID): List<StockForecastItemProjection>
+
 }

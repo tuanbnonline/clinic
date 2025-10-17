@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<workbook>
+    <worksheet idx="5">
+        <section startRow="0" endRow="5"/>
+        <loop startRow="6" endRow="6" items="agreementExtents" var="agreementExtent"
+              varType="vn.com.viettel.dto.AgreementExtentDTO">
+            <section startRow="6" endRow="6">
+                <mapping row="6" col="1">agreementExtent.extentType</mapping>
+                <mapping row="6" col="2">agreementExtent.phaseId</mapping>
+                <mapping row="6" col="3">agreementExtent.renewalTimes</mapping>
+                <mapping row="6" col="4">agreementExtent.startDate</mapping>
+                <mapping row="6" col="5">agreementExtent.endDate</mapping>
+                <mapping row="6" col="6">agreementExtent.description</mapping>
+            </section>
+            <loopbreakcondition>
+                <rowcheck offset="0"/>
+            </loopbreakcondition>
+        </loop>
+    </worksheet>
+</workbook>

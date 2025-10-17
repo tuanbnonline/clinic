@@ -473,4 +473,6 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
         pageable: Pageable,
         retailCode: StockDocPurpose = StockDocPurpose.XBLNT,
     ): Page<StockDocumentPresProjection>
+
+    fun existsByIdAndIsDeletedFalse(id: UUID): Boolean
 }

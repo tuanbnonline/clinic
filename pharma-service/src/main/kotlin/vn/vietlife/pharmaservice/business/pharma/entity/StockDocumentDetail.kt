@@ -46,6 +46,7 @@ class StockDocumentDetail(
     var stockAmount: Double? = null,
     var reason: UUID? = null,
     var docReceiptId: UUID? = null,
+    var presDetailId: UUID? = null,
 ) : BaseEntity() {
     fun toStockDocumentPatient(
         psdDetailId: UUID? = null,

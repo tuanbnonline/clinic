@@ -65,7 +65,7 @@ class TestResultService(
             "AU400" -> return au400.appendText(labAnalyzerId, rawText)
             "CELLDYN3200" -> cellDyn3200.appendText(labAnalyzerId, rawText)
             "CLINITEK_STATUS" -> clinitekStatus.appendText(labAnalyzerId, rawText)
-            "ADVIA_CENTAUR_CP", "ADVIA_CENTAUR" -> adviaCentaurCP.appendText(labAnalyzerId, rawText)
+            "ADVIA_CENTAUR_CP" -> return adviaCentaurCP.appendText(labAnalyzerId, rawText)
             "SENSACORE", "SENSACORE_HYPERTERMINAL" -> sensacoreParser.appendText(labAnalyzerId, rawText)
             "COBAS_C311" -> cobasC311.appendText(labAnalyzerId, rawText)
             else -> throw OperationException("labAnalyzer.notSupport", "labAnalyzer $labAnalyzerId not found")
@@ -145,7 +145,7 @@ class TestResultService(
     }
 
     // sid=20250805_12345;  sampleId = 12345-1
-    fun processInquiry(sampleId: String): LabTestInquiry {
+    fun processInquiry(labAnalyzerId: UUID, sampleId: String): LabTestInquiry {
         val prefix = LocalDate.now().format(DateTimeFormatter.ofPattern("yyMMdd"))
         //sequence = 12345-1 -> 12345
         val sequence = sampleId.split("-")[0]
@@ -156,9 +156,9 @@ class TestResultService(
         val specimenTests = specimenTestRepository.findAllByBarcode(barcode)
         val serviceId_parameterIdList = specimenTests.map { "${it.serviceId}${it.parameterId}" }
         val projectionMap = serviceLabAnalyzerRepository
-            .findAllByParameterIdInAndLabAnalyzerId(
-                serviceId_parameterIdList,
-                specimen.labAnalyzerId!!
+            .findAllByLabAnalyzerIdAndConcatServiceIdAndParameterIdIn(
+                labAnalyzerId,
+                serviceId_parameterIdList
             )
             .associate { it -> it.parameterId to it.labTestCode!! }
         return LabTestInquiry(null, null, null, projectionMap.values.toList())

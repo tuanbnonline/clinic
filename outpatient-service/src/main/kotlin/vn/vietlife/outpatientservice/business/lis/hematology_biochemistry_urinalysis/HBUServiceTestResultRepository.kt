@@ -12,6 +12,7 @@ import java.util.*
 @Repository
 interface HBUServiceTestResultRepository : JpaRepository<HBUServiceTestResult, UUID> {
     fun findAllByResultHeaderId(resultHeaderId: UUID): List<HBUServiceTestResult>
+    fun findAllByResultHeaderIdIn(resultHeaderId: Collection<UUID>): List<HBUServiceTestResult>
     fun findAllByIdIn(testIds: Collection<UUID>): List<HBUServiceTestResult>
 }
 

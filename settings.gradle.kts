@@ -23,4 +23,5 @@ include("libraries:word-util")
 include("libraries:utils")
 include("libraries:minio")
 include("libraries:core")
+include("libraries:security")
 

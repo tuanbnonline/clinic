@@ -10,6 +10,7 @@ import vn.vietlife.outpatientservice.business.examtemplate.dto.request.SearchExa
 import vn.vietlife.outpatientservice.business.examtemplate.dto.response.ExamIcdTemplateResponse
 import vn.vietlife.outpatientservice.business.examtemplate.dto.response.ExamTemplateProjection
 import vn.vietlife.outpatientservice.business.examtemplate.dto.response.ExamTemplateResponse
+import vn.vietlife.outpatientservice.business.examtemplate.dto.response.ExamTemplateSpecializedItemResponse
 import vn.vietlife.outpatientservice.business.examtemplate.entity.ExamTemplate
 import vn.vietlife.outpatientservice.business.examtemplate.exception.ExamTemplateNotFoundException
 import vn.vietlife.outpatientservice.business.examtemplate.repository.ExamTemplateRepository
@@ -29,6 +30,7 @@ class ExamTemplateService(
     private val examOverviewReasonTplService: ExamOverviewReasonTplService,
     private val examOverviewTemplateService: ExamOverviewTemplateService,
     private val adminClient: AdminClient,
+    private val examSpecializedTemplateService: ExamSpecializedTemplateService,
 ) {
     fun search(searchExamTemplate: SearchExamTemplate, pageable: Pageable): Page<ExamTemplateProjection> {
         return examTemplateRepository.search(searchExamTemplate, pageable)
@@ -60,6 +62,10 @@ class ExamTemplateService(
 
         }
 
+        rs.specialized.items = examSpecializedTemplateService.getByExamTemplateId(id).map {
+            modelMapper.map(it, ExamTemplateSpecializedItemResponse::class.java)
+        }
+
         return rs
     }
 
@@ -79,6 +85,8 @@ class ExamTemplateService(
                 )
             )
         }
+        examSpecializedTemplateService.createSpecializedTemplate(entity, request)
+
         return entity
     }
 
@@ -98,6 +106,8 @@ class ExamTemplateService(
                 )
             )
         }
+        examSpecializedTemplateService.updateSpecializedTemplate(oldEntity, request)
+
         return oldEntity
     }
 
