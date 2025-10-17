@@ -11,10 +11,13 @@ data class AppointmentDetailDTO(
     var id: UUID? = null,
     var appointmentId: UUID? = null,
     var serviceGroupId: UUID? = null,
+    var serviceGroupName: String? = null,
     var serviceId: UUID? = null,
+    var serviceName: String? = null,
+    var serviceTypeName: String? = null,
     var empService: UUID? = null,
     var isDeleted: Boolean? = false,
-    var isActive: Boolean? = true
+    var isActive: Boolean? = true,
 ) : Serializable {
     constructor(apm: AppointmentDetail) : this(
         id = apm.id,

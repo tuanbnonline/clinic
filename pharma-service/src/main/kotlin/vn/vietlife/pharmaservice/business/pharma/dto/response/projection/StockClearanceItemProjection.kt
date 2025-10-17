@@ -17,7 +17,7 @@ interface StockClearanceItemProjection : StockDocDetailItemProjection {
 
     fun getBatchNumber(): String?
 
-    fun getQuantity(): String?
+    fun getQuantity(): Double?
 
     fun getExpireDate(): LocalDate?
 
@@ -29,7 +29,7 @@ interface StockClearanceItemProjection : StockDocDetailItemProjection {
 
     fun getTotalPayment(): BigDecimal?
 
-    fun getReason(): Long?
+    fun getReason(): UUID?
 
     fun getReasonName(): String?
 }

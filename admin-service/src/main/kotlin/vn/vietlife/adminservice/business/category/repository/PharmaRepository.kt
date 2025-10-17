@@ -8,6 +8,7 @@ import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.request.SearchPharmaRequestDTO
 import vn.vietlife.adminservice.business.category.dto.response.PharmaDTO
 import vn.vietlife.adminservice.business.category.entity.Pharma
+import java.math.BigDecimal
 import java.util.*
 
 interface PharmaRepository : ICategoryHasCodeRepository<Pharma> {
@@ -77,7 +78,7 @@ interface PharmaRepository : ICategoryHasCodeRepository<Pharma> {
         WHERE p.id = :pharmaId
     """
     )
-    fun getPharmaPrice(pharmaId: UUID, priceType: UUID): UUID
+    fun getPharmaPrice(pharmaId: UUID, priceType: UUID): BigDecimal
 
     @Query(
         """

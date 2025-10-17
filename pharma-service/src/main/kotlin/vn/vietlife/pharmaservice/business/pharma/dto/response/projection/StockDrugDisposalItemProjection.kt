@@ -17,15 +17,15 @@ interface StockDrugDisposalItemProjection : StockDocDetailItemProjection {
 
     fun getBatchNumber(): String?
 
-    fun getQuantity(): String?
+    fun getQuantity(): Double?
 
     fun getExpireDate(): LocalDate?
 
-    fun getCostPrice(): Double?
+    fun getPriceCost(): Double?
 
-    fun getTotalCostPrice(): BigDecimal?
+    fun getTotalCostValue(): BigDecimal?
 
-    fun getReason(): Long?
+    fun getReason(): UUID?
 
     fun getReasonName(): String?
 }

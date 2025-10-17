@@ -1,18 +1,23 @@
 package vn.vietlife.outpatientservice.business.register.service
 
 import org.springframework.context.event.EventListener
+import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.constant.user.UserStatus
 import vn.vietlife.outpatientservice.business.event.MoveRegisterOrderSendOutEvent
 import vn.vietlife.outpatientservice.business.event.RegisterOrderExecutedEvent
+import vn.vietlife.outpatientservice.business.examination.entity.ExamEntity
+import vn.vietlife.outpatientservice.business.register.dto.request.RegisterServiceInformation
 import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterOrderEntity
 import vn.vietlife.outpatientservice.business.register.exception.RegisterOrderNotFoundException
 import vn.vietlife.outpatientservice.business.register.repository.RegisterOrderRepository
+import vn.vietlife.outpatientservice.business.register.repository.RegisterServiceRepository
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.datetime.DateTimeUtils
 import vn.vietlife.utils.exception.NotFoundException
+import vn.vietlife.utils.feign.AdminClient
 import java.util.*
 
 @Service
@@ -20,7 +25,9 @@ import java.util.*
 class RegisterOrderService(
     private val registerOrderRepository: RegisterOrderRepository,
     private val seqGenerateTableService: SeqGenerateTableService,
+    private val registerServiceRepository: RegisterServiceRepository,
     private val requestUtils: RequestUtils,
+    private val adminClient: AdminClient,
 ) {
     fun findById(registerOrderId: UUID): RegisterOrderEntity {
         return registerOrderRepository.findById(registerOrderId).orElseThrow {
@@ -72,7 +79,8 @@ class RegisterOrderService(
         return "$siteCode.$serviceGroupCode.$dateCode.$current"
     }
 
-    fun getRegisterOrderHistories(registerId: UUID) = registerOrderRepository.getRegisterOrderHistories(registerId, UserStatus.ACTIVE.name)
+    fun getRegisterOrderHistories(registerId: UUID) =
+        registerOrderRepository.getRegisterOrderHistories(registerId, UserStatus.ACTIVE.name)
 
 
     fun softDeleteAllByRegisterIdAndExamId(registerId: UUID, examId: UUID) {
@@ -89,4 +97,97 @@ class RegisterOrderService(
 
     fun getTestRegisterOrders(registerId: UUID, examId: UUID) =
         registerOrderRepository.findTestRegisterOrders(registerId, examId)
+
+    fun createRegisterOrder(
+        registerServiceInfo: RegisterServiceInformation,
+        registerEntity: RegisterEntity,
+        exam: ExamEntity?,
+    ): RegisterOrderEntity {
+        val service = registerServiceInfo.serviceId
+            ?.let(adminClient::getServiceByIdDetail)
+            ?.takeIf { it.status == HttpStatus.OK.value() }
+            ?.data
+            ?: throw IllegalStateException("Không tìm thấy service hợp lệ cho id: ${registerServiceInfo.serviceId}")
+
+        val baseOrder = {
+            RegisterOrderEntity(
+                regNum = registerEntity.code,
+                patientId = registerEntity.patientId,
+                registerId = registerEntity.id,
+                examId = exam?.id,
+                registerOrderNumber = generateServiceDocNum(service.code!!, registerEntity),
+                isOutService = service.isOutService,
+                serviceTypeId = service.serviceTypeId,
+                serviceGroupId = service.serviceGroupId,
+                deptOrder = requestUtils.getDepartmentId(),
+                deptService = registerServiceInfo.deptService,
+                userOrder = requestUtils.getEmployeeId(),
+                status = RegisterOrderEntity.RegisterOrderStatus.CREATED
+            )
+        }
+
+        // ✅ Trường hợp dịch vụ ngoài (out service) → luôn tạo mới
+        if (service.isOutService == true) {
+            return registerOrderRepository.save(baseOrder())
+        }
+
+        // ✅ Kiểm tra dịch vụ đã tồn tại trong nhóm
+        val existingOrder = getRegisterOrderByRegisterIdAndServiceGroupIdAndServiceId(
+            registerId = registerEntity.id!!,
+            serviceGroupId = registerServiceInfo.serviceGroupId!!,
+            serviceId = registerServiceInfo.serviceId!!,
+            isOutService = false
+        )
+
+        // ✅ Nếu chưa có hoặc khác nhóm → tạo mới
+        if (existingOrder == null || existingOrder.serviceGroupId != service.serviceGroupId) {
+            return registerOrderRepository.save(baseOrder())
+        }
+
+        // ✅ Nếu đã có và cùng nhóm → giữ nguyên
+        return existingOrder
+    }
+
+    //Chi dung cho tiep nhan, tim register order da ton tai
+    fun getRegisterOrderByRegisterIdAndServiceGroupIdAndServiceId(
+        registerId: UUID,
+        serviceGroupId: UUID,
+        serviceId: UUID,
+        isOutService: Boolean = false,
+    ): RegisterOrderEntity? {
+        return registerOrderRepository.findFirstByRegisterIdAndServiceGroupIdAndIsOutServiceAndIsDeleted(
+            registerId,
+            serviceGroupId,
+            isOutService
+        )
+//        val registerService = registerServiceRepository.findByServiceIdAndRegisterId(
+//            serviceId = serviceId,
+//            registerId = registerId
+//        )
+//        return registerService?.let {
+//            registerOrderRepository.findById(
+//                it.registerOrderId!!
+//            ).orElse(null)
+//        }
+    }
+
+    fun updateRegisterOrder(
+        registerServiceInfo: RegisterServiceInformation,
+        registerEntity: RegisterEntity,
+        exam: ExamEntity?,
+    ): RegisterOrderEntity {
+        //Xoa registerOrder di tao lai
+        registerOrderRepository.getAllByRegisterIdAndIsDeleted(registerId = registerEntity.id!!).forEach {
+            it.isDeleted = true
+            registerOrderRepository.save(it)
+        }
+
+        return createRegisterOrder(
+            registerServiceInfo = registerServiceInfo,
+            registerEntity = registerEntity,
+            exam = exam,
+        )
+    }
+
+
 }

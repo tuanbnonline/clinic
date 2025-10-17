@@ -18,7 +18,7 @@ class FeeExpenseController(
 ) {
 
     @PostMapping("")
-    fun saveFee(
+    fun createFeeExpense(
         @RequestBody feeExpenseRequest: FeeExpenseRequest?
     ): BaseResponse {
         return BaseResponse(feeExpenseService.saveFeeExpense(feeExpenseRequest))

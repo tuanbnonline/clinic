@@ -7,10 +7,7 @@ import vn.vietlife.pharmaservice.business.constant.PresType
 import vn.vietlife.pharmaservice.business.pharma.dto.request.DispensePresRequestDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.PresPatientSearchRequestDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentPresDTO
-import vn.vietlife.pharmaservice.business.pharma.dto.request.stockPres.DispensePresRequest
-import vn.vietlife.pharmaservice.business.pharma.dto.request.stockPres.PayPresRequest
-import vn.vietlife.pharmaservice.business.pharma.dto.request.stockPres.StockDocumentRetailRequestDTO
-import vn.vietlife.pharmaservice.business.pharma.dto.request.stockPres.StockPresDetailItemRequest
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stockPres.*
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentPres
 import vn.vietlife.pharmaservice.business.pharma.service.StockPresService
 import vn.vietlife.utils.feign.dto.request.ExamPrescriptionFeignRequest
@@ -137,5 +134,23 @@ class StockPresController(
     fun dispense(@RequestBody body: DispensePresRequest): BaseResponse {
         return BaseResponse(stockPresService.dispensePresByIds(body))
     }
+
+    @PostMapping("/create-stock-for-pres")
+    fun createStockDocumentForPres(@RequestBody request: ExamPrescriptionFeignRequest) =
+        BaseResponse(stockPresService.createStockDocumentForPres(request))
+
+
+    @DeleteMapping("/delete-stock-for-pres/{presId}")
+    fun deleteStockDocumentForPres(@PathVariable presId: UUID) =
+        BaseResponse(stockPresService.deleteStockDocumentForPres(presId))
+
+
+    @PostMapping("/add-pharma-to-pres")
+    fun addNewPharmaToPres(@RequestBody request: List<AddNewPharmaToPresRequest>) =
+        BaseResponse(stockPresService.addNewPharmaToPres(request))
+
+    @DeleteMapping("/delete-pharma-from-pres")
+    fun deletePharmaFromPres(@RequestBody request: DeletePharmaFromPresRequest) =
+        BaseResponse(stockPresService.deletePharmaFromPres(request))
 
 }

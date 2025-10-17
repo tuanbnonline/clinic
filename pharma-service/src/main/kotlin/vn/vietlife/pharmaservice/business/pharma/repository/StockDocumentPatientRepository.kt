@@ -42,7 +42,8 @@ interface StockDocumentPatientRepository : JpaRepository<StockDocumentPatient, U
            sdp.vat_value as vatValue,
            sdp.discount_value as discountValue,
            sdp.total_payment as totalPayment,
-           sdp.guide_user_text as guideUserText
+           sdp.guide_user_text as guideUserText,
+           sdp.id as id
         from hms.pharma_stock_document_patient sdp
                  join hms.pharma_stock_document_detail sdd on sdp.psd_detail_id = sdd.id
                  join hms.pharma_stock_document sd on sdd.psd_id = sd.id and sd.id = :psdId

@@ -1,0 +1,15 @@
+package vn.vietlife.customerservice.business.appointment.dto.response.projection
+
+import java.util.*
+
+interface AppointmentDetailProjection {
+    var id: UUID?
+    var appointmentId: UUID?
+    var serviceGroupId: UUID?
+    var serviceGroupName: String?
+    var serviceId: UUID?
+    var serviceName: String?
+    var serviceTypeName: String?
+    var empService: UUID?
+
+}

@@ -4,7 +4,7 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
-import vn.vietlife.ExcelUtils
+import vn.vietlife.exporter.ExcelExporter
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchBatchOrdered
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchBatchesWithRemainDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchPharmaWithRemainDTO
@@ -180,7 +180,7 @@ class StorageStockQuantityService(
         val map = mutableMapOf<String, Any?>(
             "data" to result
         )
-        return ExcelUtils.exportExcel(
+        return ExcelExporter.exportExcel(
             "stockSummaryQuantity.xlsx",
             map,
         )
@@ -191,7 +191,7 @@ class StorageStockQuantityService(
         val map = mutableMapOf<String, Any?>(
             "data" to result
         )
-        return ExcelUtils.exportExcel(
+        return ExcelExporter.exportExcel(
             "stockDetailQuantity.xlsx",
             map,
         )

@@ -8,7 +8,7 @@ import vn.vietlife.utils.exception.ResponseCode
 open class ExamTemplateException(
     code: String,
     message: String,
-    data: Any?,
+    data: Any? = null,
     clazz: Class<*>? = ExamTemplate::class.java,
 ) : AppException(code, message, data, clazz)
 

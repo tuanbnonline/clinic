@@ -31,10 +31,22 @@ data class StockConsumptionRequest(
         )
     }
 
+    fun applyToStockDocument(stockDocument: StockDocument): StockDocument {
+        return stockDocument.apply {
+            storageOutId = storageOutId
+            deliveryPersonId = deliveryPersonId
+            deliveryPerson = deliveryPerson
+            date = date
+            pharmaTypeId = pharmaTypeId
+            status = status
+            note = note
+        }
+    }
+
 }
 
 data class StockConsumptionItemRequest(
-    var id: Long? = null,
+    var id: UUID? = null,
     @field:NotNull
     var pharmaId: UUID? = null,
     var unitId: UUID? = null,

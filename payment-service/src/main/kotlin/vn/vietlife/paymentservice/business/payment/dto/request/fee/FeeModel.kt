@@ -10,7 +10,7 @@ data class FeeModel(
     val serviceComboCustomerId: UUID?,
     val discount: BigDecimal?,
     val moneyPay: BigDecimal?,
-    val isGuarantee: Boolean = false,
+    val isInsurance: Boolean = false,
     val warrantyCompany: UUID?,
     val patientPay: BigDecimal?,
     val remaining: BigDecimal?,
@@ -25,4 +25,5 @@ data class FeeModel(
     val patientLeftover: BigDecimal?,
     val feePaymentDept: UUID?,
     val priceBase: BigDecimal?,
+    val feeInsPayment: BigDecimal?,
 )

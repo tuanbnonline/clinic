@@ -6,6 +6,7 @@ import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.reportservice.payment.dto.PrintFee
 import vn.vietlife.reportservice.payment.service.PaymentService
+import java.time.LocalDate
 import java.util.*
 
 @RestController
@@ -57,6 +58,75 @@ class PaymentController(
             .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=return.pdf")
             .contentType(MediaType.APPLICATION_PDF)
             .body(pdfBytes)
+    }
+
+    @GetMapping("bc01-tong-hop-thu-chi/{siteId}")
+    fun exportBC01TongHopThuChi(
+        @PathVariable siteId: UUID?,
+        @RequestParam fromDate: LocalDate?,
+        @RequestParam toDate: LocalDate?
+    ): ResponseEntity<ByteArray> {
+        val excelBytes = paymentService.exportReportBC01TongHopThuChi(siteId, fromDate, toDate)
+
+        return ResponseEntity.ok()
+            .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=tonghopthuchi.xlsx")
+            .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+            .body(excelBytes)
+    }
+
+    @GetMapping("bc011-tong-thu/{siteId}")
+    fun exportBC011TongThu(
+        @PathVariable siteId: UUID?,
+        @RequestParam fromDate: LocalDate?,
+        @RequestParam toDate: LocalDate?
+    ): ResponseEntity<ByteArray> {
+        val excelBytes = paymentService.exportReportBC011TongThu(siteId, fromDate, toDate)
+
+        return ResponseEntity.ok()
+            .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=tongthu.xlsx")
+            .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+            .body(excelBytes)
+    }
+
+    @GetMapping("bc012-chi-tiet-phieu-thu/{siteId}")
+    fun exportBC012ChiTietPhieuThu(
+        @PathVariable siteId: UUID?,
+        @RequestParam fromDate: LocalDate?,
+        @RequestParam toDate: LocalDate?
+    ): ResponseEntity<ByteArray> {
+        val excelBytes = paymentService.exportBC012ChiTietPhieuThu(siteId, fromDate, toDate)
+
+        return ResponseEntity.ok()
+            .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=chitietphieuthu.xlsx")
+            .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+            .body(excelBytes)
+    }
+
+    @GetMapping("bc013-tong-chi/{siteId}")
+    fun exportBC013TongChi(
+        @PathVariable siteId: UUID?,
+        @RequestParam fromDate: LocalDate?,
+        @RequestParam toDate: LocalDate?
+    ): ResponseEntity<ByteArray> {
+        val excelBytes = paymentService.exportReportBC013TongChi(siteId, fromDate, toDate)
+
+        return ResponseEntity.ok()
+            .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=tongchi.xlsx")
+            .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+            .body(excelBytes)
+    }
+    @GetMapping("bc014-chi-tiet-phieu-chi/{siteId}")
+    fun exportBC014ChiTietPhieuChi(
+        @PathVariable siteId: UUID?,
+        @RequestParam fromDate: LocalDate?,
+        @RequestParam toDate: LocalDate?
+    ): ResponseEntity<ByteArray> {
+        val excelBytes = paymentService.exportReportBC014CHiTietPhieuChi(siteId, fromDate, toDate)
+
+        return ResponseEntity.ok()
+            .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=chitietphieuchi.xlsx")
+            .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+            .body(excelBytes)
     }
 
 }

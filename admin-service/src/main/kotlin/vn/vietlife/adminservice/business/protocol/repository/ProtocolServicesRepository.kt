@@ -6,5 +6,5 @@ import java.util.*
 
 interface ProtocolServicesRepository : JpaRepository<ProtocolServices, UUID> {
     fun findByProtocolIdAndIsDeletedFalse(protocolId: UUID): List<ProtocolServices>
-    fun findByProtocolIdAndSpecialityAndIsDeletedFalse(protocolId: UUID, speciality: UUID): List<ProtocolServices>
+    fun findByProtocolIdAndServiceGroupIdAndIsDeletedFalse(protocolId: UUID, serviceGroupId: UUID): List<ProtocolServices>
 }

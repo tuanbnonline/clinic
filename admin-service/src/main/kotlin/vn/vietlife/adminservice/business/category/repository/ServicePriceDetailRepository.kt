@@ -100,4 +100,18 @@ interface ServicePriceDetailRepository : JpaRepository<ServicePriceDetail, UUID>
         """
     )
     fun findByServiceId(siteId: UUID, serviceId: UUID): List<ServicePriceDetail>
+
+    @Query(
+        """
+        select spd.* from system.sys_service_price_detail spd
+         left join system.sys_customer_price_service cps ON cps.price_type = spd.type_price_id and cps.is_default = true
+         left join hms.register r ON r.register_type = cps.customer_type
+         left join hms.register_service rs on rs.register_id = r.id and rs.service_id = spd.service_id
+where spd.service_id = :serviceId
+  and rs.id = :registerServiceId
+  and spd.site_id = :siteId
+    """,
+        nativeQuery = true
+    )
+    fun findByRegisterServiceIdAndServiceId(registerServiceId: UUID, serviceId: UUID, siteId: UUID): ServicePriceDetail
 }

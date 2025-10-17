@@ -18,7 +18,6 @@ repositories {
 
 dependencies {
     implementation(project(":libraries:utils"))
-    implementation(project(":libraries:minio"))
     implementation(project(":libraries:core"))
     implementation(project(":libraries:security"))
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
@@ -42,7 +41,7 @@ dependencies {
     annotationProcessor("org.projectlombok:lombok:1.18.30")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.1")
 
-    implementation("dev.nicklasw:squiggly-filter-jackson:2.0.1")
+    implementation("com.github.gavlyukovskiy:datasource-proxy-spring-boot-starter:1.12.0")
 }
 dependencyManagement {
     imports {

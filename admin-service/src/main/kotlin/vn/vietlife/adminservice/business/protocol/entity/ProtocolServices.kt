@@ -10,6 +10,6 @@ import java.util.*
 @Table(name = "sys_protocol_services")
 data class ProtocolServices(
     var protocolId: UUID? = null,
-    var speciality: UUID? = null,
+    var serviceGroupId: UUID? = null,
     var serviceId: UUID? = null,
 ) : ACategoryWithoutCodeName(), ICategoryCanDelete

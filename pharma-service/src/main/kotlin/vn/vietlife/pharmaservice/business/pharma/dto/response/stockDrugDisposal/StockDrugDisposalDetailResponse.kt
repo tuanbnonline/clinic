@@ -16,7 +16,7 @@ data class StockDrugDisposalDetailResponse(
     var deliveryPersonId: UUID? = null,
     var deliveryPerson: String? = null,
     var date: LocalDate? = null,
-    var createdBy: Long? = null,
+    var createdBy: UUID? = null,
     var createdByName: String? = null,
 
 
