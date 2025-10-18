@@ -16,10 +16,9 @@ import vn.vietlife.outpatientservice.business.lis.screen.dto.TestResultHistorySe
 import vn.vietlife.outpatientservice.constant.ENDPOINT_PREFIX
 import vn.vietlife.sercurity.Action
 import vn.vietlife.utils.payload.BaseResponse
-
+@Permission(Action.VIEW)
 @RestController
 @RequestMapping("${ENDPOINT_PREFIX}${LAB_RESOURCE}")
-@Permission(Action.VIEW)
 class LisTestResultController(
     private val lisTestResultService: LisTestResultService,
 ) {
@@ -27,7 +26,6 @@ class LisTestResultController(
     fun initBinder(binder: WebDataBinder) {
         binder.registerCustomEditor(String::class.java, StringTrimmerEditor(true))
     }
-
 
     //Lich Su Xet Nghiem
     @GetMapping("/history/search")

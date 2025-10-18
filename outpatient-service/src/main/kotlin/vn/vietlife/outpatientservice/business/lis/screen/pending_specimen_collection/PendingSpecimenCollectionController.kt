@@ -9,11 +9,11 @@ import vn.vietlife.sercurity.DataSource
 import vn.vietlife.sercurity.Permission
 import vn.vietlife.utils.payload.BaseResponse
 
+@Permission(Action.VIEW, Action.EDIT)
 @RestController
 @RequestMapping("${ENDPOINT_PREFIX}${LAB_RESOURCE}/pending-specimen-collection")
 class PendingSpecimenCollectionController(val pendingSpecimenCollectionService: PendingSpecimenCollectionService) {
     //Cho tiep nhan mau
-    @Permission(Action.VIEW)
     @GetMapping("/search")
     fun search(
         searchModel: PendingSpecimenCollectionSearch, pageable: Pageable
@@ -23,7 +23,6 @@ class PendingSpecimenCollectionController(val pendingSpecimenCollectionService: 
 
     //Chuyen XN sang gui ngoai
     @PostMapping("/{registerOrderNumber}/move-send-out")
-    @Permission(Action.EDIT)
     fun moveRegisterOrderSendOut(
         @PathVariable registerOrderNumber: String
     ): Any {

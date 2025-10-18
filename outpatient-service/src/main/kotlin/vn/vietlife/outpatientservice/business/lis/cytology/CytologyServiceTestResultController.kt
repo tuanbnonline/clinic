@@ -14,6 +14,7 @@ import vn.vietlife.sercurity.Permission
 import vn.vietlife.utils.payload.BaseResponse
 import java.util.*
 
+@Permission(Action.VIEW, Action.EDIT)
 @RestController
 @RequestMapping("${ENDPOINT_PREFIX}${LAB_RESOURCE}/cytology")
 class CytologyServiceTestResultController(//XN TBH
@@ -34,7 +35,6 @@ class CytologyServiceTestResultController(//XN TBH
     }
 
     //Luu tam
-    @Permission( Action.EDIT)
     @PutMapping("/{resultHeaderId}/detail/{serviceId}")
     fun saveTestResult(
         @PathVariable resultHeaderId: UUID,
@@ -53,7 +53,6 @@ class CytologyServiceTestResultController(//XN TBH
     }
 
     //Xac nhan ket qua
-    @Permission( Action.EDIT)
     @PutMapping("/{resultHeaderId}/confirm/{serviceId}")
     fun confirmResult(
         @PathVariable resultHeaderId: UUID,
@@ -63,7 +62,6 @@ class CytologyServiceTestResultController(//XN TBH
     }
 
     //tra ket qua
-    @Permission( Action.EDIT)
     @PutMapping("/{resultHeaderId}/delivery")
     fun deliveryResult(
         @PathVariable resultHeaderId: UUID,
