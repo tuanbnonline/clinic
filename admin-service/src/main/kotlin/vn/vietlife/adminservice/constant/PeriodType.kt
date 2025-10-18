@@ -10,4 +10,7 @@ enum class PeriodType {
     //Tháng
     M,
 
+    //Other
+    O,
+
 }
