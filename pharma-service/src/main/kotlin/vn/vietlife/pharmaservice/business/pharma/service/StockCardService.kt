@@ -20,7 +20,8 @@ class StockCardService(
     fun exportStockCard(search: SearchStockCard): ByteArray {
         val result = searchStockCard(search, Pageable.unpaged()).content
         val map = mutableMapOf<String, Any?>(
-            "data" to result
+            "data" to result,
+            "groupData" to result
         )
         return ExcelExporter.exportExcel(
             "stockCard.xlsx",
