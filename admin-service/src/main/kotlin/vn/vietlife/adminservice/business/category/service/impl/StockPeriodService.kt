@@ -72,23 +72,23 @@ fun update(stockPeriodRequestDTO: StockPeriodRequestDTO, id: UUID) {
 
 fun prepareStockPeriod(stockPeriodRequestDTO: StockPeriodRequestDTO): StockPeriodRequestDTO {
         val year = stockPeriodRequestDTO.year
-            ?: throw StockPeriodException("invalidField", "Year must not be null", null)
+            ?: throw StockPeriodException("invalidField", "Year is required", null)
         val type = stockPeriodRequestDTO.type
-            ?: throw StockPeriodException("invalidField", "Type must not be null", null)
+            ?: throw StockPeriodException("invalidField", "Type is required", null)
         val startDate = stockPeriodRequestDTO.startDate
-            ?: throw StockPeriodException("invalidField", "startDate must not be null", null)
+            ?: throw StockPeriodException("invalidField", "startDate is required", null)
         val endDate = stockPeriodRequestDTO.endDate
-            ?: throw StockPeriodException("invalidField", "endDate must not be null", null)
+            ?: throw StockPeriodException("invalidField", "endDate is required", null)
 
         if (endDate.isBefore(startDate)) {
-            throw StockPeriodException("invalidField", "endDate must be greater startDate", null)
+            throw StockPeriodException("invalidField", "Thời gian kết thúc phải lớn hơn thời gian bắt đầu", null)
         }
             when (type) {
             PeriodType.Y -> {
                 if (startDate.year != endDate.year || startDate.year != year || endDate.year != year) {
                     throw StockPeriodException(
                         "invalidDate",
-                        "Start year and end year and year must be the same",
+                        "Thời gian kết thúc, bắt đầu, năm phải cùng trong năm",
                         null
                     )
                 }
@@ -97,7 +97,7 @@ fun prepareStockPeriod(stockPeriodRequestDTO: StockPeriodRequestDTO): StockPerio
                 if (quarter != 0 || month != 0) {
                     throw StockPeriodException(
                         "invalidField",
-                        "For Year period, Quarter and Month fields must not be entered.",
+                        "Quý và tháng không được chọn",
                         null
                     )
                 }
@@ -106,12 +106,12 @@ fun prepareStockPeriod(stockPeriodRequestDTO: StockPeriodRequestDTO): StockPerio
 
             PeriodType.Q -> {
                 val quarter = stockPeriodRequestDTO.quarter
-                    ?: throw StockPeriodException("invalidField", "Quarter must not be null", null)
+                    ?: throw StockPeriodException("invalidField", "Quarter is required", null)
                 val month = stockPeriodRequestDTO.month ?: 0
                 if (month != 0) {
                     throw StockPeriodException(
                         "invalidField",
-                        "For Quarter period, Month field must not be entered.",
+                        "Tháng không được chọn",
                         null
                     )
                 }
@@ -134,7 +134,7 @@ fun prepareStockPeriod(stockPeriodRequestDTO: StockPeriodRequestDTO): StockPerio
                     || startDate.year != endDate.year || startDate.year != year || endDate.year != year) {
                     throw StockPeriodException(
                         "invalidDate",
-                        "Start/end date does not belong to the selected quarter.",
+                        "Thời gian bắt đầu và kết thúc phải nằm trong quý",
                         null
                     )
                 }
@@ -144,7 +144,7 @@ fun prepareStockPeriod(stockPeriodRequestDTO: StockPeriodRequestDTO): StockPerio
 
             PeriodType.M -> {
                 val month = stockPeriodRequestDTO.month
-                    ?: throw StockPeriodException("invalidField", "Month must not be null", null)
+                    ?: throw StockPeriodException("invalidField", "Tháng chưa được chọn", null)
                 val quarter = stockPeriodRequestDTO.quarter?: 0
                 val expectedStartMonth = LocalDate.of(year, month, 1)
                 val expectedEndMonth = expectedStartMonth.withDayOfMonth(expectedStartMonth.lengthOfMonth())
@@ -152,7 +152,7 @@ fun prepareStockPeriod(stockPeriodRequestDTO: StockPeriodRequestDTO): StockPerio
                     || startDate.year != endDate.year || startDate.year != year || endDate.year != year) {
                     throw StockPeriodException(
                         "invalidDate",
-                        "Start/end date does not belong to the selected month.",
+                        "Thời gian bắt đầu và kết thúc phải nằm trong tháng",
                         null
                     )
                 }
@@ -176,7 +176,7 @@ fun prepareStockPeriod(stockPeriodRequestDTO: StockPeriodRequestDTO): StockPerio
                         || startDate.year != endDate.year || startDate.year != year || endDate.year != year) {
                         throw StockPeriodException(
                             "invalidDate",
-                            "Selected month does not belong to the selected quarter.",
+                            "Tháng phải nằm trong quý",
                             null
                         )
                     }
@@ -190,7 +190,7 @@ fun prepareStockPeriod(stockPeriodRequestDTO: StockPeriodRequestDTO): StockPerio
                 if (quarter != 0 || month != 0) {
                     throw StockPeriodException(
                         "invalidField",
-                        "For Other period, Quarter and Month fields must not be entered.",
+                        "Quý và tháng không được chọn",
                         null
                     )
                 }
@@ -212,19 +212,19 @@ fun prepareStockPeriod(stockPeriodRequestDTO: StockPeriodRequestDTO): StockPerio
 
     fun findById(id: UUID): StockPeriod {
         return stockPeriodRepository.findById(id).orElseThrow {
-            throw StockPeriodNotFoundException("notFound", "Stock period not found", null)
+            throw StockPeriodNotFoundException("notFound", "Kỳ kho không tồn tại", null)
         }
     }
 
     fun checkDuplicateValue(value: String) {
         if (stockPeriodRepository.existsByValue(value)) {
-            throw StockPeriodException("error", "Value is duplicated", null);
+            throw StockPeriodException("error", "Mã kỳ kho đã tồn tại", null);
         }
     }
 
     fun checkDuplicateValue(value: String, id: UUID?) {
         if (stockPeriodRepository.existsByValueAndNotId(value, id)) {
-            throw StockPeriodException("error", "Value is duplicated", null);
+            throw StockPeriodException("error", "Mã kỳ kho đã tồn tại", null);
         }
     }
 
