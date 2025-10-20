@@ -15,23 +15,25 @@ class CellDyn3200(val processTestResult: (LabTestResult) -> Unit) {
     private val lock = Any()
     val logger = LoggerFactory.getLogger(this::class.java)
     fun appendText(
-        labAnalyzerId: UUID,
-        rawText: String
+        labAnalyzerId: UUID, rawText: String
     ) {
         val instrumentBuilder = labTextMap.computeIfAbsent(labAnalyzerId) { StringBuilder() }
         synchronized(lock) {
             instrumentBuilder.append(rawText)
-            if (!rawText.contains(ETX))
-                return
+            if (!rawText.contains(ETX)) return
 
             val matches = regex.findAll(instrumentBuilder).toList()
             for (match in matches) {
                 try {
                     process(labAnalyzerId, match.value)
-                    instrumentBuilder.delete(0, match.range.last + 1)
-                }catch (e:Exception){
+                } catch (e: Exception) {
                     logger.error("Error while processing lab analyzer", e)
                 }
+            }
+
+            if (matches.isNotEmpty()) {
+                val last = matches.last()
+                instrumentBuilder.delete(0, last.range.last + 1)
             }
         }
 
@@ -43,9 +45,7 @@ class CellDyn3200(val processTestResult: (LabTestResult) -> Unit) {
     ) {
         val instrumentText = parse(rawText)
         val labTestResult = LabTestResult(
-            labAnalyzerId,
-            instrumentText.specimenId!!,
-            instrumentText.testCodeList!!
+            labAnalyzerId, instrumentText.specimenId!!, instrumentText.testCodeList!!
         )
         processTestResult(labTestResult)
     }
@@ -72,12 +72,10 @@ class CellDyn3200(val processTestResult: (LabTestResult) -> Unit) {
             LabTestParameterResult(code = "RBC", list[24]),
 
             LabTestParameterResult(
-                code = "HGB", value =
-                    (list[25].toFloat() * 10f).toString()
+                code = "HGB", value = (list[25].toFloat() * 10f).toString()
             ),
             LabTestParameterResult(
-                code = "HCT",
-                value = String.format("%.3f", list[26].toFloat() / 100.0f)
+                code = "HCT", value = String.format("%.3f", list[26].toFloat() / 100.0f)
             ),
             LabTestParameterResult(code = "MCV", list[27]),
             LabTestParameterResult(code = "MCH", list[28]),

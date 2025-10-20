@@ -1,5 +1,6 @@
 package vn.vietlife.business.lis.test_result.adviacentaur
 
+import org.slf4j.LoggerFactory
 import vn.vietlife.business.lis.test_result.*
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap
@@ -9,37 +10,36 @@ import java.util.concurrent.ConcurrentHashMap
  * Theo pattern của AU400 với ASTM E1394 protocol
  */
 class AdviaCentaurCP(
-    val processTestResult: (LabTestResult) -> Unit,
-    val processInquiry: (UUID, String) -> LabTestInquiry
+    val processTestResult: (LabTestResult) -> Unit, val processInquiry: (UUID, String) -> LabTestInquiry
 ) {
     private val astmMessageParser = AdviaTestResultParser()
     private val labTextMap = ConcurrentHashMap<UUID, StringBuilder>()
     private val pattern = Regex("$ENQ([\\s\\S]*?)$EOT")
     private val lock = Any()
-
+    val logger = LoggerFactory.getLogger(this::class.java)
     fun appendText(
-        labAnalyzerId: UUID,
-        rawText: String
+        labAnalyzerId: UUID, rawText: String
     ): String? {
         val instrumentBuilder = labTextMap.computeIfAbsent(labAnalyzerId) { StringBuilder() }
         val hostBuilder = StringBuilder()
         synchronized(lock) {
             instrumentBuilder.append(rawText)
-            if (!rawText.contains(ENQ) && !rawText.contains(LF) && !rawText.contains(EOT))
-                return null
-            if (!rawText.contains(EOT))
-                return ACK
+            if (!rawText.contains(ENQ) && !rawText.contains(LF) && !rawText.contains(EOT)) return null
+            if (!rawText.contains(EOT)) return ACK
 
             val matches = pattern.findAll(instrumentBuilder).toList()
             for (match in matches) {
-                val result = process(labAnalyzerId, match.value)
-                hostBuilder.append(result)
+                try {
+                    val result = process(labAnalyzerId, match.value)
+                    hostBuilder.append(result)
+                } catch (ex: Exception) {
+                    logger.error(match.value, ex)
+                }
             }
 
             if (matches.isNotEmpty()) {
-                val first = matches.first()
                 val last = matches.last()
-                instrumentBuilder.delete(first.range.first, last.range.last + 1)
+                instrumentBuilder.delete(0, last.range.last + 1)
             }
 
         }
@@ -58,34 +58,51 @@ class AdviaCentaurCP(
         if (isTestResult) {
             astmMessage.resultGroup.forEach { it ->
                 try {
-
-                }catch (e:Exception){
-
-                }
-                val testCodeList = it.getTestResults().map { it ->
-                    LabTestParameterResult(
-                        code = it.productCode,
-                        value = it.value,
-                        unit = it.unit,
-                        flag = it.flag
+                    val testCodeList = it.getTestResults().map { it ->
+                        LabTestParameterResult(
+                            code = it.productCode, value = it.value, unit = it.unit, flag = it.flag
+                        )
+                    }
+                    val labTestResult = LabTestResult(
+                        labAnalyzerId, it.sid, testCodeList
                     )
+                    processTestResult(labTestResult)
+                } catch (ex: Exception) {
+                    logger.error(it.sid, ex)
                 }
-                val labTestResult = LabTestResult(
-                    labAnalyzerId,
-                    it.sid,
-                    testCodeList
-                )
-                processTestResult(labTestResult)
+
             }
             return ""
         }
 
         if (isInquiry) {
-//            val sampleId = astmMessage.getSampleId()
-//            if (sampleId == null)
-//                throw IllegalArgumentException("barcode không hợp lệ (sampleId null)")
-//            val labTestInquiry = processInquiry(labAnalyzerId, sampleId)
-//            return createInquiryResponse(astmMessage, labTestInquiry)
+            val enquiries = astmMessage.queryGroup.mapNotNull { it ->
+                try {
+                    val inquiry = processInquiry(labAnalyzerId, it.sid)
+                    return@mapNotNull AdviaTestInquiry(it.sid, inquiry.labTestCodeList)
+                } catch (ex: Exception) {
+                    logger.error(it.sid, ex)
+                }
+                return@mapNotNull null
+            }
+
+
+            val msg = AdviaAstmLisResponseMessage(enquiries)
+            val frames = msg.buildFrames(
+            )
+
+            // In mnemonics để kiểm tra nhanh
+            println(msg.visualizeHex(frames))
+            val sb = StringBuilder()
+            sb.append(ENQ)
+            frames.forEach { frame ->
+                sb.append(String(frame))
+            }
+            sb.append(EOT)
+
+            // In mnemonics để kiểm tra nhanh
+            return sb.toString()
+
         }
 
 

@@ -2,7 +2,9 @@ package vn.vietlife.adminservice.business.category.entity
 
 import jakarta.persistence.*
 import vn.vietlife.adminservice.constant.PeriodType
+import vn.vietlife.utils.audit.BaseEntity
 import vn.vietlife.utils.exception.ErrorCode
+import java.time.LocalDate
 import java.util.*
 
 @Entity
@@ -18,4 +20,11 @@ class StockPeriod(
     var quarter: Long? = null,
     var month: Long? = null,
     var value: String? = null,
-)
+    var name: String? = null,
+    var startDate: LocalDate? = null,
+    var endDate: LocalDate? = null,
+    var isBlock: Boolean? = false, //status of locking book true:blocked, false:unblocked
+    var description: String? = null,
+    var isActive: Boolean? = false,
+    var isDeleted: Boolean? = false,
+): BaseEntity()
