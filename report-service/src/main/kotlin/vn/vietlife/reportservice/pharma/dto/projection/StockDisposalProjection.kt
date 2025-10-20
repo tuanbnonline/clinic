@@ -9,8 +9,13 @@ interface StockDisposalProjection : StockDocumentBaseProjection {
     val date: LocalDate?
     val note: String?
 
-    val totalVatValue: BigDecimal?
+    val members: String?
+    val chairman: String?
+    val secretary: String?
+
     val totalCostValue: BigDecimal?
+    val totalDistinctItem: Int?
+    val totalItem: Int?
 
 }
 
@@ -23,4 +28,5 @@ interface StockDisposalItemProjection : StockDocumentDetailBaseProjection {
     val countryName: String?
     val priceCost: BigDecimal?
     override val totalCostValue: BigDecimal?
+    val reasonName: String?
 }

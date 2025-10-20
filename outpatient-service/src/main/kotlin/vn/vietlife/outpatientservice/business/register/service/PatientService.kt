@@ -9,10 +9,7 @@ import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.StorageType
 import vn.vietlife.core.constant.file.ObjectType
 import vn.vietlife.core.constant.outpatient.PatientResource
-import vn.vietlife.outpatientservice.business.register.dto.request.AdditionalInformation
-import vn.vietlife.outpatientservice.business.register.dto.request.AdministrativeInformation
-import vn.vietlife.outpatientservice.business.register.dto.request.PatientSearchRequestDTO
-import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
+import vn.vietlife.outpatientservice.business.register.dto.request.*
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.PatientEntityProjection
 import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
 import vn.vietlife.outpatientservice.business.register.exception.PatientNotFoundException
@@ -160,6 +157,11 @@ class PatientService(
                 fullAddress = listOf(patientEntity.address, division.fullName).joinToString(", ")
             }
         }
+    }
+
+    fun isSamePatient(request: IsSamePatientRequest): Boolean {
+
+        return patientRepository.isSamePatient(request)
     }
 
 }
