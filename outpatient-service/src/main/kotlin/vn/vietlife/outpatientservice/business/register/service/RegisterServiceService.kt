@@ -583,11 +583,13 @@ class RegisterServiceService(
     fun updateStatusRegisterService(
         registerServiceId: UUID,
         registerServiceStatus: RegisterServiceStatus,
+        userService: UUID?
     ): RegisterServiceEntity? {
         return try {
             val entity = registerServiceRepository.findById(registerServiceId).orElse(null)
             entity?.let {
                 it.status = registerServiceStatus
+                it.userService = userService
                 registerServiceRepository.save(it)
             }
         } catch (e: Exception) {

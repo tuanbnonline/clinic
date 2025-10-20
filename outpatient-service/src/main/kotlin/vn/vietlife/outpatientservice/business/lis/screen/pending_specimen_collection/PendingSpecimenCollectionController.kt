@@ -9,13 +9,12 @@ import vn.vietlife.sercurity.DataSource
 import vn.vietlife.sercurity.Permission
 import vn.vietlife.utils.payload.BaseResponse
 
+@Permission(Action.VIEW, Action.EDIT)
 @RestController
 @RequestMapping("${ENDPOINT_PREFIX}${LAB_RESOURCE}/pending-specimen-collection")
-@Permission(dataSource = DataSource.DB, Action.VIEW, Action.EDIT, Action.DELETE)
 class PendingSpecimenCollectionController(val pendingSpecimenCollectionService: PendingSpecimenCollectionService) {
     //Cho tiep nhan mau
     @GetMapping("/search")
-    @Permission(dataSource = DataSource.CACHE, Action.VIEW, Action.ADD)
     fun search(
         searchModel: PendingSpecimenCollectionSearch, pageable: Pageable
     ): BaseResponse {

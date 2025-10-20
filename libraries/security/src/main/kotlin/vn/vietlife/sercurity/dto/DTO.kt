@@ -1,5 +1,6 @@
 package vn.vietlife.sercurity.dto
 
+import vn.vietlife.sercurity.Action
 import java.util.*
 
 class VerifyActionParam(
@@ -7,6 +8,7 @@ class VerifyActionParam(
     val menuId: UUID,
     val siteId: UUID,
     val staticActions: Set<String>,
+    val strict: Boolean
 )
 
 

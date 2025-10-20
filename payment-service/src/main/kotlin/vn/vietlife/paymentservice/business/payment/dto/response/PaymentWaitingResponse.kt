@@ -1,6 +1,7 @@
 package vn.vietlife.paymentservice.business.payment.dto.response
 
 import com.fasterxml.jackson.annotation.JsonProperty
+import java.math.BigDecimal
 import java.time.LocalDateTime
 import java.util.*
 
@@ -11,7 +12,7 @@ interface PaymentWaitingResponse {
     val customerName: String?
     val yearOfBirth: Long?
     val requestType: UUID?
-    val amountWaiting: Int?
+    val amountWaiting: BigDecimal?
     val receptionDate: LocalDateTime?
     val revenueType: String?
     val registerId: UUID?
