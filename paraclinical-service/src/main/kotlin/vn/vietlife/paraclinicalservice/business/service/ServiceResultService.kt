@@ -72,7 +72,12 @@ class ServiceResultService(
                 }
             }
             val registerServiceStatus = RegisterServiceStatus.EXECUTED
-            outpatientClient.updateStatusRegisterService(registerServiceId, registerServiceStatus)
+            val userService = serviceResultRequest?.signedBy
+            outpatientClient.updateStatusRegisterService(
+                registerServiceId,
+                registerServiceStatus,
+                userService
+            )
 
             return serviceResultHeader
 

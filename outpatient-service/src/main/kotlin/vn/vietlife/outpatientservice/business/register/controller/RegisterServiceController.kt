@@ -107,8 +107,9 @@ class RegisterServiceController(
 
     @PutMapping("update-status-register-service")
     fun updateStatusRegisterService(
-        registerServiceId: UUID, registerServiceStatus: RegisterServiceStatus
+        registerServiceId: UUID, registerServiceStatus: RegisterServiceStatus,
+        userService: UUID?
     ): BaseResponse {
-        return BaseResponse(registerServiceService.updateStatusRegisterService(registerServiceId, registerServiceStatus))
+        return BaseResponse(registerServiceService.updateStatusRegisterService(registerServiceId, registerServiceStatus, userService))
     }
 }
