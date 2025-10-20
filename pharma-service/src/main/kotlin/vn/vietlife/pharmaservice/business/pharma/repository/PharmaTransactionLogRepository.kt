@@ -100,15 +100,16 @@ interface PharmaTransactionLogRepository : JpaRepository<PharmaTransactionLog, S
                     over (partition by l.pharma_id,l.batch_number,l.receipt_id order by l.last_updated_at) as quantityBefore,
                     last_value(l.quantity_after)
                     over (partition by l.pharma_id,l.batch_number,l.receipt_id order by l.last_updated_at) as quantityAfter,
-                    l.pharma_id,
-                    l.batch_number,
-                    l.receipt_id
+                    l.pharma_id as pharma_id,
+                    l.batch_number as batch_number,
+                    l.receipt_id as receipt_id
              from hms.pharma_transaction_log l
                   left join system.sys_pharma p on l.pharma_id = p.id and p.is_active = true and p.is_deleted = false
                   left join system.sys_category unit on unit.id = p.unit_storage_id and unit.is_active = true and unit.is_deleted = false
             where (coalesce(:#{#search.storageId},null) is null or l.storage_id in (:#{#search.storageId}))
             and (coalesce(:#{#search.pharmaCode},null) is null or lower(p.code) like concat('%',lower(:#{#search.pharmaCode}),'%') )
             and (coalesce(:#{#search.pharmaType},null) is null or p.pharma_type = :#{#search.pharmaType})
+            and (coalesce(:#{#search.pharmaId},null) is null or p.id = :#{#search.pharmaId})
             and (coalesce(:#{#search.pharmaName},null) is null or lower(p.name) like concat('%',lower(:#{#search.pharmaName}),'%') )
             and (coalesce(:#{#search.fromDate},null) is null or l.last_updated_at >= :#{#search.fromDate} )
             and (coalesce(:#{#search.toDate},null) is null or l.last_updated_at <= :#{#search.toDate} )
@@ -153,19 +154,41 @@ interface PharmaTransactionLogRepository : JpaRepository<PharmaTransactionLog, S
             where (coalesce(:#{#search.storageId},null) is null or l.storage_id in (:#{#search.storageId}))
             and (coalesce(:#{#search.pharmaCode},null) is null or lower(p.code) like concat('%',lower(:#{#search.pharmaCode}),'%') )
             and (coalesce(:#{#search.pharmaType},null) is null or p.pharma_type = :#{#search.pharmaType})
+            and (coalesce(:#{#search.pharmaId},null) is null or p.id = :#{#search.pharmaId})
             and (coalesce(:#{#search.pharmaName},null) is null or lower(p.name) like concat('%',lower(:#{#search.pharmaName}),'%') )
             and (coalesce(:#{#search.fromDate},null) is null or l.last_updated_at >= :#{#search.fromDate} )
             and (coalesce(:#{#search.toDate},null) is null or l.last_updated_at <= :#{#search.toDate} )
             and (coalesce(:#{#search.batchNumber},null) is null or l.batch_number = :#{#search.batchNumber} )
         """,
         countQuery = """
-        select count(1)
-        from  hms.pharma_transaction_log l
+        with cte
+         as (select  l.pharma_id as pharma_id,
+                    l.batch_number as batch_number,
+                    l.receipt_id as receipt_id
+             from hms.pharma_transaction_log l
+                  left join system.sys_pharma p on l.pharma_id = p.id and p.is_active = true and p.is_deleted = false
+                  left join system.sys_category unit on unit.id = p.unit_storage_id and unit.is_active = true and unit.is_deleted = false
+            where (coalesce(:#{#search.storageId},null) is null or l.storage_id in (:#{#search.storageId}))
+            and (coalesce(:#{#search.pharmaCode},null) is null or lower(p.code) like concat('%',lower(:#{#search.pharmaCode}),'%') )
+            and (coalesce(:#{#search.pharmaType},null) is null or p.pharma_type = :#{#search.pharmaType})
+            and (coalesce(:#{#search.pharmaId},null) is null or p.id = :#{#search.pharmaId})
+            and (coalesce(:#{#search.pharmaName},null) is null or lower(p.name) like concat('%',lower(:#{#search.pharmaName}),'%') )
+            and (coalesce(:#{#search.fromDate},null) is null or l.last_updated_at >= :#{#search.fromDate} )
+            and (coalesce(:#{#search.toDate},null) is null or l.last_updated_at <= :#{#search.toDate} )
+            and (coalesce(:#{#search.batchNumber},null) is null or l.batch_number = :#{#search.batchNumber} )
+            )
+
+        select
+            count(1)
+        from cte
+            join hms.pharma_transaction_log l
+                      on cte.receipt_id = l.receipt_id and cte.batch_number = l.batch_number and cte.pharma_id = l.pharma_id
             left join system.sys_pharma p on l.pharma_id = p.id and p.is_active = true and p.is_deleted = false
             left join system.sys_category unit on unit.id = p.unit_storage_id and unit.is_active = true and unit.is_deleted = false
             where (coalesce(:#{#search.storageId},null) is null or l.storage_id in (:#{#search.storageId}))
             and (coalesce(:#{#search.pharmaCode},null) is null or lower(p.code) like concat('%',lower(:#{#search.pharmaCode}),'%') )
             and (coalesce(:#{#search.pharmaType},null) is null or p.pharma_type = :#{#search.pharmaType})
+            and (coalesce(:#{#search.pharmaId},null) is null or p.id = :#{#search.pharmaId})
             and (coalesce(:#{#search.pharmaName},null) is null or lower(p.name) like concat('%',lower(:#{#search.pharmaName}),'%') )
             and (coalesce(:#{#search.fromDate},null) is null or l.last_updated_at >= :#{#search.fromDate} )
             and (coalesce(:#{#search.toDate},null) is null or l.last_updated_at <= :#{#search.toDate} )
@@ -186,14 +209,15 @@ interface PharmaTransactionLogRepository : JpaRepository<PharmaTransactionLog, S
                     over (partition by l.pharma_id,l.batch_number order by l.last_updated_at) as quantityBefore,
                     last_value(l.quantity_after)
                     over (partition by l.pharma_id,l.batch_number order by l.last_updated_at) as quantityAfter,
-                    l.pharma_id,
-                    l.batch_number
+                    l.pharma_id as pharma_id,
+                    l.batch_number as batch_number
              from hms.pharma_transaction_log l
                   left join system.sys_pharma p on l.pharma_id = p.id and p.is_active = true and p.is_deleted = false
                   left join system.sys_category unit on unit.id = p.unit_storage_id and unit.is_active = true and unit.is_deleted = false
             where (coalesce(:#{#search.storageId},null) is null or l.storage_id in (:#{#search.storageId}))
             and (coalesce(:#{#search.pharmaCode},null) is null or lower(p.code) like concat('%',lower(:#{#search.pharmaCode}),'%') )
             and (coalesce(:#{#search.pharmaType},null) is null or p.pharma_type = :#{#search.pharmaType})
+            and (coalesce(:#{#search.pharmaId},null) is null or p.id = :#{#search.pharmaId})
             and (coalesce(:#{#search.pharmaName},null) is null or lower(p.name) like concat('%',lower(:#{#search.pharmaName}),'%') )
             and (coalesce(:#{#search.fromDate},null) is null or l.last_updated_at >= :#{#search.fromDate} )
             and (coalesce(:#{#search.toDate},null) is null or l.last_updated_at <= :#{#search.toDate} )
@@ -233,11 +257,45 @@ interface PharmaTransactionLogRepository : JpaRepository<PharmaTransactionLog, S
             where (coalesce(:#{#search.storageId},null) is null or l.storage_id in (:#{#search.storageId}))
             and (coalesce(:#{#search.pharmaCode},null) is null or lower(p.code) like concat('%',lower(:#{#search.pharmaCode}),'%') )
             and (coalesce(:#{#search.pharmaType},null) is null or p.pharma_type = :#{#search.pharmaType})
+            and (coalesce(:#{#search.pharmaId},null) is null or p.id = :#{#search.pharmaId})
             and (coalesce(:#{#search.pharmaName},null) is null or lower(p.name) like concat('%',lower(:#{#search.pharmaName}),'%') )
             and (coalesce(:#{#search.fromDate},null) is null or l.last_updated_at >= :#{#search.fromDate} )
             and (coalesce(:#{#search.toDate},null) is null or l.last_updated_at <= :#{#search.toDate} )
         group by l.pharma_id, l.batch_number, l.storage_id, p.id,unit.name
-    """, nativeQuery = true
+    """,
+        countQuery = """
+        with cte
+         as (select l.pharma_id as pharma_id,
+                    l.batch_number as batch_number
+             from hms.pharma_transaction_log l
+                  left join system.sys_pharma p on l.pharma_id = p.id and p.is_active = true and p.is_deleted = false
+                  left join system.sys_category unit on unit.id = p.unit_storage_id and unit.is_active = true and unit.is_deleted = false
+            where (coalesce(:#{#search.storageId},null) is null or l.storage_id in (:#{#search.storageId}))
+            and (coalesce(:#{#search.pharmaCode},null) is null or lower(p.code) like concat('%',lower(:#{#search.pharmaCode}),'%') )
+            and (coalesce(:#{#search.pharmaType},null) is null or p.pharma_type = :#{#search.pharmaType})
+            and (coalesce(:#{#search.pharmaId},null) is null or p.id = :#{#search.pharmaId})
+            and (coalesce(:#{#search.pharmaName},null) is null or lower(p.name) like concat('%',lower(:#{#search.pharmaName}),'%') )
+            and (coalesce(:#{#search.fromDate},null) is null or l.last_updated_at >= :#{#search.fromDate} )
+            and (coalesce(:#{#search.toDate},null) is null or l.last_updated_at <= :#{#search.toDate} )
+        )
+        select count(1)
+        from (select count(1) as count
+            from cte
+                join hms.pharma_transaction_log l
+                          on cte.batch_number = l.batch_number and cte.pharma_id = l.pharma_id
+                left join system.sys_pharma p on l.pharma_id = p.id and p.is_active = true and p.is_deleted = false
+                left join system.sys_category unit on unit.id = p.unit_storage_id and unit.is_active = true and unit.is_deleted = false
+                where (coalesce(:#{#search.storageId},null) is null or l.storage_id in (:#{#search.storageId}))
+                and (coalesce(:#{#search.pharmaCode},null) is null or lower(p.code) like concat('%',lower(:#{#search.pharmaCode}),'%') )
+                and (coalesce(:#{#search.pharmaType},null) is null or p.pharma_type = :#{#search.pharmaType})
+                and (coalesce(:#{#search.pharmaId},null) is null or p.id = :#{#search.pharmaId})
+                and (coalesce(:#{#search.pharmaName},null) is null or lower(p.name) like concat('%',lower(:#{#search.pharmaName}),'%') )
+                and (coalesce(:#{#search.fromDate},null) is null or l.last_updated_at >= :#{#search.fromDate} )
+                and (coalesce(:#{#search.toDate},null) is null or l.last_updated_at <= :#{#search.toDate} )
+            group by l.pharma_id, l.batch_number, l.storage_id, p.id,unit.name
+        ) t
+    """,
+        nativeQuery = true
     )
     fun searchStockIODetailGroup(
         search: SearchStockIODetail, pageable: Pageable,
