@@ -204,6 +204,68 @@ class PaymentService(
         return JasperExportManager.exportReportToPdf(jasperPrint)
     }
 
+    fun printFeeCashOther(feeCashOtherId: UUID): ByteArray {
+        val item = paymentRepository.getDataPrintFeeCashOther(feeCashOtherId)
+        val reportStream = this::class.java.getResourceAsStream("/jasper-templates/payment/cash_other.jrxml")
+            ?: throw RuntimeException("Không tìm thấy file cash_other.jrxml")
+        val jasperReport = JasperCompileManager.compileReport(reportStream)
+
+        val params = hashMapOf<String, Any>(
+            "siteName" to item.siteName.toString(),
+            "siteAddress" to item.siteAddress.toString(),
+            "sitePhone" to item.sitePhone.toString(),
+            "siteEmail" to item.siteEmail.toString(),
+            "date" to item.date.toString(),
+            "payerName" to item.payerName.toString(),
+            "code" to item.code.toString(),
+            "fullAddress" to item.fullAddress.toString(),
+            "reason" to item.reason.toString(),
+            "total" to formatCurrency(item.total),
+            "totalDoc" to numberToVietnameseCurrency(item.total),
+        )
+
+        val dataSource = JRBeanCollectionDataSource(null)
+
+        val jasperPrint = JasperFillManager.fillReport(
+            jasperReport,
+            params,
+            dataSource
+        )
+
+        return JasperExportManager.exportReportToPdf(jasperPrint)
+    }
+
+    fun printFeeExpense(feeExpenseId: UUID): ByteArray {
+        val item = paymentRepository.getDataPrintFeeExpense(feeExpenseId)
+        val reportStream = this::class.java.getResourceAsStream("/jasper-templates/payment/expense.jrxml")
+            ?: throw RuntimeException("Không tìm thấy file expense.jrxml")
+        val jasperReport = JasperCompileManager.compileReport(reportStream)
+
+        val params = hashMapOf<String, Any>(
+            "siteName" to item.siteName.toString(),
+            "siteAddress" to item.siteAddress.toString(),
+            "sitePhone" to item.sitePhone.toString(),
+            "siteEmail" to item.siteEmail.toString(),
+            "date" to item.date.toString(),
+            "receivedName" to item.receivedName.toString(),
+            "code" to item.code.toString(),
+            "fullAddress" to item.fullAddress.toString(),
+            "reason" to item.reason.toString(),
+            "total" to formatCurrency(item.total),
+            "totalDoc" to numberToVietnameseCurrency(item.total),
+        )
+
+        val dataSource = JRBeanCollectionDataSource(null)
+
+        val jasperPrint = JasperFillManager.fillReport(
+            jasperReport,
+            params,
+            dataSource
+        )
+
+        return JasperExportManager.exportReportToPdf(jasperPrint)
+    }
+
     fun exportReportBC011TongThu(siteId: UUID?, fromDate: LocalDate?, toDate: LocalDate?): ByteArray {
         val fromDateTime = fromDate?.atStartOfDay()
         val toDateTime = toDate?.plusDays(1)?.atStartOfDay()?.minusSeconds(1)

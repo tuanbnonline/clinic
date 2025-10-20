@@ -102,6 +102,55 @@ interface FeeReturnPrintRes {
     var siteFax: String?
     var createdBy: String?
 }
+interface FeeCashOtherPrintRes {
+    var feeCashOtherId: UUID?
+    var serialNumber: String?
+    var date: String?
+    var bookNumber: String?
+    var payerName: String?
+    var code: String?
+    var unit: String?
+    var debt: String?
+    var fullAddress: String?
+    var co: String?
+    var reason: String?
+    var total: BigDecimal?
+    var totalDoc: String?
+    var attach: String?
+    var manage: String?
+    var chiefAccountant: String?
+    var treasurer: String?
+    var siteName: String?
+    var siteAddress: String?
+    var sitePhone: String?
+    var siteEmail: String?
+    var siteFax: String?
+}
+
+interface FeeExpensePrintRes {
+    var feeCashOtherId: UUID?
+    var serialNumber: String?
+    var date: String?
+    var bookNumber: String?
+    var receivedName: String?
+    var code: String?
+    var unit: String?
+    var debt: String?
+    var fullAddress: String?
+    var co: String?
+    var reason: String?
+    var total: BigDecimal?
+    var totalDoc: String?
+    var attach: String?
+    var manage: String?
+    var chiefAccountant: String?
+    var treasurer: String?
+    var siteName: String?
+    var siteAddress: String?
+    var sitePhone: String?
+    var siteEmail: String?
+    var siteFax: String?
+}
 
 interface BC01TongHopThuChiRes {
     var siteId: UUID?

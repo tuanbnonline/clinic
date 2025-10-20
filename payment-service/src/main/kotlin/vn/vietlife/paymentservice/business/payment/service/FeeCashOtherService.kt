@@ -36,6 +36,7 @@ class FeeCashOtherService(
             val feeCashOther = HmsFeeCashOther().apply {
                 id = null
                 code = codeRender
+                siteId = requestUtils.getSiteId()
                 modelMapper.map(dto, this)
             }
             feeCashOtherRepository.save(feeCashOther)

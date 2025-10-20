@@ -190,6 +190,56 @@ WHERE fr.id = :#{#feeReturnId}
 
     @Query(
         """
+       SELECT fco.id                                            AS feeCashOtherId,
+       TO_CHAR(fco.date, 'DD/MM/YYYY')                   AS date,
+       fco.payer_name                                    AS payerName,
+       fco.code                                          AS code,
+       COALESCE(p.full_address, 'Phòng ' || se.department) AS fullAddress,
+       fco.total                                         AS total,
+       sc.name                                           AS reason,
+       ss.name                                           AS siteName,
+       ss.full_add                                       AS siteAddress,
+       ss.phone_number                                   AS sitePhone,
+       ss.email                                          AS siteEmail,
+       ss.fax_number                                     AS siteFax
+FROM hms.fee_cash_other fco
+         LEFT JOIN hms.patient p ON fco.payer_id = p.id AND fco.type = 0
+         LEFT JOIN system.sys_employee se ON fco.payer_id = se.id AND fco.type = 1
+         LEFT JOIN system.sys_category sc ON fco.reason_id = sc.id
+         LEFT JOIN system.sys_site ss ON fco.site_id = ss.id
+
+WHERE fco.id = :#{#feeCashOtherId}
+    """, nativeQuery = true
+    )
+    fun getDataPrintFeeCashOther(feeCashOtherId: UUID?): FeeCashOtherPrintRes
+
+    @Query(
+        """
+       SELECT fe.id                                               AS feeExpenseId,
+       TO_CHAR(fe.date, 'DD/MM/YYYY')                      AS date,
+       fe.received_name                                    AS receivedName,
+       fe.code                                             AS code,
+       COALESCE(p.full_address, 'Phòng ' || se.department) AS fullAddress,
+       fe.total                                            AS total,
+       sc.name                                             AS reason,
+       ss.name                                             AS siteName,
+       ss.full_add                                         AS siteAddress,
+       ss.phone_number                                     AS sitePhone,
+       ss.email                                            AS siteEmail,
+       ss.fax_number                                       AS siteFax
+FROM hms.fee_expense fe
+         LEFT JOIN hms.patient p ON fe.received_id = p.id AND fe.type = 0
+         LEFT JOIN system.sys_employee se ON fe.received_id = se.id AND fe.type = 1
+         LEFT JOIN system.sys_category sc ON fe.reason_id = sc.id
+         LEFT JOIN system.sys_site ss ON fe.site_id = ss.id
+
+WHERE fe.id = :#{#feeExpenseId}
+    """, nativeQuery = true
+    )
+    fun getDataPrintFeeExpense(feeExpenseId: UUID?): FeeExpensePrintRes
+
+    @Query(
+        """
     SELECT siteId,
        date,
        SUM(totalRevenue) AS totalRevenue,

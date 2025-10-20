@@ -12,9 +12,9 @@
     <property name="com.jaspersoft.studio.unit.rightMargin" value="pixel"/>
     <property name="com.jaspersoft.studio.unit.columnWidth" value="pixel"/>
     <property name="com.jaspersoft.studio.unit.columnSpacing" value="pixel"/>
-
-    <style name="base" fontName="DejaVu Sans" fontSize="10.0" pdfFontName="fonts/DejaVuSans.ttf"
-           pdfEncoding="Identity-H" pdfEmbedded="true"/>
+    <template><![CDATA["jasper-templates/default.jrtx"]]></template>
+<!--    <style name="base"  fontSize="10.0" pdfFontName="fonts/DejaVuSans.ttf"-->
+<!--           pdfEncoding="Identity-H" pdfEmbedded="true"/>-->
     <style name="title" style="base" fontSize="14.0" bold="true"/>
     <style name="bold" style="base" bold="true"/>
     <style name="small" style="base" fontSize="9.0"/>
@@ -51,66 +51,66 @@
             <expression><![CDATA["assets/logo-vietlife-clinic.png"]]></expression>
         </element>
         <element kind="textField" uuid="962beaf5-4a2e-4882-b01c-5120641c2fe4" x="180" y="0" width="380" height="15"
-                 fontName="DejaVu Sans" bold="true" hTextAlign="Right" style="base">
+                  bold="true" hTextAlign="Right" fontSize="12.0">
             <expression><![CDATA[$P{siteName}]]></expression>
         </element>
         <element kind="textField" uuid="3d641c48-95b1-45d7-8587-577761c60793" x="180" y="15" width="380" height="15"
-                 fontName="DejaVu Sans" hTextAlign="Right" style="base">
+                  hTextAlign="Right" fontSize="12.0">
             <expression><![CDATA["Địa chỉ: " +  $P{siteAddress}]]></expression>
         </element>
         <element kind="textField" uuid="7f49a3ac-82a0-4fc4-bcf4-b845983bb19a" x="180" y="30" width="380" height="15"
-                 fontName="DejaVu Sans" hTextAlign="Right" style="base">
+                  hTextAlign="Right" fontSize="12.0">
             <expression><![CDATA["SĐT: " +  $P{sitePhone}]]></expression>
         </element>
         <element kind="textField" uuid="95e61f8c-7670-45b1-9409-f919651dc4e6" x="180" y="45" width="380" height="15"
-                 fontName="DejaVu Sans" hTextAlign="Right" style="base">
+                  hTextAlign="Right" fontSize="12.0">
             <expression><![CDATA["Email: " +  $P{siteEmail}]]></expression>
         </element>
     </title>
     <pageHeader height="130" splitType="Stretch">
         <element kind="staticText" uuid="3607da97-6168-4e67-bd06-812c00bcafef" x="-19" y="-10" width="594" height="30"
-                 fontSize="12.0" bold="true"
+                 fontSize="14.0" bold="true"
                  style="title" hTextAlign="Center" vTextAlign="Middle">
             <text><![CDATA[PHIẾU HOÀN PHÍ]]></text>
         </element>
         <element kind="textField" uuid="336ab63e-65af-414e-8b88-3f8251d73f7e" x="1" y="20" width="190" height="15"
-                 fontName="DejaVu Sans" hTextAlign="Left" style="base">
+                  hTextAlign="Left" fontSize="12.0">
             <expression><![CDATA["Mã phiếu: " + $P{returnNo}]]></expression>
         </element>
         <element kind="textField" uuid="fd4453b4-a464-43f2-97a0-f2d1c408e1a2" x="191" y="20" width="190" height="15"
-                 fontName="DejaVu Sans" hTextAlign="Left" style="base">
+                  hTextAlign="Left" fontSize="12.0">
             <expression><![CDATA["Mã KH: " + $P{customerCode}]]></expression>
         </element>
         <element kind="textField" uuid="abed0df4-0ddd-45e1-8d23-b2dc776d5939" x="381" y="20" width="180" height="15"
-                 fontName="DejaVu Sans" hTextAlign="Left" style="base">
+                  hTextAlign="Left" fontSize="12.0">
             <expression><![CDATA["Mã hồ sơ: " + $P{registerCode}]]></expression>
         </element>
         <element kind="textField" uuid="f527eaef-fb97-42b8-9529-586c09657238" x="1" y="35" width="190" height="15"
-                 fontName="DejaVu Sans" hTextAlign="Left" style="base">
+                  hTextAlign="Left" fontSize="12.0">
             <expression><![CDATA["Họ tên: " + $P{customerName}]]></expression>
         </element>
         <element kind="textField" uuid="f70568f2-c332-452c-97d6-5378426252aa" x="191" y="35" width="190" height="15"
-                 fontName="DejaVu Sans" hTextAlign="Left" style="base">
+                  hTextAlign="Left" fontSize="12.0">
             <expression><![CDATA["Giới tính: " +  $P{gender}]]></expression>
         </element>
         <element kind="textField" uuid="6b0dfb6e-58b9-4052-a392-9fba7587f353" x="381" y="35" width="180" height="15"
-                 fontName="DejaVu Sans" hTextAlign="Left" style="base">
+                  hTextAlign="Left" fontSize="12.0">
             <expression><![CDATA["Tuổi: " +  $P{age}]]></expression>
         </element>
         <element kind="textField" uuid="917da7b1-b187-49e8-9422-64b8fc94b45f" x="1" y="50" width="560" height="15"
-                 fontName="DejaVu Sans" hTextAlign="Left" style="base">
+                  hTextAlign="Left" fontSize="12.0">
             <expression><![CDATA["Địa chỉ: " +  ($P{fullAddress} != null ? $P{fullAddress} : "")]]></expression>
         </element>
         <element kind="textField" uuid="c0291cbb-4df0-4d3b-962b-2ce91a350d3b" x="1" y="65" width="190" height="15"
-                 fontName="DejaVu Sans" hTextAlign="Left" style="base">
+                  hTextAlign="Left" fontSize="12.0">
             <expression><![CDATA["Số tiền: " +  $P{feeReturn}]]></expression>
         </element>
         <element kind="textField" uuid="83a19d29-2708-47c0-9906-4777c1fe1336" x="191" y="65" width="370" height="15"
-                 fontName="DejaVu Sans" hTextAlign="Left" style="base">
+                  hTextAlign="Left" fontSize="12.0">
             <expression><![CDATA["Bằng chữ: " +  $P{feeReturnDoc}]]></expression>
         </element>
         <element kind="textField" uuid="a303014f-fa5d-4e81-bd98-3007b2d4cb80" x="1" y="80" width="560" height="15"
-                 fontName="DejaVu Sans" hTextAlign="Left" style="base">
+                  hTextAlign="Left" fontSize="12.0">
             <expression><![CDATA["Nội dung: " + ($P{feeReturnReason} == null ? "" : $P{feeReturnReason}.toString())]]></expression>
         </element>
     </pageHeader>
@@ -126,23 +126,23 @@
     </pageFooter>
     <summary height="60" splitType="Stretch">
         <element kind="textField" uuid="5dd7f810-1103-4a41-b1e8-4dc8cc010d2d" x="381" y="0" width="179" height="15"
-                 fontName="DejaVu Sans" hTextAlign="Center" style="base">
+                  hTextAlign="Center" fontSize="12.0">
             <expression><![CDATA[$P{feeReturnTime}]]></expression>
         </element>
         <element kind="staticText" uuid="fffbafe3-dd7c-43a3-ac2d-8310d446cdc1" x="0" y="15" width="180" height="15"
-                 fontName="DejaVu Sans" hTextAlign="Center" style="base">
+                  hTextAlign="Center" fontSize="12.0">
             <text><![CDATA[Người nộp tiền]]></text>
         </element>
         <element kind="staticText" uuid="cb66bac4-a457-42f5-9237-c540b66c4278" x="381" y="15" width="179" height="15"
-                 fontName="DejaVu Sans" hTextAlign="Center" style="base">
+                  hTextAlign="Center" fontSize="12.0">
             <text><![CDATA[Người thu tiền]]></text>
         </element>
         <element kind="textField" uuid="3b7c95a1-eb4b-488d-bf9d-b46b12124b1f" x="0" y="30" width="180" height="15"
-                 fontName="DejaVu Sans" hTextAlign="Center" style="base">
+                  hTextAlign="Center" fontSize="12.0">
             <expression><![CDATA[$P{customerName}]]></expression>
         </element>
         <element kind="textField" uuid="c3a40cc2-df6c-4fd5-b4ff-6a285b3e518e" x="381" y="30" width="179" height="15"
-                 fontName="DejaVu Sans" hTextAlign="Center" style="base">
+                  hTextAlign="Center" fontSize="12.0">
             <expression><![CDATA[$P{createdBy} != null ? $P{createdBy} : ""]]></expression>
         </element>
     </summary>
