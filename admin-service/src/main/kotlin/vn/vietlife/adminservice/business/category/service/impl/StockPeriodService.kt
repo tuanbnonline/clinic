@@ -228,5 +228,9 @@ fun prepareStockPeriod(stockPeriodRequestDTO: StockPeriodRequestDTO): StockPerio
         }
     }
 
+    fun findLastNumberOfOtherValue(year: Int): Int {
+        val lastNumber = stockPeriodRepository.findLastNumberOfOtherValue(year)
+        return lastNumber ?: 0
+    }
 
 }

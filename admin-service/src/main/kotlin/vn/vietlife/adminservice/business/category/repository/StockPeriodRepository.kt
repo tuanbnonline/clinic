@@ -59,6 +59,7 @@ interface StockPeriodRepository : JpaRepository<StockPeriod, UUID> {
         SELECT MAX(CAST(SUBSTRING(ssp.value FROM 'K([0-9]+)$') AS INTEGER))
         FROM system.sys_stock_period ssp
         WHERE ssp.value LIKE :year || 'K%'
+        AND (ssp.is_deleted IS NULL OR ssp.is_deleted = FALSE)
     """,
         nativeQuery = true
     )
