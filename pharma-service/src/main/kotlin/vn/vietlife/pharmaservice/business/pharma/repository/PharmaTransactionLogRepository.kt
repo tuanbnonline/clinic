@@ -322,7 +322,7 @@ interface PharmaTransactionLogRepository : JpaRepository<PharmaTransactionLog, S
             and (coalesce(:#{#search.keyword},null) is null or lower(p.code) like concat('%',lower(:#{#search.keyword}),'%') 
                 or lower(p.name) like concat('%',lower(:#{#search.keyword}),'%')
              )
-        group by l.pharma_id, l.batch_number,l.storage_id,p.id,unit.id,unit.name
+        group by l.pharma_id,l.storage_id,p.id,unit.id,unit.name
     """, nativeQuery = true
     )
     fun searchReportStorageStockSummary(

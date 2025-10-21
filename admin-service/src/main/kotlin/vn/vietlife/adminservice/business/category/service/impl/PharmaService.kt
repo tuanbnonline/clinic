@@ -26,6 +26,7 @@ class PharmaService(
     objectMapper: ObjectMapper,
     private val requestUtils: RequestUtils,
     private val jpaUtils: JpaUtils,
+    private val pharmaGroupService: PharmaGroupService,
 ) : ACategoryService<Pharma>(repository, objectMapper) {
 
     @Value(value = "\${pharma.name.min-length}")
@@ -40,7 +41,7 @@ class PharmaService(
     @Override
     override fun create(entity: Pharma): Pharma {
         entity.apply {
-            code = generateCodeThenIncrease()
+            code = generateCodeThenIncrease(entity)
         }
 
         return super.create(entity)
@@ -57,7 +58,7 @@ class PharmaService(
             throw PharmaValidationException("nameTooShort", "Name must be greater than or equal to $nameMinLength")
         }
         var nameIdx = 0
-        while (newCode.length < 4) {
+        while (newCode.length < nameMinLength!!) {
             if (name[nameIdx] != ' ') {
                 newCode += name[nameIdx]
             }
@@ -72,16 +73,21 @@ class PharmaService(
         return (newCode + (suffix ?: "")).uppercase()
     }
 
-    fun generateCodeThenIncrease(): String {
-        return generateCode().also {
+    fun generateCodeThenIncrease(entity: Pharma): String {
+        return generateCode(entity).also {
             jpaUtils.increaseSeqByTableName("pharma")
         }
     }
 
-    fun generateCode(): String {
-        val fixCode = "PHM"
-        val seq: Long? = jpaUtils.getCurrentSeqByTableName("pharma")
-        return "${fixCode}${seq}"
+    fun generateCode(entity: Pharma): String {
+        val groupCode =
+            pharmaGroupService.findById(entity.pharmaGroup!!).run {
+                this.code
+            }
+        val pharmaCode = getPharmaCode(entity.name!!)
+
+        val seq: String = "${jpaUtils.getCurrentSeqByTableName("pharma")}".padStart(4, '0')
+        return "${groupCode}${pharmaCode}${seq}"
     }
 
     override val categoryType: CategoryType
