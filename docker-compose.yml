@@ -214,6 +214,21 @@ services:
       - microservice-net
     restart: always
 
+  report-service:
+    build:
+      context: .
+      dockerfile: report-service/Dockerfile
+    container_name: report-service
+    ports:
+      - "8542:8542"
+    environment:
+      - DATABASE_URL=${DATABASE_URL}
+      - DATABASE_USERNAME=${DATABASE_USERNAME}
+      - DATABASE_PASSWORD=${DATABASE_PASSWORD}
+    networks:
+      - microservice-net
+    restart: always
+
   minio:
     image: minio/minio:latest
     container_name: minio
