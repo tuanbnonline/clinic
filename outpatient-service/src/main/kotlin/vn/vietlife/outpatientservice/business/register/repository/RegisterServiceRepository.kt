@@ -117,6 +117,7 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
         left join system.sys_service service on service.id = rs.service_id and service.is_deleted = false
         left join system.sys_department dept on rs.dept_service = dept.id and dept.is_deleted = false
         where rs.register_id = :registerId
+        and rs.is_deleted = false
     """, nativeQuery = true
     )
     fun findByRegisterIdOrderByCreatedAtDesc(registerId: UUID): List<RegisterServiceProjection>?
