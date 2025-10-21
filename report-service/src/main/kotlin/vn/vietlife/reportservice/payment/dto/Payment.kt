@@ -65,6 +65,11 @@ interface FeePrintRes {
     var patientLeftover: BigDecimal?
     var feeDate: LocalDate?
     var feeDiscount: BigDecimal?
+    var definitiveDiagnosis: String?
+    var treatmentConclusion: String?
+    var dateOfBirth: String?
+    var phoneNumber: String?
+    var registerDate: String?
 }
 
 interface FeeDetailPrintRes {
@@ -270,3 +275,15 @@ interface BCDoanhThuDVChiTietRes {
     var comboName: String?
     var description: String?
 }
+
+interface FeeDetailRes {
+    var serviceGroupId: UUID?
+    var serviceGroupName: String?
+    var serviceName: String?
+    var unit: String?
+    var priceBase: BigDecimal?
+    var quantity: Int?
+    var feeTotalRevenue: BigDecimal?
+}
+
+

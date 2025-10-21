@@ -80,6 +80,16 @@ class PaymentController(
             .body(pdfBytes)
     }
 
+    @PostMapping("fee-statements/{registerId}")
+    fun printFeeStatements(@PathVariable registerId: UUID): ResponseEntity<ByteArray> {
+        val pdfBytes = paymentService.printFeeStatement(registerId)
+
+        return ResponseEntity.ok()
+            .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=fee_statement.pdf")
+            .contentType(MediaType.APPLICATION_PDF)
+            .body(pdfBytes)
+    }
+
     @GetMapping("bc01-tong-hop-thu-chi/{siteId}")
     fun exportBC01TongHopThuChi(
         @PathVariable siteId: UUID?,

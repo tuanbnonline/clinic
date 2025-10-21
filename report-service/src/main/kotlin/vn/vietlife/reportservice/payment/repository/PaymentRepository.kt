@@ -240,6 +240,64 @@ WHERE fe.id = :#{#feeExpenseId}
 
     @Query(
         """
+       SELECT hp.code                                 AS customerCode,
+       hr.code                                 AS registerCode,
+       hp.full_name                            AS customerName,
+       gender.name                             AS gender,
+       hr.age                                  AS age,
+       hp.phone_number                         AS phoneNumber,
+       hp.full_address                         AS fullAddress,
+       TO_CHAR(hr.register_date, 'DD/MM/YYYY') AS registerDate,
+       ss.name                                 AS siteName,
+       ss.full_add                             AS siteAddress,
+       ss.phone_number                         AS sitePhone,
+       ss.email                                AS siteEmail,
+       ss.fax_number                           AS siteFax,
+       SUM(f.fee_payment_total)                AS feePaymentTotal,
+       SUM(f.fee_payment)                      AS feePayment,
+       SUM(f.patient_pay)                      AS patientPay,
+       SUM(f.patient_leftover)                 AS patientLeftover,
+       SUM(f.fee_discount)                     AS feeDiscount,
+       ec.definitive_diagnosis                 AS definitiveDiagnostic,
+       ec.treatment_conclusion                 AS treatmentConclusion
+FROM hms.register hr
+         LEFT JOIN hms.patient hp ON hr.patient_id = hp.id
+         LEFT JOIN system.sys_site ss ON hr.site_id = ss.id
+         LEFT JOIN system.sys_category gender
+                   ON hp.gender = gender.id
+                       AND gender.is_active = TRUE
+                       AND gender.is_deleted = FALSE
+         LEFT JOIN hms.fee f ON f.register_id = hr.id
+         LEFT JOIN hms.exam e ON hr.id = e.register_id
+         LEFT JOIN hms.exam_conclusion ec ON e.id = ec.exam_id
+WHERE hr.id = :registerId
+GROUP BY hp.code, hr.code, hp.full_name, gender.name, hr.age, hp.phone_number,
+         hp.full_address, hr.register_date, ss.name, ss.full_add, ss.phone_number, ss.email, ss.fax_number,
+         ec.definitive_diagnosis, ec.treatment_conclusion
+    """, nativeQuery = true
+    )
+    fun getDataGeneralRegister(registerId: UUID?): FeePrintRes
+
+    @Query(
+        """
+       SELECT hrs.id               AS registerServiceId,
+       hrs.service_group_id AS serviceGroupId,
+       sg.name              AS serviceGroupName,
+       ss.name              AS serviceName,
+       fd.fee_price_base    AS priceBase,
+       fd.quantity          AS quantity,
+       fd.fee_total_revenue AS feeTotalRevenue
+FROM hms.fee_detail fd
+         LEFT JOIN hms.register_service hrs ON fd.fee_item_id = hrs.id
+         LEFT JOIN system.sys_service_group sg ON hrs.service_group_id = sg.id
+         LEFT JOIN system.sys_service ss ON hrs.service_id = ss.id
+WHERE hrs.register_id = :registerId
+    """, nativeQuery = true
+    )
+    fun getFeeDetailsByRegisterId(registerId: UUID?): List<FeeDetailRes>
+
+    @Query(
+        """
     SELECT siteId,
        date,
        SUM(totalRevenue) AS totalRevenue,

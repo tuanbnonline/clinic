@@ -183,5 +183,12 @@
             <text><![CDATA[Đã nộp đủ số tiền (viết bằng chữ): ...............................................................................................................................]]></text>
         </element>
     </summary>
+    <pageFooter height="15">
+        <element kind="textField" uuid="7024e5d7-eba0-46a8-b286-7dd5c6c8ce13" x="0" y="0" width="560" height="15"
+                 italic="true" blankWhenNull="true" hTextAlign="Right" vTextAlign="Middle" fontSize="9.0">
+            <expression>
+                <![CDATA["In ngày: " + new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm:ss").format(new java.util.Date())]]></expression>
+        </element>
+    </pageFooter>
 </jasperReport>
 
