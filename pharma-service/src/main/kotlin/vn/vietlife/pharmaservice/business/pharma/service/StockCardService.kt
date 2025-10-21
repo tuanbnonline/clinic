@@ -21,7 +21,7 @@ class StockCardService(
         val result = searchStockCard(search, Pageable.unpaged()).content
         val map = mutableMapOf<String, Any?>(
             "data" to result,
-            "groupData" to result
+            "groupData" to result,
         )
         return ExcelExporter.exportExcel(
             "stockCard.xlsx",
