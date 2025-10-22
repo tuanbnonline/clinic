@@ -47,13 +47,13 @@ class HBUServiceTestResultJDBCTemplate(val namedParameterJdbcTemplate: NamedPara
 		WHERE hcstr.result_header_id =:resultHeaderId
     """
 
-    fun findAllByResultHeaderId(resultHeaderId: UUID): List<HBUServiceParameterTestResult> {
+    fun findAllByResultHeaderId(resultHeaderId: UUID): List<HBUServiceParameterTestResultProjection> {
         return namedParameterJdbcTemplate.query(
             SQLfindAllByResultHeaderId,
             MapSqlParameterSource()
                 .addValue("resultHeaderId", resultHeaderId),
             BeanPropertyRowMapper(
-                HBUServiceParameterTestResult::class.java
+                HBUServiceParameterTestResultProjection::class.java
             )
         )
     }

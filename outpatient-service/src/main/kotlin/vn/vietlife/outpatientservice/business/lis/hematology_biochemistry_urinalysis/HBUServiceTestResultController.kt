@@ -20,10 +20,10 @@ import vn.vietlife.sercurity.Permission
 import vn.vietlife.utils.payload.BaseResponse
 import java.util.UUID
 
-@Permission(Action.VIEW, Action.EDIT)
+//@Permission(Action.VIEW, Action.EDIT)
 @RestController
 @RequestMapping("${ENDPOINT_PREFIX}${LAB_RESOURCE}/hbu")
-// SINH HOA, HUYET HOC, NUOC TIEU
+// SINH HOA, HUYET HOC, NUOC TIEU, MIEN DICH
 class HBUServiceTestResultController(
     private val hbuServiceTestResultService: HBUServiceTestResultService, private val objectMapper: ObjectMapper
 ) {
@@ -107,4 +107,10 @@ class HBUServiceTestResultController(
         return BaseResponse(hbuServiceTestResultService.updateTestStatusServiceParameter(resultHeaderId, param))
     }
 
+
+    //PHIEU IN MIEN DICH, NUOC TIEU, HUYET HOC, SINH HOA
+    @GetMapping("/{resultHeaderId}/print")
+    fun findTestResultByResultHeaderId(@PathVariable resultHeaderId: UUID): Any {
+        return BaseResponse(hbuServiceTestResultService.findTestResultByResultHeaderId(resultHeaderId))
+    }
 }
