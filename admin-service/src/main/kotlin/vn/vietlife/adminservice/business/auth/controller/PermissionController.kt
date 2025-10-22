@@ -28,7 +28,7 @@ class PermissionController(
 
     @GetMapping("role-menu-actions")
     fun getRoleMenuAction(roleId: UUID) =
-        BaseResponse(permissionService.getRoleMenuAction(roleId))
+        BaseResponse(permissionService.getRoleMenuActionByRole(roleId))
 
     @GetMapping("user-role-menu-actions")
     fun getUserRoleMenuAction(userId: UUID) =

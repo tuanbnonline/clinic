@@ -7,6 +7,7 @@ import vn.vietlife.adminservice.business.auth.repository.PermissionRepository
 import vn.vietlife.adminservice.business.auth.repository.ResourceRepository
 import vn.vietlife.adminservice.business.auth.repository.RolePermissionRepository
 import vn.vietlife.adminservice.business.auth.repository.UserRoleMenuActionRepository
+import vn.vietlife.adminservice.business.category.repository.MenuRepository
 import vn.vietlife.adminservice.business.category.repository.UserRoleRepository
 import java.util.*
 
@@ -16,50 +17,59 @@ class UserRoleMenuActionService(
     private val userRoleRepository: UserRoleRepository,
     private val rolePermissionRepository: RolePermissionRepository,
     private val permissionRepository: PermissionRepository,
-    private val resourceRepository: ResourceRepository
+    private val resourceRepository: ResourceRepository,
+    private val menuRepository: MenuRepository
 ) {
     @Transactional
     fun syncUserRoleMenuActions() {
-        // 1. Lấy baseline từ user-role → role-permission → permission → resource
+        // 1️⃣ Lấy dữ liệu gốc từ các bảng
         val userRoles = userRoleRepository.findAll()
         val rolePermissions = rolePermissionRepository.findAll()
-        val permissions = permissionRepository.findAll().associateBy { it.id }
-        val resources = resourceRepository.findAll().associateBy { it.id }
+        val permissions = permissionRepository.findAllActive().associateBy { it.id }
+        val resources = resourceRepository.findByIsActiveTrueAndIsDeletedFalse().associateBy { it.id }
+        val menus =
+            menuRepository.findByIsActiveTrueAndIsDeletedFalse().groupBy { it.resourceId } // resourceId → list<Menu>
 
-        val baseline = mutableListOf<SysUserRoleMenuActionKey>() // key = userId-roleId-menuId-action
+        val baselineKeys = mutableSetOf<UserRoleMenuActionKey>()
 
+        // 2️⃣ Sinh baseline (tập quyền nên có) từ quan hệ user-role-permission-resource-menu
         userRoles.forEach userLoop@{ ur ->
             val rolePerms = rolePermissions.filter { it.roleId == ur.roleId }
+
             rolePerms.forEach rolePermissionLoop@{ rp ->
                 val perm = permissions[rp.permissionId] ?: return@rolePermissionLoop
                 val res = resources[perm.resourceId] ?: return@rolePermissionLoop
+                val relatedMenus = menus[res.id] ?: return@rolePermissionLoop
 
-                baseline.add(
-                    SysUserRoleMenuActionKey(
-                        userId = ur.userId!!,
-                        roleId = ur.roleId!!,
-                        menuId = res.id!!,
-                        actionId = perm.actionId!!
+                relatedMenus.forEach { menu ->
+                    baselineKeys.add(
+                        UserRoleMenuActionKey(
+                            userId = ur.userId!!,
+                            roleId = ur.roleId!!,
+                            menuId = menu.id!!,
+                            actionId = perm.actionId!!
+                        )
                     )
-                )
+                }
             }
         }
 
-        // 2. Lấy dữ liệu hiện tại trong bảng sys_user_role_menu_action
-        val existing = userRoleMenuActionRepository.findAll()
-            .associateBy { SysUserRoleMenuActionKey(it.userId, it.roleId, it.menuId, it.actionId) }
+        // 3️⃣ Lấy dữ liệu hiện tại trong DB
+        val existingGrouped = userRoleMenuActionRepository.findAll()
+            .groupBy { UserRoleMenuActionKey(it.userId, it.roleId, it.menuId, it.actionId) }
 
         val toInsert = mutableListOf<UserRoleMenuAction>()
         val toUpdate = mutableListOf<UserRoleMenuAction>()
 
-        // 3. Merge baseline với existing
-        baseline.forEach { key ->
-            val existingEntry = existing[key]
-            if (existingEntry == null) {
-                // quyền mới → insert
+        // 4️⃣ Thêm mới hoặc bật lại các quyền có trong baseline
+        baselineKeys.forEach { key ->
+            val existingEntries = existingGrouped[key] ?: emptyList()
+            val activeEntry = existingEntries.find { it.isActive && !it.isCustom }
+
+            if (activeEntry == null) {
+                // ❗Chưa có quyền này → thêm mới
                 toInsert.add(
                     UserRoleMenuAction(
-                        id = UUID.randomUUID(),
                         userId = key.userId,
                         roleId = key.roleId,
                         menuId = key.menuId,
@@ -69,26 +79,40 @@ class UserRoleMenuActionService(
                     )
                 )
             } else {
-                // nếu đã có, mà bị inactive do custom → giữ nguyên
-                if (!existingEntry.isActive && existingEntry.isCustom) {
-                    // skip
-                } else if (!existingEntry.isActive) {
-                    existingEntry.isActive = true
-                    toUpdate.add(existingEntry)
-                }
+                // ✅ Nếu đã có quyền nhưng đang bị tắt thì bật lại
+                existingEntries
+                    .filter { !it.isActive && !it.isCustom }
+                    .forEach {
+                        it.isActive = true
+                        toUpdate.add(it)
+                    }
             }
         }
 
-        // 4. Lưu thay đổi
+        // 5️⃣ Vô hiệu hóa quyền không còn tồn tại trong baseline
+        existingGrouped.forEach { (key, entries) ->
+            if (!baselineKeys.contains(key)) {
+                entries
+                    .filter { it.isActive && !it.isCustom }
+                    .forEach {
+                        it.isActive = false
+                        toUpdate.add(it)
+                    }
+            }
+        }
+
+        // 6️⃣ Lưu thay đổi vào DB
         if (toInsert.isNotEmpty()) userRoleMenuActionRepository.saveAll(toInsert)
         if (toUpdate.isNotEmpty()) userRoleMenuActionRepository.saveAll(toUpdate)
     }
 
     // helper key để so sánh
-    data class SysUserRoleMenuActionKey(
+    data class UserRoleMenuActionKey(
         val userId: UUID,
         val roleId: UUID,
         val menuId: UUID,
         val actionId: UUID
     )
+
+
 }

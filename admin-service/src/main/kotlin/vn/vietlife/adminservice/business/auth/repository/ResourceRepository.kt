@@ -16,4 +16,5 @@ interface ResourceRepository : ICategoryRepository<Resource> {
     """
     )
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<Resource>
+    fun findByIsActiveTrueAndIsDeletedFalse(): List<Resource>
 }

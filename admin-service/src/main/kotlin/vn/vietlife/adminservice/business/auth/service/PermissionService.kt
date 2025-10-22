@@ -1,10 +1,10 @@
 package vn.vietlife.adminservice.business.auth.service
 
 import com.fasterxml.jackson.databind.ObjectMapper
-import io.lettuce.core.KillArgs.Builder.user
 import org.springframework.data.redis.core.RedisTemplate
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import vn.vietlife.adminservice.business.auth.dto.response.UserRoleMenuActionResponse
 import vn.vietlife.adminservice.business.auth.entity.Permission
 import vn.vietlife.adminservice.business.auth.entity.RoleMenuAction
 import vn.vietlife.adminservice.business.auth.entity.UserRoleMenuAction
@@ -14,7 +14,9 @@ import vn.vietlife.adminservice.business.auth.repository.UserRoleMenuActionRepos
 import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.exception.CategoryDuplicateCodeException
 import vn.vietlife.adminservice.business.category.service.ACategoryService
+import vn.vietlife.adminservice.business.category.service.impl.ActionService
 import vn.vietlife.adminservice.business.category.service.impl.UserService
+import vn.vietlife.core.constant.user.UserType
 import java.util.*
 
 @Service
@@ -22,7 +24,9 @@ class PermissionService(
     override val repository: PermissionRepository, objectMapper: ObjectMapper,
     private val userRoleMenuActionRepository: UserRoleMenuActionRepository,
     private val roleMenuActionRepository: RoleMenuActionRepository,
+    private val userRoleMenuActionService: UserRoleMenuActionService,
     private val userService: UserService,
+    private val actionService: ActionService,
     private val redisTemplate: RedisTemplate<String, Any>
 ) : ACategoryService<Permission>(
     repository,
@@ -39,22 +43,29 @@ class PermissionService(
         return true
     }
 
+    override fun afterAudit(entity: Permission) {
+        userRoleMenuActionService.syncUserRoleMenuActions()
+    }
+
     fun getAllActive() = repository.findAllActive()
 
     @Transactional
     fun saveRoleMenuAction(roleId: UUID, menuActions: Map<UUID, List<String>>) {
-        val roleMenuActions = menuActions.flatMap { (menuId, actions) ->
-            actions.map { action -> RoleMenuAction(null, roleId, menuId, action) }
+        val mapActions = actionService.getAllActions().associateBy({ it.code }, { it.id })
+        val menuActionsIds = menuActions.mapValues { (_, action) -> action.mapNotNull { mapActions[it] } }
+
+        val roleMenuActions = menuActionsIds.flatMap { (menuId, actionIds) ->
+            actionIds.map { actionId -> RoleMenuAction(null, roleId, menuId, actionId) }
         }
 
         val users = userService.getUserByRole(roleId)
         val userRoleMenuActions = users.flatMap { user ->
-            menuActions.flatMap { (menuId, actions) ->
-                actions.map { action -> UserRoleMenuAction(null, user.id!!, roleId, menuId, action) }
+            menuActionsIds.flatMap { (menuId, actionIds) ->
+                actionIds.map { actionId -> UserRoleMenuAction(null, user.id!!, roleId, menuId, actionId, true, true) }
             }
         }
 
-        roleMenuActionRepository.deleteAll(getRoleMenuAction(roleId))
+        roleMenuActionRepository.deleteAll(getRoleMenuActionByRoleId(roleId))
         userRoleMenuActionRepository.deleteAll(users.flatMap {
             userRoleMenuActionRepository.findByUserIdAndRoleId(
                 it.id!!,
@@ -76,9 +87,26 @@ class PermissionService(
         )
     }
 
-    fun getRoleMenuAction(roleId: UUID) = roleMenuActionRepository.findByRoleId(roleId)
+    fun getRoleMenuActionByRoleId(roleId: UUID) = roleMenuActionRepository.findByRoleId(roleId)
+    fun getRoleMenuActionByRole(roleId: UUID) = roleMenuActionRepository.findByRole(roleId)
+
     fun getUserRoleMenuAction(userId: UUID) = userRoleMenuActionRepository.findByUserId(userId)
-    fun getUserRoleMenuAction(userId: UUID, menuId: UUID) =
-        userRoleMenuActionRepository.findByUserIdAndMenuId(userId, menuId)
+
+    fun getUserRoleMenuAction(userId: UUID, menuId: UUID): List<UserRoleMenuActionResponse> {
+        val user = userService.getById(userId)
+        if (user.userType == UserType.SYSTEM_ADMIN) {
+            val actions = actionService.getAllActions()
+            return actions.map {
+                UserRoleMenuActionResponse(
+                    userId = userId,
+                    menuId = menuId,
+                    roleId = UUID.randomUUID(),
+                    actionId = it.id!!,
+                    action = it.code
+                )
+            }
+        }
+        return userRoleMenuActionRepository.findByUserIdAndMenuId(userId, menuId)
+    }
 
 }

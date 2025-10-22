@@ -25,6 +25,7 @@ data class MenuDTO(
     var menuGroupName: String? = null,
     var menuGroupIcon: String? = null,
     var parentName: String? = null,
+    var resourceId: UUID? = null,
     var resourceName: String? = null,
 ) {
     constructor(menu: Menu, menuGroup: MenuGroup?, parentMenu: Menu?, resource: Resource?) : this(
@@ -45,6 +46,7 @@ data class MenuDTO(
         menuGroupName = menuGroup?.name,
         menuGroupIcon = menuGroup?.icon,
         parentName = parentMenu?.name,
+        resourceId = resource?.id,
         resourceName = resource?.name,
     )
 

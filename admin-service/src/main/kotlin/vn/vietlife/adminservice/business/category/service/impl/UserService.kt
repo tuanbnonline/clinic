@@ -4,6 +4,7 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import vn.vietlife.adminservice.business.auth.service.UserRoleMenuActionService
 import vn.vietlife.adminservice.business.category.dto.SiteDepartmentsRoles
 import vn.vietlife.adminservice.business.category.dto.request.UserAccountRequest
 import vn.vietlife.adminservice.business.category.dto.response.UserDTO
@@ -26,6 +27,7 @@ class UserService(
     private val userRepository: UserRepository,
     private val userDeptRepository: UserDeptRepository,
     private val userRoleRepository: UserRoleRepository,
+    private val userRoleMenuActionService: UserRoleMenuActionService,
     private val authClient: AuthClient,
     private val requestUtils: RequestUtils,
 ) {
@@ -132,6 +134,8 @@ class UserService(
 
         userDeptRepository.saveAll(userDepartments)
         userRoleRepository.saveAll(userRoles)
+
+        userRoleMenuActionService.syncUserRoleMenuActions()
 
         return siteDepartmentsRoles
     }

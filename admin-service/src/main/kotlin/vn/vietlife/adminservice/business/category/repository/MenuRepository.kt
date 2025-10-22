@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.Query
 import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.response.MenuDTO
 import vn.vietlife.adminservice.business.category.entity.Menu
+import java.util.*
 
 
 interface MenuRepository : ICategoryHasCodeRepository<Menu> {
@@ -33,4 +34,18 @@ interface MenuRepository : ICategoryHasCodeRepository<Menu> {
     """
     )
     fun findAllActive(): List<MenuDTO>
+
+    fun findByIsActiveTrueAndIsDeletedFalse(): List<Menu>
+
+    @Query(
+        """
+        SELECT DISTINCT new vn.vietlife.adminservice.business.category.dto.response.MenuDTO(m, mg, pm, null) FROM UserRoleMenuAction urma
+            LEFT JOIN Menu m ON urma.menuId = m.id AND m.isDeleted = false AND m.isActive = true
+            LEFT JOIN MenuGroup mg ON m.menuGroupId = mg.id AND mg.isDeleted = false AND mg.isActive = true 
+            LEFT JOIN Menu pm ON m.parentId = pm.id AND pm.isDeleted = false AND pm.isActive = true 
+            JOIN Action a ON urma.actionId = a.id AND a.isDeleted = false AND a.isActive = true
+        WHERE (:userId IS NULL OR urma.userId = :userId) AND a.code = :viewActonCode
+    """
+    )
+    fun findUserMenus(userId: UUID?, viewActonCode: String = "VIEW"): List<MenuDTO>
 }

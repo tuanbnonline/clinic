@@ -17,6 +17,6 @@ data class UserRoleMenuAction(
     val roleId: UUID,
     val menuId: UUID,
     val actionId: UUID,
-    var isActive: Boolean,
-    val isCustom: Boolean
+    var isActive: Boolean = true,
+    val isCustom: Boolean = false
 )

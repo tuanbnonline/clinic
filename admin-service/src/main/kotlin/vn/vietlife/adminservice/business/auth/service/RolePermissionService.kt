@@ -7,7 +7,8 @@ import java.util.*
 
 @Service
 class RolePermissionService(
-    private val rolePermissionRepository: RolePermissionRepository
+    private val rolePermissionRepository: RolePermissionRepository,
+    private val userRoleMenuActionService: UserRoleMenuActionService
 ) {
     fun getByRoleId(roleId: UUID) = rolePermissionRepository.findByRoleId(roleId).map { it.permissionId }
 
@@ -15,6 +16,10 @@ class RolePermissionService(
         val savedRolePermissions = rolePermissionRepository.findByRoleId(roleId)
         rolePermissionRepository.deleteAll(savedRolePermissions)
 
-        return rolePermissionRepository.saveAll(permissionIds.map { RolePermission(null, roleId, it) })
+        val rolePermissions = rolePermissionRepository.saveAll(permissionIds.map { RolePermission(null, roleId, it) })
+
+        userRoleMenuActionService.syncUserRoleMenuActions()
+
+        return rolePermissions
     }
 }

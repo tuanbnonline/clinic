@@ -26,6 +26,8 @@ class ActionService(
         return true
     }
 
+    fun getAllActions() = repository.findAllByIsDeleted(false)
+
     @Transactional
     fun syncActions(actions: List<Action>) {
         val savedActions = repository.findAll().associateBy { it.code }
