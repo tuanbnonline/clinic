@@ -86,9 +86,9 @@ class StorageController(
         return storagePharmaService.downloadImportTemplate()
     }
 
-    @PostMapping("/storage-pharma/import-excel")
-    fun importStoragePharmaImportTemplate(@RequestPart file: MultipartFile): BaseResponse {
-        return BaseResponse(storagePharmaService.importExcel(file))
+    @PostMapping("/{storageId}/storage-pharma/import-excel")
+    fun importStoragePharmaImportTemplate(@RequestPart file: MultipartFile, @PathVariable storageId: UUID): BaseResponse {
+        return BaseResponse(storagePharmaService.importExcel(file,storageId))
     }
 
 

@@ -43,19 +43,17 @@ class StoragePharmaService(
     }
 
     fun downloadImportTemplate(): ByteArray? {
-        val resource = ClassPathResource("import-template/storage-pharma")
+        val resource = ClassPathResource("import-template/storage-pharma.xlsx")
         if (!resource.exists()) {
             return null
         }
         return resource.inputStream.readAllBytes()
     }
 
-    fun importExcel(file: MultipartFile): MutableList<StoragePharma> {
+    fun importExcel(file: MultipartFile,storageId:UUID): MutableList<StoragePharma> {
         val model = mutableMapOf<String, Any?>()
         val storagePharmas: MutableList<StoragePharma> = mutableListOf()
-        val storagePharmaGeneral = StoragePharma()
         model["storagePharmas"] = storagePharmas
-        model["storagePharmaGeneral"] = storagePharmaGeneral
         val inputStream = ByteArrayInputStream(file.bytes)
         ExcelImporter.importExcel(
             inputStream,
@@ -63,13 +61,11 @@ class StoragePharmaService(
             model,
             storagePharmas
         )
-        if (storagePharmaGeneral.storageCode == null) throw RuntimeException("Không đọc được mã kho")
         val pharmaCodes = storagePharmas.mapNotNull { it.pharmaCode }
-        return saveAllByPharmaCodes(pharmaCodes, storagePharmaGeneral.storageCode!!)
+        return saveAllByPharmaCodes(pharmaCodes, storageId)
     }
 
-    fun saveAllByPharmaCodes(codes: List<String>, storageCode: String): MutableList<StoragePharma> {
-        val storage = storageService.findByCode(storageCode)
+    fun saveAllByPharmaCodes(codes: List<String>, storageId: UUID): MutableList<StoragePharma> {
 
         val pharmas = pharmaService.getPharmasByCodesAndTypeId(codes, UUID.randomUUID())
         val foundCodes = pharmas.mapNotNull { it.code }
@@ -81,7 +77,7 @@ class StoragePharmaService(
 
         return pharmas.map {
             StoragePharma(
-                storageId = storage?.id,
+                storageId = storageId,
                 pharmaId = it.id,
                 pharmaCode = it.code,
                 pharmaTypeId = it.pharmaType,
