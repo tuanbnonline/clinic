@@ -5,6 +5,7 @@ import jakarta.persistence.Table
 import jakarta.persistence.Id
 import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
+import jakarta.persistence.Transient
 import vn.vietlife.utils.audit.BaseEntity
 import vn.vietlife.utils.exception.ErrorCode
 import java.util.UUID
@@ -20,4 +21,9 @@ class StoragePharma(
     var storageId: UUID? = null, //sys_storage.id
     var pharmaTypeId: UUID? = null, // sys_pharma.pharma_type
     var pharmaId: UUID? = null, //sys_pharma.id
+
+    @Transient
+    var pharmaCode: String? = null,
+    @Transient
+    var storageCode: String? = null,
 ) : BaseEntity()

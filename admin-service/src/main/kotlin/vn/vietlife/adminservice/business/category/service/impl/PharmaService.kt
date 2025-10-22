@@ -102,5 +102,9 @@ class PharmaService(
         return repository.findByIsActiveTrueAndIsDeletedFalse()
     }
 
+    fun getPharmasByCodesAndTypeId(codes: List<String>,pharmaTypeId:UUID): List<Pharma> {
+        return repository.findAllByCodeInAndIsDeletedFalseAndIsActiveTrue(codes)
+    }
+
 
 }

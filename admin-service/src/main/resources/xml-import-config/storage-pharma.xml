@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<workbook>
+    <worksheet name="Sheet1">
+        <section startRow="0" endRow="3">
+            <mapping cell="B1">storagePharmaGeneral.storageCode</mapping>
+        </section>
+        <loop startRow="4" endRow="4" items="storagePharmas" var="item"
+              varType="vn.vietlife.adminservice.business.category.entity.StoragePharma">
+            <section startRow="4" endRow="4">
+                <mapping row="4" col="0">item.pharmaCode</mapping>
+            </section>
+            <loopbreakcondition>
+                <rowcheck offset="0"/>
+            </loopbreakcondition>
+        </loop>
+    </worksheet>
+</workbook>
