@@ -47,22 +47,24 @@ open class HBUTestResultResponse(
     var serviceCode: String? = null,
     var serviceName: String? = null,
     var labAnalyzerId: UUID? = null,
+    var labAnalyzerName: String? = null,
     var testParameter: Boolean? = null,
     var serviceParameters: List<HBUServiceParameterTestResultProjection>? = null
 )
 
 class HBUServiceParameterTestResultProjection(
     var parameterId: UUID? = null,
-    var parameterCode: String? = null,
-    var parameterName: String? = null,
+    var parameterCode: String? = null, //Ma Chi Tieu
+    var parameterName: String? = null, //Ten chi tieu
     var testId: UUID? = null,
-    var resultValue: String? = null,
+    var resultValue: String? = null, //Ket qua canh trái,phải, giữa dựa vào abnormalFlag
     var resultAt: LocalDateTime? = null,
-    var referenceRange: String? = null,
-    var unit: String? = null,
+    var referenceRange: String? = null, //Khoang tham chieu
+    var unit: String? = null,//Don vi
     var status: String? = null,
-    var typeData: String? = null,
-    var abnormalFlag: String? = null,
+    var typeData: String? = null, //    NUMERIC("Số"), //Định lượng
+                                    //    TEXT("Ký tự"),//Định tính
+    var abnormalFlag: String? = null, // Cờ bất thường: L,H,N; L-> LOW-> canh trái, H->HIGH -> canh phải, N->NORMAL -> Canh Giữa
 ) : HBUTestResultResponse() {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
