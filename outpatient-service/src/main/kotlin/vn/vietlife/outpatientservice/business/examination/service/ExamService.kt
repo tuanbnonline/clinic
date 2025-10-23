@@ -93,17 +93,17 @@ class ExamService(
     ): ExamEntity {
         val countExam = examRepository.countByRegisterId(register.id!!)
 
-        val exam = examRepository.findPrimaryExamByRegister(register.id!!, ExaminationDocType.PRIMARY) ?: ExamEntity()
 
         val examEntity =
-            exam.apply {
+            ExamEntity().apply {
                 siteId = requestUtils.getSiteId()
                 registerId = register.id
                 patientId = patient.id
                 serviceId = registerServiceInfo.serviceId
                 deptId = registerServiceInfo.deptService
-                examNumber = if (exam.examNumber == null) register.code + "-" + (countExam + 1) else exam.examNumber
-                examDocType = ExaminationDocType.PRIMARY
+                examNumber = register.code + "-" + (countExam + 1)
+                examDocType =
+                    if (registerServiceInfo.isPrimaryExamination == true) ExaminationDocType.PRIMARY else ExaminationDocType.SECONDARY
                 examDate = LocalDate.now()
                 examTime = LocalDateTime.now()
                 examStatus = ExaminationStatus.NEW
@@ -230,5 +230,9 @@ class ExamService(
             logger.error("Error save Exam after payment", e)
             throw e
         }
+    }
+
+    fun deleteAllByRegisterId(registerId:UUID): List<ExamEntity> {
+        return examRepository.deleteByRegisterId(registerId)
     }
 }

@@ -236,4 +236,6 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID> {
     )
     fun isMedicalExamService(serviceId: UUID?, serviceTypeCode: String = ServiceType.KB.code): Boolean
 
+
+    fun deleteByRegisterId(registerId: UUID): List<ExamEntity>
 }

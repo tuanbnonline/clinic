@@ -111,8 +111,8 @@ interface PharmaTransactionLogRepository : JpaRepository<PharmaTransactionLog, S
             and (coalesce(:#{#search.pharmaType},null) is null or p.pharma_type = :#{#search.pharmaType})
             and (coalesce(:#{#search.pharmaId},null) is null or p.id = :#{#search.pharmaId})
             and (coalesce(:#{#search.pharmaName},null) is null or lower(p.name) like concat('%',lower(:#{#search.pharmaName}),'%') )
-            and (coalesce(:#{#search.fromDate},null) is null or l.last_updated_at >= :#{#search.fromDate} )
-            and (coalesce(:#{#search.toDate},null) is null or l.last_updated_at <= :#{#search.toDate} )
+            and (coalesce(:#{#search.fromDate},null) is null or date(l.last_updated_at) >= :#{#search.fromDate} )
+            and (coalesce(:#{#search.toDate},null) is null or date(l.last_updated_at) <= :#{#search.toDate} )
             and (coalesce(:#{#search.batchNumber},null) is null or l.batch_number = :#{#search.batchNumber} )
             )
 
@@ -156,8 +156,8 @@ interface PharmaTransactionLogRepository : JpaRepository<PharmaTransactionLog, S
             and (coalesce(:#{#search.pharmaType},null) is null or p.pharma_type = :#{#search.pharmaType})
             and (coalesce(:#{#search.pharmaId},null) is null or p.id = :#{#search.pharmaId})
             and (coalesce(:#{#search.pharmaName},null) is null or lower(p.name) like concat('%',lower(:#{#search.pharmaName}),'%') )
-            and (coalesce(:#{#search.fromDate},null) is null or l.last_updated_at >= :#{#search.fromDate} )
-            and (coalesce(:#{#search.toDate},null) is null or l.last_updated_at <= :#{#search.toDate} )
+            and (coalesce(:#{#search.fromDate},null) is null or date(l.last_updated_at) >= :#{#search.fromDate} )
+            and (coalesce(:#{#search.toDate},null) is null or date(l.last_updated_at) <= :#{#search.toDate} )
             and (coalesce(:#{#search.batchNumber},null) is null or l.batch_number = :#{#search.batchNumber} )
         """,
         countQuery = """
@@ -173,8 +173,8 @@ interface PharmaTransactionLogRepository : JpaRepository<PharmaTransactionLog, S
             and (coalesce(:#{#search.pharmaType},null) is null or p.pharma_type = :#{#search.pharmaType})
             and (coalesce(:#{#search.pharmaId},null) is null or p.id = :#{#search.pharmaId})
             and (coalesce(:#{#search.pharmaName},null) is null or lower(p.name) like concat('%',lower(:#{#search.pharmaName}),'%') )
-            and (coalesce(:#{#search.fromDate},null) is null or l.last_updated_at >= :#{#search.fromDate} )
-            and (coalesce(:#{#search.toDate},null) is null or l.last_updated_at <= :#{#search.toDate} )
+            and (coalesce(:#{#search.fromDate},null) is null or date(l.last_updated_at) >= :#{#search.fromDate} )
+            and (coalesce(:#{#search.toDate},null) is null or date(l.last_updated_at) <= :#{#search.toDate} )
             and (coalesce(:#{#search.batchNumber},null) is null or l.batch_number = :#{#search.batchNumber} )
             )
 
@@ -190,8 +190,8 @@ interface PharmaTransactionLogRepository : JpaRepository<PharmaTransactionLog, S
             and (coalesce(:#{#search.pharmaType},null) is null or p.pharma_type = :#{#search.pharmaType})
             and (coalesce(:#{#search.pharmaId},null) is null or p.id = :#{#search.pharmaId})
             and (coalesce(:#{#search.pharmaName},null) is null or lower(p.name) like concat('%',lower(:#{#search.pharmaName}),'%') )
-            and (coalesce(:#{#search.fromDate},null) is null or l.last_updated_at >= :#{#search.fromDate} )
-            and (coalesce(:#{#search.toDate},null) is null or l.last_updated_at <= :#{#search.toDate} )
+            and (coalesce(:#{#search.fromDate},null) is null or date(l.last_updated_at) >= :#{#search.fromDate} )
+            and (coalesce(:#{#search.toDate},null) is null or date(l.last_updated_at) <= :#{#search.toDate} )
             and (coalesce(:#{#search.batchNumber},null) is null or l.batch_number = :#{#search.batchNumber} )
         """,
         nativeQuery = true

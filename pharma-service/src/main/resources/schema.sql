@@ -33,7 +33,7 @@ END' LANGUAGE plpgsql;
 DO
 'BEGIN
 IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = ''stock_document_status'') THEN
-    CREATE TYPE stock_document_status AS ENUM (''DRAFT'', ''WAITING_EXPORT'', ''EXPORTED'', ''WAITING_RECEIVE'', ''COMPLETED'');
+    CREATE TYPE stock_document_status AS ENUM (''DRAFT'', ''WAITING_EXPORT'', ''EXPORTED'', ''WAITING_RECEIVE'',''RECEIVED'', ''COMPLETED'');
     END IF;
 END' LANGUAGE plpgsql;
 
