@@ -60,6 +60,7 @@ class ServiceCustomerComboController(
         return BaseResponse(serviceCustomerComboService.getByPatientId(patientId))
     }
 
+    @Deprecated("Không sử dụng nữa")
     @GetMapping("get-all-service-combo-by-ids")
     fun getAllServiceComboByServiceCustomerComboIds(@RequestParam ids: List<UUID>): BaseResponse {
         return BaseResponse(serviceCustomerComboService.getAllServiceComboByServiceCustomerComboIds(ids))
