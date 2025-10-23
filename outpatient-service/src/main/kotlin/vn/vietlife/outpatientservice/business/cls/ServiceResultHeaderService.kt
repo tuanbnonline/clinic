@@ -97,4 +97,9 @@ class ServiceResultHeaderService(
     fun findAllResultHeaderIdByBarcode(barcode: String): List<UUID> {
         return serviceResultHeaderJdbcTemplate.findAllResultHeaderIdByBarcode(barcode);
     }
+
+    fun findPrintResultHeaderByResultHeaderId(resultHeaderId: UUID): PrintResultHeaderProjection {
+        return serviceResultHeaderRepository.findPrintResultHeaderByResultHeaderId(resultHeaderId)
+            .orElseThrow { NotFoundException("ClsServiceResultHeader.notFound", "ClsServiceResultHeader.notFound") }
+    }
 }

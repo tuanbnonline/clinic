@@ -12,6 +12,7 @@ import jakarta.persistence.Table
 import org.hibernate.annotations.SQLRestriction
 import org.hibernate.annotations.Type
 import vn.vietlife.utils.audit.BaseEntity
+import vn.vietlife.utils.audit.SoftDeletableEntity
 import java.time.LocalDateTime
 import java.util.*
 
@@ -40,11 +41,15 @@ class Specimen(
     // tiep nhan mau nguoi dung se chon tren UI
     var sampleType: UUID? = null,
 
+
     var orderBy: UUID? = null,
     var orderAt: LocalDateTime? = null,
 
     var collectedAt: LocalDateTime? = null,
     var collectedBy: UUID? = null,
+
+    var receivedBy: UUID? = null, //nguoi nhan mau
+    var receivedAt: LocalDateTime? = null,
 
     @Column(columnDefinition = "jsonb")
     @Type(JsonType::class)
@@ -60,6 +65,4 @@ class Specimen(
     var resultReceivedAt: LocalDateTime? = null,
 
     var note: String? = null,
-    var isActive: Boolean? = true,
-    var isDeleted: Boolean? = false,
-) : BaseEntity()
+) : SoftDeletableEntity()
