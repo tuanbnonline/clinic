@@ -40,7 +40,6 @@ WHERE hp.is_deleted = FALSE
   AND hr.is_deleted = FALSE
   AND hrs.is_deleted = FALSE
   AND (hrs.fee_status IS NULL OR hrs.fee_status = 0)
-  AND (hrs.status IS NULL OR hrs.status = 0 OR hrs.status = 1)
 GROUP BY hr.code,
          hp.code,
          hp.id,
