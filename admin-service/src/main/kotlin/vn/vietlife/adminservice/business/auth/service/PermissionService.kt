@@ -67,7 +67,7 @@ class PermissionService(
 
         roleMenuActionRepository.deleteAll(getRoleMenuActionByRoleId(roleId))
         userRoleMenuActionRepository.deleteAll(users.flatMap {
-            userRoleMenuActionRepository.findByUserIdAndRoleId(
+            userRoleMenuActionRepository.findByUserIdAndRoleIdAndIsCustomFalse(
                 it.id!!,
                 roleId
             )

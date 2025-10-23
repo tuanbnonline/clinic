@@ -15,6 +15,9 @@ import vn.vietlife.adminservice.business.category.service.impl.MenuService
 import vn.vietlife.adminservice.business.category.service.impl.SiteService
 import vn.vietlife.adminservice.business.category.service.impl.UserService
 import vn.vietlife.core.constant.user.UserStatus
+import vn.vietlife.sercurity.Action
+import vn.vietlife.sercurity.DataSource
+import vn.vietlife.sercurity.Permission
 import vn.vietlife.utils.feign.dto.response.UserSiteMenuFeignResponse
 import vn.vietlife.utils.payload.BaseResponse
 import java.util.*
@@ -35,6 +38,7 @@ class UserController(
         pageable: Pageable = Pageable.unpaged()
     ) = BaseResponse(userService.search(userTitle, employeeName, status, pageable))
 
+
     @GetMapping("/active")
     fun findAllActive(status: UserStatus?) = BaseResponse(userService.getActive(status))
 
@@ -44,6 +48,7 @@ class UserController(
     @PostMapping
     fun create(@RequestBody user: UserAccountRequest) = BaseResponse(userService.create(user))
 
+    @Permission(DataSource.CACHE, Action.EDIT)
     @PutMapping("/{userId}")
     fun update(@PathVariable userId: UUID, @RequestBody user: UserAccountRequest) =
         BaseResponse(userService.update(userId, user))

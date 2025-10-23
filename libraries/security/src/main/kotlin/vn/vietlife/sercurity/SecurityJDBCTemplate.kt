@@ -4,6 +4,7 @@ import org.springframework.jdbc.core.BeanPropertyRowMapper
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate
 import org.springframework.stereotype.Component
+import vn.vietlife.sercurity.dto.ActionProjection
 import vn.vietlife.sercurity.dto.RoleMenuActionProjection
 import vn.vietlife.sercurity.dto.UserMenuActionProjection
 import vn.vietlife.sercurity.dto.UserSiteRoleProjection
@@ -35,7 +36,7 @@ class SecurityJDBCTemplate(val namedParameterJdbcTemplate: NamedParameterJdbcTem
            SELECT DISTINCT
                    surma.user_id,
                    surma.menu_id,
-                   surma.action
+                   surma.action_id
            FROM system.sys_user_role_menu_action surma
            WHERE surma.menu_id = :menuId AND surma.user_id = :userId
        """.trimIndent()
@@ -71,4 +72,11 @@ class SecurityJDBCTemplate(val namedParameterJdbcTemplate: NamedParameterJdbcTem
         )
     }
 
+    fun findAllActions(): List<ActionProjection> {
+        return namedParameterJdbcTemplate.query(
+            SQLfindAllRoleByUserIdAndSiteId,
+            MapSqlParameterSource(),
+            BeanPropertyRowMapper(ActionProjection::class.java)
+        )
+    }
 }

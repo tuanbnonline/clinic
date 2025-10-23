@@ -2,6 +2,11 @@ package vn.vietlife.sercurity.dto
 
 import java.util.*
 
+class ActionProjection(
+    val id: UUID,
+    val code: String,
+)
+
 class VerifyActionParam(
     val userId: UUID,
     val menuId: UUID,
@@ -21,7 +26,7 @@ class RoleMenuActionProjection(
     var id: UUID? = null,
     var roleId: UUID? = null,
     var menuId: UUID? = null,
-    var action: String? = null
+    var actionId: UUID? = null
 )
 
 class UserMenu(
@@ -34,5 +39,5 @@ class UserMenuActionProjection(
     var userId: UUID? = null,
     var roleId: UUID? = null,
     var menuId: UUID? = null,
-    var action: String? = null
+    var actionId: UUID? = null
 )

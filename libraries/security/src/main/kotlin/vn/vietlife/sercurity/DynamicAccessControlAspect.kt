@@ -14,7 +14,8 @@ import vn.vietlife.utils.RequestUtils
 class DynamicAccessControlAspect(
     val requestUtils: RequestUtils,
     val cacheAsideSecurityService: CacheAsideSecurityService,
-    val dbSecurityService: DBSecurityService
+    val databaseSecurityService: DatabaseSecurityService,
+    val securityJDBCTemplate: SecurityJDBCTemplate
 ) {
     private val logger = LoggerFactory.getLogger(this::class.java)
 
@@ -52,7 +53,7 @@ class DynamicAccessControlAspect(
             }.toSet(),
         )
         val securityService =
-            if (effectiveAnnotation.dataSource == DataSource.DB) dbSecurityService else cacheAsideSecurityService
+            if (effectiveAnnotation.dataSource == DataSource.DATABASE) databaseSecurityService else cacheAsideSecurityService
 
         securityService.verifyByMergeUserMenuAction(param)
 

@@ -16,7 +16,7 @@ interface UserRoleMenuActionRepository : JpaRepository<UserRoleMenuAction, UUID>
         WHERE urma.userId = :userId AND urma.isActive = TRUE 
     """)
     fun findByUserId(userId: UUID): List<UserRoleMenuActionResponse>
-    fun findByUserIdAndRoleId(userId: UUID, roleId: UUID): List<UserRoleMenuAction>
+    fun findByUserIdAndRoleIdAndIsCustomFalse(userId: UUID, roleId: UUID): List<UserRoleMenuAction>
 
     @Query("""
         SELECT new vn.vietlife.adminservice.business.auth.dto.response.UserRoleMenuActionResponse(urma, a)
