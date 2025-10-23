@@ -4,23 +4,23 @@ import org.apache.commons.lang3.StringUtils
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
-import vn.vietlife.adminservice.business.category.dto.request.ReceiptBookRequest
-import vn.vietlife.adminservice.business.category.dto.request.ReceiptBookSearchModel
-import vn.vietlife.adminservice.business.category.dto.response.ReceiptBookSearchDataModel
-import vn.vietlife.adminservice.business.category.entity.ReceiptBook
-import vn.vietlife.adminservice.business.category.repository.ReceiptBookRepository
+import vn.vietlife.adminservice.business.category.dto.request.InvoiceSeriesRequest
+import vn.vietlife.adminservice.business.category.dto.request.InvoiceSeriesSearchModel
+import vn.vietlife.adminservice.business.category.dto.response.InvoiceSeriesSearchDataModel
+import vn.vietlife.adminservice.business.category.entity.InvoiceSeries
+import vn.vietlife.adminservice.business.category.repository.InvoiceSeriesRepository
 import vn.vietlife.utils.RequestUtils
 
 @Service
-class ReceiptBookService(
-    private val receiptBookRepository: ReceiptBookRepository,
+class InvoiceSeriesService(
+    private val receiptBookRepository: InvoiceSeriesRepository,
     private val requestUtils: RequestUtils
 ) {
 
-    fun createOrUpdate(request: ReceiptBookRequest) {
+    fun createOrUpdate(request: InvoiceSeriesRequest) {
         val entity = request.seriesId?.let { id ->
-            receiptBookRepository.findById(id).orElse(ReceiptBook())
-        } ?: ReceiptBook()
+            receiptBookRepository.findById(id).orElse(InvoiceSeries())
+        } ?: InvoiceSeries()
 
         entity.invoiceType = request.invoiceType
         entity.symbol = request.symbol
@@ -32,7 +32,7 @@ class ReceiptBookService(
         receiptBookRepository.save(entity)
     }
 
-    fun search(searchModel: ReceiptBookSearchModel, pageable: Pageable): Page<ReceiptBookSearchDataModel> {
+    fun search(searchModel: InvoiceSeriesSearchModel, pageable: Pageable): Page<InvoiceSeriesSearchDataModel> {
         val siteId = requestUtils.getSiteId()
         if (StringUtils.isBlank(searchModel.invoiceType)) {
             searchModel.invoiceType = null
