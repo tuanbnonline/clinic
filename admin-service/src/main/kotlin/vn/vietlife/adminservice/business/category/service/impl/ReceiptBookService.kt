@@ -1,5 +1,6 @@
 package vn.vietlife.adminservice.business.category.service.impl
 
+import org.apache.commons.lang3.StringUtils
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
@@ -17,7 +18,7 @@ class ReceiptBookService(
 ) {
 
     fun createOrUpdate(request: ReceiptBookRequest) {
-        val entity = request.id?.let { id ->
+        val entity = request.seriesId?.let { id ->
             receiptBookRepository.findById(id).orElse(ReceiptBook())
         } ?: ReceiptBook()
 
@@ -33,6 +34,12 @@ class ReceiptBookService(
 
     fun search(searchModel: ReceiptBookSearchModel, pageable: Pageable): Page<ReceiptBookSearchDataModel> {
         val siteId = requestUtils.getSiteId()
+        if (StringUtils.isBlank(searchModel.invoiceType)) {
+            searchModel.invoiceType = null
+        }
+        if (StringUtils.isBlank(searchModel.status)) {
+            searchModel.status = null
+        }
         return receiptBookRepository.search(searchModel, siteId, pageable)
     }
 

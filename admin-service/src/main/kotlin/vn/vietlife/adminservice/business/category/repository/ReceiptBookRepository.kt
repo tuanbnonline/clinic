@@ -21,7 +21,7 @@ FROM system.receipt_book rk
          LEFT JOIN system.sys_site ss ON rk.site_id = ss.id AND ss.is_deleted = FALSE AND ss.is_active = TRUE
 WHERE 1 = 1
   AND (coalesce(:siteId, NULL) IS NULL OR rk.site_id = :siteId)
-  AND (coalesce(:#{#searchModel.invoiceType}, NULL) IS NULL OR rk.status = :#{#searchModel.invoiceType})
+  AND (coalesce(:#{#searchModel.invoiceType}, NULL) IS NULL OR rk.invoice_type = :#{#searchModel.invoiceType})
   AND (coalesce(:#{#searchModel.status}, NULL) IS NULL OR rk.status = :#{#searchModel.status})
   AND (
     coalesce(:#{#searchModel.fromDate}, null) IS NULL

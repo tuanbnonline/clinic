@@ -7,7 +7,7 @@ import java.time.LocalDateTime
 import java.util.*
 
 data class ReceiptBookRequest(
-    val id: UUID? = null,
+    val seriesId: UUID? = null,
     val invoiceType: InvoiceType? = null,
     val symbol: String? = null,
     val startNo: Int? = null,
@@ -17,8 +17,8 @@ data class ReceiptBookRequest(
 )
 
 data class ReceiptBookSearchModel(
-    var invoiceType: InvoiceType? = null,
-    var status: ReceiptBookStatus? = null,
+    var invoiceType: String? = null,
+    var status: String? = null,
     var fromDate: LocalDateTime? = null,
     var toDate: LocalDateTime? = null,
 )
