@@ -61,8 +61,8 @@ class MembershipCardController(
         return BaseResponse(membershipCardService.cancelCard(request))
     }
 
-    @GetMapping("get-all-cards-by-ids")
-    fun getAllCardByCardSerialIds(@RequestParam ids: List<UUID>): BaseResponse {
-        return BaseResponse(membershipCardService.getAllServiceComboByServiceCustomerComboIds(ids))
-    }
+//    @GetMapping("get-all-cards-by-ids")
+//    fun getAllCardByCardSerialIds(@RequestParam ids: List<UUID>): BaseResponse {
+//        return BaseResponse(membershipCardService.getAllServiceComboByServiceCustomerComboIds(ids))
+//    }
 }
