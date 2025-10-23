@@ -5,12 +5,14 @@ import com.github.benmanes.caffeine.cache.Caffeine
 import org.redisson.Redisson
 import org.redisson.api.RedissonClient
 import org.redisson.config.Config
+import org.redisson.connection.ConnectionListener
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.context.annotation.PropertySource
 import org.springframework.core.io.Resource
 import java.io.IOException
+import java.net.InetSocketAddress
 import java.util.concurrent.TimeUnit
 
 
@@ -34,6 +36,15 @@ class SecurityCacheConfig(
         val config: Config = Config.fromYAML(configFile.inputStream)
         config.useSingleServer().address = url
         config.useSingleServer().password = password
+        config.setLazyInitialization(true)
+        config.connectionListener = object : ConnectionListener {
+            override fun onConnect(addr: InetSocketAddress?) {
+            }
+
+            override fun onDisconnect(addr: InetSocketAddress?) {
+            }
+
+        }
         return Redisson.create(config)
     }
 

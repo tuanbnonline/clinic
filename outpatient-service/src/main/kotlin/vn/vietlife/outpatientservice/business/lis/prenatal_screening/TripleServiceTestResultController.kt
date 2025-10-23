@@ -12,6 +12,7 @@ import vn.vietlife.outpatientservice.constant.ENDPOINT_PREFIX
 import vn.vietlife.utils.payload.BaseResponse
 import java.util.*
 
+//@Permission(Action.VIEW, Action.EDIT)
 @RestController
 @RequestMapping("${ENDPOINT_PREFIX}${LAB_RESOURCE}/triple")
 class TripleServiceTestResultController(//Triple Test Result

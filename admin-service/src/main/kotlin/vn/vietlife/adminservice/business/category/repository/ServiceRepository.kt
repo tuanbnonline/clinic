@@ -115,6 +115,7 @@ interface ServiceRepository : ICategoryHasCodeRepository<Service> {
             LEFT JOIN ServicePriceDetail spd ON s.id = spd.serviceId AND spd.siteId = :siteId AND spd.typePriceId = cps.priceType
         WHERE s.isActive = true AND s.isDeleted = false AND s.serviceGroupId = :serviceGroupId
             AND (unaccent(s.code) ILIKE unaccent(:keyword) OR unaccent(s.name) ILIKE unaccent(:keyword))
+            AND spd.price is not null
         ORDER BY s.orderNum
     """
     )
@@ -123,7 +124,7 @@ interface ServiceRepository : ICategoryHasCodeRepository<Service> {
         keyword: String,
         registerTypeId: UUID,
         siteId: UUID,
-        pageable: Pageable
+        pageable: Pageable,
     ): Page<ServicePriceDTO>
 
     @Query(
@@ -192,4 +193,40 @@ interface ServiceRepository : ICategoryHasCodeRepository<Service> {
         WHERE sg.id = :serviceGroupId
     """)
     fun findByServiceGroupId(serviceGroupId: UUID): List<Service>
+
+    @Query(
+        """
+        select new vn.vietlife.adminservice.business.category.dto.response.ServiceDTO(
+        s,sg,c1.name,c2.name,c3.name,st
+        )
+        from Service s
+            left join ServiceGroup sg on sg.id = s.serviceGroupId and sg.isActive = true and sg.isDeleted = false
+            left join Category st on st.id = sg.typeId and st.isActive = true and st.isDeleted = false
+            left join Category c1 on s.unit = c1.id and c1.isActive = true and c1.isDeleted = false
+            left join Category c2 on s.typeProcedureSurgery = c2.id and c2.isActive = true and c2.isDeleted = false
+            left join Category c3 on s.speciality = c3.id and c3.isActive = true and c3.isDeleted = false
+            left join ServicePriceDetail spd on spd.serviceId = s.id and spd.typePriceId = :#{#searchModel.priceType} and spd.siteId = :siteId
+        where 
+        
+         (coalesce(:#{#searchModel.name},null) is null or unaccent(s.name) like concat('%',unaccent(:#{#searchModel.name}),'%'))
+        and (coalesce(:#{#searchModel.code},null) is null or unaccent(s.code) like concat('%',unaccent(:#{#searchModel.code}),'%'))
+        
+        and (coalesce(:#{#searchModel.serviceGroupId},null) is null or s.serviceGroupId = :#{#searchModel.serviceGroupId})
+        and (coalesce(:#{#searchModel.groupCode},null) is null or lower(sg.code) like concat('%',unaccent(:#{#searchModel.groupCode}),'%'))
+        
+        AND (:#{#searchModel.groupCodes.isEmpty()} = TRUE OR sg.code IN :#{#searchModel.groupCodes} )
+        
+        and (coalesce(:#{#searchModel.isActive},null) is null or s.isActive = :#{#searchModel.isActive})
+        and (coalesce(:#{#searchModel.keyword},null) is null 
+                or unaccent(s.name) like concat('%',unaccent(:#{#searchModel.keyword}),'%')
+                or unaccent(sg.name) like concat('%',unaccent(:#{#searchModel.keyword}),'%')
+                or lower(s.code) like concat('%',unaccent(:#{#searchModel.keyword}),'%')
+            )
+        and (coalesce(:#{#searchModel.typeId},null) is null or sg.typeId = :#{#searchModel.typeId})
+        and (coalesce(:#{#searchModel.id},null) is null or s.id = :#{#searchModel.id})
+        and s.isDeleted = false
+        and spd.price is not null
+    """
+    )
+    fun searchHasPrice(searchModel: SearchModel, pageable: Pageable, siteId: UUID): Page<ServiceDTO>
 }

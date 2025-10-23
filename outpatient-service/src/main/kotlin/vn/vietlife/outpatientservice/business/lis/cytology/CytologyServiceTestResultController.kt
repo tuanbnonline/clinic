@@ -12,12 +12,13 @@ import vn.vietlife.outpatientservice.constant.ENDPOINT_PREFIX
 import vn.vietlife.utils.payload.BaseResponse
 import java.util.*
 
+//@Permission(Action.VIEW, Action.EDIT)
 @RestController
 @RequestMapping("${ENDPOINT_PREFIX}${LAB_RESOURCE}/cytology")
 class CytologyServiceTestResultController(//XN TBH
     val cytologyServiceTestResultService: CytologyServiceTestResultService
 ) {
-
+    //@Permission(Action.VIEW)
     @GetMapping("/{resultHeaderId}/detail/{serviceId}")
     fun findDetailTestResultByRegisterOrderNumber(
         @PathVariable resultHeaderId: UUID,

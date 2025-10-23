@@ -18,14 +18,22 @@ class DynamicAccessControlAspect(
     val securityJDBCTemplate: SecurityJDBCTemplate
 ) {
     private val logger = LoggerFactory.getLogger(this::class.java)
+    val forbidden =
+        ForbiddenException("error.403", "Truy cập bị từ chối. Bạn không có quyền truy cập tài nguyên này.")
 
-
+    //Ko track cac Class hoac Method ko co //@Permission tai Controller
+    //
     @Around(
         """execution(public * *(..)) 
         && (
                 @annotation(vn.vietlife.sercurity.Permission) 
                 || @within(vn.vietlife.sercurity.Permission)
             )
+        &&
+        (
+            @within(org.springframework.web.bind.annotation.RestController)
+            || @within(org.springframework.stereotype.Controller)
+        )
     """
     )
     fun checkPermission(joinPoint: ProceedingJoinPoint): Any? {
@@ -35,7 +43,6 @@ class DynamicAccessControlAspect(
         if (userId == null || siteId == null || menuId == null)
             throw forbidden
 
-        println("[AOP] Before proceed()")
         val method = joinPoint.signature as MethodSignature
 
         val methodAnnotation = method.method.getAnnotation(Permission::class.java)
@@ -51,12 +58,19 @@ class DynamicAccessControlAspect(
             effectiveAnnotation.actions.map {
                 it.name
             }.toSet(),
+            strict = effectiveAnnotation.strict,
         )
         val securityService =
-            if (effectiveAnnotation.dataSource == DataSource.DATABASE) databaseSecurityService else cacheAsideSecurityService
+            if (effectiveAnnotation.dataSource == DataSource.DATABASE) databaseSecurityService
+            else
+                if (cacheAsideSecurityService.isCacheL2Alive)
+                    cacheAsideSecurityService
+                else
+                    dbSecurityService
 
-        securityService.verifyByMergeUserMenuAction(param)
-
+        val isPermitted = securityService.verifyByMergeUserMenuAction(param)
+        if (!isPermitted)
+            throw forbidden
         // gọi method gốc
         val result = joinPoint.proceed()
         // có thể sửa kết quả trả về

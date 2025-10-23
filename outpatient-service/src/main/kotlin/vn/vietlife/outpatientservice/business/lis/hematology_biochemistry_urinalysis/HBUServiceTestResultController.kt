@@ -16,14 +16,14 @@ import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.outpatientservice.business.lis.LAB_RESOURCE
 import vn.vietlife.outpatientservice.constant.ENDPOINT_PREFIX
 import vn.vietlife.utils.payload.BaseResponse
-import java.util.UUID
+import java.util.*
 
+//@Permission(Action.VIEW, Action.EDIT)
 @RestController
 @RequestMapping("${ENDPOINT_PREFIX}${LAB_RESOURCE}/hbu")
 // SINH HOA, HUYET HOC, NUOC TIEU
 class HBUServiceTestResultController(
-    private val hbuServiceTestResultService: HBUServiceTestResultService,
-    private val objectMapper: ObjectMapper
+    private val hbuServiceTestResultService: HBUServiceTestResultService, private val objectMapper: ObjectMapper
 ) {
     @InitBinder
     fun initBinder(binder: WebDataBinder) {
@@ -100,8 +100,7 @@ class HBUServiceTestResultController(
     //Confirm  & unConfirm & Cancel chi tieu xet ngiem
     @PutMapping("/{resultHeaderId}/detail/test-service-parameter")
     fun updateTestParameter(
-        @PathVariable resultHeaderId: UUID,
-        @RequestBody param: HBUTestParameterRequest
+        @PathVariable resultHeaderId: UUID, @RequestBody param: HBUTestParameterRequest
     ): BaseResponse {
         return BaseResponse(hbuServiceTestResultService.updateTestStatusServiceParameter(resultHeaderId, param))
     }
