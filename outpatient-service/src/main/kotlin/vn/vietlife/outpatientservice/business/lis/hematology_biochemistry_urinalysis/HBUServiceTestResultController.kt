@@ -15,12 +15,10 @@ import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.outpatientservice.business.lis.LAB_RESOURCE
 import vn.vietlife.outpatientservice.constant.ENDPOINT_PREFIX
-import vn.vietlife.sercurity.Action
-import vn.vietlife.sercurity.Permission
 import vn.vietlife.utils.payload.BaseResponse
-import java.util.UUID
+import java.util.*
 
-@Permission(Action.VIEW, Action.EDIT)
+//@Permission(Action.VIEW, Action.EDIT)
 @RestController
 @RequestMapping("${ENDPOINT_PREFIX}${LAB_RESOURCE}/hbu")
 // SINH HOA, HUYET HOC, NUOC TIEU

@@ -20,7 +20,7 @@ class DynamicAccessControlAspect(
     val forbidden =
         ForbiddenException("error.403", "Truy cập bị từ chối. Bạn không có quyền truy cập tài nguyên này.")
 
-    //Ko track cac Class hoac Method ko co @Permission tai Controller
+    //Ko track cac Class hoac Method ko co //@Permission tai Controller
     //
     @Around(
         """execution(public * *(..)) 
