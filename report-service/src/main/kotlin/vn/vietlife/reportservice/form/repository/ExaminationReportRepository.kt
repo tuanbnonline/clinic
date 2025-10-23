@@ -251,4 +251,43 @@ WHERE e.exam_number = :examNumber
     """, nativeQuery = true
     )
     fun findRegisterOrderServices(registerOrderNumber: String): List<RegisterOrderServicesProjection>
+
+    @Query(
+        """
+            SELECT ''                 AS prescriptionCode,
+                   p.code                  AS pid,
+                   r.code                  AS registerCode,
+                   p.full_name             AS patientFullName,
+                   c.name                  AS patientGender,
+                   r.age                   AS patientAge,
+                   r.full_address          AS patientAddress,
+                   ec.definitive_diagnosis AS diagnosis,
+                   epm.note                 AS note,
+                   epm.created_at           AS orderAt,
+                   emp.full_name           AS orderDoctor
+            FROM hms.exam_prescription_manual epm
+                     LEFT JOIN hms.exam e ON epm.exam_id = e.id
+                     LEFT JOIN hms.register r ON e.register_id = r.id
+                     LEFT JOIN hms.exam_conclusion ec ON e.id = ec.exam_id
+                     LEFT JOIN hms.patient p ON r.patient_id = p.id
+                     LEFT JOIN system.sys_site s ON r.site_id = s.id
+                     LEFT JOIN system.sys_category c ON p.gender = c.id
+                     LEFT JOIN system.sys_employee emp ON epm.doctor_id = emp.id
+            WHERE e.id = :examId
+    """, nativeQuery = true
+    )
+    fun findRegisterPrescriptionManual(examId: UUID): ExamPrescriptionProjection
+
+    @Query(
+        """
+            SELECT epmd.pharma_name    AS pharmaName,
+                   c.name              AS unitName,
+                   epmd.total_qty      AS quantity,
+                   epmd.guide_use_text AS guide
+            FROM hms.exam_prescription_manual_detail epmd
+                     LEFT JOIN system.sys_category c ON epmd.unit_use = c.id
+            WHERE epmd.exam_id = :examId
+    """, nativeQuery = true
+    )
+    fun findExamPrescriptionManualDetail(examId: UUID): List<ExamPrescriptionDetailProjection>
 }

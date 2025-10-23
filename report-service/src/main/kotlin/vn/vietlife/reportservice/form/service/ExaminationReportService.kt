@@ -8,6 +8,7 @@ import net.sf.jasperreports.engine.data.JRBeanCollectionDataSource
 import org.springframework.stereotype.Service
 import vn.vietlife.reportservice.form.repository.ExaminationReportRepository
 import vn.vietlife.utils.mapper.toMapParams
+import java.util.*
 
 
 @Service
@@ -123,6 +124,27 @@ class ExaminationReportService(
         val dataSource = JRBeanCollectionDataSource(services)
 
         val jasperPrint = JasperFillManager.fillReport(jasperReport, (siteParams + registerOrderParams), dataSource)
+        return JasperExportManager.exportReportToPdf(jasperPrint)
+    }
+
+    //Đơn thuốc kê tay
+    fun examPrescriptionManual(examId: UUID): ByteArray {
+        val jasperTemplate = this::class.java.getResourceAsStream("/jasper-templates/exam-prescription-manual.jrxml")
+        val jasperReport = JasperCompileManager.compileReport(jasperTemplate)
+
+        val siteParams = categoryReportService.site()
+
+        val prescriptionParams = examinationReportRepository
+            .findRegisterPrescriptionManual(examId)
+            .toMapParams()
+            .toMutableMap()
+
+        val detail = examinationReportRepository
+            .findExamPrescriptionManualDetail(examId)
+            .map { it.toMapParams(false) }
+        val dataSource = JRBeanCollectionDataSource(detail)
+
+        val jasperPrint = JasperFillManager.fillReport(jasperReport, (siteParams + prescriptionParams), dataSource)
         return JasperExportManager.exportReportToPdf(jasperPrint)
     }
 }
