@@ -120,4 +120,6 @@ interface PharmaRepository : ICategoryHasCodeRepository<Pharma> {
     )
     fun searchSimple(search: SearchPharmaRequestDTO, pageable: Pageable): Page<Pharma>
     fun findByIsActiveTrueAndIsDeletedFalse(): List<Pharma>
+
+    fun findAllByCodeInAndIsDeletedFalseAndIsActiveTrue(codes: List<String>): List<Pharma>
 }

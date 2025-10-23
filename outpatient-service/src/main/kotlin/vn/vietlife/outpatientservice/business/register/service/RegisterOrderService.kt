@@ -176,17 +176,18 @@ class RegisterOrderService(
         registerEntity: RegisterEntity,
         exam: ExamEntity?,
     ): RegisterOrderEntity {
-        //Xoa registerOrder di tao lai
-        registerOrderRepository.getAllByRegisterIdAndIsDeleted(registerId = registerEntity.id!!).forEach {
-            it.isDeleted = true
-            registerOrderRepository.save(it)
-        }
-
         return createRegisterOrder(
             registerServiceInfo = registerServiceInfo,
             registerEntity = registerEntity,
             exam = exam,
         )
+    }
+
+    fun deleteAllByRegisterId(registerId: UUID) {
+        registerOrderRepository.getAllByRegisterIdAndIsDeleted(registerId = registerId).forEach {
+            it.isDeleted = true
+            registerOrderRepository.save(it)
+        }
     }
 
 
