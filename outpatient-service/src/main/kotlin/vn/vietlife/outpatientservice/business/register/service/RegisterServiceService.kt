@@ -558,7 +558,7 @@ class RegisterServiceService(
             request.patientName = null
         }
         val completeStatus = RegisterServiceStatus.EXECUTED
-        return registerServiceRepository.findAllRSParaclinicalTest(serviceTypeCode, request, completeStatus, pageable)
+        return registerServiceRepository.findAllRSParaclinicalTest(serviceTypeCode, request, pageable)
     }
 
     fun getPrice(registerServiceId: UUID): BigDecimal? {
