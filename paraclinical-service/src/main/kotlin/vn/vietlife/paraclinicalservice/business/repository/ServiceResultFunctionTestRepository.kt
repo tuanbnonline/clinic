@@ -43,7 +43,7 @@ FROM hms.register_service rs
          LEFT JOIN system.sys_employee se ON srh.signed_by = se.id
 WHERE rs.is_active = TRUE
   AND rs.is_deleted = FALSE
-  AND rs.status = :#{#request.registerServiceStatus}
+  AND rs.status = cast(:#{#request.registerServiceStatus.name} as hms.register_service_status)
   AND sc.code = :#{#serviceTypeCode}
   AND (coalesce(:#{#request.registerCode}, null) IS NULL OR LOWER(r.code) like CONCAT('%',LOWER(:#{#request.registerCode}),'%'))
   AND (coalesce(:#{#request.registerOrderNumber}, null) IS NULL OR LOWER(rs.register_order_number) like CONCAT('%',LOWER(:#{#request.registerOrderNumber}),'%'))

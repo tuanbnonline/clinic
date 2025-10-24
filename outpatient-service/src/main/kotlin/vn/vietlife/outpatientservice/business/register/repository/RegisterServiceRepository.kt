@@ -46,7 +46,7 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
                            WHERE hrs.register_id = :registerId
                              AND hrs.exam_id = :examId
                              AND hrs.service_id = rs.service_id
-                             AND hrs.status IN (:executeStatuses)
+                             AND hrs.status IN (cast(:executeStatuses as  hms.register_service_status[]))
                              AND hrs.is_deleted = false)              AS execute
             FROM hms.register_service rs
                      LEFT JOIN system.sys_service s ON rs.service_id = s.id AND s.is_active = true AND s.is_deleted = false
@@ -128,13 +128,13 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
     fun findByRegisterIdOrderByCreatedAtDesc(
         registerId: UUID,
         examDocTypePrimary: ExaminationDocType = ExaminationDocType.PRIMARY,
-        ): List<RegisterServiceProjection>?
+    ): List<RegisterServiceProjection>?
 
     @Query(
         """
         select sd.name                                         as deptName,
                ssd.dept_id                                     as deptId,
-               sum(case when hrs.status = :pendingExecutionStatus 
+               sum(case when hrs.status = cast(:#{#pendingExecutionStatus.name} as hms.register_service_status) 
                     and (date(hrs.created_at) = :localDateNow
                     and hrs.is_deleted = false and hrs.is_active = true
                     )
@@ -200,7 +200,7 @@ FROM hms.register_service rs
          LEFT JOIN system.sys_category gender ON p.gender = gender.id AND gender.is_deleted = FALSE AND gender.is_active = TRUE
 WHERE rs.is_active = TRUE
   AND rs.is_deleted = FALSE
-  AND (coalesce(:#{#request.status}, null) IS NULL OR rs.status = :#{#request.status.ordinal()})
+  AND (coalesce(:#{#request.status}, null) IS NULL OR rs.status = cast(:#{#request.status.name} as hms.register_service_status))
   AND r.is_active = TRUE
   AND r.is_deleted = FALSE
   AND p.is_active = TRUE
@@ -220,7 +220,7 @@ WHERE rs.is_active = TRUE
         """
         SELECT sd.name                               AS departmentName,
                sd.id                                 AS departmentId,
-           COUNT(*) FILTER (WHERE rs.status = :status) AS registerServiceWaiting,
+           COUNT(*) FILTER (WHERE rs.status = cast(:#{#status.name} as hms.register_service_status)) AS registerServiceWaiting,
            COUNT(*)                              AS totalRegisterService
         FROM hms.register_service rs
                  LEFT JOIN system.sys_department sd ON rs.dept_service = sd.id
@@ -237,7 +237,7 @@ WHERE rs.is_active = TRUE
     fun statisticsRegisterService(
         request: RegisterServiceCoordinationRequest,
         pageable: Pageable,
-        status: Int = RegisterServiceStatus.PENDING_EXECUTION.ordinal,
+        status: RegisterServiceStatus = RegisterServiceStatus.PENDING_EXECUTION,
     ): List<RegisterServiceStatistics>
 
     @Modifying
@@ -319,7 +319,7 @@ WHERE rs.is_active = TRUE
   AND r.is_deleted = FALSE
   AND p.is_active = TRUE
   AND p.is_deleted = FALSE
-  AND rs.status = :#{#request.status}
+  AND rs.status = cast(:#{#request.status.name} as hms.register_service_status)
   AND sc.code = :#{#serviceTypeCode}
   AND (coalesce(:#{#request.registerCode}, null) IS NULL OR LOWER(r.code) like CONCAT('%',LOWER(:#{#request.registerCode}),'%'))
   AND (coalesce(:#{#request.registerOrderNumber}, null) IS NULL OR LOWER(rs.register_order_number) like CONCAT('%',LOWER(:#{#request.registerOrderNumber}),'%'))
@@ -378,7 +378,7 @@ ORDER BY rs.created_at DESC
         and (coalesce(:#{#search.createdAtFrom}, null) is null or rs.created_at >= :#{#search.createdAtFrom})
         and (coalesce(:#{#search.createdAtTo}, null) is null or rs.created_at <= :#{#search.createdAtTo})
         and (coalesce(:#{#search.procSurTypeId}, null) is null or s.type_procedure_surgery =:#{#search.procSurTypeId})
-        and (coalesce(:#{#search.status}, null) is null or rs.status =:#{#search.status})
+        and (coalesce(:#{#search.status}, null) is null or rs.status = cast(:#{#search.status.name} as hms.register_service_status))
         and (coalesce(:#{#search.departmentId}, null) is null or rs.dept_service =:#{#search.departmentId})
         and (coalesce(:#{#search.doctorExeName}, null) is null or unaccent(emp.name) ilike concat('%',unaccent(:#{#search.doctorExeName}),'%'))
         and (coalesce(:#{#search.serviceTypeId}, null) is null or rs.service_type_id = :#{#search.serviceTypeId})
