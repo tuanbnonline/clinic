@@ -105,10 +105,11 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
 
     @Query(
         """
-        select *, priceType.name as priceTypeName,
+        select rs.*, priceType.name as priceTypeName,
             service.name as serviceName,
             dept.name as deptServiceName,
             serviceType.name as serviceTypeName,
+            serviceType.code as serviceTypeCode,
             service.unit_name as unitName,
             serviceGroup.name as serviceGroupName,
             case when ex.exam_doc_type = :examDocTypePrimary then true else false 

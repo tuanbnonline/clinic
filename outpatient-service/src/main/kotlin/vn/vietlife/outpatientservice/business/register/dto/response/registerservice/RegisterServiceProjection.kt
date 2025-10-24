@@ -25,6 +25,7 @@ interface RegisterServiceProjection {
     fun getRegisterOrderId(): UUID?
     fun getOrderType(): Short?
     fun getServiceTypeId(): UUID?
+    fun getServiceTypeCode(): String?
     fun getServiceTypeName(): String?
     fun getServiceGroupId(): UUID?
     fun getServiceId(): UUID?

@@ -152,6 +152,7 @@ data class RegisterServiceInformation(
     var serviceGroupId: UUID? = null,
     var serviceGroupName: String? = null,
     var serviceTypeId: UUID? = null,
+    var serviceTypeCode: String? = null,
     var serviceTypeName: String? = null,
     var deptService: UUID? = null,
     var deptServiceName: String? = null,
