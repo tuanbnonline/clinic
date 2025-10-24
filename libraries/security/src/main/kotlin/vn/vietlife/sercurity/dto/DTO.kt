@@ -1,11 +1,10 @@
 package vn.vietlife.sercurity.dto
 
-import vn.vietlife.sercurity.Action
 import java.util.*
 
 class ActionProjection(
-    val id: UUID,
-    val code: String,
+    var id: UUID? = null,
+    var code: String? = null,
 )
 
 class VerifyActionParam(

@@ -16,7 +16,6 @@ import vn.vietlife.adminservice.business.category.service.impl.SiteService
 import vn.vietlife.adminservice.business.category.service.impl.UserService
 import vn.vietlife.core.constant.user.UserStatus
 import vn.vietlife.sercurity.Action
-import vn.vietlife.sercurity.DataSource
 import vn.vietlife.sercurity.Permission
 import vn.vietlife.utils.feign.dto.response.UserSiteMenuFeignResponse
 import vn.vietlife.utils.payload.BaseResponse
@@ -31,6 +30,7 @@ class UserController(
 //    private val userRolePermissionService: UserRolePermissionService
 ) {
     @GetMapping("/search")
+    @Permission(Action.VIEW)
     fun search(
         userTitle: String?,
         employeeName: String?,
@@ -46,21 +46,25 @@ class UserController(
     fun getById(@PathVariable userId: UUID) = BaseResponse(userService.getById(userId))
 
     @PostMapping
+    @Permission(Action.ADD)
     fun create(@RequestBody user: UserAccountRequest) = BaseResponse(userService.create(user))
 
-    @Permission(DataSource.CACHE, Action.EDIT)
     @PutMapping("/{userId}")
+    @Permission(Action.EDIT)
     fun update(@PathVariable userId: UUID, @RequestBody user: UserAccountRequest) =
         BaseResponse(userService.update(userId, user))
 
     @DeleteMapping("/{userId}")
+    @Permission(Action.DELETE)
     fun delete(@PathVariable userId: UUID) = BaseResponse(userService.delete(userId))
 
     @GetMapping("/{userId}/site-departments-roles")
+    @Permission(Action.CONFIG)
     fun getUserSiteDepartmentsRoles(@PathVariable userId: UUID) =
         BaseResponse(userService.getUserSiteDepartmentsRoles(userId))
 
     @PostMapping("/{userId}/site-departments-roles")
+    @Permission(Action.CONFIG)
     fun saveUserSiteDepartmentsRoles(
         @PathVariable userId: UUID,
         @RequestBody siteDepartmentsRoles: SiteDepartmentsRoles

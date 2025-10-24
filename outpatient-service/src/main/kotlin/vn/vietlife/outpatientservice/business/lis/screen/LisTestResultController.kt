@@ -12,15 +12,11 @@ import vn.vietlife.outpatientservice.business.lis.screen.dto.CompleteServiceSear
 import vn.vietlife.outpatientservice.business.lis.screen.dto.OtherTestResultSearch
 import vn.vietlife.outpatientservice.business.lis.screen.dto.TestResultHistorySearch
 import vn.vietlife.outpatientservice.constant.ENDPOINT_PREFIX
-import vn.vietlife.sercurity.Action
-import vn.vietlife.sercurity.DataSource
-import vn.vietlife.sercurity.Permission
 import vn.vietlife.utils.payload.BaseResponse
 
 //@Permission(Action.VIEW)
 @RestController
 @RequestMapping("${ENDPOINT_PREFIX}${LAB_RESOURCE}")
-@Permission(dataSource = DataSource.DATABASE, Action.VIEW, Action.EDIT, Action.DELETE)
 class LisTestResultController(
     private val lisTestResultService: LisTestResultService,
 ) {

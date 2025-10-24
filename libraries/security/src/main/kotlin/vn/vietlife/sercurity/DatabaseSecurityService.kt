@@ -30,12 +30,12 @@ class DatabaseSecurityService(val securityJDBCTemplate: SecurityJDBCTemplate) : 
 //    }
 
     //Check theo Merge Action
-    override fun verifyByMergeUserMenuAction(param: VerifyActionParam) {
+    override fun verifyByMergeUserMenuAction(param: VerifyActionParam): Boolean {
         //Merge cac ACTION duoc cap phep voi Role cua USER tren MENU
         val userRoleMenuActions = securityJDBCTemplate.mergeAllActionByMenuIdAndUserId(param.menuId, param.userId)
 
         if (userRoleMenuActions.isEmpty())
-            throw forbidden
+            return false
 
         val dynamicActions = userRoleMenuActions.map { it.actionId }.toSet()
 
@@ -44,8 +44,7 @@ class DatabaseSecurityService(val securityJDBCTemplate: SecurityJDBCTemplate) : 
         val actions = param.staticActions.mapNotNull { allActions[it]?.id } - dynamicActions
 
         val isPermitted = actions.isEmpty()
-        if (!isPermitted)
-            throw forbidden
+        return isPermitted
     }
 
 }

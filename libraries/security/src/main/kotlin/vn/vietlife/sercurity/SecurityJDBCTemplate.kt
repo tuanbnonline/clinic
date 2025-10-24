@@ -74,7 +74,9 @@ class SecurityJDBCTemplate(val namedParameterJdbcTemplate: NamedParameterJdbcTem
 
     fun findAllActions(): List<ActionProjection> {
         return namedParameterJdbcTemplate.query(
-            SQLfindAllRoleByUserIdAndSiteId,
+            """
+                SELECT a.id, a.code FROM system.sys_action a WHERE a.is_active = TRUE
+            """.trimIndent(),
             MapSqlParameterSource(),
             BeanPropertyRowMapper(ActionProjection::class.java)
         )

@@ -66,7 +66,7 @@ class DynamicAccessControlAspect(
                 if (cacheAsideSecurityService.isCacheL2Alive)
                     cacheAsideSecurityService
                 else
-                    dbSecurityService
+                    databaseSecurityService
 
         val isPermitted = securityService.verifyByMergeUserMenuAction(param)
         if (!isPermitted)

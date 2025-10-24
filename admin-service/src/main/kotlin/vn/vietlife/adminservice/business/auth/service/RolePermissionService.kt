@@ -11,10 +11,10 @@ class RolePermissionService(
     private val rolePermissionRepository: RolePermissionRepository,
     private val userRoleMenuActionService: UserRoleMenuActionService
 ) {
-    fun getByRoleId(roleId: UUID) = rolePermissionRepository.findByRoleId(roleId).map { it.id.permissionId }
+    fun getByRoleId(roleId: UUID) = rolePermissionRepository.findByIdRoleId(roleId).map { it.id.permissionId }
 
     fun saveRolePermissions(roleId: UUID, permissionIds: List<UUID>): List<RolePermission> {
-        val savedRolePermissions = rolePermissionRepository.findByRoleId(roleId)
+        val savedRolePermissions = rolePermissionRepository.findByIdRoleId(roleId)
         rolePermissionRepository.deleteAll(savedRolePermissions)
 
         val rolePermissions =

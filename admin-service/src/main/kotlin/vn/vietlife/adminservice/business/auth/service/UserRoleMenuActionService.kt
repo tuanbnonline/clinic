@@ -34,10 +34,10 @@ class UserRoleMenuActionService(
 
         // 2️⃣ Sinh baseline (tập quyền nên có) từ quan hệ user-role-permission-resource-menu
         userRoles.forEach userLoop@{ ur ->
-            val rolePerms = rolePermissions.filter { it.roleId == ur.roleId }
+            val rolePerms = rolePermissions.filter { it.id.roleId == ur.roleId }
 
             rolePerms.forEach rolePermissionLoop@{ rp ->
-                val perm = permissions[rp.permissionId] ?: return@rolePermissionLoop
+                val perm = permissions[rp.id.permissionId] ?: return@rolePermissionLoop
                 val res = resources[perm.resourceId] ?: return@rolePermissionLoop
                 val relatedMenus = menus[res.id] ?: return@rolePermissionLoop
 
