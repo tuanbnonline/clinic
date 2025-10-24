@@ -22,4 +22,5 @@ interface RegisterServiceCoordination {
     val userOrder: String?
     val serviceGroupId: UUID?
     val serviceId: UUID?
+    val icdContent: String?
 }

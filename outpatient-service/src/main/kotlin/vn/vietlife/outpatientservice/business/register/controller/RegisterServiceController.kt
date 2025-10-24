@@ -112,4 +112,11 @@ class RegisterServiceController(
     ): BaseResponse {
         return BaseResponse(registerServiceService.updateStatusRegisterService(registerServiceId, registerServiceStatus, userService))
     }
+
+    @PutMapping("update-status-perform-paraclinical/{registerServiceId}")
+    fun updateStatusWhenPerformingParaclinical(
+        @PathVariable registerServiceId: UUID, status: RegisterServiceStatus
+    ): BaseResponse {
+        return BaseResponse(registerServiceService.updateStatusWhenPerformingParaclinical(registerServiceId, status))
+    }
 }

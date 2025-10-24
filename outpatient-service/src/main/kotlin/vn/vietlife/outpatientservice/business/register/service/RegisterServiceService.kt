@@ -557,7 +557,8 @@ class RegisterServiceService(
         if (StringUtils.isBlank(request.patientName)) {
             request.patientName = null
         }
-        return registerServiceRepository.findAllRSParaclinicalTest(serviceTypeCode, request, pageable)
+        val completeStatus = RegisterServiceStatus.EXECUTED
+        return registerServiceRepository.findAllRSParaclinicalTest(serviceTypeCode, request, completeStatus, pageable)
     }
 
     fun getPrice(registerServiceId: UUID): BigDecimal? {
@@ -704,6 +705,21 @@ class RegisterServiceService(
                 it.isDeleted = true
                 registerServiceRepository.save(it)
             }
+    }
+
+    fun updateStatusWhenPerformingParaclinical(
+        registerServiceId: UUID, status: RegisterServiceStatus
+    ): RegisterServiceEntity? {
+        return try {
+            val entity = registerServiceRepository.findById(registerServiceId).orElse(null)
+            entity?.let {
+                it.status = status
+                registerServiceRepository.save(it)
+            }
+        } catch (e: Exception) {
+            logger.error("Error updating status register services after paraclinical tests: ${e.message}", e)
+            throw e
+        }
     }
 
 

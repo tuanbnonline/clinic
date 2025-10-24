@@ -46,5 +46,9 @@ class ParacliResultTemplateController(
     fun delete(@PathVariable id: UUID): Any {
         return BaseResponse(paracliResultTemplateService.delete(id))
     }
+
+    @GetMapping("/{serviceId}/get-by-service")
+    fun findByServiceId(@PathVariable serviceId: UUID) =
+        BaseResponse(paracliResultTemplateService.findAllByServiceId(serviceId))
 }
 

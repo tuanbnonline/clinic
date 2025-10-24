@@ -17,6 +17,7 @@ import vn.vietlife.paraclinicalservice.business.entity.ParacliResultTemplateDeta
 import vn.vietlife.paraclinicalservice.business.repository.ParacliResultTemplateDetailRepository
 import vn.vietlife.paraclinicalservice.business.repository.ParacliResultTemplateJDBCTemplate
 import vn.vietlife.paraclinicalservice.business.repository.ParacliResultTemplateRepository
+import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.NotFoundException
 import vn.vietlife.utils.exception.OperationException
 import vn.vietlife.utils.feign.FileClient
@@ -34,6 +35,7 @@ class ParacliResultTemplateService(
     val jpaUtils: JpaUtils,
     val modelMapper: ModelMapper,
     private val fileClient: FileClient,
+    private val requestUtils: RequestUtils,
 ) {
     val CODE_PREFIX = "KQM"
     fun findDetailByCode(code: String): ParacliResultTemplateDetailProjection {
@@ -119,6 +121,12 @@ class ParacliResultTemplateService(
             )
         }
         paracliResultTemplateRepository.softDeleteById(id)
+    }
+
+    fun findAllByServiceId(serviceId: UUID): List<ParacliResultTemplate> {
+        val employeeId = requestUtils.getEmployeeId()
+        val lstResultTemplate = paracliResultTemplateRepository.findAllByServiceId(serviceId, employeeId)
+        return lstResultTemplate
     }
 }
 
