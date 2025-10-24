@@ -1,22 +1,13 @@
 package vn.vietlife.core.config.enum
 
 import org.hibernate.engine.spi.SharedSessionContractImplementor
-import vn.vietlife.core.constant.DepartmentStorageType
-import vn.vietlife.core.constant.ExamConclusionTreatmentPlan
-import vn.vietlife.core.constant.ExamNursingStatus
-import vn.vietlife.core.constant.ExamPrescriptionStatus
-import vn.vietlife.core.constant.ExamPrescriptionType
-import vn.vietlife.core.constant.ForecastType
-import vn.vietlife.core.constant.WarehouseType
+import vn.vietlife.core.constant.*
 import vn.vietlife.core.constant.outpatient.PatientResource
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
+import vn.vietlife.core.constant.outpatient.RegisterStatus
 import vn.vietlife.core.constant.outpatient.RegisterTypePolicy
 import vn.vietlife.core.constant.paraclinical.SurgeryReportStatus
-import vn.vietlife.core.constant.pharma.PharmaTransactionLogType
-import vn.vietlife.core.constant.pharma.StockDocumentStatus
-import vn.vietlife.core.constant.pharma.StockForecastingTotalStatus
-import vn.vietlife.core.constant.pharma.StockForecastingTotalType
-import vn.vietlife.core.constant.pharma.StorageExportStatus
+import vn.vietlife.core.constant.pharma.*
 import vn.vietlife.core.constant.user.Platform
 import vn.vietlife.core.constant.user.UserLocale
 import vn.vietlife.core.constant.user.UserStatus
@@ -93,3 +84,6 @@ class SurgeryReportStatusEnumType :
 
 class ExamConclusionTreatmentPlanType :
     PostgreSQLEnumType<ExamConclusionTreatmentPlan>(ExamConclusionTreatmentPlan::class)
+
+class RegisterStatusEnumType :
+    PostgreSQLEnumType<RegisterStatus>(RegisterStatus::class)

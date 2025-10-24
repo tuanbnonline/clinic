@@ -133,7 +133,7 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
                    ec.definitive_diagnosis AS diagnosis,
                    ec.treatment_plan       AS treatmentPlanId,
                    treatmentPlan.name      AS treatmentPlanName,
-                   r.status                AS examinationStatus,
+                   e.exam_status           AS examinationStatus,
                    e.service_id            AS serviceId,
                    s.name                  AS serviceName,
                    e.doctor_id             AS doctorId,

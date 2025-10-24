@@ -1,5 +1,6 @@
 package vn.vietlife.outpatientservice.business.register.dto.response.projection
 
+import vn.vietlife.core.constant.outpatient.RegisterStatus
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.*
@@ -43,7 +44,7 @@ interface RegisterEntityProjection {
     fun getPriorityType(): UUID?
     fun getIsAppointment(): Boolean?
     fun getAppointmentId(): UUID?
-    fun getStatus(): Short?
+    fun getStatus(): RegisterStatus?
     fun getIsActive(): Boolean?
     fun getIsDeleted(): Boolean?
     fun getRegisterEmpId(): UUID?

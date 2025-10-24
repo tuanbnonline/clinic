@@ -73,5 +73,19 @@ IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = ''patient_resource'') THEN
     END IF;
 END' LANGUAGE plpgsql;
 
+DO
+'BEGIN
+IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = ''register_status'') THEN
+    CREATE TYPE hms.register_status AS ENUM (''NEW'',
+        ''IN_EXAMINATION'',
+        ''WAITING_FOR_LAB'',
+        ''WAITING_FOR_CONCLUSION'',
+        ''IN_LAB_PROCESS'',
+        ''COMPLETED'',
+        ''FINISHED'',
+        ''CANCELED'');
+    END IF;
+END' LANGUAGE plpgsql;
+
 
 
