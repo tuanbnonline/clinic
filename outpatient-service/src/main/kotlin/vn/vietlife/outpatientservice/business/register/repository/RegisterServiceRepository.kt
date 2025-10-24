@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.Query
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.core.payload.response.BaseProjection
 import vn.vietlife.outpatientservice.business.examination.dto.response.projection.PrescribedServicesProjection
+import vn.vietlife.outpatientservice.business.register.constants.ExaminationDocType
 import vn.vietlife.outpatientservice.business.register.constants.FeeStatus
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceCoordinationRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceFunctionalTestRequest
@@ -63,7 +64,7 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
         siteId: UUID,
         registerId: UUID,
         examId: UUID,
-        executeStatuses: List<RegisterServiceStatus>
+        executeStatuses: List<RegisterServiceStatus>,
     ): List<PrescribedServicesProjection>
 
     @Query(
@@ -97,7 +98,7 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
 
     fun findByRegisterIdAndExamIdAndIsDeletedFalseAndIsActiveTrue(
         registerId: UUID,
-        examId: UUID?
+        examId: UUID?,
     ): List<RegisterServiceEntity>
 
     fun findFirstByRegisterIdOrderByCreatedAtDesc(registerId: UUID): RegisterServiceEntity?
@@ -109,18 +110,24 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
             dept.name as deptServiceName,
             serviceType.name as serviceTypeName,
             service.unit_name as unitName,
-            serviceGroup.name as serviceGroupName
+            serviceGroup.name as serviceGroupName,
+            case when ex.exam_doc_type = :examDocTypePrimary then true else false 
+            end as isPrimaryExamination
         from hms.register_service rs
         left join system.sys_category priceType on rs.type_price_id = priceType.id and priceType.is_deleted = false
         left join system.sys_category serviceType on serviceType.id = rs.service_type_id and serviceType.is_deleted = false
         left join system.sys_service_group serviceGroup on serviceGroup.id = rs.service_group_id and serviceGroup.is_deleted = false
         left join system.sys_service service on service.id = rs.service_id and service.is_deleted = false
         left join system.sys_department dept on rs.dept_service = dept.id and dept.is_deleted = false
+        left join hms.exam ex on ex.id = rs.exam_id and ex.is_deleted = false
         where rs.register_id = :registerId
         and rs.is_deleted = false
     """, nativeQuery = true
     )
-    fun findByRegisterIdOrderByCreatedAtDesc(registerId: UUID): List<RegisterServiceProjection>?
+    fun findByRegisterIdOrderByCreatedAtDesc(
+        registerId: UUID,
+        examDocTypePrimary: ExaminationDocType = ExaminationDocType.PRIMARY,
+        ): List<RegisterServiceProjection>?
 
     @Query(
         """
@@ -249,7 +256,6 @@ WHERE rs.is_active = TRUE
     """
     )
     fun softDeleteAllByRegisterId(registerId: UUID)
-
 
 
     fun findAllByRegisterOrderId(registerOrderId: UUID): List<RegisterServiceEntity>

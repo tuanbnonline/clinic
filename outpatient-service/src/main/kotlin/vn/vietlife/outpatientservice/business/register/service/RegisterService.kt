@@ -315,6 +315,7 @@ class RegisterService(
         rs.registerServiceInfo = registerServices?.map {
             val e = modelMapper.map(it, RegisterServiceInformation::class.java)
             e.priceTypeId = it.getTypePriceId()
+            e.isPrimaryExamination = it.getIsPrimaryExamination()
             e
         } ?: emptyList()
 //        if (registerService != null) {
