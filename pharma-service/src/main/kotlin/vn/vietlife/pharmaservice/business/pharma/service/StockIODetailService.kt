@@ -33,7 +33,15 @@ class StockIODetailService(
     fun exportStockIODetail(search: SearchStockIODetail): ByteArray {
         val result = searchStockIODetailGroup(search, Pageable.unpaged()).content.map {
             val mapped = modelMapper.map(it, StockIODetailGroupExcelObj::class.java)
-            mapped.details = searchStockIODetail(search.apply { it.getBatchNumber() }, Pageable.unpaged()).content
+            mapped.details =
+                searchStockIODetail(
+                    search.apply {
+                        batchNumber = it.getBatchNumber()
+                        storageId = search.storageId
+                    },
+                    Pageable.unpaged()
+                ).content
+            mapped
         }
         val map = mutableMapOf<String, Any?>(
             "dataGroup" to result

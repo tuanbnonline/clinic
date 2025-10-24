@@ -19,7 +19,6 @@ import vn.vietlife.outpatientservice.business.lis.entity.HBUServiceTestResult
 import vn.vietlife.outpatientservice.business.lis.entity.ServiceResultTestStatus
 import vn.vietlife.outpatientservice.business.lis.entity.SpecimenTestStatus
 import vn.vietlife.outpatientservice.business.lis.specimen.SpecimenService
-import vn.vietlife.outpatientservice.business.lis.specimen.LabSpecimenTestJDBCTemplate
 import vn.vietlife.outpatientservice.business.lis.specimen.SpecimenTestRepository
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.OperationException
@@ -28,13 +27,12 @@ import vn.vietlife.utils.feign.LisClient
 import vn.vietlife.utils.feign.dto.RefRangeServiceParameterFeignRequest
 import vn.vietlife.utils.feign.dto.ServiceParameterFeignRequest
 import java.time.LocalDateTime
-import java.util.UUID
+import java.util.*
 
 @Service
 class HBUServiceTestResultService(
     private val specimenService: SpecimenService,
     private val specimenTestRepository: SpecimenTestRepository,
-    private val labSpecimenTestJDBCTemplate: LabSpecimenTestJDBCTemplate,
     private val eventPublisher: ApplicationEventPublisher,
     val serviceResultHeaderService: ServiceResultHeaderService,
     val hbuServiceTestResultJDBCTemplate: HBUServiceTestResultJDBCTemplate,
@@ -64,14 +62,6 @@ class HBUServiceTestResultService(
 
         }
         hbuServiceTestResultRepository.saveAll(hbuServiceTestResults)
-//        param.testResults?.map {
-//            modelMapper.map(it, HBUServiceTestResult::class.java).apply {
-//                resultHeaderId = serviceResultHeader.id
-//                status = ServiceResultTestStatus.DRAFT
-//            }
-//        }?.let {
-//            hbuServiceTestResultRepository.saveAll(it)
-//        }
     }
 
     @EventListener
@@ -82,7 +72,7 @@ class HBUServiceTestResultService(
 
         }
         prescribedServices.groupBy { it.separatePrint }.map { entry ->
-            // Khi đã gom nhóm thì tạo ra 2 List<SpecimenTest> - 1 list separatePrint=true & 1 list separatePrint=false
+            // Khi đã gom nhóm thì tạo ra 2 List<SpecimenTest> -> 1 list separatePrint=true & 1 list separatePrint=false
 //            val separatePrint = entry.key
             val group = entry.value
             val concatSidAndServiceIdList = group.map { "${it.sid}${it.serviceId}" }
@@ -147,11 +137,11 @@ class HBUServiceTestResultService(
 
     fun findTestResultDetailByResultHeaderId(
         resultHeaderId: UUID
-    ): BHUTestResultResponse {
+    ): HBUTestResultDetailResponse {
         val serviceResultHeader = serviceResultHeaderService.findById(
             resultHeaderId
         )
-        val dto = modelMapper.map(serviceResultHeader, BHUTestResultResponse::class.java)
+        val dto = modelMapper.map(serviceResultHeader, HBUTestResultDetailResponse::class.java)
         dto.resultHeaderId = serviceResultHeader.id
         val clsSpecimen = specimenService.findByRegisterOrderId(serviceResultHeader.registerOrderId!!)
         dto.collectedAt = clsSpecimen.collectedAt
@@ -260,7 +250,7 @@ class HBUServiceTestResultService(
         }
     }
 
-    fun findAllTestServiceParameterByResultHeaderId(resultHeaderId: UUID): List<HBUTestResult> {
+    fun findAllTestServiceParameterByResultHeaderId(resultHeaderId: UUID): List<HBUTestResultResponse> {
         val serviceResultHeader = serviceResultHeaderService.findById(
             resultHeaderId
         )
@@ -274,7 +264,7 @@ class HBUServiceTestResultService(
             if (head.testParameter == false) {
                 head
             } else {
-                val testResult = HBUTestResult(
+                val testResult = HBUTestResultResponse(
                     serviceId = head.serviceId,
                     serviceCode = head.serviceCode,
                     serviceName = head.serviceName,
@@ -283,7 +273,12 @@ class HBUServiceTestResultService(
                     serviceParameters = items
                 )
                 testResult.serviceParameters?.forEach {
-                    it.testParameter = false
+                    it.apply {
+                        testParameter=false
+                        this@apply.serviceId=null
+                        serviceCode=null
+                        serviceName=null
+                    }
                 }
                 testResult
             }
@@ -295,5 +290,14 @@ class HBUServiceTestResultService(
     @Transactional
     fun cancelResult(resultHeaderId: UUID) {
         serviceResultHeaderService.findById(resultHeaderId).status = ClsServiceResultHeaderStatus.CANCEL
+    }
+
+    fun findTestResultByResultHeaderId(resultHeaderId: UUID): HBUPrintTestResultResponse {
+        val printResultHeader = serviceResultHeaderService.findPrintResultHeaderByResultHeaderId(resultHeaderId)
+        val dto = modelMapper.map(printResultHeader, HBUPrintTestResultResponse::class.java)
+        val specimen = specimenService.findByRegisterOrderId(printResultHeader.registerOrderId!!)
+        modelMapper.map(specimen, dto)
+        dto.serviceParameters = findAllTestServiceParameterByResultHeaderId(resultHeaderId)
+        return dto
     }
 }

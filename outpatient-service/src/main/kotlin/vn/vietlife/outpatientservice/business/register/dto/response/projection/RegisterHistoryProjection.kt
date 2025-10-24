@@ -43,7 +43,7 @@ interface RegisterHistoryProjection {
     fun getPrioritize(): Boolean?
     fun getRegisterNote(): String?
     fun getPriorityType(): UUID?
-    fun getIsAppointment(): Long?
+    fun getIsAppointment(): Boolean?
     fun getAppointmentId(): UUID?
     fun getStatus(): Short?
     fun getIsActive(): Boolean?
