@@ -6,6 +6,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
+import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.paymentservice.business.payment.dto.request.PaymentWaitingRequestDTO
 import vn.vietlife.paymentservice.business.payment.dto.response.PatientInforResponse
 import vn.vietlife.paymentservice.business.payment.dto.response.PaymentWaitingResponse
@@ -40,6 +41,7 @@ WHERE hp.is_deleted = FALSE
   AND hr.is_deleted = FALSE
   AND hrs.is_deleted = FALSE
   AND (hrs.fee_status IS NULL OR hrs.fee_status = 0)
+  AND (hrs.status IS NULL OR hrs.status = cast(:#{#statusCreated.name} as hms.register_service_status ) OR hrs.status = cast(:#{#statusPending.name} as hms.register_service_status ))
 GROUP BY hr.code,
          hp.code,
          hp.id,
@@ -138,7 +140,7 @@ WHERE hp.is_deleted = FALSE
   AND hr.is_deleted = FALSE
   AND hrs.is_deleted = FALSE
   AND (hrs.fee_status IS NULL OR hrs.fee_status = 0)
-  AND (hrs.status IS NULL OR hrs.status = 0 OR hrs.status = 1)
+  AND (hrs.status IS NULL OR hrs.status = cast(:#{#statusCreated.name} as hms.register_service_status ) OR hrs.status = cast(:#{#statusPending.name} as hms.register_service_status ))
 GROUP BY hr.code,
          hp.code,
          hp.id,
@@ -217,7 +219,11 @@ WHERE hp.is_deleted = FALSE
     """,
         nativeQuery = true
     )
-    fun search(searchModel: PaymentWaitingRequestDTO?, siteId: UUID?, pageable: Pageable): Page<PaymentWaitingResponse>
+    fun search(
+        searchModel: PaymentWaitingRequestDTO?, siteId: UUID?, pageable: Pageable,
+        statusCreated: RegisterServiceStatus = RegisterServiceStatus.CREATED,
+        statusPending: RegisterServiceStatus = RegisterServiceStatus.PENDING_PAYMENT,
+    ): Page<PaymentWaitingResponse>
 
     @Query(
         """

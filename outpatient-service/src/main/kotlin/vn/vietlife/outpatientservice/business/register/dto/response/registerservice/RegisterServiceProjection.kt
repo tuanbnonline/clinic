@@ -1,6 +1,7 @@
 package vn.vietlife.outpatientservice.business.register.dto.response.registerservice
 
 import com.fasterxml.jackson.annotation.JsonInclude
+import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -25,6 +26,7 @@ interface RegisterServiceProjection {
     fun getRegisterOrderId(): UUID?
     fun getOrderType(): Short?
     fun getServiceTypeId(): UUID?
+    fun getServiceTypeCode(): String?
     fun getServiceTypeName(): String?
     fun getServiceGroupId(): UUID?
     fun getServiceId(): UUID?
@@ -50,7 +52,7 @@ interface RegisterServiceProjection {
     fun getUserService(): UUID?
     fun getFeeId(): UUID?
 
-    fun getStatus(): Short?
+    fun getStatus(): RegisterServiceStatus?
     fun getFeeStatus(): Short?
     fun getIsActive(): Boolean?
     fun getIsDeleted(): Boolean?
@@ -63,4 +65,5 @@ interface RegisterServiceProjection {
     fun getCreatedAt(): LocalDateTime?
     fun getTypeProcedureSurgeryName(): String?
     fun getUnitName(): String?
+    fun getIsPrimaryExamination(): Boolean?
 }

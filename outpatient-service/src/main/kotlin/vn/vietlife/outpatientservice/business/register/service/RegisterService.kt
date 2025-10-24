@@ -166,9 +166,9 @@ class RegisterService(
 
         //Sửa exam thì mới được sửa
         if (checkCanUpdateRegisterService(registerEntity)) {
-            registerServiceService.deleteAllRegisterServiceByRegisterId(registerEntity.id!!)
-            registerServiceService.deleteAllRegisterOrderByRegisterId(registerEntity.id!!)
-
+            registerServiceService.deleteAllRegisterServiceByRegisterId(id)
+            registerServiceService.deleteAllRegisterOrderByRegisterId(id)
+            examService.deleteAllByRegisterId(id)
             dto.registerServiceInfo?.forEach {
                 val exam = examService.checkServiceAndSaveExam(dto, patient, registerEntity, it)
                 val registerOrder = registerServiceService.updateRegisterOrder(it, registerEntity, exam)
@@ -315,6 +315,7 @@ class RegisterService(
         rs.registerServiceInfo = registerServices?.map {
             val e = modelMapper.map(it, RegisterServiceInformation::class.java)
             e.priceTypeId = it.getTypePriceId()
+            e.isPrimaryExamination = it.getIsPrimaryExamination()
             e
         } ?: emptyList()
 //        if (registerService != null) {

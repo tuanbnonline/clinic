@@ -643,7 +643,7 @@ class RegisterServiceService(
             serviceTypeId = registerOrder.serviceTypeId,
             serviceGroupId = registerOrder.serviceGroupId,
             serviceId = registerServiceInfo.serviceId,
-            typePriceId = registerServiceInfo.priceTypeId,
+            typePriceId = if (registerServiceInfo.isCombo != true) registerServiceInfo.priceTypeId else null,
             priceId = registerServiceInfo.priceId,
             price = if (registerServiceInfo.isCombo != true) registerServiceInfo.price else null,
             quantity = registerServiceInfo.quantity?.toInt(),
