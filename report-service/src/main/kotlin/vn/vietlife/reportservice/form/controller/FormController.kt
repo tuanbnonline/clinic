@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.reportservice.form.payload.toPdfResponse
 import vn.vietlife.reportservice.form.service.ExaminationReportService
 import vn.vietlife.reportservice.form.service.PharmaReportService
+import java.util.*
 
 @RestController
 @RequestMapping("/api/v1/print")
@@ -38,5 +39,10 @@ class FormController(
     fun exportPdf(@PathVariable registerOrderNumber: String) =
         examinationReportService.registerOrder(registerOrderNumber)
             .toPdfResponse("Phiếu chỉ định dịch vụ $registerOrderNumber")
+
+    @PostMapping("exam-prescription-manual/{examId}")
+    fun exportExamPrescriptionManual(@PathVariable examId: UUID) =
+        examinationReportService.examPrescriptionManual(examId)
+            .toPdfResponse("Đơn thuốc kê ngoài")
 
 }

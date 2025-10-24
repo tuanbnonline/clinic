@@ -166,6 +166,9 @@ class RegisterService(
 
         //Sửa exam thì mới được sửa
         if (checkCanUpdateRegisterService(registerEntity)) {
+            registerServiceService.deleteAllRegisterServiceByRegisterId(registerEntity.id!!)
+            registerServiceService.deleteAllRegisterOrderByRegisterId(registerEntity.id!!)
+
             dto.registerServiceInfo?.forEach {
                 val exam = examService.checkServiceAndSaveExam(dto, patient, registerEntity, it)
                 val registerOrder = registerServiceService.updateRegisterOrder(it, registerEntity, exam)
