@@ -6,6 +6,7 @@ import org.aspectj.lang.annotation.Aspect
 import org.aspectj.lang.reflect.MethodSignature
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
+import vn.vietlife.core.constant.user.UserType
 import vn.vietlife.sercurity.dto.VerifyActionParam
 import vn.vietlife.utils.RequestUtils
 
@@ -42,6 +43,11 @@ class DynamicAccessControlAspect(
         val siteId = requestUtils.getSiteId()
         if (userId == null || siteId == null || menuId == null)
             throw forbidden
+
+        val userType = securityJDBCTemplate.findUserType(userId) ?: throw forbidden
+        if (userType == UserType.SYSTEM_ADMIN.name) {
+            return joinPoint.proceed()
+        }
 
         val method = joinPoint.signature as MethodSignature
 

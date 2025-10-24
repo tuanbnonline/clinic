@@ -81,4 +81,14 @@ class SecurityJDBCTemplate(val namedParameterJdbcTemplate: NamedParameterJdbcTem
             BeanPropertyRowMapper(ActionProjection::class.java)
         )
     }
+
+    fun findUserType(userId: UUID): String? {
+        return namedParameterJdbcTemplate.queryForObject(
+            """
+                SELECT CAST(u.user_type AS text) FROM system.sys_user u WHERE u.id = :userId
+            """.trimIndent(),
+            MapSqlParameterSource().addValue("userId", userId),
+            String::class.java
+        )
+    }
 }

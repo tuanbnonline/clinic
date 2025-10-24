@@ -16,6 +16,7 @@ repositories {
 
 dependencies {
     implementation(project(":libraries:utils"))
+    implementation(project(":libraries:core"))
     implementation("org.springframework.boot:spring-boot-starter")
     implementation("org.springframework.boot:spring-boot-starter-aop")
     implementation("org.springframework.boot:spring-boot-starter-jdbc")
