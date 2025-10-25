@@ -120,4 +120,9 @@ class StorageController(
 
     @GetMapping("/by-site-user")
     fun getBySiteUser(siteId: UUID, userId: UUID) = BaseResponse(storageService.getBySiteUser(siteId, userId))
+
+    @GetMapping("/user/{id}")
+    fun findUserStorages(@PathVariable id: UUID): BaseResponse {
+        return BaseResponse(storageService.findUserStorages(id))
+    }
 }

@@ -5,6 +5,7 @@ import org.modelmapper.ModelMapper
 import org.springframework.stereotype.Service
 import vn.vietlife.adminservice.business.category.dto.request.StorageConfigRequest
 import vn.vietlife.adminservice.business.category.dto.response.StorageConfigResponse
+import vn.vietlife.adminservice.business.category.dto.response.StorageProjection
 import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.entity.Storage
 import vn.vietlife.adminservice.business.category.exception.CategoryDuplicateCodeException
@@ -75,4 +76,8 @@ class StorageService(
         departmentStorageRepository.findDefaultDepartmentStorage(siteId, departmentId, type)
 
     fun getBySiteUser(siteId: UUID, uuid: UUID) = repository.findBySiteUser(siteId, uuid)
+
+    fun findUserStorages(userId: UUID): List<StorageProjection> {
+        return repository.findUserStorages(userId)
+    }
 }

@@ -57,4 +57,9 @@ class StockPeriodController(
         return BaseResponse(data = stockPeriodService.findLastNumberOfOtherValue(year))
     }
 
+    @GetMapping("/list")
+    fun list(): BaseResponse {
+        return BaseResponse(stockPeriodService.list())
+    }
+
 }

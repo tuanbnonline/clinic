@@ -233,4 +233,8 @@ fun prepareStockPeriod(stockPeriodRequestDTO: StockPeriodRequestDTO): StockPerio
         return lastNumber ?: 0
     }
 
+    fun list(): List<StockPeriodProjection> {
+        return stockPeriodRepository.list()
+    }
+
 }

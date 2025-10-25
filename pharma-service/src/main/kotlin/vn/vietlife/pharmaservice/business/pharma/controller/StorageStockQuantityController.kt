@@ -15,6 +15,7 @@ import vn.vietlife.pharmaservice.business.pharma.dto.request.storageStockQuantit
 import vn.vietlife.pharmaservice.business.pharma.service.StorageStockBookingService
 import vn.vietlife.pharmaservice.business.pharma.service.StorageStockQuantityService
 import vn.vietlife.utils.feign.dto.request.StorageBatchUsed
+import vn.vietlife.utils.feign.dto.request.pharma.StorageStockQuantityFeignRequest
 import vn.vietlife.utils.payload.BaseResponse
 import java.util.*
 
@@ -118,4 +119,8 @@ class StorageStockQuantityController(
             .body(ByteArrayResource(storageStockQuantityService.exportSearchStockDetail(search)))
 
     }
+
+    @PutMapping("/storage-period-beginning")
+    fun updateStorageStockQuantity(@RequestBody body: List<StorageStockQuantityFeignRequest>) =
+        BaseResponse(storageStockQuantityService.updateStorageStockQuantity(body))
 }
