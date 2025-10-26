@@ -6,6 +6,7 @@ import org.aspectj.lang.annotation.Aspect
 import org.aspectj.lang.reflect.MethodSignature
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
+import vn.vietlife.core.constant.user.UserType
 import vn.vietlife.sercurity.dto.VerifyActionParam
 import vn.vietlife.utils.RequestUtils
 
@@ -14,13 +15,14 @@ import vn.vietlife.utils.RequestUtils
 class DynamicAccessControlAspect(
     val requestUtils: RequestUtils,
     val cacheAsideSecurityService: CacheAsideSecurityService,
-    val dbSecurityService: DBSecurityService
+    val databaseSecurityService: DatabaseSecurityService,
+    val securityJDBCTemplate: SecurityJDBCTemplate
 ) {
     private val logger = LoggerFactory.getLogger(this::class.java)
     val forbidden =
         ForbiddenException("error.403", "Truy cập bị từ chối. Bạn không có quyền truy cập tài nguyên này.")
 
-    //Ko track cac Class hoac Method ko co @Permission tai Controller
+    //Ko track cac Class hoac Method ko co //@Permission tai Controller
     //
     @Around(
         """execution(public * *(..)) 
@@ -42,6 +44,11 @@ class DynamicAccessControlAspect(
         if (userId == null || siteId == null || menuId == null)
             throw forbidden
 
+        val userType = securityJDBCTemplate.findUserType(userId) ?: throw forbidden
+        if (userType == UserType.SYSTEM_ADMIN.name) {
+            return joinPoint.proceed()
+        }
+
         val method = joinPoint.signature as MethodSignature
 
         val methodAnnotation = method.method.getAnnotation(Permission::class.java)
@@ -60,13 +67,12 @@ class DynamicAccessControlAspect(
             strict = effectiveAnnotation.strict,
         )
         val securityService =
-            if (effectiveAnnotation.dataSource == DataSource.DB)
-                dbSecurityService
+            if (effectiveAnnotation.dataSource == DataSource.DATABASE) databaseSecurityService
             else
                 if (cacheAsideSecurityService.isCacheL2Alive)
                     cacheAsideSecurityService
                 else
-                    dbSecurityService
+                    databaseSecurityService
 
         val isPermitted = securityService.verifyByMergeUserMenuAction(param)
         if (!isPermitted)

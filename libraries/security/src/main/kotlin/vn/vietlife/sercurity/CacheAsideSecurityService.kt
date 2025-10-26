@@ -22,8 +22,10 @@ import java.util.*
 class CacheAsideSecurityService(
     val caffeineCache: Cache<String, Set<String>>,//L1
     val redissonClient: RedissonClient,//L2 Redis
-    val cacheDistributedLockManager: CacheDistributedLockManager, val securityJDBCTemplate: SecurityJDBCTemplate,//DB
+    val cacheDistributedLockManager: CacheDistributedLockManager,
+    val securityJDBCTemplate: SecurityJDBCTemplate,//DB
     val objectMapper: ObjectMapper,
+
     @param:Value("\${security.cacheL2.ttl}") val l2Ttl: Long,
 ) : DataSourceSecurityService, InitializingBean {
     val logger = LoggerFactory.getLogger(this::class.java)
@@ -124,10 +126,12 @@ class CacheAsideSecurityService(
                 getCacheL1(param)?.let { return@withLock it }
                 getCacheL2(param)?.let { return@withLock it }
 
-                val dynamicActions = securityJDBCTemplate.mergeAllActionByMenuIdAndUserId(
-                    param.menuId, param.userId
-                ).map {
-                    it.action!!
+                val actions = securityJDBCTemplate.findAllActions().associateBy { it.id }
+
+            val dynamicActions = securityJDBCTemplate.mergeAllActionByMenuIdAndUserId(
+                param.menuId, param.userId
+            ).mapNotNull {
+                    actions[it.actionId!!]?.code
                 }.toSet()
                 if (dynamicActions.isEmpty()) return@withLock dynamicActions
 

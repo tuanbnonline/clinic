@@ -19,7 +19,6 @@ class ConfigCategory(
     @Column(unique = true)
     var code: String? = null,
 
-    var icon: String? = null,
     var isActive: Boolean? = true,
     var label: String? = null,
     var configurable: Boolean? = false,

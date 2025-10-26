@@ -46,6 +46,8 @@ dependencies {
     implementation("org.jetbrains.kotlin:kotlin-reflect")
     implementation("org.springframework.cloud:spring-cloud-starter-netflix-eureka-client")
     implementation("org.modelmapper:modelmapper:3.2.2")
+    implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.9")
+
     implementation("org.apache.poi:poi-ooxml:5.4.1")
 //    implementation("org.springframework.cloud:spring-cloud-starter-netflix-eureka-client")
     implementation("org.springframework.cloud:spring-cloud-starter-openfeign")
@@ -53,8 +55,6 @@ dependencies {
     implementation("net.sf.jasperreports:jasperreports:7.0.3")
     implementation("net.sf.jasperreports:jasperreports-fonts:7.0.3")
     implementation("net.sf.jasperreports:jasperreports-pdf:7.0.3")
-
-
 
     implementation("com.fasterxml.jackson.datatype:jackson-datatype-hibernate6:2.19.2")
     implementation("org.springframework.boot:spring-boot-starter-jooq:3.5.4")

@@ -583,7 +583,7 @@ class RegisterServiceService(
     fun updateStatusRegisterService(
         registerServiceId: UUID,
         registerServiceStatus: RegisterServiceStatus,
-        userService: UUID?
+        userService: UUID?,
     ): RegisterServiceEntity? {
         return try {
             val entity = registerServiceRepository.findById(registerServiceId).orElse(null)
@@ -677,6 +677,11 @@ class RegisterServiceService(
         return registerOrderService.updateRegisterOrder(registerServiceInfo, registerEntity, exam)
     }
 
+    fun deleteAllRegisterOrderByRegisterId(registerId: UUID) {
+        return registerOrderService.deleteAllByRegisterId(registerId)
+    }
+
+
     fun updateRegisterService(
         registerServiceInfo: RegisterServiceInformation,
         registerEntity: RegisterEntity,
@@ -684,14 +689,6 @@ class RegisterServiceService(
         exam: ExamEntity?,
         noFee: Boolean,
     ): RegisterServiceEntity {
-        //Xoa het register service di tao lai
-
-        registerServiceRepository.findAllByRegisterIdAndIsDeletedFalseAndIsActiveTrue(registerId = registerEntity.id!!)
-            .forEach {
-                it.isDeleted = true
-                registerServiceRepository.save(it)
-            }
-
         return createRegisterService(
             registerServiceInfo,
             registerEntity,
@@ -700,5 +697,14 @@ class RegisterServiceService(
             noFee
         )
     }
+
+    fun deleteAllRegisterServiceByRegisterId(registerId: UUID) {
+        registerServiceRepository.findAllByRegisterIdAndIsDeletedFalseAndIsActiveTrue(registerId = registerId)
+            .forEach {
+                it.isDeleted = true
+                registerServiceRepository.save(it)
+            }
+    }
+
 
 }

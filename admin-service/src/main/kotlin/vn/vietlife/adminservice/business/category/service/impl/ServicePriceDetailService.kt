@@ -94,12 +94,12 @@ class ServicePriceDetailService(
         }
     }
 
-    fun getPriceByServiceIdAndPriceTypeId(serviceId: UUID, priceTypeId: UUID): BigDecimal? {
+    fun getPriceByServiceIdAndPriceTypeId(serviceId: UUID, priceTypeId: UUID): ServicePriceDetail? {
         return repository.findFirstByServiceIdAndTypePriceIdAndSiteId(
             serviceId,
             priceTypeId,
             requestUtils.getSiteId()!!
-        )?.price
+        )
     }
 
     fun getServicePriceDetail(registerServiceId: UUID, serviceId: UUID): ServicePriceDetail? {

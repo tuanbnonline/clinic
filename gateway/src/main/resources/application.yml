@@ -27,4 +27,10 @@ springdoc:
         url: /schedule-service/v1/api-docs
       - name: paraclinical-service
         url: /paraclinical-service/v1/api-docs
+      - name: file-service
+        url: /file-service/v1/api-docs
+      - name: report-service
+        url: /report-service/v1/api-docs
+      - name: lis-service
+        url: /lis-service/v1/api-docs
     persistAuthorization: true

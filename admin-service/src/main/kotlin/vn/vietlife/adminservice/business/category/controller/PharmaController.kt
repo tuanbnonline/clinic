@@ -24,10 +24,10 @@ class PharmaController(
         return BaseResponse(pharmaService.searchSimple(searchModel, pageable))
     }
 
-    @GetMapping("/pharma-code")
-    fun getCodePharma(): BaseResponse {
-        return BaseResponse(pharmaService.generateCode())
-    }
+//    @GetMapping("/pharma-code")
+//    fun getCodePharma(): BaseResponse {
+//        return BaseResponse(pharmaService.generateCode())
+//    }
 
     @GetMapping("/{id}")
     fun getPharmaById(@PathVariable id: UUID): BaseResponse {

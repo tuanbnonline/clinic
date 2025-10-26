@@ -10,7 +10,7 @@ import vn.vietlife.adminservice.business.category.service.ACategoryService
 
 @Service
 class RoleService(
-    override val repository: RoleRepository, objectMapper: ObjectMapper
+    override val repository: RoleRepository, objectMapper: ObjectMapper,
 ) : ACategoryService<Role>(
     repository,
     objectMapper

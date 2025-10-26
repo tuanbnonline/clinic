@@ -7,16 +7,14 @@ import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.InitBinder
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
-import vn.vietlife.sercurity.Permission
-import vn.vietlife.sercurity.DataSource
 import vn.vietlife.outpatientservice.business.lis.LAB_RESOURCE
 import vn.vietlife.outpatientservice.business.lis.screen.dto.CompleteServiceSearch
 import vn.vietlife.outpatientservice.business.lis.screen.dto.OtherTestResultSearch
 import vn.vietlife.outpatientservice.business.lis.screen.dto.TestResultHistorySearch
 import vn.vietlife.outpatientservice.constant.ENDPOINT_PREFIX
-import vn.vietlife.sercurity.Action
 import vn.vietlife.utils.payload.BaseResponse
-@Permission(Action.VIEW)
+
+//@Permission(Action.VIEW)
 @RestController
 @RequestMapping("${ENDPOINT_PREFIX}${LAB_RESOURCE}")
 class LisTestResultController(

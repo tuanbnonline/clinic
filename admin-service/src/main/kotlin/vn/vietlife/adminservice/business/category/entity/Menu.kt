@@ -12,7 +12,8 @@ data class Menu(
     val menuGroupId: UUID? = null,
     var treePath: String? = null,
     val parentId: UUID? = null,
-    val permissionId: UUID? = null,
+//    val permissionId: UUID? = null,
+    val resourceId: UUID? = null,
     val component: String? = null,
     val showSidebar: Boolean? = false,
 ) : ACategory()
