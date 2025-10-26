@@ -106,11 +106,4 @@ class HBUServiceTestResultController(
     ): BaseResponse {
         return BaseResponse(hbuServiceTestResultService.updateTestStatusServiceParameter(resultHeaderId, param))
     }
-
-
-    //PHIEU IN MIEN DICH, NUOC TIEU, HUYET HOC, SINH HOA
-    @GetMapping("/{resultHeaderId}/print")
-    fun findTestResultByResultHeaderId(@PathVariable resultHeaderId: UUID): Any {
-        return BaseResponse(hbuServiceTestResultService.findTestResultByResultHeaderId(resultHeaderId))
-    }
 }

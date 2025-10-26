@@ -291,13 +291,4 @@ class HBUServiceTestResultService(
     fun cancelResult(resultHeaderId: UUID) {
         serviceResultHeaderService.findById(resultHeaderId).status = ClsServiceResultHeaderStatus.CANCEL
     }
-
-    fun findTestResultByResultHeaderId(resultHeaderId: UUID): HBUPrintTestResultResponse {
-        val printResultHeader = serviceResultHeaderService.findPrintResultHeaderByResultHeaderId(resultHeaderId)
-        val dto = modelMapper.map(printResultHeader, HBUPrintTestResultResponse::class.java)
-        val specimen = specimenService.findByRegisterOrderId(printResultHeader.registerOrderId!!)
-        modelMapper.map(specimen, dto)
-        dto.serviceParameters = findAllTestServiceParameterByResultHeaderId(resultHeaderId)
-        return dto
-    }
 }

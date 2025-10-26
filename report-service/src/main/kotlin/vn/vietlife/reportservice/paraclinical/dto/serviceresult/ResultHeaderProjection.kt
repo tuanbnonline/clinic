@@ -1,10 +1,11 @@
-package vn.vietlife.outpatientservice.business.cls
+package vn.vietlife.reportservice.paraclinical.dto.serviceresult
 
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.UUID
 
-interface PrintResultHeaderProjection {
+
+interface ResultHeaderProjection {
     val resultHeaderId: UUID?
     val resultHeaderCode: String?
     val registerOrderId: UUID?
@@ -28,4 +29,3 @@ interface PrintResultHeaderProjection {
     val gender: String?
     val preliminaryDiagnosis: String?//chuan doan
 }
-
