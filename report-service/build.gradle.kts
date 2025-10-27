@@ -79,9 +79,9 @@ jooq {
 
         jdbc {
             driver = "org.postgresql.Driver"
-            url = "jdbc:postgresql://172.16.0.253:6543/vld_smart_his"
+            url = "jdbc:postgresql://172.16.0.89:5678/vld_smart_his"
             user = "postgres"
-            password = "123456a@"
+            password = "vld_psql_admin"
         }
 
         generator {
@@ -117,9 +117,9 @@ jooq {
 
                 jdbc {
                     driver = "org.postgresql.Driver"
-                    url = "jdbc:postgresql://172.16.0.253:6543/vld_smart_his"
+                    url = "jdbc:postgresql://172.16.0.89:5678/vld_smart_his"
                     user = "postgres"
-                    password = "123456a@"
+                    password = "vld_psql_admin"
                 }
 
                 generator {
