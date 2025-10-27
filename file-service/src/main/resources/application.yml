@@ -24,3 +24,11 @@ minio:
   accessKey: minioadmin
   secretKey: minioadmin
   bucket: my-bucket
+
+springdoc:
+  api-docs:
+    enabled: true
+    path: /v1/api-docs
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html

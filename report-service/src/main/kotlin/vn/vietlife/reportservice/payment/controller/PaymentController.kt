@@ -60,6 +60,36 @@ class PaymentController(
             .body(pdfBytes)
     }
 
+    @PostMapping("fee-cash-other/{feeCashOtherId}")
+    fun printFeeCashOther(@PathVariable feeCashOtherId: UUID): ResponseEntity<ByteArray> {
+        val pdfBytes = paymentService.printFeeCashOther(feeCashOtherId)
+
+        return ResponseEntity.ok()
+            .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=cash_other.pdf")
+            .contentType(MediaType.APPLICATION_PDF)
+            .body(pdfBytes)
+    }
+
+    @PostMapping("fee-expense/{feeExpenseId}")
+    fun printFeeExpense(@PathVariable feeExpenseId: UUID): ResponseEntity<ByteArray> {
+        val pdfBytes = paymentService.printFeeExpense(feeExpenseId)
+
+        return ResponseEntity.ok()
+            .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=expense.pdf")
+            .contentType(MediaType.APPLICATION_PDF)
+            .body(pdfBytes)
+    }
+
+    @PostMapping("fee-statements/{registerId}")
+    fun printFeeStatements(@PathVariable registerId: UUID): ResponseEntity<ByteArray> {
+        val pdfBytes = paymentService.printFeeStatement(registerId)
+
+        return ResponseEntity.ok()
+            .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=fee_statement.pdf")
+            .contentType(MediaType.APPLICATION_PDF)
+            .body(pdfBytes)
+    }
+
     @GetMapping("bc01-tong-hop-thu-chi/{siteId}")
     fun exportBC01TongHopThuChi(
         @PathVariable siteId: UUID?,

@@ -1,15 +1,18 @@
 package vn.vietlife.outpatientservice.business.lis.pathology
 
-import org.springframework.web.bind.annotation.*
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PutMapping
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RequestPart
+import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.outpatientservice.business.lis.LAB_RESOURCE
 import vn.vietlife.outpatientservice.constant.ENDPOINT_PREFIX
-import vn.vietlife.sercurity.Action
-import vn.vietlife.sercurity.Permission
 import vn.vietlife.utils.payload.BaseResponse
 import java.util.*
 
-@Permission(Action.VIEW, Action.EDIT)
+//@Permission(Action.VIEW, Action.EDIT)
 @RestController
 @RequestMapping("${ENDPOINT_PREFIX}${LAB_RESOURCE}/pathology")
 class PathologyServiceTestResultController(//XN Giai Phau Benh

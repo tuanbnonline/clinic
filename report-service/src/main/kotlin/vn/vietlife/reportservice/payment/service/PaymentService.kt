@@ -124,17 +124,17 @@ class PaymentService(
         val feeDate = feeItem.feeDate?.format(dateFormatter) ?: ""
 
         val params = hashMapOf<String, Any>(
-            "siteName" to feeItem.siteName.toString(),
-            "siteAddress" to feeItem.siteAddress.toString(),
-            "sitePhone" to feeItem.sitePhone.toString(),
-            "siteEmail" to feeItem.siteEmail.toString(),
-            "feeNumber" to feeItem.feeNumber.toString(),
-            "customerCode" to feeItem.customerCode.toString(),
-            "registerCode" to feeItem.registerCode.toString(),
-            "customerName" to feeItem.customerName.toString(),
-            "gender" to feeItem.gender.toString(),
-            "age" to feeItem.age.toString(),
-            "fullAddress" to feeItem.fullAddress.toString(),
+            "siteName" to (feeItem.siteName ?:""),
+            "siteAddress" to (feeItem.siteAddress ?:""),
+            "sitePhone" to (feeItem.sitePhone ?:""),
+            "siteEmail" to (feeItem.siteEmail ?:""),
+            "feeNumber" to (feeItem.feeNumber ?:""),
+            "customerCode" to (feeItem.customerCode ?:""),
+            "registerCode" to (feeItem.registerCode ?:""),
+            "customerName" to (feeItem.customerName ?:""),
+            "gender" to (feeItem.gender ?:""),
+            "age" to (feeItem.age ?:""),
+            "fullAddress" to (feeItem.fullAddress ?:""),
             "feePaymentTotal" to formatCurrency(feeItem.feePaymentTotal),
             "feePayment" to formatCurrency(feeItem.feePayment),
             "patientPay" to formatCurrency(feeItem.patientPay),
@@ -194,6 +194,108 @@ class PaymentService(
         )
 
         val dataSource = JRBeanCollectionDataSource(null)
+
+        val jasperPrint = JasperFillManager.fillReport(
+            jasperReport,
+            params,
+            dataSource
+        )
+
+        return JasperExportManager.exportReportToPdf(jasperPrint)
+    }
+
+    fun printFeeCashOther(feeCashOtherId: UUID): ByteArray {
+        val item = paymentRepository.getDataPrintFeeCashOther(feeCashOtherId)
+        val reportStream = this::class.java.getResourceAsStream("/jasper-templates/payment/cash_other.jrxml")
+            ?: throw RuntimeException("Không tìm thấy file cash_other.jrxml")
+        val jasperReport = JasperCompileManager.compileReport(reportStream)
+
+        val params = hashMapOf<String, Any>(
+            "siteName" to item.siteName.toString(),
+            "siteAddress" to item.siteAddress.toString(),
+            "sitePhone" to item.sitePhone.toString(),
+            "siteEmail" to item.siteEmail.toString(),
+            "date" to item.date.toString(),
+            "payerName" to item.payerName.toString(),
+            "code" to item.code.toString(),
+            "fullAddress" to item.fullAddress.toString(),
+            "reason" to item.reason.toString(),
+            "total" to formatCurrency(item.total),
+            "totalDoc" to numberToVietnameseCurrency(item.total),
+        )
+
+        val dataSource = JRBeanCollectionDataSource(null)
+
+        val jasperPrint = JasperFillManager.fillReport(
+            jasperReport,
+            params,
+            dataSource
+        )
+
+        return JasperExportManager.exportReportToPdf(jasperPrint)
+    }
+
+    fun printFeeExpense(feeExpenseId: UUID): ByteArray {
+        val item = paymentRepository.getDataPrintFeeExpense(feeExpenseId)
+        val reportStream = this::class.java.getResourceAsStream("/jasper-templates/payment/expense.jrxml")
+            ?: throw RuntimeException("Không tìm thấy file expense.jrxml")
+        val jasperReport = JasperCompileManager.compileReport(reportStream)
+
+        val params = hashMapOf<String, Any>(
+            "siteName" to item.siteName.toString(),
+            "siteAddress" to item.siteAddress.toString(),
+            "sitePhone" to item.sitePhone.toString(),
+            "siteEmail" to item.siteEmail.toString(),
+            "date" to item.date.toString(),
+            "receivedName" to item.receivedName.toString(),
+            "code" to item.code.toString(),
+            "fullAddress" to item.fullAddress.toString(),
+            "reason" to item.reason.toString(),
+            "total" to formatCurrency(item.total),
+            "totalDoc" to numberToVietnameseCurrency(item.total),
+        )
+
+        val dataSource = JRBeanCollectionDataSource(null)
+
+        val jasperPrint = JasperFillManager.fillReport(
+            jasperReport,
+            params,
+            dataSource
+        )
+
+        return JasperExportManager.exportReportToPdf(jasperPrint)
+    }
+
+    fun printFeeStatement(registerId: UUID): ByteArray {
+        val item = paymentRepository.getDataGeneralRegister(registerId)
+        val reportStream = this::class.java.getResourceAsStream("/jasper-templates/payment/fee_statement.jrxml")
+            ?: throw RuntimeException("Không tìm thấy file fee_statement.jrxml")
+        val jasperReport = JasperCompileManager.compileReport(reportStream)
+
+        val params = hashMapOf<String, Any>(
+            "siteName" to (item.siteName ?: ""),
+            "siteAddress" to (item.siteAddress ?: ""),
+            "sitePhone" to (item.sitePhone ?: ""),
+            "siteEmail" to (item.siteEmail ?: ""),
+            "customerCode" to (item.customerCode ?: ""),
+            "registerCode" to (item.registerCode ?: ""),
+            "customerName" to (item.customerName ?: ""),
+            "dateOfBirth" to (item.dateOfBirth ?: ""),
+            "age" to (item.age ?: ""),
+            "gender" to (item.gender ?: ""),
+            "phoneNumber" to (item.phoneNumber ?: ""),
+            "fullAddress" to (item.fullAddress ?: ""),
+            "registerDate" to (item.registerDate ?: ""),
+            "definitiveDiagnosis" to (item.definitiveDiagnosis ?: ""),
+            "treatmentConclusion" to (item.treatmentConclusion ?: ""),
+            "feePaymentTotal" to formatCurrency(item.feePaymentTotal),
+            "feeDiscount" to formatCurrency(item.feeDiscount),
+            "feePayment" to formatCurrency(item.feePayment),
+            "feePaymentDoc" to numberToVietnameseCurrency(item.feePayment),
+        )
+
+        val feeDetails = paymentRepository.getFeeDetailsByRegisterId(registerId)
+        val dataSource = JRBeanCollectionDataSource(feeDetails)
 
         val jasperPrint = JasperFillManager.fillReport(
             jasperReport,

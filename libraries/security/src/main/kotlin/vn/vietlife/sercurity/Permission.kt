@@ -1,11 +1,11 @@
 package vn.vietlife.sercurity
 
 enum class Action {
-    VIEW, ADD, EDIT, DELETE
+    VIEW, ADD, EDIT, DELETE, CONFIG
 }
 
 enum class DataSource {
-    CACHE, DB
+    CACHE, DATABASE
 }
 
 

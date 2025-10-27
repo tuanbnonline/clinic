@@ -1,14 +1,13 @@
 package vn.vietlife.adminservice.business.auth.entity
 
-import jakarta.persistence.*
-import java.util.*
+import jakarta.persistence.EmbeddedId
+import jakarta.persistence.Entity
+import jakarta.persistence.Table
+import vn.vietlife.adminservice.business.auth.entity.id.RolePermissionId
 
 @Entity
 @Table(name = "sys_role_permission")
 data class RolePermission(
-    @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    var id: UUID? = null,
-    var roleId: UUID? = null,
-    var permissionId: UUID? = null,
+    @EmbeddedId
+    var id: RolePermissionId
 )

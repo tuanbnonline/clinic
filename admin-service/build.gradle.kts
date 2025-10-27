@@ -21,6 +21,7 @@ extra["springCloudVersion"] = "2024.0.1"
 dependencies {
     implementation(project(":libraries:utils"))
     implementation(project(":libraries:core"))
+    implementation(project(":libraries:security"))
     implementation(project(":libraries:excel-util"))
 
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")

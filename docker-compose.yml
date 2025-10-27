@@ -222,6 +222,7 @@ services:
     ports:
       - "8542:8542"
     environment:
+      - eureka.client.serviceUrl.defaultZone=http://eureka-server:8761/eureka/
       - DATABASE_URL=${DATABASE_URL}
       - DATABASE_USERNAME=${DATABASE_USERNAME}
       - DATABASE_PASSWORD=${DATABASE_PASSWORD}

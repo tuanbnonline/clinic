@@ -17,9 +17,9 @@ class SwaggerConfig {
     @Bean
     fun openAPI(): OpenAPI = OpenAPI().info(
         Info()
-            .title("Payment API")
+            .title("Paraclinical API")
             .version("1.0")
-            .description("API Payment Aggregation")
+            .description("API Paraclinical Aggregation")
     )
         .addSecurityItem(SecurityRequirement().addList("bearerAuth"))
         .components(

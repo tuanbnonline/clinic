@@ -2,7 +2,7 @@ package vn.vietlife.adminservice.business.category.service.impl
 
 import com.fasterxml.jackson.databind.ObjectMapper
 import org.springframework.stereotype.Service
-import vn.vietlife.adminservice.business.auth.repository.UserMenuPermissionRepository
+import vn.vietlife.adminservice.business.auth.service.UserRoleMenuActionService
 import vn.vietlife.adminservice.business.category.dto.response.MenuDTO
 import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.entity.Menu
@@ -16,8 +16,8 @@ import java.util.*
 @Service
 class MenuService(
     override val repository: MenuRepository,
-    private val userMenuPermissionRepository: UserMenuPermissionRepository,
     private val userService: UserService,
+    private val userRoleMenuActionService: UserRoleMenuActionService,
     objectMapper: ObjectMapper
 ) : ACategoryService<Menu>(
     repository,
@@ -43,7 +43,9 @@ class MenuService(
             entity.treePath = entity.path
         }
 
-        return repository.save(entity)
+        val saved = repository.save(entity)
+        userRoleMenuActionService.syncUserRoleMenuActions()
+        return saved
     }
 
     override fun update(id: UUID, entity: Menu): Menu {
@@ -56,8 +58,9 @@ class MenuService(
         } else {
             entity.treePath = entity.path
         }
-
-        return repository.save(entity.apply { this.id = id })
+        val saved = repository.save(entity.apply { this.id = id })
+        userRoleMenuActionService.syncUserRoleMenuActions()
+        return saved
     }
 
     fun getAllActive() = repository.findAllActive()
@@ -65,9 +68,9 @@ class MenuService(
     fun getUserMenus(siteId: UUID, userId: UUID): List<MenuDTO> {
         val user = userService.getById(userId)
         if (user.userType == UserType.SYSTEM_ADMIN) {
-            return userMenuPermissionRepository.findAdminMenus()
+            return repository.findUserMenus(null)
         }
 
-        return userMenuPermissionRepository.findBySiteIdAndUserId(siteId, userId)
+        return repository.findUserMenus(userId)
     }
 }
