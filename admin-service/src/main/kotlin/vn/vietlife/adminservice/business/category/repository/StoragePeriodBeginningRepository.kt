@@ -23,7 +23,7 @@ interface StoragePeriodBeginningRepository : JpaRepository<StoragePeriodBeginnin
                 sp.unit_storage_id as unitId,
                 sc.name as unitName,
                 ssq.batch_number as batchNumber,
-                ssq.doc_ref as docRef,
+                ssq.doc_ref as docRef, 
                 ssq.expire_date as expireDate,
                 psd.date as docDate,
                 psd.code as pharmaStockDocumentCode,
