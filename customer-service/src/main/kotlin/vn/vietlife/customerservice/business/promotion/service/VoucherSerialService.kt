@@ -5,13 +5,13 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import vn.vietlife.core.constant.customer.VoucherSerialStatus
 import vn.vietlife.customerservice.business.promotion.dto.request.SearchVoucherSerialRequest
 import vn.vietlife.customerservice.business.promotion.dto.request.feign.VoucherSerialFeignRequest
 import vn.vietlife.customerservice.business.promotion.dto.response.VoucherSerialProjection
 import vn.vietlife.customerservice.business.promotion.entity.Voucher
 import vn.vietlife.customerservice.business.promotion.entity.VoucherPublish
 import vn.vietlife.customerservice.business.promotion.entity.VoucherSerial
-import vn.vietlife.customerservice.business.promotion.entity.VoucherSerialStatus
 import vn.vietlife.customerservice.business.promotion.repository.VoucherSerialRepository
 import vn.vietlife.utils.string.generateRandomString
 import java.time.LocalDate

@@ -87,5 +87,13 @@ IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = ''register_status'') THEN
     END IF;
 END' LANGUAGE plpgsql;
 
+DO
+'BEGIN
+IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = ''register_order_type'') THEN
+    CREATE TYPE hms.register_order_type AS ENUM (''BY_REGISTER'',
+        ''BY_PATIENT'');
+    END IF;
+END' LANGUAGE plpgsql;
+
 
 

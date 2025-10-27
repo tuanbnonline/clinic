@@ -5,6 +5,7 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import vn.vietlife.core.constant.customer.MembershipSerialStatus
 import vn.vietlife.customerservice.business.promotion.dto.projection.MembershipSerialProjection
 import vn.vietlife.customerservice.business.promotion.dto.request.AssignCustomerSerialRequest
 import vn.vietlife.customerservice.business.promotion.dto.request.MembershipCardSerialRequest
@@ -12,7 +13,6 @@ import vn.vietlife.customerservice.business.promotion.dto.request.SearchCardSeri
 import vn.vietlife.customerservice.business.promotion.entity.MembershipCard
 import vn.vietlife.customerservice.business.promotion.entity.MembershipPublish
 import vn.vietlife.customerservice.business.promotion.entity.MembershipSerial
-import vn.vietlife.customerservice.business.promotion.entity.MembershipSerialStatus
 import vn.vietlife.customerservice.business.promotion.exception.MembershipCardNotFoundException
 import vn.vietlife.customerservice.business.promotion.exception.MembershipSerialNotFoundException
 import vn.vietlife.customerservice.business.promotion.repository.MembershipCardRepository

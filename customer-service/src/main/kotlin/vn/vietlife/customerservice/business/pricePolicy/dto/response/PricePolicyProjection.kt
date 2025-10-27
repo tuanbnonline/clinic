@@ -1,5 +1,6 @@
 package vn.vietlife.customerservice.business.pricePolicy.dto.response
 
+import vn.vietlife.core.constant.Scope
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.util.*
@@ -17,7 +18,7 @@ interface PricePolicyProjection {
     fun getRegisterTypeName(): String?
     fun getPriceTypeId(): UUID?
     fun getPriceTypeName(): String?
-    fun getScope(): Short?
+    fun getScope(): Scope?
     fun getMaxLimitOutpatient(): BigDecimal?
     fun getMaxLimitInpatient(): BigDecimal?
     fun getDescription(): String?

@@ -1,7 +1,9 @@
 package vn.vietlife.adminservice.business.category.entity
 
 import jakarta.persistence.*
-import vn.vietlife.adminservice.constant.PeriodType
+import org.hibernate.annotations.Type
+import vn.vietlife.core.config.enum.PeriodTypeEnumType
+import vn.vietlife.core.constant.admin.PeriodType
 import vn.vietlife.utils.audit.BaseEntity
 import vn.vietlife.utils.exception.ErrorCode
 import java.time.LocalDate
@@ -14,7 +16,8 @@ class StockPeriod(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     var id: UUID? = null,
-    @Enumerated(EnumType.STRING)
+    @Type(PeriodTypeEnumType::class)
+    @Column(columnDefinition = "system.period_type")
     var type: PeriodType? = null,
     var year: Long? = null,
     var quarter: Long? = null,

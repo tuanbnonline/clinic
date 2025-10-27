@@ -4,7 +4,9 @@ import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.Table
 import org.hibernate.annotations.Type
+import vn.vietlife.core.config.enum.ScopeEnumType
 import vn.vietlife.core.config.enum.WarehousePharmaEnumType
+import vn.vietlife.core.constant.Scope
 import vn.vietlife.core.constant.WarehouseType
 import java.util.*
 
@@ -19,6 +21,8 @@ class Storage(
     var isBuy: Boolean? = null,
     var areaId: UUID? = null,
     var departmentId: UUID? = null,
+    @Type(ScopeEnumType::class)
+    @Column(columnDefinition = "hms.scope")
     var scope: Scope? = null,
     var parentId: UUID? = null,
 ) : ACategory(), ICategoryCanDelete

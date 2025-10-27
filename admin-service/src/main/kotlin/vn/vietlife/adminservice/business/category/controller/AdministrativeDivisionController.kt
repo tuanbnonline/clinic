@@ -19,13 +19,9 @@ class AdministrativeDivisionController(
     @GetMapping("/search")
     fun search(
         searchModel: AdministrativeDivisionSearchModel,
-        pageable: Pageable
-    ): BaseResponse {
-        return BaseResponse(administrativeDivisionService.search(searchModel, pageable))
-    }
+        pageable: Pageable,
+    ) = BaseResponse(administrativeDivisionService.search(searchModel, pageable))
 
     @GetMapping("/{id}")
-    fun findById(@PathVariable id: UUID): BaseResponse {
-        return BaseResponse(administrativeDivisionService.findById(id))
-    }
+    fun findById(@PathVariable id: UUID) = BaseResponse(administrativeDivisionService.findById(id))
 }

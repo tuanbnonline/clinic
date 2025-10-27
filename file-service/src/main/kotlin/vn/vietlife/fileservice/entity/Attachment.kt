@@ -1,8 +1,11 @@
 package vn.vietlife.fileservice.entity
 
 import jakarta.persistence.*
-import vn.vietlife.core.constant.StorageType
+import org.hibernate.annotations.Type
+import vn.vietlife.core.config.enum.ObjectTypeEnumType
+import vn.vietlife.core.config.enum.StorageTypeEnumType
 import vn.vietlife.core.constant.file.ObjectType
+import vn.vietlife.core.constant.file.StorageType
 import vn.vietlife.minio.dto.ObjectFileDTO
 import vn.vietlife.utils.audit.BaseEntity
 import java.util.*
@@ -13,14 +16,16 @@ class Attachment(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     var id: UUID? = null,
-    @Enumerated(EnumType.STRING)
+    @Type(ObjectTypeEnumType::class)
+    @Column(columnDefinition = "hms.file_object_type")
     var objectType: ObjectType? = null,
     var objectId: UUID? = null,
     var fileName: String? = null,
     var fileTitle: String? = null,
     var fileExtension: String? = null,
     var fileSize: Long? = null,
-    @Enumerated(EnumType.STRING)
+    @Type(StorageTypeEnumType::class)
+    @Column(columnDefinition = "hms.file_storage_type")
     var storageType: StorageType = StorageType.LOCAL,
     var storagePath: String? = null,
     var storageUrl: String? = null,

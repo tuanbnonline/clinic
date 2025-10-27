@@ -16,5 +16,4 @@ data class RegisterSearchModel(
     var requestType: UUID? = null,
     var registerDateFromDate: LocalDate? = null,
     var registerDateToDate: LocalDate? = null,
-    var statusId: UUID? = null,
 )

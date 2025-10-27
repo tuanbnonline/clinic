@@ -1,7 +1,7 @@
 package vn.vietlife.outpatientservice.business.cls
 
 import org.springframework.stereotype.Service
-import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderStatus
+import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 import vn.vietlife.outpatientservice.business.cls.entity.ServiceResultHeader
 import vn.vietlife.outpatientservice.business.lis.hematology_biochemistry_urinalysis.ResultHeaderPatientDTO
 import vn.vietlife.outpatientservice.business.register.service.SeqGenerateTableService

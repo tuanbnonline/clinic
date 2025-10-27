@@ -6,8 +6,8 @@ import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 import org.springframework.web.multipart.MultipartFile
-import vn.vietlife.core.constant.StorageType
 import vn.vietlife.core.constant.file.ObjectType
+import vn.vietlife.core.constant.file.StorageType
 import vn.vietlife.fileservice.dto.FileUploadRequest
 import vn.vietlife.fileservice.dto.request.DeleteAttachmentRequest
 import vn.vietlife.fileservice.dto.request.SearchAttachmentRequest

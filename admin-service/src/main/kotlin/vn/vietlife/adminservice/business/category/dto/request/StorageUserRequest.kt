@@ -1,7 +1,7 @@
 package vn.vietlife.adminservice.business.category.dto.request
 
 import jakarta.validation.constraints.NotNull
-import vn.vietlife.adminservice.constant.StorageRole
+import vn.vietlife.core.constant.admin.StorageRole
 import java.util.*
 
 data class StorageUserRequest(

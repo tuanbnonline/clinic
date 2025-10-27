@@ -1,8 +1,8 @@
 package vn.vietlife.customerservice.business.promotion.dto.response
 
+import vn.vietlife.core.constant.customer.MembershipSerialStatus
 import vn.vietlife.customerservice.business.promotion.entity.MembershipCard
 import vn.vietlife.customerservice.business.promotion.entity.MembershipSerial
-import vn.vietlife.customerservice.business.promotion.entity.MembershipSerialStatus
 import java.io.Serializable
 import java.time.LocalDate
 import java.time.LocalDateTime

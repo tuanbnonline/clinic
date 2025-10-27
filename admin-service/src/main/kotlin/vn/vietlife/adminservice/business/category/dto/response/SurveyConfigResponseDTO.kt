@@ -2,6 +2,7 @@ package vn.vietlife.adminservice.business.category.dto.response
 
 import vn.vietlife.adminservice.business.category.entity.SurveyOption
 import vn.vietlife.adminservice.business.category.entity.SurveyQuestion
+import vn.vietlife.core.constant.admin.QuestionType
 import java.util.*
 
 data class SurveyConfigResponseDTO(
@@ -13,7 +14,7 @@ data class SurveyConfigResponseDTO(
 data class SurveyQuestionResponseDTO(
     var id: UUID? = null,
     var content: String? = null,
-    var questionType: SurveyQuestion.QuestionType,
+    var questionType: QuestionType,
     var required: Boolean? = false,
     var orderNum: Int? = null,
     var options: List<SurveyOptionResponseDTO>? = null,

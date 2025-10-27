@@ -1,6 +1,6 @@
 package vn.vietlife.adminservice.business.category.dto.request
 
-import vn.vietlife.adminservice.constant.PeriodType
+import vn.vietlife.core.constant.admin.PeriodType
 import java.time.LocalDate
 
 data class SearchStockPeriodRequestDTO(

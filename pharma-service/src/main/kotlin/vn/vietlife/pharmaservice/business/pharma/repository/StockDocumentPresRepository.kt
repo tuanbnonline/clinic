@@ -6,6 +6,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.core.constant.StockDocPurpose
+import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import vn.vietlife.pharmaservice.business.pharma.dto.request.PresPatientSearchRequestDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentPresDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.PresPatientSearchProjection
@@ -42,7 +43,7 @@ interface StockDocumentPresRepository : JpaRepository<StockDocumentPres, UUID> {
              left join hms.patient p on psd.customer_id = p.id
              join system.sys_category c
                   on c.id = psd.purpose_id and c.is_active = true and c.is_deleted = false and c.code = :#{#retailCode.code}
-        where psd.status = 1 and psd.is_received = true and psd.is_deleted = false and psd.is_active=true
+        where psd.status = cast(:#{#pharmaStockDocumentWaitingExport.name} as hms.stock_document_status) and psd.is_received = true and psd.is_deleted = false and psd.is_active=true
         and (coalesce(:#{#search.presCode},null) is null or lower(psd.code) like concat('%',lower(:#{#search.presCode}),'%'))
         and (coalesce(:#{#search.registerCode},null) is null)
         and (coalesce(:#{#search.patientName},null) is null or lower(p.full_name) like concat('%',lower(:#{#search.patientName}),'%'))
@@ -51,6 +52,7 @@ interface StockDocumentPresRepository : JpaRepository<StockDocumentPres, UUID> {
     fun searchPending(
         search: SearchStockDocumentPresDTO,
         pageable: Pageable,
+        pharmaStockDocumentWaitingExport: StockDocumentStatus = StockDocumentStatus.WAITING_EXPORT,
     ): Page<StockDocumentPresProjection>
 
     @Query(
@@ -59,7 +61,7 @@ interface StockDocumentPresRepository : JpaRepository<StockDocumentPres, UUID> {
         from hms.exam_protocol_pres epp
          join hms.exam ex on epp.exam_id = ex.id
          left join hms.patient p on ex.patient_id = p.id
-        where epp.status = 1
+        where epp.status = cast(:#{#pharmaStockDocumentWaitingExport.name} as hms.stock_document_status)
         
         union all
         
@@ -68,13 +70,14 @@ interface StockDocumentPresRepository : JpaRepository<StockDocumentPres, UUID> {
         left join hms.patient p on psd.patient_id = p.id
         join system.sys_category c
               on c.id = psd.purpose_id and c.is_active = true and c.is_deleted = false and c.code = :#{#retailCode.code}
-        where psd.status = 1 
+        where psd.status = cast(:#{#pharmaStockDocumentWaitingExport.name} as hms.stock_document_status) 
     """, nativeQuery = true
     )
     fun searchByPatient(
         search: PresPatientSearchRequestDTO,
         pageable: Pageable,
         retailCode: StockDocPurpose = StockDocPurpose.XBLNT,
+        pharmaStockDocumentWaitingExport: StockDocumentStatus = StockDocumentStatus.WAITING_EXPORT,
     ): Page<PresPatientSearchProjection>
 
     @Query(
@@ -95,7 +98,7 @@ interface StockDocumentPresRepository : JpaRepository<StockDocumentPres, UUID> {
              left join hms.patient p on psd.customer_id = p.id
              join system.sys_category c
                   on c.id = psd.purpose_id and c.is_active = true and c.is_deleted = false and c.code = :#{#retailCode.code}
-        where psd.status = 2 and psd.is_deleted = false and psd.is_active=true
+        where psd.status = cast(:#{#pharmaStockDocumentExported.name} as hms.stock_document_status) and psd.is_deleted = false and psd.is_active=true
         and (coalesce(:#{#search.presCode},null) is null or lower(psd.code) like concat('%',lower(:#{#search.presCode}),'%'))
         and (coalesce(:#{#search.registerCode},null) is null)
         and (coalesce(:#{#search.patientName},null) is null or lower(p.full_name) like concat('%',lower(:#{#search.patientName}),'%'))
@@ -105,6 +108,8 @@ interface StockDocumentPresRepository : JpaRepository<StockDocumentPres, UUID> {
         search: SearchStockDocumentPresDTO,
         pageable: Pageable,
         retailCode: StockDocPurpose = StockDocPurpose.XBLNT,
+        pharmaStockDocumentExported: StockDocumentStatus = StockDocumentStatus.EXPORTED,
+
     ): Page<StockDocumentPresProjection>
 
 
@@ -126,7 +131,7 @@ interface StockDocumentPresRepository : JpaRepository<StockDocumentPres, UUID> {
              left join hms.patient p on psd.customer_id = p.id
              join system.sys_category c
                   on c.id = psd.purpose_id and c.is_active = true and c.is_deleted = false and c.code = :#{#retailCode.code}
-        where psd.status = 1 and psd.is_received = false and psd.is_deleted = false and psd.is_active=true
+        where psd.status = cast(:#{#pharmaStockDocumentWaitingExport.name} as hms.stock_document_status) and psd.is_received = false and psd.is_deleted = false and psd.is_active=true
         and (coalesce(:#{#search.presCode},null) is null or lower(psd.code) like concat('%',lower(:#{#search.presCode}),'%'))
         and (coalesce(:#{#search.registerCode},null) is null)
         and (coalesce(:#{#search.patientName},null) is null or lower(p.full_name) like concat('%',lower(:#{#search.patientName}),'%'))
@@ -136,6 +141,8 @@ interface StockDocumentPresRepository : JpaRepository<StockDocumentPres, UUID> {
         search: SearchStockDocumentPresDTO,
         pageable: Pageable,
         retailCode: StockDocPurpose = StockDocPurpose.XBLNT,
+        pharmaStockDocumentWaitingExport: StockDocumentStatus = StockDocumentStatus.WAITING_EXPORT,
+
     ): Page<StockDocumentPresProjection>
 
 

@@ -2,10 +2,12 @@ package vn.vietlife.core.config.enum
 
 import org.hibernate.engine.spi.SharedSessionContractImplementor
 import vn.vietlife.core.constant.*
-import vn.vietlife.core.constant.outpatient.PatientResource
-import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
-import vn.vietlife.core.constant.outpatient.RegisterStatus
-import vn.vietlife.core.constant.outpatient.RegisterTypePolicy
+import vn.vietlife.core.constant.admin.*
+import vn.vietlife.core.constant.customer.*
+import vn.vietlife.core.constant.file.ObjectType
+import vn.vietlife.core.constant.file.StorageType
+import vn.vietlife.core.constant.outpatient.*
+import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 import vn.vietlife.core.constant.paraclinical.SurgeryReportStatus
 import vn.vietlife.core.constant.pharma.*
 import vn.vietlife.core.constant.user.Platform
@@ -85,5 +87,93 @@ class SurgeryReportStatusEnumType :
 class ExamConclusionTreatmentPlanType :
     PostgreSQLEnumType<ExamConclusionTreatmentPlan>(ExamConclusionTreatmentPlan::class)
 
+//Outpatient
 class RegisterStatusEnumType :
     PostgreSQLEnumType<RegisterStatus>(RegisterStatus::class)
+
+class RegisterOrderTypeEnumType :
+    PostgreSQLEnumType<RegisterOrderType>(RegisterOrderType::class)
+
+class ExaminationDocTypeEnumType :
+    PostgreSQLEnumType<ExaminationDocType>(ExaminationDocType::class)
+
+class ExamIcdTypeEnumType :
+    PostgreSQLEnumType<ExamIcdType>(ExamIcdType::class)
+
+class ProtocolConfigTypeEnumType :
+    PostgreSQLEnumType<ProtocolConfigType>(ProtocolConfigType::class)
+
+class ExaminationStatusEnumType :
+    PostgreSQLEnumType<ExaminationStatus>(ExaminationStatus::class)
+
+//Pharma
+class StockForecastStatusEnumType :
+    PostgreSQLEnumType<StockForecastStatus>(StockForecastStatus::class)
+
+class StockDocumentDetailStatusEnumType :
+    PostgreSQLEnumType<StockDocumentDetailStatus>(StockDocumentDetailStatus::class)
+
+class PharmaTemplateTypeEnumType :
+    PostgreSQLEnumType<PharmaTemplateType>(PharmaTemplateType::class)
+
+class StockDocumentTypeEnumType :
+    PostgreSQLEnumType<StockDocumentType>(StockDocumentType::class)
+
+//Common
+class ScopeEnumType :
+    PostgreSQLEnumType<Scope>(Scope::class)
+
+//File
+class ObjectTypeEnumType :
+    PostgreSQLEnumType<ObjectType>(ObjectType::class)
+
+class StorageTypeEnumType :
+    PostgreSQLEnumType<StorageType>(StorageType::class)
+//Admin
+
+class AdministrativeDivisionTypeEnumType :
+    PostgreSQLEnumType<AdministrativeDivisionType>(AdministrativeDivisionType::class)
+
+class QuestionTypeEnumType :
+    PostgreSQLEnumType<QuestionType>(QuestionType::class)
+
+class StorageRoleEnumType :
+    PostgreSQLEnumType<StorageRole>(StorageRole::class)
+
+class PeriodTypeEnumType :
+    PostgreSQLEnumType<PeriodType>(PeriodType::class)
+
+class MapTypeFeeCancelReturnEnumType :
+    PostgreSQLEnumType<MapTypeFeeCancelReturn>(MapTypeFeeCancelReturn::class)
+
+class EmployeePartnerSaleStatusEnumType :
+    PostgreSQLEnumType<EmployeePartnerSaleStatus>(EmployeePartnerSaleStatus::class)
+
+class MedicineInteractionTypeEnumType :
+    PostgreSQLEnumType<MedicineInteractionType>(MedicineInteractionType::class)
+
+class MedicineInteractionIndexEnumType :
+    PostgreSQLEnumType<MedicineInteractionIndex>(MedicineInteractionIndex::class)
+
+//Customer
+class AppointmentStatusEnumType :
+    PostgreSQLEnumType<AppointmentStatus>(AppointmentStatus::class)
+
+class MembershipCardStatusEnumType :
+    PostgreSQLEnumType<MembershipCardStatus>(MembershipCardStatus::class)
+
+class MembershipSerialStatusEnumType :
+    PostgreSQLEnumType<MembershipSerialStatus>(MembershipSerialStatus::class)
+
+class VoucherStatusEnumType :
+    PostgreSQLEnumType<VoucherStatus>(VoucherStatus::class)
+
+class VoucherSerialStatusEnumType :
+    PostgreSQLEnumType<VoucherSerialStatus>(VoucherSerialStatus::class)
+
+class CustomerPaymentStatusEnumType :
+    PostgreSQLEnumType<CustomerPaymentStatus>(CustomerPaymentStatus::class)
+
+//Paraclinical
+class ClsServiceResultHeaderStatusEnumType :
+    PostgreSQLEnumType<ClsServiceResultHeaderStatus>(ClsServiceResultHeaderStatus::class)

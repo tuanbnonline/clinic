@@ -3,7 +3,7 @@ package vn.vietlife.adminservice.business.category.dto.response
 import vn.vietlife.adminservice.business.category.entity.SurveyAnswer
 import vn.vietlife.adminservice.business.category.entity.SurveyOption
 import vn.vietlife.adminservice.business.category.entity.SurveyQuestion
-import vn.vietlife.adminservice.business.category.entity.SurveyQuestion.QuestionType
+import vn.vietlife.core.constant.admin.QuestionType
 import vn.vietlife.utils.feign.dto.response.PatientFeignResponse
 import java.util.*
 

@@ -7,7 +7,9 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
 import vn.vietlife.core.constant.FixedCategoryCode
-import vn.vietlife.outpatientservice.business.examination.constants.ExamIcdType
+import vn.vietlife.core.constant.outpatient.ExamIcdType
+import vn.vietlife.core.constant.outpatient.ExaminationDocType
+import vn.vietlife.core.constant.outpatient.ExaminationStatus
 import vn.vietlife.outpatientservice.business.examination.dto.request.ExaminationSearch
 import vn.vietlife.outpatientservice.business.examination.dto.request.NursingCareSearch
 import vn.vietlife.outpatientservice.business.examination.dto.response.projection.NursingCareProjection
@@ -17,8 +19,6 @@ import vn.vietlife.outpatientservice.business.examination.exception.ExamExceptio
 import vn.vietlife.outpatientservice.business.examination.exception.ExamNotFoundException
 import vn.vietlife.outpatientservice.business.examination.repository.ExamProtocolRepository
 import vn.vietlife.outpatientservice.business.examination.repository.ExamRepository
-import vn.vietlife.outpatientservice.business.register.constants.ExaminationDocType
-import vn.vietlife.outpatientservice.business.register.constants.ExaminationStatus
 import vn.vietlife.outpatientservice.business.register.constants.FeeStatus
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterServiceInformation

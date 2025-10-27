@@ -2,6 +2,7 @@ package vn.vietlife.pharmaservice.business.pharma.dto.response.projection
 
 import com.fasterxml.jackson.annotation.JsonInclude
 import vn.vietlife.core.constant.pharma.StockDocumentStatus
+import vn.vietlife.core.constant.pharma.StockDocumentType
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -13,7 +14,7 @@ interface StockDocumentProjection {
     fun getCode(): String?
     fun getNum(): String?
     fun getDate(): LocalDate?
-    fun getType(): Short?
+    fun getType(): StockDocumentType?
     fun getPurposeId(): UUID?
     fun getPurposeName(): String?
     fun getPharmaTypeId(): UUID?

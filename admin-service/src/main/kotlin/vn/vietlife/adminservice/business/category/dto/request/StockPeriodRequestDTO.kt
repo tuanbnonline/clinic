@@ -1,9 +1,9 @@
 package vn.vietlife.adminservice.business.category.dto.request
 
 
-import vn.vietlife.adminservice.constant.PeriodType
+import vn.vietlife.core.constant.admin.PeriodType
 import java.time.LocalDate
-import java.util.UUID
+import java.util.*
 
 data class StockPeriodRequestDTO(
     var id: UUID? = null,

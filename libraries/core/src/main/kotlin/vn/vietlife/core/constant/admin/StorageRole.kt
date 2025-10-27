@@ -1,4 +1,4 @@
-package vn.vietlife.adminservice.constant
+package vn.vietlife.core.constant.admin
 
 enum class StorageRole {
     MANAGER,

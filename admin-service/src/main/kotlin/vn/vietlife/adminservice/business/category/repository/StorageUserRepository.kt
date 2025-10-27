@@ -7,7 +7,7 @@ import org.springframework.data.jpa.repository.Query
 import vn.vietlife.adminservice.business.category.dto.request.SearchStorageUserRequest
 import vn.vietlife.adminservice.business.category.dto.response.StorageUserProjection
 import vn.vietlife.adminservice.business.category.entity.StorageUser
-import vn.vietlife.adminservice.constant.StorageRole
+import vn.vietlife.core.constant.admin.StorageRole
 import vn.vietlife.core.constant.user.UserStatus
 import java.util.*
 

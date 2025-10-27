@@ -4,10 +4,10 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
+import vn.vietlife.core.constant.customer.AppointmentStatus
 import vn.vietlife.customerservice.business.appointment.dto.request.SearchAppointmentRequestDTO
 import vn.vietlife.customerservice.business.appointment.dto.response.projection.AppointmentProjection
 import vn.vietlife.customerservice.business.appointment.entity.Appointment
-import vn.vietlife.customerservice.business.appointment.entity.AppointmentStatus
 import java.util.*
 
 interface AppointmentRepository : JpaRepository<Appointment, UUID> {
@@ -140,13 +140,13 @@ interface AppointmentRepository : JpaRepository<Appointment, UUID> {
              left join detailAgg da on apm.id = da.appointment_id 
         where apm.is_deleted = false
         and apm.customer_id = :customerId
-        and apm.status  != :apmStatusCreating
+        and apm.status  != cast(:#{#apmStatusCreating.name} as hms.appointment_status)
     """, countQuery = """
         select count(1)
         from hms.appointments apm
         where apm.is_deleted = false
         and apm.customer_id = :customerId
-        and apm.status != :apmStatusCreating
+        and apm.status != cast(:#{#apmStatusCreating.name} as hms.appointment_status)
         """,
         nativeQuery = true
     )

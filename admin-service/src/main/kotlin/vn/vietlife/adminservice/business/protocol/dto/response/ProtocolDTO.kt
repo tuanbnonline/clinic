@@ -1,8 +1,8 @@
 package vn.vietlife.adminservice.business.protocol.dto.response
 
 import vn.vietlife.adminservice.business.category.entity.Category
-import vn.vietlife.adminservice.business.category.entity.Scope
 import vn.vietlife.adminservice.business.protocol.entity.Protocol
+import vn.vietlife.core.constant.Scope
 import java.io.Serializable
 import java.util.*
 

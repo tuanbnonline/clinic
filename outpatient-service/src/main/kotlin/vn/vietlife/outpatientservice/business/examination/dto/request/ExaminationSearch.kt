@@ -1,6 +1,6 @@
 package vn.vietlife.outpatientservice.business.examination.dto.request
 
-import vn.vietlife.outpatientservice.business.register.constants.ExaminationStatus
+import vn.vietlife.core.constant.outpatient.ExaminationStatus
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.*

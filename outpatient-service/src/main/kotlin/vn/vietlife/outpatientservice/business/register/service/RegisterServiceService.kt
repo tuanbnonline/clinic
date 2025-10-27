@@ -12,6 +12,7 @@ import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.config.I18n
+import vn.vietlife.core.constant.outpatient.RegisterOrderType
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.outpatientservice.business.event.ClsServicePaymentCompletedEvent
 import vn.vietlife.outpatientservice.business.event.RegisterServiceExecutedEvent
@@ -507,7 +508,7 @@ class RegisterServiceService(
                 registerOrderNumber = registerOrder.registerOrderNumber
                 serviceTypeId = registerOrder.serviceTypeId
                 deptService = registerOrder.deptService
-                orderType = RegisterServiceEntity.OrderType.BY_REGISTER
+                orderType = RegisterOrderType.BY_REGISTER
 
                 userOrder = requestUtils.getEmployeeId()
                 deptOrder = requestUtils.getDepartmentId()
@@ -638,7 +639,7 @@ class RegisterServiceService(
             examId = exam?.id,
             registerOrderNumber = registerOrder.registerOrderNumber,
             registerOrderId = registerOrder.id,
-            orderType = RegisterServiceEntity.OrderType.BY_REGISTER,
+            orderType = RegisterOrderType.BY_REGISTER,
             serviceTypeId = registerOrder.serviceTypeId,
             serviceGroupId = registerOrder.serviceGroupId,
             serviceId = registerServiceInfo.serviceId,

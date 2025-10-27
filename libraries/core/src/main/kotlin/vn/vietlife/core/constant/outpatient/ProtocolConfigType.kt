@@ -1,4 +1,4 @@
-package vn.vietlife.outpatientservice.business.examination.constants
+package vn.vietlife.core.constant.outpatient
 
 enum class ProtocolConfigType {
     TEXT,
