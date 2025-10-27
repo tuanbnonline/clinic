@@ -44,8 +44,18 @@ interface MenuRepository : ICategoryHasCodeRepository<Menu> {
             LEFT JOIN MenuGroup mg ON m.menuGroupId = mg.id AND mg.isDeleted = false AND mg.isActive = true 
             LEFT JOIN Menu pm ON m.parentId = pm.id AND pm.isDeleted = false AND pm.isActive = true 
             JOIN Action a ON urma.actionId = a.id AND a.isDeleted = false AND a.isActive = true
-        WHERE (:userId IS NULL OR urma.userId = :userId) AND a.code = :viewActonCode
+        WHERE :userId IS NULL OR (urma.userId = :userId AND a.code = :viewActonCode)
     """
     )
     fun findUserMenus(userId: UUID?, viewActonCode: String = "VIEW"): List<MenuDTO>
+
+    @Query(
+        """
+        SELECT DISTINCT new vn.vietlife.adminservice.business.category.dto.response.MenuDTO(m, mg, pm, null) FROM Menu m
+            LEFT JOIN MenuGroup mg ON m.menuGroupId = mg.id AND mg.isDeleted = false AND mg.isActive = true 
+            LEFT JOIN Menu pm ON m.parentId = pm.id AND pm.isDeleted = false AND pm.isActive = true 
+        WHERE m.isDeleted = false AND m.isActive = true
+    """
+    )
+    fun findAdminMenus(): List<MenuDTO>
 }

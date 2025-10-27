@@ -68,7 +68,7 @@ class MenuService(
     fun getUserMenus(siteId: UUID, userId: UUID): List<MenuDTO> {
         val user = userService.getById(userId)
         if (user.userType == UserType.SYSTEM_ADMIN) {
-            return repository.findUserMenus(null)
+            return repository.findAdminMenus()
         }
 
         return repository.findUserMenus(userId)

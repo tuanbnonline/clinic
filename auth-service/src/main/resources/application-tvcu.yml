@@ -6,7 +6,7 @@ spring:
   datasource:
     url: jdbc:postgresql://localhost:6543/vld_smart_his
     username: postgres
-    password: 123456a@
+    password: vld_psql_admin
     driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
