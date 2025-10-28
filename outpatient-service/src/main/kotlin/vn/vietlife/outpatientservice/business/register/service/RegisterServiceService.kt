@@ -558,7 +558,12 @@ class RegisterServiceService(
         if (StringUtils.isBlank(request.patientName)) {
             request.patientName = null
         }
-        val completeStatus = RegisterServiceStatus.EXECUTED
+        request.statuses = listOf(
+            RegisterServiceStatus.PENDING_EXECUTION.name,
+            RegisterServiceStatus.EXECUTING.name,
+            RegisterServiceStatus.PENDING_CONFIRMATION.name,
+            RegisterServiceStatus.PENDING_RESULT.name
+        )
         return registerServiceRepository.findAllRSParaclinicalTest(serviceTypeCode, request, pageable)
     }
 
@@ -584,14 +589,15 @@ class RegisterServiceService(
 
     fun updateStatusRegisterService(
         registerServiceId: UUID,
-        registerServiceStatus: RegisterServiceStatus,
-        userService: UUID?,
+        registerServiceStatus: RegisterServiceStatus?,
+        userService: UUID?, isFilm: Boolean
     ): RegisterServiceEntity? {
         return try {
             val entity = registerServiceRepository.findById(registerServiceId).orElse(null)
             entity?.let {
                 it.status = registerServiceStatus
                 it.userService = userService
+                it.isFilm = isFilm
                 registerServiceRepository.save(it)
             }
         } catch (e: Exception) {
@@ -722,6 +728,5 @@ class RegisterServiceService(
             throw e
         }
     }
-
 
 }

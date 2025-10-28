@@ -5,6 +5,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
+import vn.vietlife.core.constant.outpatient.ExamIcdType
 import vn.vietlife.core.constant.outpatient.ExaminationDocType
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.core.constant.payment.FeeStatus
@@ -300,7 +301,8 @@ WHERE rs.is_active = TRUE
        s.name                                AS serviceName,
        request_type.name                     AS requestType,
        dept_service.name                     AS deptService,
-       COALESCE(resource_user.name, 'Khác ') AS resourceUser
+       COALESCE(resource_user.name, 'Khác ') AS resourceUser,
+       rs.status                             AS status
 
 FROM hms.register_service rs
          LEFT JOIN hms.register r ON r.id = rs.register_id
@@ -321,7 +323,10 @@ WHERE rs.is_active = TRUE
   AND r.is_deleted = FALSE
   AND p.is_active = TRUE
   AND p.is_deleted = FALSE
-  AND rs.status = cast(:#{#request.status.name} as hms.register_service_status)
+  AND (
+    COALESCE(:#{#request.statuses}, NULL) IS NULL 
+    OR rs.status::text IN (:#{#request.statuses})
+    )
   AND sc.code = :#{#serviceTypeCode}
   AND (coalesce(:#{#request.registerCode}, null) IS NULL OR LOWER(r.code) like CONCAT('%',LOWER(:#{#request.registerCode}),'%'))
   AND (coalesce(:#{#request.registerOrderNumber}, null) IS NULL OR LOWER(rs.register_order_number) like CONCAT('%',LOWER(:#{#request.registerOrderNumber}),'%'))
@@ -406,7 +411,8 @@ ORDER BY rs.created_at DESC
        s.service_group_id                   AS serviceGroupId,
        rs.register_order_id                 AS registerOrderId,
        rs.service_id                        AS serviceId,
-       (ei.icd_code || '-' || ei.icd_content) AS icdContent
+       (ei.icd_code || '-' || ei.icd_content) AS icdContent,
+       rs.status                            AS status
 FROM hms.register_service rs
          LEFT JOIN hms.register r
                    ON r.id = rs.register_id
@@ -419,7 +425,7 @@ FROM hms.register_service rs
                    ON p.gender = gender.id AND gender.is_deleted = FALSE AND gender.is_active = TRUE
          LEFT JOIN system.sys_employee e ON rs.user_order = e.id
          LEFT JOIN hms.exam ex ON rs.register_id = ex.register_id AND rs.service_id = ex.service_id
-         LEFT JOIN hms.exam_icd ei ON ei.exam_id = ex.id AND ei.type = 0
+         LEFT JOIN hms.exam_icd ei ON ei.exam_id = ex.id AND ei.type = cast(:#{#examIcdType.name} as hms.exam_icd_type)
 WHERE rs.is_active = TRUE
   AND rs.is_deleted = FALSE
   AND r.is_active = TRUE
@@ -429,7 +435,7 @@ WHERE rs.is_active = TRUE
   AND (coalesce(:#{#registerServiceId}, null) IS NULL OR rs.id = :#{#registerServiceId})
     """, nativeQuery = true
     )
-    fun findInforRegisterServiceById(registerServiceId: UUID?): RegisterServiceCoordination
+    fun findInforRegisterServiceById(registerServiceId: UUID?, examIcdType: ExamIcdType = ExamIcdType.PRELIMINARY): RegisterServiceCoordination
 
     @Query(
         """

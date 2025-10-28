@@ -98,20 +98,19 @@ class RegisterServiceController(
     @PutMapping("update-status-register-service")
     fun updateStatusRegisterService(
         registerServiceId: UUID, registerServiceStatus: RegisterServiceStatus,
-        userService: UUID?
+        userService: UUID?, isFilm: Boolean
     ) = BaseResponse(
         registerServiceService.updateStatusRegisterService(
-            registerServiceId,
-            registerServiceStatus,
-            userService
+            registerServiceId, registerServiceStatus,
+            userService, isFilm
         )
     )
 
     @PutMapping("update-status-perform-paraclinical/{registerServiceId}")
     fun updateStatusWhenPerformingParaclinical(
         @PathVariable registerServiceId: UUID, status: RegisterServiceStatus
-    ) = BaseResponse (
-         registerServiceService.updateStatusWhenPerformingParaclinical(registerServiceId, status)
+    ) = BaseResponse(
+        registerServiceService.updateStatusWhenPerformingParaclinical(registerServiceId, status)
     )
 
 }

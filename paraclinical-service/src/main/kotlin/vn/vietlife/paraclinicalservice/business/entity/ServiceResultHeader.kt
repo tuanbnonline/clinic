@@ -52,11 +52,12 @@ class ServiceResultHeader(
 
     var signedAt: LocalDateTime? = null,
 
-    var deptSentOut : UUID? = null,
+    var deptSentOut: UUID? = null,
 
-    var userSentOut : UUID? = null,
+    var userSentOut: UUID? = null,
 
-    var noteSentOut : String? = null,
+    var noteSentOut: String? = null,
+    var instructions: String? = null,
 
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,
