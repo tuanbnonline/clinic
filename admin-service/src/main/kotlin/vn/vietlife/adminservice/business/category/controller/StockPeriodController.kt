@@ -48,7 +48,6 @@ class StockPeriodController(
         BaseResponse(data = stockPeriodService.findLastNumberOfOtherValue(year))
 
     @GetMapping("/list")
-    fun list(): BaseResponse {
-        return BaseResponse(stockPeriodService.list())
-    }
+    fun list() = BaseResponse(stockPeriodService.list())
+
 }
