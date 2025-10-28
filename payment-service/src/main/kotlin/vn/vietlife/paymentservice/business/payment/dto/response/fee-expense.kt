@@ -1,5 +1,6 @@
 package vn.vietlife.paymentservice.business.payment.dto.response
 
+import vn.vietlife.core.constant.payment.FeeTypeExpense
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.util.*
@@ -11,7 +12,7 @@ interface FeeExpenseSearchDataModel {
     var note: String?
     var total: BigDecimal?
     var reasonId: UUID?
-    var type: Long?
+    var type: FeeTypeExpense?
     var employee: String?
     var date: LocalDate?
 }

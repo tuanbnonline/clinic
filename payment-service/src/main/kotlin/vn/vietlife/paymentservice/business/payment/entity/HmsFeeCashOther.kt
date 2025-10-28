@@ -1,7 +1,11 @@
 package vn.vietlife.paymentservice.business.payment.entity
 
+import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.Table
+import org.hibernate.annotations.Type
+import vn.vietlife.core.config.enum.FeeCashOtherTypeEnumType
+import vn.vietlife.core.constant.payment.FeeCashOtherType
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.util.*
@@ -10,7 +14,9 @@ import java.util.*
 @Table(name = "fee_cash_other")
 class HmsFeeCashOther(
     var code: String? = null,
-    var type: Type? = null,
+    @Type(FeeCashOtherTypeEnumType::class)
+    @Column(columnDefinition = "hms.fee_cash_other_type")
+    var type: FeeCashOtherType? = null,
     var reasonId: UUID? = null,
     var total: BigDecimal? = null,
     var payerId: UUID? = null,
@@ -21,8 +27,3 @@ class HmsFeeCashOther(
     var note: String? = null,
 ) : HmsFee()
 
-enum class Type {
-    PATIENT,         // Thu từ bệnh nhân
-    INTERNAL,          // Thu từ nội bộ
-    OTHER     // Khác
-}

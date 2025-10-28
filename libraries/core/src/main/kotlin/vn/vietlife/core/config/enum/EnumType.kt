@@ -9,6 +9,9 @@ import vn.vietlife.core.constant.file.StorageType
 import vn.vietlife.core.constant.outpatient.*
 import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 import vn.vietlife.core.constant.paraclinical.SurgeryReportStatus
+import vn.vietlife.core.constant.payment.FeeCashOtherType
+import vn.vietlife.core.constant.payment.FeeType
+import vn.vietlife.core.constant.payment.FeeTypeExpense
 import vn.vietlife.core.constant.pharma.*
 import vn.vietlife.core.constant.user.Platform
 import vn.vietlife.core.constant.user.UserLocale
@@ -177,3 +180,14 @@ class CustomerPaymentStatusEnumType :
 //Paraclinical
 class ClsServiceResultHeaderStatusEnumType :
     PostgreSQLEnumType<ClsServiceResultHeaderStatus>(ClsServiceResultHeaderStatus::class)
+
+//Payment
+class FeeTypeEnumType :
+    PostgreSQLEnumType<FeeType>(FeeType::class)
+
+class FeeCashOtherTypeEnumType :
+    PostgreSQLEnumType<FeeCashOtherType>(FeeCashOtherType::class)
+
+
+class FeeTypeExpenseEnumType :
+    PostgreSQLEnumType<FeeTypeExpense>(FeeTypeExpense::class)
