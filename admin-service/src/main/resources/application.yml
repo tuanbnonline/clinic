@@ -26,3 +26,4 @@ springdoc:
   swagger-ui:
     enabled: true
     path: /swagger-ui.html
+  packages-to-scan: vn.vietlife.adminservice

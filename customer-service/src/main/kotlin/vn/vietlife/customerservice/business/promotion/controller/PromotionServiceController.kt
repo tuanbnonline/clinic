@@ -18,17 +18,12 @@ import java.util.*
 class PromotionServiceController(
     private val promotionServiceService: PromotionServiceService
 ) {
-
-
     @GetMapping
-    fun getPromotionServices(@RequestParam programId: UUID, pageable: Pageable): BaseResponse {
-        return BaseResponse(promotionServiceService.findAllByProgramId(programId, pageable))
-    }
+    fun getPromotionServices(@RequestParam programId: UUID, pageable: Pageable) =
+        BaseResponse(promotionServiceService.findAllByProgramId(programId, pageable))
 
     @PostMapping
-    fun createPromotionService(@RequestBody request: PromotionServiceRequest): BaseResponse {
-        return BaseResponse(
-            promotionServiceService.savePromotionServices(request.programId, request.listServices)
-        )
-    }
+    fun createPromotionService(@RequestBody request: PromotionServiceRequest) = BaseResponse(
+        promotionServiceService.savePromotionServices(request.programId, request.listServices)
+    )
 }

@@ -68,7 +68,6 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
         and (coalesce(:#{#searchModel.requestType},null) is null or r.request_type = :#{#searchModel.requestType} )
         and (coalesce(:#{#searchModel.registerDateFromDate},null) is null or date(r.register_date) >= :#{#searchModel.registerDateFromDate} )
         and (coalesce(:#{#searchModel.registerDateToDate},null) is null or date(r.register_date) <= :#{#searchModel.registerDateToDate} )
-        and (coalesce(:#{#searchModel.statusId},null) is null or r.status = :#{#searchModel.statusId} )
         and (coalesce(:#{#searchModel.registerEmpId},null) is null or r.register_emp_id = :#{#searchModel.registerEmpId} )
         and (coalesce(:siteId,null) is null or r.site_id = :siteId )
         and r.is_deleted = false
@@ -92,7 +91,6 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
         and (coalesce(:#{#searchModel.requestType},null) is null or r.request_type = :#{#searchModel.requestType} )
         and (coalesce(:#{#searchModel.registerDateFromDate},null) is null or r.register_date >= :#{#searchModel.registerDateFromDate} )
         and (coalesce(:#{#searchModel.registerDateToDate},null) is null or r.register_date <= :#{#searchModel.registerDateToDate} )
-        and (coalesce(:#{#searchModel.statusId},null) is null or r.status = :#{#searchModel.statusId} )
         and (coalesce(:#{#searchModel.registerEmpId},null) is null or r.register_emp_id = :#{#searchModel.registerEmpId} )
         and (coalesce(:siteId,null) is null or r.site_id = :siteId )
         and r.is_deleted = false

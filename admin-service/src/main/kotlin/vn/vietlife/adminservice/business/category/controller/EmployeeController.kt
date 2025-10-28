@@ -1,11 +1,13 @@
 package vn.vietlife.adminservice.business.category.controller
 
+import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.adminservice.business.category.dto.request.SearchEmployeeRequestDTO
+import vn.vietlife.adminservice.business.category.dto.response.CollaboratingDoctorProjection
 import vn.vietlife.adminservice.business.category.service.impl.EmployeeService
 import vn.vietlife.adminservice.constant.ENDPOINT_PREFIX
 import vn.vietlife.utils.payload.BaseResponse
@@ -19,15 +21,19 @@ class EmployeeController(
 ) {
 
     @GetMapping
-    fun searchEmployees(search: SearchEmployeeRequestDTO, pageable: Pageable): BaseResponse {
-        return BaseResponse(employeeService.search(search, pageable))
-    }
+    fun searchEmployees(search: SearchEmployeeRequestDTO, pageable: Pageable) =
+        BaseResponse(employeeService.search(search, pageable))
+
 
     @GetMapping("/{employeeId}")
     fun getById(@PathVariable employeeId: UUID) = BaseResponse(employeeService.findByEmployeeId(employeeId))
 
     @GetMapping("/collaborating-doctors")
-    fun getCollaboratingDoctors(code: String, name: String, pageable: Pageable): BaseResponse {
+    fun getCollaboratingDoctors(
+        code: String,
+        name: String,
+        pageable: Pageable
+    ): BaseResponse<Page<CollaboratingDoctorProjection>> {
         val codeQuery = StringFormat.addWildcards(code)
         val nameQuery = StringFormat.addWildcards(name)
         return BaseResponse(employeeService.getCollaboratingDoctors(codeQuery, nameQuery, pageable))

@@ -19,15 +19,12 @@ class PendingSpecimenCollectionController(val pendingSpecimenCollectionService: 
     @GetMapping("/search")
     fun search(
         searchModel: PendingSpecimenCollectionSearch, pageable: Pageable
-    ): BaseResponse {
-        return BaseResponse(pendingSpecimenCollectionService.search(searchModel, pageable))
-    }
+    ) = BaseResponse(pendingSpecimenCollectionService.search(searchModel, pageable))
 
     //Chuyen XN sang gui ngoai
     @PostMapping("/{registerOrderNumber}/move-send-out")
     fun moveRegisterOrderSendOut(
         @PathVariable registerOrderNumber: String
-    ): Any {
-        return BaseResponse(pendingSpecimenCollectionService.moveRegisterOrderSendOut(registerOrderNumber))
-    }
+    ) = BaseResponse(pendingSpecimenCollectionService.moveRegisterOrderSendOut(registerOrderNumber))
+
 }

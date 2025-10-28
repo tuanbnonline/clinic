@@ -22,32 +22,23 @@ class StockDrugDisposalController(
     private val stockDrugDisposalService: StockDrugDisposalService,
 ) {
     @GetMapping
-    fun search(search: SearchStockDrugDisposalRequest, pageable: Pageable): BaseResponse {
-        return BaseResponse(stockDrugDisposalService.searchStockDrugDisposal(search, pageable))
-    }
+    fun search(search: SearchStockDrugDisposalRequest, pageable: Pageable) =
+        BaseResponse(stockDrugDisposalService.searchStockDrugDisposal(search, pageable))
 
     @GetMapping("/{id}")
-    fun getById(@PathVariable id: UUID): BaseResponse {
-        return BaseResponse(stockDrugDisposalService.getById(id))
-    }
+    fun getById(@PathVariable id: UUID) = BaseResponse(stockDrugDisposalService.getById(id))
 
     @GetMapping("/{id}/detail")
-    fun getByIdDetail(@PathVariable id: UUID): BaseResponse {
-        return BaseResponse(stockDrugDisposalService.getByIdDetail(id))
-    }
+    fun getByIdDetail(@PathVariable id: UUID) = BaseResponse(stockDrugDisposalService.getByIdDetail(id))
 
     @PostMapping
-    fun createStockDrugDisposal(@RequestBody request: StockDrugDisposalRequest): BaseResponse {
-        return BaseResponse(stockDrugDisposalService.createStockDrugDisposal(request))
-    }
+    fun createStockDrugDisposal(@RequestBody request: StockDrugDisposalRequest) =
+        BaseResponse(stockDrugDisposalService.createStockDrugDisposal(request))
 
     @PutMapping("/{id}")
-    fun updateStockDrugDisposal(@PathVariable id: UUID, @RequestBody request: StockDrugDisposalRequest): BaseResponse {
-        return BaseResponse(stockDrugDisposalService.updateStockDrugDisposal(id, request))
-    }
+    fun updateStockDrugDisposal(@PathVariable id: UUID, @RequestBody request: StockDrugDisposalRequest) =
+        BaseResponse(stockDrugDisposalService.updateStockDrugDisposal(id, request))
 
     @DeleteMapping("/{id}")
-    fun deleteStockDrugDisposal(@PathVariable id: UUID): BaseResponse {
-        return BaseResponse(stockDrugDisposalService.delete(id))
-    }
+    fun deleteStockDrugDisposal(@PathVariable id: UUID) = BaseResponse(stockDrugDisposalService.delete(id))
 }

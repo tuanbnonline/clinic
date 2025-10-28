@@ -14,9 +14,7 @@ import vn.vietlife.utils.payload.BaseResponse
 class ServiceInsuranceController(
     val serviceInsuranceService: ServiceInsuranceService
 ) {
-
     @PostMapping("")
-    fun saveLst(@RequestBody lstInsuranceRequest: List<InsuranceRequest>) : BaseResponse {
-        return BaseResponse(serviceInsuranceService.saveLstInsurance(lstInsuranceRequest))
-    }
+    fun saveLst(@RequestBody lstInsuranceRequest: List<InsuranceRequest>) =
+        BaseResponse(serviceInsuranceService.saveLstInsurance(lstInsuranceRequest))
 }

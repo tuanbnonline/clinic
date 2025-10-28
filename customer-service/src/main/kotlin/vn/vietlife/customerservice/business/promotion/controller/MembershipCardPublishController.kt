@@ -14,7 +14,6 @@ class MembershipCardPublishController(
     private val membershipPublishService: MembershipCardPublishService,
 ) {
     @GetMapping
-    fun getAllByMembershipCardId(membershipId: UUID): BaseResponse {
-        return BaseResponse(membershipPublishService.getAllByMembershipCardId(membershipId = membershipId))
-    }
+    fun getAllByMembershipCardId(membershipId: UUID) =
+        BaseResponse(membershipPublishService.getAllByMembershipCardId(membershipId = membershipId))
 }

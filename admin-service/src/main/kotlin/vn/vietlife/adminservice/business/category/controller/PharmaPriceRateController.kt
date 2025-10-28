@@ -16,12 +16,10 @@ class PharmaPriceRateController(
     private var pharmaPriceRateService: PharmaPriceRateService,
 ) {
     @GetMapping("by-type-and-group")
-    fun getByTypeIdAndGroupId(@RequestParam typeId: UUID, @RequestParam groupId: UUID?): BaseResponse {
-        return BaseResponse(pharmaPriceRateService.getPharmaPriceRateByTypeIdAndGroupId(typeId, groupId))
-    }
+    fun getByTypeIdAndGroupId(@RequestParam typeId: UUID, @RequestParam groupId: UUID?) =
+        BaseResponse(pharmaPriceRateService.getPharmaPriceRateByTypeIdAndGroupId(typeId, groupId))
 
     @GetMapping("by-pharma-and-price")
-    fun getPharmaPriceRateByPharma(@RequestParam pharmaId: UUID, @RequestParam price: BigDecimal): BaseResponse {
-        return BaseResponse(pharmaPriceRateService.getByPharmaId(pharmaId, price))
-    }
+    fun getPharmaPriceRateByPharma(@RequestParam pharmaId: UUID, @RequestParam price: BigDecimal) =
+        BaseResponse(pharmaPriceRateService.getByPharmaId(pharmaId, price))
 }

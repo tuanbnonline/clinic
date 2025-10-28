@@ -18,17 +18,11 @@ class SurveyConfigController(
     private val surveyService: SurveyService
 ) {
     @GetMapping("/{id}")
-    fun getById(@PathVariable id: UUID): BaseResponse {
-        return BaseResponse(surveyService.getConfigById(id))
-    }
+    fun getById(@PathVariable id: UUID) = BaseResponse(surveyService.getConfigById(id))
 
     @PostMapping
-    fun createSurvey(@RequestBody config: SurveyConfigRequestDTO): BaseResponse {
-        return BaseResponse(surveyService.saveConfig(config))
-    }
+    fun createSurvey(@RequestBody config: SurveyConfigRequestDTO) = BaseResponse(surveyService.saveConfig(config))
 
     @DeleteMapping("/{id}")
-    fun deleteById(@PathVariable id: UUID): BaseResponse {
-        return BaseResponse(surveyService.deleteById(id))
-    }
+    fun deleteById(@PathVariable id: UUID) = BaseResponse(surveyService.deleteById(id))
 }

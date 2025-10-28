@@ -22,32 +22,22 @@ class ServiceController(
     fun search(
         searchModel: SearchModel,
         pageable: Pageable = Pageable.ofSize(10)
-    ): BaseResponse {
-        return BaseResponse(serviceService.searchCommon(searchModel, pageable))
-    }
+    ) = BaseResponse(serviceService.searchCommon(searchModel, pageable))
 
     @GetMapping("/lis-search")
     fun searchLisService(
         searchModel: LisServiceSearchRequest,
         pageable: Pageable = Pageable.ofSize(10)
-    ): BaseResponse {
-        return BaseResponse(serviceService.search(searchModel, pageable))
-    }
+    ) = BaseResponse(serviceService.search(searchModel, pageable))
 
     @GetMapping("/{id}")
-    fun getById(@PathVariable id: UUID): BaseResponse {
-        return BaseResponse(serviceService.findById(id))
-    }
+    fun getById(@PathVariable id: UUID) = BaseResponse(serviceService.findById(id))
 
     @GetMapping("/{id}/details")
-    fun getByIdDetail(@PathVariable id: UUID): BaseResponse {
-        return BaseResponse(serviceService.findByIdDetail(id))
-    }
+    fun getByIdDetail(@PathVariable id: UUID) = BaseResponse(serviceService.findByIdDetail(id))
 
     @GetMapping("/details")
-    fun getAllDetailById(@RequestParam ids: List<UUID>): BaseResponse {
-        return BaseResponse(serviceService.findAllDetailByIdIn(ids))
-    }
+    fun getAllDetailById(@RequestParam ids: List<UUID>) = BaseResponse(serviceService.findAllDetailByIdIn(ids))
 
     @GetMapping("/unit")
     fun getServicesUnit() = BaseResponse(serviceService.getServicesUnit())

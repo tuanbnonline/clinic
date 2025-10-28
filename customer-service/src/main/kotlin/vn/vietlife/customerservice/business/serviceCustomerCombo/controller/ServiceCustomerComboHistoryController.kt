@@ -1,11 +1,11 @@
-package vn.vietlife.customerservice.business.serviceCustomerCombo.controller
+package vn.vietlife.customerservice.business.servicecustomercombo.controller
 
 import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
-import vn.vietlife.customerservice.business.serviceCustomerCombo.service.ServiceCustomerComboHistoryService
+import vn.vietlife.customerservice.business.servicecustomercombo.service.ServiceCustomerComboHistoryService
 import vn.vietlife.customerservice.constant.ENDPOINT_PREFIX
 import vn.vietlife.utils.payload.BaseResponse
 import java.util.*
@@ -20,13 +20,11 @@ class ServiceCustomerComboHistoryController(
         @RequestParam serviceCustomerComboId: UUID,
         @RequestParam serviceId: UUID,
         pageable: Pageable
-    ): BaseResponse {
-        return BaseResponse(
-            service.getByServiceCustomerComboIdAndServiceId(
-                serviceCustomerComboId,
-                serviceId,
-                pageable
-            )
+    ) = BaseResponse(
+        service.getByServiceCustomerComboIdAndServiceId(
+            serviceCustomerComboId,
+            serviceId,
+            pageable
         )
-    }
+    )
 }
