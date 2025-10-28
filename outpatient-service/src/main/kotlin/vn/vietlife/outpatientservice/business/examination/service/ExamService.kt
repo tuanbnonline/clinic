@@ -10,6 +10,7 @@ import vn.vietlife.core.constant.FixedCategoryCode
 import vn.vietlife.core.constant.outpatient.ExamIcdType
 import vn.vietlife.core.constant.outpatient.ExaminationDocType
 import vn.vietlife.core.constant.outpatient.ExaminationStatus
+import vn.vietlife.core.constant.payment.FeeStatus
 import vn.vietlife.outpatientservice.business.examination.dto.request.ExaminationSearch
 import vn.vietlife.outpatientservice.business.examination.dto.request.NursingCareSearch
 import vn.vietlife.outpatientservice.business.examination.dto.response.projection.NursingCareProjection
@@ -19,7 +20,6 @@ import vn.vietlife.outpatientservice.business.examination.exception.ExamExceptio
 import vn.vietlife.outpatientservice.business.examination.exception.ExamNotFoundException
 import vn.vietlife.outpatientservice.business.examination.repository.ExamProtocolRepository
 import vn.vietlife.outpatientservice.business.examination.repository.ExamRepository
-import vn.vietlife.outpatientservice.business.register.constants.FeeStatus
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterServiceInformation
 import vn.vietlife.outpatientservice.business.register.dto.response.IOutpatientVisit
@@ -79,7 +79,7 @@ class ExamService(
         return examRepository.search(
             examinationSearch,
             FixedCategoryCode.EXAMINATION_CODE.code,
-            FeeStatus.PAID.ordinal,
+            FeeStatus.PAID,
             pageable
         )
     }

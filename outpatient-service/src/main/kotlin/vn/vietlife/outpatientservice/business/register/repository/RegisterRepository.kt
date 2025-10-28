@@ -5,6 +5,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.core.constant.outpatient.ExaminationDocType
+import vn.vietlife.core.constant.payment.FeeStatus
 import vn.vietlife.outpatientservice.business.examination.dto.response.projection.FeeHistoryProjection
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterSearchModel
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterVitalSignSearch
@@ -17,7 +18,6 @@ import vn.vietlife.outpatientservice.business.register.dto.response.projection.R
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.RegisterStandaloneServiceProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.SummaryPatientProjection
 import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
-import vn.vietlife.utils.constant.FeeStatus
 import java.time.LocalDateTime
 import java.util.*
 

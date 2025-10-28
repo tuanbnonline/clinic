@@ -1,7 +1,7 @@
 package vn.vietlife.adminservice.business.category.dto.response
 
 import vn.vietlife.adminservice.business.category.entity.ServiceRefRange
-import vn.vietlife.adminservice.business.category.entity.TypeData
+import vn.vietlife.core.constant.admin.TypeData
 import java.io.Serializable
 import java.util.*
 

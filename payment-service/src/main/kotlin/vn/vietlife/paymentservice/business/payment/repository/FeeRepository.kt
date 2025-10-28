@@ -5,11 +5,11 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
+import vn.vietlife.core.constant.payment.FeeStatus
 import vn.vietlife.paymentservice.business.payment.dto.request.RegisterCompletePaymentSearchModel
 import vn.vietlife.paymentservice.business.payment.dto.request.TransactionHistorySearchModel
 import vn.vietlife.paymentservice.business.payment.dto.response.*
 import vn.vietlife.paymentservice.business.payment.entity.Fee
-import vn.vietlife.utils.constant.FeeStatus
 import java.util.*
 
 @Repository

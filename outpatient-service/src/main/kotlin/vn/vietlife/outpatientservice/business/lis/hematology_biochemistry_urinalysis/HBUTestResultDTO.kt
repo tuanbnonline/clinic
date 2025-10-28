@@ -1,6 +1,6 @@
 package vn.vietlife.outpatientservice.business.lis.hematology_biochemistry_urinalysis
 
-import vn.vietlife.outpatientservice.business.lis.entity.ServiceResultTestStatus
+import vn.vietlife.core.constant.outpatient.ServiceResultTestStatus
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.*

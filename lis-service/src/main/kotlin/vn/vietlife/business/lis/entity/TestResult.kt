@@ -1,14 +1,11 @@
 package vn.vietlife.business.lis.entity
 
-import jakarta.persistence.Entity
-import jakarta.persistence.EnumType
-import jakarta.persistence.Enumerated
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
-import vn.vietlife.shared.AbnormalFlag
-import vn.vietlife.shared.TypeData
+import jakarta.persistence.*
+import org.hibernate.annotations.Type
+import vn.vietlife.core.config.enum.LisAbnormalFlagEnumType
+import vn.vietlife.core.config.enum.LisTypeDataEnumType
+import vn.vietlife.core.constant.lis.LisAbnormalFlag
+import vn.vietlife.core.constant.lis.LisTypeData
 import vn.vietlife.utils.audit.BaseEntity
 import java.util.*
 
@@ -26,8 +23,9 @@ class TestResult(
 
     var parameterId: UUID? = null,
 
-    @Enumerated(EnumType.STRING)
-    var typeData: TypeData? = null,
+    @Type(LisTypeDataEnumType::class)
+    @Column(columnDefinition = "lis.type_data")
+    var typeData: LisTypeData? = null,
 
     var resultValue: String? = null,
 
@@ -35,6 +33,7 @@ class TestResult(
 
     var referenceRange: String? = null,
 
-    @Enumerated(EnumType.STRING)
-    var abnormalFlag: AbnormalFlag? = null
+    @Type(LisAbnormalFlagEnumType::class)
+    @Column(columnDefinition = "lis.abnormal_flag")
+    var abnormalFlag: LisAbnormalFlag? = null,
 ) : BaseEntity()

@@ -1,11 +1,13 @@
 package vn.vietlife.pharmaservice.business.pharma.entity
 
 import jakarta.persistence.*
+import org.hibernate.annotations.Type
+import vn.vietlife.core.config.enum.FeeStatusEnumType
+import vn.vietlife.core.constant.payment.FeeStatus
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentProjection
 import vn.vietlife.utils.audit.BaseEntity
 import vn.vietlife.utils.audit.HasSiteIdEntity
 import vn.vietlife.utils.audit.HasSiteIdEntityListener
-import vn.vietlife.utils.constant.FeeStatus
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalTime
@@ -42,6 +44,8 @@ class FeePharma(
     var feePaymentMethodId: UUID? = null,
     var feePaymentCurrency: UUID? = null,
     var feePaymentExcRate: Double? = 1.0,
+    @Type(FeeStatusEnumType::class)
+    @Column(columnDefinition = "hms.fee_status")
     var feeStatus: FeeStatus? = null,
     var isCancel: Boolean? = false,
     var isRefund: Boolean? = false,

@@ -4,6 +4,7 @@ import org.springframework.context.event.EventListener
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import vn.vietlife.core.constant.outpatient.RegisterOrderStatus
 import vn.vietlife.core.constant.user.UserStatus
 import vn.vietlife.outpatientservice.business.event.MoveRegisterOrderSendOutEvent
 import vn.vietlife.outpatientservice.business.event.RegisterOrderExecutedEvent
@@ -59,7 +60,7 @@ class RegisterOrderService(
     @EventListener
     fun onRegisterOrderExecutedEvent(event: RegisterOrderExecutedEvent) {
         val registerOrder = findById(event.registerOrderId)
-        registerOrder.status = RegisterOrderEntity.RegisterOrderStatus.EXECUTED
+        registerOrder.status = RegisterOrderStatus.EXECUTED
     }
 
     fun save(registerOrder: RegisterOrderEntity): RegisterOrderEntity {
@@ -122,7 +123,7 @@ class RegisterOrderService(
                 deptOrder = requestUtils.getDepartmentId(),
                 deptService = registerServiceInfo.deptService,
                 userOrder = requestUtils.getEmployeeId(),
-                status = RegisterOrderEntity.RegisterOrderStatus.CREATED
+                status = RegisterOrderStatus.CREATED
             )
         }
 

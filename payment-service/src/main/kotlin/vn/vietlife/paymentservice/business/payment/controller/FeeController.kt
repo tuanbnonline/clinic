@@ -1,16 +1,15 @@
 package vn.vietlife.paymentservice.business.payment.controller
 
-import net.sf.jasperreports.engine.JasperExportManager
 import org.springframework.data.domain.Pageable
 import org.springframework.http.HttpHeaders
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
+import vn.vietlife.core.constant.payment.FeeStatus
 import vn.vietlife.paymentservice.business.payment.dto.request.RegisterCompletePaymentSearchModel
 import vn.vietlife.paymentservice.business.payment.dto.request.TransactionHistorySearchModel
 import vn.vietlife.paymentservice.business.payment.dto.request.fee.FeeRequest
 import vn.vietlife.paymentservice.business.payment.service.FeeService
-import vn.vietlife.utils.constant.FeeStatus
 import vn.vietlife.utils.payload.BaseResponse
 import java.util.*
 

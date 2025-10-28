@@ -1,21 +1,16 @@
 package vn.vietlife.business.lis.entity
 
+import jakarta.persistence.Column
 import jakarta.persistence.Entity
-import jakarta.persistence.EnumType
-import jakarta.persistence.Enumerated
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.Table
-import vn.vietlife.shared.AbnormalFlag
+import org.hibernate.annotations.Type
+import vn.vietlife.core.config.enum.LisAbnormalFlagEnumType
+import vn.vietlife.core.constant.lis.LisAbnormalFlag
 import vn.vietlife.utils.audit.BaseEntity
 import java.time.LocalDateTime
 import java.util.*
 
-
-enum class SpecimenTestStatus {
-    PENDING, ANALYZING, RESULTED, ERROR
-}
 
 @Entity
 @Table(name = "specimen_test")
@@ -42,8 +37,9 @@ class SpecimenTest(
 
     var normalRange: String? = null,
 
-    @Enumerated(EnumType.STRING)
-    var abnormalFlag: AbnormalFlag? = null,
+    @Type(LisAbnormalFlagEnumType::class)
+    @Column(columnDefinition = "lis.abnormal_flag")
+    var abnormalFlag: LisAbnormalFlag? = null,
 
-    var resultTime: LocalDateTime? = null
+    var resultTime: LocalDateTime? = null,
 ) : BaseEntity()

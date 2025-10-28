@@ -1,7 +1,11 @@
 package vn.vietlife.adminservice.business.category.entity
 
+import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.Table
+import org.hibernate.annotations.Type
+import vn.vietlife.core.config.enum.TypeDataEnumType
+import vn.vietlife.core.constant.admin.TypeData
 import java.util.*
 
 @Entity
@@ -11,6 +15,8 @@ import java.util.*
 class ServiceRefRange(
     var serviceId: UUID? = null,
     var parameterId: UUID? = null,
+    @Type(TypeDataEnumType::class)
+    @Column(columnDefinition = "hms.type_data")
     var typeData: TypeData? = null,
     var splitData: Boolean? = null,
     var generateValue: String? = null,
@@ -25,16 +31,3 @@ class ServiceRefRange(
     var childMaxValue: Double? = null,
 ) : ACategory(), ICategoryCanDelete
 
-enum class TypeData {
-    //Số
-    S,
-
-    //Ký tự
-    T,
-
-    //Có/Không
-    B,
-
-    //Âm tính/ dương tính
-    N
-}

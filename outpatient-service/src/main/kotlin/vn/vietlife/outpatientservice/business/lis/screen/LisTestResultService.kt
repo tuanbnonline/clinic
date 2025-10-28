@@ -10,14 +10,14 @@ import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.ServiceGroupCode
+import vn.vietlife.core.constant.outpatient.SpecimenStatus
+import vn.vietlife.core.constant.outpatient.SpecimenTestStatus
 import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 import vn.vietlife.outpatientservice.business.cls.ServiceResultHeaderService
 import vn.vietlife.outpatientservice.business.cls.entity.ServiceResultHeader
 import vn.vietlife.outpatientservice.business.event.*
 import vn.vietlife.outpatientservice.business.lis.entity.Specimen
-import vn.vietlife.outpatientservice.business.lis.entity.SpecimenStatus
 import vn.vietlife.outpatientservice.business.lis.entity.SpecimenTest
-import vn.vietlife.outpatientservice.business.lis.entity.SpecimenTestStatus
 import vn.vietlife.outpatientservice.business.lis.screen.dto.*
 import vn.vietlife.outpatientservice.business.lis.specimen.SpecimenService
 import vn.vietlife.outpatientservice.business.lis.specimen.SpecimenTestRepository

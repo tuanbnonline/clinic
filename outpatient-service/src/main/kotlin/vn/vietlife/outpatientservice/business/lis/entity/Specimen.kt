@@ -1,24 +1,15 @@
 package vn.vietlife.outpatientservice.business.lis.entity
 
 import io.hypersistence.utils.hibernate.type.json.JsonType
-import jakarta.persistence.Column
-import jakarta.persistence.Entity
-import jakarta.persistence.EnumType
-import jakarta.persistence.Enumerated
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
+import jakarta.persistence.*
 import org.hibernate.annotations.SQLRestriction
 import org.hibernate.annotations.Type
-import vn.vietlife.utils.audit.BaseEntity
+import vn.vietlife.core.config.enum.SpecimenStatusEnumType
+import vn.vietlife.core.constant.outpatient.SpecimenStatus
 import vn.vietlife.utils.audit.SoftDeletableEntity
 import java.time.LocalDateTime
 import java.util.*
 
-enum class SpecimenStatus {
-    NEW, COLLECTED, SENT, ANALYZING, COMPLETED
-}
 
 @Entity
 //@Immutable
@@ -55,7 +46,8 @@ class Specimen(
     @Type(JsonType::class)
     var barcode: MutableList<String>? = mutableListOf(),
 
-    @Enumerated(EnumType.STRING)
+    @Type(SpecimenStatusEnumType::class)
+    @Column(columnDefinition = "hms.specimen_status")
     var status: SpecimenStatus? = null,
 
     var labAnalyzerId: UUID? = null,

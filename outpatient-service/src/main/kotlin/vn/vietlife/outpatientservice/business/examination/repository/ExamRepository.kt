@@ -8,6 +8,7 @@ import vn.vietlife.core.constant.ServiceType
 import vn.vietlife.core.constant.outpatient.ExamIcdType
 import vn.vietlife.core.constant.outpatient.ExaminationDocType
 import vn.vietlife.core.constant.outpatient.ExaminationStatus
+import vn.vietlife.core.constant.payment.FeeStatus
 import vn.vietlife.outpatientservice.business.examination.dto.request.ExaminationSearch
 import vn.vietlife.outpatientservice.business.examination.dto.request.NursingCareSearch
 import vn.vietlife.outpatientservice.business.examination.dto.response.projection.ExamHistoryProjection
@@ -98,14 +99,14 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID> {
             WHERE unaccent(p.code) ILIKE unaccent(:#{#examinationSearch.pid})
               AND unaccent(p.full_name) ILIKE unaccent(:#{#examinationSearch.fullName})
               AND unaccent(r.code) ILIKE unaccent(:#{#examinationSearch.registerCode})
-              AND (CAST(:#{#examinationSearch.examStatus?.ordinal()} AS int) IS NULL OR e.exam_status = :#{#examinationSearch.examStatus?.ordinal()})
+              AND (CAST(:#{#examinationSearch.examStatus?.ordinal()} AS int) IS NULL OR e.exam_status = cast(:#{#examinationSearch.examStatus.name} as hms.examination_status))
               AND r.register_date BETWEEN :#{#examinationSearch.registerDateTimeFrom} AND :#{#examinationSearch.registerDateTimeTo}
               AND (CAST(:#{#examinationSearch.departmentId} AS UUID) IS NULL OR e.dept_id = :#{#examinationSearch.departmentId})
               AND (CAST(:#{#examinationSearch.registerType} AS UUID) IS NULL OR r.register_type = :#{#examinationSearch.registerType})
               AND groupType.code = :examinationCode
               AND CASE
                       WHEN r.no_fees = TRUE THEN true
-                      ELSE rs.fee_status = :feeStatus
+                      ELSE rs.fee_status = cast(:#{#feeStatus.name } as hms.fee_status)
                 END
             ORDER BY r.created_at DESC
     """, nativeQuery = true
@@ -113,7 +114,7 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID> {
     fun search(
         examinationSearch: ExaminationSearch,
         examinationCode: String,
-        feeStatus: Int,
+        feeStatus: FeeStatus,
         pageable: Pageable,
     ): Page<IOutpatientVisit>
 
