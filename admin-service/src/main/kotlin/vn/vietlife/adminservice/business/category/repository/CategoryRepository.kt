@@ -11,6 +11,7 @@ import vn.vietlife.adminservice.business.category.dto.response.CategoryDTO
 import vn.vietlife.adminservice.business.category.entity.Category
 import vn.vietlife.adminservice.business.category.entity.ServicePrice
 import java.util.*
+import org.springframework.data.repository.query.Param
 
 @Repository
 interface CategoryRepository : ICategoryHasCodeRepository<Category> {
@@ -82,4 +83,18 @@ interface CategoryRepository : ICategoryHasCodeRepository<Category> {
     ): List<Category>
 
     fun findByCodeAndIsDeletedFalseAndIsActiveTrue(code: String): Category?
+
+    @Query(
+        """
+            SELECT c.name
+            FROM system.sys_category c
+            WHERE (:names IS NULL OR c.name IN (:names))
+              AND c.is_deleted = false
+              AND c.is_active = true
+        """,
+        nativeQuery = true
+    )
+    fun findByNameIn(
+        @Param("names") names: List<String>?
+    ): List<String>
 }

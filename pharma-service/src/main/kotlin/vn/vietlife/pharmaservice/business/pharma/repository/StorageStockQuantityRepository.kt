@@ -5,6 +5,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.domain.Sort
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
+import org.springframework.data.repository.query.Param
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchBatchOrdered
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchBatchesWithRemainDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchPharmaWithRemainDTO
@@ -286,4 +287,42 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, U
         search: SearchStockExpirationWarning,
         pageable: Pageable,
     ): Page<StockExpirationWarningProjection>
+
+    @Query(
+        """
+            SELECT *
+            FROM hms.storage_stock_quantity s
+            WHERE 
+              (:storageIds IS NULL 
+                  OR s.storage_id IN (:storageIds) 
+                  OR (s.storage_id IS NULL AND :allowNullStorageId = true))
+              
+              AND (:pharmaIds IS NULL 
+                  OR s.pharma_id IN (:pharmaIds) 
+                  OR (s.pharma_id IS NULL AND :allowNullPharmaId = true))
+              
+              AND (:docRefs IS NULL 
+                  OR s.doc_ref IN (:docRefs) 
+                  OR (s.doc_ref IS NULL AND :allowNullDocRef = true))
+              
+              AND (:batchNumbers IS NULL 
+                  OR s.batch_number IN (:batchNumbers) 
+                  OR (s.batch_number IS NULL AND :allowNullBatch = true))
+    """,
+        nativeQuery = true
+    )
+    fun getStorageStockQuantityList(
+        @Param("storageIds") storageIds: List<UUID>?,
+        @Param("pharmaIds") pharmaIds: List<UUID>?,
+        @Param("docRefs") docRefs: List<UUID>?,
+        @Param("batchNumbers") batchNumbers: List<String>?,
+
+        @Param("allowNullStorageId") allowNullStorageId: Boolean = true,
+        @Param("allowNullPharmaId") allowNullPharmaId: Boolean = true,
+        @Param("allowNullDocRef") allowNullDocRef: Boolean = true,
+        @Param("allowNullBatch") allowNullBatch: Boolean = true
+    ): List<StorageStockQuantity>
+
+
+
 }

@@ -116,4 +116,9 @@ data class PharmaDTO(
         notice = c.notice,
         pharmaGroupCode = pharmaGroupCode,
     )
+    constructor(id: UUID?, code: String?, name: String?) : this() {
+        this.id = id
+        this.code = code
+        this.name = name
+    }
 }
