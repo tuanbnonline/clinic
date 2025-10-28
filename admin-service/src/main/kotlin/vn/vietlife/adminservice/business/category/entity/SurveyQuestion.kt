@@ -1,7 +1,11 @@
 package vn.vietlife.adminservice.business.category.entity
 
+import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.Table
+import org.hibernate.annotations.Type
+import vn.vietlife.core.config.enum.QuestionTypeEnumType
+import vn.vietlife.core.constant.admin.QuestionType
 import java.util.*
 
 @Entity
@@ -9,27 +13,13 @@ import java.util.*
 class SurveyQuestion(
     var surveyId: UUID? = null,
     var content: String? = null,
+    @Type(QuestionTypeEnumType::class)
+    @Column(columnDefinition = "system.question_type")
     var questionType: QuestionType? = null,
     var isMultiple: Boolean? = false,
     var required: Boolean? = false,
     var allowCustom: Boolean? = false,
     id: UUID? = null,
 ) : ACategory(id = id), ICategoryCanDelete {
-    enum class QuestionType {
-        SHORT_ANSWER,
-        PARAGRAPH,
 
-        MULTIPLE_CHOICE,
-        CHECKBOXES,
-        DROPDOWN,
-
-        DATE,
-        TIME,
-
-        LINEAR_SCALE,
-        MULTIPLE_CHOICE_GRID,
-        CHECKBOX_GRID,
-
-        FILE_UPLOAD,
-    }
 }

@@ -1,7 +1,7 @@
 package vn.vietlife.customerservice.business.promotion.dto.response
 
+import vn.vietlife.core.constant.customer.MembershipCardStatus
 import vn.vietlife.customerservice.business.promotion.entity.MembershipCard
-import vn.vietlife.customerservice.business.promotion.entity.MembershipCardStatus
 import java.io.Serializable
 import java.math.BigDecimal
 import java.util.*

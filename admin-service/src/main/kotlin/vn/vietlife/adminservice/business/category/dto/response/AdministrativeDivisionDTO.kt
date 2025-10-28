@@ -1,6 +1,6 @@
 package vn.vietlife.adminservice.business.category.dto.response
 
-import vn.vietlife.adminservice.business.category.entity.AdministrativeDivision
+import vn.vietlife.core.constant.admin.AdministrativeDivisionType
 import java.io.Serializable
 import java.util.*
 
@@ -9,7 +9,7 @@ import java.util.*
  */
 data class AdministrativeDivisionDTO(
     val id: UUID? = null,
-    val type: AdministrativeDivision.Type? = null,
+    val type: AdministrativeDivisionType? = null,
     val code: String? = null,
     val name: String? = null,
     val parentId: UUID? = null,
@@ -18,5 +18,5 @@ data class AdministrativeDivisionDTO(
     val fullName: String? = null,
     val path: String? = null,
     val isActive: Boolean = false,
-    val isDeleted: Boolean = false
+    val isDeleted: Boolean = false,
 ) : Serializable

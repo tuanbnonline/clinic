@@ -12,13 +12,15 @@ import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.config.I18n
+import vn.vietlife.core.constant.outpatient.RegisterOrderStatus
+import vn.vietlife.core.constant.outpatient.RegisterOrderType
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
+import vn.vietlife.core.constant.payment.FeeStatus
 import vn.vietlife.outpatientservice.business.event.ClsServicePaymentCompletedEvent
 import vn.vietlife.outpatientservice.business.event.RegisterServiceExecutedEvent
 import vn.vietlife.outpatientservice.business.examination.dto.response.projection.PrescribedServiceResponse
 import vn.vietlife.outpatientservice.business.examination.entity.ExamEntity
 import vn.vietlife.outpatientservice.business.examination.service.ExamService
-import vn.vietlife.outpatientservice.business.register.constants.FeeStatus
 import vn.vietlife.outpatientservice.business.register.dto.request.PrescribedService
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterServiceInformation
@@ -34,7 +36,6 @@ import vn.vietlife.outpatientservice.business.register.dto.response.registerserv
 import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterOrderEntity
-import vn.vietlife.outpatientservice.business.register.entity.RegisterOrderEntity.RegisterOrderStatus
 import vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEntity
 import vn.vietlife.outpatientservice.business.register.exception.RegisterServiceOperationException
 import vn.vietlife.outpatientservice.business.register.repository.RegisterRepository
@@ -507,7 +508,7 @@ class RegisterServiceService(
                 registerOrderNumber = registerOrder.registerOrderNumber
                 serviceTypeId = registerOrder.serviceTypeId
                 deptService = registerOrder.deptService
-                orderType = RegisterServiceEntity.OrderType.BY_REGISTER
+                orderType = RegisterOrderType.BY_REGISTER
 
                 userOrder = requestUtils.getEmployeeId()
                 deptOrder = requestUtils.getDepartmentId()
@@ -638,11 +639,11 @@ class RegisterServiceService(
             examId = exam?.id,
             registerOrderNumber = registerOrder.registerOrderNumber,
             registerOrderId = registerOrder.id,
-            orderType = RegisterServiceEntity.OrderType.BY_REGISTER,
+            orderType = RegisterOrderType.BY_REGISTER,
             serviceTypeId = registerOrder.serviceTypeId,
             serviceGroupId = registerOrder.serviceGroupId,
             serviceId = registerServiceInfo.serviceId,
-            typePriceId = registerServiceInfo.priceTypeId,
+            typePriceId = if (registerServiceInfo.isCombo != true) registerServiceInfo.priceTypeId else null,
             priceId = registerServiceInfo.priceId,
             price = if (registerServiceInfo.isCombo != true) registerServiceInfo.price else null,
             quantity = registerServiceInfo.quantity?.toInt(),

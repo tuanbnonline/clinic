@@ -3,7 +3,7 @@ package vn.vietlife.pharmaservice.business.pharma.service
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
-import vn.vietlife.pharmaservice.business.pharma.constant.PharmaTemplateType
+import vn.vietlife.core.constant.pharma.PharmaTemplateType
 import vn.vietlife.pharmaservice.business.pharma.dto.request.PharmaTemplateWithDetails
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.PharmaTemplateProjection
 import vn.vietlife.pharmaservice.business.pharma.entity.PharmaTemplate

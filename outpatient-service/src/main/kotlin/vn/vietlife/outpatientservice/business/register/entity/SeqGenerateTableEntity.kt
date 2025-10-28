@@ -1,10 +1,6 @@
 package vn.vietlife.outpatientservice.business.register.entity
 
-import jakarta.persistence.Entity
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
+import jakarta.persistence.*
 import java.util.*
 
 @Entity
@@ -17,8 +13,4 @@ class SeqGenerateTableEntity(
     var currentSeq: Int = 0
 
 ) {
-    enum class Table {
-        PATIENT,
-        REGISTER,
-    }
 }

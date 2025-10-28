@@ -26,7 +26,7 @@ LEFT JOIN system.sys_service ss ON hrs.service_id = ss.id
 WHERE hfd.is_deleted = FALSE
   AND hfd.is_active = TRUE
   AND hfd.fee_id = :feeId
-  AND (:status IS NULL OR hrs.status = :status)
+  AND (:status IS NULL OR hrs.status = cast(:#{#status.name} as hms.register_service_status))
     """, nativeQuery = true
     )
     fun findByFeeId(feeId: UUID, status: RegisterServiceStatus?): List<FeeDetailResponse>

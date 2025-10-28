@@ -1,6 +1,6 @@
 package vn.vietlife.business.system.entity
 
-import vn.vietlife.shared.AbnormalFlag
+import vn.vietlife.core.constant.lis.LisAbnormalFlag
 import vn.vietlife.utils.exception.ValidationException
 
 
@@ -26,7 +26,7 @@ class ReferenceRangeValue(
         }
     }
 
-    fun getFlag(value: Float): AbnormalFlag {
+    fun getFlag(value: Float): LisAbnormalFlag {
         // Kiểm tra xem giá trị có thấp hơn cận dưới hay không
         // Nếu minValue là null, coi như không có cận dưới, nên không thể "thấp hơn"
         val isBelowMin = when {
@@ -44,9 +44,9 @@ class ReferenceRangeValue(
         }
 
         return when {
-            isBelowMin -> AbnormalFlag.LOW
-            isAboveMax -> AbnormalFlag.HIGH
-            else -> AbnormalFlag.NORMAL // Nếu không thấp hơn min và không cao hơn max, thì là bình thường
+            isBelowMin -> LisAbnormalFlag.LOW
+            isAboveMax -> LisAbnormalFlag.HIGH
+            else -> LisAbnormalFlag.NORMAL // Nếu không thấp hơn min và không cao hơn max, thì là bình thường
         }
     }
 

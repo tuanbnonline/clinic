@@ -1,4 +1,4 @@
-package vn.vietlife.pharmaservice.business.pharma.constant
+package vn.vietlife.core.constant.pharma
 
 enum class PharmaTemplateType {
     OUTPATIENT_PRESCRIPTION,

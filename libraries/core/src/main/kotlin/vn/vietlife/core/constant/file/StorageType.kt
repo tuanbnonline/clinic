@@ -1,4 +1,4 @@
-package vn.vietlife.core.constant
+package vn.vietlife.core.constant.file
 
 enum class StorageType {
     LOCAL,

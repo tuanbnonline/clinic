@@ -62,7 +62,7 @@ END' LANGUAGE plpgsql;
 DO
 'BEGIN
 IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = ''register_service_status'') THEN
-    CREATE TYPE register_service_status AS ENUM (''CREATED'',''PENDING_PAYMENT'', ''PENDING_EXECUTION'', ''CANCELLED'');
+    CREATE TYPE hms.register_service_status AS ENUM (''CREATED'',''PENDING_PAYMENT'', ''PENDING_EXECUTION'', ''CANCELLED'');
     END IF;
 END' LANGUAGE plpgsql;
 
@@ -70,6 +70,28 @@ DO
 'BEGIN
 IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = ''patient_resource'') THEN
     CREATE TYPE patient_resource AS ENUM (''CLINIC_SYSTEM'',''PHARMACY_SYSTEM'');
+    END IF;
+END' LANGUAGE plpgsql;
+
+DO
+'BEGIN
+IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = ''register_status'') THEN
+    CREATE TYPE hms.register_status AS ENUM (''NEW'',
+        ''IN_EXAMINATION'',
+        ''WAITING_FOR_LAB'',
+        ''WAITING_FOR_CONCLUSION'',
+        ''IN_LAB_PROCESS'',
+        ''COMPLETED'',
+        ''FINISHED'',
+        ''CANCELED'');
+    END IF;
+END' LANGUAGE plpgsql;
+
+DO
+'BEGIN
+IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = ''register_order_type'') THEN
+    CREATE TYPE hms.register_order_type AS ENUM (''BY_REGISTER'',
+        ''BY_PATIENT'');
     END IF;
 END' LANGUAGE plpgsql;
 

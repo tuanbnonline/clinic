@@ -1,7 +1,7 @@
 package vn.vietlife.outpatientservice.business.lis.cytology
 
 import com.fasterxml.jackson.annotation.JsonProperty
-import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderStatus
+import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 import java.time.LocalDateTime
 import java.util.*
 

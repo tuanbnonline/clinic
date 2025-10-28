@@ -1,6 +1,9 @@
 package vn.vietlife.pharmaservice.business.pharma.entity
 
 import jakarta.persistence.*
+import org.hibernate.annotations.Type
+import vn.vietlife.core.config.enum.ScopeEnumType
+import vn.vietlife.core.config.enum.StockDocumentStatusEnumType
 import vn.vietlife.core.constant.Scope
 import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import vn.vietlife.utils.audit.BaseEntity
@@ -14,6 +17,8 @@ class StockDocumentPatient(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     var id: UUID? = null,
+    @Type(value = ScopeEnumType::class)
+    @Column(columnDefinition = "hms.scope")
     var scope: Scope? = null,
     var psdDetailId: UUID? = null,
     var pharmaId: UUID? = null,
@@ -53,6 +58,8 @@ class StockDocumentPatient(
     var deptId: UUID? = null,
     var paymentStatus: UUID? = null,
     var amountPaid: BigDecimal? = null,
+    @Type(StockDocumentStatusEnumType::class)
+    @Column(columnDefinition = "hms.stock_document_status")
     var statusDocument: StockDocumentStatus? = null,
     var description: String? = null,
     var isActive: Boolean? = true,

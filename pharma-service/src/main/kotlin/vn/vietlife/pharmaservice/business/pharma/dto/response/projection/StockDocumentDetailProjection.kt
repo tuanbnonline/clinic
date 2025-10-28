@@ -1,5 +1,6 @@
 package vn.vietlife.pharmaservice.business.pharma.dto.response.projection
 
+import vn.vietlife.core.constant.pharma.StockDocumentDetailStatus
 import java.math.BigDecimal
 import java.util.*
 
@@ -28,7 +29,7 @@ interface StockDocumentDetailProjection {
     fun getTotalPurchaseValue(): BigDecimal?
     fun getTotalCostValue(): BigDecimal?
     fun getTotalPayment(): BigDecimal?
-    fun getStatus(): Int?
+    fun getStatus(): StockDocumentDetailStatus?
     fun getPharmaResourceId(): UUID?
     fun getPharmaResourceName(): String?
     fun getDocRef(): UUID?

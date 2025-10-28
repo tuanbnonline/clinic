@@ -1,7 +1,7 @@
 package vn.vietlife.customerservice.business.promotion.dto.response
 
+import vn.vietlife.core.constant.customer.VoucherStatus
 import vn.vietlife.customerservice.business.promotion.entity.Voucher
-import vn.vietlife.customerservice.business.promotion.entity.VoucherStatus
 import java.io.Serializable
 import java.util.*
 

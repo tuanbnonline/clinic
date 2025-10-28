@@ -1,22 +1,21 @@
 package vn.vietlife.core.config.enum
 
 import org.hibernate.engine.spi.SharedSessionContractImplementor
-import vn.vietlife.core.constant.DepartmentStorageType
-import vn.vietlife.core.constant.ExamConclusionTreatmentPlan
-import vn.vietlife.core.constant.ExamNursingStatus
-import vn.vietlife.core.constant.ExamPrescriptionStatus
-import vn.vietlife.core.constant.ExamPrescriptionType
-import vn.vietlife.core.constant.ForecastType
-import vn.vietlife.core.constant.WarehouseType
-import vn.vietlife.core.constant.outpatient.PatientResource
-import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
-import vn.vietlife.core.constant.outpatient.RegisterTypePolicy
+import vn.vietlife.core.constant.*
+import vn.vietlife.core.constant.admin.*
+import vn.vietlife.core.constant.customer.*
+import vn.vietlife.core.constant.file.ObjectType
+import vn.vietlife.core.constant.file.StorageType
+import vn.vietlife.core.constant.lis.LisAbnormalFlag
+import vn.vietlife.core.constant.lis.LisTypeData
+import vn.vietlife.core.constant.outpatient.*
+import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 import vn.vietlife.core.constant.paraclinical.SurgeryReportStatus
-import vn.vietlife.core.constant.pharma.PharmaTransactionLogType
-import vn.vietlife.core.constant.pharma.StockDocumentStatus
-import vn.vietlife.core.constant.pharma.StockForecastingTotalStatus
-import vn.vietlife.core.constant.pharma.StockForecastingTotalType
-import vn.vietlife.core.constant.pharma.StorageExportStatus
+import vn.vietlife.core.constant.payment.FeeCashOtherType
+import vn.vietlife.core.constant.payment.FeeStatus
+import vn.vietlife.core.constant.payment.FeeType
+import vn.vietlife.core.constant.payment.FeeTypeExpense
+import vn.vietlife.core.constant.pharma.*
 import vn.vietlife.core.constant.user.Platform
 import vn.vietlife.core.constant.user.UserLocale
 import vn.vietlife.core.constant.user.UserStatus
@@ -70,26 +69,113 @@ class StockForecastingTotalTypeEnumType :
 class StockForecastingTotalStatusEnumType :
     PostgreSQLEnumType<StockForecastingTotalStatus>(StockForecastingTotalStatus::class)
 
-class PharmaTransactionLogTypeEnumType :
-    PostgreSQLEnumType<PharmaTransactionLogType>(PharmaTransactionLogType::class)
+class PharmaTransactionLogTypeEnumType : PostgreSQLEnumType<PharmaTransactionLogType>(PharmaTransactionLogType::class)
 
-class StockDocumentStatusEnumType :
-    PostgreSQLEnumType<StockDocumentStatus>(StockDocumentStatus::class)
+class StockDocumentStatusEnumType : PostgreSQLEnumType<StockDocumentStatus>(StockDocumentStatus::class)
 
-class StorageExportStatusEnumType :
-    PostgreSQLEnumType<StorageExportStatus>(StorageExportStatus::class)
+class StorageExportStatusEnumType : PostgreSQLEnumType<StorageExportStatus>(StorageExportStatus::class)
 
-class RegisterTypePolicyEnumType :
-    PostgreSQLEnumType<RegisterTypePolicy>(RegisterTypePolicy::class)
+class RegisterTypePolicyEnumType : PostgreSQLEnumType<RegisterTypePolicy>(RegisterTypePolicy::class)
 
-class RegisterServiceStatusEnumType :
-    PostgreSQLEnumType<RegisterServiceStatus>(RegisterServiceStatus::class)
+class RegisterServiceStatusEnumType : PostgreSQLEnumType<RegisterServiceStatus>(RegisterServiceStatus::class)
 
-class PatientResourceEnumType :
-    PostgreSQLEnumType<PatientResource>(PatientResource::class)
+class PatientResourceEnumType : PostgreSQLEnumType<PatientResource>(PatientResource::class)
 
-class SurgeryReportStatusEnumType :
-    PostgreSQLEnumType<SurgeryReportStatus>(SurgeryReportStatus::class)
+class SurgeryReportStatusEnumType : PostgreSQLEnumType<SurgeryReportStatus>(SurgeryReportStatus::class)
 
 class ExamConclusionTreatmentPlanType :
     PostgreSQLEnumType<ExamConclusionTreatmentPlan>(ExamConclusionTreatmentPlan::class)
+
+//Outpatient
+class RegisterStatusEnumType : PostgreSQLEnumType<RegisterStatus>(RegisterStatus::class)
+
+class RegisterOrderTypeEnumType : PostgreSQLEnumType<RegisterOrderType>(RegisterOrderType::class)
+
+class ExaminationDocTypeEnumType : PostgreSQLEnumType<ExaminationDocType>(ExaminationDocType::class)
+
+class ExamIcdTypeEnumType : PostgreSQLEnumType<ExamIcdType>(ExamIcdType::class)
+
+class ProtocolConfigTypeEnumType : PostgreSQLEnumType<ProtocolConfigType>(ProtocolConfigType::class)
+
+class ExaminationStatusEnumType : PostgreSQLEnumType<ExaminationStatus>(ExaminationStatus::class)
+
+class CultivationStatusEnumType : PostgreSQLEnumType<CultivationStatus>(CultivationStatus::class)
+
+class AbnormalFlagEnumType : PostgreSQLEnumType<AbnormalFlag>(AbnormalFlag::class)
+
+class SpecimenTestStatusEnumType : PostgreSQLEnumType<SpecimenTestStatus>(SpecimenTestStatus::class)
+
+class SpecimenStatusEnumType : PostgreSQLEnumType<SpecimenStatus>(SpecimenStatus::class)
+
+class ServiceResultTestStatusEnumType : PostgreSQLEnumType<ServiceResultTestStatus>(ServiceResultTestStatus::class)
+
+
+class RegisterOrderStatusEnumType : PostgreSQLEnumType<RegisterOrderStatus>(RegisterOrderStatus::class)
+
+//Pharma
+class StockForecastStatusEnumType : PostgreSQLEnumType<StockForecastStatus>(StockForecastStatus::class)
+
+class StockDocumentDetailStatusEnumType :
+    PostgreSQLEnumType<StockDocumentDetailStatus>(StockDocumentDetailStatus::class)
+
+class PharmaTemplateTypeEnumType : PostgreSQLEnumType<PharmaTemplateType>(PharmaTemplateType::class)
+
+class StockDocumentTypeEnumType : PostgreSQLEnumType<StockDocumentType>(StockDocumentType::class)
+
+//Common
+class ScopeEnumType : PostgreSQLEnumType<Scope>(Scope::class)
+
+//File
+class ObjectTypeEnumType : PostgreSQLEnumType<ObjectType>(ObjectType::class)
+
+class StorageTypeEnumType : PostgreSQLEnumType<StorageType>(StorageType::class)
+//Admin
+
+class AdministrativeDivisionTypeEnumType :
+    PostgreSQLEnumType<AdministrativeDivisionType>(AdministrativeDivisionType::class)
+
+class QuestionTypeEnumType : PostgreSQLEnumType<QuestionType>(QuestionType::class)
+
+class StorageRoleEnumType : PostgreSQLEnumType<StorageRole>(StorageRole::class)
+
+class PeriodTypeEnumType : PostgreSQLEnumType<PeriodType>(PeriodType::class)
+
+class MapTypeFeeCancelReturnEnumType : PostgreSQLEnumType<MapTypeFeeCancelReturn>(MapTypeFeeCancelReturn::class)
+
+class EmployeePartnerSaleStatusEnumType :
+    PostgreSQLEnumType<EmployeePartnerSaleStatus>(EmployeePartnerSaleStatus::class)
+
+class MedicineInteractionTypeEnumType : PostgreSQLEnumType<MedicineInteractionType>(MedicineInteractionType::class)
+
+class MedicineInteractionIndexEnumType : PostgreSQLEnumType<MedicineInteractionIndex>(MedicineInteractionIndex::class)
+class TypeDataEnumType : PostgreSQLEnumType<TypeData>(TypeData::class)
+
+//Customer
+class AppointmentStatusEnumType : PostgreSQLEnumType<AppointmentStatus>(AppointmentStatus::class)
+
+class MembershipCardStatusEnumType : PostgreSQLEnumType<MembershipCardStatus>(MembershipCardStatus::class)
+
+class MembershipSerialStatusEnumType : PostgreSQLEnumType<MembershipSerialStatus>(MembershipSerialStatus::class)
+
+class VoucherStatusEnumType : PostgreSQLEnumType<VoucherStatus>(VoucherStatus::class)
+
+class VoucherSerialStatusEnumType : PostgreSQLEnumType<VoucherSerialStatus>(VoucherSerialStatus::class)
+
+class CustomerPaymentStatusEnumType : PostgreSQLEnumType<CustomerPaymentStatus>(CustomerPaymentStatus::class)
+
+//Paraclinical
+class ClsServiceResultHeaderStatusEnumType :
+    PostgreSQLEnumType<ClsServiceResultHeaderStatus>(ClsServiceResultHeaderStatus::class)
+
+//Payment
+class FeeTypeEnumType : PostgreSQLEnumType<FeeType>(FeeType::class)
+
+class FeeCashOtherTypeEnumType : PostgreSQLEnumType<FeeCashOtherType>(FeeCashOtherType::class)
+
+class FeeStatusEnumType : PostgreSQLEnumType<FeeStatus>(FeeStatus::class)
+
+class FeeTypeExpenseEnumType : PostgreSQLEnumType<FeeTypeExpense>(FeeTypeExpense::class)
+
+//Lis
+class LisTypeDataEnumType : PostgreSQLEnumType<LisTypeData>(LisTypeData::class)
+class LisAbnormalFlagEnumType : PostgreSQLEnumType<LisAbnormalFlag>(LisAbnormalFlag::class)

@@ -1,21 +1,21 @@
 package vn.vietlife.adminservice.business.category.service
 
 import jakarta.transaction.Transactional
-import org.springframework.core.io.ClassPathResource
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.adminservice.business.category.dto.request.SearchStoragePharmaRequest
 import vn.vietlife.adminservice.business.category.dto.response.StoragePharmaResponse
-import vn.vietlife.adminservice.business.category.entity.Pharma
 import vn.vietlife.adminservice.business.category.entity.StoragePharma
 import vn.vietlife.adminservice.business.category.repository.StoragePharmaRepository
 import vn.vietlife.adminservice.business.category.service.impl.PharmaService
 import vn.vietlife.adminservice.business.category.service.impl.StorageService
 import vn.vietlife.importer.jxls.reader.ExcelImporter
+import vn.vietlife.utils.FileUtils
 import vn.vietlife.utils.RequestUtils
 import java.io.ByteArrayInputStream
+import java.io.FileNotFoundException
 import java.util.*
 
 @Service
@@ -43,14 +43,11 @@ class StoragePharmaService(
     }
 
     fun downloadImportTemplate(): ByteArray? {
-        val resource = ClassPathResource("import-template/storage-pharma.xlsx")
-        if (!resource.exists()) {
-            return null
-        }
-        return resource.inputStream.readAllBytes()
+        return FileUtils.downloadResourceByPath("import-template/storage-pharma.xlsx")?.readAllBytes()
+            ?: throw FileNotFoundException("Không tìm thấy file mẫu")
     }
 
-    fun importExcel(file: MultipartFile,storageId:UUID): MutableList<StoragePharma> {
+    fun importExcel(file: MultipartFile, storageId: UUID): MutableList<StoragePharma> {
         val model = mutableMapOf<String, Any?>()
         val storagePharmas: MutableList<StoragePharma> = mutableListOf()
         model["storagePharmas"] = storagePharmas

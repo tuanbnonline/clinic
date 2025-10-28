@@ -2,7 +2,7 @@ package vn.vietlife.outpatientservice.business.examination.service
 
 import com.fasterxml.jackson.databind.ObjectMapper
 import org.springframework.stereotype.Service
-import vn.vietlife.outpatientservice.business.examination.constants.ExamIcdType
+import vn.vietlife.core.constant.outpatient.ExamIcdType
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamIcdResponse
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamOverviewResponse
 import vn.vietlife.outpatientservice.business.examination.entity.ExamIcdEntity

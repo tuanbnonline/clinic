@@ -1,12 +1,9 @@
 package vn.vietlife.customerservice.business.servicecustomercombo.entity
 
-import jakarta.persistence.Entity
-import jakarta.persistence.EntityListeners
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
-import vn.vietlife.customerservice.constant.PaymentStatus
+import jakarta.persistence.*
+import org.hibernate.annotations.Type
+import vn.vietlife.core.config.enum.CustomerPaymentStatusEnumType
+import vn.vietlife.core.constant.customer.CustomerPaymentStatus
 import vn.vietlife.utils.audit.BaseEntity
 import vn.vietlife.utils.audit.HasSiteIdEntity
 import vn.vietlife.utils.audit.HasSiteIdEntityListener
@@ -31,7 +28,9 @@ class ServiceComboCustomer(
     var priceBase: BigDecimal? = null,
     var priceSell: BigDecimal? = null,
     var employeeId: UUID? = null,
-    var paymentStatus: PaymentStatus? = PaymentStatus.UNPAID,
+    @Type(CustomerPaymentStatusEnumType::class)
+    @Column(columnDefinition = "hms.customer_payment_status")
+    var paymentStatus: CustomerPaymentStatus? = CustomerPaymentStatus.UNPAID,
     var note: String? = null,
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,

@@ -7,7 +7,10 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
 import vn.vietlife.core.constant.FixedCategoryCode
-import vn.vietlife.outpatientservice.business.examination.constants.ExamIcdType
+import vn.vietlife.core.constant.outpatient.ExamIcdType
+import vn.vietlife.core.constant.outpatient.ExaminationDocType
+import vn.vietlife.core.constant.outpatient.ExaminationStatus
+import vn.vietlife.core.constant.payment.FeeStatus
 import vn.vietlife.outpatientservice.business.examination.dto.request.ExaminationSearch
 import vn.vietlife.outpatientservice.business.examination.dto.request.NursingCareSearch
 import vn.vietlife.outpatientservice.business.examination.dto.response.projection.NursingCareProjection
@@ -17,9 +20,6 @@ import vn.vietlife.outpatientservice.business.examination.exception.ExamExceptio
 import vn.vietlife.outpatientservice.business.examination.exception.ExamNotFoundException
 import vn.vietlife.outpatientservice.business.examination.repository.ExamProtocolRepository
 import vn.vietlife.outpatientservice.business.examination.repository.ExamRepository
-import vn.vietlife.outpatientservice.business.register.constants.ExaminationDocType
-import vn.vietlife.outpatientservice.business.register.constants.ExaminationStatus
-import vn.vietlife.outpatientservice.business.register.constants.FeeStatus
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterServiceInformation
 import vn.vietlife.outpatientservice.business.register.dto.response.IOutpatientVisit
@@ -79,7 +79,7 @@ class ExamService(
         return examRepository.search(
             examinationSearch,
             FixedCategoryCode.EXAMINATION_CODE.code,
-            FeeStatus.PAID.ordinal,
+            FeeStatus.PAID,
             pageable
         )
     }
@@ -93,17 +93,17 @@ class ExamService(
     ): ExamEntity {
         val countExam = examRepository.countByRegisterId(register.id!!)
 
-        val exam = examRepository.findPrimaryExamByRegister(register.id!!, ExaminationDocType.PRIMARY) ?: ExamEntity()
 
         val examEntity =
-            exam.apply {
+            ExamEntity().apply {
                 siteId = requestUtils.getSiteId()
                 registerId = register.id
                 patientId = patient.id
                 serviceId = registerServiceInfo.serviceId
                 deptId = registerServiceInfo.deptService
-                examNumber = if (exam.examNumber == null) register.code + "-" + (countExam + 1) else exam.examNumber
-                examDocType = ExaminationDocType.PRIMARY
+                examNumber = register.code + "-" + (countExam + 1)
+                examDocType =
+                    if (registerServiceInfo.isPrimaryExamination == true) ExaminationDocType.PRIMARY else ExaminationDocType.SECONDARY
                 examDate = LocalDate.now()
                 examTime = LocalDateTime.now()
                 examStatus = ExaminationStatus.NEW
@@ -230,5 +230,9 @@ class ExamService(
             logger.error("Error save Exam after payment", e)
             throw e
         }
+    }
+
+    fun deleteAllByRegisterId(registerId:UUID): List<ExamEntity> {
+        return examRepository.deleteByRegisterId(registerId)
     }
 }

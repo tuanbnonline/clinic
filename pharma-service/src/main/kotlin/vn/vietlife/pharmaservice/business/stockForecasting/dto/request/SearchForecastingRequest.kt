@@ -1,6 +1,6 @@
 package vn.vietlife.pharmaservice.business.stockForecasting.dto.request
 
-import vn.vietlife.pharmaservice.business.constant.StockForecastStatus
+import vn.vietlife.core.constant.pharma.StockForecastStatus
 import java.time.LocalDate
 import java.util.*
 

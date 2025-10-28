@@ -1,7 +1,9 @@
 package vn.vietlife.outpatientservice.business.register.entity
 
 import jakarta.persistence.*
-import vn.vietlife.outpatientservice.business.register.constants.ExaminationStatus
+import org.hibernate.annotations.Type
+import vn.vietlife.core.config.enum.RegisterStatusEnumType
+import vn.vietlife.core.constant.outpatient.RegisterStatus
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.RegisterEntityProjection
 import vn.vietlife.utils.audit.BaseEntity
@@ -56,7 +58,9 @@ class RegisterEntity(
     var priorityType: UUID? = null,
     var isAppointment: Boolean? = null,
     var appointmentId: UUID? = null,
-    var status: ExaminationStatus? = ExaminationStatus.NEW,
+    @Type(RegisterStatusEnumType::class)
+    @Column(columnDefinition = "hms.register_status")
+    var status: RegisterStatus? = RegisterStatus.NEW,
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,
     var registerEmpId: UUID? = null,
@@ -130,7 +134,7 @@ class RegisterEntity(
         priorityType = projection.getPriorityType(),
         isAppointment = projection.getIsAppointment(),
         appointmentId = projection.getAppointmentId(),
-        status = projection.getStatus()?.let { ExaminationStatus.entries[it.toInt()] },
+        status = projection.getStatus(),
         isActive = projection.getIsActive(),
         isDeleted = projection.getIsDeleted(),
         registerEmpId = projection.getRegisterEmpId(),
