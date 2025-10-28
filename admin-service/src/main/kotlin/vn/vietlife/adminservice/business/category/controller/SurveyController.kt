@@ -22,27 +22,19 @@ class SurveyController(
 ) {
 
     @GetMapping("/search")
-    fun search(search: SearchSurveyRequestDTO, pageable: Pageable): BaseResponse {
-        return BaseResponse(surveyService.search(search, pageable))
-    }
+    fun search(search: SearchSurveyRequestDTO, pageable: Pageable) =
+        BaseResponse(surveyService.search(search, pageable))
 
     @GetMapping("/{id}")
-    fun getById(@PathVariable id: UUID): BaseResponse {
-        return BaseResponse(surveyService.findById(id))
-    }
+    fun getById(@PathVariable id: UUID) = BaseResponse(surveyService.findById(id))
 
     @PostMapping
-    fun createSurvey(@RequestBody survey: Survey): BaseResponse {
-        return BaseResponse(surveyService.create(survey))
-    }
+    fun createSurvey(@RequestBody survey: Survey) = BaseResponse(surveyService.create(survey))
 
     @PutMapping("/{id}")
-    fun updateSurvey(@PathVariable id: UUID, @RequestBody survey: Survey): BaseResponse {
-        return BaseResponse(surveyService.update(id, survey))
-    }
+    fun updateSurvey(@PathVariable id: UUID, @RequestBody survey: Survey) =
+        BaseResponse(surveyService.update(id, survey))
 
     @DeleteMapping("/{id}")
-    fun deleteById(@PathVariable id: UUID): BaseResponse {
-        return BaseResponse(surveyService.deleteById(id))
-    }
+    fun deleteById(@PathVariable id: UUID) = BaseResponse(surveyService.deleteById(id))
 }

@@ -10,7 +10,7 @@ import vn.vietlife.utils.payload.BaseResponse
 import java.time.LocalDateTime
 
 @RestControllerAdvice
-class BaseResponseWrapperAdvice : ResponseBodyAdvice<BaseResponse> {
+class BaseResponseWrapperAdvice : ResponseBodyAdvice<BaseResponse<Any>> {
 
     private val log = LoggerFactory.getLogger(BaseResponseWrapperAdvice::class.java)
 
@@ -22,13 +22,13 @@ class BaseResponseWrapperAdvice : ResponseBodyAdvice<BaseResponse> {
     }
 
     override fun beforeBodyWrite(
-        body: BaseResponse?,
+        body: BaseResponse<Any>?,
         returnType: MethodParameter,
         selectedContentType: MediaType,
         selectedConverterType: Class<out HttpMessageConverter<*>>,
         request: ServerHttpRequest,
         response: ServerHttpResponse
-    ): BaseResponse? {
+    ): BaseResponse<Any>? {
         if (body == null) return null
 
         log.info(

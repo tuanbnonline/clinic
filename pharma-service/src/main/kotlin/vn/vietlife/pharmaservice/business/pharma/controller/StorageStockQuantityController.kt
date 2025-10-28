@@ -6,7 +6,12 @@ import org.springframework.data.domain.Pageable
 import org.springframework.http.HttpHeaders
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
-import org.springframework.web.bind.annotation.*
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RequestParam
+import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.pharmaservice.business.constant.ENDPOINT_PREFIX
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchBatchOrdered
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchBatchesWithRemainDTO
@@ -30,17 +35,13 @@ class StorageStockQuantityController(
     fun searchPharmaWithRemain(
         search: SearchPharmaWithRemainDTO,
         pageable: Pageable,
-    ): BaseResponse {
-        return BaseResponse(storageStockQuantityService.searchPharmaWithRemain(search, pageable))
-    }
+    ) = BaseResponse(storageStockQuantityService.searchPharmaWithRemain(search, pageable))
 
     @GetMapping("/batches")
     fun searchBatchesWithRemain(
         search: SearchBatchesWithRemainDTO,
         pageable: Pageable,
-    ): BaseResponse {
-        return BaseResponse(storageStockQuantityService.searchBatchesWithRemain(search, pageable))
-    }
+    ) = BaseResponse(storageStockQuantityService.searchBatchesWithRemain(search, pageable))
 
     @GetMapping("/distribute-pharma")
     fun distributePharma(
@@ -48,15 +49,13 @@ class StorageStockQuantityController(
         storageId: UUID,
         quantity: Double,
         ignoreBooking: Boolean = true,
-    ): BaseResponse {
-        return BaseResponse(
-            storageStockBookingService.distributeBatchByPharmaIdAndStorageId(
-                pharmaId,
-                storageId,
-                quantity
-            )
+    ) = BaseResponse(
+        storageStockBookingService.distributeBatchByPharmaIdAndStorageId(
+            pharmaId,
+            storageId,
+            quantity
         )
-    }
+    )
 
     @GetMapping("/pharma-remain")
     fun checkPharmaWithRemain(
@@ -80,17 +79,13 @@ class StorageStockQuantityController(
     @GetMapping("/batches-ordered")
     fun getBatchesOrdered(
         search: SearchBatchOrdered,
-    ): BaseResponse {
-        return BaseResponse(storageStockQuantityService.getBatchesOrdered(search))
-    }
+    ) = BaseResponse(storageStockQuantityService.getBatchesOrdered(search))
 
     @GetMapping("/stock-summary")
     fun getStockSummary(
         search: SearchStorageStockQuantity,
         pageable: Pageable,
-    ): BaseResponse {
-        return BaseResponse(storageStockQuantityService.searchStockSummary(search, pageable))
-    }
+    ) = BaseResponse(storageStockQuantityService.searchStockSummary(search, pageable))
 
     @GetMapping("/export/stock-summary")
     fun getExportStockSummary(
@@ -106,9 +101,7 @@ class StorageStockQuantityController(
     fun getStockSummaryDetail(
         search: SearchStorageStockQuantity,
         pageable: Pageable,
-    ): BaseResponse {
-        return BaseResponse(storageStockQuantityService.searchStockDetail(search, pageable))
-    }
+    ) = BaseResponse(storageStockQuantityService.searchStockDetail(search, pageable))
 
     @GetMapping("/export/stock-detail")
     fun getExportStockDetail(
@@ -117,7 +110,6 @@ class StorageStockQuantityController(
         return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION)
             .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
             .body(ByteArrayResource(storageStockQuantityService.exportSearchStockDetail(search)))
-
     }
 
     @PutMapping("/storage-period-beginning")

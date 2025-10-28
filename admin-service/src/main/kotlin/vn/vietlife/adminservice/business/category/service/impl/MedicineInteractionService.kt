@@ -11,6 +11,7 @@ import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.entity.MedicineInteraction
 import vn.vietlife.adminservice.business.category.repository.MedicineInteractionRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
+import vn.vietlife.core.constant.admin.MedicineInteractionIndex
 
 @Service
 class MedicineInteractionService(
@@ -23,11 +24,11 @@ class MedicineInteractionService(
 
     fun search(search: SearchMedicineInteractionRequest, pageable: Pageable): Page<MedicineInteractionDTO> {
         return when (search.index) {
-            MedicineInteraction.Index.MEDICINE_INTERACTION -> {
+            MedicineInteractionIndex.MEDICINE_INTERACTION -> {
                 repository.searchMedicineInteraction(search, pageable)
             }
 
-            MedicineInteraction.Index.ICD_INTERACTION -> {
+            MedicineInteractionIndex.ICD_INTERACTION -> {
                 repository.searchIcdInteraction(search, pageable)
             }
 
@@ -37,7 +38,7 @@ class MedicineInteractionService(
 
     override fun create(entity: MedicineInteraction): MedicineInteraction {
         return when (entity.index) {
-            MedicineInteraction.Index.ICD_INTERACTION -> {
+            MedicineInteractionIndex.ICD_INTERACTION -> {
                 if (entity.itemId == null) {
                     val allIcds =
                         icdService.search(SearchIcdRequestDTO(groupIcd = entity.groupId!!), Pageable.unpaged()).content
@@ -53,7 +54,7 @@ class MedicineInteractionService(
                 }
             }
 
-            MedicineInteraction.Index.MEDICINE_INTERACTION -> repository.save(entity)
+            MedicineInteractionIndex.MEDICINE_INTERACTION -> repository.save(entity)
             null -> throw NotImplementedError("index not implemented for ${entity.index}")
         }
     }

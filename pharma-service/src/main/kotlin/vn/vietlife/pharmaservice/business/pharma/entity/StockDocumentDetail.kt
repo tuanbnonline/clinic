@@ -1,9 +1,11 @@
 package vn.vietlife.pharmaservice.business.pharma.entity
 
 import jakarta.persistence.*
+import org.hibernate.annotations.Type
+import vn.vietlife.core.config.enum.StockDocumentDetailStatusEnumType
 import vn.vietlife.core.constant.Scope
+import vn.vietlife.core.constant.pharma.StockDocumentDetailStatus
 import vn.vietlife.core.constant.pharma.StockDocumentStatus
-import vn.vietlife.pharmaservice.business.constant.StockDocumentDetailStatus
 import vn.vietlife.utils.audit.BaseEntity
 import java.math.BigDecimal
 import java.time.LocalDate
@@ -35,6 +37,8 @@ class StockDocumentDetail(
     var otherTaxValue: BigDecimal? = null,
     var totalPurchaseValue: BigDecimal? = null,
     var totalCostValue: BigDecimal? = null,
+    @Type(StockDocumentDetailStatusEnumType::class)
+    @Column(columnDefinition = "hms.stock_document_detail_status")
     var status: StockDocumentDetailStatus? = null,
     var pharmaResourceId: UUID? = null,
     var docRef: UUID? = null,

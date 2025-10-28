@@ -7,7 +7,6 @@ import org.springframework.data.jpa.repository.Query
 import vn.vietlife.adminservice.business.category.dto.request.SearchStockPeriodRequestDTO
 import vn.vietlife.adminservice.business.category.dto.response.StockPeriodProjection
 import vn.vietlife.adminservice.business.category.entity.StockPeriod
-import vn.vietlife.utils.constant.FeeStatus
 import java.util.*
 
 interface StockPeriodRepository : JpaRepository<StockPeriod, UUID> {

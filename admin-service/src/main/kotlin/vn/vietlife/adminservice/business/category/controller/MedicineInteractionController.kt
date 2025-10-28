@@ -22,30 +22,22 @@ class MedicineInteractionController(
     val medicineInteractionService: MedicineInteractionService,
 ) {
     @GetMapping("/search")
-    fun searchMedicineInteraction(search: SearchMedicineInteractionRequest, pageable: Pageable): BaseResponse {
-        return BaseResponse(medicineInteractionService.search(search, pageable))
-    }
+    fun searchMedicineInteraction(search: SearchMedicineInteractionRequest, pageable: Pageable) =
+        BaseResponse(medicineInteractionService.search(search, pageable))
 
     @GetMapping("/{id}")
-    fun getMedicineInteractionById(@PathVariable id: UUID): BaseResponse {
-        return BaseResponse(medicineInteractionService.findById(id))
-    }
+    fun getMedicineInteractionById(@PathVariable id: UUID) = BaseResponse(medicineInteractionService.findById(id))
 
     @PostMapping
-    fun createMedicineInteraction(@Validated @RequestBody entity: MedicineInteraction): BaseResponse {
-        return BaseResponse(medicineInteractionService.create(entity))
-    }
+    fun createMedicineInteraction(@Validated @RequestBody entity: MedicineInteraction) =
+        BaseResponse(medicineInteractionService.create(entity))
 
     @PutMapping("/{id}")
     fun updateMedicineInteraction(
         @PathVariable id: UUID,
         @Validated @RequestBody entity: MedicineInteraction
-    ): BaseResponse {
-        return BaseResponse(medicineInteractionService.update(id, entity))
-    }
+    ) = BaseResponse(medicineInteractionService.update(id, entity))
 
     @DeleteMapping("/{id}")
-    fun deleteMedicineInteraction(@PathVariable id: UUID): BaseResponse {
-        return BaseResponse(medicineInteractionService.deleteById(id))
-    }
+    fun deleteMedicineInteraction(@PathVariable id: UUID) = BaseResponse(medicineInteractionService.deleteById(id))
 }

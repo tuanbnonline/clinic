@@ -14,17 +14,12 @@ class PatientRelativesController(
     private val patientRelativesService: PatientRelativesService,
 ) {
     @GetMapping
-    fun getPatientRelatives(@RequestParam patientId: UUID): BaseResponse {
-        return BaseResponse(patientRelativesService.findAllByPatientId(patientId))
-    }
+    fun getPatientRelatives(@RequestParam patientId: UUID) =
+        BaseResponse(patientRelativesService.findAllByPatientId(patientId))
 
     @GetMapping("/get-by-relation-and-patient")
     fun getPatientRelativeByPatientIdAndRelation(
         @RequestParam patientId: UUID,
         @RequestParam relationId: UUID
-    ): BaseResponse {
-        return BaseResponse(patientRelativesService.findByRelationIdAndPatientId(patientId, relationId))
-    }
-
-
+    ) = BaseResponse(patientRelativesService.findByRelationIdAndPatientId(patientId, relationId))
 }

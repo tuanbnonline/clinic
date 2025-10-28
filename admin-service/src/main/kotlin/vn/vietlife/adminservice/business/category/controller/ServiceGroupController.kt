@@ -20,13 +20,9 @@ class ServiceGroupController(
     fun search(
         searchModel: SearchModel,
         pageable: Pageable = Pageable.ofSize(10)
-    ): BaseResponse {
-        return BaseResponse(serviceGroupService.searchCommon(searchModel, pageable))
-    }
+    ) = BaseResponse(serviceGroupService.searchCommon(searchModel, pageable))
 
     @GetMapping("/{id}")
-    fun getById(@PathVariable id: UUID): BaseResponse {
-        return BaseResponse(serviceGroupService.findById(id))
-    }
+    fun getById(@PathVariable id: UUID) = BaseResponse(serviceGroupService.findById(id))
 
 }

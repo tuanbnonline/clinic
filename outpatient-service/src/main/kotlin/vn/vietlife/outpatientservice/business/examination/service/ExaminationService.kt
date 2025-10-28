@@ -3,6 +3,9 @@ package vn.vietlife.outpatientservice.business.examination.service
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.constant.ExamPrescriptionType
+import vn.vietlife.core.constant.outpatient.ExaminationDocType
+import vn.vietlife.core.constant.outpatient.ExaminationStatus
+import vn.vietlife.core.constant.outpatient.RegisterOrderStatus
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.core.constant.user.UserStatus
 import vn.vietlife.outpatientservice.business.examination.dto.ServiceGroupTypePayload
@@ -11,8 +14,6 @@ import vn.vietlife.outpatientservice.business.examination.entity.ExamEntity
 import vn.vietlife.outpatientservice.business.examination.exception.RegisterNotFoundException
 import vn.vietlife.outpatientservice.business.examination.repository.ExamPrescriptionRepository
 import vn.vietlife.outpatientservice.business.examination.repository.ExamRepository
-import vn.vietlife.outpatientservice.business.register.constants.ExaminationDocType
-import vn.vietlife.outpatientservice.business.register.constants.ExaminationStatus
 import vn.vietlife.outpatientservice.business.register.entity.RegisterOrderEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEntity
 import vn.vietlife.outpatientservice.business.register.repository.RegisterRepository
@@ -81,7 +82,7 @@ class ExaminationService(
                     deptOrder = requestUtils.getDepartmentId(),
                     userOrder = requestUtils.getEmployeeId(),
                     deptService = it.departmentId,
-                    status = RegisterOrderEntity.RegisterOrderStatus.CREATED
+                    status = RegisterOrderStatus.CREATED
                 )
             }
         )

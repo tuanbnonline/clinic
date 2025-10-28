@@ -3,7 +3,7 @@ package vn.vietlife.pharmaservice.business.pharma.dto.request
 
 import vn.vietlife.core.constant.StockDocPurpose
 import vn.vietlife.core.constant.pharma.StockDocumentStatus
-import vn.vietlife.pharmaservice.business.constant.StockDocumentType
+import vn.vietlife.core.constant.pharma.StockDocumentType
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.util.*

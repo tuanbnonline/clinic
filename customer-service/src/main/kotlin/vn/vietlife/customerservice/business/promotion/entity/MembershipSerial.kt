@@ -1,10 +1,9 @@
 package vn.vietlife.customerservice.business.promotion.entity
 
-import jakarta.persistence.Entity
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
+import jakarta.persistence.*
+import org.hibernate.annotations.Type
+import vn.vietlife.core.config.enum.MembershipSerialStatusEnumType
+import vn.vietlife.core.constant.customer.MembershipSerialStatus
 import vn.vietlife.utils.audit.BaseEntity
 import vn.vietlife.utils.exception.ErrorCode
 import java.time.LocalDate
@@ -23,13 +22,9 @@ class MembershipSerial(
     var customerId: UUID? = null,
     var issueDate: LocalDate? = null,
     var expireDate: LocalDate? = null,
+    @Type(MembershipSerialStatusEnumType::class)
+    @Column(columnDefinition = "hms.membership_serial_status")
     var status: MembershipSerialStatus? = null,
     var isDeleted: Boolean? = false,
 ) : BaseEntity()
 
-enum class MembershipSerialStatus {
-    NEW,
-    ISSUED,
-    EXPIRED,
-    CANCELED
-}

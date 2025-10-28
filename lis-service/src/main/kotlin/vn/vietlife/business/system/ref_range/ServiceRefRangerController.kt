@@ -14,14 +14,11 @@ class ServiceRefRangerController(
 ) {
 
     @GetMapping("/type-data")
-    fun findAllDisplayNameTypeData(): Any? {
-        return BaseResponse(serviceRefRangeService.findAllDisplayNameTypeData())
-    }
+    fun findAllDisplayNameTypeData() = BaseResponse(serviceRefRangeService.findAllDisplayNameTypeData())
 
     @PostMapping("/service-parameter")
-    fun getRefRangeServiceParameter(@RequestBody param: RefRangeServiceParameterRequest): Any? {
-        return BaseResponse(serviceRefRangeService.getRefRangeServiceParameter(param))
-    }
+    fun getRefRangeServiceParameter(@RequestBody param: RefRangeServiceParameterRequest) =
+        BaseResponse(serviceRefRangeService.getRefRangeServiceParameter(param))
 
     @PostMapping
     fun createOrUpdate(@RequestBody param: LisServiceParameterRequest) {

@@ -4,8 +4,8 @@ import org.springframework.cloud.openfeign.FeignClient
 import org.springframework.http.MediaType
 import org.springframework.web.bind.annotation.*
 import org.springframework.web.multipart.MultipartFile
-import vn.vietlife.core.constant.StorageType
 import vn.vietlife.core.constant.file.ObjectType
+import vn.vietlife.core.constant.file.StorageType
 import vn.vietlife.utils.feign.config.MultipartFeignConfig
 import vn.vietlife.utils.feign.dto.request.file.DeleteAttachmentFeignRequest
 import vn.vietlife.utils.feign.dto.response.ObjectFileResponse

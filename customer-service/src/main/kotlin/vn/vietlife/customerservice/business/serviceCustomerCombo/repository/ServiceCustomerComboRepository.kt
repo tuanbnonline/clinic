@@ -1,15 +1,15 @@
-package vn.vietlife.customerservice.business.serviceCustomerCombo.repository
+package vn.vietlife.customerservice.business.servicecustomercombo.repository
 
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
-import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.request.SearchServiceCustomerComboRequestDTO
-import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.ServiceComboCustomerAmount
-import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.ServiceComboCustomerResponse
-import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.projection.ServiceComboProjection
-import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.projection.ServiceCustomerComboProjection
-import vn.vietlife.customerservice.business.serviceCustomerCombo.entity.ServiceComboCustomer
+import vn.vietlife.customerservice.business.servicecustomercombo.dto.request.SearchServiceCustomerComboRequestDTO
+import vn.vietlife.customerservice.business.servicecustomercombo.dto.response.ServiceComboCustomerAmount
+import vn.vietlife.customerservice.business.servicecustomercombo.dto.response.ServiceComboCustomerResponse
+import vn.vietlife.customerservice.business.servicecustomercombo.dto.response.projection.ServiceComboProjection
+import vn.vietlife.customerservice.business.servicecustomercombo.dto.response.projection.ServiceCustomerComboProjection
+import vn.vietlife.customerservice.business.servicecustomercombo.entity.ServiceComboCustomer
 import java.util.*
 
 interface ServiceCustomerComboRepository : JpaRepository<ServiceComboCustomer, UUID> {

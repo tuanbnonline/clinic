@@ -33,25 +33,19 @@ class OutServiceController(
     @GetMapping("/search")
     fun searchOutService(
         searchModel: OutServiceSearch, pageable: Pageable
-    ): BaseResponse {
-        return BaseResponse(outServiceService.searchOutService(searchModel, pageable))
-    }
+    ) = BaseResponse(outServiceService.searchOutService(searchModel, pageable))
 
     //Xet nghiem GUI NGOAI
     @GetMapping("/{resultHeaderId}/detail")
     fun getDetailOutService(
         @PathVariable resultHeaderId: UUID
-    ): Any {
-        return BaseResponse(outServiceService.getDetailOutService(resultHeaderId))
-    }
+    ) = BaseResponse(outServiceService.getDetailOutService(resultHeaderId))
 
     // GUI XN NGOAI
     @PostMapping("/{resultHeaderId}/send")
     fun sendOutService(
         @PathVariable resultHeaderId: UUID, @RequestBody param: SentOutServiceRequest
-    ): BaseResponse {
-        return BaseResponse(outServiceService.sendOutService(resultHeaderId, param))
-    }
+    ) = BaseResponse(outServiceService.sendOutService(resultHeaderId, param))
 
     //Nhan KQ XN GUI NGOAI
     @PostMapping("/{resultHeaderId}/reported")
@@ -59,9 +53,7 @@ class OutServiceController(
         @PathVariable resultHeaderId: UUID,
         @RequestPart attachFiles: List<MultipartFile>,
         @RequestPart param: ReportedOutServiceRequest
-    ): BaseResponse {
-        return BaseResponse(outServiceService.reportedOutService(resultHeaderId, param, attachFiles))
-    }
+    ) = BaseResponse(outServiceService.reportedOutService(resultHeaderId, param, attachFiles))
 
     //Tra KQ Xet nghiem GUI NGOAI
     @PostMapping("/{resultHeaderId}/delivery")
@@ -69,7 +61,7 @@ class OutServiceController(
         @PathVariable resultHeaderId: UUID,
         @RequestPart(required = false) attachFiles: List<MultipartFile>?,
         @RequestPart(required = false) param: ReportedOutServiceRequest
-    ): BaseResponse {
+    ): BaseResponse<Unit> {
         outServiceService.reportedOutService(resultHeaderId, param, attachFiles)
         return BaseResponse(outServiceService.deliveryOutService(resultHeaderId))
     }

@@ -1,8 +1,8 @@
 package vn.vietlife.outpatientservice.business.register.dto.response
 
+import vn.vietlife.core.constant.outpatient.ExaminationDocType
+import vn.vietlife.core.constant.outpatient.ExaminationStatus
 import vn.vietlife.outpatientservice.business.examination.entity.ExamEntity
-import vn.vietlife.outpatientservice.business.register.constants.ExaminationDocType
-import vn.vietlife.outpatientservice.business.register.constants.ExaminationStatus
 import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
 import java.time.LocalDate
 import java.time.LocalDateTime

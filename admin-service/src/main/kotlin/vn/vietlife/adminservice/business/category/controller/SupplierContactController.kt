@@ -21,28 +21,19 @@ class SupplierContactController(
     private val service: SupplierContactService,
 ) {
     @GetMapping("/search")
-    fun search(searchModel: SearchSupplierRequestDTO, pageable: Pageable): BaseResponse {
-        return BaseResponse(service.search(searchModel, pageable))
-    }
+    fun search(searchModel: SearchSupplierRequestDTO, pageable: Pageable) =
+        BaseResponse(service.search(searchModel, pageable))
 
     @GetMapping("/{id}")
-    fun getById(@PathVariable("id") id: UUID): BaseResponse {
-        return BaseResponse(service.getById(id))
-    }
+    fun getById(@PathVariable("id") id: UUID) = BaseResponse(service.getById(id))
 
     @PostMapping
-    fun create(@RequestBody supplierContact: SupplierContactRequestDTO): BaseResponse {
-        return BaseResponse(service.save(supplierContact))
-    }
+    fun create(@RequestBody supplierContact: SupplierContactRequestDTO) = BaseResponse(service.save(supplierContact))
 
     @PutMapping("/{id}")
-    fun update(@PathVariable("id") id: UUID, @RequestBody supplierContact: SupplierContactRequestDTO): BaseResponse {
-        return BaseResponse(service.update(id, supplierContact))
-    }
+    fun update(@PathVariable("id") id: UUID, @RequestBody supplierContact: SupplierContactRequestDTO) =
+        BaseResponse(service.update(id, supplierContact))
 
     @DeleteMapping("/{id}")
-    fun delete(@PathVariable("id") id: UUID): BaseResponse {
-        return BaseResponse(service.delete(id))
-    }
-
+    fun delete(@PathVariable("id") id: UUID) = BaseResponse(service.delete(id))
 }

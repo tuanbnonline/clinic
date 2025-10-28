@@ -1,4 +1,4 @@
-package vn.vietlife.customerservice.business.serviceCustomerCombo.service
+package vn.vietlife.customerservice.business.servicecustomercombo.service
 
 import org.modelmapper.ModelMapper
 import org.slf4j.LoggerFactory
@@ -8,21 +8,21 @@ import org.springframework.data.domain.Pageable
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
-import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.request.SearchServiceCustomerComboRequestDTO
-import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.request.ServiceCustomerComboRequestDTO
-import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.request.ServiceCustomerComboStatus
-import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.PatientServiceComboDetails
-import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.ServiceComboCustomerAmount
-import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.ServiceComboCustomerResponse
-import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.ServiceCustomerComboDTO
-import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.projection.ServiceComboProjection
-import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.projection.ServiceCustomerComboProjection
-import vn.vietlife.customerservice.business.serviceCustomerCombo.entity.ServiceComboCustomer
-import vn.vietlife.customerservice.business.serviceCustomerCombo.entity.ServiceComboCustomerDetail
-import vn.vietlife.customerservice.business.serviceCustomerCombo.exception.ServiceCustomerComboInUsedException
-import vn.vietlife.customerservice.business.serviceCustomerCombo.exception.ServiceCustomerComboNotFoundException
-import vn.vietlife.customerservice.business.serviceCustomerCombo.repository.ServiceCustomerComboRepository
-import vn.vietlife.customerservice.constant.PaymentStatus
+import vn.vietlife.core.constant.customer.CustomerPaymentStatus
+import vn.vietlife.customerservice.business.servicecustomercombo.dto.request.SearchServiceCustomerComboRequestDTO
+import vn.vietlife.customerservice.business.servicecustomercombo.dto.request.ServiceCustomerComboRequestDTO
+import vn.vietlife.customerservice.business.servicecustomercombo.dto.request.ServiceCustomerComboStatus
+import vn.vietlife.customerservice.business.servicecustomercombo.dto.response.PatientServiceComboDetails
+import vn.vietlife.customerservice.business.servicecustomercombo.dto.response.ServiceComboCustomerAmount
+import vn.vietlife.customerservice.business.servicecustomercombo.dto.response.ServiceComboCustomerResponse
+import vn.vietlife.customerservice.business.servicecustomercombo.dto.response.ServiceCustomerComboDTO
+import vn.vietlife.customerservice.business.servicecustomercombo.dto.response.projection.ServiceComboProjection
+import vn.vietlife.customerservice.business.servicecustomercombo.dto.response.projection.ServiceCustomerComboProjection
+import vn.vietlife.customerservice.business.servicecustomercombo.entity.ServiceComboCustomer
+import vn.vietlife.customerservice.business.servicecustomercombo.entity.ServiceComboCustomerDetail
+import vn.vietlife.customerservice.business.servicecustomercombo.exception.ServiceCustomerComboInUsedException
+import vn.vietlife.customerservice.business.servicecustomercombo.exception.ServiceCustomerComboNotFoundException
+import vn.vietlife.customerservice.business.servicecustomercombo.repository.ServiceCustomerComboRepository
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.feign.AdminClient
 import vn.vietlife.utils.feign.OutpatientClient
@@ -116,7 +116,7 @@ class ServiceCustomerComboService(
                 repository.save(modelMapper.map(request, ServiceComboCustomer::class.java).apply {
                     this.customerId = patient?.id!!
                     this.isActive = isActive
-                    this.paymentStatus = PaymentStatus.UNPAID
+                    this.paymentStatus = CustomerPaymentStatus.UNPAID
                     siteId = requestUtils.getSiteId()
                 })
             if (request.comboId != null) {
@@ -127,7 +127,7 @@ class ServiceCustomerComboService(
             val customerServiceCombo =
                 repository.save(modelMapper.map(request, ServiceComboCustomer::class.java).apply {
                     this.isActive = isActive
-                    this.paymentStatus = PaymentStatus.UNPAID
+                    this.paymentStatus = CustomerPaymentStatus.UNPAID
                     siteId = requestUtils.getSiteId()
                 })
             if (request.comboId != null) {
@@ -202,7 +202,7 @@ class ServiceCustomerComboService(
     fun updatePaymentStatus(serviceComboCustomerId: UUID) {
         try {
             val combo = getById(serviceComboCustomerId)
-            combo.paymentStatus = PaymentStatus.PAID
+            combo.paymentStatus = CustomerPaymentStatus.PAID
             repository.save(combo)
         } catch (ex: Exception) {
             logger.error("Lỗi khi cập nhật trạng thái thanh toán cho combo có id $serviceComboCustomerId: ${ex.message}")

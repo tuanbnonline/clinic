@@ -1,11 +1,9 @@
 package vn.vietlife.customerservice.business.promotion.entity
 
-import jakarta.persistence.Entity
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
-import jakarta.persistence.Transient
+import jakarta.persistence.*
+import org.hibernate.annotations.Type
+import vn.vietlife.core.config.enum.MembershipCardStatusEnumType
+import vn.vietlife.core.constant.customer.MembershipCardStatus
 import vn.vietlife.utils.audit.BaseEntity
 import java.math.BigDecimal
 import java.util.*
@@ -24,6 +22,8 @@ class MembershipCard(
     var discountPercent: Double? = null,
     var duration: Int? = null,
     var note: String? = null,
+    @Type(MembershipCardStatusEnumType::class)
+    @Column(columnDefinition = "hms.membership_card_status")
     var status: MembershipCardStatus? = null,
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,
@@ -49,8 +49,4 @@ class MembershipCard(
     }
 }
 
-enum class MembershipCardStatus {
-    NEW,
-    USED,
-    CANCELED,
-}
+

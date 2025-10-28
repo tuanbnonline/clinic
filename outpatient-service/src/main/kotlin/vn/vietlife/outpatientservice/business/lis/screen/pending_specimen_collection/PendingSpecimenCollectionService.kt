@@ -3,7 +3,7 @@ package vn.vietlife.outpatientservice.business.lis.screen.pending_specimen_colle
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
-import vn.vietlife.outpatientservice.business.lis.entity.SpecimenStatus
+import vn.vietlife.core.constant.outpatient.SpecimenStatus
 
 @Service
 class PendingSpecimenCollectionService(val pendingSpecimenCollectionRepository: PendingSpecimenCollectionRepository) {

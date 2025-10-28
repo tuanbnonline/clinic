@@ -1,7 +1,14 @@
 package vn.vietlife.customerservice.business.pricePolicy.controller
 
 import org.springframework.data.domain.Pageable
-import org.springframework.web.bind.annotation.*
+import org.springframework.web.bind.annotation.DeleteMapping
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.PutMapping
+import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.customerservice.business.pricePolicy.dto.request.PricePolicyGeneralRequest
 import vn.vietlife.customerservice.business.pricePolicy.dto.request.SearchPricePolicyRequest
 import vn.vietlife.customerservice.business.pricePolicy.service.PricePolicyService
@@ -16,33 +23,23 @@ class PricePolicyController(
 ) {
 
     @PostMapping
-    fun createPricePolicy(@RequestBody request: PricePolicyGeneralRequest): BaseResponse {
-        return BaseResponse(pricePolicyService.createPricePolicy(request))
-    }
+    fun createPricePolicy(@RequestBody request: PricePolicyGeneralRequest) =
+        BaseResponse(pricePolicyService.createPricePolicy(request))
 
     @PutMapping("/{id}")
-    fun updatePricePolicy(@PathVariable id: UUID, @RequestBody request: PricePolicyGeneralRequest): BaseResponse {
-        return BaseResponse(pricePolicyService.updatePricePolicy(id, request))
-    }
+    fun updatePricePolicy(@PathVariable id: UUID, @RequestBody request: PricePolicyGeneralRequest) =
+        BaseResponse(pricePolicyService.updatePricePolicy(id, request))
 
     @GetMapping
-    fun searchPricePolicy(search: SearchPricePolicyRequest, pageable: Pageable): BaseResponse {
-        return BaseResponse(pricePolicyService.search(search, pageable))
-    }
+    fun searchPricePolicy(search: SearchPricePolicyRequest, pageable: Pageable) =
+        BaseResponse(pricePolicyService.search(search, pageable))
 
     @DeleteMapping("/{id}")
-    fun deletePricePolicyById(@PathVariable id: UUID): BaseResponse {
-        return BaseResponse(pricePolicyService.deletePricePolicy(id))
-    }
+    fun deletePricePolicyById(@PathVariable id: UUID) = BaseResponse(pricePolicyService.deletePricePolicy(id))
 
     @GetMapping("/{id}")
-    fun getPricePolicyById(@PathVariable id: UUID): BaseResponse {
-        return BaseResponse(pricePolicyService.getById(id))
-    }
+    fun getPricePolicyById(@PathVariable id: UUID) = BaseResponse(pricePolicyService.getById(id))
 
     @GetMapping("/{id}/details")
-    fun getPricePolicyByIdDetail(@PathVariable id: UUID): BaseResponse {
-        return BaseResponse(pricePolicyService.getPricePolicyByIdDetail(id))
-    }
-
+    fun getPricePolicyByIdDetail(@PathVariable id: UUID) = BaseResponse(pricePolicyService.getPricePolicyByIdDetail(id))
 }

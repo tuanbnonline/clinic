@@ -1,15 +1,9 @@
 package vn.vietlife.outpatientservice.business.lis.entity
 
-import jakarta.persistence.Column
-import jakarta.persistence.EnumType
-import jakarta.persistence.Enumerated
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.MappedSuperclass
+import jakarta.persistence.*
 import org.hibernate.annotations.Type
-import vn.vietlife.core.config.enum.PostgreSQLEnumType
-import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderStatus
+import vn.vietlife.core.config.enum.ServiceResultTestStatusEnumType
+import vn.vietlife.core.constant.outpatient.ServiceResultTestStatus
 import vn.vietlife.utils.audit.SoftDeletableEntity
 import java.util.*
 
@@ -33,15 +27,4 @@ abstract class ServiceTestResult(
     var note: String? = null,
 ) : SoftDeletableEntity()
 
-class ServiceResultTestStatusEnumType :
-    PostgreSQLEnumType<ServiceResultTestStatus>(ServiceResultTestStatus::class)
 
-enum class ServiceResultTestStatus(val value: String) {
-    DRAFT("Tạm"), CONFIRM("Đã xác nhận"), CANCEL("Hủy");
-
-    companion object {
-        fun toMap(): Map<String, String> {
-            return ClsServiceResultHeaderStatus.entries.associate { it.name to it.value }
-        }
-    }
-}

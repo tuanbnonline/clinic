@@ -38,19 +38,18 @@ internal class ServiceComboController(
     fun getByProtocol(protocolId: UUID) = BaseResponse(serviceComboService.getByProtocol(protocolId))
 
     @PostMapping
-    fun createServiceCombo(@RequestBody entity: ServiceCombo): BaseResponse {
-        return BaseResponse(serviceComboService.create(entity))
-    }
+    fun createServiceCombo(@RequestBody entity: ServiceCombo) = BaseResponse(serviceComboService.create(entity))
+
 
     @PutMapping("/{serviceComboId}")
-    fun updateServiceCombo(@PathVariable serviceComboId: UUID, @RequestBody entity: ServiceCombo): BaseResponse {
-        return BaseResponse(serviceComboService.update(serviceComboId, entity))
-    }
+    fun updateServiceCombo(@PathVariable serviceComboId: UUID, @RequestBody entity: ServiceCombo) =
+        BaseResponse(serviceComboService.update(serviceComboId, entity))
+
 
     @DeleteMapping("/{serviceComboId}")
-    fun deleteServiceCombo(@PathVariable serviceComboId: UUID): BaseResponse {
-        return BaseResponse(serviceComboService.deleteById(serviceComboId))
-    }
+    fun deleteServiceCombo(@PathVariable serviceComboId: UUID) =
+        BaseResponse(serviceComboService.deleteById(serviceComboId))
+
 
     @GetMapping("/{serviceComboId}/details")
     fun getDetails(@PathVariable serviceComboId: UUID) =

@@ -1,16 +1,11 @@
 package vn.vietlife.pharmaservice.business.pharma.entity
 
-import jakarta.persistence.Column
-import jakarta.persistence.Entity
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
-import jakarta.persistence.Transient
+import jakarta.persistence.*
 import org.hibernate.annotations.Type
 import vn.vietlife.core.config.enum.StockDocumentStatusEnumType
+import vn.vietlife.core.config.enum.StockDocumentTypeEnumType
 import vn.vietlife.core.constant.pharma.StockDocumentStatus
-import vn.vietlife.pharmaservice.business.constant.StockDocumentType
+import vn.vietlife.core.constant.pharma.StockDocumentType
 import vn.vietlife.utils.audit.BaseEntity
 import java.math.BigDecimal
 import java.time.LocalDate
@@ -25,6 +20,8 @@ class StockDocument(
     var code: String? = null,
     var num: String? = null,
     var date: LocalDate? = null,
+    @Type(value = StockDocumentTypeEnumType::class)
+    @Column(columnDefinition = "hms.stock_document_type")
     var type: StockDocumentType? = null,
     var pharmaTypeId: UUID? = null,
     var purposeId: UUID? = null,

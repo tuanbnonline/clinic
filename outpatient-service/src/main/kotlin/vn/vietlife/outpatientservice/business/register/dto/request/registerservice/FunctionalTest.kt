@@ -1,7 +1,7 @@
 package vn.vietlife.outpatientservice.business.register.dto.request.registerservice
 
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
-import vn.vietlife.outpatientservice.business.register.constants.FeeStatus
+import vn.vietlife.core.constant.payment.FeeStatus
 import java.time.LocalDateTime
 import java.util.*
 

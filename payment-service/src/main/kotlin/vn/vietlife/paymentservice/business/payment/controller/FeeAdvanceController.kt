@@ -1,7 +1,13 @@
 package vn.vietlife.paymentservice.business.payment.controller
 
 import org.springframework.data.domain.Pageable
-import org.springframework.web.bind.annotation.*
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RequestParam
+import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.paymentservice.business.payment.dto.request.FeeAdvanceRequestDTO
 import vn.vietlife.paymentservice.business.payment.service.FeeAdvanceService
 import vn.vietlife.utils.payload.BaseResponse
@@ -16,9 +22,7 @@ class FeeAdvanceController(
     @PostMapping("")
     fun createFeeAdvance(
         @RequestBody feeAdvanceRequestDTO: FeeAdvanceRequestDTO?
-    ): BaseResponse {
-        return BaseResponse(feeAdvanceService.createFeeAdvance(feeAdvanceRequestDTO))
-    }
+    ) = BaseResponse(feeAdvanceService.createFeeAdvance(feeAdvanceRequestDTO))
 
     @GetMapping("/{patientId}")
     fun getLstFeeAdvance(
@@ -26,17 +30,12 @@ class FeeAdvanceController(
         @RequestParam registerId: UUID?,
         @RequestParam serviceComboCustomerId: UUID?,
         pageable: Pageable
-    ): BaseResponse {
-        return BaseResponse(
-            feeAdvanceService.getLstFeeAdvance(patientId, registerId, serviceComboCustomerId, pageable)
-        )
-    }
-
+    ) = BaseResponse(
+        feeAdvanceService.getLstFeeAdvance(patientId, registerId, serviceComboCustomerId, pageable)
+    )
 
     @GetMapping("total-payment/{patientId}/{registerId}")
     fun getTotalPayment(
         @PathVariable patientId: UUID, @PathVariable registerId: UUID
-    ): BaseResponse {
-        return BaseResponse(feeAdvanceService.getTotalPayment(patientId, registerId))
-    }
+    ) = BaseResponse(feeAdvanceService.getTotalPayment(patientId, registerId))
 }

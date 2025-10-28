@@ -21,9 +21,8 @@ class StockExpirationWarningController(
 ) {
 
     @GetMapping
-    fun searchStockWarning(search: SearchStockExpirationWarning, pageable: Pageable): BaseResponse {
-        return BaseResponse(stockExpirationWarningService.searchStockExpirationWarning(search, pageable))
-    }
+    fun searchStockWarning(search: SearchStockExpirationWarning, pageable: Pageable) =
+        BaseResponse(stockExpirationWarningService.searchStockExpirationWarning(search, pageable))
 
     @GetMapping("/export")
     fun getExportStockSummary(

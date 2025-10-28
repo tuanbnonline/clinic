@@ -13,9 +13,6 @@ import java.util.*
 class TestResultController(
     private val testResultService: TestResultService
 ) {
-
     @PostMapping("/{id}/com-ports")
-    fun processTestResult(@PathVariable id: UUID, @RequestBody rawText: String): String? {
-        return testResultService.process(id, rawText)
-    }
+    fun processTestResult(@PathVariable id: UUID, @RequestBody rawText: String) = testResultService.process(id, rawText)
 }
