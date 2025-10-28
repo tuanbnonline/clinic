@@ -25,40 +25,33 @@ class StoragePeriodBeginningController(
 ) {
 
     @GetMapping("/search")
-    fun search(searchModel: SearchStoragePeriodBeginningRequestDTO, pageable: Pageable): BaseResponse {
-        return BaseResponse(storagePeriodBeginningService.search(searchModel, pageable))
-    }
+    fun search(searchModel: SearchStoragePeriodBeginningRequestDTO, pageable: Pageable) =
+        BaseResponse(storagePeriodBeginningService.search(searchModel, pageable))
 
     @PostMapping
-    fun create(@RequestBody storagePeriodBeginningRequestDTOList: List<StoragePeriodBeginningRequestDTO>): BaseResponse {
-        return BaseResponse(storagePeriodBeginningService.create(storagePeriodBeginningRequestDTOList))
-    }
+    fun create(@RequestBody storagePeriodBeginningRequestDTOList: List<StoragePeriodBeginningRequestDTO>) =
+        BaseResponse(storagePeriodBeginningService.create(storagePeriodBeginningRequestDTOList))
 
     @PutMapping("/status/confirmed")
-    fun confirmed(@RequestBody storagePeriodBeginningRequestDTOList: List<StoragePeriodBeginningRequestDTO>): BaseResponse {
-        return BaseResponse(storagePeriodBeginningService.confirmed(storagePeriodBeginningRequestDTOList))
-    }
+    fun confirmed(@RequestBody storagePeriodBeginningRequestDTOList: List<StoragePeriodBeginningRequestDTO>) =
+         BaseResponse(storagePeriodBeginningService.confirmed(storagePeriodBeginningRequestDTOList))
 
     @PutMapping("/status/not-confirmed")
-    fun notConfirmed(@RequestBody storagePeriodBeginningRequestDTOList: List<StoragePeriodBeginningRequestDTO>): BaseResponse {
-        return BaseResponse(storagePeriodBeginningService.notConfirmed(storagePeriodBeginningRequestDTOList))
-    }
+    fun notConfirmed(@RequestBody storagePeriodBeginningRequestDTOList: List<StoragePeriodBeginningRequestDTO>) =
+        BaseResponse(storagePeriodBeginningService.notConfirmed(storagePeriodBeginningRequestDTOList))
 
     @PostMapping("/import-excel/{storageId}/{storagePeriodId}")
-    fun importStoragePeriodBeginningTemplate(@RequestPart file: MultipartFile, @PathVariable storageId: UUID): BaseResponse {
-        return BaseResponse(storagePeriodBeginningService.importExcel(file, storageId))
-    }
+    fun importStoragePeriodBeginningTemplate(@RequestPart file: MultipartFile, @PathVariable storageId: UUID) =
+        BaseResponse(storagePeriodBeginningService.importExcel(file, storageId))
 
     @GetMapping("/storage/{storageId}")
-    fun getByStorageId(@PathVariable storageId: UUID): BaseResponse {
-        return BaseResponse(storagePeriodBeginningService.getByStorageId(storageId))
-    }
+    fun getByStorageId(@PathVariable storageId: UUID) =
+        BaseResponse(storagePeriodBeginningService.getByStorageId(storageId))
 
     @GetMapping("/stock-period-validate/{storageId}/{stockPeriodId}")
     fun validateStockPeriod(@PathVariable storageId: UUID,
-                                 @PathVariable stockPeriodId: UUID): BaseResponse {
-        return BaseResponse(storagePeriodBeginningService.validateStockPeriod(storageId, stockPeriodId))
-    }
+                                 @PathVariable stockPeriodId: UUID) =
+        BaseResponse(storagePeriodBeginningService.validateStockPeriod(storageId, stockPeriodId))
 
     @GetMapping("/download-import-template")
     fun getStoragePharmaImportTemplate(): ByteArray? {
