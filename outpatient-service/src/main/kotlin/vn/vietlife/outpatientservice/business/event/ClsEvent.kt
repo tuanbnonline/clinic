@@ -2,11 +2,7 @@ package vn.vietlife.outpatientservice.business.event
 
 import java.util.*
 
-open class ClsPrescribedServiceEvent(
-    val prescribedServices: List<LisPrescribedServiceEvent>
-)
-
-open class ClsPrescribedService(
+open class PrescribedService(
     var patientId: UUID? = null,
     var registerId: UUID? = null,
     var serviceTypeCode: String? = null,

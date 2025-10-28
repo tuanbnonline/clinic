@@ -1,0 +1,102 @@
+package vn.vietlife.paraclinicalservice.lab.hematology_biochemistry_urinalysis
+
+import com.fasterxml.jackson.databind.ObjectMapper
+import org.springframework.beans.propertyeditors.StringTrimmerEditor
+import org.springframework.data.domain.Pageable
+import org.springframework.web.bind.WebDataBinder
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.InitBinder
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PutMapping
+import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RequestPart
+import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.multipart.MultipartFile
+import vn.vietlife.paraclinicalservice.constant.ENDPOINT_PREFIX
+import vn.vietlife.paraclinicalservice.lab.LAB_RESOURCE
+import vn.vietlife.utils.payload.BaseResponse
+import java.util.*
+
+//@Permission(Action.VIEW, Action.EDIT)
+@RestController
+@RequestMapping("${ENDPOINT_PREFIX}${LAB_RESOURCE}/hbu")
+// SINH HOA, HUYET HOC, NUOC TIEU, MIEN DICH
+class HBUServiceTestResultController(
+    private val hbuServiceTestResultService: HBUServiceTestResultService, private val objectMapper: ObjectMapper
+) {
+    @InitBinder
+    fun initBinder(binder: WebDataBinder) {
+        binder.registerCustomEditor(String::class.java, StringTrimmerEditor(true))
+    }
+
+    @GetMapping("/search")
+    fun searchTestResult(
+        searchModel: HBUTestResultSearch, pageable: Pageable
+    ) = BaseResponse(hbuServiceTestResultService.searchTestResult(searchModel, pageable))
+
+    @GetMapping("/{resultHeaderId}/detail")
+    fun findDetailTestResultByRegisterOrderNumber(
+        @PathVariable resultHeaderId: UUID,
+    ) = BaseResponse(hbuServiceTestResultService.findTestResultDetailByResultHeaderId(resultHeaderId))
+
+    //    const formData = new FormData();
+//    if (attachFile) {
+//        attachFile.forEach((file: Blob) => {
+//            formData.append('attachFile', file);
+//        });
+//    }
+//    formData.append('metadata', new Blob(
+//    [JSON.stringify(param)],
+//    { type: 'application/json' }
+//    ));
+    //Luu tam KQ
+    @PutMapping("/{resultHeaderId}/detail")
+    fun saveTestResult(
+        @PathVariable resultHeaderId: UUID,
+        @RequestPart(required = false) attachFile: List<MultipartFile>?,
+        @RequestPart(required = true) metadata: HBUTestResultRequest
+    ): Any {
+        return BaseResponse(hbuServiceTestResultService.saveTestResult(resultHeaderId, metadata, attachFile))
+    }
+
+
+    //tra ket qua
+    @PutMapping("/{resultHeaderId}/delivery")
+    fun deliveryResult(
+        @PathVariable resultHeaderId: UUID,
+        @RequestPart(required = false) attachFile: List<MultipartFile>?,
+        @RequestPart(required = true) metadata: HBUTestResultRequest
+    ): Any {
+        hbuServiceTestResultService.saveTestResult(resultHeaderId, metadata, attachFile)
+        return BaseResponse(hbuServiceTestResultService.deliveryResult(resultHeaderId))
+    }
+
+    //Huy ket qua
+    @PutMapping("/{resultHeaderId}/cancel")
+    fun cancelResult(
+        @PathVariable resultHeaderId: UUID
+    ): Any {
+        return BaseResponse(hbuServiceTestResultService.cancelResult(resultHeaderId))
+    }
+
+    @GetMapping("/{resultHeaderId}/detail/test-service-parameter")
+    fun findAllTestServiceParameterByResultHeaderId(
+        @PathVariable resultHeaderId: UUID,
+    ): Any {
+        return BaseResponse(
+            hbuServiceTestResultService.findAllTestServiceParameterByResultHeaderId(
+                resultHeaderId
+            )
+        )
+    }
+
+    //Confirm  & unConfirm & Cancel chi tieu xet ngiem
+    @PutMapping("/{resultHeaderId}/detail/test-service-parameter")
+    fun updateTestParameter(
+        @PathVariable resultHeaderId: UUID, @RequestBody param: HBUTestParameterRequest
+    ): Any {
+        return BaseResponse(hbuServiceTestResultService.updateTestStatusServiceParameter(resultHeaderId, param))
+    }
+
+}

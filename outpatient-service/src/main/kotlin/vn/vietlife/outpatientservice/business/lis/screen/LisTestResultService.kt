@@ -44,7 +44,7 @@ class LisTestResultService(
     private val i18n: I18n
 ) {
     @EventListener
-    fun onLisServicePrescribedEvent(event: LisPrescribedServiceEvent) {
+    fun onLisServicePrescribedEvent(event: LabPrescribedServiceEvent) {
         val prescribedServices = event.prescribedServices
 
         //In KQ riêng:
@@ -201,7 +201,7 @@ class LisTestResultService(
             .map {
                 val resultHeaderId =
                     serviceResultHeaderMap[it.registerServiceId] ?: serviceResultHeaderMap[it.registerOrderId]!!
-                HBUPrescribedService(
+                RoutinePrescribedService(
                     resultHeaderId,
                     specimenMap[it.registerOrderId]!!,
                     it.serviceId!!,
@@ -210,7 +210,7 @@ class LisTestResultService(
             }
             .takeIf { it.isNotEmpty() }
             ?.let {
-                eventPublisher.publishEvent(HBUPrescribedServiceEvent(it))
+                eventPublisher.publishEvent(RoutinePrescribedServiceEvent(it))
             }
 
         //cytology //TBH

@@ -16,7 +16,7 @@ import vn.vietlife.core.constant.outpatient.RegisterOrderStatus
 import vn.vietlife.core.constant.outpatient.RegisterOrderType
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.core.constant.payment.FeeStatus
-import vn.vietlife.outpatientservice.business.event.ClsServicePaymentCompletedEvent
+import vn.vietlife.outpatientservice.business.event.RegisterServicePaymentCompletedEvent
 import vn.vietlife.outpatientservice.business.event.RegisterServiceExecutedEvent
 import vn.vietlife.outpatientservice.business.examination.dto.response.projection.PrescribedServiceResponse
 import vn.vietlife.outpatientservice.business.examination.entity.ExamEntity
@@ -297,8 +297,8 @@ class RegisterServiceService(
             val registerServices = registerServiceRepository.saveAll(updatedEntities)
 
             //Push Event tới CLS khi thanh toan xong
-//            val registerServiceIds = registerServices.mapNotNull { it.id }
-//            eventPublisher.publishEvent(ClsServicePaymentCompletedEvent(registerServiceIds))
+            val registerServiceIds = registerServices.mapNotNull { it.id }
+            eventPublisher.publishEvent(RegisterServicePaymentCompletedEvent(registerServiceIds))
 
             return registerServices
         } catch (e: Exception) {
@@ -529,7 +529,7 @@ class RegisterServiceService(
 
         registerServices = registerServiceRepository.saveAll(registerServices)
 
-        eventPublisher.publishEvent(ClsServicePaymentCompletedEvent(registerServices.mapNotNull { it.id }))
+//        eventPublisher.publishEvent(ClsServicePaymentCompletedEvent(registerServices.mapNotNull { it.id }))
         return registerServices
     }
 

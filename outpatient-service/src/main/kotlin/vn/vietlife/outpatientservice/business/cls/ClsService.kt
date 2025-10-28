@@ -23,7 +23,7 @@ class ClsService(
 ) {
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     @Async
-    fun onClsServicePaymentCompleted(event: ClsServicePaymentCompletedEvent) {
+    fun onClsServicePaymentCompleted(event: RegisterServicePaymentCompletedEvent) {
         val registerServices = registerServiceService.findAllById(event.registerServiceIds)
         val serviceIds = registerServices.mapNotNull { it.serviceId }.toSet()
         val services = registerServiceService.validateByServiceIdIn(serviceIds)
@@ -34,8 +34,8 @@ class ClsService(
         val serviceGroups = registerServiceService.validateByServiceGroupIdIn(serviceGroupIds)
         val serviceGroupCodeMap = serviceGroups.associate { it.id to it.code }
         val serviceGroupTypeMap = serviceGroups.associate { it.id to it.typeCode }
-        val clsPrescribedServices = registerServices.map {
-            modelMapper.map(it, ClsPrescribedService::class.java).apply {
+        val prescribedServices = registerServices.map {
+            modelMapper.map(it, PrescribedService::class.java).apply {
                 registerServiceId = it.id
                 serviceTypeCode = serviceGroupTypeMap[it.serviceGroupId]
                 serviceGroupCode = serviceGroupCodeMap[it.serviceGroupId]
@@ -47,22 +47,22 @@ class ClsService(
         }
 
         //CLS -> XN
-        clsPrescribedServices.filter {
+        prescribedServices.filter {
             serviceGroupTypeMap[it.serviceGroupId] == ServiceType.XN.code
         }.takeIf {
             it.isNotEmpty()
         }?.let {
-            eventPublisher.publishEvent(LisPrescribedServiceEvent(it))
+            eventPublisher.publishEvent(LabPrescribedServiceEvent(it))
         }
 
 //CLS -> Radiology (Chuan Doan Hinh ANH)
-        clsPrescribedServices.filter {
-            serviceGroupTypeMap[it.serviceGroupId] == ServiceType.CDHA.code
-        }.takeIf {
-            it.isNotEmpty()
-        }?.let {
-            eventPublisher.publishEvent(RadiologyPrescribedServiceEvent(it))
-        }
+//        clsPrescribedServices.filter {
+//            serviceGroupTypeMap[it.serviceGroupId] == ServiceType.CDHA.code
+//        }.takeIf {
+//            it.isNotEmpty()
+//        }?.let {
+//            eventPublisher.publishEvent(RadiologyPrescribedServiceEvent(it))
+//        }
 
     }
 }

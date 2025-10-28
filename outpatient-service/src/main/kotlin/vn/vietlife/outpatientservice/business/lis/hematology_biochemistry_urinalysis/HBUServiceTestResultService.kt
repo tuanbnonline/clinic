@@ -15,7 +15,7 @@ import vn.vietlife.core.constant.outpatient.ServiceResultTestStatus
 import vn.vietlife.core.constant.outpatient.SpecimenTestStatus
 import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 import vn.vietlife.outpatientservice.business.cls.ServiceResultHeaderService
-import vn.vietlife.outpatientservice.business.event.HBUPrescribedServiceEvent
+import vn.vietlife.outpatientservice.business.event.RoutinePrescribedServiceEvent
 import vn.vietlife.outpatientservice.business.event.Lis2ClsTestResultEvent
 import vn.vietlife.outpatientservice.business.lis.entity.HBUServiceTestResult
 import vn.vietlife.outpatientservice.business.lis.specimen.SpecimenService
@@ -65,7 +65,7 @@ class HBUServiceTestResultService(
     }
 
     @EventListener
-    fun onHBUPrescribedServiceEvent(event: HBUPrescribedServiceEvent) {
+    fun onHBUPrescribedServiceEvent(event: RoutinePrescribedServiceEvent) {
         val prescribedServices = event.prescribedServices
         val resultHeaderIdMap = prescribedServices.associate { it.serviceId to it.resultHeaderId }
         prescribedServices.groupBy { it.separatePrint }.forEach {
