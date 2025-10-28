@@ -112,7 +112,7 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
             serviceType.code as serviceTypeCode,
             service.unit_name as unitName,
             serviceGroup.name as serviceGroupName,
-            case when ex.exam_doc_type = :examDocTypePrimary then true else false 
+            case when ex.exam_doc_type = cast(:#{#examDocTypePrimary.name} as hms.examination_doc_type ) then true else false 
             end as isPrimaryExamination
         from hms.register_service rs
         left join system.sys_category priceType on rs.type_price_id = priceType.id and priceType.is_deleted = false
@@ -167,7 +167,7 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
         select count(rs) > 0
         from RegisterServiceEntity rs
         where rs.isActive = true and rs.isDeleted = false
-        and rs.feeStatus = cast( :#{#feeStatusPaid.name} as hms.fee_status)
+        and rs.feeStatus = :#{#feeStatusPaid}
         and rs.registerId = :registerId
     """
     )
