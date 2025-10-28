@@ -1,7 +1,13 @@
 package vn.vietlife.outpatientservice.business.register.controller
 
 import org.springframework.data.domain.Pageable
-import org.springframework.web.bind.annotation.*
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.PutMapping
+import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.outpatientservice.business.register.dto.request.CustomerRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.PatientSearchRequestDTO
 import vn.vietlife.outpatientservice.business.register.service.CustomerService
@@ -17,32 +23,22 @@ class CustomerController(
 ) {
 
     @GetMapping("/{id}")
-    fun getById(@PathVariable id: UUID): BaseResponse {
-        return BaseResponse(patientService.findById(id))
-    }
+    fun getById(@PathVariable id: UUID) = BaseResponse(patientService.findById(id))
 
     @GetMapping("/{id}/detail")
-    fun getByIdDetail(@PathVariable id: UUID): BaseResponse {
-        return BaseResponse(customerService.getByIdDetail(id))
-    }
+    fun getByIdDetail(@PathVariable id: UUID) = BaseResponse(customerService.getByIdDetail(id))
 
     @GetMapping("/{id}/general")
-    fun getByIdGeneral(@PathVariable id: UUID): BaseResponse {
-        return BaseResponse(customerService.findByIdGeneral(id))
-    }
+    fun getByIdGeneral(@PathVariable id: UUID) = BaseResponse(customerService.findByIdGeneral(id))
 
     @PostMapping
-    fun createCustomer(@RequestBody request: CustomerRequest): BaseResponse {
-        return BaseResponse(customerService.createCustomer(request))
-    }
+    fun createCustomer(@RequestBody request: CustomerRequest) = BaseResponse(customerService.createCustomer(request))
 
     @GetMapping
-    fun searchPatient(search: PatientSearchRequestDTO, pageable: Pageable): BaseResponse {
-        return BaseResponse(customerService.search(search, pageable))
-    }
+    fun searchPatient(search: PatientSearchRequestDTO, pageable: Pageable) =
+        BaseResponse(customerService.search(search, pageable))
 
     @PutMapping("/{id}")
-    fun updateCustomer(@PathVariable id: UUID, @RequestBody request: CustomerRequest): BaseResponse {
-        return BaseResponse(customerService.updateCustomer(id, request))
-    }
+    fun updateCustomer(@PathVariable id: UUID, @RequestBody request: CustomerRequest) =
+        BaseResponse(customerService.updateCustomer(id, request))
 }

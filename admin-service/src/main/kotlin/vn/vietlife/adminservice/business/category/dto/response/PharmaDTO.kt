@@ -1,7 +1,7 @@
 package vn.vietlife.adminservice.business.category.dto.response
 
 import vn.vietlife.adminservice.business.category.entity.Pharma
-import vn.vietlife.adminservice.business.category.entity.Scope
+import vn.vietlife.core.constant.Scope
 import java.io.Serializable
 import java.util.*
 
@@ -116,4 +116,9 @@ data class PharmaDTO(
         notice = c.notice,
         pharmaGroupCode = pharmaGroupCode,
     )
+    constructor(id: UUID?, code: String?, name: String?) : this() {
+        this.id = id
+        this.code = code
+        this.name = name
+    }
 }

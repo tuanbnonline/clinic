@@ -15,8 +15,6 @@ class ExamPrescriptionController(
 ) {
 
     @GetMapping("/search-detail")
-    fun searchDetail(@RequestParam patientId: UUID, @RequestParam storageId: UUID): BaseResponse {
-        return BaseResponse(examPrescriptionService.searchDetail(patientId, storageId))
-    }
-
+    fun searchDetail(@RequestParam patientId: UUID, @RequestParam storageId: UUID) =
+        BaseResponse(examPrescriptionService.searchDetail(patientId, storageId))
 }

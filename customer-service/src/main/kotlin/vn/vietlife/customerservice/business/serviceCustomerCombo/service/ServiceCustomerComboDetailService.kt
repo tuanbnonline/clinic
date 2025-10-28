@@ -1,14 +1,14 @@
-package vn.vietlife.customerservice.business.serviceCustomerCombo.service
+package vn.vietlife.customerservice.business.servicecustomercombo.service
 
 import org.slf4j.LoggerFactory
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
-import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.request.ComboServiceCustomerUpdateUsageCount
-import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.projection.ServiceCustomerComboDetailProjection
-import vn.vietlife.customerservice.business.serviceCustomerCombo.entity.ServiceComboCustomerDetail
-import vn.vietlife.customerservice.business.serviceCustomerCombo.repository.ServiceCustomerComboDetailRepository
+import vn.vietlife.customerservice.business.servicecustomercombo.dto.request.ComboServiceCustomerUpdateUsageCount
+import vn.vietlife.customerservice.business.servicecustomercombo.dto.response.projection.ServiceCustomerComboDetailProjection
+import vn.vietlife.customerservice.business.servicecustomercombo.entity.ServiceComboCustomerDetail
+import vn.vietlife.customerservice.business.servicecustomercombo.repository.ServiceCustomerComboDetailRepository
 import java.util.*
 
 @Service

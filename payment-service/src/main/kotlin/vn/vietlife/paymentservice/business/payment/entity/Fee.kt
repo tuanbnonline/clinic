@@ -1,16 +1,22 @@
 package vn.vietlife.paymentservice.business.payment.entity
 
+import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.Table
+import org.hibernate.annotations.Type
+import vn.vietlife.core.config.enum.FeeTypeEnumType
+import vn.vietlife.core.constant.payment.FeeType
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.*
 
+
 @Entity
 @Table(name = "fee")
 class Fee(
-
+    @Type(FeeTypeEnumType::class)
+    @Column(columnDefinition = "hms.fee_type")
     var feeType: FeeType? = null,
     var feeNumber: String? = null,
     var pid: UUID? = null,
@@ -68,11 +74,3 @@ class Fee(
     var patientLeftover: BigDecimal? = null,
     var paymentContent: String? = null,
 ) : HmsFee()
-
-enum class FeeType {
-    T,     // Thu phí chỉ định
-    A,     // Tạm ứng
-    H,     // Hoàn trả
-    G,     // Thu gói
-    P      // Thu thuốc
-}

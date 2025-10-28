@@ -2,7 +2,8 @@ package vn.vietlife.outpatientservice.business.register.entity
 
 import jakarta.persistence.*
 import org.hibernate.annotations.Type
-import vn.vietlife.core.config.enum.PostgreSQLEnumType
+import vn.vietlife.core.config.enum.RegisterOrderStatusEnumType
+import vn.vietlife.core.constant.outpatient.RegisterOrderStatus
 import vn.vietlife.utils.audit.BaseEntity
 import vn.vietlife.utils.audit.HasSiteIdEntity
 import vn.vietlife.utils.audit.HasSiteIdEntityListener
@@ -32,7 +33,6 @@ class RegisterOrderEntity(
 
     var scope: String? = null,
 
-    @Enumerated(EnumType.STRING)
     @Column(columnDefinition = "hms.register_order_status")
     @Type(RegisterOrderStatusEnumType::class)
     var status: RegisterOrderStatus? = null,
@@ -40,13 +40,5 @@ class RegisterOrderEntity(
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,
 ) : BaseEntity(), HasSiteIdEntity {
-    enum class RegisterOrderStatus {
-        CREATED,
-        PENDING,
-        EXECUTED,
-        CANCELED
-    }
-}
 
-class RegisterOrderStatusEnumType :
-    PostgreSQLEnumType<RegisterOrderEntity.RegisterOrderStatus>(RegisterOrderEntity.RegisterOrderStatus::class)
+}

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<workbook>
+    <worksheet idx="0">
+        <section startRow="0" endRow="0">
+        </section>
+        <loop startRow="1" endRow="1" items="items" var="item"
+              varType="vn.vietlife.adminservice.business.category.entity.StoragePeriodBeginning">
+            <section startRow="1" endRow="1">
+                <mapping cell="A2">item.pharmaCode</mapping>
+                <mapping cell="B2">item.pharmaName</mapping>
+                <mapping cell="C2">item.unitName</mapping>
+                <mapping cell="D2">item.batchNumber</mapping>
+                <mapping cell="E2">item.pharmaStockDocumentCode</mapping>
+                <mapping cell="F2">item.expireDate</mapping>
+                <mapping cell="G2">item.pricePurchase</mapping>
+                <mapping cell="H2">item.priceCost</mapping>
+                <mapping cell="I2">item.priceSell</mapping>
+                <mapping cell="J2">item.quantity</mapping>
+            </section>
+            <loopbreakcondition>
+                <rowcheck offset="0"/>
+            </loopbreakcondition>
+        </loop>
+    </worksheet>
+</workbook>

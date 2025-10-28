@@ -1,8 +1,8 @@
 package vn.vietlife.business.system.ref_range
 
 import vn.vietlife.business.system.entity.ReferenceRangeValue
-import vn.vietlife.shared.AbnormalFlag
-import vn.vietlife.shared.TypeData
+import vn.vietlife.core.constant.lis.LisAbnormalFlag
+import vn.vietlife.core.constant.lis.LisTypeData
 import java.util.*
 
 open class LisServiceParameterRequest {
@@ -16,7 +16,7 @@ open class LisServiceParameterRequest {
 
     var unit: String? = null
 
-    var typeData: TypeData? = null
+    var typeData: LisTypeData? = null
 
     var splitData: Boolean? = null
 
@@ -54,7 +54,7 @@ class RefRangeServiceParameterResponse {
     var parameterId: UUID? = null
     var value: String? = null
     var unit: String? = null
-    var typeData: TypeData? = null
+    var typeData: LisTypeData? = null
     var referenceRange: String? = null
-    var abnormalFlag: AbnormalFlag? = null
+    var abnormalFlag: LisAbnormalFlag? = null
 }

@@ -24,32 +24,20 @@ class StockConsumptionController(
 ) {
 
     @GetMapping
-    fun searchStockConsumption(searchModel: SearchStockConsumptionRequest, pageable: Pageable): BaseResponse {
-        return BaseResponse(stockConsumptionService.searchStockConsumption(searchModel, pageable))
-    }
+    fun searchStockConsumption(searchModel: SearchStockConsumptionRequest, pageable: Pageable)= BaseResponse(stockConsumptionService.searchStockConsumption(searchModel, pageable))
 
     @PostMapping
-    fun createStockConsumption(@RequestBody request: StockConsumptionRequest): BaseResponse {
-        return BaseResponse(stockConsumptionService.createStockConsumption(request))
-    }
+    fun createStockConsumption(@RequestBody request: StockConsumptionRequest)= BaseResponse(stockConsumptionService.createStockConsumption(request))
 
     @PutMapping("/{id}")
-    fun updateStockConsumption(@PathVariable id: UUID, @RequestBody request: StockConsumptionRequest): BaseResponse {
-        return BaseResponse(stockConsumptionService.updateStockConsumption(id, request))
-    }
+    fun updateStockConsumption(@PathVariable id: UUID, @RequestBody request: StockConsumptionRequest)= BaseResponse(stockConsumptionService.updateStockConsumption(id, request))
 
     @DeleteMapping("/{id}")
-    fun deleteStockConsumption(@PathVariable id: UUID): BaseResponse {
-        return BaseResponse(stockConsumptionService.delete(id))
-    }
+    fun deleteStockConsumption(@PathVariable id: UUID)= BaseResponse(stockConsumptionService.delete(id))
 
     @GetMapping("/{id}")
-    fun getById(@PathVariable id: UUID): BaseResponse {
-        return BaseResponse(stockConsumptionService.getById(id))
-    }
+    fun getById(@PathVariable id: UUID)= BaseResponse(stockConsumptionService.getById(id))
 
     @GetMapping("/{id}/detail")
-    fun getByIdDetail(@PathVariable id: UUID): BaseResponse {
-        return BaseResponse(stockConsumptionService.getByIdDetail(id))
-    }
+    fun getByIdDetail(@PathVariable id: UUID)= BaseResponse(stockConsumptionService.getByIdDetail(id))
 }

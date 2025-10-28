@@ -20,9 +20,8 @@ class StockCardController(
     private val stockCardService: StockCardService,
 ) {
     @GetMapping()
-    fun searchStockCard(@Validated search: SearchStockCard, pageable: Pageable): BaseResponse {
-        return BaseResponse(stockCardService.searchStockCard(search, pageable))
-    }
+    fun searchStockCard(@Validated search: SearchStockCard, pageable: Pageable) =
+        BaseResponse(stockCardService.searchStockCard(search, pageable))
 
     @GetMapping("/export")
     fun exportReportStorageStockSummary(

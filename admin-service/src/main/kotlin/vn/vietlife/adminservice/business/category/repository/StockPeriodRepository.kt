@@ -7,7 +7,6 @@ import org.springframework.data.jpa.repository.Query
 import vn.vietlife.adminservice.business.category.dto.request.SearchStockPeriodRequestDTO
 import vn.vietlife.adminservice.business.category.dto.response.StockPeriodProjection
 import vn.vietlife.adminservice.business.category.entity.StockPeriod
-import vn.vietlife.utils.constant.FeeStatus
 import java.util.*
 
 interface StockPeriodRepository : JpaRepository<StockPeriod, UUID> {
@@ -88,5 +87,21 @@ interface StockPeriodRepository : JpaRepository<StockPeriod, UUID> {
         nativeQuery = true
     )
     fun existsByValueAndNotId(value: String, id: UUID?): Boolean
+
+    @Query(
+        """
+            SELECT 
+                ssp.id AS id,
+                ssp.value AS value,
+                ssp.start_date AS startDate,
+                ssp.end_date AS endDate
+            FROM system.sys_stock_period ssp
+            WHERE (ssp.is_deleted IS NULL OR ssp.is_deleted = false)
+              AND ssp.start_date > NOW()
+            ORDER BY ssp.created_at DESC
+        """,
+        nativeQuery = true
+    )
+    fun list(): List<StockPeriodProjection>
 
 }

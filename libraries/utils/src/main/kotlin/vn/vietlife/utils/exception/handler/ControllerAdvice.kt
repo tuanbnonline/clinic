@@ -31,7 +31,7 @@ class GlobalExceptionHandler(
 
     //1. AppException — các exception tự định nghĩa
     @ExceptionHandler(AppException::class)
-    fun handleAppException(ex: AppException): ResponseEntity<BaseResponse> {
+    fun handleAppException(ex: AppException): ResponseEntity<BaseResponse<Any>> {
         val responseCode = ex.getResponseCode()
         val httpStatus = responseCode.httpStatus
 
@@ -50,7 +50,7 @@ class GlobalExceptionHandler(
 
     //2. Validation lỗi @Valid trong @RequestBody
     @ExceptionHandler(MethodArgumentNotValidException::class)
-    fun handleValidationException(ex: MethodArgumentNotValidException): ResponseEntity<BaseResponse> {
+    fun handleValidationException(ex: MethodArgumentNotValidException): ResponseEntity<BaseResponse<Any>> {
         logger.error("[$serviceName] Validation error: ${ex.message}", ex)
 
         val errors = ex.bindingResult.allErrors.associate {
@@ -73,7 +73,7 @@ class GlobalExceptionHandler(
 
     //3. Validation lỗi từ @RequestParam, @PathVariable
     @ExceptionHandler(ConstraintViolationException::class)
-    fun handleConstraintViolation(ex: ConstraintViolationException): ResponseEntity<BaseResponse> {
+    fun handleConstraintViolation(ex: ConstraintViolationException): ResponseEntity<BaseResponse<Any>> {
         logger.error("[$serviceName] Constraint violation: ${ex.message}", ex)
 
         val errors = ex.constraintViolations.associate {
@@ -94,7 +94,7 @@ class GlobalExceptionHandler(
 
     //4. Thiếu tham số request
     @ExceptionHandler(MissingServletRequestParameterException::class)
-    fun handleMissingParams(ex: MissingServletRequestParameterException): ResponseEntity<BaseResponse> {
+    fun handleMissingParams(ex: MissingServletRequestParameterException): ResponseEntity<BaseResponse<Any>> {
         logger.error("[$serviceName] Missing param: ${ex.parameterName}", ex)
 
         val code = ResponseCode.UNDEFINED.toErrorCode()
@@ -110,7 +110,7 @@ class GlobalExceptionHandler(
 
     //5. Kiểu dữ liệu sai (ví dụ param = text nhưng yêu cầu Int)
     @ExceptionHandler(MethodArgumentTypeMismatchException::class)
-    fun handleTypeMismatch(ex: MethodArgumentTypeMismatchException): ResponseEntity<BaseResponse> {
+    fun handleTypeMismatch(ex: MethodArgumentTypeMismatchException): ResponseEntity<BaseResponse<Any>> {
         logger.error("[$serviceName] Type mismatch: ${ex.name}", ex)
 
         val code = ResponseCode.UNDEFINED.toErrorCode()
@@ -126,7 +126,7 @@ class GlobalExceptionHandler(
 
     //6. JSON mapping lỗi
     @ExceptionHandler(HttpMessageNotReadableException::class)
-    fun handleInvalidJson(ex: HttpMessageNotReadableException): ResponseEntity<BaseResponse> {
+    fun handleInvalidJson(ex: HttpMessageNotReadableException): ResponseEntity<BaseResponse<Any>> {
         logger.error("[$serviceName] Invalid JSON", ex)
 
         val code = ResponseCode.UNDEFINED.toErrorCode()
@@ -142,7 +142,7 @@ class GlobalExceptionHandler(
 
     //7. Bị chặn quyền (Spring Security)
     @ExceptionHandler(AccessDeniedException::class)
-    fun handleAccessDenied(ex: AccessDeniedException): ResponseEntity<BaseResponse> {
+    fun handleAccessDenied(ex: AccessDeniedException): ResponseEntity<BaseResponse<Any>> {
         logger.error("[$serviceName] Access denied", ex)
 
         val responseCode = ResponseCode.AUTH_FORBIDDEN
@@ -158,7 +158,7 @@ class GlobalExceptionHandler(
 
     //8. Repository / JPA lỗi chung
     @ExceptionHandler(DataAccessException::class)
-    fun handleDataAccess(ex: DataAccessException): ResponseEntity<BaseResponse> {
+    fun handleDataAccess(ex: DataAccessException): ResponseEntity<BaseResponse<Any>> {
         logger.error("[$serviceName] Data access error", ex)
 
         val responseCode = ResponseCode.UNDEFINED
@@ -175,7 +175,7 @@ class GlobalExceptionHandler(
 
     //9. Không tìm thấy dữ liệu khi xóa, findById...
     @ExceptionHandler(EmptyResultDataAccessException::class)
-    fun handleEmptyResult(ex: EmptyResultDataAccessException): ResponseEntity<BaseResponse> {
+    fun handleEmptyResult(ex: EmptyResultDataAccessException): ResponseEntity<BaseResponse<Any>> {
         logger.error("[$serviceName] Empty result", ex)
 
         val responseCode = ResponseCode.UNDEFINED
@@ -191,7 +191,7 @@ class GlobalExceptionHandler(
 
     //10. Vi phạm ràng buộc DB (unique, foreign key,…)
     @ExceptionHandler(DataIntegrityViolationException::class)
-    fun handleDataIntegrity(ex: DataIntegrityViolationException): ResponseEntity<BaseResponse> {
+    fun handleDataIntegrity(ex: DataIntegrityViolationException): ResponseEntity<BaseResponse<Any>> {
         logger.error("[$serviceName] Data integrity violation", ex)
 
         val responseCode = ResponseCode.UNDEFINED
@@ -212,7 +212,7 @@ class GlobalExceptionHandler(
         IllegalStateException::class,
         IllegalArgumentException::class
     )
-    fun handleRuntimeExceptions(ex: RuntimeException): ResponseEntity<BaseResponse> {
+    fun handleRuntimeExceptions(ex: RuntimeException): ResponseEntity<BaseResponse<Any>> {
         logger.error("[$serviceName] Runtime exception", ex)
 
         val responseCode = ResponseCode.UNDEFINED
@@ -229,7 +229,7 @@ class GlobalExceptionHandler(
 
     //12. Lỗi service khác trả về 5xx
     @ExceptionHandler(HttpServerErrorException.ServiceUnavailable::class)
-    fun handleServiceUnavailable(ex: HttpServerErrorException.ServiceUnavailable): ResponseEntity<BaseResponse> {
+    fun handleServiceUnavailable(ex: HttpServerErrorException.ServiceUnavailable): ResponseEntity<BaseResponse<Any>> {
         logger.error("[$serviceName] Service unavailable", ex)
 
         val responseCode = ResponseCode.UNDEFINED
@@ -245,7 +245,7 @@ class GlobalExceptionHandler(
 
     //13. Cuối cùng — fallback cho mọi lỗi khác
     @ExceptionHandler(Exception::class)
-    fun handleGeneralException(ex: Exception): ResponseEntity<BaseResponse> {
+    fun handleGeneralException(ex: Exception): ResponseEntity<BaseResponse<Any>> {
         logger.error("[$serviceName] Unhandled exception", ex)
 
         val responseCode = ResponseCode.UNDEFINED

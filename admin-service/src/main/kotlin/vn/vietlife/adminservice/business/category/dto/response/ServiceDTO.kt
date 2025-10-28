@@ -1,9 +1,9 @@
 package vn.vietlife.adminservice.business.category.dto.response
 
 import vn.vietlife.adminservice.business.category.entity.Category
-import vn.vietlife.adminservice.business.category.entity.Scope
 import vn.vietlife.adminservice.business.category.entity.Service
 import vn.vietlife.adminservice.business.category.entity.ServiceGroup
+import vn.vietlife.core.constant.Scope
 import java.io.Serializable
 import java.util.*
 

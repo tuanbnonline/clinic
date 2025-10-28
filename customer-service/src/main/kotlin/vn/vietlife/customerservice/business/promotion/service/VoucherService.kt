@@ -5,22 +5,13 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
-import vn.vietlife.customerservice.business.promotion.dto.request.CancelVoucherRequest
-import vn.vietlife.customerservice.business.promotion.dto.request.SearchVoucherRequest
-import vn.vietlife.customerservice.business.promotion.dto.request.VoucherPublishRequest
-import vn.vietlife.customerservice.business.promotion.dto.request.VoucherRequest
-import vn.vietlife.customerservice.business.promotion.dto.request.VoucherServiceRequest
+import vn.vietlife.core.constant.customer.VoucherStatus
+import vn.vietlife.customerservice.business.promotion.dto.request.*
 import vn.vietlife.customerservice.business.promotion.dto.response.VoucherProjection
 import vn.vietlife.customerservice.business.promotion.dto.response.VoucherResponse
 import vn.vietlife.customerservice.business.promotion.dto.response.VoucherServicesResponse
 import vn.vietlife.customerservice.business.promotion.entity.Voucher
-import vn.vietlife.customerservice.business.promotion.entity.VoucherStatus
-import vn.vietlife.customerservice.business.promotion.exception.MembershipCardNotFoundException
-import vn.vietlife.customerservice.business.promotion.exception.VoucherCannotIssueException
-import vn.vietlife.customerservice.business.promotion.exception.VoucherDuplicatedException
-import vn.vietlife.customerservice.business.promotion.exception.VoucherNotFoundException
-import vn.vietlife.customerservice.business.promotion.exception.VoucherNotNewException
-import vn.vietlife.customerservice.business.promotion.exception.VoucherNotValidException
+import vn.vietlife.customerservice.business.promotion.exception.*
 import vn.vietlife.customerservice.business.promotion.repository.VoucherRepository
 import java.util.*
 

@@ -14,7 +14,7 @@
 //import vn.vietlife.outpatientservice.business.cls.entity.LisServiceResultHeaderService
 //import vn.vietlife.outpatientservice.business.lis.LisSpecimenService
 //import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderStatus
-//import vn.vietlife.outpatientservice.business.lis.entity.ServiceResultTestStatus
+//import vn.vietlife.outpatientservice.business.lis.entity.vn.vietlife.core.constant.outpatient.ServiceResultTestStatus
 //import vn.vietlife.outpatientservice.business.lis.entity.ServiceTestResult
 //import vn.vietlife.outpatientservice.business.lis.entity.microbiology.*
 //import vn.vietlife.outpatientservice.business.register.service.RegisterOrderService
@@ -52,7 +52,7 @@
 //        prescribedServices.filter { it.serviceGroupCode == ServiceGroupCode.XNVS_STN.code }
 //            .map {
 //                modelMapper.map(it, MicroObservationServiceTestResult::class.java).apply {
-//                    status = ServiceResultTestStatus.DRAFT
+//                    status = vn.vietlife.core.constant.outpatient.ServiceResultTestStatus.DRAFT
 //                }
 //            }.also {
 //                microObservationServiceTestResultRepository.saveAll(it)
@@ -61,7 +61,7 @@
 //        prescribedServices.filter { it.serviceGroupCode == ServiceGroupCode.XNVS_NCDD.code }
 //            .map {
 //                modelMapper.map(it, CultivationServiceTestResult::class.java).apply {
-//                    status = ServiceResultTestStatus.DRAFT
+//                    status = vn.vietlife.core.constant.outpatient.ServiceResultTestStatus.DRAFT
 //                }
 //            }.also {
 //                cultivationServiceTestResultRepository.saveAll(it)
@@ -70,7 +70,7 @@
 //        prescribedServices.filter { it.serviceGroupCode == ServiceGroupCode.XNVS_KSD.code }
 //            .map {
 //                modelMapper.map(it, AntibiogramServiceTestResult::class.java).apply {
-//                    status = ServiceResultTestStatus.DRAFT
+//                    status = vn.vietlife.core.constant.outpatient.ServiceResultTestStatus.DRAFT
 //                }
 //            }.also {
 //                antibiogramServiceTestResultRepository.saveAll(it)
@@ -250,7 +250,7 @@
 //
 //        val serviceTestResult =
 //            findAllServiceTestResultByRegisterOrderNumberAndServiceId(registerOrderNumber, serviceId)
-//        serviceTestResult.status = ServiceResultTestStatus.CONFIRM
+//        serviceTestResult.status = vn.vietlife.core.constant.outpatient.ServiceResultTestStatus.CONFIRM
 //        return findDetailByRegisterOrderNumber(registerOrderNumber, serviceId)
 //    }
 //
@@ -273,7 +273,7 @@
 //        }
 //
 //        repository.findAllByServiceHeaderId(serviceResultHeader.id!!)
-//            .all { it.status == ServiceResultTestStatus.CONFIRM }.let { allConfirmed ->
+//            .all { it.status == vn.vietlife.core.constant.outpatient.ServiceResultTestStatus.CONFIRM }.let { allConfirmed ->
 //                if (!allConfirmed) {
 //                    throw OperationException("service.allConfirmed", "All service of register not confirmed")
 //                }

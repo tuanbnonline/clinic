@@ -1,7 +1,7 @@
 package vn.vietlife.utils.feign.dto.response.feign
 
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
-import vn.vietlife.utils.constant.FeeStatus
+import vn.vietlife.core.constant.payment.FeeStatus
 import java.math.BigDecimal
 import java.util.*
 

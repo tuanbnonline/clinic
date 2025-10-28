@@ -22,34 +22,22 @@ class StockSupplierController(
     private val stockSupplierService: StockSupplierService,
 ) {
     @GetMapping
-    fun search(search: SearchStockSupplierRequest, pageable: Pageable): BaseResponse {
-        return BaseResponse(stockSupplierService.searchStockSuppliers(search, pageable))
-    }
+    fun search(search: SearchStockSupplierRequest, pageable: Pageable) =
+        BaseResponse(stockSupplierService.searchStockSuppliers(search, pageable))
 
     @GetMapping("/{id}")
-    fun getById(@PathVariable id: UUID): BaseResponse {
-        return BaseResponse(stockSupplierService.getById(id))
-    }
+    fun getById(@PathVariable id: UUID) = BaseResponse(stockSupplierService.getById(id))
 
     @GetMapping("/{id}/detail")
-    fun getByIdDetail(@PathVariable id: UUID): BaseResponse {
-        return BaseResponse(stockSupplierService.getByIdDetail(id))
-    }
+    fun getByIdDetail(@PathVariable id: UUID) = BaseResponse(stockSupplierService.getByIdDetail(id))
 
     @PostMapping
-    fun create(@RequestBody body: StockSupplierRequest): BaseResponse {
-        return BaseResponse(stockSupplierService.createStockSupplier(body))
-    }
+    fun create(@RequestBody body: StockSupplierRequest) = BaseResponse(stockSupplierService.createStockSupplier(body))
 
     @PutMapping("/{id}")
-    fun update(@PathVariable id: UUID, @RequestBody body: StockSupplierRequest): BaseResponse {
-        return BaseResponse(stockSupplierService.updateStockSupplier(id, body))
-    }
+    fun update(@PathVariable id: UUID, @RequestBody body: StockSupplierRequest) =
+        BaseResponse(stockSupplierService.updateStockSupplier(id, body))
 
     @DeleteMapping("/{id}")
-    fun delete(@PathVariable id: UUID): BaseResponse {
-        return BaseResponse(stockSupplierService.delete(id))
-    }
-
-
+    fun delete(@PathVariable id: UUID) = BaseResponse(stockSupplierService.delete(id))
 }

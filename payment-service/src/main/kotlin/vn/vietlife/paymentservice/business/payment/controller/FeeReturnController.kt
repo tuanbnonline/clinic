@@ -25,29 +25,27 @@ class FeeReturnController(
         @PathVariable patientId: UUID,
         @RequestParam registerId: UUID?,
         @RequestParam serviceComboCustomerId: UUID?,
-    ): BaseResponse {
-        return BaseResponse(feeReturnService.getLstFRByRegisterIdOrServiceComboCustomerId(patientId, registerId, serviceComboCustomerId))
-    }
+    ) = BaseResponse(
+        feeReturnService.getLstFRByRegisterIdOrServiceComboCustomerId(
+            patientId,
+            registerId,
+            serviceComboCustomerId
+        )
+    )
 
     @GetMapping("/{patientId}/{serviceComboCustomerId}/by-combo")
     fun getFeeReturnByCombo(
         @PathVariable patientId: UUID,
         @PathVariable serviceComboCustomerId: UUID
-    ): BaseResponse {
-        return BaseResponse(feeReturnService.getFeeReturnByCombo(patientId, serviceComboCustomerId))
-    }
+    ) = BaseResponse(feeReturnService.getFeeReturnByCombo(patientId, serviceComboCustomerId))
 
     @PostMapping("")
     fun saveFeeReturn(
         @RequestBody feeReturnRequest: FeeReturnRequest?
-    ): BaseResponse {
-        return BaseResponse(feeReturnService.saveFeeReturn(feeReturnRequest))
-    }
+    ) = BaseResponse(feeReturnService.saveFeeReturn(feeReturnRequest))
 
     @GetMapping("")
     fun search(
         search: FeeReturnSearchModel, pageable: Pageable
-    ): BaseResponse {
-        return BaseResponse(feeReturnService.search(search, pageable))
-    }
+    ) = BaseResponse(feeReturnService.search(search, pageable))
 }

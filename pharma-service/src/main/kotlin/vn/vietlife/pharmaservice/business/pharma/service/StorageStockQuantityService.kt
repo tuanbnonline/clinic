@@ -18,6 +18,7 @@ import vn.vietlife.pharmaservice.business.pharma.exception.StorageStockQuantityN
 import vn.vietlife.pharmaservice.business.pharma.exception.StorageStockQuantityNotFoundException
 import vn.vietlife.pharmaservice.business.pharma.repository.StorageStockQuantityRepository
 import vn.vietlife.utils.feign.dto.request.StorageBatchUsed
+import vn.vietlife.utils.feign.dto.request.pharma.StorageStockQuantityFeignRequest
 import vn.vietlife.utils.string.StringFormat
 import java.util.*
 
@@ -25,7 +26,7 @@ import java.util.*
 @Transactional
 class StorageStockQuantityService(
     private val storageStockQuantityRepository: StorageStockQuantityRepository,
-) {
+    ) {
     fun getStockByPharmaIdAndStorageIdAndBatchNumber(
         pharmaId: UUID,
         storageId: UUID,
@@ -196,4 +197,78 @@ class StorageStockQuantityService(
             map,
         )
     }
+
+    private fun safeKeyPart(value: Any?): String {
+        return value?.toString()?.trim() ?: ""
+    }
+
+    fun updateStorageStockQuantity(requests: List<StorageStockQuantityFeignRequest>) {
+        if (requests.isEmpty()) return
+
+        val storageIds = mutableSetOf<UUID>()
+        val pharmaIds = mutableSetOf<UUID>()
+        val docRefs = mutableSetOf<UUID>()
+        val batchNumbers = mutableSetOf<String>()
+
+        for (req in requests) {
+            req.storageId?.let { storageIds.add(it) }
+            req.pharmaId?.let { pharmaIds.add(it) }
+            req.docRef?.let { docRefs.add(it) }
+            req.batchNumber?.let { batchNumbers.add(it) }
+        }
+
+        val storageIdList = storageIds.toList()
+        val pharmaIdList = pharmaIds.toList()
+        val docRefList = docRefs.toList()
+        val batchNumberList = batchNumbers.toList()
+
+        val candidateRecords = storageStockQuantityRepository.getStorageStockQuantityList(
+            storageIdList, pharmaIdList, docRefList, batchNumberList
+        )
+
+        val wantedKeys = requests.map { req ->
+            "${safeKeyPart(req.storageId)}_" +
+                    "${safeKeyPart(req.pharmaId)}_" +
+                    "${safeKeyPart(req.batchNumber)}_" +
+                    "${safeKeyPart(req.docRef)}"
+        }.toSet()
+
+        val existingRecords = candidateRecords.filter { entity ->
+            val key = "${safeKeyPart(entity.storageId)}_" +
+                    "${safeKeyPart(entity.pharmaId)}_" +
+                    "${safeKeyPart(entity.batchNumber)}_" +
+                    "${safeKeyPart(entity.docRef)}"
+            key in wantedKeys
+        }
+
+        val existingMap = existingRecords.associateBy {
+            "${safeKeyPart(it.storageId)}_" +
+                    "${safeKeyPart(it.pharmaId)}_" +
+                    "${safeKeyPart(it.batchNumber)}_" +
+                    "${safeKeyPart(it.docRef)}"
+        }
+
+        val toSave = requests.map { req ->
+            val key = "${safeKeyPart(req.storageId)}_" +
+                    "${safeKeyPart(req.pharmaId)}_" +
+                    "${safeKeyPart(req.batchNumber)}_" +
+                    "${safeKeyPart(req.docRef)}"
+            val entity = existingMap[key] ?: StorageStockQuantity(
+                storageId = req.storageId,
+                pharmaId = req.pharmaId,
+                batchNumber = req.batchNumber,
+                docRef = req.docRef,
+                pricePurchase = req.pricePurchase,
+                priceCost = req.priceCost,
+                priceSell = req.priceSell,
+                expireDate = req.expireDate,
+                docDate = req.docDate
+            )
+            req.quantity?.let { entity.quantity = it }
+            entity
+        }
+        storageStockQuantityRepository.saveAll(toSave)
+    }
+
+
 }

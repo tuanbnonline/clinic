@@ -1,11 +1,9 @@
 package vn.vietlife.customerservice.business.promotion.entity
 
-import jakarta.persistence.Entity
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
-import jakarta.persistence.Transient
+import jakarta.persistence.*
+import org.hibernate.annotations.Type
+import vn.vietlife.core.config.enum.VoucherStatusEnumType
+import vn.vietlife.core.constant.customer.VoucherStatus
 import vn.vietlife.utils.audit.BaseEntity
 import vn.vietlife.utils.exception.ErrorCode
 import java.util.*
@@ -21,6 +19,8 @@ class Voucher(
     var code: String? = null,
     var name: String? = null,
     var valid: Long? = null,
+    @Type(VoucherStatusEnumType::class)
+    @Column(columnDefinition = "hms.voucher_status")
     var status: VoucherStatus? = null,
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,
@@ -38,11 +38,4 @@ class Voucher(
             discountPercent = this.discountPercent,
         )
     }
-}
-
-enum class VoucherStatus {
-    NEW,
-    USED,
-    EXPIRED,
-    CANCELED,
 }

@@ -1,9 +1,9 @@
 package vn.vietlife.outpatientservice.business.lis.specimen
 
 import org.springframework.stereotype.Service
+import vn.vietlife.core.constant.outpatient.SpecimenTestStatus
 import vn.vietlife.outpatientservice.business.lis.entity.SpecimenTest
-import vn.vietlife.outpatientservice.business.lis.entity.SpecimenTestStatus
-import java.util.UUID
+import java.util.*
 
 
 @Service

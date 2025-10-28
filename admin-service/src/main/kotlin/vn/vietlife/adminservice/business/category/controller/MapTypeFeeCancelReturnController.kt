@@ -12,7 +12,5 @@ class MapTypeFeeCancelReturnController(
     private val mapTypeFeeCancelReturnService: MapTypeFeeCancelReturnService
 ) {
     @GetMapping("")
-    fun getAll(): BaseResponse {
-        return BaseResponse(mapTypeFeeCancelReturnService.getAll())
-    }
+    fun getAll() = BaseResponse(mapTypeFeeCancelReturnService.getAll())
 }

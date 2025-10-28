@@ -1,7 +1,9 @@
 package vn.vietlife.outpatientservice.business.examination.entity
 
 import jakarta.persistence.*
-import vn.vietlife.outpatientservice.business.examination.constants.ProtocolConfigType
+import org.hibernate.annotations.Type
+import vn.vietlife.core.config.enum.ProtocolConfigTypeEnumType
+import vn.vietlife.core.constant.outpatient.ProtocolConfigType
 import vn.vietlife.utils.audit.BaseEntity
 import java.util.*
 
@@ -14,6 +16,8 @@ data class ExamProtocolDetail(
     var examId: UUID? = null,
     var protocolId: UUID? = null,
     var protocolConfigId: UUID? = null,
+    @Type(ProtocolConfigTypeEnumType::class)
+    @Column(columnDefinition = "hms.protocol_config_type")
     var type: ProtocolConfigType? = null,
     var data: Boolean? = null,
     var textNote: String? = null,

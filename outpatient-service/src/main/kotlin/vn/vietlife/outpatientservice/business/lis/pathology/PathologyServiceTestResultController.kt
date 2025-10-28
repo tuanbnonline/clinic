@@ -23,13 +23,11 @@ class PathologyServiceTestResultController(//XN Giai Phau Benh
     fun findDetailTestResultByResultHeaderId(
         @PathVariable resultHeaderId: UUID,
         @PathVariable serviceId: UUID,
-    ): Any {
-        return BaseResponse(
-            pathologyServiceTestResultService.findDetailByResultHeaderIdNumberAndServiceId(
-                resultHeaderId, serviceId
-            )
+    ) = BaseResponse(
+        pathologyServiceTestResultService.findDetailByResultHeaderIdNumberAndServiceId(
+            resultHeaderId, serviceId
         )
-    }
+    )
 
     //Luu tam
     @PutMapping("/{resultHeaderId}/detail/{serviceId}")
@@ -38,31 +36,25 @@ class PathologyServiceTestResultController(//XN Giai Phau Benh
         @PathVariable serviceId: UUID,
         @RequestPart(required = false) resultHeaderAttachFile: List<MultipartFile>?,
         @RequestPart(required = true) param: PathologyServiceTestResultRequest
-    ): Any {
-        return BaseResponse(
-            pathologyServiceTestResultService.save(
-                resultHeaderId,
-                serviceId,
-                param,
-                resultHeaderAttachFile
-            )
+    ) = BaseResponse(
+        pathologyServiceTestResultService.save(
+            resultHeaderId,
+            serviceId,
+            param,
+            resultHeaderAttachFile
         )
-    }
+    )
 
     //Xac nhan ket qua
     @PutMapping("/{resultHeaderId}/confirm/{serviceId}")
     fun confirmResult(
         @PathVariable resultHeaderId: UUID,
         @PathVariable serviceId: UUID
-    ): Any {
-        return BaseResponse(pathologyServiceTestResultService.confirmResult(resultHeaderId, serviceId))
-    }
+    ) = BaseResponse(pathologyServiceTestResultService.confirmResult(resultHeaderId, serviceId))
 
     //tra ket qua
     @PutMapping("/{resultHeaderId}/delivery")
     fun deliveryResult(
         @PathVariable resultHeaderId: UUID,
-    ): Any {
-        return BaseResponse(pathologyServiceTestResultService.deliveryResult(resultHeaderId))
-    }
+    ) = BaseResponse(pathologyServiceTestResultService.deliveryResult(resultHeaderId))
 }

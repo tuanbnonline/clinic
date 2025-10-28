@@ -12,6 +12,7 @@ import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.outpatientservice.business.radiology.dto.RadiologyCompleteSearch
 import vn.vietlife.outpatientservice.business.radiology.dto.RadiologyOrderResultSearch
 import vn.vietlife.outpatientservice.business.radiology.dto.RadiologyServiceResultRequest
+import vn.vietlife.outpatientservice.business.radiology.dto.RadiologyServiceResultResponse
 import vn.vietlife.outpatientservice.business.radiology.dto.RadiologyWaitingSearch
 import vn.vietlife.utils.payload.BaseResponse
 import java.util.*
@@ -29,47 +30,36 @@ class RadiologyServiceResultController(
     fun searchWaiting(
         @PathVariable serviceTypeCode: String,
         searchModel: RadiologyWaitingSearch, pageable: Pageable
-    ): BaseResponse {
-        return BaseResponse(radiologyServiceResultRepository.searchWaiting(serviceTypeCode, searchModel, pageable))
-    }
+    ) = BaseResponse(radiologyServiceResultRepository.searchWaiting(serviceTypeCode, searchModel, pageable))
 
     //serviceTypeCode IN CDHA, TDCN -  dich vu hoan thanh
     @GetMapping("/{serviceTypeCode}/complete/search")
     fun searchComplete(
         @PathVariable serviceTypeCode: String,
         searchModel: RadiologyCompleteSearch, pageable: Pageable
-    ): BaseResponse {
-        return BaseResponse(radiologyServiceResultService.searchComplete(serviceTypeCode, searchModel, pageable))
-    }
-
+    ) = BaseResponse(radiologyServiceResultService.searchComplete(serviceTypeCode, searchModel, pageable))
 
     // serviceTypeCode IN CDHA, TDCN - Ket Qua phieu Chi Dinh
     @GetMapping("/{serviceTypeCode}/order-result/search")
     fun searchOrderResult(
         @PathVariable serviceTypeCode: String,
         searchModel: RadiologyOrderResultSearch, pageable: Pageable
-    ): BaseResponse {
-        return BaseResponse(radiologyServiceResultRepository.searchOrderResult(serviceTypeCode, searchModel, pageable))
-    }
+    ) = BaseResponse(radiologyServiceResultRepository.searchOrderResult(serviceTypeCode, searchModel, pageable))
 
     //  serviceTypeCode IN CDHA, TDCN - Chi Tiet Ket Qua phieu Chi Dinh
     @GetMapping("/{serviceTypeCode}/order-result/{serviceResultId}")
     fun findOrderResultByServiceResultId(
         @PathVariable serviceTypeCode: String,
         @PathVariable serviceResultId: UUID,
-    ): BaseResponse {
-        return BaseResponse(radiologyServiceResultService.findDTOByRadiologyServiceResultId(serviceResultId))
-    }
+    ) = BaseResponse(radiologyServiceResultService.findDTOByRadiologyServiceResultId(serviceResultId))
 
     //Lay KQ
     @GetMapping("/{serviceResultId}")
     fun findByServiceResultId(
         @PathVariable serviceResultId: UUID
-    ): BaseResponse {
-        return BaseResponse(
-            radiologyServiceResultService.findDTOByRadiologyServiceResultId(serviceResultId)
-        )
-    }
+    ) = BaseResponse(
+        radiologyServiceResultService.findDTOByRadiologyServiceResultId(serviceResultId)
+    )
 
     //Luu KQ
     @PutMapping("/{serviceResultId}")
@@ -77,7 +67,7 @@ class RadiologyServiceResultController(
         @PathVariable serviceResultId: UUID,
         @RequestPart(required = false) attachFile: List<MultipartFile>?,
         @RequestPart(required = false) metadata: String? //JSON String RadiologyServiceResultRequest
-    ): BaseResponse {
+    ): BaseResponse<RadiologyServiceResultResponse> {
         val param = metadata?.let { objectMapper.readValue(metadata, RadiologyServiceResultRequest::class.java) }
         return BaseResponse(
             radiologyServiceResultService.save(
@@ -90,12 +80,8 @@ class RadiologyServiceResultController(
     @PutMapping("/{serviceResultId}/confirm")
     fun confirm(
         @PathVariable serviceResultId: UUID
-    ): BaseResponse {
-        return BaseResponse(
-            radiologyServiceResultService.confirm(serviceResultId)
-        )
-    }
-
-
+    ) = BaseResponse(
+        radiologyServiceResultService.confirm(serviceResultId)
+    )
 }
 

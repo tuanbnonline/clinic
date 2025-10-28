@@ -1,7 +1,11 @@
 package vn.vietlife.adminservice.business.category.entity
 
+import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.Table
+import org.hibernate.annotations.Type
+import vn.vietlife.core.config.enum.ScopeEnumType
+import vn.vietlife.core.constant.Scope
 import java.util.*
 
 @Entity
@@ -23,6 +27,8 @@ class Service(
     var testParameter: Boolean? = false,
     var typeProcedureSurgery: UUID? = null,
     var timeProcess: Int? = null,
+    @Type(ScopeEnumType::class)
+    @Column(columnDefinition = "hms.scope")
     var scope: Scope? = null,
     var separatePrint: Boolean? = true,
 ) : ACategory(), ICategoryCanDelete

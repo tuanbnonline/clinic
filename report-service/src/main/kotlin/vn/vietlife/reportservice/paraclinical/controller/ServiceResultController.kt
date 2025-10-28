@@ -19,10 +19,9 @@ class ServiceResultController(
     val labTestResultReportService: LabTestResultReportService
 ) {
     @PostMapping("/function-test/{resultFunctionTestId}")
-    fun getResultFunctionTest(@PathVariable resultFunctionTestId: UUID): ResponseEntity<ByteArray> {
-        return serviceResultReportService.exportPdfResultFunctionTest(resultFunctionTestId)
+    fun getResultFunctionTest(@PathVariable resultFunctionTestId: UUID) =
+        serviceResultReportService.exportPdfResultFunctionTest(resultFunctionTestId)
             .toPdfResponse("ThamDoChucNang")
-    }
 
     @PostMapping("/radiology/{resultRadiologyId}")
     fun getResultRadiology(@PathVariable resultRadiologyId: UUID): ResponseEntity<ByteArray> {
@@ -34,4 +33,6 @@ class ServiceResultController(
     fun findTestResultByResultHeaderId(@PathVariable resultHeaderId: UUID): Any? {
         return BaseResponse(labTestResultReportService.findRoutineTestResultByResultHeaderId(resultHeaderId))
     }
+    fun getResultRadiology(@PathVariable resultRadiologyId: UUID) =
+        serviceResultReportService.exportPdfResultRadiology(resultRadiologyId).toPdfResponse("ChanDoanHinhAnh")
 }

@@ -3,9 +3,7 @@ package vn.vietlife.paymentservice.business.payment.repository
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
-import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.paymentservice.business.payment.dto.response.CancelReturn
-import vn.vietlife.paymentservice.business.payment.dto.response.FeeDetailResponse
 import vn.vietlife.paymentservice.business.payment.entity.HmsFeeCancel
 import java.util.*
 

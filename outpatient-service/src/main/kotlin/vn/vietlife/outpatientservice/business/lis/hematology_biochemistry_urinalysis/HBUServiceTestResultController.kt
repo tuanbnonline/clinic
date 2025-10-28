@@ -33,18 +33,12 @@ class HBUServiceTestResultController(
     @GetMapping("/search")
     fun searchTestResult(
         searchModel: HBUTestResultSearch, pageable: Pageable
-    ): BaseResponse {
-        return BaseResponse(hbuServiceTestResultService.searchTestResult(searchModel, pageable))
-    }
-
+    ) = BaseResponse(hbuServiceTestResultService.searchTestResult(searchModel, pageable))
 
     @GetMapping("/{resultHeaderId}/detail")
     fun findDetailTestResultByRegisterOrderNumber(
         @PathVariable resultHeaderId: UUID,
-    ): BaseResponse {
-        return BaseResponse(hbuServiceTestResultService.findTestResultDetailByResultHeaderId(resultHeaderId))
-    }
-
+    ) = BaseResponse(hbuServiceTestResultService.findTestResultDetailByResultHeaderId(resultHeaderId))
 
     //    const formData = new FormData();
 //    if (attachFile) {
@@ -103,5 +97,12 @@ class HBUServiceTestResultController(
         @PathVariable resultHeaderId: UUID, @RequestBody param: HBUTestParameterRequest
     ): BaseResponse {
         return BaseResponse(hbuServiceTestResultService.updateTestStatusServiceParameter(resultHeaderId, param))
+    }
+
+
+    //PHIEU IN MIEN DICH, NUOC TIEU, HUYET HOC, SINH HOA
+    @GetMapping("/{resultHeaderId}/print")
+    fun findTestResultByResultHeaderId(@PathVariable resultHeaderId: UUID): Any {
+        return BaseResponse(hbuServiceTestResultService.findTestResultByResultHeaderId(resultHeaderId))
     }
 }

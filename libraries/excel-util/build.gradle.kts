@@ -21,6 +21,8 @@ dependencies {
     implementation("org.jxls:jxls-poi:3.0.0")
     implementation("org.springframework.boot:spring-boot-starter-validation")
     testImplementation(kotlin("test"))
+    implementation("com.alibaba:easyexcel:4.0.3")
+
 }
 
 tasks.test {

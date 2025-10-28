@@ -23,14 +23,12 @@ class TripleServiceTestResultController(//Triple Test Result
     fun findDetailTestResultByRegisterOrderNumber(
         @PathVariable resultHeaderId: UUID,
         @PathVariable serviceId: UUID
-    ): BaseResponse {
-        return BaseResponse(
-            tripleServiceTestResultService.findDetailByRegisterOrderNumber(
-                resultHeaderId,
-                serviceId
-            )
+    ) = BaseResponse(
+        tripleServiceTestResultService.findDetailByRegisterOrderNumber(
+            resultHeaderId,
+            serviceId
         )
-    }
+    )
 
     //Luu tam
     @PutMapping("/{resultHeaderId}/detail/{serviceId}")
@@ -39,31 +37,25 @@ class TripleServiceTestResultController(//Triple Test Result
         @PathVariable serviceId: UUID,
         @RequestPart(required = false) resultHeaderAttachFile: List<MultipartFile>?,
         @RequestPart(required = true) param: TripleTestResultRequest
-    ): BaseResponse {
-        return BaseResponse(
-            tripleServiceTestResultService.save(
-                resultHeaderId,
-                serviceId,
-                param,
-                resultHeaderAttachFile
-            )
+    ) = BaseResponse(
+        tripleServiceTestResultService.save(
+            resultHeaderId,
+            serviceId,
+            param,
+            resultHeaderAttachFile
         )
-    }
+    )
 
     //Xac nhan ket qua
     @PutMapping("/{resultHeaderId}/confirm/{serviceId}")
     fun confirmResult(
         @PathVariable resultHeaderId: UUID,
         @PathVariable serviceId: UUID
-    ): Any {
-        return BaseResponse(tripleServiceTestResultService.confirmResult(resultHeaderId, serviceId))
-    }
+    ) = BaseResponse(tripleServiceTestResultService.confirmResult(resultHeaderId, serviceId))
 
     //tra ket qua
     @PutMapping("/{resultHeaderId}/delivery")
     fun deliveryResult(
         @PathVariable resultHeaderId: UUID
-    ): Any {
-        return BaseResponse(tripleServiceTestResultService.deliveryResult(resultHeaderId))
-    }
+    ) = BaseResponse(tripleServiceTestResultService.deliveryResult(resultHeaderId))
 }

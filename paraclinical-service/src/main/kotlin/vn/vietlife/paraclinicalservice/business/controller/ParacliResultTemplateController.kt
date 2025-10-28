@@ -1,7 +1,14 @@
 package vn.vietlife.paraclinicalservice.business.controller
 
 import org.springframework.data.domain.Pageable
-import org.springframework.web.bind.annotation.*
+import org.springframework.web.bind.annotation.DeleteMapping
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.PutMapping
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RequestPart
+import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.paraclinicalservice.business.dto.request.CreateOrUpdateParacliResultTemplateRequest
 import vn.vietlife.paraclinicalservice.business.dto.request.ParacliResultTemplateSearchRequest
@@ -38,13 +45,10 @@ class ParacliResultTemplateController(
         @PathVariable id: UUID,
         @RequestPart param: CreateOrUpdateParacliResultTemplateRequest,
         @RequestPart(required = false) attachFiles: List<MultipartFile>?
-    ) =
-        BaseResponse(paracliResultTemplateService.update(id, param, attachFiles))
+    ) = BaseResponse(paracliResultTemplateService.update(id, param, attachFiles))
 
 
     @DeleteMapping("/{id}")
-    fun delete(@PathVariable id: UUID): Any {
-        return BaseResponse(paracliResultTemplateService.delete(id))
-    }
+    fun delete(@PathVariable id: UUID) = BaseResponse(paracliResultTemplateService.delete(id))
 }
 

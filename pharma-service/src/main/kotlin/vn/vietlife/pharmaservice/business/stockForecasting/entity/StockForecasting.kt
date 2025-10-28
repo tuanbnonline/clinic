@@ -3,8 +3,9 @@ package vn.vietlife.pharmaservice.business.stockForecasting.entity
 import jakarta.persistence.*
 import org.hibernate.annotations.Type
 import vn.vietlife.core.config.enum.ForecastTypeEnumType
+import vn.vietlife.core.config.enum.StockForecastStatusEnumType
 import vn.vietlife.core.constant.ForecastType
-import vn.vietlife.pharmaservice.business.constant.StockForecastStatus
+import vn.vietlife.core.constant.pharma.StockForecastStatus
 import vn.vietlife.utils.audit.BaseEntity
 import vn.vietlife.utils.exception.ErrorCode
 import java.time.LocalDate
@@ -26,6 +27,8 @@ class StockForecasting(
     var storageOrder: UUID? = null,
     var employeeOrder: UUID? = null,
     var pharmaType: UUID? = null,
+    @Type(value = StockForecastStatusEnumType::class)
+    @Column(columnDefinition = "hms.stock_forecast_status")
     var status: StockForecastStatus? = null,
     var suggestionDate: LocalDate? = null,
     var approveId: UUID? = null,

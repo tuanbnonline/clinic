@@ -20,9 +20,8 @@ class CustomerController(val customerService: CustomerService) {
     }
 
     @PostMapping
-    fun findAll(@RequestBody dynamicQuery: DynamicQuery, pageable: Pageable): Any {
-        return BaseResponse(customerService.findAll(dynamicQuery, pageable))
-    }
+    fun findAll(@RequestBody dynamicQuery: DynamicQuery, pageable: Pageable) =
+        BaseResponse(customerService.findAll(dynamicQuery, pageable))
 
     @PostMapping("/excel")
     fun exportExcel(@RequestBody dynamicQuery: DynamicQuery, response: HttpServletResponse) {

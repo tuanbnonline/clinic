@@ -2,7 +2,14 @@ package vn.vietlife.outpatientservice.business.register.controller
 
 import org.springframework.data.domain.Pageable
 import org.springframework.validation.annotation.Validated
-import org.springframework.web.bind.annotation.*
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.ModelAttribute
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.PutMapping
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RequestParam
+import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterSearchModel
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterVitalSignSearch
@@ -18,24 +25,18 @@ class RegisterController(
     @PostMapping
     fun register(
         @Validated @ModelAttribute registerRequest: RegisterRequest,
-    ): BaseResponse {
-        return BaseResponse(registerService.register(dto = registerRequest))
-    }
+    ) = BaseResponse(registerService.register(dto = registerRequest))
 
     @PutMapping("/{id}")
-    fun updateRegister(@PathVariable id: UUID, @ModelAttribute registerRequest: RegisterRequest): BaseResponse {
-        return BaseResponse(registerService.updateRegister(id, registerRequest))
-    }
+    fun updateRegister(@PathVariable id: UUID, @ModelAttribute registerRequest: RegisterRequest) =
+        BaseResponse(registerService.updateRegister(id, registerRequest))
 
     @GetMapping("/search")
-    fun search(searchModel: RegisterSearchModel, pageable: Pageable): BaseResponse {
-        return BaseResponse(registerService.searchAll(searchModel, pageable))
-    }
+    fun search(searchModel: RegisterSearchModel, pageable: Pageable) =
+        BaseResponse(registerService.searchAll(searchModel, pageable))
 
     @GetMapping("/{id}/details")
-    fun getByIdDetail(@PathVariable id: UUID): BaseResponse {
-        return BaseResponse(registerService.getByIdDetail(id))
-    }
+    fun getByIdDetail(@PathVariable id: UUID) = BaseResponse(registerService.getByIdDetail(id))
 
     @GetMapping("/filter/code")
     fun findByCodeLike(code: String) = BaseResponse(registerService.findByCodeLike(code))
@@ -55,17 +56,14 @@ class RegisterController(
         BaseResponse(registerService.findRegisterStandaloneService(registerCode))
 
     @GetMapping("/patient-histories")
-    fun getRegisterByPatientId(@RequestParam patientId: UUID, pageable: Pageable): BaseResponse {
-        return BaseResponse(registerService.getAllRegisterByPatientId(patientId, pageable))
-    }
+    fun getRegisterByPatientId(@RequestParam patientId: UUID, pageable: Pageable) =
+        BaseResponse(registerService.getAllRegisterByPatientId(patientId, pageable))
 
     @GetMapping("/patient-histories-summary")
-    fun getSummaryByPatientId(@RequestParam patientId: UUID): BaseResponse {
-        return BaseResponse(registerService.getSummaryByPatientId(patientId))
-    }
+    fun getSummaryByPatientId(@RequestParam patientId: UUID) =
+        BaseResponse(registerService.getSummaryByPatientId(patientId))
 
     @GetMapping("/{registerId}/default-price-type")
-    fun getDefaultPriceType(@PathVariable registerId: UUID): BaseResponse {
-        return BaseResponse(registerService.getDefaultPriceType(registerId))
-    }
+    fun getDefaultPriceType(@PathVariable registerId: UUID) =
+        BaseResponse(registerService.getDefaultPriceType(registerId))
 }

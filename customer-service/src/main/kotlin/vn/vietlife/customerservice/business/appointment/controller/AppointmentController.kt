@@ -24,53 +24,37 @@ class AppointmentController(
 ) {
 
     @PostMapping
-    fun createAppointment(@RequestBody request: AppointmentRequestDTO): BaseResponse {
-        return BaseResponse(appointmentService.createAppointment(request))
-    }
+    fun createAppointment(@RequestBody request: AppointmentRequestDTO) =
+        BaseResponse(appointmentService.createAppointment(request))
 
     @PutMapping("/{id}")
-    fun updateAppointment(@PathVariable id: UUID, @RequestBody request: AppointmentRequestDTO): BaseResponse {
-        return BaseResponse(appointmentService.updateAppointment(id, request))
-    }
+    fun updateAppointment(@PathVariable id: UUID, @RequestBody request: AppointmentRequestDTO) =
+        BaseResponse(appointmentService.updateAppointment(id, request))
 
     @GetMapping
-    fun searchAppointments(search: SearchAppointmentRequestDTO, pageable: Pageable): BaseResponse {
-        return BaseResponse(appointmentService.search(search, pageable))
-    }
+    fun searchAppointments(search: SearchAppointmentRequestDTO, pageable: Pageable) =
+        BaseResponse(appointmentService.search(search, pageable))
 
     @GetMapping("/{id}")
-    fun getById(@PathVariable id: UUID): BaseResponse {
-        return BaseResponse(appointmentService.getById(id))
-    }
+    fun getById(@PathVariable id: UUID) = BaseResponse(appointmentService.getById(id))
 
     @DeleteMapping("/{id}")
-    fun deleteById(@PathVariable id: UUID): BaseResponse {
-        return BaseResponse(appointmentService.deleteById(id))
-    }
+    fun deleteById(@PathVariable id: UUID) = BaseResponse(appointmentService.deleteById(id))
 
     @GetMapping("/{id}/details")
-    fun getByIdDetail(@PathVariable id: UUID): BaseResponse {
-        return BaseResponse(appointmentService.getByIdMoreDetail(id))
-    }
+    fun getByIdDetail(@PathVariable id: UUID) = BaseResponse(appointmentService.getByIdMoreDetail(id))
 
     @PutMapping("/{id}/confirm")
-    fun confirmAppointment(@PathVariable id: UUID): BaseResponse {
-        return BaseResponse(appointmentService.confirmAppointment(id))
-    }
+    fun confirmAppointment(@PathVariable id: UUID) = BaseResponse(appointmentService.confirmAppointment(id))
 
     @PutMapping("/{id}/cancel")
-    fun cancelAppointment(@PathVariable id: UUID): BaseResponse {
-        return BaseResponse(appointmentService.cancelAppointment(id))
-    }
+    fun cancelAppointment(@PathVariable id: UUID) = BaseResponse(appointmentService.cancelAppointment(id))
 
     @PostMapping("/{id}/assign-register-and-complete")
-    fun assignRegisterToAppointment(@PathVariable id: UUID, @RequestParam registerId: UUID): BaseResponse {
-        return BaseResponse(appointmentService.assignRegisterToAppointmentAndComplete(id, registerId))
-    }
+    fun assignRegisterToAppointment(@PathVariable id: UUID, @RequestParam registerId: UUID) =
+        BaseResponse(appointmentService.assignRegisterToAppointmentAndComplete(id, registerId))
 
     @GetMapping("/patient-histories")
-    fun getAppointmentByPatientId(@RequestParam patientId: UUID, pageable: Pageable): BaseResponse {
-        return BaseResponse(appointmentService.getAllAppointmentByPatientId(patientId, pageable))
-    }
-
+    fun getAppointmentByPatientId(@RequestParam patientId: UUID, pageable: Pageable) =
+        BaseResponse(appointmentService.getAllAppointmentByPatientId(patientId, pageable))
 }

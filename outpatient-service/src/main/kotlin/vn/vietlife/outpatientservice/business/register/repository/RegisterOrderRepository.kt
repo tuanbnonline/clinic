@@ -4,6 +4,7 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.core.constant.FixedCategoryGroupCode
+import vn.vietlife.core.constant.outpatient.RegisterOrderStatus
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.RegisterOrderHistoryProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.RegisterOrderTestProjection
 import vn.vietlife.outpatientservice.business.register.entity.RegisterOrderEntity
@@ -105,7 +106,7 @@ interface RegisterOrderRepository : JpaRepository<RegisterOrderEntity, UUID> {
     fun findTestRegisterOrders(
         registerId: UUID,
         examId: UUID,
-        status: String = RegisterOrderEntity.RegisterOrderStatus.CANCELED.name,
+        status: String = RegisterOrderStatus.CANCELED.name,
         serviceTypeCode: String = FixedCategoryGroupCode.SERVICE_TYPE_GROUP_CODE.code,
     ): List<RegisterOrderTestProjection>
 

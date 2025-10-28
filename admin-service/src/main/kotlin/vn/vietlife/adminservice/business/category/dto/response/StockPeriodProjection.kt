@@ -1,8 +1,8 @@
 package vn.vietlife.adminservice.business.category.dto.response
 
-import vn.vietlife.adminservice.constant.PeriodType
+import vn.vietlife.core.constant.admin.PeriodType
 import java.time.LocalDate
-import java.util.UUID
+import java.util.*
 
 interface StockPeriodProjection {
     fun getId(): UUID?

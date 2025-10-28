@@ -64,7 +64,7 @@ class ExaminationController(
     fun getByCode(registerCode: String) = BaseResponse(registerService.findOutpatientVisitByCode(registerCode))
 
     @PostMapping("/{examId}/survey")
-    fun saveSurvey(@PathVariable examId: UUID, @RequestBody examSurvey: ExamSurveyDTO): BaseResponse {
+    fun saveSurvey(@PathVariable examId: UUID, @RequestBody examSurvey: ExamSurveyDTO): BaseResponse<Map<String, Any?>> {
         val exam = examService.findById(examId)
         if (exam.hasSurvey != examSurvey.hasSurvey) {
             exam.hasSurvey = examSurvey.hasSurvey
