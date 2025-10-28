@@ -15,7 +15,6 @@ class ClsMaterialUsedController(
     private val materialsUsedService: ClsMaterialsUsedService,
 ) {
     @PostMapping
-    fun createMaterialUsed(@RequestBody request: ClsMaterialUsedRequest): BaseResponse {
-        return BaseResponse(materialsUsedService.createMaterialUsed(request))
-    }
+    fun createMaterialUsed(@RequestBody request: ClsMaterialUsedRequest) =
+        BaseResponse(materialsUsedService.createMaterialUsed(request))
 }

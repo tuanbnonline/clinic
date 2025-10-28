@@ -1,7 +1,15 @@
 package vn.vietlife.customerservice.business.promotion.controller
 
 import org.springframework.data.domain.Pageable
-import org.springframework.web.bind.annotation.*
+import org.springframework.web.bind.annotation.DeleteMapping
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.PutMapping
+import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RequestParam
+import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.customerservice.business.promotion.dto.request.CancelMembershipCardRequest
 import vn.vietlife.customerservice.business.promotion.dto.request.MembershipCardPublishRequest
 import vn.vietlife.customerservice.business.promotion.dto.request.MembershipCardRequestDTO
@@ -17,52 +25,38 @@ class MembershipCardController(
     private val membershipCardService: MembershipCardService
 ) {
     @PostMapping
-    fun create(@RequestBody request: MembershipCardRequestDTO): BaseResponse {
-        return BaseResponse(membershipCardService.create(request))
-    }
+    fun create(@RequestBody request: MembershipCardRequestDTO) = BaseResponse(membershipCardService.create(request))
 
     @PutMapping("/{id}")
-    fun update(@PathVariable id: UUID, @RequestBody request: MembershipCardRequestDTO): BaseResponse {
-        return BaseResponse(membershipCardService.update(id, request))
-    }
+    fun update(@PathVariable id: UUID, @RequestBody request: MembershipCardRequestDTO) =
+        BaseResponse(membershipCardService.update(id, request))
 
     @GetMapping("/{id}/details")
-    fun getByIdDetail(@PathVariable id: UUID): BaseResponse {
-        return BaseResponse(membershipCardService.getByIdDetail(id))
-    }
+    fun getByIdDetail(@PathVariable id: UUID) = BaseResponse(membershipCardService.getByIdDetail(id))
 
     @GetMapping("/{id}")
-    fun getById(@PathVariable id: UUID): BaseResponse {
-        return BaseResponse(membershipCardService.getById(id))
-    }
+    fun getById(@PathVariable id: UUID) = BaseResponse(membershipCardService.getById(id))
 
     @GetMapping
-    fun search(search: SearchMembershipCardDTO, pageable: Pageable): BaseResponse {
-        return BaseResponse(membershipCardService.search(search, pageable))
-    }
+    fun search(search: SearchMembershipCardDTO, pageable: Pageable) =
+        BaseResponse(membershipCardService.search(search, pageable))
 
     @GetMapping("/search-details")
-    fun searchDetail(search: SearchMembershipCardDTO, pageable: Pageable): BaseResponse {
-        return BaseResponse(membershipCardService.searchDetail(search, pageable))
-    }
+    fun searchDetail(search: SearchMembershipCardDTO, pageable: Pageable) =
+        BaseResponse(membershipCardService.searchDetail(search, pageable))
 
     @DeleteMapping("/{id}")
-    fun deleteById(@PathVariable id: UUID): BaseResponse {
-        return BaseResponse(membershipCardService.deleteById(id))
-    }
+    fun deleteById(@PathVariable id: UUID) = BaseResponse(membershipCardService.deleteById(id))
 
     @PostMapping("/issue")
-    fun issueVoucher(@RequestBody request: MembershipCardPublishRequest): BaseResponse {
-        return BaseResponse(membershipCardService.issueCard(request))
-    }
+    fun issueVoucher(@RequestBody request: MembershipCardPublishRequest) =
+        BaseResponse(membershipCardService.issueCard(request))
 
     @PostMapping("/cancel")
-    fun cancelCard(@RequestBody request: CancelMembershipCardRequest): BaseResponse {
-        return BaseResponse(membershipCardService.cancelCard(request))
-    }
+    fun cancelCard(@RequestBody request: CancelMembershipCardRequest) =
+        BaseResponse(membershipCardService.cancelCard(request))
 
-//    @GetMapping("get-all-cards-by-ids")
-//    fun getAllCardByCardSerialIds(@RequestParam ids: List<UUID>): BaseResponse {
-//        return BaseResponse(membershipCardService.getAllServiceComboByServiceCustomerComboIds(ids))
-//    }
+    @GetMapping("get-all-cards-by-ids")
+    fun getAllCardByCardSerialIds(@RequestParam ids: List<UUID>): BaseResponse<Int> =
+        BaseResponse(membershipCardService.getAllServiceComboByServiceCustomerComboIds(ids))
 }

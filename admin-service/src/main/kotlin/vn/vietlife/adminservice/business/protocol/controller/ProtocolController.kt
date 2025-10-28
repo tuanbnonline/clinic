@@ -47,44 +47,40 @@ internal class ProtocolController(
     fun getByType(typeId: UUID) = BaseResponse(protocolService.getByType(typeId))
 
     @PostMapping
-    fun createProtocol(@RequestBody entity: Protocol): BaseResponse {
-        return BaseResponse(protocolService.create(entity))
-    }
+    fun createProtocol(@RequestBody entity: Protocol) = BaseResponse(protocolService.create(entity))
+
 
     @PutMapping("/{protocolId}")
-    fun updateProtocol(@PathVariable protocolId: UUID, @RequestBody entity: Protocol): BaseResponse {
-        return BaseResponse(protocolService.update(protocolId, entity))
-    }
+    fun updateProtocol(@PathVariable protocolId: UUID, @RequestBody entity: Protocol) =
+        BaseResponse(protocolService.update(protocolId, entity))
+
 
     @DeleteMapping("/{protocolId}")
-    fun deleteProtocol(@PathVariable protocolId: UUID): BaseResponse {
-        return BaseResponse(protocolService.deleteById(protocolId))
-    }
+    fun deleteProtocol(@PathVariable protocolId: UUID) = BaseResponse(protocolService.deleteById(protocolId))
+
 
     @GetMapping("/{protocolId}/configs")
     fun getByProtocol(@PathVariable protocolId: UUID) = BaseResponse(protocolConfigService.getByProtocol(protocolId))
 
     @PostMapping("/{protocolId}/config")
-    fun createProtocolConfig(@RequestBody protocolConfig: ProtocolConfig): BaseResponse {
-        return BaseResponse(protocolConfigService.create(protocolConfig))
-    }
+    fun createProtocolConfig(@RequestBody protocolConfig: ProtocolConfig) =
+        BaseResponse(protocolConfigService.create(protocolConfig))
+
 
     @PutMapping("/{protocolId}/config/{protocolConfigId}")
     fun updateProtocolConfig(
         @PathVariable protocolId: UUID,
         @PathVariable protocolConfigId: UUID,
         @RequestBody protocolConfig: ProtocolConfig
-    ): BaseResponse {
-        return BaseResponse(protocolConfigService.update(protocolConfigId, protocolConfig))
-    }
+    ) = BaseResponse(protocolConfigService.update(protocolConfigId, protocolConfig))
+
 
     @DeleteMapping("/{protocolId}/config/{protocolConfigId}")
     fun deleteProtocolConfig(
         @PathVariable protocolId: UUID,
         @PathVariable protocolConfigId: UUID,
-    ): BaseResponse {
-        return BaseResponse(protocolConfigService.deleteById(protocolConfigId))
-    }
+    ) = BaseResponse(protocolConfigService.deleteById(protocolConfigId))
+
 
     @GetMapping("/{protocolId}/mapping-survey")
     fun getProtocolSurvey(@PathVariable protocolId: UUID) =

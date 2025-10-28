@@ -4,7 +4,13 @@ import org.springframework.data.domain.Pageable
 import org.springframework.http.HttpHeaders
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
-import org.springframework.web.bind.annotation.*
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RequestParam
+import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.core.constant.payment.FeeStatus
 import vn.vietlife.paymentservice.business.payment.dto.request.RegisterCompletePaymentSearchModel
 import vn.vietlife.paymentservice.business.payment.dto.request.TransactionHistorySearchModel
@@ -18,65 +24,49 @@ import java.util.*
 class FeeController(
     val feeService: FeeService
 ) {
-
     @GetMapping("/{registerId}/rs-payment")
     fun getLstRegisterServiceByRegisterId(
         @PathVariable registerId: UUID,
         statusPayment: Boolean,
         pageable: Pageable
-    ): BaseResponse {
-        return BaseResponse(feeService.getLstRSByRegisterId(registerId, statusPayment, pageable))
-    }
+    ) = BaseResponse(feeService.getLstRSByRegisterId(registerId, statusPayment, pageable))
 
     @PostMapping("")
     fun saveFee(
         @RequestBody request: FeeRequest?
-    ): BaseResponse {
-        return BaseResponse(feeService.saveFee(request))
-    }
+    ) = BaseResponse(feeService.saveFee(request))
 
     @PostMapping("combo")
     fun saveFeeByCombo(
         @RequestBody request: FeeRequest?
-    ): BaseResponse {
-        return BaseResponse(feeService.saveFeeByCombo(request))
-    }
+    ) = BaseResponse(feeService.saveFeeByCombo(request))
 
     @GetMapping("")
     fun getLstFeeByRegisterIdOrComboId(
         @RequestParam registerId: UUID?,
         @RequestParam serviceComboCustomerId: UUID?
-    ): BaseResponse {
-        return BaseResponse(feeService.getLstFeeByRegisterIdOrComboId(registerId, serviceComboCustomerId))
-    }
+    ) = BaseResponse(feeService.getLstFeeByRegisterIdOrComboId(registerId, serviceComboCustomerId))
 
     @GetMapping("transaction-history")
     fun search(
         search: TransactionHistorySearchModel?, pageable: Pageable
-    ): BaseResponse {
-        return BaseResponse(feeService.searchTransactionHistory(search, pageable))
-    }
+    ) = BaseResponse(feeService.searchTransactionHistory(search, pageable))
 
     @GetMapping("fee-complete")
     fun getLstFeeComplete(
         search: RegisterCompletePaymentSearchModel?, pageable: Pageable
-    ): BaseResponse {
-        return BaseResponse(feeService.searchFeeComplete(search, pageable))
-    }
+    ) = BaseResponse(feeService.searchFeeComplete(search, pageable))
 
     @GetMapping("{serviceComboCustomerId}/service-combo")
     fun getServiceComBoCustomer(
         @PathVariable serviceComboCustomerId: UUID,
         @RequestParam paymentStatus: FeeStatus?,
         pageable: Pageable
-    ): BaseResponse {
-        return BaseResponse(feeService.getServiceComBoCustomer(serviceComboCustomerId, paymentStatus, pageable))
-    }
+    ) = BaseResponse(feeService.getServiceComBoCustomer(serviceComboCustomerId, paymentStatus, pageable))
 
     @GetMapping("/patient-histories")
-    fun getPaymentByPatientId(@RequestParam patientId: UUID, pageable: Pageable): BaseResponse {
-        return BaseResponse(feeService.getAllPaymentByPatientId(patientId, pageable))
-    }
+    fun getPaymentByPatientId(@RequestParam patientId: UUID, pageable: Pageable) =
+        BaseResponse(feeService.getAllPaymentByPatientId(patientId, pageable))
 
 //    @GetMapping("/export-invoice/{feeId}")
 //    fun exportInvoice(

@@ -16,14 +16,10 @@ class IcdController(
     private val icdService: IcdService,
 ) {
     @GetMapping("/{id}")
-    fun getById(@PathVariable id: UUID): BaseResponse {
-        return BaseResponse(icdService.findById(id))
-    }
+    fun getById(@PathVariable id: UUID) = BaseResponse(icdService.findById(id))
 
     @GetMapping("/search")
-    fun search(search: SearchIcdRequestDTO, pageable: Pageable): BaseResponse {
-        return BaseResponse(icdService.search(search, pageable))
-    }
+    fun search(search: SearchIcdRequestDTO, pageable: Pageable) = BaseResponse(icdService.search(search, pageable))
 
     @GetMapping("/active")
     fun findActive(keyword: String) = BaseResponse(icdService.findActive(keyword))

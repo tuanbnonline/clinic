@@ -17,12 +17,11 @@ class ActiveIngredientController(
 ) {
 
     @GetMapping("/{id}")
-    fun getById(@PathVariable id: UUID): BaseResponse {
-        return BaseResponse(activeIngredientService.findById(id))
-    }
+    fun getById(@PathVariable id: UUID) = BaseResponse(activeIngredientService.findById(id))
+
 
     @GetMapping("/search")
-    fun search(request: SearchActiveIngredientRequestDTO, pageable: Pageable): BaseResponse {
-        return BaseResponse(activeIngredientService.search(request, pageable))
-    }
+    fun search(request: SearchActiveIngredientRequestDTO, pageable: Pageable) =
+        BaseResponse(activeIngredientService.search(request, pageable))
+
 }

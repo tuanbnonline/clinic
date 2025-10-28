@@ -23,14 +23,12 @@ class DoubleServiceTestResultController(//Double Test Result
     fun findDetailTestResultByresultHeaderId(
         @PathVariable resultHeaderId: UUID,
         @PathVariable serviceId: UUID
-    ): BaseResponse {
-        return BaseResponse(
-            doubleServiceTestResultService.findDetailByResultHeaderId(
-                resultHeaderId,
-                serviceId
-            )
+    ) = BaseResponse(
+        doubleServiceTestResultService.findDetailByResultHeaderId(
+            resultHeaderId,
+            serviceId
         )
-    }
+    )
 
     //Luu tam
     @PutMapping("/{resultHeaderId}/detail/{serviceId}")
@@ -39,32 +37,26 @@ class DoubleServiceTestResultController(//Double Test Result
         @PathVariable serviceId: UUID,
         @RequestPart(required = false) resultHeaderAttachFile: List<MultipartFile>?,
         @RequestPart(required = true) param: DoubleTestResultRequest
-    ): BaseResponse {
-        return BaseResponse(
-            doubleServiceTestResultService.save(
-                resultHeaderId,
-                serviceId,
-                param,
-                resultHeaderAttachFile
-            )
+    ) = BaseResponse(
+        doubleServiceTestResultService.save(
+            resultHeaderId,
+            serviceId,
+            param,
+            resultHeaderAttachFile
         )
-    }
+    )
 
     //Xac nhan ket qua
     @PutMapping("/{resultHeaderId}/confirm/{serviceId}")
     fun confirmResult(
         @PathVariable resultHeaderId: UUID,
         @PathVariable serviceId: UUID
-    ): Any {
-        return BaseResponse(doubleServiceTestResultService.confirmResult(resultHeaderId, serviceId))
-    }
+    ) = BaseResponse(doubleServiceTestResultService.confirmResult(resultHeaderId, serviceId))
 
     //tra ket qua
     @PutMapping("/{resultHeaderId}/delivery")
     fun deliveryResult(
         @PathVariable resultHeaderId: UUID
-    ): Any {
-        return BaseResponse(doubleServiceTestResultService.deliveryResult(resultHeaderId))
-    }
+    ) = BaseResponse(doubleServiceTestResultService.deliveryResult(resultHeaderId))
 }
 

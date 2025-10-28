@@ -11,8 +11,5 @@ import vn.vietlife.utils.payload.BaseResponse
 @RequestMapping("${ENDPOINT_PREFIX}${LAB_RESOURCE}/specimen-test")
 class SpecimenTestController(val labSpecimenTestService: SpecimenTestService) {
     @GetMapping("/status")
-    fun findSpecimenTestStatus(): BaseResponse {
-        return BaseResponse(labSpecimenTestService.findSpecimenTestStatus())
-    }
-
+    fun findSpecimenTestStatus() = BaseResponse(labSpecimenTestService.findSpecimenTestStatus())
 }

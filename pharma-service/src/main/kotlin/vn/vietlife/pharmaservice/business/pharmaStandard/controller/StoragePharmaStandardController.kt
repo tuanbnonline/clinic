@@ -2,7 +2,14 @@ package vn.vietlife.pharmaservice.business.pharmaStandard.controller
 
 import org.springframework.data.domain.Pageable
 import org.springframework.validation.annotation.Validated
-import org.springframework.web.bind.annotation.*
+import org.springframework.web.bind.annotation.DeleteMapping
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.PutMapping
+import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.pharmaservice.business.pharmaStandard.dto.request.SearchStoragePharmaStandardRequest
 import vn.vietlife.pharmaservice.business.pharmaStandard.dto.request.StoragePharmaStandardRequest
 import vn.vietlife.pharmaservice.business.pharmaStandard.service.StoragePharmaStandardService
@@ -16,32 +23,24 @@ class StoragePharmaStandardController(
     private val storagePharmaStandardService: StoragePharmaStandardService,
 ) {
     @PostMapping
-    fun createStoragePharmaStandard(@Validated @RequestBody body: StoragePharmaStandardRequest): BaseResponse {
-        return BaseResponse(storagePharmaStandardService.createStoragePharmaStandard(body))
-    }
+    fun createStoragePharmaStandard(@Validated @RequestBody body: StoragePharmaStandardRequest) =
+        BaseResponse(storagePharmaStandardService.createStoragePharmaStandard(body))
 
     @PutMapping("/{id}")
     fun updateStoragePharmaStandard(
         @PathVariable id: UUID,
         @Validated @RequestBody body: StoragePharmaStandardRequest,
-    ): BaseResponse {
-        return BaseResponse(storagePharmaStandardService.updateStoragePharmaStandard(id, body))
-    }
+    ) = BaseResponse(storagePharmaStandardService.updateStoragePharmaStandard(id, body))
 
     @DeleteMapping("/{id}")
     fun deleteStoragePharmaStandard(
         @PathVariable id: UUID,
-    ): BaseResponse {
-        return BaseResponse(storagePharmaStandardService.deleteStoragePharmaStandard(id))
-    }
+    ) = BaseResponse(storagePharmaStandardService.deleteStoragePharmaStandard(id))
 
     @GetMapping
-    fun search(search: SearchStoragePharmaStandardRequest, pageable: Pageable): BaseResponse {
-        return BaseResponse(storagePharmaStandardService.search(search, pageable))
-    }
+    fun search(search: SearchStoragePharmaStandardRequest, pageable: Pageable) =
+        BaseResponse(storagePharmaStandardService.search(search, pageable))
 
     @GetMapping("/{id}/details")
-    fun getByIdDetail(@PathVariable id: UUID): BaseResponse {
-        return BaseResponse(storagePharmaStandardService.getByIdDetail(id))
-    }
+    fun getByIdDetail(@PathVariable id: UUID) = BaseResponse(storagePharmaStandardService.getByIdDetail(id))
 }

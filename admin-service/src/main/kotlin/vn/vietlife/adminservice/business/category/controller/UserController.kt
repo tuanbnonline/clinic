@@ -77,7 +77,7 @@ class UserController(
 //    fun getUserPermissions() = BaseResponse(userRolePermissionService.getByUser(null))
 
     @GetMapping("/{userId}/site-menus/{siteId}")
-    fun getUserSiteMenus(@PathVariable userId: UUID, @PathVariable siteId: UUID): BaseResponse {
+    fun getUserSiteMenus(@PathVariable userId: UUID, @PathVariable siteId: UUID): BaseResponse<UserSiteMenuFeignResponse> {
         val siteCode = siteService.getById(siteId)?.code
         val menus = menuService.getUserMenus(siteId, userId)
 

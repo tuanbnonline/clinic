@@ -19,6 +19,6 @@ class ClsLisController(
     @PostMapping("/hbu/test-result")
     fun lisHbuTestResult2Cls(@RequestBody json: String): Any {
         eventPublisher.publishEvent(Lis2ClsTestResultEvent(json))
-        return BaseResponse()
+        return BaseResponse<Any>()
     }
 }

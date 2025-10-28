@@ -21,9 +21,8 @@ class StockIOSummaryController(
     private val stockIoSummaryService: StockIOSummaryService,
 ) {
     @GetMapping
-    fun searchStockIOSummary(@Validated search: SearchStockIOSummary, pageable: Pageable): BaseResponse {
-        return BaseResponse(stockIoSummaryService.searchStockIOSummary(search, pageable))
-    }
+    fun searchStockIOSummary(@Validated search: SearchStockIOSummary, pageable: Pageable) =
+        BaseResponse(stockIoSummaryService.searchStockIOSummary(search, pageable))
 
     @GetMapping("/export")
     fun getExportStockIOSummary(

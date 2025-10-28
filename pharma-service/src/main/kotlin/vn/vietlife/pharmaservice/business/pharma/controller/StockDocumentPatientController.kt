@@ -23,28 +23,19 @@ class StockDocumentPatientController(
 ) {
 
     @GetMapping
-    fun search(search: SearchStockDocumentPatientDTO, pageable: Pageable): BaseResponse {
-        return BaseResponse(stockDocumentPatientService.search(search, pageable))
-    }
+    fun search(search: SearchStockDocumentPatientDTO, pageable: Pageable) =
+        BaseResponse(stockDocumentPatientService.search(search, pageable))
 
     @GetMapping("/{id}")
-    fun getById(@PathVariable id: UUID): BaseResponse {
-        return BaseResponse(stockDocumentPatientService.getByIdMoreDetail(id))
-    }
+    fun getById(@PathVariable id: UUID) = BaseResponse(stockDocumentPatientService.getByIdMoreDetail(id))
 
     @PostMapping
-    fun create(@RequestBody model: StockDocumentPatient): BaseResponse {
-        return BaseResponse(stockDocumentPatientService.create(model))
-    }
+    fun create(@RequestBody model: StockDocumentPatient) = BaseResponse(stockDocumentPatientService.create(model))
 
     @PutMapping("/{id}")
-    fun update(@PathVariable id: UUID, @RequestBody model: StockDocumentPatient): BaseResponse {
-        return BaseResponse(stockDocumentPatientService.update(id, model))
-    }
+    fun update(@PathVariable id: UUID, @RequestBody model: StockDocumentPatient) =
+        BaseResponse(stockDocumentPatientService.update(id, model))
 
     @DeleteMapping("/{id}")
-    fun delete(@PathVariable id: UUID): BaseResponse {
-        return BaseResponse(stockDocumentPatientService.delete(id))
-    }
-
+    fun delete(@PathVariable id: UUID) = BaseResponse(stockDocumentPatientService.delete(id))
 }

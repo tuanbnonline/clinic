@@ -23,37 +23,27 @@ class StockReturnController(
     private val stockReturnService: StockReturnService,
 ) {
     @GetMapping
-    fun search(search: SearchStockReturnRequest, pageable: Pageable): BaseResponse {
-        return BaseResponse(stockReturnService.searchStockReturn(search, pageable))
-    }
+    fun search(search: SearchStockReturnRequest, pageable: Pageable) =
+        BaseResponse(stockReturnService.searchStockReturn(search, pageable))
 
     @GetMapping("/{id}")
-    fun getById(@PathVariable id: UUID): BaseResponse {
-        return BaseResponse(stockReturnService.getById(id))
-    }
+    fun getById(@PathVariable id: UUID) = BaseResponse(stockReturnService.getById(id))
 
     @GetMapping("/{id}/detail")
-    fun getByIdDetail(@PathVariable id: UUID): BaseResponse {
-        return BaseResponse(stockReturnService.getByIdDetail(id))
-    }
+    fun getByIdDetail(@PathVariable id: UUID) = BaseResponse(stockReturnService.getByIdDetail(id))
 
     @PostMapping
-    fun createStockReturn(@RequestBody request: StockReturnDetailRequest): BaseResponse {
-        return BaseResponse(stockReturnService.createStockReturn(request))
-    }
+    fun createStockReturn(@RequestBody request: StockReturnDetailRequest) =
+        BaseResponse(stockReturnService.createStockReturn(request))
 
     @PutMapping("/{id}")
-    fun updateStockReturn(@PathVariable id: UUID, @RequestBody request: StockReturnDetailRequest): BaseResponse {
-        return BaseResponse(stockReturnService.updateStockReturn(id, request))
-    }
+    fun updateStockReturn(@PathVariable id: UUID, @RequestBody request: StockReturnDetailRequest) =
+        BaseResponse(stockReturnService.updateStockReturn(id, request))
 
     @DeleteMapping("/{id}")
-    fun deleteStockReturn(@PathVariable id: UUID): BaseResponse {
-        return BaseResponse(stockReturnService.delete(id))
-    }
+    fun deleteStockReturn(@PathVariable id: UUID) = BaseResponse(stockReturnService.delete(id))
 
     @GetMapping("/available-stock-return")
-    fun getAvailableStockReturn(@RequestParam stockNum: String?): BaseResponse {
-        return BaseResponse(stockReturnService.getAvailableStockReturn(stockNum))
-    }
+    fun getAvailableStockReturn(@RequestParam stockNum: String?) =
+        BaseResponse(stockReturnService.getAvailableStockReturn(stockNum))
 }
