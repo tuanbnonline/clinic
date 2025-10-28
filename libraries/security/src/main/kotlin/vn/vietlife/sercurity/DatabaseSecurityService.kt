@@ -1,7 +1,6 @@
 package vn.vietlife.sercurity
 
 import org.springframework.stereotype.Component
-import vn.vietlife.sercurity.dto.VerifyActionParam
 
 @Component
 class DatabaseSecurityService(val securityJDBCTemplate: SecurityJDBCTemplate) : DataSourceSecurityService {

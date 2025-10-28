@@ -18,14 +18,6 @@ class LabTestResultReportService(
             NotFoundException("resultHeaderFound", "No results header found with id $resultHeaderId")
         }
         val dto = modelMapper.map(printResultHeader, RoutineTestResult::class.java)
-        val specimen =
-            labJdbcClient.findFirstSpecimenByRegisterOrderId(printResultHeader.registerOrderId!!).orElseThrow {
-                NotFoundException(
-                    "specimen.notFound",
-                    "No specimen found with registerOrderId ${printResultHeader.registerOrderId}"
-                )
-            }
-        modelMapper.map(specimen, dto)
         dto.serviceParameters = labJdbcClient.findAllRoutineServiceTestResultAllByResultHeaderId(resultHeaderId)
         return dto
     }

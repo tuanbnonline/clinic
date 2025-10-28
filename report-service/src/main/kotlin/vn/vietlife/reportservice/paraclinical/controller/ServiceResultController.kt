@@ -24,15 +24,12 @@ class ServiceResultController(
             .toPdfResponse("ThamDoChucNang")
 
     @PostMapping("/radiology/{resultRadiologyId}")
-    fun getResultRadiology(@PathVariable resultRadiologyId: UUID): ResponseEntity<ByteArray> {
-        return serviceResultReportService.exportPdfResultRadiology(resultRadiologyId).toPdfResponse("ChanDoanHinhAnh")
-    }
+    fun getResultRadiology(@PathVariable resultRadiologyId: UUID) =
+        serviceResultReportService.exportPdfResultRadiology(resultRadiologyId).toPdfResponse("ChanDoanHinhAnh")
 
     //PHIEU IN MIEN DICH, NUOC TIEU, HUYET HOC, SINH HOA
-    @GetMapping("/routine/{resultHeaderId}/print")
+    @GetMapping("/routine/{resultHeaderId}")
     fun findTestResultByResultHeaderId(@PathVariable resultHeaderId: UUID): Any? {
         return BaseResponse(labTestResultReportService.findRoutineTestResultByResultHeaderId(resultHeaderId))
     }
-    fun getResultRadiology(@PathVariable resultRadiologyId: UUID) =
-        serviceResultReportService.exportPdfResultRadiology(resultRadiologyId).toPdfResponse("ChanDoanHinhAnh")
 }

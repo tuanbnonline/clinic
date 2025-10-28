@@ -56,7 +56,7 @@ class HBUServiceTestResultController(
         @PathVariable resultHeaderId: UUID,
         @RequestPart(required = false) attachFile: List<MultipartFile>?,
         @RequestPart(required = true) metadata: HBUTestResultRequest
-    ): BaseResponse {
+    ): Any {
         return BaseResponse(hbuServiceTestResultService.saveTestResult(resultHeaderId, metadata, attachFile))
     }
 
@@ -67,7 +67,7 @@ class HBUServiceTestResultController(
         @PathVariable resultHeaderId: UUID,
         @RequestPart(required = false) attachFile: List<MultipartFile>?,
         @RequestPart(required = true) metadata: HBUTestResultRequest
-    ): BaseResponse {
+    ): Any {
         hbuServiceTestResultService.saveTestResult(resultHeaderId, metadata, attachFile)
         return BaseResponse(hbuServiceTestResultService.deliveryResult(resultHeaderId))
     }
@@ -76,14 +76,14 @@ class HBUServiceTestResultController(
     @PutMapping("/{resultHeaderId}/cancel")
     fun cancelResult(
         @PathVariable resultHeaderId: UUID
-    ): BaseResponse {
+    ): Any {
         return BaseResponse(hbuServiceTestResultService.cancelResult(resultHeaderId))
     }
 
     @GetMapping("/{resultHeaderId}/detail/test-service-parameter")
     fun findAllTestServiceParameterByResultHeaderId(
         @PathVariable resultHeaderId: UUID,
-    ): BaseResponse {
+    ): Any {
         return BaseResponse(
             hbuServiceTestResultService.findAllTestServiceParameterByResultHeaderId(
                 resultHeaderId
@@ -95,14 +95,8 @@ class HBUServiceTestResultController(
     @PutMapping("/{resultHeaderId}/detail/test-service-parameter")
     fun updateTestParameter(
         @PathVariable resultHeaderId: UUID, @RequestBody param: HBUTestParameterRequest
-    ): BaseResponse {
+    ): Any {
         return BaseResponse(hbuServiceTestResultService.updateTestStatusServiceParameter(resultHeaderId, param))
     }
 
-
-    //PHIEU IN MIEN DICH, NUOC TIEU, HUYET HOC, SINH HOA
-    @GetMapping("/{resultHeaderId}/print")
-    fun findTestResultByResultHeaderId(@PathVariable resultHeaderId: UUID): Any {
-        return BaseResponse(hbuServiceTestResultService.findTestResultByResultHeaderId(resultHeaderId))
-    }
 }

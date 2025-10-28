@@ -21,7 +21,7 @@ class RoutineServiceParameterTestResultProjection(
     var parameterName: String? = null, //Ten chi tieu
     var testId: UUID? = null,
     var resultValue: String? = null, //Ket qua canh trái,phải, giữa dựa vào abnormalFlag
-    var resultAt: LocalDateTime? = null,
+//    var resultAt: LocalDateTime? = null,
     var referenceRange: String? = null, //Khoang tham chieu
     var unit: String? = null,//Don vi
     var status: String? = null,
@@ -48,6 +48,7 @@ class RoutineTestResult {
 
     var resultHeaderId: UUID? = null
     var resultHeaderCode: String? = null
+
     var pid: String? = null //ma khach hang
     var patientName: String? = null //ho ten benh nhan
     var dateOfBirth: LocalDate? = null
@@ -56,22 +57,23 @@ class RoutineTestResult {
     var preliminaryDiagnosis: String? = null //chuan doan
     var registerCode: String? = null //ma ho so
 
-    var userOrder: UUID? = null //bs chi dinh
+    var userOrderName: String? = null //bs chi dinh
     var orderAt: LocalDateTime? = null //thoi gian chi dinh
     var registerOrderNumber: String? = null //so phieu chi dinh
 
-    var collectedBy: UUID? = null //nguoi lay mau
+    var collectedByName: String? = null //nguoi lay mau
     var collectedAt: LocalDateTime? = null
     var sampleStatus: String? = null
 
-    var receivedBy: UUID? = null //nguoi nhan mau
-    var receivedAt: LocalDateTime? = null
+    var receivedByName: String? = null //nguoi nhan mau
+    var receivedAt: LocalDateTime? = null //thoi gian nhan mau
 
     var confirmedAt: LocalDateTime? = null //thoi gian xac nhan
-    var signedAt: LocalDateTime? = null //thoi gian tra kq
 
-    var reportedBy: UUID? = null //Ki Thuat Vien
-    var signedBy: UUID? = null //Bac si xet nghiem
+    var reportedByName: String? = null //Ki Thuat Vien
+
+    var signedByName: String? = null //Bac si xet nghiem
+    var signedAt: LocalDateTime? = null //thoi gian tra kq
 
     var serviceParameters: List<RoutineServiceTestResult>? = null
 }
