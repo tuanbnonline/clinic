@@ -2,11 +2,12 @@ package vn.vietlife.outpatientservice.business.register.entity
 
 import jakarta.persistence.*
 import org.hibernate.annotations.Type
+import vn.vietlife.core.config.enum.FeeStatusEnumType
 import vn.vietlife.core.config.enum.RegisterOrderTypeEnumType
 import vn.vietlife.core.config.enum.RegisterServiceStatusEnumType
 import vn.vietlife.core.constant.outpatient.RegisterOrderType
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
-import vn.vietlife.outpatientservice.business.register.constants.FeeStatus
+import vn.vietlife.core.constant.payment.FeeStatus
 import vn.vietlife.utils.audit.BaseEntity
 import vn.vietlife.utils.audit.HasSiteIdEntity
 import vn.vietlife.utils.audit.HasSiteIdEntityListener
@@ -59,6 +60,9 @@ class RegisterServiceEntity(
     @Type(RegisterServiceStatusEnumType::class)
     @Column(columnDefinition = "hms.register_service_status")
     var status: RegisterServiceStatus? = null,
+
+    @Type(FeeStatusEnumType::class)
+    @Column(columnDefinition = "hms.fee_status")
     var feeStatus: FeeStatus? = FeeStatus.UNPAID,
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,

@@ -15,15 +15,10 @@ class PharmaGroupController(
     private val pharmaGroupService: PharmaGroupService
 ) {
     @GetMapping("/get-all-details")
-    fun getAllDetail(): BaseResponse {
-        return BaseResponse(pharmaGroupService.findAllDetails())
-    }
+    fun getAllDetail() = BaseResponse(pharmaGroupService.findAllDetails())
 
     @GetMapping
-    fun search(searchModel: SearchModel, pageable: Pageable): BaseResponse {
-        return BaseResponse(
-            pharmaGroupService.search(searchModel, pageable)
-        )
-    }
-
+    fun search(searchModel: SearchModel, pageable: Pageable) = BaseResponse(
+        pharmaGroupService.search(searchModel, pageable)
+    )
 }

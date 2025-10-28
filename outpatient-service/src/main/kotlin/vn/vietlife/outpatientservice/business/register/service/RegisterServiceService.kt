@@ -12,14 +12,15 @@ import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.config.I18n
+import vn.vietlife.core.constant.outpatient.RegisterOrderStatus
 import vn.vietlife.core.constant.outpatient.RegisterOrderType
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
+import vn.vietlife.core.constant.payment.FeeStatus
 import vn.vietlife.outpatientservice.business.event.ClsServicePaymentCompletedEvent
 import vn.vietlife.outpatientservice.business.event.RegisterServiceExecutedEvent
 import vn.vietlife.outpatientservice.business.examination.dto.response.projection.PrescribedServiceResponse
 import vn.vietlife.outpatientservice.business.examination.entity.ExamEntity
 import vn.vietlife.outpatientservice.business.examination.service.ExamService
-import vn.vietlife.outpatientservice.business.register.constants.FeeStatus
 import vn.vietlife.outpatientservice.business.register.dto.request.PrescribedService
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterServiceInformation
@@ -35,7 +36,6 @@ import vn.vietlife.outpatientservice.business.register.dto.response.registerserv
 import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterOrderEntity
-import vn.vietlife.outpatientservice.business.register.entity.RegisterOrderEntity.RegisterOrderStatus
 import vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEntity
 import vn.vietlife.outpatientservice.business.register.exception.RegisterServiceOperationException
 import vn.vietlife.outpatientservice.business.register.repository.RegisterRepository

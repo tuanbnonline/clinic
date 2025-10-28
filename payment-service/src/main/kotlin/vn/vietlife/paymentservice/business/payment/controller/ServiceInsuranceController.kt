@@ -16,7 +16,6 @@ class ServiceInsuranceController(
 ) {
 
     @PostMapping("")
-    fun saveLst(@RequestBody request: InsuranceRequest) : BaseResponse {
-        return BaseResponse(serviceInsuranceService.create(request))
-    }
+    fun saveLst(@RequestBody request: InsuranceRequest) =
+        BaseResponse(serviceInsuranceService.create(request))
 }

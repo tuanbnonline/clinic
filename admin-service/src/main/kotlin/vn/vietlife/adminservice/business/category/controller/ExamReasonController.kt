@@ -16,9 +16,7 @@ class ExamReasonController(
     private val examReasonService: ExamReasonService,
 ) {
     @GetMapping("/{id}")
-    fun getById(@PathVariable id: UUID): BaseResponse {
-        return BaseResponse(examReasonService.findById(id))
-    }
+    fun getById(@PathVariable id: UUID) = BaseResponse(examReasonService.findById(id))
 
     @GetMapping("/active")
     fun findActive(keyword: String) = BaseResponse(examReasonService.findActive(keyword))

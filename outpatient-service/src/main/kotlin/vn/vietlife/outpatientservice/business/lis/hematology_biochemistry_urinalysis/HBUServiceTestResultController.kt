@@ -33,18 +33,12 @@ class HBUServiceTestResultController(
     @GetMapping("/search")
     fun searchTestResult(
         searchModel: HBUTestResultSearch, pageable: Pageable
-    ): BaseResponse {
-        return BaseResponse(hbuServiceTestResultService.searchTestResult(searchModel, pageable))
-    }
-
+    ) = BaseResponse(hbuServiceTestResultService.searchTestResult(searchModel, pageable))
 
     @GetMapping("/{resultHeaderId}/detail")
     fun findDetailTestResultByRegisterOrderNumber(
         @PathVariable resultHeaderId: UUID,
-    ): BaseResponse {
-        return BaseResponse(hbuServiceTestResultService.findTestResultDetailByResultHeaderId(resultHeaderId))
-    }
-
+    ) = BaseResponse(hbuServiceTestResultService.findTestResultDetailByResultHeaderId(resultHeaderId))
 
     //    const formData = new FormData();
 //    if (attachFile) {
@@ -62,10 +56,7 @@ class HBUServiceTestResultController(
         @PathVariable resultHeaderId: UUID,
         @RequestPart(required = false) attachFile: List<MultipartFile>?,
         @RequestPart(required = true) metadata: HBUTestResultRequest
-    ): BaseResponse {
-        return BaseResponse(hbuServiceTestResultService.saveTestResult(resultHeaderId, metadata, attachFile))
-    }
-
+    ) = BaseResponse(hbuServiceTestResultService.saveTestResult(resultHeaderId, metadata, attachFile))
 
     //tra ket qua
     @PutMapping("/{resultHeaderId}/delivery")
@@ -73,7 +64,7 @@ class HBUServiceTestResultController(
         @PathVariable resultHeaderId: UUID,
         @RequestPart(required = false) attachFile: List<MultipartFile>?,
         @RequestPart(required = true) metadata: HBUTestResultRequest
-    ): BaseResponse {
+    ): BaseResponse<Unit> {
         hbuServiceTestResultService.saveTestResult(resultHeaderId, metadata, attachFile)
         return BaseResponse(hbuServiceTestResultService.deliveryResult(resultHeaderId))
     }
@@ -82,33 +73,27 @@ class HBUServiceTestResultController(
     @PutMapping("/{resultHeaderId}/cancel")
     fun cancelResult(
         @PathVariable resultHeaderId: UUID
-    ): BaseResponse {
-        return BaseResponse(hbuServiceTestResultService.cancelResult(resultHeaderId))
-    }
+    ) = BaseResponse(hbuServiceTestResultService.cancelResult(resultHeaderId))
 
     @GetMapping("/{resultHeaderId}/detail/test-service-parameter")
     fun findAllTestServiceParameterByResultHeaderId(
         @PathVariable resultHeaderId: UUID,
-    ): BaseResponse {
-        return BaseResponse(
-            hbuServiceTestResultService.findAllTestServiceParameterByResultHeaderId(
-                resultHeaderId
-            )
+    ) = BaseResponse(
+        hbuServiceTestResultService.findAllTestServiceParameterByResultHeaderId(
+            resultHeaderId
         )
-    }
+    )
 
     //Confirm  & unConfirm & Cancel chi tieu xet ngiem
     @PutMapping("/{resultHeaderId}/detail/test-service-parameter")
     fun updateTestParameter(
         @PathVariable resultHeaderId: UUID, @RequestBody param: HBUTestParameterRequest
-    ): BaseResponse {
-        return BaseResponse(hbuServiceTestResultService.updateTestStatusServiceParameter(resultHeaderId, param))
-    }
+    ) = BaseResponse(hbuServiceTestResultService.updateTestStatusServiceParameter(resultHeaderId, param))
 
 
     //PHIEU IN MIEN DICH, NUOC TIEU, HUYET HOC, SINH HOA
     @GetMapping("/{resultHeaderId}/print")
-    fun findTestResultByResultHeaderId(@PathVariable resultHeaderId: UUID): Any {
-        return BaseResponse(hbuServiceTestResultService.findTestResultByResultHeaderId(resultHeaderId))
-    }
+    fun findTestResultByResultHeaderId(@PathVariable resultHeaderId: UUID) =
+        BaseResponse(hbuServiceTestResultService.findTestResultByResultHeaderId(resultHeaderId))
+
 }

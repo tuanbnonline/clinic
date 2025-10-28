@@ -18,9 +18,5 @@ class PharmaResourceController(
     fun search(
         searchPharmaResource: SearchPharmaResource,
         pageable: Pageable
-    ): BaseResponse {
-        return BaseResponse(pharmaResourceService.search(searchPharmaResource, pageable))
-    }
-
-
+    ) = BaseResponse(pharmaResourceService.search(searchPharmaResource, pageable))
 }

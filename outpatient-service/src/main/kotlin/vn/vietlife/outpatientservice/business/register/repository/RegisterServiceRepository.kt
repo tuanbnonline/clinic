@@ -7,9 +7,9 @@ import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.core.constant.outpatient.ExaminationDocType
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
+import vn.vietlife.core.constant.payment.FeeStatus
 import vn.vietlife.core.payload.response.BaseProjection
 import vn.vietlife.outpatientservice.business.examination.dto.response.projection.PrescribedServicesProjection
-import vn.vietlife.outpatientservice.business.register.constants.FeeStatus
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceCoordinationRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceFunctionalTestRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.SearchRegisterServiceRequest
@@ -167,7 +167,7 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
         select count(rs) > 0
         from RegisterServiceEntity rs
         where rs.isActive = true and rs.isDeleted = false
-        and rs.feeStatus = :feeStatusPaid
+        and rs.feeStatus = cast( :#{#feeStatusPaid.name} as hms.fee_status)
         and rs.registerId = :registerId
     """
     )

@@ -38,22 +38,20 @@ internal class ServiceTemplateController(
     fun getBySpecialty(protocolId: UUID) = BaseResponse(serviceTemplateService.getByProtocol(protocolId))
 
     @PostMapping
-    fun createServiceTemplate(@RequestBody entity: ServiceTemplate): BaseResponse {
-        return BaseResponse(serviceTemplateService.create(entity))
-    }
+    fun createServiceTemplate(@RequestBody entity: ServiceTemplate) =
+        BaseResponse(serviceTemplateService.create(entity))
 
     @PutMapping("/{serviceTemplateId}")
     fun updateServiceTemplate(
         @PathVariable serviceTemplateId: UUID,
         @RequestBody entity: ServiceTemplate
-    ): BaseResponse {
-        return BaseResponse(serviceTemplateService.update(serviceTemplateId, entity))
-    }
+    ) = BaseResponse(serviceTemplateService.update(serviceTemplateId, entity))
+
 
     @DeleteMapping("/{serviceTemplateId}")
-    fun deleteServiceTemplate(@PathVariable serviceTemplateId: UUID): BaseResponse {
-        return BaseResponse(serviceTemplateService.deleteById(serviceTemplateId))
-    }
+    fun deleteServiceTemplate(@PathVariable serviceTemplateId: UUID) =
+        BaseResponse(serviceTemplateService.deleteById(serviceTemplateId))
+
 
     @GetMapping("/{serviceTemplateId}/details")
     fun getDetails(@PathVariable serviceTemplateId: UUID) =
@@ -63,8 +61,7 @@ internal class ServiceTemplateController(
     fun saveDetails(
         @PathVariable serviceTemplateId: UUID,
         @RequestBody serviceTemplateDetails: List<ServiceTemplateDetail>
-    ) =
-        BaseResponse(serviceTemplateDetailService.saveDetails(serviceTemplateId, serviceTemplateDetails))
+    ) = BaseResponse(serviceTemplateDetailService.saveDetails(serviceTemplateId, serviceTemplateDetails))
 
     @GetMapping("/{serviceTemplateId}/prescribed")
     fun getPrescribedServices(@PathVariable serviceTemplateId: UUID, registerTypeId: UUID) =

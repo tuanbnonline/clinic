@@ -22,33 +22,23 @@ class StockTransferController(
     private val stockTransferService: StockTransferService,
 ) {
     @GetMapping
-    fun search(search: SearchStockTransferRequest, pageable: Pageable): BaseResponse {
-        return BaseResponse(stockTransferService.searchStockTransfer(search, pageable))
-    }
-
+    fun search(search: SearchStockTransferRequest, pageable: Pageable) =
+        BaseResponse(stockTransferService.searchStockTransfer(search, pageable))
 
     @GetMapping("/{id}")
-    fun getById(@PathVariable id: UUID): BaseResponse {
-        return BaseResponse(stockTransferService.getById(id))
-    }
+    fun getById(@PathVariable id: UUID) = BaseResponse(stockTransferService.getById(id))
 
     @GetMapping("/{id}/detail")
-    fun getByIdDetail(@PathVariable id: UUID): BaseResponse {
-        return BaseResponse(stockTransferService.getByIdDetail(id))
-    }
+    fun getByIdDetail(@PathVariable id: UUID) = BaseResponse(stockTransferService.getByIdDetail(id))
 
     @PostMapping
-    fun createStockTransfer(@RequestBody request: StockTransferDetailRequest): BaseResponse {
-        return BaseResponse(stockTransferService.createStockTransfer(request))
-    }
+    fun createStockTransfer(@RequestBody request: StockTransferDetailRequest) =
+        BaseResponse(stockTransferService.createStockTransfer(request))
 
     @PutMapping("/{id}")
-    fun updateStockTransfer(@PathVariable id: UUID, @RequestBody request: StockTransferDetailRequest): BaseResponse {
-        return BaseResponse(stockTransferService.updateStockTransfer(id, request))
-    }
+    fun updateStockTransfer(@PathVariable id: UUID, @RequestBody request: StockTransferDetailRequest) =
+        BaseResponse(stockTransferService.updateStockTransfer(id, request))
 
     @DeleteMapping("/{id}")
-    fun deleteStockTransfer(@PathVariable id: UUID): BaseResponse {
-        return BaseResponse(stockTransferService.delete(id))
-    }
+    fun deleteStockTransfer(@PathVariable id: UUID) = BaseResponse(stockTransferService.delete(id))
 }

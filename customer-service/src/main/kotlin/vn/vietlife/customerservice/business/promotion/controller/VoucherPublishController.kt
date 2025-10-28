@@ -14,7 +14,6 @@ class VoucherPublishController(
     private val voucherPublishService: VoucherPublishService
 ) {
     @GetMapping
-    fun getAllByVoucherId(voucherId: UUID): BaseResponse {
-        return BaseResponse(voucherPublishService.getAllByVoucherId(voucherId = voucherId))
-    }
+    fun getAllByVoucherId(voucherId: UUID) =
+        BaseResponse(voucherPublishService.getAllByVoucherId(voucherId = voucherId))
 }

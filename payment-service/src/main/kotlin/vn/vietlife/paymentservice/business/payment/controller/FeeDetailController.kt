@@ -16,7 +16,6 @@ class FeeDetailController(
     val feeDetailService: FeeDetailService
 ) {
     @GetMapping("/{feeId}")
-    fun getLstFeeByRegisterId(@PathVariable feeId: UUID, @RequestParam status: RegisterServiceStatus?): BaseResponse {
-        return BaseResponse(feeDetailService.getLstFeeDetailByFeeId(feeId, status))
-    }
+    fun getLstFeeByRegisterId(@PathVariable feeId: UUID, @RequestParam status: RegisterServiceStatus?) =
+        BaseResponse(feeDetailService.getLstFeeDetailByFeeId(feeId, status))
 }

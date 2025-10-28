@@ -13,9 +13,7 @@ import java.util.*
 class DiscountDetailController(
     private val feeDiscountDetailService: FeeDiscountDetailService
 ) {
-
     @GetMapping("{discountId}")
-    fun getAllByDiscountId(@PathVariable discountId: UUID): BaseResponse {
-        return BaseResponse(feeDiscountDetailService.getAllByDiscountId(discountId))
-    }
+    fun getAllByDiscountId(@PathVariable discountId: UUID) =
+        BaseResponse(feeDiscountDetailService.getAllByDiscountId(discountId))
 }

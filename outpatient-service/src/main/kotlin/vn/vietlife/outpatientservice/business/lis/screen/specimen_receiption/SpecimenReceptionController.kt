@@ -1,12 +1,18 @@
 package vn.vietlife.outpatientservice.business.lis.screen.specimen_receiption
 
 import org.springframework.data.domain.Pageable
-import org.springframework.web.bind.annotation.*
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.PutMapping
+import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.outpatientservice.business.lis.LAB_RESOURCE
 import vn.vietlife.outpatientservice.business.lis.screen.LisTestResultService
 import vn.vietlife.outpatientservice.constant.ENDPOINT_PREFIX
 import vn.vietlife.utils.payload.BaseResponse
-import java.util.UUID
+import java.util.*
 
 @RestController
 @RequestMapping("${ENDPOINT_PREFIX}${LAB_RESOURCE}/specimen-reception")
@@ -18,37 +24,27 @@ class SpecimenReceptionController(
     @GetMapping("/{sid}")
     fun findBySid(
         @PathVariable sid: String
-    ): BaseResponse {
-        return BaseResponse(specimenReceptionService.findBySid(sid))
-    }
+    ) = BaseResponse(specimenReceptionService.findBySid(sid))
 
     //Chi tiet tiep nhan mau
     @GetMapping("/{sid}/barcode")
     fun findAllBarcodeBySid(
         @PathVariable sid: String, pageable: Pageable = Pageable.ofSize(10)
-    ): BaseResponse {
-        return BaseResponse(specimenReceptionService.findAllBarcodeBySid(sid, pageable))
-    }
+    ) = BaseResponse(specimenReceptionService.findAllBarcodeBySid(sid, pageable))
 
     //THem Barcode
     @PostMapping("/{sid}/barcode/{serviceId}")
     fun addBarcode(
         @PathVariable sid: String, @PathVariable serviceId: UUID
-    ): BaseResponse {
-        return BaseResponse(specimenReceptionService.addBarcode(sid, serviceId))
-    }
+    ) = BaseResponse(specimenReceptionService.addBarcode(sid, serviceId))
 
     @GetMapping("/{sid}/prescribed-services")
     fun findAllPrescribedService(
         @PathVariable sid: String, pageable: Pageable = Pageable.ofSize(10)
-    ): BaseResponse {
-        return BaseResponse(specimenReceptionService.findAllPrescribedServiceBySid(sid, pageable))
-    }
+    ) = BaseResponse(specimenReceptionService.findAllPrescribedServiceBySid(sid, pageable))
 
     @PutMapping("/{sid}")
     fun collectSpecimen(
         @PathVariable sid: String, @RequestBody param: SpecimenReceptionRequest
-    ): BaseResponse {
-        return BaseResponse(specimenReceptionService.collectSpecimen(sid, param))
-    }
+    ) = BaseResponse(specimenReceptionService.collectSpecimen(sid, param))
 }

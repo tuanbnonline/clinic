@@ -1,21 +1,16 @@
 package vn.vietlife.outpatientservice.business.lis.entity
 
-import jakarta.persistence.Entity
-import jakarta.persistence.EnumType
-import jakarta.persistence.Enumerated
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
+import jakarta.persistence.*
 import org.hibernate.annotations.SQLRestriction
+import org.hibernate.annotations.Type
+import vn.vietlife.core.config.enum.AbnormalFlagEnumType
+import vn.vietlife.core.config.enum.SpecimenTestStatusEnumType
+import vn.vietlife.core.constant.outpatient.AbnormalFlag
+import vn.vietlife.core.constant.outpatient.SpecimenTestStatus
 import vn.vietlife.utils.audit.BaseEntity
 import java.time.LocalDateTime
 import java.util.*
 
-
-enum class SpecimenTestStatus(val value: String) {
-    DRAFT("Tạm"), CONFIRM("Đã xác nhận"), CANCEL("Hủy")
-}
 
 @Entity
 //@Immutable
@@ -37,7 +32,8 @@ class SpecimenTest(
 
     var parameterCode: String? = null,
 
-    @Enumerated(EnumType.STRING)
+    @Type(SpecimenTestStatusEnumType::class)
+    @Column(columnDefinition = "hms.specimen_test_status")
     var status: SpecimenTestStatus? = null,
     var typeData: String? = null,
     var unit: String? = null,
@@ -45,9 +41,10 @@ class SpecimenTest(
     var resultAt: LocalDateTime? = null,
     var referenceRange: String? = null,
 
-    @Enumerated(EnumType.STRING)
+    @Type(AbnormalFlagEnumType::class)
+    @Column(columnDefinition = "hms.abnormal_flag")
     var abnormalFlag: AbnormalFlag? = null,
     var isActive: Boolean? = true,
-    var isDeleted: Boolean? = false
+    var isDeleted: Boolean? = false,
 
-) : BaseEntity()
+    ) : BaseEntity()

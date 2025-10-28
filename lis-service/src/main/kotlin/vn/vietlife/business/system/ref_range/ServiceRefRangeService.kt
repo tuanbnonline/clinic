@@ -4,8 +4,8 @@ import org.springframework.stereotype.Service
 import vn.vietlife.business.lis.test_result.Gender
 import vn.vietlife.business.system.entity.ReferenceRangeValue
 import vn.vietlife.business.system.entity.ServiceRefRange
-import vn.vietlife.shared.AbnormalFlag
-import vn.vietlife.shared.TypeData
+import vn.vietlife.core.constant.lis.LisAbnormalFlag
+import vn.vietlife.core.constant.lis.LisTypeData
 import vn.vietlife.utils.exception.ValidationException
 
 @Service
@@ -30,8 +30,8 @@ class ServiceRefRangeService(
 
             val abnormalFlag = it.value?.let { value ->
                 when {
-                    ref.typeData != TypeData.NUMERIC -> if (value == ref.generateValue) AbnormalFlag.NORMAL else AbnormalFlag.HIGH
-                    ref.typeData == TypeData.NUMERIC && value.toFloatOrNull() != null -> getRefRange(
+                    ref.typeData != LisTypeData.NUMERIC -> if (value == ref.generateValue) LisAbnormalFlag.NORMAL else LisAbnormalFlag.HIGH
+                    ref.typeData == LisTypeData.NUMERIC && value.toFloatOrNull() != null -> getRefRange(
                         ref, sex, age
                     ).getFlag(value.toFloat())
                     else -> null
@@ -53,7 +53,7 @@ class ServiceRefRangeService(
     }
 
     fun findAllDisplayNameTypeData(): List<Map<String, String>> {
-        return TypeData.entries.map { entry ->
+        return LisTypeData.entries.map { entry ->
             mapOf(
                 "displayName" to entry.displayName, "value" to entry.name
             )
@@ -76,8 +76,8 @@ class ServiceRefRangeService(
 
     fun getReferenceRange(ref: ServiceRefRange, sex: String?, age: Int?): String? {
         return when (ref.typeData!!) {
-            TypeData.NUMERIC -> getRefRange(ref, sex, age).toString()
-            TypeData.TEXT -> ref.generateValue
+            LisTypeData.NUMERIC -> getRefRange(ref, sex, age).toString()
+            LisTypeData.TEXT -> ref.generateValue
         }
     }
 }

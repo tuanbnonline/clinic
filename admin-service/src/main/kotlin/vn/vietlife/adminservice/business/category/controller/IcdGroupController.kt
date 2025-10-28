@@ -15,7 +15,5 @@ class IcdGroupController(
 ) {
 
     @GetMapping("/search")
-    fun search(search: SearchIcdGroupRequestDTO, pageable: Pageable): BaseResponse {
-        return BaseResponse(service.search(search, pageable))
-    }
+    fun search(search: SearchIcdGroupRequestDTO, pageable: Pageable) = BaseResponse(service.search(search, pageable))
 }

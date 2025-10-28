@@ -1,10 +1,10 @@
-package vn.vietlife.customerservice.business.serviceCustomerCombo.service
+package vn.vietlife.customerservice.business.servicecustomercombo.service
 
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
-import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.projection.ServiceCustomerComboHistoryProjection
-import vn.vietlife.customerservice.business.serviceCustomerCombo.repository.ServiceCustomerComboHistoryRepository
+import vn.vietlife.customerservice.business.servicecustomercombo.dto.response.projection.ServiceCustomerComboHistoryProjection
+import vn.vietlife.customerservice.business.servicecustomercombo.repository.ServiceCustomerComboHistoryRepository
 import java.util.*
 
 @Service

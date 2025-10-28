@@ -21,14 +21,12 @@ class StockIODetailController(
     private val stockIoDetailService: StockIODetailService,
 ) {
     @GetMapping
-    fun searchStockIODetailGroup(@Validated search: SearchStockIODetail, pageable: Pageable): BaseResponse {
-        return BaseResponse(stockIoDetailService.searchStockIODetailGroup(search, pageable))
-    }
+    fun searchStockIODetailGroup(@Validated search: SearchStockIODetail, pageable: Pageable) =
+        BaseResponse(stockIoDetailService.searchStockIODetailGroup(search, pageable))
 
     @GetMapping("/detail")
-    fun searchStockIODetail(@Validated search: SearchStockIODetail, pageable: Pageable): BaseResponse {
-        return BaseResponse(stockIoDetailService.searchStockIODetail(search, pageable))
-    }
+    fun searchStockIODetail(@Validated search: SearchStockIODetail, pageable: Pageable) =
+        BaseResponse(stockIoDetailService.searchStockIODetail(search, pageable))
 
     @GetMapping("/export")
     fun getExportStockIODetail(

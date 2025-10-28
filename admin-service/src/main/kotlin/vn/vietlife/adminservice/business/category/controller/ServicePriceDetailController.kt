@@ -21,54 +21,41 @@ class ServicePriceDetailController(
 ) {
 
     @GetMapping("/search")
-    fun search(request: SearchServicePriceDetailRequestDTO, pageable: Pageable): BaseResponse {
-        return BaseResponse(servicePriceDetailService.search(request, pageable))
-    }
+    fun search(request: SearchServicePriceDetailRequestDTO, pageable: Pageable) =
+        BaseResponse(servicePriceDetailService.search(request, pageable))
 
     //Th truoc khi duyet <=> Chua ap dung
     @GetMapping("/search-v2")
-    fun searchV2(request: SearchServicePriceDetailRequestDTO, pageable: Pageable): BaseResponse {
-        return BaseResponse(servicePriceDetailService.searchV2(request, pageable))
-    }
+    fun searchV2(request: SearchServicePriceDetailRequestDTO, pageable: Pageable) =
+        BaseResponse(servicePriceDetailService.searchV2(request, pageable))
 
     @GetMapping("/history")
-    fun history(request: SearchServicePriceDetailRequestDTO, pageable: Pageable): BaseResponse {
-        return BaseResponse(servicePriceDetailService.viewHistory(request, pageable))
-    }
+    fun history(request: SearchServicePriceDetailRequestDTO, pageable: Pageable) =
+        BaseResponse(servicePriceDetailService.viewHistory(request, pageable))
 
     //TH xem sau khi duyet <=> Chưa áp dụng và Đã áp dụng
     @GetMapping("/history-v2")
-    fun historyV2(request: SearchServicePriceDetailRequestDTO, pageable: Pageable): BaseResponse {
-        return BaseResponse(servicePriceDetailService.searchHistoryV2(request, pageable))
-    }
-
+    fun historyV2(request: SearchServicePriceDetailRequestDTO, pageable: Pageable) =
+        BaseResponse(servicePriceDetailService.searchHistoryV2(request, pageable))
 
     @PostMapping("/save-all")
     fun saveAll(
         @RequestBody dto: ServicePriceDetailRequestDTO,
-    ): BaseResponse {
-        return BaseResponse(servicePriceDetailService.save(dto))
-    }
+    ) = BaseResponse(servicePriceDetailService.save(dto))
 
     @PostMapping("/save-all-v2")
     fun saveAllV2(
         @RequestBody dto: ServicePriceDetailRequestV2,
-    ): BaseResponse {
-        return BaseResponse(servicePriceDetailService.saveV2(dto))
-    }
+    ) = BaseResponse(servicePriceDetailService.saveV2(dto))
 
     @GetMapping("/get-price")
-    fun getPrice(@RequestParam serviceId: UUID, @RequestParam priceTypeId: UUID): BaseResponse {
-        return BaseResponse(servicePriceDetailService.getPriceByServiceIdAndPriceTypeId(serviceId, priceTypeId))
-    }
+    fun getPrice(@RequestParam serviceId: UUID, @RequestParam priceTypeId: UUID) =
+        BaseResponse(servicePriceDetailService.getPriceByServiceIdAndPriceTypeId(serviceId, priceTypeId))
 
     @GetMapping("/get-price-when-payment")
-    fun getPriceWhenPayment(@RequestParam registerServiceId: UUID, @RequestParam serviceId: UUID): BaseResponse {
-        return BaseResponse(servicePriceDetailService.getServicePriceDetail(registerServiceId, serviceId))
-    }
+    fun getPriceWhenPayment(@RequestParam registerServiceId: UUID, @RequestParam serviceId: UUID) =
+        BaseResponse(servicePriceDetailService.getServicePriceDetail(registerServiceId, serviceId))
 
     @GetMapping("/by-service")
-    fun getByService(@RequestParam serviceId: UUID): BaseResponse {
-        return BaseResponse(servicePriceDetailService.getByService(serviceId))
-    }
+    fun getByService(@RequestParam serviceId: UUID) = BaseResponse(servicePriceDetailService.getByService(serviceId))
 }

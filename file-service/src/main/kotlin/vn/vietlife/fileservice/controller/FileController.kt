@@ -59,7 +59,7 @@ class FileController(
         @RequestPart file: MultipartFile,
         @RequestParam objectId: UUID,
         @RequestParam objectType: ObjectType,
-    ): BaseResponse = BaseResponse(
+    ) = BaseResponse(
         storageService.localSingleUpload(file, objectId, objectType)
     )
 
@@ -68,7 +68,7 @@ class FileController(
         @RequestPart files: List<MultipartFile>,
         @RequestParam objectId: UUID,
         @RequestParam objectType: ObjectType,
-    ): BaseResponse = BaseResponse(
+    ) = BaseResponse(
         storageService.localMultiUpload(files, objectId, objectType)
     )
 
@@ -78,7 +78,7 @@ class FileController(
         @RequestPart("file") file: MultipartFile,
         @RequestParam objectId: UUID,
         @RequestParam objectType: ObjectType,
-    ): BaseResponse = BaseResponse(storageService.editSingleFile(file, objectId, objectType))
+    ) = BaseResponse(storageService.editSingleFile(file, objectId, objectType))
 
     @PutMapping("/local/multi-upload")
     fun editMultipleFiles(
@@ -86,47 +86,37 @@ class FileController(
         @RequestParam objectId: UUID,
         @RequestParam objectType: ObjectType,
         @RequestParam(required = false) deletedIds: List<UUID>?,
-    ): BaseResponse = BaseResponse(storageService.editMultipleFile(files, objectId, objectType, deletedIds))
+    ) = BaseResponse(storageService.editMultipleFile(files, objectId, objectType, deletedIds))
 
     // ========== Delete ==========
     @DeleteMapping("/{id}")
-    fun deleteById(@PathVariable id: UUID): BaseResponse {
-        return BaseResponse(storageService.deleteById(id))
-    }
+    fun deleteById(@PathVariable id: UUID) = BaseResponse(storageService.deleteById(id))
 
     @DeleteMapping("/path/{path}")
-    fun deleteByPath(@PathVariable path: String): BaseResponse {
-        return BaseResponse(storageService.deleteByPath(path))
-    }
+    fun deleteByPath(@PathVariable path: String) = BaseResponse(storageService.deleteByPath(path))
 
     @DeleteMapping
-    fun delete(@RequestBody request: DeleteAttachmentRequest): BaseResponse {
-        return BaseResponse(storageService.delete(request))
-    }
+    fun delete(@RequestBody request: DeleteAttachmentRequest) = BaseResponse(storageService.delete(request))
 
     @DeleteMapping("/by-object-id-and-object-type")
     fun deleteByObjectIdAndObjectType(
         @RequestParam objectId: UUID,
         @RequestParam objectType: ObjectType,
-    ): BaseResponse {
-        return BaseResponse(storageService.deleteByObjectIdAndObjectType(objectId, objectType))
-    }
+    ) = BaseResponse(storageService.deleteByObjectIdAndObjectType(objectId, objectType))
 
     // ========== Search & Preview ==========
     @GetMapping("/search")
     fun searchAttachment(
         search: SearchAttachmentRequest,
         pageable: Pageable,
-    ): BaseResponse =
+    ) =
         BaseResponse(storageService.searchAttachment(search, pageable))
 
     @GetMapping("/by-object-id-and-object-type")
     fun getByObjectIdAndObjectType(
         @RequestParam objectId: UUID,
         @RequestParam objectType: ObjectType,
-    ): BaseResponse {
-        return BaseResponse(storageService.getByObjectIdAndObjectType(objectId, objectType))
-    }
+    ) = BaseResponse(storageService.getByObjectIdAndObjectType(objectId, objectType))
 
     @GetMapping("/preview/{attachmentId}")
     fun previewById(@PathVariable attachmentId: UUID): ResponseEntity<Resource>? =

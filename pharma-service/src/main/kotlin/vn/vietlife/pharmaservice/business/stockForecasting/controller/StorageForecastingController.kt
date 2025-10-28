@@ -31,160 +31,120 @@ class StorageForecastingController(
     private val storageForecastingCentralService: StockForecastCentralService,
 ) {
     @GetMapping
-    fun search(search: SearchForecastingRequest, pageable: Pageable): BaseResponse {
-        return BaseResponse(storageForecastingService.search(search, pageable))
-    }
+    fun search(search: SearchForecastingRequest, pageable: Pageable) =
+        BaseResponse(storageForecastingService.search(search, pageable))
 
     @GetMapping("/{id}/detail")
-    fun getDetailById(@PathVariable id: UUID): BaseResponse {
-        return BaseResponse(storageForecastingService.getByIdDetail(id))
-    }
+    fun getDetailById(@PathVariable id: UUID) = BaseResponse(storageForecastingService.getByIdDetail(id))
 
     @PostMapping
-    fun createStockForecasting(@Validated @RequestBody request: StockForecastingRequest): BaseResponse {
-        return BaseResponse(storageForecastingService.createStockForecasting(request))
-    }
+    fun createStockForecasting(@Validated @RequestBody request: StockForecastingRequest) =
+        BaseResponse(storageForecastingService.createStockForecasting(request))
 
     @PutMapping("/{id}")
     fun updateStockForecasting(
         @PathVariable id: UUID,
         @Validated @RequestBody request: StockForecastingRequest,
-    ): BaseResponse {
-        return BaseResponse(storageForecastingService.updateStockForecasting(id, request))
-    }
+    ) = BaseResponse(storageForecastingService.updateStockForecasting(id, request))
 
     @DeleteMapping("/{id}")
-    fun deleteStockForecasting(@PathVariable id: UUID): BaseResponse {
-        return BaseResponse(storageForecastingService.deleteById(id))
-    }
+    fun deleteStockForecasting(@PathVariable id: UUID) = BaseResponse(storageForecastingService.deleteById(id))
 
     @GetMapping("/quantities")
-    fun getQuantityPharma(@RequestParam pharmaId: UUID, @RequestParam storageOrder: UUID): BaseResponse {
-        return BaseResponse(storageForecastingService.getQuantityPharma(pharmaId, storageOrder))
-    }
+    fun getQuantityPharma(@RequestParam pharmaId: UUID, @RequestParam storageOrder: UUID) =
+        BaseResponse(storageForecastingService.getQuantityPharma(pharmaId, storageOrder))
 
     @GetMapping("/distribute-pharma")
-    fun getDistributedPharma(forecastingId: UUID, storageOutId: UUID): BaseResponse {
-        return BaseResponse(storageForecastingService.getDistributedPharma(forecastingId, storageOutId))
-    }
+    fun getDistributedPharma(forecastingId: UUID, storageOutId: UUID) =
+        BaseResponse(storageForecastingService.getDistributedPharma(forecastingId, storageOutId))
 
     //Duyệt phiếu tong hop da luu
     @PutMapping("/summary/approve-satellite/{id}")
     fun approveSatelliteSummary(
         @PathVariable id: UUID,
-    ): BaseResponse {
-        return BaseResponse(storageForecastingSatelliteService.approveSatelliteSummary(id))
-    }
+    ) = BaseResponse(storageForecastingSatelliteService.approveSatelliteSummary(id))
 
     //Danh sách các phiếu dự trù
     @GetMapping("/summary/satellite-list")
     fun getSatelliteSummaryList(
         search: SearchSatelliteSummaryList,
         pageable: Pageable,
-    ): BaseResponse {
-        return BaseResponse(storageForecastingSatelliteService.searchSatelliteList(search, pageable))
-    }
+    ) = BaseResponse(storageForecastingSatelliteService.searchSatelliteList(search, pageable))
 
     //Danh sách các phiếu dự trù
     @GetMapping("/summary/central-list")
     fun getCentralSummaryList(
         search: SearchSatelliteSummaryList,
         pageable: Pageable,
-    ): BaseResponse {
-        return BaseResponse(storageForecastingCentralService.searchCentralList(search, pageable))
-    }
+    ) = BaseResponse(storageForecastingCentralService.searchCentralList(search, pageable))
 
     //Tìm kiếm danh sách các phiếu dự trù
     @GetMapping("/summary/satellite")
     fun getSatelliteListForecast(
         request: SearchForecastSummaryRequest,
-    ): BaseResponse {
-        return BaseResponse(storageForecastingSatelliteService.getAllForecast(request))
-    }
+    ) = BaseResponse(storageForecastingSatelliteService.getAllForecast(request))
 
     //Tìm kiếm danh sách các phiếu dự trù
     @GetMapping("/summary/central")
     fun getCentralListForecast(
         request: SearchForecastSummaryRequest,
-    ): BaseResponse {
-        return BaseResponse(storageForecastingCentralService.getAllForecast(request))
-    }
+    ) = BaseResponse(storageForecastingCentralService.getAllForecast(request))
 
     @GetMapping("/summary/satellite/{id}")
     fun getSatelliteForecastById(
         @PathVariable id: UUID,
-    ): BaseResponse {
-        return BaseResponse(storageForecastingSatelliteService.getForecastTotalById(id))
-    }
+    ) = BaseResponse(storageForecastingSatelliteService.getForecastTotalById(id))
 
     @GetMapping("/summary/central/{id}")
     fun getCentralForecastById(
         @PathVariable id: UUID,
-    ): BaseResponse {
-        return BaseResponse(storageForecastingCentralService.getForecastTotalById(id))
-    }
+    ) = BaseResponse(storageForecastingCentralService.getForecastTotalById(id))
 
     //Tổng hợp từ các phiếu dự trù
     @GetMapping("/summary/cal-satellite-summary")
     fun getSatelliteSummary(
         @RequestParam forecastIds: List<UUID>,
-    ): BaseResponse {
-        return BaseResponse(storageForecastingSatelliteService.calculateSummaryForecast(forecastIds))
-    }
+    ) = BaseResponse(storageForecastingSatelliteService.calculateSummaryForecast(forecastIds))
 
     //Tổng hợp từ các phiếu dự trù
     @GetMapping("/summary/cal-central-summary")
     fun getCentralSummary(
         @RequestParam forecastIds: List<UUID>,
-    ): BaseResponse {
-        return BaseResponse(storageForecastingCentralService.calculateSummaryForecast(forecastIds))
-    }
+    ) = BaseResponse(storageForecastingCentralService.calculateSummaryForecast(forecastIds))
 
     //Chi tiết từ các phiếu dự trù theo mã dược
     @GetMapping("/summary/satellite-summary-detail")
     fun getSatelliteSummaryDetail(
         @RequestParam pharmaId: UUID,
         @RequestParam forecastIds: List<UUID>,
-    ): BaseResponse {
-        return BaseResponse(storageForecastingSatelliteService.getDetailForecastByPharmaId(pharmaId, forecastIds))
-    }
+    ) = BaseResponse(storageForecastingSatelliteService.getDetailForecastByPharmaId(pharmaId, forecastIds))
 
     //Chi tiết từ các phiếu dự trù theo mã dược
     @GetMapping("/summary/central-summary-detail")
     fun getCentralSummaryDetail(
         @RequestParam pharmaId: UUID,
         @RequestParam forecastIds: List<UUID>,
-    ): BaseResponse {
-        return BaseResponse(storageForecastingSatelliteService.getDetailForecastByPharmaId(pharmaId, forecastIds))
-    }
+    ) = BaseResponse(storageForecastingSatelliteService.getDetailForecastByPharmaId(pharmaId, forecastIds))
 
     @PostMapping("/summary/satellite")
     fun saveSatelliteSummary(
         @RequestBody request: SatelliteSummaryRequest,
-    ): BaseResponse {
-        return BaseResponse(storageForecastingSatelliteService.saveSatelliteSummary(request))
-    }
+    ) = BaseResponse(storageForecastingSatelliteService.saveSatelliteSummary(request))
 
     @PostMapping("/summary/central")
     fun saveCentralSummary(
         @RequestBody request: SatelliteSummaryRequest,
-    ): BaseResponse {
-        return BaseResponse(storageForecastingCentralService.saveSatelliteSummary(request))
-    }
+    ) = BaseResponse(storageForecastingCentralService.saveSatelliteSummary(request))
 
     @PutMapping("/summary/satellite/{forecastTotalId}")
     fun updateSatelliteSummary(
         @PathVariable forecastTotalId: UUID,
         @RequestBody request: SatelliteSummaryRequest,
-    ): BaseResponse {
-        return BaseResponse(storageForecastingSatelliteService.updateSatelliteSummary(forecastTotalId, request))
-    }
+    ) = BaseResponse(storageForecastingSatelliteService.updateSatelliteSummary(forecastTotalId, request))
 
     @PutMapping("/summary/central/{forecastTotalId}")
     fun updateCentralSummary(
         @PathVariable forecastTotalId: UUID,
         @RequestBody request: SatelliteSummaryRequest,
-    ): BaseResponse {
-        return BaseResponse(storageForecastingCentralService.updateSatelliteSummary(forecastTotalId, request))
-    }
+    ) = BaseResponse(storageForecastingCentralService.updateSatelliteSummary(forecastTotalId, request))
 }

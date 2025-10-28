@@ -1,6 +1,5 @@
 package vn.vietlife.reportservice.paraclinical.controller
 
-import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestMapping
@@ -15,13 +14,11 @@ class ServiceResultController(
     private val serviceResultReportService: ServiceResultReportService,
 ) {
     @PostMapping("/function-test/{resultFunctionTestId}")
-    fun getResultFunctionTest(@PathVariable resultFunctionTestId: UUID): ResponseEntity<ByteArray> {
-        return serviceResultReportService.exportPdfResultFunctionTest(resultFunctionTestId)
+    fun getResultFunctionTest(@PathVariable resultFunctionTestId: UUID) =
+        serviceResultReportService.exportPdfResultFunctionTest(resultFunctionTestId)
             .toPdfResponse("ThamDoChucNang")
-    }
 
     @PostMapping("/radiology/{resultRadiologyId}")
-    fun getResultRadiology(@PathVariable resultRadiologyId: UUID): ResponseEntity<ByteArray> {
-        return serviceResultReportService.exportPdfResultRadiology(resultRadiologyId).toPdfResponse("ChanDoanHinhAnh")
-    }
+    fun getResultRadiology(@PathVariable resultRadiologyId: UUID) =
+        serviceResultReportService.exportPdfResultRadiology(resultRadiologyId).toPdfResponse("ChanDoanHinhAnh")
 }

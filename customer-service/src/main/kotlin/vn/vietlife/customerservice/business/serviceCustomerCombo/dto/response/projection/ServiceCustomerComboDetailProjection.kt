@@ -1,4 +1,4 @@
-package vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.projection
+package vn.vietlife.customerservice.business.servicecustomercombo.dto.response.projection
 
 import java.math.BigDecimal
 import java.util.*

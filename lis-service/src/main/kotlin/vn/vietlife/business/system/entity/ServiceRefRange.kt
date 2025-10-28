@@ -1,17 +1,11 @@
 package vn.vietlife.business.system.entity
 
 import io.hypersistence.utils.hibernate.type.json.JsonType
-import jakarta.persistence.Column
-import jakarta.persistence.Entity
-import jakarta.persistence.EnumType
-import jakarta.persistence.Enumerated
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
+import jakarta.persistence.*
 import org.hibernate.annotations.SQLRestriction
 import org.hibernate.annotations.Type
-import vn.vietlife.shared.TypeData
+import vn.vietlife.core.config.enum.LisTypeDataEnumType
+import vn.vietlife.core.constant.lis.LisTypeData
 import vn.vietlife.utils.audit.SoftDeletableEntity
 import java.util.*
 
@@ -34,8 +28,9 @@ class ServiceRefRange(
 
     var unit: String? = null,
 
-    @Enumerated(EnumType.STRING)
-    var typeData: TypeData? = null,
+    @Type(LisTypeDataEnumType::class)
+    @Column(columnDefinition = "lis.type_data")
+    var typeData: LisTypeData? = null,
 
     var splitData: Boolean? = null,
 

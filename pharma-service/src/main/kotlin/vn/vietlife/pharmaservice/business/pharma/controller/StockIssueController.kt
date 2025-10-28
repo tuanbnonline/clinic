@@ -22,42 +22,30 @@ class StockIssueController(
     private val stockIssueService: StockIssueService,
 ) {
     @GetMapping
-    fun search(search: SearchStockIssueRequest, pageable: Pageable): BaseResponse {
-        return BaseResponse(stockIssueService.searchStockIssue(search, pageable))
-    }
+    fun search(search: SearchStockIssueRequest, pageable: Pageable) =
+        BaseResponse(stockIssueService.searchStockIssue(search, pageable))
 
     @GetMapping("/{id}")
-    fun getById(@PathVariable id: UUID): BaseResponse {
-        return BaseResponse(stockIssueService.getById(id))
-    }
+    fun getById(@PathVariable id: UUID) = BaseResponse(stockIssueService.getById(id))
 
     @GetMapping("/{id}/detail")
-    fun getByIdDetail(@PathVariable id: UUID): BaseResponse {
-        return BaseResponse(stockIssueService.getByIdDetail(id))
-    }
+    fun getByIdDetail(@PathVariable id: UUID) = BaseResponse(stockIssueService.getByIdDetail(id))
 
     @PostMapping
-    fun createStockIssue(@RequestBody request: StockIssueRequest): BaseResponse {
-        return BaseResponse(stockIssueService.createStockIssue(request))
-    }
+    fun createStockIssue(@RequestBody request: StockIssueRequest) =
+        BaseResponse(stockIssueService.createStockIssue(request))
 
     @PutMapping("/{id}")
-    fun updateStockIssue(@PathVariable id: UUID, @RequestBody request: StockIssueRequest): BaseResponse {
-        return BaseResponse(stockIssueService.updateStockIssue(id, request))
-    }
+    fun updateStockIssue(@PathVariable id: UUID, @RequestBody request: StockIssueRequest) =
+        BaseResponse(stockIssueService.updateStockIssue(id, request))
 
     @DeleteMapping("/{id}")
-    fun deleteStockIssue(@PathVariable id: UUID): BaseResponse {
-        return BaseResponse(stockIssueService.delete(id))
-    }
+    fun deleteStockIssue(@PathVariable id: UUID) = BaseResponse(stockIssueService.delete(id))
 
     @GetMapping("/purpose-options")
-    fun getPurposeOptions(): BaseResponse? {
-        return BaseResponse(stockIssueService.getPurposeOptions())
-    }
+    fun getPurposeOptions() = BaseResponse(stockIssueService.getPurposeOptions())
 
     @GetMapping("/distribute-pharma")
-    fun getDistributedPharma(stockRequestId: UUID): BaseResponse {
-        return BaseResponse(stockIssueService.getDistributedPharma(stockRequestId))
-    }
+    fun getDistributedPharma(stockRequestId: UUID) =
+        BaseResponse(stockIssueService.getDistributedPharma(stockRequestId))
 }

@@ -14,6 +14,6 @@ class PatientInsuranceController(
     private val patientInsuranceService: PatientInsuranceService,
 ) {
     @GetMapping("/by-patient-id/{patientId}")
-    fun findAllByPatientId(@PathVariable patientId: UUID): BaseResponse =
+    fun findAllByPatientId(@PathVariable patientId: UUID) =
         BaseResponse(patientInsuranceService.getInsuranceByPatientId(patientId))
 }
