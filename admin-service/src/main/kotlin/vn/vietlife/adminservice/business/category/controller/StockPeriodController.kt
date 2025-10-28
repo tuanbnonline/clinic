@@ -46,4 +46,9 @@ class StockPeriodController(
     @GetMapping("/last-number-other-value/{year}")
     fun findLastNumberOfOtherValue(@PathVariable year: Int) =
         BaseResponse(data = stockPeriodService.findLastNumberOfOtherValue(year))
+
+    @GetMapping("/list")
+    fun list(): BaseResponse {
+        return BaseResponse(stockPeriodService.list())
+    }
 }
