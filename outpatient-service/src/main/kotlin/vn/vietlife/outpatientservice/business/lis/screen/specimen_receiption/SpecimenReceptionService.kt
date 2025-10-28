@@ -10,8 +10,8 @@ import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.constant.ServiceGroupTypeCode
+import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 import vn.vietlife.outpatientservice.business.cls.ServiceResultHeaderService
-import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderStatus
 import vn.vietlife.outpatientservice.business.event.Cls2LisEvent
 import vn.vietlife.outpatientservice.business.lis.entity.SpecimenStatus
 import vn.vietlife.outpatientservice.business.lis.specimen.SpecimenService

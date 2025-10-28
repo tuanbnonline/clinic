@@ -1,12 +1,11 @@
 package vn.vietlife.pharmaservice.business.pharma.entity
 
-import jakarta.persistence.Entity
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
-import vn.vietlife.pharmaservice.business.constant.Scope
-import vn.vietlife.pharmaservice.business.pharma.constant.PharmaTemplateType
+import jakarta.persistence.*
+import org.hibernate.annotations.Type
+import vn.vietlife.core.config.enum.PharmaTemplateTypeEnumType
+import vn.vietlife.core.config.enum.ScopeEnumType
+import vn.vietlife.core.constant.Scope
+import vn.vietlife.core.constant.pharma.PharmaTemplateType
 import vn.vietlife.utils.audit.BaseEntity
 import java.util.*
 
@@ -17,12 +16,16 @@ class PharmaTemplate(
     @GeneratedValue(strategy = GenerationType.UUID)
     var id: UUID? = null,
     var protocolId: UUID? = null,
+    @Type(value = PharmaTemplateTypeEnumType::class)
+    @Column(columnDefinition = "hms.pharma_template_type")
     var type: PharmaTemplateType? = null,
     var period: String? = null,
     var pharmaType: UUID? = null,
     var code: String? = null,
     var name: String? = null,
     var isPrivate: Boolean? = null,
+    @Type(value = ScopeEnumType::class)
+    @Column(columnDefinition = "hms.scope")
     var scope: Scope? = null,
     var ownerId: UUID? = null,
     var specialityId: UUID? = null,

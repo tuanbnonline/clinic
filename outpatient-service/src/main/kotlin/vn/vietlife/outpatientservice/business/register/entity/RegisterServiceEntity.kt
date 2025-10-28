@@ -2,7 +2,9 @@ package vn.vietlife.outpatientservice.business.register.entity
 
 import jakarta.persistence.*
 import org.hibernate.annotations.Type
+import vn.vietlife.core.config.enum.RegisterOrderTypeEnumType
 import vn.vietlife.core.config.enum.RegisterServiceStatusEnumType
+import vn.vietlife.core.constant.outpatient.RegisterOrderType
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.outpatientservice.business.register.constants.FeeStatus
 import vn.vietlife.utils.audit.BaseEntity
@@ -27,7 +29,9 @@ class RegisterServiceEntity(
     var examId: UUID? = null,
     var registerOrderNumber: String? = null,
     var registerOrderId: UUID? = null,
-    var orderType: OrderType? = null,
+    @Type(RegisterOrderTypeEnumType::class)
+    @Column(columnDefinition = "hms.register_order_type")
+    var orderType: RegisterOrderType? = null,
     var serviceTypeId: UUID? = null,
     var serviceGroupId: UUID? = null,
     var serviceId: UUID? = null,
@@ -59,10 +63,5 @@ class RegisterServiceEntity(
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,
 ) : BaseEntity(), HasSiteIdEntity {
-    //=1: là chỉ định dịch vụ theo register_id; =2: là chỉ định mua gói theo patient_id
-    enum class OrderType {
-        BY_REGISTER,
-        BY_PATIENT
-    }
 
 }

@@ -9,16 +9,15 @@ import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.file.ObjectType
+import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 import vn.vietlife.outpatientservice.business.cls.ServiceResultHeaderService
-import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderStatus
 import vn.vietlife.outpatientservice.business.event.RegisterOrderExecutedEvent
-import vn.vietlife.outpatientservice.business.event.RegisterOrderSendOutUpdatedEvent
 import vn.vietlife.outpatientservice.business.event.RegisterServiceExecutedEvent
 import vn.vietlife.outpatientservice.business.lis.screen.LisTestResultRepository
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.feign.FileClient
 import java.time.LocalDateTime
-import java.util.UUID
+import java.util.*
 
 @Service
 class OutServiceService(

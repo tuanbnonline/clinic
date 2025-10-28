@@ -11,8 +11,8 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.core.constant.file.ObjectType
+import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 import vn.vietlife.outpatientservice.business.cls.ServiceResultHeaderService
-import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderStatus
 import vn.vietlife.outpatientservice.business.event.HBUPrescribedServiceEvent
 import vn.vietlife.outpatientservice.business.event.Lis2ClsTestResultEvent
 import vn.vietlife.outpatientservice.business.lis.entity.HBUServiceTestResult

@@ -73,8 +73,11 @@ abstract class ACategoryService<T : ICategory>(
     }
 
     fun create(entity: T): T {
+        beforeAudit(entity)
         if (!validateCreate(entity)) throw CategoryValidateException("notValidate", "Not validate")
-        return repository.save(entity)
+        val saved = repository.save(entity)
+        afterAudit(saved)
+        return saved
     }
 
     fun create(
@@ -86,9 +89,12 @@ abstract class ACategoryService<T : ICategory>(
     }
 
     fun update(id: UUID, entity: T): T {
+        beforeAudit(entity)
         findById(id)
         if (!validateUpdate(id, entity)) throw CategoryValidateException("notValidate", "Not validate")
-        return repository.save(entity.apply { this.id = id })
+        val saved = repository.save(entity.apply { this.id = id })
+        afterAudit(saved)
+        return saved
     }
 
     fun update(
@@ -105,11 +111,16 @@ abstract class ACategoryService<T : ICategory>(
         findById(id).run {
             if (this is ICategoryCanDelete) {
                 isDeleted = true
-                repository.save(this)
+                val saved = repository.save(this)
+                afterAudit(saved)
+                saved
             } else throw NotImplementedError("can not delete this entity")
         }
         return id
     }
+
+    fun beforeAudit(entity: T) {}
+    fun afterAudit(entity: T) {}
 
 //    fun activeById(id: UUID) {
 //        findById(id).run {

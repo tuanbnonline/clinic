@@ -5,14 +5,14 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.core.constant.ServiceType
-import vn.vietlife.outpatientservice.business.examination.constants.ExamIcdType
+import vn.vietlife.core.constant.outpatient.ExamIcdType
+import vn.vietlife.core.constant.outpatient.ExaminationDocType
+import vn.vietlife.core.constant.outpatient.ExaminationStatus
 import vn.vietlife.outpatientservice.business.examination.dto.request.ExaminationSearch
 import vn.vietlife.outpatientservice.business.examination.dto.request.NursingCareSearch
 import vn.vietlife.outpatientservice.business.examination.dto.response.projection.ExamHistoryProjection
 import vn.vietlife.outpatientservice.business.examination.dto.response.projection.NursingCareProjection
 import vn.vietlife.outpatientservice.business.examination.entity.ExamEntity
-import vn.vietlife.outpatientservice.business.register.constants.ExaminationDocType
-import vn.vietlife.outpatientservice.business.register.constants.ExaminationStatus
 import vn.vietlife.outpatientservice.business.register.dto.response.IExamPatient
 import vn.vietlife.outpatientservice.business.register.dto.response.IOutpatientVisit
 import java.util.*

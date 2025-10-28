@@ -1,10 +1,9 @@
 package vn.vietlife.customerservice.business.promotion.entity
 
-import jakarta.persistence.Entity
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
+import jakarta.persistence.*
+import org.hibernate.annotations.Type
+import vn.vietlife.core.config.enum.VoucherSerialStatusEnumType
+import vn.vietlife.core.constant.customer.VoucherSerialStatus
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.*
@@ -24,10 +23,8 @@ class VoucherSerial(
     var customerId: UUID? = null,
     var refDoc: UUID? = null,
     var date: LocalDateTime? = null,
+    @Type(VoucherSerialStatusEnumType::class)
+    @Column(columnDefinition = "hms.voucher_serial_status")
     var status: VoucherSerialStatus? = null,
 )
 
-enum class VoucherSerialStatus {
-    NEW,
-    CANCELED
-}

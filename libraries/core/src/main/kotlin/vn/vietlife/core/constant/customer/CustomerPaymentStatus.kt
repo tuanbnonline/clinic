@@ -1,6 +1,6 @@
-package vn.vietlife.customerservice.constant
+package vn.vietlife.core.constant.customer
 
-enum class PaymentStatus {
+enum class CustomerPaymentStatus {
     //Chưa thanh toán
     UNPAID,
 

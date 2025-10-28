@@ -1,6 +1,9 @@
 package vn.vietlife.customerservice.business.appointment.entity
 
 import jakarta.persistence.*
+import org.hibernate.annotations.Type
+import vn.vietlife.core.config.enum.AppointmentStatusEnumType
+import vn.vietlife.core.constant.customer.AppointmentStatus
 import vn.vietlife.utils.audit.BaseEntity
 import vn.vietlife.utils.audit.HasSiteIdEntity
 import vn.vietlife.utils.audit.HasSiteIdEntityListener
@@ -37,6 +40,8 @@ class Appointment(
     var registerType: UUID? = null,
     var timeAppointment: LocalDateTime? = null,
     var note: String? = null,
+    @Type(AppointmentStatusEnumType::class)
+    @Column(columnDefinition = "hms.appointment_status")
     var status: AppointmentStatus? = AppointmentStatus.CREATING,
     var timeAccept: LocalDateTime? = null,
     var registerId: UUID? = null,
@@ -44,9 +49,3 @@ class Appointment(
     var isDeleted: Boolean? = false,
 ) : BaseEntity(), HasSiteIdEntity
 
-enum class AppointmentStatus {
-    CREATING,
-    CONFIRMED,
-    COMPLETED,
-    CANCELED,
-}

@@ -1,5 +1,6 @@
 package vn.vietlife.pharmaservice.business.stockForecasting.dto.response
 
+import vn.vietlife.core.constant.pharma.StockForecastStatus
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -19,7 +20,7 @@ interface StockForecastingsProjection {
     fun getEmployeeOrderName(): String?
     fun getPharmaType(): UUID?
     fun getPharmaTypeName(): String?
-    fun getStatus(): Int?
+    fun getStatus(): StockForecastStatus?
     fun getSuggestionDate(): LocalDate?
     fun getApproveId(): UUID?
     fun getApproveName(): String?

@@ -60,12 +60,13 @@ class RequestUtils(
     fun getDepartmentId(): UUID? = getMetadata()?.departmentId
     fun getStorageId(): UUID? = getMetadata()?.storageId
     fun getEmployeeId(): UUID? = getMetadata()?.employeeId
-    fun getMenuId(): UUID? = getHeader("X-Menu-Id")?.toUuidOrNull()
+    fun getMenuId(): UUID? = getMetadata()?.menuId
 }
 
 data class RequestMetadata(
     val departmentId: UUID?,
     val storageId: UUID?,
     val employeeId: UUID?,
-    val siteCode: String?,
+    val menuId: UUID?,
+    val siteCode: String?
 )

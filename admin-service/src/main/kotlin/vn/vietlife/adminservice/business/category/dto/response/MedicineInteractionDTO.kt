@@ -1,6 +1,7 @@
 package vn.vietlife.adminservice.business.category.dto.response
 
 import vn.vietlife.adminservice.business.category.entity.MedicineInteraction
+import vn.vietlife.core.constant.admin.MedicineInteractionType
 import java.io.Serializable
 import java.util.*
 
@@ -22,7 +23,7 @@ data class MedicineInteractionDTO(
     var item: UUID? = null,
     var itemCode: String? = null,
     var itemName: String? = null,
-    var type: MedicineInteraction.Type? = null
+    var type: MedicineInteractionType? = null
 ) : Serializable {
     constructor(
         c: MedicineInteraction,

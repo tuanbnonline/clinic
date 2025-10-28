@@ -1,7 +1,7 @@
 package vn.vietlife.utils.feign.dto.response.file
 
-import vn.vietlife.core.constant.StorageType
 import vn.vietlife.core.constant.file.ObjectType
+import vn.vietlife.core.constant.file.StorageType
 import vn.vietlife.utils.payload.IAttachmentResponse
 import java.util.*
 

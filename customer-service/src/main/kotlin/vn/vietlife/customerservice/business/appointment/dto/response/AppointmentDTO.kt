@@ -1,8 +1,8 @@
 package vn.vietlife.customerservice.business.appointment.dto.response
 
+import vn.vietlife.core.constant.customer.AppointmentStatus
 import vn.vietlife.customerservice.business.appointment.dto.response.projection.AppointmentProjection
 import vn.vietlife.customerservice.business.appointment.entity.Appointment
-import vn.vietlife.customerservice.business.appointment.entity.AppointmentStatus
 import java.io.Serializable
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -97,6 +97,6 @@ data class AppointmentDTO(
         genderName = projection.getGenderName()
         empReceivedName = projection.getEmpReceivedName()
         resourceName = projection.getResourceName()
-        status = AppointmentStatus.entries.firstOrNull { it.ordinal == projection.getStatus() }
+        status = projection.getStatus()
     }
 }

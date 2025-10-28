@@ -9,6 +9,7 @@ import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.entity.SurveyQuestion
 import vn.vietlife.adminservice.business.category.repository.SurveyQuestionRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
+import vn.vietlife.core.constant.admin.QuestionType
 import java.util.*
 
 @Service
@@ -48,7 +49,7 @@ class SurveyQuestionService(
     fun getQuestions(surveyId: UUID): List<SurveyQuestionResponseDTO> {
         return repository.findBySurveyIdAndIsDeletedFalseAndIsActiveTrueOrderByOrderNumAsc(surveyId)
             .map {
-                if (it.questionType == SurveyQuestion.QuestionType.CHECKBOXES || it.questionType == SurveyQuestion.QuestionType.MULTIPLE_CHOICE) {
+                if (it.questionType == QuestionType.CHECKBOXES || it.questionType == QuestionType.MULTIPLE_CHOICE) {
                     it.options = surveyOptionService.getOptions(questionId = it.id!!)
                 }
                 it

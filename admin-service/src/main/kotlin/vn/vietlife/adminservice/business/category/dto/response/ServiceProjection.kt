@@ -1,6 +1,6 @@
 package vn.vietlife.adminservice.business.category.dto.response
 
-import vn.vietlife.adminservice.business.category.entity.Scope
+import vn.vietlife.core.constant.Scope
 import java.util.*
 
 interface ServiceProjection {

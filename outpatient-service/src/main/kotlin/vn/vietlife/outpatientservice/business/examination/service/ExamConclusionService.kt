@@ -4,7 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper
 import org.springframework.stereotype.Service
 import vn.vietlife.core.constant.ExamPrescriptionStatus
 import vn.vietlife.core.constant.ExamPrescriptionType
-import vn.vietlife.outpatientservice.business.examination.constants.ExamIcdType
+import vn.vietlife.core.constant.outpatient.ExamIcdType
 import vn.vietlife.outpatientservice.business.examination.dto.ExamConclusionPayload
 import vn.vietlife.outpatientservice.business.examination.dto.request.ExamConclusionRequest
 import vn.vietlife.outpatientservice.business.examination.dto.request.ExamPrescriptionRequest

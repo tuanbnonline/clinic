@@ -19,6 +19,7 @@ interface ICategoryRepository<T : ICategory> : JpaRepository<T, UUID>, JpaSpecif
 @NoRepositoryBean
 interface ICategoryHasCodeRepository<T : ICategory> : ICategoryRepository<T>, JpaSpecificationExecutor<T> {
     fun findAllByCodeAndIsDeleted(code: String, isDeleted: Boolean = false): List<T>
+    fun existsByCodeInAndIsDeleted(codes: List<String>, isDeleted: Boolean = false): Boolean
 
     fun existsByIdAndCodeAndIsDeleted(id: UUID, code: String, isDeleted: Boolean = false): Boolean
     fun existsByNameAndIsDeletedFalseAndIsActiveTrue(name: String): Boolean

@@ -1,7 +1,7 @@
 package vn.vietlife.utils.payload
 
-import vn.vietlife.core.constant.StorageType
 import vn.vietlife.core.constant.file.ObjectType
+import vn.vietlife.core.constant.file.StorageType
 import java.util.*
 
 interface IAttachmentResponse {

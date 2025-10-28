@@ -1,6 +1,6 @@
 package vn.vietlife.customerservice.business.appointment.dto.request
 
-import vn.vietlife.customerservice.business.appointment.entity.AppointmentStatus
+import vn.vietlife.core.constant.customer.AppointmentStatus
 import java.time.LocalDate
 import java.util.*
 

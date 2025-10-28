@@ -5,6 +5,7 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import vn.vietlife.core.constant.customer.AppointmentStatus
 import vn.vietlife.customerservice.business.appointment.dto.request.AppointmentRequestDTO
 import vn.vietlife.customerservice.business.appointment.dto.request.AppointmentRequestDetailDTO
 import vn.vietlife.customerservice.business.appointment.dto.request.SearchAppointmentRequestDTO
@@ -13,7 +14,6 @@ import vn.vietlife.customerservice.business.appointment.dto.response.Appointment
 import vn.vietlife.customerservice.business.appointment.dto.response.projection.AppointmentProjection
 import vn.vietlife.customerservice.business.appointment.entity.Appointment
 import vn.vietlife.customerservice.business.appointment.entity.AppointmentDetail
-import vn.vietlife.customerservice.business.appointment.entity.AppointmentStatus
 import vn.vietlife.customerservice.business.appointment.repository.AppointmentRepository
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.number.NumberService

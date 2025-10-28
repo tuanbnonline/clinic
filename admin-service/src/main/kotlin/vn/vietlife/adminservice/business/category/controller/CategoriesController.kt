@@ -12,6 +12,8 @@ import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.service.ACategoryServiceFactory
+import vn.vietlife.sercurity.Action
+import vn.vietlife.sercurity.Permission
 import vn.vietlife.utils.payload.BaseResponse
 import java.util.*
 
@@ -22,6 +24,7 @@ class CategoriesController(
 ) {
 
     @GetMapping("/search")
+    @Permission
     fun search(
         @PathVariable categoryName: CategoryType,
         searchModel: SearchModel,
@@ -51,6 +54,7 @@ class CategoriesController(
     }
 
     @PostMapping
+    @Permission(Action.ADD)
     fun create(@PathVariable categoryName: CategoryType, @RequestBody categoryDTO: Map<String, Any>): BaseResponse {
         return BaseResponse(
             factory.getService(categoryName)
@@ -59,6 +63,7 @@ class CategoriesController(
     }
 
     @PutMapping("/{id}")
+    @Permission(Action.EDIT)
     fun update(
         @PathVariable categoryName: CategoryType,
         @PathVariable id: UUID,
@@ -71,6 +76,7 @@ class CategoriesController(
     }
 
     @DeleteMapping("/{id}")
+    @Permission(Action.DELETE)
     fun delete(@PathVariable categoryName: CategoryType, @PathVariable id: UUID): BaseResponse {
         return BaseResponse(factory.getService(categoryName).deleteById(id))
     }

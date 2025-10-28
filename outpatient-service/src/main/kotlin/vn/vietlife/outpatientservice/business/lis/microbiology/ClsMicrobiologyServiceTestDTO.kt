@@ -1,6 +1,6 @@
 package vn.vietlife.outpatientservice.business.lis.microbiology
 
-import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderStatus
+import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 import vn.vietlife.outpatientservice.business.lis.entity.microbiology.CultivationStatus
 import java.time.LocalDateTime
 import java.util.*
