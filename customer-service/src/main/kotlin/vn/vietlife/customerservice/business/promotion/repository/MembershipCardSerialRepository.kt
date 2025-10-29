@@ -22,6 +22,7 @@ interface MembershipCardSerialRepository : JpaRepository<MembershipSerial, UUID>
                 ms.issue_date as issueDate,
                 mp.version as version,
                 ms.membership_id as membershipId,
+                mc.code as membershipCode,
                 ms.membership_publish_id as membershipPublishId
         from hms.membership_serial ms
                 left join hms.membership_publish mp on ms.membership_publish_id = mp.id 
@@ -34,6 +35,31 @@ interface MembershipCardSerialRepository : JpaRepository<MembershipSerial, UUID>
     """, nativeQuery = true
     )
     fun search(search: SearchCardSerialRequest, pageable: Pageable): Page<MembershipSerialProjection>
+
+
+    @Query(
+        """
+        select  ms.id as id,
+                ms.serial as serial,
+                p.full_name as customerName,
+                p.code as customerCode,
+                ms.issue_date as issueDate,
+                ms.membership_id as membershipId,
+                mc.code as membershipCode,
+                ms.membership_publish_id as membershipPublishId
+        from hms.membership_serial ms
+                left join hms.membership_publish mp on ms.membership_publish_id = mp.id 
+                 left join hms.membership_card mc on mc.id = mp.membership_id and mc.is_active = true and mc.is_deleted = false
+                 left join system.sys_category membershipType on mc.type = membershipType.id and membershipType.is_active = true and membershipType.is_deleted = false
+                 left join hms.patient p on p.id = ms.customer_id
+        where (coalesce(:#{#search.membershipId},null) is null or ms.membership_id = :#{#search.membershipId})
+        and (coalesce(:#{#search.serial},null) is null or lower(ms.serial) like concat('%', lower(:#{#search.serial}),'%') )
+        and (coalesce(:#{#search.customerId},null) is null or ms.customer_id = :#{#search.customerId} )
+        and (coalesce(:#{#search.membershipSerialId},null) is null or ms.id = :#{#search.membershipSerialId} )
+        and membershipType.code = 'CLOSE_MEMBER'
+    """, nativeQuery = true
+    )
+    fun searchCloseMemberCard(search: SearchCardSerialRequest, pageable: Pageable): Page<MembershipSerialProjection>
 
     fun findByIdAndIsDeleted(id: UUID, isDeleted: Boolean = false): MembershipSerial?
 
