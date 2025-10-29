@@ -14,7 +14,11 @@ enum class StockDocumentStatus {
     //Chờ nhận
     WAITING_RECEIVE,
 
+    //Đã nhập kho
+    RECEIVED,
+
     //Đã hoàn tất
     COMPLETED,
+
 
 }

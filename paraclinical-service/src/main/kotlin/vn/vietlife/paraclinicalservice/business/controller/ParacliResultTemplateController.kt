@@ -38,13 +38,14 @@ class ParacliResultTemplateController(
         @PathVariable id: UUID,
         @RequestPart param: CreateOrUpdateParacliResultTemplateRequest,
         @RequestPart(required = false) attachFiles: List<MultipartFile>?
-    ) =
-        BaseResponse(paracliResultTemplateService.update(id, param, attachFiles))
+    ) = BaseResponse(paracliResultTemplateService.update(id, param, attachFiles))
 
 
     @DeleteMapping("/{id}")
-    fun delete(@PathVariable id: UUID): Any {
-        return BaseResponse(paracliResultTemplateService.delete(id))
-    }
+    fun delete(@PathVariable id: UUID) = BaseResponse(paracliResultTemplateService.delete(id))
+
+    @GetMapping("/{serviceId}/get-by-service")
+    fun findByServiceId(@PathVariable serviceId: UUID) =
+        BaseResponse(paracliResultTemplateService.findAllByServiceId(serviceId))
 }
 

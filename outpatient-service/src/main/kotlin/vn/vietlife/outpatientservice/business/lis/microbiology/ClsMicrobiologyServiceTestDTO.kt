@@ -1,13 +1,10 @@
 package vn.vietlife.outpatientservice.business.lis.microbiology
 
-import vn.vietlife.outpatientservice.business.cls.entity.ClsServiceResultHeaderStatus
-import vn.vietlife.outpatientservice.business.lis.entity.microbiology.CultivationStatus
+import vn.vietlife.core.constant.outpatient.CultivationStatus
+import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 import java.time.LocalDateTime
 import java.util.*
 
-enum class MicrobiologyKind {
-    MICRO_OBSERVATION, CULTIVATION, ANTIBIOGRAM
-}
 
 class MicrobiologyServiceTestRequest(
     var reportedBy: UUID? = null,

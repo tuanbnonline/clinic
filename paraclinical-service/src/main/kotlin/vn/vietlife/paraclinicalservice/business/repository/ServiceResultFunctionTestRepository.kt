@@ -43,7 +43,7 @@ FROM hms.register_service rs
          LEFT JOIN system.sys_employee se ON srh.signed_by = se.id
 WHERE rs.is_active = TRUE
   AND rs.is_deleted = FALSE
-  AND rs.status = :#{#request.registerServiceStatus}
+  AND rs.status = cast(:#{#request.registerServiceStatus.name} as hms.register_service_status)
   AND sc.code = :#{#serviceTypeCode}
   AND (coalesce(:#{#request.registerCode}, null) IS NULL OR LOWER(r.code) like CONCAT('%',LOWER(:#{#request.registerCode}),'%'))
   AND (coalesce(:#{#request.registerOrderNumber}, null) IS NULL OR LOWER(rs.register_order_number) like CONCAT('%',LOWER(:#{#request.registerOrderNumber}),'%'))
@@ -96,7 +96,8 @@ ORDER BY srh.signed_at DESC
        sft.template_id          AS reportTemplateId,
        srh.reported_by          AS reportedBy,
        sft.test_datetime        AS reportedAt,
-       sft.description          AS description
+       sft.description          AS description,
+       srh.instructions         AS instructions
 FROM hms.service_result_function_test sft
          LEFT JOIN hms.register_service rs ON sft.service_detail_id = rs.id
          LEFT JOIN hms.service_result_header srh ON sft.result_header_id = srh.id
@@ -116,4 +117,6 @@ WHERE rs.is_active = TRUE
     """, nativeQuery = true
     )
     fun getDetail(serviceResultFunctionTestId: UUID?): ServiceResultFunctionalTestDetail
+
+    fun findByServiceDetailIdAndResultHeaderId(registerServiceId: UUID, serviceResultHeaderId: UUID?): ServiceResultFunctionTest
 }

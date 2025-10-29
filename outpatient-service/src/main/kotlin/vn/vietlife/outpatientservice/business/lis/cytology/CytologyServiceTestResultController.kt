@@ -23,14 +23,12 @@ class CytologyServiceTestResultController(//XN TBH
     fun findDetailTestResultByRegisterOrderNumber(
         @PathVariable resultHeaderId: UUID,
         @PathVariable serviceId: UUID
-    ): BaseResponse {
-        return BaseResponse(
-            cytologyServiceTestResultService.findDetailByResultHeaderIdAndServiceId(
-                resultHeaderId,
-                serviceId
-            )
+    ) = BaseResponse(
+        cytologyServiceTestResultService.findDetailByResultHeaderIdAndServiceId(
+            resultHeaderId,
+            serviceId
         )
-    }
+    )
 
     //Luu tam
     @PutMapping("/{resultHeaderId}/detail/{serviceId}")
@@ -39,31 +37,25 @@ class CytologyServiceTestResultController(//XN TBH
         @PathVariable serviceId: UUID,
         @RequestPart(required = false) resultHeaderAttachFile: List<MultipartFile>?,
         @RequestPart(required = true) param: CytologyTestResultRequest
-    ): BaseResponse {
-        return BaseResponse(
-            cytologyServiceTestResultService.save(
-                resultHeaderId,
-                serviceId,
-                param,
-                resultHeaderAttachFile
-            )
+    ) = BaseResponse(
+        cytologyServiceTestResultService.save(
+            resultHeaderId,
+            serviceId,
+            param,
+            resultHeaderAttachFile
         )
-    }
+    )
 
     //Xac nhan ket qua
     @PutMapping("/{resultHeaderId}/confirm/{serviceId}")
     fun confirmResult(
         @PathVariable resultHeaderId: UUID,
         @PathVariable serviceId: UUID
-    ): Any {
-        return BaseResponse(cytologyServiceTestResultService.confirmResult(resultHeaderId, serviceId))
-    }
+    ) = BaseResponse(cytologyServiceTestResultService.confirmResult(resultHeaderId, serviceId))
 
     //tra ket qua
     @PutMapping("/{resultHeaderId}/delivery")
     fun deliveryResult(
         @PathVariable resultHeaderId: UUID,
-    ): Any {
-        return BaseResponse(cytologyServiceTestResultService.deliveryResult(resultHeaderId))
-    }
+    ) = BaseResponse(cytologyServiceTestResultService.deliveryResult(resultHeaderId))
 }

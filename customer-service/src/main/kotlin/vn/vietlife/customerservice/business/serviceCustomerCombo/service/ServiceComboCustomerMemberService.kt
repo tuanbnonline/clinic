@@ -1,6 +1,5 @@
 package vn.vietlife.customerservice.business.serviceCustomerCombo.service
 
-import org.slf4j.LoggerFactory
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
@@ -8,10 +7,8 @@ import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.customerservice.business.category.exception.ServiceComboCustomerMemberExceptionNotFoundException
 import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.request.ServiceComboCustomerMemberRequestDTO
 import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.projection.ServiceComboCustomerMemberProjection
-import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.projection.ServiceComboProjection
 import vn.vietlife.customerservice.business.serviceCustomerCombo.entity.ServiceComboCustomerMember
 import vn.vietlife.customerservice.business.serviceCustomerCombo.repository.ServiceComboCustomerMemberRepository
-import vn.vietlife.customerservice.business.serviceCustomerCombo.repository.ServiceCustomerComboRepository
 
 import java.util.UUID
 
@@ -19,7 +16,6 @@ import java.util.UUID
 @Transactional
 class ServiceComboCustomerMemberService(
     private val serviceComboCustomerMemberRepository: ServiceComboCustomerMemberRepository,
-    private val serviceCustomerComboRepository: ServiceCustomerComboRepository
 ) {
 
     fun list(serviceComboCustomerId: UUID, pageable: Pageable): Page<ServiceComboCustomerMemberProjection> {
@@ -27,6 +23,18 @@ class ServiceComboCustomerMemberService(
     }
 
     fun create(request: ServiceComboCustomerMemberRequestDTO) {
+        val serviceComboCustomerId = request.serviceComboCustomerId
+            ?: throw ServiceComboCustomerMemberExceptionNotFoundException(
+                "invalidField",
+                "Chưa có khách hàng mua gói",
+                null
+            )
+        val comboId = request.comboId
+            ?: throw ServiceComboCustomerMemberExceptionNotFoundException(
+                "invalidField",
+                "Chưa mua gói",
+                null
+            )
         val checkDuplicate = checkDuplicate(request.customerId, request.serviceComboCustomerId)
         if(checkDuplicate) throw ServiceComboCustomerMemberExceptionNotFoundException(
             "invalidField",
@@ -35,8 +43,8 @@ class ServiceComboCustomerMemberService(
         )
         val checkHasMainCustomer = serviceComboCustomerMemberRepository.checkHasMainCustomer(request.serviceComboCustomerId)
         val serviceComboCustomerMember = ServiceComboCustomerMember(
-            serviceComboCustomerId = request.serviceComboCustomerId,
-            comboId = request.comboId,
+            serviceComboCustomerId = serviceComboCustomerId,
+            comboId = comboId,
             customerId = request.customerId,
             isMainCustomer = !checkHasMainCustomer,
             isActive = true,

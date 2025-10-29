@@ -28,7 +28,7 @@ class CustomerPriceServicePharmaController(
         BaseResponse(customerPriceServicePharmaService.saveCustomerPrices(customerType, customerPrices))
 
     @GetMapping("search-all")
-    fun searchPriceType(search: SearchCustomerTypePriceRequest): BaseResponse {
-        return BaseResponse(customerPriceServicePharmaService.searchAll(search))
-    }
+    fun searchPriceType(search: SearchCustomerTypePriceRequest) =
+        BaseResponse(customerPriceServicePharmaService.searchAll(search))
+
 }

@@ -7,6 +7,7 @@ import org.springframework.stereotype.Repository
 import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.response.StorageDTO
 import vn.vietlife.adminservice.business.category.entity.Storage
+import vn.vietlife.adminservice.business.category.dto.response.StorageProjection
 import java.util.*
 
 
@@ -49,4 +50,14 @@ interface StorageRepository : ICategoryHasCodeRepository<Storage> {
     """
     )
     fun findBySiteUser(siteId: UUID, userId: UUID): List<Storage>
+
+    @Query("""
+        SELECT s.id, s.code, s.name, s.site_id
+        FROM system.sys_storage s
+                 JOIN system.sys_storage_user su ON s.id = su.storage_id AND su.is_deleted = FALSE AND su.is_active = TRUE
+        WHERE su.user_id = :userId
+          AND s.is_deleted = FALSE
+          AND s.is_active = TRUE
+    """, nativeQuery = true)
+    fun findUserStorages(userId: UUID): List<StorageProjection>
 }

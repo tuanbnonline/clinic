@@ -14,9 +14,10 @@ import java.util.*
 class FeeCancelDetailController(
     private val feeCancelDetailService: FeeCancelDetailService
 ) {
-
     @GetMapping("{patientId}")
-    fun getLstFeeCancelDetail(@PathVariable patientId: UUID, @RequestParam registerId: UUID?, @RequestParam serviceComboCustomerId: UUID?): BaseResponse {
-        return BaseResponse(feeCancelDetailService.getLstFeeCancelDetail(patientId, registerId, serviceComboCustomerId))
-    }
+    fun getLstFeeCancelDetail(
+        @PathVariable patientId: UUID,
+        @RequestParam registerId: UUID?,
+        @RequestParam serviceComboCustomerId: UUID?
+    ) = BaseResponse(feeCancelDetailService.getLstFeeCancelDetail(patientId, registerId, serviceComboCustomerId))
 }

@@ -48,6 +48,6 @@ interface OutpatientClient {
     fun sendLisTestResult2His(@RequestBody json: String): FeignResponse<Unit>
 
     @PutMapping("/api/v1/register-service/update-status-register-service")
-    fun updateStatusRegisterService(@RequestParam registerServiceId: UUID, @RequestParam registerServiceStatus: RegisterServiceStatus, @RequestParam userService: UUID?): ResponseEntity<Void>
+    fun updateStatusRegisterService(@RequestParam registerServiceId: UUID, @RequestParam registerServiceStatus: RegisterServiceStatus?, @RequestParam userService: UUID?, isFilm: Boolean): ResponseEntity<Void>
 
 }

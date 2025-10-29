@@ -3,7 +3,7 @@ package vn.vietlife.adminservice.business.category.dto.response
 import vn.vietlife.adminservice.business.category.entity.Employee
 import vn.vietlife.adminservice.business.category.entity.Storage
 import vn.vietlife.adminservice.business.category.entity.StorageUser
-import vn.vietlife.adminservice.constant.StorageRole
+import vn.vietlife.core.constant.admin.StorageRole
 import java.util.*
 
 data class StorageUserResponse(
@@ -36,7 +36,7 @@ interface StorageUserProjection {
     fun getUserName(): String?
     fun getEmployeeId(): UUID?
     fun getEmployeeName(): String?
-    fun getStorageRole(): Short?
+    fun getStorageRole(): StorageRole?
 }
 
 

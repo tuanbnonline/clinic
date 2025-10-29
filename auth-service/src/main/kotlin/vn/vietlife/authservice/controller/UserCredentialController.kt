@@ -11,7 +11,7 @@ import vn.vietlife.utils.payload.BaseResponse
 import java.util.*
 
 @RestController
-@RequestMapping("/api/v1/{userId}/user-credentials")
+@RequestMapping("/api/v1/auth/{userId}/user-credentials")
 class UserCredentialController(private val userCredentialService: UserCredentialService) {
 
     @PostMapping("")

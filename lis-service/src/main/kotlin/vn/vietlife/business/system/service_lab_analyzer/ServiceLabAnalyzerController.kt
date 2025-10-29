@@ -1,7 +1,11 @@
 package vn.vietlife.business.system.service_lab_analyzer
 
 import org.springframework.data.domain.Pageable
-import org.springframework.web.bind.annotation.*
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.utils.payload.BaseResponse
 import java.util.*
 
@@ -11,13 +15,10 @@ import java.util.*
 class ServiceLabAnalyzerController(private val labAnalyzerService: ServiceLabAnalyzerService) {
 
     @GetMapping
-    fun findAllByLabAnalyzerIdAndServiceId(labAnalyzerId: UUID, serviceId: UUID, pageable: Pageable? = null): Any {
-        return BaseResponse(labAnalyzerService.findAllByLabAnalyzerIdAndServiceId(labAnalyzerId, serviceId))
-    }
+    fun findAllByLabAnalyzerIdAndServiceId(labAnalyzerId: UUID, serviceId: UUID, pageable: Pageable? = null) =
+        BaseResponse(labAnalyzerService.findAllByLabAnalyzerIdAndServiceId(labAnalyzerId, serviceId))
 
     @PostMapping
-    fun createOrUpdate(@RequestBody param: List<ServiceLabAnalyzerRequest>): Any {
-        return BaseResponse(labAnalyzerService.createOrUpdate(param))
-    }
-
+    fun createOrUpdate(@RequestBody param: List<ServiceLabAnalyzerRequest>) =
+        BaseResponse(labAnalyzerService.createOrUpdate(param))
 }

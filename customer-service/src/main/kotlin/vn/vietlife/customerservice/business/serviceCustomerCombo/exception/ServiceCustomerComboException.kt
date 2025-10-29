@@ -1,4 +1,4 @@
-package vn.vietlife.customerservice.business.serviceCustomerCombo.exception
+package vn.vietlife.customerservice.business.servicecustomercombo.exception
 
 import vn.vietlife.utils.exception.AppException
 import vn.vietlife.utils.exception.ResponseCode

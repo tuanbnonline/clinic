@@ -1,9 +1,13 @@
 package vn.vietlife.paraclinicalservice.business.controller
 
 import com.fasterxml.jackson.databind.ObjectMapper
-import org.springframework.http.MediaType
-import org.springframework.web.bind.annotation.*
-import org.springframework.web.multipart.MultipartFile
+import org.springframework.web.bind.annotation.ModelAttribute
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RequestParam
+import org.springframework.web.bind.annotation.RestController
+import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.paraclinicalservice.business.dto.ServiceResultRequest
 import vn.vietlife.paraclinicalservice.business.service.ServiceResultService
 import vn.vietlife.utils.payload.BaseResponse
@@ -21,11 +25,14 @@ class ServiceResultController(
         @PathVariable serviceTypeCode: String,
         @PathVariable registerServiceId: UUID,
         @ModelAttribute metadata: ServiceResultRequest?
-    ): BaseResponse {
-        return BaseResponse(
-            serviceResultService.save(
-                serviceTypeCode, registerServiceId, metadata, metadata?.attachFile
-            )
+    ) = BaseResponse(
+        serviceResultService.save(
+            serviceTypeCode, registerServiceId, metadata, metadata?.attachFiles
         )
-    }
+    )
+
+    @PostMapping("{registerServiceId}/cancel")
+    fun cancelExecution(@PathVariable registerServiceId: UUID, @RequestParam registerServiceStatus: RegisterServiceStatus) = BaseResponse(
+        serviceResultService.cancelExecution(registerServiceId, registerServiceStatus)
+    )
 }

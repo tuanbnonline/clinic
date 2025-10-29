@@ -1,7 +1,11 @@
 package vn.vietlife.adminservice.business.category.controller
 
 import org.springframework.data.domain.Pageable
-import org.springframework.web.bind.annotation.*
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.adminservice.business.category.dto.request.PharmaPriceDetailRequestDTO
 import vn.vietlife.adminservice.business.category.dto.request.PharmaPriceDetailRequestV2
 import vn.vietlife.adminservice.business.category.dto.request.SearchPharmaPriceDetailRequestDTO
@@ -16,44 +20,34 @@ class PharmaPriceDetailController(
 ) {
 
     @GetMapping("/search")
-    fun search(request: SearchPharmaPriceDetailRequestDTO, pageable: Pageable): BaseResponse {
-        return BaseResponse(pharmaPriceDetailService.search(request, pageable))
-    }
+    fun search(request: SearchPharmaPriceDetailRequestDTO, pageable: Pageable) =
+        BaseResponse(pharmaPriceDetailService.search(request, pageable))
 
     @GetMapping("/history")
-    fun history(request: SearchPharmaPriceDetailRequestDTO, pageable: Pageable): BaseResponse {
-        return BaseResponse(pharmaPriceDetailService.viewHistory(request, pageable))
-    }
-
+    fun history(request: SearchPharmaPriceDetailRequestDTO, pageable: Pageable) =
+        BaseResponse(pharmaPriceDetailService.viewHistory(request, pageable))
 
     @PostMapping("/save-all")
     fun saveAll(
         @RequestBody dto: PharmaPriceDetailRequestDTO
-    ): BaseResponse {
-        return BaseResponse(pharmaPriceDetailService.save(dto))
-    }
+    ) = BaseResponse(pharmaPriceDetailService.save(dto))
 
     @GetMapping("/search-price-pres")
-    fun searchPricePres(search: SearchPricePresRequestDTO): BaseResponse {
-        return BaseResponse(pharmaPriceDetailService.searchPricePres(search))
-    }
+    fun searchPricePres(search: SearchPricePresRequestDTO) =
+        BaseResponse(pharmaPriceDetailService.searchPricePres(search))
 
     //Th truoc khi duyet <=> Chua ap dung
     @GetMapping("/search-v2")
-    fun searchV2(request: SearchPharmaPriceDetailRequestDTO, pageable: Pageable): BaseResponse {
-        return BaseResponse(pharmaPriceDetailService.searchV2(request, pageable))
-    }
+    fun searchV2(request: SearchPharmaPriceDetailRequestDTO, pageable: Pageable) =
+        BaseResponse(pharmaPriceDetailService.searchV2(request, pageable))
 
     //TH xem sau khi duyet <=> Chưa áp dụng và Đã áp dụng
     @GetMapping("/history-v2")
-    fun historyV2(request: SearchPharmaPriceDetailRequestDTO, pageable: Pageable): BaseResponse {
-        return BaseResponse(pharmaPriceDetailService.searchHistoryV2(request, pageable))
-    }
+    fun historyV2(request: SearchPharmaPriceDetailRequestDTO, pageable: Pageable) =
+        BaseResponse(pharmaPriceDetailService.searchHistoryV2(request, pageable))
 
     @PostMapping("/save-all-v2")
     fun saveAllV2(
         @RequestBody dto: PharmaPriceDetailRequestV2,
-    ): BaseResponse {
-        return BaseResponse(pharmaPriceDetailService.saveV2(dto))
-    }
+    ) = BaseResponse(pharmaPriceDetailService.saveV2(dto))
 }

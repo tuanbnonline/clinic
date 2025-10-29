@@ -3,13 +3,12 @@ package vn.vietlife.pharmaservice.business.pharma.entity
 import jakarta.persistence.*
 import org.hibernate.annotations.Type
 import vn.vietlife.core.config.enum.StorageExportStatusEnumType
+import vn.vietlife.core.constant.payment.FeeStatus
 import vn.vietlife.core.constant.pharma.StorageExportStatus
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentDetailProjection
-import vn.vietlife.utils.audit.BaseEntity
 import vn.vietlife.utils.audit.HasSiteIdEntity
 import vn.vietlife.utils.audit.HasSiteIdEntityListener
 import vn.vietlife.utils.audit.SoftDeletableEntity
-import vn.vietlife.utils.constant.FeeStatus
 import java.math.BigDecimal
 import java.util.*
 
@@ -45,6 +44,7 @@ class FeePharmaDetail(
     @Type(StorageExportStatusEnumType::class)
     @Column(columnDefinition = "hms.storage_export_status")
     var storageStatus: StorageExportStatus? = null,
+    //TODO: FeeStatus enum type
     var status: FeeStatus? = null,
 ) : SoftDeletableEntity(), HasSiteIdEntity {
 

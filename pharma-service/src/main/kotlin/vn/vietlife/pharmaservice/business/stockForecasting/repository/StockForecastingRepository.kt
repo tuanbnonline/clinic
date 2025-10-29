@@ -64,7 +64,7 @@ interface StockForecastingRepository : JpaRepository<StockForecasting, UUID> {
             or ( :#{#search.toApproveDate} >= sf.approve_date)
         )
         and (coalesce(:#{#search.isActive},null) is null or sf.is_active = :#{#search.isActive})
-        and (coalesce(:#{#search.status},null) is null or sf.status = :#{#search.status})
+        and (coalesce(:#{#search.status},null) is null or sf.status = cast(:#{#search.status?.name} as hms.stock_forecast_status))
         and (coalesce(:#{#search.code},null) is null or lower(sf.code) like concat('%',lower(:#{#search.code}),'%'))
     """, nativeQuery = true
     )

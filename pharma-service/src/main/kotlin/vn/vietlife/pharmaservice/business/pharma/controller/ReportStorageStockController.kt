@@ -21,9 +21,8 @@ class ReportStorageStockController(
     private val reportStorageStockService: ReportStorageStockService,
 ) {
     @GetMapping("/summary")
-    fun searchReportStorageStockSummary(@Validated search: SearchReportStorageStock, pageable: Pageable): BaseResponse {
-        return BaseResponse(reportStorageStockService.searchReportStorageStockSummary(search, pageable))
-    }
+    fun searchReportStorageStockSummary(@Validated search: SearchReportStorageStock, pageable: Pageable) =
+        BaseResponse(reportStorageStockService.searchReportStorageStockSummary(search, pageable))
 
     @GetMapping("/export/summary")
     fun exportReportStorageStockSummary(
@@ -35,9 +34,8 @@ class ReportStorageStockController(
     }
 
     @GetMapping("/detail")
-    fun searchReportStorageStockDetail(@Validated search: SearchReportStorageStock, pageable: Pageable): BaseResponse {
-        return BaseResponse(reportStorageStockService.searchReportStorageStockDetail(search, pageable))
-    }
+    fun searchReportStorageStockDetail(@Validated search: SearchReportStorageStock, pageable: Pageable) =
+        BaseResponse(reportStorageStockService.searchReportStorageStockDetail(search, pageable))
 
     @GetMapping("/export/detail")
     fun exportReportStorageStockDetail(

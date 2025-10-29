@@ -23,14 +23,12 @@ class MicrobiologyServiceTestController(//XN Vi Sinh
     fun findDetailTestResultByResultHeaderId(
         @PathVariable resultHeaderId: UUID,
         @PathVariable serviceId: UUID,
-    ): BaseResponse {
-        return BaseResponse(
-            microbiologyServiceTestService.findDetailByResultHeaderId(
-                resultHeaderId,
-                serviceId
-            )
+    ) = BaseResponse(
+        microbiologyServiceTestService.findDetailByResultHeaderId(
+            resultHeaderId,
+            serviceId
         )
-    }
+    )
 
 
     //Luu tam
@@ -41,31 +39,25 @@ class MicrobiologyServiceTestController(//XN Vi Sinh
         @RequestPart(required = false) resultHeaderAttachFile: List<MultipartFile>?,
         @RequestPart(required = false) imageAttachFile: List<MultipartFile>?,
         @RequestPart(required = true) param: MicrobiologyServiceTestRequest
-    ): BaseResponse {
-        return BaseResponse(
-            microbiologyServiceTestService.save(
-                resultHeaderId,
-                serviceId, param,
-                resultHeaderAttachFile,
-                imageAttachFile
-            )
+    ) = BaseResponse(
+        microbiologyServiceTestService.save(
+            resultHeaderId,
+            serviceId, param,
+            resultHeaderAttachFile,
+            imageAttachFile
         )
-    }
+    )
 
     //Xac nhan ket qua
     @PutMapping("/{resultHeaderId}/confirm/{serviceId}")
     fun confirmResult(
         @PathVariable resultHeaderId: UUID,
         @PathVariable serviceId: UUID,
-    ): BaseResponse {
-        return BaseResponse(microbiologyServiceTestService.confirmResult(resultHeaderId, serviceId))
-    }
+    ) = BaseResponse(microbiologyServiceTestService.confirmResult(resultHeaderId, serviceId))
 
     //tra ket qua
     @PutMapping("/{resultHeaderId}/delivery")
     fun deliveryResult(
         @PathVariable resultHeaderId: UUID,
-    ): Any {
-        return BaseResponse(microbiologyServiceTestService.deliveryResult(resultHeaderId))
-    }
+    ) = BaseResponse(microbiologyServiceTestService.deliveryResult(resultHeaderId))
 }

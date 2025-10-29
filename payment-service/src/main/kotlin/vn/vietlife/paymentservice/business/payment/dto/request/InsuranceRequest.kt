@@ -6,10 +6,16 @@ import java.util.UUID
 data class InsuranceRequest(
     val patientId: UUID? = null,
     val registerId: UUID? = null,
-    val registerCode: String? = null,
+    val lstServiceInsuranceDetailRequest: List<ServiceInsuranceDetailRequest>
+) {
+}
+
+data class ServiceInsuranceDetailRequest(
+    val registerId: UUID? = null,
     val registerServiceId: UUID? = null,
     val serviceId: UUID? = null,
     val insuranceRate: BigDecimal? = null,
     val insuranceAmount: BigDecimal? = null,
 ) {
+
 }

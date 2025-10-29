@@ -29,23 +29,17 @@ class LisTestResultController(
     @GetMapping("/history/search")
     fun searchTestHistory(
         searchModel: TestResultHistorySearch, pageable: Pageable
-    ): BaseResponse {
-        return BaseResponse(lisTestResultService.searchTestHistory(searchModel, pageable))
-    }
+    ) = BaseResponse(lisTestResultService.searchTestHistory(searchModel, pageable))
 
     //Hoan thanh Xet nghiem
     @GetMapping("/complete-service/search")
     fun searchCompleteService(
         searchModel: CompleteServiceSearch, pageable: Pageable
-    ): BaseResponse {
-        return BaseResponse(lisTestResultService.searchCompleteService(searchModel, pageable))
-    }
+    ) = BaseResponse(lisTestResultService.searchCompleteService(searchModel, pageable))
 
     //XN KHAC XNTBH,XNGPB, XNVS.KSD,XNVS.STN,XNVS.NCDD
     @GetMapping("/other-result/search")
     fun searchOtherResult(
         searchModel: OtherTestResultSearch, pageable: Pageable
-    ): BaseResponse {
-        return BaseResponse(lisTestResultService.searchOtherResult(searchModel, pageable))
-    }
+    ) = BaseResponse(lisTestResultService.searchOtherResult(searchModel, pageable))
 }

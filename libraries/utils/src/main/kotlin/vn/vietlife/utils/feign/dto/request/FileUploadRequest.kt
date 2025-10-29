@@ -1,6 +1,6 @@
 package vn.vietlife.utils.feign.dto.request
 
-import vn.vietlife.core.constant.StorageType
+import vn.vietlife.core.constant.file.StorageType
 import java.util.*
 
 data class FileUploadRequest(

@@ -1,6 +1,8 @@
 package vn.vietlife.customerservice.business.pricePolicy.entity
 
 import jakarta.persistence.*
+import org.hibernate.annotations.Type
+import vn.vietlife.core.config.enum.ScopeEnumType
 import vn.vietlife.core.constant.Scope
 import vn.vietlife.utils.audit.BaseEntity
 import java.math.BigDecimal
@@ -21,6 +23,8 @@ class PricePolicy(
     var documentNumber: String? = null,
     var registerTypeId: UUID? = null,
     var priceTypeId: UUID? = null,
+    @Type(ScopeEnumType::class)
+    @Column(columnDefinition = "hms.scope")
     var scope: Scope? = null,
     var maxLimitOutpatient: BigDecimal? = null,
     var maxLimitInpatient: BigDecimal? = null,
