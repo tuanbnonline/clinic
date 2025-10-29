@@ -9,6 +9,8 @@ import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.constant.customer.CustomerPaymentStatus
+import vn.vietlife.customerservice.business.serviceCustomerCombo.mapper.toMemberRequestDTO
+import vn.vietlife.customerservice.business.serviceCustomerCombo.service.ServiceComboCustomerMemberService
 import vn.vietlife.customerservice.business.servicecustomercombo.dto.request.SearchServiceCustomerComboRequestDTO
 import vn.vietlife.customerservice.business.servicecustomercombo.dto.request.ServiceCustomerComboRequestDTO
 import vn.vietlife.customerservice.business.servicecustomercombo.dto.request.ServiceCustomerComboStatus
@@ -40,6 +42,7 @@ class ServiceCustomerComboService(
     private val modelMapper: ModelMapper,
     private val serviceCustomerComboDetailService: ServiceCustomerComboDetailService,
     private val serviceCustomerComboHistoryService: ServiceCustomerComboHistoryService,
+    private val serviceComboCustomerMemberService: ServiceComboCustomerMemberService,
     private val requestUtils: RequestUtils,
 ) {
     val logger = LoggerFactory.getLogger(this::class.java)
@@ -122,6 +125,8 @@ class ServiceCustomerComboService(
             if (request.comboId != null) {
                 saveComboServiceDetails(customerServiceCombo.id!!, request.comboId!!)
             }
+            val dto = customerServiceCombo.toMemberRequestDTO()
+            serviceComboCustomerMemberService.create(dto)
             customerServiceCombo
         } else {
             val customerServiceCombo =
