@@ -5,6 +5,16 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
+import vn.vietlife.paraclinicalservice.business.entity.ServiceResultHeader
+import vn.vietlife.paraclinicalservice.lab.screen.dto.CompleteServiceSearch
+import vn.vietlife.paraclinicalservice.lab.screen.dto.CompleteServiceSearchResponse
+import vn.vietlife.paraclinicalservice.lab.screen.dto.OtherResultSearchResponse
+import vn.vietlife.paraclinicalservice.lab.screen.dto.OtherTestResultSearch
+import vn.vietlife.paraclinicalservice.lab.screen.dto.TestResultHistorySearch
+import vn.vietlife.paraclinicalservice.lab.screen.dto.TestResultHistorySearchResponse
+import vn.vietlife.paraclinicalservice.lab.screen.out_service.OutServiceSearch
+import vn.vietlife.paraclinicalservice.lab.screen.out_service.OutServiceSearchResponse
+import vn.vietlife.paraclinicalservice.lab.screen.specimen_receiption.PrescribedServiceReceptionResponse
 import java.util.*
 
 @Repository

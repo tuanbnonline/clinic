@@ -104,6 +104,8 @@ class ServiceResultHeader(
     @Column(length = 5000)
     var noteSentOut: String? = null,
 
+    var instructions: String? = null,
+
     var reportedBy: UUID? = null,
 
     var reportedAt: LocalDateTime? = null,

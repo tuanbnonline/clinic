@@ -72,5 +72,5 @@ class CytologyServiceTestResult(
     var AUGS: Boolean? = false
 
 
-) : ServiceTestResult()
+) : AbstractServiceTestResult()
 

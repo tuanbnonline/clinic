@@ -10,10 +10,10 @@ import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.file.ObjectType
 import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
-import vn.vietlife.outpatientservice.business.cls.ServiceResultHeaderService
-import vn.vietlife.outpatientservice.business.event.RegisterOrderExecutedEvent
-import vn.vietlife.outpatientservice.business.event.RegisterServiceExecutedEvent
-import vn.vietlife.outpatientservice.business.lis.screen.LisTestResultRepository
+import vn.vietlife.paraclinicalservice.business.service.LabServiceResultHeaderService
+import vn.vietlife.paraclinicalservice.lab.event.RegisterOrderExecutedEvent
+import vn.vietlife.paraclinicalservice.lab.event.RegisterServiceExecutedEvent
+import vn.vietlife.paraclinicalservice.lab.screen.LabTestResultRepository
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.feign.FileClient
 import java.time.LocalDateTime
@@ -21,8 +21,8 @@ import java.util.*
 
 @Service
 class OutServiceService(
-    private val lisTestResultRepository: LisTestResultRepository,
-    private val serviceResultHeaderService: ServiceResultHeaderService,
+    private val labTestResultRepository: LabTestResultRepository,
+    private val serviceResultHeaderService: LabServiceResultHeaderService,
     private val eventPublisher: ApplicationEventPublisher,
     private val modelMapper: ModelMapper,
     private val requestUtils: RequestUtils,
@@ -30,7 +30,7 @@ class OutServiceService(
     private val fileClient: FileClient
 ) {
     fun searchOutService(searchModel: OutServiceSearch, pageable: Pageable): Page<OutServiceSearchResponse> {
-        return lisTestResultRepository.searchOutService(searchModel, pageable)
+        return labTestResultRepository.searchOutService(searchModel, pageable)
     }
 
     @Transactional

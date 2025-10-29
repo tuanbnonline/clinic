@@ -7,7 +7,7 @@ import org.hibernate.annotations.SQLRestriction
 import org.hibernate.annotations.Type
 import vn.vietlife.core.config.enum.CultivationStatusEnumType
 import vn.vietlife.core.constant.outpatient.CultivationStatus
-import vn.vietlife.outpatientservice.business.lis.entity.ServiceTestResult
+import vn.vietlife.paraclinicalservice.lab.entity.AbstractServiceTestResult
 
 
 @Entity
@@ -19,4 +19,4 @@ class CultivationServiceTestResult(
     @Column(columnDefinition = "hms.cultivation_status")
     var cultivationStatus: CultivationStatus? = null,
     var noGrowthDuration: Int? = null,
-) : ServiceTestResult()
+) : AbstractServiceTestResult()

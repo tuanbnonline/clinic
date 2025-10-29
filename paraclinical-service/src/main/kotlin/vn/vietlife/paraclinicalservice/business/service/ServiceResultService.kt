@@ -37,9 +37,9 @@ class ServiceResultService(
         try {
             val serviceResultHeaderStatus = when (serviceResultRequest?.registerServiceStatus) {
                 RegisterServiceStatus.PENDING_EXECUTION -> ClsServiceResultHeaderStatus.PROCESSING
-                RegisterServiceStatus.EXECUTING -> ClsServiceResultHeaderStatus.PENDING_CONFIRMATION
-                RegisterServiceStatus.PENDING_CONFIRMATION -> ClsServiceResultHeaderStatus.PENDING_RESULT
-                RegisterServiceStatus.PENDING_RESULT -> ClsServiceResultHeaderStatus.COMPLETE
+//                RegisterServiceStatus.EXECUTING -> ClsServiceResultHeaderStatus.PENDING_CONFIRMATION
+//                RegisterServiceStatus.PENDING_CONFIRMATION -> ClsServiceResultHeaderStatus.PENDING_RESULT
+//                RegisterServiceStatus.PENDING_RESULT -> ClsServiceResultHeaderStatus.COMPLETE
                 else -> null
             }
 
@@ -114,9 +114,9 @@ class ServiceResultService(
 
             val registerServiceStatus = when (serviceResultRequest?.registerServiceStatus) {
                 RegisterServiceStatus.PENDING_EXECUTION -> RegisterServiceStatus.EXECUTING
-                RegisterServiceStatus.EXECUTING -> RegisterServiceStatus.PENDING_CONFIRMATION
-                RegisterServiceStatus.PENDING_CONFIRMATION -> RegisterServiceStatus.PENDING_RESULT
-                RegisterServiceStatus.PENDING_RESULT -> RegisterServiceStatus.RELEASE_RESULTS
+//                RegisterServiceStatus.EXECUTING -> RegisterServiceStatus.PENDING_CONFIRMATION
+//                RegisterServiceStatus.PENDING_CONFIRMATION -> RegisterServiceStatus.PENDING_RESULT
+//                RegisterServiceStatus.PENDING_RESULT -> RegisterServiceStatus.RELEASE_RESULTS
                 else -> serviceResultRequest?.registerServiceStatus
             }
             val userService = serviceResultRequest?.signedBy
@@ -214,7 +214,7 @@ class ServiceResultService(
                     it, false, true
                 )
             }?.apply {
-                status = ClsServiceResultHeaderStatus.PENDING_EXECUTION
+//                status = ClsServiceResultHeaderStatus.PENDING_EXECUTION
             }
             if (serviceResultHeader != null) {
                 serviceResultHeaderRepository.save(serviceResultHeader)

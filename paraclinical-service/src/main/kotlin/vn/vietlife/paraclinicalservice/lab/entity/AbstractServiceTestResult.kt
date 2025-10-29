@@ -9,7 +9,7 @@ import java.util.*
 
 
 @MappedSuperclass
-abstract class ServiceTestResult(
+abstract class AbstractServiceTestResult(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     var id: UUID? = null,

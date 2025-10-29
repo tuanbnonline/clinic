@@ -9,12 +9,10 @@ import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.core.constant.file.ObjectType
 import vn.vietlife.core.constant.outpatient.ServiceResultTestStatus
 import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
-import vn.vietlife.outpatientservice.business.cls.ServiceResultHeaderService
-import vn.vietlife.outpatientservice.business.event.CytologyPrescribedServiceEvent
-import vn.vietlife.outpatientservice.business.event.RegisterOrderExecutedEvent
-import vn.vietlife.outpatientservice.business.event.RegisterServiceExecutedEvent
-import vn.vietlife.outpatientservice.business.lis.entity.CytologyServiceTestResult
-import vn.vietlife.outpatientservice.business.lis.specimen.SpecimenService
+import vn.vietlife.paraclinicalservice.business.service.LabServiceResultHeaderService
+import vn.vietlife.paraclinicalservice.lab.entity.CytologyServiceTestResult
+import vn.vietlife.paraclinicalservice.lab.event.CytologyPrescribedServiceEvent
+import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenService
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.NotFoundException
 import vn.vietlife.utils.exception.OperationException
@@ -22,12 +20,14 @@ import vn.vietlife.utils.feign.AdminClient
 import vn.vietlife.utils.feign.FileClient
 import java.time.LocalDateTime
 import java.util.*
+import vn.vietlife.paraclinicalservice.lab.event.RegisterServiceExecutedEvent
+import vn.vietlife.paraclinicalservice.lab.event.RegisterOrderExecutedEvent
 
 @Service
 class CytologyServiceTestResultService(
     val eventPublisher: ApplicationEventPublisher,
-    val serviceResultHeaderService: ServiceResultHeaderService,
-    val lisSpecimenService: SpecimenService,
+    val serviceResultHeaderService: LabServiceResultHeaderService,
+    val specimenService: SpecimenService,
     val cytologyServiceTestResultRepository: CytologyServiceTestResultRepository,
     val modelMapper: ModelMapper,
     private val requestUtils: RequestUtils,
@@ -62,7 +62,7 @@ class CytologyServiceTestResultService(
                 } ?: emptyList()
             }
 
-        val specimen = lisSpecimenService.findByRegisterOrderId(serviceResultHeader.registerOrderId!!)
+        val specimen = specimenService.findByRegisterOrderId(serviceResultHeader.registerOrderId!!)
         dto.sid = specimen.sid
         dto.collectedAt = specimen.collectedAt
         val serviceTestResult =

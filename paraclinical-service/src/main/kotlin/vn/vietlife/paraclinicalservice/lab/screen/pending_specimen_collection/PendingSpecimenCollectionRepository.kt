@@ -4,7 +4,7 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
-import vn.vietlife.outpatientservice.business.lis.specimen.SpecimenRepository
+import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenRepository
 
 @Repository
 interface PendingSpecimenCollectionRepository : SpecimenRepository {

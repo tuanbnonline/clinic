@@ -4,7 +4,7 @@ import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.Table
 import org.hibernate.annotations.SQLRestriction
-import vn.vietlife.outpatientservice.business.lis.entity.ServiceTestResult
+import vn.vietlife.paraclinicalservice.lab.entity.AbstractServiceTestResult
 import java.util.UUID
 
 @Entity
@@ -24,4 +24,4 @@ class MicroObservationServiceTestResult(
     var epithelialCellCount: UUID? = null,
 
     var bacteriaCount: UUID? = null
-) : ServiceTestResult()
+) : AbstractServiceTestResult()

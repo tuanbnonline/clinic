@@ -13,6 +13,31 @@ import vn.vietlife.core.constant.ServiceGroupCode
 import vn.vietlife.core.constant.outpatient.SpecimenStatus
 import vn.vietlife.core.constant.outpatient.SpecimenTestStatus
 import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
+import vn.vietlife.paraclinicalservice.business.entity.ServiceResultHeader
+import vn.vietlife.paraclinicalservice.business.service.LabServiceResultHeaderService
+import vn.vietlife.paraclinicalservice.lab.entity.Specimen
+import vn.vietlife.paraclinicalservice.lab.entity.SpecimenTest
+import vn.vietlife.paraclinicalservice.lab.event.CytologyPrescribedService
+import vn.vietlife.paraclinicalservice.lab.event.CytologyPrescribedServiceEvent
+import vn.vietlife.paraclinicalservice.lab.event.DoublePrescribedService
+import vn.vietlife.paraclinicalservice.lab.event.DoublePrescribedServiceEvent
+import vn.vietlife.paraclinicalservice.lab.event.LabPrescribedServiceEvent
+import vn.vietlife.paraclinicalservice.lab.event.MicrobiologyPrescribedService
+import vn.vietlife.paraclinicalservice.lab.event.MicrobiologyPrescribedServiceEvent
+import vn.vietlife.paraclinicalservice.lab.event.PathologyPrescribedService
+import vn.vietlife.paraclinicalservice.lab.event.PathologyPrescribedServiceEvent
+import vn.vietlife.paraclinicalservice.lab.event.RoutinePrescribedService
+import vn.vietlife.paraclinicalservice.lab.event.RoutinePrescribedServiceEvent
+import vn.vietlife.paraclinicalservice.lab.event.TriplePrescribedService
+import vn.vietlife.paraclinicalservice.lab.event.TriplePrescribedServiceEvent
+import vn.vietlife.paraclinicalservice.lab.screen.dto.CompleteServiceSearch
+import vn.vietlife.paraclinicalservice.lab.screen.dto.CompleteServiceSearchResponse
+import vn.vietlife.paraclinicalservice.lab.screen.dto.OtherResultSearchResponse
+import vn.vietlife.paraclinicalservice.lab.screen.dto.OtherTestResultSearch
+import vn.vietlife.paraclinicalservice.lab.screen.dto.TestResultHistorySearch
+import vn.vietlife.paraclinicalservice.lab.screen.dto.TestResultHistorySearchResponse
+import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenService
+import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenTestRepository
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.OperationException
 import vn.vietlife.utils.feign.AdminClient
@@ -25,7 +50,7 @@ import java.time.LocalDateTime
 class LabTestResultService(
     private val objectMapper: ObjectMapper,
     private val labTestResultRepository: LabTestResultRepository,
-    private val serviceResultHeaderService: ServiceResultHeaderService,
+    private val serviceResultHeaderService: LabServiceResultHeaderService,
     private val specimenService: SpecimenService,
     private val specimenTestRepository: SpecimenTestRepository,
     private val eventPublisher: ApplicationEventPublisher,
@@ -55,7 +80,7 @@ class LabTestResultService(
                 group.map {
                     modelMapper.map(it, ServiceResultHeader::class.java)
                         .apply {
-                            code = serviceResultHeaderService.getNextCode(
+                            code = serviceResultHeaderService.generateCode(
                                 it.serviceTypeCode!!
                             )
                             status = ClsServiceResultHeaderStatus.DRAFT
@@ -65,7 +90,7 @@ class LabTestResultService(
                 group.groupBy { it.registerOrderId!! }.map { (registerOrderId, group) ->
                     val prescribedService = group.first()
                     ServiceResultHeader().apply {
-                        code = serviceResultHeaderService.getNextCode(
+                        code = serviceResultHeaderService.generateCode(
                             prescribedService.serviceTypeCode!!
                         )
                         this@apply.registerOrderId = registerOrderId
@@ -79,7 +104,7 @@ class LabTestResultService(
         }.flatMap {
             it
         }.let {
-            serviceResultHeaderService.saveAll(it)
+            serviceResultHeaderService.saveAllLab(it)
         }
 
         val serviceIds = prescribedServices.map { it.serviceId!! }

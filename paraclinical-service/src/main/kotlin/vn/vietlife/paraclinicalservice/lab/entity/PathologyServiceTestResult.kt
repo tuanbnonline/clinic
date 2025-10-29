@@ -18,4 +18,4 @@ class PathologyServiceTestResult(
 
     @Column(columnDefinition = "TEXT")
     var histopathologicalDiagnosis: String? = null,
-) : ServiceTestResult()
+) : AbstractServiceTestResult()

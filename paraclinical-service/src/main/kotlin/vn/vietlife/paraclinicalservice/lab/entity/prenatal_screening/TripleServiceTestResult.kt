@@ -3,7 +3,7 @@ package vn.vietlife.paraclinicalservice.lab.entity.prenatal_screening
 import jakarta.persistence.Entity
 import jakarta.persistence.Table
 import org.hibernate.annotations.SQLRestriction
-import vn.vietlife.outpatientservice.business.lis.entity.ServiceTestResult
+import vn.vietlife.paraclinicalservice.lab.entity.AbstractServiceTestResult
 
 @Entity
 //@Immutable
@@ -14,4 +14,4 @@ class TripleServiceTestResult(
     var hCG: String? = null,  // kết quả chất hCG
     var uE3: String? = null,  // kết quả uE3
     var GA: String? = null, // Tuổi thai (theo siêu âm)
-) : ServiceTestResult()
+) : AbstractServiceTestResult()

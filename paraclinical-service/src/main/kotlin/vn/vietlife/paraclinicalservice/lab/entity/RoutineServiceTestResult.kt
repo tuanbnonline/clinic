@@ -23,4 +23,4 @@ class RoutineServiceTestResult(
 
     var abnormalFlag: String? = null,
 
-    ) : ServiceTestResult()
+    ) : AbstractServiceTestResult()

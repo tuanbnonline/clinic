@@ -14,7 +14,9 @@ import vn.vietlife.core.constant.file.ObjectType
 import vn.vietlife.core.constant.outpatient.ServiceResultTestStatus
 import vn.vietlife.core.constant.outpatient.SpecimenTestStatus
 import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
+import vn.vietlife.paraclinicalservice.business.service.LabServiceResultHeaderService
 import vn.vietlife.paraclinicalservice.lab.entity.RoutineServiceTestResult
+import vn.vietlife.paraclinicalservice.lab.event.Lis2ClsTestResultEvent
 import vn.vietlife.paraclinicalservice.lab.event.RoutinePrescribedServiceEvent
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenService
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenTestRepository
@@ -33,7 +35,7 @@ class RoutineServiceTestResultService(
     private val specimenService: SpecimenService,
     private val specimenTestRepository: SpecimenTestRepository,
     private val eventPublisher: ApplicationEventPublisher,
-    val serviceResultHeaderService: ServiceResultHeaderService,
+    val labServiceResultHeaderService: LabServiceResultHeaderService,
     val routineServiceTestResultJDBCTemplate: RoutineServiceTestResultJDBCTemplate,
     val routineServiceTestResultRepository: RoutineServiceTestResultRepository,
     val lisClient: LisClient,
@@ -51,7 +53,7 @@ class RoutineServiceTestResultService(
     fun onLis2ClsTestResultEvent(event: Lis2ClsTestResultEvent) {
         val param = objectMapper.readValue(event.json, LisRoutineResult::class.java)
         //1 barcode co nhieu test, 1 test service lai in rieng nhieu phieu ket qua
-        val serviceResultHeaderIds = serviceResultHeaderService.findAllResultHeaderIdByBarcode(param.barcode)
+        val serviceResultHeaderIds = labServiceResultHeaderService.findAllResultHeaderIdByBarcode(param.barcode)
         val hbuServiceTestResults = routineServiceTestResultRepository.findAllByResultHeaderIdIn(serviceResultHeaderIds)
         val paramMap = param.testResults?.associateBy { it.parameterId }
         hbuServiceTestResults.forEach { entity ->
@@ -93,7 +95,7 @@ class RoutineServiceTestResultService(
     fun saveTestResult(
         resultHeaderId: UUID, param: RoutineTestResultRequest, attachFiles: List<MultipartFile>?
     ) {
-        val serviceResultHeader = serviceResultHeaderService.findById(
+        val serviceResultHeader = labServiceResultHeaderService.findById(
             resultHeaderId
         )
         try {
@@ -137,7 +139,7 @@ class RoutineServiceTestResultService(
     fun findTestResultDetailByResultHeaderId(
         resultHeaderId: UUID
     ): RoutineTestResultDetailResponse {
-        val serviceResultHeader = serviceResultHeaderService.findById(
+        val serviceResultHeader = labServiceResultHeaderService.findById(
             resultHeaderId
         )
         val dto = modelMapper.map(serviceResultHeader, RoutineTestResultDetailResponse::class.java)
@@ -159,7 +161,7 @@ class RoutineServiceTestResultService(
 
     @Transactional
     fun deliveryResult(resultHeaderId: UUID) {
-        val serviceResultHeader = serviceResultHeaderService.findById(
+        val serviceResultHeader = labServiceResultHeaderService.findById(
             resultHeaderId
         )
 
@@ -187,7 +189,7 @@ class RoutineServiceTestResultService(
         resultHeaderId: UUID,
         param: RoutineTestParameterRequest,
     ) {
-        val serviceResultHeader = serviceResultHeaderService.findById(
+        val serviceResultHeader = labServiceResultHeaderService.findById(
             resultHeaderId
         )
         serviceResultHeader.deptService = requestUtils.getDepartmentId()
@@ -209,7 +211,7 @@ class RoutineServiceTestResultService(
             }
         }
         val patient =
-            serviceResultHeaderService.findPatientDTOByRegisterOrderId(serviceResultHeader.registerOrderId!!)
+            labServiceResultHeaderService.findPatientDTOByRegisterOrderId(serviceResultHeader.registerOrderId!!)
 
         val serviceRefRanges = lisClient.getRefRangeServiceParameter(
             RefRangeServiceParameterFeignRequest().apply {
@@ -250,7 +252,7 @@ class RoutineServiceTestResultService(
     }
 
     fun findAllTestServiceParameterByResultHeaderId(resultHeaderId: UUID): List<RoutineTestResultResponse> {
-        val serviceResultHeader = serviceResultHeaderService.findById(
+        val serviceResultHeader = labServiceResultHeaderService.findById(
             resultHeaderId
         )
         val serviceParameterTestResults =
@@ -288,6 +290,6 @@ class RoutineServiceTestResultService(
 
     @Transactional
     fun cancelResult(resultHeaderId: UUID) {
-        serviceResultHeaderService.findById(resultHeaderId).status = ClsServiceResultHeaderStatus.CANCEL
+        labServiceResultHeaderService.findById(resultHeaderId).status = ClsServiceResultHeaderStatus.CANCEL
     }
 }

@@ -11,13 +11,13 @@ import vn.vietlife.core.constant.ServiceGroupCode
 import vn.vietlife.core.constant.file.ObjectType
 import vn.vietlife.core.constant.outpatient.ServiceResultTestStatus
 import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
-import vn.vietlife.outpatientservice.business.cls.ServiceResultHeaderService
-import vn.vietlife.outpatientservice.business.event.RegisterOrderExecutedEvent
-import vn.vietlife.outpatientservice.business.event.RegisterServiceExecutedEvent
-import vn.vietlife.outpatientservice.business.event.TriplePrescribedServiceEvent
-import vn.vietlife.outpatientservice.business.lis.entity.prenatal_screening.RiskTestResult
-import vn.vietlife.outpatientservice.business.lis.entity.prenatal_screening.TripleServiceTestResult
-import vn.vietlife.outpatientservice.business.lis.specimen.SpecimenService
+import vn.vietlife.paraclinicalservice.business.service.LabServiceResultHeaderService
+import vn.vietlife.paraclinicalservice.lab.entity.prenatal_screening.RiskTestResult
+import vn.vietlife.paraclinicalservice.lab.entity.prenatal_screening.TripleServiceTestResult
+import vn.vietlife.paraclinicalservice.lab.event.RegisterOrderExecutedEvent
+import vn.vietlife.paraclinicalservice.lab.event.RegisterServiceExecutedEvent
+import vn.vietlife.paraclinicalservice.lab.event.TriplePrescribedServiceEvent
+import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenService
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.NotFoundException
 import vn.vietlife.utils.exception.OperationException
@@ -30,7 +30,7 @@ import java.util.*
 @Service
 class TripleServiceTestResultService(
     val eventPublisher: ApplicationEventPublisher,
-    val serviceResultHeaderService: ServiceResultHeaderService,
+    val serviceResultHeaderService: LabServiceResultHeaderService,
     val lisSpecimenService: SpecimenService,
     val tripleServiceTestResultRepository: TripleServiceTestResultRepository,
     val riskTestResultRepository: RiskTestResultRepository,

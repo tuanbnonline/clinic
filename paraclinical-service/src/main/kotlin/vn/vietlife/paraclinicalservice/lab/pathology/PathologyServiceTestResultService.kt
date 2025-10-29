@@ -9,14 +9,12 @@ import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.core.constant.file.ObjectType
 import vn.vietlife.core.constant.outpatient.ServiceResultTestStatus
 import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
-import vn.vietlife.outpatientservice.business.cls.ServiceResultHeaderService
-import vn.vietlife.outpatientservice.business.event.PathologyPrescribedServiceEvent
-import vn.vietlife.outpatientservice.business.event.RegisterOrderExecutedEvent
-import vn.vietlife.outpatientservice.business.event.RegisterServiceExecutedEvent
-import vn.vietlife.outpatientservice.business.lis.AbstractServiceTestResultService
-import vn.vietlife.outpatientservice.business.lis.entity.PathologyServiceTestResult
-import vn.vietlife.outpatientservice.business.lis.specimen.SpecimenService
-import vn.vietlife.outpatientservice.business.register.exception.ServiceResultHeaderNotFoundException
+import vn.vietlife.paraclinicalservice.business.service.LabServiceResultHeaderService
+import vn.vietlife.paraclinicalservice.lab.entity.PathologyServiceTestResult
+import vn.vietlife.paraclinicalservice.lab.event.PathologyPrescribedServiceEvent
+import vn.vietlife.paraclinicalservice.lab.event.RegisterOrderExecutedEvent
+import vn.vietlife.paraclinicalservice.lab.event.RegisterServiceExecutedEvent
+import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenService
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.NotFoundException
 import vn.vietlife.utils.exception.OperationException
@@ -29,17 +27,12 @@ import java.util.*
 class PathologyServiceTestResultService(
     val pathologyServiceTestResultRepository: PathologyServiceTestResultRepository,
     val eventPublisher: ApplicationEventPublisher,
-    serviceResultHeaderService: ServiceResultHeaderService,
-    specimenService: SpecimenService,
-    modelMapper: ModelMapper,
-    adminClient: AdminClient,
-    fileClient: FileClient,
-    requestUtils: RequestUtils,
-) : AbstractServiceTestResultService(
-    serviceResultHeaderService,
-    specimenService,
-    modelMapper,
-    adminClient, fileClient, requestUtils
+    val serviceResultHeaderService: LabServiceResultHeaderService,
+    val specimenService: SpecimenService,
+    val modelMapper: ModelMapper,
+    val adminClient: AdminClient,
+    val fileClient: FileClient,
+    val requestUtils: RequestUtils,
 ) {
     @EventListener
     fun onPathologyServicePrescribedEvent(event: PathologyPrescribedServiceEvent) {
@@ -82,7 +75,7 @@ class PathologyServiceTestResultService(
                 serviceResultHeader.id!!,
                 serviceId
             ).orElseThrow {
-                ServiceResultHeaderNotFoundException(
+                NotFoundException(
                     "serviceTestResult.notFound",
                     "serviceTestResult not found"
                 )

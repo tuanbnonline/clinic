@@ -12,10 +12,10 @@ import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.constant.ServiceGroupTypeCode
 import vn.vietlife.core.constant.outpatient.SpecimenStatus
 import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
-import vn.vietlife.outpatientservice.business.cls.ServiceResultHeaderService
-import vn.vietlife.outpatientservice.business.event.Cls2LisEvent
-import vn.vietlife.outpatientservice.business.lis.specimen.SpecimenService
-import vn.vietlife.outpatientservice.business.lis.specimen.SpecimenTestService
+import vn.vietlife.paraclinicalservice.business.service.LabServiceResultHeaderService
+import vn.vietlife.paraclinicalservice.lab.event.Cls2LisEvent
+import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenService
+import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenTestService
 import vn.vietlife.utils.exception.NotFoundException
 import vn.vietlife.utils.exception.ValidationException
 import vn.vietlife.utils.feign.AdminClient
@@ -27,7 +27,7 @@ import java.util.*
 class SpecimenReceptionService(
     val specimenReceptionRepository: SpecimenReceptionRepository,
     val specimenReceptionJDBCClient: SpecimenReceptionJDBCClient,
-    val serviceResultHeaderService: ServiceResultHeaderService,
+    val labServiceResultHeaderService: LabServiceResultHeaderService,
     val specimenService: SpecimenService,
     val specimenTestService: SpecimenTestService,
     val eventPublisher: ApplicationEventPublisher,
@@ -60,7 +60,7 @@ class SpecimenReceptionService(
         specimen.status = SpecimenStatus.COLLECTED
         specimen.collectedAt = LocalDateTime.now()
 
-        val serviceResultHeaders = serviceResultHeaderService.findAllByRegisterOrderId(specimen.registerOrderId!!)
+        val serviceResultHeaders = labServiceResultHeaderService.findAllByRegisterOrderId(specimen.registerOrderId!!)
         serviceResultHeaders.forEach {
             it.status = ClsServiceResultHeaderStatus.RECEIVED
         }

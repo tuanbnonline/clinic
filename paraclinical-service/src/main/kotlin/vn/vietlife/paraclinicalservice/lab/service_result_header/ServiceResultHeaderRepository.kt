@@ -12,29 +12,9 @@ import vn.vietlife.paraclinicalservice.lab.routine.ResultHeaderPatientProjection
 import java.util.*
 
 
-@Component
-class ServiceResultHeaderJdbcTemplate(val namedParameterJdbcTemplate: NamedParameterJdbcTemplate) {
-
-    val SQLfindAllResultHeaderIdByBarcode: String = """
-            SELECT hsrh.id
-        FROM hms.service_result_header hsrh
-        LEFT JOIN hms.specimen hs ON hs.register_order_id=hsrh.register_order_id AND hs.is_deleted = FALSE AND hs.is_active = TRUE
-        WHERE hs.barcode @> to_jsonb(ARRAY[:barcode])
-    """
-
-    fun findAllResultHeaderIdByBarcode(barcode: String): List<UUID> {
-        return namedParameterJdbcTemplate.query(
-            SQLfindAllResultHeaderIdByBarcode,
-            MapSqlParameterSource()
-                .addValue("barcode", barcode),
-            SingleColumnRowMapper(UUID::class.java)
-        )
-    }
-}
 
 @Repository
 interface ServiceResultHeaderRepository : JpaRepository<ServiceResultHeader, UUID> {
-
 
     @Query(
         """

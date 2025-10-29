@@ -2,7 +2,7 @@ package vn.vietlife.paraclinicalservice.lab.prenatal_screening
 
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.stereotype.Repository
-import vn.vietlife.outpatientservice.business.lis.entity.prenatal_screening.DoubleServiceTestResult
+import vn.vietlife.paraclinicalservice.lab.entity.prenatal_screening.DoubleServiceTestResult
 import java.util.*
 
 @Repository

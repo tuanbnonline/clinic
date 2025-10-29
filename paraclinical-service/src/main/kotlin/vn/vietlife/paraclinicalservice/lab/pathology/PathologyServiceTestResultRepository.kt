@@ -2,7 +2,7 @@ package vn.vietlife.paraclinicalservice.lab.pathology
 
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.stereotype.Repository
-import vn.vietlife.outpatientservice.business.lis.entity.PathologyServiceTestResult
+import vn.vietlife.paraclinicalservice.lab.entity.PathologyServiceTestResult
 import java.util.*
 
 @Repository

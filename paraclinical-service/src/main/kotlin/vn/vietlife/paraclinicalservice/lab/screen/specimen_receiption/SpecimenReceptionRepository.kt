@@ -6,7 +6,7 @@ import org.springframework.data.jpa.repository.Query
 import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.stereotype.Component
 import org.springframework.stereotype.Repository
-import vn.vietlife.outpatientservice.business.lis.specimen.SpecimenRepository
+import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenRepository
 import java.util.*
 
 @Repository

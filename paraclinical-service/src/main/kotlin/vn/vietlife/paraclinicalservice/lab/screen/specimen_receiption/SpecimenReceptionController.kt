@@ -8,16 +8,16 @@ import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
-import vn.vietlife.outpatientservice.business.lis.LAB_RESOURCE
-import vn.vietlife.outpatientservice.business.lis.screen.LisTestResultService
-import vn.vietlife.outpatientservice.constant.ENDPOINT_PREFIX
+import vn.vietlife.paraclinicalservice.constant.ENDPOINT_PREFIX
+import vn.vietlife.paraclinicalservice.lab.LAB_RESOURCE
+import vn.vietlife.paraclinicalservice.lab.screen.LabTestResultService
 import vn.vietlife.utils.payload.BaseResponse
 import java.util.*
 
 @RestController
 @RequestMapping("${ENDPOINT_PREFIX}${LAB_RESOURCE}/specimen-reception")
 class SpecimenReceptionController(
-    private val lisTestResultService: LisTestResultService,
+    private val labTestResultService: LabTestResultService,
     private val specimenReceptionService: SpecimenReceptionService
 ) {
     //Chi tiet tiep nhan mau

@@ -3,7 +3,7 @@ package vn.vietlife.paraclinicalservice.lab.entity.microbiology
 import jakarta.persistence.Entity
 import jakarta.persistence.Table
 import org.hibernate.annotations.SQLRestriction
-import vn.vietlife.outpatientservice.business.lis.entity.ServiceTestResult
+import vn.vietlife.paraclinicalservice.lab.entity.AbstractServiceTestResult
 import java.util.*
 
 
@@ -16,4 +16,4 @@ class AntibiogramServiceTestResult(
 
     var methodId: UUID? = null,
 
-    ) : ServiceTestResult()
+    ) : AbstractServiceTestResult()

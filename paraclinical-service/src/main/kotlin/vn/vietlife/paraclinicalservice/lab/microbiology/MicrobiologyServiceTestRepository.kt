@@ -5,12 +5,12 @@ import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
 import org.springframework.data.repository.NoRepositoryBean
 import org.springframework.stereotype.Repository
-import vn.vietlife.outpatientservice.business.lis.entity.ServiceTestResult
-import vn.vietlife.outpatientservice.business.lis.entity.microbiology.*
+import vn.vietlife.paraclinicalservice.lab.entity.AbstractServiceTestResult
+import vn.vietlife.paraclinicalservice.lab.entity.microbiology.*
 import java.util.*
 
 @NoRepositoryBean
-interface MicrobiologyServiceTestResultRepository<T : ServiceTestResult> : JpaRepository<T, UUID> {
+interface MicrobiologyServiceTestResultRepository<T : AbstractServiceTestResult> : JpaRepository<T, UUID> {
     fun findAllByResultHeaderId(resultHeaderId: UUID): List<T>
     fun findByResultHeaderIdAndServiceId(
         resultHeaderId: UUID,
