@@ -1,10 +1,11 @@
-package vn.vietlife.sercurity
+package vn.vietlife.sercurity.service
 
 import org.springframework.stereotype.Component
-import vn.vietlife.sercurity.dto.VerifyActionParam
+import vn.vietlife.sercurity.SecurityJDBCClient
+import vn.vietlife.sercurity.VerifyActionParam
 
 @Component
-class DatabaseSecurityService(val securityJDBCTemplate: SecurityJDBCTemplate) : DataSourceSecurityService {
+class DatabaseSecurityService(val securityJDBCClient: SecurityJDBCClient) : DataSourceSecurityService {
     //Check theo Role
 //    fun verifyByRoleAction(param: VerifyActionParam) {
 //        //Lay Cac Role cua User
@@ -32,14 +33,14 @@ class DatabaseSecurityService(val securityJDBCTemplate: SecurityJDBCTemplate) : 
     //Check theo Merge Action
     override fun verifyByMergeUserMenuAction(param: VerifyActionParam): Boolean {
         //Merge cac ACTION duoc cap phep voi Role cua USER tren MENU
-        val userRoleMenuActions = securityJDBCTemplate.mergeAllActionByMenuIdAndUserId(param.menuId, param.userId)
+        val userRoleMenuActions = securityJDBCClient.mergeAllActionByMenuIdAndUserId(param.menuId, param.userId)
 
         if (userRoleMenuActions.isEmpty())
             return false
 
         val dynamicActions = userRoleMenuActions.map { it.actionId }.toSet()
 
-        val allActions = securityJDBCTemplate.findAllActions().associateBy { it.code }
+        val allActions = securityJDBCClient.findAllActions().associateBy { it.code }
 
         val actions = param.staticActions.mapNotNull { allActions[it]?.id } - dynamicActions
 

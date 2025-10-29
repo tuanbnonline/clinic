@@ -6,14 +6,12 @@ import com.github.benmanes.caffeine.cache.Cache
 import org.redisson.api.RTopic
 import org.redisson.api.RedissonClient
 import org.redisson.api.redisnode.RedisNodes
-import org.redisson.redisnode.RedisNode
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.InitializingBean
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.event.EventListener
 import org.springframework.stereotype.Component
-import vn.vietlife.sercurity.dto.UserMenu
-import vn.vietlife.sercurity.dto.VerifyActionParam
+import vn.vietlife.sercurity.service.DataSourceSecurityService
 import java.time.Duration
 import java.util.*
 
@@ -23,7 +21,7 @@ class CacheAsideSecurityService(
     val caffeineCache: Cache<String, Set<String>>,//L1
     val redissonClient: RedissonClient,//L2 Redis
     val cacheDistributedLockManager: CacheDistributedLockManager,
-    val securityJDBCTemplate: SecurityJDBCTemplate,//DB
+    val securityJDBCClient: SecurityJDBCClient,//DB
     val objectMapper: ObjectMapper,
 
     @param:Value("\${security.cacheL2.ttl}") val l2Ttl: Long,
@@ -126,9 +124,9 @@ class CacheAsideSecurityService(
                 getCacheL1(param)?.let { return@withLock it }
                 getCacheL2(param)?.let { return@withLock it }
 
-                val actions = securityJDBCTemplate.findAllActions().associateBy { it.id }
+                val actions = securityJDBCClient.findAllActions().associateBy { it.id }
 
-            val dynamicActions = securityJDBCTemplate.mergeAllActionByMenuIdAndUserId(
+            val dynamicActions = securityJDBCClient.mergeAllActionByMenuIdAndUserId(
                 param.menuId, param.userId
             ).mapNotNull {
                     actions[it.actionId!!]?.code

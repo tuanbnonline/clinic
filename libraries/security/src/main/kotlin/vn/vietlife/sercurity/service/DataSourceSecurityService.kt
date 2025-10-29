@@ -1,6 +1,6 @@
-package vn.vietlife.sercurity
+package vn.vietlife.sercurity.service
 
-import vn.vietlife.sercurity.dto.VerifyActionParam
+import vn.vietlife.sercurity.VerifyActionParam
 
 interface DataSourceSecurityService {
     fun verifyByMergeUserMenuAction(param: VerifyActionParam): Boolean
