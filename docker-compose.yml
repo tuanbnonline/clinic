@@ -268,6 +268,42 @@ services:
       - microservice-net
     restart: always
 
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.9.4
+    container_name: zookeeper
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+      ZOOKEEPER_SYNC_LIMIT: 2
+    ports:
+        - "2811:2181"
+
+  kafka:
+    image: confluentinc/cp-kafka:7.9.4
+    container_name: kafka
+    depends_on:
+      - zookeeper
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2811
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL: PLAINTEXT
+      KAFKA_LISTENER_NAME_INTERNAL: INTERNAL
+      KAFKA_LISTENER_PORT_INTERNAL: 9093
+      KAFKA_LISTENER_SECURITY_PROTOCOL_INTERNAL: PLAINTEXT
+      KAFKA_LISTENER_INTER_BROKER_SECURITY_PROTOCOL: PLAINTEXT
+      KAFKA_LISTENER_NAME_EXTERNAL: EXTERNAL
+      KAFKA_LISTENER_PORT_EXTERNAL: 9094
+      KAFKA_LISTENER_SECURITY_PROTOCOL_EXTERNAL: PLAINTEXT
+      KAFKA_LISTENER_INTER_BROKER_SECURITY_PROTOCOL_EXTERNAL: PLAINTEXT
+    ports:
+      - "9299:9092"
+      - "9399:9093"
+      - "9499:9094"
+    volumes:
+      - /tmp/broker-metadata-logs
+
 networks:
   microservice-net:
     driver: bridge
@@ -275,3 +311,4 @@ networks:
 volumes:
   vlg-minio:
   vlg-redis:
+  kafka-data:
