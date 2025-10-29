@@ -25,4 +25,7 @@ interface ServiceComboProjection {
     fun getPriceSell(): Double?
     fun getServicePriceType(): UUID?
     fun getServicePriceTypeName(): String?
+    fun getComboId(): String?
+    fun getComboCode(): String?
+    fun getCustomerName(): String?
 }
