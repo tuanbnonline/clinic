@@ -10,6 +10,8 @@ interface AppointmentDetailProjection {
     var serviceId: UUID?
     var serviceName: String?
     var serviceTypeName: String?
+    var serviceTypeCode: String?
+    var serviceTypeId: UUID?
     var empService: UUID?
 
 }
