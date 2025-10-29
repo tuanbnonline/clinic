@@ -10,6 +10,7 @@ data class VoucherRequest(
     //Số ngày hiệu lực (tính theo ngày))
     var valid: Long? = null,
     var discountPercent: Double? = null,
+    var discountAmount: Double? = null,
     var services: List<VoucherServiceRequest> = emptyList(),
 )
 

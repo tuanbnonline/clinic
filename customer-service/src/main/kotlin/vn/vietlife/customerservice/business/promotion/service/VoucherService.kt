@@ -58,6 +58,7 @@ class VoucherService(
             code = request.code
             name = request.name
             discountPercent = request.discountPercent
+            discountAmount = request.discountAmount
             type = request.type
             valid = request.valid
 

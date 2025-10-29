@@ -17,15 +17,13 @@ class InvoiceSeriesController(
     @PostMapping("create-or-update")
     fun createOrUpdate(
         @RequestBody request: InvoiceSeriesRequest,
-    ): BaseResponse {
-        return BaseResponse(InvoiceSeriesService.createOrUpdate(request))
-    }
+    ) = BaseResponse(InvoiceSeriesService.createOrUpdate(request))
+
 
     @GetMapping("search")
     fun search(
         searchModel: InvoiceSeriesSearchModel,
-        pageable: Pageable = Pageable.ofSize(10)
-    ): BaseResponse {
-        return BaseResponse(InvoiceSeriesService.search(searchModel, pageable))
-    }
+        pageable: Pageable = Pageable.ofSize(10),
+    ) = BaseResponse(InvoiceSeriesService.search(searchModel, pageable))
+
 }
