@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RequestPart
 import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.paraclinicalservice.constant.ENDPOINT_PREFIX
-import vn.vietlife.paraclinicalservice.lab.LAB_RESOURCE
+import vn.vietlife.paraclinicalservice.constant.LAB_RESOURCE
 import vn.vietlife.utils.payload.BaseResponse
 import java.util.*
 

@@ -1,7 +1,10 @@
-package vn.vietlife.business.lis
+package vn.vietlife.business.his_lis
 
-import jakarta.persistence.EntityManager
 import org.springframework.stereotype.Service
+import vn.vietlife.business.lis.order.LisOrderDetailRepository
+import vn.vietlife.business.lis.order.LisOrderRepository
+import vn.vietlife.business.lis.specimen.SpecimenRepository
+import vn.vietlife.business.lis.specimen.SpecimenTestRepository
 import vn.vietlife.business.lis.test_result.dto.HisModel
 
 @Service

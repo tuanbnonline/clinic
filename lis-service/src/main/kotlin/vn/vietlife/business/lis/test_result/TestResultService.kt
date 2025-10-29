@@ -8,8 +8,8 @@ import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.business.event.LisTestResult2HisEvent
 import vn.vietlife.business.event.TestResult2HisDTO
 import vn.vietlife.business.lis.HisRepository
-import vn.vietlife.business.lis.SpecimenRepository
-import vn.vietlife.business.lis.SpecimenTestRepository
+import vn.vietlife.business.lis.specimen.SpecimenRepository
+import vn.vietlife.business.lis.specimen.SpecimenTestRepository
 import vn.vietlife.business.lis.TestResultRepository
 import vn.vietlife.business.lis.entity.TestResult
 import vn.vietlife.business.lis.test_result.au400.AU400

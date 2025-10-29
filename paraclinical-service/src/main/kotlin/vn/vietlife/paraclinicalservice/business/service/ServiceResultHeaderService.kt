@@ -3,6 +3,7 @@ package vn.vietlife.paraclinicalservice.business.service
 import jakarta.persistence.Table
 import org.modelmapper.ModelMapper
 import org.springframework.context.ApplicationEventPublisher
+import org.springframework.context.annotation.Primary
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.constant.ServiceType
@@ -23,6 +24,7 @@ import java.time.format.DateTimeFormatter
 import java.util.*
 import kotlin.text.get
 
+@Primary
 @Service
 @Transactional
 class ServiceResultHeaderService(

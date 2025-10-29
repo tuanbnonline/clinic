@@ -14,13 +14,13 @@ import org.springframework.web.bind.annotation.RequestPart
 import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.paraclinicalservice.constant.ENDPOINT_PREFIX
-import vn.vietlife.paraclinicalservice.lab.LAB_RESOURCE
+import vn.vietlife.paraclinicalservice.constant.LAB_RESOURCE
 import vn.vietlife.utils.payload.BaseResponse
 import java.util.*
 
 //@Permission(Action.VIEW, Action.EDIT)
 @RestController
-@RequestMapping("${ENDPOINT_PREFIX}${LAB_RESOURCE}/hbu")
+@RequestMapping("${ENDPOINT_PREFIX}${LAB_RESOURCE}/routine")
 // Routine (Xet nghiem thuong quy)->  SINH HOA, HUYET HOC, NUOC TIEU, MIEN DICH
 class RoutineServiceTestResultController(
     private val routineServiceTestResultService: RoutineServiceTestResultService, private val objectMapper: ObjectMapper

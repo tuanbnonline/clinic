@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.paraclinicalservice.constant.ENDPOINT_PREFIX
-import vn.vietlife.paraclinicalservice.lab.LAB_RESOURCE
+import vn.vietlife.paraclinicalservice.constant.LAB_RESOURCE
 import vn.vietlife.paraclinicalservice.lab.screen.LabTestResultService
 import vn.vietlife.utils.payload.BaseResponse
 import java.util.*

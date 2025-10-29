@@ -8,6 +8,9 @@ import vn.vietlife.utils.payload.FeignResponse
 
 @FeignClient(name = "paraclinical-service")
 interface ParaclinicalClient {
-    @PostMapping("/api/v1/prescribed-service/on-payment-completed")
+    @PostMapping("/api/v1/service-result-header/prescribed-service/on-payment-completed")
     fun sendPrescribedServicePaymentCompleted(@RequestBody prescribedServiceIds: List<ParaclinicalPrescribedService>): FeignResponse<Unit>
+
+    @PostMapping("/api/v1/lab-lis/routine/test-result")
+    fun sendLisTestResult2His(@RequestBody json: String): FeignResponse<Unit>
 }

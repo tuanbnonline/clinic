@@ -82,7 +82,7 @@ class LabJdbcClient(val jdbcClient: JdbcClient) {
          hcstr.abnormal_flag AS abnormalFlag,
 		 hcstr.status AS status,
          hcp.lab_analyzer_id AS labAnalyzerId
-        FROM hms.service_test_result hcstr
+        FROM hms.routine_service_test_result hcstr
 		
         LEFT JOIN system.sys_service ss ON ss.id=hcstr.service_id AND ss.is_deleted = FALSE AND ss.is_active = TRUE 
 		LEFT JOIN system.sys_service_group ssg ON ssg.id=ss.service_group_id AND ssg.is_deleted = FALSE AND ssg.is_active = TRUE

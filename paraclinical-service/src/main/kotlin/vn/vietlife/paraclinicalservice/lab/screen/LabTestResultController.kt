@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.InitBinder
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.paraclinicalservice.constant.ENDPOINT_PREFIX
-import vn.vietlife.paraclinicalservice.lab.LAB_RESOURCE
+import vn.vietlife.paraclinicalservice.constant.LAB_RESOURCE
 import vn.vietlife.paraclinicalservice.lab.screen.dto.CompleteServiceSearch
 import vn.vietlife.paraclinicalservice.lab.screen.dto.OtherTestResultSearch
 import vn.vietlife.paraclinicalservice.lab.screen.dto.TestResultHistorySearch

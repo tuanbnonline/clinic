@@ -1,4 +1,4 @@
-package vn.vietlife.business.lis
+package vn.vietlife.business.his_lis
 
 import com.fasterxml.jackson.databind.ObjectMapper
 import org.springframework.web.bind.annotation.PostMapping

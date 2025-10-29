@@ -7,7 +7,7 @@ import java.util.*
 
 @Entity
 //@Immutable
-@Table(name = "service_test_result")
+@Table(name = "routine_service_test_result")
 @SQLRestriction("is_deleted = FALSE AND is_active = TRUE")
 class RoutineServiceTestResult(
 

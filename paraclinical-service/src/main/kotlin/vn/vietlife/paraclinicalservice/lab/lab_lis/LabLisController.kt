@@ -15,9 +15,9 @@ class LabLisController(
     private val eventPublisher: ApplicationEventPublisher
 ) {
 
-    @PostMapping("/hbu/test-result")
+    @PostMapping("/routine/test-result")
     fun lisHbuTestResult2Cls(@RequestBody json: String): Any {
         eventPublisher.publishEvent(Lis2LabTestResultEvent(json))
-        return BaseResponse<Any>()
+        return BaseResponse<Unit>()
     }
 }
