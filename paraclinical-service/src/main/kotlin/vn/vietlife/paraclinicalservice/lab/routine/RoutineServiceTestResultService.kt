@@ -16,7 +16,7 @@ import vn.vietlife.core.constant.outpatient.SpecimenTestStatus
 import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 import vn.vietlife.paraclinicalservice.business.service.LabServiceResultHeaderService
 import vn.vietlife.paraclinicalservice.lab.entity.RoutineServiceTestResult
-import vn.vietlife.paraclinicalservice.lab.event.Lis2ClsTestResultEvent
+import vn.vietlife.paraclinicalservice.lab.event.Lis2LabTestResultEvent
 import vn.vietlife.paraclinicalservice.lab.event.RoutinePrescribedServiceEvent
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenService
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenTestRepository
@@ -50,7 +50,7 @@ class RoutineServiceTestResultService(
 
     //Tu Lis-service TRA DU LIEU ve
     @EventListener
-    fun onLis2ClsTestResultEvent(event: Lis2ClsTestResultEvent) {
+    fun onLis2ClsTestResultEvent(event: Lis2LabTestResultEvent) {
         val param = objectMapper.readValue(event.json, LisRoutineResult::class.java)
         //1 barcode co nhieu test, 1 test service lai in rieng nhieu phieu ket qua
         val serviceResultHeaderIds = labServiceResultHeaderService.findAllResultHeaderIdByBarcode(param.barcode)

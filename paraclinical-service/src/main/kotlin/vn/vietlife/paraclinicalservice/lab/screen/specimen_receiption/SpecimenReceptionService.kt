@@ -13,7 +13,7 @@ import vn.vietlife.core.constant.ServiceGroupTypeCode
 import vn.vietlife.core.constant.outpatient.SpecimenStatus
 import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 import vn.vietlife.paraclinicalservice.business.service.LabServiceResultHeaderService
-import vn.vietlife.paraclinicalservice.lab.event.Cls2LisEvent
+import vn.vietlife.paraclinicalservice.lab.event.Lab2LisEvent
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenService
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenTestService
 import vn.vietlife.utils.exception.NotFoundException
@@ -64,7 +64,7 @@ class SpecimenReceptionService(
         serviceResultHeaders.forEach {
             it.status = ClsServiceResultHeaderStatus.RECEIVED
         }
-        eventPublisher.publishEvent(Cls2LisEvent(sid))
+        eventPublisher.publishEvent(Lab2LisEvent(sid))
     }
 
     fun findAllBarcodeBySid(sid: String, pageable: Pageable): Page<String> {

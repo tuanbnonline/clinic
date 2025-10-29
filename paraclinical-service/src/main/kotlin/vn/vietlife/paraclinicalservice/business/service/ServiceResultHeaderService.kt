@@ -1,6 +1,8 @@
 package vn.vietlife.paraclinicalservice.business.service
 
 import jakarta.persistence.Table
+import org.modelmapper.ModelMapper
+import org.springframework.context.ApplicationEventPublisher
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.constant.ServiceType
@@ -9,13 +11,17 @@ import vn.vietlife.paraclinicalservice.business.entity.ServiceResultHeader
 import vn.vietlife.paraclinicalservice.business.exception.ServiceResultHeaderNotFoundException
 import vn.vietlife.paraclinicalservice.business.repository.LabServiceResultHeaderJdbcTemplate
 import vn.vietlife.paraclinicalservice.business.repository.ServiceResultHeaderRepository
+import vn.vietlife.paraclinicalservice.lab.event.LabPrescribedService
+import vn.vietlife.paraclinicalservice.lab.event.LabPrescribedServiceEvent
 import vn.vietlife.paraclinicalservice.lab.routine.ResultHeaderPatientProjection
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.NotFoundException
+import vn.vietlife.utils.feign.dto.request.paraclinical.ParaclinicalPrescribedService
 import vn.vietlife.utils.jpa.JpaUtils
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.*
+import kotlin.text.get
 
 @Service
 @Transactional
@@ -76,7 +82,9 @@ class ServiceResultHeaderService(
 class LabServiceResultHeaderService(
     private val jpaUtils: JpaUtils,
     private val serviceResultHeaderJdbcTemplate: LabServiceResultHeaderJdbcTemplate,
-    private val serviceResultHeaderRepository: ServiceResultHeaderRepository
+    private val serviceResultHeaderRepository: ServiceResultHeaderRepository,
+    private val eventPublisher: ApplicationEventPublisher,
+    private val modelMapper: ModelMapper
 ) : ServiceResultHeaderService(
     serviceResultHeaderRepository,
     jpaUtils
@@ -153,5 +161,18 @@ class LabServiceResultHeaderService(
 
     fun findAllResultHeaderIdByBarcode(barcode: String): List<UUID> {
         return serviceResultHeaderJdbcTemplate.findAllResultHeaderIdByBarcode(barcode);
+    }
+
+    fun onPrescribedServicePaymentCompleted(prescribedServices: List<ParaclinicalPrescribedService>) {
+        //CLS -> XN
+        prescribedServices.filter {
+            it.serviceTypeCode == ServiceType.XN.code
+        }.map {
+            modelMapper.map(it, LabPrescribedService::class.java)
+        }.takeIf {
+            it.isNotEmpty()
+        }?.let {
+            eventPublisher.publishEvent(LabPrescribedServiceEvent(it))
+        }
     }
 }
