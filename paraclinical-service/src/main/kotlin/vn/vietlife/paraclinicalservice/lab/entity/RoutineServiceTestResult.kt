@@ -9,7 +9,7 @@ import java.util.*
 //@Immutable
 @Table(name = "service_test_result")
 @SQLRestriction("is_deleted = FALSE AND is_active = TRUE")
-class HBUServiceTestResult(
+class RoutineServiceTestResult(
 
     var parameterId: UUID? = null,
 

@@ -1,4 +1,4 @@
-package vn.vietlife.outpatientservice.business.cls
+package vn.vietlife.paraclinicalservice.lab.service_result_header
 
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.RequestMapping
@@ -7,14 +7,14 @@ import vn.vietlife.utils.payload.BaseResponse
 
 @RestController
 @RequestMapping("/api/v1/cls-service-result-header")
-class ClsServiceResultHeaderController(val serviceResultHeaderService: ServiceResultHeaderService) {
+class ServiceResultHeaderController(val serviceResultHeaderService: ServiceResultHeaderService) {
 
     @GetMapping("/status")
     fun findServiceResultHeaderStatus() =
         BaseResponse(serviceResultHeaderService.findServiceResultHeaderStatus())
     @GetMapping("/hbu/status")
     fun findHBUServiceResultHeaderStatus() =
-        BaseResponse(serviceResultHeaderService.findHBUServiceResultHeaderStatus())
+        BaseResponse(serviceResultHeaderService.findRoutineServiceResultHeaderStatus())
 
     @GetMapping("/other/status")
     fun findOtherServiceResultHeaderStatus() =

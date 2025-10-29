@@ -3,7 +3,7 @@ package vn.vietlife.outpatientservice.business.cls
 import org.springframework.stereotype.Service
 import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 import vn.vietlife.outpatientservice.business.cls.entity.ServiceResultHeader
-import vn.vietlife.outpatientservice.business.lis.hematology_biochemistry_urinalysis.ResultHeaderPatientDTO
+import vn.vietlife.outpatientservice.business.lis.hematology_biochemistry_urinalysis.ResultHeaderPatientProjection
 import vn.vietlife.outpatientservice.business.register.service.SeqGenerateTableService
 import vn.vietlife.utils.exception.NotFoundException
 import java.time.LocalDate
@@ -67,13 +67,13 @@ class ServiceResultHeaderService(
         return ClsServiceResultHeaderStatus.entries.associate { it.name to it.value }
     }
 
-    fun findPatientDTOByRegisterOrderId(registerOrderId: UUID): ResultHeaderPatientDTO {
+    fun findPatientDTOByRegisterOrderId(registerOrderId: UUID): ResultHeaderPatientProjection {
         return serviceResultHeaderRepository.findPatientDTOByRegisterOrderId(registerOrderId).orElseThrow {
             throw NotFoundException("registerOrder.notFound", "registerOrder.notFound")
         }
     }
 
-    fun findHBUServiceResultHeaderStatus(): Map<String, String> {
+    fun findRoutineServiceResultHeaderStatus(): Map<String, String> {
         return listOf(
             ClsServiceResultHeaderStatus.RECEIVED,
             ClsServiceResultHeaderStatus.PROCESSING,

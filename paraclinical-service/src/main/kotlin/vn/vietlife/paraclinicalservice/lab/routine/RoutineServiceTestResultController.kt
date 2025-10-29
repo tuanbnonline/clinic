@@ -1,4 +1,4 @@
-package vn.vietlife.paraclinicalservice.lab.hematology_biochemistry_urinalysis
+package vn.vietlife.paraclinicalservice.lab.routine
 
 import com.fasterxml.jackson.databind.ObjectMapper
 import org.springframework.beans.propertyeditors.StringTrimmerEditor
@@ -21,9 +21,9 @@ import java.util.*
 //@Permission(Action.VIEW, Action.EDIT)
 @RestController
 @RequestMapping("${ENDPOINT_PREFIX}${LAB_RESOURCE}/hbu")
-// SINH HOA, HUYET HOC, NUOC TIEU, MIEN DICH
-class HBUServiceTestResultController(
-    private val hbuServiceTestResultService: HBUServiceTestResultService, private val objectMapper: ObjectMapper
+// Routine (Xet nghiem thuong quy)->  SINH HOA, HUYET HOC, NUOC TIEU, MIEN DICH
+class RoutineServiceTestResultController(
+    private val routineServiceTestResultService: RoutineServiceTestResultService, private val objectMapper: ObjectMapper
 ) {
     @InitBinder
     fun initBinder(binder: WebDataBinder) {
@@ -32,13 +32,13 @@ class HBUServiceTestResultController(
 
     @GetMapping("/search")
     fun searchTestResult(
-        searchModel: HBUTestResultSearch, pageable: Pageable
-    ) = BaseResponse(hbuServiceTestResultService.searchTestResult(searchModel, pageable))
+        searchModel: RoutineTestResultSearch, pageable: Pageable
+    ) = BaseResponse(routineServiceTestResultService.searchTestResult(searchModel, pageable))
 
     @GetMapping("/{resultHeaderId}/detail")
     fun findDetailTestResultByRegisterOrderNumber(
         @PathVariable resultHeaderId: UUID,
-    ) = BaseResponse(hbuServiceTestResultService.findTestResultDetailByResultHeaderId(resultHeaderId))
+    ) = BaseResponse(routineServiceTestResultService.findTestResultDetailByResultHeaderId(resultHeaderId))
 
     //    const formData = new FormData();
 //    if (attachFile) {
@@ -55,9 +55,9 @@ class HBUServiceTestResultController(
     fun saveTestResult(
         @PathVariable resultHeaderId: UUID,
         @RequestPart(required = false) attachFile: List<MultipartFile>?,
-        @RequestPart(required = true) metadata: HBUTestResultRequest
+        @RequestPart(required = true) metadata: RoutineTestResultRequest
     ): Any {
-        return BaseResponse(hbuServiceTestResultService.saveTestResult(resultHeaderId, metadata, attachFile))
+        return BaseResponse(routineServiceTestResultService.saveTestResult(resultHeaderId, metadata, attachFile))
     }
 
 
@@ -66,10 +66,10 @@ class HBUServiceTestResultController(
     fun deliveryResult(
         @PathVariable resultHeaderId: UUID,
         @RequestPart(required = false) attachFile: List<MultipartFile>?,
-        @RequestPart(required = true) metadata: HBUTestResultRequest
+        @RequestPart(required = true) metadata: RoutineTestResultRequest
     ): Any {
-        hbuServiceTestResultService.saveTestResult(resultHeaderId, metadata, attachFile)
-        return BaseResponse(hbuServiceTestResultService.deliveryResult(resultHeaderId))
+        routineServiceTestResultService.saveTestResult(resultHeaderId, metadata, attachFile)
+        return BaseResponse(routineServiceTestResultService.deliveryResult(resultHeaderId))
     }
 
     //Huy ket qua
@@ -77,7 +77,7 @@ class HBUServiceTestResultController(
     fun cancelResult(
         @PathVariable resultHeaderId: UUID
     ): Any {
-        return BaseResponse(hbuServiceTestResultService.cancelResult(resultHeaderId))
+        return BaseResponse(routineServiceTestResultService.cancelResult(resultHeaderId))
     }
 
     @GetMapping("/{resultHeaderId}/detail/test-service-parameter")
@@ -85,7 +85,7 @@ class HBUServiceTestResultController(
         @PathVariable resultHeaderId: UUID,
     ): Any {
         return BaseResponse(
-            hbuServiceTestResultService.findAllTestServiceParameterByResultHeaderId(
+            routineServiceTestResultService.findAllTestServiceParameterByResultHeaderId(
                 resultHeaderId
             )
         )
@@ -94,9 +94,9 @@ class HBUServiceTestResultController(
     //Confirm  & unConfirm & Cancel chi tieu xet ngiem
     @PutMapping("/{resultHeaderId}/detail/test-service-parameter")
     fun updateTestParameter(
-        @PathVariable resultHeaderId: UUID, @RequestBody param: HBUTestParameterRequest
+        @PathVariable resultHeaderId: UUID, @RequestBody param: RoutineTestParameterRequest
     ): Any {
-        return BaseResponse(hbuServiceTestResultService.updateTestStatusServiceParameter(resultHeaderId, param))
+        return BaseResponse(routineServiceTestResultService.updateTestStatusServiceParameter(resultHeaderId, param))
     }
 
 }

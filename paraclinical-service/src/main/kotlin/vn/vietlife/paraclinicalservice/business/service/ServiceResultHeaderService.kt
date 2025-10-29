@@ -1,5 +1,6 @@
 package vn.vietlife.paraclinicalservice.business.service
 
+import jakarta.persistence.Table
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.constant.ServiceType
@@ -7,6 +8,7 @@ import vn.vietlife.paraclinicalservice.business.entity.ServiceResultHeader
 import vn.vietlife.paraclinicalservice.business.exception.ServiceResultHeaderNotFoundException
 import vn.vietlife.paraclinicalservice.business.repository.ServiceResultHeaderRepository
 import vn.vietlife.utils.RequestUtils
+import vn.vietlife.utils.exception.NotFoundException
 import vn.vietlife.utils.jpa.JpaUtils
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -52,17 +54,48 @@ class ServiceResultHeaderService(
     }
 
 
-     fun generateCode(serviceTypeCode: String): String {
+    fun generateCode(serviceTypeCode: String): String {
+        val tableName = ServiceResultHeader::class.java.getAnnotation(Table::class.java)?.name
         val now = LocalDate.now()
         val dateCode = now.format(DateTimeFormatter.ofPattern("yyMMdd"))
         val seq: String =
-            "${jpaUtils.getCurrentSeqByTableName("service_result_header_${serviceTypeCode.lowercase()}")}".padStart(
+            "${jpaUtils.getCurrentSeqByTableName("${tableName}_${serviceTypeCode.lowercase()}")}".padStart(
                 5,
                 '0'
             )
         return "${serviceTypeCode}.${dateCode}${seq}".also {
-            jpaUtils.increaseSeqByTableName("service_result_header_${serviceTypeCode.lowercase()}")
+            jpaUtils.increaseSeqByTableName("${tableName}_${serviceTypeCode.lowercase()}")
         }
+    }
+
+        fun findFirstByRegisterOrderNumber(registerOrderNumber: String): ServiceResultHeader {
+        return serviceResultHeaderRepository.findFirstByRegisterOrderNumber(registerOrderNumber).orElseThrow {
+            NotFoundException("ClsServiceResultHeader.notFound", "ClsServiceResultHeader.notFound")
+        }
+    }
+
+    fun findAllByRegisterOrderId(registerOrderId: UUID): List<ServiceResultHeader> {
+        return serviceResultHeaderRepository.findAllByRegisterOrderId(registerOrderId)
+    }
+
+    fun findFirstByRegisterOrderId(registerOrderId: UUID): ServiceResultHeader {
+        return serviceResultHeaderRepository.findFirstByRegisterOrderId(registerOrderId).orElseThrow {
+            NotFoundException("ClsServiceResultHeader.notFound", "ClsServiceResultHeader.notFound")
+        }
+    }
+
+
+
+    fun save(serviceResultHeader: ServiceResultHeader): ServiceResultHeader {
+//        serviceResultHeader.code = getNextCode()
+        return serviceResultHeaderRepository.save(serviceResultHeader)
+    }
+
+    fun saveAll(entities: List<ServiceResultHeader>): List<ServiceResultHeader> {
+//        entities.forEach {
+//            it.code = getNextCode()
+//        }
+        return serviceResultHeaderRepository.saveAll(entities)
     }
 
 }

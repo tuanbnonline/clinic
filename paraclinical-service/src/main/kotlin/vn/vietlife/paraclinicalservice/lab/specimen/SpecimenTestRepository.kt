@@ -3,7 +3,7 @@ package vn.vietlife.paraclinicalservice.lab.specimen
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
-import vn.vietlife.outpatientservice.business.lis.entity.SpecimenTest
+import vn.vietlife.paraclinicalservice.lab.entity.SpecimenTest
 import java.util.*
 
 @Repository

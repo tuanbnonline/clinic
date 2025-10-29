@@ -1,13 +1,13 @@
-package vn.vietlife.paraclinicalservice.lab.hematology_biochemistry_urinalysis
+package vn.vietlife.paraclinicalservice.lab.routine
 
 import java.util.*
 
-class LisHbuResult(
+class LisRoutineResult(
     val barcode: String,
-    val testResults: List<LisHbuTestResult>? = listOf()
+    val testResults: List<LisRoutineTestResult>? = listOf()
 )
 
-class LisHbuTestResult(
+class LisRoutineTestResult(
     val serviceId: UUID? = null,
     val parameterId: UUID? = null,
     val typeData: String? = null,

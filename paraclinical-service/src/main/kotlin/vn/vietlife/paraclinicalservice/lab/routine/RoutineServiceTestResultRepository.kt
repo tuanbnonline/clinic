@@ -1,4 +1,4 @@
-package vn.vietlife.paraclinicalservice.lab.hematology_biochemistry_urinalysis
+package vn.vietlife.paraclinicalservice.lab.routine
 
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.jdbc.core.BeanPropertyRowMapper
@@ -6,18 +6,18 @@ import org.springframework.jdbc.core.namedparam.MapSqlParameterSource
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate
 import org.springframework.stereotype.Component
 import org.springframework.stereotype.Repository
-import vn.vietlife.outpatientservice.business.lis.entity.HBUServiceTestResult
+import vn.vietlife.paraclinicalservice.lab.entity.RoutineServiceTestResult
 import java.util.*
 
 @Repository
-interface HBUServiceTestResultRepository : JpaRepository<HBUServiceTestResult, UUID> {
-    fun findAllByResultHeaderId(resultHeaderId: UUID): List<HBUServiceTestResult>
-    fun findAllByResultHeaderIdIn(resultHeaderId: Collection<UUID>): List<HBUServiceTestResult>
-    fun findAllByIdIn(testIds: Collection<UUID>): List<HBUServiceTestResult>
+interface RoutineServiceTestResultRepository : JpaRepository<RoutineServiceTestResult, UUID> {
+    fun findAllByResultHeaderId(resultHeaderId: UUID): List<RoutineServiceTestResult>
+    fun findAllByResultHeaderIdIn(resultHeaderId: Collection<UUID>): List<RoutineServiceTestResult>
+    fun findAllByIdIn(testIds: Collection<UUID>): List<RoutineServiceTestResult>
 }
 
 @Component
-class HBUServiceTestResultJDBCTemplate(val namedParameterJdbcTemplate: NamedParameterJdbcTemplate) {
+class RoutineServiceTestResultJDBCTemplate(val namedParameterJdbcTemplate: NamedParameterJdbcTemplate) {
     val SQLfindAllByResultHeaderId =
         """
         SELECT 
@@ -47,13 +47,13 @@ class HBUServiceTestResultJDBCTemplate(val namedParameterJdbcTemplate: NamedPara
 		WHERE hcstr.result_header_id =:resultHeaderId
     """
 
-    fun findAllByResultHeaderId(resultHeaderId: UUID): List<HBUServiceParameterTestResultProjection> {
+    fun findAllByResultHeaderId(resultHeaderId: UUID): List<RoutineServiceParameterTestResultProjection> {
         return namedParameterJdbcTemplate.query(
             SQLfindAllByResultHeaderId,
             MapSqlParameterSource()
                 .addValue("resultHeaderId", resultHeaderId),
             BeanPropertyRowMapper(
-                HBUServiceParameterTestResultProjection::class.java
+                RoutineServiceParameterTestResultProjection::class.java
             )
         )
     }

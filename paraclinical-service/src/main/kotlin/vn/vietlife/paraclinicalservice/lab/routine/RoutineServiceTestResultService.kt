@@ -1,4 +1,4 @@
-package vn.vietlife.paraclinicalservice.lab.hematology_biochemistry_urinalysis
+package vn.vietlife.paraclinicalservice.lab.routine
 
 import com.fasterxml.jackson.databind.ObjectMapper
 import org.modelmapper.ModelMapper
@@ -14,12 +14,11 @@ import vn.vietlife.core.constant.file.ObjectType
 import vn.vietlife.core.constant.outpatient.ServiceResultTestStatus
 import vn.vietlife.core.constant.outpatient.SpecimenTestStatus
 import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
-import vn.vietlife.outpatientservice.business.cls.ServiceResultHeaderService
-import vn.vietlife.outpatientservice.business.event.RoutinePrescribedServiceEvent
-import vn.vietlife.outpatientservice.business.event.Lis2ClsTestResultEvent
-import vn.vietlife.outpatientservice.business.lis.entity.HBUServiceTestResult
-import vn.vietlife.outpatientservice.business.lis.specimen.SpecimenService
-import vn.vietlife.outpatientservice.business.lis.specimen.SpecimenTestRepository
+import vn.vietlife.paraclinicalservice.lab.entity.RoutineServiceTestResult
+import vn.vietlife.paraclinicalservice.lab.event.RoutinePrescribedServiceEvent
+import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenService
+import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenTestRepository
+
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.OperationException
 import vn.vietlife.utils.feign.FileClient
@@ -30,30 +29,30 @@ import java.time.LocalDateTime
 import java.util.*
 
 @Service
-class HBUServiceTestResultService(
+class RoutineServiceTestResultService(
     private val specimenService: SpecimenService,
     private val specimenTestRepository: SpecimenTestRepository,
     private val eventPublisher: ApplicationEventPublisher,
     val serviceResultHeaderService: ServiceResultHeaderService,
-    val hbuServiceTestResultJDBCTemplate: HBUServiceTestResultJDBCTemplate,
-    val hbuServiceTestResultRepository: HBUServiceTestResultRepository,
+    val routineServiceTestResultJDBCTemplate: RoutineServiceTestResultJDBCTemplate,
+    val routineServiceTestResultRepository: RoutineServiceTestResultRepository,
     val lisClient: LisClient,
     val fileClient: FileClient,
     val requestUtils: RequestUtils,
     val modelMapper: ModelMapper,
     val objectMapper: ObjectMapper,
 ) {
-    fun searchTestResult(searchModel: HBUTestResultSearch, pageable: Pageable): Page<TestResultSearchResponse> {
+    fun searchTestResult(searchModel: RoutineTestResultSearch, pageable: Pageable): Page<TestResultSearchResponse> {
         return specimenService.searchTestResult(searchModel, pageable)
     }
 
     //Tu Lis-service TRA DU LIEU ve
     @EventListener
     fun onLis2ClsTestResultEvent(event: Lis2ClsTestResultEvent) {
-        val param = objectMapper.readValue(event.json, LisHbuResult::class.java)
+        val param = objectMapper.readValue(event.json, LisRoutineResult::class.java)
         //1 barcode co nhieu test, 1 test service lai in rieng nhieu phieu ket qua
         val serviceResultHeaderIds = serviceResultHeaderService.findAllResultHeaderIdByBarcode(param.barcode)
-        val hbuServiceTestResults = hbuServiceTestResultRepository.findAllByResultHeaderIdIn(serviceResultHeaderIds)
+        val hbuServiceTestResults = routineServiceTestResultRepository.findAllByResultHeaderIdIn(serviceResultHeaderIds)
         val paramMap = param.testResults?.associateBy { it.parameterId }
         hbuServiceTestResults.forEach { entity ->
             paramMap?.get(entity.parameterId)?.let {
@@ -61,7 +60,7 @@ class HBUServiceTestResultService(
             }
 
         }
-        hbuServiceTestResultRepository.saveAll(hbuServiceTestResults)
+        routineServiceTestResultRepository.saveAll(hbuServiceTestResults)
     }
 
     @EventListener
@@ -79,29 +78,29 @@ class HBUServiceTestResultService(
             specimenTestRepository.findAllByConcatSidAndServiceIdIn(concatSidAndServiceIdList)
         }.flatMap { it }
             .map { specimenTest ->
-                modelMapper.map(specimenTest, HBUServiceTestResult::class.java).apply {
+                modelMapper.map(specimenTest, RoutineServiceTestResult::class.java).apply {
                     id = null
                     resultHeaderId = resultHeaderIdMap[specimenTest.serviceId]
                     status = ServiceResultTestStatus.DRAFT
                 }
             }
             .let {
-                hbuServiceTestResultRepository.saveAll(it)
+                routineServiceTestResultRepository.saveAll(it)
             }
     }
 
     @Transactional
     fun saveTestResult(
-        resultHeaderId: UUID, param: HBUTestResultRequest, attachFiles: List<MultipartFile>?
+        resultHeaderId: UUID, param: RoutineTestResultRequest, attachFiles: List<MultipartFile>?
     ) {
-        val clsServiceResultHeader = serviceResultHeaderService.findById(
+        val serviceResultHeader = serviceResultHeaderService.findById(
             resultHeaderId
         )
         try {
-            modelMapper.map(param, clsServiceResultHeader)
+            modelMapper.map(param, serviceResultHeader)
 
             if (attachFiles != null) fileClient.uploadLocalMultipleFiles(
-                attachFiles, clsServiceResultHeader.id!!, ObjectType.SERVICE_RESULT_HEADER
+                attachFiles, serviceResultHeader.id!!, ObjectType.SERVICE_RESULT_HEADER
             ).run {
                 if (status != HttpStatus.OK.value()) throw OperationException(
                     "upload.file.error", "upload.file.error"
@@ -118,18 +117,18 @@ class HBUServiceTestResultService(
             }.associateBy { it.testId!! }
 
             if (serviceTestResultMap.keys.isNotEmpty()) {
-                val hbuServiceTestResults = hbuServiceTestResultRepository.findAllByIdIn(serviceTestResultMap.keys)
+                val hbuServiceTestResults = routineServiceTestResultRepository.findAllByIdIn(serviceTestResultMap.keys)
                 hbuServiceTestResults.forEach {
                     it.resultValue = serviceTestResultMap[it.id]?.resultValue
                 }
             }
 
-            val clsSpecimen = specimenService.findByRegisterOrderId(clsServiceResultHeader.registerOrderId!!)
+            val clsSpecimen = specimenService.findByRegisterOrderId(serviceResultHeader.registerOrderId!!)
 
             clsSpecimen.labAnalyzerId = param.serviceTestResults?.firstOrNull()?.labAnalyzerId
         } catch (e: Exception) {
             fileClient.deleteByObjectIdAndObjectType(
-                clsServiceResultHeader.id!!, ObjectType.SERVICE_RESULT_HEADER
+                serviceResultHeader.id!!, ObjectType.SERVICE_RESULT_HEADER
             )
             throw OperationException("saveTestResult.error", "saveTestResult.error")
         }
@@ -137,11 +136,11 @@ class HBUServiceTestResultService(
 
     fun findTestResultDetailByResultHeaderId(
         resultHeaderId: UUID
-    ): HBUTestResultDetailResponse {
+    ): RoutineTestResultDetailResponse {
         val serviceResultHeader = serviceResultHeaderService.findById(
             resultHeaderId
         )
-        val dto = modelMapper.map(serviceResultHeader, HBUTestResultDetailResponse::class.java)
+        val dto = modelMapper.map(serviceResultHeader, RoutineTestResultDetailResponse::class.java)
         dto.resultHeaderId = serviceResultHeader.id
         val clsSpecimen = specimenService.findByRegisterOrderId(serviceResultHeader.registerOrderId!!)
         dto.collectedAt = clsSpecimen.collectedAt
@@ -149,7 +148,7 @@ class HBUServiceTestResultService(
         dto.attachments =
             fileClient.getByObjectIdAndObjectType(serviceResultHeader.id!!, ObjectType.SERVICE_RESULT_HEADER).run {
                 data?.map {
-                    HBUTestResultAttachmentResponse().apply {
+                    RoutineTestResultAttachmentResponse().apply {
                         fileName = it.fileName
                         fileUrl = it.publicUrl
                     }
@@ -164,7 +163,7 @@ class HBUServiceTestResultService(
             resultHeaderId
         )
 
-        val allConfirmed = hbuServiceTestResultRepository.findAllByResultHeaderId(serviceResultHeader.id!!)
+        val allConfirmed = routineServiceTestResultRepository.findAllByResultHeaderId(serviceResultHeader.id!!)
             .all { it.status == ServiceResultTestStatus.CONFIRM }
         if (!allConfirmed) {
             throw OperationException("service.allConfirmed", "All service of register not confirmed")
@@ -186,7 +185,7 @@ class HBUServiceTestResultService(
     @Transactional
     fun updateTestStatusServiceParameter(
         resultHeaderId: UUID,
-        param: HBUTestParameterRequest,
+        param: RoutineTestParameterRequest,
     ) {
         val serviceResultHeader = serviceResultHeaderService.findById(
             resultHeaderId
@@ -200,7 +199,7 @@ class HBUServiceTestResultService(
 
         val serviceTestResultMap = serviceParameterTestResults.associateBy { it.testId!! }
 
-        val hbuServiceTestResults = hbuServiceTestResultRepository.findAllByIdIn(serviceTestResultMap.keys)
+        val hbuServiceTestResults = routineServiceTestResultRepository.findAllByIdIn(serviceTestResultMap.keys)
 
         val serviceParameters = serviceParameterTestResults.map {
             ServiceParameterFeignRequest().apply {
@@ -250,12 +249,12 @@ class HBUServiceTestResultService(
         }
     }
 
-    fun findAllTestServiceParameterByResultHeaderId(resultHeaderId: UUID): List<HBUTestResultResponse> {
+    fun findAllTestServiceParameterByResultHeaderId(resultHeaderId: UUID): List<RoutineTestResultResponse> {
         val serviceResultHeader = serviceResultHeaderService.findById(
             resultHeaderId
         )
         val serviceParameterTestResults =
-            hbuServiceTestResultJDBCTemplate.findAllByResultHeaderId(serviceResultHeader.id!!)
+            routineServiceTestResultJDBCTemplate.findAllByResultHeaderId(serviceResultHeader.id!!)
 
         val serviceParameterTestResultMap = serviceParameterTestResults.groupBy { it.serviceId }
 
@@ -264,7 +263,7 @@ class HBUServiceTestResultService(
             if (head.testParameter == false) {
                 head
             } else {
-                val testResult = HBUTestResultResponse(
+                val testResult = RoutineTestResultResponse(
                     serviceId = head.serviceId,
                     serviceCode = head.serviceCode,
                     serviceName = head.serviceName,

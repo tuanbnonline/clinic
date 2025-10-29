@@ -2,7 +2,7 @@ package vn.vietlife.paraclinicalservice.lab.specimen
 
 import org.springframework.stereotype.Service
 import vn.vietlife.core.constant.outpatient.SpecimenTestStatus
-import vn.vietlife.outpatientservice.business.lis.entity.SpecimenTest
+import vn.vietlife.paraclinicalservice.lab.entity.SpecimenTest
 import java.util.*
 
 

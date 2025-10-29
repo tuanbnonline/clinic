@@ -2,14 +2,13 @@ package vn.vietlife.outpatientservice.business.cls
 
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
-import org.springframework.jdbc.core.BeanPropertyRowMapper
 import org.springframework.jdbc.core.SingleColumnRowMapper
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate
 import org.springframework.stereotype.Component
 import org.springframework.stereotype.Repository
 import vn.vietlife.outpatientservice.business.cls.entity.ServiceResultHeader
-import vn.vietlife.outpatientservice.business.lis.hematology_biochemistry_urinalysis.ResultHeaderPatientDTO
+import vn.vietlife.outpatientservice.business.lis.hematology_biochemistry_urinalysis.ResultHeaderPatientProjection
 import java.util.*
 
 
@@ -48,5 +47,5 @@ interface ServiceResultHeaderRepository : JpaRepository<ServiceResultHeader, UUI
             WHERE hro.id = :registerOrderId AND hp.is_active = TRUE AND hp.is_deleted = FALSE
             """, nativeQuery = true
     )
-    fun findPatientDTOByRegisterOrderId(registerOrderId: UUID): Optional<ResultHeaderPatientDTO>
+    fun findPatientDTOByRegisterOrderId(registerOrderId: UUID): Optional<ResultHeaderPatientProjection>
 }

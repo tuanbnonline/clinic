@@ -5,16 +5,14 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
-import vn.vietlife.outpatientservice.business.lis.entity.Specimen
-import vn.vietlife.outpatientservice.business.lis.hematology_biochemistry_urinalysis.HBUTestResultSearch
-import vn.vietlife.outpatientservice.business.lis.hematology_biochemistry_urinalysis.TestResultSearchResponse
-import vn.vietlife.outpatientservice.business.lis.screen.specimen_receiption.SpecimenReceptionResponse
+import vn.vietlife.paraclinicalservice.lab.entity.Specimen
+import vn.vietlife.paraclinicalservice.lab.routine.RoutineTestResultSearch
+import vn.vietlife.paraclinicalservice.lab.routine.TestResultSearchResponse
+import vn.vietlife.paraclinicalservice.lab.screen.specimen_receiption.SpecimenReceptionResponse
 import java.util.*
 
 @Repository
 interface SpecimenRepository : JpaRepository<Specimen, UUID> {
-
-
     @Query(
         """
         SELECT 
@@ -79,6 +77,6 @@ interface SpecimenRepository : JpaRepository<Specimen, UUID> {
             AND clsp.is_deleted = FALSE AND clsp.is_active = TRUE
     """, nativeQuery = true
     )
-    fun searchTestResult(searchModel: HBUTestResultSearch, pageable: Pageable): Page<TestResultSearchResponse>
+    fun searchTestResult(searchModel: RoutineTestResultSearch, pageable: Pageable): Page<TestResultSearchResponse>
     fun findByRegisterOrderId(registerOrderId: UUID): Optional<Specimen>
 }

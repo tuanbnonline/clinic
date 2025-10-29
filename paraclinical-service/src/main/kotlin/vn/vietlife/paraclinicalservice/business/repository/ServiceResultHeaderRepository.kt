@@ -18,4 +18,8 @@ interface ServiceResultHeaderRepository : JpaRepository<ServiceResultHeader, UUI
         isDeleted: Boolean = false,
         isActive: Boolean = true,
     ): ServiceResultHeader?
+
+    fun findFirstByRegisterOrderNumber(registerOrderNumber: String): Optional<ServiceResultHeader>
+    fun findFirstByRegisterOrderId(registerOrderId: UUID): Optional<ServiceResultHeader>
+    fun findAllByRegisterOrderId(registerOrderId: UUID): List<ServiceResultHeader>
 }

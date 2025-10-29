@@ -3,7 +3,7 @@ package vn.vietlife.outpatientservice.business.cls.entity
 import jakarta.persistence.*
 import org.hibernate.annotations.SQLRestriction
 import org.hibernate.annotations.Type
-import vn.vietlife.core.config.enum.ClsServiceResultHeaderStatusEnumType
+import vn.vietlife.core.config.enum.ServiceResultHeaderStatusEnumType
 import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 import vn.vietlife.utils.audit.BaseEntity
 import java.time.LocalDateTime
@@ -38,7 +38,7 @@ class ServiceResultHeader(
 
     @Enumerated(EnumType.STRING)
     @Column(columnDefinition = "hms.cls_service_result_header_status")
-    @Type(ClsServiceResultHeaderStatusEnumType::class)
+    @Type(ServiceResultHeaderStatusEnumType::class)
     var status: ClsServiceResultHeaderStatus? = null,
 
     @Column(length = 5000)

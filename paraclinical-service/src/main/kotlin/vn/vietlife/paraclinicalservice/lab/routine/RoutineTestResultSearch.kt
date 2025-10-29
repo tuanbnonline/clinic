@@ -1,9 +1,9 @@
-package vn.vietlife.paraclinicalservice.lab.hematology_biochemistry_urinalysis
+package vn.vietlife.paraclinicalservice.lab.routine
 
 import java.time.LocalDate
 import java.util.UUID
 
-data class HBUTestResultSearch(
+data class RoutineTestResultSearch(
     var sid: String? = null,
 //    var registerCode: String? = null,
 //    var patientCode: String? = null,
