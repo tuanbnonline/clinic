@@ -5,6 +5,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
+import vn.vietlife.core.constant.outpatient.ExamIcdType
 import vn.vietlife.core.constant.outpatient.ExaminationDocType
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.core.constant.payment.FeeStatus
@@ -288,19 +289,20 @@ WHERE rs.is_active = TRUE
 
     @Query(
         """
-       SELECT rs.id                    AS registerServiceId,
-       rs.register_order_number AS registerOrderNumber,
-       r.code                   AS registerCode,
-       p.full_name              AS patientName,
-       gender.name              AS gender,
-       p.date_of_birth          AS dateOfBirth,
-       dept_order.name          AS deptOrder,
-       rs.created_at            AS createdAt,
-       g.name                   AS groupService,
-       s.name                   AS serviceName,
-       request_type.name        AS requestType,
-       dept_service.name        AS deptService
-       
+       SELECT rs.id                                 AS registerServiceId,
+       rs.register_order_number              AS registerOrderNumber,
+       r.code                                AS registerCode,
+       p.full_name                           AS patientName,
+       gender.name                           AS gender,
+       p.date_of_birth                       AS dateOfBirth,
+       dept_order.name                       AS deptOrder,
+       rs.created_at                         AS createdAt,
+       g.name                                AS groupService,
+       s.name                                AS serviceName,
+       request_type.name                     AS requestType,
+       dept_service.name                     AS deptService,
+       COALESCE(resource_user.name, 'Khác ') AS resourceUser,
+       rs.status                             AS status
 
 FROM hms.register_service rs
          LEFT JOIN hms.register r ON r.id = rs.register_id
@@ -313,13 +315,18 @@ FROM hms.register_service rs
                    ON p.gender = gender.id AND gender.is_deleted = FALSE AND gender.is_active = TRUE
          LEFT JOIN system.sys_department dept_order ON rs.dept_order = dept_order.id
          LEFT JOIN system.sys_department dept_service ON rs.dept_service = dept_service.id
+         LEFT JOIN system.sys_category resource_user
+                   ON r.resource_visit = resource_user.id AND resource_user.code = 'CR03'
 WHERE rs.is_active = TRUE
   AND rs.is_deleted = FALSE
   AND r.is_active = TRUE
   AND r.is_deleted = FALSE
   AND p.is_active = TRUE
   AND p.is_deleted = FALSE
-  AND rs.status = cast(:#{#request.status.name} as hms.register_service_status)
+  AND (
+    COALESCE(:#{#request.statuses}, NULL) IS NULL 
+    OR rs.status::text IN (:#{#request.statuses})
+    )
   AND sc.code = :#{#serviceTypeCode}
   AND (coalesce(:#{#request.registerCode}, null) IS NULL OR LOWER(r.code) like CONCAT('%',LOWER(:#{#request.registerCode}),'%'))
   AND (coalesce(:#{#request.registerOrderNumber}, null) IS NULL OR LOWER(rs.register_order_number) like CONCAT('%',LOWER(:#{#request.registerOrderNumber}),'%'))
@@ -389,21 +396,23 @@ ORDER BY rs.created_at DESC
 
     @Query(
         """
-       SELECT rs.id                    AS registerServiceId,
-       r.code                   AS registerCode,
-       ro.register_order_number AS registerOrderNumber,
-       p.full_name              AS customerName,
-       gender.name              AS gender,
-       p.year_of_birth          AS yearOfBirth,
-       s.name                   AS serviceName,
-       r.register_date          AS registerDate,
-       rs.dept_service          AS departmentId,
-       p.date_of_birth          AS dateOfBirth,
-       rs.created_at            AS orderAt,
-       e.full_name              AS userOrder,
-       s.service_group_id       AS serviceGroupId,
-       rs.register_order_id     AS registerOrderId,
-       rs.service_id            AS serviceId
+       SELECT rs.id                                AS registerServiceId,
+       r.code                               AS registerCode,
+       ro.register_order_number             AS registerOrderNumber,
+       p.full_name                          AS customerName,
+       gender.name                          AS gender,
+       p.year_of_birth                      AS yearOfBirth,
+       s.name                               AS serviceName,
+       r.register_date                      AS registerDate,
+       rs.dept_service                      AS departmentId,
+       p.date_of_birth                      AS dateOfBirth,
+       rs.created_at                        AS orderAt,
+       e.full_name                          AS userOrder,
+       s.service_group_id                   AS serviceGroupId,
+       rs.register_order_id                 AS registerOrderId,
+       rs.service_id                        AS serviceId,
+       (ei.icd_code || '-' || ei.icd_content) AS icdContent,
+       rs.status                            AS status
 FROM hms.register_service rs
          LEFT JOIN hms.register r
                    ON r.id = rs.register_id
@@ -415,6 +424,8 @@ FROM hms.register_service rs
          LEFT JOIN system.sys_category gender
                    ON p.gender = gender.id AND gender.is_deleted = FALSE AND gender.is_active = TRUE
          LEFT JOIN system.sys_employee e ON rs.user_order = e.id
+         LEFT JOIN hms.exam ex ON rs.register_id = ex.register_id AND rs.service_id = ex.service_id
+         LEFT JOIN hms.exam_icd ei ON ei.exam_id = ex.id AND ei.type = cast(:#{#examIcdType.name} as hms.exam_icd_type)
 WHERE rs.is_active = TRUE
   AND rs.is_deleted = FALSE
   AND r.is_active = TRUE
@@ -424,7 +435,7 @@ WHERE rs.is_active = TRUE
   AND (coalesce(:#{#registerServiceId}, null) IS NULL OR rs.id = :#{#registerServiceId})
     """, nativeQuery = true
     )
-    fun findInforRegisterServiceById(registerServiceId: UUID?): RegisterServiceCoordination
+    fun findInforRegisterServiceById(registerServiceId: UUID?, examIcdType: ExamIcdType = ExamIcdType.PRELIMINARY): RegisterServiceCoordination
 
     @Query(
         """

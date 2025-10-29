@@ -1,5 +1,6 @@
 package vn.vietlife.paymentservice.business.payment.dto.response
 
+import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import java.math.BigDecimal
 import java.util.*
 
@@ -14,7 +15,7 @@ data class RegisterServiceResponseDTO(
     val intoMoney: BigDecimal? = null,
     val discount: BigDecimal? = null,
     val costAfter: BigDecimal? = null,
-    val status: Long? = null,
+    val status: RegisterServiceStatus? = null,
     val registerId: UUID? = null,
     val patientId: UUID? = null,
     val registerCode: String? = null,

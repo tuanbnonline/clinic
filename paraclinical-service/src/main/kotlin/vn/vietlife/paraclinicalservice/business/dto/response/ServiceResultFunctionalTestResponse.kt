@@ -1,5 +1,6 @@
 package vn.vietlife.paraclinicalservice.business.dto.response
 
+import vn.vietlife.utils.feign.dto.response.file.AttachmentFeignResponse
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.*
@@ -41,4 +42,10 @@ interface ServiceResultFunctionalTestDetail {
     val description: String?
     val userOrder: String?
     val orderAt: String?
+    val instructions: String?
 }
+
+data class ServiceResultFunctionalTestWithFiles(
+    val information: ServiceResultFunctionalTestDetail,
+    val attachments: List<AttachmentFeignResponse>? = null,
+)
