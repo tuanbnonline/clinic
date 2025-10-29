@@ -1,5 +1,6 @@
 package vn.vietlife.paraclinicalservice.business.dto.response
 
+import vn.vietlife.utils.feign.dto.response.file.AttachmentFeignResponse
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.*
@@ -18,6 +19,11 @@ interface ServiceResultRadiologyResponse {
     val signedAt: LocalDateTime?
     val signedBy: String?
 }
+
+data class ServiceResultRadiologyWithFiles(
+    val information: ServiceResultRadiologyDetail,
+    val attachments: List<AttachmentFeignResponse>? = null,
+)
 
 interface ServiceResultRadiologyDetail {
     val registerServiceId: UUID?
@@ -41,4 +47,5 @@ interface ServiceResultRadiologyDetail {
     val description: String?
     val userOrder: String?
     val orderAt: String?
+    val instructions: String?
 }

@@ -66,6 +66,7 @@ class RegisterServiceEntity(
     var feeStatus: FeeStatus? = FeeStatus.UNPAID,
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,
+    var isFilm: Boolean? = false,
 ) : BaseEntity(), HasSiteIdEntity {
 
 }

@@ -19,5 +19,6 @@ data class RegisterServiceFunctionalTestRequest(
     var serviceGroupId: UUID?,
 //    var feeStatus: FeeStatus = FeeStatus.PAID,
     var feeStatus: FeeStatus? = null,
-    var status: RegisterServiceStatus?,
+    var statuses: List<String>? = null
+
 )

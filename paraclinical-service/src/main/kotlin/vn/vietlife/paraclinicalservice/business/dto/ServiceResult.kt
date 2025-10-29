@@ -2,6 +2,7 @@ package vn.vietlife.paraclinicalservice.business.dto
 
 import org.springframework.format.annotation.DateTimeFormat
 import org.springframework.web.multipart.MultipartFile
+import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.*
@@ -12,22 +13,27 @@ class ServiceResultRequest {
     var registerOrderId: UUID? = null
     var registerOrderNumber: String? = null
     var machineId: UUID? = null
+
     @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     var testDatetime: LocalDateTime? = null
     var description: String? = null
     var summaryResult: String? = null
-    var templateId: UUID? = null
+    var reportTemplateId: UUID? = null
     var reportedBy: UUID? = null
     var signedBy: UUID? = null
     var isFilmPrint: Boolean? = false
     var storageExternal: Boolean? = false
     var imageCount: Int? = null
+    var instructions: String? = null
+    var attachFiles: MutableList<MultipartFile>? = null
+    var registerServiceStatus: RegisterServiceStatus? = null
+    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    var signedAt: LocalDateTime? = null
 
     //Nhóm bên dưới đang chờ PACS
     var accessionNo: Long? = null //Mã phiếu PACS/HIS (HL7 accession)
     var pacsStudyUid: String? = null
     var pacsSeriesInfo: Any? = null
-    var attachFile: List<MultipartFile>? = null
 }
 
 class ServiceResultResponse {
@@ -67,3 +73,8 @@ class ServiceResultResponse {
     var pacsSeriesInfo: Any? = null   //lưu trong DB là JSON  - Thông tin ảnh PACS (link, UID, số lượng ảnh…)
 
 }
+
+data class ServiceResultRes(
+    var resultId: UUID? = null,
+    var resultStatus: RegisterServiceStatus? = null
+) {}
