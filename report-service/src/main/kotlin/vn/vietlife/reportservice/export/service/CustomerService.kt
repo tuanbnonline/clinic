@@ -1,4 +1,4 @@
-package vn.vietlife.business
+package vn.vietlife.reportservice.export.service
 
 import jakarta.servlet.http.HttpServletResponse
 import org.apache.poi.xssf.streaming.SXSSFWorkbook
@@ -9,7 +9,9 @@ import org.springframework.data.domain.PageImpl
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
-import vn.vietlife.JooqService
+import vn.vietlife.reportservice.export.ConditionQuery
+import vn.vietlife.reportservice.export.DynamicQuery
+import vn.vietlife.reportservice.export.SelectFieldSpec
 
 @Service
 class CustomerService(

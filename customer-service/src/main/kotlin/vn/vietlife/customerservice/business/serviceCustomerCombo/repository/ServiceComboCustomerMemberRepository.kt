@@ -1,11 +1,11 @@
-package vn.vietlife.customerservice.business.serviceCustomerCombo.repository
+package vn.vietlife.customerservice.business.servicecustomercombo.repository
 
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
-import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.projection.ServiceComboCustomerMemberProjection
-import vn.vietlife.customerservice.business.serviceCustomerCombo.entity.ServiceComboCustomerMember
+import vn.vietlife.customerservice.business.servicecustomercombo.dto.response.projection.ServiceComboCustomerMemberProjection
+import vn.vietlife.customerservice.business.servicecustomercombo.entity.ServiceComboCustomerMember
 import java.util.UUID
 
 interface ServiceComboCustomerMemberRepository : JpaRepository<ServiceComboCustomerMember, UUID> {

@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.constant.customer.CustomerPaymentStatus
 import vn.vietlife.customerservice.business.servicecustomercombo.dto.request.SearchServiceCustomerComboRequestDTO
+import vn.vietlife.customerservice.business.servicecustomercombo.dto.request.ServiceComboCustomerMemberRequestDTO
 import vn.vietlife.customerservice.business.servicecustomercombo.dto.request.ServiceCustomerComboRequestDTO
 import vn.vietlife.customerservice.business.servicecustomercombo.dto.request.ServiceCustomerComboStatus
 import vn.vietlife.customerservice.business.servicecustomercombo.dto.response.PatientServiceComboDetails
@@ -41,6 +42,7 @@ class ServiceCustomerComboService(
     private val serviceCustomerComboDetailService: ServiceCustomerComboDetailService,
     private val serviceCustomerComboHistoryService: ServiceCustomerComboHistoryService,
     private val requestUtils: RequestUtils,
+    private val serviceComboCustomerMemberService: ServiceComboCustomerMemberService,
 ) {
     val logger = LoggerFactory.getLogger(this::class.java)
 
@@ -122,6 +124,8 @@ class ServiceCustomerComboService(
             if (request.comboId != null) {
                 saveComboServiceDetails(customerServiceCombo.id!!, request.comboId!!)
             }
+            val dto = serviceComboCustomerToDto(customerServiceCombo)
+            serviceComboCustomerMemberService.create(dto)
             customerServiceCombo
         } else {
             val customerServiceCombo =
@@ -133,6 +137,8 @@ class ServiceCustomerComboService(
             if (request.comboId != null) {
                 saveComboServiceDetails(customerServiceCombo.id!!, request.comboId!!)
             }
+            val dto = serviceComboCustomerToDto(customerServiceCombo)
+            serviceComboCustomerMemberService.create(dto)
             customerServiceCombo
         }
 
@@ -226,4 +232,13 @@ class ServiceCustomerComboService(
     fun getServiceComboCustomerForMember(serviceComboCustomerId: UUID): ServiceComboProjection {
         return repository.getServiceComboCustomerForMember(serviceComboCustomerId)
     }
+
+    fun serviceComboCustomerToDto(serviceComboCustomer: ServiceComboCustomer): ServiceComboCustomerMemberRequestDTO {
+        return ServiceComboCustomerMemberRequestDTO(
+            serviceComboCustomerId = serviceComboCustomer.id,
+            comboId = serviceComboCustomer.comboId,
+            customerId = serviceComboCustomer.customerId,
+        )
+    }
+
 }

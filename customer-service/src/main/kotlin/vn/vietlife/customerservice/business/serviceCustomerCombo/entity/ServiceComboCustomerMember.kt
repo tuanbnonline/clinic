@@ -1,4 +1,4 @@
-package vn.vietlife.customerservice.business.serviceCustomerCombo.entity
+package vn.vietlife.customerservice.business.servicecustomercombo.entity
 
 import jakarta.persistence.Entity
 import jakarta.persistence.GeneratedValue
