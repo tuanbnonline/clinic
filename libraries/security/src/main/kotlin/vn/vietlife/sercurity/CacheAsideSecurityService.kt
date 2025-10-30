@@ -6,14 +6,11 @@ import com.github.benmanes.caffeine.cache.Cache
 import org.redisson.api.RTopic
 import org.redisson.api.RedissonClient
 import org.redisson.api.redisnode.RedisNodes
-import org.redisson.redisnode.RedisNode
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.InitializingBean
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.event.EventListener
 import org.springframework.stereotype.Component
-import vn.vietlife.sercurity.dto.UserMenu
-import vn.vietlife.sercurity.dto.VerifyActionParam
 import java.time.Duration
 import java.util.*
 

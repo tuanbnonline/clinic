@@ -164,7 +164,7 @@ class VoucherSerialStatusEnumType : PostgreSQLEnumType<VoucherSerialStatus>(Vouc
 class CustomerPaymentStatusEnumType : PostgreSQLEnumType<CustomerPaymentStatus>(CustomerPaymentStatus::class)
 
 //Paraclinical
-class ClsServiceResultHeaderStatusEnumType :
+class ServiceResultHeaderStatusEnumType :
     PostgreSQLEnumType<ClsServiceResultHeaderStatus>(ClsServiceResultHeaderStatus::class)
 
 //Payment

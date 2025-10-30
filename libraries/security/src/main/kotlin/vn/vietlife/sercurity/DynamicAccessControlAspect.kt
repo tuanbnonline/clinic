@@ -7,7 +7,6 @@ import org.aspectj.lang.reflect.MethodSignature
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
 import vn.vietlife.core.constant.user.UserType
-import vn.vietlife.sercurity.dto.VerifyActionParam
 import vn.vietlife.utils.RequestUtils
 
 @Aspect

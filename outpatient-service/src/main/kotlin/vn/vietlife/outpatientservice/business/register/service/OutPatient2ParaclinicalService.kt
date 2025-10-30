@@ -1,0 +1,47 @@
+package vn.vietlife.outpatientservice.business.register.service
+
+import org.modelmapper.ModelMapper
+import org.springframework.scheduling.annotation.Async
+import org.springframework.stereotype.Service
+import org.springframework.transaction.event.TransactionPhase
+import org.springframework.transaction.event.TransactionalEventListener
+import vn.vietlife.outpatientservice.business.event.RegisterServicePaymentCompletedEvent
+import vn.vietlife.utils.feign.ParaclinicalClient
+import vn.vietlife.utils.feign.dto.request.paraclinical.ParaclinicalPrescribedService
+import vn.vietlife.utils.feign.dto.response.ServiceFeignResponse
+
+@Service
+class OutPatient2ParaclinicalService(
+    val registerServiceService: RegisterServiceService,
+    val paraclinicalClient: ParaclinicalClient,
+    val modelMapper: ModelMapper
+) {
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    @Async
+    fun onRegisterServicePaymentCompletedEvent(event: RegisterServicePaymentCompletedEvent) {
+        val registerServices = registerServiceService.findAllById(event.registerServiceIds)
+        val serviceIds = registerServices.mapNotNull { it.serviceId }.toSet()
+        val services = registerServiceService.validateByServiceIdIn(serviceIds)
+        val serviceMap = services.associateBy(ServiceFeignResponse::id)
+
+        val serviceGroupIds =
+            services.map { it.serviceGroupId!! }.toSet()
+        val serviceGroups = registerServiceService.validateByServiceGroupIdIn(serviceGroupIds)
+        val serviceGroupCodeMap = serviceGroups.associate { it.id to it.code }
+        val serviceGroupTypeMap = serviceGroups.associate { it.id to it.typeCode }
+        val prescribedServices = registerServices.map {
+            modelMapper.map(it, ParaclinicalPrescribedService::class.java).apply {
+                registerServiceId = it.id
+                serviceTypeCode = serviceGroupTypeMap[it.serviceGroupId]
+                serviceGroupCode = serviceGroupCodeMap[it.serviceGroupId]
+                val service = serviceMap[it.serviceId]!!
+                testParameter = service.testParameter!!
+                separatePrint = service.separatePrint!!
+                serviceCode = serviceMap[it.serviceId]?.code
+            }
+        }
+
+        paraclinicalClient.sendPrescribedServicePaymentCompleted(prescribedServices)
+    }
+
+}
