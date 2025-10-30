@@ -9,23 +9,19 @@ import vn.vietlife.adminservice.constant.ENDPOINT_PREFIX
 import vn.vietlife.utils.payload.BaseResponse
 
 @RestController
-@RequestMapping("$ENDPOINT_PREFIX/receipt-book")
+@RequestMapping("$ENDPOINT_PREFIX/invoice-series")
 class InvoiceSeriesController(
-    private val InvoiceSeriesService: InvoiceSeriesService
+    private val invoiceSeriesService: InvoiceSeriesService
 ) {
 
     @PostMapping("create-or-update")
     fun createOrUpdate(
         @RequestBody request: InvoiceSeriesRequest,
-    ): BaseResponse {
-        return BaseResponse(InvoiceSeriesService.createOrUpdate(request))
-    }
+    ) = BaseResponse(invoiceSeriesService.createOrUpdate(request))
 
     @GetMapping("search")
     fun search(
         searchModel: InvoiceSeriesSearchModel,
         pageable: Pageable = Pageable.ofSize(10)
-    ): BaseResponse {
-        return BaseResponse(InvoiceSeriesService.search(searchModel, pageable))
-    }
+    ) = BaseResponse(invoiceSeriesService.search(searchModel, pageable))
 }
