@@ -1,15 +1,14 @@
-package vn.vietlife.customerservice.business.serviceCustomerCombo.service
+package vn.vietlife.customerservice.business.servicecustomercombo.service
 
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.customerservice.business.category.exception.ServiceComboCustomerMemberExceptionNotFoundException
-import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.request.ServiceComboCustomerMemberRequestDTO
-import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.projection.ServiceComboCustomerMemberProjection
-import vn.vietlife.customerservice.business.serviceCustomerCombo.entity.ServiceComboCustomerMember
-import vn.vietlife.customerservice.business.serviceCustomerCombo.repository.ServiceComboCustomerMemberRepository
-
+import vn.vietlife.customerservice.business.servicecustomercombo.dto.response.projection.ServiceComboCustomerMemberProjection
+import vn.vietlife.customerservice.business.servicecustomercombo.entity.ServiceComboCustomerMember
+import vn.vietlife.customerservice.business.servicecustomercombo.repository.ServiceComboCustomerMemberRepository
+import vn.vietlife.customerservice.business.servicecustomercombo.dto.request.ServiceComboCustomerMemberRequestDTO
 import java.util.UUID
 
 @Service
