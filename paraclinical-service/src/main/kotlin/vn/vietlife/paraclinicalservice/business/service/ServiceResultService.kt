@@ -37,9 +37,9 @@ class ServiceResultService(
         try {
             val serviceResultHeaderStatus = when (serviceResultRequest?.registerServiceStatus) {
                 RegisterServiceStatus.PENDING_EXECUTION -> ClsServiceResultHeaderStatus.PROCESSING
-//                RegisterServiceStatus.EXECUTING -> ClsServiceResultHeaderStatus.PENDING_CONFIRMATION
-//                RegisterServiceStatus.PENDING_CONFIRMATION -> ClsServiceResultHeaderStatus.PENDING_RESULT
-//                RegisterServiceStatus.PENDING_RESULT -> ClsServiceResultHeaderStatus.COMPLETE
+                RegisterServiceStatus.EXECUTING -> ClsServiceResultHeaderStatus.PENDING_CONFIRMATION
+                RegisterServiceStatus.PENDING_CONFIRMATION -> ClsServiceResultHeaderStatus.PENDING_RESULT
+                RegisterServiceStatus.PENDING_RESULT -> ClsServiceResultHeaderStatus.COMPLETE
                 else -> null
             }
 
@@ -114,14 +114,14 @@ class ServiceResultService(
 
             val registerServiceStatus = when (serviceResultRequest?.registerServiceStatus) {
                 RegisterServiceStatus.PENDING_EXECUTION -> RegisterServiceStatus.EXECUTING
-//                RegisterServiceStatus.EXECUTING -> RegisterServiceStatus.PENDING_CONFIRMATION
-//                RegisterServiceStatus.PENDING_CONFIRMATION -> RegisterServiceStatus.PENDING_RESULT
-//                RegisterServiceStatus.PENDING_RESULT -> RegisterServiceStatus.RELEASE_RESULTS
+                RegisterServiceStatus.EXECUTING -> RegisterServiceStatus.PENDING_CONFIRMATION
+                RegisterServiceStatus.PENDING_CONFIRMATION -> RegisterServiceStatus.PENDING_RESULT
+                RegisterServiceStatus.PENDING_RESULT -> RegisterServiceStatus.RELEASE_RESULTS
                 else -> serviceResultRequest?.registerServiceStatus
             }
             val userService = serviceResultRequest?.signedBy
             val isFilm = serviceResultRequest?.isFilmPrint ?: false
-            outpatientClient.updateStatusRegisterService(
+            outpatientClient.updateRegisterServiceWhenExecuteParaclinical(
                 registerServiceId,
                 registerServiceStatus,
                 userService,
@@ -137,97 +137,36 @@ class ServiceResultService(
             throw throwable
         }
     }
-//    @Transactional
-//    fun save(
-//        serviceTypeCode: String,
-//        registerServiceId: UUID,
-//        serviceResultRequest: ServiceResultRequest?,
-//        attachFiles: List<MultipartFile>?
-//    ): ServiceResultHeader {
-//        try {
-//            val serviceResultHeader = ServiceResultHeader().apply {
-//                serviceGroupId = serviceResultRequest?.serviceGroupId
-//                code = serviceResultHeaderService.generateCode(serviceTypeCode)
-//                this.registerServiceId = registerServiceId
-//                registerOrderId = serviceResultRequest?.registerOrderId
-//                registerOrderNumber = serviceResultRequest?.registerOrderNumber
-//                conclusion = serviceResultRequest?.summaryResult
-//                practiceMethod = null
-//                description = serviceResultRequest?.description
-//                instructions = serviceResultRequest?.instructions
-//                status = ClsServiceResultHeaderStatus.CONFIRMED
-//                note = null
-//                deptService = requestUtils.getDepartmentId()
-//                reportedBy = serviceResultRequest?.reportedBy
-//                reportedAt = LocalDateTime.now()
-//                signedBy = serviceResultRequest?.signedBy
-//                signedAt = serviceResultRequest?.testDatetime
-//            }
-//            serviceResultHeaderRepository.save(serviceResultHeader)
-//
-//            when (serviceTypeCode) {
-//                ServiceTypeCode.FUNCTIONAL_TEST -> {
-//                    serviceResultFunctionTestService.createFunctionTest(
-//                        serviceResultHeader.id,
-//                        registerServiceId,
-//                        serviceResultRequest,
-//                        attachFiles
-//                    )
-//                }
-//
-//                ServiceTypeCode.DIAGNOSTIC_IMAGE -> {
-//                    serviceResultRadiologyService.createRadiology(
-//                        serviceResultHeader.id,
-//                        registerServiceId,
-//                        serviceResultRequest,
-//                        attachFiles
-//                    )
-//                }
-//            }
-//            val registerServiceStatus = when (serviceResultRequest?.registerServiceStatus) {
-//                RegisterServiceStatus.PENDING_EXECUTION -> RegisterServiceStatus.EXECUTING
-//                RegisterServiceStatus.EXECUTING -> RegisterServiceStatus.PENDING_CONFIRMATION
-//                RegisterServiceStatus.PENDING_CONFIRMATION -> RegisterServiceStatus.PENDING_RESULT
-//                RegisterServiceStatus.PENDING_RESULT -> RegisterServiceStatus.RELEASE_RESULTS
-//                else -> serviceResultRequest?.registerServiceStatus
-//            }
-//            val userService = serviceResultRequest?.signedBy
-//            outpatientClient.updateStatusRegisterService(
-//                registerServiceId,
-//                registerServiceStatus,
-//                userService
-//            )
-//
-//            return serviceResultHeader
-//
-//        } catch (throwable: Throwable) {
-//            throw throwable
-//        }
-//    }
 
     @Transactional
-    fun cancelExecution(registerServiceId: UUID, registerServiceStatus: RegisterServiceStatus): ServiceResultHeader? {
+    fun cancelExecutionOrCancelConfirm(
+        registerServiceId: UUID,
+        registerServiceStatus: RegisterServiceStatus
+    ): ServiceResultHeader? {
         try {
 
             val serviceResultHeader = registerServiceId.let {
                 serviceResultHeaderRepository.findByRegisterServiceIdAndIsDeletedAndIsActive(
                     it, false, true
                 )
-            }?.apply {
-//                status = ClsServiceResultHeaderStatus.PENDING_EXECUTION
             }
+
+            val newServiceResultHeaderStatus = when (registerServiceStatus) {
+                RegisterServiceStatus.EXECUTING -> ClsServiceResultHeaderStatus.PENDING_EXECUTION
+                RegisterServiceStatus.PENDING_RESULT -> ClsServiceResultHeaderStatus.PENDING_CONFIRMATION
+                else -> serviceResultHeader?.status
+            }
+            serviceResultHeader?.status = newServiceResultHeaderStatus
+
             if (serviceResultHeader != null) {
                 serviceResultHeaderRepository.save(serviceResultHeader)
             }
-
             // luu log thay doi trang thai
             serviceProcessService.create(registerServiceId, registerServiceStatus)
 
-            outpatientClient.updateStatusRegisterService(
+            outpatientClient.updateStatusRegisterServiceWhenCancelParaclinical(
                 registerServiceId,
-                RegisterServiceStatus.PENDING_EXECUTION,
-                null,
-                false
+                registerServiceStatus,
             )
 
             return serviceResultHeader

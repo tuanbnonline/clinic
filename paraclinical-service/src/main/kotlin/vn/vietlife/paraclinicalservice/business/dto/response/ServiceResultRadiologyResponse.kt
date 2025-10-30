@@ -48,4 +48,5 @@ interface ServiceResultRadiologyDetail {
     val userOrder: String?
     val orderAt: String?
     val instructions: String?
+    val icdContent: String?
 }

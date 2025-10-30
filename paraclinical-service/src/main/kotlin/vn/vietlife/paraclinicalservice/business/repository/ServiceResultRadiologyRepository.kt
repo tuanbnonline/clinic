@@ -4,6 +4,7 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
+import vn.vietlife.core.constant.outpatient.ExamIcdType
 import vn.vietlife.paraclinicalservice.business.dto.request.ServiceResultRadiologyRequest
 import vn.vietlife.paraclinicalservice.business.dto.response.ServiceResultRadiologyDetail
 import vn.vietlife.paraclinicalservice.business.dto.response.ServiceResultRadiologyResponse
@@ -98,7 +99,8 @@ ORDER BY srh.signed_at DESC
        srh.reported_by          AS reportedBy,
        srh.reported_at          AS reportedAt,
        srh.description          AS description,
-       srh.instructions         AS instructions
+       srh.instructions         AS instructions,
+       (ei.icd_code || '-' || ei.icd_content) AS icdContent
 FROM hms.service_result_radiology srr
          LEFT JOIN hms.register_service rs ON srr.register_service_id = rs.id
          LEFT JOIN hms.service_result_header srh ON srr.result_header_id = srh.id
@@ -112,12 +114,14 @@ FROM hms.service_result_radiology srr
          LEFT JOIN system.sys_category gender
                    ON p.gender = gender.id AND gender.is_deleted = FALSE AND gender.is_active = TRUE
          LEFT JOIN system.sys_employee se ON srh.signed_by = se.id
+         LEFT JOIN hms.exam ex ON rs.register_id = ex.register_id AND rs.service_id = ex.service_id
+         LEFT JOIN hms.exam_icd ei ON ei.exam_id = ex.id AND ei.type = cast(:#{#examIcdType.name} as hms.exam_icd_type)
 WHERE rs.is_active = TRUE
   AND rs.is_deleted = FALSE
   AND srr.id = :#{#serviceResultRadiologyId}
     """, nativeQuery = true
     )
-    fun getDetail(serviceResultRadiologyId: UUID?): ServiceResultRadiologyDetail
+    fun getDetail(serviceResultRadiologyId: UUID? , examIcdType: ExamIcdType = ExamIcdType.PRELIMINARY): ServiceResultRadiologyDetail
 
     @Query(
         """
