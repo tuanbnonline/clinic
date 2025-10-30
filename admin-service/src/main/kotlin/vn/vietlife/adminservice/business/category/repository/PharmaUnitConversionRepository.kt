@@ -18,4 +18,7 @@ interface PharmaUnitConversionRepository : JpaRepository<PharmaUnitConversion, U
     )
     fun getCurrentLevelPharmaId(pharmaId: UUID): Int
 
+    fun findFirstByPharmaIdOrderByLevelDesc(pharmaId: UUID): PharmaUnitConversion?
+
+
 }

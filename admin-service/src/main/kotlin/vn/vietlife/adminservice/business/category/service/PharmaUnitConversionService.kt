@@ -14,9 +14,19 @@ class PharmaUnitConversionService(
     private val pharmaUnitConversionRepository: PharmaUnitConversionRepository,
 ) {
 
-    fun changeUnit() {
-
+    fun editPharmaUnitConversion(id: UUID, body: PharmaUnitConversion): PharmaUnitConversion {
+        val maxLevelUnit =
+            pharmaUnitConversionRepository.findFirstByPharmaIdOrderByLevelDesc(body.pharmaId!!)
+        return getById(id).apply {
+            if (level != maxLevelUnit?.level) {
+                throw PharmaUnitConversionValidateException("cannotEdit", "Không được sửa bản ghi này")
+            }
+            this.sourceUnit = body.sourceUnit
+            this.conversionRate = body.conversionRate
+            pharmaUnitConversionRepository.save(this)
+        }
     }
+
 
     fun getById(id: UUID): PharmaUnitConversion {
         return pharmaUnitConversionRepository.findById(id)
@@ -28,14 +38,18 @@ class PharmaUnitConversionService(
         if (pharmaUnitConversionRepository.existsByPharmaIdAndSourceUnit(request.pharmaId!!, request.sourceUnit!!)) {
             throw PharmaUnitConversionValidateException("invalidate", "Không thể thêm đơn vị nguồn đã có")
         }
-        val level = pharmaUnitConversionRepository.getCurrentLevelPharmaId(request.pharmaId!!) + 1
-        return pharmaUnitConversionRepository.save(request.apply { this.level = level })
+        val maxLevelUnit =
+            pharmaUnitConversionRepository.findFirstByPharmaIdOrderByLevelDesc(request.pharmaId!!)
 
+        return pharmaUnitConversionRepository.save(request.apply {
+            level = (maxLevelUnit?.level ?: 0) + 1
+            destinationUnit = maxLevelUnit?.sourceUnit
+        })
     }
 
     fun deletePharmaUnitConversion(id: UUID) {
         getById(id).run {
-            if (this.level <= 0) {
+            if (this.level <= 1) {
                 throw PharmaUnitConversionValidateException("invalidate", "Không thể xóa đơn vị nhỏ nhất")
             }
             pharmaUnitConversionRepository.deleteById(id)

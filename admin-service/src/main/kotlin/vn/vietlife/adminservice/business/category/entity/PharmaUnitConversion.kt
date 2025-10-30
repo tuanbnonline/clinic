@@ -1,6 +1,7 @@
 package vn.vietlife.adminservice.business.category.entity
 
 import jakarta.persistence.*
+import jakarta.validation.constraints.Min
 import jakarta.validation.constraints.NotNull
 import vn.vietlife.utils.audit.BaseEntity
 import vn.vietlife.utils.exception.ErrorCode
@@ -16,6 +17,7 @@ class PharmaUnitConversion(
     @field:NotNull
     var pharmaId: UUID? = null,
     //Level sẽ bắt đầu từ 0
+    @field:Min(0)
     var level: Int = 0,
     @field:NotNull
     var sourceUnit: UUID? = null,

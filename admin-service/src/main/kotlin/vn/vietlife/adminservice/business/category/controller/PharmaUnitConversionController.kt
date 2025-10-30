@@ -22,6 +22,10 @@ class PharmaUnitConversionController(
     fun addPharmaUnitConversion(@RequestBody @Validated body: PharmaUnitConversion) =
         BaseResponse(pharmaUnitConversionService.addPharmaUnitConversion(body))
 
+    @PutMapping("/{id}")
+    fun editPharmaUnitConversion(@PathVariable id: UUID, @RequestBody @Validated body: PharmaUnitConversion) =
+        BaseResponse(pharmaUnitConversionService.editPharmaUnitConversion(id, body))
+
     @DeleteMapping("/{id}")
     fun deletePharmaUniConversion(@PathVariable id: UUID) =
         BaseResponse(pharmaUnitConversionService.deletePharmaUnitConversion(id))
