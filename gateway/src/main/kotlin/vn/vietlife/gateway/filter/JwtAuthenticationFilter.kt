@@ -19,7 +19,12 @@ class JwtAuthenticationFilter(
 ) : GlobalFilter {
 
     private val excludedPaths =
-        listOf("/auth-service/api/v1/auth/**", "/**/v1/api-docs", "/api/v1/public/**", "/file-service/api/v1/public/**")
+        listOf(
+            "/auth-service/api/v1/auth/**",
+            "/**/v1/api-docs",
+            "/admin-service/api/v1/public/**",
+            "/file-service/api/v1/public/**"
+        )
     private val matcher = AntPathMatcher()
 
     override fun filter(exchange: ServerWebExchange, chain: GatewayFilterChain): Mono<Void> {

@@ -1,10 +1,17 @@
-package vn.vietlife
+package vn.vietlife.reportservice.export.service
 
 import org.jooq.*
 import org.jooq.impl.DSL
 import org.springframework.stereotype.Service
-import vn.vietlife.business.*
-import vn.vietlife.business.JoinType
+import vn.vietlife.reportservice.export.ConditionQuery
+import vn.vietlife.reportservice.export.Dim
+import vn.vietlife.reportservice.export.DynamicQuery
+import vn.vietlife.reportservice.export.Fact
+import vn.vietlife.reportservice.export.FieldRefQuery
+import vn.vietlife.reportservice.export.JoinTableQuery
+import vn.vietlife.reportservice.export.JoinType
+import vn.vietlife.reportservice.export.SelectFieldSpec
+import vn.vietlife.reportservice.export.TableQuery
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalDateTime
