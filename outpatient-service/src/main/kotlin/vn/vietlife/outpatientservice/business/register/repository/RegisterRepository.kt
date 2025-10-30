@@ -143,7 +143,7 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
                    registerType.name       AS registerTypeName,
                    rs.type_price_id        AS priceType
             FROM hms.register r
-                     JOIN hms.exam e ON r.id = e.register_id AND e.exam_doc_type = :examDocType
+                     JOIN hms.exam e ON r.id = e.register_id AND e.exam_doc_type = CAST(:#{#examDocType.name} AS hms.examination_doc_type)
                      LEFT JOIN hms.patient p ON r.patient_id = p.id
                      LEFT JOIN system.sys_category gender ON p.gender = gender.id AND p.is_deleted = false AND p.is_active = true
                      LEFT JOIN system.sys_category priority ON r.priority_type = priority.id AND p.is_deleted = false AND p.is_active = true

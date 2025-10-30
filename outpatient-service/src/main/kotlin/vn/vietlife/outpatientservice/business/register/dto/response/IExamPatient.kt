@@ -15,10 +15,10 @@ interface IExamPatient {
     val doctorId: UUID?
     val doctorName: String?
     val protocolId: UUID?
-    val examDocType: Int?
+    val examDocType: String?
     val examDate: LocalDate?
     val examTime: LocalDateTime?
-    val examStatus: Int?
+    val examStatus: String
     val finishedAt: LocalDateTime?
     val hasSurvey: Boolean?
 }
