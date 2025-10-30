@@ -302,7 +302,8 @@ WHERE rs.is_active = TRUE
        request_type.name                     AS requestType,
        dept_service.name                     AS deptService,
        COALESCE(resource_user.name, 'Khác ') AS resourceUser,
-       rs.status                             AS status
+       rs.status                             AS status,
+       rs.fee_status                         AS feeStatus
 
 FROM hms.register_service rs
          LEFT JOIN hms.register r ON r.id = rs.register_id
