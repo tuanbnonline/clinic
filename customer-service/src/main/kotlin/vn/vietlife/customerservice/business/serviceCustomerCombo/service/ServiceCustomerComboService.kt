@@ -222,4 +222,8 @@ class ServiceCustomerComboService(
     fun getTotalAmountByServiceComboCustomerId(serviceComboCustomerId: UUID): ServiceComboCustomerAmount? {
         return repository.getTotalAmountByServiceComboCustomerId(serviceComboCustomerId)
     }
+
+    fun getServiceComboCustomerForMember(serviceComboCustomerId: UUID): ServiceComboProjection {
+        return repository.getServiceComboCustomerForMember(serviceComboCustomerId)
+    }
 }

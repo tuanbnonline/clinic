@@ -113,4 +113,24 @@ WHERE scc.is_deleted = FALSE
     fun getTotalAmountByServiceComboCustomerId(serviceComboCustomerId: UUID): ServiceComboCustomerAmount?
 
 
+    @Query(
+        value = """
+        select 
+               scc.id as id,
+               p.full_name       as customerName,
+               sc.code           as comboCode,
+               sc.name           as comboName,
+               sc.id             as comboId,
+               scc.contract_number as contractNumber,
+               scc.is_active as isActive
+        from hms.service_combo_customer scc
+             left join hms.patient p on scc.customer_id = p.id and p.is_deleted = false and p.is_active = true
+             left join system.sys_service_combo sc on scc.combo_id = sc.id and sc.is_deleted = false and sc.is_active = true
+         where scc.is_deleted = false
+         and (coalesce(:serviceComboCustomerId, null) is null or scc.id = :serviceComboCustomerId)
+    """,
+        nativeQuery = true
+    )
+    fun getServiceComboCustomerForMember(serviceComboCustomerId: UUID?): ServiceComboProjection
+
 }

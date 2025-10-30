@@ -4,10 +4,6 @@ import org.springframework.jdbc.core.BeanPropertyRowMapper
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate
 import org.springframework.stereotype.Component
-import vn.vietlife.sercurity.dto.ActionProjection
-import vn.vietlife.sercurity.dto.RoleMenuActionProjection
-import vn.vietlife.sercurity.dto.UserMenuActionProjection
-import vn.vietlife.sercurity.dto.UserSiteRoleProjection
 import java.util.*
 
 @Component
