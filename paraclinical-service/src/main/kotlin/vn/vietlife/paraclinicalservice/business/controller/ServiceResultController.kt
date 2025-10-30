@@ -32,7 +32,7 @@ class ServiceResultController(
     )
 
     @PostMapping("{registerServiceId}/cancel")
-    fun cancelExecution(@PathVariable registerServiceId: UUID, @RequestParam registerServiceStatus: RegisterServiceStatus) = BaseResponse(
-        serviceResultService.cancelExecution(registerServiceId, registerServiceStatus)
+    fun cancelExecutionOrCancelConfirm(@PathVariable registerServiceId: UUID, @RequestParam registerServiceStatus: RegisterServiceStatus) = BaseResponse(
+        serviceResultService.cancelExecutionOrCancelConfirm(registerServiceId, registerServiceStatus)
     )
 }

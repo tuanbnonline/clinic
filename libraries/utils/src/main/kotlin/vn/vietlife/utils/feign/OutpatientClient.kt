@@ -44,7 +44,10 @@ interface OutpatientClient {
     @PostMapping("/api/v1/exam/insert-after-payment")
     fun insertExam(@RequestBody lstRegisterServiceId: MutableList<UUID>): ResponseEntity<Void>
 
-    @PutMapping("/api/v1/register-service/update-status-register-service")
-    fun updateStatusRegisterService(@RequestParam registerServiceId: UUID, @RequestParam registerServiceStatus: RegisterServiceStatus?, @RequestParam userService: UUID?, isFilm: Boolean): ResponseEntity<Void>
+    @PutMapping("/api/v1/register-service/update-execute-parachlinical")
+    fun updateRegisterServiceWhenExecuteParaclinical(@RequestParam registerServiceId: UUID, @RequestParam registerServiceStatus: RegisterServiceStatus?, @RequestParam userService: UUID?, isFilm: Boolean): ResponseEntity<Void>
+
+    @PutMapping("/api/v1/register-service/update-cancel-parachlinical")
+    fun updateStatusRegisterServiceWhenCancelParaclinical(@RequestParam registerServiceId: UUID, @RequestParam registerServiceStatus: RegisterServiceStatus?): ResponseEntity<Void>
 
 }

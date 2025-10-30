@@ -587,7 +587,7 @@ class RegisterServiceService(
 
     fun getByRegisterOrder(registerOrderId: UUID) = registerServiceRepository.findByRegisterOrder(registerOrderId)
 
-    fun updateStatusRegisterService(
+    fun updateRegisterServiceWhenExecuteParaclinical(
         registerServiceId: UUID,
         registerServiceStatus: RegisterServiceStatus?,
         userService: UUID?, isFilm: Boolean
@@ -601,7 +601,7 @@ class RegisterServiceService(
                 registerServiceRepository.save(it)
             }
         } catch (e: Exception) {
-            logger.error("Error updating status register services after paraclinical tests: ${e.message}", e)
+            logger.error("Error updating register services after paraclinical tests: ${e.message}", e)
             throw e
         }
     }
@@ -714,13 +714,20 @@ class RegisterServiceService(
             }
     }
 
-    fun updateStatusWhenPerformingParaclinical(
-        registerServiceId: UUID, status: RegisterServiceStatus
+    fun updateStatusRegisterServiceWhenCancelParaclinical(
+        registerServiceId: UUID, registerServiceStatus: RegisterServiceStatus
     ): RegisterServiceEntity? {
         return try {
+
             val entity = registerServiceRepository.findById(registerServiceId).orElse(null)
+
+            val newRegisterServiceStatus = when (registerServiceStatus) {
+                RegisterServiceStatus.EXECUTING -> RegisterServiceStatus.PENDING_EXECUTION
+                RegisterServiceStatus.PENDING_RESULT -> RegisterServiceStatus.PENDING_CONFIRMATION
+                else -> null
+            }
             entity?.let {
-                it.status = status
+                it.status = newRegisterServiceStatus
                 registerServiceRepository.save(it)
             }
         } catch (e: Exception) {
