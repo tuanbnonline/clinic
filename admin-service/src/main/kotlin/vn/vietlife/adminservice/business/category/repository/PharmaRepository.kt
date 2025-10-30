@@ -120,4 +120,24 @@ interface PharmaRepository : ICategoryHasCodeRepository<Pharma> {
     )
     fun searchSimple(search: SearchPharmaRequestDTO, pageable: Pageable): Page<Pharma>
     fun findByIsActiveTrueAndIsDeletedFalse(): List<Pharma>
+
+    fun findAllByCodeInAndIsDeletedFalseAndIsActiveTrue(codes: List<String>): List<Pharma>
+
+    @Query(
+        """
+            SELECT new vn.vietlife.adminservice.business.category.dto.response.PharmaDTO(
+                p.id, p.code, p.name
+            )
+            FROM Pharma p
+            WHERE (:codes IS NULL OR p.code IN (:codes))
+              AND (:names IS NULL OR p.name IN (:names))
+              AND p.isDeleted = false
+              AND p.isActive = true
+        """
+    )
+    fun findByCodeInAndNameIn(
+        @Param("codes") codes: List<String>?,
+        @Param("names") names: List<String>?
+    ): List<PharmaDTO>
+
 }

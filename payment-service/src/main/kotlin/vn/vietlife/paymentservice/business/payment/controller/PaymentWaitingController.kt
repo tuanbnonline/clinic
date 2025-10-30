@@ -20,21 +20,16 @@ class PaymentWaitingController(
     @GetMapping("")
     fun search(
         search: PaymentWaitingRequestDTO?, pageable: Pageable
-    ): BaseResponse {
-        return BaseResponse(paymentWaitingService.search(search, pageable))
-    }
+    ) = BaseResponse(paymentWaitingService.search(search, pageable))
 
     @GetMapping("/{patientId}")
     fun findInforPatient(
         @PathVariable patientId: UUID,
         @RequestParam(required = false) registerId: UUID?,
         @RequestParam(required = false) serviceComboCustomerId: UUID?
-    ): BaseResponse {
-        return BaseResponse(paymentWaitingService.findInforPatient(patientId, registerId, serviceComboCustomerId))
-    }
+    ) = BaseResponse(paymentWaitingService.findInforPatient(patientId, registerId, serviceComboCustomerId))
 
     @GetMapping("/{patientId}/get-register-service")
-    fun getLstRegisterServiceByPatientId(@PathVariable patientId: UUID): BaseResponse {
-        return BaseResponse(paymentWaitingService.getLstRegisterServiceByPatientId(patientId))
-    }
+    fun getLstRegisterServiceByPatientId(@PathVariable patientId: UUID) =
+        BaseResponse(paymentWaitingService.getLstRegisterServiceByPatientId(patientId))
 }

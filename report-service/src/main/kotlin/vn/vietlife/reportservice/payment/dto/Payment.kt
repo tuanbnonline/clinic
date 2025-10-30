@@ -65,6 +65,11 @@ interface FeePrintRes {
     var patientLeftover: BigDecimal?
     var feeDate: LocalDate?
     var feeDiscount: BigDecimal?
+    var definitiveDiagnosis: String?
+    var treatmentConclusion: String?
+    var dateOfBirth: String?
+    var phoneNumber: String?
+    var registerDate: String?
 }
 
 interface FeeDetailPrintRes {
@@ -101,6 +106,55 @@ interface FeeReturnPrintRes {
     var siteEmail: String?
     var siteFax: String?
     var createdBy: String?
+}
+interface FeeCashOtherPrintRes {
+    var feeCashOtherId: UUID?
+    var serialNumber: String?
+    var date: String?
+    var bookNumber: String?
+    var payerName: String?
+    var code: String?
+    var unit: String?
+    var debt: String?
+    var fullAddress: String?
+    var co: String?
+    var reason: String?
+    var total: BigDecimal?
+    var totalDoc: String?
+    var attach: String?
+    var manage: String?
+    var chiefAccountant: String?
+    var treasurer: String?
+    var siteName: String?
+    var siteAddress: String?
+    var sitePhone: String?
+    var siteEmail: String?
+    var siteFax: String?
+}
+
+interface FeeExpensePrintRes {
+    var feeCashOtherId: UUID?
+    var serialNumber: String?
+    var date: String?
+    var bookNumber: String?
+    var receivedName: String?
+    var code: String?
+    var unit: String?
+    var debt: String?
+    var fullAddress: String?
+    var co: String?
+    var reason: String?
+    var total: BigDecimal?
+    var totalDoc: String?
+    var attach: String?
+    var manage: String?
+    var chiefAccountant: String?
+    var treasurer: String?
+    var siteName: String?
+    var siteAddress: String?
+    var sitePhone: String?
+    var siteEmail: String?
+    var siteFax: String?
 }
 
 interface BC01TongHopThuChiRes {
@@ -166,3 +220,70 @@ interface BC014ChiTietPhieuChiRes {
     var description: String?
     var amount: BigDecimal?
 }
+
+interface BC023DTChuaThucHienRes {
+    var feeDate: String?
+    var registerCode: String?
+    var patientCode: String?
+    var patientName: String?
+    var phoneNumber: String?
+    var gender: String?
+    var dateOfBirth: String?
+    var age: String?
+    var fullAddress: String?
+    var serviceGroupName: String?
+    var serviceName: String?
+    var quantity: Int?
+    var feePriceBase: BigDecimal?
+    var feeTotalRevenue: BigDecimal?
+    var unrealizedRevenue: BigDecimal?
+}
+
+interface BCDoanhThuDVChiTietRes {
+    var feeDate: String?
+    var registerCode: String?
+    var patientCode: String?
+    var patientName: String?
+    var feeNumber: String?
+    var serviceGroupName: String?
+    var serviceName: String?
+    var quantity: Int?
+    var feePriceBase: BigDecimal?
+    var surcharge: BigDecimal?
+    var insuranceAmount: BigDecimal?
+    var feeTotalRevenue: BigDecimal?
+    var feeTotalAmount: BigDecimal?
+    var feeDiscount: BigDecimal?
+    var deduction: BigDecimal?
+    var reductionRate: BigDecimal?
+    var discountReason: String?
+    var discountRefNo: String?
+    var feeTotalPaid: BigDecimal?
+    var cashAmount: BigDecimal?
+    var transferAmount: BigDecimal?
+    var walletAmount: BigDecimal?
+    var otherAmount: BigDecimal?
+    var feePaymentMethod: String?
+    var registerCodeFirst: String?
+    var resourceVisit: String?
+    var resourceUser: String?
+    var specName: String?
+    var saleName: String?
+    var userOrder: String?
+    var userService: String?
+    var contractNumber: String?
+    var comboName: String?
+    var description: String?
+}
+
+interface FeeDetailRes {
+    var serviceGroupId: UUID?
+    var serviceGroupName: String?
+    var serviceName: String?
+    var unit: String?
+    var priceBase: BigDecimal?
+    var quantity: Int?
+    var feeTotalRevenue: BigDecimal?
+}
+
+

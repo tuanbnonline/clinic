@@ -12,14 +12,14 @@ import java.util.*
 
 @RestController
 @RequestMapping("/api/v1/category")
-class  CategoryController(
+class CategoryController(
     private val categoryService: CategoryService
 ) {
 
     @GetMapping("/search")
-    fun search(searchModel: CategorySearchModel, pageable: Pageable = Pageable.unpaged()): BaseResponse {
-        return BaseResponse(categoryService.searchDetail(searchModel, pageable))
-    }
+    fun search(searchModel: CategorySearchModel, pageable: Pageable = Pageable.unpaged()) =
+        BaseResponse(categoryService.searchDetail(searchModel, pageable))
+
 
     @GetMapping("/active")
     fun findAllActiveByGroupCode(groupCode: String) = BaseResponse(categoryService.findAllActiveByGroupCode(groupCode))

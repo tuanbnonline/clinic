@@ -23,32 +23,24 @@ class PromotionProgramController(
     private val promotionProgramService: PromotionProgramService,
 ) {
     @GetMapping
-    fun search(search: SearchPromotionProgramDTO, pageable: Pageable): BaseResponse {
-        return BaseResponse(promotionProgramService.search(search, pageable))
-    }
+    fun search(search: SearchPromotionProgramDTO, pageable: Pageable) =
+        BaseResponse(promotionProgramService.search(search, pageable))
 
     @GetMapping("/search-detail")
-    fun searchAllDetail(search: SearchPromotionProgramDTO, pageable: Pageable): BaseResponse {
-        return BaseResponse(promotionProgramService.searchAllDetail(search, pageable))
-    }
+    fun searchAllDetail(search: SearchPromotionProgramDTO, pageable: Pageable) =
+        BaseResponse(promotionProgramService.searchAllDetail(search, pageable))
 
     @GetMapping("/{id}")
-    fun getById(@PathVariable id: UUID): BaseResponse {
-        return BaseResponse(promotionProgramService.getById(id))
-    }
+    fun getById(@PathVariable id: UUID) = BaseResponse(promotionProgramService.getById(id))
 
     @PostMapping
-    fun create(@Validated @RequestBody request: PromotionProgramRequestDTO): BaseResponse {
-        return BaseResponse(promotionProgramService.create(request))
-    }
+    fun create(@Validated @RequestBody request: PromotionProgramRequestDTO) =
+        BaseResponse(promotionProgramService.create(request))
 
     @PutMapping("/{id}")
-    fun update(@PathVariable id: UUID, @RequestBody request: PromotionProgramRequestDTO): BaseResponse {
-        return BaseResponse(promotionProgramService.update(id, request))
-    }
+    fun update(@PathVariable id: UUID, @RequestBody request: PromotionProgramRequestDTO) =
+        BaseResponse(promotionProgramService.update(id, request))
 
     @DeleteMapping("/{id}")
-    fun delete(@PathVariable id: UUID): BaseResponse {
-        return BaseResponse(promotionProgramService.delete(id))
-    }
+    fun delete(@PathVariable id: UUID) = BaseResponse(promotionProgramService.delete(id))
 }

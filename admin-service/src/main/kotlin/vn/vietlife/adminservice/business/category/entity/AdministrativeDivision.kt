@@ -1,10 +1,9 @@
 package vn.vietlife.adminservice.business.category.entity
 
-import jakarta.persistence.Entity
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
+import jakarta.persistence.*
+import org.hibernate.annotations.Type
+import vn.vietlife.core.config.enum.AdministrativeDivisionTypeEnumType
+import vn.vietlife.core.constant.admin.AdministrativeDivisionType
 import vn.vietlife.utils.audit.BaseEntity
 import java.util.*
 
@@ -15,7 +14,9 @@ class AdministrativeDivision(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     var id: UUID? = null,
-    var type: Type? = null,
+    @Type(AdministrativeDivisionTypeEnumType::class)
+    @Column(columnDefinition = "system.administrative_division_type")
+    var type: AdministrativeDivisionType? = null,
     var code: String? = null,
     var name: String? = null,
     var parentId: UUID? = null,
@@ -25,9 +26,5 @@ class AdministrativeDivision(
     var isActive: Boolean = false,
     var isDeleted: Boolean = false,
 ) : BaseEntity() {
-    enum class Type {
-        PROVINCE,
-        DISTRICT,
-        WARD,
-    }
+
 }

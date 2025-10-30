@@ -32,6 +32,9 @@ repositories {
 }
 
 dependencies {
+    implementation(project(":libraries:utils"))
+    implementation(project(":libraries:core"))
+    implementation(project(":libraries:excel-util"))
     implementation("org.springframework.boot:spring-boot-starter-web")
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("org.springframework.boot:spring-boot-starter-validation")
@@ -42,6 +45,8 @@ dependencies {
     implementation("com.fasterxml.jackson.module:jackson-module-kotlin")
     implementation("org.jetbrains.kotlin:kotlin-reflect")
     implementation("org.springframework.cloud:spring-cloud-starter-netflix-eureka-client")
+    implementation("org.modelmapper:modelmapper:3.2.2")
+    implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.9")
 
     implementation("org.apache.poi:poi-ooxml:5.4.1")
 //    implementation("org.springframework.cloud:spring-cloud-starter-netflix-eureka-client")
@@ -50,9 +55,6 @@ dependencies {
     implementation("net.sf.jasperreports:jasperreports:7.0.3")
     implementation("net.sf.jasperreports:jasperreports-fonts:7.0.3")
     implementation("net.sf.jasperreports:jasperreports-pdf:7.0.3")
-
-    implementation(project(":libraries:utils"))
-    implementation(project(":libraries:core"))
 
     implementation("com.fasterxml.jackson.datatype:jackson-datatype-hibernate6:2.19.2")
     implementation("org.springframework.boot:spring-boot-starter-jooq:3.5.4")
@@ -77,9 +79,9 @@ jooq {
 
         jdbc {
             driver = "org.postgresql.Driver"
-            url = "jdbc:postgresql://172.16.0.253:6543/vld_smart_his"
+            url = "jdbc:postgresql://172.16.0.89:5678/vld_smart_his"
             user = "postgres"
-            password = "123456a@"
+            password = "vld_psql_admin"
         }
 
         generator {
@@ -115,9 +117,9 @@ jooq {
 
                 jdbc {
                     driver = "org.postgresql.Driver"
-                    url = "jdbc:postgresql://172.16.0.253:6543/vld_smart_his"
+                    url = "jdbc:postgresql://172.16.0.89:5678/vld_smart_his"
                     user = "postgres"
-                    password = "123456a@"
+                    password = "vld_psql_admin"
                 }
 
                 generator {

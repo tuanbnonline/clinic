@@ -1,8 +1,11 @@
 package vn.vietlife.outpatientservice.business.examination.entity
 
 import jakarta.persistence.*
-import vn.vietlife.outpatientservice.business.register.constants.ExaminationDocType
-import vn.vietlife.outpatientservice.business.register.constants.ExaminationStatus
+import org.hibernate.annotations.Type
+import vn.vietlife.core.config.enum.ExaminationDocTypeEnumType
+import vn.vietlife.core.config.enum.ExaminationStatusEnumType
+import vn.vietlife.core.constant.outpatient.ExaminationDocType
+import vn.vietlife.core.constant.outpatient.ExaminationStatus
 import vn.vietlife.utils.audit.BaseEntity
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -22,9 +25,13 @@ data class ExamEntity(
     var doctorId: UUID? = null,
     var protocolId: UUID? = null,
     var examNumber: String? = null,
+    @Type(ExaminationDocTypeEnumType::class)
+    @Column(columnDefinition = "hms.examination_doc_type")
     var examDocType: ExaminationDocType? = null,
     var examDate: LocalDate? = null,
     var examTime: LocalDateTime? = null,
+    @Type(ExaminationStatusEnumType::class)
+    @Column(columnDefinition = "hms.examination_status")
     var examStatus: ExaminationStatus? = null,
     var finishedAt: LocalDateTime? = null,
     var hasSurvey: Boolean? = false,

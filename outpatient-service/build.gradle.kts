@@ -20,6 +20,7 @@ dependencies {
     implementation(project(":libraries:utils"))
     implementation(project(":libraries:core"))
     implementation(project(":libraries:security"))
+    implementation(project(":libraries:saga"))
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("org.springframework.boot:spring-boot-starter-web")
     implementation("org.mybatis.spring.boot:mybatis-spring-boot-starter:3.0.5")
@@ -41,7 +42,7 @@ dependencies {
     annotationProcessor("org.projectlombok:lombok:1.18.30")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.1")
 
-    implementation("dev.nicklasw:squiggly-filter-jackson:2.0.1")
+    implementation("com.github.gavlyukovskiy:datasource-proxy-spring-boot-starter:1.12.0")
 }
 dependencyManagement {
     imports {

@@ -1,6 +1,7 @@
 package vn.vietlife.adminservice.business.category.dto.response
 
 import vn.vietlife.adminservice.business.category.entity.EmployeePartnerSale
+import vn.vietlife.core.constant.admin.EmployeePartnerSaleStatus
 import java.io.Serializable
 import java.time.LocalDate
 import java.util.*
@@ -20,7 +21,7 @@ data class EmployeePartnerSaleDTO(
     var endDate: LocalDate? = null,
     var facilityId: UUID? = null,
     var facilityName: String? = null,
-    var status: EmployeePartnerSale.Status? = null
+    var status: EmployeePartnerSaleStatus? = null
 ) : Serializable {
     constructor(c: EmployeePartnerSale, partnerName: String?, employeeName: String?, facilityName: String?) : this(
         id = c.id,

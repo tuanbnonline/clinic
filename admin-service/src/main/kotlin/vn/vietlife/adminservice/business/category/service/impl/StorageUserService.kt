@@ -12,7 +12,7 @@ import vn.vietlife.adminservice.business.category.exception.StorageUserExistsRol
 import vn.vietlife.adminservice.business.category.exception.StorageUserManagerRoleException
 import vn.vietlife.adminservice.business.category.exception.StorageUserNotFoundException
 import vn.vietlife.adminservice.business.category.repository.StorageUserRepository
-import vn.vietlife.adminservice.constant.StorageRole
+import vn.vietlife.core.constant.admin.StorageRole
 import java.util.*
 
 @Service

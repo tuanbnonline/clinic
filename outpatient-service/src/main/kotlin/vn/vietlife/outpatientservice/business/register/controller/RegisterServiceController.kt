@@ -15,6 +15,7 @@ import vn.vietlife.outpatientservice.business.register.dto.request.registerservi
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceDeptRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceFunctionalTestRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.SearchRegisterServiceRequest
+import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.RegisterServiceStatistics
 import vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEntity
 import vn.vietlife.outpatientservice.business.register.service.RegisterServiceService
 import vn.vietlife.utils.RequestUtils
@@ -29,26 +30,20 @@ class RegisterServiceController(
 ) {
 
     @GetMapping("/search")
-    fun search(search: SearchRegisterServiceRequest, pageable: Pageable): BaseResponse {
-        return BaseResponse(registerServiceService.search(search, pageable))
-    }
+    fun search(search: SearchRegisterServiceRequest, pageable: Pageable) =
+        BaseResponse(registerServiceService.search(search, pageable))
 
     @GetMapping("/{id}")
-    fun findRegisterServiceById(@PathVariable id: UUID): BaseResponse {
-        return BaseResponse(registerServiceService.findById(id))
-    }
+    fun findRegisterServiceById(@PathVariable id: UUID) = BaseResponse(registerServiceService.findById(id))
 
     @PutMapping("update-list-register-service")
     fun updateLstRegisterService(
         @RequestBody lstRegisterService: List<RegisterServiceEntity>,
-    ): BaseResponse {
-        return BaseResponse(registerServiceService.updateLstRegisterService(lstRegisterService))
-    }
+    ) = BaseResponse(registerServiceService.updateLstRegisterService(lstRegisterService))
 
     @GetMapping("/waiting-patient")
-    fun getWaitingPatientService(@RequestParam serviceId: UUID): BaseResponse {
-        return BaseResponse(registerServiceService.getWaitingPatientService(serviceId))
-    }
+    fun getWaitingPatientService(@RequestParam serviceId: UUID) =
+        BaseResponse(registerServiceService.getWaitingPatientService(serviceId))
 
     @GetMapping("/{registerId}/prescribed")
     fun getStandalonePrescribedServices(@PathVariable registerId: UUID) =
@@ -61,12 +56,14 @@ class RegisterServiceController(
     ) = BaseResponse(registerServiceService.savePrescribedServices(registerId, prescribedServices))
 
     @GetMapping("/coordination")
-    fun getLstRSCoordination(request: RegisterServiceCoordinationRequest, pageable: Pageable): BaseResponse {
-        return BaseResponse(registerServiceService.getLstRSCoordination(request, pageable))
-    }
+    fun getLstRSCoordination(request: RegisterServiceCoordinationRequest, pageable: Pageable) =
+        BaseResponse(registerServiceService.getLstRSCoordination(request, pageable))
 
     @GetMapping("/statistics")
-    fun statisticsRegisterService(request: RegisterServiceCoordinationRequest, pageable: Pageable): BaseResponse {
+    fun statisticsRegisterService(
+        request: RegisterServiceCoordinationRequest,
+        pageable: Pageable
+    ): BaseResponse<List<RegisterServiceStatistics>> {
         request.siteId = requestUtils.getSiteId()!!
         return BaseResponse(registerServiceService.statisticsRegisterService(request, pageable))
     }
@@ -74,41 +71,46 @@ class RegisterServiceController(
     @PutMapping("/dept-service")
     fun updateDeptService(
         @RequestBody registerService: RegisterServiceDeptRequest,
-    ): BaseResponse {
-        return BaseResponse(registerServiceService.updateDeptService(registerService))
-    }
+    ) = BaseResponse(registerServiceService.updateDeptService(registerService))
 
     @GetMapping("{serviceTypeCode}/paraclinical-test/search")
     fun getLstRSParaclinicalTest(
         @PathVariable serviceTypeCode: String?,
         request: RegisterServiceFunctionalTestRequest,
         pageable: Pageable,
-    ): BaseResponse {
-        return BaseResponse(registerServiceService.getLstRSParaclinicalTest(serviceTypeCode, request, pageable))
-    }
+    ) = BaseResponse(registerServiceService.getLstRSParaclinicalTest(serviceTypeCode, request, pageable))
 
     @GetMapping("get-price/{registerServiceId}")
-    fun getPrice(@PathVariable registerServiceId: UUID): BaseResponse {
-        return BaseResponse(registerServiceService.getPrice(registerServiceId))
-    }
+    fun getPrice(@PathVariable registerServiceId: UUID) =
+        BaseResponse(registerServiceService.getPrice(registerServiceId))
 
     @GetMapping("/{registerServiceId}/information-service")
-    fun findInforRegisterServiceById(@PathVariable registerServiceId: UUID): BaseResponse {
-        return BaseResponse(registerServiceService.findInforRegisterServiceById(registerServiceId))
-    }
+    fun findInforRegisterServiceById(@PathVariable registerServiceId: UUID) =
+        BaseResponse(registerServiceService.findInforRegisterServiceById(registerServiceId))
 
     @GetMapping("/{id}/details")
-    fun getByIdDetails(@PathVariable id: UUID): BaseResponse = BaseResponse(registerServiceService.findByIdDetail(id))
+    fun getByIdDetails(@PathVariable id: UUID) = BaseResponse(registerServiceService.findByIdDetail(id))
 
     @GetMapping("by-register-order")
-    fun getByRegisterOrder(registerOrderId: UUID): BaseResponse {
-        return BaseResponse(registerServiceService.getByRegisterOrder(registerOrderId))
-    }
+    fun getByRegisterOrder(registerOrderId: UUID) =
+        BaseResponse(registerServiceService.getByRegisterOrder(registerOrderId))
 
-    @PutMapping("update-status-register-service")
-    fun updateStatusRegisterService(
+    @PutMapping("update-execute-parachlinical")
+    fun updateRegisterServiceWhenExecuteParaclinical(
+        registerServiceId: UUID, registerServiceStatus: RegisterServiceStatus,
+        userService: UUID?, isFilm: Boolean
+    ) = BaseResponse(
+        registerServiceService.updateRegisterServiceWhenExecuteParaclinical(
+            registerServiceId, registerServiceStatus,
+            userService, isFilm
+        )
+    )
+
+    @PutMapping("update-cancel-parachlinical")
+    fun updateStatusRegisterServiceWhenCancelParaclinical(
         registerServiceId: UUID, registerServiceStatus: RegisterServiceStatus
-    ): BaseResponse {
-        return BaseResponse(registerServiceService.updateStatusRegisterService(registerServiceId, registerServiceStatus))
-    }
+    ) = BaseResponse(
+        registerServiceService.updateStatusRegisterServiceWhenCancelParaclinical(registerServiceId, registerServiceStatus)
+    )
+
 }

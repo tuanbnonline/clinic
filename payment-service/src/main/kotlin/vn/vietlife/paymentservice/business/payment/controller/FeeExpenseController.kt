@@ -16,18 +16,13 @@ import vn.vietlife.utils.payload.BaseResponse
 class FeeExpenseController(
     val feeExpenseService: FeeExpenseService
 ) {
-
     @PostMapping("")
     fun createFeeExpense(
         @RequestBody feeExpenseRequest: FeeExpenseRequest?
-    ): BaseResponse {
-        return BaseResponse(feeExpenseService.saveFeeExpense(feeExpenseRequest))
-    }
+    ) = BaseResponse(feeExpenseService.saveFeeExpense(feeExpenseRequest))
 
     @GetMapping("")
     fun search(
         search: FeeExpenseSearchModel, pageable: Pageable
-    ): BaseResponse {
-        return BaseResponse(feeExpenseService.search(search, pageable))
-    }
+    ) = BaseResponse(feeExpenseService.search(search, pageable))
 }

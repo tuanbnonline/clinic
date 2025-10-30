@@ -21,35 +21,27 @@ class FeeCancelController(
     @PostMapping("")
     fun createFeeCancel(
         @RequestBody feeCancelRequestDTO: FeeCancelRequestDTO?
-    ): BaseResponse {
-        return BaseResponse(feeCancelService.createFeeCancel(feeCancelRequestDTO))
-    }
+    ) = BaseResponse(feeCancelService.createFeeCancel(feeCancelRequestDTO))
 
     @GetMapping("{serviceComboCustomerId}/get-by-combo")
-    fun getLstFeeCancelByCombo(@PathVariable serviceComboCustomerId: UUID, pageable: Pageable): BaseResponse {
-        return BaseResponse(feeCancelService.getFeeCancelByCombo(serviceComboCustomerId, pageable))
-    }
+    fun getLstFeeCancelByCombo(@PathVariable serviceComboCustomerId: UUID, pageable: Pageable) =
+        BaseResponse(feeCancelService.getFeeCancelByCombo(serviceComboCustomerId, pageable))
 
     @GetMapping("{registerId}")
-    fun getLstFeeCancelByRegisterId(@PathVariable registerId: UUID, pageable: Pageable): BaseResponse {
-        return BaseResponse(feeCancelService.getLstFeeCancelByRegisterId(registerId, pageable))
-    }
+    fun getLstFeeCancelByRegisterId(@PathVariable registerId: UUID, pageable: Pageable) =
+        BaseResponse(feeCancelService.getLstFeeCancelByRegisterId(registerId, pageable))
 
     @GetMapping("{patientId}/for-return")
     fun getLstFeeCancelReturn(
         @PathVariable patientId: UUID?,
         @RequestParam registerId: UUID?,
         @RequestParam typeCancel: String?
-    ): BaseResponse {
-        return BaseResponse(feeCancelService.getLstFeeCancelForReturn(patientId, registerId, typeCancel))
-    }
+    ) = BaseResponse(feeCancelService.getLstFeeCancelForReturn(patientId, registerId, typeCancel))
 
     @GetMapping("{patientId}/for-return-combo")
     fun getFeeCancelReturnCombo(
         @PathVariable patientId: UUID?,
         @RequestParam serviceComboCustomerId: UUID?,
         @RequestParam typeCancel: String?
-    ): BaseResponse {
-        return BaseResponse(feeCancelService.getFeeCancelForReturnCombo(patientId,serviceComboCustomerId, typeCancel))
-    }
+    ) = BaseResponse(feeCancelService.getFeeCancelForReturnCombo(patientId, serviceComboCustomerId, typeCancel))
 }

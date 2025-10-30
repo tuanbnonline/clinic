@@ -1,8 +1,12 @@
 package vn.vietlife.adminservice.business.category.entity
 
+import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.Table
 import jakarta.validation.constraints.NotNull
+import org.hibernate.annotations.Type
+import vn.vietlife.core.config.enum.ScopeEnumType
+import vn.vietlife.core.constant.Scope
 import vn.vietlife.utils.exception.ErrorCode
 import java.util.*
 
@@ -41,6 +45,8 @@ class Pharma(
     var vnNumDoc: String? = null,
     var vnIndexDoc: String? = null,
     var vnNameDoc: String? = null,
+    @Type(ScopeEnumType::class)
+    @Column(columnDefinition = "hms.scope")
     var scope: Scope? = null,
     var integrationNational: Boolean? = null,
     var expireNotify: Int? = null,
@@ -49,8 +55,8 @@ class Pharma(
     override var name: String? = null,
 ) : ACategory(), ICategory
 
-enum class Scope {
-    OUTPATIENT,         // Ngoại trú
-    INPATIENT,          // Nội trú
-    BOTH_IN_AND_OUT     // Cả nội trú và ngoại trú
-}
+//enum class Scope {
+//    OUTPATIENT,         // Ngoại trú
+//    INPATIENT,          // Nội trú
+//    BOTH_IN_AND_OUT     // Cả nội trú và ngoại trú
+//}

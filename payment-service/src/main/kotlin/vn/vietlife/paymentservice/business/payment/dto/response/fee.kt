@@ -69,6 +69,7 @@ interface PaymentHistoriesProjection {
     fun getFeeTime(): LocalDateTime?
     fun getFeeDept(): UUID?
     fun getFeeEmp(): UUID?
+    fun getServiceName(): String?
     fun getFeeRefundDate(): LocalDate?
     fun getFeeRefundTime(): LocalDateTime?
     fun getFeeRefundEmp(): UUID?

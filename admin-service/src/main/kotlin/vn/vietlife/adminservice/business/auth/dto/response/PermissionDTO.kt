@@ -12,7 +12,9 @@ data class PermissionDTO(
     var description: String? = null,
     var isActive: Boolean? = true,
 
+    var actionId: UUID? = null,
     var actionName: String? = null,
+    var resourceId: UUID? = null,
     var resourceName: String? = null,
 ) {
     constructor(permission: Permission, action: Action?, resource: Resource?) : this(
@@ -21,7 +23,9 @@ data class PermissionDTO(
         name = permission.name,
         description = permission.description,
         isActive = permission.isActive,
+        actionId = action?.id,
         actionName = action?.name,
+        resourceId = resource?.id,
         resourceName = resource?.name
     )
 }

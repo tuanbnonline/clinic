@@ -1,8 +1,8 @@
 spring:
   datasource:
-    url: jdbc:postgresql://172.16.0.253:6543/vld_smart_his
-    username: postgres
-    password: 123456a@
+    url: ${DATABASE_URL:jdbc:postgresql://172.16.0.89:5678/vld_smart_his}
+    username: ${DATABASE_USERNAME:postgres}
+    password: ${DATABASE_PASSWORD:vld_psql_admin}
     driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
@@ -24,3 +24,11 @@ minio:
   accessKey: minioadmin
   secretKey: minioadmin
   bucket: my-bucket
+
+springdoc:
+  api-docs:
+    enabled: true
+    path: /v1/api-docs
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html

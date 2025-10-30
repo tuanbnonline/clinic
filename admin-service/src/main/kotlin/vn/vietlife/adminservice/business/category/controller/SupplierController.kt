@@ -22,33 +22,22 @@ class SupplierController(
     private val service: SupplierService
 ) {
     @GetMapping("/search")
-    fun search(searchModel: SearchSupplierRequestDTO, pageable: Pageable): BaseResponse {
-        return BaseResponse(service.search(searchModel, pageable))
-    }
+    fun search(searchModel: SearchSupplierRequestDTO, pageable: Pageable) =
+        BaseResponse(service.search(searchModel, pageable))
 
     @GetMapping("/{id}")
-    fun getById(@PathVariable("id") id: UUID): BaseResponse {
-        return BaseResponse(service.getById(id))
-    }
+    fun getById(@PathVariable("id") id: UUID) = BaseResponse(service.getById(id))
 
     @GetMapping("/{id}/full-info")
-    fun getFullInfoById(@PathVariable("id") id: UUID): BaseResponse {
-        return BaseResponse(service.getFullInfoById(id))
-    }
+    fun getFullInfoById(@PathVariable("id") id: UUID) = BaseResponse(service.getFullInfoById(id))
 
     @PostMapping
-    fun create(@RequestBody supplier: SupplierGeneralRequestDTO): BaseResponse {
-        return BaseResponse(service.create(supplier))
-    }
+    fun create(@RequestBody supplier: SupplierGeneralRequestDTO) = BaseResponse(service.create(supplier))
 
     @PutMapping("/{id}")
-    fun update(@PathVariable("id") id: UUID, @RequestBody supplier: SupplierRequestDTO): BaseResponse {
-        return BaseResponse(service.update(id, supplier))
-    }
+    fun update(@PathVariable("id") id: UUID, @RequestBody supplier: SupplierRequestDTO) =
+        BaseResponse(service.update(id, supplier))
 
     @DeleteMapping("/{id}")
-    fun delete(@PathVariable("id") id: UUID): BaseResponse {
-        return BaseResponse(service.delete(id))
-    }
-
+    fun delete(@PathVariable("id") id: UUID) = BaseResponse(service.delete(id))
 }

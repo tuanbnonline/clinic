@@ -1,7 +1,12 @@
 package vn.vietlife.outpatientservice.business.examination.controller
 
 import org.springframework.data.domain.Pageable
-import org.springframework.web.bind.annotation.*
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PatchMapping
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.outpatientservice.business.examination.dto.request.NursingCareSearch
 import vn.vietlife.outpatientservice.business.examination.service.ExamService
 import vn.vietlife.utils.payload.BaseResponse
@@ -24,7 +29,5 @@ class ExamController(
         BaseResponse(examService.getNursingExams(searchModel, pageable))
 
     @GetMapping("/{id}")
-    fun getByExamId(@PathVariable id: UUID): BaseResponse {
-        return BaseResponse(examService.findById(id))
-    }
+    fun getByExamId(@PathVariable id: UUID) = BaseResponse(examService.findById(id))
 }

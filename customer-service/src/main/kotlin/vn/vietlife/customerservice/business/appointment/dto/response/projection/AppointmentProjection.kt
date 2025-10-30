@@ -1,5 +1,6 @@
 package vn.vietlife.customerservice.business.appointment.dto.response.projection
 
+import vn.vietlife.core.constant.customer.AppointmentStatus
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.*
@@ -33,7 +34,7 @@ interface AppointmentProjection {
     fun getRegisterType(): UUID?
     fun getTimeAppointment(): LocalDateTime?
     fun getNote(): String?
-    fun getStatus(): Int?
+    fun getStatus(): AppointmentStatus?
     fun getTimeAccept(): LocalDateTime?
     fun getIsActive(): Boolean?
     fun getIsDeleted(): Boolean?

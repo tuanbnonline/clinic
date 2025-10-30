@@ -1,5 +1,6 @@
 package vn.vietlife.outpatientservice.business.register.dto.response.registerservice
 
+import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.*
@@ -17,5 +18,8 @@ interface RegisterServiceFunctionalTestResponse {
     val serviceName: String?
     val requestType: String?
     val deptService: String?
+    val resourceUser: String?
+    val status: RegisterServiceStatus
+        get() = RegisterServiceStatus.PENDING_EXECUTION
 
 }

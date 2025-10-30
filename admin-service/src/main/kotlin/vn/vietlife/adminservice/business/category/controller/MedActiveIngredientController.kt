@@ -20,32 +20,23 @@ import java.util.*
 class MedActiveIngredientController(
     val medActiveIngredientService: MedActiveIngredientService
 ) {
-
     @GetMapping("/search")
     fun searchMedMedicineIngredient(
         searchModel: SearchMedActiveIngredientRequestDTO,
         pageable: Pageable
-    ): BaseResponse {
-        return BaseResponse(medActiveIngredientService.search(searchModel, pageable))
-    }
+    ) = BaseResponse(medActiveIngredientService.search(searchModel, pageable))
 
     @GetMapping("/{id}")
-    fun getMedMedicineIngredientById(@PathVariable id: UUID): BaseResponse {
-        return BaseResponse(medActiveIngredientService.findById(id))
-    }
+    fun getMedMedicineIngredientById(@PathVariable id: UUID) = BaseResponse(medActiveIngredientService.findById(id))
 
     @PostMapping
-    fun createMedMedicineIngredient(@RequestBody entity: MedActiveIngredient): BaseResponse {
-        return BaseResponse(medActiveIngredientService.create(entity))
-    }
+    fun createMedMedicineIngredient(@RequestBody entity: MedActiveIngredient) =
+        BaseResponse(medActiveIngredientService.create(entity))
 
     @PutMapping("/{id}")
-    fun updateMedMedicineIngredient(@PathVariable id: UUID, entity: MedActiveIngredient): BaseResponse {
-        return BaseResponse(medActiveIngredientService.update(id, entity))
-    }
+    fun updateMedMedicineIngredient(@PathVariable id: UUID, entity: MedActiveIngredient) =
+        BaseResponse(medActiveIngredientService.update(id, entity))
 
     @DeleteMapping("/{id}")
-    fun deleteMedMedicineIngredient(@PathVariable id: UUID): BaseResponse {
-        return BaseResponse(medActiveIngredientService.deleteById(id))
-    }
+    fun deleteMedMedicineIngredient(@PathVariable id: UUID) = BaseResponse(medActiveIngredientService.deleteById(id))
 }

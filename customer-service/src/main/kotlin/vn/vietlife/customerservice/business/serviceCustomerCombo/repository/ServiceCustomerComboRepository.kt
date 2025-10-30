@@ -1,15 +1,15 @@
-package vn.vietlife.customerservice.business.serviceCustomerCombo.repository
+package vn.vietlife.customerservice.business.servicecustomercombo.repository
 
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
-import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.request.SearchServiceCustomerComboRequestDTO
-import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.ServiceComboCustomerAmount
-import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.ServiceComboCustomerResponse
-import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.projection.ServiceComboProjection
-import vn.vietlife.customerservice.business.serviceCustomerCombo.dto.response.projection.ServiceCustomerComboProjection
-import vn.vietlife.customerservice.business.serviceCustomerCombo.entity.ServiceComboCustomer
+import vn.vietlife.customerservice.business.servicecustomercombo.dto.request.SearchServiceCustomerComboRequestDTO
+import vn.vietlife.customerservice.business.servicecustomercombo.dto.response.ServiceComboCustomerAmount
+import vn.vietlife.customerservice.business.servicecustomercombo.dto.response.ServiceComboCustomerResponse
+import vn.vietlife.customerservice.business.servicecustomercombo.dto.response.projection.ServiceComboProjection
+import vn.vietlife.customerservice.business.servicecustomercombo.dto.response.projection.ServiceCustomerComboProjection
+import vn.vietlife.customerservice.business.servicecustomercombo.entity.ServiceComboCustomer
 import java.util.*
 
 interface ServiceCustomerComboRepository : JpaRepository<ServiceComboCustomer, UUID> {
@@ -112,5 +112,25 @@ WHERE scc.is_deleted = FALSE
     )
     fun getTotalAmountByServiceComboCustomerId(serviceComboCustomerId: UUID): ServiceComboCustomerAmount?
 
+
+    @Query(
+        value = """
+        select 
+               scc.id as id,
+               p.full_name       as customerName,
+               sc.code           as comboCode,
+               sc.name           as comboName,
+               sc.id             as comboId,
+               scc.contract_number as contractNumber,
+               scc.is_active as isActive
+        from hms.service_combo_customer scc
+             left join hms.patient p on scc.customer_id = p.id and p.is_deleted = false and p.is_active = true
+             left join system.sys_service_combo sc on scc.combo_id = sc.id and sc.is_deleted = false and sc.is_active = true
+         where scc.is_deleted = false
+         and (coalesce(:serviceComboCustomerId, null) is null or scc.id = :serviceComboCustomerId)
+    """,
+        nativeQuery = true
+    )
+    fun getServiceComboCustomerForMember(serviceComboCustomerId: UUID?): ServiceComboProjection
 
 }

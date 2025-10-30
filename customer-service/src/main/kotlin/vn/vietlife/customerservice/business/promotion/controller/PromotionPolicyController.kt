@@ -19,17 +19,11 @@ class PromotionPolicyController(
     private val promotionPolicyService: PromotionPolicyService
 ) {
     @PostMapping
-    fun create(@RequestBody request: PromotionPolicyRequestDTO): BaseResponse {
-        return BaseResponse(promotionPolicyService.create(request))
-    }
+    fun create(@RequestBody request: PromotionPolicyRequestDTO) = BaseResponse(promotionPolicyService.create(request))
 
     @PutMapping
-    fun update(@RequestBody request: PromotionPolicyRequestDTO): BaseResponse {
-        return BaseResponse(promotionPolicyService.update(request))
-    }
+    fun update(@RequestBody request: PromotionPolicyRequestDTO) = BaseResponse(promotionPolicyService.update(request))
 
     @GetMapping
-    fun getByProgramId(@RequestParam programId: UUID): BaseResponse {
-        return BaseResponse(promotionPolicyService.getByProgramId(programId))
-    }
+    fun getByProgramId(@RequestParam programId: UUID) = BaseResponse(promotionPolicyService.getByProgramId(programId))
 }

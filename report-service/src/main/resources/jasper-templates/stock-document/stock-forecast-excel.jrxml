@@ -1,5 +1,5 @@
 <!-- Created with Jaspersoft Studio version 7.0.3.final using JasperReports Library version 7.0.3-41034ca841d452f3305ba55b9042260aaa1ab5dd  -->
-<jasperReport name="PhieuXuatThanhLyDuocPham" language="java" columnCount="1" pageWidth="2000" pageHeight="595"
+<jasperReport name="PhieuDuTruDuocPham" language="java" columnCount="1" pageWidth="2000" pageHeight="595"
               columnWidth="959" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20"
               uuid="3f7def8a-a395-4209-8490-fe76606383e2">
     <property name="com.jaspersoft.studio.unit." value="pixel"/>
@@ -15,10 +15,16 @@
     <parameter name="STOCK_DOCUMENT_CODE" class="java.lang.String"/>
     <parameter name="STORAGE_OUT_NAME" class="java.lang.String"/>
     <parameter name="NOTE" class="java.lang.String"/>
-    <parameter name="NGUOI_LAP" class="java.lang.String"/>
+    <parameter name="TOTAL_COST_VALUE" class="java.math.BigDecimal"/>
     <parameter name="DATE" class="java.lang.String"/>
-    <parameter name="KHOA_PHONG" class="java.lang.String"/>
-    <parameter name="MUC_DICH" class="java.lang.String"/>
+    <parameter name="STORAGE_ORDER_NAME" class="java.lang.String"/>
+    <parameter name="REASON_NAME" class="java.lang.String"/>
+    <parameter name="STOCK_PERIOD_VALUE" class="java.lang.String"/>
+    <parameter name="APPROVE_NAME" class="java.lang.String"/>
+    <parameter name="EMPLOYEE_ORDER_NAME" class="java.lang.String"/>
+    <parameter name="TOTAL_FORECAST_VALUE" class="java.math.BigDecimal"/>
+    <parameter name="TOTAL_ITEM" class="java.lang.Integer"/>
+    <parameter name="TOTAL_DISTINCT_ITEM" class="java.lang.Integer"/>
     <field name="pharmaCode" class="java.lang.String"/>
     <field name="pharmaName" class="java.lang.String"/>
     <field name="dosageFormName" class="java.lang.String"/>
@@ -32,6 +38,9 @@
     <field name="quantity" class="java.lang.Double"/>
     <field name="priceCost" class="java.math.BigDecimal"/>
     <field name="totalCostValue" class="java.math.BigDecimal"/>
+    <field name="quantityApproved" class="java.lang.Double"/>
+    <field name="stockAmount" class="java.lang.Double"/>
+    <field name="stockBase" class="java.lang.Double"/>
     <background splitType="Stretch"/>
     <title height="117" splitType="Stretch">
         <element kind="staticText" uuid="7a9ba546-04bd-4d26-be17-9b2442d20234" x="171" y="10" width="342" height="20"
@@ -44,7 +53,7 @@
                 <text><![CDATA[Số phiếu]]></text>
             </element>
             <element kind="textField" uuid="bbaf1b03-0666-41ac-a364-69d0dcfda4f2" x="56" y="0" width="172" height="14"
-                     vTextAlign="Middle">
+                     blankWhenNull="true" vTextAlign="Middle">
                 <expression><![CDATA[$P{STOCK_DOCUMENT_CODE}]]></expression>
             </element>
         </element>
@@ -54,8 +63,8 @@
                 <text><![CDATA[Kho yêu cầu]]></text>
             </element>
             <element kind="textField" uuid="a9e8f3f4-25ed-4fc6-b36d-1b67b7f8c7b4" x="56" y="0" width="172" height="14"
-                     vTextAlign="Middle">
-                <expression><![CDATA[$P{STORAGE_OUT_NAME}]]></expression>
+                     blankWhenNull="true" vTextAlign="Middle">
+                <expression><![CDATA[$P{STORAGE_ORDER_NAME}]]></expression>
             </element>
         </element>
         <element kind="frame" uuid="37d3cfc2-f186-425c-b70c-cbb5c89e56cf" x="0" y="68" width="228" height="14">
@@ -64,8 +73,8 @@
                 <text><![CDATA[Kỳ dự trù]]></text>
             </element>
             <element kind="textField" uuid="d5fc0bc6-40a6-42bf-8cb3-32a8f8ff55dd" x="56" y="0" width="172" height="14"
-                     vTextAlign="Middle">
-                <expression><![CDATA[$P{NOTE}]]></expression>
+                     blankWhenNull="true" vTextAlign="Middle">
+                <expression><![CDATA[$P{STOCK_PERIOD_VALUE}]]></expression>
             </element>
         </element>
         <element kind="frame" uuid="0fea01e0-02fe-4d90-b9ef-b2b898a13def" x="0" y="82" width="228" height="14">
@@ -74,8 +83,8 @@
                 <text><![CDATA[Người lập]]></text>
             </element>
             <element kind="textField" uuid="f786baa4-ded8-42a5-898a-947bfcbdeb28" x="56" y="0" width="172" height="14"
-                     vTextAlign="Middle">
-                <expression><![CDATA[$P{NGUOI_LAP}]]></expression>
+                     blankWhenNull="true" vTextAlign="Middle">
+                <expression><![CDATA[$P{EMPLOYEE_ORDER_NAME}]]></expression>
             </element>
         </element>
         <element kind="frame" uuid="1b3a6992-2e42-424b-a6dc-985e17764646" x="342" y="40" width="285" height="14">
@@ -84,7 +93,7 @@
                 <text><![CDATA[Ngày lập]]></text>
             </element>
             <element kind="textField" uuid="eca0bf38-eedb-4911-ab3f-5711443516d4" x="57" y="0" width="228" height="14"
-                     vTextAlign="Middle">
+                     blankWhenNull="true" vTextAlign="Middle">
                 <expression><![CDATA[$P{DATE}]]></expression>
             </element>
         </element>
@@ -94,8 +103,8 @@
                 <text><![CDATA[Kho đáp ứng]]></text>
             </element>
             <element kind="textField" uuid="ac7f7b74-bea7-4f45-8a8d-d5b20810912d" x="57" y="0" width="228" height="14"
-                     vTextAlign="Middle">
-                <expression><![CDATA[$P{KHOA_PHONG}]]></expression>
+                     blankWhenNull="true" vTextAlign="Middle">
+                <expression><![CDATA[$P{STORAGE_OUT_NAME}]]></expression>
             </element>
         </element>
         <element kind="frame" uuid="26f58228-bf3a-4af9-b15c-9b50beb33f9c" x="342" y="68" width="285" height="14">
@@ -104,8 +113,8 @@
                 <text><![CDATA[Lý do dự trù]]></text>
             </element>
             <element kind="textField" uuid="049877c7-0a5e-43c9-bced-32350d1ce0da" x="57" y="0" width="228" height="14"
-                     vTextAlign="Middle">
-                <expression><![CDATA[$P{MUC_DICH}]]></expression>
+                     blankWhenNull="true" vTextAlign="Middle">
+                <expression><![CDATA[$P{REASON_NAME}]]></expression>
             </element>
         </element>
         <element kind="frame" uuid="68903642-c976-40e6-90ff-03880182d28a" x="342" y="82" width="285" height="14">
@@ -114,8 +123,8 @@
                 <text><![CDATA[Người duyệt]]></text>
             </element>
             <element kind="textField" uuid="958ff18b-ceb5-4cdc-ac95-0e13f2fa3c3b" x="57" y="0" width="228" height="14"
-                     vTextAlign="Middle">
-                <expression><![CDATA[$P{MUC_DICH}]]></expression>
+                     blankWhenNull="true" vTextAlign="Middle">
+                <expression><![CDATA[$P{APPROVE_NAME}]]></expression>
             </element>
         </element>
         <element kind="frame" uuid="25d9ee91-b217-4439-8062-802a49d488be" x="0" y="96" width="228" height="14">
@@ -124,7 +133,7 @@
                 <text><![CDATA[Ghi chú]]></text>
             </element>
             <element kind="textField" uuid="e69ac206-0577-4bdb-9b5c-c6eed174c552" x="56" y="0" width="172" height="14"
-                     vTextAlign="Middle">
+                     blankWhenNull="true" vTextAlign="Middle">
                 <expression><![CDATA[$P{NOTE}]]></expression>
             </element>
         </element>
@@ -304,7 +313,7 @@
             <element kind="textField" uuid="b844634a-3576-470a-a08f-c9b94d842917" x="513" y="0" width="57" height="15"
                      textAdjust="StretchHeight" linkType="None" linkTarget="Self" blankWhenNull="true" hTextAlign="Left"
                      vTextAlign="Middle">
-                <expression><![CDATA[$F{manufacturerName}]]></expression>
+                <expression><![CDATA[$F{stockBase}]]></expression>
                 <property name="com.jaspersoft.studio.spreadsheet.connectionID"
                           value="44c9f7c3-818f-4641-8250-5ea7bde1c0d2"/>
                 <box topPadding="0" leftPadding="6" bottomPadding="0" rightPadding="6"/>
@@ -312,7 +321,7 @@
             <element kind="textField" uuid="9b1cdd8e-f042-40c0-af9b-9d4727e40879" x="570" y="0" width="57" height="15"
                      textAdjust="StretchHeight" linkType="None" linkTarget="Self" blankWhenNull="true" hTextAlign="Left"
                      vTextAlign="Middle">
-                <expression><![CDATA[$F{countryName}]]></expression>
+                <expression><![CDATA[$F{quantity}]]></expression>
                 <property name="com.jaspersoft.studio.spreadsheet.connectionID"
                           value="f27a593a-766a-465b-82bf-d17bbfe3e9e5"/>
                 <box topPadding="0" leftPadding="6" bottomPadding="0" rightPadding="6"/>
@@ -320,7 +329,7 @@
             <element kind="textField" uuid="3d3ec5ab-7a1c-4b08-9149-1ffeec056863" x="627" y="0" width="57" height="15"
                      textAdjust="StretchHeight" linkType="None" linkTarget="Self" blankWhenNull="true" hTextAlign="Left"
                      vTextAlign="Middle">
-                <expression><![CDATA[$F{quantity}]]></expression>
+                <expression><![CDATA[$F{quantityApproved}]]></expression>
                 <property name="com.jaspersoft.studio.spreadsheet.connectionID"
                           value="042f9b02-3a52-4a1f-bf21-5a98283be4d4"/>
                 <box topPadding="0" leftPadding="6" bottomPadding="0" rightPadding="6"/>
@@ -331,53 +340,44 @@
         <element kind="frame" uuid="32f52ec4-cf39-4da8-8ac7-b81b4e0a3063" x="0" y="0" width="285" height="16">
             <element kind="staticText" uuid="666c1690-9c8b-41fd-b86a-3f73ad3f5b98" x="0" y="0" width="57" height="16"
                      vTextAlign="Middle">
-                <text><![CDATA[Tổng mặt hàng]]></text>
+                <text><![CDATA[Tổng dòng tiểu mục]]></text>
             </element>
             <element kind="textField" uuid="9e13b79b-9865-4bd8-9515-061f8ab21002" x="57" y="0" width="171" height="16"
-                     vTextAlign="Middle">
-                <expression><![CDATA[$P{STORAGE_OUT_NAME}]]></expression>
+                     blankWhenNull="true" vTextAlign="Middle">
+                <expression><![CDATA[$P{TOTAL_ITEM}]]></expression>
             </element>
         </element>
         <element kind="frame" uuid="18868bee-8653-4c0f-9579-90cc074d955c" x="0" y="16" width="285" height="16">
             <element kind="staticText" uuid="228d700a-0d6b-421a-baed-194b77c3d414" x="0" y="0" width="57" height="16"
                      vTextAlign="Middle">
-                <text><![CDATA[Tổng SL đề nghị]]></text>
+                <text><![CDATA[Tổng số mặt hàng]]></text>
             </element>
             <element kind="textField" uuid="647425a9-786b-4738-9cbe-7df301835252" x="57" y="0" width="171" height="16"
-                     vTextAlign="Middle">
-                <expression><![CDATA[$P{NOTE}]]></expression>
+                     blankWhenNull="true" vTextAlign="Middle">
+                <expression><![CDATA[$P{TOTAL_DISTINCT_ITEM}]]></expression>
             </element>
         </element>
         <element kind="frame" uuid="5bed0617-fb04-418c-8725-f324e0733662" x="0" y="32" width="285" height="16">
             <element kind="staticText" uuid="9286ba1d-1956-40ac-993e-041b14ec502b" x="0" y="0" width="57" height="16"
                      vTextAlign="Middle">
-                <text><![CDATA[Tổng SL duyệt]]></text>
+                <text><![CDATA[Tổng tiền đề nghị]]></text>
             </element>
             <element kind="textField" uuid="bde2749a-ffb6-437e-a124-3398246d5aa1" x="57" y="0" width="171" height="16"
-                     vTextAlign="Middle">
-                <expression><![CDATA[$P{NGUOI_LAP}]]></expression>
+                     blankWhenNull="true" vTextAlign="Middle">
+                <expression><![CDATA[$P{TOTAL_FORECAST_VALUE}]]></expression>
             </element>
         </element>
         <element kind="frame" uuid="c9259a0e-8c37-4b72-a71d-7704b7168bb7" x="0" y="48" width="285" height="16">
             <element kind="staticText" uuid="a3cf1ea1-307c-45fe-9022-d5c24d198f36" x="0" y="0" width="57" height="16"
                      vTextAlign="Middle">
-                <text><![CDATA[Tổng tiền đề nghị]]></text>
+                <text><![CDATA[Tồng tiền duyệt]]></text>
             </element>
             <element kind="textField" uuid="11585375-f4d8-4454-bd54-3e3c94d2a930" x="57" y="0" width="171" height="16"
-                     vTextAlign="Middle">
-                <expression><![CDATA[$P{NGUOI_LAP}]]></expression>
+                     blankWhenNull="true" vTextAlign="Middle">
+                <expression><![CDATA[$P{TOTAL_COST_VALUE}]]></expression>
             </element>
         </element>
-        <element kind="frame" uuid="c65cb44b-3a43-47e0-b6e4-afae27925f07" x="0" y="64" width="285" height="16">
-            <element kind="staticText" uuid="6fb007dc-3339-4607-930e-a225c34b07ce" x="0" y="0" width="57" height="16"
-                     vTextAlign="Middle">
-                <text><![CDATA[Tổng tiền duyệt]]></text>
-            </element>
-            <element kind="textField" uuid="1be8d2a6-d762-4357-acd4-f676b4cbe6d9" x="57" y="0" width="171" height="16"
-                     vTextAlign="Middle">
-                <expression><![CDATA[$P{NGUOI_LAP}]]></expression>
-            </element>
-        </element>
+        <element kind="frame" uuid="c65cb44b-3a43-47e0-b6e4-afae27925f07" x="0" y="64" width="285" height="16"/>
         <element kind="frame" uuid="0fed940a-4b46-472a-9714-256045d44817" x="456" y="100" width="285" height="16">
             <property name="com.jaspersoft.studio.unit.x" value="px"/>
             <element kind="staticText" uuid="8380839e-cea3-4dd2-8d3f-ac370f5fb8aa" x="0" y="0" width="57" height="16"
@@ -385,19 +385,13 @@
                 <text><![CDATA[Ngày duyệt]]></text>
             </element>
             <element kind="textField" uuid="3afc82d7-7546-44ae-a2a1-750eb9551796" x="57" y="0" width="171" height="16"
-                     vTextAlign="Middle">
-                <expression><![CDATA[$P{NGUOI_LAP}]]></expression>
-            </element>
+                     vTextAlign="Middle"/>
         </element>
         <element kind="frame" uuid="c21182ec-03b9-42d6-99a3-350ea2d80a43" x="456" y="116" width="285" height="16">
             <property name="com.jaspersoft.studio.unit.x" value="px"/>
             <element kind="staticText" uuid="26220b74-acca-4b64-af94-a2b921a37b5d" x="0" y="0" width="57" height="16"
                      vTextAlign="Middle">
                 <text><![CDATA[Người duyệt]]></text>
-            </element>
-            <element kind="textField" uuid="8939d2cb-8a82-4a27-ab5f-0be6f126fd6b" x="57" y="0" width="171" height="16"
-                     vTextAlign="Middle">
-                <expression><![CDATA[$P{NGUOI_LAP}]]></expression>
             </element>
         </element>
         <property name="com.jaspersoft.studio.layout" value="com.jaspersoft.studio.editor.layout.FreeLayout"/>

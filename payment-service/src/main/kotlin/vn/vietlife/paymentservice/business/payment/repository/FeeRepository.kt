@@ -5,11 +5,11 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
+import vn.vietlife.core.constant.payment.FeeStatus
 import vn.vietlife.paymentservice.business.payment.dto.request.RegisterCompletePaymentSearchModel
 import vn.vietlife.paymentservice.business.payment.dto.request.TransactionHistorySearchModel
 import vn.vietlife.paymentservice.business.payment.dto.response.*
 import vn.vietlife.paymentservice.business.payment.entity.Fee
-import vn.vietlife.utils.constant.FeeStatus
 import java.util.*
 
 @Repository
@@ -37,7 +37,7 @@ interface FeeRepository : JpaRepository<Fee, UUID> {
        f.is_cancel                AS feeIsCancel,
        f.fee_number               AS feeNumber,
        fc.cancel_no               AS cancelNo,
-       si.insurance_amount        AS insuranceAmount
+       si.total_insurance_amount  AS insuranceAmount
 
 
 FROM hms.register_service hrs
@@ -47,7 +47,7 @@ FROM hms.register_service hrs
          LEFT JOIN system.sys_category sc ON hrs.type_price_id = sc.id
          LEFT JOIN hms.fee f ON f.register_id = hrs.register_id
          LEFT JOIN hms.fee_cancel fc ON f.id = fc.fee_cancel_ref
-         LEFT JOIN hms.service_insurance si ON hrs.id = si.register_service_id AND hrs.register_id = si.register_id
+         LEFT JOIN hms.service_insurance si ON hrs.register_id = si.register_id
 WHERE hr.id = CAST(:registerId AS uuid)
   AND hp.is_deleted = FALSE
   AND hp.is_active = TRUE
@@ -56,12 +56,9 @@ WHERE hr.id = CAST(:registerId AS uuid)
   AND hr.is_deleted = FALSE
   AND hr.is_active = TRUE
   AND (
-    :statusPayment = TRUE OR (hrs.fee_status IS NULL OR hrs.fee_status = 0)
-    )
-  AND (
-    (:statusPayment = TRUE AND (hrs.status IS NULL OR hrs.status IN (0, 1, 2)))
-        OR (:statusPayment = FALSE AND (hrs.status IS NULL OR hrs.status IN (0, 1)))
-    )
+  (:statusPayment = FALSE AND (hrs.fee_status IS NULL OR hrs.fee_status = 0))
+  OR (:statusPayment = TRUE AND (hrs.fee_status IS NULL OR hrs.fee_status = 0 OR hrs.fee_status = 1))
+)
     """,
         nativeQuery = true
     )

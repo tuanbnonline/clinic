@@ -60,6 +60,36 @@ class PaymentController(
             .body(pdfBytes)
     }
 
+    @PostMapping("fee-cash-other/{feeCashOtherId}")
+    fun printFeeCashOther(@PathVariable feeCashOtherId: UUID): ResponseEntity<ByteArray> {
+        val pdfBytes = paymentService.printFeeCashOther(feeCashOtherId)
+
+        return ResponseEntity.ok()
+            .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=cash_other.pdf")
+            .contentType(MediaType.APPLICATION_PDF)
+            .body(pdfBytes)
+    }
+
+    @PostMapping("fee-expense/{feeExpenseId}")
+    fun printFeeExpense(@PathVariable feeExpenseId: UUID): ResponseEntity<ByteArray> {
+        val pdfBytes = paymentService.printFeeExpense(feeExpenseId)
+
+        return ResponseEntity.ok()
+            .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=expense.pdf")
+            .contentType(MediaType.APPLICATION_PDF)
+            .body(pdfBytes)
+    }
+
+    @PostMapping("fee-statements/{registerId}")
+    fun printFeeStatements(@PathVariable registerId: UUID): ResponseEntity<ByteArray> {
+        val pdfBytes = paymentService.printFeeStatement(registerId)
+
+        return ResponseEntity.ok()
+            .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=fee_statement.pdf")
+            .contentType(MediaType.APPLICATION_PDF)
+            .body(pdfBytes)
+    }
+
     @GetMapping("bc01-tong-hop-thu-chi/{siteId}")
     fun exportBC01TongHopThuChi(
         @PathVariable siteId: UUID?,
@@ -94,7 +124,7 @@ class PaymentController(
         @RequestParam fromDate: LocalDate?,
         @RequestParam toDate: LocalDate?
     ): ResponseEntity<ByteArray> {
-        val excelBytes = paymentService.exportBC012ChiTietPhieuThu(siteId, fromDate, toDate)
+        val excelBytes = paymentService.exportReportBC012ChiTietPhieuThu(siteId, fromDate, toDate)
 
         return ResponseEntity.ok()
             .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=chitietphieuthu.xlsx")
@@ -115,16 +145,45 @@ class PaymentController(
             .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
             .body(excelBytes)
     }
+
     @GetMapping("bc014-chi-tiet-phieu-chi/{siteId}")
     fun exportBC014ChiTietPhieuChi(
         @PathVariable siteId: UUID?,
         @RequestParam fromDate: LocalDate?,
         @RequestParam toDate: LocalDate?
     ): ResponseEntity<ByteArray> {
-        val excelBytes = paymentService.exportReportBC014CHiTietPhieuChi(siteId, fromDate, toDate)
+        val excelBytes = paymentService.exportReportBC014ChiTietPhieuChi(siteId, fromDate, toDate)
 
         return ResponseEntity.ok()
             .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=chitietphieuchi.xlsx")
+            .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+            .body(excelBytes)
+    }
+
+    @GetMapping("bc-doanh-thu-dv-chi-tiet/{siteId}")
+    fun exportBCDoanhThuDVChiTiet(
+        @PathVariable siteId: UUID?,
+        @RequestParam fromDate: LocalDate?,
+        @RequestParam toDate: LocalDate?
+    ): ResponseEntity<ByteArray> {
+        val excelBytes = paymentService.exportBCDoanhThuDVChiTiet(siteId, fromDate, toDate)
+
+        return ResponseEntity.ok()
+            .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=bcdoanhthudvchitiet.xlsx")
+            .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+            .body(excelBytes)
+    }
+
+    @GetMapping("bc-doanh-thu-dv-chua-thuc-hien/{siteId}")
+    fun exportBC023DTChuaThucHien(
+        @PathVariable siteId: UUID?,
+        @RequestParam fromDate: LocalDate?,
+        @RequestParam toDate: LocalDate?
+    ): ResponseEntity<ByteArray> {
+        val excelBytes = paymentService.exportBC023DTChuaThucHien(siteId, fromDate, toDate)
+
+        return ResponseEntity.ok()
+            .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=bcdoanhthudvchitiet.xlsx")
             .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
             .body(excelBytes)
     }

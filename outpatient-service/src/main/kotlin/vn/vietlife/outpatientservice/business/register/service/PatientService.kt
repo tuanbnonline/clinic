@@ -6,13 +6,10 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.config.I18n
-import vn.vietlife.core.constant.StorageType
 import vn.vietlife.core.constant.file.ObjectType
+import vn.vietlife.core.constant.file.StorageType
 import vn.vietlife.core.constant.outpatient.PatientResource
-import vn.vietlife.outpatientservice.business.register.dto.request.AdditionalInformation
-import vn.vietlife.outpatientservice.business.register.dto.request.AdministrativeInformation
-import vn.vietlife.outpatientservice.business.register.dto.request.PatientSearchRequestDTO
-import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
+import vn.vietlife.outpatientservice.business.register.dto.request.*
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.PatientEntityProjection
 import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
 import vn.vietlife.outpatientservice.business.register.exception.PatientNotFoundException
@@ -51,6 +48,7 @@ class PatientService(
         }
         patientRepository.save(patientEntity)
         //Upload avatar
+
         if (dto.administrativeInfo.avatar != null) {
             fileService.uploadLocalSingleFile(
                 objectId = patientEntity.id!!,
@@ -103,6 +101,18 @@ class PatientService(
             assignDivisionByDivisionId(this)
             if (oldPatient.dateOfFirst == null && patientResource == PatientResource.CLINIC_SYSTEM) {
                 dateOfFirst = LocalDateTime.now()
+            }
+        }
+        //TH dto.administrativeInfo.avatarAttachment != null thì không làm gì cả, vì đã có sẵn avatar rồi
+        //TH dto.administrativeInfo.avatarAttachment == null thì nếu có avatar => xóa cũ đi tạo mơi, nếu không có avatar => xóa cũ đi
+        if (dto.administrativeInfo.avatarAttachment == null) {
+            fileService.deleteByObjectIdAndObjectType(patientEntity.id!!, ObjectType.PATIENT)
+            if (dto.administrativeInfo.avatar != null) {
+                fileService.uploadLocalSingleFile(
+                    objectId = patientEntity.id!!,
+                    objectType = ObjectType.PATIENT,
+                    file = dto.administrativeInfo.avatar!!,
+                )
             }
         }
         return patientRepository.save(patientEntity)
@@ -160,6 +170,12 @@ class PatientService(
                 fullAddress = listOf(patientEntity.address, division.fullName).joinToString(", ")
             }
         }
+    }
+
+    fun isSamePatient(request: IsSamePatientRequest): Boolean {
+
+        return false
+    //patientRepository.isSamePatient(request)
     }
 
 }

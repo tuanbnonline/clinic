@@ -22,18 +22,14 @@ class PricePolicyDetailController(
     private val pricePolicyDetailService: PricePolicyDetailService
 ) {
     @PostMapping
-    fun createPricePolicyDetail(@Validated @RequestBody request: PricePolicyDetailRequest): BaseResponse {
-        return BaseResponse(pricePolicyDetailService.createPricePolicyDetail(request))
-    }
+    fun createPricePolicyDetail(@Validated @RequestBody request: PricePolicyDetailRequest) =
+        BaseResponse(pricePolicyDetailService.createPricePolicyDetail(request))
 
     @DeleteMapping("/{id}")
-    fun deletePricePolicyDetail(@PathVariable id: UUID): BaseResponse {
-        return BaseResponse(pricePolicyDetailService.deletePricePolicyDetail(id))
-    }
+    fun deletePricePolicyDetail(@PathVariable id: UUID) =
+        BaseResponse(pricePolicyDetailService.deletePricePolicyDetail(id))
 
     @GetMapping
-    fun searchPricePolicyDetail(search: SearchPricePolicyDetailRequest, pageable: Pageable): BaseResponse {
-        return BaseResponse(pricePolicyDetailService.search(search, pageable))
-    }
-
+    fun searchPricePolicyDetail(search: SearchPricePolicyDetailRequest, pageable: Pageable) =
+        BaseResponse(pricePolicyDetailService.search(search, pageable))
 }

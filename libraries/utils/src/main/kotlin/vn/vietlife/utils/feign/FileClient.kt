@@ -2,17 +2,10 @@ package vn.vietlife.utils.feign
 
 import org.springframework.cloud.openfeign.FeignClient
 import org.springframework.http.MediaType
-import org.springframework.web.bind.annotation.DeleteMapping
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.PathVariable
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.PutMapping
-import org.springframework.web.bind.annotation.RequestBody
-import org.springframework.web.bind.annotation.RequestParam
-import org.springframework.web.bind.annotation.RequestPart
+import org.springframework.web.bind.annotation.*
 import org.springframework.web.multipart.MultipartFile
-import vn.vietlife.core.constant.StorageType
 import vn.vietlife.core.constant.file.ObjectType
+import vn.vietlife.core.constant.file.StorageType
 import vn.vietlife.utils.feign.config.MultipartFeignConfig
 import vn.vietlife.utils.feign.dto.request.file.DeleteAttachmentFeignRequest
 import vn.vietlife.utils.feign.dto.response.ObjectFileResponse
@@ -88,7 +81,7 @@ interface FileClient {
     fun deleteByObjectIdAndObjectType(
         @RequestParam objectId: UUID,
         @RequestParam objectType: ObjectType,
-    ): FeignResponse<Unit>
+    ): FeignResponse<List<AttachmentFeignResponse>>
 
 
 }

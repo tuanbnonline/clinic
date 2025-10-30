@@ -12,13 +12,15 @@ import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.config.I18n
+import vn.vietlife.core.constant.outpatient.RegisterOrderStatus
+import vn.vietlife.core.constant.outpatient.RegisterOrderType
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
-import vn.vietlife.outpatientservice.business.event.ClsServicePaymentCompletedEvent
+import vn.vietlife.core.constant.payment.FeeStatus
+import vn.vietlife.outpatientservice.business.event.RegisterServicePaymentCompletedEvent
 import vn.vietlife.outpatientservice.business.event.RegisterServiceExecutedEvent
 import vn.vietlife.outpatientservice.business.examination.dto.response.projection.PrescribedServiceResponse
 import vn.vietlife.outpatientservice.business.examination.entity.ExamEntity
 import vn.vietlife.outpatientservice.business.examination.service.ExamService
-import vn.vietlife.outpatientservice.business.register.constants.FeeStatus
 import vn.vietlife.outpatientservice.business.register.dto.request.PrescribedService
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterServiceInformation
@@ -34,7 +36,6 @@ import vn.vietlife.outpatientservice.business.register.dto.response.registerserv
 import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterOrderEntity
-import vn.vietlife.outpatientservice.business.register.entity.RegisterOrderEntity.RegisterOrderStatus
 import vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEntity
 import vn.vietlife.outpatientservice.business.register.exception.RegisterServiceOperationException
 import vn.vietlife.outpatientservice.business.register.repository.RegisterRepository
@@ -296,8 +297,8 @@ class RegisterServiceService(
             val registerServices = registerServiceRepository.saveAll(updatedEntities)
 
             //Push Event tới CLS khi thanh toan xong
-//            val registerServiceIds = registerServices.mapNotNull { it.id }
-//            eventPublisher.publishEvent(ClsServicePaymentCompletedEvent(registerServiceIds))
+            val registerServiceIds = registerServices.mapNotNull { it.id }
+            eventPublisher.publishEvent(RegisterServicePaymentCompletedEvent(registerServiceIds))
 
             return registerServices
         } catch (e: Exception) {
@@ -507,7 +508,7 @@ class RegisterServiceService(
                 registerOrderNumber = registerOrder.registerOrderNumber
                 serviceTypeId = registerOrder.serviceTypeId
                 deptService = registerOrder.deptService
-                orderType = RegisterServiceEntity.OrderType.BY_REGISTER
+                orderType = RegisterOrderType.BY_REGISTER
 
                 userOrder = requestUtils.getEmployeeId()
                 deptOrder = requestUtils.getDepartmentId()
@@ -528,7 +529,7 @@ class RegisterServiceService(
 
         registerServices = registerServiceRepository.saveAll(registerServices)
 
-        eventPublisher.publishEvent(ClsServicePaymentCompletedEvent(registerServices.mapNotNull { it.id }))
+//        eventPublisher.publishEvent(ClsServicePaymentCompletedEvent(registerServices.mapNotNull { it.id }))
         return registerServices
     }
 
@@ -557,6 +558,12 @@ class RegisterServiceService(
         if (StringUtils.isBlank(request.patientName)) {
             request.patientName = null
         }
+        request.statuses = listOf(
+            RegisterServiceStatus.PENDING_EXECUTION.name,
+            RegisterServiceStatus.EXECUTING.name,
+//            RegisterServiceStatus.PENDING_CONFIRMATION.name,
+//            RegisterServiceStatus.PENDING_RESULT.name
+        )
         return registerServiceRepository.findAllRSParaclinicalTest(serviceTypeCode, request, pageable)
     }
 
@@ -580,18 +587,21 @@ class RegisterServiceService(
 
     fun getByRegisterOrder(registerOrderId: UUID) = registerServiceRepository.findByRegisterOrder(registerOrderId)
 
-    fun updateStatusRegisterService(
+    fun updateRegisterServiceWhenExecuteParaclinical(
         registerServiceId: UUID,
-        registerServiceStatus: RegisterServiceStatus,
+        registerServiceStatus: RegisterServiceStatus?,
+        userService: UUID?, isFilm: Boolean
     ): RegisterServiceEntity? {
         return try {
             val entity = registerServiceRepository.findById(registerServiceId).orElse(null)
             entity?.let {
                 it.status = registerServiceStatus
+                it.userService = userService
+                it.isFilm = isFilm
                 registerServiceRepository.save(it)
             }
         } catch (e: Exception) {
-            logger.error("Error updating status register services after paraclinical tests: ${e.message}", e)
+            logger.error("Error updating register services after paraclinical tests: ${e.message}", e)
             throw e
         }
     }
@@ -636,11 +646,11 @@ class RegisterServiceService(
             examId = exam?.id,
             registerOrderNumber = registerOrder.registerOrderNumber,
             registerOrderId = registerOrder.id,
-            orderType = RegisterServiceEntity.OrderType.BY_REGISTER,
+            orderType = RegisterOrderType.BY_REGISTER,
             serviceTypeId = registerOrder.serviceTypeId,
             serviceGroupId = registerOrder.serviceGroupId,
             serviceId = registerServiceInfo.serviceId,
-            typePriceId = registerServiceInfo.priceTypeId,
+            typePriceId = if (registerServiceInfo.isCombo != true) registerServiceInfo.priceTypeId else null,
             priceId = registerServiceInfo.priceId,
             price = if (registerServiceInfo.isCombo != true) registerServiceInfo.price else null,
             quantity = registerServiceInfo.quantity?.toInt(),
@@ -675,6 +685,11 @@ class RegisterServiceService(
         return registerOrderService.updateRegisterOrder(registerServiceInfo, registerEntity, exam)
     }
 
+    fun deleteAllRegisterOrderByRegisterId(registerId: UUID) {
+        return registerOrderService.deleteAllByRegisterId(registerId)
+    }
+
+
     fun updateRegisterService(
         registerServiceInfo: RegisterServiceInformation,
         registerEntity: RegisterEntity,
@@ -682,14 +697,6 @@ class RegisterServiceService(
         exam: ExamEntity?,
         noFee: Boolean,
     ): RegisterServiceEntity {
-        //Xoa het register service di tao lai
-
-        registerServiceRepository.findAllByRegisterIdAndIsDeletedFalseAndIsActiveTrue(registerId = registerEntity.id!!)
-            .forEach {
-                it.isDeleted = true
-                registerServiceRepository.save(it)
-            }
-
         return createRegisterService(
             registerServiceInfo,
             registerEntity,
@@ -697,6 +704,36 @@ class RegisterServiceService(
             exam,
             noFee
         )
+    }
+
+    fun deleteAllRegisterServiceByRegisterId(registerId: UUID) {
+        registerServiceRepository.findAllByRegisterIdAndIsDeletedFalseAndIsActiveTrue(registerId = registerId)
+            .forEach {
+                it.isDeleted = true
+                registerServiceRepository.save(it)
+            }
+    }
+
+    fun updateStatusRegisterServiceWhenCancelParaclinical(
+        registerServiceId: UUID, registerServiceStatus: RegisterServiceStatus
+    ): RegisterServiceEntity? {
+        return try {
+
+            val entity = registerServiceRepository.findById(registerServiceId).orElse(null)
+
+            val newRegisterServiceStatus = when (registerServiceStatus) {
+                RegisterServiceStatus.EXECUTING -> RegisterServiceStatus.PENDING_EXECUTION
+                RegisterServiceStatus.PENDING_RESULT -> RegisterServiceStatus.PENDING_CONFIRMATION
+                else -> null
+            }
+            entity?.let {
+                it.status = newRegisterServiceStatus
+                registerServiceRepository.save(it)
+            }
+        } catch (e: Exception) {
+            logger.error("Error updating status register services after paraclinical tests: ${e.message}", e)
+            throw e
+        }
     }
 
 }

@@ -1,22 +1,34 @@
 package vn.vietlife.paraclinicalservice.business.service
 
+import jakarta.persistence.Table
+import org.modelmapper.ModelMapper
+import org.springframework.context.ApplicationEventPublisher
+import org.springframework.context.annotation.Primary
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.constant.ServiceType
+import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 import vn.vietlife.paraclinicalservice.business.entity.ServiceResultHeader
 import vn.vietlife.paraclinicalservice.business.exception.ServiceResultHeaderNotFoundException
+import vn.vietlife.paraclinicalservice.business.repository.LabServiceResultHeaderJdbcTemplate
 import vn.vietlife.paraclinicalservice.business.repository.ServiceResultHeaderRepository
+import vn.vietlife.paraclinicalservice.lab.event.LabPrescribedService
+import vn.vietlife.paraclinicalservice.lab.event.LabPrescribedServiceEvent
+import vn.vietlife.paraclinicalservice.lab.routine.ResultHeaderPatientProjection
 import vn.vietlife.utils.RequestUtils
+import vn.vietlife.utils.exception.NotFoundException
+import vn.vietlife.utils.feign.dto.request.paraclinical.ParaclinicalPrescribedService
 import vn.vietlife.utils.jpa.JpaUtils
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.*
+import kotlin.text.get
 
+@Primary
 @Service
 @Transactional
 class ServiceResultHeaderService(
     private val serviceResultHeaderRepository: ServiceResultHeaderRepository,
-    private val requestUtils: RequestUtils,
     private val jpaUtils: JpaUtils,
 ) {
 
@@ -52,17 +64,117 @@ class ServiceResultHeaderService(
     }
 
 
-     fun generateCode(serviceTypeCode: String): String {
+    fun generateCode(serviceTypeCode: String): String {
+        val tableName = ServiceResultHeader::class.java.getAnnotation(Table::class.java)?.name
         val now = LocalDate.now()
         val dateCode = now.format(DateTimeFormatter.ofPattern("yyMMdd"))
         val seq: String =
-            "${jpaUtils.getCurrentSeqByTableName("service_result_header_${serviceTypeCode.lowercase()}")}".padStart(
+            "${jpaUtils.getCurrentSeqByTableName("${tableName}_${serviceTypeCode.lowercase()}")}".padStart(
                 5,
                 '0'
             )
         return "${serviceTypeCode}.${dateCode}${seq}".also {
-            jpaUtils.increaseSeqByTableName("service_result_header_${serviceTypeCode.lowercase()}")
+            jpaUtils.increaseSeqByTableName("${tableName}_${serviceTypeCode.lowercase()}")
+        }
+    }
+}
+
+
+@Service
+class LabServiceResultHeaderService(
+    private val jpaUtils: JpaUtils,
+    private val serviceResultHeaderJdbcTemplate: LabServiceResultHeaderJdbcTemplate,
+    private val serviceResultHeaderRepository: ServiceResultHeaderRepository,
+    private val eventPublisher: ApplicationEventPublisher,
+    private val modelMapper: ModelMapper
+) : ServiceResultHeaderService(
+    serviceResultHeaderRepository,
+    jpaUtils
+) {
+    fun findFirstByRegisterOrderNumber(registerOrderNumber: String): ServiceResultHeader {
+        return serviceResultHeaderRepository.findFirstByRegisterOrderNumber(registerOrderNumber).orElseThrow {
+            NotFoundException("ClsServiceResultHeader.notFound", "ClsServiceResultHeader.notFound")
         }
     }
 
+    fun findAllByRegisterOrderId(registerOrderId: UUID): List<ServiceResultHeader> {
+        return serviceResultHeaderRepository.findAllByRegisterOrderId(registerOrderId)
+    }
+
+    fun findFirstByRegisterOrderId(registerOrderId: UUID): ServiceResultHeader {
+        return serviceResultHeaderRepository.findFirstByRegisterOrderId(registerOrderId).orElseThrow {
+            NotFoundException("ClsServiceResultHeader.notFound", "ClsServiceResultHeader.notFound")
+        }
+    }
+
+
+    fun saveLab(serviceResultHeader: ServiceResultHeader): ServiceResultHeader {
+//        serviceResultHeader.code = getNextCode()
+        return serviceResultHeaderRepository.save(serviceResultHeader)
+    }
+
+    fun saveAllLab(entities: List<ServiceResultHeader>): List<ServiceResultHeader> {
+//        entities.forEach {
+//            it.code = getNextCode()
+//        }
+        return serviceResultHeaderRepository.saveAll(entities)
+    }
+
+
+    fun findById(resultHeaderId: UUID): ServiceResultHeader {
+        return serviceResultHeaderRepository.findById(resultHeaderId).orElseThrow {
+            NotFoundException(
+                "serviceResultHeader.notFound",
+                "serviceResultHeader.notFound",
+            )
+        }
+    }
+
+    fun findServiceResultHeaderStatus(): Map<String, String> {
+        return ClsServiceResultHeaderStatus.entries.associate { it.name to it.value }
+    }
+
+    fun findPatientDTOByRegisterOrderId(registerOrderId: UUID): ResultHeaderPatientProjection {
+        return serviceResultHeaderRepository.findPatientDTOByRegisterOrderId(registerOrderId).orElseThrow {
+            throw NotFoundException("registerOrder.notFound", "registerOrder.notFound")
+        }
+    }
+
+    fun findRoutineServiceResultHeaderStatus(): Map<String, String> {
+        return listOf(
+            ClsServiceResultHeaderStatus.RECEIVED,
+            ClsServiceResultHeaderStatus.PROCESSING,
+            ClsServiceResultHeaderStatus.CONFIRMED,
+            ClsServiceResultHeaderStatus.COMPLETE,
+            ClsServiceResultHeaderStatus.CANCEL
+        ).associate { it.name to it.value }
+    }
+
+
+    fun findOtherServiceResultHeaderStatus(): Map<String, String> {
+        return listOf(
+            ClsServiceResultHeaderStatus.RECEIVED,
+            ClsServiceResultHeaderStatus.PROCESSING,
+            ClsServiceResultHeaderStatus.CONFIRMED,
+            ClsServiceResultHeaderStatus.COMPLETE,
+            ClsServiceResultHeaderStatus.CANCEL
+        ).associate { it.name to it.value }
+    }
+
+    fun findAllResultHeaderIdByBarcode(barcode: String): List<UUID> {
+        return serviceResultHeaderJdbcTemplate.findAllResultHeaderIdByBarcode(barcode);
+    }
+
+    fun onPrescribedServicePaymentCompleted(prescribedServices: List<ParaclinicalPrescribedService>) {
+        //CLS -> XN
+        prescribedServices.filter {
+            it.serviceTypeCode == ServiceType.XN.code
+        }.map {
+            modelMapper.map(it, LabPrescribedService::class.java)
+        }.takeIf {
+            it.isNotEmpty()
+        }?.let {
+            eventPublisher.publishEvent(LabPrescribedServiceEvent(it))
+        }
+    }
 }

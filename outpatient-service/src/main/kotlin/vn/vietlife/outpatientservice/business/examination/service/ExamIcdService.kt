@@ -1,7 +1,7 @@
 package vn.vietlife.outpatientservice.business.examination.service
 
 import org.springframework.stereotype.Service
-import vn.vietlife.outpatientservice.business.examination.constants.ExamIcdType
+import vn.vietlife.core.constant.outpatient.ExamIcdType
 import vn.vietlife.outpatientservice.business.examination.repository.ExamIcdRepository
 import java.util.*
 

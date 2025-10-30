@@ -9,9 +9,9 @@ import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.constant.file.ObjectType
 import vn.vietlife.core.constant.outpatient.PatientResource
 import vn.vietlife.core.constant.outpatient.RegisterIdDocTypeCode
+import vn.vietlife.core.constant.outpatient.RegisterStatus
 import vn.vietlife.core.constant.outpatient.RegisterTypePolicy
 import vn.vietlife.outpatientservice.business.examination.service.ExamService
-import vn.vietlife.outpatientservice.business.register.constants.ExaminationStatus
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterSearchModel
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterServiceInformation
@@ -117,7 +117,7 @@ class RegisterService(
             registerDate = LocalDateTime.now()
             isAppointment = dto.appointmentId != null
             appointmentId = dto.appointmentId
-            status = ExaminationStatus.NEW
+            status = RegisterStatus.NEW
             patientId = patient.id
             age = if (patient.dateOfBirth != null) ChronoUnit.YEARS.between(
                 patient.dateOfBirth,
@@ -166,6 +166,9 @@ class RegisterService(
 
         //Sửa exam thì mới được sửa
         if (checkCanUpdateRegisterService(registerEntity)) {
+            registerServiceService.deleteAllRegisterServiceByRegisterId(id)
+            registerServiceService.deleteAllRegisterOrderByRegisterId(id)
+            examService.deleteAllByRegisterId(id)
             dto.registerServiceInfo?.forEach {
                 val exam = examService.checkServiceAndSaveExam(dto, patient, registerEntity, it)
                 val registerOrder = registerServiceService.updateRegisterOrder(it, registerEntity, exam)
@@ -312,6 +315,7 @@ class RegisterService(
         rs.registerServiceInfo = registerServices?.map {
             val e = modelMapper.map(it, RegisterServiceInformation::class.java)
             e.priceTypeId = it.getTypePriceId()
+            e.isPrimaryExamination = it.getIsPrimaryExamination()
             e
         } ?: emptyList()
 //        if (registerService != null) {
@@ -341,7 +345,7 @@ class RegisterService(
 
     private fun checkCanUpdateRegisterService(register: RegisterEntity): Boolean {
         //Kham benh thi khong dc the sua
-        if (register.status != ExaminationStatus.NEW) return false
+        if (register.status != RegisterStatus.NEW) return false
         //Thanh toan roi thi khong dc sua
         if (registerServiceService.isRegisterIsPaid(registerId = register.id!!)) return false
 

@@ -1,0 +1,84 @@
+package vn.vietlife.sercurity
+
+import org.aspectj.lang.ProceedingJoinPoint
+import org.aspectj.lang.annotation.Around
+import org.aspectj.lang.annotation.Aspect
+import org.aspectj.lang.reflect.MethodSignature
+import org.slf4j.LoggerFactory
+import org.springframework.stereotype.Component
+import vn.vietlife.core.constant.user.UserType
+import vn.vietlife.utils.RequestUtils
+
+@Aspect
+@Component
+class DynamicAccessControlAspect(
+    val requestUtils: RequestUtils,
+    val cacheAsideSecurityService: CacheAsideSecurityService,
+    val databaseSecurityService: DatabaseSecurityService,
+    val securityJDBCTemplate: SecurityJDBCTemplate
+) {
+    private val logger = LoggerFactory.getLogger(this::class.java)
+    val forbidden =
+        ForbiddenException("error.403", "Truy cập bị từ chối. Bạn không có quyền truy cập tài nguyên này.")
+
+    //Ko track cac Class hoac Method ko co //@Permission tai Controller
+    //
+    @Around(
+        """execution(public * *(..)) 
+        && (
+                @annotation(vn.vietlife.sercurity.Permission) 
+                || @within(vn.vietlife.sercurity.Permission)
+            )
+        &&
+        (
+            @within(org.springframework.web.bind.annotation.RestController)
+            || @within(org.springframework.stereotype.Controller)
+        )
+    """
+    )
+    fun checkPermission(joinPoint: ProceedingJoinPoint): Any? {
+        val userId = requestUtils.getUserId()
+        val menuId = requestUtils.getMenuId()
+        val siteId = requestUtils.getSiteId()
+        if (userId == null || siteId == null || menuId == null)
+            throw forbidden
+
+        val userType = securityJDBCTemplate.findUserType(userId) ?: throw forbidden
+        if (userType == UserType.SYSTEM_ADMIN.name) {
+            return joinPoint.proceed()
+        }
+
+        val method = joinPoint.signature as MethodSignature
+
+        val methodAnnotation = method.method.getAnnotation(Permission::class.java)
+        val classAnnotation = joinPoint.target.javaClass.getAnnotation(Permission::class.java)
+
+        val effectiveAnnotation = methodAnnotation ?: classAnnotation
+
+        if (effectiveAnnotation == null)
+            throw forbidden
+
+        val param = VerifyActionParam(
+            userId, menuId, siteId,
+            effectiveAnnotation.actions.map {
+                it.name
+            }.toSet(),
+            strict = effectiveAnnotation.strict,
+        )
+        val securityService =
+            if (effectiveAnnotation.dataSource == DataSource.DATABASE) databaseSecurityService
+            else
+                if (cacheAsideSecurityService.isCacheL2Alive)
+                    cacheAsideSecurityService
+                else
+                    databaseSecurityService
+
+        val isPermitted = securityService.verifyByMergeUserMenuAction(param)
+        if (!isPermitted)
+            throw forbidden
+        // gọi method gốc
+        val result = joinPoint.proceed()
+        // có thể sửa kết quả trả về
+        return result
+    }
+}

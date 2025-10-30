@@ -15,4 +15,6 @@ interface ActionRepository : ICategoryHasCodeRepository<Action> {
     """
     )
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<Action>
+    fun findAllByIsDeleted(isDeleted: Boolean): MutableList<Action>
+    fun findByCode(code: String): Action?
 }

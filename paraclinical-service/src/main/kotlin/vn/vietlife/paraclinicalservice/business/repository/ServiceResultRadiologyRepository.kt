@@ -4,6 +4,7 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
+import vn.vietlife.core.constant.outpatient.ExamIcdType
 import vn.vietlife.paraclinicalservice.business.dto.request.ServiceResultRadiologyRequest
 import vn.vietlife.paraclinicalservice.business.dto.response.ServiceResultRadiologyDetail
 import vn.vietlife.paraclinicalservice.business.dto.response.ServiceResultRadiologyResponse
@@ -44,7 +45,7 @@ FROM hms.register_service rs
          LEFT JOIN system.sys_employee e ON rs.user_order = e.id
 WHERE rs.is_active = TRUE
   AND rs.is_deleted = FALSE
-  AND rs.status = :#{#request.registerServiceStatus}
+  AND rs.status = cast(:#{#request.registerServiceStatus.name} as hms.register_service_status)
   AND sc.code = :#{#serviceTypeCode}
   AND (coalesce(:#{#request.registerCode}, null) IS NULL OR LOWER(r.code) like CONCAT('%',LOWER(:#{#request.registerCode}),'%'))
   AND (coalesce(:#{#request.registerOrderNumber}, null) IS NULL OR LOWER(rs.register_order_number) like CONCAT('%',LOWER(:#{#request.registerOrderNumber}),'%'))
@@ -97,7 +98,9 @@ ORDER BY srh.signed_at DESC
        srr.report_template_id   AS reportTemplateId,
        srh.reported_by          AS reportedBy,
        srh.reported_at          AS reportedAt,
-       srh.description          AS description
+       srh.description          AS description,
+       srh.instructions         AS instructions,
+       (ei.icd_code || '-' || ei.icd_content) AS icdContent
 FROM hms.service_result_radiology srr
          LEFT JOIN hms.register_service rs ON srr.register_service_id = rs.id
          LEFT JOIN hms.service_result_header srh ON srr.result_header_id = srh.id
@@ -111,10 +114,39 @@ FROM hms.service_result_radiology srr
          LEFT JOIN system.sys_category gender
                    ON p.gender = gender.id AND gender.is_deleted = FALSE AND gender.is_active = TRUE
          LEFT JOIN system.sys_employee se ON srh.signed_by = se.id
+         LEFT JOIN hms.exam ex ON rs.register_id = ex.register_id AND rs.service_id = ex.service_id
+         LEFT JOIN hms.exam_icd ei ON ei.exam_id = ex.id AND ei.type = cast(:#{#examIcdType.name} as hms.exam_icd_type)
 WHERE rs.is_active = TRUE
   AND rs.is_deleted = FALSE
   AND srr.id = :#{#serviceResultRadiologyId}
     """, nativeQuery = true
     )
-    fun getDetail(serviceResultRadiologyId: UUID?): ServiceResultRadiologyDetail
+    fun getDetail(serviceResultRadiologyId: UUID? , examIcdType: ExamIcdType = ExamIcdType.PRELIMINARY): ServiceResultRadiologyDetail
+
+    @Query(
+        """
+       SELECT rs.id                  AS registerServiceId,
+       srh.id                 AS serviceResultHeaderId,
+       srr.id                 AS serviceResultRadiologyId,
+       srr.machine_id         AS machineId,
+       srh.signed_at          AS signedAt,
+       srh.signed_by          AS signedBy,
+       srr.report_text        AS reportText,
+       srr.report_template_id AS reportTemplateId,
+       srh.reported_by        AS reportedBy,
+       srh.reported_at        AS reportedAt,
+       srh.description        AS description,
+       srh.instructions       AS instructions,
+       srr.is_film_print      AS isFilmPrint
+FROM hms.service_result_header srh
+         JOIN hms.register_service rs ON srh.register_service_id = rs.id
+         JOIN hms.service_result_radiology srr ON srh.id = srr.result_header_id AND rs.id = srr.register_service_id
+WHERE rs.is_active = TRUE
+  AND rs.is_deleted = FALSE
+  AND rs.id = :registerServiceId
+    """, nativeQuery = true
+    )
+    fun getInforByRegisterServiceId(registerServiceId: UUID?): ServiceResultRadiologyDetail?
+
+    fun findByRegisterServiceIdAndResultHeaderId(registerServiceId: UUID, serviceResultHeaderId: UUID?): ServiceResultRadiology?
 }

@@ -13,6 +13,8 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
+import vn.vietlife.core.constant.payment.FeeStatus
+import vn.vietlife.core.constant.payment.FeeType
 import vn.vietlife.paymentservice.business.payment.constant.MEMBERCARD
 import vn.vietlife.paymentservice.business.payment.constant.VOUCHER
 import vn.vietlife.paymentservice.business.payment.dto.request.RegisterCompletePaymentSearchModel
@@ -25,7 +27,6 @@ import vn.vietlife.paymentservice.business.payment.repository.FeeDiscountReposit
 import vn.vietlife.paymentservice.business.payment.repository.FeeMethodRepository
 import vn.vietlife.paymentservice.business.payment.repository.FeeRepository
 import vn.vietlife.utils.RequestUtils
-import vn.vietlife.utils.constant.FeeStatus
 import vn.vietlife.utils.feign.CustomerClient
 import vn.vietlife.utils.feign.OutpatientClient
 import vn.vietlife.utils.feign.dto.request.ComboServiceCustomerUpdateUsageCountFeign
@@ -90,11 +91,13 @@ class FeeService(
                     feeDate = LocalDate.now()
                     feeTime = LocalDateTime.now()
                     feeDept = request.feeModel?.feePaymentDept
-                    feeEmp = requestUtils.getUserId()?.let { jpaUtils.getEmployeeByUserId(it)?.id }
+//                    feeEmp = requestUtils.getUserId()?.let { jpaUtils.getEmployeeByUserId(it)?.id }
+                    feeEmp = requestUtils.getEmployeeId()
 //                    feePaymentDate = LocalDate.now()
 //                    feePaymentTime = LocalDateTime.now()
                     feePaymentDept = request.feeModel?.feePaymentDept
-                    feePaymentEmp = requestUtils.getUserId()?.let { jpaUtils.getEmployeeByUserId(it)?.id }
+//                    feePaymentEmp = requestUtils.getUserId()?.let { jpaUtils.getEmployeeByUserId(it)?.id }
+                    feePaymentEmp = requestUtils.getEmployeeId()
                     feePaymentTotal = request.feeModel?.totalPayment
                     feePaymentVAT = null
                     feePayment = request.feeModel?.moneyPay //đợi có logic VAT, bảo hiểm, bảo lãnh thì tính thêm
@@ -349,11 +352,13 @@ class FeeService(
                     feeDate = LocalDate.now()
                     feeTime = LocalDateTime.now()
                     feeDept = request.feeModel?.feePaymentDept
-                    feeEmp = requestUtils.getUserId()?.let { jpaUtils.getEmployeeByUserId(it)?.id }
+//                    feeEmp = requestUtils.getUserId()?.let { jpaUtils.getEmployeeByUserId(it)?.id }
+                    feeEmp = requestUtils.getEmployeeId()
 //                    feePaymentDate = LocalDate.now()
 //                    feePaymentTime = LocalDateTime.now()
                     feePaymentDept = request.feeModel?.feePaymentDept
-                    feePaymentEmp = requestUtils.getUserId()?.let { jpaUtils.getEmployeeByUserId(it)?.id }
+//                    feePaymentEmp = requestUtils.getUserId()?.let { jpaUtils.getEmployeeByUserId(it)?.id }
+                    feePaymentEmp = requestUtils.getEmployeeId()
                     feePaymentTotal = request.feeModel?.totalPayment
                     feePaymentVAT = null
                     feePayment = request.feeModel?.totalPayment //đợi có logic VAT, bảo hiểm, bảo lãnh

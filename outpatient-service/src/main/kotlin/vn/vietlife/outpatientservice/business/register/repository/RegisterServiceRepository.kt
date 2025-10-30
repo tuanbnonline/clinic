@@ -5,10 +5,12 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
+import vn.vietlife.core.constant.outpatient.ExamIcdType
+import vn.vietlife.core.constant.outpatient.ExaminationDocType
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
+import vn.vietlife.core.constant.payment.FeeStatus
 import vn.vietlife.core.payload.response.BaseProjection
 import vn.vietlife.outpatientservice.business.examination.dto.response.projection.PrescribedServicesProjection
-import vn.vietlife.outpatientservice.business.register.constants.FeeStatus
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceCoordinationRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceFunctionalTestRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.SearchRegisterServiceRequest
@@ -45,7 +47,7 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
                            WHERE hrs.register_id = :registerId
                              AND hrs.exam_id = :examId
                              AND hrs.service_id = rs.service_id
-                             AND hrs.status IN (:executeStatuses)
+                             AND hrs.status IN (cast(:executeStatuses as  hms.register_service_status[]))
                              AND hrs.is_deleted = false)              AS execute
             FROM hms.register_service rs
                      LEFT JOIN system.sys_service s ON rs.service_id = s.id AND s.is_active = true AND s.is_deleted = false
@@ -63,7 +65,7 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
         siteId: UUID,
         registerId: UUID,
         examId: UUID,
-        executeStatuses: List<RegisterServiceStatus>
+        executeStatuses: List<RegisterServiceStatus>,
     ): List<PrescribedServicesProjection>
 
     @Query(
@@ -97,35 +99,43 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
 
     fun findByRegisterIdAndExamIdAndIsDeletedFalseAndIsActiveTrue(
         registerId: UUID,
-        examId: UUID?
+        examId: UUID?,
     ): List<RegisterServiceEntity>
 
     fun findFirstByRegisterIdOrderByCreatedAtDesc(registerId: UUID): RegisterServiceEntity?
 
     @Query(
         """
-        select *, priceType.name as priceTypeName,
+        select rs.*, priceType.name as priceTypeName,
             service.name as serviceName,
             dept.name as deptServiceName,
             serviceType.name as serviceTypeName,
+            serviceType.code as serviceTypeCode,
             service.unit_name as unitName,
-            serviceGroup.name as serviceGroupName
+            serviceGroup.name as serviceGroupName,
+            case when ex.exam_doc_type = cast(:#{#examDocTypePrimary.name} as hms.examination_doc_type ) then true else false 
+            end as isPrimaryExamination
         from hms.register_service rs
         left join system.sys_category priceType on rs.type_price_id = priceType.id and priceType.is_deleted = false
         left join system.sys_category serviceType on serviceType.id = rs.service_type_id and serviceType.is_deleted = false
         left join system.sys_service_group serviceGroup on serviceGroup.id = rs.service_group_id and serviceGroup.is_deleted = false
         left join system.sys_service service on service.id = rs.service_id and service.is_deleted = false
         left join system.sys_department dept on rs.dept_service = dept.id and dept.is_deleted = false
+        left join hms.exam ex on ex.id = rs.exam_id and ex.is_deleted = false
         where rs.register_id = :registerId
+        and rs.is_deleted = false
     """, nativeQuery = true
     )
-    fun findByRegisterIdOrderByCreatedAtDesc(registerId: UUID): List<RegisterServiceProjection>?
+    fun findByRegisterIdOrderByCreatedAtDesc(
+        registerId: UUID,
+        examDocTypePrimary: ExaminationDocType = ExaminationDocType.PRIMARY,
+    ): List<RegisterServiceProjection>?
 
     @Query(
         """
         select sd.name                                         as deptName,
                ssd.dept_id                                     as deptId,
-               sum(case when hrs.status = :pendingExecutionStatus 
+               sum(case when hrs.status = cast(:#{#pendingExecutionStatus.name} as hms.register_service_status) 
                     and (date(hrs.created_at) = :localDateNow
                     and hrs.is_deleted = false and hrs.is_active = true
                     )
@@ -158,7 +168,7 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
         select count(rs) > 0
         from RegisterServiceEntity rs
         where rs.isActive = true and rs.isDeleted = false
-        and rs.feeStatus = :feeStatusPaid
+        and rs.feeStatus = :#{#feeStatusPaid}
         and rs.registerId = :registerId
     """
     )
@@ -191,7 +201,7 @@ FROM hms.register_service rs
          LEFT JOIN system.sys_category gender ON p.gender = gender.id AND gender.is_deleted = FALSE AND gender.is_active = TRUE
 WHERE rs.is_active = TRUE
   AND rs.is_deleted = FALSE
-  AND (coalesce(:#{#request.status}, null) IS NULL OR rs.status = :#{#request.status.ordinal()})
+  AND (coalesce(:#{#request.status}, null) IS NULL OR rs.status = cast(:#{#request.status.name} as hms.register_service_status))
   AND r.is_active = TRUE
   AND r.is_deleted = FALSE
   AND p.is_active = TRUE
@@ -211,7 +221,7 @@ WHERE rs.is_active = TRUE
         """
         SELECT sd.name                               AS departmentName,
                sd.id                                 AS departmentId,
-           COUNT(*) FILTER (WHERE rs.status = :status) AS registerServiceWaiting,
+           COUNT(*) FILTER (WHERE rs.status = cast(:#{#status.name} as hms.register_service_status)) AS registerServiceWaiting,
            COUNT(*)                              AS totalRegisterService
         FROM hms.register_service rs
                  LEFT JOIN system.sys_department sd ON rs.dept_service = sd.id
@@ -228,7 +238,7 @@ WHERE rs.is_active = TRUE
     fun statisticsRegisterService(
         request: RegisterServiceCoordinationRequest,
         pageable: Pageable,
-        status: Int = RegisterServiceStatus.PENDING_EXECUTION.ordinal,
+        status: RegisterServiceStatus = RegisterServiceStatus.PENDING_EXECUTION,
     ): List<RegisterServiceStatistics>
 
     @Modifying
@@ -248,7 +258,6 @@ WHERE rs.is_active = TRUE
     """
     )
     fun softDeleteAllByRegisterId(registerId: UUID)
-
 
 
     fun findAllByRegisterOrderId(registerOrderId: UUID): List<RegisterServiceEntity>
@@ -280,19 +289,20 @@ WHERE rs.is_active = TRUE
 
     @Query(
         """
-       SELECT rs.id                    AS registerServiceId,
-       rs.register_order_number AS registerOrderNumber,
-       r.code                   AS registerCode,
-       p.full_name              AS patientName,
-       gender.name              AS gender,
-       p.date_of_birth          AS dateOfBirth,
-       dept_order.name          AS deptOrder,
-       rs.created_at            AS createdAt,
-       g.name                   AS groupService,
-       s.name                   AS serviceName,
-       request_type.name        AS requestType,
-       dept_service.name        AS deptService
-       
+       SELECT rs.id                                 AS registerServiceId,
+       rs.register_order_number              AS registerOrderNumber,
+       r.code                                AS registerCode,
+       p.full_name                           AS patientName,
+       gender.name                           AS gender,
+       p.date_of_birth                       AS dateOfBirth,
+       dept_order.name                       AS deptOrder,
+       rs.created_at                         AS createdAt,
+       g.name                                AS groupService,
+       s.name                                AS serviceName,
+       request_type.name                     AS requestType,
+       dept_service.name                     AS deptService,
+       COALESCE(resource_user.name, 'Khác ') AS resourceUser,
+       rs.status                             AS status
 
 FROM hms.register_service rs
          LEFT JOIN hms.register r ON r.id = rs.register_id
@@ -305,13 +315,18 @@ FROM hms.register_service rs
                    ON p.gender = gender.id AND gender.is_deleted = FALSE AND gender.is_active = TRUE
          LEFT JOIN system.sys_department dept_order ON rs.dept_order = dept_order.id
          LEFT JOIN system.sys_department dept_service ON rs.dept_service = dept_service.id
+         LEFT JOIN system.sys_category resource_user
+                   ON r.resource_visit = resource_user.id AND resource_user.code = 'CR03'
 WHERE rs.is_active = TRUE
   AND rs.is_deleted = FALSE
   AND r.is_active = TRUE
   AND r.is_deleted = FALSE
   AND p.is_active = TRUE
   AND p.is_deleted = FALSE
-  AND rs.status = :#{#request.status}
+  AND (
+    COALESCE(:#{#request.statuses}, NULL) IS NULL 
+    OR rs.status::text IN (:#{#request.statuses})
+    )
   AND sc.code = :#{#serviceTypeCode}
   AND (coalesce(:#{#request.registerCode}, null) IS NULL OR LOWER(r.code) like CONCAT('%',LOWER(:#{#request.registerCode}),'%'))
   AND (coalesce(:#{#request.registerOrderNumber}, null) IS NULL OR LOWER(rs.register_order_number) like CONCAT('%',LOWER(:#{#request.registerOrderNumber}),'%'))
@@ -370,7 +385,7 @@ ORDER BY rs.created_at DESC
         and (coalesce(:#{#search.createdAtFrom}, null) is null or rs.created_at >= :#{#search.createdAtFrom})
         and (coalesce(:#{#search.createdAtTo}, null) is null or rs.created_at <= :#{#search.createdAtTo})
         and (coalesce(:#{#search.procSurTypeId}, null) is null or s.type_procedure_surgery =:#{#search.procSurTypeId})
-        and (coalesce(:#{#search.status}, null) is null or rs.status =:#{#search.status})
+        and (coalesce(:#{#search.status}, null) is null or rs.status = cast(:#{#search.status.name} as hms.register_service_status))
         and (coalesce(:#{#search.departmentId}, null) is null or rs.dept_service =:#{#search.departmentId})
         and (coalesce(:#{#search.doctorExeName}, null) is null or unaccent(emp.name) ilike concat('%',unaccent(:#{#search.doctorExeName}),'%'))
         and (coalesce(:#{#search.serviceTypeId}, null) is null or rs.service_type_id = :#{#search.serviceTypeId})
@@ -381,21 +396,23 @@ ORDER BY rs.created_at DESC
 
     @Query(
         """
-       SELECT rs.id                    AS registerServiceId,
-       r.code                   AS registerCode,
-       ro.register_order_number AS registerOrderNumber,
-       p.full_name              AS customerName,
-       gender.name              AS gender,
-       p.year_of_birth          AS yearOfBirth,
-       s.name                   AS serviceName,
-       r.register_date          AS registerDate,
-       rs.dept_service          AS departmentId,
-       p.date_of_birth          AS dateOfBirth,
-       rs.created_at            AS orderAt,
-       e.full_name              AS userOrder,
-       s.service_group_id       AS serviceGroupId,
-       rs.register_order_id     AS registerOrderId,
-       rs.service_id            AS serviceId
+       SELECT rs.id                                AS registerServiceId,
+       r.code                               AS registerCode,
+       ro.register_order_number             AS registerOrderNumber,
+       p.full_name                          AS customerName,
+       gender.name                          AS gender,
+       p.year_of_birth                      AS yearOfBirth,
+       s.name                               AS serviceName,
+       r.register_date                      AS registerDate,
+       rs.dept_service                      AS departmentId,
+       p.date_of_birth                      AS dateOfBirth,
+       rs.created_at                        AS orderAt,
+       e.full_name                          AS userOrder,
+       s.service_group_id                   AS serviceGroupId,
+       rs.register_order_id                 AS registerOrderId,
+       rs.service_id                        AS serviceId,
+       (ei.icd_code || '-' || ei.icd_content) AS icdContent,
+       rs.status                            AS status
 FROM hms.register_service rs
          LEFT JOIN hms.register r
                    ON r.id = rs.register_id
@@ -407,6 +424,8 @@ FROM hms.register_service rs
          LEFT JOIN system.sys_category gender
                    ON p.gender = gender.id AND gender.is_deleted = FALSE AND gender.is_active = TRUE
          LEFT JOIN system.sys_employee e ON rs.user_order = e.id
+         LEFT JOIN hms.exam ex ON rs.register_id = ex.register_id AND rs.service_id = ex.service_id
+         LEFT JOIN hms.exam_icd ei ON ei.exam_id = ex.id AND ei.type = cast(:#{#examIcdType.name} as hms.exam_icd_type)
 WHERE rs.is_active = TRUE
   AND rs.is_deleted = FALSE
   AND r.is_active = TRUE
@@ -416,7 +435,7 @@ WHERE rs.is_active = TRUE
   AND (coalesce(:#{#registerServiceId}, null) IS NULL OR rs.id = :#{#registerServiceId})
     """, nativeQuery = true
     )
-    fun findInforRegisterServiceById(registerServiceId: UUID?): RegisterServiceCoordination
+    fun findInforRegisterServiceById(registerServiceId: UUID?, examIcdType: ExamIcdType = ExamIcdType.PRELIMINARY): RegisterServiceCoordination
 
     @Query(
         """

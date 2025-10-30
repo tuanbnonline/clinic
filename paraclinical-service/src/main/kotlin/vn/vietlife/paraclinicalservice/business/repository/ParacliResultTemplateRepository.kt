@@ -161,4 +161,14 @@ interface ParacliResultTemplateRepository : JpaRepository<ParacliResultTemplate,
         """, nativeQuery = true
     )
     fun getDetailDTOByCode(code: String): Optional<ParacliResultTemplateDetailProjection>
+
+    @Query(
+        value = """
+            SELECT rt.*
+            FROM hms.paracli_result_template rt
+            WHERE rt.is_public = TRUE
+            AND rt.owner = :employeeId
+        """, nativeQuery = true
+    )
+    fun findAllByServiceId(serviceId: UUID, employeeId: UUID?): List<ParacliResultTemplate>
 }

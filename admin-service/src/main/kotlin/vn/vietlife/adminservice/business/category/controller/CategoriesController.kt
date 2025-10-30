@@ -12,6 +12,8 @@ import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.service.ACategoryServiceFactory
+import vn.vietlife.sercurity.Action
+import vn.vietlife.sercurity.Permission
 import vn.vietlife.utils.payload.BaseResponse
 import java.util.*
 
@@ -22,56 +24,56 @@ class CategoriesController(
 ) {
 
     @GetMapping("/search")
+    @Permission
     fun search(
         @PathVariable categoryName: CategoryType,
         searchModel: SearchModel,
         pageable: Pageable = Pageable.ofSize(10)
-    ): BaseResponse {
-        return BaseResponse(factory.getService(categoryName).searchCommon(searchModel, pageable))
-    }
+    ) = BaseResponse(factory.getService(categoryName).searchCommon(searchModel, pageable))
+
 
     @GetMapping
-    fun getAll(@PathVariable categoryName: CategoryType): BaseResponse {
-        return BaseResponse(factory.getService(categoryName).findAll())
-    }
+    fun getAll(@PathVariable categoryName: CategoryType) = BaseResponse(factory.getService(categoryName).findAll())
+
 
     @GetMapping("/active")
-    fun getAllActive(@PathVariable categoryName: CategoryType): BaseResponse {
-        return BaseResponse(factory.getService(categoryName).findAllActive())
-    }
+    fun getAllActive(@PathVariable categoryName: CategoryType) =
+        BaseResponse(factory.getService(categoryName).findAllActive())
+
 
     @GetMapping("/{id}")
-    fun getById(@PathVariable categoryName: CategoryType, @PathVariable id: UUID): BaseResponse {
-        return BaseResponse(factory.getService(categoryName).findById(id))
-    }
+    fun getById(@PathVariable categoryName: CategoryType, @PathVariable id: UUID) =
+        BaseResponse(factory.getService(categoryName).findById(id))
+
 
     @GetMapping("/category-code/{code}")
-    fun getByCode(@PathVariable categoryName: CategoryType, @PathVariable code: String): BaseResponse {
-        return BaseResponse(factory.getService(categoryName).findByCode(code))
-    }
+    fun getByCode(@PathVariable categoryName: CategoryType, @PathVariable code: String) =
+        BaseResponse(factory.getService(categoryName).findByCode(code))
+
 
     @PostMapping
-    fun create(@PathVariable categoryName: CategoryType, @RequestBody categoryDTO: Map<String, Any>): BaseResponse {
-        return BaseResponse(
-            factory.getService(categoryName)
-                .create(categoryName, categoryDTO)
-        )
-    }
+    @Permission(Action.ADD)
+    fun create(@PathVariable categoryName: CategoryType, @RequestBody categoryDTO: Map<String, Any>) = BaseResponse(
+        factory.getService(categoryName)
+            .create(categoryName, categoryDTO)
+    )
+
 
     @PutMapping("/{id}")
+    @Permission(Action.EDIT)
     fun update(
         @PathVariable categoryName: CategoryType,
         @PathVariable id: UUID,
         @RequestBody categoryDTO: Map<String, Any>
-    ): BaseResponse {
-        return BaseResponse(
-            factory.getService(categoryName)
-                .update(categoryName, id, categoryDTO)
-        )
-    }
+    ) = BaseResponse(
+        factory.getService(categoryName)
+            .update(categoryName, id, categoryDTO)
+    )
+
 
     @DeleteMapping("/{id}")
-    fun delete(@PathVariable categoryName: CategoryType, @PathVariable id: UUID): BaseResponse {
-        return BaseResponse(factory.getService(categoryName).deleteById(id))
-    }
+    @Permission(Action.DELETE)
+    fun delete(@PathVariable categoryName: CategoryType, @PathVariable id: UUID) =
+        BaseResponse(factory.getService(categoryName).deleteById(id))
+
 }

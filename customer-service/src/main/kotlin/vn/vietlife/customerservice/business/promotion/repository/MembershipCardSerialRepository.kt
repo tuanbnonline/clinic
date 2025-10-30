@@ -4,10 +4,10 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
+import vn.vietlife.core.constant.customer.MembershipSerialStatus
 import vn.vietlife.customerservice.business.promotion.dto.projection.MembershipSerialProjection
 import vn.vietlife.customerservice.business.promotion.dto.request.SearchCardSerialRequest
 import vn.vietlife.customerservice.business.promotion.entity.MembershipSerial
-import vn.vietlife.customerservice.business.promotion.entity.MembershipSerialStatus
 import java.util.*
 
 interface MembershipCardSerialRepository : JpaRepository<MembershipSerial, UUID> {

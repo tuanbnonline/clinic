@@ -1,33 +1,36 @@
 package vn.vietlife.paymentservice.business.payment.service
 
+import jakarta.transaction.Transactional
 import org.springframework.stereotype.Service
 import vn.vietlife.paymentservice.business.payment.dto.request.InsuranceRequest
-import vn.vietlife.paymentservice.business.payment.entity.ServiceInsuranceEntity
+import vn.vietlife.paymentservice.business.payment.entity.ServiceInsurance
 import vn.vietlife.paymentservice.business.payment.repository.ServiceInsuranceRepository
+import java.math.BigDecimal
 
 @Service
 class ServiceInsuranceService(
-    val serviceInsuranceRepository: ServiceInsuranceRepository
+    val serviceInsuranceRepository: ServiceInsuranceRepository,
+    val serviceInsuranceDetailService: ServiceInsuranceDetailService
 ) {
 
-    fun saveLstInsurance(lstInsuranceRequest: List<InsuranceRequest>) {
-        if (lstInsuranceRequest.isEmpty()) {
-            return
-        }
+    @Transactional
+    fun create(request: InsuranceRequest): ServiceInsurance {
+
         try {
-            val insurances = lstInsuranceRequest.map { dto ->
-                ServiceInsuranceEntity().apply {
-                    id = null
-                    patientId = dto.patientId
-                    registerId = dto.registerId
-                    registerCode = dto.registerCode
-                    registerServiceId = dto.registerServiceId
-                    serviceId = dto.serviceId
-                    insuranceRate = dto.insuranceRate
-                    insuranceAmount = dto.insuranceAmount
-                }
+            val serviceInsurance = ServiceInsurance().apply {
+                id = null
+                patientId = request.patientId
+                registerId = request.registerId
+                totalInsuranceAmount = request.lstServiceInsuranceDetailRequest
+                    .sumOf { it.insuranceAmount ?: BigDecimal.ZERO }
             }
-            serviceInsuranceRepository.saveAll(insurances)
+            serviceInsuranceRepository.save(serviceInsurance)
+            serviceInsurance.id?.let {
+                serviceInsuranceDetailService.createLstInsuranceDetail(request.lstServiceInsuranceDetailRequest,
+                    it
+                )
+            }
+            return serviceInsurance
         } catch (ex: Exception) {
             ex.printStackTrace()
             throw ex
