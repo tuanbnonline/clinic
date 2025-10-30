@@ -1,4 +1,4 @@
-package vn.vietlife.customerservice.business.serviceCustomerCombo.dto.request
+package vn.vietlife.customerservice.business.servicecustomercombo.dto.request
 
 import java.util.UUID
 
