@@ -7,16 +7,27 @@ import vn.vietlife.adminservice.business.category.exception.PharmaUnitConversion
 import vn.vietlife.adminservice.business.category.exception.PharmaUnitConversionValidateException
 import vn.vietlife.adminservice.business.category.repository.PharmaUnitConversionRepository
 import java.util.*
+import kotlin.math.ceil
 
 @Service
 @Transactional
 class PharmaUnitConversionService(
     private val pharmaUnitConversionRepository: PharmaUnitConversionRepository,
 ) {
+    fun save(pharmaUnitConversion: PharmaUnitConversion): PharmaUnitConversion {
+        return pharmaUnitConversionRepository.save(pharmaUnitConversion)
+    }
+
+    fun getMaxLevelUnit(pharmaId: UUID): PharmaUnitConversion? {
+        return pharmaUnitConversionRepository.findFirstByPharmaIdOrderByLevelDesc(pharmaId)
+    }
+
+    fun getByPharmaIdAndLevel(pharmaId: UUID, level: Int): PharmaUnitConversion? {
+        return pharmaUnitConversionRepository.findFirstByPharmaIdAndLevel(pharmaId, level)
+    }
 
     fun editPharmaUnitConversion(id: UUID, body: PharmaUnitConversion): PharmaUnitConversion {
-        val maxLevelUnit =
-            pharmaUnitConversionRepository.findFirstByPharmaIdOrderByLevelDesc(body.pharmaId!!)
+        val maxLevelUnit = getMaxLevelUnit(pharmaId = body.pharmaId!!)
         return getById(id).apply {
             if (level != maxLevelUnit?.level) {
                 throw PharmaUnitConversionValidateException("cannotEdit", "Không được sửa bản ghi này")
@@ -59,6 +70,30 @@ class PharmaUnitConversionService(
 
     fun getAllPharmaUnitConversions(pharmaId: UUID): List<PharmaUnitConversion> {
         return pharmaUnitConversionRepository.findAllByPharmaId(pharmaId)
+    }
+
+    fun getConversionRate(pharmaId: UUID, sourceUnit: UUID, destinationUnit: UUID?): Double {
+        val pharmaUnitConversions = pharmaUnitConversionRepository.getAllUnitConversionFormSourceToDestination(
+            pharmaId,
+            sourceUnit,
+            destinationUnit
+        )
+        return pharmaUnitConversions.fold(1.0) { acc, pharmaUnitConversion ->
+            if (destinationUnit != null && pharmaUnitConversion.sourceUnit == destinationUnit) {
+                return acc
+            }
+            acc * (pharmaUnitConversion.conversionRate ?: 1.0)
+        }
+    }
+
+    fun getConversionRateCeilRound(
+        pharmaId: UUID,
+        sourceUnit: UUID,
+        destinationUnit: UUID?,
+        isRound: Boolean = true,
+    ): Double {
+        val rate = getConversionRate(pharmaId = pharmaId, sourceUnit = sourceUnit, destinationUnit = destinationUnit)
+        return if (isRound) ceil(rate) else rate
     }
 
 

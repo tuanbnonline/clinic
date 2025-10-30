@@ -19,6 +19,30 @@ interface PharmaUnitConversionRepository : JpaRepository<PharmaUnitConversion, U
     fun getCurrentLevelPharmaId(pharmaId: UUID): Int
 
     fun findFirstByPharmaIdOrderByLevelDesc(pharmaId: UUID): PharmaUnitConversion?
+    fun findFirstByPharmaIdAndLevel(pharmaId: UUID, level: Int): PharmaUnitConversion?
+
+    @Query(
+        """
+            WITH RECURSIVE path_cte AS
+             (SELECT *
+                FROM system.sys_pharma_unit_conversion c1
+                WHERE c1.source_unit = :sourceUnit
+                  and c1.pharma_id = :pharmaId
+                UNION ALL
+                SELECT c2.*
+                FROM system.sys_pharma_unit_conversion c2
+                         JOIN path_cte p
+                              ON c2.source_unit = p.destination_unit and c2.pharma_id = p.pharma_id)
+            SELECT *
+            FROM path_cte where destination_unit is not null
+        """,
+        nativeQuery = true,
+    )
+    fun getAllUnitConversionFormSourceToDestination(
+        pharmaId: UUID,
+        sourceUnit: UUID,
+        destinationUnit: UUID? = null,
+    ): List<PharmaUnitConversion>
 
 
 }

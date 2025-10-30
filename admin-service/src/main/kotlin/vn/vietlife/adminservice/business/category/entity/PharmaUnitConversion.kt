@@ -17,8 +17,8 @@ class PharmaUnitConversion(
     @field:NotNull
     var pharmaId: UUID? = null,
     //Level sẽ bắt đầu từ 0
-    @field:Min(0)
-    var level: Int = 0,
+    @field:Min(1)
+    var level: Int = 1,
     @field:NotNull
     var sourceUnit: UUID? = null,
     var destinationUnit: UUID? = null,

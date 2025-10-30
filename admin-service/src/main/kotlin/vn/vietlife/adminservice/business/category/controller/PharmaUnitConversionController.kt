@@ -29,4 +29,20 @@ class PharmaUnitConversionController(
     @DeleteMapping("/{id}")
     fun deletePharmaUniConversion(@PathVariable id: UUID) =
         BaseResponse(pharmaUnitConversionService.deletePharmaUnitConversion(id))
+
+    @GetMapping("/conversion-rate")
+    fun getConversionRate(
+        @RequestParam pharmaId: UUID,
+        @RequestParam sourceUnit: UUID,
+        @RequestParam destinationUnit: UUID?,
+        @RequestParam(defaultValue = "true") isRound: Boolean,
+    ) =
+        BaseResponse(
+            pharmaUnitConversionService.getConversionRateCeilRound(
+                pharmaId,
+                sourceUnit,
+                destinationUnit,
+                isRound
+            )
+        )
 }
