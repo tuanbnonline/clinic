@@ -66,6 +66,20 @@ class StockReportService(
         )
     }
 
+    private fun getStockPresFee(stockDocumentId: UUID): StockPresFeeJasperObject {
+        return StockPresFeeJasperObject(
+            general = stockReportRepository.getStockPresFeeGeneral(stockDocumentId),
+            details = stockReportRepository.getStockPresFeeDetails(stockDocumentId)
+        )
+    }
+
+    private fun getStockPres(stockDocumentId: UUID): StockPresJasperObject {
+        return StockPresJasperObject(
+            general = stockReportRepository.getStockPresGeneral(stockDocumentId),
+            details = stockReportRepository.getStockPresDetails(stockDocumentId)
+        )
+    }
+
 
     fun exportStockSupplierPdf(stockDocumentId: UUID): ByteArray {
         val rs = getStockSupplier(stockDocumentId)
@@ -96,7 +110,6 @@ class StockReportService(
         val jasperReport = JasperCompileManager.compileReport(jrxml)
         val params = mutableMapOf<String, Any?>().also {
             it.putAll(categoryReportService.site())
-
         }
 
         val jasperPrint = JasperFillManager.fillReport(jasperReport, params, JREmptyDataSource())
@@ -156,6 +169,28 @@ class StockReportService(
             rs.general?.toMapParams()?.let(it::putAll)
             it["PURPOSE"] = ""
             it["DEPARTMENT"] = ""
+        }
+        val dataSource = JRBeanCollectionDataSource(rs.details)
+
+        return ExportExcel.exportToExcel(jrxmlPath, params, dataSource)
+    }
+
+    fun exportStockPresFeeExcel(stockDocumentId: UUID): ByteArray {
+        val rs = getStockPresFee(stockDocumentId)
+        val jrxmlPath = "/jasper-templates/stock-document/stock-pres-fee.jrxml"
+        val jasperReport = JasperCompileManager.compileReport(jrxmlPath)
+        val params = (rs.general?.toMapParams() ?: mutableMapOf()) + categoryReportService.site()
+        val dataSource = JRBeanCollectionDataSource(rs.details)
+        val jasperPrint = JasperFillManager.fillReport(jasperReport, params, dataSource)
+        return JasperExportManager.exportReportToPdf(jasperPrint)
+    }
+
+    fun exportStockPresExcel(stockDocumentId: UUID): ByteArray {
+        val rs = getStockPres(stockDocumentId)
+        val jrxmlPath = "/jasper-templates/stock-document/stock-transfer-excel.jrxml"
+        val params = mutableMapOf<String, Any?>().run {
+
+            this + (rs.general?.toMapParams() ?: mutableMapOf()) + categoryReportService.site()
         }
         val dataSource = JRBeanCollectionDataSource(rs.details)
 
