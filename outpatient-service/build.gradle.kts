@@ -17,6 +17,7 @@ repositories {
 }
 
 dependencies {
+    implementation(project(":libraries:log-util"))
     implementation(project(":libraries:utils"))
     implementation(project(":libraries:core"))
     implementation(project(":libraries:security"))
