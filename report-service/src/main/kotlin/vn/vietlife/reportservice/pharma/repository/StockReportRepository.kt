@@ -416,13 +416,14 @@ interface StockReportRepository : JpaRepository<PrintReportEntity, UUID> {
 
     @Query(
         """
-        
+        select * from hms.pharma_stock_document
     """, nativeQuery = true
     )
     fun getStockPresFeeDetails(stockDocumentId: UUID): List<StockPresFeeItemProjection>
 
     @Query(
         """
+        select * from hms.pharma_stock_document
         
     """, nativeQuery = true
     )
@@ -430,6 +431,7 @@ interface StockReportRepository : JpaRepository<PrintReportEntity, UUID> {
 
     @Query(
         """
+        select * from hms.pharma_stock_document
         
     """, nativeQuery = true
     )
