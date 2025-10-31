@@ -113,14 +113,17 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
             serviceType.code as serviceTypeCode,
             service.unit_name as unitName,
             serviceGroup.name as serviceGroupName,
-            case when ex.exam_doc_type = cast(:#{#examDocTypePrimary.name} as hms.examination_doc_type ) then true else false 
-            end as isPrimaryExamination
+            case when ex.exam_doc_type = cast(:#{#examDocTypePrimary?.name} as hms.examination_doc_type ) then true else false 
+            end as isPrimaryExamination,
+            rs.user_service as userService,
+            emp.full_name as userServiceName
         from hms.register_service rs
         left join system.sys_category priceType on rs.type_price_id = priceType.id and priceType.is_deleted = false
         left join system.sys_category serviceType on serviceType.id = rs.service_type_id and serviceType.is_deleted = false
         left join system.sys_service_group serviceGroup on serviceGroup.id = rs.service_group_id and serviceGroup.is_deleted = false
         left join system.sys_service service on service.id = rs.service_id and service.is_deleted = false
         left join system.sys_department dept on rs.dept_service = dept.id and dept.is_deleted = false
+        left join system.sys_employee emp on rs.user_service = emp.id and emp.is_deleted = false
         left join hms.exam ex on ex.id = rs.exam_id and ex.is_deleted = false
         where rs.register_id = :registerId
         and rs.is_deleted = false

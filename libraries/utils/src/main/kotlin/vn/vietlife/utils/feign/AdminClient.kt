@@ -152,4 +152,13 @@ interface AdminClient {
         @PathVariable categoryName: String,
         @RequestBody category: Map<String, Any>
     ): FeignResponse<Map<String, Any>>
+
+
+    @GetMapping("/conversion-rate")
+    fun getConversionRate(
+        @RequestParam pharmaId: UUID,
+        @RequestParam sourceUnit: UUID,
+        @RequestParam destinationUnit: UUID,
+        @RequestParam(defaultValue = "true") isRound: Boolean,
+    ):Double
 }

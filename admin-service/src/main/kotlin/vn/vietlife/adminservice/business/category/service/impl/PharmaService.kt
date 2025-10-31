@@ -10,10 +10,12 @@ import vn.vietlife.adminservice.business.category.dto.request.SearchPharmaReques
 import vn.vietlife.adminservice.business.category.dto.response.PharmaDTO
 import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.entity.Pharma
+import vn.vietlife.adminservice.business.category.entity.PharmaUnitConversion
 import vn.vietlife.adminservice.business.category.exception.CategoryDuplicateCodeException
 import vn.vietlife.adminservice.business.category.exception.PharmaValidationException
 import vn.vietlife.adminservice.business.category.repository.PharmaRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
+import vn.vietlife.adminservice.business.category.service.PharmaUnitConversionService
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.jpa.JpaUtils
 import vn.vietlife.utils.string.normalizeAndRemoveDiacritics
@@ -24,9 +26,9 @@ import java.util.*
 class PharmaService(
     override val repository: PharmaRepository,
     objectMapper: ObjectMapper,
-    private val requestUtils: RequestUtils,
     private val jpaUtils: JpaUtils,
     private val pharmaGroupService: PharmaGroupService,
+    private val pharmaUnitConversionService: PharmaUnitConversionService,
 ) : ACategoryService<Pharma>(repository, objectMapper) {
 
     @Value(value = "\${pharma.name.min-length}")
@@ -44,7 +46,30 @@ class PharmaService(
             code = generateCodeThenIncrease(entity)
         }
 
-        return super.create(entity)
+        return super.create(entity).also {
+            pharmaUnitConversionService.addPharmaUnitConversion(
+                PharmaUnitConversion(
+                    pharmaId = it.id,
+                    level = 1,
+                    sourceUnit = entity.unitStorageId
+                )
+            )
+        }
+    }
+
+    override fun update(id: UUID, entity: Pharma): Pharma {
+        return super.update(id, entity).also {
+            val maxLevelUnit = pharmaUnitConversionService.getMaxLevelUnit(id)
+            if (maxLevelUnit?.sourceUnit != entity.unitStorageId && maxLevelUnit != null && maxLevelUnit.level > 1) {
+                throw PharmaValidationException("notValidate", "Đã khởi tạo quy đổi đơn vị lớn hơn cấp 1")
+            }
+            if (maxLevelUnit?.sourceUnit != entity.unitStorageId) {
+                pharmaUnitConversionService.getByPharmaIdAndLevel(id, 1)?.apply {
+                    sourceUnit = entity.unitStorageId
+                    pharmaUnitConversionService.save(this)
+                }
+            }
+        }
     }
 
     fun search(searchModel: SearchPharmaRequestDTO, pageable: Pageable): Page<PharmaDTO> {
@@ -102,7 +127,7 @@ class PharmaService(
         return repository.findByIsActiveTrueAndIsDeletedFalse()
     }
 
-    fun getPharmasByCodesAndTypeId(codes: List<String>,pharmaTypeId:UUID): List<Pharma> {
+    fun getPharmasByCodesAndTypeId(codes: List<String>, pharmaTypeId: UUID): List<Pharma> {
         return repository.findAllByCodeInAndIsDeletedFalseAndIsActiveTrue(codes)
     }
 

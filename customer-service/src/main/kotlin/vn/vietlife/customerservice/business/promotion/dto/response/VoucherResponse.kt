@@ -18,10 +18,11 @@ data class VoucherResponse(
     var valid: Long? = null,
     var isActive: Boolean? = null,
     var discountPercent: Double? = null,
+    var discountAmount: Double? = null,
 
-    var services: List<VoucherServicesResponse> = emptyList()
+    var services: List<VoucherServicesResponse> = emptyList(),
 
-) : Serializable {
+    ) : Serializable {
     constructor(voucher: Voucher) : this(
         id = voucher.id,
         type = voucher.type,
@@ -31,6 +32,7 @@ data class VoucherResponse(
         status = voucher.status,
         isActive = voucher.isActive,
         discountPercent = voucher.discountPercent,
+        discountAmount = voucher.discountAmount,
     )
 
     constructor(typeName: UUID?, code: String?, name: String?) : this() {

@@ -25,17 +25,8 @@ class Voucher(
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,
     var discountPercent: Double? = null,
+    var discountAmount: Double? = null,
     @Transient
     var voucherSerials: List<VoucherSerial>? = null,
-) : BaseEntity(), Cloneable {
-    public override fun clone(): Voucher {
-        return Voucher(
-            id = this.id,
-            type = this.type,
-            code = this.code,
-            name = this.name,
-            isDeleted = this.isDeleted,
-            discountPercent = this.discountPercent,
-        )
-    }
+) : BaseEntity() {
 }
