@@ -276,7 +276,10 @@ services:
       ZOOKEEPER_TICK_TIME: 2000
       ZOOKEEPER_SYNC_LIMIT: 2
     ports:
-        - "2811:2181"
+      - "2811:2181"
+    volumes:
+      - zookeeper-data:/var/lib/zookeeper/data
+      - zookeeper-log:/var/lib/zookeeper/log
 
   kafka:
     image: confluentinc/cp-kafka:7.9.4
@@ -285,24 +288,16 @@ services:
       - zookeeper
     environment:
       KAFKA_BROKER_ID: 1
-      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2811
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
       KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092
       KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
-      KAFKA_LISTENER_SECURITY_PROTOCOL: PLAINTEXT
-      KAFKA_LISTENER_NAME_INTERNAL: INTERNAL
-      KAFKA_LISTENER_PORT_INTERNAL: 9093
-      KAFKA_LISTENER_SECURITY_PROTOCOL_INTERNAL: PLAINTEXT
-      KAFKA_LISTENER_INTER_BROKER_SECURITY_PROTOCOL: PLAINTEXT
-      KAFKA_LISTENER_NAME_EXTERNAL: EXTERNAL
-      KAFKA_LISTENER_PORT_EXTERNAL: 9094
-      KAFKA_LISTENER_SECURITY_PROTOCOL_EXTERNAL: PLAINTEXT
-      KAFKA_LISTENER_INTER_BROKER_SECURITY_PROTOCOL_EXTERNAL: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
     ports:
       - "9299:9092"
-      - "9399:9093"
-      - "9499:9094"
     volumes:
-      - /tmp/broker-metadata-logs
+      - kafka-data:/var/lib/kafka/data
 
 networks:
   microservice-net:
@@ -311,4 +306,6 @@ networks:
 volumes:
   vlg-minio:
   vlg-redis:
+  zookeeper-data:
+  zookeeper-log:
   kafka-data:
