@@ -1,6 +1,5 @@
 package vn.vietlife.outpatientservice.business.register.dto.response
 
-import vn.vietlife.core.constant.outpatient.ExaminationDocType
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.*
@@ -16,10 +15,10 @@ interface IExamPatient {
     val doctorId: UUID?
     val doctorName: String?
     val protocolId: UUID?
-    val examDocType: ExaminationDocType?
+    val examDocType: String?
     val examDate: LocalDate?
     val examTime: LocalDateTime?
-    val examStatus: Int?
+    val examStatus: String
     val finishedAt: LocalDateTime?
     val hasSurvey: Boolean?
 }
