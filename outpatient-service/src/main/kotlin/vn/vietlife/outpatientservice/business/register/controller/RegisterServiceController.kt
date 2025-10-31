@@ -95,22 +95,22 @@ class RegisterServiceController(
     fun getByRegisterOrder(registerOrderId: UUID) =
         BaseResponse(registerServiceService.getByRegisterOrder(registerOrderId))
 
-    @PutMapping("update-status-register-service")
-    fun updateStatusRegisterService(
+    @PutMapping("update-execute-parachlinical")
+    fun updateRegisterServiceWhenExecuteParaclinical(
         registerServiceId: UUID, registerServiceStatus: RegisterServiceStatus,
         userService: UUID?, isFilm: Boolean
     ) = BaseResponse(
-        registerServiceService.updateStatusRegisterService(
+        registerServiceService.updateRegisterServiceWhenExecuteParaclinical(
             registerServiceId, registerServiceStatus,
             userService, isFilm
         )
     )
 
-    @PutMapping("update-status-perform-paraclinical/{registerServiceId}")
-    fun updateStatusWhenPerformingParaclinical(
-        @PathVariable registerServiceId: UUID, status: RegisterServiceStatus
+    @PutMapping("update-cancel-parachlinical")
+    fun updateStatusRegisterServiceWhenCancelParaclinical(
+        registerServiceId: UUID, registerServiceStatus: RegisterServiceStatus
     ) = BaseResponse(
-        registerServiceService.updateStatusWhenPerformingParaclinical(registerServiceId, status)
+        registerServiceService.updateStatusRegisterServiceWhenCancelParaclinical(registerServiceId, registerServiceStatus)
     )
 
 }

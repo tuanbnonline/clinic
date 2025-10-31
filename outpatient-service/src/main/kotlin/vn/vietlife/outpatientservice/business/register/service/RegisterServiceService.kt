@@ -16,7 +16,7 @@ import vn.vietlife.core.constant.outpatient.RegisterOrderStatus
 import vn.vietlife.core.constant.outpatient.RegisterOrderType
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.core.constant.payment.FeeStatus
-import vn.vietlife.outpatientservice.business.event.ClsServicePaymentCompletedEvent
+import vn.vietlife.outpatientservice.business.event.RegisterServicePaymentCompletedEvent
 import vn.vietlife.outpatientservice.business.event.RegisterServiceExecutedEvent
 import vn.vietlife.outpatientservice.business.examination.dto.response.projection.PrescribedServiceResponse
 import vn.vietlife.outpatientservice.business.examination.entity.ExamEntity
@@ -297,8 +297,8 @@ class RegisterServiceService(
             val registerServices = registerServiceRepository.saveAll(updatedEntities)
 
             //Push Event tới CLS khi thanh toan xong
-//            val registerServiceIds = registerServices.mapNotNull { it.id }
-//            eventPublisher.publishEvent(ClsServicePaymentCompletedEvent(registerServiceIds))
+            val registerServiceIds = registerServices.mapNotNull { it.id }
+            eventPublisher.publishEvent(RegisterServicePaymentCompletedEvent(registerServiceIds))
 
             return registerServices
         } catch (e: Exception) {
@@ -529,7 +529,7 @@ class RegisterServiceService(
 
         registerServices = registerServiceRepository.saveAll(registerServices)
 
-        eventPublisher.publishEvent(ClsServicePaymentCompletedEvent(registerServices.mapNotNull { it.id }))
+//        eventPublisher.publishEvent(ClsServicePaymentCompletedEvent(registerServices.mapNotNull { it.id }))
         return registerServices
     }
 
@@ -561,8 +561,8 @@ class RegisterServiceService(
         request.statuses = listOf(
             RegisterServiceStatus.PENDING_EXECUTION.name,
             RegisterServiceStatus.EXECUTING.name,
-            RegisterServiceStatus.PENDING_CONFIRMATION.name,
-            RegisterServiceStatus.PENDING_RESULT.name
+//            RegisterServiceStatus.PENDING_CONFIRMATION.name,
+//            RegisterServiceStatus.PENDING_RESULT.name
         )
         return registerServiceRepository.findAllRSParaclinicalTest(serviceTypeCode, request, pageable)
     }
@@ -587,7 +587,7 @@ class RegisterServiceService(
 
     fun getByRegisterOrder(registerOrderId: UUID) = registerServiceRepository.findByRegisterOrder(registerOrderId)
 
-    fun updateStatusRegisterService(
+    fun updateRegisterServiceWhenExecuteParaclinical(
         registerServiceId: UUID,
         registerServiceStatus: RegisterServiceStatus?,
         userService: UUID?, isFilm: Boolean
@@ -601,7 +601,7 @@ class RegisterServiceService(
                 registerServiceRepository.save(it)
             }
         } catch (e: Exception) {
-            logger.error("Error updating status register services after paraclinical tests: ${e.message}", e)
+            logger.error("Error updating register services after paraclinical tests: ${e.message}", e)
             throw e
         }
     }
@@ -714,13 +714,20 @@ class RegisterServiceService(
             }
     }
 
-    fun updateStatusWhenPerformingParaclinical(
-        registerServiceId: UUID, status: RegisterServiceStatus
+    fun updateStatusRegisterServiceWhenCancelParaclinical(
+        registerServiceId: UUID, registerServiceStatus: RegisterServiceStatus
     ): RegisterServiceEntity? {
         return try {
+
             val entity = registerServiceRepository.findById(registerServiceId).orElse(null)
+
+            val newRegisterServiceStatus = when (registerServiceStatus) {
+                RegisterServiceStatus.EXECUTING -> RegisterServiceStatus.PENDING_EXECUTION
+                RegisterServiceStatus.PENDING_RESULT -> RegisterServiceStatus.PENDING_CONFIRMATION
+                else -> null
+            }
             entity?.let {
-                it.status = status
+                it.status = newRegisterServiceStatus
                 registerServiceRepository.save(it)
             }
         } catch (e: Exception) {

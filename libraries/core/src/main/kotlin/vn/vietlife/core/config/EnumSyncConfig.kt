@@ -20,6 +20,8 @@ import vn.vietlife.core.constant.payment.FeeCashOtherType
 import vn.vietlife.core.constant.payment.FeeStatus
 import vn.vietlife.core.constant.payment.FeeType
 import vn.vietlife.core.constant.payment.FeeTypeExpense
+import vn.vietlife.core.constant.outpatient.*
+import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 
 @Component
 class EnumSyncConfig(
@@ -63,7 +65,9 @@ class EnumSyncConfig(
         "system.employee_partner_sale_status" to EmployeePartnerSaleStatus::class.java,
         "system.medicine_interaction_type" to MedicineInteractionType::class.java,
         "system.medicine_interaction_index" to MedicineInteractionIndex::class.java,
-        "system.period_type" to PeriodType::class.java
+        "system.period_type" to PeriodType::class.java,
+        "hms.register_service_status" to RegisterServiceStatus::class.java,
+        "hms.cls_service_result_header_status" to ClsServiceResultHeaderStatus::class.java,
     )
 
 

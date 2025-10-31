@@ -121,20 +121,20 @@ interface PatientRepository : JpaRepository<PatientEntity, UUID> {
     )
     fun findByIdGeneral(id: UUID): CustomerProjection
 
-    @Query(
-        """
-       select exists (
-            select 1 
-            from PatientEntity p
-            where p.isDeleted = false
-            and (coalesce(:#{#request.fullName},null) is null or unaccent(p.fullName) ilike concat('%',lower(unaccent(:#{#request.fullName})),'%'))
-            and (coalesce(:#{#request.dateOfBirth},null) is null or p.dateOfBirth = :#{#request.dateOfBirth})
-            and (coalesce(:#{#request.gender},null) is null or p.gender = :#{#request.gender})
-            and (coalesce(:#{#request.phoneNumber},null) is null or p.phoneNumber = :#{#request.phoneNumber})
-       )
-    """
-    )
-    fun isSamePatient(request: IsSamePatientRequest): Boolean
+//    @Query(
+//        """
+//       select exists (
+//            select 1
+//            from PatientEntity p
+//            where p.isDeleted = false
+//            and (coalesce(:#{#request.fullName},null) is null or unaccent(p.fullName) ilike concat('%',lower(unaccent(:#{#request.fullName})),'%'))
+//            and (coalesce(:#{#request.dateOfBirth},null) is null or p.dateOfBirth = :#{#request.dateOfBirth})
+//            and (coalesce(:#{#request.gender},null) is null or p.gender = :#{#request.gender})
+//            and (coalesce(:#{#request.phoneNumber},null) is null or p.phoneNumber = :#{#request.phoneNumber})
+//       )
+//    """
+//    )
+//    fun isSamePatient(request: IsSamePatientRequest): Boolean
 
 
 }

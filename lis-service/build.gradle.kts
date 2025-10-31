@@ -7,6 +7,13 @@ plugins {
     id("io.spring.dependency-management") version "1.1.7"
     kotlin("plugin.jpa") version "1.9.25"
 }
+
+// Chỉ định package cần scan (tuỳ chọn)
+extra["controllerBasePackage"] = "vn.vietlife"
+
+// Nhúng plugin build-time
+apply(from = "../controller-map.gradle.kts")
+
 val springCloudVersion by extra("2024.0.1")
 
 group = "vn.vietlife"

@@ -13,13 +13,13 @@ import vn.vietlife.utils.RequestUtils
 
 @Service
 class InvoiceSeriesService(
-    private val receiptBookRepository: InvoiceSeriesRepository,
+    private val invoiceSeriesRepository: InvoiceSeriesRepository,
     private val requestUtils: RequestUtils
 ) {
 
     fun createOrUpdate(request: InvoiceSeriesRequest) {
         val entity = request.seriesId?.let { id ->
-            receiptBookRepository.findById(id).orElse(InvoiceSeries())
+            invoiceSeriesRepository.findById(id).orElse(InvoiceSeries())
         } ?: InvoiceSeries()
 
         entity.invoiceType = request.invoiceType
@@ -29,7 +29,7 @@ class InvoiceSeriesService(
         entity.siteId = request.siteId
         entity.status = request.status
 
-        receiptBookRepository.save(entity)
+        invoiceSeriesRepository.save(entity)
     }
 
     fun search(searchModel: InvoiceSeriesSearchModel, pageable: Pageable): Page<InvoiceSeriesSearchDataModel> {
@@ -40,7 +40,7 @@ class InvoiceSeriesService(
         if (StringUtils.isBlank(searchModel.status)) {
             searchModel.status = null
         }
-        return receiptBookRepository.search(searchModel, siteId, pageable)
+        return invoiceSeriesRepository.search(searchModel, siteId, pageable)
     }
 
 }

@@ -1,0 +1,21 @@
+package vn.vietlife.paraclinicalservice.lab.entity
+
+import jakarta.persistence.Column
+import jakarta.persistence.Entity
+import jakarta.persistence.Table
+import org.hibernate.annotations.SQLRestriction
+
+@Entity
+@Table(name = "pathology_service_test_result")
+@SQLRestriction("is_deleted = FALSE AND is_active = TRUE")
+//XNGPB
+class PathologyServiceTestResult(
+    @Column(columnDefinition = "TEXT")
+    var grossDescription: String? = null,
+
+    @Column(columnDefinition = "TEXT")
+    var microscopicDescription: String? = null,
+
+    @Column(columnDefinition = "TEXT")
+    var histopathologicalDiagnosis: String? = null,
+) : AbstractServiceTestResult()

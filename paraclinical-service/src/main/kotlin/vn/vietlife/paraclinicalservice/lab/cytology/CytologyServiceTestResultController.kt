@@ -1,0 +1,56 @@
+package vn.vietlife.paraclinicalservice.lab.cytology
+
+import org.springframework.web.bind.annotation.*
+import org.springframework.web.multipart.MultipartFile
+import vn.vietlife.utils.payload.BaseResponse
+import java.util.*
+import vn.vietlife.paraclinicalservice.constant.ENDPOINT_PREFIX
+import vn.vietlife.paraclinicalservice.constant.LAB_RESOURCE
+
+//@Permission(Action.VIEW, Action.EDIT)
+@RestController
+@RequestMapping("${ENDPOINT_PREFIX}${LAB_RESOURCE}/cytology")
+class CytologyServiceTestResultController(//XN TBH
+    val cytologyServiceTestResultService: CytologyServiceTestResultService
+) {
+    //@Permission(Action.VIEW)
+    @GetMapping("/{resultHeaderId}/detail/{serviceId}")
+    fun findDetailTestResultByRegisterOrderNumber(
+        @PathVariable resultHeaderId: UUID,
+        @PathVariable serviceId: UUID
+    ) = BaseResponse(
+        cytologyServiceTestResultService.findDetailByResultHeaderIdAndServiceId(
+            resultHeaderId,
+            serviceId
+        )
+    )
+
+    //Luu tam
+    @PutMapping("/{resultHeaderId}/detail/{serviceId}")
+    fun saveTestResult(
+        @PathVariable resultHeaderId: UUID,
+        @PathVariable serviceId: UUID,
+        @RequestPart(required = false) resultHeaderAttachFile: List<MultipartFile>?,
+        @RequestPart(required = true) param: CytologyTestResultRequest
+    ) = BaseResponse(
+        cytologyServiceTestResultService.save(
+            resultHeaderId,
+            serviceId,
+            param,
+            resultHeaderAttachFile
+        )
+    )
+
+    //Xac nhan ket qua
+    @PutMapping("/{resultHeaderId}/confirm/{serviceId}")
+    fun confirmResult(
+        @PathVariable resultHeaderId: UUID,
+        @PathVariable serviceId: UUID
+    ) = BaseResponse(cytologyServiceTestResultService.confirmResult(resultHeaderId, serviceId))
+
+    //tra ket qua
+    @PutMapping("/{resultHeaderId}/delivery")
+    fun deliveryResult(
+        @PathVariable resultHeaderId: UUID,
+    ) = BaseResponse(cytologyServiceTestResultService.deliveryResult(resultHeaderId))
+}
