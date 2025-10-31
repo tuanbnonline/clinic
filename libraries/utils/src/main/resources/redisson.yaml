@@ -7,7 +7,7 @@ singleServerConfig:
   reconnectionDelay: !<org.redisson.config.EqualJitterDelay> {baseDelay: PT0.1S, maxDelay: PT10S}
 #  password: Vld@654321
   subscriptionsPerConnection: 5
-  clientName: security-cache
+  clientName: vld_smart_his
 #  address: "redis://${REDIS_HOST:172.16.0.89}:6379"
   subscriptionConnectionMinimumIdleSize: 1
   subscriptionConnectionPoolSize: 50

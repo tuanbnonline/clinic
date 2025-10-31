@@ -17,7 +17,7 @@ import java.util.*
 
 
 @Component
-class CacheAsideSecurityService(
+class CacheAsidePermissionMenuService(
     val caffeineCache: Cache<String, Set<String>>,//L1
     val redissonClient: RedissonClient,//L2 Redis
     val cacheDistributedLockManager: CacheDistributedLockManager,
@@ -27,7 +27,7 @@ class CacheAsideSecurityService(
     @param:Value("\${security.cacheL2.ttl}") val l2Ttl: Long,
 ) : DataSourceSecurityService, InitializingBean {
     val logger = LoggerFactory.getLogger(this::class.java)
-    val SECURITY_CACHE_TOPIC = "security-cache-invalidate"
+    val PERMISSION_MENU_CACHE_INVALIDATE_TOPIC = "permission-menu-cache-invalidate"
     val CACHE_L1_KEY_FORMAT = "user:%s%s" //caffeine  user:{userId}{menuId}
     val CACHE_L2_KEY_FORMAT = "user:%s" //Redis user:{userId}
     var _isCacheL2Alive = false
@@ -51,11 +51,12 @@ class CacheAsideSecurityService(
             false
         }
 
-        val topic: RTopic = redissonClient.getTopic(SECURITY_CACHE_TOPIC)
+        val topic: RTopic = redissonClient.getTopic(PERMISSION_MENU_CACHE_INVALIDATE_TOPIC)
         topic.addListener(String::class.java) { channel, json ->
             val userMenus = objectMapper.readValue(
                 json,
                 object : TypeReference<List<UserMenu>>() {})
+
             val cacheL1Keys = userMenus.map { CACHE_L1_KEY_FORMAT.format(it.userId, it.menuId) }
             caffeineCache.invalidateAll(cacheL1Keys)
 

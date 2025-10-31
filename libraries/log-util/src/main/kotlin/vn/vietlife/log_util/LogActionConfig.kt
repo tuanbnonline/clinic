@@ -9,10 +9,9 @@ import jakarta.persistence.Table
 @Table(schema = "log", name = "log_action_config")
 class LogActionConfig {
     @Id
-//    @GeneratedValue(strategy = GenerationType.UUID)
-    //md5Hash
+
     @Column(length = 32)
-    var id: String? = null
+    var id: String? = null    //md5Hash
     var serviceName: String? = null
     var mvcTierName: String? = null
     var methodName: String? = null

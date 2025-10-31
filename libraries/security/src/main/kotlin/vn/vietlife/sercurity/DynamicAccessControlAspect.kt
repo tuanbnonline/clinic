@@ -14,7 +14,7 @@ import vn.vietlife.utils.RequestUtils
 @Component
 class DynamicAccessControlAspect(
     val requestUtils: RequestUtils,
-    val cacheAsideSecurityService: CacheAsideSecurityService,
+    val cacheAsidePermissionMenuService: CacheAsidePermissionMenuService,
     val databaseSecurityService: DatabaseSecurityService,
     val securityJDBCClient: SecurityJDBCClient
 ) {
@@ -69,8 +69,8 @@ class DynamicAccessControlAspect(
         val securityService =
             if (effectiveAnnotation.dataSource == DataSource.DATABASE) databaseSecurityService
             else
-                if (cacheAsideSecurityService.isCacheL2Alive)
-                    cacheAsideSecurityService
+                if (cacheAsidePermissionMenuService.isCacheL2Alive)
+                    cacheAsidePermissionMenuService
                 else
                     databaseSecurityService
 
