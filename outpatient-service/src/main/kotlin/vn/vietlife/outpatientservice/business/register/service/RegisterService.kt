@@ -76,7 +76,6 @@ class RegisterService(
         //Nếu thanh toán sau: tạo exam trạng thái chờ khám
         //Nếu không thanh toán sau: chưa tạo exam, thu phí xong mới tạo exam
 
-
         dto.registerServiceInfo?.forEach {
             //            if (dto.registerInfo?.noFees == true) {
             val exam = examService.checkServiceAndSaveExam(dto, patient, registerEntity, it)
@@ -89,8 +88,6 @@ class RegisterService(
                 exam,
                 dto.registerInfo?.noFees ?: false
             )
-//                registerServiceService.editOrSaveRegisterPrescribedService(dto, patient, registerEntity, exam, it)
-
         }
         //Save register
         saveRegisterPolicy(
@@ -517,4 +514,10 @@ class RegisterService(
     }
 
     fun getDefaultPriceType(registerId: UUID) = registerRepository.findDefaultRegisterType(registerId)
+    fun cancelRegisterById(registerId: UUID): RegisterEntity {
+        return findById(registerId).apply {
+            status = RegisterStatus.CANCELED
+            registerRepository.save(this)
+        }
+    }
 }

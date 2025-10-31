@@ -1,5 +1,6 @@
 package vn.vietlife.customerservice.business.servicecustomercombo.dto.response.projection
 
+import vn.vietlife.core.constant.customer.CustomerPaymentStatus
 import java.math.BigDecimal
 import java.time.LocalDateTime
 import java.util.*
@@ -20,5 +21,5 @@ interface ServiceCustomerComboProjection {
     fun getExpiredTime(): LocalDateTime?
     fun getIsActive(): String?
     fun getStatus(): String?
-    fun getPaymentStatus(): Short?
+    fun getPaymentStatus(): CustomerPaymentStatus?
 }

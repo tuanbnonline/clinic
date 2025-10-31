@@ -166,6 +166,8 @@ data class RegisterServiceInformation(
     var isCombo: Boolean? = null,
     var comboId: UUID? = null,
     var isPrimaryExamination:Boolean? = null,
+    var userService: UUID? = null,
+    var userServiceName: String? = null,
 )
 
 data class RegisterPoliciesInformation(
