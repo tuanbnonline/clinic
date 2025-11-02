@@ -404,4 +404,38 @@ interface StockReportRepository : JpaRepository<PrintReportEntity, UUID> {
     )
     fun getStockForecastDetails(psdId: UUID): List<StockForecastItemProjection>
 
+
+    @Query(
+        """
+        select 
+        from hms.fee_pharma fp 
+        where fp.  = :psdId
+    """, nativeQuery = true
+    )
+    fun getStockPresFeeGeneral(psdId: UUID): StockPresFeeProjection
+
+    @Query(
+        """
+        select * from hms.pharma_stock_document
+    """, nativeQuery = true
+    )
+    fun getStockPresFeeDetails(stockDocumentId: UUID): List<StockPresFeeItemProjection>
+
+    @Query(
+        """
+        select * from hms.pharma_stock_document
+        
+    """, nativeQuery = true
+    )
+    fun getStockPresGeneral(stockDocumentId: UUID): StockPresProjection
+
+    @Query(
+        """
+        select * from hms.pharma_stock_document
+        
+    """, nativeQuery = true
+    )
+    fun getStockPresDetails(stockDocumentId: UUID): List<StockPresItemProjection>
+
+
 }

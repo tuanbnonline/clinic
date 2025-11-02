@@ -1,11 +1,9 @@
 package vn.vietlife.reportservice.form.service
 
-import net.sf.jasperreports.engine.JREmptyDataSource
-import net.sf.jasperreports.engine.JasperCompileManager
-import net.sf.jasperreports.engine.JasperExportManager
-import net.sf.jasperreports.engine.JasperFillManager
+import net.sf.jasperreports.engine.*
 import net.sf.jasperreports.engine.data.JRBeanCollectionDataSource
 import org.springframework.stereotype.Service
+import vn.vietlife.reportservice.form.payload.RegisterOrderPrintRequest
 import vn.vietlife.reportservice.form.repository.ExaminationReportRepository
 import vn.vietlife.utils.mapper.toMapParams
 import java.util.*
@@ -14,7 +12,7 @@ import java.util.*
 @Service
 class ExaminationReportService(
     private val categoryReportService: CategoryReportService,
-    private val examinationReportRepository: ExaminationReportRepository
+    private val examinationReportRepository: ExaminationReportRepository,
 ) {
     //Đơn thuốc
     fun examPrescription(prescriptionCode: String): ByteArray {
@@ -147,4 +145,50 @@ class ExaminationReportService(
         val jasperPrint = JasperFillManager.fillReport(jasperReport, (siteParams + prescriptionParams), dataSource)
         return JasperExportManager.exportReportToPdf(jasperPrint)
     }
+
+    fun registerOrders(request: RegisterOrderPrintRequest): ByteArray {
+        val jasperTemplate = this::class.java.getResourceAsStream("/jasper-templates/register-order.jrxml")
+        val jasperReport = JasperCompileManager.compileReport(jasperTemplate)
+        val siteParams = categoryReportService.site()
+        val logo = javaClass.getResourceAsStream("/assets/logo-vietlife-clinic.png")?.readAllBytes()
+        var mergedPrint: JasperPrint? = null
+
+        request.registerOrderNumbers.forEachIndexed { _, registerOrderNumber ->
+
+            // Lấy thông tin phiếu đăng ký khám
+            val registerOrderParams = examinationReportRepository
+                .findRegisterOrderInfo(registerOrderNumber)
+                .toMapParams()
+                .toMutableMap()
+
+            // Lấy danh sách dịch vụ
+            val services = examinationReportRepository
+                .findRegisterOrderServices(registerOrderNumber)
+                .map { it.toMapParams(false) }
+
+            // Fill report với dữ liệu
+            val dataSource = JRBeanCollectionDataSource(services)
+            val jasperPrint = JasperFillManager.fillReport(
+                jasperReport,
+                siteParams.apply {
+                    this["LOGO"] = logo?.inputStream()
+                } + registerOrderParams, // gộp 2 map
+                dataSource
+            )
+
+            // Gộp vào mergedPrint
+            if (mergedPrint == null) {
+                mergedPrint = jasperPrint
+            } else {
+                mergedPrint!!.pages.addAll(jasperPrint.pages)
+            }
+        }
+
+        // Nếu không có dữ liệu → trả về mảng rỗng
+        if (mergedPrint == null) return ByteArray(0)
+
+        // Xuất ra PDF dạng ByteArray (không ghi file)
+        return JasperExportManager.exportReportToPdf(mergedPrint)
+    }
+
 }
