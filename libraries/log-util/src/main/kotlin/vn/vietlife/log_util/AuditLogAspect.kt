@@ -86,7 +86,8 @@ class AuditLogAspect(
                 this.startTime = startTime
                 this.endTime = endTime
             }
-            kafkaTemplate.send(AUDIT_LOG_KAFKA_TOPIC, auditLog)
+
+            kafkaTemplate.send(AUDIT_LOG_KAFKA_TOPIC, jacksonObjectMapper.writeValueAsString(auditLog))
         }
 
     }

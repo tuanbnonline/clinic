@@ -1,4 +1,4 @@
-package vn.vietlife.utils.mq
+package vn.vietlife.mq.kafka
 
 import org.springframework.boot.context.properties.ConfigurationProperties
 import org.springframework.context.annotation.Bean

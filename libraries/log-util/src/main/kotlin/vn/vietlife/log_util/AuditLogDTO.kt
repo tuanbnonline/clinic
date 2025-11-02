@@ -1,8 +1,7 @@
 package vn.vietlife.log_util
 
-import vn.vietlife.utils.RequestMetadata
 import java.time.Instant
-import java.util.UUID
+import java.util.*
 
 class AuditLogDTO {
     var timestamp: Instant? = null

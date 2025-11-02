@@ -17,6 +17,7 @@ repositories {
 dependencies {
     implementation(project(":libraries:utils"))
     implementation(project(":libraries:core"))
+    api (project(":libraries:mq-kafka"))
     implementation("org.springframework.boot:spring-boot-starter")
     implementation("org.springframework.boot:spring-boot-starter-aop")
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
