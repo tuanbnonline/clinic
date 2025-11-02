@@ -1,0 +1,27 @@
+spring:
+  kafka:
+    bootstrap-servers: 172.16.0.89:9299
+    consumer:
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      properties:
+        spring.json.trusted.packages: "*"
+    retry:
+      configs:
+        - topics: audit-log
+          backoff: 2000
+          max-attempts: 3
+          concurrency: 1
+          dlt-suffix: .DLT
+          auto-create-topics: true
+          partitions: 1
+          replication: 1
+
+kafka:
+  consumer:
+    audit-log:
+      listener:
+        max-poll-records: 100  #consumer Kafka nhận message theo lô (batch) thay vì từng message một
+        concurrency: 1
+        poll-timeout: 3000

@@ -29,6 +29,7 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-validation")
     implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.9")
     implementation("org.redisson:redisson-spring-boot-starter:3.52.0")
+    implementation("org.springframework.kafka:spring-kafka")
     implementation("io.hypersistence:hypersistence-utils-hibernate-63:3.11.0")
     runtimeOnly("org.postgresql:postgresql")
     testImplementation("org.springframework.boot:spring-boot-starter-test")

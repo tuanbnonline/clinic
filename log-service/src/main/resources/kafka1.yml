@@ -1,0 +1,28 @@
+spring:
+  kafka:
+    bootstrap-servers: 172.16.0.89:9299
+    consumer:
+      group-id: audit-log-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      properties:
+        spring.json.trusted.packages: "*"
+    retry:
+      configs:
+        - topics: audit-log
+          backoff: 2000
+          max-attempts: 3
+          concurrency: 1
+          dlt-suffix: .DLT
+          auto-create-topics: true
+          partitions: 1
+          replication: 1
+
+kafka:
+  consumer:
+    audit-log:
+      listener:
+        max-poll-records: 50  #consumer Kafka nh?n message theo l� (batch) thay v� t?ng message m?t
+        concurrency: 1
+        poll-timeout: 3000
