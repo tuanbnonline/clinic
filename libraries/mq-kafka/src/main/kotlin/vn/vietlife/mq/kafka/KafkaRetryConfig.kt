@@ -1,5 +1,6 @@
 package vn.vietlife.mq.kafka
 
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.boot.context.properties.ConfigurationProperties
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
@@ -16,6 +17,7 @@ import org.springframework.kafka.retrytopic.RetryTopicConfigurationBuilder
  * - DLT giúp lưu giữ hoặc xử lý riêng các message bị lỗi vĩnh viễn.
  */
 @Configuration
+@ConditionalOnKafkaRetryConfigured(prefix = "spring.kafka.retry")
 class RetryKafkaConfig(
     private val retryProps: KafkaRetryProperties   // inject class @ConfigurationProperties đã được bind từ YAML
 ) {
@@ -47,8 +49,7 @@ class RetryKafkaConfig(
     ): List<RetryTopicConfiguration> {
         return retryProps.configs.map { cfg ->
             //Khởi tạo builder cho cấu hình retry của topic
-            val builder = RetryTopicConfigurationBuilder
-                .newInstance()
+            val builder = RetryTopicConfigurationBuilder.newInstance()
                 // Thời gian chờ giữa các lần retry
                 .fixedBackOff(cfg.backoff!!)
                 //Số lần thử tối đa (bao gồm cả lần đầu tiên)
@@ -64,8 +65,7 @@ class RetryKafkaConfig(
             //    → Ví dụ: topic gốc = `user-events`, dltSuffix = `.DLT`
             //      → topic DLT = `user-events.DLT`
             //    → Các DLT topic này giúp ta tách riêng message lỗi ra để xử lý/thống kê sau.
-            if (cfg.dltSuffix != null)
-                builder.dltSuffix(cfg.dltSuffix)
+            if (cfg.dltSuffix != null) builder.dltSuffix(cfg.dltSuffix)
 
             // Nếu được cấu hình cho phép auto-create, thì tạo topic retry/DLT nếu chưa tồn tại
             if (cfg.autoCreateTopics) {
