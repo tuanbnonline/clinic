@@ -1,0 +1,110 @@
+
+<?xml version="1.0" encoding="UTF-8"?>
+<!--Khi đó Spring Boot 3 sẽ tự tìm log4j2-spring.xml trong classpath và load nó.-->
+<!--        Lưu ý: chỉ log4j2-spring.xml được Spring Boot hỗ trợ “Spring-aware” (ví dụ springProfile).-->
+<!--Spring Boot 3 sẽ load theo thứ tự:-->
+<!--        classpath:log4j2-spring.xml → ưu tiên.-->
+<!--        classpath:log4j2.xml-->
+<!--        classpath:log4j2.json / log4j2.yaml-->
+<!--        classpath:log4j2.properties-->
+<!--        Nếu bạn có cả log4j2-spring.xml và log4j2.properties, Spring Boot sẽ ưu tiên XML.-->
+<!--        shutdownHook="disable" → Spring Boot quản lý shutdown, Log4j2 không tự tạo hook.-->
+<!--        monitorInterval="30" → tự reload config mỗi 30 giây.-->
+<Configuration status="WARN" shutdownHook="disable" monitorInterval="30">
+    <AsyncLoggerContextSelector/>
+    <!-- ===============================
+         Properties: dễ override từ application.properties
+         =============================== -->
+    <Properties>
+        <!-- File log chính -->
+        <Property name="LOG_PATH">${spring:logging.file.path}</Property>
+
+        <Property name="LOG_SERVICE_NAME">${spring:spring.application.name}</Property>
+        <Property name="LOG_SERVICE_PATH">${LOG_PATH}/${LOG_SERVICE_NAME}</Property>
+
+        <!-- Pattern log -->
+        <Property name="LOG_PATTERN">%d{yyyy-MM-dd HH:mm:ss.SSS} %-5p [%t] %c{1} - %m%n</Property>
+
+        <!-- File rollover pattern -->
+        <Property name="LOG_FILE_PATTERN_SUFFIX">%d{yyyy-MM-dd}-%i.log</Property>
+
+        <!-- Max rollover files -->
+        <Property name="MAX_ROLLOVER">7</Property>
+        <Property name="LOG_FOLDER_MAX_SIZE">1GB</Property>
+    </Properties>
+
+    <!-- ===============================
+         Appenders
+         =============================== -->
+    <Appenders>
+        <!-- Console appender -->
+        <Console name="Console" target="SYSTEM_OUT">
+            <PatternLayout pattern="${LOG_PATTERN}"/>
+        </Console>
+
+        <!-- RollingFile appender -->
+        <RollingFile name="ApplicationRollingFileAppender"
+                     fileName="${LOG_SERVICE_PATH}/${LOG_SERVICE_NAME}_app.log"
+                     filePattern="${fileName}${LOG_FILE_PATTERN_SUFFIX}">
+            <PatternLayout pattern="${LOG_PATTERN}"/>
+            <Policies>
+                <!-- Xoay theo ngày -->
+                <TimeBasedTriggeringPolicy interval="1" modulate="true"/>
+                <!-- Xoay theo kích thước -->
+                <SizeBasedTriggeringPolicy size="100MB"/>
+            </Policies>
+            <DefaultRolloverStrategy max="${MAX_ROLLOVER}" maxSize="${LOG_FOLDER_MAX_SIZE}" fileIndex="min"/>
+        </RollingFile>
+
+        <!-- RollingFile appender -->
+        <RollingFile name="GlobalExceptionHandlerRollingFileAppender"
+                     fileName="${LOG_SERVICE_PATH}/${LOG_SERVICE_NAME}_error.log"
+                     filePattern="${fileName}${LOG_FILE_PATTERN_SUFFIX}">
+            <PatternLayout pattern="${LOG_PATTERN}"/>
+            <Policies>
+                <!-- Xoay theo ngày -->
+                <TimeBasedTriggeringPolicy interval="1" modulate="true"/>
+                <!-- Xoay theo kích thước -->
+                <SizeBasedTriggeringPolicy size="100MB"/>
+            </Policies>
+            <DefaultRolloverStrategy max="${MAX_ROLLOVER}" fileIndex="min"/>
+        </RollingFile>
+    </Appenders>
+
+    <!-- ===============================
+         Loggers
+         =============================== -->
+    <Loggers>
+        <!-- Root logger -->
+        <Root level="INFO">
+            <AppenderRef ref="Console"/>
+            <AppenderRef ref="ApplicationRollingFileAppender"/>
+        </Root>
+
+        <!-- Logger cho Spring -->
+        <Logger name="org.springframework" level="INFO" additivity="false">
+            <AppenderRef ref="Console"/>
+            <AppenderRef ref="ApplicationRollingFileAppender"/>
+        </Logger>
+
+
+        <!-- Logger cho GlobalExceptionHandler -->
+        <Logger name="vn.vietlife.utils.exception.handler.GlobalExceptionHandler" level="INFO" additivity="false">
+            <AppenderRef ref="Console"/>
+            <AppenderRef ref="GlobalExceptionHandlerRollingFileAppender"/>
+        </Logger>
+
+        <!-- Logger mẫu cho package custom -->
+        <!--
+        <Logger name="vn.vietlife" level="DEBUG" additivity="false">
+            <AppenderRef ref="Console"/>
+            <AppenderRef ref="RollingFileAppender"/>
+        </Logger>
+        -->
+    </Loggers>
+
+    <!-- ===============================
+         Async Logger
+         =============================== -->
+    <AsyncLoggerContextSelector/>
+</Configuration>
