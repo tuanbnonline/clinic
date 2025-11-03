@@ -14,10 +14,8 @@ import vn.vietlife.paraclinicalservice.business.dto.request.ServiceResultFunctio
 import vn.vietlife.paraclinicalservice.business.dto.response.ServiceResultFunctionalTestResponse
 import vn.vietlife.paraclinicalservice.business.dto.response.ServiceResultFunctionalTestWithFiles
 import vn.vietlife.paraclinicalservice.business.entity.ServiceResultFunctionTest
-import vn.vietlife.paraclinicalservice.business.entity.ServiceResultHeader
 import vn.vietlife.paraclinicalservice.business.repository.ServiceResultFunctionTestRepository
 import vn.vietlife.utils.feign.FileClient
-import java.time.LocalDateTime
 import java.util.*
 
 @Service
@@ -51,19 +49,6 @@ class ServiceResultFunctionTestService(
         attachFiles: List<MultipartFile>?
     ): UUID? {
         try {
-//            val serviceResultFunctionTest = ServiceResultFunctionTest().apply {
-//                resultHeaderId = serviceResultHeaderId
-//                serviceDetailId = registerServiceId
-//                testType = null
-//                machineId = serviceResultRequest?.machineId
-//                testDatetime = serviceResultRequest?.testDatetime
-//                rawDataFile = null
-//                description = serviceResultRequest?.description
-//                summaryResult = serviceResultRequest?.summaryResult
-//                templateId = serviceResultRequest?.reportTemplateId
-//            }
-//
-//            serviceResultFunctionTestRepository.save(serviceResultFunctionTest)
 
             val serviceResultFunctionTest = serviceResultRequest?.registerServiceId?.let {
                 serviceResultFunctionTestRepository.findByServiceDetailIdAndResultHeaderId(
@@ -98,14 +83,6 @@ class ServiceResultFunctionTestService(
 
             serviceResultFunctionTestRepository.save(functionTest)
 
-//            if (attachFiles != null && attachFiles.isNotEmpty()) {
-//                fileClient.uploadLocalMultipleFiles(
-//                    attachFiles,
-//                    serviceResultFunctionTest.id!!,
-//                    ObjectType.SERVICE_RESULT_FUNCTION_TEST
-//                )
-//            }
-
             fileClient.deleteByObjectIdAndObjectType(
                 objectId = functionTest.id!!,
                 objectType = ObjectType.SERVICE_RESULT_FUNCTION_TEST
@@ -125,50 +102,6 @@ class ServiceResultFunctionTestService(
             throw e
         }
     }
-//    @Transactional
-//    fun createFunctionTest(
-//        serviceResultHeaderId: UUID?,
-//        registerServiceId: UUID,
-//        serviceResultRequest: ServiceResultRequest?,
-//        attachFiles: List<MultipartFile>?
-//    ): ServiceResultFunctionTest {
-//        try {
-//            val serviceResultFunctionTest = ServiceResultFunctionTest().apply {
-//                resultHeaderId = serviceResultHeaderId
-//                serviceDetailId = registerServiceId
-//                testType = null
-//                machineId = serviceResultRequest?.machineId
-//                testDatetime = serviceResultRequest?.testDatetime
-//                rawDataFile = null
-//                description = serviceResultRequest?.description
-//                summaryResult = serviceResultRequest?.summaryResult
-//                templateId = serviceResultRequest?.reportTemplateId
-//            }
-//
-//            serviceResultFunctionTestRepository.save(serviceResultFunctionTest)
-//
-////            if (attachFiles != null && attachFiles.isNotEmpty()) {
-////                fileClient.uploadLocalMultipleFiles(
-////                    attachFiles,
-////                    serviceResultFunctionTest.id!!,
-////                    ObjectType.SERVICE_RESULT_FUNCTION_TEST
-////                )
-////            }
-//
-//            attachFiles?.let {
-//                fileClient.uploadLocalMultipleFiles(
-//                    files = it,
-//                    objectId = serviceResultFunctionTest.id!!,
-//                    objectType = ObjectType.SERVICE_RESULT_FUNCTION_TEST
-//                )
-//            }
-//
-//            return serviceResultFunctionTest
-//        } catch (e: Exception) {
-//            logger.error("Error create: function-test", e)
-//            throw e
-//        }
-//    }
 
     fun getDetail(serviceResultFunctionTestId: UUID?): ServiceResultFunctionalTestWithFiles {
         val information = serviceResultFunctionTestRepository.getDetail(serviceResultFunctionTestId)
@@ -182,5 +115,21 @@ class ServiceResultFunctionTestService(
             information = information,
             attachments = attachments,
         )
+    }
+
+    fun getInforByRegisterServiceId(registerServiceId: UUID?): ServiceResultFunctionalTestWithFiles? {
+        val information = serviceResultFunctionTestRepository.getInforByRegisterServiceId(registerServiceId)
+        val attachments =
+            information?.serviceResultFunctionTestId?.let {
+                fileClient.getByObjectIdAndObjectType(it, ObjectType.SERVICE_RESULT_FUNCTION_TEST).run {
+                    if (status == HttpStatus.OK.value()) data else emptyList()
+                }
+            }
+        return information?.let {
+            ServiceResultFunctionalTestWithFiles(
+                information = it,
+                attachments = attachments,
+            )
+        }
     }
 }

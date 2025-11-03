@@ -8,10 +8,6 @@ import vn.vietlife.customerservice.constant.ENDPOINT_PREFIX
 @RestController
 @RequestMapping("$ENDPOINT_PREFIX/appointment-details")
 class AppointmentDetailController(
-    private val appointmentDetailService: AppointmentDetailService
+    private val appointmentDetailService: AppointmentDetailService,
 ) {
-//    @PostMapping
-//    fun createDetail(@RequestBody request: AppointmentRequestDetailDTO): BaseResponse {
-//        return BaseResponse(appointmentDetailService.create(request))
-//    }
 }

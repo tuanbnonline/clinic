@@ -7,6 +7,7 @@ interface MembershipSerialProjection {
     fun getId(): UUID?
     fun getSerial(): String?
     fun getMembershipId(): UUID?
+    fun getMembershipCode(): String?
     fun getMembershipPublishId(): UUID?
     fun getCustomerName(): String?
     fun getCustomerCode(): String?

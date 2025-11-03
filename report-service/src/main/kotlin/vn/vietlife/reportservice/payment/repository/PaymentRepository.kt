@@ -3,6 +3,8 @@ package vn.vietlife.reportservice.payment.repository
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
+import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
+import vn.vietlife.core.constant.payment.FeeStatus
 import vn.vietlife.reportservice.form.entity.PrintReportEntity
 import vn.vietlife.reportservice.payment.dto.*
 import java.time.LocalDate
@@ -499,7 +501,7 @@ FROM hms.fee_detail fd
          LEFT JOIN system.sys_employee sale ON eps.employee_id = sale.id
          LEFT JOIN hms.service_combo_customer scc ON fd.combo_id = scc.id
          LEFT JOIN system.sys_service_combo combo ON scc.combo_id = combo.id
-WHERE rs.fee_status = 1
+WHERE rs.fee_status = cast(:#{#feeStatus.name} as hms.fee_status )
     AND f.site_id = :#{#siteId}
   AND f.fee_time BETWEEN :#{#fromDate} AND :#{#toDate}
 ORDER BY r.register_date
@@ -509,7 +511,8 @@ ORDER BY r.register_date
     fun getDataBCDoanhThuDVChiTiet(
         siteId: UUID?,
         fromDate: LocalDateTime?,
-        toDate: LocalDateTime?
+        toDate: LocalDateTime?,
+        feeStatus: FeeStatus = FeeStatus.PAID,
     ): List<BCDoanhThuDVChiTietRes>
 
     @Query(
@@ -639,8 +642,8 @@ FROM hms.fee_detail fd
          LEFT JOIN system.sys_category gender ON p.gender = gender.id
          LEFT JOIN system.sys_service_group sg ON rs.service_group_id = sg.id
          LEFT JOIN system.sys_service ss ON rs.service_id = ss.id
-WHERE rs.status = 2
-  and rs.fee_status = 1
+WHERE rs.status = cast(:#{#registerServiceStatus.name} as hms.register_service_status )
+  and rs.fee_status = cast(:#{#feeStatus.name} as hms.fee_status )
 AND fd.site_id = :#{#siteId}
 AND f.fee_time BETWEEN :#{#fromDate} AND :#{#toDate}
 ORDER BY f.fee_time
@@ -650,7 +653,9 @@ ORDER BY f.fee_time
     fun getDataBC023DTChuaThucHien(
         siteId: UUID?,
         fromDate: LocalDateTime?,
-        toDate: LocalDateTime?
+        toDate: LocalDateTime?,
+        registerServiceStatus: RegisterServiceStatus = RegisterServiceStatus.PENDING_EXECUTION,
+        feeStatus: FeeStatus = FeeStatus.PAID
     ): List<BC023DTChuaThucHienRes>
 
     @Query(

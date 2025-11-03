@@ -50,11 +50,14 @@ class PatientService(
         //Upload avatar
 
         if (dto.administrativeInfo.avatar != null) {
-            fileService.uploadLocalSingleFile(
-                objectId = patientEntity.id!!,
-                objectType = ObjectType.PATIENT,
-                file = dto.administrativeInfo.avatar!!,
-            )
+            try {
+                fileService.uploadLocalSingleFile(
+                    objectId = patientEntity.id!!,
+                    objectType = ObjectType.PATIENT,
+                    file = dto.administrativeInfo.avatar!!,
+                )
+            } catch (_: Exception) {
+            }
         }
         return patientEntity
     }
@@ -106,13 +109,16 @@ class PatientService(
         //TH dto.administrativeInfo.avatarAttachment != null thì không làm gì cả, vì đã có sẵn avatar rồi
         //TH dto.administrativeInfo.avatarAttachment == null thì nếu có avatar => xóa cũ đi tạo mơi, nếu không có avatar => xóa cũ đi
         if (dto.administrativeInfo.avatarAttachment == null) {
-            fileService.deleteByObjectIdAndObjectType(patientEntity.id!!, ObjectType.PATIENT)
-            if (dto.administrativeInfo.avatar != null) {
-                fileService.uploadLocalSingleFile(
-                    objectId = patientEntity.id!!,
-                    objectType = ObjectType.PATIENT,
-                    file = dto.administrativeInfo.avatar!!,
-                )
+            try {
+                fileService.deleteByObjectIdAndObjectType(patientEntity.id!!, ObjectType.PATIENT)
+                if (dto.administrativeInfo.avatar != null) {
+                    fileService.uploadLocalSingleFile(
+                        objectId = patientEntity.id!!,
+                        objectType = ObjectType.PATIENT,
+                        file = dto.administrativeInfo.avatar!!,
+                    )
+                }
+            } catch (_: Exception) {
             }
         }
         return patientRepository.save(patientEntity)

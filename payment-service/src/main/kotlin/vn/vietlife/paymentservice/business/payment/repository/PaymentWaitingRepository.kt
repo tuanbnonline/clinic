@@ -6,7 +6,9 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
+import vn.vietlife.core.constant.customer.CustomerPaymentStatus
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
+import vn.vietlife.core.constant.payment.FeeStatus
 import vn.vietlife.paymentservice.business.payment.dto.request.PaymentWaitingRequestDTO
 import vn.vietlife.paymentservice.business.payment.dto.response.PatientInforResponse
 import vn.vietlife.paymentservice.business.payment.dto.response.PaymentWaitingResponse
@@ -40,8 +42,7 @@ WHERE hp.is_deleted = FALSE
   AND hr.is_active = TRUE
   AND hr.is_deleted = FALSE
   AND hrs.is_deleted = FALSE
-  AND (hrs.fee_status IS NULL OR hrs.fee_status = 0)
-  AND (hrs.status IS NULL OR hrs.status = cast(:#{#statusCreated.name} as hms.register_service_status ) OR hrs.status = cast(:#{#statusPending.name} as hms.register_service_status ))
+  AND (hrs.fee_status IS NULL OR hrs.fee_status = cast(:#{#registerPaymentStatusUnPaid.name} as hms.fee_status ))
 GROUP BY hr.code,
          hp.code,
          hp.id,
@@ -56,17 +57,17 @@ GROUP BY hr.code,
 
     -- Dữ liệu từ service_combo_customer
     SELECT DISTINCT
-    CASE WHEN cc.payment_status = 0 THEN NULL ELSE hr.code END         AS registerCode,
+    CASE WHEN cc.payment_status = cast(:#{#customerComboPaymentStatusUnPaid.name} as hms.customer_payment_status ) THEN NULL ELSE hr.code END         AS registerCode,
     hp.code                                                            AS customerCode,
     hp.id                                                              AS patientId,
     hp.full_name                                                       AS customerName,
     hp.year_of_birth                                                   AS yearOfBirth,
-    CASE WHEN cc.payment_status = 0 THEN NULL ELSE hr.request_type END AS requestType,
-    CASE WHEN cc.payment_status = 0 THEN NULL ELSE hr.id END           AS registerId,
+    CASE WHEN cc.payment_status = cast(:#{#customerComboPaymentStatusUnPaid.name} as hms.customer_payment_status ) THEN NULL ELSE hr.request_type END AS requestType,
+    CASE WHEN cc.payment_status = cast(:#{#customerComboPaymentStatusUnPaid.name} as hms.customer_payment_status ) THEN NULL ELSE hr.id END           AS registerId,
     cc.id                                                              AS serviceComboCustomerId,
     CASE
-        WHEN cc.payment_status = 0 THEN cc.price_sell
-        WHEN cc.payment_status = 2 THEN (
+        WHEN cc.payment_status = cast(:#{#customerComboPaymentStatusUnPaid.name} as hms.customer_payment_status ) THEN cc.price_sell
+        WHEN cc.payment_status = cast(:#{#customerComboPaymentStatusPaid.name} as hms.customer_payment_status ) THEN (
             SELECT SUM(
                 CASE
                     WHEN rs.is_combo = TRUE THEN 0
@@ -97,7 +98,7 @@ WHERE hp.is_deleted = FALSE
   AND cc.is_active = TRUE
   AND cc.active_time < CURRENT_TIMESTAMP
   AND cc.expire_time > CURRENT_TIMESTAMP
-  AND cc.payment_status = 0)
+  AND cc.payment_status = cast(:#{#customerComboPaymentStatusUnPaid.name} as hms.customer_payment_status ))
 SELECT *
 FROM all_data
        WHERE 1=1
@@ -139,8 +140,7 @@ WHERE hp.is_deleted = FALSE
   AND hr.is_active = TRUE
   AND hr.is_deleted = FALSE
   AND hrs.is_deleted = FALSE
-  AND (hrs.fee_status IS NULL OR hrs.fee_status = 0)
-  AND (hrs.status IS NULL OR hrs.status = cast(:#{#statusCreated.name} as hms.register_service_status ) OR hrs.status = cast(:#{#statusPending.name} as hms.register_service_status ))
+  AND (hrs.fee_status IS NULL OR hrs.fee_status = cast(:#{#registerPaymentStatusUnPaid.name} as hms.fee_status ))
 GROUP BY hr.code,
          hp.code,
          hp.id,
@@ -155,17 +155,17 @@ GROUP BY hr.code,
 
            -- Dữ liệu từ service_combo_customer
            SELECT DISTINCT
-    CASE WHEN cc.payment_status = 0 THEN NULL ELSE hr.code END         AS registerCode,
+    CASE WHEN cc.payment_status = cast(:#{#customerComboPaymentStatusUnPaid.name} as hms.customer_payment_status ) THEN NULL ELSE hr.code END         AS registerCode,
     hp.code                                                            AS customerCode,
     hp.id                                                              AS patientId,
     hp.full_name                                                       AS customerName,
     hp.year_of_birth                                                   AS yearOfBirth,
-    CASE WHEN cc.payment_status = 0 THEN NULL ELSE hr.request_type END AS requestType,
-    CASE WHEN cc.payment_status = 0 THEN NULL ELSE hr.id END           AS registerId,
+    CASE WHEN cc.payment_status = cast(:#{#customerComboPaymentStatusUnPaid.name} as hms.customer_payment_status ) THEN NULL ELSE hr.request_type END AS requestType,
+    CASE WHEN cc.payment_status = cast(:#{#customerComboPaymentStatusUnPaid.name} as hms.customer_payment_status ) THEN NULL ELSE hr.id END           AS registerId,
     cc.id                                                              AS serviceComboCustomerId,
     CASE
-        WHEN cc.payment_status = 0 THEN cc.price_sell
-        WHEN cc.payment_status = 2 THEN (
+        WHEN cc.payment_status = cast(:#{#customerComboPaymentStatusUnPaid.name} as hms.customer_payment_status ) THEN cc.price_sell
+        WHEN cc.payment_status = cast(:#{#customerComboPaymentStatusPaid.name} as hms.customer_payment_status ) THEN (
             SELECT SUM(
                 CASE
                     WHEN rs.is_combo = TRUE THEN 0
@@ -196,7 +196,7 @@ WHERE hp.is_deleted = FALSE
   AND cc.is_active = TRUE
   AND cc.active_time < CURRENT_TIMESTAMP
   AND cc.expire_time > CURRENT_TIMESTAMP
-  AND cc.payment_status = 0
+  AND cc.payment_status = cast(:#{#customerComboPaymentStatusUnPaid.name} as hms.customer_payment_status )
        )
        SELECT COUNT(*)
        FROM all_data
@@ -223,6 +223,9 @@ WHERE hp.is_deleted = FALSE
         searchModel: PaymentWaitingRequestDTO?, siteId: UUID?, pageable: Pageable,
         statusCreated: RegisterServiceStatus = RegisterServiceStatus.CREATED,
         statusPending: RegisterServiceStatus = RegisterServiceStatus.PENDING_PAYMENT,
+        registerPaymentStatusUnPaid: FeeStatus = FeeStatus.UNPAID,
+        customerComboPaymentStatusUnPaid: CustomerPaymentStatus = CustomerPaymentStatus.UNPAID,
+        customerComboPaymentStatusPaid: CustomerPaymentStatus = CustomerPaymentStatus.PAID,
     ): Page<PaymentWaitingResponse>
 
     @Query(

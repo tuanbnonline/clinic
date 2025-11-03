@@ -50,6 +50,7 @@ interface RegisterServiceProjection {
     fun getAreaId(): UUID?
     fun getDeptService(): UUID?
     fun getUserService(): UUID?
+    fun getUserServiceName(): String?
     fun getFeeId(): UUID?
 
     fun getStatus(): RegisterServiceStatus?

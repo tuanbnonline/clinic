@@ -21,7 +21,7 @@ interface AppointmentDetailRepository : JpaRepository<AppointmentDetail, UUID> {
 
     @Query(
         """
-        select *,s.name as serviceName, sg.name as serviceGroupName,st.name as serviceTypeName
+        select *,s.name as serviceName, sg.name as serviceGroupName,st.name as serviceTypeName,st.id as serviceTypeId,st.code as serviceTypeCode
         from hms.appointment_detail ad
             left join system.sys_service s on ad.service_id = s.id and s.is_deleted = false
             left join system.sys_service_group sg on ad.service_group_id = sg.id and sg.is_deleted = false
