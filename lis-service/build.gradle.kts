@@ -8,12 +8,6 @@ plugins {
     kotlin("plugin.jpa") version "1.9.25"
 }
 
-// Chỉ định package cần scan (tuỳ chọn)
-extra["controllerBasePackage"] = "vn.vietlife"
-
-// Nhúng plugin build-time
-apply(from = "../controller-map.gradle.kts")
-
 val springCloudVersion by extra("2024.0.1")
 
 group = "vn.vietlife"
@@ -27,7 +21,9 @@ dependencies {
     implementation(project(":libraries:utils"))
     implementation(project(":libraries:core"))
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
-    implementation("org.springframework.boot:spring-boot-starter-web")
+    implementation("org.springframework.boot:spring-boot-starter-web"){
+        exclude(group = "org.springframework.boot", module = "spring-boot-starter-logging")
+    }
     implementation("com.fasterxml.jackson.module:jackson-module-kotlin")
     implementation("org.jetbrains.kotlin:kotlin-reflect")
     implementation("org.modelmapper:modelmapper:3.2.2")

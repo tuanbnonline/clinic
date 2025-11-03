@@ -9,6 +9,7 @@ import org.springframework.stereotype.Component
 import vn.vietlife.core.constant.user.UserType
 import vn.vietlife.sercurity.service.DatabaseSecurityService
 import vn.vietlife.utils.RequestUtils
+import vn.vietlife.utils.exception.ForbiddenException
 
 @Aspect
 @Component

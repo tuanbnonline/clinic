@@ -40,12 +40,22 @@ class LogActionConfigService(
         return entity
     }
 
+    @Transactional
     fun enableTrace(logActionConfigIds: List<String>) {
+        val entities = logActionConfigRepository.findAllById(logActionConfigIds)
+        entities.forEach { entity ->
+            entity.isTrace = true
+        }
+
         val topic = redissonClient.getTopic(LOG_ACTION_CONFIG_TRACE_ADDED)
         topic.publish(objectMapper.writeValueAsString(logActionConfigIds))
     }
 
     fun disableTrace(logActionConfigIds: List<String>) {
+        val entities = logActionConfigRepository.findAllById(logActionConfigIds)
+        entities.forEach { entity ->
+            entity.isTrace = false
+        }
         val topic = redissonClient.getTopic(LOG_ACTION_CONFIG_TRACE_REMOVED)
         topic.publish(objectMapper.writeValueAsString(logActionConfigIds))
     }

@@ -15,7 +15,9 @@ version = "0.0.1-SNAPSHOT"
 repositories {
     mavenCentral()
 }
-
+configurations.all {
+    exclude(group = "org.springframework.boot", module = "spring-boot-starter-logging")
+}
 dependencies {
     implementation(project(":libraries:log-util"))
     implementation(project(":libraries:utils"))
@@ -23,7 +25,9 @@ dependencies {
     implementation(project(":libraries:security"))
     implementation(project(":libraries:saga"))
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
-    implementation("org.springframework.boot:spring-boot-starter-web")
+//    implementation("org.springframework.boot:spring-boot-starter-web"){
+//        exclude(group = "org.springframework.boot", module = "spring-boot-starter-logging")
+//    }
     implementation("org.mybatis.spring.boot:mybatis-spring-boot-starter:3.0.5")
     implementation("com.fasterxml.jackson.module:jackson-module-kotlin")
     implementation("org.jetbrains.kotlin:kotlin-reflect")
