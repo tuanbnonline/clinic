@@ -22,7 +22,11 @@ import vn.vietlife.outpatientservice.business.register.dto.response.RegisterVita
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.RegisterEntityProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.RegisterHistoryProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.SummaryPatientProjection
-import vn.vietlife.outpatientservice.business.register.entity.*
+import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
+import vn.vietlife.outpatientservice.business.register.entity.PatientRelativesEntity
+import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
+import vn.vietlife.outpatientservice.business.register.entity.RegisterPolicyEntity
+import vn.vietlife.outpatientservice.business.register.entity.SeqGenerateTableEntity
 import vn.vietlife.outpatientservice.business.register.exception.RegisterNotFoundException
 import vn.vietlife.outpatientservice.business.register.repository.RegisterRepository
 import vn.vietlife.utils.RequestUtils
@@ -369,11 +373,18 @@ class RegisterService(
         searchParam.pid = StringFormat.addWildcards(searchParam.pid)
         searchParam.phoneNumber = StringFormat.addWildcards(searchParam.phoneNumber)
 
-        val today = searchParam.registerDate ?: LocalDate.now()
-        val fromDate = today.atStartOfDay()
-        val toDate = today.plusDays(1).atStartOfDay()
+        val today = LocalDate.now()
+        searchParam.registerDateFrom =
+            if (searchParam.registerDateFrom == null) today else searchParam.registerDateFrom
+        searchParam.registerDateTo =
+            if (searchParam.registerDateTo == null) today else searchParam.registerDateTo
 
-        return registerRepository.searchRegisterVitalSign(searchParam, fromDate, toDate, pageable)
+        return registerRepository.searchRegisterVitalSign(
+            searchParam,
+            searchParam.registerDateFrom!!.atStartOfDay(),
+            searchParam.registerDateTo!!.plusDays(1).atStartOfDay(),
+            pageable
+        )
     }
 
     fun findRegisterStandaloneService(registerCode: String) =

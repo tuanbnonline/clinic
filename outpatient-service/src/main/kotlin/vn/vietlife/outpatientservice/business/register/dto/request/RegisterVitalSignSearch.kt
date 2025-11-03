@@ -12,5 +12,6 @@ class RegisterVitalSignSearch(
     var phoneNumber: String?,
     val receptionist: UUID?,
     val requestType: UUID?,
-    val registerDate: LocalDate?,
+    var registerDateFrom: LocalDate?,
+    var registerDateTo: LocalDate?,
 )
