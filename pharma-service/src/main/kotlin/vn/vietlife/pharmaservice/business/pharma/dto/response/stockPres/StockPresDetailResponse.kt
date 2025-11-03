@@ -20,6 +20,7 @@ data class StockPresDetailResponse(
     var customerAddId: UUID? = null,
     var customerAddText: String? = null,
     var customerFulladd: String? = null,
+    var alreadyPaid: Boolean? = null,
 
     var items: List<StockPresDetailItemProjection>? = mutableListOf(),
 )
