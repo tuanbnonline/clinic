@@ -13,7 +13,9 @@ interface RegisterOrderHistoryProjection {
     val registerOrderCreatedBy: UUID?
     val registerOrderCreatedByName: String?
     val registerOrderCreatedAt: LocalDateTime?
+    val orderDepartment: String?
     val serviceName: String?
+    val serviceCode: String?
     val typePriceId: UUID?
     val typePriceName: String?
     fun getIsCombo(): Boolean?

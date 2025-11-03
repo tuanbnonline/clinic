@@ -37,8 +37,8 @@ interface AppointmentRepository : JpaRepository<Appointment, UUID> {
                apm.customer_full_add as customerFullAdd,
                apm.register_type     as registerType,
                apm.time_appointment  as timeAppointment,
-               apm.note              as Note,
-               apm.status            as Status,
+               apm.note              as note,
+               apm.status            as status,
                apm.time_accept       as timeAccept,
                (
                 select string_agg(
@@ -63,7 +63,7 @@ interface AppointmentRepository : JpaRepository<Appointment, UUID> {
         where apm.is_deleted = false
         and (coalesce(:#{#search.resourceId},null) is null or apm.resource_id = :#{#search.resourceId})
         and (coalesce(:#{#search.empReceivedId},null) is null or apm.emp_received_id = :#{#search.empReceivedId})
-        and (coalesce(:#{#search.status},null) is null or apm.status = :#{#search.status})
+        and (coalesce(:#{#search.status},null) is null or apm.status = cast(:#{#search.status?.name} as hms.appointment_status) )
         and (coalesce(:#{#search.customerName},null) is null or lower(apm.customer_name) like concat('%',lower(:#{#search.customerName}),'%') )
         and (coalesce(:#{#search.customerPhone},null) is null or lower(apm.customer_phone) like concat('%',lower(:#{#search.customerPhone}),'%') )
         and (coalesce(:#{#search.timeAppointmentFrom},null) is null or date(apm.time_appointment) >= :#{#search.timeAppointmentFrom} )
@@ -75,7 +75,7 @@ interface AppointmentRepository : JpaRepository<Appointment, UUID> {
         where apm.is_deleted = false
         and (coalesce(:#{#search.resourceId},null) is null or apm.resource_id = :#{#search.resourceId})
         and (coalesce(:#{#search.empReceivedId},null) is null or apm.emp_received_id = :#{#search.empReceivedId})
-        and (coalesce(:#{#search.status},null) is null or apm.status = :#{#search.status})
+        and (coalesce(:#{#search.status},null) is null or apm.status = cast(:#{#search.status?.name} as hms.appointment_status) )
         and (coalesce(:#{#search.customerName},null) is null or lower(apm.customer_name) like concat('%',lower(:#{#search.customerName}),'%') )
         and (coalesce(:#{#search.customerPhone},null) is null or lower(apm.customer_phone) like concat('%',lower(:#{#search.customerPhone}),'%') )
         and (coalesce(:#{#search.timeAppointmentFrom},null) is null or date(apm.time_appointment) >= :#{#search.timeAppointmentFrom} )

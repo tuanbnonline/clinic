@@ -63,6 +63,10 @@ class MembershipCardSerialService(
         return repository.search(search, pageable)
     }
 
+    fun searchCloseMemberCard(search: SearchCardSerialRequest, pageable: Pageable): Page<MembershipSerialProjection> {
+        return repository.searchCloseMemberCard(search, pageable)
+    }
+
     fun getById(serialId: UUID): MembershipSerial {
         return repository.findByIdAndIsDeleted(serialId) ?: throw MembershipSerialNotFoundException(
             "notFound",

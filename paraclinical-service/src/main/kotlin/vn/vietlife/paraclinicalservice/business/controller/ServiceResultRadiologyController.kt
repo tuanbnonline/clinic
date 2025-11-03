@@ -32,7 +32,7 @@ class ServiceResultRadiologyController(
         serviceResultRadiologyService.getDetail(serviceResultRadiologyId)
     )
 
-    @GetMapping("/{registerServiceId}/get-by-register-service-id")
+    @GetMapping("/{registerServiceId}/infor-radiology")
     fun getInforByRegisterServiceId(
         @PathVariable registerServiceId: UUID?
     ) = BaseResponse(

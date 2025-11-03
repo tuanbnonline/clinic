@@ -45,4 +45,12 @@ class StockReportController(
     @PostMapping("/stock-transfer/{stockDocumentId}/excel")
     fun getStockTransferExcel(@PathVariable stockDocumentId: UUID) =
         stockReportService.exportStockTransferExcel(stockDocumentId).toXlsResponse("PhieuDieuChuyen")
+
+    @PostMapping("/stock-pres-fee/{stockDocumentId}")
+    fun getStockPresFee(@PathVariable stockDocumentId: UUID) =
+        stockReportService.exportStockPresFeeExcel(stockDocumentId).toPdfResponse("HoaDonThuTienThuoc")
+
+    @PostMapping("/stock-pres/{stockDocumentId}")
+    fun getStockPres(@PathVariable stockDocumentId: UUID) =
+        stockReportService.exportStockPresExcel(stockDocumentId).toPdfResponse("HoaDonThuTienThuoc")
 }

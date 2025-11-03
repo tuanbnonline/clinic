@@ -7,7 +7,7 @@ import jakarta.validation.constraints.NotNull
 import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.RegisterEntityProjection
 import vn.vietlife.outpatientservice.business.register.entity.PatientInsuranceEntity
-import vn.vietlife.utils.payload.IAttachmentResponse
+import vn.vietlife.utils.feign.dto.response.file.AttachmentFeignResponse
 import vn.vietlife.utils.validator.commons.telecomCode.TelecomCodeConstraint
 import java.io.Serializable
 import java.math.BigDecimal
@@ -42,7 +42,7 @@ data class AdministrativeInformation(
     var id: UUID? = null,
     var code: String? = null,
     var avatar: MultipartFile? = null,
-    var avatarAttachment: IAttachmentResponse? = null,
+    var avatarAttachment: AttachmentFeignResponse? = null,
     @field:NotBlank
     var fullName: String? = null,
     @field:NotNull
@@ -166,6 +166,8 @@ data class RegisterServiceInformation(
     var isCombo: Boolean? = null,
     var comboId: UUID? = null,
     var isPrimaryExamination:Boolean? = null,
+    var userService: UUID? = null,
+    var userServiceName: String? = null,
 )
 
 data class RegisterPoliciesInformation(

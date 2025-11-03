@@ -1,16 +1,22 @@
 package vn.vietlife.paymentservice.business.payment.service
 
 import jakarta.transaction.Transactional
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.paymentservice.business.payment.dto.request.InsuranceRequest
+import vn.vietlife.paymentservice.business.payment.dto.request.ServiceInsuranceSearchModel
+import vn.vietlife.paymentservice.business.payment.dto.response.ServiceInsuranceSearchDataModel
 import vn.vietlife.paymentservice.business.payment.entity.ServiceInsurance
 import vn.vietlife.paymentservice.business.payment.repository.ServiceInsuranceRepository
+import vn.vietlife.utils.RequestUtils
 import java.math.BigDecimal
 
 @Service
 class ServiceInsuranceService(
     val serviceInsuranceRepository: ServiceInsuranceRepository,
-    val serviceInsuranceDetailService: ServiceInsuranceDetailService
+    val serviceInsuranceDetailService: ServiceInsuranceDetailService,
+    val requestUtils: RequestUtils,
 ) {
 
     @Transactional
@@ -21,6 +27,7 @@ class ServiceInsuranceService(
                 id = null
                 patientId = request.patientId
                 registerId = request.registerId
+                siteId = requestUtils.getSiteId()
                 totalInsuranceAmount = request.lstServiceInsuranceDetailRequest
                     .sumOf { it.insuranceAmount ?: BigDecimal.ZERO }
             }
@@ -35,5 +42,22 @@ class ServiceInsuranceService(
             ex.printStackTrace()
             throw ex
         }
+    }
+
+    fun search(search: ServiceInsuranceSearchModel?, pageable: Pageable): Page<ServiceInsuranceSearchDataModel> {
+//        if (StringUtils.isBlank(search?.customerCode)) {
+//            search?.customerCode = null
+//        }
+//        if (StringUtils.isBlank(search?.registerCode)) {
+//            search?.registerCode = null
+//        }
+//        if (StringUtils.isBlank(search?.customerName)) {
+//            search?.customerName = null
+//        }
+//        if (StringUtils.isBlank(search?.revenueType)) {
+//            search?.revenueType = null
+//        }
+        val siteId = requestUtils.getSiteId()
+        return serviceInsuranceRepository.search(search, siteId, pageable)
     }
 }
