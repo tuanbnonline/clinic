@@ -11,7 +11,10 @@ import net.sf.jasperreports.export.SimpleOutputStreamExporterOutput
 import net.sf.jasperreports.export.SimpleXlsxReportConfiguration
 import net.sf.jasperreports.pdf.JRPdfExporter
 import org.springframework.stereotype.Service
+import vn.vietlife.core.constant.payment.FeeCashOtherType
+import vn.vietlife.core.constant.payment.FeeTypeExpense
 import vn.vietlife.reportservice.payment.dto.PaymentWaitingRequestDTO
+import vn.vietlife.reportservice.payment.dto.TransactionHistorySearchModel
 import vn.vietlife.reportservice.payment.repository.PaymentRepository
 import vn.vietlife.utils.RequestUtils
 import java.io.ByteArrayOutputStream
@@ -494,6 +497,58 @@ class PaymentService(
         val dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
         val fromDateStr = search?.acceptFromDate?.format(dateFormatter) ?: ""
         val toDateStr = search?.acceptToDate?.format(dateFormatter) ?: ""
+
+        val params = hashMapOf<String, Any>(
+            "siteName" to siteName,
+            "fromDate" to fromDateStr,
+            "toDate" to toDateStr,
+        )
+
+        val dataSource = JRBeanCollectionDataSource(lstDataExport)
+
+        val jasperPrint = JasperFillManager.fillReport(
+            jasperReport,
+            params,
+            dataSource
+        )
+
+        val outputStream = ByteArrayOutputStream()
+
+        // Thay đổi từ JRPdfExporter sang JRXlsxExporter
+        val excelExporter = JRXlsxExporter()
+        excelExporter.setExporterInput(SimpleExporterInput(jasperPrint))
+        excelExporter.setExporterOutput(SimpleOutputStreamExporterOutput(outputStream))
+
+        // Cấu hình Excel
+        val configuration = SimpleXlsxReportConfiguration()
+        configuration.isOnePagePerSheet = false // Tất cả dữ liệu trong 1 sheet
+        configuration.isDetectCellType = true // Tự động detect kiểu dữ liệu (số, text)
+        configuration.isCollapseRowSpan = false
+        configuration.isIgnoreGraphics = false
+        configuration.isIgnorePageMargins = true
+        configuration.isWhitePageBackground = false
+        configuration.isRemoveEmptySpaceBetweenRows = true
+        configuration.isRemoveEmptySpaceBetweenColumns = true
+
+        excelExporter.setConfiguration(configuration)
+        excelExporter.exportReport()
+
+        return outputStream.toByteArray()
+    }
+
+    fun exportTransactionHistory(search: TransactionHistorySearchModel?): ByteArray {
+        val siteId = requestUtils.getSiteId()
+        val feeExpenseType = FeeTypeExpense.PATIENT
+        val feeCashOtherType = FeeCashOtherType.PATIENT
+        val siteName = paymentRepository.getSiteName(siteId)
+        val lstDataExport = paymentRepository.getDataExportTransactionHistory(search,siteId, feeExpenseType, feeCashOtherType)
+        val reportStream = this::class.java.getResourceAsStream("/jasper-templates/payment/transaction-history.jrxml")
+            ?: throw RuntimeException("Không tìm thấy file transaction-history.jrxml")
+        val jasperReport = JasperCompileManager.compileReport(reportStream)
+
+        val dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
+        val fromDateStr = search?.transactionFromDate?.format(dateFormatter) ?: ""
+        val toDateStr = search?.transactionToDate?.format(dateFormatter) ?: ""
 
         val params = hashMapOf<String, Any>(
             "siteName" to siteName,

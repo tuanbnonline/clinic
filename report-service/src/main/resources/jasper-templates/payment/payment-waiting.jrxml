@@ -188,7 +188,7 @@
             </element>
 
             <element kind="textField" uuid="67890123-4567-8901-1234-567890123456" x="525" y="0" width="75" height="15"
-                     hTextAlign="Center" vTextAlign="Middle" style="cell" blankWhenNull="true">
+                     hTextAlign="Center" vTextAlign="Middle" style="cell" blankWhenNull="true" pattern="#,##0.00">
                 <expression><![CDATA[$F{amountWaiting} != null ? $F{amountWaiting} : ""]]></expression>
                 <box style="cell">
                     <pen lineWidth="0.5" lineColor="#000000"/>

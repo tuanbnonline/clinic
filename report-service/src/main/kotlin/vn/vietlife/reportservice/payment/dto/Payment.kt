@@ -311,4 +311,32 @@ interface PaymentWaitingResponse {
     val siteId: UUID?
 }
 
+data class TransactionHistorySearchModel(
+    val cashierShift: String? = null,
+    val customerCode: String? = null,
+    val registerCode: String? = null,
+    val customerName: String? = null,
+    val keywords: String? = null,
+    val acceptFromDate: LocalDate? = null,
+    val acceptToDate: LocalDate? = null,
+    val registerTypeId: UUID? = null,
+    val paymentMethodId: UUID? = null,
+    val typeTransaction: String? = null,
+    val voteNumber: String? = null,
+    val employee: String? = null,
+    val transactionFromDate: LocalDate? = null,
+    val transactionToDate: LocalDate? = null,
+)
 
+interface FeeResponseSearchDataModel {
+    val customerCode: String?
+    val registerCode: String?
+    val customerName: String?
+    val yearOfBirth: String?
+    val patientId: UUID?
+    val transactionDate: String?
+    val transactionType: String?
+    val amount: BigDecimal?
+    val profileCode: String?
+    val employeeName: String?
+}
