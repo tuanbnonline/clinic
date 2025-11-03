@@ -489,7 +489,6 @@ class StockPresService(
 
     private fun generateCode(fixCode: String = "XBL"): String {
         val now = LocalDate.now()
-        //TODO:DELETE default value
         val siteCode = requestUtils.getSiteCode()
         val dateCode = now.format(DateTimeFormatter.ofPattern("yyMMdd"))
         val seq: String = "${jpaUtils.getCurrentSeqByTableName("stock_pres_document")}".padStart(4, '0')

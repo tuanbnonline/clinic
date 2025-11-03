@@ -8,22 +8,22 @@ open class CategoryException(code: String, message: String, data: Any?, clazz: C
     AppException(code, message, data, clazz)
 
 class CategoryValidateException(code: String, message: String, data: Any? = null) :
-    CategoryException(code, message, data) {
+    PharmaUnitConversionException(code, message, data) {
     override fun getResponseCode(): ResponseCode = ResponseCode.ADMIN_PRECONDITION_FAILED
 }
 
 class CategoryNotFoundException(code: String, message: String, data: Any? = null) :
-    CategoryException(code, message, data) {
+    PharmaUnitConversionException(code, message, data) {
     override fun getResponseCode(): ResponseCode = ResponseCode.ADMIN_NOT_FOUND
 }
 
 class CategoryDuplicateCodeException(code: String, message: String, data: Any? = null) :
-    CategoryException(code, message, data) {
+    PharmaUnitConversionException(code, message, data) {
     override fun getResponseCode(): ResponseCode = ResponseCode.ADMIN_PRECONDITION_FAILED
 }
 
 
 class CategoryPermissionException(code: String, message: String, data: Any? = null) :
-    CategoryException(code, message, data) {
+    PharmaUnitConversionException(code, message, data) {
     override fun getResponseCode(): ResponseCode = ResponseCode.ADMIN_FORBIDDEN
 }

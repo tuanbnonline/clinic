@@ -15,6 +15,8 @@ data class AppointmentDetailDTO(
     var serviceId: UUID? = null,
     var serviceName: String? = null,
     var serviceTypeName: String? = null,
+    var serviceTypeCode: String? = null,
+    var serviceTypeId: UUID? = null,
     var empService: UUID? = null,
     var isDeleted: Boolean? = false,
     var isActive: Boolean? = true,

@@ -16,8 +16,8 @@ import vn.vietlife.core.constant.outpatient.RegisterOrderStatus
 import vn.vietlife.core.constant.outpatient.RegisterOrderType
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.core.constant.payment.FeeStatus
-import vn.vietlife.outpatientservice.business.event.RegisterServicePaymentCompletedEvent
 import vn.vietlife.outpatientservice.business.event.RegisterServiceExecutedEvent
+import vn.vietlife.outpatientservice.business.event.RegisterServicePaymentCompletedEvent
 import vn.vietlife.outpatientservice.business.examination.dto.response.projection.PrescribedServiceResponse
 import vn.vietlife.outpatientservice.business.examination.entity.ExamEntity
 import vn.vietlife.outpatientservice.business.examination.service.ExamService
@@ -590,7 +590,7 @@ class RegisterServiceService(
     fun updateRegisterServiceWhenExecuteParaclinical(
         registerServiceId: UUID,
         registerServiceStatus: RegisterServiceStatus?,
-        userService: UUID?, isFilm: Boolean
+        userService: UUID?, isFilm: Boolean,
     ): RegisterServiceEntity? {
         return try {
             val entity = registerServiceRepository.findById(registerServiceId).orElse(null)
@@ -661,6 +661,7 @@ class RegisterServiceService(
             userOrder = requestUtils.getEmployeeId(),
             areaId = areaIdFeign,
             deptService = registerServiceInfo.deptService,
+            userService = registerServiceInfo.userService,
 
             )
 
@@ -715,7 +716,7 @@ class RegisterServiceService(
     }
 
     fun updateStatusRegisterServiceWhenCancelParaclinical(
-        registerServiceId: UUID, registerServiceStatus: RegisterServiceStatus
+        registerServiceId: UUID, registerServiceStatus: RegisterServiceStatus,
     ): RegisterServiceEntity? {
         return try {
 
