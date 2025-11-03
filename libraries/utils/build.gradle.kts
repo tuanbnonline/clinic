@@ -25,7 +25,7 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-validation")
     implementation("org.springframework.cloud:spring-cloud-starter-openfeign")
     api("org.redisson:redisson-spring-boot-starter:3.52.0")
-    api("org.springframework.boot:spring-boot-starter-log4j2:3.5.7")
+    api("org.springframework.boot:spring-boot-starter-log4j2")
     implementation("io.jsonwebtoken:jjwt-api:0.12.6")
     implementation("io.jsonwebtoken:jjwt-impl:0.12.6")
     implementation("io.jsonwebtoken:jjwt-jackson:0.12.6")

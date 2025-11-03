@@ -1,4 +1,3 @@
-
 <?xml version="1.0" encoding="UTF-8"?>
 <!--Khi đó Spring Boot 3 sẽ tự tìm log4j2-spring.xml trong classpath và load nó.-->
 <!--        Lưu ý: chỉ log4j2-spring.xml được Spring Boot hỗ trợ “Spring-aware” (ví dụ springProfile).-->
@@ -16,26 +15,35 @@
          Properties: dễ override từ application.properties
          =============================== -->
     <Properties>
-        <!-- File log chính -->
+        <!--        Nhận từ biến môi trường-->
+        <!--        <Property name="LOG_DIR">${env:LOG_PATH:-logs}</Property>-->
         <Property name="LOG_PATH">${spring:logging.file.path}</Property>
-
+<!--        <Property name="LOG_PATH">logs</Property>-->
         <Property name="LOG_SERVICE_NAME">${spring:spring.application.name}</Property>
-        <Property name="LOG_SERVICE_PATH">${LOG_PATH}/${LOG_SERVICE_NAME}</Property>
+        <Property name="LOG_SERVICE_PATH">${spring:logging.servicePath}</Property>
 
         <!-- Pattern log -->
-        <Property name="LOG_PATTERN">%d{yyyy-MM-dd HH:mm:ss.SSS} %-5p [%t] %c{1} - %m%n</Property>
+        <Property name="LOG_PATTERN">${spring:logging.pattern}</Property>
 
         <!-- File rollover pattern -->
-        <Property name="LOG_FILE_PATTERN_SUFFIX">%d{yyyy-MM-dd}-%i.log</Property>
+        <Property name="LOG_FILE_PATTERN_SUFFIX">${spring:logging.filePatternSuffix}</Property>
 
-        <!-- Max rollover files -->
-        <Property name="MAX_ROLLOVER">7</Property>
-        <Property name="LOG_FOLDER_MAX_SIZE">1GB</Property>
+        <!-- Xoay theo ngày -->
+        <Property name="LOG_INTERVAL">${spring:logging.interval}</Property>
+
+        <!-- Khi modulate="true", Log4j2 sẽ căn thời gian rollover vào "giờ chuẩn" của khoảng thời gian,
+        thay vì tính từ lúc process bắt đầu.-->
+        <Property name="LOG_MODULATE">${spring:logging.modulate}</Property>
+
+        <!-- Xoay theo kích thước -->
+        <Property name="LOG_MAX_FILE_SIZE">${spring:logging.fileMaxSize}</Property>
+
+        <!--Số file log cũ muốn giữ lại-->
+        <Property name="LOG_MAX_FILE">${spring:logging.maxFile}</Property>
     </Properties>
 
-    <!-- ===============================
-         Appenders
-         =============================== -->
+    <!-- Cấu hình cho profile 'prod' -->
+    <!--    <SpringProfile name="prod">-->
     <Appenders>
         <!-- Console appender -->
         <Console name="Console" target="SYSTEM_OUT">
@@ -48,12 +56,10 @@
                      filePattern="${fileName}${LOG_FILE_PATTERN_SUFFIX}">
             <PatternLayout pattern="${LOG_PATTERN}"/>
             <Policies>
-                <!-- Xoay theo ngày -->
-                <TimeBasedTriggeringPolicy interval="1" modulate="true"/>
-                <!-- Xoay theo kích thước -->
-                <SizeBasedTriggeringPolicy size="100MB"/>
+                <TimeBasedTriggeringPolicy interval="${LOG_INTERVAL}" modulate="${LOG_MODULATE}"/>
+                <SizeBasedTriggeringPolicy size="${LOG_MAX_FILE_SIZE}"/>
             </Policies>
-            <DefaultRolloverStrategy max="${MAX_ROLLOVER}" maxSize="${LOG_FOLDER_MAX_SIZE}" fileIndex="min"/>
+            <DefaultRolloverStrategy max="${LOG_MAX_FILE}" fileIndex="min"/>
         </RollingFile>
 
         <!-- RollingFile appender -->
@@ -62,12 +68,10 @@
                      filePattern="${fileName}${LOG_FILE_PATTERN_SUFFIX}">
             <PatternLayout pattern="${LOG_PATTERN}"/>
             <Policies>
-                <!-- Xoay theo ngày -->
-                <TimeBasedTriggeringPolicy interval="1" modulate="true"/>
-                <!-- Xoay theo kích thước -->
-                <SizeBasedTriggeringPolicy size="100MB"/>
+                <TimeBasedTriggeringPolicy interval="${LOG_INTERVAL}" modulate="${LOG_MODULATE}"/>
+                <SizeBasedTriggeringPolicy size="${LOG_MAX_FILE_SIZE}"/>
             </Policies>
-            <DefaultRolloverStrategy max="${MAX_ROLLOVER}" fileIndex="min"/>
+            <DefaultRolloverStrategy max="${LOG_MAX_FILE}" fileIndex="min"/>
         </RollingFile>
     </Appenders>
 
@@ -89,6 +93,9 @@
 
 
         <!-- Logger cho GlobalExceptionHandler -->
+        <!--        ví dụ override Loglevel từ application.properties:-->
+        <!--        vn.vietlife.utils.exception.handler.GlobalExceptionHandler=DEBUG-->
+
         <Logger name="vn.vietlife.utils.exception.handler.GlobalExceptionHandler" level="INFO" additivity="false">
             <AppenderRef ref="Console"/>
             <AppenderRef ref="GlobalExceptionHandlerRollingFileAppender"/>
@@ -102,9 +109,5 @@
         </Logger>
         -->
     </Loggers>
-
-    <!-- ===============================
-         Async Logger
-         =============================== -->
-    <AsyncLoggerContextSelector/>
+    <!--    </SpringProfile>-->
 </Configuration>

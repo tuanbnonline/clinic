@@ -12,6 +12,8 @@ spring:
   sql:
     init:
       mode: always
+  config:
+    import: classpath:logging.properties
 springdoc:
   api-docs:
     enabled: true
@@ -19,7 +21,3 @@ springdoc:
   swagger-ui:
     enabled: true
     path: /swagger-ui.html
-
-logging:
-  file:
-    path: logs
