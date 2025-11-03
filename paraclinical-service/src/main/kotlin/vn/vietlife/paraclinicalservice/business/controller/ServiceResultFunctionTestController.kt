@@ -31,4 +31,11 @@ class ServiceResultFunctionTestController(
     ) = BaseResponse(
         serviceResultFunctionTestService.getDetail(serviceResultFunctionTestId)
     )
+
+    @GetMapping("/{registerServiceId}/infor-function-test")
+    fun getInforByRegisterServiceId(
+        @PathVariable registerServiceId: UUID?
+    ) = BaseResponse(
+        serviceResultFunctionTestService.getInforByRegisterServiceId(registerServiceId)
+    )
 }

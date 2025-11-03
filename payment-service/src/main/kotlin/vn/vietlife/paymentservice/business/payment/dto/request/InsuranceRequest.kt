@@ -1,6 +1,7 @@
 package vn.vietlife.paymentservice.business.payment.dto.request
 
 import java.math.BigDecimal
+import java.time.LocalDate
 import java.util.UUID
 
 data class InsuranceRequest(
@@ -16,6 +17,14 @@ data class ServiceInsuranceDetailRequest(
     val serviceId: UUID? = null,
     val insuranceRate: BigDecimal? = null,
     val insuranceAmount: BigDecimal? = null,
-) {
+) {}
 
-}
+data class ServiceInsuranceSearchModel(
+    var registerCode: String?,
+    var patientName: String?,
+    var gender: UUID?,
+    var fromDateOfBirth: LocalDate? = null,
+    var toDateOfBirth: LocalDate? = null,
+    var fromDatePayment: LocalDate? = null,
+    var toDatePayment: LocalDate? = null,
+)

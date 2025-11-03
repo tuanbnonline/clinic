@@ -8,6 +8,7 @@ import org.springframework.stereotype.Repository
 import vn.vietlife.paraclinicalservice.business.dto.request.ServiceResultFunctionalTestRequest
 import vn.vietlife.paraclinicalservice.business.dto.response.ServiceResultFunctionalTestDetail
 import vn.vietlife.paraclinicalservice.business.dto.response.ServiceResultFunctionalTestResponse
+import vn.vietlife.paraclinicalservice.business.dto.response.ServiceResultRadiologyDetail
 import vn.vietlife.paraclinicalservice.business.entity.ServiceResultFunctionTest
 import java.util.*
 
@@ -118,5 +119,29 @@ WHERE rs.is_active = TRUE
     )
     fun getDetail(serviceResultFunctionTestId: UUID?): ServiceResultFunctionalTestDetail
 
-    fun findByServiceDetailIdAndResultHeaderId(registerServiceId: UUID, serviceResultHeaderId: UUID?): ServiceResultFunctionTest
+    fun findByServiceDetailIdAndResultHeaderId(registerServiceId: UUID, serviceResultHeaderId: UUID?): ServiceResultFunctionTest?
+
+    @Query(
+        """
+       SELECT rs.id               AS registerServiceId,
+       srh.id              AS serviceResultHeaderId,
+       srft.id             AS serviceResultFunctionTestId,
+       srft.machine_id     AS machineId,
+       srh.signed_at       AS signedAt,
+       srh.signed_by       AS signedBy,
+       srft.summary_result AS reportText,
+       srft.template_id    AS reportTemplateId,
+       srh.reported_by     AS reportedBy,
+       srh.reported_at     AS reportedAt,
+       srh.description     AS description,
+       srh.instructions    AS instructions
+FROM hms.service_result_header srh
+         JOIN hms.register_service rs ON srh.register_service_id = rs.id
+         JOIN hms.service_result_function_test srft ON srh.id = srft.result_header_id AND rs.id = srft.service_detail_id
+WHERE rs.is_active = TRUE
+  AND rs.is_deleted = FALSE
+  AND rs.id = :registerServiceId
+    """, nativeQuery = true
+    )
+    fun getInforByRegisterServiceId(registerServiceId: UUID?): ServiceResultFunctionalTestDetail?
 }

@@ -561,8 +561,8 @@ class RegisterServiceService(
         request.statuses = listOf(
             RegisterServiceStatus.PENDING_EXECUTION.name,
             RegisterServiceStatus.EXECUTING.name,
-//            RegisterServiceStatus.PENDING_CONFIRMATION.name,
-//            RegisterServiceStatus.PENDING_RESULT.name
+            RegisterServiceStatus.PENDING_CONFIRMATION.name,
+            RegisterServiceStatus.PENDING_RESULT.name
         )
         return registerServiceRepository.findAllRSParaclinicalTest(serviceTypeCode, request, pageable)
     }
