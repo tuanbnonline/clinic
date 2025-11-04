@@ -100,6 +100,8 @@ interface StockForecastingRepository : JpaRepository<StockForecasting, UUID> {
             sf.time as time,
             sf.purpose_id as purposeId,
             sf.storage_order as storageOrder,
+            sf.storage_requested as storageRequested,
+            ssr.name as storageRequestedName,
             ss.name as storageOrderName,
             sf.employee_order as employeeOrder,
             se.full_name as employeeOrderName,
@@ -119,6 +121,7 @@ interface StockForecastingRepository : JpaRepository<StockForecasting, UUID> {
         from hms.stock_forecasting sf
             left join system.sys_stock_period ssp on ssp.id = sf.stock_period_id
             left join system.sys_storage ss on ss.id = sf.storage_order and ss.is_deleted = false and ss.is_active = true
+            left join system.sys_storage ssr on ssr.id = sf.storage_requested and ssr.is_deleted = false and ssr.is_active = true
             left join system.sys_employee se on se.id = sf.employee_order and ss.is_deleted = false and ss.is_active = true
             left join system.sys_pharma_type spt on spt.id = sf.pharma_type and spt.is_deleted = false and ss.is_active = true
         where sf.is_deleted = false
@@ -133,9 +136,12 @@ interface StockForecastingRepository : JpaRepository<StockForecasting, UUID> {
                  from system.sys_storage_parent ssp
                  where (coalesce(:#{#request.storageId}, null) is null or ssp.storage_parent_id = :#{#request.storageId})
                  )
-            select *
+            select sf.*,s.name as storageOrderName,e.full_name as employeeOrderName
             from hms.stock_forecasting sf
+                left join system.sys_storage s on sf.storage_order = s.id and s.is_deleted = false
+                left join system.sys_employee e on sf.employee_order = e.id and e.is_deleted = false
             where (coalesce(:#{#request.periodId},null) is null or sf.stock_period_id = :#{#request.periodId})
+              and (coalesce(:#{#request.storageRequestId},null) is null or sf.storage_order = :#{#request.storageRequestId})
               and (coalesce(:#{#request.pharmaTypeId},null) is null or sf.pharma_type = :#{#request.pharmaTypeId})
               and (coalesce(:#{#request.storageId},null) is null or exists (
                 select 1 from storageOder so

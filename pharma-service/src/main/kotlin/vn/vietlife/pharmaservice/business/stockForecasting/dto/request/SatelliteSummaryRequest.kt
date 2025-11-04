@@ -1,12 +1,16 @@
 package vn.vietlife.pharmaservice.business.stockForecasting.dto.request
 
+import jakarta.validation.constraints.NotNull
 import vn.vietlife.core.constant.pharma.StockForecastingTotalStatus
 import java.util.*
 
 data class SatelliteSummaryRequest(
     var forecastingTotalId: UUID? = null,
+    @field:NotNull
     var storageId: UUID? = null,
+    @field:NotNull
     var periodId: UUID? = null,
+    @field:NotNull
     var pharmaTypeId: UUID? = null,
     var status: StockForecastingTotalStatus? = null,
     var summary: MutableList<SummaryPharma> = mutableListOf(),

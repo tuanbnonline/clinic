@@ -156,7 +156,7 @@ class RegisterServiceService(
                 typePriceId = it.priceTypeId
                 deptService = it.deptService
                 price = it.price
-                this.isCombo = it.isCombo
+                this.isCombo = it.isCombo ?: false
                 comboId =
                     if (isCombo == true) registerServiceInfo.comboId else null
                 comboPrice = if (isCombo == true) it.price else null
@@ -654,7 +654,7 @@ class RegisterServiceService(
             priceId = registerServiceInfo.priceId,
             price = if (registerServiceInfo.isCombo != true) registerServiceInfo.price else null,
             quantity = registerServiceInfo.quantity?.toInt(),
-            isCombo = registerServiceInfo.isCombo,
+            isCombo = registerServiceInfo.isCombo ?: false,
             comboId = registerServiceInfo.comboId,
             comboPrice = if (registerServiceInfo.isCombo == true) registerServiceInfo.price else null,
             deptOrder = requestUtils.getDepartmentId(),

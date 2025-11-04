@@ -2,6 +2,7 @@ package vn.vietlife.adminservice.business.category.repository
 
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
+import vn.vietlife.adminservice.business.category.entity.Category
 import vn.vietlife.adminservice.business.category.entity.PharmaUnitConversion
 import java.util.*
 
@@ -43,6 +44,18 @@ interface PharmaUnitConversionRepository : JpaRepository<PharmaUnitConversion, U
         sourceUnit: UUID,
         destinationUnit: UUID? = null,
     ): List<PharmaUnitConversion>
+
+    @Query(
+        """
+        select unit
+        from PharmaUnitConversion p
+            left join Category unit on p.sourceUnit = unit.id and unit.isDeleted = false
+        where p.pharmaId = :pharmaId
+        order by p.level asc
+    """
+    )
+    fun getAllPharmaSourceUnits(pharmaId: UUID): List<Category>
+
 
 
 }

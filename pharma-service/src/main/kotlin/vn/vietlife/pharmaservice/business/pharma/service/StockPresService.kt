@@ -716,5 +716,21 @@ class StockPresService(
 
     }
 
+    fun declinedPendingPreses(): List<StockDocument>? {
+        val allPendingPreses = getPurposeIdByCode(stockDocPurposeCode)?.let {
+            stockDocumentRepository.allPendingPreses(it)
+        }?.map {
+            it.isReceived = false
+            try {
+                bookingDetailService.restoreBookingByPatientDeclined(it.id!!)
+            } catch (_: Exception) {
+            }
+            stockDocumentRepository.save(it)
+        }
+
+        return allPendingPreses
+
+    }
+
 
 }

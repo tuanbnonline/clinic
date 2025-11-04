@@ -14,7 +14,7 @@ data class StockIssueDetailResponse(
     var storageInName: String? = null,
     var pharmaTypeId: UUID? = null,
     var pharmaTypeName: String? = null,
-    var createdBy: Long? = null,
+    var createdBy: UUID? = null,
     var createdByName: String? = null,
     var status: StockDocumentStatus? = null,
     var purposeId: UUID? = null,
