@@ -17,7 +17,9 @@ repositories {
 }
 
 extra["springCloudVersion"] = "2024.0.1"
-
+configurations.all {
+    exclude(group = "org.springframework.boot", module = "spring-boot-starter-logging")
+}
 dependencies {
     implementation(project(":libraries:utils"))
     implementation(project(":libraries:core"))

@@ -8,9 +8,11 @@ import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.context.annotation.PropertySource
 import org.springframework.core.io.Resource
+import vn.vietlife.utils.autoconfigure.condition.ConditionalExistsProperty
 import java.io.IOException
 
 @Configuration
+//@ConditionalExistsProperty(prefix = "spring.data", name = "redis")
 @PropertySource("classpath:redis.properties")
 class RedisConfig(
     @Value("\${spring.data.redis.url}")

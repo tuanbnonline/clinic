@@ -9,7 +9,8 @@ spring:
       idle-timeout: 30000
       max-lifetime: 1800000
       connection-timeout: 30000
-
+  config:
+    import: classpath:logging.properties
 springdoc:
   api-docs:
     enabled: true
