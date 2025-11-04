@@ -3,8 +3,11 @@ package vn.vietlife.reportservice.payment.repository
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
+import vn.vietlife.core.constant.customer.CustomerPaymentStatus
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
+import vn.vietlife.core.constant.payment.FeeCashOtherType
 import vn.vietlife.core.constant.payment.FeeStatus
+import vn.vietlife.core.constant.payment.FeeTypeExpense
 import vn.vietlife.reportservice.form.entity.PrintReportEntity
 import vn.vietlife.reportservice.payment.dto.*
 import java.time.LocalDate
@@ -670,4 +673,292 @@ where id = :siteId
         siteId: UUID?
     ): String
 
+    @Query(
+        value = """
+       WITH all_data AS (
+    -- Dữ liệu từ register
+    SELECT hr.code                       AS registerCode,
+           hp.code                       AS customerCode,
+           hp.id                         AS patientId,
+           hp.full_name                  AS customerName,
+           hp.year_of_birth              AS yearOfBirth,
+           requestType.name              AS requestType,
+           hr.id                         AS registerId,
+           NULL::uuid                    AS serviceComboCustomerId,
+           SUM(hrs.price * hrs.quantity) AS amountWaiting,
+           hr.register_date              AS receptionDate,
+           'Thu phí dịch vụ'             AS revenueType,
+           hr.site_id                    AS siteId
+    FROM hms.register_service hrs
+             JOIN hms.register hr ON hrs.register_id = hr.id
+             JOIN hms.patient hp ON hr.patient_id = hp.id
+             JOIN system.sys_category requestType ON hr.register_type = requestType.id
+    WHERE hp.is_deleted = FALSE
+      AND hr.is_active = TRUE
+      AND hr.is_deleted = FALSE
+      AND hrs.is_deleted = FALSE
+      AND (hrs.fee_status IS NULL OR hrs.fee_status = cast(:#{#registerPaymentStatusUnPaid.name} as hms.fee_status ))
+    GROUP BY hr.code,
+             hp.code,
+             hp.id,
+             hp.full_name,
+             hp.year_of_birth,
+             requestType.name,
+             hr.id,
+             hr.register_date,
+             hr.site_id
+
+    UNION ALL
+
+    -- Dữ liệu từ service_combo_customer
+    SELECT DISTINCT CASE WHEN cc.payment_status = cast(:#{#customerComboPaymentStatusUnPaid.name} as hms.customer_payment_status ) THEN NULL ELSE hr.code END AS registerCode,
+                    hp.code                                                                                                                                   AS customerCode,
+                    hp.id                                                                                                                                     AS patientId,
+                    hp.full_name                                                                                                                              AS customerName,
+                    hp.year_of_birth                                                                                                                          AS yearOfBirth,
+                    null                                                                                                                                      AS requestType,
+                    CASE WHEN cc.payment_status = cast(:#{#customerComboPaymentStatusUnPaid.name} as hms.customer_payment_status ) THEN NULL ELSE hr.id END   AS registerId,
+                    cc.id                                                                                                                                     AS serviceComboCustomerId,
+                    CASE
+                        WHEN cc.payment_status = cast(:#{#customerComboPaymentStatusUnPaid.name} as hms.customer_payment_status )
+                            THEN cc.price_sell
+                        WHEN cc.payment_status = cast(:#{#customerComboPaymentStatusPaid.name} as hms.customer_payment_status )
+                            THEN (SELECT SUM(
+                                                 CASE
+                                                     WHEN rs.is_combo = TRUE THEN 0
+                                                     ELSE rs.price * rs.quantity
+                                                     END
+                                         )
+                                  FROM hms.register_service rs
+                                  WHERE rs.combo_id = cc.id
+                                    AND rs.register_id = hr.id
+                                    AND rs.is_deleted = FALSE)
+                        ELSE 0
+                        END                                                                                                                                   AS amountWaiting,
+                    cc.contract_time                                                                                                                          AS receptionDate,
+                    'Thu gói'                                                                                                                                 AS revenueType,
+                    cc.site_id                                                                                                                                AS siteId
+
+    FROM hms.patient hp
+             JOIN hms.service_combo_customer cc ON cc.customer_id = hp.id
+
+-- Chỉ join nếu đã phát sinh hồ sơ
+             LEFT JOIN hms.register hr ON hr.patient_id = hp.id
+        AND hr.is_deleted = FALSE
+        AND hr.is_active = TRUE
+
+    WHERE hp.is_deleted = FALSE
+      AND cc.is_deleted = FALSE
+      AND cc.is_active = TRUE
+      AND cc.active_time < CURRENT_TIMESTAMP
+      AND cc.expire_time > CURRENT_TIMESTAMP
+      AND cc.payment_status = cast(:#{#customerComboPaymentStatusUnPaid.name} as hms.customer_payment_status ))
+SELECT
+    registerCode,
+    customerCode,
+    patientId,
+    customerName,
+    yearOfBirth,
+    requestType,
+    registerId,
+    serviceComboCustomerId,
+    amountWaiting,
+    to_char(receptionDate, 'DD/MM/YYYY') AS receptionDate,
+    revenueType,
+    siteId
+FROM all_data
+WHERE 1 = 1
+  AND (coalesce(:#{#searchModel?.customerCode}, null) IS NULL OR
+       lower(customerCode) LIKE concat('%', lower(:#{#searchModel?.customerCode}), '%'))
+  AND (coalesce(:#{#searchModel?.registerCode}, null) IS NULL OR
+       lower(registerCode) LIKE concat('%', lower(:#{#searchModel?.registerCode}), '%'))
+  AND (coalesce(:#{#searchModel?.customerName}, null) IS NULL OR
+       lower(customerName) LIKE concat('%', lower(:#{#searchModel?.customerName}), '%'))
+  AND (
+    coalesce(:#{#searchModel?.acceptFromDate}, null) IS NULL
+        OR receptionDate >= TO_TIMESTAMP(:#{#searchModel?.acceptFromDate}, 'YYYY-MM-DD')
+    )
+  AND (
+    coalesce(:#{#searchModel?.acceptToDate}, null) IS NULL
+        OR receptionDate < TO_TIMESTAMP(:#{#searchModel?.acceptToDate}, 'YYYY-MM-DD') + interval '1 day'
+    )
+  AND (coalesce(:#{#searchModel?.revenueType}, null) IS NULL OR lower(revenueType) = lower(:#{#searchModel?.revenueType}))
+  AND (coalesce(:#{#searchModel?.requestType}, null) IS NULL OR requestType = :#{#searchModel?.requestType})
+  AND (coalesce(:#{#siteId}, null) IS NULL OR siteId = :#{#siteId})
+ORDER BY receptionDate DESC
+    """, nativeQuery = true
+    )
+    fun getDataExportPaymentWaiting(
+        search: PaymentWaitingRequestDTO?,
+        statusCreated: RegisterServiceStatus = RegisterServiceStatus.CREATED,
+        statusPending: RegisterServiceStatus = RegisterServiceStatus.PENDING_PAYMENT,
+        registerPaymentStatusUnPaid: FeeStatus = FeeStatus.UNPAID,
+        customerComboPaymentStatusUnPaid: CustomerPaymentStatus = CustomerPaymentStatus.UNPAID,
+        customerComboPaymentStatusPaid: CustomerPaymentStatus = CustomerPaymentStatus.PAID,
+    ): List<PaymentWaitingResponse>
+
+    @Query(
+        value = """
+            SELECT t.customerCode,
+       t.registerCode,
+       t.customerName,
+       t.yearOfBirth,
+       to_char(t.transactionDate, 'DD/MM/YYYY') AS transactionDate,
+       t.transactionType,
+       t.amount,
+       t.profileCode,
+       t.employeeName,
+       t.source_table,
+       t.siteId
+FROM (
+         -- fee
+         SELECT hp.code             AS customerCode,
+                hr.code             AS registerCode,
+                hp.full_name        AS customerName,
+                hp.year_of_birth    AS yearOfBirth,
+                f.fee_date          AS transactionDate,
+                fee_type_map.name   AS transactionType,
+                f.fee_payment_total AS amount,
+                f.fee_number        AS profileCode,
+                se.full_name        AS employeeName,
+                'fee'               AS source_table,
+                f.site_id           AS siteId
+         FROM hms.fee f
+                  LEFT JOIN hms.register hr ON f.register_id = hr.id AND hr.is_active = TRUE AND hr.is_deleted = FALSE
+                  LEFT JOIN hms.patient hp ON f.pid = hp.id AND hp.is_deleted = FALSE
+                  LEFT JOIN system.sys_employee se ON f.fee_emp = se.id
+                  LEFT JOIN (VALUES ('T', 'Thu dịch vụ chỉ định'),
+                                    ('A', 'Tạm ứng'),
+                                    ('H', 'Hoàn trả'),
+                                    ('G', 'Thu gói'),
+                                    ('P', 'Thu thuốc')) AS fee_type_map(type, name)
+                            ON f.fee_type::text = fee_type_map.type
+         WHERE f.is_active = TRUE
+           AND f.is_deleted = FALSE
+
+         UNION ALL
+
+         -- fee_advance
+         SELECT hp.code,
+                hr.code,
+                hp.full_name,
+                hp.year_of_birth,
+                fa.fee_advance_time,
+                'Tạm ứng',
+                fa.fee_advance,
+                fa.advance_no,
+                se.full_name,
+                'fee_advance',
+                fa.site_id AS siteId
+         FROM hms.fee_advance fa
+                  LEFT JOIN hms.register hr ON fa.register_id = hr.id AND hr.is_active = TRUE AND hr.is_deleted = FALSE
+                  LEFT JOIN hms.patient hp ON fa.patient_id = hp.id AND hp.is_deleted = FALSE
+                  LEFT JOIN system.sys_employee se ON fa.employee_id = se.id
+         WHERE fa.is_active = TRUE
+           AND fa.is_deleted = FALSE
+
+         UNION ALL
+
+         -- fee_return
+         SELECT hp.code,
+                hr.code,
+                hp.full_name,
+                hp.year_of_birth,
+                fr.fee_return_time,
+                sc.name,
+                fr.fee_return,
+                fr.return_no,
+                se.full_name,
+                'fee_return',
+                fr.site_id
+         FROM hms.fee_return fr
+                  LEFT JOIN hms.register hr ON fr.register_id = hr.id AND hr.is_active = TRUE AND hr.is_deleted = FALSE
+                  LEFT JOIN hms.patient hp ON fr.patient_id = hp.id AND hp.is_deleted = FALSE
+                  LEFT JOIN system.sys_employee se ON fr.employee_id = se.id
+                  LEFT JOIN system.sys_category sc ON fr.type_return = sc.id
+         WHERE fr.is_active = TRUE
+           AND fr.is_deleted = FALSE
+
+         UNION ALL
+
+         -- fee_expense
+         SELECT CASE WHEN fe.type = cast(:#{#feeExpenseType.name} as hms.fee_type_expense) THEN hp.code ELSE NULL END,
+                NULL,
+                CASE WHEN fe.type = cast(:#{#feeExpenseType.name} as hms.fee_type_expense) THEN hp.full_name ELSE NULL END,
+                CASE
+                    WHEN fe.type = cast(:#{#feeExpenseType.name} as hms.fee_type_expense) THEN hp.year_of_birth
+                    ELSE NULL END,
+                fe.date,
+                fee_type_expense.name,
+                fe.total,
+                fe.code,
+                se.full_name,
+                'fee_expense',
+                fe.site_id
+         FROM hms.fee_expense fe
+                  LEFT JOIN hms.patient hp
+                            ON fe.type = cast(:#{#feeExpenseType.name} as hms.fee_type_expense) AND
+                               fe.received_id = hp.id AND
+                               hp.is_deleted = FALSE
+                  LEFT JOIN system.sys_employee se ON fe.employee = se.id
+                  LEFT JOIN (VALUES ('PATIENT', 'Chi cho bệnh nhân'),
+                                    ('INTERNAL', 'Chi nội bộ'),
+                                    ('OTHER', 'Chi khác')) AS fee_type_expense(type, name)
+                            ON fe.type::text = fee_type_expense.type
+         WHERE fe.is_active = TRUE
+           AND fe.is_deleted = FALSE
+
+         UNION ALL
+
+         -- fee_cash_other
+         SELECT CASE WHEN fc.type = cast(:#{#feeCashOtherType.name} as hms.fee_cash_other_type) THEN hp.code ELSE NULL END,
+                NULL,
+                CASE
+                    WHEN fc.type = cast(:#{#feeCashOtherType.name} as hms.fee_cash_other_type) THEN hp.full_name
+                    ELSE NULL END,
+                CASE
+                    WHEN fc.type = cast(:#{#feeCashOtherType.name} as hms.fee_cash_other_type) THEN hp.year_of_birth
+                    ELSE NULL END,
+                fc.date,
+                fee_cash_other_type.name,
+                fc.total,
+                fc.code,
+                se.full_name,
+                'fee_cash_other',
+                fc.site_id
+         FROM hms.fee_cash_other fc
+                  LEFT JOIN hms.patient hp ON fc.type = cast(:#{#feeCashOtherType.name} as hms.fee_cash_other_type) AND
+                                              fc.payer_id = hp.id AND hp.is_deleted = FALSE
+                  LEFT JOIN system.sys_employee se ON fc.employee = se.id
+                  LEFT JOIN (VALUES ('PATIENT', 'Thu từ bệnh nhân'),
+                                    ('INTERNAL', 'Thu từ nội bộ'),
+                                    ('OTHER', 'Thu khác')) AS fee_cash_other_type(type, name)
+                            ON fc.type::text = fee_cash_other_type.type
+         WHERE fc.is_active = TRUE
+           AND fc.is_deleted = FALSE) t
+WHERE 1 = 1
+            AND
+                (coalesce(:#{#searchModel.customerCode}, null) is null or lower(t.customerCode) like concat('%',lower(:#{#searchModel.customerCode}),'%'))
+            AND
+                (coalesce(:#{#searchModel.registerCode}, null) is null or lower(t.registerCode) like concat('%',lower(:#{#searchModel.registerCode}),'%'))
+            AND
+                (coalesce(:#{#searchModel.customerName}, null) is null or lower(t.customerName) like concat('%',lower(:#{#searchModel.customerName}),'%'))
+            AND (coalesce(:#{#siteId}, NULL) IS NULL OR siteId = :#{#siteId})
+            AND (
+            coalesce(:#{#searchModel.transactionFromDate}, null) IS NULL
+            OR transactionDate >= TO_TIMESTAMP(:#{#searchModel.transactionFromDate}, 'YYYY-MM-DD')  
+            )
+            AND (
+            coalesce(:#{#searchModel.transactionToDate}, null) IS NULL
+            OR transactionDate < TO_TIMESTAMP(:#{#searchModel.transactionToDate}, 'YYYY-MM-DD') + interval '1 day'
+            )
+        
+        """, nativeQuery = true
+    )
+    fun getDataExportTransactionHistory(
+        searchModel: TransactionHistorySearchModel?,
+        siteId: UUID?,
+        feeExpenseType: FeeTypeExpense?,
+        feeCashOtherType: FeeCashOtherType?,
+    ): List<FeeResponseSearchDataModel>
 }
