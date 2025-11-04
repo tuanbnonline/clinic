@@ -97,6 +97,13 @@ class GatewayConfig {
                     .filters { f -> f.stripPrefix(1) }
                     .uri("lb://report-service")
             }
+            .route(
+                "log-service"
+            ) { r: PredicateSpec ->
+                r.path("/log-service/**")
+                    .filters { f -> f.stripPrefix(1) }
+                    .uri("lb://log-service")
+            }
             .build()
     }
 }

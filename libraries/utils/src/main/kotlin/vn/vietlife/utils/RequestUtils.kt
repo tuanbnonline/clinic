@@ -5,6 +5,7 @@ import jakarta.servlet.http.HttpServletRequest
 import org.springframework.stereotype.Component
 import org.springframework.web.context.request.RequestContextHolder
 import org.springframework.web.context.request.ServletRequestAttributes
+import org.springframework.web.util.ContentCachingRequestWrapper
 import vn.vietlife.utils.string.toUuidOrNull
 import java.util.*
 
@@ -35,6 +36,7 @@ class RequestUtils(
             return "$proto://$host$portSuffix"
         }
 
+    fun getRequestURI() = request?.requestURI
     fun getHeader(name: String): String? = request?.getHeader(name)?.trim()?.takeIf { it.isNotEmpty() }
 
     fun getMetadata(): RequestMetadata? {
@@ -53,6 +55,22 @@ class RequestUtils(
             .associateWith { name -> listOf(req.getHeader(name)) }
     }
 
+    fun toJson(): String {
+        val requestPOJO = request?.let { req ->
+            val wrappedRequest = req as? ContentCachingRequestWrapper
+            val body = wrappedRequest?.contentAsString ?: ""
+            RequestPOJO().apply {
+                method = req.method
+                uri = req.requestURI
+                queryString = req.queryString
+                clientIp = req.remoteAddr
+                headers = getHeaders()
+                this@apply.body = body
+            }
+        }
+        return jacksonObjectMapper.writeValueAsString(requestPOJO)
+    }
+
     fun getUserId(): UUID? = getHeader("X-User-Id")?.toUuidOrNull()
     fun getUsername(): String? = getHeader("X-Username")
     fun getSiteId(): UUID? = getHeader("X-Site-Id")?.toUuidOrNull()
@@ -61,6 +79,7 @@ class RequestUtils(
     fun getStorageId(): UUID? = getMetadata()?.storageId
     fun getEmployeeId(): UUID? = getMetadata()?.employeeId
     fun getMenuId(): UUID? = getMetadata()?.menuId
+    fun getTraceId(): UUID? = getHeader("X-Trace-Id")?.toUuidOrNull()
 }
 
 data class RequestMetadata(
@@ -70,3 +89,12 @@ data class RequestMetadata(
     val menuId: UUID?,
     val siteCode: String?
 )
+
+class RequestPOJO {
+    var method: String? = null
+    var uri: String? = null
+    var queryString: String? = null
+    var clientIp: String? = null
+    var headers: Map<String, Collection<String>>? = null
+    var body: String? = null
+}

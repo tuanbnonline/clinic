@@ -10,6 +10,7 @@ import org.springframework.util.AntPathMatcher
 import org.springframework.web.server.ServerWebExchange
 import reactor.core.publisher.Mono
 import vn.vietlife.gateway.service.JwtService
+import java.util.UUID
 
 
 @Component
@@ -58,6 +59,7 @@ class JwtAuthenticationFilter(
                 .header("X-Site-Id", siteId)
                 .header("X-Username", username)
                 .header("X-Menu-Id", menuId)
+                .header("X-Trace-Id", UUID.randomUUID().toString())
                 .build()
 
             val mutatedExchange = exchange.mutate()
