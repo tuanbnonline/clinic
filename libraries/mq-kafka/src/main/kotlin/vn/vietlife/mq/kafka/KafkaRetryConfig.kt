@@ -7,6 +7,7 @@ import org.springframework.context.annotation.Configuration
 import org.springframework.kafka.core.KafkaTemplate
 import org.springframework.kafka.retrytopic.RetryTopicConfiguration
 import org.springframework.kafka.retrytopic.RetryTopicConfigurationBuilder
+import vn.vietlife.autoconfigure.condition.ConditionalExistsProperty
 
 /**
  * Cấu hình Retry + DLT cho Kafka Listener
@@ -17,7 +18,7 @@ import org.springframework.kafka.retrytopic.RetryTopicConfigurationBuilder
  * - DLT giúp lưu giữ hoặc xử lý riêng các message bị lỗi vĩnh viễn.
  */
 @Configuration
-@ConditionalOnKafkaRetryConfigured(prefix = "spring.kafka.retry")
+@ConditionalExistsProperty(prefix = "spring.kafka", name = "retry")
 class RetryKafkaConfig(
     private val retryProps: KafkaRetryProperties   // inject class @ConfigurationProperties đã được bind từ YAML
 ) {

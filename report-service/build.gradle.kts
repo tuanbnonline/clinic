@@ -30,7 +30,9 @@ repositories {
     maven { url = uri("https://jaspersoft.jfrog.io/artifactory/third-party-ce-artifacts/") }
     maven { url = uri("https://jaspersoft.jfrog.io/artifactory/third-party-ce-releases/") }
 }
-
+configurations.all {
+    exclude(group = "org.springframework.boot", module = "spring-boot-starter-logging")
+}
 dependencies {
     implementation(project(":libraries:utils"))
     implementation(project(":libraries:core"))

@@ -21,7 +21,9 @@ java {
 repositories {
     mavenCentral()
 }
-
+configurations.all {
+    exclude(group = "org.springframework.boot", module = "spring-boot-starter-logging")
+}
 dependencies {
     implementation(project(":libraries:minio"))
     implementation(project(":libraries:core"))

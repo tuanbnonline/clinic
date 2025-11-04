@@ -13,7 +13,9 @@ version = "0.0.1-SNAPSHOT"
 repositories {
     mavenCentral()
 }
-
+configurations.all {
+    exclude(group = "org.springframework.boot", module = "spring-boot-starter-logging")
+}
 dependencies {
     implementation(project(":libraries:utils"))
     implementation(project(":libraries:core"))
