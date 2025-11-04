@@ -2,36 +2,31 @@ package vn.vietlife.reportservice.pharma.dto.projection
 
 import java.math.BigDecimal
 import java.time.LocalDate
+import java.util.*
 
-interface StockPresFeeProjection : StockDocumentBaseProjection {
-    override val stockDocumentCode: String?
-    val storageOutName: String?
-    val date: LocalDate?
-    val note: String?
+interface StockPresFeeProjection {
+    val feeNumber: String?
+    val feeId: UUID?
+    val patientCode: String?
+    val registerCode: String?
+    val patientName: String?
 
-    val unitPurchaseName: String?
-    val contractNumber: String?
-    val unitPhoneNumber: String?
-    val unitAddress: String?
-    val approverName: String?
-    val createdByName: String?
-    val reason: String?
+    val patientGender: String?
+    val patientAddress: String?
+    val patientAge: Int?
 
-    val totalItem: Int?
-    val totalDistinctItem: Int?
-    val totalCostValue: BigDecimal?
-    val totalPaymentValue: BigDecimal?
+    val paymentTotal: BigDecimal?
+    val paymentVAT: BigDecimal?
+    val discount: BigDecimal?
+    val payment: BigDecimal?
+    val paymentDate: LocalDate?
+    val paymentEmp: String?
+
 }
 
-interface StockPresFeeItemProjection : StockDocumentDetailBaseProjection {
-    val dosageFormName: String?
-    val unitUsageName: String?
-    val packagingName: String?
-    val registerNumber: String?
-    val manufacturerName: String?
-    val countryName: String?
-    val priceCost: BigDecimal?
-    val priceSell: BigDecimal?
-    override val totalCostValue: BigDecimal?
-    override val totalPayment: BigDecimal?
+interface StockPresFeeItemProjection {
+    val pharmaName: String?
+    val quantity: Double?
+    val priceBase: BigDecimal?
+    val totalRevenue: BigDecimal?
 }

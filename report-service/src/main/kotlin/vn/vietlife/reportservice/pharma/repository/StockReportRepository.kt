@@ -408,31 +408,85 @@ interface StockReportRepository : JpaRepository<PrintReportEntity, UUID> {
     @Query(
         """
         select 
+            fp.fee_number as feeNumber,
+            fp.id as feeId,
+            p.code as patientCode,
+            r.code as registerCode,
+            p.full_name as patientName,
+            gender.name as patientGender,
+            p.full_address as patientAddress,
+            EXTRACT(YEAR FROM AGE(CURRENT_DATE, p.date_of_birth)) as  patientAge,
+            coalesce(fp.fee_payment_total,0) as paymentTotal,
+            coalesce(fp.fee_payment_vat,0) as paymentVAT,
+            coalesce(fp.fee_discount,0) as discount,
+            coalesce(fp.fee_payment,0) as payment,
+            fp.fee_payment_date as paymentDate,
+            e.full_name as paymentEmp
         from hms.fee_pharma fp 
-        where fp.  = :psdId
+            left join hms.register r on fp.register_id = r.id and r.is_deleted = false
+            left join hms.patient p on r.patient_id = p.id and p.is_deleted = false
+            left join system.sys_employee e on e.id = fp.fee_payment_emp and e.is_deleted = false
+            left join system.sys_category gender on gender.id = p.gender and gender.is_deleted = false
+            left join hms.fee_pharma_stock_doc fpsd on fp.id = fpsd.fee_id 
+        where fpsd.stock_doc_id in (:stockDocIds)
     """, nativeQuery = true
     )
-    fun getStockPresFeeGeneral(psdId: UUID): StockPresFeeProjection
+    fun getStockPresFeeGeneral(stockDocIds: List<UUID>): StockPresFeeProjection
 
     @Query(
         """
-        select * from hms.pharma_stock_document
+        select p.name as pharmaName,
+               fpd.quantity as quantity,
+               fpd.fee_price_base as priceBase,
+               fpd.fee_total_revenue as totalRevenue
+        from hms.fee_pharma_detail fpd
+            left join system.sys_pharma p on fpd.pharma_id = p.id and p.is_deleted = false
+        where fpd.fee_id = :feeId
     """, nativeQuery = true
     )
-    fun getStockPresFeeDetails(stockDocumentId: UUID): List<StockPresFeeItemProjection>
+    fun getStockPresFeeDetails(feeId: UUID): List<StockPresFeeItemProjection>
 
     @Query(
         """
-        select * from hms.pharma_stock_document
-        
+        select 
+              psd.code as  stockDocumentCode,
+              psd.num as stockDocumentNum,
+              ss.name as  storageOutName,
+              psd.date as  date,
+              r.code as  registerCode,
+              p.full_name as  patientName,
+             EXTRACT(YEAR FROM AGE(CURRENT_DATE, p.date_of_birth)) as  patientAge,
+              p.full_address as  patientAddress,
+              (
+                select coalesce(sum(t.total_payment),0)
+                from hms.pharma_stock_document_detail t
+                where t.psd_id = :psdId
+                and t.is_deleted = false
+              ) as  totalFinalPayment
+              
+        from hms.pharma_stock_document psd
+            left join hms.patient p on psd.patient_id = p.id and p.is_deleted = false
+            left join system.sys_storage ss on psd.storage_out_id = ss.id and ss.is_deleted = false
+            left join hms.register r on psd.register_id = r.id and r.is_deleted = false
+        where psd.id = :psdId
     """, nativeQuery = true
     )
-    fun getStockPresGeneral(stockDocumentId: UUID): StockPresProjection
+    fun getStockPresGeneral(psdId: UUID): StockPresProjection
 
     @Query(
         """
-        select * from hms.pharma_stock_document
-        
+        select sp.name as pharmaName,
+               sp.strength as strength,
+               unit.name as unit,
+               psdd.price_sell as priceSell,
+               psdd.quantity as quantity,
+               psdd.vat_value as vatValue,
+               psdd.total_payment as totalPayment
+        from hms.pharma_stock_document_detail psdd
+            left join system.sys_pharma sp on psdd.pharma_id = sp.id and sp.is_deleted = false
+            left join system.sys_category unit on psdd.unit_id = unit.id and unit.is_deleted = false
+        where psdd.psd_id = :stockDocumentId
+        and psdd.is_deleted = false
     """, nativeQuery = true
     )
     fun getStockPresDetails(stockDocumentId: UUID): List<StockPresItemProjection>

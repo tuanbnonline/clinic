@@ -1,9 +1,6 @@
 package vn.vietlife.reportservice.pharma.controller
 
-import org.springframework.web.bind.annotation.PathVariable
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.bind.annotation.*
 import vn.vietlife.reportservice.form.payload.toPdfResponse
 import vn.vietlife.reportservice.form.payload.toXlsResponse
 import vn.vietlife.reportservice.pharma.service.StockReportService
@@ -48,9 +45,13 @@ class StockReportController(
 
     @PostMapping("/stock-pres-fee/{stockDocumentId}")
     fun getStockPresFee(@PathVariable stockDocumentId: UUID) =
-        stockReportService.exportStockPresFeeExcel(stockDocumentId).toPdfResponse("HoaDonThuTienThuoc")
+        stockReportService.exportStockPresFee(stockDocumentId).toPdfResponse("HoaDonThuTienThuoc")
 
     @PostMapping("/stock-pres/{stockDocumentId}")
     fun getStockPres(@PathVariable stockDocumentId: UUID) =
-        stockReportService.exportStockPresExcel(stockDocumentId).toPdfResponse("HoaDonThuTienThuoc")
+        stockReportService.exportStockPres(stockDocumentId).toPdfResponse("PhieuXuatThuoc")
+
+    @PostMapping("/stock-pres-merge")
+    fun getStockPresMerge(@RequestBody stockDocumentIds: List<UUID>) =
+        stockReportService.exportStockPresMerge(stockDocumentIds).toPdfResponse("PhieuXuatThuocGop")
 }

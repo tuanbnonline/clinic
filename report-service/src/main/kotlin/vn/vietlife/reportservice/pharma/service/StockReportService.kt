@@ -11,6 +11,7 @@ import vn.vietlife.reportservice.form.service.CategoryReportService
 import vn.vietlife.reportservice.pharma.dto.dataobject.*
 import vn.vietlife.reportservice.pharma.repository.StockReportRepository
 import vn.vietlife.reportservice.utils.ExportExcel
+import vn.vietlife.reportservice.utils.NumberToVietnamese
 import vn.vietlife.utils.mapper.toMapParams
 import java.util.*
 
@@ -67,9 +68,10 @@ class StockReportService(
     }
 
     private fun getStockPresFee(stockDocumentId: UUID): StockPresFeeJasperObject {
+        val general = stockReportRepository.getStockPresFeeGeneral(listOf(stockDocumentId))
         return StockPresFeeJasperObject(
-            general = stockReportRepository.getStockPresFeeGeneral(stockDocumentId),
-            details = stockReportRepository.getStockPresFeeDetails(stockDocumentId)
+            general = general,
+            details = stockReportRepository.getStockPresFeeDetails(general.feeId!!)
         )
     }
 
@@ -175,25 +177,48 @@ class StockReportService(
         return ExportExcel.exportToExcel(jrxmlPath, params, dataSource)
     }
 
-    fun exportStockPresFeeExcel(stockDocumentId: UUID): ByteArray {
+    fun exportStockPresFee(stockDocumentId: UUID): ByteArray {
         val rs = getStockPresFee(stockDocumentId)
-        val jrxmlPath = "/jasper-templates/stock-document/stock-pres-fee.jrxml"
+        val jrxmlPath = javaClass.getResourceAsStream("/jasper-templates/stock-document/stock-pres-fee.jrxml")
+
         val jasperReport = JasperCompileManager.compileReport(jrxmlPath)
-        val params = (rs.general?.toMapParams() ?: mutableMapOf()) + categoryReportService.site()
+        val params = mutableMapOf<String, Any?>().run {
+            this["PAYMENT_STRING"] =
+                NumberToVietnamese.readNumber(rs.general?.payment?.toLong() ?: 0)
+            this + (rs.general?.toMapParams() ?: mutableMapOf()) + categoryReportService.site()
+        }
         val dataSource = JRBeanCollectionDataSource(rs.details)
         val jasperPrint = JasperFillManager.fillReport(jasperReport, params, dataSource)
         return JasperExportManager.exportReportToPdf(jasperPrint)
     }
 
-    fun exportStockPresExcel(stockDocumentId: UUID): ByteArray {
+    fun exportStockPres(stockDocumentId: UUID): ByteArray {
         val rs = getStockPres(stockDocumentId)
-        val jrxmlPath = "/jasper-templates/stock-document/stock-transfer-excel.jrxml"
-        val params = mutableMapOf<String, Any?>().run {
+        val jrxmlPath = javaClass.getResourceAsStream("/jasper-templates/stock-document/stock-pres.jrxml")
+        val jasperReport = JasperCompileManager.compileReport(jrxmlPath)
 
+        val params = mutableMapOf<String, Any?>().run {
+            this["TOTAL_FINAL_PAYMENT_STRING"] =
+                NumberToVietnamese.readNumber(rs.general?.totalFinalPayment?.toLong() ?: 0)
             this + (rs.general?.toMapParams() ?: mutableMapOf()) + categoryReportService.site()
         }
         val dataSource = JRBeanCollectionDataSource(rs.details)
+        val jasperPrint = JasperFillManager.fillReport(jasperReport, params, dataSource)
+        return JasperExportManager.exportReportToPdf(jasperPrint)
+    }
 
-        return ExportExcel.exportToExcel(jrxmlPath, params, dataSource)
+    fun exportStockPresMerge(stockDocumentIds: List<UUID>): ByteArray {
+        val rs = getStockPres(stockDocumentIds.first())
+        val jrxmlPath = "/jasper-templates/stock-document/stock-pres.jrxml"
+        val jasperReport = JasperCompileManager.compileReport(jrxmlPath)
+
+        val params = mutableMapOf<String, Any?>().run {
+            this["TOTAL_FINAL_PAYMENT_STRING"] =
+                NumberToVietnamese.readNumber(rs.general?.totalFinalPayment?.toLong() ?: 0)
+            this + (rs.general?.toMapParams() ?: mutableMapOf()) + categoryReportService.site()
+        }
+        val dataSource = JRBeanCollectionDataSource(rs.details)
+        val jasperPrint = JasperFillManager.fillReport(jasperReport, params, dataSource)
+        return JasperExportManager.exportReportToPdf(jasperPrint)
     }
 }

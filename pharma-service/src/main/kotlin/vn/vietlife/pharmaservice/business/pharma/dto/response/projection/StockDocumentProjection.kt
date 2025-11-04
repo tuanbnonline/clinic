@@ -77,4 +77,5 @@ interface StockDocumentProjection {
     fun getTotalCostValue(): BigDecimal?
     fun getTotalPayment(): BigDecimal?
     fun getPatientCode(): String?
+    fun getAlreadyPaid(): Boolean?
 }

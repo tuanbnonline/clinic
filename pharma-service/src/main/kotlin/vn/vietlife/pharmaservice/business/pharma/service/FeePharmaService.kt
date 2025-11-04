@@ -15,7 +15,9 @@ class FeePharmaService(
     private val jpaUtils: JpaUtils,
 ) {
     fun saveFeePharma(feePharma: FeePharma): FeePharma {
-        return feePharmaRepository.save(feePharma)
+        return feePharmaRepository.save(feePharma.apply {
+            this.feeNumber = generateCode()
+        })
     }
 
     fun generateCode(fixCode: String = "PP"): String {

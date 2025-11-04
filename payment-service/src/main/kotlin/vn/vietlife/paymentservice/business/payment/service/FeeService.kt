@@ -13,8 +13,10 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
+import vn.vietlife.core.constant.payment.FeeCashOtherType
 import vn.vietlife.core.constant.payment.FeeStatus
 import vn.vietlife.core.constant.payment.FeeType
+import vn.vietlife.core.constant.payment.FeeTypeExpense
 import vn.vietlife.paymentservice.business.payment.constant.MEMBERCARD
 import vn.vietlife.paymentservice.business.payment.constant.VOUCHER
 import vn.vietlife.paymentservice.business.payment.dto.request.RegisterCompletePaymentSearchModel
@@ -271,7 +273,9 @@ class FeeService(
         pageable: Pageable
     ): Page<FeeResponseSearchDataModel> {
         val siteId = requestUtils.getSiteId()
-        return feeRepository.searchTransactionHistory(search, siteId, pageable)
+        val feeExpenseType = FeeTypeExpense.PATIENT
+        val feeCashOtherType = FeeCashOtherType.PATIENT
+        return feeRepository.searchTransactionHistory(search, siteId,feeExpenseType, feeCashOtherType, pageable)
     }
 
     @Transactional
@@ -298,7 +302,8 @@ class FeeService(
         search: RegisterCompletePaymentSearchModel?,
         pageable: Pageable
     ): Page<RegisterCompletePaymentSearchDataModel> {
-        return feeRepository.searchFeeComplete(search, pageable)
+        val feeType : FeeType = FeeType.T
+        return feeRepository.searchFeeComplete(search, feeType, pageable)
     }
 
     @Transactional

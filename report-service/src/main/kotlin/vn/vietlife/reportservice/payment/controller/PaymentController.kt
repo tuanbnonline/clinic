@@ -4,7 +4,9 @@ import org.springframework.http.HttpHeaders
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
+import vn.vietlife.reportservice.payment.dto.PaymentWaitingRequestDTO
 import vn.vietlife.reportservice.payment.dto.PrintFee
+import vn.vietlife.reportservice.payment.dto.TransactionHistorySearchModel
 import vn.vietlife.reportservice.payment.service.PaymentService
 import java.time.LocalDate
 import java.util.*
@@ -184,6 +186,30 @@ class PaymentController(
 
         return ResponseEntity.ok()
             .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=bcdoanhthudvchitiet.xlsx")
+            .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+            .body(excelBytes)
+    }
+
+    @GetMapping("export-payment-waiting")
+    fun exportPaymentWaiting(
+        search: PaymentWaitingRequestDTO?
+    ): ResponseEntity<ByteArray> {
+        val excelBytes = paymentService.exportPaymentWaiting(search)
+
+        return ResponseEntity.ok()
+            .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=dschothanhtoan.xlsx")
+            .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+            .body(excelBytes)
+
+    }
+    @GetMapping("export-transaction-history")
+    fun exportTransactionHistory(
+        search: TransactionHistorySearchModel?
+    ): ResponseEntity<ByteArray> {
+        val excelBytes = paymentService.exportTransactionHistory(search)
+
+        return ResponseEntity.ok()
+            .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=dslichsugiaodich.xlsx")
             .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
             .body(excelBytes)
     }

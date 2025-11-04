@@ -48,4 +48,10 @@ class FormController(
         examinationReportService.examPrescriptionManual(examId)
             .toPdfResponse("Đơn thuốc kê ngoài")
 
+    @PostMapping("prescription/{examCode}")
+    fun exportPrescription(@PathVariable examCode: String) =
+        examinationReportService.examPrescriptionForExamination(examCode)
+            .toPdfResponse("Đơn thuốc $examCode") //634
+
+
 }

@@ -44,8 +44,9 @@ class ExaminationReportService(
 
         val prescriptionParams = examinationReportRepository
             .findRegisterInfo(registerCode)
-            .toMapParams()
-            .toMutableMap()
+            ?.toMapParams()
+            ?.toMutableMap()
+            ?: mutableMapOf()
 
         val detail = examinationReportRepository
             .findRegisterPrescriptionDetail(registerCode)
@@ -189,6 +190,28 @@ class ExaminationReportService(
 
         // Xuất ra PDF dạng ByteArray (không ghi file)
         return JasperExportManager.exportReportToPdf(mergedPrint)
+    }
+
+    //Đơn thuốc
+    fun examPrescriptionForExamination(examCode: String): ByteArray {
+        val jasperTemplate = this::class.java.getResourceAsStream("/jasper-templates/exam-prescription.jrxml")
+        val jasperReport = JasperCompileManager.compileReport(jasperTemplate)
+
+        val siteParams = categoryReportService.site()
+
+        val prescriptionParams: MutableMap<String, Any?> =
+            examinationReportRepository.findPrescriptionInfo(examCode)
+                ?.toMapParams()
+                ?.toMutableMap()
+                ?: mutableMapOf()
+
+        val detail = examinationReportRepository
+            .findPrescriptionDetail(examCode)
+            .map { it.toMapParams(false) }
+        val dataSource = JRBeanCollectionDataSource(detail)
+
+        val jasperPrint = JasperFillManager.fillReport(jasperReport, (siteParams + prescriptionParams), dataSource)
+        return JasperExportManager.exportReportToPdf(jasperPrint)
     }
 
 }

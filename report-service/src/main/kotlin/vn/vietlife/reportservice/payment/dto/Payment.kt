@@ -286,4 +286,57 @@ interface FeeDetailRes {
     var feeTotalRevenue: BigDecimal?
 }
 
+data class PaymentWaitingRequestDTO(
+    var customerCode: String?,
+    var registerCode: String?,
+    var customerName: String?,
+    var acceptFromDate: LocalDate? = null,
+    var acceptToDate: LocalDate? = null,
+    var revenueType: String?,
+    var requestType: UUID?,
+)
 
+interface PaymentWaitingResponse {
+    val patientId: UUID?
+    val customerCode: String?
+    val registerCode: String?
+    val customerName: String?
+    val yearOfBirth: String?
+    val requestType: String?
+    val amountWaiting: BigDecimal?
+    val receptionDate: String?
+    val revenueType: String?
+    val registerId: UUID?
+    val serviceComboCustomerId: UUID?
+    val siteId: UUID?
+}
+
+data class TransactionHistorySearchModel(
+    val cashierShift: String? = null,
+    val customerCode: String? = null,
+    val registerCode: String? = null,
+    val customerName: String? = null,
+    val keywords: String? = null,
+    val acceptFromDate: LocalDate? = null,
+    val acceptToDate: LocalDate? = null,
+    val registerTypeId: UUID? = null,
+    val paymentMethodId: UUID? = null,
+    val typeTransaction: String? = null,
+    val voteNumber: String? = null,
+    val employee: String? = null,
+    val transactionFromDate: LocalDate? = null,
+    val transactionToDate: LocalDate? = null,
+)
+
+interface FeeResponseSearchDataModel {
+    val customerCode: String?
+    val registerCode: String?
+    val customerName: String?
+    val yearOfBirth: String?
+    val patientId: UUID?
+    val transactionDate: String?
+    val transactionType: String?
+    val amount: BigDecimal?
+    val profileCode: String?
+    val employeeName: String?
+}
