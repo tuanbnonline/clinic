@@ -6,32 +6,22 @@ import java.time.LocalDate
 interface StockPresProjection : StockDocumentBaseProjection {
     override val stockDocumentCode: String?
     val storageOutName: String?
+    val stockDocumentNum: String?
     val date: LocalDate?
-    val note: String?
 
-    val unitPurchaseName: String?
-    val contractNumber: String?
-    val unitPhoneNumber: String?
-    val unitAddress: String?
-    val approverName: String?
-    val createdByName: String?
-    val reason: String?
-
-    val totalItem: Int?
-    val totalDistinctItem: Int?
-    val totalCostValue: BigDecimal?
-    val totalPaymentValue: BigDecimal?
+    val registerCode: String?
+    val patientName: String?
+    val patientAge: Int?
+    val patientAddress: String?
+    val totalFinalPayment: BigDecimal?
 }
 
 interface StockPresItemProjection : StockDocumentDetailBaseProjection {
-    val dosageFormName: String?
-    val unitUsageName: String?
-    val packagingName: String?
-    val registerNumber: String?
-    val manufacturerName: String?
-    val countryName: String?
-    val priceCost: BigDecimal?
+    override val pharmaName: String?
+    val strength: String?
+    val unit: String?
     val priceSell: BigDecimal?
-    override val totalCostValue: BigDecimal?
+    override val quantity: Double?
+    override val vatValue: BigDecimal?
     override val totalPayment: BigDecimal?
 }

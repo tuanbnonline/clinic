@@ -343,7 +343,12 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
 
     @Query(
         """
-        select psd.*, p.code as patientCode
+        select psd.*, p.code as patientCode,
+        exists(
+            select 1 from hms.fee_pharma_stock_doc fpsd
+            where fpsd.stock_doc_id = :id
+        ) as alreadyPaid
+        
         from hms.pharma_stock_document psd
             left join hms.patient p on psd.patient_id = p.id
         where psd.id = :id
