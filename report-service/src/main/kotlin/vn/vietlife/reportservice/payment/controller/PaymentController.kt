@@ -6,6 +6,7 @@ import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.reportservice.payment.dto.PaymentWaitingRequestDTO
 import vn.vietlife.reportservice.payment.dto.PrintFee
+import vn.vietlife.reportservice.payment.dto.ServiceInsuranceSearchModel
 import vn.vietlife.reportservice.payment.dto.TransactionHistorySearchModel
 import vn.vietlife.reportservice.payment.service.PaymentService
 import java.time.LocalDate
@@ -202,6 +203,7 @@ class PaymentController(
             .body(excelBytes)
 
     }
+
     @GetMapping("export-transaction-history")
     fun exportTransactionHistory(
         search: TransactionHistorySearchModel?
@@ -210,6 +212,18 @@ class PaymentController(
 
         return ResponseEntity.ok()
             .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=dslichsugiaodich.xlsx")
+            .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+            .body(excelBytes)
+    }
+
+    @GetMapping("export-service-insurance")
+    fun exportServiceInsurance(
+        search: ServiceInsuranceSearchModel?
+    ): ResponseEntity<ByteArray> {
+        val excelBytes = paymentService.exportServiceInsurance(search)
+
+        return ResponseEntity.ok()
+            .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=dsbaolanh.xlsx")
             .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
             .body(excelBytes)
     }
