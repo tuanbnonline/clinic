@@ -2,6 +2,7 @@ package vn.vietlife.paymentservice.business.payment.dto.response
 
 import com.fasterxml.jackson.annotation.JsonProperty
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
+import vn.vietlife.core.constant.payment.FeeStatus
 import java.math.BigDecimal
 import java.util.*
 
@@ -17,7 +18,7 @@ interface RegisterServiceResponse {
     val discount: BigDecimal?
     val costAfter: BigDecimal?
     val status: RegisterServiceStatus?
-    val feeStatus: Long?
+    val feeStatus: FeeStatus?
     val registerId: UUID?
     val patientId: UUID?
     val registerCode: String?

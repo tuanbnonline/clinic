@@ -7,6 +7,7 @@ import vn.vietlife.paymentservice.business.payment.dto.request.PaymentWaitingReq
 import vn.vietlife.paymentservice.business.payment.dto.request.ServiceInsuranceSearchModel
 import vn.vietlife.paymentservice.business.payment.service.ServiceInsuranceService
 import vn.vietlife.utils.payload.BaseResponse
+import java.util.*
 
 
 @RestController
@@ -23,4 +24,9 @@ class ServiceInsuranceController(
     fun search(
         search: ServiceInsuranceSearchModel?, pageable: Pageable
     ) = BaseResponse(serviceInsuranceService.search(search, pageable))
+
+    @GetMapping("details-by-insurance-and-register")
+    fun getLstDetailsByInsuranceIdAndRegisterId(
+        @RequestParam insuranceId: UUID, @RequestParam registerId: UUID
+    ) = BaseResponse(serviceInsuranceService.getLstDetailsByInsuranceIdAndRegisterId(insuranceId, registerId))
 }

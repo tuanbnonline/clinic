@@ -57,6 +57,7 @@ class FeeService(
     private val voucherHistoryService: VoucherHistoryService,
     private val membershipHistoryService: MembershipHistoryService,
     private val jpaUtils: JpaUtils,
+    private val serviceInsuranceService: ServiceInsuranceService,
 ) {
 
     val logger = LoggerFactory.getLogger(this::class.java)
@@ -145,7 +146,6 @@ class FeeService(
                     patientPay = request.feeModel?.patientPaymentAmount
                     patientLeftover = request.feeModel?.patientLeftover
                     paymentContent = "Thu phí chi phí khám chữa bệnh"
-
                 }
 
                 feeRepository.save(hmsFee)
@@ -255,6 +255,13 @@ class FeeService(
                 // insert fee_method
                 val paymentMethodId = request.feeModel?.paymentMethodId
                 saveFeeMethod(hmsFee, paymentMethodId)
+
+                //update service_ínsurance
+                if (request.feeModel?.serviceInsuranceId != null) serviceInsuranceService.updateAddFeeId(
+                    request.feeModel.serviceInsuranceId,
+                    hmsFee.id
+                )
+
             }
 
             return hmsFee;
@@ -275,7 +282,7 @@ class FeeService(
         val siteId = requestUtils.getSiteId()
         val feeExpenseType = FeeTypeExpense.PATIENT
         val feeCashOtherType = FeeCashOtherType.PATIENT
-        return feeRepository.searchTransactionHistory(search, siteId,feeExpenseType, feeCashOtherType, pageable)
+        return feeRepository.searchTransactionHistory(search, siteId, feeExpenseType, feeCashOtherType, pageable)
     }
 
     @Transactional
@@ -302,7 +309,7 @@ class FeeService(
         search: RegisterCompletePaymentSearchModel?,
         pageable: Pageable
     ): Page<RegisterCompletePaymentSearchDataModel> {
-        val feeType : FeeType = FeeType.T
+        val feeType: FeeType = FeeType.T
         return feeRepository.searchFeeComplete(search, feeType, pageable)
     }
 
