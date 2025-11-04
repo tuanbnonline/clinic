@@ -232,7 +232,7 @@ WHERE e.exam_number = :examNumber
             WHERE ro.register_order_number = :registerOrderNumber
     """, nativeQuery = true
     )
-    fun findRegisterOrderInfo(registerOrderNumber: String): RegisterOrderProjection
+    fun findRegisterOrderInfo(registerOrderNumber: String): RegisterOrderProjection?
 
     @Query(
         """
@@ -276,7 +276,7 @@ WHERE e.exam_number = :examNumber
             WHERE e.id = :examId
     """, nativeQuery = true
     )
-    fun findRegisterPrescriptionManual(examId: UUID): ExamPrescriptionProjection
+    fun findRegisterPrescriptionManual(examId: UUID): ExamPrescriptionProjection?
 
     @Query(
         """

@@ -114,8 +114,9 @@ class ExaminationReportService(
 
         val registerOrderParams = examinationReportRepository
             .findRegisterOrderInfo(registerOrderNumber)
-            .toMapParams()
-            .toMutableMap()
+            ?.toMapParams()
+            ?.toMutableMap()
+            ?: mutableMapOf()
 
         val services = examinationReportRepository
             .findRegisterOrderServices(registerOrderNumber)
@@ -135,8 +136,9 @@ class ExaminationReportService(
 
         val prescriptionParams = examinationReportRepository
             .findRegisterPrescriptionManual(examId)
-            .toMapParams()
-            .toMutableMap()
+            ?.toMapParams()
+            ?.toMutableMap()
+            ?: mutableMapOf()
 
         val detail = examinationReportRepository
             .findExamPrescriptionManualDetail(examId)
@@ -159,8 +161,9 @@ class ExaminationReportService(
             // Lấy thông tin phiếu đăng ký khám
             val registerOrderParams = examinationReportRepository
                 .findRegisterOrderInfo(registerOrderNumber)
-                .toMapParams()
-                .toMutableMap()
+                ?.toMapParams()
+                ?.toMutableMap()
+                ?: mutableMapOf()
 
             // Lấy danh sách dịch vụ
             val services = examinationReportRepository
