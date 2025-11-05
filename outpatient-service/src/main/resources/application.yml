@@ -12,7 +12,8 @@ spring:
   sql:
     init:
       mode: always
-
+  config:
+    import: classpath:redis.properties,classpath:logging.properties
 springdoc:
   api-docs:
     enabled: true

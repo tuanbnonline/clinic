@@ -199,13 +199,13 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
                    fd.fee_paid         AS paymentAmount,
                    CASE
                        WHEN fd.register_order_number IS NOT NULL AND fd.register_order_number <> '' THEN
-                           (SELECT rs.fee_status
+                           CAST((SELECT rs.fee_status
                             FROM hms.register_service rs
                             WHERE rs.register_id = r.id
-                            limit 1)
-                       WHEN fd.is_combo = TRUE THEN (SELECT scc.payment_status
+                            limit 1) AS text)
+                       WHEN fd.is_combo = TRUE THEN CAST((SELECT scc.payment_status
                                                      FROM hms.service_combo_customer scc
-                                                     WHERE scc.id = fd.fee_item_id)
+                                                     WHERE scc.id = fd.fee_item_id) AS text)
                        END             AS paymentStatus,
                    f.fee_number        AS feeNumber,
                    fd.created_at       AS paymentTime,

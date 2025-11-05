@@ -72,8 +72,7 @@ class StockPresService(
     jpaUtils: JpaUtils,
     private val feePharmaStockDocRepository: FeePharmaStockDocRepository,
     private val storageStockBookingDetailRepository: StorageStockBookingDetailRepository,
-
-    ) : StockDocumentService(
+) : StockDocumentService(
     i18n = i18n,
     modelMapper = modelMapper,
     stockDocumentRepository = stockDocumentRepository,
@@ -81,8 +80,7 @@ class StockPresService(
     jpaUtils = jpaUtils,
     requestUtils = requestUtils,
     stockDocumentDetailService = stockDocumentDetailService,
-
-    ) {
+) {
     private final val stockDocPurposeCode = StockDocPurpose.XBLNT
 
 

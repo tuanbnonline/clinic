@@ -23,7 +23,7 @@ class FeePharmaDetail(
     var feeId: UUID? = null,
     var deptOrderId: UUID? = null,
     var empOrderId: UUID? = null,
-    var pharmarId: UUID? = null,
+    var pharmaId: UUID? = null,
     var feeItemPriceType: UUID? = null,
     var feeCurrencyId: UUID? = null,
     var feeCurrencyExcRate: Double? = null,
@@ -51,7 +51,7 @@ class FeePharmaDetail(
     companion object {
         fun fromStockDocumentDetailProjection(detail: StockDocumentDetailProjection): FeePharmaDetail {
             return FeePharmaDetail(
-                pharmarId = detail.getPharmaId(),
+                pharmaId = detail.getPharmaId(),
                 feeItemPriceType = detail.getPriceTypeId(),
                 storageStatus = StorageExportStatus.WAITING_EXPORT,
                 status = FeeStatus.PAID,

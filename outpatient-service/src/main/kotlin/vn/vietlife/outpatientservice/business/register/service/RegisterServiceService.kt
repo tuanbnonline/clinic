@@ -49,6 +49,7 @@ import vn.vietlife.utils.feign.dto.response.ServiceFeignResponse
 import vn.vietlife.utils.feign.dto.response.ServiceGroupFeignResponse
 import java.math.BigDecimal
 import java.util.*
+import java.util.stream.Collectors
 
 @Service
 @Transactional
@@ -256,7 +257,10 @@ class RegisterServiceService(
             requestUtils.getSiteId()!!,
             registerId,
             examId,
-            listOf(RegisterServiceStatus.PENDING_EXECUTION, RegisterServiceStatus.EXECUTING)
+            listOf(RegisterServiceStatus.PENDING_EXECUTION, RegisterServiceStatus.EXECUTING).stream()
+                .map(Enum<RegisterServiceStatus>::name).collect(
+                Collectors.joining(",")
+            )
         )
 
         return PrescribedServiceResponse(registerTotalPrice, defaultPriceType, prescribedServices)

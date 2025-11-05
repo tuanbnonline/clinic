@@ -17,7 +17,9 @@ repositories {
 }
 
 extra["springCloudVersion"] = "2024.0.1"
-
+configurations.all {
+    exclude(group = "org.springframework.boot", module = "spring-boot-starter-logging")
+}
 dependencies {
     implementation(project(":libraries:utils"))
     implementation(project(":libraries:core"))
@@ -35,7 +37,7 @@ dependencies {
     implementation("com.fasterxml.jackson.datatype:jackson-datatype-jsr310")
     implementation("org.springframework.cloud:spring-cloud-starter-netflix-eureka-client")
     implementation("org.springframework.boot:spring-boot-starter-validation")
-    implementation("org.springframework.boot:spring-boot-starter-data-redis")
+    implementation("org.redisson:redisson-spring-boot-starter:3.52.0")
     runtimeOnly("org.postgresql:postgresql")
     implementation("org.modelmapper:modelmapper:3.2.2")
     testImplementation("org.springframework.boot:spring-boot-starter-test")

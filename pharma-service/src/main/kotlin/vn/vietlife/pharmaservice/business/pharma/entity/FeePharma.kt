@@ -38,7 +38,7 @@ class FeePharma(
     var feePaymentTime: LocalTime? = null,
     var feePaymentDept: UUID? = null,
     var feePaymentEmp: UUID? = null,
-    var feePaymentTotal: UUID? = null,
+    var feePaymentTotal: BigDecimal? = null,
     var feePaymentVat: BigDecimal? = null,
     var feePayment: BigDecimal? = null,
     var feePaymentMethodId: UUID? = null,

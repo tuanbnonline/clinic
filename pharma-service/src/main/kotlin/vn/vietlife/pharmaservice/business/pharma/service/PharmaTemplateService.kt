@@ -4,6 +4,7 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.core.constant.pharma.PharmaTemplateType
+import vn.vietlife.core.constant.user.UserStatus
 import vn.vietlife.pharmaservice.business.pharma.dto.request.PharmaTemplateWithDetails
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.PharmaTemplateProjection
 import vn.vietlife.pharmaservice.business.pharma.entity.PharmaTemplate
@@ -25,11 +26,11 @@ class PharmaTemplateService(
         ownerId: UUID?,
         pageable: Pageable
     ): Page<PharmaTemplateProjection> {
-        val name = StringFormat.addWildcards(pharmaTemplateName)
         return pharmaTemplateRepository.searchPharmaTemplate(
             PharmaTemplateType.OUTPATIENT_PRESCRIPTION,
-            name,
+            StringFormat.addWildcards(pharmaTemplateName),
             ownerId,
+            UserStatus.ACTIVE.name,
             pageable
         )
     }
