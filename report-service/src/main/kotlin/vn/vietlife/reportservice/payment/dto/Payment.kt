@@ -340,3 +340,28 @@ interface FeeResponseSearchDataModel {
     val profileCode: String?
     val employeeName: String?
 }
+
+data class ServiceInsuranceSearchModel(
+    var registerCode: String?,
+    var patientName: String?,
+    var gender: UUID?,
+    var fromDateOfBirth: LocalDate? = null,
+    var toDateOfBirth: LocalDate? = null,
+    var fromDatePayment: LocalDate? = null,
+    var toDatePayment: LocalDate? = null,
+)
+
+interface ServiceInsuranceSearchDataModel {
+    val serviceInsuranceId: UUID?
+    val patientCode: String?
+    val registerCode: String?
+    val patientName: String?
+    val yearOfBirth: String?
+    val createdAt: String?
+    val totalInsuranceAmount: BigDecimal?
+    val registerId: UUID?
+    val siteId: UUID?
+    val employee: String?
+    val feeType: String?
+    val feeNumber: String?
+}

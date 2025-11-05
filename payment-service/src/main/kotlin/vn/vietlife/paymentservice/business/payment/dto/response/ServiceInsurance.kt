@@ -15,4 +15,6 @@ interface ServiceInsuranceSearchDataModel {
     val registerId: UUID?
     val siteId: UUID?
     val employee: String?
+    val feeType: String?
+    val feeNumber: String?
 }
