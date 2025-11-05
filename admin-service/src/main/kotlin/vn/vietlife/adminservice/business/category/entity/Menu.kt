@@ -16,4 +16,5 @@ data class Menu(
     val resourceId: UUID? = null,
     val component: String? = null,
     val showSidebar: Boolean? = false,
+    val redirectToPath: String? = null,
 ) : ACategory()

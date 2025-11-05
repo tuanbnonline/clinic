@@ -20,6 +20,7 @@ data class MenuDTO(
     var treePath: String? = null,
     val component: String? = null,
     val showSidebar: Boolean? = null,
+    val redirectToPath: String? = null,
 
     var menuGroupOrder: Int? = null,
     var menuGroupName: String? = null,
@@ -42,6 +43,7 @@ data class MenuDTO(
         treePath = menu.treePath,
         component = menu.component,
         showSidebar = menu.showSidebar,
+        redirectToPath = menu.redirectToPath,
         menuGroupOrder = menuGroup?.orderNum,
         menuGroupName = menuGroup?.name,
         menuGroupIcon = menuGroup?.icon,
@@ -63,6 +65,7 @@ data class MenuDTO(
             treePath = treePath,
             component = component,
             showSidebar = showSidebar,
+            redirectToPath = redirectToPath,
             menuGroupOrder = menuGroupOrder,
             menuGroupName = menuGroupName,
             menuGroupIcon = menuGroupIcon,

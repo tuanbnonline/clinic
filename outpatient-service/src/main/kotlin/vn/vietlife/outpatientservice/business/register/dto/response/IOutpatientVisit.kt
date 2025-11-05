@@ -33,4 +33,5 @@ interface IOutpatientVisit {
     val registerType: UUID?
     val registerTypeName: String?
     val priceType: UUID?
+    val examId: UUID?
 }

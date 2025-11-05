@@ -3,6 +3,7 @@ package vn.vietlife.adminservice.business.category.service.impl
 import com.fasterxml.jackson.databind.ObjectMapper
 import org.modelmapper.ModelMapper
 import org.springframework.stereotype.Service
+import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.request.StorageConfigRequest
 import vn.vietlife.adminservice.business.category.dto.response.StorageConfigResponse
 import vn.vietlife.adminservice.business.category.dto.response.StorageProjection
@@ -26,7 +27,7 @@ class StorageService(
     private val storagePharmaTypeService: StoragePharmaTypeService,
     private val requestUtils: RequestUtils,
     private val modelMapper: ModelMapper,
-    private val departmentStorageRepository: DepartmentStorageRepository
+    private val departmentStorageRepository: DepartmentStorageRepository,
 ) : ACategoryService<Storage>(repository, objectMapper) {
     override val categoryType: CategoryType
         get() = CategoryType.STORAGE
@@ -79,5 +80,23 @@ class StorageService(
 
     fun findUserStorages(userId: UUID): List<StorageProjection> {
         return repository.findUserStorages(userId)
+    }
+
+    fun getParentStorages(storageId: UUID): List<Storage> {
+        return storageParentService.getByStorageId(storageId).mapNotNull { it.storageParentId }.run {
+            repository.findAllByIdInAndIsDeletedFalseAndIsActiveTrue(this)
+        }
+    }
+
+    fun getChildStorages(storageId: UUID): List<Storage> {
+        return storageParentService.getChildrenByStorageId(storageId).mapNotNull { it.storageChildId }.run {
+            repository.findAllByIdInAndIsDeletedFalseAndIsActiveTrue(this)
+        }
+    }
+
+    fun searchAllStorages(search: SearchModel): List<Storage> {
+        return repository.searchAllStorages(search.apply {
+            siteId = requestUtils.getSiteId()
+        })
     }
 }

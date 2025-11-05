@@ -179,9 +179,7 @@ class PatientService(
     }
 
     fun isSamePatient(request: IsSamePatientRequest): Boolean {
-
-        return false
-    //patientRepository.isSamePatient(request)
+        return patientRepository.isSamePatient(request)
     }
 
 }

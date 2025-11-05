@@ -24,6 +24,7 @@ import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.feign.OutpatientClient
 import vn.vietlife.utils.jpa.JpaUtils
 import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 import java.util.*
 import kotlin.random.Random
 import kotlin.random.nextUInt
@@ -105,7 +106,14 @@ class StockIssueService(
 
 
     private fun generateCode(): String {
-        return "STOCK_ISSUE_CODE_" + Random.nextUInt()
+        val fixCode = "PL"
+        val now = LocalDate.now()
+        val siteCode = requestUtils.getSiteId()?.let { jpaUtils.getSiteById(it) }?.code
+        val dateCode = now.format(DateTimeFormatter.ofPattern("yyMMdd"))
+        val seq = "${jpaUtils.getCurrentSeqByTableName("stock_issue_document")}".padStart(3, '0')
+        return "${fixCode}.${siteCode}.${dateCode}${seq}".also {
+            jpaUtils.increaseSeqByTableName("stock_issue_document")
+        }
     }
 
     private fun generateNum(): String {

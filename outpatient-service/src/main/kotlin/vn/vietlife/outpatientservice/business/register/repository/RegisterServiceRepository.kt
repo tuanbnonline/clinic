@@ -213,6 +213,7 @@ WHERE rs.is_active = TRUE
   AND (coalesce(:#{#request.siteId}, null) IS NULL OR rs.site_id = :#{#request.siteId})
   AND (coalesce(:#{#request.serviceGroupId}, null) IS NULL OR rs.service_group_id = :#{#request.serviceGroupId})
   AND (coalesce(:#{#request.areaId}, null) IS NULL OR rs.area_id = :#{#request.areaId})
+  ORDER BY waitingTime desc
     """, nativeQuery = true
     )
     fun getLstRSCoordination(

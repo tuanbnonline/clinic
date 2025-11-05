@@ -25,4 +25,8 @@ class StorageParentService(
     fun getByStorageId(storageId: UUID): List<StorageParent> {
         return storageParentRepository.findAllByStorageChildId(storageId)
     }
+
+    fun getChildrenByStorageId(storageId: UUID): List<StorageParent> {
+        return storageParentRepository.findAllByStorageParentId(storageId)
+    }
 }
