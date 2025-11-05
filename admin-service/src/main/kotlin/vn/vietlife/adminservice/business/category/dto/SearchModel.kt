@@ -1,5 +1,6 @@
 package vn.vietlife.adminservice.business.category.dto
 
+import vn.vietlife.core.constant.WarehouseType
 import java.util.*
 
 data class SearchModel(
@@ -32,4 +33,7 @@ data class SearchModel(
 
     var hasPrice: Boolean? = null,
     var priceType: UUID? = null,
+
+    var storageType: WarehouseType? = null,
+    var userId: UUID? = null,
 )

@@ -16,6 +16,8 @@ interface StockForecastingsProjection {
     fun getPurposeId(): UUID?
     fun getStorageOrder(): UUID?
     fun getStorageOrderName(): String?
+    fun getStorageRequested(): UUID?
+    fun getStorageRequestedName(): String?
     fun getEmployeeOrder(): UUID?
     fun getEmployeeOrderName(): String?
     fun getPharmaType(): UUID?

@@ -64,7 +64,7 @@ class StoragePharmaService(
 
     fun saveAllByPharmaCodes(codes: List<String>, storageId: UUID): MutableList<StoragePharma> {
 
-        val pharmas = pharmaService.getPharmasByCodesAndTypeId(codes, UUID.randomUUID())
+        val pharmas = pharmaService.getPharmaByCodesAndTypeId(codes, UUID.randomUUID())
         val foundCodes = pharmas.mapNotNull { it.code }
         val missingCodes = codes - foundCodes.toSet()
 
