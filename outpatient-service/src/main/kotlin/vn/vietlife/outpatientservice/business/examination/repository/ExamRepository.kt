@@ -85,7 +85,8 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID> {
                    emp.full_name           AS doctorName,
                    r.created_at            AS createdAt,
                    r.register_type         AS registerType,
-                   rs.type_price_id        AS priceType
+                   rs.type_price_id        AS priceType,
+                   e.id                    AS examId
             FROM hms.exam e
                      LEFT JOIN hms.register r ON e.register_id = r.id
                      LEFT JOIN hms.patient p ON r.patient_id = p.id
