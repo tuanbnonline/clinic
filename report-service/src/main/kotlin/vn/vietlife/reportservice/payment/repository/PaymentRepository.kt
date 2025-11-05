@@ -1009,4 +1009,148 @@ ORDER BY si.created_at DESC
         searchModel: ServiceInsuranceSearchModel?,
         siteId: UUID?,
     ): List<ServiceInsuranceSearchDataModel>
+
+    @Query(
+        value = """
+       SELECT fr.id         AS feeReturnId,
+       hp.full_name         AS customerName,
+       fr.return_no         AS returnNo,
+       fr.fee_return        AS feeReturn,
+       feeReturnReason.name AS feeReturnReason,
+       typeReturn.name      AS typeReturn,
+       se.full_name         AS employee
+
+FROM hms.fee_return fr
+         LEFT JOIN hms.patient hp ON fr.patient_id = hp.id
+         LEFT JOIN hms.register hr ON fr.register_id = hr.id
+         LEFT JOIN
+     system.sys_employee se ON fr.employee_id = se.id
+     LEFT JOIN system.sys_category feeReturnReason ON fr.fee_return_reason = feeReturnReason.id
+     LEFT JOIN system.sys_category typeReturn ON fr.type_return = typeReturn.id
+WHERE fr.is_active = TRUE
+  AND fr.is_deleted = FALSE
+  AND hp.is_deleted = FALSE
+  AND (coalesce(:#{#searchModel.returnNo}, null) is null or
+       lower(fr.return_no) like concat('%', lower(:#{#searchModel.returnNo}), '%'))
+  AND (coalesce(:#{#searchModel.returnFromDate}, null) IS NULL OR fr.fee_return_time >= TO_TIMESTAMP(:#{#searchModel.returnFromDate}, 'YYYY-MM-DD HH24:MI:SS'))
+  AND (coalesce(:#{#searchModel.returnToDate}, null) IS NULL OR fr.fee_return_time <= TO_TIMESTAMP(:#{#searchModel.returnToDate}, 'YYYY-MM-DD HH24:MI:SS'))
+  AND (coalesce(:#{#searchModel.customerCode}, null) is null or
+       lower(hp.code) like concat('%', lower(:#{#searchModel.customerCode}), '%'))
+  AND (coalesce(:#{#searchModel.customerName}, null) is null or
+       lower(hp.full_name) like concat('%', lower(:#{#searchModel.customerName}), '%'))
+  AND (coalesce(:#{#searchModel.typeReturn}, null) IS NULL OR fr.type_return = :#{#searchModel.typeReturn})
+  AND (coalesce(:#{#searchModel.requestType}, null) IS NULL OR hr.request_type = :#{#searchModel.requestType})
+ORDER BY fr.fee_return_time DESC;
+    """,
+        nativeQuery = true
+    )
+    fun getDataExportLstFeeReturn(
+        searchModel: FeeReturnSearchModel?,
+        siteId: UUID?,
+    ): List<FeeReturnSearchDataModel>
+
+    @Query(
+        value = """
+       SELECT fd.id                    AS discountId,
+       hp.full_name             AS customerName,
+       fd.description           AS description,
+       fd.discount_total        AS discountTotal,
+       fd.discount_reason       AS discountReason,
+       sc.name                  AS discountReasonName,
+       fd.discount_type         AS discountType,
+       discount_method_map.name AS discountMethod,
+       se.full_name             AS employee
+
+FROM hms.fee_discount fd
+         LEFT JOIN hms.patient hp ON fd.patient_id = hp.id
+         LEFT JOIN hms.register hr ON fd.register_id = hr.id
+         LEFT JOIN
+     system.sys_category sc ON fd.discount_reason = sc.id
+         LEFT JOIN (VALUES (1, 'Giá trị'),
+                           (2, 'Tỷ lệ')) AS discount_method_map(id, name)
+                   ON fd.discount_type = discount_method_map.id
+         LEFT JOIN
+     system.sys_employee se ON fd.employee_id = se.id
+WHERE fd.is_active = TRUE
+  AND fd.is_deleted = FALSE
+  AND hp.is_deleted = FALSE
+    AND
+(coalesce(:#{#searchModel.discountNo}, null) is null or lower(fd.discount_no) like concat('%',lower(:#{#searchModel.discountNo}),'%'))
+    AND
+(coalesce(:#{#searchModel.discountFromDate}, null) IS NULL OR fd.fee_discount_time >= TO_TIMESTAMP(:#{#searchModel.discountFromDate}, 'YYYY-MM-DD HH24:MI:SS'))
+AND
+(coalesce(:#{#searchModel.discountToDate}, null) IS NULL OR fd.fee_discount_time <= TO_TIMESTAMP(:#{#searchModel.discountToDate}, 'YYYY-MM-DD HH24:MI:SS'))
+  AND
+(coalesce(:#{#searchModel.customerCode}, null) is null or lower(hp.code) like concat('%',lower(:#{#searchModel.customerCode}),'%'))
+AND
+(coalesce(:#{#searchModel.customerName}, null) is null or lower(hp.full_name) like concat('%',lower(:#{#searchModel.customerName}),'%'))
+AND (coalesce(:#{#searchModel.discountMethod}, null) IS NULL OR fd.discount_method = :#{#searchModel.discountMethod}) 
+AND (coalesce(:#{#searchModel.requestType}, null) IS NULL OR hr.request_type = :#{#searchModel.requestType}) 
+AND (coalesce(:#{#siteId}, null) IS NULL OR fd.site_id = :#{#siteId}) 
+ORDER BY fd.fee_discount_time DESC;
+    """,
+        nativeQuery = true
+    )
+    fun getDataExportLstFeeDiscount(
+        searchModel: DiscountSearchModel?,
+        siteId: UUID?,
+    ): List<FeeDiscountSearchDataModel>
+
+    @Query(
+        """
+       SELECT f.fee_number                                                  AS feeNumber,
+       f.id                                                          AS feeId,
+       hp.code                                                       AS customerCode,
+       hr.code                                                       AS registerCode,
+       hp.full_name                                                  AS customerName,
+       gender.name                                                   as gender,
+       ((SELECT EXTRACT(YEAR FROM CURRENT_DATE)) - hp.year_of_birth) AS age,
+       hp.full_address                                               AS fullAddress,
+       ss.name                                                       AS siteName,
+       ss.full_add                                                   AS siteAddress,
+       ss.phone_number                                               AS sitePhone,
+       ss.email                                                      AS siteEmail,
+       ss.fax_number                                                 AS siteFax,
+       f.fee_payment_total                                           AS feePaymentTotal,
+       f.fee_payment                                                 AS feePayment,
+       f.patient_pay                                                 AS patientPay,
+       f.patient_leftover                                            AS patientLeftover,
+       f.fee_date                                                    AS feeDate,
+       f.fee_discount                                                AS feeDiscount
+FROM hms.service_insurance si
+         LEFT JOIN hms.fee f ON si.fee_id = f.id
+         LEFT JOIN hms.patient hp ON f.pid = hp.id
+         LEFT JOIN hms.register hr ON f.register_id = hr.id
+         LEFT JOIN system.sys_site ss ON f.site_id = ss.id
+         LEFT JOIN system.sys_category gender
+                   ON hp.gender = gender.id and gender.is_active = TRUE AND gender.is_deleted = FALSE
+WHERE si.id = :serviceInsuranceId
+    """, nativeQuery = true
+    )
+    fun getDataInfoPrintServiceInsuranceStatement(
+        serviceInsuranceId: UUID?
+    ): FeePrintRes
+
+    @Query(
+        """
+       SELECT sid.id           AS serviceInsuranceDetailId,
+       sid.register_id         AS registerId,
+       sid.register_service_id AS registerServiceId,
+       sid.insurance_rate      AS insuranceRate,
+       sid.insurance_amount    AS insuranceAmount,
+       rs.service_group_id     AS serviceGroupId,
+       sg.name                 AS serviceGroupName,
+       ss.name                 AS serviceName,
+       rs.price                AS price,
+       rs.quantity             AS quantity,
+       rs.price * rs.quantity  AS intoMoney
+FROM hms.service_insurance_detail sid
+         INNER JOIN hms.register_service rs ON sid.register_service_id = rs.id AND sid.register_id = rs.register_id AND
+                                               sid.service_id = rs.service_id
+         LEFT JOIN system.sys_service_group sg ON rs.service_group_id = sg.id
+         LEFT JOIN system.sys_service ss ON rs.service_id = ss.id
+WHERE sid.service_insurance_id = :serviceInsuranceId
+    """, nativeQuery = true
+    )
+    fun getLstServiceInsuranceDetailByServiceInsuranceId(serviceInsuranceId: UUID): List<ServiceInsuranceDetailPrintRes>
 }
