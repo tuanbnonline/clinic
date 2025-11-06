@@ -239,7 +239,9 @@ WHERE hp.is_deleted = FALSE
        COALESCE(hr.register_date, scc.contract_time) AS registerDate,
        COALESCE(se1.full_name, se2.full_name)        AS receptionStaff,
        COALESCE(sd1.name, sd2.name)                  AS roomDoctor,
-       COALESCE(hr.is_insurance, null)              AS insurance
+       COALESCE(hr.is_insurance, null)              AS insurance,
+       pi.id                                        AS patientInsuranceId,
+       pi.brand                                     AS insuranceId
 FROM hms.patient hp
          LEFT JOIN hms.register hr
                    ON hr.patient_id = hp.id
@@ -255,6 +257,9 @@ FROM hms.patient hp
                    ON scc.employee_id = se2.id
          LEFT JOIN system.sys_department sd2
                    ON se2.department_id = sd2.id
+         LEFT JOIN hms.patient_insurance pi
+                   ON hp.id = pi.patient_id
+                       AND pi.register_id = :registerId
 WHERE hp.id = :patientId
     """, nativeQuery = true
     )

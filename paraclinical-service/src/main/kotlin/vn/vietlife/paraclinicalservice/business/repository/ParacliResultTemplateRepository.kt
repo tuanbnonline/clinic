@@ -166,8 +166,11 @@ interface ParacliResultTemplateRepository : JpaRepository<ParacliResultTemplate,
         value = """
             SELECT rt.*
             FROM hms.paracli_result_template rt
-            WHERE rt.is_public = TRUE
-            AND rt.owner = :employeeId
+            LEFT JOIN hms.paracli_result_template_detail rtd ON rt.id = rtd.paracli_result_template_id
+            WHERE rtd.is_deleted = FALSE
+            AND rtd.is_active = TRUE 
+            AND rtd.service_id = :serviceId
+            AND (rt.is_public = TRUE OR rt.owner = :employeeId)
         """, nativeQuery = true
     )
     fun findAllByServiceId(serviceId: UUID, employeeId: UUID?): List<ParacliResultTemplate>
