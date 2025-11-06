@@ -81,7 +81,7 @@
 		<element kind="textField" uuid="f9798a63-8f2b-4ac0-8081-d8ba8e453653" x="0" y="152" width="780" height="14" fontName="DejaVu Sans" textAdjust="StretchHeight">
 			<expression><![CDATA["Bệnh kèm theo: " + ($P{ASSOCIATED_DISEASES} == null ? "" : $P{ASSOCIATED_DISEASES})]]></expression>
 		</element>
-		<element kind="textField" uuid="977d3a3f-823e-452f-b1e5-45112012a62e" x="0" y="166" width="780" height="26" fontName="DejaVu Sans" textAdjust="StretchHeight">
+		<element kind="textField" uuid="977d3a3f-823e-452f-b1e5-45112012a62e" positionType="Float" x="0" y="166" width="780" height="26" fontName="DejaVu Sans" textAdjust="StretchHeight">
 			<expression><![CDATA["Hẹn khám lại vào ngày: " +
                 ($P{APPOINTMENT_DATE} == null ? "" : $P{APPOINTMENT_DATE}) +
                 " hoặc đến bất kỳ thời gian nào trước ngày được hẹn khám lại nếu có dấu hiệu bất thường."]]></expression>
