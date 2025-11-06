@@ -62,7 +62,7 @@ END' LANGUAGE plpgsql;
 DO
 'BEGIN
 IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = ''register_service_status'') THEN
-    CREATE TYPE hms.register_service_status AS ENUM (''CREATED'',''PENDING_PAYMENT'', ''PENDING_EXECUTION'', ''CANCELLED'');
+    CREATE TYPE hms.register_service_status AS ENUM (''CREATED'',''PENDING_PAYMENT'', ''PENDING_EXECUTION'', ''CANCELED'');
     END IF;
 END' LANGUAGE plpgsql;
 

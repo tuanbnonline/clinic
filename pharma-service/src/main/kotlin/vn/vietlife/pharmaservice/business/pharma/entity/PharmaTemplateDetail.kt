@@ -18,6 +18,7 @@ class PharmaTemplateDetail(
     var pharmaId: UUID? = null,
     var pharmaType: UUID? = null,
     var unitId: UUID? = null,
+    var frequencyQuantity: Int? = null,
     var frequency: UUID? = null,
     var quantityPerTime: Int? = null,
     var duration: Int? = null,
