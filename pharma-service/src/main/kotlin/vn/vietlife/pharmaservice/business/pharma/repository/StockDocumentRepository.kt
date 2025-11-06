@@ -304,7 +304,7 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
             left join system.sys_storage storageOut
                 on storageOut.id = sd.storage_out_id and storageOut.is_active = true and storageOut.is_deleted = false
             left join system.sys_supplier_general ssg on sd.supplier_id = ssg.id
-        where (coalesce(:#{#search.purposeId},null) is null or sd.purpose_id = :#{#search.purposeId} )
+        where (coalesce(:#{#search.purposeIds},null) is null or sd.purpose_id in (:#{#search.purposeIds}) )
         and (coalesce(:#{#search.keyword},null) is null 
                 or lower(sd.code) like concat('%',lower(:#{#search.keyword}),'%' )  
                 or lower(sd.num) like concat('%',lower(:#{#search.keyword}),'%' )     

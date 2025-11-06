@@ -3,6 +3,7 @@ package vn.vietlife.pharmaservice.business.pharma.service
 import org.modelmapper.ModelMapper
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
+import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.config.I18n
@@ -59,12 +60,15 @@ class StockSupplierService(
     jpaUtils = jpaUtils,
     stockDocumentDetailService = stockDocumentDetailService,
 ) {
-    private final val stockDocPurposeCode = StockDocPurpose.NMNCC
+    private final val stockDocPurposeNMNCCCode = StockDocPurpose.NMNCC
+    private final val stockDocPurposeNDCCSCode = StockDocPurpose.NDCCS
 
     fun searchStockSuppliers(search: SearchStockSupplierRequest, pageable: Pageable): Page<StockDocumentProjection> {
-        val purposeId = getPurposeIdByCode(stockDocPurposeCode)
+        val purposeIds = listOf(stockDocPurposeNMNCCCode, stockDocPurposeNDCCSCode).mapNotNull {
+            getPurposeIdByCode(it)
+        }
         return stockDocumentRepository.searchStockSupplier(search.apply {
-            this.purposeId = purposeId
+            this.purposeIds = purposeIds
         }, pageable)
     }
 
@@ -99,7 +103,6 @@ class StockSupplierService(
             code = generateCode(request.storageInId)
             date = request.date ?: LocalDate.now()
             type = StockDocumentType.N
-            purposeId = getPurposeIdByCode(stockDocPurposeCode)
 
 
         }
@@ -151,6 +154,10 @@ class StockSupplierService(
         if (stockDocument.id == null) {
             return emptyList()
         }
+
+        //Pharma rate map
+        val pharmaRateMap = mutableMapOf<UUID, Double>()
+
         stockDocumentDetailService.deleteAllByPsdId(stockDocument.id!!)
         var totalPurchase = BigDecimal.ZERO
         var totalCost = BigDecimal.ZERO
@@ -176,7 +183,13 @@ class StockSupplierService(
             stockDocumentDetailRepository.save(detail)
             if (request.status != StockDocumentStatus.DRAFT) {
                 addTransactionLog(stockDocument, detail)
-                addQuantityToStock(stockDocument, detail, docRef = stockDocument.id, docDate = stockDocument.date)
+                addQuantityToStock(
+                    stockDocument,
+                    detail,
+                    docRef = stockDocument.id,
+                    docDate = stockDocument.date,
+                    mapRate = pharmaRateMap
+                )
             }
             totalPurchase = totalPurchase.add(detail.totalPurchaseValue ?: BigDecimal.ZERO)
             totalCost = totalCost.add(detail.totalCostValue ?: BigDecimal.ZERO)
@@ -218,18 +231,36 @@ class StockSupplierService(
         stockDetail: StockDocumentDetail,
         docRef: UUID?,
         docDate: LocalDate?,
+        mapRate: MutableMap<UUID, Double> = mutableMapOf(),
     ) {
+        //Đổi đơn vị
+        val rate = if (mapRate.containsKey(stockDetail.pharmaId)) {
+            mapRate[stockDetail.pharmaId!!]!!
+        } else {
+            val conversionRate = adminClient.getConversionRate(stockDetail.pharmaId!!, stockDetail.unitId!!).run {
+                if (status == HttpStatus.OK.value()) this.data!! else {
+                    throw FeignException("feignException", "Không lấy được quy đổi đơn vị")
+                }
+            }
+            mapRate[stockDetail.pharmaId!!] = conversionRate
+            conversionRate
+        }
+        val quantity = rate.times(stockDetail.quantity ?: 0.0)
+        val priceSellItem = stockDetail.priceSell?.divMC(BigDecimal(quantity))
+        val pricePurchaseItem = stockDetail.pricePurchase?.divMC(BigDecimal(quantity))
+        val priceCostItem = stockDetail.priceCost?.divMC(BigDecimal(quantity))
+
         storageStockQuantityService.save(
             StorageStockQuantity(
                 storageId = stock.storageInId,
                 pharmaId = stockDetail.pharmaId,
                 batchNumber = stockDetail.batchNumber,
-                pricePurchase = stockDetail.pricePurchase,
-                priceCost = stockDetail.priceCost,
-                priceSell = stockDetail.priceSell,
+                pricePurchase = pricePurchaseItem,
+                priceCost = priceCostItem,
+                priceSell = priceSellItem,
                 docRef = docRef,
                 docDate = docDate,
-                quantity = stockDetail.quantity,
+                quantity = quantity,
                 expireDate = stockDetail.expireDate,
             )
         )

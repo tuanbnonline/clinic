@@ -9,5 +9,5 @@ data class SearchStockSupplierRequest(
     var status: StockDocumentStatus? = null,
     var isActive: Boolean? = null,
     @JsonIgnore
-    var purposeId: UUID? = null,
+    var purposeIds: List<UUID>? = null,
 )

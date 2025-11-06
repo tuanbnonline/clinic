@@ -8,6 +8,7 @@ interface StockForecastingDetailProjection {
     fun getStockForecastingId(): UUID?
     fun getPharmaId(): UUID?
     fun getPharmaName(): String?
+    fun getPharmaCode(): String?
     fun getUnitId(): UUID?
     fun getUnitName(): String?
     fun getPlanning(): Int?

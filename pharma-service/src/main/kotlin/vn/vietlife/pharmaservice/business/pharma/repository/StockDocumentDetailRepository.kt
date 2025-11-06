@@ -200,7 +200,7 @@ interface StockDocumentDetailRepository : JpaRepository<StockDocumentDetail, UUI
             left join system.sys_category c on psdd.unit_id = c.id and c.is_deleted = false
             left join system.sys_pharma p on psdd.pharma_id = p.id and p.is_deleted = false
             left join system.sys_category priceType on psdd.price_type_id = priceType.id and p.is_deleted = false
-        where psdd.psd_id = :psdId
+        where psdd.psd_id = :psdId and psdd.is_deleted = false
     """, nativeQuery = true
     )
     fun getStockSupplierDetailItemByPsdId(psdId: UUID): List<StockSupplierDetailItemProjection>

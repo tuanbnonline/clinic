@@ -38,6 +38,7 @@ enum class StockDocPurpose(
 
     //Phiếu điều chuyển
     XNB("X05"),
+    NDCCS("N08"),
 
     //Xuất hủy
     XH("X07"),

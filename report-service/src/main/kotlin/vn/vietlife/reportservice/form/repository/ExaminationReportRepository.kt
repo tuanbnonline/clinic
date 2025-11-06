@@ -3,15 +3,9 @@ package vn.vietlife.reportservice.form.repository
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
+import vn.vietlife.core.constant.outpatient.ExaminationDocType
 import vn.vietlife.reportservice.form.entity.PrintReportEntity
-import vn.vietlife.reportservice.form.payload.projection.examination.ExamPrescriptionDetailProjection
-import vn.vietlife.reportservice.form.payload.projection.examination.ExamPrescriptionProjection
-import vn.vietlife.reportservice.form.payload.projection.examination.ExaminationResultProjection
-import vn.vietlife.reportservice.form.payload.projection.examination.RegisterOrderProjection
-import vn.vietlife.reportservice.form.payload.projection.examination.RegisterOrderServicesProjection
-import vn.vietlife.reportservice.form.payload.projection.examination.RegisterPrescriptionDetailProjection
-import vn.vietlife.reportservice.form.payload.projection.examination.RegisterProjection
-import vn.vietlife.reportservice.form.payload.projection.examination.SpecialistExaminationResultProjection
+import vn.vietlife.reportservice.form.payload.projection.examination.*
 import java.util.*
 
 @Repository
@@ -67,7 +61,7 @@ interface ExaminationReportRepository : JpaRepository<PrintReportEntity, UUID> {
                    r.full_address          AS patientAddress,
                    ec.definitive_diagnosis AS diagnosis
             FROM hms.register r
-                     LEFT JOIN hms.exam e ON r.id = e.register_id AND e.exam_doc_type = :examDocType
+                     LEFT JOIN hms.exam e ON r.id = e.register_id AND e.exam_doc_type = cast(:#{#examDocType.name} as hms.examination_doc_type)
                      LEFT JOIN hms.exam_conclusion ec ON e.id = ec.exam_id
                      LEFT JOIN hms.patient p ON r.patient_id = p.id
                      LEFT JOIN system.sys_site s ON r.site_id = s.id
@@ -75,7 +69,10 @@ interface ExaminationReportRepository : JpaRepository<PrintReportEntity, UUID> {
             WHERE r.code = :registerCode
     """, nativeQuery = true
     )
-    fun findRegisterInfo(registerCode: String, examDocType: Int = 1): RegisterProjection
+    fun findRegisterInfo(
+        registerCode: String,
+        examDocType: ExaminationDocType = ExaminationDocType.PRIMARY,
+    ): RegisterProjection
 
     @Query(
         """

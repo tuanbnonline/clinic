@@ -39,7 +39,8 @@ data class StockSupplierRequest(
     var currencyId: UUID? = null,
     var paymentMethodId: UUID? = null,
     var note: String? = null,
-
+    var purposeId: UUID? = null,
+    var stockDocumentRef: UUID? = null,
     var stockSupplierDetails: List<StockSupplierDetailRequest> = emptyList(),
 
     ) {
@@ -70,6 +71,8 @@ data class StockSupplierRequest(
             currencyId = this.currencyId,
             paymentMethodId = this.paymentMethodId,
             note = this.note,
+            purposeId = this.purposeId,
+            stockDocumentRef = this.stockDocumentRef
         )
     }
 }

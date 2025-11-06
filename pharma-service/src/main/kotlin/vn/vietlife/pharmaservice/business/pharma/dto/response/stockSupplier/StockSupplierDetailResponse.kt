@@ -6,7 +6,6 @@ import java.math.BigDecimal
 import java.time.LocalDate
 import java.util.*
 
-//Chi tiết phiếu điều chuyển
 data class StockSupplierDetailResponse(
     var id: UUID? = null,
     var code: String? = null,
@@ -41,5 +40,7 @@ data class StockSupplierDetailResponse(
     var note: String? = null,
 
     var status: StockDocumentStatus? = null,
+
+    var purposeId: UUID? = null,
     var items: List<StockSupplierDetailItemProjection> = emptyList(),
 )

@@ -82,7 +82,7 @@ interface AdminClient {
     @GetMapping("/api/v1/services/details")
     fun findAllServiceDetailByIdIn(
         @RequestParam ids: Set<UUID>,
-        pageable: Pageable = Pageable.unpaged()
+        pageable: Pageable = Pageable.unpaged(),
     ): FeignResponse<List<ServiceFeignResponse>>
 
 
@@ -92,7 +92,7 @@ interface AdminClient {
     @GetMapping("/api/v1/service-groups/search")
     fun findAllServiceGroupByIdIn(
         @RequestParam ids: Set<UUID>,
-        pageable: Pageable = Pageable.unpaged()
+        pageable: Pageable = Pageable.unpaged(),
     ): FeignResponsePage<ServiceGroupFeignResponse>
 
     @GetMapping("/api/v1/users/{userId}/site-menus/{siteId}")
@@ -150,15 +150,15 @@ interface AdminClient {
     @PostMapping("/api/v1/common/category/{categoryName}")
     fun saveCommonCategory(
         @PathVariable categoryName: String,
-        @RequestBody category: Map<String, Any>
+        @RequestBody category: Map<String, Any>,
     ): FeignResponse<Map<String, Any>>
 
 
-    @GetMapping("/conversion-rate")
+    @GetMapping("/api/v1/pharma-unit-conversion/conversion-rate")
     fun getConversionRate(
         @RequestParam pharmaId: UUID,
         @RequestParam sourceUnit: UUID,
-        @RequestParam destinationUnit: UUID,
-        @RequestParam(defaultValue = "true") isRound: Boolean,
-    ):Double
+        @RequestParam destinationUnit: UUID? = null,
+        @RequestParam isRound: Boolean = true,
+    ): FeignResponse<Double>
 }
