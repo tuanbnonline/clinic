@@ -73,6 +73,7 @@ interface RegisterOrderRepository : JpaRepository<RegisterOrderEntity, UUID> {
     )
     fun softDeleteAllByRegisterId(registerId: UUID)
     fun findByRegisterOrderNumber(registerOrderNumber: String): Optional<RegisterOrderEntity>
+    fun findByExamId(examId: UUID): List<RegisterOrderEntity>
 
     @Modifying
     @Query(

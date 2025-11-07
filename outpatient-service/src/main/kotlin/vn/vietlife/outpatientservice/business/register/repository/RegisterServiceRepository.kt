@@ -159,9 +159,6 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
     )
     fun findAllWaitingPatientService(
         serviceIds: List<UUID>,
-        pendingExecutionStatus: RegisterServiceStatus = RegisterServiceStatus.PENDING_EXECUTION,
-        pendingPaymentStatus: RegisterServiceStatus = RegisterServiceStatus.PENDING_PAYMENT,
-        cancelledStatus: RegisterServiceStatus = RegisterServiceStatus.CANCELLED,
         localDateNow: LocalDate = LocalDate.now(),
         siteId: UUID? = null,
     ): List<PatientWaitingServiceProjection>
@@ -176,6 +173,18 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
     """
     )
     fun isRegisterIdPaid(registerId: UUID, feeStatusPaid: FeeStatus = FeeStatus.PAID): Boolean
+
+    @Query(
+        """
+        select count(rs) > 0
+        from RegisterServiceEntity rs
+        where rs.isActive = true and rs.isDeleted = false
+        and rs.feeStatus = :#{#feeStatusPaid}
+        and rs.registerId = :registerId
+        AND rs.examId = :examId
+    """
+    )
+    fun isExamPaid(registerId: UUID, examId: UUID, feeStatusPaid: FeeStatus = FeeStatus.PAID): Boolean
 
     @Query(
         """

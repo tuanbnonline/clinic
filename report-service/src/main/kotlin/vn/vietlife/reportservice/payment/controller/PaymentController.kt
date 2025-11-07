@@ -4,10 +4,7 @@ import org.springframework.http.HttpHeaders
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
-import vn.vietlife.reportservice.payment.dto.PaymentWaitingRequestDTO
-import vn.vietlife.reportservice.payment.dto.PrintFee
-import vn.vietlife.reportservice.payment.dto.ServiceInsuranceSearchModel
-import vn.vietlife.reportservice.payment.dto.TransactionHistorySearchModel
+import vn.vietlife.reportservice.payment.dto.*
 import vn.vietlife.reportservice.payment.service.PaymentService
 import java.time.LocalDate
 import java.util.*
@@ -226,6 +223,40 @@ class PaymentController(
             .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=dsbaolanh.xlsx")
             .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
             .body(excelBytes)
+    }
+
+    @GetMapping("lst-fee-return")
+    fun exportLstFeeReturn(
+        search: FeeReturnSearchModel?
+    ): ResponseEntity<ByteArray> {
+        val excelBytes = paymentService.exportLstFeeReturn(search)
+
+        return ResponseEntity.ok()
+            .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=dshoanphi.xlsx")
+            .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+            .body(excelBytes)
+    }
+
+    @GetMapping("lst-fee-discount")
+    fun exportLstFeeDiscount(
+        search: DiscountSearchModel?
+    ): ResponseEntity<ByteArray> {
+        val excelBytes = paymentService.exportLstFeeDiscount(search)
+
+        return ResponseEntity.ok()
+            .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=dsmiengiam.xlsx")
+            .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+            .body(excelBytes)
+    }
+
+    @PostMapping("serviceInsurance/{serviceInsuranceId}")
+    fun printServiceInsuranceStatement( @PathVariable serviceInsuranceId: UUID): ResponseEntity<ByteArray> {
+        val pdfBytes = paymentService.printServiceInsuranceStatement(serviceInsuranceId)
+
+        return ResponseEntity.ok()
+            .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=bang_ke_bhtn.pdf")
+            .contentType(MediaType.APPLICATION_PDF)
+            .body(pdfBytes)
     }
 
 }

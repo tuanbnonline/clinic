@@ -52,7 +52,7 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID> {
                  LEFT JOIN system.sys_department d ON d.id = e.dept_id AND d.is_deleted = FALSE AND d.is_active = TRUE
                  LEFT JOIN system.sys_employee emp ON emp.id = e.doctor_id AND emp.is_deleted = FALSE AND emp.is_active = TRUE
                  LEFT JOIN system.sys_service s ON s.id = e.service_id AND s.is_deleted = FALSE AND s.is_active = TRUE
-            WHERE r.code = :registerCode
+            WHERE r.code = :registerCode AND e.is_deleted = FALSE AND e.is_active = TRUE
         """, nativeQuery = true
     )
     fun findByRegisterCode(registerCode: String): List<IExamPatient>
@@ -111,6 +111,7 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID> {
                       WHEN r.no_fees = TRUE THEN true
                       ELSE rs.fee_status = cast(:#{#feeStatus?.name } as hms.fee_status)
                 END
+              AND e.is_deleted = FALSE AND e.is_active = TRUE
             ORDER BY r.created_at DESC
     """, nativeQuery = true
     )
@@ -242,4 +243,6 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID> {
 
 
     fun deleteByRegisterId(registerId: UUID): List<ExamEntity>
+
+    fun countByRegisterIdAndIsActiveTrueAndIsDeletedFalse(registerId: UUID): Long
 }

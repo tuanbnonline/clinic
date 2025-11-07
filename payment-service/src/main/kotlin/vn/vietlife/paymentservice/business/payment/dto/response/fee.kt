@@ -51,6 +51,7 @@ interface RegisterCompletePaymentSearchDataModel {
     val feeId: UUID?
     val registerId: UUID?
     val serviceComboCustomerId: UUID?
+    val vat: Boolean?
 }
 
 interface PaymentHistoriesProjection {

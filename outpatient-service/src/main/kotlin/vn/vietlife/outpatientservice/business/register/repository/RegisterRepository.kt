@@ -152,7 +152,7 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
                      LEFT JOIN system.sys_category registerType
                                ON r.register_type = registerType.id AND registerType.is_deleted = false AND registerType.is_active = true
                      LEFT JOIN hms.register_service rs ON e.service_id = rs.service_id AND rs.register_id = r.id AND e.id = rs.exam_id
-            WHERE r.code = :registerCode
+            WHERE r.code = :registerCode AND e.is_deleted = FALSE AND e.is_active = TRUE
     """, nativeQuery = true
     )
     fun findOutpatientVisitByCode(
