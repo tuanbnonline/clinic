@@ -11,7 +11,7 @@ import vn.vietlife.pharmaservice.business.constant.ENDPOINT_PREFIX
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchBatchOrdered
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchBatchesWithRemainDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchPharmaWithRemainDTO
-import vn.vietlife.pharmaservice.business.pharma.dto.request.storageStockQuantity.SearchStorageStockQuantity
+import vn.vietlife.pharmaservice.business.pharma.dto.request.storagestockquantity.SearchStorageStockQuantity
 import vn.vietlife.pharmaservice.business.pharma.service.StorageStockBookingService
 import vn.vietlife.pharmaservice.business.pharma.service.StorageStockQuantityService
 import vn.vietlife.utils.feign.dto.request.StorageBatchUsed

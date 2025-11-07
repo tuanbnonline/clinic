@@ -9,11 +9,11 @@ import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.StockDocPurpose
 import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import vn.vietlife.core.constant.pharma.StockDocumentType
-import vn.vietlife.pharmaservice.business.pharma.dto.request.stockReturn.SearchStockReturnRequest
-import vn.vietlife.pharmaservice.business.pharma.dto.request.stockReturn.StockReturnDetailRequest
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stockreturn.SearchStockReturnRequest
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stockreturn.StockReturnDetailRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockReturnItemProjection
-import vn.vietlife.pharmaservice.business.pharma.dto.response.stockReturn.StockReturnDetailResponse
+import vn.vietlife.pharmaservice.business.pharma.dto.response.stockreturn.StockReturnDetailResponse
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentDetail
 import vn.vietlife.pharmaservice.business.pharma.entity.StorageStockQuantity

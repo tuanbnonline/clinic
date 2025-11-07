@@ -11,11 +11,11 @@ import vn.vietlife.core.constant.StockDocPurpose
 import vn.vietlife.core.constant.pharma.PharmaTransactionLogType
 import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import vn.vietlife.core.constant.pharma.StockDocumentType
-import vn.vietlife.pharmaservice.business.pharma.dto.request.stockSupplier.SearchStockSupplierRequest
-import vn.vietlife.pharmaservice.business.pharma.dto.request.stockSupplier.StockSupplierRequest
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stocksupplier.SearchStockSupplierRequest
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stocksupplier.StockSupplierRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockSupplierDetailItemProjection
-import vn.vietlife.pharmaservice.business.pharma.dto.response.stockSupplier.StockSupplierDetailResponse
+import vn.vietlife.pharmaservice.business.pharma.dto.response.stocksupplier.StockSupplierDetailResponse
 import vn.vietlife.pharmaservice.business.pharma.entity.PharmaTransactionLog
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentDetail
@@ -60,7 +60,10 @@ class StockSupplierService(
     jpaUtils = jpaUtils,
     stockDocumentDetailService = stockDocumentDetailService,
 ) {
+    //Nhap nha cung cap
     private final val stockDocPurposeNMNCCCode = StockDocPurpose.NMNCC
+
+    //Nhap dieu chuyen co so
     private final val stockDocPurposeNDCCSCode = StockDocPurpose.NDCCS
 
     fun searchStockSuppliers(search: SearchStockSupplierRequest, pageable: Pageable): Page<StockDocumentProjection> {
@@ -103,10 +106,16 @@ class StockSupplierService(
             code = generateCode(request.storageInId)
             date = request.date ?: LocalDate.now()
             type = StockDocumentType.N
-
-
         }
         super.create(stockDocument)
+        val purposeTransferSiteId = getPurposeIdByCode(stockDocPurposeNDCCSCode)
+        //TODO: kiểm tra lại khi có DB trung tâm
+        if (request.status != StockDocumentStatus.DRAFT && request.purposeId == purposeTransferSiteId && request.stockDocumentRef != null) {
+            getById(request.stockDocumentRef!!).apply {
+                stockDocumentRef = stockDocument.id
+                stockDocumentRepository.save(this)
+            }
+        }
         saveAllStockSupplierItems(stockDocument, request)
         return stockDocument
     }
@@ -137,11 +146,22 @@ class StockSupplierService(
             paymentMethodId = request.paymentMethodId
 
             pharmaTypeId = request.pharmaTypeId
+            purposeId = request.purposeId
+            stockDocumentRef = request.stockDocumentRef
+            storageOutId = request.storageOutId
             note = request.note
             status = request.status
 
         }
         super.create(stockDocument)
+        val purposeTransferSiteId = getPurposeIdByCode(stockDocPurposeNDCCSCode)
+        //TODO: kiểm tra lại khi có DB trung tâm
+        if (request.status != StockDocumentStatus.DRAFT && request.purposeId == purposeTransferSiteId && request.stockDocumentRef != null) {
+            getById(request.stockDocumentRef!!).apply {
+                stockDocumentRef = stockDocument.id
+                stockDocumentRepository.save(this)
+            }
+        }
         saveAllStockSupplierItems(stockDocument, request)
         return stockDocument
     }

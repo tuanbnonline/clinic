@@ -8,13 +8,15 @@ import vn.vietlife.core.constant.CategoryGroupCode
 import vn.vietlife.core.constant.StockDocPurpose
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentPresDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentRequest
-import vn.vietlife.pharmaservice.business.pharma.dto.request.stockClearance.SearchStockClearanceRequest
-import vn.vietlife.pharmaservice.business.pharma.dto.request.stockConsumption.SearchStockConsumptionRequest
-import vn.vietlife.pharmaservice.business.pharma.dto.request.stockDrugDisposal.SearchStockDrugDisposalRequest
-import vn.vietlife.pharmaservice.business.pharma.dto.request.stockIssue.SearchStockIssueRequest
-import vn.vietlife.pharmaservice.business.pharma.dto.request.stockReturn.SearchStockReturnRequest
-import vn.vietlife.pharmaservice.business.pharma.dto.request.stockSupplier.SearchStockSupplierRequest
-import vn.vietlife.pharmaservice.business.pharma.dto.request.stockTransfer.SearchStockTransferRequest
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stockclearance.SearchStockClearanceRequest
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stockconsumption.SearchStockConsumptionRequest
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stockdrugdisposal.SearchStockDrugDisposalRequest
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stockissue.SearchStockIssueRequest
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stockreturn.SearchStockReturnRequest
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stocksupplier.SearchStockSupplierRequest
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stocktransfer.SearchStockTransferRequest
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stocktransfersite.SearchStockTransferOtherSite
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stocktransfersite.SearchStockTransferSiteRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocPurposeProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentPresProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentProjection
@@ -91,12 +93,43 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
         and  (coalesce(:#{#search.status},null) is null or sd.status = cast(:#{#search.status?.name} as hms.stock_document_status) )
         and  (coalesce(:#{#search.fromDate},null) is null or sd.date >= :#{#search.fromDate} )
         and  (coalesce(:#{#search.toDate},null) is null or sd.date <= :#{#search.toDate} )
-        and  (coalesce(:#{#search.code},null) is null or lower(sd.code) like concat('%',lower(:#{#search.code}),'%' )  )
+        and  (coalesce(:#{#search.code},null) is null or lower(sd.code) like concat('%',lower(:#{#search.code}),'%' ))
         and sd.is_deleted = false
         and sd.purpose_id = :#{#search.purposeId}
     """, nativeQuery = true
     )
     fun searchStockTransfer(search: SearchStockTransferRequest, pageable: Pageable): Page<StockDocumentProjection>
+
+    @Query(
+        """
+        select sd.*,
+               storageIn.name as storageInName,
+               storageOut.name as storageOutName,
+               (select count(distinct sdd.pharma_id) 
+                    from hms.pharma_stock_document_detail sdd
+                    where sdd.is_deleted = false and sdd.is_active = true
+                    and sdd.psd_id = sd.id
+                ) as numberOfGoods
+        from hms.pharma_stock_document sd
+            left join system.sys_storage storageIn
+                on storageIn.id = sd.storage_in_id and storageIn.is_active = true and storageIn.is_deleted = false
+            left join system.sys_storage storageOut
+                on storageOut.id = sd.storage_out_id and storageOut.is_active = true and storageOut.is_deleted = false
+        where 1=1
+        and  (coalesce(:#{#search.storageInId},null) is null or sd.storage_in_id = :#{#search.storageInId} )
+        and  (coalesce(:#{#search.storageOutId},null) is null or sd.storage_out_id = :#{#search.storageOutId} )
+        and  (coalesce(:#{#search.status},null) is null or sd.status = cast(:#{#search.status?.name} as hms.stock_document_status) )
+        and  (coalesce(:#{#search.fromDate},null) is null or sd.date >= :#{#search.fromDate} )
+        and  (coalesce(:#{#search.toDate},null) is null or sd.date <= :#{#search.toDate} )
+        and  (coalesce(:#{#search.code},null) is null or lower(sd.code) like concat('%',lower(:#{#search.code}),'%' )  )
+        and sd.is_deleted = false
+        and sd.purpose_id = :#{#search.purposeId}
+    """, nativeQuery = true
+    )
+    fun searchStockTransferSite(
+        search: SearchStockTransferSiteRequest,
+        pageable: Pageable,
+    ): Page<StockDocumentProjection>
 
     @Query(
         """
@@ -175,6 +208,8 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
            storageIn.name as storageInName,
            storageOut.name as storageOutName,
             pharmaType.name as pharmaTypeName,
+            docRef.id as stockDocumentRef,
+            docRef.code as stockDocumentRefCode,
             purpose.name as purposeName
         from  hms.pharma_stock_document sd
             left join system.sys_storage storageIn
@@ -185,6 +220,7 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
                 on sd.pharma_type_id = pharmaType.id and pharmaType.is_active = true and pharmaType.is_deleted = false
             left join system.sys_category purpose
                 on sd.purpose_id = purpose.id and purpose.is_deleted = false and purpose.is_active = true
+            left join hms.pharma_stock_document docRef on docRef.id = sd.stock_document_ref and docRef.is_deleted = false
             where sd.id = :id
     """, nativeQuery = true
     )
@@ -494,4 +530,22 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
     """
     )
     fun allPendingPreses(purposeId: UUID): List<StockDocument>
+
+    @Query(
+        """
+        select *
+        from hms.pharma_stock_document psd
+        where (coalesce(:#{#search.storageInId},null) is null or psd.storage_in_id = :#{#search.storageInId}) 
+        and (coalesce(:#{#search.storageOutId},null) is null or psd.storage_out_id = :#{#search.storageOutId})
+        and psd.is_deleted = false
+        and psd.purpose_id = :#{#search.purposeId}
+        and(coalesce(:#{#search.hasRefDoc},null) is null 
+         or (:#{#search.hasRefDoc} = true and psd.stock_document_ref is not null)
+            or (:#{#search.hasRefDoc} = false and psd.stock_document_ref is null))
+    """, nativeQuery = true
+    )
+    fun searchStockTransferOtherSite(
+        search: SearchStockTransferOtherSite,
+        page: Pageable,
+    ): Page<StockDocumentProjection>
 }

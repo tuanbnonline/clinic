@@ -4,8 +4,8 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.exporter.ExcelExporter
-import vn.vietlife.pharmaservice.business.pharma.dto.request.stockCard.SearchStockCard
-import vn.vietlife.pharmaservice.business.pharma.dto.response.stockCard.StockCardProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stockcard.SearchStockCard
+import vn.vietlife.pharmaservice.business.pharma.dto.response.stockcard.StockCardProjection
 import vn.vietlife.pharmaservice.business.pharma.repository.PharmaTransactionLogRepository
 
 @Service

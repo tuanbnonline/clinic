@@ -77,8 +77,9 @@ interface StorageRepository : ICategoryHasCodeRepository<Storage> {
         and (coalesce(:#{#searchModel.code},null) is null or lower(s.code) like concat('%',lower(:#{#searchModel.code}),'%'))
         and (coalesce(:#{#searchModel.storageType},null) is null or s.storageType = :#{#searchModel.storageType} )
         and (coalesce(:#{#searchModel.isActive},null) is null or s.isActive = :#{#searchModel.isActive} )
-        and (coalesce(:#{#searchModel.siteId},null) is null or s.siteId = :#{#searchModel.siteId} )
+        and (coalesce(:#{#searchModel.siteId},null) is null or :#{#searchModel.fromOtherSite} = true or s.siteId = :#{#searchModel.siteId} )
         and (coalesce(:#{#searchModel.userId},null) is null or su.userId = :#{#searchModel.userId} )
+        and (coalesce(:#{#searchModel.fromOtherSite},null) is null or s.siteId <> :#{#searchModel.siteId} )
         and s.isDeleted = false
     """
     )
