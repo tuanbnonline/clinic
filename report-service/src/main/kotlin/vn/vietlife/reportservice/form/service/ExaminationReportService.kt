@@ -6,6 +6,8 @@ import org.springframework.stereotype.Service
 import vn.vietlife.reportservice.form.payload.RegisterOrderPrintRequest
 import vn.vietlife.reportservice.form.repository.ExaminationReportRepository
 import vn.vietlife.utils.mapper.toMapParams
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 import java.util.*
 
 
@@ -214,6 +216,91 @@ class ExaminationReportService(
         val dataSource = JRBeanCollectionDataSource(detail)
 
         val jasperPrint = JasperFillManager.fillReport(jasperReport, (siteParams + prescriptionParams), dataSource)
+        return JasperExportManager.exportReportToPdf(jasperPrint)
+    }
+
+    fun registerOrderSummary(registerOrderNumberList: RegisterOrderPrintRequest): ByteArray {
+        val jasperTemplate = this::class.java.getResourceAsStream("/jasper-templates/register-order-summary.jrxml")
+        val jasperReport = JasperCompileManager.compileReport(jasperTemplate)
+
+        val siteParams = categoryReportService.site()
+
+        val formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss")
+        val registerOrderParams = examinationReportRepository
+            .findRegisterOrderSummary(registerOrderNumberList)
+            .firstOrNull()
+            ?.let { projection ->
+                projection.javaClass.methods
+                    .filter {
+                        it.name.startsWith("get") &&
+                                it.parameterCount == 0 &&
+                                it.declaringClass != Any::class.java
+                    }
+                    .associate { method ->
+                        val key = method.name
+                            .removePrefix("get")
+                            .replace(Regex("([a-z])([A-Z])"), "$1_$2")
+                            .uppercase()
+                        val rawValue = try {
+                            method.invoke(projection)
+                        } catch (e: Exception) {
+                            null
+                        }
+                        val value = when (rawValue) {
+                            is LocalDateTime -> rawValue.format(formatter)
+                            else -> rawValue
+                        }
+                        key to value
+                    }
+                    .toMutableMap()
+            } ?: mutableMapOf()
+
+        val services = examinationReportRepository
+            .findRegisterOrderServicesSummary(registerOrderNumberList)
+            .map { it.toMapParams(false) }
+        val dataSource = JRBeanCollectionDataSource(services)
+
+        val jasperPrint = JasperFillManager.fillReport(jasperReport, (siteParams + registerOrderParams), dataSource)
+        return JasperExportManager.exportReportToPdf(jasperPrint)
+    }
+
+    fun exportRegisterOrderFollowUpAppointment(examId: UUID): ByteArray {
+        val jasperTemplate = this::class.java.getResourceAsStream("/jasper-templates/register-order-follow-up-appointment.jrxml")
+        val jasperReport = JasperCompileManager.compileReport(jasperTemplate)
+
+        val siteParams = categoryReportService.site()
+        val qrParams = categoryReportService.qr()
+        val formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
+
+        val prescriptionParams = examinationReportRepository
+            .exportRegisterOrderFollowUpAppointment(examId)
+            .takeIf { it.isNotEmpty() }
+            ?.let { results ->
+                val first = results.first()
+                val baseMap = linkedMapOf<String, Any?>(
+                    "PATIENT_FULL_NAME" to (first.patientFullName ?: ""),
+                    "PATIENT_GENDER" to (first.patientGender ?: ""),
+                    "PATIENT_ADDRESS" to (first.patientAddress ?: ""),
+                    "DIAGNOSIS" to (first.diagnosis ?: ""),
+                    "EXAM_DATE" to (first.examDate?.let { formatter.format(it) } ?: ""),
+                    "PATIENT_DATE_OF_BIRTH" to (first.patientDateOfBirth?.let { formatter.format(it) } ?: ""),
+                    "APPOINTMENT_DATE" to (first.appointmentDate?.let { formatter.format(it) } ?: "")
+                )
+                val associatedDiseases = results
+                    .mapNotNull { r ->
+                        if (!r.icdCode.isNullOrBlank() && !r.icdContent.isNullOrBlank())
+                            "${r.icdCode} - ${r.icdContent}"
+                        else ""
+                    }
+                    .joinToString("; ")
+                baseMap["ASSOCIATED_DISEASES"] = associatedDiseases
+                baseMap
+            } ?: mutableMapOf()
+
+
+        val dataSource = JRBeanCollectionDataSource(mutableListOf<String>())
+
+        val jasperPrint = JasperFillManager.fillReport(jasperReport, (siteParams + qrParams + prescriptionParams), dataSource)
         return JasperExportManager.exportReportToPdf(jasperPrint)
     }
 
