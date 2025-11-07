@@ -13,6 +13,7 @@ import net.sf.jasperreports.pdf.JRPdfExporter
 import org.apache.commons.lang3.StringUtils
 import org.springframework.stereotype.Service
 import vn.vietlife.core.constant.payment.FeeCashOtherType
+import vn.vietlife.core.constant.payment.FeeStatus
 import vn.vietlife.core.constant.payment.FeeTypeExpense
 import vn.vietlife.reportservice.payment.dto.*
 import vn.vietlife.reportservice.payment.repository.PaymentRepository
@@ -541,7 +542,8 @@ class PaymentService(
         val feeExpenseType = FeeTypeExpense.PATIENT
         val feeCashOtherType = FeeCashOtherType.PATIENT
         val siteName = paymentRepository.getSiteName(siteId)
-        val lstDataExport = paymentRepository.getDataExportTransactionHistory(search,siteId, feeExpenseType, feeCashOtherType)
+        val lstDataExport =
+            paymentRepository.getDataExportTransactionHistory(search, siteId, feeExpenseType, feeCashOtherType)
         val reportStream = this::class.java.getResourceAsStream("/jasper-templates/payment/transaction-history.jrxml")
             ?: throw RuntimeException("Không tìm thấy file transaction-history.jrxml")
         val jasperReport = JasperCompileManager.compileReport(reportStream)
@@ -591,7 +593,7 @@ class PaymentService(
     fun exportServiceInsurance(search: ServiceInsuranceSearchModel?): ByteArray {
         val siteId = requestUtils.getSiteId()
         val siteName = paymentRepository.getSiteName(siteId)
-        val lstDataExport = paymentRepository.getDataExportServiceInsurance(search,siteId)
+        val lstDataExport = paymentRepository.getDataExportServiceInsurance(search, siteId)
         val reportStream = this::class.java.getResourceAsStream("/jasper-templates/payment/service-insurance.jrxml")
             ?: throw RuntimeException("Không tìm thấy file service-insurance.jrxml")
         val jasperReport = JasperCompileManager.compileReport(reportStream)
@@ -657,7 +659,7 @@ class PaymentService(
             search?.customerName = null
         }
 
-        val lstDataExport = paymentRepository.getDataExportLstFeeReturn(search,siteId)
+        val lstDataExport = paymentRepository.getDataExportLstFeeReturn(search, siteId)
         val reportStream = this::class.java.getResourceAsStream("/jasper-templates/payment/ds_hoan_phi.jrxml")
             ?: throw RuntimeException("Không tìm thấy file ds_hoan_phi.jrxml")
         val jasperReport = JasperCompileManager.compileReport(reportStream)
@@ -723,7 +725,7 @@ class PaymentService(
 //            search?.customerName = null
 //        }
 
-        val lstDataExport = paymentRepository.getDataExportLstFeeDiscount(search,siteId)
+        val lstDataExport = paymentRepository.getDataExportLstFeeDiscount(search, siteId)
         val reportStream = this::class.java.getResourceAsStream("/jasper-templates/payment/ds_mien_giam.jrxml")
             ?: throw RuntimeException("Không tìm thấy file ds_mien_giam.jrxml")
         val jasperReport = JasperCompileManager.compileReport(reportStream)
@@ -897,6 +899,49 @@ class PaymentService(
         pdfExporter.exportReport()
 
         return outputStream.toByteArray()
+    }
+
+    fun printFeeStatementInsurancePending(registerId: UUID): ByteArray {
+
+        val feeStatus: FeeStatus = FeeStatus.UNPAID
+        val item = paymentRepository.getDataExportStatementInsurancePending(registerId, feeStatus)
+        val reportStream =
+            this::class.java.getResourceAsStream("/jasper-templates/payment/bang_ke_bhtn_cho_xac_nhan.jrxml")
+                ?: throw RuntimeException("Không tìm thấy file bang_ke_bhtn_cho_xac_nhan.jrxml")
+        val jasperReport = JasperCompileManager.compileReport(reportStream)
+
+        val params = hashMapOf<String, Any>(
+            "siteName" to (item.siteName ?: ""),
+            "siteAddress" to (item.siteAddress ?: ""),
+            "sitePhone" to (item.sitePhone ?: ""),
+            "siteEmail" to (item.siteEmail ?: ""),
+            "customerCode" to (item.customerCode ?: ""),
+            "registerCode" to (item.registerCode ?: ""),
+            "customerName" to (item.customerName ?: ""),
+            "dateOfBirth" to (item.dateOfBirth ?: ""),
+            "age" to (item.age ?: ""),
+            "gender" to (item.gender ?: ""),
+            "phoneNumber" to (item.phoneNumber ?: ""),
+            "fullAddress" to (item.fullAddress ?: ""),
+            "registerDate" to (item.registerDate ?: ""),
+            "diagnosis" to (item.diagnosis ?: ""),
+            "conclusion" to (item.conclusion ?: ""),
+            "insurance" to (item.conclusion ?: ""),
+            "insuranceNumber" to (item.conclusion ?: ""),
+            "totalMoney" to formatCurrency(item.totalMoney),
+            "totalMoneyDoc" to numberToVietnameseCurrency(item.totalMoney),
+        )
+
+        val feeDetails = paymentRepository.getLstRegisterServicePendingInsuranceByRegisterId(registerId, feeStatus)
+        val dataSource = JRBeanCollectionDataSource(feeDetails)
+
+        val jasperPrint = JasperFillManager.fillReport(
+            jasperReport,
+            params,
+            dataSource
+        )
+
+        return JasperExportManager.exportReportToPdf(jasperPrint)
     }
 
 }

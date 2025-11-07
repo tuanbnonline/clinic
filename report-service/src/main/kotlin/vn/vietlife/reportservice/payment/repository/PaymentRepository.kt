@@ -297,6 +297,7 @@ FROM hms.fee_detail fd
          LEFT JOIN system.sys_service_group sg ON hrs.service_group_id = sg.id
          LEFT JOIN system.sys_service ss ON hrs.service_id = ss.id
 WHERE hrs.register_id = :registerId
+  AND hrs.is_cancel = FALSE
     """, nativeQuery = true
     )
     fun getFeeDetailsByRegisterId(registerId: UUID?): List<FeeDetailRes>
@@ -1153,4 +1154,64 @@ WHERE sid.service_insurance_id = :serviceInsuranceId
     """, nativeQuery = true
     )
     fun getLstServiceInsuranceDetailByServiceInsuranceId(serviceInsuranceId: UUID): List<ServiceInsuranceDetailPrintRes>
+
+    @Query(
+        """
+       SELECT hp.code                                 AS customerCode,
+       hr.code                                 AS registerCode,
+       hp.full_name                            AS customerName,
+       gender.name                             AS gender,
+       hr.age                                  AS age,
+       hp.phone_number                         AS phoneNumber,
+       hp.full_address                         AS fullAddress,
+       TO_CHAR(hr.register_date, 'DD/MM/YYYY') AS registerDate,
+       ss.name                                 AS siteName,
+       ss.full_add                             AS siteAddress,
+       ss.phone_number                         AS sitePhone,
+       ss.email                                AS siteEmail,
+       ss.fax_number                           AS siteFax,
+       SUM(rs.quantity * rs.price)             AS totalMoney,
+       ec.definitive_diagnosis                 AS diagnosis,
+       ec.treatment_conclusion                 AS conclusion,
+       insurance.name                          AS insurance,
+       pis.number                              AS insuranceNumber
+
+FROM hms.register hr
+         LEFT JOIN hms.patient hp ON hr.patient_id = hp.id
+         LEFT JOIN system.sys_site ss ON hr.site_id = ss.id
+         LEFT JOIN system.sys_category gender
+                   ON hp.gender = gender.id
+                       AND gender.is_active = TRUE
+                       AND gender.is_deleted = FALSE
+         LEFT JOIN hms.register_service rs ON hr.id = rs.register_id AND (rs.fee_status IS NULL OR rs.fee_status = cast(:#{#feeStatus.name} as hms.fee_status))
+         LEFT JOIN hms.exam e ON hr.id = e.register_id
+         LEFT JOIN hms.exam_conclusion ec ON e.id = ec.exam_id
+         LEFT JOIN hms.patient_insurance pis ON hp.id = pis.patient_id AND hr.id = pis.register_id
+         LEFT JOIN system.sys_category insurance ON pis.brand = insurance.id
+WHERE hr.id = :registerId
+GROUP BY hp.code, hr.code, hp.full_name, gender.name, hr.age, hp.phone_number,
+         hp.full_address, hr.register_date, ss.name, ss.full_add, ss.phone_number, ss.email, ss.fax_number,
+         ec.definitive_diagnosis, ec.treatment_conclusion, insurance.name, pis.number
+    """, nativeQuery = true
+    )
+    fun getDataExportStatementInsurancePending(registerId: UUID?, feeStatus: FeeStatus): InsuranceStatementPendingConfirm
+
+    @Query(
+        """
+       SELECT hrs.id                   AS registerServiceId,
+       hrs.service_group_id     AS serviceGroupId,
+       sg.name                  AS serviceGroupName,
+       ss.name                  AS serviceName,
+       hrs.price                AS price,
+       hrs.quantity             AS quantity,
+       hrs.price * hrs.quantity AS intoMoney
+FROM hms.register_service hrs
+         LEFT JOIN system.sys_service_group sg ON hrs.service_group_id = sg.id
+         LEFT JOIN system.sys_service ss ON hrs.service_id = ss.id
+WHERE hrs.register_id = :registerId
+  AND hrs.is_deleted = FALSE AND hrs.is_active = TRUE
+AND hrs.fee_status = cast(:#{#feeStatus.name} as hms.fee_status )
+    """, nativeQuery = true
+    )
+    fun getLstRegisterServicePendingInsuranceByRegisterId(registerId: UUID?, feeStatus: FeeStatus): List<RegisterServicePendingInsurance>
 }

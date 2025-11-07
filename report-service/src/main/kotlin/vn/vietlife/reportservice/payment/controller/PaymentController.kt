@@ -250,11 +250,21 @@ class PaymentController(
     }
 
     @PostMapping("serviceInsurance/{serviceInsuranceId}")
-    fun printServiceInsuranceStatement( @PathVariable serviceInsuranceId: UUID): ResponseEntity<ByteArray> {
+    fun printServiceInsuranceStatement(@PathVariable serviceInsuranceId: UUID): ResponseEntity<ByteArray> {
         val pdfBytes = paymentService.printServiceInsuranceStatement(serviceInsuranceId)
 
         return ResponseEntity.ok()
             .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=bang_ke_bhtn.pdf")
+            .contentType(MediaType.APPLICATION_PDF)
+            .body(pdfBytes)
+    }
+
+    @PostMapping("serviceInsurance/pending/{registerId}")
+    fun printInsuranceStatementPendingConfirm(@PathVariable registerId: UUID): ResponseEntity<ByteArray> {
+        val pdfBytes = paymentService.printFeeStatementInsurancePending(registerId)
+
+        return ResponseEntity.ok()
+            .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=bang_ke_bhtn_cho_xac_nhan.pdf")
             .contentType(MediaType.APPLICATION_PDF)
             .body(pdfBytes)
     }
