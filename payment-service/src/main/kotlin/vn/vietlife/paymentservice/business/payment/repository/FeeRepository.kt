@@ -433,6 +433,7 @@ FROM hms.fee hf
 WHERE hf.is_active = TRUE
   AND hf.is_deleted = FALSE
   AND hp.is_deleted = FALSE
+  AND hf.is_cancel = FALSE
     AND (coalesce(:#{#searchModel.vnInsNum}, null) is null or
        lower(hr.vn_ins_num) like concat('%', lower(:#{#searchModel.vnInsNum}), '%'))
   AND (coalesce(:#{#searchModel.gender}, null) IS NULL OR hp.gender = :#{#searchModel.gender})

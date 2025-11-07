@@ -427,3 +427,35 @@ interface ServiceInsuranceDetailPrintRes {
     var quantity: Int?
     var intoMoney: BigDecimal?
 }
+
+interface InsuranceStatementPendingConfirm {
+    var customerCode: String?
+    var registerCode: String?
+    var customerName: String?
+    var gender: String?
+    var age: String?
+    var dateOfBirth: String?
+    var phoneNumber: String?
+    var fullAddress: String?
+    var registerDate: String?
+    var siteName: String?
+    var siteAddress: String?
+    var sitePhone: String?
+    var siteEmail: String?
+    var siteFax: String?
+    var totalMoney: BigDecimal?
+    var diagnosis: String?
+    var conclusion: String?
+    var insuranceNumber: String?
+    var insurance: String?
+}
+
+interface RegisterServicePendingInsurance {
+    var serviceGroupId: UUID?
+    var serviceGroupName: String?
+    var serviceName: String?
+    var unit: String?
+    var price: BigDecimal?
+    var quantity: Int?
+    var intoMoney: BigDecimal?
+}
