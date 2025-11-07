@@ -63,6 +63,7 @@ interface StockDocumentProjection {
     fun getStatus(): StockDocumentStatus?
     fun getIsReceived(): Boolean?
     fun getStockDocumentRef(): UUID?
+    fun getStockDocumentRefCode(): String?
     fun getNote(): String?
     fun getStockOutRequests(): Boolean?
     fun getStockOutForecasts(): Boolean?

@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.pharmaservice.business.constant.ENDPOINT_PREFIX
-import vn.vietlife.pharmaservice.business.pharma.dto.request.stockExpirationWarning.SearchStockExpirationWarning
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stockexpirationwarning.SearchStockExpirationWarning
 import vn.vietlife.pharmaservice.business.pharma.service.StockExpirationWarningService
 import vn.vietlife.utils.payload.BaseResponse
 

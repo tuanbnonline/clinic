@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.pharmaservice.business.constant.ENDPOINT_PREFIX
-import vn.vietlife.pharmaservice.business.pharma.dto.request.reportStorageStock.SearchReportStorageStock
+import vn.vietlife.pharmaservice.business.pharma.dto.request.reportstoragestock.SearchReportStorageStock
 import vn.vietlife.pharmaservice.business.pharma.service.ReportStorageStockService
 import vn.vietlife.utils.payload.BaseResponse
 

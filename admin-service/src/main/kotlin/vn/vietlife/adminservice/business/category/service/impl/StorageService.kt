@@ -96,7 +96,7 @@ class StorageService(
 
     fun searchAllStorages(search: SearchModel): List<Storage> {
         return repository.searchAllStorages(search.apply {
-            siteId = requestUtils.getSiteId()
+            if (siteId == null) siteId = requestUtils.getSiteId()
         })
     }
 }

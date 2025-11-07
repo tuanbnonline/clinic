@@ -7,7 +7,7 @@ import vn.vietlife.pharmaservice.business.constant.PresType
 import vn.vietlife.pharmaservice.business.pharma.dto.request.DispensePresRequestDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.PresPatientSearchRequestDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentPresDTO
-import vn.vietlife.pharmaservice.business.pharma.dto.request.stockPres.*
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stockpres.*
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentPres
 import vn.vietlife.pharmaservice.business.pharma.service.StockPresService
 import vn.vietlife.utils.feign.dto.request.ExamPrescriptionFeignRequest

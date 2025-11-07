@@ -7,14 +7,7 @@ import org.springframework.stereotype.Repository
 import vn.vietlife.core.constant.outpatient.ExaminationDocType
 import vn.vietlife.reportservice.form.entity.PrintReportEntity
 import vn.vietlife.reportservice.form.payload.RegisterOrderPrintRequest
-import vn.vietlife.reportservice.form.payload.projection.examination.ExamPrescriptionDetailProjection
-import vn.vietlife.reportservice.form.payload.projection.examination.ExamPrescriptionProjection
-import vn.vietlife.reportservice.form.payload.projection.examination.ExaminationResultProjection
-import vn.vietlife.reportservice.form.payload.projection.examination.RegisterOrderProjection
-import vn.vietlife.reportservice.form.payload.projection.examination.RegisterOrderServicesProjection
-import vn.vietlife.reportservice.form.payload.projection.examination.RegisterPrescriptionDetailProjection
-import vn.vietlife.reportservice.form.payload.projection.examination.RegisterProjection
-import vn.vietlife.reportservice.form.payload.projection.examination.SpecialistExaminationResultProjection
+import vn.vietlife.reportservice.form.payload.projection.examination.*
 import java.util.*
 
 @Repository

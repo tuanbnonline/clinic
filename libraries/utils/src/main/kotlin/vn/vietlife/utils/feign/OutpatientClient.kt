@@ -1,6 +1,7 @@
 package vn.vietlife.utils.feign
 
 import org.springframework.cloud.openfeign.FeignClient
+import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
@@ -24,9 +25,9 @@ interface OutpatientClient {
     @GetMapping("/api/v1/patients/{id}")
     fun getById(@PathVariable id: UUID): FeignResponse<PatientFeignResponse>
 
-    @PostMapping("api/v1/customers")
+    @PostMapping("api/v1/customers", consumes = [MediaType.MULTIPART_FORM_DATA_VALUE])
     fun createCustomer(
-        @RequestBody request: CustomerFeignRequest,
+        @ModelAttribute request: CustomerFeignRequest,
     ): FeignResponse<PatientFeignResponse>
 
     @GetMapping("/api/v1/register-service/{id}")
@@ -45,9 +46,17 @@ interface OutpatientClient {
     fun insertExam(@RequestBody lstRegisterServiceId: MutableList<UUID>): ResponseEntity<Void>
 
     @PutMapping("/api/v1/register-service/update-execute-parachlinical")
-    fun updateRegisterServiceWhenExecuteParaclinical(@RequestParam registerServiceId: UUID, @RequestParam registerServiceStatus: RegisterServiceStatus?, @RequestParam userService: UUID?, isFilm: Boolean): ResponseEntity<Void>
+    fun updateRegisterServiceWhenExecuteParaclinical(
+        @RequestParam registerServiceId: UUID,
+        @RequestParam registerServiceStatus: RegisterServiceStatus?,
+        @RequestParam userService: UUID?,
+        isFilm: Boolean,
+    ): ResponseEntity<Void>
 
     @PutMapping("/api/v1/register-service/update-cancel-parachlinical")
-    fun updateStatusRegisterServiceWhenCancelParaclinical(@RequestParam registerServiceId: UUID, @RequestParam registerServiceStatus: RegisterServiceStatus?): ResponseEntity<Void>
+    fun updateStatusRegisterServiceWhenCancelParaclinical(
+        @RequestParam registerServiceId: UUID,
+        @RequestParam registerServiceStatus: RegisterServiceStatus?,
+    ): ResponseEntity<Void>
 
 }
