@@ -13,8 +13,11 @@ import vn.vietlife.reportservice.export.JoinType
 import vn.vietlife.reportservice.export.SelectFieldSpec
 import vn.vietlife.reportservice.export.TableQuery
 import java.math.BigDecimal
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 
 @Service
 class JooqService {
@@ -32,14 +35,27 @@ class JooqService {
 
         joins.forEach { jq ->
             val table = toJooqTable(jq)
+            val schema = jq.schema
             val condition = jq.onConditions.map { cond ->
                 val left = DSL.field(DSL.name(cond.left.tableAlias, cond.left.column))
-                val right = when (val r = cond.right) {
+                var right = when (val r = cond.right) {
                     is FieldRefQuery -> DSL.field(DSL.name(r.tableAlias, r.column))
                     else -> DSL.`val`(r)
                 }
                 when (cond.operator) {
-                    "=" -> left.eq(right)
+                    "=" -> {
+                        if (!cond.left.type.isNullOrBlank()) {
+                            val castedRight = DSL.field(
+                                "{0}::{1}",
+                                Any::class.java,
+                                DSL.`val`(cond.right),
+                                DSL.sql("${schema}.${cond.left.type}")
+                            )
+                            left.eq(castedRight)
+                        } else {
+                            left.eq(right)
+                        }
+                    }
                     ">" -> left.gt(right)
                     "<" -> left.lt(right)
                     "!=" -> left.ne(right)
@@ -326,7 +342,24 @@ class JooqService {
 
                 val typedValue: Any? = when (cond.type?.lowercase()) {
                     "number" -> cond.value as Number?
-                    "date" -> LocalDate.parse(cond.value as CharSequence) // yyyy-MM-dd
+                    //input 2025-10-26T17:00:00.000Z
+                    "date" -> {
+                        val str = cond.value?.toString()
+                        when {
+                            str.isNullOrBlank() -> null
+                            str.endsWith("Z") -> {
+                                Instant.parse(str)
+                                    .atZone(ZoneId.systemDefault())
+                                    .toLocalDate()
+                            }
+                            str.contains("T") -> {
+                                LocalDateTime.parse(str, DateTimeFormatter.ISO_DATE_TIME).toLocalDate()
+                            }
+                            else -> {
+                                LocalDate.parse(str, DateTimeFormatter.ISO_DATE)
+                            }
+                        }
+                    }
                     "datetime", "timestamp" -> LocalDateTime.parse(cond.value as String) // yyyy-MM-ddTHH:mm:ss
                     "boolean" -> cond.value as Boolean
                     else -> cond.value // mặc định string
