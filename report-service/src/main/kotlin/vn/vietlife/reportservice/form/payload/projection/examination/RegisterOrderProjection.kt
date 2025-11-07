@@ -23,4 +23,5 @@ interface RegisterOrderServicesProjection {
     val serviceName: String
     val quantity: String
     val serviceDepartment: String
+    val registerOrderNumber: String
 }
