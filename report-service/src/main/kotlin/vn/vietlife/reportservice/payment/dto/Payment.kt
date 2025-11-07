@@ -286,4 +286,144 @@ interface FeeDetailRes {
     var feeTotalRevenue: BigDecimal?
 }
 
+data class PaymentWaitingRequestDTO(
+    var customerCode: String?,
+    var registerCode: String?,
+    var customerName: String?,
+    var acceptFromDate: LocalDate? = null,
+    var acceptToDate: LocalDate? = null,
+    var revenueType: String?,
+    var requestType: UUID?,
+)
 
+interface PaymentWaitingResponse {
+    val patientId: UUID?
+    val customerCode: String?
+    val registerCode: String?
+    val customerName: String?
+    val yearOfBirth: String?
+    val requestType: String?
+    val amountWaiting: BigDecimal?
+    val receptionDate: String?
+    val revenueType: String?
+    val registerId: UUID?
+    val serviceComboCustomerId: UUID?
+    val siteId: UUID?
+}
+
+data class TransactionHistorySearchModel(
+    val cashierShift: String? = null,
+    val customerCode: String? = null,
+    val registerCode: String? = null,
+    val customerName: String? = null,
+    val keywords: String? = null,
+    val acceptFromDate: LocalDate? = null,
+    val acceptToDate: LocalDate? = null,
+    val registerTypeId: UUID? = null,
+    val paymentMethodId: UUID? = null,
+    val typeTransaction: String? = null,
+    val voteNumber: String? = null,
+    val employee: String? = null,
+    val transactionFromDate: LocalDate? = null,
+    val transactionToDate: LocalDate? = null,
+)
+
+interface FeeResponseSearchDataModel {
+    val customerCode: String?
+    val registerCode: String?
+    val customerName: String?
+    val yearOfBirth: String?
+    val patientId: UUID?
+    val transactionDate: String?
+    val transactionType: String?
+    val amount: BigDecimal?
+    val profileCode: String?
+    val employeeName: String?
+}
+
+data class ServiceInsuranceSearchModel(
+    var registerCode: String?,
+    var patientName: String?,
+    var gender: UUID?,
+    var fromDateOfBirth: LocalDate? = null,
+    var toDateOfBirth: LocalDate? = null,
+    var fromDatePayment: LocalDate? = null,
+    var toDatePayment: LocalDate? = null,
+)
+
+interface ServiceInsuranceSearchDataModel {
+    val serviceInsuranceId: UUID?
+    val patientCode: String?
+    val registerCode: String?
+    val patientName: String?
+    val yearOfBirth: String?
+    val createdAt: String?
+    val totalInsuranceAmount: BigDecimal?
+    val registerId: UUID?
+    val siteId: UUID?
+    val employee: String?
+    val feeType: String?
+    val feeNumber: String?
+}
+
+data class FeeReturnSearchModel(
+    var returnNo: String? = null,
+    var shiftCode: String? = null,
+    var employeeName: String? = null,
+    var returnFromDate: LocalDate? = null,
+    var returnToDate: LocalDate? = null,
+    var customerCode: String? = null,
+    var customerName: String? = null,
+    var typeReturn: UUID? = null,
+    var requestType: UUID? = null,
+    var siteId: UUID? = null,
+)
+
+interface FeeReturnSearchDataModel {
+    var feeReturnId: UUID?
+    var customerName: String?
+    var returnNo: String?
+    var feeReturn: BigDecimal?
+    var feeReturnReason: String?
+    var typeReturn: String?
+    var employee: String?
+}
+
+data class DiscountSearchModel(
+    var discountNo: String? = null,
+    var shiftCode: String? = null,
+    var employeeName: String? = null,
+    var discountFromDate: LocalDate? = null,
+    var discountToDate: LocalDate? = null,
+    var customerCode: String? = null,
+    var customerName: String? = null,
+    var discountMethod: Long? = null,
+    var requestType: UUID? = null,
+    var siteId: UUID? = null,
+)
+
+interface FeeDiscountSearchDataModel {
+    var discountId: UUID?
+    var customerName: String?
+    var description: String?
+    var discountTotal: BigDecimal?
+    var discountReason: UUID?
+    var discountReasonName: String?
+    var discountType: Long?
+    var discountMethod: String?
+    var employee: String?
+}
+
+interface ServiceInsuranceDetailPrintRes {
+    var serviceInsuranceDetailId: UUID?
+    var registerId: UUID?
+    var registerServiceId: UUID?
+    var insuranceRate: BigDecimal?
+    var insuranceAmount: BigDecimal?
+    var serviceGroupId: UUID?
+    var serviceGroupName: String?
+    var serviceName: String?
+    var price: BigDecimal?
+    var quantity: Int?
+    var intoMoney: BigDecimal?
+}

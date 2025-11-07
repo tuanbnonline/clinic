@@ -8,6 +8,6 @@ enum class RegisterServiceStatus {
     PENDING_CONFIRMATION,
     PENDING_RESULT,
     RELEASE_RESULTS,
-    CANCELLED,
+    CANCELED,
     EXECUTED,
 }

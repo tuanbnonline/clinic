@@ -1,5 +1,6 @@
 package vn.vietlife.reportservice.form.payload.projection.examination
 
+import java.time.LocalDate
 import java.time.LocalDateTime
 
 interface ExamPrescriptionProjection {
@@ -14,6 +15,11 @@ interface ExamPrescriptionProjection {
     val note: String
     val orderAt: LocalDateTime
     val orderDoctor: String
+    val examDate: LocalDate
+    val patientDateOfBirth: LocalDate
+    val icdCode: String
+    val icdContent: String
+    val appointmentDate: LocalDateTime
 }
 
 interface ExamPrescriptionDetailProjection {

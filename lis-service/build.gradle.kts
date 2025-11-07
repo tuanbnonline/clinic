@@ -7,6 +7,7 @@ plugins {
     id("io.spring.dependency-management") version "1.1.7"
     kotlin("plugin.jpa") version "1.9.25"
 }
+
 val springCloudVersion by extra("2024.0.1")
 
 group = "vn.vietlife"
@@ -15,12 +16,16 @@ version = "0.0.1-SNAPSHOT"
 repositories {
     mavenCentral()
 }
-
+configurations.all {
+    exclude(group = "org.springframework.boot", module = "spring-boot-starter-logging")
+}
 dependencies {
     implementation(project(":libraries:utils"))
     implementation(project(":libraries:core"))
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
-    implementation("org.springframework.boot:spring-boot-starter-web")
+    implementation("org.springframework.boot:spring-boot-starter-web"){
+        exclude(group = "org.springframework.boot", module = "spring-boot-starter-logging")
+    }
     implementation("com.fasterxml.jackson.module:jackson-module-kotlin")
     implementation("org.jetbrains.kotlin:kotlin-reflect")
     implementation("org.modelmapper:modelmapper:3.2.2")

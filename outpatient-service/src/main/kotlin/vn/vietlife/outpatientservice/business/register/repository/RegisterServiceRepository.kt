@@ -47,7 +47,7 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
                            WHERE hrs.register_id = :registerId
                              AND hrs.exam_id = :examId
                              AND hrs.service_id = rs.service_id
-                             AND hrs.status IN (cast(:executeStatuses as  hms.register_service_status[]))
+                             AND hrs.status = ANY(string_to_array(:executeStatuses, ',')::hms.register_service_status[])
                              AND hrs.is_deleted = false)              AS execute
             FROM hms.register_service rs
                      LEFT JOIN system.sys_service s ON rs.service_id = s.id AND s.is_active = true AND s.is_deleted = false
@@ -65,7 +65,7 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
         siteId: UUID,
         registerId: UUID,
         examId: UUID,
-        executeStatuses: List<RegisterServiceStatus>,
+        executeStatuses: String,
     ): List<PrescribedServicesProjection>
 
     @Query(
@@ -159,9 +159,6 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
     )
     fun findAllWaitingPatientService(
         serviceIds: List<UUID>,
-        pendingExecutionStatus: RegisterServiceStatus = RegisterServiceStatus.PENDING_EXECUTION,
-        pendingPaymentStatus: RegisterServiceStatus = RegisterServiceStatus.PENDING_PAYMENT,
-        cancelledStatus: RegisterServiceStatus = RegisterServiceStatus.CANCELLED,
         localDateNow: LocalDate = LocalDate.now(),
         siteId: UUID? = null,
     ): List<PatientWaitingServiceProjection>
@@ -176,6 +173,18 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
     """
     )
     fun isRegisterIdPaid(registerId: UUID, feeStatusPaid: FeeStatus = FeeStatus.PAID): Boolean
+
+    @Query(
+        """
+        select count(rs) > 0
+        from RegisterServiceEntity rs
+        where rs.isActive = true and rs.isDeleted = false
+        and rs.feeStatus = :#{#feeStatusPaid}
+        and rs.registerId = :registerId
+        AND rs.examId = :examId
+    """
+    )
+    fun isExamPaid(registerId: UUID, examId: UUID, feeStatusPaid: FeeStatus = FeeStatus.PAID): Boolean
 
     @Query(
         """

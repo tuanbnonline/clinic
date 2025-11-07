@@ -3,12 +3,14 @@ package vn.vietlife.outpatientservice.business.examination.controller
 import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PatchMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.outpatientservice.business.examination.dto.request.AdditionalSpecialtyRequest
+import vn.vietlife.outpatientservice.business.examination.dto.request.CancelExamRequest
 import vn.vietlife.outpatientservice.business.examination.dto.request.ExamConclusionRequest
 import vn.vietlife.outpatientservice.business.examination.dto.request.ExamPrescriptionConsumableRequest
 import vn.vietlife.outpatientservice.business.examination.dto.request.ExaminationSearch
@@ -64,7 +66,10 @@ class ExaminationController(
     fun getByCode(registerCode: String) = BaseResponse(registerService.findOutpatientVisitByCode(registerCode))
 
     @PostMapping("/{examId}/survey")
-    fun saveSurvey(@PathVariable examId: UUID, @RequestBody examSurvey: ExamSurveyDTO): BaseResponse<Map<String, Any?>> {
+    fun saveSurvey(
+        @PathVariable examId: UUID,
+        @RequestBody examSurvey: ExamSurveyDTO
+    ): BaseResponse<Map<String, Any?>> {
         val exam = examService.findById(examId)
         if (exam.hasSurvey != examSurvey.hasSurvey) {
             exam.hasSurvey = examSurvey.hasSurvey
@@ -278,4 +283,10 @@ class ExaminationController(
             (department["departmentId"] as? String)?.toUuidOrNull()!!
         )
     )
+
+    @PatchMapping("/{examId}/cancel")
+    fun cancelExam(
+        @PathVariable examId: UUID,
+        @RequestBody cancelExamRequest: CancelExamRequest
+    ) = BaseResponse(examService.cancelExam(examId, cancelExamRequest))
 }

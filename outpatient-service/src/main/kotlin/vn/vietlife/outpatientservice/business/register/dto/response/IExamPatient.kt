@@ -21,4 +21,5 @@ interface IExamPatient {
     val examStatus: String
     val finishedAt: LocalDateTime?
     val hasSurvey: Boolean?
+    val nursingId: UUID?
 }

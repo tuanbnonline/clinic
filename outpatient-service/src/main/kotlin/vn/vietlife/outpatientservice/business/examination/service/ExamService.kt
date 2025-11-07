@@ -6,11 +6,16 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.constant.FixedCategoryCode
 import vn.vietlife.core.constant.outpatient.ExamIcdType
 import vn.vietlife.core.constant.outpatient.ExaminationDocType
 import vn.vietlife.core.constant.outpatient.ExaminationStatus
+import vn.vietlife.core.constant.outpatient.RegisterOrderStatus
+import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
+import vn.vietlife.core.constant.outpatient.RegisterStatus
 import vn.vietlife.core.constant.payment.FeeStatus
+import vn.vietlife.outpatientservice.business.examination.dto.request.CancelExamRequest
 import vn.vietlife.outpatientservice.business.examination.dto.request.ExaminationSearch
 import vn.vietlife.outpatientservice.business.examination.dto.request.NursingCareSearch
 import vn.vietlife.outpatientservice.business.examination.dto.response.projection.NursingCareProjection
@@ -18,6 +23,7 @@ import vn.vietlife.outpatientservice.business.examination.entity.ExamEntity
 import vn.vietlife.outpatientservice.business.examination.entity.ExamProtocol
 import vn.vietlife.outpatientservice.business.examination.exception.ExamException
 import vn.vietlife.outpatientservice.business.examination.exception.ExamNotFoundException
+import vn.vietlife.outpatientservice.business.examination.exception.ExamPreconditionFailedException
 import vn.vietlife.outpatientservice.business.examination.repository.ExamProtocolRepository
 import vn.vietlife.outpatientservice.business.examination.repository.ExamRepository
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
@@ -26,7 +32,10 @@ import vn.vietlife.outpatientservice.business.register.dto.response.IOutpatientV
 import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEntity
+import vn.vietlife.outpatientservice.business.register.exception.RegisterNotFoundException
+import vn.vietlife.outpatientservice.business.register.repository.RegisterOrderRepository
 import vn.vietlife.outpatientservice.business.register.repository.RegisterRepository
+import vn.vietlife.outpatientservice.business.register.repository.RegisterServiceRepository
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.jpa.JpaUtils
 import vn.vietlife.utils.string.StringFormat
@@ -42,6 +51,8 @@ class ExamService(
     private val examProtocolRepository: ExamProtocolRepository,
     private val requestUtils: RequestUtils,
     private val registerRepository: RegisterRepository,
+    private val registerServiceRepository: RegisterServiceRepository,
+    private val registerOrderRepository: RegisterOrderRepository,
     private val jpaUtils: JpaUtils,
 ) {
     val logger: Logger = LoggerFactory.getLogger(this::class.java)
@@ -232,7 +243,63 @@ class ExamService(
         }
     }
 
-    fun deleteAllByRegisterId(registerId:UUID): List<ExamEntity> {
+    fun deleteAllByRegisterId(registerId: UUID): List<ExamEntity> {
         return examRepository.deleteByRegisterId(registerId)
+    }
+
+    @Transactional
+    fun cancelExam(examId: UUID, cancelExamRequest: CancelExamRequest): ExamEntity {
+        val registerId = cancelExamRequest.registerId
+        val primaryExamId = cancelExamRequest.primaryExamId
+
+        val isRegisterPaid = registerServiceRepository.isExamPaid(registerId, examId)
+
+        if (isRegisterPaid) {
+            throw ExamPreconditionFailedException(
+                "examPaid",
+                "This exam contains a paid service, so it cannot be canceled"
+            )
+        }
+
+        var exam = findById(examId).apply {
+            examStatus = ExaminationStatus.CANCELED
+            cancelReason = cancelExamRequest.cancelReason
+            isActive = false
+            isDeleted = true
+        }
+        exam = examRepository.save(exam)
+
+        val registerOrders = registerOrderRepository.findByExamId(examId)
+        val registerServices = registerServiceRepository.findAllByExamId(examId)
+        registerOrders.forEach {
+            it.status = RegisterOrderStatus.CANCELED
+//            it.isActive = false
+//            it.isDeleted = true
+        }
+        registerServices.forEach {
+            it.status = RegisterServiceStatus.CANCELED
+//            it.isActive = false
+//            it.isDeleted = true
+        }
+        registerServiceRepository.saveAll(registerServices)
+        registerOrderRepository.saveAll(registerOrders)
+
+        val countExam = examRepository.countByRegisterIdAndIsActiveTrueAndIsDeletedFalse(registerId)
+        if (countExam == 1L) {
+            val register = registerRepository.findById(registerId)
+                .orElseThrow { RegisterNotFoundException("notFound", "RegisterNotFoundException") }
+            register.apply {
+                status = RegisterStatus.CANCELED
+            }
+            registerRepository.save(register)
+        }
+
+        if (primaryExamId != null && exam.examDocType == ExaminationDocType.PRIMARY) {
+            val primaryExam = findById(primaryExamId)
+            primaryExam.examDocType = ExaminationDocType.PRIMARY
+            examRepository.save(primaryExam)
+        }
+
+        return exam
     }
 }

@@ -13,8 +13,10 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
+import vn.vietlife.core.constant.payment.FeeCashOtherType
 import vn.vietlife.core.constant.payment.FeeStatus
 import vn.vietlife.core.constant.payment.FeeType
+import vn.vietlife.core.constant.payment.FeeTypeExpense
 import vn.vietlife.paymentservice.business.payment.constant.MEMBERCARD
 import vn.vietlife.paymentservice.business.payment.constant.VOUCHER
 import vn.vietlife.paymentservice.business.payment.dto.request.RegisterCompletePaymentSearchModel
@@ -55,6 +57,7 @@ class FeeService(
     private val voucherHistoryService: VoucherHistoryService,
     private val membershipHistoryService: MembershipHistoryService,
     private val jpaUtils: JpaUtils,
+    private val serviceInsuranceService: ServiceInsuranceService,
 ) {
 
     val logger = LoggerFactory.getLogger(this::class.java)
@@ -143,7 +146,6 @@ class FeeService(
                     patientPay = request.feeModel?.patientPaymentAmount
                     patientLeftover = request.feeModel?.patientLeftover
                     paymentContent = "Thu phí chi phí khám chữa bệnh"
-
                 }
 
                 feeRepository.save(hmsFee)
@@ -253,6 +255,13 @@ class FeeService(
                 // insert fee_method
                 val paymentMethodId = request.feeModel?.paymentMethodId
                 saveFeeMethod(hmsFee, paymentMethodId)
+
+                //update service_ínsurance
+                if (request.feeModel?.serviceInsuranceId != null) serviceInsuranceService.updateAddFeeId(
+                    request.feeModel.serviceInsuranceId,
+                    hmsFee.id
+                )
+
             }
 
             return hmsFee;
@@ -271,7 +280,9 @@ class FeeService(
         pageable: Pageable
     ): Page<FeeResponseSearchDataModel> {
         val siteId = requestUtils.getSiteId()
-        return feeRepository.searchTransactionHistory(search, siteId, pageable)
+        val feeExpenseType = FeeTypeExpense.PATIENT
+        val feeCashOtherType = FeeCashOtherType.PATIENT
+        return feeRepository.searchTransactionHistory(search, siteId, feeExpenseType, feeCashOtherType, pageable)
     }
 
     @Transactional

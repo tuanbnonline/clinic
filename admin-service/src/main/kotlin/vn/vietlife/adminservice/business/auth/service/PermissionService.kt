@@ -1,7 +1,7 @@
 package vn.vietlife.adminservice.business.auth.service
 
 import com.fasterxml.jackson.databind.ObjectMapper
-import org.springframework.data.redis.core.RedisTemplate
+import org.redisson.api.RedissonClient
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.adminservice.business.auth.dto.response.UserRoleMenuActionResponse
@@ -27,12 +27,12 @@ class PermissionService(
     private val userRoleMenuActionService: UserRoleMenuActionService,
     private val userService: UserService,
     private val actionService: ActionService,
-    private val redisTemplate: RedisTemplate<String, Any>
+    private val redissonClient: RedissonClient
 ) : ACategoryService<Permission>(
     repository,
     objectMapper
 ) {
-    val SECURITY_CACHE_TOPIC = "security-cache-invalidate"
+    val PERMISSION_MENU_CACHE_INVALIDATE_TOPIC = "permission-menu-cache-invalidate"
     override val categoryType: CategoryType
         get() = CategoryType.PERMISSION
 
@@ -81,10 +81,9 @@ class PermissionService(
                 UserRoleMenuAction::menuId.name to it.menuId,
             )
         }
-        redisTemplate.convertAndSend(
-            SECURITY_CACHE_TOPIC,
-            objectMapper.writeValueAsString(userMenus)
-        )
+
+        val topic = redissonClient.getTopic(PERMISSION_MENU_CACHE_INVALIDATE_TOPIC)
+        topic.publish(objectMapper.writeValueAsString(userMenus))
     }
 
     fun getRoleMenuActionByRoleId(roleId: UUID) = roleMenuActionRepository.findByRoleId(roleId)

@@ -48,4 +48,19 @@ class FormController(
         examinationReportService.examPrescriptionManual(examId)
             .toPdfResponse("Đơn thuốc kê ngoài")
 
+    @PostMapping("prescription/{examCode}")
+    fun exportPrescription(@PathVariable examCode: String) =
+        examinationReportService.examPrescriptionForExamination(examCode)
+            .toPdfResponse("Đơn thuốc $examCode") //634
+
+    @PostMapping("register-orders-summary")
+    fun exportPdfRegisterOrderSummary(@RequestBody registerOrderNumberList: RegisterOrderPrintRequest) =
+        examinationReportService.registerOrderSummary(registerOrderNumberList)
+            .toPdfResponse("Phiếu chỉ định dịch vụ tổng hợp $registerOrderNumberList")
+
+    @PostMapping("register-order-follow-up-appointment/{examId}")
+    fun exportRegisterOrderFollowUpAppointment(@PathVariable examId: UUID) =
+        examinationReportService.exportRegisterOrderFollowUpAppointment(examId)
+            .toPdfResponse("Phiếu hẹn tái khám")
+
 }

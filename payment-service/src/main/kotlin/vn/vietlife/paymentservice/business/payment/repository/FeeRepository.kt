@@ -5,7 +5,10 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
+import vn.vietlife.core.constant.payment.FeeCashOtherType
 import vn.vietlife.core.constant.payment.FeeStatus
+import vn.vietlife.core.constant.payment.FeeType
+import vn.vietlife.core.constant.payment.FeeTypeExpense
 import vn.vietlife.paymentservice.business.payment.dto.request.RegisterCompletePaymentSearchModel
 import vn.vietlife.paymentservice.business.payment.dto.request.TransactionHistorySearchModel
 import vn.vietlife.paymentservice.business.payment.dto.response.*
@@ -36,8 +39,7 @@ interface FeeRepository : JpaRepository<Fee, UUID> {
        hrs.type_price_id          AS typePriceId,
        f.is_cancel                AS feeIsCancel,
        f.fee_number               AS feeNumber,
-       fc.cancel_no               AS cancelNo,
-       si.total_insurance_amount  AS insuranceAmount
+       fc.cancel_no               AS cancelNo
 
 
 FROM hms.register_service hrs
@@ -47,7 +49,6 @@ FROM hms.register_service hrs
          LEFT JOIN system.sys_category sc ON hrs.type_price_id = sc.id
          LEFT JOIN hms.fee f ON f.register_id = hrs.register_id
          LEFT JOIN hms.fee_cancel fc ON f.id = fc.fee_cancel_ref
-         LEFT JOIN hms.service_insurance si ON hrs.register_id = si.register_id
 WHERE hr.id = CAST(:registerId AS uuid)
   AND hp.is_deleted = FALSE
   AND hp.is_active = TRUE
@@ -56,8 +57,9 @@ WHERE hr.id = CAST(:registerId AS uuid)
   AND hr.is_deleted = FALSE
   AND hr.is_active = TRUE
   AND (
-  (:statusPayment = FALSE AND (hrs.fee_status IS NULL OR hrs.fee_status = 0))
-  OR (:statusPayment = TRUE AND (hrs.fee_status IS NULL OR hrs.fee_status = 0 OR hrs.fee_status = 1))
+  (:statusPayment = FALSE AND (hrs.fee_status IS NULL OR hrs.fee_status = cast(:#{#feeStatusUnPaid.name} as hms.fee_status)))
+  OR (:statusPayment = TRUE AND (hrs.fee_status IS NULL OR hrs.fee_status = cast(:#{#feeStatusUnPaid.name} as hms.fee_status)
+   OR hrs.fee_status = cast(:#{#feeStatusPaid.name} as hms.fee_status)))
 )
     """,
         nativeQuery = true
@@ -65,7 +67,9 @@ WHERE hr.id = CAST(:registerId AS uuid)
     fun getLstRSForPayment(
         registerId: UUID,
         statusPayment: Boolean,
-        pageable: Pageable
+        pageable: Pageable,
+        feeStatusUnPaid: FeeStatus = FeeStatus.UNPAID,
+        feeStatusPaid: FeeStatus = FeeStatus.PAID
     ): Page<RegisterServiceResponse>
 
     @Query(
@@ -89,134 +93,144 @@ WHERE hf.is_deleted = FALSE
 
     @Query(
         value = """
-            SELECT 
-                t.customerCode,
-                t.registerCode,
-                t.customerName,
-                t.yearOfBirth,
-                t.transactionDate,
-                t.transactionType,
-                t.amount,
-                t.profileCode,
-                t.employeeName,
-                t.source_table,
-                t.siteId
-            FROM (
-                -- fee
-                SELECT 
-                    hp.code             AS customerCode,
-                    hr.code             AS registerCode,
-                    hp.full_name        AS customerName,
-                    hp.year_of_birth    AS yearOfBirth,
-                    f.fee_date          AS transactionDate,
-                    CASE
-                        WHEN f.fee_type = 0 THEN 'Thu dịch vụ chỉ định'
-                        WHEN f.fee_type = 1 THEN 'Tạm ứng'
-                        WHEN f.fee_type = 2 THEN 'Hoàn trả'
-                        WHEN f.fee_type = 3 THEN 'Thu gói'
-                        WHEN f.fee_type = 4 THEN 'Thu thuốc'
-                        ELSE 'Không xác định'
-                    END                 AS transactionType,
-                    f.fee_payment_total AS amount,
-                    f.fee_number        AS profileCode,
-                    se.full_name        AS employeeName,
-                    'fee'               AS source_table,
-                     f.site_id          AS siteId
-                FROM hms.fee f
-                LEFT JOIN hms.register hr ON f.register_id = hr.id AND hr.is_active = TRUE AND hr.is_deleted = FALSE
-                LEFT JOIN hms.patient hp ON f.pid = hp.id AND hp.is_deleted = FALSE
-                LEFT JOIN system.sys_employee se ON f.fee_emp = se.id
+            SELECT t.customerCode,
+       t.registerCode,
+       t.customerName,
+       t.yearOfBirth,
+       t.transactionDate,
+       t.transactionType,
+       t.amount,
+       t.profileCode,
+       t.employeeName,
+       t.source_table,
+       t.siteId
+FROM (
+         -- fee
+         SELECT hp.code             AS customerCode,
+                hr.code             AS registerCode,
+                hp.full_name        AS customerName,
+                hp.year_of_birth    AS yearOfBirth,
+                f.fee_date          AS transactionDate,
+                fee_type_map.name   AS transactionType,
+                f.fee_payment_total AS amount,
+                f.fee_number        AS profileCode,
+                se.full_name        AS employeeName,
+                'fee'               AS source_table,
+                f.site_id           AS siteId
+         FROM hms.fee f
+                  LEFT JOIN hms.register hr ON f.register_id = hr.id AND hr.is_active = TRUE AND hr.is_deleted = FALSE
+                  LEFT JOIN hms.patient hp ON f.pid = hp.id AND hp.is_deleted = FALSE
+                  LEFT JOIN system.sys_employee se ON f.fee_emp = se.id
+                  LEFT JOIN (VALUES ('T', 'Thu dịch vụ chỉ định'),
+                                    ('A', 'Tạm ứng'),
+                                    ('H', 'Hoàn trả'),
+                                    ('G', 'Thu gói'),
+                                    ('P', 'Thu thuốc')) AS fee_type_map(type, name)
+                            ON f.fee_type::text = fee_type_map.type
+         WHERE f.is_active = TRUE
+           AND f.is_deleted = FALSE
 
-                WHERE f.is_active = TRUE AND f.is_deleted = FALSE
+         UNION ALL
 
-                UNION ALL
+         -- fee_advance
+         SELECT hp.code,
+                hr.code,
+                hp.full_name,
+                hp.year_of_birth,
+                fa.fee_advance_time,
+                'Tạm ứng',
+                fa.fee_advance,
+                fa.advance_no,
+                se.full_name,
+                'fee_advance',
+                fa.site_id AS siteId
+         FROM hms.fee_advance fa
+                  LEFT JOIN hms.register hr ON fa.register_id = hr.id AND hr.is_active = TRUE AND hr.is_deleted = FALSE
+                  LEFT JOIN hms.patient hp ON fa.patient_id = hp.id AND hp.is_deleted = FALSE
+                  LEFT JOIN system.sys_employee se ON fa.employee_id = se.id
+         WHERE fa.is_active = TRUE
+           AND fa.is_deleted = FALSE
 
-                -- fee_advance
-                SELECT 
-                    hp.code, hr.code, hp.full_name, hp.year_of_birth,
-                    fa.fee_advance_time,
-                    'Tạm ứng',
-                    fa.fee_advance,
-                    fa.advance_no,
-                    se.full_name,
-                    'fee_advance',
-                    fa.site_id AS siteId
-                FROM hms.fee_advance fa
-                LEFT JOIN hms.register hr ON fa.register_id = hr.id AND hr.is_active = TRUE AND hr.is_deleted = FALSE
-                LEFT JOIN hms.patient hp ON fa.patient_id = hp.id AND hp.is_deleted = FALSE
-                LEFT JOIN system.sys_employee se ON fa.employee_id = se.id
-                WHERE fa.is_active = TRUE AND fa.is_deleted = FALSE
+         UNION ALL
 
-                UNION ALL
+         -- fee_return
+         SELECT hp.code,
+                hr.code,
+                hp.full_name,
+                hp.year_of_birth,
+                fr.fee_return_time,
+                sc.name,
+                fr.fee_return,
+                fr.return_no,
+                se.full_name,
+                'fee_return',
+                fr.site_id
+         FROM hms.fee_return fr
+                  LEFT JOIN hms.register hr ON fr.register_id = hr.id AND hr.is_active = TRUE AND hr.is_deleted = FALSE
+                  LEFT JOIN hms.patient hp ON fr.patient_id = hp.id AND hp.is_deleted = FALSE
+                  LEFT JOIN system.sys_employee se ON fr.employee_id = se.id
+                  LEFT JOIN system.sys_category sc ON fr.type_return = sc.id
+         WHERE fr.is_active = TRUE
+           AND fr.is_deleted = FALSE
 
-                -- fee_return
-                SELECT 
-                    hp.code, hr.code, hp.full_name, hp.year_of_birth,
-                    fr.fee_return_time,
-                    sc.name,
-                    fr.fee_return,
-                    fr.return_no,
-                    se.full_name,
-                    'fee_return',
-                    fr.site_id
-                FROM hms.fee_return fr
-                LEFT JOIN hms.register hr ON fr.register_id = hr.id AND hr.is_active = TRUE AND hr.is_deleted = FALSE
-                LEFT JOIN hms.patient hp ON fr.patient_id = hp.id AND hp.is_deleted = FALSE
-                LEFT JOIN system.sys_employee se ON fr.employee_id = se.id
-                LEFT JOIN system.sys_category sc ON fr.type_return = sc.id
-                WHERE fr.is_active = TRUE AND fr.is_deleted = FALSE
+         UNION ALL
 
-                UNION ALL
+         -- fee_expense
+         SELECT CASE WHEN fe.type = cast(:#{#feeExpenseType.name} as hms.fee_type_expense) THEN hp.code ELSE NULL END,
+                NULL,
+                CASE WHEN fe.type = cast(:#{#feeExpenseType.name} as hms.fee_type_expense) THEN hp.full_name ELSE NULL END,
+                CASE
+                    WHEN fe.type = cast(:#{#feeExpenseType.name} as hms.fee_type_expense) THEN hp.year_of_birth
+                    ELSE NULL END,
+                fe.date,
+                fee_type_expense.name,
+                fe.total,
+                fe.code,
+                se.full_name,
+                'fee_expense',
+                fe.site_id
+         FROM hms.fee_expense fe
+                  LEFT JOIN hms.patient hp
+                            ON fe.type = cast(:#{#feeExpenseType.name} as hms.fee_type_expense) AND
+                               fe.received_id = hp.id AND
+                               hp.is_deleted = FALSE
+                  LEFT JOIN system.sys_employee se ON fe.employee = se.id
+                  LEFT JOIN (VALUES ('PATIENT', 'Chi cho bệnh nhân'),
+                                    ('INTERNAL', 'Chi nội bộ'),
+                                    ('OTHER', 'Chi khác')) AS fee_type_expense(type, name)
+                            ON fe.type::text = fee_type_expense.type
+         WHERE fe.is_active = TRUE
+           AND fe.is_deleted = FALSE
 
-                -- fee_expense
-                SELECT 
-                    CASE WHEN fe.type = 0 THEN hp.code ELSE NULL END,
-                    NULL,
-                    CASE WHEN fe.type = 0 THEN hp.full_name ELSE NULL END,
-                    CASE WHEN fe.type = 0 THEN hp.year_of_birth ELSE NULL END,
-                    fe.date,
-                    CASE
-                        WHEN fe.type = 0 THEN 'Chi cho bệnh nhân'
-                        WHEN fe.type = 1 THEN 'Chi nội bộ'
-                        WHEN fe.type = 2 THEN 'Chi khác'
-                        ELSE 'Không xác định'
-                    END,
-                    fe.total,
-                    fe.code,
-                    se.full_name,
-                    'fee_expense',
-                    fe.site_id
-                FROM hms.fee_expense fe
-                LEFT JOIN hms.patient hp ON fe.type = 0 AND fe.received_id = hp.id AND hp.is_deleted = FALSE
-                LEFT JOIN system.sys_employee se ON fe.employee = se.id
-                WHERE fe.is_active = TRUE AND fe.is_deleted = FALSE
+         UNION ALL
 
-                UNION ALL
-
-                -- fee_cash_other
-                SELECT 
-                    CASE WHEN fc.type = 0 THEN hp.code ELSE NULL END,
-                    NULL,
-                    CASE WHEN fc.type = 0 THEN hp.full_name ELSE NULL END,
-                    CASE WHEN fc.type = 0 THEN hp.year_of_birth ELSE NULL END,
-                    fc.date,
-                    CASE
-                        WHEN fc.type = 0 THEN 'Thu từ bệnh nhân'
-                        WHEN fc.type = 1 THEN 'Thu từ nội bộ'
-                        WHEN fc.type = 2 THEN 'Thu khác'
-                        ELSE 'Không xác định'
-                    END,
-                    fc.total,
-                    fc.code,
-                    se.full_name,
-                    'fee_cash_other',
-                    fc.site_id
-                FROM hms.fee_cash_other fc
-                LEFT JOIN hms.patient hp ON fc.type = 0 AND fc.payer_id = hp.id AND hp.is_deleted = FALSE
-                LEFT JOIN system.sys_employee se ON fc.employee = se.id
-                WHERE fc.is_active = TRUE AND fc.is_deleted = FALSE
-            ) t
-            WHERE 1 = 1
+         -- fee_cash_other
+         SELECT CASE WHEN fc.type = cast(:#{#feeCashOtherType.name} as hms.fee_cash_other_type) THEN hp.code ELSE NULL END,
+                NULL,
+                CASE
+                    WHEN fc.type = cast(:#{#feeCashOtherType.name} as hms.fee_cash_other_type) THEN hp.full_name
+                    ELSE NULL END,
+                CASE
+                    WHEN fc.type = cast(:#{#feeCashOtherType.name} as hms.fee_cash_other_type) THEN hp.year_of_birth
+                    ELSE NULL END,
+                fc.date,
+                fee_cash_other_type.name,
+                fc.total,
+                fc.code,
+                se.full_name,
+                'fee_cash_other',
+                fc.site_id
+         FROM hms.fee_cash_other fc
+                  LEFT JOIN hms.patient hp ON fc.type = cast(:#{#feeCashOtherType.name} as hms.fee_cash_other_type) AND
+                                              fc.payer_id = hp.id AND hp.is_deleted = FALSE
+                  LEFT JOIN system.sys_employee se ON fc.employee = se.id
+                  LEFT JOIN (VALUES ('PATIENT', 'Thu từ bệnh nhân'),
+                                    ('INTERNAL', 'Thu từ nội bộ'),
+                                    ('OTHER', 'Thu khác')) AS fee_cash_other_type(type, name)
+                            ON fc.type::text = fee_cash_other_type.type
+         WHERE fc.is_active = TRUE
+           AND fc.is_deleted = FALSE) t
+WHERE 1 = 1
             AND
                 (coalesce(:#{#searchModel.customerCode}, null) is null or lower(t.customerCode) like concat('%',lower(:#{#searchModel.customerCode}),'%'))
             AND
@@ -238,119 +252,130 @@ WHERE hf.is_deleted = FALSE
             SELECT COUNT(1)
             FROM (
                 -- fee
-                SELECT 
-                    hp.code             AS customerCode,
-                    hr.code             AS registerCode,
-                    hp.full_name        AS customerName,
-                    hp.year_of_birth    AS yearOfBirth,
-                    f.fee_date          AS transactionDate,
-                    CASE
-                        WHEN f.fee_type = 0 THEN 'Thu dịch vụ chỉ định'
-                        WHEN f.fee_type = 1 THEN 'Tạm ứng'
-                        WHEN f.fee_type = 2 THEN 'Hoàn trả'
-                        WHEN f.fee_type = 3 THEN 'Thu gói'
-                        WHEN f.fee_type = 4 THEN 'Thu thuốc'
-                        ELSE 'Không xác định'
-                    END                 AS transactionType,
-                    f.fee_payment_total AS amount,
-                    f.fee_number        AS profileCode,
-                    se.full_name        AS employeeName,
-                    'fee'               AS source_table,
-                    f.site_id           AS siteId
-                FROM hms.fee f
-                LEFT JOIN hms.register hr ON f.register_id = hr.id AND hr.is_active = TRUE AND hr.is_deleted = FALSE
-                LEFT JOIN hms.patient hp ON f.pid = hp.id AND hp.is_deleted = FALSE
-                LEFT JOIN system.sys_employee se ON f.fee_emp = se.id
+         SELECT hp.code             AS customerCode,
+                hr.code             AS registerCode,
+                hp.full_name        AS customerName,
+                hp.year_of_birth    AS yearOfBirth,
+                f.fee_date          AS transactionDate,
+                fee_type_map.name   AS transactionType,
+                f.fee_payment_total AS amount,
+                f.fee_number        AS profileCode,
+                se.full_name        AS employeeName,
+                'fee'               AS source_table,
+                f.site_id           AS siteId
+         FROM hms.fee f
+                  LEFT JOIN hms.register hr ON f.register_id = hr.id AND hr.is_active = TRUE AND hr.is_deleted = FALSE
+                  LEFT JOIN hms.patient hp ON f.pid = hp.id AND hp.is_deleted = FALSE
+                  LEFT JOIN system.sys_employee se ON f.fee_emp = se.id
+                  LEFT JOIN (VALUES ('T', 'Thu dịch vụ chỉ định'),
+                                    ('A', 'Tạm ứng'),
+                                    ('H', 'Hoàn trả'),
+                                    ('G', 'Thu gói'),
+                                    ('P', 'Thu thuốc')) AS fee_type_map(type, name)
+                            ON f.fee_type::text = fee_type_map.type
+         WHERE f.is_active = TRUE
+           AND f.is_deleted = FALSE
 
-                WHERE f.is_active = TRUE AND f.is_deleted = FALSE
+         UNION ALL
 
-                UNION ALL
+         -- fee_advance
+         SELECT hp.code,
+                hr.code,
+                hp.full_name,
+                hp.year_of_birth,
+                fa.fee_advance_time,
+                'Tạm ứng',
+                fa.fee_advance,
+                fa.advance_no,
+                se.full_name,
+                'fee_advance',
+                fa.site_id AS siteId
+         FROM hms.fee_advance fa
+                  LEFT JOIN hms.register hr ON fa.register_id = hr.id AND hr.is_active = TRUE AND hr.is_deleted = FALSE
+                  LEFT JOIN hms.patient hp ON fa.patient_id = hp.id AND hp.is_deleted = FALSE
+                  LEFT JOIN system.sys_employee se ON fa.employee_id = se.id
+         WHERE fa.is_active = TRUE
+           AND fa.is_deleted = FALSE
 
-                -- fee_advance
-                SELECT 
-                    hp.code, hr.code, hp.full_name, hp.year_of_birth,
-                    fa.fee_advance_time,
-                    'Tạm ứng',
-                    fa.fee_advance,
-                    fa.advance_no,
-                    se.full_name,
-                    'fee_advance',
-                    fa.site_id           AS siteId
-                FROM hms.fee_advance fa
-                LEFT JOIN hms.register hr ON fa.register_id = hr.id AND hr.is_active = TRUE AND hr.is_deleted = FALSE
-                LEFT JOIN hms.patient hp ON fa.patient_id = hp.id AND hp.is_deleted = FALSE
-                LEFT JOIN system.sys_employee se ON fa.employee_id = se.id
-                WHERE fa.is_active = TRUE AND fa.is_deleted = FALSE
+         UNION ALL
 
-                UNION ALL
+         -- fee_return
+         SELECT hp.code,
+                hr.code,
+                hp.full_name,
+                hp.year_of_birth,
+                fr.fee_return_time,
+                sc.name,
+                fr.fee_return,
+                fr.return_no,
+                se.full_name,
+                'fee_return',
+                fr.site_id
+         FROM hms.fee_return fr
+                  LEFT JOIN hms.register hr ON fr.register_id = hr.id AND hr.is_active = TRUE AND hr.is_deleted = FALSE
+                  LEFT JOIN hms.patient hp ON fr.patient_id = hp.id AND hp.is_deleted = FALSE
+                  LEFT JOIN system.sys_employee se ON fr.employee_id = se.id
+                  LEFT JOIN system.sys_category sc ON fr.type_return = sc.id
+         WHERE fr.is_active = TRUE
+           AND fr.is_deleted = FALSE
 
-                -- fee_return
-                SELECT 
-                    hp.code, hr.code, hp.full_name, hp.year_of_birth,
-                    fr.fee_return_time,
-                    sc.name,
-                    fr.fee_return,
-                    fr.return_no,
-                    se.full_name,
-                    'fee_return',
-                    fr.site_id           AS siteId
-                FROM hms.fee_return fr
-                LEFT JOIN hms.register hr ON fr.register_id = hr.id AND hr.is_active = TRUE AND hr.is_deleted = FALSE
-                LEFT JOIN hms.patient hp ON fr.patient_id = hp.id AND hp.is_deleted = FALSE
-                LEFT JOIN system.sys_employee se ON fr.employee_id = se.id
-                LEFT JOIN system.sys_category sc ON fr.type_return = sc.id
-                WHERE fr.is_active = TRUE AND fr.is_deleted = FALSE
+         UNION ALL
 
-                UNION ALL
+         -- fee_expense
+         SELECT CASE WHEN fe.type = cast(:#{#feeExpenseType.name} as hms.fee_type_expense) THEN hp.code ELSE NULL END,
+                NULL,
+                CASE WHEN fe.type = cast(:#{#feeExpenseType.name} as hms.fee_type_expense) THEN hp.full_name ELSE NULL END,
+                CASE
+                    WHEN fe.type = cast(:#{#feeExpenseType.name} as hms.fee_type_expense) THEN hp.year_of_birth
+                    ELSE NULL END,
+                fe.date,
+                fee_type_expense.name,
+                fe.total,
+                fe.code,
+                se.full_name,
+                'fee_expense',
+                fe.site_id
+         FROM hms.fee_expense fe
+                  LEFT JOIN hms.patient hp
+                            ON fe.type = cast(:#{#feeExpenseType.name} as hms.fee_type_expense) AND
+                               fe.received_id = hp.id AND
+                               hp.is_deleted = FALSE
+                  LEFT JOIN system.sys_employee se ON fe.employee = se.id
+                  LEFT JOIN (VALUES ('PATIENT', 'Chi cho bệnh nhân'),
+                                    ('INTERNAL', 'Chi nội bộ'),
+                                    ('OTHER', 'Chi khác')) AS fee_type_expense(type, name)
+                            ON fe.type::text = fee_type_expense.type
+         WHERE fe.is_active = TRUE
+           AND fe.is_deleted = FALSE
 
-                -- fee_expense
-                SELECT 
-                    CASE WHEN fe.type = 0 THEN hp.code ELSE NULL END,
-                    NULL,
-                    CASE WHEN fe.type = 0 THEN hp.full_name ELSE NULL END,
-                    CASE WHEN fe.type = 0 THEN hp.year_of_birth ELSE NULL END,
-                    fe.date,
-                    CASE
-                        WHEN fe.type = 0 THEN 'Chi cho bệnh nhân'
-                        WHEN fe.type = 1 THEN 'Chi nội bộ'
-                        WHEN fe.type = 2 THEN 'Chi khác'
-                        ELSE 'Không xác định'
-                    END,
-                    fe.total,
-                    fe.code,
-                    se.full_name,
-                    'fee_expense',
-                    fe.site_id           AS siteId
-                FROM hms.fee_expense fe
-                LEFT JOIN hms.patient hp ON fe.type = 0 AND fe.received_id = hp.id AND hp.is_deleted = FALSE
-                LEFT JOIN system.sys_employee se ON fe.employee = se.id
-                WHERE fe.is_active = TRUE AND fe.is_deleted = FALSE
+         UNION ALL
 
-                UNION ALL
-
-                -- fee_cash_other
-                SELECT 
-                    CASE WHEN fc.type = 0 THEN hp.code ELSE NULL END,
-                    NULL,
-                    CASE WHEN fc.type = 0 THEN hp.full_name ELSE NULL END,
-                    CASE WHEN fc.type = 0 THEN hp.year_of_birth ELSE NULL END,
-                    fc.date,
-                    CASE
-                        WHEN fc.type = 0 THEN 'Thu từ bệnh nhân'
-                        WHEN fc.type = 1 THEN 'Thu từ nội bộ'
-                        WHEN fc.type = 2 THEN 'Thu khác'
-                        ELSE 'Không xác định'
-                    END,
-                    fc.total,
-                    fc.code,
-                    se.full_name,
-                    'fee_cash_other',
-                    fc.site_id           AS siteId
-                    
-                FROM hms.fee_cash_other fc
-                LEFT JOIN hms.patient hp ON fc.type = 0 AND fc.payer_id = hp.id AND hp.is_deleted = FALSE
-                LEFT JOIN system.sys_employee se ON fc.employee = se.id
-                WHERE fc.is_active = TRUE AND fc.is_deleted = FALSE
+         -- fee_cash_other
+         SELECT CASE WHEN fc.type = cast(:#{#feeCashOtherType.name} as hms.fee_cash_other_type) THEN hp.code ELSE NULL END,
+                NULL,
+                CASE
+                    WHEN fc.type = cast(:#{#feeCashOtherType.name} as hms.fee_cash_other_type) THEN hp.full_name
+                    ELSE NULL END,
+                CASE
+                    WHEN fc.type = cast(:#{#feeCashOtherType.name} as hms.fee_cash_other_type) THEN hp.year_of_birth
+                    ELSE NULL END,
+                fc.date,
+                fee_cash_other_type.name,
+                fc.total,
+                fc.code,
+                se.full_name,
+                'fee_cash_other',
+                fc.site_id
+         FROM hms.fee_cash_other fc
+                  LEFT JOIN hms.patient hp ON fc.type = cast(:#{#feeCashOtherType.name} as hms.fee_cash_other_type) AND
+                                              fc.payer_id = hp.id AND hp.is_deleted = FALSE
+                  LEFT JOIN system.sys_employee se ON fc.employee = se.id
+                  LEFT JOIN (VALUES ('PATIENT', 'Thu từ bệnh nhân'),
+                                    ('INTERNAL', 'Thu từ nội bộ'),
+                                    ('OTHER', 'Thu khác')) AS fee_cash_other_type(type, name)
+                            ON fc.type::text = fee_cash_other_type.type
+         WHERE fc.is_active = TRUE
+           AND fc.is_deleted = FALSE
             ) t
             WHERE 1 = 1
                       AND
@@ -375,6 +400,8 @@ WHERE hf.is_deleted = FALSE
     fun searchTransactionHistory(
         searchModel: TransactionHistorySearchModel?,
         siteId: UUID?,
+        feeExpenseType: FeeTypeExpense?,
+        feeCashOtherType: FeeCashOtherType?,
         pageable: Pageable
     ): Page<FeeResponseSearchDataModel>
 
@@ -394,11 +421,12 @@ WHERE hf.is_deleted = FALSE
        hf.fee_status        AS feeStatus,
        se.full_name        AS feeEmp,
        hf.register_id       AS registerId,
-       hf.service_combo_customer_id AS serviceComboCustomerId
+       hf.service_combo_customer_id AS serviceComboCustomerId,
+       hf.isvat             AS vat
 
 FROM hms.fee hf
          LEFT JOIN hms.register hr
-                   ON hf.fee_type = 0 AND hf.register_id = hr.id AND hr.is_active = TRUE AND hr.is_deleted = FALSE
+                   ON hf.fee_type = cast(:#{#feeType.name} as hms.fee_type) AND hf.register_id = hr.id AND hr.is_active = TRUE AND hr.is_deleted = FALSE
          LEFT JOIN hms.patient hp ON hf.pid = hp.id
          LEFT JOIN system.sys_category gender ON hp.gender = gender.id AND gender.is_deleted = FALSE AND gender.is_active = TRUE
          LEFT JOIN system.sys_employee se ON hf.fee_emp = se.id
@@ -421,7 +449,8 @@ ORDER BY hf.fee_time DESC
     )
     fun searchFeeComplete(
         searchModel: RegisterCompletePaymentSearchModel?,
-        pageable: Pageable
+        pageable: Pageable,
+        feeType: FeeType? = FeeType.T
     ): Page<RegisterCompletePaymentSearchDataModel>
 
     @Query(

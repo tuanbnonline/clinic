@@ -42,15 +42,17 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID> {
                p.gender        AS patientGender,
                g.name          AS patientGenderName,
                p.year_of_birth AS patientAge,
-               p.date_of_birth AS patientBirth
+               p.date_of_birth AS patientBirth,
+               en.id           AS nursingId
             FROM hms.exam e
                  LEFT JOIN hms.register r ON r.id = e.register_id
                  LEFT JOIN hms.patient p ON p.id = r.patient_id AND p.is_deleted = FALSE AND p.is_active = TRUE
+                 LEFT JOIN hms.exam_nursing en ON e.id = en.exam_id AND r.id = en.register_id
                  LEFT JOIN system.sys_category g ON p.gender = g.id AND g.is_deleted = FALSE AND g.is_active = TRUE
                  LEFT JOIN system.sys_department d ON d.id = e.dept_id AND d.is_deleted = FALSE AND d.is_active = TRUE
                  LEFT JOIN system.sys_employee emp ON emp.id = e.doctor_id AND emp.is_deleted = FALSE AND emp.is_active = TRUE
                  LEFT JOIN system.sys_service s ON s.id = e.service_id AND s.is_deleted = FALSE AND s.is_active = TRUE
-            WHERE r.code = :registerCode
+            WHERE r.code = :registerCode AND e.is_deleted = FALSE AND e.is_active = TRUE
         """, nativeQuery = true
     )
     fun findByRegisterCode(registerCode: String): List<IExamPatient>
@@ -83,7 +85,8 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID> {
                    emp.full_name           AS doctorName,
                    r.created_at            AS createdAt,
                    r.register_type         AS registerType,
-                   rs.type_price_id        AS priceType
+                   rs.type_price_id        AS priceType,
+                   e.id                    AS examId
             FROM hms.exam e
                      LEFT JOIN hms.register r ON e.register_id = r.id
                      LEFT JOIN hms.patient p ON r.patient_id = p.id
@@ -108,6 +111,7 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID> {
                       WHEN r.no_fees = TRUE THEN true
                       ELSE rs.fee_status = cast(:#{#feeStatus?.name } as hms.fee_status)
                 END
+              AND e.is_deleted = FALSE AND e.is_active = TRUE
             ORDER BY r.created_at DESC
     """, nativeQuery = true
     )
@@ -134,7 +138,7 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID> {
                (SELECT STRING_AGG(ei.icd_code, ', ')
                 FROM hms.exam_icd ei
                 WHERE ei.exam_id = e.id
-                  AND ei.type = :examIcdType) AS icdCodes,
+                  AND ei.type = CAST(:#{#examIcdType.name} AS hms.exam_icd_type)) AS icdCodes,
                e.exam_status                  AS examStatus,
                e.finished_at                  AS finishedAt
         FROM hms.register r
@@ -191,7 +195,7 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID> {
                               registerType.is_deleted = false
                  LEFT JOIN system.sys_department d ON e.dept_id = d.id AND d.is_deleted = false AND d.is_active = true
                  LEFT JOIN system.sys_service s ON e.service_id = s.id AND s.is_deleted = false AND s.is_active = true
-                 LEFT JOIN hms.exam_icd ei ON e.id = ei.exam_id AND ei.type = :examIdcType AND ei.is_primary = true
+                 LEFT JOIN hms.exam_icd ei ON e.id = ei.exam_id AND ei.type = CAST(:#{#examIdcType.name} AS hms.exam_icd_type) AND ei.is_primary = true
                  LEFT JOIN system.sys_employee emp ON e.doctor_id = emp.id AND emp.is_deleted = false AND emp.is_active = true
                  JOIN hms.exam_nursing en ON e.id = en.exam_id
                  LEFT JOIN system.sys_category level ON en.level = level.id and level.is_active = true and level.is_deleted = false
@@ -239,4 +243,6 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID> {
 
 
     fun deleteByRegisterId(registerId: UUID): List<ExamEntity>
+
+    fun countByRegisterIdAndIsActiveTrueAndIsDeletedFalse(registerId: UUID): Long
 }

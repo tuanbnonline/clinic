@@ -106,6 +106,8 @@ class ExamConclusionService(
             return
         }
 
+        val isPrescriptionNull = prescription == null
+
         if (prescription == null || prescription.status == ExamPrescriptionStatus.PENDING) {
             prescription =
                 ExamPrescriptionEntity(
@@ -118,6 +120,16 @@ class ExamConclusionService(
             prescription.doctorId = requestUtils.getEmployeeId()
             prescription = examPrescriptionRepository.save(prescription)
 
+            if (isPrescriptionNull) {
+                pharmaClient.createStockByPres(
+                    ExamPrescriptionFeignRequest(
+                        examId = examId,
+                        prescriptionId = prescription.id,
+                        conclusion = conclusionPrescription
+                    ),
+                )
+            }
+
             val prescriptionDetails = getPrescriptionDetails(prescription.id!!)
             examPrescriptionDetailRepository.deleteAll(prescriptionDetails.map {
                 ExamPrescriptionDetailEntity(it.getId())
@@ -127,13 +139,6 @@ class ExamConclusionService(
                 examPrescriptionDetailRepository.saveAll(conclusionPrescription.detail!!.map {
                     ExamPrescriptionDetailEntity(it, examId, prescription.id)
                 })
-                pharmaClient.createStockByPres(
-                    ExamPrescriptionFeignRequest(
-                        examId = examId,
-                        prescriptionId = prescription.id,
-                        conclusion = conclusionPrescription
-                    ),
-                )
             }
 
         }

@@ -22,31 +22,8 @@ class SecurityCacheConfig(
     @Value("\${security.cacheL1.maximumSize}")
     private val l1MaximumSize: Long,
     @Value("\${security.cacheL1.ttl}")
-    private val l1Ttl: Long,
-    @Value("\${spring.data.redis.url}")
-    private val url: String,
-    @Value("\${spring.data.redis.password}")
-    private val password: String,
+    private val l1Ttl: Long
 ) {
-
-
-    @Bean(destroyMethod = "shutdown")
-    @Throws(IOException::class)
-    fun redisson(@Value("classpath:/redisson.yaml") configFile: Resource): RedissonClient {
-        val config: Config = Config.fromYAML(configFile.inputStream)
-        config.useSingleServer().address = url
-        config.useSingleServer().password = password
-        config.setLazyInitialization(true)
-        config.connectionListener = object : ConnectionListener {
-            override fun onConnect(addr: InetSocketAddress?) {
-            }
-
-            override fun onDisconnect(addr: InetSocketAddress?) {
-            }
-
-        }
-        return Redisson.create(config)
-    }
 
     @Bean
     fun securityCacheL1(): Cache<String, Set<String>> {
