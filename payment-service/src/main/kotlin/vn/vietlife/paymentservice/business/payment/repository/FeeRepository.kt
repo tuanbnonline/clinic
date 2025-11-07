@@ -421,7 +421,8 @@ WHERE 1 = 1
        hf.fee_status        AS feeStatus,
        se.full_name        AS feeEmp,
        hf.register_id       AS registerId,
-       hf.service_combo_customer_id AS serviceComboCustomerId
+       hf.service_combo_customer_id AS serviceComboCustomerId,
+       hf.isvat             AS vat
 
 FROM hms.fee hf
          LEFT JOIN hms.register hr
@@ -448,8 +449,8 @@ ORDER BY hf.fee_time DESC
     )
     fun searchFeeComplete(
         searchModel: RegisterCompletePaymentSearchModel?,
-        feeType: FeeType?,
-        pageable: Pageable
+        pageable: Pageable,
+        feeType: FeeType? = FeeType.T
     ): Page<RegisterCompletePaymentSearchDataModel>
 
     @Query(

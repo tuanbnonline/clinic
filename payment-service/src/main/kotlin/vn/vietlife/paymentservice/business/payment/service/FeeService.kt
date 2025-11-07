@@ -309,8 +309,7 @@ class FeeService(
         search: RegisterCompletePaymentSearchModel?,
         pageable: Pageable
     ): Page<RegisterCompletePaymentSearchDataModel> {
-        val feeType: FeeType = FeeType.T
-        return feeRepository.searchFeeComplete(search, feeType, pageable)
+        return feeRepository.searchFeeComplete(search, pageable)
     }
 
     @Transactional

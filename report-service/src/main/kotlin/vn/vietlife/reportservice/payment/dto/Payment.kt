@@ -365,3 +365,65 @@ interface ServiceInsuranceSearchDataModel {
     val feeType: String?
     val feeNumber: String?
 }
+
+data class FeeReturnSearchModel(
+    var returnNo: String? = null,
+    var shiftCode: String? = null,
+    var employeeName: String? = null,
+    var returnFromDate: LocalDate? = null,
+    var returnToDate: LocalDate? = null,
+    var customerCode: String? = null,
+    var customerName: String? = null,
+    var typeReturn: UUID? = null,
+    var requestType: UUID? = null,
+    var siteId: UUID? = null,
+)
+
+interface FeeReturnSearchDataModel {
+    var feeReturnId: UUID?
+    var customerName: String?
+    var returnNo: String?
+    var feeReturn: BigDecimal?
+    var feeReturnReason: String?
+    var typeReturn: String?
+    var employee: String?
+}
+
+data class DiscountSearchModel(
+    var discountNo: String? = null,
+    var shiftCode: String? = null,
+    var employeeName: String? = null,
+    var discountFromDate: LocalDate? = null,
+    var discountToDate: LocalDate? = null,
+    var customerCode: String? = null,
+    var customerName: String? = null,
+    var discountMethod: Long? = null,
+    var requestType: UUID? = null,
+    var siteId: UUID? = null,
+)
+
+interface FeeDiscountSearchDataModel {
+    var discountId: UUID?
+    var customerName: String?
+    var description: String?
+    var discountTotal: BigDecimal?
+    var discountReason: UUID?
+    var discountReasonName: String?
+    var discountType: Long?
+    var discountMethod: String?
+    var employee: String?
+}
+
+interface ServiceInsuranceDetailPrintRes {
+    var serviceInsuranceDetailId: UUID?
+    var registerId: UUID?
+    var registerServiceId: UUID?
+    var insuranceRate: BigDecimal?
+    var insuranceAmount: BigDecimal?
+    var serviceGroupId: UUID?
+    var serviceGroupName: String?
+    var serviceName: String?
+    var price: BigDecimal?
+    var quantity: Int?
+    var intoMoney: BigDecimal?
+}
