@@ -16,3 +16,8 @@ class ExamNotFoundException(code: String, message: String, data: Any? = null) :
     ExamException(code, message, data) {
     override fun getResponseCode(): ResponseCode = ResponseCode.OUTPATIENT_NOT_FOUND
 }
+
+class ExamPreconditionFailedException(code: String, message: String, data: Any? = null) :
+    ExamException(code, message, data) {
+    override fun getResponseCode(): ResponseCode = ResponseCode.OUTPATIENT_PRECONDITION_FAILED
+}

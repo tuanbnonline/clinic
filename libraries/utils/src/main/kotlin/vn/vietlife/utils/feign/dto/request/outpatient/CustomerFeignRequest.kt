@@ -4,6 +4,7 @@ import jakarta.validation.Valid
 import jakarta.validation.constraints.Email
 import jakarta.validation.constraints.NotNull
 import org.springframework.web.multipart.MultipartFile
+import vn.vietlife.utils.feign.dto.response.file.AttachmentFeignResponse
 import vn.vietlife.utils.validator.commons.telecomCode.TelecomCodeConstraint
 import java.time.LocalDate
 import java.util.*
@@ -22,7 +23,7 @@ data class CustomerFeignRequest(
 data class AdministrativeInformation(
     var id: UUID? = null,
     var avatar: MultipartFile? = null,
-    var avatarPath: String? = null,
+    var avatarAttachment: AttachmentFeignResponse? = null,
     var fullName: String? = null,
     var dateOfBirth: LocalDate? = null,
     var monthOld: Int? = null,

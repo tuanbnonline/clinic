@@ -4,13 +4,16 @@ import jakarta.transaction.Transactional
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
+import org.springframework.web.bind.annotation.RequestParam
 import vn.vietlife.paymentservice.business.payment.dto.request.InsuranceRequest
 import vn.vietlife.paymentservice.business.payment.dto.request.ServiceInsuranceSearchModel
 import vn.vietlife.paymentservice.business.payment.dto.response.ServiceInsuranceSearchDataModel
 import vn.vietlife.paymentservice.business.payment.entity.ServiceInsurance
+import vn.vietlife.paymentservice.business.payment.entity.ServiceInsuranceDetail
 import vn.vietlife.paymentservice.business.payment.repository.ServiceInsuranceRepository
 import vn.vietlife.utils.RequestUtils
 import java.math.BigDecimal
+import java.util.*
 
 @Service
 class ServiceInsuranceService(
@@ -27,13 +30,15 @@ class ServiceInsuranceService(
                 id = null
                 patientId = request.patientId
                 registerId = request.registerId
+                insuranceId = request.insuranceId
                 siteId = requestUtils.getSiteId()
                 totalInsuranceAmount = request.lstServiceInsuranceDetailRequest
                     .sumOf { it.insuranceAmount ?: BigDecimal.ZERO }
             }
             serviceInsuranceRepository.save(serviceInsurance)
             serviceInsurance.id?.let {
-                serviceInsuranceDetailService.createLstInsuranceDetail(request.lstServiceInsuranceDetailRequest,
+                serviceInsuranceDetailService.createLstInsuranceDetail(
+                    request.lstServiceInsuranceDetailRequest,
                     it
                 )
             }
@@ -59,5 +64,20 @@ class ServiceInsuranceService(
 //        }
         val siteId = requestUtils.getSiteId()
         return serviceInsuranceRepository.search(search, siteId, pageable)
+    }
+
+    fun getLstDetailsByInsuranceIdAndRegisterId(insuranceId: UUID, registerId: UUID): List<ServiceInsuranceDetail> {
+        return serviceInsuranceRepository.getLstDetailsByInsuranceIdAndRegisterId(insuranceId, registerId)
+    }
+
+    fun updateAddFeeId(serviceInsuranceId: UUID?, feeId: UUID?) {
+
+        serviceInsuranceId?.let { id ->
+            val serviceInsurance = serviceInsuranceRepository.findById(id).orElse(null)
+            if (serviceInsurance != null) {
+                serviceInsurance.feeId = feeId
+                serviceInsuranceRepository.save(serviceInsurance)
+            }
+        }
     }
 }

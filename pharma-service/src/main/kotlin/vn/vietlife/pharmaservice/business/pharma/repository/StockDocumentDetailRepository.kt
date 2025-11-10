@@ -200,7 +200,7 @@ interface StockDocumentDetailRepository : JpaRepository<StockDocumentDetail, UUI
             left join system.sys_category c on psdd.unit_id = c.id and c.is_deleted = false
             left join system.sys_pharma p on psdd.pharma_id = p.id and p.is_deleted = false
             left join system.sys_category priceType on psdd.price_type_id = priceType.id and p.is_deleted = false
-        where psdd.psd_id = :psdId
+        where psdd.psd_id = :psdId and psdd.is_deleted = false
     """, nativeQuery = true
     )
     fun getStockSupplierDetailItemByPsdId(psdId: UUID): List<StockSupplierDetailItemProjection>
@@ -233,4 +233,21 @@ interface StockDocumentDetailRepository : JpaRepository<StockDocumentDetail, UUI
         presDetailId: UUID,
         isDeleted: Boolean = false,
     ): MutableList<StockDocumentDetail>
+
+    @Query(
+        """
+        select psdd.*,
+               c.name as unitName,
+               p.name as pharmaName,
+               ssq.expire_date as expireDate,
+               ssq.quantity as stockAmount
+        from hms.pharma_stock_document_detail psdd 
+            join hms.pharma_stock_document psd on psdd.psd_id = psd.id and psd.is_active = true and psd.is_deleted = false
+            left join system.sys_category c on psdd.unit_id = c.id and c.is_active = true and c.is_deleted = false
+            left join system.sys_pharma p on psdd.pharma_id = p.id and p.is_active = true and p.is_deleted = false
+            left join hms.storage_stock_quantity ssq on psdd.pharma_id = ssq.pharma_id and psd.storage_out_id = ssq.storage_id and psdd.batch_number = ssq.batch_number
+        where psdd.psd_id = :psdId
+    """, nativeQuery = true
+    )
+    fun getStockTransferSiteDetailItemByPsdId(psdId: UUID): List<StockTransferSiteDetailItemProjection>
 }

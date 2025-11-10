@@ -26,4 +26,5 @@ data class FeeModel(
     val feePaymentDept: UUID?,
     val priceBase: BigDecimal?,
     val feeInsPayment: BigDecimal?,
+    val serviceInsuranceId: UUID?,
 )

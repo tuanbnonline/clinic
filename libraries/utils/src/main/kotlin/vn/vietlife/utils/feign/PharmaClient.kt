@@ -1,6 +1,7 @@
 package vn.vietlife.utils.feign
 
 import org.springframework.cloud.openfeign.FeignClient
+import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
@@ -33,4 +34,8 @@ interface PharmaClient {
 
     @PutMapping("/api/v1/stock-quantities/storage-period-beginning")
     fun updateStorageStockQuantity(@RequestBody body: List<StorageStockQuantityFeignRequest>): FeignResponse<Void>
+
+
+    @DeleteMapping("/api/v1/stock-pres/declined-pending-preses")
+    fun removePendingPres(): FeignResponse<List<Any>?>
 }

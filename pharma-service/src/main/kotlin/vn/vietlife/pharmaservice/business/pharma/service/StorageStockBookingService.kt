@@ -192,18 +192,17 @@ class StorageStockBookingService(
         }
     }
 
-    //TODO: Kiểm tra kĩ phần này
     fun distributeBatchByPharmaIdAndStorageId(
         pharmaId: UUID,
         storageId: UUID,
         quantity: Double,
-        ignoreBooking: Boolean = false,
     ): List<DistributedBatchPharma> {
         if (quantity <= 0) {
             return emptyList()
         }
-        //Tim cac lo thuoc pharmaId trong kho storage
-        val rs = mutableListOf<DistributedBatchPharma>()
+        // Kết quả phân lô
+        val result = mutableListOf<DistributedBatchPharma>()
+
         val batches = storageStockQuantityRepository.findAllByPharmaIdAndStorageId(
             pharmaId, storageId,
             Sort.by(
@@ -212,126 +211,53 @@ class StorageStockBookingService(
             )
         )
         if (batches.isEmpty()) {
-            return emptyList()
+            throw StorageStockBookingException("noBatchSatisfied", "Không tồn tại lô nào của dược được chọn")
         }
-        var quantityRemain = quantity
-        val batchIterator = batches.iterator()
-        when (ignoreBooking) {
-            true -> {
-                while (quantityRemain > 0 && batchIterator.hasNext()) {
-                    val currentBatch = batchIterator.next()
-                    if (currentBatch.quantity == null || currentBatch.quantity!! <= 0.0) {
-                        continue
-                    }
 
-                    if (currentBatch.quantity!! >= quantityRemain) {
-                        rs.add(
-                            DistributedBatchPharma(
-                                storageId = storageId,
-                                pharmaId = pharmaId,
-                                batchNumber = currentBatch.batchNumber!!,
-                                pricePurchase = currentBatch.pricePurchase,
-                                priceCost = currentBatch.priceCost,
-                                priceSell = currentBatch.priceSell,
-                                quantity = quantityRemain,
-                                expireDate = currentBatch.expireDate,
-                            )
-                        )
-                        quantityRemain = 0.0
-                    } else {
-                        rs.add(
-                            DistributedBatchPharma(
-                                storageId = storageId,
-                                pharmaId = pharmaId,
-                                batchNumber = currentBatch.batchNumber!!,
-                                pricePurchase = currentBatch.pricePurchase,
-                                priceCost = currentBatch.priceCost,
-                                priceSell = currentBatch.priceSell,
-                                quantity = currentBatch.quantity!!,
-                                expireDate = currentBatch.expireDate,
-                            )
-                        )
-                        quantityRemain -= currentBatch.quantity!!
-                    }
-                }
-                if (quantityRemain > 0) {
-                    throw StorageStockQuantityNotEnoughException("notEnough", "Not enough quantity pharma ")
-                }
-            }
+        var remainToDistribute = quantity
+        for (batch in batches) {
+            val totalInBatch = batch.quantity ?: continue
+            if (totalInBatch <= 0) continue
 
-            false -> {
-                var booking = getBookingByPharmaIdAndStorageId(
+            // ===== Bước 1: Lấy số lượng đã bị chiếm trong batch này =====
+            val bookedInBatch = getBookedQuantityForBatch(storageId, pharmaId, batch.batchNumber!!)
+
+            // ===== Bước 2: Tính số lượng thực có thể dùng =====
+            val available = totalInBatch - bookedInBatch
+            if (available <= 0) continue // Lô này hết tồn khả dụng
+
+            // ===== Bước 3: Tính số lượng sẽ phân cho lô này =====
+            val distributeQty = minOf(available, remainToDistribute)
+
+            // ===== Bước 4: Ghi nhận phân lô =====
+            result.add(
+                DistributedBatchPharma(
                     storageId = storageId,
                     pharmaId = pharmaId,
-                )?.bookingValue ?: 0.0
-                while (quantityRemain > 0 && batchIterator.hasNext()) {
-                    //B1: Phân lô cho những thuốc booking (xem lại có thể không cần phân lô chỉ cần đảm bảo đủ thuốc cho booking)
-                    //Nghĩa là có thể ktra: Tổng đã book + số lượng <= số lượng trong kho
-                    //B2: Sau khi phân lô cho các thuốc đang booking thì phân lô tiếp cho thuốc hiện tại
-                    //Cụ thể,
+                    batchNumber = batch.batchNumber!!,
+                    pricePurchase = batch.pricePurchase,
+                    priceCost = batch.priceCost,
+                    priceSell = batch.priceSell,
+                    quantity = distributeQty,
+                    expireDate = batch.expireDate,
+                    docRef = batch.docRef,
+                    docDate = batch.docDate
+                )
+            )
 
-                    val currentBatch = batchIterator.next()
-                    if (currentBatch.quantity == null || currentBatch.quantity!! <= 0.0) {
-                        continue
-                    }
-                    if (booking >= currentBatch.quantity!!) {
-                        booking -= currentBatch.quantity!!
-                    }
-                    if (0 < booking && booking < currentBatch.quantity!!) {
-                        booking = 0.0
-                        currentBatch.quantity = currentBatch.quantity!! - booking
-                    }
-                    if (booking > 0) {
-                        //Nghĩa là trừ booking, nếu booking chưa hết thì phải phân lô cho nó
-                        //Phải trừ hết trong booking mới được phân lô tiếp.
-                        continue
-                    }
-                    val remainInBatch = currentBatch.quantity!! - booking
-                    booking = 0.0
+            // ===== Bước 5: Trừ số lượng cần phân còn lại =====
+            remainToDistribute -= distributeQty
 
-
-                    if (remainInBatch >= quantityRemain) {
-                        rs.add(
-                            DistributedBatchPharma(
-                                storageId = storageId,
-                                pharmaId = pharmaId,
-                                batchNumber = currentBatch.batchNumber!!,
-                                pricePurchase = currentBatch.pricePurchase,
-                                priceCost = currentBatch.priceCost,
-                                priceSell = currentBatch.priceSell,
-                                quantity = quantityRemain,
-                                expireDate = currentBatch.expireDate,
-                                docRef = currentBatch.docRef,
-                                docDate = currentBatch.docDate
-                            )
-                        )
-                        quantityRemain = 0.0
-                    } else {
-                        rs.add(
-                            DistributedBatchPharma(
-                                storageId = storageId,
-                                pharmaId = pharmaId,
-                                batchNumber = currentBatch.batchNumber!!,
-                                pricePurchase = currentBatch.pricePurchase,
-                                priceCost = currentBatch.priceCost,
-                                priceSell = currentBatch.priceSell,
-                                quantity = remainInBatch,
-                                expireDate = currentBatch.expireDate,
-                                docRef = currentBatch.docRef,
-                                docDate = currentBatch.docDate
-                            )
-                        )
-                        quantityRemain -= remainInBatch
-                    }
-                }
-                if (quantityRemain > 0) {
-                    throw StorageStockQuantityNotEnoughException("notEnough", "Not enough quantity pharma ")
-                }
-            }
+            // Nếu đã đủ số lượng cần thì dừng luôn
+            if (remainToDistribute <= 0) break
         }
-
-        return rs
+        // ===== Bước 6: Kiểm tra đủ hàng không =====
+        if (remainToDistribute > 0) {
+            throw StorageStockQuantityNotEnoughException("notEnough", "Không đủ số lượng thuốc trong kho")
+        }
+        return result
     }
+
 
     fun minusStockQuantity(
         dto: DistributedBatchPharma,
@@ -420,4 +346,7 @@ class StorageStockBookingService(
         } ?: throw StorageStockBookingNotFoundException("notFound", "Storage stock booking not found")
     }
 
+    fun getBookedQuantityForBatch(storageId: UUID, pharmaId: UUID, batchNumber: String): Double {
+        return getByPharmaIdAndStorageIdAndBatchNumber(pharmaId, storageId, batchNumber)?.bookingValue ?: 0.0
+    }
 }

@@ -2,21 +2,9 @@ package vn.vietlife.pharmaservice.business.stockForecasting.controller
 
 import org.springframework.data.domain.Pageable
 import org.springframework.validation.annotation.Validated
-import org.springframework.web.bind.annotation.DeleteMapping
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.PathVariable
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.PutMapping
-import org.springframework.web.bind.annotation.RequestBody
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RequestParam
-import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.bind.annotation.*
 import vn.vietlife.pharmaservice.business.constant.ENDPOINT_PREFIX
-import vn.vietlife.pharmaservice.business.stockForecasting.dto.request.SatelliteSummaryRequest
-import vn.vietlife.pharmaservice.business.stockForecasting.dto.request.SearchForecastSummaryRequest
-import vn.vietlife.pharmaservice.business.stockForecasting.dto.request.SearchForecastingRequest
-import vn.vietlife.pharmaservice.business.stockForecasting.dto.request.SearchSatelliteSummaryList
-import vn.vietlife.pharmaservice.business.stockForecasting.dto.request.StockForecastingRequest
+import vn.vietlife.pharmaservice.business.stockForecasting.dto.request.*
 import vn.vietlife.pharmaservice.business.stockForecasting.service.StockForecastCentralService
 import vn.vietlife.pharmaservice.business.stockForecasting.service.StockForecastSatelliteService
 import vn.vietlife.pharmaservice.business.stockForecasting.service.StockForecastingService
@@ -128,23 +116,23 @@ class StorageForecastingController(
 
     @PostMapping("/summary/satellite")
     fun saveSatelliteSummary(
-        @RequestBody request: SatelliteSummaryRequest,
+        @RequestBody @Validated request: SatelliteSummaryRequest,
     ) = BaseResponse(storageForecastingSatelliteService.saveSatelliteSummary(request))
 
     @PostMapping("/summary/central")
     fun saveCentralSummary(
-        @RequestBody request: SatelliteSummaryRequest,
+        @RequestBody @Validated request: SatelliteSummaryRequest,
     ) = BaseResponse(storageForecastingCentralService.saveSatelliteSummary(request))
 
     @PutMapping("/summary/satellite/{forecastTotalId}")
     fun updateSatelliteSummary(
         @PathVariable forecastTotalId: UUID,
-        @RequestBody request: SatelliteSummaryRequest,
+        @RequestBody @Validated request: SatelliteSummaryRequest,
     ) = BaseResponse(storageForecastingSatelliteService.updateSatelliteSummary(forecastTotalId, request))
 
     @PutMapping("/summary/central/{forecastTotalId}")
     fun updateCentralSummary(
         @PathVariable forecastTotalId: UUID,
-        @RequestBody request: SatelliteSummaryRequest,
+        @RequestBody @Validated request: SatelliteSummaryRequest,
     ) = BaseResponse(storageForecastingCentralService.updateSatelliteSummary(forecastTotalId, request))
 }

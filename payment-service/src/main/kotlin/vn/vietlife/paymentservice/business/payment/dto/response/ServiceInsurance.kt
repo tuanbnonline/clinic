@@ -13,6 +13,8 @@ interface ServiceInsuranceSearchDataModel {
     val createdAt: LocalDate?
     val totalInsuranceAmount: BigDecimal?
     val registerId: UUID?
-    val siteId: UUID?
+//    val siteId: UUID?
     val employee: String?
+    val feeType: String?
+    val feeNumber: String?
 }

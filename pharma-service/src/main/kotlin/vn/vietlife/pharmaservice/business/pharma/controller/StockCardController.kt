@@ -10,7 +10,7 @@ import org.springframework.validation.annotation.Validated
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
-import vn.vietlife.pharmaservice.business.pharma.dto.request.stockCard.SearchStockCard
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stockcard.SearchStockCard
 import vn.vietlife.pharmaservice.business.pharma.service.StockCardService
 import vn.vietlife.utils.payload.BaseResponse
 

@@ -2,25 +2,12 @@ package vn.vietlife.pharmaservice.business.pharma.controller
 
 import org.springframework.data.domain.Pageable
 import org.springframework.validation.annotation.Validated
-import org.springframework.web.bind.annotation.DeleteMapping
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.PathVariable
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.PutMapping
-import org.springframework.web.bind.annotation.RequestBody
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RequestParam
-import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.bind.annotation.*
 import vn.vietlife.pharmaservice.business.constant.PresType
 import vn.vietlife.pharmaservice.business.pharma.dto.request.DispensePresRequestDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.PresPatientSearchRequestDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentPresDTO
-import vn.vietlife.pharmaservice.business.pharma.dto.request.stockPres.AddNewPharmaToPresRequest
-import vn.vietlife.pharmaservice.business.pharma.dto.request.stockPres.DeletePharmaFromPresRequest
-import vn.vietlife.pharmaservice.business.pharma.dto.request.stockPres.DispensePresRequest
-import vn.vietlife.pharmaservice.business.pharma.dto.request.stockPres.PayPresRequest
-import vn.vietlife.pharmaservice.business.pharma.dto.request.stockPres.StockDocumentRetailRequestDTO
-import vn.vietlife.pharmaservice.business.pharma.dto.request.stockPres.StockPresDetailItemRequest
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stockpres.*
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentPres
 import vn.vietlife.pharmaservice.business.pharma.service.StockPresService
 import vn.vietlife.utils.feign.dto.request.ExamPrescriptionFeignRequest
@@ -134,4 +121,7 @@ class StockPresController(
     @DeleteMapping("/delete-pharma-from-pres")
     fun deletePharmaFromPres(@RequestBody request: DeletePharmaFromPresRequest) =
         BaseResponse(stockPresService.deletePharmaFromPres(request))
+
+    @DeleteMapping("/declined-pending-preses")
+    fun removePendingPres() = BaseResponse(stockPresService.declinedPendingPreses())
 }

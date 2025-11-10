@@ -1,5 +1,6 @@
 package vn.vietlife.pharmaservice.business.stockForecasting.dto.response
 
+import vn.vietlife.core.constant.pharma.StockForecastStatus
 import vn.vietlife.pharmaservice.business.stockForecasting.entity.StockForecasting
 import java.time.LocalDate
 import java.time.LocalTime
@@ -15,11 +16,13 @@ data class StockForecastingResponse(
     var purposeId: UUID? = null,
     var storageOrder: UUID? = null,
     var storageOrderName: String? = null,
+    var storageRequested: UUID? = null,
+    var storageRequestedName: String? = null,
     var employeeOrder: UUID? = null,
     var employeeOrderName: String? = null,
     var pharmaType: UUID? = null,
     var pharmaTypeName: String? = null,
-    var status: Int? = null,
+    var status: StockForecastStatus? = null,
     var suggestionDate: LocalDate? = null,
     var approveId: UUID? = null,
     var approveName: String? = null,

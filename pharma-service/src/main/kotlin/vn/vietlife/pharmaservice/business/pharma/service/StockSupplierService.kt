@@ -3,6 +3,7 @@ package vn.vietlife.pharmaservice.business.pharma.service
 import org.modelmapper.ModelMapper
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
+import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.config.I18n
@@ -10,11 +11,11 @@ import vn.vietlife.core.constant.StockDocPurpose
 import vn.vietlife.core.constant.pharma.PharmaTransactionLogType
 import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import vn.vietlife.core.constant.pharma.StockDocumentType
-import vn.vietlife.pharmaservice.business.pharma.dto.request.stockSupplier.SearchStockSupplierRequest
-import vn.vietlife.pharmaservice.business.pharma.dto.request.stockSupplier.StockSupplierRequest
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stocksupplier.SearchStockSupplierRequest
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stocksupplier.StockSupplierRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockSupplierDetailItemProjection
-import vn.vietlife.pharmaservice.business.pharma.dto.response.stockSupplier.StockSupplierDetailResponse
+import vn.vietlife.pharmaservice.business.pharma.dto.response.stocksupplier.StockSupplierDetailResponse
 import vn.vietlife.pharmaservice.business.pharma.entity.PharmaTransactionLog
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentDetail
@@ -59,12 +60,18 @@ class StockSupplierService(
     jpaUtils = jpaUtils,
     stockDocumentDetailService = stockDocumentDetailService,
 ) {
-    private final val stockDocPurposeCode = StockDocPurpose.NMNCC
+    //Nhap nha cung cap
+    private final val stockDocPurposeNMNCCCode = StockDocPurpose.NMNCC
+
+    //Nhap dieu chuyen co so
+    private final val stockDocPurposeNDCCSCode = StockDocPurpose.NDCCS
 
     fun searchStockSuppliers(search: SearchStockSupplierRequest, pageable: Pageable): Page<StockDocumentProjection> {
-        val purposeId = getPurposeIdByCode(stockDocPurposeCode)
+        val purposeIds = listOf(stockDocPurposeNMNCCCode, stockDocPurposeNDCCSCode).mapNotNull {
+            getPurposeIdByCode(it)
+        }
         return stockDocumentRepository.searchStockSupplier(search.apply {
-            this.purposeId = purposeId
+            this.purposeIds = purposeIds
         }, pageable)
     }
 
@@ -99,11 +106,16 @@ class StockSupplierService(
             code = generateCode(request.storageInId)
             date = request.date ?: LocalDate.now()
             type = StockDocumentType.N
-            purposeId = getPurposeIdByCode(stockDocPurposeCode)
-
-
         }
         super.create(stockDocument)
+        val purposeTransferSiteId = getPurposeIdByCode(stockDocPurposeNDCCSCode)
+        //TODO: kiểm tra lại khi có DB trung tâm
+        if (request.status != StockDocumentStatus.DRAFT && request.purposeId == purposeTransferSiteId && request.stockDocumentRef != null) {
+            getById(request.stockDocumentRef!!).apply {
+                stockDocumentRef = stockDocument.id
+                stockDocumentRepository.save(this)
+            }
+        }
         saveAllStockSupplierItems(stockDocument, request)
         return stockDocument
     }
@@ -134,11 +146,22 @@ class StockSupplierService(
             paymentMethodId = request.paymentMethodId
 
             pharmaTypeId = request.pharmaTypeId
+            purposeId = request.purposeId
+            stockDocumentRef = request.stockDocumentRef
+            storageOutId = request.storageOutId
             note = request.note
             status = request.status
 
         }
         super.create(stockDocument)
+        val purposeTransferSiteId = getPurposeIdByCode(stockDocPurposeNDCCSCode)
+        //TODO: kiểm tra lại khi có DB trung tâm
+        if (request.status != StockDocumentStatus.DRAFT && request.purposeId == purposeTransferSiteId && request.stockDocumentRef != null) {
+            getById(request.stockDocumentRef!!).apply {
+                stockDocumentRef = stockDocument.id
+                stockDocumentRepository.save(this)
+            }
+        }
         saveAllStockSupplierItems(stockDocument, request)
         return stockDocument
     }
@@ -151,6 +174,10 @@ class StockSupplierService(
         if (stockDocument.id == null) {
             return emptyList()
         }
+
+        //Pharma rate map
+        val pharmaRateMap = mutableMapOf<UUID, Double>()
+
         stockDocumentDetailService.deleteAllByPsdId(stockDocument.id!!)
         var totalPurchase = BigDecimal.ZERO
         var totalCost = BigDecimal.ZERO
@@ -176,7 +203,13 @@ class StockSupplierService(
             stockDocumentDetailRepository.save(detail)
             if (request.status != StockDocumentStatus.DRAFT) {
                 addTransactionLog(stockDocument, detail)
-                addQuantityToStock(stockDocument, detail, docRef = stockDocument.id, docDate = stockDocument.date)
+                addQuantityToStock(
+                    stockDocument,
+                    detail,
+                    docRef = stockDocument.id,
+                    docDate = stockDocument.date,
+                    mapRate = pharmaRateMap
+                )
             }
             totalPurchase = totalPurchase.add(detail.totalPurchaseValue ?: BigDecimal.ZERO)
             totalCost = totalCost.add(detail.totalCostValue ?: BigDecimal.ZERO)
@@ -218,18 +251,36 @@ class StockSupplierService(
         stockDetail: StockDocumentDetail,
         docRef: UUID?,
         docDate: LocalDate?,
+        mapRate: MutableMap<UUID, Double> = mutableMapOf(),
     ) {
+        //Đổi đơn vị
+        val rate = if (mapRate.containsKey(stockDetail.pharmaId)) {
+            mapRate[stockDetail.pharmaId!!]!!
+        } else {
+            val conversionRate = adminClient.getConversionRate(stockDetail.pharmaId!!, stockDetail.unitId!!).run {
+                if (status == HttpStatus.OK.value()) this.data!! else {
+                    throw FeignException("feignException", "Không lấy được quy đổi đơn vị")
+                }
+            }
+            mapRate[stockDetail.pharmaId!!] = conversionRate
+            conversionRate
+        }
+        val quantity = rate.times(stockDetail.quantity ?: 0.0)
+        val priceSellItem = stockDetail.priceSell?.divMC(BigDecimal(quantity))
+        val pricePurchaseItem = stockDetail.pricePurchase?.divMC(BigDecimal(quantity))
+        val priceCostItem = stockDetail.priceCost?.divMC(BigDecimal(quantity))
+
         storageStockQuantityService.save(
             StorageStockQuantity(
                 storageId = stock.storageInId,
                 pharmaId = stockDetail.pharmaId,
                 batchNumber = stockDetail.batchNumber,
-                pricePurchase = stockDetail.pricePurchase,
-                priceCost = stockDetail.priceCost,
-                priceSell = stockDetail.priceSell,
+                pricePurchase = pricePurchaseItem,
+                priceCost = priceCostItem,
+                priceSell = priceSellItem,
                 docRef = docRef,
                 docDate = docDate,
-                quantity = stockDetail.quantity,
+                quantity = quantity,
                 expireDate = stockDetail.expireDate,
             )
         )

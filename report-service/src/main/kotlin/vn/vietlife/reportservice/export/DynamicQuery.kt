@@ -59,7 +59,8 @@ class FieldDeserializer : JsonDeserializer<Any>() {
 
 class FieldRefQuery(
     var tableAlias: String,
-    var column: String
+    var column: String,
+    var type: String? = null
 )
 
 class JoinCondition(

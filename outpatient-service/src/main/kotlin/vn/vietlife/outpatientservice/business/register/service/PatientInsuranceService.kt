@@ -5,7 +5,9 @@ import org.springframework.stereotype.Service
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
 import vn.vietlife.outpatientservice.business.register.entity.PatientInsuranceEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
+import vn.vietlife.outpatientservice.business.register.exception.PatientInsuranceException
 import vn.vietlife.outpatientservice.business.register.repository.PatientInsuranceRepository
+import java.time.LocalDate
 import java.util.*
 
 @Service
@@ -17,6 +19,10 @@ class PatientInsuranceService(
     fun saveFromRegister(dto: RegisterRequest, register: RegisterEntity) {
         if (dto.registerInfo?.isInsurance != true) return
         val request = dto.registerInfo?.insuranceInfo ?: return
+        if (request.expiredDate != null && request.expiredDate!!.isBefore(LocalDate.now())) throw PatientInsuranceException(
+            "invalidExpiredDate",
+            "Ngày hết hạn không được trước ngày hiện tại"
+        )
 
         val ins = getByRegisterId(register.id!!)
         if (ins == null) {
@@ -38,6 +44,7 @@ class PatientInsuranceService(
                 patientId = register.patientId
                 registerId = register.id
             }
+            patientInsuranceRepository.save(ins)
         }
     }
 

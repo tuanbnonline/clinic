@@ -25,6 +25,7 @@ class StockForecasting(
     var time: LocalTime? = null,
     var purposeId: UUID? = null,
     var storageOrder: UUID? = null,
+    var storageRequested: UUID? = null,
     var employeeOrder: UUID? = null,
     var pharmaType: UUID? = null,
     @Type(value = StockForecastStatusEnumType::class)

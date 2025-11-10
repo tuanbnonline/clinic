@@ -58,6 +58,7 @@ class StockForecastingService(
             )
             stockPeriodId = request.stockPeriodId
             storageOrder = request.storageOrder
+            storageRequested = request.storageRequested
             employeeOrder = request.employeeOrder
             pharmaType = request.pharmaType
             suggestionDate = request.suggestionDate

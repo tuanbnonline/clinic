@@ -26,6 +26,8 @@ extra["springCloudVersion"] = "2024.0.1"
 
 
 dependencies {
+    implementation(project(":libraries:utils"))
+
     implementation("org.jetbrains.kotlin:kotlin-reflect")
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     runtimeOnly("org.postgresql:postgresql")

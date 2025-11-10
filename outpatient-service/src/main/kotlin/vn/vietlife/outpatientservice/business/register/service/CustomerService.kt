@@ -67,14 +67,6 @@ class CustomerService(
     fun updateCustomer(id: UUID, request: CustomerRequest): PatientEntity? {
         findByIdDetail(id)
         return createCustomer(request)
-//        val patient = if (request.administrativeInfo.id == null) {
-//            patientService.createPatient(request.administrativeInfo,request.additionalInfo)
-//        } else {
-//            patientService.updatePatient(request.administrativeInfo.id!!, request.administrativeInfo,request.additionalInfo)
-//        }
-//        patientRepository.save(patient)
-//        patientRelativesService.savePatientRelatives(request.relativeInfo, patient.id!!)
-//        return patient
     }
 
 
