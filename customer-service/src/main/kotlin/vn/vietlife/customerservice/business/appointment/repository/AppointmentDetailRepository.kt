@@ -21,11 +21,17 @@ interface AppointmentDetailRepository : JpaRepository<AppointmentDetail, UUID> {
 
     @Query(
         """
-        select *,s.name as serviceName, sg.name as serviceGroupName,st.name as serviceTypeName,st.id as serviceTypeId,st.code as serviceTypeCode
+        select *,s.name as serviceName,
+         sg.name as serviceGroupName,
+         st.name as serviceTypeName,
+         st.id as serviceTypeId,
+         st.code as serviceTypeCode,
+         e.full_name as empServiceName
         from hms.appointment_detail ad
             left join system.sys_service s on ad.service_id = s.id and s.is_deleted = false
             left join system.sys_service_group sg on ad.service_group_id = sg.id and sg.is_deleted = false
             left join system.sys_category st on sg.type_id = st.id and st.is_deleted = false
+            left join system.sys_employee e on e.id = ad.emp_service and e.is_deleted = false
         where ad.appointment_id = :appointmentId
         and ad.is_deleted = false
     """, nativeQuery = true

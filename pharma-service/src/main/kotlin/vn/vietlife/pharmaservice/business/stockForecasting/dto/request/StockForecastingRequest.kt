@@ -49,15 +49,15 @@ data class StockForecastingDetailRequest(
     var pharmaId: UUID? = null,
     var unitId: UUID? = null,
     @field:Min(0)
-    var planning: Int? = null,
+    var planning: Double? = null,
     @field:Min(0)
-    var quantity: Int? = null,
+    var quantity: Double? = null,
     @field:Min(0)
-    var stockAmount: Int? = null,
+    var stockAmount: Double? = null,
     @field:Min(0)
-    var stockBase: Int? = null,
+    var stockBase: Double? = null,
     @field:Min(0)
-    var usedQuantity: Int? = null,
+    var usedQuantity: Double? = null,
     @field:Min(0)
-    var quantityApproved: Int? = null,
+    var quantityApproved: Double? = null,
 )
