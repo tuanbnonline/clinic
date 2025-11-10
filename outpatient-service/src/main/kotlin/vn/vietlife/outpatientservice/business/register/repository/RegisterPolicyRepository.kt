@@ -2,6 +2,7 @@ package vn.vietlife.outpatientservice.business.register.repository
 
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
+import vn.vietlife.core.constant.customer.CustomerPaymentStatus
 import vn.vietlife.core.constant.outpatient.RegisterTypePolicy
 import vn.vietlife.outpatientservice.business.register.dto.request.SearchRegisterPoliciesRequest
 import vn.vietlife.outpatientservice.business.register.dto.response.*
@@ -124,7 +125,7 @@ WHERE rp.register_id = :registerId
     OR rp.type_policy = cast(:typePolicy as register_type_policy))
   AND scc.active_time <= CURRENT_TIMESTAMP
   AND scc.expire_time >= CURRENT_TIMESTAMP
-  AND scc.payment_status = 1
+  AND scc.payment_status = cast(:#{#paymentStatus.name} as hms.customer_payment_status)
   AND (COALESCE(:siteId, NULL) IS NULL
     OR scc.site_id = :siteId)
     """, nativeQuery = true
@@ -133,6 +134,7 @@ WHERE rp.register_id = :registerId
         patientId: UUID?,
         registerId: UUID?,
         typePolicy: String?,
-        siteId: UUID?
+        siteId: UUID?,
+        paymentStatus: CustomerPaymentStatus = CustomerPaymentStatus.PAID
     ): List<RegisterPolicyEntity>
 }

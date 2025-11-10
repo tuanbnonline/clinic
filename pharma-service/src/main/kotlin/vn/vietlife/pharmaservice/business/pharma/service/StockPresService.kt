@@ -15,15 +15,15 @@ import vn.vietlife.core.constant.pharma.StorageExportStatus
 import vn.vietlife.pharmaservice.business.constant.PresType
 import vn.vietlife.pharmaservice.business.pharma.dto.DistributedBatchPharma
 import vn.vietlife.pharmaservice.business.pharma.dto.request.*
-import vn.vietlife.pharmaservice.business.pharma.dto.request.stockPres.*
-import vn.vietlife.pharmaservice.business.pharma.dto.request.stockPres.StockDocumentRetailRequestDTO
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stockpres.*
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stockpres.StockDocumentRetailRequestDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.response.StockDocumentPatientDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.response.StockDocumentPresDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.PresPatientSearchProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentPresProjection
-import vn.vietlife.pharmaservice.business.pharma.dto.response.stockPres.StockPresDetailItemProjection
-import vn.vietlife.pharmaservice.business.pharma.dto.response.stockPres.StockPresDetailResponse
-import vn.vietlife.pharmaservice.business.pharma.dto.response.stockPres.StockPresPayResponse
+import vn.vietlife.pharmaservice.business.pharma.dto.response.stockpres.StockPresDetailItemProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.stockpres.StockPresDetailResponse
+import vn.vietlife.pharmaservice.business.pharma.dto.response.stockpres.StockPresPayResponse
 import vn.vietlife.pharmaservice.business.pharma.entity.*
 import vn.vietlife.pharmaservice.business.pharma.exception.StockDocumentPresException
 import vn.vietlife.pharmaservice.business.pharma.exception.StockDocumentPresNotFoundException
@@ -713,6 +713,22 @@ class StockPresService(
             }
         //Xoa trong stock_patient
         stockDocumentPatientService.deleteByPsdDetailIds(detailIds)
+
+    }
+
+    fun declinedPendingPreses(): List<StockDocument>? {
+        val allPendingPreses = getPurposeIdByCode(stockDocPurposeCode)?.let {
+            stockDocumentRepository.allPendingPreses(it)
+        }?.map {
+            it.isReceived = false
+            try {
+                bookingDetailService.restoreBookingByPatientDeclined(it.id!!)
+            } catch (_: Exception) {
+            }
+            stockDocumentRepository.save(it)
+        }
+
+        return allPendingPreses
 
     }
 

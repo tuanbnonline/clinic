@@ -2,6 +2,7 @@ package vn.vietlife.adminservice.business.category.service
 
 import jakarta.transaction.Transactional
 import org.springframework.stereotype.Service
+import vn.vietlife.adminservice.business.category.entity.Category
 import vn.vietlife.adminservice.business.category.entity.PharmaUnitConversion
 import vn.vietlife.adminservice.business.category.exception.PharmaUnitConversionNotFoundException
 import vn.vietlife.adminservice.business.category.exception.PharmaUnitConversionValidateException
@@ -94,6 +95,10 @@ class PharmaUnitConversionService(
     ): Double {
         val rate = getConversionRate(pharmaId = pharmaId, sourceUnit = sourceUnit, destinationUnit = destinationUnit)
         return if (isRound) ceil(rate) else rate
+    }
+
+    fun getAllPharmaSourceUnits(pharmaId: UUID): List<Category> {
+        return pharmaUnitConversionRepository.getAllPharmaSourceUnits(pharmaId)
     }
 
 

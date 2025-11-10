@@ -16,4 +16,11 @@ class CategoryReportService(
         siteParams["LOGO"] = javaClass.getResourceAsStream("/assets/logo-vietlife-clinic.png")
         return siteParams
     }
+
+    fun qr(): MutableMap<String, Any?> {
+        val qrParams = mutableMapOf<String, Any?>()
+        qrParams["IOS_QR"] = javaClass.getResourceAsStream("/assets/ios-qr.png")
+        qrParams["ANDROID_QR"] = javaClass.getResourceAsStream("/assets/android-qr.png")
+        return qrParams
+    }
 }

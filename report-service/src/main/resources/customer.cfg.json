@@ -452,10 +452,11 @@
           {
             "left": {
               "tableAlias": "hms_appointments",
-              "column": "status"
+              "column": "status",
+              "type": "appointment_status"
             },
             "operator": "=",
-            "right": 2
+            "right": "CONFIRMED"
           },
           {
             "left": {
@@ -845,10 +846,11 @@
                   {
                     "left": {
                       "tableAlias": "hms_fee",
-                      "column": "fee_type"
+                      "column": "fee_type",
+                      "type": "fee_type"
                     },
                     "operator": "=",
-                    "right": 0
+                    "right": "T"
                   },
                   {
                     "left": {
@@ -893,10 +895,11 @@
                   {
                     "left": {
                       "tableAlias": "hms_fee",
-                      "column": "fee_type"
+                      "column": "fee_type",
+                      "type": "fee_type"
                     },
                     "operator": "=",
-                    "right": 0
+                    "right": "T"
                   },
                   {
                     "left": {
@@ -941,10 +944,11 @@
                   {
                     "left": {
                       "tableAlias": "hms_fee",
-                      "column": "fee_type"
+                      "column": "fee_type",
+                      "type": "fee_type"
                     },
                     "operator": "=",
-                    "right": 0
+                    "right": "T"
                   },
                   {
                     "left": {
@@ -989,10 +993,11 @@
                   {
                     "left": {
                       "tableAlias": "hms_fee",
-                      "column": "fee_type"
+                      "column": "fee_type",
+                      "type": "fee_type"
                     },
                     "operator": "=",
-                    "right": 0
+                    "right": "T"
                   },
                   {
                     "left": {
@@ -1037,10 +1042,11 @@
                   {
                     "left": {
                       "tableAlias": "hms_fee",
-                      "column": "fee_type"
+                      "column": "fee_type",
+                      "type": "fee_type"
                     },
                     "operator": "=",
-                    "right": 0
+                    "right": "T"
                   },
                   {
                     "left": {
@@ -1085,10 +1091,11 @@
                   {
                     "left": {
                       "tableAlias": "hms_fee",
-                      "column": "fee_type"
+                      "column": "fee_type",
+                      "type": "fee_type"
                     },
                     "operator": "=",
-                    "right": 0
+                    "right": "T"
                   },
                   {
                     "left": {
@@ -1125,10 +1132,11 @@
                   {
                     "left": {
                       "tableAlias": "hms_fee",
-                      "column": "fee_type"
+                      "column": "fee_type",
+                      "type": "fee_type"
                     },
                     "operator": "=",
-                    "right": 3
+                    "right": "G"
                   },
                   {
                     "left": {
@@ -1151,29 +1159,29 @@
         "tableAlias": null,
         "column": null
       }
-    ],
-    "whereConditions": {
-      "siteId": {
-        "aliasTable": "hms_patient",
-        "column": "site",
-        "operator": "=",
-        "value": null,
-        "type": "number"
-      },
-      "fromCreatedAt": {
-        "aliasTable": "hms_patient",
-        "column": "created_at",
-        "operator": ">=",
-        "value": null,
-        "type": "date"
-      },
-      "toCreatedAt": {
-        "aliasTable": "hms_patient",
-        "column": "created_at",
-        "operator": "<=",
-        "value": null,
-        "type": "date"
-      }
+    ]
+  },
+  "whereConditions": {
+    "siteId": {
+      "aliasTable": "hms_patient",
+      "column": "site",
+      "operator": "=",
+      "value": null,
+      "type": "String"
+    },
+    "fromCreatedAt": {
+      "aliasTable": "hms_patient",
+      "column": "created_at",
+      "operator": ">=",
+      "value": null,
+      "type": "date"
+    },
+    "toCreatedAt": {
+      "aliasTable": "hms_patient",
+      "column": "created_at",
+      "operator": "<=",
+      "value": null,
+      "type": "date"
     }
   }
 }

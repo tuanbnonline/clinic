@@ -5,15 +5,15 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.core.constant.pharma.PharmaTransactionLogType
-import vn.vietlife.pharmaservice.business.pharma.dto.request.reportStorageStock.SearchReportStorageStock
-import vn.vietlife.pharmaservice.business.pharma.dto.request.stockCard.SearchStockCard
-import vn.vietlife.pharmaservice.business.pharma.dto.request.stockIODetail.SearchStockIODetail
-import vn.vietlife.pharmaservice.business.pharma.dto.request.stockIOSummary.SearchStockIOSummary
-import vn.vietlife.pharmaservice.business.pharma.dto.response.reportStorageStock.ReportStorageStockDetailProjection
-import vn.vietlife.pharmaservice.business.pharma.dto.response.reportStorageStock.ReportStorageStockSummaryProjection
-import vn.vietlife.pharmaservice.business.pharma.dto.response.stockCard.StockCardProjection
-import vn.vietlife.pharmaservice.business.pharma.dto.response.stockIODetail.StockIODetailProjection
-import vn.vietlife.pharmaservice.business.pharma.dto.response.stockIOSummary.StockIOSummaryProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.request.reportstoragestock.SearchReportStorageStock
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stockcard.SearchStockCard
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stockiodetail.SearchStockIODetail
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stockiosummary.SearchStockIOSummary
+import vn.vietlife.pharmaservice.business.pharma.dto.response.reportstoragestock.ReportStorageStockDetailProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.reportstoragestock.ReportStorageStockSummaryProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.stockcard.StockCardProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.stockiodetail.StockIODetailProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.stockiosummary.StockIOSummaryProjection
 import vn.vietlife.pharmaservice.business.pharma.entity.PharmaTransactionLog
 
 interface PharmaTransactionLogRepository : JpaRepository<PharmaTransactionLog, String> {

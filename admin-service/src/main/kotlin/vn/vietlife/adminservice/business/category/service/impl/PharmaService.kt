@@ -8,6 +8,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.adminservice.business.category.dto.request.SearchPharmaRequestDTO
 import vn.vietlife.adminservice.business.category.dto.response.PharmaDTO
+import vn.vietlife.adminservice.business.category.entity.Category
 import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.entity.Pharma
 import vn.vietlife.adminservice.business.category.entity.PharmaUnitConversion
@@ -16,7 +17,6 @@ import vn.vietlife.adminservice.business.category.exception.PharmaValidationExce
 import vn.vietlife.adminservice.business.category.repository.PharmaRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
 import vn.vietlife.adminservice.business.category.service.PharmaUnitConversionService
-import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.jpa.JpaUtils
 import vn.vietlife.utils.string.normalizeAndRemoveDiacritics
 import java.util.*
@@ -127,8 +127,12 @@ class PharmaService(
         return repository.findByIsActiveTrueAndIsDeletedFalse()
     }
 
-    fun getPharmasByCodesAndTypeId(codes: List<String>, pharmaTypeId: UUID): List<Pharma> {
+    fun getPharmaByCodesAndTypeId(codes: List<String>, pharmaTypeId: UUID): List<Pharma> {
         return repository.findAllByCodeInAndIsDeletedFalseAndIsActiveTrue(codes)
+    }
+
+    fun getAllPharmaUnits(id: UUID): List<Category> {
+        return pharmaUnitConversionService.getAllPharmaSourceUnits(id)
     }
 
 

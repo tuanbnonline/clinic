@@ -8,4 +8,5 @@ interface StorageParentRepository : JpaRepository<StorageParent, UUID> {
     fun deleteAllByStorageChildId(storageChildId: UUID)
 
     fun findAllByStorageChildId(storageId: UUID): List<StorageParent>
+    fun findAllByStorageParentId(storageParentId: UUID): MutableList<StorageParent>
 }

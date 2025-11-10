@@ -2,22 +2,10 @@ package vn.vietlife.adminservice.business.category.controller
 
 import org.springframework.data.domain.Pageable
 import org.springframework.validation.annotation.Validated
-import org.springframework.web.bind.annotation.DeleteMapping
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.PatchMapping
-import org.springframework.web.bind.annotation.PathVariable
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.RequestBody
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RequestPart
-import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.bind.annotation.*
 import org.springframework.web.multipart.MultipartFile
-import vn.vietlife.adminservice.business.category.dto.request.SearchStorageNormRequest
-import vn.vietlife.adminservice.business.category.dto.request.SearchStoragePharmaRequest
-import vn.vietlife.adminservice.business.category.dto.request.SearchStorageUserRequest
-import vn.vietlife.adminservice.business.category.dto.request.StorageConfigRequest
-import vn.vietlife.adminservice.business.category.dto.request.StorageNormData
-import vn.vietlife.adminservice.business.category.dto.request.StorageUserData
+import vn.vietlife.adminservice.business.category.dto.SearchModel
+import vn.vietlife.adminservice.business.category.dto.request.*
 import vn.vietlife.adminservice.business.category.entity.StoragePharma
 import vn.vietlife.adminservice.business.category.service.StoragePharmaService
 import vn.vietlife.adminservice.business.category.service.impl.StorageNormService
@@ -108,4 +96,14 @@ class StorageController(
 
     @GetMapping("/user/{id}")
     fun findUserStorages(@PathVariable id: UUID) = BaseResponse(storageService.findUserStorages(id))
+
+    @GetMapping("/{storageId}/parent-storages")
+    fun parentStorages(@PathVariable storageId: UUID) = BaseResponse(storageService.getParentStorages(storageId))
+
+    @GetMapping("/{storageId}/child-storages")
+    fun childStorages(@PathVariable storageId: UUID) = BaseResponse(storageService.getChildStorages(storageId))
+
+    @GetMapping("/search/all-storage")
+    fun searchAllStorage(search: SearchModel) = BaseResponse(storageService.searchAllStorages(search))
+
 }

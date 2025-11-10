@@ -39,8 +39,7 @@ interface FeeRepository : JpaRepository<Fee, UUID> {
        hrs.type_price_id          AS typePriceId,
        f.is_cancel                AS feeIsCancel,
        f.fee_number               AS feeNumber,
-       fc.cancel_no               AS cancelNo,
-       si.total_insurance_amount  AS insuranceAmount
+       fc.cancel_no               AS cancelNo
 
 
 FROM hms.register_service hrs
@@ -50,7 +49,6 @@ FROM hms.register_service hrs
          LEFT JOIN system.sys_category sc ON hrs.type_price_id = sc.id
          LEFT JOIN hms.fee f ON f.register_id = hrs.register_id
          LEFT JOIN hms.fee_cancel fc ON f.id = fc.fee_cancel_ref
-         LEFT JOIN hms.service_insurance si ON hrs.register_id = si.register_id
 WHERE hr.id = CAST(:registerId AS uuid)
   AND hp.is_deleted = FALSE
   AND hp.is_active = TRUE
@@ -59,8 +57,9 @@ WHERE hr.id = CAST(:registerId AS uuid)
   AND hr.is_deleted = FALSE
   AND hr.is_active = TRUE
   AND (
-  (:statusPayment = FALSE AND (hrs.fee_status IS NULL OR hrs.fee_status = 0))
-  OR (:statusPayment = TRUE AND (hrs.fee_status IS NULL OR hrs.fee_status = 0 OR hrs.fee_status = 1))
+  (:statusPayment = FALSE AND (hrs.fee_status IS NULL OR hrs.fee_status = cast(:#{#feeStatusUnPaid.name} as hms.fee_status)))
+  OR (:statusPayment = TRUE AND (hrs.fee_status IS NULL OR hrs.fee_status = cast(:#{#feeStatusUnPaid.name} as hms.fee_status)
+   OR hrs.fee_status = cast(:#{#feeStatusPaid.name} as hms.fee_status)))
 )
     """,
         nativeQuery = true
@@ -68,7 +67,9 @@ WHERE hr.id = CAST(:registerId AS uuid)
     fun getLstRSForPayment(
         registerId: UUID,
         statusPayment: Boolean,
-        pageable: Pageable
+        pageable: Pageable,
+        feeStatusUnPaid: FeeStatus = FeeStatus.UNPAID,
+        feeStatusPaid: FeeStatus = FeeStatus.PAID
     ): Page<RegisterServiceResponse>
 
     @Query(
@@ -420,7 +421,8 @@ WHERE 1 = 1
        hf.fee_status        AS feeStatus,
        se.full_name        AS feeEmp,
        hf.register_id       AS registerId,
-       hf.service_combo_customer_id AS serviceComboCustomerId
+       hf.service_combo_customer_id AS serviceComboCustomerId,
+       hf.isvat             AS vat
 
 FROM hms.fee hf
          LEFT JOIN hms.register hr
@@ -431,6 +433,7 @@ FROM hms.fee hf
 WHERE hf.is_active = TRUE
   AND hf.is_deleted = FALSE
   AND hp.is_deleted = FALSE
+  AND hf.is_cancel = FALSE
     AND (coalesce(:#{#searchModel.vnInsNum}, null) is null or
        lower(hr.vn_ins_num) like concat('%', lower(:#{#searchModel.vnInsNum}), '%'))
   AND (coalesce(:#{#searchModel.gender}, null) IS NULL OR hp.gender = :#{#searchModel.gender})
@@ -447,8 +450,8 @@ ORDER BY hf.fee_time DESC
     )
     fun searchFeeComplete(
         searchModel: RegisterCompletePaymentSearchModel?,
-        feeType: FeeType?,
-        pageable: Pageable
+        pageable: Pageable,
+        feeType: FeeType? = FeeType.T
     ): Page<RegisterCompletePaymentSearchDataModel>
 
     @Query(

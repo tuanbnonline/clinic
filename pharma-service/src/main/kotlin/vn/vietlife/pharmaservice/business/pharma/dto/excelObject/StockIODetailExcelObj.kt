@@ -1,6 +1,6 @@
 package vn.vietlife.pharmaservice.business.pharma.dto.excelObject
 
-import vn.vietlife.pharmaservice.business.pharma.dto.response.stockIODetail.StockIODetailProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.stockiodetail.StockIODetailProjection
 import java.math.BigDecimal
 import java.util.*
 

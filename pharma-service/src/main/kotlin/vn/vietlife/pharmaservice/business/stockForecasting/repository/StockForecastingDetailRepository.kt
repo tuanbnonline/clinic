@@ -15,6 +15,7 @@ interface StockForecastingDetailRepository : JpaRepository<StockForecastingDetai
         sfd.stock_forecasting_id as stockForecastingId,
         sfd.pharma_id as pharmaId,
         sp.name as pharmaName,
+        sp.code as pharmaCode,
         sfd.unit_id as unitId,
         unit.name as unitName,
         sfd.planning as planning,

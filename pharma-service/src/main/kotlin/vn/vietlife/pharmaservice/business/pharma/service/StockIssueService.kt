@@ -8,14 +8,14 @@ import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.StockDocPurpose
 import vn.vietlife.core.constant.pharma.StockDocumentType
-import vn.vietlife.pharmaservice.business.pharma.dto.request.stockIssue.SearchStockIssueRequest
-import vn.vietlife.pharmaservice.business.pharma.dto.request.stockIssue.StockIssueRequest
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stockissue.SearchStockIssueRequest
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stockissue.StockIssueRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocPurposeProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockIssueDetailItemProjection
-import vn.vietlife.pharmaservice.business.pharma.dto.response.stockIssue.StockIssueDetailResponse
-import vn.vietlife.pharmaservice.business.pharma.dto.response.stockIssue.StockIssueDistributedPharmaDetail
-import vn.vietlife.pharmaservice.business.pharma.dto.response.stockIssue.StockIssueDistributedPharmaResponse
+import vn.vietlife.pharmaservice.business.pharma.dto.response.stockissue.StockIssueDetailResponse
+import vn.vietlife.pharmaservice.business.pharma.dto.response.stockissue.StockIssueDistributedPharmaDetail
+import vn.vietlife.pharmaservice.business.pharma.dto.response.stockissue.StockIssueDistributedPharmaResponse
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentDetail
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentDetailRepository
@@ -24,6 +24,7 @@ import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.feign.OutpatientClient
 import vn.vietlife.utils.jpa.JpaUtils
 import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 import java.util.*
 import kotlin.random.Random
 import kotlin.random.nextUInt
@@ -105,7 +106,14 @@ class StockIssueService(
 
 
     private fun generateCode(): String {
-        return "STOCK_ISSUE_CODE_" + Random.nextUInt()
+        val fixCode = "PL"
+        val now = LocalDate.now()
+        val siteCode = requestUtils.getSiteId()?.let { jpaUtils.getSiteById(it) }?.code
+        val dateCode = now.format(DateTimeFormatter.ofPattern("yyMMdd"))
+        val seq = "${jpaUtils.getCurrentSeqByTableName("stock_issue_document")}".padStart(3, '0')
+        return "${fixCode}.${siteCode}.${dateCode}${seq}".also {
+            jpaUtils.increaseSeqByTableName("stock_issue_document")
+        }
     }
 
     private fun generateNum(): String {

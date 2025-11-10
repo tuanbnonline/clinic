@@ -2,16 +2,12 @@ package vn.vietlife.reportservice.form.repository
 
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
+import org.springframework.data.repository.query.Param
 import org.springframework.stereotype.Repository
+import vn.vietlife.core.constant.outpatient.ExaminationDocType
 import vn.vietlife.reportservice.form.entity.PrintReportEntity
-import vn.vietlife.reportservice.form.payload.projection.examination.ExamPrescriptionDetailProjection
-import vn.vietlife.reportservice.form.payload.projection.examination.ExamPrescriptionProjection
-import vn.vietlife.reportservice.form.payload.projection.examination.ExaminationResultProjection
-import vn.vietlife.reportservice.form.payload.projection.examination.RegisterOrderProjection
-import vn.vietlife.reportservice.form.payload.projection.examination.RegisterOrderServicesProjection
-import vn.vietlife.reportservice.form.payload.projection.examination.RegisterPrescriptionDetailProjection
-import vn.vietlife.reportservice.form.payload.projection.examination.RegisterProjection
-import vn.vietlife.reportservice.form.payload.projection.examination.SpecialistExaminationResultProjection
+import vn.vietlife.reportservice.form.payload.RegisterOrderPrintRequest
+import vn.vietlife.reportservice.form.payload.projection.examination.*
 import java.util.*
 
 @Repository
@@ -67,7 +63,7 @@ interface ExaminationReportRepository : JpaRepository<PrintReportEntity, UUID> {
                    r.full_address          AS patientAddress,
                    ec.definitive_diagnosis AS diagnosis
             FROM hms.register r
-                     LEFT JOIN hms.exam e ON r.id = e.register_id AND e.exam_doc_type = :examDocType
+                     LEFT JOIN hms.exam e ON r.id = e.register_id AND e.exam_doc_type = cast(:#{#examDocType.name} as hms.examination_doc_type)
                      LEFT JOIN hms.exam_conclusion ec ON e.id = ec.exam_id
                      LEFT JOIN hms.patient p ON r.patient_id = p.id
                      LEFT JOIN system.sys_site s ON r.site_id = s.id
@@ -75,7 +71,10 @@ interface ExaminationReportRepository : JpaRepository<PrintReportEntity, UUID> {
             WHERE r.code = :registerCode
     """, nativeQuery = true
     )
-    fun findRegisterInfo(registerCode: String, examDocType: Int = 1): RegisterProjection?
+    fun findRegisterInfo(
+        registerCode: String,
+        examDocType: ExaminationDocType = ExaminationDocType.PRIMARY,
+    ): RegisterProjection?
 
     @Query(
         """
@@ -232,7 +231,7 @@ WHERE e.exam_number = :examNumber
             WHERE ro.register_order_number = :registerOrderNumber
     """, nativeQuery = true
     )
-    fun findRegisterOrderInfo(registerOrderNumber: String): RegisterOrderProjection
+    fun findRegisterOrderInfo(registerOrderNumber: String): RegisterOrderProjection?
 
     @Query(
         """
@@ -276,7 +275,7 @@ WHERE e.exam_number = :examNumber
             WHERE e.id = :examId
     """, nativeQuery = true
     )
-    fun findRegisterPrescriptionManual(examId: UUID): ExamPrescriptionProjection
+    fun findRegisterPrescriptionManual(examId: UUID): ExamPrescriptionProjection?
 
     @Query(
         """
@@ -332,4 +331,78 @@ WHERE e.exam_number = :examNumber
     """, nativeQuery = true
     )
     fun findPrescriptionDetail(examCode: String): List<ExamPrescriptionDetailProjection>
+
+    @Query(
+        """
+            SELECT ro.register_order_number AS registerOrderNumber,
+                   p.code                   AS pid,
+                   r.code                   AS registerCode,
+                   p.full_name              AS patientFullName,
+                   c.name                   AS patientGender,
+                   r.age                    AS patientAge,
+                   r.full_address           AS patientAddress,
+                   d.name                   AS orderDepartment,
+                   ec.definitive_diagnosis  AS diagnosis,
+                   r.register_note          AS note,
+                   ro.created_at            AS orderAt,
+                   emp.full_name            AS orderDoctor
+            FROM hms.register_order ro
+                     LEFT JOIN hms.register r ON ro.register_id = r.id
+                     LEFT JOIN hms.exam_conclusion ec ON ro.exam_id = ec.exam_id
+                     LEFT JOIN hms.patient p ON r.patient_id = p.id
+                     LEFT JOIN system.sys_site s ON r.site_id = s.id
+                     LEFT JOIN system.sys_category c ON p.gender = c.id
+                     LEFT JOIN system.sys_department d ON ro.dept_order = d.id
+                     LEFT JOIN system.sys_employee emp ON ro.user_order = emp.id
+            WHERE ro.register_order_number IN (:#{#request.registerOrderNumbers})
+            AND ro.is_deleted = false AND ro.is_active = true
+    """, nativeQuery = true
+    )
+    fun findRegisterOrderSummary(@Param("request") request: RegisterOrderPrintRequest): List<RegisterOrderProjection>
+
+    @Query(
+        """
+            SELECT 
+                   sg.id       AS serviceGroupId,
+                   sg.name     AS serviceGroupName,
+                   s.name      AS serviceName,
+                   rs.quantity AS quantity,
+                   d.name      AS serviceDepartment,
+                   ro.register_order_number as registerOrderNumber
+            FROM hms.register_service rs
+                     LEFT JOIN hms.register_order ro ON rs.register_order_id = ro.id
+                     LEFT JOIN system.sys_service_group sg ON ro.service_group_id = sg.id
+                     LEFT JOIN system.sys_service s ON rs.service_id = s.id
+                     LEFT JOIN system.sys_department d ON rs.dept_service = d.id
+            WHERE ro.register_order_number IN (:#{#request.registerOrderNumbers})
+            AND ro.is_deleted = false AND ro.is_active = true
+    """, nativeQuery = true
+    )
+    fun findRegisterOrderServicesSummary(@Param("request") request: RegisterOrderPrintRequest): List<RegisterOrderServicesProjection>
+
+    @Query(
+        """
+            SELECT DISTINCT ON (ei.icd_code)
+                p.full_name               AS PATIENT_FULL_NAME,
+                c.name                    AS PATIENT_GENDER,
+                p.date_of_birth           AS PATIENT_DATE_OF_BIRTH,
+                r.full_address            AS PATIENT_ADDRESS,
+                e.exam_date               AS EXAM_DATE,
+                ec.definitive_diagnosis   AS DIAGNOSIS,
+                ei.icd_code               AS ICD_CODE,
+                ei.icd_content            AS ICD_CONTENT,
+                ec.appointment_date       AS APPOINTMENT_DATE
+            
+            FROM hms.exam e
+            LEFT JOIN hms.exam_icd ei ON ei.exam_id = e.id
+            LEFT JOIN hms.exam_conclusion ec ON e.id = ec.exam_id
+            LEFT JOIN hms.register r ON r.id = e.register_id
+            LEFT JOIN hms.patient p ON r.patient_id = p.id
+            LEFT JOIN system.sys_category c ON p.gender = c.id
+            WHERE e.id = :examId
+              AND e.is_deleted = false
+              AND e.is_active = true
+    """, nativeQuery = true
+    )
+    fun exportRegisterOrderFollowUpAppointment(examId: UUID): List<ExamPrescriptionProjection>
 }

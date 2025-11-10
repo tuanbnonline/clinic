@@ -35,6 +35,7 @@ data class ExamEntity(
     var examStatus: ExaminationStatus? = null,
     var finishedAt: LocalDateTime? = null,
     var hasSurvey: Boolean? = false,
+    var cancelReason: String? = null,
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,
 ) : BaseEntity()

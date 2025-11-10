@@ -13,12 +13,14 @@ import vn.vietlife.adminservice.business.category.exception.StorageUserManagerRo
 import vn.vietlife.adminservice.business.category.exception.StorageUserNotFoundException
 import vn.vietlife.adminservice.business.category.repository.StorageUserRepository
 import vn.vietlife.core.constant.admin.StorageRole
+import vn.vietlife.utils.RequestUtils
 import java.util.*
 
 @Service
 @Transactional
 class StorageUserService(
-    private val storageUserRepository: StorageUserRepository
+    private val storageUserRepository: StorageUserRepository,
+    private val requestUtils: RequestUtils,
 ) {
 
     fun saveStorageUser(request: StorageUserData, storageId: UUID): StorageUser {
@@ -77,8 +79,12 @@ class StorageUserService(
 
     fun searchStorageUser(
         search: SearchStorageUserRequest,
-        pageable: Pageable
+        pageable: Pageable,
     ): Page<StorageUserProjection> {
-        return storageUserRepository.search(search, pageable)
+        return storageUserRepository.search(search.apply {
+            if (search.siteId == null) {
+                siteId = requestUtils.getSiteId()
+            }
+        }, pageable)
     }
 }

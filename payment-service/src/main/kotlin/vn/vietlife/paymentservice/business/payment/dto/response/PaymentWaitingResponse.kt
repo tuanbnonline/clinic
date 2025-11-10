@@ -33,6 +33,6 @@ interface PatientInforResponse {
     val fullAddress: String?
     val billingStaff: String?
     val insurance: Boolean?
-//    val registerStatus: Long?
-//    val registerId: UUID?
+    val patientInsuranceId: UUID?
+    val insuranceId: UUID?
 }
