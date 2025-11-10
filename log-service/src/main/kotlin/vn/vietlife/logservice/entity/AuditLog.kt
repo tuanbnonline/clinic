@@ -15,6 +15,8 @@ class AuditLog {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     var id: UUID? = null
+    @Column(length = 32)
+    var methodHash: String? = null
     var timestamp: Instant? = null
     var serviceName: String? = null
     var traceId: UUID? = null
