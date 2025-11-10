@@ -3,6 +3,7 @@ package vn.vietlife.paraclinicalservice.lab.microbiology
 import org.modelmapper.ModelMapper
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.context.event.EventListener
+import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.multipart.MultipartFile
@@ -11,6 +12,7 @@ import vn.vietlife.core.constant.outpatient.CultivationStatus
 import vn.vietlife.core.constant.outpatient.ServiceResultTestStatus
 import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 import vn.vietlife.paraclinicalservice.business.service.LabServiceResultHeaderService
+import vn.vietlife.paraclinicalservice.business.service.ParacliResultTemplateService
 import vn.vietlife.paraclinicalservice.lab.entity.microbiology.AntibiogramServiceTestResult
 import vn.vietlife.paraclinicalservice.lab.entity.microbiology.AntibiogramServiceTestResultDetail
 import vn.vietlife.paraclinicalservice.lab.entity.microbiology.CultivationServiceTestResult
@@ -42,6 +44,7 @@ class MicrobiologyServiceTestService(
     val cultivationServiceTestResultDetailRepository: CultivationServiceTestResultDetailRepository,
     val requestUtils: RequestUtils,
     val fileClient: FileClient,
+    val paracliResultTemplateService: ParacliResultTemplateService,
 ) {
 
 
@@ -146,24 +149,21 @@ class MicrobiologyServiceTestService(
         serviceId: UUID,
         param: MicrobiologyServiceTestRequest,
         resultHeaderAttachFile: List<MultipartFile>?,
-        imageAttachFile: List<MultipartFile>?
+        microObservationImageAttachFile: List<MultipartFile>? //ảnh soi tuoi
     ): MicrobiologyServiceTestResultResponse {
 
         val serviceResultHeader = labServiceResultHeaderService.findById(resultHeaderId)
         if (resultHeaderAttachFile != null && resultHeaderAttachFile.isNotEmpty()) {
             fileClient.uploadLocalMultipleFiles(
                 resultHeaderAttachFile,
-                serviceResultHeader.id!!,
+                resultHeaderId,
                 ObjectType.SERVICE_RESULT_HEADER
-            )
-        }
-
-        if (imageAttachFile != null && imageAttachFile.isNotEmpty()) {
-            fileClient.uploadLocalMultipleFiles(
-                imageAttachFile,
-                serviceResultHeader.id!!,
-                ObjectType.MICROBIOLOGY
-            )
+            ).run {
+                if (status != HttpStatus.OK.value()) throw OperationException(
+                    "uploadFileResultHeader.Failed",
+                    message ?: ""
+                )
+            }
         }
 
         modelMapper.map(param, serviceResultHeader)
@@ -172,6 +172,44 @@ class MicrobiologyServiceTestService(
             serviceResultHeader.id!!, serviceId
         ).ifPresent {
             modelMapper.map(param.microObservation, it)
+
+            val resultTemplateId = param.microObservation?.resultTemplateId
+            if (resultTemplateId != null) {
+                //Validate
+                paracliResultTemplateService.findById(resultTemplateId)
+
+                val attachments =
+                    fileClient.getByObjectIdAndObjectType(resultTemplateId, ObjectType.PARACLI_RESULT_TEMPLATE).run {
+                        if (status == HttpStatus.OK.value())
+                            return@run data ?: emptyList()
+                        throw OperationException(
+                            "uploadFileResultHeader.Failed",
+                            message ?: ""
+                        )
+                    }
+                if (attachments.isNotEmpty()) {
+                    fileClient.copyLocalMultipleFiles(
+                        resultTemplateId,
+                        ObjectType.PARACLI_RESULT_TEMPLATE,
+                        resultHeaderId,
+                        ObjectType.MICRO_OBSERVATION_SERVICE_TEST_RESULT
+                    ).run {
+                        if (status != HttpStatus.OK.value())
+                            throw OperationException(
+                                "uploadFileResultHeader.Failed",
+                                message ?: ""
+                            )
+                    }
+                }
+            }
+
+            if (microObservationImageAttachFile != null && microObservationImageAttachFile.isNotEmpty()) {
+                fileClient.uploadLocalMultipleFiles(
+                    microObservationImageAttachFile,
+                    serviceResultHeader.id!!,
+                    ObjectType.MICROBIOLOGY
+                )
+            }
         }
 
 

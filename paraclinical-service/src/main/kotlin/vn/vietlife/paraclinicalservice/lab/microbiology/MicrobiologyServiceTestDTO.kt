@@ -12,7 +12,6 @@ class MicrobiologyServiceTestRequest(
     var practiceMethod: UUID? = null,
     var conclusion: String? = null,
     var description: String? = null,
-
     var microObservation: MicroObservation? = null,
     var cultivation: Cultivation? = null,
     var antibiogram: Antibiogram? = null,
@@ -23,6 +22,7 @@ class MicroObservation(
     var id: UUID? = null,
     var method: UUID? = null,
     var serviceId: UUID? = null,
+    var resultTemplateId: UUID? = null,
     var observationText: String? = null,// Nội dung mô tả chi tiết từ Rich Text Editor
     var wbcCount: UUID? = null, //Bạch cầu
     var rbcCount: UUID? = null, //hồng cầu

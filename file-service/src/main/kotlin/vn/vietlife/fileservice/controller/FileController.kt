@@ -72,6 +72,17 @@ class FileController(
         storageService.localMultiUpload(files, objectId, objectType)
     )
 
+    // ========== Copy ==========
+    @PostMapping("/local/multi-copy")
+    fun copyLocalMultipleFiles(
+        @RequestParam srcObjectId: UUID,
+        @RequestParam srcObjectType: ObjectType,
+        @RequestParam dstObjectId: UUID,
+        @RequestParam dstObjectType: ObjectType,
+    ) = BaseResponse(
+        storageService.copyLocalMultipleFiles(srcObjectId, srcObjectType, dstObjectId, dstObjectType)
+    )
+
     // ========== Edit ==========
     @PutMapping("/local/upload")
     fun editSingleFile(
@@ -87,6 +98,7 @@ class FileController(
         @RequestParam objectType: ObjectType,
         @RequestParam(required = false) deletedIds: List<UUID>?,
     ) = BaseResponse(storageService.editMultipleFile(files, objectId, objectType, deletedIds))
+
 
     // ========== Delete ==========
     @DeleteMapping("/{id}")

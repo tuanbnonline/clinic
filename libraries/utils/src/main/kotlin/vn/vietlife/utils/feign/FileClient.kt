@@ -83,5 +83,12 @@ interface FileClient {
         @RequestParam objectType: ObjectType,
     ): FeignResponse<List<AttachmentFeignResponse>>
 
+    @PostMapping("/local/multi-copy")
+    fun copyLocalMultipleFiles(
+        @RequestParam srcObjectId: UUID,
+        @RequestParam srcObjectType: ObjectType,
+        @RequestParam dstObjectId: UUID,
+        @RequestParam dstObjectType: ObjectType,
+    ): FeignResponse<List<AttachmentFeignResponse>>
 
 }

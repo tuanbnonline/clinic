@@ -24,7 +24,7 @@ class ParacliResultTemplateController(
 
     @GetMapping("/{code}/detail")
     fun findDetailByCode(@PathVariable code: String) =
-        BaseResponse(paracliResultTemplateService.findDetailByCode(code))
+        BaseResponse(paracliResultTemplateService.findDetailByResultTemplateCode(code))
 
     @PostMapping
     fun create(
