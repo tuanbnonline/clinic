@@ -18,6 +18,7 @@ data class AppointmentDetailDTO(
     var serviceTypeCode: String? = null,
     var serviceTypeId: UUID? = null,
     var empService: UUID? = null,
+    var empServiceName: String? = null,
     var isDeleted: Boolean? = false,
     var isActive: Boolean? = true,
 ) : Serializable {

@@ -19,7 +19,7 @@ data class StockDocumentPatientDTO(
     var registerNumber: String? = null,
     var importNumber: String? = null,
     var unitId: UUID? = null,
-    var requestQuantity: Long? = null,
+    var requestQuantity: Double? = null,
     var quantity: Double? = null,
     var priceTypeId: UUID? = null,
     var pricePurchase: BigDecimal? = null,
@@ -48,7 +48,7 @@ data class StockDocumentPatientDTO(
     var statusDocument: StockDocumentStatus? = null,
     var description: String? = null,
     var isActive: Boolean? = true,
-    var isDeleted: Boolean? = false
+    var isDeleted: Boolean? = false,
 ) : Serializable {
     constructor(c: StockDocumentPatient) : this(
         id = c.id,

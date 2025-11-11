@@ -68,7 +68,7 @@
                  fontSize="12.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
             <expression><![CDATA["HÓA ĐƠN THU TIỀN THUỐC"]]></expression>
         </element>
-        <element kind="line" uuid="c516d918-c959-4f37-9e87-e0feb8810cd3" x="0" y="60" width="381" height="1">
+        <element kind="line" uuid="c516d918-c959-4f37-9e87-e0feb8810cd3" x="0" y="70" width="381" height="1">
             <pen lineWidth="0.25"/>
         </element>
         <element kind="frame" uuid="4ccdf30f-4ed4-4a05-b4f3-bbf0a7e89d31" x="0" y="105" width="380" height="45">

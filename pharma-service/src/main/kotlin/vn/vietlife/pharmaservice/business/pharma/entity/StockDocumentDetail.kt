@@ -23,7 +23,7 @@ class StockDocumentDetail(
     var registerNumber: String? = null,
     var importNumber: String? = null,
     var unitId: UUID? = null,
-    var requestQuantity: Long? = null,
+    var requestQuantity: Double? = null,
     var quantity: Double? = null,
     var discountRate: Double? = null,
     var discountValue: BigDecimal? = null,
