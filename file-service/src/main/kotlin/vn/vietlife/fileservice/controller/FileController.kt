@@ -71,7 +71,6 @@ class FileController(
     ) = BaseResponse(
         storageService.localMultiUpload(files, objectId, objectType)
     )
-
     // ========== Copy ==========
     @PostMapping("/local/multi-copy")
     fun copyLocalMultipleFiles(

@@ -84,7 +84,7 @@ class ParacliResultTemplateService(
 
     fun attachFile(objectId: UUID, attachFiles: List<MultipartFile>?) {
         if (attachFiles?.isNotEmpty() == true)
-            fileClient.uploadLocalMultipleFiles(attachFiles, objectId, ObjectType.SERVICE_RESULT_HEADER)
+            fileClient.uploadLocalMultipleFiles(attachFiles, objectId, ObjectType.PARACLI_RESULT_TEMPLATE)
     }
 
     fun saveDetails(paracliResultTemplateId: UUID, serviceIds: List<UUID>) {

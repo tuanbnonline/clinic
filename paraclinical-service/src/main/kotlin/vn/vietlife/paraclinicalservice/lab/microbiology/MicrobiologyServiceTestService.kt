@@ -150,7 +150,7 @@ class MicrobiologyServiceTestService(
         param: MicrobiologyServiceTestRequest,
         resultHeaderAttachFile: List<MultipartFile>?,
         microObservationImageAttachFile: List<MultipartFile>? //ảnh soi tuoi
-    ): MicrobiologyServiceTestResultResponse {
+    ) {
 
         val serviceResultHeader = labServiceResultHeaderService.findById(resultHeaderId)
         if (resultHeaderAttachFile != null && resultHeaderAttachFile.isNotEmpty()) {
@@ -166,50 +166,51 @@ class MicrobiologyServiceTestService(
             }
         }
 
+        val resultTemplateId = param.microObservation?.resultTemplateId
+        if (resultTemplateId != null) {
+            //Validate
+            paracliResultTemplateService.findById(resultTemplateId)
+
+            val attachments =
+                fileClient.getByObjectIdAndObjectType(resultTemplateId, ObjectType.PARACLI_RESULT_TEMPLATE).run {
+                    if (status == HttpStatus.OK.value())
+                        return@run data ?: emptyList()
+                    throw OperationException(
+                        "uploadFileResultHeader.Failed",
+                        message ?: ""
+                    )
+                }
+            if (attachments.isNotEmpty()) {
+                fileClient.copyLocalMultipleFiles(
+                    resultTemplateId,
+                    ObjectType.PARACLI_RESULT_TEMPLATE,
+                    resultHeaderId,
+                    ObjectType.SERVICE_RESULT_HEADER
+                ).run {
+                    if (status != HttpStatus.OK.value())
+                        throw OperationException(
+                            "uploadFileResultHeader.Failed",
+                            message ?: ""
+                        )
+                }
+            }
+        }
+
+        if (microObservationImageAttachFile != null && microObservationImageAttachFile.isNotEmpty()) {
+            fileClient.uploadLocalMultipleFiles(
+                microObservationImageAttachFile,
+                serviceResultHeader.id!!,
+                ObjectType.MICROBIOLOGY
+            )
+        }
+
+
         modelMapper.map(param, serviceResultHeader)
 
         microObservationServiceTestResultRepository.findByResultHeaderIdAndServiceId(
             serviceResultHeader.id!!, serviceId
         ).ifPresent {
             modelMapper.map(param.microObservation, it)
-
-            val resultTemplateId = param.microObservation?.resultTemplateId
-            if (resultTemplateId != null) {
-                //Validate
-                paracliResultTemplateService.findById(resultTemplateId)
-
-                val attachments =
-                    fileClient.getByObjectIdAndObjectType(resultTemplateId, ObjectType.PARACLI_RESULT_TEMPLATE).run {
-                        if (status == HttpStatus.OK.value())
-                            return@run data ?: emptyList()
-                        throw OperationException(
-                            "uploadFileResultHeader.Failed",
-                            message ?: ""
-                        )
-                    }
-                if (attachments.isNotEmpty()) {
-                    fileClient.copyLocalMultipleFiles(
-                        resultTemplateId,
-                        ObjectType.PARACLI_RESULT_TEMPLATE,
-                        resultHeaderId,
-                        ObjectType.MICRO_OBSERVATION_SERVICE_TEST_RESULT
-                    ).run {
-                        if (status != HttpStatus.OK.value())
-                            throw OperationException(
-                                "uploadFileResultHeader.Failed",
-                                message ?: ""
-                            )
-                    }
-                }
-            }
-
-            if (microObservationImageAttachFile != null && microObservationImageAttachFile.isNotEmpty()) {
-                fileClient.uploadLocalMultipleFiles(
-                    microObservationImageAttachFile,
-                    serviceResultHeader.id!!,
-                    ObjectType.MICROBIOLOGY
-                )
-            }
         }
 
 
@@ -249,7 +250,7 @@ class MicrobiologyServiceTestService(
             }
         }
 
-        return findDetailByResultHeaderId(resultHeaderId, serviceId)
+
     }
 
 
