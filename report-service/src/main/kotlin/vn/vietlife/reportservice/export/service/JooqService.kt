@@ -35,7 +35,6 @@ class JooqService {
 
         joins.forEach { jq ->
             val table = toJooqTable(jq)
-            val schema = jq.schema
             val condition = jq.onConditions.map { cond ->
                 val left = DSL.field(DSL.name(cond.left.tableAlias, cond.left.column))
                 var right = when (val r = cond.right) {
@@ -43,19 +42,7 @@ class JooqService {
                     else -> DSL.`val`(r)
                 }
                 when (cond.operator) {
-                    "=" -> {
-                        if (!cond.left.type.isNullOrBlank()) {
-                            val castedRight = DSL.field(
-                                "{0}::{1}",
-                                Any::class.java,
-                                DSL.`val`(cond.right),
-                                DSL.sql("${schema}.${cond.left.type}")
-                            )
-                            left.eq(castedRight)
-                        } else {
-                            left.eq(right)
-                        }
-                    }
+                    "=" -> buildEnumCastCondition(left, cond.left, cond.right, right, null)
                     ">" -> left.gt(right)
                     "<" -> left.lt(right)
                     "!=" -> left.ne(right)
@@ -126,7 +113,7 @@ class JooqService {
                 }
 
                 when (cond.operator!!.uppercase()) {
-                    "=" -> leftField.eq(rightValue)
+                    "=" -> buildEnumCastCondition(leftField, cond.left, cond.right, rightValue, null)
                     ">" -> leftField.gt(rightValue)
                     "<" -> leftField.lt(rightValue)
                     ">=" -> leftField.ge(rightValue)
@@ -366,7 +353,7 @@ class JooqService {
                 }
 
                 when (cond.operator?.uppercase()) {
-                    "=" -> field.eq(typedValue)
+                    "=" -> buildEnumCastCondition(field, null, null,  typedValue, cond.castType)
                     "<>" -> field.ne(typedValue)
                     ">" -> field.gt(typedValue)
                     ">=" -> field.ge(typedValue)
@@ -407,4 +394,46 @@ class JooqService {
             }
             .reduce { acc, c -> acc.and(c) }
     }
+
+    /** buildEnumCastCondition
+     * @param leftField Field<Any>
+     * @param condition Any
+     * @param rightValue Any
+     * @param enumValue Any
+     * @param castType String
+     */
+    private fun buildEnumCastCondition(
+        leftField: Field<Any>,
+        condition: Any?,
+        enumValue: Any?,
+        rightValue: Any?,
+        castType: String?
+    ): Condition {
+        val fieldRef = condition as? FieldRefQuery
+        val schema = fieldRef?.schema
+        val enumType = fieldRef?.enumType?.lowercase()
+
+        return when {
+            castType != null && castType == "uuid" -> {
+                val castedRight = DSL.field(
+                    "{0}::uuid",
+                    Any::class.java,
+                    DSL.`val`(rightValue)
+                )
+                leftField.eq(castedRight)
+            }
+
+            !schema.isNullOrBlank() && !enumType.isNullOrBlank() && enumValue != null -> {
+                val castedRight = DSL.field(
+                    "{0}::{1}",
+                    Any::class.java,
+                    DSL.`val`(enumValue),
+                    DSL.sql("$schema.$enumType")
+                )
+                leftField.eq(castedRight)
+            }
+            else -> leftField.eq(rightValue)
+        }
+    }
+
 }
