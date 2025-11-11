@@ -73,6 +73,7 @@ class FeeCancelService(
                         cancelNo = feeCancel.cancelNo
                         cancelItem = it
                         cancel = dto.feeCancel?.toBigDecimal()
+                        siteId = requestUtils.getSiteId()
                     }
                 }
                 feeCancelDetailRepository.saveAll(lstFeeCancelDetail)
@@ -83,6 +84,7 @@ class FeeCancelService(
                     cancelNo = feeCancel.cancelNo
                     cancelItem = dto?.feeNumber
                     cancel = dto?.feeCancel?.toBigDecimal()
+                    siteId = requestUtils.getSiteId()
                 }
                 feeCancelDetailRepository.save(feeCancelDetail)
             }

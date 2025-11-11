@@ -10,11 +10,11 @@ import vn.vietlife.core.constant.StockDocPurpose
 import vn.vietlife.core.constant.pharma.PharmaTransactionLogType
 import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import vn.vietlife.core.constant.pharma.StockDocumentType
-import vn.vietlife.pharmaservice.business.pharma.dto.request.stockConsumption.SearchStockConsumptionRequest
-import vn.vietlife.pharmaservice.business.pharma.dto.request.stockConsumption.StockConsumptionRequest
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stockconsumption.SearchStockConsumptionRequest
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stockconsumption.StockConsumptionRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockConsumptionItemProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentProjection
-import vn.vietlife.pharmaservice.business.pharma.dto.response.stockConsumption.StockConsumptionDetailResponse
+import vn.vietlife.pharmaservice.business.pharma.dto.response.stockconsumption.StockConsumptionDetailResponse
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentDetail
 import vn.vietlife.pharmaservice.business.pharma.exception.StockDocumentNotFoundException

@@ -44,6 +44,7 @@ interface StorageUserRepository : JpaRepository<StorageUser, UUID> {
         where su.is_active = true and su.is_deleted = false
         and (coalesce(:#{#search.storageId},null) is null or su.storage_id = :#{#search.storageId})
         and (coalesce(:#{#search.userId},null) is null or su.user_id = :#{#search.userId})
+        and (coalesce(:#{#search.siteId},null) is null or s.site_id = :#{#search.siteId})
         
     """, nativeQuery = true
     )
