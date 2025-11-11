@@ -224,7 +224,6 @@ class StorageService(
         return attachmentRepository.findAllByObjectIdAndObjectTypeAndIsDeleted(objectId, objectType)
     }
 
-    @Transactional
     fun copyLocalMultipleFiles(
         srcObjectId: UUID,
         srcObjectType: ObjectType,
