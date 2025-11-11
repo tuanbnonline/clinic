@@ -86,7 +86,7 @@ class RegisterService(
                 registerEntity,
                 registerOrder,
                 exam,
-                dto.registerInfo?.noFees ?: false
+                if (dto.registerInfo?.isInsurance == true) (dto.registerInfo?.noFees ?: false) else false
             )
         }
         //Save register
@@ -174,7 +174,7 @@ class RegisterService(
                     registerEntity,
                     registerOrder,
                     exam,
-                    dto.registerInfo?.noFees ?: false
+                    if (dto.registerInfo?.isInsurance == true) (dto.registerInfo?.noFees ?: false) else false
                 )
             }
         }
@@ -341,7 +341,6 @@ class RegisterService(
     }
 
     private fun checkCanUpdateRegisterService(register: RegisterEntity): Boolean {
-        //Kham benh thi khong dc the sua
         if (register.status != RegisterStatus.NEW) return false
         //Thanh toan roi thi khong dc sua
         if (registerServiceService.isRegisterIsPaid(registerId = register.id!!)) return false
