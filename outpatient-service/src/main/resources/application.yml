@@ -13,7 +13,7 @@ spring:
     init:
       mode: always
   config:
-    import: classpath:redis.properties,classpath:logging.properties
+    import: classpath:redis.properties,classpath:logging.properties,classpath:kafka.yml,classpath:kafka-retry.yml
 springdoc:
   api-docs:
     enabled: true
