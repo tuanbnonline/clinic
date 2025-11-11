@@ -13,11 +13,8 @@ import vn.vietlife.reportservice.export.JoinType
 import vn.vietlife.reportservice.export.SelectFieldSpec
 import vn.vietlife.reportservice.export.TableQuery
 import java.math.BigDecimal
-import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 
 @Service
 class JooqService {
@@ -330,23 +327,7 @@ class JooqService {
                 val typedValue: Any? = when (cond.type?.lowercase()) {
                     "number" -> cond.value as Number?
                     //input 2025-10-26T17:00:00.000Z
-                    "date" -> {
-                        val str = cond.value?.toString()
-                        when {
-                            str.isNullOrBlank() -> null
-                            str.endsWith("Z") -> {
-                                Instant.parse(str)
-                                    .atZone(ZoneId.systemDefault())
-                                    .toLocalDate()
-                            }
-                            str.contains("T") -> {
-                                LocalDateTime.parse(str, DateTimeFormatter.ISO_DATE_TIME).toLocalDate()
-                            }
-                            else -> {
-                                LocalDate.parse(str, DateTimeFormatter.ISO_DATE)
-                            }
-                        }
-                    }
+                    "date" -> LocalDate.parse(cond.value as CharSequence) // yyyy-MM-dd
                     "datetime", "timestamp" -> LocalDateTime.parse(cond.value as String) // yyyy-MM-ddTHH:mm:ss
                     "boolean" -> cond.value as Boolean
                     else -> cond.value // mặc định string
