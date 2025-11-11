@@ -1,7 +1,7 @@
 package vn.vietlife.reportservice.export.controller
 
 import jakarta.servlet.http.HttpServletResponse
-import org.springframework.data.domain.Pageable
+import org.springframework.data.domain.PageRequest
 import org.springframework.http.MediaType
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PostMapping
@@ -22,8 +22,9 @@ class CustomerController(val customerService: CustomerService) {
     }
 
     @PostMapping
-    fun findAll(@RequestBody dynamicQuery: DynamicQuery, pageable: Pageable) =
-        BaseResponse(customerService.findAll(dynamicQuery, pageable))
+    fun findAll(@RequestBody dynamicQuery: DynamicQuery) =
+        BaseResponse(customerService.findAll(dynamicQuery, PageRequest
+            .of(dynamicQuery.page, dynamicQuery.size)))
 
     @PostMapping("/excel")
     fun exportExcel(@RequestBody dynamicQuery: DynamicQuery, response: HttpServletResponse) {

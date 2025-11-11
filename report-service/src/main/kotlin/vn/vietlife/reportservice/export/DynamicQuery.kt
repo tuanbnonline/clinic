@@ -27,7 +27,9 @@ class DynamicQuery(
     val dim: Dim,
     val fact: Fact,
     val whereConditions: MutableMap<String, ConditionQuery>? = mutableMapOf(),
-    val havingConditions: MutableMap<String, ConditionQuery>? = mutableMapOf()
+    val havingConditions: MutableMap<String, ConditionQuery>? = mutableMapOf(),
+    val page: Int = 0,
+    val size: Int = 10
 )
 
 open class TableQuery(
@@ -60,7 +62,8 @@ class FieldDeserializer : JsonDeserializer<Any>() {
 class FieldRefQuery(
     var tableAlias: String,
     var column: String,
-    var type: String? = null
+    var enumType: String? = null,
+    var schema: String? = null
 )
 
 class JoinCondition(
@@ -160,4 +163,5 @@ class ConditionQuery {
     var value: Any? = null
     var type: String? =
         null//   "number" -> 0.333   "date" ->  yyyy-MM-dd   "datetime", "timestamp" ->  yyyy-MM-ddTHH:mm:ss || "boolean" || null-> String
+    var castType: String? = null
 }
