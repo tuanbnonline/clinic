@@ -22,9 +22,15 @@ class ParacliResultTemplateController(
         pageable: Pageable,
     ) = BaseResponse(paracliResultTemplateService.search(request, pageable))
 
+    @GetMapping("/{id}")
+    fun getById(
+        @PathVariable id: UUID
+    ) = BaseResponse(paracliResultTemplateService.findById(id))
+
     @GetMapping("/{code}/detail")
     fun findDetailByCode(@PathVariable code: String) =
         BaseResponse(paracliResultTemplateService.findDetailByResultTemplateCode(code))
+
 
     @PostMapping
     fun create(
