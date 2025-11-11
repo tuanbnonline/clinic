@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.logservice.constant.ENDPOINT_PREFIX
 import vn.vietlife.utils.payload.BaseResponse
+import java.util.UUID
 
 @RestController
 @RequestMapping("${ENDPOINT_PREFIX}/log-action-config")
@@ -20,22 +21,22 @@ class LogActionConfigController(private val logActionConfigService: LogActionCon
 //    }
 
     @GetMapping("/{logActionConfigId}")
-    fun getByLogActionConfigId(@PathVariable logActionConfigId: String): Any {
+    fun getByLogActionConfigId(@PathVariable logActionConfigId: UUID): Any {
         return BaseResponse(logActionConfigService.getById(logActionConfigId))
     }
 
     @PatchMapping("/{logActionConfigId}")
-    fun update(@PathVariable logActionConfigId: String, @RequestBody request: LogActionConfigRequest): Any {
+    fun update(@PathVariable logActionConfigId: UUID, @RequestBody request: LogActionConfigRequest): Any {
         return BaseResponse(logActionConfigService.update(logActionConfigId, request))
     }
 
     @PostMapping("/enableTrace")
-    fun enableTrace(@RequestBody logActionConfigIds: List<String>): Any {
+    fun enableTrace(@RequestBody logActionConfigIds: List<UUID>): Any {
         return BaseResponse(logActionConfigService.enableTrace(logActionConfigIds))
     }
 
     @PostMapping("/disableTrace")
-    fun disableTrace(@RequestBody logActionConfigIds: List<String>): Any {
+    fun disableTrace(@RequestBody logActionConfigIds: List<UUID>): Any {
         return BaseResponse(logActionConfigService.disableTrace(logActionConfigIds))
     }
 }
