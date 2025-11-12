@@ -1,6 +1,10 @@
 package vn.vietlife.reportservice.form.service
 
-import net.sf.jasperreports.engine.*
+import net.sf.jasperreports.engine.JREmptyDataSource
+import net.sf.jasperreports.engine.JasperCompileManager
+import net.sf.jasperreports.engine.JasperExportManager
+import net.sf.jasperreports.engine.JasperFillManager
+import net.sf.jasperreports.engine.JasperPrint
 import net.sf.jasperreports.engine.data.JRBeanCollectionDataSource
 import org.springframework.stereotype.Service
 import vn.vietlife.reportservice.form.payload.RegisterOrderPrintRequest
@@ -68,13 +72,12 @@ class ExaminationReportService(
         val siteParams = categoryReportService.site()
 
         //TODO: hướng xử trí lấy từ enum
-        val prescriptionParams = examinationReportRepository
-            .findSpecialistExaminationResult(examNumber)
+        val examinationResultParams = examinationReportRepository.findSpecialistExaminationResult(examNumber)
             .toMapParams()
             .toMutableMap()
 
         val jasperPrint =
-            JasperFillManager.fillReport(jasperReport, (siteParams + prescriptionParams), JREmptyDataSource())
+            JasperFillManager.fillReport(jasperReport, (siteParams + examinationResultParams), JREmptyDataSource())
         return JasperExportManager.exportReportToPdf(jasperPrint)
     }
 
@@ -265,7 +268,8 @@ class ExaminationReportService(
     }
 
     fun exportRegisterOrderFollowUpAppointment(examId: UUID): ByteArray {
-        val jasperTemplate = this::class.java.getResourceAsStream("/jasper-templates/register-order-follow-up-appointment.jrxml")
+        val jasperTemplate =
+            this::class.java.getResourceAsStream("/jasper-templates/register-order-follow-up-appointment.jrxml")
         val jasperReport = JasperCompileManager.compileReport(jasperTemplate)
 
         val siteParams = categoryReportService.site()
@@ -300,7 +304,8 @@ class ExaminationReportService(
 
         val dataSource = JRBeanCollectionDataSource(mutableListOf<String>())
 
-        val jasperPrint = JasperFillManager.fillReport(jasperReport, (siteParams + qrParams + prescriptionParams), dataSource)
+        val jasperPrint =
+            JasperFillManager.fillReport(jasperReport, (siteParams + qrParams + prescriptionParams), dataSource)
         return JasperExportManager.exportReportToPdf(jasperPrint)
     }
 
