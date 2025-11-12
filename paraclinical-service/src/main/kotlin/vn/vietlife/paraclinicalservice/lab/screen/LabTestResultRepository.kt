@@ -161,11 +161,20 @@ interface LabTestResultRepository : JpaRepository<ServiceResultHeader, UUID> {
                 hro.register_order_number AS registerOrderNumber,
                 hcs.sid,
                 csrh.id AS resultHeaderId,
-                csrh.dept_sent_out AS deptSentOut,
-                sd_dept_sent_out.name AS deptSentOutName,
-                csrh.sent_out_by AS sentOutBy,
-                se_sent_out_by.full_name AS userSentOutName,
+                
+                csrh.sent_by AS sentBy,
+                se_sent_out_by.full_name AS sentByName,
+                
                 csrh.sent_out_at AS sentOutAt,
+                csrh.sent_out_from AS sentOutFrom,
+                sd_dept_sent_out_from.name AS sentOutFromName,
+                
+                csrh.sent_out_to AS sentOutTo,
+                sc_dept_sent_out_to.name AS sentOutToName,
+                
+                csrh.received_in AS receivedIn,
+                sd_dept_received_in.name AS receivedInName,
+               
                 csrh.reported_at AS reportedAt,
                 csrh.reported_by AS reportedBy,
                 se_report_by.full_name AS reportedName,
@@ -177,12 +186,13 @@ interface LabTestResultRepository : JpaRepository<ServiceResultHeader, UUID> {
              LEFT JOIN system.sys_service_group ssg ON ssg.id=csrh.service_group_id AND ssg.is_deleted=FALSE AND ssg.is_active=TRUE
              LEFT JOIN hms.register_order hro ON hro.id=csrh.register_order_id AND hro.is_deleted=FALSE AND hro.is_active=TRUE
              LEFT JOIN hms.register hr ON hr.id=hro.register_id AND hr.is_deleted=FALSE AND hr.is_active=TRUE
-             LEFT JOIN system.sys_category scd_csrh ON scd_csrh.id=csrh.dept_order AND scd_csrh.is_deleted=FALSE AND scd_csrh.is_active=TRUE
-             LEFT JOIN system.sys_department  sd_dept_order ON sd_dept_order.id=hro.dept_order AND sd_dept_order.is_deleted = FALSE AND sd_dept_order.is_active = TRUE
-             LEFT JOIN system.sys_department  sd_dept_sent_out ON sd_dept_sent_out.id=csrh.dept_sent_out AND sd_dept_sent_out.is_deleted = FALSE AND sd_dept_sent_out.is_active = TRUE
+             LEFT JOIN system.sys_department sd_dept_order ON sd_dept_order.id=hro.dept_order AND sd_dept_order.is_deleted = FALSE AND sd_dept_order.is_active = TRUE
+             LEFT JOIN system.sys_department sd_dept_sent_out_from ON sd_dept_sent_out_from.id=csrh.sent_out_from AND sd_dept_sent_out_from.is_deleted = FALSE AND sd_dept_sent_out_from.is_active = TRUE
+             LEFT JOIN system.sys_category sc_dept_sent_out_to ON sc_dept_sent_out_to.id=csrh.sent_out_to AND sc_dept_sent_out_to.is_deleted=FALSE AND sc_dept_sent_out_to.is_active=TRUE
+             LEFT JOIN system.sys_department sd_dept_received_in ON sd_dept_received_in.id=csrh.received_in AND sd_dept_received_in.is_deleted = FALSE AND sd_dept_received_in.is_active = TRUE
              LEFT JOIN system.sys_employee se_user_order ON se_user_order.id=hro.user_order AND se_user_order.is_deleted=FALSE AND se_user_order.is_active=TRUE
              LEFT JOIN system.sys_employee se_collected_by ON se_collected_by.id=hcs.collected_by AND se_collected_by.is_deleted=FALSE AND se_collected_by.is_active=TRUE
-             LEFT JOIN system.sys_employee se_sent_out_by ON se_sent_out_by.id=csrh.sent_out_by AND se_sent_out_by.is_deleted=FALSE AND se_sent_out_by.is_active=TRUE
+             LEFT JOIN system.sys_employee se_sent_out_by ON se_sent_out_by.id=csrh.sent_by AND se_sent_out_by.is_deleted=FALSE AND se_sent_out_by.is_active=TRUE
              LEFT JOIN system.sys_employee se_report_by ON se_report_by.id=csrh.signed_by AND se_report_by.is_deleted=FALSE AND se_report_by.is_active=TRUE
              LEFT JOIN system.sys_employee se_signed_by ON se_signed_by.id=csrh.signed_by AND se_signed_by.is_deleted=FALSE AND se_signed_by.is_active=TRUE
              LEFT JOIN hms.patient hp ON hp.id=hro.patient_id AND hp.is_deleted=FALSE AND hp.is_active=TRUE

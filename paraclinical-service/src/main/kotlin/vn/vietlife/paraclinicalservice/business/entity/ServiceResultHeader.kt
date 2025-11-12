@@ -6,6 +6,7 @@ import org.hibernate.annotations.Type
 import vn.vietlife.core.config.enum.ServiceResultHeaderStatusEnumType
 import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 import vn.vietlife.utils.audit.SoftDeletableEntity
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.*
 
@@ -98,12 +99,6 @@ class ServiceResultHeader(
 
     var deptService: UUID? = null,
 
-    var sendOutTo: UUID? = null,
-    var sentOutAt: LocalDateTime? = null,
-
-    @Column(length = 5000)
-    var noteSentOut: String? = null,
-
     var instructions: String? = null,
 
     var reportedBy: UUID? = null,
@@ -113,4 +108,15 @@ class ServiceResultHeader(
     var signedBy: UUID? = null,
 
     var signedAt: LocalDateTime? = null,
+
+    var sentBy: UUID? = null, //Người gửi
+    var sentOutFrom: UUID? = null, //Id nơi (phòng) gửi kết quả ngoài
+    var sentOutTo: UUID? = null, //Id  nơi gửi đến kq ngoài
+    var sentOutAt: LocalDateTime? = null, //Thời gian gửi ngoài
+
+    var receivedIn: UUID? = null, //Id nơi(phòng) nhận kết quả
+    @Column(length = 5000)
+    var noteSentOut: String? = null, //Ghi chú gửi kq ngoài
+
+    var isSentOut: Boolean? = false, //Có phải gửi ngoài?
 ) : SoftDeletableEntity()
