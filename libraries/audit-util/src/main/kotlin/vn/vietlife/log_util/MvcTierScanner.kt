@@ -59,7 +59,7 @@ class MvcTierScanner(
             val md5Hash: String = DigestUtils.md5DigestAsHex(methodGenericString.toByteArray())
 
             logActionConfigMap[md5Hash] = LogActionConfig().apply {
-                id = md5Hash
+                methodHash = md5Hash
                 this@apply.serviceName = this@MvcTierScanner.serviceName
                 mvcTierName = controller
                 this.methodName = methodName
@@ -71,24 +71,24 @@ class MvcTierScanner(
         controllerSet.forEach { controller ->
             val md5Hash: String = DigestUtils.md5DigestAsHex(controller.toByteArray())
             logActionConfigMap[md5Hash] = LogActionConfig().apply {
-                id = md5Hash
+                methodHash = md5Hash
                 this@apply.serviceName = this@MvcTierScanner.serviceName
                 mvcTierName = controller
             }
         }
 
-        val ids = logActionConfigRepository.findAllIdByServiceName(serviceName)
+        val methodHashes = logActionConfigRepository.findAllMethodHashByServiceName(serviceName)
         //Method trong new version.
-        val newIds = logActionConfigMap.keys - ids
+        val newIds = logActionConfigMap.keys - methodHashes
         val newLogActionConfigs = newIds.map { logActionConfigMap[it] }
         logActionConfigRepository.saveAll(newLogActionConfigs)
 
         //Method old version inactive
-        val inActiveIds = ids - logActionConfigMap.keys
-        logActionConfigRepository.deactivateByIdIn(inActiveIds)
+        val inActiveMethodHashes = methodHashes - logActionConfigMap.keys
+        logActionConfigRepository.deactivateByIdIn(inActiveMethodHashes)
 
         //Lưu cache những method trace
-        val traceIds = logActionConfigRepository.findAllIdByIsTrace(true)
+        val traceMethodHashes = logActionConfigRepository.findAllMethodHashByIsTrace(true)
 
 //        Key chưa tồn tại → Redis chưa có gì.
 //        Gọi addAll(traceIds) → Redisson gửi lệnh SADD someKey value1 value2 ... đến Redis.
@@ -100,6 +100,6 @@ class MvcTierScanner(
             redissonClient.getSet(LOG_ACTION_CONFIG_SERVICE_NAME_KEY_FORMAT.format(serviceName))
 //        Gọi xóa tất cả phần tử bên trong Set, nhưng key vẫn tồn tại.
         traceSet.clear()
-        traceSet.addAll(traceIds)
+        traceSet.addAll(traceMethodHashes)
     }
 }

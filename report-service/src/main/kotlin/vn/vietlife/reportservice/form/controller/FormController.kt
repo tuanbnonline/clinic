@@ -1,16 +1,18 @@
 package vn.vietlife.reportservice.form.controller
 
-import org.springframework.web.bind.annotation.*
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.reportservice.form.payload.RegisterOrderPrintRequest
 import vn.vietlife.reportservice.form.payload.toPdfResponse
 import vn.vietlife.reportservice.form.service.ExaminationReportService
-import vn.vietlife.reportservice.form.service.PharmaReportService
 import java.util.*
 
 @RestController
-@RequestMapping("/api/v1/print")
+@RequestMapping("/api/v1/print/examination")
 class FormController(
-    private val pharmaReportService: PharmaReportService,
     private val examinationReportService: ExaminationReportService
 ) {
     @PostMapping("exam-prescription/{prescriptionCode}")

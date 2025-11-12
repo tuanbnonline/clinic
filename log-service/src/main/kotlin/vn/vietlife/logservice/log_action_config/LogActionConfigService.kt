@@ -9,6 +9,7 @@ import vn.vietlife.log_util.LOG_ACTION_CONFIG_TRACE_REMOVED
 import vn.vietlife.log_util.LogActionConfig
 import vn.vietlife.log_util.LogActionConfigRepository
 import vn.vietlife.utils.exception.NotFoundException
+import java.util.UUID
 
 @Service
 class LogActionConfigService(
@@ -21,14 +22,14 @@ class LogActionConfigService(
 //        return logActionConfigRepository.findAllBySearchModel(searchModel, pageable)
 //    }
 
-    fun getById(logActionConfigId: String): LogActionConfig {
+    fun getById(logActionConfigId: UUID): LogActionConfig {
         return logActionConfigRepository.findById(logActionConfigId).orElseThrow {
             NotFoundException("logActionConfig.notFound", "Không tìm thấy LogActionConfig với id: $logActionConfigId")
         }
     }
 
     @Transactional
-    fun update(logActionConfigId: String, request: LogActionConfigRequest): LogActionConfig {
+    fun update(logActionConfigId: UUID, request: LogActionConfigRequest): LogActionConfig {
         val entity = getById(logActionConfigId)
         if (request.isActive != null && entity.isActive != request.isActive) {
             entity.isActive = request.isActive!!
@@ -41,7 +42,7 @@ class LogActionConfigService(
     }
 
     @Transactional
-    fun enableTrace(logActionConfigIds: List<String>) {
+    fun enableTrace(logActionConfigIds: List<UUID>) {
         val entities = logActionConfigRepository.findAllById(logActionConfigIds)
         entities.forEach { entity ->
             entity.isTrace = true
@@ -51,7 +52,7 @@ class LogActionConfigService(
         topic.publish(objectMapper.writeValueAsString(logActionConfigIds))
     }
 
-    fun disableTrace(logActionConfigIds: List<String>) {
+    fun disableTrace(logActionConfigIds: List<UUID>) {
         val entities = logActionConfigRepository.findAllById(logActionConfigIds)
         entities.forEach { entity ->
             entity.isTrace = false

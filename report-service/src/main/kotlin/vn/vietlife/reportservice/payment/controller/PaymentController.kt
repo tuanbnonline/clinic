@@ -3,14 +3,26 @@ package vn.vietlife.reportservice.payment.controller
 import org.springframework.http.HttpHeaders
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
-import org.springframework.web.bind.annotation.*
-import vn.vietlife.reportservice.payment.dto.*
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RequestParam
+import org.springframework.web.bind.annotation.RestController
+import vn.vietlife.reportservice.payment.dto.DiscountSearchModel
+import vn.vietlife.reportservice.payment.dto.FeeReturnSearchModel
+import vn.vietlife.reportservice.payment.dto.PaymentWaitingRequestDTO
+import vn.vietlife.reportservice.payment.dto.PrintFee
+import vn.vietlife.reportservice.payment.dto.ServiceInsuranceSearchModel
+import vn.vietlife.reportservice.payment.dto.TransactionHistorySearchModel
 import vn.vietlife.reportservice.payment.service.PaymentService
 import java.time.LocalDate
 import java.util.*
 
+
 @RestController
-@RequestMapping("/api/v1/payment/print")
+@RequestMapping("/api/v1/print/payment")
 class PaymentController(
     private val paymentService: PaymentService
 ) {

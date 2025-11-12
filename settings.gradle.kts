@@ -21,7 +21,7 @@ include("paraclinical-service")      //8013
 
 include("libraries:excel-util")
 include("libraries:word-util")
-include("libraries:log-util")
+include("libraries:audit-util")
 include("libraries:utils")
 include("libraries:minio")
 include("libraries:core")

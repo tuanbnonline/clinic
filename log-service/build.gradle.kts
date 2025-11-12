@@ -19,7 +19,7 @@ configurations.all {
 dependencies {
     implementation(project(":libraries:utils"))
     implementation(project(":libraries:core"))
-    implementation(project(":libraries:log-util"))
+    implementation(project(":libraries:audit-util"))
     implementation(project(":libraries:mq-kafka"))
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("org.springframework.boot:spring-boot-starter-web")
