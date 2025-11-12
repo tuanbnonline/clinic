@@ -24,6 +24,7 @@ class FeePharmaDetail(
     var deptOrderId: UUID? = null,
     var empOrderId: UUID? = null,
     var pharmaId: UUID? = null,
+    var unitId: UUID? = null,
     var feeItemPriceType: UUID? = null,
     var feeCurrencyId: UUID? = null,
     var feeCurrencyExcRate: Double? = null,

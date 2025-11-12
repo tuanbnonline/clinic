@@ -17,6 +17,7 @@ import vn.vietlife.pharmaservice.business.pharma.dto.request.stocksupplier.Searc
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stocktransfer.SearchStockTransferRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stocktransfersite.SearchStockTransferOtherSite
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stocktransfersite.SearchStockTransferSiteRequest
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stockwastage.SearchStockWastageRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocPurposeProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentPresProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentProjection
@@ -548,4 +549,31 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
         search: SearchStockTransferOtherSite,
         page: Pageable,
     ): Page<StockDocumentProjection>
+
+    @Query(
+        """
+        select sd.code as code,
+            s.name as storageOrderName,
+            sd.status as status,
+            ser.name as serviceName,
+            e.full_name as userOrderName
+        from hms.pharma_stock_document sd
+            left join hms.cls_materials_used mu on sd.id = mu.stock_document
+            left join system.sys_storage s on s.id = mu.storage_order_id and s.is_deleted = false
+            left join system.sys_employee e on e.id = mu.user_order and e.is_deleted = false
+            left join hms.register_service rs on rs.service_id = mu.register_service_id and rs.is_deleted = false
+            left join system.sys_service ser on ser.id = rs.service_id and ser.is_deleted = false
+        where sd.is_deleted = false
+        and(coalesce(:#{#search.purposeId},null) is null or sd.purpose_id = :#{#search.purposeId} )
+        and (coalesce(:#{#search.code},null) is null or lower(sd.code) like  concat('%',lower(:#{#search.code}),'%' ))
+        and (coalesce(:#{#search.storageOutId},null) is null or sd.storage_out_id = :#{#search.storageOutId} )
+        and (coalesce(:#{#search.storageOrderId},null) is null or mu.storage_order_id = :#{#search.storageOrderId} )
+        and  (coalesce(:#{#search.fromDate},null) is null or sd.date >= :#{#search.fromDate} )
+        and  (coalesce(:#{#search.toDate},null) is null or sd.date <= :#{#search.toDate} )
+        and  (coalesce(:#{#search.status},null) is null or sd.status = cast(:#{#search.status?.name} as hms.stock_document_status ))
+        and  (coalesce(:#{#search.serviceId},null) is null or rs.service_id = :#{#search.serviceId})
+        and  (coalesce(:#{#search.userOrderId},null) is null or rs.user_order = :#{#search.userOrderId})
+    """, nativeQuery = true
+    )
+    fun searchStockWastage(search: SearchStockWastageRequest, pageable: Pageable): Page<StockDocumentProjection>
 }

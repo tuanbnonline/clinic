@@ -35,10 +35,12 @@ class VoucherSerialService(
     }
 
     fun getById(serialId: UUID): VoucherSerial {
-        return repository.findByIdAndIsDeletedFalse(serialId) ?: throw VoucherSerialNotFoundException(
-            "notFound",
-            "VoucherSerial not found"
-        )
+        return repository.findById(serialId).orElseThrow {
+            VoucherSerialNotFoundException(
+                "notFound",
+                "VoucherSerial not found"
+            )
+        }
     }
 
     private fun generateSerial(voucher: Voucher): String {

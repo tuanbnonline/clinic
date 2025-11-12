@@ -120,9 +120,9 @@ class RegisterOrderService(
                 isOutService = service.isOutService,
                 serviceTypeId = service.serviceTypeId,
                 serviceGroupId = service.serviceGroupId,
-                deptOrder = requestUtils.getDepartmentId(),
+                deptOrder = registerServiceInfo.deptOrder ?: requestUtils.getDepartmentId(),
                 deptService = registerServiceInfo.deptService,
-                userOrder = requestUtils.getEmployeeId(),
+                userOrder = registerServiceInfo.userOrder ?: requestUtils.getEmployeeId(),
                 status = RegisterOrderStatus.CREATED
             )
         }
@@ -132,15 +132,16 @@ class RegisterOrderService(
             return registerOrderRepository.save(baseOrder())
         }
 
-        // ✅ Kiểm tra dịch vụ đã tồn tại trong nhóm
+        // ✅ Kiểm tra dịch vụ đã tồn tại trong nhóm theo groupServiceId theo userOrder
         val existingOrder = getRegisterOrderByRegisterIdAndServiceGroupIdAndServiceId(
             registerId = registerEntity.id!!,
             serviceGroupId = registerServiceInfo.serviceGroupId!!,
             serviceId = registerServiceInfo.serviceId!!,
-            isOutService = false
+            isOutService = false,
+            userOrder = registerServiceInfo.userOrder ?: requestUtils.getEmployeeId()!!
         )
 
-        // ✅ Nếu chưa có hoặc khác nhóm → tạo mới
+        // ✅ Nếu chưa có hoặc khác nhóm hoặc khác người chỉ định → tạo mới
         if (existingOrder == null || existingOrder.serviceGroupId != service.serviceGroupId) {
             return registerOrderRepository.save(baseOrder())
         }
@@ -155,11 +156,13 @@ class RegisterOrderService(
         serviceGroupId: UUID,
         serviceId: UUID,
         isOutService: Boolean = false,
+        userOrder: UUID,
     ): RegisterOrderEntity? {
-        return registerOrderRepository.findFirstByRegisterIdAndServiceGroupIdAndIsOutServiceAndIsDeleted(
-            registerId,
-            serviceGroupId,
-            isOutService
+        return registerOrderRepository.findFirstByRegisterIdAndServiceGroupIdAndIsOutServiceAndUserOrderAndIsDeleted(
+            registerId = registerId,
+            serviceGroupId = serviceGroupId,
+            isOutService = isOutService,
+            userOrder = userOrder,
         )
 //        val registerService = registerServiceRepository.findByServiceIdAndRegisterId(
 //            serviceId = serviceId,

@@ -1,7 +1,9 @@
 package vn.vietlife.pharmaservice.business.pharma.controller
 
+import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.pharmaservice.business.constant.ENDPOINT_PREFIX
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stockwastage.SearchStockWastageRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockwastage.StockWastageRequest
 import vn.vietlife.pharmaservice.business.pharma.service.StockWastageService
 import vn.vietlife.utils.payload.BaseResponse
@@ -19,4 +21,14 @@ class StockWastageController(
     @PutMapping("/{id}")
     fun updateStockWastage(@PathVariable id: UUID, @RequestBody request: StockWastageRequest) =
         BaseResponse(stockWastageService.updateStockWastage(id, request))
+
+    @GetMapping
+    fun searchStockWastage(search: SearchStockWastageRequest, pageable: Pageable) =
+        BaseResponse(stockWastageService.searchStockWastage(search, pageable))
+
+    @GetMapping("/{id}/details")
+    fun getStockWastageDetail(@PathVariable id: UUID) = BaseResponse(stockWastageService.getByIdDetail(id))
+
+    @DeleteMapping("/{id}")
+    fun deleteStockWastage(@PathVariable id: UUID) = BaseResponse(stockWastageService.delete(id))
 }

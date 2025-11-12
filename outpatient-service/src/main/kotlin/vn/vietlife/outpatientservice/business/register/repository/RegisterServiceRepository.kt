@@ -405,6 +405,8 @@ ORDER BY rs.created_at DESC
         and (coalesce(:#{#search.doctorExeName}, null) is null or unaccent(emp.name) ilike concat('%',unaccent(:#{#search.doctorExeName}),'%'))
         and (coalesce(:#{#search.serviceTypeId}, null) is null or rs.service_type_id = :#{#search.serviceTypeId})
         and (coalesce(:#{#search.serviceTypeCode}, null) is null or serviceType.code = :#{#search.serviceTypeCode})
+        and (coalesce(:#{#search.serviceId}, null) is null or rs.service_id = :#{#search.serviceId})
+        and (coalesce(:#{#search.date}, null) is null or true)
     """, nativeQuery = true
     )
     fun search(search: SearchRegisterServiceRequest, pageable: Pageable): Page<RegisterServiceProjection>
