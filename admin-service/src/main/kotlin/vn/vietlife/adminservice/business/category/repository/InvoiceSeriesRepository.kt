@@ -8,6 +8,8 @@ import org.springframework.stereotype.Repository
 import vn.vietlife.adminservice.business.category.dto.request.InvoiceSeriesSearchModel
 import vn.vietlife.adminservice.business.category.dto.response.InvoiceSeriesSearchDataModel
 import vn.vietlife.adminservice.business.category.entity.InvoiceSeries
+import vn.vietlife.adminservice.business.category.entity.InvoiceSeriesStatus
+import vn.vietlife.adminservice.business.category.entity.InvoiceType
 import java.util.*
 
 @Repository
@@ -16,9 +18,11 @@ interface InvoiceSeriesRepository : JpaRepository<InvoiceSeries, UUID> {
     @Query(
         """
        SELECT inv.*,
-       ss.full_name    AS siteName
+       ss.full_name    AS siteName,
+       sc.name         AS issuingUnit
 FROM system.invoice_series inv
          LEFT JOIN system.sys_site ss ON inv.site_id = ss.id AND ss.is_deleted = FALSE AND ss.is_active = TRUE
+         LEFT JOIN system.sys_category sc ON inv.issuing_unit_id = sc.id AND sc.is_deleted = FALSE AND sc.is_active = TRUE
 WHERE 1 = 1
   AND (coalesce(:siteId, NULL) IS NULL OR inv.site_id = :siteId)
   AND (coalesce(:#{#searchModel.invoiceType}, NULL) IS NULL OR inv.invoice_type = :#{#searchModel.invoiceType})
@@ -38,5 +42,19 @@ WHERE 1 = 1
         siteId: UUID?,
         pageable: Pageable
     ): Page<InvoiceSeriesSearchDataModel>
+
+    @Query(
+        """
+        SELECT inv.*
+        FROM system.invoice_series inv
+        WHERE 1 = 1
+        AND (coalesce(:#{#invoiceType}, NULL) IS NULL OR inv.invoice_type = :#{#invoiceType})
+        AND (coalesce(:#{#status}, NULL) IS NULL OR inv.status = :#{#status})
+    """, nativeQuery = true
+    )
+    fun findByInvoiceTypeAndStatusIsActive(
+        invoiceType: InvoiceType,
+        status: InvoiceSeriesStatus
+    ): InvoiceSeries
 
 }

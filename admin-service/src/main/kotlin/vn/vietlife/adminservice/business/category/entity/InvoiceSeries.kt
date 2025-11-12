@@ -11,6 +11,7 @@ class InvoiceSeries (
     @GeneratedValue(strategy = GenerationType.UUID)
     var seriesId: UUID? = null,
     var siteId: UUID? = null,
+    var issuingUnitId: UUID? = null,
 
     @Enumerated(EnumType.STRING)
     var invoiceType: InvoiceType? = null,

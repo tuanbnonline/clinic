@@ -13,6 +13,7 @@ data class InvoiceSeriesRequest(
     val endNo: Int? = null,
     val siteId: UUID? = null,
     val status: InvoiceSeriesStatus? = null,
+    val issuingUnitId: UUID? = null,
 )
 
 data class InvoiceSeriesSearchModel(

@@ -161,4 +161,12 @@ interface AdminClient {
         @RequestParam destinationUnit: UUID? = null,
         @RequestParam isRound: Boolean = true,
     ): FeignResponse<Double>
+
+    @GetMapping("/api/v1/invoice-series/get-by-type")
+    fun getInvoiceSeriesByTypeAnd(
+        @RequestParam invoiceType: UUID,
+        @RequestParam sourceUnit: UUID,
+        @RequestParam destinationUnit: UUID? = null,
+        @RequestParam isRound: Boolean = true,
+    ): FeignResponse<Double>
 }

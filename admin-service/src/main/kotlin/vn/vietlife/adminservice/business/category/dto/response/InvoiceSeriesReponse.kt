@@ -16,4 +16,6 @@ interface InvoiceSeriesSearchDataModel {
     val status: InvoiceSeriesStatus?
     val siteName: String?
     val createdAt: LocalDateTime?
+    val issuingUnit: String?
+    val issuingUnitId: UUID?
 }
