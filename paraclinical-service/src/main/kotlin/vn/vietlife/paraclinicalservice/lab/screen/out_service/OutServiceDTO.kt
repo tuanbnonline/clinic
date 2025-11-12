@@ -11,8 +11,7 @@ class OutServiceSearch(
     var registerOrderNumber: String? = null,
     var patientName: String? = null,
 
-    var fromDateOfBirth: LocalDate? = null,
-    var toDateOfBirth: LocalDate? = null,
+    var resultHeaderStatuses: Array<String>? = emptyArray(),
 
     var serviceGroupCode: String? = null,
 

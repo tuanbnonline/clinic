@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.constant.ServiceType
 import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
+import vn.vietlife.paraclinicalservice.business.dto.response.ServiceResultHeaderStatusResponse
 import vn.vietlife.paraclinicalservice.business.entity.ServiceResultHeader
 import vn.vietlife.paraclinicalservice.business.exception.ServiceResultHeaderNotFoundException
 import vn.vietlife.paraclinicalservice.business.repository.LabServiceResultHeaderJdbcTemplate
@@ -107,16 +108,7 @@ class LabServiceResultHeaderService(
         }
     }
 
-
-    fun saveLab(serviceResultHeader: ServiceResultHeader): ServiceResultHeader {
-//        serviceResultHeader.code = getNextCode()
-        return serviceResultHeaderRepository.save(serviceResultHeader)
-    }
-
     fun saveAllLab(entities: List<ServiceResultHeader>): List<ServiceResultHeader> {
-//        entities.forEach {
-//            it.code = getNextCode()
-//        }
         return serviceResultHeaderRepository.saveAll(entities)
     }
 
@@ -159,6 +151,15 @@ class LabServiceResultHeaderService(
             ClsServiceResultHeaderStatus.COMPLETE,
             ClsServiceResultHeaderStatus.CANCEL
         ).associate { it.name to it.value }
+    }
+
+    fun findOutServiceResultHeaderStatus(): List<ServiceResultHeaderStatusResponse> {
+        return  ClsServiceResultHeaderStatus.entries.mapNotNull {
+            if (it == ClsServiceResultHeaderStatus.DRAFT || it == ClsServiceResultHeaderStatus.RECEIVED)
+                null
+            else
+                ServiceResultHeaderStatusResponse(it.value, it.name)
+        }
     }
 
     fun findAllResultHeaderIdByBarcode(barcode: String): List<UUID> {
