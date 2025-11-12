@@ -160,6 +160,7 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
     fun findAllWaitingPatientService(
         serviceIds: List<UUID>,
         localDateNow: LocalDate = LocalDate.now(),
+        pendingExecutionStatus: RegisterServiceStatus = RegisterServiceStatus.PENDING_EXECUTION,
         siteId: UUID? = null,
     ): List<PatientWaitingServiceProjection>
 

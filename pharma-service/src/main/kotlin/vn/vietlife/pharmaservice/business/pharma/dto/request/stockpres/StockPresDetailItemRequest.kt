@@ -37,7 +37,7 @@ data class StockPresDetailItemRequest(
     fun toStockDocumentDetail(): StockDocumentDetail {
         return StockDocumentDetail(
             pharmaId = this.pharmaId,
-            requestQuantity = this.requestQuantity?.toLong(),
+            requestQuantity = this.requestQuantity,
             quantity = this.quantity,
             discountRate = this.discountRate,
             discountValue = this.discountValue,
@@ -50,7 +50,7 @@ data class StockPresDetailItemRequest(
     fun toStockDocumentPatient(psdDetailId: UUID): StockDocumentPatient {
         return StockDocumentPatient(
             pharmaId = this.pharmaId,
-            requestQuantity = this.requestQuantity?.toLong(),
+            requestQuantity = this.requestQuantity,
             quantity = this.quantity,
             discountRate = this.discountRate,
             discountValue = this.discountValue,

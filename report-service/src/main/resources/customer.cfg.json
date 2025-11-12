@@ -256,112 +256,112 @@
       {
         "xslHeader": "Mã KH",
         "isSelected": true,
-        "fieldAlias": "hms_patient_code",
+        "fieldAlias": "hmsPatientCode",
         "tableAlias": "hms_patient",
         "column": "code"
       },
       {
         "xslHeader": "Họ và tên",
         "isSelected": true,
-        "fieldAlias": "hms_patient_full_name",
+        "fieldAlias": "hmsPatientFullName",
         "tableAlias": "hms_patient",
         "column": "full_name"
       },
       {
         "xslHeader": "Giới tính",
         "isSelected": true,
-        "fieldAlias": "sc_gender_name",
+        "fieldAlias": "scGenderName",
         "tableAlias": "sc_gender",
         "column": "name"
       },
       {
         "xslHeader": "Ngày sinh",
         "isSelected": true,
-        "fieldAlias": "hms_patient_date_of_birth",
+        "fieldAlias": "hmsPatientDateOfBirth",
         "tableAlias": "hms_patient",
         "column": "date_of_birth"
       },
       {
         "xslHeader": "CMND/CCCD",
         "isSelected": true,
-        "fieldAlias": "hms_patient_id_num",
+        "fieldAlias": "hmsPatientIdNum",
         "tableAlias": "hms_patient",
         "column": "id_num"
       },
       {
         "xslHeader": "Điện thoại",
         "isSelected": true,
-        "fieldAlias": "hms_patient_phone_number",
+        "fieldAlias": "hmsPatientPhoneNumber",
         "tableAlias": "hms_patient",
         "column": "phone_number"
       },
       {
         "xslHeader": "Email",
         "isSelected": true,
-        "fieldAlias": "hms_patient_email",
+        "fieldAlias": "hmsPatientEmail",
         "tableAlias": "hms_patient",
         "column": "email"
       },
       {
         "xslHeader": "Nghề nghiệp",
         "isSelected": true,
-        "fieldAlias": "sc_career_name",
+        "fieldAlias": "scCareerName",
         "tableAlias": "sc_career",
         "column": "name"
       },
       {
         "xslHeader": "Địa chỉ nhà",
         "isSelected": false,
-        "fieldAlias": "hms_patient_address",
+        "fieldAlias": "hmsPatientAddress",
         "tableAlias": "hms_patient",
         "column": "address"
       },
       {
         "xslHeader": "Cơ quan làm việc",
         "isSelected": false,
-        "fieldAlias": "hms_patient_work_place",
+        "fieldAlias": "hmsPatientWorkPlace",
         "tableAlias": "hms_patient",
         "column": "work_place"
       },
       {
         "xslHeader": "Nơi làm việc",
         "isSelected": false,
-        "fieldAlias": "hms_patient_work_place_address",
+        "fieldAlias": "hmsPatientWorkPlaceAddress",
         "tableAlias": "hms_patient",
         "column": "work_place_address"
       },
       {
         "xslHeader": "Quốc tịch",
         "isSelected": true,
-        "fieldAlias": "sc_national_name",
+        "fieldAlias": "scNationalName",
         "tableAlias": "sc_national",
         "column": "name"
       },
       {
         "xslHeader": "Dân tộc",
         "isSelected": true,
-        "fieldAlias": "sc_ethnic_name",
+        "fieldAlias": "scEthnicName",
         "tableAlias": "sc_ethnic",
         "column": "name"
       },
       {
         "xslHeader": "Tôn giáo",
         "isSelected": true,
-        "fieldAlias": "sc_religion_name",
+        "fieldAlias": "scReligionName",
         "tableAlias": "sc_religion",
         "column": "name"
       },
       {
         "xslHeader": "Nhóm máu",
         "isSelected": true,
-        "fieldAlias": "sc_blood_group_name",
+        "fieldAlias": "scBloodGroupName",
         "tableAlias": "sc_blood_group",
         "column": "name"
       },
       {
         "xslHeader": "Yếu tố RH",
         "isSelected": true,
-        "fieldAlias": "sc_rh_name",
+        "fieldAlias": "scRhName",
         "tableAlias": "sc_rh",
         "column": "name"
       },
@@ -453,7 +453,8 @@
             "left": {
               "tableAlias": "hms_appointments",
               "column": "status",
-              "type": "appointment_status"
+              "enumType": "appointment_status",
+              "schema": "hms"
             },
             "operator": "=",
             "right": "CONFIRMED"
@@ -847,7 +848,8 @@
                     "left": {
                       "tableAlias": "hms_fee",
                       "column": "fee_type",
-                      "type": "fee_type"
+                      "enumType": "fee_type",
+                      "schema": "hms"
                     },
                     "operator": "=",
                     "right": "T"
@@ -896,7 +898,8 @@
                     "left": {
                       "tableAlias": "hms_fee",
                       "column": "fee_type",
-                      "type": "fee_type"
+                      "enumType": "fee_type",
+                      "schema": "hms"
                     },
                     "operator": "=",
                     "right": "T"
@@ -945,7 +948,8 @@
                     "left": {
                       "tableAlias": "hms_fee",
                       "column": "fee_type",
-                      "type": "fee_type"
+                      "enumType": "fee_type",
+                      "schema": "hms"
                     },
                     "operator": "=",
                     "right": "T"
@@ -994,7 +998,8 @@
                     "left": {
                       "tableAlias": "hms_fee",
                       "column": "fee_type",
-                      "type": "fee_type"
+                      "enumType": "fee_type",
+                      "schema": "hms"
                     },
                     "operator": "=",
                     "right": "T"
@@ -1043,7 +1048,8 @@
                     "left": {
                       "tableAlias": "hms_fee",
                       "column": "fee_type",
-                      "type": "fee_type"
+                      "enumType": "fee_type",
+                      "schema": "hms"
                     },
                     "operator": "=",
                     "right": "T"
@@ -1092,7 +1098,8 @@
                     "left": {
                       "tableAlias": "hms_fee",
                       "column": "fee_type",
-                      "type": "fee_type"
+                      "enumType": "fee_type",
+                      "schema": "hms"
                     },
                     "operator": "=",
                     "right": "T"
@@ -1133,7 +1140,8 @@
                     "left": {
                       "tableAlias": "hms_fee",
                       "column": "fee_type",
-                      "type": "fee_type"
+                      "enumType": "fee_type",
+                      "schema": "hms"
                     },
                     "operator": "=",
                     "right": "G"
@@ -1163,21 +1171,22 @@
   },
   "whereConditions": {
     "siteId": {
-      "aliasTable": "hms_patient",
+      "tableAlias": "hms_patient",
       "column": "site",
       "operator": "=",
       "value": null,
-      "type": "String"
+      "type": "String",
+      "castType": "uuid"
     },
     "fromCreatedAt": {
-      "aliasTable": "hms_patient",
+      "tableAlias": "hms_patient",
       "column": "created_at",
       "operator": ">=",
       "value": null,
       "type": "date"
     },
     "toCreatedAt": {
-      "aliasTable": "hms_patient",
+      "tableAlias": "hms_patient",
       "column": "created_at",
       "operator": "<=",
       "value": null,

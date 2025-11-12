@@ -8,7 +8,7 @@ interface StockForecastingSummaryDetail {
 
     fun getStockForecastCode(): String?
     fun getStockForecastId(): UUID?
-    fun getForecastQuantity(): Long?
+    fun getForecastQuantity(): Double?
     fun getStockQuantity(): String?
     fun getPharmaId(): UUID?
     fun getPharmaCode(): String?

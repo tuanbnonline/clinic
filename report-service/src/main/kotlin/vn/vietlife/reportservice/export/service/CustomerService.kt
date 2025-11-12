@@ -12,6 +12,8 @@ import org.springframework.stereotype.Service
 import vn.vietlife.reportservice.export.ConditionQuery
 import vn.vietlife.reportservice.export.DynamicQuery
 import vn.vietlife.reportservice.export.SelectFieldSpec
+import vn.vietlife.reportservice.utils.FormatUtils
+import vn.vietlife.reportservice.utils.FormatUtils.DATE_FORMAT_DD_MM_YYYY
 
 @Service
 class CustomerService(
@@ -49,11 +51,7 @@ class CustomerService(
             ).flatten()
 
             val headers = selectFields.map { it.xslHeader }
-            sheet.createRow(0).apply {
-                headers.forEachIndexed { i, header ->
-                    createCell(i).setCellValue(header)
-                }
-            }
+            FormatUtils.formatHeaderRow(workbook, sheet, headers)
 
             val fieldAliases = selectFields.map { it.fieldAlias }
             var rowIndex = 1
@@ -62,10 +60,11 @@ class CustomerService(
                     val row = sheet.createRow(rowIndex++)
                     fieldAliases.forEachIndexed { i, fieldAlias ->
                         val value = record.get(fieldAlias)
-                        row.createCell(i).apply {
+                        val cell = row.createCell(i).apply {
                             if (value != null)
                                 setCellValue(value.toString())
                         }
+                        FormatUtils.setCellValueWithDateDetection(workbook, cell, value, DATE_FORMAT_DD_MM_YYYY)
                     }
                 }
             }

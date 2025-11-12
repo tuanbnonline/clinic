@@ -4,10 +4,18 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.data.repository.query.Param
 import org.springframework.stereotype.Repository
+import vn.vietlife.core.constant.outpatient.ExamIcdType
 import vn.vietlife.core.constant.outpatient.ExaminationDocType
 import vn.vietlife.reportservice.form.entity.PrintReportEntity
 import vn.vietlife.reportservice.form.payload.RegisterOrderPrintRequest
-import vn.vietlife.reportservice.form.payload.projection.examination.*
+import vn.vietlife.reportservice.form.payload.projection.examination.ExamPrescriptionDetailProjection
+import vn.vietlife.reportservice.form.payload.projection.examination.ExamPrescriptionProjection
+import vn.vietlife.reportservice.form.payload.projection.examination.ExaminationResultProjection
+import vn.vietlife.reportservice.form.payload.projection.examination.RegisterOrderProjection
+import vn.vietlife.reportservice.form.payload.projection.examination.RegisterOrderServicesProjection
+import vn.vietlife.reportservice.form.payload.projection.examination.RegisterPrescriptionDetailProjection
+import vn.vietlife.reportservice.form.payload.projection.examination.RegisterProjection
+import vn.vietlife.reportservice.form.payload.projection.examination.SpecialistExaminationResultProjection
 import java.util.*
 
 @Repository
@@ -136,12 +144,12 @@ interface ExaminationReportRepository : JpaRepository<PrintReportEntity, UUID> {
                      LEFT JOIN system.sys_category c ON p.gender = c.id
                      LEFT JOIN system.sys_employee emp ON e.doctor_id = emp.id
                      LEFT JOIN system.sys_service s ON e.service_id = s.id
-                     LEFT JOIN hms.exam_icd ei ON e.id = ei.exam_id AND ei.type = :examIcdType AND ei.is_primary = TRUE
+                     LEFT JOIN hms.exam_icd ei ON e.id = ei.exam_id AND ei.type = CAST(:examIcdType AS hms.exam_icd_type) AND ei.is_primary = TRUE
                      LEFT JOIN system.sys_category tp ON ec.treatment_plan = tp.id
             WHERE e.exam_number = :examNumber        
     """, nativeQuery = true
     )
-    fun findSpecialistExaminationResult(examNumber: String, examIcdType: Int = 1): SpecialistExaminationResultProjection
+    fun findSpecialistExaminationResult(examNumber: String, examIcdType: String = ExamIcdType.PRELIMINARY.name): SpecialistExaminationResultProjection
 
     @Query(
         """

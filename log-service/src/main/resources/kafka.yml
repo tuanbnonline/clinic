@@ -7,16 +7,9 @@ spring:
       value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       properties:
         spring.json.trusted.packages: "*"
-    retry:
-      configs:
-        - topics: audit-log
-          backoff: 2000
-          max-attempts: 3
-          concurrency: 1
-          dlt-suffix: .DLT
-          auto-create-topics: true
-          partitions: 1
-          replication: 1
+    admin:
+      auto-create: true
+      fail-fast: true
 
 kafka:
   consumer:

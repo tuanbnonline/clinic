@@ -26,7 +26,7 @@ class StockDocumentPatient(
     var registerNumber: String? = null,
     var importNumber: String? = null,
     var unitId: UUID? = null,
-    var requestQuantity: Long? = null,
+    var requestQuantity: Double? = null,
     var quantity: Double? = null,
     var priceTypeId: UUID? = null,
     var priceSell: BigDecimal? = null,

@@ -72,7 +72,8 @@ class RegisterEntity(
     var personalDocIssuedBy: String? = null,
     var relativeId: UUID? = null,
 
-    ) : BaseEntity(), HasSiteIdEntity {
+    var diagnosis: String? = null,
+) : BaseEntity(), HasSiteIdEntity {
 
 
     constructor(request: RegisterRequest) : this(
@@ -93,7 +94,8 @@ class RegisterEntity(
         registerNote = request.registerInfo?.registerNote,
         priorityType = request.registerInfo?.priorityType,
 
-        isExam = request.registerInfo?.isExam
+        isExam = request.registerInfo?.isExam,
+        diagnosis = request.registerInfo?.diagnosis,
     )
 
     constructor(projection: RegisterEntityProjection) : this(
@@ -144,6 +146,7 @@ class RegisterEntity(
         personalDocDateEnd = projection.getPersonalDocDateEnd(),
         personalDocIssuedBy = projection.getPersonalDocIssuedBy(),
         relativeId = projection.getRelativeId(),
+        diagnosis = projection.getDiagnosis()
     )
 
 }

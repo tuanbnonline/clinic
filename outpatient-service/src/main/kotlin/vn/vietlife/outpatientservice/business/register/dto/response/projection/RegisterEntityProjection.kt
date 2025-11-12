@@ -58,5 +58,6 @@ interface RegisterEntityProjection {
     fun getRelativeId(): UUID?
 
     fun getDocTypeCode(): String?
+    fun getDiagnosis(): String?
 
 }
