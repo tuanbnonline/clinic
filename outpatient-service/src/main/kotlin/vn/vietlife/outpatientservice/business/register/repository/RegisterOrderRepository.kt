@@ -34,7 +34,8 @@ interface RegisterOrderRepository : JpaRepository<RegisterOrderEntity, UUID> {
                rs.quantity              AS quantity,
                rs.cost                  AS totalAmount,
                rs.pay                   AS payment,
-               fd.fee_status            AS feeStatus
+               fd.fee_status            AS feeStatus,
+               rs.status                AS registerServiceStatus
         FROM hms.register_order ro
                  LEFT JOIN hms.register_service rs
                            ON rs.register_order_id = ro.id AND rs.is_active = true AND rs.is_deleted = false
@@ -44,7 +45,7 @@ interface RegisterOrderRepository : JpaRepository<RegisterOrderEntity, UUID> {
                  LEFT JOIN system.sys_category c ON c.id = rs.type_price_id AND c.is_deleted = false AND c.is_active = true
                  LEFT JOIN system.sys_user u ON ro.created_by = u.id AND u.status = CAST(:userStatus AS system.user_status)
                  LEFT JOIN system.sys_employee e ON u.employee_id = e.id AND e.is_deleted = false AND e.is_active = true
-                 LEFT JOIN system.sys_department d ON ro.dept_order = d.id
+                 LEFT JOIN system.sys_department d ON ro.dept_order = d.id and d.is_deleted = false
                  LEFT JOIN hms.fee_detail fd ON rs.service_id = fd.fee_item_id AND ro.register_order_number = fd.register_order_number
         WHERE ro.register_id = :registerId AND ro.is_deleted = false AND ro.is_active = true
         ORDER BY 
