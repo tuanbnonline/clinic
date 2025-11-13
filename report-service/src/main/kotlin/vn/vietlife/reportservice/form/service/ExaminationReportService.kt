@@ -7,6 +7,7 @@ import net.sf.jasperreports.engine.JasperFillManager
 import net.sf.jasperreports.engine.JasperPrint
 import net.sf.jasperreports.engine.data.JRBeanCollectionDataSource
 import org.springframework.stereotype.Service
+import vn.vietlife.core.constant.outpatient.TreatmentPlan
 import vn.vietlife.reportservice.form.payload.RegisterOrderPrintRequest
 import vn.vietlife.reportservice.form.repository.ExaminationReportRepository
 import vn.vietlife.utils.mapper.toMapParams
@@ -71,10 +72,11 @@ class ExaminationReportService(
 
         val siteParams = categoryReportService.site()
 
-        //TODO: hướng xử trí lấy từ enum
-        val examinationResultParams = examinationReportRepository.findSpecialistExaminationResult(examNumber)
-            .toMapParams()
+        val specialistExaminationResult = examinationReportRepository.findSpecialistExaminationResult(examNumber)
+        val examinationResultParams = specialistExaminationResult.toMapParams()
             .toMutableMap()
+        examinationResultParams["TREATMENT_PLAN"] =
+            TreatmentPlan.getLabel(specialistExaminationResult.treatmentPlan).toString()
 
         val jasperPrint =
             JasperFillManager.fillReport(jasperReport, (siteParams + examinationResultParams), JREmptyDataSource())
@@ -88,11 +90,12 @@ class ExaminationReportService(
 
         val siteParams = categoryReportService.site()
 
-        //TODO: hướng xử trí lấy từ enum
-        val prescriptionParams = examinationReportRepository
-            .findExaminationResult(examNumber)
+        val examinationResult = examinationReportRepository.findExaminationResult(examNumber)
+        val examinationResultParams = examinationResult
             .toMapParams()
             .toMutableMap()
+        examinationResultParams["TREATMENT_PLAN"] =
+            TreatmentPlan.getLabel(examinationResult.treatmentPlan).toString()
 
         val services = mapOf(
             "SERVICES" to examinationReportRepository.findExamServices(examNumber)
@@ -104,7 +107,7 @@ class ExaminationReportService(
         val jasperPrint =
             JasperFillManager.fillReport(
                 jasperReport,
-                (siteParams + prescriptionParams + services + prescriptionDetail),
+                (siteParams + examinationResultParams + services + prescriptionDetail),
                 JREmptyDataSource()
             )
         return JasperExportManager.exportReportToPdf(jasperPrint)

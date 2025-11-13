@@ -22,8 +22,7 @@ interface IOutpatientVisit {
     val priorityId: UUID?
     val priorityName: String?
     val diagnosis: String?
-    val treatmentPlanId: UUID?
-    val treatmentPlanName: String?
+    val treatmentPlan: String?
     val examinationStatus: String?
     val serviceId: UUID?
     val serviceName: String?

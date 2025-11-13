@@ -137,7 +137,7 @@ interface ExaminationReportRepository : JpaRepository<PrintReportEntity, UUID> {
                 ei.icd_content                    AS icdContent,
                 ec.treatment_conclusion           AS treatmentConclusion,
                 ec.treatment_consultation         AS treatmentConsultation,
-                tp.name                           AS treatmentPlan,
+                ec.treatment_plan                 AS treatmentPlan,
                 ec.appointment_date               AS appointmentDate,
                 e.finished_at                     AS examFinishedAt
             FROM hms.exam e
@@ -153,7 +153,6 @@ interface ExaminationReportRepository : JpaRepository<PrintReportEntity, UUID> {
                 ON e.id = ei.exam_id 
                AND ei.type = CAST(:examIcdType AS hms.exam_icd_type) 
                AND ei.is_primary = TRUE
-            LEFT JOIN system.sys_category tp ON ec.treatment_plan = tp.id
             WHERE e.exam_number = :examNumber      
     """, nativeQuery = true
     )
@@ -180,7 +179,7 @@ interface ExaminationReportRepository : JpaRepository<PrintReportEntity, UUID> {
                    ei.icd_content                AS icdContent,
                    ec.treatment_conclusion       AS treatmentConclusion,
                    ec.treatment_consultation     AS treatmentConsultation,
-                   tp.name                       AS treatmentPlan,
+                   ec.treatment_plan             AS treatmentPlan,
                    ec.appointment_date           AS appointmentDate,
                    e.finished_at                 AS examFinishedAt
             FROM hms.exam e
@@ -192,7 +191,6 @@ interface ExaminationReportRepository : JpaRepository<PrintReportEntity, UUID> {
                      LEFT JOIN system.sys_employee emp ON e.doctor_id = emp.id
                      LEFT JOIN system.sys_service s ON e.service_id = s.id
                      LEFT JOIN hms.exam_icd ei ON e.id = ei.exam_id AND ei.type = CAST(:examIcdType AS hms.exam_icd_type) AND ei.is_primary = TRUE
-                     LEFT JOIN system.sys_category tp ON ec.treatment_plan = tp.id
             WHERE e.exam_number = :examNumber     
     """, nativeQuery = true
     )

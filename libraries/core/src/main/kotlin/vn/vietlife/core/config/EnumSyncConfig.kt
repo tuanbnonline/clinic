@@ -9,19 +9,31 @@ import org.springframework.boot.context.event.ApplicationReadyEvent
 import org.springframework.context.event.EventListener
 import org.springframework.stereotype.Component
 import vn.vietlife.core.constant.Scope
-import vn.vietlife.core.constant.admin.*
-import vn.vietlife.core.constant.customer.*
+import vn.vietlife.core.constant.admin.AdministrativeDivisionType
+import vn.vietlife.core.constant.admin.EmployeePartnerSaleStatus
+import vn.vietlife.core.constant.admin.MapTypeFeeCancelReturn
+import vn.vietlife.core.constant.admin.MedicineInteractionIndex
+import vn.vietlife.core.constant.admin.MedicineInteractionType
+import vn.vietlife.core.constant.admin.PeriodType
+import vn.vietlife.core.constant.admin.QuestionType
+import vn.vietlife.core.constant.admin.StorageRole
+import vn.vietlife.core.constant.admin.TypeData
+import vn.vietlife.core.constant.customer.AppointmentStatus
+import vn.vietlife.core.constant.customer.CustomerPaymentStatus
+import vn.vietlife.core.constant.customer.MembershipCardStatus
+import vn.vietlife.core.constant.customer.MembershipSerialStatus
+import vn.vietlife.core.constant.customer.VoucherSerialStatus
+import vn.vietlife.core.constant.customer.VoucherStatus
 import vn.vietlife.core.constant.file.ObjectType
 import vn.vietlife.core.constant.file.StorageType
 import vn.vietlife.core.constant.lis.LisAbnormalFlag
 import vn.vietlife.core.constant.lis.LisTypeData
 import vn.vietlife.core.constant.outpatient.*
+import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 import vn.vietlife.core.constant.payment.FeeCashOtherType
 import vn.vietlife.core.constant.payment.FeeStatus
 import vn.vietlife.core.constant.payment.FeeType
 import vn.vietlife.core.constant.payment.FeeTypeExpense
-import vn.vietlife.core.constant.outpatient.*
-import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 
 @Component
 class EnumSyncConfig(
@@ -68,6 +80,7 @@ class EnumSyncConfig(
         "system.period_type" to PeriodType::class.java,
         "hms.register_service_status" to RegisterServiceStatus::class.java,
         "hms.cls_service_result_header_status" to ClsServiceResultHeaderStatus::class.java,
+        "hms.treatment_plan" to TreatmentPlan::class.java,
     )
 
 

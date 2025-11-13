@@ -76,8 +76,7 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID> {
                    r.priority_type         AS priorityId,
                    priority.name           AS priorityName,
                    ec.definitive_diagnosis AS diagnosis,
-                   ec.treatment_plan       AS treatmentPlanId,
-                   treatmentPlan.name      AS treatmentPlanName,
+                   ec.treatment_plan       AS treatmentPlan,
                    e.exam_status           AS examinationStatus,
                    e.service_id            AS serviceId,
                    s.name                  AS serviceName,
@@ -96,7 +95,6 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID> {
                      LEFT JOIN system.sys_service_group sg ON s.service_group_id = sg.id
                      LEFT JOIN system.sys_category groupType ON sg.type_id = groupType.id
                      LEFT JOIN hms.exam_conclusion ec ON e.id = ec.exam_id
-                     LEFT JOIN system.sys_category treatmentPlan ON ec.treatment_plan = treatmentPlan.id
                      LEFT JOIN system.sys_employee emp ON e.doctor_id = emp.id AND emp.is_deleted = false AND emp.is_active = true
                      LEFT JOIN hms.register_service rs ON e.service_id = rs.service_id AND rs.register_id = r.id AND e.id = rs.exam_id
             WHERE unaccent(p.code) ILIKE unaccent(:#{#examinationSearch.pid})

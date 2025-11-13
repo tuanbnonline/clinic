@@ -26,7 +26,7 @@ import java.util.*
 @Transactional
 class StorageStockQuantityService(
     private val storageStockQuantityRepository: StorageStockQuantityRepository,
-    ) {
+) {
     fun getStockByPharmaIdAndStorageIdAndBatchNumber(
         pharmaId: UUID,
         storageId: UUID,
@@ -270,5 +270,6 @@ class StorageStockQuantityService(
         storageStockQuantityRepository.saveAll(toSave)
     }
 
-
+    fun findPharmaRemainStorage(keyword: String?, storageId: UUID) =
+        storageStockQuantityRepository.findPharmaRemainStorage(StringFormat.addWildcards(keyword), storageId)
 }

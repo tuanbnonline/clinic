@@ -17,7 +17,7 @@ interface ExaminationResultProjection {
     val icdContent: String
     val treatmentConclusion: String
     val treatmentConsultation: String
-    val treatmentPlan: String
+    var treatmentPlan: String
     val appointmentDate: LocalDate
     val examFinishedAt: LocalDateTime
 }
