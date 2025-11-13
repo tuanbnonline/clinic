@@ -1,0 +1,53 @@
+package vn.vietlife.paymentservice.business.payment.service
+
+import org.apache.commons.lang3.StringUtils
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
+import org.springframework.data.repository.findByIdOrNull
+import org.springframework.stereotype.Service
+import vn.vietlife.paymentservice.business.payment.dto.request.PaymentWaitingRequestDTO
+import vn.vietlife.paymentservice.business.payment.dto.request.invoices.InvoiceOrgRequest
+import vn.vietlife.paymentservice.business.payment.dto.request.invoices.InvoiceOrgSearchRequest
+import vn.vietlife.paymentservice.business.payment.dto.response.InvoiceOrgSearchResponse
+import vn.vietlife.paymentservice.business.payment.dto.response.PaymentWaitingResponse
+import vn.vietlife.paymentservice.business.payment.entity.InvoiceOrg
+import vn.vietlife.paymentservice.business.payment.repository.InvoiceOrgRepository
+
+@Service
+class InvoiceOrgService(
+    private val invoiceOrgRepository: InvoiceOrgRepository
+
+) {
+
+    fun getAll(): List<InvoiceOrg> {
+        return invoiceOrgRepository.findAll()
+    }
+
+    fun createOrUpdate(request: InvoiceOrgRequest): InvoiceOrg {
+        val invoiceOrg = request.id?.let {
+            invoiceOrgRepository.findByIdOrNull(it)
+        } ?: InvoiceOrg()
+
+        invoiceOrg.apply {
+            code = request.code
+            name = request.name
+            invoiceType = request.invoiceType
+            taxNumber = request.taxNumber
+            administrativeUnit = request.administrativeUnit
+            orgAddress = request.orgAddress
+            orgFullAddress = request.orgAddress + request.administrativeUnit
+            representativeName = request.representativeName
+            phoneNumber = request.phoneNumber
+            email = request.email
+            fax = request.fax
+            bankNumber = request.bankNumber
+            bankId = request.bankId
+        }
+
+        return invoiceOrgRepository.save(invoiceOrg)
+    }
+
+    fun search(searchModel: InvoiceOrgSearchRequest, pageable: Pageable): Page<InvoiceOrgSearchResponse> {
+        return invoiceOrgRepository.search(searchModel, pageable)
+    }
+}

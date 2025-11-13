@@ -1,7 +1,8 @@
 package vn.vietlife.adminservice.business.category.dto.request
 
-import vn.vietlife.adminservice.business.category.entity.InvoiceSeriesStatus
-import vn.vietlife.adminservice.business.category.entity.InvoiceType
+
+import vn.vietlife.core.constant.admin.InvoiceSeriesStatus
+import vn.vietlife.core.constant.admin.InvoiceType
 import java.time.LocalDateTime
 import java.util.*
 
@@ -13,7 +14,7 @@ data class InvoiceSeriesRequest(
     val endNo: Int? = null,
     val siteId: UUID? = null,
     val status: InvoiceSeriesStatus? = null,
-    val issuingUnitId: UUID? = null,
+    val invoiceOrgId: UUID? = null,
 )
 
 data class InvoiceSeriesSearchModel(

@@ -8,8 +8,8 @@ import org.springframework.stereotype.Repository
 import vn.vietlife.adminservice.business.category.dto.request.InvoiceSeriesSearchModel
 import vn.vietlife.adminservice.business.category.dto.response.InvoiceSeriesSearchDataModel
 import vn.vietlife.adminservice.business.category.entity.InvoiceSeries
-import vn.vietlife.adminservice.business.category.entity.InvoiceSeriesStatus
-import vn.vietlife.adminservice.business.category.entity.InvoiceType
+import vn.vietlife.core.constant.admin.InvoiceSeriesStatus
+import vn.vietlife.core.constant.admin.InvoiceType
 import java.util.*
 
 @Repository
@@ -19,10 +19,10 @@ interface InvoiceSeriesRepository : JpaRepository<InvoiceSeries, UUID> {
         """
        SELECT inv.*,
        ss.full_name    AS siteName,
-       sc.name         AS issuingUnit
+       i.name         AS invoiceOrgName
 FROM system.invoice_series inv
          LEFT JOIN system.sys_site ss ON inv.site_id = ss.id AND ss.is_deleted = FALSE AND ss.is_active = TRUE
-         LEFT JOIN system.sys_category sc ON inv.issuing_unit_id = sc.id AND sc.is_deleted = FALSE AND sc.is_active = TRUE
+         LEFT JOIN hms.invoice_org i ON inv.invoice_org_id = i.id
 WHERE 1 = 1
   AND (coalesce(:siteId, NULL) IS NULL OR inv.site_id = :siteId)
   AND (coalesce(:#{#searchModel.invoiceType}, NULL) IS NULL OR inv.invoice_type = :#{#searchModel.invoiceType})
@@ -46,14 +46,18 @@ WHERE 1 = 1
     @Query(
         """
         SELECT inv.*
-        FROM system.invoice_series inv
-        WHERE 1 = 1
-        AND (coalesce(:#{#invoiceType}, NULL) IS NULL OR inv.invoice_type = :#{#invoiceType})
-        AND (coalesce(:#{#status}, NULL) IS NULL OR inv.status = :#{#status})
+FROM system.invoice_series inv
+          JOIN system.sys_category sc ON inv.issuing_unit_id = sc.id AND sc.code = :categoryCode
+          JOIN system.sys_group_category gc ON sc.group_id = gc.id AND gc.code = :groupCategoryCode
+WHERE 1 = 1
+  AND (coalesce(:#{#invoiceType}, NULL) IS NULL OR inv.invoice_type = :#{#invoiceType.name})
+  AND (coalesce(:#{#status}, NULL) IS NULL OR inv.status = :#{#status.name})
     """, nativeQuery = true
     )
-    fun findByInvoiceTypeAndStatusIsActive(
+    fun findByInvoiceTypeAndCategoryCodeAndGroupCategoryCodeAndStatusIsActive(
         invoiceType: InvoiceType,
+        categoryCode: String,
+        groupCategoryCode: String,
         status: InvoiceSeriesStatus
     ): InvoiceSeries
 

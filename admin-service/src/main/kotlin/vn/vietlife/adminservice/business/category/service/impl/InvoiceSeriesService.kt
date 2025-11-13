@@ -8,9 +8,9 @@ import vn.vietlife.adminservice.business.category.dto.request.InvoiceSeriesReque
 import vn.vietlife.adminservice.business.category.dto.request.InvoiceSeriesSearchModel
 import vn.vietlife.adminservice.business.category.dto.response.InvoiceSeriesSearchDataModel
 import vn.vietlife.adminservice.business.category.entity.InvoiceSeries
-import vn.vietlife.adminservice.business.category.entity.InvoiceSeriesStatus
-import vn.vietlife.adminservice.business.category.entity.InvoiceType
 import vn.vietlife.adminservice.business.category.repository.InvoiceSeriesRepository
+import vn.vietlife.core.constant.admin.InvoiceSeriesStatus
+import vn.vietlife.core.constant.admin.InvoiceType
 import vn.vietlife.utils.RequestUtils
 
 @Service
@@ -30,7 +30,7 @@ class InvoiceSeriesService(
         entity.endNo = request.endNo
         entity.siteId = request.siteId
         entity.status = request.status
-        entity.issuingUnitId = request.issuingUnitId
+        entity.invoiceOrgId = request.invoiceOrgId
 
         invoiceSeriesRepository.save(entity)
     }
@@ -46,9 +46,19 @@ class InvoiceSeriesService(
         return invoiceSeriesRepository.search(searchModel, siteId, pageable)
     }
 
-    fun getByInvoiceType(invoiceType: InvoiceType): InvoiceSeries {
+    fun getByTypeAndCode(
+        invoiceType: InvoiceType,
+        categoryCode: String,
+        groupCategoryCode: String,
+    ): InvoiceSeries {
         val status = InvoiceSeriesStatus.ACTIVE
-        return invoiceSeriesRepository.findByInvoiceTypeAndStatusIsActive(invoiceType, status)
+
+        return invoiceSeriesRepository.findByInvoiceTypeAndCategoryCodeAndGroupCategoryCodeAndStatusIsActive(
+            invoiceType,
+            categoryCode,
+            groupCategoryCode,
+            status
+        )
     }
 
 }

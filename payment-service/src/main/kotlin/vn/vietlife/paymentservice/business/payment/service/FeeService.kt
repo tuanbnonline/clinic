@@ -239,8 +239,7 @@ class FeeService(
                         customerClient.updateUsageCount(lstRSInCombo, serviceComboCustomerId)
                     }
                 }
-                val patientId = request.feeModel?.patientId
-                val registerId = request.feeModel?.registerId
+
                 //luồng discount: cap nhat feeId, insert voucher_history, membership_history
                 request.feeModel?.discountId?.let { discountId ->
                     val discountItem = feeDiscountRepository.findById(discountId).orElse(null)
