@@ -22,11 +22,7 @@ import vn.vietlife.outpatientservice.business.register.dto.response.RegisterVita
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.RegisterEntityProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.RegisterHistoryProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.SummaryPatientProjection
-import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
-import vn.vietlife.outpatientservice.business.register.entity.PatientRelativesEntity
-import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
-import vn.vietlife.outpatientservice.business.register.entity.RegisterPolicyEntity
-import vn.vietlife.outpatientservice.business.register.entity.SeqGenerateTableEntity
+import vn.vietlife.outpatientservice.business.register.entity.*
 import vn.vietlife.outpatientservice.business.register.exception.RegisterNotFoundException
 import vn.vietlife.outpatientservice.business.register.repository.RegisterRepository
 import vn.vietlife.utils.RequestUtils
@@ -90,7 +86,7 @@ class RegisterService(
                 registerEntity,
                 registerOrder,
                 exam,
-                dto.registerInfo?.noFees ?: false
+                if (dto.registerInfo?.isInsurance == true) (dto.registerInfo?.noFees ?: false) else false
             )
         }
         //Save register
@@ -178,7 +174,7 @@ class RegisterService(
                     registerEntity,
                     registerOrder,
                     exam,
-                    dto.registerInfo?.noFees ?: false
+                    if (dto.registerInfo?.isInsurance == true) (dto.registerInfo?.noFees ?: false) else false
                 )
             }
         }
@@ -239,7 +235,7 @@ class RegisterService(
 
             isExam = dto.registerInfo?.isExam
             registerEmpId = requestUtils.getUserId()?.let { jpaUtils.getEmployeeByUserId(it)?.id }
-
+            diagnosis = dto.registerInfo?.diagnosis
 
 
             registerRepository.save(this)
@@ -345,7 +341,6 @@ class RegisterService(
     }
 
     private fun checkCanUpdateRegisterService(register: RegisterEntity): Boolean {
-        //Kham benh thi khong dc the sua
         if (register.status != RegisterStatus.NEW) return false
         //Thanh toan roi thi khong dc sua
         if (registerServiceService.isRegisterIsPaid(registerId = register.id!!)) return false

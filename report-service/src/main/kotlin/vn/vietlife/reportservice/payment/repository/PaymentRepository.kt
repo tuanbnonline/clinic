@@ -199,7 +199,10 @@ WHERE fr.id = :#{#feeReturnId}
        TO_CHAR(fco.date, 'DD/MM/YYYY')                   AS date,
        fco.payer_name                                    AS payerName,
        fco.code                                          AS code,
-       COALESCE(p.full_address, 'Phòng ' || se.department) AS fullAddress,
+       CASE 
+            WHEN fco.type = CAST(:patientFeeCashOtherType AS hms.fee_cash_other_type) THEN p.full_address
+            WHEN fco.type = CAST(:internalFeeCashOtherType AS hms.fee_cash_other_type) THEN d.name
+            ELSE '' END AS fullAddress,
        fco.total                                         AS total,
        sc.name                                           AS reason,
        ss.name                                           AS siteName,
@@ -208,15 +211,20 @@ WHERE fr.id = :#{#feeReturnId}
        ss.email                                          AS siteEmail,
        ss.fax_number                                     AS siteFax
 FROM hms.fee_cash_other fco
-         LEFT JOIN hms.patient p ON fco.payer_id = p.id AND fco.type = 0
-         LEFT JOIN system.sys_employee se ON fco.payer_id = se.id AND fco.type = 1
+         LEFT JOIN hms.patient p ON fco.payer_id = p.id AND fco.type = CAST(:patientFeeCashOtherType AS hms.fee_cash_other_type)
+         LEFT JOIN system.sys_employee se ON fco.payer_id = se.id AND fco.type = CAST(:internalFeeCashOtherType AS hms.fee_cash_other_type)
+         LEFT JOIN system.sys_department d ON se.department_id = d.id AND d.is_deleted = FALSE AND d.is_active = TRUE
          LEFT JOIN system.sys_category sc ON fco.reason_id = sc.id
          LEFT JOIN system.sys_site ss ON fco.site_id = ss.id
 
 WHERE fco.id = :#{#feeCashOtherId}
     """, nativeQuery = true
     )
-    fun getDataPrintFeeCashOther(feeCashOtherId: UUID?): FeeCashOtherPrintRes
+    fun getDataPrintFeeCashOther(
+        feeCashOtherId: UUID?,
+        patientFeeCashOtherType: String = FeeCashOtherType.PATIENT.name,
+        internalFeeCashOtherType: String = FeeCashOtherType.INTERNAL.name
+    ): FeeCashOtherPrintRes
 
     @Query(
         """
@@ -224,7 +232,10 @@ WHERE fco.id = :#{#feeCashOtherId}
        TO_CHAR(fe.date, 'DD/MM/YYYY')                      AS date,
        fe.received_name                                    AS receivedName,
        fe.code                                             AS code,
-       COALESCE(p.full_address, 'Phòng ' || se.department) AS fullAddress,
+       CASE 
+            WHEN fe.type = CAST(:patientFeeTypeExpense AS hms.fee_type_expense) THEN p.full_address
+            WHEN fe.type = CAST(:internalFeeTypeExpense AS hms.fee_type_expense) THEN d.name
+            ELSE '' END AS fullAddress,
        fe.total                                            AS total,
        sc.name                                             AS reason,
        ss.name                                             AS siteName,
@@ -233,15 +244,20 @@ WHERE fco.id = :#{#feeCashOtherId}
        ss.email                                            AS siteEmail,
        ss.fax_number                                       AS siteFax
 FROM hms.fee_expense fe
-         LEFT JOIN hms.patient p ON fe.received_id = p.id AND fe.type = 0
-         LEFT JOIN system.sys_employee se ON fe.received_id = se.id AND fe.type = 1
+         LEFT JOIN hms.patient p ON fe.received_id = p.id AND fe.type = CAST(:patientFeeTypeExpense AS hms.fee_type_expense)
+         LEFT JOIN system.sys_employee se ON fe.received_id = se.id AND fe.type = CAST(:internalFeeTypeExpense AS hms.fee_type_expense)
+         LEFT JOIN system.sys_department d ON se.department_id = d.id AND d.is_deleted = FALSE AND d.is_active = TRUE
          LEFT JOIN system.sys_category sc ON fe.reason_id = sc.id
          LEFT JOIN system.sys_site ss ON fe.site_id = ss.id
 
 WHERE fe.id = :#{#feeExpenseId}
     """, nativeQuery = true
     )
-    fun getDataPrintFeeExpense(feeExpenseId: UUID?): FeeExpensePrintRes
+    fun getDataPrintFeeExpense(
+        feeExpenseId: UUID,
+        patientFeeTypeExpense: String = FeeTypeExpense.PATIENT.name,
+        internalFeeTypeExpense: String = FeeTypeExpense.INTERNAL.name
+    ): FeeExpensePrintRes
 
     @Query(
         """

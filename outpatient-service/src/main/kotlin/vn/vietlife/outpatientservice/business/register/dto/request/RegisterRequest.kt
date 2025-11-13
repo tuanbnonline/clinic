@@ -2,6 +2,7 @@ package vn.vietlife.outpatientservice.business.register.dto.request
 
 import jakarta.validation.Valid
 import jakarta.validation.constraints.Email
+import jakarta.validation.constraints.Min
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.NotNull
 import org.springframework.web.multipart.MultipartFile
@@ -138,6 +139,7 @@ data class RegisterInformation(
     var personalDocIssuedBy: String? = null,
     var relativeId: UUID? = null,
     var docTypeCode: String? = null,
+    var diagnosis: String? = null,
 
     var insuranceInfo: PatientInsuranceInformation? = PatientInsuranceInformation(),
 )
@@ -158,6 +160,8 @@ data class RegisterServiceInformation(
     var deptServiceName: String? = null,
     var priceTypeId: UUID? = null,
     var priceTypeName: String? = null,
+    @field:NotNull
+    @field:Min(0)
     var price: BigDecimal? = null,
     var quantity: Double? = null,
     //Id gia trong bang gia
@@ -165,7 +169,7 @@ data class RegisterServiceInformation(
     var unit: UUID? = null,
     var isCombo: Boolean? = null,
     var comboId: UUID? = null,
-    var isPrimaryExamination:Boolean? = null,
+    var isPrimaryExamination: Boolean? = null,
     var userService: UUID? = null,
     var userServiceName: String? = null,
 )

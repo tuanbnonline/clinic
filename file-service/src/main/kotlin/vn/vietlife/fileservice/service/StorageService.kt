@@ -134,7 +134,7 @@ class StorageService(
 //            }
             return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION)
                 .contentType(MediaType.parseMediaType("image/jpeg"))
-                .body(ByteArrayResource(fileBytes!!))
+                .body(ByteArrayResource(fileBytes ?: byteArrayOf()))
         } else {
             return ResponseEntity.notFound().build()
         }
