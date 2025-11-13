@@ -33,6 +33,7 @@ class RoutineTestResultDetailResponse {
     var status: String? = null
     var collectedAt: LocalDateTime? = null
     var signedAt: LocalDateTime? = null
+    var sampleTypeName: String? = null
     var attachments: List<RoutineTestResultAttachmentResponse> = listOf()
 }
 

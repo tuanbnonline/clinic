@@ -95,9 +95,7 @@ class RoutineServiceTestResultService(
     fun saveTestResult(
         resultHeaderId: UUID, param: RoutineTestResultRequest, attachFiles: List<MultipartFile>?
     ) {
-        val serviceResultHeader = labServiceResultHeaderService.findById(
-            resultHeaderId
-        )
+        val serviceResultHeader = labServiceResultHeaderService.findById(resultHeaderId)
         try {
             modelMapper.map(param, serviceResultHeader)
 
@@ -146,7 +144,7 @@ class RoutineServiceTestResultService(
         dto.resultHeaderId = serviceResultHeader.id
         val clsSpecimen = specimenService.findByRegisterOrderId(serviceResultHeader.registerOrderId!!)
         dto.collectedAt = clsSpecimen.collectedAt
-
+        dto.sampleTypeName = specimenService.findSampleTypeNameByCategoryId(clsSpecimen.sampleType!!)
         dto.attachments =
             fileClient.getByObjectIdAndObjectType(serviceResultHeader.id!!, ObjectType.SERVICE_RESULT_HEADER).run {
                 data?.map {
@@ -161,14 +159,12 @@ class RoutineServiceTestResultService(
 
     @Transactional
     fun deliveryResult(resultHeaderId: UUID) {
-        val serviceResultHeader = labServiceResultHeaderService.findById(
-            resultHeaderId
-        )
+        val serviceResultHeader = labServiceResultHeaderService.findById(resultHeaderId)
 
         val allConfirmed = routineServiceTestResultRepository.findAllByResultHeaderId(serviceResultHeader.id!!)
             .all { it.status == ServiceResultTestStatus.CONFIRM }
         if (!allConfirmed) {
-            throw OperationException("service.allConfirmed", "All service of register not confirmed")
+            throw OperationException("service.allConfirmed", "Tất cả các chỉ tiêu chi tiết cần được xác nhận.")
         }
         serviceResultHeader.status = ClsServiceResultHeaderStatus.COMPLETE
         if (serviceResultHeader.deptService == null) serviceResultHeader.deptService =
@@ -275,10 +271,10 @@ class RoutineServiceTestResultService(
                 )
                 testResult.serviceParameters?.forEach {
                     it.apply {
-                        testParameter=false
-                        this@apply.serviceId=null
-                        serviceCode=null
-                        serviceName=null
+                        testParameter = false
+                        this@apply.serviceId = null
+                        serviceCode = null
+                        serviceName = null
                     }
                 }
                 testResult

@@ -32,4 +32,8 @@ class MachineService(override val repository: MachineRepository, objectMapper: O
         return repository.findAllByServiceIdAndServiceGroupId(serviceId, serviceGroupId)
     }
 
+    fun getAllByServiceGroupId(serviceGroupId: UUID): List<MachineRes> {
+        return repository.findAllByServiceGroupId(serviceGroupId)
+    }
+
 }

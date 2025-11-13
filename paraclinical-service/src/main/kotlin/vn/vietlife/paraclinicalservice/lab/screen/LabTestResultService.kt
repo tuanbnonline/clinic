@@ -75,7 +75,7 @@ class LabTestResultService(
 
         val prescribedServiceGroupBy = prescribedServices.groupBy { it.separatePrint!! }
         val serviceResultHeaders = prescribedServiceGroupBy.map { (separatePrint, group) ->
-            //In CHUNG 1 phiếu kết quả -> khi chỉ định đã tạo phiếu phiếu chỉ định theo service_group_id & is_out_service
+
             if (separatePrint)
                 group.map {
                     modelMapper.map(it, ServiceResultHeader::class.java)
@@ -87,18 +87,27 @@ class LabTestResultService(
                         }
                 }
             else {
+                //In CHUNG 1 phiếu kết quả -> khi chỉ định đã tạo phiếu phiếu chỉ định theo service_group_id & is_out_service
                 group.groupBy { it.registerOrderId!! }.map { (registerOrderId, group) ->
                     val prescribedService = group.first()
-                    ServiceResultHeader().apply {
+                    modelMapper.map(prescribedService, ServiceResultHeader::class.java).apply {
+                        registerServiceId = null
                         code = serviceResultHeaderService.generateCode(
                             prescribedService.serviceTypeCode!!
                         )
-                        this@apply.registerOrderId = registerOrderId
-                        serviceGroupId = prescribedService.serviceGroupId
-                        registerOrderNumber = prescribedService.registerOrderNumber
-                        deptService = prescribedService.deptService
                         status = ClsServiceResultHeaderStatus.DRAFT
                     }
+//                    ServiceResultHeader().apply {
+//                        code = serviceResultHeaderService.generateCode(
+//                            prescribedService.serviceTypeCode!!
+//                        )
+//                        this@apply.registerOrderId = registerOrderId
+//                        serviceGroupId = prescribedService.serviceGroupId
+//                        registerOrderNumber = prescribedService.registerOrderNumber
+//                        deptService = prescribedService.deptService
+//                        isSentOut = prescribedService.isSentOut
+//                        status = ClsServiceResultHeaderStatus.DRAFT
+//                    }
                 }
             }
         }.flatMap {

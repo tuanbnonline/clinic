@@ -65,4 +65,18 @@ interface MachineRepository : ICategoryHasCodeRepository<Machine> {
     """
     )
     fun findAllByServiceIdAndServiceGroupId(serviceId: UUID, serviceGroupId: UUID): List<MachineRes>
+
+    @Query(
+        """
+        SELECT  sm.id     AS machineId,
+                sm.code   AS code,
+                sm.name   AS name
+        FROM Machine sm
+                 LEFT JOIN ServiceMachine csm ON sm.groupId = csm.machineGroupId AND csm.isDeleted = FALSE AND csm.isActive = TRUE
+        WHERE sm.isDeleted = FALSE
+          AND sm.isActive = TRUE
+          AND csm.serviceGroupId = :serviceGroupId
+    """
+    )
+    fun findAllByServiceGroupId(serviceGroupId: UUID): List<MachineRes>
 }
