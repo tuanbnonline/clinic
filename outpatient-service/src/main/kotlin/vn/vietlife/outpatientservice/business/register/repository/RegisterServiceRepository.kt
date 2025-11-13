@@ -15,6 +15,7 @@ import vn.vietlife.outpatientservice.business.register.dto.request.registerservi
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceFunctionalTestRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.SearchRegisterServiceRequest
 import vn.vietlife.outpatientservice.business.register.dto.response.PatientWaitingServiceProjection
+import vn.vietlife.outpatientservice.business.register.dto.response.projection.UnregisteredConsumableRegisterServices
 import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.RegisterServiceCoordination
 import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.RegisterServiceFunctionalTestResponse
 import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.RegisterServiceProjection
@@ -452,7 +453,10 @@ WHERE rs.is_active = TRUE
   AND (coalesce(:#{#registerServiceId}, null) IS NULL OR rs.id = :#{#registerServiceId})
     """, nativeQuery = true
     )
-    fun findInforRegisterServiceById(registerServiceId: UUID?, examIcdType: ExamIcdType = ExamIcdType.PRELIMINARY): RegisterServiceCoordination
+    fun findInforRegisterServiceById(
+        registerServiceId: UUID?,
+        examIcdType: ExamIcdType = ExamIcdType.PRELIMINARY,
+    ): RegisterServiceCoordination
 
     @Query(
         """
@@ -525,4 +529,54 @@ where rs.is_active = true
 
 
     fun findByServiceIdAndRegisterId(serviceId: UUID, registerId: UUID): RegisterServiceEntity?
+
+    @Query(
+        """
+        SELECT
+            rs.id                    AS registerServiceId,
+            rs.id||'_'||gs                    AS registerServiceIdTime,
+            r.code                   AS registerCode,
+            rs.register_order_number AS registerOrderCode,
+            p.code                   AS patientCode,
+            p.full_name              AS patientName,
+            gender.name              AS patientGender,
+            p.date_of_birth          AS patientDob,
+            resource.name            AS requestType,
+            e.full_name              AS userServiceName,
+            rs.start_time            AS startTime,
+            gs AS item_no
+        FROM hms.register_service rs
+         LEFT JOIN hms.register r
+                   ON rs.register_id = r.id AND r.is_deleted = FALSE
+         LEFT JOIN hms.patient p
+                   ON rs.patient_id = p.id AND p.is_deleted = FALSE
+         LEFT JOIN system.sys_employee e
+                   ON rs.user_service = e.id AND e.is_deleted = FALSE
+         LEFT JOIN system.sys_category resource
+                   ON resource.id = r.resource_visit AND resource.is_deleted = FALSE
+         LEFT JOIN system.sys_category gender
+                   ON p.gender = gender.id AND gender.is_deleted = FALSE
+         LEFT JOIN hms.exam ex
+                   ON rs.service_id = ex.service_id
+                       AND rs.register_id = ex.register_id
+                       AND ex.is_deleted = FALSE
+         LEFT JOIN hms.exam_prescription ep
+                   ON ex.id = ep.exam_id AND ep.is_deleted = FALSE
+         LEFT JOIN hms.cls_materials_used mu
+                   ON mu.register_service_id = rs.id
+         JOIN LATERAL generate_series(1, rs.quantity) AS gs ON TRUE
+        WHERE
+            (coalesce(:#{#search.serviceId}, null) is null or rs.service_id = :#{#search.serviceId})
+            and (coalesce(:#{#search.date}, null) is null or rs.start_time = :#{#search.date})        
+            and rs.status = cast(:#{#registerServiceStatus.name} as hms.register_service_status)
+              AND ep.id IS NULL
+              AND mu.id IS NULL
+    """, nativeQuery = true
+    )
+    fun getAllUnregisteredConsumableRegisterServices(
+        search: SearchRegisterServiceRequest,
+        pageable: Pageable,
+        registerServiceStatus: RegisterServiceStatus = RegisterServiceStatus.EXECUTED,
+    ): Page<UnregisteredConsumableRegisterServices>
+
 }

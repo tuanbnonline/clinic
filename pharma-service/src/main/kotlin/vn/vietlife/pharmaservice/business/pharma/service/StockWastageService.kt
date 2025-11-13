@@ -122,4 +122,6 @@ class StockWastageService(
     override fun getByIdDetail(id: UUID): Any {
         return super.getByIdDetail(id)
     }
+
+
 }

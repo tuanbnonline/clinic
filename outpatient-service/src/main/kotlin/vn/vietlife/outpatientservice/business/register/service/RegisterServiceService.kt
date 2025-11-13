@@ -29,6 +29,7 @@ import vn.vietlife.outpatientservice.business.register.dto.request.registerservi
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceFunctionalTestRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.SearchRegisterServiceRequest
 import vn.vietlife.outpatientservice.business.register.dto.response.PatientWaitingServiceProjection
+import vn.vietlife.outpatientservice.business.register.dto.response.projection.UnregisteredConsumableRegisterServices
 import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.RegisterServiceCoordination
 import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.RegisterServiceFunctionalTestResponse
 import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.RegisterServiceProjection
@@ -259,8 +260,8 @@ class RegisterServiceService(
             examId,
             listOf(RegisterServiceStatus.PENDING_EXECUTION, RegisterServiceStatus.EXECUTING).stream()
                 .map(Enum<RegisterServiceStatus>::name).collect(
-                Collectors.joining(",")
-            )
+                    Collectors.joining(",")
+                )
         )
 
         return PrescribedServiceResponse(registerTotalPrice, defaultPriceType, prescribedServices)
@@ -739,6 +740,13 @@ class RegisterServiceService(
             logger.error("Error updating status register services after paraclinical tests: ${e.message}", e)
             throw e
         }
+    }
+
+    fun getAllUnregisteredConsumableRegisterServices(
+        search: SearchRegisterServiceRequest,
+        pageable: Pageable,
+    ): Page<UnregisteredConsumableRegisterServices> {
+        return registerServiceRepository.getAllUnregisteredConsumableRegisterServices(search, pageable)
     }
 
 }
