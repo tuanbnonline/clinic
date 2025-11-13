@@ -98,6 +98,7 @@ class RoutineServiceTestResultService(
         val serviceResultHeader = labServiceResultHeaderService.findById(resultHeaderId)
         try {
             modelMapper.map(param, serviceResultHeader)
+            serviceResultHeader.status = ClsServiceResultHeaderStatus.PENDING_RESULT
 
             if (attachFiles != null) fileClient.uploadLocalMultipleFiles(
                 attachFiles, serviceResultHeader.id!!, ObjectType.SERVICE_RESULT_HEADER

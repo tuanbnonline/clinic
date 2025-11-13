@@ -206,7 +206,7 @@ class MicrobiologyServiceTestService(
 
 
         modelMapper.map(param, serviceResultHeader)
-
+        serviceResultHeader.status = ClsServiceResultHeaderStatus.PENDING_CONFIRMATION
         microObservationServiceTestResultRepository.findByResultHeaderIdAndServiceId(
             serviceResultHeader.id!!, serviceId
         ).ifPresent {
@@ -257,7 +257,7 @@ class MicrobiologyServiceTestService(
     @Transactional
     fun confirmResult(resultHeaderId: UUID, serviceId: UUID) {
         val serviceResultHeader = labServiceResultHeaderService.findById(resultHeaderId)
-        serviceResultHeader.status = ClsServiceResultHeaderStatus.CONFIRMED
+
 
         val microObservation = microObservationServiceTestResultRepository.findByResultHeaderIdAndServiceId(
             serviceResultHeader.id!!, serviceId
@@ -285,6 +285,7 @@ class MicrobiologyServiceTestService(
             )
         }
         antibiogram.status = ServiceResultTestStatus.CONFIRM
+        serviceResultHeader.status = ClsServiceResultHeaderStatus.PENDING_RESULT
     }
 
     @Transactional

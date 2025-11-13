@@ -10,6 +10,7 @@ import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.ServiceGroupCode
+import vn.vietlife.core.constant.ServiceType
 import vn.vietlife.core.constant.outpatient.SpecimenStatus
 import vn.vietlife.core.constant.outpatient.SpecimenTestStatus
 import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
@@ -333,6 +334,7 @@ class LabTestResultService(
         return labTestResultRepository.searchCompleteService(
             searchModel,
             ClsServiceResultHeaderStatus.COMPLETE.name,
+            ServiceType.XN.code,
             pageable
         )
     }

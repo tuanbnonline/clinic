@@ -144,6 +144,7 @@ class TripleServiceTestResultService(
             )
         }
         modelMapper.map(param, serviceResultHeader)
+        serviceResultHeader.status= ClsServiceResultHeaderStatus.PENDING_CONFIRMATION
         val serviceTestResult =
             tripleServiceTestResultRepository.findByResultHeaderIdAndServiceId(serviceResultHeader.id!!, serviceId)
                 .orElseThrow {
@@ -179,7 +180,7 @@ class TripleServiceTestResultService(
             NotFoundException("serviceTestResult.notFound", "service result not found")
         }
         serviceTestResult.status = ServiceResultTestStatus.CONFIRM
-        serviceResultHeader.status = ClsServiceResultHeaderStatus.CONFIRMED
+        serviceResultHeader.status = ClsServiceResultHeaderStatus.PENDING_RESULT
     }
 
     @Transactional
