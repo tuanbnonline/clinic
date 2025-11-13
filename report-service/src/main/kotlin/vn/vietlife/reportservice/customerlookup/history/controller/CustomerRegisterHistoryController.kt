@@ -19,11 +19,11 @@ import vn.vietlife.utils.payload.BaseResponse
 class CustomerRegisterHistoryController(val customerRegisterHistoryService: CustomerRegisterHistoryService) {
 
     @GetMapping()
-    fun detailDocumentHistorySearch(searchModel: CustomerRegisterHistorySearchRequest, pageable: Pageable) =
+    fun customerRegisterHistorySearch(searchModel: CustomerRegisterHistorySearchRequest, pageable: Pageable) =
         BaseResponse(customerRegisterHistoryService.customerRegisterHistorySearch(searchModel.normalize(), pageable))
 
     @GetMapping("/export")
-    fun detailDocumentHistoryExport(
+    fun customerRegisterHistoryExport(
         searchModel: CustomerRegisterHistorySearchRequest,
     ): ResponseEntity<Resource> {
         return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION)
