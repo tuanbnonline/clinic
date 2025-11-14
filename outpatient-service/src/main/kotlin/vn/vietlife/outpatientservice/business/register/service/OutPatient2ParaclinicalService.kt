@@ -38,6 +38,7 @@ class OutPatient2ParaclinicalService(
                 testParameter = service.testParameter!!
                 separatePrint = service.separatePrint!!
                 serviceCode = serviceMap[it.serviceId]?.code
+                isSentOut=serviceMap[it.serviceId]?.isOutService
             }
         }
 

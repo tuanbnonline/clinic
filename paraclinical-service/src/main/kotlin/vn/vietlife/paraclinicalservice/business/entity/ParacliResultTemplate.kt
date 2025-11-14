@@ -19,7 +19,6 @@ class ParacliResultTemplate(
     var id: UUID? = null,
     var code: String? = null,
     var name: String? = null,
-    var detailId: UUID? = null, // reference to ParacliResultTemplateDetail
     var owner: UUID? = null,
     var isPublic: Boolean? = true, // default shared as requirement specifies default = 1 (true)
     @Column(columnDefinition = "TEXT")

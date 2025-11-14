@@ -31,10 +31,7 @@ import vn.vietlife.core.constant.lis.LisTypeData
 import vn.vietlife.core.constant.outpatient.*
 import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 import vn.vietlife.core.constant.paraclinical.SurgeryReportStatus
-import vn.vietlife.core.constant.payment.FeeCashOtherType
-import vn.vietlife.core.constant.payment.FeeStatus
-import vn.vietlife.core.constant.payment.FeeType
-import vn.vietlife.core.constant.payment.FeeTypeExpense
+import vn.vietlife.core.constant.payment.*
 import vn.vietlife.core.constant.pharma.PharmaTemplateType
 import vn.vietlife.core.constant.pharma.PharmaTransactionLogType
 import vn.vietlife.core.constant.pharma.StockDocumentDetailStatus
@@ -204,6 +201,8 @@ class FeeCashOtherTypeEnumType : PostgreSQLEnumType<FeeCashOtherType>(FeeCashOth
 class FeeStatusEnumType : PostgreSQLEnumType<FeeStatus>(FeeStatus::class)
 
 class FeeTypeExpenseEnumType : PostgreSQLEnumType<FeeTypeExpense>(FeeTypeExpense::class)
+
+class InvoiceHeaderStatusEnumType : PostgreSQLEnumType<InvoiceHeaderStatus>(InvoiceHeaderStatus::class)
 
 //Lis
 class LisTypeDataEnumType : PostgreSQLEnumType<LisTypeData>(LisTypeData::class)

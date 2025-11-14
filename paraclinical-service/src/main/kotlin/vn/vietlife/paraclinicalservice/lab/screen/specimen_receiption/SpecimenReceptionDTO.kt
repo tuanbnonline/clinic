@@ -1,5 +1,6 @@
 package vn.vietlife.paraclinicalservice.lab.screen.specimen_receiption
 
+import jakarta.validation.constraints.NotNull
 import java.time.LocalDateTime
 import java.util.*
 
@@ -12,9 +13,12 @@ interface PrescribedServiceReceptionResponse {
     val registerOrderNumber: String?
 }
 
-class SpecimenReceptionRequest(
-    val collectedBy: UUID
-)
+class SpecimenReceptionRequest {
+    var collectedBy: UUID? = null
+
+    @field:NotNull(message = "Mẫu bệnh phẩm không được để trống.")
+    var sampleType: UUID? = null
+}
 
 class SpecimenReceptionResponse {
     var sid: String? = null
@@ -33,6 +37,8 @@ class SpecimenReceptionResponse {
     var orderBy: UUID? = null
     var orderName: String? = null
     var orderAt: LocalDateTime? = null
+
+    var sampleType: UUID? = null
 
     var collectedBy: UUID? = null
     var collectedName: String? = null

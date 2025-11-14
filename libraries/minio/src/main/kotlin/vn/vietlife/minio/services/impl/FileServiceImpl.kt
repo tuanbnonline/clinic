@@ -56,4 +56,8 @@ class FileServiceImpl(
             return null
         }
     }
+
+    override fun copyFile(sourceFilePath: String, targetFilePath: String): Boolean {
+        return minioService.copyFile(sourceFilePath, targetFilePath)
+    }
 }

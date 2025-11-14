@@ -37,6 +37,10 @@ class SpecimenService(
         specimenRepository.findByRegisterOrderId(registerOrderId)
             .orElseThrow { NotFoundException("registerOrderId.notFound", "registerOrderId not found") }
 
+    fun findSampleTypeNameByCategoryId(id: UUID): String =
+        specimenRepository.findSampleTypeNameByCategoryId(id)
+            .orElseThrow { NotFoundException("sampleType.notFound", "sampleType not found") }
+
     fun searchTestResult(searchModel: RoutineTestResultSearch, pageable: Pageable) =
         specimenRepository.searchTestResult(searchModel, pageable)
 

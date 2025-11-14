@@ -6,6 +6,7 @@ import vn.vietlife.adminservice.business.category.dto.request.InvoiceSeriesReque
 import vn.vietlife.adminservice.business.category.dto.request.InvoiceSeriesSearchModel
 import vn.vietlife.adminservice.business.category.service.impl.InvoiceSeriesService
 import vn.vietlife.adminservice.constant.ENDPOINT_PREFIX
+import vn.vietlife.core.constant.admin.InvoiceType
 import vn.vietlife.utils.payload.BaseResponse
 
 @RestController
@@ -24,4 +25,11 @@ class InvoiceSeriesController(
         searchModel: InvoiceSeriesSearchModel,
         pageable: Pageable = Pageable.ofSize(10)
     ) = BaseResponse(invoiceSeriesService.search(searchModel, pageable))
+
+    @GetMapping("get-by-type-and-code")
+    fun getByTypeAndCode(
+        @RequestParam invoiceType: InvoiceType,
+        @RequestParam categoryCode: String,
+        @RequestParam groupCategoryCode: String,
+    ) = BaseResponse(invoiceSeriesService.getByTypeAndCode(invoiceType, categoryCode, groupCategoryCode))
 }

@@ -3,21 +3,11 @@ package vn.vietlife.utils.feign
 import org.springframework.cloud.openfeign.FeignClient
 import org.springframework.data.domain.Pageable
 import org.springframework.http.ResponseEntity
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.PathVariable
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.PutMapping
-import org.springframework.web.bind.annotation.RequestBody
-import org.springframework.web.bind.annotation.RequestParam
-
+import org.springframework.web.bind.annotation.*
 import vn.vietlife.utils.feign.dto.request.ComboServiceCustomerUpdateUsageCountFeign
 import vn.vietlife.utils.feign.dto.response.ServiceComboFeignResponse
-import vn.vietlife.utils.feign.dto.response.customer.MembershipCardSerialFeignResponse
-import vn.vietlife.utils.feign.dto.response.customer.PricePolicyFeignResponse
-import vn.vietlife.utils.feign.dto.response.customer.PromotionFeignResponse
-import vn.vietlife.utils.feign.dto.response.customer.ServiceCustomerComboFeignResponse
+import vn.vietlife.utils.feign.dto.response.customer.*
 import vn.vietlife.utils.feign.dto.response.feign.MembershipHistoryFeign
-import vn.vietlife.utils.feign.dto.response.feign.VoucherSerialFeignResponse
 import vn.vietlife.utils.payload.FeignResponse
 import vn.vietlife.utils.payload.FeignResponsePage
 import java.util.*
@@ -55,7 +45,7 @@ interface CustomerClient {
     fun getAndUpdateVoucherSerial(
         @RequestParam serial: String?,
         @RequestParam patientId: UUID?,
-        @RequestParam registerId: UUID?
+        @RequestParam registerId: UUID?,
     ): FeignResponse<UUID?>
 
     @GetMapping("/api/v1/membership-card-serials/check-not-exists")
@@ -91,6 +81,12 @@ interface CustomerClient {
         @RequestParam serviceCustomerComboId: UUID?,
         pageable: Pageable,
     ): FeignResponsePage<ServiceCustomerComboFeignResponse>
+
+    @GetMapping("/api/v1/voucher-serials/{id}")
+    fun getVoucherSerialById(@PathVariable id: UUID): FeignResponse<VoucherSerialFeignResponse>
+
+    @GetMapping("/api/v1/membership-card-serials/{id}")
+    fun getMembershipSerialById(@PathVariable id: UUID): FeignResponse<MembershipCardSerialFeignResponse>
 
 
 }

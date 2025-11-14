@@ -4,6 +4,7 @@ import org.modelmapper.ModelMapper
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
+import org.springframework.data.jpa.domain.AbstractPersistable_.id
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.multipart.MultipartFile
@@ -55,7 +56,7 @@ class OutServiceService(
     ) {
         val serviceResultHeader = serviceResultHeaderService.findById(resultHeaderId)
         modelMapper.map(param, serviceResultHeader)
-        serviceResultHeader.status = ClsServiceResultHeaderStatus.TAKE_IN
+        serviceResultHeader.status = ClsServiceResultHeaderStatus.PENDING_RESULT
         serviceResultHeader.reportedAt = LocalDateTime.now()
         if (attachFiles?.isNotEmpty() == true)
             fileClient.uploadLocalMultipleFiles(attachFiles, serviceResultHeader.id!!, ObjectType.SERVICE_RESULT_HEADER)
@@ -81,11 +82,16 @@ class OutServiceService(
             fileClient.getByObjectIdAndObjectType(serviceResultHeader.id!!, ObjectType.SERVICE_RESULT_HEADER).run {
                 data?.map {
                     SendOutAttachmentResponse().apply {
+                        id = it.id
                         fileName = it.fileName
                         fileUrl = it.publicUrl
                     }
                 } ?: emptyList()
             }
         return dto
+    }
+
+    fun deleteAttachFile(resultHeaderId: UUID, attachmentId: UUID) {
+        fileClient.deleteById(attachmentId)
     }
 }

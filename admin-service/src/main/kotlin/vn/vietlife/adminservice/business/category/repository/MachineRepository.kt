@@ -56,13 +56,27 @@ interface MachineRepository : ICategoryHasCodeRepository<Machine> {
         SELECT  sm.id     AS machineId,
                 sm.code   AS code,
                 sm.name   AS name
-FROM system.sys_machine sm
-         LEFT JOIN system.cls_service_machine csm ON sm.group_id = csm.machine_group_id
-WHERE sm.is_deleted = FALSE
-  AND sm.is_active = TRUE
-  AND csm.service_id = :serviceId
-  AND csm.service_group_id = :serviceGroupId
-    """, nativeQuery = true
+        FROM Machine sm
+                 LEFT JOIN ServiceMachine csm ON sm.groupId = csm.machineGroupId
+        WHERE sm.isDeleted = FALSE
+          AND sm.isActive = TRUE
+          AND csm.serviceId = :serviceId
+          AND csm.serviceGroupId = :serviceGroupId
+    """
     )
     fun findAllByServiceIdAndServiceGroupId(serviceId: UUID, serviceGroupId: UUID): List<MachineRes>
+
+    @Query(
+        """
+        SELECT  sm.id     AS machineId,
+                sm.code   AS code,
+                sm.name   AS name
+        FROM Machine sm
+                 LEFT JOIN ServiceMachine csm ON sm.groupId = csm.machineGroupId AND csm.isDeleted = FALSE AND csm.isActive = TRUE
+        WHERE sm.isDeleted = FALSE
+          AND sm.isActive = TRUE
+          AND csm.serviceGroupId = :serviceGroupId
+    """
+    )
+    fun findAllByServiceGroupId(serviceGroupId: UUID): List<MachineRes>
 }

@@ -6,19 +6,22 @@ import vn.vietlife.paymentservice.business.payment.entity.Fee
 import vn.vietlife.paymentservice.business.payment.entity.HmsFeeDiscount
 import vn.vietlife.paymentservice.business.payment.entity.VoucherHistory
 import vn.vietlife.paymentservice.business.payment.repository.VoucherHistoryRepository
+import vn.vietlife.utils.feign.CustomerClient
 import java.time.LocalDate
 
 @Service
 class VoucherHistoryService(
     private val voucherHistoryRepository: VoucherHistoryRepository,
+    private val customerClient: CustomerClient,
 ) {
     val logger = LoggerFactory.getLogger(this::class.java)
     fun insertVoucherHistory(
         discountItem: HmsFeeDiscount, fee: Fee
     ): VoucherHistory {
         try {
+//            val voucherSerial = discountItem.discountRef?.let { customerClient.getVoucherSerialById(it) }
             val voucherHistory = VoucherHistory().apply {
-                voucherId = discountItem.discountRef
+//                voucherId = discountItem.discountRef
                 serial = discountItem.discountRefNo
                 patientId = discountItem.patientId
                 registerId = discountItem.registerId

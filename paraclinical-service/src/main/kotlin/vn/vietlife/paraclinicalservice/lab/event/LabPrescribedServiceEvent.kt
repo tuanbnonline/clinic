@@ -2,7 +2,7 @@ package vn.vietlife.paraclinicalservice.lab.event
 
 import java.util.*
 
- class LabPrescribedService(
+class LabPrescribedService(
     var patientId: UUID? = null,
     var registerId: UUID? = null,
     var serviceTypeCode: String? = null,
@@ -18,14 +18,22 @@ import java.util.*
     var deptOrder: UUID? = null,
     var userOrder: UUID? = null,
     var deptService: UUID? = null,
+    var isSentOut: Boolean? = false,
     var resultHeaderId: UUID? = null,
 )
+
 //EVENT XN
 class LabPrescribedServiceEvent(
     val prescribedServices: List<LabPrescribedService>
 )
 
-class RoutinePrescribedService(val resultHeaderId: UUID, val sid: String, val serviceId: UUID, val separatePrint: Boolean)
+class RoutinePrescribedService(
+    val resultHeaderId: UUID,
+    val sid: String,
+    val serviceId: UUID,
+    val separatePrint: Boolean
+)
+
 class RoutinePrescribedServiceEvent(
     val prescribedServices: List<RoutinePrescribedService>
 
