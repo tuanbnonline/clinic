@@ -31,7 +31,8 @@ data class StockForecastingResponse(
     var note: String? = null,
     var isActive: Boolean? = null,
     var isDeleted: Boolean? = null,
-
+    var supplierId: UUID? = null,
+    var supplierName: String? = null,
     var details: MutableList<StockForecastingDetailProjection> = mutableListOf(),
 ) {
     constructor(sf: StockForecasting) : this(

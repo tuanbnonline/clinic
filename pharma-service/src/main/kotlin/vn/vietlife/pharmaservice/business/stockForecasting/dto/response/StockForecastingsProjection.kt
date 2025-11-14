@@ -34,5 +34,6 @@ interface StockForecastingsProjection {
     fun getCreatedAt(): LocalDateTime?
     fun getCreatedBy(): UUID?
     fun getCreatedByName(): String?
-
+    fun getSupplierId(): UUID?
+    fun getSupplierName(): String?
 }

@@ -117,7 +117,8 @@ interface StockForecastingRepository : JpaRepository<StockForecasting, UUID> {
             sf.is_active as isActive,
             sf.is_deleted as isDeleted,
             sf.created_at as createdAt,
-            sf.created_by as createdBy
+            sf.created_by as createdBy,
+            sf.supplier_id as supplierId
         from hms.stock_forecasting sf
             left join system.sys_stock_period ssp on ssp.id = sf.stock_period_id
             left join system.sys_storage ss on ss.id = sf.storage_order and ss.is_deleted = false and ss.is_active = true
