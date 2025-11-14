@@ -35,6 +35,6 @@ interface VoucherSerialRepository : JpaRepository<VoucherSerial, UUID> {
 
     fun findBySerialAndUsedFalse(serial: String): VoucherSerial?
 
-    fun findByIdAndIsDeletedFalse(serialId: UUID): VoucherSerial?
+//    fun findByIdAndIsDeletedFalse(serialId: UUID): VoucherSerial?
 
 }
