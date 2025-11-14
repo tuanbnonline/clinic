@@ -65,4 +65,8 @@ class FormController(
         examinationReportService.exportRegisterOrderFollowUpAppointment(examId)
             .toPdfResponse("Phiếu hẹn tái khám")
 
+    @PostMapping("referral-hospitalization/{examNumber}")
+    fun exportReferralHospitalization(@PathVariable examNumber: String) =
+        examinationReportService.referralHospitalization(examNumber)
+            .toPdfResponse("Giấy giới thiệu vào viện")
 }
