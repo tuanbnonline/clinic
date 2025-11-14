@@ -16,12 +16,9 @@ import vn.vietlife.core.constant.file.StorageType
 import vn.vietlife.core.constant.lis.LisAbnormalFlag
 import vn.vietlife.core.constant.lis.LisTypeData
 import vn.vietlife.core.constant.outpatient.*
-import vn.vietlife.core.constant.payment.FeeCashOtherType
-import vn.vietlife.core.constant.payment.FeeStatus
-import vn.vietlife.core.constant.payment.FeeType
-import vn.vietlife.core.constant.payment.FeeTypeExpense
 import vn.vietlife.core.constant.outpatient.*
 import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
+import vn.vietlife.core.constant.payment.*
 
 @Component
 class EnumSyncConfig(
@@ -68,6 +65,7 @@ class EnumSyncConfig(
         "system.period_type" to PeriodType::class.java,
         "hms.register_service_status" to RegisterServiceStatus::class.java,
         "hms.cls_service_result_header_status" to ClsServiceResultHeaderStatus::class.java,
+        "hms.invoice_header_status" to InvoiceHeaderStatus::class.java,
     )
 
 

@@ -27,4 +27,5 @@ interface VoucherServicesRepository : JpaRepository<VoucherServices, UUID> {
     )
     fun findAllByVoucherIdDetail(voucherId: UUID): List<VoucherServicesProjection>
 
+
 }

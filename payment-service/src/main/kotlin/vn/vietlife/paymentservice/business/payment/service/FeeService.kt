@@ -22,18 +22,21 @@ import vn.vietlife.paymentservice.business.payment.constant.VOUCHER
 import vn.vietlife.paymentservice.business.payment.dto.request.RegisterCompletePaymentSearchModel
 import vn.vietlife.paymentservice.business.payment.dto.request.TransactionHistorySearchModel
 import vn.vietlife.paymentservice.business.payment.dto.request.fee.FeeRequest
+import vn.vietlife.paymentservice.business.payment.dto.request.invoices.InvoiceRequest
 import vn.vietlife.paymentservice.business.payment.dto.response.*
 import vn.vietlife.paymentservice.business.payment.entity.*
 import vn.vietlife.paymentservice.business.payment.repository.FeeDetailRepository
 import vn.vietlife.paymentservice.business.payment.repository.FeeDiscountRepository
 import vn.vietlife.paymentservice.business.payment.repository.FeeMethodRepository
 import vn.vietlife.paymentservice.business.payment.repository.FeeRepository
+import vn.vietlife.paymentservice.config.InvoiceClient
 import vn.vietlife.utils.RequestUtils
+import vn.vietlife.utils.feign.AdminClient
 import vn.vietlife.utils.feign.CustomerClient
 import vn.vietlife.utils.feign.OutpatientClient
 import vn.vietlife.utils.feign.dto.request.ComboServiceCustomerUpdateUsageCountFeign
+import vn.vietlife.utils.feign.dto.response.customer.VoucherSerialFeignResponse
 import vn.vietlife.utils.feign.dto.response.feign.RegisterServiceFeignResponse
-import vn.vietlife.utils.feign.dto.response.feign.VoucherSerialFeignResponse
 import vn.vietlife.utils.jpa.JpaUtils
 import java.io.ByteArrayOutputStream
 import java.math.BigDecimal
@@ -58,6 +61,10 @@ class FeeService(
     private val membershipHistoryService: MembershipHistoryService,
     private val jpaUtils: JpaUtils,
     private val serviceInsuranceService: ServiceInsuranceService,
+    private val invoiceHeaderService: InvoiceHeaderService,
+    private val invoiceDetailService: InvoiceDetailService,
+    private val invoiceClient: InvoiceClient,
+    private val adminClient: AdminClient,
 ) {
 
     val logger = LoggerFactory.getLogger(this::class.java)
@@ -232,8 +239,7 @@ class FeeService(
                         customerClient.updateUsageCount(lstRSInCombo, serviceComboCustomerId)
                     }
                 }
-                val patientId = request.feeModel?.patientId
-                val registerId = request.feeModel?.registerId
+
                 //luồng discount: cap nhat feeId, insert voucher_history, membership_history
                 request.feeModel?.discountId?.let { discountId ->
                     val discountItem = feeDiscountRepository.findById(discountId).orElse(null)
@@ -261,6 +267,24 @@ class FeeService(
                     request.feeModel.serviceInsuranceId,
                     hmsFee.id
                 )
+
+                //insert invoice header and invoice detail
+//                val invoiceSeries = adminClient.
+                request.feeModel
+                    ?.takeIf { it.isIssueInvoice == true }
+                    ?.let { fee ->
+                        val invoiceHeader = invoiceHeaderService.createInvoiceHeader(fee)
+
+                        request.lstServiceModel
+                            ?.takeIf { it.isNotEmpty() }
+                            ?.let { services ->
+                                val lstInvoiceDetail = invoiceDetailService.createAll(services, invoiceHeader.id)
+
+//                                val invoiceRequest = InvoiceRequest(invoiceHeader, lstInvoiceDetail)
+//                                println(invoiceRequest)
+//                                invoiceClient.createInvoice(invoiceRequest)
+                            }
+                    }
 
             }
 
