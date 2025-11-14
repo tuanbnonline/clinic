@@ -26,7 +26,8 @@ interface ServiceInsuranceRepository : JpaRepository<ServiceInsurance, UUID> {
        se.full_name              AS employee,
        f.fee_number              AS feeNumber,
        fee_type_map.name         AS feeType,
-       si.register_id            AS registerId
+       si.register_id            AS registerId,
+       si.status                 AS status
     
 
 FROM hms.service_insurance si
