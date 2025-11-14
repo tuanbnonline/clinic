@@ -12,7 +12,7 @@ class ParacliResultTemplateDetail(
     @GeneratedValue(strategy = GenerationType.UUID)
     var id: UUID? = null,
     var paracliResultTemplateId: UUID? = null, // reference to ParacliResultTemplate
-    var serviceId: UUID? = null, // reference to ParacliResultTemplateDetail
+    var serviceId: UUID? = null, // reference to Sys_Service
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,
 )

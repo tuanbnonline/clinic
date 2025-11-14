@@ -13,7 +13,7 @@ data class VoucherSerialFeignResponse(
     var customerId: UUID? = null,
     var customerCode: String? = null,
     var customerPhoneNumber: String? = null,
-    var refDoc: UUID? = null,
+    var refDoc: String? = null,
     var date: LocalDateTime? = null,
     var docNum: String? = null,
     var issuedDate: LocalDate? = null,

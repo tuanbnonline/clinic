@@ -73,6 +73,7 @@ dependencies {
     configurations.all {
         exclude(group = "com.lowagie", module = "itext")
     }
+    implementation("org.jxls:jxls-poi:3.0.0")
 
 }
 

@@ -27,4 +27,12 @@ data class FeeModel(
     val priceBase: BigDecimal?,
     val feeInsPayment: BigDecimal?,
     val serviceInsuranceId: UUID?,
+    val isIssueInvoice: Boolean = false,
+    val buyerTaxCode: String?,
+    val buyerAddress: String?,
+    val buyerName: String?,
+    val buyerEmail: String?,
+    val buyerBank: String?,
+    val buyerBankAccount: String?,
+    val buyerPhone: String?,
 )

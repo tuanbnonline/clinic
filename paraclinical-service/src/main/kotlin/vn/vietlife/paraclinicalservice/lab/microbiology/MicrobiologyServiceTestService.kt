@@ -3,6 +3,7 @@ package vn.vietlife.paraclinicalservice.lab.microbiology
 import org.modelmapper.ModelMapper
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.context.event.EventListener
+import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.multipart.MultipartFile
@@ -11,6 +12,7 @@ import vn.vietlife.core.constant.outpatient.CultivationStatus
 import vn.vietlife.core.constant.outpatient.ServiceResultTestStatus
 import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 import vn.vietlife.paraclinicalservice.business.service.LabServiceResultHeaderService
+import vn.vietlife.paraclinicalservice.business.service.ParacliResultTemplateService
 import vn.vietlife.paraclinicalservice.lab.entity.microbiology.AntibiogramServiceTestResult
 import vn.vietlife.paraclinicalservice.lab.entity.microbiology.AntibiogramServiceTestResultDetail
 import vn.vietlife.paraclinicalservice.lab.entity.microbiology.CultivationServiceTestResult
@@ -42,6 +44,7 @@ class MicrobiologyServiceTestService(
     val cultivationServiceTestResultDetailRepository: CultivationServiceTestResultDetailRepository,
     val requestUtils: RequestUtils,
     val fileClient: FileClient,
+    val paracliResultTemplateService: ParacliResultTemplateService,
 ) {
 
 
@@ -146,28 +149,64 @@ class MicrobiologyServiceTestService(
         serviceId: UUID,
         param: MicrobiologyServiceTestRequest,
         resultHeaderAttachFile: List<MultipartFile>?,
-        imageAttachFile: List<MultipartFile>?
-    ): MicrobiologyServiceTestResultResponse {
+        microObservationImageAttachFile: List<MultipartFile>? //ảnh soi tuoi
+    ) {
 
         val serviceResultHeader = labServiceResultHeaderService.findById(resultHeaderId)
         if (resultHeaderAttachFile != null && resultHeaderAttachFile.isNotEmpty()) {
             fileClient.uploadLocalMultipleFiles(
                 resultHeaderAttachFile,
-                serviceResultHeader.id!!,
+                resultHeaderId,
                 ObjectType.SERVICE_RESULT_HEADER
-            )
+            ).run {
+                if (status != HttpStatus.OK.value()) throw OperationException(
+                    "uploadFileResultHeader.Failed",
+                    message ?: ""
+                )
+            }
         }
 
-        if (imageAttachFile != null && imageAttachFile.isNotEmpty()) {
+        val resultTemplateId = param.microObservation?.resultTemplateId
+        if (resultTemplateId != null) {
+            //Validate
+            paracliResultTemplateService.findById(resultTemplateId)
+
+            val attachments =
+                fileClient.getByObjectIdAndObjectType(resultTemplateId, ObjectType.PARACLI_RESULT_TEMPLATE).run {
+                    if (status == HttpStatus.OK.value())
+                        return@run data ?: emptyList()
+                    throw OperationException(
+                        "uploadFileResultHeader.Failed",
+                        message ?: ""
+                    )
+                }
+            if (attachments.isNotEmpty()) {
+                fileClient.copyLocalMultipleFiles(
+                    resultTemplateId,
+                    ObjectType.PARACLI_RESULT_TEMPLATE,
+                    resultHeaderId,
+                    ObjectType.SERVICE_RESULT_HEADER
+                ).run {
+                    if (status != HttpStatus.OK.value())
+                        throw OperationException(
+                            "uploadFileResultHeader.Failed",
+                            message ?: ""
+                        )
+                }
+            }
+        }
+
+        if (microObservationImageAttachFile != null && microObservationImageAttachFile.isNotEmpty()) {
             fileClient.uploadLocalMultipleFiles(
-                imageAttachFile,
+                microObservationImageAttachFile,
                 serviceResultHeader.id!!,
                 ObjectType.MICROBIOLOGY
             )
         }
 
-        modelMapper.map(param, serviceResultHeader)
 
+        modelMapper.map(param, serviceResultHeader)
+        serviceResultHeader.status = ClsServiceResultHeaderStatus.PENDING_CONFIRMATION
         microObservationServiceTestResultRepository.findByResultHeaderIdAndServiceId(
             serviceResultHeader.id!!, serviceId
         ).ifPresent {
@@ -211,14 +250,14 @@ class MicrobiologyServiceTestService(
             }
         }
 
-        return findDetailByResultHeaderId(resultHeaderId, serviceId)
+
     }
 
 
     @Transactional
     fun confirmResult(resultHeaderId: UUID, serviceId: UUID) {
         val serviceResultHeader = labServiceResultHeaderService.findById(resultHeaderId)
-        serviceResultHeader.status = ClsServiceResultHeaderStatus.CONFIRMED
+
 
         val microObservation = microObservationServiceTestResultRepository.findByResultHeaderIdAndServiceId(
             serviceResultHeader.id!!, serviceId
@@ -246,6 +285,7 @@ class MicrobiologyServiceTestService(
             )
         }
         antibiogram.status = ServiceResultTestStatus.CONFIRM
+        serviceResultHeader.status = ClsServiceResultHeaderStatus.PENDING_RESULT
     }
 
     @Transactional

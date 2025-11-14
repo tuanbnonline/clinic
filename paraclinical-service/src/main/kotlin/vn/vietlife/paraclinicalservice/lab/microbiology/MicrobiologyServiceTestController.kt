@@ -39,14 +39,20 @@ class MicrobiologyServiceTestController(//XN Vi Sinh
         @RequestPart(required = false) resultHeaderAttachFile: List<MultipartFile>?,
         @RequestPart(required = false) imageAttachFile: List<MultipartFile>?,
         @RequestPart(required = true) param: MicrobiologyServiceTestRequest
-    ) = BaseResponse(
+    ): BaseResponse<Any> {
         microbiologyServiceTestService.save(
             resultHeaderId,
             serviceId, param,
             resultHeaderAttachFile,
             imageAttachFile
         )
-    )
+        return BaseResponse(
+            microbiologyServiceTestService
+                .findDetailByResultHeaderId(
+                    resultHeaderId, serviceId
+                )
+        )
+    }
 
     //Xac nhan ket qua
     @PutMapping("/{resultHeaderId}/confirm/{serviceId}")

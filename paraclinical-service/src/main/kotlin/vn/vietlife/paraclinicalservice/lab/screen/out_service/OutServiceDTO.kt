@@ -11,8 +11,7 @@ class OutServiceSearch(
     var registerOrderNumber: String? = null,
     var patientName: String? = null,
 
-    var fromDateOfBirth: LocalDate? = null,
-    var toDateOfBirth: LocalDate? = null,
+    var resultHeaderStatuses: Array<String>? = emptyArray(),
 
     var serviceGroupCode: String? = null,
 
@@ -36,12 +35,20 @@ interface OutServiceSearchResponse {
     var deptOrder: UUID?
     var deptOrderName: String?
 
-    var sentOutTo: UUID?//Noi gui
-    var sentOutToName: String//Noi gui
+    var sentBy: UUID? //Nguoi GUi
+    var sentByName:String?
+
+    var sentOutFrom: UUID?//Noi GUi
+    var sentOutFromName: String//Noi GUi
+
+
+    var sentOutTo: UUID?// Co So gui XN NGoai(Melatec)
+    var sentOutToName: String// Co So gui XN NGoai(Melatec)
+
+    var receivedIn: UUID?
+    var receivedInName: String?
 
     var sentOutAt: LocalDateTime? //thoi gian gui
-//    var userSentOut: UUID?
-//    var userSentOutName: String? //nguoi gui
 
     var reportedBy: UUID?
     var reportedName: String?
@@ -55,17 +62,22 @@ interface OutServiceSearchResponse {
 
 //Gui KQ
 class SendOutServiceDetailResponse(
-    var sendOutTo: UUID? = null,//Noi gui
+    var sentBy: UUID? = null,//nguoi gui
+    var sentOutFrom: UUID? = null, //Noi (Phong) gui
+    var sentOutTo: UUID? = null,// Co So gui XN NGoai(Melatec)
     var sentOutAt: LocalDateTime? = null, //thoi gian gui
     var noteSentOut: String? = null,
     var reportedBy: UUID? = null,//nguoi gui
     var reportedAt: LocalDateTime? = null,
+    var receivedIn: UUID? = null,//Nguoi Nhan KQ
     var note: String? = null,
+    var signedBy: UUID? = null,
     var signedAt: LocalDateTime? = null,
     var attachments: List<SendOutAttachmentResponse> = listOf()
 )
 
 class SendOutAttachmentResponse {
+    var id: UUID? = null
     var fileName: String? = null
     var fileUrl: String? = null
 }
@@ -73,14 +85,16 @@ class SendOutAttachmentResponse {
 
 //Gui KQ
 open class SentOutServiceRequest(
-    var sentOutTo: UUID? = null,//Noi gui den  XN Ngoai
-    var reportedBy: UUID? = null, //nguoi gui
+    var sentBy: UUID? = null,//nguoi gui
+    var sentOutFrom: UUID? = null, //Noi (Phong) gui
+    var sentOutTo: UUID? = null, //Gui toi Co So XN Ngoai
     var noteSentOut: String? = null
 )
 
 //Nhan KQ
 open class ReportedOutServiceRequest(
-    var reportedBy: UUID? = null,
+    var reportedBy: UUID? = null, //Nguoi nhan kq
+    var receivedIn: UUID? = null,//Nguoi Nhan KQ
     var note: String? = null
 )
 

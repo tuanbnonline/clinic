@@ -10,6 +10,7 @@ import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.ServiceGroupCode
+import vn.vietlife.core.constant.ServiceType
 import vn.vietlife.core.constant.outpatient.SpecimenStatus
 import vn.vietlife.core.constant.outpatient.SpecimenTestStatus
 import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
@@ -75,7 +76,7 @@ class LabTestResultService(
 
         val prescribedServiceGroupBy = prescribedServices.groupBy { it.separatePrint!! }
         val serviceResultHeaders = prescribedServiceGroupBy.map { (separatePrint, group) ->
-            //In CHUNG 1 phiếu kết quả -> khi chỉ định đã tạo phiếu phiếu chỉ định theo service_group_id & is_out_service
+
             if (separatePrint)
                 group.map {
                     modelMapper.map(it, ServiceResultHeader::class.java)
@@ -87,18 +88,27 @@ class LabTestResultService(
                         }
                 }
             else {
+                //In CHUNG 1 phiếu kết quả -> khi chỉ định đã tạo phiếu phiếu chỉ định theo service_group_id & is_out_service
                 group.groupBy { it.registerOrderId!! }.map { (registerOrderId, group) ->
                     val prescribedService = group.first()
-                    ServiceResultHeader().apply {
+                    modelMapper.map(prescribedService, ServiceResultHeader::class.java).apply {
+                        registerServiceId = null
                         code = serviceResultHeaderService.generateCode(
                             prescribedService.serviceTypeCode!!
                         )
-                        this@apply.registerOrderId = registerOrderId
-                        serviceGroupId = prescribedService.serviceGroupId
-                        registerOrderNumber = prescribedService.registerOrderNumber
-                        deptService = prescribedService.deptService
                         status = ClsServiceResultHeaderStatus.DRAFT
                     }
+//                    ServiceResultHeader().apply {
+//                        code = serviceResultHeaderService.generateCode(
+//                            prescribedService.serviceTypeCode!!
+//                        )
+//                        this@apply.registerOrderId = registerOrderId
+//                        serviceGroupId = prescribedService.serviceGroupId
+//                        registerOrderNumber = prescribedService.registerOrderNumber
+//                        deptService = prescribedService.deptService
+//                        isSentOut = prescribedService.isSentOut
+//                        status = ClsServiceResultHeaderStatus.DRAFT
+//                    }
                 }
             }
         }.flatMap {
@@ -324,6 +334,7 @@ class LabTestResultService(
         return labTestResultRepository.searchCompleteService(
             searchModel,
             ClsServiceResultHeaderStatus.COMPLETE.name,
+            ServiceType.XN.code,
             pageable
         )
     }

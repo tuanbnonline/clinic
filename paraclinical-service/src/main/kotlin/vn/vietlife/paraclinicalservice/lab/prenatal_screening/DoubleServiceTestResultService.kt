@@ -143,6 +143,7 @@ class DoubleServiceTestResultService(
             )
         }
         modelMapper.map(param, serviceResultHeader)
+        serviceResultHeader.status = ClsServiceResultHeaderStatus.PENDING_CONFIRMATION
         val serviceTestResult =
             doubleServiceTestResultRepository.findByResultHeaderIdAndServiceId(serviceResultHeader.id!!, serviceId)
                 .orElseThrow {
@@ -171,6 +172,7 @@ class DoubleServiceTestResultService(
             resultHeaderId
         )
 
+
         val serviceTestResult = doubleServiceTestResultRepository.findByResultHeaderIdAndServiceId(
             serviceResultHeader.id!!,
             serviceId
@@ -178,7 +180,7 @@ class DoubleServiceTestResultService(
             NotFoundException("serviceTestResult.notFound", "service result not found")
         }
         serviceTestResult.status = ServiceResultTestStatus.CONFIRM
-        serviceResultHeader.status = ClsServiceResultHeaderStatus.CONFIRMED
+        serviceResultHeader.status = ClsServiceResultHeaderStatus.PENDING_RESULT
     }
 
     @Transactional

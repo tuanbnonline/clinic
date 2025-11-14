@@ -4,5 +4,7 @@ import java.util.*
 
 interface PharmaStorageStockRemainProjection {
     fun getPharmaId(): UUID?
+    fun getPharmaCode(): String?
+    fun getPharmaName(): String?
     fun getRemainQuantity(): Double?
 }

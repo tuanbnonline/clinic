@@ -18,8 +18,10 @@ class MembershipHistoryService(
         discountItem: HmsFeeDiscount, fee: Fee
     ): MembershipHistory {
         try {
+//            val memberShipCard =
             val membershipHistory = MembershipHistory().apply {
-                membershipCardId = discountItem.discountRef
+//                membershipCardId = discountItem.discountRef
+                serial = discountItem.discountRefNo
                 patientId = discountItem.patientId
                 registerId = discountItem.registerId
                 paymentId = fee.id

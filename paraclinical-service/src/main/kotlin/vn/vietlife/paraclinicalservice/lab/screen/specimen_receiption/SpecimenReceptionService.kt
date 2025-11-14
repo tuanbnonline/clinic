@@ -36,7 +36,7 @@ class SpecimenReceptionService(
 ) {
     fun findBySid(sid: String): SpecimenReceptionResponse {
         return specimenReceptionJDBCClient.findBySid(sid)
-            .orElseThrow { NotFoundException("specimenReception.notFound", "specimenReception by SID not found") }
+            .orElseThrow { NotFoundException("specimenReception.notFound", "Không tìm thấy SID.") }
     }
 
     fun findAllPrescribedServiceBySid(sid: String, pageable: Pageable): Page<PrescribedServiceReceptionResponse> {
@@ -49,7 +49,7 @@ class SpecimenReceptionService(
 
     @Transactional
     fun collectSpecimen(sid: String, param: SpecimenReceptionRequest) {
-        adminClient.getEmployeeById(param.collectedBy).run {
+        adminClient.getEmployeeById(param.collectedBy!!).run {
             if (this.status == HttpStatus.OK.value()) this.data else throw ValidationException(
                 "collectedBy.invalid",
                 "collectedBy.invalid"
@@ -80,9 +80,7 @@ class SpecimenReceptionService(
     @Transactional
     fun addBarcode(sid: String, serviceId: UUID) {
         val specimen = specimenService.findBySid(sid)
-        //hau to: 240606-00123_1
-        // 240606-00123_2
-        //[1,2]
+        //suffix: 240606-00123_1,240606-00123_2 ->[1,2]
         val max = specimen.barcode!!.map {
             it.split("_").getOrNull(1)?.toIntOrNull() ?: 0
         }.maxOf { it }

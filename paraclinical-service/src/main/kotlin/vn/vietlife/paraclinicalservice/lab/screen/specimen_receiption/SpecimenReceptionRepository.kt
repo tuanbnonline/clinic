@@ -54,6 +54,7 @@ class SpecimenReceptionJDBCClient(private val jdbcClient: JdbcClient) {
             sd_dept_order.name AS deptName,
             hro.user_order AS orderBy,
             se_user_order.full_name AS orderName,
+            clsp.sample_type AS sampleType,
             clsp.order_at AS orderAt,
             clsp.collected_by AS collectedBy,
             se_collected_by.full_name AS collectedName,

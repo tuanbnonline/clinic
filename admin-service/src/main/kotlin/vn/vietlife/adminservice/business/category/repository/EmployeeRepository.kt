@@ -114,11 +114,14 @@ interface EmployeeRepository : ICategoryHasCodeRepository<Employee> {
             FROM system.sys_employee e
                      JOIN system.sys_category hrGroup
                           ON e.hr_group_id = hrGroup.id AND hrGroup.is_deleted = false AND hrGroup.is_active = true
+                                     JOIN system.sys_category proTitle
+                      ON e.pro_title_id = proTitle.id AND proTitle.is_deleted = false AND proTitle.is_active = true
                      LEFT JOIN system.sys_category c ON e.gender_id = c.id AND c.is_deleted = false AND c.is_active = true
                      LEFT JOIN system.sys_department d ON e.department_id = d.id AND d.is_deleted = false AND d.is_active = true
                      LEFT JOIN system.sys_site s ON e.site_id = s.id AND s.is_deleted = false AND s.is_active = true
                      LEFT JOIN latest_sale sale ON sale.partner_id = e.id
             WHERE hrGroup.code = :hrGroupCode
+            AND proTitle.code = :proTitleCode
               AND e.code ILIKE :code
               AND e.full_name ILIKE :name
               AND e.is_deleted = false
@@ -138,11 +141,14 @@ interface EmployeeRepository : ICategoryHasCodeRepository<Employee> {
         FROM system.sys_employee e
                  JOIN system.sys_category hrGroup
                       ON e.hr_group_id = hrGroup.id AND hrGroup.is_deleted = false AND hrGroup.is_active = true
+                 JOIN system.sys_category proTitle
+                      ON e.pro_title_id = proTitle.id AND proTitle.is_deleted = false AND proTitle.is_active = true
                  LEFT JOIN system.sys_category c ON e.gender_id = c.id AND c.is_deleted = false AND c.is_active = true
                  LEFT JOIN system.sys_department d ON e.department_id = d.id AND d.is_deleted = false AND d.is_active = true
                  LEFT JOIN system.sys_site s ON e.site_id = s.id AND s.is_deleted = false AND s.is_active = true
                  LEFT JOIN latest_sale sale ON sale.partner_id = e.id
         WHERE hrGroup.code = :hrGroupCode
+            AND proTitle.code = :proTitleCode
           AND e.code ILIKE :code
           AND e.full_name ILIKE :name
           AND e.is_deleted = false
@@ -154,6 +160,7 @@ interface EmployeeRepository : ICategoryHasCodeRepository<Employee> {
         name: String,
         pageable: Pageable,
         hrGroupCode: String = FixedCategoryCode.HR_GROUP_COLLABORATING_CODE.code,
+        proTitleCode: String = FixedCategoryCode.EMPLOYEE_DOCTOR_TITLE_CODE.code
     ): Page<CollaboratingDoctorProjection>
 
     @Query(

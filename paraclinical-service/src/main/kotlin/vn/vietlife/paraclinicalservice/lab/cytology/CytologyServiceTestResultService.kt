@@ -98,6 +98,7 @@ class CytologyServiceTestResultService(
             )
         }
         modelMapper.map(param, serviceResultHeader)
+        serviceResultHeader.status = ClsServiceResultHeaderStatus.PENDING_CONFIRMATION
         val cytologyServiceTestResult =
             cytologyServiceTestResultRepository.findByResultHeaderIdAndServiceId(serviceResultHeader.id!!, serviceId)
                 .orElseThrow {
@@ -121,7 +122,7 @@ class CytologyServiceTestResultService(
             NotFoundException("serviceTestResult.notFound", "service result not found")
         }
         serviceTestResult.status = ServiceResultTestStatus.CONFIRM
-        serviceResultHeader.status = ClsServiceResultHeaderStatus.CONFIRMED
+        serviceResultHeader.status = ClsServiceResultHeaderStatus.PENDING_RESULT
     }
 
     @Transactional

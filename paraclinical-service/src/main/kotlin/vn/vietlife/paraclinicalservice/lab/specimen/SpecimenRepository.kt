@@ -56,6 +56,7 @@ interface SpecimenRepository : JpaRepository<Specimen, UUID> {
             hsrh.code AS resultHeaderCode,
             clsp.sid AS sid,
             hp.code AS pid,
+            hsrh.service_group_id AS serviceGroupId,
             ssg.code AS serviceGroupCode,
             hp.full_name AS patientName,
             hro.register_order_number AS registerOrderNumber
@@ -67,16 +68,25 @@ interface SpecimenRepository : JpaRepository<Specimen, UUID> {
         
         WHERE 
             (coalesce(:#{#searchModel.sid},null) is null or lower(clsp.sid) like concat('%',lower(:#{#searchModel.sid}),'%') )
-            AND (coalesce(:#{#searchModel.patientName},null) is null or lower(hp.full_name) like concat('%',lower(:#{#searchModel.patientName}),'%') )
+            AND (coalesce(:#{#searchModel.patientName},null) is null or lower(unaccent(hp.full_name)) like concat('%',lower(unaccent(:#{#searchModel.patientName})),'%') )
             AND (:#{#searchModel.serviceGroupCode.isEmpty()} OR ssg.code IN :#{#searchModel.serviceGroupCode} )
             
             AND (coalesce(:#{#searchModel.toCollectedDate},null) is null or DATE(clsp.collected_at) <= :#{#searchModel.toCollectedDate} )
             AND (coalesce(:#{#searchModel.fromCollectedDate},null) is null or DATE(clsp.collected_at) >= :#{#searchModel.fromCollectedDate} )
-            AND (coalesce(:#{#searchModel.resultHeaderStatus},null) is null or hsrh.status =CAST(:#{#searchModel.resultHeaderStatus} AS hms.cls_service_result_header_status)  )
+            AND (:#{#searchModel.resultHeaderStatuses.length == 0 } = TRUE 
+                        OR hsrh.status = ANY(CAST(:#{#searchModel.resultHeaderStatuses} AS hms.cls_service_result_header_status[]))
+                    )
             AND hro.is_out_service = :#{#searchModel.isOutService}
             AND clsp.is_deleted = FALSE AND clsp.is_active = TRUE
     """, nativeQuery = true
     )
     fun searchTestResult(searchModel: RoutineTestResultSearch, pageable: Pageable): Page<TestResultSearchResponse>
     fun findByRegisterOrderId(registerOrderId: UUID): Optional<Specimen>
+
+    @Query(
+        """
+        SELECT name FROM system.sys_category WHERE id=:categoryId
+    """, nativeQuery = true
+    )
+    fun findSampleTypeNameByCategoryId(categoryId: UUID): Optional<String>
 }

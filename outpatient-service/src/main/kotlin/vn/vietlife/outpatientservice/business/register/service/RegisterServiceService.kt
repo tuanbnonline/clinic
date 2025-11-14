@@ -534,7 +534,7 @@ class RegisterServiceService(
 
         registerServices = registerServiceRepository.saveAll(registerServices)
 
-//        eventPublisher.publishEvent(ClsServicePaymentCompletedEvent(registerServices.mapNotNull { it.id }))
+        eventPublisher.publishEvent(RegisterServicePaymentCompletedEvent(registerServices.mapNotNull { it.id }))
         return registerServices
     }
 
