@@ -128,8 +128,8 @@ interface ExaminationReportRepository : JpaRepository<PrintReportEntity, UUID> {
                     ARRAY[]::text[]
                 ) AS examReasons,
                 eo.reason_other                   AS examOtherReason,
-                eo.pathological_process           AS pathologicalProcess,
-                'Past Medical History'            AS pastMedicalHistory,
+                eo.present_illness_history        AS presentIllnessHistory,
+                eo.past_medical_history           AS pastMedicalHistory,
                 'Summary of Paraclinical Results' AS paraclinicalResults,
                 eo.comp_physical_exam             AS compPhysicalExam,
                 eo.systemic_examination           AS systemicExamination,

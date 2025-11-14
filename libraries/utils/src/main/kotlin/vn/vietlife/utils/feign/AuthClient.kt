@@ -10,7 +10,7 @@ import java.util.*
 
 @FeignClient(name = "auth-service")
 interface AuthClient {
-    @PostMapping("/api/v1/{userId}/user-credentials")
+    @PostMapping("/api/v1/auth/{userId}/user-credentials")
     fun saveUserCredentials(
         @PathVariable userId: UUID,
         @RequestBody data: Map<String, String?>
