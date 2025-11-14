@@ -36,7 +36,7 @@ class SpecimenReceptionService(
 ) {
     fun findBySid(sid: String): SpecimenReceptionResponse {
         return specimenReceptionJDBCClient.findBySid(sid)
-            .orElseThrow { NotFoundException("specimenReception.notFound", "specimenReception by SID not found") }
+            .orElseThrow { NotFoundException("specimenReception.notFound", "Không tìm thấy SID.") }
     }
 
     fun findAllPrescribedServiceBySid(sid: String, pageable: Pageable): Page<PrescribedServiceReceptionResponse> {
