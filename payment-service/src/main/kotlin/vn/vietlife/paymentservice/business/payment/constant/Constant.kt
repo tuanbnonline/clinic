@@ -11,3 +11,6 @@ const val MEMBERCARD = "MEMBERCARD"
 const val HU = "HU"
 const val HPDV = "TR01"
 const val HPMG = "T03"
+
+const val GROUP_CATEGORY_CODE_INVOICE_ORG = "INVOICE_ORG"
+const val CATEGORY_CODE_01 = "01"

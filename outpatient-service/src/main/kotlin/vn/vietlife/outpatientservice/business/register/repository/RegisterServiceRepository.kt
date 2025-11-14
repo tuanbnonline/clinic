@@ -523,4 +523,15 @@ where rs.is_active = true
 
 
     fun findByServiceIdAndRegisterId(serviceId: UUID, registerId: UUID): RegisterServiceEntity?
+
+
+    @Query(
+        """
+            SELECT COUNT(rs) FROM hms.register_service rs 
+            WHERE rs.register_order_id = :registerOrderId
+            AND rs.fee_status = cast(:#{#feeStatus.name} as hms.fee_status)
+        """,
+        nativeQuery = true
+    )
+    fun countRegisterServiceUnPaidByRegisterOrderId(registerOrderId: UUID, feeStatus: FeeStatus): Int
 }

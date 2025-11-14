@@ -1,5 +1,6 @@
 package vn.vietlife.paymentservice.business.payment.service
 
+import jakarta.ws.rs.NotFoundException
 import org.apache.commons.lang3.StringUtils
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
@@ -12,6 +13,7 @@ import vn.vietlife.paymentservice.business.payment.dto.response.InvoiceOrgSearch
 import vn.vietlife.paymentservice.business.payment.dto.response.PaymentWaitingResponse
 import vn.vietlife.paymentservice.business.payment.entity.InvoiceOrg
 import vn.vietlife.paymentservice.business.payment.repository.InvoiceOrgRepository
+import java.util.*
 
 @Service
 class InvoiceOrgService(
@@ -50,4 +52,8 @@ class InvoiceOrgService(
     fun search(searchModel: InvoiceOrgSearchRequest, pageable: Pageable): Page<InvoiceOrgSearchResponse> {
         return invoiceOrgRepository.search(searchModel, pageable)
     }
+
+    fun getById(id: UUID): InvoiceOrg =
+        invoiceOrgRepository.findById(id)
+            .orElseThrow { NotFoundException("InvoiceOrg not found: $id") }
 }
