@@ -3,7 +3,7 @@ package vn.vietlife.paraclinicalservice.lab.routine
 import java.time.LocalDate
 import java.util.UUID
 
-data class RoutineTestResultSearch(
+class RoutineTestResultSearch(
     var sid: String? = null,
 //    var registerCode: String? = null,
 //    var patientCode: String? = null,
@@ -11,7 +11,7 @@ data class RoutineTestResultSearch(
     var patientName: String? = null,
     var fromCollectedDate: LocalDate? = null,
     var toCollectedDate: LocalDate? = null,
-    var resultHeaderStatus: String? = null,
+    var resultHeaderStatuses: Array<String>? = emptyArray(),
     var isOutService: Boolean = false,
 //    var fromDateOrder: LocalDate? = null,
 //    var toDateOrder: LocalDate? = null,
@@ -27,6 +27,7 @@ interface TestResultSearchResponse {
     var sid: String?
     var pid: String?
     var patientName: String?
+    var serviceGroupId: UUID?
     var serviceGroupCode: String?
     val registerOrderNumber: String?
 }

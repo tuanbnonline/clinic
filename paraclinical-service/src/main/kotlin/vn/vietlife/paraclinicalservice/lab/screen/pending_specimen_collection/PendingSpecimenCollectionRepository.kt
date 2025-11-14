@@ -14,7 +14,11 @@ interface PendingSpecimenCollectionRepository : SpecimenRepository {
             clsp.sid AS sid,
             hr.code AS registerCode,
             hp.full_name AS patientName,
+            hp.date_of_birth AS dateOfBirth,
+            hp.phone_number AS phoneNumber,
+            hp.full_address AS fullAddress,
             hro.register_order_number AS registerOrderNumber,
+            
             hro.is_out_service AS outService,
             hro.scope AS scope,
             hro.created_at AS orderAt,

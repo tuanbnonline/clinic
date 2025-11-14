@@ -1,6 +1,7 @@
 package vn.vietlife.paraclinicalservice.lab.screen.specimen_receiption
 
 import org.springframework.data.domain.Pageable
+import org.springframework.validation.annotation.Validated
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
@@ -45,6 +46,6 @@ class SpecimenReceptionController(
 
     @PutMapping("/{sid}")
     fun collectSpecimen(
-        @PathVariable sid: String, @RequestBody param: SpecimenReceptionRequest
+        @PathVariable sid: String, @RequestBody @Validated param: SpecimenReceptionRequest
     ) = BaseResponse(specimenReceptionService.collectSpecimen(sid, param))
 }

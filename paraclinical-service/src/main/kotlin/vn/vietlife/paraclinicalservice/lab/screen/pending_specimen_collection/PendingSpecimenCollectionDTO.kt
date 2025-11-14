@@ -23,6 +23,9 @@ interface PendingSpecimenCollectionSearchResponse {
     val sid: String?
     val registerCode: String?
     val patientName: String?
+    val dateOfBirth: LocalDate?
+    val phoneNumber: String?
+    val fullAddress: String?
     val registerOrderNumber: String?
     val outService: Boolean?
     var scope: String?

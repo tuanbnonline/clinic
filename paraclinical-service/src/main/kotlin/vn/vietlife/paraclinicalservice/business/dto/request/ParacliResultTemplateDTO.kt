@@ -38,7 +38,7 @@ class ParacliResultTemplateAttachment {
  */
 class ParacliResultTemplateSearchRequest {
     var name: String? = null
-    var ownerId: UUID? = null
+    var ownerId: UUID? = null //Required
     var serviceIds: List<UUID>? = listOf()
 }
 

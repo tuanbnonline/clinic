@@ -30,4 +30,9 @@ class ServiceResultHeaderController(val labServiceResultHeaderService: LabServic
     @GetMapping("/other/status")
     fun findOtherServiceResultHeaderStatus() =
         BaseResponse(labServiceResultHeaderService.findOtherServiceResultHeaderStatus())
+
+    @GetMapping("/out/status")
+    fun findOutServiceResultHeaderStatus() =
+        BaseResponse(labServiceResultHeaderService.findOutServiceResultHeaderStatus())
+
 }

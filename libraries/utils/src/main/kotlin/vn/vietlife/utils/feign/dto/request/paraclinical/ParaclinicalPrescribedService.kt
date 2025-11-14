@@ -18,4 +18,5 @@ class ParaclinicalPrescribedService(
     var deptOrder: UUID? = null,
     var userOrder: UUID? = null,
     var deptService: UUID? = null,
+    var isSentOut: Boolean? = false,
 )

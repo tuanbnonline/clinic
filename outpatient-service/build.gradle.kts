@@ -25,6 +25,7 @@ dependencies {
     implementation(project(":libraries:security"))
     implementation(project(":libraries:saga"))
     implementation(project(":libraries:mq-kafka"))
+    implementation(project(":libraries:cache-redis"))
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
 //    implementation("org.springframework.boot:spring-boot-starter-web"){
 //        exclude(group = "org.springframework.boot", module = "spring-boot-starter-logging")

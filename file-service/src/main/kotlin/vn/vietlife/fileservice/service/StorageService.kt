@@ -1,5 +1,6 @@
 package vn.vietlife.fileservice.service
 
+import org.modelmapper.ModelMapper
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.core.io.ByteArrayResource
 import org.springframework.core.io.Resource
@@ -9,6 +10,7 @@ import org.springframework.http.HttpHeaders
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.core.constant.file.ObjectType
 import vn.vietlife.fileservice.contanst.ENDPOINT_PREFIX
@@ -19,7 +21,10 @@ import vn.vietlife.fileservice.entity.Attachment
 import vn.vietlife.fileservice.repository.AttachmentRepository
 import vn.vietlife.minio.dto.ObjectFileDTO
 import vn.vietlife.minio.services.FileService
+import vn.vietlife.minio.utils.Utils
 import vn.vietlife.utils.RequestUtils
+import vn.vietlife.utils.exception.OperationException
+import java.io.File
 import java.util.*
 
 @Service
@@ -27,9 +32,10 @@ class StorageService(
     private val attachmentRepository: AttachmentRepository,
     private val fileService: FileService,
     private val requestUtils: RequestUtils,
+    private val modelMapper: ModelMapper,
     @Value("\${spring.application.name}") private val applicationName: String,
 ) {
-
+    private val PUBLIC_URL_PREFIX = "/${applicationName}$ENDPOINT_PREFIX/public/files/download/path/"
     private fun createPathByObjectTypeAndObjectId(objectType: ObjectType, objectId: UUID): String {
         return UUID.randomUUID().toString()
     }
@@ -145,13 +151,13 @@ class StorageService(
             channel = createPathByObjectTypeAndObjectId(objectType, objectId),
             files = files,
         )
-        val publicUrlPrefix = "/${applicationName}$ENDPOINT_PREFIX/public/files/download/path/"
+
         val attachments = uploadFiles.mapIndexed { index, objectFile ->
             Attachment.fromObjectFile(objectFile).apply {
                 this.objectId = objectId
                 this.objectType = objectType
                 this.objectIndex = index
-                this.publicUrl = "${publicUrlPrefix}${this.storagePath}"
+                this.publicUrl = "${PUBLIC_URL_PREFIX}${this.storagePath}"
             }
         }
         return attachmentRepository.saveAll(
@@ -216,6 +222,39 @@ class StorageService(
 
     fun getByObjectIdAndObjectType(objectId: UUID, objectType: ObjectType): List<Attachment> {
         return attachmentRepository.findAllByObjectIdAndObjectTypeAndIsDeleted(objectId, objectType)
+    }
+
+    fun copyLocalMultipleFiles(
+        srcObjectId: UUID,
+        srcObjectType: ObjectType,
+        dstObjectId: UUID,
+        dstObjectType: ObjectType
+    ): List<Attachment> {
+
+        val attachments = attachmentRepository.findAllByObjectIdAndObjectTypeAndIsDeleted(srcObjectId, srcObjectType)
+        val newAttachments = mutableListOf<Attachment>()
+        val rootPath = createPathByObjectTypeAndObjectId(dstObjectType, dstObjectId)
+        attachments.forEach {
+            val filePath = rootPath + File.separator + it.fileName
+            val isSuccess = fileService.copyFile(Utils.decrypt(it.storagePath!!), filePath)
+            if (!isSuccess)
+                throw OperationException("multiCopyFile.Failed", "Multi copy file failed")
+            val newAttachment = Attachment()
+            modelMapper.map(it, newAttachment)
+            newAttachment.apply {
+                id = null
+                createdAt = null
+                lastUpdatedAt = null
+                createdBy = null
+                lastUpdatedBy = null
+                objectId = dstObjectId
+                objectType = dstObjectType
+                storagePath = Utils.encrypt(filePath)
+            }
+            newAttachments.add(newAttachment)
+        }
+
+        return attachmentRepository.saveAll(newAttachments)
     }
 
 

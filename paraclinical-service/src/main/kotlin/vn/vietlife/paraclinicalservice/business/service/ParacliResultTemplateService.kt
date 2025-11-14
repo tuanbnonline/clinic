@@ -38,8 +38,8 @@ class ParacliResultTemplateService(
     private val requestUtils: RequestUtils,
 ) {
     val CODE_PREFIX = "KQM"
-    fun findDetailByCode(code: String): ParacliResultTemplateDetailProjection {
-        val dto = paracliResultTemplateJDBCTemplate.findDetailByCode(code)
+    fun findDetailByResultTemplateCode(resultTemplateCode: String): ParacliResultTemplateDetailProjection {
+        val dto = paracliResultTemplateJDBCTemplate.findDetailByCode(resultTemplateCode)
             .orElseThrow { NotFoundException("notFound", "Không tìm thấy mẫu kết quả") }
         dto.attachments = fileClient.getByObjectIdAndObjectType(dto.id!!, ObjectType.SERVICE_RESULT_HEADER).run {
             data?.map {
@@ -79,12 +79,12 @@ class ParacliResultTemplateService(
         attachFile(entity.id!!, attachFiles)
         saveDetails(entity.id!!, param.serviceIds!!)
         paracliResultTemplateRepository.flush()
-        return findDetailByCode(entity.code!!)
+        return findDetailByResultTemplateCode(entity.code!!)
     }
 
     fun attachFile(objectId: UUID, attachFiles: List<MultipartFile>?) {
         if (attachFiles?.isNotEmpty() == true)
-            fileClient.uploadLocalMultipleFiles(attachFiles, objectId, ObjectType.SERVICE_RESULT_HEADER)
+            fileClient.uploadLocalMultipleFiles(attachFiles, objectId, ObjectType.PARACLI_RESULT_TEMPLATE)
     }
 
     fun saveDetails(paracliResultTemplateId: UUID, serviceIds: List<UUID>) {
@@ -109,7 +109,7 @@ class ParacliResultTemplateService(
         saveDetails(entity.id!!, param.serviceIds!!)
         modelMapper.map(param, entity)
         entity = paracliResultTemplateRepository.saveAndFlush(entity)
-        return findDetailByCode(entity.code!!)
+        return findDetailByResultTemplateCode(entity.code!!)
     }
 
     @Transactional
