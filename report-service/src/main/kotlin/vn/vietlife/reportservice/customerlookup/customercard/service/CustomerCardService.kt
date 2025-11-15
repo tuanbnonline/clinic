@@ -1,0 +1,34 @@
+package vn.vietlife.reportservice.customerlookup.customercard.service
+
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
+import org.springframework.stereotype.Service
+import vn.vietlife.exporter.ExcelExporter
+import vn.vietlife.reportservice.customerlookup.customercard.dto.request.CustomerCardSearchRequest
+import vn.vietlife.reportservice.customerlookup.customercard.dto.response.CustomerCardProjection
+import vn.vietlife.reportservice.customerlookup.customercard.repository.CustomerCardRepository
+
+@Service
+class CustomerCardService(
+    val customerCardRepository: CustomerCardRepository,
+) {
+
+    fun customerCardSearch(
+        searchModel: CustomerCardSearchRequest,
+        pageable: Pageable,
+    ): Page<CustomerCardProjection> {
+        return customerCardRepository.customerCardSearch(searchModel, pageable)
+    }
+
+    fun customerCardExport(search: CustomerCardSearchRequest): ByteArray {
+        val result = customerCardSearch(search, Pageable.unpaged()).content
+        val map = mutableMapOf<String, Any?>(
+            "data" to result
+        )
+        return ExcelExporter.exportExcel(
+            "customerCard.xlsx",
+            map,
+        )
+    }
+
+}
