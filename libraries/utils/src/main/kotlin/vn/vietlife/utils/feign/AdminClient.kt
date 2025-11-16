@@ -4,9 +4,11 @@ import org.springframework.cloud.openfeign.FeignClient
 import org.springframework.cloud.openfeign.SpringQueryMap
 import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.*
+import vn.vietlife.core.constant.admin.InvoiceType
 import vn.vietlife.utils.feign.dto.request.CategorySearchModel
 import vn.vietlife.utils.feign.dto.request.CommonSearchModel
 import vn.vietlife.utils.feign.dto.response.*
+import vn.vietlife.utils.feign.dto.response.admin.InvoiceSeriesFeignResponse
 import vn.vietlife.utils.payload.FeignResponse
 import vn.vietlife.utils.payload.FeignResponsePage
 import java.math.BigDecimal
@@ -161,4 +163,11 @@ interface AdminClient {
         @RequestParam destinationUnit: UUID? = null,
         @RequestParam isRound: Boolean = true,
     ): FeignResponse<Double>
+
+    @GetMapping("/api/v1/invoice-series/get-by-type-and-code")
+    fun getInvoiceSeriesByTypeAndIssueUnit(
+        @RequestParam invoiceType: InvoiceType,
+        @RequestParam categoryCode: String,
+        @RequestParam groupCategoryCode: String,
+    ): FeignResponse<InvoiceSeriesFeignResponse>
 }

@@ -22,4 +22,5 @@ class MembershipHistory(
     var discount: BigDecimal? = null,
     var point: Int? = null,
     var level: Int? = null,
+    var serial: String? = null,
 ) : BaseEntity()

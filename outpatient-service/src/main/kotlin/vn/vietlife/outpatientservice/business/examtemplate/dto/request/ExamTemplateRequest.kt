@@ -21,7 +21,9 @@ data class ExamTemplateRequest(
 data class ExamTemplateGeneralRequest(
     var reasonId: UUID? = null,
     var reasonOther: String? = null,
-    var pathologicalProcess: String? = null,
+//    var pathologicalProcess: String? = null,
+    var pastMedicalHistory: String? = null,
+    var presentIllnessHistory: String? = null,
     var compPhysicalExam: String? = null,
     var systemicExamination: String? = null,
     var preliminaryDiagnosis: String? = null,
@@ -30,7 +32,9 @@ data class ExamTemplateGeneralRequest(
     fun toExamOverviewTemplate(): ExamOverviewTemplate {
         return ExamOverviewTemplate(
             reasonOther = this.reasonOther,
-            pathologicalProcess = this.pathologicalProcess,
+//            pathologicalProcess = this.pathologicalProcess,
+            pastMedicalHistory = this.pastMedicalHistory,
+            presentIllnessHistory = this.presentIllnessHistory,
             compPhysicalExam = this.compPhysicalExam,
             systemicExamination = this.systemicExamination,
             preliminaryDiagnosis = this.preliminaryDiagnosis,

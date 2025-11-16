@@ -17,8 +17,9 @@ interface SpecialistExaminationResultProjection {
     val relativePhoneNumber: String
     val examReasons: List<String>
     val examOtherReason: String
-    val pathologicalProcess: String
+//    val pathologicalProcess: String
     val pastMedicalHistory: String
+    val presentIllnessHistory: String
     val paraclinicalResults: String
     val compPhysicalExam: String
     val systemicExamination: String
@@ -26,7 +27,7 @@ interface SpecialistExaminationResultProjection {
     val icdContent: String
     val treatmentConclusion: String
     val treatmentConsultation: String
-    val treatmentPlan: String
+    var treatmentPlan: String
     val appointmentDate: LocalDate
     val examFinishedAt: LocalDateTime
 }

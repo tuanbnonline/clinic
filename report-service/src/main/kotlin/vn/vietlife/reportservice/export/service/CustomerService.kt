@@ -3,7 +3,6 @@ package vn.vietlife.reportservice.export.service
 import jakarta.servlet.http.HttpServletResponse
 import org.apache.poi.xssf.streaming.SXSSFWorkbook
 import org.jooq.DSLContext
-import org.springframework.core.io.ClassPathResource
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.PageImpl
 import org.springframework.data.domain.PageRequest
@@ -14,6 +13,7 @@ import vn.vietlife.reportservice.export.DynamicQuery
 import vn.vietlife.reportservice.export.SelectFieldSpec
 import vn.vietlife.reportservice.utils.FormatUtils
 import vn.vietlife.reportservice.utils.FormatUtils.DATE_FORMAT_DD_MM_YYYY
+import java.io.FileNotFoundException
 
 @Service
 class CustomerService(
@@ -21,7 +21,10 @@ class CustomerService(
     val jooqService: JooqService
 ) {
     fun getCfg(): String {
-        return ClassPathResource("customer.cfg.json").file.readText()
+        val resource = this::class.java.classLoader.getResourceAsStream("customer.cfg.json")
+            ?: throw FileNotFoundException("customer.cfg.json not found")
+
+        return resource.bufferedReader().use { it.readText() }
     }
 
     fun validateByCondition(conditions: MutableMap<String, ConditionQuery>) {

@@ -1,7 +1,7 @@
 package vn.vietlife.adminservice.business.category.dto.response
 
-import vn.vietlife.adminservice.business.category.entity.InvoiceSeriesStatus
-import vn.vietlife.adminservice.business.category.entity.InvoiceType
+import vn.vietlife.core.constant.admin.InvoiceSeriesStatus
+import vn.vietlife.core.constant.admin.InvoiceType
 import java.time.LocalDateTime
 import java.util.*
 
@@ -16,4 +16,6 @@ interface InvoiceSeriesSearchDataModel {
     val status: InvoiceSeriesStatus?
     val siteName: String?
     val createdAt: LocalDateTime?
+    val invoiceOrgName: String?
+    val invoiceOrgId: UUID?
 }

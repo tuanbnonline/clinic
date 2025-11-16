@@ -12,7 +12,12 @@ import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchPharmaWithRem
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockexpirationwarning.SearchStockExpirationWarning
 import vn.vietlife.pharmaservice.business.pharma.dto.request.storagestockquantity.SearchStorageStockQuantity
 import vn.vietlife.pharmaservice.business.pharma.dto.response.StorageStockQuantityDTO
-import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.*
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.BatchStorageProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.PharmaStorageStockRemainProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.PharmaTypeStorageProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockExpirationWarningProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StorageStockQuantityProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StorageStockQuantitySummary
 import vn.vietlife.pharmaservice.business.pharma.entity.StorageStockQuantity
 import java.util.*
 
@@ -318,6 +323,19 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, U
         @Param("allowNullBatch") allowNullBatch: Boolean = true
     ): List<StorageStockQuantity>
 
-
-
+    @Query(
+        """
+         SELECT p.id AS pharmaId,
+                p.code AS pharmaCode,
+                p.name AS pharmaName,
+                p.route_id AS routeId,
+                p.unit_use_id AS unitUseId,
+                COALESCE(SUM(ssq.quantity), 0) AS remainQuantity
+            FROM system.sys_pharma p
+                LEFT JOIN hms.storage_stock_quantity ssq ON p.id = ssq.pharma_id AND ssq.storage_id = :storageId
+        WHERE unaccent(p.name) ilike unaccent(:keyword)
+        GROUP BY p.id, p.code, p.name
+    """, nativeQuery = true
+    )
+    fun findPharmaRemainStorage(keyword: String, storageId: UUID): List<PharmaStorageStockRemainProjection>
 }

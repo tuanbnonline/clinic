@@ -1,5 +1,6 @@
 package vn.vietlife.outpatientservice.business.examination.dto
 
+import vn.vietlife.core.constant.outpatient.TreatmentPlan
 import vn.vietlife.outpatientservice.business.examination.dto.request.ExamConclusionRequest
 import vn.vietlife.outpatientservice.business.examination.dto.request.ExamPrescriptionRequest
 import vn.vietlife.outpatientservice.business.examination.dto.response.ConclusionPrescriptionResponse
@@ -16,12 +17,13 @@ open class ExamConclusionPayload(
     var treatmentConclusion: String? = null,
     var appointment: Boolean? = null,
     var appointmentDate: LocalDate? = null,
-    var treatmentPlan: UUID? = null,
+    var treatmentPlan: TreatmentPlan? = null,
     var inpDept: UUID? = null,
     var hospitalId: UUID? = null,
     var transferSiteId: UUID? = null,
     var facilityId: UUID? = null,
     var collaboratingDoctorId: UUID? = null,
+    var note: String? = null,
     var icds: List<ExamIcdResponse>? = ArrayList(),
 ) {
     constructor(examConclusion: ExamConclusionEntity, icds: List<ExamIcdResponse>?) : this(
@@ -37,6 +39,7 @@ open class ExamConclusionPayload(
         transferSiteId = examConclusion.transferSiteId,
         facilityId = examConclusion.facilityId,
         collaboratingDoctorId = examConclusion.collaboratingDoctorId,
+        note = examConclusion.note,
         icds
     )
 }

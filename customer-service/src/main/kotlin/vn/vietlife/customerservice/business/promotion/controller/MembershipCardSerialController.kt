@@ -7,6 +7,7 @@ import vn.vietlife.customerservice.business.promotion.dto.request.SearchCardSeri
 import vn.vietlife.customerservice.business.promotion.service.MembershipCardSerialService
 import vn.vietlife.customerservice.constant.ENDPOINT_PREFIX
 import vn.vietlife.utils.payload.BaseResponse
+import java.util.*
 
 @RestController
 @RequestMapping("$ENDPOINT_PREFIX/membership-card-serials")
@@ -27,4 +28,7 @@ class MembershipCardSerialController(
     @GetMapping("/close-member-serials")
     fun searchCloseMemberCard(search: SearchCardSerialRequest, pageable: Pageable) =
         BaseResponse(membershipCardSerialService.searchCloseMemberCard(search, pageable))
+
+    @GetMapping("/{id}")
+    fun getMembershipSerialById(@PathVariable id: UUID) = BaseResponse(membershipCardSerialService.getById(id))
 }

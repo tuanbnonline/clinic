@@ -4,20 +4,20 @@ import java.time.LocalDate
 import java.util.*
 
 interface CollaboratingDoctorProjection {
-    fun getEmployeeId(): UUID?
-    fun getEmployeeCode(): String?
-    fun getEmployeeName(): String?
-    fun getDateOfBirth(): LocalDate?
-    fun getGenderId(): UUID?
-    fun getGenderName(): String?
-    fun getDepartmentId(): UUID?
-    fun getDepartmentName(): String?
-    fun getSiteId(): UUID?
-    fun getSiteName(): String?
-    fun getPhone(): String?
-    fun getEmail(): String?
-    fun getDateOfWork(): LocalDate?
-    fun getEndDateOfWork(): LocalDate?
-    fun getSaleId(): UUID?
-    fun getSaleName(): String?
+    var employeeId: UUID?
+    var employeeCode: String?
+    var employeeName: String?
+    var dateOfBirth: LocalDate?
+    var genderId: UUID?
+    var genderName: String?
+    var departmentId: UUID?
+    var departmentName: String?
+    var siteId: UUID?
+    var siteName: String?
+    var phone: String?
+    var email: String?
+    var dateOfWork: LocalDate?
+    var endDateOfWork: LocalDate?
+    var saleId: UUID?
+    var saleName: String?
 }

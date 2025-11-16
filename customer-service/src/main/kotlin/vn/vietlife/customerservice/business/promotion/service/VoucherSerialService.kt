@@ -33,6 +33,13 @@ class VoucherSerialService(
         return repository.save(entity.apply { this.voucherId = voucherId })
     }
 
+//    fun getById(serialId: UUID): VoucherSerial {
+//        return repository.findByIdAndIsDeletedFalse(serialId) ?: throw VoucherSerialNotFoundException(
+//            "notFound",
+//            "VoucherSerial not found"
+//        )
+//    }
+
     private fun generateSerial(voucher: Voucher): String {
         return "${voucher.code}_${generateRandomString(12)}"
     }

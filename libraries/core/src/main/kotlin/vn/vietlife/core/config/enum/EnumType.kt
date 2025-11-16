@@ -1,9 +1,29 @@
 package vn.vietlife.core.config.enum
 
 import org.hibernate.engine.spi.SharedSessionContractImplementor
-import vn.vietlife.core.constant.*
-import vn.vietlife.core.constant.admin.*
-import vn.vietlife.core.constant.customer.*
+import vn.vietlife.core.constant.DepartmentStorageType
+import vn.vietlife.core.constant.ExamConclusionTreatmentPlan
+import vn.vietlife.core.constant.ExamNursingStatus
+import vn.vietlife.core.constant.ExamPrescriptionStatus
+import vn.vietlife.core.constant.ExamPrescriptionType
+import vn.vietlife.core.constant.ForecastType
+import vn.vietlife.core.constant.Scope
+import vn.vietlife.core.constant.WarehouseType
+import vn.vietlife.core.constant.admin.AdministrativeDivisionType
+import vn.vietlife.core.constant.admin.EmployeePartnerSaleStatus
+import vn.vietlife.core.constant.admin.MapTypeFeeCancelReturn
+import vn.vietlife.core.constant.admin.MedicineInteractionIndex
+import vn.vietlife.core.constant.admin.MedicineInteractionType
+import vn.vietlife.core.constant.admin.PeriodType
+import vn.vietlife.core.constant.admin.QuestionType
+import vn.vietlife.core.constant.admin.StorageRole
+import vn.vietlife.core.constant.admin.TypeData
+import vn.vietlife.core.constant.customer.AppointmentStatus
+import vn.vietlife.core.constant.customer.CustomerPaymentStatus
+import vn.vietlife.core.constant.customer.MembershipCardStatus
+import vn.vietlife.core.constant.customer.MembershipSerialStatus
+import vn.vietlife.core.constant.customer.VoucherSerialStatus
+import vn.vietlife.core.constant.customer.VoucherStatus
 import vn.vietlife.core.constant.file.ObjectType
 import vn.vietlife.core.constant.file.StorageType
 import vn.vietlife.core.constant.lis.LisAbnormalFlag
@@ -11,11 +31,16 @@ import vn.vietlife.core.constant.lis.LisTypeData
 import vn.vietlife.core.constant.outpatient.*
 import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 import vn.vietlife.core.constant.paraclinical.SurgeryReportStatus
-import vn.vietlife.core.constant.payment.FeeCashOtherType
-import vn.vietlife.core.constant.payment.FeeStatus
-import vn.vietlife.core.constant.payment.FeeType
-import vn.vietlife.core.constant.payment.FeeTypeExpense
-import vn.vietlife.core.constant.pharma.*
+import vn.vietlife.core.constant.payment.*
+import vn.vietlife.core.constant.pharma.PharmaTemplateType
+import vn.vietlife.core.constant.pharma.PharmaTransactionLogType
+import vn.vietlife.core.constant.pharma.StockDocumentDetailStatus
+import vn.vietlife.core.constant.pharma.StockDocumentStatus
+import vn.vietlife.core.constant.pharma.StockDocumentType
+import vn.vietlife.core.constant.pharma.StockForecastStatus
+import vn.vietlife.core.constant.pharma.StockForecastingTotalStatus
+import vn.vietlife.core.constant.pharma.StockForecastingTotalType
+import vn.vietlife.core.constant.pharma.StorageExportStatus
 import vn.vietlife.core.constant.user.Platform
 import vn.vietlife.core.constant.user.UserLocale
 import vn.vietlife.core.constant.user.UserStatus
@@ -109,8 +134,9 @@ class SpecimenStatusEnumType : PostgreSQLEnumType<SpecimenStatus>(SpecimenStatus
 
 class ServiceResultTestStatusEnumType : PostgreSQLEnumType<ServiceResultTestStatus>(ServiceResultTestStatus::class)
 
-
 class RegisterOrderStatusEnumType : PostgreSQLEnumType<RegisterOrderStatus>(RegisterOrderStatus::class)
+
+class TreatmentPlanEnumType : PostgreSQLEnumType<TreatmentPlan>(TreatmentPlan::class)
 
 //Pharma
 class StockForecastStatusEnumType : PostgreSQLEnumType<StockForecastStatus>(StockForecastStatus::class)
@@ -175,6 +201,8 @@ class FeeCashOtherTypeEnumType : PostgreSQLEnumType<FeeCashOtherType>(FeeCashOth
 class FeeStatusEnumType : PostgreSQLEnumType<FeeStatus>(FeeStatus::class)
 
 class FeeTypeExpenseEnumType : PostgreSQLEnumType<FeeTypeExpense>(FeeTypeExpense::class)
+
+class InvoiceHeaderStatusEnumType : PostgreSQLEnumType<InvoiceHeaderStatus>(InvoiceHeaderStatus::class)
 
 //Lis
 class LisTypeDataEnumType : PostgreSQLEnumType<LisTypeData>(LisTypeData::class)

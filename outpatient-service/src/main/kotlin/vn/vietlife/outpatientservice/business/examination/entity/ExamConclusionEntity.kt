@@ -1,10 +1,14 @@
 package vn.vietlife.outpatientservice.business.examination.entity
 
+import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.Table
+import org.hibernate.annotations.Type
+import vn.vietlife.core.config.enum.TreatmentPlanEnumType
+import vn.vietlife.core.constant.outpatient.TreatmentPlan
 import vn.vietlife.utils.audit.BaseEntity
 import java.time.LocalDate
 import java.util.*
@@ -21,11 +25,14 @@ data class ExamConclusionEntity(
     var treatmentConclusion: String? = null,
     var appointment: Boolean? = null,
     var appointmentDate: LocalDate? = null,
-    var treatmentPlan: UUID? = null,
+    @Type(TreatmentPlanEnumType::class)
+    @Column(columnDefinition = "hms.treatment_plan")
+    var treatmentPlan: TreatmentPlan? = null,
     var inpDept: UUID? = null,
     var hospitalId: UUID? = null,
     var transferSiteId: UUID? = null,
     var facilityId: UUID? = null,
     var collaboratingDoctorId: UUID? = null,
+    var note: String? = null,
 ) : BaseEntity() {
 }

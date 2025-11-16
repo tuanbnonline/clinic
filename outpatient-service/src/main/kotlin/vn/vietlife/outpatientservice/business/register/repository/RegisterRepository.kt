@@ -129,8 +129,7 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
                    r.priority_type         AS priorityId,
                    priority.name           AS priorityName,
                    ec.definitive_diagnosis AS diagnosis,
-                   ec.treatment_plan       AS treatmentPlanId,
-                   treatmentPlan.name      AS treatmentPlanName,
+                   ec.treatment_plan       AS treatmentPlan,
                    e.exam_status           AS examinationStatus,
                    e.service_id            AS serviceId,
                    s.name                  AS serviceName,
@@ -146,7 +145,6 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
                      LEFT JOIN system.sys_category gender ON p.gender = gender.id AND p.is_deleted = false AND p.is_active = true
                      LEFT JOIN system.sys_category priority ON r.priority_type = priority.id AND p.is_deleted = false AND p.is_active = true
                      LEFT JOIN hms.exam_conclusion ec ON e.id = ec.exam_id
-                     LEFT JOIN system.sys_category treatmentPlan ON ec.treatment_plan = treatmentPlan.id AND p.is_deleted = false AND p.is_active = true
                      LEFT JOIN system.sys_service s ON e.service_id = s.id AND s.is_deleted = false AND s.is_active = true
                      LEFT JOIN system.sys_employee emp ON e.doctor_id = emp.id AND emp.is_deleted = false AND emp.is_active = true
                      LEFT JOIN system.sys_category registerType
