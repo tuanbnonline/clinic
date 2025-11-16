@@ -24,7 +24,7 @@ class DoubleServiceTestResultController(//Double Test Result
         @PathVariable resultHeaderId: UUID,
         @PathVariable serviceId: UUID
     ) = BaseResponse(
-        doubleServiceTestResultService.findDetailByResultHeaderId(
+        doubleServiceTestResultService.findDetailByResultHeaderIdAndServiceId(
             resultHeaderId,
             serviceId
         )
@@ -36,7 +36,7 @@ class DoubleServiceTestResultController(//Double Test Result
         @PathVariable resultHeaderId: UUID,
         @PathVariable serviceId: UUID,
         @RequestPart(required = false) resultHeaderAttachFile: List<MultipartFile>?,
-        @RequestPart(required = true) param: DoubleTestResultRequest
+        @RequestPart(required = true) param: DoubleResultHeaderRequest
     ) = BaseResponse(
         doubleServiceTestResultService.save(
             resultHeaderId,

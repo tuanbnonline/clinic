@@ -30,6 +30,8 @@ interface AttachmentRepository : JpaRepository<Attachment, UUID> {
         isDeleted: Boolean = false,
     ): MutableList<Attachment>
 
+    fun findByIdInAndIsDeleted(ids: Set<UUID>, isDeleted: Boolean = false): List<Attachment>
+
     @Query(
         """
        select att 

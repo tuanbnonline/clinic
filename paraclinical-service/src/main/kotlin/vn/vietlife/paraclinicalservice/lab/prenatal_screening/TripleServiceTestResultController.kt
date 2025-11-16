@@ -24,7 +24,7 @@ class TripleServiceTestResultController(//Triple Test Result
         @PathVariable resultHeaderId: UUID,
         @PathVariable serviceId: UUID
     ) = BaseResponse(
-        tripleServiceTestResultService.findDetailByRegisterOrderNumber(
+        tripleServiceTestResultService.findDetailByResultHeaderIdAndServiceId(
             resultHeaderId,
             serviceId
         )
@@ -36,7 +36,7 @@ class TripleServiceTestResultController(//Triple Test Result
         @PathVariable resultHeaderId: UUID,
         @PathVariable serviceId: UUID,
         @RequestPart(required = false) resultHeaderAttachFile: List<MultipartFile>?,
-        @RequestPart(required = true) param: TripleTestResultRequest
+        @RequestPart(required = true) param: TripleResultHeaderRequest
     ) = BaseResponse(
         tripleServiceTestResultService.save(
             resultHeaderId,

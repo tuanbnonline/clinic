@@ -3,7 +3,6 @@ package vn.vietlife.paraclinicalservice.lab.microbiology
 import org.modelmapper.ModelMapper
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.context.event.EventListener
-import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.multipart.MultipartFile
@@ -12,42 +11,40 @@ import vn.vietlife.core.constant.outpatient.CultivationStatus
 import vn.vietlife.core.constant.outpatient.ServiceResultTestStatus
 import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 import vn.vietlife.paraclinicalservice.business.service.LabServiceResultHeaderService
-import vn.vietlife.paraclinicalservice.business.service.ParacliResultTemplateService
-import vn.vietlife.paraclinicalservice.lab.entity.microbiology.AntibiogramServiceTestResult
-import vn.vietlife.paraclinicalservice.lab.entity.microbiology.AntibiogramServiceTestResultDetail
-import vn.vietlife.paraclinicalservice.lab.entity.microbiology.CultivationServiceTestResult
-import vn.vietlife.paraclinicalservice.lab.entity.microbiology.CultivationServiceTestResultDetail
-import vn.vietlife.paraclinicalservice.lab.entity.microbiology.MicroObservationServiceTestResult
+import vn.vietlife.paraclinicalservice.lab.entity.AbstractServiceTestResult
+import vn.vietlife.paraclinicalservice.lab.entity.microbiology.*
 import vn.vietlife.paraclinicalservice.lab.event.MicrobiologyPrescribedServiceEvent
 import vn.vietlife.paraclinicalservice.lab.event.RegisterOrderExecutedEvent
 import vn.vietlife.paraclinicalservice.lab.event.RegisterServiceExecutedEvent
+import vn.vietlife.paraclinicalservice.lab.shared.AbstractServiceTestResultService
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenService
 import vn.vietlife.utils.RequestUtils
-import vn.vietlife.utils.exception.NotFoundException
 import vn.vietlife.utils.exception.OperationException
-import vn.vietlife.utils.feign.AdminClient
 import vn.vietlife.utils.feign.FileClient
 import java.time.LocalDateTime
 import java.util.*
 
 @Service
 class MicrobiologyServiceTestService(
-    val eventPublisher: ApplicationEventPublisher,
-    val specimenService: SpecimenService,
-    val labServiceResultHeaderService: LabServiceResultHeaderService,
     val microObservationServiceTestResultRepository: MicroObservationServiceTestResultRepository,
     val cultivationServiceTestResultRepository: CultivationServiceTestResultRepository,
+    val cultivationServiceTestResultDetailRepository: CultivationServiceTestResultDetailRepository,
     val antibiogramServiceTestResultRepository: AntibiogramServiceTestResultRepository,
     val antibiogramServiceTestResultDetailRepository: AntibiogramServiceTestResultDetailRepository,
-    val adminClient: AdminClient,
-    val modelMapper: ModelMapper,
-    val cultivationServiceTestResultDetailRepository: CultivationServiceTestResultDetailRepository,
-    val requestUtils: RequestUtils,
-    val fileClient: FileClient,
-    val paracliResultTemplateService: ParacliResultTemplateService,
+    eventPublisher: ApplicationEventPublisher,
+    specimenService: SpecimenService,
+    labServiceResultHeaderService: LabServiceResultHeaderService,
+    modelMapper: ModelMapper,
+    requestUtils: RequestUtils,
+    fileClient: FileClient,
+) : AbstractServiceTestResultService(
+    eventPublisher,
+    labServiceResultHeaderService,
+    specimenService,
+    modelMapper,
+    fileClient,
+    requestUtils
 ) {
-
-
     @EventListener
     fun onMicrobiologyPrescribedServiceEvent(event: MicrobiologyPrescribedServiceEvent) {
         val prescribedServices = event.prescribedServices
@@ -74,48 +71,23 @@ class MicrobiologyServiceTestService(
         }
     }
 
-    fun findDetailByResultHeaderId(
+    fun findDetailByResultHeaderIdAndServiceId(
         resultHeaderId: UUID, serviceId: UUID
-    ): MicrobiologyServiceTestResultResponse {
+    ): MicrobiologyResultHeaderResponse {
 
-
-        val serviceResultHeader = labServiceResultHeaderService.findById(resultHeaderId)
-        //ANTIBIOGRAM,CULTIVATION,MICRO_OBSERVATION
-        val dto = modelMapper.map(serviceResultHeader, MicrobiologyServiceTestResultResponse::class.java)
-
-        dto.attachments =
-            fileClient.getByObjectIdAndObjectType(serviceResultHeader.id!!, ObjectType.SERVICE_RESULT_HEADER).run {
-                data?.map {
-                    MicrobiologyAttachmentResponse().apply {
-                        fileName = it.fileName
-                        fileUrl = it.publicUrl
-                    }
-                } ?: emptyList()
-            }
-
-        dto.imageAttachments =
-            fileClient.getByObjectIdAndObjectType(serviceResultHeader.id!!, ObjectType.MICROBIOLOGY).run {
-                data?.map {
-                    MicrobiologyAttachmentResponse().apply {
-                        fileName = it.fileName
-                        fileUrl = it.publicUrl
-                    }
-                } ?: emptyList()
-            }
-
-        val specimen = specimenService.findByRegisterOrderId(serviceResultHeader.registerOrderId!!)
-        dto.sid = specimen.sid
-        dto.collectedAt = specimen.collectedAt
+        val resultHeaderDTO = getResultHeader(resultHeaderId)
+        val dto = modelMapper.map(resultHeaderDTO, MicrobiologyResultHeaderResponse::class.java)
 
         microObservationServiceTestResultRepository.findByResultHeaderIdAndServiceId(
-            serviceResultHeader.id!!, serviceId
+            resultHeaderId, serviceId
         ).ifPresent {
             dto.microObservation = modelMapper.map(it, MicroObservation::class.java)
+            dto.imageAttachments = getAllAttachmentByObjectIdAndObjectType(it.id!!, ObjectType.MICRO_OBSERVATION)
         }
 
-
+        //ANTIBIOGRAM,CULTIVATION,MICRO_OBSERVATION
         cultivationServiceTestResultRepository.findByResultHeaderIdAndServiceId(
-            serviceResultHeader.id!!, serviceId
+            resultHeaderId, serviceId
         ).ifPresent { cultivation ->
             dto.cultivation = modelMapper.map(cultivation, Cultivation::class.java)
             if (dto.cultivation?.cultivationStatus == CultivationStatus.NO_GROWTH)
@@ -128,7 +100,7 @@ class MicrobiologyServiceTestService(
         }
 
         antibiogramServiceTestResultRepository.findByResultHeaderIdAndServiceId(
-            serviceResultHeader.id!!, serviceId
+            resultHeaderId, serviceId
         ).ifPresent { antibiogram ->
             dto.antibiogram = modelMapper.map(antibiogram, Antibiogram::class.java)
             dto.antibiogram?.details =
@@ -147,72 +119,24 @@ class MicrobiologyServiceTestService(
     fun save(
         resultHeaderId: UUID,
         serviceId: UUID,
-        param: MicrobiologyServiceTestRequest,
+        param: MicrobiologyServiceHeaderRequest,
         resultHeaderAttachFile: List<MultipartFile>?,
         microObservationImageAttachFile: List<MultipartFile>? //ảnh soi tuoi
     ) {
 
-        val serviceResultHeader = labServiceResultHeaderService.findById(resultHeaderId)
-        if (resultHeaderAttachFile != null && resultHeaderAttachFile.isNotEmpty()) {
-            fileClient.uploadLocalMultipleFiles(
-                resultHeaderAttachFile,
-                resultHeaderId,
-                ObjectType.SERVICE_RESULT_HEADER
-            ).run {
-                if (status != HttpStatus.OK.value()) throw OperationException(
-                    "uploadFileResultHeader.Failed",
-                    message ?: ""
-                )
-            }
-        }
-
-        val resultTemplateId = param.microObservation?.resultTemplateId
-        if (resultTemplateId != null) {
-            //Validate
-            paracliResultTemplateService.findById(resultTemplateId)
-
-            val attachments =
-                fileClient.getByObjectIdAndObjectType(resultTemplateId, ObjectType.PARACLI_RESULT_TEMPLATE).run {
-                    if (status == HttpStatus.OK.value())
-                        return@run data ?: emptyList()
-                    throw OperationException(
-                        "uploadFileResultHeader.Failed",
-                        message ?: ""
-                    )
-                }
-            if (attachments.isNotEmpty()) {
-                fileClient.copyLocalMultipleFiles(
-                    resultTemplateId,
-                    ObjectType.PARACLI_RESULT_TEMPLATE,
-                    resultHeaderId,
-                    ObjectType.SERVICE_RESULT_HEADER
-                ).run {
-                    if (status != HttpStatus.OK.value())
-                        throw OperationException(
-                            "uploadFileResultHeader.Failed",
-                            message ?: ""
-                        )
-                }
-            }
-        }
-
-        if (microObservationImageAttachFile != null && microObservationImageAttachFile.isNotEmpty()) {
-            fileClient.uploadLocalMultipleFiles(
-                microObservationImageAttachFile,
-                serviceResultHeader.id!!,
-                ObjectType.MICROBIOLOGY
-            )
-        }
-
-
-        modelMapper.map(param, serviceResultHeader)
+        val serviceResultHeader = saveResultHeader(resultHeaderId, param, resultHeaderAttachFile)
         serviceResultHeader.status = ClsServiceResultHeaderStatus.PENDING_CONFIRMATION
+
+        val resultTemplateAttachmentIds = param.microObservation?.resultTemplateAttachmentIds
+        if (resultTemplateAttachmentIds != null && resultTemplateAttachmentIds.isNotEmpty())
+            copyMultiAttachment(resultTemplateAttachmentIds, resultHeaderId, ObjectType.SERVICE_RESULT_HEADER)
+
         microObservationServiceTestResultRepository.findByResultHeaderIdAndServiceId(
             serviceResultHeader.id!!, serviceId
         ).ifPresent {
             modelMapper.map(param.microObservation, it)
+            uploadMultiFile(it.id!!, ObjectType.MICRO_OBSERVATION, microObservationImageAttachFile)
         }
-
 
         cultivationServiceTestResultRepository.findByResultHeaderIdAndServiceId(
             serviceResultHeader.id!!, serviceId
@@ -232,7 +156,6 @@ class MicrobiologyServiceTestService(
             }
         }
 
-
         antibiogramServiceTestResultRepository.findByResultHeaderIdAndServiceId(
             serviceResultHeader.id!!, serviceId
         ).ifPresent { antibiogram ->
@@ -250,77 +173,38 @@ class MicrobiologyServiceTestService(
             }
         }
 
-
     }
 
-
-    @Transactional
-    fun confirmResult(resultHeaderId: UUID, serviceId: UUID) {
-        val serviceResultHeader = labServiceResultHeaderService.findById(resultHeaderId)
-
-
+    override fun confirmServiceTestResult(resultHeaderId: UUID, serviceId: UUID) {
         val microObservation = microObservationServiceTestResultRepository.findByResultHeaderIdAndServiceId(
-            serviceResultHeader.id!!, serviceId
+            resultHeaderId, serviceId
         ).orElseThrow {
-            NotFoundException(
-                "microObservation.notFound", "microObservation not found"
-            )
+            SERVICE_TEST_RESULT_NOT_FOUND
         }
         microObservation.status = ServiceResultTestStatus.CONFIRM
 
         val cultivation = cultivationServiceTestResultRepository.findByResultHeaderIdAndServiceId(
-            serviceResultHeader.id!!, serviceId
+            resultHeaderId, serviceId
         ).orElseThrow {
-            NotFoundException(
-                "cultivation.notFound", "cultivation not found"
-            )
+            SERVICE_TEST_RESULT_NOT_FOUND
         }
         cultivation.status = ServiceResultTestStatus.CONFIRM
 
         val antibiogram = antibiogramServiceTestResultRepository.findByResultHeaderIdAndServiceId(
-            serviceResultHeader.id!!, serviceId
+            resultHeaderId, serviceId
         ).orElseThrow {
-            NotFoundException(
-                "microObservation.notFound", "microObservation not found"
-            )
+            SERVICE_TEST_RESULT_NOT_FOUND
         }
         antibiogram.status = ServiceResultTestStatus.CONFIRM
-        serviceResultHeader.status = ClsServiceResultHeaderStatus.PENDING_RESULT
     }
 
-    @Transactional
-    fun deliveryResult(resultHeaderId: UUID) {
-        val serviceResultHeader = labServiceResultHeaderService.findById(resultHeaderId)
-
-        microObservationServiceTestResultRepository.findAllByResultHeaderId(serviceResultHeader.id!!)
-            .all { it.status == ServiceResultTestStatus.CONFIRM }.let { allConfirmed ->
-                if (!allConfirmed) {
-                    throw OperationException("service.allConfirmed", "All service of register not confirmed")
-                }
-            }
-
-        cultivationServiceTestResultRepository.findAllByResultHeaderId(serviceResultHeader.id!!)
-            .all { it.status == ServiceResultTestStatus.CONFIRM }.let { allConfirmed ->
-                if (!allConfirmed) {
-                    throw OperationException("service.allConfirmed", "All service of register not confirmed")
-                }
-            }
-
-        antibiogramServiceTestResultRepository.findAllByResultHeaderId(serviceResultHeader.id!!)
-            .all { it.status == ServiceResultTestStatus.CONFIRM }.let { allConfirmed ->
-                if (!allConfirmed) {
-                    throw OperationException("service.allConfirmed", "All service of register not confirmed")
-                }
-            }
-        serviceResultHeader.status = ClsServiceResultHeaderStatus.COMPLETE
-        if (serviceResultHeader.deptService == null)
-            serviceResultHeader.deptService = requestUtils.getDepartmentId()
-        serviceResultHeader.signedBy = requestUtils.getEmployeeId()
-        serviceResultHeader.signedAt = LocalDateTime.now()
-
-        if (serviceResultHeader.registerServiceId == null)
-            eventPublisher.publishEvent(RegisterOrderExecutedEvent(serviceResultHeader.registerOrderId!!))
-        else
-            eventPublisher.publishEvent(RegisterServiceExecutedEvent(serviceResultHeader.registerServiceId!!))
+    override fun isAllConfirmed(resultHeaderId: UUID): Boolean {
+        return listOf(
+            microObservationServiceTestResultRepository.findAllByResultHeaderId(resultHeaderId),
+            cultivationServiceTestResultRepository.findAllByResultHeaderId(resultHeaderId),
+            antibiogramServiceTestResultRepository.findAllByResultHeaderId(resultHeaderId)
+        ).all { results ->
+            results.all { it.status == ServiceResultTestStatus.CONFIRM }
+        }
     }
 }

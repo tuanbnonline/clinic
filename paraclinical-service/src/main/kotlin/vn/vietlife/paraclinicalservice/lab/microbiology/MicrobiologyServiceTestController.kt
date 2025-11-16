@@ -24,7 +24,7 @@ class MicrobiologyServiceTestController(//XN Vi Sinh
         @PathVariable resultHeaderId: UUID,
         @PathVariable serviceId: UUID,
     ) = BaseResponse(
-        microbiologyServiceTestService.findDetailByResultHeaderId(
+        microbiologyServiceTestService.findDetailByResultHeaderIdAndServiceId(
             resultHeaderId,
             serviceId
         )
@@ -38,7 +38,7 @@ class MicrobiologyServiceTestController(//XN Vi Sinh
         @PathVariable serviceId: UUID,
         @RequestPart(required = false) resultHeaderAttachFile: List<MultipartFile>?,
         @RequestPart(required = false) imageAttachFile: List<MultipartFile>?,
-        @RequestPart(required = true) param: MicrobiologyServiceTestRequest
+        @RequestPart(required = true) param: MicrobiologyServiceHeaderRequest
     ): BaseResponse<Any> {
         microbiologyServiceTestService.save(
             resultHeaderId,
@@ -48,7 +48,7 @@ class MicrobiologyServiceTestController(//XN Vi Sinh
         )
         return BaseResponse(
             microbiologyServiceTestService
-                .findDetailByResultHeaderId(
+                .findDetailByResultHeaderIdAndServiceId(
                     resultHeaderId, serviceId
                 )
         )

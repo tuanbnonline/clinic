@@ -3,41 +3,39 @@ package vn.vietlife.paraclinicalservice.lab.prenatal_screening
 import org.modelmapper.ModelMapper
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.context.event.EventListener
-import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.multipart.MultipartFile
-import vn.vietlife.core.constant.ServiceGroupCode
-import vn.vietlife.core.constant.file.ObjectType
 import vn.vietlife.core.constant.outpatient.ServiceResultTestStatus
 import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 import vn.vietlife.paraclinicalservice.business.service.LabServiceResultHeaderService
+import vn.vietlife.paraclinicalservice.lab.entity.AbstractServiceTestResult
 import vn.vietlife.paraclinicalservice.lab.entity.prenatal_screening.RiskTestResult
 import vn.vietlife.paraclinicalservice.lab.entity.prenatal_screening.TripleServiceTestResult
-import vn.vietlife.paraclinicalservice.lab.event.RegisterOrderExecutedEvent
-import vn.vietlife.paraclinicalservice.lab.event.RegisterServiceExecutedEvent
 import vn.vietlife.paraclinicalservice.lab.event.TriplePrescribedServiceEvent
+import vn.vietlife.paraclinicalservice.lab.shared.AbstractServiceTestResultService
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenService
 import vn.vietlife.utils.RequestUtils
-import vn.vietlife.utils.exception.NotFoundException
-import vn.vietlife.utils.exception.OperationException
-import vn.vietlife.utils.exception.ValidationException
-import vn.vietlife.utils.feign.AdminClient
 import vn.vietlife.utils.feign.FileClient
-import java.time.LocalDateTime
 import java.util.*
 
 @Service
 class TripleServiceTestResultService(
-    val eventPublisher: ApplicationEventPublisher,
-    val serviceResultHeaderService: LabServiceResultHeaderService,
-    val lisSpecimenService: SpecimenService,
-    val tripleServiceTestResultRepository: TripleServiceTestResultRepository,
+    val serviceTestResultRepository: TripleServiceTestResultRepository,
     val riskTestResultRepository: RiskTestResultRepository,
-    val modelMapper: ModelMapper,
-    private val requestUtils: RequestUtils,
-    private val adminClient: AdminClient,
-    private val fileClient: FileClient
+    eventPublisher: ApplicationEventPublisher,
+    labServiceResultHeaderService: LabServiceResultHeaderService,
+    specimenService: SpecimenService,
+    modelMapper: ModelMapper,
+    requestUtils: RequestUtils,
+    fileClient: FileClient
+) : AbstractServiceTestResultService(
+    eventPublisher,
+    labServiceResultHeaderService,
+    specimenService,
+    modelMapper,
+    fileClient,
+    requestUtils
 ) {
     @EventListener
     fun onTripleServicePrescribedEvent(event: TriplePrescribedServiceEvent) {
@@ -49,77 +47,27 @@ class TripleServiceTestResultService(
                 status = ServiceResultTestStatus.DRAFT
             }
         }.let {
-            tripleServiceTestResultRepository.saveAll(it)
+            serviceTestResultRepository.saveAll(it)
         }
     }
 
-    fun validationByRegisterOrderNumber(resultHeaderId: UUID) {
-        val serviceResultHeader = serviceResultHeaderService.findById(
-            resultHeaderId
-        )
-        val serviceGroupCode = adminClient.getServiceGroupById(serviceResultHeader.serviceGroupId!!).run {
-            if (status == HttpStatus.OK.value()) data!!.code else throw ValidationException(
-                "ServiceGroup.resultHeaderId.invalid",
-                "ServiceGroup.resultHeaderId.invalid"
-            )
-        }
-
-        if (serviceGroupCode != ServiceGroupCode.XNTT.code)
-            throw ValidationException(
-                "resultHeaderId.invalid",
-                "resultHeaderId not is ${ServiceGroupCode.XNTT.code}"
-            )
-    }
-
-    fun validationByServiceId(serviceId: UUID) {
-        val serviceGroupCode = adminClient.getServiceByIdDetail(serviceId).run {
-            if (status == HttpStatus.OK.value()) data!!.serviceGroupCode else throw ValidationException(
-                "Service.invalid",
-                "Service.invalid"
-            )
-        }
-        if (serviceGroupCode != ServiceGroupCode.XNTT.code)
-            throw ValidationException(
-                "Service is ${ServiceGroupCode.XNTT.code}",
-                "Service is ${ServiceGroupCode.XNTT.code}"
-            )
-    }
-
-    fun findDetailByRegisterOrderNumber(resultHeaderId: UUID, serviceId: UUID): TripleTestResultResponse {
-        validationByRegisterOrderNumber(resultHeaderId)
-        validationByServiceId(serviceId)
-        val serviceResultHeader = serviceResultHeaderService.findById(
-            resultHeaderId
-        )
-
-        val dto = modelMapper.map(serviceResultHeader, TripleTestResultResponse::class.java)
-        dto.attachments =
-            fileClient.getByObjectIdAndObjectType(serviceResultHeader.id!!, ObjectType.SERVICE_RESULT_HEADER).run {
-                data?.map {
-                    TripleAttachmentResponse().apply {
-                        fileName = it.fileName
-                        fileUrl = it.publicUrl
-                    }
-                } ?: emptyList()
+    fun findByResultHeaderIdAndServiceId(resultHeaderId: UUID, serviceId: UUID): AbstractServiceTestResult {
+        return serviceTestResultRepository.findByResultHeaderIdAndServiceId(resultHeaderId, serviceId)
+            .orElseThrow {
+                SERVICE_TEST_RESULT_NOT_FOUND
             }
+    }
 
-        val specimen = lisSpecimenService.findByRegisterOrderId(serviceResultHeader.registerOrderId!!)
-        dto.sid = specimen.sid
-        dto.collectedAt = specimen.collectedAt
-        val serviceTestResult =
-            tripleServiceTestResultRepository.findByResultHeaderIdAndServiceId(serviceResultHeader.id!!, serviceId)
-                .orElseThrow {
-                    NotFoundException(
-                        "service.notFound",
-                        "service result header not found"
-                    )
-                }
+    fun findDetailByResultHeaderIdAndServiceId(resultHeaderId: UUID, serviceId: UUID): TripleTestResultHeaderResponse {
+        val resultHeaderDTO = getResultHeader(resultHeaderId)
+        val dto = modelMapper.map(resultHeaderDTO, TripleTestResultHeaderResponse::class.java)
+
+        val serviceTestResult = findByResultHeaderIdAndServiceId(resultHeaderId, serviceId)
         modelMapper.map(serviceTestResult, dto)
         dto.risks = riskTestResultRepository.findAllByTripleDoubleTestId(serviceTestResult.id!!).map {
             modelMapper.map(it, RiskTestResultItem::class.java)
         }
 
-        dto.status = serviceResultHeader.status
         return dto
     }
 
@@ -127,32 +75,13 @@ class TripleServiceTestResultService(
     fun save(
         resultHeaderId: UUID,
         serviceId: UUID,
-        param: TripleTestResultRequest,
+        param: TripleResultHeaderRequest,
         resultHeaderAttachFile: List<MultipartFile>?
     ) {
-        validationByRegisterOrderNumber(resultHeaderId)
-        validationByServiceId(serviceId)
-        val serviceResultHeader = serviceResultHeaderService.findById(
-            resultHeaderId
-        )
+        val serviceResultHeader = saveResultHeader(resultHeaderId, param, resultHeaderAttachFile)
+        serviceResultHeader.status = ClsServiceResultHeaderStatus.PENDING_CONFIRMATION
 
-        if (resultHeaderAttachFile != null && resultHeaderAttachFile.isNotEmpty()) {
-            fileClient.uploadLocalMultipleFiles(
-                resultHeaderAttachFile,
-                serviceResultHeader.id!!,
-                ObjectType.SERVICE_RESULT_HEADER
-            )
-        }
-        modelMapper.map(param, serviceResultHeader)
-        serviceResultHeader.status= ClsServiceResultHeaderStatus.PENDING_CONFIRMATION
-        val serviceTestResult =
-            tripleServiceTestResultRepository.findByResultHeaderIdAndServiceId(serviceResultHeader.id!!, serviceId)
-                .orElseThrow {
-                    NotFoundException(
-                        "service.notFound",
-                        "service result header not found"
-                    )
-                }
+        val serviceTestResult = findByResultHeaderIdAndServiceId(resultHeaderId, serviceId)
         modelMapper.map(param, serviceTestResult)
         riskTestResultRepository.softDeleteAllByTripleDoubleTestId(serviceTestResult.id!!)
         param.risks?.forEach {
@@ -165,45 +94,15 @@ class TripleServiceTestResultService(
             }
     }
 
-    @Transactional
-    fun confirmResult(resultHeaderId: UUID, serviceId: UUID) {
-        validationByRegisterOrderNumber(resultHeaderId)
-        validationByServiceId(serviceId)
-        val serviceResultHeader = serviceResultHeaderService.findById(
-            resultHeaderId
-        )
 
-        val serviceTestResult = tripleServiceTestResultRepository.findByResultHeaderIdAndServiceId(
-            serviceResultHeader.id!!,
-            serviceId
-        ).orElseThrow {
-            NotFoundException("serviceTestResult.notFound", "service result not found")
-        }
+    override fun confirmServiceTestResult(resultHeaderId: UUID, serviceId: UUID) {
+        val serviceTestResult = findByResultHeaderIdAndServiceId(resultHeaderId, serviceId)
         serviceTestResult.status = ServiceResultTestStatus.CONFIRM
-        serviceResultHeader.status = ClsServiceResultHeaderStatus.PENDING_RESULT
     }
 
-    @Transactional
-    fun deliveryResult(resultHeaderId: UUID) {
-        validationByRegisterOrderNumber(resultHeaderId)
-        val serviceResultHeader = serviceResultHeaderService.findById(
-            resultHeaderId
-        )
-        val allConfirmed = tripleServiceTestResultRepository.findAllByResultHeaderId(serviceResultHeader.id!!)
+    override fun isAllConfirmed(resultHeaderId: UUID): Boolean {
+        return serviceTestResultRepository.findAllByResultHeaderId(resultHeaderId)
             .all { it.status == ServiceResultTestStatus.CONFIRM }
-        if (!allConfirmed) {
-            throw OperationException("service.allConfirmed", "All service of register not confirmed")
-        }
-        serviceResultHeader.status = ClsServiceResultHeaderStatus.COMPLETE
-        if (serviceResultHeader.deptService == null)
-            serviceResultHeader.deptService = requestUtils.getDepartmentId()
-        serviceResultHeader.signedBy = requestUtils.getEmployeeId()
-        serviceResultHeader.signedAt = LocalDateTime.now()
-
-        if (serviceResultHeader.registerServiceId == null)
-            eventPublisher.publishEvent(RegisterOrderExecutedEvent(serviceResultHeader.registerOrderId!!))
-        else
-            eventPublisher.publishEvent(RegisterServiceExecutedEvent(serviceResultHeader.registerServiceId!!))
     }
 
 
