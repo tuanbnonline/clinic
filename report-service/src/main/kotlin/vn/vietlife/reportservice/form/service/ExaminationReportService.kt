@@ -312,4 +312,19 @@ class ExaminationReportService(
         return JasperExportManager.exportReportToPdf(jasperPrint)
     }
 
+    //Giấy giới thiệu vào viện
+    fun referralHospitalization(examNumber: String): ByteArray {
+        val jasperTemplate = this::class.java.getResourceAsStream("/jasper-templates/referral_hospitalization.jrxml")
+        val jasperReport = JasperCompileManager.compileReport(jasperTemplate)
+
+        val siteParams = categoryReportService.site()
+
+        val prescriptionParams = examinationReportRepository
+            .findReferralHospitalization(examNumber)
+            .toMapParams()
+            .toMutableMap()
+
+        val jasperPrint = JasperFillManager.fillReport(jasperReport, (siteParams + prescriptionParams), JREmptyDataSource())
+        return JasperExportManager.exportReportToPdf(jasperPrint)
+    }
 }

@@ -19,7 +19,9 @@ data class ExamTemplateResponse(
 data class ExamTemplateGeneralResponse(
     var reasonId: UUID? = null,
     var reasonOther: String? = null,
-    var pathologicalProcess: String? = null,
+//    var pathologicalProcess: String? = null,
+    var pastMedicalHistory: String? = null,
+    var presentIllnessHistory: String? = null,
     var compPhysicalExam: String? = null,
     var systemicExamination: String? = null,
     var preliminaryDiagnosis: String? = null,

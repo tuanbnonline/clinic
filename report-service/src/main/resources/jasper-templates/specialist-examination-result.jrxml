@@ -38,8 +38,9 @@
     <parameter name="RELATIVE_PHONE_NUMBER" class="java.lang.String"/>
     <parameter name="EXAM_REASONS" class="java.util.List"/>
     <parameter name="EXAM_OTHER_REASON" class="java.lang.String"/>
-    <parameter name="PATHOLOGICAL_PROCESS" class="java.lang.String"/>
+<!--    <parameter name="PATHOLOGICAL_PROCESS" class="java.lang.String"/>-->
     <parameter name="PAST_MEDICAL_HISTORY" class="java.lang.String"/>
+    <parameter name="PRESENT_ILLNESS_HISTORY" class="java.lang.String"/>
     <parameter name="PARACLINICAL_RESULT" class="java.lang.String"/>
     <parameter name="COMP_PHYSICAL_EXAM" class="java.lang.String"/>
     <parameter name="SYSTEMIC_EXAMINATION" class="java.lang.String"/>
@@ -193,25 +194,25 @@
             </element>
             <element kind="staticText" uuid="47de68d5-3a79-4c30-99d7-8ef3e3d3e480" positionType="Float" x="0" y="85"
                      width="555" height="15" fontName="DejaVu Sans" bold="true" vTextAlign="Middle">
-                <text><![CDATA[1. Quá trình bệnh lý]]></text>
+                <text><![CDATA[1. Tiền sử bản thân]]></text>
             </element>
             <element kind="textField" uuid="6687274a-c125-4d06-9f3e-040d32b8918c" positionType="Float" x="0" y="105"
-                     width="555" height="15" fontName="DejaVu Sans" textAdjust="StretchHeight" blankWhenNull="true"
-                     hTextAlign="Left" vTextAlign="Middle" style="base">
-                <paragraph firstLineIndent="6"/>
-                <expression><![CDATA[$P{PATHOLOGICAL_PROCESS}]]></expression>
-                <property name="com.jaspersoft.studio.unit.firstLineIndent" value="px"/>
-            </element>
-            <element kind="textField" uuid="9d02a248-9f5c-4bd8-a8f6-1ec79f717d8c" positionType="Float" x="0" y="145"
                      width="555" height="15" fontName="DejaVu Sans" textAdjust="StretchHeight" blankWhenNull="true"
                      hTextAlign="Left" vTextAlign="Middle" style="base">
                 <paragraph firstLineIndent="6"/>
                 <expression><![CDATA[$P{PAST_MEDICAL_HISTORY}]]></expression>
                 <property name="com.jaspersoft.studio.unit.firstLineIndent" value="px"/>
             </element>
+            <element kind="textField" uuid="9d02a248-9f5c-4bd8-a8f6-1ec79f717d8c" positionType="Float" x="0" y="145"
+                     width="555" height="15" fontName="DejaVu Sans" textAdjust="StretchHeight" blankWhenNull="true"
+                     hTextAlign="Left" vTextAlign="Middle" style="base">
+                <paragraph firstLineIndent="6"/>
+                <expression><![CDATA[$P{PRESENT_ILLNESS_HISTORY}]]></expression>
+                <property name="com.jaspersoft.studio.unit.firstLineIndent" value="px"/>
+            </element>
             <element kind="staticText" uuid="1523b418-5e67-46ab-8ca4-cb38ba23a406" positionType="Float" x="0" y="125"
                      width="555" height="15" fontName="DejaVu Sans" bold="true" vTextAlign="Middle">
-                <text><![CDATA[2. Tiền sử bản thân]]></text>
+                <text><![CDATA[2. Bệnh sử bản thân]]></text>
             </element>
             <element kind="staticText" uuid="509d6618-3180-4d9a-98c4-5d5a5687f4f8" positionType="Float" x="0" y="175"
                      width="555" height="15" fontName="DejaVu Sans" bold="true" vTextAlign="Middle">
