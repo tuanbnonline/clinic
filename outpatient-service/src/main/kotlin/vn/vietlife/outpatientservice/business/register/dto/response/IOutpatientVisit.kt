@@ -16,7 +16,7 @@ interface IOutpatientVisit {
     val phoneNumber: String?
     val address: String?
     val dateOfBirth: LocalDate?
-    val yearOfBirth: Int?
+    val age: Int?
     val citizenId: String?
     val priority: Boolean?
     val priorityId: UUID?

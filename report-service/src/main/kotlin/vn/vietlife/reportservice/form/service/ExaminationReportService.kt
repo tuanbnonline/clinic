@@ -319,12 +319,16 @@ class ExaminationReportService(
 
         val siteParams = categoryReportService.site()
 
-        val prescriptionParams = examinationReportRepository
+        val referralHospitalizationParams = examinationReportRepository
             .findReferralHospitalization(examNumber)
             .toMapParams()
             .toMutableMap()
 
-        val jasperPrint = JasperFillManager.fillReport(jasperReport, (siteParams + prescriptionParams), JREmptyDataSource())
+        val jasperPrint = JasperFillManager.fillReport(
+            jasperReport,
+            (siteParams + referralHospitalizationParams),
+            JREmptyDataSource()
+        )
         return JasperExportManager.exportReportToPdf(jasperPrint)
     }
 }
