@@ -1,18 +1,15 @@
 package vn.vietlife.outpatientservice.business.register.entity
 
-import jakarta.persistence.Entity
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
+import jakarta.persistence.*
+import vn.vietlife.utils.audit.BaseEntity
 import java.util.*
 
 @Entity
 @Table(name = "register_outside_document")
-data class RegisterOutsideDocumentEntity(
+class RegisterOutsideDocumentEntity(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
-    val id: UUID?,
-    val outsideDocument: UUID?,
-    val registerId: UUID,
-)
+    var id: UUID? = null,
+    var outsideDocument: UUID? = null,
+    var registerId: UUID? = null,
+) : BaseEntity()
