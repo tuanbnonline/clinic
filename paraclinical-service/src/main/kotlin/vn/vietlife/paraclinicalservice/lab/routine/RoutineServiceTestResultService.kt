@@ -240,6 +240,7 @@ class RoutineServiceTestResultService(
                         serviceName = null
                     }
                 }
+                testResult.serviceParameters=testResult.serviceParameters?.sortedWith(compareBy(nullsLast()) { it.orderNum })
                 testResult
             }
         }

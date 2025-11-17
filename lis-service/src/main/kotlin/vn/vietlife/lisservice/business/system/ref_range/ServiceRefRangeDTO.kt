@@ -33,6 +33,8 @@ open class LisServiceParameterRequest {
     var description: String? = null
 
     var isActive: Boolean = false
+
+    var orderNum: Int? = null
 }
 
 class LisServiceParameterResponse : LisServiceParameterRequest()

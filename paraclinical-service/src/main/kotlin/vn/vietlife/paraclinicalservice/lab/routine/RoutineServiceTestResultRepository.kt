@@ -29,6 +29,7 @@ class RoutineServiceTestResultJDBCTemplate(val namedParameterJdbcTemplate: Named
 		 hcstr.parameter_id AS parameterId,
 		 ssp.parameter_code AS parameterCode,
 		 ssp.parameter_name AS parameterName,
+         ssp.order_num AS orderNum,
          hcstr.result_value AS resultValue,
 		 hcstr.unit AS unit,
 		 hcstr.type_data AS typeData,

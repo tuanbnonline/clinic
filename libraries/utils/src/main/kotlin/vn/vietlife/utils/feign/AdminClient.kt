@@ -126,7 +126,14 @@ interface AdminClient {
 
     @GetMapping("/api/v1/service-parameters/search")
     fun getAllServiceParameterByServiceIdIn(
-        @RequestParam serviceIds: List<UUID>, pageable: Pageable? = null,
+        @RequestParam serviceIds: List<UUID>,
+        pageable: Pageable? = Pageable.unpaged(),
+    ): FeignResponsePage<ServiceParameterFeignResponse>
+
+    @GetMapping("/api/v1/service-parameters")
+    fun findAllByServiceIdOrderByOrderNumLastNull(
+        @RequestParam serviceId: UUID,
+        pageable: Pageable? = Pageable.unpaged(),
     ): FeignResponsePage<ServiceParameterFeignResponse>
 
     @GetMapping("/api/v1/service-parameters/{id}")
@@ -135,7 +142,7 @@ interface AdminClient {
     ): FeignResponse<ServiceParameterFeignResponse>
 
     @PostMapping("/api/v1/service-parameters")
-    fun createOrUpdateServiceParameter(@RequestBody request: List<Map<String, Any?>>): FeignResponse<List<ServiceParameterFeignResponse>>
+    fun createOrUpdateServiceParameter(@RequestBody request: Map<String, Any?>): FeignResponse<ServiceParameterFeignResponse>
 
     @DeleteMapping("/api/v1/service-parameters")
     fun softDeleteAllByIds(@RequestParam ids: List<UUID>): FeignResponse<Unit>
