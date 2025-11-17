@@ -80,4 +80,17 @@ class ServiceInsuranceService(
             }
         }
     }
+
+    fun updateStatus(insuranceId: UUID?): ServiceInsurance? {
+        insuranceId?.let { id ->
+            val serviceInsurance = serviceInsuranceRepository.findById(id).orElse(null)
+            if (serviceInsurance != null) {
+                serviceInsurance.status = true
+                serviceInsuranceRepository.save(serviceInsurance)
+            }
+            return serviceInsurance
+        }
+        return null
+    }
+
 }

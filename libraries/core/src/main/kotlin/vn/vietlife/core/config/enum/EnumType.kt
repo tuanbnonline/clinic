@@ -138,6 +138,8 @@ class RegisterOrderStatusEnumType : PostgreSQLEnumType<RegisterOrderStatus>(Regi
 
 class TreatmentPlanEnumType : PostgreSQLEnumType<TreatmentPlan>(TreatmentPlan::class)
 
+class RegisterOrderPaymentStatusEnumType : PostgreSQLEnumType<RegisterOrderPaymentStatus>(RegisterOrderPaymentStatus::class)
+
 //Pharma
 class StockForecastStatusEnumType : PostgreSQLEnumType<StockForecastStatus>(StockForecastStatus::class)
 
