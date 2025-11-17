@@ -252,14 +252,18 @@ interface LabTestResultRepository : JpaRepository<ServiceResultHeader, UUID> {
             (coalesce(:#{#searchModel.registerCode},null) is null or lower(hrs.reg_num) like concat('%',lower(:#{#searchModel.registerCode}),'%') )
             AND (coalesce(:#{#searchModel.registerOrderNumber},null) is null or lower(hcsrh.register_order_number) like concat('%',lower(:#{#searchModel.registerOrderNumber}),'%') )
             AND (:#{#searchModel.serviceGroupCode.isEmpty()} OR ssg.code IN :#{#searchModel.serviceGroupCode} )
-            AND (coalesce(:#{#searchModel.resultHeaderStatus},null) is null or hcsrh.status =CAST(:#{#searchModel.resultHeaderStatus} AS hms.cls_service_result_header_status)  )
-            AND hro.is_out_service = :#{#searchModel.isOutService}
+            
+            AND (:#{#searchModel.resultHeaderStatuses.length == 0 } = TRUE 
+                        OR hcsrh.status = ANY(CAST(:#{#searchModel.resultHeaderStatuses} AS hms.cls_service_result_header_status[]))
+                    )
+            
+            AND hro.is_out_service = :isOutService
             AND hcsrh.is_deleted = FALSE AND hcsrh.is_active = TRUE
     """, nativeQuery = true
     )
     fun searchOtherServiceResult(
-        resultHeaderStatus: String,
         searchModel: OtherTestResultSearch,
+        isOutService: Boolean,
         pageable: Pageable
     ): Page<OtherResultSearchResponse>
 

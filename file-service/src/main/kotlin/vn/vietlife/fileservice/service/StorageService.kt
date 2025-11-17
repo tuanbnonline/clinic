@@ -257,5 +257,37 @@ class StorageService(
         return attachmentRepository.saveAll(newAttachments)
     }
 
+    fun copyLocalMultipleAttachments(
+        srcAttachmentIds: Set<UUID>,
+        dstObjectId: UUID,
+        dstObjectType: ObjectType
+    ): List<Attachment> {
+
+        val attachments = attachmentRepository.findByIdInAndIsDeleted(srcAttachmentIds)
+        val newAttachments = mutableListOf<Attachment>()
+        val rootPath = createPathByObjectTypeAndObjectId(dstObjectType, dstObjectId)
+        attachments.forEach {
+            val filePath = rootPath + File.separator + it.fileName
+            val isSuccess = fileService.copyFile(Utils.decrypt(it.storagePath!!), filePath)
+            if (!isSuccess)
+                throw OperationException("multiCopyAttachment.Failed", "Multi copy file failed")
+            val newAttachment = Attachment()
+            modelMapper.map(it, newAttachment)
+            newAttachment.apply {
+                id = null
+                createdAt = null
+                lastUpdatedAt = null
+                createdBy = null
+                lastUpdatedBy = null
+                objectId = dstObjectId
+                objectType = dstObjectType
+                storagePath = Utils.encrypt(filePath)
+            }
+            newAttachments.add(newAttachment)
+        }
+
+        return attachmentRepository.saveAll(newAttachments)
+    }
+
 
 }

@@ -1,5 +1,6 @@
 package vn.vietlife.paraclinicalservice.business.dto.request
 
+import vn.vietlife.utils.payload.AttachmentResponse
 import java.time.LocalDateTime
 import java.util.*
 
@@ -11,6 +12,7 @@ data class CreateOrUpdateParacliResultTemplateRequest(
     var description: String? = null,
     var conclusion: String? = null,
     var note: String? = null,
+    var attachmentIds: Set<UUID>? = null,
 )
 
 
@@ -25,12 +27,7 @@ class ParacliResultTemplateDetailProjection {
     var conclusion: String? = null
     var note: String? = null
     var isActive: Boolean? = null
-    var attachments: List<ParacliResultTemplateAttachment>? = null
-}
-
-class ParacliResultTemplateAttachment {
-    var fileName: String? = null
-    var fileUrl: String? = null
+    var attachments: List<AttachmentResponse>? = null
 }
 
 /**

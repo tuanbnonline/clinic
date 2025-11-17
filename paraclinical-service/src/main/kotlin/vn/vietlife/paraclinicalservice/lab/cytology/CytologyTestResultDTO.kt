@@ -1,21 +1,11 @@
 package vn.vietlife.paraclinicalservice.lab.cytology
 
 import com.fasterxml.jackson.annotation.JsonProperty
-import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
-import java.time.LocalDateTime
-import java.util.*
+import vn.vietlife.paraclinicalservice.lab.shared.dto.ResultHeaderRequest
+import vn.vietlife.paraclinicalservice.lab.shared.dto.ResultHeaderResponse
 
-class CytologyTestResultRequest(
-    var reportedBy: UUID? = null,
-    var signedBy: UUID? = null,
-    var deptService: UUID? = null,
-    var practiceMethod: UUID? = null,
+class CytologyServiceTestResultRequest(
     var note: String? = null,
-    var conclusion: String? = null,
-    var description: String? = null,
-    var collectedAt: LocalDateTime? = null,
-    var signedAt: LocalDateTime? = null,
-
 
     //CLS
     var isClsVaginalDischarge: Boolean? = false, //Khí hư
@@ -55,21 +45,10 @@ class CytologyTestResultRequest(
     @get:JsonProperty("AUGS")
     var AUGS: Boolean? = false,
 
-    )
+    ) : ResultHeaderRequest()
 
-class CytologyTestResultResponse(
-    var sid: String? = null,
-    var reportedBy: UUID? = null,
-    var signedBy: UUID? = null,
-    var deptOrder: UUID? = null,
-    var practiceMethod: UUID? = null,
+class CytologyServiceTestResultResponse(
     var note: String? = null,
-    var conclusion: String? = null,
-    var description: String? = null,
-    var status: ClsServiceResultHeaderStatus? = null,
-    var collectedAt: LocalDateTime? = null,
-    var signedAt: LocalDateTime? = null,
-    var attachments: List<CytologyAttachmentResponse> = listOf(),
 
     //CLS
     var isClsVaginalDischarge: Boolean? = false, //Khí hư
@@ -108,9 +87,4 @@ class CytologyTestResultResponse(
     @get:JsonProperty("AUGS")
     var AUGS: Boolean? = false
 
-)
-
-class CytologyAttachmentResponse {
-    var fileName: String? = null
-    var fileUrl: String? = null
-}
+) : ResultHeaderResponse()
