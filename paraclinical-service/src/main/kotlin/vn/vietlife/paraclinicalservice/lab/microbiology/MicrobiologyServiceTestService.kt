@@ -13,6 +13,7 @@ import vn.vietlife.paraclinicalservice.business.service.LabServiceResultHeaderSe
 import vn.vietlife.paraclinicalservice.lab.entity.microbiology.*
 import vn.vietlife.paraclinicalservice.lab.event.MicrobiologyPrescribedServiceEvent
 import vn.vietlife.paraclinicalservice.lab.shared.AbstractServiceTestResultService
+import vn.vietlife.paraclinicalservice.lab.shared.AttachmentService
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenService
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.feign.FileClient
@@ -30,13 +31,13 @@ class MicrobiologyServiceTestService(
     labServiceResultHeaderService: LabServiceResultHeaderService,
     modelMapper: ModelMapper,
     requestUtils: RequestUtils,
-    fileClient: FileClient,
+    attachmentService: AttachmentService
 ) : AbstractServiceTestResultService(
     eventPublisher,
     labServiceResultHeaderService,
     specimenService,
     modelMapper,
-    fileClient,
+    attachmentService,
     requestUtils
 ) {
     @EventListener
@@ -76,7 +77,7 @@ class MicrobiologyServiceTestService(
             resultHeaderId, serviceId
         ).ifPresent {
             dto.microObservation = modelMapper.map(it, MicroObservation::class.java)
-            dto.imageAttachments = getAllAttachmentByObjectIdAndObjectType(it.id!!, ObjectType.MICRO_OBSERVATION)
+            dto.imageAttachments = attachmentService.getAllAttachmentByObjectIdAndObjectType(it.id!!, ObjectType.MICRO_OBSERVATION)
         }
 
         //ANTIBIOGRAM,CULTIVATION,MICRO_OBSERVATION
@@ -123,7 +124,11 @@ class MicrobiologyServiceTestService(
             resultHeaderId, serviceId
         ).ifPresent {
             modelMapper.map(param.microObservation, it)
-            uploadMultiFile(it.id!!, ObjectType.MICRO_OBSERVATION, microObservationImageAttachFile)
+            attachmentService.uploadMultiAttachFile(
+                it.id!!,
+                ObjectType.MICRO_OBSERVATION,
+                microObservationImageAttachFile
+            )
         }
 
         cultivationServiceTestResultRepository.findByResultHeaderIdAndServiceId(
@@ -165,7 +170,11 @@ class MicrobiologyServiceTestService(
         //2. Khong duoc dao thu tu
         val resultTemplateAttachmentIds = param.microObservation?.resultTemplateAttachmentIds
         if (resultTemplateAttachmentIds != null && resultTemplateAttachmentIds.isNotEmpty())
-            copyMultiAttachment(resultTemplateAttachmentIds, resultHeaderId, ObjectType.SERVICE_RESULT_HEADER)
+            attachmentService.copyMultiAttachment(
+                resultTemplateAttachmentIds,
+                resultHeaderId,
+                ObjectType.SERVICE_RESULT_HEADER
+            )
 
     }
 

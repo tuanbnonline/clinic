@@ -12,6 +12,7 @@ import vn.vietlife.paraclinicalservice.lab.entity.AbstractServiceTestResult
 import vn.vietlife.paraclinicalservice.lab.entity.PathologyServiceTestResult
 import vn.vietlife.paraclinicalservice.lab.event.PathologyPrescribedServiceEvent
 import vn.vietlife.paraclinicalservice.lab.shared.AbstractServiceTestResultService
+import vn.vietlife.paraclinicalservice.lab.shared.AttachmentService
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenService
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.feign.FileClient
@@ -24,14 +25,14 @@ class PathologyServiceTestResultService(
     labServiceResultHeaderService: LabServiceResultHeaderService,
     specimenService: SpecimenService,
     modelMapper: ModelMapper,
-    fileClient: FileClient,
+    attachmentService: AttachmentService,
     requestUtils: RequestUtils,
 ) : AbstractServiceTestResultService(
     eventPublisher,
     labServiceResultHeaderService,
     specimenService,
     modelMapper,
-    fileClient,
+    attachmentService,
     requestUtils
 ) {
     @EventListener
@@ -77,7 +78,7 @@ class PathologyServiceTestResultService(
     ) {
         val pathologyServiceTestResult = findByResultHeaderIdAndServiceId(resultHeaderId, serviceId)
         modelMapper.map(param, pathologyServiceTestResult)
-        
+
         saveResultHeader(resultHeaderId, param, resultHeaderAttachFile)
     }
 

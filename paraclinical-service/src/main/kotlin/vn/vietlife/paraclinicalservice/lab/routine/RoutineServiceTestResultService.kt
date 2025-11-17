@@ -18,6 +18,7 @@ import vn.vietlife.paraclinicalservice.lab.entity.RoutineServiceTestResult
 import vn.vietlife.paraclinicalservice.lab.event.Lis2LabTestResultEvent
 import vn.vietlife.paraclinicalservice.lab.event.RoutinePrescribedServiceEvent
 import vn.vietlife.paraclinicalservice.lab.shared.AbstractServiceTestResultService
+import vn.vietlife.paraclinicalservice.lab.shared.AttachmentService
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenService
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenTestRepository
 import vn.vietlife.utils.RequestUtils
@@ -39,7 +40,7 @@ class RoutineServiceTestResultService(
     specimenService: SpecimenService,
     eventPublisher: ApplicationEventPublisher,
     labServiceResultHeaderService: LabServiceResultHeaderService,
-    fileClient: FileClient,
+    attachmentService: AttachmentService,
     requestUtils: RequestUtils,
     modelMapper: ModelMapper,
 ) : AbstractServiceTestResultService(
@@ -47,7 +48,7 @@ class RoutineServiceTestResultService(
     labServiceResultHeaderService,
     specimenService,
     modelMapper,
-    fileClient,
+    attachmentService,
     requestUtils
 ) {
     fun searchTestResult(searchModel: RoutineTestResultSearch, pageable: Pageable): Page<TestResultSearchResponse> {
