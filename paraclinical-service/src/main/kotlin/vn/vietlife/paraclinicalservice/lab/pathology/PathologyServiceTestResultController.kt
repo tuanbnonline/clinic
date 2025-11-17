@@ -35,15 +35,20 @@ class PathologyServiceTestResultController(//XN Giai Phau Benh
         @PathVariable resultHeaderId: UUID,
         @PathVariable serviceId: UUID,
         @RequestPart(required = false) resultHeaderAttachFile: List<MultipartFile>?,
-        @RequestPart(required = true) param: PathologyServiceResultHeaderRequest
-    ) = BaseResponse(
+        @RequestPart(required = true) param: PathologyServiceTestResultRequest
+    ): Any {
         pathologyServiceTestResultService.save(
             resultHeaderId,
             serviceId,
             param,
             resultHeaderAttachFile
         )
-    )
+
+        return BaseResponse(
+            pathologyServiceTestResultService.findDetailByResultHeaderIdAndServiceId(
+                resultHeaderId, serviceId
+            ))
+    }
 
     //Xac nhan ket qua
     @PutMapping("/{resultHeaderId}/confirm/{serviceId}")

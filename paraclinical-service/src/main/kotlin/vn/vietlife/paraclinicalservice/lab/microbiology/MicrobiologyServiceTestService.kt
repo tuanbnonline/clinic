@@ -9,19 +9,13 @@ import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.core.constant.file.ObjectType
 import vn.vietlife.core.constant.outpatient.CultivationStatus
 import vn.vietlife.core.constant.outpatient.ServiceResultTestStatus
-import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 import vn.vietlife.paraclinicalservice.business.service.LabServiceResultHeaderService
-import vn.vietlife.paraclinicalservice.lab.entity.AbstractServiceTestResult
 import vn.vietlife.paraclinicalservice.lab.entity.microbiology.*
 import vn.vietlife.paraclinicalservice.lab.event.MicrobiologyPrescribedServiceEvent
-import vn.vietlife.paraclinicalservice.lab.event.RegisterOrderExecutedEvent
-import vn.vietlife.paraclinicalservice.lab.event.RegisterServiceExecutedEvent
 import vn.vietlife.paraclinicalservice.lab.shared.AbstractServiceTestResultService
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenService
 import vn.vietlife.utils.RequestUtils
-import vn.vietlife.utils.exception.OperationException
 import vn.vietlife.utils.feign.FileClient
-import java.time.LocalDateTime
 import java.util.*
 
 @Service
@@ -73,10 +67,10 @@ class MicrobiologyServiceTestService(
 
     fun findDetailByResultHeaderIdAndServiceId(
         resultHeaderId: UUID, serviceId: UUID
-    ): MicrobiologyResultHeaderResponse {
+    ): MicrobiologyServiceTestResultResponse {
 
         val resultHeaderDTO = getResultHeader(resultHeaderId)
-        val dto = modelMapper.map(resultHeaderDTO, MicrobiologyResultHeaderResponse::class.java)
+        val dto = modelMapper.map(resultHeaderDTO, MicrobiologyServiceTestResultResponse::class.java)
 
         microObservationServiceTestResultRepository.findByResultHeaderIdAndServiceId(
             resultHeaderId, serviceId
@@ -119,27 +113,21 @@ class MicrobiologyServiceTestService(
     fun save(
         resultHeaderId: UUID,
         serviceId: UUID,
-        param: MicrobiologyServiceHeaderRequest,
+        param: MicrobiologyServiceTestResultRequest,
         resultHeaderAttachFile: List<MultipartFile>?,
         microObservationImageAttachFile: List<MultipartFile>? //ảnh soi tuoi
     ) {
 
-        val serviceResultHeader = saveResultHeader(resultHeaderId, param, resultHeaderAttachFile)
-        serviceResultHeader.status = ClsServiceResultHeaderStatus.PENDING_CONFIRMATION
-
-        val resultTemplateAttachmentIds = param.microObservation?.resultTemplateAttachmentIds
-        if (resultTemplateAttachmentIds != null && resultTemplateAttachmentIds.isNotEmpty())
-            copyMultiAttachment(resultTemplateAttachmentIds, resultHeaderId, ObjectType.SERVICE_RESULT_HEADER)
 
         microObservationServiceTestResultRepository.findByResultHeaderIdAndServiceId(
-            serviceResultHeader.id!!, serviceId
+            resultHeaderId, serviceId
         ).ifPresent {
             modelMapper.map(param.microObservation, it)
             uploadMultiFile(it.id!!, ObjectType.MICRO_OBSERVATION, microObservationImageAttachFile)
         }
 
         cultivationServiceTestResultRepository.findByResultHeaderIdAndServiceId(
-            serviceResultHeader.id!!, serviceId
+            resultHeaderId, serviceId
         ).ifPresent { cultivation ->
             modelMapper.map(param.cultivation, cultivation)
             cultivationServiceTestResultDetailRepository.softDeleteAllByCultivationId(cultivation.id!!)
@@ -157,7 +145,7 @@ class MicrobiologyServiceTestService(
         }
 
         antibiogramServiceTestResultRepository.findByResultHeaderIdAndServiceId(
-            serviceResultHeader.id!!, serviceId
+            resultHeaderId, serviceId
         ).ifPresent { antibiogram ->
             modelMapper.map(param.antibiogram, antibiogram)
             antibiogramServiceTestResultDetailRepository.softDeleteAllByAntibiogramId(antibiogram.id!!)
@@ -172,6 +160,12 @@ class MicrobiologyServiceTestService(
                 antibiogramServiceTestResultDetailRepository.saveAll(details)
             }
         }
+        //1. Dòng này nằm đầu tên
+        saveResultHeader(resultHeaderId, param, resultHeaderAttachFile)
+        //2. Khong duoc dao thu tu
+        val resultTemplateAttachmentIds = param.microObservation?.resultTemplateAttachmentIds
+        if (resultTemplateAttachmentIds != null && resultTemplateAttachmentIds.isNotEmpty())
+            copyMultiAttachment(resultTemplateAttachmentIds, resultHeaderId, ObjectType.SERVICE_RESULT_HEADER)
 
     }
 

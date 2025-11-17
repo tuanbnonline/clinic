@@ -38,7 +38,7 @@ class MicrobiologyServiceTestController(//XN Vi Sinh
         @PathVariable serviceId: UUID,
         @RequestPart(required = false) resultHeaderAttachFile: List<MultipartFile>?,
         @RequestPart(required = false) imageAttachFile: List<MultipartFile>?,
-        @RequestPart(required = true) param: MicrobiologyServiceHeaderRequest
+        @RequestPart(required = true) param: MicrobiologyServiceTestResultRequest
     ): BaseResponse<Any> {
         microbiologyServiceTestService.save(
             resultHeaderId,

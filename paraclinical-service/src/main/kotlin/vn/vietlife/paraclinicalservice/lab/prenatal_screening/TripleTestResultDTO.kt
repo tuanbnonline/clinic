@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonProperty
 import vn.vietlife.paraclinicalservice.lab.shared.dto.ResultHeaderRequest
 import vn.vietlife.paraclinicalservice.lab.shared.dto.ResultHeaderResponse
 
-class TripleResultHeaderRequest(
+class TripleServiceTestResultRequest(
     var note: String? = null,
 
     @get:JsonProperty("AFP")
@@ -18,7 +18,7 @@ class TripleResultHeaderRequest(
     var risks: List<RiskTestResultItem>? = null,
 ): ResultHeaderRequest()
 
-class TripleTestResultHeaderResponse(
+class TripleServiceTestResultResponse(
     var note: String? = null,
 
     @get:JsonProperty("AFP")

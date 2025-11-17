@@ -7,7 +7,6 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.core.constant.outpatient.ServiceResultTestStatus
-import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 import vn.vietlife.paraclinicalservice.business.service.LabServiceResultHeaderService
 import vn.vietlife.paraclinicalservice.lab.entity.AbstractServiceTestResult
 import vn.vietlife.paraclinicalservice.lab.entity.PathologyServiceTestResult
@@ -58,15 +57,12 @@ class PathologyServiceTestResultService(
     fun findDetailByResultHeaderIdAndServiceId(
         resultHeaderId: UUID,
         serviceId: UUID
-    ): PathologyResultHeaderResponse {
+    ): PathologyServiceTestResultResponse {
 
         val resultHeaderDTO = getResultHeader(resultHeaderId)
-        val dto = modelMapper.map(resultHeaderDTO, PathologyResultHeaderResponse::class.java)
+        val dto = modelMapper.map(resultHeaderDTO, PathologyServiceTestResultResponse::class.java)
 
-        val pathologyServiceTestResult = findByResultHeaderIdAndServiceId(
-            resultHeaderId,
-            serviceId
-        )
+        val pathologyServiceTestResult = findByResultHeaderIdAndServiceId(resultHeaderId, serviceId)
         modelMapper.map(pathologyServiceTestResult, dto)
 
         return dto
@@ -76,16 +72,13 @@ class PathologyServiceTestResultService(
     fun save(
         resultHeaderId: UUID,
         serviceId: UUID,
-        param: PathologyServiceResultHeaderRequest,
+        param: PathologyServiceTestResultRequest,
         resultHeaderAttachFile: List<MultipartFile>?
     ) {
-        val serviceResultHeader = saveResultHeader(resultHeaderId, param, resultHeaderAttachFile)
-
-        val pathologyServiceTestResult = findByResultHeaderIdAndServiceId(
-            resultHeaderId,
-            serviceId
-        )
+        val pathologyServiceTestResult = findByResultHeaderIdAndServiceId(resultHeaderId, serviceId)
         modelMapper.map(param, pathologyServiceTestResult)
+        
+        saveResultHeader(resultHeaderId, param, resultHeaderAttachFile)
     }
 
     override fun confirmServiceTestResult(resultHeaderId: UUID, serviceId: UUID) {

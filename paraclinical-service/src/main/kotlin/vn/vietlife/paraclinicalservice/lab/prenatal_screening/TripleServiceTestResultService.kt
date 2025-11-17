@@ -58,9 +58,9 @@ class TripleServiceTestResultService(
             }
     }
 
-    fun findDetailByResultHeaderIdAndServiceId(resultHeaderId: UUID, serviceId: UUID): TripleTestResultHeaderResponse {
+    fun findDetailByResultHeaderIdAndServiceId(resultHeaderId: UUID, serviceId: UUID): TripleServiceTestResultResponse {
         val resultHeaderDTO = getResultHeader(resultHeaderId)
-        val dto = modelMapper.map(resultHeaderDTO, TripleTestResultHeaderResponse::class.java)
+        val dto = modelMapper.map(resultHeaderDTO, TripleServiceTestResultResponse::class.java)
 
         val serviceTestResult = findByResultHeaderIdAndServiceId(resultHeaderId, serviceId)
         modelMapper.map(serviceTestResult, dto)
@@ -75,11 +75,9 @@ class TripleServiceTestResultService(
     fun save(
         resultHeaderId: UUID,
         serviceId: UUID,
-        param: TripleResultHeaderRequest,
+        param: TripleServiceTestResultRequest,
         resultHeaderAttachFile: List<MultipartFile>?
     ) {
-        val serviceResultHeader = saveResultHeader(resultHeaderId, param, resultHeaderAttachFile)
-        serviceResultHeader.status = ClsServiceResultHeaderStatus.PENDING_CONFIRMATION
 
         val serviceTestResult = findByResultHeaderIdAndServiceId(resultHeaderId, serviceId)
         modelMapper.map(param, serviceTestResult)
@@ -92,6 +90,8 @@ class TripleServiceTestResultService(
             ?.let {
                 riskTestResultRepository.saveAll(it)
             }
+
+        saveResultHeader(resultHeaderId, param, resultHeaderAttachFile)
     }
 
 

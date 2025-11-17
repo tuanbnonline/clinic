@@ -36,15 +36,21 @@ class DoubleServiceTestResultController(//Double Test Result
         @PathVariable resultHeaderId: UUID,
         @PathVariable serviceId: UUID,
         @RequestPart(required = false) resultHeaderAttachFile: List<MultipartFile>?,
-        @RequestPart(required = true) param: DoubleResultHeaderRequest
-    ) = BaseResponse(
+        @RequestPart(required = true) param: DoubleServiceTestResultRequest
+    ): Any {
         doubleServiceTestResultService.save(
             resultHeaderId,
             serviceId,
             param,
             resultHeaderAttachFile
         )
-    )
+        return BaseResponse(
+            doubleServiceTestResultService.findDetailByResultHeaderIdAndServiceId(
+                resultHeaderId,
+                serviceId
+            )
+        )
+    }
 
     //Xac nhan ket qua
     @PutMapping("/{resultHeaderId}/confirm/{serviceId}")

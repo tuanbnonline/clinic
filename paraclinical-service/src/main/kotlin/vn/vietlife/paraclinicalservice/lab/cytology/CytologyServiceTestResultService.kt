@@ -71,10 +71,10 @@ class CytologyServiceTestResultService(
         param: CytologyServiceTestResultRequest,
         resultHeaderAttachFile: List<MultipartFile>?
     ) {
-        saveResultHeader(resultHeaderId, param, resultHeaderAttachFile)
-
         val serviceTestResult = findByResultHeaderIdAndServiceId(resultHeaderId, serviceId)
         modelMapper.map(param, serviceTestResult)
+
+        saveResultHeader(resultHeaderId, param, resultHeaderAttachFile)
     }
 
     override fun confirmServiceTestResult(resultHeaderId: UUID, serviceId: UUID) {

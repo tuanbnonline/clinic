@@ -31,7 +31,9 @@ abstract class AbstractServiceTestResultService(
     open val requestUtils: RequestUtils,
 ) {
     val SERVICE_TEST_RESULT_NOT_FOUND = NotFoundException("serviceTestResult.notFound", "Không tìm thấy kết quả.")
-    val SERVICE_TEST_RESULT_IS_ALL_CONFIRMED = OperationException("serviceTestResult.isAllConfirmed", "Kết quả chưa được xác nhận.")
+    val SERVICE_TEST_RESULT_IS_ALL_CONFIRMED =
+        OperationException("serviceTestResult.isAllConfirmed", "Kết quả chưa được xác nhận.")
+
     abstract fun confirmServiceTestResult(resultHeaderId: UUID, serviceId: UUID)
     abstract fun isAllConfirmed(resultHeaderId: UUID): Boolean
 
@@ -112,6 +114,11 @@ abstract class AbstractServiceTestResultService(
         attachFiles: List<MultipartFile>?
     ): ServiceResultHeader {
         val serviceResultHeader = getServiceResultHeaderByResultHeaderId(resultHeaderId)
+        modelMapper.map(param, serviceResultHeader)
+
+        if (serviceResultHeader.deptService == null)
+            serviceResultHeader.deptService = requestUtils.getDepartmentId()
+
         serviceResultHeader.status = ClsServiceResultHeaderStatus.PENDING_CONFIRMATION
 
         //1. Cần xử lý dong này trước, trường hợp khi xóa file củ , upfile mới
@@ -119,7 +126,6 @@ abstract class AbstractServiceTestResultService(
         //2.
         uploadMultiFile(resultHeaderId, ObjectType.SERVICE_RESULT_HEADER, attachFiles)
 
-        modelMapper.map(param, serviceResultHeader)
         return serviceResultHeader
     }
 
@@ -138,8 +144,6 @@ abstract class AbstractServiceTestResultService(
             throw SERVICE_TEST_RESULT_IS_ALL_CONFIRMED
         }
         serviceResultHeader.status = ClsServiceResultHeaderStatus.COMPLETE
-        if (serviceResultHeader.deptService == null)
-            serviceResultHeader.deptService = requestUtils.getDepartmentId()
         serviceResultHeader.signedBy = requestUtils.getEmployeeId()
         serviceResultHeader.signedAt = LocalDateTime.now()
 

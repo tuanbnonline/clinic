@@ -7,7 +7,7 @@ import vn.vietlife.utils.payload.AttachmentResponse
 import java.util.*
 
 
-class MicrobiologyServiceHeaderRequest(
+class MicrobiologyServiceTestResultRequest(
     var microObservation: MicroObservation? = null,
     var cultivation: Cultivation? = null,
     var antibiogram: Antibiogram? = null,
@@ -73,8 +73,7 @@ class AntibiogramDetail(
     var IsManuallyEdited: Boolean? = null,
 )
 
-class MicrobiologyResultHeaderResponse(
-
+class MicrobiologyServiceTestResultResponse(
     var imageAttachments: List<AttachmentResponse> = listOf(),
     var microObservation: MicroObservation? = null,
     var cultivation: Cultivation? = null,

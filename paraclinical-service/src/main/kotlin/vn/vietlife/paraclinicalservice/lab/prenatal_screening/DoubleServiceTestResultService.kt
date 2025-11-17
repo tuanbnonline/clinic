@@ -7,7 +7,6 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.core.constant.outpatient.ServiceResultTestStatus
-import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 import vn.vietlife.paraclinicalservice.business.service.LabServiceResultHeaderService
 import vn.vietlife.paraclinicalservice.lab.entity.AbstractServiceTestResult
 import vn.vietlife.paraclinicalservice.lab.entity.prenatal_screening.DoubleServiceTestResult
@@ -16,7 +15,6 @@ import vn.vietlife.paraclinicalservice.lab.event.DoublePrescribedServiceEvent
 import vn.vietlife.paraclinicalservice.lab.shared.AbstractServiceTestResultService
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenService
 import vn.vietlife.utils.RequestUtils
-import vn.vietlife.utils.exception.NotFoundException
 import vn.vietlife.utils.feign.AdminClient
 import vn.vietlife.utils.feign.FileClient
 import java.util.*
@@ -61,11 +59,11 @@ class DoubleServiceTestResultService(
             }
     }
 
-    fun findDetailByResultHeaderIdAndServiceId(resultHeaderId: UUID, serviceId: UUID): DoubleTestResultHeaderResponse {
+    fun findDetailByResultHeaderIdAndServiceId(resultHeaderId: UUID, serviceId: UUID): DoubleServiceTestResultResponse {
         val resultHeaderDTO = getResultHeader(resultHeaderId)
-        val dto = modelMapper.map(resultHeaderDTO, DoubleTestResultHeaderResponse::class.java)
+        val dto = modelMapper.map(resultHeaderDTO, DoubleServiceTestResultResponse::class.java)
 
-        val serviceTestResult =findByResultHeaderIdAndServiceId(resultHeaderId, serviceId)
+        val serviceTestResult = findByResultHeaderIdAndServiceId(resultHeaderId, serviceId)
         modelMapper.map(serviceTestResult, dto)
 
         dto.risks = riskTestResultRepository.findAllByTripleDoubleTestId(serviceTestResult.id!!).map {
@@ -79,13 +77,10 @@ class DoubleServiceTestResultService(
     fun save(
         resultHeaderId: UUID,
         serviceId: UUID,
-        param: DoubleResultHeaderRequest,
+        param: DoubleServiceTestResultRequest,
         resultHeaderAttachFile: List<MultipartFile>?
     ) {
-
-        val serviceResultHeader = saveResultHeader(resultHeaderId, param, resultHeaderAttachFile)
-
-        val serviceTestResult =findByResultHeaderIdAndServiceId(resultHeaderId, serviceId)
+        val serviceTestResult = findByResultHeaderIdAndServiceId(resultHeaderId, serviceId)
         modelMapper.map(param, serviceTestResult)
         riskTestResultRepository.softDeleteAllByTripleDoubleTestId(serviceTestResult.id!!)
         param.risks?.forEach {
@@ -96,10 +91,12 @@ class DoubleServiceTestResultService(
             ?.let {
                 riskTestResultRepository.saveAll(it)
             }
+
+        saveResultHeader(resultHeaderId, param, resultHeaderAttachFile)
     }
 
     override fun confirmServiceTestResult(resultHeaderId: UUID, serviceId: UUID) {
-        val serviceTestResult =findByResultHeaderIdAndServiceId(resultHeaderId, serviceId)
+        val serviceTestResult = findByResultHeaderIdAndServiceId(resultHeaderId, serviceId)
         serviceTestResult.status = ServiceResultTestStatus.CONFIRM
     }
 

@@ -36,15 +36,22 @@ class TripleServiceTestResultController(//Triple Test Result
         @PathVariable resultHeaderId: UUID,
         @PathVariable serviceId: UUID,
         @RequestPart(required = false) resultHeaderAttachFile: List<MultipartFile>?,
-        @RequestPart(required = true) param: TripleResultHeaderRequest
-    ) = BaseResponse(
+        @RequestPart(required = true) param: TripleServiceTestResultRequest
+    ): Any {
         tripleServiceTestResultService.save(
             resultHeaderId,
             serviceId,
             param,
             resultHeaderAttachFile
         )
-    )
+        return BaseResponse(
+            tripleServiceTestResultService.findDetailByResultHeaderIdAndServiceId(
+                resultHeaderId,
+                serviceId
+            )
+        )
+    }
+
 
     //Xac nhan ket qua
     @PutMapping("/{resultHeaderId}/confirm/{serviceId}")
