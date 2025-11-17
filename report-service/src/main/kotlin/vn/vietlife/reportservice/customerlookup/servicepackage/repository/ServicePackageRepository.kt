@@ -15,7 +15,7 @@ interface ServicePackageRepository: JpaRepository<PrintReportEntity, UUID> {
         value = """
         SELECT DISTINCT
             sc.name AS serviceComboName,
-            scc.price_sell AS priceSell,
+            COALESCE(scc.price_sell, 0) AS priceSell,
             se.name AS employeeName,
             scc.contract_time AS contractTime,
             scc.active_time as activeTime,
@@ -28,7 +28,7 @@ interface ServicePackageRepository: JpaRepository<PrintReportEntity, UUID> {
             END AS status
         FROM hms.service_combo_customer scc
             LEFT JOIN hms.patient p on p.id = scc.customer_id
-            JOIN hms.register reg ON reg.patient_id = p.id
+            LEFT JOIN hms.register reg ON reg.patient_id = p.id
             LEFT JOIN system.sys_service_combo sc on sc.id = scc.combo_id
             LEFT JOIN system.sys_employee se on se.id = scc.employee_id
             LEFT JOIN system.sys_category gender_cat ON gender_cat.id = p.gender
@@ -50,7 +50,7 @@ interface ServicePackageRepository: JpaRepository<PrintReportEntity, UUID> {
         SELECT COUNT(DISTINCT scc.id)
         FROM hms.service_combo_customer scc
             LEFT JOIN hms.patient p on p.id = scc.customer_id
-            JOIN hms.register reg ON reg.patient_id = p.id
+            LEFT JOIN hms.register reg ON reg.patient_id = p.id
             LEFT JOIN system.sys_service_combo sc on sc.id = scc.combo_id
             LEFT JOIN system.sys_employee se on se.id = scc.employee_id
             LEFT JOIN system.sys_category gender_cat ON gender_cat.id = p.gender
