@@ -80,6 +80,7 @@ class EnumSyncConfig(
         "hms.cls_service_result_header_status" to ClsServiceResultHeaderStatus::class.java,
         "hms.invoice_header_status" to InvoiceHeaderStatus::class.java,
         "hms.treatment_plan" to TreatmentPlan::class.java,
+        "hms.register_order_payment_status" to RegisterOrderPaymentStatus::class.java,
     )
 
 

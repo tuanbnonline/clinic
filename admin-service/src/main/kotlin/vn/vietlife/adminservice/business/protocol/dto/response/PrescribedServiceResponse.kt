@@ -6,6 +6,7 @@ import vn.vietlife.adminservice.business.category.entity.ServiceDept
 import vn.vietlife.adminservice.business.category.entity.ServicePriceDetail
 import vn.vietlife.adminservice.business.protocol.entity.ServiceComboDetail
 import vn.vietlife.adminservice.business.protocol.entity.ServiceTemplateDetail
+import vn.vietlife.utils.feign.dto.response.PatientWaitingServiceFeignResponse
 import java.math.BigDecimal
 import java.util.*
 
@@ -18,8 +19,9 @@ data class PrescribedServiceDTO(
     var price: BigDecimal? = null,
     var quantity: Int? = null,
     var isDefault: Boolean? = null,
+    var departmentId: UUID? = null,
     var prices: List<PrescribedServicePriceResponse>? = ArrayList(),
-    var departmentIds: List<UUID?> = ArrayList(),
+    var departments: List<PatientWaitingServiceFeignResponse?> = ArrayList()
 ) {
     constructor(
         service: Service?,
@@ -32,7 +34,7 @@ data class PrescribedServiceDTO(
         serviceGroupId = service?.serviceGroupId,
         price = serviceComboDetail?.priceCombo?.toBigDecimal(),
         quantity = serviceComboDetail?.quantity,
-        departmentIds = listOf(serviceDept?.deptId)
+        departmentId = serviceDept?.deptId
     )
 
     constructor(
@@ -50,7 +52,7 @@ data class PrescribedServiceDTO(
         price = servicePriceDetail?.price,
         quantity = serviceTemplateDetail?.quantity,
         isDefault = customerPriceService?.isDefault,
-        departmentIds = listOf(serviceDept?.deptId)
+        departmentId = serviceDept?.deptId
     )
 }
 

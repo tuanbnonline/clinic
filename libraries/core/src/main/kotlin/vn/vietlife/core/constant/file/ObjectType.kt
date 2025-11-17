@@ -16,4 +16,5 @@ enum class ObjectType(
     PARACLI_RESULT_TEMPLATE("paracli_result_template"),
     MICRO_OBSERVATION_SERVICE_TEST_RESULT("micro_observation_service_test_result"),
     PATIENT("patient"),
+    REGISTER_OUTSIDE_DOCUMENT("register_outside_document")
 }

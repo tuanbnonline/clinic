@@ -12,6 +12,7 @@ import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.config.I18n
+import vn.vietlife.core.constant.outpatient.RegisterOrderPaymentStatus
 import vn.vietlife.core.constant.outpatient.RegisterOrderStatus
 import vn.vietlife.core.constant.outpatient.RegisterOrderType
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
@@ -38,6 +39,7 @@ import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterOrderEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEntity
 import vn.vietlife.outpatientservice.business.register.exception.RegisterServiceOperationException
+import vn.vietlife.outpatientservice.business.register.repository.RegisterOrderRepository
 import vn.vietlife.outpatientservice.business.register.repository.RegisterRepository
 import vn.vietlife.outpatientservice.business.register.repository.RegisterServiceRepository
 import vn.vietlife.utils.RequestUtils
@@ -65,6 +67,7 @@ class RegisterServiceService(
     private val requestUtils: RequestUtils,
     private val examService: ExamService,
     private val registerRepository: RegisterRepository,
+    private val registerOrderRepository: RegisterOrderRepository,
 ) {
     val logger = LoggerFactory.getLogger(this::class.java)
 
@@ -259,8 +262,8 @@ class RegisterServiceService(
             examId,
             listOf(RegisterServiceStatus.PENDING_EXECUTION, RegisterServiceStatus.EXECUTING).stream()
                 .map(Enum<RegisterServiceStatus>::name).collect(
-                Collectors.joining(",")
-            )
+                    Collectors.joining(",")
+                )
         )
 
         return PrescribedServiceResponse(registerTotalPrice, defaultPriceType, prescribedServices)
@@ -300,6 +303,29 @@ class RegisterServiceService(
 
             val registerServices = registerServiceRepository.saveAll(updatedEntities)
 
+            //update trạng thái thanh toán cho phiếu chỉ định
+            val registerOrderIds = registerServices
+                .map { it.registerOrderId }
+                .distinct()
+
+            val feeStatus = FeeStatus.UNPAID
+            val registerOrders = registerOrderRepository.findAllById(registerOrderIds).associateBy { it.id }
+            val updatedOrders = registerOrderIds.mapNotNull { orderId ->
+
+                val countUnPaid = registerServiceRepository
+                    .countRegisterServiceUnPaidByRegisterOrderId(orderId!!, feeStatus)
+
+                val order = registerOrders[orderId] ?: return@mapNotNull null
+
+                order.paymentStatus =
+                    if (countUnPaid > 0) RegisterOrderPaymentStatus.UN_COMPLETE_PAID
+                    else RegisterOrderPaymentStatus.COMPLETE_PAID
+
+                order
+            }
+            registerOrderRepository.saveAll(updatedOrders)
+
+
             //Push Event tới CLS khi thanh toan xong
             val registerServiceIds = registerServices.mapNotNull { it.id }
             eventPublisher.publishEvent(RegisterServicePaymentCompletedEvent(registerServiceIds))
@@ -322,6 +348,13 @@ class RegisterServiceService(
     fun getWaitingPatientService(serviceId: UUID): List<PatientWaitingServiceProjection> {
         return registerServiceRepository.findAllWaitingPatientService(
             serviceIds = listOf(serviceId),
+            siteId = requestUtils.getSiteId()
+        )
+    }
+
+    fun getWaitingPatientServices(serviceIds: List<UUID>): List<PatientWaitingServiceProjection> {
+        return registerServiceRepository.findAllWaitingPatientService(
+            serviceIds = serviceIds,
             siteId = requestUtils.getSiteId()
         )
     }

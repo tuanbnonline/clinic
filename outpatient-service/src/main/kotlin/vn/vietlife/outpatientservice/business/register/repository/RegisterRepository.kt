@@ -123,7 +123,7 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
                    p.phone_number          AS phoneNumber,
                    p.full_address          AS address,
                    p.date_of_birth         AS dateOfBirth,
-                   p.year_of_birth         AS yearOfBirth,
+                   r.age                   AS age,
                    p.id_num                AS citizenId,
                    r.prioritize            AS priority,
                    r.priority_type         AS priorityId,

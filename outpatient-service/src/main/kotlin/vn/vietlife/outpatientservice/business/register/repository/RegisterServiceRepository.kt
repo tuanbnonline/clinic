@@ -136,7 +136,8 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
 
     @Query(
         """
-        select sd.name                                         as deptName,
+        select ssd.service_id                                   AS serviceId,
+                sd.name                                         as deptName,
                ssd.dept_id                                     as deptId,
                sum(case when hrs.status = cast(:#{#pendingExecutionStatus.name} as hms.register_service_status) 
                     and (date(hrs.created_at) = :localDateNow
@@ -154,7 +155,7 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
                  left join system.sys_department sd on ssd.dept_id = sd.id and sd.is_active = true and sd.is_deleted = false
         where ssd.service_id IN (:serviceIds)
         and ssd.site_id = :siteId
-        group by ssd.dept_id, sd.id
+        group by ssd.dept_id, sd.id, ssd.service_id
     """, nativeQuery = true
     )
     fun findAllWaitingPatientService(
@@ -523,4 +524,15 @@ where rs.is_active = true
 
 
     fun findByServiceIdAndRegisterId(serviceId: UUID, registerId: UUID): RegisterServiceEntity?
+
+
+    @Query(
+        """
+            SELECT COUNT(rs) FROM hms.register_service rs 
+            WHERE rs.register_order_id = :registerOrderId
+            AND rs.fee_status = cast(:#{#feeStatus.name} as hms.fee_status)
+        """,
+        nativeQuery = true
+    )
+    fun countRegisterServiceUnPaidByRegisterOrderId(registerOrderId: UUID, feeStatus: FeeStatus): Int
 }
