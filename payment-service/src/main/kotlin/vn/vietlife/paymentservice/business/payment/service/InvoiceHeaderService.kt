@@ -3,6 +3,8 @@ package vn.vietlife.paymentservice.business.payment.service
 import org.springframework.stereotype.Service
 import vn.vietlife.core.constant.admin.InvoiceType
 import vn.vietlife.core.constant.payment.InvoiceHeaderStatus
+import vn.vietlife.paymentservice.business.payment.constant.CATEGORY_CODE_01
+import vn.vietlife.paymentservice.business.payment.constant.GROUP_CATEGORY_CODE_INVOICE_ORG
 import vn.vietlife.paymentservice.business.payment.dto.request.fee.FeeModel
 import vn.vietlife.paymentservice.business.payment.entity.InvoiceHeader
 import vn.vietlife.paymentservice.business.payment.repository.InvoiceHeaderRepository
@@ -18,8 +20,8 @@ class InvoiceHeaderService(
 
     fun createInvoiceHeader(feeModel: FeeModel): InvoiceHeader {
         var invoiceType = InvoiceType.ADDED_VALUE
-        val categoryCode = "01"
-        val groupCategoryCode = "INVOICE_ORG"
+        val categoryCode = CATEGORY_CODE_01
+        val groupCategoryCode = GROUP_CATEGORY_CODE_INVOICE_ORG
         val invoiceSeries = adminClient.getInvoiceSeriesByTypeAndIssueUnit(invoiceType, categoryCode, groupCategoryCode)
         val invoiceHeader = InvoiceHeader().apply {
             invoiceSerial = invoiceSeries.data?.seriesId

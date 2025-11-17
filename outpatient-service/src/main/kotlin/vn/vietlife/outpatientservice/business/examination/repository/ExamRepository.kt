@@ -82,10 +82,17 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID> {
                    s.name                  AS serviceName,
                    e.doctor_id             AS doctorId,
                    emp.full_name           AS doctorName,
-                   r.created_at            AS createdAt,
+                   e.created_at            AS createdAt,
                    r.register_type         AS registerType,
                    rs.type_price_id        AS priceType,
-                   e.id                    AS examId
+                   e.id                    AS examId,
+                   r.is_appointment        AS isAppointment,
+                   r.resource_visit        AS resourceVisitId,
+                   rv.name                 AS resourceVisitName,
+                   r.resource_user         AS resourceUserId,
+                   emp.full_name           AS resourceUserName,
+                   rs.fee_status           AS feeStatus,
+                   rs.status               AS serviceStatus
             FROM hms.exam e
                      LEFT JOIN hms.register r ON e.register_id = r.id
                      LEFT JOIN hms.patient p ON r.patient_id = p.id
@@ -97,6 +104,8 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID> {
                      LEFT JOIN hms.exam_conclusion ec ON e.id = ec.exam_id
                      LEFT JOIN system.sys_employee emp ON e.doctor_id = emp.id AND emp.is_deleted = false AND emp.is_active = true
                      LEFT JOIN hms.register_service rs ON e.service_id = rs.service_id AND rs.register_id = r.id AND e.id = rs.exam_id
+                     LEFT JOIN system.sys_category rv ON r.resource_visit = rv.id AND rv.is_deleted = FALSE AND rv.is_active = TRUE
+                     LEFT JOIN system.sys_employee re ON r.resource_user = re.id AND re.is_deleted = FALSE AND re.is_active = TRUE
             WHERE unaccent(p.code) ILIKE unaccent(:#{#examinationSearch.pid})
               AND unaccent(p.full_name) ILIKE unaccent(:#{#examinationSearch.fullName})
               AND unaccent(r.code) ILIKE unaccent(:#{#examinationSearch.registerCode})
@@ -110,7 +119,6 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID> {
                       ELSE rs.fee_status = cast(:#{#feeStatus?.name } as hms.fee_status)
                 END
               AND e.is_deleted = FALSE AND e.is_active = TRUE
-            ORDER BY r.created_at DESC
     """, nativeQuery = true
     )
     fun search(

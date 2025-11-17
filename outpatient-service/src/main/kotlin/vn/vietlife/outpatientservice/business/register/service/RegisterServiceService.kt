@@ -8,10 +8,12 @@ import org.springframework.context.ApplicationEventPublisher
 import org.springframework.context.event.EventListener
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
+import org.springframework.data.jpa.domain.AbstractPersistable_.id
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.config.I18n
+import vn.vietlife.core.constant.outpatient.RegisterOrderPaymentStatus
 import vn.vietlife.core.constant.outpatient.RegisterOrderStatus
 import vn.vietlife.core.constant.outpatient.RegisterOrderType
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
@@ -39,6 +41,7 @@ import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterOrderEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEntity
 import vn.vietlife.outpatientservice.business.register.exception.RegisterServiceOperationException
+import vn.vietlife.outpatientservice.business.register.repository.RegisterOrderRepository
 import vn.vietlife.outpatientservice.business.register.repository.RegisterRepository
 import vn.vietlife.outpatientservice.business.register.repository.RegisterServiceRepository
 import vn.vietlife.utils.RequestUtils
@@ -66,6 +69,7 @@ class RegisterServiceService(
     private val requestUtils: RequestUtils,
     private val examService: ExamService,
     private val registerRepository: RegisterRepository,
+    private val registerOrderRepository: RegisterOrderRepository,
 ) {
     val logger = LoggerFactory.getLogger(this::class.java)
 
@@ -300,6 +304,29 @@ class RegisterServiceService(
             }
 
             val registerServices = registerServiceRepository.saveAll(updatedEntities)
+
+            //update trạng thái thanh toán cho phiếu chỉ định
+            val registerOrderIds = registerServices
+                .map { it.registerOrderId }
+                .distinct()
+
+            val feeStatus = FeeStatus.UNPAID
+            val registerOrders = registerOrderRepository.findAllById(registerOrderIds).associateBy { it.id }
+            val updatedOrders = registerOrderIds.mapNotNull { orderId ->
+
+                val countUnPaid = registerServiceRepository
+                    .countRegisterServiceUnPaidByRegisterOrderId(orderId!!, feeStatus)
+
+                val order = registerOrders[orderId] ?: return@mapNotNull null
+
+                order.paymentStatus =
+                    if (countUnPaid > 0) RegisterOrderPaymentStatus.UN_COMPLETE_PAID
+                    else RegisterOrderPaymentStatus.COMPLETE_PAID
+
+                order
+            }
+            registerOrderRepository.saveAll(updatedOrders)
+
 
             //Push Event tới CLS khi thanh toan xong
             val registerServiceIds = registerServices.mapNotNull { it.id }

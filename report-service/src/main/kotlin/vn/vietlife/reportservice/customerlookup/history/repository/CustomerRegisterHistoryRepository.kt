@@ -26,7 +26,7 @@ interface CustomerRegisterHistoryRepository: JpaRepository<PrintReportEntity, UU
                 svc_agg.service_names as serviceNames,
                 reason_cat.name AS serviceReason
             FROM hms.register reg
-            JOIN hms.patient p ON p.id = reg.patient_id
+            LEFT JOIN hms.patient p ON p.id = reg.patient_id
             LEFT JOIN system.sys_site site ON site.id = reg.site_id
             LEFT JOIN system.sys_category gender_cat ON gender_cat.id = p.gender
             LEFT JOIN system.sys_category reason_cat ON reason_cat.id = reg.reason

@@ -7,7 +7,7 @@ enum class ObjectType(
     SERVICE_PRICE("service_price"),
     SERVICE_RESULT_PROCEDURE("service_result_procedure"),
     SERVICE_RESULT_HEADER("service_result_header"),
-    MICROBIOLOGY("microbiology_service_test_result"),
+    MICRO_OBSERVATION("micro_observation_service_test_result"),
     PATHOLOGY("pathology_service_test_result"),
 
     SURGERY_REPORT("surgery_report"),
@@ -16,4 +16,5 @@ enum class ObjectType(
     PARACLI_RESULT_TEMPLATE("paracli_result_template"),
     MICRO_OBSERVATION_SERVICE_TEST_RESULT("micro_observation_service_test_result"),
     PATIENT("patient"),
+    REGISTER_OUTSIDE_DOCUMENT("register_outside_document")
 }

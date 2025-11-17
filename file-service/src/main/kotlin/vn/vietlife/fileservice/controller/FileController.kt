@@ -82,6 +82,15 @@ class FileController(
         storageService.copyLocalMultipleFiles(srcObjectId, srcObjectType, dstObjectId, dstObjectType)
     )
 
+    @PostMapping("/local/multi-copy-attachment")
+    fun copyLocalMultipleAttachments(
+        @RequestParam srcAttachmentIds: Set<UUID>,
+        @RequestParam dstObjectId: UUID,
+        @RequestParam dstObjectType: ObjectType,
+    ) = BaseResponse(
+        storageService.copyLocalMultipleAttachments(srcAttachmentIds, dstObjectId, dstObjectType)
+    )
+
     // ========== Edit ==========
     @PutMapping("/local/upload")
     fun editSingleFile(

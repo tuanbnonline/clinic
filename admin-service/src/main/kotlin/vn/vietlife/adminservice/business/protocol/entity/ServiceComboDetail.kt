@@ -12,6 +12,7 @@ data class ServiceComboDetail(
     var comboId: UUID? = null,
     var serviceId: UUID? = null,
     var priceTypeId: UUID? = null,
+    var priceHistoryId: UUID? = null,
     var priceBasic: Double? = null,
     var priceCombo: Double? = null,
     var quantity: Int? = null,

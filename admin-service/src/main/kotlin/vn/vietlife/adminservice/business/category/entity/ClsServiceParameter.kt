@@ -29,5 +29,5 @@ class ClsServiceParameter(
 
     var description: String? = null,
 
-
-): SoftDeletableEntity()
+    var orderNum: Int? = null,
+) : SoftDeletableEntity()

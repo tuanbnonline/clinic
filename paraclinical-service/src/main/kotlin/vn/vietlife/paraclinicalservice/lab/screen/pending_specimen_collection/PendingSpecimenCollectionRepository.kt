@@ -29,6 +29,7 @@ interface PendingSpecimenCollectionRepository : SpecimenRepository {
             hro.dept_service AS deptService,
             sd_dept_service.name AS deptServiceName,
             ssg.name AS serviceGroupName,
+            clsp.sample_type AS sampleType,
             clsp.collected_at AS collectedAt
         FROM hms.specimen clsp
         LEFT JOIN hms.register hr ON hr.id=clsp.register_id AND hr.is_deleted = FALSE AND hr.is_active = TRUE

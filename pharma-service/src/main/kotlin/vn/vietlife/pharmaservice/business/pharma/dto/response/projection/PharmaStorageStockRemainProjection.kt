@@ -7,4 +7,6 @@ interface PharmaStorageStockRemainProjection {
     fun getPharmaCode(): String?
     fun getPharmaName(): String?
     fun getRemainQuantity(): Double?
+    fun getUnitUseId(): UUID?
+    fun getRouteId(): UUID?
 }

@@ -36,7 +36,7 @@ class RoutineServiceTestResultController(
     ) = BaseResponse(routineServiceTestResultService.searchTestResult(searchModel, pageable))
 
     @GetMapping("/{resultHeaderId}/detail")
-    fun findDetailTestResultByRegisterOrderNumber(
+    fun findDetailTestResultByResultHeaderId(
         @PathVariable resultHeaderId: UUID,
     ) = BaseResponse(routineServiceTestResultService.findTestResultDetailByResultHeaderId(resultHeaderId))
 
@@ -54,21 +54,23 @@ class RoutineServiceTestResultController(
     @PutMapping("/{resultHeaderId}/detail")
     fun saveTestResult(
         @PathVariable resultHeaderId: UUID,
-        @RequestPart(required = false) attachFile: List<MultipartFile>?,
+        @RequestPart(name = "resultHeaderAttachFile", required = false) resultHeaderAttachFiles: List<MultipartFile>?,
         @RequestPart(required = true) metadata: RoutineTestResultRequest
     ): Any {
-        return BaseResponse(routineServiceTestResultService.saveTestResult(resultHeaderId, metadata, attachFile))
+        return BaseResponse(
+            routineServiceTestResultService.saveTestResult(
+                resultHeaderId,
+                metadata,
+                resultHeaderAttachFiles
+            )
+        )
     }
-
 
     //tra ket qua
     @PutMapping("/{resultHeaderId}/delivery")
     fun deliveryResult(
         @PathVariable resultHeaderId: UUID,
-        @RequestPart(required = false) attachFile: List<MultipartFile>?,
-        @RequestPart(required = true) metadata: RoutineTestResultRequest
     ): Any {
-        routineServiceTestResultService.saveTestResult(resultHeaderId, metadata, attachFile)
         return BaseResponse(routineServiceTestResultService.deliveryResult(resultHeaderId))
     }
 

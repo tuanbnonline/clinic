@@ -23,6 +23,7 @@ open class ExamConclusionPayload(
     var transferSiteId: UUID? = null,
     var facilityId: UUID? = null,
     var collaboratingDoctorId: UUID? = null,
+    var note: String? = null,
     var icds: List<ExamIcdResponse>? = ArrayList(),
 ) {
     constructor(examConclusion: ExamConclusionEntity, icds: List<ExamIcdResponse>?) : this(
@@ -38,6 +39,7 @@ open class ExamConclusionPayload(
         transferSiteId = examConclusion.transferSiteId,
         facilityId = examConclusion.facilityId,
         collaboratingDoctorId = examConclusion.collaboratingDoctorId,
+        note = examConclusion.note,
         icds
     )
 }

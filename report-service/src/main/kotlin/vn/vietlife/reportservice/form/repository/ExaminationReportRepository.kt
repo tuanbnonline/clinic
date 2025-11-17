@@ -12,6 +12,7 @@ import vn.vietlife.reportservice.form.payload.RegisterOrderPrintRequest
 import vn.vietlife.reportservice.form.payload.projection.examination.ExamPrescriptionDetailProjection
 import vn.vietlife.reportservice.form.payload.projection.examination.ExamPrescriptionProjection
 import vn.vietlife.reportservice.form.payload.projection.examination.ExaminationResultProjection
+import vn.vietlife.reportservice.form.payload.projection.examination.ReferralHospitalizationProjection
 import vn.vietlife.reportservice.form.payload.projection.examination.RegisterOrderProjection
 import vn.vietlife.reportservice.form.payload.projection.examination.RegisterOrderServicesProjection
 import vn.vietlife.reportservice.form.payload.projection.examination.RegisterPrescriptionDetailProjection
@@ -128,8 +129,8 @@ interface ExaminationReportRepository : JpaRepository<PrintReportEntity, UUID> {
                     ARRAY[]::text[]
                 ) AS examReasons,
                 eo.reason_other                   AS examOtherReason,
-                eo.pathological_process           AS pathologicalProcess,
-                'Past Medical History'            AS pastMedicalHistory,
+                eo.present_illness_history        AS presentIllnessHistory,
+                eo.past_medical_history           AS pastMedicalHistory,
                 'Summary of Paraclinical Results' AS paraclinicalResults,
                 eo.comp_physical_exam             AS compPhysicalExam,
                 eo.systemic_examination           AS systemicExamination,
@@ -194,7 +195,10 @@ interface ExaminationReportRepository : JpaRepository<PrintReportEntity, UUID> {
             WHERE e.exam_number = :examNumber     
     """, nativeQuery = true
     )
-    fun findExaminationResult(examNumber: String, examIcdType: String = ExamIcdType.DEFINITIVE.name): ExaminationResultProjection
+    fun findExaminationResult(
+        examNumber: String,
+        examIcdType: String = ExamIcdType.DEFINITIVE.name
+    ): ExaminationResultProjection
 
     @Query(
         """
@@ -425,4 +429,27 @@ WHERE e.exam_number = :examNumber
     """, nativeQuery = true
     )
     fun exportRegisterOrderFollowUpAppointment(examId: UUID): List<ExamPrescriptionProjection>
+
+    @Query(
+        """
+            SELECT p.full_name              AS patientFullName,
+                   c.name                   AS patientGender,
+                   r.age                    AS patientAge,
+                   r.full_address           AS patientAddress,
+                   ec.definitive_diagnosis  AS diagnosis,
+                   e.last_updated_at        AS examAt,
+                   emp.full_name            AS examDoctor,
+                   f.name                   AS hospitalName           
+            FROM hms.exam e
+                     LEFT JOIN hms.register r ON e.register_id = r.id AND r.is_active = TRUE AND e.is_deleted = FALSE
+                     LEFT JOIN hms.exam_conclusion ec ON e.id = ec.exam_id
+                     LEFT JOIN hms.patient p ON r.patient_id = p.id AND p.is_deleted = FALSE AND p.is_active = TRUE
+                     LEFT JOIN system.sys_site s ON r.site_id = s.id AND s.is_deleted = FALSE AND s.is_active = TRUE
+                     LEFT JOIN system.sys_category c ON p.gender = c.id AND c.is_deleted = FALSE AND c.is_active = TRUE
+                     LEFT JOIN system.sys_employee emp ON e.doctor_id = emp.id AND emp.is_deleted = FALSE AND emp.is_active = TRUE
+                     LEFT JOIN system.sys_facility f ON ec.hospital_id = f.id AND f.is_active = TRUE AND f.is_deleted = FALSE
+            WHERE e.exam_number = :examNumber
+    """, nativeQuery = true
+    )
+    fun findReferralHospitalization(examNumber: String): List<ReferralHospitalizationProjection>
 }
