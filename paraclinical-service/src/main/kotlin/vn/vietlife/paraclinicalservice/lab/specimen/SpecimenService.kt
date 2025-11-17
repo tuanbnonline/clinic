@@ -1,8 +1,10 @@
 package vn.vietlife.paraclinicalservice.lab.specimen
 
+import org.springframework.context.ApplicationEventPublisher
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.paraclinicalservice.lab.entity.Specimen
+import vn.vietlife.paraclinicalservice.lab.entity.SpecimenTest
 import vn.vietlife.paraclinicalservice.lab.routine.RoutineTestResultSearch
 import vn.vietlife.utils.exception.NotFoundException
 import vn.vietlife.utils.jpa.JpaUtils
@@ -14,6 +16,7 @@ import java.util.*
 @Service
 class SpecimenService(
     private val specimenRepository: SpecimenRepository,
+    private val specimenTestRepository: SpecimenTestRepository,
     private val jpaUtils: JpaUtils
 ) {
     fun saveAll(entities: List<Specimen>): List<Specimen> {

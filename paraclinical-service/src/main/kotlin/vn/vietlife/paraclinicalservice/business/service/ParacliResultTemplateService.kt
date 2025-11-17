@@ -9,7 +9,6 @@ import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.core.constant.file.ObjectType
 import vn.vietlife.paraclinicalservice.business.dto.request.CreateOrUpdateParacliResultTemplateRequest
-import vn.vietlife.paraclinicalservice.business.dto.request.ParacliResultTemplateAttachment
 import vn.vietlife.paraclinicalservice.business.dto.request.ParacliResultTemplateDetailProjection
 import vn.vietlife.paraclinicalservice.business.dto.request.ParacliResultTemplateSearchRequest
 import vn.vietlife.paraclinicalservice.business.entity.ParacliResultTemplate
@@ -22,6 +21,7 @@ import vn.vietlife.utils.exception.NotFoundException
 import vn.vietlife.utils.exception.OperationException
 import vn.vietlife.utils.feign.FileClient
 import vn.vietlife.utils.jpa.JpaUtils
+import vn.vietlife.utils.payload.AttachmentResponse
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.*
@@ -38,24 +38,40 @@ class ParacliResultTemplateService(
     private val requestUtils: RequestUtils,
 ) {
     val CODE_PREFIX = "KQM"
+
+    fun findById(id: UUID): ParacliResultTemplate {
+        return paracliResultTemplateRepository.findById(id)
+            .orElseThrow { NotFoundException("paracliResultTemplate.notFound", "Không tìm thấy mẫu kết quả") }
+    }
+
     fun findDetailByResultTemplateCode(resultTemplateCode: String): ParacliResultTemplateDetailProjection {
         val dto = paracliResultTemplateJDBCTemplate.findDetailByCode(resultTemplateCode)
             .orElseThrow { NotFoundException("notFound", "Không tìm thấy mẫu kết quả") }
-        dto.attachments = fileClient.getByObjectIdAndObjectType(dto.id!!, ObjectType.SERVICE_RESULT_HEADER).run {
+        dto.attachments = getAllAttachmentByObjectIdAndObjectType(dto.id!!, ObjectType.PARACLI_RESULT_TEMPLATE)
+        return dto
+    }
+
+    fun getAllAttachmentByObjectIdAndObjectType(objectId: UUID, objectType: ObjectType): List<AttachmentResponse> {
+        return fileClient.getByObjectIdAndObjectType(objectId, objectType).run {
+            if (status != HttpStatus.OK.value())
+                throw OperationException("getByObjectIdAndObjectType.failed", "Lấy thông tin file đính kèm thất bại.")
             data?.map {
-                ParacliResultTemplateAttachment().apply {
+                AttachmentResponse().apply {
+                    id = it.id
                     fileName = it.fileName
                     fileUrl = it.publicUrl
                 }
             } ?: emptyList()
         }
-
-        return dto
     }
 
-    fun findById(id: UUID): ParacliResultTemplate =
-        paracliResultTemplateRepository.findById(id)
-            .orElseThrow { NotFoundException("notFound", "Không tìm thấy mẫu kết quả") }
+    fun getDetailById(id: UUID): ParacliResultTemplateDetailProjection {
+        val resultTemplate = findById(id)
+        return modelMapper.map(resultTemplate, ParacliResultTemplateDetailProjection::class.java).apply {
+            attachments = getAllAttachmentByObjectIdAndObjectType(id, ObjectType.PARACLI_RESULT_TEMPLATE)
+        }
+    }
+
 
     fun search(request: ParacliResultTemplateSearchRequest, pageable: Pageable) =
         paracliResultTemplateRepository.search(request, pageable)
@@ -76,18 +92,41 @@ class ParacliResultTemplateService(
         val entity = modelMapper.map(param, ParacliResultTemplate::class.java)
         entity.code = getNextCode()
         paracliResultTemplateRepository.save(entity)
-        attachFile(entity.id!!, attachFiles)
-        saveDetails(entity.id!!, param.serviceIds!!)
+
+        uploadMultiFile(entity.id!!, attachFiles)
+
+        saveResultTemplateDetails(entity.id!!, param.serviceIds!!)
         paracliResultTemplateRepository.flush()
+
         return findDetailByResultTemplateCode(entity.code!!)
     }
 
-    fun attachFile(objectId: UUID, attachFiles: List<MultipartFile>?) {
+    fun uploadMultiFile(objectId: UUID, attachFiles: List<MultipartFile>?) {
         if (attachFiles?.isNotEmpty() == true)
             fileClient.uploadLocalMultipleFiles(attachFiles, objectId, ObjectType.PARACLI_RESULT_TEMPLATE)
     }
 
-    fun saveDetails(paracliResultTemplateId: UUID, serviceIds: List<UUID>) {
+    //Cập nhật attachment bị xóa.
+    fun saveMultiAttachment(objectId: UUID, objectType: ObjectType, attachmentIds: Set<UUID>?) {
+        if (attachmentIds == null)
+            return
+        val cloudAttachmentIds = fileClient.getByObjectIdAndObjectType(objectId, objectType).run {
+            if (status != HttpStatus.OK.value())
+                throw OperationException("getByObjectIdAndObjectType.failed", "Lấy thông tin file đính kèm thất bại.")
+            data?.map { it.id!! }?.toSet() ?: emptySet()
+        }
+
+        val deleteAttachmentIds = cloudAttachmentIds - attachmentIds
+
+        deleteAttachmentIds.forEach { id ->
+            fileClient.deleteById(id).run {
+                if (status != HttpStatus.OK.value())
+                    throw OperationException("deleteById.failed", "Quá trình xóa file thất bại.")
+            }
+        }
+    }
+
+    fun saveResultTemplateDetails(paracliResultTemplateId: UUID, serviceIds: List<UUID>) {
         val detailEntities = serviceIds.map {
             ParacliResultTemplateDetail(
                 paracliResultTemplateId = paracliResultTemplateId,
@@ -104,9 +143,15 @@ class ParacliResultTemplateService(
         attachFiles: List<MultipartFile>?
     ): ParacliResultTemplateDetailProjection {
         var entity = findById(id)
-        attachFile(entity.id!!, attachFiles)
+        //1. Cần xử lý dong này trước, trường hợp khi xóa file củ , upfile mới
+        saveMultiAttachment(id, ObjectType.PARACLI_RESULT_TEMPLATE, param.attachmentIds)
+
+        //2.
+        uploadMultiFile(entity.id!!, attachFiles)
+
         paracliResultTemplateDetailRepository.softDeleteByParacliResultTemplateId(entity.id!!)
-        saveDetails(entity.id!!, param.serviceIds!!)
+        saveResultTemplateDetails(entity.id!!, param.serviceIds!!)
+
         modelMapper.map(param, entity)
         entity = paracliResultTemplateRepository.saveAndFlush(entity)
         return findDetailByResultTemplateCode(entity.code!!)

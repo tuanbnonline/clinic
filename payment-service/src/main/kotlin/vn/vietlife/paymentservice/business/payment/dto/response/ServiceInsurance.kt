@@ -17,4 +17,5 @@ interface ServiceInsuranceSearchDataModel {
     val employee: String?
     val feeType: String?
     val feeNumber: String?
+    val status: Boolean?
 }

@@ -1,15 +1,12 @@
 package vn.vietlife.paymentservice.business.payment.controller
 
 import org.springframework.data.domain.Pageable
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.RequestBody
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.bind.annotation.*
 import vn.vietlife.paymentservice.business.payment.dto.request.invoices.InvoiceOrgRequest
 import vn.vietlife.paymentservice.business.payment.dto.request.invoices.InvoiceOrgSearchRequest
 import vn.vietlife.paymentservice.business.payment.service.InvoiceOrgService
 import vn.vietlife.utils.payload.BaseResponse
+import java.util.*
 
 @RestController
 @RequestMapping("/api/v1/invoice-org")
@@ -30,5 +27,8 @@ class InvoiceOrgController(
     fun search(searchModel: InvoiceOrgSearchRequest, pageable: Pageable) = BaseResponse(
         invoiceOrgService.search(searchModel, pageable)
     )
+
+    @GetMapping("/{id}")
+    fun getById(@PathVariable id: UUID) = BaseResponse(invoiceOrgService.getById(id))
 
 }

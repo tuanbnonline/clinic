@@ -29,4 +29,8 @@ class ServiceInsuranceController(
     fun getLstDetailsByInsuranceIdAndRegisterId(
         @RequestParam insuranceId: UUID, @RequestParam registerId: UUID
     ) = BaseResponse(serviceInsuranceService.getLstDetailsByInsuranceIdAndRegisterId(insuranceId, registerId))
+
+    @PutMapping("payment-confirm/{id}")
+    fun paymentConfirmServiceInsurance(@PathVariable id: UUID) =
+        BaseResponse(serviceInsuranceService.updateStatus(id))
 }

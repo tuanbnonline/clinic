@@ -312,9 +312,19 @@ class LabTestResultService(
     }
 
     fun searchOtherResult(searchModel: OtherTestResultSearch, pageable: Pageable): Page<OtherResultSearchResponse> {
+        if (searchModel.serviceGroupCode!!.isEmpty())
+            searchModel.serviceGroupCode!!.addAll(
+                listOf(
+                    ServiceGroupCode.XNDT.code,
+                    ServiceGroupCode.XNTT.code,
+                    ServiceGroupCode.XNVS.code,
+                    ServiceGroupCode.XNTBH.code,
+                    ServiceGroupCode.XNGPB.code
+                )
+            )
         return labTestResultRepository.searchOtherServiceResult(
-            ClsServiceResultHeaderStatus.RECEIVED.name,
             searchModel,
+            false,
             pageable
         )
     }
