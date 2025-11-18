@@ -21,7 +21,7 @@ interface CustomerSurveyRepository: JpaRepository<PrintReportEntity, UUID> {
                     reg.code AS registerCode
                  FROM system.sys_survey_response ssr
                     LEFT JOIN hms.register reg on ssr.register_id = reg.id
-                    JOIN hms.patient p ON p.id = reg.patient_id
+                    LEFT JOIN hms.patient p ON p.id = reg.patient_id
                     LEFT JOIN system.sys_survey ss on ss.id = ssr.survey_id
                     LEFT JOIN system.sys_survey_type sst on sst.id = ss.survey_type_id
                     LEFT JOIN system.sys_category gender_cat ON gender_cat.id = p.gender

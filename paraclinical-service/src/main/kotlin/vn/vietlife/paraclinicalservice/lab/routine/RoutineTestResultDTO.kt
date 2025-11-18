@@ -1,6 +1,8 @@
 package vn.vietlife.paraclinicalservice.lab.routine
 
 import vn.vietlife.core.constant.outpatient.ServiceResultTestStatus
+import vn.vietlife.paraclinicalservice.lab.shared.dto.ResultHeaderRequest
+import vn.vietlife.paraclinicalservice.lab.shared.dto.ResultHeaderResponse
 import java.time.LocalDateTime
 import java.util.*
 
@@ -10,36 +12,13 @@ class RoutineTestParameterRequest(
 )
 
 class RoutineTestResultRequest(
-    var reportedBy: UUID? = null,
-    var signedBy: UUID? = null,
-    var practiceMethod: UUID? = null,
     var note: String? = null,
-    var description: String? = null,
-    var conclusion: String? = null,
     var serviceTestResults: List<RoutineServiceParameterTestResultProjection>? = null
-)
+): ResultHeaderRequest()
 
 
-class RoutineTestResultDetailResponse {
-    var resultHeaderId: UUID? = null
-    var registerOrderNumber: String? = null
-    var reportedBy: UUID? = null
-    var signedBy: UUID? = null
-    var deptService: UUID? = null
-    var practiceMethod: UUID? = null
+class RoutineResultHeaderResponse : ResultHeaderResponse(){
     var note: String? = null
-    var description: String? = null
-    var conclusion: String? = null
-    var status: String? = null
-    var collectedAt: LocalDateTime? = null
-    var signedAt: LocalDateTime? = null
-    var sampleTypeName: String? = null
-    var attachments: List<RoutineTestResultAttachmentResponse> = listOf()
-}
-
-class RoutineTestResultAttachmentResponse {
-    var fileName: String? = null
-    var fileUrl: String? = null
 }
 
 open class RoutineTestResultResponse(
@@ -61,7 +40,7 @@ class RoutineServiceParameterTestResultProjection(
     var resultAt: LocalDateTime? = null,
     var referenceRange: String? = null, //Khoang tham chieu
     var unit: String? = null,//Don vi
-    var status: String? = null,
+    var status: ServiceResultTestStatus? = null,
     var typeData: String? = null, //    NUMERIC("Số"), //Định lượng
                                     //    TEXT("Ký tự"),//Định tính
     var abnormalFlag: String? = null, // Cờ bất thường: L,H,N; L-> LOW-> canh trái, H->HIGH -> canh phải, N->NORMAL -> Canh Giữa

@@ -1,0 +1,73 @@
+package vn.vietlife.reportservice.customerlookup.purchasemedicine.service
+
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
+import org.springframework.stereotype.Service
+import vn.vietlife.exporter.ExcelExporter
+import vn.vietlife.reportservice.customerlookup.purchasemedicine.dto.request.PurchaseMedicineSearchRequest
+import vn.vietlife.reportservice.customerlookup.purchasemedicine.dto.response.PurchaseMedicineProjection
+import vn.vietlife.reportservice.customerlookup.purchasemedicine.repository.PurchaseMedicineRepository
+
+@Service("customerLookupPurchaseMedicineService")
+class PurchaseMedicineService(
+    val purchaseMedicineRepository: PurchaseMedicineRepository,
+) {
+
+    fun purchaseMedicineSearch(
+        searchModel: PurchaseMedicineSearchRequest,
+        pageable: Pageable,
+    ): Page<PurchaseMedicineProjection> {
+        return purchaseMedicineRepository.purchaseMedicineSearch(searchModel, pageable)
+    }
+
+    fun purchaseMedicineExport(search: PurchaseMedicineSearchRequest): ByteArray {
+        val result = purchaseMedicineSearch(search, Pageable.unpaged()).content
+        val map = mutableMapOf<String, Any?>(
+            "data" to result
+        )
+        return ExcelExporter.exportExcel(
+            "purchaseMedicine.xlsx",
+            map,
+        )
+    }
+
+//    fun PurchaseMedicineExport(search: PurchaseMedicineSearchRequest): ByteArray {
+//        val result = PurchaseMedicineSearch(search, Pageable.unpaged()).content
+//        val map = mutableMapOf<String, Any?>(
+//            "data" to result
+//        )
+//        val mapper: (Any) -> Map<String, Any?> = { item ->
+//            val PurchaseMedicine = item as PurchaseMedicineProjection
+//            mapOf(
+//                "registerCode"       to PurchaseMedicine.getRegisterCode(),
+//                "serviceName"        to PurchaseMedicine.getServiceName(),
+//                "priceTypeName"      to PurchaseMedicine.getPriceTypeName(),
+//                "isCombo"            to PurchaseMedicine.getIsCombo(),
+//                "feePriceBase"       to PurchaseMedicine.getFeePriceBase(),
+//                "quantity"           to PurchaseMedicine.getQuantity(),
+//                "feeTotalRevenue"    to PurchaseMedicine.getFeeTotalRevenue(),
+//                "feeDiscount"        to PurchaseMedicine.getFeeDiscount(),
+//                "feeTotalAmount"     to PurchaseMedicine.getFeeTotalAmount(),
+//                "feeInsuranceAmount" to PurchaseMedicine.getFeeInsuranceAmount(),
+//                "feePaid"            to PurchaseMedicine.getFeePaid(),
+//                "feeStatus"          to PurchaseMedicine.getFeeStatus(),
+//            )
+//        }
+//        return ExcelExporter.exportGroupedExcel(
+//            "PurchaseMedicine.xlsx",
+//            map,
+//            "registerCode",
+//            listOf(
+//                "feeDiscount",
+//                "feeInsuranceAmount",
+//                "quantity",
+//                "feeTotalRevenue",
+//                "feeTotalAmount",
+//                "feePriceBase",
+//                "feePaid",
+//            ),
+//            mapper
+//        )
+//    }
+
+}

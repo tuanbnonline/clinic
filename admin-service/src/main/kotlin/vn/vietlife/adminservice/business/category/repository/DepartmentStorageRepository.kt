@@ -42,5 +42,5 @@ interface DepartmentStorageRepository : JpaRepository<DepartmentStorage, UUID> {
         siteId: UUID,
         departmentId: UUID,
         type: DepartmentStorageType
-    ): StorageDTO
+    ): StorageDTO?
 }

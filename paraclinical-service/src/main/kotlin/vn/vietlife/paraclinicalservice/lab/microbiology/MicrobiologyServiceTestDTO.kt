@@ -1,28 +1,24 @@
 package vn.vietlife.paraclinicalservice.lab.microbiology
 
 import vn.vietlife.core.constant.outpatient.CultivationStatus
-import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
-import java.time.LocalDateTime
+import vn.vietlife.paraclinicalservice.lab.shared.dto.ResultHeaderRequest
+import vn.vietlife.paraclinicalservice.lab.shared.dto.ResultHeaderResponse
+import vn.vietlife.utils.payload.AttachmentResponse
 import java.util.*
 
 
-class MicrobiologyServiceTestRequest(
-    var reportedBy: UUID? = null,
-    var deptService: UUID? = null,
-    var practiceMethod: UUID? = null,
-    var conclusion: String? = null,
-    var description: String? = null,
+class MicrobiologyServiceTestResultRequest(
     var microObservation: MicroObservation? = null,
     var cultivation: Cultivation? = null,
     var antibiogram: Antibiogram? = null,
-)
+): ResultHeaderRequest()
 
 //Soi tuoi|Nhuom
 class MicroObservation(
     var id: UUID? = null,
     var method: UUID? = null,
     var serviceId: UUID? = null,
-    var resultTemplateId: UUID? = null,
+    var resultTemplateAttachmentIds: Set<UUID>? = null,
     var observationText: String? = null,// Nội dung mô tả chi tiết từ Rich Text Editor
     var wbcCount: UUID? = null, //Bạch cầu
     var rbcCount: UUID? = null, //hồng cầu
@@ -78,26 +74,8 @@ class AntibiogramDetail(
 )
 
 class MicrobiologyServiceTestResultResponse(
-    var sid: String? = null,
-    var reportedBy: UUID? = null,
-    var signedBy: UUID? = null,
-//    var deptService: UUID? = null,
-    var practiceMethod: UUID? = null,
-    var note: String? = null,
-    var conclusion: String? = null,
-    var description: String? = null,
-    var status: ClsServiceResultHeaderStatus? = null,
-    var collectedAt: LocalDateTime? = null,
-    var signedAt: LocalDateTime? = null,
-    var attachments: List<MicrobiologyAttachmentResponse> = listOf(),
-    var imageAttachments: List<MicrobiologyAttachmentResponse> = listOf(),
-
+    var imageAttachments: List<AttachmentResponse> = listOf(),
     var microObservation: MicroObservation? = null,
     var cultivation: Cultivation? = null,
     var antibiogram: Antibiogram? = null,
-)
-
-class MicrobiologyAttachmentResponse {
-    var fileName: String? = null
-    var fileUrl: String? = null
-}
+): ResultHeaderResponse()

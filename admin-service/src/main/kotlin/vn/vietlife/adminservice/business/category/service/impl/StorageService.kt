@@ -10,6 +10,7 @@ import vn.vietlife.adminservice.business.category.dto.response.StorageProjection
 import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.entity.Storage
 import vn.vietlife.adminservice.business.category.exception.CategoryDuplicateCodeException
+import vn.vietlife.adminservice.business.category.exception.DepartmentStorageNotFoundException
 import vn.vietlife.adminservice.business.category.repository.DepartmentStorageRepository
 import vn.vietlife.adminservice.business.category.repository.StorageRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
@@ -75,6 +76,10 @@ class StorageService(
 
     fun getDefaultDepartmentStorage(siteId: UUID, departmentId: UUID, type: DepartmentStorageType) =
         departmentStorageRepository.findDefaultDepartmentStorage(siteId, departmentId, type)
+            ?: throw DepartmentStorageNotFoundException(
+                "defaultDepartmentStorageNotFound",
+                "Default department storage not configured"
+            )
 
     fun getBySiteUser(siteId: UUID, uuid: UUID) = repository.findBySiteUser(siteId, uuid)
 

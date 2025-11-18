@@ -1,20 +1,11 @@
 package vn.vietlife.paraclinicalservice.lab.prenatal_screening
 
 import com.fasterxml.jackson.annotation.JsonProperty
-import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
-import java.time.LocalDateTime
-import java.util.*
+import vn.vietlife.paraclinicalservice.lab.shared.dto.ResultHeaderRequest
+import vn.vietlife.paraclinicalservice.lab.shared.dto.ResultHeaderResponse
 
-class TripleTestResultRequest(
-    var reportedBy: UUID? = null,
-    var signedBy: UUID? = null,
-    var deptService: UUID? = null,
-    var practiceMethod: UUID? = null,
+class TripleServiceTestResultRequest(
     var note: String? = null,
-    var conclusion: String? = null,
-    var description: String? = null,
-    var collectedAt: LocalDateTime? = null,
-    var signedAt: LocalDateTime? = null,
 
     @get:JsonProperty("AFP")
     var AFP: String? = null,  // kết quả chất AFP
@@ -25,21 +16,10 @@ class TripleTestResultRequest(
     @get:JsonProperty("GA")
     var GA: String? = null, // Tuổi thai (theo siêu âm)
     var risks: List<RiskTestResultItem>? = null,
-)
+): ResultHeaderRequest()
 
-class TripleTestResultResponse(
-    var sid: String? = null,
-    var reportedBy: UUID? = null,
-    var signedBy: UUID? = null,
-    var deptOrder: UUID? = null,
-    var practiceMethod: UUID? = null,
+class TripleServiceTestResultResponse(
     var note: String? = null,
-    var conclusion: String? = null,
-    var description: String? = null,
-    var status: ClsServiceResultHeaderStatus? = null,
-    var collectedAt: LocalDateTime? = null,
-    var signedAt: LocalDateTime? = null,
-    var attachments: List<TripleAttachmentResponse> = listOf(),
 
     @get:JsonProperty("AFP")
     var AFP: String? = null,  // kết quả chất AFP
@@ -50,9 +30,5 @@ class TripleTestResultResponse(
     @get:JsonProperty("GA")
     var GA: String? = null, // Tuổi thai (theo siêu âm)
     var risks: List<RiskTestResultItem>? = null,
-)
+): ResultHeaderResponse()
 
-class TripleAttachmentResponse {
-    var fileName: String? = null
-    var fileUrl: String? = null
-}

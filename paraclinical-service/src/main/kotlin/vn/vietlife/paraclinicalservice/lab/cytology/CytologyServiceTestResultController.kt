@@ -27,19 +27,24 @@ class CytologyServiceTestResultController(//XN TBH
 
     //Luu tam
     @PutMapping("/{resultHeaderId}/detail/{serviceId}")
-    fun saveTestResult(
+    fun save(
         @PathVariable resultHeaderId: UUID,
         @PathVariable serviceId: UUID,
         @RequestPart(required = false) resultHeaderAttachFile: List<MultipartFile>?,
-        @RequestPart(required = true) param: CytologyTestResultRequest
-    ) = BaseResponse(
+        @RequestPart(required = true) param: CytologyServiceTestResultRequest
+    ): Any {
         cytologyServiceTestResultService.save(
-            resultHeaderId,
-            serviceId,
-            param,
-            resultHeaderAttachFile
+            resultHeaderId, serviceId,
+            param, resultHeaderAttachFile
         )
-    )
+        return BaseResponse(
+            cytologyServiceTestResultService.findDetailByResultHeaderIdAndServiceId(
+                resultHeaderId,
+                serviceId
+            )
+        )
+    }
+
 
     //Xac nhan ket qua
     @PutMapping("/{resultHeaderId}/confirm/{serviceId}")

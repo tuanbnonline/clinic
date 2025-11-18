@@ -37,5 +37,6 @@ interface PendingSpecimenCollectionSearchResponse {
     val deptService: UUID?
     val deptServiceName: String?
     val serviceGroupName: String?
+    val sampleType: UUID?
     val collectedAt: LocalDateTime?
 }

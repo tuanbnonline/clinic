@@ -451,5 +451,5 @@ WHERE e.exam_number = :examNumber
             WHERE e.exam_number = :examNumber
     """, nativeQuery = true
     )
-    fun findReferralHospitalization(examNumber: String): List<ReferralHospitalizationProjection>
+    fun findReferralHospitalization(examNumber: String): ReferralHospitalizationProjection
 }
