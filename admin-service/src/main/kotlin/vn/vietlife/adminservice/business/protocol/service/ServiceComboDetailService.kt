@@ -9,12 +9,15 @@ import vn.vietlife.adminservice.business.protocol.dto.response.PrescribedService
 import vn.vietlife.adminservice.business.protocol.entity.ServiceComboDetail
 import vn.vietlife.adminservice.business.protocol.repository.ServiceComboDetailRepository
 import vn.vietlife.adminservice.business.protocol.repository.ServiceComboRepository
+import vn.vietlife.utils.feign.OutpatientClient
+import vn.vietlife.utils.feign.dto.response.PatientWaitingServiceFeignResponse
 import java.util.*
 
 @Service
 class ServiceComboDetailService(
     private val serviceComboRepository: ServiceComboRepository,
     private val serviceComboDetailRepository: ServiceComboDetailRepository,
+    private val outpatientClient: OutpatientClient,
     objectMapper: ObjectMapper,
 ) : ACategoryService<ServiceComboDetail>(serviceComboDetailRepository, objectMapper) {
     override val categoryType: CategoryType
@@ -46,17 +49,28 @@ class ServiceComboDetailService(
     }
 
     fun getPrescribedService(comboId: UUID): List<PrescribedServiceDTO> {
-        val protocolServices = serviceComboDetailRepository.findPrescribedServiceByCombo(comboId)
-        return protocolServices
-            .groupBy { it.serviceId }
-            .map { (_, duplicates) ->
-                val first = duplicates.first()
-                first.copy(
-                    departmentIds = duplicates
-                        .flatMap { it.departmentIds }
-                        .filterNotNull()
-                        .distinct()
-                )
+        val prescribedServices = serviceComboDetailRepository.findPrescribedServiceByCombo(comboId)
+
+        val serviceIds = prescribedServices.mapNotNull { it.serviceId }
+        val waitingPatientsResponse = outpatientClient.getWaitingPatientServices(serviceIds)
+
+        val groupedServices = prescribedServices.groupBy { it.serviceId }
+
+        val result = groupedServices.map { (serviceId, duplicates) ->
+            val first = duplicates.first()
+            val departments = if (waitingPatientsResponse.status == 200) {
+                waitingPatientsResponse.data
+                    ?.filter { it.serviceId == serviceId }
+                    ?.map { PatientWaitingServiceFeignResponse(it.serviceId, it.deptId, it.waitingPatient) }
+                    ?: emptyList()
+            } else {
+                emptyList()
             }
+
+            first.copy(departments = departments)
+        }
+
+        return result
     }
+
 }
