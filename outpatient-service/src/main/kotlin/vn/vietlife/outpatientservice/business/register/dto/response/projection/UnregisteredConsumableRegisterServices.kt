@@ -15,4 +15,6 @@ interface UnregisteredConsumableRegisterServices {
     val requestType: String?
     val userServiceName: String?
     val startTime: String?
+    val serviceId: UUID?
+    val serviceTypeCode: String?
 }

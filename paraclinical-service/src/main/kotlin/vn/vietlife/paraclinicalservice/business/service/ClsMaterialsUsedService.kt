@@ -6,9 +6,11 @@ import org.springframework.stereotype.Service
 import vn.vietlife.paraclinicalservice.business.dto.request.ClsMaterialUsedRequest
 import vn.vietlife.paraclinicalservice.business.dto.response.ClsMaterialsUsedDetailResponse
 import vn.vietlife.paraclinicalservice.business.entity.ClsMaterialsUsed
+import vn.vietlife.paraclinicalservice.business.entity.ClsMaterialsUsedDetail
 import vn.vietlife.paraclinicalservice.business.repository.ClsMaterialsUsedRepository
 import vn.vietlife.utils.exception.FeignException
 import vn.vietlife.utils.feign.PharmaClient
+import vn.vietlife.utils.feign.dto.request.paraclinical.ClsMaterialUsedFeignRequest
 import java.util.*
 
 @Service
@@ -64,6 +66,36 @@ class ClsMaterialsUsedService(
 
     fun getByIdDetail(clsMaterialId: UUID): ClsMaterialsUsedDetailResponse {
         return ClsMaterialsUsedDetailResponse()
+    }
+
+    fun createByRegisterService(request: ClsMaterialUsedFeignRequest): ClsMaterialsUsed {
+        val entity = ClsMaterialsUsed(
+            registerServiceId = request.registerServiceId,
+            stockDocument = request.stockDocumentId,
+            storageOutId = request.storageOutId,
+        )
+        clsMaterialsUsedRepository.save(entity)
+        clsMaterialsUsedDetailService.saveAllClsMaterialUsedDetail(
+            request.items.map {
+                ClsMaterialsUsedDetail(
+                    clsMaterialId = entity.id,
+                    pharmaId = it.pharmaId,
+                    unit = it.unit,
+                    quantityBase = it.quantityBase,
+                    quantity = it.quantity,
+                    batchNumber = it.batchNumber,
+                    expireDate = it.expireDate,
+                    pricePurchase = it.pricePurchase,
+                    priceCost = it.priceCost,
+                    guide = it.guide,
+                    note = it.note,
+                    docRef = it.docRef,
+                    noFee = it.noFee,
+                )
+            }
+        )
+
+        return entity
     }
 
 }
