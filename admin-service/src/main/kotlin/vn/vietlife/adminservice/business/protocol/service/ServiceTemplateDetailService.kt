@@ -11,12 +11,15 @@ import vn.vietlife.adminservice.business.protocol.entity.ServiceTemplate
 import vn.vietlife.adminservice.business.protocol.entity.ServiceTemplateDetail
 import vn.vietlife.adminservice.business.protocol.repository.ServiceTemplateDetailRepository
 import vn.vietlife.adminservice.business.protocol.repository.ServiceTemplateRepository
+import vn.vietlife.utils.feign.OutpatientClient
+import vn.vietlife.utils.feign.dto.response.PatientWaitingServiceFeignResponse
 import java.util.*
 
 @Service
 class ServiceTemplateDetailService(
     private val serviceTemplateRepository: ServiceTemplateRepository,
     private val serviceTemplateDetailRepository: ServiceTemplateDetailRepository,
+    private val outpatientClient: OutpatientClient,
     objectMapper: ObjectMapper,
 ) : ACategoryService<ServiceTemplate>(serviceTemplateRepository, objectMapper) {
     override val categoryType: CategoryType
@@ -44,32 +47,39 @@ class ServiceTemplateDetailService(
     fun getPrescribedService(templateId: UUID, registerTypeId: UUID): List<PrescribedServiceDTO> {
         val prescribedServices =
             serviceTemplateDetailRepository.findPrescribedServiceByTemplate(templateId, registerTypeId)
-        return prescribedServices
+
+        var groupedServices = prescribedServices
             .groupBy { it.serviceId }
             .map { (_, duplicates) ->
                 val first = duplicates.first()
 
-                val prices = duplicates.map {
-                    PrescribedServicePriceResponse(
-                        priceTypeId = it.priceTypeId,
-                        price = it.price,
-                        isDefault = it.isDefault,
-                    )
-                }.distinctBy { it.priceTypeId }
+                val prices = duplicates
+                    .map { PrescribedServicePriceResponse(it.priceTypeId, it.price, it.isDefault) }
+                    .distinctBy { it.priceTypeId }
 
-                val default = prices.find { it.isDefault == true }
-                    ?: prices.firstOrNull()
+                val defaultPrice = prices.find { it.isDefault == true } ?: prices.firstOrNull()
 
                 first.copy(
-                    departmentIds = duplicates
-                        .flatMap { it.departmentIds }
-                        .filterNotNull()
-                        .distinct(),
                     prices = prices,
-                    price = default?.price,
-                    priceTypeId = default?.priceTypeId,
+                    price = defaultPrice?.price,
+                    priceTypeId = defaultPrice?.priceTypeId
                 )
             }
-    }
 
+        val serviceIds = groupedServices.mapNotNull { it.serviceId }
+        val waitingPatientsResponse = outpatientClient.getWaitingPatientServices(serviceIds)
+
+        if (waitingPatientsResponse.status == 200) {
+            val waitingByServiceId = waitingPatientsResponse.data
+                ?.map { PatientWaitingServiceFeignResponse(it.serviceId, it.deptId, it.waitingPatient) }
+                ?.groupBy { it.serviceId } ?: emptyMap()
+
+            groupedServices = groupedServices.map { service ->
+                val departments = waitingByServiceId[service.serviceId] ?: emptyList()
+                service.copy(departments = departments)
+            }
+        }
+
+        return groupedServices
+    }
 }

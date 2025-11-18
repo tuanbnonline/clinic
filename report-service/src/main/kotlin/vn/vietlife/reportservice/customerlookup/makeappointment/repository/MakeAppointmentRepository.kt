@@ -14,7 +14,7 @@ interface MakeAppointmentRepository: JpaRepository<PrintReportEntity, UUID> {
     @Query(
         value = """
          SELECT
-            DISTINCT
+            DISTINCT on (ad.id, a.time_booking)
             resourceCat.name AS resourceName,
             a.phone_booking AS phoneBooking,
             makeAppEmpStaff.name AS makeAppEmpStaff,
@@ -34,10 +34,10 @@ interface MakeAppointmentRepository: JpaRepository<PrintReportEntity, UUID> {
                 ELSE a.status::text
             END::text AS status, 
             a.time_accept AS timeAccept
-         FROM hms.appointments a
+          FROM hms.appointment_detail ad
+            LEFT JOIN hms.appointments a on a.id = ad.appointment_id
             LEFT JOIN hms.patient p on p.id = a.customer_id
             LEFT JOIN hms.register reg ON  reg.patient_id = p.id
-            LEFT JOIN hms.appointment_detail ad on ad.appointment_id = a.id
             LEFT JOIN system.sys_category resourceCat on resourceCat.id = a.resource_id
             LEFT JOIN system.sys_employee makeAppEmpStaff on makeAppEmpStaff.id = a.emp_received_id
             LEFT JOIN system.sys_service service ON service.id = ad.service_id
@@ -61,10 +61,10 @@ interface MakeAppointmentRepository: JpaRepository<PrintReportEntity, UUID> {
     """,
         countQuery = """
         SELECT COUNT(DISTINCT ad.id)
-         FROM hms.appointments a
+        FROM hms.appointment_detail ad
+            LEFT JOIN hms.appointments a on a.id = ad.appointment_id
             LEFT JOIN hms.patient p on p.id = a.customer_id
             LEFT JOIN hms.register reg ON  reg.patient_id = p.id
-            LEFT JOIN hms.appointment_detail ad on ad.appointment_id = a.id
             LEFT JOIN system.sys_category resourceCat on resourceCat.id = a.resource_id
             LEFT JOIN system.sys_employee makeAppEmpStaff on makeAppEmpStaff.id = a.emp_received_id
             LEFT JOIN system.sys_service service ON service.id = ad.service_id

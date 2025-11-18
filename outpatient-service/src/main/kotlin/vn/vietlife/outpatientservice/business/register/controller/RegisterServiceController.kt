@@ -38,6 +38,10 @@ class RegisterServiceController(
     fun getWaitingPatientService(@RequestParam serviceId: UUID) =
         BaseResponse(registerServiceService.getWaitingPatientService(serviceId))
 
+    @GetMapping("/waiting-patient-services")
+    fun getWaitingPatientServices(@RequestParam serviceIds: List<UUID>) =
+        BaseResponse(registerServiceService.getWaitingPatientServices(serviceIds))
+
     @GetMapping("/{registerId}/prescribed")
     fun getStandalonePrescribedServices(@PathVariable registerId: UUID) =
         BaseResponse(registerServiceService.getPrescribedServices(registerId))

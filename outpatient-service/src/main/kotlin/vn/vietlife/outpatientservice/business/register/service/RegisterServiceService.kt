@@ -8,7 +8,6 @@ import org.springframework.context.ApplicationEventPublisher
 import org.springframework.context.event.EventListener
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
-import org.springframework.data.jpa.domain.AbstractPersistable_.id
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -350,6 +349,13 @@ class RegisterServiceService(
     fun getWaitingPatientService(serviceId: UUID): List<PatientWaitingServiceProjection> {
         return registerServiceRepository.findAllWaitingPatientService(
             serviceIds = listOf(serviceId),
+            siteId = requestUtils.getSiteId()
+        )
+    }
+
+    fun getWaitingPatientServices(serviceIds: List<UUID>): List<PatientWaitingServiceProjection> {
+        return registerServiceRepository.findAllWaitingPatientService(
+            serviceIds = serviceIds,
             siteId = requestUtils.getSiteId()
         )
     }
