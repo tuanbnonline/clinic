@@ -379,8 +379,8 @@ class JooqService {
     /** buildEnumCastCondition
      * @param leftField Field<Any>
      * @param condition Any
-     * @param rightValue Any
      * @param enumValue Any
+     * @param rightValue Any
      * @param castType String
      */
     private fun buildEnumCastCondition(
