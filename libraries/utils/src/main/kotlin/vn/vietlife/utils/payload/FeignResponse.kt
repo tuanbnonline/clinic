@@ -24,7 +24,7 @@ data class FeignResponsePage<T>(
     data class Page(
         val size: Int? = null,
         val number: Int? = null,
-        val totalElements: Int? = null,
+        val totalElements: Long? = null,
         val totalPages: Int? = null,
     )
 }

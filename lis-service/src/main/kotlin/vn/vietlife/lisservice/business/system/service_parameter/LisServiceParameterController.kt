@@ -19,7 +19,7 @@ class LisServiceParameterController(
 
     @GetMapping
     fun findAllByServiceId(serviceId: UUID, pageable: Pageable) =
-        BaseResponse(lisServiceParameterService.findAllByServiceId(serviceId, pageable))
+        BaseResponse(lisServiceParameterService.findAllByServiceIdOrderByOrderNumLastNull(serviceId, pageable))
 
     @PostMapping
     fun createOrUpdate(@RequestBody param: LisServiceParameterRequest) =
