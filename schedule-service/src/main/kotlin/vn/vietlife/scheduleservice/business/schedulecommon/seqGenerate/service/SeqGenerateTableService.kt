@@ -12,7 +12,6 @@ class SeqGenerateTableService(
     private final val resetEveryDayAtMidNight =
         listOf(
             "register",
-            "patient",
             "service_result_header_cdha",
             "service_result_header_pttt",
             "service_result_header_tdcn"

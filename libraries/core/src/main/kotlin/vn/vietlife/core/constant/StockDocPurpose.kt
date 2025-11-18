@@ -29,7 +29,7 @@ enum class StockDocPurpose(
     N07("N07"),
 
     //Xuất tiêu hao
-    XTH("X10", "XSD"),
+    XTH("X10", "XTH"),
     X01("X01"),
     X03("X03"),
 

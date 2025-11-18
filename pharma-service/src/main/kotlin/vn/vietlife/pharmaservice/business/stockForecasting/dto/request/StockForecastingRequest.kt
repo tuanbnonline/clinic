@@ -30,6 +30,8 @@ data class StockForecastingRequest(
     var note: String? = null,
     var type: ForecastType? = null,
 
+    var supplierId: UUID? = null,
+
     var stockForecastingDetails: List<StockForecastingDetailRequest> = emptyList(),
 ) {
     val date: LocalDate?

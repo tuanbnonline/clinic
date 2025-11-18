@@ -11,10 +11,13 @@ class ClsMaterialsUsed(
     @GeneratedValue(strategy = GenerationType.UUID)
     var id: UUID? = null,
     var patientId: UUID? = null,
-    var registerId: UUID? = null,
+//    var registerId: UUID? = null,
+    var registerServiceId: UUID? = null,
     var resultHeaderId: UUID? = null,
-    var servicesId: UUID? = null,
+//    var servicesId: UUID? = null,
     var stockDocument: UUID? = null,
     var storageOrderId: UUID? = null,
     var storageOutId: UUID? = null,
+    var priceType: UUID? = null,
+    var userOrder: UUID? = null,
 ) : BaseEntity()

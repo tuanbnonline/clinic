@@ -13,6 +13,7 @@ import vn.vietlife.utils.audit.HasSiteIdEntity
 import vn.vietlife.utils.audit.HasSiteIdEntityListener
 import vn.vietlife.utils.exception.ErrorCode
 import java.math.BigDecimal
+import java.time.LocalDateTime
 import java.util.*
 
 @Entity
@@ -67,6 +68,7 @@ class RegisterServiceEntity(
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,
     var isFilm: Boolean? = false,
+    var startTime: LocalDateTime? = null,
 ) : BaseEntity(), HasSiteIdEntity {
 
 }

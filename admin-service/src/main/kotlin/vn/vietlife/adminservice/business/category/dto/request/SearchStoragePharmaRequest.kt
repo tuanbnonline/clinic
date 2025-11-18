@@ -9,4 +9,5 @@ data class SearchStoragePharmaRequest(
     var storageId: UUID? = null,
     @field:NotNull
     var siteId: UUID? = null,
+    var pharmaTypeId: UUID? = null,
 )

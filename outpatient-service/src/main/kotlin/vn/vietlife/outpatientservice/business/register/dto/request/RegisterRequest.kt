@@ -172,6 +172,8 @@ data class RegisterServiceInformation(
     var isPrimaryExamination: Boolean? = null,
     var userService: UUID? = null,
     var userServiceName: String? = null,
+    var userOrder: UUID? = null,
+    var deptOrder: UUID? = null,
 )
 
 data class RegisterPoliciesInformation(

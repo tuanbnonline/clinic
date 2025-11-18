@@ -414,7 +414,7 @@ class RegisterService(
         val voucher = dto.registerPoliciesInfo?.vouchers?.map {
             val voucher = customerClient.searchVoucherSerial(voucherSerialId = it.voucherId, Pageable.ofSize(1)).run {
                 if (this.status == HttpStatus.OK.value()) {
-                    this.data.content.first()
+                    this.data.content.firstOrNull()
                 } else null
             }
             RegisterPolicyEntity(
@@ -429,7 +429,7 @@ class RegisterService(
             val card =
                 customerClient.searchMembershipSerial(membershipSerialId = it.memberCardId, Pageable.ofSize(1)).run {
                     if (this.status == HttpStatus.OK.value()) {
-                        this.data.content.first()
+                        this.data.content.firstOrNull()
                     } else null
                 }
             RegisterPolicyEntity(
@@ -443,7 +443,7 @@ class RegisterService(
         val promotionProgram = dto.registerPoliciesInfo?.promotions?.map {
             val program = customerClient.searchPromotionPrograms(programId = it.promotionId, Pageable.ofSize(1)).run {
                 if (this.status == HttpStatus.OK.value()) {
-                    this.data.content.first()
+                    this.data.content.firstOrNull()
                 } else null
             }
             RegisterPolicyEntity(
@@ -458,7 +458,7 @@ class RegisterService(
             val pricePolicy =
                 customerClient.searchPricePolicy(pricePolicyId = it.pricePolicyId, Pageable.ofSize(1)).run {
                     if (this.status == HttpStatus.OK.value()) {
-                        this.data.content.first()
+                        this.data.content.firstOrNull()
                     } else null
                 }
             RegisterPolicyEntity(

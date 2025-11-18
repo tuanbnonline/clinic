@@ -14,6 +14,8 @@ data class StoragePharmaResponse(
     var pharmaTypeName: String? = null,
     var pharmaName: String? = null,
     var pharmaCode: String? = null,
+    var unitUseId: UUID? = null,
+    var unitStorageId: UUID? = null,
 ) {
     constructor(sp: StoragePharma, p: Pharma?, pt: PharmaType?) : this(
         id = sp.id,
@@ -24,6 +26,8 @@ data class StoragePharmaResponse(
         pharmaTypeName = pt?.name,
         pharmaName = p?.name,
         pharmaCode = p?.code,
+        unitUseId = p?.unitUseId,
+        unitStorageId = p?.unitStorageId
     )
 }
 

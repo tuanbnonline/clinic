@@ -22,4 +22,6 @@ data class SearchRegisterServiceRequest(
     var doctorExeName: String? = null,
     var serviceTypeId: UUID? = null,
     var serviceTypeCode: String? = null,
+    var serviceId: UUID? = null,
+    var date: LocalDate? = null,
 )

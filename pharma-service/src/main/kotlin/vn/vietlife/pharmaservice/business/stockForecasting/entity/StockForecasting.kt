@@ -43,4 +43,5 @@ class StockForecasting(
     @Column(columnDefinition = "hms.forecast_type")
     var type: ForecastType? = null,
     var docRef: UUID? = null,
+    var supplierId: UUID? = null,
 ) : BaseEntity()

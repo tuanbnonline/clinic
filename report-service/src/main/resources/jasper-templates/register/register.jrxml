@@ -37,34 +37,12 @@
     <field name="deptServiceName" class="java.lang.String"/>
     <field name="userServiceName" class="java.lang.String"/>
     <pageHeader height="261">
-        <element kind="image" uuid="fbeff700-f312-491d-ae63-4ba6623841a6" x="0" y="0" width="95" height="40">
-            <expression><![CDATA["assets/logo-vietlife-clinic.png"]]></expression>
-        </element>
-        <element kind="textField" uuid="7024e5d7-eba0-46a8-b286-7dd5c6c8ce1e" stretchType="ElementGroupHeight" x="100"
-                 y="0" width="280" height="15" fontSize="11.0" textAdjust="StretchHeight" blankWhenNull="true"
-                 bold="true" hTextAlign="Right" vTextAlign="Middle">
-            <expression><![CDATA[$P{SITE_NAME}]]></expression>
-        </element>
-        <element kind="textField" uuid="c1845f08-0a56-4aca-b491-03cb8612f824" stretchType="ContainerHeight" x="100"
-                 y="15" width="280" height="15" fontSize="11.0" textAdjust="StretchHeight" blankWhenNull="true"
-                 bold="false" hTextAlign="Right" vTextAlign="Middle">
-            <expression><![CDATA["Địa chỉ: " + $P{SITE_ADDRESS}]]></expression>
-        </element>
-        <element kind="textField" uuid="9e89cd51-d063-431d-aa19-1fe50dd5f407" positionType="Float" x="100" y="30"
-                 width="280" height="15" fontSize="11.0" textAdjust="StretchHeight" blankWhenNull="true" bold="false"
-                 hTextAlign="Right" vTextAlign="Middle">
-            <expression><![CDATA["SĐT: " +$P{SITE_PHONE} + " - Web: " + $P{SITE_WEBSITE}]]></expression>
-        </element>
-        <element kind="textField" uuid="5588bee7-2c95-46e8-a10d-d9e7145e9af7" positionType="Float" x="100" y="45"
-                 width="280" height="15" fontSize="11.0" textAdjust="StretchHeight" blankWhenNull="true" bold="false"
-                 hTextAlign="Right" vTextAlign="Middle">
-            <expression><![CDATA["Email: " + $P{SITE_EMAIL}]]></expression>
-        </element>
         <element kind="textField" uuid="31d3583a-4951-427c-89df-4ea5e2aa1f59" x="0" y="75" width="380" height="25"
                  fontSize="14.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
             <expression><![CDATA["PHIẾU THÔNG TIN TIẾP NHẬN"]]></expression>
         </element>
-        <element kind="line" uuid="c516d918-c959-4f37-9e87-e0feb8810cd3" x="0" y="70" width="381" height="1">
+        <element kind="line" uuid="c516d918-c959-4f37-9e87-e0feb8810cd3" positionType="Float" x="0" y="70" width="381"
+                 height="1">
             <pen lineWidth="0.25"/>
         </element>
         <element kind="frame" uuid="57057a2c-b4ec-4a4e-9f31-50a65bac705c" x="0" y="110" width="380" height="140">
@@ -197,6 +175,31 @@
                 <property name="com.jaspersoft.layout.grid.rowspan" value="1"/>
                 <property name="com.jaspersoft.layout.grid.colspan" value="1"/>
                 <property name="com.jaspersoft.layout.grid.weight.fixed" value="false"/>
+            </element>
+        </element>
+        <element kind="frame" uuid="62b5a88c-ef96-4079-ad58-dd89022a7fd3" x="0" y="0" width="380" height="60">
+            <element kind="image" uuid="fbeff700-f312-491d-ae63-4ba6623841a6" x="0" y="0" width="95" height="40">
+                <expression><![CDATA["assets/logo-vietlife-clinic.png"]]></expression>
+            </element>
+            <element kind="textField" uuid="7024e5d7-eba0-46a8-b286-7dd5c6c8ce1e" stretchType="ElementGroupHeight"
+                     x="100" y="0" width="280" height="15" fontSize="11.0" textAdjust="StretchHeight"
+                     blankWhenNull="true" bold="true" hTextAlign="Right" vTextAlign="Middle">
+                <expression><![CDATA[$P{SITE_NAME}]]></expression>
+            </element>
+            <element kind="textField" uuid="c1845f08-0a56-4aca-b491-03cb8612f824" stretchType="ContainerHeight" x="100"
+                     y="15" width="280" height="15" fontSize="11.0" textAdjust="StretchHeight" blankWhenNull="true"
+                     bold="false" hTextAlign="Right" vTextAlign="Middle">
+                <expression><![CDATA["Địa chỉ: " + $P{SITE_ADDRESS}]]></expression>
+            </element>
+            <element kind="textField" uuid="9e89cd51-d063-431d-aa19-1fe50dd5f407" positionType="Float" x="100" y="30"
+                     width="280" height="15" fontSize="11.0" textAdjust="StretchHeight" blankWhenNull="true"
+                     bold="false" hTextAlign="Right" vTextAlign="Middle">
+                <expression><![CDATA["SĐT: " +$P{SITE_PHONE} + " - Web: " + $P{SITE_WEBSITE}]]></expression>
+            </element>
+            <element kind="textField" uuid="5588bee7-2c95-46e8-a10d-d9e7145e9af7" positionType="Float" x="100" y="45"
+                     width="280" height="15" fontSize="11.0" textAdjust="StretchHeight" blankWhenNull="true"
+                     bold="false" hTextAlign="Right" vTextAlign="Middle">
+                <expression><![CDATA["Email: " + $P{SITE_EMAIL}]]></expression>
             </element>
         </element>
         <property name="com.jaspersoft.studio.unit.height" value="px"/>

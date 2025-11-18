@@ -16,6 +16,8 @@ interface StoragePharmaRepository:JpaRepository<StoragePharma, UUID> {
             left join Pharma p on sp.pharmaId = p.id and p.isDeleted = false
             left join PharmaType pt on sp.pharmaTypeId = pt.id and pt.isDeleted = false
         where sp.siteId = :#{#search.siteId} and sp.storageId = :#{#search.storageId}
+        and (coalesce(:#{#search.pharmaTypeId},null) is null or sp.pharmaTypeId = :#{#search.pharmaTypeId}) 
+        and (coalesce(:#{#search.keyword},null) is null or lower(function('unaccent',p.name) ) like concat('%',lower(function('unaccent',:#{#search.keyword})),'%')) 
     """)
     fun search(search: SearchStoragePharmaRequest, pageable: Pageable): Page<StoragePharmaResponse>
 }
