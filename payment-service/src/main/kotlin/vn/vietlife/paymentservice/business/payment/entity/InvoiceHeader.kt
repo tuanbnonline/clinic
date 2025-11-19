@@ -35,6 +35,7 @@ class InvoiceHeader(
     var sellerEmail: String? = null,
     var buyerTaxCode: String? = null,
     var buyerName: String? = null,
+    var buyerCompany: String? = null,
     var buyerAddress: String? = null,
     var buyerPhone: String? = null,
     var buyerBank: String? = null,
