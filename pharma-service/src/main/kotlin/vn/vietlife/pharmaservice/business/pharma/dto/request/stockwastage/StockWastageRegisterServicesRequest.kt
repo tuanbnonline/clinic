@@ -1,5 +1,7 @@
 package vn.vietlife.pharmaservice.business.pharma.dto.request.stockwastage
 
+import vn.vietlife.utils.feign.dto.request.outpatient.ExamPrescriptionItem
+import vn.vietlife.utils.feign.dto.request.paraclinical.ClsMaterialsUsedItem
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.util.*
@@ -29,7 +31,40 @@ data class StockWastageRegisterServicesItem(
     var noFee: Boolean? = null,
     var guide: String? = null,
     var note: String? = null,
-)
+) {
+    fun toClsMaterialsUsedItems(): ClsMaterialsUsedItem {
+        return ClsMaterialsUsedItem(
+            pharmaId = this.pharmaId,
+            unit = this.unit,
+            quantityBase = this.quantityBase,
+            quantity = this.quantity,
+            batchNumber = this.batchNumber,
+            expireDate = this.expireDate,
+            pricePurchase = this.pricePurchase,
+            priceCost = this.priceCost,
+            guide = this.guide,
+            note = this.note,
+            docRef = this.docRef,
+            docReceiptId = this.docReceiptId,
+            noFee = this.noFee,
+        )
+    }
+
+    fun toExamPrescriptionItem(): ExamPrescriptionItem {
+        return ExamPrescriptionItem(
+            itemId = this.pharmaId,
+            unitUse = this.unit,
+            totalQty = this.quantity?.toLong(),
+            guideUseText = this.guide,
+            note = this.note,
+            batchNumber = this.batchNumber,
+            expireDate = this.expireDate,
+            price = this.pricePurchase?.toDouble(),
+            totalAmount = (pricePurchase ?: 0.0).toDouble() * (quantity ?: 0.0),
+            isFree = this.noFee,
+        )
+    }
+}
 
 data class StockWastageRegisterServicesGeneral(
     var storageId: UUID? = null,
@@ -39,4 +74,7 @@ data class StockWastageRegisterServicesGeneral(
 data class RegisterServiceInfo(
     var serviceTypeCode: String? = null,
     var registerServiceId: UUID? = null,
+    var registerId: UUID? = null,
+    var patientId: UUID? = null,
+    var examId: UUID? = null,
 )

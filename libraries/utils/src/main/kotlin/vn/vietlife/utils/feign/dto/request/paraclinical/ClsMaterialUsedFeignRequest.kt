@@ -10,12 +10,12 @@ data class ClsMaterialUsedFeignRequest(
     var registerServiceId: UUID? = null,
     var storageOrderId: UUID? = null,
     var storageOutId: UUID? = null,
-    var items: MutableList<ClsMaterialsUsedItems> = mutableListOf(),
+    var items: MutableList<ClsMaterialsUsedItem> = mutableListOf(),
 ) {
 
 }
 
-data class ClsMaterialsUsedItems(
+data class ClsMaterialsUsedItem(
     var id: UUID? = null,
     var pharmaId: UUID? = null,
     var unit: UUID? = null,
@@ -30,6 +30,5 @@ data class ClsMaterialsUsedItems(
     var docRef: UUID? = null,
     var docReceiptId: UUID? = null,
     var noFee: Boolean? = null,
-
     ) {
 }

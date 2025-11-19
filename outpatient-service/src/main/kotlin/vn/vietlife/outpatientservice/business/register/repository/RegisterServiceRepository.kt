@@ -536,8 +536,10 @@ where rs.is_active = true
         SELECT
             rs.id                    AS registerServiceId,
             rs.id||'_'||gs                    AS registerServiceIdTime,
+            r.id                   AS registerId,
             r.code                   AS registerCode,
             rs.register_order_number AS registerOrderCode,
+            p.id                   AS patientId,
             p.code                   AS patientCode,
             p.full_name              AS patientName,
             gender.name              AS patientGender,
@@ -547,6 +549,7 @@ where rs.is_active = true
             rs.start_time            AS startTime,
             rs.service_id            AS serviceId,
             st.code                  AS serviceTypeCode,
+            ex.id                    AS examId,
             gs AS item_no
         FROM hms.register_service rs
          LEFT JOIN hms.register r
