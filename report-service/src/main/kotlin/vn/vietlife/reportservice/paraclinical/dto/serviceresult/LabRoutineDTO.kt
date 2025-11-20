@@ -28,6 +28,7 @@ class RoutineServiceParameterTestResultProjection(
     var typeData: String? = null, //    NUMERIC("Số"), //Định lượng
     //    TEXT("Ký tự"),//Định tính
     var abnormalFlag: String? = null, // Cờ bất thường: L,H,N; L-> LOW-> canh trái, H->HIGH -> canh phải, N->NORMAL -> Canh Giữa
+    var orderNum: Int? = null,
 ) : RoutineServiceTestResult() {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true

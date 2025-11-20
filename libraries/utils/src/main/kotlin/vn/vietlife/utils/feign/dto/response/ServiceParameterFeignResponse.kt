@@ -9,4 +9,5 @@ data class ServiceParameterFeignResponse(
     var parameterCode: String? = null,
     var parameterName: String? = null,
     var unit: String? = null,
+    var orderNum: Int? = null,
 )

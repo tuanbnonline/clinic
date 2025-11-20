@@ -4,31 +4,37 @@ import org.modelmapper.ModelMapper
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
-import org.springframework.data.jpa.domain.AbstractPersistable_.id
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.multipart.MultipartFile
-import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.file.ObjectType
 import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 import vn.vietlife.paraclinicalservice.business.service.LabServiceResultHeaderService
-import vn.vietlife.paraclinicalservice.lab.event.RegisterOrderExecutedEvent
-import vn.vietlife.paraclinicalservice.lab.event.RegisterServiceExecutedEvent
 import vn.vietlife.paraclinicalservice.lab.screen.LabTestResultRepository
+import vn.vietlife.paraclinicalservice.lab.shared.AbstractServiceTestResultService
+import vn.vietlife.paraclinicalservice.lab.shared.AttachmentService
+import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenService
 import vn.vietlife.utils.RequestUtils
-import vn.vietlife.utils.feign.FileClient
+import vn.vietlife.utils.exception.OperationException
 import java.time.LocalDateTime
 import java.util.*
 
 @Service
 class OutServiceService(
     private val labTestResultRepository: LabTestResultRepository,
-    private val serviceResultHeaderService: LabServiceResultHeaderService,
-    private val eventPublisher: ApplicationEventPublisher,
-    private val modelMapper: ModelMapper,
-    private val requestUtils: RequestUtils,
-    private val i18n: I18n,
-    private val fileClient: FileClient
+    labServiceResultHeaderService: LabServiceResultHeaderService,
+    specimenService: SpecimenService,
+    eventPublisher: ApplicationEventPublisher,
+    modelMapper: ModelMapper,
+    requestUtils: RequestUtils,
+    attachmentService: AttachmentService
+) : AbstractServiceTestResultService(
+    eventPublisher,
+    labServiceResultHeaderService,
+    specimenService,
+    modelMapper,
+    attachmentService,
+    requestUtils
 ) {
     fun searchOutService(searchModel: OutServiceSearch, pageable: Pageable): Page<OutServiceSearchResponse> {
         return labTestResultRepository.searchOutService(searchModel, pageable)
@@ -36,7 +42,7 @@ class OutServiceService(
 
     @Transactional
     fun sendOutService(resultHeaderId: UUID, param: SentOutServiceRequest) {
-        val serviceResultHeader = serviceResultHeaderService.findById(resultHeaderId)
+        val serviceResultHeader = getServiceResultHeaderByResultHeaderId(resultHeaderId)
         serviceResultHeader.status = ClsServiceResultHeaderStatus.TAKE_OUT
         serviceResultHeader.sentOutAt = LocalDateTime.now()
         modelMapper.map(param, serviceResultHeader)
@@ -52,46 +58,41 @@ class OutServiceService(
     fun reportedOutService(
         resultHeaderId: UUID,
         param: ReportedOutServiceRequest,
-        attachFiles: List<MultipartFile>?
+        resultHeaderAttachFiles: List<MultipartFile>?
     ) {
-        val serviceResultHeader = serviceResultHeaderService.findById(resultHeaderId)
+        val serviceResultHeader= saveResultHeader(resultHeaderId,null,resultHeaderAttachFiles)
         modelMapper.map(param, serviceResultHeader)
         serviceResultHeader.status = ClsServiceResultHeaderStatus.PENDING_RESULT
-        serviceResultHeader.reportedAt = LocalDateTime.now()
-        if (attachFiles?.isNotEmpty() == true)
-            fileClient.uploadLocalMultipleFiles(attachFiles, serviceResultHeader.id!!, ObjectType.SERVICE_RESULT_HEADER)
     }
 
     @Transactional
-    fun deliveryOutService(resultHeaderId: UUID) {
-        val serviceResultHeader = serviceResultHeaderService.findById(resultHeaderId)
-        serviceResultHeader.status = ClsServiceResultHeaderStatus.COMPLETE
-        serviceResultHeader.signedBy = requestUtils.getEmployeeId()
-        serviceResultHeader.signedAt = LocalDateTime.now()
-
-        if (serviceResultHeader.registerServiceId == null)
-            eventPublisher.publishEvent(RegisterOrderExecutedEvent(serviceResultHeader.registerOrderId!!))
-        else
-            eventPublisher.publishEvent(RegisterServiceExecutedEvent(serviceResultHeader.registerServiceId!!))
+    fun deliveryOutService(resultHeaderId: UUID, param: SignedOutServiceRequest, resultHeaderAttachFiles: List<MultipartFile>?) {
+        val serviceResultHeader = deliveryResult(resultHeaderId)
+        if (param.signedBy != null)
+            serviceResultHeader.signedBy = param.signedBy
+        serviceResultHeader.note = param.note
+        //1. Cần xử lý dong này trước, trường hợp khi xóa file củ , upfile mới
+        attachmentService.updateMultiAttachment(resultHeaderId, ObjectType.SERVICE_RESULT_HEADER, param.attachmentIds)
+        //2.
+        attachmentService.uploadMultiAttachFile(resultHeaderId, ObjectType.SERVICE_RESULT_HEADER, resultHeaderAttachFiles)
     }
 
     fun getDetailOutService(resultHeaderId: UUID): SendOutServiceDetailResponse {
-        val serviceResultHeader = serviceResultHeaderService.findById(resultHeaderId)
+        val serviceResultHeader = getServiceResultHeaderByResultHeaderId(resultHeaderId)
         val dto = modelMapper.map(serviceResultHeader, SendOutServiceDetailResponse::class.java)
-        dto.attachments =
-            fileClient.getByObjectIdAndObjectType(serviceResultHeader.id!!, ObjectType.SERVICE_RESULT_HEADER).run {
-                data?.map {
-                    SendOutAttachmentResponse().apply {
-                        id = it.id
-                        fileName = it.fileName
-                        fileUrl = it.publicUrl
-                    }
-                } ?: emptyList()
-            }
+        dto.attachments = attachmentService.getAllAttachmentByObjectIdAndObjectType(
+            serviceResultHeader.id!!,
+            ObjectType.SERVICE_RESULT_HEADER
+        )
         return dto
     }
 
-    fun deleteAttachFile(resultHeaderId: UUID, attachmentId: UUID) {
-        fileClient.deleteById(attachmentId)
+
+    override fun confirmServiceTestResult(resultHeaderId: UUID, serviceId: UUID) {
+        throw OperationException("confirmServiceTestResult.notSupport", "confirmServiceTestResult.notSupport")
+    }
+
+    override fun isAllConfirmed(resultHeaderId: UUID): Boolean {
+        return true
     }
 }

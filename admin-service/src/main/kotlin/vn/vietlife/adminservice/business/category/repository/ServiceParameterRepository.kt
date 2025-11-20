@@ -16,6 +16,14 @@ interface ServiceParameterRepository : JpaRepository<ClsServiceParameter, UUID> 
 
     fun findAllByServiceIdIn(serviceIds: Collection<UUID>, pageable: Pageable): Page<ClsServiceParameter>
 
+    @Query(
+        """
+        FROM ClsServiceParameter WHERE serviceId = :serviceId
+        ORDER BY orderNum ASC NULLS LAST
+    """
+    )
+    fun findAllByServiceIdOrderByOrderNumLastNull(serviceId: UUID, pageable: Pageable): Page<ClsServiceParameter>
+
     @Modifying
     @Query(
         """
@@ -29,8 +37,8 @@ interface ServiceParameterRepository : JpaRepository<ClsServiceParameter, UUID> 
         """
                 SELECT sp
                 FROM ClsServiceParameter sp 
-                WHERE CONCAT(sp.serviceId,sp.parameterCode)  IN (:concatServiceIdParameterCodelist)
+                WHERE  sp.serviceId = :serviceId AND sp.parameterCode = :parameterCode
     """
     )
-    fun findAllByConcatServiceIdParameterCodeIn(concatServiceIdParameterCodelist: Collection<String>): List<ClsServiceParameter>
+    fun findByServiceIdAndParameterCode(serviceId: UUID, parameterCode: String): Optional<ClsServiceParameter>
 }

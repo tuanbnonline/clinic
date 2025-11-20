@@ -3,7 +3,6 @@ package vn.vietlife.paraclinicalservice.lab.screen.out_service
 import org.springframework.beans.propertyeditors.StringTrimmerEditor
 import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.WebDataBinder
-import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.InitBinder
 import org.springframework.web.bind.annotation.PathVariable
@@ -52,25 +51,18 @@ class OutServiceController(
     @PostMapping("/{resultHeaderId}/reported")
     fun reportedOutService(
         @PathVariable resultHeaderId: UUID,
-        @RequestPart attachFiles: List<MultipartFile>,
+        @RequestPart(name = "resultHeaderAttachFile",required = false) resultHeaderAttachFiles: List<MultipartFile>?,
         @RequestPart param: ReportedOutServiceRequest
-    ) = BaseResponse(outServiceService.reportedOutService(resultHeaderId, param, attachFiles))
+    ) = BaseResponse(outServiceService.reportedOutService(resultHeaderId, param, resultHeaderAttachFiles))
 
-    //Xoa file dinh kem
-    @DeleteMapping("/{resultHeaderId}/attachment/{attachmentId}")
-    fun deleteAttachment(
-        @PathVariable resultHeaderId: UUID,
-        @PathVariable attachmentId: UUID,
-    ) = BaseResponse(outServiceService.deleteAttachFile(resultHeaderId,attachmentId))
 
     //Tra KQ Xet nghiem GUI NGOAI
     @PostMapping("/{resultHeaderId}/delivery")
     fun deliveryOutService(
         @PathVariable resultHeaderId: UUID,
-        @RequestPart(required = false) attachFiles: List<MultipartFile>?,
-        @RequestPart(required = false) param: ReportedOutServiceRequest
+        @RequestPart(name = "resultHeaderAttachFile",required = false) resultHeaderAttachFiles: List<MultipartFile>?,
+        @RequestPart(required = false) param: SignedOutServiceRequest
     ): BaseResponse<Unit> {
-        outServiceService.reportedOutService(resultHeaderId, param, attachFiles)
-        return BaseResponse(outServiceService.deliveryOutService(resultHeaderId))
+        return BaseResponse(outServiceService.deliveryOutService(resultHeaderId, param, resultHeaderAttachFiles))
     }
 }
