@@ -59,6 +59,7 @@ import java.util.stream.Collectors
 import vn.vietlife.exporter.ExcelExporter
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.SearchOtherMedicalServiceOrdersListRequest
 import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.OtherMedicalServiceOrdersListDTO
+import java.time.LocalDate
 
 @Service
 @Transactional
@@ -810,16 +811,26 @@ class RegisterServiceService(
                 )
             }
 
-        updateOtherMedicalServiceOrdersListStatusProcess(registerServiceUpdate.status, registerServiceUpdate.feeStatus, registerServiceUpdate)
+        updateOtherMedicalServiceOrdersListStatusProcess(registerServiceUpdate.status,
+            registerServiceUpdate.feeStatus,
+            registerServiceUpdate.confirmAt,
+            registerServiceUpdate)
     }
 
     fun updateOtherMedicalServiceOrdersListStatusProcess(
         oldStatus: RegisterServiceStatus?,
         oldFeeStatus: FeeStatus?,
+        oldConfirmDate: LocalDateTime?,
         registerServiceUpdate: RegisterServiceEntity
     ) {
         if (oldFeeStatus != FeeStatus.PAID) {
             throw ValidationException("oldFeeStatus.notFound", "Trạng thái thanh toán không có")
+        }
+
+        if (oldStatus == RegisterServiceStatus.EXECUTED
+            && oldConfirmDate != null
+            && LocalDate.now().isAfter(oldConfirmDate.toLocalDate())) {
+            throw ValidationException("oldConfirmDate.notFound", "Quá ngày hủy hoàn thành")
         }
 
         val newStatus = when (oldStatus) {
