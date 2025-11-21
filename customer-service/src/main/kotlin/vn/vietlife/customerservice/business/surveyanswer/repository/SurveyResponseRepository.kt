@@ -1,45 +1,76 @@
-package vn.vietlife.adminservice.business.category.repository
+package vn.vietlife.customerservice.business.surveyanswer.repository
 
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.data.repository.query.Param
-import vn.vietlife.adminservice.business.category.dto.request.SearchSurveyResponseRequest
-import vn.vietlife.adminservice.business.category.dto.response.SurveyResponseProjection
-import vn.vietlife.adminservice.business.category.dto.response.SurveyResponseResponse
-import vn.vietlife.adminservice.business.category.entity.SurveyResponse
+import vn.vietlife.customerservice.business.surveyanswer.dto.projection.SurveyResponseProjection
+import vn.vietlife.customerservice.business.surveyanswer.dto.request.SearchSurveyResponseRequest
+import vn.vietlife.customerservice.business.surveyanswer.entity.SurveyResponse
 import java.util.*
 
 interface SurveyResponseRepository : JpaRepository<SurveyResponse, UUID> {
 
     @Query(
         """
-        select new vn.vietlife.adminservice.business.category.dto.response.SurveyResponseResponse(sr, s.name, '')
-        from SurveyResponse sr
-            left join Survey s on s.id = sr.surveyId
+        select  
+              sr.id as  id,
+              sr.code as  code,
+              sr.name as  name,
+              sr.description as  description,
+              sr.is_active as  isActive,
+              sr.order_num as  orderNum,
+              sr.survey_id as  surveyId,
+              s.name as  surveyName,
+              sr.patient_id as  patientId,
+              '' as  patientName,
+              sr.register_id as  registerId,
+              sr.exam_id as  examId,
+              sr.is_confirmed as  isConfirmed,
+              sr.customer_name as  customerName,
+              sr.phone_number as  phoneNumber,
+              sr.submitted_at as  submittedAt
+        from hms.survey_response sr
+            left join system.sys_survey s on s.id = sr.survey_id
         where (coalesce(:#{#search.keyword},null) is null or lower(s.name) like concat('%',lower(:#{#search.keyword}),'%') )
         and (coalesce(:#{#search.surveyName},null) is null or lower(s.name) like concat('%',lower(:#{#search.surveyName}),'%') )
-        and (coalesce(:#{#search.customerName},null) is null or lower(sr.customerName) like concat('%',lower(:#{#search.customerName}),'%') )
-        and (coalesce(:#{#search.phoneNumber},null) is null or lower(sr.phoneNumber) like concat('%',lower(:#{#search.phoneNumber}),'%') )
-    """
+        and (coalesce(:#{#search.customerName},null) is null or lower(sr.customer_name) like concat('%',lower(:#{#search.customerName}),'%') )
+        and (coalesce(:#{#search.phoneNumber},null) is null or lower(sr.phone_number) like concat('%',lower(:#{#search.phoneNumber}),'%') )
+    """, nativeQuery = true
     )
-    fun search(search: SearchSurveyResponseRequest, pageable: Pageable): Page<SurveyResponseResponse>
+    fun search(search: SearchSurveyResponseRequest, pageable: Pageable): Page<SurveyResponseProjection>
 
 
     @Query(
         """
-        select new vn.vietlife.adminservice.business.category.dto.response.SurveyResponseResponse(sr,s.name, '')
-        from SurveyResponse sr
-            left join Survey s on s.id = sr.surveyId
-        where sr.id = :id and sr.isActive = :isActive and sr.isDeleted = :isDeleted
-    """
+        select 
+              sr.id as  id,
+              sr.code as  code,
+              sr.name as  name,
+              sr.description as  description,
+              sr.is_active as  isActive,
+              sr.order_num as  orderNum,
+              sr.survey_id as  surveyId,
+              s.name as  surveyName,
+              sr.patient_id as  patientId,
+              '' as  patientName,
+              sr.register_id as  registerId,
+              sr.exam_id as  examId,
+              sr.is_confirmed as  isConfirmed,
+              sr.customer_name as  customerName,
+              sr.phone_number as  phoneNumber,
+              sr.submitted_at as  submittedAt
+        from hms.survey_response sr
+            left join system.sys_survey s on s.id = sr.survey_id
+        where sr.id = :id and sr.is_active = :isActive and sr.is_deleted = :isDeleted
+    """, nativeQuery = true
     )
     fun findByIdAndIsActiveAndIsDeleted(
         @Param("id") id: UUID,
         @Param("isActive") isActive: Boolean = true,
         @Param("isDeleted") isDeleted: Boolean = false,
-    ): Optional<SurveyResponseResponse>
+    ): Optional<SurveyResponseProjection>
 
     @Query(
         """
@@ -60,9 +91,9 @@ interface SurveyResponseRepository : JpaRepository<SurveyResponse, UUID> {
             sr.phone_number AS phoneNumber,
             sr.submitted_at AS submittedAt,
             MAX(sa.last_updated_at) OVER (PARTITION BY sr.id) AS lastAnswerAt
-        FROM system.sys_survey_response sr
+        FROM hms.survey_response sr
             LEFT JOIN system.sys_survey s on s.id = sr.survey_id
-            LEFT JOIN system.sys_survey_answer sa ON sr.id = sa.survey_response_id
+            LEFT JOIN hms.survey_answer sa ON sr.id = sa.survey_response_id
             LEFT JOIN hms.patient p ON p.id = sr.patient_id
         WHERE sr.patient_id = :patientId
     """, nativeQuery = true
@@ -88,9 +119,9 @@ interface SurveyResponseRepository : JpaRepository<SurveyResponse, UUID> {
                    sr.phone_number  AS phoneNumber,
                    sr.submitted_at  AS submittedAt,
                    MAX(sa.last_updated_at) OVER (PARTITION BY sr.id) AS lastAnswerAt
-            FROM system.sys_survey_response sr
+            FROM hms.survey_response sr
                      LEFT JOIN system.sys_survey s on s.id = sr.survey_id
-                     LEFT JOIN system.sys_survey_answer sa ON sr.id = sa.survey_response_id
+                     LEFT JOIN hms.survey_answer sa ON sr.id = sa.survey_response_id
                      LEFT JOIN hms.patient p ON p.id = sr.patient_id
             WHERE sr.is_confirmed = false
               AND (sr.patient_id IS NULL OR (sr.patient_id = :patientId AND sr.exam_id <> :examId))
@@ -117,9 +148,9 @@ interface SurveyResponseRepository : JpaRepository<SurveyResponse, UUID> {
                sr.phone_number  AS phoneNumber,
                sr.submitted_at  AS submittedAt,
                MAX(sa.last_updated_at) OVER (PARTITION BY sr.id) AS lastAnswerAt
-        FROM system.sys_survey_response sr
+        FROM hms.survey_response sr
                  LEFT JOIN system.sys_survey s on s.id = sr.survey_id
-                 LEFT JOIN system.sys_survey_answer sa ON sr.id = sa.survey_response_id
+                 LEFT JOIN hms.survey_answer sa ON sr.id = sa.survey_response_id
                  LEFT JOIN hms.patient p ON p.id = sr.patient_id
         WHERE sr.register_id = :registerId AND sr.exam_id = :examId AND sr.patient_id = :patientId 
     """, nativeQuery = true

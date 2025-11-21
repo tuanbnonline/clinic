@@ -7,6 +7,8 @@ import vn.vietlife.paymentservice.business.payment.entity.HmsFeeDiscount
 import vn.vietlife.paymentservice.business.payment.entity.MembershipHistory
 import vn.vietlife.paymentservice.business.payment.repository.MembershipHistoryRepository
 import java.time.LocalDate
+import java.util.*
+import kotlin.jvm.optionals.getOrNull
 
 @Service
 class MembershipHistoryService(
@@ -38,5 +40,12 @@ class MembershipHistoryService(
             throw e
         }
 
+    }
+
+    fun deleteMembershipHistory(id: UUID): MembershipHistory? {
+        return repo.findById(id).getOrNull()?.apply {
+            isDeleted = true
+            repo.save(this)
+        }
     }
 }

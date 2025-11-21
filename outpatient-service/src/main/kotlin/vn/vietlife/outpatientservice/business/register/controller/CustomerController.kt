@@ -3,6 +3,7 @@ package vn.vietlife.outpatientservice.business.register.controller
 import org.springframework.data.domain.Pageable
 import org.springframework.http.MediaType
 import org.springframework.web.bind.annotation.*
+import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.outpatientservice.business.register.dto.request.CustomerRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.PatientSearchRequestDTO
 import vn.vietlife.outpatientservice.business.register.service.CustomerService
@@ -14,7 +15,7 @@ import java.util.*
 @RequestMapping("/api/v1/customers")
 class CustomerController(
     val patientService: PatientService,
-    val customerService: CustomerService
+    val customerService: CustomerService,
 ) {
 
     @GetMapping("/{id}")
@@ -28,6 +29,17 @@ class CustomerController(
 
     @PostMapping(consumes = [MediaType.MULTIPART_FORM_DATA_VALUE])
     fun createCustomer(@ModelAttribute request: CustomerRequest) = BaseResponse(customerService.createCustomer(request))
+
+    @PostMapping("feign", consumes = [MediaType.MULTIPART_FORM_DATA_VALUE])
+    fun createCustomerFeign(
+        @RequestPart("request") request: CustomerRequest,
+        @RequestPart("avatar") avatar: MultipartFile?,
+    ) =
+        BaseResponse(customerService.createCustomer(request.apply {
+            if (administrativeInfo.avatar == null) {
+                administrativeInfo.avatar = avatar
+            }
+        }))
 
     @GetMapping
     fun searchPatient(search: PatientSearchRequestDTO, pageable: Pageable) =

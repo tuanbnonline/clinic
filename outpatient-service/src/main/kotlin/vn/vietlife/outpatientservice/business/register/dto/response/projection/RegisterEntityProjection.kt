@@ -59,5 +59,6 @@ interface RegisterEntityProjection {
 
     fun getDocTypeCode(): String?
     fun getDiagnosis(): String?
+    fun getResourceCooperate(): UUID?
 
 }

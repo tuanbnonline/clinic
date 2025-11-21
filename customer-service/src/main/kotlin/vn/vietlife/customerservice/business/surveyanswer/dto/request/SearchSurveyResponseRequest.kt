@@ -1,4 +1,4 @@
-package vn.vietlife.adminservice.business.category.dto.request
+package vn.vietlife.customerservice.business.surveyanswer.dto.request
 
 data class SearchSurveyResponseRequest(
     val keyword: String? = null,

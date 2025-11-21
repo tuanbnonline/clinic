@@ -14,4 +14,7 @@ class FacilityController(
 ) {
     @GetMapping("by-doctor")
     fun getByDoctor(doctorId: UUID) = BaseResponse(facilityService.getByDoctor(doctorId))
+
+    @GetMapping("by-cooperate")
+    fun getCooperate() = BaseResponse(facilityService.getCooperate())
 }

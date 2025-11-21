@@ -1,11 +1,11 @@
-package vn.vietlife.adminservice.business.category.service.impl
+package vn.vietlife.customerservice.business.surveyanswer.service
 
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
-import vn.vietlife.adminservice.business.category.dto.request.SurveyAnswerRequestDTO
-import vn.vietlife.adminservice.business.category.dto.response.SurveyAnswerResponse
-import vn.vietlife.adminservice.business.category.entity.SurveyAnswer
-import vn.vietlife.adminservice.business.category.repository.SurveyAnswerRepository
+import vn.vietlife.customerservice.business.surveyanswer.dto.projection.SurveyAnswerProjection
+import vn.vietlife.customerservice.business.surveyanswer.dto.request.SurveyAnswerRequestDTO
+import vn.vietlife.customerservice.business.surveyanswer.entity.SurveyAnswer
+import vn.vietlife.customerservice.business.surveyanswer.repository.SurveyAnswerRepository
 import java.util.*
 
 @Service
@@ -42,7 +42,7 @@ class SurveyAnswerService(
         )
     }
 
-    fun getAnswerByResponseId(responseId: UUID): List<SurveyAnswerResponse> {
+    fun getAnswerByResponseId(responseId: UUID): List<SurveyAnswerProjection> {
         return repository.findByResponseId(responseId)
     }
 }

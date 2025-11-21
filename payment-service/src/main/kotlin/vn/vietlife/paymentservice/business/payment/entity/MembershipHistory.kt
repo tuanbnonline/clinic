@@ -23,4 +23,5 @@ class MembershipHistory(
     var point: Int? = null,
     var level: Int? = null,
     var serial: String? = null,
+    var isDeleted: Boolean? = false,
 ) : BaseEntity()

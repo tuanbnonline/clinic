@@ -18,6 +18,7 @@ import vn.vietlife.paymentservice.business.payment.entity.HmsFeeDiscountDetail
 import vn.vietlife.paymentservice.business.payment.repository.FeeDiscountDetailRepository
 import vn.vietlife.paymentservice.business.payment.repository.FeeDiscountRepository
 import vn.vietlife.utils.RequestUtils
+import vn.vietlife.utils.feign.dto.request.payment.DeleteByRegisterPolicy
 import vn.vietlife.utils.jpa.JpaUtils
 import java.math.BigDecimal
 import java.time.LocalDateTime
@@ -31,7 +32,7 @@ class FeeDiscountService(
     private val modelMapper: ModelMapper,
     private val requestUtils: RequestUtils,
     private val jpaUtils: JpaUtils,
-    ) {
+) {
 
     val logger = LoggerFactory.getLogger(this::class.java)
 
@@ -87,7 +88,7 @@ class FeeDiscountService(
     fun getLstFeeDiscountByRegisterId(
         registerId: UUID,
         isPayment: Boolean,
-        pageable: Pageable
+        pageable: Pageable,
     ): Page<FeeDiscountResponseDTO> {
         return feeDiscountRepository.getLstFeeDiscountByRegisterId(registerId, isPayment, pageable)
     }
@@ -154,13 +155,26 @@ class FeeDiscountService(
 
     fun search(search: DiscountSearchModel?, pageable: Pageable): Page<FeeDiscountSearchDataModel> {
         val siteId = requestUtils.getSiteId()
-        return feeDiscountRepository.search(search,siteId, pageable)
+        return feeDiscountRepository.search(search, siteId, pageable)
     }
 
     fun delete(id: UUID): HmsFeeDiscount {
         val feeDiscount = feeDiscountRepository.findById(id).get()
         feeDiscount.isDeleted = true
         return feeDiscountRepository.save(feeDiscount)
+    }
+
+    fun deleteByDiscountRefIdNotAndRegisterId(request: DeleteByRegisterPolicy): List<HmsFeeDiscount> {
+        if (request.registerId == null || request.discountRefs.isEmpty()) return emptyList()
+        return feeDiscountRepository.findAllByDiscountRefNotInAndRegisterId(request.discountRefs, request.registerId!!)
+            .map {
+                it.isDeleted = true
+                when (it.discountType) {
+
+                }
+
+                feeDiscountRepository.save(it)
+            }
     }
 
 }

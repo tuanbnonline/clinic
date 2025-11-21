@@ -4,8 +4,10 @@ import org.springframework.cloud.openfeign.FeignClient
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
+import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.utils.feign.config.FeignConfig
+import vn.vietlife.utils.feign.config.MultipartFeignConfig
 import vn.vietlife.utils.feign.dto.request.CreatePatientDTO
 import vn.vietlife.utils.feign.dto.request.outpatient.CustomerFeignRequest
 import vn.vietlife.utils.feign.dto.request.outpatient.ExamPrescriptionFeignRequest
@@ -14,7 +16,7 @@ import vn.vietlife.utils.feign.dto.response.feign.RegisterServiceFeignResponse
 import vn.vietlife.utils.payload.FeignResponse
 import java.util.*
 
-@FeignClient(name = "outpatient-service", configuration = [FeignConfig::class])
+@FeignClient(name = "outpatient-service", configuration = [FeignConfig::class, MultipartFeignConfig::class])
 interface OutpatientClient {
 
     @PostMapping("/api/v1/patients")
@@ -24,9 +26,10 @@ interface OutpatientClient {
     @GetMapping("/api/v1/patients/{id}")
     fun getById(@PathVariable id: UUID): FeignResponse<PatientFeignResponse>
 
-    @PostMapping("api/v1/customers", consumes = [MediaType.MULTIPART_FORM_DATA_VALUE])
+    @PostMapping("api/v1/customers/feign", consumes = [MediaType.MULTIPART_FORM_DATA_VALUE])
     fun createCustomer(
-        @ModelAttribute request: CustomerFeignRequest,
+        @RequestPart("request", required = false) request: CustomerFeignRequest?, // Tên phải khớp
+        @RequestPart("avatar", required = false) avatar: MultipartFile?, // Tên phải khớp
     ): FeignResponse<PatientFeignResponse>
 
     @GetMapping("/api/v1/register-service/{id}")

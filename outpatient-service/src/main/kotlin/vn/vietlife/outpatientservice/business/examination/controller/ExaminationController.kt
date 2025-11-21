@@ -1,40 +1,21 @@
 package vn.vietlife.outpatientservice.business.examination.controller
 
 import org.springframework.data.domain.Pageable
-import org.springframework.web.bind.annotation.DeleteMapping
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.PatchMapping
-import org.springframework.web.bind.annotation.PathVariable
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.RequestBody
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RestController
-import vn.vietlife.outpatientservice.business.examination.dto.request.AdditionalSpecialtyRequest
-import vn.vietlife.outpatientservice.business.examination.dto.request.CancelExamRequest
-import vn.vietlife.outpatientservice.business.examination.dto.request.ExamConclusionRequest
-import vn.vietlife.outpatientservice.business.examination.dto.request.ExamPrescriptionConsumableRequest
-import vn.vietlife.outpatientservice.business.examination.dto.request.ExaminationSearch
+import org.springframework.web.bind.annotation.*
+import vn.vietlife.outpatientservice.business.examination.dto.request.*
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamNursingResponse
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamOverviewResponse
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamSurveyDTO
 import vn.vietlife.outpatientservice.business.examination.entity.ExamPrescriptionManualDetailEntity
 import vn.vietlife.outpatientservice.business.examination.entity.ExamProtocolDetail
 import vn.vietlife.outpatientservice.business.examination.entity.ExamProtocolGuideline
-import vn.vietlife.outpatientservice.business.examination.service.ExamConclusionService
-import vn.vietlife.outpatientservice.business.examination.service.ExamConsumableService
-import vn.vietlife.outpatientservice.business.examination.service.ExamNursingService
-import vn.vietlife.outpatientservice.business.examination.service.ExamOverviewService
-import vn.vietlife.outpatientservice.business.examination.service.ExamPrescriptionManualService
-import vn.vietlife.outpatientservice.business.examination.service.ExamProtocolGuidelineService
-import vn.vietlife.outpatientservice.business.examination.service.ExamProtocolService
-import vn.vietlife.outpatientservice.business.examination.service.ExamService
-import vn.vietlife.outpatientservice.business.examination.service.ExaminationService
+import vn.vietlife.outpatientservice.business.examination.service.*
 import vn.vietlife.outpatientservice.business.register.dto.request.PrescribedService
 import vn.vietlife.outpatientservice.business.register.service.PatientService
 import vn.vietlife.outpatientservice.business.register.service.RegisterOrderService
 import vn.vietlife.outpatientservice.business.register.service.RegisterService
 import vn.vietlife.outpatientservice.business.register.service.RegisterServiceService
-import vn.vietlife.utils.feign.AdminClient
+import vn.vietlife.utils.feign.CustomerClient
 import vn.vietlife.utils.payload.BaseResponse
 import vn.vietlife.utils.string.toUuidOrNull
 import java.util.*
@@ -51,7 +32,7 @@ class ExaminationController(
     private val examConsumableService: ExamConsumableService,
     private val examProtocolService: ExamProtocolService,
     private val examNursingService: ExamNursingService,
-    private val adminClient: AdminClient,
+    private val customerClient: CustomerClient,
     private val examProtocolGuidelineService: ExamProtocolGuidelineService,
     private val examinationService: ExaminationService,
     private val registerOrderService: RegisterOrderService,
@@ -68,7 +49,7 @@ class ExaminationController(
     @PostMapping("/{examId}/survey")
     fun saveSurvey(
         @PathVariable examId: UUID,
-        @RequestBody examSurvey: ExamSurveyDTO
+        @RequestBody examSurvey: ExamSurveyDTO,
     ): BaseResponse<Map<String, Any?>> {
         val exam = examService.findById(examId)
         if (exam.hasSurvey != examSurvey.hasSurvey) {
@@ -80,7 +61,7 @@ class ExaminationController(
         if (examSurvey.hasSurvey) {
             if (examSurvey.surveyResponseId == null) {
                 val patient = patientService.findById(examSurvey.patientId)
-                val savedSurveyResponse = adminClient.saveSurveyResponseAnswers(
+                val savedSurveyResponse = customerClient.saveSurveyResponseAnswers(
                     mapOf(
                         "surveyId" to examSurvey.surveyId,
                         "customerName" to patient.fullName,
@@ -95,7 +76,7 @@ class ExaminationController(
                     ))
 
                 if (savedSurveyResponse.status == 200) {
-                    val savedExamSurveyResponse = adminClient.saveExamSurveyResponse(
+                    val savedExamSurveyResponse = customerClient.saveExamSurveyResponse(
                         (savedSurveyResponse.data?.get("id") as String).toUuidOrNull(),
                         examSurvey.hasSurvey,
                         mapOf(
@@ -109,7 +90,7 @@ class ExaminationController(
                     }
                 }
             } else {
-                val savedExamSurveyResponse = adminClient.saveExamSurveyResponse(
+                val savedExamSurveyResponse = customerClient.saveExamSurveyResponse(
                     examSurvey.surveyResponseId,
                     examSurvey.hasSurvey,
                     mapOf(
@@ -120,7 +101,7 @@ class ExaminationController(
                 )
                 if (savedExamSurveyResponse.status == 200) {
                     examSurveyResponse = savedExamSurveyResponse.data!!
-                    adminClient.saveSurveyResponseAnswers(examSurvey.surveyResponseId, examSurvey.answers.map {
+                    customerClient.saveSurveyResponseAnswers(examSurvey.surveyResponseId, examSurvey.answers.map {
                         mapOf(
                             "customText" to it.customText,
                             "optionId" to it.optionId,
@@ -130,7 +111,7 @@ class ExaminationController(
                 }
             }
         } else {
-            val savedExamSurveyResponse = adminClient.saveExamSurveyResponse(
+            val savedExamSurveyResponse = customerClient.saveExamSurveyResponse(
                 null,
                 examSurvey.hasSurvey,
                 mapOf(
@@ -149,7 +130,7 @@ class ExaminationController(
 
     @GetMapping("/{examId}/survey")
     fun getSurvey(@PathVariable examId: UUID, registerId: UUID, patientId: UUID) =
-        adminClient.getSurveyByRegisterExamPatient(registerId, examId, patientId)
+        customerClient.getSurveyByRegisterExamPatient(registerId, examId, patientId)
 
     @GetMapping("/{examId}/overview")
     fun getOverview(@PathVariable examId: UUID) = BaseResponse(examOverviewService.findByExam(examId))
@@ -164,7 +145,7 @@ class ExaminationController(
     @PostMapping("/{examId}/conclusion")
     fun saveConclusion(
         @PathVariable examId: UUID,
-        @RequestBody examConclusionRequest: ExamConclusionRequest
+        @RequestBody examConclusionRequest: ExamConclusionRequest,
     ) = BaseResponse(examConclusionService.saveConclusion(examId, examConclusionRequest))
 
     @GetMapping("/{examId}/prescription-manual/details")
@@ -174,7 +155,7 @@ class ExaminationController(
     @PostMapping("/{examId}/prescription-manual/details")
     fun savePrescriptionManualDetail(
         @PathVariable examId: UUID,
-        @RequestBody examPrescriptionManualDetailEntity: ExamPrescriptionManualDetailEntity
+        @RequestBody examPrescriptionManualDetailEntity: ExamPrescriptionManualDetailEntity,
     ) = BaseResponse(
         examPrescriptionManualService.savePrescriptionManualDetail(
             examId,
@@ -185,7 +166,7 @@ class ExaminationController(
     @DeleteMapping("/{examId}/prescription-manual/details/{examPrescriptionDetailId}")
     fun deletePrescriptionManualDetail(
         @PathVariable examId: UUID,
-        @PathVariable examPrescriptionDetailId: UUID
+        @PathVariable examPrescriptionDetailId: UUID,
     ) = BaseResponse(examPrescriptionManualService.deletePrescriptionManualDetail(examPrescriptionDetailId))
 
     @GetMapping("/{examId}/consumables")
@@ -195,7 +176,7 @@ class ExaminationController(
     @PostMapping("/{examId}/consumables")
     fun saveConsumable(
         @PathVariable examId: UUID,
-        @RequestBody examConsumableRequest: List<ExamPrescriptionConsumableRequest>
+        @RequestBody examConsumableRequest: List<ExamPrescriptionConsumableRequest>,
     ) = BaseResponse(examConsumableService.saveExamPrescriptionConsumable(examId, examConsumableRequest))
 
     @DeleteMapping("/{examId}/consumables/{consumableDetailId}")
@@ -211,7 +192,7 @@ class ExaminationController(
     fun saveProtocolDetail(
         @PathVariable examId: UUID,
         @PathVariable protocolId: UUID,
-        @RequestBody examProtocolDetails: List<ExamProtocolDetail>
+        @RequestBody examProtocolDetails: List<ExamProtocolDetail>,
     ) = BaseResponse(examProtocolService.saveExamProtocolDetails(examId, protocolId, examProtocolDetails))
 
     @GetMapping("/{examId}/guideline/{protocolId}")
@@ -222,14 +203,14 @@ class ExaminationController(
     fun saveProtocolGuideline(
         @PathVariable examId: UUID,
         @PathVariable protocolId: UUID,
-        @RequestBody examProtocolGuideline: ExamProtocolGuideline
+        @RequestBody examProtocolGuideline: ExamProtocolGuideline,
     ) = BaseResponse(examProtocolGuidelineService.saveExamProtocolGuideline(examId, protocolId, examProtocolGuideline))
 
     @PostMapping("/{examId}/prescribed")
     fun savePrescribedServices(
         registerId: UUID,
         @PathVariable examId: UUID,
-        @RequestBody prescribedServices: List<PrescribedService>
+        @RequestBody prescribedServices: List<PrescribedService>,
     ) = BaseResponse(registerServiceService.savePrescribedServices(registerId, examId, prescribedServices))
 
     @GetMapping("/{examId}/prescribed")
@@ -247,7 +228,7 @@ class ExaminationController(
     fun saveNursing(
         @PathVariable examId: UUID,
         registerId: UUID,
-        @RequestBody examNursingResponse: ExamNursingResponse
+        @RequestBody examNursingResponse: ExamNursingResponse,
     ) = BaseResponse(examNursingService.saveNursing(registerId, examId, examNursingResponse))
 
     @GetMapping("/{registerId}/register-orders-histories")
@@ -270,13 +251,13 @@ class ExaminationController(
     fun saveAdditionalSpecialties(
         @PathVariable registerId: UUID,
         @PathVariable examId: UUID,
-        @RequestBody additionalSpecialty: List<AdditionalSpecialtyRequest>
+        @RequestBody additionalSpecialty: List<AdditionalSpecialtyRequest>,
     ) = BaseResponse(examinationService.saveAdditionalSpecialties(registerId, examId, additionalSpecialty))
 
     @PostMapping("/{examId}/switch-department")
     fun switchDepartment(
         @PathVariable examId: UUID,
-        @RequestBody department: Map<String, Any>
+        @RequestBody department: Map<String, Any>,
     ) = BaseResponse(
         examService.switchExamDepartment(
             examId,
@@ -287,6 +268,6 @@ class ExaminationController(
     @PatchMapping("/{examId}/cancel")
     fun cancelExam(
         @PathVariable examId: UUID,
-        @RequestBody cancelExamRequest: CancelExamRequest
+        @RequestBody cancelExamRequest: CancelExamRequest,
     ) = BaseResponse(examService.cancelExam(examId, cancelExamRequest))
 }

@@ -29,7 +29,7 @@ data class StockReturnDetailResponse(
 
     var returnPersonId: UUID? = null,
     var returnPersonName: String? = null,
-    var stockDocumentRef: Long? = null,
+    var stockDocumentRef: UUID? = null,
 
     var status: StockDocumentStatus? = null,
     var returnItems: List<StockReturnItemProjection> = emptyList(),

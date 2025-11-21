@@ -8,6 +8,8 @@ import vn.vietlife.paymentservice.business.payment.entity.VoucherHistory
 import vn.vietlife.paymentservice.business.payment.repository.VoucherHistoryRepository
 import vn.vietlife.utils.feign.CustomerClient
 import java.time.LocalDate
+import java.util.*
+import kotlin.jvm.optionals.getOrNull
 
 @Service
 class VoucherHistoryService(
@@ -16,7 +18,7 @@ class VoucherHistoryService(
 ) {
     val logger = LoggerFactory.getLogger(this::class.java)
     fun insertVoucherHistory(
-        discountItem: HmsFeeDiscount, fee: Fee
+        discountItem: HmsFeeDiscount, fee: Fee,
     ): VoucherHistory {
         try {
 //            val voucherSerial = discountItem.discountRef?.let { customerClient.getVoucherSerialById(it) }
@@ -35,6 +37,13 @@ class VoucherHistoryService(
         } catch (e: Exception) {
             logger.error("Error inserting voucher history after payment", e)
             throw e
+        }
+    }
+
+    fun deleteVoucherHistory(id: UUID): VoucherHistory? {
+        return voucherHistoryRepository.findById(id).getOrNull()?.apply {
+            isDeleted = true
+            voucherHistoryRepository.save(this)
         }
     }
 }
