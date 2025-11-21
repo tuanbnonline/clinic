@@ -705,4 +705,16 @@ WHERE f.id = :feeId
     )
     fun findFeeByFeeReturnId(feeReturnId: UUID?): Fee?
 
+    @Query(
+        """
+    SELECT f.*
+FROM hms.fee f
+WHERE f.is_active = TRUE
+  AND f.is_deleted = false
+  AND (f.fee_status is null or f.fee_status = 0)
+  AND f.site_id = :siteId
+    """, nativeQuery = true
+    )
+    fun getAllFeeCompleteByFeeStatus(feeStatus: Number, siteId: UUID?): List<Fee>
+
 }

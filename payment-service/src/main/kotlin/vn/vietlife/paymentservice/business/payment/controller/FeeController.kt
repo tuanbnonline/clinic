@@ -97,4 +97,9 @@ class FeeController(
             .body(pdfBytes)
     }
 
+    @GetMapping("fee-complete/{feeStatus}")
+    fun getAllFeeCompleteByFeeStatus(
+        @PathVariable feeStatus: Number
+    ) = BaseResponse(feeService.getAllFeeCompleteByFeeStatus(feeStatus))
+
 }

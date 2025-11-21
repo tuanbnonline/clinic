@@ -18,7 +18,9 @@ SELECT hfd.id                   AS feeDetailId,
        ss.name                  AS serviceName,
        ss.id                    AS serviceId,
        hrs.price * hrs.quantity AS intoMoney,
-       hfd.fee_item_id          AS feeItemId
+       hfd.fee_item_id          AS feeItemId,
+       hrs.quantity             AS quantity,
+       hrs.price                AS price
 FROM hms.fee_detail hfd
 
 LEFT JOIN hms.register_service hrs ON hfd.fee_item_id = hrs.id

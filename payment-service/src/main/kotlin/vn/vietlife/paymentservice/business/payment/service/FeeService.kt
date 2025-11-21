@@ -855,4 +855,9 @@ class FeeService(
         return formatter.format(amount)
     }
 
+    fun getAllFeeCompleteByFeeStatus( feeStatus: Number): List<Fee> {
+        val siteId = requestUtils.getSiteId()
+        return feeRepository.getAllFeeCompleteByFeeStatus(feeStatus, siteId)
+    }
+
 }
