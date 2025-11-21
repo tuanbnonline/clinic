@@ -1,4 +1,4 @@
-package vn.vietlife.paraclinicalservice.lab.screen.dto
+package vn.vietlife.paraclinicalservice.lab.complete
 
 import java.time.LocalDate
 import java.time.LocalDateTime

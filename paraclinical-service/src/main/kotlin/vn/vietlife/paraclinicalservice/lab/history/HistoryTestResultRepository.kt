@@ -1,4 +1,4 @@
-package vn.vietlife.paraclinicalservice.lab.screen
+package vn.vietlife.paraclinicalservice.lab.history
 
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
@@ -6,19 +6,16 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import vn.vietlife.paraclinicalservice.business.entity.ServiceResultHeader
-import vn.vietlife.paraclinicalservice.lab.screen.dto.CompleteServiceSearch
-import vn.vietlife.paraclinicalservice.lab.screen.dto.CompleteServiceSearchResponse
-import vn.vietlife.paraclinicalservice.lab.screen.dto.OtherResultSearchResponse
-import vn.vietlife.paraclinicalservice.lab.screen.dto.OtherTestResultLabSearch
-import vn.vietlife.paraclinicalservice.lab.screen.dto.TestResultHistorySearch
-import vn.vietlife.paraclinicalservice.lab.screen.dto.TestResultHistorySearchResponse
-import vn.vietlife.paraclinicalservice.lab.screen.out_service.OutServiceSearch
-import vn.vietlife.paraclinicalservice.lab.screen.out_service.OutServiceSearchResponse
-import vn.vietlife.paraclinicalservice.lab.screen.specimen_receiption.PrescribedServiceReceptionResponse
-import java.util.*
+import vn.vietlife.paraclinicalservice.lab.complete.CompleteServiceSearch
+import vn.vietlife.paraclinicalservice.lab.complete.CompleteServiceSearchResponse
+import vn.vietlife.paraclinicalservice.lab.other.OtherResultSearchResponse
+import vn.vietlife.paraclinicalservice.lab.other.OtherTestResultLabSearch
+import vn.vietlife.paraclinicalservice.lab.out_service.OutServiceSearch
+import vn.vietlife.paraclinicalservice.lab.out_service.OutServiceSearchResponse
+import java.util.UUID
 
 @Repository
-interface LabTestResultRepository : JpaRepository<ServiceResultHeader, UUID> {
+interface HistoryTestResultRepository : JpaRepository<ServiceResultHeader, UUID> {
     @Query(
         """
            SELECT
@@ -221,18 +218,29 @@ interface LabTestResultRepository : JpaRepository<ServiceResultHeader, UUID> {
                 AND (coalesce(:#{#searchModel.fromOrderAt}, null) IS NULL OR hro.created_at >= :#{#searchModel.fromOrderAt})
                 AND (coalesce(:#{#searchModel.toOrderAt}, null) IS NULL OR hro.created_at <= :#{#searchModel.toOrderAt})
                 
-                AND (coalesce(:#{#searchModel.serviceGroupCode},null) is null or lower(ssg.code) like concat('%',lower(:#{#searchModel.serviceGroupCode}),'%') )
-                
                 AND (:#{#searchModel.deptOrders.isEmpty()} OR hro.dept_order IN :#{#searchModel.deptOrders} )
                 
-                AND (coalesce(:#{#searchModel.requestType},null) is null or hr.request_type = :#{#searchModel.requestType} )
+                 AND (:#{#searchModel.serviceGroupCodes.isEmpty()} OR ssg.code IN :#{#searchModel.serviceGroupCodes} )
+                
+                AND (:#{#searchModel.requestTypes.isEmpty()} OR hr.request_type IN :#{#searchModel.requestTypes} )
                 
                 AND (:#{#searchModel.resultHeaderStatuses.length == 0 } = TRUE 
                         OR csrh.status = ANY(CAST(:#{#searchModel.resultHeaderStatuses} AS hms.cls_service_result_header_status[]))
                     )
 
                 AND hro.is_out_service = TRUE AND csrh.is_deleted=FALSE AND csrh.is_active=TRUE 
-            ORDER BY csrh.signed_at DESC
+            ORDER BY
+                CASE csrh.status
+                    WHEN 'COMPLETE' THEN 4
+                    WHEN 'TAKE_OUT' THEN 3
+                    WHEN 'PENDING_RESULT' THEN 2
+                    WHEN 'RECEIVED' THEN 1
+                    ELSE 999
+                END,
+                CASE WHEN csrh.status = 'RECEIVED' THEN hcs.collected_at END ASC,
+                CASE WHEN csrh.status = 'PENDING_RESULT' THEN csrh.reported_at END ASC,
+                CASE WHEN csrh.status = 'TAKE_OUT' THEN csrh.sent_out_at END ASC,
+                CASE WHEN csrh.status = 'COMPLETE' THEN csrh.signed_at END ASC
         """, nativeQuery = true
     )
     fun searchOutService(
@@ -285,29 +293,4 @@ interface LabTestResultRepository : JpaRepository<ServiceResultHeader, UUID> {
         isOutService: Boolean,
         pageable: Pageable
     ): Page<OtherResultSearchResponse>
-
-
-    @Query(
-        """
-        SELECT 
-            hrs.service_id AS serviceId,
-            ss.code AS serviceCode,
-            ss.name AS serviceName,
-            hro.register_order_number AS registerOrderNumber,
-            hcp.sid AS sid
-        FROM hms.register_service hrs
-        LEFT JOIN hms.register_order hro ON hro.id=hrs.register_order_id AND hro.is_deleted = FALSE AND hro.is_active = TRUE
-        JOIN system.sys_service ss ON ss.id=hrs.service_id AND ss.is_deleted = FALSE AND ss.is_active = TRUE 
-		JOIN system.sys_service_group ssg ON ssg.id=ss.service_group_id AND ssg.is_deleted = FALSE AND ssg.is_active = TRUE
-        JOIN system.sys_category sc_service_group_type ON sc_service_group_type.id=ssg.type_id AND sc_service_group_type.is_deleted = FALSE 
-		AND sc_service_group_type.is_active = TRUE AND sc_service_group_type.code=:serviceGroupTypeCode
-		LEFT JOIN hms.specimen hcp ON hcp.register_order_id=hro.id AND hcp.is_deleted = FALSE AND hcp.is_active = TRUE
-		WHERE hcp.sid=:sid AND hrs.is_deleted = FALSE AND hrs.is_active = TRUE
-    """, nativeQuery = true
-    )
-    fun findAllPrescribedServiceReception(
-        sid: String,
-        serviceGroupTypeCode: String,
-        pageable: Pageable,
-    ): Page<PrescribedServiceReceptionResponse>
 }

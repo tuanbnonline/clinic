@@ -1,4 +1,4 @@
-package vn.vietlife.paraclinicalservice.lab.screen.out_service
+package vn.vietlife.paraclinicalservice.lab.out_service
 
 import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 import vn.vietlife.utils.payload.AttachmentResponse
@@ -14,10 +14,9 @@ class OutServiceSearch(
     var patientName: String? = null,
 
     var resultHeaderStatuses: Array<String>? = emptyArray(),
+    var serviceGroupCodes: MutableList<String>? = mutableListOf(),
+    var requestTypes: List<UUID>? = listOf(),//Loai Tham Kham
 
-    var serviceGroupCode: String? = null,
-
-    var requestType: UUID? = null,//Loai Tham Kham
     var fromOrderAt: LocalDate? = null,
     var toOrderAt: LocalDate? = null,
     var deptOrders: List<UUID>? = listOf(), //noi chi dinh

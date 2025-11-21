@@ -1,4 +1,4 @@
-package vn.vietlife.paraclinicalservice.lab.screen.out_service
+package vn.vietlife.paraclinicalservice.lab.out_service
 
 import org.modelmapper.ModelMapper
 import org.springframework.context.ApplicationEventPublisher
@@ -10,7 +10,7 @@ import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.core.constant.file.ObjectType
 import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 import vn.vietlife.paraclinicalservice.business.service.LabServiceResultHeaderService
-import vn.vietlife.paraclinicalservice.lab.screen.LabTestResultRepository
+import vn.vietlife.paraclinicalservice.lab.history.HistoryTestResultRepository
 import vn.vietlife.paraclinicalservice.lab.shared.AbstractServiceTestResultService
 import vn.vietlife.paraclinicalservice.lab.shared.AttachmentService
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenService
@@ -21,7 +21,7 @@ import java.util.*
 
 @Service
 class OutServiceService(
-    private val labTestResultRepository: LabTestResultRepository,
+    private val historyTestResultRepository: HistoryTestResultRepository,
     labServiceResultHeaderService: LabServiceResultHeaderService,
     specimenService: SpecimenService,
     eventPublisher: ApplicationEventPublisher,
@@ -37,7 +37,7 @@ class OutServiceService(
     requestUtils
 ) {
     fun searchOutService(searchModel: OutServiceSearch, pageable: Pageable): Page<OutServiceSearchResponse> {
-        return labTestResultRepository.searchOutService(searchModel, pageable)
+        return historyTestResultRepository.searchOutService(searchModel, pageable)
     }
 
     @Transactional

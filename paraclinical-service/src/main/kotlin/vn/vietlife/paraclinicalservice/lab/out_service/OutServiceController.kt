@@ -1,4 +1,4 @@
-package vn.vietlife.paraclinicalservice.lab.screen.out_service
+package vn.vietlife.paraclinicalservice.lab.out_service
 
 import org.springframework.beans.propertyeditors.StringTrimmerEditor
 import org.springframework.data.domain.Pageable

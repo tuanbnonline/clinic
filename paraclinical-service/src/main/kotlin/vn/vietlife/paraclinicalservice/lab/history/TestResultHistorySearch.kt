@@ -1,4 +1,4 @@
-package vn.vietlife.paraclinicalservice.lab.screen.dto
+package vn.vietlife.paraclinicalservice.lab.history
 
 import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 import java.time.LocalDateTime

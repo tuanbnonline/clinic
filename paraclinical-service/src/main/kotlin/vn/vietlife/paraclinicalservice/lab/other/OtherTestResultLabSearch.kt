@@ -1,4 +1,4 @@
-package vn.vietlife.paraclinicalservice.lab.screen.dto
+package vn.vietlife.paraclinicalservice.lab.other
 
 import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 import vn.vietlife.paraclinicalservice.lab.shared.dto.AbstractLabSearch
