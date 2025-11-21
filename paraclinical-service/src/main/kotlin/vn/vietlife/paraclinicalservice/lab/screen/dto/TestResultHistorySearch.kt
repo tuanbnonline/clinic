@@ -11,7 +11,8 @@ class TestResultHistorySearch(
     var registerOrderNumber: String? = null,
     var patientName: String? = null,
     var orderName: String? = null,
-    var resultHeaderStatus: String?
+    var serviceGroupCodes: MutableList<String>? = mutableListOf(),
+    var resultHeaderStatuses: Array<String>? = emptyArray()
 )
 
 

@@ -1,5 +1,6 @@
 package vn.vietlife.paraclinicalservice.lab.screen.out_service
 
+import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 import vn.vietlife.utils.payload.AttachmentResponse
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -25,6 +26,8 @@ class OutServiceSearch(
 
 interface OutServiceSearchResponse {
     var resultHeaderId: UUID?
+    var resultHeaderCode:String?
+    var resultHeaderStatus: ClsServiceResultHeaderStatus?
     var pid: String?
     var sid: String?
     var registerCode: String?

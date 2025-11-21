@@ -52,6 +52,7 @@ interface LabTestResultRepository : JpaRepository<ServiceResultHeader, UUID> {
             LEFT JOIN system.sys_employee sesh ON sesh.id=csrh.signed_by AND sesh.is_deleted=FALSE AND sesh.is_active=TRUE
             LEFT JOIN hms.patient hp ON hp.id=hro.patient_id AND hp.is_deleted=FALSE AND hp.is_active=TRUE
             LEFT JOIN system.sys_category scgd ON scgd.id=hp.gender AND scgd.is_deleted=FALSE AND scgd.is_active=TRUE
+            LEFT JOIN system.sys_service_group ssg ON ssg.id=csrh.service_group_id AND ssg.is_deleted=FALSE AND ssg.is_active=TRUE
             WHERE
                 (coalesce(:#{#searchModel.sid},null) is null or lower(hcs.sid) like concat('%',lower(:#{#searchModel.sid}),'%') )
                 AND (coalesce(:#{#searchModel.registerCode},null) is null or lower(hro.reg_num) like concat('%',lower(:#{#searchModel.registerCode}),'%') )
@@ -59,7 +60,10 @@ interface LabTestResultRepository : JpaRepository<ServiceResultHeader, UUID> {
                 AND (coalesce(:#{#searchModel.pid},null) is null or lower(hp.code) like concat('%',lower(:#{#searchModel.pid}),'%') )
                 AND (coalesce(:#{#searchModel.patientName},null) is null or lower(hp.full_name) like concat('%',lower(:#{#searchModel.patientName}),'%') )
                 AND (coalesce(:#{#searchModel.orderName},null) is null or lower(se_user_order.full_name) like concat('%',lower(:#{#searchModel.orderName}),'%') )
-                AND (coalesce(:#{#searchModel.resultHeaderStatus},null) is null or csrh.status=CAST(:#{#searchModel.resultHeaderStatus} AS hms.cls_service_result_header_status) )
+                AND (:#{#searchModel.serviceGroupCodes.isEmpty()} OR ssg.code IN :#{#searchModel.serviceGroupCodes} )
+                AND (:#{#searchModel.resultHeaderStatuses.length == 0 } = TRUE 
+                        OR csrh.status = ANY(CAST(:#{#searchModel.resultHeaderStatuses} AS hms.cls_service_result_header_status[]))
+                    )
                 AND csrh.is_deleted = false
                 AND csrh.is_active = true
             GROUP BY 
@@ -166,6 +170,8 @@ interface LabTestResultRepository : JpaRepository<ServiceResultHeader, UUID> {
                 hro.register_order_number AS registerOrderNumber,
                 hcs.sid,
                 csrh.id AS resultHeaderId,
+                csrh.code AS resultHeaderCode,
+                csrh.status AS resultHeaderStatus,
                 
                 csrh.sent_by AS sentBy,
                 se_sent_out_by.full_name AS sentByName,
