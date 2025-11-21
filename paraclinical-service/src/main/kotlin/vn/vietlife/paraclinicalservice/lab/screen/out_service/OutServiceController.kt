@@ -36,6 +36,13 @@ class OutServiceController(
     ) = BaseResponse(outServiceService.searchOutService(searchModel, pageable))
 
     //Xet nghiem GUI NGOAI
+//    @GetMapping("/status")
+//    fun getAllStatus(
+//        searchModel: OutServiceSearch, pageable: Pageable
+//    ) = BaseResponse(outServiceService.getAllStatus())
+
+
+    //Xet nghiem GUI NGOAI
     @GetMapping("/{resultHeaderId}/detail")
     fun getDetailOutService(
         @PathVariable resultHeaderId: UUID

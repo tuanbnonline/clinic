@@ -9,7 +9,7 @@ import vn.vietlife.paraclinicalservice.business.entity.ServiceResultHeader
 import vn.vietlife.paraclinicalservice.lab.screen.dto.CompleteServiceSearch
 import vn.vietlife.paraclinicalservice.lab.screen.dto.CompleteServiceSearchResponse
 import vn.vietlife.paraclinicalservice.lab.screen.dto.OtherResultSearchResponse
-import vn.vietlife.paraclinicalservice.lab.screen.dto.OtherTestResultSearch
+import vn.vietlife.paraclinicalservice.lab.screen.dto.OtherTestResultLabSearch
 import vn.vietlife.paraclinicalservice.lab.screen.dto.TestResultHistorySearch
 import vn.vietlife.paraclinicalservice.lab.screen.dto.TestResultHistorySearchResponse
 import vn.vietlife.paraclinicalservice.lab.screen.out_service.OutServiceSearch
@@ -235,34 +235,43 @@ interface LabTestResultRepository : JpaRepository<ServiceResultHeader, UUID> {
         """
         SELECT
             hcsrh.id AS resultHeaderId,
+            hcsrh.code AS resultHeaderCode,
+            hcsrh.status AS resultHeaderStatus,
             hro.register_order_number AS registerOrderNumber,
+            hro.reg_num AS registerCode,
             hp.code AS pid,
             hp.full_name AS patientName,
             ss.id AS serviceId,
             ss.name AS serviceName,
             ssg.id AS serviceGroupId,
-            ssg.code AS serviceGroupCode
+            ssg.code AS serviceGroupCode,
+            hs.collected_at AS collectedAt
         FROM hms.service_result_header hcsrh
+        LEFT JOIN hms.specimen hs ON hs.register_order_id = hcsrh.register_order_id AND hs.is_deleted=FALSE AND hs.is_active=TRUE
         LEFT JOIN hms.register_order hro ON hro.id=hcsrh.register_order_id AND hro.is_deleted = FALSE AND hro.is_active = TRUE
         LEFT JOIN hms.register_service hrs ON hrs.id=hcsrh.register_service_id AND hrs.is_deleted = FALSE AND hrs.is_active = TRUE
         LEFT JOIN hms.patient hp ON hp.id=hro.patient_id AND hp.is_deleted = FALSE AND hp.is_active = TRUE
         LEFT JOIN system.sys_service ss ON ss.id=hrs.service_id AND ss.is_deleted = FALSE AND ss.is_active = TRUE
         LEFT JOIN system.sys_service_group ssg ON ssg.id=ss.service_group_id AND ssg.is_deleted = FALSE AND ssg.is_active = TRUE
         WHERE 
-            (coalesce(:#{#searchModel.registerCode},null) is null or lower(hrs.reg_num) like concat('%',lower(:#{#searchModel.registerCode}),'%') )
+             (coalesce(:#{#searchModel.toCollectedAt},null) is null or DATE(hs.collected_at) <= :#{#searchModel.toCollectedAt} )
+            AND (coalesce(:#{#searchModel.fromCollectedAt},null) is null or DATE(hs.collected_at) >= :#{#searchModel.fromCollectedAt} )
+            AND (coalesce(:#{#searchModel.patientName},null) is null or lower(unaccent(hp.full_name)) like concat('%',lower(unaccent(:#{#searchModel.patientName})),'%') )
+            AND (coalesce(:#{#searchModel.registerCode},null) is null or lower(hrs.reg_num) like concat('%',lower(:#{#searchModel.registerCode}),'%') )
             AND (coalesce(:#{#searchModel.registerOrderNumber},null) is null or lower(hcsrh.register_order_number) like concat('%',lower(:#{#searchModel.registerOrderNumber}),'%') )
-            AND (:#{#searchModel.serviceGroupCode.isEmpty()} OR ssg.code IN :#{#searchModel.serviceGroupCode} )
+            AND (coalesce(:#{#searchModel.resultHeaderCode},null) is null or lower(hcsrh.code) like concat('%',lower(:#{#searchModel.resultHeaderCode}),'%') )
+            AND (:#{#searchModel.serviceGroupCodes.isEmpty()} OR ssg.code IN :#{#searchModel.serviceGroupCodes} )
             
             AND (:#{#searchModel.resultHeaderStatuses.length == 0 } = TRUE 
                         OR hcsrh.status = ANY(CAST(:#{#searchModel.resultHeaderStatuses} AS hms.cls_service_result_header_status[]))
                     )
-            
             AND hro.is_out_service = :isOutService
             AND hcsrh.is_deleted = FALSE AND hcsrh.is_active = TRUE
+        ORDER BY hs.collected_at DESC
     """, nativeQuery = true
     )
     fun searchOtherServiceResult(
-        searchModel: OtherTestResultSearch,
+        searchModel: OtherTestResultLabSearch,
         isOutService: Boolean,
         pageable: Pageable
     ): Page<OtherResultSearchResponse>

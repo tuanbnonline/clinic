@@ -6,8 +6,8 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import vn.vietlife.paraclinicalservice.lab.entity.Specimen
-import vn.vietlife.paraclinicalservice.lab.routine.RoutineTestResultSearch
-import vn.vietlife.paraclinicalservice.lab.routine.TestResultSearchResponse
+import vn.vietlife.paraclinicalservice.lab.routine.RoutineTestResultLabSearch
+import vn.vietlife.paraclinicalservice.lab.routine.RoutineTestResultSearchResponse
 import vn.vietlife.paraclinicalservice.lab.screen.specimen_receiption.SpecimenReceptionResponse
 import java.util.*
 
@@ -49,38 +49,7 @@ interface SpecimenRepository : JpaRepository<Specimen, UUID> {
 
     fun findBySid(sid: String): Optional<Specimen>
 
-    @Query(
-        """
-        SELECT 
-            hsrh.id AS resultHeaderId,
-            hsrh.code AS resultHeaderCode,
-            clsp.sid AS sid,
-            hp.code AS pid,
-            hsrh.service_group_id AS serviceGroupId,
-            ssg.code AS serviceGroupCode,
-            hp.full_name AS patientName,
-            hro.register_order_number AS registerOrderNumber
-        FROM hms.specimen clsp
-        LEFT JOIN hms.service_result_header hsrh ON hsrh.register_order_id=clsp.register_order_id AND hsrh.is_deleted = FALSE AND hsrh.is_active = TRUE
-        LEFT JOIN hms.register_order hro ON hro.id=clsp.register_order_id AND hro.is_deleted = FALSE AND hro.is_active = TRUE
-        LEFT JOIN system.sys_service_group ssg ON ssg.id=hro.service_group_id AND ssg.is_deleted = FALSE AND ssg.is_active = TRUE
-        LEFT JOIN hms.patient hp ON hp.id=hro.patient_id AND hp.is_deleted = FALSE AND hp.is_active = TRUE
-        
-        WHERE 
-            (coalesce(:#{#searchModel.sid},null) is null or lower(clsp.sid) like concat('%',lower(:#{#searchModel.sid}),'%') )
-            AND (coalesce(:#{#searchModel.patientName},null) is null or lower(unaccent(hp.full_name)) like concat('%',lower(unaccent(:#{#searchModel.patientName})),'%') )
-            AND (:#{#searchModel.serviceGroupCode.isEmpty()} OR ssg.code IN :#{#searchModel.serviceGroupCode} )
-            
-            AND (coalesce(:#{#searchModel.toCollectedDate},null) is null or DATE(clsp.collected_at) <= :#{#searchModel.toCollectedDate} )
-            AND (coalesce(:#{#searchModel.fromCollectedDate},null) is null or DATE(clsp.collected_at) >= :#{#searchModel.fromCollectedDate} )
-            AND (:#{#searchModel.resultHeaderStatuses.length == 0 } = TRUE 
-                        OR hsrh.status = ANY(CAST(:#{#searchModel.resultHeaderStatuses} AS hms.cls_service_result_header_status[]))
-                    )
-            AND hro.is_out_service = :#{#searchModel.isOutService}
-            AND clsp.is_deleted = FALSE AND clsp.is_active = TRUE
-    """, nativeQuery = true
-    )
-    fun searchTestResult(searchModel: RoutineTestResultSearch, pageable: Pageable): Page<TestResultSearchResponse>
+
     fun findByRegisterOrderId(registerOrderId: UUID): Optional<Specimen>
 
     @Query(

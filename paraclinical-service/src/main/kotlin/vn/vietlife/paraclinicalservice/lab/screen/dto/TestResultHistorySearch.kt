@@ -1,5 +1,6 @@
 package vn.vietlife.paraclinicalservice.lab.screen.dto
 
+import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 import java.time.LocalDateTime
 import java.util.UUID
 
@@ -31,7 +32,7 @@ interface TestResultHistorySearchResponse {
     var collectedBy: UUID?
     var collectedName: String?
     var collectedAt: LocalDateTime?
-    var resultHeaderStatus: String?
+    var resultHeaderStatus: ClsServiceResultHeaderStatus?
     var signedAt: LocalDateTime?
     var signedBy: UUID?
     var signedName: String?

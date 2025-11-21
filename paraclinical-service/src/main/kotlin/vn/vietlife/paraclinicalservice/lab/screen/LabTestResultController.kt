@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.paraclinicalservice.constant.ENDPOINT_PREFIX
 import vn.vietlife.paraclinicalservice.constant.LAB_RESOURCE
 import vn.vietlife.paraclinicalservice.lab.screen.dto.CompleteServiceSearch
-import vn.vietlife.paraclinicalservice.lab.screen.dto.OtherTestResultSearch
+import vn.vietlife.paraclinicalservice.lab.screen.dto.OtherTestResultLabSearch
 import vn.vietlife.paraclinicalservice.lab.screen.dto.TestResultHistorySearch
 import vn.vietlife.utils.payload.BaseResponse
 
@@ -40,6 +40,6 @@ class LabTestResultController(
     //XN KHAC XNTBH,XNGPB, XNVS.KSD,XNVS.STN,XNVS.NCDD
     @GetMapping("/other-result/search")
     fun searchOtherResult(
-        searchModel: OtherTestResultSearch, pageable: Pageable
+        searchModel: OtherTestResultLabSearch, pageable: Pageable
     ) = BaseResponse(labTestResultService.searchOtherResult(searchModel, pageable))
 }

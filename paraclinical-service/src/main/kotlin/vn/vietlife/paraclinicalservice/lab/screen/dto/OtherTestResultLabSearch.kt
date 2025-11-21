@@ -1,18 +1,17 @@
 package vn.vietlife.paraclinicalservice.lab.screen.dto
 
+import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
+import vn.vietlife.paraclinicalservice.lab.shared.dto.AbstractLabSearch
+import java.time.LocalDateTime
 import java.util.*
 
-class OtherTestResultSearch(
-    var registerCode: String? = null,
-    var registerOrderNumber: String? = null,
-    var resultHeaderCode: String? = null,
-    var serviceGroupCode: MutableList<String>? = mutableListOf(),
-    var resultHeaderStatuses: Array<String>? = emptyArray()
-)
+class OtherTestResultLabSearch(
+) : AbstractLabSearch()
 
 interface OtherResultSearchResponse {
     val resultHeaderId: UUID?
     val resultHeaderCode: String?
+    val resultHeaderStatus: ClsServiceResultHeaderStatus
     val serviceId: UUID?
     var serviceName: String?
     val pid: String?
@@ -20,4 +19,6 @@ interface OtherResultSearchResponse {
     val serviceGroupId: UUID?
     var serviceGroupCode: String?
     val registerOrderNumber: String?
+    val collectedAt: LocalDateTime?
+    val registerCode: String
 }

@@ -34,7 +34,7 @@ import vn.vietlife.paraclinicalservice.lab.event.TriplePrescribedServiceEvent
 import vn.vietlife.paraclinicalservice.lab.screen.dto.CompleteServiceSearch
 import vn.vietlife.paraclinicalservice.lab.screen.dto.CompleteServiceSearchResponse
 import vn.vietlife.paraclinicalservice.lab.screen.dto.OtherResultSearchResponse
-import vn.vietlife.paraclinicalservice.lab.screen.dto.OtherTestResultSearch
+import vn.vietlife.paraclinicalservice.lab.screen.dto.OtherTestResultLabSearch
 import vn.vietlife.paraclinicalservice.lab.screen.dto.TestResultHistorySearch
 import vn.vietlife.paraclinicalservice.lab.screen.dto.TestResultHistorySearchResponse
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenService
@@ -311,9 +311,9 @@ class LabTestResultService(
             }
     }
 
-    fun searchOtherResult(searchModel: OtherTestResultSearch, pageable: Pageable): Page<OtherResultSearchResponse> {
-        if (searchModel.serviceGroupCode!!.isEmpty())
-            searchModel.serviceGroupCode!!.addAll(
+    fun searchOtherResult(searchModel: OtherTestResultLabSearch, pageable: Pageable): Page<OtherResultSearchResponse> {
+        if (searchModel.serviceGroupCodes!!.isEmpty())
+            searchModel.serviceGroupCodes!!.addAll(
                 listOf(
                     ServiceGroupCode.XNDT.code,
                     ServiceGroupCode.XNTT.code,

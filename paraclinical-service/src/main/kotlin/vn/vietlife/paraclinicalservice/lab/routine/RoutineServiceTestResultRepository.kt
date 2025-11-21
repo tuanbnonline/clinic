@@ -1,6 +1,9 @@
 package vn.vietlife.paraclinicalservice.lab.routine
 
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
+import org.springframework.data.jpa.repository.Query
 import org.springframework.jdbc.core.BeanPropertyRowMapper
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate
@@ -11,6 +14,53 @@ import java.util.*
 
 @Repository
 interface RoutineServiceTestResultRepository : JpaRepository<RoutineServiceTestResult, UUID> {
+    @Query(
+        """
+        SELECT 
+            hsrh.id AS resultHeaderId,
+            hsrh.code AS resultHeaderCode,
+            hsrh.status AS resultHeaderStatus,
+            hs.sid AS sid,
+            hs.collected_at AS collectedAt,
+            hp.code AS pid,
+            hp.full_name AS patientName,
+            hsrh.service_group_id AS serviceGroupId,
+            ssg.code AS serviceGroupCode,
+            ssg.name AS serviceGroupName,
+            hro.register_order_number AS registerOrderNumber,
+            hro.reg_num AS registerCode
+        FROM hms.service_result_header hsrh
+        LEFT JOIN hms.specimen hs ON hs.register_order_id = hsrh.register_order_id AND hs.is_deleted = FALSE AND hs.is_active = TRUE
+        LEFT JOIN hms.register_order hro ON hro.id=hs.register_order_id AND hro.is_deleted = FALSE AND hro.is_active = TRUE
+        LEFT JOIN system.sys_service_group ssg ON ssg.id=hro.service_group_id AND ssg.is_deleted = FALSE AND ssg.is_active = TRUE
+        LEFT JOIN hms.patient hp ON hp.id=hro.patient_id AND hp.is_deleted = FALSE AND hp.is_active = TRUE
+        WHERE 
+             (coalesce(:#{#searchModel.toCollectedAt},null) is null or DATE(hs.collected_at) <= :#{#searchModel.toCollectedAt} )
+
+            AND (coalesce(:#{#searchModel.fromCollectedAt},null) is null or DATE(hs.collected_at) >= :#{#searchModel.fromCollectedAt} )
+
+            AND (coalesce(:#{#searchModel.patientName},null) is null or lower(unaccent(hp.full_name)) like concat('%',lower(unaccent(:#{#searchModel.patientName})),'%') )
+
+            AND (coalesce(:#{#searchModel.sid},null) is null or lower(hs.sid) like concat('%',lower(:#{#searchModel.sid}),'%') )
+
+            AND (coalesce(:#{#searchModel.registerCode},null) is null or lower(hro.reg_num) like concat('%',lower(:#{#searchModel.registerCode}),'%') )
+
+            AND (coalesce(:#{#searchModel.registerOrderNumber},null) is null or lower(hsrh.register_order_number) like concat('%',lower(:#{#searchModel.registerOrderNumber}),'%') )
+
+            AND (coalesce(:#{#searchModel.resultHeaderCode},null) is null or lower(hsrh.code) like concat('%',lower(:#{#searchModel.resultHeaderCode}),'%') )
+
+            AND (:#{#searchModel.serviceGroupCodes.isEmpty()} OR ssg.code IN :#{#searchModel.serviceGroupCodes} )
+
+            AND (:#{#searchModel.resultHeaderStatuses.length == 0 } = TRUE 
+                        OR hsrh.status = ANY(CAST(:#{#searchModel.resultHeaderStatuses} AS hms.cls_service_result_header_status[]))
+                    )
+            AND hro.is_out_service = :#{#searchModel.isOutService}
+            AND hsrh.is_deleted = FALSE AND hsrh.is_active = TRUE
+    """, nativeQuery = true
+    )
+    fun searchTestResult(searchModel: RoutineTestResultLabSearch, pageable: Pageable): Page<RoutineTestResultSearchResponse>
+
+
     fun findAllByResultHeaderId(resultHeaderId: UUID): List<RoutineServiceTestResult>
     fun findAllByResultHeaderIdIn(resultHeaderId: Collection<UUID>): List<RoutineServiceTestResult>
     fun findAllByIdIn(testIds: Collection<UUID>): List<RoutineServiceTestResult>
@@ -58,4 +108,7 @@ class RoutineServiceTestResultJDBCTemplate(val namedParameterJdbcTemplate: Named
             )
         )
     }
+
+
+
 }
