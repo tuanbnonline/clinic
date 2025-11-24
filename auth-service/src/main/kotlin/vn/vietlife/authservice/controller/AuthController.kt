@@ -44,4 +44,8 @@ class AuthController(
     @PostMapping("/change-password")
     fun changePassword(@RequestBody changePasswordRequest: ChangePasswordRequest) =
         BaseResponse(userService.changePassword(changePasswordRequest))
+
+    @PostMapping("/change-password-other")
+    fun changePasswordByOther(@RequestBody changePasswordRequest: ChangePasswordRequest) =
+        BaseResponse(userService.changePasswordByOther(changePasswordRequest))
 }
