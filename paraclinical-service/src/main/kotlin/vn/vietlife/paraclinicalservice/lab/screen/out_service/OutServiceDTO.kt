@@ -1,5 +1,6 @@
 package vn.vietlife.paraclinicalservice.lab.screen.out_service
 
+import vn.vietlife.utils.payload.AttachmentResponse
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.*
@@ -73,15 +74,8 @@ class SendOutServiceDetailResponse(
     var note: String? = null,
     var signedBy: UUID? = null,
     var signedAt: LocalDateTime? = null,
-    var attachments: List<SendOutAttachmentResponse> = listOf()
+    var attachments: List<AttachmentResponse> = listOf()
 )
-
-class SendOutAttachmentResponse {
-    var id: UUID? = null
-    var fileName: String? = null
-    var fileUrl: String? = null
-}
-
 
 //Gui KQ
 open class SentOutServiceRequest(
@@ -92,9 +86,17 @@ open class SentOutServiceRequest(
 )
 
 //Nhan KQ
-open class ReportedOutServiceRequest(
-    var reportedBy: UUID? = null, //Nguoi nhan kq
-    var receivedIn: UUID? = null,//Nguoi Nhan KQ
+open class ReportedOutServiceRequest{
+    var reportedBy: UUID? = null //Nguoi nhan kq
+    var receivedIn: UUID? = null//Nguoi Nhan KQ
+    var signedBy: UUID? = null
     var note: String? = null
-)
+}
+
+//Nhan KQ
+open class SignedOutServiceRequest{
+    var attachmentIds: Set<UUID> = setOf() // Sử dụng khi đã nhận KQ. Sau đó xóa file thay file mới. và trả KQ
+    var signedBy: UUID? = null
+    var note: String? = null
+}
 

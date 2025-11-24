@@ -10,12 +10,12 @@ import vn.vietlife.utils.RequestUtils
 class FeignConfig(
     private val requestUtils: RequestUtils
 ) {
-    @Bean
-    fun requestInterceptor(): RequestInterceptor {
-        return RequestInterceptor { template: RequestTemplate ->
-            requestUtils.getHeaders().forEach { (k, v) ->
-                template.header(k, v)
-            }
-        }
-    }
+//    @Bean
+//    fun requestInterceptor(): RequestInterceptor {
+//        return RequestInterceptor { template: RequestTemplate ->
+//            requestUtils.getHeaders().forEach { (k, v) ->
+//                template.header(k, v)
+//            }
+//        }
+//    }
 }

@@ -1,12 +1,13 @@
 package vn.vietlife.outpatientservice.business.register.dto.response.projection
 
+import java.time.LocalDateTime
 import java.util.*
 
 interface RegisterOutsideDocumentProjection {
-    var registerOutsideDocumentId: UUID
-    var outsideDocumentName: String?
-    var attachmentName: String?
-    var attachmentUrl: String?
-    var attachmentExtension: String?
-    var attachmentAt: String?
+    val id: UUID?
+    val outsideDocument: UUID?
+    val outsideDocumentName: String?
+    val registerId: UUID?
+    val createdAt: LocalDateTime?
+
 }

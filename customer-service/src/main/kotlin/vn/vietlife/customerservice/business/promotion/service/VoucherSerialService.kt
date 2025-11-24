@@ -12,6 +12,7 @@ import vn.vietlife.customerservice.business.promotion.dto.response.VoucherSerial
 import vn.vietlife.customerservice.business.promotion.entity.Voucher
 import vn.vietlife.customerservice.business.promotion.entity.VoucherPublish
 import vn.vietlife.customerservice.business.promotion.entity.VoucherSerial
+import vn.vietlife.customerservice.business.promotion.exception.VoucherSerialNotFoundException
 import vn.vietlife.customerservice.business.promotion.repository.VoucherSerialRepository
 import vn.vietlife.utils.string.generateRandomString
 import java.time.LocalDate
@@ -33,12 +34,14 @@ class VoucherSerialService(
         return repository.save(entity.apply { this.voucherId = voucherId })
     }
 
-//    fun getById(serialId: UUID): VoucherSerial {
-//        return repository.findByIdAndIsDeletedFalse(serialId) ?: throw VoucherSerialNotFoundException(
-//            "notFound",
-//            "VoucherSerial not found"
-//        )
-//    }
+    fun getById(serialId: UUID): VoucherSerial {
+        return repository.findById(serialId).orElseThrow {
+            VoucherSerialNotFoundException(
+                "notFound",
+                "VoucherSerial not found"
+            )
+        }
+    }
 
     private fun generateSerial(voucher: Voucher): String {
         return "${voucher.code}_${generateRandomString(12)}"

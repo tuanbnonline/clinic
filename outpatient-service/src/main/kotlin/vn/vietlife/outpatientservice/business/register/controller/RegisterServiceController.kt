@@ -1,14 +1,7 @@
 package vn.vietlife.outpatientservice.business.register.controller
 
 import org.springframework.data.domain.Pageable
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.PathVariable
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.PutMapping
-import org.springframework.web.bind.annotation.RequestBody
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RequestParam
-import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.bind.annotation.*
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.outpatientservice.business.register.dto.request.PrescribedService
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceCoordinationRequest
@@ -115,6 +108,14 @@ class RegisterServiceController(
         registerServiceId: UUID, registerServiceStatus: RegisterServiceStatus
     ) = BaseResponse(
         registerServiceService.updateStatusRegisterServiceWhenCancelParaclinical(registerServiceId, registerServiceStatus)
+    )
+
+    @GetMapping("all-unregistered-consumable-register-services")
+    fun getAllUnregisteredConsumableRegisterServices(
+        search: SearchRegisterServiceRequest,
+        pageable: Pageable,
+    ) = BaseResponse(
+        registerServiceService.getAllUnregisteredConsumableRegisterServices(search, pageable)
     )
 
 }

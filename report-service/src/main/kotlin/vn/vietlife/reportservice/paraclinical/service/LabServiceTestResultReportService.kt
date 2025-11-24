@@ -42,11 +42,11 @@ class LabTestResultReportService(
                 testResult.serviceParameters?.forEach {
                     it.apply {
                         testParameter = false
-                        this@apply.serviceId = null
                         serviceCode = null
                         serviceName = null
                     }
                 }
+                testResult.serviceParameters=testResult.serviceParameters?.sortedWith(compareBy(nullsLast()) { it.orderNum })
                 testResult
             }
         }

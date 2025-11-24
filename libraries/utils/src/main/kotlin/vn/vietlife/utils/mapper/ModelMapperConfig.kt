@@ -17,4 +17,17 @@ class ModelMapperConfig {
         }
         return modelMapper
     }
+
+    @Bean("modelMapperSkipNull")
+    fun modelMapperSkipNull(): ModelMapper {
+        val modelMapper = ModelMapper()
+        modelMapper.configuration.apply {
+            this.matchingStrategy = MatchingStrategies.STRICT
+//            this.isFieldMatchingEnabled = true
+            this.isSkipNullEnabled = true
+            this.isAmbiguityIgnored = true
+        }
+        return modelMapper
+    }
+
 }

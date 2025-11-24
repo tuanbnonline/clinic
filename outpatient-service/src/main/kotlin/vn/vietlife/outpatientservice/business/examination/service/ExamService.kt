@@ -8,22 +8,19 @@ import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.constant.FixedCategoryCode
-import vn.vietlife.core.constant.outpatient.ExamIcdType
-import vn.vietlife.core.constant.outpatient.ExaminationDocType
-import vn.vietlife.core.constant.outpatient.ExaminationStatus
-import vn.vietlife.core.constant.outpatient.RegisterOrderStatus
-import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
-import vn.vietlife.core.constant.outpatient.RegisterStatus
+import vn.vietlife.core.constant.outpatient.*
 import vn.vietlife.core.constant.payment.FeeStatus
 import vn.vietlife.outpatientservice.business.examination.dto.request.CancelExamRequest
 import vn.vietlife.outpatientservice.business.examination.dto.request.ExaminationSearch
 import vn.vietlife.outpatientservice.business.examination.dto.request.NursingCareSearch
 import vn.vietlife.outpatientservice.business.examination.dto.response.projection.NursingCareProjection
 import vn.vietlife.outpatientservice.business.examination.entity.ExamEntity
+import vn.vietlife.outpatientservice.business.examination.entity.ExamOverviewReasonEntity
 import vn.vietlife.outpatientservice.business.examination.entity.ExamProtocol
 import vn.vietlife.outpatientservice.business.examination.exception.ExamException
 import vn.vietlife.outpatientservice.business.examination.exception.ExamNotFoundException
 import vn.vietlife.outpatientservice.business.examination.exception.ExamPreconditionFailedException
+import vn.vietlife.outpatientservice.business.examination.repository.ExamOverviewReasonRepository
 import vn.vietlife.outpatientservice.business.examination.repository.ExamProtocolRepository
 import vn.vietlife.outpatientservice.business.examination.repository.ExamRepository
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
@@ -54,6 +51,7 @@ class ExamService(
     private val registerServiceRepository: RegisterServiceRepository,
     private val registerOrderRepository: RegisterOrderRepository,
     private val jpaUtils: JpaUtils,
+    private val examOverviewReasonRepository: ExamOverviewReasonRepository,
 ) {
     val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
@@ -138,6 +136,23 @@ class ExamService(
             patient,
             register,
             registerServiceInfo
+        ).also {
+            saveExamOverviewReason(
+                registerRequest = registerRequest,
+                exam = it
+            )
+        }
+    }
+
+    fun saveExamOverviewReason(
+        registerRequest: RegisterRequest,
+        exam: ExamEntity,
+    ) {
+        examOverviewReasonRepository.save(
+            ExamOverviewReasonEntity(
+                examId = exam.id,
+                reasonId = registerRequest.registerInfo?.reason
+            )
         )
     }
 

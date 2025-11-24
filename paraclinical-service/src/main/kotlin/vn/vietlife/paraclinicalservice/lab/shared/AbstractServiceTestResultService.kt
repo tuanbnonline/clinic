@@ -2,7 +2,6 @@ package vn.vietlife.paraclinicalservice.lab.shared
 
 import org.modelmapper.ModelMapper
 import org.springframework.context.ApplicationEventPublisher
-import org.springframework.http.HttpStatus
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.core.constant.file.ObjectType
@@ -17,8 +16,6 @@ import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenService
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.NotFoundException
 import vn.vietlife.utils.exception.OperationException
-import vn.vietlife.utils.feign.FileClient
-import vn.vietlife.utils.payload.AttachmentResponse
 import java.time.LocalDateTime
 import java.util.*
 
@@ -27,7 +24,7 @@ abstract class AbstractServiceTestResultService(
     open val labServiceResultHeaderService: LabServiceResultHeaderService,
     open val specimenService: SpecimenService,
     open val modelMapper: ModelMapper,
-    open val fileClient: FileClient,
+    open val attachmentService: AttachmentService,
     open val requestUtils: RequestUtils,
 ) {
     val SERVICE_TEST_RESULT_NOT_FOUND = NotFoundException("serviceTestResult.notFound", "Không tìm thấy kết quả.")
@@ -42,59 +39,6 @@ abstract class AbstractServiceTestResultService(
         return labServiceResultHeaderService.findById(resultHeaderId)
     }
 
-    fun uploadMultiFile(objectId: UUID, objectType: ObjectType, attachFiles: List<MultipartFile>?) {
-        if (attachFiles?.isNotEmpty() == true) {
-            fileClient.uploadLocalMultipleFiles(
-                attachFiles,
-                objectId,
-                objectType
-            ).run {
-                if (status != HttpStatus.OK.value())
-                    throw OperationException("uploadMultiFile.failed", "Quá trình upload file thất bại.")
-            }
-        }
-    }
-
-    //Cập nhật attachment bị xóa.
-    fun saveMultiAttachment(objectId: UUID, objectType: ObjectType, attachmentIds: Set<UUID>?) {
-        if (attachmentIds == null)
-            return
-        val cloudAttachmentIds = fileClient.getByObjectIdAndObjectType(objectId, objectType).run {
-            if (status != HttpStatus.OK.value())
-                throw OperationException("getByObjectIdAndObjectType.failed", "Lấy thông tin file đính kèm thất bại.")
-            data?.map { it.id!! }?.toSet() ?: emptySet()
-        }
-
-        val deleteAttachmentIds = cloudAttachmentIds - attachmentIds
-
-        deleteAttachmentIds.forEach { id ->
-            fileClient.deleteById(id).run {
-                if (status != HttpStatus.OK.value())
-                    throw OperationException("deleteById.failed", "Quá trình xóa file thất bại.")
-            }
-        }
-    }
-
-    fun getAllAttachmentByObjectIdAndObjectType(objectId: UUID, objectType: ObjectType): List<AttachmentResponse> {
-        return fileClient.getByObjectIdAndObjectType(objectId, objectType).run {
-            if (status != HttpStatus.OK.value())
-                throw OperationException("getByObjectIdAndObjectType.failed", "Lấy thông tin file đính kèm thất bại.")
-            data?.map {
-                AttachmentResponse().apply {
-                    id = it.id
-                    fileName = it.fileName
-                    fileUrl = it.publicUrl
-                }
-            } ?: emptyList()
-        }
-    }
-
-    fun copyMultiAttachment(srcAttachmentIds: Set<UUID>, dstObjectId: UUID, dstObjectType: ObjectType) {
-        fileClient.copyLocalMultipleFiles(srcAttachmentIds, dstObjectId, dstObjectType).run {
-            if (status != HttpStatus.OK.value())
-                throw OperationException("copyMultiAttachment.failed", "Sao chép file kết quả mẫu thất bại.")
-        }
-    }
 
     fun getResultHeader(resultHeaderId: UUID): ResultHeaderResponse {
         val serviceResultHeader = getServiceResultHeaderByResultHeaderId(resultHeaderId)
@@ -104,27 +48,29 @@ abstract class AbstractServiceTestResultService(
         val specimen = specimenService.findByRegisterOrderId(serviceResultHeader.registerOrderId!!)
         dto.collectedAt = specimen.collectedAt
         dto.sampleTypeName = specimenService.findSampleTypeNameByCategoryId(specimen.sampleType!!)
-        dto.attachments = getAllAttachmentByObjectIdAndObjectType(resultHeaderId, ObjectType.SERVICE_RESULT_HEADER)
+        dto.attachments =
+            attachmentService.getAllAttachmentByObjectIdAndObjectType(resultHeaderId, ObjectType.SERVICE_RESULT_HEADER)
         return dto
     }
 
     fun saveResultHeader(
         resultHeaderId: UUID,
-        param: ResultHeaderRequest,
+        param: ResultHeaderRequest?,
         attachFiles: List<MultipartFile>?
     ): ServiceResultHeader {
         val serviceResultHeader = getServiceResultHeaderByResultHeaderId(resultHeaderId)
-        modelMapper.map(param, serviceResultHeader)
+        if (param != null)
+            modelMapper.map(param, serviceResultHeader)
 
         if (serviceResultHeader.deptService == null)
             serviceResultHeader.deptService = requestUtils.getDepartmentId()
-
+        serviceResultHeader.reportedAt = LocalDateTime.now()
         serviceResultHeader.status = ClsServiceResultHeaderStatus.PENDING_CONFIRMATION
 
         //1. Cần xử lý dong này trước, trường hợp khi xóa file củ , upfile mới
-        saveMultiAttachment(resultHeaderId, ObjectType.SERVICE_RESULT_HEADER, param.attachmentIds)
+        attachmentService.updateMultiAttachment(resultHeaderId, ObjectType.SERVICE_RESULT_HEADER, param?.attachmentIds)
         //2.
-        uploadMultiFile(resultHeaderId, ObjectType.SERVICE_RESULT_HEADER, attachFiles)
+        attachmentService.uploadMultiAttachFile(resultHeaderId, ObjectType.SERVICE_RESULT_HEADER, attachFiles)
 
         return serviceResultHeader
     }
@@ -137,7 +83,7 @@ abstract class AbstractServiceTestResultService(
     }
 
     @Transactional
-    open fun deliveryResult(resultHeaderId: UUID) {
+    open fun deliveryResult(resultHeaderId: UUID): ServiceResultHeader {
         val serviceResultHeader = getServiceResultHeaderByResultHeaderId(resultHeaderId)
         val allConfirmed = isAllConfirmed(resultHeaderId)
         if (!allConfirmed) {
@@ -151,5 +97,6 @@ abstract class AbstractServiceTestResultService(
             eventPublisher.publishEvent(RegisterOrderExecutedEvent(serviceResultHeader.registerOrderId!!))
         else
             eventPublisher.publishEvent(RegisterServiceExecutedEvent(serviceResultHeader.registerServiceId!!))
+        return serviceResultHeader
     }
 }

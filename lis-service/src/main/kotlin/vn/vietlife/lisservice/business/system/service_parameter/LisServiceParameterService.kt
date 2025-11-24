@@ -2,6 +2,7 @@ package vn.vietlife.lisservice.business.system.service_parameter
 
 import org.modelmapper.ModelMapper
 import org.springframework.data.domain.Page
+import org.springframework.data.domain.PageImpl
 import org.springframework.data.domain.Pageable
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
@@ -12,7 +13,6 @@ import vn.vietlife.lisservice.business.system.ref_range.LisServiceParameterRespo
 import vn.vietlife.lisservice.business.system.ref_range.ServiceRefRangeRepository
 import vn.vietlife.utils.exception.NotFoundException
 import vn.vietlife.utils.exception.OperationException
-import vn.vietlife.utils.exception.ValidationException
 import vn.vietlife.utils.feign.AdminClient
 import java.util.UUID
 
@@ -36,19 +36,15 @@ class LisServiceParameterService(
             param::parameterName.name to param.parameterName,
             param::typeData.name to param.typeData,
             param::unit.name to param.unit,
+            param::orderNum.name to param.orderNum
         )
 
-        var serviceParameter = if (param.parameterId == null) {
-            adminClient.createOrUpdateServiceParameter(listOf(serviceParameterRequest)).run {
-                if (status == HttpStatus.OK.value()) data!!.first()
+        val serviceParameter =
+            adminClient.createOrUpdateServiceParameter(serviceParameterRequest).run {
+                if (status == HttpStatus.OK.value()) data
                 else throw OperationException("serviceParameter.createFailed", "serviceParameter.createFailed")
             }
-        } else {
-            adminClient.getServiceParameterById(param.parameterId!!).run {
-                if (status == HttpStatus.OK.value()) data
-                else throw ValidationException("serviceParameter.invalid", "serviceParameter.invalid")
-            }
-        }
+
 
         val optional = serviceRefRangeRepository.findByServiceIdAndParameterId(param.serviceId!!, param.parameterId)
         val serviceRefRange = optional.orElse(ServiceRefRange())
@@ -70,21 +66,38 @@ class LisServiceParameterService(
         serviceRefRangeRepository.softDeleteServiceParameterByParameterId(serviceId, parameterId)
     }
 
-    fun findAllByServiceId(serviceId: UUID, pageable: Pageable): Page<LisServiceParameterResponse> {
-        val serviceParameterMap = adminClient.getAllServiceParameterByServiceIdIn(listOf(serviceId))
+    fun findAllByServiceIdOrderByOrderNumLastNull(
+        serviceId: UUID,
+        pageable: Pageable
+    ): Page<LisServiceParameterResponse> {
+        val page = adminClient.findAllByServiceIdOrderByOrderNumLastNull(serviceId, pageable)
             .run {
-                if (status == HttpStatus.OK.value()) data.content else throw OperationException(
+                if (status == HttpStatus.OK.value()) data else throw OperationException(
                     "ServiceParameter.getAllFailed",
                     "ServiceParameter.getAllFailed"
                 )
-            }.associate { it.id to it.parameterName }
-        val page = serviceRefRangeRepository.findAllByServiceId(serviceId, pageable)
-        return page.map {
-            modelMapper.map(it, LisServiceParameterResponse::class.java).apply {
-                parameterName = serviceParameterMap[parameterId]
             }
+        val content = page.content
+        val serviceIdParameterIdList = content.map {
+            if (it.id != null)
+                "${it.serviceId}${it.id}"
+            else
+                it.serviceId.toString()
         }
 
+        val serviceRefRangeMap =
+            serviceRefRangeRepository.findAllByConcatServiceIdAndParameterIdIn(serviceIdParameterIdList)
+                .associateBy { it.parameterId!! }
+
+        val newContent = content.map {
+            val serviceRefRange = serviceRefRangeMap[it.id]
+            modelMapper.map(serviceRefRange, LisServiceParameterResponse::class.java).apply {
+                parameterName = it.parameterName
+                orderNum = it.orderNum
+            }
+        }
+//        content = content.sortedWith(compareBy(nullsLast()) { it.orderNum })
+        return PageImpl(newContent, pageable, page.page.totalElements!!)
     }
 
 }

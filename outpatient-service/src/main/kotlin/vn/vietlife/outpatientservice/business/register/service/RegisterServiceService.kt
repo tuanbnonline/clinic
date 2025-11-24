@@ -30,6 +30,7 @@ import vn.vietlife.outpatientservice.business.register.dto.request.registerservi
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceFunctionalTestRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.SearchRegisterServiceRequest
 import vn.vietlife.outpatientservice.business.register.dto.response.PatientWaitingServiceProjection
+import vn.vietlife.outpatientservice.business.register.dto.response.projection.UnregisteredConsumableRegisterServices
 import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.RegisterServiceCoordination
 import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.RegisterServiceFunctionalTestResponse
 import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.RegisterServiceProjection
@@ -694,8 +695,8 @@ class RegisterServiceService(
             isCombo = registerServiceInfo.isCombo ?: false,
             comboId = registerServiceInfo.comboId,
             comboPrice = if (registerServiceInfo.isCombo == true) registerServiceInfo.price else null,
-            deptOrder = requestUtils.getDepartmentId(),
-            userOrder = requestUtils.getEmployeeId(),
+            deptOrder = registerServiceInfo.deptOrder ?: requestUtils.getDepartmentId(),
+            userOrder = registerServiceInfo.userOrder ?: requestUtils.getEmployeeId(),
             areaId = areaIdFeign,
             deptService = registerServiceInfo.deptService,
             userService = registerServiceInfo.userService,
@@ -772,6 +773,13 @@ class RegisterServiceService(
             logger.error("Error updating status register services after paraclinical tests: ${e.message}", e)
             throw e
         }
+    }
+
+    fun getAllUnregisteredConsumableRegisterServices(
+        search: SearchRegisterServiceRequest,
+        pageable: Pageable,
+    ): Page<UnregisteredConsumableRegisterServices> {
+        return registerServiceRepository.getAllUnregisteredConsumableRegisterServices(search, pageable)
     }
 
 }

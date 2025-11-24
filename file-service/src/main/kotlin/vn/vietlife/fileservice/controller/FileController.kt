@@ -15,6 +15,7 @@ import vn.vietlife.fileservice.entity.Attachment
 import vn.vietlife.fileservice.service.StorageService
 import vn.vietlife.minio.dto.ObjectFileDTO
 import vn.vietlife.utils.payload.BaseResponse
+import vn.vietlife.utils.validator.commons.multipartfile.FileUploadConstraint
 import java.util.*
 
 @RestController
@@ -56,7 +57,7 @@ class FileController(
     // ========== Upload ==========
     @PostMapping("/local/upload")
     fun uploadLocalSingleFile(
-        @RequestPart file: MultipartFile,
+        @RequestPart @FileUploadConstraint file: MultipartFile,
         @RequestParam objectId: UUID,
         @RequestParam objectType: ObjectType,
     ) = BaseResponse(
@@ -65,12 +66,13 @@ class FileController(
 
     @PostMapping("/local/multi-upload")
     fun uploadLocalMultipleFiles(
-        @RequestPart files: List<MultipartFile>,
+        @RequestPart files: List<@FileUploadConstraint MultipartFile>,
         @RequestParam objectId: UUID,
         @RequestParam objectType: ObjectType,
     ) = BaseResponse(
         storageService.localMultiUpload(files, objectId, objectType)
     )
+
     // ========== Copy ==========
     @PostMapping("/local/multi-copy")
     fun copyLocalMultipleFiles(
@@ -94,14 +96,14 @@ class FileController(
     // ========== Edit ==========
     @PutMapping("/local/upload")
     fun editSingleFile(
-        @RequestPart("file") file: MultipartFile,
+        @RequestPart("file") @FileUploadConstraint file: MultipartFile,
         @RequestParam objectId: UUID,
         @RequestParam objectType: ObjectType,
     ) = BaseResponse(storageService.editSingleFile(file, objectId, objectType))
 
     @PutMapping("/local/multi-upload")
     fun editMultipleFiles(
-        @RequestPart("files") files: List<MultipartFile>,
+        @RequestPart("files") files: List<@FileUploadConstraint MultipartFile>,
         @RequestParam objectId: UUID,
         @RequestParam objectType: ObjectType,
         @RequestParam(required = false) deletedIds: List<UUID>?,
