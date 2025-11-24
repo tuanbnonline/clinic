@@ -32,6 +32,7 @@ import vn.vietlife.outpatientservice.business.register.dto.request.registerservi
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.SearchOtherMedicalServiceOrdersListRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.SearchRegisterServiceRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.StatusOtherMedicalServiceOrdersListRequest
+import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.UpdateRegisterOrderRequest
 import vn.vietlife.outpatientservice.business.register.dto.response.PatientWaitingServiceProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.UnregisteredConsumableRegisterServices
 import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.OtherMedicalServiceOrdersListDTO
@@ -901,5 +902,18 @@ class RegisterServiceService(
         )
     }
 
+    fun updateRegisterOrderRequest(updateRegisterOrderRequest: UpdateRegisterOrderRequest) {
+        val registerOrderId = updateRegisterOrderRequest.registerOrderId
+            ?: throw NotFoundException("registerOrder.registerOrderId","registerOrderId cannot be null")
+
+        val registerOrder = registerOrderRepository.findById(registerOrderId)
+            .orElseThrow { NotFoundException("registerOrder.registerOrderId",
+                "RegisterOrder with id $registerOrderId not found") }
+
+        registerOrder.userAdditional = updateRegisterOrderRequest.userAdditional
+        registerOrder.specialityAdditional = updateRegisterOrderRequest.specialityAdditional
+
+        registerOrderRepository.save(registerOrder)
+    }
 
 }
