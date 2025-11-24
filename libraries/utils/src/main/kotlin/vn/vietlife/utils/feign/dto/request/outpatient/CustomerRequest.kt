@@ -13,6 +13,24 @@ data class CustomerFeignRequest(
     //Hanh chinh
     @field:Valid
     @field:NotNull
+    var administrativeInfo: AdministrativeInformationFeign = AdministrativeInformationFeign(),
+    @field:Valid
+    var additionalInfo: AdditionalInformation? = null,
+    @field:Valid
+    var relativeInfo: RelativeInformation? = null,
+) {
+    constructor(request: CustomerRequest) : this(
+        administrativeInfo = request.administrativeInfo.toAdministrativeInformationFeign(),
+        relativeInfo = request.relativeInfo,
+        additionalInfo = request.additionalInfo,
+    )
+}
+
+
+data class CustomerRequest(
+    //Hanh chinh
+    @field:Valid
+    @field:NotNull
     var administrativeInfo: AdministrativeInformation,
     @field:Valid
     var additionalInfo: AdditionalInformation? = null,
@@ -23,6 +41,43 @@ data class CustomerFeignRequest(
 data class AdministrativeInformation(
     var id: UUID? = null,
     var avatar: MultipartFile? = null,
+    var avatarAttachment: AttachmentFeignResponse? = null,
+    var fullName: String? = null,
+    var dateOfBirth: LocalDate? = null,
+    var monthOld: Int? = null,
+    var yearOfBirth: Int? = null,
+    var gender: UUID? = null,
+    @field:TelecomCodeConstraint
+    var phoneNumber: String? = null,
+    //Địa chỉ số nhà
+    var address: String? = null,
+    var addressId: UUID? = null,
+    var fullAddress: String? = null,
+    @field:Email
+    var email: String? = null,
+    var nationalId: UUID? = null,
+) {
+    fun toAdministrativeInformationFeign(): AdministrativeInformationFeign {
+        return AdministrativeInformationFeign(
+            id = this.id,
+            avatarAttachment = this.avatarAttachment,
+            fullName = this.fullName,
+            dateOfBirth = this.dateOfBirth,
+            monthOld = this.monthOld,
+            yearOfBirth = this.yearOfBirth,
+            gender = this.gender,
+            phoneNumber = this.phoneNumber,
+            address = this.address,
+            addressId = this.addressId,
+            fullAddress = this.fullAddress,
+            email = this.email,
+            nationalId = this.nationalId,
+        )
+    }
+}
+
+data class AdministrativeInformationFeign(
+    var id: UUID? = null,
     var avatarAttachment: AttachmentFeignResponse? = null,
     var fullName: String? = null,
     var dateOfBirth: LocalDate? = null,

@@ -32,7 +32,7 @@ class CustomerService(
             patientService.createPatient(request.administrativeInfo, request.additionalInfo)
         } else {
             patientService.updatePatient(
-                request.administrativeInfo?.id!!,
+                request.administrativeInfo.id!!,
                 request.administrativeInfo,
                 request.additionalInfo
             )

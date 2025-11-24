@@ -9,7 +9,6 @@ import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.utils.feign.config.FeignConfig
 import vn.vietlife.utils.feign.config.MultipartFeignConfig
 import vn.vietlife.utils.feign.dto.request.CreatePatientDTO
-import vn.vietlife.utils.feign.dto.request.outpatient.CustomerFeignRequest
 import vn.vietlife.utils.feign.dto.request.outpatient.ExamPrescriptionFeignRequest
 import vn.vietlife.utils.feign.dto.response.*
 import vn.vietlife.utils.feign.dto.response.feign.RegisterServiceFeignResponse
@@ -28,8 +27,8 @@ interface OutpatientClient {
 
     @PostMapping("api/v1/customers/feign", consumes = [MediaType.MULTIPART_FORM_DATA_VALUE])
     fun createCustomer(
-        @RequestPart("request", required = false) request: CustomerFeignRequest?, // Tên phải khớp
-        @RequestPart("avatar", required = false) avatar: MultipartFile?, // Tên phải khớp
+        @RequestPart("request", required = false) request: String?,
+        @RequestPart("avatar", required = false) avatar: MultipartFile?,
     ): FeignResponse<PatientFeignResponse>
 
     @GetMapping("/api/v1/register-service/{id}")
