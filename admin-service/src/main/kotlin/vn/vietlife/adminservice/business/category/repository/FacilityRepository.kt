@@ -8,6 +8,7 @@ import vn.vietlife.adminservice.business.category.dto.BaseCategory
 import vn.vietlife.adminservice.business.category.dto.SearchModel
 import vn.vietlife.adminservice.business.category.dto.response.FacilityDTO
 import vn.vietlife.adminservice.business.category.entity.Facility
+import vn.vietlife.core.constant.FixedCategoryCode
 import java.util.*
 
 @Repository
@@ -39,4 +40,18 @@ interface FacilityRepository : ICategoryHasCodeRepository<Facility> {
     """
     )
     fun findByDoctorId(doctorId: UUID): List<BaseCategory>
+
+    @Query(
+        """
+        SELECT new vn.vietlife.adminservice.business.category.dto.BaseCategory(f) 
+        FROM Facility f
+            JOIN Category c ON f.typeFacilityId = c.id AND c.isDeleted = FALSE AND c.isActive = TRUE 
+        WHERE c.code = :#{#typeFacilityCode.code}
+        AND f.isDeleted = FALSE
+        ORDER BY f.orderNum
+    """
+    )
+    fun findCooperate(
+        typeFacilityCode: FixedCategoryCode = FixedCategoryCode.COOPERATE_CODE,
+    ): List<BaseCategory>
 }

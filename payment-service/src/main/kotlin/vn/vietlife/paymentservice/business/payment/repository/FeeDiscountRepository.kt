@@ -6,11 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import vn.vietlife.paymentservice.business.payment.dto.request.DiscountSearchModel
-import vn.vietlife.paymentservice.business.payment.dto.response.FeeDiscountRes
-import vn.vietlife.paymentservice.business.payment.dto.response.FeeDiscountResponseDTO
-import vn.vietlife.paymentservice.business.payment.dto.response.FeeDiscountSearchDataModel
-import vn.vietlife.paymentservice.business.payment.dto.response.RegisterPolicyResponse
-import vn.vietlife.paymentservice.business.payment.dto.response.RegisterServiceDTO
+import vn.vietlife.paymentservice.business.payment.dto.response.*
 import vn.vietlife.paymentservice.business.payment.entity.HmsFeeDiscount
 import java.math.BigDecimal
 import java.util.*
@@ -199,4 +195,9 @@ WHERE fd.register_id = :registerId
     """, nativeQuery = true
     )
     fun getDetailDiscountItem(discountId: UUID): FeeDiscountRes
+    fun findAllByDiscountRefAndRegisterId(discountRef: UUID, registerId: UUID): MutableList<HmsFeeDiscount>
+    fun findAllByDiscountRefNotInAndRegisterId(
+        discountRefs: Collection<UUID>,
+        registerId: UUID,
+    ): MutableList<HmsFeeDiscount>
 }

@@ -3,27 +3,20 @@ package vn.vietlife.utils.feign
 import org.springframework.cloud.openfeign.FeignClient
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.ModelAttribute
-import org.springframework.web.bind.annotation.PathVariable
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.PutMapping
-import org.springframework.web.bind.annotation.RequestBody
-import org.springframework.web.bind.annotation.RequestParam
+import org.springframework.web.bind.annotation.*
+import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.utils.feign.config.FeignConfig
+import vn.vietlife.utils.feign.config.MultipartFeignConfig
 import vn.vietlife.utils.feign.dto.request.CreatePatientDTO
 import vn.vietlife.utils.feign.dto.request.outpatient.CustomerFeignRequest
-import vn.vietlife.utils.feign.dto.response.ExamResponse
-import vn.vietlife.utils.feign.dto.response.PatientFeignResponse
-import vn.vietlife.utils.feign.dto.response.PatientResponseDTO
-import vn.vietlife.utils.feign.dto.response.PatientWaitingServiceFeignResponse
-import vn.vietlife.utils.feign.dto.response.ServiceCustomerComboFeignResponse
+import vn.vietlife.utils.feign.dto.request.outpatient.ExamPrescriptionFeignRequest
+import vn.vietlife.utils.feign.dto.response.*
 import vn.vietlife.utils.feign.dto.response.feign.RegisterServiceFeignResponse
 import vn.vietlife.utils.payload.FeignResponse
 import java.util.*
 
-@FeignClient(name = "outpatient-service", configuration = [FeignConfig::class])
+@FeignClient(name = "outpatient-service", configuration = [FeignConfig::class, MultipartFeignConfig::class])
 interface OutpatientClient {
 
     @PostMapping("/api/v1/patients")
@@ -33,9 +26,10 @@ interface OutpatientClient {
     @GetMapping("/api/v1/patients/{id}")
     fun getById(@PathVariable id: UUID): FeignResponse<PatientFeignResponse>
 
-    @PostMapping("api/v1/customers", consumes = [MediaType.MULTIPART_FORM_DATA_VALUE])
+    @PostMapping("api/v1/customers/feign", consumes = [MediaType.MULTIPART_FORM_DATA_VALUE])
     fun createCustomer(
-        @ModelAttribute request: CustomerFeignRequest,
+        @RequestPart("request", required = false) request: CustomerFeignRequest?, // Tên phải khớp
+        @RequestPart("avatar", required = false) avatar: MultipartFile?, // Tên phải khớp
     ): FeignResponse<PatientFeignResponse>
 
     @GetMapping("/api/v1/register-service/{id}")
@@ -69,4 +63,7 @@ interface OutpatientClient {
 
     @GetMapping("/api/v1/register-service/waiting-patient-services")
     fun getWaitingPatientServices(@RequestParam serviceIds: List<UUID>): FeignResponse<List<PatientWaitingServiceFeignResponse>>
+
+    @PostMapping("/api/v1/exam-pres/by-register-service")
+    fun createExamPresByRegisterService(@RequestBody request: ExamPrescriptionFeignRequest): FeignResponse<Any>
 }

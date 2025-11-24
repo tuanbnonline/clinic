@@ -88,5 +88,31 @@ interface CustomerClient {
     @GetMapping("/api/v1/membership-card-serials/{id}")
     fun getMembershipSerialById(@PathVariable id: UUID): FeignResponse<MembershipCardSerialFeignResponse>
 
+    @GetMapping("/api/v1/survey-responses/exists-by-survey-id")
+    fun existsBySurveyIdAndIsDeletedFalse(@RequestParam surveyId: UUID): FeignResponse<Boolean>
 
+    @PostMapping("/api/v1/survey-responses/examination")
+    fun saveExamSurveyResponse(
+        @RequestParam surveyResponseId: UUID?,
+        @RequestParam hasSurvey: Boolean,
+        @RequestBody data: Map<String, Any?>,
+    ): FeignResponse<Map<String, Any?>>
+
+    @PostMapping("/api/v1/survey-responses/{surveyResponseId}/answers")
+    fun saveSurveyResponseAnswers(
+        @PathVariable surveyResponseId: UUID?,
+        @RequestBody data: List<Map<String, Any?>>,
+    ): FeignResponse<List<Map<String, Any?>>>
+
+    @PostMapping("/api/v1/survey-responses")
+    fun saveSurveyResponseAnswers(
+        @RequestBody data: Map<String, Any?>,
+    ): FeignResponse<Map<String, Any?>>
+
+    @GetMapping("/api/v1/survey-responses/register-exam-patient")
+    fun getSurveyByRegisterExamPatient(
+        @RequestParam registerId: UUID,
+        @RequestParam examId: UUID,
+        @RequestParam patientId: UUID,
+    ): FeignResponse<Map<String, Any?>>
 }

@@ -23,6 +23,7 @@ import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.feign.OutpatientClient
 import vn.vietlife.utils.jpa.JpaUtils
 import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 import java.util.*
 import kotlin.random.Random
 import kotlin.random.nextUInt
@@ -49,7 +50,7 @@ class StockReturnService(
     jpaUtils = jpaUtils,
     stockDocumentDetailService = stockDocumentDetailService,
 
-) {
+    ) {
     private final val stockDocPurposeCode = StockDocPurpose.LNTTT
 
     fun searchStockReturn(search: SearchStockReturnRequest, pageable: Pageable): Page<StockDocumentProjection> {
@@ -126,11 +127,41 @@ class StockReturnService(
     }
 
     fun updateStockReturn(id: UUID, request: StockReturnDetailRequest): StockDocument {
-        return StockDocument()
+        val stockDocument = getById(id)
+        val docRef = getById(request.stockDocumentRef!!)
+
+        stockDocument.apply {
+            date = request.date
+            purposeId = request.purposeId
+            storageOutId = request.storageOutId
+            storageInId = request.storageInId
+            pharmaTypeId = request.pharmaTypeId
+            status = request.status
+            stockDocumentRef = request.stockDocumentRef
+            invoiceNum = request.invoiceNum
+            series = request.series
+            vatRate = request.vatRate
+            vatValue = request.vatValue
+            otherTaxRate = request.otherTaxRate
+            otherTaxValue = request.otherTaxValue
+            type = StockDocumentType.N
+            storageOutId = docRef.storageOutId
+        }
+
+        updateAllStockReturnItems(stockDocument.id!!, request)
+            .run { stockDocument.items = this }
+        return stockDocument
     }
 
     private fun generateCode(): String {
-        return "RETURN_CODE_" + Random.nextUInt()
+        val now = LocalDate.now()
+        val dateCode = now.format(DateTimeFormatter.ofPattern("yyMMdd"))
+        val fixCode = "NHT"
+        val siteCode = requestUtils.getSiteCode()
+        val seq: String = "${jpaUtils.getCurrentSeqByTableName("stock_return_document")}".padStart(3, '0')
+        return "${fixCode}.${siteCode}.${dateCode}.${seq}".also {
+            jpaUtils.increaseSeqByTableName("stock_return_document")
+        }
     }
 
     private fun generateNum(): String {

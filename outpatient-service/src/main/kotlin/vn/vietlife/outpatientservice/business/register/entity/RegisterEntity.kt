@@ -73,6 +73,7 @@ class RegisterEntity(
     var relativeId: UUID? = null,
 
     var diagnosis: String? = null,
+    var resourceCooperate: UUID? = null,
 ) : BaseEntity(), HasSiteIdEntity {
 
 
@@ -96,6 +97,7 @@ class RegisterEntity(
 
         isExam = request.registerInfo?.isExam,
         diagnosis = request.registerInfo?.diagnosis,
+        resourceCooperate = request.registerInfo?.resourceCooperate,
     )
 
     constructor(projection: RegisterEntityProjection) : this(

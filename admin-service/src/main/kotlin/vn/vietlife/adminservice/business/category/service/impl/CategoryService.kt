@@ -45,8 +45,10 @@ class CategoryService(
         if (entity.groupId == null || entity.code == null) {
             return true
         }
+        //Những thằng khác có cùng code và cùng group
         val sameCodeEntities = repository.findAllByGroupIdAndCodeAndIsDeleted(entity.groupId!!, entity.code!!)
-        if (sameCodeEntities.find { it.id != id } != null) {
+        //Nếu tìm được 1 thằng có code giống mà khác id thì báo lỗi
+        if (sameCodeEntities.any { it.id != id }) {
             throw CategoryDuplicateCodeException("duplicateCode", "Duplicate code")
         }
         return true

@@ -29,6 +29,7 @@ import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.feign.AdminClient
 import vn.vietlife.utils.feign.CustomerClient
 import vn.vietlife.utils.feign.FileClient
+import vn.vietlife.utils.feign.dto.request.CommonSearchModel
 import vn.vietlife.utils.jpa.JpaUtils
 import vn.vietlife.utils.string.StringFormat
 import java.time.LocalDate
@@ -127,6 +128,8 @@ class RegisterService(
             addressId = patient.addressId
             addressDetail = patient.address
             fullAddress = patient.fullAddress
+            reason = getRegisterReasonId(dto)
+
             val indexSeq = getIndex()
             index = indexSeq.currentSeq.toLong()
             code = generateCode(indexSeq)
@@ -223,7 +226,7 @@ class RegisterService(
             resourceUser = dto.registerInfo?.resourceUser
             isInsurance = dto.registerInfo?.isInsurance
             insId = dto.registerInfo?.insId
-            reason = dto.registerInfo?.reason
+            reason = getRegisterReasonId(dto)
             noFees = dto.registerInfo?.noFees
 
             prioritize = dto.registerInfo?.prioritize
@@ -236,6 +239,7 @@ class RegisterService(
             isExam = dto.registerInfo?.isExam
             registerEmpId = requestUtils.getUserId()?.let { jpaUtils.getEmployeeByUserId(it)?.id }
             diagnosis = dto.registerInfo?.diagnosis
+            resourceCooperate = dto.registerInfo?.resourceCooperate
 
 
             registerRepository.save(this)
@@ -394,7 +398,7 @@ class RegisterService(
     }
 
     private fun saveRegisterPolicy(dto: RegisterRequest, registerEntity: RegisterEntity) {
-        val now = LocalDate.now()
+        val registerDate = registerEntity.registerDate?.toLocalDate()
         val combos = dto.registerPoliciesInfo?.combos?.map {
             val combo =
                 customerClient.searchServiceCustomerCombo(serviceCustomerComboId = it.comboId, Pageable.ofSize(1))
@@ -404,7 +408,7 @@ class RegisterService(
                         } else null
                     }
             RegisterPolicyEntity(
-                registerDate = now,
+                registerDate = registerDate,
                 refId = it.comboId,
                 registerId = registerEntity.id,
                 typePolicy = RegisterTypePolicy.SERVICE_COMBO,
@@ -418,7 +422,7 @@ class RegisterService(
                 } else null
             }
             RegisterPolicyEntity(
-                registerDate = now,
+                registerDate = registerDate,
                 refId = it.voucherId,
                 registerId = registerEntity.id,
                 typePolicy = RegisterTypePolicy.VOUCHER,
@@ -433,7 +437,7 @@ class RegisterService(
                     } else null
                 }
             RegisterPolicyEntity(
-                registerDate = now,
+                registerDate = registerDate,
                 refId = it.memberCardId,
                 registerId = registerEntity.id,
                 typePolicy = RegisterTypePolicy.MEMBERSHIP_CARD,
@@ -447,7 +451,7 @@ class RegisterService(
                 } else null
             }
             RegisterPolicyEntity(
-                registerDate = now,
+                registerDate = registerDate,
                 refId = it.promotionId,
                 registerId = registerEntity.id,
                 typePolicy = RegisterTypePolicy.PROMOTION_PROGRAM,
@@ -462,7 +466,7 @@ class RegisterService(
                     } else null
                 }
             RegisterPolicyEntity(
-                registerDate = now,
+                registerDate = registerDate,
                 refId = it.pricePolicyId,
                 registerId = registerEntity.id,
                 typePolicy = RegisterTypePolicy.PRICE_POLICY,
@@ -524,6 +528,32 @@ class RegisterService(
         return findById(registerId).apply {
             status = RegisterStatus.CANCELED
             registerRepository.save(this)
+        }
+    }
+
+    fun getRegisterReasonId(request: RegisterRequest): UUID? {
+        val info = request.registerInfo ?: return null
+
+        // TH1: đã có reason id
+        info.reason?.let { return it }
+
+        // TH2: chưa có id nhưng có reasonName → cần tạo mới
+        val reasonName = info.reasonName?.trim().takeIf { it?.isNotEmpty() == true } ?: return null
+        val categoryExistsResponse =
+            adminClient.searchCommon<LinkedHashMap<String, Any>>("EXAM_REASON", CommonSearchModel(name = reasonName))
+        val categoryExistsId = categoryExistsResponse.data.content.firstOrNull()
+        if (categoryExistsId != null) return UUID.fromString(categoryExistsId["id"] as String)
+        val response = adminClient.saveCommonCategory(
+            "EXAM_REASON",
+            mapOf("name" to reasonName)
+        )
+
+        return if (response.status == HttpStatus.OK.value()) {
+            response.data?.let {
+                UUID.fromString(it["id"] as String)
+            }
+        } else {
+            null
         }
     }
 }

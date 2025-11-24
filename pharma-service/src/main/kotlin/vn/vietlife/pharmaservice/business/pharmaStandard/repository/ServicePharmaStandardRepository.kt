@@ -28,4 +28,17 @@ interface ServicePharmaStandardRepository : JpaRepository<ServicePharmaStandard,
     )
     fun search(search: SearchServicePharmaStandardRequest, pageable: Pageable): Page<ServicePharmaStandardProjection>
     fun findByIdAndIsDeleted(id: UUID, isDeleted: Boolean = false): ServicePharmaStandard?
+
+    @Query(
+        """
+        select spd.*,spdt.*,unit.name as unitName
+        from hms.service_pharma_standard spd
+            left join hms.service_pharma_standard_dt spdt on spd.id = spdt.service_pharma_standard_id 
+            left join system.sys_category unit on spdt.unit_id = unit.id and unit.is_deleted = false
+        where spd.service_id = :serviceId
+        and spd.is_deleted = false
+        and spdt.pharma_id = :pharmaId
+    """, nativeQuery = true
+    )
+    fun findByServiceIdAndPharmaId(serviceId: UUID, pharmaId: UUID): ServicePharmaStandardProjection?
 }

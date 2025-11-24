@@ -46,30 +46,6 @@ interface AdminClient {
     @GetMapping("/api/v1/service-combo/{serviceComboId}/details")
     fun getServiceComboDetailByComboId(@PathVariable serviceComboId: UUID): FeignResponse<List<ServiceComboDetailFeignResponse>>
 
-    @PostMapping("/api/v1/survey-responses/examination")
-    fun saveExamSurveyResponse(
-        @RequestParam surveyResponseId: UUID?,
-        @RequestParam hasSurvey: Boolean,
-        @RequestBody data: Map<String, Any?>,
-    ): FeignResponse<Map<String, Any?>>
-
-    @PostMapping("/api/v1/survey-responses/{surveyResponseId}/answers")
-    fun saveSurveyResponseAnswers(
-        @PathVariable surveyResponseId: UUID?,
-        @RequestBody data: List<Map<String, Any?>>,
-    ): FeignResponse<List<Map<String, Any?>>>
-
-    @PostMapping("/api/v1/survey-responses")
-    fun saveSurveyResponseAnswers(
-        @RequestBody data: Map<String, Any?>,
-    ): FeignResponse<Map<String, Any?>>
-
-    @GetMapping("/api/v1/survey-responses/register-exam-patient")
-    fun getSurveyByRegisterExamPatient(
-        @RequestParam registerId: UUID,
-        @RequestParam examId: UUID,
-        @RequestParam patientId: UUID,
-    ): FeignResponse<Map<String, Any?>>
 
     @GetMapping("/api/v1/services/{id}")
     fun getServiceById(

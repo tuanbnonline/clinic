@@ -25,4 +25,6 @@ class FacilityService(
     }
 
     fun getByDoctor(doctorId: UUID) = repository.findByDoctorId(doctorId)
+
+    fun getCooperate() = repository.findCooperate()
 }

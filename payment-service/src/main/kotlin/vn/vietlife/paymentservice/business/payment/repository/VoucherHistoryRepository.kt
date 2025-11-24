@@ -6,4 +6,6 @@ import vn.vietlife.paymentservice.business.payment.entity.VoucherHistory
 import java.util.*
 
 @Repository
-interface VoucherHistoryRepository : JpaRepository<VoucherHistory, UUID>
+interface VoucherHistoryRepository : JpaRepository<VoucherHistory, UUID> {
+    fun findFirstByRegisterIdAndVoucherSerialId(registerId: UUID, voucherSerialId: UUID): VoucherHistory?
+}

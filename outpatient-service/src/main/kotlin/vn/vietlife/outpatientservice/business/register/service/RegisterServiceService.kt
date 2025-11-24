@@ -17,6 +17,7 @@ import vn.vietlife.core.constant.outpatient.RegisterOrderStatus
 import vn.vietlife.core.constant.outpatient.RegisterOrderType
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.core.constant.payment.FeeStatus
+import vn.vietlife.exporter.ExcelExporter
 import vn.vietlife.outpatientservice.business.event.RegisterServiceExecutedEvent
 import vn.vietlife.outpatientservice.business.event.RegisterServicePaymentCompletedEvent
 import vn.vietlife.outpatientservice.business.examination.dto.response.projection.PrescribedServiceResponse
@@ -28,9 +29,13 @@ import vn.vietlife.outpatientservice.business.register.dto.request.RegisterServi
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceCoordinationRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceDeptRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceFunctionalTestRequest
+import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.SearchOtherMedicalServiceOrdersListRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.SearchRegisterServiceRequest
+import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.StatusOtherMedicalServiceOrdersListRequest
 import vn.vietlife.outpatientservice.business.register.dto.response.PatientWaitingServiceProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.UnregisteredConsumableRegisterServices
+import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.OtherMedicalServiceOrdersListDTO
+import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.OtherMedicalServiceOrdersListProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.RegisterServiceCoordination
 import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.RegisterServiceFunctionalTestResponse
 import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.RegisterServiceProjection
@@ -51,6 +56,8 @@ import vn.vietlife.utils.feign.AdminClient
 import vn.vietlife.utils.feign.dto.response.ServiceFeignResponse
 import vn.vietlife.utils.feign.dto.response.ServiceGroupFeignResponse
 import java.math.BigDecimal
+import java.time.LocalDate
+import java.time.LocalDateTime
 import java.util.*
 import java.util.stream.Collectors
 
@@ -261,7 +268,7 @@ class RegisterServiceService(
             requestUtils.getSiteId()!!,
             registerId,
             examId,
-            listOf(RegisterServiceStatus.PENDING_EXECUTION, RegisterServiceStatus.EXECUTING).stream()
+            listOf(RegisterServiceStatus.EXECUTING, RegisterServiceStatus.EXECUTED).stream()
                 .map(Enum<RegisterServiceStatus>::name).collect(
                     Collectors.joining(",")
                 )
@@ -391,6 +398,9 @@ class RegisterServiceService(
         return registerServices.size.toLong()
     }
 
+    fun prescribedServices(registerId: UUID, examId: UUID?, prescribedServices: List<RegisterServiceEntity>) {
+
+    }
 
     //LIEN KET CLS
     fun editOrSavePrescribedServiceEntities(
@@ -781,5 +791,115 @@ class RegisterServiceService(
     ): Page<UnregisteredConsumableRegisterServices> {
         return registerServiceRepository.getAllUnregisteredConsumableRegisterServices(search, pageable)
     }
+
+    fun searchOtherMedicalServiceOrdersList(search: SearchOtherMedicalServiceOrdersListRequest, pageable: Pageable):
+            Page<OtherMedicalServiceOrdersListProjection> {
+        return registerServiceRepository.searchOtherMedicalServiceOrdersList(search, pageable)
+    }
+
+    fun updateOtherMedicalServiceOrdersListStatus(
+        statusOtherMedicalServiceOrdersListRequest: StatusOtherMedicalServiceOrdersListRequest
+    ) {
+        val registerServiceId = statusOtherMedicalServiceOrdersListRequest.registerServiceId
+            ?: throw ValidationException(
+                "registerServiceId.notFound",
+                "registerServiceId is null"
+            )
+
+        val registerServiceUpdate = registerServiceRepository.findById(registerServiceId)
+            .orElseThrow {
+                ValidationException(
+                    "registerService.notFound",
+                    "registerService is not found"
+                )
+            }
+
+        updateOtherMedicalServiceOrdersListStatusProcess(registerServiceUpdate.status,
+            registerServiceUpdate.feeStatus,
+            registerServiceUpdate.confirmAt,
+            registerServiceUpdate)
+    }
+
+    fun updateOtherMedicalServiceOrdersListStatusProcess(
+        oldStatus: RegisterServiceStatus?,
+        oldFeeStatus: FeeStatus?,
+        oldConfirmDate: LocalDateTime?,
+        registerServiceUpdate: RegisterServiceEntity
+    ) {
+        if (oldFeeStatus != FeeStatus.PAID) {
+            throw ValidationException("oldFeeStatus.notFound", "Trạng thái thanh toán không có")
+        }
+
+        if (oldStatus == RegisterServiceStatus.EXECUTED
+            && oldConfirmDate != null
+            && LocalDate.now().isAfter(oldConfirmDate.toLocalDate())) {
+            throw ValidationException("oldConfirmDate.notFound", "Quá ngày hủy hoàn thành")
+        }
+
+        val newStatus = when (oldStatus) {
+            RegisterServiceStatus.EXECUTING -> RegisterServiceStatus.EXECUTED
+            RegisterServiceStatus.EXECUTED  -> RegisterServiceStatus.EXECUTING
+            else -> throw ValidationException("oldStatus.notFound", "Trạng thái thực hiện không đúng")
+        }
+
+        updateExecutingStatus(newStatus, oldStatus, registerServiceUpdate)
+    }
+
+    fun updateExecutingStatus(newStatus: RegisterServiceStatus,
+                                  oldStatus: RegisterServiceStatus,
+                                  registerServiceUpdate: RegisterServiceEntity) {
+        registerServiceUpdate.apply {
+            status = newStatus
+            if(RegisterServiceStatus.EXECUTING == oldStatus) {
+                confirmAt =  LocalDateTime.now()
+                userConfirm = requestUtils.getEmployeeId()
+            } else if(RegisterServiceStatus.EXECUTED == oldStatus) {
+                confirmAt = null
+                userConfirm = null
+            }
+        }
+        registerServiceRepository.save(registerServiceUpdate)
+    }
+
+    fun exportOtherMedicalServiceOrdersList(
+        search: SearchOtherMedicalServiceOrdersListRequest,
+        pageable: Pageable
+    ): ByteArray {
+        val result = searchOtherMedicalServiceOrdersList(search, pageable).content
+
+        val dtoList = result.map { p ->
+            OtherMedicalServiceOrdersListDTO(
+                registerServiceId = p.getRegisterServiceId(),
+                registerCode = p.getRegisterCode(),
+                patientFullName = p.getPatientFullName(),
+                genderName = p.getGenderName(),
+                registerTypeName = p.getRegisterTypeName(),
+                resourceVisitName = p.getResourceVisitName(),
+                phoneNumber = p.getPhoneNumber(),
+                serviceName = p.getServiceName(),
+                registerOrderNumber = p.getRegisterOrderNumber(),
+                empUserOrderName = p.getEmpUserOrderName(),
+                registerServiceCreateAt = p.getRegisterServiceCreateAt(),
+                registerServiceStatus = p.getRegisterServiceStatus(),
+                registerServiceFeeStatus = p.getRegisterServiceFeeStatus(),
+                feeNumber = p.getFeeNumber(),
+                feeId = p.getFeeId(),
+                confirmAt = p.getConfirmAt(),
+                userConfirmName = p.getUserConfirmName(),
+                registerId = p.getRegisterId(),
+                serviceComboCustomerId = p.getServiceComboCustomerId()
+            )
+        }
+
+        val map = mutableMapOf<String, Any?>(
+            "data" to dtoList
+        )
+
+        return ExcelExporter.exportExcel(
+            "otherMedicalServiceOrdersList.xlsx",
+            map
+        )
+    }
+
 
 }

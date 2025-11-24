@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.paraclinicalservice.business.dto.request.ClsMaterialUsedRequest
 import vn.vietlife.paraclinicalservice.business.service.ClsMaterialsUsedService
 import vn.vietlife.paraclinicalservice.constant.ENDPOINT_PREFIX
+import vn.vietlife.utils.feign.dto.request.paraclinical.ClsMaterialUsedFeignRequest
 import vn.vietlife.utils.payload.BaseResponse
 
 @RestController
@@ -17,4 +18,8 @@ class ClsMaterialUsedController(
     @PostMapping
     fun createMaterialUsed(@RequestBody request: ClsMaterialUsedRequest) =
         BaseResponse(materialsUsedService.createMaterialUsed(request))
+
+    @PostMapping("create-by-register-service")
+    fun createByRegisterService(@RequestBody request: ClsMaterialUsedFeignRequest) =
+        BaseResponse(materialsUsedService.createByRegisterService(request))
 }

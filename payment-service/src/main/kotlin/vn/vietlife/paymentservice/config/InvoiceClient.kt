@@ -8,7 +8,7 @@ import vn.vietlife.paymentservice.business.payment.dto.request.invoices.InvoiceR
 @FeignClient(
     name = "invoiceClient",
     url = "\${invoice.api.url}",
-    configuration = [InvoiceFeignConfig::class]
+    configuration = [FeignInvoiceConfig::class]
 )
 interface InvoiceClient {
 

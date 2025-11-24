@@ -1,9 +1,6 @@
 package vn.vietlife.adminservice.business.category.dto
 
-import vn.vietlife.adminservice.business.category.entity.Category
-import vn.vietlife.adminservice.business.category.entity.Department
-import vn.vietlife.adminservice.business.category.entity.Employee
-import vn.vietlife.adminservice.business.category.entity.Facility
+import vn.vietlife.adminservice.business.category.entity.*
 import java.util.*
 
 open class BaseCategory(
@@ -60,5 +57,12 @@ open class BaseCategory(
         code = facility.code,
         name = facility.name,
         orderNum = facility.orderNum,
+    )
+
+    constructor(category: ACategory) : this(
+        id = category.id,
+        code = category.code,
+        name = category.name,
+        orderNum = category.orderNum,
     )
 }

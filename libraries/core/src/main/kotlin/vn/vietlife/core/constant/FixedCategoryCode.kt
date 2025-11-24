@@ -12,4 +12,7 @@ enum class FixedCategoryCode(
     FEE_PAID_STATUS_CODE("PAID"),
 
     EMPLOYEE_DOCTOR_TITLE_CODE("BS"),
+
+    //Đối tác
+    COOPERATE_CODE("DTA"),
 }

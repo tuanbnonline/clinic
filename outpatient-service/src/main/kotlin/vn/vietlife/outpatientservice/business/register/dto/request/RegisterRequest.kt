@@ -140,7 +140,7 @@ data class RegisterInformation(
     var relativeId: UUID? = null,
     var docTypeCode: String? = null,
     var diagnosis: String? = null,
-
+    var resourceCooperate: UUID? = null,
     var insuranceInfo: PatientInsuranceInformation? = PatientInsuranceInformation(),
 )
 

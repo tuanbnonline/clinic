@@ -552,27 +552,37 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
 
     @Query(
         """
-        select sd.code as code,
-            s.name as storageOrderName,
-            sd.status as status,
-            ser.name as serviceName,
-            e.full_name as userOrderName
+        select 
+            sd.id as id,
+            sd.code as code,
+            coalesce(scls.name,sex.name) as storageOrderName,
+            coalesce(sercls.name,serex.name) as serviceName,
+            coalesce(ecls.full_name,eex.name) as userOrderName,
+            sd.status as status
         from hms.pharma_stock_document sd
             left join hms.cls_materials_used mu on sd.id = mu.stock_document
-            left join system.sys_storage s on s.id = mu.storage_order_id and s.is_deleted = false
-            left join system.sys_employee e on e.id = mu.user_order and e.is_deleted = false
-            left join hms.register_service rs on rs.service_id = mu.register_service_id and rs.is_deleted = false
-            left join system.sys_service ser on ser.id = rs.service_id and ser.is_deleted = false
+            left join hms.register_service rscls on rscls.service_id = mu.register_service_id and rscls.is_deleted = false
+            left join system.sys_service sercls on sercls.id = rscls.service_id and sercls.is_deleted = false
+            left join system.sys_storage scls on scls.id = mu.storage_order_id and scls.is_deleted = false
+            left join system.sys_employee ecls on ecls.id = mu.user_order and ecls.is_deleted = false
+            
+            left join hms.pharma_document_pres pdp on pdp.psd_id = sd.id
+            left join hms.exam_prescription expres on expres.id = pdp.prescription_id
+            left join hms.exam ex on ex.id = pdp.exam_id
+            left join system.sys_service serex on serex.id = ex.service_id and serex.is_deleted = false
+            left join system.sys_storage sex on sex.id = mu.storage_order_id and sex.is_deleted = false
+            left join system.sys_employee eex on eex.id = mu.user_order and ecls.is_deleted = false
+
         where sd.is_deleted = false
         and(coalesce(:#{#search.purposeId},null) is null or sd.purpose_id = :#{#search.purposeId} )
         and (coalesce(:#{#search.code},null) is null or lower(sd.code) like  concat('%',lower(:#{#search.code}),'%' ))
         and (coalesce(:#{#search.storageOutId},null) is null or sd.storage_out_id = :#{#search.storageOutId} )
-        and (coalesce(:#{#search.storageOrderId},null) is null or mu.storage_order_id = :#{#search.storageOrderId} )
+        and (coalesce(:#{#search.storageOrderId},null) is null or mu.storage_order_id = :#{#search.storageOrderId} or expres.storage_id = :#{#search.storageOrderId} )
         and  (coalesce(:#{#search.fromDate},null) is null or sd.date >= :#{#search.fromDate} )
         and  (coalesce(:#{#search.toDate},null) is null or sd.date <= :#{#search.toDate} )
         and  (coalesce(:#{#search.status},null) is null or sd.status = cast(:#{#search.status?.name} as hms.stock_document_status ))
-        and  (coalesce(:#{#search.serviceId},null) is null or rs.service_id = :#{#search.serviceId})
-        and  (coalesce(:#{#search.userOrderId},null) is null or rs.user_order = :#{#search.userOrderId})
+        and  (coalesce(:#{#search.serviceId},null) is null or rscls.service_id = :#{#search.serviceId} or ex.service_id = :#{#search.serviceId})
+        and  (coalesce(:#{#search.userOrderId},null) is null or rscls.user_order = :#{#search.userOrderId} or expres.doctor_id = :#{#search.userOrderId})
     """, nativeQuery = true
     )
     fun searchStockWastage(search: SearchStockWastageRequest, pageable: Pageable): Page<StockDocumentProjection>

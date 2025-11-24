@@ -7,6 +7,7 @@ import vn.vietlife.paymentservice.business.payment.entity.HmsFeeDiscount
 import vn.vietlife.paymentservice.business.payment.entity.MembershipHistory
 import vn.vietlife.paymentservice.business.payment.repository.MembershipHistoryRepository
 import java.time.LocalDate
+import java.util.*
 
 @Service
 class MembershipHistoryService(
@@ -15,12 +16,13 @@ class MembershipHistoryService(
     val logger = LoggerFactory.getLogger(this::class.java)
 
     fun insertMembershipHistory(
-        discountItem: HmsFeeDiscount, fee: Fee
+        discountItem: HmsFeeDiscount, fee: Fee,
     ): MembershipHistory {
         try {
 //            val memberShipCard =
             val membershipHistory = MembershipHistory().apply {
 //                membershipCardId = discountItem.discountRef
+                membershipCardSerialId = discountItem.discountRef
                 serial = discountItem.discountRefNo
                 patientId = discountItem.patientId
                 registerId = discountItem.registerId
@@ -38,5 +40,12 @@ class MembershipHistoryService(
             throw e
         }
 
+    }
+
+    fun deleteMembershipHistoryByRegisterIdAndSerialId(registerId: UUID, serialId: UUID): MembershipHistory? {
+        return repo.findFirstByRegisterIdAndMembershipCardSerialId(registerId, serialId)?.apply {
+            isDeleted = true
+            repo.save(this)
+        }
     }
 }

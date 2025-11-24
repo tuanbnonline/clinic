@@ -5,6 +5,7 @@ import java.util.*
 data class PatientWaitingServiceFeignResponse(
     var serviceId: UUID?,
     var deptId: UUID?,
+    var deptName: String?,
     var waitingPatient: Int?
 ) {
 

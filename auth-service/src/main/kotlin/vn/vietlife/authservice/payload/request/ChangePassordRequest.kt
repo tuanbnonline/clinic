@@ -4,6 +4,6 @@ import java.util.*
 
 class ChangePasswordRequest(
     val userId: UUID,
-    val currentPassword: String,
+    val currentPassword: String?,
     val newPassword: String
 )

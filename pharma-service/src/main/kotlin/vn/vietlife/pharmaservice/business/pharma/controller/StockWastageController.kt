@@ -4,6 +4,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.pharmaservice.business.constant.ENDPOINT_PREFIX
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockwastage.SearchStockWastageRequest
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stockwastage.StockWastageRegisterServicesRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockwastage.StockWastageRequest
 import vn.vietlife.pharmaservice.business.pharma.service.StockWastageService
 import vn.vietlife.utils.payload.BaseResponse
@@ -31,4 +32,8 @@ class StockWastageController(
 
     @DeleteMapping("/{id}")
     fun deleteStockWastage(@PathVariable id: UUID) = BaseResponse(stockWastageService.delete(id))
+
+    @PostMapping("/create/by-register-services")
+    fun createByRegisterServices(@RequestBody request: StockWastageRegisterServicesRequest) =
+        BaseResponse(stockWastageService.createByRegisterServices(request))
 }

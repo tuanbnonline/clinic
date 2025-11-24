@@ -26,6 +26,7 @@ dependencies {
     implementation(project(":libraries:saga"))
     implementation(project(":libraries:mq-kafka"))
     implementation(project(":libraries:cache-redis"))
+    implementation(project(":libraries:excel-util"))
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
 //    implementation("org.springframework.boot:spring-boot-starter-web"){
 //        exclude(group = "org.springframework.boot", module = "spring-boot-starter-logging")
@@ -50,6 +51,7 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.1")
 
     implementation("com.github.gavlyukovskiy:datasource-proxy-spring-boot-starter:1.12.0")
+    implementation("org.jxls:jxls-poi:3.0.0")
 }
 dependencyManagement {
     imports {
