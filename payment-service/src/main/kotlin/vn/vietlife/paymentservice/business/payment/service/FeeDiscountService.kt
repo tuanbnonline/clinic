@@ -4,8 +4,10 @@ import org.modelmapper.ModelMapper
 import org.slf4j.LoggerFactory
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
+import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import vn.vietlife.core.constant.outpatient.RegisterTypePolicy
 import vn.vietlife.paymentservice.business.payment.dto.request.DiscountSearchModel
 import vn.vietlife.paymentservice.business.payment.dto.request.FeeDiscountRequestDTO
 import vn.vietlife.paymentservice.business.payment.dto.request.discount.DiscountRequest
@@ -18,6 +20,7 @@ import vn.vietlife.paymentservice.business.payment.entity.HmsFeeDiscountDetail
 import vn.vietlife.paymentservice.business.payment.repository.FeeDiscountDetailRepository
 import vn.vietlife.paymentservice.business.payment.repository.FeeDiscountRepository
 import vn.vietlife.utils.RequestUtils
+import vn.vietlife.utils.feign.AdminClient
 import vn.vietlife.utils.feign.dto.request.payment.DeleteByRegisterPolicy
 import vn.vietlife.utils.jpa.JpaUtils
 import java.math.BigDecimal
@@ -29,9 +32,14 @@ class FeeDiscountService(
     private val feeDiscountRepository: FeeDiscountRepository,
     private val hmsFeeGenerateSeqService: HmsFeeGenerateSeqService,
     private val feeDiscountDetailRepository: FeeDiscountDetailRepository,
+    private val voucherHistoryService: VoucherHistoryService,
+    private val membershipHistoryService: MembershipHistoryService,
+    private val promotionUsageLogService: PromotionUsageLogService,
+    private val serviceComboCustomerHistoryService: ServiceComboCustomerHistoryService,
     private val modelMapper: ModelMapper,
     private val requestUtils: RequestUtils,
     private val jpaUtils: JpaUtils,
+    private val adminClient: AdminClient,
 ) {
 
     val logger = LoggerFactory.getLogger(this::class.java)
@@ -166,15 +174,59 @@ class FeeDiscountService(
 
     fun deleteByDiscountRefIdNotAndRegisterId(request: DeleteByRegisterPolicy): List<HmsFeeDiscount> {
         if (request.registerId == null || request.discountRefs.isEmpty()) return emptyList()
+        val discountReasonMap = mutableMapOf<UUID, RegisterTypePolicy?>()
         return feeDiscountRepository.findAllByDiscountRefNotInAndRegisterId(request.discountRefs, request.registerId!!)
             .map {
                 it.isDeleted = true
-                when (it.discountType) {
-
-                }
-
+                deleteByDiscountReasonMap(it, discountReasonMap)
                 feeDiscountRepository.save(it)
             }
+    }
+
+    private fun deleteByDiscountReasonMap(
+        feeDiscount: HmsFeeDiscount,
+        discountReasonMap: MutableMap<UUID, RegisterTypePolicy?>,
+    ): HmsFeeDiscount {
+        //Neu là voucher thi xoa voucher,....
+        if (feeDiscount.discountReason != null && !discountReasonMap.containsKey(feeDiscount.discountReason)) {
+            val category = adminClient.getByCategoryById(feeDiscount.discountReason!!)
+                .takeIf { it.status == HttpStatus.OK.value() }?.data
+            discountReasonMap[feeDiscount.discountReason!!] = when (category?.code) {
+                "SERVICE_COMBO" -> RegisterTypePolicy.SERVICE_COMBO
+                "PRICE_POLICY" -> RegisterTypePolicy.PRICE_POLICY
+                "MEMBERSHIP_CARD" -> RegisterTypePolicy.MEMBERSHIP_CARD
+                "VOUCHER" -> RegisterTypePolicy.VOUCHER
+                "PROMOTION_PROGRAM" -> RegisterTypePolicy.PROMOTION_PROGRAM
+                else -> null
+            }
+        }
+
+
+        when (discountReasonMap[feeDiscount.discountReason]) {
+            RegisterTypePolicy.PROMOTION_PROGRAM -> promotionUsageLogService.deletePromotionUsageLogByRegisterIdAndPromotionIdId(
+                feeDiscount.registerId!!,
+                feeDiscount.discountRef!!,
+            )
+
+            RegisterTypePolicy.PRICE_POLICY -> null
+            RegisterTypePolicy.VOUCHER -> voucherHistoryService.deleteVoucherHistoryByVoucherSerialIdAndRegisterId(
+                feeDiscount.registerId!!,
+                feeDiscount.discountRef!!,
+            )
+
+            RegisterTypePolicy.MEMBERSHIP_CARD -> membershipHistoryService.deleteMembershipHistoryByRegisterIdAndSerialId(
+                feeDiscount.registerId!!,
+                feeDiscount.discountRef!!,
+            )
+
+            RegisterTypePolicy.SERVICE_COMBO -> serviceComboCustomerHistoryService.deleteServiceComboHistoryByRegisterIdAndServiceComboCustomerId(
+                feeDiscount.registerId!!,
+                feeDiscount.discountRef!!,
+            )
+
+            null -> null
+        }
+        return feeDiscount
     }
 
 }

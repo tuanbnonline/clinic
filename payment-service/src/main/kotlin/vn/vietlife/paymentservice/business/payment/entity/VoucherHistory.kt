@@ -13,6 +13,7 @@ class VoucherHistory(
     @GeneratedValue(strategy = GenerationType.UUID)
     var id: UUID? = null,
     var voucherId: UUID? = null,
+    var voucherSerialId: UUID? = null,
     var serial: String? = null,
     var patientId: UUID? = null,
     var registerId: UUID? = null,

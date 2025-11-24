@@ -13,6 +13,7 @@ class MembershipHistory(
     @GeneratedValue(strategy = GenerationType.UUID)
     var id: UUID? = null,
     var membershipCardId: UUID? = null,
+    var membershipCardSerialId: UUID? = null,
     var patientId: UUID? = null,
     var registerId: UUID? = null,
     var date: LocalDate? = null,

@@ -9,7 +9,6 @@ import vn.vietlife.paymentservice.business.payment.repository.VoucherHistoryRepo
 import vn.vietlife.utils.feign.CustomerClient
 import java.time.LocalDate
 import java.util.*
-import kotlin.jvm.optionals.getOrNull
 
 @Service
 class VoucherHistoryService(
@@ -24,6 +23,7 @@ class VoucherHistoryService(
 //            val voucherSerial = discountItem.discountRef?.let { customerClient.getVoucherSerialById(it) }
             val voucherHistory = VoucherHistory().apply {
 //                voucherId = discountItem.discountRef
+                voucherSerialId = discountItem.discountRef
                 serial = discountItem.discountRefNo
                 patientId = discountItem.patientId
                 registerId = discountItem.registerId
@@ -40,8 +40,8 @@ class VoucherHistoryService(
         }
     }
 
-    fun deleteVoucherHistory(id: UUID): VoucherHistory? {
-        return voucherHistoryRepository.findById(id).getOrNull()?.apply {
+    fun deleteVoucherHistoryByVoucherSerialIdAndRegisterId(registerId: UUID, serialId: UUID): VoucherHistory? {
+        return voucherHistoryRepository.findFirstByRegisterIdAndVoucherSerialId(registerId, serialId)?.apply {
             isDeleted = true
             voucherHistoryRepository.save(this)
         }
