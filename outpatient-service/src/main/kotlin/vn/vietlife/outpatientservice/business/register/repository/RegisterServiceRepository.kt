@@ -13,9 +13,11 @@ import vn.vietlife.core.payload.response.BaseProjection
 import vn.vietlife.outpatientservice.business.examination.dto.response.projection.PrescribedServicesProjection
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceCoordinationRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceFunctionalTestRequest
+import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.SearchOtherMedicalServiceOrdersListRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.SearchRegisterServiceRequest
 import vn.vietlife.outpatientservice.business.register.dto.response.PatientWaitingServiceProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.UnregisteredConsumableRegisterServices
+import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.OtherMedicalServiceOrdersListProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.RegisterServiceCoordination
 import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.RegisterServiceFunctionalTestResponse
 import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.RegisterServiceProjection
@@ -591,4 +593,52 @@ where rs.is_active = true
         nativeQuery = true
     )
     fun countRegisterServiceUnPaidByRegisterOrderId(registerOrderId: UUID, feeStatus: FeeStatus): Int
+
+    @Query(
+        """
+        SELECT 
+            rs.id as registerServiceId,
+            r.code as registerCode,
+            p.full_name as patientFullName,
+            cate_gender.name as genderName,
+            cate_register_type.name as registerTypeName,
+            cate_resource_visit.name as resourceVisitName,
+            p.phone_number as phoneNumber,
+            sys_service.name as serviceName,
+            rs.register_order_number as registerOrderNumber,
+            emp_user_order.name as empUserOrderName,
+            rs.created_at as registerServiceCreateAt,
+            rs.status as registerServiceStatus,
+            rs.fee_status AS registerServiceFeeStatus,
+            fee.fee_number as feeNumber,
+            rs.confirm_at as confirmAt,
+            emp_user_confirm.full_name as userConfirmName,
+            rs.fee_id as feeId,
+            r.id as registerId,
+            fee.service_combo_customer_id AS serviceComboCustomerId
+        FROM hms.register_service rs
+            LEFT JOIN hms.patient p ON p.id = rs.patient_id
+            LEFT JOIN hms.register r ON r.id = rs.register_id
+            LEFT JOIN system.sys_category cate_gender ON cate_gender.id = p.gender
+            LEFT JOIN system.sys_category cate_register_type ON cate_register_type.id = r.register_type
+            LEFT JOIN system.sys_category cate_resource_visit ON cate_resource_visit.id = r.resource_visit
+            LEFT JOIN system.sys_service sys_service ON sys_service.id = rs.service_id
+            LEFT JOIN system.sys_employee emp_user_order ON emp_user_order.id = rs.user_order
+            LEFT JOIN hms.fee fee on fee.id = rs.fee_id
+            LEFT JOIN system.sys_employee emp_user_confirm ON emp_user_confirm.id = rs.user_confirm
+        WHERE rs.is_active = TRUE
+            AND rs.is_deleted = FALSE
+            AND p.is_active = TRUE
+            AND p.is_deleted = FALSE
+            AND rs.service_id NOT IN (:#{#search.serviceTypeIds})
+            AND (coalesce(:#{#search.patientCode}, null) is null or unaccent(p.code) ilike concat('%',unaccent(:#{#search.patientCode}),'%')  )
+            AND (coalesce(:#{#search.registerCode}, null) is null or unaccent(r.code) ilike concat('%',unaccent(:#{#search.registerCode}),'%')  )
+            AND (coalesce(:#{#search.patientFullName}, null) is null or unaccent(p.full_name) ilike concat('%',unaccent(:#{#search.patientFullName}),'%')  )
+            AND (coalesce(:#{#search.serviceId}, null) is null or rs.service_id = :#{#search.serviceId})
+            AND (coalesce(:#{#search.userOrderName}, null) is null or unaccent(emp_user_order.full_name) ilike concat('%',unaccent(:#{#search.userOrderName}),'%')  )
+            AND (coalesce(:#{#search.feeStatus}, null) IS NULL OR rs.fee_status = cast(:#{#search.feeStatus?.name } as hms.fee_status))
+    """, nativeQuery = true
+    )
+    fun searchOtherMedicalServiceOrdersList(search: SearchOtherMedicalServiceOrdersListRequest, pageable: Pageable):
+            Page<OtherMedicalServiceOrdersListProjection>
 }

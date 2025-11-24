@@ -60,7 +60,7 @@
 		<element kind="textField" uuid="bf6fa6a6-de89-4abf-bdeb-e6e45688052e" x="200" y="64" width="380" height="20" fontName="DejaVu Sans" fontSize="12.0" bold="true" hTextAlign="Center">
 			<expression><![CDATA["PHIẾU HẸN TÁI KHÁM"]]></expression>
 		</element>
-		<element kind="textField" uuid="d43f1d80-c4f7-452a-a613-4401666fb728" x="0" y="95" width="180" height="14" fontName="DejaVu Sans" textAdjust="StretchHeight">
+		<element kind="textField" uuid="d43f1d80-c4f7-452a-a613-4401666fb728" x="0" y="95" width="280" height="14" fontName="DejaVu Sans" textAdjust="StretchHeight">
 			<expression><![CDATA["Họ tên người bệnh: " + ($P{PATIENT_FULL_NAME} == null ? "" : $P{PATIENT_FULL_NAME})]]></expression>
 		</element>
 		<element kind="textField" uuid="f650147d-f869-4bf1-b0b7-800a0e7d1b3c" x="470" y="90" width="110" height="14" fontName="DejaVu Sans" textAdjust="StretchHeight">
