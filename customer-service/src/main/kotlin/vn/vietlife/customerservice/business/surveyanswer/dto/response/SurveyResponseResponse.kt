@@ -1,6 +1,6 @@
-package vn.vietlife.adminservice.business.category.dto.response
+package vn.vietlife.customerservice.business.surveyanswer.dto.response
 
-import vn.vietlife.adminservice.business.category.entity.SurveyResponse
+import vn.vietlife.customerservice.business.surveyanswer.entity.SurveyResponse
 import java.io.Serializable
 import java.time.LocalDateTime
 import java.util.*

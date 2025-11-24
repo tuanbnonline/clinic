@@ -4,8 +4,12 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamPrescriptionResponse
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamPrescriptionsDetailResponse
+import vn.vietlife.outpatientservice.business.examination.entity.ExamPrescriptionDetailEntity
+import vn.vietlife.outpatientservice.business.examination.entity.ExamPrescriptionEntity
 import vn.vietlife.outpatientservice.business.examination.repository.ExamPrescriptionDetailRepository
 import vn.vietlife.outpatientservice.business.examination.repository.ExamPrescriptionRepository
+import vn.vietlife.utils.feign.dto.request.outpatient.ExamPrescriptionFeignRequest
+import java.time.LocalDateTime
 import java.util.*
 
 @Service
@@ -13,6 +17,7 @@ import java.util.*
 class ExamPrescriptionService(
     private val examPrescriptionRepository: ExamPrescriptionRepository,
     private val examPrescriptionDetailRepository: ExamPrescriptionDetailRepository,
+    private val examConclusionService: ExamConclusionService,
 ) {
 
     fun searchDetail(patientId: UUID, storageId: UUID): ExamPrescriptionResponse {
@@ -27,5 +32,44 @@ class ExamPrescriptionService(
         })
 
         return rs
+    }
+
+    fun createExamPresByRegisterService(request: ExamPrescriptionFeignRequest): ExamPrescriptionEntity {
+        val entity = ExamPrescriptionEntity(
+            examId = request.examId,
+            code = examConclusionService.generatePrescriptionCode(),
+            doctorId = request.doctorId,
+            type = request.type,
+            storageId = request.storageId,
+            note = request.note,
+            status = request.status,
+            prescriptionDate = LocalDateTime.now(),
+        )
+        examPrescriptionRepository.save(entity)
+        val items = request.items.map {
+            ExamPrescriptionDetailEntity(
+                examId = entity.examId,
+                prescriptionId = entity.id,
+                priceType = it.priceType,
+                itemId = it.itemId,
+                frequencyQuantity = it.frequencyQuantity,
+                dosageFrequencyId = it.dosageFrequencyId,
+                qtyPerDosage = it.qtyPerDosage,
+                unitUse = it.unitUse,
+                unitSell = it.unitSell,
+                duringDay = it.duringDay,
+                totalQty = it.totalQty,
+                routeId = it.routeId,
+                guideUseText = it.guideUseText,
+                note = it.note,
+                batchNumber = it.batchNumber,
+                expireDate = it.expireDate,
+                price = it.price,
+                totalAmount = it.totalAmount,
+                isFree = it.isFree,
+            )
+        }
+        examPrescriptionDetailRepository.saveAll(items)
+        return entity
     }
 }

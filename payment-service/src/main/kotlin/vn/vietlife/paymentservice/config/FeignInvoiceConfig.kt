@@ -6,7 +6,7 @@ import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 
 @Configuration
-class FeignConfig {
+class FeignInvoiceConfig {
 
     @Value("\${invoice.api.token}")
     private lateinit var apiToken: String

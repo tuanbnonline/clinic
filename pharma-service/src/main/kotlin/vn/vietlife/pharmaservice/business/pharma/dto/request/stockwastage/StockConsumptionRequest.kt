@@ -41,17 +41,16 @@ data class StockWastageItemRequest(
     @field:Min(0)
     @field:NotNull
     var quantity: Double? = null,
-    @field:Min(0)
     var batchNumber: String,
 
     var expireDate: LocalDate? = null,
 
-    var priceCost: Double,
-    var pricePurchase: Double,
+    var priceCost: BigDecimal,
+    var pricePurchase: BigDecimal,
     var totalCostValue: BigDecimal? = null,
 
     val docReceiptId: UUID,
-    val docRef: UUID,
+    val docRef: UUID? = null,
     val priceSell: BigDecimal? = null,
 
     )

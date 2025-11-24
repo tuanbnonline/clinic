@@ -538,8 +538,10 @@ where rs.is_active = true
         SELECT
             rs.id                    AS registerServiceId,
             rs.id||'_'||gs                    AS registerServiceIdTime,
+            r.id                   AS registerId,
             r.code                   AS registerCode,
             rs.register_order_number AS registerOrderCode,
+            p.id                   AS patientId,
             p.code                   AS patientCode,
             p.full_name              AS patientName,
             gender.name              AS patientGender,
@@ -547,6 +549,9 @@ where rs.is_active = true
             resource.name            AS requestType,
             e.full_name              AS userServiceName,
             rs.start_time            AS startTime,
+            rs.service_id            AS serviceId,
+            st.code                  AS serviceTypeCode,
+            ex.id                    AS examId,
             gs AS item_no
         FROM hms.register_service rs
          LEFT JOIN hms.register r
@@ -567,6 +572,9 @@ where rs.is_active = true
                    ON ex.id = ep.exam_id AND ep.is_deleted = FALSE
          LEFT JOIN hms.cls_materials_used mu
                    ON mu.register_service_id = rs.id
+         LEFT JOIN system.sys_service s on rs.service_id = s.id and s.is_deleted = FALSE
+         LEFT JOIN system.sys_service_group sg on sg.id = s.service_group_id and sg.is_deleted = FALSE
+         LEFT JOIN system.sys_category st on sg.type_id = st.id and st.is_deleted = FALSE
          JOIN LATERAL generate_series(1, rs.quantity) AS gs ON TRUE
         WHERE
             (coalesce(:#{#search.serviceId}, null) is null or rs.service_id = :#{#search.serviceId})

@@ -5,7 +5,6 @@ import java.time.LocalDateTime
 import java.util.*
 
 interface ServicePharmaStandardProjection {
-    fun getId(): UUID?
     fun getCode(): String?
     fun getName(): String?
     fun getScope(): Scope?
@@ -14,5 +13,13 @@ interface ServicePharmaStandardProjection {
     fun getServiceGroupName(): String?
     fun getCreatedAt(): LocalDateTime?
     fun getIsActive(): Boolean?
+
+    fun getId(): UUID?
+    fun getServicePharmaStandardId(): UUID?
+    fun getPharmaId(): UUID?
+    fun getUnitId(): UUID?
+    fun getUnitName(): String?
+    fun getQuantity(): Double?
+    fun getNote(): String?
 
 }

@@ -3,6 +3,7 @@ package vn.vietlife.adminservice.business.category.service.impl
 import com.fasterxml.jackson.databind.ObjectMapper
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
+import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import vn.vietlife.adminservice.business.category.dto.request.SearchSurveyRequestDTO
 import vn.vietlife.adminservice.business.category.dto.request.SurveyConfigRequestDTO
@@ -14,9 +15,10 @@ import vn.vietlife.adminservice.business.category.entity.SurveyQuestion
 import vn.vietlife.adminservice.business.category.exception.CategoryDuplicateCodeException
 import vn.vietlife.adminservice.business.category.exception.SurveyInUseException
 import vn.vietlife.adminservice.business.category.repository.SurveyRepository
-import vn.vietlife.adminservice.business.category.repository.SurveyResponseRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
 import vn.vietlife.utils.RequestUtils
+import vn.vietlife.utils.exception.FeignException
+import vn.vietlife.utils.feign.CustomerClient
 import vn.vietlife.utils.jpa.JpaUtils
 import java.util.*
 
@@ -27,7 +29,7 @@ class SurveyService(
     private val surveyQuestionService: SurveyQuestionService,
     private val requestUtils: RequestUtils,
     private val jpaUtils: JpaUtils,
-    private val surveyResponseRepository: SurveyResponseRepository,
+    private val customerClient: CustomerClient,
 ) : ACategoryService<Survey>(repository, objectMapper) {
 
     override val categoryType: CategoryType
@@ -54,7 +56,7 @@ class SurveyService(
 
     fun saveConfig(config: SurveyConfigRequestDTO): List<SurveyQuestion> {
         //Ktra xem khao sat duoc su dung chua, neu roi thi khong cho save nua
-        if (surveyResponseRepository.existsBySurveyIdAndIsDeletedFalse(config.surveyId)) {
+        if (existsResponseBySurveyIdAndIsDeletedFalse(config.surveyId)) {
             throw SurveyInUseException("surveyInUse", "Không thể sửa cấu hình vì đã có người trả lời")
         }
         return surveyQuestionService.saveQuestions(config.surveyId, config.questions)
@@ -70,9 +72,19 @@ class SurveyService(
     }
 
     override fun deleteById(id: UUID): UUID {
-        if (surveyResponseRepository.existsBySurveyIdAndIsDeletedFalse(id)) {
+        if (existsResponseBySurveyIdAndIsDeletedFalse(id)) {
             throw SurveyInUseException("surveyInUse", "Không thể xóa vì đã có người trả lời")
         }
         return super.deleteById(id)
     }
+
+    private fun existsResponseBySurveyIdAndIsDeletedFalse(surveyId: UUID): Boolean {
+        val res = customerClient.existsBySurveyIdAndIsDeletedFalse(surveyId)
+
+        if (res.status != HttpStatus.OK.value()) {
+            throw FeignException("feignError", "FeignError")
+        }
+        return res.data ?: false
+    }
 }
+

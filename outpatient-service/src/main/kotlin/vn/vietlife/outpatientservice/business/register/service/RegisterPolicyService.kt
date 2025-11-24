@@ -17,6 +17,8 @@ import vn.vietlife.outpatientservice.business.register.repository.RegisterPolicy
 import vn.vietlife.outpatientservice.business.register.repository.RegisterRepository
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.feign.CustomerClient
+import vn.vietlife.utils.feign.PaymentClient
+import vn.vietlife.utils.feign.dto.request.payment.DeleteByRegisterPolicy
 import java.util.*
 
 
@@ -28,6 +30,7 @@ class RegisterPolicyService(
     private val requestUtils: RequestUtils,
     private val registerRepository: RegisterRepository,
     private val customerClient: CustomerClient,
+    private val paymentClient: PaymentClient,
 ) {
     val logger = LoggerFactory.getLogger(this::class.java)
 
@@ -36,6 +39,11 @@ class RegisterPolicyService(
     }
 
     fun saveAllWithRegisterId(registerId: UUID, entities: List<RegisterPolicyEntity>): List<RegisterPolicyEntity> {
+        //Huy phieu mien giam
+        //Lấy tất cả fee_discount có discount_ref not null
+        cancelFeeDiscount(registerId, entities)
+
+        //Xoa cac register policy cũ
         repository.deleteAllByRegisterId(registerId = registerId)
         return repository.saveAll(entities.map {
             it.registerId = registerId
@@ -113,10 +121,24 @@ class RegisterPolicyService(
     fun getLstRegisterPolicyByRegisterIdAndTypePolicy(
         patientId: UUID?,
         registerId: UUID?,
-        typePolicy: RegisterTypePolicy?
+        typePolicy: RegisterTypePolicy?,
     ): List<RegisterPolicyEntity> {
         val siteId = requestUtils.getSiteId()
         return repository.findAllByRegisterIdAndTypePolicy(patientId, registerId, typePolicy?.name, siteId)
+    }
+
+    private fun cancelFeeDiscount(registerId: UUID, entities: List<RegisterPolicyEntity>) {
+        val group = entities.groupBy { it.typePolicy }
+        //Huy voucher
+        //Xoa nhung refId ma khong duoc gui len => huy nhung mien giam co discountRef do di
+        paymentClient.deleteByDiscountRefIdNotAndRegisterId(
+            DeleteByRegisterPolicy(
+                registerId = registerId,
+                discountRefs = entities.mapNotNull { it.refId }
+            ))
+        //Xoa thong tin lich su su dung
+
+
     }
 
 }

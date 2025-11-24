@@ -1,20 +1,20 @@
-package vn.vietlife.adminservice.business.category.service.impl
+package vn.vietlife.customerservice.business.surveyanswer.service
 
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
-import vn.vietlife.adminservice.business.category.dto.request.ResponseLinkToCustomerRequest
-import vn.vietlife.adminservice.business.category.dto.request.SearchSurveyResponseRequest
-import vn.vietlife.adminservice.business.category.dto.request.SurveyAnswerRequestDTO
-import vn.vietlife.adminservice.business.category.dto.request.SurveyResponseRequestDTO
-import vn.vietlife.adminservice.business.category.dto.response.SurveyResponseDetailsResponse
-import vn.vietlife.adminservice.business.category.dto.response.SurveyResponseResponse
-import vn.vietlife.adminservice.business.category.entity.SurveyResponse
-import vn.vietlife.adminservice.business.category.exception.SurveyResponseBadRequestException
-import vn.vietlife.adminservice.business.category.exception.SurveyResponseNotFoundException
-import vn.vietlife.adminservice.business.category.repository.SurveyResponseRepository
+import vn.vietlife.customerservice.business.surveyanswer.dto.projection.SurveyResponseProjection
+import vn.vietlife.customerservice.business.surveyanswer.dto.request.ResponseLinkToCustomerRequest
+import vn.vietlife.customerservice.business.surveyanswer.dto.request.SearchSurveyResponseRequest
+import vn.vietlife.customerservice.business.surveyanswer.dto.request.SurveyAnswerRequestDTO
+import vn.vietlife.customerservice.business.surveyanswer.dto.request.SurveyResponseRequestDTO
+import vn.vietlife.customerservice.business.surveyanswer.dto.response.SurveyResponseDetailsResponse
+import vn.vietlife.customerservice.business.surveyanswer.entity.SurveyResponse
+import vn.vietlife.customerservice.business.surveyanswer.exception.SurveyResponseBadRequestException
+import vn.vietlife.customerservice.business.surveyanswer.exception.SurveyResponseNotFoundException
+import vn.vietlife.customerservice.business.surveyanswer.repository.SurveyResponseRepository
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.feign.OutpatientClient
 import java.time.LocalDateTime
@@ -45,7 +45,7 @@ class SurveyResponseService(
     fun saveResponseAnswers(surveyResponseId: UUID, answers: List<SurveyAnswerRequestDTO>) =
         surveyAnswerService.saveAnswers(surveyResponseId, answers)
 
-    fun search(search: SearchSurveyResponseRequest, pageable: Pageable): Page<SurveyResponseResponse> {
+    fun search(search: SearchSurveyResponseRequest, pageable: Pageable): Page<SurveyResponseProjection> {
         return repository.search(search, pageable)
     }
 
@@ -79,7 +79,7 @@ class SurveyResponseService(
             surveyId = response.surveyId,
             surveyName = response.surveyName,
             details = ansDetails,
-            isConfirmed = response.isConfirmed,
+            isConfirmed = response.getIsConfirmed(),
             linkedCustomer = customer
         )
     }
@@ -92,9 +92,10 @@ class SurveyResponseService(
     }
 
     fun linkToCustomer(request: ResponseLinkToCustomerRequest): SurveyResponse {
-        return getById(request.surveyResponseId).apply {
+        return getById(request.surveyResponseId!!).apply {
             val response = outpatientClient.createCustomer(
-                request.customerRequest!!
+                request.customerRequest,
+                request.customerRequest?.administrativeInfo?.avatar
             )
             if (response.status == HttpStatus.OK.value()) {
                 patientId = response.data?.id!!
@@ -148,4 +149,7 @@ class SurveyResponseService(
         }
         else null
     }
+
+    fun existsBySurveyIdAndIsDeletedFalse(surveyId: UUID) = repository.existsBySurveyIdAndIsDeletedFalse(surveyId)
+
 }
