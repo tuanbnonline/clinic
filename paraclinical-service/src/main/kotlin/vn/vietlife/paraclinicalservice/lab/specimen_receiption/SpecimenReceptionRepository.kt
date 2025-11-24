@@ -1,4 +1,4 @@
-package vn.vietlife.paraclinicalservice.lab.screen.specimen_receiption
+package vn.vietlife.paraclinicalservice.lab.specimen_receiption
 
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable

@@ -1,4 +1,4 @@
-package vn.vietlife.paraclinicalservice.lab.screen.specimen_receiption
+package vn.vietlife.paraclinicalservice.lab.specimen_receiption
 
 import jakarta.validation.constraints.NotNull
 import java.time.LocalDateTime

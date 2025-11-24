@@ -1,4 +1,4 @@
-package vn.vietlife.paraclinicalservice.lab.screen.specimen_receiption
+package vn.vietlife.paraclinicalservice.lab.specimen_receiption
 
 import org.modelmapper.ModelMapper
 import org.springframework.context.ApplicationEventPublisher

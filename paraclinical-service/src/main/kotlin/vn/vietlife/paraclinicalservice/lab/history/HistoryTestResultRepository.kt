@@ -1,4 +1,4 @@
-package vn.vietlife.paraclinicalservice.lab.screen
+package vn.vietlife.paraclinicalservice.lab.history
 
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
@@ -6,19 +6,16 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import vn.vietlife.paraclinicalservice.business.entity.ServiceResultHeader
-import vn.vietlife.paraclinicalservice.lab.screen.dto.CompleteServiceSearch
-import vn.vietlife.paraclinicalservice.lab.screen.dto.CompleteServiceSearchResponse
-import vn.vietlife.paraclinicalservice.lab.screen.dto.OtherResultSearchResponse
-import vn.vietlife.paraclinicalservice.lab.screen.dto.OtherTestResultSearch
-import vn.vietlife.paraclinicalservice.lab.screen.dto.TestResultHistorySearch
-import vn.vietlife.paraclinicalservice.lab.screen.dto.TestResultHistorySearchResponse
-import vn.vietlife.paraclinicalservice.lab.screen.out_service.OutServiceSearch
-import vn.vietlife.paraclinicalservice.lab.screen.out_service.OutServiceSearchResponse
-import vn.vietlife.paraclinicalservice.lab.screen.specimen_receiption.PrescribedServiceReceptionResponse
-import java.util.*
+import vn.vietlife.paraclinicalservice.lab.complete.CompleteServiceSearch
+import vn.vietlife.paraclinicalservice.lab.complete.CompleteServiceSearchResponse
+import vn.vietlife.paraclinicalservice.lab.other.OtherResultSearchResponse
+import vn.vietlife.paraclinicalservice.lab.other.OtherTestResultLabSearch
+import vn.vietlife.paraclinicalservice.lab.out_service.OutServiceSearch
+import vn.vietlife.paraclinicalservice.lab.out_service.OutServiceSearchResponse
+import java.util.UUID
 
 @Repository
-interface LabTestResultRepository : JpaRepository<ServiceResultHeader, UUID> {
+interface HistoryTestResultRepository : JpaRepository<ServiceResultHeader, UUID> {
     @Query(
         """
            SELECT
@@ -52,6 +49,7 @@ interface LabTestResultRepository : JpaRepository<ServiceResultHeader, UUID> {
             LEFT JOIN system.sys_employee sesh ON sesh.id=csrh.signed_by AND sesh.is_deleted=FALSE AND sesh.is_active=TRUE
             LEFT JOIN hms.patient hp ON hp.id=hro.patient_id AND hp.is_deleted=FALSE AND hp.is_active=TRUE
             LEFT JOIN system.sys_category scgd ON scgd.id=hp.gender AND scgd.is_deleted=FALSE AND scgd.is_active=TRUE
+            LEFT JOIN system.sys_service_group ssg ON ssg.id=csrh.service_group_id AND ssg.is_deleted=FALSE AND ssg.is_active=TRUE
             WHERE
                 (coalesce(:#{#searchModel.sid},null) is null or lower(hcs.sid) like concat('%',lower(:#{#searchModel.sid}),'%') )
                 AND (coalesce(:#{#searchModel.registerCode},null) is null or lower(hro.reg_num) like concat('%',lower(:#{#searchModel.registerCode}),'%') )
@@ -59,7 +57,10 @@ interface LabTestResultRepository : JpaRepository<ServiceResultHeader, UUID> {
                 AND (coalesce(:#{#searchModel.pid},null) is null or lower(hp.code) like concat('%',lower(:#{#searchModel.pid}),'%') )
                 AND (coalesce(:#{#searchModel.patientName},null) is null or lower(hp.full_name) like concat('%',lower(:#{#searchModel.patientName}),'%') )
                 AND (coalesce(:#{#searchModel.orderName},null) is null or lower(se_user_order.full_name) like concat('%',lower(:#{#searchModel.orderName}),'%') )
-                AND (coalesce(:#{#searchModel.resultHeaderStatus},null) is null or csrh.status=CAST(:#{#searchModel.resultHeaderStatus} AS hms.cls_service_result_header_status) )
+                AND (:#{#searchModel.serviceGroupCodes.isEmpty()} OR ssg.code IN :#{#searchModel.serviceGroupCodes} )
+                AND (:#{#searchModel.resultHeaderStatuses.length == 0 } = TRUE 
+                        OR csrh.status = ANY(CAST(:#{#searchModel.resultHeaderStatuses} AS hms.cls_service_result_header_status[]))
+                    )
                 AND csrh.is_deleted = false
                 AND csrh.is_active = true
             GROUP BY 
@@ -113,6 +114,7 @@ interface LabTestResultRepository : JpaRepository<ServiceResultHeader, UUID> {
                 sesh.full_name AS signedName
           FROM hms.service_result_header csrh
              LEFT JOIN hms.register_order hro ON hro.id=csrh.register_order_id AND hro.is_deleted=FALSE AND hro.is_active=TRUE
+             LEFT JOIN hms.register hr ON hr.id=hro.register_id AND hr.is_deleted=FALSE AND hr.is_active=TRUE
              LEFT JOIN hms.register_service hrs ON hrs.register_order_id=hro.id AND hrs.is_deleted=FALSE AND hrs.is_active=TRUE
              LEFT JOIN hms.specimen hcs ON hcs.register_order_id=csrh.register_order_id AND hcs.is_deleted=FALSE AND hcs.is_active=TRUE
              LEFT JOIN system.sys_service ss ON ss.id=hrs.service_id AND ss.is_deleted=FALSE AND ss.is_active=TRUE  
@@ -138,7 +140,10 @@ interface LabTestResultRepository : JpaRepository<ServiceResultHeader, UUID> {
                 AND (coalesce(:#{#searchModel.fromOrderAt}, null) IS NULL OR hro.created_at >= :#{#searchModel.fromOrderAt})
                 AND (coalesce(:#{#searchModel.toOrderAt}, null) IS NULL OR hro.created_at <= :#{#searchModel.toOrderAt})
                 
-                AND (coalesce(:#{#searchModel.serviceGroupCode},null) is null or lower(ssg.code) like concat('%',lower(:#{#searchModel.serviceGroupCode}),'%') )
+                AND (:#{#searchModel.serviceGroupCodes.isEmpty()} OR ssg.code IN :#{#searchModel.serviceGroupCodes} )
+                
+                AND (:#{#searchModel.requestTypes.isEmpty()} OR hr.request_type IN :#{#searchModel.requestTypes} )
+                
                 AND (:#{#searchModel.deptOrders.isEmpty()} OR hro.dept_order IN :#{#searchModel.deptOrders} )
               
                 AND hrs.is_deleted=FALSE AND hrs.is_active=TRUE 
@@ -166,6 +171,8 @@ interface LabTestResultRepository : JpaRepository<ServiceResultHeader, UUID> {
                 hro.register_order_number AS registerOrderNumber,
                 hcs.sid,
                 csrh.id AS resultHeaderId,
+                csrh.code AS resultHeaderCode,
+                csrh.status AS resultHeaderStatus,
                 
                 csrh.sent_by AS sentBy,
                 se_sent_out_by.full_name AS sentByName,
@@ -211,18 +218,29 @@ interface LabTestResultRepository : JpaRepository<ServiceResultHeader, UUID> {
                 AND (coalesce(:#{#searchModel.fromOrderAt}, null) IS NULL OR hro.created_at >= :#{#searchModel.fromOrderAt})
                 AND (coalesce(:#{#searchModel.toOrderAt}, null) IS NULL OR hro.created_at <= :#{#searchModel.toOrderAt})
                 
-                AND (coalesce(:#{#searchModel.serviceGroupCode},null) is null or lower(ssg.code) like concat('%',lower(:#{#searchModel.serviceGroupCode}),'%') )
-                
                 AND (:#{#searchModel.deptOrders.isEmpty()} OR hro.dept_order IN :#{#searchModel.deptOrders} )
                 
-                AND (coalesce(:#{#searchModel.requestType},null) is null or hr.request_type = :#{#searchModel.requestType} )
+                 AND (:#{#searchModel.serviceGroupCodes.isEmpty()} OR ssg.code IN :#{#searchModel.serviceGroupCodes} )
+                
+                AND (:#{#searchModel.requestTypes.isEmpty()} OR hr.request_type IN :#{#searchModel.requestTypes} )
                 
                 AND (:#{#searchModel.resultHeaderStatuses.length == 0 } = TRUE 
                         OR csrh.status = ANY(CAST(:#{#searchModel.resultHeaderStatuses} AS hms.cls_service_result_header_status[]))
                     )
 
                 AND hro.is_out_service = TRUE AND csrh.is_deleted=FALSE AND csrh.is_active=TRUE 
-            ORDER BY csrh.signed_at DESC
+            ORDER BY
+                CASE csrh.status
+                    WHEN 'COMPLETE' THEN 4
+                    WHEN 'TAKE_OUT' THEN 3
+                    WHEN 'PENDING_RESULT' THEN 2
+                    WHEN 'RECEIVED' THEN 1
+                    ELSE 999
+                END,
+                CASE WHEN csrh.status = 'RECEIVED' THEN hcs.collected_at END ASC,
+                CASE WHEN csrh.status = 'PENDING_RESULT' THEN csrh.reported_at END ASC,
+                CASE WHEN csrh.status = 'TAKE_OUT' THEN csrh.sent_out_at END ASC,
+                CASE WHEN csrh.status = 'COMPLETE' THEN csrh.signed_at END ASC
         """, nativeQuery = true
     )
     fun searchOutService(
@@ -235,60 +253,44 @@ interface LabTestResultRepository : JpaRepository<ServiceResultHeader, UUID> {
         """
         SELECT
             hcsrh.id AS resultHeaderId,
+            hcsrh.code AS resultHeaderCode,
+            hcsrh.status AS resultHeaderStatus,
             hro.register_order_number AS registerOrderNumber,
+            hro.reg_num AS registerCode,
             hp.code AS pid,
             hp.full_name AS patientName,
             ss.id AS serviceId,
             ss.name AS serviceName,
             ssg.id AS serviceGroupId,
-            ssg.code AS serviceGroupCode
+            ssg.code AS serviceGroupCode,
+            hs.collected_at AS collectedAt
         FROM hms.service_result_header hcsrh
+        LEFT JOIN hms.specimen hs ON hs.register_order_id = hcsrh.register_order_id AND hs.is_deleted=FALSE AND hs.is_active=TRUE
         LEFT JOIN hms.register_order hro ON hro.id=hcsrh.register_order_id AND hro.is_deleted = FALSE AND hro.is_active = TRUE
         LEFT JOIN hms.register_service hrs ON hrs.id=hcsrh.register_service_id AND hrs.is_deleted = FALSE AND hrs.is_active = TRUE
         LEFT JOIN hms.patient hp ON hp.id=hro.patient_id AND hp.is_deleted = FALSE AND hp.is_active = TRUE
         LEFT JOIN system.sys_service ss ON ss.id=hrs.service_id AND ss.is_deleted = FALSE AND ss.is_active = TRUE
         LEFT JOIN system.sys_service_group ssg ON ssg.id=ss.service_group_id AND ssg.is_deleted = FALSE AND ssg.is_active = TRUE
         WHERE 
-            (coalesce(:#{#searchModel.registerCode},null) is null or lower(hrs.reg_num) like concat('%',lower(:#{#searchModel.registerCode}),'%') )
+             (coalesce(:#{#searchModel.toCollectedAt},null) is null or DATE(hs.collected_at) <= :#{#searchModel.toCollectedAt} )
+            AND (coalesce(:#{#searchModel.fromCollectedAt},null) is null or DATE(hs.collected_at) >= :#{#searchModel.fromCollectedAt} )
+            AND (coalesce(:#{#searchModel.patientName},null) is null or lower(unaccent(hp.full_name)) like concat('%',lower(unaccent(:#{#searchModel.patientName})),'%') )
+            AND (coalesce(:#{#searchModel.registerCode},null) is null or lower(hrs.reg_num) like concat('%',lower(:#{#searchModel.registerCode}),'%') )
             AND (coalesce(:#{#searchModel.registerOrderNumber},null) is null or lower(hcsrh.register_order_number) like concat('%',lower(:#{#searchModel.registerOrderNumber}),'%') )
-            AND (:#{#searchModel.serviceGroupCode.isEmpty()} OR ssg.code IN :#{#searchModel.serviceGroupCode} )
+            AND (coalesce(:#{#searchModel.resultHeaderCode},null) is null or lower(hcsrh.code) like concat('%',lower(:#{#searchModel.resultHeaderCode}),'%') )
+            AND (:#{#searchModel.serviceGroupCodes.isEmpty()} OR ssg.code IN :#{#searchModel.serviceGroupCodes} )
             
             AND (:#{#searchModel.resultHeaderStatuses.length == 0 } = TRUE 
                         OR hcsrh.status = ANY(CAST(:#{#searchModel.resultHeaderStatuses} AS hms.cls_service_result_header_status[]))
                     )
-            
             AND hro.is_out_service = :isOutService
             AND hcsrh.is_deleted = FALSE AND hcsrh.is_active = TRUE
+        ORDER BY hs.collected_at DESC
     """, nativeQuery = true
     )
     fun searchOtherServiceResult(
-        searchModel: OtherTestResultSearch,
+        searchModel: OtherTestResultLabSearch,
         isOutService: Boolean,
         pageable: Pageable
     ): Page<OtherResultSearchResponse>
-
-
-    @Query(
-        """
-        SELECT 
-            hrs.service_id AS serviceId,
-            ss.code AS serviceCode,
-            ss.name AS serviceName,
-            hro.register_order_number AS registerOrderNumber,
-            hcp.sid AS sid
-        FROM hms.register_service hrs
-        LEFT JOIN hms.register_order hro ON hro.id=hrs.register_order_id AND hro.is_deleted = FALSE AND hro.is_active = TRUE
-        JOIN system.sys_service ss ON ss.id=hrs.service_id AND ss.is_deleted = FALSE AND ss.is_active = TRUE 
-		JOIN system.sys_service_group ssg ON ssg.id=ss.service_group_id AND ssg.is_deleted = FALSE AND ssg.is_active = TRUE
-        JOIN system.sys_category sc_service_group_type ON sc_service_group_type.id=ssg.type_id AND sc_service_group_type.is_deleted = FALSE 
-		AND sc_service_group_type.is_active = TRUE AND sc_service_group_type.code=:serviceGroupTypeCode
-		LEFT JOIN hms.specimen hcp ON hcp.register_order_id=hro.id AND hcp.is_deleted = FALSE AND hcp.is_active = TRUE
-		WHERE hcp.sid=:sid AND hrs.is_deleted = FALSE AND hrs.is_active = TRUE
-    """, nativeQuery = true
-    )
-    fun findAllPrescribedServiceReception(
-        sid: String,
-        serviceGroupTypeCode: String,
-        pageable: Pageable,
-    ): Page<PrescribedServiceReceptionResponse>
 }

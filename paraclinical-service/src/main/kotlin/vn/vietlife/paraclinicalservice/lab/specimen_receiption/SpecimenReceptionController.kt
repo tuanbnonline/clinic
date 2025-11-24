@@ -1,4 +1,4 @@
-package vn.vietlife.paraclinicalservice.lab.screen.specimen_receiption
+package vn.vietlife.paraclinicalservice.lab.specimen_receiption
 
 import org.springframework.data.domain.Pageable
 import org.springframework.validation.annotation.Validated
@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.paraclinicalservice.constant.ENDPOINT_PREFIX
 import vn.vietlife.paraclinicalservice.constant.LAB_RESOURCE
-import vn.vietlife.paraclinicalservice.lab.screen.LabTestResultService
+import vn.vietlife.paraclinicalservice.lab.shared.LabTestResultService
 import vn.vietlife.utils.payload.BaseResponse
 import java.util.*
 

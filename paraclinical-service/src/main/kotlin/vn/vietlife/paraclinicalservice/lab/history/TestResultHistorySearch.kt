@@ -1,5 +1,6 @@
-package vn.vietlife.paraclinicalservice.lab.screen.dto
+package vn.vietlife.paraclinicalservice.lab.history
 
+import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 import java.time.LocalDateTime
 import java.util.UUID
 
@@ -10,7 +11,8 @@ class TestResultHistorySearch(
     var registerOrderNumber: String? = null,
     var patientName: String? = null,
     var orderName: String? = null,
-    var resultHeaderStatus: String?
+    var serviceGroupCodes: MutableList<String>? = mutableListOf(),
+    var resultHeaderStatuses: Array<String>? = emptyArray()
 )
 
 
@@ -31,7 +33,7 @@ interface TestResultHistorySearchResponse {
     var collectedBy: UUID?
     var collectedName: String?
     var collectedAt: LocalDateTime?
-    var resultHeaderStatus: String?
+    var resultHeaderStatus: ClsServiceResultHeaderStatus?
     var signedAt: LocalDateTime?
     var signedBy: UUID?
     var signedName: String?

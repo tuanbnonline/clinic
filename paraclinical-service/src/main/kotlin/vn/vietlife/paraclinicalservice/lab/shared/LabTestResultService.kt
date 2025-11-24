@@ -1,4 +1,4 @@
-package vn.vietlife.paraclinicalservice.lab.screen
+package vn.vietlife.paraclinicalservice.lab.shared
 
 import com.fasterxml.jackson.databind.ObjectMapper
 import org.modelmapper.ModelMapper
@@ -16,6 +16,8 @@ import vn.vietlife.core.constant.outpatient.SpecimenTestStatus
 import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 import vn.vietlife.paraclinicalservice.business.entity.ServiceResultHeader
 import vn.vietlife.paraclinicalservice.business.service.LabServiceResultHeaderService
+import vn.vietlife.paraclinicalservice.lab.complete.CompleteServiceSearch
+import vn.vietlife.paraclinicalservice.lab.complete.CompleteServiceSearchResponse
 import vn.vietlife.paraclinicalservice.lab.entity.Specimen
 import vn.vietlife.paraclinicalservice.lab.entity.SpecimenTest
 import vn.vietlife.paraclinicalservice.lab.event.CytologyPrescribedService
@@ -31,12 +33,11 @@ import vn.vietlife.paraclinicalservice.lab.event.RoutinePrescribedService
 import vn.vietlife.paraclinicalservice.lab.event.RoutinePrescribedServiceEvent
 import vn.vietlife.paraclinicalservice.lab.event.TriplePrescribedService
 import vn.vietlife.paraclinicalservice.lab.event.TriplePrescribedServiceEvent
-import vn.vietlife.paraclinicalservice.lab.screen.dto.CompleteServiceSearch
-import vn.vietlife.paraclinicalservice.lab.screen.dto.CompleteServiceSearchResponse
-import vn.vietlife.paraclinicalservice.lab.screen.dto.OtherResultSearchResponse
-import vn.vietlife.paraclinicalservice.lab.screen.dto.OtherTestResultSearch
-import vn.vietlife.paraclinicalservice.lab.screen.dto.TestResultHistorySearch
-import vn.vietlife.paraclinicalservice.lab.screen.dto.TestResultHistorySearchResponse
+import vn.vietlife.paraclinicalservice.lab.history.HistoryTestResultRepository
+import vn.vietlife.paraclinicalservice.lab.history.TestResultHistorySearch
+import vn.vietlife.paraclinicalservice.lab.history.TestResultHistorySearchResponse
+import vn.vietlife.paraclinicalservice.lab.other.OtherResultSearchResponse
+import vn.vietlife.paraclinicalservice.lab.other.OtherTestResultLabSearch
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenService
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenTestRepository
 import vn.vietlife.utils.RequestUtils
@@ -46,11 +47,12 @@ import vn.vietlife.utils.feign.LisClient
 import vn.vietlife.utils.feign.dto.RefRangeServiceParameterFeignRequest
 import vn.vietlife.utils.feign.dto.ServiceParameterFeignRequest
 import java.time.LocalDateTime
+import kotlin.collections.get
 
 @Service
 class LabTestResultService(
     private val objectMapper: ObjectMapper,
-    private val labTestResultRepository: LabTestResultRepository,
+    private val historyTestResultRepository: HistoryTestResultRepository,
     private val serviceResultHeaderService: LabServiceResultHeaderService,
     private val specimenService: SpecimenService,
     private val specimenTestRepository: SpecimenTestRepository,
@@ -311,9 +313,9 @@ class LabTestResultService(
             }
     }
 
-    fun searchOtherResult(searchModel: OtherTestResultSearch, pageable: Pageable): Page<OtherResultSearchResponse> {
-        if (searchModel.serviceGroupCode!!.isEmpty())
-            searchModel.serviceGroupCode!!.addAll(
+    fun searchOtherResult(searchModel: OtherTestResultLabSearch, pageable: Pageable): Page<OtherResultSearchResponse> {
+        if (searchModel.serviceGroupCodes!!.isEmpty())
+            searchModel.serviceGroupCodes!!.addAll(
                 listOf(
                     ServiceGroupCode.XNDT.code,
                     ServiceGroupCode.XNTT.code,
@@ -322,32 +324,11 @@ class LabTestResultService(
                     ServiceGroupCode.XNGPB.code
                 )
             )
-        return labTestResultRepository.searchOtherServiceResult(
+        return historyTestResultRepository.searchOtherServiceResult(
             searchModel,
             false,
             pageable
         )
     }
-
-    fun searchTestHistory(
-        searchModel: TestResultHistorySearch,
-        pageable: Pageable
-    ): Page<TestResultHistorySearchResponse> {
-        return labTestResultRepository.searchTestResultHistory(searchModel, pageable)
-    }
-
-
-    fun searchCompleteService(
-        searchModel: CompleteServiceSearch,
-        pageable: Pageable
-    ): Page<CompleteServiceSearchResponse> {
-        return labTestResultRepository.searchCompleteService(
-            searchModel,
-            ClsServiceResultHeaderStatus.COMPLETE.name,
-            ServiceType.XN.code,
-            pageable
-        )
-    }
-
 
 }

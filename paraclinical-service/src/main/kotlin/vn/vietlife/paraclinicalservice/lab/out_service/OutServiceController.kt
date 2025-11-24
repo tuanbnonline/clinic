@@ -1,4 +1,4 @@
-package vn.vietlife.paraclinicalservice.lab.screen.out_service
+package vn.vietlife.paraclinicalservice.lab.out_service
 
 import org.springframework.beans.propertyeditors.StringTrimmerEditor
 import org.springframework.data.domain.Pageable
@@ -34,6 +34,13 @@ class OutServiceController(
     fun searchOutService(
         searchModel: OutServiceSearch, pageable: Pageable
     ) = BaseResponse(outServiceService.searchOutService(searchModel, pageable))
+
+    //Xet nghiem GUI NGOAI
+//    @GetMapping("/status")
+//    fun getAllStatus(
+//        searchModel: OutServiceSearch, pageable: Pageable
+//    ) = BaseResponse(outServiceService.getAllStatus())
+
 
     //Xet nghiem GUI NGOAI
     @GetMapping("/{resultHeaderId}/detail")

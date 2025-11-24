@@ -69,6 +69,8 @@ class RegisterServiceEntity(
     var isDeleted: Boolean? = false,
     var isFilm: Boolean? = false,
     var startTime: LocalDateTime? = null,
+    var confirmAt: LocalDateTime? = null,
+    var userConfirm: UUID? = null,
 ) : BaseEntity(), HasSiteIdEntity {
 
 }

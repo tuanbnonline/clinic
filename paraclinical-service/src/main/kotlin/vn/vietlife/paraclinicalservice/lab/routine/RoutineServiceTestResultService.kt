@@ -23,7 +23,6 @@ import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenService
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenTestRepository
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.OperationException
-import vn.vietlife.utils.feign.FileClient
 import vn.vietlife.utils.feign.LisClient
 import vn.vietlife.utils.feign.dto.RefRangeServiceParameterFeignRequest
 import vn.vietlife.utils.feign.dto.ServiceParameterFeignRequest
@@ -51,8 +50,8 @@ class RoutineServiceTestResultService(
     attachmentService,
     requestUtils
 ) {
-    fun searchTestResult(searchModel: RoutineTestResultSearch, pageable: Pageable): Page<TestResultSearchResponse> {
-        return specimenService.searchTestResult(searchModel, pageable)
+    fun searchTestResult(searchModel: RoutineTestResultLabSearch, pageable: Pageable): Page<RoutineTestResultSearchResponse> {
+        return routineServiceTestResultRepository.searchTestResult(searchModel, pageable)
     }
 
     //Tu Lis-service TRA DU LIEU ve

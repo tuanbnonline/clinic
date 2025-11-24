@@ -32,7 +32,7 @@ class RoutineServiceTestResultController(
 
     @GetMapping("/search")
     fun searchTestResult(
-        searchModel: RoutineTestResultSearch, pageable: Pageable
+        searchModel: RoutineTestResultLabSearch, pageable: Pageable
     ) = BaseResponse(routineServiceTestResultService.searchTestResult(searchModel, pageable))
 
     @GetMapping("/{resultHeaderId}/detail")

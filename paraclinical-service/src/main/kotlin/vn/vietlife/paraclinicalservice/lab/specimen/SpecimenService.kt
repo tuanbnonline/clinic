@@ -1,11 +1,9 @@
 package vn.vietlife.paraclinicalservice.lab.specimen
 
-import org.springframework.context.ApplicationEventPublisher
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.paraclinicalservice.lab.entity.Specimen
-import vn.vietlife.paraclinicalservice.lab.entity.SpecimenTest
-import vn.vietlife.paraclinicalservice.lab.routine.RoutineTestResultSearch
+import vn.vietlife.paraclinicalservice.lab.routine.RoutineTestResultLabSearch
 import vn.vietlife.utils.exception.NotFoundException
 import vn.vietlife.utils.jpa.JpaUtils
 import java.time.LocalDate
@@ -43,9 +41,6 @@ class SpecimenService(
     fun findSampleTypeNameByCategoryId(id: UUID): String =
         specimenRepository.findSampleTypeNameByCategoryId(id)
             .orElseThrow { NotFoundException("sampleType.notFound", "sampleType not found") }
-
-    fun searchTestResult(searchModel: RoutineTestResultSearch, pageable: Pageable) =
-        specimenRepository.searchTestResult(searchModel, pageable)
 
     fun findAllBarcodeBySid(sid: String): List<String> {
         return findBySid(sid).barcode!!
