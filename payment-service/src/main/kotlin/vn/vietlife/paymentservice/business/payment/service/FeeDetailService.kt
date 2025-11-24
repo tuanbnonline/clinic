@@ -15,7 +15,7 @@ class FeeDetailService(
     val logger = LoggerFactory.getLogger(this::class.java)
 
     fun getLstFeeDetailByFeeId(feeId: UUID, status: RegisterServiceStatus?): List<FeeDetailResponse> {
-        return feeDetailRepository.findByFeeId(feeId, status)
+        return feeDetailRepository.findAllByFeeId(feeId, status)
     }
 
     fun updateIsCancel(lstFeeDetailId: List<UUID>?): List<HmsFeeDetail> {

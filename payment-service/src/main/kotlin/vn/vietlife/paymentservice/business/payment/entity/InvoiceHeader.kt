@@ -3,7 +3,6 @@ package vn.vietlife.paymentservice.business.payment.entity
 import jakarta.persistence.*
 import org.hibernate.annotations.Type
 import vn.vietlife.core.config.enum.InvoiceHeaderStatusEnumType
-import vn.vietlife.core.constant.admin.InvoiceType
 import vn.vietlife.core.constant.payment.InvoiceHeaderStatus
 import vn.vietlife.utils.audit.BaseEntity
 import java.math.BigDecimal
@@ -17,8 +16,7 @@ class InvoiceHeader(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     var id: UUID? = null,
-    @Enumerated(EnumType.STRING)
-    var invoiceType: InvoiceType? = null,
+    var invoiceType: UUID? = null,
     var invoiceNumber: String? = null,
     var invoiceSerial: UUID? = null,
     var invoicePattern: String? = null,

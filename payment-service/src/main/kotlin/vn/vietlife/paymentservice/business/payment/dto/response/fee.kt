@@ -13,6 +13,9 @@ interface FeeResponse {
     val registerId: UUID?
     val serviceComboCustomerId: UUID?
     val feePaymentTotal: BigDecimal?
+    val feeDiscount: BigDecimal?
+    val registerCode: String?
+    val patientName: String?
 }
 
 interface FeeDetailResponse {

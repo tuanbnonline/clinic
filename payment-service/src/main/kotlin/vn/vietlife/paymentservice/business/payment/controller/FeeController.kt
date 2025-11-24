@@ -68,19 +68,6 @@ class FeeController(
     fun getPaymentByPatientId(@RequestParam patientId: UUID, pageable: Pageable) =
         BaseResponse(feeService.getAllPaymentByPatientId(patientId, pageable))
 
-//    @GetMapping("/export-invoice/{feeId}")
-//    fun exportInvoice(
-//        @PathVariable feeId: UUID, @RequestParam registerId: UUID?, @RequestParam serviceComboCustomerId: UUID?
-//    ): ResponseEntity<ByteArray> {
-//        return ResponseEntity.ok()
-//            .header(
-//                HttpHeaders.CONTENT_DISPOSITION,
-//                "attachment; filename=invoice.xlsx"
-//            )
-//            .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
-//            .body(feeService.exportTransactionHistory(feeId, registerId, serviceComboCustomerId))
-//    }
-
     @GetMapping("/export-invoice/{feeId}")
     fun exportInvoice(
         @PathVariable feeId: UUID,
@@ -101,5 +88,10 @@ class FeeController(
     fun getAllFeeCompleteByFeeStatus(
         @PathVariable feeStatus: Number
     ) = BaseResponse(feeService.getAllFeeCompleteByFeeStatus(feeStatus))
+
+    @GetMapping("info-buyer/{feeId}")
+    fun getInfoBuyerByFeeId(
+        @PathVariable feeId: UUID
+    ) = BaseResponse(feeService.getInfoBuyerByFeeId(feeId))
 
 }
