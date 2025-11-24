@@ -122,8 +122,8 @@ class LabServiceResultHeaderService(
         }
     }
 
-    fun findServiceResultHeaderStatus(): Map<String, String> {
-        return ClsServiceResultHeaderStatus.entries.associate { it.name to it.value }
+    fun findServiceResultHeaderStatus(): List<ServiceResultHeaderStatusResponse> {
+        return ClsServiceResultHeaderStatus.entries.map { ServiceResultHeaderStatusResponse(it.value, it.name) }
     }
 
     fun findPatientDTOByRegisterOrderId(registerOrderId: UUID): ResultHeaderPatientProjection {
@@ -134,7 +134,10 @@ class LabServiceResultHeaderService(
 
     fun findRoutineServiceResultHeaderStatus(): List<ServiceResultHeaderStatusResponse> {
         return ClsServiceResultHeaderStatus.entries.mapNotNull {
-            if (it == ClsServiceResultHeaderStatus.DRAFT || it == ClsServiceResultHeaderStatus.TAKE_IN || it == ClsServiceResultHeaderStatus.TAKE_OUT)
+            if (it == ClsServiceResultHeaderStatus.DRAFT || it == ClsServiceResultHeaderStatus.TAKE_IN || it == ClsServiceResultHeaderStatus.TAKE_OUT
+                || it == ClsServiceResultHeaderStatus.CONFIRMED
+                || it == ClsServiceResultHeaderStatus.PENDING_CONFIRMATION
+            )
                 null
             else
                 ServiceResultHeaderStatusResponse(it.value, it.name)
@@ -152,10 +155,13 @@ class LabServiceResultHeaderService(
     }
 
     fun findOutServiceResultHeaderStatus(): List<ServiceResultHeaderStatusResponse> {
-        return ClsServiceResultHeaderStatus.entries.mapNotNull {
-            if (it == ClsServiceResultHeaderStatus.DRAFT)
-                null
-            else
+       val resultHeaderStatuses= listOf(
+            ClsServiceResultHeaderStatus.RECEIVED,
+            ClsServiceResultHeaderStatus.PENDING_RESULT,
+            ClsServiceResultHeaderStatus.TAKE_OUT,
+            ClsServiceResultHeaderStatus.COMPLETE
+        )
+        return resultHeaderStatuses.map {
                 ServiceResultHeaderStatusResponse(it.value, it.name)
         }
     }

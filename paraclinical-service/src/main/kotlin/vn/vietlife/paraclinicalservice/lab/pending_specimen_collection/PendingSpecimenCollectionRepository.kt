@@ -1,4 +1,4 @@
-package vn.vietlife.paraclinicalservice.lab.screen.pending_specimen_collection
+package vn.vietlife.paraclinicalservice.lab.pending_specimen_collection
 
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable

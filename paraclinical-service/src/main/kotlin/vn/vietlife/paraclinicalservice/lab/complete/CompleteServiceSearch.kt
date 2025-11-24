@@ -1,4 +1,4 @@
-package vn.vietlife.paraclinicalservice.lab.screen.dto
+package vn.vietlife.paraclinicalservice.lab.complete
 
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -11,8 +11,8 @@ class CompleteServiceSearch(
     var registerOrderNumber: String? = null,
     var fromDateOfBirth: LocalDate? = null,
     var toDateOfBirth: LocalDate? = null,
-    var serviceGroupCode: String? = null,
-    var requestType: UUID? = null,//Loai Tham Kham
+    var serviceGroupCodes: MutableList<String>? = mutableListOf(),
+    var requestTypes: List<UUID>? = listOf(),//Loai Tham Kham
     var fromOrderAt: LocalDate? = null,
     var toOrderAt: LocalDate? = null,
     var deptOrders: List<UUID>? = listOf(), //noi chi dinh
