@@ -910,6 +910,13 @@ class RegisterServiceService(
             .orElseThrow { NotFoundException("registerOrder.registerOrderId",
                 "RegisterOrder with id $registerOrderId not found") }
 
+        if (updateRegisterOrderRequest.userAdditional == null) {
+            throw NotFoundException("updateRegisterOrderRequest.userAdditional","userAdditional cannot be null")
+        }
+        if (updateRegisterOrderRequest.specialityAdditional == null) {
+            throw NotFoundException("updateRegisterOrderRequest.specialityAdditional","specialityAdditional cannot be null")
+        }
+
         registerOrder.userAdditional = updateRegisterOrderRequest.userAdditional
         registerOrder.specialityAdditional = updateRegisterOrderRequest.specialityAdditional
 
