@@ -76,6 +76,7 @@ class RegisterServiceService(
     private val examService: ExamService,
     private val registerRepository: RegisterRepository,
     private val registerOrderRepository: RegisterOrderRepository,
+    private val registerService: RegisterService,
 ) {
     val logger = LoggerFactory.getLogger(this::class.java)
 
@@ -814,10 +815,12 @@ class RegisterServiceService(
                 )
             }
 
-        updateOtherMedicalServiceOrdersListStatusProcess(registerServiceUpdate.status,
+        updateOtherMedicalServiceOrdersListStatusProcess(
+            registerServiceUpdate.status,
             registerServiceUpdate.feeStatus,
             registerServiceUpdate.confirmAt,
-            registerServiceUpdate)
+            registerServiceUpdate
+        )
     }
 
     fun updateOtherMedicalServiceOrdersListStatusProcess(
@@ -832,28 +835,31 @@ class RegisterServiceService(
 
         if (oldStatus == RegisterServiceStatus.EXECUTED
             && oldConfirmDate != null
-            && LocalDate.now().isAfter(oldConfirmDate.toLocalDate())) {
+            && LocalDate.now().isAfter(oldConfirmDate.toLocalDate())
+        ) {
             throw ValidationException("oldConfirmDate.notFound", "Quá ngày hủy hoàn thành")
         }
 
         val newStatus = when (oldStatus) {
             RegisterServiceStatus.EXECUTING -> RegisterServiceStatus.EXECUTED
-            RegisterServiceStatus.EXECUTED  -> RegisterServiceStatus.EXECUTING
+            RegisterServiceStatus.EXECUTED -> RegisterServiceStatus.EXECUTING
             else -> throw ValidationException("oldStatus.notFound", "Trạng thái thực hiện không đúng")
         }
 
         updateExecutingStatus(newStatus, oldStatus, registerServiceUpdate)
     }
 
-    fun updateExecutingStatus(newStatus: RegisterServiceStatus,
-                                  oldStatus: RegisterServiceStatus,
-                                  registerServiceUpdate: RegisterServiceEntity) {
+    fun updateExecutingStatus(
+        newStatus: RegisterServiceStatus,
+        oldStatus: RegisterServiceStatus,
+        registerServiceUpdate: RegisterServiceEntity
+    ) {
         registerServiceUpdate.apply {
             status = newStatus
-            if(RegisterServiceStatus.EXECUTING == oldStatus) {
-                confirmAt =  LocalDateTime.now()
+            if (RegisterServiceStatus.EXECUTING == oldStatus) {
+                confirmAt = LocalDateTime.now()
                 userConfirm = requestUtils.getEmployeeId()
-            } else if(RegisterServiceStatus.EXECUTED == oldStatus) {
+            } else if (RegisterServiceStatus.EXECUTED == oldStatus) {
                 confirmAt = null
                 userConfirm = null
             }
@@ -899,6 +905,25 @@ class RegisterServiceService(
             "otherMedicalServiceOrdersList.xlsx",
             map
         )
+    }
+
+    fun updateStatusRegisterServiceWhenCancelPayment(
+        lstIdRegisterService: List<UUID?>
+    ): List<RegisterServiceEntity?> {
+        return try {
+
+            val lstRegisterService = registerServiceRepository.findAllById(lstIdRegisterService)
+            val updatedEntities = lstRegisterService.map { registerService ->
+                registerService.apply {
+                    status = RegisterServiceStatus.CREATED
+                    feeStatus = FeeStatus.UNPAID
+                }
+            }
+            registerServiceRepository.saveAll(updatedEntities)
+        } catch (e: Exception) {
+            logger.error("Error updating status register services after paraclinical tests: ${e.message}", e)
+            throw e
+        }
     }
 
 

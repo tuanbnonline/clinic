@@ -6,11 +6,13 @@ import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.paymentservice.business.payment.dto.response.FeeDetailResponse
 import vn.vietlife.paymentservice.business.payment.entity.HmsFeeDetail
 import vn.vietlife.paymentservice.business.payment.repository.FeeDetailRepository
+import vn.vietlife.utils.feign.OutpatientClient
 import java.util.*
 
 @Service
 class FeeDetailService(
     private val feeDetailRepository: FeeDetailRepository,
+    private val outpatientClient: OutpatientClient,
 ) {
     val logger = LoggerFactory.getLogger(this::class.java)
 
@@ -22,12 +24,17 @@ class FeeDetailService(
         try {
 
             val lstFeeDetail = feeDetailRepository.findAllById(lstFeeDetailId!!)
+            val lstIdRegisterServiceCancel = lstFeeDetail.map { it.feeItemId }
             val updatedEntities = lstFeeDetail.map { feeDetail ->
                 feeDetail.apply {
                     isCancel = true
                 }
             }
-            return feeDetailRepository.saveAll(updatedEntities)
+            feeDetailRepository.saveAll(updatedEntities)
+
+            //update trạng thai dvu sau khi huy phieu thu
+            outpatientClient.updateStatusRegisterServiceWhenCancelPayment(lstIdRegisterServiceCancel)
+            return updatedEntities
         } catch (e: Exception) {
             logger.error("Error updating fee_detail after cancel payment: ${e.message}", e)
             throw e
