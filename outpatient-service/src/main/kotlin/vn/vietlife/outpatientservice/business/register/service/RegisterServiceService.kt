@@ -17,6 +17,7 @@ import vn.vietlife.core.constant.outpatient.RegisterOrderStatus
 import vn.vietlife.core.constant.outpatient.RegisterOrderType
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.core.constant.payment.FeeStatus
+import vn.vietlife.exporter.ExcelExporter
 import vn.vietlife.outpatientservice.business.event.RegisterServiceExecutedEvent
 import vn.vietlife.outpatientservice.business.event.RegisterServicePaymentCompletedEvent
 import vn.vietlife.outpatientservice.business.examination.dto.response.projection.PrescribedServiceResponse
@@ -28,10 +29,12 @@ import vn.vietlife.outpatientservice.business.register.dto.request.RegisterServi
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceCoordinationRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceDeptRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceFunctionalTestRequest
-import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.StatusOtherMedicalServiceOrdersListRequest
+import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.SearchOtherMedicalServiceOrdersListRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.SearchRegisterServiceRequest
+import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.StatusOtherMedicalServiceOrdersListRequest
 import vn.vietlife.outpatientservice.business.register.dto.response.PatientWaitingServiceProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.UnregisteredConsumableRegisterServices
+import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.OtherMedicalServiceOrdersListDTO
 import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.OtherMedicalServiceOrdersListProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.RegisterServiceCoordination
 import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.RegisterServiceFunctionalTestResponse
@@ -53,13 +56,10 @@ import vn.vietlife.utils.feign.AdminClient
 import vn.vietlife.utils.feign.dto.response.ServiceFeignResponse
 import vn.vietlife.utils.feign.dto.response.ServiceGroupFeignResponse
 import java.math.BigDecimal
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.*
 import java.util.stream.Collectors
-import vn.vietlife.exporter.ExcelExporter
-import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.SearchOtherMedicalServiceOrdersListRequest
-import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.OtherMedicalServiceOrdersListDTO
-import java.time.LocalDate
 
 @Service
 @Transactional
@@ -268,7 +268,7 @@ class RegisterServiceService(
             requestUtils.getSiteId()!!,
             registerId,
             examId,
-            listOf(RegisterServiceStatus.PENDING_EXECUTION, RegisterServiceStatus.EXECUTING).stream()
+            listOf(RegisterServiceStatus.EXECUTING, RegisterServiceStatus.EXECUTED).stream()
                 .map(Enum<RegisterServiceStatus>::name).collect(
                     Collectors.joining(",")
                 )
@@ -398,6 +398,9 @@ class RegisterServiceService(
         return registerServices.size.toLong()
     }
 
+    fun prescribedServices(registerId: UUID, examId: UUID?, prescribedServices: List<RegisterServiceEntity>) {
+
+    }
 
     //LIEN KET CLS
     fun editOrSavePrescribedServiceEntities(

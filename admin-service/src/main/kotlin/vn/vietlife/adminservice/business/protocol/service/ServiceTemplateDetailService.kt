@@ -71,7 +71,7 @@ class ServiceTemplateDetailService(
 
         if (waitingPatientsResponse.status == 200) {
             val waitingByServiceId = waitingPatientsResponse.data
-                ?.map { PatientWaitingServiceFeignResponse(it.serviceId, it.deptId, it.waitingPatient) }
+                ?.map { PatientWaitingServiceFeignResponse(it.serviceId, it.deptId, it.deptName, it.waitingPatient) }
                 ?.groupBy { it.serviceId } ?: emptyMap()
 
             groupedServices = groupedServices.map { service ->

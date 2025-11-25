@@ -61,7 +61,7 @@ class ServiceComboDetailService(
             val departments = if (waitingPatientsResponse.status == 200) {
                 waitingPatientsResponse.data
                     ?.filter { it.serviceId == serviceId }
-                    ?.map { PatientWaitingServiceFeignResponse(it.serviceId, it.deptId, it.waitingPatient) }
+                    ?.map { PatientWaitingServiceFeignResponse(it.serviceId, it.deptId, it.deptName, it.waitingPatient) }
                     ?: emptyList()
             } else {
                 emptyList()
