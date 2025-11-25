@@ -60,8 +60,10 @@
     <field name="cashAmount" class="java.math.BigDecimal"/>
     <field name="walletAmount" class="java.math.BigDecimal"/>
     <field name="transferAmount" class="java.math.BigDecimal"/>
+    <field name="feeOutstandingAmount" class="java.math.BigDecimal"/>
     <field name="otherAmount" class="java.math.BigDecimal"/>
     <field name="feePaymentMethod" class="java.lang.String"/>
+    <field name="insuranceName" class="java.lang.String"/>
     <field name="registerCodeFirst" class="java.lang.String"/>
     <field name="resourceVisit" class="java.lang.String"/>
     <field name="resourceUser" class="java.lang.String"/>
@@ -69,6 +71,7 @@
     <field name="saleName" class="java.lang.String"/>
     <field name="userOrder" class="java.lang.String"/>
     <field name="userService" class="java.lang.String"/>
+    <field name="userAdditional" class="java.lang.String"/>
     <field name="contractNumber" class="java.lang.String"/>
     <field name="comboName" class="java.lang.String"/>
     <field name="description" class="java.lang.String"/>
@@ -594,10 +597,10 @@
                 </box>
             </element>
 
-            <!-- Công nợ - để rỗng -->
+            <!-- Công nợ -->
             <element kind="textField" uuid="23456789-0123-4567-8901-234567890123" x="2300" y="0" width="75" height="15"
                      pattern="#,##0.00" hTextAlign="Right" vTextAlign="Middle" style="cell" blankWhenNull="true">
-                <expression><![CDATA[""]]></expression>
+                <expression><![CDATA[$F{feeOutstandingAmount} != null ? $F{feeOutstandingAmount} : new java.math.BigDecimal(0)]]></expression>
                 <box style="cell">
                     <pen lineWidth="0.5" lineColor="#000000"/>
                 </box>
@@ -615,7 +618,8 @@
             <!-- Sử dụng bảo hiểm -->
             <element kind="textField" uuid="45678901-2345-6789-0123-456789012345" x="2475" y="0" width="125" height="15"
                      hTextAlign="Left" vTextAlign="Middle" style="cell" blankWhenNull="true">
-                <expression><![CDATA[""]]></expression>
+<!--                <expression><![CDATA[""]]></expression>-->
+                <expression><![CDATA[$F{insuranceName} != null ? $F{insuranceName} : ""]]></expression>
                 <box style="cell">
                     <pen lineWidth="0.5" lineColor="#000000"/>
                 </box>
@@ -697,13 +701,13 @@
             <!-- Bác sĩ bổ sung - để rỗng -->
             <element kind="textField" uuid="34567890-1234-5678-9012-345678901234" x="3375" y="0" width="100" height="15"
                      hTextAlign="Left" vTextAlign="Middle" style="cell" blankWhenNull="true">
-                <expression><![CDATA[""]]></expression>
+                <expression><![CDATA[$F{userAdditional} != null ? $F{userAdditional} : ""]]></expression>
                 <box style="cell">
                     <pen lineWidth="0.5" lineColor="#000000"/>
                 </box>
             </element>
 
-            <!-- Hợp đồng - để rỗng -->
+            <!-- Hợp đồng-->
             <element kind="textField" uuid="45678901-2345-6789-0123-456789012345" x="3475" y="0" width="75" height="15"
                      hTextAlign="Left" vTextAlign="Middle" style="cell" blankWhenNull="true">
                 <expression><![CDATA[$F{contractNumber} != null ? $F{contractNumber} : ""]]></expression>
@@ -712,7 +716,7 @@
                 </box>
             </element>
 
-            <!-- Gói - để rỗng -->
+            <!-- Gói -->
             <element kind="textField" uuid="56789012-3456-7890-1234-567890123456" x="3550" y="0" width="75" height="15"
                      hTextAlign="Left" vTextAlign="Middle" style="cell" blankWhenNull="true">
                 <expression><![CDATA[$F{comboName} != null ? $F{comboName} : ""]]></expression>
@@ -721,7 +725,7 @@
                 </box>
             </element>
 
-            <!-- Ghi chú - để rỗng -->
+            <!-- Ghi chú -->
             <element kind="textField" uuid="67890123-4567-8901-2345-678901234567" x="3625" y="0" width="75" height="15"
                      hTextAlign="Left" vTextAlign="Middle" style="cell" blankWhenNull="true">
                 <expression><![CDATA[$F{description} != null ? $F{description} : ""]]></expression>
@@ -730,7 +734,7 @@
                 </box>
             </element>
 
-            <!-- Số hoá đơn -->
+            <!-- Số hoá đơn - để rỗng -->
             <element kind="textField" uuid="78901234-5678-9012-3456-789012345678" x="3700" y="0" width="75" height="15"
                      hTextAlign="Left" vTextAlign="Middle" style="cell" blankWhenNull="true">
                 <expression><![CDATA[""]]></expression>
