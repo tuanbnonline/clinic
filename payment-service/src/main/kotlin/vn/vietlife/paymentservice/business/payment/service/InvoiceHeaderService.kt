@@ -64,8 +64,8 @@ class InvoiceHeaderService(
         if (StringUtils.isBlank(search.symbol)) {
             search.symbol = null
         }
-        if (StringUtils.isBlank(search.status)) {
-            search.status = null
+        if (StringUtils.isBlank(search.createdBy)) {
+            search.createdBy = null
         }
         return invoiceHeaderRepository.search(search, pageable)
     }

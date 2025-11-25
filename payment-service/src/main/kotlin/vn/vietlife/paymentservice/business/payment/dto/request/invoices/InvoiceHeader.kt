@@ -1,6 +1,7 @@
 package vn.vietlife.paymentservice.business.payment.dto.request.invoices
 
 
+import vn.vietlife.core.constant.payment.InvoiceHeaderStatus
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -9,9 +10,10 @@ import java.util.*
 data class InvoiceHeaderSearchModel(
     var invoiceNumber: String? = null,
     var symbol: String? = null,
-    var invoiceDate: LocalDateTime? = null,
-    var invoiceBy: String? = null,
-    var status: String? = null,
+    var fromDate: LocalDateTime? = null,
+    var toDate: LocalDateTime? = null,
+    var createdBy: String? = null,
+    var status: InvoiceHeaderStatus? = null,
 ) {
 }
 

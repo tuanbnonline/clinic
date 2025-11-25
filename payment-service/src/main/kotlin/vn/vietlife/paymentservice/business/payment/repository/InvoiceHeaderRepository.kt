@@ -25,14 +25,24 @@ interface InvoiceHeaderRepository : JpaRepository<InvoiceHeader, UUID> {
        ih.buyer_tax_code AS buyerTaxCode,
        ih.buyer_bank     AS buyerBank,
        se.full_name      AS createdBy,
-       ih.status         AS status
+       ih.status         AS status,
+       ih.created_at     AS createdAt,
+       ins.symbol        AS symbol
 FROM hms.invoice_header ih
          LEFT JOIN system.sys_user su ON ih.created_by = su.id
          LEFT JOIN system.sys_employee se ON su.employee_id = se.id
+         LEFT JOIN system.invoice_series ins ON ih.invoice_serial = ins.series_id
 
 WHERE 1 = 1
   AND (coalesce(:#{#search.invoiceNumber}, null) IS NULL OR
        lower(ih.invoice_number) like concat('%', lower(:#{#search.invoiceNumber}), '%'))
+         AND (coalesce(:#{#search.symbol}, null) IS NULL OR
+       lower(ins.symbol) like concat('%', lower(:#{#search.symbol}), '%'))
+         AND (coalesce(:#{#search.createdBy}, null) IS NULL OR
+       lower(se.full_name) like concat('%', lower(:#{#search.createdBy}), '%'))
+        AND (coalesce(:#{#search.fromDate},null) is null or ih.created_at >= :#{#search.fromDate})
+        AND (coalesce(:#{#search.toDate},null) is null or ih.created_at <= :#{#search.toDate})
+        and (coalesce(:#{#search.status},null) is null or ih.status = cast(:#{#search.status?.name} as hms.invoice_header_status) )
     """,
         nativeQuery = true
     )
