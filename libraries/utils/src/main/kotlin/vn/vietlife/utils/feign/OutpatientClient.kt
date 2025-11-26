@@ -66,4 +66,9 @@ interface OutpatientClient {
 
     @PostMapping("/api/v1/exam-pres/by-register-service")
     fun createExamPresByRegisterService(@RequestBody request: ExamPrescriptionFeignRequest): FeignResponse<Any>
+
+    @PutMapping("/api/v1/register-service/update-cancel-payment")
+    fun updateStatusRegisterServiceWhenCancelPayment(
+        @RequestParam lstIdRegisterService: List<UUID?>,
+    ): ResponseEntity<Void>
 }

@@ -18,7 +18,9 @@ SELECT hfd.id                   AS feeDetailId,
        ss.name                  AS serviceName,
        ss.id                    AS serviceId,
        hrs.price * hrs.quantity AS intoMoney,
-       hfd.fee_item_id          AS feeItemId
+       hfd.fee_item_id          AS feeItemId,
+       hrs.quantity             AS quantity,
+       hrs.price                AS price
 FROM hms.fee_detail hfd
 
 LEFT JOIN hms.register_service hrs ON hfd.fee_item_id = hrs.id
@@ -26,8 +28,9 @@ LEFT JOIN system.sys_service ss ON hrs.service_id = ss.id
 WHERE hfd.is_deleted = FALSE
   AND hfd.is_active = TRUE
   AND hfd.fee_id = :feeId
-  AND (:status IS NULL OR hrs.status = cast(:#{#status.name} as hms.register_service_status))
+  AND coalesce(:#{#status},null) is null OR hrs.status = cast(:#{#status?.name} as hms.register_service_status)
+
     """, nativeQuery = true
     )
-    fun findByFeeId(feeId: UUID, status: RegisterServiceStatus?): List<FeeDetailResponse>
+    fun findAllByFeeId(feeId: UUID, status: RegisterServiceStatus?): List<FeeDetailResponse>
 }

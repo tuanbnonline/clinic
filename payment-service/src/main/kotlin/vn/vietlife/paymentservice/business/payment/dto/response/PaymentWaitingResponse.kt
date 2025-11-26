@@ -36,3 +36,11 @@ interface PatientInforResponse {
     val patientInsuranceId: UUID?
     val insuranceId: UUID?
 }
+
+interface BuyerResponse {
+    val patientId: UUID?
+    val feeNumber: String?
+    val buyerName: String?
+    val buyerEmail: String?
+    val buyerPhone: String?
+}

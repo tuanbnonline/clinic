@@ -152,6 +152,13 @@ class RegisterServiceController(
             .body(ByteArrayResource(registerServiceService.exportOtherMedicalServiceOrdersList(search.normalize(), pageable)))
     }
 
+    @PutMapping("update-cancel-payment")
+    fun updateStatusRegisterServiceWhenCancelPayment(
+        @RequestParam lstIdRegisterService: List<UUID?>
+    ) = BaseResponse(
+        registerServiceService.updateStatusRegisterServiceWhenCancelPayment(lstIdRegisterService)
+    )
+
     @PutMapping("/register-order")
     fun updateRegisterOrderById(
         @RequestBody updateRegisterOrderRequest: UpdateRegisterOrderRequest,
