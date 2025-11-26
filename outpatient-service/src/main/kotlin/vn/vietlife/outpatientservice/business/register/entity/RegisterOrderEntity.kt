@@ -46,6 +46,8 @@ class RegisterOrderEntity(
 
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,
+    var userAdditional: UUID? = null, // sys_employee_specialty -> employeeId, sys_employee.id
+    var specialityAdditional: UUID? = null, //sys_employee_specialty -> specialty_id, sys_category.id, group_code = SPECIALITY
 ) : BaseEntity(), HasSiteIdEntity {
 
 }
