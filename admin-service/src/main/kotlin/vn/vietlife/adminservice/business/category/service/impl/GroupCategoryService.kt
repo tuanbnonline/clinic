@@ -26,7 +26,7 @@ class GroupCategoryService(
     }
 
     override fun validateUpdate(id: UUID, entity: GroupCategory): Boolean {
-        if (repository.existsByIdAndCodeAndIsDeleted(id, entity.code!!)) {
+        if (repository.existsByIdNotAndCodeAndIsDeleted(id, entity.code!!)) {
             throw CategoryDuplicateCodeException("duplicateCode", "Duplicate category code")
         }
         return true

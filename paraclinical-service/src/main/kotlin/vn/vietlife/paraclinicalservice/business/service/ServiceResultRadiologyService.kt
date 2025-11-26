@@ -18,6 +18,7 @@ import vn.vietlife.paraclinicalservice.business.entity.ServiceResultFunctionTest
 import vn.vietlife.paraclinicalservice.business.entity.ServiceResultRadiology
 import vn.vietlife.paraclinicalservice.business.repository.ServiceResultRadiologyRepository
 import vn.vietlife.utils.feign.FileClient
+import vn.vietlife.utils.feign.dto.request.file.DeleteAttachmentFeignRequest
 import java.util.*
 
 @Service
@@ -141,10 +142,19 @@ class ServiceResultRadiologyService(
             serviceResultRadiologyRepo.save(radiology)
 
             // xoa tat ca anh truoc khi insert lai
-            fileClient.deleteByObjectIdAndObjectType(
-                objectId = radiology.id!!,
-                objectType = ObjectType.SERVICE_RESULT_RADIOLOGY
-            )
+//            fileClient.deleteByObjectIdAndObjectType(
+//                objectId = radiology.id!!,
+//                objectType = ObjectType.SERVICE_RESULT_RADIOLOGY
+//            )
+            if (serviceResultRequest?.lstIdAttachDelete != null &&
+                serviceResultRequest.lstIdAttachDelete!!.isNotEmpty()
+            ) {
+                // xử lý
+                val request = DeleteAttachmentFeignRequest(
+                    ids = serviceResultRequest.lstIdAttachDelete ?: listOf()
+                )
+                fileClient.delete(request)
+            }
 
             if (attachFiles != null && attachFiles.isNotEmpty()) {
                 fileClient.uploadLocalMultipleFiles(

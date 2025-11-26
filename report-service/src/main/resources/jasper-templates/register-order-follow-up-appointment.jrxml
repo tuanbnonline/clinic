@@ -10,7 +10,7 @@
 	<property name="com.jaspersoft.studio.unit.columnWidth" value="pixel"/>
 	<property name="com.jaspersoft.studio.unit.columnSpacing" value="pixel"/>
 	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="One Empty Record"/>
-	<style name="base" fontName="DejaVu Sans" fontSize="9.0" pdfFontName="fonts/DejaVuSans.ttf" pdfEncoding="Identity-H" pdfEmbedded="true"/>
+	<style name="base" fontName="Times New Roman" fontSize="9.0" pdfFontName="fonts/times.ttf" pdfEncoding="Identity-H" pdfEmbedded="true"/>
 	<style name="title" style="base" fontSize="12.0" bold="true"/>
 	<style name="bold" style="base" bold="true"/>
 	<style name="small" style="base" fontSize="8.0"/>
@@ -42,73 +42,73 @@
 		<element kind="image" uuid="db1487b6-d65c-47d7-8088-d0aaee980b9e" x="0" y="0" width="95" height="40">
 			<expression><![CDATA[$P{LOGO}]]></expression>
 		</element>
-		<element kind="textField" uuid="65a2a8d8-7786-4dfa-84ff-bb762f00afa7" x="530" y="0" width="271" height="14" fontName="DejaVu Sans" textAdjust="StretchHeight" bold="true" hTextAlign="Right">
+		<element kind="textField" uuid="65a2a8d8-7786-4dfa-84ff-bb762f00afa7" x="530" y="0" width="271" height="14" fontName="Times New Roman" textAdjust="StretchHeight" bold="true" hTextAlign="Right">
 			<expression><![CDATA[$P{SITE_NAME}]]></expression>
 		</element>
-		<element kind="textField" uuid="df59ac1b-702a-4b3c-93c5-8f0092c7d797" x="530" y="13" width="271" height="14" fontName="DejaVu Sans" textAdjust="StretchHeight" hTextAlign="Right">
+		<element kind="textField" uuid="df59ac1b-702a-4b3c-93c5-8f0092c7d797" x="530" y="13" width="271" height="14" fontName="Times New Roman" textAdjust="StretchHeight" hTextAlign="Right">
 			<expression><![CDATA[$P{SITE_ADDRESS}]]></expression>
 		</element>
-		<element kind="textField" uuid="2462cf95-8c29-447b-8244-91e48a1a9120" x="530" y="27" width="271" height="14" fontName="DejaVu Sans" textAdjust="StretchHeight" hTextAlign="Right">
+		<element kind="textField" uuid="2462cf95-8c29-447b-8244-91e48a1a9120" x="530" y="27" width="271" height="14" fontName="Times New Roman" textAdjust="StretchHeight" hTextAlign="Right">
 			<expression><![CDATA[
                 "ĐT: " + ($P{SITE_PHONE} == null ? "" : $P{SITE_PHONE}) +
                 "   Web: " + ($P{SITE_WEBSITE} == null ? "" : $P{SITE_WEBSITE})
             ]]></expression>
 		</element>
-		<element kind="textField" uuid="a10cc10e-c830-4e93-964e-d7c0818f1482" x="530" y="40" width="271" height="14" fontName="DejaVu Sans" textAdjust="StretchHeight" hTextAlign="Right">
+		<element kind="textField" uuid="a10cc10e-c830-4e93-964e-d7c0818f1482" x="530" y="40" width="271" height="14" fontName="Times New Roman" textAdjust="StretchHeight" hTextAlign="Right">
 			<expression><![CDATA["Email: " + ($P{SITE_EMAIL} == null ? "" : $P{SITE_EMAIL})]]></expression>
 		</element>
-		<element kind="textField" uuid="bf6fa6a6-de89-4abf-bdeb-e6e45688052e" x="200" y="64" width="380" height="20" fontName="DejaVu Sans" fontSize="12.0" bold="true" hTextAlign="Center">
+		<element kind="textField" uuid="bf6fa6a6-de89-4abf-bdeb-e6e45688052e" x="200" y="64" width="380" height="20" fontName="Times New Roman" fontSize="12.0" bold="true" hTextAlign="Center">
 			<expression><![CDATA["PHIẾU HẸN TÁI KHÁM"]]></expression>
 		</element>
-		<element kind="textField" uuid="d43f1d80-c4f7-452a-a613-4401666fb728" x="0" y="95" width="180" height="14" fontName="DejaVu Sans" textAdjust="StretchHeight">
+		<element kind="textField" uuid="d43f1d80-c4f7-452a-a613-4401666fb728" x="0" y="95" width="280" height="14" fontName="Times New Roman" textAdjust="StretchHeight">
 			<expression><![CDATA["Họ tên người bệnh: " + ($P{PATIENT_FULL_NAME} == null ? "" : $P{PATIENT_FULL_NAME})]]></expression>
 		</element>
-		<element kind="textField" uuid="f650147d-f869-4bf1-b0b7-800a0e7d1b3c" x="470" y="90" width="110" height="14" fontName="DejaVu Sans" textAdjust="StretchHeight">
+		<element kind="textField" uuid="f650147d-f869-4bf1-b0b7-800a0e7d1b3c" x="470" y="90" width="110" height="14" fontName="Times New Roman" textAdjust="StretchHeight">
 			<expression><![CDATA["Giới tính: " + ($P{PATIENT_GENDER} == null ? "" : $P{PATIENT_GENDER})]]></expression>
 		</element>
-		<element kind="textField" uuid="884f9959-3d44-4815-831a-11e753cefccc" x="0" y="110" width="180" height="14" fontName="DejaVu Sans" textAdjust="StretchHeight">
+		<element kind="textField" uuid="884f9959-3d44-4815-831a-11e753cefccc" x="0" y="110" width="180" height="14" fontName="Times New Roman" textAdjust="StretchHeight">
 			<expression><![CDATA["Sinh ngày: " + ($P{PATIENT_DATE_OF_BIRTH} == null ? "" : $P{PATIENT_DATE_OF_BIRTH})]]></expression>
 		</element>
-		<element kind="textField" uuid="3ef01cd9-cda9-4eea-863f-3d76e21bf504" x="470" y="104" width="310" height="14" fontName="DejaVu Sans" textAdjust="StretchHeight">
+		<element kind="textField" uuid="3ef01cd9-cda9-4eea-863f-3d76e21bf504" x="470" y="104" width="310" height="14" fontName="Times New Roman" textAdjust="StretchHeight">
 			<expression><![CDATA["Địa chỉ: " + ($P{PATIENT_ADDRESS} == null ? "" : $P{PATIENT_ADDRESS})]]></expression>
 		</element>
-		<element kind="textField" uuid="98aab237-02db-4de9-8c81-c51e7d99e228" x="0" y="124" width="780" height="14" fontName="DejaVu Sans" textAdjust="StretchHeight">
+		<element kind="textField" uuid="98aab237-02db-4de9-8c81-c51e7d99e228" x="0" y="124" width="780" height="14" fontName="Times New Roman" textAdjust="StretchHeight">
 			<expression><![CDATA["Ngày khám bệnh: " + ($P{EXAM_DATE} == null ? "" : $P{EXAM_DATE})]]></expression>
 		</element>
-		<element kind="textField" uuid="a15baa7b-29d6-41c8-b87c-86b3a5825b21" x="0" y="138" width="780" height="14" fontName="DejaVu Sans" textAdjust="StretchHeight">
+		<element kind="textField" uuid="a15baa7b-29d6-41c8-b87c-86b3a5825b21" x="0" y="138" width="780" height="14" fontName="Times New Roman" textAdjust="StretchHeight">
 			<expression><![CDATA["Chẩn đoán: " + ($P{DIAGNOSIS} == null ? "" : $P{DIAGNOSIS})]]></expression>
 		</element>
-		<element kind="textField" uuid="f9798a63-8f2b-4ac0-8081-d8ba8e453653" x="0" y="152" width="780" height="14" fontName="DejaVu Sans" textAdjust="StretchHeight">
+		<element kind="textField" uuid="f9798a63-8f2b-4ac0-8081-d8ba8e453653" x="0" y="152" width="780" height="14" fontName="Times New Roman" textAdjust="StretchHeight">
 			<expression><![CDATA["Bệnh kèm theo: " + ($P{ASSOCIATED_DISEASES} == null ? "" : $P{ASSOCIATED_DISEASES})]]></expression>
 		</element>
-		<element kind="textField" uuid="977d3a3f-823e-452f-b1e5-45112012a62e" positionType="Float" x="0" y="166" width="780" height="26" fontName="DejaVu Sans" textAdjust="StretchHeight">
+		<element kind="textField" uuid="977d3a3f-823e-452f-b1e5-45112012a62e" positionType="Float" x="0" y="166" width="780" height="26" fontName="Times New Roman" textAdjust="StretchHeight">
 			<expression><![CDATA["Hẹn khám lại vào ngày: " +
                 ($P{APPOINTMENT_DATE} == null ? "" : $P{APPOINTMENT_DATE}) +
                 " hoặc đến bất kỳ thời gian nào trước ngày được hẹn khám lại nếu có dấu hiệu bất thường."]]></expression>
 		</element>
-		<element kind="textField" uuid="bd81f763-235a-4213-9e85-ac273ba71bf9" x="0" y="192" width="780" height="26" fontName="DejaVu Sans" textAdjust="StretchHeight">
+		<element kind="textField" uuid="bd81f763-235a-4213-9e85-ac273ba71bf9" x="0" y="192" width="780" height="26" fontName="Times New Roman" textAdjust="StretchHeight">
 			<expression><![CDATA["Phiếu hẹn khám lại chỉ có giá trị sử dụng 01 (một) lần. Trường hợp không đúng hẹn cần liên hệ với cơ sở khám bệnh chữa bệnh để được giải quyết."]]></expression>
 		</element>
-		<element kind="textField" uuid="ccdfe5e9-c6fd-4971-9057-0b50ef014184" x="0" y="50" width="60" height="14" fontName="DejaVu Sans" textAdjust="StretchHeight">
+		<element kind="textField" uuid="ccdfe5e9-c6fd-4971-9057-0b50ef014184" x="0" y="50" width="60" height="14" fontName="Times New Roman" textAdjust="StretchHeight">
 			<expression><![CDATA["Số: "]]></expression>
 		</element>
 	</title>
 	<summary height="230">
-		<element kind="textField" uuid="28fa55d2-71df-4c99-adf2-5617d4db4128" x="0" y="-12" width="480" height="40" markup="html" fontName="DejaVu Sans" textAdjust="StretchHeight">
+		<element kind="textField" uuid="28fa55d2-71df-4c99-adf2-5617d4db4128" x="0" y="-12" width="480" height="40" markup="html" fontName="Times New Roman" textAdjust="StretchHeight">
 			<expression><![CDATA[
                 "<b><i>Ghi chú:</i></b> Trường hợp phiếu hẹn khám lại được hiển thị trên ứng dụng <b>VIETLIFE HEALTHCARE</b> và có ký số đầy đủ theo quy định thì có giá trị tương đương bản giấy./."
             ]]></expression>
 		</element>
-		<element kind="textField" uuid="0ce0c5e9-b97c-4ec4-b1d8-7b9c5f02e808" x="570" y="-11" width="210" height="14" fontName="DejaVu Sans" textAdjust="StretchHeight" hTextAlign="Center">
+		<element kind="textField" uuid="0ce0c5e9-b97c-4ec4-b1d8-7b9c5f02e808" x="570" y="-11" width="210" height="14" fontName="Times New Roman" textAdjust="StretchHeight" hTextAlign="Center">
 			<expression><![CDATA["....... , ngày ....... tháng ....... năm ......."]]></expression>
 		</element>
-		<element kind="textField" uuid="77c4a1a6-cb8e-403e-b335-bc365bab7f9b" x="570" y="3" width="210" height="14" fontName="DejaVu Sans" textAdjust="StretchHeight" hTextAlign="Center">
+		<element kind="textField" uuid="77c4a1a6-cb8e-403e-b335-bc365bab7f9b" x="570" y="3" width="210" height="14" fontName="Times New Roman" textAdjust="StretchHeight" hTextAlign="Center">
 			<expression><![CDATA["Bác sỹ khám bệnh"]]></expression>
 		</element>
-		<element kind="textField" uuid="986f84fc-c9be-4b6c-bf47-6f6b38afb2f4" x="570" y="17" width="210" height="14" fontName="DejaVu Sans" textAdjust="StretchHeight" hTextAlign="Center">
+		<element kind="textField" uuid="986f84fc-c9be-4b6c-bf47-6f6b38afb2f4" x="570" y="17" width="210" height="14" fontName="Times New Roman" textAdjust="StretchHeight" hTextAlign="Center">
 			<expression><![CDATA["(ký tên)"]]></expression>
 		</element>
-		<element kind="textField" uuid="f4dc7382-2d83-46ec-82c9-289f4d795cff" positionType="FixRelativeToBottom" x="0" y="91" width="780" height="29" fontName="DejaVu Sans" textAdjust="StretchHeight" linkType="None" linkTarget="Self" hTextAlign="Center" vTextAlign="Middle" style="bold">
+		<element kind="textField" uuid="f4dc7382-2d83-46ec-82c9-289f4d795cff" positionType="FixRelativeToBottom" x="0" y="91" width="780" height="29" fontName="Times New Roman" textAdjust="StretchHeight" linkType="None" linkTarget="Self" hTextAlign="Center" vTextAlign="Middle" style="bold">
 			<expression><![CDATA["ĐẶT LỊCH KHÁM VÀ XEM KẾT QUẢ QUA ỨNG DỤNG\nVIETLIFE HEALTHCARE "]]></expression>
 			<box style="bold">
 				<pen lineWidth="0.25"/>
@@ -119,7 +119,7 @@
 			</box>
 		</element>
 		<element kind="frame" uuid="0429b659-042c-469b-8a39-9270cbfad353" x="261" y="120" width="269" height="100">
-			<element kind="textField" uuid="a6e97768-659d-4026-bfcf-c2c94100267f" x="81" y="3" width="119" height="15" fontName="DejaVu Sans" textAdjust="StretchHeight" hTextAlign="Center" vTextAlign="Middle">
+			<element kind="textField" uuid="a6e97768-659d-4026-bfcf-c2c94100267f" x="81" y="3" width="119" height="15" fontName="Times New Roman" textAdjust="StretchHeight" hTextAlign="Center" vTextAlign="Middle">
 				<expression><![CDATA["Tải cho Android"]]></expression>
 			</element>
 			<element kind="image" uuid="abff9aad-3ed4-4809-bdef-ab384a6a508d" x="121" y="31" width="40" height="40">
@@ -133,7 +133,7 @@
 				</box>
 			</element>
 			<element kind="frame" uuid="7d933a45-b17e-4cdf-b1db-39e86d29570d" x="-261" y="0" width="261" height="100">
-				<element kind="textField" uuid="101b4ef1-afb6-48fc-bad5-6304315937a7" x="52" y="4" width="129" height="14" fontName="DejaVu Sans" textAdjust="StretchHeight" hTextAlign="Center" vTextAlign="Middle">
+				<element kind="textField" uuid="101b4ef1-afb6-48fc-bad5-6304315937a7" x="52" y="4" width="129" height="14" fontName="Times New Roman" textAdjust="StretchHeight" hTextAlign="Center" vTextAlign="Middle">
 					<expression><![CDATA["Tải cho iOS"]]></expression>
 				</element>
 				<element kind="image" uuid="4e0f9652-e861-4ed1-a79a-1f4220d32fd3" x="97" y="32" width="40" height="40">
@@ -155,12 +155,12 @@
 				<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
 			</box>
 		</element>
-		<element kind="textField" uuid="1d6fb152-944e-478f-86b6-c32c79b80948" x="530" y="120" width="250" height="100" fontName="DejaVu Sans" textAdjust="StretchHeight" hTextAlign="Left" vTextAlign="Middle">
-			<expression><![CDATA[
-                "1. Quét mã QR bên trái để tải và cài đặt ứng dụng điện thoại.\n" +
-                "2. Đăng ký băng số điện thoại đã khai báo tại quầy tiếp đón.\n" +
-                "3. Vào mục Hồ sơ sức khỏe hoặc nhập Mã khách hàng để tra cứu kết quả.\n" +
-                "4. Đặt lịch khám để đặt lịch hẹn khám."
+		<element kind="textField" uuid="1d6fb152-944e-478f-86b6-c32c79b80948" x="530" y="120" width="250" height="100" fontName="Times New Roman" textAdjust="StretchHeight" hTextAlign="Left" vTextAlign="Middle">
+            <expression><![CDATA[
+                " 1. Quét mã QR bên trái để tải và cài đặt ứng dụng điện thoại.\n" +
+                " 2. Đăng ký băng số điện thoại đã khai báo tại quầy tiếp đón.\n" +
+                " 3. Vào mục Hồ sơ sức khỏe hoặc nhập Mã khách hàng để tra cứu kết quả.\n" +
+                " 4. Đặt lịch khám để đặt lịch hẹn khám."
             ]]></expression>
 			<box>
 				<pen lineWidth="0.25"/>

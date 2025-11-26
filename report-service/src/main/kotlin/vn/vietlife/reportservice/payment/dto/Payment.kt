@@ -271,9 +271,12 @@ interface BCDoanhThuDVChiTietRes {
     var saleName: String?
     var userOrder: String?
     var userService: String?
+    var userAdditional: String?
     var contractNumber: String?
     var comboName: String?
     var description: String?
+    var feeOutstandingAmount: BigDecimal?
+    var insuranceName: String?
 }
 
 interface FeeDetailRes {

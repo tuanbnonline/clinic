@@ -21,6 +21,6 @@ interface ICategoryHasCodeRepository<T : ICategory> : ICategoryRepository<T>, Jp
     fun findAllByCodeAndIsDeleted(code: String, isDeleted: Boolean = false): List<T>
     fun existsByCodeInAndIsDeleted(codes: List<String>, isDeleted: Boolean = false): Boolean
 
-    fun existsByIdAndCodeAndIsDeleted(id: UUID, code: String, isDeleted: Boolean = false): Boolean
+    fun existsByIdNotAndCodeAndIsDeleted(id: UUID, code: String, isDeleted: Boolean = false): Boolean
     fun existsByNameAndIsDeletedFalseAndIsActiveTrue(name: String): Boolean
 }

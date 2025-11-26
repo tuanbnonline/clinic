@@ -85,5 +85,10 @@ class ServicePharmaStandardService(
         }
     }
 
+    fun getByServiceAndPharmaStandard(serviceId: UUID, pharmaId: UUID): ServicePharmaStandardProjection? {
+        return servicePharmaStandardRepository.findByServiceIdAndPharmaId(serviceId, pharmaId)
+
+    }
+
 
 }

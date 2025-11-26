@@ -2,14 +2,7 @@ package vn.vietlife.pharmaservice.business.pharmaStandard.controller
 
 import org.springframework.data.domain.Pageable
 import org.springframework.validation.annotation.Validated
-import org.springframework.web.bind.annotation.DeleteMapping
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.PathVariable
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.PutMapping
-import org.springframework.web.bind.annotation.RequestBody
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.bind.annotation.*
 import vn.vietlife.pharmaservice.business.pharmaStandard.dto.request.SearchServicePharmaStandardRequest
 import vn.vietlife.pharmaservice.business.pharmaStandard.dto.request.ServicePharmaStandardRequest
 import vn.vietlife.pharmaservice.business.pharmaStandard.service.ServicePharmaStandardService
@@ -43,4 +36,8 @@ class ServicePharmaStandardController(
 
     @GetMapping("/{id}/details")
     fun getByIdDetail(@PathVariable id: UUID) = BaseResponse(servicePharmaStandardService.getByIdDetail(id))
+
+    @GetMapping("/by-service-and-pharma")
+    fun getByServiceAndPharmaStandard(serviceId: UUID, pharmaId: UUID) =
+        BaseResponse(servicePharmaStandardService.getByServiceAndPharmaStandard(serviceId, pharmaId))
 }

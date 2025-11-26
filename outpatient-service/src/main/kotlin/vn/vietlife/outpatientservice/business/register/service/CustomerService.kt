@@ -28,11 +28,11 @@ class CustomerService(
     private val patientRelativesService: PatientRelativesService,
 ) {
     fun createCustomer(request: CustomerRequest): PatientEntity {
-        val patient = if (request.administrativeInfo.id == null) {
+        val patient = if (request.administrativeInfo?.id == null) {
             patientService.createPatient(request.administrativeInfo, request.additionalInfo)
         } else {
             patientService.updatePatient(
-                request.administrativeInfo.id!!,
+                request.administrativeInfo?.id!!,
                 request.administrativeInfo,
                 request.additionalInfo
             )

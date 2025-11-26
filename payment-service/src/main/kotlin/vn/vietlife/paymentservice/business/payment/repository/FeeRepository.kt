@@ -705,4 +705,40 @@ WHERE f.id = :feeId
     )
     fun findFeeByFeeReturnId(feeReturnId: UUID?): Fee?
 
+    @Query(
+        """
+    SELECT f.id AS feeId,
+    f.fee_number AS feeNumber,
+    f.fee_payment_total AS feePaymentTotal,
+    f.fee_discount AS feeDiscount,
+    r.code AS registerCode,
+    p.full_name AS patientName
+FROM hms.fee f
+LEFT JOIN hms.register r ON f.register_id = r.id
+LEFT JOIN hms.patient p ON f.pid = p.id
+WHERE f.is_active = TRUE
+  AND f.is_deleted = false
+  AND (f.fee_status is null or f.fee_status = 0)
+  AND f.site_id = :siteId
+    """, nativeQuery = true
+    )
+    fun getAllFeeCompleteByFeeStatus(feeStatus: Number, siteId: UUID?): List<FeeResponse>
+
+    @Query(
+        """
+    SELECT f.id           AS feeId,
+       f.fee_number   AS feeNumber,
+       p.full_name    AS buyerName,
+       p.email        AS buyerEmail,
+       p.phone_number AS buyerPhone
+FROM hms.fee f
+         LEFT JOIN hms.patient p ON f.pid = p.id
+WHERE f.is_deleted = FALSE
+  AND f.is_active = TRUE
+  AND p.is_deleted = FALSE
+  AND f.id = :feeId
+    """,
+        nativeQuery = true
+    )
+    fun getInfoBuyerByFeeId(feeId: UUID?): BuyerResponse?
 }

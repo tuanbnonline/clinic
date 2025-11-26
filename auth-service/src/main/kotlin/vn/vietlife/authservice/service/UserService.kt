@@ -146,4 +146,33 @@ class UserService(
             storages = storages
         )
     }
+
+    @Transactional
+    fun changePasswordByOther(changePasswordRequest: ChangePasswordRequest) {
+        val userId = changePasswordRequest.userId
+        val newPassword = changePasswordRequest.newPassword
+
+        val user = findByUserId(userId)
+        val userCredential = userCredentialRepository.findByUserId(user.id!!)
+            ?: throw UserCredentialNotFoundException("userCredentialNotFound", "Người dùng không tồn tại")
+
+        if (passwordEncoder.matches(newPassword, userCredential.password)) {
+            throw UserCredentialDuplicateCodeException(
+                "newPasswordNotSame",
+                "Mật khẩu mới không được trùng mật khẩu cũ"
+            )
+        }
+
+        val validateErrors =
+            PasswordValidator.validatePassword(newPassword, minPasswordLength, maxPasswordLength, allowCharacters)
+        if (validateErrors.isNotEmpty()) {
+            throw UserCredentialValidateException("newPasswordInvalid", validateErrors.joinToString("\n"))
+        }
+
+        userSessionRepository.saveAll(userSessionRepository.findByUserId(userId).onEach { it.revoked = true })
+
+        userCredential.password = passwordEncoder.encode(newPassword)
+        userCredentialRepository.save(userCredential)
+
+    }
 }
