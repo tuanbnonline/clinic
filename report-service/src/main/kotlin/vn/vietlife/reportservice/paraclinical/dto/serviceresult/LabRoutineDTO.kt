@@ -10,6 +10,7 @@ open class RoutineServiceTestResult(
     var serviceCode: String? = null,
     var serviceName: String? = null,
     var labAnalyzerId: UUID? = null,
+    var labAnalyzerCode: String? = null,
     var labAnalyzerName: String? = null,
     var testParameter: Boolean? = null,
     var serviceParameters: List<RoutineServiceParameterTestResultProjection>? = null
@@ -55,7 +56,7 @@ class RoutineTestResult {
     var dateOfBirth: LocalDate? = null
     var gender: String? = null
     var address: String? = null
-    var preliminaryDiagnosis: String? = null //chuan doan
+    var diagnosis: String? = null //chuan doan
     var registerCode: String? = null //ma ho so
 
     var userOrderName: String? = null //bs chi dinh
