@@ -26,7 +26,7 @@ interface ServiceComboCustomerMemberProjection {
     fun getCustomerDateOfBirth(): Date?
     fun getIsActive(): String?
     fun getStatus(): String?
-    fun getPaymentStatus(): Short?
+    fun getPaymentStatus(): String?
     fun getIsMainCustomer(): String?
     fun getCustomerPhoneNumber(): String?
     fun getCustomerEmail(): String?

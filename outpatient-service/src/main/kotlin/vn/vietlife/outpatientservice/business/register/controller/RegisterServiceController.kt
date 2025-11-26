@@ -21,6 +21,7 @@ import vn.vietlife.outpatientservice.business.register.dto.request.registerservi
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceFunctionalTestRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.SearchOtherMedicalServiceOrdersListRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.SearchRegisterServiceRequest
+import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.UpdateRegisterOrderRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.StatusOtherMedicalServiceOrdersListRequest
 import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.RegisterServiceStatistics
 import vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEntity
@@ -157,5 +158,10 @@ class RegisterServiceController(
     ) = BaseResponse(
         registerServiceService.updateStatusRegisterServiceWhenCancelPayment(lstIdRegisterService)
     )
+
+    @PutMapping("/register-order")
+    fun updateRegisterOrderById(
+        @RequestBody updateRegisterOrderRequest: UpdateRegisterOrderRequest,
+    ) = BaseResponse(registerServiceService.updateRegisterOrderRequest(updateRegisterOrderRequest))
 
 }

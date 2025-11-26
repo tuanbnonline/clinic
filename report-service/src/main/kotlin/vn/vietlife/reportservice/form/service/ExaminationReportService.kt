@@ -76,7 +76,9 @@ class ExaminationReportService(
         val examinationResultParams = specialistExaminationResult.toMapParams()
             .toMutableMap()
         examinationResultParams["TREATMENT_PLAN"] =
-            TreatmentPlan.getLabel(specialistExaminationResult.treatmentPlan).toString()
+            specialistExaminationResult.treatmentPlan?.let {
+                TreatmentPlan.getLabel(it).toString()
+            } ?: ""
 
         val jasperPrint =
             JasperFillManager.fillReport(jasperReport, (siteParams + examinationResultParams), JREmptyDataSource())
@@ -95,7 +97,9 @@ class ExaminationReportService(
             .toMapParams()
             .toMutableMap()
         examinationResultParams["TREATMENT_PLAN"] =
-            TreatmentPlan.getLabel(examinationResult.treatmentPlan).toString()
+            examinationResult.treatmentPlan?.let {
+                TreatmentPlan.getLabel(it).toString()
+            } ?: ""
 
         val services = mapOf(
             "SERVICES" to examinationReportRepository.findExamServices(examNumber)
