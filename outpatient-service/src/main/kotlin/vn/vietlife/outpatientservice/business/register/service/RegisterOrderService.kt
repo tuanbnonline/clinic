@@ -133,12 +133,13 @@ class RegisterOrderService(
         }
 
         // ✅ Kiểm tra dịch vụ đã tồn tại trong nhóm theo groupServiceId theo userOrder
-        val existingOrder = getRegisterOrderByRegisterIdAndServiceGroupIdAndServiceId(
+        val existingOrder = getRegisterOrderByRegisterIdAndServiceGroupIdAndServiceIdAndDeptService(
             registerId = registerEntity.id!!,
             serviceGroupId = registerServiceInfo.serviceGroupId!!,
             serviceId = registerServiceInfo.serviceId!!,
             isOutService = false,
-            userOrder = registerServiceInfo.userOrder ?: requestUtils.getEmployeeId()!!
+            userOrder = registerServiceInfo.userOrder ?: requestUtils.getEmployeeId()!!,
+            deptService = registerServiceInfo.deptService
         )
 
         // ✅ Nếu chưa có hoặc khác nhóm hoặc khác người chỉ định → tạo mới
@@ -151,18 +152,20 @@ class RegisterOrderService(
     }
 
     //Chi dung cho tiep nhan, tim register order da ton tai
-    fun getRegisterOrderByRegisterIdAndServiceGroupIdAndServiceId(
+    fun getRegisterOrderByRegisterIdAndServiceGroupIdAndServiceIdAndDeptService(
         registerId: UUID,
         serviceGroupId: UUID,
         serviceId: UUID,
         isOutService: Boolean = false,
         userOrder: UUID,
+        deptService: UUID?,
     ): RegisterOrderEntity? {
-        return registerOrderRepository.findFirstByRegisterIdAndServiceGroupIdAndIsOutServiceAndUserOrderAndIsDeleted(
+        return registerOrderRepository.findFirstByRegisterIdAndServiceGroupIdAndIsOutServiceAndUserOrderAndDeptServiceAndIsDeleted(
             registerId = registerId,
             serviceGroupId = serviceGroupId,
             isOutService = isOutService,
             userOrder = userOrder,
+            deptService = deptService,
         )
 //        val registerService = registerServiceRepository.findByServiceIdAndRegisterId(
 //            serviceId = serviceId,

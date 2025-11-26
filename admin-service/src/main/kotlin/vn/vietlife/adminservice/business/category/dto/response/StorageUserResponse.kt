@@ -1,5 +1,6 @@
 package vn.vietlife.adminservice.business.category.dto.response
 
+import com.fasterxml.jackson.annotation.JsonInclude
 import vn.vietlife.adminservice.business.category.entity.Employee
 import vn.vietlife.adminservice.business.category.entity.Storage
 import vn.vietlife.adminservice.business.category.entity.StorageUser
@@ -28,6 +29,7 @@ data class StorageUserResponse(
     )
 }
 
+@JsonInclude(JsonInclude.Include.NON_NULL)
 interface StorageUserProjection {
     fun getId(): UUID?
     fun getStorageId(): UUID?
@@ -37,6 +39,21 @@ interface StorageUserProjection {
     fun getEmployeeId(): UUID?
     fun getEmployeeName(): String?
     fun getStorageRole(): StorageRole?
+    fun getHasChild(): Boolean?
+    fun getParentIds(): List<UUID>?
 }
+
+data class StorageUserClassProjection(
+
+    val id: UUID? = null,
+    val storageId: UUID? = null,
+    val storageName: String? = null,
+    val userId: UUID? = null,
+    val userName: String? = null,
+    val employeeId: UUID? = null,
+    val employeeName: String? = null,
+    val storageRole: StorageRole? = null,
+    val hasChild: Boolean? = null,
+)
 
 

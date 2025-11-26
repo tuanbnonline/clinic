@@ -116,13 +116,16 @@ interface RegisterOrderRepository : JpaRepository<RegisterOrderEntity, UUID> {
     ): List<RegisterOrderTestProjection>
 
     fun findByRegisterIdAndServiceGroupId(registerId: UUID, serviceGroupId: UUID): MutableList<RegisterOrderEntity>
-    fun findFirstByRegisterIdAndServiceGroupIdAndIsOutServiceAndUserOrderAndIsDeleted(
+    fun findFirstByRegisterIdAndServiceGroupIdAndIsOutServiceAndUserOrderAndDeptServiceAndIsDeleted(
         registerId: UUID,
         serviceGroupId: UUID,
         isOutService: Boolean,
         userOrder: UUID,
+        deptService: UUID?,
         isDeleted: Boolean = false,
     ): RegisterOrderEntity?
 
+
     fun getAllByRegisterIdAndIsDeleted(registerId: UUID, isDeleted: Boolean = false): MutableList<RegisterOrderEntity>
+
 }
