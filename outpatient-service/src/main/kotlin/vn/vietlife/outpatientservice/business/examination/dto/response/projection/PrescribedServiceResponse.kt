@@ -4,7 +4,7 @@ import java.math.BigDecimal
 import java.util.*
 
 data class PrescribedServiceResponse(
-    var registerTotalPrice: BigDecimal?,
+    var registerTotalPrice: BigDecimal? = BigDecimal.ZERO,
     var defaultPriceType: UUID?,
     var prescribedServices: List<PrescribedServicesProjection>
 )

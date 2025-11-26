@@ -22,6 +22,7 @@ import vn.vietlife.exporter.ExcelExporter
 import vn.vietlife.outpatientservice.business.event.RegisterServiceExecutedEvent
 import vn.vietlife.outpatientservice.business.event.RegisterServicePaymentCompletedEvent
 import vn.vietlife.outpatientservice.business.examination.dto.response.projection.PrescribedServiceResponse
+import vn.vietlife.outpatientservice.business.examination.dto.response.projection.PrescribedServicesProjection
 import vn.vietlife.outpatientservice.business.examination.entity.ExamEntity
 import vn.vietlife.outpatientservice.business.examination.service.ExamService
 import vn.vietlife.outpatientservice.business.register.dto.request.PrescribedService
@@ -328,7 +329,7 @@ class RegisterServiceService(
             if (changedDepartmentPrescribedServices.isNotEmpty()) {
                 val changedDepartmentServices =
                     changedDepartmentPrescribedServices.mapNotNull { mapUpdatedServices[it.registerServiceId] }
-                mapRegisterOrders(changedDepartmentServices, register, examId!!, siteId!!)
+                mapRegisterOrders(changedDepartmentServices, register, examId, siteId!!)
                 registerServices.addAll(changedDepartmentServices.map {
                     RegisterServiceEntity(
                         register,
@@ -342,7 +343,7 @@ class RegisterServiceService(
         }
 
         if (newServices.isNotEmpty()) {
-            mapRegisterOrders(newServices, register, examId!!, siteId!!)
+            mapRegisterOrders(newServices, register, examId, siteId!!)
             registerServices.addAll(newServices.map {
                 RegisterServiceEntity(
                     register,
@@ -357,13 +358,13 @@ class RegisterServiceService(
         registerServiceRepository.saveAll(registerServices)
         eventPublisher.publishEvent(RegisterServicePaymentCompletedEvent(registerServices.mapNotNull { it.id }))
 
-        return getPrescribedServices(register.id!!, examId!!)
+        return getPrescribedServices(register.id!!, examId)
     }
 
     fun mapRegisterOrders(
         prescribedService: List<PrescribedService>,
         register: RegisterEntity,
-        examId: UUID,
+        examId: UUID?,
         siteId: UUID
     ) {
         val serviceIds = prescribedService.mapNotNull { it.serviceId }
@@ -420,8 +421,8 @@ class RegisterServiceService(
                     isOutService = isOutService,
                     serviceGroupId = serviceGroupId,
                     deptService = deptService,
-                    deptOrder = firstService.deptOrder,
-                    userOrder = firstService.userOrder,
+                    deptOrder = firstService.deptOrder ?: requestUtils.getDepartmentId(),
+                    userOrder = firstService.userOrder ?: requestUtils.getEmployeeId(),
                     status = RegisterOrderStatus.CREATED,
                     paymentStatus = RegisterOrderPaymentStatus.UN_PAID,
                     scope = Scope.OUTPATIENT.name
@@ -431,26 +432,39 @@ class RegisterServiceService(
         return registerOrderRepository.saveAll(registerOrders)
     }
 
-    fun getPrescribedServices(registerId: UUID, examId: UUID): PrescribedServiceResponse {
+    fun getPrescribedServices(registerId: UUID, examId: UUID?): PrescribedServiceResponse {
         val registerTotalPrice = registerServiceRepository.calculateRegisterPrice(registerId)
         val defaultPriceType = registerRepository.findDefaultRegisterType(registerId)
-        val prescribedServices = registerServiceRepository.findByRegisterIdAndExamId(
-            requestUtils.getSiteId()!!,
-            registerId,
-            examId,
-            listOf(RegisterServiceStatus.EXECUTING, RegisterServiceStatus.EXECUTED).stream()
-                .map(Enum<RegisterServiceStatus>::name).collect(
-                    Collectors.joining(",")
-                ),
-            RegisterServiceStatus.PENDING_EXECUTION.name,
-            FeeStatus.PAID.name
-        )
+        val prescribedServices: List<PrescribedServicesProjection>
+        if (examId != null) {
+            prescribedServices = registerServiceRepository.findByRegisterIdAndExamId(
+                requestUtils.getSiteId()!!,
+                registerId,
+                examId,
+                listOf(RegisterServiceStatus.EXECUTING, RegisterServiceStatus.EXECUTED).stream()
+                    .map(Enum<RegisterServiceStatus>::name).collect(
+                        Collectors.joining(",")
+                    ),
+                RegisterServiceStatus.PENDING_EXECUTION.name,
+                FeeStatus.PAID.name,
+                requestUtils.getEmployeeId()!!
+            )
+        } else{
+            prescribedServices = registerServiceRepository.findAllPrescribedServiceByRegisterId(
+                requestUtils.getSiteId()!!,
+                registerId,
+                listOf(RegisterServiceStatus.EXECUTING, RegisterServiceStatus.EXECUTED).stream()
+                    .map(Enum<RegisterServiceStatus>::name).collect(
+                        Collectors.joining(",")
+                    ),
+                RegisterServiceStatus.PENDING_EXECUTION.name,
+                FeeStatus.PAID.name,
+                requestUtils.getEmployeeId()!!
+            )
+        }
 
         return PrescribedServiceResponse(registerTotalPrice, defaultPriceType, prescribedServices)
     }
-
-    fun getPrescribedServices(registerId: UUID) =
-        registerServiceRepository.findAllPrescribedServiceByRegisterId(registerId)
 
     fun findById(id: UUID): RegisterServiceEntity {
         return registerServiceRepository.findById(id)
