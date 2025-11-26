@@ -28,10 +28,14 @@ import java.time.LocalDate
 import java.util.*
 
 interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID> {
+    fun findByIdIn(ids: List<UUID>): List<RegisterServiceEntity>
+
     @Query(
         """
             SELECT rs.id                                              AS registerServiceId,
+                   rs.status                                          AS registerServiceStatus,
                    rs.register_order_id                               AS registerOrderId,
+                   rs.register_order_number                           AS registerOrderNumber,
                    s.id                                               AS serviceId,
                    s.code                                             AS serviceCode,
                    s.name                                             AS serviceName,
@@ -43,14 +47,15 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
                    rs.dept_service                                    AS departmentId,
                    d.name                                             AS departmentName,
                    array_remove(array_agg(DISTINCT sd.dept_id), NULL) AS departmentIds,
-                   jsonb_agg(DISTINCT jsonb_build_object('priceTypeId', spd.type_price_id, 'price', spd.price)) 
+                   jsonb_agg(DISTINCT jsonb_build_object('priceTypeId', spd.type_price_id, 'price', spd.price, 'priceId', spd.csp_id)) 
                         FILTER (WHERE spd.type_price_id IS NOT NULL)  AS prices,
                    EXISTS (SELECT 1
                            FROM hms.register_service hrs
                            WHERE hrs.register_id = :registerId
                              AND hrs.exam_id = :examId
                              AND hrs.service_id = rs.service_id
-                             AND hrs.status = ANY(string_to_array(:executeStatuses, ',')::hms.register_service_status[])
+                             AND (hrs.status = ANY(string_to_array(:executeStatuses, ',')::hms.register_service_status[]) 
+                                OR (hrs.status = CAST(:servicePendingStatus AS hms.register_service_status) AND hrs.fee_status = CAST(:feeStatus AS hms.fee_status)))
                              AND hrs.is_deleted = false)              AS execute
             FROM hms.register_service rs
                      LEFT JOIN system.sys_service s ON rs.service_id = s.id AND s.is_active = true AND s.is_deleted = false
@@ -69,6 +74,8 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
         registerId: UUID,
         examId: UUID,
         executeStatuses: String,
+        servicePendingStatus: String,
+        feeStatus: String
     ): List<PrescribedServicesProjection>
 
     @Query(

@@ -1,21 +1,25 @@
 package vn.vietlife.outpatientservice.business.register.dto.request
 
+import java.math.BigDecimal
 import java.util.*
 
 class PrescribedService(
-    var siteId: UUID? = null,
+    var registerServiceId: UUID? = null,
     var regNum: String? = null,
     var patientId: UUID? = null,
     var registerId: UUID? = null,
     var examId: UUID? = null,
     var registerOrderId: UUID? = null,
+    var registerOrderNumber: String? = null,
     var serviceTypeId: UUID? = null,
     var serviceGroupId: UUID? = null,
     var serviceId: UUID? = null,
     var typePriceId: UUID? = null,
-    var price: Double? = null,
+    var price: BigDecimal? = null,
+    var priceId: UUID? = null,
     var quantity: Int? = null,
-    var cost: Double? = null,
+    var additionalFee: BigDecimal? = null,
+    var cost: BigDecimal? = null,
     var isCombo: Boolean? = null,
     var comboId: UUID? = null,
     var deptOrder: UUID? = null,
@@ -24,4 +28,5 @@ class PrescribedService(
     var deptService: UUID? = null,
     var userService: UUID? = null,
     var feeId: UUID? = null,
+    var isDeleted: Boolean? = null,
 )

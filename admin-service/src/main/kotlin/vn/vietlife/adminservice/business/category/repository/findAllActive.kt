@@ -7,6 +7,7 @@ import org.springframework.data.domain.Sort
 import org.springframework.data.jpa.domain.Specification
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor
 import vn.vietlife.adminservice.business.category.entity.ICategory
+import java.util.*
 import kotlin.reflect.KClass
 import kotlin.reflect.full.memberProperties
 
@@ -27,6 +28,34 @@ fun <T : ICategory, R> JpaSpecificationExecutor<T>.findAllActive(
 
     return this.findAll(spec, sort).map(objectMapper)
 }
+
+fun <T : ICategory, R> JpaSpecificationExecutor<T>.findAllActiveIdIn(
+    clazz: KClass<out ICategory>,
+    ids: Collection<UUID>,
+    objectMapper: (T) -> R
+): List<R> {
+    if (ids.isEmpty()) return emptyList()
+
+    val spec = Specification<T> { root, _, cb ->
+        val predicates = buildCategoryPredicates(clazz, root, cb).toMutableList()
+
+        val inIds = cb.`in`(root.get<UUID>("id"))
+        ids.forEach { id -> inIds.value(id) }
+        predicates += inIds
+
+        cb.and(*predicates.toTypedArray())
+    }
+
+    val fieldNames = clazz.memberProperties.map { it.name }
+    val sort = if ("orderNum" in fieldNames) {
+        Sort.by(Sort.Order.asc("orderNum"), Sort.Order.asc("name"))
+    } else {
+        Sort.by(Sort.Order.asc("name"))
+    }
+
+    return this.findAll(spec, sort).map(objectMapper)
+}
+
 
 fun <T : ICategory, R> JpaSpecificationExecutor<T>.findByCode(
     clazz: KClass<out ICategory>,

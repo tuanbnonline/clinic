@@ -3,7 +3,12 @@ package vn.vietlife.utils.feign
 import org.springframework.cloud.openfeign.FeignClient
 import org.springframework.cloud.openfeign.SpringQueryMap
 import org.springframework.data.domain.Pageable
-import org.springframework.web.bind.annotation.*
+import org.springframework.web.bind.annotation.DeleteMapping
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestParam
 import vn.vietlife.core.constant.admin.InvoiceType
 import vn.vietlife.utils.feign.dto.request.CategorySearchModel
 import vn.vietlife.utils.feign.dto.request.CommonSearchModel
@@ -153,4 +158,15 @@ interface AdminClient {
         @RequestParam categoryCode: String,
         @RequestParam groupCategoryCode: String,
     ): FeignResponse<InvoiceSeriesFeignResponse>
+
+    @GetMapping("/api/v1/common/category/{categoryName}/active")
+    fun getActiveCategory(
+        @RequestParam categoryName: String,
+    ): FeignResponse<Map<String, Any>>
+
+    @PostMapping("/api/v1/common/category/{categoryName}/active-ids")
+    fun getActiveCategoryByIds(
+        @RequestParam categoryName: String,
+        @RequestBody categoryIds: List<UUID>,
+    ): FeignResponse<List<CategoryFeignResponseDTO>>
 }

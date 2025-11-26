@@ -10,8 +10,10 @@ data class PrescribedServiceResponse(
 )
 
 interface PrescribedServicesProjection {
-    var registerOrderId: UUID
+    var registerOrderId: UUID?
+    var registerOrderNumber: String?
     var registerServiceId: UUID?
+    var registerServiceStatus: String?
     var serviceId: UUID?
     var serviceCode: String?
     var serviceName: String?
@@ -30,4 +32,5 @@ interface PrescribedServicesProjection {
 interface PrescribedServicesPriceProjection {
     var price: BigDecimal?
     val priceTypeId: UUID?
+    val priceId: UUID?
 }

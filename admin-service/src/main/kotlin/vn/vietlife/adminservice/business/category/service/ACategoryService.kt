@@ -14,6 +14,7 @@ import vn.vietlife.adminservice.business.category.exception.CategoryNotFoundExce
 import vn.vietlife.adminservice.business.category.exception.CategoryValidateException
 import vn.vietlife.adminservice.business.category.repository.ICategoryRepository
 import vn.vietlife.adminservice.business.category.repository.findAllActive
+import vn.vietlife.adminservice.business.category.repository.findAllActiveIdIn
 import vn.vietlife.adminservice.business.category.repository.findByCode
 import java.util.*
 
@@ -44,6 +45,21 @@ abstract class ACategoryService<T : ICategory>(
     fun findAllActive(): List<BaseCategory> {
         val list = repository.findAllActive(
             categoryType.categoryClass,
+        ) { entity ->
+            if (Employee::class.java.isAssignableFrom(categoryType.categoryClass.java)) {
+                BaseCategory(entity as Employee)
+            } else {
+                objectMapper.convertValue(entity, BaseCategory::class.java)
+            }
+        }
+
+        return list
+    }
+
+    fun findAllActiveIdIn(ids: List<UUID>): List<BaseCategory> {
+        val list = repository.findAllActiveIdIn(
+            categoryType.categoryClass,
+            ids
         ) { entity ->
             if (Employee::class.java.isAssignableFrom(categoryType.categoryClass.java)) {
                 BaseCategory(entity as Employee)
