@@ -944,4 +944,47 @@ class PaymentService(
         return JasperExportManager.exportReportToPdf(jasperPrint)
     }
 
+    fun exportReportPromotionProgram(promotionProgramId: UUID): ByteArray {
+        val promotionProgramName = paymentRepository.getPromotionProgramName(promotionProgramId)
+        val lstDataExport = paymentRepository.getDataExportReportPromotionProgram(promotionProgramId)
+        val reportStream = this::class.java.getResourceAsStream("/jasper-templates/payment/BC_CHUONG_TRINH_KHUYEN_MAI.jrxml")
+            ?: throw RuntimeException("Không tìm thấy file BC_CHUONG_TRINH_KHUYEN_MAI.jrxml")
+        val jasperReport = JasperCompileManager.compileReport(reportStream)
+
+        val params = hashMapOf<String, Any>(
+            "promotionProgramName" to promotionProgramName,
+        )
+
+        val dataSource = JRBeanCollectionDataSource(lstDataExport)
+
+        val jasperPrint = JasperFillManager.fillReport(
+            jasperReport,
+            params,
+            dataSource
+        )
+
+        val outputStream = ByteArrayOutputStream()
+
+        // Thay đổi từ JRPdfExporter sang JRXlsxExporter
+        val excelExporter = JRXlsxExporter()
+        excelExporter.setExporterInput(SimpleExporterInput(jasperPrint))
+        excelExporter.setExporterOutput(SimpleOutputStreamExporterOutput(outputStream))
+
+        // Cấu hình Excel
+        val configuration = SimpleXlsxReportConfiguration()
+        configuration.isOnePagePerSheet = false // Tất cả dữ liệu trong 1 sheet
+        configuration.isDetectCellType = true // Tự động detect kiểu dữ liệu (số, text)
+        configuration.isCollapseRowSpan = false
+        configuration.isIgnoreGraphics = false
+        configuration.isIgnorePageMargins = true
+        configuration.isWhitePageBackground = false
+        configuration.isRemoveEmptySpaceBetweenRows = true
+        configuration.isRemoveEmptySpaceBetweenColumns = true
+
+        excelExporter.setConfiguration(configuration)
+        excelExporter.exportReport()
+
+        return outputStream.toByteArray()
+    }
+
 }

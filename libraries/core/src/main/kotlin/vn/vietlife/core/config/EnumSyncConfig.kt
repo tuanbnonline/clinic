@@ -67,6 +67,7 @@ class EnumSyncConfig(
         "hms.invoice_header_status" to InvoiceHeaderStatus::class.java,
         "hms.treatment_plan" to TreatmentPlan::class.java,
         "hms.register_order_payment_status" to RegisterOrderPaymentStatus::class.java,
+        "hms.discount_reason_code" to DiscountReasonCode::class.java,
     )
 
 

@@ -65,6 +65,7 @@ class FeeDiscountService(
                 discountRefNo = dto?.discountRefNo
                 discountNo = code
                 feeDiscountTime = LocalDateTime.now()
+                discountReasonCode = dto?.discountReasonCode
             }
 
             feeDiscountRepository.save(hmsFeeDiscount)
@@ -127,6 +128,7 @@ class FeeDiscountService(
                     description = request.discountDTO?.description
                     patientId = request.discountDTO?.patientId
                     registerId = request.discountDTO?.registerId
+                    discountReasonCode = request.discountDTO?.discountReasonCode
                 }
 
                 feeDiscountRepository.save(feeDiscount)

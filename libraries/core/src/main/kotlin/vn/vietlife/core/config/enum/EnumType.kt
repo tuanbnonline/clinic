@@ -205,6 +205,7 @@ class FeeStatusEnumType : PostgreSQLEnumType<FeeStatus>(FeeStatus::class)
 class FeeTypeExpenseEnumType : PostgreSQLEnumType<FeeTypeExpense>(FeeTypeExpense::class)
 
 class InvoiceHeaderStatusEnumType : PostgreSQLEnumType<InvoiceHeaderStatus>(InvoiceHeaderStatus::class)
+class DiscountReasonCodeEnum : PostgreSQLEnumType<DiscountReasonCode>(DiscountReasonCode::class)
 
 //Lis
 class LisTypeDataEnumType : PostgreSQLEnumType<LisTypeData>(LisTypeData::class)
