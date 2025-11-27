@@ -1,14 +1,18 @@
 package vn.vietlife.reportservice.paraclinical.service
 
+import net.sf.jasperreports.engine.JasperCompileManager
+import net.sf.jasperreports.engine.JasperExportManager
+import net.sf.jasperreports.engine.JasperFillManager
+import net.sf.jasperreports.engine.data.JRBeanCollectionDataSource
 import org.modelmapper.ModelMapper
+import org.springframework.http.ResponseEntity
 import org.springframework.stereotype.Service
-import vn.vietlife.reportservice.paraclinical.dto.serviceresult.RoutineServiceTestResult
-import vn.vietlife.reportservice.paraclinical.dto.serviceresult.RoutineTestResult
+import vn.vietlife.reportservice.form.payload.toPdfResponse
 import vn.vietlife.reportservice.paraclinical.repository.LabJdbcClient
 import vn.vietlife.utils.exception.NotFoundException
+import vn.vietlife.utils.mapper.toMapParams
+import java.time.format.DateTimeFormatter
 import java.util.UUID
-import kotlin.collections.component1
-import kotlin.collections.component2
 
 @Service
 class LabTestResultReportService(
@@ -16,40 +20,32 @@ class LabTestResultReportService(
     val modelMapper: ModelMapper
 ) {
 
-    fun findRoutineTestResultByResultHeaderId(resultHeaderId: UUID): RoutineTestResult {
-        val printResultHeader = labJdbcClient.findPrintResultHeaderByResultHeaderId(resultHeaderId).orElseThrow {
+    fun exportPdfRoutineTestResultByResultHeaderId(resultHeaderId: UUID): ResponseEntity<ByteArray> {
+        val resultHeaderPrint = labJdbcClient.findPrintResultHeaderByResultHeaderId(resultHeaderId).orElseThrow {
             NotFoundException("resultHeaderFound", "No results header found with id $resultHeaderId")
         }
-        val dto = modelMapper.map(printResultHeader, RoutineTestResult::class.java)
+        val resultHeaderParams = resultHeaderPrint.toMapParams(truncateToMinute = true).toMutableMap()
+        resultHeaderParams["LOGO"] = javaClass.getResourceAsStream("/assets/logo-vietlife-clinic.png")
+
+        val format = DateTimeFormatter.ofPattern("HH'h'mm 'ngày' dd 'tháng' MM 'năm' yyyy")
+        resultHeaderParams["SIGNED_AT_SUMMARY"] = resultHeaderPrint.signedAt?.format(format)
+        resultHeaderParams["REPORTED_AT_SUMMARY"] = resultHeaderPrint.reportedAt?.format(format)
+
         val serviceParameterTestResults =
             labJdbcClient.findAllRoutineServiceTestResultAllByResultHeaderId(resultHeaderId)
-
-        val serviceParameterTestResultMap = serviceParameterTestResults.groupBy { it.serviceId }
-
-        dto.serviceParameters = serviceParameterTestResultMap.map { (serviceId, items) ->
-            val head = items.first()
-            if (head.testParameter == false) {
-                head
-            } else {
-                val testResult = RoutineServiceTestResult(
-                    serviceId = head.serviceId,
-                    serviceCode = head.serviceCode,
-                    serviceName = head.serviceName,
-                    labAnalyzerId = head.labAnalyzerId,
-                    testParameter = head.testParameter,
-                    serviceParameters = items
-                )
-                testResult.serviceParameters?.forEach {
-                    it.apply {
-                        testParameter = false
-                        serviceCode = null
-                        serviceName = null
-                    }
+                .map {
+                    it.toMapParams(false)
                 }
-                testResult.serviceParameters=testResult.serviceParameters?.sortedWith(compareBy(nullsLast()) { it.orderNum })
-                testResult
-            }
-        }
-        return dto
+        val jasperTemplate =
+            this::class.java.getResourceAsStream("/jasper-templates/service-result/lab/phieu_kq_xn_routine.jrxml")
+        val jasperReport = JasperCompileManager.compileReport(jasperTemplate)
+
+
+        val dataSource = JRBeanCollectionDataSource(serviceParameterTestResults)
+
+        val jasperPrint = JasperFillManager.fillReport(jasperReport, resultHeaderParams, dataSource)
+        var fileName = resultHeaderPrint.patientFullNameUnaccent?.replace(" ", "-")
+        fileName = "${fileName}-${resultHeaderPrint.patientDateOfBirth?.year}-${resultHeaderPrint.sid}.pdf"
+        return JasperExportManager.exportReportToPdf(jasperPrint).toPdfResponse(fileName)
     }
 }

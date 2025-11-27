@@ -21,12 +21,13 @@ class LabJdbcClient(val jdbcClient: JdbcClient) {
                     hsrh.code AS resultHeaderCode,
                     hsrh.register_order_id AS registerOrderId,
             
-                    hp.code AS pid,
-                    hp.full_name AS patientName,
-                    hp.date_of_birth AS dateOfBirth,
-                    sc_gender.name AS gender,
-                    hr.full_address AS address,
-                    heo.preliminary_diagnosis AS preliminaryDiagnosis,
+                    hp.code AS customerCode,
+                    hp.full_name AS patientFullName,
+                    UPPER(UNACCENT(hp.full_name)) AS patientFullNameUnaccent,
+                    hp.date_of_birth AS patientDateOfBirth,
+                    sc_gender.name AS patientGender,
+                    hr.full_address AS patientAddress,
+                    heo.preliminary_diagnosis AS diagnosis,
                     hr.code AS registerCode,
                     
                     se_user_order.full_name AS userOrderName,
@@ -35,6 +36,7 @@ class LabJdbcClient(val jdbcClient: JdbcClient) {
                     
                     se_collected_by.full_name AS collectedByName,
                     hs.collected_at AS collectedAt,
+                    hs.sid,
                     
                     se_signed_by.full_name AS signedByName,
                     hsrh.signed_at AS signedAt,
@@ -82,7 +84,7 @@ class LabJdbcClient(val jdbcClient: JdbcClient) {
          hcstr.reference_range AS referenceRange,
          hcstr.abnormal_flag AS abnormalFlag,
 		 hcstr.status AS status,
-         hcp.lab_analyzer_id AS labAnalyzerId
+         hcstr.lab_analyzer_code AS labAnalyzerCode
         FROM hms.routine_service_test_result hcstr
 		
         LEFT JOIN system.sys_service ss ON ss.id=hcstr.service_id AND ss.is_deleted = FALSE AND ss.is_active = TRUE 
