@@ -87,7 +87,7 @@ class RegisterService(
                 registerEntity,
                 registerOrder,
                 exam,
-                if (dto.registerInfo?.isInsurance == true) (dto.registerInfo?.noFees ?: false) else false
+                if (dto.registerInfo?.isInsurance == true) true else (dto.registerInfo?.noFees ?: false)
             )
         }
         //Save register
@@ -177,7 +177,7 @@ class RegisterService(
                     registerEntity,
                     registerOrder,
                     exam,
-                    if (dto.registerInfo?.isInsurance == true) (dto.registerInfo?.noFees ?: false) else false
+                    if (dto.registerInfo?.isInsurance == true) true else (dto.registerInfo?.noFees ?: false)
                 )
             }
         }
@@ -227,7 +227,7 @@ class RegisterService(
             isInsurance = dto.registerInfo?.isInsurance
             insId = dto.registerInfo?.insId
             reason = getRegisterReasonId(dto)
-            noFees = dto.registerInfo?.noFees
+            noFees = dto.registerInfo?.noFees ?: false
 
             prioritize = dto.registerInfo?.prioritize
             registerNote = dto.registerInfo?.registerNote

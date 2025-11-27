@@ -89,7 +89,7 @@ class RegisterEntity(
         isInsurance = request.registerInfo?.isInsurance,
         insId = request.registerInfo?.insId,
         reason = request.registerInfo?.reason,
-        noFees = request.registerInfo?.noFees,
+        noFees = request.registerInfo?.noFees ?: false,
 
         prioritize = request.registerInfo?.prioritize,
         registerNote = request.registerInfo?.registerNote,

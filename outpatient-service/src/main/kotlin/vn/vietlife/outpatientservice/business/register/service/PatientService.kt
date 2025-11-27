@@ -90,6 +90,19 @@ class PatientService(
             this.code = oldPatient.code
             assignDivisionByDivisionId(this)
         }
+        if (adminInfo?.avatarAttachment == null) {
+            try {
+                fileService.deleteByObjectIdAndObjectType(patientEntity.id!!, ObjectType.PATIENT)
+                if (adminInfo?.avatar != null) {
+                    fileService.uploadLocalSingleFile(
+                        objectId = patientEntity.id!!,
+                        objectType = ObjectType.PATIENT,
+                        file = adminInfo.avatar!!,
+                    )
+                }
+            } catch (_: Exception) {
+            }
+        }
         return patientRepository.save(patientEntity)
     }
 

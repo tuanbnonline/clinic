@@ -20,7 +20,7 @@ interface AdminClient {
     fun <T> searchCommon(
         @PathVariable categoryName: String,
         @SpringQueryMap searchModel: CommonSearchModel,
-        pageable: Pageable = Pageable.ofSize(10),
+        @SpringQueryMap pageable: Pageable = Pageable.ofSize(10),
     ): FeignResponsePage<T>
 
     @GetMapping("/api/v1/common/category/{categoryName}/{id}")

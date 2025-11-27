@@ -31,25 +31,6 @@ class ClsMaterialsUsedService(
                 throw FeignException("cannot create stock document", "Không tạo được chứng từ dược")
             } ?: throw FeignException("cannot create stock document", "Không tạo được chứng từ dược")
         }
-        //Tao stockDocument
-//        val stockDocument = pharmaClient.createStockDocument(request.toStockDocumentFeignRequest()).run {
-//            if (this.status == HttpStatus.OK.value()) {
-//                this.data
-//            } else {
-//                throw FeignException("cannot create stock document", "Không tạo được chứng từ dược")
-//            } ?: throw FeignException("cannot create stock document", "Không tạo được chứng từ dược")
-//        }
-//        val stockDocumentDetails = pharmaClient.createStockDocumentDetails(items.map {
-//            it.toStockDocumentDetailFeignRequest().apply {
-//                this.psdId = stockDocument.id
-//            }
-//        }).run {
-//            if (this.status == HttpStatus.OK.value()) {
-//                this.data
-//            } else {
-//                throw FeignException("cannot create stock document details", "Không tạo được chi tiết chứng từ dược")
-//            }
-//        }
         //Save general
         val materialsUsed = clsMaterialsUsedRepository.save(
             request.toClsMaterialsUsed().apply {
