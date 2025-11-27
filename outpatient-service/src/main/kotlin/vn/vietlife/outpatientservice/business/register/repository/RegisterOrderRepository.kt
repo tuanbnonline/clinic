@@ -11,6 +11,8 @@ import vn.vietlife.outpatientservice.business.register.entity.RegisterOrderEntit
 import java.util.*
 
 interface RegisterOrderRepository : JpaRepository<RegisterOrderEntity, UUID> {
+    fun findByIdIn(ids: List<UUID>): List<RegisterOrderEntity>
+
     @Query(
         """
         SELECT ro.id                    AS registerOrderId,

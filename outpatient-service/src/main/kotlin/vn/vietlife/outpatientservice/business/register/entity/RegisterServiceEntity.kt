@@ -1,6 +1,12 @@
 package vn.vietlife.outpatientservice.business.register.entity
 
-import jakarta.persistence.*
+import jakarta.persistence.Column
+import jakarta.persistence.Entity
+import jakarta.persistence.EntityListeners
+import jakarta.persistence.GeneratedValue
+import jakarta.persistence.GenerationType
+import jakarta.persistence.Id
+import jakarta.persistence.Table
 import org.hibernate.annotations.Type
 import vn.vietlife.core.config.enum.FeeStatusEnumType
 import vn.vietlife.core.config.enum.RegisterOrderTypeEnumType
@@ -8,6 +14,7 @@ import vn.vietlife.core.config.enum.RegisterServiceStatusEnumType
 import vn.vietlife.core.constant.outpatient.RegisterOrderType
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.core.constant.payment.FeeStatus
+import vn.vietlife.outpatientservice.business.register.dto.request.PrescribedService
 import vn.vietlife.utils.audit.BaseEntity
 import vn.vietlife.utils.audit.HasSiteIdEntity
 import vn.vietlife.utils.audit.HasSiteIdEntityListener
@@ -72,5 +79,44 @@ class RegisterServiceEntity(
     var confirmAt: LocalDateTime? = null,
     var userConfirm: UUID? = null,
 ) : BaseEntity(), HasSiteIdEntity {
-
+    constructor(
+        register: RegisterEntity,
+        prescribedService: PrescribedService,
+        examId: UUID?,
+        siteId: UUID?,
+        serviceTypeId: UUID?,
+    ) : this(
+        id = prescribedService.registerServiceId,
+        siteId = siteId,
+        regNum = register.code,
+        patientId = register.patientId,
+        registerId = register.id,
+        examId = examId,
+        registerOrderNumber = prescribedService.registerOrderNumber,
+        registerOrderId = prescribedService.registerOrderId,
+        orderType = RegisterOrderType.BY_REGISTER,
+        serviceTypeId = serviceTypeId,
+        serviceGroupId = prescribedService.serviceGroupId,
+        serviceId = prescribedService.serviceId,
+        typePriceId = prescribedService.typePriceId,
+        priceId = prescribedService.priceId,
+        price = prescribedService.price,
+        quantity = prescribedService.quantity,
+        additionalFee = prescribedService.additionalFee,
+        cost = (prescribedService.price ?: BigDecimal.ZERO).multiply(
+            BigDecimal(prescribedService.quantity ?: 0)) + (prescribedService.additionalFee ?: BigDecimal.ZERO),
+        isPayBefore = true,
+        isCombo = prescribedService.isCombo,
+        comboId = prescribedService.comboId,
+        comboPrice = prescribedService.price,
+        isCancel = false,
+        deptOrder = prescribedService.deptOrder,
+        userOrder = prescribedService.userOrder,
+        areaId = prescribedService.areaId,
+        deptService = prescribedService.deptService,
+        userService = prescribedService.userService,
+        status = RegisterServiceStatus.CREATED,
+        isActive = true,
+        isDeleted= false,
+    )
 }

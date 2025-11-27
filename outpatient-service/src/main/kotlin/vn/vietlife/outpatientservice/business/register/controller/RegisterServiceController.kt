@@ -53,19 +53,19 @@ class RegisterServiceController(
     fun getWaitingPatientService(@RequestParam serviceId: UUID) =
         BaseResponse(registerServiceService.getWaitingPatientService(serviceId))
 
-    @GetMapping("/")
+    @GetMapping("/waiting-patient-services")
     fun getWaitingPatientServices(@RequestParam serviceIds: List<UUID>) =
         BaseResponse(registerServiceService.getWaitingPatientServices(serviceIds))
 
     @GetMapping("/{registerId}/prescribed")
     fun getStandalonePrescribedServices(@PathVariable registerId: UUID) =
-        BaseResponse(registerServiceService.getPrescribedServices(registerId))
+        BaseResponse(registerServiceService.getPrescribedServices(registerId, null))
 
     @PostMapping("/{registerId}/prescribed")
     fun saveStandalonePrescribedServices(
         @PathVariable registerId: UUID,
         @RequestBody prescribedServices: List<PrescribedService>,
-    ) = BaseResponse(registerServiceService.savePrescribedServices(registerId, prescribedServices))
+    ) = BaseResponse(registerServiceService.savePrescribedServices(registerId, null, prescribedServices))
 
     @GetMapping("/coordination")
     fun getLstRSCoordination(request: RegisterServiceCoordinationRequest, pageable: Pageable) =

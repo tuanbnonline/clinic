@@ -16,5 +16,8 @@ data class CategoryFeignResponseDTO(
     var groupId: UUID? = null,
     var groupCode: String? = null,
     var isDefault: Boolean = false,
-    var parentId: UUID? = null
+    var parentId: UUID? = null,
+
+    var isOutService: Boolean?= null,
+    var serviceGroupId: UUID? = null,
 ) : Serializable

@@ -40,6 +40,10 @@ class CategoriesController(
     fun getAllActive(@PathVariable categoryName: CategoryType) =
         BaseResponse(factory.getService(categoryName).findAllActive())
 
+    @PostMapping("/active-ids")
+    fun getAllActiveIdIn(@PathVariable categoryName: CategoryType, @RequestBody categoryIds: List<UUID>) =
+        BaseResponse(factory.getService(categoryName).findAllActiveIdIn(categoryIds))
+
 
     @GetMapping("/{id}")
     fun getById(@PathVariable categoryName: CategoryType, @PathVariable id: UUID) =

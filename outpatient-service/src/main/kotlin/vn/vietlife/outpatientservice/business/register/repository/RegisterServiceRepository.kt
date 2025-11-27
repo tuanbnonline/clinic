@@ -28,10 +28,14 @@ import java.time.LocalDate
 import java.util.*
 
 interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID> {
+    fun findByIdIn(ids: List<UUID>): List<RegisterServiceEntity>
+
     @Query(
         """
             SELECT rs.id                                              AS registerServiceId,
+                   rs.status                                          AS registerServiceStatus,
                    rs.register_order_id                               AS registerOrderId,
+                   rs.register_order_number                           AS registerOrderNumber,
                    s.id                                               AS serviceId,
                    s.code                                             AS serviceCode,
                    s.name                                             AS serviceName,
@@ -43,15 +47,16 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
                    rs.dept_service                                    AS departmentId,
                    d.name                                             AS departmentName,
                    array_remove(array_agg(DISTINCT sd.dept_id), NULL) AS departmentIds,
-                   jsonb_agg(DISTINCT jsonb_build_object('priceTypeId', spd.type_price_id, 'price', spd.price)) 
+                   jsonb_agg(DISTINCT jsonb_build_object('priceTypeId', spd.type_price_id, 'price', spd.price, 'priceId', spd.csp_id)) 
                         FILTER (WHERE spd.type_price_id IS NOT NULL)  AS prices,
                    EXISTS (SELECT 1
                            FROM hms.register_service hrs
                            WHERE hrs.register_id = :registerId
                              AND hrs.exam_id = :examId
                              AND hrs.service_id = rs.service_id
-                             AND hrs.status = ANY(string_to_array(:executeStatuses, ',')::hms.register_service_status[])
-                             AND hrs.is_deleted = false)              AS execute
+                             AND (hrs.status = ANY(string_to_array(:executeStatuses, ',')::hms.register_service_status[]) 
+                                OR (hrs.status = CAST(:servicePendingStatus AS hms.register_service_status) AND hrs.fee_status = CAST(:feeStatus AS hms.fee_status)))
+                             AND hrs.is_deleted = false) OR rs.user_order <> :currentEmployeeId AS execute
             FROM hms.register_service rs
                      LEFT JOIN system.sys_service s ON rs.service_id = s.id AND s.is_active = true AND s.is_deleted = false
                      LEFT JOIN system.sys_department d ON d.id = rs.dept_service AND d.is_active = true AND d.is_deleted = false
@@ -69,33 +74,56 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
         registerId: UUID,
         examId: UUID,
         executeStatuses: String,
+        servicePendingStatus: String,
+        feeStatus: String,
+        currentEmployeeId: UUID
     ): List<PrescribedServicesProjection>
 
     @Query(
         """
-            SELECT rs.id                       AS registerServiceId,
-                   s.id                        AS serviceId,
-                   s.code                      AS serviceCode,
-                   s.name                      AS serviceName,
-                   s.service_group_id          AS serviceGroupId,
-                   rs.type_price_id            AS priceTypeId,
-                   rs.price                    AS price,
-                   rs.quantity                 AS quantity,
-                   rs.dept_service             AS departmentId,
-                   d.name                      AS departmentName,
-                   (SELECT array_agg(sd.dept_id)
-                    FROM system.sys_service_dept sd
-                    WHERE sd.service_id = s.id
-                      AND sd.is_deleted = false
-                      AND sd.is_active = true) AS departmentIds
+            SELECT rs.id                                              AS registerServiceId,
+                   rs.status                                          AS registerServiceStatus,
+                   rs.register_order_id                               AS registerOrderId,
+                   rs.register_order_number                           AS registerOrderNumber,
+                   s.id                                               AS serviceId,
+                   s.code                                             AS serviceCode,
+                   s.name                                             AS serviceName,
+                   s.service_group_id                                 AS serviceGroupId,
+                   rs.type_price_id                                   AS priceTypeId,
+                   rs.price                                           AS price,
+                   rs.quantity                                        AS quantity,
+                   rs.is_combo                                        AS isCombo,
+                   rs.dept_service                                    AS departmentId,
+                   d.name                                             AS departmentName,
+                   array_remove(array_agg(DISTINCT sd.dept_id), NULL) AS departmentIds,
+                   jsonb_agg(DISTINCT jsonb_build_object('priceTypeId', spd.type_price_id, 'price', spd.price, 'priceId', spd.csp_id)) 
+                        FILTER (WHERE spd.type_price_id IS NOT NULL)  AS prices,
+                   EXISTS (SELECT 1
+                           FROM hms.register_service hrs
+                           WHERE hrs.register_id = :registerId
+                             AND hrs.service_id = rs.service_id
+                             AND (hrs.status = ANY(string_to_array(:executeStatuses, ',')::hms.register_service_status[]) 
+                                OR (hrs.status = CAST(:servicePendingStatus AS hms.register_service_status) AND hrs.fee_status = CAST(:feeStatus AS hms.fee_status)))
+                             AND hrs.is_deleted = false) OR rs.user_order <> :currentEmployeeId AS execute
             FROM hms.register_service rs
                      LEFT JOIN system.sys_service s ON rs.service_id = s.id AND s.is_active = true AND s.is_deleted = false
                      LEFT JOIN system.sys_department d ON d.id = rs.dept_service AND d.is_active = true AND d.is_deleted = false
+                     LEFT JOIN system.sys_service_dept sd ON sd.service_id = s.id AND sd.is_active = true AND sd.is_deleted = false
+                     LEFT JOIN system.sys_service_price_detail spd ON s.id = spd.service_id AND spd.site_id = :siteId
             WHERE rs.register_id = :registerId
               AND rs.is_deleted = false
+            GROUP BY rs.id, rs.register_order_id, s.id, s.code, s.name, s.service_group_id,
+                     rs.type_price_id, rs.price, rs.quantity, rs.dept_service, d.name
     """, nativeQuery = true
     )
-    fun findAllPrescribedServiceByRegisterId(registerId: UUID): List<PrescribedServicesProjection>
+    fun findAllPrescribedServiceByRegisterId(
+        siteId: UUID,
+        registerId: UUID,
+        executeStatuses: String,
+        servicePendingStatus: String,
+        feeStatus: String,
+        currentEmployeeId: UUID
+    ): List<PrescribedServicesProjection>
 
 
     fun findAllByRegisterIdAndIsDeletedFalseAndIsActiveTrue(registerId: UUID): List<RegisterServiceEntity>
@@ -528,7 +556,7 @@ where rs.is_active = true
         WHERE rs.registerId = :registerId
     """
     )
-    fun calculateRegisterPrice(registerId: UUID): BigDecimal
+    fun calculateRegisterPrice(registerId: UUID): BigDecimal?
 
 
     fun findByServiceIdAndRegisterId(serviceId: UUID, registerId: UUID): RegisterServiceEntity?
@@ -589,7 +617,6 @@ where rs.is_active = true
         pageable: Pageable,
         registerServiceStatus: RegisterServiceStatus = RegisterServiceStatus.EXECUTED,
     ): Page<UnregisteredConsumableRegisterServices>
-
 
 
     @Query(

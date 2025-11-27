@@ -4,14 +4,16 @@ import java.math.BigDecimal
 import java.util.*
 
 data class PrescribedServiceResponse(
-    var registerTotalPrice: BigDecimal?,
+    var registerTotalPrice: BigDecimal? = BigDecimal.ZERO,
     var defaultPriceType: UUID?,
     var prescribedServices: List<PrescribedServicesProjection>
 )
 
 interface PrescribedServicesProjection {
-    var registerOrderId: UUID
+    var registerOrderId: UUID?
+    var registerOrderNumber: String?
     var registerServiceId: UUID?
+    var registerServiceStatus: String?
     var serviceId: UUID?
     var serviceCode: String?
     var serviceName: String?
@@ -30,4 +32,5 @@ interface PrescribedServicesProjection {
 interface PrescribedServicesPriceProjection {
     var price: BigDecimal?
     val priceTypeId: UUID?
+    val priceId: UUID?
 }
