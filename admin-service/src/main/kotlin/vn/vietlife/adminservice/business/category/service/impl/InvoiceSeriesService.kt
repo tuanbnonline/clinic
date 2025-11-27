@@ -50,7 +50,7 @@ class InvoiceSeriesService(
         invoiceType: InvoiceType,
         categoryCode: String,
         groupCategoryCode: String,
-    ): InvoiceSeries {
+    ): InvoiceSeries? {
         val status = InvoiceSeriesStatus.ACTIVE
 
         return invoiceSeriesRepository.findByInvoiceTypeAndCategoryCodeAndGroupCategoryCodeAndStatusIsActive(

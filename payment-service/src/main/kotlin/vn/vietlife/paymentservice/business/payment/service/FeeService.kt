@@ -273,16 +273,17 @@ class FeeService(
                 request.feeModel
                     ?.takeIf { it.isIssueInvoice == true }
                     ?.let { fee ->
-                        val invoiceHeader = invoiceHeaderService.createInvoiceHeader(fee)
+                        val invoiceHeader = invoiceHeaderService.createInvoiceHeaderWhenPayment(fee)
 
                         request.lstServiceModel
                             ?.takeIf { it.isNotEmpty() }
                             ?.let { services ->
-                                val lstInvoiceDetail = invoiceDetailService.createAll(services, invoiceHeader.id)
+                                val lstInvoiceDetail =
+                                    invoiceDetailService.createAllWhenPayment(services, invoiceHeader.id)
 
-//                                val invoiceRequest = InvoiceRequest(invoiceHeader, lstInvoiceDetail)
-//                                println(invoiceRequest)
-//                                invoiceClient.createInvoice(invoiceRequest)
+                                val invoiceRequest = InvoiceRequest(invoiceHeader, lstInvoiceDetail)
+                                println(invoiceRequest)
+                                invoiceClient.createInvoice(invoiceRequest)
                             }
                     }
 
@@ -853,6 +854,15 @@ class FeeService(
         if (amount == null) return "0.00"
         val formatter = NumberFormat.getCurrencyInstance(Locale("vi", "VN"))
         return formatter.format(amount)
+    }
+
+    fun getAllFeeCompleteByFeeStatus(feeStatus: Number): List<FeeResponse> {
+        val siteId = requestUtils.getSiteId()
+        return feeRepository.getAllFeeCompleteByFeeStatus(feeStatus, siteId)
+    }
+
+    fun getInfoBuyerByFeeId(feeId: UUID): BuyerResponse? {
+        return feeRepository.getInfoBuyerByFeeId(feeId)
     }
 
 }

@@ -6,12 +6,14 @@ import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.entity.EmployeeSpecialty
 import vn.vietlife.adminservice.business.category.repository.EmployeeSpecialtyRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
-import java.util.*
+import vn.vietlife.core.constant.CategoryGroupCode
+import java.util.UUID
 
 @Service
 class EmployeeSpecialtyService(
     repository: EmployeeSpecialtyRepository,
-    objectMapper: ObjectMapper
+    objectMapper: ObjectMapper,
+    private val employeeSpecialtyRepository: EmployeeSpecialtyRepository,
 ) : ACategoryService<EmployeeSpecialty>(repository, objectMapper) {
     override val categoryType: CategoryType
         get() = CategoryType.EMPLOYEE_SPECIALTY
@@ -23,4 +25,8 @@ class EmployeeSpecialtyService(
     override fun validateUpdate(id: UUID, entity: EmployeeSpecialty): Boolean {
         return true
     }
+
+    fun getEmployeeSpecialityByEmployeeId(employeeId: UUID) =
+        employeeSpecialtyRepository.getEmployeeSpecialityByEmployeeId(employeeId, CategoryGroupCode.SPECIALITY.name)
+
 }
