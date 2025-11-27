@@ -43,7 +43,8 @@ class StockClearanceService(
     requestUtils: RequestUtils,
     jpaUtils: JpaUtils,
     stockDocumentDetailService: StockDocumentDetailService,
-    ) : StockDocumentService(
+    private val pharmaTransactionLogService: PharmaTransactionLogService,
+) : StockDocumentService(
     i18n = i18n,
     modelMapper = modelMapper,
     outpatientClient = outpatientClient,
@@ -83,7 +84,7 @@ class StockClearanceService(
                 it
             } ?: emptyList()
         )
-        saveAllStockClearanceItems(stockDocument.id!!, request)
+        saveAllStockClearanceItems(stockDocument, request)
             .run { stockDocument.items = this }
         return stockDocument
     }
@@ -108,7 +109,7 @@ class StockClearanceService(
                 it
             } ?: emptyList()
         ).run { }
-        saveAllStockClearanceItems(id, request).run { stockDocument.items = this }
+        saveAllStockClearanceItems(stockDocument, request).run { stockDocument.items = this }
         return stockDocument
     }
 
@@ -145,12 +146,12 @@ class StockClearanceService(
     }
 
     private fun saveAllStockClearanceItems(
-        psdId: UUID,
+        stockDocument: StockDocument,
         request: StockClearanceRequest,
     ): List<StockDocumentDetail> {
         return request.items.map {
             val detail = modelMapper.map(it, StockDocumentDetail::class.java).apply {
-                this.psdId = psdId
+                this.psdId = stockDocument.id
             }
             if (request.status == StockDocumentStatus.WAITING_EXPORT) {
                 storageStockBookingService.minusStockQuantity(
@@ -160,6 +161,10 @@ class StockClearanceService(
                         batchNumber = it.batchNumber!!,
                         quantity = it.quantity,
                     )
+                )
+                pharmaTransactionLogService.saveTransactionLogDrugDisposalByDetail(
+                    stockDocument = stockDocument,
+                    detail = detail,
                 )
             }
             detail

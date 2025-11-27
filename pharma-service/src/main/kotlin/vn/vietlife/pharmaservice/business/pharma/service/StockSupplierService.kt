@@ -8,7 +8,6 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.StockDocPurpose
-import vn.vietlife.core.constant.pharma.PharmaTransactionLogType
 import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import vn.vietlife.core.constant.pharma.StockDocumentType
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stocksupplier.SearchStockSupplierRequest
@@ -224,7 +223,6 @@ class StockSupplierService(
 
     private fun addTransactionLog(stockDocument: StockDocument, detail: StockDocumentDetail): PharmaTransactionLog {
         return pharmaTransactionLogService.saveTransactionLogSupplierByDetail(
-            type = PharmaTransactionLogType.RECEIPT,
             stockDocument,
             detail
         )

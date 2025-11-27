@@ -14,4 +14,5 @@ data class SearchStockIODetail(
     var fromDate: LocalDate? = null,
     var toDate: LocalDate? = null,
     var batchNumber: String? = null,
+    var keyword: String? = null,
 )

@@ -30,7 +30,9 @@ enum class StockDocPurpose(
 
     //Xuất tiêu hao
     XTH("X10", "XTH"),
-    X01("X01"),
+
+    //Xuất bán bệnh nhân ngoại trú
+    XBBNNT("X01"),
     X03("X03"),
 
     //Xuất sử dụng

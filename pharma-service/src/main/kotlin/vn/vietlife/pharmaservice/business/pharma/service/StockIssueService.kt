@@ -139,7 +139,7 @@ class StockIssueService(
     }
 
     fun getPurposeOptions(): List<StockDocPurposeProjection> {
-        return super.getPurposeOptionsByCodes(
+        return getPurposeOptionsByCodes(
             listOf(
                 StockDocPurpose.PLHC,
                 StockDocPurpose.PLTT,

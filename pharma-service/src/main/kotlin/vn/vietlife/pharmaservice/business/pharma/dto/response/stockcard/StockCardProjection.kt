@@ -17,4 +17,6 @@ interface StockCardProjection {
     fun getQuantityBefore(): Double?
     fun getQuantityTransaction(): Double?
     fun getQuantityAfter(): Double?
+    fun getDeliveryPerson(): String?
+    fun getGoodsReceiver(): String?
 }

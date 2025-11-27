@@ -129,7 +129,7 @@ class StorageStockQuantityService(
         }
     }
 
-    fun getTotalQuantityByPharmaIdAndStorageIdAndBatchNumber(
+    fun getTotalQuantityByPharmaIdAndStorageIdAndBatchNumberAndDocRef(
         pharmaId: UUID,
         storageId: UUID,
         batchNumber: String,

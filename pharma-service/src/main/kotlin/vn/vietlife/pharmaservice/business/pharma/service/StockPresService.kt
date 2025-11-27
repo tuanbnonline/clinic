@@ -81,8 +81,8 @@ class StockPresService(
     requestUtils = requestUtils,
     stockDocumentDetailService = stockDocumentDetailService,
 ) {
-    private final val stockDocPurposeCode = StockDocPurpose.XBLNT
-
+    private final val stockDocPurposeCodeBL = StockDocPurpose.XBLNT
+    private final val stockDocPurposeCodeBNNT = StockDocPurpose.XBBNNT
 
     fun search(search: SearchStockDocumentPresDTO, pageable: Pageable): Page<StockDocumentPres> {
         return stockDocumentPresRepository.search(search, pageable)
@@ -118,7 +118,12 @@ class StockPresService(
         pageable: Pageable,
     ): Page<StockDocumentPresProjection> {
         return stockDocumentRepository.searchPending(search.apply {
-            purposeId = getPurposeIdByCode(stockDocPurposeCode)
+            purposeIds = getPurposeIdsByCodes(
+                listOf(
+                    stockDocPurposeCodeBL,
+                    stockDocPurposeCodeBNNT
+                )
+            )
         }, pageable = pageable)
     }
 
@@ -224,14 +229,28 @@ class StockPresService(
         search: SearchStockDocumentPresDTO,
         pageable: Pageable,
     ): Page<StockDocumentPresProjection> {
-        return stockDocumentRepository.searchDispense(search, pageable)
+        return stockDocumentRepository.searchDispense(search.apply {
+            purposeIds = getPurposeIdsByCodes(
+                listOf(
+                    stockDocPurposeCodeBL,
+                    stockDocPurposeCodeBNNT
+                )
+            )
+        }, pageable)
     }
 
     fun searchDeclined(
         search: SearchStockDocumentPresDTO,
         pageable: Pageable,
     ): Page<StockDocumentPresProjection> {
-        return stockDocumentRepository.searchDeclined(search, pageable)
+        return stockDocumentRepository.searchDeclined(search.apply {
+            purposeIds = getPurposeIdsByCodes(
+                listOf(
+                    stockDocPurposeCodeBL,
+                    stockDocPurposeCodeBNNT
+                )
+            )
+        }, pageable)
     }
 
 
@@ -254,18 +273,6 @@ class StockPresService(
         }
     }
 
-//    fun dispense(body: DispensePresRequestDTO): StockDocument {
-//        // Đổi trạng thái stock document
-//        //Tru di trong bang stock quantity
-//        return when (body.type) {
-//            PresType.RETAIL -> getById(body.psdId).run {
-//                status = StockDocumentStatus.EXPORTED
-//                stockDocumentRepository.save(this)
-//            }
-//
-//            PresType.PRESCRIPTION -> TODO()
-//        }
-//    }
 
     private fun getPatientInfo(patientId: UUID): PatientFeignResponse? {
         return outpatientClient.getById(patientId).data
@@ -376,7 +383,7 @@ class StockPresService(
 
     private fun mapToStockDocument(exam: ExamResponse, body: ConclusionFeignRequest): StockDocument {
         return StockDocument(
-            purposeId = getPurposeIdByCode(stockDocPurposeCode),
+            purposeId = getPurposeIdByCode(stockDocPurposeCodeBL),
             registerId = exam.registerId,
             patientId = exam.patientId,
             storageOutId = body.storageId,
@@ -463,7 +470,7 @@ class StockPresService(
             request.patientId
         }
         val stockDocument = modelMapper.map(request, StockDocument::class.java).apply {
-            purposeId = getPurposeIdByCode(stockDocPurposeCode)
+            purposeId = getPurposeIdByCode(stockDocPurposeCodeBL)
             this.patientId = patientId
             code = generateCode()
             isReceived = true
@@ -714,7 +721,7 @@ class StockPresService(
     }
 
     fun declinedPendingPreses(): List<StockDocument>? {
-        val allPendingPreses = getPurposeIdByCode(stockDocPurposeCode)?.let {
+        val allPendingPreses = getPurposeIdByCode(stockDocPurposeCodeBL)?.let {
             stockDocumentRepository.allPendingPreses(it)
         }?.map {
             it.isReceived = false

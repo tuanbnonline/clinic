@@ -41,6 +41,7 @@ class StockReturnService(
 
     requestUtils: RequestUtils,
     jpaUtils: JpaUtils,
+    private val pharmaTransactionLogService: PharmaTransactionLogService,
 ) : StockDocumentService(
     i18n = i18n,
     modelMapper = modelMapper,
@@ -85,27 +86,33 @@ class StockReturnService(
             storageOutId = docRef.storageOutId
         }
         super.create(stockDocument)
-        createAllStockReturnItems(stockDocument.id!!, request)
+        createAllStockReturnItems(stockDocument, request)
             .run { stockDocument.items = this }
         return stockDocument
     }
 
-    private fun createAllStockReturnItems(psdId: UUID, request: StockReturnDetailRequest): List<StockDocumentDetail> {
-        return saveAllStockReturnItems(psdId, request, isCreate = true)
+    private fun createAllStockReturnItems(
+        stockDocument: StockDocument,
+        request: StockReturnDetailRequest,
+    ): List<StockDocumentDetail> {
+        return saveAllStockReturnItems(stockDocument, request, isCreate = true)
     }
 
-    private fun updateAllStockReturnItems(psdId: UUID, request: StockReturnDetailRequest): List<StockDocumentDetail> {
-        return saveAllStockReturnItems(psdId, request, isCreate = false)
+    private fun updateAllStockReturnItems(
+        stockDocument: StockDocument,
+        request: StockReturnDetailRequest,
+    ): List<StockDocumentDetail> {
+        return saveAllStockReturnItems(stockDocument, request, isCreate = false)
     }
 
     private fun saveAllStockReturnItems(
-        psdId: UUID,
+        stockDocument: StockDocument,
         request: StockReturnDetailRequest,
         isCreate: Boolean,
     ): List<StockDocumentDetail> {
         return request.stockReturnItems.map {
             val detail = modelMapper.map(it, StockDocumentDetail::class.java).apply {
-                this.psdId = psdId
+                this.psdId = stockDocument.id
                 if (isCreate) {
                     it.id = null
                 }
@@ -118,6 +125,10 @@ class StockReturnService(
                         quantity = it.returnQuantity?.toDouble(),
                         storageId = request.storageInId
                     )
+                )
+                pharmaTransactionLogService.saveTransactionLogDrugDisposalByDetail(
+                    stockDocument = stockDocument,
+                    detail = detail,
                 )
             }
             detail
@@ -148,7 +159,7 @@ class StockReturnService(
             storageOutId = docRef.storageOutId
         }
 
-        updateAllStockReturnItems(stockDocument.id!!, request)
+        updateAllStockReturnItems(stockDocument, request)
             .run { stockDocument.items = this }
         return stockDocument
     }
@@ -169,7 +180,7 @@ class StockReturnService(
     }
 
     fun getAvailableStockReturn(stockNum: String?): List<StockDocumentProjection> {
-        val purposeOptions = getPurposeOptionsByCodes(listOf(StockDocPurpose.X01, StockDocPurpose.XBLNT))
+        val purposeOptions = getPurposeOptionsByCodes(listOf(StockDocPurpose.XBBNNT, StockDocPurpose.XBLNT))
         return stockDocumentRepository.getAvailableStockReturn(stockNum, purposeOptions.mapNotNull { it.getId() })
     }
 }

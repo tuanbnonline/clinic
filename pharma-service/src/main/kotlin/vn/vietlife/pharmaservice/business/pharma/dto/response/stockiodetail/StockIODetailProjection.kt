@@ -15,6 +15,7 @@ interface StockIODetailProjection {
 
     fun getBatchNumber(): String?
     fun getReceiptCode(): String?
+    fun getReceiptId(): UUID?
     fun getPriceCost(): BigDecimal?
     fun getPriceSell(): BigDecimal?
 

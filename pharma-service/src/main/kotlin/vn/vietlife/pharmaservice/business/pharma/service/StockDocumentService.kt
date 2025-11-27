@@ -82,24 +82,6 @@ class StockDocumentService(
         return stockDocumentRepository.save(entity)
     }
 
-    fun updateCustomerInfo(id: UUID, stockDocument: StockDocumentRequestDTO): StockDocument {
-        getById(id).apply {
-            this.customerId = stockDocument.customerId
-            this.customerPhone = stockDocument.customerPhone
-            this.customerName = stockDocument.customerName
-            this.customerFulladd = stockDocument.customerFulladd
-            this.customerAddId = stockDocument.customerAddId
-            this.customerAddText = stockDocument.customerAddText
-            this.customerDob = stockDocument.customerDob
-            this.customerGender = stockDocument.customerGender
-
-        }
-        val entity = StockDocument().apply {
-            modelMapper.map(stockDocument, this)
-            this.id = id
-        }
-        return stockDocumentRepository.save(entity)
-    }
 
     fun delete(id: UUID): UUID {
         getById(id).run {
@@ -113,6 +95,10 @@ class StockDocumentService(
 
     fun getPurposeIdByCode(purposeCode: StockDocPurpose): UUID? {
         return stockDocumentRepository.getPurposeIdByCode(purposeCode.code)
+    }
+
+    fun getPurposeIdsByCodes(purposeCodes: List<StockDocPurpose>): List<UUID> {
+        return getPurposeOptionsByCodes(purposeCodes).mapNotNull { it.getId() }
     }
 
     fun getPurposeOptionsByCodes(purposes: List<StockDocPurpose>): List<StockDocPurposeProjection> {

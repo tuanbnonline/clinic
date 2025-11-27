@@ -102,9 +102,11 @@ interface PharmaTransactionLogRepository : JpaRepository<PharmaTransactionLog, S
             p.name as pharmaName,
             unit.id as unitId,
             unit.name as unitName,
-            l.batch_number,
-            l.receipt_id,
+            l.batch_number as batchNumber,
+            l.receipt_id as receiptId,
             coalesce(l.price_cost,0) as priceCost,
+            coalesce(l.price_purchase,0) as pricePurchase,
+            coalesce(l.price_sell,0)            as priceSell,
             coalesce(l.quantity_before,0)                as quantityBefore,
             coalesce(l.quantity_before,0)  * coalesce(l.price_cost,0)  as totalAmountBefore,
             case
@@ -186,6 +188,8 @@ interface PharmaTransactionLogRepository : JpaRepository<PharmaTransactionLog, S
                         and (coalesce(:#{#search.pharmaName},null) is null or lower(p.name) like concat('%',lower(:#{#search.pharmaName}),'%') )
                         and (coalesce(:#{#search.fromDate},null) is null or date(l.last_updated_at) >= :#{#search.fromDate} )
                         and (coalesce(:#{#search.toDate},null) is null or date(l.last_updated_at) <= :#{#search.toDate} )
+                        and (coalesce(:#{#search.keyword},null) is null or lower(p.code) like concat('%',lower(:#{#search.keyword}),'%') or lower(p.name) like concat('%',lower(:#{#search.keyword}),'%') )
+                        
                  ) firstLast
             where firstLast.rank = 1
         ),
@@ -221,6 +225,7 @@ interface PharmaTransactionLogRepository : JpaRepository<PharmaTransactionLog, S
                 and (coalesce(:#{#search.pharmaName},null) is null or lower(p.name) like concat('%',lower(:#{#search.pharmaName}),'%') )
                 and (coalesce(:#{#search.fromDate},null) is null or date(l.last_updated_at) >= :#{#search.fromDate} )
                 and (coalesce(:#{#search.toDate},null) is null or date(l.last_updated_at) <= :#{#search.toDate} )
+                and (coalesce(:#{#search.keyword},null) is null or lower(p.code) like concat('%',lower(:#{#search.keyword}),'%') or lower(p.name) like concat('%',lower(:#{#search.keyword}),'%') )
             group by l.pharma_id, l.batch_number
         )
         select
@@ -256,6 +261,7 @@ interface PharmaTransactionLogRepository : JpaRepository<PharmaTransactionLog, S
                     and (coalesce(:#{#search.pharmaName},null) is null or lower(p.name) like concat('%',lower(:#{#search.pharmaName}),'%') )
                     and (coalesce(:#{#search.fromDate},null) is null or date(l.last_updated_at) >= :#{#search.fromDate} )
                     and (coalesce(:#{#search.toDate},null) is null or date(l.last_updated_at) <= :#{#search.toDate} )
+                    and (coalesce(:#{#search.keyword},null) is null or lower(p.code) like concat('%',lower(:#{#search.keyword}),'%') or lower(p.name) like concat('%',lower(:#{#search.keyword}),'%') )
                 group by l.pharma_id, l.batch_number) t
     """,
         nativeQuery = true
@@ -333,9 +339,12 @@ interface PharmaTransactionLogRepository : JpaRepository<PharmaTransactionLog, S
                     else null end as storageOut,
                 l.quantity_before as quantityBefore,
                 l.quantity_transaction as quantityTransaction,
-                l.quantity_after as quantityAfter
+                l.quantity_after as quantityAfter,
+                psd.delivery_person as deliveryPerson,
+                psd.goods_receiver as goodsReceiver
         from hms.pharma_transaction_log l
             left join system.sys_pharma p on l.pharma_id = p.id and p.is_active = true and p.is_deleted = false
+            left join hms.pharma_stock_document psd on psd.id = l.stock_document_id and psd.is_active = true and psd.is_deleted = false
             left join system.sys_category unit on unit.id = p.unit_storage_id and unit.is_active = true and unit.is_deleted = false
             left join system.sys_storage storage on storage.id = l.storage_id and storage.is_active = true and storage.is_deleted = false
         where l.storage_id = :#{#search.storageId} 
