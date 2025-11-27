@@ -47,7 +47,7 @@ WHERE 1 = 1
         """
         SELECT inv.*
 FROM system.invoice_series inv
-          JOIN system.sys_category sc ON inv.issuing_unit_id = sc.id AND sc.code = :categoryCode
+          JOIN system.sys_category sc ON inv.invoice_org_id = sc.id AND sc.code = :categoryCode
           JOIN system.sys_group_category gc ON sc.group_id = gc.id AND gc.code = :groupCategoryCode
 WHERE 1 = 1
   AND (coalesce(:#{#invoiceType}, NULL) IS NULL OR inv.invoice_type = :#{#invoiceType.name})
@@ -59,6 +59,6 @@ WHERE 1 = 1
         categoryCode: String,
         groupCategoryCode: String,
         status: InvoiceSeriesStatus
-    ): InvoiceSeries
+    ): InvoiceSeries?
 
 }

@@ -81,7 +81,25 @@ class StorageUserService(
         search: SearchStorageUserRequest,
         pageable: Pageable,
     ): Page<StorageUserProjection> {
+        if (search.includeParent) {
+            return searchStorageUserNoParent(
+                search,
+                pageable,
+            )
+        }
+
         return storageUserRepository.search(search.apply {
+            if (search.siteId == null) {
+                siteId = requestUtils.getSiteId()
+            }
+        }, pageable)
+    }
+
+    fun searchStorageUserNoParent(
+        search: SearchStorageUserRequest,
+        pageable: Pageable,
+    ): Page<StorageUserProjection> {
+        return storageUserRepository.searchWithParentIds(search.apply {
             if (search.siteId == null) {
                 siteId = requestUtils.getSiteId()
             }

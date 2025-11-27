@@ -34,6 +34,7 @@ import vn.vietlife.outpatientservice.business.register.dto.request.registerservi
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.SearchOtherMedicalServiceOrdersListRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.SearchRegisterServiceRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.StatusOtherMedicalServiceOrdersListRequest
+import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.UpdateRegisterOrderRequest
 import vn.vietlife.outpatientservice.business.register.dto.response.PatientWaitingServiceProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.UnregisteredConsumableRegisterServices
 import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.OtherMedicalServiceOrdersListDTO
@@ -1092,5 +1093,44 @@ class RegisterServiceService(
         )
     }
 
+    fun updateStatusRegisterServiceWhenCancelPayment(
+        lstIdRegisterService: List<UUID?>
+    ): List<RegisterServiceEntity?> {
+        return try {
+
+            val lstRegisterService = registerServiceRepository.findAllById(lstIdRegisterService)
+            val updatedEntities = lstRegisterService.map { registerService ->
+                registerService.apply {
+                    status = RegisterServiceStatus.CREATED
+                    feeStatus = FeeStatus.UNPAID
+                }
+            }
+            registerServiceRepository.saveAll(updatedEntities)
+        } catch (e: Exception) {
+            logger.error("Error updating status register services after paraclinical tests: ${e.message}", e)
+            throw e
+        }
+    }
+
+    fun updateRegisterOrderRequest(updateRegisterOrderRequest: UpdateRegisterOrderRequest) {
+        val registerOrderId = updateRegisterOrderRequest.registerOrderId
+            ?: throw NotFoundException("registerOrder.registerOrderId","registerOrderId cannot be null")
+
+        val registerOrder = registerOrderRepository.findById(registerOrderId)
+            .orElseThrow { NotFoundException("registerOrder.registerOrderId",
+                "RegisterOrder with id $registerOrderId not found") }
+
+        if (updateRegisterOrderRequest.userAdditional == null) {
+            throw NotFoundException("updateRegisterOrderRequest.userAdditional","userAdditional cannot be null")
+        }
+        if (updateRegisterOrderRequest.specialityAdditional == null) {
+            throw NotFoundException("updateRegisterOrderRequest.specialityAdditional","specialityAdditional cannot be null")
+        }
+
+        registerOrder.userAdditional = updateRegisterOrderRequest.userAdditional
+        registerOrder.specialityAdditional = updateRegisterOrderRequest.specialityAdditional
+
+        registerOrderRepository.save(registerOrder)
+    }
 
 }

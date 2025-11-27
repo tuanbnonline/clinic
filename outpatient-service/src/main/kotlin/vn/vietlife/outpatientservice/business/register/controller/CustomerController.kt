@@ -1,11 +1,13 @@
 package vn.vietlife.outpatientservice.business.register.controller
 
+import com.fasterxml.jackson.databind.ObjectMapper
 import org.springframework.data.domain.Pageable
 import org.springframework.http.MediaType
 import org.springframework.web.bind.annotation.*
 import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.outpatientservice.business.register.dto.request.CustomerRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.PatientSearchRequestDTO
+import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
 import vn.vietlife.outpatientservice.business.register.service.CustomerService
 import vn.vietlife.outpatientservice.business.register.service.PatientService
 import vn.vietlife.utils.payload.BaseResponse
@@ -16,6 +18,7 @@ import java.util.*
 class CustomerController(
     val patientService: PatientService,
     val customerService: CustomerService,
+    private val objectMapper: ObjectMapper,
 ) {
 
     @GetMapping("/{id}")
@@ -32,14 +35,16 @@ class CustomerController(
 
     @PostMapping("feign", consumes = [MediaType.MULTIPART_FORM_DATA_VALUE])
     fun createCustomerFeign(
-        @RequestPart("request") request: CustomerRequest,
+        @RequestPart("request") requestStr: String,
         @RequestPart("avatar") avatar: MultipartFile?,
-    ) =
-        BaseResponse(customerService.createCustomer(request.apply {
+    ): BaseResponse<PatientEntity> {
+        val request = objectMapper.readValue(requestStr, CustomerRequest::class.java)
+        return BaseResponse(customerService.createCustomer(request.apply {
             if (administrativeInfo.avatar == null) {
                 administrativeInfo.avatar = avatar
             }
         }))
+    }
 
     @GetMapping
     fun searchPatient(search: PatientSearchRequestDTO, pageable: Pageable) =

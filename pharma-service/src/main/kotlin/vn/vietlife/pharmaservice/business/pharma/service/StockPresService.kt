@@ -668,9 +668,6 @@ class StockPresService(
                     docDate = it.docDate,
                 )
             )
-            val bookings = storageStockBookingService.bookingPharmaDistributed(
-                distributed
-            )
 
             //Luu chung tu chi tiet
             val details = stockDocumentDetailService.createAllByDistributed(

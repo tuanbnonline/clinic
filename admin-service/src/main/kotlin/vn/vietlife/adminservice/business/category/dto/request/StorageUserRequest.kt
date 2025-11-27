@@ -23,4 +23,6 @@ data class SearchStorageUserRequest(
     val userId: UUID? = null,
     @JsonIgnore
     var siteId: UUID? = null,
+
+    var includeParent: Boolean = false,
 )

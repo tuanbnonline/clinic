@@ -16,6 +16,7 @@ import vn.vietlife.paraclinicalservice.business.dto.response.ServiceResultFuncti
 import vn.vietlife.paraclinicalservice.business.entity.ServiceResultFunctionTest
 import vn.vietlife.paraclinicalservice.business.repository.ServiceResultFunctionTestRepository
 import vn.vietlife.utils.feign.FileClient
+import vn.vietlife.utils.feign.dto.request.file.DeleteAttachmentFeignRequest
 import java.util.*
 
 @Service
@@ -83,10 +84,15 @@ class ServiceResultFunctionTestService(
 
             serviceResultFunctionTestRepository.save(functionTest)
 
-            fileClient.deleteByObjectIdAndObjectType(
-                objectId = functionTest.id!!,
-                objectType = ObjectType.SERVICE_RESULT_FUNCTION_TEST
-            )
+            if (serviceResultRequest?.lstIdAttachDelete != null &&
+                serviceResultRequest.lstIdAttachDelete!!.isNotEmpty()
+            ) {
+                // xử lý
+                val request = DeleteAttachmentFeignRequest(
+                    ids = serviceResultRequest.lstIdAttachDelete ?: listOf()
+                )
+                fileClient.delete(request)
+            }
 
             attachFiles?.let {
                 fileClient.uploadLocalMultipleFiles(

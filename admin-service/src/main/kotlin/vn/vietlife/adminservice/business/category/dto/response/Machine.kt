@@ -6,4 +6,5 @@ interface MachineRes{
     var machineId: UUID?
     var code: String?
     var name: String?
+    var codeLis: String?
 }

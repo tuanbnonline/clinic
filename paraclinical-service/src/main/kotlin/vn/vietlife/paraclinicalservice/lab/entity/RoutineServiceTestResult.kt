@@ -23,4 +23,6 @@ class RoutineServiceTestResult(
 
     var abnormalFlag: String? = null,
 
+    var labAnalyzerCode: String? = null,
+
     ) : AbstractServiceTestResult()

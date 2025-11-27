@@ -1,5 +1,6 @@
 package vn.vietlife.customerservice.business.surveyanswer.service
 
+import com.fasterxml.jackson.databind.ObjectMapper
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.http.HttpStatus
@@ -17,6 +18,7 @@ import vn.vietlife.customerservice.business.surveyanswer.exception.SurveyRespons
 import vn.vietlife.customerservice.business.surveyanswer.repository.SurveyResponseRepository
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.feign.OutpatientClient
+import vn.vietlife.utils.feign.dto.request.outpatient.CustomerFeignRequest
 import java.time.LocalDateTime
 import java.util.*
 
@@ -27,6 +29,7 @@ class SurveyResponseService(
     private val surveyAnswerService: SurveyAnswerService,
     private val outpatientClient: OutpatientClient,
     private val requestUtils: RequestUtils,
+    private val objectMapper: ObjectMapper,
 ) {
 
     fun saveResponse(surveyResponse: SurveyResponseRequestDTO): SurveyResponse {
@@ -94,7 +97,11 @@ class SurveyResponseService(
     fun linkToCustomer(request: ResponseLinkToCustomerRequest): SurveyResponse {
         return getById(request.surveyResponseId!!).apply {
             val response = outpatientClient.createCustomer(
-                request.customerRequest,
+                objectMapper.writeValueAsString(
+                    CustomerFeignRequest(
+                        request.customerRequest!!
+                    )
+                ),
                 request.customerRequest?.administrativeInfo?.avatar
             )
             if (response.status == HttpStatus.OK.value()) {

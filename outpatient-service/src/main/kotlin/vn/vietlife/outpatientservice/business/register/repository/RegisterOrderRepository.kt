@@ -37,7 +37,12 @@ interface RegisterOrderRepository : JpaRepository<RegisterOrderEntity, UUID> {
                rs.cost                  AS totalAmount,
                rs.pay                   AS payment,
                fd.fee_status            AS feeStatus,
-               rs.status                AS registerServiceStatus
+               rs.status                AS registerServiceStatus,
+               se_user_additional.name  AS userAdditional,
+               scat_speciality.name     AS specialityAdditional,
+               ro.user_additional       AS userAdditionalId,
+               ro.speciality_additional AS specialityAdditionalId,
+               ro.register_id           AS registerId
         FROM hms.register_order ro
                  LEFT JOIN hms.register_service rs
                            ON rs.register_order_id = ro.id AND rs.is_active = true AND rs.is_deleted = false
@@ -49,6 +54,8 @@ interface RegisterOrderRepository : JpaRepository<RegisterOrderEntity, UUID> {
                  LEFT JOIN system.sys_employee e ON u.employee_id = e.id AND e.is_deleted = false AND e.is_active = true
                  LEFT JOIN system.sys_department d ON ro.dept_order = d.id and d.is_deleted = false
                  LEFT JOIN hms.fee_detail fd ON rs.service_id = fd.fee_item_id AND ro.register_order_number = fd.register_order_number
+                 LEFT JOIN system.sys_employee se_user_additional ON se_user_additional.id = ro.user_additional
+                 LEFT JOIN system.sys_category scat_speciality ON scat_speciality.id = ro.speciality_additional AND scat_speciality.group_code = 'SPECIALITY'
         WHERE ro.register_id = :registerId AND ro.is_deleted = false AND ro.is_active = true
         ORDER BY 
             COALESCE(NULLIF(split_part(ro.register_order_number, '.', 3), '')::int, 0) DESC,
@@ -118,13 +125,16 @@ interface RegisterOrderRepository : JpaRepository<RegisterOrderEntity, UUID> {
     ): List<RegisterOrderTestProjection>
 
     fun findByRegisterIdAndServiceGroupId(registerId: UUID, serviceGroupId: UUID): MutableList<RegisterOrderEntity>
-    fun findFirstByRegisterIdAndServiceGroupIdAndIsOutServiceAndUserOrderAndIsDeleted(
+    fun findFirstByRegisterIdAndServiceGroupIdAndIsOutServiceAndUserOrderAndDeptServiceAndIsDeleted(
         registerId: UUID,
         serviceGroupId: UUID,
         isOutService: Boolean,
         userOrder: UUID,
+        deptService: UUID?,
         isDeleted: Boolean = false,
     ): RegisterOrderEntity?
 
+
     fun getAllByRegisterIdAndIsDeleted(registerId: UUID, isDeleted: Boolean = false): MutableList<RegisterOrderEntity>
+
 }

@@ -468,7 +468,7 @@ ORDER BY f.fee_time
        ss.name                           as serviceName,
        fd.quantity                       AS quantity,
        fd.fee_price_base                 AS feePriceBase,
-       0                                 AS surcharge, -- phu thu
+       rs.additional_fee                 AS surcharge, -- phu thu
        fd.fee_insurance_amount           AS insuranceAmount,
        fd.fee_total_revenue              AS feeTotalRevenue,
        fd.fee_total_amount               AS feeTotalAmount,
@@ -484,8 +484,10 @@ ORDER BY f.fee_time
        CASE WHEN payment_method.code = '02' THEN fd.fee_total_paid END AS transferAmount,
        CASE WHEN payment_method.code = '03' THEN fd.fee_total_paid END AS walletAmount,
        CASE WHEN payment_method.code NOT IN ('01', '02', '03') THEN fd.fee_total_paid END AS otherAmount,
+       fd.fee_outstanding_amount         AS feeOutstandingAmount,
        payment_method.name               AS feePaymentMethod,
        fd.fee_total_paid                 AS feeTotalPaid,
+       (SELECT si.name FROM system.sys_insurance si WHERE r.is_insurance = TRUE AND f.is_insurance = TRUE AND r.ins_id = si.id) AS insuranceName,
        (SELECT hr.code
         FROM hms.register hr
         WHERE hr.patient_id = p.id
@@ -497,6 +499,7 @@ ORDER BY f.fee_time
        sale.name                         AS saleName,
        user_order.full_name              AS userOrder,
        user_service.full_name            AS userService,
+       user_additional.full_name         AS userAdditional,
        scc.contract_number               AS contractNumber,
        combo.name                        AS comboName,
        f.description                     AS description
@@ -505,6 +508,7 @@ FROM hms.fee_detail fd
          LEFT JOIN hms.register_service rs ON fd.fee_item_id = rs.id
          LEFT JOIN hms.fee f ON fd.fee_id = f.id
          LEFT JOIN hms.register r ON f.register_id = r.id
+         LEFT JOIN hms.register_order ro ON fd.register_order_number = ro.register_order_number
          LEFT JOIN hms.patient p ON f.pid = p.id
          LEFT JOIN system.sys_service ss ON rs.service_id = ss.id
          LEFT JOIN system.sys_service_group sg ON rs.service_group_id = sg.id
@@ -514,6 +518,7 @@ FROM hms.fee_detail fd
          LEFT JOIN system.sys_category resource_visit ON r.resource_visit = resource_visit.id
          LEFT JOIN system.sys_employee user_order ON rs.user_order = user_order.id
          LEFT JOIN system.sys_employee user_service ON rs.user_service = user_service.id
+         LEFT JOIN system.sys_employee user_additional ON ro.user_additional = user_additional.id
          LEFT JOIN system.sys_employee_partner_org epo ON r.resource_user = epo.partner_id
          LEFT JOIN system.sys_facility sf ON epo.org_id = sf.id
          LEFT JOIN system.sys_category spec ON epo.spec_id = spec.id

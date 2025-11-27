@@ -29,6 +29,7 @@ class ServiceResultRequest {
     var registerServiceStatus: RegisterServiceStatus? = null
     @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     var signedAt: LocalDateTime? = null
+    var lstIdAttachDelete: MutableList<UUID>? = null
 
     //Nhóm bên dưới đang chờ PACS
     var accessionNo: Long? = null //Mã phiếu PACS/HIS (HL7 accession)
