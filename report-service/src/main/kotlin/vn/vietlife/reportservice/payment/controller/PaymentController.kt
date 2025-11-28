@@ -281,4 +281,16 @@ class PaymentController(
             .body(pdfBytes)
     }
 
+    @GetMapping("report-promotion-program/{promotionProgramId}")
+    fun exportReportPromotionProgram(
+        @PathVariable promotionProgramId: UUID,
+    ): ResponseEntity<ByteArray> {
+        val excelBytes = paymentService.exportReportPromotionProgram(promotionProgramId)
+
+        return ResponseEntity.ok()
+            .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=bc_ct_khuyenmai.xlsx")
+            .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+            .body(excelBytes)
+    }
+
 }

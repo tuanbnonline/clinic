@@ -1,5 +1,6 @@
 package vn.vietlife.paymentservice.business.payment.dto.request
 
+import vn.vietlife.core.constant.payment.DiscountReasonCode
 import java.math.BigDecimal
 import java.util.*
 
@@ -15,4 +16,5 @@ data class FeeDiscountRequestDTO(
     val discountRef: UUID?,
     val discountRefNo: String?,
     val discountReasonName: String?,
+    val discountReasonCode: DiscountReasonCode?,
 )

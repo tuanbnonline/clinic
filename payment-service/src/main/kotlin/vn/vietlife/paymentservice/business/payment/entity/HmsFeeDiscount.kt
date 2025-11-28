@@ -1,7 +1,12 @@
 package vn.vietlife.paymentservice.business.payment.entity
 
+import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.Table
+import org.hibernate.annotations.Type
+import vn.vietlife.core.config.enum.DiscountReasonCodeEnum
+import vn.vietlife.core.config.enum.FeeTypeEnumType
+import vn.vietlife.core.constant.payment.DiscountReasonCode
 import java.math.BigDecimal
 import java.time.LocalDateTime
 import java.util.*
@@ -23,4 +28,7 @@ class HmsFeeDiscount(
     var description: String? = null,
     var employeeId: UUID? = null,
     var feeDiscountTime: LocalDateTime? = null,
-) : HmsFee()
+    @Type(DiscountReasonCodeEnum::class)
+    @Column(columnDefinition = "hms.discount_reason_code")
+    var discountReasonCode: DiscountReasonCode? = null,
+    ) : HmsFee()

@@ -462,3 +462,28 @@ interface RegisterServicePendingInsurance {
     var quantity: Int?
     var intoMoney: BigDecimal?
 }
+
+interface ReportPromotionProgramDataModel {
+    val feeDetailId: UUID?
+    val registerDate: String?
+    val registerCode: String?
+    val patientCode: String?
+    val patientName: String?
+    val phoneNumber: String?
+    val gender: String?
+    val yearOfBirth: String?
+    val age: String?
+    val fullAddress: String?
+    val groupServiceName: String?
+    val serviceName: String?
+    val quantity: Number?
+    val feePriceBase: BigDecimal?
+    val feeTotalRevenue: BigDecimal?
+    val costAndAdditionalFee: BigDecimal?
+    val feeDiscount: BigDecimal?
+    val discountRate: BigDecimal?
+    val discountReason: String?
+    val discountRefNo: String?
+    val feeTotalAmount: BigDecimal?
+    val promotionProgramName: String?
+}
