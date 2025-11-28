@@ -11,12 +11,14 @@ import net.sf.jasperreports.export.SimpleOutputStreamExporterOutput
 import net.sf.jasperreports.export.SimpleXlsxReportConfiguration
 import net.sf.jasperreports.pdf.JRPdfExporter
 import org.apache.commons.lang3.StringUtils
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Service
 import vn.vietlife.core.constant.payment.FeeCashOtherType
 import vn.vietlife.core.constant.payment.FeeStatus
 import vn.vietlife.core.constant.payment.FeeTypeExpense
 import vn.vietlife.reportservice.payment.dto.*
 import vn.vietlife.reportservice.payment.repository.PaymentRepository
+import vn.vietlife.reportservice.utils.CodeGenerator
 import vn.vietlife.utils.RequestUtils
 import java.io.ByteArrayOutputStream
 import java.math.BigDecimal
@@ -29,7 +31,9 @@ import java.util.*
 @Service
 class PaymentService(
     private val paymentRepository: PaymentRepository,
-    private val requestUtils: RequestUtils
+    private val requestUtils: RequestUtils,
+    @param:Value("\${barcode.report.url}")
+    private val barcodeReportUrl: String
 ) {
 
     fun printDiscount(discountId: UUID): ByteArray {
@@ -279,7 +283,7 @@ class PaymentService(
             ?: throw RuntimeException("Không tìm thấy file fee_statement.jrxml")
         val jasperReport = JasperCompileManager.compileReport(reportStream)
 
-        val params = hashMapOf<String, Any>(
+        val params = hashMapOf<String, Any?>(
             "siteName" to (item.siteName ?: ""),
             "siteAddress" to (item.siteAddress ?: ""),
             "sitePhone" to (item.sitePhone ?: ""),
@@ -299,7 +303,9 @@ class PaymentService(
             "feeDiscount" to formatCurrency(item.feeDiscount),
             "feePayment" to formatCurrency(item.feePayment),
             "feePaymentDoc" to numberToVietnameseCurrency(item.feePayment),
+            "REGISTER_CODE" to (item.registerCode ?: ""),
         )
+        CodeGenerator.generateQrAndBarcode(params, barcodeReportUrl)
 
         val feeDetails = paymentRepository.getFeeDetailsByRegisterId(registerId)
         val dataSource = JRBeanCollectionDataSource(feeDetails)

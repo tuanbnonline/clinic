@@ -76,6 +76,8 @@ dependencies {
         exclude(group = "com.lowagie", module = "itext")
     }
     implementation("org.jxls:jxls-poi:3.0.0")
+    implementation("com.google.zxing:core:3.5.4") //generate qr and barcode
+    implementation("com.google.zxing:javase:3.5.4")
 
 }
 
