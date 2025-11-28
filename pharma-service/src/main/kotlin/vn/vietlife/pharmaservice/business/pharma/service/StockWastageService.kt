@@ -8,7 +8,6 @@ import org.springframework.stereotype.Service
 import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.ExamPrescriptionType
 import vn.vietlife.core.constant.StockDocPurpose
-import vn.vietlife.core.constant.pharma.PharmaTransactionLogType
 import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import vn.vietlife.core.constant.pharma.StockDocumentType
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockwastage.*
@@ -114,7 +113,6 @@ class StockWastageService(
                 subtrahend = it.quantity!!
             )
             stockTransactionLogService.saveTransactionLogWastageByDetail(
-                type = PharmaTransactionLogType.ISSUE,
                 stockWastage = stockDocument,
                 detail = detail
             )

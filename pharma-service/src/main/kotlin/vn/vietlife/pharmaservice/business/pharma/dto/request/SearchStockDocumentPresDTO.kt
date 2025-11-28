@@ -14,5 +14,7 @@ data class SearchStockDocumentPresDTO(
     var toDate: LocalDate? = null,
     @JsonIgnore
     var purposeId: UUID? = null,
+    @JsonIgnore
+    var purposeIds: List<UUID>? = null,
     var storageId: UUID? = null,
 )

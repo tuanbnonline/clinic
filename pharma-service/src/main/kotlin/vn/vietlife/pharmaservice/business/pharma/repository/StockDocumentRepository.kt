@@ -421,6 +421,7 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
              left join hms.register r on pdp.register_id = r.id and r.is_active = true and r.is_deleted = false
         where psd.is_deleted = false and psd.is_active=true
         and(coalesce(:#{#search.purposeId},null) is null or psd.purpose_id = :#{#search.purposeId} )
+        and(coalesce(:#{#search.purposeIds},null) is null or psd.purpose_id in (:#{#search.purposeIds}) )
         and (coalesce(:#{#search.presCode},null) is null or lower(psd.code) like concat('%',lower(:#{#search.presCode}),'%'))
         and (coalesce(:#{#search.registerCode},null) is null)
         and (coalesce(:#{#search.patientName},null) is null or lower(p.full_name) like concat('%',lower(:#{#search.patientName}),'%'))
@@ -463,6 +464,7 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
              left join hms.pharma_document_pres pdp on psd.id = pdp.psd_id
              left join hms.register r on pdp.register_id = r.id and r.is_active = true and r.is_deleted = false
         where psd.is_deleted = false and psd.is_active=true
+        and(coalesce(:#{#search.purposeIds},null) is null or psd.purpose_id in (:#{#search.purposeIds}) )
         and (coalesce(:#{#search.presCode},null) is null or lower(psd.code) like concat('%',lower(:#{#search.presCode}),'%'))
         and (coalesce(:#{#search.registerCode},null) is null)
         and (coalesce(:#{#search.patientName},null) is null or lower(p.full_name) like concat('%',lower(:#{#search.patientName}),'%'))
@@ -502,6 +504,7 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
              left join hms.pharma_document_pres pdp on psd.id = pdp.psd_id
              left join hms.register r on pdp.register_id = r.id and r.is_active = true and r.is_deleted = false
         where psd.is_deleted = false and psd.is_active=true
+        and(coalesce(:#{#search.purposeIds},null) is null or psd.purpose_id in (:#{#search.purposeIds}) )
         and (coalesce(:#{#search.presCode},null) is null or lower(psd.code) like concat('%',lower(:#{#search.presCode}),'%'))
         and (coalesce(:#{#search.registerCode},null) is null)
         and (coalesce(:#{#search.patientName},null) is null or lower(p.full_name) like concat('%',lower(:#{#search.patientName}),'%'))

@@ -17,41 +17,64 @@ class PharmaTransactionLogService(
     private val stockDocumentRepository: StockDocumentRepository,
     private val stockQuantityService: StorageStockQuantityService,
 ) {
-    fun saveTransactionLogSupplierByDetail(
+    private fun saveTransactionLogCommon(
         type: PharmaTransactionLogType,
-        stockSupplier: StockDocument,
+        stockDocument: StockDocument,
         detail: StockDocumentDetail,
+        stockRef: StockDocument? = null,
     ): PharmaTransactionLog {
-        if (detail.pharmaId == null || stockSupplier.storageInId == null || detail.batchNumber == null) {
-            throw PharmaTransactionLogInvalidException(
-                "notValid", "Cannot save transaction log"
-            )
-        }
+        requireNotNull(detail.pharmaId) { "PharmaId is required" }
+        requireNotNull(stockDocument.storageInId) { "StorageInId is required" }
+        requireNotNull(detail.batchNumber) { "BatchNumber is required" }
 
+        val refDocument = stockRef ?: stockDocumentRepository.findById(
+            detail.docReceiptId
+                ?: throw PharmaTransactionLogInvalidException("notValid", "docReceiptId is required")
+        )
+            .orElseThrow { PharmaTransactionLogInvalidException("notValid", "Cannot found stock supplier") }
         val quantityBefore =
-            getQuantityBeforeByPharmaId(detail.pharmaId!!, stockSupplier.storageInId!!, detail.batchNumber!!)
+            getQuantityBeforeByPharmaId(detail.pharmaId!!, refDocument.storageInId!!, detail.batchNumber!!)
+
+        val quantity = when (type) {
+            PharmaTransactionLogType.RECEIPT -> detail.quantity ?: 0.0
+            PharmaTransactionLogType.ISSUE -> -(detail.quantity ?: 0.0)
+        }
 
         val pharmaTransactionLog = PharmaTransactionLog(
             pharmaId = detail.pharmaId,
             batchNumber = detail.batchNumber,
             expireDate = detail.expireDate,
-            receiptId = stockSupplier.id,
-            receiptCode = stockSupplier.code,
-            receiptDate = stockSupplier.date,
+            receiptId = refDocument.id,
+            receiptCode = refDocument.code,
+            receiptDate = refDocument.date,
             pricePurchase = detail.pricePurchase,
             priceCost = detail.priceCost,
+            priceSell = detail.priceSell,
             type = type,
-            purposeId = stockSupplier.purposeId,
-            stockDocumentId = stockSupplier.id,
-            stockDocumentCode = stockSupplier.code,
-            stockDocumentDate = stockSupplier.date,
-            storageId = stockSupplier.storageInId,
+            purposeId = stockDocument.purposeId,
+            stockDocumentId = stockDocument.id,
+            stockDocumentCode = stockDocument.code,
+            stockDocumentDate = stockDocument.date,
+            storageId = stockDocument.storageInId,
             quantityBefore = quantityBefore,
-            quantityTransaction = detail.quantity,
-            quantityAfter = quantityBefore + (detail.quantity ?: 0.0),
-            note = stockSupplier.textDescription,
+            quantityTransaction = quantity,
+            quantityAfter = quantityBefore + quantity,
+            note = stockDocument.textDescription,
         )
         return pharmaTransactionLogRepository.save(pharmaTransactionLog)
+    }
+
+    fun saveTransactionLogSupplierByDetail(
+        stockSupplier: StockDocument,
+        detail: StockDocumentDetail,
+    ): PharmaTransactionLog {
+        return saveTransactionLogCommon(
+            type = PharmaTransactionLogType.RECEIPT,
+            stockDocument = stockSupplier,
+            detail = detail,
+            stockRef = stockSupplier
+        )
+
     }
 
     fun getQuantityBeforeByPharmaId(
@@ -60,7 +83,7 @@ class PharmaTransactionLogService(
         batchNumber: String,
         docRef: UUID? = null,
     ): Double {
-        return stockQuantityService.getTotalQuantityByPharmaIdAndStorageIdAndBatchNumber(
+        return stockQuantityService.getTotalQuantityByPharmaIdAndStorageIdAndBatchNumberAndDocRef(
             pharmaId,
             storageId,
             batchNumber,
@@ -69,105 +92,38 @@ class PharmaTransactionLogService(
     }
 
     fun saveTransactionLogWastageByDetail(
-        type: PharmaTransactionLogType,
         stockWastage: StockDocument,
         detail: StockDocumentDetail,
     ): PharmaTransactionLog {
-        return saveTransactionLogConsumptionByDetail(
-            type = type,
-            stockConsumption = stockWastage,
+        return saveTransactionLogCommon(
+            type = PharmaTransactionLogType.ISSUE,
+            stockDocument = stockWastage,
             detail = detail,
         )
     }
 
     fun saveTransactionLogConsumptionByDetail(
-        type: PharmaTransactionLogType,
         stockConsumption: StockDocument,
         detail: StockDocumentDetail,
     ): PharmaTransactionLog {
-        if (detail.pharmaId == null || stockConsumption.storageOutId == null || detail.batchNumber == null || detail.docReceiptId == null) {
-            throw PharmaTransactionLogInvalidException(
-                "notValid", "Cannot save transaction log"
-            )
-        }
-        val stockSupplier = stockDocumentRepository.findById(detail.docReceiptId!!).orElseThrow {
-            PharmaTransactionLogInvalidException("notValid", "Cannot found stock supplier")
-        }
-        //Tim theo
-        val quantityBefore =
-            getQuantityBeforeByPharmaId(
-                detail.pharmaId!!,
-                stockConsumption.storageOutId!!,
-                detail.batchNumber!!,
-                detail.docReceiptId!!
-            )
-
-        val pharmaTransactionLog = PharmaTransactionLog(
-            pharmaId = detail.pharmaId,
-            batchNumber = detail.batchNumber,
-            expireDate = detail.expireDate,
-            receiptId = stockSupplier.id,
-            receiptCode = stockSupplier.code,
-            receiptDate = stockSupplier.date,
-            pricePurchase = detail.pricePurchase,
-            priceCost = detail.priceCost,
-            type = type,
-            purposeId = stockConsumption.purposeId,
-            stockDocumentId = stockConsumption.id,
-            stockDocumentCode = stockConsumption.code,
-            storageId = stockConsumption.storageOutId,
-            quantityBefore = quantityBefore,
-            quantityTransaction = if (detail.quantity != null) -detail.quantity!! else 0.0,
-            quantityAfter = quantityBefore + (detail.quantity?.times(-1) ?: 0.0),
-            note = stockConsumption.textDescription,
+        return saveTransactionLogCommon(
+            type = PharmaTransactionLogType.ISSUE,
+            stockDocument = stockConsumption,
+            detail = detail,
         )
-        return pharmaTransactionLogRepository.save(pharmaTransactionLog)
     }
 
 
-//    fun saveTransactionLogConsumptionByDetail(
-//        type: PharmaTransactionLogType,
-//        stockConsumption: StockDocument,
-//        detail: StockDocumentDetail,
-//    ): PharmaTransactionLog {
-//        if (detail.pharmaId == null || stockConsumption.storageOutId == null || detail.batchNumber == null || detail.docReceiptId == null) {
-//            throw PharmaTransactionLogInvalidException(
-//                "notValid", "Cannot save transaction log"
-//            )
-//        }
-//        val stockSupplier = stockDocumentRepository.findById(detail.docReceiptId!!).orElseThrow {
-//            PharmaTransactionLogInvalidException("notValid", "Cannot found stock supplier")
-//        }
-//        //Tim theo
-//        val quantityBefore =
-//            getQuantityBeforeByPharmaId(
-//                detail.pharmaId!!,
-//                stockConsumption.storageOutId!!,
-//                detail.batchNumber!!,
-//                detail.docReceiptId!!
-//            )
-//
-//        val pharmaTransactionLog = PharmaTransactionLog(
-//            pharmaId = detail.pharmaId,
-//            batchNumber = detail.batchNumber,
-//            expireDate = detail.expireDate,
-//            receiptId = stockSupplier.id,
-//            receiptCode = stockSupplier.code,
-//            receiptDate = stockSupplier.date,
-//            pricePurchase = detail.pricePurchase,
-//            priceCost = detail.priceCost,
-//            type = type,
-//            purposeId = stockConsumption.purposeId,
-//            stockDocumentId = stockConsumption.id,
-//            stockDocumentCode = stockConsumption.code,
-//            storageId = stockConsumption.storageOutId,
-//            quantityBefore = quantityBefore,
-//            quantityTransaction = if (detail.quantity != null) -detail.quantity!! else 0.0,
-//            quantityAfter = quantityBefore + (detail.quantity?.times(-1) ?: 0.0),
-//            note = stockConsumption.textDescription,
-//        )
-//        return pharmaTransactionLogRepository.save(pharmaTransactionLog)
-//    }
+    fun saveTransactionLogDrugDisposalByDetail(
+        stockDocument: StockDocument,
+        detail: StockDocumentDetail,
+    ): PharmaTransactionLog {
+        return saveTransactionLogCommon(
+            type = PharmaTransactionLogType.ISSUE,
+            stockDocument = stockDocument,
+            detail = detail,
+        )
+    }
 
 
 }

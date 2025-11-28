@@ -45,6 +45,7 @@ class StockDrugDisposalService(
     private val stockCouncilService: StockCouncilService,
     private val storageStockQuantityService: StorageStockQuantityService,
     stockDocumentDetailService: StockDocumentDetailService,
+    private val pharmaTransactionLogService: PharmaTransactionLogService,
     requestUtils: RequestUtils,
     jpaUtils: JpaUtils,
 ) : StockDocumentService(
@@ -86,7 +87,7 @@ class StockDrugDisposalService(
                 it
             } ?: emptyList()
         )
-        saveAllStockDrugDisposalItems(stockDocument.id!!, request)
+        saveAllStockDrugDisposalItems(stockDocument, request)
             .run { stockDocument.items = this }
         return stockDocument
     }
@@ -111,7 +112,7 @@ class StockDrugDisposalService(
                 it
             } ?: emptyList()
         ).run { }
-        saveAllStockDrugDisposalItems(id, request).run { stockDocument.items = this }
+        saveAllStockDrugDisposalItems(stockDocument, request).run { stockDocument.items = this }
         return stockDocument
     }
 
@@ -148,12 +149,12 @@ class StockDrugDisposalService(
     }
 
     private fun saveAllStockDrugDisposalItems(
-        psdId: UUID,
+        stockDocument: StockDocument,
         request: StockDrugDisposalRequest,
     ): List<StockDocumentDetail> {
         return request.items.map {
             val detail = modelMapper.map(it, StockDocumentDetail::class.java).apply {
-                this.psdId = psdId
+                this.psdId = stockDocument.id
                 totalCostValue =
                     if (it.priceCost != null && it.quantity != null) BigDecimal(it.priceCost!!).mulMC(
                         BigDecimal(it.quantity!!)
@@ -168,6 +169,11 @@ class StockDrugDisposalService(
                         quantity = it.quantity,
                     )
                 )
+                pharmaTransactionLogService.saveTransactionLogDrugDisposalByDetail(
+                    stockDocument = stockDocument,
+                    detail = detail,
+                )
+
             }
             detail
         }.run {

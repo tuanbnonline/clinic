@@ -7,7 +7,6 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.StockDocPurpose
-import vn.vietlife.core.constant.pharma.PharmaTransactionLogType
 import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import vn.vietlife.core.constant.pharma.StockDocumentType
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockconsumption.SearchStockConsumptionRequest
@@ -130,7 +129,6 @@ class StockConsumptionService(
                     subtrahend = it.quantity!!
                 )
                 stockTransactionLogService.saveTransactionLogConsumptionByDetail(
-                    type = PharmaTransactionLogType.ISSUE,
                     stockConsumption = stockDocument,
                     detail = detail
                 )

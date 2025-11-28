@@ -41,6 +41,7 @@ class StockTransferService(
     outpatientClient: OutpatientClient,
     requestUtils: RequestUtils,
     jpaUtils: JpaUtils,
+    private val pharmaTransactionLogService: PharmaTransactionLogService,
 ) : StockDocumentService(
     i18n = i18n,
     modelMapper = modelMapper,
@@ -69,7 +70,7 @@ class StockTransferService(
             purposeId = getPurposeIdByCode(stockDocPurposeCode)
         }
         super.create(stockDocument)
-        saveAllStockTransferItems(stockDocument.id!!, request)
+        saveAllStockTransferItems(stockDocument, request)
         return stockDocument
     }
 
@@ -87,7 +88,7 @@ class StockTransferService(
             status = request.status
         }
         super.create(stockDocument)
-        saveAllStockTransferItems(id, request)
+        saveAllStockTransferItems(stockDocument, request)
         return stockDocument
     }
 
@@ -119,13 +120,13 @@ class StockTransferService(
         return "STOCK_TRANSFER_NUM_" + Random.nextUInt()
     }
 
-    private fun saveAllStockTransferItems(psdId: UUID, request: StockTransferDetailRequest) {
+    private fun saveAllStockTransferItems(stockDocument: StockDocument, request: StockTransferDetailRequest) {
         //Lưu vào detail
         //Trừ tồn kho luôn
         return request.transferItems.mapNotNull {
             if (it.quantity <= 0 || it.batchNumber == null) return@mapNotNull null
             val detail = modelMapper.map(it, StockDocumentDetail::class.java).apply {
-                this.psdId = psdId
+                this.psdId = stockDocument.id
             }
             //Nếu là draft thì không trừ tồn
             if (request.status != StockDocumentStatus.DRAFT) {
@@ -136,6 +137,10 @@ class StockTransferService(
                         batchNumber = it.batchNumber,
                         quantity = it.quantity,
                     )
+                )
+                pharmaTransactionLogService.saveTransactionLogDrugDisposalByDetail(
+                    stockDocument = stockDocument,
+                    detail = detail,
                 )
             }
             detail

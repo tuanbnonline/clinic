@@ -25,6 +25,7 @@ class PharmaTransactionLog(
     var receiptDate: LocalDate? = null,
     var pricePurchase: BigDecimal? = null,
     var priceCost: BigDecimal? = null,
+    var priceSell: BigDecimal? = null,
     @Type(PharmaTransactionLogTypeEnumType::class)
     @Column(columnDefinition = "hms.pharma_transaction_log_type")
     var type: PharmaTransactionLogType? = null,

@@ -79,6 +79,7 @@ class StorageStockBookingDetailService(
                 batchNumber = it.getBatchNumber()!!,
             )?.apply {
                 this.bookingValue = this.bookingValue?.minus(it.getQuantity()!!)
+                storageStockBookingDetailRepository.save(this)
             }
         }
     }
@@ -91,6 +92,7 @@ class StorageStockBookingDetailService(
                 batchNumber = it.getBatchNumber()!!,
             ).apply {
                 this.bookingValue = this.bookingValue?.plus(it.getQuantity()!!)
+                storageStockBookingDetailRepository.save(this)
             }
         }
     }
