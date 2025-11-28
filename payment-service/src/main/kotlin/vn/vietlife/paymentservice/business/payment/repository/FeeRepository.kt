@@ -47,9 +47,11 @@ FROM hms.register_service hrs
          JOIN hms.patient hp ON hrs.patient_id = hp.id
          LEFT JOIN system.sys_service ss ON hrs.service_id = ss.id
          LEFT JOIN system.sys_category sc ON hrs.type_price_id = sc.id
-         LEFT JOIN hms.fee f ON f.register_id = hrs.register_id
-         LEFT JOIN hms.fee_cancel fc ON f.id = fc.fee_cancel_ref
-WHERE hr.id = CAST(:registerId AS uuid)
+         LEFT JOIN hms.fee_detail fd ON hrs.id = fd.fee_item_id
+         LEFT JOIN hms.fee f ON fd.fee_id = f.id
+         LEFT JOIN hms.fee_cancel_detail fcd ON hrs.id = fcd.cancel_item
+         LEFT JOIN hms.fee_cancel fc ON fcd.cancel_id = fc.id
+WHERE hrs.register_id = CAST(:registerId AS uuid)
   AND hp.is_deleted = FALSE
   AND hp.is_active = TRUE
   AND hrs.is_active = TRUE

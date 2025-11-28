@@ -27,6 +27,8 @@ interface FeeReturnRepository : JpaRepository<HmsFeeReturn, UUID> {
              LEFT JOIN system.sys_category sc1 ON fr.type_return = sc1.id
              LEFT JOIN system.sys_employee se ON fr.employee_id = se.id
     WHERE fr.patient_id = :patientId
+    AND fr.is_active = TRUE 
+    AND fr.is_deleted = FALSE
       AND (
             (:registerId IS NOT NULL AND fr.register_id = :registerId)
          OR (:registerId IS NULL AND :serviceComboCustomerId IS NOT NULL AND fr.service_combo_customer_id = :serviceComboCustomerId)

@@ -37,6 +37,9 @@ FROM hms.fee_cancel_detail fcd
                    ON fcd.cancel_item = rs.id
          LEFT JOIN system.sys_service ss ON rs.service_id = ss.id
 WHERE fc.register_id = :registerId
+AND fcd.is_deleted = FALSE AND fcd.is_active = TRUE 
+AND fc.is_deleted = FALSE AND fc.is_active = TRUE 
+AND rs.is_deleted = FALSE AND rs.is_active = TRUE
     """, nativeQuery = true
     )
     fun getLstFeeCancelByRegisterId(registerId: UUID, pageable: Pageable): Page<FeeCancelResponse>

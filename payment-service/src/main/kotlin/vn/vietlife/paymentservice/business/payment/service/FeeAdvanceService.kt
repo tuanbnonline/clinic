@@ -87,4 +87,17 @@ class FeeAdvanceService(
             throw e
         }
     }
+
+    fun delete(id: UUID): HmsFeeAdvance? {
+        return try {
+            val feeAdvance = feeAdvanceRepository.findById(id).orElse(null) ?: return null
+            feeAdvance.apply {
+                isDeleted = true
+            }.let { feeAdvanceRepository.save(it) }
+        } catch (e: Exception) {
+            logger.error("Lỗi khi xóa phiếu tạm ứng: ${e.message}", e)
+            throw e
+        }
+
+    }
 }

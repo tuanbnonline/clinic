@@ -13,6 +13,7 @@ import vn.vietlife.paymentservice.business.payment.dto.request.FeeReturnRequest
 import vn.vietlife.paymentservice.business.payment.dto.request.FeeReturnSearchModel
 import vn.vietlife.paymentservice.business.payment.dto.response.FeeReturnResponse
 import vn.vietlife.paymentservice.business.payment.dto.response.FeeReturnSearchDataModel
+import vn.vietlife.paymentservice.business.payment.entity.HmsFeeAdvance
 import vn.vietlife.paymentservice.business.payment.entity.HmsFeeReturn
 import vn.vietlife.paymentservice.business.payment.repository.FeeReturnRepository
 import vn.vietlife.utils.RequestUtils
@@ -74,5 +75,18 @@ class FeeReturnService(
 
     fun search(search: FeeReturnSearchModel, pageable: Pageable): Page<FeeReturnSearchDataModel> {
         return feeReturnRepository.search(search, pageable)
+    }
+
+    fun delete(id: UUID): HmsFeeReturn? {
+        return try {
+            val feeReturn = feeReturnRepository.findById(id).orElse(null) ?: return null
+            feeReturn.apply {
+                isDeleted = true
+            }.let { feeReturnRepository.save(it) }
+        } catch (e: Exception) {
+            logger.error("Lỗi khi xóa phiếu hoàn: ${e.message}", e)
+            throw e
+        }
+
     }
 }
