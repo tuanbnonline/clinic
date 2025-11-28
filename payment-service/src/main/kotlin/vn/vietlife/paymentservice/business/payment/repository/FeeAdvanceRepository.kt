@@ -28,6 +28,8 @@ interface FeeAdvanceRepository : JpaRepository<HmsFeeAdvance, UUID> {
              LEFT JOIN system.sys_category sc ON fa.fee_advance_reason = sc.id
              LEFT JOIN system.sys_employee se ON fa.employee_id = se.id
     WHERE fa.patient_id = :patientId
+    AND fa.is_active = TRUE
+    AND fa.is_deleted = FALSE
       AND (
             (:registerId IS NOT NULL AND fa.register_id = :registerId)
          OR (:serviceComboCustomerId IS NOT NULL AND fa.service_combo_customer_id = :serviceComboCustomerId)
