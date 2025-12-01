@@ -1,5 +1,6 @@
 package vn.vietlife.adminservice.business.category.dto.request
 
+import jakarta.validation.constraints.NotNull
 import vn.vietlife.core.constant.Scope
 import vn.vietlife.core.constant.WarehouseType
 import java.io.Serializable
@@ -11,6 +12,7 @@ import java.util.*
 data class StorageConfigRequest(
     var siteId: UUID? = null,
     var id: UUID? = null,
+    @field:NotNull
     var code: String? = null,
     var name: String? = null,
     var description: String? = null,

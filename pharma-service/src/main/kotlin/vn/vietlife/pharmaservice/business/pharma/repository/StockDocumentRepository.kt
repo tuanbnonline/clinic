@@ -21,6 +21,7 @@ import vn.vietlife.pharmaservice.business.pharma.dto.request.stockwastage.Search
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocPurposeProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentPresProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.stockissue.CalculateStockWastageResponse
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 import java.util.*
 
@@ -421,7 +422,7 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
              left join hms.register r on pdp.register_id = r.id and r.is_active = true and r.is_deleted = false
         where psd.is_deleted = false and psd.is_active=true
         and(coalesce(:#{#search.purposeId},null) is null or psd.purpose_id = :#{#search.purposeId} )
-        and(coalesce(:#{#search.purposeIds},null) is null or psd.purpose_id in (:#{#search.purposeIds}) )
+        and(psd.purpose_id in (:#{#search.purposeIds}) )
         and (coalesce(:#{#search.presCode},null) is null or lower(psd.code) like concat('%',lower(:#{#search.presCode}),'%'))
         and (coalesce(:#{#search.registerCode},null) is null)
         and (coalesce(:#{#search.patientName},null) is null or lower(p.full_name) like concat('%',lower(:#{#search.patientName}),'%'))
@@ -555,38 +556,137 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
 
     @Query(
         """
-        select 
-            sd.id as id,
-            sd.code as code,
-            coalesce(scls.name,sex.name) as storageOrderName,
-            coalesce(sercls.name,serex.name) as serviceName,
-            coalesce(ecls.full_name,eex.name) as userOrderName,
-            sd.status as status
-        from hms.pharma_stock_document sd
-            left join hms.cls_materials_used mu on sd.id = mu.stock_document
-            left join hms.register_service rscls on rscls.service_id = mu.register_service_id and rscls.is_deleted = false
-            left join system.sys_service sercls on sercls.id = rscls.service_id and sercls.is_deleted = false
-            left join system.sys_storage scls on scls.id = mu.storage_order_id and scls.is_deleted = false
-            left join system.sys_employee ecls on ecls.id = mu.user_order and ecls.is_deleted = false
-            
-            left join hms.pharma_document_pres pdp on pdp.psd_id = sd.id
-            left join hms.exam_prescription expres on expres.id = pdp.prescription_id
-            left join hms.exam ex on ex.id = pdp.exam_id
-            left join system.sys_service serex on serex.id = ex.service_id and serex.is_deleted = false
-            left join system.sys_storage sex on sex.id = mu.storage_order_id and sex.is_deleted = false
-            left join system.sys_employee eex on eex.id = mu.user_order and ecls.is_deleted = false
+        SELECT * FROM (
+    -- ************************************************************
+    -- NHÁNH 1: DỮ LIỆU TỪ HÀNG CLS_MATERIALS_USED (mu/rscls)
+    -- ************************************************************
+    SELECT
+        sd.id as id,
+        sd.code as code,
+        scls.name as storageOrderName,
+        sercls.name as serviceName,
+        ecls.full_name as userOrderName,
+        sd.status as status,
+        -- Các điều kiện lọc phụ (để áp dụng điều kiện WHERE chung)
+        mu.storage_order_id as storage_order_filter_id,
+        rscls.service_id as service_filter_id,
+        mu.user_order as user_order_filter_id,
+        sd.last_updated_at,
+        sd.created_at,
+        1 as branch_type -- Đánh dấu là nhánh 1
+    FROM 
+        hms.pharma_stock_document sd
+    INNER JOIN 
+        hms.cls_materials_used mu ON sd.id = mu.stock_document
+    LEFT JOIN 
+        hms.register_service rscls ON rscls.service_id = mu.register_service_id AND rscls.is_deleted = FALSE
+    LEFT JOIN 
+        system.sys_service sercls ON sercls.id = rscls.service_id AND sercls.is_deleted = FALSE
+    LEFT JOIN 
+        system.sys_storage scls ON scls.id = mu.storage_order_id AND scls.is_deleted = FALSE
+    LEFT JOIN 
+        system.sys_employee ecls ON ecls.id = mu.user_order AND ecls.is_deleted = FALSE
+    WHERE 
+        sd.is_deleted = FALSE
+        -- Áp dụng các điều kiện lọc chỉ liên quan đến sd và mu/rscls ở đây để tăng tốc
+        AND (coalesce(:#{#search.purposeId}, null) IS NULL OR sd.purpose_id = :#{#search.purposeId})
+        AND (coalesce(:#{#search.code}, null) IS NULL OR lower(sd.code) LIKE concat('%', lower(:#{#search.code}), '%'))
+        AND (coalesce(:#{#search.storageOutId}, null) IS NULL OR sd.storage_out_id = :#{#search.storageOutId})
+        AND (coalesce(:#{#search.fromDate}, null) IS NULL OR sd.date >= :#{#search.fromDate})
+        AND (coalesce(:#{#search.toDate}, null) IS NULL OR sd.date <= :#{#search.toDate})
+        AND (coalesce(:#{#search.status}, null) IS NULL OR sd.status = cast(:#{#search.status?.name} AS hms.stock_document_status))
+    
+    UNION ALL
 
-        where sd.is_deleted = false
-        and(coalesce(:#{#search.purposeId},null) is null or sd.purpose_id = :#{#search.purposeId} )
-        and (coalesce(:#{#search.code},null) is null or lower(sd.code) like  concat('%',lower(:#{#search.code}),'%' ))
-        and (coalesce(:#{#search.storageOutId},null) is null or sd.storage_out_id = :#{#search.storageOutId} )
-        and (coalesce(:#{#search.storageOrderId},null) is null or mu.storage_order_id = :#{#search.storageOrderId} or expres.storage_id = :#{#search.storageOrderId} )
-        and  (coalesce(:#{#search.fromDate},null) is null or sd.date >= :#{#search.fromDate} )
-        and  (coalesce(:#{#search.toDate},null) is null or sd.date <= :#{#search.toDate} )
-        and  (coalesce(:#{#search.status},null) is null or sd.status = cast(:#{#search.status?.name} as hms.stock_document_status ))
-        and  (coalesce(:#{#search.serviceId},null) is null or rscls.service_id = :#{#search.serviceId} or ex.service_id = :#{#search.serviceId})
-        and  (coalesce(:#{#search.userOrderId},null) is null or rscls.user_order = :#{#search.userOrderId} or expres.doctor_id = :#{#search.userOrderId})
+    -- ************************************************************
+    -- NHÁNH 2: DỮ LIỆU TỪ PHARMA_DOCUMENT_PRES (pdp/expres/ex)
+    -- ************************************************************
+    SELECT
+        sd.id as id,
+        sd.code as code,
+        sex.name as storageOrderName, -- Dùng sex.name
+        serex.name as serviceName,    -- Dùng serex.name
+        eex.full_name as userOrderName, -- Dùng eex.full_name
+        sd.status as status,
+        -- Các điều kiện lọc phụ
+        expres.storage_id as storage_order_filter_id,
+        ex.service_id as service_filter_id,
+        expres.doctor_id as user_order_filter_id,
+        sd.last_updated_at,
+        sd.created_at,
+        2 as branch_type -- Đánh dấu là nhánh 2
+    FROM 
+        hms.pharma_stock_document sd
+    INNER JOIN 
+        hms.pharma_document_pres pdp ON pdp.psd_id = sd.id
+    LEFT JOIN 
+        hms.exam_prescription expres ON expres.id = pdp.prescription_id
+    LEFT JOIN 
+        hms.exam ex ON ex.id = pdp.exam_id
+    LEFT JOIN 
+        system.sys_service serex ON serex.id = ex.service_id AND serex.is_deleted = FALSE
+    LEFT JOIN 
+        system.sys_storage sex ON sex.id = expres.storage_id AND sex.is_deleted = FALSE -- Lấy từ expres.storage_id
+    LEFT JOIN 
+        system.sys_employee eex ON eex.id = expres.doctor_id AND eex.is_deleted = FALSE -- Lấy từ expres.doctor_id
+    WHERE 
+        sd.is_deleted = FALSE
+        -- Áp dụng các điều kiện lọc chỉ liên quan đến sd, pdp và ex ở đây
+        AND (coalesce(:#{#search.purposeId}, null) IS NULL OR sd.purpose_id = :#{#search.purposeId})
+        AND (coalesce(:#{#search.code}, null) IS NULL OR lower(sd.code) LIKE concat('%', lower(:#{#search.code}), '%'))
+        AND (coalesce(:#{#search.storageOutId}, null) IS NULL OR sd.storage_out_id = :#{#search.storageOutId})
+        AND (coalesce(:#{#search.fromDate}, null) IS NULL OR sd.date >= :#{#search.fromDate})
+        AND (coalesce(:#{#search.toDate}, null) IS NULL OR sd.date <= :#{#search.toDate})
+        AND (coalesce(:#{#search.status}, null) IS NULL OR sd.status = cast(:#{#search.status?.name} AS hms.stock_document_status))
+) AS combined_results
+WHERE
+    -- ************************************************************
+    -- LỌC TỔNG HỢP (Áp dụng các điều kiện OR/COALESCE)
+    -- ************************************************************
+    (coalesce(:#{#search.storageOrderId}, null) IS NULL OR storage_order_filter_id = :#{#search.storageOrderId})
+AND
+    (coalesce(:#{#search.serviceId}, null) IS NULL OR service_filter_id = :#{#search.serviceId})
+AND
+    (coalesce(:#{#search.userOrderId}, null) IS NULL OR user_order_filter_id = :#{#search.userOrderId})
     """, nativeQuery = true
     )
     fun searchStockWastage(search: SearchStockWastageRequest, pageable: Pageable): Page<StockDocumentProjection>
+
+    @Query(
+        """
+        select psd.*, s.name as storageOutName
+        from hms.pharma_stock_document psd
+        left join 
+            system.sys_storage s ON s.id = psd.storage_out_id and s.is_deleted = false
+        where psd.is_deleted = false
+        and psd.purpose_id = :#{#purposeId}
+        and(coalesce(:#{#storageId},null) is null or (:#{#storageId} = psd.storage_out_id ))
+    """, nativeQuery = true
+    )
+    fun searchUnregisterStockWastage(
+        storageId: UUID,
+        pageable: Pageable,
+        purposeId: UUID,
+    ): Page<StockDocumentProjection>
+
+    @Query(
+        """
+        select 
+            psdd.pharma_id as pharmaId,
+            p.name as pharmaName,
+            psdd.unit_id as unitId,
+            unit.name as unitName,
+            sum(psdd.request_quantity) as requestQuantity,
+            sum(psdd.stock_amount) as stockAmount
+            
+        from hms.pharma_stock_document psd
+            left join hms.pharma_stock_document_detail psdd on psd.id = psdd.psd_id and psdd.is_deleted = false
+            left join system.sys_pharma p on p.id = psdd.pharma_id and p.is_deleted = false
+            left join system.sys_category unit on unit.id = psdd.unit_id and psdd.is_deleted = false
+        where psd.is_deleted = false
+        and psd.id in (:stockWastageIds)
+        group by psdd.pharma_id, p.id, psdd.unit_id, p.name,unit.name
+    """, nativeQuery = true
+    )
+    fun calculateStockWastage(stockWastageIds: List<UUID>): List<CalculateStockWastageResponse>
 }
