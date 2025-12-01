@@ -32,8 +32,8 @@ interface EmployeeRepository : ICategoryHasCodeRepository<Employee> {
             left join Category c4 ON e.hrGroupId = c4.id AND c4.isActive=true AND c4.isDeleted = false
             left join Category c5 ON e.hrStatusId = c5.id AND c5.isActive=true AND c5.isDeleted = false
             left join Category c6 ON e.proTitleId = c6.id AND c6.isActive=true AND c6.isDeleted = false
-        where (coalesce(:#{#searchModel.name},null) is null or lower(e.fullName) like concat('%',lower(:#{#searchModel.fullName}),'%'))
-        AND (coalesce(:#{#searchModel.code},null) is null or lower(e.code) like concat('%',lower(:#{#searchModel.code}),'%'))
+        where (coalesce(:#{#searchModel.fullName},null) is null or unaccent(e.fullName) ilike concat('%',unaccent(:#{#searchModel.fullName}),'%'))
+        AND (coalesce(:#{#searchModel.code},null) is null or unaccent(e.code) ilike concat('%',unaccent(:#{#searchModel.code}),'%'))
         AND e.isDeleted = false
     """
     )
@@ -46,7 +46,7 @@ interface EmployeeRepository : ICategoryHasCodeRepository<Employee> {
             left join system.sys_category c1 on c1.id = e.hr_group_id and c1.is_active = true and c1.is_deleted = false
             left join system.sys_category c2 on c2.id = e.pro_title_id and c2.is_active = true and c2.is_deleted = false
             left join system.sys_user u on e.id = u.employee_id and u.status= cast(:userStatus as system.user_status)
-        where (coalesce(:#{#search.fullName},null) is null or unaccent(lower(e.full_name)) like concat('%',unaccent(lower(:#{#search.fullName})),'%'))
+        where (coalesce(:#{#search.fullName},null) is null or unaccent(e.full_name) ilike concat('%',unaccent(:#{#search.fullName}),'%'))
         and (coalesce(:#{#search.isActive},null) is null or e.is_active=:#{#search.isActive})
         and (coalesce(:#{#search.hrGroupCode},null) is null or c1.code=:#{#search.hrGroupCode})
         and (coalesce(:#{#search.proTitleCode},null) is null or c2.code=:#{#search.proTitleCode})

@@ -13,10 +13,7 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.Scope
-import vn.vietlife.core.constant.outpatient.RegisterOrderPaymentStatus
-import vn.vietlife.core.constant.outpatient.RegisterOrderStatus
-import vn.vietlife.core.constant.outpatient.RegisterOrderType
-import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
+import vn.vietlife.core.constant.outpatient.*
 import vn.vietlife.core.constant.payment.FeeStatus
 import vn.vietlife.exporter.ExcelExporter
 import vn.vietlife.outpatientservice.business.event.RegisterServiceExecutedEvent
@@ -28,21 +25,10 @@ import vn.vietlife.outpatientservice.business.examination.service.ExamService
 import vn.vietlife.outpatientservice.business.register.dto.request.PrescribedService
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterServiceInformation
-import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceCoordinationRequest
-import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceDeptRequest
-import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceFunctionalTestRequest
-import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.SearchOtherMedicalServiceOrdersListRequest
-import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.SearchRegisterServiceRequest
-import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.StatusOtherMedicalServiceOrdersListRequest
-import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.UpdateRegisterOrderRequest
+import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.*
 import vn.vietlife.outpatientservice.business.register.dto.response.PatientWaitingServiceProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.UnregisteredConsumableRegisterServices
-import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.OtherMedicalServiceOrdersListDTO
-import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.OtherMedicalServiceOrdersListProjection
-import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.RegisterServiceCoordination
-import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.RegisterServiceFunctionalTestResponse
-import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.RegisterServiceProjection
-import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.RegisterServiceStatistics
+import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.*
 import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterOrderEntity
@@ -344,8 +330,43 @@ class RegisterServiceService(
         }
 
         if (newServices.isNotEmpty()) {
-            mapRegisterOrders(newServices, register, examId, siteId!!)
-            registerServices.addAll(newServices.map {
+            val newServiceIds = newServices.mapNotNull { it.serviceId }
+            val examServiceIds = examService.getMedicalExamServiceIds(newServiceIds)
+            val examServices = newServices.filter { examServiceIds.indexOf(it.serviceId) >= 0 }
+            val restServices = newServices - examServices.toSet()
+
+            examServices.forEach {
+                val countExam = examService.countByRegisterId(registerId)
+                val exam = examService.saveExam(
+                    ExamEntity(
+                        siteId = siteId,
+                        registerId = registerId,
+                        patientId = register.patientId,
+                        serviceId = it.serviceId,
+                        deptId = it.deptService,
+                        doctorId = requestUtils.getEmployeeId(),
+                        examNumber = register.code + "-" + (countExam + 1),
+                        examDocType = ExaminationDocType.SECONDARY,
+                        examDate = LocalDate.now(),
+                        examTime = LocalDateTime.now(),
+                        examStatus = ExaminationStatus.NEW
+                    )
+                )
+
+                mapRegisterOrders(listOf(it), register, exam.id, siteId!!)
+                registerServices.add(
+                    RegisterServiceEntity(
+                        register,
+                        it,
+                        exam.id,
+                        siteId,
+                        null
+                    )
+                )
+            }
+
+            mapRegisterOrders(restServices, register, examId, siteId!!)
+            registerServices.addAll(restServices.map {
                 RegisterServiceEntity(
                     register,
                     it,
@@ -450,7 +471,7 @@ class RegisterServiceService(
                 FeeStatus.PAID.name,
                 requestUtils.getEmployeeId()!!
             )
-        } else{
+        } else {
             prescribedServices = registerServiceRepository.findAllPrescribedServiceByRegisterId(
                 requestUtils.getSiteId()!!,
                 registerId,
@@ -1114,17 +1135,24 @@ class RegisterServiceService(
 
     fun updateRegisterOrderRequest(updateRegisterOrderRequest: UpdateRegisterOrderRequest) {
         val registerOrderId = updateRegisterOrderRequest.registerOrderId
-            ?: throw NotFoundException("registerOrder.registerOrderId","registerOrderId cannot be null")
+            ?: throw NotFoundException("registerOrder.registerOrderId", "registerOrderId cannot be null")
 
         val registerOrder = registerOrderRepository.findById(registerOrderId)
-            .orElseThrow { NotFoundException("registerOrder.registerOrderId",
-                "RegisterOrder with id $registerOrderId not found") }
+            .orElseThrow {
+                NotFoundException(
+                    "registerOrder.registerOrderId",
+                    "RegisterOrder with id $registerOrderId not found"
+                )
+            }
 
         if (updateRegisterOrderRequest.userAdditional == null) {
-            throw NotFoundException("updateRegisterOrderRequest.userAdditional","userAdditional cannot be null")
+            throw NotFoundException("updateRegisterOrderRequest.userAdditional", "userAdditional cannot be null")
         }
         if (updateRegisterOrderRequest.specialityAdditional == null) {
-            throw NotFoundException("updateRegisterOrderRequest.specialityAdditional","specialityAdditional cannot be null")
+            throw NotFoundException(
+                "updateRegisterOrderRequest.specialityAdditional",
+                "specialityAdditional cannot be null"
+            )
         }
 
         registerOrder.userAdditional = updateRegisterOrderRequest.userAdditional
