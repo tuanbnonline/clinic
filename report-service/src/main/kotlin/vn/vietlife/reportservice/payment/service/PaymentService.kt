@@ -987,4 +987,84 @@ class PaymentService(
         return outputStream.toByteArray()
     }
 
+    fun exportReportVoucherAggregate(): ByteArray {
+        val lstDataExport = paymentRepository.getDataExportReportVoucherAggregate()
+        val reportStream = this::class.java.getResourceAsStream("/jasper-templates/payment/BAO_CAO_SU_DUNG_VOUCHER_TONG_HOP.jrxml")
+            ?: throw RuntimeException("Không tìm thấy file BAO_CAO_SU_DUNG_VOUCHER_TONG_HOP.jrxml")
+        val jasperReport = JasperCompileManager.compileReport(reportStream)
+
+        val params = hashMapOf<String, Any>()
+
+        val dataSource = JRBeanCollectionDataSource(lstDataExport)
+
+        val jasperPrint = JasperFillManager.fillReport(
+            jasperReport,
+            params,
+            dataSource
+        )
+
+        val outputStream = ByteArrayOutputStream()
+
+        // Thay đổi từ JRPdfExporter sang JRXlsxExporter
+        val excelExporter = JRXlsxExporter()
+        excelExporter.setExporterInput(SimpleExporterInput(jasperPrint))
+        excelExporter.setExporterOutput(SimpleOutputStreamExporterOutput(outputStream))
+
+        // Cấu hình Excel
+        val configuration = SimpleXlsxReportConfiguration()
+        configuration.isOnePagePerSheet = false // Tất cả dữ liệu trong 1 sheet
+        configuration.isDetectCellType = true // Tự động detect kiểu dữ liệu (số, text)
+        configuration.isCollapseRowSpan = false
+        configuration.isIgnoreGraphics = false
+        configuration.isIgnorePageMargins = true
+        configuration.isWhitePageBackground = false
+        configuration.isRemoveEmptySpaceBetweenRows = true
+        configuration.isRemoveEmptySpaceBetweenColumns = true
+
+        excelExporter.setConfiguration(configuration)
+        excelExporter.exportReport()
+
+        return outputStream.toByteArray()
+    }
+
+    fun exportReportVoucherDetail(): ByteArray {
+        val lstDataExport = paymentRepository.getDataReportVoucherDetail()
+        val reportStream = this::class.java.getResourceAsStream("/jasper-templates/payment/BAO_CAO_SU_DUNG_VOUCHER_CHI_TIET.jrxml")
+            ?: throw RuntimeException("Không tìm thấy file BAO_CAO_SU_DUNG_VOUCHER_CHI_TIET.jrxml")
+        val jasperReport = JasperCompileManager.compileReport(reportStream)
+
+        val params = hashMapOf<String, Any>()
+
+        val dataSource = JRBeanCollectionDataSource(lstDataExport)
+
+        val jasperPrint = JasperFillManager.fillReport(
+            jasperReport,
+            params,
+            dataSource
+        )
+
+        val outputStream = ByteArrayOutputStream()
+
+        // Thay đổi từ JRPdfExporter sang JRXlsxExporter
+        val excelExporter = JRXlsxExporter()
+        excelExporter.setExporterInput(SimpleExporterInput(jasperPrint))
+        excelExporter.setExporterOutput(SimpleOutputStreamExporterOutput(outputStream))
+
+        // Cấu hình Excel
+        val configuration = SimpleXlsxReportConfiguration()
+        configuration.isOnePagePerSheet = false // Tất cả dữ liệu trong 1 sheet
+        configuration.isDetectCellType = true // Tự động detect kiểu dữ liệu (số, text)
+        configuration.isCollapseRowSpan = false
+        configuration.isIgnoreGraphics = false
+        configuration.isIgnorePageMargins = true
+        configuration.isWhitePageBackground = false
+        configuration.isRemoveEmptySpaceBetweenRows = true
+        configuration.isRemoveEmptySpaceBetweenColumns = true
+
+        excelExporter.setConfiguration(configuration)
+        excelExporter.exportReport()
+
+        return outputStream.toByteArray()
+    }
+
 }

@@ -432,6 +432,7 @@ FROM hms.fee hf
          LEFT JOIN hms.patient hp ON hf.pid = hp.id
          LEFT JOIN system.sys_category gender ON hp.gender = gender.id AND gender.is_deleted = FALSE AND gender.is_active = TRUE
          LEFT JOIN system.sys_employee se ON hf.fee_emp = se.id
+         LEFT JOIN hms.invoice_header ih ON hf.id = ih.fee_id
 WHERE hf.is_active = TRUE
   AND hf.is_deleted = FALSE
   AND hp.is_deleted = FALSE

@@ -94,4 +94,9 @@ class FeeController(
         @PathVariable feeId: UUID
     ) = BaseResponse(feeService.getInfoBuyerByFeeId(feeId))
 
+    @PostMapping("{invoiceHeaderId}/publish")
+    fun publishInvoice(
+        @PathVariable invoiceHeaderId: UUID,
+    ) = BaseResponse(feeService.publishInvoice(invoiceHeaderId))
+
 }

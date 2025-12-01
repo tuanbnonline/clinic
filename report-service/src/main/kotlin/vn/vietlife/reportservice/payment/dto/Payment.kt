@@ -490,20 +490,28 @@ interface ReportPromotionProgramDataModel {
     val promotionProgramName: String?
 }
 
-interface ReportVoucherDataModel {
+interface ReportVoucherAggregateDataModel {
     val voucherId: UUID?
     val voucherCode: String?
     val voucherName: String?
-    val fromDate: String?
-    val toDate: String?
-    val registerType: String?
+    val promotionProgramName: String?
+    val effectiveDate: String?
+    val expireDate: String?
     val applicableObject: String?
     val description: String?
-    val releaseQuantity: Int?
-    val quantityToCustomers: Int?
-    val releaseQuantityMinusUsed: Int?
-    val used: Int?
-    val notUsed: Int?
-    val startNo: Int?
-    val endNo: Int?
+    val quantity: Int?
+    val quantityCustomer: Int?
+    val inventoryQuantity: Int?
+}
+
+interface ReportVoucherDetailDataModel {
+    val registerCode: String?
+    val patientCode: String?
+    val patientName: String?
+    val phoneNumber: String?
+    val yearOfBirth: String?
+    val age: String?
+    val fullAddress: String?
+    val totalVoucherAmount: BigDecimal?
+    val voucherSerial: String?
 }

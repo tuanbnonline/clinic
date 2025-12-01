@@ -293,4 +293,24 @@ class PaymentController(
             .body(excelBytes)
     }
 
+    @GetMapping("voucher-aggregate")
+    fun exportReportVoucherAggregate(): ResponseEntity<ByteArray> {
+        val excelBytes = paymentService.exportReportVoucherAggregate()
+
+        return ResponseEntity.ok()
+            .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=bc_sd_voucher_tong_hop.xlsx")
+            .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+            .body(excelBytes)
+    }
+
+    @GetMapping("voucher-detail")
+    fun exportReportVoucherDetail(): ResponseEntity<ByteArray> {
+        val excelBytes = paymentService.exportReportVoucherDetail()
+
+        return ResponseEntity.ok()
+            .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=bc_sd_voucher_chi_tiet.xlsx")
+            .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+            .body(excelBytes)
+    }
+
 }
