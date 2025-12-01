@@ -6,10 +6,13 @@ import net.sf.jasperreports.engine.JasperExportManager
 import net.sf.jasperreports.engine.JasperFillManager
 import net.sf.jasperreports.engine.JasperPrint
 import net.sf.jasperreports.engine.data.JRBeanCollectionDataSource
+import org.slf4j.LoggerFactory
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Service
 import vn.vietlife.core.constant.outpatient.TreatmentPlan
 import vn.vietlife.reportservice.form.payload.RegisterOrderPrintRequest
 import vn.vietlife.reportservice.form.repository.ExaminationReportRepository
+import vn.vietlife.reportservice.utils.CodeGenerator
 import vn.vietlife.utils.mapper.toMapParams
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -20,6 +23,8 @@ import java.util.*
 class ExaminationReportService(
     private val categoryReportService: CategoryReportService,
     private val examinationReportRepository: ExaminationReportRepository,
+    @param:Value("\${barcode.report.url}")
+    private val barcodeReportUrl: String
 ) {
     //Đơn thuốc
     fun examPrescription(prescriptionCode: String): ByteArray {
@@ -55,6 +60,8 @@ class ExaminationReportService(
             ?.toMutableMap()
             ?: mutableMapOf()
 
+        CodeGenerator.generateQrAndBarcode(prescriptionParams, barcodeReportUrl)
+
         val detail = examinationReportRepository
             .findRegisterPrescriptionDetail(registerCode)
             .map { it.toMapParams(false) }
@@ -80,6 +87,8 @@ class ExaminationReportService(
                 TreatmentPlan.getLabel(it).toString()
             } ?: ""
 
+        CodeGenerator.generateQrAndBarcode(examinationResultParams, barcodeReportUrl)
+
         val jasperPrint =
             JasperFillManager.fillReport(jasperReport, (siteParams + examinationResultParams), JREmptyDataSource())
         return JasperExportManager.exportReportToPdf(jasperPrint)
@@ -100,6 +109,8 @@ class ExaminationReportService(
             examinationResult.treatmentPlan?.let {
                 TreatmentPlan.getLabel(it).toString()
             } ?: ""
+
+        CodeGenerator.generateQrAndBarcode(examinationResultParams, barcodeReportUrl)
 
         val services = mapOf(
             "SERVICES" to examinationReportRepository.findExamServices(examNumber)
@@ -152,6 +163,8 @@ class ExaminationReportService(
             ?.toMutableMap()
             ?: mutableMapOf()
 
+        CodeGenerator.generateQrAndBarcode(prescriptionParams, barcodeReportUrl)
+
         val detail = examinationReportRepository
             .findExamPrescriptionManualDetail(examId)
             .map { it.toMapParams(false) }
@@ -176,6 +189,8 @@ class ExaminationReportService(
                 ?.toMapParams()
                 ?.toMutableMap()
                 ?: mutableMapOf()
+
+            CodeGenerator.generateQrAndBarcode(registerOrderParams, barcodeReportUrl)
 
             // Lấy danh sách dịch vụ
             val services = examinationReportRepository
@@ -219,6 +234,8 @@ class ExaminationReportService(
                 ?.toMapParams()
                 ?.toMutableMap()
                 ?: mutableMapOf()
+
+        CodeGenerator.generateQrAndBarcode(prescriptionParams, barcodeReportUrl)
 
         val detail = examinationReportRepository
             .findPrescriptionDetail(examCode)
@@ -265,6 +282,8 @@ class ExaminationReportService(
                     .toMutableMap()
             } ?: mutableMapOf()
 
+        CodeGenerator.generateQrAndBarcode(registerOrderParams, barcodeReportUrl)
+
         val services = examinationReportRepository
             .findRegisterOrderServicesSummary(registerOrderNumberList)
             .map { it.toMapParams(false) }
@@ -308,6 +327,7 @@ class ExaminationReportService(
                 baseMap
             } ?: mutableMapOf()
 
+        CodeGenerator.generateQrAndBarcode(prescriptionParams, barcodeReportUrl)
 
         val dataSource = JRBeanCollectionDataSource(mutableListOf<String>())
 
@@ -327,6 +347,8 @@ class ExaminationReportService(
             .findReferralHospitalization(examNumber)
             .toMapParams()
             .toMutableMap()
+
+        CodeGenerator.generateQrAndBarcode(referralHospitalizationParams, barcodeReportUrl)
 
         val jasperPrint = JasperFillManager.fillReport(
             jasperReport,
