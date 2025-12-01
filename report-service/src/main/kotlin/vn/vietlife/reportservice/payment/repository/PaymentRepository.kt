@@ -1219,19 +1219,23 @@ GROUP BY hp.code, hr.code, hp.full_name, gender.name, hr.age, hp.phone_number,
 
     @Query(
         """
-       SELECT hrs.id                   AS registerServiceId,
-       hrs.service_group_id     AS serviceGroupId,
-       sg.name                  AS serviceGroupName,
-       ss.name                  AS serviceName,
-       hrs.price                AS price,
-       hrs.quantity             AS quantity,
-       hrs.price * hrs.quantity AS intoMoney
+       SELECT hrs.id                                                               AS registerServiceId,
+       hrs.service_group_id                                                 AS serviceGroupId,
+       sg.name                                                              AS serviceGroupName,
+       ss.name                                                              AS serviceName,
+       hrs.price                                                            AS price,
+       hrs.quantity                                                         AS quantity,
+       hrs.price * hrs.quantity                                             AS intoMoney,
+       COALESCE(sid.insurance_amount, 0)                                    AS insuranceAmount,
+       (hrs.price * hrs.quantity - COALESCE(sid.insurance_amount, 0))       AS patientAmount
 FROM hms.register_service hrs
          LEFT JOIN system.sys_service_group sg ON hrs.service_group_id = sg.id
          LEFT JOIN system.sys_service ss ON hrs.service_id = ss.id
+         LEFT JOIN hms.service_insurance_detail sid ON hrs.id = sid.register_service_id
 WHERE hrs.register_id = :registerId
-  AND hrs.is_deleted = FALSE AND hrs.is_active = TRUE
-AND hrs.fee_status = cast(:#{#feeStatus.name} as hms.fee_status )
+  AND hrs.is_deleted = FALSE
+  AND hrs.is_active = TRUE
+  AND hrs.fee_status = cast(:#{#feeStatus.name} as hms.fee_status)
     """, nativeQuery = true
     )
     fun getLstRegisterServicePendingInsuranceByRegisterId(registerId: UUID?, feeStatus: FeeStatus): List<RegisterServicePendingInsurance>
@@ -1310,4 +1314,67 @@ ORDER BY fd.created_at DESC
         """, nativeQuery = true
     )
     fun getDataExportReportPromotionProgram(promotionProgramId: UUID): List<ReportPromotionProgramDataModel>
+
+    @Query(
+        value = """
+        SELECT fd.id                           AS feeDetailId,
+        TO_CHAR(r.register_date, 'DD/MM/YYYY') AS registerDate,
+       r.code                                  AS registerCode,
+       p.code                                  AS patientCode,
+       p.full_name                             AS patientName,
+       p.phone_number                          AS phoneNumber,
+       gender.name                             AS gender,
+       p.year_of_birth                         AS yearOfBirth,
+       r.age                                   AS age,
+       p.full_address                          AS fullAddress,
+       sg.name                                 AS groupServiceName,
+       ss.name                                 AS serviceName,
+       fd.quantity                             AS quantity,
+       fd.fee_price_base                       AS feePriceBase,
+       fd.fee_total_revenue                    AS feeTotalRevenue,
+       (rs.cost + rs.additional_fee)           AS costAndAdditionalFee,
+       fd.fee_discount                         AS feeDiscount,
+       (fd.fee_discount / fd.fee_total_amount) AS discountRate,
+       discount.name                           AS discountReason,
+       fdi.discount_ref_no                     AS discountRefNo,
+       fd.fee_total_amount                     AS feeTotalAmount,
+       pp.name                                 AS promotionProgramName
+
+
+FROM hms.fee_detail fd
+         LEFT JOIN hms.fee f on f.id = fd.fee_id
+         LEFT JOIN hms.patient p ON f.pid = p.id
+         LEFT JOIN hms.register r ON f.register_id = r.id
+         JOIN hms.register_service rs ON fd.fee_item_id = rs.id
+         LEFT JOIN system.sys_category gender ON p.gender = gender.id
+         LEFT JOIN system.sys_service ss ON rs.service_id = ss.id
+         LEFT JOIN system.sys_service_group sg ON rs.service_group_id = sg.id
+         LEFT JOIN hms.fee_discount fdi ON f.fee_discount_id = fdi.id
+         LEFT JOIN system.sys_category discount ON fdi.discount_reason = discount.id
+         LEFT JOIN (
+    -- Nhánh VOUCHER
+    SELECT fdi1.id as fdi_id,
+           pv.program_id
+    FROM hms.fee_discount fdi1
+             JOIN hms.voucher_serial vs ON fdi1.discount_ref = vs.id
+             JOIN hms.voucher v ON vs.voucher_id = v.id
+             JOIN hms.promotion_voucher pv ON v.id = pv.voucher_id
+    WHERE fdi1.discount_reason_code = 'VOUCHER'
+
+    UNION ALL
+
+    -- Nhánh MEMBERSHIP
+    SELECT fdi2.id as fdi_id,
+           pm.program_id
+    FROM hms.fee_discount fdi2
+             JOIN hms.membership_serial ms ON fdi2.discount_ref = ms.id
+             JOIN hms.membership_card mc ON ms.membership_id = mc.id
+             JOIN hms.promotion_membership pm ON mc.id = pm.membership_card_id
+    WHERE fdi2.discount_reason_code = 'MEMBERSHIP_CARD') discount_program ON discount_program.fdi_id = fdi.id
+         INNER JOIN hms.promotion_program pp ON pp.id = discount_program.program_id
+WHERE pp.id = :promotionProgramId
+ORDER BY fd.created_at DESC
+        """, nativeQuery = true
+    )
+    fun getDataExportReportVoucherUsed(): List<ReportVoucherDataModel>
 }
