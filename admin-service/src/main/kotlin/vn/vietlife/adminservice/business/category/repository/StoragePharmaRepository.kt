@@ -20,4 +20,17 @@ interface StoragePharmaRepository:JpaRepository<StoragePharma, UUID> {
         and (coalesce(:#{#search.keyword},null) is null or lower(function('unaccent',p.name) ) like concat('%',lower(function('unaccent',:#{#search.keyword})),'%')) 
     """)
     fun search(search: SearchStoragePharmaRequest, pageable: Pageable): Page<StoragePharmaResponse>
+
+    @Query(
+        """
+               select exists(
+            select 1 
+            from StoragePharma sp
+                left join Pharma p on sp.pharmaId = p.id and p.isDeleted = false and p.isActive = true
+            where sp.storageId = :storageId
+            and p.pharmaType not in :pharmaTypes and p.id is not null
+        )
+    """
+    )
+    fun existsByStorageIdAndPharmaTypesNot(storageId: UUID, pharmaTypes: List<UUID>): Boolean
 }

@@ -128,16 +128,13 @@ class RegisterPolicyService(
     }
 
     private fun cancelFeeDiscount(registerId: UUID, entities: List<RegisterPolicyEntity>) {
-        val group = entities.groupBy { it.typePolicy }
-        //Huy voucher
         //Xoa nhung refId ma khong duoc gui len => huy nhung mien giam co discountRef do di
         try {
-
-        paymentClient.deleteByDiscountRefIdNotAndRegisterId(
-            DeleteByRegisterPolicy(
-                registerId = registerId,
-                discountRefs = entities.mapNotNull { it.refId }
-            ))
+            paymentClient.deleteByDiscountRefIdNotAndRegisterId(
+                DeleteByRegisterPolicy(
+                    registerId = registerId,
+                    discountRefs = entities.mapNotNull { it.refId }
+                ))
         } catch (e: Exception) {
             logger.error("Error in cancel fee discount: ${e.message}", e)
         }
