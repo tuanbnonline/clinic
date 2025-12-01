@@ -41,4 +41,12 @@ class StockIssueController(
     @GetMapping("/distribute-pharma")
     fun getDistributedPharma(stockRequestId: UUID) =
         BaseResponse(stockIssueService.getDistributedPharma(stockRequestId))
+
+    @GetMapping("/patient/unregister-stock-wastage")
+    fun getUnregisteredWastage(storageId: UUID, pageable: Pageable) =
+        BaseResponse(stockIssueService.getUnregisterStockWastage(storageId, pageable))
+
+    @PostMapping("/patient/calculate-stock-wastage")
+    fun calculateStockWastage(stockWastageIds: ArrayList<UUID>) =
+        BaseResponse(stockIssueService.calculateStockWastage(stockWastageIds))
 }
