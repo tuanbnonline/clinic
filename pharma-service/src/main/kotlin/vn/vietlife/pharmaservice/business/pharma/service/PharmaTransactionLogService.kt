@@ -23,8 +23,12 @@ class PharmaTransactionLogService(
         detail: StockDocumentDetail,
         stockRef: StockDocument? = null,
     ): PharmaTransactionLog {
+        val storageId = when (type) {
+            PharmaTransactionLogType.RECEIPT -> stockDocument.storageInId
+            PharmaTransactionLogType.ISSUE -> stockDocument.storageOutId
+        }
         requireNotNull(detail.pharmaId) { "PharmaId is required" }
-        requireNotNull(stockDocument.storageInId) { "StorageInId is required" }
+        requireNotNull(storageId) { "StorageId is required" }
         requireNotNull(detail.batchNumber) { "BatchNumber is required" }
 
         val refDocument = stockRef ?: stockDocumentRepository.findById(
@@ -33,12 +37,13 @@ class PharmaTransactionLogService(
         )
             .orElseThrow { PharmaTransactionLogInvalidException("notValid", "Cannot found stock supplier") }
         val quantityBefore =
-            getQuantityBeforeByPharmaId(detail.pharmaId!!, refDocument.storageInId!!, detail.batchNumber!!)
+            getQuantityBeforeByPharmaId(detail.pharmaId!!, storageId, detail.batchNumber!!)
 
         val quantity = when (type) {
             PharmaTransactionLogType.RECEIPT -> detail.quantity ?: 0.0
             PharmaTransactionLogType.ISSUE -> -(detail.quantity ?: 0.0)
         }
+
 
         val pharmaTransactionLog = PharmaTransactionLog(
             pharmaId = detail.pharmaId,
@@ -55,7 +60,7 @@ class PharmaTransactionLogService(
             stockDocumentId = stockDocument.id,
             stockDocumentCode = stockDocument.code,
             stockDocumentDate = stockDocument.date,
-            storageId = stockDocument.storageInId,
+            storageId = storageId,
             quantityBefore = quantityBefore,
             quantityTransaction = quantity,
             quantityAfter = quantityBefore + quantity,

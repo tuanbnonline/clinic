@@ -12,6 +12,8 @@ import vn.vietlife.adminservice.business.category.entity.Storage
 import vn.vietlife.adminservice.business.category.exception.CategoryDuplicateCodeException
 import vn.vietlife.adminservice.business.category.exception.DepartmentStorageNotFoundException
 import vn.vietlife.adminservice.business.category.repository.DepartmentStorageRepository
+import vn.vietlife.adminservice.business.category.repository.StorageNormRepository
+import vn.vietlife.adminservice.business.category.repository.StoragePharmaRepository
 import vn.vietlife.adminservice.business.category.repository.StorageRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
 import vn.vietlife.adminservice.business.category.service.StorageParentService
@@ -29,6 +31,8 @@ class StorageService(
     private val requestUtils: RequestUtils,
     private val modelMapper: ModelMapper,
     private val departmentStorageRepository: DepartmentStorageRepository,
+    private val storageNormRepository: StorageNormRepository,
+    private val storagePharmaRepository: StoragePharmaRepository,
 ) : ACategoryService<Storage>(repository, objectMapper) {
     override val categoryType: CategoryType
         get() = CategoryType.STORAGE
@@ -50,7 +54,9 @@ class StorageService(
     }
 
     fun patchStorage(storageId: UUID, body: StorageConfigRequest): Storage {
-        //TODO: check code unique here
+        if (repository.existsByIdNotAndCodeAndIsDeleted(storageId, body.code!!)) {
+            throw CategoryDuplicateCodeException("duplicateCode", "Mã kho đã tồn tại")
+        }
 
         return findById(storageId).apply {
             code = body.code

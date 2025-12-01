@@ -13,6 +13,7 @@ import vn.vietlife.pharmaservice.business.pharma.dto.request.stockissue.StockIss
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocPurposeProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockIssueDetailItemProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.stockissue.CalculateStockWastageResponse
 import vn.vietlife.pharmaservice.business.pharma.dto.response.stockissue.StockIssueDetailResponse
 import vn.vietlife.pharmaservice.business.pharma.dto.response.stockissue.StockIssueDistributedPharmaDetail
 import vn.vietlife.pharmaservice.business.pharma.dto.response.stockissue.StockIssueDistributedPharmaResponse
@@ -197,6 +198,16 @@ class StockIssueService(
         }
         rs.details = details
         return rs
+    }
+
+    fun getUnregisterStockWastage(storageId: UUID, pageable: Pageable): Page<StockDocumentProjection> {
+        return stockDocumentRepository.searchUnregisterStockWastage(
+            storageId, pageable, getPurposeIdByCode(StockDocPurpose.XTH)!!
+        )
+    }
+
+    fun calculateStockWastage(stockWastageIds: List<UUID>): List<CalculateStockWastageResponse> {
+        return stockDocumentRepository.calculateStockWastage(stockWastageIds)
     }
 
 
