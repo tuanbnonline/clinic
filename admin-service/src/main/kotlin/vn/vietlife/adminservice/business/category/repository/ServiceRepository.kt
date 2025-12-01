@@ -86,7 +86,7 @@ interface ServiceRepository : ICategoryHasCodeRepository<Service> {
 
     @Query(
         """
-        SELECT new vn.vietlife.adminservice.business.category.dto.response.service.ServicePriceDTO(s.id, s.code, s.name, s.serviceGroupId, spd.price, spd.typePriceId, spd.id)
+        SELECT new vn.vietlife.adminservice.business.category.dto.response.service.ServicePriceDTO(s.id, s.code, s.name, s.orderNum, s.serviceGroupId, '', 0, spd.price, spd.typePriceId, spd.id)
         FROM Service s
             LEFT JOIN ServiceCombo sc ON sc.id = :serviceComboId AND sc.isActive = true and sc.isDeleted = false
             LEFT JOIN ServicePriceDetail spd ON s.id = spd.serviceId AND spd.typePriceId = sc.servicePriceType
@@ -108,24 +108,16 @@ interface ServiceRepository : ICategoryHasCodeRepository<Service> {
 
     @Query(
         """
-        SELECT new vn.vietlife.adminservice.business.category.dto.response.service.ServicePriceDTO(s.id, s.code, s.name, sg.id, spd.price, spd.typePriceId, spd.id)
+        SELECT new vn.vietlife.adminservice.business.category.dto.response.service.ServicePriceDTO(s.id, s.code, s.name, s.orderNum, s.serviceGroupId, sg.name, sg.orderNum, spd.price, spd.typePriceId, spd.id)
         FROM Service s
             LEFT JOIN CustomerPriceService cps ON cps.customerType = :registerTypeId AND cps.isDefault = TRUE 
             LEFT JOIN ServiceGroup sg ON sg.id = s.serviceGroupId AND sg.isActive = true AND sg.isDeleted = false
             LEFT JOIN ServicePriceDetail spd ON s.id = spd.serviceId AND spd.siteId = :siteId AND spd.typePriceId = cps.priceType
-        WHERE s.isActive = true AND s.isDeleted = false AND s.serviceGroupId = :serviceGroupId
-            AND (unaccent(s.code) ILIKE unaccent(:keyword) OR unaccent(s.name) ILIKE unaccent(:keyword))
-            AND spd.price is not null
+        WHERE s.isActive = true AND s.isDeleted = false
         ORDER BY s.orderNum
     """
     )
-    fun findServicePriceByGroup(
-        serviceGroupId: UUID,
-        keyword: String,
-        registerTypeId: UUID,
-        siteId: UUID,
-        pageable: Pageable,
-    ): Page<ServicePriceDTO>
+    fun findServicePriceByGroup(registerTypeId: UUID, siteId: UUID): List<ServicePriceDTO>
 
     @Query(
         """
@@ -187,11 +179,13 @@ interface ServiceRepository : ICategoryHasCodeRepository<Service> {
     )
     fun findMaxCodeNumber(): Int?
 
-    @Query("""
+    @Query(
+        """
         SELECT s FROM Service s
             JOIN ServiceGroup sg ON sg.id = s.serviceGroupId AND sg.isDeleted = FALSE AND sg.isActive = TRUE
         WHERE sg.id = :serviceGroupId
-    """)
+    """
+    )
     fun findByServiceGroupId(serviceGroupId: UUID): List<Service>
 
     @Query(

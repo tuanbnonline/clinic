@@ -9,20 +9,19 @@ interface VitalSignRepository : JpaRepository<VitalSignEntity, UUID> {
     @Query(
         """
         SELECT MAX(vs.version) FROM VitalSignEntity vs 
-        WHERE vs.registerId = :registerId AND vs.patientId = :patientId
+        WHERE vs.registerId = :registerId
     """
     )
-    fun findLatestVersionByRegisterAndPatient(registerId: UUID, patientId: UUID): Int?
+    fun findLatestVersionByRegister(registerId: UUID): Int?
 
     @Query(
         """
         SELECT vs FROM VitalSignEntity vs 
-        WHERE vs.registerId = :registerId AND vs.patientId = :patientId
-            AND vs.isDeleted = false AND vs.isActive = true 
+        WHERE vs.registerId = :registerId AND vs.isDeleted = false AND vs.isActive = true 
         ORDER BY vs.version DESC LIMIT 1
     """
     )
-    fun findLatestVitalSignByRegisterAndPatient(registerId: UUID, patientId: UUID): VitalSignEntity?
+    fun findLatestVitalSignByRegister(registerId: UUID): VitalSignEntity?
 
     @Query(
         """

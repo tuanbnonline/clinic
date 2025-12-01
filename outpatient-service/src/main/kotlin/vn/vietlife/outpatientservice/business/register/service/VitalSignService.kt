@@ -9,10 +9,12 @@ import java.util.*
 @Service
 class VitalSignService(
     private val vitalSignRepository: VitalSignRepository,
+    private val registerService: RegisterService
 ) {
     fun saveVitalSign(vitalSign: VitalSignEntity): VitalSignEntity {
-        var latestVersion =
-            vitalSignRepository.findLatestVersionByRegisterAndPatient(vitalSign.registerId, vitalSign.patientId)
+        val register = registerService.findById(vitalSign.registerId)
+
+        var latestVersion = vitalSignRepository.findLatestVersionByRegister(vitalSign.registerId)
         if (latestVersion == null) {
             latestVersion = 1
         } else {
@@ -20,6 +22,8 @@ class VitalSignService(
         }
 
         vitalSign.version = latestVersion
+        vitalSign.regNum = register.code
+        vitalSign.patientId = register.patientId
 
         return vitalSignRepository.save(vitalSign)
     }
@@ -29,8 +33,8 @@ class VitalSignService(
             .orElseThrow { VitalSignNotFoundException("vitalSignNotFound", "Vital sign not found") }
     }
 
-    fun getLatestVitalSign(registerId: UUID, patientId: UUID) =
-        vitalSignRepository.findLatestVitalSignByRegisterAndPatient(registerId, patientId)
+    fun getLatestVitalSign(registerId: UUID) =
+        vitalSignRepository.findLatestVitalSignByRegister(registerId)
 
     fun getByPatient(patientId: UUID) = vitalSignRepository.findByPatient(patientId)
 

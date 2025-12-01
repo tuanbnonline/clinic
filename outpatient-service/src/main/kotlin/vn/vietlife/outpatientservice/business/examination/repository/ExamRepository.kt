@@ -208,11 +208,11 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID> {
         WHERE p.code ILIKE :#{#searchModel.pid}
           AND r.code ILIKE :#{#searchModel.registerCode}
           AND p.full_name ILIKE :#{#searchModel.fullName}
-          AND (CAST(:#{#searchModel.doctorId} as bigint) IS NULL OR emp.id = :#{#searchModel.doctorId})
+          AND (CAST(:#{#searchModel.doctorId} as uuid) IS NULL OR emp.id = :#{#searchModel.doctorId})
           AND e.exam_date BETWEEN :#{#searchModel.examDateFrom} AND :#{#searchModel.examDateTo}
-          AND (CAST(:#{#searchModel.departmentId} as bigint) IS NULL OR d.id = :#{#searchModel.departmentId})
-          AND (CAST(:#{#searchModel.registerTypeId} as bigint) IS NULL OR registerType.id = :#{#searchModel.registerTypeId})
-          AND (CAST(:#{#searchModel.nursingLevel} as bigint) IS NULL OR en.level = :#{#searchModel.nursingLevel})
+          AND (CAST(:#{#searchModel.departmentId} as uuid) IS NULL OR d.id = :#{#searchModel.departmentId})
+          AND (CAST(:#{#searchModel.registerTypeId} as uuid) IS NULL OR registerType.id = :#{#searchModel.registerTypeId})
+          AND (CAST(:#{#searchModel.nursingLevel} as uuid) IS NULL OR en.level = :#{#searchModel.nursingLevel})
         ORDER BY e.exam_date DESC
     """, nativeQuery = true
     )

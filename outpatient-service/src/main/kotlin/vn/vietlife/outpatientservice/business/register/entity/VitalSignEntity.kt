@@ -1,10 +1,6 @@
 package vn.vietlife.outpatientservice.business.register.entity
 
-import jakarta.persistence.Entity
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
+import jakarta.persistence.*
 import vn.vietlife.utils.audit.BaseEntity
 import java.util.*
 
@@ -14,8 +10,8 @@ data class VitalSignEntity(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     val id: UUID?,
-    val regNum: String,
-    val patientId: UUID,
+    var regNum: String?,
+    var patientId: UUID?,
     val registerId: UUID,
     var version: Int?,
     val bodyTemp: Double?,

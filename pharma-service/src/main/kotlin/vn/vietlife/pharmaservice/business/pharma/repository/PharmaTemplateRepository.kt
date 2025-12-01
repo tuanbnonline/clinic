@@ -5,7 +5,6 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.core.constant.pharma.PharmaTemplateType
-import vn.vietlife.core.constant.user.UserStatus
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.PharmaTemplateProjection
 import vn.vietlife.pharmaservice.business.pharma.entity.PharmaTemplate
 import java.util.*
@@ -36,6 +35,7 @@ interface PharmaTemplateRepository : JpaRepository<PharmaTemplate, UUID> {
             WHERE (:type IS NULL OR pt.type = cast(:#{#type.name} as hms.pharma_template_type) )
                 AND pt.name ILIKE :pharmaTemplateName
                 AND (:ownerId IS NULL OR pt.owner_id = :ownerId)    
+                AND pt.is_deleted = false
         """, nativeQuery = true
     )
     fun searchPharmaTemplate(

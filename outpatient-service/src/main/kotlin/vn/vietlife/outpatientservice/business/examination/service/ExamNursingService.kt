@@ -66,12 +66,18 @@ class ExamNursingService(
     fun saveNursing(registerId: UUID, examId: UUID, examNursing: ExamNursingResponse) {
         val savedNursing = examNursingRepository.findByExamId(examId)
         var nursing = ExamNursingEntity(registerId, examId, examNursing)
+        val details = getNursingDetail(nursing.id!!)
+
         if (savedNursing != null) {
             nursing.id = savedNursing.id
+            nursing.status = if (details.isEmpty()) {
+                ExamNursingStatus.NOT_CARED
+            } else {
+                ExamNursingStatus.IN_PROGRESS
+            }
         }
         nursing = examNursingRepository.save(nursing)
 
-        val details = getNursingDetail(nursing.id!!)
         details.forEach {
             examNursingPrescriptionRepository.deleteAll(getNursingPrescription(it.id!!))
         }
