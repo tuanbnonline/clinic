@@ -18,6 +18,10 @@ class MembershipCardSerialController(
     fun search(search: SearchCardSerialRequest, pageable: Pageable) =
         BaseResponse(membershipCardSerialService.search(search, pageable))
 
+    @GetMapping("/with-members")
+    fun searchWithMember(search: SearchCardSerialRequest, pageable: Pageable) =
+        BaseResponse(membershipCardSerialService.searchWithMember(search, pageable))
+
     @PostMapping
     fun assignCustomer(@RequestBody request: AssignCustomerSerialRequest) =
         BaseResponse(membershipCardSerialService.assignCustomer(request))
