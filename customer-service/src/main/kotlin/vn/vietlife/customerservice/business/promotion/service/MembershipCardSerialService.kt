@@ -11,6 +11,7 @@ import vn.vietlife.customerservice.business.promotion.dto.request.AssignCustomer
 import vn.vietlife.customerservice.business.promotion.dto.request.MembershipCardSerialRequest
 import vn.vietlife.customerservice.business.promotion.dto.request.SearchCardSerialRequest
 import vn.vietlife.customerservice.business.promotion.entity.MembershipCard
+import vn.vietlife.customerservice.business.promotion.entity.MembershipCardMember
 import vn.vietlife.customerservice.business.promotion.entity.MembershipPublish
 import vn.vietlife.customerservice.business.promotion.entity.MembershipSerial
 import vn.vietlife.customerservice.business.promotion.exception.MembershipCardNotFoundException
@@ -27,6 +28,7 @@ class MembershipCardSerialService(
     private val repository: MembershipCardSerialRepository,
     private val membershipCardRepository: MembershipCardRepository,
     private val modelMapper: ModelMapper,
+    private val membershipCardMemberService: MembershipCardMemberService,
 ) {
 
     fun save(entity: MembershipSerial): MembershipSerial {
@@ -63,6 +65,10 @@ class MembershipCardSerialService(
         return repository.search(search, pageable)
     }
 
+    fun searchWithMember(search: SearchCardSerialRequest, pageable: Pageable): Page<MembershipSerialProjection> {
+        return repository.searchWithMember(search, pageable)
+    }
+
     fun searchCloseMemberCard(search: SearchCardSerialRequest, pageable: Pageable): Page<MembershipSerialProjection> {
         return repository.searchCloseMemberCard(search, pageable)
     }
@@ -84,6 +90,18 @@ class MembershipCardSerialService(
             customerId = request.customerId
             expireDate = serial.issueDate?.plusMonths(card.duration?.toLong() ?: 0)
         }
+
+        membershipCardMemberService.saveMembershipCardMemberMain(
+            MembershipCardMember(
+                membershipCardSerialId = serial.id,
+                customerId = request.customerId,
+                membershipCardSerial = serial.serial,
+                membershipCardId = serial.membershipId,
+                membershipCardPublishId = serial.membershipPublishId,
+                isMainCustomer = true,
+                relationId = null,
+            )
+        )
         return repository.save(serial)
     }
 

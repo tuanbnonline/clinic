@@ -102,7 +102,6 @@ class ExamService(
     ): ExamEntity {
         val countExam = examRepository.countByRegisterId(register.id!!)
 
-
         val examEntity =
             ExamEntity().apply {
                 siteId = requestUtils.getSiteId()
@@ -118,6 +117,10 @@ class ExamService(
                 examStatus = ExaminationStatus.NEW
             }
         return examRepository.save(examEntity)
+    }
+
+    fun countByRegisterId(registerId: UUID): Long {
+        return examRepository.countByRegisterId(registerId)
     }
 
     fun checkServiceAndSaveExam(
@@ -158,6 +161,10 @@ class ExamService(
 
     private fun isMedicalExamService(serviceId: UUID?): Boolean {
         return examRepository.isMedicalExamService(serviceId)
+    }
+
+    fun getMedicalExamServiceIds(serviceIds: List<UUID>): List<UUID> {
+        return examRepository.findMedicalExamServices(serviceIds)
     }
 
     fun saveExam(exam: ExamEntity) = examRepository.save(exam)

@@ -208,11 +208,11 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID> {
         WHERE p.code ILIKE :#{#searchModel.pid}
           AND r.code ILIKE :#{#searchModel.registerCode}
           AND p.full_name ILIKE :#{#searchModel.fullName}
-          AND (CAST(:#{#searchModel.doctorId} as bigint) IS NULL OR emp.id = :#{#searchModel.doctorId})
+          AND (CAST(:#{#searchModel.doctorId} as uuid) IS NULL OR emp.id = :#{#searchModel.doctorId})
           AND e.exam_date BETWEEN :#{#searchModel.examDateFrom} AND :#{#searchModel.examDateTo}
-          AND (CAST(:#{#searchModel.departmentId} as bigint) IS NULL OR d.id = :#{#searchModel.departmentId})
-          AND (CAST(:#{#searchModel.registerTypeId} as bigint) IS NULL OR registerType.id = :#{#searchModel.registerTypeId})
-          AND (CAST(:#{#searchModel.nursingLevel} as bigint) IS NULL OR en.level = :#{#searchModel.nursingLevel})
+          AND (CAST(:#{#searchModel.departmentId} as uuid) IS NULL OR d.id = :#{#searchModel.departmentId})
+          AND (CAST(:#{#searchModel.registerTypeId} as uuid) IS NULL OR registerType.id = :#{#searchModel.registerTypeId})
+          AND (CAST(:#{#searchModel.nursingLevel} as uuid) IS NULL OR en.level = :#{#searchModel.nursingLevel})
         ORDER BY e.exam_date DESC
     """, nativeQuery = true
     )
@@ -247,6 +247,16 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID> {
     )
     fun isMedicalExamService(serviceId: UUID?, serviceTypeCode: String = ServiceType.KB.code): Boolean
 
+    @Query(
+        """
+            select s.id
+            from system.sys_service s
+                     left join system.sys_service_group sg on s.service_group_id = sg.id and sg.is_deleted = false and s.is_active = true
+                     left join system.sys_category serviceType on serviceType.id = sg.type_id and serviceType.is_deleted = false AND serviceType.is_active = true
+            where s.id IN (:serviceIds) and serviceType.code = :serviceTypeCode
+    """, nativeQuery = true
+    )
+    fun findMedicalExamServices(serviceIds: List<UUID>, serviceTypeCode: String = ServiceType.KB.code): List<UUID>
 
     fun deleteByRegisterId(registerId: UUID): List<ExamEntity>
 

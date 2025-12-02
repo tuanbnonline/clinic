@@ -16,6 +16,7 @@ import vn.vietlife.fileservice.service.StorageService
 import vn.vietlife.minio.dto.ObjectFileDTO
 import vn.vietlife.utils.payload.BaseResponse
 import vn.vietlife.utils.validator.commons.multipartfile.FileUploadConstraint
+import vn.vietlife.utils.validator.commons.multipartfile.FileUploadConstraintList
 import java.util.*
 
 @RestController
@@ -66,7 +67,8 @@ class FileController(
 
     @PostMapping("/local/multi-upload")
     fun uploadLocalMultipleFiles(
-        @RequestPart files: List<@FileUploadConstraint MultipartFile>,
+        @FileUploadConstraintList
+        @RequestPart files: List<MultipartFile>,
         @RequestParam objectId: UUID,
         @RequestParam objectType: ObjectType,
     ) = BaseResponse(
@@ -103,7 +105,8 @@ class FileController(
 
     @PutMapping("/local/multi-upload")
     fun editMultipleFiles(
-        @RequestPart("files") files: List<@FileUploadConstraint MultipartFile>,
+        @FileUploadConstraintList
+        @RequestPart("files") files: List<MultipartFile>,
         @RequestParam objectId: UUID,
         @RequestParam objectType: ObjectType,
         @RequestParam(required = false) deletedIds: List<UUID>?,

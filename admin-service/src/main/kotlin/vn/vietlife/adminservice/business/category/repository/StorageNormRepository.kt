@@ -34,4 +34,18 @@ interface StorageNormRepository : JpaRepository<StorageNorm, UUID> {
     )
     fun search(search: SearchStorageNormRequest, pageable: Pageable): Page<StorageNormResponse>
     fun existsByPharmaIdAndStorageIdAndIsActive(pharmaId: UUID, storageId: UUID, isActive: Boolean = true): Boolean
+
+    @Query(
+        """
+        select exists(
+            select 1 
+            from StorageNorm s
+                left join Pharma p on s.pharmaId = p.id and p.isDeleted = false and p.isActive = true
+            where s.isDeleted = false  
+            and s.storageId = :storageId
+            and p.pharmaType not in :pharmaTypeIds and p.id is not null
+        )
+    """
+    )
+    fun existsByStorageIdAndPharmaTypesNot(storageId: UUID, pharmaTypeIds: List<UUID>): Boolean
 }

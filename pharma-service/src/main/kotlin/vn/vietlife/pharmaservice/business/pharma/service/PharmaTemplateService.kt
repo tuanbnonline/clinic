@@ -45,6 +45,15 @@ class PharmaTemplateService(
         }
     }
 
+    fun deletePharmaTemplate(pharmaTemplateId: UUID): PharmaTemplate {
+        val pharmaTemplate = pharmaTemplateRepository.findById(pharmaTemplateId).orElseThrow {
+            PharmaTemplateNotFoundException("pharmaTemplateNotFound", "Pharma Template Not Found")
+        }
+        pharmaTemplate.isDeleted = true
+
+        return pharmaTemplateRepository.save(pharmaTemplate)
+    }
+
     fun getPharmaTemplateDetails(pharmaTemplateId: UUID, pageable: Pageable) =
         pharmaTemplateDetailRepository.getPharmaTemplateDetails(pharmaTemplateId, pageable)
 

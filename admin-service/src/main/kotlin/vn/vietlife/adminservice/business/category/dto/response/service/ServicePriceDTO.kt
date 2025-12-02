@@ -7,8 +7,11 @@ data class ServicePriceDTO(
     var id: UUID? = null,
     var code: String? = null,
     var name: String? = null,
+    var serviceOrderNumber: Int? = null,
     var serviceGroupId: UUID? = null,
-    var price: BigDecimal? = null,
+    var serviceGroupName: String? = null,
+    var serviceGroupOrderNumber: Int? = null,
+    var price: BigDecimal? = BigDecimal.ONE,
     var priceTypeId: UUID? = null,
     var priceHistoryId: UUID? = null
 )

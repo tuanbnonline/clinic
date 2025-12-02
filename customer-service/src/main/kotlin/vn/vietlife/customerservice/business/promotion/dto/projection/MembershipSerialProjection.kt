@@ -15,5 +15,6 @@ interface MembershipSerialProjection {
     fun getIssueDate(): LocalDate?
     fun getDocNum(): String?
     fun getVersion(): Int?
-
+    fun getIsMain(): Boolean?
+    fun getRelationName(): String?
 }

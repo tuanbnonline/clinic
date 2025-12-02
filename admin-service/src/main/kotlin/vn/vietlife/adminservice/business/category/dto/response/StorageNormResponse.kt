@@ -16,15 +16,15 @@ data class StorageNormResponse(
     var isActive: Boolean? = null,
     var isDeleted: Boolean? = null,
 ) {
-    constructor(sn: StorageNorm, s: Storage, p: Pharma) : this(
-        id = sn.id,
-        storageId = sn.storageId,
-        storageName = s.name,
-        pharmaId = sn.pharmaId,
-        pharmaName = p.name,
-        quantity = sn.quantity,
-        quantityAlert = sn.quantityAlert,
-        isActive = sn.isActive,
-        isDeleted = sn.isDeleted,
+    constructor(sn: StorageNorm?, s: Storage?, p: Pharma?) : this(
+        id = sn?.id,
+        storageId = sn?.storageId,
+        storageName = s?.name,
+        pharmaId = sn?.pharmaId,
+        pharmaName = p?.name,
+        quantity = sn?.quantity,
+        quantityAlert = sn?.quantityAlert,
+        isActive = sn?.isActive,
+        isDeleted = sn?.isDeleted,
     )
 }
