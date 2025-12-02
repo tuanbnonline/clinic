@@ -11,6 +11,7 @@ import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocument
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockclearance.SearchStockClearanceRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockconsumption.SearchStockConsumptionRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockdrugdisposal.SearchStockDrugDisposalRequest
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stockissue.GetDetailPatientStockWastageRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockissue.SearchStockIssueRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockreturn.SearchStockReturnRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stocksupplier.SearchStockSupplierRequest
@@ -21,7 +22,8 @@ import vn.vietlife.pharmaservice.business.pharma.dto.request.stockwastage.Search
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocPurposeProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentPresProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentProjection
-import vn.vietlife.pharmaservice.business.pharma.dto.response.stockissue.CalculateStockWastageResponse
+import vn.vietlife.pharmaservice.business.pharma.dto.response.stockissue.CalculateStockWastageProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.stockissue.DetailPatientStockWastageProjection
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 import java.util.*
 
@@ -676,8 +678,8 @@ AND
             p.name as pharmaName,
             psdd.unit_id as unitId,
             unit.name as unitName,
-            sum(psdd.request_quantity) as requestQuantity,
-            sum(psdd.stock_amount) as stockAmount
+            sum(coalesce(psdd.quantity,0)) as requestQuantity,
+            sum(coalesce(psdd.stock_amount,0)) as stockAmount
             
         from hms.pharma_stock_document psd
             left join hms.pharma_stock_document_detail psdd on psd.id = psdd.psd_id and psdd.is_deleted = false
@@ -688,5 +690,19 @@ AND
         group by psdd.pharma_id, p.id, psdd.unit_id, p.name,unit.name
     """, nativeQuery = true
     )
-    fun calculateStockWastage(stockWastageIds: List<UUID>): List<CalculateStockWastageResponse>
+    fun calculateStockWastage(stockWastageIds: List<UUID>): List<CalculateStockWastageProjection>
+
+    @Query(
+        """
+        select psdd.quantity as quantity,psd.patient_id,p.full_name as patientName,psd.code as stockDocumentCode ,psd.id
+        from hms.pharma_stock_document_detail psdd
+            left join hms.pharma_stock_document psd on psdd.psd_id = psd.id
+            left join hms.cls_materials_used cmu on psd.id = cmu.stock_document
+            left join hms.patient p on psd.patient_id = p.id and p.is_deleted = false
+        where psdd.psd_id in (:#{#request.stockWastageIds})
+        and psdd.pharma_id = :#{#request.pharmaId}
+        and psd.is_deleted = false
+    """, nativeQuery = true
+    )
+    fun getDetailPatientByPharmaIdAndStockWastageIds(request: GetDetailPatientStockWastageRequest): List<DetailPatientStockWastageProjection>
 }
