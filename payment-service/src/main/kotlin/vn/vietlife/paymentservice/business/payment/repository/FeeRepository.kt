@@ -432,7 +432,6 @@ FROM hms.fee hf
          LEFT JOIN hms.patient hp ON hf.pid = hp.id
          LEFT JOIN system.sys_category gender ON hp.gender = gender.id AND gender.is_deleted = FALSE AND gender.is_active = TRUE
          LEFT JOIN system.sys_employee se ON hf.fee_emp = se.id
-         LEFT JOIN hms.invoice_header ih ON hf.id = ih.fee_id
 WHERE hf.is_active = TRUE
   AND hf.is_deleted = FALSE
   AND hp.is_deleted = FALSE
@@ -489,7 +488,7 @@ WHERE scc.id = :serviceComboCustomerId
   AND hp.is_active = TRUE
   AND scc.is_active = TRUE
   AND scc.is_deleted = FALSE
-  AND (COALESCE(:paymentStatus, scc.payment_status) = scc.payment_status)
+  AND (coalesce(:#{#paymentStatus}, null) is null or scc.payment_status = cast(:#{#paymentStatus?.name} as hms.customer_payment_status ))
   AND scc.active_time <= CURRENT_TIMESTAMP
   AND CURRENT_TIMESTAMP < scc.expire_time
     """, nativeQuery = true
@@ -499,40 +498,6 @@ WHERE scc.id = :serviceComboCustomerId
         paymentStatus: FeeStatus?,
         pageable: Pageable
     ): Page<RegisterServiceResponse>
-//    @Query(
-//        """
-//    SELECT DISTINCT scc.id             AS serviceId,
-//                sc.name            AS serviceName,
-//                ''                 AS priceType,
-//                TRUE               AS combo,
-//                scc.price_sell     AS price,
-//                1                  AS quantity,
-//                scc.price_sell * 1 AS intoMoney,
-//                0                  AS discount,
-//                scc.price_sell * 1 AS costAfter,
-//                NULL               AS status,
-//                scc.payment_status AS feeStatus,
-//                NULL               AS registerId,
-//                hp.id              AS patientId,
-//                NULL               AS registerCode,
-//                NULL               AS registerType,
-//                NULL               AS feeAdvance,
-//                scc.combo_id       AS comboId
-//FROM hms.service_combo_customer scc
-//         LEFT JOIN hms.patient hp ON scc.customer_id = hp.id
-//LEFT JOIN system.sys_service_combo sc ON scc.combo_id = sc.id
-//WHERE scc.id = :serviceComboCustomerId
-//  AND hp.is_deleted = FALSE
-//  AND hp.is_active = TRUE
-//  AND scc.is_active = TRUE
-//  AND scc.is_deleted = FALSE
-//  AND scc.payment_status = 0
-//  AND scc.active_time <= CURRENT_TIMESTAMP
-//  AND CURRENT_TIMESTAMP < scc.expire_time
-//    """, nativeQuery = true
-//    )
-//    fun getServiceComBoCustomer(serviceComboCustomerId: UUID, pageable: Pageable): Page<RegisterServiceResponse>
-
 
     @Query(
         """
