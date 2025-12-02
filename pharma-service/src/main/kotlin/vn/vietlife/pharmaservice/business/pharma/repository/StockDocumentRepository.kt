@@ -650,7 +650,56 @@ AND
     (coalesce(:#{#search.serviceId}, null) IS NULL OR service_filter_id = :#{#search.serviceId})
 AND
     (coalesce(:#{#search.userOrderId}, null) IS NULL OR user_order_filter_id = :#{#search.userOrderId})
-    """, nativeQuery = true
+    """,
+        countQuery = """
+        SELECT COUNT(*) FROM (
+            -- copy nguyên query gốc (UNION ALL 2 nhánh) nhưng chỉ giữ những field cần thiết
+            SELECT
+                sd.id as id,
+                1 as branch_type,
+                mu.storage_order_id as storage_order_filter_id,
+                rscls.service_id as service_filter_id,
+                mu.user_order as user_order_filter_id
+            FROM hms.pharma_stock_document sd
+            INNER JOIN hms.cls_materials_used mu ON sd.id = mu.stock_document
+            LEFT JOIN hms.register_service rscls ON rscls.service_id = mu.register_service_id AND rscls.is_deleted = FALSE
+            WHERE sd.is_deleted = FALSE
+            -- điều kiện lọc nhánh 1 (giống query gốc)
+            AND (coalesce(:#{#search.purposeId}, null) IS NULL OR sd.purpose_id = :#{#search.purposeId})
+            AND (coalesce(:#{#search.code}, null) IS NULL OR lower(sd.code) LIKE concat('%', lower(:#{#search.code}), '%'))
+            AND (coalesce(:#{#search.storageOutId}, null) IS NULL OR sd.storage_out_id = :#{#search.storageOutId})
+            AND (coalesce(:#{#search.fromDate}, null) IS NULL OR sd.date >= :#{#search.fromDate})
+            AND (coalesce(:#{#search.toDate}, null) IS NULL OR sd.date <= :#{#search.toDate})
+            AND (coalesce(:#{#search.status}, null) IS NULL OR sd.status = cast(:#{#search.status?.name} AS hms.stock_document_status))
+            UNION ALL
+
+            SELECT
+                sd.id as id,
+                2 as branch_type,
+                expres.storage_id as storage_order_filter_id,
+                ex.service_id as service_filter_id,
+                expres.doctor_id as user_order_filter_id
+            FROM hms.pharma_stock_document sd
+            INNER JOIN hms.pharma_document_pres pdp ON pdp.psd_id = sd.id
+            LEFT JOIN hms.exam_prescription expres ON expres.id = pdp.prescription_id
+            LEFT JOIN hms.exam ex ON ex.id = pdp.exam_id
+            WHERE sd.is_deleted = FALSE
+            -- điều kiện lọc nhánh 2 (giống query gốc)
+            AND (coalesce(:#{#search.purposeId}, null) IS NULL OR sd.purpose_id = :#{#search.purposeId})
+            AND (coalesce(:#{#search.code}, null) IS NULL OR lower(sd.code) LIKE concat('%', lower(:#{#search.code}), '%'))
+            AND (coalesce(:#{#search.storageOutId}, null) IS NULL OR sd.storage_out_id = :#{#search.storageOutId})
+            AND (coalesce(:#{#search.fromDate}, null) IS NULL OR sd.date >= :#{#search.fromDate})
+            AND (coalesce(:#{#search.toDate}, null) IS NULL OR sd.date <= :#{#search.toDate})
+            AND (coalesce(:#{#search.status}, null) IS NULL OR sd.status = cast(:#{#search.status?.name} AS hms.stock_document_status))
+        ) AS combined_results
+        WHERE
+            (coalesce(:#{#search.storageOrderId}, null) IS NULL OR storage_order_filter_id = :#{#search.storageOrderId})
+        AND
+            (coalesce(:#{#search.serviceId}, null) IS NULL OR service_filter_id = :#{#search.serviceId})
+        AND
+            (coalesce(:#{#search.userOrderId}, null) IS NULL OR user_order_filter_id = :#{#search.userOrderId})
+    """,
+        nativeQuery = true
     )
     fun searchStockWastage(search: SearchStockWastageRequest, pageable: Pageable): Page<StockDocumentProjection>
 

@@ -1,10 +1,8 @@
 package vn.vietlife.pharmaservice.business.pharma.controller
 
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.bind.annotation.*
 import vn.vietlife.core.constant.PharmaPriceType
-import vn.vietlife.pharmaservice.business.pricestrategy.PriceStrategyInput
+import vn.vietlife.pharmaservice.business.pharma.dto.request.PharmaPriceRequest
 import vn.vietlife.pharmaservice.business.pricestrategy.PriceStrategyService
 import vn.vietlife.utils.payload.BaseResponse
 
@@ -13,8 +11,8 @@ import vn.vietlife.utils.payload.BaseResponse
 class PharmaPriceController(
     private val priceStrategyService: PriceStrategyService,
 ) {
-    @GetMapping
-    fun getPharmaPrice(type: PharmaPriceType, input: PriceStrategyInput) = BaseResponse(
-        priceStrategyService.calculatePrice(type, input)
+    @PostMapping
+    fun getPharmaPrice(@RequestParam type: PharmaPriceType, @RequestBody request: PharmaPriceRequest) = BaseResponse(
+        priceStrategyService.getPrice(type, request)
     )
 }

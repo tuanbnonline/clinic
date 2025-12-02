@@ -46,7 +46,11 @@ class ServiceCustomerComboService(
 ) {
     val logger = LoggerFactory.getLogger(this::class.java)
 
-    fun search(search: SearchServiceCustomerComboRequestDTO, pageable: Pageable): Page<ServiceCustomerComboProjection> {
+    fun search(
+        search: SearchServiceCustomerComboRequestDTO,
+        pageable: Pageable,
+        withMembers: Boolean = false,
+    ): Page<ServiceCustomerComboProjection> {
         when (search.status) {
             ServiceCustomerComboStatus.NEW -> {
                 //Lay nhung ban ghi chua den ngay hieu luc hay ngay hom nay nho hon ngay hieu luc
@@ -67,9 +71,13 @@ class ServiceCustomerComboService(
         }
 
 
-        return repository.search(search, pageable)
+        return when (withMembers) {
+            true -> repository.searchWithMember(search, pageable)
+            false -> repository.search(search, pageable)
+        }
 
     }
+
 
     fun searchDetails(
         search: SearchServiceCustomerComboRequestDTO,
@@ -77,6 +85,29 @@ class ServiceCustomerComboService(
     ): Page<PatientServiceComboDetails> {
         val rs: MutableList<PatientServiceComboDetails> = mutableListOf()
         val serviceCombos = search(search, pageable)
+        val serviceComboIds = serviceCombos.mapNotNull { it.getId() }
+        val details = serviceCustomerComboDetailService.getByServiceCustomerComboIds(serviceComboIds)
+            .groupBy { it.getServiceComboCustomerId() }
+        serviceCombos.forEach {
+            val newItem = PatientServiceComboDetails(
+                id = it.getId().toString(),
+                serviceCombo = it,
+                details = details[it.getId()] ?: emptyList()
+            )
+            rs.add(newItem)
+        }
+
+
+        return PageImpl(rs, serviceCombos.pageable, serviceCombos.totalElements)
+
+    }
+
+    fun searchDetailsWithMember(
+        search: SearchServiceCustomerComboRequestDTO,
+        pageable: Pageable,
+    ): Page<PatientServiceComboDetails> {
+        val rs: MutableList<PatientServiceComboDetails> = mutableListOf()
+        val serviceCombos = search(search, pageable, withMembers = true)
         val serviceComboIds = serviceCombos.mapNotNull { it.getId() }
         val details = serviceCustomerComboDetailService.getByServiceCustomerComboIds(serviceComboIds)
             .groupBy { it.getServiceComboCustomerId() }
