@@ -44,7 +44,10 @@ class ExaminationController(
         BaseResponse(examService.search(examinationSearch, pageable))
 
     @GetMapping("/register/code")
-    fun getByCode(registerCode: String) = BaseResponse(registerService.findOutpatientVisitByCode(registerCode))
+    fun getByRegisterCode(registerCode: String) = BaseResponse(registerService.findOutpatientVisitByCode(registerCode))
+
+    @PutMapping("/{examId}/doctor")
+    fun assignDoctor(@PathVariable examId: UUID) = BaseResponse(examService.assignDoctor(examId))
 
     @PostMapping("/{examId}/survey")
     fun saveSurvey(
