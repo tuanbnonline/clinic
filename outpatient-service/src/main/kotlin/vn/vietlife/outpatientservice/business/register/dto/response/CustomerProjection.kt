@@ -16,6 +16,7 @@ interface CustomerProjection {
     fun getCode(): String?
     fun getDateOfBirth(): LocalDate?
     fun getGender(): String?
+    fun getGenderId(): UUID?
     fun getGenderName(): String?
     fun getPhoneNumber(): String?
     fun getAddress(): String?

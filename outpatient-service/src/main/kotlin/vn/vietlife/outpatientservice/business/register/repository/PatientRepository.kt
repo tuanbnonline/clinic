@@ -62,7 +62,9 @@ interface PatientRepository : JpaRepository<PatientEntity, UUID> {
                p.code                as code,
                p.full_name           as fullName,
                p.date_of_birth       as dateOfBirth,
-               gender.name              as gender,
+               gender.name              as genderName,
+               gender.id as genderId,
+               gender.id as gender,
                p.phone_number        as phoneNumber,
                p.address             as address,
                p.address_id          as addressId,
@@ -103,6 +105,7 @@ interface PatientRepository : JpaRepository<PatientEntity, UUID> {
         """
         select p.*,
             gender.name as genderName,
+            gender.id as genderId,
             national.name as nationalName,
             ethnic.name as ethnicName,
             religion.name as religionName,

@@ -78,7 +78,6 @@ class StockPresController(
 
     @PutMapping("/{id}")
     fun update(@PathVariable id: UUID, model: StockDocumentPres) = BaseResponse(stockPresService.update(id, model))
-
 //    @PostMapping("/dispense")
 //    fun dispense(@RequestBody body: DispensePresRequestDTO): BaseResponse {
 //        return BaseResponse(stockPresService.dispense(body))
