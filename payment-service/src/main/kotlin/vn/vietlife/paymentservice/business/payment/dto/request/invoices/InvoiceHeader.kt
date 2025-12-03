@@ -38,6 +38,7 @@ data class InvoiceHeaderRequestModel(
     var buyerBank: String? = null,
     var buyerBankAccount: String? = null,
     var buyerPhone: String? = null,
+    var buyerCitizenIdNumber: String? = null,
     var receiverName: String? = null,
     var receiverAddress: String? = null,
     var receiverPhone: String? = null,
@@ -58,8 +59,6 @@ data class InvoiceHeaderRequestModel(
     var sellerBankAccount: String? = null,
     var sellerEmail: String? = null,
 
-//    var buyerCitizenIdNumber: String? = null,
-//
 //    var subTotalAmount: BigDecimal? = null,
 //    var totalVatAmount: BigDecimal? = null,
 //    var discountAmount: BigDecimal? = null,

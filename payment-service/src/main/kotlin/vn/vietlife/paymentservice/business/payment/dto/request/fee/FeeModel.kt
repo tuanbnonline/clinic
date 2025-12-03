@@ -15,6 +15,7 @@ data class FeeModel(
     val patientPay: BigDecimal?,
     val remaining: BigDecimal?,
     val paymentMethodId: UUID?,
+    val paymentMethodName: String?,
     val discountId: UUID?,
     val patientId: UUID?,
     val registerId: UUID?,
@@ -35,4 +36,5 @@ data class FeeModel(
     val buyerBank: String?,
     val buyerBankAccount: String?,
     val buyerPhone: String?,
+    val buyerCitizenIdNumber: String?,
 )
