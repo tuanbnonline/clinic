@@ -23,6 +23,7 @@ interface RegisterOrderHistoryProjection {
     val quantity: Int?
     val totalAmount: BigDecimal?
     val payment: BigDecimal?
+    val additionalFee: BigDecimal?
     val feeStatus: String?
     val registerServiceStatus: String?
     val userAdditional: String?
