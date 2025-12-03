@@ -19,14 +19,16 @@ class VoucherServicesService(
         return repository.saveAll(entities)
     }
 
-    fun saveAllVoucherServicesWithVoucherCode(
+    fun saveAllVoucherServicesWithVoucherId(
         voucherId: UUID,
-        entities: List<VoucherServiceRequest>
+        entities: List<VoucherServiceRequest>,
     ): MutableList<VoucherServices> {
         return entities.map {
             VoucherServices(
                 voucherId = voucherId,
                 serviceId = it.serviceId,
+                discountAmount = it.discountAmount,
+                discountPercent = it.discountPercent,
             )
         }.run {
             saveAllVoucherServices(this)

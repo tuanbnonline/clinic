@@ -2,7 +2,9 @@ package vn.vietlife.customerservice.business.promotion.entity
 
 import jakarta.persistence.*
 import org.hibernate.annotations.Type
+import vn.vietlife.core.config.enum.VoucherDiscountTypeEnumType
 import vn.vietlife.core.config.enum.VoucherStatusEnumType
+import vn.vietlife.core.constant.customer.VoucherDiscountType
 import vn.vietlife.core.constant.customer.VoucherStatus
 import vn.vietlife.utils.audit.BaseEntity
 import vn.vietlife.utils.exception.ErrorCode
@@ -28,5 +30,8 @@ class Voucher(
     var discountAmount: Double? = null,
     @Transient
     var voucherSerials: List<VoucherSerial>? = null,
+    @Type(VoucherDiscountTypeEnumType::class)
+    @Column(columnDefinition = "hms.voucher_discount_type")
+    var discountType: VoucherDiscountType? = VoucherDiscountType.PERCENT,
 ) : BaseEntity() {
 }
