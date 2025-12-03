@@ -263,7 +263,7 @@ class RegisterServiceService(
     fun savePrescribedServices(
         registerId: UUID,
         examId: UUID?,
-        prescribedServices: List<PrescribedService>
+        prescribedServices: List<PrescribedService>,
     ): PrescribedServiceResponse {
         val register = registerRepository.findById(registerId)
             .orElseThrow { RegisterNotFoundException("notFound", "Register not found") }
@@ -387,7 +387,7 @@ class RegisterServiceService(
         prescribedService: List<PrescribedService>,
         register: RegisterEntity,
         examId: UUID?,
-        siteId: UUID
+        siteId: UUID,
     ) {
         val serviceIds = prescribedService.mapNotNull { it.serviceId }
         val serviceGroupIds = prescribedService.mapNotNull { it.serviceGroupId }
@@ -424,7 +424,7 @@ class RegisterServiceService(
         examId: UUID?,
         services: List<PrescribedService>,
         mapServices: Map<UUID, CategoryFeignResponseDTO>,
-        mapServiceGroup: Map<UUID, CategoryFeignResponseDTO>
+        mapServiceGroup: Map<UUID, CategoryFeignResponseDTO>,
     ): List<RegisterOrderEntity> {
         val registerOrders = services
             .groupBy { Triple(it.serviceGroupId, it.deptService, mapServices[it.serviceId]!!.isOutService) }
@@ -918,8 +918,8 @@ class RegisterServiceService(
             areaId = areaIdFeign,
             deptService = registerServiceInfo.deptService,
             userService = registerServiceInfo.userService,
-
-            )
+            additionalFee = registerServiceInfo.additionalFee ?: BigDecimal.ZERO,
+        )
 
         registerServiceEntity.apply {
             if (noFee) {
@@ -1006,7 +1006,7 @@ class RegisterServiceService(
     }
 
     fun updateOtherMedicalServiceOrdersListStatus(
-        statusOtherMedicalServiceOrdersListRequest: StatusOtherMedicalServiceOrdersListRequest
+        statusOtherMedicalServiceOrdersListRequest: StatusOtherMedicalServiceOrdersListRequest,
     ) {
         val registerServiceId = statusOtherMedicalServiceOrdersListRequest.registerServiceId
             ?: throw ValidationException(
@@ -1034,7 +1034,7 @@ class RegisterServiceService(
         oldStatus: RegisterServiceStatus?,
         oldFeeStatus: FeeStatus?,
         oldConfirmDate: LocalDateTime?,
-        registerServiceUpdate: RegisterServiceEntity
+        registerServiceUpdate: RegisterServiceEntity,
     ) {
         if (oldFeeStatus != FeeStatus.PAID) {
             throw ValidationException("oldFeeStatus.notFound", "Trạng thái thanh toán không có")
@@ -1059,7 +1059,7 @@ class RegisterServiceService(
     fun updateExecutingStatus(
         newStatus: RegisterServiceStatus,
         oldStatus: RegisterServiceStatus,
-        registerServiceUpdate: RegisterServiceEntity
+        registerServiceUpdate: RegisterServiceEntity,
     ) {
         registerServiceUpdate.apply {
             status = newStatus
@@ -1076,7 +1076,7 @@ class RegisterServiceService(
 
     fun exportOtherMedicalServiceOrdersList(
         search: SearchOtherMedicalServiceOrdersListRequest,
-        pageable: Pageable
+        pageable: Pageable,
     ): ByteArray {
         val result = searchOtherMedicalServiceOrdersList(search, pageable).content
 
@@ -1115,7 +1115,7 @@ class RegisterServiceService(
     }
 
     fun updateStatusRegisterServiceWhenCancelPayment(
-        lstIdRegisterService: List<UUID?>
+        lstIdRegisterService: List<UUID?>,
     ): List<RegisterServiceEntity?> {
         return try {
 
