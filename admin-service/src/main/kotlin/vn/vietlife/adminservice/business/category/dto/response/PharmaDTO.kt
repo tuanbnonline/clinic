@@ -54,7 +54,7 @@ data class PharmaDTO(
     var scope: Scope? = null,
     var integrationNational: Boolean? = null,
     var expireNotify: Int? = null,
-    var notice: String? = null
+    var notice: String? = null,
 ) : Serializable {
     constructor(
         c: Pharma,
@@ -116,9 +116,50 @@ data class PharmaDTO(
         notice = c.notice,
         pharmaGroupCode = pharmaGroupCode,
     )
+
     constructor(id: UUID?, code: String?, name: String?) : this() {
         this.id = id
         this.code = code
         this.name = name
     }
+
+    constructor(p: Pharma, unitUseName: String? = null) : this(
+        id = p.id,
+        code = p.code,
+        name = p.name,
+        description = p.description,
+        isActive = p.isActive,
+        orderNum = p.orderNum,
+        codeAccount = p.codeAccount,
+        codeMoh = p.codeMoh,
+        codeGlobal = p.codeGlobal,
+        codeVnIns = p.codeVnIns,
+        pharmaType = p.pharmaType,
+        pharmaGroup = p.pharmaGroup,
+        registerNumber = p.registerNumber,
+        importNumber = p.importNumber,
+        manufacturer = p.manufacturer,
+        country = p.country,
+        nameAp = p.nameAp,
+        shortName = p.shortName,
+        activePharmaIngredient = p.activePharmaIngredient,
+        strength = p.strength,
+        packaging = p.packaging,
+        routeId = p.routeId,
+        ingredients = p.ingredients,
+        unitStorageId = p.unitStorageId,
+        unitUseId = p.unitUseId,
+        unitUseName = unitUseName,
+        dosageFormsId = p.dosageFormsId,
+        pharmaPreparation = p.pharmaPreparation,
+        useManual = p.useManual,
+        prescription = p.prescription,
+        vnNumDoc = p.vnNumDoc,
+        vnIndexDoc = p.vnIndexDoc,
+        vnNameDoc = p.vnNameDoc,
+        scope = p.scope,
+        integrationNational = p.integrationNational,
+        expireNotify = p.expireNotify,
+        notice = p.notice,
+    )
 }

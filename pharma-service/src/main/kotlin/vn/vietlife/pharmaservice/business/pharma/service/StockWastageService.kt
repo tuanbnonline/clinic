@@ -97,7 +97,7 @@ class StockWastageService(
     ): List<StockDocumentDetail> {
         return request.items.map {
             val detail = modelMapper.map(it, StockDocumentDetail::class.java).apply {
-                this.psdId = psdId
+                this.psdId = stockDocument.id
                 this.totalCostValue = if (priceCost == null || quantity == null) null else this.priceCost!!.mulMC(
                     BigDecimal.valueOf(quantity!!)
                 )
@@ -131,7 +131,7 @@ class StockWastageService(
     }
 
     fun createByRegisterServices(request: StockWastageRegisterServicesRequest): Long {
-
+        //Kê cho dịch vụ
         request.registerServices.forEach { registerService ->
             //Tao chung tu wastage
             val items = mapToStockWastageItemRequest(request.items)

@@ -104,8 +104,9 @@ interface PharmaRepository : ICategoryHasCodeRepository<Pharma> {
 
     @Query(
         """
-        select m
+        select new vn.vietlife.adminservice.business.category.dto.response.PharmaDTO(m, unitUse.name)
         from Pharma m
+            left join Category unitUse on m.unitUseId = unitUse.id and unitUse.isDeleted = false 
         where (coalesce(:#{#search.keyword},null) is null or (
                 lower(m.code) like concat('%',lower(:#{#search.keyword}),'%') 
             or lower(m.name) like concat('%',lower(:#{#search.keyword}),'%') 
@@ -118,7 +119,7 @@ interface PharmaRepository : ICategoryHasCodeRepository<Pharma> {
         and m.isDeleted = false
     """
     )
-    fun searchSimple(search: SearchPharmaRequestDTO, pageable: Pageable): Page<Pharma>
+    fun searchSimple(search: SearchPharmaRequestDTO, pageable: Pageable): Page<PharmaDTO>
     fun findByIsActiveTrueAndIsDeletedFalse(): List<Pharma>
 
     fun findAllByCodeInAndIsDeletedFalseAndIsActiveTrue(codes: List<String>): List<Pharma>
