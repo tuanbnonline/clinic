@@ -6,17 +6,15 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.core.constant.admin.InvoiceType
 import vn.vietlife.core.constant.payment.InvoiceHeaderStatus
-import vn.vietlife.paymentservice.business.payment.constant.CATEGORY_CODE_01
-import vn.vietlife.paymentservice.business.payment.constant.GROUP_CATEGORY_CODE_INVOICE_ORG
+import vn.vietlife.paymentservice.business.payment.constant.*
 import vn.vietlife.paymentservice.business.payment.dto.request.fee.FeeModel
 import vn.vietlife.paymentservice.business.payment.dto.request.invoices.InvoiceHeaderSearchModel
-import vn.vietlife.paymentservice.business.payment.dto.request.invoices.InvoiceRequest
 import vn.vietlife.paymentservice.business.payment.dto.request.invoices.InvoiceRequestModel
 import vn.vietlife.paymentservice.business.payment.dto.response.InvoiceHeaderSearchDataModel
 import vn.vietlife.paymentservice.business.payment.entity.InvoiceHeader
 import vn.vietlife.paymentservice.business.payment.repository.FeeRepository
 import vn.vietlife.paymentservice.business.payment.repository.InvoiceHeaderRepository
-import vn.vietlife.paymentservice.config.InvoiceClient
+import vn.vietlife.paymentservice.business.payment.repository.InvoiceOrgRepository
 import vn.vietlife.utils.feign.AdminClient
 import vn.vietlife.utils.number.NumberToVietnameseCurrency
 import java.math.BigDecimal
@@ -25,19 +23,24 @@ import java.math.BigDecimal
 class InvoiceHeaderService(
     private val invoiceHeaderRepository: InvoiceHeaderRepository,
     private val adminClient: AdminClient,
-    private val invoiceDetailService: InvoiceDetailService,
-    private val invoiceClient: InvoiceClient,
     private val feeRepository: FeeRepository,
+    private val invoiceFeeService: InvoiceFeeService,
+    private val invoiceOrgRepository: InvoiceOrgRepository,
 ) {
 
     fun createInvoiceHeaderWhenPayment(feeModel: FeeModel): InvoiceHeader {
-        var invoiceType = InvoiceType.ADDED_VALUE
+        val invoiceTypeAddValue = InvoiceType.ADDED_VALUE
         val categoryCode = CATEGORY_CODE_01
         val groupCategoryCode = GROUP_CATEGORY_CODE_INVOICE_ORG
-        val invoiceSeries = adminClient.getInvoiceSeriesByTypeAndIssueUnit(invoiceType, categoryCode, groupCategoryCode)
+        val invoiceSeries =
+            adminClient.getInvoiceSeriesByTypeAndIssueUnit(invoiceTypeAddValue, categoryCode, groupCategoryCode)
+        val invoiceOrg = invoiceSeries.data?.invoiceOrgId?.let { invoiceOrgRepository.findById(it) }?.orElseThrow()
         val invoiceHeader = InvoiceHeader().apply {
-            invoiceSerial = invoiceSeries.data?.seriesId
-            invoiceType = invoiceSeries.data?.invoiceType!!
+            invoiceSerial = "${invoiceSeries.data?.invoiceType}${invoiceSeries.data?.symbol}"
+            invoiceType = INVOICE_HEADER_INVOICE_TYPE
+            currency = CURRENCY_VND
+            exchangeRate = BigDecimal(1)
+            paymentMethod = PAYMENT_METHOD
             buyerTaxCode = feeModel.buyerTaxCode
             buyerName = feeModel.buyerName
             buyerEmail = feeModel.buyerEmail
@@ -45,14 +48,23 @@ class InvoiceHeaderService(
             buyerAddress = feeModel.buyerAddress
             buyerBank = feeModel.buyerBank
             buyerBankAccount = feeModel.buyerBankAccount
+            buyerCitizenIdNumber = feeModel.buyerCitizenIdNumber
             subTotalAmount = feeModel.totalPayment
             totalVatAmount = BigDecimal(0)
-            discountAmount = feeModel.discount
+            discountAmount = feeModel.discount ?: BigDecimal.ZERO
             grandTotal = (subTotalAmount ?: BigDecimal.ZERO)
                 .add(totalVatAmount ?: BigDecimal.ZERO)
                 .subtract(discountAmount ?: BigDecimal.ZERO)
             amountInWords = NumberToVietnameseCurrency.read(grandTotal)
             status = InvoiceHeaderStatus.DRAFT
+
+            //seller được lấy theo thông tin từ org_id từ quyển biên lai
+            sellerTaxCode = invoiceOrg?.code
+            sellerName = invoiceOrg?.name
+            sellerAddress = invoiceOrg?.orgAddress
+            sellerPhone = invoiceOrg?.phoneNumber
+            sellerBankAccount = invoiceOrg?.bankNumber
+            sellerEmail = invoiceOrg?.email
         }
         return invoiceHeaderRepository.save(invoiceHeader)
     }
@@ -71,15 +83,18 @@ class InvoiceHeaderService(
     }
 
     fun createOrUpdate(model: InvoiceRequestModel): InvoiceHeader {
-//        val invoiceTypeSearch = InvoiceType.ADDED_VALUE
         val categoryCode = CATEGORY_CODE_01
         val groupCategoryCode = GROUP_CATEGORY_CODE_INVOICE_ORG
         val invoiceHeaderRequest = model.invoiceHeader
-        val invoiceSeries = adminClient.getInvoiceSeriesByTypeAndIssueUnit(InvoiceType.ADDED_VALUE, categoryCode, groupCategoryCode)
+        val invoiceSeries =
+            adminClient.getInvoiceSeriesByTypeAndIssueUnit(InvoiceType.ADDED_VALUE, categoryCode, groupCategoryCode)
         val fee = model.invoiceHeader.feeId?.let { feeRepository.getById(it) }
         val invoiceHeader = InvoiceHeader().apply {
-            invoiceSerial = invoiceSeries.data?.seriesId
-            invoiceType = invoiceHeaderRequest.invoiceType
+            invoiceSerial = "${invoiceSeries.data?.invoiceType}${invoiceSeries.data?.symbol}"
+            invoiceType = INVOICE_HEADER_INVOICE_TYPE
+            currency = CURRENCY_VND
+            exchangeRate = BigDecimal(1)
+            paymentMethod = PAYMENT_METHOD
             buyerTaxCode = invoiceHeaderRequest.buyerTaxCode
             buyerName = invoiceHeaderRequest.buyerName
             buyerEmail = invoiceHeaderRequest.buyerEmail
@@ -87,6 +102,7 @@ class InvoiceHeaderService(
             buyerAddress = invoiceHeaderRequest.buyerAddress
             buyerBank = invoiceHeaderRequest.buyerBank
             buyerBankAccount = invoiceHeaderRequest.buyerBankAccount
+            buyerCitizenIdNumber = invoiceHeaderRequest.buyerCitizenIdNumber
             subTotalAmount = fee?.feePaymentTotal ?: BigDecimal.ZERO
             subTotalAmount = model.lstInvoiceDetailModel
                 .sumOf { it.intoMoney ?: BigDecimal.ZERO }
@@ -99,17 +115,17 @@ class InvoiceHeaderService(
             status = InvoiceHeaderStatus.DRAFT
         }
         invoiceHeaderRepository.save(invoiceHeader)
-
-        model.lstInvoiceDetailModel
-            .takeIf { it.isNotEmpty() }
-            ?.let { services ->
-                val lstInvoiceDetail =
-                    invoiceDetailService.createAll(services, invoiceHeader.id)
-
-                val invoiceRequest = InvoiceRequest(invoiceHeader, lstInvoiceDetail)
-                println(invoiceRequest)
-                invoiceClient.createInvoice(invoiceRequest)
-            }
+        val invoiceFee = invoiceFeeService.createInvoiceFeeWhenPayment(fee?.id, invoiceHeader.id)
+//        model.lstInvoiceDetailModel
+//            .takeIf { it.isNotEmpty() }
+//            ?.let { services ->
+//                val lstInvoiceDetail =
+//                    invoiceDetailService.createAll(services, invoiceHeader.id)
+//
+//                val invoiceRequest = InvoiceRequest(invoiceHeader, lstInvoiceDetail)
+//                println(invoiceRequest)
+//                invoiceClient.createInvoice(invoiceRequest)
+//            }
         return invoiceHeader
     }
 }

@@ -21,6 +21,7 @@ import vn.vietlife.paymentservice.business.payment.constant.MEMBERCARD
 import vn.vietlife.paymentservice.business.payment.constant.VOUCHER
 import vn.vietlife.paymentservice.business.payment.dto.request.RegisterCompletePaymentSearchModel
 import vn.vietlife.paymentservice.business.payment.dto.request.TransactionHistorySearchModel
+import vn.vietlife.paymentservice.business.payment.dto.request.fee.FeeModel
 import vn.vietlife.paymentservice.business.payment.dto.request.fee.FeeRequest
 import vn.vietlife.paymentservice.business.payment.dto.request.invoices.InvoiceRequest
 import vn.vietlife.paymentservice.business.payment.dto.response.*
@@ -66,6 +67,7 @@ class FeeService(
     private val invoiceClient: InvoiceClient,
     private val adminClient: AdminClient,
     private val invoiceFeeService: InvoiceFeeService,
+    private val invoiceLogService: InvoiceLogService,
 ) {
 
     val logger = LoggerFactory.getLogger(this::class.java)
@@ -81,7 +83,6 @@ class FeeService(
     @Transactional
     fun saveFee(request: FeeRequest?): Fee? {
         try {
-//            val siteCode = "PT.AA"
             val siteCode = "PT." + requestUtils.getSiteId()?.let { jpaUtils.getSiteById(it) }?.code
             val tableName = "fee"
             val code = hmsFeeGenerateSeqService.generateCodeByTableNameAndDate(siteCode, tableName)
@@ -270,24 +271,7 @@ class FeeService(
                 )
 
                 //insert invoice-header, invoice-fee, invoice-detail
-                request.feeModel
-                    ?.takeIf { it.isIssueInvoice == true }
-                    ?.let { fee ->
-                        val invoiceHeader = invoiceHeaderService.createInvoiceHeaderWhenPayment(fee)
-                        val invoiceFee = invoiceFeeService.createInvoiceFeeWhenPayment(hmsFee.id, invoiceHeader.id)
-                        request.lstServiceModel
-                            ?.takeIf { it.isNotEmpty() }
-                            ?.let { services ->
-                                val lstInvoiceDetail =
-                                    invoiceDetailService.createAllWhenPayment(services, invoiceHeader.id)
-
-                                val invoiceRequest = InvoiceRequest(invoiceHeader, lstInvoiceDetail)
-                                invoiceClient.createInvoice(invoiceRequest)
-                            }
-                        // phát hành hóa đơn
-//                        invoiceClient.publishInvoice(invoiceHeader.id!!)
-
-                    }
+                createInvoice(request.feeModel, request.lstServiceModel, hmsFee)
 
             }
 
@@ -296,6 +280,42 @@ class FeeService(
             logger.error("Lỗi khi tạo phiếu thanh toán theo hình thức dịch vụ: ", e)
             throw e
         }
+    }
+
+    fun createInvoice(feeModel: FeeModel?, lstServiceModel: List<RegisterServiceResponseDTO>?, hmsFee: Fee) {
+        feeModel
+            ?.takeIf { it.isIssueInvoice }
+            ?.let { model ->
+                var invoiceHeaderId: UUID? = null
+
+                //phần tạo hóa đơn
+                try {
+                    val invoiceHeader = model.let { invoiceHeaderService.createInvoiceHeaderWhenPayment(it) }
+                    invoiceHeaderId = invoiceHeader.id
+                    val invoiceFee = invoiceFeeService.createInvoiceFeeWhenPayment(hmsFee.id, invoiceHeader.id)
+                    lstServiceModel
+                        ?.takeIf { it.isNotEmpty() }
+                        ?.let { services ->
+                            val lstInvoiceDetail =
+                                invoiceDetailService.createAllWhenPayment(services, invoiceHeader.id)
+
+                            val invoiceRequest = InvoiceRequest(invoiceHeader, listOf(invoiceFee), lstInvoiceDetail)
+                            invoiceClient.createInvoice(invoiceRequest)
+                        }
+                } catch (e: Exception) {
+                    logger.error("Lỗi khi tạo hóa đơn: ${e.message}", e)
+                    throw e
+                }
+
+                //phát hành hóa đơn
+//                try {
+//                    val invoiceLogPublish = invoiceClient.publishInvoice(invoiceHeaderId!!)
+//                    invoiceLogService.create(invoiceHeaderId, invoiceLogPublish)
+//                } catch (e: Exception) {
+//                    logger.error("Lỗi khi phát hành hóa đơn: ${e.message}", e)
+//                    throw e
+//                }
+            }
     }
 
     fun getLstFeeByRegisterIdOrComboId(registerId: UUID?, serviceComboCustomerId: UUID?): List<FeeResponse> {
@@ -505,7 +525,7 @@ class FeeService(
                                 val lstInvoiceDetail =
                                     invoiceDetailService.createAllWhenPayment(services, invoiceHeader.id)
 
-                                val invoiceRequest = InvoiceRequest(invoiceHeader, lstInvoiceDetail)
+                                val invoiceRequest = InvoiceRequest(invoiceHeader, listOf(invoiceFee), lstInvoiceDetail)
                                 invoiceClient.createInvoice(invoiceRequest)
                             }
                         // phát hành hóa đơn
@@ -700,7 +720,7 @@ class FeeService(
     }
 
     @Transactional
-    fun publishInvoice(invoiceHeaderId: UUID) {
+    fun publishInvoice(invoiceHeaderId: UUID): InvoiceLogPublishResponse {
         return invoiceClient.publishInvoice(invoiceHeaderId)
     }
 

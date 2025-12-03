@@ -16,15 +16,15 @@ class InvoiceHeader(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     var id: UUID? = null,
-    var invoiceType: UUID? = null,
+    var invoiceType: String? = null,
     var invoiceNumber: String? = null,
-    var invoiceSerial: UUID? = null,
+    var invoiceSerial: String? = null,
     var invoicePattern: String? = null,
     var eInvoiceId: UUID? = null,
     var issueDate: LocalDateTime? = null,
     var currency: String? = null,
     var exchangeRate: BigDecimal? = null,
-    var paymentMethod: UUID? = null,
+    var paymentMethod: String? = null,
     var sellerTaxCode: String? = null,
     var sellerName: String? = null,
     var sellerAddress: String? = null,

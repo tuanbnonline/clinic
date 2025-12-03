@@ -458,7 +458,10 @@ ORDER BY rs.created_at DESC
        rs.register_order_id                 AS registerOrderId,
        rs.service_id                        AS serviceId,
        (ei.icd_code || '-' || ei.icd_content) AS icdContent,
-       rs.status                            AS status
+       rs.status                            AS status,
+       p.id                                 AS patientId,
+       r.id                                 AS registerId,
+       r.register_type                      AS registerType
 FROM hms.register_service rs
          LEFT JOIN hms.register r
                    ON r.id = rs.register_id
