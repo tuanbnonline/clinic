@@ -224,8 +224,9 @@ services:
     ports:
       - "8087:8087"
     environment:
-      - DATABASE_URL=${DATABASE_URL}
+      - eureka.client.serviceUrl.defaultZone=http://eureka-server:8761/eureka/
       - eureka.instance.hostname=schedule-service
+      - DATABASE_URL=${DATABASE_URL}
       - DATABASE_USERNAME=${DATABASE_USERNAME}
       - DATABASE_PASSWORD=${DATABASE_PASSWORD}
       - REDIS_URL=${REDIS_URL}
