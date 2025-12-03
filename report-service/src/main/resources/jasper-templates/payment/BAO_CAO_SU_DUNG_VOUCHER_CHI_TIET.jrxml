@@ -1,0 +1,217 @@
+<!-- Created with Jaspersoft Studio version 7.0.3.final using JasperReports Library version 7.0.3-41034ca841d452f3305ba55b9042260aaa1ab5dd  -->
+<jasperReport name="bao_cao_su_dung_voucher_chi_tiet" language="java" columnCount="1" pageWidth="842" pageHeight="2147483647"
+              orientation="Landscape" whenNoDataType="AllSectionsNoDetail" columnWidth="802" leftMargin="20"
+              rightMargin="20" topMargin="20" bottomMargin="20" uuid="93550541-e25a-4ea9-931e-e1a733e7f97d">
+    <property name="com.jaspersoft.studio.unit." value="pixel"/>
+    <property name="com.jaspersoft.studio.unit.pageHeight" value="pixel"/>
+    <property name="com.jaspersoft.studio.unit.pageWidth" value="pixel"/>
+    <property name="com.jaspersoft.studio.unit.topMargin" value="pixel"/>
+    <property name="com.jaspersoft.studio.unit.bottomMargin" value="pixel"/>
+    <property name="com.jaspersoft.studio.unit.leftMargin" value="pixel"/>
+    <property name="com.jaspersoft.studio.unit.rightMargin" value="pixel"/>
+    <property name="com.jaspersoft.studio.unit.columnWidth" value="pixel"/>
+    <property name="com.jaspersoft.studio.unit.columnSpacing" value="pixel"/>
+    <property name="com.jaspersoft.studio.data.defaultdataadapter" value="One Empty Record"/>
+    <property name="net.sf.jasperreports.export.xls.detect.cell.type" value="true"/>
+    <property name="net.sf.jasperreports.export.xls.ignore.graphics" value="false"/>
+    <property name="net.sf.jasperreports.export.xls.white.page.background" value="false"/>
+    <property name="net.sf.jasperreports.export.xls.one.page.per.sheet" value="false"/>
+    <property name="net.sf.jasperreports.export.xls.remove.empty.space.between.rows" value="true"/>
+    <property name="net.sf.jasperreports.export.xls.remove.empty.space.between.columns" value="true"/>
+    <property name="net.sf.jasperreports.print.keep.full.text" value="true"/>
+    <template><![CDATA["jasper-templates/default.jrtx"]]></template>
+    <style name="title" style="base" fontSize="12.0" bold="true"/>
+    <style name="bold" style="base" bold="true"/>
+    <style name="small" style="base" fontSize="8.0"/>
+    <style name="th" style="base" bold="true"/>
+    <style name="cell" style="base" mode="Opaque" backcolor="#FFFFFF">
+        <box style="base">
+            <pen lineWidth="0.5"/>
+        </box>
+        <paragraph lineSpacing="Single" leftIndent="3"/>
+    </style>
+    <style name="number" style="cell" pattern="#,##0.00">
+        <paragraph rightIndent="3"/>
+    </style>
+    <field name="registerCode" class="java.lang.String"/>
+    <field name="patientCode" class="java.lang.String"/>
+    <field name="patientName" class="java.lang.String"/>
+    <field name="phoneNumber" class="java.lang.String"/>
+    <field name="gender" class="java.lang.String"/>
+    <field name="yearOfBirth" class="java.lang.String"/>
+    <field name="age" class="java.lang.String"/>
+    <field name="fullAddress" class="java.lang.String"/>
+    <field name="totalVoucherAmount" class="java.math.BigDecimal"/>
+    <field name="voucherSerial" class="java.lang.String"/>
+    <title height="70">
+        <element kind="textField" uuid="7024e5d7-eba0-46a8-b286-7dd5c6c8ce1e" stretchType="ElementGroupHeight" x="0"
+                 y="0" width="500" height="20" fontSize="14.0" textAdjust="StretchHeight" blankWhenNull="true"
+                 bold="true" hTextAlign="Center" vTextAlign="Middle" style="base">
+            <expression><![CDATA["BÁO CÁO SỬ DỤNG VOUCHER CHI TIẾT"]]></expression>
+        </element>
+        <property name="com.jaspersoft.studio.unit.height" value="px"/>
+    </title>
+    <pageHeader height="20" splitType="Stretch"/>
+    <columnHeader height="20" splitType="Stretch">
+        <printWhenExpression><![CDATA[true]]></printWhenExpression>
+        <element kind="staticText" uuid="d8b0629f-62ad-4705-b4aa-21946f288aae" x="0" y="0" width="25" height="20"
+                 bold="true" hTextAlign="Center" vTextAlign="Middle" style="cell">
+            <text><![CDATA[STT]]></text>
+            <box style="cell">
+                <pen lineWidth="0.5" lineColor="#000000"/>
+            </box>
+        </element>
+        <element kind="staticText" uuid="bca50b54-ad52-4595-995e-ab3fba964f95" x="25" y="0" width="75" height="20"
+                 bold="true" hTextAlign="Center" vTextAlign="Middle" style="cell">
+            <text><![CDATA[Mã hồ sơ]]></text>
+            <box style="cell">
+                <pen lineWidth="0.5" lineColor="#000000"/>
+            </box>
+        </element>
+        <element kind="staticText" uuid="bca50b54-ad52-4595-995e-ab3fba964f95" x="25" y="0" width="75" height="20"
+                 bold="true" hTextAlign="Center" vTextAlign="Middle" style="cell">
+            <text><![CDATA[Mã bệnh nhân]]></text>
+            <box style="cell">
+                <pen lineWidth="0.5" lineColor="#000000"/>
+            </box>
+        </element>
+        <element kind="staticText" uuid="9384eab4-5875-4914-b5fc-a852a890c6a8" x="100" y="0" width="100" height="20"
+                 bold="true" hTextAlign="Center" vTextAlign="Middle" style="cell">
+            <text><![CDATA[Tên bệnh nhân]]></text>
+            <box style="cell">
+                <pen lineWidth="0.5" lineColor="#000000"/>
+            </box>
+        </element>
+        <element kind="staticText" uuid="b1932244-5a8a-499c-8d16-cf48156705ca" x="200" y="0" width="100" height="20"
+                 bold="true" hTextAlign="Center" vTextAlign="Middle" style="cell">
+            <text><![CDATA[Số điện thoại]]></text>
+            <box style="cell">
+                <pen lineWidth="0.5" lineColor="#000000"/>
+            </box>
+        </element>
+        <element kind="staticText" uuid="46ddc6ea-6e1a-4de9-9690-a23cdeceec63" x="300" y="0" width="200" height="20"
+                 bold="true" hTextAlign="Center" vTextAlign="Middle" style="cell">
+            <text><![CDATA[Giới tính]]></text>
+            <box style="cell">
+                <pen lineWidth="0.5" lineColor="#000000"/>
+            </box>
+        </element>
+        <element kind="staticText" uuid="b1932244-5a8a-499c-8d16-cf48156705ca" x="500" y="0" width="125" height="20"
+                 bold="true" hTextAlign="Center" vTextAlign="Middle" style="cell">
+            <text><![CDATA[Năm sinh]]></text>
+            <box style="cell">
+                <pen lineWidth="0.5" lineColor="#000000"/>
+            </box>
+        </element>
+        <element kind="staticText" uuid="591f5a09-4b46-4166-9e68-b351296d10e0" x="625" y="0" width="75" height="20"
+                 bold="true" hTextAlign="Center" vTextAlign="Middle" style="cell">
+            <text><![CDATA[Tuổi]]></text>
+            <box style="cell">
+                <pen lineWidth="0.5" lineColor="#000000"/>
+            </box>
+        </element>
+        <element kind="staticText" uuid="9624f7ce-300b-4a94-95b1-58fc3e874fbd" x="700" y="0" width="75" height="20"
+                 bold="true" hTextAlign="Center" vTextAlign="Middle" style="cell">
+            <text><![CDATA[Địa chỉ]]></text>
+            <box style="cell">
+                <pen lineWidth="0.5" lineColor="#000000"/>
+            </box>
+        </element>
+        <element kind="staticText" uuid="538bff97-7ef1-4392-88b5-9db16e764d94" x="775" y="0" width="50" height="20"
+                 bold="true" hTextAlign="Center" vTextAlign="Middle" style="cell">
+            <text><![CDATA[Tổng tiển Voucher]]></text>
+            <box style="cell">
+                <pen lineWidth="0.5" lineColor="#000000"/>
+            </box>
+        </element>
+        <element kind="staticText" uuid="fa514b36-f6e2-4e4f-a3bf-6a47ec487ed6" x="825" y="0" width="325" height="20"
+                 bold="true" hTextAlign="Center" vTextAlign="Middle" style="cell">
+            <text><![CDATA[Số Serial]]></text>
+            <box style="cell">
+                <pen lineWidth="0.5" lineColor="#000000"/>
+            </box>
+        </element>
+    </columnHeader>
+    <detail>
+        <band height="15" splitType="Stretch">
+            <element kind="textField" uuid="a1b2c3d4-e5f6-7890-abcd-ef1234567890" x="0" y="0" width="25" height="15"
+                     hTextAlign="Center" vTextAlign="Middle" style="cell">
+                <expression><![CDATA[$V{REPORT_COUNT}]]></expression>
+                <box style="cell">
+                    <pen lineWidth="0.5" lineColor="#000000"/>
+                </box>
+            </element>
+            <element kind="textField" uuid="b2c3d4e5-f678-9012-bcde-f12345678901" x="25" y="0" width="75" height="15"
+                     blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle" style="cell">
+                <expression><![CDATA[$F{registerCode} != null ? $F{registerCode} : ""]]></expression>
+                <box style="cell">
+                    <pen lineWidth="0.5" lineColor="#000000"/>
+                </box>
+            </element>
+            <element kind="textField" uuid="c3d4e5f6-7890-1234-cdef-123456789012" x="100" y="0" width="100" height="15"
+                     blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle" style="cell">
+                <expression><![CDATA[$F{patientCode} != null ? $F{patientCode} : ""]]></expression>
+                <box style="cell">
+                    <pen lineWidth="0.5" lineColor="#000000"/>
+                </box>
+            </element>
+            <element kind="textField" uuid="d4e5f678-9012-3456-def1-234567890123" x="200" y="0" width="100" height="15"
+                     blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle" style="cell">
+                <expression><![CDATA[$F{patientName} != null ? $F{patientName} : ""]]></expression>
+                <box style="cell">
+                    <pen lineWidth="0.5" lineColor="#000000"/>
+                </box>
+            </element>
+            <element kind="textField" uuid="e5f67890-1234-5678-ef12-345678901234" x="300" y="0" width="100" height="15"
+                     blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle" style="cell">
+                <expression><![CDATA[$F{phoneNumber} != null ? $F{phoneNumber} : ""]]></expression>
+                <box style="cell">
+                    <pen lineWidth="0.5" lineColor="#000000"/>
+                </box>
+            </element>
+            <element kind="textField" uuid="e5f67890-1234-5678-ef12-345678901234" x="400" y="0" width="100" height="15"
+                     blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle" style="cell">
+                <expression><![CDATA[$F{gender} != null ? $F{gender} : ""]]></expression>
+                <box style="cell">
+                    <pen lineWidth="0.5" lineColor="#000000"/>
+                </box>
+            </element>
+            <element kind="textField" uuid="f6789012-3456-7890-f123-456789012345" x="500" y="0" width="100" height="15"
+                     blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle" style="cell">
+                <expression><![CDATA[$F{yearOfBirth} != null ? $F{yearOfBirth} : ""]]></expression>
+                <box style="cell">
+                    <pen lineWidth="0.5" lineColor="#000000"/>
+                </box>
+            </element>
+            <element kind="textField" uuid="67890123-4567-8901-1234-567890123456" x="600" y="0" width="100" height="15"
+                     blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle" style="cell">
+                <expression><![CDATA[$F{age} != null ? $F{age} : ""]]></expression>
+                <box style="cell">
+                    <pen lineWidth="0.5" lineColor="#000000"/>
+                </box>
+            </element>
+            <element kind="textField" uuid="78901234-5678-9012-2345-678901234567" x="700" y="0" width="250" height="15"
+                     blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle" style="cell">
+                <expression><![CDATA[$F{fullAddress} != null ? $F{fullAddress} : ""]]></expression>
+                <box style="cell">
+                    <pen lineWidth="0.5" lineColor="#000000"/>
+                </box>
+            </element>
+            <element kind="textField" uuid="89012345-6789-0123-3456-789012345678" x="950" y="0" width="150" height="15"
+                     blankWhenNull="true" hTextAlign="Right" vTextAlign="Middle" style="number">
+                <expression><![CDATA[
+                    $F{totalVoucherAmount} != null ? $F{totalVoucherAmount} : ""]]></expression>
+                <box style="number">
+                    <pen lineWidth="0.5" lineColor="#000000"/>
+                </box>
+            </element>
+            <element kind="textField" uuid="90123456-7890-1234-4567-890123456789" x="1100" y="0" width="150" height="15"
+                     blankWhenNull="true" hTextAlign="Right" vTextAlign="Middle" style="number">
+                <expression><![CDATA[$F{voucherSerial} != null ? $F{voucherSerial} : ""]]></expression>
+                <box style="number">
+                    <pen lineWidth="0.5" lineColor="#000000"/>
+                </box>
+            </element>
+        </band>
+    </detail>
+</jasperReport>

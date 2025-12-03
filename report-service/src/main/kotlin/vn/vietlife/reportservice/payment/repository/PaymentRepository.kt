@@ -1219,19 +1219,23 @@ GROUP BY hp.code, hr.code, hp.full_name, gender.name, hr.age, hp.phone_number,
 
     @Query(
         """
-       SELECT hrs.id                   AS registerServiceId,
-       hrs.service_group_id     AS serviceGroupId,
-       sg.name                  AS serviceGroupName,
-       ss.name                  AS serviceName,
-       hrs.price                AS price,
-       hrs.quantity             AS quantity,
-       hrs.price * hrs.quantity AS intoMoney
+       SELECT hrs.id                                                               AS registerServiceId,
+       hrs.service_group_id                                                 AS serviceGroupId,
+       sg.name                                                              AS serviceGroupName,
+       ss.name                                                              AS serviceName,
+       hrs.price                                                            AS price,
+       hrs.quantity                                                         AS quantity,
+       hrs.price * hrs.quantity                                             AS intoMoney,
+       COALESCE(sid.insurance_amount, 0)                                    AS insuranceAmount,
+       (hrs.price * hrs.quantity - COALESCE(sid.insurance_amount, 0))       AS patientAmount
 FROM hms.register_service hrs
          LEFT JOIN system.sys_service_group sg ON hrs.service_group_id = sg.id
          LEFT JOIN system.sys_service ss ON hrs.service_id = ss.id
+         LEFT JOIN hms.service_insurance_detail sid ON hrs.id = sid.register_service_id
 WHERE hrs.register_id = :registerId
-  AND hrs.is_deleted = FALSE AND hrs.is_active = TRUE
-AND hrs.fee_status = cast(:#{#feeStatus.name} as hms.fee_status )
+  AND hrs.is_deleted = FALSE
+  AND hrs.is_active = TRUE
+  AND hrs.fee_status = cast(:#{#feeStatus.name} as hms.fee_status)
     """, nativeQuery = true
     )
     fun getLstRegisterServicePendingInsuranceByRegisterId(registerId: UUID?, feeStatus: FeeStatus): List<RegisterServicePendingInsurance>
@@ -1310,4 +1314,62 @@ ORDER BY fd.created_at DESC
         """, nativeQuery = true
     )
     fun getDataExportReportPromotionProgram(promotionProgramId: UUID): List<ReportPromotionProgramDataModel>
+
+    @Query(
+        value = """
+       SELECT v.code                                    AS voucherCode,
+       v.name                                    AS voucherName,
+       pp.name                                   AS promotionProgramName,
+       TO_CHAR(pp.effective_date, 'DD/MM/YYYY')  AS effectiveDate,
+       TO_CHAR(pp.expire_date, 'DD/MM/YYYY')     AS expireDate,
+       sc.name                                   AS applicableObject,
+       pp.description                            AS description,
+       vp.quantity                               AS quantity,
+       COALESCE(vs_stats.used_count, 0)          AS quantityCustomer,
+       vp.quantity - COALESCE(vs_stats.used_count, 0) AS inventoryQuantity
+FROM hms.voucher v
+         INNER JOIN hms.promotion_voucher pv ON v.id = pv.voucher_id
+         INNER JOIN hms.promotion_program pp ON pp.id = pv.program_id
+         LEFT JOIN system.sys_category sc ON pp.type_id = sc.id
+         LEFT JOIN hms.voucher_publish vp ON v.id = vp.voucher_id
+         LEFT JOIN (
+             SELECT voucher_id, 
+                    COUNT(*) AS used_count
+             FROM hms.voucher_serial
+             WHERE used = TRUE
+             GROUP BY voucher_id
+         ) vs_stats ON vs_stats.voucher_id = v.id
+WHERE v.is_active = TRUE
+  AND v.is_deleted = FALSE
+  AND pp.is_deleted = FALSE
+  AND pp.is_active = TRUE
+        """, nativeQuery = true
+    )
+    fun getDataExportReportVoucherAggregate(): List<ReportVoucherAggregateDataModel>
+
+    @Query(
+        value = """
+        SELECT r.code          AS registerCode,
+       p.code          AS patientCode,
+       p.full_name     AS patientName,
+       p.phone_number  AS phoneNumber,
+       p.year_of_birth AS yearOfBirth,
+       r.age           AS age,
+       p.full_address  AS fullAddress,
+       vh.payment      AS totalVoucherAmount,
+       vs.serial       AS voucherSerial
+
+FROM hms.register r
+         LEFT JOIN hms.patient p ON r.patient_id = p.id
+         LEFT JOIN system.sys_category gender ON p.gender = gender.id
+         INNER JOIN hms.voucher_history vh ON r.id = vh.register_id
+         JOIN hms.voucher_serial vs ON vh.id = vs.voucher_id
+WHERE r.is_deleted = FALSE
+  AND r.is_active = TRUE
+  AND p.is_deleted = FALSE
+  AND p.is_active = TRUE
+ORDER BY r.created_at DESC
+        """, nativeQuery = true
+    )
+    fun getDataReportVoucherDetail(): List<ReportVoucherDetailDataModel>
 }

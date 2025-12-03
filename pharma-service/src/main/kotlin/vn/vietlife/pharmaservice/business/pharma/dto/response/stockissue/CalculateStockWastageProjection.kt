@@ -2,7 +2,7 @@ package vn.vietlife.pharmaservice.business.pharma.dto.response.stockissue
 
 import java.util.*
 
-interface CalculateStockWastageResponse {
+interface CalculateStockWastageProjection {
 
     var pharmaId: UUID?
     var pharmaName: String?
