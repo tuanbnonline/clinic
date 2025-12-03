@@ -61,7 +61,7 @@ class VoucherService(
             discountAmount = request.discountAmount
             type = request.type
             valid = request.valid
-
+            discountType = request.discountType
         }
         saveVoucherServices(id, request.services)
 
@@ -117,15 +117,8 @@ class VoucherService(
     fun getByIdDetail(id: UUID): VoucherResponse {
         val rs = modelMapper.map(getById(id), VoucherResponse::class.java)
         rs.services = voucherServicesService.getAllDetailByVoucherId(id)
-            .map { element ->
-                VoucherServicesResponse(
-                    id = element.getId(),
-                    voucherCode = element.getVoucherCode(),
-                    serviceId = element.getServiceId(),
-                    serviceCode = element.getServiceCode(),
-                    serviceName = element.getServiceName(),
-                    serviceGroupName = element.getServiceGroupName(),
-                )
+            .map {
+                VoucherServicesResponse(it)
             }
         return rs
     }
@@ -136,7 +129,7 @@ class VoucherService(
 
     private fun saveVoucherServices(voucherId: UUID, services: List<VoucherServiceRequest>) {
         voucherServicesService.deleteAllVoucherServicesByVoucherCode(voucherId)
-        voucherServicesService.saveAllVoucherServicesWithVoucherCode(voucherId, services)
+        voucherServicesService.saveAllVoucherServicesWithVoucherId(voucherId, services)
     }
 
     fun cancelVoucher(request: CancelVoucherRequest): Voucher {

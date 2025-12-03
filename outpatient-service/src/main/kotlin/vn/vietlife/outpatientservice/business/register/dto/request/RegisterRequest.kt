@@ -174,6 +174,7 @@ data class RegisterServiceInformation(
     var userServiceName: String? = null,
     var userOrder: UUID? = null,
     var deptOrder: UUID? = null,
+    var additionalFee: BigDecimal? = null,
 )
 
 data class RegisterPoliciesInformation(
