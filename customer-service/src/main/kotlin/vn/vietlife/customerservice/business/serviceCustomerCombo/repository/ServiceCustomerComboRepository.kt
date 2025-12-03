@@ -4,6 +4,7 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
+import vn.vietlife.core.constant.customer.CustomerPaymentStatus
 import vn.vietlife.customerservice.business.servicecustomercombo.dto.request.SearchServiceCustomerComboRequestDTO
 import vn.vietlife.customerservice.business.servicecustomercombo.dto.response.ServiceComboCustomerAmount
 import vn.vietlife.customerservice.business.servicecustomercombo.dto.response.ServiceComboCustomerResponse
@@ -107,10 +108,13 @@ WHERE scc.is_deleted = FALSE
         scc.price_base AS priceBase
         FROM hms.service_combo_customer scc
         WHERE scc.id = :serviceComboCustomerId
-        AND scc.payment_status = 0
+        AND scc.payment_status = cast(:#{#paymentStatus.name} as hms.customer_payment_status )
     """, nativeQuery = true
     )
-    fun getTotalAmountByServiceComboCustomerId(serviceComboCustomerId: UUID): ServiceComboCustomerAmount?
+    fun getTotalAmountByServiceComboCustomerId(
+        serviceComboCustomerId: UUID,
+        paymentStatus: CustomerPaymentStatus = CustomerPaymentStatus.UNPAID
+    ): ServiceComboCustomerAmount?
 
 
     @Query(
