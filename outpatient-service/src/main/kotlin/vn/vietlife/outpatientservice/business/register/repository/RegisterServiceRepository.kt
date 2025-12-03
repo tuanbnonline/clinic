@@ -662,7 +662,12 @@ where rs.is_active = true
             AND rs.is_deleted = FALSE
             AND p.is_active = TRUE
             AND p.is_deleted = FALSE
-            AND rs.service_id NOT IN (:#{#search.serviceTypeIds})
+            AND rs.service_group_id IN (
+                (select ssg.id
+                     from system.sys_service_group ssg
+                     where ssg.type_id not in (:#{#search.serviceTypeIds})
+                )
+            )
             AND (coalesce(:#{#search.patientCode}, null) is null or unaccent(p.code) ilike concat('%',unaccent(:#{#search.patientCode}),'%')  )
             AND (coalesce(:#{#search.registerCode}, null) is null or unaccent(r.code) ilike concat('%',unaccent(:#{#search.registerCode}),'%')  )
             AND (coalesce(:#{#search.patientFullName}, null) is null or unaccent(p.full_name) ilike concat('%',unaccent(:#{#search.patientFullName}),'%')  )
