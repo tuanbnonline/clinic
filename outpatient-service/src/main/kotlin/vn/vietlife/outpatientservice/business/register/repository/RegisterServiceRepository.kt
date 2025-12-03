@@ -458,7 +458,10 @@ ORDER BY rs.created_at DESC
        rs.register_order_id                 AS registerOrderId,
        rs.service_id                        AS serviceId,
        (ei.icd_code || '-' || ei.icd_content) AS icdContent,
-       rs.status                            AS status
+       rs.status                            AS status,
+       p.id                                 AS patientId,
+       r.id                                 AS registerId,
+       r.register_type                      AS registerType
 FROM hms.register_service rs
          LEFT JOIN hms.register r
                    ON r.id = rs.register_id
@@ -662,7 +665,12 @@ where rs.is_active = true
             AND rs.is_deleted = FALSE
             AND p.is_active = TRUE
             AND p.is_deleted = FALSE
-            AND rs.service_id NOT IN (:#{#search.serviceTypeIds})
+            AND rs.service_group_id IN (
+                (select ssg.id
+                     from system.sys_service_group ssg
+                     where ssg.type_id not in (:#{#search.serviceTypeIds})
+                )
+            )
             AND (coalesce(:#{#search.patientCode}, null) is null or unaccent(p.code) ilike concat('%',unaccent(:#{#search.patientCode}),'%')  )
             AND (coalesce(:#{#search.registerCode}, null) is null or unaccent(r.code) ilike concat('%',unaccent(:#{#search.registerCode}),'%')  )
             AND (coalesce(:#{#search.patientFullName}, null) is null or unaccent(p.full_name) ilike concat('%',unaccent(:#{#search.patientFullName}),'%')  )

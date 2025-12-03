@@ -131,35 +131,35 @@
             </box>
             <text><![CDATA[STT]]></text>
         </element>
-        <element kind="staticText" x="25" y="0" width="150" height="15" style="cell" vTextAlign="Middle"
+        <element kind="staticText" x="25" y="0" width="200" height="15" style="cell" vTextAlign="Middle"
                  hTextAlign="Center">
             <box>
                 <pen lineWidth="0.5" lineColor="#000000"/>
             </box>
             <text><![CDATA[Tên dịch vụ]]></text>
         </element>
-        <element kind="staticText" x="175" y="0" width="50" height="15" style="cell" vTextAlign="Middle"
-                 hTextAlign="Center">
-            <box>
-                <pen lineWidth="0.5" lineColor="#000000"/>
-            </box>
-            <text><![CDATA[Giá]]></text>
-        </element>
-        <element kind="staticText" x="225" y="0" width="25" height="15" style="cell" vTextAlign="Middle"
+<!--        <element kind="staticText" x="175" y="0" width="50" height="15" style="cell" vTextAlign="Middle"-->
+<!--                 hTextAlign="Center">-->
+<!--            <box>-->
+<!--                <pen lineWidth="0.5" lineColor="#000000"/>-->
+<!--            </box>-->
+<!--            <text><![CDATA[Giá]]></text>-->
+<!--        </element>-->
+        <element kind="staticText" x="225" y="0" width="40" height="15" style="cell" vTextAlign="Middle"
                  hTextAlign="Center">
             <box>
                 <pen lineWidth="0.5" lineColor="#000000"/>
             </box>
             <text><![CDATA[SL]]></text>
         </element>
-        <element kind="staticText" x="250" y="0" width="60" height="15" style="cell" vTextAlign="Middle"
+        <element kind="staticText" x="265" y="0" width="60" height="15" style="cell" vTextAlign="Middle"
                  hTextAlign="Center">
             <box>
                 <pen lineWidth="0.5" lineColor="#000000"/>
             </box>
             <text><![CDATA[Thành tiền]]></text>
         </element>
-        <element kind="staticText" x="310" y="0" width="70" height="15" style="cell" vTextAlign="Middle"
+        <element kind="staticText" x="325" y="0" width="55" height="15" style="cell" vTextAlign="Middle"
                  hTextAlign="Center">
             <box>
                 <pen lineWidth="0.5" lineColor="#000000"/>
@@ -193,35 +193,35 @@
                 </box>
                 <expression><![CDATA[$V{REPORT_COUNT}]]></expression>
             </element>
-            <element kind="textField" x="25" y="0" width="150" height="15" style="cell" vTextAlign="Middle"
+            <element kind="textField" x="25" y="0" width="200" height="15" style="cell" vTextAlign="Middle"
                      uuid="09838f14-4319-41c0-a096-76797089b5e9">
                 <box>
                     <pen lineWidth="0.5" lineColor="#000000"/>
                 </box>
                 <expression><![CDATA[$F{serviceName}]]></expression>
             </element>
-            <element kind="textField" x="175" y="0" width="50" height="15" style="cell" vTextAlign="Middle"
-                     uuid="d028408c-1b51-4092-a4ef-57e94b5dc69e" hTextAlign="Center">
-                <box>
-                    <pen lineWidth="0.5" lineColor="#000000"/>
-                </box>
-                <expression><![CDATA[$F{price}]]></expression>
-            </element>
-            <element kind="textField" x="225" y="0" width="25" height="15" style="cell" vTextAlign="Middle"
+<!--            <element kind="textField" x="175" y="0" width="50" height="15" style="cell" vTextAlign="Middle"-->
+<!--                     uuid="d028408c-1b51-4092-a4ef-57e94b5dc69e" hTextAlign="Center">-->
+<!--                <box>-->
+<!--                    <pen lineWidth="0.5" lineColor="#000000"/>-->
+<!--                </box>-->
+<!--                <expression><![CDATA[$F{price}]]></expression>-->
+<!--            </element>-->
+            <element kind="textField" x="225" y="0" width="40" height="15" style="cell" vTextAlign="Middle"
                      uuid="b434aa36-84fa-4552-a0c1-055250593e95" hTextAlign="Center">
                 <box>
                     <pen lineWidth="0.5" lineColor="#000000"/>
                 </box>
                 <expression><![CDATA[$F{quantity}]]></expression>
             </element>
-            <element kind="textField" x="250" y="0" width="60" height="15" style="cell" vTextAlign="Middle"
+            <element kind="textField" x="265" y="0" width="60" height="15" style="cell" vTextAlign="Middle"
                      uuid="1e56be4c-7ea5-4544-ba06-14917590517f" hTextAlign="Center">
                 <box>
                     <pen lineWidth="0.5" lineColor="#000000"/>
                 </box>
                 <expression><![CDATA[$F{intoMoney}]]></expression>
             </element>
-            <element kind="textField" x="310" y="0" width="70" height="15" style="cell" vTextAlign="Middle"
+            <element kind="textField" x="325" y="0" width="55" height="15" style="cell" vTextAlign="Middle"
                      uuid="9418e2d0-017c-43c4-8a54-9f243ee6bed8">
                 <box>
                     <pen lineWidth="0.5" lineColor="#000000"/>
@@ -232,56 +232,28 @@
     </detail>
 
     <summary height="250" splitType="Stretch">
-        <!--        <element kind="staticText" uuid="ffb3133d-204c-4ed8-9a1a-1616c3486b68"-->
-        <!--                 x="0" y="10" width="90" height="15"-->
-        <!--                  bold="true" fontSize="9.0"-->
-        <!--                 positionType="Float">-->
-        <!--            <text><![CDATA[Tổng thành tiền:]]></text>-->
-        <!--        </element>-->
         <element kind="textField" uuid="d86eda5f-39c6-4286-aa64-691d128c70ab"
                  x="0" y="10" width="380" height="15"
                  fontSize="9.0" bold="true" hTextAlign="Left"
                  positionType="Float">
             <expression><![CDATA["Tổng thành tiền: " + $P{feePaymentTotal}]]></expression>
         </element>
-        <!--        <element kind="staticText" uuid="ffb3133d-204c-4ed8-9a1a-1616c3486b68"-->
-        <!--                 x="0" y="25" width="90" height="15"-->
-        <!--                  bold="true" fontSize="9.0"-->
-        <!--                 positionType="Float">-->
-        <!--            <text><![CDATA[Thành tiền VAT:]]></text>-->
-        <!--        </element>-->
         <element kind="textField" uuid="d86eda5f-39c6-4286-aa64-691d128c70ab"
                  x="0" y="25" width="380" height="15"
                  fontSize="9.0" bold="true" hTextAlign="Left"
                  positionType="Float">
             <expression><![CDATA["Thành tiền VAT: " + $P{feePaymentTotal}]]></expression>
         </element>
-        <!--        <element kind="staticText" uuid="ffb3133d-204c-4ed8-9a1a-1616c3486b68"-->
-        <!--                 x="0" y="40" width="55" height="15"-->
-        <!--                  bold="true" fontSize="9.0"-->
-        <!--                 positionType="Float">-->
-        <!--            <text><![CDATA[Giảm giá: ]]></text>-->
-        <!--        </element>-->
         <element kind="textField" uuid="d86eda5f-39c6-4286-aa64-691d128c70ab"
                  x="0" y="40" width="380" height="15"
                  fontSize="9.0" bold="true" hTextAlign="Left"
                  positionType="Float">
             <expression><![CDATA["Giảm giá: " + $P{feeDiscount}]]></expression>
         </element>
-
-        <!--        <element kind="staticText" uuid="bae97924-21e2-40e1-becb-0bafcf899b4b" x="0" y="55" width="70" height="15"-->
-        <!--                  fontSize="9.0" bold="true">-->
-        <!--            <text><![CDATA[Số phải thu: ]]></text>-->
-        <!--        </element>-->
         <element kind="textField" uuid="1ed08106-2abe-4c5b-9699-68ca4c14df7e" x="0" y="55" width="380" height="15"
                  fontSize="9.0" bold="true" hTextAlign="Left">
             <expression><![CDATA["Số phải thu: " + $P{feePayment}]]></expression>
         </element>
-
-        <!--        <element kind="staticText" uuid="39d78b49-7c06-4870-abea-c6d8feb0a5bb" x="0" y="70" width="60" height="15"-->
-        <!--                  fontSize="9.0" bold="true">-->
-        <!--            <text><![CDATA[Bằng chữ: ]]></text>-->
-        <!--        </element>-->
         <element kind="textField" uuid="1f25bb08-316d-4ccf-8adc-4acee50df514" x="0" y="70" width="380" height="15"
                  fontSize="9.0" bold="true" italic="true">
             <expression><![CDATA["Bằng chữ: " + $P{feePaymentDoc}]]></expression>
