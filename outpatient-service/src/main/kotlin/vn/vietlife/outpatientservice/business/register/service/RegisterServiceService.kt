@@ -314,6 +314,10 @@ class RegisterServiceService(
             }
 
             if (changedDepartmentPrescribedServices.isNotEmpty()) {
+                val services =
+                    (adminClient.findAllServiceDetailByIdIn(changedDepartmentPrescribedServices.mapNotNull { it.serviceId }
+                        .toSet()).data ?: listOf()).associateBy { it.id }
+
                 val changedDepartmentServices =
                     changedDepartmentPrescribedServices.mapNotNull { mapUpdatedServices[it.registerServiceId] }
                 mapRegisterOrders(changedDepartmentServices, register, examId, siteId!!)
@@ -323,7 +327,7 @@ class RegisterServiceService(
                         it,
                         examId,
                         siteId,
-                        null
+                        services[it.serviceId]?.serviceTypeId
                     )
                 })
             }
@@ -334,6 +338,9 @@ class RegisterServiceService(
             val examServiceIds = examService.getMedicalExamServiceIds(newServiceIds)
             val examServices = newServices.filter { examServiceIds.indexOf(it.serviceId) >= 0 }
             val restServices = newServices - examServices.toSet()
+
+            val services =
+                (adminClient.findAllServiceDetailByIdIn(newServiceIds.toSet()).data ?: listOf()).associateBy { it.id }
 
             examServices.forEach {
                 val countExam = examService.countByRegisterId(registerId)
@@ -360,7 +367,7 @@ class RegisterServiceService(
                         it,
                         exam.id,
                         siteId,
-                        null
+                        services[it.serviceId]?.serviceTypeId
                     )
                 )
             }
@@ -372,7 +379,7 @@ class RegisterServiceService(
                     it,
                     examId,
                     siteId,
-                    null
+                    services[it.serviceId]?.serviceTypeId
                 )
             })
         }

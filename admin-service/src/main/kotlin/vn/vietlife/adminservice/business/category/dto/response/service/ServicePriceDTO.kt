@@ -11,7 +11,8 @@ data class ServicePriceDTO(
     var serviceGroupId: UUID? = null,
     var serviceGroupName: String? = null,
     var serviceGroupOrderNumber: Int? = null,
-    var price: BigDecimal? = BigDecimal.ONE,
+    var price: BigDecimal? = BigDecimal.ZERO,
+    var priceId: UUID? = null,
     var priceTypeId: UUID? = null,
     var priceHistoryId: UUID? = null
 )

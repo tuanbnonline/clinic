@@ -14,7 +14,6 @@ import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterOrderEntity
 import vn.vietlife.outpatientservice.business.register.exception.RegisterOrderNotFoundException
 import vn.vietlife.outpatientservice.business.register.repository.RegisterOrderRepository
-import vn.vietlife.outpatientservice.business.register.repository.RegisterServiceRepository
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.datetime.DateTimeUtils
 import vn.vietlife.utils.exception.NotFoundException
@@ -26,7 +25,6 @@ import java.util.*
 class RegisterOrderService(
     private val registerOrderRepository: RegisterOrderRepository,
     private val seqGenerateTableService: SeqGenerateTableService,
-    private val registerServiceRepository: RegisterServiceRepository,
     private val requestUtils: RequestUtils,
     private val adminClient: AdminClient,
 ) {
@@ -116,7 +114,7 @@ class RegisterOrderService(
                 patientId = registerEntity.patientId,
                 registerId = registerEntity.id,
                 examId = exam?.id,
-                registerOrderNumber = generateServiceDocNum(service.code!!, registerEntity),
+                registerOrderNumber = generateServiceDocNum(service.serviceGroupCode!!, registerEntity),
                 isOutService = service.isOutService,
                 serviceTypeId = service.serviceTypeId,
                 serviceGroupId = service.serviceGroupId,
