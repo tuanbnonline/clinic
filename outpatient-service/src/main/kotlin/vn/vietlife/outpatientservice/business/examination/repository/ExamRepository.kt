@@ -59,53 +59,58 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID> {
 
     @Query(
         """
-            SELECT DISTINCT r.id           AS registerId,
-                   r.code                  AS registerCode,
-                   e.exam_number           AS examNumber,
-                   p.id                    AS patientId,
-                   p.code                  AS pid,
-                   p.full_name             AS fullName,
-                   p.gender                AS genderId,
-                   gender.name             AS genderName,
-                   p.phone_number          AS phoneNumber,
-                   p.full_address          AS address,
-                   p.date_of_birth         AS dateOfBirth,
-                   r.age                   AS age,
-                   p.id_num                AS citizenId,
-                   r.prioritize            AS priority,
-                   r.priority_type         AS priorityId,
-                   priority.name           AS priorityName,
-                   ec.definitive_diagnosis AS diagnosis,
-                   ec.treatment_plan       AS treatmentPlan,
-                   e.exam_status           AS examinationStatus,
-                   e.service_id            AS serviceId,
-                   s.name                  AS serviceName,
-                   e.doctor_id             AS doctorId,
-                   emp.full_name           AS doctorName,
-                   e.created_at            AS createdAt,
-                   r.register_type         AS registerType,
-                   rs.type_price_id        AS priceType,
-                   e.id                    AS examId,
-                   r.is_appointment        AS isAppointment,
-                   r.resource_visit        AS resourceVisitId,
-                   rv.name                 AS resourceVisitName,
-                   r.resource_user         AS resourceUserId,
-                   emp.full_name           AS resourceUserName,
-                   rs.fee_status           AS feeStatus,
-                   rs.status               AS serviceStatus
-            FROM hms.exam e
-                     LEFT JOIN hms.register r ON e.register_id = r.id
-                     LEFT JOIN hms.patient p ON r.patient_id = p.id
-                     LEFT JOIN system.sys_category gender ON p.gender = gender.id
-                     LEFT JOIN system.sys_category priority ON r.priority_type = priority.id
-                     LEFT JOIN system.sys_service s ON e.service_id = s.id
-                     LEFT JOIN system.sys_service_group sg ON s.service_group_id = sg.id
-                     LEFT JOIN system.sys_category groupType ON sg.type_id = groupType.id
-                     LEFT JOIN hms.exam_conclusion ec ON e.id = ec.exam_id
-                     LEFT JOIN system.sys_employee emp ON e.doctor_id = emp.id AND emp.is_deleted = false AND emp.is_active = true
-                     LEFT JOIN hms.register_service rs ON e.service_id = rs.service_id AND rs.register_id = r.id AND e.id = rs.exam_id
-                     LEFT JOIN system.sys_category rv ON r.resource_visit = rv.id AND rv.is_deleted = FALSE AND rv.is_active = TRUE
-                     LEFT JOIN system.sys_employee re ON r.resource_user = re.id AND re.is_deleted = FALSE AND re.is_active = TRUE
+            SELECT DISTINCT r.id                    AS registerId,
+                r.code                  AS registerCode,
+                e.exam_number           AS examNumber,
+                p.id                    AS patientId,
+                p.code                  AS pid,
+                p.full_name             AS fullName,
+                p.gender                AS genderId,
+                gender.name             AS genderName,
+                p.phone_number          AS phoneNumber,
+                p.full_address          AS address,
+                p.date_of_birth         AS dateOfBirth,
+                r.age                   AS age,
+                p.id_num                AS citizenId,
+                r.prioritize            AS priority,
+                r.priority_type         AS priorityId,
+                priority.name           AS priorityName,
+                ec.definitive_diagnosis AS diagnosis,
+                ec.treatment_plan       AS treatmentPlan,
+                e.exam_status           AS examinationStatus,
+                e.service_id            AS serviceId,
+                s.name                  AS serviceName,
+                e.doctor_id             AS doctorId,
+                emp.full_name           AS doctorName,
+                e.created_at            AS createdAt,
+                r.register_type         AS registerType,
+                rs.type_price_id        AS priceType,
+                e.id                    AS examId,
+                r.is_appointment        AS isAppointment,
+                r.resource_visit        AS resourceVisitId,
+                rv.name                 AS resourceVisitName,
+                r.resource_user         AS resourceUserId,
+                emp.full_name           AS resourceUserName,
+                rs.fee_status           AS feeStatus,
+                rs.status               AS serviceStatus,
+                r.register_date, rs.created_at
+        FROM hms.register_service rs
+         LEFT JOIN hms.register_order ro
+                   ON rs.register_order_id = ro.id AND ro.is_active = true AND ro.is_deleted = false
+         LEFT JOIN hms.register r ON ro.register_id = r.id
+         LEFT JOIN hms.exam e
+                   ON e.id = rs.exam_id AND e.service_id = rs.service_id AND e.is_active = true AND
+                      e.is_deleted = false
+         LEFT JOIN hms.patient p ON r.patient_id = p.id
+         LEFT JOIN system.sys_category gender ON p.gender = gender.id
+         LEFT JOIN system.sys_category priority ON r.priority_type = priority.id
+         LEFT JOIN system.sys_service s ON e.service_id = s.id
+         LEFT JOIN system.sys_service_group sg ON s.service_group_id = sg.id
+         LEFT JOIN system.sys_category groupType ON sg.type_id = groupType.id
+         LEFT JOIN hms.exam_conclusion ec ON e.id = ec.exam_id
+         LEFT JOIN system.sys_employee emp ON e.doctor_id = emp.id AND emp.is_deleted = false AND emp.is_active = true
+         LEFT JOIN system.sys_category rv ON r.resource_visit = rv.id AND rv.is_deleted = FALSE AND rv.is_active = TRUE
+         LEFT JOIN system.sys_employee re ON r.resource_user = re.id AND re.is_deleted = FALSE AND re.is_active = TRUE
             WHERE unaccent(p.code) ILIKE unaccent(:#{#examinationSearch.pid})
               AND unaccent(p.full_name) ILIKE unaccent(:#{#examinationSearch.fullName})
               AND unaccent(r.code) ILIKE unaccent(:#{#examinationSearch.registerCode})
@@ -118,7 +123,41 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID> {
                       WHEN r.no_fees = TRUE THEN true
                       ELSE rs.fee_status = cast(:#{#feeStatus?.name } as hms.fee_status)
                 END
-              AND e.is_deleted = FALSE AND e.is_active = TRUE
+            AND rs.is_active = TRUE AND rs.is_deleted = FALSE
+        ORDER BY r.register_date DESC, e.created_at DESC, rs.created_at DESC
+    """, countQuery = """
+        SELECT DISTINCT COUNT(1)
+        FROM hms.register_service rs
+         LEFT JOIN hms.register_order ro
+                   ON rs.register_order_id = ro.id AND ro.is_active = true AND ro.is_deleted = false
+         LEFT JOIN hms.register r ON ro.register_id = r.id
+         LEFT JOIN hms.exam e
+                   ON e.id = rs.exam_id AND e.service_id = rs.service_id AND e.is_active = true AND
+                      e.is_deleted = false
+         LEFT JOIN hms.patient p ON r.patient_id = p.id
+         LEFT JOIN system.sys_category gender ON p.gender = gender.id
+         LEFT JOIN system.sys_category priority ON r.priority_type = priority.id
+         LEFT JOIN system.sys_service s ON e.service_id = s.id
+         LEFT JOIN system.sys_service_group sg ON s.service_group_id = sg.id
+         LEFT JOIN system.sys_category groupType ON sg.type_id = groupType.id
+         LEFT JOIN hms.exam_conclusion ec ON e.id = ec.exam_id
+         LEFT JOIN system.sys_employee emp ON e.doctor_id = emp.id AND emp.is_deleted = false AND emp.is_active = true
+         LEFT JOIN system.sys_category rv ON r.resource_visit = rv.id AND rv.is_deleted = FALSE AND rv.is_active = TRUE
+         LEFT JOIN system.sys_employee re ON r.resource_user = re.id AND re.is_deleted = FALSE AND re.is_active = TRUE
+            WHERE unaccent(p.code) ILIKE unaccent(:#{#examinationSearch.pid})
+              AND unaccent(p.full_name) ILIKE unaccent(:#{#examinationSearch.fullName})
+              AND unaccent(r.code) ILIKE unaccent(:#{#examinationSearch.registerCode})
+              AND (CAST(:#{#examinationSearch.examStatus?.ordinal()} AS int) IS NULL OR e.exam_status = cast(:#{#examinationSearch.examStatus?.name} as hms.examination_status))
+              AND r.register_date BETWEEN :#{#examinationSearch.registerDateTimeFrom} AND :#{#examinationSearch.registerDateTimeTo}
+              AND (CAST(:#{#examinationSearch.departmentId} AS UUID) IS NULL OR e.dept_id = :#{#examinationSearch.departmentId})
+              AND (CAST(:#{#examinationSearch.registerType} AS UUID) IS NULL OR r.register_type = :#{#examinationSearch.registerType})
+              AND groupType.code = :examinationCode
+              AND CASE
+                      WHEN r.no_fees = TRUE THEN true
+                      ELSE rs.fee_status = cast(:#{#feeStatus?.name } as hms.fee_status)
+                END
+            AND rs.is_active = TRUE AND rs.is_deleted = FALSE
+        
     """, nativeQuery = true
     )
     fun search(
@@ -161,6 +200,7 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID> {
     fun getExamHistory(patientId: UUID, examIcdType: ExamIcdType): List<ExamHistoryProjection>
 
     fun countByRegisterId(registerId: UUID): Long
+    fun findByRegisterIdAndIsDeletedFalse(registerId: UUID): List<ExamEntity>
 
     @Query(
         """

@@ -9,15 +9,7 @@ import vn.vietlife.core.constant.outpatient.ExamIcdType
 import vn.vietlife.core.constant.outpatient.ExaminationDocType
 import vn.vietlife.reportservice.form.entity.PrintReportEntity
 import vn.vietlife.reportservice.form.payload.RegisterOrderPrintRequest
-import vn.vietlife.reportservice.form.payload.projection.examination.ExamPrescriptionDetailProjection
-import vn.vietlife.reportservice.form.payload.projection.examination.ExamPrescriptionProjection
-import vn.vietlife.reportservice.form.payload.projection.examination.ExaminationResultProjection
-import vn.vietlife.reportservice.form.payload.projection.examination.ReferralHospitalizationProjection
-import vn.vietlife.reportservice.form.payload.projection.examination.RegisterOrderProjection
-import vn.vietlife.reportservice.form.payload.projection.examination.RegisterOrderServicesProjection
-import vn.vietlife.reportservice.form.payload.projection.examination.RegisterPrescriptionDetailProjection
-import vn.vietlife.reportservice.form.payload.projection.examination.RegisterProjection
-import vn.vietlife.reportservice.form.payload.projection.examination.SpecialistExaminationResultProjection
+import vn.vietlife.reportservice.form.payload.projection.examination.*
 import java.util.*
 
 @Repository
@@ -121,19 +113,10 @@ interface ExaminationReportRepository : JpaRepository<PrintReportEntity, UUID> {
                 e.exam_date                       AS examDate,
                 pr.full_name                      AS relativeFullName,
                 pr.phone_number                   AS relativePhoneNumber,
-                COALESCE(
-                    (SELECT array_remove(array_agg(er.name), NULL)
-                     FROM system.sys_exam_reason er
-                              LEFT JOIN hms.exam_overview_reason eor ON e.id = eor.exam_id
-                     WHERE eor.reason_id = er.id),
-                    ARRAY[]::text[]
-                ) AS examReasons,
-                eo.reason_other                   AS examOtherReason,
                 eo.present_illness_history        AS presentIllnessHistory,
                 eo.past_medical_history           AS pastMedicalHistory,
                 'Summary of Paraclinical Results' AS paraclinicalResults,
                 eo.comp_physical_exam             AS compPhysicalExam,
-                eo.systemic_examination           AS systemicExamination,
                 ei.icd_code                       AS icdCode,
                 ei.icd_content                    AS icdContent,
                 ec.treatment_conclusion           AS treatmentConclusion,
@@ -157,6 +140,14 @@ interface ExaminationReportRepository : JpaRepository<PrintReportEntity, UUID> {
             WHERE e.exam_number = :examNumber      
     """, nativeQuery = true
     )
+//    COALESCE(
+//    (SELECT array_remove(array_agg(er.name), NULL)
+//    FROM system.sys_exam_reason er
+//    LEFT JOIN hms.exam_overview_reason eor ON e.id = eor.exam_id
+//    WHERE eor.reason_id = er.id),
+//    ARRAY[]::text[]
+//    ) AS examReasons,
+//    eo.reason_other                   AS examOtherReason,
     fun findSpecialistExaminationResult(
         examNumber: String,
         examIcdType: String = ExamIcdType.PRELIMINARY.name
@@ -172,10 +163,6 @@ interface ExaminationReportRepository : JpaRepository<PrintReportEntity, UUID> {
                    r.full_address                AS patientAddress,
                    s.name                        AS serviceName,
                    emp.full_name                 AS doctorName,
-                   (SELECT concat_ws(', ', string_agg(er.name, ', '), eo.reason_other)
-                    FROM system.sys_exam_reason er
-                             LEFT JOIN hms.exam_overview_reason eor ON e.id = eor.exam_id
-                    WHERE eor.reason_id = er.id) AS examReasons,
                    ei.icd_code                   AS icdCode,
                    ei.icd_content                AS icdContent,
                    ec.treatment_conclusion       AS treatmentConclusion,
@@ -195,6 +182,10 @@ interface ExaminationReportRepository : JpaRepository<PrintReportEntity, UUID> {
             WHERE e.exam_number = :examNumber     
     """, nativeQuery = true
     )
+//    (SELECT concat_ws(', ', string_agg(er.name, ', '), eo.reason_other)
+//    FROM system.sys_exam_reason er
+//    LEFT JOIN hms.exam_overview_reason eor ON e.id = eor.exam_id
+//    WHERE eor.reason_id = er.id) AS examReasons,
     fun findExaminationResult(
         examNumber: String,
         examIcdType: String = ExamIcdType.DEFINITIVE.name

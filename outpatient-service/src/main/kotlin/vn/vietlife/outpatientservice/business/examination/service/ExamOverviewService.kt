@@ -11,6 +11,7 @@ import vn.vietlife.outpatientservice.business.examination.entity.ExamOverviewRea
 import vn.vietlife.outpatientservice.business.examination.repository.ExamIcdRepository
 import vn.vietlife.outpatientservice.business.examination.repository.ExamOverviewReasonRepository
 import vn.vietlife.outpatientservice.business.examination.repository.ExamOverviewRepository
+import vn.vietlife.outpatientservice.business.register.service.RegisterService
 import vn.vietlife.utils.feign.AdminClient
 import java.util.*
 
@@ -20,10 +21,19 @@ class ExamOverviewService(
     private val examIcdRepository: ExamIcdRepository,
     private val examOverviewReasonRepository: ExamOverviewReasonRepository,
     private val adminClient: AdminClient,
+    private val examService: ExamService,
+    private val registerService: RegisterService,
     private val objectMapper: ObjectMapper
 ) {
     fun findByExam(examId: UUID): ExamOverviewResponse? {
-        val examOverview = examOverviewRepository.findByExamId(examId) ?: return null
+        val exam = examService.findById(examId)
+        val register = registerService.findById(exam.registerId!!)
+
+        var examOverview = examOverviewRepository.findByExamId(examId)
+        if (examOverview == null) {
+           examOverview = ExamOverviewEntity(preliminaryDiagnosis = register.diagnosis)
+        }
+
         val icds = examIcdRepository.findByExamIdAndType(examId, ExamIcdType.PRELIMINARY)
         val reasons = examOverviewReasonRepository.findByExamId(examId)
 
