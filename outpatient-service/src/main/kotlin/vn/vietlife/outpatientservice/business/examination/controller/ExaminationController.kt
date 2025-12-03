@@ -2,13 +2,16 @@ package vn.vietlife.outpatientservice.business.examination.controller
 
 import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.*
-import vn.vietlife.outpatientservice.business.examination.dto.request.*
+import vn.vietlife.outpatientservice.business.examination.dto.request.AdditionalSpecialtyRequest
+import vn.vietlife.outpatientservice.business.examination.dto.request.ExamConclusionRequest
+import vn.vietlife.outpatientservice.business.examination.dto.request.ExamPrescriptionConsumableRequest
+import vn.vietlife.outpatientservice.business.examination.dto.request.ExaminationSearch
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamNursingResponse
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamOverviewResponse
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamSurveyDTO
 import vn.vietlife.outpatientservice.business.examination.entity.ExamPrescriptionManualDetailEntity
-import vn.vietlife.outpatientservice.business.examination.entity.ExamProtocolDetail
-import vn.vietlife.outpatientservice.business.examination.entity.ExamProtocolGuideline
+import vn.vietlife.outpatientservice.business.examination.entity.ExamProtocolDetailEntity
+import vn.vietlife.outpatientservice.business.examination.entity.ExamProtocolGuidelineEntity
 import vn.vietlife.outpatientservice.business.examination.service.*
 import vn.vietlife.outpatientservice.business.register.dto.request.PrescribedService
 import vn.vietlife.outpatientservice.business.register.service.PatientService
@@ -44,7 +47,10 @@ class ExaminationController(
         BaseResponse(examService.search(examinationSearch, pageable))
 
     @GetMapping("/register/code")
-    fun getByCode(registerCode: String) = BaseResponse(registerService.findOutpatientVisitByCode(registerCode))
+    fun getByRegisterCode(registerCode: String) = BaseResponse(registerService.findOutpatientVisitByCode(registerCode))
+
+    @PutMapping("/{examId}/doctor")
+    fun assignDoctor(@PathVariable examId: UUID) = BaseResponse(examService.assignDoctor(examId))
 
     @PostMapping("/{examId}/survey")
     fun saveSurvey(
@@ -192,7 +198,7 @@ class ExaminationController(
     fun saveProtocolDetail(
         @PathVariable examId: UUID,
         @PathVariable protocolId: UUID,
-        @RequestBody examProtocolDetails: List<ExamProtocolDetail>,
+        @RequestBody examProtocolDetails: List<ExamProtocolDetailEntity>,
     ) = BaseResponse(examProtocolService.saveExamProtocolDetails(examId, protocolId, examProtocolDetails))
 
     @GetMapping("/{examId}/guideline/{protocolId}")
@@ -203,7 +209,7 @@ class ExaminationController(
     fun saveProtocolGuideline(
         @PathVariable examId: UUID,
         @PathVariable protocolId: UUID,
-        @RequestBody examProtocolGuideline: ExamProtocolGuideline,
+        @RequestBody examProtocolGuideline: ExamProtocolGuidelineEntity,
     ) = BaseResponse(examProtocolGuidelineService.saveExamProtocolGuideline(examId, protocolId, examProtocolGuideline))
 
     @PostMapping("/{examId}/prescribed")
@@ -268,6 +274,5 @@ class ExaminationController(
     @PatchMapping("/{examId}/cancel")
     fun cancelExam(
         @PathVariable examId: UUID,
-        @RequestBody cancelExamRequest: CancelExamRequest,
-    ) = BaseResponse(examService.cancelExam(examId, cancelExamRequest))
+    ) = BaseResponse(examService.cancelExam(examId))
 }

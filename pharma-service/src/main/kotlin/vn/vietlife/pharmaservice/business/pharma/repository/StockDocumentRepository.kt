@@ -11,6 +11,7 @@ import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocument
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockclearance.SearchStockClearanceRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockconsumption.SearchStockConsumptionRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockdrugdisposal.SearchStockDrugDisposalRequest
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stockissue.GetDetailPatientStockWastageRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockissue.SearchStockIssueRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockreturn.SearchStockReturnRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stocksupplier.SearchStockSupplierRequest
@@ -21,7 +22,8 @@ import vn.vietlife.pharmaservice.business.pharma.dto.request.stockwastage.Search
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocPurposeProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentPresProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentProjection
-import vn.vietlife.pharmaservice.business.pharma.dto.response.stockissue.CalculateStockWastageResponse
+import vn.vietlife.pharmaservice.business.pharma.dto.response.stockissue.CalculateStockWastageProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.stockissue.DetailPatientStockWastageProjection
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 import java.util.*
 
@@ -648,7 +650,56 @@ AND
     (coalesce(:#{#search.serviceId}, null) IS NULL OR service_filter_id = :#{#search.serviceId})
 AND
     (coalesce(:#{#search.userOrderId}, null) IS NULL OR user_order_filter_id = :#{#search.userOrderId})
-    """, nativeQuery = true
+    """,
+        countQuery = """
+        SELECT COUNT(*) FROM (
+            -- copy nguyên query gốc (UNION ALL 2 nhánh) nhưng chỉ giữ những field cần thiết
+            SELECT
+                sd.id as id,
+                1 as branch_type,
+                mu.storage_order_id as storage_order_filter_id,
+                rscls.service_id as service_filter_id,
+                mu.user_order as user_order_filter_id
+            FROM hms.pharma_stock_document sd
+            INNER JOIN hms.cls_materials_used mu ON sd.id = mu.stock_document
+            LEFT JOIN hms.register_service rscls ON rscls.service_id = mu.register_service_id AND rscls.is_deleted = FALSE
+            WHERE sd.is_deleted = FALSE
+            -- điều kiện lọc nhánh 1 (giống query gốc)
+            AND (coalesce(:#{#search.purposeId}, null) IS NULL OR sd.purpose_id = :#{#search.purposeId})
+            AND (coalesce(:#{#search.code}, null) IS NULL OR lower(sd.code) LIKE concat('%', lower(:#{#search.code}), '%'))
+            AND (coalesce(:#{#search.storageOutId}, null) IS NULL OR sd.storage_out_id = :#{#search.storageOutId})
+            AND (coalesce(:#{#search.fromDate}, null) IS NULL OR sd.date >= :#{#search.fromDate})
+            AND (coalesce(:#{#search.toDate}, null) IS NULL OR sd.date <= :#{#search.toDate})
+            AND (coalesce(:#{#search.status}, null) IS NULL OR sd.status = cast(:#{#search.status?.name} AS hms.stock_document_status))
+            UNION ALL
+
+            SELECT
+                sd.id as id,
+                2 as branch_type,
+                expres.storage_id as storage_order_filter_id,
+                ex.service_id as service_filter_id,
+                expres.doctor_id as user_order_filter_id
+            FROM hms.pharma_stock_document sd
+            INNER JOIN hms.pharma_document_pres pdp ON pdp.psd_id = sd.id
+            LEFT JOIN hms.exam_prescription expres ON expres.id = pdp.prescription_id
+            LEFT JOIN hms.exam ex ON ex.id = pdp.exam_id
+            WHERE sd.is_deleted = FALSE
+            -- điều kiện lọc nhánh 2 (giống query gốc)
+            AND (coalesce(:#{#search.purposeId}, null) IS NULL OR sd.purpose_id = :#{#search.purposeId})
+            AND (coalesce(:#{#search.code}, null) IS NULL OR lower(sd.code) LIKE concat('%', lower(:#{#search.code}), '%'))
+            AND (coalesce(:#{#search.storageOutId}, null) IS NULL OR sd.storage_out_id = :#{#search.storageOutId})
+            AND (coalesce(:#{#search.fromDate}, null) IS NULL OR sd.date >= :#{#search.fromDate})
+            AND (coalesce(:#{#search.toDate}, null) IS NULL OR sd.date <= :#{#search.toDate})
+            AND (coalesce(:#{#search.status}, null) IS NULL OR sd.status = cast(:#{#search.status?.name} AS hms.stock_document_status))
+        ) AS combined_results
+        WHERE
+            (coalesce(:#{#search.storageOrderId}, null) IS NULL OR storage_order_filter_id = :#{#search.storageOrderId})
+        AND
+            (coalesce(:#{#search.serviceId}, null) IS NULL OR service_filter_id = :#{#search.serviceId})
+        AND
+            (coalesce(:#{#search.userOrderId}, null) IS NULL OR user_order_filter_id = :#{#search.userOrderId})
+    """,
+        nativeQuery = true
     )
     fun searchStockWastage(search: SearchStockWastageRequest, pageable: Pageable): Page<StockDocumentProjection>
 
@@ -676,8 +727,8 @@ AND
             p.name as pharmaName,
             psdd.unit_id as unitId,
             unit.name as unitName,
-            sum(psdd.request_quantity) as requestQuantity,
-            sum(psdd.stock_amount) as stockAmount
+            sum(coalesce(psdd.quantity,0)) as requestQuantity,
+            sum(coalesce(psdd.stock_amount,0)) as stockAmount
             
         from hms.pharma_stock_document psd
             left join hms.pharma_stock_document_detail psdd on psd.id = psdd.psd_id and psdd.is_deleted = false
@@ -688,5 +739,19 @@ AND
         group by psdd.pharma_id, p.id, psdd.unit_id, p.name,unit.name
     """, nativeQuery = true
     )
-    fun calculateStockWastage(stockWastageIds: List<UUID>): List<CalculateStockWastageResponse>
+    fun calculateStockWastage(stockWastageIds: List<UUID>): List<CalculateStockWastageProjection>
+
+    @Query(
+        """
+        select psdd.quantity as quantity,psd.patient_id,p.full_name as patientName,psd.code as stockDocumentCode ,psd.id
+        from hms.pharma_stock_document_detail psdd
+            left join hms.pharma_stock_document psd on psdd.psd_id = psd.id
+            left join hms.cls_materials_used cmu on psd.id = cmu.stock_document
+            left join hms.patient p on psd.patient_id = p.id and p.is_deleted = false
+        where psdd.psd_id in (:#{#request.stockWastageIds})
+        and psdd.pharma_id = :#{#request.pharmaId}
+        and psd.is_deleted = false
+    """, nativeQuery = true
+    )
+    fun getDetailPatientByPharmaIdAndStockWastageIds(request: GetDetailPatientStockWastageRequest): List<DetailPatientStockWastageProjection>
 }

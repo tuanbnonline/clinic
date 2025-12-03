@@ -7,16 +7,16 @@ interface SpecialistExaminationResultProjection {
     val pid: String
     val registerCode: String
     val patientFullName: String
-    val patientBirthDate: String
+    val patientBirthDate: LocalDate
     val patientGender: String
     val patientAddress: String
     val serviceName: String
     val doctorName: String
-    val examDate: String
+    val examDate: LocalDate
     val relativeFullName: String
     val relativePhoneNumber: String
-    val examReasons: List<String>
-    val examOtherReason: String
+//    val examReasons: List<String>
+//    val examOtherReason: String
 //    val pathologicalProcess: String
     val pastMedicalHistory: String
     val presentIllnessHistory: String
@@ -27,7 +27,7 @@ interface SpecialistExaminationResultProjection {
     val icdContent: String
     val treatmentConclusion: String
     val treatmentConsultation: String
-    var treatmentPlan: String
+    var treatmentPlan: String?
     val appointmentDate: LocalDate
     val examFinishedAt: LocalDateTime
 }

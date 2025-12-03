@@ -3,6 +3,8 @@ package vn.vietlife.pharmaservice.business.pharma.controller
 import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.pharmaservice.business.constant.ENDPOINT_PREFIX
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stockissue.CalculateStockWastageRequest
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stockissue.GetDetailPatientStockWastageRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockissue.SearchStockIssueRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockissue.StockIssueRequest
 import vn.vietlife.pharmaservice.business.pharma.service.StockIssueService
@@ -47,6 +49,10 @@ class StockIssueController(
         BaseResponse(stockIssueService.getUnregisterStockWastage(storageId, pageable))
 
     @PostMapping("/patient/calculate-stock-wastage")
-    fun calculateStockWastage(stockWastageIds: ArrayList<UUID>) =
-        BaseResponse(stockIssueService.calculateStockWastage(stockWastageIds))
+    fun calculateStockWastage(@RequestBody request: CalculateStockWastageRequest) =
+        BaseResponse(stockIssueService.calculateStockWastage(request))
+
+    @GetMapping("/patient/detail")
+    fun getDetailPatientByPharmaIdAndStockWastageIds(request: GetDetailPatientStockWastageRequest) =
+        BaseResponse(stockIssueService.getDetailPatientByPharmaIdAndStockWastageIds(request))
 }

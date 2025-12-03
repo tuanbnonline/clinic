@@ -1,7 +1,7 @@
 package vn.vietlife.outpatientservice.business.examination.service
 
 import org.springframework.stereotype.Service
-import vn.vietlife.outpatientservice.business.examination.entity.ExamProtocolGuideline
+import vn.vietlife.outpatientservice.business.examination.entity.ExamProtocolGuidelineEntity
 import vn.vietlife.outpatientservice.business.examination.repository.ExamProtocolGuidelineRepository
 import vn.vietlife.utils.RequestUtils
 import java.util.*
@@ -12,21 +12,20 @@ class ExamProtocolGuidelineService(
     private val requestUtils: RequestUtils
 ) {
     fun getExamProtocolGuideline(examId: UUID, protocolId: UUID) =
-        examProtocolGuidelineRepository.findByExamIdAndProtocolId(examId, protocolId)
+        examProtocolGuidelineRepository.findByExamIdAndProtocolIdAndIsActiveTrueAndIsDeletedFalse(examId, protocolId)
 
     fun saveExamProtocolGuideline(
         examId: UUID,
         protocolId: UUID,
-        examProtocolGuidelineData: ExamProtocolGuideline
-    ): ExamProtocolGuideline {
-        val existExamProtocolGuideline = examProtocolGuidelineRepository.findByExamIdAndProtocolId(examId, protocolId)
+        examProtocolGuidelineData: ExamProtocolGuidelineEntity
+    ): ExamProtocolGuidelineEntity {
+        val existExamProtocolGuideline = examProtocolGuidelineRepository.findByExamIdAndProtocolIdAndIsActiveTrueAndIsDeletedFalse(examId, protocolId)
+        existExamProtocolGuideline?.let {
+            it.isDeleted = true
+            examProtocolGuidelineRepository.save(it)
+        }
 
-        val examProtocolGuideline = existExamProtocolGuideline?.apply {
-            this.employeeId = requestUtils.getEmployeeId()
-            this.note = examProtocolGuidelineData.note
-            this.content = examProtocolGuidelineData.content
-            this.guidelineId = examProtocolGuidelineData.guidelineId
-        } ?: ExamProtocolGuideline(
+        val examProtocolGuideline = ExamProtocolGuidelineEntity(
             examId = examProtocolGuidelineData.examId,
             protocolId = examProtocolGuidelineData.protocolId,
             guidelineId = examProtocolGuidelineData.guidelineId,

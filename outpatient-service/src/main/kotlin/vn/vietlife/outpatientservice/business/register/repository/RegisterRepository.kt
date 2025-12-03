@@ -140,7 +140,8 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
                    registerType.name       AS registerTypeName,
                    rs.type_price_id        AS priceType
             FROM hms.register r
-                     JOIN hms.exam e ON r.id = e.register_id AND e.exam_doc_type = CAST(:#{#examDocType?.name} AS hms.examination_doc_type)
+                     LEFT JOIN hms.exam e ON r.id = e.register_id AND e.exam_doc_type = CAST(:#{#examDocType?.name} AS hms.examination_doc_type) 
+                        AND e.is_active = true AND e.is_deleted = false
                      LEFT JOIN hms.patient p ON r.patient_id = p.id
                      LEFT JOIN system.sys_category gender ON p.gender = gender.id AND p.is_deleted = false AND p.is_active = true
                      LEFT JOIN system.sys_category priority ON r.priority_type = priority.id AND p.is_deleted = false AND p.is_active = true
@@ -150,13 +151,13 @@ interface RegisterRepository : JpaRepository<RegisterEntity, UUID> {
                      LEFT JOIN system.sys_category registerType
                                ON r.register_type = registerType.id AND registerType.is_deleted = false AND registerType.is_active = true
                      LEFT JOIN hms.register_service rs ON e.service_id = rs.service_id AND rs.register_id = r.id AND e.id = rs.exam_id
-            WHERE r.code = :registerCode AND e.is_deleted = FALSE AND e.is_active = TRUE
+            WHERE r.code = :registerCode AND r.is_deleted = FALSE AND r.is_active = TRUE
     """, nativeQuery = true
     )
     fun findOutpatientVisitByCode(
         registerCode: String,
         examDocType: ExaminationDocType = ExaminationDocType.PRIMARY
-    ): IOutpatientVisit
+    ): IOutpatientVisit?
 
     @Query(
         """

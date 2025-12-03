@@ -8,15 +8,14 @@ import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.StockDocPurpose
 import vn.vietlife.core.constant.pharma.StockDocumentType
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stockissue.CalculateStockWastageRequest
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stockissue.GetDetailPatientStockWastageRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockissue.SearchStockIssueRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockissue.StockIssueRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocPurposeProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockIssueDetailItemProjection
-import vn.vietlife.pharmaservice.business.pharma.dto.response.stockissue.CalculateStockWastageResponse
-import vn.vietlife.pharmaservice.business.pharma.dto.response.stockissue.StockIssueDetailResponse
-import vn.vietlife.pharmaservice.business.pharma.dto.response.stockissue.StockIssueDistributedPharmaDetail
-import vn.vietlife.pharmaservice.business.pharma.dto.response.stockissue.StockIssueDistributedPharmaResponse
+import vn.vietlife.pharmaservice.business.pharma.dto.response.stockissue.*
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentDetail
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentDetailRepository
@@ -206,8 +205,12 @@ class StockIssueService(
         )
     }
 
-    fun calculateStockWastage(stockWastageIds: List<UUID>): List<CalculateStockWastageResponse> {
-        return stockDocumentRepository.calculateStockWastage(stockWastageIds)
+    fun calculateStockWastage(request: CalculateStockWastageRequest): List<CalculateStockWastageProjection> {
+        return stockDocumentRepository.calculateStockWastage(request.stockWastageIds)
+    }
+
+    fun getDetailPatientByPharmaIdAndStockWastageIds(request: GetDetailPatientStockWastageRequest): List<DetailPatientStockWastageProjection> {
+        return stockDocumentRepository.getDetailPatientByPharmaIdAndStockWastageIds(request)
     }
 
 

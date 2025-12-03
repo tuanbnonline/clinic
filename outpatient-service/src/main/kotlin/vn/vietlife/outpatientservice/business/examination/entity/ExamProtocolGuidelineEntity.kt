@@ -6,7 +6,7 @@ import java.util.*
 
 @Entity
 @Table(name = "exam_protocol_guideline")
-data class ExamProtocolGuideline(
+data class ExamProtocolGuidelineEntity(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     var id: UUID? = null,
@@ -18,4 +18,6 @@ data class ExamProtocolGuideline(
 
     @Column(columnDefinition = "TEXT")
     var content: String? = null,
+    var isActive: Boolean? = true,
+    var isDeleted: Boolean? = false,
 ) : BaseEntity()

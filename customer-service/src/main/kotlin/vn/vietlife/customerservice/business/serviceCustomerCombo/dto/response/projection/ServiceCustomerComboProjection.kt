@@ -22,4 +22,5 @@ interface ServiceCustomerComboProjection {
     fun getIsActive(): String?
     fun getStatus(): String?
     fun getPaymentStatus(): CustomerPaymentStatus?
+    fun getIsMainCustomer(): Boolean?
 }

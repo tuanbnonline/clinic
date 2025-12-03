@@ -1,6 +1,7 @@
 package vn.vietlife.customerservice.business.promotion.entity
 
 import jakarta.persistence.*
+import java.math.BigDecimal
 import java.util.*
 
 @Entity
@@ -11,4 +12,6 @@ class VoucherServices(
     var id: UUID? = null,
     var voucherId: UUID? = null,
     var serviceId: UUID? = null,
+    var discountAmount: BigDecimal? = null,
+    var discountPercent: BigDecimal? = null,
 )

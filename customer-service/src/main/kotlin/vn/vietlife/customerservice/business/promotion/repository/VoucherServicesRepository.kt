@@ -16,7 +16,9 @@ interface VoucherServicesRepository : JpaRepository<VoucherServices, UUID> {
                vs.service_id   as serviceId,
                s.code   as serviceCode,
                s.name          as serviceName,
-               sg.name         as serviceGroupName
+               sg.name         as serviceGroupName,
+               vs.discount_amount         as discountAmount,
+               vs.discount_percent         as discountPercent
         from hms.voucher_services vs
          left join system.sys_service s on s.id = vs.service_id and s.is_active = true and s.is_deleted = false
          left join hms.voucher v on vs.voucher_id = v.id 

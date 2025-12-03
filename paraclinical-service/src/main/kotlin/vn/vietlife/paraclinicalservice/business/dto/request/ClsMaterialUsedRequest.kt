@@ -1,6 +1,5 @@
 package vn.vietlife.paraclinicalservice.business.dto.request
 
-import jakarta.validation.constraints.NotNull
 import vn.vietlife.core.constant.StockDocPurpose
 import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import vn.vietlife.core.constant.pharma.StockDocumentType
@@ -66,8 +65,8 @@ data class ClsMaterialsUsedItems(
     var docRef: UUID? = null,
     var docReceiptId: UUID? = null,
     var noFee: Boolean? = null,
-    @field:NotNull
-    var storageStockQuantityId: UUID,
+//    @field:NotNull
+    var storageStockQuantityId: UUID? = null,
 ) {
     fun toMaterialsUsedDetail(clsMaterialId: UUID? = null): ClsMaterialsUsedDetail {
         return ClsMaterialsUsedDetail(

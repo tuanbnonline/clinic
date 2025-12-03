@@ -4,14 +4,12 @@ import jakarta.transaction.Transactional
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import vn.vietlife.paraclinicalservice.business.dto.request.ClsMaterialUsedRequest
-import vn.vietlife.paraclinicalservice.business.dto.response.ClsMaterialsUsedDetailResponse
 import vn.vietlife.paraclinicalservice.business.entity.ClsMaterialsUsed
 import vn.vietlife.paraclinicalservice.business.entity.ClsMaterialsUsedDetail
 import vn.vietlife.paraclinicalservice.business.repository.ClsMaterialsUsedRepository
 import vn.vietlife.utils.exception.FeignException
 import vn.vietlife.utils.feign.PharmaClient
 import vn.vietlife.utils.feign.dto.request.paraclinical.ClsMaterialUsedFeignRequest
-import java.util.*
 
 @Service
 @Transactional
@@ -43,10 +41,6 @@ class ClsMaterialsUsedService(
             request.items.map { it.toMaterialsUsedDetail(materialsUsed.id!!) }
         )
         return materialsUsed
-    }
-
-    fun getByIdDetail(clsMaterialId: UUID): ClsMaterialsUsedDetailResponse {
-        return ClsMaterialsUsedDetailResponse()
     }
 
     fun createByRegisterService(request: ClsMaterialUsedFeignRequest): ClsMaterialsUsed {

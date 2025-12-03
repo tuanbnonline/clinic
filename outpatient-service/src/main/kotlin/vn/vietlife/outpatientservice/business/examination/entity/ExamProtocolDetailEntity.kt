@@ -9,7 +9,7 @@ import java.util.*
 
 @Entity
 @Table(name = "exam_protocol_detail")
-data class ExamProtocolDetail(
+data class ExamProtocolDetailEntity(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     var id: UUID? = null,
@@ -21,4 +21,6 @@ data class ExamProtocolDetail(
     var type: ProtocolConfigType? = null,
     var data: Boolean? = null,
     var textNote: String? = null,
+    var isActive: Boolean? = true,
+    var isDeleted: Boolean? = false,
 ) : BaseEntity()

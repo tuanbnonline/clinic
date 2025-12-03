@@ -7,12 +7,12 @@ interface ExaminationResultProjection {
     val pid: String
     val registerCode: String
     val patientFullName: String
-    val patientBirthDate: String
+    val patientBirthDate: LocalDate
     val patientGender: String
     val patientAddress: String
     val serviceName: String
     val doctorName: String
-    val examReasons: String
+//    val examReasons: String
     val icdCode: String
     val icdContent: String
     val treatmentConclusion: String

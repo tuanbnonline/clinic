@@ -22,4 +22,13 @@ abstract class ACategory(
     override var isDeleted: Boolean? = false,
     @ColumnDefault(value = "0")
     open var orderNum: Int? = 0,
-) : BaseEntity(), ICategoryCanDelete, ICategoryHasCode
+) : BaseEntity(), ICategoryCanDelete, ICategoryHasCode {
+    constructor(category: ACategory) : this(
+        id = category.id,
+        code = category.code,
+        name = category.name,
+        description = category.description,
+        isActive = category.isActive,
+        isDeleted = category.isDeleted,
+    )
+}

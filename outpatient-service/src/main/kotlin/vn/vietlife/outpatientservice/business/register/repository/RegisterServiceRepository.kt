@@ -17,11 +17,7 @@ import vn.vietlife.outpatientservice.business.register.dto.request.registerservi
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.SearchRegisterServiceRequest
 import vn.vietlife.outpatientservice.business.register.dto.response.PatientWaitingServiceProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.UnregisteredConsumableRegisterServices
-import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.OtherMedicalServiceOrdersListProjection
-import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.RegisterServiceCoordination
-import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.RegisterServiceFunctionalTestResponse
-import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.RegisterServiceProjection
-import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.RegisterServiceStatistics
+import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.*
 import vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEntity
 import java.math.BigDecimal
 import java.time.LocalDate
@@ -147,7 +143,8 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
             case when ex.exam_doc_type = cast(:#{#examDocTypePrimary?.name} as hms.examination_doc_type ) then true else false 
             end as isPrimaryExamination,
             rs.user_service as userService,
-            emp.full_name as userServiceName
+            emp.full_name as userServiceName,
+            rs.additional_fee as additionalFee
         from hms.register_service rs
         left join system.sys_category priceType on rs.type_price_id = priceType.id and priceType.is_deleted = false
         left join system.sys_category serviceType on serviceType.id = rs.service_type_id and serviceType.is_deleted = false

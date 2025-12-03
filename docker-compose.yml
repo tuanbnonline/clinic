@@ -224,6 +224,8 @@ services:
     ports:
       - "8087:8087"
     environment:
+      - eureka.client.serviceUrl.defaultZone=http://eureka-server:8761/eureka/
+      - eureka.instance.hostname=schedule-service
       - DATABASE_URL=${DATABASE_URL}
       - DATABASE_USERNAME=${DATABASE_USERNAME}
       - DATABASE_PASSWORD=${DATABASE_PASSWORD}
@@ -290,6 +292,7 @@ services:
     volumes:
       - zookeeper-data:/var/lib/zookeeper/data
       - zookeeper-log:/var/lib/zookeeper/log
+    restart: always
 
   kafka:
     image: confluentinc/cp-kafka:7.9.4
@@ -308,6 +311,7 @@ services:
       - "9299:9092"
     volumes:
       - kafka-data:/var/lib/kafka/data
+    restart: always
 
 networks:
   microservice-net:
