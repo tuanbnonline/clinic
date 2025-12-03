@@ -530,7 +530,7 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
         from  StockDocument psd
              left join  FeePharmaStockDoc fpsd on fpsd.stockDocId = psd.id
              left join StockDocumentPres pdp on psd.id = pdp.psdId
-        where psd.isDeleted = false and psd.isActive=true
+        where psd.isDeleted = false and psd.isActive = true
         and(coalesce(:#{#purposeId},null) is null or psd.purposeId = :#{#purposeId} )
         and fpsd.id is null
         and psd.isReceived = true
