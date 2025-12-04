@@ -5,6 +5,7 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.service.ACategoryService
+import vn.vietlife.adminservice.business.protocol.dto.response.PrescribedServiceAdditionalFeeResponse
 import vn.vietlife.adminservice.business.protocol.dto.response.PrescribedServiceDTO
 import vn.vietlife.adminservice.business.protocol.entity.ServiceComboDetail
 import vn.vietlife.adminservice.business.protocol.repository.ServiceComboDetailRepository
@@ -61,13 +62,24 @@ class ServiceComboDetailService(
             val departments = if (waitingPatientsResponse.status == 200) {
                 waitingPatientsResponse.data
                     ?.filter { it.serviceId == serviceId }
-                    ?.map { PatientWaitingServiceFeignResponse(it.serviceId, it.deptId, it.deptName, it.waitingPatient) }
+                    ?.map {
+                        PatientWaitingServiceFeignResponse(
+                            it.serviceId,
+                            it.deptId,
+                            it.deptName,
+                            it.waitingPatient
+                        )
+                    }
                     ?: emptyList()
             } else {
                 emptyList()
             }
+            val additionalFees = duplicates
+                .map { PrescribedServiceAdditionalFeeResponse(it.additionalFeeStep, it.additionalFee) }
+                .filter { it.step != null && it.additionalFee != null }
+                .distinctBy { it.step }
 
-            first.copy(departments = departments)
+            first.copy(departments = departments, additionalFees = additionalFees)
         }
 
         return result

@@ -307,6 +307,7 @@ class RegisterServiceService(
                         s.price = source.price
                         s.deptService = source.deptService
                         s.quantity = source.quantity
+                        s.additionalFee = source.additionalFee
                         s.cost = source.cost ?: ((source.price ?: BigDecimal.ZERO).plus(
                             source.additionalFee ?: BigDecimal.ZERO
                         )).multiply(BigDecimal(source.quantity ?: 0))
