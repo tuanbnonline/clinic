@@ -307,11 +307,9 @@ class RegisterServiceService(
                         s.price = source.price
                         s.deptService = source.deptService
                         s.quantity = source.quantity
-                        s.cost = source.cost ?: ((source.price ?: BigDecimal.ZERO).multiply(
-                            BigDecimal(
-                                source.quantity ?: 0
-                            )
-                        )).plus(source.additionalFee ?: BigDecimal.ZERO)
+                        s.cost = source.cost ?: ((source.price ?: BigDecimal.ZERO).plus(
+                            source.additionalFee ?: BigDecimal.ZERO
+                        )).multiply(BigDecimal(source.quantity ?: 0))
                     }
                 }
                 registerServices.addAll(changedOtherServices)
