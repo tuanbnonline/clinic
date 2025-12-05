@@ -61,6 +61,10 @@ class ServiceService(
         return repository.findByIdDetail(id)
     }
 
+    fun findByIdsDetail(ids: List<UUID>): List<ServiceDTO> {
+        return repository.findByIdsDetail(ids)
+    }
+
     fun findAllDetailByIdIn(ids: List<UUID>): List<ServiceDTO> {
         val entities = repository.findAllByIdIn(ids)
         return entities.map {

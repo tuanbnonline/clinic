@@ -36,6 +36,7 @@ interface RegisterOrderRepository : JpaRepository<RegisterOrderEntity, UUID> {
                rs.quantity              AS quantity,
                rs.cost                  AS totalAmount,
                rs.pay                   AS payment,
+               rs.additional_fee        AS additionalFee,
                fd.fee_status            AS feeStatus,
                rs.status                AS registerServiceStatus,
                se_user_additional.name  AS userAdditional,

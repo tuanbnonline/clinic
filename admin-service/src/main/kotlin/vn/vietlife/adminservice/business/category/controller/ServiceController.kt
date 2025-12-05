@@ -35,6 +35,9 @@ class ServiceController(
     @GetMapping("/details")
     fun getAllDetailById(@RequestParam ids: List<UUID>) = BaseResponse(serviceService.findAllDetailByIdIn(ids))
 
+    @GetMapping("/ids/details")
+    fun getAllDetailByIds(@RequestParam ids: List<UUID>) = BaseResponse(serviceService.findByIdsDetail(ids))
+
     @GetMapping("/unit")
     fun getServicesUnit() = BaseResponse(serviceService.getServicesUnit())
 

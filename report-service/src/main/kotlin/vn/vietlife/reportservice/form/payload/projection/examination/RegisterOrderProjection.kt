@@ -1,5 +1,6 @@
 package vn.vietlife.reportservice.form.payload.projection.examination
 
+import java.math.BigDecimal
 import java.time.LocalDateTime
 
 interface RegisterOrderProjection {
@@ -22,6 +23,7 @@ interface RegisterOrderServicesProjection {
     val serviceGroupName: String
     val serviceName: String
     val quantity: String
+    val price: BigDecimal
     val serviceDepartment: String
     val registerOrderNumber: String
 }

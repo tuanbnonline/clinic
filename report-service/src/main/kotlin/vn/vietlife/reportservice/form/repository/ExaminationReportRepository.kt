@@ -252,6 +252,10 @@ WHERE e.exam_number = :examNumber
                    sg.name     AS serviceGroupName,
                    s.name      AS serviceName,
                    rs.quantity AS quantity,
+                   CASE
+                       WHEN rs.is_combo = TRUE THEN rs.combo_price
+                       WHEN rs.is_combo = FALSE THEN rs.price
+                       END                  AS price,
                    d.name      AS serviceDepartment
             FROM hms.register_service rs
                      LEFT JOIN hms.register_order ro ON rs.register_order_id = ro.id

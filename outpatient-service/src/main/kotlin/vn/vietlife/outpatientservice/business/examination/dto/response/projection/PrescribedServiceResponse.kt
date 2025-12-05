@@ -19,13 +19,15 @@ interface PrescribedServicesProjection {
     var serviceName: String?
     var serviceGroupId: UUID?
     var priceTypeId: UUID?
-    var price: Double?
+    var price: BigDecimal?
     var quantity: Int?
+    var additionalFee: BigDecimal?
     fun getIsCombo(): Boolean?
     var departmentId: UUID?
     var departmentName: String?
     var departmentIds: List<UUID>?
     var prices: String
+    var additionalFees: String
     var execute: Boolean?
 }
 

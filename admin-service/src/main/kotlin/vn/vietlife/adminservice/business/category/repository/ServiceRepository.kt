@@ -86,7 +86,7 @@ interface ServiceRepository : ICategoryHasCodeRepository<Service> {
 
     @Query(
         """
-        SELECT new vn.vietlife.adminservice.business.category.dto.response.service.ServicePriceDTO(s.id, s.code, s.name, s.orderNum, s.serviceGroupId, '', 0, spd.price, spd.typePriceId, spd.id)
+        SELECT new vn.vietlife.adminservice.business.category.dto.response.service.ServicePriceDTO(s.id, s.code, s.name, s.orderNum, s.serviceGroupId, '', 0, spd.price, spd.cspId, spd.typePriceId, spd.id)
         FROM Service s
             LEFT JOIN ServiceCombo sc ON sc.id = :serviceComboId AND sc.isActive = true and sc.isDeleted = false
             LEFT JOIN ServicePriceDetail spd ON s.id = spd.serviceId AND spd.typePriceId = sc.servicePriceType
@@ -108,7 +108,7 @@ interface ServiceRepository : ICategoryHasCodeRepository<Service> {
 
     @Query(
         """
-        SELECT new vn.vietlife.adminservice.business.category.dto.response.service.ServicePriceDTO(s.id, s.code, s.name, s.orderNum, s.serviceGroupId, sg.name, sg.orderNum, spd.price, spd.typePriceId, spd.id)
+        SELECT new vn.vietlife.adminservice.business.category.dto.response.service.ServicePriceDTO(s.id, s.code, s.name, s.orderNum, s.serviceGroupId, sg.name, sg.orderNum, spd.price, spd.cspId, spd.typePriceId, spd.id)
         FROM Service s
             LEFT JOIN CustomerPriceService cps ON cps.customerType = :registerTypeId AND cps.isDefault = TRUE 
             LEFT JOIN ServiceGroup sg ON sg.id = s.serviceGroupId AND sg.isActive = true AND sg.isDeleted = false
@@ -151,6 +151,21 @@ interface ServiceRepository : ICategoryHasCodeRepository<Service> {
     """
     )
     fun findByIdDetail(id: UUID): ServiceDTO?
+
+    @Query(
+        """
+        select new vn.vietlife.adminservice.business.category.dto.response.ServiceDTO(
+            s,sg,unit.name,typeSurgery.name,'',serviceType
+        )
+        from Service s
+            left join ServiceGroup sg on sg.id = s.serviceGroupId and sg.isActive = true and sg.isDeleted = false 
+            left join Category serviceType on serviceType.id = sg.typeId and serviceType.isActive = true and serviceType.isDeleted = false
+            left join Category unit on s.unit = unit.id and unit.isActive = true and unit.isDeleted = false
+            left join Category typeSurgery on s.typeProcedureSurgery = typeSurgery.id and typeSurgery.isActive = true and typeSurgery.isDeleted = false
+        where s.id IN (:ids)
+    """
+    )
+    fun findByIdsDetail(ids: List<UUID>): List<ServiceDTO>
 
     @Query(
         """
@@ -223,4 +238,5 @@ interface ServiceRepository : ICategoryHasCodeRepository<Service> {
     """
     )
     fun searchHasPrice(searchModel: SearchModel, pageable: Pageable, siteId: UUID): Page<ServiceDTO>
+    fun id(id: UUID): MutableList<Service>
 }

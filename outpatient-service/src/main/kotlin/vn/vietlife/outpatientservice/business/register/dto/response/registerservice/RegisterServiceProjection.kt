@@ -29,6 +29,7 @@ interface RegisterServiceProjection {
     fun getServiceTypeCode(): String?
     fun getServiceTypeName(): String?
     fun getServiceGroupId(): UUID?
+    fun getServiceGroupName(): String?
     fun getServiceId(): UUID?
     fun getTypePriceId(): UUID?
     fun getPriceTypeName(): String?

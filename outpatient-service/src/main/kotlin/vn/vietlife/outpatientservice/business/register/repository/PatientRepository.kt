@@ -62,7 +62,9 @@ interface PatientRepository : JpaRepository<PatientEntity, UUID> {
                p.code                as code,
                p.full_name           as fullName,
                p.date_of_birth       as dateOfBirth,
-               gender.name              as gender,
+               gender.name              as genderName,
+               gender.id as genderId,
+               gender.id as gender,
                p.phone_number        as phoneNumber,
                p.address             as address,
                p.address_id          as addressId,
@@ -80,7 +82,7 @@ interface PatientRepository : JpaRepository<PatientEntity, UUID> {
                p.work_place_address  as workPlaceAddress,
                p.created_at  as created_at
         from hms.patient p
-                 left join system.sys_category site on p.site = site.id and site.is_deleted = false and site.is_active = true
+                 left join system.sys_site site on p.site_id = site.id and site.is_deleted = false and site.is_active = true
                  left join system.sys_category gender
                            on p.gender = gender.id and gender.is_deleted = false and gender.is_active = true
         where (coalesce(:#{#searchModel.pid},null) is null or lower(p.code) like concat('%',lower(:#{#searchModel.pid}),'%'))
@@ -103,6 +105,7 @@ interface PatientRepository : JpaRepository<PatientEntity, UUID> {
         """
         select p.*,
             gender.name as genderName,
+            gender.id as genderId,
             national.name as nationalName,
             ethnic.name as ethnicName,
             religion.name as religionName,

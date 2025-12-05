@@ -42,6 +42,7 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
                    rs.is_combo                                        AS isCombo,
                    rs.dept_service                                    AS departmentId,
                    d.name                                             AS departmentName,
+                   rs.additional_fee                                 AS additionalFee,
                    array_remove(array_agg(DISTINCT sd.dept_id), NULL) AS departmentIds,
                    jsonb_agg(DISTINCT jsonb_build_object('priceTypeId', spd.type_price_id, 'price', spd.price, 'priceId', spd.csp_id)) 
                         FILTER (WHERE spd.type_price_id IS NOT NULL)  AS prices,
@@ -52,17 +53,20 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
                              AND hrs.service_id = rs.service_id
                              AND (hrs.status = ANY(string_to_array(:executeStatuses, ',')::hms.register_service_status[]) 
                                 OR (hrs.status = CAST(:servicePendingStatus AS hms.register_service_status) AND hrs.fee_status = CAST(:feeStatus AS hms.fee_status)))
-                             AND hrs.is_deleted = false) OR rs.user_order <> :currentEmployeeId AS execute
+                             AND hrs.is_deleted = false) OR rs.user_order <> :currentEmployeeId AS execute,
+                    jsonb_agg(DISTINCT jsonb_build_object('step', saf.step, 'additionalFee', saf.additional_fee)) 
+                        FILTER (WHERE saf.step IS NOT NULL AND saf.additional_fee IS NOT NULL)  AS additionalFees
             FROM hms.register_service rs
                      LEFT JOIN system.sys_service s ON rs.service_id = s.id AND s.is_active = true AND s.is_deleted = false
                      LEFT JOIN system.sys_department d ON d.id = rs.dept_service AND d.is_active = true AND d.is_deleted = false
                      LEFT JOIN system.sys_service_dept sd ON sd.service_id = s.id AND sd.is_active = true AND sd.is_deleted = false
                      LEFT JOIN system.sys_service_price_detail spd ON s.id = spd.service_id AND spd.site_id = :siteId
+                     LEFT JOIN system.sys_service_additional_fee saf ON s.id = saf.service_id AND saf.is_deleted = false AND saf.is_active = true
             WHERE rs.register_id = :registerId
               AND rs.exam_id = :examId
               AND rs.is_deleted = false
             GROUP BY rs.id, rs.register_order_id, s.id, s.code, s.name, s.service_group_id,
-                     rs.type_price_id, rs.price, rs.quantity, rs.dept_service, d.name
+                     rs.type_price_id, rs.price, rs.quantity, rs.dept_service, d.name, rs.additional_fee
     """, nativeQuery = true
     )
     fun findByRegisterIdAndExamId(
@@ -91,6 +95,7 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
                    rs.is_combo                                        AS isCombo,
                    rs.dept_service                                    AS departmentId,
                    d.name                                             AS departmentName,
+                   rs.additional_fee                                 AS additionalFee,
                    array_remove(array_agg(DISTINCT sd.dept_id), NULL) AS departmentIds,
                    jsonb_agg(DISTINCT jsonb_build_object('priceTypeId', spd.type_price_id, 'price', spd.price, 'priceId', spd.csp_id)) 
                         FILTER (WHERE spd.type_price_id IS NOT NULL)  AS prices,
@@ -100,16 +105,19 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
                              AND hrs.service_id = rs.service_id
                              AND (hrs.status = ANY(string_to_array(:executeStatuses, ',')::hms.register_service_status[]) 
                                 OR (hrs.status = CAST(:servicePendingStatus AS hms.register_service_status) AND hrs.fee_status = CAST(:feeStatus AS hms.fee_status)))
-                             AND hrs.is_deleted = false) OR rs.user_order <> :currentEmployeeId AS execute
+                             AND hrs.is_deleted = false) OR rs.user_order <> :currentEmployeeId AS execute,
+                    jsonb_agg(DISTINCT jsonb_build_object('step', saf.step, 'additionalFee', saf.additional_fee)) 
+                        FILTER (WHERE saf.step IS NOT NULL AND saf.additional_fee IS NOT NULL) AS additionalFees                             
             FROM hms.register_service rs
                      LEFT JOIN system.sys_service s ON rs.service_id = s.id AND s.is_active = true AND s.is_deleted = false
                      LEFT JOIN system.sys_department d ON d.id = rs.dept_service AND d.is_active = true AND d.is_deleted = false
                      LEFT JOIN system.sys_service_dept sd ON sd.service_id = s.id AND sd.is_active = true AND sd.is_deleted = false
                      LEFT JOIN system.sys_service_price_detail spd ON s.id = spd.service_id AND spd.site_id = :siteId
+                     LEFT JOIN system.sys_service_additional_fee saf ON s.id = saf.service_id AND saf.is_deleted = false AND saf.is_active = true
             WHERE rs.register_id = :registerId
               AND rs.is_deleted = false
             GROUP BY rs.id, rs.register_order_id, s.id, s.code, s.name, s.service_group_id,
-                     rs.type_price_id, rs.price, rs.quantity, rs.dept_service, d.name
+                     rs.type_price_id, rs.price, rs.quantity, rs.dept_service, d.name, rs.additional_fee
     """, nativeQuery = true
     )
     fun findAllPrescribedServiceByRegisterId(
@@ -665,7 +673,12 @@ where rs.is_active = true
             AND rs.is_deleted = FALSE
             AND p.is_active = TRUE
             AND p.is_deleted = FALSE
-            AND rs.service_id NOT IN (:#{#search.serviceTypeIds})
+            AND rs.service_group_id IN (
+                (select ssg.id
+                     from system.sys_service_group ssg
+                     where ssg.type_id not in (:#{#search.serviceTypeIds})
+                )
+            )
             AND (coalesce(:#{#search.patientCode}, null) is null or unaccent(p.code) ilike concat('%',unaccent(:#{#search.patientCode}),'%')  )
             AND (coalesce(:#{#search.registerCode}, null) is null or unaccent(r.code) ilike concat('%',unaccent(:#{#search.registerCode}),'%')  )
             AND (coalesce(:#{#search.patientFullName}, null) is null or unaccent(p.full_name) ilike concat('%',unaccent(:#{#search.patientFullName}),'%')  )

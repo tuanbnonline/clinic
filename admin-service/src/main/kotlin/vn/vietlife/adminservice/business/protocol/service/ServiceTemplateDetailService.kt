@@ -5,6 +5,7 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.adminservice.business.category.entity.CategoryType
 import vn.vietlife.adminservice.business.category.service.ACategoryService
+import vn.vietlife.adminservice.business.protocol.dto.response.PrescribedServiceAdditionalFeeResponse
 import vn.vietlife.adminservice.business.protocol.dto.response.PrescribedServiceDTO
 import vn.vietlife.adminservice.business.protocol.dto.response.PrescribedServicePriceResponse
 import vn.vietlife.adminservice.business.protocol.entity.ServiceTemplate
@@ -57,12 +58,18 @@ class ServiceTemplateDetailService(
                     .map { PrescribedServicePriceResponse(it.priceTypeId, it.price, it.isDefault) }
                     .distinctBy { it.priceTypeId }
 
+                val additionalFees = duplicates
+                    .map { PrescribedServiceAdditionalFeeResponse(it.additionalFeeStep, it.additionalFee) }
+                    .filter { it.step != null && it.additionalFee != null }
+                    .distinctBy { it.step }
+
                 val defaultPrice = prices.find { it.isDefault == true } ?: prices.firstOrNull()
 
                 first.copy(
                     prices = prices,
                     price = defaultPrice?.price,
-                    priceTypeId = defaultPrice?.priceTypeId
+                    priceTypeId = defaultPrice?.priceTypeId,
+                    additionalFees = additionalFees
                 )
             }
 
