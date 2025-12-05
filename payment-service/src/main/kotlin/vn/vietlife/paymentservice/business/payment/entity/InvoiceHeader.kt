@@ -18,6 +18,7 @@ class InvoiceHeader(
     var id: UUID? = null,
     var invoiceType: String? = null,
     var invoiceNumber: String? = null,
+    var seriesId: UUID? = null,
     var invoiceSerial: String? = null,
     var invoicePattern: String? = null,
     var eInvoiceId: UUID? = null,

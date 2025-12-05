@@ -31,7 +31,7 @@ interface InvoiceHeaderRepository : JpaRepository<InvoiceHeader, UUID> {
 FROM hms.invoice_header ih
          LEFT JOIN system.sys_user su ON ih.created_by = su.id
          LEFT JOIN system.sys_employee se ON su.employee_id = se.id
-         LEFT JOIN system.invoice_series ins ON ih.invoice_serial = ins.series_id
+         LEFT JOIN system.invoice_series ins ON ih.series_id = ins.series_id
 
 WHERE 1 = 1
   AND (coalesce(:#{#search.invoiceNumber}, null) IS NULL OR
