@@ -16,6 +16,6 @@ interface ExamHistoryProjection {
     fun getPrescriptionId(): UUID?
     fun getPrescriptionCode(): String?
     fun getIcdCodes(): String?
-    fun getExamStatus(): Int?
+    fun getExamStatus(): String?
     fun getFinishedAt(): LocalDateTime?
 }

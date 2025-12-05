@@ -35,7 +35,7 @@ interface ExaminationReportRepository : JpaRepository<PrintReportEntity, UUID> {
                      LEFT JOIN system.sys_site s ON r.site_id = s.id
                      LEFT JOIN system.sys_category c ON p.gender = c.id
                      LEFT JOIN system.sys_employee emp ON ep.doctor_id = emp.id
-            WHERE ep.code = :prescriptionCode
+            WHERE ep.code = :prescriptionCode AND ep.is_active = TRUE AND ep.is_deleted = FALSE
     """, nativeQuery = true
     )
     fun findExamPrescriptionInfo(prescriptionCode: String): ExamPrescriptionProjection

@@ -187,6 +187,8 @@ class ExaminationReportService(
                 ?.toMutableMap()
                 ?: mutableMapOf()
 
+            registerOrderParams["SHOW_PRICE"] = false
+
             CodeGenerator.generateQrAndBarcode(registerOrderParams, barcodeReportUrl)
 
             // Lấy danh sách dịch vụ
