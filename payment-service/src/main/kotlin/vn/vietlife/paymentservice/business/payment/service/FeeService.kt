@@ -12,6 +12,7 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import org.springframework.web.bind.annotation.RequestParam
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.core.constant.payment.FeeCashOtherType
 import vn.vietlife.core.constant.payment.FeeStatus
@@ -209,8 +210,9 @@ class FeeService(
                             feePriceSub = null //Đơn giá hỗ trợ (đơn giá theo BHYT nếu có)
                             feePriceSubCash = null //Đơn giá hỗ trợ chi trả (Sau khi đã tính % hỗ trợ theo đầu thẻ)
                             feePriceCash = dto.price //Đơn giá thanh toán = đơn giá doanh thu - đơn giá hỗ trợ chi trả
-                            feeTotalRevenue = BigDecimal(dto.quantity ?: 0)
-                                .multiply(dto.price ?: BigDecimal.ZERO)
+                            feeTotalRevenue = (dto.price ?: BigDecimal.ZERO)
+                                .add(dto.additionalFee ?: BigDecimal.ZERO)
+                                .multiply(dto.quantity?.toBigDecimal() ?: BigDecimal.ZERO)
                             feeDiscount = dto.discount
                             feeTotalAmount = dto.intoMoney?.minus(dto.discount!!)
                             feeInsuranceAmount = dto.insuranceAmount //Tiền được bảo lãnh viện phí (Bảo hiểm tư nhân)
@@ -272,7 +274,6 @@ class FeeService(
 
                 //insert invoice-header, invoice-fee, invoice-detail
                 createInvoice(request.feeModel, request.lstServiceModel, hmsFee)
-
             }
 
             return hmsFee;
@@ -311,6 +312,8 @@ class FeeService(
 //                try {
 //                    val invoiceLogPublish = invoiceClient.publishInvoice(invoiceHeaderId!!)
 //                    invoiceLogService.create(invoiceHeaderId, invoiceLogPublish)
+//                hmsFee.feeStatus = 1
+//                feeRepository.save(hmsFee)
 //                } catch (e: Exception) {
 //                    logger.error("Lỗi khi phát hành hóa đơn: ${e.message}", e)
 //                    throw e
@@ -400,7 +403,7 @@ class FeeService(
             val code = hmsFeeGenerateSeqService.generateCodeByTableNameAndDate(siteCode, tableName)
             var hmsFee: Fee? = null
             if (request != null) {
-                var serviceComboCustomerId = request.feeModel?.serviceComboCustomerId
+                val serviceComboCustomerIdRequest = request.feeModel?.serviceComboCustomerId
                 hmsFee = Fee().apply {
                     id = null
                     siteId = requestUtils.getSiteId()
@@ -438,7 +441,7 @@ class FeeService(
                     vatEmp = null
                     registerTypeId = null
                     feeRefDocument = null
-                    serviceComboCustomerId = request.feeModel?.serviceComboCustomerId
+                    serviceComboCustomerId = serviceComboCustomerIdRequest
                     customerCardId = null
                     voucherId = null
                     feeDiscountId = null
@@ -473,7 +476,7 @@ class FeeService(
                     deptOrderId = request.feeModel?.feePaymentDept
                     empOrderId = requestUtils.getUserId()?.let { jpaUtils.getEmployeeByUserId(it)?.id }
                     registerOrderNumber = null
-                    feeItemId = serviceComboCustomerId
+                    feeItemId = serviceComboCustomerIdRequest
 //                    isCombo = true
                     comboId = request.feeModel?.comboId
                     feeItemPriceType = null
@@ -485,7 +488,7 @@ class FeeService(
                     feePriceSubCash = null //Đơn giá hỗ trợ chi trả (Sau khi đã tính % hỗ trợ theo đầu thẻ)
                     feePriceCash = request.feeModel?.totalPayment
                     feeTotalRevenue =
-                        null //Tiền theo doanh thu (thuần theo đơn giá doanh thu) = đơn giá doanh thu x số lượng
+                        request.feeModel?.totalPayment //Tiền theo doanh thu (thuần theo đơn giá doanh thu) = đơn giá doanh thu x số lượng
                     feeDiscount = null
                     feeTotalAmount = request.feeModel?.totalPayment
                     feeInsuranceAmount = null //Tiền được bảo lãnh viện phí (Bảo hiểm tư nhân)
@@ -511,7 +514,7 @@ class FeeService(
                 val paymentMethodId = request.feeModel?.paymentMethodId
                 saveFeeMethod(hmsFee, paymentMethodId)
 
-                customerClient.updateServiceComboCustomer(serviceComboCustomerId)
+                customerClient.updateServiceComboCustomer(serviceComboCustomerIdRequest)
 
                 //insert invoice-header, invoice-fee, invoice-detail
                 request.feeModel
@@ -637,7 +640,7 @@ class FeeService(
         val mapped = VoucherSerialFeignResponse(
             serial = discount.discountRefNo,
             used = true,
-            refDoc = fee.registerNum,
+            refDoc = fee.registerId,
             customerId = fee.pid,
             date = LocalDateTime.now(),
         )
@@ -710,9 +713,13 @@ class FeeService(
         return formatter.format(amount)
     }
 
-    fun getAllFeeCompleteByFeeStatus(feeStatus: Number): List<FeeResponse> {
+//    fun getAllFeeCompleteByFeeStatus(feeStatus: Number): List<FeeResponse> {
+//        val siteId = requestUtils.getSiteId()
+//        return feeRepository.getAllFeeCompleteByFeeStatus(feeStatus, siteId)
+//    }
+    fun getAllFeeCompleteByFeeStatusAndFeeDate(feeStatus: Int?, feeDate: LocalDate?): List<FeeResponse> {
         val siteId = requestUtils.getSiteId()
-        return feeRepository.getAllFeeCompleteByFeeStatus(feeStatus, siteId)
+        return feeRepository.getAllFeeCompleteByFeeStatusAndFeeDate(feeStatus, feeDate, siteId)
     }
 
     fun getInfoBuyerByFeeId(feeId: UUID): BuyerResponse? {

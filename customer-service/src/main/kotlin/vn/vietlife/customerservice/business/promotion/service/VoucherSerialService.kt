@@ -54,8 +54,10 @@ class VoucherSerialService(
     fun update(request: VoucherSerialFeignRequest): VoucherSerial? {
         val serial = requireNotNull(request.serial) { "serial không tồn tại" }
         val voucherSerial = voucherSerialRepository.findBySerial(serial) ?: return null
-
-        modelMapper.map(request, voucherSerial)
+        voucherSerial.customerId = request.customerId
+        voucherSerial.refDoc = request.refDoc
+        voucherSerial.used = true
+        voucherSerial.date =request.date
         return voucherSerialRepository.save(voucherSerial)
     }
 

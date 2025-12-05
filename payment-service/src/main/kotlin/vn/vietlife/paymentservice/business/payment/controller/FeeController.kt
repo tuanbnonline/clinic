@@ -17,6 +17,8 @@ import vn.vietlife.paymentservice.business.payment.dto.request.TransactionHistor
 import vn.vietlife.paymentservice.business.payment.dto.request.fee.FeeRequest
 import vn.vietlife.paymentservice.business.payment.service.FeeService
 import vn.vietlife.utils.payload.BaseResponse
+import java.time.LocalDate
+import java.time.LocalDateTime
 import java.util.*
 
 @RestController
@@ -84,10 +86,11 @@ class FeeController(
             .body(pdfBytes)
     }
 
-    @GetMapping("fee-complete/{feeStatus}")
-    fun getAllFeeCompleteByFeeStatus(
-        @PathVariable feeStatus: Number
-    ) = BaseResponse(feeService.getAllFeeCompleteByFeeStatus(feeStatus))
+    @GetMapping("fee-complete/by-status-and-fee-date")
+    fun getAllFeeCompleteByFeeStatusAndFeeDate(
+        @RequestParam feeStatus: Int?,
+        @RequestParam feeDate: LocalDate?
+    ) = BaseResponse(feeService.getAllFeeCompleteByFeeStatusAndFeeDate(feeStatus, feeDate))
 
     @GetMapping("info-buyer/{feeId}")
     fun getInfoBuyerByFeeId(
