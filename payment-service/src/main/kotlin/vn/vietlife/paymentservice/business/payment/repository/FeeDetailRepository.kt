@@ -36,4 +36,32 @@ WHERE hfd.is_deleted = FALSE
     """, nativeQuery = true
     )
     fun findAllByFeeId(feeId: UUID, status: RegisterServiceStatus?): List<FeeDetailResponse>
+
+    @Query(
+        """
+SELECT hfd.id                   AS feeDetailId,
+       hfd.fee_id               AS feeId,
+       ss.name                  AS serviceName,
+       ss.id                    AS serviceId,
+       hrs.price * hrs.quantity AS intoMoney,
+       hfd.fee_item_id          AS feeItemId,
+       hrs.quantity             AS quantity,
+       hrs.price                AS price
+FROM hms.fee_detail hfd
+INNER JOIN hms.register_service hrs ON hfd.fee_item_id = hrs.id
+LEFT JOIN system.sys_service ss ON hrs.service_id = ss.id
+WHERE hfd.is_deleted = FALSE
+  AND hfd.is_active = TRUE
+  AND hfd.fee_id IN (:lstFeeId)
+  AND (
+       coalesce(:#{#status}, null) IS NULL
+       OR hrs.status = cast(:#{#status?.name} AS hms.register_service_status)
+  )
+    """,
+        nativeQuery = true
+    )
+    fun findAllByStatusAndFeeIdsIn(
+        lstFeeId: List<UUID>, status: RegisterServiceStatus?
+    ): List<FeeDetailResponse>
+
 }
