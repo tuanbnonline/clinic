@@ -18,6 +18,7 @@ import vn.vietlife.core.constant.lis.LisTypeData
 import vn.vietlife.core.constant.outpatient.*
 import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 import vn.vietlife.core.constant.payment.*
+import vn.vietlife.core.constant.pharma.InventoryCheckStatus
 
 @Component
 class EnumSyncConfig(
@@ -70,6 +71,7 @@ class EnumSyncConfig(
         "hms.discount_reason_code" to DiscountReasonCode::class.java,
         "hms.einvoice_status" to EInvoiceStatus::class.java,
         "hms.voucher_discount_type" to VoucherDiscountType::class.java,
+        "hms.inventory_check_status" to InventoryCheckStatus::class.java,
     )
 
 

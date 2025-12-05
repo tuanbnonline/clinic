@@ -82,7 +82,7 @@ interface PatientRepository : JpaRepository<PatientEntity, UUID> {
                p.work_place_address  as workPlaceAddress,
                p.created_at  as created_at
         from hms.patient p
-                 left join system.sys_category site on p.site = site.id and site.is_deleted = false and site.is_active = true
+                 left join system.sys_site site on p.site_id = site.id and site.is_deleted = false and site.is_active = true
                  left join system.sys_category gender
                            on p.gender = gender.id and gender.is_deleted = false and gender.is_active = true
         where (coalesce(:#{#searchModel.pid},null) is null or lower(p.code) like concat('%',lower(:#{#searchModel.pid}),'%'))
