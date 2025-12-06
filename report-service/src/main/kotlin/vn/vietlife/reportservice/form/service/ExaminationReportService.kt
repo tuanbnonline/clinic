@@ -1,12 +1,7 @@
 package vn.vietlife.reportservice.form.service
 
-import net.sf.jasperreports.engine.JREmptyDataSource
-import net.sf.jasperreports.engine.JasperCompileManager
-import net.sf.jasperreports.engine.JasperExportManager
-import net.sf.jasperreports.engine.JasperFillManager
-import net.sf.jasperreports.engine.JasperPrint
+import net.sf.jasperreports.engine.*
 import net.sf.jasperreports.engine.data.JRBeanCollectionDataSource
-import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Service
 import vn.vietlife.core.constant.outpatient.TreatmentPlan
@@ -129,7 +124,7 @@ class ExaminationReportService(
     }
 
     //Phiếu chỉ định dịch vụ
-    fun registerOrder(registerOrderNumber: String): ByteArray {
+    fun registerOrder(registerOrderNumber: String, hasPrice: Boolean): ByteArray {
         val jasperTemplate = this::class.java.getResourceAsStream("/jasper-templates/register-order.jrxml")
         val jasperReport = JasperCompileManager.compileReport(jasperTemplate)
 
@@ -140,6 +135,8 @@ class ExaminationReportService(
             ?.toMapParams()
             ?.toMutableMap()
             ?: mutableMapOf()
+
+        registerOrderParams["SHOW_PRICE"] = hasPrice
 
         val services = examinationReportRepository
             .findRegisterOrderServices(registerOrderNumber)
@@ -189,6 +186,8 @@ class ExaminationReportService(
                 ?.toMapParams()
                 ?.toMutableMap()
                 ?: mutableMapOf()
+
+            registerOrderParams["SHOW_PRICE"] = false
 
             CodeGenerator.generateQrAndBarcode(registerOrderParams, barcodeReportUrl)
 
