@@ -157,13 +157,14 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID> {
                       ELSE rs.fee_status = cast(:#{#feeStatus?.name } as hms.fee_status)
                 END
             AND rs.is_active = TRUE AND rs.is_deleted = FALSE
-        
     """, nativeQuery = true
     )
     fun search(
         examinationSearch: ExaminationSearch,
         examinationCode: String,
         feeStatus: FeeStatus,
+        departmentId: UUID?,
+        employeeId: UUID?,
         pageable: Pageable,
     ): Page<IOutpatientVisit>
 

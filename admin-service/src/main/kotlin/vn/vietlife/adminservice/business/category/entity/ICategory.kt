@@ -3,12 +3,7 @@ package vn.vietlife.adminservice.business.category.entity
 import vn.vietlife.adminservice.business.auth.entity.Permission
 import vn.vietlife.adminservice.business.auth.entity.Resource
 import vn.vietlife.adminservice.business.auth.entity.Role
-import vn.vietlife.adminservice.business.protocol.entity.Protocol
-import vn.vietlife.adminservice.business.protocol.entity.ProtocolConfig
-import vn.vietlife.adminservice.business.protocol.entity.ServiceCombo
-import vn.vietlife.adminservice.business.protocol.entity.ServiceComboDetail
-import vn.vietlife.adminservice.business.protocol.entity.ServiceTemplate
-import vn.vietlife.adminservice.business.protocol.entity.ServiceTemplateDetail
+import vn.vietlife.adminservice.business.protocol.entity.*
 import java.util.*
 import kotlin.reflect.KClass
 
@@ -81,5 +76,5 @@ enum class CategoryType(val categoryClass: KClass<out ICategory>) {
     PERMISSION(Permission::class),
     ACTION(Action::class),
     RESOURCE(Resource::class),
-    LAB_MACHINE(Resource::class),
+    LAB_MACHINE(Machine::class),
 }

@@ -27,6 +27,7 @@ import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEntity
 import vn.vietlife.outpatientservice.business.register.exception.RegisterNotFoundException
 import vn.vietlife.outpatientservice.business.register.repository.RegisterRepository
+import vn.vietlife.outpatientservice.business.register.repository.RegisterServiceRepository
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.jpa.JpaUtils
 import vn.vietlife.utils.jpa.dto.EmpJpaResponse
@@ -47,6 +48,7 @@ class ExamService(
     private val examOverviewReasonRepository: ExamOverviewReasonRepository,
     private var examProtocolDetailRepository: ExamProtocolDetailRepository,
     private val examProtocolGuidelineRepository: ExamProtocolGuidelineRepository,
+    private val registerServiceRepository: RegisterServiceRepository
 ) {
     val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
@@ -82,6 +84,8 @@ class ExamService(
             examinationSearch,
             FixedCategoryCode.EXAMINATION_CODE.code,
             FeeStatus.PAID,
+            requestUtils.getDepartmentId(),
+            requestUtils.getEmployeeId(),
             pageable
         )
     }
@@ -167,12 +171,20 @@ class ExamService(
         //TODO: tạo exam, không tạo khi chỉ định
         val exam = findById(examId)
         val employee = jpaUtils.getEmployeeByUserId(requestUtils.getUserId()!!)
+        val departmentId = requestUtils.getDepartmentId()
 
         exam.doctorId = employee?.id
         if (exam.examStatus == ExaminationStatus.NEW) {
             exam.examStatus = ExaminationStatus.IN_PROGRESS
         }
         examRepository.save(exam)
+
+        val registerServices = registerServiceRepository.findByExamIdAndServiceIdAndIsDeletedFalseAndIsActiveTrue(examId, exam.serviceId!!)
+        registerServices.forEach {
+            it.deptService = departmentId
+            it.userService = employee?.id
+        }
+        registerServiceRepository.saveAll(registerServices)
 
         return employee
     }

@@ -9,12 +9,8 @@ import vn.vietlife.core.constant.outpatient.ExamIcdType
 import vn.vietlife.core.constant.outpatient.ExaminationDocType
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.core.constant.payment.FeeStatus
-import vn.vietlife.core.payload.response.BaseProjection
 import vn.vietlife.outpatientservice.business.examination.dto.response.projection.PrescribedServicesProjection
-import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceCoordinationRequest
-import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceFunctionalTestRequest
-import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.SearchOtherMedicalServiceOrdersListRequest
-import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.SearchRegisterServiceRequest
+import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.*
 import vn.vietlife.outpatientservice.business.register.dto.response.PatientWaitingServiceProjection
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.UnregisteredConsumableRegisterServices
 import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.*
@@ -548,14 +544,14 @@ where rs.is_active = true
 
     @Query(
         """
-        SELECT s.id, s.code, s.name
+        SELECT rs.id AS registerServiceId, s.id AS serviceId, s.code AS serviceCode, s.name AS serviceName
         FROM system.sys_service s
                  JOIN hms.register_service rs ON s.id = rs.service_id AND rs.is_deleted = FALSE AND rs.is_active = TRUE
                  JOIN hms.register_order ro ON rs.register_order_id = ro.id AND ro.is_deleted = FALSE AND ro.is_active = TRUE
         WHERE ro.id = :registerOrderId
     """, nativeQuery = true
     )
-    fun findByRegisterOrder(registerOrderId: UUID): List<BaseProjection>
+    fun findByRegisterOrder(registerOrderId: UUID): List<RegisterServiceInfo>
 
     @Query(
         """
@@ -689,4 +685,9 @@ where rs.is_active = true
     )
     fun searchOtherMedicalServiceOrdersList(search: SearchOtherMedicalServiceOrdersListRequest, pageable: Pageable):
             Page<OtherMedicalServiceOrdersListProjection>
+
+    fun findByExamIdAndServiceIdAndIsDeletedFalseAndIsActiveTrue(
+        examId: UUID,
+        serviceId: UUID
+    ): List<RegisterServiceEntity>
 }

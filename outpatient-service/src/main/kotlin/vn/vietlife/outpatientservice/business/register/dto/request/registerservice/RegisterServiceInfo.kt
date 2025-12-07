@@ -1,0 +1,10 @@
+package vn.vietlife.outpatientservice.business.register.dto.request.registerservice
+
+import java.util.*
+
+interface RegisterServiceInfo {
+    var registerServiceId: UUID?
+    var serviceId: UUID?
+    var serviceCode: String?
+    var serviceName: String?
+}
