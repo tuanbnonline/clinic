@@ -158,14 +158,14 @@
 			</box>
 		</element>
 		<element kind="staticText" uuid="29dd1d2a-99f1-41d8-91be-cf4f0f46ca6b" x="180" y="0" width="60" height="15" hTextAlign="Center" vTextAlign="Middle" style="cell">
-			<printWhenExpression><![CDATA[$P{SHOW_PRICE} == false]]></printWhenExpression>
+			<printWhenExpression><![CDATA[$P{SHOW_PRICE} != true]]></printWhenExpression>
 			<text><![CDATA[Số lượng]]></text>
 			<box style="cell">
 				<pen lineWidth="0.5" lineColor="#000000"/>
 			</box>
 		</element>
 		<element kind="staticText" uuid="76cfc9d5-d54b-414e-935e-25a59fcc7fc1" x="240" y="0" width="140" height="15" hTextAlign="Center" vTextAlign="Middle" style="cell">
-			<printWhenExpression><![CDATA[$P{SHOW_PRICE} == false]]></printWhenExpression>
+			<printWhenExpression><![CDATA[$P{SHOW_PRICE} != true]]></printWhenExpression>
 			<text><![CDATA[Nơi thực hiện]]></text>
 			<box style="cell">
 				<pen lineWidth="0.5" lineColor="#000000"/>
@@ -194,14 +194,14 @@
 				</box>
 			</element>
 			<element kind="textField" uuid="ec4b7cfe-85c8-4f16-a714-8d08690fe46b" stretchType="ElementGroupHeight" x="180" y="0" width="60" height="15" hTextAlign="Center" vTextAlign="Middle" style="cell">
-				<printWhenExpression><![CDATA[$P{SHOW_PRICE} == false]]></printWhenExpression>
+				<printWhenExpression><![CDATA[$P{SHOW_PRICE} != true]]></printWhenExpression>
 				<expression><![CDATA[$F{quantity}]]></expression>
 				<box style="cell">
 					<pen lineWidth="0.5" lineColor="#000000"/>
 				</box>
 			</element>
 			<element kind="textField" uuid="6dd1dc78-53f4-4e3f-a70c-9262ae08d5b2" stretchType="ElementGroupHeight" x="240" y="0" width="140" height="15" vTextAlign="Middle" style="cell">
-				<printWhenExpression><![CDATA[$P{SHOW_PRICE} == false]]></printWhenExpression>
+				<printWhenExpression><![CDATA[$P{SHOW_PRICE} != true]]></printWhenExpression>
 				<expression><![CDATA[$F{serviceDepartment}]]></expression>
 				<box style="cell">
 					<pen lineWidth="0.5" lineColor="#000000"/>
