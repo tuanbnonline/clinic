@@ -41,10 +41,11 @@ interface EmployeeRepository : ICategoryHasCodeRepository<Employee> {
 
     @Query(
         """
-        select e.*,u.id as userId
+        select e.*,u.id as userId,position.name as positionName
         from system.sys_employee e
             left join system.sys_category c1 on c1.id = e.hr_group_id and c1.is_active = true and c1.is_deleted = false
             left join system.sys_category c2 on c2.id = e.pro_title_id and c2.is_active = true and c2.is_deleted = false
+            left join system.sys_category position on position.id = e.position_id and position.is_active = true and position.is_deleted = false
             left join system.sys_user u on e.id = u.employee_id and u.status= cast(:userStatus as system.user_status)
         where (coalesce(:#{#search.fullName},null) is null or unaccent(e.full_name) ilike concat('%',unaccent(:#{#search.fullName}),'%'))
         and (coalesce(:#{#search.isActive},null) is null or e.is_active=:#{#search.isActive})

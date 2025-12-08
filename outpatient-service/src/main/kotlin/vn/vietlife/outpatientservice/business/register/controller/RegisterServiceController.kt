@@ -28,6 +28,7 @@ import vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEnt
 import vn.vietlife.outpatientservice.business.register.service.RegisterServiceService
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.payload.BaseResponse
+import vn.vietlife.utils.payload.FeignResponse
 import java.util.*
 
 @RestController
@@ -122,7 +123,10 @@ class RegisterServiceController(
     fun updateStatusRegisterServiceWhenCancelParaclinical(
         registerServiceId: UUID, registerServiceStatus: RegisterServiceStatus
     ) = BaseResponse(
-        registerServiceService.updateStatusRegisterServiceWhenCancelParaclinical(registerServiceId, registerServiceStatus)
+        registerServiceService.updateStatusRegisterServiceWhenCancelParaclinical(
+            registerServiceId,
+            registerServiceStatus
+        )
     )
 
     @GetMapping("all-unregistered-consumable-register-services")
@@ -140,7 +144,9 @@ class RegisterServiceController(
     @PutMapping("/other-medical-service-orders-list/status")
     fun updateOtherMedicalServiceOrdersListStatus(
         @RequestBody statusOtherMedicalServiceOrdersListRequest: StatusOtherMedicalServiceOrdersListRequest,
-    ) = BaseResponse(registerServiceService.updateOtherMedicalServiceOrdersListStatus(statusOtherMedicalServiceOrdersListRequest))
+    ) = BaseResponse(
+        registerServiceService.updateOtherMedicalServiceOrdersListStatus(statusOtherMedicalServiceOrdersListRequest)
+    )
 
     @GetMapping("/other-medical-service-orders-list/export")
     fun exportOtherMedicalServiceOrdersList(
@@ -149,7 +155,14 @@ class RegisterServiceController(
     ): ResponseEntity<Resource> {
         return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION)
             .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
-            .body(ByteArrayResource(registerServiceService.exportOtherMedicalServiceOrdersList(search.normalize(), pageable)))
+            .body(
+                ByteArrayResource(
+                    registerServiceService.exportOtherMedicalServiceOrdersList(
+                        search.normalize(),
+                        pageable
+                    )
+                )
+            )
     }
 
     @PutMapping("update-cancel-payment")
@@ -163,5 +176,10 @@ class RegisterServiceController(
     fun updateRegisterOrderById(
         @RequestBody updateRegisterOrderRequest: UpdateRegisterOrderRequest,
     ) = BaseResponse(registerServiceService.updateRegisterOrderRequest(updateRegisterOrderRequest))
+
+    @PutMapping("/executing")
+    fun updateRegisterServiceExecuting(@RequestParam registerServiceIds: List<UUID>): Any {
+        return BaseResponse(registerServiceService.updateRegisterServiceExecuting(registerServiceIds))
+    }
 
 }
