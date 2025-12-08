@@ -32,13 +32,41 @@ interface StoragePeriodBeginningRepository : JpaRepository<StoragePeriodBeginnin
                 COALESCE(ssq.price_sell, 0) AS priceSell,
                 COALESCE(ssq.quantity, 0) AS quantity
             FROM system.sys_storage_pharma ssp
-            LEFT JOIN system.sys_storage ss ON (ssp.storage_id = ss.id AND ss.is_active = true)
-            LEFT JOIN system.sys_pharma sp ON (ssp.pharma_id = sp.id AND sp.is_active = true)
-            LEFT JOIN system.sys_category sc ON sp.unit_storage_id = sc.id
+            LEFT JOIN system.sys_storage ss ON (ssp.storage_id = ss.id AND ss.is_active = true AND ss.is_deleted = false)
+            LEFT JOIN system.sys_pharma sp ON (ssp.pharma_id = sp.id AND sp.is_active = true AND sp.is_deleted = false)
+            LEFT JOIN system.sys_category sc ON (sp.unit_storage_id = sc.id AND sc.is_active = true AND sc.is_deleted = false)
             LEFT JOIN hms.storage_stock_quantity ssq ON (ssq.pharma_id = ssp.pharma_id and ssq.storage_id = ssp.storage_id)
-            LEFT JOIN hms.pharma_stock_document psd ON ssq.doc_ref = psd.id
+            LEFT JOIN hms.pharma_stock_document psd ON (ssq.doc_ref = psd.id AND psd.is_active = true AND psd.is_deleted = false)
             WHERE (coalesce(:#{#searchParam.storageId},null) is null or ssp.storage_id = :#{#searchParam.storageId})
             ORDER BY sp.name ASC
+        """,
+
+        countQuery = """
+           SELECT COUNT(*) FROM (
+             SELECT DISTINCT
+                sp.id as pharmaId,
+                sp.code as pharmaCode,
+                sp.name as pharmaName,
+                ss.id as storageId,
+                sp.unit_storage_id as unitId,
+                sc.name as unitName,
+                ssq.batch_number as batchNumber,
+                ssq.doc_ref as docRef,
+                ssq.expire_date as expireDate,
+                psd.date as docDate,
+                psd.code as pharmaStockDocumentCode,
+                COALESCE(ssq.price_purchase, 0) AS pricePurchase,
+                COALESCE(ssq.price_cost, 0) AS priceCost,
+                COALESCE(ssq.price_sell, 0) AS priceSell,
+                COALESCE(ssq.quantity, 0) AS quantity
+            FROM system.sys_storage_pharma ssp
+            LEFT JOIN system.sys_storage ss ON (ssp.storage_id = ss.id AND ss.is_active = true AND ss.is_deleted = false)
+            LEFT JOIN system.sys_pharma sp ON (ssp.pharma_id = sp.id AND sp.is_active = true AND sp.is_deleted = false)
+            LEFT JOIN system.sys_category sc ON (sp.unit_storage_id = sc.id AND sc.is_active = true AND sc.is_deleted = false)
+            LEFT JOIN hms.storage_stock_quantity ssq ON (ssq.pharma_id = ssp.pharma_id and ssq.storage_id = ssp.storage_id)
+            LEFT JOIN hms.pharma_stock_document psd ON (ssq.doc_ref = psd.id AND psd.is_active = true AND psd.is_deleted = false)
+            WHERE (coalesce(:#{#searchParam.storageId},null) is null or ssp.storage_id = :#{#searchParam.storageId})
+            ) x
         """,
         nativeQuery = true
     )

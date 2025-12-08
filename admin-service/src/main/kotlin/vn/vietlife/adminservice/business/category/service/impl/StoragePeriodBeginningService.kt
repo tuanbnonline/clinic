@@ -1,6 +1,5 @@
 package vn.vietlife.adminservice.business.category.service.impl
 
-import org.springframework.core.io.ClassPathResource
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
@@ -16,11 +15,14 @@ import vn.vietlife.adminservice.business.category.exception.StoragePeriodBeginni
 import vn.vietlife.adminservice.business.category.repository.CategoryRepository
 import vn.vietlife.adminservice.business.category.repository.PharmaRepository
 import vn.vietlife.adminservice.business.category.repository.StoragePeriodBeginningRepository
+import vn.vietlife.adminservice.business.category.ultil.EasyExcel
+import vn.vietlife.adminservice.business.category.ultil.StoragePeriodBeginningMapper
+import vn.vietlife.core.constant.admin.StoragePeriodBeginningStatus
 import vn.vietlife.utils.feign.PharmaClient
-import vn.vietlife.adminservice.constant.StoragePeriodBeginningStatus
 import vn.vietlife.importer.jxls.reader.ExcelImporter
 import vn.vietlife.utils.feign.dto.request.pharma.StorageStockQuantityFeignRequest
 import java.io.ByteArrayInputStream
+import java.io.FileNotFoundException
 import java.time.LocalDate
 import java.util.UUID
 
@@ -303,16 +305,8 @@ class StoragePeriodBeginningService(
 //        return saveAllByPharmaCodes(pharmaCodes, storageId)
     }
 
-fun getByStorageId(storageId: UUID): List<StoragePeriodBeginningStorageProjection> {
+    fun getByStorageId(storageId: UUID): List<StoragePeriodBeginningStorageProjection> {
         return storagePeriodBeginningRepository.getByStorageId(storageId)
-    }
-
-    fun downloadImportTemplate(): ByteArray? {
-        val resource = ClassPathResource("import-template/storage-pharma.xlsx")
-        if (!resource.exists()) {
-            return null
-        }
-        return resource.inputStream.readAllBytes()
     }
 
     fun validateStockPeriod(storageId: UUID?, stockPeriodId: UUID?) {
@@ -415,6 +409,20 @@ fun getByStorageId(storageId: UUID): List<StoragePeriodBeginningStorageProjectio
                 null
             )
         }
+    }
+
+    fun downloadImportTemplate(searchModel: SearchStoragePeriodBeginningRequestDTO): ByteArray? {
+        val storagePeriodBeginningProjectionList = this.storagePeriodBeginningRepository.search(searchModel, Pageable.unpaged()).content;
+        val templateStream = this::class.java.getResourceAsStream("/import-template/storage-period-beginning-template.xlsx")
+            ?: throw FileNotFoundException("Không tìm thấy template.xlsx trong resources")
+        val dtoList = StoragePeriodBeginningMapper.mapToDTOList(storagePeriodBeginningProjectionList)
+        return EasyExcel.writeExcelFromTemplate(templateStream, dtoList)
+    }
+
+    fun importFromTemplate(file: MultipartFile): List<StoragePeriodBeginningProjection> {
+        val inputStream = ByteArrayInputStream(file.bytes)
+        val dtoList = EasyExcel.readExcelFromTemplate(inputStream)
+        return StoragePeriodBeginningMapper.mapDTOListToProjectionList(dtoList)
     }
 
 }
