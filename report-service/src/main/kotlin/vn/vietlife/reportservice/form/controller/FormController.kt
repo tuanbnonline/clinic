@@ -1,10 +1,6 @@
 package vn.vietlife.reportservice.form.controller
 
-import org.springframework.web.bind.annotation.PathVariable
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.RequestBody
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.bind.annotation.*
 import vn.vietlife.reportservice.form.payload.RegisterOrderPrintRequest
 import vn.vietlife.reportservice.form.payload.toPdfResponse
 import vn.vietlife.reportservice.form.service.ExaminationReportService
@@ -36,9 +32,14 @@ class FormController(
             .toPdfResponse("Kết quả khám $examNumber")
 
     @PostMapping("register-order/{registerOrderNumber}")
-    fun exportPdf(@PathVariable registerOrderNumber: String) =
-        examinationReportService.registerOrder(registerOrderNumber)
+    fun exportRegisterOrders(@PathVariable registerOrderNumber: String) =
+        examinationReportService.registerOrder(registerOrderNumber, false)
             .toPdfResponse("Phiếu chỉ định dịch vụ $registerOrderNumber")
+
+    @PostMapping("register-order-price/{registerOrderNumber}")
+    fun exportRegisterOrderPrice(@PathVariable registerOrderNumber: String) =
+        examinationReportService.registerOrder(registerOrderNumber, true)
+            .toPdfResponse("Phiếu chỉ định dịch vụ có giá $registerOrderNumber")
 
     @PostMapping("register-orders")
     fun exportRegisterOrdersPdf(@RequestBody request: RegisterOrderPrintRequest) =

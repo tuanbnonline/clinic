@@ -13,6 +13,7 @@ import vn.vietlife.paymentservice.business.payment.dto.request.RegisterCompleteP
 import vn.vietlife.paymentservice.business.payment.dto.request.TransactionHistorySearchModel
 import vn.vietlife.paymentservice.business.payment.dto.response.*
 import vn.vietlife.paymentservice.business.payment.entity.Fee
+import java.time.LocalDate
 import java.util.*
 
 @Repository
@@ -26,7 +27,8 @@ interface FeeRepository : JpaRepository<Fee, UUID> {
        hrs.is_combo               AS combo,
        hrs.price                  AS price,
        hrs.quantity               AS quantity,
-       hrs.price * hrs.quantity   AS intoMoney,
+       ((hrs.price + COALESCE(hrs.additional_fee, 0)) * hrs.quantity)   AS intoMoney,
+       COALESCE(hrs.additional_fee, 0)   AS additionalFee,
        (hrs.price * hrs.quantity) AS costAfter,
        hrs.status                 AS status,
        hrs.fee_status             AS feeStatus,
@@ -691,6 +693,26 @@ WHERE f.is_active = TRUE
     """, nativeQuery = true
     )
     fun getAllFeeCompleteByFeeStatus(feeStatus: Number, siteId: UUID?): List<FeeResponse>
+
+    @Query(
+        """
+    SELECT f.id AS feeId,
+    f.fee_number AS feeNumber,
+    f.fee_payment_total AS feePaymentTotal,
+    f.fee_discount AS feeDiscount,
+    r.code AS registerCode,
+    p.full_name AS patientName
+FROM hms.fee f
+LEFT JOIN hms.register r ON f.register_id = r.id
+LEFT JOIN hms.patient p ON f.pid = p.id
+WHERE f.is_active = TRUE
+  AND f.is_deleted = false
+  AND (f.fee_status is null or f.fee_status = :feeStatus)
+  AND f.fee_date = :feeDate
+  AND f.site_id = :siteId
+    """, nativeQuery = true
+    )
+    fun getAllFeeCompleteByFeeStatusAndFeeDate(feeStatus: Int?, feeDate: LocalDate?, siteId: UUID?): List<FeeResponse>
 
     @Query(
         """

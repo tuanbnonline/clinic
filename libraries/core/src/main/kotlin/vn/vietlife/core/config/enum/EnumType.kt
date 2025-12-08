@@ -122,6 +122,7 @@ class StockDocumentDetailStatusEnumType :
 class PharmaTemplateTypeEnumType : PostgreSQLEnumType<PharmaTemplateType>(PharmaTemplateType::class)
 
 class StockDocumentTypeEnumType : PostgreSQLEnumType<StockDocumentType>(StockDocumentType::class)
+class InventoryCheckStatusEnumType : PostgreSQLEnumType<InventoryCheckStatus>(InventoryCheckStatus::class)
 
 //Common
 class ScopeEnumType : PostgreSQLEnumType<Scope>(Scope::class)

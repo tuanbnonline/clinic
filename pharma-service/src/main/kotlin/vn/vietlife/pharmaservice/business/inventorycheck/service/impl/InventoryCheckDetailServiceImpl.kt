@@ -1,0 +1,86 @@
+package vn.vietlife.pharmaservice.business.inventorycheck.service.impl
+
+import org.modelmapper.ModelMapper
+import org.springframework.stereotype.Service
+import vn.vietlife.pharmaservice.business.inventorycheck.dto.request.InventoryCheckDetailRequest
+import vn.vietlife.pharmaservice.business.inventorycheck.dto.request.InventoryCheckMemberRequest
+import vn.vietlife.pharmaservice.business.inventorycheck.entity.InventoryCheckDetail
+import vn.vietlife.pharmaservice.business.inventorycheck.repository.InventoryCheckDetailRepository
+import vn.vietlife.pharmaservice.business.inventorycheck.service.InventoryCheckDetailService
+import java.util.*
+
+@Service
+class InventoryCheckDetailServiceImpl(
+    private val inventoryCheckDetailRepository: InventoryCheckDetailRepository,
+    private val modelMapper: ModelMapper,
+) : InventoryCheckDetailService {
+    override fun createDetail(
+        inventoryCheckId: UUID,
+        request: InventoryCheckDetailRequest,
+    ): Any? {
+        val entity = modelMapper.map(request, InventoryCheckDetail::class.java)
+        entity.inventoryCheckId = inventoryCheckId
+
+        return inventoryCheckDetailRepository.save(entity)
+    }
+
+    override fun updateDetail(
+        inventoryCheckId: UUID,
+        id: UUID,
+        request: InventoryCheckDetailRequest,
+    ): Any? {
+        val existing = inventoryCheckDetailRepository.findById(id)
+            .orElseThrow { IllegalArgumentException("Member not found with id $id") }
+
+        if (existing.inventoryCheckId != inventoryCheckId) {
+            throw IllegalArgumentException("Member does not belong to this inventory check")
+        }
+        existing.apply {
+            pharmaId = request.pharmaId
+            batchNumber = request.batchNumber
+            unitId = request.unitId
+            bookQuantity = request.bookQuantity
+            actualQuantity = request.actualQuantity
+            differenceQuantity = request.differenceQuantity
+        }
+
+        return inventoryCheckDetailRepository.save(existing)
+    }
+
+    override fun createDetails(
+        inventoryCheckId: UUID,
+        requests: MutableList<InventoryCheckDetailRequest>,
+    ): Any? {
+        if (requests.isEmpty()) return mutableListOf<InventoryCheckMemberRequest>()
+
+        val newEntities = requests.map { req ->
+            modelMapper.map(req, InventoryCheckDetail::class.java)
+        }
+
+        return inventoryCheckDetailRepository.saveAll(newEntities)
+    }
+
+    override fun updateDetails(
+        inventoryCheckId: UUID,
+        requests: MutableList<InventoryCheckDetailRequest>,
+    ): Any? {
+        deleteByInventoryCheckId(inventoryCheckId)
+        return createDetails(inventoryCheckId, requests)
+    }
+
+    override fun deleteMissingMembers(
+        inventoryCheckId: UUID,
+        sentIds: MutableList<UUID>,
+    ): Any? {
+        TODO("Not yet implemented")
+    }
+
+    override fun deleteByInventoryCheckId(inventoryCheckId: UUID): Any? {
+        return inventoryCheckDetailRepository.findAllByInventoryCheckId(inventoryCheckId).map {
+            it.isDeleted = true
+            it
+        }.run {
+            inventoryCheckDetailRepository.saveAll(this)
+        }
+    }
+}

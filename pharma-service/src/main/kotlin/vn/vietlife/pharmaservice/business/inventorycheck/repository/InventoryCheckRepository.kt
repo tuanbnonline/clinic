@@ -1,0 +1,38 @@
+package vn.vietlife.pharmaservice.business.inventorycheck.repository
+
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
+import org.springframework.data.jpa.repository.JpaRepository
+import org.springframework.data.jpa.repository.Query
+import vn.vietlife.pharmaservice.business.inventorycheck.dto.request.SearchInventoryCheckRequest
+import vn.vietlife.pharmaservice.business.inventorycheck.dto.response.InventoryCheckProjection
+import vn.vietlife.pharmaservice.business.inventorycheck.entity.InventoryCheck
+import java.util.*
+
+interface InventoryCheckRepository : JpaRepository<InventoryCheck, UUID> {
+    @Query(
+        """
+        select ic.id as id, 
+                ic.code as code, 
+                ic.storage_id as storageId, 
+                s.name as storageName, 
+                ic.planned_date as plannedDate, 
+                ic.actual_date as actualDate, 
+                ic.purpose as purpose, 
+                ic.conclusion as conclusion, 
+                ic.is_processed as isProcessed, 
+                ic.status as status
+        from hms.inventory_check ic
+            left join system.sys_storage s on ic.storage_id = s.id and s.is_deleted = false
+        where ic.is_deleted = false
+        and (coalesce(:#{#search.storageId},null) is null or ic.storage_id = :#{#search.storageId})
+        and (coalesce(:#{#search.code},null) is null or ic.code ilike concat('%',lower(:#{#search.code}),'%'))
+        and (coalesce(:#{#search.actualDateFrom},null) is null or ic.actual_date >= :#{#search.actualDateFrom})
+        and (coalesce(:#{#search.actualDateTo},null) is null or ic.actual_date <= :#{#search.actualDateTo})
+        and (coalesce(:#{#search.plannedDateFrom},null) is null or ic.planned_date >= :#{#search.plannedDateFrom})
+        and (coalesce(:#{#search.plannedDateTo},null) is null or ic.planned_date <= :#{#search.plannedDateTo})
+        and (coalesce(:#{#search.status},null) is null or ic.status = cast(:#{#search.status?.name} as hms.inventory_check_status))
+    """, nativeQuery = true
+    )
+    fun search(search: SearchInventoryCheckRequest, pageable: Pageable): Page<InventoryCheckProjection>
+}

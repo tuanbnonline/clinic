@@ -123,17 +123,19 @@ WHERE f.id = :feeId
 
     @Query(
         """
-        SELECT hrs.id               AS registerServiceId,
+       SELECT hrs.id               AS registerServiceId,
        hrs.service_group_id AS serviceGroupId,
        sg.name              AS serviceGroupName,
        ss.name              AS serviceName,
        hrs.price            AS price,
        hrs.quantity         AS quantity,
-       hrs.price * hrs.quantity AS intoMoney
-FROM hms.register_service hrs
+       fd.fee_total_revenue AS intoMoney
+FROM hms.fee_detail fd
+         LEFT JOIN hms.register_service hrs ON fd.fee_item_id = hrs.id
          LEFT JOIN system.sys_service_group sg ON hrs.service_group_id = sg.id
          LEFT JOIN system.sys_service ss ON hrs.service_id = ss.id
-WHERE hrs.fee_id = :feeId AND hrs.register_id = :registerId
+WHERE fd.fee_id = :feeId
+  AND hrs.register_id = :registerId
     """, nativeQuery = true
     )
     fun getLstFeeDetailByRegisterId(feeId: UUID?, registerId: UUID?): List<FeeDetailPrintRes>

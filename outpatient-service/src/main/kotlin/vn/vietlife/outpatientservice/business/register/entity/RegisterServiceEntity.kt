@@ -1,12 +1,6 @@
 package vn.vietlife.outpatientservice.business.register.entity
 
-import jakarta.persistence.Column
-import jakarta.persistence.Entity
-import jakarta.persistence.EntityListeners
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
+import jakarta.persistence.*
 import org.hibernate.annotations.Type
 import vn.vietlife.core.config.enum.FeeStatusEnumType
 import vn.vietlife.core.config.enum.RegisterOrderTypeEnumType
@@ -103,8 +97,9 @@ class RegisterServiceEntity(
         price = prescribedService.price,
         quantity = prescribedService.quantity,
         additionalFee = prescribedService.additionalFee,
-        cost = (prescribedService.price ?: BigDecimal.ZERO).multiply(
-            BigDecimal(prescribedService.quantity ?: 0)) + (prescribedService.additionalFee ?: BigDecimal.ZERO),
+        cost = ((prescribedService.price ?: BigDecimal.ZERO).plus(
+            prescribedService.additionalFee ?: BigDecimal.ZERO
+        )).multiply(BigDecimal(prescribedService.quantity ?: 0)),
         isPayBefore = true,
         isCombo = prescribedService.isCombo,
         comboId = prescribedService.comboId,
@@ -117,6 +112,6 @@ class RegisterServiceEntity(
         userService = prescribedService.userService,
         status = RegisterServiceStatus.CREATED,
         isActive = true,
-        isDeleted= false,
+        isDeleted = false,
     )
 }

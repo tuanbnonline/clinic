@@ -13,6 +13,7 @@ interface RegisterServiceResponse {
     @get:JsonProperty("isCombo")
     val combo: Boolean?
     val price: BigDecimal?
+    val additionalFee: BigDecimal?
     val quantity: Long?
     val intoMoney: BigDecimal?
     val discount: BigDecimal?

@@ -12,6 +12,7 @@ data class RegisterServiceResponseDTO(
     val isCombo: Boolean? = null,
     val price: BigDecimal? = null,
     val quantity: Long? = null,
+    val additionalFee: BigDecimal? = null,
     val intoMoney: BigDecimal? = null,
     val discount: BigDecimal? = null,
     val costAfter: BigDecimal? = null,

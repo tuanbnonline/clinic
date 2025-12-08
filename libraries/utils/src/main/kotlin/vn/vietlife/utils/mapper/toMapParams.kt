@@ -1,11 +1,16 @@
 package vn.vietlife.utils.mapper
 
+import java.math.BigDecimal
+import java.text.DecimalFormat
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import kotlin.reflect.full.memberProperties
 
-inline fun <reified T : Any> T.toMapParams(uppercase: Boolean = true, truncateToMinute: Boolean = false): Map<String, Any?> {
+inline fun <reified T : Any> T.toMapParams(
+    uppercase: Boolean = true,
+    truncateToMinute: Boolean = false
+): Map<String, Any?> {
     val dateTimeFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss")
     val truncateToMinuteFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")
     val dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
@@ -16,11 +21,18 @@ inline fun <reified T : Any> T.toMapParams(uppercase: Boolean = true, truncateTo
             .uppercase() else prop.name
         val value = when (val rawValue = prop.get(this)) {
             null -> ""
+            is BigDecimal -> rawValue.toCurrency()
             is LocalDate -> rawValue.format(dateFormatter)
             is LocalDateTime -> if (truncateToMinute) rawValue.format(truncateToMinuteFormatter)
             else rawValue.format(dateTimeFormatter)
+
             else -> rawValue
         }
         key to value
     }
+}
+
+fun BigDecimal.toCurrency(format: String = "#.###"): String {
+    val format = DecimalFormat()
+    return format.format(this)
 }
