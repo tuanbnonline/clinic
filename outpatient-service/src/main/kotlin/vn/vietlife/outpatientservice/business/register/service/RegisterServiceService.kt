@@ -17,7 +17,7 @@ import vn.vietlife.core.constant.outpatient.*
 import vn.vietlife.core.constant.payment.FeeStatus
 import vn.vietlife.exporter.ExcelExporter
 import vn.vietlife.outpatientservice.business.event.RegisterServiceExecutedEvent
-import vn.vietlife.outpatientservice.business.event.RegisterServicePaymentCompletedEvent
+import vn.vietlife.outpatientservice.business.event.RegistrationServicePendingEvent
 import vn.vietlife.outpatientservice.business.examination.dto.response.projection.PrescribedServiceResponse
 import vn.vietlife.outpatientservice.business.examination.dto.response.projection.PrescribedServicesProjection
 import vn.vietlife.outpatientservice.business.examination.entity.ExamEntity
@@ -388,7 +388,7 @@ class RegisterServiceService(
         }
 
         registerServiceRepository.saveAll(registerServices)
-        eventPublisher.publishEvent(RegisterServicePaymentCompletedEvent(registerServices.mapNotNull { it.id }))
+        eventPublisher.publishEvent(RegistrationServicePendingEvent(registerServices.mapNotNull { it.id }))
 
         return getPrescribedServices(register.id!!, examId)
     }
@@ -554,13 +554,17 @@ class RegisterServiceService(
 
             //Push Event tới CLS khi thanh toan xong
             val registerServiceIds = registerServices.mapNotNull { it.id }
-            eventPublisher.publishEvent(RegisterServicePaymentCompletedEvent(registerServiceIds))
+            eventPublisher.publishEvent(RegistrationServicePendingEvent(registerServiceIds))
 
             return registerServices
         } catch (e: Exception) {
             logger.error("Error updating register services after payment: ${e.message}", e)
             throw e
         }
+    }
+
+    fun getAllByRegisterId(registerId: UUID): List<RegisterServiceEntity> {
+        return registerServiceRepository.findAllByRegisterId(registerId)
     }
 
     fun findFirstByRegisterIdOrderByCreatedTime(registerId: UUID): RegisterServiceEntity? {
@@ -795,7 +799,7 @@ class RegisterServiceService(
 
         registerServices = registerServiceRepository.saveAll(registerServices)
 
-        eventPublisher.publishEvent(RegisterServicePaymentCompletedEvent(registerServices.mapNotNull { it.id }))
+        eventPublisher.publishEvent(RegistrationServicePendingEvent(registerServices.mapNotNull { it.id }))
         return registerServices
     }
 

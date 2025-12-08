@@ -4,40 +4,19 @@ import com.fasterxml.jackson.databind.ObjectMapper
 import org.modelmapper.ModelMapper
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.context.event.EventListener
-import org.springframework.data.domain.Page
-import org.springframework.data.domain.Pageable
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.ServiceGroupCode
-import vn.vietlife.core.constant.ServiceType
 import vn.vietlife.core.constant.outpatient.SpecimenStatus
 import vn.vietlife.core.constant.outpatient.SpecimenTestStatus
 import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 import vn.vietlife.paraclinicalservice.business.entity.ServiceResultHeader
 import vn.vietlife.paraclinicalservice.business.service.LabServiceResultHeaderService
-import vn.vietlife.paraclinicalservice.lab.complete.CompleteServiceSearch
-import vn.vietlife.paraclinicalservice.lab.complete.CompleteServiceSearchResponse
 import vn.vietlife.paraclinicalservice.lab.entity.Specimen
 import vn.vietlife.paraclinicalservice.lab.entity.SpecimenTest
-import vn.vietlife.paraclinicalservice.lab.event.CytologyPrescribedService
-import vn.vietlife.paraclinicalservice.lab.event.CytologyPrescribedServiceEvent
-import vn.vietlife.paraclinicalservice.lab.event.DoublePrescribedService
-import vn.vietlife.paraclinicalservice.lab.event.DoublePrescribedServiceEvent
-import vn.vietlife.paraclinicalservice.lab.event.LabPrescribedServiceEvent
-import vn.vietlife.paraclinicalservice.lab.event.MicrobiologyPrescribedService
-import vn.vietlife.paraclinicalservice.lab.event.MicrobiologyPrescribedServiceEvent
-import vn.vietlife.paraclinicalservice.lab.event.PathologyPrescribedService
-import vn.vietlife.paraclinicalservice.lab.event.PathologyPrescribedServiceEvent
-import vn.vietlife.paraclinicalservice.lab.event.RoutinePrescribedService
-import vn.vietlife.paraclinicalservice.lab.event.RoutinePrescribedServiceEvent
-import vn.vietlife.paraclinicalservice.lab.event.TriplePrescribedService
-import vn.vietlife.paraclinicalservice.lab.event.TriplePrescribedServiceEvent
+import vn.vietlife.paraclinicalservice.lab.event.*
 import vn.vietlife.paraclinicalservice.lab.history.HistoryTestResultRepository
-import vn.vietlife.paraclinicalservice.lab.history.TestResultHistorySearch
-import vn.vietlife.paraclinicalservice.lab.history.TestResultHistorySearchResponse
-import vn.vietlife.paraclinicalservice.lab.other.OtherResultSearchResponse
-import vn.vietlife.paraclinicalservice.lab.other.OtherTestResultLabSearch
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenService
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenTestRepository
 import vn.vietlife.utils.RequestUtils
@@ -47,7 +26,6 @@ import vn.vietlife.utils.feign.LisClient
 import vn.vietlife.utils.feign.dto.RefRangeServiceParameterFeignRequest
 import vn.vietlife.utils.feign.dto.ServiceParameterFeignRequest
 import java.time.LocalDateTime
-import kotlin.collections.get
 
 @Service
 class LabTestResultService(
@@ -64,7 +42,7 @@ class LabTestResultService(
     private val i18n: I18n
 ) {
     @EventListener
-    fun onLisServicePrescribedEvent(event: LabPrescribedServiceEvent) {
+    fun onLabServicePrescribedEvent(event: LabPrescribedServiceEvent) {
         val prescribedServices = event.prescribedServices
 
         //In KQ riêng:
@@ -313,22 +291,68 @@ class LabTestResultService(
             }
     }
 
-    fun searchOtherResult(searchModel: OtherTestResultLabSearch, pageable: Pageable): Page<OtherResultSearchResponse> {
-        if (searchModel.serviceGroupCodes!!.isEmpty())
-            searchModel.serviceGroupCodes!!.addAll(
-                listOf(
-                    ServiceGroupCode.XNDT.code,
-                    ServiceGroupCode.XNTT.code,
-                    ServiceGroupCode.XNVS.code,
-                    ServiceGroupCode.XNTBH.code,
-                    ServiceGroupCode.XNGPB.code
-                )
-            )
-        return historyTestResultRepository.searchOtherServiceResult(
-            searchModel,
-            false,
-            pageable
-        )
-    }
+    @EventListener
+    fun onLabDeletedPrescribedServiceEvent(event: LabPrescribedServiceDeletedEvent) {
+        val deletedPrescribedServices = event.deletedPrescribedServices
+        //XNTT,XNHH, XNSH
+        deletedPrescribedServices
+            .filter {
+                it.serviceGroupCode == ServiceGroupCode.XNHH.code
+                        || it.serviceGroupCode == ServiceGroupCode.XNNT.code
+                        || it.serviceGroupCode == ServiceGroupCode.XNSH.code
+                        || it.serviceGroupCode == ServiceGroupCode.XNMD.code
+                        || it.serviceGroupCode == ServiceGroupCode.XNDN.code
+            }
+            .takeIf { it.isNotEmpty() }
+            ?.let {
+                eventPublisher.publishEvent(RoutinePrescribedServiceDeletedEvent(deletedPrescribedServices))
+            }
 
+        //cytology //TBH
+        deletedPrescribedServices
+            .filter { it.serviceGroupCode == ServiceGroupCode.XNTBH.code }
+            .takeIf { it.isNotEmpty() }
+            ?.let {
+                eventPublisher.publishEvent(CytologyPrescribedServiceDeletedEvent(it))
+            }
+
+
+        //Pathology GPB
+        deletedPrescribedServices
+            .filter { it.serviceGroupCode == ServiceGroupCode.XNGPB.code }
+            .takeIf { it.isNotEmpty() }
+            ?.let {
+                eventPublisher.publishEvent(PathologyPrescribedServiceDeletedEvent(it))
+            }
+
+        //Microbiology VS
+        deletedPrescribedServices
+            .filter {
+                it.serviceGroupCode == ServiceGroupCode.XNVS.code
+            }
+            .takeIf { it.isNotEmpty() }
+            ?.also {
+                eventPublisher.publishEvent(MicrobiologyPrescribedServiceDeletedEvent(it))
+            }
+
+        //DOUBLE XNDT
+        deletedPrescribedServices
+            .filter {
+                it.serviceGroupCode == ServiceGroupCode.XNDT.code
+            }
+            .takeIf { it.isNotEmpty() }
+            ?.also {
+                eventPublisher.publishEvent(DoublePrescribedServiceDeletedEvent(it))
+            }
+
+        //TRIPLE XNTT
+        deletedPrescribedServices
+            .filter {
+                it.serviceGroupCode == ServiceGroupCode.XNTT.code
+            }
+            .takeIf { it.isNotEmpty() }
+            ?.also {
+                eventPublisher.publishEvent(TriplePrescribedServiceDeletedEvent(it))
+            }
+    }
 }

@@ -18,7 +18,7 @@ interface PendingSpecimenCollectionRepository : SpecimenRepository {
             hp.phone_number AS phoneNumber,
             hp.full_address AS fullAddress,
             hro.register_order_number AS registerOrderNumber,
-            
+            hro.payment_status AS paymentStatus,
             hro.is_out_service AS outService,
             hro.scope AS scope,
             hro.created_at AS orderAt,
@@ -40,7 +40,8 @@ interface PendingSpecimenCollectionRepository : SpecimenRepository {
         LEFT JOIN system.sys_service_group ssg ON ssg.id=hro.service_group_id AND ssg.is_deleted = FALSE AND ssg.is_active = TRUE
         LEFT JOIN system.sys_department sd_dept_service ON sd_dept_service.id=hro.dept_service AND sd_dept_service.is_deleted = FALSE AND sd_dept_service.is_active = TRUE
         WHERE
-                (coalesce(:#{#searchModel.sid},null) is null or lower(clsp.sid) like concat('%',lower(:#{#searchModel.sid}),'%') )
+            hro.status = 'PENDING'
+            AND (coalesce(:#{#searchModel.sid},null) is null or lower(clsp.sid) like concat('%',lower(:#{#searchModel.sid}),'%') )
             AND (coalesce(:#{#searchModel.registerCode},null) is null or lower(hro.reg_num) like concat('%',lower(:#{#searchModel.registerCode}),'%') )
             AND (coalesce(:#{#searchModel.pid},null) is null or lower(hp.code) like concat('%',lower(:#{#searchModel.pid}),'%') )
             AND (coalesce(:#{#searchModel.patientName},null) is null or lower(hp.full_name) like concat('%',lower(:#{#searchModel.patientName}),'%') )
@@ -48,11 +49,10 @@ interface PendingSpecimenCollectionRepository : SpecimenRepository {
             AND (coalesce(:#{#searchModel.fromDateOrder},null) is null or DATE (clsp.order_at) >= :#{#searchModel.fromDateOrder} )
             AND (coalesce(:#{#searchModel.toDateOrder},null) is null or DATE (clsp.order_at) <= :#{#searchModel.toDateOrder} )
             
-            AND (coalesce(:#{#searchModel.serviceGroupId},null) is null or hro.service_group_id = :#{#searchModel.serviceGroupId} )
+            AND (:#{#searchModel.serviceGroupIds.isEmpty()} = TRUE OR hro.service_group_id IN :#{#searchModel.serviceGroupIds})
             AND (:#{#searchModel.deptOrders.isEmpty()} = TRUE OR hro.dept_order IN :#{#searchModel.deptOrders})
-            AND (coalesce(:#{#searchModel.requestType},null) is null or hr.request_type = :#{#searchModel.requestType} )
-            AND (coalesce(:#{#searchModel.scope},null) is null or hro.scope = :#{#searchModel.scope} )
-            AND clsp.status = cast(:specimenStatus as hms.specimen_status)
+            AND (:#{#searchModel.requestTypes.isEmpty()} OR hr.request_type IN :#{#searchModel.requestTypes} )
+            AND (:#{#searchModel.scopes.isEmpty()} = TRUE OR hro.scope IN :#{#searchModel.scopes})
             AND clsp.is_deleted = false
             AND clsp.is_active = true
             AND hro.service_group_id IN (
@@ -63,7 +63,6 @@ interface PendingSpecimenCollectionRepository : SpecimenRepository {
     """, nativeQuery = true
     )
     fun search(
-        specimenStatus: String,
         searchModel: PendingSpecimenCollectionSearch,
         pageable: Pageable
     ): Page<PendingSpecimenCollectionSearchResponse>

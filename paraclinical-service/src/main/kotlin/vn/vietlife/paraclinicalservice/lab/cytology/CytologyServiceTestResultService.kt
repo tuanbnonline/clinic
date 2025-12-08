@@ -7,16 +7,15 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.core.constant.outpatient.ServiceResultTestStatus
-import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 import vn.vietlife.paraclinicalservice.business.service.LabServiceResultHeaderService
 import vn.vietlife.paraclinicalservice.lab.entity.AbstractServiceTestResult
 import vn.vietlife.paraclinicalservice.lab.entity.CytologyServiceTestResult
+import vn.vietlife.paraclinicalservice.lab.event.CytologyPrescribedServiceDeletedEvent
 import vn.vietlife.paraclinicalservice.lab.event.CytologyPrescribedServiceEvent
 import vn.vietlife.paraclinicalservice.lab.shared.AbstractServiceTestResultService
 import vn.vietlife.paraclinicalservice.lab.shared.AttachmentService
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenService
 import vn.vietlife.utils.RequestUtils
-import vn.vietlife.utils.feign.FileClient
 import java.util.*
 
 @Service
@@ -46,6 +45,14 @@ class CytologyServiceTestResultService(
             serviceTestResultRepository.saveAll(it)
         }
     }
+
+    @EventListener
+    fun onCytologyPrescribedServiceDeletedEvent(event: CytologyPrescribedServiceDeletedEvent) {
+        val resultHeaderIds = event.prescribedServices.map { it.resultHeaderId!! }
+        serviceTestResultRepository.softDeleteByResultHeaderIdIn(resultHeaderIds)
+        labServiceResultHeaderService.softDeleteAllByResultHeaderIdIn(resultHeaderIds)
+    }
+
 
     fun findByResultHeaderIdAndServiceId(resultHeaderId: UUID, serviceId: UUID): AbstractServiceTestResult {
         return serviceTestResultRepository.findByResultHeaderIdAndServiceId(resultHeaderId, serviceId)

@@ -689,4 +689,6 @@ where rs.is_active = true
     )
     fun searchOtherMedicalServiceOrdersList(search: SearchOtherMedicalServiceOrdersListRequest, pageable: Pageable):
             Page<OtherMedicalServiceOrdersListProjection>
+
+    fun findAllByRegisterId(registerId: UUID): List<RegisterServiceEntity>
 }

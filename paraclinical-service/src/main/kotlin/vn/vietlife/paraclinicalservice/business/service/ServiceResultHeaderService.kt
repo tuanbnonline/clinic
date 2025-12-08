@@ -13,17 +13,18 @@ import vn.vietlife.paraclinicalservice.business.entity.ServiceResultHeader
 import vn.vietlife.paraclinicalservice.business.exception.ServiceResultHeaderNotFoundException
 import vn.vietlife.paraclinicalservice.business.repository.LabServiceResultHeaderJdbcTemplate
 import vn.vietlife.paraclinicalservice.business.repository.ServiceResultHeaderRepository
+import vn.vietlife.paraclinicalservice.lab.event.LabDeletedPrescribedService
+import vn.vietlife.paraclinicalservice.lab.event.LabPrescribedServiceDeletedEvent
 import vn.vietlife.paraclinicalservice.lab.event.LabPrescribedService
 import vn.vietlife.paraclinicalservice.lab.event.LabPrescribedServiceEvent
 import vn.vietlife.paraclinicalservice.lab.routine.ResultHeaderPatientProjection
-import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.NotFoundException
-import vn.vietlife.utils.feign.dto.request.paraclinical.ParaclinicalPrescribedService
+import vn.vietlife.utils.feign.dto.request.paraclinical.DeletedParaclinicalService
+import vn.vietlife.utils.feign.dto.request.paraclinical.PrescribedParaclinicalService
 import vn.vietlife.utils.jpa.JpaUtils
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.*
-import kotlin.text.get
 
 @Primary
 @Service
@@ -155,14 +156,14 @@ class LabServiceResultHeaderService(
     }
 
     fun findOutServiceResultHeaderStatus(): List<ServiceResultHeaderStatusResponse> {
-       val resultHeaderStatuses= listOf(
+        val resultHeaderStatuses = listOf(
             ClsServiceResultHeaderStatus.RECEIVED,
             ClsServiceResultHeaderStatus.PENDING_RESULT,
             ClsServiceResultHeaderStatus.TAKE_OUT,
             ClsServiceResultHeaderStatus.COMPLETE
         )
         return resultHeaderStatuses.map {
-                ServiceResultHeaderStatusResponse(it.value, it.name)
+            ServiceResultHeaderStatusResponse(it.value, it.name)
         }
     }
 
@@ -170,7 +171,7 @@ class LabServiceResultHeaderService(
         return serviceResultHeaderJdbcTemplate.findAllResultHeaderIdByBarcode(barcode);
     }
 
-    fun onPrescribedServicePaymentCompleted(prescribedServices: List<ParaclinicalPrescribedService>) {
+    fun onPrescribedServicePaymentCompleted(prescribedServices: List<PrescribedParaclinicalService>) {
         //CLS -> XN
         prescribedServices.filter {
             it.serviceTypeCode == ServiceType.XN.code
@@ -181,5 +182,25 @@ class LabServiceResultHeaderService(
         }?.let {
             eventPublisher.publishEvent(LabPrescribedServiceEvent(it))
         }
+    }
+
+    fun softDeleteAllByResultHeaderIdIn(resultHeaderIds: List<UUID>){
+        serviceResultHeaderRepository.softDeleteAllByResultHeaderIdIn(resultHeaderIds)
+    }
+
+
+    fun onPrescribedServiceDeleted(deletedParaclinicalServices: List<DeletedParaclinicalService>) {
+        val registerOrderIds = deletedParaclinicalServices.map { it.registerOrderId!! }
+        val serviceResulHeaders = serviceResultHeaderRepository.findAllByRegisterOrderIdIn(registerOrderIds)
+        val serviceResulHeaderMap = serviceResulHeaders.associate { it.registerOrderId!! to it.id }
+
+        val deletedPrescribedServices =
+            deletedParaclinicalServices.map {
+                modelMapper.map(it, LabDeletedPrescribedService::class.java)
+                    .apply {
+                        resultHeaderId = serviceResulHeaderMap[it.registerOrderId]
+                    }
+            }
+        eventPublisher.publishEvent(LabPrescribedServiceDeletedEvent(deletedPrescribedServices))
     }
 }

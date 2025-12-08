@@ -44,7 +44,7 @@ class RegisterServiceEntity(
     var quantity: Int? = null,
     var additionalFee: BigDecimal? = null,
     var cost: BigDecimal? = null,
-    var isPayBefore: Boolean? = null,
+    var isPayBefore: Boolean? = true,
     var isCombo: Boolean? = null,
     var comboId: UUID? = null,
     var comboPrice: BigDecimal? = null,
