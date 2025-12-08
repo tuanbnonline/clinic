@@ -31,7 +31,7 @@ data class InventoryCheckMemberRequest(
 data class InventoryCheckDetailRequest(
     var id: UUID? = null,
     var pharmaId: UUID? = null,
-    var batchNumber: UUID? = null,
+    var batchNumber: String? = null,
     var storageId: UUID? = null,
     var unitId: UUID? = null,
     var bookQuantity: BigDecimal? = null,

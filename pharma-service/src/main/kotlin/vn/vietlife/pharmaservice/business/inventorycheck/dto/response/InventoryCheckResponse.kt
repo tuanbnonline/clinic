@@ -1,5 +1,7 @@
 package vn.vietlife.pharmaservice.business.inventorycheck.dto.response
 
+import vn.vietlife.core.constant.pharma.InventoryCheckStatus
+import vn.vietlife.utils.feign.dto.response.file.AttachmentFeignResponse
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.util.*
@@ -7,12 +9,15 @@ import java.util.*
 
 data class InventoryCheckResponse(
     var general: InventoryCheckGeneralResponse = InventoryCheckGeneralResponse(),
-    var members: MutableList<InventoryCheckMemberResponse> = mutableListOf(),
-    var details: MutableList<InventoryCheckDetailResponse> = mutableListOf(),
+    var members: MutableList<InventoryCheckMemberProjection> = mutableListOf(),
+    var details: MutableList<InventoryCheckDetailProjection> = mutableListOf(),
 )
 
 data class InventoryCheckGeneralResponse(
     var id: UUID? = null,
+    var code: String? = null,
+    var status: InventoryCheckStatus? = null,
+    var attachment: AttachmentFeignResponse? = null,
     var storageId: UUID? = null,
     var periodId: UUID? = null,
     var plannedDate: LocalDate? = null,
@@ -23,20 +28,31 @@ data class InventoryCheckGeneralResponse(
     var isProcessed: Boolean? = false,
 )
 
-data class InventoryCheckMemberResponse(
-    var id: UUID? = null,
-    var employeeId: UUID? = null,
-    var position: UUID? = null,
-    var representativeId: UUID? = null,
-)
+interface InventoryCheckMemberProjection {
+    var id: UUID?
+    var employeeId: UUID?
+    var employeeCode: String?
+    var employeeName: String?
+    var position: UUID?
+    var positionName: String?
+    var representativeId: UUID?
+    var representativeName: String?
+}
 
-data class InventoryCheckDetailResponse(
-    var id: UUID? = null,
-    var pharmaId: UUID? = null,
-    var batchNumber: UUID? = null,
-    var storageId: UUID? = null,
-    var unitId: UUID? = null,
-    var bookQuantity: BigDecimal? = null,
-    var actualQuantity: BigDecimal? = null,
-    var differenceQuantity: BigDecimal? = null,
-)
+
+interface InventoryCheckDetailProjection {
+    var id: UUID?
+    var pharmaId: UUID?
+    var pharmaCode: String?
+    var pharmaName: String?
+    var batchNumber: String?
+    var storageId: UUID?
+    var storageName: String?
+    var unitId: UUID?
+    var unitName: String?
+    var bookQuantity: BigDecimal?
+    var actualQuantity: BigDecimal?
+    var differenceQuantity: BigDecimal?
+    var docRef: UUID?
+    var expireDate: LocalDate?
+}

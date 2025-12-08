@@ -82,7 +82,7 @@ class StorageStockQuantityService(
 
 
     fun plusQuantityByStorageStock(
-        quantity: Long,
+        quantity: Double,
         storageStockQuantity: StorageStockQuantity,
     ) {
         val current = storageStockQuantityRepository.findFirstByPharmaIdAndStorageIdAndBatchNumber(

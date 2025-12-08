@@ -4,6 +4,7 @@ import org.modelmapper.ModelMapper
 import org.springframework.stereotype.Service
 import vn.vietlife.pharmaservice.business.inventorycheck.dto.request.InventoryCheckDetailRequest
 import vn.vietlife.pharmaservice.business.inventorycheck.dto.request.InventoryCheckMemberRequest
+import vn.vietlife.pharmaservice.business.inventorycheck.dto.response.InventoryCheckDetailProjection
 import vn.vietlife.pharmaservice.business.inventorycheck.entity.InventoryCheckDetail
 import vn.vietlife.pharmaservice.business.inventorycheck.repository.InventoryCheckDetailRepository
 import vn.vietlife.pharmaservice.business.inventorycheck.service.InventoryCheckDetailService
@@ -22,6 +23,18 @@ class InventoryCheckDetailServiceImpl(
         entity.inventoryCheckId = inventoryCheckId
 
         return inventoryCheckDetailRepository.save(entity)
+    }
+
+    override fun getNegativeDetailByInventoryCheckId(inventoryCheckId: UUID): MutableList<InventoryCheckDetail> {
+        TODO("Not yet implemented")
+    }
+
+    override fun getPositiveDetailByInventoryCheckId(inventoryCheckId: UUID): MutableList<InventoryCheckDetail> {
+        TODO("Not yet implemented")
+    }
+
+    override fun getDetailByInventoryCheckId(inventoryCheckId: UUID): MutableList<InventoryCheckDetailProjection> {
+        return inventoryCheckDetailRepository.findDetailByInventoryCheckId(inventoryCheckId)
     }
 
     override fun updateDetail(

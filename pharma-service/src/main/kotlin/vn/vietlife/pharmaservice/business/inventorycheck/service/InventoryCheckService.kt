@@ -3,8 +3,10 @@ package vn.vietlife.pharmaservice.business.inventorycheck.service
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.web.multipart.MultipartFile
+import vn.vietlife.pharmaservice.business.inventorycheck.dto.request.AdjustRequest
 import vn.vietlife.pharmaservice.business.inventorycheck.dto.request.InventoryCheckRequest
 import vn.vietlife.pharmaservice.business.inventorycheck.dto.request.SearchInventoryCheckRequest
+import vn.vietlife.pharmaservice.business.inventorycheck.dto.response.InventoryCheckDetailProjection
 import vn.vietlife.pharmaservice.business.inventorycheck.dto.response.InventoryCheckProjection
 import vn.vietlife.pharmaservice.business.inventorycheck.dto.response.InventoryCheckResponse
 import vn.vietlife.pharmaservice.business.inventorycheck.entity.InventoryCheck
@@ -13,7 +15,8 @@ import java.util.*
 interface InventoryCheckService {
     fun search(search: SearchInventoryCheckRequest, pageable: Pageable): Page<InventoryCheckProjection>
 
-    fun startInventoryCheck(): Any?
+    fun startInventoryCheck(id: UUID): Any?
+    fun completeInventoryCheck(id: UUID): Any?
 
     fun create(request: InventoryCheckRequest, file: MultipartFile? = null): Any?
 
@@ -28,5 +31,9 @@ interface InventoryCheckService {
 
     fun getById(id: UUID): InventoryCheck
     fun getByIdDetail(id: UUID): InventoryCheckResponse
+    fun adjustIncrease(id: UUID, request: AdjustRequest): Any?
+    fun adjustDecrease(id: UUID, request: AdjustRequest): Any?
+    fun searchDetailByInventoryCheckId(id: UUID): List<InventoryCheckDetailProjection>
+
 
 }
