@@ -45,11 +45,13 @@ interface ExaminationReportRepository : JpaRepository<PrintReportEntity, UUID> {
             SELECT p.name             AS pharmaName,
                    c.name             AS unitName,
                    epd.total_qty      AS quantity,
-                   epd.guide_use_text AS guide
+                   epd.guide_use_text AS guide,
+                   pc.code            AS pharmaClassCode     
             FROM hms.exam_prescription_detail epd
                      JOIN hms.exam_prescription ep ON epd.prescription_id = ep.id
                      LEFT JOIN system.sys_pharma p ON epd.item_id = p.id
                      LEFT JOIN system.sys_category c ON epd.unit_use = c.id
+                     LEFT JOIN system.sys_pharma_class pc ON p.pharma_class = pc.id
             WHERE ep.code = :prescriptionCode
     """, nativeQuery = true
     )

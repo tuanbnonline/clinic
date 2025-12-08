@@ -3,6 +3,7 @@ package vn.vietlife.outpatientservice.business.register.repository
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
+import vn.vietlife.core.constant.FixedCategoryCode
 import vn.vietlife.core.constant.FixedCategoryGroupCode
 import vn.vietlife.core.constant.outpatient.RegisterOrderStatus
 import vn.vietlife.outpatientservice.business.register.dto.response.projection.RegisterOrderHistoryProjection
@@ -35,9 +36,9 @@ interface RegisterOrderRepository : JpaRepository<RegisterOrderEntity, UUID> {
                    END                  AS price,
                rs.quantity              AS quantity,
                rs.cost                  AS totalAmount,
-               rs.pay                   AS payment,
+               fd.fee_paid              AS payment,
                rs.additional_fee        AS additionalFee,
-               fd.fee_status            AS feeStatus,
+               rs.fee_status            AS feeStatus,
                rs.status                AS registerServiceStatus,
                se_user_additional.name  AS userAdditional,
                scat_speciality.name     AS specialityAdditional,
@@ -45,7 +46,7 @@ interface RegisterOrderRepository : JpaRepository<RegisterOrderEntity, UUID> {
                ro.speciality_additional AS specialityAdditionalId,
                ro.register_id           AS registerId
         FROM hms.register_order ro
-                 LEFT JOIN hms.register_service rs
+                 JOIN hms.register_service rs
                            ON rs.register_order_id = ro.id AND rs.is_active = true AND rs.is_deleted = false
                  LEFT JOIN system.sys_service s ON rs.service_id = s.id AND s.is_deleted = false AND s.is_active = true
                  LEFT JOIN system.sys_service_group sg
@@ -54,16 +55,16 @@ interface RegisterOrderRepository : JpaRepository<RegisterOrderEntity, UUID> {
                  LEFT JOIN system.sys_user u ON ro.created_by = u.id AND u.status = CAST(:userStatus AS system.user_status)
                  LEFT JOIN system.sys_employee e ON u.employee_id = e.id AND e.is_deleted = false AND e.is_active = true
                  LEFT JOIN system.sys_department d ON ro.dept_order = d.id and d.is_deleted = false
-                 LEFT JOIN hms.fee_detail fd ON rs.service_id = fd.fee_item_id AND ro.register_order_number = fd.register_order_number
+                 LEFT JOIN hms.fee_detail fd ON rs.id = fd.fee_item_id AND ro.register_order_number = fd.register_order_number
                  LEFT JOIN system.sys_employee se_user_additional ON se_user_additional.id = ro.user_additional
-                 LEFT JOIN system.sys_category scat_speciality ON scat_speciality.id = ro.speciality_additional AND scat_speciality.group_code = 'SPECIALITY'
+                 LEFT JOIN system.sys_category scat_speciality ON scat_speciality.id = ro.speciality_additional AND scat_speciality.group_code = :specialityCategoryCode
         WHERE ro.register_id = :registerId AND ro.is_deleted = false AND ro.is_active = true
         ORDER BY 
             COALESCE(NULLIF(split_part(ro.register_order_number, '.', 3), '')::int, 0) DESC,
             COALESCE(NULLIF(split_part(ro.register_order_number, '.', 4), '')::int, 0) DESC
     """, nativeQuery = true
     )
-    fun getRegisterOrderHistories(registerId: UUID, userStatus: String): List<RegisterOrderHistoryProjection>
+    fun getRegisterOrderHistories(registerId: UUID, userStatus: String, specialityCategoryCode: String): List<RegisterOrderHistoryProjection>
     fun findByRegisterIdAndExamIdAndIsDeletedFalse(registerId: UUID, examId: UUID): List<RegisterOrderEntity>
 
     @Modifying
@@ -116,6 +117,7 @@ interface RegisterOrderRepository : JpaRepository<RegisterOrderEntity, UUID> {
           AND ro.is_active = TRUE
           AND ro.status <> CAST(:status AS hms.register_order_status)
           AND gc.code = :serviceTypeCode
+          AND c.code <> :examinationCode
     """, nativeQuery = true
     )
     fun findTestRegisterOrders(
@@ -123,6 +125,7 @@ interface RegisterOrderRepository : JpaRepository<RegisterOrderEntity, UUID> {
         examId: UUID,
         status: String = RegisterOrderStatus.CANCELED.name,
         serviceTypeCode: String = FixedCategoryGroupCode.SERVICE_TYPE_GROUP_CODE.code,
+        examinationCode: String = FixedCategoryCode.EXAMINATION_CODE.code
     ): List<RegisterOrderTestProjection>
 
     fun findByRegisterIdAndServiceGroupId(registerId: UUID, serviceGroupId: UUID): MutableList<RegisterOrderEntity>

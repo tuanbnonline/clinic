@@ -7,4 +7,5 @@ interface RegisterServiceInfo {
     var serviceId: UUID?
     var serviceCode: String?
     var serviceName: String?
+    var resultHeaderStatus: String?
 }

@@ -1,11 +1,6 @@
 package vn.vietlife.outpatientservice.business.examination.entity
 
-import jakarta.persistence.Column
-import jakarta.persistence.Entity
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
+import jakarta.persistence.*
 import org.hibernate.annotations.Type
 import vn.vietlife.core.config.enum.ExamPrescriptionStatusEnumType
 import vn.vietlife.core.config.enum.ExamPrescriptionTypeEnumType
@@ -30,6 +25,7 @@ data class ExamPrescriptionEntity(
     @Column(columnDefinition = "hms.exam_prescription_type")
     var type: ExamPrescriptionType? = null,
     var storageId: UUID? = null,
+    @Column(length = 1000)
     var note: String? = null,
     @Type(ExamPrescriptionStatusEnumType::class)
     @Column(columnDefinition = "hms.exam_prescription_status")

@@ -230,6 +230,10 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID> {
                emp.full_name                            AS doctorName,
                level.name                               AS nursingLevel,
                e.exam_date                              AS examDate,
+               (SELECT MAX(endt.date)
+                 FROM hms.exam_nursing_detail endt
+                 WHERE endt.exam_nursing_id = en.id
+                )                                       AS latestNursingAt,
                en.note                                  AS note,
                en.status                                AS nursingStatus
         FROM hms.exam e
@@ -254,10 +258,22 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID> {
           AND (CAST(:#{#searchModel.departmentId} as uuid) IS NULL OR d.id = :#{#searchModel.departmentId})
           AND (CAST(:#{#searchModel.registerTypeId} as uuid) IS NULL OR registerType.id = :#{#searchModel.registerTypeId})
           AND (CAST(:#{#searchModel.nursingLevel} as uuid) IS NULL OR en.level = :#{#searchModel.nursingLevel})
+          AND (
+            :filterNursingDate = false
+            OR
+            EXISTS (
+                SELECT 1
+                FROM hms.exam_nursing_detail endt
+                WHERE endt.exam_nursing_id = en.id
+                  AND endt.date BETWEEN :#{#searchModel.nursingDateFrom}
+                                    AND :#{#searchModel.nursingDateTo}
+            )
+        )
         ORDER BY e.exam_date DESC
     """, nativeQuery = true
     )
     fun findNursingExams(
+        filterNursingDate: Boolean,
         searchModel: NursingCareSearch,
         examIdcType: ExamIcdType,
         pageable: Pageable,

@@ -544,10 +544,15 @@ where rs.is_active = true
 
     @Query(
         """
-        SELECT rs.id AS registerServiceId, s.id AS serviceId, s.code AS serviceCode, s.name AS serviceName
+        SELECT rs.id AS registerServiceId, 
+        s.id AS serviceId, 
+        s.code AS serviceCode, 
+        s.name AS serviceName,
+        srh.status AS resultHeaderStatus
         FROM system.sys_service s
                  JOIN hms.register_service rs ON s.id = rs.service_id AND rs.is_deleted = FALSE AND rs.is_active = TRUE
                  JOIN hms.register_order ro ON rs.register_order_id = ro.id AND ro.is_deleted = FALSE AND ro.is_active = TRUE
+                 JOIN hms.service_result_header srh ON rs.id = srh.register_service_id AND ro.id = srh.register_order_id
         WHERE ro.id = :registerOrderId
     """, nativeQuery = true
     )
