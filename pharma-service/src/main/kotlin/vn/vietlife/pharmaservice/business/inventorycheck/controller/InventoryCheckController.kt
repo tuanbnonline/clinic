@@ -57,5 +57,15 @@ class InventoryCheckController(
         inventoryCheckService.deleteById(id),
     )
 
+    @GetMapping("/{id}/detail-increase")
+    fun detailIncrease(@PathVariable id: UUID) = BaseResponse(
+        inventoryCheckService.detailIncrease(id),
+    )
+
+    @GetMapping("/{id}/detail-decrease")
+    fun detailDecrease(@PathVariable id: UUID) = BaseResponse(
+        inventoryCheckService.detailDecrease(id),
+    )
+
 
 }

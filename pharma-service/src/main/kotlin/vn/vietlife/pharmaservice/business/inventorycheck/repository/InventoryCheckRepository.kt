@@ -5,6 +5,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.pharmaservice.business.inventorycheck.dto.request.SearchInventoryCheckRequest
+import vn.vietlife.pharmaservice.business.inventorycheck.dto.response.AdjustDetailProjection
 import vn.vietlife.pharmaservice.business.inventorycheck.dto.response.InventoryCheckProjection
 import vn.vietlife.pharmaservice.business.inventorycheck.entity.InventoryCheck
 import java.util.*
@@ -35,4 +36,48 @@ interface InventoryCheckRepository : JpaRepository<InventoryCheck, UUID> {
     """, nativeQuery = true
     )
     fun search(search: SearchInventoryCheckRequest, pageable: Pageable): Page<InventoryCheckProjection>
+
+    @Query(
+        """
+        select  d.pharma_id as pharmaId,
+                p.name as pharmaName,
+                p.code as pharmaCode,
+                d.batch_number as batchNumber,
+                d.storage_id as storageId,
+                d.expire_date as expireDate,
+                d.doc_ref as docRef,
+                d.doc_date as docDate,
+                d.price_sell as priceSell,
+                d.price_cost as priceCost,
+                d.price_purchase as pricePurchase,
+                abs(d.difference_quantity) as quantity
+        from hms.inventory_check_detail d 
+            left join system.sys_pharma p on d.pharma_id = p.id and p.is_deleted = false
+        where d.inventory_check_id = :id and d.is_deleted = false and d.is_processed = false
+        and d.actual_quantity < d.book_quantity
+    """, nativeQuery = true
+    )
+    fun detailIncrease(id: UUID): List<AdjustDetailProjection>
+
+    @Query(
+        """
+        select d.pharma_id as pharmaId,
+                p.name as pharmaName,
+                p.code as pharmaCode,
+                d.batch_number as batchNumber,
+                d.storage_id as storageId,
+                d.expire_date as expireDate,
+                d.doc_ref as docRef,
+                d.doc_date as docDate,
+                d.price_sell as priceSell,
+                d.price_cost as priceCost,
+                d.price_purchase as pricePurchase,
+                abs(d.difference_quantity) as quantity
+        from hms.inventory_check_detail d 
+            left join system.sys_pharma p on d.pharma_id = p.id and p.is_deleted = false
+        where d.inventory_check_id = :id and d.is_deleted = false and d.is_processed = false
+        and d.actual_quantity > d.book_quantity
+    """, nativeQuery = true
+    )
+    fun detailDecrease(id: UUID): List<AdjustDetailProjection>
 }
