@@ -935,9 +935,11 @@ class RegisterServiceService(
             if (noFee) {
                 status = RegisterServiceStatus.PENDING_EXECUTION
                 feeStatus = FeeStatus.UNPAID
+                isPayBefore = false
             } else {
                 status = RegisterServiceStatus.CREATED
                 feeStatus = FeeStatus.UNPAID
+                isPayBefore = true
             }
         }
 

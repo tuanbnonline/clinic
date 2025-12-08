@@ -29,7 +29,7 @@ interface ServiceResultProcedureRepository : JpaRepository<ServiceResultProcedur
         srp.result_conclusion as conclusion, srh.signed_at as signedTime,
         signedBy.full_name as signedByName,
         reportedBy.full_name as reportedByName,
-        srh.dept_order as deptOrderId,
+        srh.dept_service as deptOrderId,
         practiceMethod.name as practiceMethodName,
         anesthesiaType.name as anesthesiaTypeName
         from hms.service_result_procedure srp
