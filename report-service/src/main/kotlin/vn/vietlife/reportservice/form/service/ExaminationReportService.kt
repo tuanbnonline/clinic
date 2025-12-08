@@ -8,6 +8,7 @@ import net.sf.jasperreports.pdf.JRPdfExporter
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Service
 import vn.vietlife.core.constant.FixedCategoryCode
+import vn.vietlife.core.constant.outpatient.ExaminationDocType
 import vn.vietlife.core.constant.outpatient.TreatmentPlan
 import vn.vietlife.reportservice.form.payload.RegisterOrderPrintRequest
 import vn.vietlife.reportservice.form.repository.ExaminationReportRepository
@@ -253,6 +254,8 @@ class ExaminationReportService(
 
             CodeGenerator.generateQrAndBarcode(registerOrderParams, barcodeReportUrl)
 
+            resolveDiagnosis(registerOrderParams)
+
             // Lấy danh sách dịch vụ
             val services = examinationReportRepository
                 .findRegisterOrderServices(registerOrderNumber)
@@ -345,6 +348,8 @@ class ExaminationReportService(
 
         CodeGenerator.generateQrAndBarcode(registerOrderParams, barcodeReportUrl)
 
+        resolveDiagnosis(registerOrderParams)
+
         val services = examinationReportRepository
             .findRegisterOrderServicesSummary(registerOrderNumberList)
             .map { it.toMapParams(false) }
@@ -362,6 +367,8 @@ class ExaminationReportService(
         val siteParams = categoryReportService.site()
         val qrParams = categoryReportService.qr()
         val formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
+
+        siteParams["SITE_CODE"] = CodeGenerator.generateIncrementalBySideCode(siteParams["SITE_CODE"])
 
         val prescriptionParams = examinationReportRepository
             .exportRegisterOrderFollowUpAppointment(examId)
@@ -418,4 +425,10 @@ class ExaminationReportService(
         )
         return JasperExportManager.exportReportToPdf(jasperPrint)
     }
+
+    private fun resolveDiagnosis(params: MutableMap<String, Any?>) {
+        val isPrimary = (params["EXAM_DOC_TYPE"] as? ExaminationDocType) == ExaminationDocType.PRIMARY
+        params["DIAGNOSIS"] = if (isPrimary) params["PRELIMINARY_DIAGNOSIS"] else ""
+    }
+
 }

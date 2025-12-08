@@ -233,7 +233,9 @@ WHERE e.exam_number = :examNumber
                    ec.definitive_diagnosis  AS diagnosis,
                    r.register_note          AS note,
                    ro.created_at            AS orderAt,
-                   emp.full_name            AS orderDoctor
+                   emp.full_name            AS orderDoctor,
+                   e.exam_doc_type          AS examDocType,
+                   eo.preliminary_diagnosis AS preliminaryDiagnosis
             FROM hms.register_order ro
                      LEFT JOIN hms.register r ON ro.register_id = r.id
                      LEFT JOIN hms.exam_conclusion ec ON ro.exam_id = ec.exam_id
@@ -242,6 +244,8 @@ WHERE e.exam_number = :examNumber
                      LEFT JOIN system.sys_category c ON p.gender = c.id
                      LEFT JOIN system.sys_department d ON ro.dept_order = d.id
                      LEFT JOIN system.sys_employee emp ON ro.user_order = emp.id
+                     LEFT JOIN hms.exam e ON ro.exam_id = e.id
+                     LEFT JOIN hms.exam_overview eo ON ro.exam_id = eo.exam_id
             WHERE ro.register_order_number = :registerOrderNumber
     """, nativeQuery = true
     )
@@ -366,7 +370,9 @@ WHERE e.exam_number = :examNumber
                    ec.definitive_diagnosis  AS diagnosis,
                    r.register_note          AS note,
                    ro.created_at            AS orderAt,
-                   emp.full_name            AS orderDoctor
+                   emp.full_name            AS orderDoctor,
+                   e.exam_doc_type          AS examDocType,
+                   eo.preliminary_diagnosis AS preliminaryDiagnosis
             FROM hms.register_order ro
                      LEFT JOIN hms.register r ON ro.register_id = r.id
                      LEFT JOIN hms.exam_conclusion ec ON ro.exam_id = ec.exam_id
@@ -375,6 +381,8 @@ WHERE e.exam_number = :examNumber
                      LEFT JOIN system.sys_category c ON p.gender = c.id
                      LEFT JOIN system.sys_department d ON ro.dept_order = d.id
                      LEFT JOIN system.sys_employee emp ON ro.user_order = emp.id
+                     LEFT JOIN hms.exam e ON ro.exam_id = e.id
+                     LEFT JOIN hms.exam_overview eo ON ro.exam_id = eo.exam_id
             WHERE ro.register_order_number IN (:#{#request.registerOrderNumbers})
             AND ro.is_deleted = false AND ro.is_active = true
     """, nativeQuery = true
