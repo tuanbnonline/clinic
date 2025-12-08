@@ -70,4 +70,10 @@ interface OutpatientClient {
     fun updateStatusRegisterServiceWhenCancelPayment(
         @RequestParam lstIdRegisterService: List<UUID?>,
     ): ResponseEntity<Void>
+
+    @PutMapping("/api/v1/register-order/executing")
+    fun updateRegisterOrderExecuting(@RequestParam registerOrderIds: List<UUID>): FeignResponse<Void>
+
+    @PutMapping("/api/v1/register-service/executing")
+    fun updateRegisterServiceExecuting(@RequestParam registerServiceIds: List<UUID>): FeignResponse<Void>
 }

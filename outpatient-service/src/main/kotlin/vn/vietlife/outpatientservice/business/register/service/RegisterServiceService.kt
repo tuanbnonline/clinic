@@ -564,7 +564,7 @@ class RegisterServiceService(
     }
 
     fun getAllByRegisterId(registerId: UUID): List<RegisterServiceEntity> {
-        return registerServiceRepository.findAllByRegisterId(registerId)
+        return registerServiceRepository.findAllByRegisterIdAndIsDeletedAndIsActive(registerId)
     }
 
     fun findFirstByRegisterIdOrderByCreatedTime(registerId: UUID): RegisterServiceEntity? {
@@ -1177,4 +1177,17 @@ class RegisterServiceService(
         registerOrderRepository.save(registerOrder)
     }
 
+    fun updateRegisterServiceExecuting(registerServiceIds: List<UUID>) {
+        val registerServices = registerServiceRepository.findAllById(registerServiceIds)
+        registerServices.forEach {
+            it.status = RegisterServiceStatus.EXECUTING
+        }
+        registerServices.map { it.registerId!! }
+            .toSet()
+            .toList()
+            .takeIf { it.isNotEmpty() }
+            ?.let {
+                registerRepository.findAllById(it)
+            }
+    }
 }

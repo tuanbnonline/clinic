@@ -96,6 +96,8 @@ class RegisterService(
                 if (dto.registerInfo?.isInsurance == true) true else (dto.registerInfo?.noFees ?: false)
             )
         }
+        onRegisterServiceByRegisterIdChanged(registerEntity.id!!)
+
         //Save register
         saveRegisterPolicy(
             dto = dto,
@@ -172,9 +174,9 @@ class RegisterService(
 
         //Sửa exam thì mới được sửa
         if (checkCanUpdateRegisterService(registerEntity)) {
-            //Xoa CLS đối với Thanh toán sau
-            val deletedParaclinicalServices = registerServiceService.getAllByRegisterId(id)
-                .filter { !(it.isPayBefore ?: false) }
+            //tvcu Xoa CLS đối với Thanh toán sau
+            registerServiceService.getAllByRegisterId(id)
+                .filter { !(it.isPayBefore!!) }
                 .takeIf {
                     it.isNotEmpty()
                 }
@@ -191,7 +193,7 @@ class RegisterService(
                         DeletedParaclinicalService().apply {
                             registerOrderId = it.registerOrderId
                             registerServiceId = it.id
-                            serviceTypeCode=serviceGroupMap[it.serviceGroupId]!!.typeCode
+                            serviceTypeCode = serviceGroupMap[it.serviceGroupId]!!.typeCode
                             serviceGroupId = it.serviceGroupId
                             serviceGroupCode = serviceGroupMap[it.serviceGroupId]!!.code
                         }
@@ -215,13 +217,8 @@ class RegisterService(
                 )
             }
 
-            // Thanh toán sau sẽ qua CLS
-            registerServiceService.getAllByRegisterId(id).filter { !(it.isPayBefore ?: false) }
-                .map { it.id!! }
-                .takeIf { it.isNotEmpty() }
-                ?.let {
-                    eventPublisher.publishEvent(RegistrationServicePendingEvent(it))
-                }
+            //tvcu Thanh toán sau sẽ qua CLS
+            onRegisterServiceByRegisterIdChanged(id)
         }
 
         //Luu chuong trinh khuyen mai, voucher,the,...
@@ -236,6 +233,16 @@ class RegisterService(
             )
         }
         return registerEntity
+    }
+
+    fun onRegisterServiceByRegisterIdChanged(registerId: UUID) {
+        // Thanh toán sau sẽ qua CLS
+        registerServiceService.getAllByRegisterId(registerId).filter { !(it.isPayBefore!!) }
+            .map { it.id!! }
+            .takeIf { it.isNotEmpty() }
+            ?.let {
+                eventPublisher.publishEvent(RegistrationServicePendingEvent(it))
+            }
     }
 
     private fun updateRegisterInfo(

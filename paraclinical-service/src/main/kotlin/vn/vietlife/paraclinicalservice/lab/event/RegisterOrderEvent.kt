@@ -3,6 +3,11 @@ package vn.vietlife.paraclinicalservice.lab.event
 import java.util.UUID
 
 //Cap nhat Đã thực hiện
+class RegisterOrderExecutingEvent(
+    val registerOrderId: List<UUID>
+)
+
+//Cap nhat Đã thực hiện
 class RegisterOrderExecutedEvent(
     val registerOrderId: UUID
 )
