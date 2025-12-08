@@ -199,5 +199,9 @@ class RegisterOrderService(
         }
     }
 
-
+    fun updateRegisterOrderExecuting(registerOrderIds: List<UUID>) {
+        registerOrderRepository.findAllById(registerOrderIds).forEach {
+            it.status = RegisterOrderStatus.EXECUTING
+        }
+    }
 }

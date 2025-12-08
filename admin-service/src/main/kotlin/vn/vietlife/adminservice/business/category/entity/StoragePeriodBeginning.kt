@@ -8,7 +8,10 @@ import jakarta.persistence.Id
 import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
 import jakarta.persistence.Transient
-import vn.vietlife.adminservice.constant.StoragePeriodBeginningStatus
+import jakarta.persistence.Column
+import org.hibernate.annotations.Type
+import vn.vietlife.core.config.enum.StoragePeriodBeginningStatusEnumType
+import vn.vietlife.core.constant.admin.StoragePeriodBeginningStatus
 import vn.vietlife.utils.audit.BaseEntity
 import vn.vietlife.utils.exception.ErrorCode
 import java.math.BigDecimal
@@ -34,6 +37,8 @@ class StoragePeriodBeginning(
     var quantity: Double? = null, //storage_stock_quantity
     var expireDate: LocalDate? = null, //storage_stock_quantity
     @Enumerated(EnumType.STRING)
+    @Column(columnDefinition = "system.storage_period_beginning_status")
+    @Type(StoragePeriodBeginningStatusEnumType::class)
     var status: StoragePeriodBeginningStatus? = null,
     var isActive: Boolean? = false,
 

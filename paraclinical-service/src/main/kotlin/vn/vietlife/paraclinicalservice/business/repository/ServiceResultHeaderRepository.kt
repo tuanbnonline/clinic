@@ -1,6 +1,7 @@
 package vn.vietlife.paraclinicalservice.business.repository
 
 import org.springframework.data.jpa.repository.JpaRepository
+import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
 import org.springframework.jdbc.core.SingleColumnRowMapper
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource
@@ -38,6 +39,17 @@ interface ServiceResultHeaderRepository : JpaRepository<ServiceResultHeader, UUI
     fun findFirstByRegisterOrderNumber(registerOrderNumber: String): Optional<ServiceResultHeader>
     fun findFirstByRegisterOrderId(registerOrderId: UUID): Optional<ServiceResultHeader>
     fun findAllByRegisterOrderId(registerOrderId: UUID): List<ServiceResultHeader>
+
+    fun findAllByRegisterOrderIdIn(registerOrderIds: List<UUID>): List<ServiceResultHeader>
+
+    @Modifying
+    @Query(
+        """
+        UPDATE ServiceResultHeader SET isDeleted = TRUE
+        WHERE id IN :resultHeaderIds
+    """
+    )
+    fun softDeleteAllByResultHeaderIdIn(resultHeaderIds: List<UUID>)
 }
 
 

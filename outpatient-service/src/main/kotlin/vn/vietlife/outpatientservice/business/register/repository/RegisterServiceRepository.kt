@@ -695,4 +695,10 @@ where rs.is_active = true
         examId: UUID,
         serviceId: UUID
     ): List<RegisterServiceEntity>
+
+    fun findAllByRegisterIdAndIsDeletedAndIsActive(
+        registerId: UUID,
+        isDeleted: Boolean = false,
+        isActive: Boolean = true
+    ): List<RegisterServiceEntity>
 }
