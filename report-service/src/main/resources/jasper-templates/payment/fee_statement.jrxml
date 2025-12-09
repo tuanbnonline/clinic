@@ -125,9 +125,6 @@
 			<expression><![CDATA[
                 "Kết luận: " + ($P{treatmentConclusion} != null ? $P{treatmentConclusion} : "")]]></expression>
 		</element>
-		<element kind="textField" uuid="bae0f7d5-08aa-4f0a-97f6-2f8a1b5f504c" x="0" y="261" width="380" height="15" fontSize="10.0" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle">
-			<expression><![CDATA["Kết luận: " + ($P{treatmentConclusion} != null ? $P{treatmentConclusion} : "")]]></expression>
-		</element>
 		<element kind="textField" uuid="c5166170-1efc-4546-aed8-055303d97be0" positionType="Float" x="0" y="230" width="380" height="15" fontSize="10.0" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle">
 			<expression><![CDATA[
                 "Thời gian tiếp nhận: " + ($P{registerDate} != null ? $P{registerDate} : "")]]></expression>
