@@ -388,7 +388,6 @@ class RegisterServiceService(
         }
 
         registerServiceRepository.saveAll(registerServices)
-        eventPublisher.publishEvent(RegistrationServicePendingEvent(registerServices.mapNotNull { it.id }))
 
         return getPrescribedServices(register.id!!, examId)
     }
@@ -737,7 +736,7 @@ class RegisterServiceService(
                         serviceTypeId = serviceGroupMap[serviceMap[first.serviceId]?.serviceGroupId!!]?.typeId
 
                         //TODO: Tam thoi de la OUTPATIENT
-                        scope = "OUTPATIENT"
+                        Scope.OUTPATIENT.name
 
                         //TODO:Khi 2 dịch vụ cùng một nhóm dịch vụ nhưng khác nơi thực hiện thì chuyện gì sẽ xảy ra?
                         deptService = first.deptService
@@ -799,7 +798,6 @@ class RegisterServiceService(
 
         registerServices = registerServiceRepository.saveAll(registerServices)
 
-        eventPublisher.publishEvent(RegistrationServicePendingEvent(registerServices.mapNotNull { it.id }))
         return registerServices
     }
 
@@ -940,6 +938,7 @@ class RegisterServiceService(
                 status = RegisterServiceStatus.PENDING_EXECUTION
                 feeStatus = FeeStatus.UNPAID
                 isPayBefore = false
+                registerOrder.status = RegisterOrderStatus.PENDING
             } else {
                 status = RegisterServiceStatus.CREATED
                 feeStatus = FeeStatus.UNPAID

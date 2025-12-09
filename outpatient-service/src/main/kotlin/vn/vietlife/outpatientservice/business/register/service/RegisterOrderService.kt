@@ -4,6 +4,7 @@ import org.springframework.context.event.EventListener
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import vn.vietlife.core.constant.Scope
 import vn.vietlife.core.constant.outpatient.RegisterOrderStatus
 import vn.vietlife.core.constant.user.UserStatus
 import vn.vietlife.outpatientservice.business.event.MoveRegisterOrderSendOutEvent
@@ -121,7 +122,8 @@ class RegisterOrderService(
                 deptOrder = registerServiceInfo.deptOrder ?: requestUtils.getDepartmentId(),
                 deptService = registerServiceInfo.deptService,
                 userOrder = registerServiceInfo.userOrder ?: requestUtils.getEmployeeId(),
-                status = RegisterOrderStatus.CREATED
+                status = RegisterOrderStatus.CREATED,
+                scope = Scope.OUTPATIENT.name
             )
         }
 
