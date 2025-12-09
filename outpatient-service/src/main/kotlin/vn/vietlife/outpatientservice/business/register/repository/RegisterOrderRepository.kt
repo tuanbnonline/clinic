@@ -85,7 +85,7 @@ interface RegisterOrderRepository : JpaRepository<RegisterOrderEntity, UUID> {
     )
     fun softDeleteAllByRegisterId(registerId: UUID)
     fun findByRegisterOrderNumber(registerOrderNumber: String): Optional<RegisterOrderEntity>
-    fun findByExamId(examId: UUID): List<RegisterOrderEntity>
+    fun findByExamIdAndIsDeletedFalseAndIsActiveTrue(examId: UUID): List<RegisterOrderEntity>
 
     @Modifying
     @Query(
@@ -141,4 +141,5 @@ interface RegisterOrderRepository : JpaRepository<RegisterOrderEntity, UUID> {
 
     fun getAllByRegisterIdAndIsDeleted(registerId: UUID, isDeleted: Boolean = false): MutableList<RegisterOrderEntity>
 
+    fun findByExamIdAndIsDeletedFalseAndIsActiveTrueAndStatusIn(examId: UUID, statuses: List<RegisterOrderStatus>): List<RegisterOrderEntity>
 }

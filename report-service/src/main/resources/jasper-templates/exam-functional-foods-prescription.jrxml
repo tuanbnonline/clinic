@@ -106,7 +106,7 @@
 			<expression><![CDATA["Chẩn đoán: " + ($P{DIAGNOSIS} == null ? "" : $P{DIAGNOSIS})]]></expression>
 		</element>
 		<element kind="textField" uuid="923ed603-a54e-4fc8-8c01-015cec248277" x="0" y="90" width="380" height="15" fontSize="12.0" italic="true" bold="true" hTextAlign="Center" vTextAlign="Middle" style="base">
-			<expression><![CDATA[(Thực phẩm chức năng)]]></expression>
+			<expression><![CDATA["(Thực phẩm chức năng)"]]></expression>
 		</element>
 	</pageHeader>
 	<columnHeader height="15">
