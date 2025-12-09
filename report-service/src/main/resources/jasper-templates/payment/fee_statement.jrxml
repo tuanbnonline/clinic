@@ -35,7 +35,7 @@
 	<parameter name="phoneNumber" class="java.lang.String"/>
 	<parameter name="fullAddress" class="java.lang.String"/>
 	<parameter name="registerDate" class="java.lang.String"/>
-	<parameter name="definitiveDiagnosis" class="java.lang.String"/>
+	<parameter name="preliminaryDiagnosis" class="java.lang.String"/>
 	<parameter name="treatmentConclusion" class="java.lang.String"/>
 	<parameter name="lstService" class="java.util.List"/>
 	<parameter name="feePaymentTotal" class="java.lang.String"/>
@@ -127,7 +127,7 @@
 		</element>
 		<element kind="textField" uuid="41b7a897-859f-4e0a-9e3e-407515b73a1b" positionType="Float" x="0" y="245" width="380" height="15" fontSize="10.0" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle">
 			<expression><![CDATA[
-                "Chẩn đoán: " + ($P{definitiveDiagnosis} != null ? $P{definitiveDiagnosis} : "")]]></expression>
+                "Chẩn đoán: " + ($P{preliminaryDiagnosis} != null ? $P{preliminaryDiagnosis} : "")]]></expression>
 		</element>
 		<element kind="textField" uuid="bae0f7d5-08aa-4f0a-97f6-2f8a1b5f504c" positionType="Float" x="0" y="260" width="380" height="15" fontSize="10.0" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle">
 			<expression><![CDATA[
@@ -198,7 +198,7 @@
 				</box>
 			</element>
 			<element kind="textField" uuid="d028408c-1b51-4092-a4ef-57e94b5dc69e" x="175" y="0" width="50" height="15" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle" style="cell">
-				<expression><![CDATA[$F{unit}]]></expression>
+				<expression><![CDATA["Lần"]]></expression>
 				<box style="cell">
 					<pen lineWidth="0.5" lineColor="#000000"/>
 				</box>
