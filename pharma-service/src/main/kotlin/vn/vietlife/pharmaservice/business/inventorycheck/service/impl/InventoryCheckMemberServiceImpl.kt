@@ -4,6 +4,7 @@ import jakarta.transaction.Transactional
 import org.modelmapper.ModelMapper
 import org.springframework.stereotype.Service
 import vn.vietlife.pharmaservice.business.inventorycheck.dto.request.InventoryCheckMemberRequest
+import vn.vietlife.pharmaservice.business.inventorycheck.dto.response.InventoryCheckMemberProjection
 import vn.vietlife.pharmaservice.business.inventorycheck.entity.InventoryCheckMember
 import vn.vietlife.pharmaservice.business.inventorycheck.exception.InventoryCheckMemberException
 import vn.vietlife.pharmaservice.business.inventorycheck.repository.InventoryCheckMemberRepository
@@ -93,6 +94,10 @@ class InventoryCheckMemberServiceImpl(
         }.run {
             inventoryCheckMemberRepository.saveAll(this)
         }
+    }
+
+    override fun getDetailByInventoryCheckId(inventoryCheckId: UUID): MutableList<InventoryCheckMemberProjection> {
+        return inventoryCheckMemberRepository.findDetailByInventoryCheckId(inventoryCheckId)
     }
 
 }
