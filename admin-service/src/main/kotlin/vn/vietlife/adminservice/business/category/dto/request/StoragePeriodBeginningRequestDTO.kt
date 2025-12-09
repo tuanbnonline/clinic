@@ -1,6 +1,6 @@
 package vn.vietlife.adminservice.business.category.dto.request
 
-import vn.vietlife.adminservice.constant.StoragePeriodBeginningStatus
+import vn.vietlife.core.constant.admin.StoragePeriodBeginningStatus
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.util.UUID

@@ -3,6 +3,7 @@ package vn.vietlife.paraclinicalservice.lab.routine
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
+import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
 import org.springframework.jdbc.core.BeanPropertyRowMapper
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource
@@ -64,6 +65,14 @@ interface RoutineServiceTestResultRepository : JpaRepository<RoutineServiceTestR
     fun findAllByResultHeaderId(resultHeaderId: UUID): List<RoutineServiceTestResult>
     fun findAllByResultHeaderIdIn(resultHeaderId: Collection<UUID>): List<RoutineServiceTestResult>
     fun findAllByIdIn(testIds: Collection<UUID>): List<RoutineServiceTestResult>
+    @Modifying
+    @Query(
+        """
+        UPDATE RoutineServiceTestResult SET isDeleted = TRUE
+        WHERE resultHeaderId IN :resultHeaderIds
+    """
+    )
+    fun softDeleteByResultHeaderIdIn(resultHeaderIds: List<UUID>)
 }
 
 @Component

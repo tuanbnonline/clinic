@@ -53,8 +53,13 @@ class StoragePeriodBeginningController(
                                  @PathVariable stockPeriodId: UUID) =
         BaseResponse(storagePeriodBeginningService.validateStockPeriod(storageId, stockPeriodId))
 
-    @GetMapping("/download-import-template")
-    fun getStoragePharmaImportTemplate(): ByteArray? {
-        return storagePeriodBeginningService.downloadImportTemplate()
+    @GetMapping("/import/template")
+    fun downloadImportTemplate(searchModel: SearchStoragePeriodBeginningRequestDTO): ByteArray? {
+        return storagePeriodBeginningService.downloadImportTemplate(searchModel)
     }
+
+    @PostMapping("/import/template")
+    fun importFromTemplate(@RequestPart file: MultipartFile) =
+        BaseResponse(storagePeriodBeginningService.importFromTemplate(file))
+
 }

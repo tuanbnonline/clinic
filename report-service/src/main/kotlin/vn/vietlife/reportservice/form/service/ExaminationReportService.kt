@@ -2,13 +2,18 @@ package vn.vietlife.reportservice.form.service
 
 import net.sf.jasperreports.engine.*
 import net.sf.jasperreports.engine.data.JRBeanCollectionDataSource
+import net.sf.jasperreports.export.SimpleExporterInput
+import net.sf.jasperreports.export.SimpleOutputStreamExporterOutput
+import net.sf.jasperreports.pdf.JRPdfExporter
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Service
+import vn.vietlife.core.constant.FixedCategoryCode
 import vn.vietlife.core.constant.outpatient.TreatmentPlan
 import vn.vietlife.reportservice.form.payload.RegisterOrderPrintRequest
 import vn.vietlife.reportservice.form.repository.ExaminationReportRepository
 import vn.vietlife.reportservice.utils.CodeGenerator
 import vn.vietlife.utils.mapper.toMapParams
+import java.io.ByteArrayOutputStream
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.*
@@ -23,9 +28,6 @@ class ExaminationReportService(
 ) {
     //Đơn thuốc
     fun examPrescription(prescriptionCode: String): ByteArray {
-        val jasperTemplate = this::class.java.getResourceAsStream("/jasper-templates/exam-prescription.jrxml")
-        val jasperReport = JasperCompileManager.compileReport(jasperTemplate)
-
         val siteParams = categoryReportService.site()
 
         val prescriptionParams = examinationReportRepository
@@ -33,13 +35,73 @@ class ExaminationReportService(
             .toMapParams()
             .toMutableMap()
 
-        val detail = examinationReportRepository
-            .findExamPrescriptionDetail(prescriptionCode)
-            .map { it.toMapParams(false) }
-        val dataSource = JRBeanCollectionDataSource(detail)
+        val prescriptionDetail = examinationReportRepository.findExamPrescriptionDetail(prescriptionCode)
 
-        val jasperPrint = JasperFillManager.fillReport(jasperReport, (siteParams + prescriptionParams), dataSource)
-        return JasperExportManager.exportReportToPdf(jasperPrint)
+        val functionalFoods =
+            prescriptionDetail.filter { it.pharmaClassCode == FixedCategoryCode.PHARMA_CLASS_FUNCTIONAL_FOOD_CODE.code }
+                .map { it.toMapParams(false) }
+        val functionalFoodJasperTemplate =
+            this::class.java.getResourceAsStream("/jasper-templates/exam-prescription.jrxml")
+        val functionalFoodJasperReport = JasperCompileManager.compileReport(functionalFoodJasperTemplate)
+        val functionalFoodDataSource = JRBeanCollectionDataSource(functionalFoods)
+        val functionalFoodJasperPrint = JasperFillManager.fillReport(
+            functionalFoodJasperReport,
+            (siteParams + prescriptionParams),
+            functionalFoodDataSource
+        )
+
+        val narcoticDrugs =
+            prescriptionDetail.filter { it.pharmaClassCode == FixedCategoryCode.PHARMA_CLASS_NARCOTIC_DRUG_CODE.code }
+                .map { it.toMapParams(false) }
+        val narcoticDrugJasperTemplate =
+            this::class.java.getResourceAsStream("/jasper-templates/exam-prescription.jrxml")
+        val narcoticDrugJasperReport = JasperCompileManager.compileReport(narcoticDrugJasperTemplate)
+        val narcoticDrugDataSource = JRBeanCollectionDataSource(narcoticDrugs)
+        val narcoticDrugJasperPrint = JasperFillManager.fillReport(
+            narcoticDrugJasperReport,
+            (siteParams + prescriptionParams),
+            narcoticDrugDataSource
+        )
+
+        val psychotropicDrugs =
+            prescriptionDetail.filter { it.pharmaClassCode == FixedCategoryCode.PHARMA_CLASS_PSYCHOTROPIC_DRUG_CODE.code }
+                .map { it.toMapParams(false) }
+        val psychotropicDrugJasperTemplate =
+            this::class.java.getResourceAsStream("/jasper-templates/exam-prescription.jrxml")
+        val psychotropicDrugJasperReport = JasperCompileManager.compileReport(psychotropicDrugJasperTemplate)
+        val psychotropicDrugDataSource = JRBeanCollectionDataSource(psychotropicDrugs)
+        val psychotropicDrugJasperPrint = JasperFillManager.fillReport(
+            psychotropicDrugJasperReport,
+            (siteParams + prescriptionParams),
+            psychotropicDrugDataSource
+        )
+
+        val pharma =
+            prescriptionDetail.filter { it.pharmaClassCode != FixedCategoryCode.PHARMA_CLASS_FUNCTIONAL_FOOD_CODE.code && it.pharmaClassCode != FixedCategoryCode.PHARMA_CLASS_NARCOTIC_DRUG_CODE.code && it.pharmaClassCode != FixedCategoryCode.PHARMA_CLASS_FUNCTIONAL_FOOD_CODE.code }
+                .map { it.toMapParams(false) }
+        val pharmaJasperTemplate =
+            this::class.java.getResourceAsStream("/jasper-templates/exam-prescription.jrxml")
+        val pharmaJasperReport = JasperCompileManager.compileReport(pharmaJasperTemplate)
+        val pharmaDataSource = JRBeanCollectionDataSource(pharma)
+        val pharmaJasperPrint = JasperFillManager.fillReport(
+            pharmaJasperReport,
+            (siteParams + prescriptionParams),
+            pharmaDataSource
+        )
+
+        val prints = listOf(
+            pharmaJasperPrint,
+            psychotropicDrugJasperPrint,
+            narcoticDrugJasperPrint,
+            functionalFoodJasperPrint
+        ).filter { it.pages.isNotEmpty() }
+        val output = ByteArrayOutputStream()
+        val exporter = JRPdfExporter()
+        exporter.setExporterInput(SimpleExporterInput.getInstance(prints))
+        exporter.setExporterOutput(SimpleOutputStreamExporterOutput(output))
+        exporter.exportReport()
+
+        return output.toByteArray()
     }
 
     //Gộp Đơn thuốc

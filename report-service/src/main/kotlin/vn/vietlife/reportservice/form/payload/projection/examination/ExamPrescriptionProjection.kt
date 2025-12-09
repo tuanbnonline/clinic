@@ -27,4 +27,5 @@ interface ExamPrescriptionDetailProjection {
     val unitName: String
     val quantity: String
     val guide: String
+    val pharmaClassCode: String
 }

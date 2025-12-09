@@ -10,12 +10,12 @@ import vn.vietlife.core.constant.outpatient.ServiceResultTestStatus
 import vn.vietlife.paraclinicalservice.business.service.LabServiceResultHeaderService
 import vn.vietlife.paraclinicalservice.lab.entity.AbstractServiceTestResult
 import vn.vietlife.paraclinicalservice.lab.entity.PathologyServiceTestResult
+import vn.vietlife.paraclinicalservice.lab.event.PathologyPrescribedServiceDeletedEvent
 import vn.vietlife.paraclinicalservice.lab.event.PathologyPrescribedServiceEvent
 import vn.vietlife.paraclinicalservice.lab.shared.AbstractServiceTestResultService
 import vn.vietlife.paraclinicalservice.lab.shared.AttachmentService
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenService
 import vn.vietlife.utils.RequestUtils
-import vn.vietlife.utils.feign.FileClient
 import java.util.*
 
 @Service
@@ -47,6 +47,14 @@ class PathologyServiceTestResultService(
             serviceTestResultRepository.saveAll(it)
         }
     }
+
+    @EventListener
+    fun onPathologyPrescribedServiceDeletedEvent(event: PathologyPrescribedServiceDeletedEvent) {
+        val resultHeaderIds = event.prescribedServices.map { it.resultHeaderId!! }
+        serviceTestResultRepository.softDeleteByResultHeaderIdIn(resultHeaderIds)
+        labServiceResultHeaderService.softDeleteAllByResultHeaderIdIn(resultHeaderIds)
+    }
+
 
     fun findByResultHeaderIdAndServiceId(resultHeaderId: UUID, serviceId: UUID): AbstractServiceTestResult {
         return serviceTestResultRepository.findByResultHeaderIdAndServiceId(resultHeaderId, serviceId)
