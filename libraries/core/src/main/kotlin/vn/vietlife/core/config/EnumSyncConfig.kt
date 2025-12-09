@@ -73,6 +73,7 @@ class EnumSyncConfig(
         "hms.voucher_discount_type" to VoucherDiscountType::class.java,
         "system.storage_period_beginning_status" to StoragePeriodBeginningStatus::class.java,
         "hms.inventory_check_status" to InventoryCheckStatus::class.java,
+        "hms.register_service_source" to RegisterServiceSource::class.java,
     )
 
 

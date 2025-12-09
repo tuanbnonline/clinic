@@ -15,7 +15,7 @@ class InventoryCheckDetail(
     var id: UUID? = null,
     var inventoryCheckId: UUID? = null,
     override var pharmaId: UUID? = null,
-    var unitId: UUID? = null,
+    override var unitId: UUID? = null,
     override var batchNumber: String? = null,
     var bookQuantity: BigDecimal? = null,
     var actualQuantity: BigDecimal? = null,

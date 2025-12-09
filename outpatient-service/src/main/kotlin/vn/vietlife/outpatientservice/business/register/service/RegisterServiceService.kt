@@ -933,6 +933,7 @@ class RegisterServiceService(
             deptService = registerServiceInfo.deptService,
             userService = registerServiceInfo.userService,
             additionalFee = registerServiceInfo.additionalFee ?: BigDecimal.ZERO,
+            source = RegisterServiceSource.REGISTER
         )
 
         registerServiceEntity.apply {

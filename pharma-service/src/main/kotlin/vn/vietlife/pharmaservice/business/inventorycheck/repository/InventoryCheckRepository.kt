@@ -26,8 +26,8 @@ interface InventoryCheckRepository : JpaRepository<InventoryCheck, UUID> {
                 ic.status as status,
                 case
                    when pos_count > 0 and neg_count > 0 then 'both'
-                   when pos_count > 0 then 'increase'
-                   when neg_count > 0 then 'decrease'
+                   when pos_count > 0 then 'decrease'
+                   when neg_count > 0 then 'increase'
                    else null
                end as adjustType
         from hms.inventory_check ic
@@ -37,7 +37,7 @@ interface InventoryCheckRepository : JpaRepository<InventoryCheck, UUID> {
                            sum(case when difference_quantity > 0 then 1 else 0 end) as pos_count,
                            sum(case when difference_quantity < 0 then 1 else 0 end) as neg_count
                     from hms.inventory_check_detail
-                    where is_deleted = false
+                    where is_deleted = false and is_processed = false
                     group by inventory_check_id
                 ) d on d.inventory_check_id = ic.id
         where ic.is_deleted = false
@@ -67,7 +67,23 @@ interface InventoryCheckRepository : JpaRepository<InventoryCheck, UUID> {
 
     @Query(
         """
-        select p.name as pharmaName,p.id as pharmaId,p.code as pharmaCode,stock.quantity as bookQuantity,stock.batch_number as batchNumber,unit.name as unitName,unit.id as unitId
+                select p.name as pharmaName,
+                p.id as pharmaId,
+                p.code as pharmaCode,
+                unit.name as unitName,
+                unit.id as unitId,
+                
+                stock.storage_id as storageId,
+                stock.quantity as bookQuantity,
+                stock.batch_number as batchNumber,
+                stock.doc_ref as docRef,
+                stock.expire_date as expireDate,
+                stock.doc_date as docDate,
+                stock.price_sell as priceSell,
+                stock.price_cost as priceCost,
+                stock.price_purchase as pricePurchase,
+                stock.quantity as quantity
+                
         from hms.inventory_check ic
             right join system.sys_storage_pharma sp on sp.storage_id = ic.storage_id
             left join system.sys_pharma p on p.id = sp.pharma_id and p.is_deleted = false
@@ -84,6 +100,7 @@ interface InventoryCheckRepository : JpaRepository<InventoryCheck, UUID> {
         select  d.pharma_id as pharmaId,
                 p.name as pharmaName,
                 p.code as pharmaCode,
+                unit.name as unitName,
                 d.batch_number as batchNumber,
                 d.storage_id as storageId,
                 d.expire_date as expireDate,
@@ -95,17 +112,21 @@ interface InventoryCheckRepository : JpaRepository<InventoryCheck, UUID> {
                 abs(d.difference_quantity) as quantity
         from hms.inventory_check_detail d 
             left join system.sys_pharma p on d.pharma_id = p.id and p.is_deleted = false
+            left join system.sys_category unit on d.unit_id = unit.id and p.is_deleted = false
         where d.inventory_check_id = :id and d.is_deleted = false and d.is_processed = false
         and d.actual_quantity < d.book_quantity
     """, nativeQuery = true
     )
-    fun detailIncrease(id: UUID): List<AdjustDetailProjection>
+    ///Thực tế nhỏ hơn sổ sách thì phải làm kiểm kê giảm
+    fun detailDecrease(id: UUID): List<AdjustDetailProjection>
 
     @Query(
         """
         select d.pharma_id as pharmaId,
                 p.name as pharmaName,
                 p.code as pharmaCode,
+                unit.name as unitName,
+                d.unit_id as unitId,
                 d.batch_number as batchNumber,
                 d.storage_id as storageId,
                 d.expire_date as expireDate,
@@ -117,9 +138,11 @@ interface InventoryCheckRepository : JpaRepository<InventoryCheck, UUID> {
                 abs(d.difference_quantity) as quantity
         from hms.inventory_check_detail d 
             left join system.sys_pharma p on d.pharma_id = p.id and p.is_deleted = false
+            left join system.sys_category unit on d.unit_id = unit.id and p.is_deleted = false
         where d.inventory_check_id = :id and d.is_deleted = false and d.is_processed = false
         and d.actual_quantity > d.book_quantity
     """, nativeQuery = true
     )
-    fun detailDecrease(id: UUID): List<AdjustDetailProjection>
+    ///Thực tế lớn hơn sổ sách thì phải làm kiểm kê tăng
+    fun detailIncrease(id: UUID): List<AdjustDetailProjection>
 }

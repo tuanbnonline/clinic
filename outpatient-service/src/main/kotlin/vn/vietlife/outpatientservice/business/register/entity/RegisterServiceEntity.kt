@@ -4,8 +4,10 @@ import jakarta.persistence.*
 import org.hibernate.annotations.Type
 import vn.vietlife.core.config.enum.FeeStatusEnumType
 import vn.vietlife.core.config.enum.RegisterOrderTypeEnumType
+import vn.vietlife.core.config.enum.RegisterServiceSourceEnumType
 import vn.vietlife.core.config.enum.RegisterServiceStatusEnumType
 import vn.vietlife.core.constant.outpatient.RegisterOrderType
+import vn.vietlife.core.constant.outpatient.RegisterServiceSource
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.core.constant.payment.FeeStatus
 import vn.vietlife.outpatientservice.business.register.dto.request.PrescribedService
@@ -72,6 +74,9 @@ class RegisterServiceEntity(
     var startTime: LocalDateTime? = null,
     var confirmAt: LocalDateTime? = null,
     var userConfirm: UUID? = null,
+    @Type(RegisterServiceSourceEnumType::class)
+    @Column(columnDefinition = "hms.register_service_source")
+    var source: RegisterServiceSource? = null,
 ) : BaseEntity(), HasSiteIdEntity {
     constructor(
         register: RegisterEntity,

@@ -34,7 +34,7 @@ data class InventoryCheckDetailRequest(
     override var pharmaId: UUID? = null,
     override var batchNumber: String? = null,
     override var storageId: UUID? = null,
-    var unitId: UUID? = null,
+    override var unitId: UUID? = null,
     var bookQuantity: BigDecimal? = null,
     var actualQuantity: BigDecimal? = null,
     var differenceQuantity: BigDecimal? = null,

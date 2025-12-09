@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.core.constant.outpatient.ExamIcdType
 import vn.vietlife.core.constant.outpatient.ExaminationDocType
+import vn.vietlife.core.constant.outpatient.RegisterServiceSource
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.core.constant.payment.FeeStatus
 import vn.vietlife.outpatientservice.business.examination.dto.response.projection.PrescribedServicesProjection
@@ -159,11 +160,13 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
         left join hms.exam ex on ex.id = rs.exam_id and ex.is_deleted = false
         where rs.register_id = :registerId
         and rs.is_deleted = false
+        and rs.source = cast(:#{#registerServiceSource?.name} as hms.register_service_source)
     """, nativeQuery = true
     )
     fun findByRegisterIdOrderByCreatedAtDesc(
         registerId: UUID,
         examDocTypePrimary: ExaminationDocType = ExaminationDocType.PRIMARY,
+        registerServiceSource: RegisterServiceSource = RegisterServiceSource.REGISTER,
     ): List<RegisterServiceProjection>?
 
     @Query(

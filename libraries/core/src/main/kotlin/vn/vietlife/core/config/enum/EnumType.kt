@@ -8,7 +8,6 @@ import vn.vietlife.core.constant.file.ObjectType
 import vn.vietlife.core.constant.file.StorageType
 import vn.vietlife.core.constant.lis.LisAbnormalFlag
 import vn.vietlife.core.constant.lis.LisTypeData
-import vn.vietlife.core.constant.admin.StoragePeriodBeginningStatus
 import vn.vietlife.core.constant.outpatient.*
 import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 import vn.vietlife.core.constant.paraclinical.SurgeryReportStatus
@@ -189,3 +188,8 @@ class LisAbnormalFlagEnumType : PostgreSQLEnumType<LisAbnormalFlag>(LisAbnormalF
 
 class StoragePeriodBeginningStatusEnumType :
     PostgreSQLEnumType<StoragePeriodBeginningStatus>(StoragePeriodBeginningStatus::class)
+
+
+class RegisterServiceSourceEnumType :
+    PostgreSQLEnumType<RegisterServiceSource>(RegisterServiceSource::class)
+

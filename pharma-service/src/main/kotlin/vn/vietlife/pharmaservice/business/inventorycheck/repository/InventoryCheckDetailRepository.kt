@@ -21,4 +21,29 @@ interface InventoryCheckDetailRepository : JpaRepository<InventoryCheckDetail, U
     )
     fun findDetailByInventoryCheckId(inventoryCheckId: UUID): MutableList<InventoryCheckDetailProjection>
 
+    @Query(
+        """
+       select d
+        from InventoryCheckDetail d
+        where d.isDeleted = false
+        and d.inventoryCheckId = :inventoryCheckId
+        and d.differenceQuantity > 0
+        and d.isProcessed = false
+        
+    """
+    )
+    fun getPositiveDetailByInventoryCheckId(inventoryCheckId: UUID): MutableList<InventoryCheckDetail>
+
+    @Query(
+        """
+       select d
+        from InventoryCheckDetail d
+        where d.isDeleted = false
+        and d.inventoryCheckId = :inventoryCheckId
+        and d.differenceQuantity < 0
+        and d.isProcessed = false
+    """
+    )
+    fun getNegativeDetailByInventoryCheckId(inventoryCheckId: UUID): MutableList<InventoryCheckDetail>
+
 }

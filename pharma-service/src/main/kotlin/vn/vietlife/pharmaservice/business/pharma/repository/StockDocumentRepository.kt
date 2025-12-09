@@ -11,6 +11,7 @@ import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocument
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockclearance.SearchStockClearanceRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockconsumption.SearchStockConsumptionRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockdrugdisposal.SearchStockDrugDisposalRequest
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stockinventorycheck.SearchStockInventoryCheckRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockissue.GetDetailPatientStockWastageRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockissue.SearchStockIssueRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockreturn.SearchStockReturnRequest
@@ -754,4 +755,17 @@ AND
     """, nativeQuery = true
     )
     fun getDetailPatientByPharmaIdAndStockWastageIds(request: GetDetailPatientStockWastageRequest): List<DetailPatientStockWastageProjection>
+
+    @Query(
+        """
+        select psd.*
+        from hms.pharma_stock_document psd
+        where psd.purpose_id in (:#{#search.purposeIds})
+    """, nativeQuery = true
+    )
+    fun searchStockInventoryCheck(
+        search: SearchStockInventoryCheckRequest,
+        pageable: Pageable,
+    ): Page<StockDocumentProjection>
+
 }
