@@ -1,9 +1,6 @@
 package vn.vietlife.adminservice.business.protocol.dto.response
 
-import vn.vietlife.adminservice.business.category.entity.CustomerPriceService
-import vn.vietlife.adminservice.business.category.entity.Service
-import vn.vietlife.adminservice.business.category.entity.ServiceDept
-import vn.vietlife.adminservice.business.category.entity.ServicePriceDetail
+import vn.vietlife.adminservice.business.category.entity.*
 import vn.vietlife.adminservice.business.protocol.entity.ServiceComboDetail
 import vn.vietlife.adminservice.business.protocol.entity.ServiceTemplateDetail
 import vn.vietlife.utils.feign.dto.response.PatientWaitingServiceFeignResponse
@@ -21,12 +18,16 @@ data class PrescribedServiceDTO(
     var isDefault: Boolean? = null,
     var departmentId: UUID? = null,
     var prices: List<PrescribedServicePriceResponse>? = ArrayList(),
-    var departments: List<PatientWaitingServiceFeignResponse?> = ArrayList()
+    var departments: List<PatientWaitingServiceFeignResponse?> = ArrayList(),
+    var additionalFees: List<PrescribedServiceAdditionalFeeResponse> = ArrayList(),
+    var additionalFee: BigDecimal? = BigDecimal.ZERO,
+    var additionalFeeStep: Int?
 ) {
     constructor(
         service: Service?,
         serviceComboDetail: ServiceComboDetail?,
         serviceDept: ServiceDept?,
+        additionalFee: ServiceAdditionalFee?
     ) : this(
         serviceId = service?.id,
         serviceCode = service?.code,
@@ -34,7 +35,9 @@ data class PrescribedServiceDTO(
         serviceGroupId = service?.serviceGroupId,
         price = serviceComboDetail?.priceCombo?.toBigDecimal(),
         quantity = serviceComboDetail?.quantity,
-        departmentId = serviceDept?.deptId
+        departmentId = serviceDept?.deptId,
+        additionalFeeStep = additionalFee?.step,
+        additionalFee = additionalFee?.additionalFee
     )
 
     constructor(
@@ -42,7 +45,8 @@ data class PrescribedServiceDTO(
         servicePriceDetail: ServicePriceDetail?,
         serviceTemplateDetail: ServiceTemplateDetail?,
         serviceDept: ServiceDept?,
-        customerPriceService: CustomerPriceService?
+        customerPriceService: CustomerPriceService?,
+        additionalFee: ServiceAdditionalFee?
     ) : this(
         serviceId = service?.id,
         serviceCode = service?.code,
@@ -52,7 +56,9 @@ data class PrescribedServiceDTO(
         price = servicePriceDetail?.price,
         quantity = serviceTemplateDetail?.quantity,
         isDefault = customerPriceService?.isDefault,
-        departmentId = serviceDept?.deptId
+        departmentId = serviceDept?.deptId,
+        additionalFeeStep = additionalFee?.step,
+        additionalFee = additionalFee?.additionalFee
     )
 }
 
@@ -60,4 +66,9 @@ data class PrescribedServicePriceResponse(
     val priceTypeId: UUID? = null,
     val price: BigDecimal? = null,
     val isDefault: Boolean? = null,
+)
+
+data class PrescribedServiceAdditionalFeeResponse(
+    val step: Int?,
+    val additionalFee: BigDecimal?
 )

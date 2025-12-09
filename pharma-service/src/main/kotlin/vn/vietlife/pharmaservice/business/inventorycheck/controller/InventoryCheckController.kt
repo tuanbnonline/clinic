@@ -33,9 +33,9 @@ class InventoryCheckController(
         inventoryCheckService.getByIdDetail(id),
     )
 
-    @PostMapping(consumes = [MediaType.MULTIPART_FORM_DATA_VALUE])
+    @PostMapping
     fun createInventoryCheck(
-        @RequestPart("request") request: InventoryCheckRequest,
+        @RequestPart request: InventoryCheckRequest,
         @RequestPart("file", required = false) file: MultipartFile?,
     ) = BaseResponse(
         inventoryCheckService.create(request, file),
@@ -57,6 +57,16 @@ class InventoryCheckController(
         @PathVariable id: UUID,
     ) = BaseResponse(
         inventoryCheckService.deleteById(id),
+    )
+
+    @GetMapping("/{id}/detail-increase")
+    fun detailIncrease(@PathVariable id: UUID) = BaseResponse(
+        inventoryCheckService.detailIncrease(id),
+    )
+
+    @GetMapping("/{id}/detail-decrease")
+    fun detailDecrease(@PathVariable id: UUID) = BaseResponse(
+        inventoryCheckService.detailDecrease(id),
     )
 
     @PatchMapping("/{id}/start-check")

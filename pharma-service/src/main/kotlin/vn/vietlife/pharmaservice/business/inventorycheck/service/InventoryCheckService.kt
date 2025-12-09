@@ -31,6 +31,8 @@ interface InventoryCheckService {
 
     fun getById(id: UUID): InventoryCheck
     fun getByIdDetail(id: UUID): InventoryCheckResponse
+    fun detailIncrease(id: UUID): Any?
+    fun detailDecrease(id: UUID): Any?
     fun adjustIncrease(id: UUID, request: AdjustRequest): Any?
     fun adjustDecrease(id: UUID, request: AdjustRequest): Any?
     fun searchDetailByInventoryCheckId(id: UUID): List<InventoryCheckDetailProjection>

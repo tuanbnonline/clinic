@@ -15,6 +15,7 @@ import vn.vietlife.pharmaservice.business.inventorycheck.dto.request.AdjustReque
 import vn.vietlife.pharmaservice.business.inventorycheck.dto.request.InventoryCheckRequest
 import vn.vietlife.pharmaservice.business.inventorycheck.dto.request.SearchInventoryCheckRequest
 import vn.vietlife.pharmaservice.business.inventorycheck.dto.response.InventoryCheckDetailProjection
+import vn.vietlife.pharmaservice.business.inventorycheck.dto.response.AdjustDetailProjection
 import vn.vietlife.pharmaservice.business.inventorycheck.dto.response.InventoryCheckGeneralResponse
 import vn.vietlife.pharmaservice.business.inventorycheck.dto.response.InventoryCheckProjection
 import vn.vietlife.pharmaservice.business.inventorycheck.dto.response.InventoryCheckResponse
@@ -91,7 +92,7 @@ class InventoryCheckServiceImpl(
             }
         )
         inventoryCheckMemberService.createMembers(inventoryCheck.id!!, request.members)
-        inventoryCheckDetailService.createDetails(inventoryCheck.id!!, request.details)
+        inventoryCheckDetailService.createDetails(inventoryCheck.id!!, , request.details)
         if (file != null) {
             fileClient.uploadLocalSingleFile(file, inventoryCheck.id!!, ObjectType.INVENTORY_CHECK)
         }
@@ -124,8 +125,8 @@ class InventoryCheckServiceImpl(
             false -> if (file != null) fileClient.editSingleFile(file, id, ObjectType.INVENTORY_CHECK)
         }
 
-        inventoryCheckMemberService.updateMembers(id, request.members)
-        inventoryCheckDetailService.updateDetails(id, request.details)
+        inventoryCheckMemberService.updateMembers(id, , request.members)
+        inventoryCheckDetailService.updateDetails(id, , request.details)
         return inventoryCheck
     }
 
@@ -261,5 +262,13 @@ class InventoryCheckServiceImpl(
 
         return stockDocument
     }
+    override fun detailIncrease(id: UUID): List<AdjustDetailProjection>? {
+        return inventoryCheckRepository.detailIncrease(id)
+    }
+
+    override fun detailDecrease(id: UUID): List<AdjustDetailProjection>?? {
+        return inventoryCheckRepository.detailDecrease(id)
+    }
+
 
 }

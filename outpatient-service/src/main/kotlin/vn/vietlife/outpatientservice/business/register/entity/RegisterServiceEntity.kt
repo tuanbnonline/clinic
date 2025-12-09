@@ -97,8 +97,9 @@ class RegisterServiceEntity(
         price = prescribedService.price,
         quantity = prescribedService.quantity,
         additionalFee = prescribedService.additionalFee,
-        cost = (prescribedService.price ?: BigDecimal.ZERO).multiply(
-            BigDecimal(prescribedService.quantity ?: 0)) + (prescribedService.additionalFee ?: BigDecimal.ZERO),
+        cost = ((prescribedService.price ?: BigDecimal.ZERO).plus(
+            prescribedService.additionalFee ?: BigDecimal.ZERO
+        )).multiply(BigDecimal(prescribedService.quantity ?: 0)),
         isPayBefore = true,
         isCombo = prescribedService.isCombo,
         comboId = prescribedService.comboId,
@@ -111,6 +112,6 @@ class RegisterServiceEntity(
         userService = prescribedService.userService,
         status = RegisterServiceStatus.CREATED,
         isActive = true,
-        isDeleted= false,
+        isDeleted = false,
     )
 }
