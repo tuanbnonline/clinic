@@ -7,25 +7,30 @@ import net.sf.jasperreports.export.SimpleOutputStreamExporterOutput
 import net.sf.jasperreports.pdf.JRPdfExporter
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.constant.FixedCategoryCode
 import vn.vietlife.core.constant.outpatient.ExaminationDocType
 import vn.vietlife.core.constant.outpatient.TreatmentPlan
 import vn.vietlife.reportservice.form.payload.RegisterOrderPrintRequest
 import vn.vietlife.reportservice.form.repository.ExaminationReportRepository
 import vn.vietlife.reportservice.utils.CodeGenerator
+import vn.vietlife.utils.jpa.JpaUtils
 import vn.vietlife.utils.mapper.toMapParams
 import java.io.ByteArrayOutputStream
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.*
 
 
 @Service
+@Transactional
 class ExaminationReportService(
     private val categoryReportService: CategoryReportService,
     private val examinationReportRepository: ExaminationReportRepository,
+    protected val jpaUtils: JpaUtils,
     @param:Value("\${barcode.report.url}")
-    private val barcodeReportUrl: String
+    private val barcodeReportUrl: String,
 ) {
     //Đơn thuốc
     fun examPrescription(prescriptionCode: String): ByteArray {
@@ -368,7 +373,7 @@ class ExaminationReportService(
         val qrParams = categoryReportService.qr()
         val formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
 
-        siteParams["SITE_CODE"] = CodeGenerator.generateIncrementalBySideCode(siteParams["SITE_CODE"])
+        siteParams["SITE_CODE"] = generateCode(siteParams["SITE_CODE"])
 
         val prescriptionParams = examinationReportRepository
             .exportRegisterOrderFollowUpAppointment(examId)
@@ -429,6 +434,16 @@ class ExaminationReportService(
     private fun resolveDiagnosis(params: MutableMap<String, Any?>) {
         val isPrimary = (params["EXAM_DOC_TYPE"] as? ExaminationDocType) == ExaminationDocType.PRIMARY
         params["DIAGNOSIS"] = if (isPrimary) params["PRELIMINARY_DIAGNOSIS"] else ""
+    }
+
+    private fun generateCode(siteCode: Any?): String {
+        val siteCodeString = siteCode ?: ""
+        val now = LocalDate.now()
+        val dateCode = now.format(DateTimeFormatter.ofPattern("yyMMdd"))
+        val seq = "${jpaUtils.getCurrentSeqByTableName("register_order_follow_up_appointment")}".padStart(4, '0')
+        return "${siteCodeString}.${dateCode}.${seq}".also {
+            jpaUtils.increaseSeqByTableName("register_order_follow_up_appointment")
+        }
     }
 
 }

@@ -13,17 +13,12 @@ import java.awt.Font
 import java.awt.RenderingHints
 import java.awt.image.BufferedImage
 import java.io.ByteArrayOutputStream
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
 import java.util.Base64
 import javax.imageio.ImageIO
 
 object CodeGenerator {
 
     private val logger = LoggerFactory.getLogger(this::class.java)
-    private var lastDate: LocalDate? = null
-    private var counter = 0
-    private val dateFormatterYyMMdd = DateTimeFormatter.ofPattern("yyMMdd")
 
     /**
      * Generate QR Code as PNG Base64 string
@@ -182,30 +177,4 @@ object CodeGenerator {
         }
     }
 
-
-    /**
-     * Generate code with format: SITE_CODE + YYMMDD + 4-digit incremental number.
-     * Counter resets to 0001 on a new day.
-     *
-     * @param siteCode String The site code prefix
-     * @return Generated code string
-     */
-    @Synchronized
-    fun generateIncrementalBySideCode(siteCode: Any?): String {
-        if(siteCode == null) {
-            return ""
-        }
-        val today = LocalDate.now()
-        if (lastDate == null || lastDate != today) {
-            counter = 1
-            lastDate = today
-        } else {
-            counter++
-            if (counter > 9999) counter = 1
-        }
-
-        val datePart = today.format(dateFormatterYyMMdd)
-        val numberPart = "%04d".format(counter)
-        return "$siteCode.$datePart.$numberPart"
-    }
 }
