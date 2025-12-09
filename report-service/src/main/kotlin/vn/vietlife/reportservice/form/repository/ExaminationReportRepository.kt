@@ -21,11 +21,32 @@ interface ExaminationReportRepository : JpaRepository<PrintReportEntity, UUID> {
                    r.code                  AS registerCode,
                    p.full_name             AS patientFullName,
                    c.name                  AS patientGender,
-                   r.age                   AS patientAge,
+                   p.date_of_birth         AS patientBirthDate,
+                   (SELECT DISTINCT ON (vg.register_id) vg.weight
+                    FROM hms.vital_sign vg
+                    WHERE vg.register_id = r.id
+                      AND vg.is_active = TRUE
+                      AND vg.is_deleted = FALSE
+                    ORDER BY vg.register_id, vg.version DESC) AS patientWeight,
+                        COALESCE(
+                    (SELECT array_remove(array_agg(ei.icd_code || ' - ' || ei.icd_content), NULL)
+                        FROM hms.exam_icd ei
+                        WHERE ei.exam_id = e.id),
+                        ARRAY[]::text[]
+                    ) AS icds,
                    r.full_address          AS patientAddress,
                    ec.definitive_diagnosis AS diagnosis,
                    ep.note                 AS note,
-                   ep.created_at           AS orderAt,
+                   ep.prescription_date    AS fromDate,
+ep.prescription_date
+    + (
+        COALESCE(
+            (SELECT MAX(epd.during_day)
+             FROM hms.exam_prescription_detail epd
+             WHERE epd.prescription_id = ep.id),
+            0
+        ) * INTERVAL '1 day'
+      ) AS toDate,
                    emp.full_name           AS orderDoctor
             FROM hms.exam_prescription ep
                      LEFT JOIN hms.exam e ON ep.exam_id = e.id
@@ -346,7 +367,8 @@ WHERE e.exam_number = :examNumber
             SELECT p.name             AS pharmaName,
                    c.name             AS unitName,
                    epd.total_qty      AS quantity,
-                   epd.guide_use_text AS guide
+                   epd.guide_use_text AS guide,
+                   p.pharma_class     AS pharmaClassCode
             FROM hms.exam_prescription_detail epd
                      JOIN hms.exam_prescription ep ON epd.prescription_id = ep.id
                      LEFT JOIN hms.exam e ON ep.exam_id = e.id
