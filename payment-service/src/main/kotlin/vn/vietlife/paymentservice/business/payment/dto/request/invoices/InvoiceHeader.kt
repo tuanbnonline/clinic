@@ -24,7 +24,7 @@ data class InvoiceRequestModel(
 }
 
 data class InvoiceHeaderRequestModel(
-    var feeId: UUID? = null,
+    var lstFeeIds: List<UUID?>,
     var invoiceType: UUID? = null,
     var symbol: String? = null,
     var invoiceNumber: String? = null,

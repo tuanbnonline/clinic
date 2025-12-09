@@ -599,7 +599,10 @@ class RegisterService(
 
         return if (response.status == HttpStatus.OK.value()) {
             response.data?.let {
-                UUID.fromString(it["id"] as String)
+                val id = UUID.fromString(it["id"] as String)
+                //Gán lại để lúc lưu exam overview sử dụng
+                request.registerInfo?.reason = id
+                id
             }
         } else {
             null

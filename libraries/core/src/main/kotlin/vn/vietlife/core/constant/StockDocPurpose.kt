@@ -70,4 +70,10 @@ enum class StockDocPurpose(
     //Phiếu lĩnh thuốc độc
     PLTD("PLTD"),
 
+    //Phieu điều chỉnh tăng kiểm kê
+    KKT(code = "DCTKK"),
+
+    //Phieu điều chỉnh giảm kiểm kê
+    KKG(code = "DCGKK")
+
 }

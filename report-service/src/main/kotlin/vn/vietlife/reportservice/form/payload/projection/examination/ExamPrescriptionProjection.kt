@@ -10,9 +10,14 @@ interface ExamPrescriptionProjection {
     val patientFullName: String
     val patientGender: String
     val patientAge: String
+    val patientBirthDate: LocalDate
+    val patientWeight: String
     val patientAddress: String
     val diagnosis: String
+    val icds: String
     val note: String
+    val fromDate: LocalDate
+    val toDate: LocalDate
     val orderAt: LocalDateTime
     val orderDoctor: String
     val examDate: LocalDate
@@ -27,4 +32,5 @@ interface ExamPrescriptionDetailProjection {
     val unitName: String
     val quantity: String
     val guide: String
+    val pharmaClassCode: String
 }

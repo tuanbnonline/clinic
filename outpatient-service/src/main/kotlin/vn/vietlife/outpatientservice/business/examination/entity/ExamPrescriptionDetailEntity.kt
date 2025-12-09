@@ -1,10 +1,6 @@
 package vn.vietlife.outpatientservice.business.examination.entity
 
-import jakarta.persistence.Entity
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
+import jakarta.persistence.*
 import vn.vietlife.outpatientservice.business.examination.dto.request.ExamPrescriptionConsumableRequest
 import vn.vietlife.outpatientservice.business.examination.dto.request.ExamPrescriptionDetailRequest
 import vn.vietlife.utils.audit.BaseEntity
@@ -30,6 +26,7 @@ data class ExamPrescriptionDetailEntity(
     var totalQty: Long? = null,
     var routeId: UUID? = null,
     var guideUseText: String? = null,
+    @Column(length = 1000)
     var note: String? = null,
 
     var batchNumber: String? = null,

@@ -20,4 +20,19 @@ class InvoiceFeeService(
         }
         return invoiceFeeRepository.save(invoiceFee)
     }
+
+    fun createMultipleInvoiceFee(feeIds: List<UUID?>, invoiceHeaderId: UUID?): List<InvoiceFee> {
+        val siteId = requestUtils.getSiteId()
+        val invoiceFees = feeIds
+            .filterNotNull()
+            .map { feeId ->
+                InvoiceFee().apply {
+                    this.feeId = feeId
+                    this.invoiceId = invoiceHeaderId
+                    this.siteId = siteId
+                }
+            }
+        return invoiceFeeRepository.saveAll(invoiceFees)
+    }
+
 }

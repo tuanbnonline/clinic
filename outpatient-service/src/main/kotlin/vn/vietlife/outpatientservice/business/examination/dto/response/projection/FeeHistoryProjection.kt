@@ -16,5 +16,5 @@ interface FeeHistoryProjection {
     val paymentStatus: String?
     val feeNumber: String?
     val paymentTime: String?
-    val status: String?
+    val registerServiceStatus: String?
 }

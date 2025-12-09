@@ -65,7 +65,7 @@ interface FeePrintRes {
     var patientLeftover: BigDecimal?
     var feeDate: LocalDate?
     var feeDiscount: BigDecimal?
-    var definitiveDiagnosis: String?
+    var preliminaryDiagnosis: String?
     var treatmentConclusion: String?
     var dateOfBirth: String?
     var phoneNumber: String?

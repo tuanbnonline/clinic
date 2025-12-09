@@ -129,7 +129,7 @@ class EmployeePartnerService(
         if (fromDate.isAfter(LocalDate.now())) {
             throw exceptionFactory("fromDateAfterNow", "From date is after now")
         }
-        if (fromDate.isAfter(toDate)) {
+        if (toDate != null && fromDate.isAfter(toDate)) {
             throw exceptionFactory("fromDateAfterToDate", "From date is after to date")
         }
     }

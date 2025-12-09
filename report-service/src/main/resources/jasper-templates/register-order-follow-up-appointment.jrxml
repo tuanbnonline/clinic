@@ -19,6 +19,7 @@
 	<parameter name="SITE_PHONE" class="java.lang.String"/>
 	<parameter name="SITE_EMAIL" class="java.lang.String"/>
 	<parameter name="SITE_WEBSITE" class="java.lang.String"/>
+	<parameter name="SITE_CODE" class="java.lang.String"/>
 	<parameter name="PATIENT_FULL_NAME" class="java.lang.String"/>
 	<parameter name="PATIENT_GENDER" class="java.lang.String"/>
 	<parameter name="PATIENT_DATE_OF_BIRTH" class="java.lang.String"/>
@@ -88,8 +89,8 @@
 		<element kind="textField" uuid="bd81f763-235a-4213-9e85-ac273ba71bf9" x="0" y="204" width="780" height="26"  textAdjust="StretchHeight">
 			<expression><![CDATA["Phiếu hẹn khám lại chỉ có giá trị sử dụng 01 (một) lần. Trường hợp không đúng hẹn cần liên hệ với cơ sở khám bệnh chữa bệnh để được giải quyết."]]></expression>
 		</element>
-		<element kind="textField" uuid="ccdfe5e9-c6fd-4971-9057-0b50ef014184" x="0" y="50" width="60" height="14"  textAdjust="StretchHeight">
-			<expression><![CDATA["Số: "]]></expression>
+		<element kind="textField" uuid="ccdfe5e9-c6fd-4971-9057-0b50ef014184" x="0" y="50" width="100" height="14"  textAdjust="StretchHeight">
+			<expression><![CDATA["Số: " + ($P{SITE_CODE} == null ? "" : $P{SITE_CODE})]]></expression>
 		</element>
 	</title>
 	<summary height="260">

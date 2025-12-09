@@ -9,15 +9,18 @@ import vn.vietlife.core.constant.payment.InvoiceHeaderStatus
 import vn.vietlife.paymentservice.business.payment.constant.*
 import vn.vietlife.paymentservice.business.payment.dto.request.fee.FeeModel
 import vn.vietlife.paymentservice.business.payment.dto.request.invoices.InvoiceHeaderSearchModel
+import vn.vietlife.paymentservice.business.payment.dto.request.invoices.InvoiceRequest
 import vn.vietlife.paymentservice.business.payment.dto.request.invoices.InvoiceRequestModel
 import vn.vietlife.paymentservice.business.payment.dto.response.InvoiceHeaderSearchDataModel
 import vn.vietlife.paymentservice.business.payment.entity.InvoiceHeader
 import vn.vietlife.paymentservice.business.payment.repository.FeeRepository
 import vn.vietlife.paymentservice.business.payment.repository.InvoiceHeaderRepository
 import vn.vietlife.paymentservice.business.payment.repository.InvoiceOrgRepository
+import vn.vietlife.paymentservice.config.InvoiceClient
 import vn.vietlife.utils.feign.AdminClient
 import vn.vietlife.utils.number.NumberToVietnameseCurrency
 import java.math.BigDecimal
+import java.util.*
 
 @Service
 class InvoiceHeaderService(
@@ -26,6 +29,8 @@ class InvoiceHeaderService(
     private val feeRepository: FeeRepository,
     private val invoiceFeeService: InvoiceFeeService,
     private val invoiceOrgRepository: InvoiceOrgRepository,
+    private val invoiceDetailService: InvoiceDetailService,
+    private val invoiceClient: InvoiceClient,
 ) {
 
     fun createInvoiceHeaderWhenPayment(feeModel: FeeModel): InvoiceHeader {
@@ -88,7 +93,10 @@ class InvoiceHeaderService(
         val invoiceHeaderRequest = model.invoiceHeader
         val invoiceSeries =
             adminClient.getInvoiceSeriesByTypeAndIssueUnit(InvoiceType.ADDED_VALUE, categoryCode, groupCategoryCode)
-        val fee = model.invoiceHeader.feeId?.let { feeRepository.getById(it) }
+        val feeIds: MutableCollection<UUID> =
+            model.invoiceHeader.lstFeeIds.filterNotNull().toMutableList()
+
+        val lstFee = feeIds.let { feeRepository.findAllByIdIn(it) }
         val invoiceHeader = InvoiceHeader().apply {
             invoiceSerial = "${invoiceSeries.data?.invoiceType}${invoiceSeries.data?.symbol}"
             invoiceType = INVOICE_HEADER_INVOICE_TYPE
@@ -103,11 +111,11 @@ class InvoiceHeaderService(
             buyerBank = invoiceHeaderRequest.buyerBank
             buyerBankAccount = invoiceHeaderRequest.buyerBankAccount
             buyerCitizenIdNumber = invoiceHeaderRequest.buyerCitizenIdNumber
-            subTotalAmount = fee?.feePaymentTotal ?: BigDecimal.ZERO
+            subTotalAmount = lstFee.sumOf { it.feePaymentTotal ?: BigDecimal.ZERO }
             subTotalAmount = model.lstInvoiceDetailModel
                 .sumOf { it.intoMoney ?: BigDecimal.ZERO }
             totalVatAmount = BigDecimal(0)
-            discountAmount = fee?.feeDiscount ?: BigDecimal.ZERO
+            discountAmount = lstFee.sumOf { it.feeDiscount ?: BigDecimal.ZERO }
             grandTotal = (subTotalAmount ?: BigDecimal.ZERO)
                 .add(totalVatAmount ?: BigDecimal.ZERO)
                 .subtract(discountAmount ?: BigDecimal.ZERO)
@@ -115,17 +123,17 @@ class InvoiceHeaderService(
             status = InvoiceHeaderStatus.DRAFT
         }
         invoiceHeaderRepository.save(invoiceHeader)
-        val invoiceFee = invoiceFeeService.createInvoiceFeeWhenPayment(fee?.id, invoiceHeader.id)
-//        model.lstInvoiceDetailModel
-//            .takeIf { it.isNotEmpty() }
-//            ?.let { services ->
-//                val lstInvoiceDetail =
-//                    invoiceDetailService.createAll(services, invoiceHeader.id)
-//
-//                val invoiceRequest = InvoiceRequest(invoiceHeader, lstInvoiceDetail)
-//                println(invoiceRequest)
+        val invoiceFees = invoiceFeeService.createMultipleInvoiceFee(model.invoiceHeader.lstFeeIds, invoiceHeader.id)
+        model.lstInvoiceDetailModel
+            .takeIf { it.isNotEmpty() }
+            ?.let { services ->
+                val lstInvoiceDetail =
+                    invoiceDetailService.createAll(services, invoiceHeader.id)
+
+                val invoiceRequest = InvoiceRequest(invoiceHeader, invoiceFees, lstInvoiceDetail)
+                println(invoiceRequest)
 //                invoiceClient.createInvoice(invoiceRequest)
-//            }
+            }
         return invoiceHeader
     }
 }

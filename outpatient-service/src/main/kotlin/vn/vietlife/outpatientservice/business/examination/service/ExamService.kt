@@ -7,9 +7,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.constant.FixedCategoryCode
-import vn.vietlife.core.constant.outpatient.ExamIcdType
-import vn.vietlife.core.constant.outpatient.ExaminationDocType
-import vn.vietlife.core.constant.outpatient.ExaminationStatus
+import vn.vietlife.core.constant.outpatient.*
 import vn.vietlife.core.constant.payment.FeeStatus
 import vn.vietlife.outpatientservice.business.examination.dto.request.ExaminationSearch
 import vn.vietlife.outpatientservice.business.examination.dto.request.NursingCareSearch
@@ -27,6 +25,7 @@ import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEntity
 import vn.vietlife.outpatientservice.business.register.exception.RegisterNotFoundException
 import vn.vietlife.outpatientservice.business.register.repository.RegisterRepository
+import vn.vietlife.outpatientservice.business.register.repository.RegisterServiceRepository
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.jpa.JpaUtils
 import vn.vietlife.utils.jpa.dto.EmpJpaResponse
@@ -47,6 +46,7 @@ class ExamService(
     private val examOverviewReasonRepository: ExamOverviewReasonRepository,
     private var examProtocolDetailRepository: ExamProtocolDetailRepository,
     private val examProtocolGuidelineRepository: ExamProtocolGuidelineRepository,
+    private val registerServiceRepository: RegisterServiceRepository
 ) {
     val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
@@ -82,6 +82,8 @@ class ExamService(
             examinationSearch,
             FixedCategoryCode.EXAMINATION_CODE.code,
             FeeStatus.PAID,
+            requestUtils.getDepartmentId(),
+            requestUtils.getEmployeeId(),
             pageable
         )
     }
@@ -162,17 +164,40 @@ class ExamService(
 
     fun saveExam(exam: ExamEntity) = examRepository.save(exam)
 
+    @Transactional
     fun assignDoctor(examId: UUID): EmpJpaResponse? {
-
         //TODO: tạo exam, không tạo khi chỉ định
         val exam = findById(examId)
         val employee = jpaUtils.getEmployeeByUserId(requestUtils.getUserId()!!)
+        val departmentId = requestUtils.getDepartmentId()
 
         exam.doctorId = employee?.id
         if (exam.examStatus == ExaminationStatus.NEW) {
             exam.examStatus = ExaminationStatus.IN_PROGRESS
         }
         examRepository.save(exam)
+
+        val registerServices =
+            registerServiceRepository.findByExamIdAndServiceIdAndIsDeletedFalseAndIsActiveTrue(examId, exam.serviceId!!)
+        registerServices.forEach {
+            it.deptService = departmentId
+            it.userService = employee?.id
+
+            it.status = when (it.status) {
+                RegisterServiceStatus.CREATED,
+                RegisterServiceStatus.PENDING_EXECUTION -> RegisterServiceStatus.EXECUTING
+
+                else -> it.status
+            }
+        }
+        registerServiceRepository.saveAll(registerServices)
+
+        val register =
+            registerRepository.findById(exam.registerId!!)
+                .orElseThrow { RegisterNotFoundException("registerNotFound", "Register not found") }.apply {
+                    status = RegisterStatus.IN_EXAMINATION
+                }
+        registerRepository.save(register)
 
         return employee
     }
@@ -184,18 +209,27 @@ class ExamService(
         exam.examDate = LocalDate.now()
         exam.examTime = LocalDateTime.now()
 
-        val existExamProtocol = examProtocolRepository.findByRegisterIdAndExamIdAndIsActiveTrueAndIsDeletedFalse(exam.registerId!!, examId)
+        val existExamProtocol =
+            examProtocolRepository.findByRegisterIdAndExamIdAndIsActiveTrueAndIsDeletedFalse(exam.registerId!!, examId)
         existExamProtocol?.let { examProtocol ->
             examProtocol.isDeleted = true
             examProtocolRepository.save(examProtocol)
 
-            val existExamProtocolDetails = examProtocolDetailRepository.findByExamIdAndProtocolIdAndIsActiveTrueAndIsDeletedFalse(examId, examProtocol.protocolId!!)
+            val existExamProtocolDetails =
+                examProtocolDetailRepository.findByExamIdAndProtocolIdAndIsActiveTrueAndIsDeletedFalse(
+                    examId,
+                    examProtocol.protocolId!!
+                )
             existExamProtocolDetails.forEach {
                 it.isDeleted = true
             }
             examProtocolDetailRepository.saveAll(existExamProtocolDetails)
 
-            val existExamProtocolGuideline = examProtocolGuidelineRepository.findByExamIdAndProtocolIdAndIsActiveTrueAndIsDeletedFalse(examId, examProtocol.protocolId!!)
+            val existExamProtocolGuideline =
+                examProtocolGuidelineRepository.findByExamIdAndProtocolIdAndIsActiveTrueAndIsDeletedFalse(
+                    examId,
+                    examProtocol.protocolId!!
+                )
             existExamProtocolGuideline?.let {
                 it.isDeleted = true
                 examProtocolGuidelineRepository.save(it)
@@ -229,12 +263,30 @@ class ExamService(
         searchModel.pid = StringFormat.addWildcards(searchModel.pid)
         searchModel.registerCode = StringFormat.addWildcards(searchModel.registerCode)
         searchModel.fullName = StringFormat.addWildcards(searchModel.fullName)
-        searchModel.examDateFrom =
-            if (searchModel.examDateFrom == null) LocalDate.of(1, Month.JANUARY, 1) else searchModel.examDateFrom
-        searchModel.examDateTo =
-            if (searchModel.examDateTo == null) LocalDate.of(9999, Month.DECEMBER, 31) else searchModel.examDateTo
 
-        return examRepository.findNursingExams(searchModel, ExamIcdType.DEFINITIVE, pageable)
+        searchModel.examDateFrom = searchModel.examDateFrom ?: LocalDate.of(1, Month.JANUARY, 1)
+        searchModel.examDateTo = searchModel.examDateTo ?: LocalDate.of(9999, Month.DECEMBER, 31)
+
+        val filterNursingDate = searchModel.nursingDateFrom != null || searchModel.nursingDateTo != null
+
+        searchModel.nursingDateFrom = searchModel.nursingDateFrom ?: LocalDateTime.of(
+            1,
+            Month.JANUARY,
+            1,
+            0,
+            0,
+            0
+        )
+        searchModel.nursingDateTo = searchModel.nursingDateTo ?: LocalDateTime.of(
+            9999,
+            Month.DECEMBER,
+            31,
+            23,
+            59,
+            59
+        )
+
+        return examRepository.findNursingExams(filterNursingDate, searchModel, ExamIcdType.DEFINITIVE, pageable)
     }
 
     //dvu có type khám bệnh thì tạo phiếu khám

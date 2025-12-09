@@ -5,6 +5,7 @@ import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.constant.Scope
+import vn.vietlife.core.constant.CategoryGroupCode
 import vn.vietlife.core.constant.outpatient.RegisterOrderStatus
 import vn.vietlife.core.constant.user.UserStatus
 import vn.vietlife.outpatientservice.business.event.MoveRegisterOrderSendOutEvent
@@ -80,8 +81,11 @@ class RegisterOrderService(
     }
 
     fun getRegisterOrderHistories(registerId: UUID) =
-        registerOrderRepository.getRegisterOrderHistories(registerId, UserStatus.ACTIVE.name)
-
+        registerOrderRepository.getRegisterOrderHistories(
+            registerId,
+            UserStatus.ACTIVE.name,
+            CategoryGroupCode.SPECIALITY.code
+        )
 
     fun softDeleteAllByRegisterIdAndExamId(registerId: UUID, examId: UUID) {
         registerOrderRepository.softDeleteAllByRegisterIdAndExamId(registerId, examId)

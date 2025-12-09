@@ -15,7 +15,8 @@ interface CategoryRepository : JpaRepository<PrintReportEntity, UUID> {
                s.full_add     AS siteAddress,
                s.phone_number AS sitePhone,
                s.website      AS siteWebsite,
-               s.email        AS siteEmail
+               s.email        AS siteEmail,
+               s.code         AS siteCode
         FROM system.sys_site s
         WHERE s.id = :siteId
     """, nativeQuery = true

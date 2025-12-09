@@ -1,5 +1,6 @@
 package vn.vietlife.reportservice.form.payload.projection.examination
 
+import vn.vietlife.core.constant.outpatient.ExaminationDocType
 import java.math.BigDecimal
 import java.time.LocalDateTime
 
@@ -16,6 +17,8 @@ interface RegisterOrderProjection {
     val note: String
     val orderAt: LocalDateTime
     val orderDoctor: String
+    val examDocType: ExaminationDocType
+    val preliminaryDiagnosis: String
 }
 
 interface RegisterOrderServicesProjection {
