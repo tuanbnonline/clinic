@@ -457,7 +457,8 @@ class RegisterServiceService(
                     userOrder = firstService.userOrder ?: requestUtils.getEmployeeId(),
                     status = RegisterOrderStatus.CREATED,
                     paymentStatus = RegisterOrderPaymentStatus.UN_PAID,
-                    scope = Scope.OUTPATIENT.name
+                    scope = Scope.OUTPATIENT.name,
+                    serviceTypeId = mapServiceGroup[serviceGroupId]?.typeId
                 )
             }
 
