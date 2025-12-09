@@ -176,4 +176,5 @@ object CodeGenerator {
             logger.error("Failed to generate QR/Barcode for registerOrderParams=$registerOrderParams", ex)
         }
     }
+
 }
