@@ -27,7 +27,7 @@
     <parameter name="PATIENT_BIRTH_DATE" class="java.lang.String"/>
     <parameter name="PATIENT_ADDRESS" class="java.lang.String"/>
     <parameter name="PATIENT_WEIGHT" class="java.lang.String"/>
-    <parameter name="ICDS" class="java.lang.List"/>
+    <parameter name="ICDS" class="java.lang.String"/>
     <parameter name="DIAGNOSIS" class="java.lang.String"/>
     <parameter name="FROM_DATE" class="java.lang.String"/>
     <parameter name="TO_DATE" class="java.lang.String"/>
@@ -119,7 +119,7 @@
         <element kind="textField" uuid="5c60e7b1-501f-4777-a69d-e0865fa9d446" positionType="Float" x="150" y="170"
                  width="110" height="15" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle"
                  style="base">
-            <expression><![CDATA["Cân nặng: " + ($P{PATIENT_WEIGHT} == null ? "" : $P{PATIENT_WEIGHT})]]></expression>
+            <expression><![CDATA["Cân nặng: " + ($P{PATIENT_WEIGHT} == null ? "" : ($P{PATIENT_WEIGHT} + " kg"))]]></expression>
         </element>
         <element kind="textField" uuid="d49badb7-2491-4ff5-a749-2efb6bee186b" positionType="Float" x="0" y="200"
                  width="380" height="15" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle"
@@ -146,7 +146,7 @@
         <element kind="textField" uuid="2dad93b3-f7db-4ddd-9843-1f44726092a2" positionType="Float" x="0" y="230"
                  width="380" height="15" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle"
                  style="base">
-            <expression><![CDATA[$P{ICDS})]]></expression>
+            <expression><![CDATA[$P{ICDS}]]></expression>
         </element>
         <element kind="textField" uuid="48cf3934-6af1-4281-ad13-90775eef3132" positionType="Float" x="0" y="245"
                  width="380" height="15" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle"
@@ -196,35 +196,35 @@
     <detail>
         <band height="15">
             <element kind="textField" uuid="fe3b18bf-7335-43d6-ae9b-9dbd5712e361" stretchType="ElementGroupHeight" x="0"
-                     y="0" width="30" height="15" hTextAlign="Center" vTextAlign="Middle" style="cell">
+                     y="0" width="30" height="15" hTextAlign="Center" vTextAlign="Middle" style="cell" textAdjust="StretchHeight">
                 <expression><![CDATA[$V{REPORT_COUNT}]]></expression>
                 <box style="cell">
                     <pen lineWidth="0.5" lineColor="#000000"/>
                 </box>
             </element>
             <element kind="textField" uuid="afd324b3-7739-4bd4-a9cc-948a99154f66" stretchType="ElementGroupHeight"
-                     x="30" y="0" width="110" height="15" vTextAlign="Middle" style="cell">
+                     x="30" y="0" width="110" height="15" vTextAlign="Middle" style="cell" textAdjust="StretchHeight">
                 <expression><![CDATA[($F{pharmaName} == null ? "" : $F{pharmaName})]]></expression>
                 <box style="cell">
                     <pen lineWidth="0.5" lineColor="#000000"/>
                 </box>
             </element>
             <element kind="textField" uuid="36188387-ed2b-49d4-b68f-336ddb87bb1c" stretchType="ElementGroupHeight"
-                     x="140" y="0" width="80" height="15" hTextAlign="Center" vTextAlign="Middle" style="cell">
+                     x="140" y="0" width="80" height="15" hTextAlign="Center" vTextAlign="Middle" style="cell" textAdjust="StretchHeight">
                 <expression><![CDATA[($F{unitName} == null ? "" : $F{unitName})]]></expression>
                 <box style="cell">
                     <pen lineWidth="0.5" lineColor="#000000"/>
                 </box>
             </element>
             <element kind="textField" uuid="bcde49da-2f8f-4bdb-ae41-9550abfbbaa3" stretchType="ElementGroupHeight"
-                     x="220" y="0" width="60" height="15" vTextAlign="Middle" style="cell">
+                     x="220" y="0" width="60" height="15" vTextAlign="Middle" style="cell" textAdjust="StretchHeight">
                 <expression><![CDATA[($F{quantity} == null ? "" : $F{quantity})]]></expression>
                 <box style="cell">
                     <pen lineWidth="0.5" lineColor="#000000"/>
                 </box>
             </element>
             <element kind="textField" uuid="e2cc21f2-0e0e-40d8-b448-279c423a9df0" stretchType="ElementGroupHeight"
-                     x="280" y="0" width="100" height="15" vTextAlign="Middle" style="cell">
+                     x="280" y="0" width="100" height="15" vTextAlign="Middle" style="cell" textAdjust="StretchHeight">
                 <expression><![CDATA[($F{guide} == null ? "" : $F{guide})]]></expression>
                 <box style="cell">
                     <pen lineWidth="0.5" lineColor="#000000"/>

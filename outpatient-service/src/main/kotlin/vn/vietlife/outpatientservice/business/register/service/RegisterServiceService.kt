@@ -1164,12 +1164,12 @@ class RegisterServiceService(
         if (updateRegisterOrderRequest.userAdditional == null) {
             throw NotFoundException("updateRegisterOrderRequest.userAdditional", "userAdditional cannot be null")
         }
-        if (updateRegisterOrderRequest.specialityAdditional == null) {
-            throw NotFoundException(
-                "updateRegisterOrderRequest.specialityAdditional",
-                "specialityAdditional cannot be null"
-            )
-        }
+//        if (updateRegisterOrderRequest.specialityAdditional == null) {
+//            throw NotFoundException(
+//                "updateRegisterOrderRequest.specialityAdditional",
+//                "specialityAdditional cannot be null"
+//            )
+//        }
 
         registerOrder.userAdditional = updateRegisterOrderRequest.userAdditional
         registerOrder.specialityAdditional = updateRegisterOrderRequest.specialityAdditional

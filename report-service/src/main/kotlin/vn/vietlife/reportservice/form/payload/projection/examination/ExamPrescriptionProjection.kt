@@ -14,7 +14,7 @@ interface ExamPrescriptionProjection {
     val patientWeight: String
     val patientAddress: String
     val diagnosis: String
-    val icds: List<String>
+    val icds: String
     val note: String
     val fromDate: LocalDate
     val toDate: LocalDate

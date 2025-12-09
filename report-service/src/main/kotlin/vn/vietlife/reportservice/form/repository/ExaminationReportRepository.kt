@@ -28,11 +28,9 @@ interface ExaminationReportRepository : JpaRepository<PrintReportEntity, UUID> {
                       AND vg.is_active = TRUE
                       AND vg.is_deleted = FALSE
                     ORDER BY vg.register_id, vg.version DESC) AS patientWeight,
-                        COALESCE(
-                    (SELECT array_remove(array_agg(ei.icd_code || ' - ' || ei.icd_content), NULL)
+                    (SELECT string_agg(ei.icd_code || ' - ' || ei.icd_content, '; ')
                         FROM hms.exam_icd ei
-                        WHERE ei.exam_id = e.id),
-                        ARRAY[]::text[]
+                        WHERE ei.exam_id = e.id
                     ) AS icds,
                    r.full_address          AS patientAddress,
                    ec.definitive_diagnosis AS diagnosis,
@@ -368,12 +366,13 @@ WHERE e.exam_number = :examNumber
                    c.name             AS unitName,
                    epd.total_qty      AS quantity,
                    epd.guide_use_text AS guide,
-                   p.pharma_class     AS pharmaClassCode
+                   pc.code            AS pharmaClassCode
             FROM hms.exam_prescription_detail epd
                      JOIN hms.exam_prescription ep ON epd.prescription_id = ep.id
                      LEFT JOIN hms.exam e ON ep.exam_id = e.id
                      LEFT JOIN system.sys_pharma p ON epd.item_id = p.id
                      LEFT JOIN system.sys_category c ON epd.unit_use = c.id
+                     LEFT JOIN system.sys_pharma_class pc ON p.pharma_class = pc.id
             WHERE e.exam_number = :examCode
     """, nativeQuery = true
     )
