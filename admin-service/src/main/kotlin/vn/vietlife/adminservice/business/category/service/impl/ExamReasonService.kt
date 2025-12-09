@@ -39,9 +39,9 @@ class ExamReasonService(
     }
 
     override fun create(entity: ExamReason): ExamReason {
-        if (repository.existsByNameAndIsDeletedFalseAndIsActiveTrue(entity.name!!)) {
-            throw CategoryDuplicateCodeException("duplicateName", "Duplicate category name")
-        }
+//        if (repository.existsByNameAndIsDeletedFalseAndIsActiveTrue(entity.name!!)) {
+//            throw CategoryDuplicateCodeException("duplicateName", "Duplicate category name")
+//        }
         if (entity.code.isNullOrEmpty()) {
             entity.code = generateCode()
         }

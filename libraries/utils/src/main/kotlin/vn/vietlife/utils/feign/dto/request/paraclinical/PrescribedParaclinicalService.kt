@@ -2,7 +2,7 @@ package vn.vietlife.utils.feign.dto.request.paraclinical
 
 import java.util.UUID
 
-class ParaclinicalPrescribedService(
+class PrescribedParaclinicalService(
     var patientId: UUID? = null,
     var registerId: UUID? = null,
     var serviceTypeCode: String? = null,
@@ -20,3 +20,11 @@ class ParaclinicalPrescribedService(
     var deptService: UUID? = null,
     var isSentOut: Boolean? = false,
 )
+
+class DeletedParaclinicalService {
+    var registerServiceId: UUID? = null
+    var registerOrderId: UUID? = null
+    var serviceTypeCode: String? = null
+    var serviceGroupId: UUID? = null
+    var serviceGroupCode: String? = null
+}

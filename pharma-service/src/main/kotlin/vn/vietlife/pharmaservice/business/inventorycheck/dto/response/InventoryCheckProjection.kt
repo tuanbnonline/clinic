@@ -16,4 +16,5 @@ interface InventoryCheckProjection {
     fun getIsProcessed(): Boolean?
     fun getStatus(): InventoryCheckStatus?
     fun getIsDeleted(): Boolean?
+    fun getAdjustType(): String?
 }

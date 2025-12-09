@@ -6,4 +6,5 @@ interface SiteProjection {
     val sitePhone: String
     val siteWebsite: String
     val siteEmail: String
+    val siteCode: String
 }

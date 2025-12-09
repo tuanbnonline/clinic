@@ -13,6 +13,7 @@ interface EmployeeProjection {
     fun getSiteId(): UUID?
     fun getDepartmentId(): UUID?
     fun getPositionId(): UUID?
+    fun getPositionName(): String?
     fun getEducationLevelId(): UUID?
     fun getPhone(): String?
     fun getEmailPersonal(): String?

@@ -1,11 +1,6 @@
 package vn.vietlife.outpatientservice.business.examination.entity
 
-import jakarta.persistence.Column
-import jakarta.persistence.Entity
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
+import jakarta.persistence.*
 import org.hibernate.annotations.Type
 import vn.vietlife.core.config.enum.ExamNursingStatusEnumType
 import vn.vietlife.core.constant.ExamNursingStatus
@@ -35,6 +30,5 @@ data class ExamNursingEntity(
         doctorId = examNursing.doctorId,
         level = examNursing.level,
         note = examNursing.note,
-        status = examNursing.status
     )
 }

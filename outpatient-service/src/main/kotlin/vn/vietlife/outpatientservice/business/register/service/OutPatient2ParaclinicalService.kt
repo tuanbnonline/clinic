@@ -5,9 +5,10 @@ import org.springframework.scheduling.annotation.Async
 import org.springframework.stereotype.Service
 import org.springframework.transaction.event.TransactionPhase
 import org.springframework.transaction.event.TransactionalEventListener
-import vn.vietlife.outpatientservice.business.event.RegisterServicePaymentCompletedEvent
+import vn.vietlife.outpatientservice.business.event.RegistrationServiceDeletedEvent
+import vn.vietlife.outpatientservice.business.event.RegistrationServicePendingEvent
 import vn.vietlife.utils.feign.ParaclinicalClient
-import vn.vietlife.utils.feign.dto.request.paraclinical.ParaclinicalPrescribedService
+import vn.vietlife.utils.feign.dto.request.paraclinical.PrescribedParaclinicalService
 import vn.vietlife.utils.feign.dto.response.ServiceFeignResponse
 
 @Service
@@ -18,7 +19,7 @@ class OutPatient2ParaclinicalService(
 ) {
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     @Async
-    fun onRegisterServicePaymentCompletedEvent(event: RegisterServicePaymentCompletedEvent) {
+    fun onRegistrationServicePendingEvent(event: RegistrationServicePendingEvent) {
         val registerServices = registerServiceService.findAllById(event.registerServiceIds)
         val serviceIds = registerServices.mapNotNull { it.serviceId }.toSet()
         val services = registerServiceService.validateByServiceIdIn(serviceIds)
@@ -30,7 +31,7 @@ class OutPatient2ParaclinicalService(
         val serviceGroupCodeMap = serviceGroups.associate { it.id to it.code }
         val serviceGroupTypeMap = serviceGroups.associate { it.id to it.typeCode }
         val prescribedServices = registerServices.map {
-            modelMapper.map(it, ParaclinicalPrescribedService::class.java).apply {
+            modelMapper.map(it, PrescribedParaclinicalService::class.java).apply {
                 registerServiceId = it.id
                 serviceTypeCode = serviceGroupTypeMap[it.serviceGroupId]
                 serviceGroupCode = serviceGroupCodeMap[it.serviceGroupId]
@@ -38,11 +39,17 @@ class OutPatient2ParaclinicalService(
                 testParameter = service.testParameter!!
                 separatePrint = service.separatePrint!!
                 serviceCode = serviceMap[it.serviceId]?.code
-                isSentOut=serviceMap[it.serviceId]?.isOutService
+                isSentOut = serviceMap[it.serviceId]?.isOutService
             }
         }
 
-        paraclinicalClient.sendPrescribedServicePaymentCompleted(prescribedServices)
+        paraclinicalClient.pushPrescribedService(prescribedServices)
+    }
+
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    @Async
+    fun onRegistrationServiceDeletedEvent(event: RegistrationServiceDeletedEvent) {
+        paraclinicalClient.deletePrescribedService(event.deletedParaclinicalService)
     }
 
 }

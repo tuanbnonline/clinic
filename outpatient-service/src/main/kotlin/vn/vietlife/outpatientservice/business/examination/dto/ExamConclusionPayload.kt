@@ -61,6 +61,7 @@ fun ExamConclusionPayload.toResponse(
     response.facilityId = this.facilityId
     response.collaboratingDoctorId = this.collaboratingDoctorId
     response.icds = this.icds
+    response.note = this.note
     return response
 }
 
@@ -81,5 +82,6 @@ fun ExamConclusionPayload.toRequest(
     request.facilityId = this.facilityId
     request.collaboratingDoctorId = this.collaboratingDoctorId
     request.icds = this.icds
+    request.note = this.note
     return request
 }

@@ -16,7 +16,7 @@ interface PrescriptionHistoryProjection {
     fun getPrescriptionCode(): String?
     fun getPrescriptionDate(): LocalDateTime?
     fun getPrescriptionStatus(): String?
-    fun getExamStatus(): Int?
+    fun getExamStatus(): String?
     fun getDoctorId(): UUID?
     fun getDoctorName(): String?
     fun getDispensingDate(): LocalDateTime?

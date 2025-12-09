@@ -15,6 +15,7 @@ import vn.vietlife.core.constant.outpatient.SpecimenTestStatus
 import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 import vn.vietlife.paraclinicalservice.business.service.LabServiceResultHeaderService
 import vn.vietlife.paraclinicalservice.lab.entity.RoutineServiceTestResult
+import vn.vietlife.paraclinicalservice.lab.event.CytologyPrescribedServiceDeletedEvent
 import vn.vietlife.paraclinicalservice.lab.event.Lis2LabTestResultEvent
 import vn.vietlife.paraclinicalservice.lab.event.RoutinePrescribedServiceEvent
 import vn.vietlife.paraclinicalservice.lab.shared.AbstractServiceTestResultService
@@ -94,6 +95,13 @@ class RoutineServiceTestResultService(
             .let {
                 routineServiceTestResultRepository.saveAll(it)
             }
+    }
+
+    @EventListener
+    fun onCytologyPrescribedServiceDeletedEvent(event: CytologyPrescribedServiceDeletedEvent) {
+        val resultHeaderIds = event.prescribedServices.map { it.resultHeaderId!! }
+        routineServiceTestResultRepository.softDeleteByResultHeaderIdIn(resultHeaderIds)
+        labServiceResultHeaderService.softDeleteAllByResultHeaderIdIn(resultHeaderIds)
     }
 
     @Transactional

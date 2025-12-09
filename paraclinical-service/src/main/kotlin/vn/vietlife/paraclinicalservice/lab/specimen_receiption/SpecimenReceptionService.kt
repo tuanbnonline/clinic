@@ -14,11 +14,15 @@ import vn.vietlife.core.constant.outpatient.SpecimenStatus
 import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 import vn.vietlife.paraclinicalservice.business.service.LabServiceResultHeaderService
 import vn.vietlife.paraclinicalservice.lab.event.Lab2LisEvent
+import vn.vietlife.paraclinicalservice.lab.event.RegisterOrderExecutingEvent
+import vn.vietlife.paraclinicalservice.lab.event.RegisterServiceExecutedEvent
+import vn.vietlife.paraclinicalservice.lab.event.RegisterServiceExecutingEvent
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenService
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenTestService
 import vn.vietlife.utils.exception.NotFoundException
 import vn.vietlife.utils.exception.ValidationException
 import vn.vietlife.utils.feign.AdminClient
+import vn.vietlife.utils.feign.OutpatientClient
 import java.time.LocalDateTime
 import java.util.*
 
@@ -32,7 +36,8 @@ class SpecimenReceptionService(
     val specimenTestService: SpecimenTestService,
     val eventPublisher: ApplicationEventPublisher,
     val modelMapper: ModelMapper,
-    val adminClient: AdminClient
+    val adminClient: AdminClient,
+    val outpatientClient: OutpatientClient
 ) {
     fun findBySid(sid: String): SpecimenReceptionResponse {
         return specimenReceptionJDBCClient.findBySid(sid)
@@ -62,9 +67,22 @@ class SpecimenReceptionService(
 
         val serviceResultHeaders = labServiceResultHeaderService.findAllByRegisterOrderId(specimen.registerOrderId!!)
         serviceResultHeaders.forEach {
-            it.status = ClsServiceResultHeaderStatus.RECEIVED
+            it.status = ClsServiceResultHeaderStatus.PROCESSING
         }
         eventPublisher.publishEvent(Lab2LisEvent(sid))
+
+        serviceResultHeaders.map { it.registerOrderId!! }.takeIf {
+            it.isNotEmpty()
+        }?.let {
+            outpatientClient.updateRegisterOrderExecuting(it)
+        }
+
+        serviceResultHeaders.mapNotNull { it.registerServiceId }
+            .takeIf {
+                it.isNotEmpty()
+            }?.let {
+                outpatientClient.updateRegisterServiceExecuting(it)
+            }
     }
 
     fun findAllBarcodeBySid(sid: String, pageable: Pageable): Page<String> {

@@ -22,10 +22,25 @@ class LabPrescribedService(
     var resultHeaderId: UUID? = null,
 )
 
+class LabDeletedPrescribedService(
+    var resultHeaderId: UUID? = null,
+    var registerServiceId: UUID? = null,
+    var registerOrderId: UUID? = null,
+    var serviceTypeCode: String? = null,
+    var serviceGroupId: UUID? = null,
+    var serviceGroupCode: String? = null,
+)
+
+
 //EVENT XN
 class LabPrescribedServiceEvent(
     val prescribedServices: List<LabPrescribedService>
 )
+
+class LabPrescribedServiceDeletedEvent(
+    val deletedPrescribedServices: List<LabDeletedPrescribedService>
+)
+
 
 class RoutinePrescribedService(
     val resultHeaderId: UUID,
@@ -36,8 +51,6 @@ class RoutinePrescribedService(
 
 class RoutinePrescribedServiceEvent(
     val prescribedServices: List<RoutinePrescribedService>
-
-
 )
 
 class CytologyPrescribedService(val resultHeaderId: UUID, val serviceId: UUID)
@@ -61,7 +74,33 @@ class TriplePrescribedServiceEvent(
 )
 
 
+
 class DoublePrescribedService(val resultHeaderId: UUID, val serviceId: UUID)
 class DoublePrescribedServiceEvent(
     val prescribedServices: List<DoublePrescribedService>
+)
+
+//Deleted
+class RoutinePrescribedServiceDeletedEvent(
+    val prescribedServices: List<LabDeletedPrescribedService>
+)
+
+class CytologyPrescribedServiceDeletedEvent(
+    val prescribedServices: List<LabDeletedPrescribedService>
+)
+
+class PathologyPrescribedServiceDeletedEvent(
+    val prescribedServices: List<LabDeletedPrescribedService>
+)
+
+class MicrobiologyPrescribedServiceDeletedEvent(
+    val prescribedServices: List<LabDeletedPrescribedService>
+)
+
+class TriplePrescribedServiceDeletedEvent(
+    val prescribedServices: List<LabDeletedPrescribedService>
+)
+
+class DoublePrescribedServiceDeletedEvent(
+    val prescribedServices: List<LabDeletedPrescribedService>
 )

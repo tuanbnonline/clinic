@@ -1,23 +1,34 @@
 package vn.vietlife.paraclinicalservice.lab.pending_specimen_collection
 
+import vn.vietlife.core.constant.Scope
+import vn.vietlife.core.constant.outpatient.RegisterOrderPaymentStatus
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.*
 
-data class PendingSpecimenCollectionSearch(
+class PendingSpecimenCollectionSearch(
     var sid: String? = null,
     var registerCode: String? = null,
     var pid: String? = null,
     var patientName: String? = null,
     var fromDateOrder: LocalDate? = null,
     var toDateOrder: LocalDate? = null,
-    var serviceGroupId: UUID? = null,
-    var scope: String? = null,
+    var serviceGroupIds: List<UUID>? = listOf(),
+    var scope: Scope? = null,
     var deptOrders: List<UUID>? = listOf(),
     var deptServices: List<UUID>? = listOf(),
-    var requestType: UUID? = null,
+    var requestTypes: List<UUID>? = listOf(),//Loai Tham Kham
     var siteId: UUID? = null,// default current site
-)
+) {
+    val scopes: List<String>
+        get() {
+            return when (scope) {
+                Scope.BOTH_IN_AND_OUT -> listOf(Scope.BOTH_IN_AND_OUT.name, Scope.INPATIENT.name, Scope.OUTPATIENT.name)
+                null -> emptyList()
+                else -> listOf(scope!!.name)
+            }
+        }
+}
 
 interface PendingSpecimenCollectionSearchResponse {
     val sid: String?
@@ -39,4 +50,5 @@ interface PendingSpecimenCollectionSearchResponse {
     val serviceGroupName: String?
     val sampleType: UUID?
     val collectedAt: LocalDateTime?
+    val paymentStatus: RegisterOrderPaymentStatus?
 }

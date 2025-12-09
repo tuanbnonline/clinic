@@ -25,6 +25,6 @@ class InventoryCheck(
     @Type(InventoryCheckStatusEnumType::class)
     @Column(columnDefinition = "hms.inventory_check_status")
     var status: InventoryCheckStatus? = null,
-    var isDeleted: Boolean? = null,
+    var isDeleted: Boolean? = false,
 ) : BaseEntity() {
 }

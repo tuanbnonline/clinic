@@ -1,6 +1,7 @@
 package vn.vietlife.outpatientservice.business.register.service
 
 import org.modelmapper.ModelMapper
+import org.springframework.context.ApplicationEventPublisher
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.http.HttpStatus
@@ -11,6 +12,8 @@ import vn.vietlife.core.constant.outpatient.PatientResource
 import vn.vietlife.core.constant.outpatient.RegisterIdDocTypeCode
 import vn.vietlife.core.constant.outpatient.RegisterStatus
 import vn.vietlife.core.constant.outpatient.RegisterTypePolicy
+import vn.vietlife.outpatientservice.business.event.RegistrationServiceDeletedEvent
+import vn.vietlife.outpatientservice.business.event.RegistrationServicePendingEvent
 import vn.vietlife.outpatientservice.business.examination.service.ExamService
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterSearchModel
@@ -26,10 +29,12 @@ import vn.vietlife.outpatientservice.business.register.entity.*
 import vn.vietlife.outpatientservice.business.register.exception.RegisterNotFoundException
 import vn.vietlife.outpatientservice.business.register.repository.RegisterRepository
 import vn.vietlife.utils.RequestUtils
+import vn.vietlife.utils.exception.OperationException
 import vn.vietlife.utils.feign.AdminClient
 import vn.vietlife.utils.feign.CustomerClient
 import vn.vietlife.utils.feign.FileClient
 import vn.vietlife.utils.feign.dto.request.CommonSearchModel
+import vn.vietlife.utils.feign.dto.request.paraclinical.DeletedParaclinicalService
 import vn.vietlife.utils.jpa.JpaUtils
 import vn.vietlife.utils.string.StringFormat
 import java.time.LocalDate
@@ -42,6 +47,7 @@ import java.util.*
 @Service
 @Transactional
 class RegisterService(
+    val eventPublisher: ApplicationEventPublisher,
     private val registerRepository: RegisterRepository,
     private val patientService: PatientService,
     private val patientRelativesService: PatientRelativesService,
@@ -90,6 +96,8 @@ class RegisterService(
                 if (dto.registerInfo?.isInsurance == true) true else (dto.registerInfo?.noFees ?: false)
             )
         }
+        onRegisterServiceByRegisterIdChanged(registerEntity.id!!)
+
         //Save register
         saveRegisterPolicy(
             dto = dto,
@@ -166,6 +174,34 @@ class RegisterService(
 
         //Sửa exam thì mới được sửa
         if (checkCanUpdateRegisterService(registerEntity)) {
+            //tvcu Xoa CLS đối với Thanh toán sau
+            registerServiceService.getAllByRegisterId(id)
+                .filter { !(it.isPayBefore!!) }
+                .takeIf {
+                    it.isNotEmpty()
+                }
+                ?.let { registerServices ->
+                    val serviceGroupIds = registerServices.map { it.serviceGroupId!! }.toSet()
+                    val serviceGroupMap = adminClient.findAllServiceGroupByIdIn(serviceGroupIds).run {
+                        if (status == HttpStatus.OK.value()) data.content else throw OperationException(
+                            "findAllServiceGroupByIdIn.Failed",
+                            message!!
+                        )
+                    }.associateBy { it.id }
+
+                    registerServices.map {
+                        DeletedParaclinicalService().apply {
+                            registerOrderId = it.registerOrderId
+                            registerServiceId = it.id
+                            serviceTypeCode = serviceGroupMap[it.serviceGroupId]!!.typeCode
+                            serviceGroupId = it.serviceGroupId
+                            serviceGroupCode = serviceGroupMap[it.serviceGroupId]!!.code
+                        }
+                    }.let {
+                        eventPublisher.publishEvent(RegistrationServiceDeletedEvent(it))
+                    }
+                }
+
             registerServiceService.deleteAllRegisterServiceByRegisterId(id)
             registerServiceService.deleteAllRegisterOrderByRegisterId(id)
             examService.deleteAllByRegisterId(id)
@@ -180,6 +216,9 @@ class RegisterService(
                     if (dto.registerInfo?.isInsurance == true) true else (dto.registerInfo?.noFees ?: false)
                 )
             }
+
+            //tvcu Thanh toán sau sẽ qua CLS
+            onRegisterServiceByRegisterIdChanged(id)
         }
 
         //Luu chuong trinh khuyen mai, voucher,the,...
@@ -194,6 +233,16 @@ class RegisterService(
             )
         }
         return registerEntity
+    }
+
+    fun onRegisterServiceByRegisterIdChanged(registerId: UUID) {
+        // Thanh toán sau sẽ qua CLS
+        registerServiceService.getAllByRegisterId(registerId).filter { !(it.isPayBefore!!) }
+            .map { it.id!! }
+            .takeIf { it.isNotEmpty() }
+            ?.let {
+                eventPublisher.publishEvent(RegistrationServicePendingEvent(it))
+            }
     }
 
     private fun updateRegisterInfo(
@@ -550,7 +599,10 @@ class RegisterService(
 
         return if (response.status == HttpStatus.OK.value()) {
             response.data?.let {
-                UUID.fromString(it["id"] as String)
+                val id = UUID.fromString(it["id"] as String)
+                //Gán lại để lúc lưu exam overview sử dụng
+                request.registerInfo?.reason = id
+                id
             }
         } else {
             null

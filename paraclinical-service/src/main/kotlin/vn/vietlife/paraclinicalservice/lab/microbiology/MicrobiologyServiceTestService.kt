@@ -11,6 +11,8 @@ import vn.vietlife.core.constant.outpatient.CultivationStatus
 import vn.vietlife.core.constant.outpatient.ServiceResultTestStatus
 import vn.vietlife.paraclinicalservice.business.service.LabServiceResultHeaderService
 import vn.vietlife.paraclinicalservice.lab.entity.microbiology.*
+import vn.vietlife.paraclinicalservice.lab.event.CytologyPrescribedServiceDeletedEvent
+import vn.vietlife.paraclinicalservice.lab.event.MicrobiologyPrescribedServiceDeletedEvent
 import vn.vietlife.paraclinicalservice.lab.event.MicrobiologyPrescribedServiceEvent
 import vn.vietlife.paraclinicalservice.lab.shared.AbstractServiceTestResultService
 import vn.vietlife.paraclinicalservice.lab.shared.AttachmentService
@@ -66,6 +68,25 @@ class MicrobiologyServiceTestService(
         }
     }
 
+    @EventListener
+    fun onMicrobiologyPrescribedServiceDeletedEvent(event: MicrobiologyPrescribedServiceDeletedEvent) {
+        val resultHeaderIds = event.prescribedServices.map { it.resultHeaderId!! }
+        microObservationServiceTestResultRepository.softDeleteAllByResultHeaderIdIn(resultHeaderIds)
+
+        val cultivationIds =
+            cultivationServiceTestResultRepository.findAllByResultHeaderIdIn(resultHeaderIds).map { it.id!! }
+        cultivationServiceTestResultDetailRepository.softDeleteAllByCultivationIdIn(cultivationIds)
+        cultivationServiceTestResultRepository.softDeleteAllByResultHeaderIdIn(resultHeaderIds)
+
+        val antibiogramIds =
+            antibiogramServiceTestResultRepository.findAllByResultHeaderIdIn(resultHeaderIds).map { it.id!! }
+        antibiogramServiceTestResultDetailRepository.softDeleteAllByAntibiogramIdIn(antibiogramIds)
+        antibiogramServiceTestResultRepository.softDeleteAllByResultHeaderIdIn(resultHeaderIds)
+
+        labServiceResultHeaderService.softDeleteAllByResultHeaderIdIn(resultHeaderIds)
+    }
+
+
     fun findDetailByResultHeaderIdAndServiceId(
         resultHeaderId: UUID, serviceId: UUID
     ): MicrobiologyServiceTestResultResponse {
@@ -77,7 +98,8 @@ class MicrobiologyServiceTestService(
             resultHeaderId, serviceId
         ).ifPresent {
             dto.microObservation = modelMapper.map(it, MicroObservation::class.java)
-            dto.imageAttachments = attachmentService.getAllAttachmentByObjectIdAndObjectType(it.id!!, ObjectType.MICRO_OBSERVATION)
+            dto.imageAttachments =
+                attachmentService.getAllAttachmentByObjectIdAndObjectType(it.id!!, ObjectType.MICRO_OBSERVATION)
         }
 
         //ANTIBIOGRAM,CULTIVATION,MICRO_OBSERVATION

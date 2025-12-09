@@ -4,6 +4,7 @@ import org.modelmapper.ModelMapper
 import org.springframework.stereotype.Service
 import vn.vietlife.pharmaservice.business.inventorycheck.dto.request.InventoryCheckDetailRequest
 import vn.vietlife.pharmaservice.business.inventorycheck.dto.request.InventoryCheckMemberRequest
+import vn.vietlife.pharmaservice.business.inventorycheck.dto.response.InventoryCheckDetailProjection
 import vn.vietlife.pharmaservice.business.inventorycheck.entity.InventoryCheckDetail
 import vn.vietlife.pharmaservice.business.inventorycheck.repository.InventoryCheckDetailRepository
 import vn.vietlife.pharmaservice.business.inventorycheck.service.InventoryCheckDetailService
@@ -16,16 +17,30 @@ class InventoryCheckDetailServiceImpl(
 ) : InventoryCheckDetailService {
     override fun createDetail(
         inventoryCheckId: UUID,
+        storageId: UUID,
         request: InventoryCheckDetailRequest,
     ): Any? {
         val entity = modelMapper.map(request, InventoryCheckDetail::class.java)
         entity.inventoryCheckId = inventoryCheckId
-
+        entity.storageId = storageId
         return inventoryCheckDetailRepository.save(entity)
+    }
+
+    override fun getNegativeDetailByInventoryCheckId(inventoryCheckId: UUID): MutableList<InventoryCheckDetail> {
+        TODO("Not yet implemented")
+    }
+
+    override fun getPositiveDetailByInventoryCheckId(inventoryCheckId: UUID): MutableList<InventoryCheckDetail> {
+        TODO("Not yet implemented")
+    }
+
+    override fun getDetailByInventoryCheckId(inventoryCheckId: UUID): MutableList<InventoryCheckDetailProjection> {
+        return inventoryCheckDetailRepository.findDetailByInventoryCheckId(inventoryCheckId)
     }
 
     override fun updateDetail(
         inventoryCheckId: UUID,
+        storageId: UUID,
         id: UUID,
         request: InventoryCheckDetailRequest,
     ): Any? {
@@ -42,6 +57,7 @@ class InventoryCheckDetailServiceImpl(
             bookQuantity = request.bookQuantity
             actualQuantity = request.actualQuantity
             differenceQuantity = request.differenceQuantity
+            this.storageId = request.storageId
         }
 
         return inventoryCheckDetailRepository.save(existing)
@@ -49,12 +65,16 @@ class InventoryCheckDetailServiceImpl(
 
     override fun createDetails(
         inventoryCheckId: UUID,
+        storageId: UUID,
         requests: MutableList<InventoryCheckDetailRequest>,
     ): Any? {
         if (requests.isEmpty()) return mutableListOf<InventoryCheckMemberRequest>()
 
         val newEntities = requests.map { req ->
-            modelMapper.map(req, InventoryCheckDetail::class.java)
+            modelMapper.map(req, InventoryCheckDetail::class.java).apply {
+                this.storageId = storageId
+                this.inventoryCheckId = inventoryCheckId
+            }
         }
 
         return inventoryCheckDetailRepository.saveAll(newEntities)
@@ -62,14 +82,16 @@ class InventoryCheckDetailServiceImpl(
 
     override fun updateDetails(
         inventoryCheckId: UUID,
+        storageId: UUID,
         requests: MutableList<InventoryCheckDetailRequest>,
     ): Any? {
         deleteByInventoryCheckId(inventoryCheckId)
-        return createDetails(inventoryCheckId, requests)
+        return createDetails(inventoryCheckId, storageId, requests)
     }
 
     override fun deleteMissingMembers(
         inventoryCheckId: UUID,
+        storageId: UUID,
         sentIds: MutableList<UUID>,
     ): Any? {
         TODO("Not yet implemented")
