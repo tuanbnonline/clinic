@@ -77,13 +77,13 @@
 		<element kind="textField" uuid="7024e5d7-eba0-46a8-b286-7dd5c6c8ce1e" x="100" y="0" width="280" height="15" fontSize="10.0" textAdjust="StretchHeight" blankWhenNull="true" bold="true" hTextAlign="Right" vTextAlign="Middle">
 			<expression><![CDATA[$P{siteName}]]></expression>
 		</element>
-		<element kind="textField" uuid="c1845f08-0a56-4aca-b491-03cb8612f824" x="100" y="15" width="280" height="15" fontSize="10.0" hTextAlign="Right" vTextAlign="Middle">
+		<element kind="textField" uuid="c1845f08-0a56-4aca-b491-03cb8612f824" x="100" y="15" width="280" height="15" fontSize="10.0" textAdjust="StretchHeight" hTextAlign="Right" vTextAlign="Middle">
 			<expression><![CDATA["Địa chỉ: " + ($P{siteAddress} != null ? $P{siteAddress} : "")]]></expression>
 		</element>
-		<element kind="textField" uuid="9e89cd51-d063-431d-aa19-1fe50dd5f407" x="100" y="30" width="280" height="15" fontSize="10.0" hTextAlign="Right" vTextAlign="Middle">
+		<element kind="textField" uuid="9e89cd51-d063-431d-aa19-1fe50dd5f407" x="100" y="30" width="280" height="15" fontSize="10.0" textAdjust="StretchHeight" hTextAlign="Right" vTextAlign="Middle">
 			<expression><![CDATA["SĐT: " + ($P{sitePhone} != null ? $P{sitePhone} : "")]]></expression>
 		</element>
-		<element kind="textField" uuid="5588bee7-2c95-46e8-a10d-d9e7145e9af7" x="100" y="45" width="280" height="15" fontSize="10.0" hTextAlign="Right" vTextAlign="Middle">
+		<element kind="textField" uuid="5588bee7-2c95-46e8-a10d-d9e7145e9af7" x="100" y="45" width="280" height="15" fontSize="10.0" textAdjust="StretchHeight" hTextAlign="Right" vTextAlign="Middle">
 			<expression><![CDATA["Email: " + ($P{siteEmail} != null ? $P{siteEmail} : "")]]></expression>
 		</element>
 		<element kind="textField" uuid="31d3583a-4951-427c-89df-4ea5e2aa1f59" x="0" y="75" width="380" height="15" fontSize="12.0" blankWhenNull="true" bold="true" hTextAlign="Center" vTextAlign="Middle">
