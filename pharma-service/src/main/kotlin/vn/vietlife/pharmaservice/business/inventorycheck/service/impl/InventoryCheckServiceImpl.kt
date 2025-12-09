@@ -14,11 +14,7 @@ import vn.vietlife.core.constant.pharma.StockDocumentType
 import vn.vietlife.pharmaservice.business.inventorycheck.dto.request.AdjustRequest
 import vn.vietlife.pharmaservice.business.inventorycheck.dto.request.InventoryCheckRequest
 import vn.vietlife.pharmaservice.business.inventorycheck.dto.request.SearchInventoryCheckRequest
-import vn.vietlife.pharmaservice.business.inventorycheck.dto.response.InventoryCheckDetailProjection
-import vn.vietlife.pharmaservice.business.inventorycheck.dto.response.AdjustDetailProjection
-import vn.vietlife.pharmaservice.business.inventorycheck.dto.response.InventoryCheckGeneralResponse
-import vn.vietlife.pharmaservice.business.inventorycheck.dto.response.InventoryCheckProjection
-import vn.vietlife.pharmaservice.business.inventorycheck.dto.response.InventoryCheckResponse
+import vn.vietlife.pharmaservice.business.inventorycheck.dto.response.*
 import vn.vietlife.pharmaservice.business.inventorycheck.entity.InventoryCheck
 import vn.vietlife.pharmaservice.business.inventorycheck.entity.InventoryCheckDetail
 import vn.vietlife.pharmaservice.business.inventorycheck.exception.InventoryCheckException
@@ -92,7 +88,7 @@ class InventoryCheckServiceImpl(
             }
         )
         inventoryCheckMemberService.createMembers(inventoryCheck.id!!, request.members)
-        inventoryCheckDetailService.createDetails(inventoryCheck.id!!, , request.details)
+        inventoryCheckDetailService.createDetails(inventoryCheck.id!!, inventoryCheck.storageId!!, request.details)
         if (file != null) {
             fileClient.uploadLocalSingleFile(file, inventoryCheck.id!!, ObjectType.INVENTORY_CHECK)
         }
@@ -125,8 +121,8 @@ class InventoryCheckServiceImpl(
             false -> if (file != null) fileClient.editSingleFile(file, id, ObjectType.INVENTORY_CHECK)
         }
 
-        inventoryCheckMemberService.updateMembers(id, , request.members)
-        inventoryCheckDetailService.updateDetails(id, , request.details)
+        inventoryCheckMemberService.updateMembers(id, request.members)
+        inventoryCheckDetailService.updateDetails(id, inventoryCheck.storageId!!, request.details)
         return inventoryCheck
     }
 
@@ -262,6 +258,7 @@ class InventoryCheckServiceImpl(
 
         return stockDocument
     }
+
     override fun detailIncrease(id: UUID): List<AdjustDetailProjection>? {
         return inventoryCheckRepository.detailIncrease(id)
     }
