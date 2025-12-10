@@ -21,6 +21,7 @@ class InvoiceSeries (
     var startNo: Int? = null,
     var endNo: Int? = null,
     var currentNo: Int? = null,
+    var priority: Boolean? = false,
 
     @Enumerated(EnumType.STRING)
     var status: InvoiceSeriesStatus? = null,

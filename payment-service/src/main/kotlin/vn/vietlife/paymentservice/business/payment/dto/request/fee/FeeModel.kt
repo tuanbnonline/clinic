@@ -37,4 +37,5 @@ data class FeeModel(
     val buyerBankAccount: String?,
     val buyerPhone: String?,
     val buyerCitizenIdNumber: String?,
+    val invoiceSeriesSymbol: String?,
 )

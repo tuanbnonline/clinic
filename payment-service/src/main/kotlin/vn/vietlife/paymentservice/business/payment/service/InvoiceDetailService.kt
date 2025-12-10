@@ -42,7 +42,7 @@ class InvoiceDetailService(
         return lstInvoiceDetail
     }
 
-    fun createAll(listFeeDetail: List<InvoiceDetailModel>?, invoiceHeaderId: UUID?): List<InvoiceDetail> {
+    fun createAllByFee(listFeeDetail: List<InvoiceDetailModel>?, invoiceHeaderId: UUID?): List<InvoiceDetail> {
         val lstInvoiceDetail = listFeeDetail?.map { dto ->
             val sysService = dto.serviceId?.let { adminClient.getServiceById(it).data }
             InvoiceDetail().apply {
@@ -51,6 +51,32 @@ class InvoiceDetailService(
                 itemId = dto.serviceId
                 itemCode = sysService?.code
                 itemName = sysService?.name
+                unit = null
+                quantity = dto.quantity
+                price = dto.price
+                amount = (dto.price ?: BigDecimal.ZERO)
+                    .multiply(BigDecimal(dto.quantity ?: 0))
+                vatRate = null
+                vatAmount = null
+                discount = dto.discount
+                totalLineAmount = (amount ?: BigDecimal.ZERO)
+                    .add(vatAmount ?: BigDecimal.ZERO)
+                    .subtract(discount ?: BigDecimal.ZERO)
+            }
+        } ?: emptyList()
+        invoiceDetailRepository.saveAll(lstInvoiceDetail)
+
+        return lstInvoiceDetail
+    }
+
+    fun createAllByFeePharma(listFeeDetail: List<InvoiceDetailModel>?, invoiceHeaderId: UUID?): List<InvoiceDetail> {
+        val lstInvoiceDetail = listFeeDetail?.map { dto ->
+            InvoiceDetail().apply {
+                id = null
+                invoiceId = invoiceHeaderId
+                itemId = dto.serviceId
+                itemCode = dto.serviceCode
+                itemName = dto.serviceName
                 unit = null
                 quantity = dto.quantity
                 price = dto.price

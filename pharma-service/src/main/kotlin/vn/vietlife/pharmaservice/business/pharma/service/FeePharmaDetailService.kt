@@ -1,6 +1,8 @@
 package vn.vietlife.pharmaservice.business.pharma.service
 
+import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
+import vn.vietlife.pharmaservice.business.pharma.dto.response.FeePharmaDetailResponse
 import vn.vietlife.pharmaservice.business.pharma.entity.FeePharmaDetail
 import vn.vietlife.pharmaservice.business.pharma.repository.FeePharmaDetailRepository
 import java.util.*
@@ -16,5 +18,9 @@ class FeePharmaDetailService(
             it.feeId = feeId
             feePharmaDetailRepository.save(it)
         }
+    }
+
+    fun getAllByFeePharmaIdsIn(feePharmaIds: List<UUID>, pageable: Pageable): List<FeePharmaDetailResponse> {
+        return feePharmaDetailRepository.findAllByStatusAndFeeIdsIn(feePharmaIds, pageable)
     }
 }

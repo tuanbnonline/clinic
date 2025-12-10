@@ -32,4 +32,9 @@ class InvoiceSeriesController(
         @RequestParam categoryCode: String,
         @RequestParam groupCategoryCode: String,
     ) = BaseResponse(invoiceSeriesService.getByTypeAndCode(invoiceType, categoryCode, groupCategoryCode))
+
+    @PostMapping("current-no/{symbol}")
+    fun updateCurrentNo(
+        @PathVariable symbol: String,
+    ) = BaseResponse(invoiceSeriesService.updateCurrentNo(symbol))
 }
