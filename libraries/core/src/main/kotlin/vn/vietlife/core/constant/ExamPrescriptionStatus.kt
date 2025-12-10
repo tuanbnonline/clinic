@@ -4,5 +4,5 @@ enum class ExamPrescriptionStatus {
     PENDING,
     RELEASED,
     NOT_PURCHASED,
-    CANCELED,;
+    CANCELED
 }

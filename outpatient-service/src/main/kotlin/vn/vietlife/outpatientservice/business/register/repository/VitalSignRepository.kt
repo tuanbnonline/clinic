@@ -33,4 +33,14 @@ interface VitalSignRepository : JpaRepository<VitalSignEntity, UUID> {
     )
     fun findByPatient(patientId: UUID): List<VitalSignEntity>
 
+    @Query(
+        """
+        SELECT vs FROM VitalSignEntity vs 
+        WHERE vs.registerId = :registerId
+            AND vs.isDeleted = false AND vs.isActive = true 
+        ORDER BY vs.version DESC
+    """
+    )
+    fun findByRegister(registerId: UUID): List<VitalSignEntity>
+
 }

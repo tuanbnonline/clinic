@@ -21,6 +21,9 @@ class VitalSignController(
     @GetMapping("/by-patient")
     fun getByPatient(patientId: UUID) = BaseResponse(vitalSignService.getByPatient(patientId))
 
+    @GetMapping("/by-register")
+    fun getByRegister(registerId: UUID) = BaseResponse(vitalSignService.findByRegister(registerId))
+
     @DeleteMapping("{vitalSignId}")
     fun deleteVitalSign(@PathVariable vitalSignId: UUID) = BaseResponse(vitalSignService.deleteVitalSign(vitalSignId))
 }

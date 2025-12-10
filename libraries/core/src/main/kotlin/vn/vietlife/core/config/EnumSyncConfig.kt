@@ -8,6 +8,7 @@ import org.slf4j.LoggerFactory
 import org.springframework.boot.context.event.ApplicationReadyEvent
 import org.springframework.context.event.EventListener
 import org.springframework.stereotype.Component
+import vn.vietlife.core.constant.ExamPrescriptionStatus
 import vn.vietlife.core.constant.Scope
 import vn.vietlife.core.constant.admin.*
 import vn.vietlife.core.constant.customer.*
@@ -73,6 +74,7 @@ class EnumSyncConfig(
         "hms.voucher_discount_type" to VoucherDiscountType::class.java,
         "system.storage_period_beginning_status" to StoragePeriodBeginningStatus::class.java,
         "hms.inventory_check_status" to InventoryCheckStatus::class.java,
+        "hms.exam_prescription_status" to ExamPrescriptionStatus::class.java,
     )
 
 
