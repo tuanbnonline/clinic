@@ -297,7 +297,7 @@ class PaymentService(
             "phoneNumber" to (item.phoneNumber ?: ""),
             "fullAddress" to (item.fullAddress ?: ""),
             "registerDate" to (item.registerDate ?: ""),
-            "definitiveDiagnosis" to (item.definitiveDiagnosis ?: ""),
+            "preliminaryDiagnosis" to (item.preliminaryDiagnosis ?: ""),
             "treatmentConclusion" to (item.treatmentConclusion ?: ""),
             "feePaymentTotal" to formatCurrency(item.feePaymentTotal),
             "feeDiscount" to formatCurrency(item.feeDiscount),

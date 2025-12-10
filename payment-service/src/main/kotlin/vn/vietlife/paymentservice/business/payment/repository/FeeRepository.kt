@@ -731,4 +731,6 @@ WHERE f.is_deleted = FALSE
         nativeQuery = true
     )
     fun getInfoBuyerByFeeId(feeId: UUID?): BuyerResponse?
+
+    fun findAllByIdIn(ids: MutableCollection<UUID>): MutableList<Fee>
 }

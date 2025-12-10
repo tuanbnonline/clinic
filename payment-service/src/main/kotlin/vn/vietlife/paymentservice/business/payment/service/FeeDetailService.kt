@@ -20,6 +20,10 @@ class FeeDetailService(
         return feeDetailRepository.findAllByFeeId(feeId, status)
     }
 
+    fun getLstFeeDetailByFeeIdsIn(lstFeeId: List<UUID>, status: RegisterServiceStatus?): List<FeeDetailResponse> {
+        return feeDetailRepository.findAllByStatusAndFeeIdsIn(lstFeeId, status)
+    }
+
     fun updateIsCancel(lstFeeDetailId: List<UUID>?): List<HmsFeeDetail> {
         try {
 

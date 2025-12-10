@@ -4,6 +4,7 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import vn.vietlife.core.constant.customer.CustomerPaymentStatus
+import vn.vietlife.core.constant.outpatient.ExaminationDocType
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.core.constant.payment.FeeCashOtherType
 import vn.vietlife.core.constant.payment.FeeStatus
@@ -270,6 +271,7 @@ WHERE fe.id = :#{#feeExpenseId}
        hr.age                                  AS age,
        hp.phone_number                         AS phoneNumber,
        hp.full_address                         AS fullAddress,
+       TO_CHAR(hp.date_of_birth, 'DD/MM/YYYY') AS dateOfBirth,
        TO_CHAR(hr.register_date, 'DD/MM/YYYY') AS registerDate,
        ss.name                                 AS siteName,
        ss.full_add                             AS siteAddress,
@@ -281,7 +283,7 @@ WHERE fe.id = :#{#feeExpenseId}
        SUM(f.patient_pay)                      AS patientPay,
        SUM(f.patient_leftover)                 AS patientLeftover,
        SUM(f.fee_discount)                     AS feeDiscount,
-       ec.definitive_diagnosis                 AS definitiveDiagnostic,
+       eov.preliminary_diagnosis               AS preliminaryDiagnosis,
        ec.treatment_conclusion                 AS treatmentConclusion
 FROM hms.register hr
          LEFT JOIN hms.patient hp ON hr.patient_id = hp.id
@@ -291,15 +293,16 @@ FROM hms.register hr
                        AND gender.is_active = TRUE
                        AND gender.is_deleted = FALSE
          LEFT JOIN hms.fee f ON f.register_id = hr.id
-         LEFT JOIN hms.exam e ON hr.id = e.register_id
+         LEFT JOIN hms.exam e ON hr.id = e.register_id AND e.exam_doc_type = cast(:#{#examDocType.name} as hms.examination_doc_type )
          LEFT JOIN hms.exam_conclusion ec ON e.id = ec.exam_id
+         LEFT JOIN hms.exam_overview eov ON e.id = eov.exam_id
 WHERE hr.id = :registerId
 GROUP BY hp.code, hr.code, hp.full_name, gender.name, hr.age, hp.phone_number,
-         hp.full_address, hr.register_date, ss.name, ss.full_add, ss.phone_number, ss.email, ss.fax_number,
-         ec.definitive_diagnosis, ec.treatment_conclusion
+         hp.full_address,hp.date_of_birth, hr.register_date, ss.name, ss.full_add, ss.phone_number, ss.email, ss.fax_number,
+         eov.preliminary_diagnosis, ec.treatment_conclusion
     """, nativeQuery = true
     )
-    fun getDataGeneralRegister(registerId: UUID?): FeePrintRes
+    fun getDataGeneralRegister(registerId: UUID?, examDocType: ExaminationDocType = ExaminationDocType.PRIMARY ): FeePrintRes
 
     @Query(
         """
@@ -315,7 +318,9 @@ FROM hms.fee_detail fd
          LEFT JOIN system.sys_service_group sg ON hrs.service_group_id = sg.id
          LEFT JOIN system.sys_service ss ON hrs.service_id = ss.id
 WHERE hrs.register_id = :registerId
-  AND hrs.is_cancel = FALSE
+  AND hrs.is_cancel IS NOT TRUE
+  AND hrs.is_active = TRUE
+  AND hrs.is_deleted = FALSE
     """, nativeQuery = true
     )
     fun getFeeDetailsByRegisterId(registerId: UUID?): List<FeeDetailRes>
