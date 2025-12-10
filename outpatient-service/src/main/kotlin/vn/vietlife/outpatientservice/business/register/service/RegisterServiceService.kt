@@ -286,7 +286,7 @@ class RegisterServiceService(
             val registerOrderIds = updatedServices.mapNotNull { it.registerOrderId }
             val mapUpdatedServices = updatedServices.associateBy { it.registerServiceId }
 
-            val savedRegisterServices = registerServiceRepository.findByIdIn(registerServiceIds)
+            val savedRegisterServices = registerServiceRepository.findByIdInAndIsDeletedFalseAndIsActiveTrue(registerServiceIds)
             val savedRegisterOrders = registerOrderRepository.findByIdIn(registerOrderIds)
             val mapPrescribedServices = prescribedServices.associateBy { it.registerServiceId }
             val mapRegisterOrders = savedRegisterOrders.associateBy { it.id }

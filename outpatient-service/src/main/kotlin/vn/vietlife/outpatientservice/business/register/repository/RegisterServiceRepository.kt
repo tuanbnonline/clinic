@@ -20,7 +20,8 @@ import java.time.LocalDate
 import java.util.*
 
 interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID> {
-    fun findByIdIn(ids: List<UUID>): List<RegisterServiceEntity>
+    fun findByIdInAndIsDeletedFalseAndIsActiveTrue(ids: List<UUID>): List<RegisterServiceEntity>
+    fun findByRegisterOrderIdInAndIsDeletedFalseAndIsActiveTrue(ids: List<UUID>): List<RegisterServiceEntity>
 
     @Query(
         """

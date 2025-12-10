@@ -13,6 +13,7 @@ interface RegisterOrderHistoryProjection {
     val registerOrderCreatedBy: UUID?
     val registerOrderCreatedByName: String?
     val registerOrderCreatedAt: LocalDateTime?
+    val registerOrderStatus: String?
     val orderDepartment: String?
     val serviceName: String?
     val serviceCode: String?

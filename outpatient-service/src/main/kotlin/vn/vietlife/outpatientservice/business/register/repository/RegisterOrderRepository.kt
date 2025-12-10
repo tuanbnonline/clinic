@@ -24,6 +24,7 @@ interface RegisterOrderRepository : JpaRepository<RegisterOrderEntity, UUID> {
                ro.created_by            AS registerOrderCreatedBy,
                e.full_name              AS registerOrderCreatedByName,
                ro.created_at            AS registerOrderCreatedAt,
+               ro.status                AS registerOrderStatus,
                d.name                   AS orderDepartment,
                s.name                   AS serviceName,
                s.code                   AS serviceCode,

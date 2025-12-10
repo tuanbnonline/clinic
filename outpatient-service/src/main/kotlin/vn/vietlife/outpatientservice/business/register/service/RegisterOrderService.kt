@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.constant.CategoryGroupCode
 import vn.vietlife.core.constant.outpatient.RegisterOrderStatus
+import vn.vietlife.core.constant.payment.FeeStatus
 import vn.vietlife.core.constant.user.UserStatus
 import vn.vietlife.outpatientservice.business.event.MoveRegisterOrderSendOutEvent
 import vn.vietlife.outpatientservice.business.event.RegisterOrderExecutedEvent
@@ -13,8 +14,10 @@ import vn.vietlife.outpatientservice.business.examination.entity.ExamEntity
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterServiceInformation
 import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterOrderEntity
+import vn.vietlife.outpatientservice.business.register.exception.RegisterOrderException
 import vn.vietlife.outpatientservice.business.register.exception.RegisterOrderNotFoundException
 import vn.vietlife.outpatientservice.business.register.repository.RegisterOrderRepository
+import vn.vietlife.outpatientservice.business.register.repository.RegisterServiceRepository
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.datetime.DateTimeUtils
 import vn.vietlife.utils.exception.NotFoundException
@@ -28,6 +31,7 @@ class RegisterOrderService(
     private val seqGenerateTableService: SeqGenerateTableService,
     private val requestUtils: RequestUtils,
     private val adminClient: AdminClient,
+    private val registerServiceRepository: RegisterServiceRepository,
 ) {
     fun findById(registerOrderId: UUID): RegisterOrderEntity {
         return registerOrderRepository.findById(registerOrderId).orElseThrow {
@@ -203,5 +207,30 @@ class RegisterOrderService(
         registerOrderRepository.findAllById(registerOrderIds).forEach {
             it.status = RegisterOrderStatus.EXECUTING
         }
+    }
+
+    fun cancelRegisterOrder(registerOrderIds: List<UUID>): List<RegisterOrderEntity> {
+        if (registerOrderIds.isEmpty()) {
+            return listOf()
+        }
+
+        val registerOrders = registerOrderRepository.findAllById(registerOrderIds)
+        val mapRegisterServices =
+            registerServiceRepository.findByRegisterOrderIdInAndIsDeletedFalseAndIsActiveTrue(registerOrderIds)
+                .groupBy { it.registerOrderId }
+
+        registerOrders.forEach { registerOrder ->
+            val registerServices = mapRegisterServices[registerOrder.id] ?: listOf()
+            if (registerServices.any { registerService -> registerService.feeStatus === FeeStatus.PAID }) {
+                throw RegisterOrderException(
+                    "registerOrderServicePaid",
+                    "Register order ${registerOrder.registerOrderNumber} has service already paid."
+                )
+            }
+
+            registerOrder.status = RegisterOrderStatus.CANCELED
+        }
+
+        return registerOrderRepository.saveAll(registerOrders)
     }
 }
