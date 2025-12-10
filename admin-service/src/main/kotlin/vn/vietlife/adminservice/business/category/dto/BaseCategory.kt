@@ -17,6 +17,10 @@ open class BaseCategory(
 
     //Service
     val serviceGroupId: UUID? = null,
+    val isOutService: Boolean? = null,
+
+    //Service group
+    val typeId: UUID? = null,
 
     //Menu
     val icon: String? = null,

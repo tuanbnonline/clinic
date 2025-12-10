@@ -322,7 +322,7 @@ WHERE rs.is_active = TRUE
     )
     fun findByIdsAndServiceTypeId(ids: List<UUID>): List<RegisterServiceEntity>
     fun findFirstByRegisterIdAndServiceId(registerId: UUID, serviceId: UUID): Optional<RegisterServiceEntity>
-    fun findAllByExamId(examId: UUID): List<RegisterServiceEntity>
+    fun findAllByExamIdAndIsDeletedFalseAndIsActiveTrue(examId: UUID): List<RegisterServiceEntity>
 
     @Modifying
     @Query(
