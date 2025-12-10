@@ -76,4 +76,7 @@ interface OutpatientClient {
 
     @PutMapping("/api/v1/register-service/executing")
     fun updateRegisterServiceExecuting(@RequestParam registerServiceIds: List<UUID>): FeignResponse<Void>
+
+    @PutMapping("/api/v1/patient-insurance/update-paid")
+    fun updatePatientInsurance(@RequestParam patientId: UUID?, @RequestParam registerId: UUID?): FeignResponse<Void>
 }

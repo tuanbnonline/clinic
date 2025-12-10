@@ -27,8 +27,8 @@ interface ServiceInsuranceRepository : JpaRepository<ServiceInsurance, UUID> {
        f.fee_number              AS feeNumber,
        fee_type_map.name         AS feeType,
        si.register_id            AS registerId,
-       si.status                 AS status
-    
+       si.status                 AS status,
+       si.last_updated_at        AS lastUpdatedAt
 
 FROM hms.service_insurance si
          LEFT JOIN hms.register hr ON si.register_id = hr.id

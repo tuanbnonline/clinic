@@ -4,7 +4,6 @@ import jakarta.transaction.Transactional
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
-import org.springframework.web.bind.annotation.RequestParam
 import vn.vietlife.paymentservice.business.payment.dto.request.InsuranceRequest
 import vn.vietlife.paymentservice.business.payment.dto.request.ServiceInsuranceSearchModel
 import vn.vietlife.paymentservice.business.payment.dto.response.ServiceInsuranceSearchDataModel
@@ -12,6 +11,7 @@ import vn.vietlife.paymentservice.business.payment.entity.ServiceInsurance
 import vn.vietlife.paymentservice.business.payment.entity.ServiceInsuranceDetail
 import vn.vietlife.paymentservice.business.payment.repository.ServiceInsuranceRepository
 import vn.vietlife.utils.RequestUtils
+import vn.vietlife.utils.feign.OutpatientClient
 import java.math.BigDecimal
 import java.util.*
 
@@ -20,6 +20,7 @@ class ServiceInsuranceService(
     val serviceInsuranceRepository: ServiceInsuranceRepository,
     val serviceInsuranceDetailService: ServiceInsuranceDetailService,
     val requestUtils: RequestUtils,
+    private val outpatientClient: OutpatientClient,
 ) {
 
     @Transactional
@@ -85,8 +86,11 @@ class ServiceInsuranceService(
         insuranceId?.let { id ->
             val serviceInsurance = serviceInsuranceRepository.findById(id).orElse(null)
             if (serviceInsurance != null) {
-                serviceInsurance.status = true
+                serviceInsurance.status = !serviceInsurance.status!!
                 serviceInsuranceRepository.save(serviceInsurance)
+
+                //update patient-insurance
+                outpatientClient.updatePatientInsurance(serviceInsurance.patientId, serviceInsurance.registerId)
             }
             return serviceInsurance
         }
