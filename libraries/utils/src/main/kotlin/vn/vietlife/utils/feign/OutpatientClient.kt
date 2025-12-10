@@ -63,7 +63,7 @@ interface OutpatientClient {
     @GetMapping("/api/v1/register-service/waiting-patient-services")
     fun getWaitingPatientServices(@RequestParam serviceIds: List<UUID>): FeignResponse<List<PatientWaitingServiceFeignResponse>>
 
-    @PostMapping("/api/v1/exam-pres/by-register-service")
+    @PostMapping("/api/v1/exam-prescription/by-register-service")
     fun createExamPresByRegisterService(@RequestBody request: ExamPrescriptionFeignRequest): FeignResponse<Any>
 
     @PutMapping("/api/v1/register-service/update-cancel-payment")

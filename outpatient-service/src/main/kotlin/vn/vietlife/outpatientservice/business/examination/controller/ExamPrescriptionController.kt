@@ -7,7 +7,7 @@ import vn.vietlife.utils.payload.BaseResponse
 import java.util.*
 
 @RestController
-@RequestMapping("/api/v1/exam-pres")
+@RequestMapping("/api/v1/exam-prescription")
 class ExamPrescriptionController(
     private val examPrescriptionService: ExamPrescriptionService,
 ) {
@@ -19,4 +19,8 @@ class ExamPrescriptionController(
     @PostMapping("/by-register-service")
     fun createExamPresByRegisterService(@RequestBody request: ExamPrescriptionFeignRequest) =
         BaseResponse(examPrescriptionService.createExamPresByRegisterService(request))
+
+    @PostMapping("cancel")
+    fun cancelExamPrescriptions(@RequestBody examPrescriptionIds: List<UUID>) =
+        BaseResponse(examPrescriptionService.cancelExamPrescription(examPrescriptionIds))
 }
