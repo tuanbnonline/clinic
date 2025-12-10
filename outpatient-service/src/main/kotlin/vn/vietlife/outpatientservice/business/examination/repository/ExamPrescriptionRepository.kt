@@ -10,6 +10,7 @@ import java.util.*
 
 interface ExamPrescriptionRepository : JpaRepository<ExamPrescriptionEntity, UUID> {
     fun findByExamIdAndType(examId: UUID, type: ExamPrescriptionType): ExamPrescriptionEntity?
+    fun findByExamId(examId: UUID): List<ExamPrescriptionEntity>
 
     @Query(
         """
