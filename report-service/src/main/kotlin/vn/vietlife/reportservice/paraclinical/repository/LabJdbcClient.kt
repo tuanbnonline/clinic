@@ -20,7 +20,7 @@ class LabJdbcClient(val jdbcClient: JdbcClient) {
                     hsrh.id AS resultHeaderId,
                     hsrh.code AS resultHeaderCode,
                     hsrh.register_order_id AS registerOrderId,
-            
+                    sssg.code AS serviceGroupCode,
                     hp.code AS customerCode,
                     hp.full_name AS patientFullName,
                     UPPER(UNACCENT(hp.full_name)) AS patientFullNameUnaccent,
@@ -44,6 +44,7 @@ class LabJdbcClient(val jdbcClient: JdbcClient) {
                     hsrh.reported_at AS reportedAt
                     
             FROM hms.service_result_header hsrh
+            LEFT JOIN system.sys_service_group sssg ON sssg.id=hsrh.service_group_id AND sssg.is_deleted = FALSE AND sssg.is_active = TRUE
             LEFT JOIN system.sys_employee se_signed_by ON se_signed_by.id=hsrh.signed_by AND se_signed_by.is_deleted = FALSE AND se_signed_by.is_active = TRUE
             LEFT JOIN system.sys_employee se_reported_by ON se_reported_by.id=hsrh.reported_by AND se_reported_by.is_deleted = FALSE AND se_reported_by.is_active = TRUE
             
@@ -99,5 +100,55 @@ class LabJdbcClient(val jdbcClient: JdbcClient) {
     fun findAllRoutineServiceTestResultAllByResultHeaderId(resultHeaderId: UUID): List<RoutineServiceParameterTestResultProjection> {
         return jdbcClient.sql(SQLfindAllRoutineServiceTestAllByResultHeaderId).param(resultHeaderId)
             .query(RoutineServiceParameterTestResultProjection::class.java).list()
+    }
+
+
+    val SQLfindAllTBHServiceTestAllByResultHeaderId =
+        """
+        SELECT 
+ 		 hcstr.id AS testId,
+		 hcstr.is_vaginal_discharge AS "KHI_HU",
+		 hcstr.is_ulcer AS "LOET",
+		 hcstr.is_cervicitis AS "VIEM_TU_CUNG",
+         hcstr.is_cervical_erosion AS "LO_TUYEN",
+		 hcstr.is_polyp AS "POLYPE",
+		 hcstr.is_vaginitis AS "VIEM_AM_DAO",
+		 hcstr.is_lesion AS "TON_THUONG_U",
+         hcstr.is_hemorrhage AS "CHAY_MAU",
+         hcstr.is_specific_inflammation AS "VIEM_DAC_HIEU",
+		 hcstr.mild AS "VIEM_KO_DH_NHE",
+		 hcstr.moderate AS "VIEM_KO_DH_VUA",
+         hcstr.severe AS "VIEM_KO_DH_NANG",
+         hcstr.trichomonas AS "VDH_TRICHOMONAS",
+		 hcstr.fungus AS "VDH_NAM",
+         hcstr.chlamydia AS "VDH_CHLAMYDIA", 
+         hcstr.hpv AS "VIRUS_HPV",
+         hcstr.herpes AS "VIRUS_HERPES",
+         hcstr.tbh_dysplasia AS "DI_SAN",
+         hcstr.tbh_ascus AS "ASCUS",
+         hcstr.tbh_cin_i AS "LS_NHE",
+         hcstr.tbh_cin_ii_iii AS "LS_VUA_NANG",
+         hcstr.tbh_invasive_epithelial_carcinoma AS "BIEU_BI_XAM_NHAP",
+         hcstr.tbh_augs AS "AUGS",
+         hcstr.tbh_scc AS "UT_BIEU_MO_TUYEN",
+         hcsrh.conclusion AS "KET_LUAN" 
+        FROM hms.cytology_service_test_result hcstr
+        LEFT JOIN  hms.service_result_header hcsrh ON hcsrh.id=hcstr.result_header_id AND hcsrh.is_deleted = FALSE AND hcsrh.is_active = TRUE
+		WHERE hcstr.result_header_id = ?
+    """
+
+    fun findAllTBHServiceTestResultAllByResultHeaderId(resultHeaderId: UUID): Map<String, Any> {
+        return jdbcClient.sql(SQLfindAllTBHServiceTestAllByResultHeaderId).param(resultHeaderId)
+            .query().singleRow()
+    }
+
+    fun findFullNameByEmployeeId(employeeId: UUID): String {
+        return jdbcClient.sql(
+            """
+            SELECT full_name FROM system.sys_employee WHERE id=?
+        """.trimIndent()
+        ).param(employeeId)
+            .query(String::class.java)
+            .single()
     }
 }

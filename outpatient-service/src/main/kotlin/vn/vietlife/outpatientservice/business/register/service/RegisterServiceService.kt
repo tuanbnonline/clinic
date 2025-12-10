@@ -1177,10 +1177,10 @@ class RegisterServiceService(
         registerOrderRepository.save(registerOrder)
     }
 
-    fun updateRegisterServiceExecuting(registerServiceIds: List<UUID>) {
+    fun updateRegisterServiceStatus(registerServiceIds: List<UUID>, status: RegisterServiceStatus) {
         val registerServices = registerServiceRepository.findAllById(registerServiceIds)
         registerServices.forEach {
-            it.status = RegisterServiceStatus.EXECUTING
+            it.status = status
         }
         registerServices.map { it.registerId!! }
             .toSet()
@@ -1190,4 +1190,5 @@ class RegisterServiceService(
                 registerRepository.findAllById(it)
             }
     }
+
 }

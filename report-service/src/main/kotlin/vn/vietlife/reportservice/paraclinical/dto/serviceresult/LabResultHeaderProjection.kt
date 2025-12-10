@@ -14,6 +14,7 @@ class LabResultHeaderProjection {
 
     var resultHeaderId: UUID? = null
     var resultHeaderCode: String? = null
+    var serviceGroupCode: String? = null
     var registerOrderId: UUID? = null
     var customerCode: String? = null
     var pid: String? = null

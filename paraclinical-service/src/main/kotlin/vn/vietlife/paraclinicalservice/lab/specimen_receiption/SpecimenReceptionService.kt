@@ -10,13 +10,12 @@ import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.constant.ServiceGroupTypeCode
+import vn.vietlife.core.constant.outpatient.RegisterOrderStatus
+import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.core.constant.outpatient.SpecimenStatus
 import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 import vn.vietlife.paraclinicalservice.business.service.LabServiceResultHeaderService
 import vn.vietlife.paraclinicalservice.lab.event.Lab2LisEvent
-import vn.vietlife.paraclinicalservice.lab.event.RegisterOrderExecutingEvent
-import vn.vietlife.paraclinicalservice.lab.event.RegisterServiceExecutedEvent
-import vn.vietlife.paraclinicalservice.lab.event.RegisterServiceExecutingEvent
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenService
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenTestService
 import vn.vietlife.utils.exception.NotFoundException
@@ -74,14 +73,14 @@ class SpecimenReceptionService(
         serviceResultHeaders.map { it.registerOrderId!! }.takeIf {
             it.isNotEmpty()
         }?.let {
-            outpatientClient.updateRegisterOrderExecuting(it)
+            outpatientClient.updateRegisterOrderStatus(it, RegisterOrderStatus.EXECUTING)
         }
 
         serviceResultHeaders.mapNotNull { it.registerServiceId }
             .takeIf {
                 it.isNotEmpty()
             }?.let {
-                outpatientClient.updateRegisterServiceExecuting(it)
+                outpatientClient.updateRegisterServiceStatus(it, RegisterServiceStatus.EXECUTING)
             }
     }
 

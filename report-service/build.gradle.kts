@@ -59,7 +59,6 @@ dependencies {
     implementation("net.sf.jasperreports:jasperreports-pdf:7.0.3")
     implementation("net.sf.jasperreports:jasperreports-jdt:7.0.3")
     implementation("net.sf.jasperreports:jasperreports-barcode4j:7.0.3")
-    implementation("net.sf.jasperreports:jasperreports-barbecue:7.0.3")
 
     implementation("com.fasterxml.jackson.datatype:jackson-datatype-hibernate6:2.19.2")
     implementation("org.springframework.boot:spring-boot-starter-jooq:3.5.4")

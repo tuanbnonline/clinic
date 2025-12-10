@@ -5,6 +5,7 @@ import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 import org.springframework.web.multipart.MultipartFile
+import vn.vietlife.core.constant.outpatient.RegisterOrderStatus
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.utils.feign.config.FeignConfig
 import vn.vietlife.utils.feign.config.MultipartFeignConfig
@@ -71,9 +72,12 @@ interface OutpatientClient {
         @RequestParam lstIdRegisterService: List<UUID?>,
     ): ResponseEntity<Void>
 
-    @PutMapping("/api/v1/register-order/executing")
-    fun updateRegisterOrderExecuting(@RequestParam registerOrderIds: List<UUID>): FeignResponse<Void>
+    @PutMapping("/api/v1/register-order/status")
+    fun updateRegisterOrderStatus(
+        @RequestParam registerOrderIds: List<UUID>,
+        @RequestBody status: RegisterOrderStatus
+    ): FeignResponse<Void>
 
-    @PutMapping("/api/v1/register-service/executing")
-    fun updateRegisterServiceExecuting(@RequestParam registerServiceIds: List<UUID>): FeignResponse<Void>
+    @PutMapping("/api/v1/register-service/status")
+    fun updateRegisterServiceStatus(@RequestParam registerServiceIds: List<UUID>, @RequestBody status: RegisterServiceStatus): FeignResponse<Void>
 }

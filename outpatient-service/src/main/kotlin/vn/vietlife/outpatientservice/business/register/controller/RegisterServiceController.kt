@@ -28,7 +28,6 @@ import vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEnt
 import vn.vietlife.outpatientservice.business.register.service.RegisterServiceService
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.payload.BaseResponse
-import vn.vietlife.utils.payload.FeignResponse
 import java.util.*
 
 @RestController
@@ -177,9 +176,12 @@ class RegisterServiceController(
         @RequestBody updateRegisterOrderRequest: UpdateRegisterOrderRequest,
     ) = BaseResponse(registerServiceService.updateRegisterOrderRequest(updateRegisterOrderRequest))
 
-    @PutMapping("/executing")
-    fun updateRegisterServiceExecuting(@RequestParam registerServiceIds: List<UUID>): Any {
-        return BaseResponse(registerServiceService.updateRegisterServiceExecuting(registerServiceIds))
+    @PutMapping("/status")
+    fun updateRegisterServiceStatus(
+        @RequestParam registerServiceIds: List<UUID>,
+        @RequestBody status: RegisterServiceStatus
+    ): Any {
+        return BaseResponse(registerServiceService.updateRegisterServiceStatus(registerServiceIds,status))
     }
 
 }

@@ -41,7 +41,7 @@ class CytologyServiceTestResultRequest(
     var CIN_II_III: Boolean? = false,
     var invasiveEpithelialCarcinoma: Boolean? = false,//Hình ảnh một cung thư biểu mô dạng biểu bì xâm nhập
     @get:JsonProperty("SCC")
-    var SCC: Boolean? = false,//Hình ảnh một cung thư biểu mô tuyến
+    var SCC: Boolean? = false,//Hình ảnh một ung thư biểu mô tuyến
     @get:JsonProperty("AUGS")
     var AUGS: Boolean? = false,
 

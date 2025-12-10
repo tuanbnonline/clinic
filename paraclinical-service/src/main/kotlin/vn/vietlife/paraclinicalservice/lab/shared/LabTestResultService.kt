@@ -198,12 +198,13 @@ class LabTestResultService(
 
         val specimenMap = specimens.associate { it.registerOrderId!! to it.sid }
 
-        //XNTT,XNHH, XNSH
         prescribedServices
             .filter {
                 it.serviceGroupCode == ServiceGroupCode.XNHH.code
                         || it.serviceGroupCode == ServiceGroupCode.XNNT.code
                         || it.serviceGroupCode == ServiceGroupCode.XNSH.code
+                        || it.serviceGroupCode == ServiceGroupCode.XNMD.code
+                        || it.serviceGroupCode == ServiceGroupCode.XNDN.code
             }
             .map {
                 val resultHeaderId =
