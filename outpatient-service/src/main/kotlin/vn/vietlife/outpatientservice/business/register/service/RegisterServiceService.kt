@@ -1192,4 +1192,19 @@ class RegisterServiceService(
                 registerRepository.findAllById(it)
             }
     }
+
+    fun changeStatusRegisterService(
+        id: UUID,
+        status: RegisterServiceStatus,
+        startTime: LocalDateTime?,
+        setStartTime: Boolean,
+    ): RegisterServiceEntity {
+        return findById(id).apply {
+            if (setStartTime) {
+                this.startTime = startTime
+            }
+            this.status = status
+            registerServiceRepository.save(this)
+        }
+    }
 }

@@ -436,7 +436,7 @@ ORDER BY rs.created_at DESC
         and (coalesce(:#{#search.createdAtFrom}, null) is null or rs.created_at >= :#{#search.createdAtFrom})
         and (coalesce(:#{#search.createdAtTo}, null) is null or rs.created_at <= :#{#search.createdAtTo})
         and (coalesce(:#{#search.procSurTypeId}, null) is null or s.type_procedure_surgery =:#{#search.procSurTypeId})
-        and (coalesce(:#{#search.status}, null) is null or rs.status = cast(:#{#search.status.name} as hms.register_service_status))
+        and (coalesce(:#{#search.status}, null) is null or rs.status = cast(:#{#search.status?.name} as hms.register_service_status))
         and (coalesce(:#{#search.departmentId}, null) is null or rs.dept_service =:#{#search.departmentId})
         and (coalesce(:#{#search.doctorExeName}, null) is null or unaccent(emp.name) ilike concat('%',unaccent(:#{#search.doctorExeName}),'%'))
         and (coalesce(:#{#search.serviceTypeId}, null) is null or rs.service_type_id = :#{#search.serviceTypeId})

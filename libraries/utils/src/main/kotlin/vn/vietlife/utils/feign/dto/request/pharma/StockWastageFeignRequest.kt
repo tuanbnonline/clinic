@@ -50,5 +50,7 @@ data class StockWastageItemFeignRequest(
     val docReceiptId: UUID,
     val docRef: UUID,
     val priceSell: BigDecimal? = null,
+    val pricePurchase: BigDecimal? = null,
+
 )
 

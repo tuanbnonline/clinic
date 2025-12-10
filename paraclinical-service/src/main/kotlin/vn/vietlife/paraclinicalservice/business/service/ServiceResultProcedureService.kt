@@ -5,6 +5,8 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.constant.ServiceType
 import vn.vietlife.core.constant.file.ObjectType
+import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
+import vn.vietlife.paraclinicalservice.business.dto.projection.RegisterServiceProjection
 import vn.vietlife.paraclinicalservice.business.dto.request.SurgeryProcedureResultRequest
 import vn.vietlife.paraclinicalservice.business.dto.response.SurgeryProcedureResultResponse
 import vn.vietlife.paraclinicalservice.business.entity.ServiceResultHeader
@@ -33,6 +35,11 @@ class ServiceResultProcedureService(
     fun getById(id: UUID): ServiceResultProcedure {
         return serviceResultProcedureRepository.findById(id)
             .orElseThrow { ServiceResultProcedureException("notFound", "Can not find service result procedure") }
+    }
+
+    private fun getRegisterServiceById(id: UUID): RegisterServiceProjection {
+        return serviceResultProcedureRepository.getRegisterServiceById(id)
+            ?: throw ServiceResultProcedureException("notFound", "Can not find register service")
     }
 
     fun getByResultHeader(id: UUID): ServiceResultProcedure {
@@ -143,6 +150,13 @@ class ServiceResultProcedureService(
             signedBy = requestUtils.getEmployeeId()
         }
         serviceResultHeaderService.save(resultHeader)
+        request.general?.let {
+            outpatientClient.changeStatusRegisterService(
+                it.registerServiceId,
+                RegisterServiceStatus.PENDING_RESULT
+            )
+        }
+
     }
 
     fun confirmSurgeryProcedureResult(id: UUID, request: SurgeryProcedureResultRequest) {
@@ -154,11 +168,147 @@ class ServiceResultProcedureService(
 
             }
         }
+        request.general?.let {
+            outpatientClient.changeStatusRegisterService(
+                it.registerServiceId,
+                RegisterServiceStatus.PENDING_RESULT
+            )
+        }
+    }
+
+    fun updateSurgeryProcedureResult(id: UUID, request: SurgeryProcedureResultRequest): ServiceResultProcedure {
+        serviceResultHeaderService.getByRegisterServiceId(request.general!!.registerServiceId)
+
+        val general = request.general
+            ?: throw ServiceResultHeaderException("generalInfoNull", "Thông tin chung không tồn tại")
+
+        getRegisterServiceById(id).run {
+            if (status == RegisterServiceStatus.RELEASE_RESULTS) {
+                throw ServiceResultHeaderException(
+                    "released",
+                    "Đã trả kết quả, không cho phép chỉnh sửa"
+                )
+            }
+        }
+
+
+        val existedProcedure = getById(id)
+
+        existedProcedure.apply {
+            startTime = general.startTime
+            endTime = general.endTime
+            anesthesiaType = general.anesthesiaTypeId
+            practiceMethod = general.practiceMethodId
+            summary = general.summary
+            resultConclusion = general.resultConclusion
+
+        }
+
+        serviceResultProcedureRepository.save(existedProcedure)
+
+        serviceResultProcUserService.deleteAllByServiceResultProcId(existedProcedure.id!!)
+
+        serviceResultProcUserService.saveAll(
+            request.users.map {
+                it.toServiceProcUser(
+                    serviceResultProcId = existedProcedure.id!!,
+                    serviceDetailId = general.registerServiceId,
+                    serviceOrderId = general.registerOrderId
+                )
+            }
+        )
+
+        if (general.reportFile != null) {
+            try {
+                fileClient.uploadLocalSingleFile(
+                    general.reportFile!!,
+                    existedProcedure.id!!,
+                    ObjectType.SERVICE_RESULT_PROCEDURE
+                )
+            } catch (e: Exception) {
+                println(e)
+            }
+        }
+
+        return existedProcedure
+    }
+
+
+    fun cancelConfirmSurgeryProcedureResult(id: UUID) {
+        getById(id).run {
+            serviceResultHeaderService.getById(this.resultHeaderId!!).apply {
+                signedAt = null
+                signedBy = null
+                serviceResultHeaderService.save(this)
+            }
+        }
+        getRegisterServiceById(id).run {
+            outpatientClient.changeStatusRegisterService(this.id, RegisterServiceStatus.PENDING_CONFIRMATION)
+        }
+    }
+
+    fun createTempSurgeryProcedureResult(request: SurgeryProcedureResultRequest): ServiceResultHeader {
+        val rs = createSurgeryProcedureResult(request)
+        request.general?.let {
+            outpatientClient.changeStatusRegisterService(
+                it.registerServiceId,
+                RegisterServiceStatus.EXECUTING
+            )
+        }
+        return rs
+    }
+
+    fun updateTempSurgeryProcedureResult(id: UUID, request: SurgeryProcedureResultRequest): ServiceResultProcedure {
+        val rs = updateSurgeryProcedureResult(id, request)
+        request.general?.let {
+            outpatientClient.changeStatusRegisterService(
+                it.registerServiceId,
+                RegisterServiceStatus.PENDING_CONFIRMATION
+            )
+        }
+        return rs
+    }
+
+    fun releaseResult(id: UUID): RegisterServiceProjection {
+        return getRegisterServiceById(id).apply {
+            outpatientClient.changeStatusRegisterService(
+                id,
+                status = RegisterServiceStatus.RELEASE_RESULTS
+            )
+        }
 
     }
 
-    fun updateSurgeryProcedureResult(id: UUID, request: SurgeryProcedureResultRequest) {
-
-        //Xu li file
+    fun cancelConfirmExecute(id: UUID): RegisterServiceProjection {
+        getById(id).run {
+            if (this.startTime != null) {
+                this.startTime = null
+                serviceResultProcedureRepository.save(this)
+            }
+        }
+        return getRegisterServiceById(id).apply {
+            outpatientClient.changeStatusRegisterService(
+                id,
+                status = RegisterServiceStatus.PENDING_EXECUTION,
+                startTime = LocalDateTime.now(),
+                setStartTime = true
+            )
+        }
     }
+
+    fun confirmExecute(registerServiceId: UUID): RegisterServiceProjection? {
+        val proc = getByRegisterServiceId(registerServiceId)?.run {
+            if (this.startTime != null)
+                this.startTime = LocalDateTime.now()
+            serviceResultProcedureRepository.save(this)
+        }
+        outpatientClient.changeStatusRegisterService(
+            registerServiceId,
+            status = RegisterServiceStatus.EXECUTING,
+            startTime = LocalDateTime.now(),
+            setStartTime = true
+        )
+        return null
+    }
+
 }

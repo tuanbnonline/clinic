@@ -1,5 +1,6 @@
 package vn.vietlife.paraclinicalservice.business.dto.request
 
+import jakarta.validation.Valid
 import jakarta.validation.constraints.NotNull
 import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.paraclinicalservice.business.entity.ServiceResultHeader
@@ -8,6 +9,8 @@ import java.time.LocalDateTime
 import java.util.*
 
 data class SurgeryProcedureResultRequest(
+    @field:Valid
+    @field:NotNull
     var general: SurgeryProcedureResultGeneral? = null,
     var users: MutableList<SurgeryProcedureResultUser> = mutableListOf(),
 ) {
