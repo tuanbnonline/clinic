@@ -14,6 +14,7 @@ import vn.vietlife.outpatientservice.business.examination.entity.ExamEntity
 import vn.vietlife.outpatientservice.business.examination.exception.RegisterNotFoundException
 import vn.vietlife.outpatientservice.business.examination.repository.ExamPrescriptionRepository
 import vn.vietlife.outpatientservice.business.examination.repository.ExamRepository
+import vn.vietlife.outpatientservice.business.examtemplate.service.ExamTemplateService
 import vn.vietlife.outpatientservice.business.register.entity.RegisterOrderEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEntity
 import vn.vietlife.outpatientservice.business.register.repository.RegisterRepository
@@ -31,6 +32,7 @@ class ExaminationService(
     private val registerRepository: RegisterRepository,
     private val registerOrderService: RegisterOrderService,
     private val registerServiceService: RegisterServiceService,
+    private val examTemplateService: ExamTemplateService,
     private val requestUtils: RequestUtils
 ) {
     fun getPrescriptionHistories(patientId: UUID) = examPrescriptionRepository.getMedicinePrescriptionHistory(

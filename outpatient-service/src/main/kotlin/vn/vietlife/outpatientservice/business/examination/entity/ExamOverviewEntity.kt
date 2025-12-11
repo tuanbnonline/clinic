@@ -1,11 +1,7 @@
 package vn.vietlife.outpatientservice.business.examination.entity
 
-import jakarta.persistence.Column
-import jakarta.persistence.Entity
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
+import jakarta.persistence.*
+import vn.vietlife.outpatientservice.business.examtemplate.dto.response.ExamTemplateGeneralResponse
 import vn.vietlife.utils.audit.SoftDeletableEntity
 import java.util.*
 
@@ -29,4 +25,14 @@ data class ExamOverviewEntity(
     var systemicExamination: String? = null,
     @Column(length = 500)
     var preliminaryDiagnosis: String? = null,
-) : SoftDeletableEntity()
+) : SoftDeletableEntity() {
+    constructor(examId: UUID, general: ExamTemplateGeneralResponse) : this(
+        examId = examId,
+        reasonOther = general.reasonOther,
+        pastMedicalHistory = general.pastMedicalHistory,
+        presentIllnessHistory = general.presentIllnessHistory,
+        compPhysicalExam = general.compPhysicalExam,
+        systemicExamination = general.systemicExamination,
+        preliminaryDiagnosis = general.preliminaryDiagnosis,
+    )
+}

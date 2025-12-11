@@ -16,23 +16,24 @@ class ExamOverviewReasonTplService(
     fun createWithExamOverviewTemplate(
         examOverviewTemplate: ExamOverviewTemplate,
         examOverviewTemplateRequest: ExamTemplateGeneralRequest,
-    ): ExamOverviewReasonTpl {
-        return examOverviewTemplateRequest.toExamOverviewReasonTpl()
-            .run {
-                this.examOverviewTemplateId = examOverviewTemplate.id
-                examOverviewReasonTplRepository.save(this)
+    ): List<ExamOverviewReasonTpl> {
+        val examReasons = examOverviewTemplateRequest.toExamOverviewReasonTpl()
+            .onEach { item ->
+                item.examOverviewTemplateId = examOverviewTemplate.id
             }
+
+        return examOverviewReasonTplRepository.saveAll(examReasons)
     }
 
     fun updateWithExamOverviewTemplate(
         examOverviewTemplate: ExamOverviewTemplate,
         examOverviewTemplateRequest: ExamTemplateGeneralRequest,
-    ): ExamOverviewReasonTpl {
+    ): List<ExamOverviewReasonTpl> {
         examOverviewReasonTplRepository.deleteAllByExamOverviewTemplateId(examOverviewTemplate.id!!)
         return createWithExamOverviewTemplate(examOverviewTemplate, examOverviewTemplateRequest)
     }
 
-    fun getByExamOverviewTemplateId(examOverviewTemplateId: UUID): ExamOverviewReasonTpl? {
-        return examOverviewReasonTplRepository.findFirstByExamOverviewTemplateId(examOverviewTemplateId)
+    fun getByExamOverviewTemplateId(examOverviewTemplateId: UUID): List<ExamOverviewReasonTpl> {
+        return examOverviewReasonTplRepository.findByExamOverviewTemplateId(examOverviewTemplateId)
     }
 }

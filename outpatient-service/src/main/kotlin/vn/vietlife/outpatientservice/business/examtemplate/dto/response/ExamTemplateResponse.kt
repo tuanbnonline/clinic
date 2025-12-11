@@ -17,7 +17,7 @@ data class ExamTemplateResponse(
 )
 
 data class ExamTemplateGeneralResponse(
-    var reasonId: UUID? = null,
+    var reasonIds: List<UUID> = listOf(),
     var reasonOther: String? = null,
 //    var pathologicalProcess: String? = null,
     var pastMedicalHistory: String? = null,

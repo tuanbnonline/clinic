@@ -7,5 +7,5 @@ import java.util.*
 interface ExamOverviewReasonTplRepository : JpaRepository<ExamOverviewReasonTpl, UUID> {
     fun deleteAllByExamOverviewTemplateId(examOverviewTemplateId: UUID)
 
-    fun findFirstByExamOverviewTemplateId(examOverviewTemplateId: UUID): ExamOverviewReasonTpl?
+    fun findByExamOverviewTemplateId(examOverviewTemplateId: UUID): List<ExamOverviewReasonTpl>
 }

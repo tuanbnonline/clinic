@@ -57,9 +57,8 @@ class ExamTemplateService(
             }
 
             examOverviewReasonTplService.getByExamOverviewTemplateId(overviewId).also {
-                modelMapper.map(it, rs.general)
+                rs.general.reasonIds = it.mapNotNull { reason -> reason.reasonId }
             }
-
         }
 
         rs.specialized.items = examSpecializedTemplateService.getByExamTemplateId(id).map {
@@ -127,4 +126,7 @@ class ExamTemplateService(
             jpaUtils.increaseSeqByTableName("exam_template")
         }
     }
+
+    fun getExaminationTemplates(serviceId: UUID, protocolId: UUID) =
+        examTemplateRepository.findByServiceIdAndProtocolIdAndIsDeletedFalseAndIsActiveTrue(serviceId, protocolId)
 }
