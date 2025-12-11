@@ -18,4 +18,11 @@ class PathologyServiceTestResult(
 
     @Column(columnDefinition = "TEXT")
     var histopathologicalDiagnosis: String? = null,
+
+    @Column(columnDefinition = "TEXT")
+    var interpretation: String? = null,//Bàn luận:
+    @Column(columnDefinition = "TEXT")
+    var recommendations: String? = null,//Khuyến nghị
+    @Column(columnDefinition = "TEXT")
+    var consultation: String? = null  // Hội chẩn
 ) : AbstractServiceTestResult()

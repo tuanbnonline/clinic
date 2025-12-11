@@ -142,6 +142,27 @@ class LabJdbcClient(val jdbcClient: JdbcClient) {
             .query().singleRow()
     }
 
+    val SQLfindAllGPBServiceTestAllByResultHeaderId =
+        """
+        SELECT 
+ 		 hcstr.id AS testId,
+         hcstr.gross_description AS "DAI_THE",
+         hcstr.microscopic_description AS "VI_THE",
+         hcstr.histopathological_diagnosis AS "CD_MO_BENH_HOC",
+         hcstr.interpretation AS "BAN_LUAN",
+         hcstr.recommendations AS "KHUYEN_NGHI",
+         hcstr.consultation AS "HOI_CHAN",
+         hcsrh.conclusion AS "KET_LUAN" 
+        FROM hms.pathology_service_test_result hcstr
+        LEFT JOIN  hms.service_result_header hcsrh ON hcsrh.id=hcstr.result_header_id AND hcsrh.is_deleted = FALSE AND hcsrh.is_active = TRUE
+		WHERE hcstr.result_header_id = ?
+    """
+
+    fun findAllGPBServiceTestResultAllByResultHeaderId(resultHeaderId: UUID): Map<String, Any> {
+        return jdbcClient.sql(SQLfindAllGPBServiceTestAllByResultHeaderId).param(resultHeaderId)
+            .query().singleRow()
+    }
+
     fun findFullNameByEmployeeId(employeeId: UUID): String {
         return jdbcClient.sql(
             """

@@ -63,10 +63,17 @@ class LabTestResultReportService(
                     labJdbcClient.findAllTBHServiceTestResultAllByResultHeaderId(resultHeaderId)
                 )
             }
+
+            ServiceGroupCode.XNGPB.name -> {
+                resultHeaderParams.putAll(
+                    labJdbcClient.findAllGPBServiceTestResultAllByResultHeaderId(resultHeaderId)
+                )
+            }
         }
 
         val fileReportName = when (resultHeaderPrint.serviceGroupCode!!) {
             ServiceGroupCode.XNTBH.name -> "phieu_kq_xn_tbh.jrxml"
+            ServiceGroupCode.XNGPB.name -> "phieu_kq_xn_gpb.jrxml"
             ServiceGroupCode.XNDN.name -> "phieu_kq_xn_dn.jrxml"
             in routine -> "phieu_kq_xn_routine.jrxml"
             else -> throw OperationException(

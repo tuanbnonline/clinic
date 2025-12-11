@@ -5,9 +5,12 @@ import vn.vietlife.paraclinicalservice.lab.shared.dto.ResultHeaderResponse
 
 class PathologyServiceTestResultRequest(
     var note: String? = null,
-    var grossDescription: String? = null,
-    var microscopicDescription: String? = null,
-    var histopathologicalDiagnosis: String? = null,
+    var grossDescription: String? = null,//mô tả đại thể
+    var microscopicDescription: String? = null,//mô tả vi thể
+    var histopathologicalDiagnosis: String? = null,//Chẩn đoán mô bệnh học
+    var interpretation: String? = null,//Bàn luận:
+    var recommendations: String? = null,//Khuyến nghị
+    var consultation: String? = null  // Hội chẩn
 ): ResultHeaderRequest()
 
 class PathologyServiceTestResultResponse(
@@ -15,5 +18,8 @@ class PathologyServiceTestResultResponse(
     var grossDescription: String? = null,//mô tả đại thể
     var microscopicDescription: String? = null,//mô tả vi thể
     var histopathologicalDiagnosis: String? = null,//Chẩn đoán mô bệnh học
+    var interpretation: String? = null,//Bàn luận:
+    var recommendations: String? = null,//Khuyến nghị
+    var consultation: String? = null  // Hội chẩn
 ): ResultHeaderResponse()
 

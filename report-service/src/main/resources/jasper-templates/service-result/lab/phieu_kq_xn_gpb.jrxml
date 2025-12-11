@@ -167,23 +167,23 @@
 			<text><![CDATA[Nhận xét đại thể:]]></text>
 			<property name="com.jaspersoft.studio.unit.height" value="px"/>
 		</element>
-		<element kind="textField" uuid="456aae0d-de80-4ae0-b298-b174897b4cbc" x="60" y="202" width="320" height="13" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="small">
+		<element kind="textField" uuid="456aae0d-de80-4ae0-b298-b174897b4cbc" x="3" y="215" width="378" height="13" textAdjust="StretchHeight" blankWhenNull="true" italic="true" vTextAlign="Middle" style="small">
 			<expression><![CDATA[$P{DAI_THE}]]></expression>
 			<property name="com.jaspersoft.studio.unit.height" value="px"/>
 		</element>
-		<element kind="staticText" uuid="72b0a732-ad39-40d3-b2df-b9a4598849b8" x="0" y="240" width="57" height="13" bold="true" vTextAlign="Middle" style="small">
+		<element kind="staticText" uuid="72b0a732-ad39-40d3-b2df-b9a4598849b8" x="0" y="252" width="57" height="13" bold="true" vTextAlign="Middle" style="small">
 			<text><![CDATA[Nhận xét vi thể:]]></text>
 			<property name="com.jaspersoft.studio.unit.height" value="px"/>
 		</element>
-		<element kind="textField" uuid="fa28c1da-81ce-4a7f-90ab-b442322e1cbd" x="57" y="240" width="322" height="13" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="small">
+		<element kind="textField" uuid="fa28c1da-81ce-4a7f-90ab-b442322e1cbd" x="3" y="265" width="379" height="13" textAdjust="StretchHeight" blankWhenNull="true" italic="true" vTextAlign="Middle" style="small">
 			<expression><![CDATA[$P{VI_THE}]]></expression>
 			<property name="com.jaspersoft.studio.unit.height" value="px"/>
 		</element>
-		<element kind="staticText" uuid="45e2fba1-e78b-4d07-b506-9e29c5f278a2" x="0" y="320" width="88" height="13" bold="true" vTextAlign="Middle" style="small">
+		<element kind="staticText" uuid="45e2fba1-e78b-4d07-b506-9e29c5f278a2" x="1" y="310" width="88" height="13" bold="true" vTextAlign="Middle" style="small">
 			<text><![CDATA[Chẩn đoán mô bệnh học:]]></text>
 			<property name="com.jaspersoft.studio.unit.height" value="px"/>
 		</element>
-		<element kind="textField" uuid="56fc9edf-4fa3-4d7e-9cc7-2a4dedcf4d75" x="88" y="320" width="291" height="13" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="small">
+		<element kind="textField" uuid="56fc9edf-4fa3-4d7e-9cc7-2a4dedcf4d75" x="4" y="323" width="375" height="13" textAdjust="StretchHeight" blankWhenNull="true" italic="false" bold="true" vTextAlign="Middle" style="small">
 			<expression><![CDATA[$P{CD_MO_BENH_HOC}]]></expression>
 			<property name="com.jaspersoft.studio.unit.height" value="px"/>
 		</element>
@@ -191,7 +191,7 @@
 			<text><![CDATA[Bàn luận:]]></text>
 			<property name="com.jaspersoft.studio.unit.height" value="px"/>
 		</element>
-		<element kind="textField" uuid="a59fa7a8-fa8f-4bf7-8c15-687fddd72413" x="36" y="350" width="343" height="13" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="small">
+		<element kind="textField" uuid="a59fa7a8-fa8f-4bf7-8c15-687fddd72413" x="3" y="360" width="377" height="13" textAdjust="StretchHeight" blankWhenNull="true" bold="false" vTextAlign="Middle" style="small">
 			<expression><![CDATA[$P{BAN_LUAN}]]></expression>
 			<property name="com.jaspersoft.studio.unit.height" value="px"/>
 		</element>
@@ -207,7 +207,7 @@
 			<text><![CDATA[Hội chẩn:]]></text>
 			<property name="com.jaspersoft.studio.unit.height" value="px"/>
 		</element>
-		<element kind="textField" uuid="d3ac32fe-ad0a-4daa-9ac1-bfb4f111d02a" x="35" y="410" width="342" height="13" blankWhenNull="true" vTextAlign="Middle" style="small">
+		<element kind="textField" uuid="d3ac32fe-ad0a-4daa-9ac1-bfb4f111d02a" x="35" y="410" width="344" height="13" blankWhenNull="true" vTextAlign="Middle" style="small">
 			<expression><![CDATA[$P{HOI_CHAN}]]></expression>
 			<property name="com.jaspersoft.studio.unit.height" value="px"/>
 		</element>
