@@ -43,4 +43,5 @@ class SpecimenReceptionResponse {
     var collectedBy: UUID? = null
     var collectedName: String? = null
     var collectedAt: LocalDateTime? = null
+    var estimateAt: LocalDateTime? = null// Thời gian dự kiến nhận kết quả của dịch vụ: Tính bằng phút
 }

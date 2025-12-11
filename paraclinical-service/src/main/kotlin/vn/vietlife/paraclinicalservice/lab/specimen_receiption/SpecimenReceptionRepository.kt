@@ -58,7 +58,8 @@ class SpecimenReceptionJDBCClient(private val jdbcClient: JdbcClient) {
             clsp.order_at AS orderAt,
             clsp.collected_by AS collectedBy,
             se_collected_by.full_name AS collectedName,
-            clsp.collected_at AS collectedAt
+            clsp.collected_at AS collectedAt,
+            clsp.estimate_at AS estimateAt
         FROM hms.specimen clsp
         LEFT JOIN hms.register hr ON hr.id=clsp.register_id AND hr.is_deleted = FALSE AND hr.is_active = TRUE
         LEFT JOIN hms.register_order hro ON hro.id=clsp.register_order_id AND hro.is_deleted = FALSE AND hro.is_active = TRUE

@@ -133,7 +133,7 @@ class LabTestResultService(
                     sParameterByServiceId?.forEach { sParameter ->
                         val specimenTest = SpecimenTest().apply {
                             this.sid = sid
-                            barcode = sid
+                            barcode?.add(sid)
                             serviceId = sParameter.serviceId
                             parameterId = sParameter.id
                             parameterCode = sParameter.parameterCode
@@ -146,8 +146,8 @@ class LabTestResultService(
                     val sParameter = sParameterByServiceId?.first()
                     val specimenTest = SpecimenTest().apply {
                         this.sid = sid
-                        barcode = sid
-                        serviceId = sParameter?.serviceId
+                        barcode?.add(sid)
+                        serviceId = sParameter?.serviceId ?: prescribedService.serviceId
                         parameterId = sParameter?.id
                         parameterCode = sParameter?.parameterCode
                         status = SpecimenTestStatus.DRAFT

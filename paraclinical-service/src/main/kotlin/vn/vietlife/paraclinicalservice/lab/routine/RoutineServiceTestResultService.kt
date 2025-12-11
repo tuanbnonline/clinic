@@ -254,9 +254,4 @@ class RoutineServiceTestResultService(
 
         return dto
     }
-
-    @Transactional
-    fun cancelResult(resultHeaderId: UUID) {
-        labServiceResultHeaderService.findById(resultHeaderId).status = ClsServiceResultHeaderStatus.CANCEL
-    }
 }

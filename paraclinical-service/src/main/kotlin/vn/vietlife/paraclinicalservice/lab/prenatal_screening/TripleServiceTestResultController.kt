@@ -65,4 +65,10 @@ class TripleServiceTestResultController(//Triple Test Result
     fun deliveryResult(
         @PathVariable resultHeaderId: UUID
     ) = BaseResponse(tripleServiceTestResultService.deliveryResult(resultHeaderId))
+
+    //huy ket qua
+    @PutMapping("/{resultHeaderId}/cancel")
+    fun cancelResult(
+        @PathVariable resultHeaderId: UUID,
+    ) = BaseResponse(tripleServiceTestResultService.cancelResult(resultHeaderId))
 }

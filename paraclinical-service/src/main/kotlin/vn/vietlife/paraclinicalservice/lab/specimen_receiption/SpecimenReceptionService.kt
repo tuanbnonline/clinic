@@ -19,6 +19,7 @@ import vn.vietlife.paraclinicalservice.lab.event.Lab2LisEvent
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenService
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenTestService
 import vn.vietlife.utils.exception.NotFoundException
+import vn.vietlife.utils.exception.OperationException
 import vn.vietlife.utils.exception.ValidationException
 import vn.vietlife.utils.feign.AdminClient
 import vn.vietlife.utils.feign.OutpatientClient
@@ -36,7 +37,7 @@ class SpecimenReceptionService(
     val eventPublisher: ApplicationEventPublisher,
     val modelMapper: ModelMapper,
     val adminClient: AdminClient,
-    val outpatientClient: OutpatientClient
+    val outpatientClient: OutpatientClient,
 ) {
     fun findBySid(sid: String): SpecimenReceptionResponse {
         return specimenReceptionJDBCClient.findBySid(sid)
@@ -62,7 +63,17 @@ class SpecimenReceptionService(
         val specimen = specimenService.findBySid(sid)
         modelMapper.map(param, specimen)
         specimen.status = SpecimenStatus.COLLECTED
-        specimen.collectedAt = LocalDateTime.now()
+        val now = LocalDateTime.now()
+        specimen.collectedAt = now
+        val serviceIds = specimenTestService.findAllBySid(sid).map { it.serviceId!! }.toSet()
+        adminClient.findAllServiceDetailByIdIn(serviceIds).run {
+            if (this.status == HttpStatus.OK.value()) this.data else throw OperationException(
+                "adminClient.findAllServiceDetailByIdIn.failed",
+                "Có lỗi khi lấy thông tin dịch vụ."
+            )
+        }?.mapNotNull { it.timeProcess }?.maxOrNull()?.let {
+            specimen.estimateAt = now.plusMinutes(it.toLong())
+        }
 
         val serviceResultHeaders = labServiceResultHeaderService.findAllByRegisterOrderId(specimen.registerOrderId!!)
         serviceResultHeaders.forEach {
@@ -84,8 +95,11 @@ class SpecimenReceptionService(
             }
     }
 
-    fun findAllBarcodeBySid(sid: String, pageable: Pageable): Page<String> {
-        val barcodes = specimenService.findAllBarcodeBySid(sid)
+    fun findAllBarcodeBySid(sid: String, serviceId: UUID, pageable: Pageable): Page<String> {
+        val barcodes =
+            specimenTestService.findAllBySidAndServiceId(sid, serviceId)
+                .map { it.barcode!! }
+                .flatMap { it }.toSet()
         val pageable: Pageable = PageRequest.of(pageable.pageNumber, pageable.pageSize)
         val paged: MutableList<String> = barcodes.stream()
             .skip(pageable.pageNumber.toLong() * pageable.pageSize)
@@ -104,7 +118,7 @@ class SpecimenReceptionService(
         val barcode = "${sid}_${max + 1}"
         specimen.barcode!!.add(barcode)
         specimenTestService.findAllBySidAndServiceId(sid, serviceId).forEach {
-            it.barcode = barcode
+            it.barcode?.add(barcode)
         }
     }
 }

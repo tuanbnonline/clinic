@@ -39,6 +39,8 @@ class Specimen(
     var collectedAt: LocalDateTime? = null,
     var collectedBy: UUID? = null,
 
+    var estimateAt: LocalDateTime? = null, // Thời gian dự kiến nhận kết quả của dịch vụ: Tính bằng phút
+
     var receivedBy: UUID? = null, //nguoi nhan mau
     var receivedAt: LocalDateTime? = null,
 
