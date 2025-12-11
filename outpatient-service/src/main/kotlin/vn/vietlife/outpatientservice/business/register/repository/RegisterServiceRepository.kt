@@ -464,7 +464,7 @@ ORDER BY rs.created_at DESC
        s.service_group_id                   AS serviceGroupId,
        rs.register_order_id                 AS registerOrderId,
        rs.service_id                        AS serviceId,
-       (ei.icd_code || '-' || ei.icd_content) AS icdContent,
+       (eo.preliminary_diagnosis)           AS preliminaryDiagnosis,
        rs.status                            AS status,
        p.id                                 AS patientId,
        r.id                                 AS registerId,
@@ -480,8 +480,8 @@ FROM hms.register_service rs
          LEFT JOIN system.sys_category gender
                    ON p.gender = gender.id AND gender.is_deleted = FALSE AND gender.is_active = TRUE
          LEFT JOIN system.sys_employee e ON rs.user_order = e.id
-         LEFT JOIN hms.exam ex ON rs.register_id = ex.register_id AND rs.service_id = ex.service_id
-         LEFT JOIN hms.exam_icd ei ON ei.exam_id = ex.id AND ei.type = cast(:#{#examIcdType.name} as hms.exam_icd_type)
+         LEFT JOIN hms.exam ex ON rs.exam_id = ex.id 
+         LEFT JOIN hms.exam_overview eo ON eo.exam_id = ex.id 
 WHERE rs.is_active = TRUE
   AND rs.is_deleted = FALSE
   AND r.is_active = TRUE
