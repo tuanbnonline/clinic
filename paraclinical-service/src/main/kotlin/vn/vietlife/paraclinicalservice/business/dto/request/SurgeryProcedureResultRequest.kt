@@ -18,7 +18,7 @@ data class SurgeryProcedureResultRequest(
         return ServiceResultHeader(
             id = this.general?.serviceResultHeaderId,
             registerServiceId = this.general?.registerServiceId,
-//            deptOrder = this.general?.deptOrderId,
+            deptService = this.general?.deptServiceId,
             reportedBy = this.general?.reportedById,
             reportedAt = this.general?.reportedTime,
             signedBy = this.general?.signedById,
@@ -40,13 +40,14 @@ data class SurgeryProcedureResultGeneral(
     var anesthesiaTypeId: UUID? = null,
     var startTime: LocalDateTime? = null,
     var endTime: LocalDateTime? = null,
-    var deptOrderId: UUID? = null,
+    var deptServiceId: UUID? = null,
     var reportedTime: LocalDateTime? = null,
     //Id nhan vien
     var reportedById: UUID? = null,
     var summary: String? = null,
     var resultConclusion: String? = null,
     var reportFile: MultipartFile? = null,
+    var deleteFile: Boolean = false,
     var signedTime: LocalDateTime? = null,
     //Id nhan vien
     var signedById: UUID? = null,

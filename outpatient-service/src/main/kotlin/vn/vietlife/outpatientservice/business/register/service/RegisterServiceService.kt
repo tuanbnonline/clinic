@@ -1207,4 +1207,10 @@ class RegisterServiceService(
             registerServiceRepository.save(this)
         }
     }
+
+    fun patchValue(id: UUID, data: Map<String, Any?>): RegisterServiceEntity {
+        val entity = findById(id)
+        entity.patchValue(data)
+        return registerServiceRepository.save(entity)
+    }
 }

@@ -30,7 +30,7 @@ interface ServiceResultProcedureRepository : JpaRepository<ServiceResultProcedur
         srp.result_conclusion as conclusion, srh.signed_at as signedTime,
         signedBy.full_name as signedByName,
         reportedBy.full_name as reportedByName,
-        srh.dept_service as deptOrderId,
+        srh.dept_service as deptServiceId,
         practiceMethod.name as practiceMethodName,
         anesthesiaType.name as anesthesiaTypeName
         from hms.service_result_procedure srp
@@ -46,10 +46,10 @@ interface ServiceResultProcedureRepository : JpaRepository<ServiceResultProcedur
 
     @Query(
         """
-        select srh.register_service_id as id, rs.status as status
-        from hms.service_result_procedure srp 
-            join hms.service_result_header srh on srp.result_header_id = srp.id
-            left join hms.register_service rs on srh.register_service_id = rs.id and rs.is_deleted = false    
+        select rs.id as id, rs.status as status
+        from hms.service_result_procedure srp
+                 join hms.service_result_header srh on srp.result_header_id = srh.id
+                 join hms.register_service rs on srh.register_service_id = rs.id
         where srp.id = :id
     """, nativeQuery = true
     )

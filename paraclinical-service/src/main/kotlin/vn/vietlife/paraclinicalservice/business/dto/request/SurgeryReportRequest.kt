@@ -17,6 +17,7 @@ data class SurgeryReportRequest(
     var surgeryBrief: String? = null,
 
     var attachments: MutableList<MultipartFile>? = null,
+    var deleteAttachmentIds: MutableList<UUID>? = null,
     var resultSummary: String? = null,
     var recommendation: String? = null,
     var signedBy: UUID? = null,

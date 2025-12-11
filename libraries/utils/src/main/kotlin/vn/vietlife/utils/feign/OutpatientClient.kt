@@ -85,4 +85,10 @@ interface OutpatientClient {
         @RequestParam startTime: LocalDateTime? = null,
         @RequestParam setStartTime: Boolean = false,
     ): FeignResponse<RegisterServiceFeignResponse>
+
+    @PutMapping("/api/v1/register-service/{id}/patch-value")
+    fun patchValueRegisterService(
+        @PathVariable id: UUID,
+        @RequestBody data: Map<String, Any?>,
+    ): FeignResponse<Any>
 }

@@ -119,4 +119,98 @@ class RegisterServiceEntity(
         isActive = true,
         isDeleted = false,
     )
+
+    fun patchValue(value: Map<String, Any?>) {
+        value.forEach { (key, value) ->
+            val v = convert(key, value)
+
+            when (key) {
+                "siteId" -> this.siteId = v as UUID?
+                "regNum" -> this.regNum = v as String?
+                "patientId" -> this.patientId = v as UUID?
+                "registerId" -> this.registerId = v as UUID?
+                "examId" -> this.examId = v as UUID?
+                "registerOrderNumber" -> this.registerOrderNumber = v as String?
+                "registerOrderId" -> this.registerOrderId = v as UUID?
+                "orderType" -> this.orderType = v as? RegisterOrderType
+                "serviceTypeId" -> this.serviceTypeId = v as UUID?
+                "serviceGroupId" -> this.serviceGroupId = v as UUID?
+                "serviceId" -> this.serviceId = v as UUID?
+                "typePriceId" -> this.typePriceId = v as UUID?
+                "priceId" -> this.priceId = v as UUID?
+                "price" -> this.price = v as? BigDecimal
+                "quantity" -> this.quantity = v as? Int
+                "additionalFee" -> this.additionalFee = v as? BigDecimal
+                "cost" -> this.cost = v as? BigDecimal
+                "isPayBefore" -> this.isPayBefore = v as? Boolean
+                "isCombo" -> this.isCombo = v as? Boolean
+                "comboId" -> this.comboId = v as UUID?
+                "comboPrice" -> this.comboPrice = v as? BigDecimal
+                "isCancel" -> this.isCancel = v as? Boolean
+                "isVnIns" -> this.isVnIns = v as? Boolean
+                "vnInsRate" -> this.vnInsRate = v as? Double
+                "vnInsPay" -> this.vnInsPay = v as? BigDecimal
+                "pay" -> this.pay = v as? BigDecimal
+                "deptOrder" -> this.deptOrder = v as UUID?
+                "userOrder" -> this.userOrder = v as UUID?
+                "areaId" -> this.areaId = v as UUID?
+                "deptService" -> this.deptService = v as UUID?
+                "userService" -> this.userService = v as UUID?
+                "feeId" -> this.feeId = v as UUID?
+                "status" -> this.status = v as? RegisterServiceStatus
+                "feeStatus" -> this.feeStatus = v as? FeeStatus
+                "isActive" -> this.isActive = v as? Boolean
+                "isDeleted" -> this.isDeleted = v as? Boolean
+                "isFilm" -> this.isFilm = v as? Boolean
+                "startTime" -> this.startTime = v as? LocalDateTime
+                "confirmAt" -> this.confirmAt = v as? LocalDateTime
+                "userConfirm" -> this.userConfirm = v as UUID?
+                "source" -> this.source = v as? RegisterServiceSource
+            }
+        }
+    }
+
+    private fun convert(key: String, value: Any?): Any? {
+        if (value == null) return null
+
+        return when (key) {
+            "siteId",
+            "patientId",
+            "registerId",
+            "examId",
+            "registerOrderId",
+            "serviceTypeId",
+            "serviceGroupId",
+            "serviceId",
+            "typePriceId",
+            "priceId",
+            "comboId",
+            "deptOrder",
+            "userOrder",
+            "areaId",
+            "deptService",
+            "userService",
+            "feeId",
+            "userConfirm",
+                -> UUID.fromString(value.toString())
+
+            "price", "comboPrice", "additionalFee", "cost", "vnInsPay", "pay" ->
+                BigDecimal(value.toString())
+
+            "vnInsRate" -> value.toString().toDouble()
+
+            "quantity" -> value.toString().toInt()
+
+            "status" -> RegisterServiceStatus.valueOf(value.toString())
+            "feeStatus" -> FeeStatus.valueOf(value.toString())
+            "orderType" -> RegisterOrderType.valueOf(value.toString())
+            "source" -> RegisterServiceSource.valueOf(value.toString())
+
+            "startTime", "confirmAt" ->
+                LocalDateTime.parse(value.toString())
+
+            // String, Boolean giữ nguyên
+            else -> value
+        }
+    }
 }

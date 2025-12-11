@@ -178,4 +178,12 @@ class RegisterServiceController(
     ) = BaseResponse(
         registerServiceService.changeStatusRegisterService(id, status, startTime, setStartTime)
     )
+
+    @PutMapping("/{id}/patch-value")
+    fun patchValueRegisterService(
+        @PathVariable id: UUID,
+        @RequestBody data: Map<String, Any?>,
+    ) = BaseResponse(
+        registerServiceService.patchValue(id, data)
+    )
 }
