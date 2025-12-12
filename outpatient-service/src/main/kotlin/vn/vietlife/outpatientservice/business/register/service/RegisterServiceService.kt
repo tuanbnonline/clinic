@@ -870,6 +870,11 @@ class RegisterServiceService(
                 it.status = registerServiceStatus
                 it.userService = userService
                 it.isFilm = isFilm
+                it.startTime = if (registerServiceStatus == RegisterServiceStatus.EXECUTING)
+                    LocalDateTime.now()
+                else
+                    entity.startTime
+
                 registerServiceRepository.save(it)
             }
         } catch (e: Exception) {
