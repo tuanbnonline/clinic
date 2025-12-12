@@ -4,6 +4,7 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
+import vn.vietlife.core.constant.outpatient.RegisterOrderStatus
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenRepository
 
 @Repository
@@ -18,6 +19,7 @@ interface PendingSpecimenCollectionRepository : SpecimenRepository {
             hp.phone_number AS phoneNumber,
             hp.full_address AS fullAddress,
             hro.register_order_number AS registerOrderNumber,
+            hro.status AS registerOrderStatus,
             hro.payment_status AS paymentStatus,
             hro.is_out_service AS outService,
             hro.scope AS scope,
@@ -40,7 +42,7 @@ interface PendingSpecimenCollectionRepository : SpecimenRepository {
         LEFT JOIN system.sys_service_group ssg ON ssg.id=hro.service_group_id AND ssg.is_deleted = FALSE AND ssg.is_active = TRUE
         LEFT JOIN system.sys_department sd_dept_service ON sd_dept_service.id=hro.dept_service AND sd_dept_service.is_deleted = FALSE AND sd_dept_service.is_active = TRUE
         WHERE
-            hro.status = 'PENDING'
+            hro.status = ANY(CAST(:#{#searchModel.registerOrderStatuses} AS hms.register_order_status[]))
             AND (coalesce(:#{#searchModel.sid},null) is null or lower(clsp.sid) like concat('%',lower(:#{#searchModel.sid}),'%') )
             AND (coalesce(:#{#searchModel.registerCode},null) is null or lower(hro.reg_num) like concat('%',lower(:#{#searchModel.registerCode}),'%') )
             AND (coalesce(:#{#searchModel.pid},null) is null or lower(hp.code) like concat('%',lower(:#{#searchModel.pid}),'%') )

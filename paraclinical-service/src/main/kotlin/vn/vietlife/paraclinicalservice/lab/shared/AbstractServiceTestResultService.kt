@@ -83,6 +83,12 @@ abstract class AbstractServiceTestResultService(
     }
 
     @Transactional
+    open fun cancelResult(resultHeaderId: UUID) {
+        val serviceResultHeader = getServiceResultHeaderByResultHeaderId(resultHeaderId)
+        serviceResultHeader.status = ClsServiceResultHeaderStatus.CANCEL
+    }
+
+    @Transactional
     open fun deliveryResult(resultHeaderId: UUID): ServiceResultHeader {
         val serviceResultHeader = getServiceResultHeaderByResultHeaderId(resultHeaderId)
         val allConfirmed = isAllConfirmed(resultHeaderId)

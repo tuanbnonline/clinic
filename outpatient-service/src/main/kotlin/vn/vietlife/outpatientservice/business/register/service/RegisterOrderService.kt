@@ -4,6 +4,7 @@ import org.springframework.context.event.EventListener
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import vn.vietlife.core.constant.Scope
 import vn.vietlife.core.constant.CategoryGroupCode
 import vn.vietlife.core.constant.outpatient.RegisterOrderStatus
 import vn.vietlife.core.constant.user.UserStatus
@@ -125,7 +126,8 @@ class RegisterOrderService(
                 deptOrder = registerServiceInfo.deptOrder ?: requestUtils.getDepartmentId(),
                 deptService = registerServiceInfo.deptService,
                 userOrder = registerServiceInfo.userOrder ?: requestUtils.getEmployeeId(),
-                status = RegisterOrderStatus.CREATED
+                status = RegisterOrderStatus.CREATED,
+                scope = Scope.OUTPATIENT.name
             )
         }
 
@@ -199,9 +201,9 @@ class RegisterOrderService(
         }
     }
 
-    fun updateRegisterOrderExecuting(registerOrderIds: List<UUID>) {
+    fun updateRegisterOrderStatus(registerOrderIds: List<UUID>, status: RegisterOrderStatus) {
         registerOrderRepository.findAllById(registerOrderIds).forEach {
-            it.status = RegisterOrderStatus.EXECUTING
+            it.status = status
         }
     }
 }

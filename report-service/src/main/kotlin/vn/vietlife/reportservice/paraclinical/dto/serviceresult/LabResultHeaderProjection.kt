@@ -14,6 +14,7 @@ class LabResultHeaderProjection {
 
     var resultHeaderId: UUID? = null
     var resultHeaderCode: String? = null
+    var serviceGroupCode: String? = null
     var registerOrderId: UUID? = null
     var customerCode: String? = null
     var pid: String? = null
@@ -33,6 +34,7 @@ class LabResultHeaderProjection {
     var collectedByName: String? = null //nguoi lay mau
     var sid: String? = null //nguoi lay mau
     var collectedAt: LocalDateTime? = null
+    var samplingSite: String? = null
 
     var signedByName: String? = null
     var signedAt: LocalDateTime? = null

@@ -1,5 +1,5 @@
 <!-- Created with Jaspersoft Studio version 7.0.3.final using JasperReports Library version 7.0.3-41034ca841d452f3305ba55b9042260aaa1ab5dd  -->
-<jasperReport name="PHIEU_KQ_XN_ROUTINE" language="java" columnCount="1" pageWidth="420" pageHeight="595" whenNoDataType="AllSectionsNoDetail" columnWidth="380" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="93550541-e25a-4ea9-931e-e1a733e7f97d">
+<jasperReport name="PHIEU_KQ_XN_ROUTINE" language="java" columnCount="1" pageWidth="420" pageHeight="595" whenNoDataType="AllSectionsNoDetail" columnWidth="380" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="5" uuid="93550541-e25a-4ea9-931e-e1a733e7f97d">
 	<property name="com.jaspersoft.studio.unit." value="pixel"/>
 	<property name="com.jaspersoft.studio.unit.pageHeight" value="pixel"/>
 	<property name="com.jaspersoft.studio.unit.pageWidth" value="pixel"/>
@@ -11,7 +11,7 @@
 	<property name="com.jaspersoft.studio.unit.columnSpacing" value="pixel"/>
 	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="One Empty Record"/>
 	<property name="com.jaspersoft.studio.report.description" value="Phiếu KQ XN nhóm dịch vụ: NT,HH,SH,MD"/>
-	<style name="base" fontName="DejaVu Sans" fontSize="9.0" pdfFontName="fonts/times.ttf" pdfEncoding="Identity-H" pdfEmbedded="true"/>
+	<style name="base" fontName="Times New Roman" fontSize="9.0" pdfFontName="fonts/times.ttf" pdfEncoding="Identity-H" pdfEmbedded="true"/>
 	<style name="title" style="base" fontSize="8.0"/>
 	<style name="bold" style="base" bold="true"/>
 	<style name="small" style="base" fontSize="8.0"/>
@@ -48,6 +48,8 @@
 	<parameter name="NOTE" class="java.lang.String"/>
 	<parameter name="SIGNED_AT_SUMMARY" class="java.lang.String"/>
 	<parameter name="REPORTED_AT_SUMMARY" class="java.lang.String"/>
+	<parameter name="PRINTER_NAME" class="java.lang.String"/>
+	<parameter name="PRINTED_AT" class="java.lang.String"/>
 	<field name="serviceId" class="java.lang.String"/>
 	<field name="serviceName" class="java.lang.String"/>
 	<field name="parameterName" class="java.lang.String"/>
@@ -57,14 +59,16 @@
 	<field name="labAnalyzerCode" class="java.lang.String"/>
 	<field name="abnormalFlag" class="java.lang.String"/>
 	<field name="testParameter" class="java.lang.Boolean"/>
-	<variable name="df" class="java.lang.String"/>
+	<variable name="CurrentPageNumber" calculation="System" class="java.util.concurrent.atomic.AtomicInteger">
+		<initialValueExpression><![CDATA[new java.util.concurrent.atomic.AtomicInteger(1)]]></initialValueExpression>
+	</variable>
 	<group name="ServiceGroup">
 		<expression><![CDATA[$F{serviceId}]]></expression>
 		<groupHeader>
 			<band height="14">
 				<printWhenExpression><![CDATA[$F{testParameter} == true]]></printWhenExpression>
 				<element kind="textField" uuid="1326dd42-e302-45df-9c97-b27425481d5c" mode="Opaque" x="0" y="-1" width="380" height="15" backcolor="#E0E0E0" fontName="Times New Roman" linkType="None" linkTarget="Self" vTextAlign="Middle" style="cell">
-					<expression><![CDATA[$F{parameterName}]]></expression>
+					<expression><![CDATA[$F{serviceName}]]></expression>
 					<box style="cell">
 						<pen lineWidth="0.5" lineColor="#000000"/>
 					</box>
@@ -76,24 +80,28 @@
 		<element kind="image" uuid="08fb78ac-7014-47d2-86ca-5bf2c7e7f992" x="0" y="0" width="95" height="40">
 			<expression><![CDATA[$P{LOGO}]]></expression>
 		</element>
-		<element kind="textField" uuid="f98e1e56-bd39-49c5-be81-60919f129c57" stretchType="ElementGroupHeight" x="120" y="0" width="260" height="15" fontName="Times New Roman" fontSize="8.0" textAdjust="StretchHeight" blankWhenNull="true" bold="true" hTextAlign="Right" vTextAlign="Middle" style="base">
+		<element kind="textField" uuid="f98e1e56-bd39-49c5-be81-60919f129c57" stretchType="ElementGroupHeight" x="120" y="0" width="260" height="10" fontName="Times New Roman" fontSize="8.0" textAdjust="StretchHeight" blankWhenNull="true" bold="true" hTextAlign="Right" vTextAlign="Middle" style="base">
 			<expression><![CDATA[$P{SITE_NAME}]]></expression>
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
 		</element>
-		<element kind="textField" uuid="e1513a52-8db2-46b6-9c96-eea521a8a8ee" stretchType="ContainerHeight" x="120" y="9" width="260" height="15" fontName="Times New Roman" fontSize="8.0" textAdjust="StretchHeight" blankWhenNull="true" bold="false" hTextAlign="Right" vTextAlign="Middle" style="base">
+		<element kind="textField" uuid="e1513a52-8db2-46b6-9c96-eea521a8a8ee" stretchType="ContainerHeight" x="120" y="10" width="260" height="10" fontName="Times New Roman" fontSize="8.0" textAdjust="StretchHeight" blankWhenNull="true" bold="false" hTextAlign="Right" vTextAlign="Middle" style="base">
 			<expression><![CDATA[$P{SITE_ADDRESS}]]></expression>
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
 		</element>
-		<element kind="textField" uuid="69201092-c2d1-4411-ae24-7f0c34f795e4" positionType="Float" x="120" y="18" width="260" height="15" fontName="Times New Roman" fontSize="8.0" textAdjust="StretchHeight" blankWhenNull="true" bold="false" hTextAlign="Right" vTextAlign="Middle" style="base">
+		<element kind="textField" uuid="69201092-c2d1-4411-ae24-7f0c34f795e4" stretchType="ContainerHeight" x="120" y="20" width="260" height="10" fontName="Times New Roman" fontSize="8.0" textAdjust="StretchHeight" blankWhenNull="true" bold="false" hTextAlign="Right" vTextAlign="Middle" style="base">
 			<printWhenExpression><![CDATA[
                 $P{SITE_WEBSITE} == null || $P{SITE_WEBSITE}.isEmpty()]]></printWhenExpression>
 			<expression><![CDATA["SĐT: " + $P{SITE_PHONE}]]></expression>
 		</element>
-		<element kind="textField" uuid="cd71f371-8add-41b9-a19c-38e56847efc4" positionType="Float" x="120" y="32" width="260" height="15" fontName="Times New Roman" fontSize="8.0" textAdjust="StretchHeight" blankWhenNull="true" bold="false" hTextAlign="Right" vTextAlign="Middle" style="base">
+		<element kind="textField" uuid="cd71f371-8add-41b9-a19c-38e56847efc4" stretchType="ContainerHeight" x="120" y="30" width="260" height="10" fontName="Times New Roman" fontSize="8.0" textAdjust="StretchHeight" blankWhenNull="true" bold="false" hTextAlign="Right" vTextAlign="Middle" style="base">
 			<printWhenExpression><![CDATA[
                 $P{SITE_WEBSITE} != null && !$P{SITE_WEBSITE}.isEmpty()]]></printWhenExpression>
 			<expression><![CDATA["Web: " + $P{SITE_WEBSITE}]]></expression>
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
 		</element>
-		<element kind="textField" uuid="702ea492-40b1-4a68-891a-72a2845d32d6" positionType="Float" x="120" y="45" width="260" height="15" fontName="Times New Roman" fontSize="8.0" textAdjust="StretchHeight" blankWhenNull="true" bold="false" hTextAlign="Right" vTextAlign="Middle" style="base">
+		<element kind="textField" uuid="702ea492-40b1-4a68-891a-72a2845d32d6" x="120" y="40" width="260" height="10" fontName="Times New Roman" fontSize="8.0" textAdjust="StretchHeight" blankWhenNull="true" bold="false" hTextAlign="Right" vTextAlign="Middle" style="base">
 			<expression><![CDATA["Email: " + $P{SITE_EMAIL}]]></expression>
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
 		</element>
 		<element kind="textField" uuid="7aa80d82-06f0-48fc-b453-5f44d177bff3" x="105" y="70" width="150" height="15" fontName="Times New Roman" fontSize="8.0" bold="false" hTextAlign="Center" vTextAlign="Middle" style="base">
 			<expression><![CDATA["KẾT QUẢ XÉT NGHIỆM"]]></expression>
@@ -146,13 +154,10 @@
 		<element kind="textField" uuid="95a32ba6-53b5-499a-ac4a-cacd8cb810e8" x="259" y="174" width="121" height="15" fontName="Times New Roman" fontSize="8.0" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle" style="base">
 			<expression><![CDATA["Tình trạng mẫu: "]]></expression>
 		</element>
-		<element kind="component" uuid="1e6e0a98-c01b-478c-a0b1-d3d842a7fca4" x="130" y="90" width="100" height="20">
-			<component kind="barbecue" type="Code128A" drawText="true" checksumRequired="false" barHeight="50">
+		<element kind="component" uuid="1e6e0a98-c01b-478c-a0b1-d3d842a7fca4" x="130" y="90" width="100" height="30">
+			<component kind="barcode4j:Code128" moduleWidth="1.0">
 				<codeExpression><![CDATA[$P{RESULT_HEADER_CODE}]]></codeExpression>
 			</component>
-			<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
-			<property name="com.jaspersoft.studio.unit.barHeight" value="px"/>
-			<property name="com.jaspersoft.studio.unit.barWidth" value="px"/>
 		</element>
 		<element kind="textField" uuid="a0116924-73f8-4dad-b137-71fc994713dc" positionType="Float" x="259" y="116" width="120" height="15" fontName="Times New Roman" fontSize="8.0" textAdjust="StretchHeight" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle" style="base">
 			<expression><![CDATA["Giới tính: " + $P{PATIENT_GENDER}]]></expression>
@@ -252,6 +257,17 @@
 			<property name="com.jaspersoft.studio.layout" value="com.jaspersoft.studio.editor.layout.spreadsheet.SpreadsheetLayout"/>
 		</band>
 	</detail>
+	<pageFooter height="15">
+		<element kind="textField" uuid="39b10fde-7f27-49b6-bc01-dd02accd8aa3" x="0" y="7" width="140" height="8" fontSize="6.0" italic="true" vTextAlign="Middle" style="small">
+			<expression><![CDATA[$P{PRINTER_NAME} +" "+ $P{PRINTED_AT}]]></expression>
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+		</element>
+		<element kind="textField" uuid="16769736-6f8a-492d-b677-d8edebf5cbe6" x="280" y="7" width="100" height="8" fontSize="6.0" evaluationTime="Report" italic="true" hTextAlign="Right" vTextAlign="Middle" style="small">
+			<expression><![CDATA["Trang " + $V{CurrentPageNumber}.getAndIncrement() + " / " + $V{PAGE_COUNT}]]></expression>
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+		</element>
+		<property name="com.jaspersoft.studio.unit.height" value="px"/>
+	</pageFooter>
 	<summary height="148">
 		<element kind="textField" uuid="75029ba1-9655-4e87-b11c-97664227f215" positionType="Float" stretchType="ElementGroupBottom" x="0" y="11" width="380" height="15" fontName="Times New Roman" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Top" style="base">
 			<expression><![CDATA["Ghi chú: "+$P{NOTE}]]></expression>

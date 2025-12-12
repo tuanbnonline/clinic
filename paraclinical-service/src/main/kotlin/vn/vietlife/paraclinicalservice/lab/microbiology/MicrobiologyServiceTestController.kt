@@ -66,4 +66,10 @@ class MicrobiologyServiceTestController(//XN Vi Sinh
     fun deliveryResult(
         @PathVariable resultHeaderId: UUID,
     ) = BaseResponse(microbiologyServiceTestService.deliveryResult(resultHeaderId))
+
+    //huy ket qua
+    @PutMapping("/{resultHeaderId}/cancel")
+    fun cancelResult(
+        @PathVariable resultHeaderId: UUID,
+    ) = BaseResponse(microbiologyServiceTestService.cancelResult(resultHeaderId))
 }
