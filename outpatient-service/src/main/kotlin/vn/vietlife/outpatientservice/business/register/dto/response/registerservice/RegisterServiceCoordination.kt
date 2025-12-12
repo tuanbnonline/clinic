@@ -29,4 +29,5 @@ interface RegisterServiceCoordination {
     val registerId: UUID?
     val registerType: UUID?
     val preliminaryDiagnosis: String?
+    val startTime: LocalDateTime?
 }

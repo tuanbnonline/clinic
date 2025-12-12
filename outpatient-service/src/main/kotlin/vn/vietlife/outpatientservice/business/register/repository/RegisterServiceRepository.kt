@@ -356,7 +356,8 @@ WHERE rs.is_active = TRUE
        COALESCE(resource_visit.name, 'Khác') AS resourceVisit,
        COALESCE(e.full_name, '')             AS resourceUser,
        rs.status                             AS status,
-       rs.fee_status                         AS feeStatus
+       rs.fee_status                         AS feeStatus,
+       rs.is_film                            AS film
 
 FROM hms.register_service rs
          LEFT JOIN hms.register r ON r.id = rs.register_id
@@ -473,7 +474,8 @@ ORDER BY rs.created_at DESC
        rs.status                            AS status,
        p.id                                 AS patientId,
        r.id                                 AS registerId,
-       r.register_type                      AS registerType
+       r.register_type                      AS registerType,
+       rs.start_time                        AS startTime
 FROM hms.register_service rs
          LEFT JOIN hms.register r
                    ON r.id = rs.register_id
