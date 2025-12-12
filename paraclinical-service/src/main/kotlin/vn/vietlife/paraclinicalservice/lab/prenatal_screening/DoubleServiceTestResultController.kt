@@ -64,5 +64,12 @@ class DoubleServiceTestResultController(//Double Test Result
     fun deliveryResult(
         @PathVariable resultHeaderId: UUID
     ) = BaseResponse(doubleServiceTestResultService.deliveryResult(resultHeaderId))
+
+    //huy ket qua
+    @PutMapping("/{resultHeaderId}/cancel")
+    fun cancelResult(
+        @PathVariable resultHeaderId: UUID,
+    ) = BaseResponse(doubleServiceTestResultService.cancelResult(resultHeaderId))
+
 }
 

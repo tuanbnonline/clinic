@@ -14,4 +14,5 @@ data class InvoiceSeriesFeignResponse (
     var endNo: Int? = null,
     var currentNo: Int? = null,
     var status: InvoiceSeriesStatus? = null,
+    var priority: Boolean? = false,
 )

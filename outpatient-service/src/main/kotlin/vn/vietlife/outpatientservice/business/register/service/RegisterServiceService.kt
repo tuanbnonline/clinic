@@ -388,7 +388,6 @@ class RegisterServiceService(
         }
 
         registerServiceRepository.saveAll(registerServices)
-        eventPublisher.publishEvent(RegistrationServicePendingEvent(registerServices.mapNotNull { it.id }))
 
         return getPrescribedServices(register.id!!, examId)
     }
@@ -547,6 +546,7 @@ class RegisterServiceService(
                 order.paymentStatus =
                     if (countUnPaid > 0) RegisterOrderPaymentStatus.UN_COMPLETE_PAID
                     else RegisterOrderPaymentStatus.COMPLETE_PAID
+                order.status = RegisterOrderStatus.PENDING
 
                 order
             }
@@ -738,7 +738,7 @@ class RegisterServiceService(
                         serviceTypeId = serviceGroupMap[serviceMap[first.serviceId]?.serviceGroupId!!]?.typeId
 
                         //TODO: Tam thoi de la OUTPATIENT
-                        scope = "OUTPATIENT"
+                        Scope.OUTPATIENT.name
 
                         //TODO:Khi 2 dịch vụ cùng một nhóm dịch vụ nhưng khác nơi thực hiện thì chuyện gì sẽ xảy ra?
                         deptService = first.deptService
@@ -800,7 +800,6 @@ class RegisterServiceService(
 
         registerServices = registerServiceRepository.saveAll(registerServices)
 
-        eventPublisher.publishEvent(RegistrationServicePendingEvent(registerServices.mapNotNull { it.id }))
         return registerServices
     }
 
@@ -941,6 +940,7 @@ class RegisterServiceService(
                 status = RegisterServiceStatus.PENDING_EXECUTION
                 feeStatus = FeeStatus.UNPAID
                 isPayBefore = false
+                registerOrder.status = RegisterOrderStatus.PENDING
             } else {
                 status = RegisterServiceStatus.CREATED
                 feeStatus = FeeStatus.UNPAID
@@ -1178,10 +1178,10 @@ class RegisterServiceService(
         registerOrderRepository.save(registerOrder)
     }
 
-    fun updateRegisterServiceExecuting(registerServiceIds: List<UUID>) {
+    fun updateRegisterServiceStatus(registerServiceIds: List<UUID>, status: RegisterServiceStatus) {
         val registerServices = registerServiceRepository.findAllById(registerServiceIds)
         registerServices.forEach {
-            it.status = RegisterServiceStatus.EXECUTING
+            it.status = status
         }
         registerServices.map { it.registerId!! }
             .toSet()
@@ -1191,4 +1191,5 @@ class RegisterServiceService(
                 registerRepository.findAllById(it)
             }
     }
+
 }

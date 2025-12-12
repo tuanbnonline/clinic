@@ -1,6 +1,7 @@
 package vn.vietlife.outpatientservice.business.register.controller
 
 import org.springframework.web.bind.annotation.*
+import vn.vietlife.core.constant.outpatient.RegisterOrderStatus
 import vn.vietlife.outpatientservice.business.register.service.RegisterOrderService
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.payload.BaseResponse
@@ -12,9 +13,12 @@ class RegisterOrderController(
     private val registerServiceService: RegisterOrderService,
     private val requestUtils: RequestUtils,
 ) {
-
-    fun updateRegisterOrderExecuting(@RequestParam registerOrderIds: List<UUID>): Any {
-        return BaseResponse(registerServiceService.updateRegisterOrderExecuting(registerOrderIds))
+    @PutMapping("/status")
+    fun updateRegisterOrderExecuting(
+        @RequestParam registerOrderIds: List<UUID>,
+        @RequestBody status: RegisterOrderStatus
+    ): Any {
+        return BaseResponse(registerServiceService.updateRegisterOrderStatus(registerOrderIds, status))
     }
 
     @PostMapping("cancel")

@@ -8,6 +8,7 @@ import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.core.constant.file.ObjectType
+import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.paraclinicalservice.business.dto.ServiceResultRequest
 import vn.vietlife.paraclinicalservice.business.dto.request.ServiceResultRadiologyRequest
 import vn.vietlife.paraclinicalservice.business.dto.response.ServiceResultFunctionalTestWithFiles
@@ -19,6 +20,7 @@ import vn.vietlife.paraclinicalservice.business.entity.ServiceResultRadiology
 import vn.vietlife.paraclinicalservice.business.repository.ServiceResultRadiologyRepository
 import vn.vietlife.utils.feign.FileClient
 import vn.vietlife.utils.feign.dto.request.file.DeleteAttachmentFeignRequest
+import java.time.LocalDateTime
 import java.util.*
 
 @Service
@@ -81,22 +83,6 @@ class ServiceResultRadiologyService(
         attachFiles: List<MultipartFile>?
     ): UUID? {
         try {
-//            val serviceResultRadiology = ServiceResultRadiology().apply {
-//                resultHeaderId = serviceResultHeaderId
-//                this.registerServiceId = registerServiceId
-//                accessionNo = null
-//                studyDatetime = serviceResultRequest?.testDatetime
-//                modality = null
-//                machineId = serviceResultRequest?.machineId
-//                imageCount = serviceResultRequest?.imageCount
-//                reportText = serviceResultRequest?.summaryResult
-//                reportTemplateId = serviceResultRequest?.reportTemplateId
-//                pacsStudyUid = serviceResultRequest?.pacsStudyUid
-//                pacsSeriesInfo = serviceResultRequest?.pacsSeriesInfo.toString()
-//                note = null
-//                isFilmPrint = serviceResultRequest?.isFilmPrint ?: false
-//            }
-//            serviceResultRadiologyRepo.save(serviceResultRadiology)
 
             val serviceResultRadiology = serviceResultRequest?.registerServiceId?.let {
                 serviceResultRadiologyRepo.findByRegisterServiceIdAndResultHeaderId(
@@ -104,12 +90,14 @@ class ServiceResultRadiologyService(
                 )
             }
 
+            val flagCheck = serviceResultRequest?.registerServiceStatus == RegisterServiceStatus.PENDING_EXECUTION
+
             val radiology = if (serviceResultRadiology != null) {
                 serviceResultRadiology.apply {
                     resultHeaderId = serviceResultHeaderId
                     this.registerServiceId = registerServiceId
                     accessionNo = null
-                    studyDatetime = serviceResultRequest.testDatetime
+                    studyDatetime = if (flagCheck) LocalDateTime.now() else serviceResultRadiology.studyDatetime
                     modality = null
                     machineId = serviceResultRequest.machineId
                     imageCount = serviceResultRequest.imageCount
@@ -126,11 +114,12 @@ class ServiceResultRadiologyService(
                     resultHeaderId = serviceResultHeaderId
                     this.registerServiceId = registerServiceId
                     accessionNo = null
-                    studyDatetime = serviceResultRequest?.testDatetime
+                    studyDatetime = LocalDateTime.now()
                     modality = null
                     machineId = serviceResultRequest?.machineId
                     imageCount = serviceResultRequest?.imageCount
                     reportText = serviceResultRequest?.summaryResult
+
                     reportTemplateId = serviceResultRequest?.reportTemplateId
                     pacsStudyUid = serviceResultRequest?.pacsStudyUid
                     pacsSeriesInfo = serviceResultRequest?.pacsSeriesInfo.toString()

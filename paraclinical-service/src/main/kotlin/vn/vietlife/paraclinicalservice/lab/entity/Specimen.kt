@@ -31,13 +31,18 @@ class Specimen(
     // id loại mẫu bệnh phẩm trong danh mục dùng chung SAMPLE_TYPE
     // tiep nhan mau nguoi dung se chon tren UI
     var sampleType: UUID? = null,
-
+//
+    // id loại vị trí lấy mẫu trong danh mục dùng chung SAMPLING_SITE
+    // tiep nhan mau nguoi dung se chon tren UI
+    var samplingSite: UUID? = null,
 
     var orderBy: UUID? = null,
     var orderAt: LocalDateTime? = null,
 
     var collectedAt: LocalDateTime? = null,
     var collectedBy: UUID? = null,
+
+    var estimateAt: LocalDateTime? = null, // Thời gian dự kiến nhận kết quả của dịch vụ: Tính bằng phút
 
     var receivedBy: UUID? = null, //nguoi nhan mau
     var receivedAt: LocalDateTime? = null,

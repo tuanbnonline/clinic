@@ -349,7 +349,8 @@ WHERE rs.is_active = TRUE
        s.name                                AS serviceName,
        request_type.name                     AS requestType,
        dept_service.name                     AS deptService,
-       COALESCE(resource_user.name, 'Khác ') AS resourceUser,
+       COALESCE(resource_visit.name, 'Khác') AS resourceVisit,
+       COALESCE(e.full_name, '')             AS resourceUser,
        rs.status                             AS status,
        rs.fee_status                         AS feeStatus
 
@@ -364,8 +365,9 @@ FROM hms.register_service rs
                    ON p.gender = gender.id AND gender.is_deleted = FALSE AND gender.is_active = TRUE
          LEFT JOIN system.sys_department dept_order ON rs.dept_order = dept_order.id
          LEFT JOIN system.sys_department dept_service ON rs.dept_service = dept_service.id
-         LEFT JOIN system.sys_category resource_user
-                   ON r.resource_visit = resource_user.id AND resource_user.code = 'CR03'
+         LEFT JOIN system.sys_category resource_visit
+                   ON r.resource_visit = resource_visit.id AND resource_visit.code = 'CR03'
+         LEFT JOIN system.sys_employee e ON r.resource_user = e.id AND r.resource_visit = resource_visit.id AND resource_visit.code = 'CR03'
 WHERE rs.is_active = TRUE
   AND rs.is_deleted = FALSE
   AND r.is_active = TRUE
@@ -376,6 +378,7 @@ WHERE rs.is_active = TRUE
     COALESCE(:#{#request.statuses}, NULL) IS NULL 
     OR rs.status::text IN (:#{#request.statuses})
     )
+  AND (coalesce(:#{#request.status}, NULL) IS NULL OR rs.status = cast(:#{#request.status?.name} as hms.register_service_status))
   AND sc.code = :#{#serviceTypeCode}
   AND (coalesce(:#{#request.registerCode}, null) IS NULL OR LOWER(r.code) like CONCAT('%',LOWER(:#{#request.registerCode}),'%'))
   AND (coalesce(:#{#request.registerOrderNumber}, null) IS NULL OR LOWER(rs.register_order_number) like CONCAT('%',LOWER(:#{#request.registerOrderNumber}),'%'))
@@ -447,7 +450,7 @@ ORDER BY rs.created_at DESC
 
     @Query(
         """
-       SELECT rs.id                                AS registerServiceId,
+       SELECT DISTINCT rs.id                AS registerServiceId,
        r.code                               AS registerCode,
        ro.register_order_number             AS registerOrderNumber,
        p.full_name                          AS customerName,
@@ -462,7 +465,7 @@ ORDER BY rs.created_at DESC
        s.service_group_id                   AS serviceGroupId,
        rs.register_order_id                 AS registerOrderId,
        rs.service_id                        AS serviceId,
-       (ei.icd_code || '-' || ei.icd_content) AS icdContent,
+       (eo.preliminary_diagnosis)           AS preliminaryDiagnosis,
        rs.status                            AS status,
        p.id                                 AS patientId,
        r.id                                 AS registerId,
@@ -478,8 +481,8 @@ FROM hms.register_service rs
          LEFT JOIN system.sys_category gender
                    ON p.gender = gender.id AND gender.is_deleted = FALSE AND gender.is_active = TRUE
          LEFT JOIN system.sys_employee e ON rs.user_order = e.id
-         LEFT JOIN hms.exam ex ON rs.register_id = ex.register_id AND rs.service_id = ex.service_id
-         LEFT JOIN hms.exam_icd ei ON ei.exam_id = ex.id AND ei.type = cast(:#{#examIcdType.name} as hms.exam_icd_type)
+         LEFT JOIN hms.exam ex ON rs.exam_id = ex.id 
+         LEFT JOIN hms.exam_overview eo ON eo.exam_id = ex.id 
 WHERE rs.is_active = TRUE
   AND rs.is_deleted = FALSE
   AND r.is_active = TRUE

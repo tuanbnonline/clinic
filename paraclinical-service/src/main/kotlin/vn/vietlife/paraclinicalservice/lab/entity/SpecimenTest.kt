@@ -1,5 +1,6 @@
 package vn.vietlife.paraclinicalservice.lab.entity
 
+import io.hypersistence.utils.hibernate.type.json.JsonType
 import jakarta.persistence.*
 import org.hibernate.annotations.SQLRestriction
 import org.hibernate.annotations.Type
@@ -23,8 +24,10 @@ class SpecimenTest(
 
     var sid: String? = null,
 
-//    mỗi barcode liên kết với 1 item trong barcode list  specimen
-    var barcode: String? = null,
+
+    @Column(columnDefinition = "jsonb")
+    @Type(JsonType::class)
+    var barcode: MutableList<String>? = mutableListOf(), //1 Dịch vụ xét nghiệm có nhiều barcode
 
     var serviceId: UUID? = null,
 

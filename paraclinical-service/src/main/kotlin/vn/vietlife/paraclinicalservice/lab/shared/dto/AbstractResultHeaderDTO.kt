@@ -1,6 +1,7 @@
 package vn.vietlife.paraclinicalservice.lab.shared.dto
 
 import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
+import vn.vietlife.utils.feign.dto.response.file.AttachmentFeignResponse
 import vn.vietlife.utils.payload.AttachmentResponse
 import java.time.LocalDateTime
 import java.util.*
@@ -26,5 +27,5 @@ abstract class ResultHeaderRequest {
     var sampleTypeName: String? = null
     var collectedAt: LocalDateTime? = null
     var signedAt: LocalDateTime? = null
-    var attachments: List<AttachmentResponse> = listOf()
+    var attachments: List<AttachmentFeignResponse> = listOf()
 }

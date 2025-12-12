@@ -1,5 +1,6 @@
 package vn.vietlife.paymentservice.business.payment.controller
 
+import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RequestMapping
@@ -20,6 +21,6 @@ class FeeDetailController(
         BaseResponse(feeDetailService.getLstFeeDetailByFeeId(feeId, status))
 
     @GetMapping("/by-fee-ids")
-    fun getLstFeeByRegisterId(@RequestParam lstFeeId: List<UUID>, @RequestParam status: RegisterServiceStatus?) =
-        BaseResponse(feeDetailService.getLstFeeDetailByFeeIdsIn(lstFeeId, status))
+    fun getLstFeeByRegisterId(@RequestParam lstFeeId: List<UUID>, @RequestParam status: RegisterServiceStatus?, pageable: Pageable) =
+        BaseResponse(feeDetailService.getLstFeeDetailByFeeIdsIn(lstFeeId, status, pageable))
 }

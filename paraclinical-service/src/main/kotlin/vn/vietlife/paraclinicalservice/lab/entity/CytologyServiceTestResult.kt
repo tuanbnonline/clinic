@@ -11,32 +11,33 @@ import org.hibernate.annotations.SQLRestriction
 //XNTHB
 class CytologyServiceTestResult(
 
+
     @Column(name = "is_vaginal_discharge")
-    var isClsVaginalDischarge: Boolean? = false,
+    var isClsVaginalDischarge: Boolean? = false, //Khí hư
 
     @Column(name = "is_ulcer")
-    var isClsUlcer: Boolean? = false,
+    var isClsUlcer: Boolean? = false,//Loét
 
     @Column(name = "is_cervicitis")
-    var isClsCervicitis: Boolean? = false,
+    var isClsCervicitis: Boolean? = false,//Viêm cổ tử cung
 
     @Column(name = "is_cervical_erosion")
-    var isClsCervicalErosion: Boolean? = false,
+    var isClsCervicalErosion: Boolean? = false,//Lộ tuyến
 
     @Column(name = "is_polyp")
-    var isClsPolyp: Boolean? = false,
+    var isClsPolyp: Boolean? = false,//Polyp
 
     @Column(name = "is_vaginitis")
-    var isClsVaginitis: Boolean? = false,
+    var isClsVaginitis: Boolean? = false,//Viêm âm đạo
 
     @Column(name = "is_lesion")
-    var isClsLesion: Boolean? = false,
+    var isClsLesion: Boolean? = false,//Tổn thương U
 
     @Column(name = "is_hemorrhage")
-    var isClsHemorrhage: Boolean? = false,
+    var isClsHemorrhage: Boolean? = false,//Chảy máu
 
     @Column(name = "is_specific_inflammation")
-    var isClsSpecificInflammation: Boolean? = false,
+    var isClsSpecificInflammation: Boolean? = false,//Viêm đặc hiệu
 
     //TBH
     var mild: Boolean? = false,//Viêm không đặc hiệu mức độ: nhẹ
@@ -65,11 +66,11 @@ class CytologyServiceTestResult(
     @Column(name = "tbh_invasive_epithelial_carcinoma")
     var invasiveEpithelialCarcinoma: Boolean? = false,
 
-    @Column(name = "tbh_scc")
-    var SCC: Boolean? = false,
-
     @Column(name = "tbh_augs")
-    var AUGS: Boolean? = false
+    var AUGS: Boolean? = false,//AUGS (Tế bào tuyến không điển hình ý nghĩa chưa xác định)
+
+    @Column(name = "tbh_scc")
+    var SCC: Boolean? = false//Hình ảnh một cung thư biểu mô tuyến
 
 
 ) : AbstractServiceTestResult()

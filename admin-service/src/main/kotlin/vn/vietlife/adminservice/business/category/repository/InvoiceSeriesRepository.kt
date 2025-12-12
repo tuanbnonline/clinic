@@ -61,4 +61,6 @@ WHERE 1 = 1
         status: InvoiceSeriesStatus
     ): InvoiceSeries?
 
+    fun findBySymbol(symbol: String): InvoiceSeries?
+
 }

@@ -44,9 +44,7 @@ class FeePharma(
     var feePaymentMethodId: UUID? = null,
     var feePaymentCurrency: UUID? = null,
     var feePaymentExcRate: Double? = 1.0,
-    @Type(FeeStatusEnumType::class)
-    @Column(columnDefinition = "hms.fee_status")
-    var feeStatus: FeeStatus? = null,
+    var feeStatus: Int? = null,
     var isCancel: Boolean? = false,
     var isRefund: Boolean? = false,
     var feeIdx: Int? = null,
