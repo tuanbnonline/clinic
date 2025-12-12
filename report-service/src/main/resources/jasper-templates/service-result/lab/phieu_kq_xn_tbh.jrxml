@@ -23,7 +23,7 @@
 		<paragraph lineSpacing="Single" leftIndent="3"/>
 	</style>
 	<style name="checkbox" fontName="DejaVu Sans"/>
-	<parameter name="LOGO" class="java.io.InputStream"/>
+	<parameter name="LOGO" class="java.awt.Image"/>
 	<parameter name="SITE_NAME" class="java.lang.String"/>
 	<parameter name="SITE_ADDRESS" class="java.lang.String"/>
 	<parameter name="SITE_PHONE" class="java.lang.String"/>

@@ -4,6 +4,7 @@ import org.springframework.stereotype.Service
 import vn.vietlife.reportservice.form.repository.CategoryRepository
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.mapper.toMapParams
+import javax.imageio.ImageIO
 
 
 @Service
@@ -13,7 +14,7 @@ class CategoryReportService(
 ) {
     fun site(): MutableMap<String, Any?> {
         val siteParams = categoryRepository.findSiteInfo(requestUtils.getSiteId()!!).toMapParams().toMutableMap()
-        siteParams["LOGO"] = javaClass.getResourceAsStream("/assets/logo-vietlife-clinic.png")
+        siteParams["LOGO"] = getLogo()
         return siteParams
     }
 
@@ -23,4 +24,10 @@ class CategoryReportService(
         qrParams["ANDROID_QR"] = javaClass.getResourceAsStream("/assets/android-qr.png")
         return qrParams
     }
+
+    fun getLogo(): java.awt.Image? {
+        val fileUrl = javaClass.getResource("/assets/logo-vietlife-clinic.png")
+        return fileUrl?.let { ImageIO.read(it) }
+    }
+
 }

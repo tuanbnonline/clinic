@@ -11,9 +11,11 @@ import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.constant.FixedCategoryCode
 import vn.vietlife.core.constant.outpatient.ExaminationDocType
 import vn.vietlife.core.constant.outpatient.TreatmentPlan
+import vn.vietlife.reportservice.constant.ReportType
 import vn.vietlife.reportservice.form.payload.RegisterOrderPrintRequest
 import vn.vietlife.reportservice.form.repository.ExaminationReportRepository
 import vn.vietlife.reportservice.utils.CodeGenerator
+import vn.vietlife.reportservice.utils.ReportUtils
 import vn.vietlife.utils.jpa.JpaUtils
 import vn.vietlife.utils.mapper.toMapParams
 import java.io.ByteArrayOutputStream
@@ -147,6 +149,8 @@ class ExaminationReportService(
             .map { it.toMapParams(false) }
         val dataSource = JRBeanCollectionDataSource(detail)
 
+        ReportUtils.checkReportDataNotEmpty(ReportType.EXAM_PRESCRIPTION_SUMMARY, detail)
+
         val jasperPrint = JasperFillManager.fillReport(jasperReport, (siteParams + prescriptionParams), dataSource)
         return JasperExportManager.exportReportToPdf(jasperPrint)
     }
@@ -199,6 +203,8 @@ class ExaminationReportService(
             "PRESCRIPTION_DETAIL" to examinationReportRepository.findExamPrescriptionDetailByExam(examNumber),
         )
 
+        ReportUtils.checkReportDataNotEmpty(ReportType.EXAMINATION_RESULT, services["SERVICES"], prescriptionDetail["PRESCRIPTION_DETAIL"])
+
         val jasperPrint =
             JasperFillManager.fillReport(
                 jasperReport,
@@ -223,9 +229,14 @@ class ExaminationReportService(
 
         registerOrderParams["SHOW_PRICE"] = hasPrice
 
+        CodeGenerator.generateQrAndBarcode(registerOrderParams, barcodeReportUrl)
+
         val services = examinationReportRepository
             .findRegisterOrderServices(registerOrderNumber)
             .map { it.toMapParams(false) }
+
+        ReportUtils.checkReportDataNotEmpty(ReportType.REGISTER_ORDERS, services)
+
         val dataSource = JRBeanCollectionDataSource(services)
 
         val jasperPrint = JasperFillManager.fillReport(jasperReport, (siteParams + registerOrderParams), dataSource)
@@ -252,6 +263,8 @@ class ExaminationReportService(
             .map { it.toMapParams(false) }
         val dataSource = JRBeanCollectionDataSource(detail)
 
+        ReportUtils.checkReportDataNotEmpty(ReportType.EXAM_PRESCRIPTION_MANUAL, detail)
+
         val jasperPrint = JasperFillManager.fillReport(jasperReport, (siteParams + prescriptionParams), dataSource)
         return JasperExportManager.exportReportToPdf(jasperPrint)
     }
@@ -260,7 +273,6 @@ class ExaminationReportService(
         val jasperTemplate = this::class.java.getResourceAsStream("/jasper-templates/register-order.jrxml")
         val jasperReport = JasperCompileManager.compileReport(jasperTemplate)
         val siteParams = categoryReportService.site()
-        val logo = javaClass.getResourceAsStream("/assets/logo-vietlife-clinic.png")?.readAllBytes()
         var mergedPrint: JasperPrint? = null
 
         request.registerOrderNumbers.forEachIndexed { _, registerOrderNumber ->
@@ -288,7 +300,6 @@ class ExaminationReportService(
             val jasperPrint = JasperFillManager.fillReport(
                 jasperReport,
                 siteParams.apply {
-                    this["LOGO"] = logo?.inputStream()
                 } + registerOrderParams, // gộp 2 map
                 dataSource
             )
@@ -395,6 +406,9 @@ class ExaminationReportService(
             narcoticDrugJasperPrint,
             functionalFoodJasperPrint
         ).filter { it.pages?.isNotEmpty() == true }
+
+        ReportUtils.checkReportDataNotEmpty(ReportType.EXAM_PRESCRIPTION, prints, prints, prints)
+
         val output = ByteArrayOutputStream()
         val exporter = JRPdfExporter()
         exporter.setExporterInput(SimpleExporterInput.getInstance(prints))
@@ -447,6 +461,9 @@ class ExaminationReportService(
         val services = examinationReportRepository
             .findRegisterOrderServicesSummary(registerOrderNumberList)
             .map { it.toMapParams(false) }
+
+        ReportUtils.checkReportDataNotEmpty(ReportType.REGISTER_ORDERS_SUMMARY, services)
+
         val dataSource = JRBeanCollectionDataSource(services)
 
         val jasperPrint = JasperFillManager.fillReport(jasperReport, (siteParams + registerOrderParams), dataSource)

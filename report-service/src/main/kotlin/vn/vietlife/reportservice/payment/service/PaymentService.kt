@@ -16,9 +16,12 @@ import org.springframework.stereotype.Service
 import vn.vietlife.core.constant.payment.FeeCashOtherType
 import vn.vietlife.core.constant.payment.FeeStatus
 import vn.vietlife.core.constant.payment.FeeTypeExpense
+import vn.vietlife.reportservice.constant.ReportType
+import vn.vietlife.reportservice.form.service.CategoryReportService
 import vn.vietlife.reportservice.payment.dto.*
 import vn.vietlife.reportservice.payment.repository.PaymentRepository
 import vn.vietlife.reportservice.utils.CodeGenerator
+import vn.vietlife.reportservice.utils.ReportUtils
 import vn.vietlife.utils.RequestUtils
 import java.io.ByteArrayOutputStream
 import java.math.BigDecimal
@@ -32,8 +35,9 @@ import java.util.*
 class PaymentService(
     private val paymentRepository: PaymentRepository,
     private val requestUtils: RequestUtils,
+    private val categoryReportService: CategoryReportService,
     @param:Value("\${barcode.report.url}")
-    private val barcodeReportUrl: String
+    private val barcodeReportUrl: String,
 ) {
 
     fun printDiscount(discountId: UUID): ByteArray {
@@ -45,7 +49,7 @@ class PaymentService(
         val dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
         val feeDiscountTime = discountItem.feeDiscountTime?.format(dateFormatter) ?: ""
 
-        val params = hashMapOf<String, Any>(
+        val params = hashMapOf<String, Any?>(
             "siteName" to discountItem.siteName.toString(),
             "siteAddress" to discountItem.siteAddress.toString(),
             "sitePhone" to discountItem.sitePhone.toString(),
@@ -61,8 +65,12 @@ class PaymentService(
             "discountTotal" to formatCurrency(discountItem.discountTotal),
             "discountTotalDoc" to numberToVietnameseCurrency(discountItem.discountTotal),
             "discountReason" to discountItem.discountReason.toString(),
-            "createdBy" to discountItem.createdBy.toString()
+            "createdBy" to discountItem.createdBy.toString(),
+            "logo" to categoryReportService.getLogo(),
+            "REGISTER_CODE" to (discountItem.registerCode ?: ""),
         )
+
+        CodeGenerator.generateQrAndBarcode(params, barcodeReportUrl)
 
         System.setProperty("net.sf.jasperreports.awt.ignore.missing.font", "true")
         System.setProperty("net.sf.jasperreports.default.font.name", "DejaVu Sans")
@@ -89,7 +97,7 @@ class PaymentService(
         val dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
         val feeAdvanceTime = feeAdvanceItem.feeAdvanceTime?.format(dateFormatter) ?: ""
 
-        val params = hashMapOf<String, Any>(
+        val params = hashMapOf<String, Any?>(
             "siteName" to feeAdvanceItem.siteName.toString(),
             "siteAddress" to feeAdvanceItem.siteAddress.toString(),
             "sitePhone" to feeAdvanceItem.sitePhone.toString(),
@@ -102,8 +110,12 @@ class PaymentService(
             "age" to feeAdvanceItem.age.toString(),
             "feeAdvanceTime" to feeAdvanceTime,
             "feeAdvance" to formatCurrency(feeAdvanceItem.feeAdvance),
-            "feeAdvanceDoc" to numberToVietnameseCurrency(feeAdvanceItem.feeAdvance)
+            "feeAdvanceDoc" to numberToVietnameseCurrency(feeAdvanceItem.feeAdvance),
+            "logo" to categoryReportService.getLogo(),
+            "REGISTER_CODE" to (feeAdvanceItem.registerCode ?: ""),
         )
+
+        CodeGenerator.generateQrAndBarcode(params, barcodeReportUrl)
 
         val dataSource = JRBeanCollectionDataSource(null)
 
@@ -134,7 +146,7 @@ class PaymentService(
         val dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
         val feeDate = feeItem.feeDate?.format(dateFormatter) ?: ""
 
-        val params = hashMapOf<String, Any>(
+        val params = hashMapOf<String, Any?>(
             "siteName" to (feeItem.siteName ?: ""),
             "siteAddress" to (feeItem.siteAddress ?: ""),
             "sitePhone" to (feeItem.sitePhone ?: ""),
@@ -154,7 +166,11 @@ class PaymentService(
             "feePaymentDoc" to numberToVietnameseCurrency(feeItem.feePayment),
             "feeDiscount" to formatCurrency(feeItem.feeDiscount),
             // BỎ "lstService" khỏi params
+            "logo" to categoryReportService.getLogo(),
+            "REGISTER_CODE" to (feeItem.registerCode ?: ""),
         )
+
+        CodeGenerator.generateQrAndBarcode(params, barcodeReportUrl)
 
         System.setProperty("net.sf.jasperreports.awt.ignore.missing.font", "true")
         System.setProperty("net.sf.jasperreports.default.font.name", "DejaVu Sans")
@@ -188,7 +204,7 @@ class PaymentService(
         val dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
         val feeReturnTime = feeReturnItem.feeReturnTime?.format(dateFormatter) ?: ""
 
-        val params = hashMapOf<String, Any>(
+        val params = hashMapOf<String, Any?>(
             "siteName" to feeReturnItem.siteName.toString(),
             "siteAddress" to feeReturnItem.siteAddress.toString(),
             "sitePhone" to feeReturnItem.sitePhone.toString(),
@@ -201,8 +217,12 @@ class PaymentService(
             "age" to feeReturnItem.age.toString(),
             "feeReturnTime" to feeReturnTime,
             "feeReturn" to formatCurrency(feeReturnItem.feeReturn),
-            "feeReturnDoc" to numberToVietnameseCurrency(feeReturnItem.feeReturn)
+            "feeReturnDoc" to numberToVietnameseCurrency(feeReturnItem.feeReturn),
+            "logo" to categoryReportService.getLogo(),
+            "REGISTER_CODE" to (feeReturnItem.registerCode ?: ""),
         )
+
+        CodeGenerator.generateQrAndBarcode(params, barcodeReportUrl)
 
         val dataSource = JRBeanCollectionDataSource(null)
 
@@ -221,7 +241,7 @@ class PaymentService(
             ?: throw RuntimeException("Không tìm thấy file cash_other.jrxml")
         val jasperReport = JasperCompileManager.compileReport(reportStream)
 
-        val params = hashMapOf<String, Any>(
+        val params = hashMapOf<String, Any?>(
             "siteName" to item.siteName.toString(),
             "siteAddress" to item.siteAddress.toString(),
             "sitePhone" to item.sitePhone.toString(),
@@ -233,7 +253,10 @@ class PaymentService(
             "reason" to item.reason.toString(),
             "total" to formatCurrency(item.total),
             "totalDoc" to numberToVietnameseCurrency(item.total),
+            "logo" to categoryReportService.getLogo()
         )
+
+        CodeGenerator.generateQrAndBarcode(params, barcodeReportUrl)
 
         val dataSource = JRBeanCollectionDataSource(null)
 
@@ -252,7 +275,7 @@ class PaymentService(
             ?: throw RuntimeException("Không tìm thấy file expense.jrxml")
         val jasperReport = JasperCompileManager.compileReport(reportStream)
 
-        val params = hashMapOf<String, Any>(
+        val params = hashMapOf<String, Any?>(
             "siteName" to item.siteName.toString(),
             "siteAddress" to item.siteAddress.toString(),
             "sitePhone" to item.sitePhone.toString(),
@@ -264,7 +287,10 @@ class PaymentService(
             "reason" to item.reason.toString(),
             "total" to formatCurrency(item.total),
             "totalDoc" to numberToVietnameseCurrency(item.total),
+            "logo" to categoryReportService.getLogo()
         )
+
+        CodeGenerator.generateQrAndBarcode(params, barcodeReportUrl)
 
         val dataSource = JRBeanCollectionDataSource(null)
 
@@ -308,6 +334,9 @@ class PaymentService(
         CodeGenerator.generateQrAndBarcode(params, barcodeReportUrl)
 
         val feeDetails = paymentRepository.getFeeDetailsByRegisterId(registerId)
+
+        ReportUtils.checkReportDataNotEmpty(ReportType.FEE_STATEMENT, feeDetails)
+
         val dataSource = JRBeanCollectionDataSource(feeDetails)
 
         val jasperPrint = JasperFillManager.fillReport(
@@ -862,7 +891,7 @@ class PaymentService(
         val dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
         val feeDate = serviceInsuranceInfo.feeDate?.format(dateFormatter) ?: ""
 
-        val params = hashMapOf<String, Any>(
+        val params = hashMapOf<String, Any?>(
             "siteName" to (serviceInsuranceInfo.siteName ?: ""),
             "siteAddress" to (serviceInsuranceInfo.siteAddress ?: ""),
             "sitePhone" to (serviceInsuranceInfo.sitePhone ?: ""),
@@ -882,7 +911,11 @@ class PaymentService(
             "feePaymentDoc" to numberToVietnameseCurrency(serviceInsuranceInfo.feePayment),
             "feeDiscount" to formatCurrency(serviceInsuranceInfo.feeDiscount),
             // BỎ "lstService" khỏi params
+            "logo" to categoryReportService.getLogo(),
+            "REGISTER_CODE" to (serviceInsuranceInfo.registerCode ?: ""),
         )
+
+        CodeGenerator.generateQrAndBarcode(params, barcodeReportUrl)
 
         System.setProperty("net.sf.jasperreports.awt.ignore.missing.font", "true")
         System.setProperty("net.sf.jasperreports.default.font.name", "DejaVu Sans")
@@ -916,7 +949,7 @@ class PaymentService(
                 ?: throw RuntimeException("Không tìm thấy file bang_ke_bhtn_cho_xac_nhan.jrxml")
         val jasperReport = JasperCompileManager.compileReport(reportStream)
 
-        val params = hashMapOf<String, Any>(
+        val params = hashMapOf<String, Any?>(
             "siteName" to (item.siteName ?: ""),
             "siteAddress" to (item.siteAddress ?: ""),
             "sitePhone" to (item.sitePhone ?: ""),
@@ -936,9 +969,16 @@ class PaymentService(
             "insuranceNumber" to (item.conclusion ?: ""),
             "totalMoney" to formatCurrency(item.totalMoney),
             "totalMoneyDoc" to numberToVietnameseCurrency(item.totalMoney),
+            "logo" to categoryReportService.getLogo(),
+            "REGISTER_CODE" to (item.registerCode ?: ""),
         )
 
+        CodeGenerator.generateQrAndBarcode(params, barcodeReportUrl)
+
         val feeDetails = paymentRepository.getLstRegisterServicePendingInsuranceByRegisterId(registerId, feeStatus)
+
+        ReportUtils.checkReportDataNotEmpty(ReportType.FEE_STATEMENT, feeDetails)
+
         val dataSource = JRBeanCollectionDataSource(feeDetails)
 
         val jasperPrint = JasperFillManager.fillReport(

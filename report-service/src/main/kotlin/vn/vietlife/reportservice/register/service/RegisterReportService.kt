@@ -5,10 +5,14 @@ import net.sf.jasperreports.engine.JasperCompileManager
 import net.sf.jasperreports.engine.JasperExportManager
 import net.sf.jasperreports.engine.JasperFillManager
 import net.sf.jasperreports.engine.data.JRBeanCollectionDataSource
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Service
+import vn.vietlife.reportservice.constant.ReportType
 import vn.vietlife.reportservice.form.service.CategoryReportService
 import vn.vietlife.reportservice.register.dto.dataobject.RegisterJasperObject
 import vn.vietlife.reportservice.register.repository.RegisterReportRepository
+import vn.vietlife.reportservice.utils.CodeGenerator
+import vn.vietlife.reportservice.utils.ReportUtils
 import vn.vietlife.utils.mapper.toMapParams
 import java.util.*
 
@@ -17,6 +21,8 @@ import java.util.*
 class RegisterReportService(
     private val registerReportRepository: RegisterReportRepository,
     private val categoryReportService: CategoryReportService,
+    @param:Value("\${barcode.report.url}")
+    private val barcodeReportUrl: String,
 
     ) {
     private fun getRegister(registerId: UUID): RegisterJasperObject {
@@ -28,10 +34,12 @@ class RegisterReportService(
 
     fun exportRegisterPdf(registerId: UUID): ByteArray {
         val rs = getRegister(registerId)
+        ReportUtils.checkReportDataNotEmpty(ReportType.FEE_STATEMENT, rs.details)
         val jrxml = javaClass.getResourceAsStream("/jasper-templates/register/register.jrxml")
         val jasperReport = JasperCompileManager.compileReport(jrxml)
         val site = categoryReportService.site()
-        val params = (rs.general?.toMapParams() ?: mapOf()) + site
+        val params: MutableMap<String, Any?> = ((rs.general?.toMapParams() ?: mapOf()) + site).toMutableMap()
+        CodeGenerator.generateQrAndBarcode(params, barcodeReportUrl)
         val dataSource = JRBeanCollectionDataSource(rs.details)
         val jasperPrint = JasperFillManager.fillReport(jasperReport, params, dataSource)
         return JasperExportManager.exportReportToPdf(jasperPrint)

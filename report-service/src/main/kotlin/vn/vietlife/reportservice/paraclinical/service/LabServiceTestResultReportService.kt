@@ -9,6 +9,7 @@ import org.springframework.http.ResponseEntity
 import org.springframework.stereotype.Service
 import vn.vietlife.core.constant.ServiceGroupCode
 import vn.vietlife.reportservice.form.payload.toPdfResponse
+import vn.vietlife.reportservice.form.service.CategoryReportService
 import vn.vietlife.reportservice.paraclinical.repository.LabJdbcClient
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.NotFoundException
@@ -23,7 +24,8 @@ import java.util.UUID
 class LabTestResultReportService(
     val labJdbcClient: LabJdbcClient,
     val modelMapper: ModelMapper,
-    val requestUtils: RequestUtils
+    val requestUtils: RequestUtils,
+    val categoryReportService: CategoryReportService,
 ) {
 
     fun exportPdfRoutineTestResultByResultHeaderId(resultHeaderId: UUID): ResponseEntity<ByteArray> {
@@ -31,7 +33,7 @@ class LabTestResultReportService(
             NotFoundException("resultHeaderFound", "No results header found with id $resultHeaderId")
         }
         val resultHeaderParams = resultHeaderPrint.toMapParams(truncateToMinute = true).toMutableMap()
-        resultHeaderParams["LOGO"] = javaClass.getResourceAsStream("/assets/logo-vietlife-clinic.png")
+        resultHeaderParams["LOGO"] = categoryReportService.getLogo()
 
 //        val format = DateTimeFormatter.ofPattern("HH'h'mm 'ngày' dd 'tháng' MM 'năm' yyyy")
         val format = DateTimeFormatter.ofPattern("'ngày' dd 'tháng' MM 'năm' yyyy")
