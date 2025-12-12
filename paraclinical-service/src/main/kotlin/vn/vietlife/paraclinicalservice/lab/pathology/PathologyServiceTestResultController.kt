@@ -62,4 +62,10 @@ class PathologyServiceTestResultController(//XN Giai Phau Benh
     fun deliveryResult(
         @PathVariable resultHeaderId: UUID,
     ) = BaseResponse(pathologyServiceTestResultService.deliveryResult(resultHeaderId))
+
+    //huy ket qua
+    @PutMapping("/{resultHeaderId}/cancel")
+    fun cancelResult(
+        @PathVariable resultHeaderId: UUID,
+    ) = BaseResponse(pathologyServiceTestResultService.cancelResult(resultHeaderId))
 }

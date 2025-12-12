@@ -9,6 +9,7 @@ import vn.vietlife.paraclinicalservice.business.dto.ServiceResultRequest
 import vn.vietlife.paraclinicalservice.business.dto.ServiceResultRes
 import vn.vietlife.paraclinicalservice.business.entity.ServiceResultHeader
 import vn.vietlife.paraclinicalservice.business.repository.ServiceResultHeaderRepository
+import vn.vietlife.paraclinicalservice.constant.ParaclinicalAction
 import vn.vietlife.paraclinicalservice.constant.ServiceTypeCode
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.feign.OutpatientClient
@@ -35,13 +36,26 @@ class ServiceResultService(
         attachFiles: List<MultipartFile>?
     ): ServiceResultRes {
         try {
-            val serviceResultHeaderStatus = when (serviceResultRequest?.registerServiceStatus) {
-                RegisterServiceStatus.PENDING_EXECUTION -> ClsServiceResultHeaderStatus.PROCESSING
-                RegisterServiceStatus.EXECUTING -> ClsServiceResultHeaderStatus.PENDING_CONFIRMATION
-                RegisterServiceStatus.PENDING_CONFIRMATION -> ClsServiceResultHeaderStatus.PENDING_RESULT
-                RegisterServiceStatus.PENDING_RESULT -> ClsServiceResultHeaderStatus.COMPLETE
-                else -> null
-            }
+//            val serviceResultHeaderStatus = when (serviceResultRequest?.registerServiceStatus) {
+//                RegisterServiceStatus.PENDING_EXECUTION -> ClsServiceResultHeaderStatus.PROCESSING
+//                RegisterServiceStatus.EXECUTING -> ClsServiceResultHeaderStatus.PENDING_CONFIRMATION
+//                RegisterServiceStatus.PENDING_CONFIRMATION -> ClsServiceResultHeaderStatus.PENDING_RESULT
+//                RegisterServiceStatus.PENDING_RESULT -> ClsServiceResultHeaderStatus.COMPLETE
+//                else -> null
+//            }
+            val registerServiceStatus = serviceResultRequest?.registerServiceStatus
+            val isTemp = serviceResultRequest?.flagCheckSaveTemporary
+            val action = serviceResultRequest?.action
+
+            val serviceResultHeaderStatusMapping = mapOf(
+                ParaclinicalAction.SAVE_TEMPORARY to ClsServiceResultHeaderStatus.PROCESSING,
+                ParaclinicalAction.EXECUTED to ClsServiceResultHeaderStatus.PROCESSING,
+                ParaclinicalAction.SAVE to ClsServiceResultHeaderStatus.PENDING_CONFIRMATION,
+                ParaclinicalAction.CONFIRM to ClsServiceResultHeaderStatus.PENDING_RESULT,
+                ParaclinicalAction.RELEASE_RESULT to ClsServiceResultHeaderStatus.COMPLETE
+            )
+            val serviceResultHeaderStatusUpdate: ClsServiceResultHeaderStatus? =
+                serviceResultHeaderStatusMapping[action]
 
             val serviceResultHeader = serviceResultRequest?.registerServiceId?.let {
                 serviceResultHeaderRepository.findByRegisterServiceIdAndIsDeletedAndIsActive(
@@ -55,7 +69,7 @@ class ServiceResultService(
                     conclusion = serviceResultRequest.summaryResult
                     description = serviceResultRequest.description
                     instructions = serviceResultRequest.instructions
-                    status = serviceResultHeaderStatus
+                    status = serviceResultHeaderStatusUpdate
                     deptService = requestUtils.getDepartmentId()
                     reportedBy = serviceResultRequest.reportedBy
                     reportedAt = LocalDateTime.now()
@@ -75,7 +89,7 @@ class ServiceResultService(
                     practiceMethod = null
                     description = serviceResultRequest?.description
                     instructions = serviceResultRequest?.instructions
-                    status = serviceResultHeaderStatus
+                    status = serviceResultHeaderStatusUpdate
                     note = null
                     deptService = requestUtils.getDepartmentId()
                     reportedBy = serviceResultRequest?.reportedBy
@@ -112,25 +126,27 @@ class ServiceResultService(
             // luu log thay doi trang thai
             serviceProcessService.create(registerServiceId, serviceResultRequest?.registerServiceStatus)
 
-            val registerServiceStatus = when (serviceResultRequest?.registerServiceStatus) {
-                RegisterServiceStatus.PENDING_EXECUTION -> RegisterServiceStatus.EXECUTING
-                RegisterServiceStatus.EXECUTING -> RegisterServiceStatus.PENDING_CONFIRMATION
-                RegisterServiceStatus.PENDING_CONFIRMATION -> RegisterServiceStatus.PENDING_RESULT
-                RegisterServiceStatus.PENDING_RESULT -> RegisterServiceStatus.RELEASE_RESULTS
-                else -> serviceResultRequest?.registerServiceStatus
-            }
+            val registerServiceStatusMapping = mapOf(
+                ParaclinicalAction.SAVE_TEMPORARY to RegisterServiceStatus.EXECUTING,
+                ParaclinicalAction.EXECUTED to RegisterServiceStatus.EXECUTING,
+                ParaclinicalAction.SAVE to RegisterServiceStatus.PENDING_CONFIRMATION,
+                ParaclinicalAction.CONFIRM to RegisterServiceStatus.PENDING_RESULT,
+                ParaclinicalAction.RELEASE_RESULT to RegisterServiceStatus.RELEASE_RESULTS
+            )
+            val registerServiceStatusUpdate: RegisterServiceStatus? = registerServiceStatusMapping[action]
+
             val userService = serviceResultRequest?.signedBy
             val isFilm = serviceResultRequest?.isFilmPrint ?: false
             outpatientClient.updateRegisterServiceWhenExecuteParaclinical(
                 registerServiceId,
-                registerServiceStatus,
+                registerServiceStatusUpdate,
                 userService,
                 isFilm
             )
 
             return ServiceResultRes(
                 resultId = resultDetailId,
-                resultStatus = registerServiceStatus
+                resultStatus = registerServiceStatusUpdate
             )
 
         } catch (throwable: Throwable) {

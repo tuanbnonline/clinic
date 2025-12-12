@@ -98,7 +98,7 @@ class MicrobiologyServiceTestService(
             resultHeaderId, serviceId
         ).ifPresent {
             dto.microObservation = modelMapper.map(it, MicroObservation::class.java)
-            dto.imageAttachments =
+            dto.microObservation?.attachments =
                 attachmentService.getAllAttachmentByObjectIdAndObjectType(it.id!!, ObjectType.MICRO_OBSERVATION)
         }
 
@@ -146,6 +146,13 @@ class MicrobiologyServiceTestService(
             resultHeaderId, serviceId
         ).ifPresent {
             modelMapper.map(param.microObservation, it)
+            //1. Cần xử lý dong này trước, trường hợp khi xóa file củ , upfile mới
+            attachmentService.updateMultiAttachment(
+                it.id!!,
+                ObjectType.MICRO_OBSERVATION,
+                param.microObservation?.testResultAttachmentIds
+            )
+            //2.
             attachmentService.uploadMultiAttachFile(
                 it.id!!,
                 ObjectType.MICRO_OBSERVATION,
@@ -189,7 +196,7 @@ class MicrobiologyServiceTestService(
         }
         //1. Dòng này nằm đầu tên
         saveResultHeader(resultHeaderId, param, resultHeaderAttachFile)
-        //2. Khong duoc dao thu tu
+        //2. Khong dao nguoc thu tu
         val resultTemplateAttachmentIds = param.microObservation?.resultTemplateAttachmentIds
         if (resultTemplateAttachmentIds != null && resultTemplateAttachmentIds.isNotEmpty())
             attachmentService.copyMultiAttachment(

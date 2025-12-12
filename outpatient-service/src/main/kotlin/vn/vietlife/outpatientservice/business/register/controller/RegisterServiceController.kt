@@ -9,7 +9,13 @@ import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.outpatientservice.business.register.dto.request.PrescribedService
-import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.*
+import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceCoordinationRequest
+import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceDeptRequest
+import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceFunctionalTestRequest
+import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.SearchOtherMedicalServiceOrdersListRequest
+import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.SearchRegisterServiceRequest
+import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.UpdateRegisterOrderRequest
+import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.StatusOtherMedicalServiceOrdersListRequest
 import vn.vietlife.outpatientservice.business.register.dto.response.registerservice.RegisterServiceStatistics
 import vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEntity
 import vn.vietlife.outpatientservice.business.register.service.RegisterServiceService
@@ -164,9 +170,12 @@ class RegisterServiceController(
         @RequestBody updateRegisterOrderRequest: UpdateRegisterOrderRequest,
     ) = BaseResponse(registerServiceService.updateRegisterOrderRequest(updateRegisterOrderRequest))
 
-    @PutMapping("/executing")
-    fun updateRegisterServiceExecuting(@RequestParam registerServiceIds: List<UUID>): Any {
-        return BaseResponse(registerServiceService.updateRegisterServiceExecuting(registerServiceIds))
+    @PutMapping("/status")
+    fun updateRegisterServiceStatus(
+        @RequestParam registerServiceIds: List<UUID>,
+        @RequestBody status: RegisterServiceStatus
+    ): Any {
+        return BaseResponse(registerServiceService.updateRegisterServiceStatus(registerServiceIds,status))
     }
 
     @PutMapping("/{id}/change-status")

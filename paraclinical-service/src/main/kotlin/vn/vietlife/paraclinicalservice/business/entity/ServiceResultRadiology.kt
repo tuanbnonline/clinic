@@ -40,7 +40,7 @@ class ServiceResultRadiology(
 
     var storageExternal: Boolean? = false,
 
-    @Column(length = 5000)
+    @Column(columnDefinition = "TEXT")
     var reportText: String? = null,
 
     var reportTemplateId: UUID? = null,

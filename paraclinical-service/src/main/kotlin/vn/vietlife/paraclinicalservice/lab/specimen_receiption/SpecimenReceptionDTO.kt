@@ -15,7 +15,7 @@ interface PrescribedServiceReceptionResponse {
 
 class SpecimenReceptionRequest {
     var collectedBy: UUID? = null
-
+    var samplingSite: UUID? = null
     @field:NotNull(message = "Mẫu bệnh phẩm không được để trống.")
     var sampleType: UUID? = null
 }
@@ -38,9 +38,11 @@ class SpecimenReceptionResponse {
     var orderName: String? = null
     var orderAt: LocalDateTime? = null
 
+    var samplingSite: UUID? = null
     var sampleType: UUID? = null
 
     var collectedBy: UUID? = null
     var collectedName: String? = null
     var collectedAt: LocalDateTime? = null
+    var estimateAt: LocalDateTime? = null// Thời gian dự kiến nhận kết quả của dịch vụ: Tính bằng phút
 }

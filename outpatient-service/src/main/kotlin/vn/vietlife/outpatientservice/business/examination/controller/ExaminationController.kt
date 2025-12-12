@@ -274,5 +274,6 @@ class ExaminationController(
     @PatchMapping("/{examId}/cancel")
     fun cancelExam(
         @PathVariable examId: UUID,
-    ) = BaseResponse(examService.cancelExam(examId))
+        cancelReason: String,
+    ) = BaseResponse(examService.cancelExam(examId, cancelReason))
 }

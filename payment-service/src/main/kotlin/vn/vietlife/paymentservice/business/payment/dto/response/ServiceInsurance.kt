@@ -18,4 +18,5 @@ interface ServiceInsuranceSearchDataModel {
     val feeType: String?
     val feeNumber: String?
     val status: Boolean?
+    val lastUpdatedAt: LocalDate?
 }

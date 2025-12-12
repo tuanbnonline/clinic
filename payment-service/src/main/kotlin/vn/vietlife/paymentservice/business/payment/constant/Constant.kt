@@ -17,4 +17,4 @@ const val CATEGORY_CODE_01 = "01"
 
 const val CURRENCY_VND = "VND"
 const val PAYMENT_METHOD = "TM/CK"
-const val INVOICE_HEADER_INVOICE_TYPE = "Hóa đơn GTGT"
+const val INVOICE_TYPE_ADD_VALUE = "Hóa đơn GTGT"

@@ -6,6 +6,7 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import vn.vietlife.core.constant.ExamPrescriptionStatus
 import vn.vietlife.core.constant.FixedCategoryCode
 import vn.vietlife.core.constant.outpatient.*
 import vn.vietlife.core.constant.payment.FeeStatus
@@ -24,6 +25,7 @@ import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEntity
 import vn.vietlife.outpatientservice.business.register.exception.RegisterNotFoundException
+import vn.vietlife.outpatientservice.business.register.repository.RegisterOrderRepository
 import vn.vietlife.outpatientservice.business.register.repository.RegisterRepository
 import vn.vietlife.outpatientservice.business.register.repository.RegisterServiceRepository
 import vn.vietlife.utils.RequestUtils
@@ -46,7 +48,9 @@ class ExamService(
     private val examOverviewReasonRepository: ExamOverviewReasonRepository,
     private var examProtocolDetailRepository: ExamProtocolDetailRepository,
     private val examProtocolGuidelineRepository: ExamProtocolGuidelineRepository,
-    private val registerServiceRepository: RegisterServiceRepository
+    private val registerServiceRepository: RegisterServiceRepository,
+    private val registerOrderRepository: RegisterOrderRepository,
+    private val examPrescriptionRepository: ExamPrescriptionRepository
 ) {
     val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
@@ -392,30 +396,35 @@ class ExamService(
 //    }
 
     @Transactional
-    fun cancelExam(examId: UUID): ExamEntity {
+    fun cancelExam(examId: UUID, cancelReason: String): ExamEntity {
         val exam = findById(examId)
         if (exam.examStatus == ExaminationStatus.CANCELED) {
-            throw ExamException("examCanceled", "Exam cancelled")
+            throw ExamException("examCanceled", "This exam has already been canceled.")
         }
         if (exam.examStatus == ExaminationStatus.COMPLETED) {
-            throw ExamException("examCompleted", "Exam completed")
+            throw ExamException("examCompleted", "This exam has already been completed and cannot be canceled.")
         }
 
+        exam.cancelReason = cancelReason
+
         val registerId = exam.registerId!!
-        val register = registerRepository.findById(registerId)
-            .orElseThrow { RegisterNotFoundException("registerNotFound", "Register not found") }
+//        val register = registerRepository.findById(registerId)
+//            .orElseThrow { RegisterNotFoundException("registerNotFound", "Register not found") }
 
         val exams = examRepository.findByRegisterIdAndIsDeletedFalse(registerId)
 
         if (exam.examDocType == ExaminationDocType.PRIMARY) {
             val secondaryExams = exams.filter { exam -> exam.examDocType == ExaminationDocType.SECONDARY }
-            if (secondaryExams.isEmpty()) {
-                return cancelExam(exam)
+            return if (secondaryExams.isEmpty()) {
+                cancelExam(exam)
             } else {
                 if (exams.all { exam -> exam.examStatus == ExaminationStatus.CANCELED || exam.examStatus == ExaminationStatus.COMPLETED }) {
-                    return cancelExam(exam)
+                    cancelExam(exam)
                 } else {
-                    throw ExamException("switchPrimaryExam", "Switch other exam as primary")
+                    throw ExamException(
+                        "switchPrimaryExam",
+                        "You must switch another exam to primary before canceling this one."
+                    )
                 }
             }
         } else {
@@ -424,6 +433,68 @@ class ExamService(
     }
 
     fun cancelExam(exam: ExamEntity): ExamEntity {
-        return ExamEntity()
+        val examId = exam.id!!
+        val registerOrders = registerOrderRepository.findByExamIdAndIsDeletedFalseAndIsActiveTrue(examId)
+        val registerServices = registerServiceRepository.findAllByExamIdAndIsDeletedFalseAndIsActiveTrue(examId)
+
+        //TODO: lấy thêm theo nguồn chỉ định
+        val currentRegisterService = registerServices.firstOrNull { it.serviceId == exam.serviceId }
+        val currentRegisterOrder =
+            currentRegisterService?.registerOrderId?.let { registerOrderId -> registerOrders.firstOrNull { it.id == registerOrderId } }
+
+        if (registerOrders.isNotEmpty()) {
+            if (registerOrders.any { currentRegisterOrder?.id == it.id && (it.status == RegisterOrderStatus.CREATED || it.status == RegisterOrderStatus.PENDING) }) {
+                throw ExamException(
+                    "cancelCreatedPendingRegisterOrders",
+                    "You need to cancel all created and pending execution register orders first."
+                )
+            }
+        }
+
+        if (registerServices.isNotEmpty()) {
+            if (registerServices.any { it.serviceId != exam.serviceId && (it.status == RegisterServiceStatus.EXECUTING || it.status == RegisterServiceStatus.EXECUTED) }) {
+                throw ExamException(
+                    "cannotCancelExamServiceExecutingExecuted",
+                    "You cannot cancel an exam that has services currently executing or already executed."
+                )
+            }
+        }
+
+        val prescriptions = examPrescriptionRepository.findByExamId(examId)
+        if (prescriptions.isNotEmpty()) {
+            if (prescriptions.any { it.status == ExamPrescriptionStatus.RELEASED }) {
+                throw ExamException(
+                    "cannotCancelExamPrescriptionReleased",
+                    "You cannot cancel an exam that has prescriptions already released."
+                )
+            }
+
+            if (prescriptions.any { it.status == ExamPrescriptionStatus.PENDING || it.status == ExamPrescriptionStatus.NOT_PURCHASED }) {
+                throw ExamException(
+                    "cancelPendingNotPurchasedPrescriptions",
+                    "You need to cancel all pending and not purchased prescriptions first."
+                )
+            }
+        }
+
+        exam.apply {
+            examStatus = ExaminationStatus.CANCELED
+            finishedAt = LocalDateTime.now()
+        }
+
+        currentRegisterService?.let {
+            it.isCancel = true
+            it.status = RegisterServiceStatus.CANCELED
+
+            registerServiceRepository.save(it)
+        }
+
+        currentRegisterOrder?.let {
+            it.status = RegisterOrderStatus.CANCELED
+
+            registerOrderRepository.save(it)
+        }
+
+        return examRepository.save(exam)
     }
 }
