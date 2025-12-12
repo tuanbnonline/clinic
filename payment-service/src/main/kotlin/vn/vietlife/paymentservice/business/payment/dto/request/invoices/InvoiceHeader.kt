@@ -26,6 +26,8 @@ data class InvoiceRequestModel(
 data class InvoiceHeaderRequestModel(
     var lstFeeIds: List<UUID?>,
     var invoiceType: UUID? = null,
+    var invoiceTypeCode: String? = null,
+    var invoiceSeriesSymbol: String? = null,
     var symbol: String? = null,
     var invoiceNumber: String? = null,
     var invoiceDate: LocalDate? = null,
@@ -70,6 +72,7 @@ data class InvoiceHeaderRequestModel(
 
 data class InvoiceDetailModel(
     var serviceName: String? = null,
+    var serviceCode: String? = null,
     var serviceId: UUID? = null,
     var unit: String? = null,
     var quantity: Long? = null,

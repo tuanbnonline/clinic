@@ -15,11 +15,11 @@ class ServiceResultFunctionTest(
     var testType: UUID? = null,
     var machineId: UUID? = null,
     var testDatetime: LocalDateTime? = null,
-    @Column(length = 2000)
+    @Column(columnDefinition = "TEXT")
     var rawDataFile: String? = null,
-    @Column(length = 5000)
+    @Column(columnDefinition = "TEXT")
     var description: String? = null,
-    @Column(length = 5000)
+    @Column(columnDefinition = "TEXT")
     var summaryResult: String? = null,
     var templateId: UUID? = null,
 )

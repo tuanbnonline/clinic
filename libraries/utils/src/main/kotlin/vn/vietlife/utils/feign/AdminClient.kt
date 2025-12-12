@@ -168,4 +168,9 @@ interface AdminClient {
         @RequestParam categoryName: String,
         @RequestBody categoryIds: List<UUID>,
     ): FeignResponse<List<CategoryFeignResponseDTO>>
+
+    @PostMapping("/api/v1/invoice-series/current-no/{symbol}")
+    fun updateInvoiceSeries(
+        @PathVariable symbol: String,
+    ): FeignResponse<InvoiceSeriesFeignResponse>
 }
