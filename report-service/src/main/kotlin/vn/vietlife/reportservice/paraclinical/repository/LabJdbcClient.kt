@@ -37,6 +37,7 @@ class LabJdbcClient(val jdbcClient: JdbcClient) {
                     se_collected_by.full_name AS collectedByName,
                     hs.collected_at AS collectedAt,
                     hs.sid,
+                    sc_sampling_site.name AS samplingSite,
                     
                     se_signed_by.full_name AS signedByName,
                     hsrh.signed_at AS signedAt,
@@ -56,6 +57,7 @@ class LabJdbcClient(val jdbcClient: JdbcClient) {
             LEFT JOIN hms.register hr ON hr.id=hro.register_id AND hr.is_deleted = FALSE AND hr.is_active = TRUE
             LEFT JOIN hms.patient hp ON hp.id=hro.patient_id AND hp.is_deleted = FALSE AND hp.is_active = TRUE
             LEFT JOIN system.sys_category sc_gender ON sc_gender.id=hp.gender AND sc_gender.is_deleted = FALSE AND sc_gender.is_active = TRUE
+            LEFT JOIN system.sys_category sc_sampling_site ON sc_sampling_site.id=hs.sampling_site AND sc_sampling_site.is_deleted = FALSE AND sc_sampling_site.is_active = TRUE
             LEFT JOIN hms.exam_overview heo ON heo.exam_id=hro.exam_id AND heo.is_deleted = FALSE AND heo.is_active = TRUE
             LEFT JOIN system.sys_site sss ON sss.id=hr.site_id AND sss.is_deleted = FALSE AND sss.is_active = TRUE
             WHERE hsrh.id = ? AND hsrh.is_deleted = FALSE AND hsrh.is_active = TRUE
@@ -146,6 +148,7 @@ class LabJdbcClient(val jdbcClient: JdbcClient) {
         """
         SELECT 
  		 hcstr.id AS testId,
+         sc.name AS PP_NHUOM,
          hcstr.gross_description AS "DAI_THE",
          hcstr.microscopic_description AS "VI_THE",
          hcstr.histopathological_diagnosis AS "CD_MO_BENH_HOC",
@@ -155,6 +158,7 @@ class LabJdbcClient(val jdbcClient: JdbcClient) {
          hcsrh.conclusion AS "KET_LUAN" 
         FROM hms.pathology_service_test_result hcstr
         LEFT JOIN  hms.service_result_header hcsrh ON hcsrh.id=hcstr.result_header_id AND hcsrh.is_deleted = FALSE AND hcsrh.is_active = TRUE
+        LEFT JOIN system.sys_category sc ON sc.id=hcstr.staining_method_id AND hcsrh.is_deleted = FALSE AND hcsrh.is_active = TRUE
 		WHERE hcstr.result_header_id = ?
     """
 

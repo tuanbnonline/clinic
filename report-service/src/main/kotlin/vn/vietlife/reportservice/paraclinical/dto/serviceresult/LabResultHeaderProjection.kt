@@ -34,6 +34,7 @@ class LabResultHeaderProjection {
     var collectedByName: String? = null //nguoi lay mau
     var sid: String? = null //nguoi lay mau
     var collectedAt: LocalDateTime? = null
+    var samplingSite: String? = null
 
     var signedByName: String? = null
     var signedAt: LocalDateTime? = null
