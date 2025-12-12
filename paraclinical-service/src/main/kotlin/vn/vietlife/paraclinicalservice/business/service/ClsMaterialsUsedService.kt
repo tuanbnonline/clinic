@@ -1,15 +1,18 @@
 package vn.vietlife.paraclinicalservice.business.service
 
 import jakarta.transaction.Transactional
+import org.modelmapper.ModelMapper
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import vn.vietlife.paraclinicalservice.business.dto.request.ClsMaterialUsedRequest
+import vn.vietlife.paraclinicalservice.business.dto.response.ClsMaterialsUsedDetailResponse
 import vn.vietlife.paraclinicalservice.business.entity.ClsMaterialsUsed
 import vn.vietlife.paraclinicalservice.business.entity.ClsMaterialsUsedDetail
 import vn.vietlife.paraclinicalservice.business.repository.ClsMaterialsUsedRepository
 import vn.vietlife.utils.exception.FeignException
 import vn.vietlife.utils.feign.PharmaClient
 import vn.vietlife.utils.feign.dto.request.paraclinical.ClsMaterialUsedFeignRequest
+import java.util.*
 
 @Service
 @Transactional
@@ -17,6 +20,7 @@ class ClsMaterialsUsedService(
     private val clsMaterialsUsedDetailService: ClsMaterialUsedDetailService,
     private val clsMaterialsUsedRepository: ClsMaterialsUsedRepository,
     private val pharmaClient: PharmaClient,
+    private val modelMapper: ModelMapper,
 ) {
     fun createMaterialUsed(request: ClsMaterialUsedRequest): ClsMaterialsUsed {
         //
@@ -71,6 +75,20 @@ class ClsMaterialsUsedService(
         )
 
         return entity
+    }
+
+    fun getByRegisterServiceId(registerServiceId: UUID): ClsMaterialsUsed? {
+        return clsMaterialsUsedRepository.findByRegisterServiceId(registerServiceId)
+    }
+
+    fun getClsMaterialUsedByRegisterServiceId(registerServiceId: UUID): ClsMaterialsUsedDetailResponse {
+        val rs = ClsMaterialsUsedDetailResponse()
+        val general = getByRegisterServiceId(registerServiceId)?.also {
+            modelMapper.map(it, rs)
+        }
+        rs.items =
+            general?.let { clsMaterialsUsedDetailService.getAllClsMaterialsUsedDetailByClsMaterialUsedId(it.id!!) }
+        return rs
     }
 
 }
