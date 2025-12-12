@@ -149,7 +149,8 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
             end as isPrimaryExamination,
             rs.user_service as userService,
             emp.full_name as userServiceName,
-            rs.additional_fee as additionalFee
+            rs.additional_fee as additionalFee,
+            rs.is_film as isFilm
         from hms.register_service rs
         left join system.sys_category priceType on rs.type_price_id = priceType.id and priceType.is_deleted = false
         left join system.sys_category serviceType on serviceType.id = rs.service_type_id and serviceType.is_deleted = false

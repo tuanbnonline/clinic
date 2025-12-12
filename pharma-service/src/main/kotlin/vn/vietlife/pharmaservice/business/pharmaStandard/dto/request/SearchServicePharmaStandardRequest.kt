@@ -7,5 +7,6 @@ data class SearchServicePharmaStandardRequest(
     val serviceId: UUID? = null,
     val name: String? = null,
     val id: UUID? = null,
+    val isActive: Boolean? = null,
 )
 
