@@ -14,6 +14,7 @@ import vn.vietlife.utils.feign.dto.request.outpatient.ExamPrescriptionFeignReque
 import vn.vietlife.utils.feign.dto.response.*
 import vn.vietlife.utils.feign.dto.response.feign.RegisterServiceFeignResponse
 import vn.vietlife.utils.payload.FeignResponse
+import java.time.LocalDateTime
 import java.util.*
 
 @FeignClient(name = "outpatient-service", configuration = [FeignConfig::class, MultipartFeignConfig::class])
@@ -83,6 +84,20 @@ interface OutpatientClient {
 
     @PutMapping("/api/v1/register-service/executing")
     fun updateRegisterServiceExecuting(@RequestParam registerServiceIds: List<UUID>): FeignResponse<Void>
+
+    @PutMapping("/api/v1/register-service/{id}/change-status")
+    fun changeStatusRegisterService(
+        @PathVariable id: UUID,
+        @RequestParam status: RegisterServiceStatus,
+        @RequestParam startTime: LocalDateTime? = null,
+        @RequestParam setStartTime: Boolean = false,
+    ): FeignResponse<RegisterServiceFeignResponse>
+
+    @PutMapping("/api/v1/register-service/{id}/patch-value")
+    fun patchValueRegisterService(
+        @PathVariable id: UUID,
+        @RequestBody data: Map<String, Any?>,
+    ): FeignResponse<Any>
 
     @PutMapping("/api/v1/patient-insurance/update-paid")
     fun updatePatientInsurance(@RequestParam patientId: UUID?, @RequestParam registerId: UUID?): FeignResponse<Void>

@@ -1,5 +1,6 @@
 package vn.vietlife.pharmaservice.business.pharma.dto.request.stockdrugdisposal
 
+import jakarta.validation.Valid
 import jakarta.validation.constraints.Min
 import org.jetbrains.annotations.NotNull
 import org.springframework.web.multipart.MultipartFile
@@ -20,7 +21,8 @@ data class StockDrugDisposalRequest(
     var pharmaTypeId: UUID? = null,
     var status: StockDocumentStatus? = StockDocumentStatus.DRAFT,
     var note: String? = null,
-    var items: List<StockDrugDetailItemRequest> = emptyList(),
+    @field:Valid
+    var items: List<@Valid StockDrugDetailItemRequest> = emptyList(),
 ) {
     fun toStockDocument(): StockDocument {
         return StockDocument(

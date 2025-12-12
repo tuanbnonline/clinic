@@ -10,6 +10,7 @@ import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.core.constant.StockDocPurpose
 import vn.vietlife.core.constant.file.ObjectType
 import vn.vietlife.core.constant.pharma.InventoryCheckStatus
+import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import vn.vietlife.core.constant.pharma.StockDocumentType
 import vn.vietlife.pharmaservice.business.inventorycheck.dto.request.AdjustRequest
 import vn.vietlife.pharmaservice.business.inventorycheck.dto.request.InventoryCheckRequest
@@ -27,10 +28,7 @@ import vn.vietlife.pharmaservice.business.inventorycheck.service.InventoryCheckS
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentDetail
 import vn.vietlife.pharmaservice.business.pharma.entity.StorageStockQuantity
-import vn.vietlife.pharmaservice.business.pharma.service.StockDocumentDetailService
-import vn.vietlife.pharmaservice.business.pharma.service.StockDocumentService
-import vn.vietlife.pharmaservice.business.pharma.service.StorageStockBookingService
-import vn.vietlife.pharmaservice.business.pharma.service.StorageStockQuantityService
+import vn.vietlife.pharmaservice.business.pharma.service.*
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.feign.FileClient
 import vn.vietlife.utils.jpa.JpaUtils
@@ -54,7 +52,7 @@ class InventoryCheckServiceImpl(
     private val storageStockBookingService: StorageStockBookingService,
     private val stockDocumentService: StockDocumentService,
     private val stockDocumentDetailService: StockDocumentDetailService,
-    checkDetailService: InventoryCheckDetailService,
+    private val pharmaTransactionLogService: PharmaTransactionLogService,
 ) : InventoryCheckService {
     //Phieu điều chỉnh giảm kiểm kê
     private final val stockDocPurposeKKGCode = StockDocPurpose.KKG
@@ -151,7 +149,7 @@ class InventoryCheckServiceImpl(
         val general = modelMapper.map(getById(id), InventoryCheckGeneralResponse::class.java)
         general.attachment = fileClient.getByObjectIdAndObjectType(id, ObjectType.INVENTORY_CHECK)
             .takeIf { it.status == HttpStatus.OK.value() }
-            ?.data?.first()
+            ?.data?.firstOrNull()
         val members = inventoryCheckMemberService.getDetailByInventoryCheckId(id)
         val details = inventoryCheckDetailService.getDetailByInventoryCheckId(id)
         return InventoryCheckResponse(
@@ -220,6 +218,23 @@ class InventoryCheckServiceImpl(
         }
     }
 
+    fun generateCodeStockDocument(
+        stockDocPurpose: StockDocPurpose,
+    ): String {
+        val now = LocalDate.now()
+        val dateCode = now.format(DateTimeFormatter.ofPattern("yyMMdd"))
+        val fixCode = when (stockDocPurpose) {
+            stockDocPurposeKKGCode -> "KKG"
+            stockDocPurposeKKTCode -> "KKT"
+            else -> null
+        }
+        val siteCode = requestUtils.getSiteCode()
+        val seq: String = "${jpaUtils.getCurrentSeqByTableName("stock_inventory_check")}".padStart(1, '0')
+        return "${fixCode}.${siteCode}.${dateCode}.${seq}".also {
+            jpaUtils.increaseSeqByTableName("stock_inventory_check")
+        }
+    }
+
     fun createStockDocumentByPurpose(
         stockDocPurpose: StockDocPurpose,
         request: AdjustRequest,
@@ -237,12 +252,26 @@ class InventoryCheckServiceImpl(
             purposeId = purposeId,
             stockDocumentRef = inventoryCheck.id,
             type = type,
+            code = generateCodeStockDocument(stockDocPurpose),
+            date = LocalDate.now(),
+            note = request.reason,
+            storageOutId = if (stockDocPurpose == stockDocPurposeKKGCode) inventoryCheck.storageId else null,
+            storageInId = if (stockDocPurpose == stockDocPurposeKKTCode) inventoryCheck.storageId else null,
+            status = StockDocumentStatus.COMPLETED,
+            deliveryPersonId = if (stockDocPurpose == stockDocPurposeKKGCode) requestUtils.getEmployeeId() else null,
+            deliveryPerson = if (stockDocPurpose == stockDocPurposeKKGCode)
+                requestUtils.getUserId()?.let { jpaUtils.getEmployeeByUserId(it) }?.name else null,
+
+            goodsReceiverId = if (stockDocPurpose == stockDocPurposeKKTCode) requestUtils.getEmployeeId() else null,
+            goodsReceiver = if (stockDocPurpose == stockDocPurposeKKTCode)
+                requestUtils.getUserId()?.let { jpaUtils.getEmployeeByUserId(it) }?.name else null,
+
         ).apply {
             stockDocumentService.create(this)
         }
 
         details.forEach {
-            stockDocumentDetailService.create(
+            val detail = stockDocumentDetailService.create(
                 StockDocumentDetail(
                     psdId = stockDocument.id!!,
                     pharmaId = it.pharmaId,
@@ -251,20 +280,31 @@ class InventoryCheckServiceImpl(
                     quantity = abs(it.differenceQuantity?.toDouble() ?: 0.0),
                     docRef = it.docRef,
                     expireDate = it.expireDate,
-
-                    )
+                    priceCost = it.priceCost,
+                    priceSell = it.priceSell,
+                    pricePurchase = it.pricePurchase,
+                )
             )
+            when (stockDocPurpose) {
+                stockDocPurposeKKGCode ->
+                    pharmaTransactionLogService.saveTransactionLogInventoryCheckDecreaseByDetail(stockDocument, detail)
+
+                stockDocPurposeKKTCode ->
+                    pharmaTransactionLogService.saveTransactionLogInventoryCheckIncreaseByDetail(stockDocument, detail)
+
+                else -> null
+            }
         }
 
         return stockDocument
     }
 
-    override fun detailIncrease(id: UUID): List<AdjustDetailProjection>? {
-        return inventoryCheckRepository.detailIncrease(id)
+    override fun detailDecrease(id: UUID): List<AdjustDetailProjection>? {
+        return inventoryCheckRepository.detailDecrease(id)
     }
 
-    override fun detailDecrease(id: UUID): List<AdjustDetailProjection>?? {
-        return inventoryCheckRepository.detailDecrease(id)
+    override fun detailIncrease(id: UUID): List<AdjustDetailProjection>?? {
+        return inventoryCheckRepository.detailIncrease(id)
     }
 
 

@@ -113,6 +113,8 @@ interface PharmaRepository : ICategoryHasCodeRepository<Pharma> {
             ))
         and (coalesce(:#{#search.id},null) is null or m.id = :#{#search.id})
         and (coalesce(:#{#search.name},null) is null or lower(m.name) like concat('%',lower(:#{#search.name}),'%'))
+        and (coalesce(:#{#search.activePharmaIngredient},null) is null or lower(m.activePharmaIngredient) like concat('%',lower(:#{#search.activePharmaIngredient}),'%'))
+        and (coalesce(:#{#search.strength},null) is null or lower(m.strength) like concat('%',lower(:#{#search.activePharmaIngredient}),'%'))
         and (coalesce(:#{#search.code},null) is null or lower(m.code) like concat('%',lower(:#{#search.code}),'%'))
         and (coalesce(:#{#search.pharmaTypeId},null) is null or m.pharmaType = :#{#search.pharmaTypeId})
         and (coalesce(:#{#search.pharmaGroupId},null) is null or m.pharmaGroup = :#{#search.pharmaGroupId})
@@ -138,7 +140,7 @@ interface PharmaRepository : ICategoryHasCodeRepository<Pharma> {
     )
     fun findByCodeInAndNameIn(
         @Param("codes") codes: List<String>?,
-        @Param("names") names: List<String>?
+        @Param("names") names: List<String>?,
     ): List<PharmaDTO>
 
 }

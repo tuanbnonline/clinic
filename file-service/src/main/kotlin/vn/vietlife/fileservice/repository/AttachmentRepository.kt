@@ -18,7 +18,7 @@ interface AttachmentRepository : JpaRepository<Attachment, UUID> {
 
     fun findFirstByStoragePathAndIsDeleted(storagePath: String, isDeleted: Boolean = false): Attachment?
     fun findByIdAndIsDeleted(id: UUID, isDeleted: Boolean = false): Attachment?
-    fun findAllByStoragePathInAndIdInAndIsDeleted(
+    fun findAllByStoragePathInOrIdInAndIsDeleted(
         storagePaths: Collection<String>,
         ids: Collection<UUID>,
         isDeleted: Boolean = false,

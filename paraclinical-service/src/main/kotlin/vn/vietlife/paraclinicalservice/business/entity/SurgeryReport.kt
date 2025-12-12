@@ -31,6 +31,7 @@ class SurgeryReport(
     var endTime: LocalDateTime? = null,
     var anesthesiaMethod: UUID? = null,
     var complication: String? = null,
+    @Column(columnDefinition = "TEXT")
     var surgeryBrief: String? = null,
     var resultSummary: String? = null,
     var recommendation: String? = null,

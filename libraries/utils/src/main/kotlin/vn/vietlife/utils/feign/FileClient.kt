@@ -74,7 +74,7 @@ interface FileClient {
     @DeleteMapping("/api/v1/file/path/{path}")
     fun deleteByPath(@PathVariable path: String): FeignResponse<AttachmentFeignResponse>
 
-    @DeleteMapping
+    @DeleteMapping("/api/v1/file")
     fun delete(@RequestBody request: DeleteAttachmentFeignRequest): FeignResponse<List<AttachmentFeignResponse>>
 
     @DeleteMapping("/api/v1/file/by-object-id-and-object-type")

@@ -6,6 +6,7 @@ import java.util.*
 
 interface StorageStockBase {
     var pharmaId: UUID?
+    var unitId: UUID?
     var batchNumber: String?
     var storageId: UUID?
     var expireDate: LocalDate?

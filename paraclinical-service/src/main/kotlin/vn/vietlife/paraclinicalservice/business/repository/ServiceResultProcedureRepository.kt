@@ -3,6 +3,7 @@ package vn.vietlife.paraclinicalservice.business.repository
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
+import vn.vietlife.paraclinicalservice.business.dto.projection.RegisterServiceProjection
 import vn.vietlife.paraclinicalservice.business.dto.response.SurgeryProcedureResultGeneral
 import vn.vietlife.paraclinicalservice.business.entity.ServiceResultProcedure
 import java.util.*
@@ -29,7 +30,7 @@ interface ServiceResultProcedureRepository : JpaRepository<ServiceResultProcedur
         srp.result_conclusion as conclusion, srh.signed_at as signedTime,
         signedBy.full_name as signedByName,
         reportedBy.full_name as reportedByName,
-        srh.dept_service as deptOrderId,
+        srh.dept_service as deptServiceId,
         practiceMethod.name as practiceMethodName,
         anesthesiaType.name as anesthesiaTypeName
         from hms.service_result_procedure srp
@@ -42,4 +43,15 @@ interface ServiceResultProcedureRepository : JpaRepository<ServiceResultProcedur
     """, nativeQuery = true
     )
     fun findByRegisterServiceIdDetail(registerServiceId: UUID): SurgeryProcedureResultGeneral?
+
+    @Query(
+        """
+        select rs.id as id, rs.status as status
+        from hms.service_result_procedure srp
+                 join hms.service_result_header srh on srp.result_header_id = srh.id
+                 join hms.register_service rs on srh.register_service_id = rs.id
+        where srp.id = :id
+    """, nativeQuery = true
+    )
+    fun getRegisterServiceById(id: UUID): RegisterServiceProjection?
 }

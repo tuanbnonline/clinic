@@ -11,6 +11,7 @@ import vn.vietlife.paraclinicalservice.business.exception.SurgeryReportNotFoundE
 import vn.vietlife.paraclinicalservice.business.repository.SurgeryReportRepository
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.feign.FileClient
+import vn.vietlife.utils.feign.dto.request.file.DeleteAttachmentFeignRequest
 import vn.vietlife.utils.jpa.JpaUtils
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -42,9 +43,6 @@ class SurgeryReportService(
     }
 
     fun createSurgeryReport(request: SurgeryReportRequest): SurgeryReport {
-        //TODO:Neu co report roi khong duoc tao lai nua
-
-
         val resultHeader = surgeryResultHeaderService.getByRegisterServiceId(request.registerServiceId)
 
 
@@ -88,8 +86,16 @@ class SurgeryReportService(
             recommendation = request.recommendation
             status = request.status
         }
+        request.deleteAttachmentIds?.let {
+            fileClient.delete(
+                DeleteAttachmentFeignRequest(
+                    ids = it
+                )
+            )
+        }
+
         request.attachments?.let {
-            fileClient.editMultipleFiles(it, objectId = id, objectType = ObjectType.SURGERY_REPORT)
+            fileClient.uploadLocalMultipleFiles(it, objectId = id, objectType = ObjectType.SURGERY_REPORT)
         }
     }
 

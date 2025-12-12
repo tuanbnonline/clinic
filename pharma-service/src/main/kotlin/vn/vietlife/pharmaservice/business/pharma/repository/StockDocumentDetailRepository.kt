@@ -250,4 +250,23 @@ interface StockDocumentDetailRepository : JpaRepository<StockDocumentDetail, UUI
     """, nativeQuery = true
     )
     fun getStockTransferSiteDetailItemByPsdId(psdId: UUID): List<StockTransferSiteDetailItemProjection>
+
+    @Query(
+        """
+        select psdd.*,
+               c.name as unitName,
+               p.name as pharmaName,
+               p.code as pharmaCode,
+               psdd.batch_number as batchNumber,
+               psdd.quantity as quantity,
+               psdd.expire_date as expireDate
+               
+        from hms.pharma_stock_document_detail psdd 
+            join hms.pharma_stock_document psd on psdd.psd_id = psd.id and psd.is_active = true and psd.is_deleted = false
+            left join system.sys_category c on psdd.unit_id = c.id and c.is_active = true and c.is_deleted = false
+            left join system.sys_pharma p on psdd.pharma_id = p.id and p.is_active = true and p.is_deleted = false
+        where psdd.psd_id = :psdId
+    """, nativeQuery = true
+    )
+    fun getStockInventoryCheckItemByPsdId(psdId: UUID): List<StockInventoryCheckItemProjection>
 }

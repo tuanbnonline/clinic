@@ -27,11 +27,12 @@ class InventoryCheckDetailServiceImpl(
     }
 
     override fun getNegativeDetailByInventoryCheckId(inventoryCheckId: UUID): MutableList<InventoryCheckDetail> {
-        TODO("Not yet implemented")
+        return inventoryCheckDetailRepository.getNegativeDetailByInventoryCheckId(inventoryCheckId)
+
     }
 
     override fun getPositiveDetailByInventoryCheckId(inventoryCheckId: UUID): MutableList<InventoryCheckDetail> {
-        TODO("Not yet implemented")
+        return inventoryCheckDetailRepository.getPositiveDetailByInventoryCheckId(inventoryCheckId)
     }
 
     override fun getDetailByInventoryCheckId(inventoryCheckId: UUID): MutableList<InventoryCheckDetailProjection> {
@@ -74,6 +75,7 @@ class InventoryCheckDetailServiceImpl(
             modelMapper.map(req, InventoryCheckDetail::class.java).apply {
                 this.storageId = storageId
                 this.inventoryCheckId = inventoryCheckId
+                isProcessed = actualQuantity == bookQuantity
             }
         }
 

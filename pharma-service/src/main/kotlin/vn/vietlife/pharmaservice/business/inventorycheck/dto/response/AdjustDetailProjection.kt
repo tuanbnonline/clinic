@@ -9,6 +9,7 @@ interface AdjustDetailProjection : StorageStockBase {
     override var pharmaId: UUID?
     var pharmaName: String?
     var pharmaCode: String?
+    override var unitId: UUID?
     override var batchNumber: String?
     override var storageId: UUID?
     override var expireDate: LocalDate?
@@ -18,4 +19,5 @@ interface AdjustDetailProjection : StorageStockBase {
     override var priceCost: BigDecimal?
     override var pricePurchase: BigDecimal?
     override var quantity: Double?
+    var unitName: String?
 }

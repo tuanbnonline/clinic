@@ -933,6 +933,7 @@ class RegisterServiceService(
             deptService = registerServiceInfo.deptService,
             userService = registerServiceInfo.userService,
             additionalFee = registerServiceInfo.additionalFee ?: BigDecimal.ZERO,
+            source = RegisterServiceSource.REGISTER
         )
 
         registerServiceEntity.apply {
@@ -1192,4 +1193,25 @@ class RegisterServiceService(
             }
     }
 
+
+    fun changeStatusRegisterService(
+        id: UUID,
+        status: RegisterServiceStatus,
+        startTime: LocalDateTime?,
+        setStartTime: Boolean,
+    ): RegisterServiceEntity {
+        return findById(id).apply {
+            if (setStartTime) {
+                this.startTime = startTime
+            }
+            this.status = status
+            registerServiceRepository.save(this)
+        }
+    }
+
+    fun patchValue(id: UUID, data: Map<String, Any?>): RegisterServiceEntity {
+        val entity = findById(id)
+        entity.patchValue(data)
+        return registerServiceRepository.save(entity)
+    }
 }
