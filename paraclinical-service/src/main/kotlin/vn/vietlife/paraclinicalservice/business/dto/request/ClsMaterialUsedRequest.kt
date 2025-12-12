@@ -98,6 +98,7 @@ data class ClsMaterialsUsedItems(
             docRef = this.docRef!!,
             batchNumber = this.batchNumber!!,
             priceCost = this.priceCost?.toDouble() ?: 0.0,
+            pricePurchase = this.pricePurchase
 
         )
     }

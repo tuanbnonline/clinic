@@ -1,6 +1,7 @@
 package vn.vietlife.pharmaservice.business.inventorycheck.dto.response
 
 import vn.vietlife.core.constant.pharma.InventoryCheckStatus
+import vn.vietlife.pharmaservice.business.common.StorageStockBase
 import vn.vietlife.utils.feign.dto.response.file.AttachmentFeignResponse
 import java.math.BigDecimal
 import java.time.LocalDate
@@ -40,19 +41,25 @@ interface InventoryCheckMemberProjection {
 }
 
 
-interface InventoryCheckDetailProjection {
+interface InventoryCheckDetailProjection : StorageStockBase {
     var id: UUID?
-    var pharmaId: UUID?
+    override var pharmaId: UUID?
     var pharmaCode: String?
     var pharmaName: String?
-    var batchNumber: String?
-    var storageId: UUID?
+    override var batchNumber: String?
+    override var storageId: UUID?
     var storageName: String?
-    var unitId: UUID?
     var unitName: String?
     var bookQuantity: BigDecimal?
     var actualQuantity: BigDecimal?
     var differenceQuantity: BigDecimal?
-    var docRef: UUID?
-    var expireDate: LocalDate?
+    fun getIsProcessed(): Boolean?
+    override var unitId: UUID?
+    override var docRef: UUID?
+    override var expireDate: LocalDate?
+    override var docDate: LocalDate?
+    override var priceSell: BigDecimal?
+    override var priceCost: BigDecimal?
+    override var pricePurchase: BigDecimal?
+    override var quantity: Double?
 }

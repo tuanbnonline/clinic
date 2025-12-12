@@ -7,7 +7,9 @@ data class SearchPharmaRequestDTO(
     var isInactive: Boolean? = null,
     var pharmaTypeId: UUID? = null,
     var pharmaGroupId: UUID? = null,
+    var activePharmaIngredient: String? = null,
+    var strength: String? = null,
     var name: String? = null,
     var code: String? = null,
-    var id: UUID? = null
+    var id: UUID? = null,
 )

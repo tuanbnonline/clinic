@@ -11,6 +11,7 @@ import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocument
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockclearance.SearchStockClearanceRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockconsumption.SearchStockConsumptionRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockdrugdisposal.SearchStockDrugDisposalRequest
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stockinventorycheck.SearchStockInventoryCheckRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockissue.GetDetailPatientStockWastageRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockissue.SearchStockIssueRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockreturn.SearchStockReturnRequest
@@ -559,9 +560,6 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
     @Query(
         """
         SELECT * FROM (
-    -- ************************************************************
-    -- NHÁNH 1: DỮ LIỆU TỪ HÀNG CLS_MATERIALS_USED (mu/rscls)
-    -- ************************************************************
     SELECT
         sd.id as id,
         sd.code as code,
@@ -569,13 +567,12 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
         sercls.name as serviceName,
         ecls.full_name as userOrderName,
         sd.status as status,
-        -- Các điều kiện lọc phụ (để áp dụng điều kiện WHERE chung)
         mu.storage_order_id as storage_order_filter_id,
         rscls.service_id as service_filter_id,
         mu.user_order as user_order_filter_id,
         sd.last_updated_at,
         sd.created_at,
-        1 as branch_type -- Đánh dấu là nhánh 1
+        1 as branch_type 
     FROM 
         hms.pharma_stock_document sd
     INNER JOIN 
@@ -590,7 +587,6 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
         system.sys_employee ecls ON ecls.id = mu.user_order AND ecls.is_deleted = FALSE
     WHERE 
         sd.is_deleted = FALSE
-        -- Áp dụng các điều kiện lọc chỉ liên quan đến sd và mu/rscls ở đây để tăng tốc
         AND (coalesce(:#{#search.purposeId}, null) IS NULL OR sd.purpose_id = :#{#search.purposeId})
         AND (coalesce(:#{#search.code}, null) IS NULL OR lower(sd.code) LIKE concat('%', lower(:#{#search.code}), '%'))
         AND (coalesce(:#{#search.storageOutId}, null) IS NULL OR sd.storage_out_id = :#{#search.storageOutId})
@@ -600,23 +596,19 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
     
     UNION ALL
 
-    -- ************************************************************
-    -- NHÁNH 2: DỮ LIỆU TỪ PHARMA_DOCUMENT_PRES (pdp/expres/ex)
-    -- ************************************************************
     SELECT
         sd.id as id,
         sd.code as code,
-        sex.name as storageOrderName, -- Dùng sex.name
-        serex.name as serviceName,    -- Dùng serex.name
-        eex.full_name as userOrderName, -- Dùng eex.full_name
+        sex.name as storageOrderName, 
+        serex.name as serviceName,   
+        eex.full_name as userOrderName,
         sd.status as status,
-        -- Các điều kiện lọc phụ
         expres.storage_id as storage_order_filter_id,
         ex.service_id as service_filter_id,
         expres.doctor_id as user_order_filter_id,
         sd.last_updated_at,
         sd.created_at,
-        2 as branch_type -- Đánh dấu là nhánh 2
+        2 as branch_type 
     FROM 
         hms.pharma_stock_document sd
     INNER JOIN 
@@ -633,7 +625,6 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
         system.sys_employee eex ON eex.id = expres.doctor_id AND eex.is_deleted = FALSE -- Lấy từ expres.doctor_id
     WHERE 
         sd.is_deleted = FALSE
-        -- Áp dụng các điều kiện lọc chỉ liên quan đến sd, pdp và ex ở đây
         AND (coalesce(:#{#search.purposeId}, null) IS NULL OR sd.purpose_id = :#{#search.purposeId})
         AND (coalesce(:#{#search.code}, null) IS NULL OR lower(sd.code) LIKE concat('%', lower(:#{#search.code}), '%'))
         AND (coalesce(:#{#search.storageOutId}, null) IS NULL OR sd.storage_out_id = :#{#search.storageOutId})
@@ -642,9 +633,7 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
         AND (coalesce(:#{#search.status}, null) IS NULL OR sd.status = cast(:#{#search.status?.name} AS hms.stock_document_status))
 ) AS combined_results
 WHERE
-    -- ************************************************************
-    -- LỌC TỔNG HỢP (Áp dụng các điều kiện OR/COALESCE)
-    -- ************************************************************
+
     (coalesce(:#{#search.storageOrderId}, null) IS NULL OR storage_order_filter_id = :#{#search.storageOrderId})
 AND
     (coalesce(:#{#search.serviceId}, null) IS NULL OR service_filter_id = :#{#search.serviceId})
@@ -653,7 +642,6 @@ AND
     """,
         countQuery = """
         SELECT COUNT(*) FROM (
-            -- copy nguyên query gốc (UNION ALL 2 nhánh) nhưng chỉ giữ những field cần thiết
             SELECT
                 sd.id as id,
                 1 as branch_type,
@@ -664,7 +652,6 @@ AND
             INNER JOIN hms.cls_materials_used mu ON sd.id = mu.stock_document
             LEFT JOIN hms.register_service rscls ON rscls.service_id = mu.register_service_id AND rscls.is_deleted = FALSE
             WHERE sd.is_deleted = FALSE
-            -- điều kiện lọc nhánh 1 (giống query gốc)
             AND (coalesce(:#{#search.purposeId}, null) IS NULL OR sd.purpose_id = :#{#search.purposeId})
             AND (coalesce(:#{#search.code}, null) IS NULL OR lower(sd.code) LIKE concat('%', lower(:#{#search.code}), '%'))
             AND (coalesce(:#{#search.storageOutId}, null) IS NULL OR sd.storage_out_id = :#{#search.storageOutId})
@@ -684,7 +671,6 @@ AND
             LEFT JOIN hms.exam_prescription expres ON expres.id = pdp.prescription_id
             LEFT JOIN hms.exam ex ON ex.id = pdp.exam_id
             WHERE sd.is_deleted = FALSE
-            -- điều kiện lọc nhánh 2 (giống query gốc)
             AND (coalesce(:#{#search.purposeId}, null) IS NULL OR sd.purpose_id = :#{#search.purposeId})
             AND (coalesce(:#{#search.code}, null) IS NULL OR lower(sd.code) LIKE concat('%', lower(:#{#search.code}), '%'))
             AND (coalesce(:#{#search.storageOutId}, null) IS NULL OR sd.storage_out_id = :#{#search.storageOutId})
@@ -754,4 +740,17 @@ AND
     """, nativeQuery = true
     )
     fun getDetailPatientByPharmaIdAndStockWastageIds(request: GetDetailPatientStockWastageRequest): List<DetailPatientStockWastageProjection>
+
+    @Query(
+        """
+        select psd.*
+        from hms.pharma_stock_document psd
+        where psd.purpose_id in (:#{#search.purposeIds})
+    """, nativeQuery = true
+    )
+    fun searchStockInventoryCheck(
+        search: SearchStockInventoryCheckRequest,
+        pageable: Pageable,
+    ): Page<StockDocumentProjection>
+
 }

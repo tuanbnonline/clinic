@@ -6,14 +6,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.http.HttpHeaders
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.PathVariable
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.PutMapping
-import org.springframework.web.bind.annotation.RequestBody
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RequestParam
-import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.bind.annotation.*
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.outpatientservice.business.register.dto.request.PrescribedService
 import vn.vietlife.outpatientservice.business.register.dto.request.registerservice.RegisterServiceCoordinationRequest
@@ -28,6 +21,7 @@ import vn.vietlife.outpatientservice.business.register.entity.RegisterServiceEnt
 import vn.vietlife.outpatientservice.business.register.service.RegisterServiceService
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.payload.BaseResponse
+import java.time.LocalDateTime
 import java.util.*
 
 @RestController
@@ -74,7 +68,7 @@ class RegisterServiceController(
     @GetMapping("/statistics")
     fun statisticsRegisterService(
         request: RegisterServiceCoordinationRequest,
-        pageable: Pageable
+        pageable: Pageable,
     ): BaseResponse<List<RegisterServiceStatistics>> {
         request.siteId = requestUtils.getSiteId()!!
         return BaseResponse(registerServiceService.statisticsRegisterService(request, pageable))
@@ -110,7 +104,7 @@ class RegisterServiceController(
     @PutMapping("update-execute-parachlinical")
     fun updateRegisterServiceWhenExecuteParaclinical(
         registerServiceId: UUID, registerServiceStatus: RegisterServiceStatus,
-        userService: UUID?, isFilm: Boolean
+        userService: UUID?, isFilm: Boolean,
     ) = BaseResponse(
         registerServiceService.updateRegisterServiceWhenExecuteParaclinical(
             registerServiceId, registerServiceStatus,
@@ -120,7 +114,7 @@ class RegisterServiceController(
 
     @PutMapping("update-cancel-parachlinical")
     fun updateStatusRegisterServiceWhenCancelParaclinical(
-        registerServiceId: UUID, registerServiceStatus: RegisterServiceStatus
+        registerServiceId: UUID, registerServiceStatus: RegisterServiceStatus,
     ) = BaseResponse(
         registerServiceService.updateStatusRegisterServiceWhenCancelParaclinical(
             registerServiceId,
@@ -150,7 +144,7 @@ class RegisterServiceController(
     @GetMapping("/other-medical-service-orders-list/export")
     fun exportOtherMedicalServiceOrdersList(
         search: SearchOtherMedicalServiceOrdersListRequest,
-        pageable: Pageable
+        pageable: Pageable,
     ): ResponseEntity<Resource> {
         return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION)
             .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
@@ -166,7 +160,7 @@ class RegisterServiceController(
 
     @PutMapping("update-cancel-payment")
     fun updateStatusRegisterServiceWhenCancelPayment(
-        @RequestParam lstIdRegisterService: List<UUID?>
+        @RequestParam lstIdRegisterService: List<UUID?>,
     ) = BaseResponse(
         registerServiceService.updateStatusRegisterServiceWhenCancelPayment(lstIdRegisterService)
     )
@@ -184,4 +178,21 @@ class RegisterServiceController(
         return BaseResponse(registerServiceService.updateRegisterServiceStatus(registerServiceIds,status))
     }
 
+    @PutMapping("/{id}/change-status")
+    fun changeStatusRegisterService(
+        @PathVariable id: UUID,
+        @RequestParam status: RegisterServiceStatus,
+        @RequestParam startTime: LocalDateTime? = null,
+        @RequestParam setStartTime: Boolean = false,
+    ) = BaseResponse(
+        registerServiceService.changeStatusRegisterService(id, status, startTime, setStartTime)
+    )
+
+    @PutMapping("/{id}/patch-value")
+    fun patchValueRegisterService(
+        @PathVariable id: UUID,
+        @RequestBody data: Map<String, Any?>,
+    ) = BaseResponse(
+        registerServiceService.patchValue(id, data)
+    )
 }

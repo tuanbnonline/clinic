@@ -25,7 +25,7 @@ interface SurgeryProcedureResultGeneral {
     fun getPracticeMethodName(): String?
     fun getAnesthesiaTypeId(): UUID?
     fun getAnesthesiaTypeName(): String?
-    fun getDeptOrderId(): UUID?
+    fun getDeptServiceId(): UUID?
     fun getReportedTime(): LocalDateTime?
 
     //Id nhan vien

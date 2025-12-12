@@ -36,15 +36,54 @@ class SurgeryProcedureController(
     )
 
     @PostMapping("/confirm")
-    fun confirmAndSaveSurgeryProcedureResult(@ModelAttribute request: SurgeryProcedureResultRequest) = BaseResponse(
+    fun confirmAndSaveSurgeryProcedureResult(@Validated @ModelAttribute request: SurgeryProcedureResultRequest) =
+        BaseResponse(
         serviceResultProcedureService.confirmAndSaveSurgeryProcedureResult(request)
     )
+
+    @PutMapping("/{id}")
+    fun updateSurgeryProcedureResult(
+        @PathVariable id: UUID,
+        @Validated @ModelAttribute request: SurgeryProcedureResultRequest,
+    ) =
+        BaseResponse(serviceResultProcedureService.updateSurgeryProcedureResult(id, request))
 
     @PostMapping("/{id}/confirm")
     fun confirmSurgeryProcedureResult(@PathVariable id: UUID, @ModelAttribute request: SurgeryProcedureResultRequest) =
         BaseResponse(serviceResultProcedureService.confirmSurgeryProcedureResult(id, request))
 
-    @PutMapping("/{id}")
-    fun updateSurgeryProcedureResult(@PathVariable id: UUID, @ModelAttribute request: SurgeryProcedureResultRequest) =
-        BaseResponse(serviceResultProcedureService.updateSurgeryProcedureResult(id, request))
+    @PostMapping("/{id}/cancel-confirm")
+    fun cancelConfirmSurgeryProcedureResult(
+        @PathVariable id: UUID,
+    ) = BaseResponse(serviceResultProcedureService.cancelConfirmSurgeryProcedureResult(id))
+
+    @PostMapping("/temp")
+    fun createTempSurgeryProcedureResult(@Validated @ModelAttribute request: SurgeryProcedureResultRequest) =
+        BaseResponse(
+            serviceResultProcedureService.createTempSurgeryProcedureResult(request)
+        )
+
+    @PutMapping("/{id}/temp")
+    fun updateTempSurgeryProcedureResult(
+        @PathVariable id: UUID,
+        @Validated @ModelAttribute request: SurgeryProcedureResultRequest,
+    ) = BaseResponse(
+        serviceResultProcedureService.updateTempSurgeryProcedureResult(id, request)
+    )
+
+    @PatchMapping("/{id}/release-result")
+    fun releaseResult(@PathVariable id: UUID) = BaseResponse(
+        serviceResultProcedureService.releaseResult(id)
+    )
+
+    @PostMapping("/{id}/cancel-confirm-execute")
+    fun cancelConfirmExecute(@PathVariable id: UUID) = BaseResponse(
+        serviceResultProcedureService.cancelConfirmExecute(id)
+    )
+
+    @PostMapping("/{registerServiceId}/confirm-execute")
+    fun confirmExecute(@PathVariable registerServiceId: UUID) = BaseResponse(
+        serviceResultProcedureService.confirmExecute(registerServiceId)
+    )
+
 }

@@ -76,6 +76,7 @@ class EnumSyncConfig(
         "system.storage_period_beginning_status" to StoragePeriodBeginningStatus::class.java,
         "hms.inventory_check_status" to InventoryCheckStatus::class.java,
         "hms.exam_prescription_status" to ExamPrescriptionStatus::class.java,
+        "hms.register_service_source" to RegisterServiceSource::class.java,
     )
 
 

@@ -148,7 +148,7 @@ class LabJdbcClient(val jdbcClient: JdbcClient) {
         """
         SELECT 
  		 hcstr.id AS testId,
-         sc.name AS PP_NHUOM,
+         sc.name AS "PP_NHUOM",
          hcstr.gross_description AS "DAI_THE",
          hcstr.microscopic_description AS "VI_THE",
          hcstr.histopathological_diagnosis AS "CD_MO_BENH_HOC",
