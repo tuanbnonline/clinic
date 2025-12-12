@@ -17,5 +17,5 @@ class ServiceInsurance(
     var insuranceId: UUID? = null,
     var feeId: UUID? = null,
     var totalInsuranceAmount: BigDecimal? = null,
-    var status: Boolean? = true,
+    var status: Boolean? = false,
 ) : BaseEntity()

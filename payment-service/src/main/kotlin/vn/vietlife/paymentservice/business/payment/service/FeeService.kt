@@ -12,7 +12,6 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
-import org.springframework.web.bind.annotation.RequestParam
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.core.constant.payment.FeeCashOtherType
 import vn.vietlife.core.constant.payment.FeeStatus
@@ -69,6 +68,7 @@ class FeeService(
     private val adminClient: AdminClient,
     private val invoiceFeeService: InvoiceFeeService,
     private val invoiceLogService: InvoiceLogService,
+    private val serviceInsuranceDetailService: ServiceInsuranceDetailService,
 ) {
 
     val logger = LoggerFactory.getLogger(this::class.java)
@@ -272,7 +272,7 @@ class FeeService(
                     hmsFee.id
                 )
 
-                //insert invoice-header, invoice-fee, invoice-detail
+                //insert invoice-header, invoice-fee, invoice-detail, update invoice-series
                 createInvoice(request.feeModel, request.lstServiceModel, hmsFee)
             }
 
@@ -304,7 +304,7 @@ class FeeService(
                             invoiceClient.createInvoice(invoiceRequest)
                         }
                 } catch (e: Exception) {
-                    logger.error("Lỗi khi tạo hóa đơn: ${e.message}", e)
+                    logger.error("Lỗi tạo hóa đơn khi thanh toán: ${e.message}", e)
                     throw e
                 }
 
@@ -315,9 +315,12 @@ class FeeService(
 //                hmsFee.feeStatus = 1
 //                feeRepository.save(hmsFee)
 //                } catch (e: Exception) {
-//                    logger.error("Lỗi khi phát hành hóa đơn: ${e.message}", e)
+//                    logger.error("Lỗi phát hành hóa đơn khi thanh toán: ${e.message}", e)
 //                    throw e
 //                }
+
+                //update invoice-service
+                feeModel.invoiceSeriesSymbol?.let { this.adminClient.updateInvoiceSeries(it) }
             }
     }
 
@@ -713,10 +716,6 @@ class FeeService(
         return formatter.format(amount)
     }
 
-//    fun getAllFeeCompleteByFeeStatus(feeStatus: Number): List<FeeResponse> {
-//        val siteId = requestUtils.getSiteId()
-//        return feeRepository.getAllFeeCompleteByFeeStatus(feeStatus, siteId)
-//    }
     fun getAllFeeCompleteByFeeStatusAndFeeDate(feeStatus: Int?, feeDate: LocalDate?): List<FeeResponse> {
         val siteId = requestUtils.getSiteId()
         return feeRepository.getAllFeeCompleteByFeeStatusAndFeeDate(feeStatus, feeDate, siteId)

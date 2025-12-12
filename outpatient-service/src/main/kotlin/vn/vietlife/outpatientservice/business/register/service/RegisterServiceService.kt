@@ -546,6 +546,7 @@ class RegisterServiceService(
                 order.paymentStatus =
                     if (countUnPaid > 0) RegisterOrderPaymentStatus.UN_COMPLETE_PAID
                     else RegisterOrderPaymentStatus.COMPLETE_PAID
+                order.status = RegisterOrderStatus.PENDING
 
                 order
             }

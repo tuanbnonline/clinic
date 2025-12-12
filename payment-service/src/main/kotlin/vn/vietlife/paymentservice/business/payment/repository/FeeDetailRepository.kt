@@ -1,5 +1,6 @@
 package vn.vietlife.paymentservice.business.payment.repository
 
+import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
@@ -61,7 +62,7 @@ WHERE hfd.is_deleted = FALSE
         nativeQuery = true
     )
     fun findAllByStatusAndFeeIdsIn(
-        lstFeeId: List<UUID>, status: RegisterServiceStatus?
+        lstFeeId: List<UUID>, status: RegisterServiceStatus?, pageable: Pageable
     ): List<FeeDetailResponse>
 
 }

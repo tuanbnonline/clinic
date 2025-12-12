@@ -19,6 +19,7 @@ interface RegisterServiceFunctionalTestResponse {
     val serviceName: String?
     val requestType: String?
     val deptService: String?
+    val resourceVisit: String?
     val resourceUser: String?
     val status: RegisterServiceStatus
 

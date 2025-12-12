@@ -1,11 +1,9 @@
 package vn.vietlife.outpatientservice.business.register.controller
 
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.PathVariable
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.bind.annotation.*
 import vn.vietlife.outpatientservice.business.register.service.PatientInsuranceService
 import vn.vietlife.utils.payload.BaseResponse
+import vn.vietlife.utils.payload.FeignResponse
 import java.util.*
 
 @RestController
@@ -16,4 +14,8 @@ class PatientInsuranceController(
     @GetMapping("/by-patient-id/{patientId}")
     fun findAllByPatientId(@PathVariable patientId: UUID) =
         BaseResponse(patientInsuranceService.getInsuranceByPatientId(patientId))
+
+    @PutMapping("update-paid")
+    fun updatePatientInsurance(@RequestParam patientId: UUID?, @RequestParam registerId: UUID?) =
+        BaseResponse(patientInsuranceService.updatePaidByPatientIdAndRegisterId(patientId, registerId))
 }

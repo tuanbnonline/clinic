@@ -123,7 +123,7 @@ WHERE rs.is_active = TRUE
 
     @Query(
         """
-       SELECT rs.id               AS registerServiceId,
+       SELECT DISTINCT rs.id               AS registerServiceId,
        srh.id              AS serviceResultHeaderId,
        srft.id             AS serviceResultFunctionTestId,
        srft.machine_id     AS machineId,
