@@ -61,4 +61,23 @@ class InvoiceSeriesService(
         )
     }
 
+    fun updateCurrentNo(symbol: String): InvoiceSeries {
+        val invoiceSeries = invoiceSeriesRepository.findBySymbol(symbol)
+            ?: throw IllegalArgumentException("Không tìm thấy series với symbol: $symbol")
+
+        val current: Int? = invoiceSeries.currentNo ?: invoiceSeries.startNo
+        val next = current?.plus(1)
+
+        if (next != null) {
+            if (invoiceSeries.endNo != null && next > invoiceSeries.endNo!!) {
+                throw IllegalStateException("Số hóa đơn đã vượt quá giới hạn endNo")
+            }
+        }
+
+        invoiceSeries.currentNo = next
+
+        return invoiceSeriesRepository.save(invoiceSeries)
+    }
+
+
 }

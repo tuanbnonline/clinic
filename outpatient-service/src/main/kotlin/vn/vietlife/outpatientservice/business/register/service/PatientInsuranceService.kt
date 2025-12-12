@@ -54,5 +54,13 @@ class PatientInsuranceService(
         return patientInsuranceRepository.findAllByPatientIdOrderByCreatedAtDesc(patientId)
     }
 
+    fun updatePaidByPatientIdAndRegisterId(patientId: UUID?, registerId: UUID?) {
+        val patientInsurance = patientInsuranceRepository.findByPatientIdAndRegisterId(patientId, registerId)
+        patientInsurance?.apply {
+            paid = !patientInsurance.paid!!
+        }
+        patientInsurance?.let { patientInsuranceRepository.save(it) }
+    }
+
 
 }

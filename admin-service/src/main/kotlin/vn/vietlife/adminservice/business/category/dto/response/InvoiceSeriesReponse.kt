@@ -18,4 +18,5 @@ interface InvoiceSeriesSearchDataModel {
     val createdAt: LocalDateTime?
     val invoiceOrgName: String?
     val invoiceOrgId: UUID?
+    val priority: Boolean?
 }

@@ -1,6 +1,7 @@
 package vn.vietlife.paymentservice.business.payment.service
 
 import org.slf4j.LoggerFactory
+import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.paymentservice.business.payment.dto.response.FeeDetailResponse
@@ -20,8 +21,8 @@ class FeeDetailService(
         return feeDetailRepository.findAllByFeeId(feeId, status)
     }
 
-    fun getLstFeeDetailByFeeIdsIn(lstFeeId: List<UUID>, status: RegisterServiceStatus?): List<FeeDetailResponse> {
-        return feeDetailRepository.findAllByStatusAndFeeIdsIn(lstFeeId, status)
+    fun getLstFeeDetailByFeeIdsIn(lstFeeId: List<UUID>, status: RegisterServiceStatus?, pageable: Pageable): List<FeeDetailResponse> {
+        return feeDetailRepository.findAllByStatusAndFeeIdsIn(lstFeeId, status, pageable)
     }
 
     fun updateIsCancel(lstFeeDetailId: List<UUID>?): List<HmsFeeDetail> {

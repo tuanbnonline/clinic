@@ -7,4 +7,6 @@ import java.util.*
 interface PatientInsuranceRepository : JpaRepository<PatientInsuranceEntity, UUID> {
     fun findFirstByRegisterId(registerId: UUID): PatientInsuranceEntity?
     fun findAllByPatientIdOrderByCreatedAtDesc(patientId: UUID): MutableList<PatientInsuranceEntity>
+
+    fun findByPatientIdAndRegisterId(patientId: UUID?, registerId: UUID?): PatientInsuranceEntity?
 }
