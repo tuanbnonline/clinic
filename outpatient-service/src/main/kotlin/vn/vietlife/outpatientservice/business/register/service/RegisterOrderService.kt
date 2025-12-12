@@ -4,8 +4,8 @@ import org.springframework.context.event.EventListener
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
-import vn.vietlife.core.constant.Scope
 import vn.vietlife.core.constant.CategoryGroupCode
+import vn.vietlife.core.constant.Scope
 import vn.vietlife.core.constant.outpatient.RegisterOrderStatus
 import vn.vietlife.core.constant.user.UserStatus
 import vn.vietlife.outpatientservice.business.event.MoveRegisterOrderSendOutEvent
@@ -127,13 +127,15 @@ class RegisterOrderService(
                 deptService = registerServiceInfo.deptService,
                 userOrder = registerServiceInfo.userOrder ?: requestUtils.getEmployeeId(),
                 status = RegisterOrderStatus.CREATED,
-                scope = Scope.OUTPATIENT.name
+                scope = Scope.OUTPATIENT.name,
             )
         }
 
         // ✅ Trường hợp dịch vụ ngoài (out service) → luôn tạo mới
         if (service.isOutService == true) {
-            return registerOrderRepository.save(baseOrder())
+            return registerOrderRepository.save(baseOrder().apply {
+                isOutService = true
+            })
         }
 
         // ✅ Kiểm tra dịch vụ đã tồn tại trong nhóm theo groupServiceId theo userOrder
