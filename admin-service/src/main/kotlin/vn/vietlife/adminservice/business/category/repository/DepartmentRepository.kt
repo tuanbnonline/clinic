@@ -68,7 +68,7 @@ interface DepartmentRepository : ICategoryHasCodeRepository<Department> {
 
     @Query(
         """
-        SELECT new vn.vietlife.adminservice.business.category.dto.BaseCategory(d)
+        SELECT new vn.vietlife.adminservice.business.category.dto.BaseCategory(d, s)
         FROM Department d
             JOIN Site s ON d.siteId = s.id AND s.isActive = TRUE AND s.isDeleted = FALSE 
         WHERE d.isDeleted = FALSE

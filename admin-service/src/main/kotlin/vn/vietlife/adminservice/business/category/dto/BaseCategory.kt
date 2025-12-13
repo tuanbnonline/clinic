@@ -56,6 +56,16 @@ open class BaseCategory(
         parentId = department.parentId,
     )
 
+    constructor(department: Department, site: Site) : this(
+        id = department.id,
+        code = department.code,
+        name = department.name,
+        orderNum = department.orderNum,
+        siteId = site.id,
+        path = department.path,
+        parentId = department.parentId,
+    )
+
     constructor(facility: Facility) : this(
         id = facility.id,
         code = facility.code,
