@@ -10,14 +10,10 @@ import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchBatchOrdered
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchBatchesWithRemainDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchPharmaWithRemainDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockexpirationwarning.SearchStockExpirationWarning
+import vn.vietlife.pharmaservice.business.pharma.dto.request.storagestockquantity.GetAllByStorageAndPharmaIdsRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.storagestockquantity.SearchStorageStockQuantity
 import vn.vietlife.pharmaservice.business.pharma.dto.response.StorageStockQuantityDTO
-import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.BatchStorageProjection
-import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.PharmaStorageStockRemainProjection
-import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.PharmaTypeStorageProjection
-import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockExpirationWarningProjection
-import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StorageStockQuantityProjection
-import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StorageStockQuantitySummary
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.*
 import vn.vietlife.pharmaservice.business.pharma.entity.StorageStockQuantity
 import java.util.*
 
@@ -338,4 +334,16 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, U
     """, nativeQuery = true
     )
     fun findPharmaRemainStorage(keyword: String, storageId: UUID): List<PharmaStorageStockRemainProjection>
+
+
+    @Query(
+        """
+        select ssq
+        from StorageStockQuantity ssq
+        where ssq.storageId = :#{#request.storageId}
+        and ssq.pharmaId in :#{#request.pharmaIds}
+        and ssq.quantity > 0 
+    """
+    )
+    fun getAllByStorageIdAndPharmaIds(request: GetAllByStorageAndPharmaIdsRequest): List<StorageStockQuantity>
 }

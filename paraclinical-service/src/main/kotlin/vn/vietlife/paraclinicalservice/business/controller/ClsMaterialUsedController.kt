@@ -1,14 +1,12 @@
 package vn.vietlife.paraclinicalservice.business.controller
 
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.RequestBody
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.bind.annotation.*
 import vn.vietlife.paraclinicalservice.business.dto.request.ClsMaterialUsedRequest
 import vn.vietlife.paraclinicalservice.business.service.ClsMaterialsUsedService
 import vn.vietlife.paraclinicalservice.constant.ENDPOINT_PREFIX
 import vn.vietlife.utils.feign.dto.request.paraclinical.ClsMaterialUsedFeignRequest
 import vn.vietlife.utils.payload.BaseResponse
+import java.util.*
 
 @RestController
 @RequestMapping("$ENDPOINT_PREFIX/cls-materials-used")
@@ -22,4 +20,9 @@ class ClsMaterialUsedController(
     @PostMapping("create-by-register-service")
     fun createByRegisterService(@RequestBody request: ClsMaterialUsedFeignRequest) =
         BaseResponse(materialsUsedService.createByRegisterService(request))
+
+    @GetMapping
+    fun getClsMaterialUsedByRegisterServiceId(@RequestParam registerServiceId: UUID) = BaseResponse(
+        materialsUsedService.getClsMaterialUsedByRegisterServiceId(registerServiceId)
+    )
 }

@@ -175,6 +175,7 @@ data class RegisterServiceInformation(
     var userOrder: UUID? = null,
     var deptOrder: UUID? = null,
     var additionalFee: BigDecimal? = null,
+    var isFilm: Boolean? = false,
 )
 
 data class RegisterPoliciesInformation(

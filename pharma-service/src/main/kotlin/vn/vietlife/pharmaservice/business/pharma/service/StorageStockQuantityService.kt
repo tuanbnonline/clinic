@@ -8,6 +8,7 @@ import vn.vietlife.exporter.ExcelExporter
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchBatchOrdered
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchBatchesWithRemainDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchPharmaWithRemainDTO
+import vn.vietlife.pharmaservice.business.pharma.dto.request.storagestockquantity.GetAllByStorageAndPharmaIdsRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.storagestockquantity.SearchStorageStockQuantity
 import vn.vietlife.pharmaservice.business.pharma.dto.response.StorageStockQuantityDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.PharmaTypeStorageProjection
@@ -272,4 +273,8 @@ class StorageStockQuantityService(
 
     fun findPharmaRemainStorage(keyword: String?, storageId: UUID) =
         storageStockQuantityRepository.findPharmaRemainStorage(StringFormat.addWildcards(keyword), storageId)
+
+    fun getAllByStorageIdAndPharmaIds(request: GetAllByStorageAndPharmaIdsRequest): List<StorageStockQuantity> {
+        return storageStockQuantityRepository.getAllByStorageIdAndPharmaIds(request)
+    }
 }
