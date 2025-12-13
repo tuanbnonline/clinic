@@ -5,10 +5,12 @@ import org.springframework.context.ApplicationEventPublisher
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.core.constant.file.ObjectType
+import vn.vietlife.core.constant.outpatient.ServiceResultTestStatus
 import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 import vn.vietlife.paraclinicalservice.business.entity.ServiceResultHeader
 import vn.vietlife.paraclinicalservice.business.service.LabServiceResultHeaderService
 import vn.vietlife.paraclinicalservice.business.shared.AttachmentService
+import vn.vietlife.paraclinicalservice.lab.entity.AbstractServiceTestResult
 import vn.vietlife.paraclinicalservice.lab.event.RegisterOrderExecutedEvent
 import vn.vietlife.paraclinicalservice.lab.event.RegisterServiceExecutedEvent
 import vn.vietlife.paraclinicalservice.lab.shared.dto.ResultHeaderRequest
@@ -33,9 +35,16 @@ abstract class AbstractServiceTestResultService(
         OperationException("serviceTestResult.isAllConfirmed", "Kết quả chưa được xác nhận.")
 
     abstract fun confirmServiceTestResult(resultHeaderId: UUID, serviceId: UUID)
+
     abstract fun isAllConfirmed(resultHeaderId: UUID): Boolean
 
+    //SERVICE TEST RESULT
+    abstract fun getServiceTestResultByResultHeaderIdAndServiceId(
+        resultHeaderId: UUID,
+        serviceId: UUID
+    ): AbstractServiceTestResult
 
+    //Service RESULT HEADER
     fun getServiceResultHeaderByResultHeaderId(resultHeaderId: UUID): ServiceResultHeader {
         return labServiceResultHeaderService.findById(resultHeaderId)
     }
@@ -75,6 +84,20 @@ abstract class AbstractServiceTestResultService(
 
         return serviceResultHeader
     }
+
+    open fun cancelConfirmationServiceTestResult(resultHeaderId: UUID, serviceId: UUID) {
+        val serviceTestResult = getServiceTestResultByResultHeaderIdAndServiceId(resultHeaderId, serviceId)
+        serviceTestResult.status = ServiceResultTestStatus.DRAFT
+    }
+
+    //Hủy Xác Nhận
+    @Transactional
+    open fun cancelConfirmationResult(resultHeaderId: UUID, serviceId: UUID) {
+        cancelConfirmationServiceTestResult(resultHeaderId, serviceId)
+        val serviceResultHeader = getServiceResultHeaderByResultHeaderId(resultHeaderId)
+        serviceResultHeader.status = ClsServiceResultHeaderStatus.PENDING_CONFIRMATION
+    }
+
 
     @Transactional
     open fun confirmResult(resultHeaderId: UUID, serviceId: UUID) {

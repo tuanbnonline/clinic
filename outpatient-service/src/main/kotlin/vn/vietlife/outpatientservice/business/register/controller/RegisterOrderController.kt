@@ -21,6 +21,14 @@ class RegisterOrderController(
         return BaseResponse(registerServiceService.updateRegisterOrderStatus(registerOrderIds, status))
     }
 
+    @PutMapping("/{registerOrderId}/out-service")
+    fun updateRegisterOrderSendOut(
+        @PathVariable registerOrderId: UUID
+    ): Any {
+        return BaseResponse(registerServiceService.updateRegisterOrderSendOut(registerOrderId))
+    }
+
+
     @PostMapping("cancel")
     fun cancelRegisterOrders(@RequestBody registerOrderIds: List<UUID>) =
         BaseResponse(registerServiceService.cancelRegisterOrder(registerOrderIds))

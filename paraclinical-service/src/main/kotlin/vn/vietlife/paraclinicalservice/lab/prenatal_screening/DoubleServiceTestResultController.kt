@@ -30,7 +30,7 @@ class DoubleServiceTestResultController(//Double Test Result
         )
     )
 
-    //Luu tam
+    //Luu lai
     @PutMapping("/{resultHeaderId}/detail/{serviceId}")
     fun saveTestResult(
         @PathVariable resultHeaderId: UUID,
@@ -52,12 +52,39 @@ class DoubleServiceTestResultController(//Double Test Result
         )
     }
 
+    //Luu tam
+    @PutMapping("/{resultHeaderId}/detail/{serviceId}/draft")
+    fun saveTemporarily(
+        @PathVariable resultHeaderId: UUID,
+        @PathVariable serviceId: UUID,
+        @RequestPart(required = false) resultHeaderAttachFile: List<MultipartFile>?,
+        @RequestPart(required = true) param: DoubleServiceTestResultRequest
+    ): Any {
+        doubleServiceTestResultService.saveTemporarily(
+            resultHeaderId, serviceId,
+            param, resultHeaderAttachFile
+        )
+        return BaseResponse(
+            doubleServiceTestResultService.findDetailByResultHeaderIdAndServiceId(
+                resultHeaderId,
+                serviceId
+            )
+        )
+    }
+
     //Xac nhan ket qua
     @PutMapping("/{resultHeaderId}/confirm/{serviceId}")
     fun confirmResult(
         @PathVariable resultHeaderId: UUID,
         @PathVariable serviceId: UUID
     ) = BaseResponse(doubleServiceTestResultService.confirmResult(resultHeaderId, serviceId))
+
+    //Huy Xac nhan ket qua
+    @PutMapping("/{resultHeaderId}/cancel-confirmation/{serviceId}")
+    fun cancelConfirmationResult(
+        @PathVariable resultHeaderId: UUID,
+        @PathVariable serviceId: UUID
+    ) = BaseResponse(doubleServiceTestResultService.cancelConfirmationResult(resultHeaderId, serviceId))
 
     //tra ket qua
     @PutMapping("/{resultHeaderId}/delivery")

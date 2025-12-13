@@ -235,4 +235,9 @@ class RegisterOrderService(
 
         return registerOrderRepository.saveAll(registerOrders)
     }
+
+    fun updateRegisterOrderSendOut(registerOrderId: UUID) {
+        val registerOrder = findById(registerOrderId)
+        registerOrder.isOutService = true
+    }
 }

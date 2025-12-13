@@ -39,6 +39,7 @@ interface PendingSpecimenCollectionSearchResponse {
     val dateOfBirth: LocalDate?
     val phoneNumber: String?
     val fullAddress: String?
+    val registerOrderId: String?
     val registerOrderNumber: String?
     val outService: Boolean?
     var scope: String?
@@ -54,4 +55,5 @@ interface PendingSpecimenCollectionSearchResponse {
     val collectedAt: LocalDateTime?
     val paymentStatus: RegisterOrderPaymentStatus?
     val registerOrderStatus: RegisterOrderStatus?
+    val payBefore: Boolean?
 }

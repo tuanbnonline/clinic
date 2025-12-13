@@ -80,7 +80,10 @@ interface OutpatientClient {
     ): FeignResponse<Void>
 
     @PutMapping("/api/v1/register-service/status")
-    fun updateRegisterServiceStatus(@RequestParam registerServiceIds: List<UUID>, @RequestBody status: RegisterServiceStatus): FeignResponse<Void>
+    fun updateRegisterServiceStatus(
+        @RequestParam registerServiceIds: List<UUID>,
+        @RequestBody status: RegisterServiceStatus
+    ): FeignResponse<Void>
 
     @PutMapping("/api/v1/register-service/executing")
     fun updateRegisterServiceExecuting(@RequestParam registerServiceIds: List<UUID>): FeignResponse<Void>
@@ -101,4 +104,9 @@ interface OutpatientClient {
 
     @PutMapping("/api/v1/patient-insurance/update-paid")
     fun updatePatientInsurance(@RequestParam patientId: UUID?, @RequestParam registerId: UUID?): FeignResponse<Void>
+
+    @PutMapping("/api/v1/register-order/{registerOrderId}/out-service")
+    fun updateRegisterOrderSendOut(
+        @PathVariable registerOrderId: UUID,
+    ): FeignResponse<Void>
 }

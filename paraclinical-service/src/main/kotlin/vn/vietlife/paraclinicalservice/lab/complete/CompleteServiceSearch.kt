@@ -38,6 +38,7 @@ interface CompleteServiceSearchResponse {
     var serviceId: UUID?
     var serviceCode: String?
     var serviceName: String?
+    var serviceGroupCode: String?
     var collectedBy: UUID?
     var collectedName: String?
     var collectedAt: LocalDateTime?

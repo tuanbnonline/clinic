@@ -20,6 +20,7 @@ import vn.vietlife.paraclinicalservice.lab.event.Lis2LabTestResultEvent
 import vn.vietlife.paraclinicalservice.lab.event.RoutinePrescribedServiceEvent
 import vn.vietlife.paraclinicalservice.lab.shared.AbstractServiceTestResultService
 import vn.vietlife.paraclinicalservice.business.shared.AttachmentService
+import vn.vietlife.paraclinicalservice.lab.entity.AbstractServiceTestResult
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenService
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenTestRepository
 import vn.vietlife.utils.RequestUtils
@@ -151,6 +152,13 @@ class RoutineServiceTestResultService(
     override fun isAllConfirmed(resultHeaderId: UUID): Boolean {
         return routineServiceTestResultRepository.findAllByResultHeaderId(resultHeaderId)
             .all { it.status == ServiceResultTestStatus.CONFIRM }
+    }
+
+    override fun getServiceTestResultByResultHeaderIdAndServiceId(
+        resultHeaderId: UUID,
+        serviceId: UUID
+    ): AbstractServiceTestResult {
+        throw OperationException("method.notSupport","Không hổ trợ")
     }
 
 
