@@ -14,7 +14,7 @@ import vn.vietlife.paraclinicalservice.lab.entity.prenatal_screening.RiskTestRes
 import vn.vietlife.paraclinicalservice.lab.entity.prenatal_screening.TripleServiceTestResult
 import vn.vietlife.paraclinicalservice.lab.event.TriplePrescribedServiceEvent
 import vn.vietlife.paraclinicalservice.lab.shared.AbstractServiceTestResultService
-import vn.vietlife.paraclinicalservice.lab.shared.AttachmentService
+import vn.vietlife.paraclinicalservice.business.shared.AttachmentService
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenService
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.feign.FileClient

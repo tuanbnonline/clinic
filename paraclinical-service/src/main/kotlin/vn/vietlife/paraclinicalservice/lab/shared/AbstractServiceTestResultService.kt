@@ -8,6 +8,7 @@ import vn.vietlife.core.constant.file.ObjectType
 import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 import vn.vietlife.paraclinicalservice.business.entity.ServiceResultHeader
 import vn.vietlife.paraclinicalservice.business.service.LabServiceResultHeaderService
+import vn.vietlife.paraclinicalservice.business.shared.AttachmentService
 import vn.vietlife.paraclinicalservice.lab.event.RegisterOrderExecutedEvent
 import vn.vietlife.paraclinicalservice.lab.event.RegisterServiceExecutedEvent
 import vn.vietlife.paraclinicalservice.lab.shared.dto.ResultHeaderRequest

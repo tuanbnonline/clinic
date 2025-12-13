@@ -12,7 +12,7 @@ import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 import vn.vietlife.paraclinicalservice.business.service.LabServiceResultHeaderService
 import vn.vietlife.paraclinicalservice.lab.history.HistoryTestResultRepository
 import vn.vietlife.paraclinicalservice.lab.shared.AbstractServiceTestResultService
-import vn.vietlife.paraclinicalservice.lab.shared.AttachmentService
+import vn.vietlife.paraclinicalservice.business.shared.AttachmentService
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenService
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.OperationException

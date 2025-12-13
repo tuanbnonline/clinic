@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import vn.vietlife.core.constant.outpatient.RegisterOrderStatus
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenRepository
+import java.util.UUID
 
 @Repository
 interface PendingSpecimenCollectionRepository : SpecimenRepository {
@@ -42,7 +43,7 @@ interface PendingSpecimenCollectionRepository : SpecimenRepository {
         LEFT JOIN system.sys_service_group ssg ON ssg.id=hro.service_group_id AND ssg.is_deleted = FALSE AND ssg.is_active = TRUE
         LEFT JOIN system.sys_department sd_dept_service ON sd_dept_service.id=hro.dept_service AND sd_dept_service.is_deleted = FALSE AND sd_dept_service.is_active = TRUE
         WHERE
-            hro.status = ANY(CAST(:#{#searchModel.registerOrderStatuses} AS hms.register_order_status[]))
+             (:#{#searchModel.registerOrderStatuses.length == 0 } = TRUE OR hro.status = ANY(CAST(:#{#searchModel.registerOrderStatuses} AS hms.register_order_status[])))
             AND (coalesce(:#{#searchModel.sid},null) is null or lower(clsp.sid) like concat('%',lower(:#{#searchModel.sid}),'%') )
             AND (coalesce(:#{#searchModel.registerCode},null) is null or lower(hro.reg_num) like concat('%',lower(:#{#searchModel.registerCode}),'%') )
             AND (coalesce(:#{#searchModel.pid},null) is null or lower(hp.code) like concat('%',lower(:#{#searchModel.pid}),'%') )
@@ -59,13 +60,17 @@ interface PendingSpecimenCollectionRepository : SpecimenRepository {
             AND clsp.is_active = true
             AND hro.service_group_id IN (
                 SELECT DISTINCT sssd.group_service_id FROM system.sys_service_dept sssd
-                WHERE sssd.dept_id IN :#{#searchModel.deptServices} AND sssd.site_id=:#{#searchModel.siteId} AND sssd.is_deleted = FALSE AND sssd.is_active = TRUE 
+                JOIN system.sys_user_dept sud ON sud.dept_id=sssd.dept_id
+                WHERE  (:#{#searchModel.deptServices.isEmpty()} = TRUE OR sud.dept_id IN :#{#searchModel.deptServices}) 
+                        AND sud.user_id=:userId AND sud.site_id=:siteId AND sssd.is_deleted = FALSE AND sssd.is_active = TRUE 
             )
-        ORDER BY hro.created_at ASC 
+        ORDER BY hro.created_at DESC 
     """, nativeQuery = true
     )
     fun search(
         searchModel: PendingSpecimenCollectionSearch,
+        userId: UUID? = null,
+        siteId: UUID? = null,
         pageable: Pageable
     ): Page<PendingSpecimenCollectionSearchResponse>
 
