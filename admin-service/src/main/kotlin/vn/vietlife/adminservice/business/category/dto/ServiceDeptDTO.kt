@@ -4,7 +4,7 @@ import java.util.UUID
 
 class ServiceGroupDeptSearchRequest {
     var deptId: UUID? = null
-    var excludeServiceGroupCodes: List<UUID>? = emptyList()
+    var serviceTypeCode: String? = null
 }
 
 interface ServiceGroupDeptSearchResponse {

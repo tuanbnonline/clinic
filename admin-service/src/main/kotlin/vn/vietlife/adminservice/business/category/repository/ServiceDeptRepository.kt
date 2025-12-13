@@ -64,9 +64,10 @@ interface ServiceDeptRepository : ICategoryRepository<ServiceDept> {
             sd.deptId AS deptId
         FROM ServiceDept sd
         LEFT JOIN ServiceGroup sg ON sg.id = sd.groupServiceId AND sg.isDeleted = false AND sg.isActive = true
+        LEFT JOIN Category c ON c.id = sg.typeId AND c.isDeleted = false AND c.isActive = true
         WHERE 
-             (:#{#searchModel.excludeServiceGroupCodes.isEmpty()} = TRUE OR sg.code NOT IN :#{#searchModel.excludeServiceGroupCodes})   
-            AND sd.deptId = :#{#searchModel.deptId} AND sd.isDeleted = false AND sd.isActive = true
+             sd.deptId = :#{#searchModel.deptId} AND sd.isDeleted = false AND sd.isActive = true
+             AND c.code = :#{#searchModel.serviceTypeCode} AND c.isDeleted = false AND c.isActive = true
     """
     )
     fun searchServiceGroupDept(searchModel: ServiceGroupDeptSearchRequest): List<ServiceGroupDeptSearchResponse>

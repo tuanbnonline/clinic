@@ -1,4 +1,4 @@
-package vn.vietlife.paraclinicalservice.lab.shared
+package vn.vietlife.paraclinicalservice.business.shared
 
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Component
@@ -7,8 +7,7 @@ import vn.vietlife.core.constant.file.ObjectType
 import vn.vietlife.utils.exception.OperationException
 import vn.vietlife.utils.feign.FileClient
 import vn.vietlife.utils.feign.dto.response.file.AttachmentFeignResponse
-import vn.vietlife.utils.payload.AttachmentResponse
-import java.util.*
+import java.util.UUID
 
 @Component
 class AttachmentService (

@@ -13,7 +13,7 @@ import vn.vietlife.paraclinicalservice.lab.entity.CytologyServiceTestResult
 import vn.vietlife.paraclinicalservice.lab.event.CytologyPrescribedServiceDeletedEvent
 import vn.vietlife.paraclinicalservice.lab.event.CytologyPrescribedServiceEvent
 import vn.vietlife.paraclinicalservice.lab.shared.AbstractServiceTestResultService
-import vn.vietlife.paraclinicalservice.lab.shared.AttachmentService
+import vn.vietlife.paraclinicalservice.business.shared.AttachmentService
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenService
 import vn.vietlife.utils.RequestUtils
 import java.util.*
