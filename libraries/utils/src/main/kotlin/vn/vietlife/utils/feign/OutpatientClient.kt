@@ -75,18 +75,15 @@ interface OutpatientClient {
 
     @PutMapping("/api/v1/register-order/status")
     fun updateRegisterOrderStatus(
-        @RequestParam registerOrderIds: List<UUID>,
+        @RequestParam registerOrderId: UUID,
         @RequestBody status: RegisterOrderStatus
     ): FeignResponse<Void>
 
     @PutMapping("/api/v1/register-service/status")
     fun updateRegisterServiceStatus(
-        @RequestParam registerServiceIds: List<UUID>,
+        @RequestParam registerServiceId: UUID,
         @RequestBody status: RegisterServiceStatus
     ): FeignResponse<Void>
-
-    @PutMapping("/api/v1/register-service/executing")
-    fun updateRegisterServiceExecuting(@RequestParam registerServiceIds: List<UUID>): FeignResponse<Void>
 
     @PutMapping("/api/v1/register-service/{id}/change-status")
     fun changeStatusRegisterService(

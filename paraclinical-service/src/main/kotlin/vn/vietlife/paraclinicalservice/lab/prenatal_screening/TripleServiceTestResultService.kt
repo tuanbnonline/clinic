@@ -18,6 +18,7 @@ import vn.vietlife.paraclinicalservice.lab.event.TriplePrescribedServiceEvent
 import vn.vietlife.paraclinicalservice.lab.shared.AbstractServiceTestResultService
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenService
 import vn.vietlife.utils.RequestUtils
+import vn.vietlife.utils.feign.OutpatientClient
 import java.util.*
 
 @Service
@@ -30,12 +31,14 @@ class TripleServiceTestResultService(
     modelMapper: ModelMapper,
     requestUtils: RequestUtils,
     attachmentService: AttachmentService,
+    outpatientClient: OutpatientClient
 ) : AbstractServiceTestResultService(
     eventPublisher,
     labServiceResultHeaderService,
     specimenService,
     modelMapper,
     attachmentService,
+    outpatientClient,
     requestUtils
 ) {
     @EventListener

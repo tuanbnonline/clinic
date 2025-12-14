@@ -82,7 +82,18 @@ class MicrobiologyServiceTestController(//XN Vi Sinh
     fun confirmResult(
         @PathVariable resultHeaderId: UUID,
         @PathVariable serviceId: UUID,
-    ) = BaseResponse(microbiologyServiceTestService.confirmResult(resultHeaderId, serviceId))
+        @RequestPart(required = false) resultHeaderAttachFile: List<MultipartFile>?,
+        @RequestPart(required = false) microObservationImageAttachFile: List<MultipartFile>?,
+        @RequestPart(required = true) param: MicrobiologyServiceTestResultRequest
+    ): Any {
+        microbiologyServiceTestService.saveTemporarily(
+            resultHeaderId,
+            serviceId, param,
+            resultHeaderAttachFile,
+            microObservationImageAttachFile
+        )
+        return BaseResponse(microbiologyServiceTestService.confirmResult(resultHeaderId, serviceId))
+    }
 
     //Huy Xac nhan ket qua
     @PutMapping("/{resultHeaderId}/cancel-confirmation/{serviceId}")
@@ -90,6 +101,7 @@ class MicrobiologyServiceTestController(//XN Vi Sinh
         @PathVariable resultHeaderId: UUID,
         @PathVariable serviceId: UUID
     ) = BaseResponse(microbiologyServiceTestService.cancelConfirmationResult(resultHeaderId, serviceId))
+
     //tra ket qua
     @PutMapping("/{resultHeaderId}/delivery")
     fun deliveryResult(

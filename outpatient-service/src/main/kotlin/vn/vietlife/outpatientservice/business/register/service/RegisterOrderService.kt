@@ -7,6 +7,7 @@ import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.constant.CategoryGroupCode
 import vn.vietlife.core.constant.Scope
 import vn.vietlife.core.constant.outpatient.RegisterOrderStatus
+import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.core.constant.payment.FeeStatus
 import vn.vietlife.core.constant.user.UserStatus
 import vn.vietlife.outpatientservice.business.event.MoveRegisterOrderSendOutEvent
@@ -207,10 +208,17 @@ class RegisterOrderService(
         }
     }
 
-    fun updateRegisterOrderStatus(registerOrderIds: List<UUID>, status: RegisterOrderStatus) {
-        registerOrderRepository.findAllById(registerOrderIds).forEach {
-            it.status = status
+    fun updateRegisterOrderStatus(registerOrderId: UUID, status: RegisterOrderStatus) {
+        val registerOrder = findById(registerOrderId)
+        if (status == RegisterOrderStatus.EXECUTED) {
+            val isAllExecuted = registerServiceRepository.findAllByRegisterOrderId(registerOrderId)
+                .all { it.status == RegisterServiceStatus.EXECUTED }
+            if (isAllExecuted) {
+                registerOrder.status = status
+            }
+            return
         }
+        registerOrder.status = status
     }
 
     fun cancelRegisterOrder(registerOrderIds: List<UUID>): List<RegisterOrderEntity> {

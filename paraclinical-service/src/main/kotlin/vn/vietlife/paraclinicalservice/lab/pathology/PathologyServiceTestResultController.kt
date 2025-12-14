@@ -73,8 +73,16 @@ class PathologyServiceTestResultController(//XN Giai Phau Benh
     @PutMapping("/{resultHeaderId}/confirm/{serviceId}")
     fun confirmResult(
         @PathVariable resultHeaderId: UUID,
-        @PathVariable serviceId: UUID
-    ) = BaseResponse(pathologyServiceTestResultService.confirmResult(resultHeaderId, serviceId))
+        @PathVariable serviceId: UUID,
+        @RequestPart(required = false) resultHeaderAttachFile: List<MultipartFile>?,
+        @RequestPart(required = true) param: PathologyServiceTestResultRequest
+    ): Any{
+        pathologyServiceTestResultService.saveTemporarily(
+            resultHeaderId, serviceId,
+            param, resultHeaderAttachFile
+        )
+        return BaseResponse(pathologyServiceTestResultService.confirmResult(resultHeaderId, serviceId))
+    }
 
     //Huy Xac nhan ket qua
     @PutMapping("/{resultHeaderId}/cancel-confirmation/{serviceId}")

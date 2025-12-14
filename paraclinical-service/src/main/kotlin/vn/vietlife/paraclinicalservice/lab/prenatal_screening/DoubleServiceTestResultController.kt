@@ -76,8 +76,16 @@ class DoubleServiceTestResultController(//Double Test Result
     @PutMapping("/{resultHeaderId}/confirm/{serviceId}")
     fun confirmResult(
         @PathVariable resultHeaderId: UUID,
-        @PathVariable serviceId: UUID
-    ) = BaseResponse(doubleServiceTestResultService.confirmResult(resultHeaderId, serviceId))
+        @PathVariable serviceId: UUID,
+        @RequestPart(required = false) resultHeaderAttachFile: List<MultipartFile>?,
+        @RequestPart(required = true) param: DoubleServiceTestResultRequest
+    ) :Any {
+        doubleServiceTestResultService.saveTemporarily(
+            resultHeaderId, serviceId,
+            param, resultHeaderAttachFile
+        )
+        return BaseResponse(doubleServiceTestResultService.confirmResult(resultHeaderId, serviceId))
+    }
 
     //Huy Xac nhan ket qua
     @PutMapping("/{resultHeaderId}/cancel-confirmation/{serviceId}")
