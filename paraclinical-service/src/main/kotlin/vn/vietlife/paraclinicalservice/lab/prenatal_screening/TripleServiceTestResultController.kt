@@ -51,6 +51,7 @@ class TripleServiceTestResultController(//Triple Test Result
             )
         )
     }
+
     //Luu tam
     @PutMapping("/{resultHeaderId}/detail/{serviceId}/draft")
     fun saveTemporarily(
@@ -75,8 +76,17 @@ class TripleServiceTestResultController(//Triple Test Result
     @PutMapping("/{resultHeaderId}/confirm/{serviceId}")
     fun confirmResult(
         @PathVariable resultHeaderId: UUID,
-        @PathVariable serviceId: UUID
-    ) = BaseResponse(tripleServiceTestResultService.confirmResult(resultHeaderId, serviceId))
+        @PathVariable serviceId: UUID,
+        @RequestPart(required = false) resultHeaderAttachFile: List<MultipartFile>?,
+        @RequestPart(required = true) param: TripleServiceTestResultRequest
+
+    ): Any {
+        tripleServiceTestResultService.saveTemporarily(
+            resultHeaderId, serviceId,
+            param, resultHeaderAttachFile
+        )
+        return BaseResponse(tripleServiceTestResultService.confirmResult(resultHeaderId, serviceId))
+    }
 
     //Huy Xac nhan ket qua
     @PutMapping("/{resultHeaderId}/cancel-confirmation/{serviceId}")

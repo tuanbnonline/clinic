@@ -98,8 +98,8 @@ class SpecimenReceptionService(
         serviceResultHeaders.mapNotNull { it.registerServiceId }
             .takeIf {
                 it.isNotEmpty()
-            }?.let {
-                outpatientClient.updateRegisterServiceStatus(it, RegisterServiceStatus.EXECUTING)
+            }?.forEach { registerServiceId ->
+                outpatientClient.updateRegisterServiceStatus(registerServiceId, RegisterServiceStatus.EXECUTING)
             }
     }
 

@@ -172,10 +172,10 @@ class RegisterServiceController(
 
     @PutMapping("/status")
     fun updateRegisterServiceStatus(
-        @RequestParam registerServiceIds: List<UUID>,
+        @RequestParam registerServiceId: UUID,
         @RequestBody status: RegisterServiceStatus
     ): Any {
-        return BaseResponse(registerServiceService.updateRegisterServiceStatus(registerServiceIds,status))
+        return BaseResponse(registerServiceService.updateRegisterServiceStatus(registerServiceId, status))
     }
 
     @PutMapping("/{id}/change-status")

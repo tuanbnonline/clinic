@@ -131,6 +131,8 @@ class LabServiceResultHeaderService(
         return ClsServiceResultHeaderStatus.entries.filter {
             it != ClsServiceResultHeaderStatus.CANCEL
                     && it != ClsServiceResultHeaderStatus.PENDING_EXECUTION
+                    && it != ClsServiceResultHeaderStatus.TAKE_IN
+                    && it != ClsServiceResultHeaderStatus.CONFIRMED
                     && it != ClsServiceResultHeaderStatus.DRAFT
         }
             .map { ServiceResultHeaderStatusResponse(it.value, it.name) }
@@ -164,6 +166,7 @@ class LabServiceResultHeaderService(
             if (
                 it == ClsServiceResultHeaderStatus.DRAFT
                 || it == ClsServiceResultHeaderStatus.RECEIVED
+                || it == ClsServiceResultHeaderStatus.CONFIRMED
                 || it == ClsServiceResultHeaderStatus.PENDING_EXECUTION
                 || it == ClsServiceResultHeaderStatus.TAKE_IN
                 || it == ClsServiceResultHeaderStatus.TAKE_OUT

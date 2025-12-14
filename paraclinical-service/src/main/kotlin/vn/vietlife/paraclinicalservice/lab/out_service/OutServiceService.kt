@@ -17,6 +17,7 @@ import vn.vietlife.paraclinicalservice.lab.entity.AbstractServiceTestResult
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenService
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.OperationException
+import vn.vietlife.utils.feign.OutpatientClient
 import java.time.LocalDateTime
 import java.util.*
 
@@ -28,13 +29,15 @@ class OutServiceService(
     eventPublisher: ApplicationEventPublisher,
     modelMapper: ModelMapper,
     requestUtils: RequestUtils,
-    attachmentService: AttachmentService
+    attachmentService: AttachmentService,
+    outpatientClient: OutpatientClient
 ) : AbstractServiceTestResultService(
     eventPublisher,
     labServiceResultHeaderService,
     specimenService,
     modelMapper,
     attachmentService,
+    outpatientClient,
     requestUtils
 ) {
     fun searchOutService(searchModel: OutServiceSearch, pageable: Pageable): Page<OutServiceSearchResponse> {

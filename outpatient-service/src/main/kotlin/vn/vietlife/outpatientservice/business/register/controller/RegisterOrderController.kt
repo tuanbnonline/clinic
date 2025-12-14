@@ -15,10 +15,10 @@ class RegisterOrderController(
 ) {
     @PutMapping("/status")
     fun updateRegisterOrderExecuting(
-        @RequestParam registerOrderIds: List<UUID>,
+        @RequestParam registerOrderId: UUID,
         @RequestBody status: RegisterOrderStatus
     ): Any {
-        return BaseResponse(registerServiceService.updateRegisterOrderStatus(registerOrderIds, status))
+        return BaseResponse(registerServiceService.updateRegisterOrderStatus(registerOrderId, status))
     }
 
     @PutMapping("/{registerOrderId}/out-service")

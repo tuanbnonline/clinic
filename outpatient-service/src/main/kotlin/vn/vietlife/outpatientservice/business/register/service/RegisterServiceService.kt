@@ -286,7 +286,8 @@ class RegisterServiceService(
             val registerOrderIds = updatedServices.mapNotNull { it.registerOrderId }
             val mapUpdatedServices = updatedServices.associateBy { it.registerServiceId }
 
-            val savedRegisterServices = registerServiceRepository.findByIdInAndIsDeletedFalseAndIsActiveTrue(registerServiceIds)
+            val savedRegisterServices =
+                registerServiceRepository.findByIdInAndIsDeletedFalseAndIsActiveTrue(registerServiceIds)
             val savedRegisterOrders = registerOrderRepository.findByIdIn(registerOrderIds)
             val mapPrescribedServices = prescribedServices.associateBy { it.registerServiceId }
             val mapRegisterOrders = savedRegisterOrders.associateBy { it.id }
@@ -1179,18 +1180,16 @@ class RegisterServiceService(
         registerOrderRepository.save(registerOrder)
     }
 
-    fun updateRegisterServiceStatus(registerServiceIds: List<UUID>, status: RegisterServiceStatus) {
-        val registerServices = registerServiceRepository.findAllById(registerServiceIds)
-        registerServices.forEach {
-            it.status = status
+    fun updateRegisterServiceStatus(registerServiceId: UUID, status: RegisterServiceStatus) {
+        val registerService = findById(registerServiceId)
+        if (status == RegisterServiceStatus.EXECUTED) {
+            registerService.status = RegisterServiceStatus.EXECUTED
+            registerOrderService.updateRegisterOrderStatus(
+                registerService.registerOrderId!!, RegisterOrderStatus.EXECUTED
+            )
+            return
         }
-        registerServices.map { it.registerId!! }
-            .toSet()
-            .toList()
-            .takeIf { it.isNotEmpty() }
-            ?.let {
-                registerRepository.findAllById(it)
-            }
+        registerService.status = status
     }
 
 

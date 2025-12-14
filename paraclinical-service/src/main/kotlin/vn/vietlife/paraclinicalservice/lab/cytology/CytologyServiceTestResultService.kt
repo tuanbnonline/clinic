@@ -18,6 +18,7 @@ import vn.vietlife.paraclinicalservice.lab.shared.AbstractServiceTestResultServi
 import vn.vietlife.paraclinicalservice.business.shared.AttachmentService
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenService
 import vn.vietlife.utils.RequestUtils
+import vn.vietlife.utils.feign.OutpatientClient
 import java.util.*
 
 @Service
@@ -28,13 +29,15 @@ class CytologyServiceTestResultService(
     specimenService: SpecimenService,
     modelMapper: ModelMapper,
     requestUtils: RequestUtils,
-    attachmentService: AttachmentService
+    attachmentService: AttachmentService,
+     outpatientClient: OutpatientClient
 ) : AbstractServiceTestResultService(
     eventPublisher,
     labServiceResultHeaderService,
     specimenService,
     modelMapper,
     attachmentService,
+    outpatientClient,
     requestUtils
 ) {
     @EventListener

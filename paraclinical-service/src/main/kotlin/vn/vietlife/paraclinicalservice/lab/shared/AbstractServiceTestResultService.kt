@@ -5,6 +5,8 @@ import org.springframework.context.ApplicationEventPublisher
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.core.constant.file.ObjectType
+import vn.vietlife.core.constant.outpatient.RegisterOrderStatus
+import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.core.constant.outpatient.ServiceResultTestStatus
 import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 import vn.vietlife.paraclinicalservice.business.entity.ServiceResultHeader
@@ -19,6 +21,7 @@ import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenService
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.NotFoundException
 import vn.vietlife.utils.exception.OperationException
+import vn.vietlife.utils.feign.OutpatientClient
 import java.time.LocalDateTime
 import java.util.*
 
@@ -28,6 +31,7 @@ abstract class AbstractServiceTestResultService(
     open val specimenService: SpecimenService,
     open val modelMapper: ModelMapper,
     open val attachmentService: AttachmentService,
+    open val outpatientClient: OutpatientClient,
     open val requestUtils: RequestUtils,
 ) {
     val SERVICE_TEST_RESULT_NOT_FOUND = NotFoundException("serviceTestResult.notFound", "Không tìm thấy kết quả.")
@@ -124,9 +128,15 @@ abstract class AbstractServiceTestResultService(
         serviceResultHeader.signedAt = LocalDateTime.now()
 
         if (serviceResultHeader.registerServiceId == null)
-            eventPublisher.publishEvent(RegisterOrderExecutedEvent(serviceResultHeader.registerOrderId!!))
+            outpatientClient.updateRegisterOrderStatus(
+                serviceResultHeader.registerOrderId!!,
+                RegisterOrderStatus.EXECUTED
+            )
         else
-            eventPublisher.publishEvent(RegisterServiceExecutedEvent(serviceResultHeader.registerServiceId!!))
+            outpatientClient.updateRegisterServiceStatus(
+                serviceResultHeader.registerServiceId!!,
+                RegisterServiceStatus.EXECUTED
+            )
         return serviceResultHeader
     }
 }
