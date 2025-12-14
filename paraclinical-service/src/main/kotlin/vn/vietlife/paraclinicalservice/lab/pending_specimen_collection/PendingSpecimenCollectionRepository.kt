@@ -20,6 +20,7 @@ interface PendingSpecimenCollectionRepository : SpecimenRepository {
             hp.phone_number AS phoneNumber,
             hp.full_address AS fullAddress,
             hro.register_order_number AS registerOrderNumber,
+            hro.id AS registerOrderId,
             hro.status AS registerOrderStatus,
             hro.payment_status AS paymentStatus,
             hro.is_out_service AS outService,
@@ -33,7 +34,8 @@ interface PendingSpecimenCollectionRepository : SpecimenRepository {
             sd_dept_service.name AS deptServiceName,
             ssg.name AS serviceGroupName,
             clsp.sample_type AS sampleType,
-            clsp.collected_at AS collectedAt
+            clsp.collected_at AS collectedAt,
+            (SELECT is_pay_before FROM hms.register_service WHERE register_order_id=hro.id LIMIT 1) AS payBefore
         FROM hms.specimen clsp
         LEFT JOIN hms.register hr ON hr.id=clsp.register_id AND hr.is_deleted = FALSE AND hr.is_active = TRUE
         LEFT JOIN hms.register_order hro ON hro.id=clsp.register_order_id AND hro.is_deleted = FALSE AND hro.is_active = TRUE

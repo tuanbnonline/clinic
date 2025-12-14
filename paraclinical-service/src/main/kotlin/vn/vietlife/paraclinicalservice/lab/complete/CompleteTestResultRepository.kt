@@ -26,6 +26,8 @@ interface CompleteTestResultRepository : JpaRepository<ServiceResultHeader, UUID
                 ss.id AS serviceId,
                 ss.code AS serviceCode,
                 ss.name AS serviceName,
+                ssg.code AS serviceGroupCode,
+                csrh.id AS resultHeaderId,
                 csrh.signed_at AS signedAt,
                 csrh.signed_by AS signedBy,
                 sesh.full_name AS signedName

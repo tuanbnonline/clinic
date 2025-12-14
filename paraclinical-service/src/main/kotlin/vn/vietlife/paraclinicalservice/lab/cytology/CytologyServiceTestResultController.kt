@@ -25,7 +25,7 @@ class CytologyServiceTestResultController(//XN TBH
         )
     )
 
-    //Luu tam
+    //Luu lai & Luu tam
     @PutMapping("/{resultHeaderId}/detail/{serviceId}")
     fun save(
         @PathVariable resultHeaderId: UUID,
@@ -45,6 +45,25 @@ class CytologyServiceTestResultController(//XN TBH
         )
     }
 
+    //Luu tam
+    @PutMapping("/{resultHeaderId}/detail/{serviceId}/draft")
+    fun saveTemporarily(
+        @PathVariable resultHeaderId: UUID,
+        @PathVariable serviceId: UUID,
+        @RequestPart(required = false) resultHeaderAttachFile: List<MultipartFile>?,
+        @RequestPart(required = true) param: CytologyServiceTestResultRequest
+    ): Any {
+        cytologyServiceTestResultService.saveTemporarily(
+            resultHeaderId, serviceId,
+            param, resultHeaderAttachFile
+        )
+        return BaseResponse(
+            cytologyServiceTestResultService.findDetailByResultHeaderIdAndServiceId(
+                resultHeaderId,
+                serviceId
+            )
+        )
+    }
 
     //Xac nhan ket qua
     @PutMapping("/{resultHeaderId}/confirm/{serviceId}")
@@ -52,6 +71,13 @@ class CytologyServiceTestResultController(//XN TBH
         @PathVariable resultHeaderId: UUID,
         @PathVariable serviceId: UUID
     ) = BaseResponse(cytologyServiceTestResultService.confirmResult(resultHeaderId, serviceId))
+
+    //Huy Xac nhan ket qua
+    @PutMapping("/{resultHeaderId}/cancel-confirmation/{serviceId}")
+    fun cancelConfirmationResult(
+        @PathVariable resultHeaderId: UUID,
+        @PathVariable serviceId: UUID
+    ) = BaseResponse(cytologyServiceTestResultService.cancelConfirmationResult(resultHeaderId, serviceId))
 
     //tra ket qua
     @PutMapping("/{resultHeaderId}/delivery")

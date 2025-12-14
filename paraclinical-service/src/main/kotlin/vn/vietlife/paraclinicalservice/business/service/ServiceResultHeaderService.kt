@@ -128,7 +128,12 @@ class LabServiceResultHeaderService(
     }
 
     fun findServiceResultHeaderStatus(): List<ServiceResultHeaderStatusResponse> {
-        return ClsServiceResultHeaderStatus.entries.map { ServiceResultHeaderStatusResponse(it.value, it.name) }
+        return ClsServiceResultHeaderStatus.entries.filter {
+            it != ClsServiceResultHeaderStatus.CANCEL
+                    && it != ClsServiceResultHeaderStatus.PENDING_EXECUTION
+                    && it != ClsServiceResultHeaderStatus.DRAFT
+        }
+            .map { ServiceResultHeaderStatusResponse(it.value, it.name) }
     }
 
     fun findPatientDTOByRegisterOrderId(registerOrderId: UUID): ResultHeaderPatientProjection {
@@ -162,6 +167,7 @@ class LabServiceResultHeaderService(
                 || it == ClsServiceResultHeaderStatus.PENDING_EXECUTION
                 || it == ClsServiceResultHeaderStatus.TAKE_IN
                 || it == ClsServiceResultHeaderStatus.TAKE_OUT
+                || it == ClsServiceResultHeaderStatus.CANCEL
             )
                 null
             else

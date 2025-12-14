@@ -7,10 +7,13 @@ import vn.vietlife.core.constant.Scope
 import vn.vietlife.core.constant.outpatient.RegisterOrderStatus
 import vn.vietlife.core.constant.outpatient.SpecimenStatus
 import vn.vietlife.utils.RequestUtils
+import vn.vietlife.utils.feign.OutpatientClient
+import java.util.UUID
 
 @Service
 class PendingSpecimenCollectionService(
     val pendingSpecimenCollectionRepository: PendingSpecimenCollectionRepository,
+    val outpatientClient: OutpatientClient,
     val requestUtils: RequestUtils
 ) {
     fun search(
@@ -25,7 +28,7 @@ class PendingSpecimenCollectionService(
         )
     }
 
-    fun moveRegisterOrderSendOut(registerOrderNumber: String) {
-
+    fun moveRegisterOrderSendOut(registerOrderId: UUID) {
+        outpatientClient.updateRegisterOrderSendOut(registerOrderId)
     }
 }

@@ -33,24 +33,47 @@ class MicrobiologyServiceTestController(//XN Vi Sinh
 
     //Luu tam
     @PutMapping("/{resultHeaderId}/detail/{serviceId}")
-    fun saveTestResult(
+    fun save(
         @PathVariable resultHeaderId: UUID,
         @PathVariable serviceId: UUID,
         @RequestPart(required = false) resultHeaderAttachFile: List<MultipartFile>?,
-        @RequestPart(required = false) imageAttachFile: List<MultipartFile>?,
+        @RequestPart(required = false) microObservationImageAttachFile: List<MultipartFile>?,
         @RequestPart(required = true) param: MicrobiologyServiceTestResultRequest
     ): BaseResponse<Any> {
         microbiologyServiceTestService.save(
             resultHeaderId,
             serviceId, param,
             resultHeaderAttachFile,
-            imageAttachFile
+            microObservationImageAttachFile
         )
         return BaseResponse(
             microbiologyServiceTestService
                 .findDetailByResultHeaderIdAndServiceId(
                     resultHeaderId, serviceId
                 )
+        )
+    }
+
+    //Luu tam
+    @PutMapping("/{resultHeaderId}/detail/{serviceId}/draft")
+    fun saveTemporarily(
+        @PathVariable resultHeaderId: UUID,
+        @PathVariable serviceId: UUID,
+        @RequestPart(required = false) resultHeaderAttachFile: List<MultipartFile>?,
+        @RequestPart(required = false) microObservationImageAttachFile: List<MultipartFile>?,
+        @RequestPart(required = true) param: MicrobiologyServiceTestResultRequest
+    ): Any {
+        microbiologyServiceTestService.saveTemporarily(
+            resultHeaderId,
+            serviceId, param,
+            resultHeaderAttachFile,
+            microObservationImageAttachFile
+        )
+        return BaseResponse(
+            microbiologyServiceTestService.findDetailByResultHeaderIdAndServiceId(
+                resultHeaderId,
+                serviceId
+            )
         )
     }
 
@@ -61,6 +84,12 @@ class MicrobiologyServiceTestController(//XN Vi Sinh
         @PathVariable serviceId: UUID,
     ) = BaseResponse(microbiologyServiceTestService.confirmResult(resultHeaderId, serviceId))
 
+    //Huy Xac nhan ket qua
+    @PutMapping("/{resultHeaderId}/cancel-confirmation/{serviceId}")
+    fun cancelConfirmationResult(
+        @PathVariable resultHeaderId: UUID,
+        @PathVariable serviceId: UUID
+    ) = BaseResponse(microbiologyServiceTestService.cancelConfirmationResult(resultHeaderId, serviceId))
     //tra ket qua
     @PutMapping("/{resultHeaderId}/delivery")
     fun deliveryResult(
