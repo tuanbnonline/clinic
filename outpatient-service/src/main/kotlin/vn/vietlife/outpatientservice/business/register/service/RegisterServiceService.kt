@@ -869,6 +869,11 @@ class RegisterServiceService(
                 it.status = registerServiceStatus
                 it.userService = userService
                 it.isFilm = isFilm
+                it.startTime = if (registerServiceStatus == RegisterServiceStatus.EXECUTING)
+                    LocalDateTime.now()
+                else
+                    entity.startTime
+
                 registerServiceRepository.save(it)
             }
         } catch (e: Exception) {
@@ -934,7 +939,8 @@ class RegisterServiceService(
             deptService = registerServiceInfo.deptService,
             userService = registerServiceInfo.userService,
             additionalFee = registerServiceInfo.additionalFee ?: BigDecimal.ZERO,
-            source = RegisterServiceSource.REGISTER
+            source = RegisterServiceSource.REGISTER,
+            isFilm = registerServiceInfo.isFilm,
         )
 
         registerServiceEntity.apply {

@@ -59,13 +59,12 @@ class ServiceResultFunctionTestService(
                 )
             }
 
-            val flagCheck = serviceResultRequest?.registerServiceStatus == RegisterServiceStatus.PENDING_EXECUTION
+//            val flagCheck = serviceResultRequest?.registerServiceStatus == RegisterServiceStatus.PENDING_EXECUTION
 
             val functionTest = if (serviceResultFunctionTest != null) {
                 serviceResultFunctionTest.apply {
                     testType = null
                     machineId = serviceResultRequest.machineId
-                    testDatetime = if (flagCheck) LocalDateTime.now() else serviceResultFunctionTest.testDatetime
                     rawDataFile = null
                     description = serviceResultRequest.description
                     summaryResult = serviceResultRequest.summaryResult
@@ -78,7 +77,7 @@ class ServiceResultFunctionTestService(
                     serviceDetailId = registerServiceId
                     testType = null
                     machineId = serviceResultRequest?.machineId
-                    testDatetime = LocalDateTime.now()
+                    testDatetime = serviceResultRequest?.testDatetime
                     rawDataFile = null
                     description = serviceResultRequest?.description
                     summaryResult = serviceResultRequest?.summaryResult

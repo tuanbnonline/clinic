@@ -18,6 +18,7 @@ data class ClsMaterialUsedRequest(
     var storageOrderId: UUID? = null,
     var storageOutId: UUID? = null,
     var resultHeaderId: UUID? = null,
+    var registerServiceId: UUID? = null,
     var items: MutableList<ClsMaterialsUsedItems> = mutableListOf(),
 ) {
     fun toClsMaterialsUsed(): ClsMaterialsUsed {
@@ -26,6 +27,7 @@ data class ClsMaterialUsedRequest(
             resultHeaderId = this.resultHeaderId,
             storageOrderId = this.storageOrderId,
             storageOutId = this.storageOutId,
+            registerServiceId = this.registerServiceId,
         )
     }
 
