@@ -337,6 +337,7 @@ class RegisterServiceService(
             }
         }
 
+        var newRegisterServices = mutableListOf<RegisterServiceEntity>()
         if (newServices.isNotEmpty()) {
             val newServiceIds = newServices.mapNotNull { it.serviceId }
             val examServiceIds = examService.getMedicalExamServiceIds(newServiceIds)
@@ -377,7 +378,7 @@ class RegisterServiceService(
             }
 
             mapRegisterOrders(restServices, register, examId, siteId!!)
-            registerServices.addAll(restServices.map {
+            newRegisterServices = registerServiceRepository.saveAll(restServices.map {
                 RegisterServiceEntity(
                     register,
                     it,
@@ -389,6 +390,8 @@ class RegisterServiceService(
         }
 
         registerServiceRepository.saveAll(registerServices)
+
+        //TODO: Anh Cử xử lý tiếp sinh SID theo newRegisterServices, deletedServices
 
         return getPrescribedServices(register.id!!, examId)
     }
