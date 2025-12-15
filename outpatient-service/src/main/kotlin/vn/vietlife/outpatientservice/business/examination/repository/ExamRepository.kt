@@ -93,6 +93,14 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID> {
                 emp.full_name           AS resourceUserName,
                 rs.fee_status           AS feeStatus,
                 rs.status               AS serviceStatus,
+                CASE e.exam_status
+                    WHEN 'NEW' THEN 1
+                    WHEN 'IN_PROGRESS' THEN 2
+                    WHEN 'IN_PROGRESS_PARACLINICAL' THEN 3
+                    WHEN 'COMPLETED' THEN 4
+                    WHEN 'CANCELED' THEN 5
+                    ELSE 99
+                END AS examStatusOrder,
                 r.register_date, rs.created_at
         FROM hms.register_service rs
          LEFT JOIN hms.register_order ro
@@ -124,7 +132,7 @@ interface ExamRepository : JpaRepository<ExamEntity, UUID> {
                       ELSE rs.fee_status = cast(:#{#feeStatus?.name } as hms.fee_status)
                 END
             AND rs.is_active = TRUE AND rs.is_deleted = FALSE
-        ORDER BY r.register_date DESC, e.created_at DESC, rs.created_at DESC
+        ORDER BY r.register_date DESC, rs.created_at DESC, e.created_at DESC, examStatusOrder
     """, countQuery = """
         SELECT DISTINCT COUNT(1)
         FROM hms.register_service rs

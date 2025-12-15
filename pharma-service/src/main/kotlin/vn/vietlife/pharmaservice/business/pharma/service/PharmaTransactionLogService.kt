@@ -79,7 +79,28 @@ class PharmaTransactionLogService(
             detail = detail,
             stockRef = stockSupplier
         )
+    }
 
+    fun saveTransactionLogInventoryCheckIncreaseByDetail(
+        stock: StockDocument,
+        detail: StockDocumentDetail,
+    ): PharmaTransactionLog {
+        return saveTransactionLogCommon(
+            type = PharmaTransactionLogType.RECEIPT,
+            stockDocument = stock,
+            detail = detail,
+        )
+    }
+
+    fun saveTransactionLogInventoryCheckDecreaseByDetail(
+        stock: StockDocument,
+        detail: StockDocumentDetail,
+    ): PharmaTransactionLog {
+        return saveTransactionLogCommon(
+            type = PharmaTransactionLogType.ISSUE,
+            stockDocument = stock,
+            detail = detail,
+        )
     }
 
     fun getQuantityBeforeByPharmaId(

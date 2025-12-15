@@ -286,7 +286,8 @@ class RegisterServiceService(
             val registerOrderIds = updatedServices.mapNotNull { it.registerOrderId }
             val mapUpdatedServices = updatedServices.associateBy { it.registerServiceId }
 
-            val savedRegisterServices = registerServiceRepository.findByIdIn(registerServiceIds)
+            val savedRegisterServices =
+                registerServiceRepository.findByIdInAndIsDeletedFalseAndIsActiveTrue(registerServiceIds)
             val savedRegisterOrders = registerOrderRepository.findByIdIn(registerOrderIds)
             val mapPrescribedServices = prescribedServices.associateBy { it.registerServiceId }
             val mapRegisterOrders = savedRegisterOrders.associateBy { it.id }
@@ -388,7 +389,6 @@ class RegisterServiceService(
         }
 
         registerServiceRepository.saveAll(registerServices)
-        eventPublisher.publishEvent(RegistrationServicePendingEvent(registerServices.mapNotNull { it.id }))
 
         return getPrescribedServices(register.id!!, examId)
     }
@@ -555,8 +555,10 @@ class RegisterServiceService(
 
 
             //Push Event tới CLS khi thanh toan xong
-            val registerServiceIds = registerServices.mapNotNull { it.id }
-            eventPublisher.publishEvent(RegistrationServicePendingEvent(registerServiceIds))
+            registerServices.filter { it.isPayBefore == true }.mapNotNull { it.id }
+                .takeIf { it.isNotEmpty() }?.let {
+                    eventPublisher.publishEvent(RegistrationServicePendingEvent(it))
+                }
 
             return registerServices
         } catch (e: Exception) {
@@ -739,7 +741,7 @@ class RegisterServiceService(
                         serviceTypeId = serviceGroupMap[serviceMap[first.serviceId]?.serviceGroupId!!]?.typeId
 
                         //TODO: Tam thoi de la OUTPATIENT
-                        scope = "OUTPATIENT"
+                        Scope.OUTPATIENT.name
 
                         //TODO:Khi 2 dịch vụ cùng một nhóm dịch vụ nhưng khác nơi thực hiện thì chuyện gì sẽ xảy ra?
                         deptService = first.deptService
@@ -801,7 +803,6 @@ class RegisterServiceService(
 
         registerServices = registerServiceRepository.saveAll(registerServices)
 
-        eventPublisher.publishEvent(RegistrationServicePendingEvent(registerServices.mapNotNull { it.id }))
         return registerServices
     }
 
@@ -814,7 +815,7 @@ class RegisterServiceService(
     }
 
     fun findAllById(registerServiceIds: List<UUID>): List<RegisterServiceEntity> {
-        return registerServiceRepository.findAllById(registerServiceIds)
+        return registerServiceRepository.findByIdInAndIsDeletedFalseAndIsActiveTrue(registerServiceIds)
     }
 
     fun getLstRSParaclinicalTest(
@@ -940,6 +941,8 @@ class RegisterServiceService(
             deptService = registerServiceInfo.deptService,
             userService = registerServiceInfo.userService,
             additionalFee = registerServiceInfo.additionalFee ?: BigDecimal.ZERO,
+            source = RegisterServiceSource.REGISTER,
+            isFilm = registerServiceInfo.isFilm,
         )
 
         registerServiceEntity.apply {
@@ -947,6 +950,7 @@ class RegisterServiceService(
                 status = RegisterServiceStatus.PENDING_EXECUTION
                 feeStatus = FeeStatus.UNPAID
                 isPayBefore = false
+                registerOrder.status = RegisterOrderStatus.PENDING
             } else {
                 status = RegisterServiceStatus.CREATED
                 feeStatus = FeeStatus.UNPAID
@@ -1184,17 +1188,37 @@ class RegisterServiceService(
         registerOrderRepository.save(registerOrder)
     }
 
-    fun updateRegisterServiceExecuting(registerServiceIds: List<UUID>) {
-        val registerServices = registerServiceRepository.findAllById(registerServiceIds)
-        registerServices.forEach {
-            it.status = RegisterServiceStatus.EXECUTING
+    fun updateRegisterServiceStatus(registerServiceId: UUID, status: RegisterServiceStatus) {
+        val registerService = findById(registerServiceId)
+        if (status == RegisterServiceStatus.EXECUTED) {
+            registerService.status = RegisterServiceStatus.EXECUTED
+            registerOrderService.updateRegisterOrderStatus(
+                registerService.registerOrderId!!, RegisterOrderStatus.EXECUTED
+            )
+            return
         }
-        registerServices.map { it.registerId!! }
-            .toSet()
-            .toList()
-            .takeIf { it.isNotEmpty() }
-            ?.let {
-                registerRepository.findAllById(it)
+        registerService.status = status
+    }
+
+
+    fun changeStatusRegisterService(
+        id: UUID,
+        status: RegisterServiceStatus,
+        startTime: LocalDateTime?,
+        setStartTime: Boolean,
+    ): RegisterServiceEntity {
+        return findById(id).apply {
+            if (setStartTime) {
+                this.startTime = startTime
             }
+            this.status = status
+            registerServiceRepository.save(this)
+        }
+    }
+
+    fun patchValue(id: UUID, data: Map<String, Any?>): RegisterServiceEntity {
+        val entity = findById(id)
+        entity.patchValue(data)
+        return registerServiceRepository.save(entity)
     }
 }

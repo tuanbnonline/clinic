@@ -4,12 +4,12 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.UUID
 
-//Routine Xet Nghiem Thuong Quy-> Mien Dich, Sinh Hoa, Huyet Hoc, Nuoc Tieu
+//Routine Xet Nghiem Thuong Quy-> Mien Dich, Sinh Hoa, Huyet Hoc, Nuoc Tieu, Di Nguyen
 open class RoutineServiceTestResult(
-    var serviceId: UUID? = null,
+    var serviceId: String? = null,
     var serviceCode: String? = null,
     var serviceName: String? = null,
-    var labAnalyzerId: UUID? = null,
+    var labAnalyzerId: String? = null,
     var labAnalyzerCode: String? = null,
     var labAnalyzerName: String? = null,
     var testParameter: Boolean? = null,
@@ -17,10 +17,10 @@ open class RoutineServiceTestResult(
 )
 
 class RoutineServiceParameterTestResultProjection(
-    var parameterId: UUID? = null,
+    var parameterId: String? = null,
     var parameterCode: String? = null, //Ma Chi Tieu
     var parameterName: String? = null, //Ten chi tieu
-    var testId: UUID? = null,
+    var testId: String? = null,
     var resultValue: String? = null, //Ket qua canh trái,phải, giữa dựa vào abnormalFlag
 //    var resultAt: LocalDateTime? = null,
     var referenceRange: String? = null, //Khoang tham chieu

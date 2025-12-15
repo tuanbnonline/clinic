@@ -71,4 +71,5 @@ interface RegisterServiceProjection {
     fun getTypeProcedureSurgeryName(): String?
     fun getUnitName(): String?
     fun getIsPrimaryExamination(): Boolean?
+    fun getIsFilm(): Boolean?
 }

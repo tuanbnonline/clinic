@@ -5,6 +5,7 @@ import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 import org.springframework.web.multipart.MultipartFile
+import vn.vietlife.core.constant.outpatient.RegisterOrderStatus
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.utils.feign.config.FeignConfig
 import vn.vietlife.utils.feign.config.MultipartFeignConfig
@@ -13,6 +14,7 @@ import vn.vietlife.utils.feign.dto.request.outpatient.ExamPrescriptionFeignReque
 import vn.vietlife.utils.feign.dto.response.*
 import vn.vietlife.utils.feign.dto.response.feign.RegisterServiceFeignResponse
 import vn.vietlife.utils.payload.FeignResponse
+import java.time.LocalDateTime
 import java.util.*
 
 @FeignClient(name = "outpatient-service", configuration = [FeignConfig::class, MultipartFeignConfig::class])
@@ -63,7 +65,7 @@ interface OutpatientClient {
     @GetMapping("/api/v1/register-service/waiting-patient-services")
     fun getWaitingPatientServices(@RequestParam serviceIds: List<UUID>): FeignResponse<List<PatientWaitingServiceFeignResponse>>
 
-    @PostMapping("/api/v1/exam-pres/by-register-service")
+    @PostMapping("/api/v1/exam-prescription/by-register-service")
     fun createExamPresByRegisterService(@RequestBody request: ExamPrescriptionFeignRequest): FeignResponse<Any>
 
     @PutMapping("/api/v1/register-service/update-cancel-payment")
@@ -71,12 +73,37 @@ interface OutpatientClient {
         @RequestParam lstIdRegisterService: List<UUID?>,
     ): ResponseEntity<Void>
 
-    @PutMapping("/api/v1/register-order/executing")
-    fun updateRegisterOrderExecuting(@RequestParam registerOrderIds: List<UUID>): FeignResponse<Void>
+    @PutMapping("/api/v1/register-order/status")
+    fun updateRegisterOrderStatus(
+        @RequestParam registerOrderId: UUID,
+        @RequestBody status: RegisterOrderStatus
+    ): FeignResponse<Void>
 
-    @PutMapping("/api/v1/register-service/executing")
-    fun updateRegisterServiceExecuting(@RequestParam registerServiceIds: List<UUID>): FeignResponse<Void>
+    @PutMapping("/api/v1/register-service/status")
+    fun updateRegisterServiceStatus(
+        @RequestParam registerServiceId: UUID,
+        @RequestBody status: RegisterServiceStatus
+    ): FeignResponse<Void>
+
+    @PutMapping("/api/v1/register-service/{id}/change-status")
+    fun changeStatusRegisterService(
+        @PathVariable id: UUID,
+        @RequestParam status: RegisterServiceStatus,
+        @RequestParam startTime: LocalDateTime? = null,
+        @RequestParam setStartTime: Boolean = false,
+    ): FeignResponse<RegisterServiceFeignResponse>
+
+    @PutMapping("/api/v1/register-service/{id}/patch-value")
+    fun patchValueRegisterService(
+        @PathVariable id: UUID,
+        @RequestBody data: Map<String, Any?>,
+    ): FeignResponse<Any>
 
     @PutMapping("/api/v1/patient-insurance/update-paid")
     fun updatePatientInsurance(@RequestParam patientId: UUID?, @RequestParam registerId: UUID?): FeignResponse<Void>
+
+    @PutMapping("/api/v1/register-order/{registerOrderId}/out-service")
+    fun updateRegisterOrderSendOut(
+        @PathVariable registerOrderId: UUID,
+    ): FeignResponse<Void>
 }

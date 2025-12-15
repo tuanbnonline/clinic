@@ -1,5 +1,6 @@
 package vn.vietlife.outpatientservice.business.examtemplate.dto.response
 
+import vn.vietlife.outpatientservice.business.examination.dto.response.ExamReasonResponse
 import java.util.*
 
 data class ExamTemplateResponse(
@@ -17,7 +18,7 @@ data class ExamTemplateResponse(
 )
 
 data class ExamTemplateGeneralResponse(
-    var reasonId: UUID? = null,
+    var reasonIds: List<UUID> = listOf(),
     var reasonOther: String? = null,
 //    var pathologicalProcess: String? = null,
     var pastMedicalHistory: String? = null,
@@ -26,6 +27,7 @@ data class ExamTemplateGeneralResponse(
     var systemicExamination: String? = null,
     var preliminaryDiagnosis: String? = null,
     var icds: List<ExamIcdTemplateResponse> = emptyList(),
+    var reasons: List<ExamReasonResponse> = emptyList(),
 ) {
 
 }

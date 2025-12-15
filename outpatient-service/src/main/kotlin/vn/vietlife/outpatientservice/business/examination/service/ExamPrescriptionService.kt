@@ -2,10 +2,12 @@ package vn.vietlife.outpatientservice.business.examination.service
 
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import vn.vietlife.core.constant.ExamPrescriptionStatus
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamPrescriptionResponse
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamPrescriptionsDetailResponse
 import vn.vietlife.outpatientservice.business.examination.entity.ExamPrescriptionDetailEntity
 import vn.vietlife.outpatientservice.business.examination.entity.ExamPrescriptionEntity
+import vn.vietlife.outpatientservice.business.examination.exception.ExamPrescriptionException
 import vn.vietlife.outpatientservice.business.examination.repository.ExamPrescriptionDetailRepository
 import vn.vietlife.outpatientservice.business.examination.repository.ExamPrescriptionRepository
 import vn.vietlife.utils.feign.dto.request.outpatient.ExamPrescriptionFeignRequest
@@ -71,5 +73,26 @@ class ExamPrescriptionService(
         }
         examPrescriptionDetailRepository.saveAll(items)
         return entity
+    }
+
+    fun cancelExamPrescription(examPrescriptionIds: List<UUID>): List<ExamPrescriptionEntity> {
+        if (examPrescriptionIds.isEmpty()) {
+            return listOf()
+        }
+
+        val examPrescriptions = examPrescriptionRepository.findAllById(examPrescriptionIds)
+
+        examPrescriptions.forEach { examPrescription ->
+            if (examPrescription.status == ExamPrescriptionStatus.RELEASED) {
+                throw ExamPrescriptionException(
+                    "examPrescriptionReleased",
+                    "Exam prescription ${examPrescription.code} has been released."
+                )
+            }
+
+            examPrescription.status = ExamPrescriptionStatus.CANCELED
+        }
+
+        return examPrescriptionRepository.saveAll(examPrescriptions)
     }
 }

@@ -12,10 +12,12 @@ import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 import vn.vietlife.paraclinicalservice.business.service.LabServiceResultHeaderService
 import vn.vietlife.paraclinicalservice.lab.history.HistoryTestResultRepository
 import vn.vietlife.paraclinicalservice.lab.shared.AbstractServiceTestResultService
-import vn.vietlife.paraclinicalservice.lab.shared.AttachmentService
+import vn.vietlife.paraclinicalservice.business.shared.AttachmentService
+import vn.vietlife.paraclinicalservice.lab.entity.AbstractServiceTestResult
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenService
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.OperationException
+import vn.vietlife.utils.feign.OutpatientClient
 import java.time.LocalDateTime
 import java.util.*
 
@@ -27,13 +29,15 @@ class OutServiceService(
     eventPublisher: ApplicationEventPublisher,
     modelMapper: ModelMapper,
     requestUtils: RequestUtils,
-    attachmentService: AttachmentService
+    attachmentService: AttachmentService,
+    outpatientClient: OutpatientClient
 ) : AbstractServiceTestResultService(
     eventPublisher,
     labServiceResultHeaderService,
     specimenService,
     modelMapper,
     attachmentService,
+    outpatientClient,
     requestUtils
 ) {
     fun searchOutService(searchModel: OutServiceSearch, pageable: Pageable): Page<OutServiceSearchResponse> {
@@ -94,5 +98,12 @@ class OutServiceService(
 
     override fun isAllConfirmed(resultHeaderId: UUID): Boolean {
         return true
+    }
+
+    override fun getServiceTestResultByResultHeaderIdAndServiceId(
+        resultHeaderId: UUID,
+        serviceId: UUID
+    ): AbstractServiceTestResult {
+        throw OperationException("method.notSupport","Không hổ trợ")
     }
 }

@@ -120,6 +120,7 @@ class FileController(
     @DeleteMapping("/path/{path}")
     fun deleteByPath(@PathVariable path: String) = BaseResponse(storageService.deleteByPath(path))
 
+    //Xóa tất cả file có id và path trong request
     @DeleteMapping
     fun delete(@RequestBody request: DeleteAttachmentRequest) = BaseResponse(storageService.delete(request))
 

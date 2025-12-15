@@ -19,7 +19,7 @@ data class ExamTemplateRequest(
 )
 
 data class ExamTemplateGeneralRequest(
-    var reasonId: UUID? = null,
+    var reasonIds: List<UUID> = listOf(),
     var reasonOther: String? = null,
 //    var pathologicalProcess: String? = null,
     var pastMedicalHistory: String? = null,
@@ -41,10 +41,12 @@ data class ExamTemplateGeneralRequest(
         )
     }
 
-    fun toExamOverviewReasonTpl(): ExamOverviewReasonTpl {
-        return ExamOverviewReasonTpl(
-            reasonId = this.reasonId,
-        )
+    fun toExamOverviewReasonTpl(): List<ExamOverviewReasonTpl> {
+        return this.reasonIds.map {
+            ExamOverviewReasonTpl(
+                reasonId = it,
+            )
+        }
     }
 }
 

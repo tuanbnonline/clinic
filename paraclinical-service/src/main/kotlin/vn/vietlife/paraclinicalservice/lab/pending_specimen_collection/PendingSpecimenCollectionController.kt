@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RestController
 import vn.vietlife.paraclinicalservice.constant.ENDPOINT_PREFIX
 import vn.vietlife.paraclinicalservice.constant.LAB_RESOURCE
 import vn.vietlife.utils.payload.BaseResponse
+import java.util.UUID
 
 //@Permission(Action.VIEW, Action.EDIT)
 @RestController
@@ -22,9 +23,9 @@ class PendingSpecimenCollectionController(val pendingSpecimenCollectionService: 
     ) = BaseResponse(pendingSpecimenCollectionService.search(searchModel, pageable))
 
     //Chuyen XN sang gui ngoai
-    @PostMapping("/{registerOrderNumber}/move-send-out")
+    @PostMapping("/{registerOrderId}/move-send-out")
     fun moveRegisterOrderSendOut(
-        @PathVariable registerOrderNumber: String
-    ) = BaseResponse(pendingSpecimenCollectionService.moveRegisterOrderSendOut(registerOrderNumber))
+        @PathVariable registerOrderId: UUID
+    ) = BaseResponse(pendingSpecimenCollectionService.moveRegisterOrderSendOut(registerOrderId))
 
 }

@@ -56,7 +56,6 @@ class LabTestResultService(
 
         val prescribedServiceGroupBy = prescribedServices.groupBy { it.separatePrint!! }
         val serviceResultHeaders = prescribedServiceGroupBy.map { (separatePrint, group) ->
-
             if (separatePrint)
                 group.map {
                     modelMapper.map(it, ServiceResultHeader::class.java)
@@ -78,17 +77,6 @@ class LabTestResultService(
                         )
                         status = ClsServiceResultHeaderStatus.DRAFT
                     }
-//                    ServiceResultHeader().apply {
-//                        code = serviceResultHeaderService.generateCode(
-//                            prescribedService.serviceTypeCode!!
-//                        )
-//                        this@apply.registerOrderId = registerOrderId
-//                        serviceGroupId = prescribedService.serviceGroupId
-//                        registerOrderNumber = prescribedService.registerOrderNumber
-//                        deptService = prescribedService.deptService
-//                        isSentOut = prescribedService.isSentOut
-//                        status = ClsServiceResultHeaderStatus.DRAFT
-//                    }
                 }
             }
         }.flatMap {
@@ -133,7 +121,7 @@ class LabTestResultService(
                     sParameterByServiceId?.forEach { sParameter ->
                         val specimenTest = SpecimenTest().apply {
                             this.sid = sid
-                            barcode = sid
+                            barcode?.add(sid)
                             serviceId = sParameter.serviceId
                             parameterId = sParameter.id
                             parameterCode = sParameter.parameterCode
@@ -146,8 +134,8 @@ class LabTestResultService(
                     val sParameter = sParameterByServiceId?.first()
                     val specimenTest = SpecimenTest().apply {
                         this.sid = sid
-                        barcode = sid
-                        serviceId = sParameter?.serviceId
+                        barcode?.add(sid)
+                        serviceId = sParameter?.serviceId ?: prescribedService.serviceId
                         parameterId = sParameter?.id
                         parameterCode = sParameter?.parameterCode
                         status = SpecimenTestStatus.DRAFT
@@ -198,12 +186,13 @@ class LabTestResultService(
 
         val specimenMap = specimens.associate { it.registerOrderId!! to it.sid }
 
-        //XNTT,XNHH, XNSH
         prescribedServices
             .filter {
                 it.serviceGroupCode == ServiceGroupCode.XNHH.code
                         || it.serviceGroupCode == ServiceGroupCode.XNNT.code
                         || it.serviceGroupCode == ServiceGroupCode.XNSH.code
+                        || it.serviceGroupCode == ServiceGroupCode.XNMD.code
+                        || it.serviceGroupCode == ServiceGroupCode.XNDN.code
             }
             .map {
                 val resultHeaderId =

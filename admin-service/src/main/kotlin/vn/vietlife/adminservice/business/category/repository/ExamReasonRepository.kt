@@ -14,10 +14,15 @@ interface ExamReasonRepository : ICategoryHasCodeRepository<ExamReason> {
         """
             SELECT er FROM ExamReason er
             WHERE er.isDeleted = false
-                AND lower(er.name) LIKE :#{#searchModel.name}
-                AND lower(er.code) LIKE :#{#searchModel.code} 
-                AND (lower(er.name) LIKE :#{#searchModel.keyword} or lower(er.name) LIKE :#{#searchModel.keyword})
+                AND unaccent(er.name) ILIKE unaccent(:#{#searchModel.name})
+                AND unaccent(er.code) ILIKE unaccent(:#{#searchModel.code}) 
+                AND (unaccent(er.name) ILIKE unaccent(:#{#searchModel.keyword}) or unaccent(er.name) ILIKE unaccent(:#{#searchModel.keyword}))
                 AND (coalesce(:#{#searchModel.id},null) is null or er.id = :#{#searchModel.id})
+                AND (
+                      :#{#searchModel.ids} IS NULL
+                   OR :#{#searchModel.ids.isEmpty()} = true
+                   OR er.id IN (:#{#searchModel.ids})
+                )
         """
     )
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<ExamReason>

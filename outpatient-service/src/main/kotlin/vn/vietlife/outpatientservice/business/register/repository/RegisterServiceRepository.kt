@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
 import vn.vietlife.core.constant.outpatient.ExamIcdType
 import vn.vietlife.core.constant.outpatient.ExaminationDocType
+import vn.vietlife.core.constant.outpatient.RegisterServiceSource
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.core.constant.payment.FeeStatus
 import vn.vietlife.outpatientservice.business.examination.dto.response.projection.PrescribedServicesProjection
@@ -20,7 +21,8 @@ import java.time.LocalDate
 import java.util.*
 
 interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID> {
-    fun findByIdIn(ids: List<UUID>): List<RegisterServiceEntity>
+    fun findByIdInAndIsDeletedFalseAndIsActiveTrue(ids: List<UUID>): List<RegisterServiceEntity>
+    fun findByRegisterOrderIdInAndIsDeletedFalseAndIsActiveTrue(ids: List<UUID>): List<RegisterServiceEntity>
 
     @Query(
         """
@@ -148,7 +150,8 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
             end as isPrimaryExamination,
             rs.user_service as userService,
             emp.full_name as userServiceName,
-            rs.additional_fee as additionalFee
+            rs.additional_fee as additionalFee,
+            rs.is_film as isFilm
         from hms.register_service rs
         left join system.sys_category priceType on rs.type_price_id = priceType.id and priceType.is_deleted = false
         left join system.sys_category serviceType on serviceType.id = rs.service_type_id and serviceType.is_deleted = false
@@ -159,11 +162,13 @@ interface RegisterServiceRepository : JpaRepository<RegisterServiceEntity, UUID>
         left join hms.exam ex on ex.id = rs.exam_id and ex.is_deleted = false
         where rs.register_id = :registerId
         and rs.is_deleted = false
+        and rs.source = cast(:#{#registerServiceSource?.name} as hms.register_service_source)
     """, nativeQuery = true
     )
     fun findByRegisterIdOrderByCreatedAtDesc(
         registerId: UUID,
         examDocTypePrimary: ExaminationDocType = ExaminationDocType.PRIMARY,
+        registerServiceSource: RegisterServiceSource = RegisterServiceSource.REGISTER,
     ): List<RegisterServiceProjection>?
 
     @Query(
@@ -437,7 +442,7 @@ ORDER BY rs.created_at DESC
         and (coalesce(:#{#search.createdAtFrom}, null) is null or rs.created_at >= :#{#search.createdAtFrom})
         and (coalesce(:#{#search.createdAtTo}, null) is null or rs.created_at <= :#{#search.createdAtTo})
         and (coalesce(:#{#search.procSurTypeId}, null) is null or s.type_procedure_surgery =:#{#search.procSurTypeId})
-        and (coalesce(:#{#search.status}, null) is null or rs.status = cast(:#{#search.status.name} as hms.register_service_status))
+        and (coalesce(:#{#search.status}, null) is null or rs.status = cast(:#{#search.status?.name} as hms.register_service_status))
         and (coalesce(:#{#search.departmentId}, null) is null or rs.dept_service =:#{#search.departmentId})
         and (coalesce(:#{#search.doctorExeName}, null) is null or unaccent(emp.name) ilike concat('%',unaccent(:#{#search.doctorExeName}),'%'))
         and (coalesce(:#{#search.serviceTypeId}, null) is null or rs.service_type_id = :#{#search.serviceTypeId})

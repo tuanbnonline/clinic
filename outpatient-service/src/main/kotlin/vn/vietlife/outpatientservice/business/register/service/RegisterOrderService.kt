@@ -5,7 +5,10 @@ import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.constant.CategoryGroupCode
+import vn.vietlife.core.constant.Scope
 import vn.vietlife.core.constant.outpatient.RegisterOrderStatus
+import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
+import vn.vietlife.core.constant.payment.FeeStatus
 import vn.vietlife.core.constant.user.UserStatus
 import vn.vietlife.outpatientservice.business.event.MoveRegisterOrderSendOutEvent
 import vn.vietlife.outpatientservice.business.event.RegisterOrderExecutedEvent
@@ -13,8 +16,10 @@ import vn.vietlife.outpatientservice.business.examination.entity.ExamEntity
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterServiceInformation
 import vn.vietlife.outpatientservice.business.register.entity.RegisterEntity
 import vn.vietlife.outpatientservice.business.register.entity.RegisterOrderEntity
+import vn.vietlife.outpatientservice.business.register.exception.RegisterOrderException
 import vn.vietlife.outpatientservice.business.register.exception.RegisterOrderNotFoundException
 import vn.vietlife.outpatientservice.business.register.repository.RegisterOrderRepository
+import vn.vietlife.outpatientservice.business.register.repository.RegisterServiceRepository
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.datetime.DateTimeUtils
 import vn.vietlife.utils.exception.NotFoundException
@@ -28,6 +33,7 @@ class RegisterOrderService(
     private val seqGenerateTableService: SeqGenerateTableService,
     private val requestUtils: RequestUtils,
     private val adminClient: AdminClient,
+    private val registerServiceRepository: RegisterServiceRepository,
 ) {
     fun findById(registerOrderId: UUID): RegisterOrderEntity {
         return registerOrderRepository.findById(registerOrderId).orElseThrow {
@@ -125,13 +131,16 @@ class RegisterOrderService(
                 deptOrder = registerServiceInfo.deptOrder ?: requestUtils.getDepartmentId(),
                 deptService = registerServiceInfo.deptService,
                 userOrder = registerServiceInfo.userOrder ?: requestUtils.getEmployeeId(),
-                status = RegisterOrderStatus.CREATED
+                status = RegisterOrderStatus.CREATED,
+                scope = Scope.OUTPATIENT.name,
             )
         }
 
         // ✅ Trường hợp dịch vụ ngoài (out service) → luôn tạo mới
         if (service.isOutService == true) {
-            return registerOrderRepository.save(baseOrder())
+            return registerOrderRepository.save(baseOrder().apply {
+                isOutService = true
+            })
         }
 
         // ✅ Kiểm tra dịch vụ đã tồn tại trong nhóm theo groupServiceId theo userOrder
@@ -199,9 +208,46 @@ class RegisterOrderService(
         }
     }
 
-    fun updateRegisterOrderExecuting(registerOrderIds: List<UUID>) {
-        registerOrderRepository.findAllById(registerOrderIds).forEach {
-            it.status = RegisterOrderStatus.EXECUTING
+    fun updateRegisterOrderStatus(registerOrderId: UUID, status: RegisterOrderStatus) {
+        val registerOrder = findById(registerOrderId)
+        if (status == RegisterOrderStatus.EXECUTED) {
+            val isAllExecuted = registerServiceRepository.findAllByRegisterOrderId(registerOrderId)
+                .all { it.status == RegisterServiceStatus.EXECUTED }
+            if (isAllExecuted) {
+                registerOrder.status = status
+            }
+            return
         }
+        registerOrder.status = status
+    }
+
+    fun cancelRegisterOrder(registerOrderIds: List<UUID>): List<RegisterOrderEntity> {
+        if (registerOrderIds.isEmpty()) {
+            return listOf()
+        }
+
+        val registerOrders = registerOrderRepository.findAllById(registerOrderIds)
+        val mapRegisterServices =
+            registerServiceRepository.findByRegisterOrderIdInAndIsDeletedFalseAndIsActiveTrue(registerOrderIds)
+                .groupBy { it.registerOrderId }
+
+        registerOrders.forEach { registerOrder ->
+            val registerServices = mapRegisterServices[registerOrder.id] ?: listOf()
+            if (registerServices.any { registerService -> registerService.feeStatus === FeeStatus.PAID }) {
+                throw RegisterOrderException(
+                    "registerOrderServicePaid",
+                    "Register order ${registerOrder.registerOrderNumber} has service already paid."
+                )
+            }
+
+            registerOrder.status = RegisterOrderStatus.CANCELED
+        }
+
+        return registerOrderRepository.saveAll(registerOrders)
+    }
+
+    fun updateRegisterOrderSendOut(registerOrderId: UUID) {
+        val registerOrder = findById(registerOrderId)
+        registerOrder.isOutService = true
     }
 }

@@ -29,7 +29,7 @@ class PathologyServiceTestResultController(//XN Giai Phau Benh
         )
     )
 
-    //Luu tam
+    //Luu lai
     @PutMapping("/{resultHeaderId}/detail/{serviceId}")
     fun saveTestResult(
         @PathVariable resultHeaderId: UUID,
@@ -49,17 +49,58 @@ class PathologyServiceTestResultController(//XN Giai Phau Benh
                 resultHeaderId, serviceId
             ))
     }
+    //Luu tam
+    @PutMapping("/{resultHeaderId}/detail/{serviceId}/draft")
+    fun saveTemporarily(
+        @PathVariable resultHeaderId: UUID,
+        @PathVariable serviceId: UUID,
+        @RequestPart(required = false) resultHeaderAttachFile: List<MultipartFile>?,
+        @RequestPart(required = true) param: PathologyServiceTestResultRequest
+    ): Any {
+        pathologyServiceTestResultService.saveTemporarily(
+            resultHeaderId, serviceId,
+            param, resultHeaderAttachFile
+        )
+        return BaseResponse(
+            pathologyServiceTestResultService.findDetailByResultHeaderIdAndServiceId(
+                resultHeaderId,
+                serviceId
+            )
+        )
+    }
 
     //Xac nhan ket qua
     @PutMapping("/{resultHeaderId}/confirm/{serviceId}")
     fun confirmResult(
         @PathVariable resultHeaderId: UUID,
+        @PathVariable serviceId: UUID,
+        @RequestPart(required = false) resultHeaderAttachFile: List<MultipartFile>?,
+        @RequestPart(required = true) param: PathologyServiceTestResultRequest
+    ): Any{
+        pathologyServiceTestResultService.saveTemporarily(
+            resultHeaderId, serviceId,
+            param, resultHeaderAttachFile
+        )
+        return BaseResponse(pathologyServiceTestResultService.confirmResult(resultHeaderId, serviceId))
+    }
+
+    //Huy Xac nhan ket qua
+    @PutMapping("/{resultHeaderId}/cancel-confirmation/{serviceId}")
+    fun cancelConfirmationResult(
+        @PathVariable resultHeaderId: UUID,
         @PathVariable serviceId: UUID
-    ) = BaseResponse(pathologyServiceTestResultService.confirmResult(resultHeaderId, serviceId))
+    ) = BaseResponse(pathologyServiceTestResultService.cancelConfirmationResult(resultHeaderId, serviceId))
+
 
     //tra ket qua
     @PutMapping("/{resultHeaderId}/delivery")
     fun deliveryResult(
         @PathVariable resultHeaderId: UUID,
     ) = BaseResponse(pathologyServiceTestResultService.deliveryResult(resultHeaderId))
+
+    //huy ket qua
+    @PutMapping("/{resultHeaderId}/cancel")
+    fun cancelResult(
+        @PathVariable resultHeaderId: UUID,
+    ) = BaseResponse(pathologyServiceTestResultService.cancelResult(resultHeaderId))
 }

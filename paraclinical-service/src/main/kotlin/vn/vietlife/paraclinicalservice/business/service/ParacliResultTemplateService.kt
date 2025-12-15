@@ -20,6 +20,7 @@ import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.NotFoundException
 import vn.vietlife.utils.exception.OperationException
 import vn.vietlife.utils.feign.FileClient
+import vn.vietlife.utils.feign.dto.response.file.AttachmentFeignResponse
 import vn.vietlife.utils.jpa.JpaUtils
 import vn.vietlife.utils.payload.AttachmentResponse
 import java.time.LocalDate
@@ -51,17 +52,11 @@ class ParacliResultTemplateService(
         return dto
     }
 
-    fun getAllAttachmentByObjectIdAndObjectType(objectId: UUID, objectType: ObjectType): List<AttachmentResponse> {
+    fun getAllAttachmentByObjectIdAndObjectType(objectId: UUID, objectType: ObjectType): List<AttachmentFeignResponse> {
         return fileClient.getByObjectIdAndObjectType(objectId, objectType).run {
             if (status != HttpStatus.OK.value())
                 throw OperationException("getByObjectIdAndObjectType.failed", "Lấy thông tin file đính kèm thất bại.")
-            data?.map {
-                AttachmentResponse().apply {
-                    id = it.id
-                    fileName = it.fileName
-                    fileUrl = it.publicUrl
-                }
-            } ?: emptyList()
+            data ?: emptyList()
         }
     }
 

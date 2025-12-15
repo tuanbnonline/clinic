@@ -92,9 +92,8 @@ class StockSupplierService(
         val siteCode = requestUtils.getSiteId()?.let { jpaUtils.getSiteById(it) }?.code
         val dateCode = now.format(DateTimeFormatter.ofPattern("yyMMdd"))
         val fixCode = "PN"
-        val storageCode = storageId?.let { jpaUtils.getStorageById(it) }?.code
-        val seq: Long? = jpaUtils.getCurrentSeqByTableName("stock_supplier_document")
-        return "${fixCode}.${siteCode}.${storageCode}.${dateCode}${seq}".also {
+        val seq = jpaUtils.getCurrentSeqByTableName("stock_supplier_document").toString().padStart(3, '0')
+        return "${fixCode}.${siteCode}.${dateCode}${seq}".also {
             jpaUtils.increaseSeqByTableName("stock_supplier_document")
         }
     }

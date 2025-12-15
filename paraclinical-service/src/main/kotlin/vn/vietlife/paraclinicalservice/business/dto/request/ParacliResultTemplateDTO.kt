@@ -1,5 +1,6 @@
 package vn.vietlife.paraclinicalservice.business.dto.request
 
+import vn.vietlife.utils.feign.dto.response.file.AttachmentFeignResponse
 import vn.vietlife.utils.payload.AttachmentResponse
 import java.time.LocalDateTime
 import java.util.*
@@ -27,7 +28,7 @@ class ParacliResultTemplateDetailProjection {
     var conclusion: String? = null
     var note: String? = null
     var isActive: Boolean? = null
-    var attachments: List<AttachmentResponse>? = null
+    var attachments: List<AttachmentFeignResponse>? = null
 }
 
 /**

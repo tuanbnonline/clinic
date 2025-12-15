@@ -1,6 +1,7 @@
 package vn.vietlife.paraclinicalservice.lab.out_service
 
 import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
+import vn.vietlife.utils.feign.dto.response.file.AttachmentFeignResponse
 import vn.vietlife.utils.payload.AttachmentResponse
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -76,7 +77,7 @@ class SendOutServiceDetailResponse(
     var note: String? = null,
     var signedBy: UUID? = null,
     var signedAt: LocalDateTime? = null,
-    var attachments: List<AttachmentResponse> = listOf()
+    var attachments: List<AttachmentFeignResponse> = listOf()
 )
 
 //Gui KQ

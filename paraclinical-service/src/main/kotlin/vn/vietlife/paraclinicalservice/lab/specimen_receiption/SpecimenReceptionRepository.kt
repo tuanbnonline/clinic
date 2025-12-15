@@ -55,10 +55,12 @@ class SpecimenReceptionJDBCClient(private val jdbcClient: JdbcClient) {
             hro.user_order AS orderBy,
             se_user_order.full_name AS orderName,
             clsp.sample_type AS sampleType,
+            clsp.sampling_site AS samplingSite,
             clsp.order_at AS orderAt,
             clsp.collected_by AS collectedBy,
             se_collected_by.full_name AS collectedName,
-            clsp.collected_at AS collectedAt
+            clsp.collected_at AS collectedAt,
+            clsp.estimate_at AS estimateAt
         FROM hms.specimen clsp
         LEFT JOIN hms.register hr ON hr.id=clsp.register_id AND hr.is_deleted = FALSE AND hr.is_active = TRUE
         LEFT JOIN hms.register_order hro ON hro.id=clsp.register_order_id AND hro.is_deleted = FALSE AND hro.is_active = TRUE
@@ -75,6 +77,13 @@ class SpecimenReceptionJDBCClient(private val jdbcClient: JdbcClient) {
         return jdbcClient.sql(SQLFindSpecimenReceptionBySid)
             .param("sid", sid)
             .query(SpecimenReceptionResponse::class.java)
+            .optional()
+    }
+
+    fun findIsOutServiceByRegisterOrderId(registerOrderId: UUID): Optional<Boolean> {
+        return jdbcClient.sql("""SELECT is_out_service FROM hms.register_order WHERE id = ?""")
+            .param(registerOrderId)
+            .query(Boolean::class.java)
             .optional()
     }
 

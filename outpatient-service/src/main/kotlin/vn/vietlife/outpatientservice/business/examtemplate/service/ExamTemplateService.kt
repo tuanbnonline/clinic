@@ -5,6 +5,7 @@ import org.modelmapper.ModelMapper
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
+import vn.vietlife.outpatientservice.business.examination.dto.response.ExamReasonResponse
 import vn.vietlife.outpatientservice.business.examtemplate.dto.request.ExamTemplateRequest
 import vn.vietlife.outpatientservice.business.examtemplate.dto.request.SearchExamTemplate
 import vn.vietlife.outpatientservice.business.examtemplate.dto.response.ExamIcdTemplateResponse
@@ -57,9 +58,15 @@ class ExamTemplateService(
             }
 
             examOverviewReasonTplService.getByExamOverviewTemplateId(overviewId).also {
-                modelMapper.map(it, rs.general)
+                rs.general.reasonIds = it.mapNotNull { reason -> reason.reasonId }
             }
 
+            val reasonsResponse = adminClient.getActiveCategoryByIds("EXAM_REASON", rs.general.reasonIds)
+            if (reasonsResponse.status == 200) {
+                rs.general.reasons = (reasonsResponse.data ?: listOf()).map {
+                    ExamReasonResponse(it.id!!, it.code, it.name)
+                }
+            }
         }
 
         rs.specialized.items = examSpecializedTemplateService.getByExamTemplateId(id).map {
@@ -127,4 +134,7 @@ class ExamTemplateService(
             jpaUtils.increaseSeqByTableName("exam_template")
         }
     }
+
+    fun getExaminationTemplates(serviceId: UUID, protocolId: UUID) =
+        examTemplateRepository.findByServiceIdAndProtocolIdAndIsDeletedFalseAndIsActiveTrue(serviceId, protocolId)
 }

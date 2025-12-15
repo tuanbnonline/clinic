@@ -10,7 +10,6 @@ import org.springframework.http.HttpHeaders
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
 import org.springframework.stereotype.Service
-import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.core.constant.file.ObjectType
 import vn.vietlife.fileservice.contanst.ENDPOINT_PREFIX
@@ -35,7 +34,7 @@ class StorageService(
     private val modelMapper: ModelMapper,
     @Value("\${spring.application.name}") private val applicationName: String,
 ) {
-    private val PUBLIC_URL_PREFIX = "/${applicationName}$ENDPOINT_PREFIX/public/files/download/path/"
+    private val PUBLIC_URL_PREFIX = "/${applicationName}$ENDPOINT_PREFIX/public/file/download/path/"
     private fun createPathByObjectTypeAndObjectId(objectType: ObjectType, objectId: UUID): String {
         return UUID.randomUUID().toString()
     }
@@ -206,7 +205,7 @@ class StorageService(
     }
 
     fun delete(request: DeleteAttachmentRequest): List<Attachment> {
-        return attachmentRepository.findAllByStoragePathInAndIdInAndIsDeleted(request.paths, request.ids).map {
+        return attachmentRepository.findAllByStoragePathInOrIdInAndIsDeleted(request.paths, request.ids).map {
             it.isDeleted = true
             attachmentRepository.save(it)
         }

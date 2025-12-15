@@ -28,10 +28,10 @@ class SpecimenReceptionController(
     ) = BaseResponse(specimenReceptionService.findBySid(sid))
 
     //Chi tiet tiep nhan mau
-    @GetMapping("/{sid}/barcode")
+    @GetMapping("/{sid}/barcode/{serviceId}")
     fun findAllBarcodeBySid(
-        @PathVariable sid: String, pageable: Pageable = Pageable.ofSize(10)
-    ) = BaseResponse(specimenReceptionService.findAllBarcodeBySid(sid, pageable))
+        @PathVariable sid: String, @PathVariable serviceId: UUID, pageable: Pageable = Pageable.ofSize(10)
+    ) = BaseResponse(specimenReceptionService.findAllBarcodeBySid(sid, serviceId, pageable))
 
     //THem Barcode
     @PostMapping("/{sid}/barcode/{serviceId}")

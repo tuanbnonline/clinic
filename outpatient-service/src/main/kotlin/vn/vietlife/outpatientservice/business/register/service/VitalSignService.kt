@@ -37,6 +37,7 @@ class VitalSignService(
         vitalSignRepository.findLatestVitalSignByRegister(registerId)
 
     fun getByPatient(patientId: UUID) = vitalSignRepository.findByPatient(patientId)
+    fun findByRegister(patientId: UUID) = vitalSignRepository.findByRegister(patientId)
 
     fun deleteVitalSign(vitalSignId: UUID): VitalSignEntity {
         val vitalSign = getById(vitalSignId)

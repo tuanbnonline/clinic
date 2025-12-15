@@ -9,16 +9,19 @@ import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.core.constant.file.ObjectType
 import vn.vietlife.core.constant.outpatient.CultivationStatus
 import vn.vietlife.core.constant.outpatient.ServiceResultTestStatus
+import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
+import vn.vietlife.paraclinicalservice.business.entity.ServiceResultHeader
 import vn.vietlife.paraclinicalservice.business.service.LabServiceResultHeaderService
 import vn.vietlife.paraclinicalservice.lab.entity.microbiology.*
-import vn.vietlife.paraclinicalservice.lab.event.CytologyPrescribedServiceDeletedEvent
 import vn.vietlife.paraclinicalservice.lab.event.MicrobiologyPrescribedServiceDeletedEvent
 import vn.vietlife.paraclinicalservice.lab.event.MicrobiologyPrescribedServiceEvent
 import vn.vietlife.paraclinicalservice.lab.shared.AbstractServiceTestResultService
-import vn.vietlife.paraclinicalservice.lab.shared.AttachmentService
+import vn.vietlife.paraclinicalservice.business.shared.AttachmentService
+import vn.vietlife.paraclinicalservice.lab.entity.AbstractServiceTestResult
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenService
 import vn.vietlife.utils.RequestUtils
-import vn.vietlife.utils.feign.FileClient
+import vn.vietlife.utils.exception.OperationException
+import vn.vietlife.utils.feign.OutpatientClient
 import java.util.*
 
 @Service
@@ -33,13 +36,15 @@ class MicrobiologyServiceTestService(
     labServiceResultHeaderService: LabServiceResultHeaderService,
     modelMapper: ModelMapper,
     requestUtils: RequestUtils,
-    attachmentService: AttachmentService
+    attachmentService: AttachmentService,
+    outpatientClient: OutpatientClient
 ) : AbstractServiceTestResultService(
     eventPublisher,
     labServiceResultHeaderService,
     specimenService,
     modelMapper,
     attachmentService,
+    outpatientClient,
     requestUtils
 ) {
     @EventListener
@@ -98,7 +103,7 @@ class MicrobiologyServiceTestService(
             resultHeaderId, serviceId
         ).ifPresent {
             dto.microObservation = modelMapper.map(it, MicroObservation::class.java)
-            dto.imageAttachments =
+            dto.microObservation?.attachments =
                 attachmentService.getAllAttachmentByObjectIdAndObjectType(it.id!!, ObjectType.MICRO_OBSERVATION)
         }
 
@@ -139,13 +144,20 @@ class MicrobiologyServiceTestService(
         param: MicrobiologyServiceTestResultRequest,
         resultHeaderAttachFile: List<MultipartFile>?,
         microObservationImageAttachFile: List<MultipartFile>? //ảnh soi tuoi
-    ) {
+    ): ServiceResultHeader {
 
 
         microObservationServiceTestResultRepository.findByResultHeaderIdAndServiceId(
             resultHeaderId, serviceId
         ).ifPresent {
             modelMapper.map(param.microObservation, it)
+            //1. Cần xử lý dong này trước, trường hợp khi xóa file củ , upfile mới
+            attachmentService.updateMultiAttachment(
+                it.id!!,
+                ObjectType.MICRO_OBSERVATION,
+                param.microObservation?.testResultAttachmentIds
+            )
+            //2.
             attachmentService.uploadMultiAttachFile(
                 it.id!!,
                 ObjectType.MICRO_OBSERVATION,
@@ -188,8 +200,8 @@ class MicrobiologyServiceTestService(
             }
         }
         //1. Dòng này nằm đầu tên
-        saveResultHeader(resultHeaderId, param, resultHeaderAttachFile)
-        //2. Khong duoc dao thu tu
+        val serviceResultHeader = saveResultHeader(resultHeaderId, param, resultHeaderAttachFile)
+        //2. Khong dao nguoc thu tu
         val resultTemplateAttachmentIds = param.microObservation?.resultTemplateAttachmentIds
         if (resultTemplateAttachmentIds != null && resultTemplateAttachmentIds.isNotEmpty())
             attachmentService.copyMultiAttachment(
@@ -197,7 +209,20 @@ class MicrobiologyServiceTestService(
                 resultHeaderId,
                 ObjectType.SERVICE_RESULT_HEADER
             )
+        return serviceResultHeader
+    }
 
+    @Transactional
+    fun saveTemporarily(
+        resultHeaderId: UUID,
+        serviceId: UUID,
+        param: MicrobiologyServiceTestResultRequest,
+        resultHeaderAttachFile: List<MultipartFile>?,
+        microObservationImageAttachFile: List<MultipartFile>?
+    ) {
+        val serviceResultHeader =
+            save(resultHeaderId, serviceId, param, resultHeaderAttachFile, microObservationImageAttachFile)
+        serviceResultHeader.status = ClsServiceResultHeaderStatus.PROCESSING
     }
 
     override fun confirmServiceTestResult(resultHeaderId: UUID, serviceId: UUID) {
@@ -223,6 +248,29 @@ class MicrobiologyServiceTestService(
         antibiogram.status = ServiceResultTestStatus.CONFIRM
     }
 
+    override fun cancelConfirmationServiceTestResult(resultHeaderId: UUID, serviceId: UUID) {
+        val microObservation = microObservationServiceTestResultRepository.findByResultHeaderIdAndServiceId(
+            resultHeaderId, serviceId
+        ).orElseThrow {
+            SERVICE_TEST_RESULT_NOT_FOUND
+        }
+        microObservation.status = ServiceResultTestStatus.DRAFT
+
+        val cultivation = cultivationServiceTestResultRepository.findByResultHeaderIdAndServiceId(
+            resultHeaderId, serviceId
+        ).orElseThrow {
+            SERVICE_TEST_RESULT_NOT_FOUND
+        }
+        cultivation.status = ServiceResultTestStatus.DRAFT
+
+        val antibiogram = antibiogramServiceTestResultRepository.findByResultHeaderIdAndServiceId(
+            resultHeaderId, serviceId
+        ).orElseThrow {
+            SERVICE_TEST_RESULT_NOT_FOUND
+        }
+        antibiogram.status = ServiceResultTestStatus.DRAFT
+    }
+
     override fun isAllConfirmed(resultHeaderId: UUID): Boolean {
         return listOf(
             microObservationServiceTestResultRepository.findAllByResultHeaderId(resultHeaderId),
@@ -232,4 +280,12 @@ class MicrobiologyServiceTestService(
             results.all { it.status == ServiceResultTestStatus.CONFIRM }
         }
     }
+
+    override fun getServiceTestResultByResultHeaderIdAndServiceId(
+        resultHeaderId: UUID,
+        serviceId: UUID
+    ): AbstractServiceTestResult {
+        throw OperationException("method.notSupport", "Không hổ trợ")
+    }
+
 }

@@ -3,6 +3,7 @@ package vn.vietlife.paraclinicalservice.lab.microbiology
 import vn.vietlife.core.constant.outpatient.CultivationStatus
 import vn.vietlife.paraclinicalservice.lab.shared.dto.ResultHeaderRequest
 import vn.vietlife.paraclinicalservice.lab.shared.dto.ResultHeaderResponse
+import vn.vietlife.utils.feign.dto.response.file.AttachmentFeignResponse
 import vn.vietlife.utils.payload.AttachmentResponse
 import java.util.*
 
@@ -19,12 +20,14 @@ class MicroObservation(
     var method: UUID? = null,
     var serviceId: UUID? = null,
     var resultTemplateAttachmentIds: Set<UUID>? = null,
+    var testResultAttachmentIds: Set<UUID>? = null,
     var observationText: String? = null,// Nội dung mô tả chi tiết từ Rich Text Editor
     var wbcCount: UUID? = null, //Bạch cầu
     var rbcCount: UUID? = null, //hồng cầu
     var epithelialCellCount: UUID? = null,// tế bào biểu mô
     var bacteriaCount: UUID? = null, //Số lượng tế bào vi khuẩn
     var note: String? = null,
+    var attachments: List<AttachmentFeignResponse> = listOf(),
 )
 
 //    Cultivation  //Nuoi cay | Dinh danh
@@ -74,7 +77,6 @@ class AntibiogramDetail(
 )
 
 class MicrobiologyServiceTestResultResponse(
-    var imageAttachments: List<AttachmentResponse> = listOf(),
     var microObservation: MicroObservation? = null,
     var cultivation: Cultivation? = null,
     var antibiogram: Antibiogram? = null,

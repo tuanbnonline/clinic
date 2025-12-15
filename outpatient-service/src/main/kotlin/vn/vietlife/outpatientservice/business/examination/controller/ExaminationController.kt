@@ -41,7 +41,6 @@ class ExaminationController(
     private val registerOrderService: RegisterOrderService,
     private val patientService: PatientService,
 ) {
-
     @GetMapping("/search")
     fun search(examinationSearch: ExaminationSearch, pageable: Pageable) =
         BaseResponse(examService.search(examinationSearch, pageable))

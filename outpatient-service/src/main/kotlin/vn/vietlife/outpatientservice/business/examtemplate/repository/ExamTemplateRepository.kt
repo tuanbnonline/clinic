@@ -31,4 +31,9 @@ interface ExamTemplateRepository : JpaRepository<ExamTemplate, UUID> {
     """, nativeQuery = true
     )
     fun search(search: SearchExamTemplate, pageable: Pageable): Page<ExamTemplateProjection>
+
+    fun findByServiceIdAndProtocolIdAndIsDeletedFalseAndIsActiveTrue(
+        serviceId: UUID,
+        protocolId: UUID
+    ): List<ExamTemplate>
 }
