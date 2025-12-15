@@ -555,7 +555,7 @@ class RegisterServiceService(
 
 
             //Push Event tới CLS khi thanh toan xong
-            registerServices.filter { it.isPayBefore == false }.mapNotNull { it.id }
+            registerServices.filter { it.isPayBefore == true }.mapNotNull { it.id }
                 .takeIf { it.isNotEmpty() }?.let {
                     eventPublisher.publishEvent(RegistrationServicePendingEvent(it))
                 }
