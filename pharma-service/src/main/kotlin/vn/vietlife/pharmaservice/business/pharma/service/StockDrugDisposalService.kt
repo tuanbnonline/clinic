@@ -3,10 +3,13 @@ package vn.vietlife.pharmaservice.business.pharma.service
 import org.modelmapper.ModelMapper
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
+import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.StockDocPurpose
+import vn.vietlife.core.constant.file.ObjectType
 import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import vn.vietlife.core.constant.pharma.StockDocumentType
 import vn.vietlife.pharmaservice.business.pharma.dto.DistributedBatchPharma
@@ -21,6 +24,7 @@ import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentDetail
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentDetailRepository
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentRepository
 import vn.vietlife.utils.RequestUtils
+import vn.vietlife.utils.feign.FileClient
 import vn.vietlife.utils.feign.OutpatientClient
 import vn.vietlife.utils.jpa.JpaUtils
 import vn.vietlife.utils.number.mulMC
@@ -48,6 +52,8 @@ class StockDrugDisposalService(
     private val pharmaTransactionLogService: PharmaTransactionLogService,
     requestUtils: RequestUtils,
     jpaUtils: JpaUtils,
+    private val fileClient: FileClient,
+    private val pharmaConversionRateHelper: PharmaConversionRateHelper,
 ) : StockDocumentService(
     i18n = i18n,
     modelMapper = modelMapper,
@@ -70,7 +76,10 @@ class StockDrugDisposalService(
     }
 
 
-    fun createStockDrugDisposal(request: StockDrugDisposalRequest): StockDocument {
+    fun createStockDrugDisposal(
+        request: StockDrugDisposalRequest,
+        file: MultipartFile?,
+    ): StockDocument {
         val stockDocument = request.toStockDocument().apply {
             code = generateCode()
             num = generateNum()
@@ -79,6 +88,13 @@ class StockDrugDisposalService(
             purposeId = getPurposeIdByCode(stockDocPurposeCode)
         }
         super.create(stockDocument)
+        if (file != null) {
+            fileClient.uploadLocalSingleFile(
+                file,
+                stockDocument.id!!,
+                ObjectType.STOCK_DRUG_DISPOSAL
+            )
+        }
         //SAVE councils
         stockCouncilService.saveAllCouncilsWithPsdId(
             stockDocument.id!!,
@@ -92,7 +108,12 @@ class StockDrugDisposalService(
         return stockDocument
     }
 
-    fun updateStockDrugDisposal(id: UUID, request: StockDrugDisposalRequest): StockDocument {
+    fun updateStockDrugDisposal(
+        id: UUID,
+        request: StockDrugDisposalRequest,
+        file: MultipartFile?,
+        deleteFile: Boolean,
+    ): StockDocument {
         val stockDocument = getById(id).apply {
             storageOutId = request.storageOutId
             deliveryPersonId = request.deliveryPersonId
@@ -104,6 +125,14 @@ class StockDrugDisposalService(
         }
         //Save councils
         super.create(stockDocument)
+        when (deleteFile) {
+            true -> fileClient.deleteByObjectIdAndObjectType(stockDocument.id!!, ObjectType.STOCK_DRUG_DISPOSAL)
+            false -> if (file != null) fileClient.editSingleFile(
+                file,
+                stockDocument.id!!,
+                ObjectType.STOCK_DRUG_DISPOSAL
+            )
+        }
 
         stockCouncilService.saveAllCouncilsWithPsdId(
             stockDocument.id!!,
@@ -111,7 +140,7 @@ class StockDrugDisposalService(
                 it.psdId = stockDocument.id!!
                 it
             } ?: emptyList()
-        ).run { }
+        )
         saveAllStockDrugDisposalItems(stockDocument, request).run { stockDocument.items = this }
         return stockDocument
     }
@@ -120,6 +149,17 @@ class StockDrugDisposalService(
         val rs = StockDrugDisposalDetailResponse()
         val stockIssue = super.getByIdDetail(id)
         modelMapper.map(stockIssue, rs)
+        rs.attachment = try {
+            fileClient.getByObjectIdAndObjectType(id, ObjectType.STOCK_DRUG_DISPOSAL).run {
+                if (this.status == HttpStatus.OK.value()) {
+                    this.data?.firstOrNull()
+                } else {
+                    null
+                }
+            }
+        } catch (e: Exception) {
+            null
+        }
         rs.items = getStockDocDetailByPsdId(id)
         rs.stockCouncils = getStockCouncilByPsdId(id)
         return rs
@@ -161,12 +201,14 @@ class StockDrugDisposalService(
                     ) else null
             }
             if (request.status != StockDocumentStatus.DRAFT) {
+                val rate = pharmaConversionRateHelper.getConversionRate(it.pharmaId!!, it.unitId!!)
+
                 storageStockBookingService.minusStockQuantity(
                     DistributedBatchPharma(
                         storageId = request.storageOutId!!,
                         pharmaId = it.pharmaId!!,
                         batchNumber = it.batchNumber!!,
-                        quantity = it.quantity,
+                        quantity = it.quantity?.times(rate),
                     )
                 )
                 pharmaTransactionLogService.saveTransactionLogDrugDisposalByDetail(

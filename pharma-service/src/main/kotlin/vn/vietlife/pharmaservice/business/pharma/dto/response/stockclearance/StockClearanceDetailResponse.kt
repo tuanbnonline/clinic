@@ -3,6 +3,7 @@ package vn.vietlife.pharmaservice.business.pharma.dto.response.stockclearance
 import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockClearanceItemProjection
 import vn.vietlife.pharmaservice.business.pharma.entity.StockCouncil
+import vn.vietlife.utils.feign.dto.response.file.AttachmentFeignResponse
 import java.time.LocalDate
 import java.util.*
 
@@ -26,4 +27,6 @@ data class StockClearanceDetailResponse(
     var stockCouncils: List<StockCouncil> = emptyList(),
     val filePath: String? = null,
 
-    )
+
+    var attachment: AttachmentFeignResponse? = null,
+)

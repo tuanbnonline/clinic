@@ -3,7 +3,6 @@ package vn.vietlife.pharmaservice.business.pharma.dto.request.stockdrugdisposal
 import jakarta.validation.Valid
 import jakarta.validation.constraints.Min
 import org.jetbrains.annotations.NotNull
-import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import vn.vietlife.pharmaservice.business.pharma.entity.StockCouncil
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
@@ -17,7 +16,6 @@ data class StockDrugDisposalRequest(
     var deliveryPerson: String? = null,
     var date: LocalDate? = LocalDate.now(),
     var stockCouncils: List<StockCouncil>? = emptyList(),
-    var file: MultipartFile? = null,
     var pharmaTypeId: UUID? = null,
     var status: StockDocumentStatus? = StockDocumentStatus.DRAFT,
     var note: String? = null,
@@ -45,7 +43,6 @@ data class StockDrugDetailItemRequest(
     var unitId: UUID? = null,
     @field:Min(0)
     var quantity: Double? = null,
-    @field:Min(0)
     var batchNumber: String? = null,
 
     var expireDate: LocalDateTime? = null,

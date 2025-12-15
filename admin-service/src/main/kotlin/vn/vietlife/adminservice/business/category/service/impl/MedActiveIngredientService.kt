@@ -45,11 +45,16 @@ class MedActiveIngredientService(
         val saved = super.create(entity)
         //Luu lai thong tin active vao bang Medicine
         val newActiveIngredient = activeIngredientService.findById(saved.activeIngredient!!)
+        val allMed = search(
+            SearchMedActiveIngredientRequestDTO(
+                medicineId = entity.medicineId!!
+            )
+        )
         if (saved.medicineId != null) {
-            medicineService.findById(saved.medicineId!!).run {
+            medicineService.findById(entity.medicineId!!).run {
                 activePharmaIngredient =
-                    listOfNotNull(this.activePharmaIngredient, newActiveIngredient.name).joinToString(separator = " + ")
-                medicineService.update(saved.medicineId!!, this)
+                    allMed.joinToString(separator = " + ") { it.activeIngredientName.toString() }
+                medicineService.update(entity.medicineId!!, this)
             }
         }
         return saved

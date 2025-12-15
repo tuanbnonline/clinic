@@ -3,6 +3,7 @@ package vn.vietlife.pharmaservice.business.pharma.dto.response.stockdrugdisposal
 import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDrugDisposalItemProjection
 import vn.vietlife.pharmaservice.business.pharma.entity.StockCouncil
+import vn.vietlife.utils.feign.dto.response.file.AttachmentFeignResponse
 import java.time.LocalDate
 import java.util.*
 
@@ -18,6 +19,7 @@ data class StockDrugDisposalDetailResponse(
     var date: LocalDate? = null,
     var createdBy: UUID? = null,
     var createdByName: String? = null,
+    var attachment: AttachmentFeignResponse? = null,
 
 
     var status: StockDocumentStatus? = null,

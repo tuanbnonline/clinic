@@ -3,7 +3,6 @@ package vn.vietlife.pharmaservice.business.pharma.service
 import org.modelmapper.ModelMapper
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
-import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.config.I18n
@@ -50,6 +49,7 @@ class StockSupplierService(
     jpaUtils: JpaUtils,
     requestUtils: RequestUtils,
     stockDocumentDetailService: StockDocumentDetailService,
+    private val pharmaConversionRateHelper: PharmaConversionRateHelper,
 ) : StockDocumentService(
     i18n = i18n,
     modelMapper = modelMapper,
@@ -251,17 +251,22 @@ class StockSupplierService(
         mapRate: MutableMap<UUID, Double> = mutableMapOf(),
     ) {
         //Đổi đơn vị
-        val rate = if (mapRate.containsKey(stockDetail.pharmaId)) {
-            mapRate[stockDetail.pharmaId!!]!!
-        } else {
-            val conversionRate = adminClient.getConversionRate(stockDetail.pharmaId!!, stockDetail.unitId!!).run {
-                if (status == HttpStatus.OK.value()) this.data!! else {
-                    throw FeignException("feignException", "Không lấy được quy đổi đơn vị")
-                }
-            }
-            mapRate[stockDetail.pharmaId!!] = conversionRate
-            conversionRate
-        }
+        val rate = pharmaConversionRateHelper.getConversionRate(
+            stockDetail.pharmaId!!,
+            stockDetail.unitId!!,
+            mapRate
+        )
+//        val rate = if (mapRate.containsKey(stockDetail.pharmaId)) {
+//            mapRate[stockDetail.pharmaId!!]!!
+//        } else {
+//            val conversionRate = adminClient.getConversionRate(stockDetail.pharmaId!!, stockDetail.unitId!!).run {
+//                if (status == HttpStatus.OK.value()) this.data!! else {
+//                    throw FeignException("feignException", "Không lấy được quy đổi đơn vị")
+//                }
+//            }
+//            mapRate[stockDetail.pharmaId!!] = conversionRate
+//            conversionRate
+//        }
         val quantity = rate.times(stockDetail.quantity ?: 0.0)
         val priceSellItem = stockDetail.priceSell?.divMC(BigDecimal(quantity))
         val pricePurchaseItem = stockDetail.pricePurchase?.divMC(BigDecimal(quantity))

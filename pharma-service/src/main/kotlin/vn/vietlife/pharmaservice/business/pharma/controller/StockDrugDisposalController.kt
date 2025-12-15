@@ -3,6 +3,7 @@ package vn.vietlife.pharmaservice.business.pharma.controller
 import org.springframework.data.domain.Pageable
 import org.springframework.validation.annotation.Validated
 import org.springframework.web.bind.annotation.*
+import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.pharmaservice.business.constant.ENDPOINT_PREFIX
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockdrugdisposal.SearchStockDrugDisposalRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockdrugdisposal.StockDrugDisposalRequest
@@ -26,12 +27,21 @@ class StockDrugDisposalController(
     fun getByIdDetail(@PathVariable id: UUID) = BaseResponse(stockDrugDisposalService.getByIdDetail(id))
 
     @PostMapping
-    fun createStockDrugDisposal(@Validated @RequestBody request: StockDrugDisposalRequest) =
-        BaseResponse(stockDrugDisposalService.createStockDrugDisposal(request))
+    fun createStockDrugDisposal(
+        @Validated @RequestPart request: StockDrugDisposalRequest,
+        @RequestPart(required = false) file: MultipartFile?,
+    ) =
+        BaseResponse(stockDrugDisposalService.createStockDrugDisposal(request, file))
 
     @PutMapping("/{id}")
-    fun updateStockDrugDisposal(@PathVariable id: UUID, @Validated @RequestBody request: StockDrugDisposalRequest) =
-        BaseResponse(stockDrugDisposalService.updateStockDrugDisposal(id, request))
+    fun updateStockDrugDisposal(
+        @PathVariable id: UUID,
+        @Validated @RequestPart request: StockDrugDisposalRequest,
+        @RequestPart(required = false) file: MultipartFile?,
+        @RequestPart(required = false) deleteFile: Boolean = false,
+
+        ) =
+        BaseResponse(stockDrugDisposalService.updateStockDrugDisposal(id, request, file, deleteFile))
 
     @DeleteMapping("/{id}")
     fun deleteStockDrugDisposal(@PathVariable id: UUID) = BaseResponse(stockDrugDisposalService.delete(id))

@@ -62,6 +62,8 @@ class StockPresController(
 //        return BaseResponse(stockPresService.createTempStockDocument(model))
 //    }
 
+
+    //Chỉ tạo chứng từ, không lưu chi tiết
     @PostMapping("/create-retail")
     fun createRetailPres(@RequestBody request: StockDocumentRetailRequestDTO) =
         BaseResponse(stockPresService.createRetailPres(request))
@@ -94,12 +96,15 @@ class StockPresController(
     fun createStockByPres(@RequestBody body: ExamPrescriptionFeignRequest) =
         BaseResponse(stockPresService.createStockByPres(body))
 
+    //Thanh toán
     @PostMapping("/pay")
     fun pay(@RequestBody request: PayPresRequest) = BaseResponse(stockPresService.payPresById(request))
 
+    //Lấy data thanh toán
     @GetMapping("/pay")
     fun getPayInfo(@RequestParam psdIds: List<UUID>) = BaseResponse(stockPresService.getPayInfo(psdIds = psdIds))
 
+    //Xuất thuốc
     @PostMapping("/dispense")
     fun dispense(@RequestBody body: DispensePresRequest) = BaseResponse(stockPresService.dispensePresByIds(body))
 

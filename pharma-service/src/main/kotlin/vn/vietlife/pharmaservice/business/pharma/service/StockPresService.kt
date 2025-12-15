@@ -392,16 +392,23 @@ class StockPresService(
 
 
     fun addMedicine(item: StockPresDetailItemRequest): List<StockDocumentDetail> {
-        //Save vao booking
-        storageStockBookingService.bookingPharma(
-            pharmaId = item.pharmaId, storageId = item.storageId, quantity = item.quantity
-        )
+
         //Phan lo
         val batches = storageStockBookingService.distributeBatchByPharmaIdAndStorageId(
             pharmaId = item.pharmaId,
             storageId = item.storageId,
             quantity = item.quantity,
         )
+        //Save vao booking
+        batches.forEach { batch ->
+            storageStockBookingService.booking(
+                pharmaId = item.pharmaId,
+                storageId = item.storageId,
+                batchNumber = batch.batchNumber,
+                bookingValue = batch.quantity!!
+            )
+        }
+
         //Luu vao detail
         val rs = batches.map {
             val detail = it.toStockDocumentDetail(item.psdId).apply {
@@ -425,7 +432,19 @@ class StockPresService(
             )
             detail
         }
+
+        updateTotalPaymentStockDocument(item.psdId)
         return rs
+
+    }
+
+    private fun updateTotalPaymentStockDocument(psdId: UUID): StockDocument {
+        return stockDocumentService.getById(psdId).apply {
+            paymentValue = stockDocumentDetailService.getAllByPsdId(psdId).fold(BigDecimal.ZERO) { acc, projection ->
+                acc + (projection.getTotalPayment() ?: BigDecimal.ZERO)
+            }
+        }
+
 
     }
 
@@ -439,13 +458,18 @@ class StockPresService(
             it.id
         }
         stockDocumentPatientService.deleteByPsdDetailIds(detailIds)
+        details.forEach {
+            //Xoa booking
+            storageStockBookingService.removeBooking(
+                pharmaId = item.pharmaId, storageId = item.storageId, removeValue = it.quantity!!,
+                batchNumber = it.batchNumber!!,
+            )
+        }
+        updateTotalPaymentStockDocument(item.psdId)
 
-        val totalQuantity =
-            details.fold(0.0) { acc, stockDocumentDetail -> acc + (stockDocumentDetail.quantity ?: 0.0) }
-        //Xoa booking
-        storageStockBookingService.removeBooking(
-            pharmaId = item.pharmaId, storageId = item.storageId, quantity = totalQuantity
-        )
+//        val totalQuantity =
+//            details.fold(0.0) { acc, stockDocumentDetail -> acc + (stockDocumentDetail.quantity ?: 0.0) }
+
     }
 
     fun createRetailPres(request: StockDocumentRetailRequestDTO): StockDocument? {
@@ -463,7 +487,7 @@ class StockPresService(
                 if (status == HttpStatus.OK.value() && data != null) {
                     data
                 } else {
-                    throw FeignException("cannotCreatePatient", "cannot create patient not found")
+                    throw FeignException("cannotCreatePatient", "Không thể tạo mới bệnh nhân")
                 }
             }!!.id
         } else {
@@ -535,7 +559,8 @@ class StockPresService(
             val details = stockDocumentDetailService.getAllByPsdId(it)
             details.forEach { d ->
                 storageStockBookingService.removeBooking(
-                    pharmaId = d.getPharmaId()!!, quantity = d.getQuantity()!!, storageId = request.storageId
+                    pharmaId = d.getPharmaId()!!, quantity = d.getQuantity()!!, storageId = request.storageId,
+                    batchNumber = d.getBatchNumber()!!,
                 )
                 //Tru ton
                 storageStockQuantityService.minusStockQuantity(
