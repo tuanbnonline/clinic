@@ -252,7 +252,8 @@ interface OtherTestResultRepository : JpaRepository<ServiceResultHeader, UUID> {
             ss.name AS serviceName,
             ssg.id AS serviceGroupId,
             ssg.code AS serviceGroupCode,
-            hs.collected_at AS collectedAt
+            hs.collected_at AS collectedAt,
+            hs.sid AS sid
         FROM hms.service_result_header hcsrh
         LEFT JOIN hms.specimen hs ON hs.register_order_id = hcsrh.register_order_id AND hs.is_deleted=FALSE AND hs.is_active=TRUE
         LEFT JOIN hms.register_order hro ON hro.id=hcsrh.register_order_id AND hro.is_deleted = FALSE AND hro.is_active = TRUE
@@ -263,6 +264,7 @@ interface OtherTestResultRepository : JpaRepository<ServiceResultHeader, UUID> {
         WHERE 
              (coalesce(:#{#searchModel.toCollectedAt},null) is null or DATE(hs.collected_at) <= :#{#searchModel.toCollectedAt} )
             AND (coalesce(:#{#searchModel.fromCollectedAt},null) is null or DATE(hs.collected_at) >= :#{#searchModel.fromCollectedAt} )
+            AND (coalesce(:#{#searchModel.sid},null) is null or lower(unaccent(hs.sid)) like concat('%',lower(unaccent(:#{#searchModel.sid})),'%') )
             AND (coalesce(:#{#searchModel.patientName},null) is null or lower(unaccent(hp.full_name)) like concat('%',lower(unaccent(:#{#searchModel.patientName})),'%') )
             AND (coalesce(:#{#searchModel.registerCode},null) is null or lower(hrs.reg_num) like concat('%',lower(:#{#searchModel.registerCode}),'%') )
             AND (coalesce(:#{#searchModel.registerOrderNumber},null) is null or lower(hcsrh.register_order_number) like concat('%',lower(:#{#searchModel.registerOrderNumber}),'%') )

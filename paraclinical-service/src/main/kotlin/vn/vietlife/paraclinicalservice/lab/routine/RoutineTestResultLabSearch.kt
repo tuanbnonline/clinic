@@ -6,8 +6,7 @@ import java.time.LocalDateTime
 import java.util.*
 
 class RoutineTestResultLabSearch(
-    var sid: String? = null,
-    var isOutService: Boolean = false,
+
 ): AbstractLabSearch()
 
 interface RoutineTestResultSearchResponse {

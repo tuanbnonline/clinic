@@ -12,6 +12,7 @@ interface OtherResultSearchResponse {
     val resultHeaderId: UUID?
     val resultHeaderCode: String?
     val resultHeaderStatus: ClsServiceResultHeaderStatus
+    val sid: String?
     val serviceId: UUID?
     var serviceName: String?
     val pid: String?
