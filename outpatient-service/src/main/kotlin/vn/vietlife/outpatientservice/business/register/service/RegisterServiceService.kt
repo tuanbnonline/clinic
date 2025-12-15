@@ -555,8 +555,10 @@ class RegisterServiceService(
 
 
             //Push Event tới CLS khi thanh toan xong
-            val registerServiceIds = registerServices.mapNotNull { it.id }
-            eventPublisher.publishEvent(RegistrationServicePendingEvent(registerServiceIds))
+            registerServices.filter { it.isPayBefore == false }.mapNotNull { it.id }
+                .takeIf { it.isNotEmpty() }?.let {
+                    eventPublisher.publishEvent(RegistrationServicePendingEvent(it))
+                }
 
             return registerServices
         } catch (e: Exception) {
@@ -813,7 +815,7 @@ class RegisterServiceService(
     }
 
     fun findAllById(registerServiceIds: List<UUID>): List<RegisterServiceEntity> {
-        return registerServiceRepository.findAllById(registerServiceIds)
+        return registerServiceRepository.findByIdInAndIsDeletedFalseAndIsActiveTrue(registerServiceIds)
     }
 
     fun getLstRSParaclinicalTest(

@@ -176,7 +176,7 @@ class RegisterService(
         if (checkCanUpdateRegisterService(registerEntity)) {
             //tvcu Xoa CLS đối với Thanh toán sau
             registerServiceService.getAllByRegisterId(id)
-                .filter { !(it.isPayBefore!!) }
+                .filter { it.isPayBefore == false }
                 .takeIf {
                     it.isNotEmpty()
                 }
@@ -237,7 +237,7 @@ class RegisterService(
 
     fun onRegisterServiceByRegisterIdChanged(registerId: UUID) {
         // Thanh toán sau sẽ qua CLS
-        registerServiceService.getAllByRegisterId(registerId).filter { !(it.isPayBefore!!) }
+        registerServiceService.getAllByRegisterId(registerId).filter { it.isPayBefore == false }
             .map { it.id!! }
             .takeIf { it.isNotEmpty() }
             ?.let {
