@@ -17,6 +17,7 @@ import vn.vietlife.core.constant.outpatient.*
 import vn.vietlife.core.constant.payment.FeeStatus
 import vn.vietlife.exporter.ExcelExporter
 import vn.vietlife.outpatientservice.business.event.RegisterServiceExecutedEvent
+import vn.vietlife.outpatientservice.business.event.RegistrationServiceDeletedEvent
 import vn.vietlife.outpatientservice.business.event.RegistrationServicePendingEvent
 import vn.vietlife.outpatientservice.business.examination.dto.response.projection.PrescribedServiceResponse
 import vn.vietlife.outpatientservice.business.examination.dto.response.projection.PrescribedServicesProjection
@@ -43,6 +44,7 @@ import vn.vietlife.utils.exception.NotFoundException
 import vn.vietlife.utils.exception.OperationException
 import vn.vietlife.utils.exception.ValidationException
 import vn.vietlife.utils.feign.AdminClient
+import vn.vietlife.utils.feign.dto.request.paraclinical.DeletedParaclinicalService
 import vn.vietlife.utils.feign.dto.response.CategoryFeignResponseDTO
 import vn.vietlife.utils.feign.dto.response.ServiceFeignResponse
 import vn.vietlife.utils.feign.dto.response.ServiceGroupFeignResponse
@@ -391,7 +393,30 @@ class RegisterServiceService(
 
         registerServiceRepository.saveAll(registerServices)
 
-        //TODO: Anh Cử xử lý tiếp sinh SID theo newRegisterServices, deletedServices
+        //Anh Cử xử lý tiếp sinh SID theo newRegisterServices, deletedServices
+        newRegisterServices.map { it.id!! }.takeIf { it.isNotEmpty() }?.let {
+            eventPublisher.publishEvent(RegistrationServicePendingEvent(it))
+        }
+
+        val serviceGroupIds = registerServices.map { it.serviceGroupId!! }.toSet()
+        val serviceGroupMap = adminClient.findAllServiceGroupByIdIn(serviceGroupIds).run {
+            if (status == HttpStatus.OK.value()) data.content else throw OperationException(
+                "findAllServiceGroupByIdIn.Failed",
+                message!!
+            )
+        }.associateBy { it.id }
+
+        deletedServices.map {
+            DeletedParaclinicalService().apply {
+                registerOrderId = it.registerOrderId
+                registerServiceId = it.registerServiceId
+                serviceTypeCode = serviceGroupMap[it.serviceGroupId]!!.typeCode
+                serviceGroupId = it.serviceGroupId
+                serviceGroupCode = serviceGroupMap[it.serviceGroupId]!!.code
+            }
+        }.let {
+            eventPublisher.publishEvent(RegistrationServiceDeletedEvent(it))
+        }
 
         return getPrescribedServices(register.id!!, examId)
     }
