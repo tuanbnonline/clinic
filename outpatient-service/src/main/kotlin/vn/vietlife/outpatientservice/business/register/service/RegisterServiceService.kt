@@ -553,13 +553,6 @@ class RegisterServiceService(
             }
             registerOrderRepository.saveAll(updatedOrders)
 
-
-            //Push Event tới CLS khi thanh toan xong
-            registerServices.filter { it.isPayBefore == true }.mapNotNull { it.id }
-                .takeIf { it.isNotEmpty() }?.let {
-                    eventPublisher.publishEvent(RegistrationServicePendingEvent(it))
-                }
-
             return registerServices
         } catch (e: Exception) {
             logger.error("Error updating register services after payment: ${e.message}", e)
