@@ -7,10 +7,15 @@ import vn.vietlife.pharmaservice.business.constant.PresType
 import vn.vietlife.pharmaservice.business.pharma.dto.request.DispensePresRequestDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.PresPatientSearchRequestDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentPresDTO
-import vn.vietlife.pharmaservice.business.pharma.dto.request.stockpres.*
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stockpres.DispensePresRequest
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stockpres.PayPresRequest
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stockpres.StockDocumentRetailRequestDTO
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stockpres.StockPresDetailItemRequest
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentPres
 import vn.vietlife.pharmaservice.business.pharma.service.StockPresService
 import vn.vietlife.utils.feign.dto.request.ExamPrescriptionFeignRequest
+import vn.vietlife.utils.feign.dto.request.pharma.AddNewPharmaFromPresRequest
+import vn.vietlife.utils.feign.dto.request.pharma.DeletePharmaFromPresRequest
 import vn.vietlife.utils.payload.BaseResponse
 import java.util.*
 
@@ -119,7 +124,7 @@ class StockPresController(
 
 
     @PostMapping("/add-pharma-to-pres")
-    fun addNewPharmaToPres(@RequestBody request: List<AddNewPharmaToPresRequest>) =
+    fun addNewPharmaToPres(@RequestBody request: AddNewPharmaFromPresRequest) =
         BaseResponse(stockPresService.addNewPharmaToPres(request))
 
     @DeleteMapping("/delete-pharma-from-pres")

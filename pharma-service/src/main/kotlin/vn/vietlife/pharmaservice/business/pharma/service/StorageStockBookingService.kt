@@ -271,6 +271,7 @@ class StorageStockBookingService(
         }
     }
 
+    @Deprecated("Use new version")
     fun removeBooking(pharmaId: UUID, storageId: UUID, batchNumber: String, quantity: Double): StorageStockBooking? {
         return storageStockBookingRepository.findFirstByPharmaIdAndStorageIdAndBatchNumber(
             pharmaId, storageId, batchNumber
