@@ -475,7 +475,10 @@ ORDER BY rs.created_at DESC
        p.id                                 AS patientId,
        r.id                                 AS registerId,
        r.register_type                      AS registerType,
-       rs.start_time                        AS startTime
+       registerType.name                    AS registerTypeName,
+       rs.start_time                        AS startTime,
+       rs.type_price_id                     AS priceType,
+       priceType.name                       AS priceTypeName
 FROM hms.register_service rs
          LEFT JOIN hms.register r
                    ON r.id = rs.register_id
@@ -489,6 +492,8 @@ FROM hms.register_service rs
          LEFT JOIN system.sys_employee e ON rs.user_order = e.id
          LEFT JOIN hms.exam ex ON rs.exam_id = ex.id 
          LEFT JOIN hms.exam_overview eo ON eo.exam_id = ex.id 
+         LEFT JOIN system.sys_category registerType ON r.register_type = registerType.id
+         LEFT JOIN system.sys_category priceType ON r.register_type = priceType.id
 WHERE rs.is_active = TRUE
   AND rs.is_deleted = FALSE
   AND r.is_active = TRUE
