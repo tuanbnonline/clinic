@@ -87,6 +87,7 @@ class SpecimenReceptionService(
         serviceResultHeaders.forEach {
             it.status = status
         }
+
         eventPublisher.publishEvent(Lab2LisEvent(sid))
 
         serviceResultHeaders.map { it.registerOrderId!! }.takeIf {
@@ -128,5 +129,10 @@ class SpecimenReceptionService(
         specimenTestService.findAllBySidAndServiceId(sid, serviceId).forEach {
             it.barcode?.add(barcode)
         }
+    }
+
+    fun recollectSpecimen(sid: String, param: SpecimenReceptionRequest) {
+        val specimen = specimenService.findBySid(sid)
+        specimen.collectedAt = LocalDateTime.now()
     }
 }

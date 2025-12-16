@@ -398,7 +398,7 @@ class RegisterServiceService(
             eventPublisher.publishEvent(RegistrationServicePendingEvent(it))
         }
 
-        val serviceGroupIds = registerServices.map { it.serviceGroupId!! }.toSet()
+        val serviceGroupIds = deletedServices.map { it.serviceGroupId!! }.toSet()
         val serviceGroupMap = adminClient.findAllServiceGroupByIdIn(serviceGroupIds).run {
             if (status == HttpStatus.OK.value()) data.content else throw OperationException(
                 "findAllServiceGroupByIdIn.Failed",
