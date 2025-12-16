@@ -785,8 +785,12 @@ class StockPresService(
 
     //Xoa tu don thuoc
     fun deletePharmaFromPres(request: DeletePharmaFromPresRequest) {
-        //Xoa booking
+        //Nếu chưa thanh toán mới được xóa detail, thanh toán rồi thì thôi
+        val existedStockDocument =
+            stockDocumentPresRepository.findStockDocumentByPrescriptionIdUnPaid(request.presId) ?: return
+
         val pharma = request.pharma
+        //Xoa booking
         storageStockBookingService.removeBooking(
             pharmaId = pharma.pharmaId,
             storageId = pharma.storageId,
