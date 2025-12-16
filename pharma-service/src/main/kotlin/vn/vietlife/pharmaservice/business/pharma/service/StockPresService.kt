@@ -44,6 +44,7 @@ import vn.vietlife.utils.feign.dto.request.pharma.DeletePharmaFromPresRequest
 import vn.vietlife.utils.feign.dto.response.PatientFeignResponse
 import vn.vietlife.utils.jpa.JpaUtils
 import vn.vietlife.utils.number.mulMC
+import vn.vietlife.utils.number.plusMC
 import vn.vietlife.utils.string.generateRandomString
 import java.math.BigDecimal
 import java.time.LocalDate
@@ -423,6 +424,8 @@ class StockPresService(
                 discountRate = item.discountRate
                 discountValue = item.discountValue
                 totalPayment = it.priceSell?.mulMC(BigDecimal.valueOf(it.quantity ?: 0.0))
+                    ?.plusMC(item.vatValue ?: BigDecimal.ZERO)?.minus(item.discountValue ?: BigDecimal.ZERO)
+
             }
             stockDocumentDetailRepository.save(detail)
             stockDocumentPatientRepository.save(
@@ -561,11 +564,18 @@ class StockPresService(
     ///Xuat ban
     fun dispensePresByIds(request: DispensePresRequest) {
         request.psdIds.forEach {
+            //Ktra trang thai da xuat của chứng từ
+            //Nếu đã xuất thì báo lỗi
+            if (stockDocumentPresRepository.getFeePharmaByPsdId(it)?.storageStatus == StorageExportStatus.EXPORTED) {
+                throw StockDocumentPresException("already dispensed", "Đơn thuốc đã xuất, không thể xuất lại")
+            }
             //Tru booking
             val details = stockDocumentDetailService.getAllByPsdId(it)
             details.forEach { d ->
                 storageStockBookingService.removeBooking(
-                    pharmaId = d.getPharmaId()!!, quantity = d.getQuantity()!!, storageId = request.storageId,
+                    pharmaId = d.getPharmaId()!!,
+                    removeValue = d.getQuantity()!!,
+                    storageId = request.storageId,
                     batchNumber = d.getBatchNumber()!!,
                 )
                 //Tru ton

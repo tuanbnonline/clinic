@@ -11,6 +11,7 @@ import vn.vietlife.pharmaservice.business.pharma.dto.request.PresPatientSearchRe
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentPresDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.PresPatientSearchProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentPresProjection
+import vn.vietlife.pharmaservice.business.pharma.entity.FeePharmaStockDoc
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentPres
 import java.util.*
@@ -189,4 +190,15 @@ interface StockDocumentPresRepository : JpaRepository<StockDocumentPres, UUID> {
 
 
     fun findByPsdIdAndPrescriptionId(psdId: UUID, prescriptionId: UUID): StockDocumentPres
+
+    @Query(
+        """
+        select fpsd
+        from StockDocument sd
+            left join FeePharmaStockDoc fpsd on sd.id = fpsd.stockDocId
+        where sd.id = :psdId
+    """
+    )
+    fun getFeePharmaByPsdId(psdId: UUID): FeePharmaStockDoc?
+
 }

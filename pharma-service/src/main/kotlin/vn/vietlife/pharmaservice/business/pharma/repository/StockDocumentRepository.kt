@@ -388,10 +388,12 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
         exists(
             select 1 from hms.fee_pharma_stock_doc fpsd
             where fpsd.stock_doc_id = :id
-        ) as alreadyPaid
+        ) as alreadyPaid,
+        fpsd.storage_status as storageExportStatus
         
         from hms.pharma_stock_document psd
             left join hms.patient p on psd.patient_id = p.id
+            left join hms.fee_pharma_stock_doc fpsd on psd.id = fpsd.id
         where psd.id = :id
         and psd.is_deleted = false and psd.is_active = true
     """, nativeQuery = true
@@ -459,7 +461,8 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
               psd.is_received as isReceived,
                case when pdp.prescription_id is null then 'RETAIL'
                     else 'PRESCRIPTION'
-                    end as presType
+                    end as presType,
+                fpsd.storage_status as storageExportStatus
                
         from  hms.pharma_stock_document psd
              left join hms.patient p on psd.patient_id = p.id
