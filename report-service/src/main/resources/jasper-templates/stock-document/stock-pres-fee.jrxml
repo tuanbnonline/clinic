@@ -23,7 +23,7 @@
     <parameter name="REGISTER_CODE" class="java.lang.String"/>
     <parameter name="PATIENT_NAME" class="java.lang.String"/>
     <parameter name="PATIENT_GENDER" class="java.lang.String"/>
-    <parameter name="PATIENT_AGE" class="java.lang.Integer"/>
+    <parameter name="PATIENT_AGE" class="java.lang.String"/>
     <parameter name="PATIENT_ADDRESS" class="java.lang.String"/>
     <parameter name="PAYMENT_TOTAL" class="java.math.BigDecimal"/>
     <parameter name="PAYMENT_VAT" class="java.math.BigDecimal"/>

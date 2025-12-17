@@ -2,6 +2,7 @@ package vn.vietlife.pharmaservice.business.pharma.controller
 
 import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.*
+import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.pharmaservice.business.constant.ENDPOINT_PREFIX
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockclearance.SearchStockClearanceRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockclearance.StockClearanceRequest
@@ -12,7 +13,7 @@ import java.util.*
 @RestController
 @RequestMapping("${ENDPOINT_PREFIX}/stock-clearance")
 class StockClearanceController(
-    private val stockClearanceService: StockClearanceService
+    private val stockClearanceService: StockClearanceService,
 ) {
     @GetMapping
     fun search(search: SearchStockClearanceRequest, pageable: Pageable) =
@@ -25,12 +26,16 @@ class StockClearanceController(
     fun getByIdDetail(@PathVariable id: UUID) = BaseResponse(stockClearanceService.getByIdDetail(id))
 
     @PostMapping
-    fun createStockClearance(@RequestBody request: StockClearanceRequest) =
-        BaseResponse(stockClearanceService.createStockClearance(request))
+    fun createStockClearance(@RequestPart request: StockClearanceRequest, @RequestPart file: MultipartFile?) =
+        BaseResponse(stockClearanceService.createStockClearance(request, file))
 
     @PutMapping("/{id}")
-    fun updateStockClearance(@PathVariable id: UUID, @RequestBody request: StockClearanceRequest) =
-        BaseResponse(stockClearanceService.updateStockClearance(id, request))
+    fun updateStockClearance(
+        @PathVariable id: UUID,
+        @RequestPart request: StockClearanceRequest,
+        @RequestPart file: MultipartFile?,
+        @RequestPart deleteFile: Boolean = false,
+    ) = BaseResponse(stockClearanceService.updateStockClearance(id, request, file, deleteFile))
 
     @DeleteMapping("/{id}")
     fun deleteStockClearance(@PathVariable id: UUID) = BaseResponse(stockClearanceService.delete(id))

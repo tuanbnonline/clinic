@@ -7,7 +7,7 @@ import java.util.*
 
 @Service
 class StockCouncilService(
-    private val stockCouncilRepository: StockCouncilRepository
+    private val stockCouncilRepository: StockCouncilRepository,
 ) {
     fun saveAllCouncils(stockCouncils: List<StockCouncil>): MutableList<StockCouncil> {
         return stockCouncilRepository.saveAll(stockCouncils)
@@ -15,7 +15,10 @@ class StockCouncilService(
 
     fun saveAllCouncilsWithPsdId(psdId: UUID, stockCouncils: List<StockCouncil>): MutableList<StockCouncil> {
         stockCouncilRepository.deleteAllByPsdId(psdId)
-        return stockCouncilRepository.saveAll(stockCouncils)
+        return stockCouncilRepository.saveAll(stockCouncils.map {
+            it.id = null
+            it
+        })
     }
 
     fun getAllByPsdId(psdId: UUID): List<StockCouncil> {

@@ -15,12 +15,15 @@ import vn.vietlife.core.constant.pharma.StorageExportStatus
 import vn.vietlife.pharmaservice.business.constant.PresType
 import vn.vietlife.pharmaservice.business.pharma.dto.DistributedBatchPharma
 import vn.vietlife.pharmaservice.business.pharma.dto.request.*
-import vn.vietlife.pharmaservice.business.pharma.dto.request.stockpres.*
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stockpres.DispensePresRequest
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stockpres.PayPresRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockpres.StockDocumentRetailRequestDTO
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stockpres.StockPresDetailItemRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.response.StockDocumentPatientDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.response.StockDocumentPresDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.PresPatientSearchProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentPresProjection
+import vn.vietlife.pharmaservice.business.pharma.dto.response.stockpres.ShouldCreateStockDocumentResult
 import vn.vietlife.pharmaservice.business.pharma.dto.response.stockpres.StockPresDetailItemProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.stockpres.StockPresDetailResponse
 import vn.vietlife.pharmaservice.business.pharma.dto.response.stockpres.StockPresPayResponse
@@ -36,7 +39,8 @@ import vn.vietlife.utils.feign.dto.request.CategorySearchModel
 import vn.vietlife.utils.feign.dto.request.ConclusionFeignRequest
 import vn.vietlife.utils.feign.dto.request.CreatePatientDTO
 import vn.vietlife.utils.feign.dto.request.ExamPrescriptionFeignRequest
-import vn.vietlife.utils.feign.dto.response.ExamResponse
+import vn.vietlife.utils.feign.dto.request.pharma.AddNewPharmaFromPresRequest
+import vn.vietlife.utils.feign.dto.request.pharma.DeletePharmaFromPresRequest
 import vn.vietlife.utils.feign.dto.response.PatientFeignResponse
 import vn.vietlife.utils.jpa.JpaUtils
 import vn.vietlife.utils.number.mulMC
@@ -279,129 +283,139 @@ class StockPresService(
     }
 
     //Dung cho don bac si ke goi feign
+    @Deprecated("Dùng kiểu mới")
     fun createStockByPres(body: ExamPrescriptionFeignRequest): String {
-        val conclusion = modelMapper.map(body.conclusion, ConclusionFeignRequest::class.java)
-        if (conclusion?.storageId == null) {
-            throw StockDocumentPresException("storageNotFound", "Storage not found for stock document")
-        }
-        val exam = outPatientClient.getByExamId(body.examId).run {
-            if (this.status == HttpStatus.OK.value()) {
-                this.data
-            } else {
-                throw FeignException("examNotFound", "Exam not found")
-            }
-        } ?: throw StockDocumentPresException("examNotFound", "Exam not found")
-
-        val patient = outPatientClient.getById(
-            exam.patientId!!
-        ).run {
-            if (this.status == HttpStatus.OK.value()) {
-                this.data
-            } else {
-                throw FeignException("patientNotFound", "Patient not found")
-
-            }
-        } ?: throw StockDocumentPresException("patientNotFound", "Patient not found")
-
-        val stockDocument = mapToStockDocument(exam, conclusion)
-        var paymentValue = BigDecimal.ZERO
-        //Luu chung tu
-        stockDocumentRepository.save(stockDocument.apply {
-            code = generateCode()
-            customerName = patient.fullName
-            customerAddId = patient.addressId
-            customerAddText = patient.address
-            customerFulladd = patient.fullAddress
-            customerGender = patient.gender
-            customerPhone = patient.phoneNumber
-            isReceived = true
-        })
-
-        conclusion.detail?.forEach {
-            if (it.itemId == null) return@forEach
-            val distributed = storageStockBookingService.distributeBatchByPharmaIdAndStorageId(
-                storageId = conclusion.storageId!!,
-                quantity = it.totalQty?.toDouble()!!,
-                pharmaId = it.itemId!!,
-            )
-            val stockDetails = distributed.map { item -> item.toStockDocumentDetail(stockDocument.id!!) }
-
-
-            //Luu chi tiet chung tu
-            stockDocumentDetailRepository.saveAll(stockDetails)
-            //Luu chi tiet stock document patient
-            stockDetails.forEach { item ->
-                paymentValue = paymentValue.plusMC(item.totalPayment ?: BigDecimal.ZERO)
-                storageStockBookingService.bookingPharma(
-                    pharmaId = item.pharmaId!!, quantity = item.quantity!!, storageId = conclusion.storageId!!
-                )
-
-                stockDocumentPatientService.create(
-                    item.toStockDocumentPatient().apply {
-                        psdDetailId = item.id
-                        quantity = item.quantity
-                        unitId = it.unitSell
-                        unitUse = it.unitUse
-                        guideUserText = it.guideUseText
-                        note = it.note
-                        qtyPerDosage = it.qtyPerDosage?.toDouble()
-                        routeId = it.routeId
-                        dosageFrequencyId = it.dosageFrequencyId
-                        totalPayment = priceSell?.mulMC(BigDecimal.valueOf(quantity ?: 0.0))
-                    }
-//                            StockDocumentPatient (
-//                            psdDetailId = item.id,
-//                    pharmaId = item.pharmaId,
-//                    batchNumber = item.batchNumber,
-//                    requestQuantity = item.requestQuantity,
-//
-//                    priceSell = item.priceSell,
-//                    pricePurchase = item.pricePurchase,
-//                    priceBase = item.priceCost,
-//                    priceTypeId = item.priceTypeId
-
-
-                )
-            }
-        }
-        stockDocumentRepository.save(stockDocument.apply {
-            this.paymentValue = paymentValue
-        })
-        //Luu stockDocumentPres
-        stockDocumentPresRepository.save(
-            StockDocumentPres(
-                psdId = stockDocument.id,
-                prescriptionId = body.prescriptionId,
-                doctorId = exam.doctorId,
-                registerId = exam.registerId,
-                patientId = exam.patientId,
-                examId = exam.id,
-            )
-        )
-        return "OK"
+        return "NOT ok"
     }
+//        val conclusion = modelMapper.map(body.conclusion, ConclusionFeignRequest::class.java)
+//        if (conclusion?.storageId == null) {
+//            throw StockDocumentPresException("storageNotFound", "Storage not found for stock document")
+//        }
+//        val exam = outPatientClient.getByExamId(body.examId).run {
+//            if (this.status == HttpStatus.OK.value()) {
+//                this.data
+//            } else {
+//                throw FeignException("examNotFound", "Exam not found")
+//            }
+//        } ?: throw StockDocumentPresException("examNotFound", "Exam not found")
+//
+//        val patient = outPatientClient.getById(
+//            exam.patientId!!
+//        ).run {
+//            if (this.status == HttpStatus.OK.value()) {
+//                this.data
+//            } else {
+//                throw FeignException("patientNotFound", "Patient not found")
+//
+//            }
+//        } ?: throw StockDocumentPresException("patientNotFound", "Patient not found")
+//
+//        val stockDocument = mapToStockDocument(exam, conclusion)
+//        var paymentValue = BigDecimal.ZERO
+//        //Luu chung tu
+//        stockDocumentRepository.save(stockDocument.apply {
+//            code = generateCode()
+//            customerName = patient.fullName
+//            customerAddId = patient.addressId
+//            customerAddText = patient.address
+//            customerFulladd = patient.fullAddress
+//            customerGender = patient.gender
+//            customerPhone = patient.phoneNumber
+//            isReceived = true
+//        })
+//
+//        conclusion.detail?.forEach {
+//            if (it.itemId == null) return@forEach
+//            val distributed = storageStockBookingService.distributeBatchByPharmaIdAndStorageId(
+//                storageId = conclusion.storageId!!,
+//                quantity = it.totalQty?.toDouble()!!,
+//                pharmaId = it.itemId!!,
+//            )
+//            val stockDetails = distributed.map { item -> item.toStockDocumentDetail(stockDocument.id!!) }
+//
+//
+//            //Luu chi tiet chung tu
+//            stockDocumentDetailRepository.saveAll(stockDetails)
+//            //Luu chi tiet stock document patient
+//            stockDetails.forEach { item ->
+//                paymentValue = paymentValue.plusMC(item.totalPayment ?: BigDecimal.ZERO)
+//                storageStockBookingService.bookingPharma(
+//                    pharmaId = item.pharmaId!!, quantity = item.quantity!!, storageId = conclusion.storageId!!
+//                )
+//
+//                stockDocumentPatientService.create(
+//                    item.toStockDocumentPatient().apply {
+//                        psdDetailId = item.id
+//                        quantity = item.quantity
+//                        unitId = it.unitSell
+//                        unitUse = it.unitUse
+//                        guideUserText = it.guideUseText
+//                        note = it.note
+//                        qtyPerDosage = it.qtyPerDosage?.toDouble()
+//                        routeId = it.routeId
+//                        dosageFrequencyId = it.dosageFrequencyId
+//                        totalPayment = priceSell?.mulMC(BigDecimal.valueOf(quantity ?: 0.0))
+//                    }
+////                            StockDocumentPatient (
+////                            psdDetailId = item.id,
+////                    pharmaId = item.pharmaId,
+////                    batchNumber = item.batchNumber,
+////                    requestQuantity = item.requestQuantity,
+////
+////                    priceSell = item.priceSell,
+////                    pricePurchase = item.pricePurchase,
+////                    priceBase = item.priceCost,
+////                    priceTypeId = item.priceTypeId
+//
+//
+//                )
+//            }
+//        }
+//        stockDocumentRepository.save(stockDocument.apply {
+//            this.paymentValue = paymentValue
+//        })
+//        //Luu stockDocumentPres
+//        stockDocumentPresRepository.save(
+//            StockDocumentPres(
+//                psdId = stockDocument.id,
+//                prescriptionId = body.prescriptionId,
+//                doctorId = exam.doctorId,
+//                registerId = exam.registerId,
+//                patientId = exam.patientId,
+//                examId = exam.id,
+//            )
+//        )
+//        return "OK"
+//    }
 
-    private fun mapToStockDocument(exam: ExamResponse, body: ConclusionFeignRequest): StockDocument {
+    private fun mapToStockDocument(request: AddNewPharmaFromPresRequest): StockDocument {
         return StockDocument(
             purposeId = getPurposeIdByCode(stockDocPurposeCodeBL),
-            registerId = exam.registerId,
-            patientId = exam.patientId,
-            storageOutId = body.storageId,
+            registerId = request.exam.registerId,
+            patientId = request.exam.patientId,
+            storageOutId = request.storageId,
         )
     }
 
 
     fun addMedicine(item: StockPresDetailItemRequest): List<StockDocumentDetail> {
-        //Save vao booking
-        storageStockBookingService.bookingPharma(
-            pharmaId = item.pharmaId, storageId = item.storageId, quantity = item.quantity
-        )
+
         //Phan lo
         val batches = storageStockBookingService.distributeBatchByPharmaIdAndStorageId(
             pharmaId = item.pharmaId,
             storageId = item.storageId,
             quantity = item.quantity,
         )
+        //Save vao booking
+        batches.forEach { batch ->
+            storageStockBookingService.booking(
+                pharmaId = item.pharmaId,
+                storageId = item.storageId,
+                batchNumber = batch.batchNumber,
+                bookingValue = batch.quantity!!
+            )
+        }
+
         //Luu vao detail
         val rs = batches.map {
             val detail = it.toStockDocumentDetail(item.psdId).apply {
@@ -410,6 +424,8 @@ class StockPresService(
                 discountRate = item.discountRate
                 discountValue = item.discountValue
                 totalPayment = it.priceSell?.mulMC(BigDecimal.valueOf(it.quantity ?: 0.0))
+                    ?.plusMC(item.vatValue ?: BigDecimal.ZERO)?.minus(item.discountValue ?: BigDecimal.ZERO)
+
             }
             stockDocumentDetailRepository.save(detail)
             stockDocumentPatientRepository.save(
@@ -425,7 +441,19 @@ class StockPresService(
             )
             detail
         }
+
+        updateTotalPaymentStockDocument(item.psdId)
         return rs
+
+    }
+
+    private fun updateTotalPaymentStockDocument(psdId: UUID): StockDocument {
+        return stockDocumentService.getById(psdId).apply {
+            paymentValue = stockDocumentDetailService.getAllByPsdId(psdId).fold(BigDecimal.ZERO) { acc, projection ->
+                acc + (projection.getTotalPayment() ?: BigDecimal.ZERO)
+            }
+        }
+
 
     }
 
@@ -439,13 +467,18 @@ class StockPresService(
             it.id
         }
         stockDocumentPatientService.deleteByPsdDetailIds(detailIds)
+        details.forEach {
+            //Xoa booking
+            storageStockBookingService.removeBooking(
+                pharmaId = item.pharmaId, storageId = item.storageId, removeValue = it.quantity!!,
+                batchNumber = it.batchNumber!!,
+            )
+        }
+        updateTotalPaymentStockDocument(item.psdId)
 
-        val totalQuantity =
-            details.fold(0.0) { acc, stockDocumentDetail -> acc + (stockDocumentDetail.quantity ?: 0.0) }
-        //Xoa booking
-        storageStockBookingService.removeBooking(
-            pharmaId = item.pharmaId, storageId = item.storageId, quantity = totalQuantity
-        )
+//        val totalQuantity =
+//            details.fold(0.0) { acc, stockDocumentDetail -> acc + (stockDocumentDetail.quantity ?: 0.0) }
+
     }
 
     fun createRetailPres(request: StockDocumentRetailRequestDTO): StockDocument? {
@@ -463,7 +496,7 @@ class StockPresService(
                 if (status == HttpStatus.OK.value() && data != null) {
                     data
                 } else {
-                    throw FeignException("cannotCreatePatient", "cannot create patient not found")
+                    throw FeignException("cannotCreatePatient", "Không thể tạo mới bệnh nhân")
                 }
             }!!.id
         } else {
@@ -531,11 +564,19 @@ class StockPresService(
     ///Xuat ban
     fun dispensePresByIds(request: DispensePresRequest) {
         request.psdIds.forEach {
+            //Ktra trang thai da xuat của chứng từ
+            //Nếu đã xuất thì báo lỗi
+            if (stockDocumentPresRepository.getFeePharmaByPsdId(it)?.storageStatus == StorageExportStatus.EXPORTED) {
+                throw StockDocumentPresException("already dispensed", "Đơn thuốc đã xuất, không thể xuất lại")
+            }
             //Tru booking
             val details = stockDocumentDetailService.getAllByPsdId(it)
             details.forEach { d ->
                 storageStockBookingService.removeBooking(
-                    pharmaId = d.getPharmaId()!!, quantity = d.getQuantity()!!, storageId = request.storageId
+                    pharmaId = d.getPharmaId()!!,
+                    removeValue = d.getQuantity()!!,
+                    storageId = request.storageId,
+                    batchNumber = d.getBatchNumber()!!,
                 )
                 //Tru ton
                 storageStockQuantityService.minusStockQuantity(
@@ -597,7 +638,12 @@ class StockPresService(
             }
         } ?: throw StockDocumentPresException("patientNotFound", "Patient not found")
 
-        val stockDocument = mapToStockDocument(exam, conclusion)
+        val stockDocument = StockDocument(
+            purposeId = getPurposeIdByCode(stockDocPurposeCodeBL),
+            registerId = exam.registerId,
+            patientId = exam.patientId,
+            storageOutId = conclusion.storageId,
+        )
         //Luu chung tu
         stockDocumentRepository.save(stockDocument.apply {
             code = generateCode()
@@ -627,7 +673,7 @@ class StockPresService(
         val stockDocument = stockDocumentService.getById(presId)
 
         //Xoa booking
-        stockDocumentDetailService.getAllByPsdId(pres.psdId!!).forEach {
+        stockDocumentDetailService.getAllByPsdId(pres?.psdId!!).forEach {
             storageStockBookingService.removeBooking(
                 pharmaId = it.getPharmaId()!!,
                 batchNumber = it.getBatchNumber()!!,
@@ -648,10 +694,57 @@ class StockPresService(
     }
 
 
-    fun addNewPharmaToPres(request: List<AddNewPharmaToPresRequest>) {
-        request.forEach {
-            val pres = stockDocumentPresRepository.findFirstByPrescriptionId(it.presId)
+    private fun shouldCreateStockDocument(request: AddNewPharmaFromPresRequest): ShouldCreateStockDocumentResult {
+        //Ktra neu co chung tu roi thi khong tao lai nua
+        //Nếu đã thanh toán hoặc đã hủy thì tạo chứng từ mới
+        val existedStockDocument =
+            stockDocumentPresRepository.findStockDocumentByPrescriptionIdUnPaid(request.presId)
+
+        return if (existedStockDocument != null) {
+            ShouldCreateStockDocumentResult(
+                stockDocument = existedStockDocument,
+                stockDocumentPres = stockDocumentPresRepository
+                    .findByPsdIdAndPrescriptionId(existedStockDocument.id!!, request.presId)
+            )
+        } else {
+            val stockDocument = stockDocumentRepository.save(
+                mapToStockDocument(request).apply {
+                    code = generateCode()
+                    customerName = request.patient?.fullName
+                    customerAddId = request.patient?.addressId
+                    customerAddText = request.patient?.address
+                    customerFulladd = request.patient?.fullAddress
+                    customerGender = request.patient?.gender
+                    customerPhone = request.patient?.phoneNumber
+                    isReceived = true
+                }
+            )
+
+            val stockDocumentPres = stockDocumentPresRepository.save(
+                StockDocumentPres(
+                    psdId = stockDocument.id!!,
+                    prescriptionId = request.presId,
+                    doctorId = request.exam.doctorId,
+                    registerId = request.exam.registerId,
+                    patientId = request.exam.patientId,
+                    examId = request.exam.id,
+                )
+            )
+            ShouldCreateStockDocumentResult(
+                stockDocument = stockDocument,
+                stockDocumentPres = stockDocumentPres
+            )
+        }
+
+    }
+
+    fun addNewPharmaToPres(request: AddNewPharmaFromPresRequest) {
+
+        val stockDocument = shouldCreateStockDocument(request)
+        val pres = stockDocument.stockDocumentPres
+        request.distributedPharma.forEach {
             //Tim chung tu theo id don thuoc
+
 //        val stockDocument = stockDocumentService.getById(pres.psdId!!)
 
 //        //Phan lo
@@ -690,7 +783,7 @@ class StockPresService(
                         unitUse = it.unitUse
                         guideUserText = it.guideUseText
                         note = it.note
-                        qtyPerDosage = it.qtyPerDosage?.toDouble()
+                        qtyPerDosage = it.qtyPerDosage
                         routeId = it.routeId
                         dosageFrequencyId = it.dosageFrequencyId
                         totalPayment = priceSell?.mulMC(BigDecimal.valueOf(quantity ?: 0.0))
@@ -700,17 +793,23 @@ class StockPresService(
     }
 
 
+    //Xoa tu don thuoc
     fun deletePharmaFromPres(request: DeletePharmaFromPresRequest) {
+        //Nếu chưa thanh toán mới được xóa detail, thanh toán rồi thì thôi
+        val existedStockDocument =
+            stockDocumentPresRepository.findStockDocumentByPrescriptionIdUnPaid(request.presId) ?: return
+
+        val pharma = request.pharma
         //Xoa booking
         storageStockBookingService.removeBooking(
-            pharmaId = request.pharmaId,
-            storageId = request.storageId,
-            batchNumber = request.batchNumber,
-            quantity = request.quantity
+            pharmaId = pharma.pharmaId,
+            storageId = pharma.storageId,
+            batchNumber = pharma.batchNumber,
+            removeValue = pharma.quantity,
         )
         //Xoa chung tu chi tiet
         val detailIds =
-            stockDocumentDetailRepository.findAllByPresDetailIdAndIsDeleted(request.presDetailId).mapNotNull {
+            stockDocumentDetailRepository.findAllByPresDetailIdAndIsDeleted(pharma.presDetailId).mapNotNull {
                 it.isDeleted = true
                 stockDocumentDetailRepository.save(it)
                 it.id
