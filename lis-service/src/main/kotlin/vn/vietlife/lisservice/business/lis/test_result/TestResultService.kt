@@ -16,7 +16,7 @@ import vn.vietlife.lisservice.business.lis.test_result.adviacentaur.AdviaCentaur
 import vn.vietlife.lisservice.business.lis.test_result.au400.AU400
 import vn.vietlife.lisservice.business.lis.test_result.celldyn3200.CellDyn3200
 import vn.vietlife.lisservice.business.lis.test_result.clinitek_status.ClinitekStatus
-import vn.vietlife.lisservice.business.lis.test_result.cobas.CobasC311
+import vn.vietlife.lisservice.business.lis.test_result.cobasc311.CobasC311
 import vn.vietlife.lisservice.business.lis.test_result.sensacore.SensacoreParser
 import vn.vietlife.lisservice.business.system.ref_range.RefRangeServiceParameterRequest
 import vn.vietlife.lisservice.business.system.ref_range.ServiceParameterRequest
