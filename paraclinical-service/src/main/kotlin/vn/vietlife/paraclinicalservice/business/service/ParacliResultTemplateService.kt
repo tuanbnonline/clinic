@@ -74,9 +74,11 @@ class ParacliResultTemplateService(
     fun getNextCode(): String {
         val clazz = ParacliResultTemplate::class.java
         val tableName = clazz.getAnnotation(Table::class.java)?.name!!
-        val current = jpaUtils.increaseSeqByTableName(tableName)
         val date = LocalDate.now().format(DateTimeFormatter.ofPattern("yyMMdd"))
-        return "${CODE_PREFIX}.$date.${current.toString().padStart(3, '0')}"
+        val seq = "${jpaUtils.getCurrentSeqByTableName(tableName)}".padStart(3, '0')
+        return "${CODE_PREFIX}.${date}.${seq}".also {
+            jpaUtils.increaseSeqByTableName(tableName)
+        }
     }
 
     @Transactional
