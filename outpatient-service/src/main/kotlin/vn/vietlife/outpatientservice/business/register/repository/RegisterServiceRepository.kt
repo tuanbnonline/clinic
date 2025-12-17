@@ -457,7 +457,7 @@ ORDER BY rs.created_at DESC
         """
        SELECT DISTINCT rs.id                AS registerServiceId,
        r.code                               AS registerCode,
-       ro.register_order_number             AS registerOrderNumber,
+       rs.register_order_number             AS registerOrderNumber,
        p.full_name                          AS customerName,
        gender.name                          AS gender,
        p.year_of_birth                      AS yearOfBirth,
