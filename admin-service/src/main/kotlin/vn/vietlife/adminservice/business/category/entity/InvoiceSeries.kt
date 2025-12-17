@@ -25,6 +25,8 @@ class InvoiceSeries (
 
     @Enumerated(EnumType.STRING)
     var status: InvoiceSeriesStatus? = null,
+    var isActive: Boolean? = true,
+    var isDeleted: Boolean? = false,
     ) : BaseEntity() {
 }
 

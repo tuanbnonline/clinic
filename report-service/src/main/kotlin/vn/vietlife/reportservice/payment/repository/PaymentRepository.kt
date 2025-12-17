@@ -42,7 +42,7 @@ FROM hms.fee_discount fd
          LEFT JOIN hms.register hr ON fd.register_id = hr.id
          LEFT JOIN system.sys_site ss ON fd.site_id = ss.id
          LEFT JOIN system.sys_category sc ON fd.discount_reason = sc.id
-         LEFT JOIN system.sys_employee se ON fd.created_by = se.id
+         LEFT JOIN system.sys_employee se ON fd.employee_id = se.id
          LEFT JOIN system.sys_category gender
                    ON hp.gender = gender.id and gender.is_active = TRUE AND gender.is_deleted = FALSE
 WHERE fd.id = :#{#discountId}
@@ -1148,9 +1148,9 @@ ORDER BY fd.fee_discount_time DESC;
        f.fee_discount                                                AS feeDiscount
 FROM hms.service_insurance si
          LEFT JOIN hms.fee f ON si.fee_id = f.id
-         LEFT JOIN hms.patient hp ON f.pid = hp.id
-         LEFT JOIN hms.register hr ON f.register_id = hr.id
-         LEFT JOIN system.sys_site ss ON f.site_id = ss.id
+         LEFT JOIN hms.patient hp ON si.patient_id = hp.id
+         LEFT JOIN hms.register hr ON si.register_id = hr.id
+         LEFT JOIN system.sys_site ss ON si.site_id = ss.id
          LEFT JOIN system.sys_category gender
                    ON hp.gender = gender.id and gender.is_active = TRUE AND gender.is_deleted = FALSE
 WHERE si.id = :serviceInsuranceId
