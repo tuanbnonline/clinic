@@ -23,7 +23,7 @@ interface InvoiceSeriesRepository : JpaRepository<InvoiceSeries, UUID> {
 FROM system.invoice_series inv
          LEFT JOIN system.sys_site ss ON inv.site_id = ss.id AND ss.is_deleted = FALSE AND ss.is_active = TRUE
          LEFT JOIN hms.invoice_org i ON inv.invoice_org_id = i.id
-WHERE 1 = 1
+WHERE inv.is_deleted = FALSE AND inv.is_active = TRUE
   AND (coalesce(:siteId, NULL) IS NULL OR inv.site_id = :siteId)
   AND (coalesce(:#{#searchModel.invoiceType}, NULL) IS NULL OR inv.invoice_type = :#{#searchModel.invoiceType})
   AND (coalesce(:#{#searchModel.status}, NULL) IS NULL OR inv.status = :#{#searchModel.status})
@@ -62,5 +62,7 @@ WHERE 1 = 1
     ): InvoiceSeries?
 
     fun findBySymbol(symbol: String): InvoiceSeries?
+
+    fun findAllByInvoiceType(invoiceType: InvoiceType): List<InvoiceSeries>?
 
 }

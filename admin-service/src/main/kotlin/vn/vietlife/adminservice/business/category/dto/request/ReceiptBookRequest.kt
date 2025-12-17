@@ -15,6 +15,7 @@ data class InvoiceSeriesRequest(
     val siteId: UUID? = null,
     val status: InvoiceSeriesStatus? = null,
     val invoiceOrgId: UUID? = null,
+    val priority: Boolean? = false,
 )
 
 data class InvoiceSeriesSearchModel(
