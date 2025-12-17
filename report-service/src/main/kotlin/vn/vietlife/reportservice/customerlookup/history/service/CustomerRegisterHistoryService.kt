@@ -20,7 +20,7 @@ class CustomerRegisterHistoryService(
         return customerRegisterHistoryRepository.customerRegisterHistorySearch(searchModel, pageable)
     }
 
-    fun customerRegisterHistorySearch(search: CustomerRegisterHistorySearchRequest): ByteArray {
+    fun exportCustomerRegisterHistory(search: CustomerRegisterHistorySearchRequest): ByteArray {
         val result = customerRegisterHistorySearch(search, Pageable.unpaged()).content
         val map = mutableMapOf<String, Any?>(
             "data" to result

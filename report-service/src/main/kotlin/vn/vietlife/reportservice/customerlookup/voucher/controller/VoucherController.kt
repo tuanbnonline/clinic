@@ -27,6 +27,6 @@ class VoucherController(val voucherService: VoucherService) {
     ): ResponseEntity<Resource> {
         return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION)
             .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
-            .body(ByteArrayResource(voucherService.voucherExport(searchModel)))
+            .body(ByteArrayResource(voucherService.voucherExport(searchModel.normalize())))
     }
 }
