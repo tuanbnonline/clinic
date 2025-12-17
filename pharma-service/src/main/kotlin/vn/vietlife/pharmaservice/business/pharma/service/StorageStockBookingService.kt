@@ -1,9 +1,11 @@
 package vn.vietlife.pharmaservice.business.pharma.service
 
+import jakarta.validation.constraints.Min
 import org.springframework.data.domain.Pageable
 import org.springframework.data.domain.Sort
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import org.springframework.validation.annotation.Validated
 import vn.vietlife.pharmaservice.business.pharma.dto.DistributedBatchPharma
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchBatchesWithRemainDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.StorageStockBookingRequestDTO
@@ -17,6 +19,7 @@ import java.util.*
 
 @Service
 @Transactional
+@Validated
 class StorageStockBookingService(
     private val storageStockBookingRepository: StorageStockBookingRepository,
     private val storageStockQuantityRepository: StorageStockQuantityRepository,
@@ -34,6 +37,97 @@ class StorageStockBookingService(
         )
     }
 
+    //Dùng để chiếm tồn của 1 dược trong kho, cộng thẳng trực tiếp
+    fun booking(
+        storageId: UUID,
+        pharmaId: UUID,
+        batchNumber: String,
+        bookingValue: Double,
+        throwException: Boolean = true,
+    ): StorageStockBooking? {
+        if (throwException) {
+            validateRemainQuantity(
+                storageId = storageId,
+                pharmaId = pharmaId,
+                batchNumber = batchNumber,
+                bookingValue = bookingValue
+            )
+        }
+
+        val booking = storageStockBookingRepository
+            .findFirstByPharmaIdAndStorageIdAndBatchNumber(pharmaId, storageId, batchNumber)
+
+        val entity = booking?.apply {
+            this.bookingValue = (this.bookingValue ?: 0.0) + bookingValue
+        } ?: StorageStockBooking(
+            storageId = storageId,
+            pharmaId = pharmaId,
+            batchNumber = batchNumber,
+            bookingValue = bookingValue
+        )
+        return storageStockBookingRepository.save(entity)
+    }
+
+    private fun validateRemainQuantity(
+        storageId: UUID,
+        pharmaId: UUID,
+        batchNumber: String,
+        bookingValue: Double,
+    ) {
+        val remain =
+            storageStockQuantityService
+                .getStorageQuantityMinusBookingByPharmaIdAndStorageIdAndBatchNumber(
+                    pharmaId, storageId, batchNumber
+                )
+
+        if (remain < bookingValue) {
+            throw StorageStockBookingDetailNotEnoughException(
+                "notEnough",
+                "Đặt nhiều thuốc hơn số lượng tồn trong kho"
+            )
+        }
+    }
+
+
+    fun removeBooking(
+        storageId: UUID,
+        pharmaId: UUID,
+        batchNumber: String,
+        @Min(0, message = "Số lượng hủy chiếm tồn phải lớn hơn 0")
+        removeValue: Double,
+        throwException: Boolean = true,
+    ) {
+
+        val booking = storageStockBookingRepository
+            .findFirstByPharmaIdAndStorageIdAndBatchNumber(pharmaId, storageId, batchNumber)
+            ?: if (throwException) {
+                throw StorageStockBookingNotFoundException(
+                    "bookingNotFound",
+                    "Không tồn tại tồn để hủy"
+                )
+            } else {
+                return
+            }
+
+        val currentValue = booking.bookingValue ?: 0.0
+
+        if (currentValue < removeValue) {
+            throw StorageStockBookingException(
+                "removeOverLimit",
+                "Số lượng hủy vượt quá số lượng đã đặt"
+            )
+        }
+
+        val remain = currentValue - removeValue
+
+        if (remain == 0.0) {
+            storageStockBookingRepository.delete(booking)
+        } else {
+            booking.bookingValue = remain
+            storageStockBookingRepository.save(booking)
+        }
+    }
+
 
     fun createBooking(psdId: UUID, entity: StorageStockBookingRequestDTO): MutableList<StockDocumentPatientDTO> {
         if (entity.bookingValue <= 0.0) {
@@ -46,15 +140,13 @@ class StorageStockBookingService(
             SearchBatchesWithRemainDTO(
                 storageId = entity.storageId,
                 pharmaId = entity.pharmaId,
-            ),
-            Pageable.unpaged(Sort.by(Sort.Order(Sort.Direction.ASC, "expireDate")))
+            ), Pageable.unpaged(Sort.by(Sort.Order(Sort.Direction.ASC, "expireDate")))
         ).content
         //Xoa tat cả thuoc da giu cho trong lo di, phan lo lai tu dau
         storageStockBookingDetailService.deleteBookingWithBatch(pharmaId = entity.pharmaId, entity.storageId, psdId)
         //Phải kiem tra trung (lo,thuoc,kho) khi luu chung tu
         val bookedBatchMap = storageStockBookingDetailService.getByPharmaIdAndStorageId(
-            pharmaId = entity.pharmaId,
-            storageId = entity.storageId
+            pharmaId = entity.pharmaId, storageId = entity.storageId
         ).associateBy { it.batchNumber }
         //Tinh so luong con lai cua moi batch
         //Co the toi uu bang cach truy van ra luon
@@ -139,8 +231,7 @@ class StorageStockBookingService(
         storageId: UUID,
     ): StorageStockBooking? {
         return storageStockBookingRepository.getBookingByPharmaIdAndStorageId(
-            pharmaId = pharmaId,
-            storageId = storageId
+            pharmaId = pharmaId, storageId = storageId
         )
     }
 
@@ -150,12 +241,9 @@ class StorageStockBookingService(
             storageId = storageId,
         )
         val booking = getBookingByPharmaIdAndStorageId(
-            pharmaId = pharmaId,
-            storageId = storageId
+            pharmaId = pharmaId, storageId = storageId
         ) ?: StorageStockBooking(
-            pharmaId = pharmaId,
-            storageId = storageId,
-            bookingValue = 0.0
+            pharmaId = pharmaId, storageId = storageId, bookingValue = 0.0
         )
         if (totalQuantity - (booking.bookingValue ?: 0.0) < quantity) {
             throw StorageStockBookingDetailNotEnoughException("notEnough", "Book nhieu thuoc hon so thuốc trong lô")
@@ -183,6 +271,7 @@ class StorageStockBookingService(
         }
     }
 
+    @Deprecated("Use new version")
     fun removeBooking(pharmaId: UUID, storageId: UUID, batchNumber: String, quantity: Double): StorageStockBooking? {
         return storageStockBookingRepository.findFirstByPharmaIdAndStorageIdAndBatchNumber(
             pharmaId, storageId, batchNumber
@@ -192,6 +281,7 @@ class StorageStockBookingService(
         }
     }
 
+    //Hàm này ok
     fun distributeBatchByPharmaIdAndStorageId(
         pharmaId: UUID,
         storageId: UUID,
@@ -204,10 +294,8 @@ class StorageStockBookingService(
         val result = mutableListOf<DistributedBatchPharma>()
 
         val batches = storageStockQuantityRepository.findAllByPharmaIdAndStorageId(
-            pharmaId, storageId,
-            Sort.by(
-                Sort.Order(Sort.Direction.ASC, "expireDate"),
-                Sort.Order(Sort.Direction.DESC, "docDate")
+            pharmaId, storageId, Sort.by(
+                Sort.Order(Sort.Direction.ASC, "expireDate"), Sort.Order(Sort.Direction.DESC, "docDate")
             )
         )
         if (batches.isEmpty()) {
@@ -269,8 +357,7 @@ class StorageStockBookingService(
             "Not found with pharmaId ${dto.pharmaId} and batchNumber ${dto.batchNumber} and storageId ${dto.storageId}"
         )
         val totalQuantity = storageStockQuantityService.getTotalQuantityByPharmaIdAndStorageId(
-            pharmaId = dto.pharmaId!!,
-            storageId = dto.storageId!!
+            pharmaId = dto.pharmaId!!, storageId = dto.storageId!!
         )
         val bookingEntity = getBookingByPharmaIdAndStorageId(
             storageId = dto.storageId,
@@ -284,9 +371,7 @@ class StorageStockBookingService(
                 "notEnough",
                 "Not enough quantity pharma of ${stock.pharmaId},${stock.batchNumber},${stock.storageId} ",
                 mapOf(
-                    "pharmaId" to stock.pharmaId,
-                    "batchNumber" to stock.batchNumber,
-                    "storageId" to stock.storageId
+                    "pharmaId" to stock.pharmaId, "batchNumber" to stock.batchNumber, "storageId" to stock.storageId
                 )
             )
         }
@@ -300,9 +385,7 @@ class StorageStockBookingService(
                 "notEnough",
                 "Not enough quantity pharma of ${stock.pharmaId},${stock.batchNumber},${stock.storageId} ",
                 mapOf(
-                    "pharmaId" to stock.pharmaId,
-                    "batchNumber" to stock.batchNumber,
-                    "storageId" to stock.storageId
+                    "pharmaId" to stock.pharmaId, "batchNumber" to stock.batchNumber, "storageId" to stock.storageId
                 )
             )
         }
@@ -324,8 +407,7 @@ class StorageStockBookingService(
             this.quantity = this.quantity?.plus(quantity!!)
             storageStockQuantityRepository.save(this)
         } ?: storageStockQuantityRepository.save(
-            stockQuantity.apply { id = null }
-        )
+            stockQuantity.apply { id = null })
     }
 
     fun removeBooking(storageId: UUID, pharmaId: UUID, quantity: Double): StorageStockBooking? {

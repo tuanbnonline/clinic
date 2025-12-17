@@ -1,18 +1,10 @@
 package vn.vietlife.utils.feign
 
 import org.springframework.cloud.openfeign.FeignClient
-import org.springframework.web.bind.annotation.DeleteMapping
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.PutMapping
-import org.springframework.web.bind.annotation.RequestBody
-import org.springframework.web.bind.annotation.RequestParam
+import org.springframework.web.bind.annotation.*
 import vn.vietlife.utils.feign.dto.request.ExamPrescriptionFeignRequest
 import vn.vietlife.utils.feign.dto.request.StorageBatchUsed
-import vn.vietlife.utils.feign.dto.request.pharma.StockDocumentDetailFeignRequest
-import vn.vietlife.utils.feign.dto.request.pharma.StockDocumentFeignRequest
-import vn.vietlife.utils.feign.dto.request.pharma.StockWastageFeignRequest
-import vn.vietlife.utils.feign.dto.request.pharma.StorageStockQuantityFeignRequest
+import vn.vietlife.utils.feign.dto.request.pharma.*
 import vn.vietlife.utils.feign.dto.response.pharma.FeePharmaFeignResponse
 import vn.vietlife.utils.feign.dto.response.pharma.StockDocumentDetailFeignResponse
 import vn.vietlife.utils.feign.dto.response.pharma.StockDocumentFeignResponse
@@ -45,4 +37,11 @@ interface PharmaClient {
 
     @GetMapping("/api/v1/fee-pharma/by-ids")
     fun getAllFeePharmaByIds(@RequestParam ids: MutableCollection<UUID>): FeignResponse<List<FeePharmaFeignResponse>>
+
+
+    @PostMapping("/api/v1/stock-pres/add-pharma-to-pres")
+    fun addNewPharmaToPres(@RequestBody request: AddNewPharmaFromPresRequest): FeignResponse<Any>
+
+    @DeleteMapping("/api/v1/stock-pres/delete-pharma-from-pres")
+    fun deletePharmaFromPres(@RequestBody request: DeletePharmaFromPresRequest): FeignResponse<Any>
 }

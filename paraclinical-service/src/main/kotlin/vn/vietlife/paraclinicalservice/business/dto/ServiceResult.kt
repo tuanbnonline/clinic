@@ -3,6 +3,7 @@ package vn.vietlife.paraclinicalservice.business.dto
 import org.springframework.format.annotation.DateTimeFormat
 import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
+import vn.vietlife.paraclinicalservice.business.dto.request.ClsMaterialUsedRequest
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.*
@@ -38,6 +39,8 @@ class ServiceResultRequest {
     var accessionNo: Long? = null //Mã phiếu PACS/HIS (HL7 accession)
     var pacsStudyUid: String? = null
     var pacsSeriesInfo: Any? = null
+
+    var materialUsedPrescription: ClsMaterialUsedRequest? = null
 }
 
 class ServiceResultResponse {

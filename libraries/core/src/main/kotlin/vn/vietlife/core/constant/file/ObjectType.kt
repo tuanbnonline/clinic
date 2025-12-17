@@ -17,5 +17,7 @@ enum class ObjectType(
     MICRO_OBSERVATION_SERVICE_TEST_RESULT("micro_observation_service_test_result"),
     PATIENT("patient"),
     REGISTER_OUTSIDE_DOCUMENT("register_outside_document"),
-    INVENTORY_CHECK("inventory_check")
+    INVENTORY_CHECK("inventory_check"),
+    STOCK_DRUG_DISPOSAL("stock_drug_disposal"),
+    STOCK_CLEARANCE("stock_clearance"),
 }

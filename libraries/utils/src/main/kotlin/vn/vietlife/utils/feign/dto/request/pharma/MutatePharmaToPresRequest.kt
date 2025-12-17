@@ -1,14 +1,36 @@
-package vn.vietlife.pharmaservice.business.pharma.dto.request.stockpres
+package vn.vietlife.utils.feign.dto.request.pharma
 
+import vn.vietlife.utils.feign.dto.response.ExamResponse
+import vn.vietlife.utils.feign.dto.response.PatientFeignResponse
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.util.*
 
-data class AddNewPharmaToPresRequest(
+
+data class AddNewPharmaFromPresRequest(
+    val exam: ExamResponse = ExamResponse(),
+    var presId: UUID,
+    var storageId: UUID,
+
+    //Dược đã được phân lô
+    val distributedPharma: List<AddNewPharmaToPres>,
+    val patient: PatientFeignResponse? = null,
+) {
+
+}
+
+data class DeletePharmaFromPresRequest(
+    val pharma: DeletePharmaFromPres,
+    var presId: UUID,
+
+    ) {
+
+}
+
+data class AddNewPharmaToPres(
     var pharmaId: UUID,
     var storageId: UUID,
     var quantity: Double,
-    var presId: UUID,
     var presDetailId: UUID,
     var batchNumber: String,
 
@@ -30,10 +52,9 @@ data class AddNewPharmaToPresRequest(
     var dosageFrequencyId: UUID? = null,
 )
 
-data class DeletePharmaFromPresRequest(
+data class DeletePharmaFromPres(
     var pharmaId: UUID,
     var storageId: UUID,
-    var presId: UUID,
     var quantity: Double,
     var batchNumber: String,
     var presDetailId: UUID,

@@ -35,7 +35,8 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, U
                coalesce(sq.quantity, 0) - coalesce(sb.bookingQuantity, 0) as remainQuantity,
                p.name as pharmaName,
                p.code as pharmaCode,
-               p.active_pharma_ingredient as pharmaActiveIngredient,
+               p.active_pharma_ingredient as activePharmaIngredient,
+               p.packaging as packaging,
                p.unit_use_id as pharmaUnitUseId,
                unit.name   as pharmaUnitUseName,
                p.route_id   as pharmaRouteId
@@ -43,7 +44,13 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, U
                  left join sumBooking sb on sq.pharmaId = sb.pharmaId
                  left join system.sys_pharma p on sq.pharmaId = p.id and p.is_deleted = false and p.is_active = true
                  left join system.sys_category unit on p.unit_use_id = unit.id and unit.is_deleted = false and unit.is_active = true
-        where (coalesce(:#{#search.name}, null) is null or lower(p.name) ilike concat('%', lower(:#{#search.name}), '%'))
+        where (coalesce(:#{#search.name}, null) is null 
+                or lower(p.name) ilike concat('%', lower(:#{#search.name}), '%')
+                or lower(p.code) ilike concat('%', lower(:#{#search.name}), '%')
+                or lower(p.strength) ilike concat('%', lower(:#{#search.name}), '%')
+                or lower(p.active_pharma_ingredient) ilike concat('%', lower(:#{#search.name}), '%')
+        )
+
     """,
         countQuery = """
         with sumQuantity as (select ssq.pharma_id as pharmaId
@@ -61,7 +68,12 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, U
                  left join sumBooking sb on sq.pharmaId = sb.pharmaId
                  left join system.sys_pharma p on sq.pharmaId = p.id and p.is_deleted = false and p.is_active = true
                  left join system.sys_category c on p.unit_use_id = c.id and c.is_deleted = false and c.is_active = true
-        where (coalesce(:#{#search.name}, null) is null or lower(p.name) ilike concat('%', lower(:#{#search.name}), '%'))
+        where (coalesce(:#{#search.name}, null) is null 
+                    or lower(p.name) ilike concat('%', lower(:#{#search.name}), '%')
+                    or lower(p.code) ilike concat('%', lower(:#{#search.name}), '%')
+                    or lower(p.strength) ilike concat('%', lower(:#{#search.name}), '%')
+                    or lower(p.active_pharma_ingredient) ilike concat('%', lower(:#{#search.name}), '%')
+        )
     """, nativeQuery = true
     )
     fun searchPharmaWithRemain(
@@ -173,7 +185,8 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, U
                                   ssq.expire_date,
                                   ssq.doc_date,
                                   ssq.price_cost,
-                                  ssq.quantity
+                                  ssq.quantity,
+                                  ssq.doc_ref
                            FROM hms.storage_stock_quantity ssq
                            WHERE ssq.pharma_id = :pharmaId
                              AND ssq.storage_id = :storageId),
@@ -187,7 +200,8 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, U
                    batch_number AS batchNumber,
                    price_cost   AS priceCost,
                    expire_date  AS expireDate,
-                   quantity     AS quantity
+                   quantity     AS quantity,
+                   doc_ref      AS docRef
             FROM ranked_batch
             WHERE rn = 1
             ORDER BY expireDate, doc_date
@@ -316,7 +330,7 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, U
         @Param("allowNullStorageId") allowNullStorageId: Boolean = true,
         @Param("allowNullPharmaId") allowNullPharmaId: Boolean = true,
         @Param("allowNullDocRef") allowNullDocRef: Boolean = true,
-        @Param("allowNullBatch") allowNullBatch: Boolean = true
+        @Param("allowNullBatch") allowNullBatch: Boolean = true,
     ): List<StorageStockQuantity>
 
     @Query(
@@ -346,4 +360,42 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, U
     """
     )
     fun getAllByStorageIdAndPharmaIds(request: GetAllByStorageAndPharmaIdsRequest): List<StorageStockQuantity>
+
+    @Query(
+        """
+       select sum(coalesce(ssq.quantity,0))
+        from StorageStockQuantity ssq
+        where ssq.pharmaId = :pharmaId
+        and ssq.storageId = :storageId
+        and ssq.batchNumber = :batchNumber
+    """
+    )
+    fun getStockRemainByPharmaIdAndStorageIdAndBatchNumber(pharmaId: UUID, storageId: UUID, batchNumber: String): Double
+
+    @Query(
+        value = """
+        SELECT 
+            COALESCE((
+                SELECT SUM(COALESCE(ssq.quantity, 0))
+                FROM hms.storage_stock_quantity ssq
+                WHERE ssq.pharma_id = :pharmaId
+                  AND ssq.storage_id = :storageId
+                  AND ssq.batch_number = :batchNumber
+            ), 0)
+            -
+            COALESCE((
+                SELECT SUM(COALESCE(ssb.booking_value, 0))
+                FROM hms.storage_stock_booking ssb
+                WHERE ssb.pharma_id = :pharmaId
+                  AND ssb.storage_id = :storageId
+                  AND ssb.batch_number = :batchNumber
+            ), 0)
+        """,
+        nativeQuery = true
+    )
+    fun getStorageQuantityMinusBookingByPharmaIdAndStorageIdAndBatchNumber(
+        pharmaId: UUID,
+        storageId: UUID,
+        batchNumber: String,
+    ): Double
 }

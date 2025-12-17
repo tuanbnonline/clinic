@@ -25,8 +25,9 @@ class ServiceResultService(
     private val outpatientClient: OutpatientClient,
     private val serviceResultHeaderService: ServiceResultHeaderService,
     private val serviceProcessService: ServiceProcessService,
+    private val clsMaterialsUsedService: ClsMaterialsUsedService
 
-    ) {
+) {
 
     @Transactional
     fun save(
@@ -143,6 +144,10 @@ class ServiceResultService(
                 userService,
                 isFilm
             )
+
+            if (serviceResultRequest?.materialUsedPrescription != null) {
+                clsMaterialsUsedService.createMaterialUsed(serviceResultRequest.materialUsedPrescription!!)
+            }
 
             return ServiceResultRes(
                 resultId = resultDetailId,

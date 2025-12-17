@@ -3,9 +3,12 @@ package vn.vietlife.pharmaservice.business.pharma.service
 import org.modelmapper.ModelMapper
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
+import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
+import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.StockDocPurpose
+import vn.vietlife.core.constant.file.ObjectType
 import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import vn.vietlife.core.constant.pharma.StockDocumentType
 import vn.vietlife.pharmaservice.business.pharma.dto.DistributedBatchPharma
@@ -20,6 +23,7 @@ import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentDetail
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentDetailRepository
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentRepository
 import vn.vietlife.utils.RequestUtils
+import vn.vietlife.utils.feign.FileClient
 import vn.vietlife.utils.feign.OutpatientClient
 import vn.vietlife.utils.jpa.JpaUtils
 import java.time.LocalDate
@@ -44,6 +48,7 @@ class StockClearanceService(
     jpaUtils: JpaUtils,
     stockDocumentDetailService: StockDocumentDetailService,
     private val pharmaTransactionLogService: PharmaTransactionLogService,
+    private val fileClient: FileClient,
 ) : StockDocumentService(
     i18n = i18n,
     modelMapper = modelMapper,
@@ -67,7 +72,7 @@ class StockClearanceService(
     }
 
 
-    fun createStockClearance(request: StockClearanceRequest): StockDocument {
+    fun createStockClearance(request: StockClearanceRequest, file: MultipartFile?): StockDocument {
         val stockDocument = request.toStockDocument().apply {
             code = generateCode()
             num = generateNum()
@@ -86,10 +91,23 @@ class StockClearanceService(
         )
         saveAllStockClearanceItems(stockDocument, request)
             .run { stockDocument.items = this }
+        if (file != null) {
+            fileClient.uploadLocalSingleFile(
+                file,
+                stockDocument.id!!,
+                ObjectType.STOCK_CLEARANCE
+            )
+        }
+
         return stockDocument
     }
 
-    fun updateStockClearance(id: UUID, request: StockClearanceRequest): StockDocument {
+    fun updateStockClearance(
+        id: UUID,
+        request: StockClearanceRequest,
+        file: MultipartFile?,
+        deleteFile: Boolean,
+    ): StockDocument {
         val stockDocument = getById(id).apply {
             storageOutId = request.storageOutId
             deliveryPersonId = request.deliveryPersonId
@@ -101,6 +119,14 @@ class StockClearanceService(
         }
         //Save councils
         super.create(stockDocument)
+        when (deleteFile) {
+            true -> fileClient.deleteByObjectIdAndObjectType(id, ObjectType.STOCK_CLEARANCE)
+            false -> if (file != null) fileClient.editSingleFile(
+                file,
+                id,
+                ObjectType.STOCK_CLEARANCE
+            )
+        }
 
         stockCouncilService.saveAllCouncilsWithPsdId(
             stockDocument.id!!,
@@ -108,7 +134,7 @@ class StockClearanceService(
                 it.psdId = stockDocument.id!!
                 it
             } ?: emptyList()
-        ).run { }
+        )
         saveAllStockClearanceItems(stockDocument, request).run { stockDocument.items = this }
         return stockDocument
     }
@@ -117,6 +143,17 @@ class StockClearanceService(
         val rs = StockClearanceDetailResponse()
         val stockClearance = super.getByIdDetail(id)
         modelMapper.map(stockClearance, rs)
+        rs.attachment = try {
+            fileClient.getByObjectIdAndObjectType(id, ObjectType.STOCK_CLEARANCE).run {
+                if (this.status == HttpStatus.OK.value()) {
+                    this.data?.firstOrNull()
+                } else {
+                    null
+                }
+            }
+        } catch (e: Exception) {
+            null
+        }
         rs.items = getStockDocDetailByPsdId(id)
         rs.stockCouncils = getStockCouncilByPsdId(id)
         return rs
