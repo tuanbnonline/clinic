@@ -9,5 +9,5 @@ interface BatchStorageProjection {
     var priceCost: Double?
     var expireDate: LocalDate?
     var quantity: Long?
-    var docRef: Long?
+    var docRef: UUID?
 }

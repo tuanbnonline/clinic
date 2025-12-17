@@ -28,6 +28,7 @@ data class ClsMaterialUsedRequest(
     fun toClsMaterialsUsed(): ClsMaterialsUsed {
         return ClsMaterialsUsed(
             id = this.id,
+            patientId = this.patientId,
             resultHeaderId = this.resultHeaderId,
             storageOrderId = this.storageOrderId,
             storageOutId = this.storageOutId,
@@ -104,7 +105,7 @@ data class ClsMaterialsUsedItems(
             docRef = this.docReceiptId!!,
             batchNumber = this.batchNumber!!,
             priceCost = this.priceCost?.toDouble() ?: 0.0,
-            pricePurchase = this.pricePurchase
+            pricePurchase = this.pricePurchase ?: BigDecimal.ZERO,
 
         )
     }
