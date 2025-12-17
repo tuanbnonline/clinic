@@ -11,7 +11,7 @@ import java.time.LocalDate
 import java.util.*
 
 @Entity
-@Table(name = "pharma_transaction_log")
+@Table(schema = "hms", name = "pharma_transaction_log")
 @ErrorCode("PTL")
 class PharmaTransactionLog(
     @Id

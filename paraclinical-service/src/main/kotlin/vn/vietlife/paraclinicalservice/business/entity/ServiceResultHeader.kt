@@ -10,7 +10,7 @@ import java.time.LocalDateTime
 import java.util.*
 
 @Entity
-@Table(name = "service_result_header")
+@Table(schema = "hms", name = "service_result_header")
 @SQLRestriction("is_deleted = FALSE AND is_active = TRUE")
 class ServiceResultHeader(
     @Id

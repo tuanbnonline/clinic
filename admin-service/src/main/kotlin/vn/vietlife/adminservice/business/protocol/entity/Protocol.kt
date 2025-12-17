@@ -8,7 +8,7 @@ import vn.vietlife.core.constant.Scope
 import java.util.*
 
 @Entity
-@Table(name = "sys_protocol")
+@Table(schema = "system", name = "sys_protocol")
 data class Protocol(
     var typeId: UUID? = null,
     var shortName: String? = null,

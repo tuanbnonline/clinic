@@ -9,7 +9,7 @@ import java.time.LocalDate
 import java.util.*
 
 @Entity
-@Table(name = "inventory_check")
+@Table(schema = "hms", name = "inventory_check")
 class InventoryCheck(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

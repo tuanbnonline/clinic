@@ -12,7 +12,7 @@ import java.time.LocalDate
 import java.util.*
 
 @Entity
-@Table(name = "pharma_stock_document")
+@Table(schema = "hms", name = "pharma_stock_document")
 class StockDocument(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

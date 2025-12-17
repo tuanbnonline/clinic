@@ -1,15 +1,11 @@
 package vn.vietlife.lisservice.business.system.entity
 
-import jakarta.persistence.Entity
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
+import jakarta.persistence.*
 import vn.vietlife.utils.audit.SoftDeletableEntity
 import java.util.*
 
 @Entity
-@Table(name = "lis_lab_config", schema = "system")
+@Table(schema = "hms", name = "lis_lab_config", schema = "system")
 class LabAnalyzerConfig(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

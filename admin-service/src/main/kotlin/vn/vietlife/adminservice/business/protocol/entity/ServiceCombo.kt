@@ -8,7 +8,7 @@ import java.time.LocalDate
 import java.util.*
 
 @Entity
-@Table(name = "sys_service_combo")
+@Table(schema = "system", name = "sys_service_combo")
 data class ServiceCombo(
     var siteId: UUID? = null,
     var comboTypeId: UUID? = null,

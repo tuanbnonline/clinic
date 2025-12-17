@@ -4,7 +4,6 @@ import jakarta.persistence.*
 import org.hibernate.annotations.Type
 import vn.vietlife.core.config.enum.RegisterOrderPaymentStatusEnumType
 import vn.vietlife.core.config.enum.RegisterOrderStatusEnumType
-import vn.vietlife.core.constant.customer.CustomerPaymentStatus
 import vn.vietlife.core.constant.outpatient.RegisterOrderPaymentStatus
 import vn.vietlife.core.constant.outpatient.RegisterOrderStatus
 import vn.vietlife.utils.audit.BaseEntity
@@ -13,7 +12,7 @@ import vn.vietlife.utils.audit.HasSiteIdEntityListener
 import java.util.*
 
 @Entity
-@Table(name = "register_order")
+@Table(schema = "hms", name = "register_order")
 @EntityListeners(HasSiteIdEntityListener::class)
 class RegisterOrderEntity(
     @Id

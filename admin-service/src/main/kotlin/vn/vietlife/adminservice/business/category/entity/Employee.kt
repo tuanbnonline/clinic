@@ -6,9 +6,7 @@ import java.time.LocalDate
 import java.util.*
 
 @Entity
-@Table(
-    name = "sys_employee"
-)
+@Table(schema = "system", name = "sys_employee")
 class Employee(
     var fullName: String? = null,
     var genderId: UUID? = null,

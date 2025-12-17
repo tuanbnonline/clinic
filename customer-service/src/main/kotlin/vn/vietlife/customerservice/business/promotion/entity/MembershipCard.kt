@@ -9,7 +9,7 @@ import java.math.BigDecimal
 import java.util.*
 
 @Entity
-@Table(name = "membership_card")
+@Table(schema = "hms", name = "membership_card")
 class MembershipCard(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

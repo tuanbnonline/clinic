@@ -7,7 +7,7 @@ import java.util.*
 
 
 @Entity
-@Table(name = "service_combo_customer_history")
+@Table(schema = "hms", name = "service_combo_customer_history")
 class ServiceComboCustomerHistory(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

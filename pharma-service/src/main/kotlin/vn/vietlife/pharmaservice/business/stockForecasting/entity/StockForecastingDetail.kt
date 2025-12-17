@@ -6,7 +6,7 @@ import vn.vietlife.utils.exception.ErrorCode
 import java.util.*
 
 @Entity
-@Table(name = "stock_forecasting_detail")
+@Table(schema = "hms", name = "stock_forecasting_detail")
 @ErrorCode("SFD")
 class StockForecastingDetail(
     @Id

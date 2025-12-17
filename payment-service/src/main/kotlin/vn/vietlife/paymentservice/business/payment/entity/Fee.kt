@@ -13,7 +13,7 @@ import java.util.*
 
 
 @Entity
-@Table(name = "fee")
+@Table(schema = "hms", name = "fee")
 class Fee(
     @Type(FeeTypeEnumType::class)
     @Column(columnDefinition = "hms.fee_type")

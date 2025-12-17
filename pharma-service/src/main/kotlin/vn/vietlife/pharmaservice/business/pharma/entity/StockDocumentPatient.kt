@@ -12,7 +12,7 @@ import java.util.*
 
 
 @Entity
-@Table(name = "pharma_stock_document_patient")
+@Table(schema = "hms", name = "pharma_stock_document_patient")
 class StockDocumentPatient(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

@@ -9,7 +9,7 @@ import vn.vietlife.core.constant.Scope
 import java.util.*
 
 @Entity
-@Table(name = "sys_service")
+@Table(schema = "system", name = "sys_service")
 class Service(
     var codeAccounting: String? = null,
     var codeMoh: String? = null,

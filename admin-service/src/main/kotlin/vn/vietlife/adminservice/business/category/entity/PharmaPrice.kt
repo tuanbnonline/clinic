@@ -6,7 +6,7 @@ import java.time.LocalDate
 import java.util.*
 
 @Entity
-@Table(name = "sys_pharma_price")
+@Table(schema = "system", name = "sys_pharma_price")
 class PharmaPrice(
     var siteId: UUID? = null,
     var date: LocalDate? = null,

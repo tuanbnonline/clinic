@@ -4,7 +4,7 @@ import jakarta.persistence.*
 import java.util.*
 
 @Entity
-@Table(name = "storage_pharma_standard_dt")
+@Table(schema = "hms", name = "storage_pharma_standard_dt")
 class StoragePharmaStandardDetail(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

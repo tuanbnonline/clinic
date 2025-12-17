@@ -5,7 +5,7 @@ import vn.vietlife.utils.audit.BaseEntity
 import java.util.*
 
 @Entity
-@Table(name = "membership_card_member")
+@Table(schema = "hms", name = "membership_card_member")
 class MembershipCardMember(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

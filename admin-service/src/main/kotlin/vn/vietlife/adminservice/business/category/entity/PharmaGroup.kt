@@ -5,7 +5,7 @@ import jakarta.persistence.Table
 import java.util.*
 
 @Entity
-@Table(name = "sys_pharma_group")
+@Table(schema = "system", name = "sys_pharma_group")
 class PharmaGroup(
     var pharmaTypeId: UUID? = null,
 ) : ACategory(), ICategoryCanDelete

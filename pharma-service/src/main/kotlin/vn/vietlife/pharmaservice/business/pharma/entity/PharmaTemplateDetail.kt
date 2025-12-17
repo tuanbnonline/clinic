@@ -1,15 +1,11 @@
 package vn.vietlife.pharmaservice.business.pharma.entity
 
-import jakarta.persistence.Entity
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
+import jakarta.persistence.*
 import vn.vietlife.utils.audit.BaseEntity
 import java.util.*
 
 @Entity
-@Table(name = "pharma_template_detail")
+@Table(schema = "hms", name = "pharma_template_detail")
 class PharmaTemplateDetail(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

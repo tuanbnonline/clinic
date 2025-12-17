@@ -12,7 +12,7 @@ import vn.vietlife.utils.audit.HasSiteIdEntityListener
 import java.util.*
 
 @Entity
-@Table(name = "sys_storage_parent")
+@Table(schema = "system", name = "sys_storage_parent")
 @EntityListeners(HasSiteIdEntityListener::class)
 class StorageParent(
     @Id

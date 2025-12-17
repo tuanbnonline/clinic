@@ -5,14 +5,13 @@ import jakarta.persistence.Entity
 import jakarta.persistence.Table
 import org.hibernate.annotations.Type
 import vn.vietlife.core.config.enum.DiscountReasonCodeEnum
-import vn.vietlife.core.config.enum.FeeTypeEnumType
 import vn.vietlife.core.constant.payment.DiscountReasonCode
 import java.math.BigDecimal
 import java.time.LocalDateTime
 import java.util.*
 
 @Entity
-@Table(name = "fee_discount")
+@Table(schema = "hms", name = "fee_discount")
 class HmsFeeDiscount(
 
     var patientId: UUID? = null,

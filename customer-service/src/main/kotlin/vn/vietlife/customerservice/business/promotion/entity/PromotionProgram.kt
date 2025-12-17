@@ -11,7 +11,7 @@ import java.time.LocalDateTime
 import java.util.*
 
 @Entity
-@Table(name = "promotion_program")
+@Table(schema = "hms", name = "promotion_program")
 @ErrorCode("PP")
 class PromotionProgram(
     @Id

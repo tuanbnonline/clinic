@@ -13,7 +13,7 @@ import java.math.BigDecimal
 import java.util.*
 
 @Entity
-@Table(name = "fee_pharma_detail")
+@Table(schema = "hms", name = "fee_pharma_detail")
 @EntityListeners(value = [HasSiteIdEntityListener::class])
 class FeePharmaDetail(
     @Id

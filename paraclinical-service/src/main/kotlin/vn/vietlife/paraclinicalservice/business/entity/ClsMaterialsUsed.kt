@@ -5,7 +5,7 @@ import vn.vietlife.utils.audit.BaseEntity
 import java.util.*
 
 @Entity
-@Table(name = "cls_materials_used")
+@Table(schema = "hms", name = "cls_materials_used")
 class ClsMaterialsUsed(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

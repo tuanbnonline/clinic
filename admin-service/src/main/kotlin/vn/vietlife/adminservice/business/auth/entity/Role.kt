@@ -7,7 +7,7 @@ import vn.vietlife.adminservice.business.category.entity.ICategoryCanDelete
 import java.util.*
 
 @Entity
-@Table(name = "sys_role")
+@Table(schema = "system", name = "sys_role")
 class Role(
     var siteId: UUID? = null,
 ) : ACategory(), ICategoryCanDelete

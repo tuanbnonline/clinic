@@ -10,7 +10,7 @@ import vn.vietlife.utils.audit.BaseEntity
 import java.util.*
 
 @Entity
-@Table(name = "pharma_template")
+@Table(schema = "hms", name = "pharma_template")
 class PharmaTemplate(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

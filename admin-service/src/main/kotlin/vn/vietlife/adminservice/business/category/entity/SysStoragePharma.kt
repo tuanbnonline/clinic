@@ -11,7 +11,7 @@ import vn.vietlife.utils.exception.ErrorCode
 import java.util.UUID
 
 @Entity
-@Table(name = "sys_storage_pharma")
+@Table(schema = "system", name = "sys_storage_pharma")
 @ErrorCode("SSP")
 class StoragePharma(
     @Id

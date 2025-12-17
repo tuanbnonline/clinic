@@ -11,7 +11,7 @@ import vn.vietlife.core.constant.user.UserType
 import java.util.*
 
 @Entity
-@Table(name = "sys_user")
+@Table(schema = "system", name = "sys_user")
 data class User(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

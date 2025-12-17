@@ -11,7 +11,7 @@ import vn.vietlife.core.constant.WarehouseType
 import java.util.*
 
 @Entity
-@Table(name = "sys_storage")
+@Table(schema = "system", name = "sys_storage")
 class Storage(
     var siteId: UUID? = null,
     @Type(WarehousePharmaEnumType::class)

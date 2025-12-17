@@ -11,7 +11,7 @@ import vn.vietlife.utils.exception.ErrorCode
 import java.util.*
 
 @Entity
-@Table(name = "voucher")
+@Table(schema = "hms", name = "voucher")
 @ErrorCode("VOU")
 class Voucher(
     @Id

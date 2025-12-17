@@ -16,4 +16,6 @@ class ResourceService(
 ) {
     override val categoryType: CategoryType
         get() = CategoryType.RESOURCE
+
+
 }

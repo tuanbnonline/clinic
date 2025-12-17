@@ -1,16 +1,11 @@
 package vn.vietlife.outpatientservice.business.examtemplate.entity
 
-import jakarta.persistence.Column
-import jakarta.persistence.Entity
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
+import jakarta.persistence.*
 import vn.vietlife.utils.audit.BaseEntity
 import java.util.*
 
 @Entity
-@Table(name = "exam_overview_template")
+@Table(schema = "hms", name = "exam_overview_template")
 class ExamOverviewTemplate(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

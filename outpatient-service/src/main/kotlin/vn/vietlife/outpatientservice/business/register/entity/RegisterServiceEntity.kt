@@ -20,7 +20,7 @@ import java.time.LocalDateTime
 import java.util.*
 
 @Entity
-@Table(name = "register_service")
+@Table(schema = "hms", name = "register_service")
 @ErrorCode("HRS")
 @EntityListeners(value = [HasSiteIdEntityListener::class])
 class RegisterServiceEntity(

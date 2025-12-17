@@ -10,7 +10,7 @@ import java.time.LocalDate
 import java.util.*
 
 @Entity
-@Table(name = "membership_serial")
+@Table(schema = "hms", name = "membership_serial")
 @ErrorCode(errorCode = "MSE")
 class MembershipSerial(
     @Id

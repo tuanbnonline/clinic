@@ -12,7 +12,7 @@ import vn.vietlife.utils.audit.BaseEntity
 import java.util.*
 
 @Entity
-@Table(name = "sys_medicine_interaction")
+@Table(schema = "system", name = "sys_medicine_interaction")
 @MedicineInteractionConstraint
 class MedicineInteraction(
     @Id

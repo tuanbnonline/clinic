@@ -8,7 +8,7 @@ import jakarta.persistence.Table
 import java.util.*
 
 @Entity
-@Table(name = "sys_user_role_menu_action")
+@Table(schema = "system", name = "sys_user_role_menu_action")
 data class UserRoleMenuAction(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

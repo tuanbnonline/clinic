@@ -12,7 +12,7 @@ import java.time.LocalDateTime
 import java.util.*
 
 @Entity
-@Table(name = "appointments")
+@Table(schema = "hms", name = "appointments")
 @EntityListeners(HasSiteIdEntityListener::class)
 class Appointment(
     @Id

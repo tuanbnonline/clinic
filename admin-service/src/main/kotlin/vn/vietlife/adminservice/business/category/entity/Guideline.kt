@@ -6,7 +6,7 @@ import jakarta.persistence.Table
 import java.util.*
 
 @Entity
-@Table(name = "sys_guideline")
+@Table(schema = "system", name = "sys_guideline")
 data class Guideline(
     var protocolId: UUID? = null,
 

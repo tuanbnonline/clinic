@@ -10,7 +10,7 @@ import java.time.LocalDateTime
 import java.util.*
 
 @Entity
-@Table(name = "surgery_report")
+@Table(schema = "hms", name = "surgery_report")
 class SurgeryReport(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

@@ -19,7 +19,7 @@ import java.time.LocalDate
 import java.util.UUID
 
 @Entity
-@Table(name = "sys_storage_period_beginning")
+@Table(schema = "system", name = "sys_storage_period_beginning")
 @ErrorCode("SSPB")
 class StoragePeriodBeginning(
     @Id

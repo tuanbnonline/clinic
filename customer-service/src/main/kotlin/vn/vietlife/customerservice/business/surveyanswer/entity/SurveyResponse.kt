@@ -9,7 +9,7 @@ import java.time.LocalDateTime
 import java.util.*
 
 @Entity
-@Table(name = "survey_response")
+@Table(schema = "hms", name = "survey_response")
 @ErrorCode("SSR")
 class SurveyResponse(
     @Id

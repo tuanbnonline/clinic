@@ -9,7 +9,7 @@ import vn.vietlife.core.constant.admin.QuestionType
 import java.util.*
 
 @Entity
-@Table(name = "sys_survey_question")
+@Table(schema = "system", name = "sys_survey_question")
 class SurveyQuestion(
     var surveyId: UUID? = null,
     var content: String? = null,

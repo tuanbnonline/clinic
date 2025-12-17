@@ -1,15 +1,11 @@
 package vn.vietlife.adminservice.business.category.entity
 
-import jakarta.persistence.Entity
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
+import jakarta.persistence.*
 import vn.vietlife.utils.audit.SoftDeletableEntity
-import java.util.UUID
+import java.util.*
 
 @Entity
-@Table(name = "service_machine")
+@Table(schema = "system", name = "service_machine")
 class ServiceMachine : SoftDeletableEntity() {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

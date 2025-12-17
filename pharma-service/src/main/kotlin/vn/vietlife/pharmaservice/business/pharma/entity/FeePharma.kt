@@ -1,9 +1,6 @@
 package vn.vietlife.pharmaservice.business.pharma.entity
 
 import jakarta.persistence.*
-import org.hibernate.annotations.Type
-import vn.vietlife.core.config.enum.FeeStatusEnumType
-import vn.vietlife.core.constant.payment.FeeStatus
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentProjection
 import vn.vietlife.utils.audit.BaseEntity
 import vn.vietlife.utils.audit.HasSiteIdEntity
@@ -14,7 +11,7 @@ import java.time.LocalTime
 import java.util.*
 
 @Entity
-@Table(name = "fee_pharma")
+@Table(schema = "hms", name = "fee_pharma")
 @EntityListeners(value = [HasSiteIdEntityListener::class])
 class FeePharma(
     @Id

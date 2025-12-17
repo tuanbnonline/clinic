@@ -1,7 +1,7 @@
 package vn.vietlife.adminservice.business.auth.entity
 
 //@Entity
-//@Table(name = "user_role_permission")
+//@Table(schema = "system", name = "user_role_permission")
 //@Immutable
 //data class UserRolePermission(
 //    @EmbeddedId

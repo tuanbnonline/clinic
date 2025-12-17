@@ -7,7 +7,7 @@ import java.time.LocalDateTime
 import java.util.*
 
 @Entity
-@Table(name = "fee_return")
+@Table(schema = "hms", name = "fee_return")
 class HmsFeeReturn(
     var patientId: UUID? = null,
     var registerId: UUID? = null,

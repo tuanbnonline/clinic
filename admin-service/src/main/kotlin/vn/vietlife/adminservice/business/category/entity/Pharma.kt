@@ -11,7 +11,7 @@ import vn.vietlife.utils.exception.ErrorCode
 import java.util.*
 
 @Entity
-@Table(name = "sys_pharma")
+@Table(schema = "system", name = "sys_pharma")
 @ErrorCode("PHA")
 class Pharma(
     var codeAccount: String? = null,

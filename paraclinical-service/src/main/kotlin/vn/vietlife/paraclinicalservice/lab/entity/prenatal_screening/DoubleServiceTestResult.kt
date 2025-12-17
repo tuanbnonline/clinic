@@ -7,7 +7,7 @@ import vn.vietlife.paraclinicalservice.lab.entity.AbstractServiceTestResult
 
 @Entity
 //@Immutable
-@Table(name = "double_service_test_result")
+@Table(schema = "hms", name = "double_service_test_result")
 @SQLRestriction("is_deleted = FALSE AND is_active = TRUE")
 class DoubleServiceTestResult(
     var FbHCG: String? = null, //kết quả chất Fb-HCG
