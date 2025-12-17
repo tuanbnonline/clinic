@@ -90,14 +90,14 @@ class ServiceResultRadiologyService(
                 )
             }
 
-            val flagCheck = serviceResultRequest?.registerServiceStatus == RegisterServiceStatus.PENDING_EXECUTION
+//            val flagCheck = serviceResultRequest?.registerServiceStatus == RegisterServiceStatus.PENDING_EXECUTION
 
             val radiology = if (serviceResultRadiology != null) {
                 serviceResultRadiology.apply {
                     resultHeaderId = serviceResultHeaderId
                     this.registerServiceId = registerServiceId
                     accessionNo = null
-                    studyDatetime = if (flagCheck) LocalDateTime.now() else serviceResultRadiology.studyDatetime
+//                    studyDatetime = if (flagCheck) LocalDateTime.now() else serviceResultRadiology.studyDatetime
                     modality = null
                     machineId = serviceResultRequest.machineId
                     imageCount = serviceResultRequest.imageCount
@@ -114,7 +114,7 @@ class ServiceResultRadiologyService(
                     resultHeaderId = serviceResultHeaderId
                     this.registerServiceId = registerServiceId
                     accessionNo = null
-                    studyDatetime = LocalDateTime.now()
+                    studyDatetime = serviceResultRequest?.testDatetime
                     modality = null
                     machineId = serviceResultRequest?.machineId
                     imageCount = serviceResultRequest?.imageCount

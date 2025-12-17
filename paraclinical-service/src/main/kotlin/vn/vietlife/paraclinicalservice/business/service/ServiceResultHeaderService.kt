@@ -7,12 +7,14 @@ import org.springframework.context.annotation.Primary
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.constant.ServiceType
+import vn.vietlife.core.constant.file.ObjectType
 import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 import vn.vietlife.paraclinicalservice.business.dto.response.ServiceResultHeaderStatusResponse
 import vn.vietlife.paraclinicalservice.business.entity.ServiceResultHeader
 import vn.vietlife.paraclinicalservice.business.exception.ServiceResultHeaderNotFoundException
 import vn.vietlife.paraclinicalservice.business.repository.LabServiceResultHeaderJdbcTemplate
 import vn.vietlife.paraclinicalservice.business.repository.ServiceResultHeaderRepository
+import vn.vietlife.paraclinicalservice.business.shared.AttachmentService
 import vn.vietlife.paraclinicalservice.lab.event.LabDeletedPrescribedService
 import vn.vietlife.paraclinicalservice.lab.event.LabPrescribedServiceDeletedEvent
 import vn.vietlife.paraclinicalservice.lab.event.LabPrescribedService
@@ -21,6 +23,7 @@ import vn.vietlife.paraclinicalservice.lab.routine.ResultHeaderPatientProjection
 import vn.vietlife.utils.exception.NotFoundException
 import vn.vietlife.utils.feign.dto.request.paraclinical.DeletedParaclinicalService
 import vn.vietlife.utils.feign.dto.request.paraclinical.PrescribedParaclinicalService
+import vn.vietlife.utils.feign.dto.response.file.AttachmentFeignResponse
 import vn.vietlife.utils.jpa.JpaUtils
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -85,6 +88,7 @@ class ServiceResultHeaderService(
 @Service
 class LabServiceResultHeaderService(
     private val jpaUtils: JpaUtils,
+    private val attachmentService: AttachmentService,
     private val serviceResultHeaderJdbcTemplate: LabServiceResultHeaderJdbcTemplate,
     private val serviceResultHeaderRepository: ServiceResultHeaderRepository,
     private val eventPublisher: ApplicationEventPublisher,
@@ -124,7 +128,14 @@ class LabServiceResultHeaderService(
     }
 
     fun findServiceResultHeaderStatus(): List<ServiceResultHeaderStatusResponse> {
-        return ClsServiceResultHeaderStatus.entries.map { ServiceResultHeaderStatusResponse(it.value, it.name) }
+        return ClsServiceResultHeaderStatus.entries.filter {
+            it != ClsServiceResultHeaderStatus.CANCEL
+                    && it != ClsServiceResultHeaderStatus.PENDING_EXECUTION
+                    && it != ClsServiceResultHeaderStatus.TAKE_IN
+                    && it != ClsServiceResultHeaderStatus.CONFIRMED
+                    && it != ClsServiceResultHeaderStatus.DRAFT
+        }
+            .map { ServiceResultHeaderStatusResponse(it.value, it.name) }
     }
 
     fun findPatientDTOByRegisterOrderId(registerOrderId: UUID): ResultHeaderPatientProjection {
@@ -135,7 +146,11 @@ class LabServiceResultHeaderService(
 
     fun findRoutineServiceResultHeaderStatus(): List<ServiceResultHeaderStatusResponse> {
         return ClsServiceResultHeaderStatus.entries.mapNotNull {
-            if (it == ClsServiceResultHeaderStatus.DRAFT || it == ClsServiceResultHeaderStatus.TAKE_IN || it == ClsServiceResultHeaderStatus.TAKE_OUT
+            if (it == ClsServiceResultHeaderStatus.DRAFT
+                || it == ClsServiceResultHeaderStatus.RECEIVED
+                || it == ClsServiceResultHeaderStatus.PENDING_EXECUTION
+                || it == ClsServiceResultHeaderStatus.TAKE_IN
+                || it == ClsServiceResultHeaderStatus.TAKE_OUT
                 || it == ClsServiceResultHeaderStatus.CONFIRMED
                 || it == ClsServiceResultHeaderStatus.PENDING_CONFIRMATION
             )
@@ -148,7 +163,15 @@ class LabServiceResultHeaderService(
 
     fun findOtherServiceResultHeaderStatus(): List<ServiceResultHeaderStatusResponse> {
         return ClsServiceResultHeaderStatus.entries.mapNotNull {
-            if (it == ClsServiceResultHeaderStatus.DRAFT || it == ClsServiceResultHeaderStatus.TAKE_IN || it == ClsServiceResultHeaderStatus.TAKE_OUT)
+            if (
+                it == ClsServiceResultHeaderStatus.DRAFT
+                || it == ClsServiceResultHeaderStatus.RECEIVED
+                || it == ClsServiceResultHeaderStatus.CONFIRMED
+                || it == ClsServiceResultHeaderStatus.PENDING_EXECUTION
+                || it == ClsServiceResultHeaderStatus.TAKE_IN
+                || it == ClsServiceResultHeaderStatus.TAKE_OUT
+                || it == ClsServiceResultHeaderStatus.CANCEL
+            )
                 null
             else
                 ServiceResultHeaderStatusResponse(it.value, it.name)
@@ -184,7 +207,7 @@ class LabServiceResultHeaderService(
         }
     }
 
-    fun softDeleteAllByResultHeaderIdIn(resultHeaderIds: List<UUID>){
+    fun softDeleteAllByResultHeaderIdIn(resultHeaderIds: List<UUID>) {
         serviceResultHeaderRepository.softDeleteAllByResultHeaderIdIn(resultHeaderIds)
     }
 
@@ -202,5 +225,12 @@ class LabServiceResultHeaderService(
                     }
             }
         eventPublisher.publishEvent(LabPrescribedServiceDeletedEvent(deletedPrescribedServices))
+    }
+
+    fun getAllAttachmentByResultHeaderId(resultHeaderId: UUID): List<AttachmentFeignResponse> {
+        return attachmentService.getAllAttachmentByObjectIdAndObjectType(
+            resultHeaderId,
+            ObjectType.SERVICE_RESULT_HEADER
+        )
     }
 }

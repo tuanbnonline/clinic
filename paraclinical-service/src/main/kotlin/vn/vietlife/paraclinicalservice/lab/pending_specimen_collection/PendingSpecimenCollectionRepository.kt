@@ -6,12 +6,13 @@ import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import vn.vietlife.core.constant.outpatient.RegisterOrderStatus
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenRepository
+import java.util.UUID
 
 @Repository
 interface PendingSpecimenCollectionRepository : SpecimenRepository {
     @Query(
         """
-        SELECT 
+        SELECT DISTINCT ON (hro.created_at,hro.register_order_number)
             clsp.sid AS sid,
             hr.code AS registerCode,
             hp.full_name AS patientName,
@@ -19,6 +20,7 @@ interface PendingSpecimenCollectionRepository : SpecimenRepository {
             hp.phone_number AS phoneNumber,
             hp.full_address AS fullAddress,
             hro.register_order_number AS registerOrderNumber,
+            hro.id AS registerOrderId,
             hro.status AS registerOrderStatus,
             hro.payment_status AS paymentStatus,
             hro.is_out_service AS outService,
@@ -32,17 +34,19 @@ interface PendingSpecimenCollectionRepository : SpecimenRepository {
             sd_dept_service.name AS deptServiceName,
             ssg.name AS serviceGroupName,
             clsp.sample_type AS sampleType,
-            clsp.collected_at AS collectedAt
+            clsp.collected_at AS collectedAt,
+            rs.is_pay_before AS payBefore
         FROM hms.specimen clsp
         LEFT JOIN hms.register hr ON hr.id=clsp.register_id AND hr.is_deleted = FALSE AND hr.is_active = TRUE
         LEFT JOIN hms.register_order hro ON hro.id=clsp.register_order_id AND hro.is_deleted = FALSE AND hro.is_active = TRUE
+        LEFT JOIN hms.register_service rs ON rs.register_order_id = hro.id AND rs.is_deleted = FALSE AND rs.is_active = TRUE
         LEFT JOIN hms.patient hp ON hp.id=clsp.patient_id AND hp.is_deleted = FALSE AND hp.is_active = TRUE
         LEFT JOIN system.sys_department  sd_dept_order ON sd_dept_order.id=hro.dept_order AND sd_dept_order.is_deleted = FALSE AND sd_dept_order.is_active = TRUE
         LEFT JOIN system.sys_employee se ON se.id=hro.user_order AND se.is_deleted = FALSE AND se.is_active = TRUE
         LEFT JOIN system.sys_service_group ssg ON ssg.id=hro.service_group_id AND ssg.is_deleted = FALSE AND ssg.is_active = TRUE
         LEFT JOIN system.sys_department sd_dept_service ON sd_dept_service.id=hro.dept_service AND sd_dept_service.is_deleted = FALSE AND sd_dept_service.is_active = TRUE
         WHERE
-            hro.status = ANY(CAST(:#{#searchModel.registerOrderStatuses} AS hms.register_order_status[]))
+             (:#{#searchModel.registerOrderStatuses.length == 0 } OR hro.status = ANY(CAST(:#{#searchModel.registerOrderStatuses} AS hms.register_order_status[])))
             AND (coalesce(:#{#searchModel.sid},null) is null or lower(clsp.sid) like concat('%',lower(:#{#searchModel.sid}),'%') )
             AND (coalesce(:#{#searchModel.registerCode},null) is null or lower(hro.reg_num) like concat('%',lower(:#{#searchModel.registerCode}),'%') )
             AND (coalesce(:#{#searchModel.pid},null) is null or lower(hp.code) like concat('%',lower(:#{#searchModel.pid}),'%') )
@@ -51,21 +55,25 @@ interface PendingSpecimenCollectionRepository : SpecimenRepository {
             AND (coalesce(:#{#searchModel.fromDateOrder},null) is null or DATE (clsp.order_at) >= :#{#searchModel.fromDateOrder} )
             AND (coalesce(:#{#searchModel.toDateOrder},null) is null or DATE (clsp.order_at) <= :#{#searchModel.toDateOrder} )
             
-            AND (:#{#searchModel.serviceGroupIds.isEmpty()} = TRUE OR hro.service_group_id IN :#{#searchModel.serviceGroupIds})
-            AND (:#{#searchModel.deptOrders.isEmpty()} = TRUE OR hro.dept_order IN :#{#searchModel.deptOrders})
+            AND (:#{#searchModel.serviceGroupIds.isEmpty()} OR hro.service_group_id IN :#{#searchModel.serviceGroupIds})
+            AND (:#{#searchModel.deptOrders.isEmpty()} OR hro.dept_order IN :#{#searchModel.deptOrders})
             AND (:#{#searchModel.requestTypes.isEmpty()} OR hr.request_type IN :#{#searchModel.requestTypes} )
-            AND (:#{#searchModel.scopes.isEmpty()} = TRUE OR hro.scope IN :#{#searchModel.scopes})
+            AND (:#{#searchModel.scopes.isEmpty()} OR hro.scope IN :#{#searchModel.scopes})
             AND clsp.is_deleted = false
             AND clsp.is_active = true
             AND hro.service_group_id IN (
                 SELECT DISTINCT sssd.group_service_id FROM system.sys_service_dept sssd
-                WHERE sssd.dept_id IN :#{#searchModel.deptServices} AND sssd.site_id=:#{#searchModel.siteId} AND sssd.is_deleted = FALSE AND sssd.is_active = TRUE 
+                JOIN system.sys_user_dept sud ON sud.dept_id=sssd.dept_id
+                WHERE  (:#{#searchModel.deptServices.isEmpty()} OR sud.dept_id IN :#{#searchModel.deptServices}) 
+                        AND sud.user_id=:userId AND sud.site_id=:siteId AND sssd.is_deleted = FALSE AND sssd.is_active = TRUE 
             )
-        ORDER BY hro.created_at ASC 
+        ORDER BY hro.created_at DESC, hro.register_order_number
     """, nativeQuery = true
     )
     fun search(
         searchModel: PendingSpecimenCollectionSearch,
+        userId: UUID? = null,
+        siteId: UUID? = null,
         pageable: Pageable
     ): Page<PendingSpecimenCollectionSearchResponse>
 

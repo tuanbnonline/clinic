@@ -1,6 +1,8 @@
 package vn.vietlife.pharmaservice.business.pharmaStandard.entity
 
 import jakarta.persistence.*
+import org.hibernate.annotations.Type
+import vn.vietlife.core.config.enum.ScopeEnumType
 import vn.vietlife.core.constant.Scope
 import vn.vietlife.utils.audit.BaseEntity
 import vn.vietlife.utils.exception.ErrorCode
@@ -16,6 +18,8 @@ class ServicePharmaStandard(
     var serviceId: UUID? = null,
     var code: String? = null,
     var name: String? = null,
+    @Type(ScopeEnumType::class)
+    @Column(columnDefinition = "hms.scope")
     var scope: Scope? = null,
     var note: String? = null,
     var isActive: Boolean? = true,

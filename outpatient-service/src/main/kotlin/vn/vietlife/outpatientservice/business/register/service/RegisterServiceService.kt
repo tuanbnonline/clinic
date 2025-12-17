@@ -17,6 +17,7 @@ import vn.vietlife.core.constant.outpatient.*
 import vn.vietlife.core.constant.payment.FeeStatus
 import vn.vietlife.exporter.ExcelExporter
 import vn.vietlife.outpatientservice.business.event.RegisterServiceExecutedEvent
+import vn.vietlife.outpatientservice.business.event.RegistrationServiceDeletedEvent
 import vn.vietlife.outpatientservice.business.event.RegistrationServicePendingEvent
 import vn.vietlife.outpatientservice.business.examination.dto.response.projection.PrescribedServiceResponse
 import vn.vietlife.outpatientservice.business.examination.dto.response.projection.PrescribedServicesProjection
@@ -43,6 +44,7 @@ import vn.vietlife.utils.exception.NotFoundException
 import vn.vietlife.utils.exception.OperationException
 import vn.vietlife.utils.exception.ValidationException
 import vn.vietlife.utils.feign.AdminClient
+import vn.vietlife.utils.feign.dto.request.paraclinical.DeletedParaclinicalService
 import vn.vietlife.utils.feign.dto.response.CategoryFeignResponseDTO
 import vn.vietlife.utils.feign.dto.response.ServiceFeignResponse
 import vn.vietlife.utils.feign.dto.response.ServiceGroupFeignResponse
@@ -286,7 +288,8 @@ class RegisterServiceService(
             val registerOrderIds = updatedServices.mapNotNull { it.registerOrderId }
             val mapUpdatedServices = updatedServices.associateBy { it.registerServiceId }
 
-            val savedRegisterServices = registerServiceRepository.findByIdInAndIsDeletedFalseAndIsActiveTrue(registerServiceIds)
+            val savedRegisterServices =
+                registerServiceRepository.findByIdInAndIsDeletedFalseAndIsActiveTrue(registerServiceIds)
             val savedRegisterOrders = registerOrderRepository.findByIdIn(registerOrderIds)
             val mapPrescribedServices = prescribedServices.associateBy { it.registerServiceId }
             val mapRegisterOrders = savedRegisterOrders.associateBy { it.id }
@@ -336,6 +339,7 @@ class RegisterServiceService(
             }
         }
 
+        var newRegisterServices = mutableListOf<RegisterServiceEntity>()
         if (newServices.isNotEmpty()) {
             val newServiceIds = newServices.mapNotNull { it.serviceId }
             val examServiceIds = examService.getMedicalExamServiceIds(newServiceIds)
@@ -376,7 +380,7 @@ class RegisterServiceService(
             }
 
             mapRegisterOrders(restServices, register, examId, siteId!!)
-            registerServices.addAll(restServices.map {
+            newRegisterServices = registerServiceRepository.saveAll(restServices.map {
                 RegisterServiceEntity(
                     register,
                     it,
@@ -388,6 +392,31 @@ class RegisterServiceService(
         }
 
         registerServiceRepository.saveAll(registerServices)
+
+        //Anh Cử xử lý tiếp sinh SID theo newRegisterServices, deletedServices
+        newRegisterServices.map { it.id!! }.takeIf { it.isNotEmpty() }?.let {
+            eventPublisher.publishEvent(RegistrationServicePendingEvent(it))
+        }
+
+        val serviceGroupIds = registerServices.map { it.serviceGroupId!! }.toSet()
+        val serviceGroupMap = adminClient.findAllServiceGroupByIdIn(serviceGroupIds).run {
+            if (status == HttpStatus.OK.value()) data.content else throw OperationException(
+                "findAllServiceGroupByIdIn.Failed",
+                message!!
+            )
+        }.associateBy { it.id }
+
+        deletedServices.map {
+            DeletedParaclinicalService().apply {
+                registerOrderId = it.registerOrderId
+                registerServiceId = it.registerServiceId
+                serviceTypeCode = serviceGroupMap[it.serviceGroupId]!!.typeCode
+                serviceGroupId = it.serviceGroupId
+                serviceGroupCode = serviceGroupMap[it.serviceGroupId]!!.code
+            }
+        }.let {
+            eventPublisher.publishEvent(RegistrationServiceDeletedEvent(it))
+        }
 
         return getPrescribedServices(register.id!!, examId)
     }
@@ -551,11 +580,6 @@ class RegisterServiceService(
                 order
             }
             registerOrderRepository.saveAll(updatedOrders)
-
-
-            //Push Event tới CLS khi thanh toan xong
-            val registerServiceIds = registerServices.mapNotNull { it.id }
-            eventPublisher.publishEvent(RegistrationServicePendingEvent(registerServiceIds))
 
             return registerServices
         } catch (e: Exception) {
@@ -812,7 +836,7 @@ class RegisterServiceService(
     }
 
     fun findAllById(registerServiceIds: List<UUID>): List<RegisterServiceEntity> {
-        return registerServiceRepository.findAllById(registerServiceIds)
+        return registerServiceRepository.findByIdInAndIsDeletedFalseAndIsActiveTrue(registerServiceIds)
     }
 
     fun getLstRSParaclinicalTest(
@@ -868,6 +892,11 @@ class RegisterServiceService(
                 it.status = registerServiceStatus
                 it.userService = userService
                 it.isFilm = isFilm
+                it.startTime = if (registerServiceStatus == RegisterServiceStatus.EXECUTING)
+                    LocalDateTime.now()
+                else
+                    entity.startTime
+
                 registerServiceRepository.save(it)
             }
         } catch (e: Exception) {
@@ -933,7 +962,8 @@ class RegisterServiceService(
             deptService = registerServiceInfo.deptService,
             userService = registerServiceInfo.userService,
             additionalFee = registerServiceInfo.additionalFee ?: BigDecimal.ZERO,
-            source = RegisterServiceSource.REGISTER
+            source = RegisterServiceSource.REGISTER,
+            isFilm = registerServiceInfo.isFilm,
         )
 
         registerServiceEntity.apply {
@@ -1179,18 +1209,16 @@ class RegisterServiceService(
         registerOrderRepository.save(registerOrder)
     }
 
-    fun updateRegisterServiceStatus(registerServiceIds: List<UUID>, status: RegisterServiceStatus) {
-        val registerServices = registerServiceRepository.findAllById(registerServiceIds)
-        registerServices.forEach {
-            it.status = status
+    fun updateRegisterServiceStatus(registerServiceId: UUID, status: RegisterServiceStatus) {
+        val registerService = findById(registerServiceId)
+        if (status == RegisterServiceStatus.EXECUTED) {
+            registerService.status = RegisterServiceStatus.EXECUTED
+            registerOrderService.updateRegisterOrderStatus(
+                registerService.registerOrderId!!, RegisterOrderStatus.EXECUTED
+            )
+            return
         }
-        registerServices.map { it.registerId!! }
-            .toSet()
-            .toList()
-            .takeIf { it.isNotEmpty() }
-            ?.let {
-                registerRepository.findAllById(it)
-            }
+        registerService.status = status
     }
 
 

@@ -14,8 +14,7 @@ class RegisterOrderExecutedEvent(
 
 //Cap nhat NoiGui, Nguoi Gui
 class RegisterOrderSendOutUpdatedEvent(
-    var registerOrderNumber: String,
-    var deptSendOut: UUID,
+    var registerOrderId: UUID,
 )
 
 //Chuyen Phieu CD Qua Gui Ngoai

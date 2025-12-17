@@ -4,9 +4,10 @@ import java.time.LocalDate
 import java.util.*
 
 interface BatchStorageProjection {
-    fun getStorageStockQuantityId(): UUID?
-    fun getBatchNumber(): String?
-    fun getPriceCost(): Double?
-    fun getExpireDate(): LocalDate?
-    fun getQuantity(): Long?
+    var storageStockQuantityId: UUID?
+    var batchNumber: String?
+    var priceCost: Double?
+    var expireDate: LocalDate?
+    var quantity: Long?
+    var docRef: UUID?
 }

@@ -11,5 +11,6 @@ abstract class AbstractLabSearch {
     var registerOrderNumber: String? = null
     var serviceGroupCodes: MutableList<String>? = mutableListOf()
     var resultHeaderStatuses: Array<String>? = emptyArray()
-
+    var sid: String? = null
+    var isOutService: Boolean = false
 }

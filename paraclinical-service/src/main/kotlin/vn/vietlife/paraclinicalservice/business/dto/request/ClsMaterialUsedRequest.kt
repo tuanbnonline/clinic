@@ -15,17 +15,24 @@ import java.util.*
 
 data class ClsMaterialUsedRequest(
     var id: UUID? = null,
+    var patientId: UUID? = null,
+    var registerId: UUID? = null,
+    var priceType: UUID? = null,
+    var servicesId: UUID? = null,
     var storageOrderId: UUID? = null,
     var storageOutId: UUID? = null,
     var resultHeaderId: UUID? = null,
+    var registerServiceId: UUID? = null,
     var items: MutableList<ClsMaterialsUsedItems> = mutableListOf(),
 ) {
     fun toClsMaterialsUsed(): ClsMaterialsUsed {
         return ClsMaterialsUsed(
             id = this.id,
+            patientId = this.patientId,
             resultHeaderId = this.resultHeaderId,
             storageOrderId = this.storageOrderId,
             storageOutId = this.storageOutId,
+            registerServiceId = this.registerServiceId,
         )
     }
 
@@ -95,10 +102,10 @@ data class ClsMaterialsUsedItems(
             priceSell = this.pricePurchase,
             totalCostValue = (this.pricePurchase ?: BigDecimal.ZERO).plusMC(BigDecimal(this.quantity ?: 0.0)),
             docReceiptId = this.docReceiptId!!,
-            docRef = this.docRef!!,
+            docRef = this.docReceiptId!!,
             batchNumber = this.batchNumber!!,
             priceCost = this.priceCost?.toDouble() ?: 0.0,
-            pricePurchase = this.pricePurchase
+            pricePurchase = this.pricePurchase ?: BigDecimal.ZERO,
 
         )
     }

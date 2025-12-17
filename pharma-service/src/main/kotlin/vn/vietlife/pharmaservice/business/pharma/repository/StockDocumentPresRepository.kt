@@ -11,6 +11,8 @@ import vn.vietlife.pharmaservice.business.pharma.dto.request.PresPatientSearchRe
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentPresDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.PresPatientSearchProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentPresProjection
+import vn.vietlife.pharmaservice.business.pharma.entity.FeePharmaStockDoc
+import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentPres
 import java.util.*
 
@@ -110,7 +112,7 @@ interface StockDocumentPresRepository : JpaRepository<StockDocumentPres, UUID> {
         retailCode: StockDocPurpose = StockDocPurpose.XBLNT,
         pharmaStockDocumentExported: StockDocumentStatus = StockDocumentStatus.EXPORTED,
 
-    ): Page<StockDocumentPresProjection>
+        ): Page<StockDocumentPresProjection>
 
 
     @Query(
@@ -143,9 +145,60 @@ interface StockDocumentPresRepository : JpaRepository<StockDocumentPres, UUID> {
         retailCode: StockDocPurpose = StockDocPurpose.XBLNT,
         pharmaStockDocumentWaitingExport: StockDocumentStatus = StockDocumentStatus.WAITING_EXPORT,
 
-    ): Page<StockDocumentPresProjection>
+        ): Page<StockDocumentPresProjection>
 
 
-    fun findFirstByPrescriptionId(prescriptionId: UUID): StockDocumentPres
+    @Query(
+        """
+        select sdp
+        from StockDocument sd  
+            left join StockDocumentPres sdp on sdp.psdId = sd.id 
+        where sdp.id = :prescriptionId
+        and sd.isDeleted = false
+        and 
+            not exists (
+                select 1
+                from FeePharma f
+                    left join FeePharmaStockDoc fpst on f.id = fpst.feeId
+                where fpst.stockDocId = sd.id
+                and f.isDeleted = false
+            )
+    """
+    )
+    fun findFirstByPrescriptionId(prescriptionId: UUID): StockDocumentPres?
+
+    //Tìm chứng từ gắn với đơn thuốc mà chưa thanh toán
+    @Query(
+        """
+        select sd
+        from StockDocument sd  
+            left join StockDocumentPres sdp on sdp.psdId = sd.id 
+        where sdp.prescriptionId = :prescriptionId
+        and sd.isDeleted = false
+        and 
+            not exists (
+                select 1
+                from FeePharma f
+                    left join FeePharmaStockDoc fpst on f.id = fpst.feeId
+                where fpst.stockDocId = sd.id
+                and f.isDeleted = false
+            )
+    """
+    )
+    fun findStockDocumentByPrescriptionIdUnPaid(prescriptionId: UUID): StockDocument?
     fun deleteByPrescriptionId(prescriptionId: UUID)
+
+
+    fun findByPsdIdAndPrescriptionId(psdId: UUID, prescriptionId: UUID): StockDocumentPres
+
+    @Query(
+        """
+        select fpsd
+        from StockDocument sd
+            left join FeePharmaStockDoc fpsd on sd.id = fpsd.stockDocId
+        where sd.id = :psdId
+    """
+    )
+    fun getFeePharmaByPsdId(psdId: UUID): FeePharmaStockDoc?
+
 }

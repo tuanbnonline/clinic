@@ -21,6 +21,7 @@ interface ServicePharmaStandardRepository : JpaRepository<ServicePharmaStandard,
         and (coalesce(:#{#search.serviceId},null) is null or sps.service_id = :#{#search.serviceId} )
         and (coalesce(:#{#search.name},null) is null or sps.name = :#{#search.name} )
         and (coalesce(:#{#search.id},null) is null or sps.id = :#{#search.id} )
+        and (coalesce(:#{#search.isActive},null) is null or sps.is_active = :#{#search.isActive} )
         and (coalesce(:#{#search.keyword},null) is null or unaccent(sps.name) ilike concat('%',unaccent(:#{#search.keyword}),'%')
                 or unaccent(sps.code) ilike concat('%',unaccent(:#{#search.keyword}),'%')
          )

@@ -59,6 +59,7 @@
 	<field name="labAnalyzerCode" class="java.lang.String"/>
 	<field name="abnormalFlag" class="java.lang.String"/>
 	<field name="testParameter" class="java.lang.Boolean"/>
+	<field name="typeData" class="java.lang.String"/>
 	<variable name="CurrentPageNumber" calculation="System" class="java.util.concurrent.atomic.AtomicInteger">
 		<initialValueExpression><![CDATA[new java.util.concurrent.atomic.AtomicInteger(1)]]></initialValueExpression>
 	</variable>
@@ -210,27 +211,34 @@
 				</box>
 			</element>
 			<element kind="textField" uuid="6b13817a-1575-447a-8d80-63f370079e44" stretchType="NoStretch" x="30" y="0" width="100" height="15" fontName="Times New Roman" vTextAlign="Middle" style="title">
-				<expression><![CDATA[$F{parameterName}]]></expression>
+				<expression><![CDATA[$F{testParameter}==true?$F{parameterName} : $F{serviceName}]]></expression>
 				<box topPadding="0" leftPadding="5" bottomPadding="0" rightPadding="0" style="title">
 					<pen lineWidth="0.5" lineColor="#000000"/>
 				</box>
 			</element>
 			<element kind="textField" uuid="373d3e5c-c8c0-4ad5-a72c-6ba09cc6bedd" stretchType="NoStretch" x="130" y="0" width="60" height="15" fontName="Times New Roman" hTextAlign="Center" vTextAlign="Middle">
-				<printWhenExpression><![CDATA[($F{abnormalFlag}).equals("NORMAL")]]></printWhenExpression>
+				<printWhenExpression><![CDATA[$F{abnormalFlag}.equals("NORMAL")]]></printWhenExpression>
+				<expression><![CDATA[$F{resultValue}]]></expression>
+				<box topPadding="0" leftPadding="5" bottomPadding="0" rightPadding="5">
+					<pen lineWidth="0.5" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="textField" uuid="373d3e5c-c8c0-4ad5-a72c-6ba09cc6bedd" stretchType="NoStretch" x="130" y="0" width="60" height="15" fontName="Times New Roman" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<printWhenExpression><![CDATA[$F{abnormalFlag}.equals("HIGH") && $F{typeData}.equals("TEXT")]]></printWhenExpression>
 				<expression><![CDATA[$F{resultValue}]]></expression>
 				<box topPadding="0" leftPadding="5" bottomPadding="0" rightPadding="5">
 					<pen lineWidth="0.5" lineColor="#000000"/>
 				</box>
 			</element>
 			<element kind="textField" uuid="373d3e5c-c8c0-4ad5-a72c-6ba09cc6bedd" stretchType="NoStretch" x="130" y="0" width="60" height="15" fontName="Times New Roman" bold="true" hTextAlign="Left" vTextAlign="Middle">
-				<printWhenExpression><![CDATA[($F{abnormalFlag}).equals("LOW")]]></printWhenExpression>
+				<printWhenExpression><![CDATA[$F{abnormalFlag}.equals("LOW") && $F{typeData}.equals("NUMERIC")]]></printWhenExpression>
 				<expression><![CDATA[$F{resultValue}]]></expression>
 				<box topPadding="0" leftPadding="5" bottomPadding="0" rightPadding="5">
 					<pen lineWidth="0.5" lineColor="#000000"/>
 				</box>
 			</element>
 			<element kind="textField" uuid="373d3e5c-c8c0-4ad5-a72c-6ba09cc6bedd" stretchType="NoStretch" x="130" y="0" width="60" height="15" fontName="Times New Roman" bold="true" hTextAlign="Right" vTextAlign="Middle">
-				<printWhenExpression><![CDATA[($F{abnormalFlag}).equals("HIGH")]]></printWhenExpression>
+				<printWhenExpression><![CDATA[$F{abnormalFlag}.equals("HIGH") && $F{typeData}.equals("NUMERIC")]]></printWhenExpression>
 				<expression><![CDATA[$F{resultValue}]]></expression>
 				<box topPadding="0" leftPadding="5" bottomPadding="0" rightPadding="5">
 					<pen lineWidth="0.5" lineColor="#000000"/>

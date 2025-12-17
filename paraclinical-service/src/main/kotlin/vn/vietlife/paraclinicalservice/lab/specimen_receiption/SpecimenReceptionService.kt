@@ -57,9 +57,10 @@ class SpecimenReceptionService(
         adminClient.getEmployeeById(param.collectedBy!!).run {
             if (this.status == HttpStatus.OK.value()) this.data else throw ValidationException(
                 "collectedBy.invalid",
-                "collectedBy.invalid"
+                "Người lấy mẫu không hợp lệ."
             )
         }
+
         val specimen = specimenService.findBySid(sid)
         modelMapper.map(param, specimen)
         specimen.status = SpecimenStatus.COLLECTED
@@ -75,23 +76,30 @@ class SpecimenReceptionService(
             specimen.estimateAt = now.plusMinutes(it.toLong())
         }
 
+        val isOutService =
+            specimenReceptionJDBCClient.findIsOutServiceByRegisterOrderId(specimen.registerOrderId!!).orElseThrow {
+                NotFoundException("registerOrder.notFound", "Không tìm thấy phiếu chỉ dịnh")
+            }
+
+        val status =
+            if (isOutService) ClsServiceResultHeaderStatus.RECEIVED else ClsServiceResultHeaderStatus.PROCESSING
         val serviceResultHeaders = labServiceResultHeaderService.findAllByRegisterOrderId(specimen.registerOrderId!!)
         serviceResultHeaders.forEach {
-            it.status = ClsServiceResultHeaderStatus.PROCESSING
+            it.status = status
         }
         eventPublisher.publishEvent(Lab2LisEvent(sid))
 
         serviceResultHeaders.map { it.registerOrderId!! }.takeIf {
             it.isNotEmpty()
         }?.let {
-            outpatientClient.updateRegisterOrderStatus(it, RegisterOrderStatus.EXECUTING)
+//            outpatientClient.updateRegisterOrderStatus(it, RegisterOrderStatus.EXECUTING)
         }
 
         serviceResultHeaders.mapNotNull { it.registerServiceId }
             .takeIf {
                 it.isNotEmpty()
-            }?.let {
-                outpatientClient.updateRegisterServiceStatus(it, RegisterServiceStatus.EXECUTING)
+            }?.forEach { registerServiceId ->
+                outpatientClient.updateRegisterServiceStatus(registerServiceId, RegisterServiceStatus.EXECUTING)
             }
     }
 

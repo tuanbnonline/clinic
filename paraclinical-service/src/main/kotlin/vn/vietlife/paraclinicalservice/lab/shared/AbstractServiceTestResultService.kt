@@ -5,9 +5,14 @@ import org.springframework.context.ApplicationEventPublisher
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.core.constant.file.ObjectType
+import vn.vietlife.core.constant.outpatient.RegisterOrderStatus
+import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
+import vn.vietlife.core.constant.outpatient.ServiceResultTestStatus
 import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 import vn.vietlife.paraclinicalservice.business.entity.ServiceResultHeader
 import vn.vietlife.paraclinicalservice.business.service.LabServiceResultHeaderService
+import vn.vietlife.paraclinicalservice.business.shared.AttachmentService
+import vn.vietlife.paraclinicalservice.lab.entity.AbstractServiceTestResult
 import vn.vietlife.paraclinicalservice.lab.event.RegisterOrderExecutedEvent
 import vn.vietlife.paraclinicalservice.lab.event.RegisterServiceExecutedEvent
 import vn.vietlife.paraclinicalservice.lab.shared.dto.ResultHeaderRequest
@@ -16,6 +21,7 @@ import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenService
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.NotFoundException
 import vn.vietlife.utils.exception.OperationException
+import vn.vietlife.utils.feign.OutpatientClient
 import java.time.LocalDateTime
 import java.util.*
 
@@ -25,6 +31,7 @@ abstract class AbstractServiceTestResultService(
     open val specimenService: SpecimenService,
     open val modelMapper: ModelMapper,
     open val attachmentService: AttachmentService,
+    open val outpatientClient: OutpatientClient,
     open val requestUtils: RequestUtils,
 ) {
     val SERVICE_TEST_RESULT_NOT_FOUND = NotFoundException("serviceTestResult.notFound", "Không tìm thấy kết quả.")
@@ -32,9 +39,16 @@ abstract class AbstractServiceTestResultService(
         OperationException("serviceTestResult.isAllConfirmed", "Kết quả chưa được xác nhận.")
 
     abstract fun confirmServiceTestResult(resultHeaderId: UUID, serviceId: UUID)
+
     abstract fun isAllConfirmed(resultHeaderId: UUID): Boolean
 
+    //SERVICE TEST RESULT
+    abstract fun getServiceTestResultByResultHeaderIdAndServiceId(
+        resultHeaderId: UUID,
+        serviceId: UUID
+    ): AbstractServiceTestResult
 
+    //Service RESULT HEADER
     fun getServiceResultHeaderByResultHeaderId(resultHeaderId: UUID): ServiceResultHeader {
         return labServiceResultHeaderService.findById(resultHeaderId)
     }
@@ -75,6 +89,20 @@ abstract class AbstractServiceTestResultService(
         return serviceResultHeader
     }
 
+    open fun cancelConfirmationServiceTestResult(resultHeaderId: UUID, serviceId: UUID) {
+        val serviceTestResult = getServiceTestResultByResultHeaderIdAndServiceId(resultHeaderId, serviceId)
+        serviceTestResult.status = ServiceResultTestStatus.DRAFT
+    }
+
+    //Hủy Xác Nhận
+    @Transactional
+    open fun cancelConfirmationResult(resultHeaderId: UUID, serviceId: UUID) {
+        cancelConfirmationServiceTestResult(resultHeaderId, serviceId)
+        val serviceResultHeader = getServiceResultHeaderByResultHeaderId(resultHeaderId)
+        serviceResultHeader.status = ClsServiceResultHeaderStatus.PENDING_CONFIRMATION
+    }
+
+
     @Transactional
     open fun confirmResult(resultHeaderId: UUID, serviceId: UUID) {
         val serviceResultHeader = getServiceResultHeaderByResultHeaderId(resultHeaderId)
@@ -100,9 +128,15 @@ abstract class AbstractServiceTestResultService(
         serviceResultHeader.signedAt = LocalDateTime.now()
 
         if (serviceResultHeader.registerServiceId == null)
-            eventPublisher.publishEvent(RegisterOrderExecutedEvent(serviceResultHeader.registerOrderId!!))
+            outpatientClient.updateRegisterOrderStatus(
+                serviceResultHeader.registerOrderId!!,
+                RegisterOrderStatus.EXECUTED
+            )
         else
-            eventPublisher.publishEvent(RegisterServiceExecutedEvent(serviceResultHeader.registerServiceId!!))
+            outpatientClient.updateRegisterServiceStatus(
+                serviceResultHeader.registerServiceId!!,
+                RegisterServiceStatus.EXECUTED
+            )
         return serviceResultHeader
     }
 }

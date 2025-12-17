@@ -28,5 +28,9 @@ interface RegisterServiceCoordination {
     val patientId: UUID?
     val registerId: UUID?
     val registerType: UUID?
+    val registerTypeName: String?
     val preliminaryDiagnosis: String?
+    val startTime: LocalDateTime?
+    val priceType: UUID?
+    val priceTypeName: String?
 }

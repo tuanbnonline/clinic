@@ -56,7 +56,6 @@ class LabTestResultService(
 
         val prescribedServiceGroupBy = prescribedServices.groupBy { it.separatePrint!! }
         val serviceResultHeaders = prescribedServiceGroupBy.map { (separatePrint, group) ->
-
             if (separatePrint)
                 group.map {
                     modelMapper.map(it, ServiceResultHeader::class.java)
@@ -78,17 +77,6 @@ class LabTestResultService(
                         )
                         status = ClsServiceResultHeaderStatus.DRAFT
                     }
-//                    ServiceResultHeader().apply {
-//                        code = serviceResultHeaderService.generateCode(
-//                            prescribedService.serviceTypeCode!!
-//                        )
-//                        this@apply.registerOrderId = registerOrderId
-//                        serviceGroupId = prescribedService.serviceGroupId
-//                        registerOrderNumber = prescribedService.registerOrderNumber
-//                        deptService = prescribedService.deptService
-//                        isSentOut = prescribedService.isSentOut
-//                        status = ClsServiceResultHeaderStatus.DRAFT
-//                    }
                 }
             }
         }.flatMap {

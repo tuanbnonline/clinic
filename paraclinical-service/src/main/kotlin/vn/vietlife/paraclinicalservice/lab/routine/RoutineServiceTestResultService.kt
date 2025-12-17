@@ -19,12 +19,14 @@ import vn.vietlife.paraclinicalservice.lab.event.CytologyPrescribedServiceDelete
 import vn.vietlife.paraclinicalservice.lab.event.Lis2LabTestResultEvent
 import vn.vietlife.paraclinicalservice.lab.event.RoutinePrescribedServiceEvent
 import vn.vietlife.paraclinicalservice.lab.shared.AbstractServiceTestResultService
-import vn.vietlife.paraclinicalservice.lab.shared.AttachmentService
+import vn.vietlife.paraclinicalservice.business.shared.AttachmentService
+import vn.vietlife.paraclinicalservice.lab.entity.AbstractServiceTestResult
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenService
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenTestRepository
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.OperationException
 import vn.vietlife.utils.feign.LisClient
+import vn.vietlife.utils.feign.OutpatientClient
 import vn.vietlife.utils.feign.dto.RefRangeServiceParameterFeignRequest
 import vn.vietlife.utils.feign.dto.ServiceParameterFeignRequest
 import java.time.LocalDateTime
@@ -43,12 +45,14 @@ class RoutineServiceTestResultService(
     attachmentService: AttachmentService,
     requestUtils: RequestUtils,
     modelMapper: ModelMapper,
+    outpatientClient: OutpatientClient
 ) : AbstractServiceTestResultService(
     eventPublisher,
     labServiceResultHeaderService,
     specimenService,
     modelMapper,
     attachmentService,
+    outpatientClient,
     requestUtils
 ) {
     fun searchTestResult(searchModel: RoutineTestResultLabSearch, pageable: Pageable): Page<RoutineTestResultSearchResponse> {
@@ -151,6 +155,13 @@ class RoutineServiceTestResultService(
     override fun isAllConfirmed(resultHeaderId: UUID): Boolean {
         return routineServiceTestResultRepository.findAllByResultHeaderId(resultHeaderId)
             .all { it.status == ServiceResultTestStatus.CONFIRM }
+    }
+
+    override fun getServiceTestResultByResultHeaderIdAndServiceId(
+        resultHeaderId: UUID,
+        serviceId: UUID
+    ): AbstractServiceTestResult {
+        throw OperationException("method.notSupport","Không hổ trợ")
     }
 
 

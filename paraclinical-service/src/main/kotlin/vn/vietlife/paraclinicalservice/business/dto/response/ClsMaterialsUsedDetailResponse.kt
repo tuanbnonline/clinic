@@ -13,22 +13,31 @@ data class ClsMaterialsUsedDetailResponse(
     var stockDocument: UUID? = null,
     var storageOrderId: UUID? = null,
     var storageOutId: UUID? = null,
-    var items: MutableList<ClsMaterialsUsedItemsResponse>? = mutableListOf(),
+    var items: List<ClsMaterialsUsedItemsProjection>? = mutableListOf(),
 )
 
-data class ClsMaterialsUsedItemsResponse(
-    var id: UUID? = null,
-    var clsMaterialId: UUID? = null,
-    var pharmaId: UUID? = null,
-    var unit: UUID? = null,
-    var quantityBase: Double? = null,
-    var quantity: Double? = null,
-    var batchNumber: String? = null,
-    var expireDate: LocalDate? = null,
-    var pricePurchase: BigDecimal? = null,
-    var priceCost: BigDecimal? = null,
-    var guide: String? = null,
-    var note: String? = null,
-    var docRef: UUID? = null,
-    var noFee: Boolean? = null,
-)
+interface ClsMaterialsUsedItemsProjection {
+    var id: UUID?
+    var clsMaterialId: UUID?
+    var pharmaId: UUID?
+    var pharmaName: String?
+    var pharmaCode: String?
+    var unit: UUID?
+    var unitName: String?
+    var quantityBase: Double?
+    var quantity: Double?
+    var batchNumber: String?
+    var expireDate: LocalDate?
+    var pricePurchase: BigDecimal?
+    var priceCost: BigDecimal?
+    var guide: String?
+    var note: String?
+    var docRef: UUID?
+    var noFee: Boolean?
+
+    var storageOrderId: String?
+    var storageOrderName: String?
+    var storageOutId: String?
+    var storageOutName: String?
+
+}

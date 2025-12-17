@@ -4,9 +4,11 @@ import org.springframework.context.event.EventListener
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
-import vn.vietlife.core.constant.Scope
 import vn.vietlife.core.constant.CategoryGroupCode
+import vn.vietlife.core.constant.Scope
+import vn.vietlife.core.constant.outpatient.RegisterOrderPaymentStatus
 import vn.vietlife.core.constant.outpatient.RegisterOrderStatus
+import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.core.constant.payment.FeeStatus
 import vn.vietlife.core.constant.user.UserStatus
 import vn.vietlife.outpatientservice.business.event.MoveRegisterOrderSendOutEvent
@@ -131,16 +133,18 @@ class RegisterOrderService(
                 deptService = registerServiceInfo.deptService,
                 userOrder = registerServiceInfo.userOrder ?: requestUtils.getEmployeeId(),
                 status = RegisterOrderStatus.CREATED,
-                scope = Scope.OUTPATIENT.name
+                scope = Scope.OUTPATIENT.name,
+                paymentStatus = RegisterOrderPaymentStatus.UN_PAID
             )
         }
 
-        // ✅ Trường hợp dịch vụ ngoài (out service) → luôn tạo mới
+        // Trường hợp dịch vụ ngoài (out service) → luôn tạo mới
         if (service.isOutService == true) {
-            return registerOrderRepository.save(baseOrder())
+            return registerOrderRepository.save(baseOrder().apply {
+                isOutService = true
+            })
         }
 
-        // ✅ Kiểm tra dịch vụ đã tồn tại trong nhóm theo groupServiceId theo userOrder
         val existingOrder = getRegisterOrderByRegisterIdAndServiceGroupIdAndServiceIdAndDeptService(
             registerId = registerEntity.id!!,
             serviceGroupId = registerServiceInfo.serviceGroupId!!,
@@ -150,12 +154,12 @@ class RegisterOrderService(
             deptService = registerServiceInfo.deptService
         )
 
-        // ✅ Nếu chưa có hoặc khác nhóm hoặc khác người chỉ định → tạo mới
+        // Nếu chưa có hoặc khác nhóm hoặc khác người chỉ định → tạo mới
         if (existingOrder == null || existingOrder.serviceGroupId != service.serviceGroupId) {
             return registerOrderRepository.save(baseOrder())
         }
 
-        // ✅ Nếu đã có và cùng nhóm → giữ nguyên
+        //  Nếu đã có và cùng nhóm → giữ nguyên
         return existingOrder
     }
 
@@ -205,10 +209,17 @@ class RegisterOrderService(
         }
     }
 
-    fun updateRegisterOrderStatus(registerOrderIds: List<UUID>, status: RegisterOrderStatus) {
-        registerOrderRepository.findAllById(registerOrderIds).forEach {
-            it.status = status
+    fun updateRegisterOrderStatus(registerOrderId: UUID, status: RegisterOrderStatus) {
+        val registerOrder = findById(registerOrderId)
+        if (status == RegisterOrderStatus.EXECUTED) {
+            val isAllExecuted = registerServiceRepository.findAllByRegisterOrderId(registerOrderId)
+                .all { it.status == RegisterServiceStatus.EXECUTED }
+            if (isAllExecuted) {
+                registerOrder.status = status
+            }
+            return
         }
+        registerOrder.status = status
     }
 
     fun cancelRegisterOrder(registerOrderIds: List<UUID>): List<RegisterOrderEntity> {
@@ -234,5 +245,10 @@ class RegisterOrderService(
         }
 
         return registerOrderRepository.saveAll(registerOrders)
+    }
+
+    fun updateRegisterOrderSendOut(registerOrderId: UUID) {
+        val registerOrder = findById(registerOrderId)
+        registerOrder.isOutService = true
     }
 }

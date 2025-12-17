@@ -45,7 +45,7 @@ interface StockDocumentPatientRepository : JpaRepository<StockDocumentPatient, U
            sdp.guide_user_text as guideUserText,
            sdp.id as id
         from hms.pharma_stock_document_patient sdp
-                 join hms.pharma_stock_document_detail sdd on sdp.psd_detail_id = sdd.id
+                 join hms.pharma_stock_document_detail sdd on sdp.psd_detail_id = sdd.id and sdd.is_deleted = false
                  join hms.pharma_stock_document sd on sdd.psd_id = sd.id and sd.id = :psdId
                  left join system.sys_pharma p on p.id = sdp.pharma_id and p.is_deleted = false and p.is_active = true
                  left join system.sys_category c on p.unit_use_id = c.id and c.is_deleted = false and c.is_active = true

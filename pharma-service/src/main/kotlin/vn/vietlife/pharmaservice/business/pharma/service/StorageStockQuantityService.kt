@@ -8,12 +8,14 @@ import vn.vietlife.exporter.ExcelExporter
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchBatchOrdered
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchBatchesWithRemainDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchPharmaWithRemainDTO
+import vn.vietlife.pharmaservice.business.pharma.dto.request.storagestockquantity.GetAllByStorageAndPharmaIdsRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.storagestockquantity.SearchStorageStockQuantity
 import vn.vietlife.pharmaservice.business.pharma.dto.response.StorageStockQuantityDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.PharmaTypeStorageProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StorageStockQuantityProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StorageStockQuantitySummary
 import vn.vietlife.pharmaservice.business.pharma.entity.StorageStockQuantity
+import vn.vietlife.pharmaservice.business.pharma.exception.StorageStockQuantityException
 import vn.vietlife.pharmaservice.business.pharma.exception.StorageStockQuantityNotEnoughException
 import vn.vietlife.pharmaservice.business.pharma.exception.StorageStockQuantityNotFoundException
 import vn.vietlife.pharmaservice.business.pharma.repository.StorageStockQuantityRepository
@@ -27,6 +29,38 @@ import java.util.*
 class StorageStockQuantityService(
     private val storageStockQuantityRepository: StorageStockQuantityRepository,
 ) {
+    fun getStorageQuantityByPharmaIdAndStorageIdAndBatchNumber(
+        pharmaId: UUID,
+        storageId: UUID,
+        batchNumber: String,
+    ): Double {
+        return storageStockQuantityRepository.getStockRemainByPharmaIdAndStorageIdAndBatchNumber(
+            pharmaId,
+            storageId,
+            batchNumber,
+        )
+    }
+
+    fun getStorageQuantityMinusBookingByPharmaIdAndStorageIdAndBatchNumber(
+        pharmaId: UUID,
+        storageId: UUID,
+        batchNumber: String,
+    ): Double {
+        return storageStockQuantityRepository.getStockRemainByPharmaIdAndStorageIdAndBatchNumber(
+            pharmaId,
+            storageId,
+            batchNumber,
+        ).also {
+            if (it <= 0.0) {
+                throw StorageStockQuantityException(
+                    "stockBookingMoreThanStockStorage",
+                    "Số lượng chiếm tồn nhiều hơn số lương thực tế"
+                )
+            }
+        }
+    }
+
+
     fun getStockByPharmaIdAndStorageIdAndBatchNumber(
         pharmaId: UUID,
         storageId: UUID,
@@ -272,4 +306,8 @@ class StorageStockQuantityService(
 
     fun findPharmaRemainStorage(keyword: String?, storageId: UUID) =
         storageStockQuantityRepository.findPharmaRemainStorage(StringFormat.addWildcards(keyword), storageId)
+
+    fun getAllByStorageIdAndPharmaIds(request: GetAllByStorageAndPharmaIdsRequest): List<StorageStockQuantity> {
+        return storageStockQuantityRepository.getAllByStorageIdAndPharmaIds(request)
+    }
 }

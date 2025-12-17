@@ -25,4 +25,5 @@ interface RegisterServiceFunctionalTestResponse {
 
     //        get() = RegisterServiceStatus.PENDING_EXECUTION
     val feeStatus: FeeStatus
+    val film: Boolean?
 }
