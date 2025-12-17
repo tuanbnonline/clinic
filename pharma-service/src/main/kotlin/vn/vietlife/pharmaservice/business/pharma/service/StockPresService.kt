@@ -35,10 +35,13 @@ import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.FeignException
 import vn.vietlife.utils.feign.AdminClient
 import vn.vietlife.utils.feign.OutpatientClient
+import vn.vietlife.utils.feign.PaymentClient
 import vn.vietlife.utils.feign.dto.request.CategorySearchModel
 import vn.vietlife.utils.feign.dto.request.ConclusionFeignRequest
 import vn.vietlife.utils.feign.dto.request.CreatePatientDTO
 import vn.vietlife.utils.feign.dto.request.ExamPrescriptionFeignRequest
+import vn.vietlife.utils.feign.dto.request.payment.InvoiceHeaderFeignRequest
+import vn.vietlife.utils.feign.dto.request.payment.feepharma.FeePharmaInvoicerHeaderRequest
 import vn.vietlife.utils.feign.dto.request.pharma.AddNewPharmaFromPresRequest
 import vn.vietlife.utils.feign.dto.request.pharma.DeletePharmaFromPresRequest
 import vn.vietlife.utils.feign.dto.response.PatientFeignResponse
@@ -76,6 +79,7 @@ class StockPresService(
     jpaUtils: JpaUtils,
     private val feePharmaStockDocRepository: FeePharmaStockDocRepository,
     private val storageStockBookingDetailRepository: StorageStockBookingDetailRepository,
+    private val paymentClient: PaymentClient,
 ) : StockDocumentService(
     i18n = i18n,
     modelMapper = modelMapper,
@@ -537,11 +541,12 @@ class StockPresService(
 
     ///Thanh toan
     fun payPresById(request: PayPresRequest) {
+        //Save feePharma
+        val fee = FeePharma.fromPayPresRequest(request)
+        feePharmaService.saveFeePharma(fee)
+        val details = mutableListOf<FeePharmaDetail>()
         request.psdIds.forEach {
             val stockDocument = stockDocumentService.findByIdDetail(it)
-            //Save feePharma
-            val fee = FeePharma.fromStockDocumentProjection(stockDocument)
-            feePharmaService.saveFeePharma(fee)
             //Search detail in psd -> map to feeDetail then save
             //Save feePharmaDetailRepository
             val detail = stockDocumentDetailService.getAllByPsdId(
@@ -549,16 +554,41 @@ class StockPresService(
             )
 
             feePharmaDetailService.saveAllDetail(fee.id!!, detail.map { d ->
-                FeePharmaDetail.fromStockDocumentDetailProjection(
-                    d
-                )
-            })
+                FeePharmaDetail.fromStockDocumentDetailProjection(d)
+            }).also {
+                details.plus(detail)
+            }
             //Save feePharmaStockDoc
             feePharmaStockDocService.createPharmaStockDoc(
                 feeId = fee.id!!, stockDocId = it, storageStatus = StorageExportStatus.WAITING_EXPORT,
             )
-
         }
+        //TODO: Tạo invoice header ở đây
+
+        saveInvoiceHeader(fee, request, details)
+
+    }
+
+    private fun saveInvoiceHeader(
+        fee: FeePharma,
+        request: PayPresRequest,
+        details: MutableList<FeePharmaDetail>,
+    ) {
+        paymentClient.save(
+            FeePharmaInvoicerHeaderRequest(
+                invoiceHeader = InvoiceHeaderFeignRequest(
+                    buyerTaxCode = request.buyerTaxCode,
+                    buyerName = request.buyerName,
+                    buyerAddress = request.buyerAddress,
+                    buyerPhone = request.buyerPhone,
+                    buyerBank = request.buyerBank,
+                    buyerBankAccount = request.buyerBankAccount,
+                    buyerEmail = request.buyerEmail,
+                    buyerCitizenIdNumber = request.buyerCitizenIdNumber,
+                ),
+                details = details.map { it.toFeePharmaDetailFeignRequest() }
+            )
+        )
     }
 
     ///Xuat ban
@@ -716,6 +746,7 @@ class StockPresService(
                     customerFulladd = request.patient?.fullAddress
                     customerGender = request.patient?.gender
                     customerPhone = request.patient?.phoneNumber
+                    purposeId = getPurposeIdByCode(stockDocPurposeCodeBNNT)
                     isReceived = true
                 }
             )
@@ -832,6 +863,86 @@ class StockPresService(
         }
 
         return allPendingPreses
+
+    }
+
+    fun updateRetailPres(id: UUID, request: StockDocumentRetailRequestDTO): StockDocument {
+        //Update benh nhan
+        val patientId = if (request.patientId == null) {
+            val patient = CreatePatientDTO(
+                fullName = request.customerName,
+                phoneNumber = request.customerPhone,
+                gender = request.customerGender,
+                dateOfBirth = request.customerDob,
+                wardId = request.customerAddId,
+                address = request.customerAddText,
+                fullAddress = request.customerFulladd,
+            )
+            outPatientClient.createPatient(patient).run {
+                if (status == HttpStatus.OK.value() && data != null) {
+                    data
+                } else {
+                    throw FeignException("cannotCreatePatient", "Không thể tạo mới bệnh nhân")
+                }
+            }!!.id
+        } else {
+            request.patientId
+        }
+        val stockDocument = getById(id).apply {
+            id
+            code
+            num
+            date
+            type
+            pharmaTypeId
+            purposeId
+            storageOutId
+            deliveryPersonId
+            deliveryPerson
+            storageInId
+            goodsReceiverId
+            goodsReceiver
+            checkerId
+            checkerName
+            approverId
+            approverName
+            stockOutRequests
+            stockOutForecasts
+            series
+            invoiceNum
+            value
+            paymentValue
+            vatRate
+            vatValue
+            otherTaxRate
+            otherTaxValue
+            discountRate
+            discountValue
+            currencyId
+            primaryStockDocument
+            primaryStockDocumentDate
+            supplierId
+            paymentMethodId
+            pharmaResourceId
+            patientId
+            registerId
+            medicalReportId
+            textDescription
+            customerId
+            customerName
+            customerPhone
+            customerGender
+            customerDob
+            customerAddId
+            customerAddText
+            customerFulladd
+            status
+            isReceived
+            note
+        }
+
+        //Luu stock document
+        return stockDocumentService.create(stockDocument)
 
     }
 

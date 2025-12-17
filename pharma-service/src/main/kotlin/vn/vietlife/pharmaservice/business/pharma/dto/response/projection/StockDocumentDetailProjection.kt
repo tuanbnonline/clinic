@@ -34,6 +34,8 @@ interface StockDocumentDetailProjection {
     fun getPharmaResourceName(): String?
     fun getDocRef(): UUID?
     fun getDescription(): String?
+    fun getDiscountRate(): Double?
+    fun getDiscountValue(): BigDecimal?
     fun getIsActive(): Boolean?
     fun getIsDeleted(): Boolean?
 }
