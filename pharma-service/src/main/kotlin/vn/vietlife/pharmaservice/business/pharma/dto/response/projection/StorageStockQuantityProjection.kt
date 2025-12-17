@@ -8,6 +8,7 @@ interface StorageStockQuantityProjection {
     fun getPharmaName(): String?
     fun getPharmaCode(): String?
     fun getActivePharmaIngredient(): String?
+    fun getPackaging(): String?
     fun getPharmaUnitUseId(): UUID?
     fun getPharmaUnitUseName(): String?
     fun getPharmaRouteId(): UUID?

@@ -91,7 +91,7 @@ class StockDocumentDetailService(
     }
 
     fun getAllByPsdIdAndPharmaId(psdId: UUID, pharmaId: UUID): List<StockDocumentDetail> {
-        return stockDocumentDetailRepository.findByPsdIdAndPharmaIdAndIsDeletedAndIsActive(pharmaId, pharmaId)
+        return stockDocumentDetailRepository.findByPsdIdAndPharmaIdAndIsDeletedAndIsActive(psdId, pharmaId)
     }
 
     fun createMultiple(body: List<StockDocumentDetailRequestDTO>): List<StockDocumentDetail> {

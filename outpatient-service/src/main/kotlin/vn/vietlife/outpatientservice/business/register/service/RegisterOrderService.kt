@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.constant.CategoryGroupCode
 import vn.vietlife.core.constant.Scope
+import vn.vietlife.core.constant.outpatient.RegisterOrderPaymentStatus
 import vn.vietlife.core.constant.outpatient.RegisterOrderStatus
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.core.constant.payment.FeeStatus
@@ -133,17 +134,17 @@ class RegisterOrderService(
                 userOrder = registerServiceInfo.userOrder ?: requestUtils.getEmployeeId(),
                 status = RegisterOrderStatus.CREATED,
                 scope = Scope.OUTPATIENT.name,
+                paymentStatus = RegisterOrderPaymentStatus.UN_PAID
             )
         }
 
-        // ✅ Trường hợp dịch vụ ngoài (out service) → luôn tạo mới
+        // Trường hợp dịch vụ ngoài (out service) → luôn tạo mới
         if (service.isOutService == true) {
             return registerOrderRepository.save(baseOrder().apply {
                 isOutService = true
             })
         }
 
-        // ✅ Kiểm tra dịch vụ đã tồn tại trong nhóm theo groupServiceId theo userOrder
         val existingOrder = getRegisterOrderByRegisterIdAndServiceGroupIdAndServiceIdAndDeptService(
             registerId = registerEntity.id!!,
             serviceGroupId = registerServiceInfo.serviceGroupId!!,
@@ -153,12 +154,12 @@ class RegisterOrderService(
             deptService = registerServiceInfo.deptService
         )
 
-        // ✅ Nếu chưa có hoặc khác nhóm hoặc khác người chỉ định → tạo mới
+        // Nếu chưa có hoặc khác nhóm hoặc khác người chỉ định → tạo mới
         if (existingOrder == null || existingOrder.serviceGroupId != service.serviceGroupId) {
             return registerOrderRepository.save(baseOrder())
         }
 
-        // ✅ Nếu đã có và cùng nhóm → giữ nguyên
+        //  Nếu đã có và cùng nhóm → giữ nguyên
         return existingOrder
     }
 

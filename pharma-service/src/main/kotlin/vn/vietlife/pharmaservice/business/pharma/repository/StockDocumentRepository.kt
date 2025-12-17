@@ -388,10 +388,12 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
         exists(
             select 1 from hms.fee_pharma_stock_doc fpsd
             where fpsd.stock_doc_id = :id
-        ) as alreadyPaid
+        ) as alreadyPaid,
+        fpsd.storage_status as storageExportStatus
         
         from hms.pharma_stock_document psd
             left join hms.patient p on psd.patient_id = p.id
+            left join hms.fee_pharma_stock_doc fpsd on psd.id = fpsd.id
         where psd.id = :id
         and psd.is_deleted = false and psd.is_active = true
     """, nativeQuery = true
@@ -424,13 +426,13 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
              left join  hms.exam_prescription exp on exp.id = pdp.prescription_id
              left join hms.register r on pdp.register_id = r.id and r.is_active = true and r.is_deleted = false
         where psd.is_deleted = false and psd.is_active=true
-        and(coalesce(:#{#search.purposeId},null) is null or psd.purpose_id = :#{#search.purposeId} )
-        and(psd.purpose_id in (:#{#search.purposeIds}) )
+        and (coalesce(:#{#search.purposeId},null) is null or psd.purpose_id = :#{#search.purposeId} )
+        and (psd.purpose_id in (:#{#search.purposeIds}) )
         and (coalesce(:#{#search.presCode},null) is null or lower(psd.code) like concat('%',lower(:#{#search.presCode}),'%'))
         and (coalesce(:#{#search.registerCode},null) is null)
         and (coalesce(:#{#search.patientName},null) is null or lower(p.full_name) like concat('%',lower(:#{#search.patientName}),'%'))
-        and (coalesce(:#{#search.fromDate},null) is null or psd.created_at >= :#{#search.fromDate})
-        and (coalesce(:#{#search.toDate},null) is null or psd.created_at <= :#{#search.toDate})
+        and (coalesce(:#{#search.fromDate},null) is null or date(psd.created_at) >= :#{#search.fromDate})
+        and (coalesce(:#{#search.toDate},null) is null or date(psd.created_at) <= :#{#search.toDate})
         and fpsd.id is null
         and psd.is_received = true
     """, nativeQuery = true
@@ -459,7 +461,8 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
               psd.is_received as isReceived,
                case when pdp.prescription_id is null then 'RETAIL'
                     else 'PRESCRIPTION'
-                    end as presType
+                    end as presType,
+                fpsd.storage_status as storageExportStatus
                
         from  hms.pharma_stock_document psd
              left join hms.patient p on psd.patient_id = p.id
@@ -472,8 +475,8 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
         and (coalesce(:#{#search.presCode},null) is null or lower(psd.code) like concat('%',lower(:#{#search.presCode}),'%'))
         and (coalesce(:#{#search.registerCode},null) is null)
         and (coalesce(:#{#search.patientName},null) is null or lower(p.full_name) like concat('%',lower(:#{#search.patientName}),'%'))
-        and (coalesce(:#{#search.fromDate},null) is null or psd.created_at >= :#{#search.fromDate})
-        and (coalesce(:#{#search.toDate},null) is null or psd.created_at <= :#{#search.toDate})
+        and (coalesce(:#{#search.fromDate},null) is null or date(psd.created_at) >= :#{#search.fromDate})
+        and (coalesce(:#{#search.toDate},null) is null or date(psd.created_at) <= :#{#search.toDate})
         and fpsd.id is not null
     """, nativeQuery = true
     )
@@ -512,8 +515,8 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
         and (coalesce(:#{#search.presCode},null) is null or lower(psd.code) like concat('%',lower(:#{#search.presCode}),'%'))
         and (coalesce(:#{#search.registerCode},null) is null)
         and (coalesce(:#{#search.patientName},null) is null or lower(p.full_name) like concat('%',lower(:#{#search.patientName}),'%'))
-        and (coalesce(:#{#search.fromDate},null) is null or psd.created_at >= :#{#search.fromDate})
-        and (coalesce(:#{#search.toDate},null) is null or psd.created_at <= :#{#search.toDate})
+        and (coalesce(:#{#search.fromDate},null) is null or date(psd.created_at) >= :#{#search.fromDate})
+        and (coalesce(:#{#search.toDate},null) is null or date(psd.created_at) <= :#{#search.toDate})
         and psd.is_received = false
     """, nativeQuery = true
     )
