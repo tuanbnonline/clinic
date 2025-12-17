@@ -1,5 +1,5 @@
 <!-- Created with Jaspersoft Studio version 7.0.3.final using JasperReports Library version 7.0.3-41034ca841d452f3305ba55b9042260aaa1ab5dd  -->
-<jasperReport name="phieu_tam_ung" language="java" columnCount="1" whenNoDataType="AllSectionsNoDetail" pageWidth="595"
+<jasperReport name="phieu_mien_giam" language="java" columnCount="1" whenNoDataType="AllSectionsNoDetail" pageWidth="595"
               pageHeight="420" orientation="Landscape" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20"
               bottomMargin="20" uuid="3e24f83c-9ae8-4e6c-a3d4-b2877d61c367">
     <property name="com.jaspersoft.studio.data.defaultdataadapter" value="One Empty Record"/>
@@ -132,7 +132,7 @@
         </element>
         <element kind="textField" uuid="5d18ff48-f546-4ca4-b874-6a0dacbfee65" x="381" y="30" width="179" height="15"
                   hTextAlign="Center" fontSize="12.0">
-            <expression><![CDATA[$P{createdBy}]]></expression>
+            <expression><![CDATA[$P{createdBy} == null ? "" : $P{createdBy}]]></expression>
         </element>
     </summary>
     <pageFooter height="15">
