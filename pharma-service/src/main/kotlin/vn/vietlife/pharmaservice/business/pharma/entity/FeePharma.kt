@@ -1,9 +1,6 @@
 package vn.vietlife.pharmaservice.business.pharma.entity
 
 import jakarta.persistence.*
-import org.hibernate.annotations.Type
-import vn.vietlife.core.config.enum.FeeStatusEnumType
-import vn.vietlife.core.constant.payment.FeeStatus
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentProjection
 import vn.vietlife.utils.audit.BaseEntity
 import vn.vietlife.utils.audit.HasSiteIdEntity
@@ -73,7 +70,7 @@ class FeePharma(
     var shiftId: UUID? = null,
     var isMembercard: Boolean? = null,
     var isVoucher: Boolean? = null,
-    var description: UUID? = null,
+    var description: String? = null,
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,
 ) : BaseEntity(), HasSiteIdEntity {
