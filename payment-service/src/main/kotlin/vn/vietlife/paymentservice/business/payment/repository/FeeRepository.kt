@@ -432,7 +432,7 @@ WHERE 1 = 1
 
 FROM hms.fee hf
          LEFT JOIN hms.register hr
-                   ON hf.fee_type = cast(:#{#feeType.name} as hms.fee_type) AND hf.register_id = hr.id AND hr.is_active = TRUE AND hr.is_deleted = FALSE
+                   ON hf.register_id = hr.id AND hr.is_active = TRUE AND hr.is_deleted = FALSE
          LEFT JOIN hms.patient hp ON hf.pid = hp.id
          LEFT JOIN system.sys_category gender ON hp.gender = gender.id AND gender.is_deleted = FALSE AND gender.is_active = TRUE
          LEFT JOIN system.sys_employee se ON hf.fee_emp = se.id
@@ -448,7 +448,7 @@ WHERE hf.is_active = TRUE
   AND (coalesce(:#{#searchModel.customerName}, null) is null or
        lower(hp.full_name) like concat('%', lower(:#{#searchModel.customerName}), '%'))
   AND (coalesce(:#{#searchModel.requestType}, null) IS NULL OR hr.request_type = :#{#searchModel.requestType})
-AND (coalesce(:#{#searchModel.feeEmp}, null) IS NULL OR hf.fee_emp = :#{#searchModel.feeEmp})
+  AND (coalesce(:#{#searchModel.feeEmp}, null) IS NULL OR hf.fee_emp = :#{#searchModel.feeEmp})
 
 ORDER BY hf.fee_time DESC
     """,
