@@ -14,12 +14,14 @@ import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import vn.vietlife.core.constant.pharma.StorageExportStatus
 import vn.vietlife.pharmaservice.business.constant.PresType
 import vn.vietlife.pharmaservice.business.pharma.dto.DistributedBatchPharma
-import vn.vietlife.pharmaservice.business.pharma.dto.request.*
+import vn.vietlife.pharmaservice.business.pharma.dto.request.DispensePresRequestDTO
+import vn.vietlife.pharmaservice.business.pharma.dto.request.PresPatientSearchRequestDTO
+import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentPresDTO
+import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockpres.DispensePresRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockpres.PayPresRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockpres.StockDocumentRetailRequestDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockpres.StockPresDetailItemRequest
-import vn.vietlife.pharmaservice.business.pharma.dto.response.StockDocumentPatientDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.response.StockDocumentPresDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.PresPatientSearchProjection
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentPresProjection
@@ -89,6 +91,7 @@ class StockPresService(
     requestUtils = requestUtils,
     stockDocumentDetailService = stockDocumentDetailService,
 ) {
+
     private final val stockDocPurposeCodeBL = StockDocPurpose.XBLNT
     private final val stockDocPurposeCodeBNNT = StockDocPurpose.XBBNNT
 
@@ -173,51 +176,51 @@ class StockPresService(
             })
     }
 
-    fun createPresDetail(detail: StockDocumentPatientRequestDTO): MutableList<StockDocumentPatientDTO> {
-
-        //Them vao bang booking
-        if (detail.pharmaId == null || detail.storageId == null || detail.quantity == null || detail.psdId == null) {
-            throw RuntimeException("Đặt thuốc thất bại")
-        }
-        val psdDetailIds =
-            stockDocumentDetailService.deleteByPharmaIdAndPsdId(pharmaId = detail.pharmaId!!, psdId = detail.psdId!!)
-        stockDocumentPatientService.deleteByPsdDetailIds(psdDetailIds)
-
-        val createBooking = storageStockBookingService.createBooking(
-            detail.psdId!!, StorageStockBookingRequestDTO(
-                pharmaId = detail.pharmaId!!,
-                storageId = detail.storageId,
-                bookingValue = detail.quantity!!.toDouble(),
-            )
-        )
-        //Tao stockDocumentDetail,stockDocumentPatient
-        //Xoa trong detail nhung pharmaId giong thuoc dang book roi tao lai, tuong tu voi patient
-        createBooking.forEach { pharma ->
-            val documentDetail = modelMapper.map(detail, StockDocumentDetail::class.java).apply {
-                this.batchNumber = pharma.batchNumber
-                this.quantity = pharma.quantity
-                val payment = this.priceSell?.times(BigDecimal(this.quantity ?: 0.0))
-                this.vatValue = payment?.times(BigDecimal(this.vatRate ?: 0.0))?.divide(BigDecimal(100))
-                this.discountValue = payment?.times(BigDecimal(this.discountRate ?: 0.0))?.divide(BigDecimal(100))
-                this.totalPayment =
-                    payment?.plus(this.vatValue ?: BigDecimal.ZERO)?.minus(this.discountValue ?: BigDecimal.ZERO)
-            }
-            val documentPatient = modelMapper.map(detail, StockDocumentPatient::class.java)
-            stockDocumentDetailService.create(documentDetail)
-            stockDocumentPatientService.create(documentPatient.apply {
-                this.batchNumber = pharma.batchNumber
-                this.quantity = pharma.quantity
-                this.psdDetailId = documentDetail.id
-                val payment = this.priceSell?.times(BigDecimal(this.quantity ?: 0.0))
-                this.vatValue = payment?.times(BigDecimal(this.vatRate ?: 0.0))?.divide(BigDecimal(100))
-                this.discountValue = payment?.times(BigDecimal(this.discountRate ?: 0.0))?.divide(BigDecimal(100))
-                this.totalPayment =
-                    payment?.plus(this.vatValue ?: BigDecimal.ZERO)?.minus(this.discountValue ?: BigDecimal.ZERO)
-            })
-        }
-
-        return createBooking
-    }
+//    fun createPresDetail(detail: StockDocumentPatientRequestDTO): MutableList<StockDocumentPatientDTO> {
+//
+//        //Them vao bang booking
+//        if (detail.pharmaId == null || detail.storageId == null || detail.quantity == null || detail.psdId == null) {
+//            throw RuntimeException("Đặt thuốc thất bại")
+//        }
+//        val psdDetailIds =
+//            stockDocumentDetailService.deleteByPharmaIdAndPsdId(pharmaId = detail.pharmaId!!, psdId = detail.psdId!!)
+//        stockDocumentPatientService.deleteByPsdDetailIds(psdDetailIds)
+//
+//        val createBooking = storageStockBookingService.createBooking(
+//            detail.psdId!!, StorageStockBookingRequestDTO(
+//                pharmaId = detail.pharmaId!!,
+//                storageId = detail.storageId,
+//                bookingValue = detail.quantity!!.toDouble(),
+//            )
+//        )
+//        //Tao stockDocumentDetail,stockDocumentPatient
+//        //Xoa trong detail nhung pharmaId giong thuoc dang book roi tao lai, tuong tu voi patient
+//        createBooking.forEach { pharma ->
+//            val documentDetail = modelMapper.map(detail, StockDocumentDetail::class.java).apply {
+//                this.batchNumber = pharma.batchNumber
+//                this.quantity = pharma.quantity
+//                val payment = this.priceSell?.times(BigDecimal(this.quantity ?: 0.0))
+//                this.vatValue = payment?.times(BigDecimal(this.vatRate ?: 0.0))?.divide(BigDecimal(100))
+//                this.discountValue = payment?.times(BigDecimal(this.discountRate ?: 0.0))?.divide(BigDecimal(100))
+//                this.totalPayment =
+//                    payment?.plus(this.vatValue ?: BigDecimal.ZERO)?.minus(this.discountValue ?: BigDecimal.ZERO)
+//            }
+//            val documentPatient = modelMapper.map(detail, StockDocumentPatient::class.java)
+//            stockDocumentDetailService.create(documentDetail)
+//            stockDocumentPatientService.create(documentPatient.apply {
+//                this.batchNumber = pharma.batchNumber
+//                this.quantity = pharma.quantity
+//                this.psdDetailId = documentDetail.id
+//                val payment = this.priceSell?.times(BigDecimal(this.quantity ?: 0.0))
+//                this.vatValue = payment?.times(BigDecimal(this.vatRate ?: 0.0))?.divide(BigDecimal(100))
+//                this.discountValue = payment?.times(BigDecimal(this.discountRate ?: 0.0))?.divide(BigDecimal(100))
+//                this.totalPayment =
+//                    payment?.plus(this.vatValue ?: BigDecimal.ZERO)?.minus(this.discountValue ?: BigDecimal.ZERO)
+//            })
+//        }
+//
+//        return createBooking
+//    }
 
 
     //Tra ve list id don thuoc
@@ -265,9 +268,13 @@ class StockPresService(
     fun declined(body: DispensePresRequestDTO): StockDocument {
         return getById(body.psdId).run {
             isReceived = false
-            try {
-                bookingDetailService.restoreBookingByPatientDeclined(body.psdId)
-            } catch (_: Exception) {
+            getPresItemsByPsdId(body.psdId).forEach {
+                storageStockBookingService.removeBooking(
+                    removeValue = it.getQuantity()!!,
+                    pharmaId = it.getPharmaId()!!,
+                    batchNumber = it.getBatchNumber()!!,
+                    storageId = this.storageOutId!!,
+                )
             }
             stockDocumentRepository.save(this)
         }
@@ -276,7 +283,14 @@ class StockPresService(
     fun unDeclined(body: DispensePresRequestDTO): StockDocument {
         return getById(body.psdId).run {
             isReceived = true
-            bookingDetailService.addBookingByPatientUnDeclined(body.psdId)
+            getPresItemsByPsdId(body.psdId).forEach {
+                storageStockBookingService.booking(
+                    bookingValue = it.getQuantity()!!,
+                    pharmaId = it.getPharmaId()!!,
+                    batchNumber = it.getBatchNumber()!!,
+                    storageId = this.storageOutId!!,
+                )
+            }
             stockDocumentRepository.save(this)
         }
     }
@@ -511,6 +525,7 @@ class StockPresService(
             this.patientId = patientId
             code = generateCode()
             isReceived = true
+            storageOutId = requestUtils.getStorageId()
         }
         //Luu stock document
         return stockDocumentService.create(stockDocument)
@@ -889,56 +904,15 @@ class StockPresService(
             request.patientId
         }
         val stockDocument = getById(id).apply {
-            id
-            code
-            num
-            date
-            type
-            pharmaTypeId
-            purposeId
-            storageOutId
-            deliveryPersonId
-            deliveryPerson
-            storageInId
-            goodsReceiverId
-            goodsReceiver
-            checkerId
-            checkerName
-            approverId
-            approverName
-            stockOutRequests
-            stockOutForecasts
-            series
-            invoiceNum
-            value
-            paymentValue
-            vatRate
-            vatValue
-            otherTaxRate
-            otherTaxValue
-            discountRate
-            discountValue
-            currencyId
-            primaryStockDocument
-            primaryStockDocumentDate
-            supplierId
-            paymentMethodId
-            pharmaResourceId
-            patientId
-            registerId
-            medicalReportId
-            textDescription
-            customerId
-            customerName
-            customerPhone
-            customerGender
-            customerDob
-            customerAddId
-            customerAddText
-            customerFulladd
-            status
-            isReceived
-            note
+            this.patientId = patientId
+            customerId = patientId
+            customerName = request.customerName
+            customerPhone = request.customerPhone
+            customerGender = request.customerGender
+            customerDob = request.customerDob
+            customerAddId = request.customerAddId
+            customerAddText = request.customerAddText
+            customerFulladd = request.customerFulladd
         }
 
         //Luu stock document
