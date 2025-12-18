@@ -124,7 +124,7 @@ class StorageStockBookingService(
             ?: if (throwException) {
                 throw StorageStockBookingNotFoundException(
                     "bookingNotFound",
-                    "Không tồn tại tồn để hủy"
+                    "Không tìm thấy tồn ảo để hủy"
                 )
             } else {
                 return
@@ -135,7 +135,7 @@ class StorageStockBookingService(
         if (currentValue < removeValue) {
             throw StorageStockBookingException(
                 "removeOverLimit",
-                "Số lượng hủy vượt quá số lượng đã đặt"
+                "Số lượng hủy tồn ảo vượt quá số lượng đã đặt"
             )
         }
 

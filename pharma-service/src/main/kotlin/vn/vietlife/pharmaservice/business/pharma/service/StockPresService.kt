@@ -13,7 +13,6 @@ import vn.vietlife.core.constant.StockDocPurpose
 import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import vn.vietlife.core.constant.pharma.StorageExportStatus
 import vn.vietlife.pharmaservice.business.constant.PresType
-import vn.vietlife.pharmaservice.business.pharma.dto.DistributedBatchPharma
 import vn.vietlife.pharmaservice.business.pharma.dto.request.DispensePresRequestDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.PresPatientSearchRequestDTO
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentPresDTO
@@ -807,27 +806,60 @@ class StockPresService(
 //            request.quantity
 //        )
             //Them Booking
-            val distributed = listOf(
-                DistributedBatchPharma(
-                    pharmaId = it.pharmaId,
-                    storageId = it.storageId,
-                    quantity = it.quantity,
-                    batchNumber = it.batchNumber,
-                    priceCost = it.priceCost,
-                    priceSell = it.priceSell,
-                    expireDate = it.expireDate,
-                    pricePurchase = it.pricePurchase,
-                    docRef = it.docRef,
-                    docDate = it.docDate,
-                )
+//            val distributed = listOf(
+//                DistributedBatchPharma(
+//                    pharmaId = it.pharmaId,
+//                    storageId = it.storageId,
+//                    quantity = it.quantity,
+//                    batchNumber = it.batchNumber,
+//                    priceCost = it.priceCost,
+//                    priceSell = it.priceSell,
+//                    expireDate = it.expireDate,
+//                    pricePurchase = it.pricePurchase,
+//                    docRef = it.docRef,
+//                    docDate = it.docDate,
+//                )
+//            )
+            storageStockBookingService.booking(
+                pharmaId = it.pharmaId,
+                storageId = it.storageId,
+                batchNumber = it.batchNumber,
+                bookingValue = it.quantity,
             )
 
             //Luu chung tu chi tiet
-            val details = stockDocumentDetailService.createAllByDistributed(
-                distributed, psdId = pres.psdId!!, presDetailId = it.presDetailId
-            )
+            val details = run {
+                val quantity = it.quantity
+                val priceSell = it.priceSell
+
+                StockDocumentDetail().apply {
+                    pharmaId = it.pharmaId
+                    presDetailId = it.presDetailId
+                    psdId = psdId
+
+                    batchNumber = it.batchNumber
+                    expireDate = it.expireDate
+
+                    this.quantity = quantity
+                    requestQuantity = it.requestQuantity
+
+                    pricePurchase = it.pricePurchase
+                    priceCost = it.priceCost
+                    this.priceSell = priceSell
+
+                    docRef = it.docRef
+                    docReceiptId = it.docRef
+                    totalPayment = priceSell?.mulMC(BigDecimal.valueOf(quantity))
+                }
+            }
+            stockDocumentDetailRepository.save(details)
+
+
+//            val details = stockDocumentDetailService.createAllByDistributed(
+//                distributed, psdId = pres.psdId!!, presDetailId = it.presDetailId
+//            )
             //Luu vao stock_patient
-            details.forEach { item ->
+            details.let { item ->
                 stockDocumentPatientService.create(
                     item.toStockDocumentPatient().apply {
                         psdDetailId = item.id
