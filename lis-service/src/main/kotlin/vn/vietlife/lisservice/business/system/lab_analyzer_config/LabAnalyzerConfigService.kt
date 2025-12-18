@@ -4,7 +4,7 @@ import org.modelmapper.ModelMapper
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
-import vn.vietlife.lisservice.business.system.entity.LabAnalyzerConfig
+import vn.vietlife.lisservice.business.entity.LabAnalyzerConfig
 import vn.vietlife.utils.exception.NotFoundException
 import java.util.*
 

@@ -1,9 +1,9 @@
 package vn.vietlife.lisservice.business.system.ref_range
 
 import org.springframework.stereotype.Service
-import vn.vietlife.lisservice.business.lis.test_result.Gender
-import vn.vietlife.lisservice.business.system.entity.ReferenceRangeValue
-import vn.vietlife.lisservice.business.system.entity.ServiceRefRange
+import vn.vietlife.lisservice.business.lab_analyzer.Gender
+import vn.vietlife.lisservice.business.entity.ReferenceRangeValue
+import vn.vietlife.lisservice.business.entity.ServiceRefRange
 import vn.vietlife.core.constant.lis.LisAbnormalFlag
 import vn.vietlife.core.constant.lis.LisTypeData
 import vn.vietlife.utils.exception.ValidationException

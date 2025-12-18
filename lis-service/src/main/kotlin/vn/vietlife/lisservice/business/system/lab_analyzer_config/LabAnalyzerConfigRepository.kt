@@ -4,7 +4,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
-import vn.vietlife.lisservice.business.system.entity.LabAnalyzerConfig
+import vn.vietlife.lisservice.business.entity.LabAnalyzerConfig
 import java.util.*
 
 interface LabAnalyzerConfigProj {

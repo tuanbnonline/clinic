@@ -2,7 +2,7 @@ package vn.vietlife.lisservice.business.system.ref_range
 
 import vn.vietlife.core.constant.lis.LisAbnormalFlag
 import vn.vietlife.core.constant.lis.LisTypeData
-import vn.vietlife.lisservice.business.system.entity.ReferenceRangeValue
+import vn.vietlife.lisservice.business.entity.ReferenceRangeValue
 import java.util.*
 
 open class LisServiceParameterRequest {

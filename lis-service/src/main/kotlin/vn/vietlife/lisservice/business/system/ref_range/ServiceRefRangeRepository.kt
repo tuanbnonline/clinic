@@ -6,7 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
-import vn.vietlife.lisservice.business.system.entity.ServiceRefRange
+import vn.vietlife.lisservice.business.entity.ServiceRefRange
 import java.util.*
 
 @Repository

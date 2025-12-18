@@ -3,7 +3,7 @@ package vn.vietlife.lisservice.business.system.service_lab_analyzer
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
-import vn.vietlife.lisservice.business.system.entity.LisServiceLabAnalyzer
+import vn.vietlife.lisservice.business.entity.LisServiceLabAnalyzer
 import java.util.*
 
 
