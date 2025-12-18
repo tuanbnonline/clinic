@@ -8,6 +8,7 @@ import vn.vietlife.adminservice.business.category.service.impl.InvoiceSeriesServ
 import vn.vietlife.adminservice.constant.ENDPOINT_PREFIX
 import vn.vietlife.core.constant.admin.InvoiceType
 import vn.vietlife.utils.payload.BaseResponse
+import java.util.*
 
 @RestController
 @RequestMapping("$ENDPOINT_PREFIX/invoice-series")
@@ -37,4 +38,9 @@ class InvoiceSeriesController(
     fun updateCurrentNo(
         @PathVariable symbol: String,
     ) = BaseResponse(invoiceSeriesService.updateCurrentNo(symbol))
+
+    @DeleteMapping("delete/{seriesId}")
+    fun deleteInvoiceSeries(
+        @PathVariable seriesId: UUID,
+    ) = BaseResponse(invoiceSeriesService.delete(seriesId))
 }

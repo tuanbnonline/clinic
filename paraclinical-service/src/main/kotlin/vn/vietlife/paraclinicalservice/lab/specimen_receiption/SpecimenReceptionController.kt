@@ -44,8 +44,13 @@ class SpecimenReceptionController(
         @PathVariable sid: String, pageable: Pageable = Pageable.ofSize(10)
     ) = BaseResponse(specimenReceptionService.findAllPrescribedServiceBySid(sid, pageable))
 
-    @PutMapping("/{sid}")
+    @PutMapping("/{sid}/collect")
     fun collectSpecimen(
         @PathVariable sid: String, @RequestBody @Validated param: SpecimenReceptionRequest
     ) = BaseResponse(specimenReceptionService.collectSpecimen(sid, param))
+
+    @PutMapping("/{sid}/recollect")
+    fun reCollectSpecimen(
+        @PathVariable sid: String, @RequestBody @Validated param: SpecimenReceptionRequest
+    ) = BaseResponse(specimenReceptionService.recollectSpecimen(sid, param))
 }
