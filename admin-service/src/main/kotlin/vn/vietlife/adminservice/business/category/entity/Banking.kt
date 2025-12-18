@@ -1,8 +1,9 @@
 package vn.vietlife.adminservice.business.category.entity
 
-import jakarta.persistence.Entity
-import jakarta.persistence.Table
+import jakarta.persistence.*
+import vn.vietlife.utils.audit.BaseEntity
 import java.util.*
+import kotlin.jvm.Transient
 
 @Entity
 @Table(name = "sys_banking")
@@ -11,5 +12,26 @@ class Banking(
     var bankId: UUID? = null,
     var bankNumber: String? = null,
     var companyNumber: String? = null,
+    @Transient
+    var bankName: String? = null,
+    var bankCode: String? = null,
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    override var id: UUID?,
+) : BaseEntity(), ICategory {
+    constructor(b: Banking) : this(
+        id = b.id,
+        siteId = b.siteId,
+        bankId = b.bankId,
+        bankNumber = b.bankNumber,
+        companyNumber = b.companyNumber,
+    )
 
-    ) : ACategory(), ICategoryCanDelete
+    constructor(
+        b: Banking,
+        cBank: Category,
+    ) : this(b) {
+        bankName = cBank.name
+        bankCode = cBank.code
+    }
+}

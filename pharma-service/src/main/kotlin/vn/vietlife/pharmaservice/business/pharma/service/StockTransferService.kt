@@ -9,7 +9,6 @@ import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.StockDocPurpose
 import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import vn.vietlife.core.constant.pharma.StockDocumentType
-import vn.vietlife.pharmaservice.business.pharma.dto.DistributedBatchPharma
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stocktransfer.SearchStockTransferRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stocktransfer.StockTransferDetailRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentProjection
@@ -17,6 +16,7 @@ import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockTr
 import vn.vietlife.pharmaservice.business.pharma.dto.response.stocktransfer.StockTransferDetailResponse
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentDetail
+import vn.vietlife.pharmaservice.business.pharma.exception.StockDocumentException
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentDetailRepository
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentRepository
 import vn.vietlife.utils.RequestUtils
@@ -42,6 +42,7 @@ class StockTransferService(
     requestUtils: RequestUtils,
     jpaUtils: JpaUtils,
     private val pharmaTransactionLogService: PharmaTransactionLogService,
+    private val storageStockQuantityService: StorageStockQuantityService,
 ) : StockDocumentService(
     i18n = i18n,
     modelMapper = modelMapper,
@@ -51,7 +52,7 @@ class StockTransferService(
     jpaUtils = jpaUtils,
     stockDocumentDetailService = stockDocumentDetailService,
 
-) {
+    ) {
     private final val stockDocPurposeCode = StockDocPurpose.XNB
 
     fun searchStockTransfer(search: SearchStockTransferRequest, pageable: Pageable): Page<StockDocumentProjection> {
@@ -70,6 +71,7 @@ class StockTransferService(
             purposeId = getPurposeIdByCode(stockDocPurposeCode)
         }
         super.create(stockDocument)
+        changeStatusDocRef(request, stockDocument)
         saveAllStockTransferItems(stockDocument, request)
         return stockDocument
     }
@@ -88,8 +90,28 @@ class StockTransferService(
             status = request.status
         }
         super.create(stockDocument)
+        changeStatusDocRef(request, stockDocument)
         saveAllStockTransferItems(stockDocument, request)
         return stockDocument
+    }
+
+    private fun changeStatusDocRef(
+        request: StockTransferDetailRequest,
+        stockDocument: StockDocument,
+    ) {
+        if (request.stockOutRequests == true) {
+
+            if (stockDocument.stockDocumentRef == null) throw StockDocumentException(
+                "DocRefNull",
+                "Chứng từ yêu cầu lĩnh null"
+            )
+        }
+        if (request.stockOutForecasts == true) {
+            if (stockDocument.stockDocumentRef == null) throw StockDocumentException(
+                "DocRefNull",
+                "Chứng từ yêu cầu lĩnh null"
+            )
+        }
     }
 
     override fun getByIdDetail(id: UUID): StockTransferDetailResponse {
@@ -123,6 +145,8 @@ class StockTransferService(
     private fun saveAllStockTransferItems(stockDocument: StockDocument, request: StockTransferDetailRequest) {
         //Lưu vào detail
         //Trừ tồn kho luôn
+        stockDocumentDetailService.deleteAllByPsdId(stockDocument.id!!)
+
         return request.transferItems.mapNotNull {
             if (it.quantity <= 0 || it.batchNumber == null) return@mapNotNull null
             val detail = modelMapper.map(it, StockDocumentDetail::class.java).apply {
@@ -130,13 +154,12 @@ class StockTransferService(
             }
             //Nếu là draft thì không trừ tồn
             if (request.status != StockDocumentStatus.DRAFT) {
-                storageStockBookingService.minusStockQuantity(
-                    DistributedBatchPharma(
-                        storageId = request.storageOutId,
-                        pharmaId = it.pharmaId,
-                        batchNumber = it.batchNumber,
-                        quantity = it.quantity,
-                    )
+                storageStockQuantityService.minusStockQuantity(
+                    storageId = request.storageOutId,
+                    pharmaId = it.pharmaId,
+                    batchNumber = it.batchNumber,
+                    subtrahend = it.quantity,
+                    docRef = it.docReceiptId,
                 )
                 pharmaTransactionLogService.saveTransactionLogDrugDisposalByDetail(
                     stockDocument = stockDocument,

@@ -13,9 +13,9 @@ data class StockForecastingDistributedPharmaResponse(
     var date: LocalDate? = null,
     var time: LocalTime? = null,
     var purposeId: UUID? = null,
-    var storageOrder: Long? = null,
-    var employeeOrder: Long? = null,
-    var pharmaType: Long? = null,
+    var storageOrder: UUID? = null,
+    var employeeOrder: UUID? = null,
+    var pharmaType: UUID? = null,
     var status: StockForecastStatus? = null,
     var suggestionDate: LocalDate? = null,
     var approveId: UUID? = null,
@@ -45,8 +45,9 @@ data class StockForecastingDistributedPharmaDetail(
     var forecastQuantity: Double? = null,
     var expireDate: LocalDate? = null,
     //Tồn kho
-    var stockAmount: Int? = null,
-    var quantityApproved: Int? = null,
+    var stockAmount: Double? = null,
+    var quantityApproved: Double? = null,
     //Định mức
-    var stockBase: Int? = null,
+    var stockBase: Double? = null,
+    var docReceiptId: UUID? = null,
 )

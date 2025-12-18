@@ -82,6 +82,7 @@ class StockPresService(
     private val feePharmaStockDocRepository: FeePharmaStockDocRepository,
     private val storageStockBookingDetailRepository: StorageStockBookingDetailRepository,
     private val paymentClient: PaymentClient,
+    private val pharmaTransactionLogService: PharmaTransactionLogService,
 ) : StockDocumentService(
     i18n = i18n,
     modelMapper = modelMapper,
@@ -614,6 +615,7 @@ class StockPresService(
             if (stockDocumentPresRepository.getFeePharmaByPsdId(it)?.storageStatus == StorageExportStatus.EXPORTED) {
                 throw StockDocumentPresException("already dispensed", "Đơn thuốc đã xuất, không thể xuất lại")
             }
+            val stockDocument = getById(it)
             //Tru booking
             val details = stockDocumentDetailService.getAllByPsdId(it)
             details.forEach { d ->
@@ -631,6 +633,11 @@ class StockPresService(
                     docRef = d.getDocRef()!!,
                     subtrahend = d.getQuantity()!!,
                 )
+                pharmaTransactionLogService.saveTransactionLogPresByDetail(
+                    stockDocument,
+                    StockDocumentDetail(d)
+                )
+
             }
             //Chuyen trang thai
             feePharmaStockDocService.changeStorageStatusByFeeIdAndStockDocId(it, StorageExportStatus.EXPORTED)
