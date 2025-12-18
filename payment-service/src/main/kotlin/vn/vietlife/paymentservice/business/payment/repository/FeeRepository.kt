@@ -420,6 +420,7 @@ WHERE 1 = 1
        hr.code              AS registerCode,
        hp.full_name         AS customerName,
        hp.year_of_birth     AS yearOfBirth,
+       hp.date_of_birth     AS dateOfBirth,
        gender.name          AS gender,
        hf.fee_payment_total AS feePaymentTotal,
        hf.fee_date          AS feeDate,
@@ -449,7 +450,14 @@ WHERE hf.is_active = TRUE
        lower(hp.full_name) like concat('%', lower(:#{#searchModel.customerName}), '%'))
   AND (coalesce(:#{#searchModel.requestType}, null) IS NULL OR hr.request_type = :#{#searchModel.requestType})
   AND (coalesce(:#{#searchModel.feeEmp}, null) IS NULL OR hf.fee_emp = :#{#searchModel.feeEmp})
-
+    AND
+    (coalesce(:#{#searchModel.fromDateOfBirth}, null) IS NULL OR hp.date_of_birth >= :#{#searchModel.fromDateOfBirth})
+    AND
+    (coalesce(:#{#searchModel.toDateOfBirth}, null) IS NULL OR hp.date_of_birth <= :#{#searchModel.toDateOfBirth})
+    AND
+    (coalesce(:#{#searchModel.paymentFromDate}, null) IS NULL OR hf.fee_date >= :#{#searchModel.paymentFromDate})
+    AND
+    (coalesce(:#{#searchModel.paymentToDate}, null) IS NULL OR hf.fee_date <= :#{#searchModel.paymentToDate})
 ORDER BY hf.fee_time DESC
     """,
         nativeQuery = true

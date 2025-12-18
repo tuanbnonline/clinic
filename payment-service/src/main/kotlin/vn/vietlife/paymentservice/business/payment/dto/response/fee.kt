@@ -48,6 +48,7 @@ interface RegisterCompletePaymentSearchDataModel {
     val registerCode: String?
     val customerName: String?
     val yearOfBirth: Long?
+    val dateOfBirth: String?
     val gender: String?
     val feePaymentTotal: BigDecimal?
     val feeDate: LocalDate?
