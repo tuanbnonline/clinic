@@ -11,6 +11,7 @@ data class StockPresDetailItemRequest(
     @field:NotNull
     var pharmaId: UUID,
     var requestQuantity: Double? = null,
+    var unitId: UUID? = null,
     @field:NotNull
     var quantity: Double,
     var discountRate: Double? = null,
