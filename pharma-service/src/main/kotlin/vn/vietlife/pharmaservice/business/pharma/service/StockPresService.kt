@@ -809,6 +809,7 @@ class StockPresService(
         val stockDocument = shouldCreateStockDocument(request)
         val pres = stockDocument.stockDocumentPres
         request.distributedPharma.forEach {
+            if (it.quantity <= 0) return@forEach
             //Tim chung tu theo id don thuoc
 
 //        val stockDocument = stockDocumentService.getById(pres.psdId!!)
