@@ -850,7 +850,7 @@ class StockPresService(
                 StockDocumentDetail().apply {
                     pharmaId = it.pharmaId
                     presDetailId = it.presDetailId
-                    psdId = psdId
+                    psdId = stockDocument.stockDocument.id
 
                     batchNumber = it.batchNumber
                     expireDate = it.expireDate
@@ -886,7 +886,7 @@ class StockPresService(
                         qtyPerDosage = it.qtyPerDosage
                         routeId = it.routeId
                         dosageFrequencyId = it.dosageFrequencyId
-                        totalPayment = priceSell?.mulMC(BigDecimal.valueOf(quantity ?: 0.0))
+                        totalPayment = it.priceSell?.mulMC(BigDecimal.valueOf(quantity ?: 0.0))
                     })
             }
         }
