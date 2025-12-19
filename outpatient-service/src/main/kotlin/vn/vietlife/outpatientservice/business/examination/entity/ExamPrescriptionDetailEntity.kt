@@ -106,6 +106,8 @@ data class ExamPrescriptionDetailEntity(
             pricePurchase = prescriptionDetailRequest?.pricePurchase,
             docRef = prescriptionDetailRequest?.docRef,
             docDate = prescriptionDetailRequest?.docDate,
+
+            requestQuantity = totalQty?.toDouble() ?: 0.0
         )
     }
 }
