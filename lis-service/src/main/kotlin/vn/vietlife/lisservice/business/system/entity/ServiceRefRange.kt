@@ -13,7 +13,7 @@ import java.util.*
  * Giá trị tham chiếu cho chỉ tiêu xét nghiệm
  */
 @Entity
-@Table(schema = "hms", name = "lis_service_ref_range", schema = "system")
+@Table(name = "lis_service_ref_range", schema = "system")
 @SQLRestriction("is_deleted = FALSE AND is_active = TRUE")
 class ServiceRefRange(
     @Id

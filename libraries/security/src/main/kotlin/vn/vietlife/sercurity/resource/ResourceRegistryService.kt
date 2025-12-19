@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.lang.reflect.Field
 import java.lang.reflect.Modifier
+import java.util.*
 import kotlin.jvm.Transient
 
 @Service
@@ -33,12 +34,12 @@ class ResourceRegistryService(
                 ?: return@forEach
             val table = clazz.getAnnotation(Table::class.java)
 
-            saveResource(entityType, resourceDef, table)
-            saveResourceAttributes(entityType, resourceDef)
+            val resourceId = saveResource(entityType, resourceDef, table)
+            saveResourceAttributes(entityType, resourceDef, resourceId)
         }
     }
 
-    private fun saveResource(entityType: EntityType<*>, resourceDef: ResourceDef, table: Table?) {
+    private fun saveResource(entityType: EntityType<*>, resourceDef: ResourceDef, table: Table?): UUID {
         val tableName = table?.name ?: entityType.name
         val schemaName = table?.schema ?: ""
 
@@ -73,11 +74,14 @@ class ResourceRegistryService(
             "",
             true
         )
+
+        return getResourceId(resourceDef.code, schemaName, serviceName)
     }
 
     private fun saveResourceAttributes(
         entityType: EntityType<*>,
-        resourceDef: ResourceDef
+        resourceDef: ResourceDef,
+        resourceId: UUID
     ) {
         val clazz = entityType.javaType
         val resourceCode = resourceDef.code
@@ -86,14 +90,33 @@ class ResourceRegistryService(
             .filter(::isAttributeField)
             .forEach { field ->
                 val attrName = resolveAttributeName(field)
-                val attrCode = "$resourceCode.$attrName"
+                val attrCode = "${resourceCode}.${toUpperSnakeCase(attrName)}"
 
                 upsertResourceAttribute(
+                    resourceId,
                     code = attrCode,
                     name = field.name
                 )
             }
     }
+
+    private fun getResourceId(
+        code: String,
+        schemaName: String,
+        ownerService: String
+    ): UUID =
+        jdbcTemplate.queryForObject(
+            """
+            SELECT id
+            FROM system.sys_resource
+            WHERE code = ? AND schema_name = ? AND owner_service = ?
+        """.trimIndent(),
+            UUID::class.java,
+            code,
+            schemaName,
+            ownerService
+        )!!
+
 
     private fun getAllPersistentFields(clazz: Class<*>): List<Field> {
         val fields = mutableListOf<Field>()
@@ -121,28 +144,36 @@ class ResourceRegistryService(
             ?: field.name
 
     private fun upsertResourceAttribute(
+        resourceId: UUID,
         code: String,
         name: String
     ) {
         jdbcTemplate.update(
             """
         INSERT INTO system.sys_resource_attribute (
+            resource_id,
             code,
             name,
             description,
             is_active
         )
-        VALUES (?, ?, ?, ?)
-        ON CONFLICT (code)
+        VALUES (?, ?, ?, ?, ?)
+        ON CONFLICT (resource_id, code)
         DO UPDATE SET
             name = EXCLUDED.name,
             description = EXCLUDED.description,
             is_active = EXCLUDED.is_active
         """.trimIndent(),
+            resourceId,
             code,
             name,
             "",
-            false
+            true
         )
     }
+
+    private fun toUpperSnakeCase(input: String): String =
+        input
+            .replace(Regex("([a-z0-9])([A-Z])"), "$1_$2")
+            .uppercase()
 }

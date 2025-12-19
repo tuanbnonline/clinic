@@ -5,7 +5,7 @@ import vn.vietlife.utils.audit.SoftDeletableEntity
 import java.util.*
 
 @Entity
-@Table(schema = "hms", name = "lis_service_lab_analyzer", schema = "system")
+@Table(name = "lis_service_lab_analyzer", schema = "system")
 class LisServiceLabAnalyzer(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

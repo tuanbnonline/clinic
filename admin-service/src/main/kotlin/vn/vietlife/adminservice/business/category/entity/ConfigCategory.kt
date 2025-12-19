@@ -17,6 +17,9 @@ class ConfigCategory(
     var isActive: Boolean? = true,
     var label: String? = null,
     var configurable: Boolean? = false,
+    var editable: Boolean? = true,
+    var newable: Boolean? = true,
+    var deletable: Boolean? = true,
 
     @Type(JsonBinaryType::class)
     @Column(columnDefinition = "jsonb")

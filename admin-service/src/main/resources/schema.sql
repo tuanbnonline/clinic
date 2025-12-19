@@ -35,7 +35,7 @@ BEGIN
                    WHERE conname = ''uq_sys_resource_attribute_code'') THEN
         ALTER TABLE system.sys_resource_attribute
             ADD CONSTRAINT uq_sys_resource_attribute_code
-                UNIQUE (code);
+                UNIQUE (resource_id, code);
     END IF;
 END
 ';
