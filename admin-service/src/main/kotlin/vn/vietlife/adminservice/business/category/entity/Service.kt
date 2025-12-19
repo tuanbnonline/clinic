@@ -6,8 +6,10 @@ import jakarta.persistence.Table
 import org.hibernate.annotations.Type
 import vn.vietlife.core.config.enum.ScopeEnumType
 import vn.vietlife.core.constant.Scope
+import vn.vietlife.sercurity.resource.ResourceDef
 import java.util.*
 
+@ResourceDef(code = "SERVICE", name = "Danh mục dịch vụ")
 @Entity
 @Table(schema = "system", name = "sys_service")
 class Service(

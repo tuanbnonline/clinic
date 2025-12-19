@@ -8,8 +8,10 @@ import vn.vietlife.core.config.enum.UserTypeEnumType
 import vn.vietlife.core.constant.user.UserLocale
 import vn.vietlife.core.constant.user.UserStatus
 import vn.vietlife.core.constant.user.UserType
+import vn.vietlife.sercurity.resource.ResourceDef
 import java.util.*
 
+@ResourceDef(code = "USER", name = "Người dùng")
 @Entity
 @Table(schema = "system", name = "sys_user")
 data class User(

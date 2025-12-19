@@ -2,10 +2,12 @@ package vn.vietlife.paymentservice.business.payment.entity
 
 import jakarta.persistence.Entity
 import jakarta.persistence.Table
+import vn.vietlife.sercurity.resource.ResourceDef
 import java.math.BigDecimal
 import java.time.LocalDateTime
 import java.util.*
 
+@ResourceDef(code = "FEE_RETURN", name = "Phiếu hoàn viện phí")
 @Entity
 @Table(schema = "hms", name = "fee_return")
 class HmsFeeReturn(

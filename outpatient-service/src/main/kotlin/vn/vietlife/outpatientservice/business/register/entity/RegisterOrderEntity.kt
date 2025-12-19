@@ -6,11 +6,13 @@ import vn.vietlife.core.config.enum.RegisterOrderPaymentStatusEnumType
 import vn.vietlife.core.config.enum.RegisterOrderStatusEnumType
 import vn.vietlife.core.constant.outpatient.RegisterOrderPaymentStatus
 import vn.vietlife.core.constant.outpatient.RegisterOrderStatus
+import vn.vietlife.sercurity.resource.ResourceDef
 import vn.vietlife.utils.audit.BaseEntity
 import vn.vietlife.utils.audit.HasSiteIdEntity
 import vn.vietlife.utils.audit.HasSiteIdEntityListener
 import java.util.*
 
+@ResourceDef(code = "REGISTER_ORDER", name = "Phiếu chỉ định cận lâm sàng")
 @Entity
 @Table(schema = "hms", name = "register_order")
 @EntityListeners(HasSiteIdEntityListener::class)

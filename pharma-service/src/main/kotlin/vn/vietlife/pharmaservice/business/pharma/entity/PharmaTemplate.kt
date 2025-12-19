@@ -6,9 +6,11 @@ import vn.vietlife.core.config.enum.PharmaTemplateTypeEnumType
 import vn.vietlife.core.config.enum.ScopeEnumType
 import vn.vietlife.core.constant.Scope
 import vn.vietlife.core.constant.pharma.PharmaTemplateType
+import vn.vietlife.sercurity.resource.ResourceDef
 import vn.vietlife.utils.audit.BaseEntity
 import java.util.*
 
+@ResourceDef(code = "PHARMA_TEMPLATE", name = "Phiếu dược mẫu")
 @Entity
 @Table(schema = "hms", name = "pharma_template")
 class PharmaTemplate(

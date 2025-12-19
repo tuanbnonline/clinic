@@ -5,6 +5,7 @@ import org.springframework.cloud.openfeign.SpringQueryMap
 import org.springframework.data.domain.Pageable
 import org.springframework.web.bind.annotation.*
 import vn.vietlife.core.constant.admin.InvoiceType
+import vn.vietlife.utils.feign.config.FeignConfig
 import vn.vietlife.utils.feign.dto.request.CategorySearchModel
 import vn.vietlife.utils.feign.dto.request.CommonSearchModel
 import vn.vietlife.utils.feign.dto.response.*
@@ -14,7 +15,7 @@ import vn.vietlife.utils.payload.FeignResponsePage
 import java.math.BigDecimal
 import java.util.*
 
-@FeignClient(name = "admin-service")
+@FeignClient(name = "admin-service", configuration = [FeignConfig::class])
 interface AdminClient {
     @GetMapping("/api/v1/common/category/{categoryName}/search")
     fun <T> searchCommon(

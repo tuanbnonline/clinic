@@ -28,6 +28,7 @@ configurations.all {
 dependencies {
     implementation(project(":libraries:utils"))
     implementation(project(":libraries:core"))
+    implementation(project(":libraries:security"))
     implementation(project(":libraries:excel-util"))
     implementation("org.jxls:jxls-poi:3.0.0")
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")

@@ -11,6 +11,7 @@ import vn.vietlife.core.constant.outpatient.RegisterServiceSource
 import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.core.constant.payment.FeeStatus
 import vn.vietlife.outpatientservice.business.register.dto.request.PrescribedService
+import vn.vietlife.sercurity.resource.ResourceDef
 import vn.vietlife.utils.audit.BaseEntity
 import vn.vietlife.utils.audit.HasSiteIdEntity
 import vn.vietlife.utils.audit.HasSiteIdEntityListener
@@ -19,6 +20,7 @@ import java.math.BigDecimal
 import java.time.LocalDateTime
 import java.util.*
 
+@ResourceDef(code = "REGISTER_SERVICE", name = "Hồ sơ khám bệnh")
 @Entity
 @Table(schema = "hms", name = "register_service")
 @ErrorCode("HRS")

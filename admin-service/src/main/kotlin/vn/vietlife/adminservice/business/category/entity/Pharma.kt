@@ -7,9 +7,11 @@ import jakarta.validation.constraints.NotNull
 import org.hibernate.annotations.Type
 import vn.vietlife.core.config.enum.ScopeEnumType
 import vn.vietlife.core.constant.Scope
+import vn.vietlife.sercurity.resource.ResourceDef
 import vn.vietlife.utils.exception.ErrorCode
 import java.util.*
 
+@ResourceDef(code = "PHARMA", name = "Danh mục dược")
 @Entity
 @Table(schema = "system", name = "sys_pharma")
 @ErrorCode("PHA")

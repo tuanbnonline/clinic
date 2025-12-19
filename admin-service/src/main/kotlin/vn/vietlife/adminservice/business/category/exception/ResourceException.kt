@@ -17,3 +17,12 @@ class ResourceInUseException(code: String, message: String, data: Any? = null) :
     override fun getResponseCode(): ResponseCode = ResponseCode.ADMIN_PRECONDITION_FAILED
 }
 
+class ResourceDuplicateException(code: String, message: String, data: Any? = null) :
+    ServiceException(code, message, data) {
+    override fun getResponseCode(): ResponseCode = ResponseCode.ADMIN_BAD_REQUEST
+}
+
+class ResourceValidateException(code: String, message: String, data: Any? = null) :
+    ServiceException(code, message, data) {
+    override fun getResponseCode(): ResponseCode = ResponseCode.ADMIN_BAD_REQUEST
+}

@@ -5,7 +5,7 @@ import jakarta.validation.constraints.NotNull
 import java.util.*
 
 @Entity
-@Table(schema = "hms", name = "sys_telecom_code", schema = "system")
+@Table(name = "sys_telecom_code", schema = "system")
 class TelecomCode(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
