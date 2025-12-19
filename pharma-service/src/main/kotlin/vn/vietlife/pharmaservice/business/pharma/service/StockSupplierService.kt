@@ -189,7 +189,7 @@ class StockSupplierService(
                         .plusMC(BigDecimal(vatRate ?: 0.0).divMC(BigDecimal.valueOf(100)))
                         .plusMC(BigDecimal(otherTaxRate ?: 0.0).divMC(BigDecimal.valueOf(100)))
                 )
-                this.priceSell = priceCost?.mulMC(BigDecimal.valueOf(100.0 + (priceRate?.rate ?: 0.0).div(100)))
+                this.priceSell = priceCost?.mulMC(BigDecimal.valueOf((100.0 + (priceRate?.rate ?: 0.0)).div(100)))
                 this.totalPurchaseValue = pricePurchase?.mulMC(BigDecimal.valueOf(quantity ?: 0.0))
                 this.vatValue =
                     totalPurchaseValue?.mulMC(BigDecimal.valueOf(vatRate ?: 0.0))?.divMC(BigDecimal.valueOf(100))
