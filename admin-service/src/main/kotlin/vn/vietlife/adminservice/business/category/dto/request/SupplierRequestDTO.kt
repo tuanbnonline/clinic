@@ -7,9 +7,9 @@ import java.util.*
  * DTO for {@link vn.vietlife.adminservice.business.category.entity.Supplier}
  */
 data class SupplierRequestDTO(
-    val general: SupplierGeneralRequestDTO,
-    val contacts: List<SupplierContactRequestDTO>,
-    val goods: SupplierGoodRequestDTO,
+    val general: SupplierGeneralRequestDTO = SupplierGeneralRequestDTO(),
+    val contacts: List<SupplierContactRequestDTO> = mutableListOf(),
+    val goods: SupplierGoodRequestDTO = SupplierGoodRequestDTO(),
 ) : Serializable
 
 data class SupplierGeneralRequestDTO(
@@ -40,8 +40,7 @@ data class SupplierGeneralRequestDTO(
     var accSwSupplierId: UUID? = null,
     var accSwSupplierCode: String? = null,
     var accSwSupplierName: String? = null,
-    var isDeleted: Boolean? = false,
-    var isActive: Boolean? = true,
+
 )
 
 data class SupplierContactRequestDTO(
@@ -57,5 +56,5 @@ data class SupplierContactRequestDTO(
 )
 
 data class SupplierGoodRequestDTO(
-    var id: UUID
+    var id: UUID? = null,
 )

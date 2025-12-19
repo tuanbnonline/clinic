@@ -1,6 +1,7 @@
 package vn.vietlife.outpatientservice.business.examination.dto.request
 
 import vn.vietlife.core.constant.ExamPrescriptionStatus
+import java.math.BigDecimal
 import java.time.LocalDate
 import java.util.*
 
@@ -17,8 +18,8 @@ data class ExamPrescriptionConsumableRequest(
 
     val batchNumber: String? = null,
     val expireDate: LocalDate? = null,
-    val price: Double? = null,
-    val totalAmount: Double? = null,
+    val price: BigDecimal? = null,
+    val totalAmount: BigDecimal? = null,
     val isFree: Boolean? = null,
 
     val storageStockQuantityId: UUID? = null,

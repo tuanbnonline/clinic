@@ -85,7 +85,7 @@ class StorageStockBookingServiceTest {
         } returns batches
 
         every {
-            storageStockBookingRepository.getBookingByPharmaIdAndStorageId(storageId, pharmaId)
+            storageStockBookingRepository.getBookingByPharmaIdAndStorageIdAndBatchNumber(storageId, pharmaId)
         } returns null
 
         assertThrows<StorageStockQuantityNotEnoughException> {
@@ -108,7 +108,7 @@ class StorageStockBookingServiceTest {
         } returns batches
 
         every {
-            storageStockBookingRepository.getBookingByPharmaIdAndStorageId(storageId, pharmaId)
+            storageStockBookingRepository.getBookingByPharmaIdAndStorageIdAndBatchNumber(storageId, pharmaId)
         } returns mockBooking(8.0)
 
         val result = service.distributeBatchByPharmaIdAndStorageId(pharmaId, storageId, 10.0)
@@ -137,7 +137,7 @@ class StorageStockBookingServiceTest {
         } returns batches
 
         every {
-            storageStockBookingRepository.getBookingByPharmaIdAndStorageId(storageId, pharmaId)
+            storageStockBookingRepository.getBookingByPharmaIdAndStorageIdAndBatchNumber(storageId, pharmaId)
         } returns mockBooking(5.0)
 
         val result = service.distributeBatchByPharmaIdAndStorageId(pharmaId, storageId, 8.0)
@@ -163,7 +163,7 @@ class StorageStockBookingServiceTest {
         } returns batches
 
         every {
-            storageStockBookingRepository.getBookingByPharmaIdAndStorageId(storageId, pharmaId)
+            storageStockBookingRepository.getBookingByPharmaIdAndStorageIdAndBatchNumber(storageId, pharmaId)
         } returns null
 
         val result = service.distributeBatchByPharmaIdAndStorageId(pharmaId, storageId, 5.0)
@@ -188,7 +188,7 @@ class StorageStockBookingServiceTest {
         } returns batches
 
         every {
-            storageStockBookingRepository.getBookingByPharmaIdAndStorageId(storageId, pharmaId)
+            storageStockBookingRepository.getBookingByPharmaIdAndStorageIdAndBatchNumber(storageId, pharmaId)
         } returns mockBooking(20.0)
 
         assertThrows<StorageStockQuantityNotEnoughException> {

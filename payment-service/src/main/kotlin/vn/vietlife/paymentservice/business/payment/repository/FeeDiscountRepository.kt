@@ -153,7 +153,8 @@ WHERE
        fd.description                  AS description,
        se.full_name                    AS employee,
        fd.fee_discount_time            AS feeDiscountTime,
-       fd.id                           AS discountId
+       fd.id                           AS discountId,
+       fd.pay_id                       AS payId
 FROM hms.fee_discount fd
          LEFT JOIN
      system.sys_employee se ON fd.employee_id = se.id

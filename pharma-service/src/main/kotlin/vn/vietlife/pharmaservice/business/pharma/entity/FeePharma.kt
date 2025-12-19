@@ -1,6 +1,7 @@
 package vn.vietlife.pharmaservice.business.pharma.entity
 
 import jakarta.persistence.*
+import vn.vietlife.pharmaservice.business.pharma.dto.request.stockpres.PayPresRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentProjection
 import vn.vietlife.utils.audit.BaseEntity
 import vn.vietlife.utils.audit.HasSiteIdEntity
@@ -70,7 +71,7 @@ class FeePharma(
     var shiftId: UUID? = null,
     var isMembercard: Boolean? = null,
     var isVoucher: Boolean? = null,
-    var description: UUID? = null,
+    var description: String? = null,
     var isActive: Boolean? = true,
     var isDeleted: Boolean? = false,
 ) : BaseEntity(), HasSiteIdEntity {
@@ -83,6 +84,27 @@ class FeePharma(
                 registerId = stockDocument.getRegisterId(),
                 feeDate = LocalDate.now(),
                 feeTime = LocalTime.now(),
+            )
+        }
+
+        fun fromPayPresRequest(request: PayPresRequest): FeePharma {
+            return FeePharma(
+                feeType = "P",
+                feeNumber = "FeeNumber",
+                pid = request.patientId,
+//                registerId = stockDocument.getRegisterId(),
+                feeDate = LocalDate.now(),
+                feeTime = LocalTime.now(),
+                patientPay = request.patientPay,
+                feePaymentTotal = request.feePaymentTotal,
+                feePaymentVat = request.feePaymentVat,
+                feeDiscount = request.feeDiscount,
+                feePayment = request.feePayment,
+                feePaymentEmp = request.feePaymentEmp,
+                description = request.description,
+                feePaymentMethodId = request.feePaymentMethodId,
+                patientLeftover = request.patientLeftover,
+                vatTax = request.buyerTaxCode,
             )
         }
     }

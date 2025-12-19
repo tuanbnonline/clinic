@@ -28,11 +28,20 @@ interface ExamPrescriptionDetailRepository : JpaRepository<ExamPrescriptionDetai
                epd.total_qty           AS totalQty,
                epd.route_id            AS routeId,
                epd.guide_use_text      AS guideUseText,
-               epd.note                AS note
+               epd.note                AS note,
+               epd.batch_number        AS batchNumber,
+               epd.price               AS priceCost,
+               psdd.price_sell         AS priceSell,
+               psdd.price_purchase     AS pricePurchase,
+               psdd.expire_date        AS expireDate,
+               psdd.doc_receipt_id     AS docRef,
+               psd.date                AS docDate
         FROM hms.exam_prescription_detail epd
                  LEFT JOIN system.sys_pharma p ON epd.item_id = p.id AND p.is_deleted = false AND p.is_active = true
                  LEFT JOIN system.sys_category us ON epd.unit_use = us.id AND us.is_deleted = false AND us.is_active = true
                  LEFT JOIN system.sys_category pt ON epd.price_type = pt.id AND pt.is_deleted = false AND pt.is_active = true
+                 LEFT JOIN hms.pharma_stock_document_detail psdd ON epd.id = psdd.pres_detail_id 
+                 LEFT JOIN hms.pharma_stock_document psd ON psdd.doc_receipt_id = psd.id 
         WHERE epd.prescription_id = :prescriptionId
     """, nativeQuery = true
     )

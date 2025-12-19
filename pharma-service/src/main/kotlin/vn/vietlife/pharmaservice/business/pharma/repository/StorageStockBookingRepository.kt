@@ -15,9 +15,14 @@ interface StorageStockBookingRepository : JpaRepository<StorageStockBooking, UUI
         from StorageStockBooking ssb
         where ssb.storageId = :storageId
         and ssb.pharmaId = :pharmaId
+        and ssb.batchNumber = :batchNumber
     """
     )
-    fun getBookingByPharmaIdAndStorageId(pharmaId: UUID, storageId: UUID): StorageStockBooking?
+    fun getBookingByPharmaIdAndStorageIdAndBatchNumber(
+        pharmaId: UUID,
+        storageId: UUID,
+        batchNumber: String,
+    ): StorageStockBooking?
     fun deleteByStorageIdAndPharmaId(storageId: UUID, pharmaId: UUID): Int?
 
 

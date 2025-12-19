@@ -13,7 +13,7 @@ data class StockIssueDistributedPharmaResponse(
     var storageInName: String? = null,
     var pharmaTypeId: UUID? = null,
     var pharmaTypeName: String? = null,
-    var createdBy: Long? = null,
+    var createdBy: UUID? = null,
     var createdByName: String? = null,
     var status: StockDocumentStatus? = null,
     var purposeId: UUID? = null,
@@ -42,8 +42,9 @@ data class StockIssueDistributedPharmaDetail(
     var requestQuantity: Double? = null,
     var expireDate: LocalDate? = null,
     //Tồn kho
-    var stockAmount: Int? = null,
-    var quantityApproved: Int? = null,
+    var stockAmount: Double? = null,
+    var quantityApproved: Double? = null,
     //Định mức
 //    var stockBase: Int? = null,
+    var docReceiptId: UUID? = null,
 )
