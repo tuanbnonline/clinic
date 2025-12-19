@@ -1,6 +1,7 @@
 package vn.vietlife.lisservice.business.system.lab_analyzer_config
 
 import org.modelmapper.ModelMapper
+import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -39,7 +40,7 @@ class LabAnalyzerConfigService(
         return modelMapper.map(entity, LabAnalyzerConfigResult::class.java)
     }
 
-    fun findAllBySiteId(siteId: UUID, pageable: Pageable): List<LabAnalyzerConfigProj> {
+    fun findAllBySiteId(siteId: UUID, pageable: Pageable): Page<LabAnalyzerConfigProj> {
         return labAnalyzerConfigRepository.findAllBySiteId(siteId, pageable)
     }
 }

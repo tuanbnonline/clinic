@@ -7,6 +7,7 @@ import vn.vietlife.core.constant.customer.*
 import vn.vietlife.core.constant.file.ObjectType
 import vn.vietlife.core.constant.file.StorageType
 import vn.vietlife.core.constant.lis.LisAbnormalFlag
+import vn.vietlife.core.constant.lis.LisTypeConnect
 import vn.vietlife.core.constant.lis.LisTypeData
 import vn.vietlife.core.constant.outpatient.*
 import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
@@ -185,6 +186,7 @@ class EInvoiceStatusEnum : PostgreSQLEnumType<EInvoiceStatus>(EInvoiceStatus::cl
 //Lis
 class LisTypeDataEnumType : PostgreSQLEnumType<LisTypeData>(LisTypeData::class)
 class LisAbnormalFlagEnumType : PostgreSQLEnumType<LisAbnormalFlag>(LisAbnormalFlag::class)
+class LisTypeConnectEnumType : PostgreSQLEnumType<LisTypeConnect>(LisTypeConnect::class)
 
 class StoragePeriodBeginningStatusEnumType :
     PostgreSQLEnumType<StoragePeriodBeginningStatus>(StoragePeriodBeginningStatus::class)
