@@ -49,5 +49,7 @@ data class StockTransferItemRequest(
     @field:NotNull
     @field:Min(0)
     val quantity: Double,
-    val batchNumber: String? = null
+    val batchNumber: String? = null,
+    var docRef: UUID? = null,
+    var docReceiptId: UUID,
 )

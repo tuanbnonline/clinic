@@ -1,5 +1,6 @@
 package vn.vietlife.adminservice.business.category.service.impl
 
+import jakarta.persistence.EntityNotFoundException
 import org.apache.commons.lang3.StringUtils
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
@@ -8,10 +9,12 @@ import vn.vietlife.adminservice.business.category.dto.request.InvoiceSeriesReque
 import vn.vietlife.adminservice.business.category.dto.request.InvoiceSeriesSearchModel
 import vn.vietlife.adminservice.business.category.dto.response.InvoiceSeriesSearchDataModel
 import vn.vietlife.adminservice.business.category.entity.InvoiceSeries
+import vn.vietlife.adminservice.business.category.exception.ServicePriceNotFoundException
 import vn.vietlife.adminservice.business.category.repository.InvoiceSeriesRepository
 import vn.vietlife.core.constant.admin.InvoiceSeriesStatus
 import vn.vietlife.core.constant.admin.InvoiceType
 import vn.vietlife.utils.RequestUtils
+import java.util.*
 
 @Service
 class InvoiceSeriesService(
@@ -20,6 +23,14 @@ class InvoiceSeriesService(
 ) {
 
     fun createOrUpdate(request: InvoiceSeriesRequest) {
+        val lstEntityNotPriority = request.invoiceType?.let { invoiceSeriesRepository.findAllByInvoiceType(it) }
+        if (lstEntityNotPriority != null && request.priority == true) {
+            lstEntityNotPriority.forEach { item ->
+                item.priority = false
+            }
+            invoiceSeriesRepository.saveAll(lstEntityNotPriority)
+        }
+
         val entity = request.seriesId?.let { id ->
             invoiceSeriesRepository.findById(id).orElse(InvoiceSeries())
         } ?: InvoiceSeries()
@@ -31,6 +42,7 @@ class InvoiceSeriesService(
         entity.siteId = request.siteId
         entity.status = request.status
         entity.invoiceOrgId = request.invoiceOrgId
+        entity.priority = request.priority
 
         invoiceSeriesRepository.save(entity)
     }
@@ -79,5 +91,13 @@ class InvoiceSeriesService(
         return invoiceSeriesRepository.save(invoiceSeries)
     }
 
+    fun delete(seriesId: UUID): InvoiceSeries {
+
+        val invoiceSeries = invoiceSeriesRepository.findById(seriesId)
+            .orElseThrow { EntityNotFoundException("Không tìm thấy series với id: $seriesId") }
+
+        invoiceSeries.isDeleted = true
+        return invoiceSeriesRepository.save(invoiceSeries)
+    }
 
 }

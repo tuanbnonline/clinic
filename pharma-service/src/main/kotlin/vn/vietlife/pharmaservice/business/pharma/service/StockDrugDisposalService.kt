@@ -12,7 +12,6 @@ import vn.vietlife.core.constant.StockDocPurpose
 import vn.vietlife.core.constant.file.ObjectType
 import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import vn.vietlife.core.constant.pharma.StockDocumentType
-import vn.vietlife.pharmaservice.business.pharma.dto.DistributedBatchPharma
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockdrugdisposal.SearchStockDrugDisposalRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockdrugdisposal.StockDrugDisposalRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentProjection
@@ -21,6 +20,7 @@ import vn.vietlife.pharmaservice.business.pharma.dto.response.stockdrugdisposal.
 import vn.vietlife.pharmaservice.business.pharma.entity.StockCouncil
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentDetail
+import vn.vietlife.pharmaservice.business.pharma.exception.StockDocumentException
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentDetailRepository
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentRepository
 import vn.vietlife.utils.RequestUtils
@@ -192,6 +192,11 @@ class StockDrugDisposalService(
         stockDocument: StockDocument,
         request: StockDrugDisposalRequest,
     ): List<StockDocumentDetail> {
+        if (request.status == StockDocumentStatus.COMPLETED || request.status == StockDocumentStatus.EXPORTED) {
+            throw StockDocumentException("alreadyExported", "Chứng từ đã xuất không thể lưu")
+        }
+        stockDocumentDetailService.deleteAllByPsdId(stockDocument.id!!)
+
         return request.items.map {
             val detail = modelMapper.map(it, StockDocumentDetail::class.java).apply {
                 this.psdId = stockDocument.id
@@ -202,14 +207,12 @@ class StockDrugDisposalService(
             }
             if (request.status != StockDocumentStatus.DRAFT) {
                 val rate = pharmaConversionRateHelper.getConversionRate(it.pharmaId!!, it.unitId!!)
-
-                storageStockBookingService.minusStockQuantity(
-                    DistributedBatchPharma(
-                        storageId = request.storageOutId!!,
-                        pharmaId = it.pharmaId!!,
-                        batchNumber = it.batchNumber!!,
-                        quantity = it.quantity?.times(rate),
-                    )
+                storageStockQuantityService.minusStockQuantity(
+                    storageId = request.storageOutId!!,
+                    pharmaId = it.pharmaId!!,
+                    batchNumber = it.batchNumber!!,
+                    docRef = it.docReceiptId,
+                    subtrahend = it.quantity?.times(rate) ?: 0.0,
                 )
                 pharmaTransactionLogService.saveTransactionLogDrugDisposalByDetail(
                     stockDocument = stockDocument,

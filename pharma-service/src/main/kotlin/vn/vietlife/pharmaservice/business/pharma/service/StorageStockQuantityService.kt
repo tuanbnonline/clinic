@@ -51,7 +51,7 @@ class StorageStockQuantityService(
             storageId,
             batchNumber,
         ).also {
-            if (it <= 0.0) {
+            if (it < 0.0) {
                 throw StorageStockQuantityException(
                     "stockBookingMoreThanStockStorage",
                     "Số lượng chiếm tồn nhiều hơn số lương thực tế"

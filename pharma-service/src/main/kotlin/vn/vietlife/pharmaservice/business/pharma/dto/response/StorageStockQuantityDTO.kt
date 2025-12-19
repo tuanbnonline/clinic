@@ -18,6 +18,10 @@ data class StorageStockQuantityDTO(
     var priceCost: BigDecimal? = null,
     var quantity: Double? = null,
     var expireDate: LocalDate? = null,
+
+    var priceSell: BigDecimal? = null,
+    var docRef: UUID? = null,
+    var docDate: LocalDate? = null,
 ) : Serializable {
     constructor(entity: StorageStockQuantity) : this(
         id = entity.id,
@@ -28,5 +32,8 @@ data class StorageStockQuantityDTO(
         priceCost = entity.priceCost,
         quantity = entity.quantity,
         expireDate = entity.expireDate,
+        priceSell = entity.priceSell,
+        docRef = entity.docRef,
+        docDate = entity.docDate,
     )
 }

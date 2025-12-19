@@ -61,16 +61,16 @@ class FeeCancelService(
 
             if (fee.registerId != null) {
 
-                val lstFeeDetail = dto?.cancelItem
-                feeDetailService.updateIsCancel(lstFeeDetail)
-                val lstFeeCancelDetail = lstFeeDetail!!.map { it ->
+                val lstFeeDetailRequest = dto?.cancelItem
+                val lstFeeDetailUpdate = feeDetailService.updateIsCancel(lstFeeDetailRequest)
+                val lstFeeCancelDetail = lstFeeDetailUpdate.map { it ->
 
                     HmsFeeCancelDetail().apply {
                         id = null
                         cancelId = feeCancel.id
                         cancelNo = feeCancel.cancelNo
-                        cancelItem = it
-                        cancel = dto.feeCancel?.toBigDecimal()
+                        cancelItem = it.feeItemId
+                        cancel = it.feeTotalAmount
                         siteId = requestUtils.getSiteId()
                     }
                 }
@@ -95,7 +95,7 @@ class FeeCancelService(
     }
 
     fun getLstFeeCancelByRegisterId(registerId: UUID, pageable: Pageable): Page<FeeCancelResponse> {
-        return feeCancelDetailRepository.getLstFeeCancelByRegisterId(registerId, pageable)
+        return feeCancelRepository.getLstFeeCancelByRegisterId(registerId,pageable)
     }
 
     fun getFeeCancelByCombo(serviceComboCustomerId: UUID, pageable: Pageable): Page<FeeCancelResponse> {

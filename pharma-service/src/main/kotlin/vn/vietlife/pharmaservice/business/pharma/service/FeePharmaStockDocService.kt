@@ -1,12 +1,14 @@
 package vn.vietlife.pharmaservice.business.pharma.service
 
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.constant.pharma.StorageExportStatus
 import vn.vietlife.pharmaservice.business.pharma.entity.FeePharmaStockDoc
 import vn.vietlife.pharmaservice.business.pharma.repository.FeePharmaStockDocRepository
 import java.util.*
 
 @Service
+@Transactional
 class FeePharmaStockDocService(
     private val feePharmaStockDocRepository: FeePharmaStockDocRepository,
 ) {

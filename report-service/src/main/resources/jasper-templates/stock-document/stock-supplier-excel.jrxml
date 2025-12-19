@@ -15,16 +15,16 @@
     <parameter name="STOCK_DOCUMENT_CODE" class="java.lang.String"/>
     <parameter name="STORAGE_IN_NAME" class="java.lang.String"/>
     <parameter name="NOTE" class="java.lang.String"/>
-    <parameter name="TOTAL_PAYMENT_VALUE" class="java.math.BigDecimal"/>
+    <parameter name="TOTAL_PAYMENT_VALUE" class="java.lang.String"/>
     <parameter name="DATE" class="java.lang.String"/>
     <parameter name="SUPPLIER_CODE" class="java.lang.String"/>
     <parameter name="CREATED_BY_NAME" class="java.lang.String"/>
     <parameter name="INVOICE_NUM" class="java.lang.String"/>
     <parameter name="SUPPLIER_NAME" class="java.lang.String"/>
-    <parameter name="TOTAL_COST_VALUE" class="java.math.BigDecimal"/>
+    <parameter name="TOTAL_COST_VALUE" class="java.lang.String"/>
     <parameter name="TOTAL_ITEM" class="java.lang.Integer"/>
     <parameter name="TOTAL_DISTINCT_ITEM" class="java.lang.Integer"/>
-    <parameter name="TOTAL_VAT_VALUE" class="java.math.BigDecimal"/>
+    <parameter name="TOTAL_VAT_VALUE" class="java.lang.String"/>
     <parameter name="INVOICE_DATE" class="java.lang.String"/>
     <field name="pharmaCode" class="java.lang.String"/>
     <field name="pharmaName" class="java.lang.String"/>

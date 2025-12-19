@@ -420,6 +420,7 @@ WHERE 1 = 1
        hr.code              AS registerCode,
        hp.full_name         AS customerName,
        hp.year_of_birth     AS yearOfBirth,
+       hp.date_of_birth     AS dateOfBirth,
        gender.name          AS gender,
        hf.fee_payment_total AS feePaymentTotal,
        hf.fee_date          AS feeDate,
@@ -432,7 +433,7 @@ WHERE 1 = 1
 
 FROM hms.fee hf
          LEFT JOIN hms.register hr
-                   ON hf.fee_type = cast(:#{#feeType.name} as hms.fee_type) AND hf.register_id = hr.id AND hr.is_active = TRUE AND hr.is_deleted = FALSE
+                   ON hf.register_id = hr.id AND hr.is_active = TRUE AND hr.is_deleted = FALSE
          LEFT JOIN hms.patient hp ON hf.pid = hp.id
          LEFT JOIN system.sys_category gender ON hp.gender = gender.id AND gender.is_deleted = FALSE AND gender.is_active = TRUE
          LEFT JOIN system.sys_employee se ON hf.fee_emp = se.id
@@ -448,8 +449,15 @@ WHERE hf.is_active = TRUE
   AND (coalesce(:#{#searchModel.customerName}, null) is null or
        lower(hp.full_name) like concat('%', lower(:#{#searchModel.customerName}), '%'))
   AND (coalesce(:#{#searchModel.requestType}, null) IS NULL OR hr.request_type = :#{#searchModel.requestType})
-AND (coalesce(:#{#searchModel.feeEmp}, null) IS NULL OR hf.fee_emp = :#{#searchModel.feeEmp})
-
+  AND (coalesce(:#{#searchModel.feeEmp}, null) IS NULL OR hf.fee_emp = :#{#searchModel.feeEmp})
+    AND
+    (coalesce(:#{#searchModel.fromDateOfBirth}, null) IS NULL OR hp.date_of_birth >= :#{#searchModel.fromDateOfBirth})
+    AND
+    (coalesce(:#{#searchModel.toDateOfBirth}, null) IS NULL OR hp.date_of_birth <= :#{#searchModel.toDateOfBirth})
+    AND
+    (coalesce(:#{#searchModel.paymentFromDate}, null) IS NULL OR hf.fee_date >= :#{#searchModel.paymentFromDate})
+    AND
+    (coalesce(:#{#searchModel.paymentToDate}, null) IS NULL OR hf.fee_date <= :#{#searchModel.paymentToDate})
 ORDER BY hf.fee_time DESC
     """,
         nativeQuery = true

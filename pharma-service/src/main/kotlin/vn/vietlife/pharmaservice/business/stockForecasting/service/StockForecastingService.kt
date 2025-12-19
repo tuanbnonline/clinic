@@ -63,6 +63,7 @@ class StockForecastingService(
             pharmaType = request.pharmaType
             suggestionDate = request.suggestionDate
             note = request.note
+            status = request.status
             stockForecastingRepository.save(this)
         }
         stockForecastingDetailService.saveAllDetails(id, request.stockForecastingDetails)
@@ -143,6 +144,7 @@ class StockForecastingService(
                     stockAmount = it.getStockAmount(),
                     stockBase = it.getStockBase(),
                     quantityApproved = it.getQuantityApproved(),
+                    docReceiptId = item.docRef
                 )
             }
             if (distributed.isEmpty()) {
@@ -170,5 +172,12 @@ class StockForecastingService(
 
     fun getAllByDocRefId(forecastTotalId: UUID, ids: MutableList<UUID>): List<StockForecasting> {
         return stockForecastingRepository.findByDocRefAndIdNotInAndIsDeletedFalse(forecastTotalId, ids)
+    }
+
+    fun approve(id: UUID): StockForecasting {
+        return getById(id).apply {
+            status = StockForecastStatus.APPROVED
+            stockForecastingRepository.save(this)
+        }
     }
 }

@@ -1,23 +1,34 @@
 package vn.vietlife.outpatientservice.business.examination.dto.response.projection
 
+import java.math.BigDecimal
+import java.time.LocalDate
 import java.util.*
 
 interface ConclusionPrescriptionDetailProjection {
-    fun getId(): UUID?
-    fun getPrescriptionId(): UUID?
-    fun getPriceType(): UUID?
-    fun getPriceTypeName(): String?
-    fun getItemId(): UUID?
-    fun getItemCode(): String?
-    fun getItemName(): String?
-    fun getDosageFrequencyId(): UUID?
-    fun getQtyPerDosage(): Int?
-    fun getUnitUse(): UUID?
-    fun getUnitUseName(): String?
-    fun getUnitSell(): UUID?
-    fun getDuringDay(): Int?
-    fun getTotalQty(): Long?
-    fun getRouteId(): UUID?
-    fun getGuideUseText(): String?
-    fun getNote(): String?
+    var id: UUID?
+    var prescriptionId: UUID?
+    var priceType: UUID?
+    var priceTypeName: String?
+    var itemId: UUID?
+    var itemCode: String?
+    var itemName: String?
+    var dosageFrequencyId: UUID?
+    var qtyPerDosage: Int?
+    var unitUse: UUID?
+    var unitUseName: String?
+    var unitSell: UUID?
+    var duringDay: Int?
+    var totalQty: Long?
+    var routeId: UUID?
+    var guideUseText: String?
+    var note: String?
+
+    var batchNumber: String?
+    var expireDate: Date?
+    var docRef: UUID?
+    var docDate: LocalDate?
+    var priceCost: BigDecimal?
+    var priceSell: BigDecimal?
+    var pricePurchase: BigDecimal?
+
 }

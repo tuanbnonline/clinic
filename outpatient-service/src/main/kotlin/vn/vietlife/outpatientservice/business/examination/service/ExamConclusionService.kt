@@ -12,24 +12,28 @@ import vn.vietlife.outpatientservice.business.examination.dto.response.Conclusio
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamConclusionResponse
 import vn.vietlife.outpatientservice.business.examination.dto.response.ExamIcdResponse
 import vn.vietlife.outpatientservice.business.examination.dto.toResponse
-import vn.vietlife.outpatientservice.business.examination.entity.ExamConclusionEntity
-import vn.vietlife.outpatientservice.business.examination.entity.ExamIcdEntity
-import vn.vietlife.outpatientservice.business.examination.entity.ExamPrescriptionDetailEntity
-import vn.vietlife.outpatientservice.business.examination.entity.ExamPrescriptionEntity
+import vn.vietlife.outpatientservice.business.examination.entity.*
 import vn.vietlife.outpatientservice.business.examination.repository.ExamConclusionRepository
 import vn.vietlife.outpatientservice.business.examination.repository.ExamIcdRepository
 import vn.vietlife.outpatientservice.business.examination.repository.ExamPrescriptionDetailRepository
 import vn.vietlife.outpatientservice.business.examination.repository.ExamPrescriptionRepository
+import vn.vietlife.outpatientservice.business.register.service.PatientService
 import vn.vietlife.outpatientservice.business.register.service.SeqGenerateTableService
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.feign.PharmaClient
-import vn.vietlife.utils.feign.dto.request.ExamPrescriptionFeignRequest
+import vn.vietlife.utils.feign.dto.request.pharma.AddNewPharmaFromPresRequest
+import vn.vietlife.utils.feign.dto.request.pharma.DeletePharmaFromPres
+import vn.vietlife.utils.feign.dto.request.pharma.DeletePharmaFromPresRequest
+import vn.vietlife.utils.feign.dto.response.ExamResponse
+import vn.vietlife.utils.feign.dto.response.PatientFeignResponse
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.*
 
 @Service
 class ExamConclusionService(
+    private val examService: ExamService,
+    private val patientService: PatientService,
     private val examConclusionRepository: ExamConclusionRepository,
     private val examIcdRepository: ExamIcdRepository,
     private val examPrescriptionRepository: ExamPrescriptionRepository,
@@ -60,6 +64,7 @@ class ExamConclusionService(
     }
 
     fun saveConclusion(examId: UUID, examConclusionRequest: ExamConclusionRequest): ExamConclusionEntity {
+        val exam = examService.findById(examId)
         val examConclusion =
             objectMapper.convertValue(examConclusionRequest, ExamConclusionEntity::class.java) as ExamConclusionEntity
         examConclusion.examId = examId
@@ -71,7 +76,7 @@ class ExamConclusionService(
         examIcdRepository.deleteByExamId(examId)
         examIcdRepository.saveAll(icds)
 
-        savePrescriptionByExamId(examId, examConclusionRequest.prescription)
+        savePrescriptionByExam(exam, examConclusionRequest.prescription)
 
         return examConclusionRepository.save(examConclusion)
     }
@@ -89,10 +94,13 @@ class ExamConclusionService(
         return conclusionPrescription
     }
 
-    fun savePrescriptionByExamId(
-        examId: UUID,
+    fun savePrescriptionByExam(
+        exam: ExamEntity,
         conclusionPrescription: ExamPrescriptionRequest?,
     ) {
+        val examId = exam.id!!
+        val patient = patientService.findById(exam.patientId!!)
+
         var prescription = examPrescriptionRepository.findByExamIdAndType(examId, ExamPrescriptionType.MEDICINE)
 
         if (conclusionPrescription == null) {
@@ -100,13 +108,11 @@ class ExamConclusionService(
                 examPrescriptionRepository.delete(prescription)
                 val prescriptionDetails = getPrescriptionDetails(prescription.id!!)
                 examPrescriptionDetailRepository.deleteAll(prescriptionDetails.map {
-                    ExamPrescriptionDetailEntity(it.getId())
+                    ExamPrescriptionDetailEntity(it.id)
                 })
             }
             return
         }
-
-        val isPrescriptionNull = prescription == null
 
         if (prescription == null || prescription.status == ExamPrescriptionStatus.PENDING) {
             prescription =
@@ -120,27 +126,59 @@ class ExamConclusionService(
             prescription.doctorId = requestUtils.getEmployeeId()
             prescription = examPrescriptionRepository.save(prescription)
 
-            if (isPrescriptionNull) {
-                pharmaClient.createStockByPres(
-                    ExamPrescriptionFeignRequest(
-                        examId = examId,
-                        prescriptionId = prescription.id,
-                        conclusion = conclusionPrescription
-                    ),
-                )
-            }
-
             val prescriptionDetails = getPrescriptionDetails(prescription.id!!)
             examPrescriptionDetailRepository.deleteAll(prescriptionDetails.map {
-                ExamPrescriptionDetailEntity(it.getId())
+                ExamPrescriptionDetailEntity(it.id)
             })
 
+            val storageId = prescription.storageId!!
+
+            var detail = listOf<ExamPrescriptionDetailEntity>()
             if (conclusionPrescription.detail != null) {
-                examPrescriptionDetailRepository.saveAll(conclusionPrescription.detail!!.map {
+                detail = examPrescriptionDetailRepository.saveAll(conclusionPrescription.detail!!.map {
                     ExamPrescriptionDetailEntity(it, examId, prescription.id)
                 })
             }
 
+            val mapDetail = conclusionPrescription.detail!!.associateBy { it.tempKey() }
+
+            //TODO: hiện tại xóa 1, thêm 1 => xóa nhiều, thêm nhiều
+            try {
+                detail.forEach {
+                    pharmaClient.deletePharmaFromPres(
+                        DeletePharmaFromPresRequest(
+                            pharma = DeletePharmaFromPres(
+                                pharmaId = it.itemId!!,
+                                storageId = storageId,
+                                quantity = (it.totalQty ?: 0).toDouble(),
+                                batchNumber = it.batchNumber!!,
+                                presDetailId = it.id!!,
+                            ), presId = prescription.id!!
+                        )
+                    )
+                }
+            } catch (ex: Exception) {
+                ex.printStackTrace()
+            }
+
+            try {
+                pharmaClient.addNewPharmaToPres(
+                    AddNewPharmaFromPresRequest(
+                        exam = objectMapper.convertValue(exam, ExamResponse::class.java),
+                        presId = prescription.id!!,
+                        storageId = storageId,
+                        distributedPharma = detail.map {
+                            it.toAddNewPharmaToPres(
+                                storageId = storageId,
+                                mapDetail["${it.itemId}_${it.batchNumber}_${it.totalQty}"]
+                            )
+                        },
+                        patient = objectMapper.convertValue(patient, PatientFeignResponse::class.java),
+                    ),
+                )
+            } catch (ex: Exception) {
+                ex.printStackTrace()
+            }
         }
     }
 

@@ -59,8 +59,8 @@ data class StockWastageRegisterServicesItem(
             note = this.note,
             batchNumber = this.batchNumber,
             expireDate = this.expireDate,
-            price = this.pricePurchase?.toDouble(),
-            totalAmount = (pricePurchase ?: 0.0).toDouble() * (quantity ?: 0.0),
+            price = this.pricePurchase,
+            totalAmount = (pricePurchase ?: BigDecimal.ZERO) * BigDecimal(quantity ?: 0.0),
             isFree = this.noFee,
         )
     }

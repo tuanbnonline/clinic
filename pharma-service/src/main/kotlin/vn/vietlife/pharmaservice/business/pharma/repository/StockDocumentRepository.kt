@@ -86,12 +86,14 @@ interface StockDocumentRepository : JpaRepository<StockDocument, UUID> {
                     from hms.pharma_stock_document_detail sdd
                     where sdd.is_deleted = false and sdd.is_active = true
                     and sdd.psd_id = sd.id
-                ) as numberOfGoods
+                ) as numberOfGoods,
+                ref.code as stockDocumentRefCode
         from hms.pharma_stock_document sd
             left join system.sys_storage storageIn
                 on storageIn.id = sd.storage_in_id and storageIn.is_active = true and storageIn.is_deleted = false
             left join system.sys_storage storageOut
                 on storageOut.id = sd.storage_out_id and storageOut.is_active = true and storageOut.is_deleted = false
+            left join hms.pharma_stock_document ref on sd.stock_document_ref = ref.id and ref.is_deleted = false
         where 1=1
         and  (coalesce(:#{#search.storageInId},null) is null or sd.storage_in_id = :#{#search.storageInId} )
         and  (coalesce(:#{#search.storageOutId},null) is null or sd.storage_out_id = :#{#search.storageOutId} )
@@ -732,10 +734,12 @@ AND
 
     @Query(
         """
-        select psdd.quantity as quantity,psd.patient_id,p.full_name as patientName,psd.code as stockDocumentCode ,psd.id
+        select psdd.quantity as quantity,
+        psd.patient_id,p.full_name as patientName,
+        psd.code as stockDocumentCode ,
+        psd.id
         from hms.pharma_stock_document_detail psdd
             left join hms.pharma_stock_document psd on psdd.psd_id = psd.id
-            left join hms.cls_materials_used cmu on psd.id = cmu.stock_document
             left join hms.patient p on psd.patient_id = p.id and p.is_deleted = false
         where psdd.psd_id in (:#{#request.stockWastageIds})
         and psdd.pharma_id = :#{#request.pharmaId}

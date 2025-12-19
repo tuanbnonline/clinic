@@ -2,6 +2,7 @@ package vn.vietlife.utils.feign.dto.request.outpatient
 
 import vn.vietlife.core.constant.ExamPrescriptionStatus
 import vn.vietlife.core.constant.ExamPrescriptionType
+import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.*
@@ -35,8 +36,8 @@ data class ExamPrescriptionItem(
 
     var batchNumber: String? = null,
     var expireDate: LocalDate? = null,
-    var price: Double? = null,
-    var totalAmount: Double? = null,
+    var price: BigDecimal? = null,
+    var totalAmount: BigDecimal? = null,
     var isFree: Boolean? = null,
 ) {
 }
