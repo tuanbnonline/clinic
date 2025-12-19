@@ -21,8 +21,8 @@
     <parameter name="REASON" class="java.lang.String"/>
     <parameter name="TOTAL_ITEM" class="java.lang.Integer"/>
     <parameter name="TOTAL_DISTINCT_ITEM" class="java.lang.Integer"/>
-    <parameter name="TOTAL_COST_VALUE" class="java.math.BigDecimal"/>
-    <parameter name="TOTAL_PAYMENT_VALUE" class="java.math.BigDecimal"/>
+    <parameter name="TOTAL_COST_VALUE" class="java.lang.String"/>
+    <parameter name="TOTAL_PAYMENT_VALUE" class="java.lang.String"/>
     <parameter name="CONTRACT_NUMBER" class="java.lang.String"/>
     <parameter name="UNIT_PHONE_NUMBER" class="java.lang.String"/>
     <parameter name="APPROVER_NAME" class="java.lang.String"/>

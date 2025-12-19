@@ -35,6 +35,9 @@ class StorageForecastingController(
         @Validated @RequestBody request: StockForecastingRequest,
     ) = BaseResponse(storageForecastingService.updateStockForecasting(id, request))
 
+    @PostMapping("/{id}/approve")
+    fun approveStockForecasting(@PathVariable id: UUID) = BaseResponse(storageForecastingService.approve(id))
+
     @DeleteMapping("/{id}")
     fun deleteStockForecasting(@PathVariable id: UUID) = BaseResponse(storageForecastingService.deleteById(id))
 

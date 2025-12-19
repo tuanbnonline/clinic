@@ -5,6 +5,7 @@ import org.springframework.web.bind.annotation.*
 import vn.vietlife.paymentservice.business.payment.dto.request.invoices.InvoiceHeaderSearchModel
 import vn.vietlife.paymentservice.business.payment.dto.request.invoices.InvoiceRequestModel
 import vn.vietlife.paymentservice.business.payment.service.InvoiceHeaderService
+import vn.vietlife.utils.feign.dto.request.payment.feepharma.FeePharmaInvoicerHeaderRequest
 import vn.vietlife.utils.payload.BaseResponse
 
 @RestController
@@ -21,5 +22,10 @@ class InvoiceHeaderController(
     @PostMapping("")
     fun createOrUpdate(@RequestBody request: InvoiceRequestModel) = BaseResponse(
         invoiceHeaderService.createOrUpdate(request)
+    )
+
+    @PostMapping("save-from-fee-pharma")
+    fun save(@RequestBody request: FeePharmaInvoicerHeaderRequest) = BaseResponse(
+        invoiceHeaderService.save(request)
     )
 }

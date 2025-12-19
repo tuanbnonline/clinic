@@ -73,6 +73,10 @@ class StockPresController(
     fun createRetailPres(@RequestBody request: StockDocumentRetailRequestDTO) =
         BaseResponse(stockPresService.createRetailPres(request))
 
+    @PutMapping("/{id}/update")
+    fun updatePres(@RequestBody request: StockDocumentRetailRequestDTO, @PathVariable id: UUID) =
+        BaseResponse(stockPresService.updateRetailPres(id, request))
+
     //Them thuoc vao chung tu
     @PostMapping("/add-medicine")
     fun addMedicine(@RequestBody @Validated detail: StockPresDetailItemRequest) =

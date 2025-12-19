@@ -136,7 +136,7 @@ class StockWastageService(
             //Tao chung tu wastage
             val items = mapToStockWastageItemRequest(request.items)
             //O cho nay neu loi nem ra thong bao luon
-            val stockDocument = saveStockWastageByRegisterService(request, items)
+            val stockDocument = saveStockWastageByRegisterService(request, items, registerService)
 
             when (registerService.serviceTypeCode) {
                 "KB" -> saveExamPresDetail(registerService, stockDocument, request.items)
@@ -190,6 +190,7 @@ class StockWastageService(
     private fun saveStockWastageByRegisterService(
         request: StockWastageRegisterServicesRequest,
         items: List<StockWastageItemRequest>,
+        registerService: RegisterServiceInfo,
     ): StockDocument {
         val request = StockWastageRequest(
             storageOutId = request.general?.storageId,
@@ -199,6 +200,7 @@ class StockWastageService(
             pharmaTypeId = request.general?.pharmaTypeId,
             status = StockDocumentStatus.EXPORTED,
             items = items,
+            patientId = registerService.patientId,
         )
         return createStockWastage(request)
     }

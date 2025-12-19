@@ -279,6 +279,7 @@ class InventoryCheckServiceImpl(
                     unitId = it.unitId,
                     quantity = abs(it.differenceQuantity?.toDouble() ?: 0.0),
                     docRef = it.docRef,
+                    docReceiptId = it.docRef,
                     expireDate = it.expireDate,
                     priceCost = it.priceCost,
                     priceSell = it.priceSell,

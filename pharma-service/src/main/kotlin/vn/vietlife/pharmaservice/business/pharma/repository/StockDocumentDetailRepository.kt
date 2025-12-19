@@ -44,7 +44,17 @@ interface StockDocumentDetailRepository : JpaRepository<StockDocumentDetail, UUI
             psdd.doc_ref as docRef,
             psdd.description as description,
             psdd.is_active as isActive,
-            psdd.is_deleted as isDeleted
+            psdd.is_deleted as isDeleted,
+            
+            psdd.price_purchase as pricePurchase,
+            psdd.price_cost as priceCost,
+            psdd.price_sell as priceSell,
+            psdd.other_tax_rate as otherTaxRate,
+            psdd.other_tax_value as otherTaxValue,
+            psdd.expire_date as expireDate,
+            psdd.stock_amount as stockAmount,
+            psdd.doc_receipt_id as docReceiptId,
+            psdd.pres_detail_id as presDetailId
         from hms.pharma_stock_document_detail psdd
                  left join system.sys_pharma pharma
                            on psdd.pharma_id = pharma.id and pharma.is_active = true and pharma.is_deleted = false

@@ -49,4 +49,5 @@ data class StockDrugDetailItemRequest(
 
     var priceCost: Double? = null,
     var reason: UUID? = null,
+    var docReceiptId: UUID,
 )
