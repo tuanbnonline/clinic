@@ -185,6 +185,8 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, U
                                   ssq.expire_date,
                                   ssq.doc_date,
                                   ssq.price_cost,
+                                  ssq.price_sell,
+                                  ssq.price_purchase,
                                   ssq.quantity,
                                   ssq.doc_ref
                            FROM hms.storage_stock_quantity ssq
@@ -196,12 +198,15 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, U
                                              ORDER BY expire_date, doc_date
                                              ) AS rn
                                   FROM batch)
-            SELECT id           AS storageStockQuantityId,
-                   batch_number AS batchNumber,
-                   price_cost   AS priceCost,
-                   expire_date  AS expireDate,
-                   quantity     AS quantity,
-                   doc_ref      AS docRef
+            SELECT id               AS storageStockQuantityId,
+                   batch_number     AS batchNumber,
+                   price_cost       AS priceCost,
+                   price_sell       AS priceSell,
+                   price_purchase   AS pricePurchase,
+                   expire_date      AS expireDate,
+                   quantity         AS quantity,
+                   doc_ref          AS docRef,
+                   doc_date         AS docDate
             FROM ranked_batch
             WHERE rn = 1
             ORDER BY expireDate, doc_date

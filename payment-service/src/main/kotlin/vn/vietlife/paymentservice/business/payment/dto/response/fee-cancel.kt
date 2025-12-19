@@ -5,6 +5,7 @@ import java.time.LocalDate
 import java.util.*
 
 interface FeeCancelResponse {
+    var feeCancelId: UUID?
     var cancelDetailId: UUID?
     var employeeFee: String?
     var feeNumber: String?

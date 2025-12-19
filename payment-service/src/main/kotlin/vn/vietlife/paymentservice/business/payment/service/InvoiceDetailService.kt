@@ -56,9 +56,9 @@ class InvoiceDetailService(
                 price = dto.price
                 amount = (dto.price ?: BigDecimal.ZERO)
                     .multiply(BigDecimal(dto.quantity ?: 0))
-                vatRate = null
-                vatAmount = null
-                discount = dto.discount
+                vatRate = BigDecimal.ZERO
+                vatAmount = BigDecimal.ZERO
+                discount = dto.discount ?: BigDecimal.ZERO
                 totalLineAmount = (amount ?: BigDecimal.ZERO)
                     .add(vatAmount ?: BigDecimal.ZERO)
                     .subtract(discount ?: BigDecimal.ZERO)
@@ -82,9 +82,9 @@ class InvoiceDetailService(
                 price = dto.price
                 amount = (dto.price ?: BigDecimal.ZERO)
                     .multiply(BigDecimal(dto.quantity ?: 0))
-                vatRate = null
-                vatAmount = null
-                discount = dto.discount
+                vatRate = BigDecimal.ZERO
+                vatAmount = BigDecimal.ZERO
+                discount = dto.discount ?: BigDecimal.ZERO
                 totalLineAmount = (amount ?: BigDecimal.ZERO)
                     .add(vatAmount ?: BigDecimal.ZERO)
                     .subtract(discount ?: BigDecimal.ZERO)

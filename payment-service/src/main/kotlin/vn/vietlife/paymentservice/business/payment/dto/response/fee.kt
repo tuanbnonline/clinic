@@ -1,5 +1,6 @@
 package vn.vietlife.paymentservice.business.payment.dto.response
 
+import vn.vietlife.core.constant.payment.FeeType
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -47,11 +48,12 @@ interface RegisterCompletePaymentSearchDataModel {
     val registerCode: String?
     val customerName: String?
     val yearOfBirth: Long?
+    val dateOfBirth: String?
     val gender: String?
     val feePaymentTotal: BigDecimal?
     val feeDate: LocalDate?
-    val feeType: Long?
-    val feeStatus: Long?
+    val feeType: FeeType?
+    val feeStatus: String?
     val feeEmp: String?
     val feeId: UUID?
     val registerId: UUID?
