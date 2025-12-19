@@ -11,12 +11,12 @@ interface StockForecastingDetailProjection {
     fun getPharmaCode(): String?
     fun getUnitId(): UUID?
     fun getUnitName(): String?
-    fun getPlanning(): Int?
+    fun getPlanning(): Double?
     fun getQuantity(): Double?
-    fun getStockAmount(): Int?
-    fun getStockBase(): Int?
-    fun getUsedQuantity(): Int?
-    fun getQuantityApproved(): Int?
+    fun getStockAmount(): Double?
+    fun getStockBase(): Double?
+    fun getUsedQuantity(): Double?
+    fun getQuantityApproved(): Double?
     fun getCreatedAt(): LocalDateTime?
     fun getCreatedBy(): String?
     fun getLastUpdatedAt(): LocalDateTime?

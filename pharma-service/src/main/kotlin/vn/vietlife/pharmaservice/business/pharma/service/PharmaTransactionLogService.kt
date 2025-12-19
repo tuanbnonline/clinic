@@ -151,5 +151,16 @@ class PharmaTransactionLogService(
         )
     }
 
+    fun saveTransactionLogPresByDetail(
+        stockDocument: StockDocument,
+        detail: StockDocumentDetail,
+    ): PharmaTransactionLog {
+        return saveTransactionLogCommon(
+            type = PharmaTransactionLogType.ISSUE,
+            stockDocument = stockDocument,
+            detail = detail,
+        )
+    }
+
 
 }

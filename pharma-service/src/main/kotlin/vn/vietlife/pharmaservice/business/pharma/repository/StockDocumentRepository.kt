@@ -732,10 +732,12 @@ AND
 
     @Query(
         """
-        select psdd.quantity as quantity,psd.patient_id,p.full_name as patientName,psd.code as stockDocumentCode ,psd.id
+        select psdd.quantity as quantity,
+        psd.patient_id,p.full_name as patientName,
+        psd.code as stockDocumentCode ,
+        psd.id
         from hms.pharma_stock_document_detail psdd
             left join hms.pharma_stock_document psd on psdd.psd_id = psd.id
-            left join hms.cls_materials_used cmu on psd.id = cmu.stock_document
             left join hms.patient p on psd.patient_id = p.id and p.is_deleted = false
         where psdd.psd_id in (:#{#request.stockWastageIds})
         and psdd.pharma_id = :#{#request.pharmaId}

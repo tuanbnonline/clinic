@@ -31,6 +31,7 @@ data class AddNewPharmaToPres(
     var pharmaId: UUID,
     var storageId: UUID,
     var quantity: Double,
+    var requestQuantity: Double,
     var presDetailId: UUID,
     var batchNumber: String,
 

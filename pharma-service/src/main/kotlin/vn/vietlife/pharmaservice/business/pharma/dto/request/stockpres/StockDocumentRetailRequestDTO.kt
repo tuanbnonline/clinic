@@ -2,7 +2,6 @@ package vn.vietlife.pharmaservice.business.pharma.dto.request.stockpres
 
 
 import vn.vietlife.core.constant.pharma.StockDocumentStatus
-import vn.vietlife.pharmaservice.business.pharma.dto.request.StockDocumentPatientRequestDTO
 import java.time.LocalDate
 import java.util.*
 
@@ -25,6 +24,5 @@ data class StockDocumentRetailRequestDTO(
     var status: StockDocumentStatus? = null,
     var pharmaRequisition: Long? = null,
 
-    var documentPatients: List<StockDocumentPatientRequestDTO> = emptyList(),
 )
 

@@ -40,7 +40,7 @@ data class StockIssueDetailRequest(
     var pharmaId: UUID? = null,
     var unitId: UUID? = null,
     @field:Min(0)
-    var requestQuantity: Int? = null,
+    var requestQuantity: Double? = null,
     @field:Min(0)
     var stockAmount: Int? = null,
 )

@@ -19,7 +19,7 @@
     <parameter name="SECRETARY" class="java.lang.String"/>
     <parameter name="TOTAL_ITEM" class="java.lang.Integer"/>
     <parameter name="TOTAL_DISTINCT_ITEM" class="java.lang.Integer"/>
-    <parameter name="TOTAL_COST_VALUE" class="java.math.BigDecimal"/>
+    <parameter name="TOTAL_COST_VALUE" class="java.lang.String"/>
     <parameter name="MEMBERS" class="java.lang.String"/>
     <parameter name="CHAIRMAN" class="java.lang.String"/>
     <field name="pharmaCode" class="java.lang.String"/>

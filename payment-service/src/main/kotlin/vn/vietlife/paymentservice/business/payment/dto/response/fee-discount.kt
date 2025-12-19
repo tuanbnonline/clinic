@@ -18,6 +18,7 @@ interface FeeDiscountResponseDTO {
     var employee: String?
     var feeDiscountTime: LocalDateTime?
     var discountId: UUID?
+    var payId: UUID?
     var lstDiscountItem: List<HmsFeeDiscountDetail>?
 }
 
