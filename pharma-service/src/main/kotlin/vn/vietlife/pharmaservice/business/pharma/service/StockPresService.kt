@@ -47,7 +47,9 @@ import vn.vietlife.utils.feign.dto.request.pharma.AddNewPharmaFromPresRequest
 import vn.vietlife.utils.feign.dto.request.pharma.DeletePharmaFromPresRequest
 import vn.vietlife.utils.feign.dto.response.PatientFeignResponse
 import vn.vietlife.utils.jpa.JpaUtils
+import vn.vietlife.utils.number.minusMC
 import vn.vietlife.utils.number.mulMC
+import vn.vietlife.utils.number.mulPercentMC
 import vn.vietlife.utils.number.plusMC
 import vn.vietlife.utils.string.generateRandomString
 import java.math.BigDecimal
@@ -437,13 +439,25 @@ class StockPresService(
         //Luu vao detail
         val rs = batches.map {
             val detail = it.toStockDocumentDetail(item.psdId).apply {
-                vatRate = item.vatRate
-                vatValue = item.vatValue
-                discountRate = item.discountRate
-                discountValue = item.discountValue
-                totalPayment = it.priceSell?.mulMC(BigDecimal.valueOf(it.quantity ?: 0.0))
-                    ?.plusMC(item.vatValue ?: BigDecimal.ZERO)?.minus(item.discountValue ?: BigDecimal.ZERO)
+                val priceSell = it.priceSell ?: BigDecimal.ZERO
+                val quantity = BigDecimal.valueOf(it.quantity ?: 0.0)
+                requestQuantity = item.requestQuantity ?: 0.0
 
+                vatRate = item.vatRate
+                discountRate = item.discountRate
+                unitId = item.unitId
+                vatValue = item.vatValue
+                    ?: priceSell.mulPercentMC(item.vatRate ?: 0.0).mulMC(quantity)
+
+                discountValue = item.discountValue
+                    ?: priceSell.mulPercentMC(item.discountRate ?: 0.0).mulMC(quantity)
+
+                totalPayment =
+                    priceSell.mulMC(quantity)
+                        .plusMC(vatValue ?: BigDecimal.ZERO)
+                        .minusMC(discountValue ?: BigDecimal.ZERO)
+                        .coerceAtLeast(BigDecimal.ZERO)
+                totalPurchaseValue = priceSell.mulMC(quantity)
             }
             stockDocumentDetailRepository.save(detail)
             stockDocumentPatientRepository.save(
@@ -555,6 +569,7 @@ class StockPresService(
     }
 
     ///Thanh toan
+    @Transactional
     fun payPresById(request: PayPresRequest) {
         //Save feePharma
         val fee = FeePharma.fromPayPresRequest(request)
@@ -581,7 +596,6 @@ class StockPresService(
         //TODO: Tạo invoice header ở đây
 
         saveInvoiceHeader(fee, request, details)
-
     }
 
     private fun saveInvoiceHeader(
@@ -795,6 +809,7 @@ class StockPresService(
         val stockDocument = shouldCreateStockDocument(request)
         val pres = stockDocument.stockDocumentPres
         request.distributedPharma.forEach {
+            if (it.quantity <= 0) return@forEach
             //Tim chung tu theo id don thuoc
 
 //        val stockDocument = stockDocumentService.getById(pres.psdId!!)
@@ -835,7 +850,7 @@ class StockPresService(
                 StockDocumentDetail().apply {
                     pharmaId = it.pharmaId
                     presDetailId = it.presDetailId
-                    psdId = psdId
+                    psdId = stockDocument.stockDocument.id
 
                     batchNumber = it.batchNumber
                     expireDate = it.expireDate
@@ -871,7 +886,7 @@ class StockPresService(
                         qtyPerDosage = it.qtyPerDosage
                         routeId = it.routeId
                         dosageFrequencyId = it.dosageFrequencyId
-                        totalPayment = priceSell?.mulMC(BigDecimal.valueOf(quantity ?: 0.0))
+                        totalPayment = it.priceSell?.mulMC(BigDecimal.valueOf(quantity ?: 0.0))
                     })
             }
         }

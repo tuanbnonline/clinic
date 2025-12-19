@@ -368,7 +368,7 @@ interface StorageStockQuantityRepository : JpaRepository<StorageStockQuantity, U
 
     @Query(
         """
-       select sum(coalesce(ssq.quantity,0))
+       select coalesce(sum(coalesce(ssq.quantity,0)),0)
         from StorageStockQuantity ssq
         where ssq.pharmaId = :pharmaId
         and ssq.storageId = :storageId
