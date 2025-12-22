@@ -386,23 +386,14 @@ class SampleRecordGroup(
         return results?.map {
             val fields = it.split('|')
             var value = fields.getOrNull(3)?.trim()
-            val hasNumber = value?.contains(Regex("""[+-]?\d+(\.\d+)?"""))
-            if (hasNumber == true) {
-                val regex = Regex("""[+-]?\d+(\.\d+)?""")
-                val match = regex.find(value!!)?.value
-                value = match?.trim()
-            }
+            val productCode = fields.getOrNull(2)?.split('^')?.getOrNull(3) ?: ""
             AdviaTestResult(
-                productCode = extractTestCode(fields.getOrNull(2) ?: ""),
+                productCode = productCode,
                 value = value,
                 unit = fields.getOrNull(4)?.trim(),
                 flag = fields.getOrNull(6)?.trim()
             )
         } ?: listOf()
-    }
-
-    private fun extractTestCode(universalTestId: String): String {
-        return universalTestId.split('^').getOrNull(3) ?: universalTestId
     }
 }
 

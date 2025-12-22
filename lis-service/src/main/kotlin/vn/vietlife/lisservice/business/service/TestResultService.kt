@@ -18,6 +18,7 @@ import vn.vietlife.lisservice.business.lab_analyzer.clinitek_status.ClinitekStat
 import vn.vietlife.lisservice.business.lab_analyzer.cobasc311.CobasC311
 import vn.vietlife.lisservice.business.lab_analyzer.au400.AU400
 import vn.vietlife.lisservice.business.lab_analyzer.cobase411.CobasE411
+import vn.vietlife.lisservice.business.lab_analyzer.dxh500.DxH500
 import vn.vietlife.lisservice.business.lab_analyzer.sensacore.SensacoreParser
 import vn.vietlife.lisservice.business.repository.SpecimenRepository
 import vn.vietlife.lisservice.business.repository.SpecimenTestRepository
@@ -56,9 +57,10 @@ class TestResultService(
     val sensacoreParser = SensacoreParser(this::processTestResult)
     val cobasC311 = CobasC311(this::processTestResult, this::processInquiry)
     val cobasE411 = CobasE411(this::processTestResult, this::processInquiry)
+    val dxh500 = DxH500(this::processTestResult, this::processInquiry)
 
 
-    fun process(labAnalyzerId: UUID, rawText: String): String? {
+    fun processComport(labAnalyzerId: UUID, rawText: String): String? {
         val labAnalyzer = hisJDBCTemplate.findMachineDTOByMachineId(labAnalyzerId)
             .orElseThrow {
                 NotFoundException(
@@ -168,6 +170,21 @@ class TestResultService(
             )
             .associate { it -> it.parameterId to it.labTestCode!! }
         return LabTestInquiry(null, null, null, projectionMap.values.toList())
+    }
+
+    fun processEthernet(labAnalyzerId: UUID, rawText: String): String? {
+        val labAnalyzer = hisJDBCTemplate.findMachineDTOByMachineId(labAnalyzerId)
+            .orElseThrow {
+                NotFoundException(
+                    "labAnalyzer.notFound",
+                    "No lab analyzer found for labAnalyzerId $labAnalyzerId"
+                )
+            }
+        when (labAnalyzer.codeLis?.uppercase()) {
+            "DXH500" ->return dxh500.appendText(labAnalyzerId, rawText)
+            else -> throw OperationException("labAnalyzer.notSupport", "labAnalyzer $labAnalyzerId not found")
+        }
+        return ""
     }
 
 }

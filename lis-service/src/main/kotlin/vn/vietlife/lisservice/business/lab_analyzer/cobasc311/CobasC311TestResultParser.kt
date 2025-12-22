@@ -384,13 +384,7 @@ class SampleRecordGroup(
     fun getTestResults(): List<CobasC311TestResult> {
         return results?.map {
             val fields = it.split('|')
-            var value = fields.getOrNull(3)?.trim()
-            val hasNumber = value?.contains(Regex("""[+-]?\d+(\.\d+)?"""))
-            if (hasNumber == true) {
-                val regex = Regex("""[+-]?\d+(\.\d+)?""")
-                val match = regex.find(value!!)?.value
-                value = match?.trim()
-            }
+            val value = fields.getOrNull(3)?.trim()
             val applicationCode = fields.getOrNull(2)?.split('/')?.getOrNull(0)?.replace("^^^", "") ?: ""
             CobasC311TestResult(
                 applicationCode = applicationCode,

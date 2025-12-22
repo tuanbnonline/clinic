@@ -13,6 +13,11 @@ import java.util.UUID
 class TestResultController(
     private val testResultService: TestResultService
 ) {
-    @PostMapping("/{id}/com-ports")
-    fun processTestResult(@PathVariable id: UUID, @RequestBody rawText: String) = testResultService.process(id, rawText)
+    @PostMapping("/{labAnalyzerId}/com-ports")
+    fun processComportTestResult(@PathVariable labAnalyzerId: UUID, @RequestBody rawText: String) = testResultService.processComport(labAnalyzerId, rawText)
+
+
+    @PostMapping("/{labAnalyzerId}/ethernet")
+    fun processEthernetTestResult(@PathVariable labAnalyzerId: UUID, @RequestBody rawText: String) =
+        testResultService.processEthernet(labAnalyzerId, rawText)
 }

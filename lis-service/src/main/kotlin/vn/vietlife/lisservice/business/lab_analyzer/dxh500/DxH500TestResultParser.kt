@@ -381,15 +381,11 @@ class SampleRecordGroup(
     fun getTestResults(): List<DxH500TestResult> {
         return results?.map {
             val fields = it.split('|')
-            var value = fields.getOrNull(4)?.trim()
-            val hasNumber = value?.contains(Regex("""[+-]?\d+(\.\d+)?"""))
-            if (hasNumber == true) {
-                val regex = Regex("""[+-]?\d+(\.\d+)?""")
-                val match = regex.find(value!!)?.value
-                value = match?.trim()
-            }
+            val value = fields.getOrNull(3)?.split("!")?.getOrNull(0)?.trim()
+            val parts = fields.getOrNull(2)?.split("!")
+            val applicationCode = parts?.getOrNull(parts.size - 1) ?: ""
             DxH500TestResult(
-                applicationCode = extractApplicationCode(fields.getOrNull(3) ?: ""),
+                applicationCode = applicationCode,
                 value = value,
                 unit = fields.getOrNull(4)?.trim(),
                 flag = fields.getOrNull(6)?.trim()
@@ -397,9 +393,7 @@ class SampleRecordGroup(
         } ?: listOf()
     }
 
-    private fun extractApplicationCode(universalTestId: String): String {
-        return universalTestId.split('/').getOrNull(0)?.replace("^^^", "") ?: universalTestId
-    }
+
 }
 
 
@@ -436,8 +430,8 @@ class HxH500TestResultParser {
                 "H" -> message.header = record
                 "P" -> currentPatient = record
                 "O" -> {
-                    val sid = parts.getOrNull(2) ?: continue
-                    currentSID = sid.trim()
+                    val sid = parts.getOrNull(2)?.trim()?.replace("!", "") ?: continue
+                    currentSID = sid
                     val sampleGroup = resultMap.getOrPut(sid) {
                         SampleRecordGroup(
                             patient = currentPatient,
