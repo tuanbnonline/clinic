@@ -384,14 +384,16 @@ class SampleRecordGroup(
     fun getTestResults(): List<CobasE411TestResult> {
         return results?.map {
             val fields = it.split('|')
-            var value = fields.getOrNull(3)?.trim()
-            val hasNumber = value?.contains(Regex("""[+-]?\d+(\.\d+)?"""))
-            if (hasNumber == true) {
-                val regex = Regex("""[+-]?\d+(\.\d+)?""")
-                val match = regex.find(value!!)?.value
-                value = match?.trim()
+            val parts = fields.getOrNull(3)?.trim()?.split("^")
+
+            val value = parts?.size?.let { size ->
+                if (size > 1)
+                    parts[1]
+                else
+                    parts[0]
             }
-            val applicationCode = fields.getOrNull(2)?.split('/')?.getOrNull(0)?.replace("^^^", "") ?: ""
+
+            val applicationCode = fields.getOrNull(2)?.split('/')?.getOrNull(0)?.replace("^", "") ?: ""
             CobasE411TestResult(
                 applicationCode = applicationCode,
                 value = value,
@@ -458,7 +460,7 @@ class CobasE411TestResultParser {
                 "H" -> message.header = record
                 "P" -> currentPatient = record
                 "O" -> {
-                    val sid = parts.getOrNull(2)?.split("^")?.getOrNull(1)?.trim() ?: continue
+                    val sid = parts.getOrNull(2)?.trim() ?: continue
                     currentSID = sid
                     val sampleGroup = resultMap.getOrPut(sid) {
                         SampleRecordGroup(

@@ -17,6 +17,7 @@ import vn.vietlife.lisservice.business.lab_analyzer.celldyn3200.CellDyn3200
 import vn.vietlife.lisservice.business.lab_analyzer.clinitek_status.ClinitekStatus
 import vn.vietlife.lisservice.business.lab_analyzer.cobasc311.CobasC311
 import vn.vietlife.lisservice.business.lab_analyzer.au400.AU400
+import vn.vietlife.lisservice.business.lab_analyzer.cobase411.CobasE411
 import vn.vietlife.lisservice.business.lab_analyzer.sensacore.SensacoreParser
 import vn.vietlife.lisservice.business.repository.SpecimenRepository
 import vn.vietlife.lisservice.business.repository.SpecimenTestRepository
@@ -54,6 +55,7 @@ class TestResultService(
     val adviaCentaurCP = AdviaCentaurCP(this::processTestResult, this::processInquiry)
     val sensacoreParser = SensacoreParser(this::processTestResult)
     val cobasC311 = CobasC311(this::processTestResult, this::processInquiry)
+    val cobasE411 = CobasE411(this::processTestResult, this::processInquiry)
 
 
     fun process(labAnalyzerId: UUID, rawText: String): String? {
@@ -71,6 +73,7 @@ class TestResultService(
             "ADVIA_CENTAUR_CP" -> return adviaCentaurCP.appendText(labAnalyzerId, rawText)
             "SENSACORE", "SENSACORE_HYPERTERMINAL" -> sensacoreParser.appendText(labAnalyzerId, rawText)
             "COBAS_C311" ->return cobasC311.appendText(labAnalyzerId, rawText)
+            "COBAS_E411" ->return cobasE411.appendText(labAnalyzerId, rawText)
             else -> throw OperationException("labAnalyzer.notSupport", "labAnalyzer $labAnalyzerId not found")
         }
         return ""

@@ -13,14 +13,14 @@ class ReferenceRangeValue(
     init {
         require(minValue != null || maxValue != null) {
             throw ValidationException(
-                "ReferenceRangeValue.minValue.invalid",
+                "ReferenceRangeValue.minMaxValue.invalid",
                 "reference range value must have at least one bound (min or max)\""
             )
         }
 
         require(minValue == null || maxValue == null || minValue < maxValue) {
             throw ValidationException(
-                "ReferenceRangeValue.minValue.invalid",
+                "ReferenceRangeValue.minMaxValue.invalid",
                 "minValue must be less than maxValue when both are not null"
             )
         }
