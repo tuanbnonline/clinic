@@ -25,17 +25,17 @@ interface InventoryCheckRepository : JpaRepository<InventoryCheck, UUID> {
                 ic.is_processed as isProcessed, 
                 ic.status as status,
                 case
-                   when pos_count > 0 and neg_count > 0 then 'both'
-                   when pos_count > 0 then 'decrease'
-                   when neg_count > 0 then 'increase'
+                   when decrease > 0 and increase > 0 then 'both'
+                   when decrease > 0 then 'decrease'
+                   when increase > 0 then 'increase'
                    else null
                end as adjustType
         from hms.inventory_check ic
             left join system.sys_storage s on ic.storage_id = s.id and s.is_deleted = false
             left join (
                     select inventory_check_id,
-                           sum(case when difference_quantity > 0 then 1 else 0 end) as pos_count,
-                           sum(case when difference_quantity < 0 then 1 else 0 end) as neg_count
+                           sum(case when actual_quantity > book_quantity then 1 else 0 end) as increase,
+                           sum(case when actual_quantity < book_quantity then 1 else 0 end) as decrease
                     from hms.inventory_check_detail
                     where is_deleted = false and is_processed = false
                     group by inventory_check_id
