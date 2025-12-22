@@ -5,7 +5,7 @@ import jakarta.persistence.Table
 import java.util.*
 
 @Entity
-@Table(name = "sys_service_group")
+@Table(schema = "system", name = "sys_service_group")
 class ServiceGroup(
     var typeId: UUID? = null,
     var parentId: UUID? = null,

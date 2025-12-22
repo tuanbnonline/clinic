@@ -7,7 +7,7 @@ import java.time.LocalDateTime
 import java.util.*
 
 @Entity
-@Table(name = "service_result_procedure")
+@Table(schema = "hms", name = "service_result_procedure")
 class ServiceResultProcedure(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -20,6 +20,8 @@ class ServiceResultProcedure(
     var endTime: LocalDateTime? = null,
     var anesthesiaType: UUID? = null,
     var practiceMethod: UUID? = null,
+    @Column(columnDefinition = "TEXT")
     var summary: String? = null,
+    @Column(columnDefinition = "TEXT")
     var resultConclusion: String? = null,
 ) : BaseEntity()

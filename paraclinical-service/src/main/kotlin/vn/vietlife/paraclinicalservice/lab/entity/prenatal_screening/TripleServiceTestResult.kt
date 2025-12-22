@@ -7,7 +7,7 @@ import vn.vietlife.paraclinicalservice.lab.entity.AbstractServiceTestResult
 
 @Entity
 //@Immutable
-@Table(name = "triple_service_test_result")
+@Table(schema = "hms", name = "triple_service_test_result")
 @SQLRestriction("is_deleted = FALSE AND is_active = TRUE")
 class TripleServiceTestResult(
     var AFP: String? = null,  // kết quả chất AFP

@@ -4,7 +4,7 @@ import jakarta.persistence.Entity
 import jakarta.persistence.Table
 
 @Entity
-@Table(name = "sys_active_ingredient")
+@Table(schema = "system", name = "sys_active_ingredient")
 class ActiveIngredient(
     var otherName: String? = null,
     var mechanismAction: String? = null,

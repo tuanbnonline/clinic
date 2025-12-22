@@ -28,6 +28,6 @@ class MakeAppointmentController(val makeAppointmentService: MakeAppointmentServi
     ): ResponseEntity<Resource> {
         return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION)
             .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
-            .body(ByteArrayResource(makeAppointmentService.makeAppointmentExport(searchModel)))
+            .body(ByteArrayResource(makeAppointmentService.makeAppointmentExport(searchModel.normalize())))
     }
 }

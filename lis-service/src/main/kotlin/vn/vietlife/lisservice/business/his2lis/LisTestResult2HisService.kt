@@ -9,7 +9,7 @@ import org.springframework.scheduling.annotation.Async
 import org.springframework.stereotype.Component
 import vn.vietlife.lisservice.business.event.LisTestResult2HisEvent
 import vn.vietlife.utils.exception.OperationException
-import vn.vietlife.utils.feign.ParaclinicalClient
+import vn.vietlife.utils.feign.common.ParaclinicalClient
 
 @Component
 class LisTestResult2HisService(

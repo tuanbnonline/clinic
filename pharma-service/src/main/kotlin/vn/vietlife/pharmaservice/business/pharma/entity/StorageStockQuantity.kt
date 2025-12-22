@@ -11,7 +11,7 @@ import java.time.LocalDate
 import java.util.*
 
 @Entity
-@Table(name = "storage_stock_quantity")
+@Table(schema = "hms", name = "storage_stock_quantity")
 class StorageStockQuantity(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

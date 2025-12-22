@@ -1,16 +1,12 @@
 package vn.vietlife.outpatientservice.business.examination.entity
 
-import jakarta.persistence.Entity
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
+import jakarta.persistence.*
 import vn.vietlife.utils.audit.BaseEntity
 import java.time.LocalDateTime
 import java.util.*
 
 @Entity
-@Table(name = "exam_nursing_detail")
+@Table(schema = "hms", name = "exam_nursing_detail")
 data class ExamNursingDetailEntity(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

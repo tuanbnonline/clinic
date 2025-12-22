@@ -28,6 +28,6 @@ class PaymentController(val paymentService: PaymentService) {
         return ResponseEntity.ok()
             .header(HttpHeaders.CONTENT_DISPOSITION)
             .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
-            .body(ByteArrayResource(paymentService.paymentExport(searchModel)))
+            .body(ByteArrayResource(paymentService.paymentExport(searchModel.normalize())))
     }
 }

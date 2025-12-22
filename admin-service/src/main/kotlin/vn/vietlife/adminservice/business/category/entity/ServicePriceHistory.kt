@@ -8,7 +8,7 @@ import java.math.BigDecimal
 import java.util.*
 
 @Entity
-@Table(name = "sys_service_price_history")
+@Table(schema = "system", name = "sys_service_price_history")
 class ServicePriceHistory(
     @Id
     var id: UUID? = null,

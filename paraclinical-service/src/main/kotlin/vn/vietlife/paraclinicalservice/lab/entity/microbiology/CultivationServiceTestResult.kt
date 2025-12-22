@@ -11,7 +11,7 @@ import vn.vietlife.paraclinicalservice.lab.entity.AbstractServiceTestResult
 
 
 @Entity
-@Table(name = "cultivation_service_test_result")
+@Table(schema = "hms", name = "cultivation_service_test_result")
 @SQLRestriction("is_deleted = FALSE AND is_active = TRUE")
 //XNVS Nuoi Cay/ DInh Danh
 class CultivationServiceTestResult(

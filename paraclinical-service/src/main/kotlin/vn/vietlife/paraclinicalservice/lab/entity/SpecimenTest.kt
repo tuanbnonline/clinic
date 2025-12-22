@@ -15,7 +15,7 @@ import java.util.*
 
 @Entity
 //@Immutable
-@Table(name = "specimen_test")
+@Table(schema = "hms", name = "specimen_test")
 @SQLRestriction("is_deleted = FALSE AND is_active = TRUE")
 class SpecimenTest(
     @Id

@@ -5,15 +5,16 @@ import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import vn.vietlife.paymentservice.business.payment.dto.request.invoices.InvoiceRequest
-import vn.vietlife.paymentservice.business.payment.dto.response.InvoiceLogPublishResponse
+import vn.vietlife.utils.feign.config.FeignInvoiceConfig
+import vn.vietlife.utils.feign.dto.request.payment.InvoiceLogPublishResponse
 import java.util.*
 
 @FeignClient(
-    name = "invoiceClient",
+    name = "feeInvoiceClient",
     url = "\${invoice.api.url}",
     configuration = [FeignInvoiceConfig::class]
 )
-interface InvoiceClient {
+interface FeeInvoiceClient {
 
     @PostMapping("/invoices")
     fun createInvoice(@RequestBody request: InvoiceRequest)

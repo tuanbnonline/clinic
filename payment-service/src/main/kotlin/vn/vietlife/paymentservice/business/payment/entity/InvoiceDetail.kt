@@ -5,7 +5,7 @@ import java.math.BigDecimal
 import java.util.*
 
 @Entity
-@Table(name = "invoice_detail")
+@Table(schema = "hms", name = "invoice_detail")
 class InvoiceDetail(
 
     @Id

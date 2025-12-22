@@ -8,7 +8,7 @@ import vn.vietlife.utils.exception.ErrorCode
 import java.util.*
 
 @Entity
-@Table(name = "sys_pharma_unit_conversion")
+@Table(schema = "system", name = "sys_pharma_unit_conversion")
 @ErrorCode("PUC")
 class PharmaUnitConversion(
     @Id

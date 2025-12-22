@@ -10,14 +10,14 @@ import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.core.constant.file.ObjectType
 import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
 import vn.vietlife.paraclinicalservice.business.service.LabServiceResultHeaderService
-import vn.vietlife.paraclinicalservice.lab.history.HistoryTestResultRepository
-import vn.vietlife.paraclinicalservice.lab.shared.AbstractServiceTestResultService
 import vn.vietlife.paraclinicalservice.business.shared.AttachmentService
 import vn.vietlife.paraclinicalservice.lab.entity.AbstractServiceTestResult
+import vn.vietlife.paraclinicalservice.lab.history.HistoryTestResultRepository
+import vn.vietlife.paraclinicalservice.lab.shared.AbstractServiceTestResultService
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenService
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.OperationException
-import vn.vietlife.utils.feign.OutpatientClient
+import vn.vietlife.utils.feign.common.OutpatientClient
 import java.time.LocalDateTime
 import java.util.*
 

@@ -11,7 +11,7 @@ import java.util.*
 
 
 @Entity
-@Table(name = "test_result")
+@Table(schema = "hms", name = "test_result")
 class TestResult(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

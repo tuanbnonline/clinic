@@ -20,7 +20,7 @@ import vn.vietlife.adminservice.business.category.repository.ServicePriceHistory
 import vn.vietlife.adminservice.business.category.repository.ServicePriceRepository
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.FeignException
-import vn.vietlife.utils.feign.AdminClient
+import vn.vietlife.utils.feign.common.AdminClient
 import java.math.BigDecimal
 
 @Service

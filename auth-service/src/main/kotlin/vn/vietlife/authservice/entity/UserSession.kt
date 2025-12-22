@@ -18,7 +18,7 @@ import java.time.temporal.ChronoUnit
 import java.util.*
 
 @Entity
-@Table(name = "sys_user_session")
+@Table(schema = "system", name = "sys_user_session")
 data class UserSession(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

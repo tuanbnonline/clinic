@@ -17,9 +17,9 @@ import vn.vietlife.paymentservice.business.payment.entity.InvoiceHeader
 import vn.vietlife.paymentservice.business.payment.repository.FeeRepository
 import vn.vietlife.paymentservice.business.payment.repository.InvoiceHeaderRepository
 import vn.vietlife.paymentservice.business.payment.repository.InvoiceOrgRepository
-import vn.vietlife.paymentservice.config.InvoiceClient
-import vn.vietlife.utils.feign.AdminClient
-import vn.vietlife.utils.feign.PharmaClient
+import vn.vietlife.paymentservice.config.FeeInvoiceClient
+import vn.vietlife.utils.feign.common.AdminClient
+import vn.vietlife.utils.feign.common.PharmaClient
 import vn.vietlife.utils.feign.dto.request.payment.feepharma.FeePharmaInvoicerHeaderRequest
 import vn.vietlife.utils.number.NumberToVietnameseCurrency
 import java.math.BigDecimal
@@ -33,7 +33,7 @@ class InvoiceHeaderService(
     private val invoiceFeeService: InvoiceFeeService,
     private val invoiceOrgRepository: InvoiceOrgRepository,
     private val invoiceDetailService: InvoiceDetailService,
-    private val invoiceClient: InvoiceClient,
+    private val feeInvoiceClient: FeeInvoiceClient,
     private val invoiceLogService: InvoiceLogService,
     private val pharmaClient: PharmaClient,
 ) {
@@ -205,12 +205,12 @@ class InvoiceHeaderService(
 
                 val invoiceRequest = InvoiceRequest(invoiceHeader, invoiceFees, lstInvoiceDetail)
                 println(invoiceRequest)
-                invoiceClient.createInvoice(invoiceRequest)
+                feeInvoiceClient.createInvoice(invoiceRequest)
             }
 
         //phát hành hóa đơn
         try {
-            val invoiceLogPublish = invoiceClient.publishInvoice(invoiceHeader.id!!)
+            val invoiceLogPublish = feeInvoiceClient.publishInvoice(invoiceHeader.id!!)
             invoiceLogService.create(invoiceHeader.id!!, invoiceLogPublish)
             model.invoiceHeader.lstFeeIds
                 .takeIf { it.isNotEmpty() }
@@ -266,12 +266,12 @@ class InvoiceHeaderService(
 
                 val invoiceRequest = InvoiceRequest(invoiceHeader, invoiceFees, lstInvoiceDetail)
                 println(invoiceRequest)
-                invoiceClient.createInvoice(invoiceRequest)
+                feeInvoiceClient.createInvoice(invoiceRequest)
             }
 
         //phát hành hóa đơn
         try {
-            val invoiceLogPublish = invoiceClient.publishInvoice(invoiceHeader.id!!)
+            val invoiceLogPublish = feeInvoiceClient.publishInvoice(invoiceHeader.id!!)
             invoiceLogService.create(invoiceHeader.id!!, invoiceLogPublish)
             model.invoiceHeader.lstFeeIds
                 .takeIf { it.isNotEmpty() }

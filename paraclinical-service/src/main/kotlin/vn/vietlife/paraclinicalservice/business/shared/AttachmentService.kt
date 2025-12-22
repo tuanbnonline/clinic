@@ -5,9 +5,9 @@ import org.springframework.stereotype.Component
 import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.core.constant.file.ObjectType
 import vn.vietlife.utils.exception.OperationException
-import vn.vietlife.utils.feign.FileClient
+import vn.vietlife.utils.feign.common.FileClient
 import vn.vietlife.utils.feign.dto.response.file.AttachmentFeignResponse
-import java.util.UUID
+import java.util.*
 
 @Component
 class AttachmentService (

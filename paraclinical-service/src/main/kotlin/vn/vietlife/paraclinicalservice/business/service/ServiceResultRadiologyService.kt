@@ -8,19 +8,14 @@ import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.core.constant.file.ObjectType
-import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.paraclinicalservice.business.dto.ServiceResultRequest
 import vn.vietlife.paraclinicalservice.business.dto.request.ServiceResultRadiologyRequest
-import vn.vietlife.paraclinicalservice.business.dto.response.ServiceResultFunctionalTestWithFiles
-import vn.vietlife.paraclinicalservice.business.dto.response.ServiceResultRadiologyDetail
 import vn.vietlife.paraclinicalservice.business.dto.response.ServiceResultRadiologyResponse
 import vn.vietlife.paraclinicalservice.business.dto.response.ServiceResultRadiologyWithFiles
-import vn.vietlife.paraclinicalservice.business.entity.ServiceResultFunctionTest
 import vn.vietlife.paraclinicalservice.business.entity.ServiceResultRadiology
 import vn.vietlife.paraclinicalservice.business.repository.ServiceResultRadiologyRepository
-import vn.vietlife.utils.feign.FileClient
+import vn.vietlife.utils.feign.common.FileClient
 import vn.vietlife.utils.feign.dto.request.file.DeleteAttachmentFeignRequest
-import java.time.LocalDateTime
 import java.util.*
 
 @Service

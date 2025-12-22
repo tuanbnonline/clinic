@@ -19,10 +19,9 @@ import vn.vietlife.paraclinicalservice.business.repository.ParacliResultTemplate
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.NotFoundException
 import vn.vietlife.utils.exception.OperationException
-import vn.vietlife.utils.feign.FileClient
+import vn.vietlife.utils.feign.common.FileClient
 import vn.vietlife.utils.feign.dto.response.file.AttachmentFeignResponse
 import vn.vietlife.utils.jpa.JpaUtils
-import vn.vietlife.utils.payload.AttachmentResponse
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.*

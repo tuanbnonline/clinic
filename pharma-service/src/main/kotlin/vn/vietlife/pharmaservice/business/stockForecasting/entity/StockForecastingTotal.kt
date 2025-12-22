@@ -13,7 +13,7 @@ import java.time.LocalTime
 import java.util.*
 
 @Entity
-@Table(name = "stock_forecasting_total")
+@Table(schema = "hms", name = "stock_forecasting_total")
 @ErrorCode("SFT")
 class StockForecastingTotal(
     @Id @GeneratedValue(strategy = GenerationType.UUID)

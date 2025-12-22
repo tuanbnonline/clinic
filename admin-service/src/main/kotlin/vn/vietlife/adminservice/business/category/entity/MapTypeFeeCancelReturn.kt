@@ -8,7 +8,7 @@ import java.util.*
 
 
 @Entity
-@Table(name = "sys_map_type_fee_cancel_return")
+@Table(schema = "system", name = "sys_map_type_fee_cancel_return")
 class MapTypePaymentCancelReturn(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

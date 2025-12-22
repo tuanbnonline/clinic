@@ -8,7 +8,7 @@ import java.util.*
 
 
 @Entity
-@Table(name = "antibiogram_service_test_result")
+@Table(schema = "hms", name = "antibiogram_service_test_result")
 @SQLRestriction("is_deleted = FALSE AND is_active = TRUE")
 //XNVS Khan Sinh Do
 class AntibiogramServiceTestResult(

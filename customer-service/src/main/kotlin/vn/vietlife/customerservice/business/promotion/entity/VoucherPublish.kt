@@ -6,7 +6,7 @@ import java.time.LocalDate
 import java.util.*
 
 @Entity
-@Table(name = "voucher_publish")
+@Table(schema = "hms", name = "voucher_publish")
 @ErrorCode("VP")
 class VoucherPublish(
     @Id

@@ -5,7 +5,7 @@ import java.math.BigDecimal
 import java.util.*
 
 @Entity
-@Table(name = "voucher_services")
+@Table(schema = "hms", name = "voucher_services")
 class VoucherServices(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

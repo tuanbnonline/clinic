@@ -10,7 +10,7 @@ import java.time.LocalDateTime
 import java.util.*
 
 @Entity
-@Table(name = "surgery_report")
+@Table(schema = "hms", name = "surgery_report")
 class SurgeryReport(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -33,6 +33,7 @@ class SurgeryReport(
     var complication: String? = null,
     @Column(columnDefinition = "TEXT")
     var surgeryBrief: String? = null,
+    @Column(columnDefinition = "TEXT")
     var resultSummary: String? = null,
     var recommendation: String? = null,
     @Type(SurgeryReportStatusEnumType::class)

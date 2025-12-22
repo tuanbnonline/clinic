@@ -10,7 +10,7 @@ import vn.vietlife.adminservice.business.protocol.dto.response.PrescribedService
 import vn.vietlife.adminservice.business.protocol.entity.ServiceComboDetail
 import vn.vietlife.adminservice.business.protocol.repository.ServiceComboDetailRepository
 import vn.vietlife.adminservice.business.protocol.repository.ServiceComboRepository
-import vn.vietlife.utils.feign.OutpatientClient
+import vn.vietlife.utils.feign.common.OutpatientClient
 import vn.vietlife.utils.feign.dto.response.PatientWaitingServiceFeignResponse
 import java.util.*
 

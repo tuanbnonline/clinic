@@ -6,12 +6,14 @@ import jakarta.persistence.Table
 import org.hibernate.annotations.Type
 import vn.vietlife.core.config.enum.FeeTypeExpenseEnumType
 import vn.vietlife.core.constant.payment.FeeTypeExpense
+import vn.vietlife.sercurity.resource.ResourceDef
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.util.*
 
+@ResourceDef(code = "FEE_EXPENSE", name = "Phiếu chi")
 @Entity
-@Table(name = "fee_expense")
+@Table(schema = "hms", name = "fee_expense")
 class HmsFeeExpense(
     var code: String? = null,
     @Type(FeeTypeExpenseEnumType::class)

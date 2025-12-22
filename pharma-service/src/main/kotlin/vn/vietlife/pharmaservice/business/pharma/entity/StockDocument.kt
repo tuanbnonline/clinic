@@ -6,13 +6,15 @@ import vn.vietlife.core.config.enum.StockDocumentStatusEnumType
 import vn.vietlife.core.config.enum.StockDocumentTypeEnumType
 import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import vn.vietlife.core.constant.pharma.StockDocumentType
+import vn.vietlife.sercurity.resource.ResourceDef
 import vn.vietlife.utils.audit.BaseEntity
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.util.*
 
+@ResourceDef(code = "PHARMA_STOCK_DOCUMENT", name = "Chứng từ dược")
 @Entity
-@Table(name = "pharma_stock_document")
+@Table(schema = "hms", name = "pharma_stock_document")
 class StockDocument(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

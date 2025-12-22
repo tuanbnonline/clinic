@@ -4,7 +4,7 @@ import jakarta.persistence.*
 import java.util.*
 
 @Entity
-@Table(name = "sys_user_role")
+@Table(schema = "system", name = "sys_user_role")
 class UserRole(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

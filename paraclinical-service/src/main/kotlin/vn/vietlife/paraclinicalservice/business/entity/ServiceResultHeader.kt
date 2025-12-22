@@ -5,12 +5,14 @@ import org.hibernate.annotations.SQLRestriction
 import org.hibernate.annotations.Type
 import vn.vietlife.core.config.enum.ServiceResultHeaderStatusEnumType
 import vn.vietlife.core.constant.paraclinical.ClsServiceResultHeaderStatus
+import vn.vietlife.sercurity.resource.ResourceDef
 import vn.vietlife.utils.audit.SoftDeletableEntity
 import java.time.LocalDateTime
 import java.util.*
 
+@ResourceDef(code = "SERVICE_RESULT", name = "Kết quả cận lâm sàng")
 @Entity
-@Table(name = "service_result_header")
+@Table(schema = "hms", name = "service_result_header")
 @SQLRestriction("is_deleted = FALSE AND is_active = TRUE")
 class ServiceResultHeader(
     @Id

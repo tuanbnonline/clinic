@@ -19,13 +19,7 @@ interface ServicePackageRepository: JpaRepository<PrintReportEntity, UUID> {
             se.name AS employeeName,
             scc.contract_time AS contractTime,
             scc.active_time as activeTime,
-            scc.expire_time AS expireTime,
-            CASE
-                WHEN scc.expire_time IS NULL THEN 'Còn hiệu lực'
-                WHEN scc.active_time > CURRENT_DATE THEN 'Chưa có hiệu lực'
-                WHEN scc.expire_time < CURRENT_DATE THEN 'Hết hiệu lực'
-                ELSE 'Còn hiệu lực'
-            END AS status
+            scc.expire_time AS expireTime
         FROM hms.service_combo_customer scc
             LEFT JOIN hms.patient p on p.id = scc.customer_id
             LEFT JOIN hms.register reg ON reg.patient_id = p.id

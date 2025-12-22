@@ -43,7 +43,7 @@ import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.NotFoundException
 import vn.vietlife.utils.exception.OperationException
 import vn.vietlife.utils.exception.ValidationException
-import vn.vietlife.utils.feign.AdminClient
+import vn.vietlife.utils.feign.common.AdminClient
 import vn.vietlife.utils.feign.dto.request.paraclinical.DeletedParaclinicalService
 import vn.vietlife.utils.feign.dto.response.CategoryFeignResponseDTO
 import vn.vietlife.utils.feign.dto.response.ServiceFeignResponse
@@ -1123,10 +1123,9 @@ class RegisterServiceService(
     }
 
     fun exportOtherMedicalServiceOrdersList(
-        search: SearchOtherMedicalServiceOrdersListRequest,
-        pageable: Pageable,
+        search: SearchOtherMedicalServiceOrdersListRequest
     ): ByteArray {
-        val result = searchOtherMedicalServiceOrdersList(search, pageable).content
+        val result = searchOtherMedicalServiceOrdersList(search, Pageable.unpaged()).content
 
         val dtoList = result.map { p ->
             OtherMedicalServiceOrdersListDTO(

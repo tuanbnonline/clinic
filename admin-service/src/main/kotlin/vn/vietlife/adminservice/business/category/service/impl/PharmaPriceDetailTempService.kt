@@ -19,7 +19,7 @@ import vn.vietlife.adminservice.business.category.repository.PharmaPriceDetailTe
 import vn.vietlife.adminservice.business.category.repository.PharmaPriceHistoryRepository
 import vn.vietlife.adminservice.business.category.repository.PharmaPriceRepository
 import vn.vietlife.utils.exception.FeignException
-import vn.vietlife.utils.feign.AdminClient
+import vn.vietlife.utils.feign.common.AdminClient
 import java.math.BigDecimal
 
 @Service

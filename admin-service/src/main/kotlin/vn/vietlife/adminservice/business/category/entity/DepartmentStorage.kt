@@ -7,7 +7,7 @@ import vn.vietlife.core.constant.DepartmentStorageType
 import java.util.*
 
 @Entity
-@Table(name = "sys_department_storage")
+@Table(schema = "system", name = "sys_department_storage")
 data class DepartmentStorage(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

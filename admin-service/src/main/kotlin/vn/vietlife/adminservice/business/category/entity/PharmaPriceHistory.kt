@@ -8,7 +8,7 @@ import java.math.BigDecimal
 import java.util.*
 
 @Entity
-@Table(name = "sys_pharma_price_history")
+@Table(schema = "system", name = "sys_pharma_price_history")
 class PharmaPriceHistory(
     @Id
     var id: String? = null,

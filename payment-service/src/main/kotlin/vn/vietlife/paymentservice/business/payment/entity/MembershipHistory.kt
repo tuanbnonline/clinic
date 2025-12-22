@@ -7,7 +7,7 @@ import java.time.LocalDate
 import java.util.*
 
 @Entity
-@Table(name = "membership_history")
+@Table(schema = "hms", name = "membership_history")
 class MembershipHistory(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

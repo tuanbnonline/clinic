@@ -5,7 +5,7 @@ import jakarta.persistence.Table
 import java.util.*
 
 @Entity
-@Table(name = "sys_menu")
+@Table(schema = "system", name = "sys_menu")
 data class Menu(
     val icon: String? = null,
     val path: String? = null,

@@ -7,7 +7,7 @@ import java.util.*
 
 @Entity
 //@Immutable
-@Table(name = "risk_test_result")
+@Table(schema = "hms", name = "risk_test_result")
 @SQLRestriction("is_deleted = FALSE AND is_active = TRUE")
 class RiskTestResult : SoftDeletableEntity() {
     @Id

@@ -7,7 +7,7 @@ import vn.vietlife.adminservice.business.category.entity.ICategoryCanDelete
 import java.util.*
 
 @Entity
-@Table(name = "sys_service_combo_detail")
+@Table(schema = "system", name = "sys_service_combo_detail")
 data class ServiceComboDetail(
     var comboId: UUID? = null,
     var serviceId: UUID? = null,

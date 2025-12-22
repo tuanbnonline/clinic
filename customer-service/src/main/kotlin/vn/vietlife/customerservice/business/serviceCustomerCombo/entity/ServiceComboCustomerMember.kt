@@ -1,15 +1,11 @@
 package vn.vietlife.customerservice.business.servicecustomercombo.entity
 
-import jakarta.persistence.Entity
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
+import jakarta.persistence.*
 import vn.vietlife.utils.audit.BaseEntity
-import java.util.UUID
+import java.util.*
 
 @Entity
-@Table(name = "service_combo_customer_member")
+@Table(schema = "hms", name = "service_combo_customer_member")
 class ServiceComboCustomerMember(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

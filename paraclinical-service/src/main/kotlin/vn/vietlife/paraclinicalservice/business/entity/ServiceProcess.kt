@@ -6,7 +6,7 @@ import vn.vietlife.utils.audit.BaseEntity
 import java.util.*
 
 @Entity
-@Table(name = "service_process")
+@Table(schema = "hms", name = "service_process")
 class ServiceProcess(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

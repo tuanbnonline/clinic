@@ -28,7 +28,7 @@ import vn.vietlife.lisservice.business.system.ref_range.ServiceRefRangeService
 import vn.vietlife.lisservice.business.system.service_lab_analyzer.ServiceLabAnalyzerRepository
 import vn.vietlife.utils.exception.NotFoundException
 import vn.vietlife.utils.exception.OperationException
-import vn.vietlife.utils.feign.AdminClient
+import vn.vietlife.utils.feign.common.AdminClient
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.UUID

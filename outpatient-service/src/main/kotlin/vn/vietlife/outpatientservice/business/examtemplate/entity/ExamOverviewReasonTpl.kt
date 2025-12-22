@@ -5,7 +5,7 @@ import vn.vietlife.utils.audit.BaseEntity
 import java.util.*
 
 @Entity
-@Table(name = "exam_overview_reason_tpl")
+@Table(schema = "hms", name = "exam_overview_reason_tpl")
 class ExamOverviewReasonTpl(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

@@ -17,7 +17,7 @@ import vn.vietlife.authservice.payload.response.LoginValidateResponse
 import vn.vietlife.authservice.security.JwtService
 import vn.vietlife.authservice.security.RestAuthenticationToken
 import vn.vietlife.authservice.utils.WebUtils
-import vn.vietlife.utils.feign.AdminClient
+import vn.vietlife.utils.feign.common.AdminClient
 import vn.vietlife.utils.string.toUuidOrNull
 import java.time.LocalDateTime
 

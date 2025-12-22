@@ -1,12 +1,14 @@
 package vn.vietlife.lisservice.business.entity
 
-import jakarta.persistence.*
+import jakarta.persistence.Entity
+import jakarta.persistence.Id
+import jakarta.persistence.Table
 import vn.vietlife.utils.audit.SoftDeletableEntity
 import java.math.BigDecimal
 import java.util.*
 
 @Entity
-@Table(name = "lis_order_detail")
+@Table(schema = "hms", name = "lis_order_detail")
 data class OrderDetail(
     @Id
     val id: UUID? = null,
