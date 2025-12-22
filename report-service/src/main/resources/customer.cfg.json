@@ -752,11 +752,10 @@
                 "left": {
                   "tableAlias": "hms_fee_pharma",
                   "column": "fee_status",
-                  "enumType": "fee_status",
                   "schema": "hms"
                 },
                 "operator": "=",
-                "right": "PAID"
+                "right": 1
               },
               "then": {
                 "tableAlias": "hms_fee_pharma",

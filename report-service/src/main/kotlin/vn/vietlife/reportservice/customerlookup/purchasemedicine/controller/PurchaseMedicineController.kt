@@ -28,6 +28,6 @@ class PurchaseMedicineController(val purchaseMedicineService: PurchaseMedicineSe
         return ResponseEntity.ok()
             .header(HttpHeaders.CONTENT_DISPOSITION)
             .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
-            .body(ByteArrayResource(purchaseMedicineService.purchaseMedicineExport(searchModel)))
+            .body(ByteArrayResource(purchaseMedicineService.purchaseMedicineExport(searchModel.normalize())))
     }
 }

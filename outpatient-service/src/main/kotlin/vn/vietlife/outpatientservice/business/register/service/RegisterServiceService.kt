@@ -1123,10 +1123,9 @@ class RegisterServiceService(
     }
 
     fun exportOtherMedicalServiceOrdersList(
-        search: SearchOtherMedicalServiceOrdersListRequest,
-        pageable: Pageable,
+        search: SearchOtherMedicalServiceOrdersListRequest
     ): ByteArray {
-        val result = searchOtherMedicalServiceOrdersList(search, pageable).content
+        val result = searchOtherMedicalServiceOrdersList(search, Pageable.unpaged()).content
 
         val dtoList = result.map { p ->
             OtherMedicalServiceOrdersListDTO(
