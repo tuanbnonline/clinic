@@ -1,10 +1,10 @@
 package vn.vietlife.utils.number
 
-import org.springframework.boot.context.properties.ConfigurationPropertiesScan
+import org.springframework.boot.context.properties.ConfigurationProperties
 import java.math.RoundingMode
 
-@ConfigurationPropertiesScan
-data class MathContextProperties(
+@ConfigurationProperties(prefix = "math.context")
+class MathContextProperties(
     val precision: Int = 5,
-    val roundingMode: RoundingMode = RoundingMode.HALF_UP
+    val roundingMode: RoundingMode = RoundingMode.HALF_UP,
 )

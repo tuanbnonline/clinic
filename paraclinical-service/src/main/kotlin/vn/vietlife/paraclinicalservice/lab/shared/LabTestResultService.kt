@@ -21,8 +21,8 @@ import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenService
 import vn.vietlife.paraclinicalservice.lab.specimen.SpecimenTestRepository
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.OperationException
-import vn.vietlife.utils.feign.AdminClient
-import vn.vietlife.utils.feign.LisClient
+import vn.vietlife.utils.feign.common.AdminClient
+import vn.vietlife.utils.feign.common.LisClient
 import vn.vietlife.utils.feign.dto.RefRangeServiceParameterFeignRequest
 import vn.vietlife.utils.feign.dto.ServiceParameterFeignRequest
 import java.time.LocalDateTime

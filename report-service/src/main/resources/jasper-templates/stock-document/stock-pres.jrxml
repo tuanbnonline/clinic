@@ -24,7 +24,7 @@
     <parameter name="PATIENT_NAME" class="java.lang.String"/>
     <parameter name="PATIENT_AGE" class="java.lang.Integer"/>
     <parameter name="PATIENT_ADDRESS" class="java.lang.String"/>
-    <parameter name="TOTAL_FINAL_PAYMENT" class="java.math.BigDecimal"/>
+    <parameter name="TOTAL_FINAL_PAYMENT" class="java.lang.String"/>
     <parameter name="TOTAL_FINAL_PAYMENT_STRING" class="java.lang.String"/>
     <parameter name="DATE" class="java.lang.String"/>
     <field name="pharmaName" class="java.lang.String"/>

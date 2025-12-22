@@ -22,8 +22,8 @@ import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentDetailR
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentRepository
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.FeignException
-import vn.vietlife.utils.feign.AdminClient
-import vn.vietlife.utils.feign.OutpatientClient
+import vn.vietlife.utils.feign.common.AdminClient
+import vn.vietlife.utils.feign.common.OutpatientClient
 import vn.vietlife.utils.feign.dto.response.PharmaPriceRateFeignResponse
 import vn.vietlife.utils.jpa.JpaUtils
 import vn.vietlife.utils.number.divMC
@@ -267,7 +267,6 @@ class StockSupplierService(
 //            mapRate[stockDetail.pharmaId!!] = conversionRate
 //            conversionRate
 //        }
-        //TODO:fix this
         val quantity = rate.times(stockDetail.quantity ?: 0.0)
         val divisor =
             if (rate != 1.0 && quantity > 0.0)

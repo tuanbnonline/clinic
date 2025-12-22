@@ -16,7 +16,7 @@ import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 import vn.vietlife.pharmaservice.business.pharma.exception.StockDocumentNotFoundException
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentRepository
 import vn.vietlife.utils.RequestUtils
-import vn.vietlife.utils.feign.OutpatientClient
+import vn.vietlife.utils.feign.common.OutpatientClient
 import vn.vietlife.utils.jpa.JpaUtils
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter

@@ -76,9 +76,9 @@ class SurgeryProcedureController(
         serviceResultProcedureService.releaseResult(id)
     )
 
-    @PostMapping("/{id}/cancel-confirm-execute")
-    fun cancelConfirmExecute(@PathVariable id: UUID) = BaseResponse(
-        serviceResultProcedureService.cancelConfirmExecute(id)
+    @PostMapping("/{registerServiceId}/cancel-confirm-execute")
+    fun cancelConfirmExecute(@PathVariable registerServiceId: UUID) = BaseResponse(
+        serviceResultProcedureService.cancelConfirmExecute(registerServiceId)
     )
 
     @PostMapping("/{registerServiceId}/confirm-execute")

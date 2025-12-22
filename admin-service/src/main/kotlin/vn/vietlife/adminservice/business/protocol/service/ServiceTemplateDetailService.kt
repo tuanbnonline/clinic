@@ -12,7 +12,7 @@ import vn.vietlife.adminservice.business.protocol.entity.ServiceTemplate
 import vn.vietlife.adminservice.business.protocol.entity.ServiceTemplateDetail
 import vn.vietlife.adminservice.business.protocol.repository.ServiceTemplateDetailRepository
 import vn.vietlife.adminservice.business.protocol.repository.ServiceTemplateRepository
-import vn.vietlife.utils.feign.OutpatientClient
+import vn.vietlife.utils.feign.common.OutpatientClient
 import vn.vietlife.utils.feign.dto.response.PatientWaitingServiceFeignResponse
 import java.util.*
 

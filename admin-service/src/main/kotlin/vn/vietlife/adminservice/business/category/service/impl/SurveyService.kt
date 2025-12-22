@@ -18,7 +18,7 @@ import vn.vietlife.adminservice.business.category.repository.SurveyRepository
 import vn.vietlife.adminservice.business.category.service.ACategoryService
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.FeignException
-import vn.vietlife.utils.feign.CustomerClient
+import vn.vietlife.utils.feign.common.CustomerClient
 import vn.vietlife.utils.jpa.JpaUtils
 import java.util.*
 

@@ -16,8 +16,9 @@ import vn.vietlife.paraclinicalservice.business.exception.ServiceResultProcedure
 import vn.vietlife.paraclinicalservice.business.exception.ServiceResultProcedureNotFoundException
 import vn.vietlife.paraclinicalservice.business.repository.ServiceResultProcedureRepository
 import vn.vietlife.utils.RequestUtils
-import vn.vietlife.utils.feign.FileClient
-import vn.vietlife.utils.feign.OutpatientClient
+import vn.vietlife.utils.feign.common.FileClient
+import vn.vietlife.utils.feign.common.OutpatientClient
+import vn.vietlife.utils.feign.dto.response.feign.RegisterServiceFeignResponse
 import java.time.LocalDateTime
 import java.util.*
 
@@ -244,36 +245,35 @@ class ServiceResultProcedureService(
 
     }
 
-    fun cancelConfirmExecute(id: UUID): RegisterServiceProjection {
-        getById(id).run {
-            if (this.startTime != null) {
+    fun cancelConfirmExecute(registerServiceId: UUID): RegisterServiceFeignResponse? {
+        val proc = getByRegisterServiceId(registerServiceId)?.run {
+            if (this.startTime != null)
                 this.startTime = null
-                serviceResultProcedureRepository.save(this)
-            }
+            serviceResultProcedureRepository.save(this)
         }
-        return getRegisterServiceById(id).apply {
-            outpatientClient.changeStatusRegisterService(
-                id,
-                status = RegisterServiceStatus.PENDING_EXECUTION,
-                startTime = LocalDateTime.now(),
-                setStartTime = true
-            )
-        }
+        return outpatientClient.changeStatusRegisterService(
+            registerServiceId,
+            status = RegisterServiceStatus.PENDING_EXECUTION,
+            startTime = null,
+            setStartTime = true
+        ).takeIf { it.status == HttpStatus.OK.value() }
+            ?.data
+
     }
 
-    fun confirmExecute(registerServiceId: UUID): RegisterServiceProjection? {
+    fun confirmExecute(registerServiceId: UUID): RegisterServiceFeignResponse? {
         val proc = getByRegisterServiceId(registerServiceId)?.run {
             if (this.startTime != null)
                 this.startTime = LocalDateTime.now()
             serviceResultProcedureRepository.save(this)
         }
-        outpatientClient.changeStatusRegisterService(
+        return outpatientClient.changeStatusRegisterService(
             registerServiceId,
             status = RegisterServiceStatus.EXECUTING,
             startTime = LocalDateTime.now(),
             setStartTime = true
-        )
-        return null
+        ).takeIf { it.status == HttpStatus.OK.value() }
+            ?.data
     }
 
     private fun createCommon(request: SurgeryProcedureResultRequest): ServiceResultHeader {

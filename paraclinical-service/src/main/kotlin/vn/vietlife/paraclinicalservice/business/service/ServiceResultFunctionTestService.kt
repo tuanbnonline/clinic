@@ -9,16 +9,14 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.multipart.MultipartFile
 import vn.vietlife.core.constant.file.ObjectType
-import vn.vietlife.core.constant.outpatient.RegisterServiceStatus
 import vn.vietlife.paraclinicalservice.business.dto.ServiceResultRequest
 import vn.vietlife.paraclinicalservice.business.dto.request.ServiceResultFunctionalTestRequest
 import vn.vietlife.paraclinicalservice.business.dto.response.ServiceResultFunctionalTestResponse
 import vn.vietlife.paraclinicalservice.business.dto.response.ServiceResultFunctionalTestWithFiles
 import vn.vietlife.paraclinicalservice.business.entity.ServiceResultFunctionTest
 import vn.vietlife.paraclinicalservice.business.repository.ServiceResultFunctionTestRepository
-import vn.vietlife.utils.feign.FileClient
+import vn.vietlife.utils.feign.common.FileClient
 import vn.vietlife.utils.feign.dto.request.file.DeleteAttachmentFeignRequest
-import java.time.LocalDateTime
 import java.util.*
 
 @Service

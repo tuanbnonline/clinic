@@ -6,7 +6,7 @@ import vn.vietlife.paymentservice.business.payment.entity.Fee
 import vn.vietlife.paymentservice.business.payment.entity.HmsFeeDiscount
 import vn.vietlife.paymentservice.business.payment.entity.VoucherHistory
 import vn.vietlife.paymentservice.business.payment.repository.VoucherHistoryRepository
-import vn.vietlife.utils.feign.CustomerClient
+import vn.vietlife.utils.feign.common.CustomerClient
 import java.time.LocalDate
 import java.util.*
 

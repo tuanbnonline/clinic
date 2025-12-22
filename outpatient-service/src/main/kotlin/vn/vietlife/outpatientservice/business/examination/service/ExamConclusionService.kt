@@ -20,7 +20,7 @@ import vn.vietlife.outpatientservice.business.examination.repository.ExamPrescri
 import vn.vietlife.outpatientservice.business.register.service.PatientService
 import vn.vietlife.outpatientservice.business.register.service.SeqGenerateTableService
 import vn.vietlife.utils.RequestUtils
-import vn.vietlife.utils.feign.PharmaClient
+import vn.vietlife.utils.feign.common.PharmaClient
 import vn.vietlife.utils.feign.dto.request.pharma.AddNewPharmaFromPresRequest
 import vn.vietlife.utils.feign.dto.request.pharma.DeletePharmaFromPres
 import vn.vietlife.utils.feign.dto.request.pharma.DeletePharmaFromPresRequest

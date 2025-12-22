@@ -6,16 +6,18 @@ import java.math.MathContext
 import java.math.RoundingMode
 
 @Service
-class NumberService {
-    //    @Value(value = "\${math-context.precision}")
-    val precision: Int = 5
+class NumberService(
+    private val mathContextProperties: MathContextProperties,
+) {
+    val precision: Int
+        get() = mathContextProperties.precision
 
-    //    @Value(value = "\${math-context.rounding-mode}")
-    val roundingMode: RoundingMode = RoundingMode.HALF_UP
+    val roundingMode: RoundingMode
+        get() = mathContextProperties.roundingMode
+
 
     @PostConstruct
     fun init() {
-        val context = MathContext(precision, roundingMode)
-        GLOB_MATH_CONTEXT = context
+        GLOB_MATH_CONTEXT = MathContext(precision, roundingMode)
     }
 }
