@@ -7,7 +7,7 @@ import vn.vietlife.adminservice.business.category.entity.ICategoryCanDelete
 import java.util.*
 
 @Entity
-@Table(name = "sys_service_template_detail")
+@Table(schema = "system", name = "sys_service_template_detail")
 data class ServiceTemplateDetail(
     var serviceTemplateId: UUID? = null,
     var serviceId: UUID? = null,

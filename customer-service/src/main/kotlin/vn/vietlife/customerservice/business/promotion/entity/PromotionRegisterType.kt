@@ -4,7 +4,7 @@ import jakarta.persistence.*
 import java.util.*
 
 @Entity
-@Table(name = "promotion_register_type")
+@Table(schema = "hms", name = "promotion_register_type")
 class PromotionRegisterType(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

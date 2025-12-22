@@ -5,7 +5,7 @@ import vn.vietlife.utils.audit.BaseEntity
 import java.util.*
 
 @Entity
-@Table(name = "sys_service_dept")
+@Table(schema = "system", name = "sys_service_dept")
 class
 ServiceDept(
     @Id

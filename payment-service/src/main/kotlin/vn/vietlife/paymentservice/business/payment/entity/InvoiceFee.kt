@@ -5,7 +5,7 @@ import vn.vietlife.utils.audit.BaseEntity
 import java.util.*
 
 @Entity
-@Table(name = "invoice_fee")
+@Table(schema = "hms", name = "invoice_fee")
 class InvoiceFee(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

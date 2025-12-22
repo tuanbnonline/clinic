@@ -27,6 +27,7 @@ data class DistributedBatchPharma(
             priceCost = this.priceCost,
             priceSell = this.priceSell,
             docRef = this.docRef,
+            docReceiptId = this.docRef,
             quantity = this.quantity,
             expireDate = this.expireDate,
             totalPayment = priceSell?.mulMC(BigDecimal.valueOf(quantity ?: 0.0)),

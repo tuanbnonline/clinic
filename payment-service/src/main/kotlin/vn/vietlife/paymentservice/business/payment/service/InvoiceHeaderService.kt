@@ -20,6 +20,7 @@ import vn.vietlife.paymentservice.business.payment.repository.InvoiceOrgReposito
 import vn.vietlife.paymentservice.config.InvoiceClient
 import vn.vietlife.utils.feign.AdminClient
 import vn.vietlife.utils.feign.PharmaClient
+import vn.vietlife.utils.feign.dto.request.payment.feepharma.FeePharmaInvoicerHeaderRequest
 import vn.vietlife.utils.number.NumberToVietnameseCurrency
 import java.math.BigDecimal
 import java.util.*
@@ -285,5 +286,9 @@ class InvoiceHeaderService(
             throw e
         }
         return invoiceHeader
+    }
+
+    fun save(request: FeePharmaInvoicerHeaderRequest): InvoiceHeader {
+        return invoiceHeaderRepository.save(InvoiceHeader(request.invoiceHeader))
     }
 }

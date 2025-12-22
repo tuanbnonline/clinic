@@ -18,6 +18,10 @@ class NumberUtils {
     }
 }
 
+object BigDecimals {
+    val HUNDRED: BigDecimal = BigDecimal.valueOf(100)
+}
+
 
 fun BigDecimal.plusMC(augend: BigDecimal): BigDecimal {
     return this.add(augend, GLOB_MATH_CONTEXT)
@@ -42,3 +46,13 @@ fun BigDecimal.divMC(divisor: BigDecimal): BigDecimal {
 fun BigDecimal.roundMC(): BigDecimal {
     return this.round(GLOB_MATH_CONTEXT)
 }
+
+fun BigDecimal.mulPercentMC(rate: BigDecimal): BigDecimal =
+    this.mulMC(rate)
+        .divMC(BigDecimals.HUNDRED)
+
+fun BigDecimal.mulPercentMC(rate: Double): BigDecimal =
+    mulPercentMC(BigDecimal.valueOf(rate))
+
+fun BigDecimal.mulPercentMC(rate: Int): BigDecimal =
+    mulPercentMC(BigDecimal.valueOf(rate.toLong()))

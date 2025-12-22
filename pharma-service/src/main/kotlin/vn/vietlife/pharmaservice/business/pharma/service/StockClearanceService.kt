@@ -20,6 +20,7 @@ import vn.vietlife.pharmaservice.business.pharma.dto.response.stockclearance.Sto
 import vn.vietlife.pharmaservice.business.pharma.entity.StockCouncil
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocument
 import vn.vietlife.pharmaservice.business.pharma.entity.StockDocumentDetail
+import vn.vietlife.pharmaservice.business.pharma.exception.StockDocumentException
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentDetailRepository
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentRepository
 import vn.vietlife.utils.RequestUtils
@@ -186,11 +187,16 @@ class StockClearanceService(
         stockDocument: StockDocument,
         request: StockClearanceRequest,
     ): List<StockDocumentDetail> {
+        if (stockDocument.status == StockDocumentStatus.EXPORTED) {
+            throw StockDocumentException("alreadyExported", "Chứng từ đã xuất không thể lưu")
+        }
+        stockDocumentDetailService.deleteAllByPsdId(stockDocument.id!!)
+
         return request.items.map {
             val detail = modelMapper.map(it, StockDocumentDetail::class.java).apply {
                 this.psdId = stockDocument.id
             }
-            if (request.status == StockDocumentStatus.WAITING_EXPORT) {
+            if (request.status == StockDocumentStatus.EXPORTED) {
                 storageStockBookingService.minusStockQuantity(
                     DistributedBatchPharma(
                         storageId = request.storageOutId!!,

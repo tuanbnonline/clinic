@@ -9,11 +9,12 @@ import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDo
 import vn.vietlife.utils.audit.HasSiteIdEntity
 import vn.vietlife.utils.audit.HasSiteIdEntityListener
 import vn.vietlife.utils.audit.SoftDeletableEntity
+import vn.vietlife.utils.feign.dto.request.payment.feepharma.FeePharmaDetailFeignRequest
 import java.math.BigDecimal
 import java.util.*
 
 @Entity
-@Table(name = "fee_pharma_detail")
+@Table(schema = "hms", name = "fee_pharma_detail")
 @EntityListeners(value = [HasSiteIdEntityListener::class])
 class FeePharmaDetail(
     @Id
@@ -47,6 +48,9 @@ class FeePharmaDetail(
     var storageStatus: StorageExportStatus? = null,
     //TODO: FeeStatus enum type
     var status: FeeStatus? = null,
+    var vatPercent: Double? = null,
+    var vatValue: BigDecimal? = null,
+
 ) : SoftDeletableEntity(), HasSiteIdEntity {
 
     companion object {
@@ -56,7 +60,47 @@ class FeePharmaDetail(
                 feeItemPriceType = detail.getPriceTypeId(),
                 storageStatus = StorageExportStatus.WAITING_EXPORT,
                 status = FeeStatus.PAID,
+                unitId = detail.getUnitId(),
+                feePriceBase = detail.getCostPrice(),
+                quantity = detail.getQuantity(),
+                feeTotalRevenue = detail.getTotalPurchaseValue(),
+                vatValue = detail.getVatValue(),
+                vatPercent = detail.getVatRate(),
+                feeDiscount = detail.getDiscountValue(),
+                feeTotalAmount = detail.getTotalPayment(),
+                feePaid = detail.getTotalPayment(),
             )
         }
+    }
+
+    fun toFeePharmaDetailFeignRequest(): FeePharmaDetailFeignRequest {
+        return FeePharmaDetailFeignRequest(
+            id = this.id,
+            siteId = this.siteId,
+            feeId = this.feeId,
+            deptOrderId = this.deptOrderId,
+            empOrderId = this.empOrderId,
+            pharmaId = this.pharmaId,
+            unitId = this.unitId,
+            feeItemPriceType = this.feeItemPriceType,
+            feeCurrencyId = this.feeCurrencyId,
+            feeCurrencyExcRate = this.feeCurrencyExcRate,
+            quantity = this.quantity,
+            paymentContent = this.paymentContent,
+            feePriceBase = this.feePriceBase,
+            feePriceSub = this.feePriceSub,
+            feePriceSubCash = this.feePriceSubCash,
+            feePriceCash = this.feePriceCash,
+            feeTotalRevenue = this.feeTotalRevenue,
+            feeDiscount = this.feeDiscount,
+            feeTotalAmount = this.feeTotalAmount,
+            feeInsuranceAmount = this.feeInsuranceAmount,
+            feeTotalPaid = this.feeTotalPaid,
+            feePaid = this.feePaid,
+            feeOutstandingAmount = this.feeOutstandingAmount,
+            feeRefDoc = this.feeRefDoc,
+            storageStatus = this.storageStatus,
+            status = this.status,
+        )
     }
 }

@@ -28,7 +28,7 @@ class FeeDetailService(
     fun updateIsCancel(lstFeeDetailId: List<UUID>?): List<HmsFeeDetail> {
         try {
 
-            val lstFeeDetail = feeDetailRepository.findAllById(lstFeeDetailId!!)
+            val lstFeeDetail = feeDetailRepository.findAllByIdIn(lstFeeDetailId!!)
             val lstIdRegisterServiceCancel = lstFeeDetail.map { it.feeItemId }
             val updatedEntities = lstFeeDetail.map { feeDetail ->
                 feeDetail.apply {

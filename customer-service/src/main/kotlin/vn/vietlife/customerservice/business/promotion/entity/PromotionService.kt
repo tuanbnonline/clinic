@@ -8,7 +8,7 @@ import java.math.BigDecimal
 import java.util.*
 
 @Entity
-@Table(name = "promotion_service")
+@Table(schema = "hms", name = "promotion_service")
 class PromotionService(
     @Id
     @GeneratedValue

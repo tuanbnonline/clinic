@@ -18,6 +18,8 @@ data class StockWastageRequest(
     var status: StockDocumentStatus? = StockDocumentStatus.EXPORTED,
     var note: String? = null,
     var items: List<StockWastageItemRequest> = emptyList(),
+
+    var patientId: UUID? = null,
 ) {
     fun toStockDocument(): StockDocument {
         return StockDocument(
@@ -28,6 +30,7 @@ data class StockWastageRequest(
             pharmaTypeId = pharmaTypeId,
             status = status,
             note = note,
+            patientId = patientId,
         )
     }
 

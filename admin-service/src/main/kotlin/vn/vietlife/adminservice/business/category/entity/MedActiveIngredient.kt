@@ -4,7 +4,7 @@ import jakarta.persistence.*
 import java.util.*
 
 @Entity
-@Table(name = "sys_med_active_ingredient")
+@Table(schema = "system", name = "sys_med_active_ingredient")
 class MedActiveIngredient(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

@@ -5,7 +5,7 @@ import java.time.LocalDateTime
 import java.util.*
 
 @Entity
-@Table(name = "service_result_function_test")
+@Table(schema = "hms", name = "service_result_function_test")
 class ServiceResultFunctionTest(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

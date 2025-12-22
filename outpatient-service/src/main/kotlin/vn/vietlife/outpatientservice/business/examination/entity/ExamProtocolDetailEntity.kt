@@ -8,7 +8,7 @@ import vn.vietlife.utils.audit.BaseEntity
 import java.util.*
 
 @Entity
-@Table(name = "exam_protocol_detail")
+@Table(schema = "hms", name = "exam_protocol_detail")
 data class ExamProtocolDetailEntity(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

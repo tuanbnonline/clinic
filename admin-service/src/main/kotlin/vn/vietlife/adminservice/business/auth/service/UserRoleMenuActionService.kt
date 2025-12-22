@@ -26,7 +26,7 @@ class UserRoleMenuActionService(
         val userRoles = userRoleRepository.findAll()
         val rolePermissions = rolePermissionRepository.findAll()
         val permissions = permissionRepository.findAllActive().associateBy { it.id }
-        val resources = resourceRepository.findByIsActiveTrueAndIsDeletedFalse().associateBy { it.id }
+        val resources = resourceRepository.findByIsActiveTrue().associateBy { it.id }
         val menus =
             menuRepository.findByIsActiveTrueAndIsDeletedFalse().groupBy { it.resourceId } // resourceId → list<Menu>
 

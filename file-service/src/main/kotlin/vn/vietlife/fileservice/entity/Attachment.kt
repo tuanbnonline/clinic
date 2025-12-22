@@ -11,7 +11,7 @@ import vn.vietlife.utils.audit.BaseEntity
 import java.util.*
 
 @Entity
-@Table(name = "attachment")
+@Table(schema = "hms", name = "attachment")
 class Attachment(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

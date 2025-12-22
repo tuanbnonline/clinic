@@ -5,7 +5,7 @@ import jakarta.persistence.Table
 import java.util.*
 
 @Entity
-@Table(name = "sys_survey_option")
+@Table(schema = "system", name = "sys_survey_option")
 class SurveyOption(
     var questionId: UUID? = null,
     var label: String? = null,

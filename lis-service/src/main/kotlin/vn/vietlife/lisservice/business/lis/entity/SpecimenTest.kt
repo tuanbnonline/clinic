@@ -13,7 +13,7 @@ import java.util.*
 
 
 @Entity
-@Table(name = "specimen_test")
+@Table(schema = "hms", name = "specimen_test")
 class SpecimenTest(
     @Id
     var id: UUID? = null,

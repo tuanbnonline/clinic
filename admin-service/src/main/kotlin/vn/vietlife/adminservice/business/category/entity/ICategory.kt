@@ -51,6 +51,7 @@ enum class CategoryType(val categoryClass: KClass<out ICategory>) {
     PHARMA(Pharma::class),
     PHARMA_PRICE(PharmaPrice::class),
     MEDICINE_INTERACTION(MedicineInteraction::class),
+    BANKING(Banking::class),
 
     //    MEDICINE_INTERACTION(::class),
     ICD_CHAPTER(IcdChapter::class),

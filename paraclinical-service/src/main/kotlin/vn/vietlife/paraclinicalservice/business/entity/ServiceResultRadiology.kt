@@ -2,12 +2,7 @@ package vn.vietlife.paraclinicalservice.business.entity
 
 
 import io.hypersistence.utils.hibernate.type.json.JsonType
-import jakarta.persistence.Column
-import jakarta.persistence.Entity
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
+import jakarta.persistence.*
 import org.hibernate.annotations.SQLRestriction
 import org.hibernate.annotations.Type
 import vn.vietlife.utils.audit.SoftDeletableEntity
@@ -15,7 +10,7 @@ import java.time.LocalDateTime
 import java.util.*
 
 @Entity
-@Table(name = "service_result_radiology")
+@Table(schema = "hms", name = "service_result_radiology")
 @SQLRestriction("is_deleted = FALSE AND is_active = TRUE")
 class ServiceResultRadiology(
     @Id

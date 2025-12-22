@@ -6,7 +6,7 @@ import vn.vietlife.utils.audit.BaseEntity
 import java.util.*
 
 @Entity
-@Table(name = "sys_storage_norm")
+@Table(schema = "system", name = "sys_storage_norm")
 class StorageNorm(
 
     @Id

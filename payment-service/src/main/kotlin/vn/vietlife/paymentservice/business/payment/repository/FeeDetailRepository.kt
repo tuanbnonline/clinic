@@ -65,4 +65,6 @@ WHERE hfd.is_deleted = FALSE
         lstFeeId: List<UUID>, status: RegisterServiceStatus?, pageable: Pageable
     ): List<FeeDetailResponse>
 
+    fun findAllByIdIn(lstFeeDetailId: List<UUID>): List<HmsFeeDetail>
+
 }

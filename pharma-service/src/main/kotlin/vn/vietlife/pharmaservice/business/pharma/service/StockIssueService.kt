@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.config.I18n
 import vn.vietlife.core.constant.StockDocPurpose
+import vn.vietlife.core.constant.pharma.StockDocumentStatus
 import vn.vietlife.core.constant.pharma.StockDocumentType
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockissue.CalculateStockWastageRequest
 import vn.vietlife.pharmaservice.business.pharma.dto.request.stockissue.GetDetailPatientStockWastageRequest
@@ -85,6 +86,7 @@ class StockIssueService(
             storageInId = request.storageInId
             pharmaTypeId = request.pharmaTypeId
             note = request.note
+            status = request.status
         }
         super.create(stockDocument)
         saveAllStockIssueItems(id, request)
@@ -125,13 +127,14 @@ class StockIssueService(
         return request.stockIssueDetails.map {
             val detail = modelMapper.map(it, StockDocumentDetail::class.java).apply {
                 this.psdId = psdId
-
             }
-            storageStockBookingService.bookingPharma(
-                pharmaId = it.pharmaId!!,
-                storageId = request.storageOutId!!,
-                quantity = it.requestQuantity!!.toDouble()
-            )
+            if (request.status != StockDocumentStatus.DRAFT) {
+                storageStockBookingService.distributeThenBook(
+                    pharmaId = it.pharmaId!!,
+                    storageId = request.storageOutId!!,
+                    bookingValue = it.requestQuantity!!,
+                )
+            }
             detail
         }.run {
             stockDocumentDetailRepository.saveAll(this)
@@ -175,7 +178,8 @@ class StockIssueService(
                     //Số lượng dự trù
                     requestQuantity = it.getRequestQuantity(),
                     expireDate = item.expireDate,
-                    stockAmount = it.getStockAmount()?.toInt(),
+                    stockAmount = it.getStockAmount(),
+                    docReceiptId = item.docRef,
                 )
             }
             if (distributed.isEmpty()) {
@@ -188,7 +192,7 @@ class StockIssueService(
                         requestQuantity = it.getRequestQuantity(),
                         unitId = it.getUnitId(),
                         unitName = it.getUnitName(),
-                        stockAmount = it.getStockAmount()?.toInt(),
+                        stockAmount = it.getStockAmount(),
                     )
                 )
             } else {

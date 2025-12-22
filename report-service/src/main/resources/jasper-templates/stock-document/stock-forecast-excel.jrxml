@@ -15,14 +15,14 @@
     <parameter name="STOCK_DOCUMENT_CODE" class="java.lang.String"/>
     <parameter name="STORAGE_OUT_NAME" class="java.lang.String"/>
     <parameter name="NOTE" class="java.lang.String"/>
-    <parameter name="TOTAL_COST_VALUE" class="java.math.BigDecimal"/>
+    <parameter name="TOTAL_COST_VALUE" class="java.lang.String"/>
     <parameter name="DATE" class="java.lang.String"/>
     <parameter name="STORAGE_ORDER_NAME" class="java.lang.String"/>
     <parameter name="REASON_NAME" class="java.lang.String"/>
     <parameter name="STOCK_PERIOD_VALUE" class="java.lang.String"/>
     <parameter name="APPROVE_NAME" class="java.lang.String"/>
     <parameter name="EMPLOYEE_ORDER_NAME" class="java.lang.String"/>
-    <parameter name="TOTAL_FORECAST_VALUE" class="java.math.BigDecimal"/>
+    <parameter name="TOTAL_FORECAST_VALUE" class="java.lang.String"/>
     <parameter name="TOTAL_ITEM" class="java.lang.Integer"/>
     <parameter name="TOTAL_DISTINCT_ITEM" class="java.lang.Integer"/>
     <field name="pharmaCode" class="java.lang.String"/>

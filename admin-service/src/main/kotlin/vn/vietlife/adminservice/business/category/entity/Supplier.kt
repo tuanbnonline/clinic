@@ -5,17 +5,17 @@ import vn.vietlife.utils.audit.BaseEntity
 import java.util.*
 
 @Entity
-@Table(name = "sys_supplier_general")
+@Table(schema = "system", name = "sys_supplier_general")
 class Supplier(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     var id: UUID? = null,
     var code: String? = null,
-    var name: String,
+    var name: String? = null,
     var isWholeSale: Boolean? = false,
     var type: UUID? = null,
-    var orgGroup: UUID,
-    var administrativeUnit: UUID,
+    var orgGroup: UUID? = null,
+    var administrativeUnit: UUID? = null,
     var orgAddress: String? = null,
     var orgFullAddress: String? = null,
     var orgPhone: String? = null,

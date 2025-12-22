@@ -42,5 +42,7 @@ interface StockPresDetailItemProjection {
     fun getDiscountRate(): Double?
     fun getDiscountValue(): BigDecimal?
     fun getTotalPayment(): BigDecimal?
+    fun getTotalPurchaseValue(): BigDecimal?
     fun getGuideUserText(): String?
+    fun getNote(): String?
 }

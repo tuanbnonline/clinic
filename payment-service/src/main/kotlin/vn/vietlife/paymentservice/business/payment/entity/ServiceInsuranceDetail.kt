@@ -6,7 +6,7 @@ import java.math.BigDecimal
 import java.util.*
 
 @Entity
-@Table(name = "service_insurance_detail")
+@Table(schema = "hms", name = "service_insurance_detail")
 class ServiceInsuranceDetail(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

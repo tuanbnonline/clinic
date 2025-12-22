@@ -1,14 +1,10 @@
 package vn.vietlife.customerservice.business.promotion.entity
 
-import jakarta.persistence.Entity
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
+import jakarta.persistence.*
 import java.util.*
 
 @Entity
-@Table(name = "promotion_voucher")
+@Table(schema = "hms", name = "promotion_voucher")
 class PromotionVoucher(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

@@ -10,7 +10,7 @@ import java.time.LocalDate
 import java.util.*
 
 @Entity
-@Table(name = "price_policy")
+@Table(schema = "hms", name = "price_policy")
 class PricePolicy(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

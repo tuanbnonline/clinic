@@ -4,11 +4,13 @@ import jakarta.persistence.*
 import vn.vietlife.outpatientservice.business.examination.dto.request.ExamPrescriptionConsumableRequest
 import vn.vietlife.outpatientservice.business.examination.dto.request.ExamPrescriptionDetailRequest
 import vn.vietlife.utils.audit.BaseEntity
+import vn.vietlife.utils.feign.dto.request.pharma.AddNewPharmaToPres
+import java.math.BigDecimal
 import java.time.LocalDate
 import java.util.*
 
 @Entity
-@Table(name = "exam_prescription_detail")
+@Table(schema = "hms", name = "exam_prescription_detail")
 data class ExamPrescriptionDetailEntity(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -31,8 +33,8 @@ data class ExamPrescriptionDetailEntity(
 
     var batchNumber: String? = null,
     var expireDate: LocalDate? = null,
-    var price: Double? = null,
-    var totalAmount: Double? = null,
+    var price: BigDecimal? = null,
+    var totalAmount: BigDecimal? = null,
     var isFree: Boolean? = null,
 ) : BaseEntity() {
     constructor(prescriptionDetail: ExamPrescriptionDetailRequest, examId: UUID?, prescriptionId: UUID?) : this(
@@ -51,6 +53,12 @@ data class ExamPrescriptionDetailEntity(
         routeId = prescriptionDetail.routeId,
         guideUseText = prescriptionDetail.guideUseText,
         note = prescriptionDetail.note,
+
+        batchNumber = prescriptionDetail.batchNumber,
+        expireDate = prescriptionDetail.expireDate,
+        price = prescriptionDetail.price,
+        totalAmount = prescriptionDetail.totalAmount,
+        isFree = prescriptionDetail.isFree,
     )
 
     constructor(consumablePrescription: ExamPrescriptionConsumableRequest, examId: UUID?, prescriptionId: UUID?) : this(
@@ -70,4 +78,36 @@ data class ExamPrescriptionDetailEntity(
         totalAmount = consumablePrescription.totalAmount,
         isFree = consumablePrescription.isFree,
     )
+
+    fun toAddNewPharmaToPres(
+        storageId: UUID,
+        prescriptionDetailRequest: ExamPrescriptionDetailRequest?
+    ): AddNewPharmaToPres {
+        return AddNewPharmaToPres(
+            pharmaId = this.itemId
+                ?: throw IllegalArgumentException("itemId (pharmaId) is required"),
+            storageId = storageId,
+            quantity = totalQty?.toDouble() ?: 0.0,
+            presDetailId = this.id
+                ?: throw IllegalArgumentException("presDetailId is required"),
+            batchNumber = this.batchNumber ?: "",
+
+            unitSell = this.unitSell,
+            unitUse = this.unitUse,
+            guideUseText = this.guideUseText,
+            note = this.note,
+            qtyPerDosage = this.qtyPerDosage?.toDouble(),
+            routeId = this.routeId,
+            dosageFrequencyId = this.dosageFrequencyId,
+
+            expireDate = this.expireDate,
+            priceCost = prescriptionDetailRequest?.priceCost,
+            priceSell = prescriptionDetailRequest?.priceSell,
+            pricePurchase = prescriptionDetailRequest?.pricePurchase,
+            docRef = prescriptionDetailRequest?.docRef,
+            docDate = prescriptionDetailRequest?.docDate,
+
+            requestQuantity = totalQty?.toDouble() ?: 0.0
+        )
+    }
 }

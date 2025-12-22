@@ -6,13 +6,14 @@ import vn.vietlife.core.config.enum.StockDocumentDetailStatusEnumType
 import vn.vietlife.core.constant.Scope
 import vn.vietlife.core.constant.pharma.StockDocumentDetailStatus
 import vn.vietlife.core.constant.pharma.StockDocumentStatus
+import vn.vietlife.pharmaservice.business.pharma.dto.response.projection.StockDocumentDetailProjection
 import vn.vietlife.utils.audit.BaseEntity
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.util.*
 
 @Entity
-@Table(name = "pharma_stock_document_detail")
+@Table(schema = "hms", name = "pharma_stock_document_detail")
 class StockDocumentDetail(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -114,6 +115,44 @@ class StockDocumentDetail(
             statusDocument = statusDocument,
             description = this.description,
         )
+    }
+
+    constructor(projection: StockDocumentDetailProjection) : this(
+        id = projection.getId(),
+        psdId = projection.getPsdId(),
+        pharmaId = projection.getPharmaId(),
+        batchNumber = projection.getBatchNumber(),
+        registerNumber = projection.getRegisterNumber(),
+        importNumber = projection.getImportNumber(),
+        unitId = projection.getUnitId(),
+        requestQuantity = projection.getRequestQuantity(),
+        quantity = projection.getQuantity(),
+        discountRate = projection.getDiscountRate(),
+        discountValue = projection.getDiscountValue(),
+        pricePurchase = projection.getPricePurchase(),
+        priceCost = projection.getPriceCost(),
+        priceSell = projection.getPriceSell(),
+        priceTypeId = projection.getPriceTypeId(),
+        vatRate = projection.getVatRate(),
+        vatValue = projection.getVatValue(),
+        otherTaxRate = projection.getOtherTaxRate(),
+        otherTaxValue = projection.getOtherTaxValue(),
+        totalPurchaseValue = projection.getTotalPurchaseValue(),
+        totalCostValue = projection.getTotalCostValue(),
+        status = projection.getStatus(),
+        pharmaResourceId = projection.getPharmaResourceId(),
+        docRef = projection.getDocRef(),
+        expireDate = projection.getExpireDate(),
+        description = projection.getDescription(),
+        isActive = projection.getIsActive(),
+        isDeleted = projection.getIsDeleted(),
+        totalPayment = projection.getTotalPayment(),
+        stockAmount = projection.getStockAmount(),
+        reason = projection.getReason(),
+        docReceiptId = projection.getDocReceiptId(),
+        presDetailId = projection.getPresDetailId(),
+    ) {
+
     }
 
 

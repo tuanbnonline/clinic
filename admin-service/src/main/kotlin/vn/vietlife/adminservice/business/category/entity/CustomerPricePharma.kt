@@ -1,14 +1,10 @@
 package vn.vietlife.adminservice.business.category.entity
 
-import jakarta.persistence.Entity
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
+import jakarta.persistence.*
 import java.util.*
 
 @Entity
-@Table(name = "sys_customer_price_pharma")
+@Table(schema = "system", name = "sys_customer_price_pharma")
 class CustomerPricePharma(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

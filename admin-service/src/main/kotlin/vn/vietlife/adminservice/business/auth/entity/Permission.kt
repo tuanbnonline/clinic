@@ -6,7 +6,7 @@ import vn.vietlife.adminservice.business.category.entity.ACategory
 import java.util.*
 
 @Entity
-@Table(name = "sys_permission")
+@Table(schema = "system", name = "sys_permission")
 data class Permission(
     var actionId: UUID? = null,
     var resourceId: UUID? = null,

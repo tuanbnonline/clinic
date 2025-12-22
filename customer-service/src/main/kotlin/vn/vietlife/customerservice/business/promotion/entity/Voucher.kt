@@ -6,12 +6,14 @@ import vn.vietlife.core.config.enum.VoucherDiscountTypeEnumType
 import vn.vietlife.core.config.enum.VoucherStatusEnumType
 import vn.vietlife.core.constant.customer.VoucherDiscountType
 import vn.vietlife.core.constant.customer.VoucherStatus
+import vn.vietlife.sercurity.resource.ResourceDef
 import vn.vietlife.utils.audit.BaseEntity
 import vn.vietlife.utils.exception.ErrorCode
 import java.util.*
 
+@ResourceDef(code = "VOUCHER", name = "Danh mục voucher")
 @Entity
-@Table(name = "voucher")
+@Table(schema = "hms", name = "voucher")
 @ErrorCode("VOU")
 class Voucher(
     @Id

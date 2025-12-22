@@ -1,5 +1,6 @@
 package vn.vietlife.outpatientservice.business.examination.dto.request
 
+import java.math.BigDecimal
 import java.time.LocalDate
 import java.util.*
 
@@ -19,7 +20,15 @@ data class ExamPrescriptionDetailRequest(
 
     var batchNumber: String? = null,
     var expireDate: LocalDate? = null,
-    var price: Double? = null,
-    var totalAmount: Double? = null,
+    var price: BigDecimal? = null,
+    var priceCost: BigDecimal? = null,
+    var priceSell: BigDecimal? = null,
+    var pricePurchase: BigDecimal? = null,
+    var totalAmount: BigDecimal? = null,
     var isFree: Boolean? = null,
-)
+
+    var docRef: UUID? = null,
+    var docDate: LocalDate? = null,
+) {
+    fun tempKey() = "${itemId}_${batchNumber}_${totalQty}"
+}

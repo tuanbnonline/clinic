@@ -4,7 +4,7 @@ import jakarta.persistence.*
 import java.util.*
 
 @Entity
-@Table(name = "exam_specialized_template")
+@Table(schema = "hms", name = "exam_specialized_template")
 class ExamSpecializedTemplate(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

@@ -7,6 +7,7 @@ import vn.vietlife.core.constant.outpatient.PatientResource
 import vn.vietlife.outpatientservice.business.register.dto.request.AdditionalInformation
 import vn.vietlife.outpatientservice.business.register.dto.request.AdministrativeInformation
 import vn.vietlife.outpatientservice.business.register.dto.request.RegisterRequest
+import vn.vietlife.sercurity.resource.ResourceDef
 import vn.vietlife.utils.audit.BaseEntity
 import vn.vietlife.utils.audit.HasSiteIdEntity
 import vn.vietlife.utils.audit.HasSiteIdEntityListener
@@ -14,8 +15,9 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.*
 
+@ResourceDef(code = "PATIENT", name = "Khách hàng")
 @Entity
-@Table(name = "patient")
+@Table(schema = "hms", name = "patient")
 @EntityListeners(HasSiteIdEntityListener::class)
 data class PatientEntity(
     @Id

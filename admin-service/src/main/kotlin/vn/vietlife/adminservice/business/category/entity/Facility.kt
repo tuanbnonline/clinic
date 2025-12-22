@@ -5,7 +5,7 @@ import jakarta.persistence.Table
 import java.util.*
 
 @Entity
-@Table(name = "sys_facility")
+@Table(schema = "system", name = "sys_facility")
 class Facility(
     var vnCode: String? = null,
     var vnInsCode: String? = null,

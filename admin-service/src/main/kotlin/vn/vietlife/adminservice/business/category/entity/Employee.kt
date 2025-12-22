@@ -2,13 +2,13 @@ package vn.vietlife.adminservice.business.category.entity
 
 import jakarta.persistence.Entity
 import jakarta.persistence.Table
+import vn.vietlife.sercurity.resource.ResourceDef
 import java.time.LocalDate
 import java.util.*
 
+@ResourceDef(code = "EMPLOYEE", name = "Danh mục nhân viên")
 @Entity
-@Table(
-    name = "sys_employee"
-)
+@Table(schema = "system", name = "sys_employee")
 class Employee(
     var fullName: String? = null,
     var genderId: UUID? = null,

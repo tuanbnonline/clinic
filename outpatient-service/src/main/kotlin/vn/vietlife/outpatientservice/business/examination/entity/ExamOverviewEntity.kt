@@ -6,7 +6,7 @@ import vn.vietlife.utils.audit.SoftDeletableEntity
 import java.util.*
 
 @Entity
-@Table(name = "exam_overview")
+@Table(schema = "hms", name = "exam_overview")
 data class ExamOverviewEntity(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
