@@ -4,9 +4,14 @@ import jakarta.persistence.*
 import org.hibernate.annotations.Type
 import vn.vietlife.core.config.enum.InvoiceHeaderStatusEnumType
 import vn.vietlife.core.constant.payment.InvoiceHeaderStatus
+import vn.vietlife.paymentservice.business.payment.constant.CURRENCY_VND
+import vn.vietlife.paymentservice.business.payment.constant.INVOICE_TYPE_ADD_VALUE
+import vn.vietlife.paymentservice.business.payment.constant.PAYMENT_METHOD
 import vn.vietlife.utils.audit.BaseEntity
 import vn.vietlife.utils.feign.dto.request.payment.IInvoiceHeader
 import vn.vietlife.utils.feign.dto.request.payment.InvoiceHeaderFeignRequest
+import vn.vietlife.utils.number.addMC
+import vn.vietlife.utils.number.subtractMC
 import java.math.BigDecimal
 import java.time.LocalDateTime
 import java.util.*
@@ -60,16 +65,16 @@ class InvoiceHeader(
 ) : BaseEntity(), IInvoiceHeader {
     constructor(feignRequest: InvoiceHeaderFeignRequest) : this(
         id = feignRequest.id,
-        invoiceType = feignRequest.invoiceType,
+        invoiceType = feignRequest.invoiceType ?: INVOICE_TYPE_ADD_VALUE,
         invoiceNumber = feignRequest.invoiceNumber,
         seriesId = feignRequest.seriesId,
         invoiceSerial = feignRequest.invoiceSerial,
-        invoicePattern = feignRequest.invoicePattern,
+        invoicePattern = feignRequest.invoicePattern ?: "1",
         eInvoiceId = feignRequest.eInvoiceId,
         issueDate = feignRequest.issueDate,
-        currency = feignRequest.currency,
-        exchangeRate = feignRequest.exchangeRate,
-        paymentMethod = feignRequest.paymentMethod,
+        currency = feignRequest.currency ?: CURRENCY_VND,
+        exchangeRate = feignRequest.exchangeRate ?: BigDecimal.ONE,
+        paymentMethod = feignRequest.paymentMethod ?: PAYMENT_METHOD,
         sellerTaxCode = feignRequest.sellerTaxCode,
         sellerName = feignRequest.sellerName,
         sellerAddress = feignRequest.sellerAddress,
@@ -95,7 +100,19 @@ class InvoiceHeader(
         discountAmount = feignRequest.discountAmount,
         grandTotal = feignRequest.grandTotal,
         amountInWords = feignRequest.amountInWords,
-        status = feignRequest.status,
+        status = feignRequest.status ?: InvoiceHeaderStatus.DRAFT,
         note = feignRequest.note,
-    )
+    ) {
+    }
+
+    private fun calculateGrandTotal(
+        subTotal: BigDecimal?,
+        vat: BigDecimal?,
+        discount: BigDecimal?,
+    ): BigDecimal {
+        return (subTotal ?: BigDecimal.ZERO)
+            .addMC(vat ?: BigDecimal.ZERO)
+            .subtractMC(discount ?: BigDecimal.ZERO)
+            .coerceAtLeast(BigDecimal.ZERO)
+    }
 }

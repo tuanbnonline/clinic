@@ -1,5 +1,6 @@
 package vn.vietlife.utils.feign.dto.request.payment
 
+import jakarta.validation.constraints.NotNull
 import vn.vietlife.core.constant.payment.InvoiceHeaderStatus
 import java.math.BigDecimal
 import java.time.LocalDateTime
@@ -9,6 +10,7 @@ data class InvoiceHeaderFeignRequest(
     override var id: UUID? = null,
     override var invoiceType: String? = null,
     override var invoiceNumber: String? = null,
+    @field:NotNull
     override var seriesId: UUID? = null,
     override var invoiceSerial: String? = null,
     override var invoicePattern: String? = null,

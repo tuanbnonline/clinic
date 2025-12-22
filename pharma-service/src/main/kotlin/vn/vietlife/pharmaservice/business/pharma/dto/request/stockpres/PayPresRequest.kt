@@ -32,4 +32,6 @@ data class PayPresRequest(
     var buyerBankAccount: String? = null,
     var buyerPhone: String? = null,
     var buyerCitizenIdNumber: String? = null,
+    //Quyển biên lai
+    var seriesId: UUID? = null,
 )

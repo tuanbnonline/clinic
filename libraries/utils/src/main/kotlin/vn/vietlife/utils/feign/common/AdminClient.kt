@@ -8,6 +8,7 @@ import vn.vietlife.core.constant.admin.InvoiceType
 import vn.vietlife.utils.feign.dto.request.CategorySearchModel
 import vn.vietlife.utils.feign.dto.request.CommonSearchModel
 import vn.vietlife.utils.feign.dto.response.*
+import vn.vietlife.utils.feign.dto.response.admin.InvoiceSeriesDetailFeignResponse
 import vn.vietlife.utils.feign.dto.response.admin.InvoiceSeriesFeignResponse
 import vn.vietlife.utils.payload.FeignResponse
 import vn.vietlife.utils.payload.FeignResponsePage
@@ -65,7 +66,7 @@ interface AdminClient {
 
     @GetMapping("/api/v1/services/ids/details")
     fun findAllServiceDetailByIdIn(
-        @RequestParam ids: Set<UUID>
+        @RequestParam ids: Set<UUID>,
     ): FeignResponse<List<ServiceFeignResponse>>
 
     @GetMapping("/api/v1/service-groups/{serviceGroupId}")
@@ -173,4 +174,7 @@ interface AdminClient {
     fun updateInvoiceSeries(
         @PathVariable symbol: String,
     ): FeignResponse<InvoiceSeriesFeignResponse>
+
+    @GetMapping("/api/v1/invoice-series/{seriesId}/details")
+    fun getInvoiceDetailById(@PathVariable seriesId: UUID): FeignResponse<InvoiceSeriesDetailFeignResponse>
 }

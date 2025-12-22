@@ -22,8 +22,9 @@ class InvoiceHelper(
         return invoiceClient.publishInvoice(invoiceHeaderId)
     }
 
-    fun createInvoiceHeader(request: FeePharmaInvoicerHeaderRequest): FeignResponse<Any> {
+    fun createInvoiceHeaderInternalThenPublish(request: FeePharmaInvoicerHeaderRequest): FeignResponse<InvoiceFeignRequest> {
         return paymentClient.saveInvoiceHeader(request)
     }
+
 
 }

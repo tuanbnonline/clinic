@@ -25,6 +25,11 @@ class FeePharmaDetail(
     var deptOrderId: UUID? = null,
     var empOrderId: UUID? = null,
     var pharmaId: UUID? = null,
+    @Transient
+    var pharmaCode: String? = null,
+    @Transient
+    var pharmaName: String? = null,
+
     var unitId: UUID? = null,
     var feeItemPriceType: UUID? = null,
     var feeCurrencyId: UUID? = null,
@@ -51,12 +56,14 @@ class FeePharmaDetail(
     var vatPercent: Double? = null,
     var vatValue: BigDecimal? = null,
 
-) : SoftDeletableEntity(), HasSiteIdEntity {
+    ) : SoftDeletableEntity(), HasSiteIdEntity {
 
     companion object {
         fun fromStockDocumentDetailProjection(detail: StockDocumentDetailProjection): FeePharmaDetail {
             return FeePharmaDetail(
                 pharmaId = detail.getPharmaId(),
+                pharmaCode = detail.getPharmaCode(),
+                pharmaName = detail.getPharmaName(),
                 feeItemPriceType = detail.getPriceTypeId(),
                 storageStatus = StorageExportStatus.WAITING_EXPORT,
                 status = FeeStatus.PAID,
@@ -81,11 +88,13 @@ class FeePharmaDetail(
             deptOrderId = this.deptOrderId,
             empOrderId = this.empOrderId,
             pharmaId = this.pharmaId,
+            pharmaCode = this.pharmaCode ?: "",
+            pharmaName = this.pharmaName ?: "",
             unitId = this.unitId,
             feeItemPriceType = this.feeItemPriceType,
             feeCurrencyId = this.feeCurrencyId,
             feeCurrencyExcRate = this.feeCurrencyExcRate,
-            quantity = this.quantity,
+            quantity = this.quantity ?: 0.0,
             paymentContent = this.paymentContent,
             feePriceBase = this.feePriceBase,
             feePriceSub = this.feePriceSub,

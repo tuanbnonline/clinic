@@ -43,4 +43,9 @@ class InvoiceSeriesController(
     fun deleteInvoiceSeries(
         @PathVariable seriesId: UUID,
     ) = BaseResponse(invoiceSeriesService.delete(seriesId))
+
+    @GetMapping("/{seriesId}/details")
+    fun getInvoiceDetailById(
+        @PathVariable seriesId: UUID,
+    ) = BaseResponse(invoiceSeriesService.getDetailById(seriesId))
 }

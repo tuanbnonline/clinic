@@ -36,7 +36,6 @@ import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.FeignException
 import vn.vietlife.utils.feign.common.AdminClient
 import vn.vietlife.utils.feign.common.OutpatientClient
-import vn.vietlife.utils.feign.common.PaymentClient
 import vn.vietlife.utils.feign.dto.request.CategorySearchModel
 import vn.vietlife.utils.feign.dto.request.ConclusionFeignRequest
 import vn.vietlife.utils.feign.dto.request.CreatePatientDTO
@@ -82,8 +81,8 @@ class StockPresService(
     jpaUtils: JpaUtils,
     private val feePharmaStockDocRepository: FeePharmaStockDocRepository,
     private val storageStockBookingDetailRepository: StorageStockBookingDetailRepository,
-    private val paymentClient: PaymentClient,
     private val pharmaTransactionLogService: PharmaTransactionLogService,
+    private val invoiceHelper: InvoiceHelper,
 ) : StockDocumentService(
     i18n = i18n,
     modelMapper = modelMapper,
@@ -575,7 +574,7 @@ class StockPresService(
         val fee = FeePharma.fromPayPresRequest(request)
         feePharmaService.saveFeePharma(fee)
         val details = mutableListOf<FeePharmaDetail>()
-        request.psdIds.forEach {
+        request.psdIds.forEach { it ->
             val stockDocument = stockDocumentService.findByIdDetail(it)
             //Search detail in psd -> map to feeDetail then save
             //Save feePharmaDetailRepository
@@ -583,17 +582,16 @@ class StockPresService(
                 stockDocument.getId()
             )
 
-            feePharmaDetailService.saveAllDetail(fee.id!!, detail.map { d ->
+            val feePharmaDetails = feePharmaDetailService.saveAllDetail(fee.id!!, detail.map { d ->
                 FeePharmaDetail.fromStockDocumentDetailProjection(d)
-            }).also {
-                details.plus(detail)
-            }
+            })
+            details.addAll(feePharmaDetails)
             //Save feePharmaStockDoc
             feePharmaStockDocService.createPharmaStockDoc(
                 feeId = fee.id!!, stockDocId = it, storageStatus = StorageExportStatus.WAITING_EXPORT,
             )
         }
-        //TODO: Tạo invoice header ở đây
+        // Tạo invoice header và phát hành ở đây
 
         saveInvoiceHeader(fee, request, details)
     }
@@ -603,7 +601,7 @@ class StockPresService(
         request: PayPresRequest,
         details: MutableList<FeePharmaDetail>,
     ) {
-        paymentClient.saveInvoiceHeader(
+        val invoiceFeignRequest = invoiceHelper.createInvoiceHeaderInternalThenPublish(
             FeePharmaInvoicerHeaderRequest(
                 invoiceHeader = InvoiceHeaderFeignRequest(
                     buyerTaxCode = request.buyerTaxCode,
@@ -614,10 +612,17 @@ class StockPresService(
                     buyerBankAccount = request.buyerBankAccount,
                     buyerEmail = request.buyerEmail,
                     buyerCitizenIdNumber = request.buyerCitizenIdNumber,
+                    seriesId = request.seriesId,
                 ),
-                details = details.map { it.toFeePharmaDetailFeignRequest() }
+                details = details.map { it.toFeePharmaDetailFeignRequest() },
+                isIssueInvoice = request.isIssueInvoice,
+                feeId = fee.id!!,
             )
         )
+            //TODO: Chuyển trạng thái feePharma là xuất HOẶC chưa xuất hóa đơn (số hóa đơn, trạng thái,e_invoice_id)
+            .run {
+            }
+
     }
 
     ///Xuat ban
