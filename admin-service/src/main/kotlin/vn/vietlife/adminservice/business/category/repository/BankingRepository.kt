@@ -14,8 +14,8 @@ interface BankingRepository : ICategoryRepository<Banking> {
             left join Category c on b.bankId = c.id and c.isDeleted = false
         where (coalesce(:#{#searchModel.name},null) is null or lower(c.name) like concat('%',lower(:#{#searchModel.name}),'%'))
         and (coalesce(:#{#searchModel.code},null) is null or lower(c.code) like concat('%',lower(:#{#searchModel.code}),'%'))
-        and c.isDeleted = false
+        and (coalesce(:#{#searchModel.siteId},null) is null or b.siteId = :#{#searchModel.siteId})
     """
     )
-    override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<out Banking>
+    override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<Banking>
 }

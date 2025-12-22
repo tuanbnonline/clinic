@@ -189,7 +189,7 @@ class StockSupplierService(
                         .plusMC(BigDecimal(vatRate ?: 0.0).divMC(BigDecimal.valueOf(100)))
                         .plusMC(BigDecimal(otherTaxRate ?: 0.0).divMC(BigDecimal.valueOf(100)))
                 )
-                this.priceSell = priceCost?.mulMC(BigDecimal.valueOf(100.0 + (priceRate?.rate ?: 0.0).div(100)))
+                this.priceSell = priceCost?.mulMC(BigDecimal.valueOf((100.0 + (priceRate?.rate ?: 0.0)).div(100)))
                 this.totalPurchaseValue = pricePurchase?.mulMC(BigDecimal.valueOf(quantity ?: 0.0))
                 this.vatValue =
                     totalPurchaseValue?.mulMC(BigDecimal.valueOf(vatRate ?: 0.0))?.divMC(BigDecimal.valueOf(100))
@@ -267,11 +267,32 @@ class StockSupplierService(
 //            mapRate[stockDetail.pharmaId!!] = conversionRate
 //            conversionRate
 //        }
+        //TODO:fix this
         val quantity = rate.times(stockDetail.quantity ?: 0.0)
-        val priceSellItem = stockDetail.priceSell?.divMC(BigDecimal(quantity))
-        val pricePurchaseItem = stockDetail.pricePurchase?.divMC(BigDecimal(quantity))
-        val priceCostItem = stockDetail.priceCost?.divMC(BigDecimal(quantity))
+        val divisor =
+            if (rate != 1.0 && quantity > 0.0)
+                quantity.toBigDecimal()
+            else
+                null
 
+
+        val priceSellItem =
+            if (divisor != null)
+                stockDetail.priceSell?.divMC(divisor)
+            else
+                stockDetail.priceSell
+
+        val pricePurchaseItem =
+            if (divisor != null)
+                stockDetail.pricePurchase?.divMC(divisor)
+            else
+                stockDetail.pricePurchase
+
+        val priceCostItem =
+            if (divisor != null)
+                stockDetail.priceCost?.divMC(divisor)
+            else
+                stockDetail.priceCost
         storageStockQuantityService.save(
             StorageStockQuantity(
                 storageId = stock.storageInId,

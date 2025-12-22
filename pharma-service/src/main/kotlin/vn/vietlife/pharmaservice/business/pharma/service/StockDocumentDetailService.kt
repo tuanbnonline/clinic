@@ -4,6 +4,7 @@ import org.modelmapper.ModelMapper
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import vn.vietlife.core.config.I18n
 import vn.vietlife.pharmaservice.business.pharma.dto.DistributedBatchPharma
 import vn.vietlife.pharmaservice.business.pharma.dto.request.SearchStockDocumentDetailDTO
@@ -15,6 +16,7 @@ import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentDetailR
 import java.util.*
 
 @Service
+@Transactional
 class StockDocumentDetailService(
     private val stockDocumentDetailRepository: StockDocumentDetailRepository,
     private val modelMapper: ModelMapper,

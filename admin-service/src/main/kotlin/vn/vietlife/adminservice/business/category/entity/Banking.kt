@@ -14,6 +14,7 @@ class Banking(
     var companyNumber: String? = null,
     @Transient
     var bankName: String? = null,
+    @Transient
     var bankCode: String? = null,
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -29,9 +30,9 @@ class Banking(
 
     constructor(
         b: Banking,
-        cBank: Category,
+        cBank: Category?,
     ) : this(b) {
-        bankName = cBank.name
-        bankCode = cBank.code
+        bankName = cBank?.name
+        bankCode = cBank?.code
     }
 }
