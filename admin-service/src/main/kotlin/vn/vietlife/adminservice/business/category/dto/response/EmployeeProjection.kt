@@ -18,6 +18,7 @@ interface EmployeeProjection {
     fun getPhone(): String?
     fun getEmailPersonal(): String?
     fun getDateOfWork(): LocalDate?
+    fun getProTitleName(): String?
 
     fun getHrGroupId(): UUID?
     fun getHrStatusId(): UUID?

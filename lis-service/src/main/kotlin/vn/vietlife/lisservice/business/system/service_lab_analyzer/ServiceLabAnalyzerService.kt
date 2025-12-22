@@ -6,7 +6,7 @@ import org.springframework.stereotype.Service
 import vn.vietlife.lisservice.business.system.entity.LisServiceLabAnalyzer
 import vn.vietlife.utils.exception.NotFoundException
 import vn.vietlife.utils.exception.OperationException
-import vn.vietlife.utils.feign.AdminClient
+import vn.vietlife.utils.feign.common.AdminClient
 import java.util.*
 
 

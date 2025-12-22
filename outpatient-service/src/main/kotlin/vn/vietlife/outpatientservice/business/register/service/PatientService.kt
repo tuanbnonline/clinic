@@ -14,8 +14,8 @@ import vn.vietlife.outpatientservice.business.register.entity.PatientEntity
 import vn.vietlife.outpatientservice.business.register.exception.PatientNotFoundException
 import vn.vietlife.outpatientservice.business.register.repository.PatientRepository
 import vn.vietlife.utils.RequestUtils
-import vn.vietlife.utils.feign.AdminClient
-import vn.vietlife.utils.feign.FileClient
+import vn.vietlife.utils.feign.common.AdminClient
+import vn.vietlife.utils.feign.common.FileClient
 import vn.vietlife.utils.jpa.JpaUtils
 import vn.vietlife.utils.string.StringFormat
 import vn.vietlife.utils.string.toUuidOrNull

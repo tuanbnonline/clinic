@@ -34,9 +34,9 @@ import vn.vietlife.pharmaservice.business.pharma.exception.StockDocumentPresNotF
 import vn.vietlife.pharmaservice.business.pharma.repository.*
 import vn.vietlife.utils.RequestUtils
 import vn.vietlife.utils.exception.FeignException
-import vn.vietlife.utils.feign.AdminClient
-import vn.vietlife.utils.feign.OutpatientClient
-import vn.vietlife.utils.feign.PaymentClient
+import vn.vietlife.utils.feign.common.AdminClient
+import vn.vietlife.utils.feign.common.OutpatientClient
+import vn.vietlife.utils.feign.common.PaymentClient
 import vn.vietlife.utils.feign.dto.request.CategorySearchModel
 import vn.vietlife.utils.feign.dto.request.ConclusionFeignRequest
 import vn.vietlife.utils.feign.dto.request.CreatePatientDTO
@@ -603,7 +603,7 @@ class StockPresService(
         request: PayPresRequest,
         details: MutableList<FeePharmaDetail>,
     ) {
-        paymentClient.save(
+        paymentClient.saveInvoiceHeader(
             FeePharmaInvoicerHeaderRequest(
                 invoiceHeader = InvoiceHeaderFeignRequest(
                     buyerTaxCode = request.buyerTaxCode,
@@ -865,6 +865,7 @@ class StockPresService(
                     docRef = it.docRef
                     docReceiptId = it.docRef
                     totalPayment = priceSell?.mulMC(BigDecimal.valueOf(quantity))
+                    totalPurchaseValue = priceSell?.mulMC(BigDecimal.valueOf(quantity))
                 }
             }
             stockDocumentDetailRepository.save(details)
@@ -889,6 +890,7 @@ class StockPresService(
                         totalPayment = it.priceSell?.mulMC(BigDecimal.valueOf(quantity ?: 0.0))
                     })
             }
+            updateTotalPaymentStockDocument(stockDocument.stockDocument.id!!)
         }
     }
 
@@ -916,6 +918,7 @@ class StockPresService(
             }
         //Xoa trong stock_patient
         stockDocumentPatientService.deleteByPsdDetailIds(detailIds)
+        updateTotalPaymentStockDocument(existedStockDocument.id!!)
 
     }
 

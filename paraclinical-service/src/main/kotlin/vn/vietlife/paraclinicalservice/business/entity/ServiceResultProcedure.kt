@@ -20,6 +20,8 @@ class ServiceResultProcedure(
     var endTime: LocalDateTime? = null,
     var anesthesiaType: UUID? = null,
     var practiceMethod: UUID? = null,
+    @Column(columnDefinition = "TEXT")
     var summary: String? = null,
+    @Column(columnDefinition = "TEXT")
     var resultConclusion: String? = null,
 ) : BaseEntity()

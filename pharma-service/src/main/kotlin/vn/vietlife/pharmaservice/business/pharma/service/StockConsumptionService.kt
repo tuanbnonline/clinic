@@ -20,7 +20,7 @@ import vn.vietlife.pharmaservice.business.pharma.exception.StockDocumentNotFound
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentDetailRepository
 import vn.vietlife.pharmaservice.business.pharma.repository.StockDocumentRepository
 import vn.vietlife.utils.RequestUtils
-import vn.vietlife.utils.feign.OutpatientClient
+import vn.vietlife.utils.feign.common.OutpatientClient
 import vn.vietlife.utils.jpa.JpaUtils
 import vn.vietlife.utils.number.mulMC
 import java.math.BigDecimal

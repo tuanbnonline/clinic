@@ -108,7 +108,8 @@ interface StockDocumentDetailRepository : JpaRepository<StockDocumentDetail, UUI
                c.name as unitName,
                p.name as pharmaName,
                ssq.expire_date as expireDate,
-               ssq.quantity as stockAmount
+               ssq.quantity as stockAmount,
+               psdd.doc_receipt_id as docReceiptId
         from hms.pharma_stock_document_detail psdd 
             join hms.pharma_stock_document psd on psdd.psd_id = psd.id and psd.is_active = true and psd.is_deleted = false
             left join system.sys_category c on psdd.unit_id = c.id and c.is_active = true and c.is_deleted = false

@@ -5,7 +5,7 @@ import vn.vietlife.paymentservice.business.payment.dto.request.invoices.InvoiceD
 import vn.vietlife.paymentservice.business.payment.dto.response.RegisterServiceResponseDTO
 import vn.vietlife.paymentservice.business.payment.entity.InvoiceDetail
 import vn.vietlife.paymentservice.business.payment.repository.InvoiceDetailRepository
-import vn.vietlife.utils.feign.AdminClient
+import vn.vietlife.utils.feign.common.AdminClient
 import java.math.BigDecimal
 import java.util.*
 
@@ -94,5 +94,6 @@ class InvoiceDetailService(
 
         return lstInvoiceDetail
     }
+
 
 }

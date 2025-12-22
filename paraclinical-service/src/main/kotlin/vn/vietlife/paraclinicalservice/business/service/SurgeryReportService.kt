@@ -10,7 +10,7 @@ import vn.vietlife.paraclinicalservice.business.entity.SurgeryReport
 import vn.vietlife.paraclinicalservice.business.exception.SurgeryReportNotFoundException
 import vn.vietlife.paraclinicalservice.business.repository.SurgeryReportRepository
 import vn.vietlife.utils.RequestUtils
-import vn.vietlife.utils.feign.FileClient
+import vn.vietlife.utils.feign.common.FileClient
 import vn.vietlife.utils.feign.dto.request.file.DeleteAttachmentFeignRequest
 import vn.vietlife.utils.jpa.JpaUtils
 import java.time.LocalDate

@@ -17,7 +17,7 @@ import vn.vietlife.customerservice.business.surveyanswer.exception.SurveyRespons
 import vn.vietlife.customerservice.business.surveyanswer.exception.SurveyResponseNotFoundException
 import vn.vietlife.customerservice.business.surveyanswer.repository.SurveyResponseRepository
 import vn.vietlife.utils.RequestUtils
-import vn.vietlife.utils.feign.OutpatientClient
+import vn.vietlife.utils.feign.common.OutpatientClient
 import vn.vietlife.utils.feign.dto.request.outpatient.CustomerFeignRequest
 import java.time.LocalDateTime
 import java.util.*

@@ -20,7 +20,7 @@ import vn.vietlife.paymentservice.business.payment.entity.HmsFeeDiscountDetail
 import vn.vietlife.paymentservice.business.payment.repository.FeeDiscountDetailRepository
 import vn.vietlife.paymentservice.business.payment.repository.FeeDiscountRepository
 import vn.vietlife.utils.RequestUtils
-import vn.vietlife.utils.feign.AdminClient
+import vn.vietlife.utils.feign.common.AdminClient
 import vn.vietlife.utils.feign.dto.request.payment.DeleteByRegisterPolicy
 import vn.vietlife.utils.jpa.JpaUtils
 import java.math.BigDecimal

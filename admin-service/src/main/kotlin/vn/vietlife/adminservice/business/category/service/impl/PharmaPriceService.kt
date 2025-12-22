@@ -19,7 +19,7 @@ import vn.vietlife.adminservice.business.category.repository.PharmaPriceReposito
 import vn.vietlife.adminservice.business.category.service.ACategoryService
 import vn.vietlife.core.constant.CategoryGroupCode
 import vn.vietlife.core.constant.file.ObjectType
-import vn.vietlife.utils.feign.FileClient
+import vn.vietlife.utils.feign.common.FileClient
 import java.time.LocalDate
 import java.util.*
 

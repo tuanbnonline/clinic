@@ -6,46 +6,34 @@ import java.math.RoundingMode
 
 var GLOB_MATH_CONTEXT = MathContext(5, RoundingMode.HALF_UP)
 
-class NumberUtils {
-    companion object {
-        fun parseBigDecimal(number: String): BigDecimal? {
-            return try {
-                BigDecimal(number, GLOB_MATH_CONTEXT)
-            } catch (e: NumberFormatException) {
-                null
-            }
-        }
-    }
+object NumberUtils {
+    fun parseBigDecimal(value: String): BigDecimal? =
+        value.toBigDecimalOrNull(GLOB_MATH_CONTEXT)
 }
 
-object BigDecimals {
+private object BigDecimals {
     val HUNDRED: BigDecimal = BigDecimal.valueOf(100)
 }
 
+fun BigDecimal.addMC(augend: BigDecimal): BigDecimal = this.add(augend, GLOB_MATH_CONTEXT)
 
-fun BigDecimal.plusMC(augend: BigDecimal): BigDecimal {
-    return this.add(augend, GLOB_MATH_CONTEXT)
-}
+fun BigDecimal.plusMC(augend: BigDecimal): BigDecimal = this.addMC(augend)
 
-fun BigDecimal.minusMC(subtrahend: BigDecimal): BigDecimal {
-    return this.subtract(subtrahend, GLOB_MATH_CONTEXT)
-}
+fun BigDecimal.minusMC(subtrahend: BigDecimal): BigDecimal = this.subtractMC(subtrahend)
 
-fun BigDecimal.mulMC(multiplicand: BigDecimal): BigDecimal {
-    return this.multiply(multiplicand, GLOB_MATH_CONTEXT)
-}
+fun BigDecimal.subtractMC(subtrahend: BigDecimal): BigDecimal = this.subtract(subtrahend, GLOB_MATH_CONTEXT)
 
-fun BigDecimal.divMC(divisor: BigDecimal): BigDecimal {
-    return try {
-        this.divide(divisor, GLOB_MATH_CONTEXT)
-    } catch (e: ArithmeticException) {
-        this.divide(divisor, 5, GLOB_MATH_CONTEXT.roundingMode)
-    }
-}
+fun BigDecimal.mulMC(multiplicand: BigDecimal): BigDecimal = this.multiply(multiplicand, GLOB_MATH_CONTEXT)
 
-fun BigDecimal.roundMC(): BigDecimal {
-    return this.round(GLOB_MATH_CONTEXT)
-}
+fun BigDecimal.timesMC(multiplicand: BigDecimal): BigDecimal = this.mulMC(multiplicand)
+
+fun BigDecimal.divMC(divisor: BigDecimal): BigDecimal =
+    this.divide(divisor, GLOB_MATH_CONTEXT)
+
+
+fun BigDecimal.divideMC(divisor: BigDecimal): BigDecimal = this.divMC(divisor)
+
+fun BigDecimal.roundMC(): BigDecimal = this.round(GLOB_MATH_CONTEXT)
 
 fun BigDecimal.mulPercentMC(rate: BigDecimal): BigDecimal =
     this.mulMC(rate)

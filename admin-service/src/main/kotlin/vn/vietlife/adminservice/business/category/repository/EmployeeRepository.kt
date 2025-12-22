@@ -41,11 +41,12 @@ interface EmployeeRepository : ICategoryHasCodeRepository<Employee> {
 
     @Query(
         """
-        select e.*,u.id as userId,position.name as positionName
+        select e.*,u.id as userId,position.name as positionName,proTitle.name as proTitleName
         from system.sys_employee e
             left join system.sys_category c1 on c1.id = e.hr_group_id and c1.is_active = true and c1.is_deleted = false
             left join system.sys_category c2 on c2.id = e.pro_title_id and c2.is_active = true and c2.is_deleted = false
             left join system.sys_category position on position.id = e.position_id and position.is_active = true and position.is_deleted = false
+            left join system.sys_category proTitle on proTitle.id = e.pro_title_id and proTitle.is_active = true and proTitle.is_deleted = false
             left join system.sys_user u on e.id = u.employee_id and u.status= cast(:userStatus as system.user_status)
         where (coalesce(:#{#search.fullName},null) is null or unaccent(e.full_name) ilike concat('%',unaccent(:#{#search.fullName}),'%'))
         and (coalesce(:#{#search.isActive},null) is null or e.is_active=:#{#search.isActive})
@@ -62,7 +63,7 @@ interface EmployeeRepository : ICategoryHasCodeRepository<Employee> {
     fun search(
         search: SearchEmployeeRequestDTO,
         pageable: Pageable,
-        userStatus: String = UserStatus.ACTIVE.name
+        userStatus: String = UserStatus.ACTIVE.name,
     ): Page<EmployeeProjection>
 
     @Query(
@@ -154,14 +155,14 @@ interface EmployeeRepository : ICategoryHasCodeRepository<Employee> {
           AND e.full_name ILIKE :name
           AND e.is_deleted = false
           AND e.is_active = true
-    """,  nativeQuery = true
+    """, nativeQuery = true
     )
     fun findCollaboratingDoctors(
         code: String,
         name: String,
         pageable: Pageable,
         hrGroupCode: String = FixedCategoryCode.HR_GROUP_COLLABORATING_CODE.code,
-        proTitleCode: String = FixedCategoryCode.EMPLOYEE_DOCTOR_TITLE_CODE.code
+        proTitleCode: String = FixedCategoryCode.EMPLOYEE_DOCTOR_TITLE_CODE.code,
     ): Page<CollaboratingDoctorProjection>
 
     @Query(

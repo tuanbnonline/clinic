@@ -1,4 +1,4 @@
-package vn.vietlife.paymentservice.business.payment.dto.response
+package vn.vietlife.utils.feign.dto.request.payment
 
 import jakarta.persistence.Column
 import org.hibernate.annotations.Type
@@ -11,7 +11,7 @@ class InvoiceLogPublishResponse(
     var id: UUID? = null,
     var invoiceId: UUID? = null,
     @Type(EInvoiceStatusEnum::class)
-    @Column(columnDefinition = "hms.einvoice_status")
+    @Column(columnDefinition = "hms.invoice_status")
     var eInvoiceStatus: EInvoiceStatus? = null,
     var eInvoiceCode: String? = null,
     var eInvoiceIssueDate: LocalDateTime? = null,

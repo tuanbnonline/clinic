@@ -13,8 +13,8 @@ import vn.vietlife.lisservice.business.system.ref_range.LisServiceParameterRespo
 import vn.vietlife.lisservice.business.system.ref_range.ServiceRefRangeRepository
 import vn.vietlife.utils.exception.NotFoundException
 import vn.vietlife.utils.exception.OperationException
-import vn.vietlife.utils.feign.AdminClient
-import java.util.UUID
+import vn.vietlife.utils.feign.common.AdminClient
+import java.util.*
 
 @Service
 class LisServiceParameterService(
