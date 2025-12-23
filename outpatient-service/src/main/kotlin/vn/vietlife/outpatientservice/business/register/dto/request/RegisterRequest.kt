@@ -56,7 +56,6 @@ data class AdministrativeInformation(
     @field:NotNull
     var phoneNumber: String? = null,
     //Địa chỉ số nhà
-    @field:NotNull
     var address: String? = null,
     @field:NotNull
     var addressId: UUID? = null,
@@ -142,6 +141,7 @@ data class RegisterInformation(
     var diagnosis: String? = null,
     var resourceCooperate: UUID? = null,
     var insuranceInfo: PatientInsuranceInformation? = PatientInsuranceInformation(),
+    var visitType: UUID? = null,
 )
 
 

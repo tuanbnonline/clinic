@@ -31,6 +31,7 @@ dependencies {
     implementation(project(":libraries:security"))
     implementation(project(":libraries:excel-util"))
     implementation(project(":libraries:cache-redis"))
+    implementation(project(":libraries:saga"))
     implementation("org.jxls:jxls-poi:3.0.0")
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("org.springframework.boot:spring-boot-starter-web")

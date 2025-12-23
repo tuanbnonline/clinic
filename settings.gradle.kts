@@ -29,4 +29,5 @@ include("libraries:security")
 include("libraries:saga")
 include("libraries:mq-kafka")
 include("libraries:cache-redis")
+include("libraries:bank")
 

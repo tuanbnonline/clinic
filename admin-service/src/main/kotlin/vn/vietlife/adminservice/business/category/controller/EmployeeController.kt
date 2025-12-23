@@ -17,7 +17,7 @@ import java.util.*
 @RestController
 @RequestMapping("$ENDPOINT_PREFIX/employees")
 class EmployeeController(
-    private val employeeService: EmployeeService
+    private val employeeService: EmployeeService,
 ) {
 
     @GetMapping
@@ -32,12 +32,18 @@ class EmployeeController(
     fun getCollaboratingDoctors(
         code: String,
         name: String,
-        pageable: Pageable
+        pageable: Pageable,
     ): BaseResponse<Page<CollaboratingDoctorProjection>> {
         val codeQuery = StringFormat.addWildcards(code)
         val nameQuery = StringFormat.addWildcards(name)
         return BaseResponse(employeeService.getCollaboratingDoctors(codeQuery, nameQuery, pageable))
     }
+
+    @GetMapping("/collaborating-doctors/{id}")
+    fun getCollaboratingDoctorById(
+        @PathVariable id: UUID,
+    ) = BaseResponse(employeeService.getCollaboratingDoctorsById(id))
+
 
     @GetMapping("/doctors")
     fun getDoctors() = BaseResponse(employeeService.getDoctors())

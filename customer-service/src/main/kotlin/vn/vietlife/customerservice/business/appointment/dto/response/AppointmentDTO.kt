@@ -29,7 +29,8 @@ data class AppointmentDTO(
     var genderName: String? = null,
     var customerPhone: String? = null,
     var customerEmail: String? = null,
-    var customerSocial: String? = null,
+    var customerSocial: UUID? = null,
+    var customerSocialName: String? = null,
     var customerAdd: String? = null,
     var customerAddId: UUID? = null,
     var customerFullAdd: String? = null,
@@ -40,7 +41,7 @@ data class AppointmentDTO(
     var timeAccept: LocalDateTime? = null,
     var isActive: Boolean? = true,
 
-    var services: List<AppointmentDetailDTO>? = null
+    var services: List<AppointmentDetailDTO>? = null,
 ) : Serializable {
     constructor(apm: Appointment) : this(
         id = apm.id,

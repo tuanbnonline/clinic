@@ -25,6 +25,7 @@ class StockPresScheduled(
                 }
             } catch (e: Exception) {
                 logger.error("Không thể tự động chuyển các đơn thuốc đang chờ sang đang lấy", e)
+                throw e
             }
         }
     }
