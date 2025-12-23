@@ -5,7 +5,7 @@ import jakarta.persistence.Table
 import java.util.*
 
 @Entity
-@Table(name = "sys_icd_group")
+@Table(schema = "system", name = "sys_icd_group")
 class IcdGroup(
     var icdChapterId: UUID? = null,
     var nameEn: String? = null,

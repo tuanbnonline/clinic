@@ -10,7 +10,7 @@ import java.time.LocalDate
 import java.util.*
 
 @Entity
-@Table(name = "sys_stock_period")
+@Table(schema = "system", name = "sys_stock_period")
 @ErrorCode("SSP")
 class StockPeriod(
     @Id

@@ -5,10 +5,10 @@ import jakarta.persistence.Entity
 import jakarta.persistence.Table
 import org.hibernate.annotations.SQLRestriction
 import vn.vietlife.paraclinicalservice.lab.entity.AbstractServiceTestResult
-import java.util.UUID
+import java.util.*
 
 @Entity
-@Table(name = "micro_observation_service_test_result")
+@Table(schema = "hms", name = "micro_observation_service_test_result")
 @SQLRestriction("is_deleted = FALSE AND is_active = TRUE")
 //XNVS Soi Tuoi/ Nhuom
 class MicroObservationServiceTestResult(

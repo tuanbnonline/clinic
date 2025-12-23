@@ -4,7 +4,7 @@ import jakarta.persistence.*
 import java.util.*
 
 @Entity
-@Table(name = "service_result_proc_user")
+@Table(schema = "hms", name = "service_result_proc_user")
 class ServiceResultProcUser(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

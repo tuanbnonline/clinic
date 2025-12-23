@@ -3,7 +3,7 @@
 //import java.util.*
 //
 //@Entity
-//@Table(name = "service_machine")
+//@Table(schema = "hms", name = "service_machine")
 //class ServiceMachine : SoftDeletableEntity() {
 //    @Id
 //    @GeneratedValue(strategy = GenerationType.UUID)

@@ -14,5 +14,5 @@ interface PaymentProjection {
     fun getFeeTotalAmount(): BigDecimal?
     fun getFeeInsuranceAmount(): BigDecimal?
     fun getFeePaid(): BigDecimal?
-    fun getFeeStatus(): String?
+    fun getFeeStatus(): Int?
 }

@@ -6,7 +6,7 @@ import vn.vietlife.utils.exception.ErrorCode
 import java.util.*
 
 @Entity
-@Table(name = "sys_category")
+@Table(schema = "system", name = "sys_category")
 @ErrorCode("CAT")
 class Category(
     var groupId: UUID? = null,

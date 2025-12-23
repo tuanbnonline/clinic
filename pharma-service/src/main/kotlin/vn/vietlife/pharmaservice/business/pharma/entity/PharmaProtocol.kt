@@ -7,7 +7,7 @@ import vn.vietlife.utils.audit.BaseEntity
 import java.util.*
 
 @Entity
-@Table(name = "pharma_protocol")
+@Table(schema = "hms", name = "pharma_protocol")
 class PharmaProtocol(
     @Id
     var id: UUID? = null,

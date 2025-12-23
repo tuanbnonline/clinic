@@ -1,11 +1,13 @@
 package vn.vietlife.lisservice.business.lis.entity
 
-import jakarta.persistence.*
+import jakarta.persistence.Entity
+import jakarta.persistence.Id
+import jakarta.persistence.Table
 import vn.vietlife.utils.audit.SoftDeletableEntity
 import java.util.*
 
 @Entity
-@Table(name = "lis_order")
+@Table(schema = "hms", name = "lis_order")
 data class Order(
     @Id
     var id: UUID? = null,

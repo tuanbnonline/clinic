@@ -12,7 +12,7 @@ import java.time.LocalTime
 import java.util.*
 
 @Entity
-@Table(name = "fee_pharma")
+@Table(schema = "hms", name = "fee_pharma")
 @EntityListeners(value = [HasSiteIdEntityListener::class])
 class FeePharma(
     @Id

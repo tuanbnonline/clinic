@@ -5,7 +5,7 @@ import jakarta.persistence.Table
 import java.util.*
 
 @Entity
-@Table(name = "sys_survey_type")
+@Table(schema = "system", name = "sys_survey_type")
 class SurveyType(
     var protocolId: UUID? = null
 ) : ACategory(), ICategoryCanDelete

@@ -7,7 +7,7 @@ import vn.vietlife.adminservice.business.category.entity.ICategoryCanDelete
 import java.util.*
 
 @Entity
-@Table(name = "sys_protocol_config")
+@Table(schema = "system", name = "sys_protocol_config")
 data class ProtocolConfig(
     var protocolId: UUID? = null,
     var groupInfo: UUID? = null,

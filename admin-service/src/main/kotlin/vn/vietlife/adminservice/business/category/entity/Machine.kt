@@ -6,7 +6,7 @@ import java.time.LocalDate
 import java.util.*
 
 @Entity
-@Table(name = "sys_machine")
+@Table(schema = "system", name = "sys_machine")
 class Machine(
     var siteId: UUID? = null,
 

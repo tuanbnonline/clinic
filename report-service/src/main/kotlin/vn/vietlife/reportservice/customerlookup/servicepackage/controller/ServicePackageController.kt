@@ -28,6 +28,6 @@ class ServicePackageController(val servicePackageService: ServicePackageService)
     ): ResponseEntity<Resource> {
         return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION)
             .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
-            .body(ByteArrayResource(servicePackageService.servicePackageExport(searchModel)))
+            .body(ByteArrayResource(servicePackageService.servicePackageExport(searchModel.normalize())))
     }
 }

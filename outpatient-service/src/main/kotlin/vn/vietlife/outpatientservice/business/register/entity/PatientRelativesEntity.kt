@@ -7,7 +7,7 @@ import java.time.LocalDate
 import java.util.*
 
 @Entity
-@Table(name = "patient_relatives")
+@Table(schema = "hms", name = "patient_relatives")
 @ErrorCode("PRE")
 class PatientRelativesEntity(
     @Id

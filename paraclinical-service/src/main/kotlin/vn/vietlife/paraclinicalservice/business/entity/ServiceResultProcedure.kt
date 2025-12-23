@@ -7,7 +7,7 @@ import java.time.LocalDateTime
 import java.util.*
 
 @Entity
-@Table(name = "service_result_procedure")
+@Table(schema = "hms", name = "service_result_procedure")
 class ServiceResultProcedure(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

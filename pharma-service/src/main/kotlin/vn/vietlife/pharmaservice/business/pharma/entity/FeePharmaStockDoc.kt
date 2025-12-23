@@ -9,7 +9,7 @@ import vn.vietlife.utils.audit.HasSiteIdEntityListener
 import java.util.*
 
 @Entity
-@Table(name = "fee_pharma_stock_doc")
+@Table(schema = "hms", name = "fee_pharma_stock_doc")
 @EntityListeners(value = [HasSiteIdEntityListener::class])
 class FeePharmaStockDoc(
     @Id

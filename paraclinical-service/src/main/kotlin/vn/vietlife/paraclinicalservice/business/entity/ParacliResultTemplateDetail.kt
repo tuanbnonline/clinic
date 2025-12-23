@@ -5,7 +5,7 @@ import org.hibernate.annotations.SQLRestriction
 import java.util.*
 
 @Entity
-@Table(name = "paracli_result_template_detail")
+@Table(schema = "hms", name = "paracli_result_template_detail")
 @SQLRestriction("is_deleted = FALSE AND is_active = TRUE")
 class ParacliResultTemplateDetail(
     @Id

@@ -8,7 +8,7 @@ import java.time.LocalDate
 import java.util.*
 
 @Entity
-@Table(name = "cls_materials_used_dt")
+@Table(schema = "hms", name = "cls_materials_used_dt")
 class ClsMaterialsUsedDetail(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

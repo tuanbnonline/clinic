@@ -12,7 +12,7 @@ import vn.vietlife.utils.audit.HasSiteIdEntityListener
 import java.util.*
 
 @Entity
-@Table(name = "sys_storage_pharma_type")
+@Table(schema = "system", name = "sys_storage_pharma_type")
 @EntityListeners(HasSiteIdEntityListener::class)
 class StoragePharmaType(
     @Id

@@ -4,5 +4,5 @@ import jakarta.persistence.Entity
 import jakarta.persistence.Table
 
 @Entity
-@Table(name = "sys_exam_reason")
+@Table(schema = "system", name = "sys_exam_reason")
 class ExamReason : ACategory(), ICategoryCanDelete

@@ -16,7 +16,7 @@ interface PaymentRepository: JpaRepository<PrintReportEntity, UUID> {
     @Query(
         value = """
               SELECT
-                DISTINCT on (rs.id, rs.created_at)
+                DISTINCT on (reg.code, rs.id)
                 f.created_at,
                 reg.code AS registerCode,
                 s.name AS serviceName,
@@ -32,10 +32,7 @@ interface PaymentRepository: JpaRepository<PrintReportEntity, UUID> {
                 COALESCE(fd.fee_total_amount, 0)      AS feeTotalAmount,
                 COALESCE(fd.fee_insurance_amount, 0)  AS feeInsuranceAmount,
                 COALESCE(fd.fee_paid, 0)              AS feePaid,
-                CASE
-                    WHEN fd.fee_status = 0 THEN 'Chưa xuất hóa đơn'
-                    ELSE 'Đã xuất hóa đơn'
-                END AS feeStatus
+                fd.fee_status AS feeStatus
               FROM hms.fee_detail fd
                 LEFT JOIN hms.fee f on f.id = fd.fee_id
                 LEFT JOIN hms.patient p on p.id = f.pid
@@ -62,8 +59,11 @@ interface PaymentRepository: JpaRepository<PrintReportEntity, UUID> {
               AND (coalesce(:#{#searchParam.customerAddress},null) is null or reg.address_detail ILIKE CONCAT('%', lower(:#{#searchParam.customerAddress}), '%'))
               AND (coalesce(:#{#searchParam.registerDateStart},null) is null or reg.register_date >= :#{#searchParam.registerDateStart})
               AND (coalesce(:#{#searchParam.registerDateEnd},null) is null or reg.register_date <= :#{#searchParam.registerDateEnd})
-            ORDER BY rs.created_at DESC
-    """,
+                ORDER BY
+                  reg.code DESC,
+                  rs.id,
+                  rs.created_at DESC
+        """,
         countQuery = """
             SELECT COUNT(*) AS totalRecords
             FROM (

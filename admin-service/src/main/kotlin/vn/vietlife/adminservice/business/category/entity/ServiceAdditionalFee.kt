@@ -5,10 +5,10 @@ import jakarta.persistence.Id
 import jakarta.persistence.Table
 import vn.vietlife.utils.audit.BaseEntity
 import java.math.BigDecimal
-import java.util.UUID
+import java.util.*
 
 @Entity
-@Table(name = "sys_service_additional_fee")
+@Table(schema = "system", name = "sys_service_additional_fee")
 class ServiceAdditionalFee(
     @Id
     var id: UUID? = null,

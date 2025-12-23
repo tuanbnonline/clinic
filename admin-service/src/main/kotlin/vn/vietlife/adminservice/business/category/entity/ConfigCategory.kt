@@ -1,17 +1,12 @@
 package vn.vietlife.adminservice.business.category.entity
 
 import io.hypersistence.utils.hibernate.type.json.JsonBinaryType
-import jakarta.persistence.Column
-import jakarta.persistence.Entity
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
-import jakarta.persistence.Table
+import jakarta.persistence.*
 import org.hibernate.annotations.Type
 import java.util.*
 
 @Entity
-@Table(name = "sys_config_category")
+@Table(schema = "system", name = "sys_config_category")
 class ConfigCategory(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -22,6 +17,9 @@ class ConfigCategory(
     var isActive: Boolean? = true,
     var label: String? = null,
     var configurable: Boolean? = false,
+    var editable: Boolean? = true,
+    var newable: Boolean? = true,
+    var deletable: Boolean? = true,
 
     @Type(JsonBinaryType::class)
     @Column(columnDefinition = "jsonb")

@@ -12,7 +12,7 @@ import java.time.LocalDate
 import java.util.*
 
 @Entity
-@Table(name = "register_policy")
+@Table(schema = "hms", name = "register_policy")
 @ErrorCode("HRP")
 @EntityListeners(HasSiteIdEntityListener::class)
 class RegisterPolicyEntity(

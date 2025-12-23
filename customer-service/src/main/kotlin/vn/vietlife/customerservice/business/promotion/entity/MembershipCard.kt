@@ -4,12 +4,14 @@ import jakarta.persistence.*
 import org.hibernate.annotations.Type
 import vn.vietlife.core.config.enum.MembershipCardStatusEnumType
 import vn.vietlife.core.constant.customer.MembershipCardStatus
+import vn.vietlife.sercurity.resource.ResourceDef
 import vn.vietlife.utils.audit.BaseEntity
 import java.math.BigDecimal
 import java.util.*
 
+@ResourceDef(code = "MEMBERSHIP_CARD", name = "Danh mục thẻ khách hàng")
 @Entity
-@Table(name = "membership_card")
+@Table(schema = "hms", name = "membership_card")
 class MembershipCard(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

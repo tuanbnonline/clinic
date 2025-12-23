@@ -6,7 +6,7 @@ import java.time.LocalDateTime
 import java.util.*
 
 @Entity
-@Table(name = "sys_user_credential")
+@Table(schema = "system", name = "sys_user_credential")
 data class UserCredential(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

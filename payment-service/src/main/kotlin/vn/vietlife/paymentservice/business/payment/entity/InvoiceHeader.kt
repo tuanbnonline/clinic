@@ -17,7 +17,7 @@ import java.time.LocalDateTime
 import java.util.*
 
 @Entity
-@Table(name = "invoice_header")
+@Table(schema = "hms", name = "invoice_header")
 class InvoiceHeader(
 
     @Id

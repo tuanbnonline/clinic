@@ -5,7 +5,7 @@ import vn.vietlife.utils.audit.BaseEntity
 import java.util.*
 
 @Entity
-@Table(name = "register_outside_document")
+@Table(schema = "hms", name = "register_outside_document")
 class RegisterOutsideDocumentEntity(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

@@ -5,7 +5,7 @@ import jakarta.persistence.Table
 import java.util.*
 
 @Entity
-@Table(name = "sys_site")
+@Table(schema = "system", name = "sys_site")
 class Site(
     var siteTypeId: UUID? = null,
     var areaId: UUID? = null,

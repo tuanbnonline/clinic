@@ -6,7 +6,7 @@ import jakarta.persistence.Table
 import vn.vietlife.adminservice.business.auth.entity.id.RoleMenuId
 
 @Entity
-@Table(name = "sys_role_menu")
+@Table(schema = "system", name = "sys_role_menu")
 class RoleMenu(
     @EmbeddedId
     val id: RoleMenuId,

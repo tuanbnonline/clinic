@@ -4,14 +4,16 @@ import jakarta.persistence.Entity
 import jakarta.persistence.GeneratedValue
 import jakarta.persistence.Id
 import jakarta.persistence.Table
+import vn.vietlife.sercurity.resource.ResourceDef
 import vn.vietlife.utils.audit.BaseEntity
 import vn.vietlife.utils.exception.ErrorCode
 import java.math.BigDecimal
 import java.time.LocalDateTime
 import java.util.*
 
+@ResourceDef(code = "PROMOTION", name = "Chương trình khuyến mại")
 @Entity
-@Table(name = "promotion_program")
+@Table(schema = "hms", name = "promotion_program")
 @ErrorCode("PP")
 class PromotionProgram(
     @Id

@@ -7,7 +7,7 @@ import org.hibernate.annotations.Immutable
 import vn.vietlife.adminservice.business.auth.entity.id.UserMenuPermissionId
 
 @Entity
-@Table(name = "user_menu_permission")
+@Table(schema = "system", name = "user_menu_permission")
 @Immutable
 data class UserMenuPermission(
     @EmbeddedId

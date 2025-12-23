@@ -5,9 +5,7 @@ import jakarta.persistence.Table
 import java.util.*
 
 @Entity
-@Table(
-    name = "sys_group_category"
-)
+@Table(schema = "system", name = "sys_group_category")
 class GroupCategory(
     var parentId: UUID? = null,
 ) : ACategory(), ICategoryCanDelete

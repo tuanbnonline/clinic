@@ -8,7 +8,7 @@ import java.time.LocalDateTime
 import java.util.*
 
 @Entity
-@Table(name = "invoice_log")
+@Table(schema = "hms", name = "invoice_log")
 class InvoiceLog(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

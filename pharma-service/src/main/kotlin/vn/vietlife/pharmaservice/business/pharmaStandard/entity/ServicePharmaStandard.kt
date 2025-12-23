@@ -9,7 +9,7 @@ import vn.vietlife.utils.exception.ErrorCode
 import java.util.*
 
 @Entity
-@Table(name = "service_pharma_standard")
+@Table(schema = "hms", name = "service_pharma_standard")
 @ErrorCode("SPS")
 class ServicePharmaStandard(
     @Id

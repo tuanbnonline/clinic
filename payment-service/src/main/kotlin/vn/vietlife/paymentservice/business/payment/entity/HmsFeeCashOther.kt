@@ -11,7 +11,7 @@ import java.time.LocalDate
 import java.util.*
 
 @Entity
-@Table(name = "fee_cash_other")
+@Table(schema = "hms", name = "fee_cash_other")
 class HmsFeeCashOther(
     var code: String? = null,
     @Type(FeeCashOtherTypeEnumType::class)

@@ -12,9 +12,12 @@ interface ResourceRepository : ICategoryRepository<Resource> {
     @Query(
         """
         SELECT r FROM Resource r
-        WHERE r.isDeleted = false AND r.isActive = true 
+        WHERE unaccent(r.code) ILIKE concat('%', unaccent(:#{#searchModel.code}), '%')
+            AND unaccent(r.name) ILIKE concat('%', unaccent(:#{#searchModel.name}), '%')
     """
     )
     override fun searchCommon(searchModel: SearchModel, pageable: Pageable): Page<Resource>
-    fun findByIsActiveTrueAndIsDeletedFalse(): List<Resource>
+    fun findByIsActiveTrue(): List<Resource>
+
+    fun findByCode(code: String): Resource?
 }

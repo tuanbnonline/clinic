@@ -10,7 +10,7 @@ import vn.vietlife.utils.exception.ErrorCode
 import java.util.*
 
 @Entity
-@Table(name = "sys_storage_user")
+@Table(schema = "system", name = "sys_storage_user")
 @ErrorCode("SU")
 class StorageUser(
 

@@ -4,6 +4,7 @@ import jakarta.persistence.*
 import org.hibernate.annotations.Type
 import vn.vietlife.core.config.enum.AppointmentStatusEnumType
 import vn.vietlife.core.constant.customer.AppointmentStatus
+import vn.vietlife.sercurity.resource.ResourceDef
 import vn.vietlife.utils.audit.BaseEntity
 import vn.vietlife.utils.audit.HasSiteIdEntity
 import vn.vietlife.utils.audit.HasSiteIdEntityListener
@@ -11,8 +12,9 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.*
 
+@ResourceDef(code = "APPOINTMENT", name = "Lịch hẹn khách hàng")
 @Entity
-@Table(name = "appointments")
+@Table(schema = "hms", name = "appointments")
 @EntityListeners(HasSiteIdEntityListener::class)
 class Appointment(
     @Id

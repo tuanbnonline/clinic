@@ -9,7 +9,7 @@ import java.time.LocalDateTime
 import java.util.*
 
 @Entity
-@Table(name = "voucher_serial")
+@Table(schema = "hms", name = "voucher_serial")
 class VoucherSerial(
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

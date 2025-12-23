@@ -13,7 +13,7 @@ import java.time.LocalTime
 import java.util.*
 
 @Entity
-@Table(name = "stock_forecasting")
+@Table(schema = "hms", name = "stock_forecasting")
 @ErrorCode("SFC")
 class StockForecasting(
     @Id

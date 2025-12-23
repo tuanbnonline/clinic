@@ -6,7 +6,7 @@ import jakarta.persistence.Table
 import vn.vietlife.adminservice.business.auth.entity.id.RolePermissionId
 
 @Entity
-@Table(name = "sys_role_permission")
+@Table(schema = "system", name = "sys_role_permission")
 data class RolePermission(
     @EmbeddedId
     var id: RolePermissionId
