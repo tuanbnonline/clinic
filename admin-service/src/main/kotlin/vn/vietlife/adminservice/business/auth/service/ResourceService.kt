@@ -14,7 +14,8 @@ import java.util.*
 @Service
 class ResourceService(
     override val repository: ResourceRepository, objectMapper: ObjectMapper,
-    private val resourceAttributeRepository: ResourceAttributeRepository
+    private val resourceAttributeRepository: ResourceAttributeRepository,
+    private val resourcePolicyService: ResourcePolicyService
 ) : ACategoryService<Resource>(
     repository,
     objectMapper
@@ -37,6 +38,16 @@ class ResourceService(
     }
 
     fun getResourceAttributes(resourceId: UUID) = resourceAttributeRepository.findByResourceId(resourceId)
+
+    fun getResourceAttributesByPolicy(policyId: UUID): List<ResourceAttribute> {
+        val policy = resourcePolicyService.getPolicyById(policyId)
+
+        return if (policy.targetResourceId == null) {
+            listOf()
+        } else {
+            getResourceAttributes(policy.targetResourceId!!)
+        }
+    }
 
     fun saveResourceAttributes(resourceId: UUID, attributeIds: List<UUID>): List<ResourceAttribute> {
         val attributes = resourceAttributeRepository.findByResourceId(resourceId)

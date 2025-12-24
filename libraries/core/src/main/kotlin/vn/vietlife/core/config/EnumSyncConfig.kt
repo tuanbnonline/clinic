@@ -77,6 +77,10 @@ class EnumSyncConfig(
         "hms.inventory_check_status" to InventoryCheckStatus::class.java,
         "hms.exam_prescription_status" to ExamPrescriptionStatus::class.java,
         "hms.register_service_source" to RegisterServiceSource::class.java,
+        "system.resource_policy_effect" to ResourcePolicyEffect::class.java,
+        "system.resource_policy_operand_source" to ResourcePolicyOperandSource::class.java,
+        "system.resource_policy_operand_type" to ResourcePolicyOperandType::class.java,
+        "system.resource_policy_operator" to ResourcePolicyOperator::class.java,
     )
 
 
